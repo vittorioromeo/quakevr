@@ -36,6 +36,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define	PAINTBUFFER_SIZE	2048
 static portable_samplepair_t paintbuffer[PAINTBUFFER_SIZE];
+// seat-shared: the mix's (one mix): QVR voice chat's channels painted apart (voicemic2), the mix kept aside meanwhile
+static portable_samplepair_t voicebuffer[PAINTBUFFER_SIZE];
+// seat-shared: (as above)
+static portable_samplepair_t mainsave[PAINTBUFFER_SIZE];
 static int		snd_scaletable[32][256];
 static int		*snd_p, snd_linear_count;
 static short	*snd_out;
@@ -637,18 +641,88 @@ static void SND_PaintChannelFrom16 (channel_t *ch, sfxcache_t *sc, int endtime, 
 static void SND_PaintChannelRate (channel_t *ch, sfxcache_t *sc, int start, int end, float rate, const short *full); // QVR
 static void SND_PaintChannelFull (channel_t *ch, sfxcache_t *sc, int count, int paintbufferstart); // QVR
 
+/*
+QVR: one channel painted into the paint buffer from `paintedtime` to `end` (S_PaintChannels' loop body; voicemic2: also
+voice chat's channels, painted apart)
+*/
+static void S_PaintChannel (channel_t *ch, int end, float rate, int fullband)
+{
+	sfxcache_t	*sc;
+	int		ltime, count;
+
+	sc = S_LoadSound (ch->sfx);
+	if (!sc)
+		return;
+
+	if (rate * S_CHANPITCH (ch) != 1.f) // QVR: slow motion (vr_timescale_sound), a pitch: read at that rate, interpolated
+	{
+		SND_PaintChannelRate (ch, sc, paintedtime, end, rate * S_CHANPITCH (ch), fullband == 2 ? S_FullBandData (sc) : NULL);
+		return;
+	}
+	if (ch->resampled) // QVR: back from slow motion: the end in the sound's own samples again
+	{
+		ch->resampled = 0;
+		ch->frac = 0.f;
+		ch->end = paintedtime + sc->length - ch->pos;
+	}
+
+	ltime = paintedtime;
+
+	while (ltime < end)
+	{	// paint up to end
+		if (ch->end < end)
+			count = ch->end - ltime;
+		else
+			count = end - ltime;
+
+		if (count > 0)
+		{
+			// the last param to SND_PaintChannelFrom is the index
+			// to start painting to in the paintbuffer, usually 0.
+			if (fullband == 2 && sc->fullband) // QVR: the band-limited copy
+				SND_PaintChannelFull(ch, sc, count, ltime - paintedtime);
+			else if (sc->width == 1)
+				SND_PaintChannelFrom8(ch, sc, count, ltime - paintedtime);
+			else
+				SND_PaintChannelFrom16(ch, sc, count, ltime - paintedtime);
+
+			ltime += count;
+		}
+
+	// if at end of loop, restart
+		if (ltime >= ch->end)
+		{
+			if (sc->loopstart >= 0)
+			{
+				ch->pos = sc->loopstart;
+				ch->end = ltime + sc->length - ch->pos;
+			}
+			else
+			{	// channel just stopped
+				ch->sfx = NULL;
+				return;
+			}
+		}
+	}
+}
+
 void S_PaintChannels (int endtime)
 {
 	int		i;
-	int		end, ltime, count;
+	int		end;
 	channel_t	*ch;
-	sfxcache_t	*sc;
 
 	float	rate = VR_SndRate (); // QVR: slow motion: the sounds' playback rate (1 normal)
 	int	fullband = VR_SndFullBand (); // QVR: vr_snd_fullband (2: Quake's channels band-limited, no 11 kHz lowpass)
 
 	double	bench = VR_SndBenchNow (), benchStage; // QVR: vr_snd_bench's stages (0 when it isn't recording)
 	int	pass, wet = S_SeatsUnderwater (); // QVR: splitscreen phase 8: the muffled channels painted first, apart
+	// QVR: voicemic2: with Quake's 11 kHz lowpass on, voice chat's channels (the others' voices not given to spatial audio,
+	// Test Microphone's playback) are painted apart and added after it (VR_SndAddVoices): the lowpass works on every
+	// fourth sample (Quake's 11 kHz sounds held), so a 44 kHz voice through it lost all above 5 kHz and folded what was
+	// above back down as a buzz.
+	int	voicesApart = sndspeed.value == 11025 && shm->speed == 44100 && fullband < 2;
+	int	voices;
 
 	snd_vol = sfxvolume.value * 256;
 
@@ -661,6 +735,7 @@ void S_PaintChannels (int endtime)
 
 	// clear the paint buffer
 		memset(paintbuffer, 0, (end - paintedtime) * sizeof(portable_samplepair_t));
+		voices = 0;
 		S_SeatShares (); // QVR: seatlocal: each seat's part of this stretch (its channels, before any ends in it)
 		if (!wet)
 			VR_SndPaint (paintbuffer, paintedtime, end); // QVR: spatial audio's voices (vr/vr_audio.cpp)
@@ -687,60 +762,12 @@ void S_PaintChannels (int endtime)
 					continue;
 				if (VR_SndOwns (ch)) // QVR: a spatial audio voice renders it
 					continue;
-				sc = S_LoadSound (ch->sfx);
-				if (!sc)
-					continue;
-
-				if (rate * S_CHANPITCH (ch) != 1.f) // QVR: slow motion (vr_timescale_sound), a pitch: read at that rate, interpolated
+				if (voicesApart && VR_VoicechatChannel (ch)) // QVR: voice chat's, painted apart below (voicemic2)
 				{
-					SND_PaintChannelRate (ch, sc, paintedtime, end, rate * S_CHANPITCH (ch), fullband == 2 ? S_FullBandData (sc) : NULL);
+					voices = 1;
 					continue;
 				}
-				if (ch->resampled) // QVR: back from slow motion: the end in the sound's own samples again
-				{
-					ch->resampled = 0;
-					ch->frac = 0.f;
-					ch->end = paintedtime + sc->length - ch->pos;
-				}
-
-				ltime = paintedtime;
-
-				while (ltime < end)
-				{	// paint up to end
-					if (ch->end < end)
-						count = ch->end - ltime;
-					else
-						count = end - ltime;
-
-					if (count > 0)
-					{
-						// the last param to SND_PaintChannelFrom is the index
-						// to start painting to in the paintbuffer, usually 0.
-						if (fullband == 2 && sc->fullband) // QVR: the band-limited copy
-							SND_PaintChannelFull(ch, sc, count, ltime - paintedtime);
-						else if (sc->width == 1)
-							SND_PaintChannelFrom8(ch, sc, count, ltime - paintedtime);
-						else
-							SND_PaintChannelFrom16(ch, sc, count, ltime - paintedtime);
-
-						ltime += count;
-					}
-
-				// if at end of loop, restart
-					if (ltime >= ch->end)
-					{
-						if (sc->loopstart >= 0)
-						{
-							ch->pos = sc->loopstart;
-							ch->end = ltime + sc->length - ch->pos;
-						}
-						else
-						{	// channel just stopped
-							ch->sfx = NULL;
-							break;
-						}
-					}
-				}
+				S_PaintChannel (ch, end, rate, fullband);
 			}
 		}
 		if (wet) // (the muffled channels added back)
@@ -750,6 +777,19 @@ void S_PaintChannels (int endtime)
 				paintbuffer[i].left  += seatwet.buffer[i].left;
 				paintbuffer[i].right += seatwet.buffer[i].right;
 			}
+		}
+
+		if (voices) // QVR: voice chat's channels, apart (voicemic2): the mix kept aside while they are painted
+		{
+			memcpy (mainsave, paintbuffer, (end - paintedtime) * sizeof(portable_samplepair_t));
+			memset (paintbuffer, 0, (end - paintedtime) * sizeof(portable_samplepair_t));
+			for (i = 0, ch = snd_channels; i < total_channels; i++, ch++)
+			{
+				if (ch->sfx && (ch->leftvol || ch->rightvol) && !VR_SndOwns (ch) && VR_VoicechatChannel (ch))
+					S_PaintChannel (ch, end, rate, fullband);
+			}
+			memcpy (voicebuffer, paintbuffer, (end - paintedtime) * sizeof(portable_samplepair_t));
+			memcpy (paintbuffer, mainsave, (end - paintedtime) * sizeof(portable_samplepair_t));
 		}
 
 		VR_SndBenchAdd (VR_SNDBENCH_QUAKE, benchStage);
@@ -769,6 +809,8 @@ void S_PaintChannels (int endtime)
 			S_LowpassFilter(((int *)paintbuffer) + 1, 2, end - paintedtime, &memory_r);
 		}
 		VR_SndBypass (paintbuffer, end - paintedtime); // QVR: the voices held out of it (vr_snd_fullband)
+		if (voices)
+			VR_SndAddVoices (paintbuffer, voicebuffer, end - paintedtime); // QVR: voice chat's, after it (voicemic2)
 
 		S_UnderwaterFilter (end - paintedtime);
 		S_UpdateLevels (end - paintedtime);

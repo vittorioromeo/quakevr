@@ -141,6 +141,10 @@ void leave(const int s)
     {
         return;
     }
+    if(s == deskJoined() && vr_coop_flatseat.value != 0.f)
+    {
+        Cvar_SetQuick(&vr_coop_flatseat, "0"); // (mixedseats phase 3: the desk player's Leave turns the opt-in off: not joined again)
+    }
     {
         const Scope in(at(s));
         CL_SeatDisconnect();

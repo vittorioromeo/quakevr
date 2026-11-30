@@ -867,7 +867,8 @@ extern "C" void VR_End2D(void (*windowHud)())
     // text (centre prints, notify lines), which the mirrored eye leaves out too (vr_stereo.cpp).
     const bool headTextHidden = stereoThisFrame && view == window::View::Raw && vr_mirror_hide_hud_text.value != 0.f &&
                                 !panelVisible();
-    if(!noWindow && ((!recording && !headTextHidden) || key_dest == key_console || con_forcedup))
+    // (mixedseats phase 3: over the desk seat's view never the headset's console: the desk player's own is in his pass)
+    if(!noWindow && ((!recording && !headTextHidden) || ((key_dest == key_console || con_forcedup) && view != window::View::Desk)))
     {
         glm::mat4 toNdc{1.f};
         toNdc[0][0] = 2.f;
