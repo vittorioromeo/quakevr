@@ -238,6 +238,8 @@ bool scroll(int rows);
 [[nodiscard]] bool bodyClonePage();
 // The VR menu open on Debug > Tools > Armour Studio (vr_armourstudio.cpp: the player's kind worn while it is shown).
 [[nodiscard]] bool armourStudioPage();
+// The menu open on Voice Chat (vr_voicechat.cpp: Test Microphone runs only while it is shown).
+[[nodiscard]] bool voiceChatPage();
 // That page from anywhere (vr_armourstudio_clone_test in the headset).
 void jumpToArmourStudio();
 

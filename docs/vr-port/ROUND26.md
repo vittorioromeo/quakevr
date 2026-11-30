@@ -10116,6 +10116,32 @@ His items 1, 2, 4, 6, 8, 9, 10, 15, 17, 23, 24, 25 (words_1130m.md). Row definit
   Custom Map" (item 24); Single Player never shows the re-release's Levels row (item 25: `m_singleplayer_showlevels`
   false).
 
+## voicemic: Voice Chat's Microphone picker and Test Microphone (branch agent/voicemic, 2026-11-30)
+
+His item 15 (words_1130m.md): the "Microphones" button (it only listed them in the console) is now two rows and a meter
+on Options > HUD, Haptics and Sound > Voice Chat, flat and VR:
+- **Microphone**: a choice row (a drop-down with many) of "Default (system)" then SDL's capture devices
+  (`voicechat::refreshDevices`: read when the page is built and at most once a second while it is shown, skipped while a
+  device opens or closes on a worker; the page is built again when the list changes). It is a menu wrapper
+  (`vr_menu_mic_device`, never saved) for the existing `vr_note_device`, kept by the device's full name: Voice Notes,
+  voice chat and blowing on smoke keep sharing one microphone. Default sets it empty. A name no device holds (unplugged)
+  shows and opens Default, as Voice Notes' substring match always did. The row's changed mark and Reset follow
+  `vr_note_device` (its shipped "Virtual Desktop"). Voice chat opens the microphone again at once when the setting changes.
+- **Test Microphone** (`vr_voicechat_mic_test`, never saved): opens the chosen microphone through voice chat's own capture
+  (RNNoise when Noise Suppression is on, Microphone Gain), meters each 20 ms frame as it would be sent (RMS smoothed fast
+  up / slow down, a falling peak; the row under it is a bar over -60..0 dBFS with "-15 dB, peak -12", CLIPPING at 0 dB)
+  and plays it back unspatialized on your own entity through the voices' play-out (`emit`'s resampling and Volume, a
+  4-frame queue cut to 2, ~40 ms lead). Works out of a multiplayer game too; nothing is ever sent outside one (frameDone
+  sends only while voice chat is active). It turns itself off whenever the Voice Chat page is not the one shown
+  (`menu::voiceChatPage`), and the microphone closes again unless push-to-talk was used in this game or voice activation
+  is on.
+- **Check**: `vr_voicechat_mic_check` (Debug > Reports): list, Default as an empty setting, the missing-device fallback, a
+  pick kept by name and resolved by Voice Notes' match, then Test Microphone on a 440 Hz test tone held on without the
+  page (the playback on the clock, as the self-test's): played back, meter 0.75 (-15 dB, peak -12), nothing queued to send,
+  the meter falling on silence, off by itself once released with no page shown, no microphone left open. 15 checks.
+  `Misc/quakevr/voicemic_test.sh` runs it VR and flat, plus the real page (menu_vr title Voice Chat: stays on while shown,
+  off when the menu closes): 4/0. `vr_voicechat_selftest` 24/0.
+- menu_paths.txt regenerated (Microphones row gone, Microphone, Test Microphone and the Debug check added).
 ## menuvis3: the other mode's rows hidden by default; Hide really hides; a submenu takes its rows' mode (branch agent/menuvis3, 2026-11-30)
 
 - **Hide by default** (his item 3): `vr_menu_other_mode` defaults to 1 (the filter panel's Hide). The config is sparse,

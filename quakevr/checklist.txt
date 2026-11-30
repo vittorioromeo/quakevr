@@ -75,6 +75,8 @@ Flat-screen: with headphones, sounds are placed around your head by default (Opt
 Flat-screen: with a fresh config, open Options > Weapons: Weapon Grip, Grip Grace, Two-Handed and Shoot Yourself are not shown at all (not greyed), and the filter panel's Grey/Hide reads Hide. {tags:flatscreen} {test:hub_start}
 Flat-screen: on Options, the Item Collection entry is hidden under Hide and greyed under Grey, since every row in it is VR only. {tags:flatscreen} {test:hub_start}
 Flat-screen or VR: switch the filter panel to Grey: the other mode's rows come back greyed on every page; Hide leaves them out again, and no greyed row of the other mode is left on any page you open. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: Options > HUD, Haptics and Sound > Voice Chat: Microphone lists "Default (system)" then your microphones; pick one, restart the game: it is still picked (unplugged, Default is used until it is back). {tags:vr,flatscreen,multiplayer} {test:hub_start}
+Flat-screen or VR: Voice Chat > Test Microphone on: the bar below it moves with your voice (dB and peak) and you hear yourself back as the others would (Noise Suppression, Microphone Gain); leaving the page turns it off. {tags:vr,flatscreen,multiplayer} {test:hub_start}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
