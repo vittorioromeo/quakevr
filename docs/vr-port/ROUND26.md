@@ -13302,3 +13302,278 @@ disable them? Please do a quick benchmarking test."
   timed A/B builds in a job object (wall, CPU of every process, others' load).
 - Notes: a comment-only edit is a ccache hit (preprocessed mode), so edit code when timing; a widely used engine header
   costs ~1.8x more on the kit path than his VS path (no PCH under ccache).
+## GLM 1.0.3; lighter GLM function headers (branch agent/glmup, 2026-11-30)
+
+His ask (words_1201p, item 2): "Since we have forked GLM, is there anything that we can optimize further there in terms of compilation times? At
+the same time, also manually upgrade GLM to 1.0.3 (https://github.com/g-truc/glm/releases/tag/1.0.3) which seems to
+be the latest version. Do not reintroduce expensive standard library includes." Details and numbers: BUILD_SPEED.md, "GLM 1.0.3 and lighter GLM function headers".
+- The GLM fork is on 1.0.3 (official release, 3-way merged by `Misc/quakevr/glm_check/glm_update.py`); no standard header
+  came back (1.0.3's new `<functional>` include is gone). Results are still 1.0.1's, bit for bit (glm_check 104/0): the
+  fork keeps 1.0.1's vector/matrix operators and the vec4 `dot` order, because 1.0.3's change `-vec3` of +0 to +0 and
+  round `dot(vec4)` / `vec4 * mat4` differently under clang-cl, and compile slower (+4-6 ms per vector file).
+- exponential/common/geometric/matrix.hpp no longer include the vector types: no-PCH builds -2..-3 s per header
+  (geometric, matrix, mat3x3); the PCH build is unchanged (glm.hpp whole in vr_pch.hpp).
+- GLM_FORCE_XYZW_ONLY / INLINE / no constexpr: measured, no gain.
+## depaudit: dependency audit (headers to split, windows.h/SDL, the C/C++ library left) (branch agent/depaudit, 2026-12-01)
+
+His words (words_1201p.md): "5. Any other header that could be split in smaller ones to untangle the include tree
+further? 6. Could `windows.h`  or expensive dependencies such as SDL be isolated/optimized further? Are we using the same
+tricks that Zancle's `WindowHeader.hpp` uses to mimize the overhead of including `windows.h`? 7. Is there any remaining C
+or C++ Standard Library dependency?" The audit with its tables: BUILD_SPEED.md, "Dependency audit".
+- Done: host.h without SDL_assert.h (Host_Error breaks with sys.h's Q_TriggerBreakpoint; gl_rmain.c includes
+  SDL_assert.h for VEC_POP); vr_geom.hpp split, the closest-point helpers and safeNormalize in vr_geom_closest.hpp
+  (30 files), vr_geom.hpp on `<glm/vec3.hpp>` alone.
+- Answers: windows.h already has Zancle's speed tricks (lean, NOMINMAX; the rest of its macros pick APIs); the further
+  NO* macros measured within noise. No C++ library header in our code (only `<initializer_list>`, through Zancle, on
+  purpose); the C headers left are the printf/FILE family, atoi/strtof/getenv, time, ctype: no Zancle equivalents.
+- Proposed (not done): q_gl.h without SDL_opengl.h, gl_texmgr_fwd.h, vr_mem.hpp's ankerl forward declarations,
+  vr_hands.hpp / vr_backend.hpp data-only parts, box3d forward types, sys.h without `<time.h>`, mathlib.h without
+  `<math.h>`.
+- Checked: Release build (ccache, no PCH), Android build; no tests (his rule for include work).
+## Can Zancle replace GLM? gap report (branch agent/zanclevec, 2026-12-01)
+
+His words (2026-12-01, item 3): "Also can you check if Zancle's Vector2<T> and Vector3<T> classes could replace GLM's? If we wanted to get rid of GLM in favour of Zancle, what functionality is missing from Zancle that we could reimplement from GLM?"
+Research only, no code change: GLM_TO_ZANCLE.md. Zancle has Vec2/Vec3 only (no Vec4, matrices, quaternions, free functions); GLM use is 63k refs in 1,776 files. Zancle vectors parse ~10x faster than the GLM fork per file but GLM is now ~1% of build CPU (bound ~5-8 of 737 CPU-s). Feasible bit-exact (glm_check as oracle, -ffp-contract=off already global); ~3 weeks; recommendation: not for build speed.
+## bs3engine: engine compile cost: Dear ImGui and the menu at -O1, debug commands at minsize, NIS without <algorithm> (branch agent/bs3engine, 2026-11-30)
+
+His ask (2026-12-01): "new build time report, please look into it and see if we can optimize further". Build only, no tests
+(his rule, words_1130o), apart from the two runtime checks below. Numbers: each file compiled alone (MSBuild
+`-t:ClCompile -p:SelectedFiles`, `-ftime-trace`, frontend+backend s; a shared machine, so a tenth either way is noise),
+then cba_report.ps1 before/after on the whole tree (2026-11-30_204907 -> 2026-11-30_211306: wall 83.9 -> 54.8 s, CPU
+895 -> 737 s, but the "before" run had more load on the machine, so read the per-file numbers alone).
+
+- **Dear ImGui** (ironwail.vcxproj, outside Debug): `/clang:-O1 /Ob1` (vr.cmake: `-O1` outside Debug, not MSVC).
+  Backend alone imgui 2.38 -> 1.20, imgui_draw 2.19 -> 0.67 (`ImFontAtlasBuildUpdateBasicTexData` 0.76 s: the mouse
+  cursors' bitmap loop over a constant string, fully unrolled at -O2), widgets 1.41 -> ~1.0, tables 0.44 -> 0.35.
+  Variants measured on the four files' backend: -O2 6.4 s, /Ob1 3.8, -O1 4.2, -Os 4.1, **-O1 /Ob1 3.2**, -Os /Ob1 3.6.
+  Runtime (scratch bench: NewFrame + the demo window + 400 widgets + Render, no GPU backend, 3000 frames): 62 -> 71 us
+  a frame, i.e. ~9 us on a heavy tools frame (the Rig Studio and the other studios only; nothing in VR).
+  `IMGUI_DISABLE_DEMO_WINDOWS` (imconfig.h): nothing shows the demo; imgui_demo.cpp 1.03 -> 0.16 s.
+  (An in-game timing of the Rig Studio wasn't possible headless: the kit's runs never reach VR_ImGuiRender.)
+- **The menu** (quakevr.props, vr_menu.cpp and vr_menu_pages_*.cpp, already /Ob1 without the PCH): `/clang:-O1`
+  outside Debug. vr_menu.cpp backend alone 4.10 -> 2.85 s (no single hot function: thousands of page builders; codegen
+  ~55% of it); vr_menu_pages_debug 1.32 s after. UI code; Android already builds vr_menu.cpp at -Os.
+- **Debug commands**: `QVR_DEBUG_CMD` (vr_testkit.hpp: clang's `minsize`, nothing elsewhere) on the command shells,
+  their hot loops kept in `[[gnu::noinline]]` helpers optimised as usual. vr_agarmor_check.cpp: check_f, checkModel,
+  lookCheck_f, popCheck_f (helpers skinShell, measure, lookCoverage, lookFit, lookMirror, lookPoseBone, popPose,
+  popBulk, popPoseBone noinline): backend alone 1.56 -> 0.53 s (lookCheck_f 0.51 -> 0.02, checkModel 0.45 -> 0.02).
+  `vr_agarmor_check; vr_agarmor_look_check` (24/0, 114/0) took 32 s before and 31 s after; the whole file at minsize
+  instead took 93 s (so: shells only). bridgeCheck_f too (vr_agarmor_bridge.cpp 0.70 -> 0.55 s alone).
+  VR_OnProgsLoaded: findFunction and findGlobalDef `[[gnu::noinline]]` (~100 name lookups were each inlined): 294 ->
+  220 ms; once per progs load.
+- **NIS_Config.h** (vendored NVIDIA Image Scaling): `<algorithm>` and `<cmath>` were 1.3 s of vr_upscale.cpp's 1.5 s
+  parse for six float min/max calls: NISMinF/NISMaxF instead; vr_upscale.cpp frontend 1.53 -> 0.11 s.
+- Looked at, not changed:
+  - vr_flatsight (backend 2.58 s alone: apply 0.25, pushBack 0.16, frame 0.13, print 0.10, the rest spread), vr_view
+    (2.23: VR_SetupViewEntities 0.24, `PartOf<SeatView>`'s constructor 0.14), vr_toolgun (1.82: frame 0.29),
+    vr_flatplay (1.19: poseHands 0.23): the report's per-function times are ~2.4x these (load). No hot spot that a
+    noinline or a split removes without moving the same work elsewhere; -O1 on these per-frame files would cost
+    runtime, so they stay at -O2.
+  - vr_gpustats (1.9 s parse under load): windows.h + pdh.h, needed for the PDH counters; intrin.h comes in through
+    the SDK's wchar.h (ROUND22's finding). vr_ao: immintrin.h (0.44 s), needed for its AVX bake.
+  - zancle threadpool.cpp (0.86 s parse): moodycamel's blockingconcurrentqueue.h brings <chrono> (its timed waits'
+    overloads), <thread>, <mutex>, <algorithm>; ~0.4 s for one file if the chrono overloads were guarded: Zancle's.
+- Files: Windows/VisualStudio/ironwail.vcxproj, Windows/VisualStudio/quakevr.props, Quake/vr/vr.cmake,
+  Quake/thirdparty/imgui/imconfig.h, Quake/vr/external/nis/NIS_Config.h, Quake/vr/vr_testkit.hpp,
+  Quake/vr/vr_agarmor_check.cpp, Quake/vr/vr_agarmor_bridge.cpp, Quake/vr/vr_progs.cpp.
+
+## Game C++ idioms step 5: builtins as typed calls, 13 on engine value cores; bringing in new QuakeC (branch agent/qcidiom8, 2026-12-01)
+
+His words (2026-12-01): "Yes, please start the next idiom steps. Ensure that the QuakeC migration document also covers
+how future QuakeC code can be integrated after those steps are completed."
+
+- What: every builtin the game calls is a typed C++ call, `bi::find (G->world, fld::targetname, self->target)` returning
+  `Ent` (`game::bi`, Quake/game/game_bi.h), generated from one signature table, Misc/quakevr/game_bi.txt (358 rows:
+  `<ret> <name> = <fnum> (<type> <param>, ...) [core]`; Ent / Str / Fn / float / vec3 / int, `?` optional, `...`
+  variadic). `Misc/quakevr/game_bi.py --gen` writes the header; `qvr_checks game_bi` fails a stale one. All 31,127
+  `QBUILTIN*` calls in Quake/game converted by `game_bi.py <files>` (compiler-driven: each file compiled with
+  `QVR_BI_PROBE`, under which game_rt.h's QBUILTIN names its argument types; each argument then gets its parameter's
+  type by a bit-preserving named form). The wrappers keep the QBUILTIN path's bits exactly (same slots, value left in
+  OFS_RETURN for the bare calls' later `F(OFS_RETURN)` readers, which step 6 removes).
+- Cores: makevectors (also returns `bi::Vectors`), setorigin, setsize, vectoyaw, vectoangles, spawn, remove, traceline,
+  checkclient, find, findradius, pointcontents, nextent call pr_cmds.c's `PFC_*` value functions (Quake/pr_bicore.h;
+  Quake/game/game_bicore.h) with no OFS_PARM stores or dispatch; each PF_* now reads OFS_PARM into its core. Cores copy
+  their vector arguments first (game references may alias the entity's fields). Next by the profiles: walkmove,
+  movetogoal, droptofloor, ChangeYaw, tracebox, setmodel, checkbottom, ftos/vtos, cvar_set, the VR builtins.
+- Docs: GAME_CPP_IDIOMS.md "Step 5's state"; QUAKEC_MIGRATION.md section 10 "Bringing in new QuakeC code after the
+  migration" (the historical converter at bbc88b192, by hand in the target style with an example, the passes in order
+  game_idiom -> game_types_explicit -> game_consts -> game_bi -> step 6's script, the checks), table row and 3.5 updated.
+- Also: game_frames.py reads `QSTRS (o, "x.mdl")` (the typed string immediate) as it read QSTR; game_ent.h's two
+  hand-written bi:: functions replaced by the generated header.
+- Proof, per batch (Quake/game top level 377 files; mod folders and hand-written tests; the cores): the 5
+  game_idiom_hash.sh scenes identical to the base each time; saveload flat 15/0; the agrunt batch (QVR_NO_POOL=1) at
+  the end.
+- Files: Misc/quakevr/game_bi.py, game_bi.txt, game_frames.py; Quake/game/game_bi.h, game_bicore.h, game_rt.h (the
+  probe), game_ent.h, every game file with a builtin call; Quake/pr_cmds.c, Quake/pr_bicore.h; Tools/qvr_checks.
+## pcfromquest: the Quest's optimisations checked for PC VR and PC flat (branch agent/pcfromquest, 2026-12-01)
+
+His words (2026-12-01, item 3): "Look at all the successful Quest optimizations so far, and see if there's anything
+worthwhile that we could apply to PCVR or PC flatscreen without sacrificing quality significantly."
+
+- **Result: nothing new to turn on.** Everything platform-independent from the Quest rounds (questopt5-2..19's server
+  and renderer CPU speed-ups, the QuakeC/agpose/nav work, questframe's think spread and sound lead, the mesh pools, the
+  decal reach filter) already runs on the PC: no `__ANDROID__` or ES gate, `sv_perf_off` / `r_perf_off` 0 everywhere.
+  Measured there (in-run ABBA, Release, his game closed): the server speed-ups -1.2 to -1.6 ms a frame in ad_sepulcher
+  and ad_magna all woken (VR and flat), the renderer's CPU bits -0.1 to -0.2 ms of alias; the GPU items at noise.
+- **Gated to the Quest, measured and left off:** the tick cap (`host_fixedtick_max` 3; at the PC's 5.5 ms frames no
+  frame ran 3 ticks: it never engages), the world models' pre-pass off (+0.53 ms GPU at 3072 eyes: slower), D24 eye
+  depth (-0.18 ms, noise, and the near plane's loss), the program binary cache (warm start the same: the driver caches),
+  plus pcopt's earlier no-gain items (ES forms, dlmap, sub-image, invalidation). Full table with numbers:
+  QUEST_OPTIMISATIONS.md "Quest optimisations on the PC, checked again (pcfromquest)".
+- No code or defaults changed; docs only. Scripts in `scratch/` (pcq_ab.sh, pcq_sum.py, pcq_progcache.sh), not
+  committed.
+
+## dlssreflex: flat-screen NVIDIA DLSS and Reflex + Boost, design (branch agent/dlssreflex, 2026-11-30)
+
+His words (2026-12-01, item 4): "Also please add NVIDIA DLSS and NVIDIA Reflex + Boost support to our PC flatscreen
+pipeline."
+
+- Design only, in TEMPORAL.md section 9a; no code. DLSS (NGX) has no OpenGL path and Reflex has no OpenGL API (NVAPI's
+  sleep/markers take the presenting D3D11/D3D12 device; Vulkan's `VK_NV_low_latency2` takes a swapchain). Route: one
+  D3D11 device on the GL GPU shared through `WGL_NV_DX_interop2`: DLSS via NGX's D3D11 path on flat TAA's existing
+  inputs (scene, depth copy, motion vectors, Halton jitter, reactive mask), Reflex via NVAPI with the window presented
+  through a DXGI flip-model swapchain while Reflex is on (otherwise the present is unchanged).
+- Licences: NVAPI is MIT and `nvapi64.dll` is the driver's (nothing to ship; Reflex can go in the GPL exe). DLSS is under
+  the NVIDIA RTX SDKs License, whose §4.e forbids making it subject to an open-source licence: `nvngx_dlss.dll` in the
+  main zip is section 3.3's high-risk case, so packaging is his call (TEMPORAL section 12, question 9).
+- Blocked: neither SDK is on the machine and workers may not download without his go-ahead (question 10). Dev machine:
+  RTX 4090, driver 621.01.
+
+## NVIDIA Reflex + Boost in flat-screen play (branch agent/dlssreflex2, 2026-12-01)
+
+- What: Options > Display and Graphics > Desktop Screen > **NVIDIA Reflex** (`vr_flat_reflex`: Off (default), On,
+  On + Boost; flat-screen play only). On: the window presents through a D3D11 flip swapchain beside GL
+  (`WGL_NV_DX_interop2`; GL's back buffer blitted into a shared texture each present), NVAPI's sleep mode paces the
+  frames (host_maxfps's cap becomes its minimum interval) and the frame loop sets the latency markers. Debug >
+  Profiling's first line and `vr_reflex_stats`: the measured latency. Unavailable: the row dimmed with the reason
+  (`vr_nvidia_force_unavailable 1..4` forces them).
+- Files: `Quake/vr/vr_d3dbridge.cpp`, `vr_reflex.cpp`, `external/nvapi/nvapi_reflex.h` (no SDK: the IDs and structs
+  declared, MIT), hooks in host.c (`VR_ReflexFrameBegin`, `VR_ReflexMark`, `VR_ReflexPaces`) and gl_vidsdl.c
+  (`VR_ReflexPresent`). Details: TEMPORAL.md 9a.6.
+- Tests: `Misc/quakevr/reflex_test.sh <tree>` (3 runs: the forced reasons; On with a window resize; On + Boost; real
+  clock): 3/3 on the 4090 (64 latency reports, 0 marker failures, the presented image GL's to the pixel). The VR game
+  with vr_flat_reflex 1: the bridge never starts (checked).
+- Not done: DLSS (the DLSS SDK isn't on the machine; the relayed download OK wasn't usable by the worker: TEMPORAL.md
+  9a.5, section 12 questions 9-10).
+
+## includes13: the dependency audit's header proposals (branch agent/includes13, 2026-12-01)
+
+Build speed only, no behaviour change (his words_1201p.md items 5-7; BUILD_SPEED.md "Dependency audit"). Build only
+(his rule for include work): Release and the Quest's build_native.sh; every compile_commands TU object-compared.
+
+- **q_gl.h without SDL_opengl.h**: `Quake/q_glapi.h` is generated by `Misc/quakevr/includes/gen_q_glapi.py` from SDL2's
+  SDL_opengl.h / SDL_opengl_glext.h: only the GL enums, types, PFN typedefs and GL 1.x prototypes the engine's sources
+  name (~470 lines of 15k; no SDL_config.h, no windows.h path). q_gl.h defines GLAPI / GLAPIENTRY as SDL_opengl.h did
+  (dllimport with /MD). A new GL name fails to compile until the script is rerun; qvr_checks' `gl_api` check fails when
+  the header is stale.
+- **vr_mem.hpp on forward-declared ankerl**: Zancle's `Container/AnkerlUnorderedDenseFwd.hpp` (table, pair; included by
+  the full header so the two cannot drift); the heldBytes overloads take `detail::table<K, V, H, E, B, C, false>` (map;
+  V void: set), bucket size `sizeof(B)`. Only the overloads' mangled names changed (26 objects, symbol names only).
+- **sys.h without `<time.h>`, mathlib.h without `<math.h>`**: the files that called math.h through mathlib.h include it
+  (gl_draw.c, r_world.c) or use Zancle (vr_menu.cpp's help / voice chat pieces, vr_aihear_test.cpp).
+- **Zancle Hypot.hpp**: the UCRT has no `hypotf` symbol (math.h defines it inline over `_hypotf`), so `za::hypot` on
+  floats linked only where math.h happened to be included; it now calls `_hypotf` on Windows.
+- **Not done**: gl_texmgr_fwd.h (after q_glapi.h, gl_texmgr.h is q_defs.h plus ~2 ms); vr_hands.hpp / vr_backend.hpp /
+  vr_ragdoll.hpp / box3d forward types: their cost is glm's quaternion and vec headers (vr_ragdoll.hpp 73 ms of which
+  glm 43), which the glm worker owns. q_defs.h's CRT base (limits/stddef/stdarg/float, ~10 ms of its 14) is the next
+  big one, but pays only for TUs that then reach no CRT header.
+
+Per header, no PCH, interleaved A/B (base origin/next b79e3df20 vs this branch), medians of 11 (a shared machine):
+
+| header | TUs | base ms | new ms | change | how |
+|---|---|---|---|---|---|
+| q_gl.h (C, like gl_texmgr.c) | 256 | 33.6 | 7.0 | -26.6 | generated `q_glapi.h` instead of SDL_opengl.h |
+| q_gl.h (C++, like vr_menu.cpp) | 256 | 31.1 | 6.4 | -24.6 | (same) |
+| gl_texmgr.h (C) | 245 | 44.6 | 23.5 | -21.1 | through q_gl.h; what is left is q_defs.h (19 of it) |
+| vr_mem.hpp (C++) | 195 | 43.4 | 34.1 | -9.3 | ankerl forward-declared (Zancle `AnkerlUnorderedDenseFwd.hpp`) |
+| sys.h (C++, like game world.cpp) | 1302 | 32.8 | 27.5 | -5.4 | no `<time.h>` (time_t from q_defs.h's `<sys/types.h>`) |
+| mathlib.h (C++, like world.cpp) | 1232 | 31.3 | 30.6 | -0.6 | no `<math.h>` (noise: it shares the CRT base with q_defs.h) |
+| sys.h + mathlib.h (C, like cl_main.c) | ~1300 | 33.7 | 27.5 | -6.3 | both |
+| game/game_rt.h (a game TU's base) | 95 | 58.7 | 49.0 | -9.7 | sys.h, mathlib.h, q_gl-free already |
+
+Roughly 6 CPU-s (q_gl.h) + 2 (vr_mem.hpp) + 6-7 (sys.h/mathlib.h) per no-PCH full build.
+
+Checks: Release build; the Quest build (build_native.sh); obj_compare.py --old-tree over all 1401 TUs: identical except
+host.c (`__TIME__`), the 26 heldBytes-symbol objects, and 3 that now call the same CRT math through Zancle / `_hypotf`
+(vr_climb.cpp, vr_profile_systems.cpp, vr_aihear_test.cpp: optimiser placement only). 10 old-side compiles fail in the
+harness (box3d's C files, vr_crash.cpp: its copy's include paths), unchanged files. Files: Quake/q_gl.h, q_glapi.h,
+sys.h, mathlib.h, gl_draw.c, r_world.c, vr/vr_mem.hpp, Zancle Container/AnkerlUnorderedDense{,Fwd}.hpp, Math/Hypot.hpp,
+Misc/quakevr/includes/gen_q_glapi.py, Tools/qvr_checks (gl_api).
+## NVIDIA DLSS in flat-screen play (branch agent/dlss, 2026-12-01)
+
+- What: Options > Display and Graphics > Scaling > Upscaling **DLSS** (`vr_flat_upscale 4`) and **DLSS Mode**
+  (`vr_flat_dlss_mode`: DLAA, Quality (default), Balanced, Performance, Ultra Performance; it replaces Render Scale
+  while on). Flat TAA's inputs go to NGX D3D11 on the D3D11 bridge's device (shared textures over
+  `WGL_NV_DX_interop2`); the result goes back into the scene at full size, before the warp, bloom and tone curve.
+  Unavailable: the DLSS Mode row dimmed with the reason, Upscaling DLSS acts as FSR.
+- Distribution (his decision pending, TEMPORAL.md section 12 question 9): the NVIDIA code is in the optional module
+  `qvr_dlss.dll` (built only when the DLSS SDK is on the machine, `Windows/VisualStudio/qvr_dlss.vcxproj`); NVIDIA's
+  `nvngx_dlss.dll` is used only if it is next to the exe. `package-quakevr.ps1` leaves both out of the zip.
+- Files: `Quake/vr/vr_dlss.cpp`, `Quake/vr/dlss/` (module + ABI), `vr_d3dbridge.cpp` (device without swapchain, shared
+  textures), hooks in vr_temporal.cpp (resolve, jitter phases, flatWanted), vr_upscale.cpp (scale, FSR fallback),
+  gl_rmain.c (`R_SceneDrawnSize`). Details and measurements: TEMPORAL.md 9a.7.
+- Tests: `Misc/quakevr/dlss_test.sh` 4/4 on the 4090 (forced reasons + fallback; DLAA, Quality, Ultra Performance);
+  flatscale 18/0, taaparticles 2/0 (flat TAA unchanged with DLSS off). Review shots: qvr-agents/qtune/scratch/dlss_review/.
+
+## DLSS with TAA and Antialiasing; DLSS Frame Generation feasibility (branch agent/dlssopts, 2026-12-01)
+
+His words (2026-12-01): "1. Can DLSS, TAA, and Antialiasing correctly work together? If so, leave as is. Otherwise
+grey out / disable incompatible options." "2. Can we also add DLSS Frame Generation?"
+
+- **1: they never stacked, but the menu didn't say so.** DLSS resolves in TAA's place (no TAA resolve or TAA sharpening
+  on top) and the window's scene has 1 sample under TAA or DLSS (MSAA would switch both off). Now the rows that do
+  nothing are dimmed with why: Antialiasing, Anti-aliasing Shading and AA Mode (under DLSS, flat TAA, or the headset's
+  TAA), and under flat DLSS also TAA, TAA Sharpening, Render Scale (DLSS Mode sets it) and the upscaler's Sharpening.
+  The values are kept: back to FSR, MSAA/TAA return as set. A page is rebuilt when that state changes (`menuPages.aa`).
+- **Fix**: Upscaling DLSS used to drop MSAA even when DLSS couldn't run (no `nvngx_dlss.dll`: it acts as FSR), leaving
+  no antialiasing at all; MSAA now goes only when DLSS can run (`dlss::chosen(false)`).
+- **2: feasible, not on our D3D11 bridge.** The SDK on the machine has NGX-direct frame generation
+  (`nvngx_dlssg.dll`, the dlssg headers, the guide: no download needed) but only for D3D12/Vulkan, RTX 40+. Route: a
+  D3D12 bridge (GL imports shared D3D12 textures and fences through `GL_EXT_memory_object_win32` /
+  `GL_EXT_semaphore_win32`, both on the 4090's driver), Reflex and DLSS SR moved to it, a paced present thread, a
+  HUD-less copy. About 2.5-3 rounds; not started. Design and blockers: TEMPORAL.md 9b.
+- Code: `temporal::msaaOffReason` (shared by `windowSamples` and the menu), `dlss::chosen`, `msaaRowsOff` /
+  `flatDlssOn` / `aaRowsState` (vr_menu_settings.inc), the rows in vr_menu_settings.inc and vr_menu_pages.inc.
+- Tests: `dlss_test.sh` 4/4 (now: forced unavailable with 4x keeps 4 samples; Quality with 4x, Full shading and flat
+  TAA: 1 sample, 0 TAA resolves, every view through DLSS); `vr_menu_dump` under DLSS / TAA / neither shows the dimmed
+  rows and reasons as above; settings_page 23/0, flatscale 18/0, taaparticles 2/0. Scene: `flat_dlss_aa`.
+- Distribution done (branch agent/dlssfetch, 2026-12-01; his answer "Fetched by the installer, optionally"): the package
+  ships `qvr_dlss.dll` with `licenses/nvidia-dlss.txt` and never any `nvngx_*.dll` (`make_release.ps1` refuses one;
+  `-NoDlssModule` leaves the module out too). Setup's Options page has "NVIDIA DLSS (downloads from NVIDIA)", unticked,
+  PC installs only, NVIDIA's terms shown with it (ticking accepts them): it downloads nvngx_dlss.dll 310.9.16 from
+  NVIDIA's GitHub, checks the pinned size and SHA-256 and NVIDIA's Authenticode signature, puts it beside the exe
+  (install.json component `dlss`: kept by updates, removed by the uninstall; a player's own copy is never overwritten);
+  offline or unreachable it is skipped. Update screen: "Add NVIDIA DLSS"; CLI `qvr-setup dlss`. The zip's README says
+  where to get the DLL by hand; the DLSS row's missing-DLL reason points at Setup's option. Files:
+  `Installer/src/QuakeVR.Installer.Core/Packaging/NvidiaDlss.cs` (+ InstallRecord, InstallEngine, Uninstaller,
+  Authenticode `IsNvidia`), the wizard (MainViewModel, OptionsPage, WelcomePage), `Windows/package-quakevr.ps1` (`-Bin`
+  too), `Misc/release/make_release.ps1`, `vr_dlss.cpp`, `vr_menu_rows.inc`. Tests: installer self-test `nvidia dlss`
+  1/1 (local server; the real SDK file's pin and NVIDIA signature), `Misc/quakevr/package_dlss_test.sh` 15/0,
+  `dlss_test.sh` 4/4. Open: TEMPORAL.md section 3.3 rates the helper in the release zip high risk, and the module
+  links `nvsdk_ngx_d.lib` rather than the header-only loader; his call whether to keep shipping it in the zip.
+
+## sweepfx: leg sweep swoosh, miss stamina, camera (agent/sweepfx)
+
+His words (words_1201s.md, items 3 and 4): "Leg sweep needs to make a swoosh sound even if not hit. Stamina depleted should be
+lower if nothing is hit." / "Leg sweep also needs some camera movement in the same direction as the sweep."
+- Swoosh: vr_flatlegsweep.cpp gameStart plays the shove's `vr/shove.wav` on every sweep (hit or miss); Leg Sweep: Game: Swoosh Volume
+  (`vr_flat_legsweep_swoosh_volume`, 1).
+- Stamina: the start pays the shared miss share (`vr_flat_blow_miss_stamina`, 0.2x, the kick's and the shove's, no new tunable) of the
+  full sweep cost; the first monster met pays the rest (so a hit costs the same as before, a miss a fifth).
+- Camera: the view's yaw/roll already followed the leg ("Leg Sweep: Camera" rows) but faintly, so Turn With Foot 0.1 -> 0.25 and Roll
+  3 -> 5 degrees (it eases in with the body and settles back).
+- Test `vr_flat_legsweep_test` (-flatscreenmode, vrtesthall, god, notarget) 23/0: new stage Miss (swoosh counted on hit and miss, miss
+  stamina = 0.2 x full, nothing met, view yaw/roll go the sweep's way and are 0 after).
+## arenadoor: does the tutorial arena's door stay shut between waves? (branch agent/arenadoor, 2026-12-01)
+
+- **The map already keeps it shut.** The arena's entrance (`r12_shut`, two START_OPEN leaves, wait -1) is fired once by `r12_go`
+  (a trigger_once) and never again; the exit (`r12_exit`) only by `r12_won`. Entity dumps (`edicts`) at every round of the
+  playtest's arena (seed 1, god) show leaf 160 closed (absmin y -657) from the countdown to well after the clearing; the leaves
+  have hulls in the BSP (models 37/38, 40/41). No wave, relay or counter fires a door. So no generator change was made.
+- **But in the headless mock the player walks through closed doors and even room walls** (`setpos 1400 704 24`, `+forward`, 150
+  frames: x 1812, past room 2's closed door; at y 600 past its wall too). So the tutfix2 "walked out between waves" is the
+  mock's autopilot passing a shut door towards the room 12b dummy, not an open door. Not looked into why the mock player is not
+  blocked (edict 1 says MOVETYPE_WALK): worth a look by whoever owns the mock/hulls, as it makes every playtest "door opened"
+  gate vacuous.
+- vrtutorial_playtest.py: the arena loop prints `pos("arena_r")` each round; `check` adds an `arena_door` row (positions between
+  FIGHT! and "Arena cleared" all inside the courtyard, x < 1412, y > -1548). It passes, 0 outside.

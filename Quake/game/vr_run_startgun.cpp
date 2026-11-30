@@ -28,6 +28,7 @@ constexpr int VR_RunStartMelee_Choice = 2956;
 constexpr int VR_RunStartWeapon_NewParms = 2957;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

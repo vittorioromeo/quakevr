@@ -19,7 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int traceline = 15;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -28,6 +27,7 @@ constexpr int OgreMarksmanCheckAttack = 8318;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -74,7 +74,7 @@ float OgreMarksmanCheckAttack ()
 	// spot2 = targ.origin + targ.view_ofs;
 	spot2 = E(targ)->origin + E(targ)->view_ofs;
 	// traceline (spot1, spot2, FALSE, self);
-	QBUILTIN(qb::traceline, spot1, spot2, G->cVR_OffHand, G->self);
+	bi::traceline (spot1, spot2, G->cVR_OffHand, G->self);
 	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{

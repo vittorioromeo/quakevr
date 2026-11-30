@@ -19,14 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int lightstyle = 31;
-constexpr int fileexists = 301;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int setmodel = 4;
-constexpr int precache_sound = 18;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +37,7 @@ constexpr int ambient_secret_spawn = 8347;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -60,51 +53,51 @@ void light_fade_in ()
 	switch (qcpp_case(self->cnt))
 	{
 	case 0:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55408, "b"));
+		bi::lightstyle (self->style, QSTRS(55408, "b"));
 		// else if(self.cnt == 1)   lightstyle(self.style, "c");
 		break;
 	case 1:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55409, "c"));
+		bi::lightstyle (self->style, QSTRS(55409, "c"));
 		// else if(self.cnt == 2)   lightstyle(self.style, "d");
 		break;
 	case 2:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55410, "d"));
+		bi::lightstyle (self->style, QSTRS(55410, "d"));
 		// else if(self.cnt == 3)   lightstyle(self.style, "e");
 		break;
 	case 3:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55411, "e"));
+		bi::lightstyle (self->style, QSTRS(55411, "e"));
 		// else if(self.cnt == 4)   lightstyle(self.style, "f");
 		break;
 	case 4:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55412, "f"));
+		bi::lightstyle (self->style, QSTRS(55412, "f"));
 		// else if(self.cnt == 5)   lightstyle(self.style, "g");
 		break;
 	case 5:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55413, "g"));
+		bi::lightstyle (self->style, QSTRS(55413, "g"));
 		// else if(self.cnt == 6)   lightstyle(self.style, "h");
 		break;
 	case 6:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55414, "h"));
+		bi::lightstyle (self->style, QSTRS(55414, "h"));
 		// else if(self.cnt == 7)   lightstyle(self.style, "i");
 		break;
 	case 7:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55415, "i"));
+		bi::lightstyle (self->style, QSTRS(55415, "i"));
 		// else if(self.cnt == 8)   lightstyle(self.style, "j");
 		break;
 	case 8:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55416, "j"));
+		bi::lightstyle (self->style, QSTRS(55416, "j"));
 		// else if(self.cnt == 9)   lightstyle(self.style, "k");
 		break;
 	case 9:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55417, "k"));
+		bi::lightstyle (self->style, QSTRS(55417, "k"));
 		// else if(self.cnt == 10)  lightstyle(self.style, "l");
 		break;
 	case 10:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55418, "l"));
+		bi::lightstyle (self->style, QSTRS(55418, "l"));
 		// else if(self.cnt == 11){ lightstyle(self.style, "m");
 		break;
 	case 11:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55419, "m"));
+		bi::lightstyle (self->style, QSTRS(55419, "m"));
 		// return;
 		return;
 		break;
@@ -126,51 +119,51 @@ void light_fade_out ()
 	switch (qcpp_case(self->cnt))
 	{
 	case 11:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55418, "l"));
+		bi::lightstyle (self->style, QSTRS(55418, "l"));
 		// else if(self.cnt == 10)  lightstyle(self.style, "k");
 		break;
 	case 10:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55417, "k"));
+		bi::lightstyle (self->style, QSTRS(55417, "k"));
 		// else if(self.cnt == 9)   lightstyle(self.style, "j");
 		break;
 	case 9:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55416, "j"));
+		bi::lightstyle (self->style, QSTRS(55416, "j"));
 		// else if(self.cnt == 8)   lightstyle(self.style, "i");
 		break;
 	case 8:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55415, "i"));
+		bi::lightstyle (self->style, QSTRS(55415, "i"));
 		// else if(self.cnt == 7)   lightstyle(self.style, "h");
 		break;
 	case 7:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55414, "h"));
+		bi::lightstyle (self->style, QSTRS(55414, "h"));
 		// else if(self.cnt == 6)   lightstyle(self.style, "g");
 		break;
 	case 6:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55413, "g"));
+		bi::lightstyle (self->style, QSTRS(55413, "g"));
 		// else if(self.cnt == 5)   lightstyle(self.style, "f");
 		break;
 	case 5:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55412, "f"));
+		bi::lightstyle (self->style, QSTRS(55412, "f"));
 		// else if(self.cnt == 4)   lightstyle(self.style, "e");
 		break;
 	case 4:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55411, "e"));
+		bi::lightstyle (self->style, QSTRS(55411, "e"));
 		// else if(self.cnt == 3)   lightstyle(self.style, "d");
 		break;
 	case 3:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55410, "d"));
+		bi::lightstyle (self->style, QSTRS(55410, "d"));
 		// else if(self.cnt == 2)   lightstyle(self.style, "c");
 		break;
 	case 2:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55409, "c"));
+		bi::lightstyle (self->style, QSTRS(55409, "c"));
 		// else if(self.cnt == 1)   lightstyle(self.style, "b");
 		break;
 	case 1:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55408, "b"));
+		bi::lightstyle (self->style, QSTRS(55408, "b"));
 		// else if(self.cnt == 0) { lightstyle(self.style, "a");
 		break;
 	case 0:
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55407, "a"));
+		bi::lightstyle (self->style, QSTRS(55407, "a"));
 		// return;
 		return;
 		break;
@@ -208,16 +201,16 @@ void model_candle ()
 	const FnFrame frame (fnum::model_candle);
 	float t0;
 	// if(!fileexists("progs/candle.mdl")) { remove(self); return; }
-	t0 = QBUILTINF(qb::fileexists, QSTR(58131, "progs/candle.mdl"));
+	t0 = bi::fileexists (QSTRS(58131, "progs/candle.mdl"));
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// precache_model("progs/candle.mdl");
-	QBUILTIN(qb::precache_model, QSTR(58131, "progs/candle.mdl"));
+	bi::precache_model (QSTRS(58131, "progs/candle.mdl"));
 	// setmodel(self, "progs/candle.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(58131, "progs/candle.mdl"));
+	bi::setmodel (G->self, QSTRS(58131, "progs/candle.mdl"));
 	// };
 }
 
@@ -293,7 +286,7 @@ void ambient_machine ()
 		self.set (&qfields::delay, G->TRUE_);
 	}
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.use = ambient_use;
 	self.set (&qfields::use, G->ambient_use);
 	// }
@@ -377,9 +370,9 @@ int ambient_secret_spawn (glm::vec3 org)
 	const FnFrame frame (fnum::ambient_secret_spawn);
 	int ambi, oself;
 	// ambi = spawn();
-	ambi = QBUILTINI(qb::spawn);
+	ambi = bi::spawn ().ofs ();
 	// setorigin(ambi, org);
-	QBUILTIN(qb::setorigin, ambi, org);
+	bi::setorigin (Ent (ambi), org);
 	// oself= self;
 	oself = G->self.ofs ();
 	// self = ambi;

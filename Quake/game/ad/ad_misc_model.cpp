@@ -37,21 +37,6 @@ constexpr int finalangle_z = 526;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int vectoangles = 44;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int droptofloor = 30;
-constexpr int dprint = 22;
-constexpr int vtos = 24;
-constexpr int remove = 14;
-constexpr int precache_sound = 18;
-constexpr int precache_model = 19;
-constexpr int makestatic = 47;
-constexpr int traceline = 15;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -73,6 +58,7 @@ constexpr int ad_mapobject_custom = 11235;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -152,7 +138,7 @@ void ad_misc_model_findtarget ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// self.goalentity = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		bi::find (G->world, fld::targetname, self->target);
 		self.set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// if (self.goalentity.ad_classtype != ad_CT_PATHCORNER) self.target = "";
 		if (E(self->goalentity)->ad_classtype != G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -166,7 +152,7 @@ void ad_misc_model_findtarget ()
 			v0 = E(self->goalentity)->origin - self->origin;
 			self.set (&qfields::dest1, v0);
 			// self.finalangle = ad_vectormod(vectoangles(self.dest1));
-			QSETV(OFS_RETURN, qc::ad_vectormod(QBUILTINV(qb::vectoangles, self->dest1)));
+			QSETV(OFS_RETURN, qc::ad_vectormod(bi::vectoangles (self->dest1)));
 			self.set (&qfields::finalangle, QV(OFS_RETURN));
 			// self.t_length = vlen(self.dest1);
 			F(OFS_RETURN) = qbi::vlen(self->dest1);
@@ -238,7 +224,7 @@ void ad_misc_model_movetarget ()
 	// self.origin = self.origin + self.ad_dest3;
 	self.set (&qfields::origin, self->origin + self->ad_dest3);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// if (self.ad_faceangle > 0) {
 	if (self->ad_faceangle > 0.0f)
 	{
@@ -767,7 +753,7 @@ void ad_misc_model_on ()
 	// self.ad_estate = ad_ESTATE_ON;
 	game::self ().set (&qfields::ad_estate, G->TRUE_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+	bi::setmodel (G->self, E(G->self)->mdl);
 	// if (self.spawnflags & ad_MISC_COLLISION) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -778,21 +764,21 @@ void ad_misc_model_on ()
 		if (QI(t0))
 		{
 			// setsize (self, self.mins , self.maxs);
-			QBUILTIN(qb::setsize, G->self, E(G->self)->mins, E(G->self)->maxs);
+			bi::setsize (G->self, E(G->self)->mins, E(G->self)->maxs);
 			// else setsize (self, self.ad_bbmins , self.ad_bbmaxs);
 		}
 		else
 		{
-			QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+			bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 			// else setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		}
 	}
 	else
 	{
-		QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// setorigin(self, self.oldorigin + self.view_ofs);
 	}
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->oldorigin + E(G->self)->view_ofs);
+	bi::setorigin (G->self, E(G->self)->oldorigin + E(G->self)->view_ofs);
 	// if (self.spawnflags & ad_MISC_MOVEMENT) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -801,26 +787,26 @@ void ad_misc_model_on ()
 		// self.solid = ad_SOLID_TRIGGER;
 		game::self ().set (&qfields::solid, G->TRUE_);
 		// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.velocity = '0 0 0';
 		game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.origin_z = self.origin_z + 6;
 		QSETF(G->self, fld::origin_z, 530258, E(G->self)->origin.z + 6.0f);
 		// if (!droptofloor()) {
-		t0 = QBUILTINF(qb::droptofloor);
+		t0 = bi::droptofloor ();
 		if (!QI(t0))
 		{
 			// dprint ("\n\b[Model]\b "); dprint (self.mdl);
-			QBUILTIN(qb::dprint, QSTR(68491, "\n....... "));
-			QBUILTIN(qb::dprint, E(G->self)->mdl.bits ());
+			bi::dprint (QSTRS(68491, "\n....... "));
+			bi::dprint (E(G->self)->mdl);
 			// dprint (" stuck at ("); dprint (vtos(self.origin)); dprint (")\n");
-			QBUILTIN(qb::dprint, QSTR(68097, " stuck at ("));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
-			QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+			bi::dprint (QSTRS(68097, " stuck at ("));
+			bi::dprint (bi::vtos (E(G->self)->origin));
+			bi::dprint (QSTRS(62831, ")\n"));
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 		}
@@ -1011,11 +997,11 @@ void ad_misc_model ()
 	if (QCPP_SNOT(E(G->self)->mdl))
 	{
 		// dprint("\b[MISCMDL]\b Missing model to load\n");
-		QBUILTIN(qb::dprint, QSTR(68492, "......... Missing model to load\n"));
+		bi::dprint (QSTRS(68492, "......... Missing model to load\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1045,15 +1031,15 @@ void ad_misc_model ()
 	// if (self.noise1 != "") precache_sound(self.noise1);
 	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
+		bi::precache_sound (E(G->self)->noise1);
 	}
 	// if (self.noise2 != "") precache_sound(self.noise2);
 	if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
+		bi::precache_sound (E(G->self)->noise2);
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// self.ad_classtype = ad_CT_MISCMODEL;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_MISCMODEL);
 	// self.ad_classgroup = ad_CG_MISCENT;
@@ -1118,13 +1104,13 @@ void ad_misc_model ()
 		if ((G->ad_engine == G->VR_ATT_DAGGER_) && (G->ad_ext_ftepart == G->cVR_OffHand))
 		{
 			// { remove(self); return; }
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			return;
 		}
 		// if (ad_engine == ad_ENG_FITZ) { remove(self); return; }
 		if (G->ad_engine == G->TRUE_)
 		{
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			return;
 		}
 		// if (self.spawnflags & ad_ENT_SPNSTATIC) {
@@ -1132,7 +1118,7 @@ void ad_misc_model ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// setmodel (self, self.mdl);
-		QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+		bi::setmodel (G->self, E(G->self)->mdl);
 		// if (self.pos1_z < 0) self.frame = self.pos1_x;
 		if (E(G->self)->pos1.z < 0.0f)
 		{
@@ -1154,7 +1140,7 @@ void ad_misc_model ()
 			game::self ().set (&qfields::skin, E(G->self)->pos2.z);
 			// makestatic(self);
 		}
-		QBUILTIN(qb::makestatic, G->self);
+		bi::makestatic (G->self);
 		// return;
 		return;
 	}
@@ -1407,18 +1393,18 @@ void ad_misc_model ()
 		// self.solid = ad_SOLID_BBOX;
 		game::self ().set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// setmodel(self, self.mdl);
-		QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+		bi::setmodel (G->self, E(G->self)->mdl);
 		// if (ad_CheckZeroVector(self.ad_bbmins)) {
 		t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 		if (t0)
 		{
 			// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-			QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+			bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 			// else setsize (self, self.ad_bbmins , self.ad_bbmaxs);
 		}
 		else
 		{
-			QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+			bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 			// self.velocity = '0 0 0';
 		}
 		game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -1429,18 +1415,18 @@ void ad_misc_model ()
 			game::self ().set (&qfields::ad_facevector, glm::vec3(-90.0f, 0.0f, 0.0f));
 		}
 		// traceline(self.origin, self.origin-'0 0 1024', ad_FALSE, self);
-		QBUILTIN(qb::traceline, E(G->self)->origin, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 1024.0f), G->cVR_OffHand, G->self);
+		bi::traceline (E(G->self)->origin, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 1024.0f), G->cVR_OffHand, G->self);
 		// self.origin_z = self.origin_z + 6;
 		QSETF(G->self, fld::origin_z, 530855, E(G->self)->origin.z + 6.0f);
 		// droptofloor();
-		QBUILTIN(qb::droptofloor);
+		bi::droptofloor ();
 		// self.oldorigin = self.origin;
 		game::self ().set (&qfields::oldorigin, E(G->self)->origin);
 		// if (self.ad_normalangle > 0) {
 		if (E(G->self)->ad_normalangle > 0.0f)
 		{
 			// self.finalangle = vectoangles(trace_plane_normal);
-			QBUILTIN(qb::vectoangles, G->trace_plane_normal);
+			bi::vectoangles (G->trace_plane_normal);
 			QSETV3(G->self, fld::finalangle, 530866, QV(OFS_RETURN));
 			// self.finalangle_z = ad_anglemod(self.angles_y+180);
 			F(OFS_RETURN) = qc::ad_anglemod(E(G->self)->angles.y + 180.0f);
@@ -1448,9 +1434,9 @@ void ad_misc_model ()
 			// self.finalangle_x = -self.finalangle_x;
 			QSETF(G->self, fld::finalangle, 530875, 0.0f - E(G->self)->finalangle.x);
 			// makevectors(self.finalangle);
-			QBUILTIN(qb::makevectors, E(G->self)->finalangle);
+			bi::makevectors (E(G->self)->finalangle);
 			// self.angles = vectoangles(v_up);
-			QBUILTIN(qb::vectoangles, G->v_up);
+			bi::vectoangles (G->v_up);
 			QSETV3(G->self, fld::angles_x, 530881, QV(OFS_RETURN));
 		}
 		// if (self.ad_alphastart >= 1) {
@@ -1458,7 +1444,7 @@ void ad_misc_model ()
 	if (E(G->self)->ad_alphastart >= 1.0f)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		game::self ().set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.owner = self;
 		Ent (E(G->self)->ad_attachment).set (&qfields::owner, G->self);

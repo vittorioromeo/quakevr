@@ -24,13 +24,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int dprint = 22;
-constexpr int vtos = 24;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -141,6 +134,8 @@ constexpr int monster_knight = 5604;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -1411,14 +1406,14 @@ void monster_knight ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/knight.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55473, "progs/knight.mdl"));
+	bi::precache_model (QSTRS(55473, "progs/knight.mdl"));
 	// precache_model("progs/h_knight.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53711, "progs/h_knight.mdl"));
+	bi::precache_model (QSTRS(53711, "progs/h_knight.mdl"));
 	// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1428,36 +1423,36 @@ void monster_knight ()
 	if (t0 && t1)
 	{
 		// precache_model(VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl"));
-		QBUILTIN(qb::precache_model, QF(qc::VR_StatueFile(QSTR(53452, "progs/statgib1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))));
+		bi::precache_model (Str (QI (QF(qc::VR_StatueFile(QSTR(53452, "progs/statgib1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))))));
 		// precache_model(VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl"));
-		QBUILTIN(qb::precache_model, QF(qc::VR_StatueFile(QSTR(53453, "progs/statgib2.mdl"), QSTR(53713, "progs/vr_rock2.mdl"))));
+		bi::precache_model (Str (QI (QF(qc::VR_StatueFile(QSTR(53453, "progs/statgib2.mdl"), QSTR(53713, "progs/vr_rock2.mdl"))))));
 		// precache_model(VR_StatueFile("progs/statgib3.mdl", "progs/vr_rock3.mdl"));
-		QBUILTIN(qb::precache_model, QF(qc::VR_StatueFile(QSTR(53454, "progs/statgib3.mdl"), QSTR(53714, "progs/vr_rock3.mdl"))));
+		bi::precache_model (Str (QI (QF(qc::VR_StatueFile(QSTR(53454, "progs/statgib3.mdl"), QSTR(53714, "progs/vr_rock3.mdl"))))));
 		// precache_sound(VR_StatueFile("statue/see.wav", "knight/ksight.wav"));
-		QBUILTIN(qb::precache_sound, QF(qc::VR_StatueFile(QSTR(61985, "statue/see.wav"), QSTR(53629, "knight/ksight.wav"))));
+		bi::precache_sound (Str (QI (QF(qc::VR_StatueFile(QSTR(61985, "statue/see.wav"), QSTR(53629, "knight/ksight.wav"))))));
 		// precache_sound(VR_StatueFile("statue/idle.wav", "knight/idle.wav"));
-		QBUILTIN(qb::precache_sound, QF(qc::VR_StatueFile(QSTR(61984, "statue/idle.wav"), QSTR(55559, "knight/idle.wav"))));
+		bi::precache_sound (Str (QI (QF(qc::VR_StatueFile(QSTR(61984, "statue/idle.wav"), QSTR(55559, "knight/idle.wav"))))));
 		// precache_sound(VR_StatueFile("statue/pain.wav", "knight/khurt.wav"));
-		QBUILTIN(qb::precache_sound, QF(qc::VR_StatueFile(QSTR(61968, "statue/pain.wav"), QSTR(55558, "knight/khurt.wav"))));
+		bi::precache_sound (Str (QI (QF(qc::VR_StatueFile(QSTR(61968, "statue/pain.wav"), QSTR(55558, "knight/khurt.wav"))))));
 		// precache_sound(VR_StatueFile("statue/death.wav", "knight/kdeath.wav"));
-		QBUILTIN(qb::precache_sound, QF(qc::VR_StatueFile(QSTR(61969, "statue/death.wav"), QSTR(55557, "knight/kdeath.wav"))));
+		bi::precache_sound (Str (QI (QF(qc::VR_StatueFile(QSTR(61969, "statue/death.wav"), QSTR(55557, "knight/kdeath.wav"))))));
 		// else
 		// precache_sound("knight/kdeath.wav");
 	}
 	else
 	{
-		QBUILTIN(qb::precache_sound, QSTR(55557, "knight/kdeath.wav"));
+		bi::precache_sound (QSTRS(55557, "knight/kdeath.wav"));
 		// precache_sound("knight/khurt.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55558, "knight/khurt.wav"));
+		bi::precache_sound (QSTRS(55558, "knight/khurt.wav"));
 		// precache_sound("knight/ksight.wav");
-		QBUILTIN(qb::precache_sound, QSTR(53629, "knight/ksight.wav"));
+		bi::precache_sound (QSTRS(53629, "knight/ksight.wav"));
 		// precache_sound("knight/idle.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55559, "knight/idle.wav"));
+		bi::precache_sound (QSTRS(55559, "knight/idle.wav"));
 		// precache_sound("knight/sword1.wav");
 	}
-	QBUILTIN(qb::precache_sound, QSTR(54513, "knight/sword1.wav"));
+	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
 	// precache_sound("knight/sword2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54237, "knight/sword2.wav"));
+	bi::precache_sound (QSTRS(54237, "knight/sword2.wav"));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1486,9 +1481,9 @@ void monster_knight ()
 	// self.movetype = MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/knight.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55473, "progs/knight.mdl"));
+	bi::setmodel (G->self, QSTRS(55473, "progs/knight.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 26');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 26.0f));
+	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 26.0f));
 	// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
 	if (!qc::VR_OtherFlags() && (float)((int)E(G->self)->spawnflags & (int)2.0f))
 	{
@@ -1504,15 +1499,15 @@ void monster_knight ()
 		if (QCPP_SNOT(E(G->self)->targetname))
 		{
 			// dprint("statue not targeted\n");
-			QBUILTIN(qb::dprint, QSTR(61989, "statue not targeted\n"));
+			bi::dprint (QSTRS(61989, "statue not targeted\n"));
 			// dprint(self.classname);
-			QBUILTIN(qb::dprint, E(G->self)->classname.bits ());
+			bi::dprint (E(G->self)->classname);
 			// dprint(" at ");
-			QBUILTIN(qb::dprint, QSTR(53810, " at "));
+			bi::dprint (QSTRS(53810, " at "));
 			// dprint(vtos(self.origin));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint("\n");
-			QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+			bi::dprint (QSTRS(53510, "\n"));
 			// return;
 			return;
 		}

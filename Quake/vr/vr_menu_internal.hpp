@@ -765,6 +765,12 @@ void allowTwoHands(int slot);
 [[nodiscard]] int editedHotspot();
 extern int handCalPageOwn;
 extern int itemCollectionPageMode;
+// (dlssopts, his words 2026-12-01 item 1) The antialiasing rows another one leaves without effect, dimmed with why:
+// Antialiasing (MSAA) under TAA or DLSS (msaaRowsOff: the reason or null); TAA, TAA Sharpening, Render Scale and the
+// upscaler's Sharpening under flat DLSS (flatDlssOn). aaRowsState: both as bits, a page built for others built again.
+[[nodiscard]] const char* msaaRowsOff();
+[[nodiscard]] bool flatDlssOn();
+[[nodiscard]] int aaRowsState();
 void matchControllerPreview();
 za::Vector<Item> pageAdvanced();
 za::Vector<Item> pageCarryingHub();

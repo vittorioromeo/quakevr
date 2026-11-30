@@ -35,12 +35,6 @@ constexpr int origin = 10;
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int sprintf = 65;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int bprint = 21;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -50,6 +44,7 @@ constexpr int VR_ImpTest_One = 4689;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -105,7 +100,7 @@ void ArraySet_spots (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -149,7 +144,7 @@ void ArrayGet_spots (float __indexg)
 			QCPP_RETURNG(l_spots + 18); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
 	QCPP_RETURNG(l_spots + 18); return;
 }
 
@@ -203,7 +198,7 @@ void ArraySet_targets (float indexs___, int value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -247,7 +242,7 @@ void ArrayGet_targets (float __indexg)
 			QCPP_RETURNG(l_targets + 6); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
 	QCPP_RETURNG(l_targets + 6); return;
 }
 
@@ -291,7 +286,7 @@ void ArrayGet_spots_24933 (float __indexg)
 			QCPP_RETURNG(l_spots + 18); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
 	QCPP_RETURNG(l_spots + 18); return;
 }
 
@@ -335,7 +330,7 @@ void ArrayGet_targets_24934 (float __indexg)
 			QCPP_RETURNG(l_targets + 6); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
 	QCPP_RETURNG(l_targets + 6); return;
 }
 
@@ -353,7 +348,7 @@ int VR_ImpTest_Target (float i, glm::vec3 xAt)
 		return G->world.ofs ();
 	}
 	// entity e = spawn();
-	e = QBUILTINI(qb::spawn);
+	e = bi::spawn ().ofs ();
 	// e.classname = i == 1 ? "vr_crate_piece" : (i == 2 ? "misc_explobox" : (i == 3 ? "vr_imptest_flesh" :
 	if (i == 1.0f)
 	{
@@ -406,7 +401,7 @@ int VR_ImpTest_Target (float i, glm::vec3 xAt)
 	// e.takedamage = DAMAGE_YES;
 	Ent (e).set (&qfields::takedamage, G->TRUE_);
 	// setorigin(e, xAt);
-	QBUILTIN(qb::setorigin, e, xAt);
+	bi::setorigin (Ent (e), xAt);
 	// return e;
 	return e;
 }
@@ -432,7 +427,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 	{
 		ternary = E(t)->classname.id ();
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61288, "imptest: ladder %g on %s\n"), k, ternary));
+	bi::bprint (bi::sprintf (QSTRS(61288, "imptest: ladder %g on %s\n"), k, ternary));
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// if(k == 1)
@@ -457,11 +452,11 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 	if (k == 2.0f)
 	{
 		// entity m = spawn();
-		m = QBUILTINI(qb::spawn);
+		m = bi::spawn ().ofs ();
 		// m.classname = "vr_imptest_nail";
 		Ent (m).set (&qfields::classname, game::Str (QSTR(61289, "vr_imptest_nail")));
 		// setorigin(m, at - dir * 4);
-		QBUILTIN(qb::setorigin, m, at - (dir * 4.0f));
+		bi::setorigin (Ent (m), at - (dir * 4.0f));
 		// m.velocity = dir * 1000;
 		Ent (m).set (&qfields::velocity, dir * 1000.0f);
 		// trace_plane_normal = -dir;
@@ -475,7 +470,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// self = oself;
 		G->self = Ent (oself);
 		// remove(m);
-		QBUILTIN(qb::remove, m);
+		bi::remove (Ent (m));
 		// };
 		return;
 	}
@@ -493,7 +488,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// float fl = VR_HitNonFlesh(t, at, dir, 15);
 		fl = qc::VR_HitNonFlesh(t, at, dir, 15.0f);
 		// bprint(sprintf("imptest: nonflesh %g\n", fl));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61290, "imptest: nonflesh %g\n"), fl));
+		bi::bprint (bi::sprintf (QSTRS(61290, "imptest: nonflesh %g\n"), fl));
 		// };
 		return;
 	}
@@ -521,7 +516,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// VR_Melee_HitSoundOn(t, "fisthit.wav", FALSE)));
 		t0 = F(OFS_RETURN);
 		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(t, QSTR(53746, "fisthit.wav"), G->cVR_OffHand);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, F(OFS_RETURN)));
 		// };
 		return;
 	}

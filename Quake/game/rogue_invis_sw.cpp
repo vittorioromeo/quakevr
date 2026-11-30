@@ -21,11 +21,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -77,6 +72,7 @@ constexpr int monster_sword = 7393;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -520,7 +516,7 @@ void sword_die ()
 		// self.solid = SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 		// self.think = SUB_Remove;
 		self.set (&qfields::think, G->SUB_Remove);
 		// self.nextthink = time + 0.1;
@@ -600,18 +596,18 @@ void monster_sword ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/sword.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53587, "progs/sword.mdl"));
+	bi::precache_model (QSTRS(53587, "progs/sword.mdl"));
 	// precache_sound("knight/sword1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54513, "knight/sword1.wav"));
+	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
 	// precache_sound("knight/ksight.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53629, "knight/ksight.wav"));
+	bi::precache_sound (QSTRS(53629, "knight/ksight.wav"));
 	// precache_sound("player/axhit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53747, "player/axhit2.wav"));
+	bi::precache_sound (QSTRS(53747, "player/axhit2.wav"));
 	// if(cvar_hget(cvarh_vr_admelee_drops))
 	t0 = qbi::cvar_hget(G->cvarh_vr_admelee_drops) != 0.0f;
 	if (QI(t0))
@@ -626,9 +622,9 @@ void monster_sword ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/sword.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53587, "progs/sword.mdl"));
+	bi::setmodel (G->self, QSTRS(53587, "progs/sword.mdl"));
 	// setsize(self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.health = 150;  // 75;
 	self.set (&qfields::health, 150.0f);
 	// if(!self.delay)

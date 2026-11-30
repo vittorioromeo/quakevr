@@ -215,6 +215,7 @@
       ..\..\Quake\vr\external\zancle\include\Zancle\Concurrency\ThreadPool.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Config.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Container\AnkerlUnorderedDense.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Container\AnkerlUnorderedDenseFwd.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Container\Array.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Container\Bitset.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Container\ChunkedVector.hpp;

@@ -19,13 +19,6 @@ constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -131,6 +124,7 @@ constexpr int cu_monster_dog = 23528;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -186,7 +180,7 @@ void cu_Dog_JumpTouchGround ()
 	const Ent self = game::self ();
 	float t0;
 	// if (!checkbottom(self))
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & cu_FL_ONGROUND)
@@ -769,7 +763,7 @@ void cu_dog_leap2 ()
 	if (t0 || t1)
 	{
 		// makevectors (self.angles);
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
 		F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
 		self.set (&qfields::flags, F(OFS_RETURN));
@@ -1422,9 +1416,9 @@ void cu_monster_dog_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/dog.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55469, "progs/dog.mdl"));
+	bi::setmodel (G->self, QSTRS(55469, "progs/dog.mdl"));
 	// setsize (self, '-32 -32 -24', '32 32 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 40.0f));
 	// self.health = 35;
 	game::self ().set (&qfields::health, 35.0f);
 	// self.cu_customflags |= cu_CFL_MELEEONLY;
@@ -1505,28 +1499,28 @@ void cu_monster_dog ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model ("progs/h_dog.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53707, "progs/h_dog.mdl"));
+	bi::precache_model (QSTRS(53707, "progs/h_dog.mdl"));
 	// precache_model ("progs/dog.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55469, "progs/dog.mdl"));
+	bi::precache_model (QSTRS(55469, "progs/dog.mdl"));
 	// precache_sound ("dog/dattack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55568, "dog/dattack1.wav"));
+	bi::precache_sound (QSTRS(55568, "dog/dattack1.wav"));
 	// precache_sound ("dog/ddeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55569, "dog/ddeath.wav"));
+	bi::precache_sound (QSTRS(55569, "dog/ddeath.wav"));
 	// precache_sound ("dog/dpain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55570, "dog/dpain1.wav"));
+	bi::precache_sound (QSTRS(55570, "dog/dpain1.wav"));
 	// precache_sound ("dog/dsight.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53637, "dog/dsight.wav"));
+	bi::precache_sound (QSTRS(53637, "dog/dsight.wav"));
 	// precache_sound ("dog/idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55571, "dog/idle.wav"));
+	bi::precache_sound (QSTRS(55571, "dog/idle.wav"));
 	// self.health = 35;
 	game::self ().set (&qfields::health, 35.0f);
 	// setsize (self, '-32 -32 -24', '32 32 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_dog_spawner ) ) return;
 	t0 = qc::cu_monster_spawnsetup(G->cu_monster_dog_spawner.num ()) != 0.0f;
 	if (QI(t0))

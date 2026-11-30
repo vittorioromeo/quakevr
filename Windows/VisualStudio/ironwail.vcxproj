@@ -284,6 +284,7 @@
     <ClInclude Include="..\..\Quake\q_sound.h" />
     <ClInclude Include="..\..\Quake\q_stdinc.h" />
     <ClInclude Include="..\..\Quake\q_gl.h" />
+    <ClInclude Include="..\..\Quake\q_glapi.h" />
     <ClInclude Include="..\..\Quake\q_gltypes.h" />
     <ClInclude Include="..\..\Quake\q_endian.h" />
     <ClInclude Include="..\..\Quake\q_sdl.h" />
@@ -336,6 +337,7 @@
     </CopyFileToFolders>
   </ItemGroup>
   <!-- QVR: Dear ImGui v1.92.8 (Quake/thirdparty/imgui, MIT: its LICENSE.txt), the flat-screen tools' UI (Quake/vr/vr_imgui.cpp): C++, no precompiled header, its own warnings off. -->
+  <!-- Outside Debug at -O1, inlining only what is marked inline (/Ob1): a tools-only UI; it halves its backend time (6.4 -> 3.2 s alone, ImFontAtlasBuildUpdateBasicTexData's unrolled cursor bitmap 0.76 s of it) for ~9 us a heavy frame (docs/vr-port/ROUND26.md, "bs3engine"). -->
   <ItemGroup>
     <ClCompile Include="..\..\Quake\thirdparty\imgui\imgui.cpp">
       <CompileAs>CompileAsCpp</CompileAs>
@@ -343,6 +345,7 @@
       <TreatWarningAsError>false</TreatWarningAsError>
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <AdditionalIncludeDirectories>..\..\Quake\thirdparty\imgui;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions Condition="'$(Configuration)'!='Debug'">%(AdditionalOptions) /clang:-O1 /Ob1</AdditionalOptions>
     </ClCompile>
     <ClCompile Include="..\..\Quake\thirdparty\imgui\imgui_demo.cpp">
       <CompileAs>CompileAsCpp</CompileAs>
@@ -350,6 +353,7 @@
       <TreatWarningAsError>false</TreatWarningAsError>
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <AdditionalIncludeDirectories>..\..\Quake\thirdparty\imgui;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions Condition="'$(Configuration)'!='Debug'">%(AdditionalOptions) /clang:-O1 /Ob1</AdditionalOptions>
     </ClCompile>
     <ClCompile Include="..\..\Quake\thirdparty\imgui\imgui_draw.cpp">
       <CompileAs>CompileAsCpp</CompileAs>
@@ -357,6 +361,7 @@
       <TreatWarningAsError>false</TreatWarningAsError>
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <AdditionalIncludeDirectories>..\..\Quake\thirdparty\imgui;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions Condition="'$(Configuration)'!='Debug'">%(AdditionalOptions) /clang:-O1 /Ob1</AdditionalOptions>
     </ClCompile>
     <ClCompile Include="..\..\Quake\thirdparty\imgui\imgui_tables.cpp">
       <CompileAs>CompileAsCpp</CompileAs>
@@ -364,6 +369,7 @@
       <TreatWarningAsError>false</TreatWarningAsError>
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <AdditionalIncludeDirectories>..\..\Quake\thirdparty\imgui;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions Condition="'$(Configuration)'!='Debug'">%(AdditionalOptions) /clang:-O1 /Ob1</AdditionalOptions>
     </ClCompile>
     <ClCompile Include="..\..\Quake\thirdparty\imgui\imgui_widgets.cpp">
       <CompileAs>CompileAsCpp</CompileAs>
@@ -371,6 +377,7 @@
       <TreatWarningAsError>false</TreatWarningAsError>
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <AdditionalIncludeDirectories>..\..\Quake\thirdparty\imgui;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions Condition="'$(Configuration)'!='Debug'">%(AdditionalOptions) /clang:-O1 /Ob1</AdditionalOptions>
     </ClCompile>
     <ClCompile Include="..\..\Quake\thirdparty\imgui\imgui_impl_sdl2.cpp">
       <CompileAs>CompileAsCpp</CompileAs>
@@ -378,6 +385,7 @@
       <TreatWarningAsError>false</TreatWarningAsError>
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <AdditionalIncludeDirectories>..\..\Quake\thirdparty\imgui;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions Condition="'$(Configuration)'!='Debug'">%(AdditionalOptions) /clang:-O1 /Ob1</AdditionalOptions>
     </ClCompile>
     <ClCompile Include="..\..\Quake\thirdparty\imgui\imgui_impl_opengl3.cpp">
       <CompileAs>CompileAsCpp</CompileAs>
@@ -385,6 +393,7 @@
       <TreatWarningAsError>false</TreatWarningAsError>
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <AdditionalIncludeDirectories>..\..\Quake\thirdparty\imgui;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions Condition="'$(Configuration)'!='Debug'">%(AdditionalOptions) /clang:-O1 /Ob1</AdditionalOptions>
     </ClCompile>
     <ClInclude Include="..\..\Quake\thirdparty\imgui\imconfig.h" />
     <ClInclude Include="..\..\Quake\thirdparty\imgui\imgui.h" />
@@ -422,4 +431,13 @@
       <ForcedIncludeFiles></ForcedIncludeFiles>
     </ClCompile>
   </ItemGroup>
+  <!-- The optional DLSS module (qvr_dlss.vcxproj; TEMPORAL.md 9a.7): built after the engine, into its folder, only when
+       NVIDIA's DLSS SDK is on this machine (DLSS_SDK_DIR, else C:\OHWorkspace\tools\DLSS\). Without it nothing happens. -->
+  <PropertyGroup>
+    <QvrDlssSdkDir Condition="'$(QvrDlssSdkDir)'=='' and '$(DLSS_SDK_DIR)'!=''">$(DLSS_SDK_DIR)\</QvrDlssSdkDir>
+    <QvrDlssSdkDir Condition="'$(QvrDlssSdkDir)'==''">C:\OHWorkspace\tools\DLSS\</QvrDlssSdkDir>
+  </PropertyGroup>
+  <Target Name="QvrDlssModule" AfterTargets="Build" Condition="Exists('$(QvrDlssSdkDir)include\nvsdk_ngx.h')">
+    <MSBuild Projects="qvr_dlss.vcxproj" Properties="Configuration=Release;Platform=x64;QvrDlssSdkDir=$(QvrDlssSdkDir);QvrDlssOutDir=$(OutDir);SolutionDir=$(SolutionDir)" />
+  </Target>
 </Project>

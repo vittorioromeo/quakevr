@@ -27,15 +27,6 @@ constexpr int ad_jumprange_y = 3541;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int checkbottom = 35;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int pointcontents = 36;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -163,6 +154,8 @@ constexpr int ad_minion_voreling = 17685;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -740,16 +733,16 @@ void ad_voreling_spitacid (float ad_sideang)
 		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69603, "voreling/hiss2.wav"), 1.0f, G->TRUE_);
 	}
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
 	// ad_ang = vectoangles(self.enemy.origin - ad_org);
-	ad_ang = QBUILTINV(qb::vectoangles, E(self->enemy)->origin - ad_org);
+	ad_ang = bi::vectoangles (E(self->enemy)->origin - ad_org);
 	// ad_ang_x = -self.ad_attack_elev; // Negative = upwards angle
 	ad_ang.x = 0.0f - self->ad_attack_elev;
 	// makevectors (ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_dir = (v_forward + v_right * ad_sideang) * ad_SPEED_VORELING;
 	ad_dir = (G->v_forward + (G->v_right * ad_sideang)) * G->VR_TRAILER_CLEAN_RADIUS_;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
@@ -1055,7 +1048,7 @@ void ad_Voreling_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -1116,7 +1109,7 @@ void ad_voreling_leap3 ()
 	// self.touch = ad_Voreling_JumpTouch;
 	self.set (&qfields::touch, G->ad_Voreling_JumpTouch);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
 	v0 = G->v_forward * self->ad_jumpdist.x;
 	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
@@ -1279,7 +1272,7 @@ void ad_voreling_droptouch ()
 	const Ent self = game::self ();
 	float t0;
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -1290,11 +1283,11 @@ void ad_voreling_droptouch ()
 			// self.origin_z = self.origin_z + 8;
 			QSETF(G->self, fld::origin_z, 587378, self->origin.z + 8.0f);
 			// setorigin(self, self.origin); // raise up
-			QBUILTIN(qb::setorigin, G->self, self->origin);
+			bi::setorigin (G->self, self->origin);
 			// self.ad_attack_timer = time + 1; // reset timer
 			self.set (&qfields::ad_attack_timer, G->time + 1.0f);
 			// makevectors (self.angles);
-			QBUILTIN(qb::makevectors, self->angles);
+			bi::makevectors (self->angles);
 			// self.velocity = v_forward * 100 + '0 0 200';
 			self.set (&qfields::velocity, (G->v_forward * 100.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
 		}
@@ -1306,7 +1299,7 @@ void ad_voreling_droptouch ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.view_ofs = '0 0 0';
 	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.view_ofs_z = self.maxs_z*0.5;
@@ -1439,7 +1432,7 @@ void ad_voreling_wakeup ()
 		QSETF(G->self, fld::origin_z, 587494, self->origin.z - 32.0f);
 		// setorigin(self, self.origin);  // Move down slightly
 	}
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.movetype = ad_MOVETYPE_TOSS;  // Affected by gravity
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.solid = ad_SOLID_SLIDEBOX;
@@ -1453,7 +1446,7 @@ void ad_voreling_wakeup ()
 	// ad_SUB_AttackFinished(2 + random()); // No attacking
 	qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 	// makevectors (self.angles);   // Move towards face direction
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = v_forward * 50;  // Slight nudge forward
 	self.set (&qfields::velocity, G->v_forward * 50.0f);
 	// self.touch = ad_voreling_droptouch; // Touch something?
@@ -1583,7 +1576,7 @@ void ad_voreling_grow10 ()
 	// void() ad_voreling_grow10= [ $grow10, ad_voreling_run1 ] {
 	QCPP_STATE(33.0f, G->ad_voreling_run1);
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-	QBUILTIN(qb::pointcontents, self->origin);
+	bi::pointcontents (self->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SOLID_)
 	{
 		// self.health = self.ad_gibhealth;
@@ -1901,11 +1894,11 @@ void ad_monster_voreling ()
 		// self.ad_gib1mdl = "progs/gib_vorelegp.mdl"; // Single Leg
 		self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69608, "progs/gib_vorelegp.mdl")));
 		// precache_model (self.mdl);
-		QBUILTIN(qb::precache_model, self->mdl.bits ());
+		bi::precache_model (self->mdl);
 		// precache_model (self.ad_gib1mdl);
-		QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+		bi::precache_model (self->ad_gib1mdl);
 		// precache_model (ad_MODEL_PROJ_VORE);   // Spit Projectile
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_VORE);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_VORE));
 	}
 	// if (!(self.spawnflags & ad_MON_VORELING_LARGE) ||
 	t0 = !(float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
@@ -1921,34 +1914,34 @@ void ad_monster_voreling ()
 		// self.ad_gib1mdl = "progs/gib_voreleg.mdl";  // Single Leg
 		self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69610, "progs/gib_voreleg.mdl")));
 		// precache_model (self.mdl);
-		QBUILTIN(qb::precache_model, self->mdl.bits ());
+		bi::precache_model (self->mdl);
 		// precache_model (self.ad_gib1mdl);
-		QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+		bi::precache_model (self->ad_gib1mdl);
 	}
 	// self.ad_idle_sound = "voreling/idle.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69611, "voreling/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound("voreling/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69606, "voreling/death.wav"));
+	bi::precache_sound (QSTRS(69606, "voreling/death.wav"));
 	// self.ad_pain_sound = "voreling/pain.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69612, "voreling/pain.wav")));
 	// precache_sound(self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound("voreling/miss.wav"); // Spit misses
-	QBUILTIN(qb::precache_sound, QSTR(67640, "voreling/miss.wav"));
+	bi::precache_sound (QSTRS(67640, "voreling/miss.wav"));
 	// precache_sound("voreling/hiss2.wav"); // Spit attack
-	QBUILTIN(qb::precache_sound, QSTR(69603, "voreling/hiss2.wav"));
+	bi::precache_sound (QSTRS(69603, "voreling/hiss2.wav"));
 	// precache_sound("voreling/attackmunch.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69604, "voreling/attackmunch.wav"));
+	bi::precache_sound (QSTRS(69604, "voreling/attackmunch.wav"));
 	// precache_sound("voreling/attacktear.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69605, "voreling/attacktear.wav"));
+	bi::precache_sound (QSTRS(69605, "voreling/attacktear.wav"));
 	// precache_sound("voreling/jumpland.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69613, "voreling/jumpland.wav"));
+	bi::precache_sound (QSTRS(69613, "voreling/jumpland.wav"));
 	// self.ad_sight_sound = "voreling/sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69614, "voreling/sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// if (self.ad_classtype != ad_CT_CACHEVORELING) ad_setup_voreling();
 	if (self->ad_classtype != G->ad_CT_CACHEVORELING)
 	{
@@ -2143,11 +2136,11 @@ void ad_minion_voreling (glm::vec3 ad_minion_org, int ad_minion_targ)
 	// ad_update_minioncount(self.owner, 1);  // Update spawn counters
 	qc::ad_update_minioncount(QI(self->owner.bits ()), 1.0f);
 	// ad_minion = spawn();
-	ad_minion = QBUILTINI(qb::spawn);
+	ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_voreling"; // For function searching
 	Ent (ad_minion).set (&qfields::classname, game::Str (QSTR(57081, "monster_voreling")));
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location
-	QBUILTIN(qb::setorigin, ad_minion, ad_minion_org);
+	bi::setorigin (Ent (ad_minion), ad_minion_org);
 	// ad_minion.owner = self.owner;    // Spawner Parent Link
 	Ent (ad_minion).set (&qfields::owner, self->owner);
 	// self.owner = ad_minion;     // Stop gibs interacting with minion

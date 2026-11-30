@@ -20,9 +20,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -74,6 +71,8 @@ constexpr int ad_monster_xmas_snowman = 18287;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -479,7 +478,7 @@ void ad_SnowmFireNails ()
 	// sound(self, ad_CHAN_WEAPON, "xmas/snowman/nail_fire.wav", 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69739, "xmas/snowman/nail_fire.wav"), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -732,35 +731,35 @@ void ad_monster_xmas_snowman ()
 	// self.ad_gib2sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib2sound, G->IID_ANTIGRAV_);
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);    // Top Hat
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);    // Claw
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);    // Gun
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);    // Snow-BALLS!
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// precache_model (ad_MODEL_PROJ_NGRED);   // Red Nails (easier to see)
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_NGRED);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
 	// self.ad_idle_sound = "xmas/snowman/idle.wav"; // Rustling sound
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69745, "xmas/snowman/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_sight_sound = "xmas/snowman/sight1.wav"; // Deep voice
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69746, "xmas/snowman/sight1.wav")));
 	// self.ad_sight_sound2 = "xmas/snowman/sight2.wav"; // Growling
 	self.set (&qfields::ad_sight_sound2, game::Str (QSTR(69747, "xmas/snowman/sight2.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound (self.ad_sight_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound2.bits ());
+	bi::precache_sound (self->ad_sight_sound2);
 	// self.ad_sight_count = 2;
 	self.set (&qfields::ad_sight_count, 2.0f);
 	// precache_sound ("xmas/snowman/claw.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69738, "xmas/snowman/claw.wav"));
+	bi::precache_sound (QSTRS(69738, "xmas/snowman/claw.wav"));
 	// precache_sound ("xmas/snowman/nail_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69739, "xmas/snowman/nail_fire.wav"));
+	bi::precache_sound (QSTRS(69739, "xmas/snowman/nail_fire.wav"));
 	// self.ad_pain_sound = "xmas/snowman/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69748, "xmas/snowman/pain1.wav")));
 	// self.ad_pain_sound2 = "xmas/snowman/pain2.wav";
@@ -770,13 +769,13 @@ void ad_monster_xmas_snowman ()
 	// self.ad_death_sound2 = "xmas/snowman/death2.wav";
 	self.set (&qfields::ad_death_sound2, game::Str (QSTR(69751, "xmas/snowman/death2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// precache_sound (self.ad_death_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound2.bits ());
+	bi::precache_sound (self->ad_death_sound2);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement

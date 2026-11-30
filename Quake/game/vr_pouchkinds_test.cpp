@@ -64,6 +64,7 @@ bool pkTouch (const Ent &p, float upCm, float deg)
 	Con_Printf ("pouchkinds: well %.1f cm above magazine 0 of %g, %.0f deg off: clip %g\n", upCm, n, deg, clip);
 	return clip > 0.0f;
 }
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

@@ -31,16 +31,6 @@ constexpr int spawnflags = 89;
 } // namespace fld
 namespace qb
 {
-constexpr int WriteVec3 = 273;
-constexpr int setmodel = 4;
-constexpr int bprint = 21;
-constexpr int spawn = 13;
-constexpr int vectoangles = 44;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -197,6 +187,7 @@ constexpr int monster_ogre = 5753;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -216,13 +207,13 @@ void OgreGrenadeExplode ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
 	game::self ().set (&qfields::touch, G->SUB_Null);
 	// setmodel(self, "progs/s_explod.spr");
-	QBUILTIN(qb::setmodel, G->self, QSTR(57005, "progs/s_explod.spr"));
+	bi::setmodel (G->self, QSTRS(57005, "progs/s_explod.spr"));
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
@@ -303,7 +294,7 @@ void OgreGrenadeAim (int missile)
 		{
 			if (!(G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
 			{
-				QBUILTIN(qb::bprint, QSTR(61994, "Assertion failure!\n'OgreGrenadeAim' at 119\nExpression is fal..."));
+				bi::bprint (QSTRS(61994, "Assertion failure!\n'OgreGrenadeAim' at 119\nExpression is fal..."));
 			}
 			// speeeed = 1050;
 			speeeed = 1050.0f;
@@ -366,7 +357,7 @@ void OgreFireGrenade ()
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// missile = spawn();
-	missile = QBUILTINI(qb::spawn);
+	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, G->self);
 	// VR_AI_Tag(missile);
@@ -404,7 +395,7 @@ void OgreFireGrenade ()
 	}
 	Ent (missile).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// missile.angles = vectoangles(missile.velocity);
-	QBUILTIN(qb::vectoangles, E(missile)->velocity);
+	bi::vectoangles (E(missile)->velocity);
 	Ent (missile).set (&qfields::angles, QV(OFS_RETURN));
 	// if(!VR_OtherFlags() && (self.spawnflags & OGRE_BOSS))
 	t0 = !qc::VR_OtherFlags();
@@ -422,11 +413,11 @@ void OgreFireGrenade ()
 		// missile.think = MultiGrenadeExplode;
 		Ent (missile).set (&qfields::think, G->MultiGrenadeExplode);
 		// setmodel(missile, "progs/mervup.mdl");
-		QBUILTIN(qb::setmodel, missile, QSTR(54215, "progs/mervup.mdl"));
+		bi::setmodel (Ent (missile), QSTRS(54215, "progs/mervup.mdl"));
 		// setsize(missile, '0 0 0', '0 0 0');
-		QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+		bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// setorigin(missile, self.origin);
-		QBUILTIN(qb::setorigin, missile, self->origin);
+		bi::setorigin (Ent (missile), self->origin);
 		// missile.classname = "MultiGrenade";
 		Ent (missile).set (&qfields::classname, game::Str (QSTR(54666, "MultiGrenade")));
 		// VR_Grenade_Make(missile, MultiGrenadeExplode, missile.nextthink - time, FALSE); // QVR: a physics object you can catch (vr_grenade_catch)
@@ -442,11 +433,11 @@ void OgreFireGrenade ()
 	// missile.think = OgreGrenadeExplode;
 	Ent (missile).set (&qfields::think, G->OgreGrenadeExplode);
 	// setmodel(missile, "progs/grenade.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(54214, "progs/grenade.mdl"));
+	bi::setmodel (Ent (missile), QSTRS(54214, "progs/grenade.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin);
-	QBUILTIN(qb::setorigin, missile, self->origin);
+	bi::setorigin (Ent (missile), self->origin);
 	// VR_Grenade_Make(missile, OgreGrenadeExplode, missile.nextthink - time, FALSE); // QVR: a physics object you can catch (vr_grenade_catch)
 	qc::VR_Grenade_Make(missile, G->OgreGrenadeExplode.num (), E(missile)->nextthink - G->time, G->cVR_OffHand);
 	// };
@@ -525,7 +516,7 @@ void chainsaw (float side)
 	if (side != 0.0f)
 	{
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// if(side == 1)
 		if (side == 1.0f)
 		{
@@ -2379,12 +2370,12 @@ void monster_ogre_real ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model(self.wad);
-	QBUILTIN(qb::precache_model, self->wad.bits ());
+	bi::precache_model (self->wad);
 	// monster_ogre_precache();
 	qc::monster_ogre_precache();
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
@@ -2439,7 +2430,7 @@ void monster_ogre_real ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.wad);
-	QBUILTIN(qb::setmodel, G->self, self->wad.bits ());
+	bi::setmodel (G->self, self->wad);
 	// if(!MG_WorldCampaign() && self.spawnflags <= 1) // (Quake VR ships the boss's multi-grenade: no pack needed)
 	t0 = !qc::MG_WorldCampaign();
 	if (QI(t0))
@@ -2467,7 +2458,7 @@ void monster_ogre_real ()
 	{
 	}
 	// setsize(self, '-20 -20 -22', '20 20 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-20.0f, -20.0f, -22.0f), glm::vec3(20.0f, 20.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-20.0f, -20.0f, -22.0f), glm::vec3(20.0f, 20.0f, 40.0f));
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };

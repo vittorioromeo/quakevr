@@ -23,13 +23,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int objerror = 10;
-constexpr int setorigin = 3;
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -52,6 +45,7 @@ constexpr int SUB_CheckRefire = 895;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -111,7 +105,7 @@ void SetMovedir ()
 	}
 	else
 	{
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// self.movedir = v_forward;
 		self.set (&qfields::movedir, G->v_forward);
 		// self.angles = '0 0 0';
@@ -135,7 +129,7 @@ void InitTrigger ()
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
 	// setmodel(self, self.model);    // set size and link into world
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.modelindex = 0;
@@ -157,7 +151,7 @@ void SUB_CalcMove (glm::vec3 tdest, float tspeed, int func)
 	if (!QI(tspeed))
 	{
 		// objerror("No speed is defined!");
-		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
+		bi::objerror (QSTRS(54046, "No speed is defined!"));
 	}
 	// self.think1 = func;
 	self.set (&qfields::think1, game::Fn (func));
@@ -201,7 +195,7 @@ void SUB_CalcMoveDone ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMoveDone);
 	// setorigin(self, self.finaldest);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->finaldest);
+	bi::setorigin (G->self, E(G->self)->finaldest);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = -1;
@@ -227,7 +221,7 @@ void SUB_CalcAngleMove (glm::vec3 destangle, float tspeed, int func)
 	if (!QI(tspeed))
 	{
 		// objerror("No speed is defined!");
-		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
+		bi::objerror (QSTRS(54046, "No speed is defined!"));
 	}
 	// destdelta = destangle - self.angles;
 	destdelta = destangle - self->angles;
@@ -292,7 +286,7 @@ void DelayThink ()
 		Ent (self->owner).set (&qfields::delayedThink, G->world);
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -306,7 +300,7 @@ void Honey_KillTarget (int t)
 	// if(t.delayedThink) remove(t.delayedThink);
 	if (E(t)->delayedThink)
 	{
-		QBUILTIN(qb::remove, E(t)->delayedThink.bits ());
+		bi::remove (E(t)->delayedThink);
 	}
 	// if(t.classname == "func_button"){
 	if (QCPP_SEQ(E(t)->classname, QSTR(54047, "func_button")))
@@ -320,7 +314,7 @@ void Honey_KillTarget (int t)
 			goto s101321;
 		}
 		// remove(t);
-		QBUILTIN(qb::remove, t);
+		bi::remove (Ent (t));
 		// };
 		return;
 	}
@@ -334,7 +328,7 @@ void Honey_KillTarget (int t)
 			qc::sound(t, G->VR_ATT_DAGGER_, QI(E(t)->noise3.bits ()), 1.0f, G->TRUE_);
 		}
 		// remove(t);
-		QBUILTIN(qb::remove, t);
+		bi::remove (Ent (t));
 		// };
 		return;
 	}
@@ -353,7 +347,7 @@ void Honey_KillTarget (int t)
 		return;
 	}
 	// remove (t);
-	QBUILTIN(qb::remove, t);
+	bi::remove (Ent (t));
 	// };
 s101321:
 }
@@ -391,7 +385,7 @@ void SUB_UseTargets ()
 	if (E(G->self)->delay != 0.0f)
 	{
 		// t = spawn();
-		t = QBUILTINI(qb::spawn);
+		t = bi::spawn ().ofs ();
 		// t.classname = "DelayedUse";
 		Ent (t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
 		// t.nextthink = time + self.delay;
@@ -456,7 +450,7 @@ void SUB_UseTargets ()
 	if (QI(QCPP_SNE(E(G->self)->killtarget, I(616))))
 	{
 		// t = find(world, targetname, self.killtarget);
-		t = QBUILTINI(qb::find, G->world, fld::targetname, E(G->self)->killtarget.bits ());
+		t = bi::find (G->world, fld::targetname, E(G->self)->killtarget).ofs ();
 		// while(t)
 		for (;;)
 		{
@@ -465,7 +459,7 @@ void SUB_UseTargets ()
 			// SUB_KillTarget(t);
 			qc::SUB_KillTarget(t);
 			// t = find(t, targetname, self.killtarget);
-			t = QBUILTINI(qb::find, t, fld::targetname, E(G->self)->killtarget.bits ());
+			t = bi::find (Ent (t), fld::targetname, E(G->self)->killtarget).ofs ();
 		}
 		// }
 	}
@@ -480,7 +474,7 @@ void SUB_UseTargets ()
 		for (;;)
 		{
 			frame.loop ();
-			t = QBUILTINI(qb::find, t, fld::targetname, E(G->self)->target.bits ());
+			t = bi::find (Ent (t), fld::targetname, E(G->self)->target).ofs ();
 			// if(!t)
 			if (!t)
 			{

@@ -21,11 +21,6 @@ constexpr int vr_dml_next = 2124;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int findflags = 304;
-constexpr int remove = 14;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -42,6 +37,7 @@ constexpr int VR_GoreTrim_Frame = 3098;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -126,12 +122,12 @@ int VR_DMLoose_Chain (float kind)
 	// entity e = kind ? find(world, classname, "thrown_weapon") : findflags(world, vr_gib, 1);
 	if (kind != 0.0f)
 	{
-		t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+		t0 = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).bits ();
 		ternary = QI(t0);
 	}
 	else
 	{
-		ternary = QBUILTINI(qb::findflags, G->world, fld::vr_gib, 1.0f);
+		ternary = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs ();
 	}
 	e = ternary;
 	// while(e)
@@ -170,12 +166,12 @@ int VR_DMLoose_Chain (float kind)
 		// e = kind ? find(e, classname, "thrown_weapon") : findflags(e, vr_gib, 1);
 		if (kind != 0.0f)
 		{
-			t0 = QBUILTINF(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
+			t0 = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).bits ();
 			ternary_77505 = QI(t0);
 		}
 		else
 		{
-			ternary_77505 = QBUILTINI(qb::findflags, e, fld::vr_gib, 1.0f);
+			ternary_77505 = bi::findflags (Ent (e), fld::vr_gib, 1.0f).ofs ();
 		}
 		e = ternary_77505;
 	}
@@ -263,7 +259,7 @@ void VR_DMLoose_Cap (float kind, float most)
 			// VR_Saw_PropStop(oldest); // (as wpnthrow_think's deathmatch removal)
 			qc::VR_Saw_PropStop(oldest);
 			// remove(oldest);
-			QBUILTIN(qb::remove, oldest);
+			bi::remove (Ent (oldest));
 			// vr_dml_weapons_gone++;
 			G->vr_dml_weapons_gone = G->vr_dml_weapons_gone + 1.0f;
 			// else
@@ -274,7 +270,7 @@ void VR_DMLoose_Cap (float kind, float most)
 		// oldest.vr_gib = FALSE;
 		Ent (oldest).set (&qfields::vr_gib, 0.0f);
 		// remove(oldest);
-		QBUILTIN(qb::remove, oldest);
+		bi::remove (Ent (oldest));
 		// vr_dml_gibs_gone++;
 		G->vr_dml_gibs_gone = G->vr_dml_gibs_gone + 1.0f;
 	}
@@ -360,7 +356,7 @@ float VR_GoreTrim_Dist (int g_)
 	// float best = 999999;
 	best = 999999.0f;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -368,7 +364,7 @@ float VR_GoreTrim_Dist (int g_)
 		// best = min(best, vlen(g.origin - p.origin));
 		best = qbi::min_(best, qbi::vlen(E(g_)->origin - E(p)->origin));
 		// }
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// return best;
 	return best;
@@ -402,7 +398,7 @@ void VR_GoreTrim_Frame ()
 	// float n = 0;
 	n = 0.0f;
 	// for(entity e = findflags(world, vr_gib, 1); e; e = findflags(e, vr_gib, 1))
-	e = QBUILTINI(qb::findflags, G->world, fld::vr_gib, 1.0f);
+	e = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -452,7 +448,7 @@ void VR_GoreTrim_Frame ()
 				}
 			}
 		}
-		e = QBUILTINI(qb::findflags, e, fld::vr_gib, 1.0f);
+		e = bi::findflags (Ent (e), fld::vr_gib, 1.0f).ofs ();
 	}
 	// while(first && n > most)
 	for (;;)
@@ -517,7 +513,7 @@ void VR_GoreTrim_Frame ()
 		t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57282, "goretrim: %s removed at %d units (the most is %d)\n"), E(far_)->model.bits (), E(far_)->vr_gtrim_dist, most));
+			bi::dprint (bi::sprintf (QSTRS(57282, "goretrim: %s removed at %d units (the most is %d)\n"), E(far_)->model.bits (), E(far_)->vr_gtrim_dist, most));
 		}
 		// if(far.classname == "vr_limb")
 		if (QCPP_SEQ(E(far_)->classname, QSTR(57281, "vr_limb")))
@@ -536,7 +532,7 @@ void VR_GoreTrim_Frame ()
 		}
 		Ent (far_).set (&qfields::vr_gib, 0.0f);
 		// remove(far);
-		QBUILTIN(qb::remove, far_);
+		bi::remove (Ent (far_));
 	}
 	// }
 	// };

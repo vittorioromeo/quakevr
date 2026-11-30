@@ -22,14 +22,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -130,6 +122,8 @@ constexpr int cu_monster_wizard = 23430;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -316,7 +310,7 @@ void cu_Wiz_FastFire ()
 		Ent (cu_wsp).set (&qfields::owner, Ent (t0));
 	}
 	// remove (self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// }
 }
 
@@ -329,14 +323,14 @@ void cu_Wiz_Shot (float cu_when, float cu_where)
 	int cu_missile;
 	glm::vec3 v0;
 	// cu_missile = spawn ();
-	cu_missile = QBUILTINI(qb::spawn);
+	cu_missile = bi::spawn ().ofs ();
 	// cu_missile.owner = self;
 	Ent (cu_missile).set (&qfields::owner, G->self);
 	// setsize (cu_missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, cu_missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (cu_missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin (cu_missile, self.origin + '0 0 24' + v_forward * 14 + v_right * cu_where);
 	v0 = (self->origin + glm::vec3(0.0f, 0.0f, 24.0f)) + (G->v_forward * 14.0f);
-	QBUILTIN(qb::setorigin, cu_missile, v0 + (G->v_right * cu_where));
+	bi::setorigin (Ent (cu_missile), v0 + (G->v_right * cu_where));
 	// cu_missile.enemy = self.enemy;
 	Ent (cu_missile).set (&qfields::enemy, self->enemy);
 	// cu_missile.nextthink = time + cu_when;
@@ -357,7 +351,7 @@ void cu_Wiz_StartFast ()
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// cu_Wiz_Shot(0.3, -13);
 	qc::cu_Wiz_Shot(0.300000012f, -13.0f);
 	// cu_Wiz_Shot(0.8, 13);
@@ -1367,9 +1361,9 @@ void cu_monster_wizard_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/wizard.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55481, "progs/wizard.mdl"));
+	bi::setmodel (G->self, QSTRS(55481, "progs/wizard.mdl"));
 	// setsize (self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// self.cu_th_stand = cu_wiz_stand1;
@@ -1449,36 +1443,36 @@ void cu_monster_wizard ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model ("progs/wizard.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55481, "progs/wizard.mdl"));
+	bi::precache_model (QSTRS(55481, "progs/wizard.mdl"));
 	// precache_model ("progs/h_wizard.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53717, "progs/h_wizard.mdl"));
+	bi::precache_model (QSTRS(53717, "progs/h_wizard.mdl"));
 	// precache_model ("progs/w_spike.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53531, "progs/w_spike.mdl"));
+	bi::precache_model (QSTRS(53531, "progs/w_spike.mdl"));
 	// precache_model (VR_ModelOr("progs/w_spike2.mdl", "progs/w_spike.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(76057, "progs/w_spike2.mdl"), QSTR(53531, "progs/w_spike.mdl"))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(76057, "progs/w_spike2.mdl"), QSTR(53531, "progs/w_spike.mdl"))))));
 	// precache_sound ("wizard/hit.wav");  // used by c code
-	QBUILTIN(qb::precache_sound, QSTR(55610, "wizard/hit.wav"));
+	bi::precache_sound (QSTRS(55610, "wizard/hit.wav"));
 	// precache_sound ("wizard/wattack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53532, "wizard/wattack.wav"));
+	bi::precache_sound (QSTRS(53532, "wizard/wattack.wav"));
 	// precache_sound ("wizard/wdeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55611, "wizard/wdeath.wav"));
+	bi::precache_sound (QSTRS(55611, "wizard/wdeath.wav"));
 	// precache_sound ("wizard/widle1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55612, "wizard/widle1.wav"));
+	bi::precache_sound (QSTRS(55612, "wizard/widle1.wav"));
 	// precache_sound ("wizard/widle2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55613, "wizard/widle2.wav"));
+	bi::precache_sound (QSTRS(55613, "wizard/widle2.wav"));
 	// precache_sound ("wizard/wpain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55614, "wizard/wpain.wav"));
+	bi::precache_sound (QSTRS(55614, "wizard/wpain.wav"));
 	// precache_sound ("wizard/wsight.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53634, "wizard/wsight.wav"));
+	bi::precache_sound (QSTRS(53634, "wizard/wsight.wav"));
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// setsize (self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// if ( cu_monster_spawnsetup( cu_monster_wizard_spawner ) ) return;
 	t0 = qc::cu_monster_spawnsetup(G->cu_monster_wizard_spawner.num ()) != 0.0f;
 	if (QI(t0))

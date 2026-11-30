@@ -69,14 +69,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int substring = 62;
-constexpr int setmodel = 4;
-constexpr int remove = 14;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -114,6 +106,8 @@ constexpr int VR_AD_LiveBossStart = 19573;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -279,181 +273,181 @@ void VR_AD_DeathPrecache ()
 	// vr_ad_deathprecached = TRUE;
 	G->vr_ad_deathprecached = G->TRUE_;
 	// precache_model(ad_MODEL_BACKPACK);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_BACKPACK);
+	bi::precache_model (Str (G->ad_MODEL_BACKPACK));
 	// precache_model(ad_GIB1_BLOOD);
-	QBUILTIN(qb::precache_model, G->ad_GIB1_BLOOD);
+	bi::precache_model (Str (G->ad_GIB1_BLOOD));
 	// precache_model(ad_GIB2_BLOOD);
-	QBUILTIN(qb::precache_model, G->ad_GIB2_BLOOD);
+	bi::precache_model (Str (G->ad_GIB2_BLOOD));
 	// precache_model(ad_GIB3_BLOOD);
-	QBUILTIN(qb::precache_model, G->ad_GIB3_BLOOD);
+	bi::precache_model (Str (G->ad_GIB3_BLOOD));
 	// precache_model(ad_GIB4_BLOOD);
-	QBUILTIN(qb::precache_model, G->ad_GIB4_BLOOD);
+	bi::precache_model (Str (G->ad_GIB4_BLOOD));
 	// precache_model(ad_GIB5_BLOOD);
-	QBUILTIN(qb::precache_model, G->ad_GIB5_BLOOD);
+	bi::precache_model (Str (G->ad_GIB5_BLOOD));
 	// precache_model(ad_MODEL_EMPTY);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_EMPTY);
+	bi::precache_model (Str (G->ad_MODEL_EMPTY));
 	// precache_model(ad_SEXP_SMALL);
-	QBUILTIN(qb::precache_model, G->ad_SEXP_SMALL);
+	bi::precache_model (Str (G->ad_SEXP_SMALL));
 	// precache_model(ad_SEXP_MED);
-	QBUILTIN(qb::precache_model, G->ad_SEXP_MED);
+	bi::precache_model (Str (G->ad_SEXP_MED));
 	// precache_model(ad_SEXP_BIG);
-	QBUILTIN(qb::precache_model, G->ad_SEXP_BIG);
+	bi::precache_model (Str (G->ad_SEXP_BIG));
 	// precache_model(ad_SEXP_PLASMA_SMALL);
-	QBUILTIN(qb::precache_model, G->ad_SEXP_PLASMA_SMALL);
+	bi::precache_model (Str (G->ad_SEXP_PLASMA_SMALL));
 	// precache_model(ad_SEXP_PLASMA_BIG);
-	QBUILTIN(qb::precache_model, G->ad_SEXP_PLASMA_BIG);
+	bi::precache_model (Str (G->ad_SEXP_PLASMA_BIG));
 	// precache_model(ad_SEXP_POISON_SMALL);
-	QBUILTIN(qb::precache_model, G->ad_SEXP_POISON_SMALL);
+	bi::precache_model (Str (G->ad_SEXP_POISON_SMALL));
 	// precache_model(ad_SEXP_POISON_MED);
-	QBUILTIN(qb::precache_model, G->ad_SEXP_POISON_MED);
+	bi::precache_model (Str (G->ad_SEXP_POISON_MED));
 	// precache_model(ad_SEXP_ELECTRIC);
-	QBUILTIN(qb::precache_model, G->ad_SEXP_ELECTRIC);
+	bi::precache_model (Str (G->ad_SEXP_ELECTRIC));
 	// precache_model(ad_SBURST_SMOKE);
-	QBUILTIN(qb::precache_model, G->ad_SBURST_SMOKE);
+	bi::precache_model (Str (G->ad_SBURST_SMOKE));
 	// precache_model(ad_MODEL_PROJ_SMOKE);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SMOKE);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SMOKE));
 	// precache_model(ad_MODEL_PROJ_FLESH);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_FLESH);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
 	// precache_model(ad_MODEL_PROJ_FLESHP);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_FLESHP);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
 	// precache_model(ad_MODEL_PROJ_DIAM2); // (its first load in a fight: 160 ms)
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_DIAM2);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_DIAM2));
 	// precache_model(ad_MODEL_PROJ_SHELLC);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SHELLC);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SHELLC));
 	// precache_model(ad_MODEL_PROJ_NG);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_NG);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_NG));
 	// precache_model(ad_MODEL_PROJ_SNG);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SNG);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SNG));
 	// precache_model(ad_MODEL_PROJ_GRENADE);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GRENADE);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
 	// precache_model(ad_MODEL_PROJ_ROCKET);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_ROCKET);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKET));
 	// precache_sound(ad_SOUND_REXP3);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_REXP3);
+	bi::precache_sound (Str (G->ad_SOUND_REXP3));
 	// precache_sound(ad_SOUND_RESIST_ROCKET);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_RESIST_ROCKET);
+	bi::precache_sound (Str (G->ad_SOUND_RESIST_ROCKET));
 	// precache_sound("weapons/gl_loadshort.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67668, "weapons/gl_loadshort.wav"));
+	bi::precache_sound (QSTRS(67668, "weapons/gl_loadshort.wav"));
 	// precache_sound("weapons/shellc.wav"); // (the soldiers' shell casings falling)
-	QBUILTIN(qb::precache_sound, QSTR(67669, "weapons/shellc.wav"));
+	bi::precache_sound (QSTRS(67669, "weapons/shellc.wav"));
 	// precache_sound("demon/dland2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53818, "demon/dland2.wav"));
+	bi::precache_sound (QSTRS(53818, "demon/dland2.wav"));
 	// precache_sound(ad_GIB_SOUND_UDEATH);
-	QBUILTIN(qb::precache_sound, G->ad_GIB_SOUND_UDEATH);
+	bi::precache_sound (Str (G->ad_GIB_SOUND_UDEATH));
 	// precache_sound(ad_GIB_SOUND_HEAVY);
-	QBUILTIN(qb::precache_sound, G->ad_GIB_SOUND_HEAVY);
+	bi::precache_sound (Str (G->ad_GIB_SOUND_HEAVY));
 	// precache_sound(ad_GIB_SOUND_HEAVY2);
-	QBUILTIN(qb::precache_sound, G->ad_GIB_SOUND_HEAVY2);
+	bi::precache_sound (Str (G->ad_GIB_SOUND_HEAVY2));
 	// precache_sound(ad_GIB1_SOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIB1_SOUND);
+	bi::precache_sound (Str (G->ad_GIB1_SOUND));
 	// precache_sound(ad_GIB3_SOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIB3_SOUND);
+	bi::precache_sound (Str (G->ad_GIB3_SOUND));
 	// precache_sound(ad_GIB5_SOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIB5_SOUND);
+	bi::precache_sound (Str (G->ad_GIB5_SOUND));
 	// precache_sound(ad_GIBHIT1_SOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIBHIT1_SOUND);
+	bi::precache_sound (Str (G->ad_GIBHIT1_SOUND));
 	// precache_sound(ad_GIBHIT2_SOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIBHIT2_SOUND);
+	bi::precache_sound (Str (G->ad_GIBHIT2_SOUND));
 	// precache_sound(ad_GIBHIT3_SOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIBHIT3_SOUND);
+	bi::precache_sound (Str (G->ad_GIBHIT3_SOUND));
 	// precache_sound(ad_GIBHIT4_SOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIBHIT4_SOUND);
+	bi::precache_sound (Str (G->ad_GIBHIT4_SOUND));
 	// precache_sound(ad_GIBHIT5_SOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIBHIT5_SOUND);
+	bi::precache_sound (Str (G->ad_GIBHIT5_SOUND));
 	// precache_sound(ad_GIBHIT1_STONESOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIBHIT1_STONESOUND);
+	bi::precache_sound (Str (G->ad_GIBHIT1_STONESOUND));
 	// precache_sound(ad_GIBHIT3_STONESOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIBHIT3_STONESOUND);
+	bi::precache_sound (Str (G->ad_GIBHIT3_STONESOUND));
 	// precache_sound(ad_GIBHIT5_STONESOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIBHIT5_STONESOUND);
+	bi::precache_sound (Str (G->ad_GIBHIT5_STONESOUND));
 	// precache_sound(ad_GIBHIT1_METALSOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIBHIT1_METALSOUND);
+	bi::precache_sound (Str (G->ad_GIBHIT1_METALSOUND));
 	// precache_sound(ad_GIBHIT3_METALSOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIBHIT3_METALSOUND);
+	bi::precache_sound (Str (G->ad_GIBHIT3_METALSOUND));
 	// precache_sound(ad_GIBHIT5_METALSOUND);
-	QBUILTIN(qb::precache_sound, G->ad_GIBHIT5_METALSOUND);
+	bi::precache_sound (Str (G->ad_GIBHIT5_METALSOUND));
 	// precache_sound(ad_GIB_SOUND_METALA);
-	QBUILTIN(qb::precache_sound, G->ad_GIB_SOUND_METALA);
+	bi::precache_sound (Str (G->ad_GIB_SOUND_METALA));
 	// precache_sound(ad_GIB_SOUND_METALB);
-	QBUILTIN(qb::precache_sound, G->ad_GIB_SOUND_METALB);
+	bi::precache_sound (Str (G->ad_GIB_SOUND_METALB));
 	// precache_sound(ad_GIB_SOUND_CHAIN);
-	QBUILTIN(qb::precache_sound, G->ad_GIB_SOUND_CHAIN);
+	bi::precache_sound (Str (G->ad_GIB_SOUND_CHAIN));
 	// precache_sound(ad_GIB_SOUND_WOOD);
-	QBUILTIN(qb::precache_sound, G->ad_GIB_SOUND_WOOD);
+	bi::precache_sound (Str (G->ad_GIB_SOUND_WOOD));
 	// precache_sound(ad_GIB_SOUND_ACID);
-	QBUILTIN(qb::precache_sound, G->ad_GIB_SOUND_ACID);
+	bi::precache_sound (Str (G->ad_GIB_SOUND_ACID));
 	// precache_sound(ad_GIB_SOUND_SDEATH);
-	QBUILTIN(qb::precache_sound, G->ad_GIB_SOUND_SDEATH);
+	bi::precache_sound (Str (G->ad_GIB_SOUND_SDEATH));
 	// precache_sound(ad_SOUND_FS_SLOW1);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_SLOW1);
+	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW1));
 	// precache_sound(ad_SOUND_FS_SLOW2);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_SLOW2);
+	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW2));
 	// precache_sound(ad_SOUND_FS_SLOW3);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_SLOW3);
+	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW3));
 	// precache_sound(ad_SOUND_FS_SLOW4);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_SLOW4);
+	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW4));
 	// precache_sound(ad_SOUND_FS_SLOW5);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_SLOW5);
+	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW5));
 	// precache_sound(ad_SOUND_FS_DRAG1);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_DRAG1);
+	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG1));
 	// precache_sound(ad_SOUND_FS_DRAG2);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_DRAG2);
+	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG2));
 	// precache_sound(ad_SOUND_FS_DRAG3);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_DRAG3);
+	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG3));
 	// precache_sound(ad_SOUND_FS_DRAG4);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_DRAG4);
+	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG4));
 	// precache_sound(ad_SOUND_FS_DRAG5);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_DRAG5);
+	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG5));
 	// precache_sound(ad_SOUND_FS_LIGHT1);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_LIGHT1);
+	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT1));
 	// precache_sound(ad_SOUND_FS_LIGHT2);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_LIGHT2);
+	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT2));
 	// precache_sound(ad_SOUND_FS_LIGHT3);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_LIGHT3);
+	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT3));
 	// precache_sound(ad_SOUND_FS_LIGHT4);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_LIGHT4);
+	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT4));
 	// precache_sound(ad_SOUND_FS_LIGHT5);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_LIGHT5);
+	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT5));
 	// precache_sound(ad_SOUND_FS_MEDIUM1);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_MEDIUM1);
+	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM1));
 	// precache_sound(ad_SOUND_FS_MEDIUM2);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_MEDIUM2);
+	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM2));
 	// precache_sound(ad_SOUND_FS_MEDIUM3);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_MEDIUM3);
+	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM3));
 	// precache_sound(ad_SOUND_FS_MEDIUM4);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_MEDIUM4);
+	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM4));
 	// precache_sound(ad_SOUND_FS_MEDIUM5);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_MEDIUM5);
+	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM5));
 	// precache_sound(ad_SOUND_FS_HEAVY1);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_HEAVY1);
+	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY1));
 	// precache_sound(ad_SOUND_FS_HEAVY2);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_HEAVY2);
+	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY2));
 	// precache_sound(ad_SOUND_FS_HEAVY3);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_HEAVY3);
+	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY3));
 	// precache_sound(ad_SOUND_FS_HEAVY4);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_HEAVY4);
+	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY4));
 	// precache_sound(ad_SOUND_FS_HEAVY5);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_HEAVY5);
+	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY5));
 	// precache_sound(ad_SOUND_FS_LARGE1);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_LARGE1);
+	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE1));
 	// precache_sound(ad_SOUND_FS_LARGE2);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_LARGE2);
+	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE2));
 	// precache_sound(ad_SOUND_FS_LARGE3);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_LARGE3);
+	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE3));
 	// precache_sound(ad_SOUND_FS_LARGE4);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_LARGE4);
+	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE4));
 	// precache_sound(ad_SOUND_FS_LARGE5);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_LARGE5);
+	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE5));
 	// precache_sound(ad_SOUND_FS_GIANT1);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_GIANT1);
+	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT1));
 	// precache_sound(ad_SOUND_FS_GIANT2);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_GIANT2);
+	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT2));
 	// precache_sound(ad_SOUND_FS_GIANT3);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_GIANT3);
+	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT3));
 	// precache_sound(ad_SOUND_FS_GIANT4);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_GIANT4);
+	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT4));
 	// precache_sound(ad_SOUND_FS_GIANT5);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_FS_GIANT5);
+	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT5));
 	// };
 }
 
@@ -1187,7 +1181,7 @@ void VR_AD_DropChainsaw ()
 		self.set (&qfields::ad_gib1mdl, G->ad_string_null);
 	}
 	// dprint(sprintf("adogre: %s drops its chainsaw\n", self.classname));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70579, "adogre: %s drops its chainsaw\n"), self->classname.bits ()));
+	bi::dprint (bi::sprintf (QSTRS(70579, "adogre: %s drops its chainsaw\n"), self->classname.bits ()));
 	// };
 }
 
@@ -1382,7 +1376,7 @@ void VR_AD_Gibbed ()
 		return;
 	}
 	// dprint(sprintf("gibbed: %s (AD's)\n", self.classname));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70580, "gibbed: %s (AD's)\n"), self->classname.bits ()));
+	bi::dprint (bi::sprintf (QSTRS(70580, "gibbed: %s (AD's)\n"), self->classname.bits ()));
 	// VR_Gore_Gibbed();
 	qc::VR_Gore_Gibbed();
 	// VR_SmallGib_Gibbed(self.health);
@@ -1423,7 +1417,7 @@ void VR_AD_GibThrown (int g_, float xNo)
 	t0 = xNo >= 11.0f;
 	if (QI(t0))
 	{
-		t1 = QCPP_SEQ(QBUILTINI(qb::substring, E(g_)->mdl.bits (), 0.0f, 8.0f), QSTR(70581, "progs/w_"));
+		t1 = QCPP_SEQ(bi::substring (E(g_)->mdl, 0.0f, 8.0f).id (), QSTR(70581, "progs/w_"));
 		if (!QI(t1))
 		{
 			t2 = xNo <= 13.0f;
@@ -1450,7 +1444,7 @@ void VR_AD_GibThrown (int g_, float xNo)
 	if (xNo < 10.0f && !qc::VR_Limb_GibsWanted())
 	{
 		// setmodel(g, ""); // (its limbs instead of the meat gibs: vr_gib_limbs 2, as ThrowGib)
-		QBUILTIN(qb::setmodel, g_, QSTR(53425, ""));
+		bi::setmodel (Ent (g_), QSTRS(53425, ""));
 		// g.think = SUB_Remove;
 		Ent (g_).set (&qfields::think, G->SUB_Remove);
 		// g.nextthink = time;
@@ -1464,7 +1458,7 @@ void VR_AD_GibThrown (int g_, float xNo)
 	if (head && self->vr_headless)
 	{
 		// setmodel(g, ""); // (its head cut off already: vr_decap.qc threw it)
-		QBUILTIN(qb::setmodel, g_, QSTR(53425, ""));
+		bi::setmodel (Ent (g_), QSTRS(53425, ""));
 		// g.think = SUB_Remove;
 		Ent (g_).set (&qfields::think, G->SUB_Remove);
 		// g.nextthink = time;
@@ -1982,7 +1976,7 @@ float VR_AD_DispenserSpawn (float choice)
 	if (t0 || t1)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1998,7 +1992,7 @@ float VR_AD_DispenserSpawn (float choice)
 	if (t0 && t1)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2729,9 +2723,9 @@ float VR_AD_DispenserSpawn (float choice)
 		return G->TRUE_;
 	}
 	// dprint(sprintf("admon: no AD monster %g\n", choice));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70611, "admon: no AD monster %g\n"), choice));
+	bi::dprint (bi::sprintf (QSTRS(70611, "admon: no AD monster %g\n"), choice));
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -2778,7 +2772,7 @@ void VR_AD_DispenserBossWake ()
 	if (QI(QCPP_SNE(E(G->activator)->classname, QSTR(53483, "player"))))
 	{
 		// activator = VR_Player();
-		G->activator = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
+		G->activator = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
 	}
 	// float t = self.ad_classtype;
 	t = E(G->self)->ad_classtype;
@@ -2798,7 +2792,7 @@ void VR_AD_DispenserBossWake ()
 	// activator = was;
 	G->activator = Ent (was);
 	// self.health, self.solid));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70613, "admon: %s woken (a scripted boss: its map's trigger's use), ..."), E(G->self)->classname.bits (), E(G->self)->health, E(G->self)->solid));
+	bi::dprint (bi::sprintf (QSTRS(70613, "admon: %s woken (a scripted boss: its map's trigger's use), ..."), E(G->self)->classname.bits (), E(G->self)->health, E(G->self)->solid));
 	// };
 }
 

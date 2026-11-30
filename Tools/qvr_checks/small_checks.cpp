@@ -61,6 +61,15 @@ int checkGameTypes(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/game_types.py", Args{"--check"}, out);
 }
 
+// game_bi: Quake/game/game_bi.h (game::bi::, the builtins as typed calls) is what Misc/quakevr/game_bi.py --gen writes
+// from Misc/quakevr/game_bi.txt, the signature table (a row edited without regenerating; GAME_CPP_IDIOMS.md step 5).
+// Skipped without Python.
+int checkGameBi(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/game_bi.py", Args{"--check"}, out);
+}
+
 // game_gview: each game file's view of the globals (Quake/game/gview/<file>.h: the qglobals members it names, at their
 // offsets; BUILD_SPEED.md "globsplit") is what Misc/quakevr/game_gview.py writes now (a global named in a file without
 // rerunning it fails that file's compile anyway; this also catches a view left with globals the file no longer names).
@@ -86,6 +95,15 @@ int checkTunableAreas(const Ctx& ctx, const Args& args, Out& out)
 {
     (void)args;
     return runPython(ctx, "Misc/quakevr/includes/gen_tunable_areas.py", Args{"--check"}, out);
+}
+
+// gl_api: Quake/q_glapi.h (the GL enums, types and functions the engine names, out of SDL_opengl.h: includes13) is
+// what Misc/quakevr/includes/gen_q_glapi.py writes now (a GL name used without rerunning it, or one no longer
+// used). Skipped without Python.
+int checkGlApi(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/includes/gen_q_glapi.py", Args{"--check"}, out);
 }
 
 namespace

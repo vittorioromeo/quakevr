@@ -23,7 +23,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "host.h"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rig2.hpp"
 #include "vr_rigpose.hpp"
@@ -1570,7 +1570,7 @@ void continuityCheck(qmodel_t* src, const Shell& s, const rig2::Rig& rig, const 
 }
 } // namespace
 
-void bridgeCheck_f()
+QVR_DEBUG_CMD void bridgeCheck_f()
 {
     const char* only = Cmd_Argc() > 1 ? Cmd_Argv(1) : nullptr;
     constexpr const char* testName = "agarmor bridge check";

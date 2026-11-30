@@ -32,7 +32,7 @@
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_flatplay.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_gore.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_particles.hpp"

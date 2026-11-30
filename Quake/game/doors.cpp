@@ -27,15 +27,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int objerror = 10;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int find = 17;
-constexpr int precache_sound = 18;
-constexpr int dprint = 22;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -69,6 +60,7 @@ constexpr int func_door_secret = 2401;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -264,7 +256,7 @@ void door_fire ()
 	if (E(G->self)->owner != G->self)
 	{
 		// objerror ("door_fire: self.owner != self");
-		QBUILTIN(qb::objerror, QSTR(56690, "door_fire: self.owner != self"));
+		bi::objerror (QSTRS(56690, "door_fire: self.owner != self"));
 	}
 	// if(self.vr_itemId)
 	if (E(G->self)->vr_itemId != 0.0f)
@@ -568,7 +560,7 @@ int spawn_field (glm::vec3 fmins, glm::vec3 fmaxs)
 	int trigger;
 	glm::vec3 t1, t2;
 	// trigger = spawn();
-	trigger = QBUILTINI(qb::spawn);
+	trigger = bi::spawn ().ofs ();
 	// trigger.movetype = MOVETYPE_NONE;
 	Ent (trigger).set (&qfields::movetype, 0.0f);
 	// trigger.solid = SOLID_TRIGGER;
@@ -592,7 +584,7 @@ int spawn_field (glm::vec3 fmins, glm::vec3 fmaxs)
 	// t2 = fmaxs;
 	t2 = fmaxs;
 	// setsize(trigger, t1 - '60 60 8', t2 + '60 60 8');
-	QBUILTIN(qb::setsize, trigger, t1 - glm::vec3(60.0f, 60.0f, 8.0f), t2 + glm::vec3(60.0f, 60.0f, 8.0f));
+	bi::setsize (Ent (trigger), t1 - glm::vec3(60.0f, 60.0f, 8.0f), t2 + glm::vec3(60.0f, 60.0f, 8.0f));
 	// return (trigger);
 	return trigger;
 }
@@ -714,7 +706,7 @@ void LinkDoors ()
 			QCPP_STOREP(t7, E(G->self)->message);
 		}
 		// t = find(t, classname, self.classname);
-		t = QBUILTINI(qb::find, t, fld::classname, E(G->self)->classname.bits ());
+		t = bi::find (Ent (t), fld::classname, E(G->self)->classname).ofs ();
 		// if(!t)
 		if (!t)
 		{
@@ -759,7 +751,7 @@ void LinkDoors ()
 		if (E(t)->enemy)
 		{
 			// objerror ("cross connected doors");
-			QBUILTIN(qb::objerror, QSTR(56700, "cross connected doors"));
+			bi::objerror (QSTRS(56700, "cross connected doors"));
 		}
 		// self.enemy = t;
 		game::self ().set (&qfields::enemy, Ent (t));
@@ -848,9 +840,9 @@ void func_door ()
 	if (E(G->world)->worldtype == 0.0f || E(G->world)->worldtype == 3.0f)
 	{
 		// precache_sound("doors/medtry.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55514, "doors/medtry.wav"));
+		bi::precache_sound (QSTRS(55514, "doors/medtry.wav"));
 		// precache_sound("doors/meduse.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55515, "doors/meduse.wav"));
+		bi::precache_sound (QSTRS(55515, "doors/meduse.wav"));
 		// self.noise3 = "doors/medtry.wav";
 		self.set (&qfields::noise3, game::Str (QSTR(55514, "doors/medtry.wav")));
 		// self.noise4 = "doors/meduse.wav";
@@ -860,9 +852,9 @@ void func_door ()
 	else if (E(G->world)->worldtype == 1.0f)
 	{
 		// precache_sound("doors/runetry.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55512, "doors/runetry.wav"));
+		bi::precache_sound (QSTRS(55512, "doors/runetry.wav"));
 		// precache_sound("doors/runeuse.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55513, "doors/runeuse.wav"));
+		bi::precache_sound (QSTRS(55513, "doors/runeuse.wav"));
 		// self.noise3 = "doors/runetry.wav";
 		self.set (&qfields::noise3, game::Str (QSTR(55512, "doors/runetry.wav")));
 		// self.noise4 = "doors/runeuse.wav";
@@ -872,9 +864,9 @@ void func_door ()
 	else if (E(G->world)->worldtype == 2.0f)
 	{
 		// precache_sound("doors/basetry.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55510, "doors/basetry.wav"));
+		bi::precache_sound (QSTRS(55510, "doors/basetry.wav"));
 		// precache_sound("doors/baseuse.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55511, "doors/baseuse.wav"));
+		bi::precache_sound (QSTRS(55511, "doors/baseuse.wav"));
 		// self.noise3 = "doors/basetry.wav";
 		self.set (&qfields::noise3, game::Str (QSTR(55510, "doors/basetry.wav")));
 		// self.noise4 = "doors/baseuse.wav";
@@ -884,16 +876,16 @@ void func_door ()
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(56701, "no worldtype set!\n"));
+		bi::dprint (QSTRS(56701, "no worldtype set!\n"));
 		// if(self.sounds == 0)
 	}
 	switch (qcpp_case(self->sounds))
 	{
 	case 0:
 		// precache_sound("misc/null.wav");
-		QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+		bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 		// precache_sound("misc/null.wav");
-		QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+		bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 		// self.noise1 = "misc/null.wav";
 		self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
 		// self.noise2 = "misc/null.wav";
@@ -902,9 +894,9 @@ void func_door ()
 		break;
 	case 1:
 		// precache_sound("doors/drclos4.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55537, "doors/drclos4.wav"));
+		bi::precache_sound (QSTRS(55537, "doors/drclos4.wav"));
 		// precache_sound("doors/doormv1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55538, "doors/doormv1.wav"));
+		bi::precache_sound (QSTRS(55538, "doors/doormv1.wav"));
 		// self.noise1 = "doors/drclos4.wav";
 		self.set (&qfields::noise1, game::Str (QSTR(55537, "doors/drclos4.wav")));
 		// self.noise2 = "doors/doormv1.wav";
@@ -913,9 +905,9 @@ void func_door ()
 		break;
 	case 2:
 		// precache_sound("doors/hydro1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56702, "doors/hydro1.wav"));
+		bi::precache_sound (QSTRS(56702, "doors/hydro1.wav"));
 		// precache_sound("doors/hydro2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56703, "doors/hydro2.wav"));
+		bi::precache_sound (QSTRS(56703, "doors/hydro2.wav"));
 		// self.noise2 = "doors/hydro1.wav";
 		self.set (&qfields::noise2, game::Str (QSTR(56702, "doors/hydro1.wav")));
 		// self.noise1 = "doors/hydro2.wav";
@@ -924,9 +916,9 @@ void func_door ()
 		break;
 	case 3:
 		// precache_sound("doors/stndr1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56704, "doors/stndr1.wav"));
+		bi::precache_sound (QSTRS(56704, "doors/stndr1.wav"));
 		// precache_sound("doors/stndr2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56705, "doors/stndr2.wav"));
+		bi::precache_sound (QSTRS(56705, "doors/stndr2.wav"));
 		// self.noise2 = "doors/stndr1.wav";
 		self.set (&qfields::noise2, game::Str (QSTR(56704, "doors/stndr1.wav")));
 		// self.noise1 = "doors/stndr2.wav";
@@ -935,9 +927,9 @@ void func_door ()
 		break;
 	case 4:
 		// precache_sound("doors/ddoor1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56706, "doors/ddoor1.wav"));
+		bi::precache_sound (QSTRS(56706, "doors/ddoor1.wav"));
 		// precache_sound("doors/ddoor2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56707, "doors/ddoor2.wav"));
+		bi::precache_sound (QSTRS(56707, "doors/ddoor2.wav"));
 		// self.noise1 = "doors/ddoor2.wav";
 		self.set (&qfields::noise1, game::Str (QSTR(56707, "doors/ddoor2.wav")));
 		// self.noise2 = "doors/ddoor1.wav";
@@ -957,9 +949,9 @@ void func_door ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.classname = "door";
 	self.set (&qfields::classname, game::Str (QSTR(55536, "door")));
 	// self.blocked = door_blocked;
@@ -1053,7 +1045,7 @@ void func_door ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setorigin(self, self.pos2);
-		QBUILTIN(qb::setorigin, G->self, self->pos2);
+		bi::setorigin (G->self, self->pos2);
 		// self.pos2 = self.pos1;
 		self.set (&qfields::pos2, self->pos1);
 		// self.pos1 = self.origin;
@@ -1122,7 +1114,7 @@ void fd_secret_use ()
 	// temp = 1 - (self.spawnflags & SECRET_1ST_LEFT);    // 1 or -1
 	t0 = 1.0f - (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
 	// makevectors(self.mangle);
-	QBUILTIN(qb::makevectors, self->mangle);
+	bi::makevectors (self->mangle);
 	// if(!self.t_width)
 	if (!QI(self->t_width))
 	{
@@ -1416,11 +1408,11 @@ void func_door_secret ()
 	if (self->sounds == 1.0f)
 	{
 		// precache_sound("doors/latch2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56708, "doors/latch2.wav"));
+		bi::precache_sound (QSTRS(56708, "doors/latch2.wav"));
 		// precache_sound("doors/winch2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56709, "doors/winch2.wav"));
+		bi::precache_sound (QSTRS(56709, "doors/winch2.wav"));
 		// precache_sound("doors/drclos4.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55537, "doors/drclos4.wav"));
+		bi::precache_sound (QSTRS(55537, "doors/drclos4.wav"));
 		// self.noise1 = "doors/latch2.wav";
 		self.set (&qfields::noise1, game::Str (QSTR(56708, "doors/latch2.wav")));
 		// self.noise2 = "doors/winch2.wav";
@@ -1432,9 +1424,9 @@ void func_door_secret ()
 	if (self->sounds == 2.0f)
 	{
 		// precache_sound("doors/airdoor1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56710, "doors/airdoor1.wav"));
+		bi::precache_sound (QSTRS(56710, "doors/airdoor1.wav"));
 		// precache_sound("doors/airdoor2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56711, "doors/airdoor2.wav"));
+		bi::precache_sound (QSTRS(56711, "doors/airdoor2.wav"));
 		// self.noise2 = "doors/airdoor1.wav";
 		self.set (&qfields::noise2, game::Str (QSTR(56710, "doors/airdoor1.wav")));
 		// self.noise1 = "doors/airdoor2.wav";
@@ -1446,9 +1438,9 @@ void func_door_secret ()
 	if (self->sounds == 3.0f)
 	{
 		// precache_sound("doors/basesec1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56712, "doors/basesec1.wav"));
+		bi::precache_sound (QSTRS(56712, "doors/basesec1.wav"));
 		// precache_sound("doors/basesec2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56713, "doors/basesec2.wav"));
+		bi::precache_sound (QSTRS(56713, "doors/basesec2.wav"));
 		// self.noise2 = "doors/basesec1.wav";
 		self.set (&qfields::noise2, game::Str (QSTR(56712, "doors/basesec1.wav")));
 		// self.noise1 = "doors/basesec2.wav";
@@ -1473,9 +1465,9 @@ void func_door_secret ()
 	// self.classname = "door";
 	self.set (&qfields::classname, game::Str (QSTR(55536, "door")));
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// if(self.dest2_x|self.dest2_y|self.dest2_z)
 	t0 = (float)((int)self->dest2.x | (int)self->dest2.y);
 	if ((float)((int)t0 | (int)self->dest2.z) != 0.0f)

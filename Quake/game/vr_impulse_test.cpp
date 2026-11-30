@@ -37,26 +37,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int traceline = 15;
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
-constexpr int dprint = 22;
-constexpr int find = 17;
-constexpr int remove = 14;
-constexpr int setmodel = 4;
-constexpr int modelpoint = 147;
-constexpr int cvar_set = 49;
-constexpr int vectoangles = 44;
-constexpr int setsize = 5;
-constexpr int nextent = 41;
-constexpr int findradius = 20;
-constexpr int substring = 62;
-constexpr int vectoyaw = 12;
-constexpr int vtos = 24;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -65,6 +45,8 @@ constexpr int VR_TestImpulse = 3302;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -108,7 +90,7 @@ float VR_TestImpulse ()
 		// vector playerOrigin = self.origin;
 		playerOrigin = E(G->self)->origin;
 		// makevectors(self.v_angle);
-		QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+		bi::makevectors (E(G->self)->v_angle);
 		// self.origin = playerOrigin + v_forward * 64 + '0 0 16';
 		game::self ().set (&qfields::origin, (playerOrigin + (G->v_forward * 64.0f)) + glm::vec3(0.0f, 0.0f, 16.0f));
 		// DropBackpack();
@@ -120,17 +102,17 @@ float VR_TestImpulse ()
 	if (E(G->self)->impulse == 244.0f)
 	{
 		// makevectors('0 1 0' * self.v_angle_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_angle.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_angle.y);
 		// vector gruntAt = self.origin + v_forward * 64;
 		gruntAt = E(G->self)->origin + (G->v_forward * 64.0f);
 		// entity player = self;
 		player = G->self.ofs ();
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "monster_army";
 		game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 		// setorigin(self, gruntAt);
-		QBUILTIN(qb::setorigin, G->self, gruntAt);
+		bi::setorigin (G->self, gruntAt);
 		// float gruntFacing = cvar_hget(cvarh_vr_test_spawn_facing);
 		gruntFacing = qbi::cvar_hget(G->cvarh_vr_test_spawn_facing);
 		// if(gruntFacing == 1 || gruntFacing == 2 || gruntFacing == 4 || gruntFacing == 5)
@@ -206,7 +188,7 @@ float VR_TestImpulse ()
 	if (t0 || t1)
 	{
 		// makevectors(self.v_angle);
-		QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+		bi::makevectors (E(G->self)->v_angle);
 		// vector eye = self.origin + self.view_ofs;
 		eye = E(G->self)->origin + E(G->self)->view_ofs;
 		// entity b = VR_Blow(cVR_MainHand);
@@ -228,7 +210,7 @@ float VR_TestImpulse ()
 		// vector across = v_right;
 		across = G->v_right;
 		// traceline(eye, eye + v_forward * 512, TRUE, self);
-		QBUILTIN(qb::traceline, eye, eye + (G->v_forward * 512.0f), G->TRUE_, G->self);
+		bi::traceline (eye, eye + (G->v_forward * 512.0f), G->TRUE_, G->self);
 		// v_forward = across;
 		G->v_forward = across;
 		// VRSetMeleeHitSoundPlayed(cVR_MainHand, FALSE);
@@ -236,7 +218,7 @@ float VR_TestImpulse ()
 		// VR_Melee_WallMark(cVR_MainHand, 20, FALSE);
 		qc::VR_Melee_WallMark(G->TRUE_, 20.0f, G->cVR_OffHand);
 		// bprint(sprintf("melee mark test: the main hand's thing %g struck %v (normal %v)\n", b.mh_thing, trace_endpos, trace_plane_normal));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57579, "melee mark test: the main hand's thing %g struck %v (normal ..."), E(b)->mh_thing, G->trace_endpos, G->trace_plane_normal));
+		bi::bprint (bi::sprintf (QSTRS(57579, "melee mark test: the main hand's thing %g struck %v (normal ..."), E(b)->mh_thing, G->trace_endpos, G->trace_plane_normal));
 	}
 	// if(self.impulse == 216) // QVR test: the crowbar lying nearest you into an empty hand
 	if (E(G->self)->impulse == 216.0f)
@@ -284,7 +266,7 @@ float VR_TestImpulse ()
 		{
 			t2 = E(G->self)->weapon;
 			t5 = t2 + (E(G->self)->weapon2 * 0.0f);
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57583, "impulse 215: no Mjolnir in the main hand (weapon %g), or und..."), t5, E(G->self)->ammo_cells));
+			bi::bprint (bi::sprintf (QSTRS(57583, "impulse 215: no Mjolnir in the main hand (weapon %g), or und..."), t5, E(G->self)->ammo_cells));
 			// if(self.impulse == 220) // QVR test: the chainsaws in your hands dropped (running: they run on)
 		}
 	}
@@ -357,7 +339,7 @@ float VR_TestImpulse ()
 	if (E(G->self)->impulse == 241.0f)
 	{
 		// makevectors('0 1 0' * self.v_viewangle_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_viewangle.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_viewangle.y);
 		// vector spawnAt = self.origin + v_forward * cvar_hget(cvarh_vr_test_spawn_dist);
 		v3 = E(G->self)->origin;
 		spawnAt = v3 + (G->v_forward * qbi::cvar_hget(G->cvarh_vr_test_spawn_dist));
@@ -371,7 +353,7 @@ float VR_TestImpulse ()
 		if ((spawnKind == 105.0f) || (spawnKind == 106.0f))
 		{
 			// traceline(spawnAt, spawnAt - '0 0 256', TRUE, self); // (on the floor)
-			QBUILTIN(qb::traceline, spawnAt, spawnAt - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
+			bi::traceline (spawnAt, spawnAt - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
 			// spawnAt = trace_endpos;
 			spawnAt = G->trace_endpos;
 		}
@@ -388,13 +370,13 @@ float VR_TestImpulse ()
 				// T_Damage(spawned, world, world, spawned.health + 200);
 				qc::T_Damage(spawned, G->world.ofs (), G->world.ofs (), E(spawned)->health + 200.0f);
 				// setorigin(spawned, spawnAt + '0 0 1');
-				QBUILTIN(qb::setorigin, spawned, spawnAt + glm::vec3(0.0f, 0.0f, 1.0f));
+				bi::setorigin (Ent (spawned), spawnAt + glm::vec3(0.0f, 0.0f, 1.0f));
 				// spawned.velocity = '0 0 0';
 				Ent (spawned).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 				// spawned.avelocity = '0 0 0';
 				Ent (spawned).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 				// spawned.mins, spawned.maxs, spawned.vr_gib));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57592, "test spawn: %s's head at %v, box %v .. %v, gib %g\n"), E(spawned)->classname.bits (), E(spawned)->origin, E(spawned)->mins, E(spawned)->maxs, E(spawned)->vr_gib));
+				bi::dprint (bi::sprintf (QSTRS(57592, "test spawn: %s's head at %v, box %v .. %v, gib %g\n"), E(spawned)->classname.bits (), E(spawned)->origin, E(spawned)->mins, E(spawned)->maxs, E(spawned)->vr_gib));
 			}
 			// spawned = world;
 			spawned = G->world.ofs ();
@@ -403,13 +385,13 @@ float VR_TestImpulse ()
 		else if (spawnKind == 106.0f)
 		{
 			// self = spawn();
-			G->self = Ent (QBUILTINI(qb::spawn));
+			G->self = Ent (bi::spawn ().ofs ());
 			// setorigin(self, spawnAt + '0 0 1');
-			QBUILTIN(qb::setorigin, G->self, spawnAt + glm::vec3(0.0f, 0.0f, 1.0f));
+			bi::setorigin (G->self, spawnAt + glm::vec3(0.0f, 0.0f, 1.0f));
 			// ThrowGib("progs/gib1.mdl", -10);
 			qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), -10.0f);
 			// entity lying = find(world, classname, "");
-			lying = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53425, ""));
+			lying = bi::find (G->world, fld::classname, QSTRS(53425, "")).ofs ();
 			// while(lying)
 			for (;;)
 			{
@@ -439,14 +421,14 @@ float VR_TestImpulse ()
 					// lying.avelocity = '0 0 0';
 					Ent (lying).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 					// dprint(sprintf("test spawn: a gib at %v, box %v .. %v\n", lying.origin, lying.mins, lying.maxs));
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57593, "test spawn: a gib at %v, box %v .. %v\n"), E(lying)->origin, E(lying)->mins, E(lying)->maxs));
+					bi::dprint (bi::sprintf (QSTRS(57593, "test spawn: a gib at %v, box %v .. %v\n"), E(lying)->origin, E(lying)->mins, E(lying)->maxs));
 				}
 				// lying = find(lying, classname, "");
-				lying = QBUILTINI(qb::find, lying, fld::classname, QSTR(53425, ""));
+				lying = bi::find (Ent (lying), fld::classname, QSTRS(53425, "")).ofs ();
 			}
 			// }
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// self = spawnPlayer;
 			G->self = Ent (spawnPlayer);
 			// else if(spawnKind >= 107 && spawnKind <= 109)
@@ -454,7 +436,7 @@ float VR_TestImpulse ()
 		else if ((spawnKind >= 107.0f) && (spawnKind <= 109.0f))
 		{
 			// traceline(spawnAt + '0 0 8', spawnAt - '0 0 256', TRUE, self); // (on the floor)
-			QBUILTIN(qb::traceline, spawnAt + glm::vec3(0.0f, 0.0f, 8.0f), spawnAt - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
+			bi::traceline (spawnAt + glm::vec3(0.0f, 0.0f, 8.0f), spawnAt - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
 			// spawned = VR_Crate_TestSpawn(trace_endpos, spawnKind == 107 ? 1 : 2, spawnPlayer.v_viewangle_y + 30, spawnKind == 109);
 			if (spawnKind == 107.0f)
 			{
@@ -470,7 +452,7 @@ float VR_TestImpulse ()
 		else if ((spawnKind >= 120.0f) && (spawnKind <= 124.0f))
 		{
 			// traceline(spawnAt + '0 0 8', spawnAt - '0 0 256', TRUE, self); // (on the floor)
-			QBUILTIN(qb::traceline, spawnAt + glm::vec3(0.0f, 0.0f, 8.0f), spawnAt - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
+			bi::traceline (spawnAt + glm::vec3(0.0f, 0.0f, 8.0f), spawnAt - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
 			// spawned = VR_Crate_ClimbTestSpawn(trace_endpos, spawnPlayer.v_viewangle_y, spawnKind - 119);
 			spawned = qc::VR_Crate_ClimbTestSpawn(G->trace_endpos, E(spawnPlayer)->v_viewangle.y, spawnKind - 119.0f);
 			// else if(spawnKind == 111 || spawnKind == 112)
@@ -478,9 +460,9 @@ float VR_TestImpulse ()
 		else if ((spawnKind == 111.0f) || (spawnKind == 112.0f))
 		{
 			// traceline(spawnAt + '0 0 8', spawnAt - '0 0 256', TRUE, spawnPlayer); // (on the floor)
-			QBUILTIN(qb::traceline, spawnAt + glm::vec3(0.0f, 0.0f, 8.0f), spawnAt - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, spawnPlayer);
+			bi::traceline (spawnAt + glm::vec3(0.0f, 0.0f, 8.0f), spawnAt - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, Ent (spawnPlayer));
 			// self = spawn();
-			G->self = Ent (QBUILTINI(qb::spawn));
+			G->self = Ent (bi::spawn ().ofs ());
 			// self.angles = '0 1 0' * (spawnPlayer.v_viewangle_y + 90);
 			v3 = glm::vec3(0.0f, 1.0f, 0.0f) * (E(spawnPlayer)->v_viewangle.y + 90.0f);
 			game::self ().set (&qfields::angles, v3);
@@ -495,7 +477,7 @@ float VR_TestImpulse ()
 			}
 			game::self ().set (&qfields::spawnflags, ternary_77523);
 			// setorigin(self, trace_endpos + '0 0 20');
-			QBUILTIN(qb::setorigin, G->self, G->trace_endpos + glm::vec3(0.0f, 0.0f, 20.0f));
+			bi::setorigin (G->self, G->trace_endpos + glm::vec3(0.0f, 0.0f, 20.0f));
 			// vr_barrel();
 			qc::vr_barrel();
 			// spawned = self;
@@ -507,14 +489,14 @@ float VR_TestImpulse ()
 		else if ((spawnKind == 114.0f) || (spawnKind == 115.0f))
 		{
 			// self = spawn();
-			G->self = Ent (QBUILTINI(qb::spawn));
+			G->self = Ent (bi::spawn ().ofs ());
 			// setorigin(self, spawnAt + '0 0 8');
-			QBUILTIN(qb::setorigin, G->self, spawnAt + glm::vec3(0.0f, 0.0f, 8.0f));
+			bi::setorigin (G->self, spawnAt + glm::vec3(0.0f, 0.0f, 8.0f));
 			// if(spawnKind == 114)
 			if (spawnKind == 114.0f)
 			{
 				// setmodel(self, "progs/vr_plank1.mdl");
-				QBUILTIN(qb::setmodel, G->self, QSTR(55093, "progs/vr_plank1.mdl"));
+				bi::setmodel (G->self, QSTRS(55093, "progs/vr_plank1.mdl"));
 				// VR_CratePiece_Setup(self);
 				qc::VR_CratePiece_Setup(G->self.ofs ());
 				// else
@@ -535,18 +517,18 @@ float VR_TestImpulse ()
 		else if (spawnKind == 116.0f)
 		{
 			// traceline(spawnAt + '0 0 8', spawnAt - '0 0 256', TRUE, spawnPlayer); // (on the floor)
-			QBUILTIN(qb::traceline, spawnAt + glm::vec3(0.0f, 0.0f, 8.0f), spawnAt - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, spawnPlayer);
+			bi::traceline (spawnAt + glm::vec3(0.0f, 0.0f, 8.0f), spawnAt - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, Ent (spawnPlayer));
 			// self = spawn();
-			G->self = Ent (QBUILTINI(qb::spawn));
+			G->self = Ent (bi::spawn ().ofs ());
 			// setorigin(self, trace_endpos + '0 0 16');
-			QBUILTIN(qb::setorigin, G->self, G->trace_endpos + glm::vec3(0.0f, 0.0f, 16.0f));
+			bi::setorigin (G->self, G->trace_endpos + glm::vec3(0.0f, 0.0f, 16.0f));
 			// self.angles = '0 1 0' * (spawnPlayer.v_viewangle_y + 90);
 			v3 = glm::vec3(0.0f, 1.0f, 0.0f) * (E(spawnPlayer)->v_viewangle.y + 90.0f);
 			game::self ().set (&qfields::angles, v3);
 			// VR_PickupTest_SpawnFunc(WID_SUPER_SHOTGUN);
 			qc::VR_PickupTest_SpawnFunc(5.0f);
 			// dprint(sprintf("test spawn: %s at %v\n", self.classname, self.origin));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57594, "test spawn: %s at %v\n"), E(G->self)->classname.bits (), E(G->self)->origin));
+			bi::dprint (bi::sprintf (QSTRS(57594, "test spawn: %s at %v\n"), E(G->self)->classname.bits (), E(G->self)->origin));
 			// spawned = self;
 			spawned = G->self.ofs ();
 			// self = spawnPlayer;
@@ -556,7 +538,7 @@ float VR_TestImpulse ()
 		else if (spawnKind == 110.0f)
 		{
 			// makevectors('0 1 0' * spawnPlayer.v_viewangle_y);
-			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(spawnPlayer)->v_viewangle.y);
+			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(spawnPlayer)->v_viewangle.y);
 			// for(float pieceIndex = 0; pieceIndex < 9; pieceIndex++)
 			pieceIndex = 0.0f;
 			for (;;)
@@ -584,16 +566,16 @@ float VR_TestImpulse ()
 				}
 				pieceCol = ternary_77528;
 				// self = spawn();
-				G->self = Ent (QBUILTINI(qb::spawn));
+				G->self = Ent (bi::spawn ().ofs ());
 				// self.model = pieceRow ? sprintf("progs/vr_brick%d.mdl", pieceIndex - 4) : sprintf("progs/vr_rock%d.mdl", pieceIndex + 1);
 				if (pieceRow != 0.0f)
 				{
-					t4 = QBUILTINF(qb::sprintf, QSTR(57595, "progs/vr_brick%d.mdl"), pieceIndex - 4.0f);
+					t4 = bi::sprintf (QSTRS(57595, "progs/vr_brick%d.mdl"), pieceIndex - 4.0f).bits ();
 					ternary_77529 = QI(t4);
 				}
 				else
 				{
-					ternary_77529 = QBUILTINI(qb::sprintf, QSTR(57596, "progs/vr_rock%d.mdl"), pieceIndex + 1.0f);
+					ternary_77529 = bi::sprintf (QSTRS(57596, "progs/vr_rock%d.mdl"), pieceIndex + 1.0f).id ();
 				}
 				game::self ().set (&qfields::model, game::Str (ternary_77529));
 				// self.skin = pieceRow ? pieceIndex - 5 : pieceIndex;
@@ -610,7 +592,7 @@ float VR_TestImpulse ()
 				v3 = glm::vec3(0.0f, 1.0f, 0.0f) * ((E(spawnPlayer)->v_viewangle.y + 90.0f) + (pieceIndex * 37.0f));
 				game::self ().set (&qfields::angles, v3);
 				// setorigin(self, spawnAt + v_right * pieceCol * 12 + v_forward * pieceRow * 14 + '0 0 8');
-				QBUILTIN(qb::setorigin, G->self, ((spawnAt + ((G->v_right * pieceCol) * 12.0f)) + ((G->v_forward * pieceRow) * 14.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
+				bi::setorigin (G->self, ((spawnAt + ((G->v_right * pieceCol) * 12.0f)) + ((G->v_forward * pieceRow) * 14.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
 				// vr_debris_piece();
 				qc::vr_debris_piece();
 				// }
@@ -623,9 +605,9 @@ float VR_TestImpulse ()
 		else if ((spawnKind >= 100.0f) && (spawnKind < 200.0f))
 		{
 			// self = spawn();
-			G->self = Ent (QBUILTINI(qb::spawn));
+			G->self = Ent (bi::spawn ().ofs ());
 			// setorigin(self, spawnAt - '16 16 0'); // a box's origin is its corner: its middle there
-			QBUILTIN(qb::setorigin, G->self, spawnAt - glm::vec3(16.0f, 16.0f, 0.0f));
+			bi::setorigin (G->self, spawnAt - glm::vec3(16.0f, 16.0f, 0.0f));
 			// if(spawnKind == 100)      { item_health(); }
 			switch (qcpp_case(spawnKind))
 			{
@@ -689,7 +671,7 @@ float VR_TestImpulse ()
 				v3 = (glm::vec3(0.0f, 1.0f, 0.0f) * (E(spawnPlayer)->v_viewangle.y + spawnYaw)) + (glm::vec3(0.0f, 0.0f, 1.0f) * spawnTilt);
 				game::self ().set (&qfields::angles, v3);
 				// vector spawnTurned = spawnAt2 - modelpoint(self, self.angles, spawnMid);
-				spawnTurned = spawnAt2 - QBUILTINV(qb::modelpoint, G->self, E(G->self)->angles, spawnMid);
+				spawnTurned = spawnAt2 - bi::modelpoint (G->self, E(G->self)->angles, spawnMid);
 				// float spawnLow = 999999;
 				spawnLow = 999999.0f;
 				// for(float c = 0; c < 8; c++)
@@ -716,7 +698,7 @@ float VR_TestImpulse ()
 						corner.z = E(G->self)->maxs.z;
 					}
 					// corner = modelpoint(self, self.angles, corner);
-					corner = QBUILTINV(qb::modelpoint, G->self, E(G->self)->angles, corner);
+					corner = bi::modelpoint (G->self, E(G->self)->angles, corner);
 					// spawnLow = min(spawnLow, spawnTurned_z + corner_z);
 					spawnLow = qbi::min_(spawnLow, spawnTurned.z + corner.z);
 					// }
@@ -725,13 +707,13 @@ float VR_TestImpulse ()
 				// spawnTurned_z = spawnTurned_z + spawnFloor + 0.5 - spawnLow;
 				spawnTurned.z = ((spawnTurned.z + spawnFloor) + 0.5f) - spawnLow;
 				// setorigin(self, spawnTurned);
-				QBUILTIN(qb::setorigin, G->self, spawnTurned);
+				bi::setorigin (G->self, spawnTurned);
 				// self.velocity = '0 0 0';
 				game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 				// self.origin + modelpoint(self, self.angles, spawnMid)));
 				v3 = E(G->self)->origin;
-				v3 = v3 + QBUILTINV(qb::modelpoint, G->self, E(G->self)->angles, spawnMid);
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57597, "test spawn: %s turned %v at %v, its middle at %v\n"), E(G->self)->classname.bits (), E(G->self)->angles, E(G->self)->origin, v3));
+				v3 = v3 + bi::modelpoint (G->self, E(G->self)->angles, spawnMid);
+				bi::dprint (bi::sprintf (QSTRS(57597, "test spawn: %s turned %v at %v, its middle at %v\n"), E(G->self)->classname.bits (), E(G->self)->angles, E(G->self)->origin, v3));
 			}
 			// else
 			// float spawnFacing = cvar_hget(cvarh_vr_test_spawn_facing);
@@ -777,9 +759,9 @@ float VR_TestImpulse ()
 			if (qbi::cvar_hget(G->cvarh_vr_test_spawn_dead) == 3.0f && !qbi::cvar_hget(G->cvarh_vr_ragdoll))
 			{
 				// cvar_set("vr_ragdoll", "1");
-				QBUILTIN(qb::cvar_set, QSTR(52842, "vr_ragdoll"), QSTR(54853, "1"));
+				bi::cvar_set (QSTRS(52842, "vr_ragdoll"), QSTRS(54853, "1"));
 				// dprint("vr_test_spawn_dead 3: ragdolls on (vr_ragdoll 1)\n");
-				QBUILTIN(qb::dprint, QSTR(57598, "vr_test_spawn_dead 3: ragdolls on (vr_ragdoll 1)\n"));
+				bi::dprint (QSTRS(57598, "vr_test_spawn_dead 3: ragdolls on (vr_ragdoll 1)\n"));
 			}
 			// T_Damage(spawned, world, world, spawned.health + (cvar_hget(cvarh_vr_test_spawn_dead) == 2 ? 100 : 1));
 			t4 = E(spawned)->health;
@@ -818,7 +800,7 @@ float VR_TestImpulse ()
 			{
 				// setorigin(spawned, VRGetHandPos(cVR_MainHand) - (spawned.mins + spawned.maxs) * 0.5);
 				v7 = (E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f);
-				QBUILTIN(qb::setorigin, spawned, v7 - ((E(spawned)->mins + E(spawned)->maxs) * 0.5f));
+				bi::setorigin (Ent (spawned), v7 - ((E(spawned)->mins + E(spawned)->maxs) * 0.5f));
 				// VR_Carry_Start(self, cVR_MainHand, spawned);
 				qc::VR_Carry_Start(G->self.ofs (), G->TRUE_, spawned);
 				// else
@@ -826,7 +808,7 @@ float VR_TestImpulse ()
 			}
 			else
 			{
-				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57599, "test spawn: %s not put in the main hand (not a carried prop,..."), E(spawned)->classname.bits ()));
+				bi::bprint (bi::sprintf (QSTRS(57599, "test spawn: %s not put in the main hand (not a carried prop,..."), E(spawned)->classname.bits ()));
 				// if(self.impulse == 245) // QVR: a gib in the empty off hand (held gib tests)
 			}
 		}
@@ -836,7 +818,7 @@ float VR_TestImpulse ()
 		// ThrowGib("progs/gib1.mdl", -10);
 		qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), -10.0f);
 		// entity gib = find(world, classname, "");
-		gib = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53425, ""));
+		gib = bi::find (G->world, fld::classname, QSTRS(53425, "")).ofs ();
 		// entity newest = world;
 		newest = G->world.ofs ();
 		// while(gib)
@@ -867,14 +849,14 @@ float VR_TestImpulse ()
 				newest = gib;
 			}
 			// gib = find(gib, classname, "");
-			gib = QBUILTINI(qb::find, gib, fld::classname, QSTR(53425, ""));
+			gib = bi::find (Ent (gib), fld::classname, QSTRS(53425, "")).ofs ();
 		}
 		// }
 		// if(newest != world && VRIsHandEmpty(self, cVR_OffHand))
 		if (newest != G->world.ofs () && qc::VRIsHandEmpty(G->self.ofs (), G->cVR_OffHand))
 		{
 			// setorigin(newest, VRGetHandPos(cVR_OffHand));
-			QBUILTIN(qb::setorigin, newest, (E(G->self)->handpos * 0.0f) + (E(G->self)->offhandpos * 1.0f));
+			bi::setorigin (Ent (newest), (E(G->self)->handpos * 0.0f) + (E(G->self)->offhandpos * 1.0f));
 			// VR_Carry_Start(self, cVR_OffHand, newest);
 			qc::VR_Carry_Start(G->self.ofs (), G->cVR_OffHand, newest);
 		}
@@ -966,9 +948,9 @@ float VR_TestImpulse ()
 			}
 			G->vr_test_held_kind = ternary_77556;
 			// entity testGib = spawn();
-			testGib = QBUILTINI(qb::spawn);
+			testGib = bi::spawn ().ofs ();
 			// setmodel(testGib, testModel);
-			QBUILTIN(qb::setmodel, testGib, testModel);
+			bi::setmodel (Ent (testGib), Str (testModel));
 			// testGib.movetype = MOVETYPE_BOUNCE;
 			Ent (testGib).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 			// testGib.solid = SOLID_NOT;
@@ -996,12 +978,12 @@ float VR_TestImpulse ()
 				qc::VR_Gib_MakeDestroyable(testGib, ternary_77558);
 			}
 			// setorigin(testGib, VRGetHandPos(testHeldHand));
-			QBUILTIN(qb::setorigin, testGib, (E(G->self)->handpos * float(testHeldHand != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(testHeldHand == G->cVR_OffHand)));
+			bi::setorigin (Ent (testGib), (E(G->self)->handpos * float(testHeldHand != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(testHeldHand == G->cVR_OffHand)));
 			// VR_Carry_Start(self, testHeldHand, testGib);
 			qc::VR_Carry_Start(G->self.ofs (), testHeldHand, testGib);
 			// dprint("test: "); dprint(testModel); dprint(testHeldHand == cVR_MainHand ? " in the main hand\n" : " in the off hand\n");
-			QBUILTIN(qb::dprint, QSTR(57601, "test: "));
-			QBUILTIN(qb::dprint, testModel);
+			bi::dprint (QSTRS(57601, "test: "));
+			bi::dprint (Str (testModel));
 			if (testHeldHand == G->TRUE_)
 			{
 				ternary_77559 = QSTR(57602, " in the main hand\n");
@@ -1010,7 +992,7 @@ float VR_TestImpulse ()
 			{
 				ternary_77559 = QSTR(57603, " in the off hand\n");
 			}
-			QBUILTIN(qb::dprint, ternary_77559);
+			bi::dprint (Str (ternary_77559));
 		}
 		// if((self.impulse == 246 || self.impulse == 247))
 	}
@@ -1022,7 +1004,7 @@ float VR_TestImpulse ()
 	if (t5 || t10)
 	{
 		// makevectors('0 1 0' * self.v_viewangle_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_viewangle.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_viewangle.y);
 		// vector aim = VRGetHeadPos(self) + v_forward * 16 - '0 0 10';
 		QSETV(OFS_RETURN, qc::VRGetHeadPos(G->self.ofs ()));
 		aim = (QV(OFS_RETURN) + (G->v_forward * 16.0f)) - glm::vec3(0.0f, 0.0f, 10.0f);
@@ -1032,7 +1014,7 @@ float VR_TestImpulse ()
 		v12 = G->v_forward * qbi::cos(side);
 		away = v12 - (G->v_right * qbi::sin(side));
 		// entity shooter = spawn();
-		shooter = QBUILTINI(qb::spawn);
+		shooter = bi::spawn ().ofs ();
 		// shooter.classname = "monster_test_shooter";
 		Ent (shooter).set (&qfields::classname, game::Str (QSTR(57606, "monster_test_shooter")));
 		// shooter.flags = FL_MONSTER;
@@ -1040,9 +1022,9 @@ float VR_TestImpulse ()
 		// shooter.enemy = self;
 		Ent (shooter).set (&qfields::enemy, G->self);
 		// setorigin(shooter, aim + away * 300);
-		QBUILTIN(qb::setorigin, shooter, aim + (away * 300.0f));
+		bi::setorigin (Ent (shooter), aim + (away * 300.0f));
 		// shooter.angles = vectoangles(away * -1);
-		QBUILTIN(qb::vectoangles, away * -1.0f);
+		bi::vectoangles (away * -1.0f);
 		Ent (shooter).set (&qfields::angles, QV(OFS_RETURN));
 		// shooter.think = SUB_Remove;
 		Ent (shooter).set (&qfields::think, G->SUB_Remove);
@@ -1080,14 +1062,14 @@ float VR_TestImpulse ()
 			// shot.classname = "wizspike";
 			Ent (shot).set (&qfields::classname, game::Str (QSTR(55223, "wizspike")));
 			// setmodel(shot, "progs/w_spike.mdl");
-			QBUILTIN(qb::setmodel, shot, QSTR(53531, "progs/w_spike.mdl"));
+			bi::setmodel (Ent (shot), QSTRS(53531, "progs/w_spike.mdl"));
 			// setsize(shot, '0 0 0', '0 0 0');
-			QBUILTIN(qb::setsize, shot, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+			bi::setsize (Ent (shot), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 			// else if(kind == 3)
 			break;
 		case 3:
 			// setorigin(shooter, shooter.origin - '0 0 10'); // (it fires from 10 units above itself)
-			QBUILTIN(qb::setorigin, shooter, E(shooter)->origin - glm::vec3(0.0f, 0.0f, 10.0f));
+			bi::setorigin (Ent (shooter), E(shooter)->origin - glm::vec3(0.0f, 0.0f, 10.0f));
 			// ShalMissile();
 			qc::ShalMissile();
 			// else if(kind == 4 || kind == 5)
@@ -1105,12 +1087,12 @@ float VR_TestImpulse ()
 				}
 				else
 				{
-					QBUILTIN(qb::makevectors, E(shooter)->angles);
+					bi::makevectors (E(shooter)->angles);
 					// ZombieFireGrenade('0 0 24'); // (from its origin)
 					qc::ZombieFireGrenade(glm::vec3(0.0f, 0.0f, 24.0f));
 					// for(shot = nextent(world); shot; shot = nextent(shot))
 				}
-				shot = QBUILTINI(qb::nextent, G->world);
+				shot = bi::nextent (G->world).ofs ();
 				for (;;)
 				{
 					frame.loop ();
@@ -1127,7 +1109,7 @@ float VR_TestImpulse ()
 						goto s223760;
 					}
 					// }
-					shot = QBUILTINI(qb::nextent, shot);
+					shot = bi::nextent (Ent (shot)).ofs ();
 				}
 			}
 			// shot = launch_spike(shooter.origin, dir);
@@ -1150,7 +1132,7 @@ float VR_TestImpulse ()
 s223760:
 		G->self = Ent (player_77568);
 		// dprint(sprintf("test: projectile %g from %v at %v\n", kind, shooter.origin, aim));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57607, "test: projectile %g from %v at %v\n"), kind, E(shooter)->origin, aim));
+		bi::dprint (bi::sprintf (QSTRS(57607, "test: projectile %g from %v at %v\n"), kind, E(shooter)->origin, aim));
 	}
 	// if(self.impulse == 210)
 	if (E(G->self)->impulse == 210.0f)
@@ -1172,7 +1154,7 @@ s223760:
 		// float lobberDist = 4000;
 		lobberDist = 4000.0f;
 		// for(entity near = findradius(self.origin, 4000); near; near = near.chain)
-		near_ = QBUILTINI(qb::findradius, E(G->self)->origin, 4000.0f);
+		near_ = bi::findradius (E(G->self)->origin, 4000.0f).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -1193,7 +1175,7 @@ s223760:
 			if (QI(t5))
 			{
 				// (substring(near.classname, 0, 12) == "monster_ogre" || near.classname == "monster_zombie"))
-				t10 = QCPP_SEQ(QBUILTINI(qb::substring, E(near_)->classname.bits (), 0.0f, 12.0f), QSTR(53624, "monster_ogre"));
+				t10 = QCPP_SEQ(bi::substring (E(near_)->classname, 0.0f, 12.0f).id (), QSTR(53624, "monster_ogre"));
 				if (!QI(t10))
 				{
 					t11 = QI(QCPP_SEQ(E(near_)->classname, QSTR(53635, "monster_zombie")));
@@ -1220,12 +1202,12 @@ s223760:
 			// self.enemy = lobPlayer;
 			game::self ().set (&qfields::enemy, Ent (lobPlayer));
 			// self.angles_y = vectoyaw(lobPlayer.origin - self.origin);
-			QBUILTIN(qb::vectoyaw, E(lobPlayer)->origin - E(G->self)->origin);
+			bi::vectoyaw (E(lobPlayer)->origin - E(G->self)->origin);
 			QSETF(G->self, fld::angles_y, 223830, F(OFS_RETURN));
 			// dprint(sprintf("test: %s at %v throws at you at %v\n", self.classname, self.origin, lobPlayer.origin));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57609, "test: %s at %v throws at you at %v\n"), E(G->self)->classname.bits (), E(G->self)->origin, E(lobPlayer)->origin));
+			bi::dprint (bi::sprintf (QSTRS(57609, "test: %s at %v throws at you at %v\n"), E(G->self)->classname.bits (), E(G->self)->origin, E(lobPlayer)->origin));
 			// makevectors(self.angles);
-			QBUILTIN(qb::makevectors, E(G->self)->angles);
+			bi::makevectors (E(G->self)->angles);
 			// if(self.classname == "monster_zombie")
 			if (QCPP_SEQ(E(G->self)->classname, QSTR(53635, "monster_zombie")))
 			{
@@ -1269,17 +1251,17 @@ s223760:
 	if (E(G->self)->impulse == 248.0f)
 	{
 		// makevectors('0 1 0' * self.v_viewangle_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_viewangle.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_viewangle.y);
 		// vector knightAt = self.origin + v_forward * 64;
 		knightAt = E(G->self)->origin + (G->v_forward * 64.0f);
 		// entity knightPlayer = self;
 		knightPlayer = G->self.ofs ();
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "monster_knight";
 		game::self ().set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
 		// setorigin(self, knightAt);
-		QBUILTIN(qb::setorigin, G->self, knightAt);
+		bi::setorigin (G->self, knightAt);
 		// self.angles_y = knightPlayer.v_viewangle_y + 180;
 		QSETF(G->self, fld::angles_y, 223887, E(knightPlayer)->v_viewangle.y + 180.0f);
 		// vr_agr_hold = vr_agr_hold + 1; // (the stock knight: these tests are its)
@@ -1313,7 +1295,7 @@ s223760:
 	if (E(G->self)->impulse == 250.0f)
 	{
 		// makevectors('0 1 0' * self.v_viewangle_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_viewangle.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_viewangle.y);
 		// vector armorAt = self.origin + v_forward * 24;
 		armorAt = E(G->self)->origin + (G->v_forward * 24.0f);
 		// entity armorPlayer = self;
@@ -1331,9 +1313,9 @@ s223760:
 		}
 		G->vr_test_armor_kind = ternary_77589;
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// setorigin(self, armorAt);
-		QBUILTIN(qb::setorigin, G->self, armorAt);
+		bi::setorigin (G->self, armorAt);
 		// self.angles_y = armorPlayer.v_viewangle_y + 90;
 		QSETF(G->self, fld::angles_y, 223929, E(armorPlayer)->v_viewangle.y + 90.0f);
 		// if(armorKind == 0)
@@ -1361,21 +1343,21 @@ s223760:
 			qc::item_armorInv();
 			// dprint("test: "); dprint(self.classname); dprint(" at "); dprint(vtos(armorAt)); dprint(", head ");
 		}
-		QBUILTIN(qb::dprint, QSTR(57601, "test: "));
-		QBUILTIN(qb::dprint, E(G->self)->classname.bits ());
-		QBUILTIN(qb::dprint, QSTR(53810, " at "));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, armorAt));
-		QBUILTIN(qb::dprint, QSTR(57618, ", head "));
+		bi::dprint (QSTRS(57601, "test: "));
+		bi::dprint (E(G->self)->classname);
+		bi::dprint (QSTRS(53810, " at "));
+		bi::dprint (bi::vtos (armorAt));
+		bi::dprint (QSTRS(57618, ", head "));
 		// dprint(vtos(VRGetHeadPos(armorPlayer))); dprint(" yaw "); dprint(ftos(armorPlayer.v_viewangle_y)); dprint(", hands ");
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, qc::VRGetHeadPos(armorPlayer)));
-		QBUILTIN(qb::dprint, QSTR(57619, " yaw "));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(armorPlayer)->v_viewangle.y));
-		QBUILTIN(qb::dprint, QSTR(57620, ", hands "));
+		bi::dprint (bi::vtos (qc::VRGetHeadPos(armorPlayer)));
+		bi::dprint (QSTRS(57619, " yaw "));
+		bi::dprint (bi::ftos (E(armorPlayer)->v_viewangle.y));
+		bi::dprint (QSTRS(57620, ", hands "));
 		// dprint(vtos(armorPlayer.offhandpos)); dprint(" "); dprint(vtos(armorPlayer.handpos)); dprint("\n");
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(armorPlayer)->offhandpos));
-		QBUILTIN(qb::dprint, QSTR(53739, " "));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(armorPlayer)->handpos));
-		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+		bi::dprint (bi::vtos (E(armorPlayer)->offhandpos));
+		bi::dprint (QSTRS(53739, " "));
+		bi::dprint (bi::vtos (E(armorPlayer)->handpos));
+		bi::dprint (QSTRS(53510, "\n"));
 		// vr_test_armor_last = self;
 		G->vr_test_armor_last = G->self;
 		// self = armorPlayer;

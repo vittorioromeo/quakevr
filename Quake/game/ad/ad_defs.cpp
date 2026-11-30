@@ -17,11 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int ad_walkmove_builtin = 9684;
-constexpr int ad_movetogoal_builtin = 9675;
-constexpr int ad_centerprint_builtin = 9664;
-constexpr int ad_centerprint_msg3 = 9666;
-constexpr int ad_centerprint_msg7 = 9668;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +29,8 @@ constexpr int ad_centerprint7 = 9689;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -61,7 +58,7 @@ float ad_walkmove (float ad_yaw, float ad_dist)
 		return 0.0f;
 	}
 	// return ad_walkmove_builtin(ad_yaw,ad_dist);
-	return QBUILTINF(qb::ad_walkmove_builtin, ad_yaw, ad_dist);
+	return bi::ad_walkmove_builtin (ad_yaw, ad_dist);
 }
 
 // ad/ad_defs.qc:231
@@ -88,7 +85,7 @@ void ad_movetogoal (float ad_step)
 		return;
 	}
 	// ad_movetogoal_builtin(ad_step);
-	QBUILTIN(qb::ad_movetogoal_builtin, ad_step);
+	bi::ad_movetogoal_builtin (ad_step);
 	// }
 }
 
@@ -101,7 +98,7 @@ void ad_centerprint (int ad_client, int ad_s1)
 	if (!QI(E(ad_client)->ad_suppressCenterPrint))
 	{
 		// ad_centerprint_builtin(ad_client, ad_s1);
-		QBUILTIN(qb::ad_centerprint_builtin, ad_client, ad_s1);
+		bi::ad_centerprint_builtin (ad_client, ad_s1);
 		// }
 		return;
 	}
@@ -123,7 +120,7 @@ void ad_centerprint3 (int ad_client, int ad_s1, int ad_s2, int ad_s3)
 	if (!QI(E(ad_client)->ad_suppressCenterPrint))
 	{
 		// ad_centerprint_msg3(ad_client, ad_s1, ad_s2, ad_s3);
-		QBUILTIN(qb::ad_centerprint_msg3, ad_client, ad_s1, ad_s2, ad_s3);
+		bi::ad_centerprint_msg3 (Ent (ad_client), Str (ad_s1), Str (ad_s2), Str (ad_s3));
 		// }
 		return;
 	}
@@ -149,7 +146,7 @@ void ad_centerprint7 (int ad_client, int ad_s1, int ad_s2, int ad_s3, int ad_s4,
 	if (!QI(E(ad_client)->ad_suppressCenterPrint))
 	{
 		// ad_centerprint_msg7(ad_client, ad_s1, ad_s2, ad_s3, ad_s4, ad_s5, ad_s6, ad_s7);
-		QBUILTIN(qb::ad_centerprint_msg7, ad_client, ad_s1, ad_s2, ad_s3, ad_s4, ad_s5, ad_s6, ad_s7);
+		bi::ad_centerprint_msg7 (ad_client, ad_s1, ad_s2, ad_s3, ad_s4, ad_s5, ad_s6, ad_s7);
 		// }
 		return;
 	}

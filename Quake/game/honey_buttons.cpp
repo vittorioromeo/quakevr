@@ -17,8 +17,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -32,6 +30,7 @@ constexpr int trigger_buttontoggle = 8301;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -55,7 +54,7 @@ void button_disable (int but)
 	// but.takedamage = DAMAGE_NO;
 	Ent (but).set (&qfields::takedamage, 0.0f);
 	// setorigin(but, but.pos2);
-	QBUILTIN(qb::setorigin, but, E(but)->pos2);
+	bi::setorigin (Ent (but), E(but)->pos2);
 	// };
 }
 
@@ -83,7 +82,7 @@ void button_enable (int but)
 		Ent (but).set (&qfields::health, E(but)->max_health);
 	}
 	// setorigin(but, but.pos1);
-	QBUILTIN(qb::setorigin, but, E(but)->pos1);
+	bi::setorigin (Ent (but), E(but)->pos1);
 	// };
 }
 
@@ -100,7 +99,7 @@ void trigger_buttonenabler_enable ()
 		// self.spawnflags = self.spawnflags - START_DISABLED;
 		self.set (&qfields::spawnflags, self->spawnflags - G->VR_ATT_DAGGER_);
 		// butt = find(world, targetname, self.target);
-		butt = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+		butt = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// while(butt){
 		for (;;)
 		{
@@ -109,7 +108,7 @@ void trigger_buttonenabler_enable ()
 			// button_enable(butt);
 			qc::button_enable(butt);
 			// butt = find(butt, targetname, self.target);
-			butt = QBUILTINI(qb::find, butt, fld::targetname, self->target.bits ());
+			butt = bi::find (Ent (butt), fld::targetname, self->target).ofs ();
 		}
 		// }
 	}
@@ -129,7 +128,7 @@ void trigger_buttonenabler_disable ()
 		// self.spawnflags = self.spawnflags | START_DISABLED;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// butt = find(world, targetname, self.target);
-		butt = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+		butt = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// while(butt){
 		for (;;)
 		{
@@ -138,7 +137,7 @@ void trigger_buttonenabler_disable ()
 			// button_disable(butt);
 			qc::button_disable(butt);
 			// butt = find(butt, targetname, self.target);
-			butt = QBUILTINI(qb::find, butt, fld::targetname, self->target.bits ());
+			butt = bi::find (Ent (butt), fld::targetname, self->target).ofs ();
 		}
 		// }
 	}

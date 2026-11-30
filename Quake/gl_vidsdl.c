@@ -1712,6 +1712,20 @@ void GL_BeginRendering (int *x, int *y, int *width, int *height)
 
 /*
 =================
+VID_PresentInterval -- QVR
+
+The window's vsync interval for a present through the D3D11 bridge (VR_ReflexPresent): vid_vsync's, 0 in VR.
+=================
+*/
+static int VID_PresentInterval (void)
+{
+	int interval = (int) vid_vsync.value;
+	VR_SwapIntervalOverride (&interval);
+	return interval;
+}
+
+/*
+=================
 GL_EndRendering
 =================
 */
@@ -1734,8 +1748,11 @@ void GL_EndRendering (void)
 	if (!scr_skipupdate && !VR_SkipSwap ()) // QVR: unpaced test frames present only now and then
 	{
 		const double swapstart = Sys_DoubleTime (); // QVR: the swap's time (VR_MirrorPresented)
-		SDL_GL_SwapWindow(draw_context);
-		vid_lastpresented = true; // QVR
+		if (!VR_ReflexPresent (VID_PresentInterval ())) // QVR: NVIDIA Reflex: through the D3D11 bridge (GL's back buffer, never swapped, keeps the frame)
+		{
+			SDL_GL_SwapWindow(draw_context);
+			vid_lastpresented = true; // QVR
+		}
 		VR_MirrorPresented (swapstart); // QVR
 		VR_RenderDocPresented (); // QVR: the frame boundary RenderDoc sees
 	}
@@ -1756,7 +1773,7 @@ void VID_LoadingSize (int *w, int *h)
 
 void VID_LoadingSwap (void)
 {
-	if (!VR_NoWindow () && !VR_SkipSwap ())
+	if (!VR_NoWindow () && !VR_SkipSwap () && !VR_ReflexPresent (VID_PresentInterval ()))
 		SDL_GL_SwapWindow (draw_context);
 }
 

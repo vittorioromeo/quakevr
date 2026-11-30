@@ -33,26 +33,6 @@ constexpr int search_time = 472;
 } // namespace fld
 namespace qb
 {
-constexpr int objerror = 10;
-constexpr int setsize = 5;
-constexpr int find = 17;
-constexpr int vectoyaw = 12;
-constexpr int traceline = 15;
-constexpr int checkclient = 16;
-constexpr int setmodel = 4;
-constexpr int pointcontents = 36;
-constexpr int portal_ai_sight = 322;
-constexpr int portal_ai_gateinfo = 325;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int remove = 14;
-constexpr int findradius = 20;
-constexpr int portal_ai_client = 324;
-constexpr int walkmove = 29;
-constexpr int movetogoal = 45;
-constexpr int ChangeYaw = 43;
-constexpr int anglemod = 283;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -94,6 +74,7 @@ constexpr int ai_run = 646;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -109,14 +90,14 @@ void movetarget_f ()
 	if (QCPP_SNOT(self->targetname))
 	{
 		// objerror ("monster_movetarget: no targetname");
-		QBUILTIN(qb::objerror, QSTR(53617, "monster_movetarget: no targetname"));
+		bi::objerror (QSTRS(53617, "monster_movetarget: no targetname"));
 	}
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
 	// self.touch = t_movetarget;
 	self.set (&qfields::touch, G->t_movetarget);
 	// setsize(self, '-8 -8 -8', '8 8 8');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
+	bi::setsize (G->self, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// }
 }
 
@@ -168,11 +149,11 @@ void t_movetarget ()
 	if (QI(QCPP_SNE(E(G->other)->target, I(616))))
 	{
 		// self.goalentity = self.movetarget = find(world, targetname, other.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, E(G->other)->target.bits ());
+		bi::find (G->world, fld::targetname, E(G->other)->target);
 		game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
 		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-		QBUILTIN(qb::vectoyaw, E(E(G->self)->goalentity)->origin - E(G->self)->origin);
+		bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin);
 		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// if(!self.movetarget)
 		if (!E(G->self)->movetarget)
@@ -235,7 +216,7 @@ void t_followtarget ()
 	// spot2 = targ.origin + targ.view_ofs;
 	spot2 = E(targ)->origin + E(targ)->view_ofs;
 	// traceline(spot1, spot2, FALSE, other);
-	QBUILTIN(qb::traceline, spot1, spot2, G->cVR_OffHand, G->other);
+	bi::traceline (spot1, spot2, G->cVR_OffHand, G->other);
 	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -259,11 +240,11 @@ void t_followtarget ()
 	// other = temp;
 	G->other = Ent (t0);
 	// self.goalentity = self.movetarget = find(world, targetname, other.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, E(G->other)->target.bits ());
+	bi::find (G->world, fld::targetname, E(G->other)->target);
 	game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
 	game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 	// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(E(G->self)->goalentity)->origin - E(G->self)->origin);
+	bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin);
 	game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// self.wetsuit_time = time + 2;
 	game::self ().set (&qfields::wetsuit_time, G->time + 2.0f);
@@ -281,7 +262,7 @@ void t_followtarget ()
 			return;
 		}
 		// client = checkclient();
-		client = QBUILTINI(qb::checkclient);
+		client = bi::checkclient ().ofs ();
 		// if(!client)
 		if (!client)
 		{
@@ -311,7 +292,7 @@ void followtarget_f ()
 	// self.touch = t_followtarget;
 	self.set (&qfields::touch, G->t_followtarget);
 	// setmodel(self, self.model);  // set size and link into world
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.modelindex = 0;
@@ -348,7 +329,7 @@ void path_follow2 ()
 	// self.touch = t_followtarget;
 	self.set (&qfields::touch, G->t_followtarget);
 	// setsize(self, '-8 -8 -8', '8 8 8');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
+	bi::setsize (G->self, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// };
 }
 
@@ -537,21 +518,21 @@ float visible (int client)
 	if (QI(t0))
 	{
 		// (pointcontents(spot1) <= CONTENT_WATER) == (pointcontents(spot2) <= CONTENT_WATER))
-		QBUILTIN(qb::pointcontents, spot1);
+		bi::pointcontents (spot1);
 		t1 = F(OFS_RETURN) <= G->CONTENT_WATER_;
-		QBUILTIN(qb::pointcontents, spot2);
+		bi::pointcontents (spot2);
 		t1 = t1 == (F(OFS_RETURN) <= G->CONTENT_WATER_);
 	}
 	if (t0 && t1)
 	{
 		// self.vr_ai_gate = portal_ai_sight(self, client, spot1, spot2, 0);
-		QBUILTIN(qb::portal_ai_sight, G->self, client, spot1, spot2, 0.0f);
+		bi::portal_ai_sight (G->self, Ent (client), spot1, spot2, 0.0f);
 		self.set (&qfields::vr_ai_gate, F(OFS_RETURN));
 		// if(!ranged && !(portal_ai_gateinfo(self.vr_ai_gate, 1) & 2)) { self.vr_ai_gate = 0; }
 		t0 = !ranged;
 		if (QI(t0))
 		{
-			t1 = (float)((int)QBUILTINF(qb::portal_ai_gateinfo, self->vr_ai_gate, 1.0f) & (int)2.0f);
+			t1 = (float)((int)bi::portal_ai_gateinfo (self->vr_ai_gate, 1.0f) & (int)2.0f);
 			t1 = !t1;
 		}
 		if (t0 && t1)
@@ -574,7 +555,7 @@ float infront (int targ)
 	float dot;
 	glm::vec3 vec;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// vec = normalize(VR_AI_Origin(targ) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(targ));
 	vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
@@ -610,11 +591,11 @@ void UpdateCharmerGoal ()
 	if (self->huntingcharmer == 1.0f)
 	{
 		// targ = spawn();
-		targ = QBUILTINI(qb::spawn);
+		targ = bi::spawn ().ofs ();
 		// self.trigger_field = targ;
 		self.set (&qfields::trigger_field, Ent (targ));
 		// setorigin(targ,self.charmer.origin);
-		QBUILTIN(qb::setorigin, targ, E(self->charmer)->origin);
+		bi::setorigin (Ent (targ), E(self->charmer)->origin);
 		// self.huntingcharmer = 2;
 		self.set (&qfields::huntingcharmer, 2.0f);
 		// self.goalentity = targ;
@@ -626,18 +607,18 @@ void UpdateCharmerGoal ()
 		// targ = self.trigger_field;
 		targ = self->trigger_field.ofs ();
 		// traceline(self.origin,self.charmer.origin,TRUE,self);
-		QBUILTIN(qb::traceline, self->origin, E(self->charmer)->origin, G->TRUE_, G->self);
+		bi::traceline (self->origin, E(self->charmer)->origin, G->TRUE_, G->self);
 		// if(trace_fraction == 1.0)
 		if (!(G->trace_fraction == 1.0f)) goto s87479;
 		// setorigin(targ,self.charmer.origin);
-		QBUILTIN(qb::setorigin, targ, E(self->charmer)->origin);
+		bi::setorigin (Ent (targ), E(self->charmer)->origin);
 		// };
 		return;
 	}
 	// targ = self.trigger_field;
 	targ = self->trigger_field.ofs ();
 	// setorigin(targ,self.charmer.origin + (d*300));
-	QBUILTIN(qb::setorigin, targ, E(self->charmer)->origin + (d * 300.0f));
+	bi::setorigin (Ent (targ), E(self->charmer)->origin + (d * 300.0f));
 	// };
 s87479:
 }
@@ -655,7 +636,7 @@ void HuntCharmer ()
 	// self.think = self.th_walk;
 	self.set (&qfields::think, self->th_walk);
 	// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(self->goalentity)->origin - self->origin);
+	bi::vectoyaw (E(self->goalentity)->origin - self->origin);
 	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -693,7 +674,7 @@ void StopHuntingCharmer ()
 	if (self->huntingcharmer > 1.0f)
 	{
 		// remove(self.trigger_field);
-		QBUILTIN(qb::remove, self->trigger_field.bits ());
+		bi::remove (self->trigger_field);
 	}
 	// self.huntingcharmer = 0;
 	self.set (&qfields::huntingcharmer, 0.0f);
@@ -739,7 +720,7 @@ void HuntTarget ()
 		// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	}
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-	QBUILTIN(qb::vectoyaw, QV(OFS_RETURN) - self->origin);
+	bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -1120,7 +1101,7 @@ s87915:
 		// dist = CHARMED_RADIUS;
 		dist = G->CHARMED_RADIUS_;
 		// head = findradius(self.origin, CHARMED_RADIUS);
-		head = QBUILTINI(qb::findradius, self->origin, G->CHARMED_RADIUS_);
+		head = bi::findradius (self->origin, G->CHARMED_RADIUS_).ofs ();
 		// while(head)
 		for (;;)
 		{
@@ -1181,7 +1162,7 @@ s87915:
 	}
 	else
 	{
-		client = QBUILTINI(qb::checkclient);
+		client = bi::checkclient ().ofs ();
 		// if(!client && (VR_AI_PortalEligible() || VR_Stealth_GateSight())) { client = portal_ai_client(self); }
 		t0 = QCPP_ENOT(client);
 		if (QI(t0))
@@ -1195,7 +1176,7 @@ s87915:
 		}
 		if (t0 && QF(t1))
 		{
-			client = QBUILTINI(qb::portal_ai_client, G->self);
+			client = bi::portal_ai_client (G->self).ofs ();
 		}
 		// if(!client)
 		if (!client)
@@ -1328,7 +1309,7 @@ void ai_forward (float dist)
 	const FnFrame frame (fnum::ai_forward);
 	const Ent self = game::self ();
 	// walkmove(self.angles_y, dist);
-	QBUILTIN(qb::walkmove, self->angles.y, dist);
+	bi::walkmove (self->angles.y, dist);
 	// };
 }
 
@@ -1339,7 +1320,7 @@ void ai_back (float dist)
 	const FnFrame frame (fnum::ai_back);
 	const Ent self = game::self ();
 	// walkmove((self.angles_y+180), dist);
-	QBUILTIN(qb::walkmove, self->angles.y + 180.0f, dist);
+	bi::walkmove (self->angles.y + 180.0f, dist);
 	// };
 }
 
@@ -1359,7 +1340,7 @@ void ai_painforward (float dist)
 	const FnFrame frame (fnum::ai_painforward);
 	const Ent self = game::self ();
 	// walkmove(self.ideal_yaw, dist);
-	QBUILTIN(qb::walkmove, self->ideal_yaw, dist);
+	bi::walkmove (self->ideal_yaw, dist);
 	// };
 }
 
@@ -1431,7 +1412,7 @@ void ai_walk (float dist)
 	if (E(G->self)->huntingcharmer != 0.0f)
 	{
 		// movetogoal (dist);
-		QBUILTIN(qb::movetogoal, dist);
+		bi::movetogoal (dist);
 		// self.nextthink = time + ((self.nextthink - time)/2);
 		game::self ().set (&qfields::nextthink, G->time + ((E(G->self)->nextthink - G->time) / 2.0f));
 		// };
@@ -1513,7 +1494,7 @@ void ai_turn ()
 		return;
 	}
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// };
 }
 
@@ -1528,7 +1509,7 @@ void ai_turn_in_place ()
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-	G->enemy_yaw = QBUILTINF(qb::vectoyaw, QV(OFS_RETURN) - self->origin);
+	G->enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 	// delta = fabs(self.angles_y - enemy_yaw);
 	delta = qbi::fabs(self->angles.y - G->enemy_yaw);
 	// if(delta > MIN_ANGLE_DELTA)
@@ -1537,7 +1518,7 @@ void ai_turn_in_place ()
 		// self.ideal_yaw = enemy_yaw;
 		self.set (&qfields::ideal_yaw, G->enemy_yaw);
 		// ChangeYaw();
-		QBUILTIN(qb::ChangeYaw);
+		bi::ChangeYaw ();
 		// };
 		return;
 	}
@@ -1554,7 +1535,7 @@ float FacingIdeal ()
 	const Ent self = game::self ();
 	float delta;
 	// delta = anglemod(self.angles_y - self.ideal_yaw);
-	delta = QBUILTINF(qb::anglemod, self->angles.y - self->ideal_yaw);
+	delta = bi::anglemod (self->angles.y - self->ideal_yaw);
 	// if(delta > 45 && delta < 315)
 	if ((delta > 45.0f) && (delta < 315.0f))
 	{
@@ -1675,7 +1656,7 @@ void ai_run_melee ()
 	// self.ideal_yaw = enemy_yaw;
 	game::self ().set (&qfields::ideal_yaw, G->enemy_yaw);
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if(FacingIdeal())
 	t0 = QI(qc::FacingIdeal() != 0.0f);
 	if (t0)
@@ -1716,7 +1697,7 @@ void ai_run_missile ()
 	// self.ideal_yaw = enemy_yaw;
 	game::self ().set (&qfields::ideal_yaw, G->enemy_yaw);
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if(FacingIdeal())
 	t0 = QI(qc::FacingIdeal() != 0.0f);
 	if (t0)
@@ -1740,7 +1721,7 @@ void ai_run_slide ()
 	// self.ideal_yaw = enemy_yaw;
 	self.set (&qfields::ideal_yaw, G->enemy_yaw);
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if(self.lefty)
 	if (self->lefty != 0.0f)
 	{
@@ -1765,7 +1746,7 @@ void ai_run_slide ()
 	}
 	sideStep = ternary;
 	// if(walkmove(self.ideal_yaw + ofs, sideStep))
-	t0 = QI(QBUILTINF(qb::walkmove, self->ideal_yaw + ofs, sideStep) != 0.0f);
+	t0 = QI(bi::walkmove (self->ideal_yaw + ofs, sideStep) != 0.0f);
 	if (t0)
 	{
 		// return;
@@ -1786,7 +1767,7 @@ void ai_run_slide ()
 	// self.lefty = 1 - self.lefty;
 	self.set (&qfields::lefty, 1.0f - self->lefty);
 	// walkmove(self.ideal_yaw - ofs, sideStep);
-	QBUILTIN(qb::walkmove, self->ideal_yaw - ofs, sideStep);
+	bi::walkmove (self->ideal_yaw - ofs, sideStep);
 	// };
 }
 
@@ -1824,11 +1805,11 @@ void ai_run_dodge ()
 	// self.ideal_yaw = enemy_yaw;
 	self.set (&qfields::ideal_yaw, G->enemy_yaw);
 	// if(walkmove(newyaw, movedist))
-	t0 = QBUILTINF(qb::walkmove, newyaw, G->movedist) != 0.0f;
+	t0 = bi::walkmove (newyaw, G->movedist) != 0.0f;
 	if (QI(t0))
 	{
 		// ChangeYaw();
-		QBUILTIN(qb::ChangeYaw);
+		bi::ChangeYaw ();
 		// return;
 		return;
 	}
@@ -1841,9 +1822,9 @@ void ai_run_dodge ()
 	// self.ideal_yaw = enemy_yaw;
 	self.set (&qfields::ideal_yaw, G->enemy_yaw);
 	// walkmove(newyaw, movedist);
-	QBUILTIN(qb::walkmove, newyaw, G->movedist);
+	bi::walkmove (newyaw, G->movedist);
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// };
 }
 
@@ -1933,10 +1914,10 @@ void ai_run (float dist)
 	if (G->vr_eshove_holdfire != 0.0f)
 	{
 		// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-		QBUILTIN(qb::vectoyaw, E(E(G->self)->enemy)->origin - E(G->self)->origin);
+		bi::vectoyaw (E(E(G->self)->enemy)->origin - E(G->self)->origin);
 		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// ChangeYaw();
-		QBUILTIN(qb::ChangeYaw);
+		bi::ChangeYaw ();
 		// return;
 		return;
 	}
@@ -1997,7 +1978,7 @@ void ai_run (float dist)
 	G->enemy_range = qc::range(QI(E(G->self)->enemy.bits ()));
 	// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())));
-	G->enemy_yaw = QBUILTINF(qb::vectoyaw, QV(OFS_RETURN) - E(G->self)->origin);
+	G->enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - E(G->self)->origin);
 	// if(self.vr_ai_gate > 0 && enemy_vis && !VR_AI_PortalEligible())
 	t0 = (E(G->self)->vr_ai_gate > 0.0f) && G->enemy_vis;
 	if (QI(t0))
@@ -2061,7 +2042,7 @@ void ai_run (float dist)
 		// self.ideal_yaw = enemy_yaw;
 		game::self ().set (&qfields::ideal_yaw, G->enemy_yaw);
 		// ChangeYaw();
-		QBUILTIN(qb::ChangeYaw);
+		bi::ChangeYaw ();
 		// return;
 		return;
 	}
@@ -2113,7 +2094,7 @@ void ai_run (float dist)
 		// RUN_STRAIGHT = 0;
 		G->RUN_STRAIGHT_ = 0.0f;
 		// axis = walkmove(self.angles_y, movedist);
-		axis = QBUILTINF(qb::walkmove, E(G->self)->angles.y, G->movedist);
+		axis = bi::walkmove (E(G->self)->angles.y, G->movedist);
 		// if(!axis)
 		if (QI(axis)) goto s88679;
 		// self.endtime = time + 3;

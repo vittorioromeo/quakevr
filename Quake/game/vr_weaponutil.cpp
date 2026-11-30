@@ -21,10 +21,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int bprint = 21;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -64,6 +60,7 @@ constexpr int VR_ClipSizeIn = 953;
 constexpr int WeaponIdToHolsterable = 954;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -2122,7 +2119,7 @@ void ArrayGet_VR_WEAPONS (float __indexg)
 			QCPP_RETURNG(g::VR_WEAPONS_ + 415); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 416.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 416.0f));
 	QCPP_RETURNG(g::VR_WEAPONS_ + 415); return;
 }
 
@@ -2168,7 +2165,7 @@ float VR_WeaponUtil_EntHasWeapon (int xEnt, float xWeaponId)
 	t0 = qc::VR_WeaponUtil_IsValidWeaponId(xWeaponId);
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::bprint, QSTR(54082, "Assertion failure!\n'VR_WeaponUtil_EntHasWeapon' at 52\nExpres..."));
+		bi::bprint (QSTRS(54082, "Assertion failure!\n'VR_WeaponUtil_EntHasWeapon' at 52\nExpres..."));
 	}
 	// if(!VR_Pack_WeaponAvailable(xWeaponId)) { return FALSE; }
 	t0 = qc::VR_Pack_WeaponAvailable(xWeaponId);
@@ -2253,7 +2250,7 @@ int FindEntPlayerForDrop ()
 		return G->world.ofs ();
 	}
 	// return VR_Player();
-	return QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	return bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 }
 
 // vr_weaponutil.qc:108
@@ -2380,7 +2377,7 @@ float WeaponIdToItemId (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		QBUILTIN(qb::bprint, QSTR(54148, "Assertion failure!\n'WeaponIdToItemId' at 248\nExpression is f..."));
+		bi::bprint (QSTRS(54148, "Assertion failure!\n'WeaponIdToItemId' at 248\nExpression is f..."));
 		return -1.0f;
 	}
 	// return VR_WEAPONS[wid].item;
@@ -2397,7 +2394,7 @@ int WeaponIdToModel (float wid, float xWeaponFlags)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return ""; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		QBUILTIN(qb::bprint, QSTR(54150, "Assertion failure!\n'WeaponIdToModel' at 254\nExpression is fa..."));
+		bi::bprint (QSTRS(54150, "Assertion failure!\n'WeaponIdToModel' at 254\nExpression is fa..."));
 		return QSTR(53425, "");
 	}
 	// xWeaponFlags = VR_Pack_WeaponFlags(wid, xWeaponFlags);
@@ -2431,7 +2428,7 @@ float WeaponIdToAmmoId (float wid, float xWeaponFlags)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return AID_NONE; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		QBUILTIN(qb::bprint, QSTR(54151, "Assertion failure!\n'WeaponIdToAmmoId' at 264\nExpression is f..."));
+		bi::bprint (QSTRS(54151, "Assertion failure!\n'WeaponIdToAmmoId' at 264\nExpression is f..."));
 		return 0.0f;
 	}
 	// xWeaponFlags = VR_Pack_WeaponFlags(wid, xWeaponFlags);
@@ -2473,7 +2470,7 @@ float WeaponIdToThrowMult (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return 1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		QBUILTIN(qb::bprint, QSTR(54152, "Assertion failure!\n'WeaponIdToThrowMult' at 285\nExpression i..."));
+		bi::bprint (QSTRS(54152, "Assertion failure!\n'WeaponIdToThrowMult' at 285\nExpression i..."));
 		return 1.0f;
 	}
 	// return VR_WEAPONS[wid].throwMult;
@@ -2490,7 +2487,7 @@ float WeaponIdToThrowStabilizeDim (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return 0; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		QBUILTIN(qb::bprint, QSTR(54153, "Assertion failure!\n'WeaponIdToThrowStabilizeDim' at 291\nExpr..."));
+		bi::bprint (QSTRS(54153, "Assertion failure!\n'WeaponIdToThrowStabilizeDim' at 291\nExpr..."));
 		return 0.0f;
 	}
 	// return (VR_WEAPONS[wid].flags & VR_WROW_STABILIZE) ? 2 : 0;
@@ -2513,7 +2510,7 @@ float WeaponIdToThrowDamage (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return 0; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		QBUILTIN(qb::bprint, QSTR(54154, "Assertion failure!\n'WeaponIdToThrowDamage' at 297\nExpression..."));
+		bi::bprint (QSTRS(54154, "Assertion failure!\n'WeaponIdToThrowDamage' at 297\nExpression..."));
 		return 0.0f;
 	}
 	// return VR_WEAPONS[wid].throwDamage;
@@ -2529,7 +2526,7 @@ float WeaponIdToThrowBounds (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return 0; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		QBUILTIN(qb::bprint, QSTR(54155, "Assertion failure!\n'WeaponIdToThrowBounds' at 303\nExpression..."));
+		bi::bprint (QSTRS(54155, "Assertion failure!\n'WeaponIdToThrowBounds' at 303\nExpression..."));
 		return 0.0f;
 	}
 	// return VR_WEAPONS[wid].throwBounds;
@@ -2562,7 +2559,7 @@ float WeaponClassNameToWeaponId (int wpnClassname)
 		}
 	}
 	// ASSERT(FALSE);
-	QBUILTIN(qb::bprint, QSTR(54156, "Assertion failure!\n'WeaponClassNameToWeaponId' at 317\nExpres..."));
+	bi::bprint (QSTRS(54156, "Assertion failure!\n'WeaponClassNameToWeaponId' at 317\nExpres..."));
 	// return WID_FIST;
 	return 0.0f;
 }
@@ -2576,7 +2573,7 @@ float WeaponIdToInitialAmmoCount (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		QBUILTIN(qb::bprint, QSTR(54157, "Assertion failure!\n'WeaponIdToInitialAmmoCount' at 323\nExpre..."));
+		bi::bprint (QSTRS(54157, "Assertion failure!\n'WeaponIdToInitialAmmoCount' at 323\nExpre..."));
 		return -1.0f;
 	}
 	// return VR_WEAPONS[wid].initialAmmo;
@@ -2614,7 +2611,7 @@ int WeaponIdToWeaponName (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return ""; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		QBUILTIN(qb::bprint, QSTR(54159, "Assertion failure!\n'WeaponIdToWeaponName' at 346\nExpression ..."));
+		bi::bprint (QSTRS(54159, "Assertion failure!\n'WeaponIdToWeaponName' at 346\nExpression ..."));
 		return QSTR(53425, "");
 	}
 	// if(VR_IsADGun(wid)) { return VR_ADGun_Name(wid); } // AD support (vr_ad_guns_defs.qc)
@@ -2654,7 +2651,7 @@ float WeaponIdToSupportsReload (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		QBUILTIN(qb::bprint, QSTR(54160, "Assertion failure!\n'WeaponIdToSupportsReload' at 358\nExpress..."));
+		bi::bprint (QSTRS(54160, "Assertion failure!\n'WeaponIdToSupportsReload' at 358\nExpress..."));
 		return -1.0f;
 	}
 	// return (VR_WEAPONS[wid].flags & VR_WROW_RELOAD) ? TRUE : FALSE;
@@ -2811,7 +2808,7 @@ float WeaponIdToSupportsReloadFlicking (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		QBUILTIN(qb::bprint, QSTR(54161, "Assertion failure!\n'WeaponIdToSupportsReloadFlicking' at 414..."));
+		bi::bprint (QSTRS(54161, "Assertion failure!\n'WeaponIdToSupportsReloadFlicking' at 414..."));
 		return -1.0f;
 	}
 	// return (VR_WEAPONS[wid].flags & VR_WROW_FLICK) ? TRUE : FALSE;
@@ -2835,7 +2832,7 @@ float WeaponIdToBaseClipSize (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		QBUILTIN(qb::bprint, QSTR(54162, "Assertion failure!\n'WeaponIdToBaseClipSize' at 420\nExpressio..."));
+		bi::bprint (QSTRS(54162, "Assertion failure!\n'WeaponIdToBaseClipSize' at 420\nExpressio..."));
 		return -1.0f;
 	}
 	// if(wid == WID_GRUNTGUN)   { return VR_GruntGun_ClipSize(); } // a multiple of 3 (vr_enemyguns.qc)

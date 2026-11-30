@@ -23,14 +23,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int fileexists = 301;
-constexpr int remove = 14;
-constexpr int setorigin = 3;
-constexpr int precache_sound = 18;
-constexpr int precache_model = 19;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -51,6 +43,7 @@ constexpr int trigger_check_sacrifices = 8789;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -63,10 +56,10 @@ float MG3_Sacrifice_Available ()
 	const FnFrame frame (fnum::MG3_Sacrifice_Available);
 	float t0;
 	// return fileexists("owned/mg3/progs/player_hanging.mdl") && fileexists("owned/mg3/progs/player_hanging_animated.mdl");
-	t0 = QBUILTINF(qb::fileexists, QSTR(63073, "owned/mg3/progs/player_hanging.mdl"));
+	t0 = bi::fileexists (QSTRS(63073, "owned/mg3/progs/player_hanging.mdl"));
 	if (t0 != 0.0f)
 	{
-		QBUILTIN(qb::fileexists, QSTR(56462, "owned/mg3/progs/player_hanging_animated.mdl"));
+		bi::fileexists (QSTRS(56462, "owned/mg3/progs/player_hanging_animated.mdl"));
 	}
 	return t0 && F(OFS_RETURN);
 }
@@ -114,7 +107,7 @@ void MG3_Sacrifice_Gib (float xTargets)
 		qc::SUB_UseTargets();
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -171,7 +164,7 @@ void sacrifice_think ()
 	// setorigin(self, self.dest + cos(self.count * 90 * 0.0174533) * '0 0 16');
 	v0 = self->dest;
 	v1 = qbi::cos((self->count * 90.0f) * 0.0174532998f) * glm::vec3(0.0f, 0.0f, 16.0f);
-	QBUILTIN(qb::setorigin, G->self, v0 + v1);
+	bi::setorigin (G->self, v0 + v1);
 	// self.angles = self.angles + '0 36 0' * 0.1;
 	self.set (&qfields::angles, self->angles + glm::vec3(0.0f, 3.60000014f, 0.0f));
 	// self.nextthink = time + 0.1;
@@ -202,13 +195,13 @@ void misc_sacrifice ()
 		return;
 	}
 	// precache_sound("player/gib.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56829, "player/gib.wav"));
+	bi::precache_sound (QSTRS(56829, "player/gib.wav"));
 	// precache_sound("player/udeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53745, "player/udeath.wav"));
+	bi::precache_sound (QSTRS(53745, "player/udeath.wav"));
 	// precache_model("owned/mg3/progs/player_hanging.mdl");
-	QBUILTIN(qb::precache_model, QSTR(63073, "owned/mg3/progs/player_hanging.mdl"));
+	bi::precache_model (QSTRS(63073, "owned/mg3/progs/player_hanging.mdl"));
 	// precache_model("owned/mg3/progs/player_hanging_animated.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56462, "owned/mg3/progs/player_hanging_animated.mdl"));
+	bi::precache_model (QSTRS(56462, "owned/mg3/progs/player_hanging_animated.mdl"));
 	// self.use = sacrifice_gib;
 	self.set (&qfields::use, G->sacrifice_gib);
 	// self.th_die = sacrifice_die;
@@ -235,7 +228,7 @@ void misc_sacrifice ()
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// setmodel(self, "owned/mg3/progs/player_hanging.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(63073, "owned/mg3/progs/player_hanging.mdl"));
+		bi::setmodel (G->self, QSTRS(63073, "owned/mg3/progs/player_hanging.mdl"));
 		// self.count = 0;
 		self.set (&qfields::count, 0.0f);
 		// self.think = sacrifice_think;
@@ -251,7 +244,7 @@ void misc_sacrifice ()
 	}
 	else
 	{
-		QBUILTIN(qb::setmodel, G->self, QSTR(56462, "owned/mg3/progs/player_hanging_animated.mdl"));
+		bi::setmodel (G->self, QSTRS(56462, "owned/mg3/progs/player_hanging_animated.mdl"));
 		// self.count = 5 + floor(random() * 65 + 0.5);
 		t0 = qbi::random() * 65.0f;
 		t0 = 5.0f + qbi::floor(t0 + 0.5f);
@@ -264,7 +257,7 @@ void misc_sacrifice ()
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// setsize(self, VEC_HULL_MIN - '0 0 32', VEC_HULL_MAX - '0 0 32');
 	}
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -56.0f), glm::vec3(16.0f, 16.0f, 0.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -56.0f), glm::vec3(16.0f, 16.0f, 0.0f));
 	// };
 }
 
@@ -453,7 +446,7 @@ void check_sacrifices_touch ()
 		// self.wait = 1; // (not again until 0.2 s after the last touch)
 		self.set (&qfields::wait, 1.0f);
 		// entity f = find(world, targetname, self.target);
-		f = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+		f = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// if(f)
 		if (f)
 		{

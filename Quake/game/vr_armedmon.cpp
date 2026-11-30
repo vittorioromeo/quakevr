@@ -19,9 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int pow = 59;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -46,6 +43,7 @@ constexpr int VR_AM_Pain = 19866;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -94,7 +92,7 @@ void ArrayGet_vr_am_rund (float __indexg)
 			QCPP_RETURNG(g::vr_am_rund + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(g::vr_am_rund + 7); return;
 }
 
@@ -867,7 +865,7 @@ float VR_AM_Holds (int g_, float c)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// return (vr_am_classes & (1 << c)) != 0;
-	F(OFS_RETURN) = qbi::floor(QBUILTINF(qb::pow, 2.0f, c));
+	F(OFS_RETURN) = qbi::floor(bi::pow (2.0f, c));
 	return (float)((int)G->vr_am_classes & (int)F(OFS_RETURN)) != 0.0f;
 }
 

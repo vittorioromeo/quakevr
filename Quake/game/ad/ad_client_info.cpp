@@ -20,12 +20,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int vectoangles = 44;
-constexpr int dprint = 22;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -52,6 +46,8 @@ constexpr int ad_func_hordespawn = 10455;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -190,7 +186,7 @@ void ad_info_teleport_angle ()
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// self.ad_movetarget = find(world, targetname, self.ad_angletarget);
-	QBUILTIN(qb::find, G->world, fld::targetname, self->ad_angletarget.bits ());
+	bi::find (G->world, fld::targetname, self->ad_angletarget);
 	self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
 	// if (self.ad_movetarget) {
 	if (self->ad_movetarget)
@@ -224,7 +220,7 @@ void ad_info_teleport_angle ()
 		QSETV(OFS_RETURN, qbi::normalize(self->dest2 - self->dest1));
 		self.set (&qfields::movedir, QV(OFS_RETURN));
 		// self.mangle = vectoangles(self.movedir);
-		QBUILTIN(qb::vectoangles, self->movedir);
+		bi::vectoangles (self->movedir);
 		self.set (&qfields::mangle, QV(OFS_RETURN));
 		// ad_spawn_arrow(self.dest1, self.mangle, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_arrow(self->dest1, self->mangle, G->cVR_OffHand);
@@ -232,7 +228,7 @@ void ad_info_teleport_angle ()
 		return;
 	}
 	// dprint("\b[INFO_TELE]\b angletarget is missing!\n");
-	QBUILTIN(qb::dprint, QSTR(67917, "........... angletarget is missing!\n"));
+	bi::dprint (QSTRS(67917, "........... angletarget is missing!\n"));
 	// if (self.ad_bsporigin) ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 	if (self->ad_bsporigin != 0.0f)
 	{
@@ -297,7 +293,7 @@ void ad_info_teleport_destination ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[INFO_TELE]\b targetname is missing!\n");
-		QBUILTIN(qb::dprint, QSTR(67921, "........... targetname is missing!\n"));
+		bi::dprint (QSTRS(67921, "........... targetname is missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -307,7 +303,7 @@ void ad_info_teleport_destination ()
 	else if (self->ad_teledest < 0.0f)
 	{
 		// dprint("\b[INFO_TELE]\b Dest value cannot be negative\n");
-		QBUILTIN(qb::dprint, QSTR(67922, "........... Dest value cannot be negative\n"));
+		bi::dprint (QSTRS(67922, "........... Dest value cannot be negative\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// self.ad_teledest = 0;
@@ -358,7 +354,7 @@ void ad_info_teleportinstant_dest ()
 	// self.mdl = self.model;  // Save model for later
 	self.set (&qfields::mdl, self->model);
 	// setmodel (self, self.mdl); // set size and link into world
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// self.ad_bbmins = self.mins; // Save bmodel bounds for later
 	self.set (&qfields::ad_bbmins, self->mins);
 	// self.ad_bbmaxs = self.maxs;
@@ -369,14 +365,14 @@ void ad_info_teleportinstant_dest ()
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 	self.set (&qfields::oldorigin, QV(OFS_RETURN));
 	// setmodel(self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// if (self.targetname == "") {
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[INFO_TELE]\b targetname is missing!\n");
-		QBUILTIN(qb::dprint, QSTR(67921, "........... targetname is missing!\n"));
+		bi::dprint (QSTRS(67921, "........... targetname is missing!\n"));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -386,7 +382,7 @@ void ad_info_teleportinstant_dest ()
 	else if (self->ad_teledest < 0.0f)
 	{
 		// dprint("\b[INFO_TELE]\b Dest value cannot be negative\n");
-		QBUILTIN(qb::dprint, QSTR(67922, "........... Dest value cannot be negative\n"));
+		bi::dprint (QSTRS(67922, "........... Dest value cannot be negative\n"));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		// self.ad_teledest = 0;
@@ -430,13 +426,13 @@ void ad_info_intermission ()
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self, ad_MODEL_EMPTY);
-	QBUILTIN(qb::setmodel, G->self, G->ad_MODEL_EMPTY);
+	bi::setmodel (G->self, Str (G->ad_MODEL_EMPTY));
 	// self.view_ofs = '0 0 0';
 	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.owner = self;
@@ -505,7 +501,7 @@ void ad_info_command ()
 	if (QCPP_SEQ(self->message, QSTR(53425, "")))
 	{
 		// dprint("\b[INFO_CMD]\b Message cmd missing!\n");
-		QBUILTIN(qb::dprint, QSTR(67923, ".......... Message cmd missing!\n"));
+		bi::dprint (QSTRS(67923, ".......... Message cmd missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -516,7 +512,7 @@ void ad_info_command ()
 	// self.ad_classtype = ad_CT_CONTROL;
 	self.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 

@@ -21,9 +21,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -179,6 +176,8 @@ constexpr int ad_monster_hogremac = 16548;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -925,7 +924,7 @@ void ad_hogremac_smash10 ()
 	qc::ad_ai_meleesmash(30.0f);
 	game::self ().set (&qfields::ad_meleecontact, 0.0f);
 	// makevectors (self.angles);    // Put impact infront of ogre
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// self.finalangle = self.origin + (v_forward * 56) + (-v_up * 22);
 	v0 = E(G->self)->origin + (G->v_forward * 56.0f);
 	game::self ().set (&qfields::finalangle, v0 + ((glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up) * 22.0f));
@@ -1941,19 +1940,19 @@ void ad_monster_hogremac ()
 	// self.ad_gib4mdl = "progs/w_ogregl.mdl";  // Grenade Launcher
 	self.set (&qfields::ad_gib4mdl, game::Str (QSTR(68744, "progs/w_ogregl.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (ad_MODEL_PROJ_GRENADE);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GRENADE);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// precache_model (self.ad_gib4mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib4mdl.bits ());
+	bi::precache_model (self->ad_gib4mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
 	self.set (&qfields::ad_gib1sound, G->VR_MELEE_JUMP_);
 	// if (random() < 0.5) self.ad_gib1mdl = self.ad_gib4mdl;
@@ -1967,35 +1966,35 @@ void ad_monster_hogremac ()
 	// self.ad_idle_sound = "ogre/ogidle.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(55578, "ogre/ogidle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_idle_soundcom = "ogre/ogidle2.wav";
 	self.set (&qfields::ad_idle_soundcom, game::Str (QSTR(55579, "ogre/ogidle2.wav")));
 	// precache_sound (self.ad_idle_soundcom);
-	QBUILTIN(qb::precache_sound, self->ad_idle_soundcom.bits ());
+	bi::precache_sound (self->ad_idle_soundcom);
 	// precache_sound ("ogre/ogdrag.wav");  // Chainsaw scrap on floor sound
-	QBUILTIN(qb::precache_sound, QSTR(53625, "ogre/ogdrag.wav"));
+	bi::precache_sound (QSTRS(53625, "ogre/ogdrag.wav"));
 	// self.ad_death_sound = "ogre/ogdth.wav";
 	self.set (&qfields::ad_death_sound, game::Str (QSTR(55577, "ogre/ogdth.wav")));
 	// precache_sound (self.ad_death_sound);  // Death sound
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// self.ad_pain_sound = "ogre/ogpain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(55580, "ogre/ogpain1.wav")));
 	// precache_sound (self.ad_pain_sound);  // Pain
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound ("ogre/ogsawatk.wav"); // Attack
-	QBUILTIN(qb::precache_sound, QSTR(55581, "ogre/ogsawatk.wav"));
+	bi::precache_sound (QSTRS(55581, "ogre/ogsawatk.wav"));
 	// precache_sound ("ogre/ham_swipe.wav"); // mace swipe
-	QBUILTIN(qb::precache_sound, QSTR(69226, "ogre/ham_swipe.wav"));
+	bi::precache_sound (QSTRS(69226, "ogre/ham_swipe.wav"));
 	// precache_sound ("ogre/ham_hit.wav"); // mace hit ground
-	QBUILTIN(qb::precache_sound, QSTR(69224, "ogre/ham_hit.wav"));
+	bi::precache_sound (QSTRS(69224, "ogre/ham_hit.wav"));
 	// self.ad_meleehitsound = ad_GIB_SOUND_HEAVY;
 	self.set (&qfields::ad_meleehitsound, game::Str (G->ad_GIB_SOUND_HEAVY));
 	// precache_sound (self.ad_meleehitsound); // mace hit
-	QBUILTIN(qb::precache_sound, self->ad_meleehitsound.bits ());
+	bi::precache_sound (self->ad_meleehitsound);
 	// self.ad_sight_sound = "ogre/ogwake.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(53628, "ogre/ogwake.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
@@ -2026,7 +2025,7 @@ void ad_monster_hogremac ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_GRENADEGRN);
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GRENADEGRN);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADEGRN));
 	}
 	// self.ad_gibhealth = -80;
 	self.set (&qfields::ad_gibhealth, -80.0f);

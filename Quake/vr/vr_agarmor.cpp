@@ -56,7 +56,7 @@
 #include "vr_rig2.hpp"
 #include "vr_seat.hpp"
 #include "vr_rigpose.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "tunables/vr_tunables_elite.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 

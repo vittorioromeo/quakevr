@@ -23,18 +23,6 @@ constexpr int mg3_burst = 711;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int pointcontents = 36;
-constexpr int remove = 14;
-constexpr int WriteVec3 = 273;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int fileexists = 301;
-constexpr int precache_model = 19;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -55,6 +43,8 @@ constexpr int MG3_OgreBurstVelocity = 9089;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -184,7 +174,7 @@ float MG3_ShalSteer (glm::vec3 dir)
 	// entity nearest = world;
 	nearest = G->world.ofs ();
 	// entity cur = find(world, classname, "shal_missile");
-	cur = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62028, "shal_missile"));
+	cur = bi::find (G->world, fld::classname, QSTRS(62028, "shal_missile")).ofs ();
 	// while(cur)
 	for (;;)
 	{
@@ -203,7 +193,7 @@ float MG3_ShalSteer (glm::vec3 dir)
 			}
 			// cur = find(cur, classname, "shal_missile");
 		}
-		cur = QBUILTINI(qb::find, cur, fld::classname, QSTR(62028, "shal_missile"));
+		cur = bi::find (Ent (cur), fld::classname, QSTRS(62028, "shal_missile")).ofs ();
 	}
 	// }
 	// dist = dist / maxd;
@@ -239,11 +229,11 @@ void MG3_LaserAltTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
+	bi::pointcontents (E(G->self)->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SKY_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -269,12 +259,12 @@ void MG3_LaserAltTouch ()
 		// WriteByte(MSG_BROADCAST, TE_GUNSHOT);
 		qc::WriteByte(G->cVR_OffHand, G->VR_ATT_DAGGER_);
 		// WriteVec3(MSG_BROADCAST, org);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, org);
+		bi::WriteVec3 (G->cVR_OffHand, org);
 		// VR_Proj_End();
 	}
 	qc::VR_Proj_End();
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -295,7 +285,7 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 		return;
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// vector vec = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
@@ -312,7 +302,7 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 	// self.mg3_altside = 1 - self.mg3_altside;
 	self.set (&qfields::mg3_altside, 1.0f - self->mg3_altside);
 	// entity m = spawn();
-	m = QBUILTINI(qb::spawn);
+	m = bi::spawn ().ofs ();
 	// m.owner = self;
 	Ent (m).set (&qfields::owner, G->self);
 	// VR_AI_Tag(m);
@@ -326,15 +316,15 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 	// m.solid = SOLID_BBOX;
 	Ent (m).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setmodel(m, "progs/laser.mdl");
-	QBUILTIN(qb::setmodel, m, QSTR(55587, "progs/laser.mdl"));
+	bi::setmodel (Ent (m), QSTRS(55587, "progs/laser.mdl"));
 	// setsize(m, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, m, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(m, org);
-	QBUILTIN(qb::setorigin, m, org);
+	bi::setorigin (Ent (m), org);
 	// m.velocity = vec * 600;
 	Ent (m).set (&qfields::velocity, vec * 600.0f);
 	// m.angles = vectoangles(m.velocity);
-	QBUILTIN(qb::vectoangles, E(m)->velocity);
+	bi::vectoangles (E(m)->velocity);
 	Ent (m).set (&qfields::angles, QV(OFS_RETURN));
 	// m.nextthink = time + 5;
 	Ent (m).set (&qfields::nextthink, G->time + 5.0f);
@@ -421,7 +411,7 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 		// m.classname = "wizspike";
 		Ent (m).set (&qfields::classname, game::Str (QSTR(55223, "wizspike")));
 		// setmodel(m, fileexists("owned/mg3/progs/w_spike2.mdl") ? "owned/mg3/progs/w_spike2.mdl" : "progs/w_spike.mdl");
-		t0 = QBUILTINF(qb::fileexists, QSTR(63130, "owned/mg3/progs/w_spike2.mdl")) != 0.0f;
+		t0 = bi::fileexists (QSTRS(63130, "owned/mg3/progs/w_spike2.mdl")) != 0.0f;
 		if (QI(t0))
 		{
 			ternary = QSTR(63130, "owned/mg3/progs/w_spike2.mdl");
@@ -430,9 +420,9 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 		{
 			ternary = QSTR(53531, "progs/w_spike.mdl");
 		}
-		QBUILTIN(qb::setmodel, m, ternary);
+		bi::setmodel (Ent (m), Str (ternary));
 		// setsize(m, VEC_ORIGIN, VEC_ORIGIN);
-		QBUILTIN(qb::setsize, m, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (Ent (m), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// mg3_bn_extra = mg3_bn_extra + 1;
 		G->mg3_bn_extra = G->mg3_bn_extra + 1.0f;
 		// t--;
@@ -452,12 +442,12 @@ void MG3_WizardPrecache ()
 	t0 = qc::MG3_Campaign();
 	if (t0 != 0.0f)
 	{
-		QBUILTIN(qb::fileexists, QSTR(63130, "owned/mg3/progs/w_spike2.mdl"));
+		bi::fileexists (QSTRS(63130, "owned/mg3/progs/w_spike2.mdl"));
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// precache_model("owned/mg3/progs/w_spike2.mdl");
-		QBUILTIN(qb::precache_model, QSTR(63130, "owned/mg3/progs/w_spike2.mdl"));
+		bi::precache_model (QSTRS(63130, "owned/mg3/progs/w_spike2.mdl"));
 	}
 	// };
 }
@@ -486,7 +476,7 @@ void MG3_OgreBurstThink ()
 	if (t0 || QF(t1))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -541,7 +531,7 @@ void MG3_OgreBurst ()
 	// self.mg3_burst = 2;
 	self.set (&qfields::mg3_burst, 2.0f);
 	// entity h = spawn();
-	h = QBUILTINI(qb::spawn);
+	h = bi::spawn ().ofs ();
 	// h.owner = self;
 	Ent (h).set (&qfields::owner, G->self);
 	// h.classname = "ogre_burst";
@@ -604,7 +594,7 @@ glm::vec3 MG3_OgreBurstVelocity (glm::vec3 vel)
 		}
 		// makevectors(self.angles);
 	}
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// return vel + v_right * crandom() * 64;
 	F(OFS_RETURN) = qc::crandom();
 	return vel + ((G->v_right * F(OFS_RETURN)) * 64.0f);

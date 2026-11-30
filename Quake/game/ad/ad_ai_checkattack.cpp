@@ -21,10 +21,6 @@ constexpr int ad_finaldest = 3068;
 } // namespace fld
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int vectoyaw = 12;
-constexpr int traceline = 15;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -83,6 +79,7 @@ constexpr int ad_SwamplingCheckAttack = 10313;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -259,7 +256,7 @@ void ad_SoldierCheckAttack ()
 			if (QI(t0))
 			{
 				// setorigin(self, self.oldorigin);
-				QBUILTIN(qb::setorigin, G->self, E(G->self)->oldorigin);
+				bi::setorigin (G->self, E(G->self)->oldorigin);
 				// self.ad_attack_state = ad_AS_MELEE;
 				game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
@@ -272,7 +269,7 @@ void ad_SoldierCheckAttack ()
 				return;
 			}
 			// else setorigin(self, self.oldorigin);
-			QBUILTIN(qb::setorigin, G->self, E(G->self)->oldorigin);
+			bi::setorigin (G->self, E(G->self)->oldorigin);
 		}
 		// if (time < self.ad_attack_finished) return;
 	}
@@ -1385,7 +1382,7 @@ void ad_FreddieCheckAttack ()
 	if ((self->ad_enemydist > G->VR_GRENSHOT_KNOCK_MIN_) && (G->ad_skill > G->cVR_OffHand))
 	{
 		// makevectors (self.angles);
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// self.pos1 = normalize (self.enemy.origin - self.origin);
 		QSETV(OFS_RETURN, qbi::normalize(E(self->enemy)->origin - self->origin));
 		self.set (&qfields::pos1, QV(OFS_RETURN));
@@ -1655,7 +1652,7 @@ void ad_LostCheckAttack ()
 		// ad_SUB_switchEnemyTarget();
 		qc::ad_SUB_switchEnemyTarget();
 		// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-		QBUILTIN(qb::vectoyaw, E(E(G->self)->enemy)->origin - E(G->self)->origin);
+		bi::vectoyaw (E(E(G->self)->enemy)->origin - E(G->self)->origin);
 		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// self.ad_lostsearch = ad_TRUE;
 		game::self ().set (&qfields::ad_lostsearch, G->TRUE_);
@@ -1888,7 +1885,7 @@ void ad_SweeperCheckAttack ()
 			return;
 		}
 		// traceline(self.origin, self.origin + '0 0 -1024', ad_TRUE, self);
-		QBUILTIN(qb::traceline, self->origin, self->origin + glm::vec3(0.0f, 0.0f, -1024.0f), G->TRUE_, G->self);
+		bi::traceline (self->origin, self->origin + glm::vec3(0.0f, 0.0f, -1024.0f), G->TRUE_, G->self);
 		// self.distance = fabs(vlen(trace_endpos - self.origin));
 		F(OFS_RETURN) = qbi::fabs(qbi::vlen(G->trace_endpos - self->origin));
 		self.set (&qfields::distance, F(OFS_RETURN));
@@ -3818,7 +3815,7 @@ void ad_DemonCheckAttack ()
 			return;
 		}
 		// traceline(self.origin, self.origin + '0 0 256', ad_TRUE, self);
-		QBUILTIN(qb::traceline, self->origin, self->origin + glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
+		bi::traceline (self->origin, self->origin + glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
 		// self.height = fabs(vlen(trace_endpos - self.origin));
 		F(OFS_RETURN) = qbi::fabs(qbi::vlen(G->trace_endpos - self->origin));
 		self.set (&qfields::height, F(OFS_RETURN));
@@ -3830,19 +3827,19 @@ void ad_DemonCheckAttack ()
 		// self.pos1 = self.origin;
 		self.set (&qfields::pos1, self->origin);
 		// self.ideal_yaw = vectoyaw(self.enemy.origin - self.pos1);
-		QBUILTIN(qb::vectoyaw, E(self->enemy)->origin - self->pos1);
+		bi::vectoyaw (E(self->enemy)->origin - self->pos1);
 		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// if (!ad_walkmove(self.ideal_yaw, 16)) {
 		t0 = qc::ad_walkmove(self->ideal_yaw, 16.0f);
 		if (!QI(t0))
 		{
 			// setorigin(self, self.pos1);
-			QBUILTIN(qb::setorigin, G->self, self->pos1);
+			bi::setorigin (G->self, self->pos1);
 			// return;
 			return;
 		}
 		// setorigin(self, self.pos1);   // walkmove successful, move demon back
-		QBUILTIN(qb::setorigin, G->self, self->pos1);
+		bi::setorigin (G->self, self->pos1);
 		// self.ad_jumptouch = world;    // Reset last object touched
 		self.set (&qfields::ad_jumptouch, G->world);
 		// self.count = 0;      // Number of times jumped

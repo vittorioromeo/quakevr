@@ -21,11 +21,6 @@ constexpr int use = 43;
 } // namespace fld
 namespace qb
 {
-constexpr int objerror = 10;
-constexpr int precache_model = 19;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int makestatic = 47;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +32,7 @@ constexpr int MG_misc_model_use_once = 1769;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -137,33 +133,33 @@ void misc_model ()
 	// if(self.model == "") { objerror("misc_model with no model specified"); }
 	if (QCPP_SEQ(E(G->self)->model, QSTR(53425, "")))
 	{
-		QBUILTIN(qb::objerror, QSTR(55455, "misc_model with no model specified"));
+		bi::objerror (QSTRS(55455, "misc_model with no model specified"));
 	}
 	// precache_model(self.model);
-	QBUILTIN(qb::precache_model, E(G->self)->model.bits ());
+	bi::precache_model (E(G->self)->model);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->model.bits ());
+	bi::setmodel (G->self, E(G->self)->model);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	bi::setorigin (G->self, E(G->self)->origin);
 	// self.solid = SOLID_NOT;
 	QSETF(G->self, fld::solid, 149869, 0.0f);
 	// if(self.spawnflags == 0)
 	if (E(G->self)->spawnflags == 0.0f)
 	{
 		// makestatic(self);
-		QBUILTIN(qb::makestatic, G->self);
+		bi::makestatic (G->self);
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// if(self.cnt < self.frame) { objerror("misc_model with invalid frame range (cnt < frame)"); }
 	if (E(G->self)->cnt < E(G->self)->frame)
 	{
-		QBUILTIN(qb::objerror, QSTR(55456, "misc_model with invalid frame range (cnt < frame)"));
+		bi::objerror (QSTRS(55456, "misc_model with invalid frame range (cnt < frame)"));
 	}
 	// if(self.targetname == "") { objerror("misc_model with no targetname"); }
 	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")))
 	{
-		QBUILTIN(qb::objerror, QSTR(55457, "misc_model with no targetname"));
+		bi::objerror (QSTRS(55457, "misc_model with no targetname"));
 	}
 	// self.count = self.frame;
 	QSETF(G->self, fld::count, 149889, E(G->self)->frame);

@@ -21,14 +21,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int precache_sound = 18;
-constexpr int ambientsound = 50;
-constexpr int localcmd = 39;
-constexpr int WriteVec3 = 273;
-constexpr int find = 17;
-constexpr int error = 9;
-constexpr int setorigin = 3;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -56,6 +48,7 @@ constexpr int info_startendtext = 6569;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -142,9 +135,9 @@ void play_sound_triggered ()
 		return;
 	}
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound("misc/null.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+	bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	// if(self.volume == 0)
 	if (self->volume == 0.0f)
 	{
@@ -320,9 +313,9 @@ void ambient_humming ()
 		self.set (&qfields::volume, 0.5f);
 	}
 	// precache_sound("ambient/humming.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62138, "ambient/humming.wav"));
+	bi::precache_sound (QSTRS(62138, "ambient/humming.wav"));
 	// ambientsound(self.origin, "ambient/humming.wav", self.volume, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, self->origin, QSTR(62138, "ambient/humming.wav"), self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, QSTRS(62138, "ambient/humming.wav"), self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -349,9 +342,9 @@ void ambient_rushing ()
 		self.set (&qfields::volume, 0.5f);
 	}
 	// precache_sound("ambient/rushing.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62140, "ambient/rushing.wav"));
+	bi::precache_sound (QSTRS(62140, "ambient/rushing.wav"));
 	// ambientsound(self.origin, "ambient/rushing.wav", self.volume, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, self->origin, QSTR(62140, "ambient/rushing.wav"), self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, QSTRS(62140, "ambient/rushing.wav"), self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -378,9 +371,9 @@ void ambient_running_water ()
 		self.set (&qfields::volume, 0.5f);
 	}
 	// precache_sound("ambient/runwater.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62142, "ambient/runwater.wav"));
+	bi::precache_sound (QSTRS(62142, "ambient/runwater.wav"));
 	// ambientsound(self.origin, "ambient/runwater.wav", self.volume, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, self->origin, QSTR(62142, "ambient/runwater.wav"), self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, QSTRS(62142, "ambient/runwater.wav"), self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -407,9 +400,9 @@ void ambient_fan_blowing ()
 		self.set (&qfields::volume, 0.5f);
 	}
 	// precache_sound("ambient/fanblow.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62144, "ambient/fanblow.wav"));
+	bi::precache_sound (QSTRS(62144, "ambient/fanblow.wav"));
 	// ambientsound(self.origin, "ambient/fanblow.wav", self.volume, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, self->origin, QSTR(62144, "ambient/fanblow.wav"), self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, QSTRS(62144, "ambient/fanblow.wav"), self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -436,9 +429,9 @@ void ambient_waterfall ()
 		self.set (&qfields::volume, 0.5f);
 	}
 	// precache_sound("ambient/waterfal.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62146, "ambient/waterfal.wav"));
+	bi::precache_sound (QSTRS(62146, "ambient/waterfal.wav"));
 	// ambientsound(self.origin, "ambient/waterfal.wav", self.volume, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, self->origin, QSTR(62146, "ambient/waterfal.wav"), self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, QSTRS(62146, "ambient/waterfal.wav"), self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -465,9 +458,9 @@ void ambient_riftpower ()
 		self.set (&qfields::volume, 0.5f);
 	}
 	// precache_sound("ambient/riftpowr.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62148, "ambient/riftpowr.wav"));
+	bi::precache_sound (QSTRS(62148, "ambient/riftpowr.wav"));
 	// ambientsound(self.origin, "ambient/riftpowr.wav", self.volume, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, self->origin, QSTR(62148, "ambient/riftpowr.wav"), self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, QSTRS(62148, "ambient/riftpowr.wav"), self->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -487,7 +480,7 @@ void info_command ()
 	if (QI(QCPP_SNE(self->message, I(616))))
 	{
 		// localcmd(self.message);
-		QBUILTIN(qb::localcmd, self->message.bits ());
+		bi::localcmd (self->message);
 	}
 	// };
 }
@@ -537,7 +530,7 @@ void effect_teleport ()
 		return;
 	}
 	// precache_sound("misc/r_tele1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56854, "misc/r_tele1.wav"));
+	bi::precache_sound (QSTRS(56854, "misc/r_tele1.wav"));
 	// self.use = effect_teleport_use;
 	self.set (&qfields::use, G->effect_teleport_use);
 	// };
@@ -557,7 +550,7 @@ void UpdateCamera (int me, int camera)
 	// WriteEntity(MSG_ONE, camera);
 	qc::WriteEntity(G->TRUE_, camera);
 	// WriteVec3(MSG_ONE, camera.origin);
-	QBUILTIN(qb::WriteVec3, G->TRUE_, E(camera)->origin);
+	bi::WriteVec3 (G->TRUE_, E(camera)->origin);
 	// };
 }
 
@@ -578,12 +571,12 @@ void effect_finale_use ()
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// pos = find(world, targetname, self.target);
-	pos = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	pos = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// if(!pos)
 	if (!pos)
 	{
 		// error ("no target in finale");
-		QBUILTIN(qb::error, QSTR(62150, "no target in finale"));
+		bi::error (QSTRS(62150, "no target in finale"));
 	}
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
@@ -596,9 +589,9 @@ void effect_finale_use ()
 		if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 		{
 			// pl = VR_Player();
-			pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+			pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 			// targ = find(world, targetname, self.mdl);
-			targ = QBUILTINI(qb::find, G->world, fld::targetname, self->mdl.bits ());
+			targ = bi::find (G->world, fld::targetname, self->mdl).ofs ();
 			// become_decoy(targ.target, pl.origin);
 			qc::become_decoy(QI(E(targ)->target.bits ()), E(pl)->origin);
 			// else
@@ -606,13 +599,13 @@ void effect_finale_use ()
 		}
 		else
 		{
-			targ = QBUILTINI(qb::find, G->world, fld::targetname, self->mdl.bits ());
+			targ = bi::find (G->world, fld::targetname, self->mdl).ofs ();
 			// become_decoy(targ.target, targ.origin);
 			qc::become_decoy(QI(E(targ)->target.bits ()), E(targ)->origin);
 			// pl = VR_Player();
 		}
 	}
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(pl != world)
 	for (;;)
 	{
@@ -641,7 +634,7 @@ void effect_finale_use ()
 		// pl.modelindex = 0;
 		Ent (pl).set (&qfields::modelindex, 0.0f);
 		// setorigin(pl, pos.origin);
-		QBUILTIN(qb::setorigin, pl, E(pos)->origin);
+		bi::setorigin (Ent (pl), E(pos)->origin);
 		// pl.origin = pos.origin;
 		Ent (pl).set (&qfields::origin, E(pos)->origin);
 		// pl.oldorigin = pos.origin;
@@ -651,7 +644,7 @@ void effect_finale_use ()
 		// UpdateCamera(pl,pl.trigger_field);
 		qc::UpdateCamera(pl, QI(E(pl)->trigger_field.bits ()));
 		// pl = VR_NextPlayer(pl);
-		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53483, "player"));
+		pl = bi::find (Ent (pl), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// if(self.spawnfunction)
@@ -689,12 +682,12 @@ void effect_finale ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// setorigin(self,self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.angles = self.mangle;
 	self.set (&qfields::angles, self->mangle);
 	// self.use = effect_finale_use;

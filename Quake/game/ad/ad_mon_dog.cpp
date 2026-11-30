@@ -24,10 +24,6 @@ constexpr int ad_jumprange_y = 3541;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -180,6 +176,7 @@ constexpr int ad_monster_dog = 11678;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -1319,7 +1316,7 @@ void ad_Dog_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -1364,7 +1361,7 @@ void ad_dog_leap2 ()
 	// self.touch = ad_Dog_JumpTouch;
 	self.set (&qfields::touch, G->ad_Dog_JumpTouch);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
 	v0 = G->v_forward * self->ad_jumpdist.x;
 	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
@@ -1947,25 +1944,25 @@ void ad_monster_dog ()
 	// self.ad_headmdl = "progs/h_dog.mdl";
 	game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(53707, "progs/h_dog.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// self.ad_idle_sound = "dog/idle.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55571, "dog/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// precache_sound ("dog/dattack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55568, "dog/dattack1.wav"));
+	bi::precache_sound (QSTRS(55568, "dog/dattack1.wav"));
 	// precache_sound ("dog/ddeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55569, "dog/ddeath.wav"));
+	bi::precache_sound (QSTRS(55569, "dog/ddeath.wav"));
 	// self.ad_pain_sound = "dog/dpain1.wav";
 	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55570, "dog/dpain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// self.ad_sight_sound = "dog/dsight.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53637, "dog/dsight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{

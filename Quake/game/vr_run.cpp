@@ -19,12 +19,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int cvar_set = 49;
-constexpr int localcmd = 39;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -47,6 +41,7 @@ constexpr int VR_Run_TestCheck = 2954;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -234,7 +229,7 @@ float VR_Run_HubAsks (int trig)
 	if (QI(t0))
 	{
 		// cvar_set("vr_run_hubgo", "0");
-		QBUILTIN(qb::cvar_set, QSTR(53058, "vr_run_hubgo"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(53058, "vr_run_hubgo"), QSTRS(53525, "0"));
 		// return FALSE;
 		return 0.0f;
 	}
@@ -251,7 +246,7 @@ float VR_Run_HubAsks (int trig)
 	// if(!inside) localcmd("vr_runsetup hub\n");
 	if (!QI(inside))
 	{
-		QBUILTIN(qb::localcmd, QSTR(57072, "vr_runsetup hub\n"));
+		bi::localcmd (QSTRS(57072, "vr_runsetup hub\n"));
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -266,11 +261,11 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	float ok, sg, sm, load, noShotgun, noAxe, gunHolster, meleeHolster, ternary, t0;
 	int p;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(!p) { dprint("vr_run_check: no player\n"); return FALSE; }
 	if (!p)
 	{
-		QBUILTIN(qb::dprint, QSTR(57073, "vr_run_check: no player\n"));
+		bi::dprint (QSTRS(57073, "vr_run_check: no player\n"));
 		return 0.0f;
 	}
 	// float ok = TRUE;
@@ -386,7 +381,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	if (!QI(load))
 	{
 		ok = G->cVR_OffHand;
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57074, "vr_run_check: loadout not start gun/melee %g (items %g, hols..."), w, E(p)->items, E(p)->holsterweapon2, E(p)->holsterweapon3));
+		bi::bprint (bi::sprintf (QSTRS(57074, "vr_run_check: loadout not start gun/melee %g (items %g, hols..."), w, E(p)->items, E(p)->holsterweapon2, E(p)->holsterweapon3));
 	}
 	// if((VR_Run_Damage(p, world, 10) != (g ? 20 : 10)) || (VR_Run_Damage(world, p, 10) != 10))
 	F(OFS_RETURN) = qc::VR_Run_Damage(p, G->world.ofs (), 10.0f);
@@ -404,7 +399,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		// { ok = FALSE; bprint(sprintf("vr_run_check: a 10 hit does %g, glass cannon %g\n", VR_Run_Damage(p, world, 10), g)); }
 		ok = G->cVR_OffHand;
 		F(OFS_RETURN) = qc::VR_Run_Damage(p, G->world.ofs (), 10.0f);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57075, "vr_run_check: a 10 hit does %g, glass cannon %g\n"), F(OFS_RETURN), g_));
+		bi::bprint (bi::sprintf (QSTRS(57075, "vr_run_check: a 10 hit does %g, glass cannon %g\n"), F(OFS_RETURN), g_));
 	}
 	// if((VR_Run_RefusesFire(WID_SHOTGUN) != m) || (VR_Run_RefusesPickup(WID_REVOLVER) != m) || VR_Run_RefusesFire(WID_AXE))
 	if ((qc::VR_Run_RefusesFire(4.0f) != m || qc::VR_Run_RefusesPickup(31.0f) != m) || qc::VR_Run_RefusesFire(2.0f))
@@ -412,7 +407,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		// { ok = FALSE; bprint(sprintf("vr_run_check: guns refused %g, melee only %g\n", VR_Run_RefusesFire(WID_SHOTGUN), m)); }
 		ok = G->cVR_OffHand;
 		F(OFS_RETURN) = qc::VR_Run_RefusesFire(4.0f);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57076, "vr_run_check: guns refused %g, melee only %g\n"), F(OFS_RETURN), m));
+		bi::bprint (bi::sprintf (QSTRS(57076, "vr_run_check: guns refused %g, melee only %g\n"), F(OFS_RETURN), m));
 	}
 	// return ok;
 	return ok;

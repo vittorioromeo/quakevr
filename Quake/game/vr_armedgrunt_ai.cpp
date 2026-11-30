@@ -19,9 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int walkmove = 29;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -43,6 +40,7 @@ constexpr int VR_AGAI_LaserError = 19894;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -208,7 +206,7 @@ float VR_AG_Walk (float yaw, float d)
 	// float(float yaw, float d) VR_AG_Walk = { return walkmove(yaw, d * VR_AG_Speed() * VR_AG_StepDir(yaw)); };
 	t0 = d * qc::VR_AG_Speed();
 	t0 = t0 * qc::VR_AG_StepDir(yaw);
-	return QBUILTINF(qb::walkmove, yaw, t0);
+	return bi::walkmove (yaw, t0);
 }
 
 // vr_armedgrunt_ai.qc:71
@@ -291,7 +289,7 @@ glm::vec3 VR_AGAI_LaserError (glm::vec3 dir)
 		return dir;
 	}
 	// vector a = vectoangles(dir);
-	a = QBUILTINV(qb::vectoangles, dir);
+	a = bi::vectoangles (dir);
 	// a_x = -a_x + crandom() * err;
 	t0 = 0.0f - a.x;
 	t3 = qc::crandom() * err;
@@ -300,7 +298,7 @@ glm::vec3 VR_AGAI_LaserError (glm::vec3 dir)
 	t0 = qc::crandom() * err;
 	a.y = a.y + t0;
 	// makevectors(a);
-	QBUILTIN(qb::makevectors, a);
+	bi::makevectors (a);
 	// return v_forward * vlen(dir);
 	F(OFS_RETURN) = qbi::vlen(dir);
 	return G->v_forward * F(OFS_RETURN);

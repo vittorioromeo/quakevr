@@ -22,15 +22,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int WriteVec3 = 273;
-constexpr int walkmove = 29;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -44,6 +35,7 @@ constexpr int monster_slime = 8795;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -67,7 +59,7 @@ void MG3_Slime_Explode ()
 	// WriteByte(MSG_BROADCAST, TE_TAREXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, self->origin);
+	bi::WriteVec3 (G->cVR_OffHand, self->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion();
 	// };
@@ -81,7 +73,7 @@ void MG3_Slime_StartCheck ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!walkmove(0, 0))
-	t0 = QBUILTINF(qb::walkmove, 0.0f, 0.0f);
+	t0 = bi::walkmove (0.0f, 0.0f);
 	if (!QI(t0))
 	{
 		// mg3_slime_stuck = mg3_slime_stuck + 1;
@@ -137,7 +129,7 @@ void MG3_Slime_BlobTouch ()
 		return;
 	}
 	// entity c = spawn();
-	c = QBUILTINI(qb::spawn);
+	c = bi::spawn ().ofs ();
 	// c.classname = "monster_tarbaby";
 	Ent (c).set (&qfields::classname, game::Str (QSTR(53521, "monster_tarbaby")));
 	// c.angles_y = crandom() * 180;
@@ -146,7 +138,7 @@ void MG3_Slime_BlobTouch ()
 	// c.health = 80;
 	Ent (c).set (&qfields::health, 80.0f);
 	// setorigin(c, self.origin + '0 0 25');
-	QBUILTIN(qb::setorigin, c, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 25.0f));
+	bi::setorigin (Ent (c), E(G->self)->origin + glm::vec3(0.0f, 0.0f, 25.0f));
 	// c.mg3_slime = self.mg3_slime;
 	Ent (c).set (&qfields::mg3_slime, E(G->self)->mg3_slime);
 	// c.mg3_slimekin = TRUE;
@@ -180,9 +172,9 @@ void MG3_Slime_BlobTouch ()
 	// c.movetype = MOVETYPE_STEP;
 	Ent (c).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(c, "progs/tarbaby.mdl");
-	QBUILTIN(qb::setmodel, c, QSTR(56450, "progs/tarbaby.mdl"));
+	bi::setmodel (Ent (c), QSTRS(56450, "progs/tarbaby.mdl"));
 	// setsize(c, '-12 -12 -24', '12 12 24'); // (Quake VR's spawn's box: monster_tarbaby)
-	QBUILTIN(qb::setsize, c, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
+	bi::setsize (Ent (c), glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
 	// c.pausetime = 99999999;
 	Ent (c).set (&qfields::pausetime, 100000000.0f);
 	// c.think = MG3_Slime_StartCheck;
@@ -190,7 +182,7 @@ void MG3_Slime_BlobTouch ()
 	// c.nextthink = time + 0.1;
 	Ent (c).set (&qfields::nextthink, G->time + 0.100000001f);
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -202,7 +194,7 @@ void MG3_Slime_Blob (float xOffset)
 	const Ent self = game::self ();
 	int m;
 	// entity m = spawn();
-	m = QBUILTINI(qb::spawn);
+	m = bi::spawn ().ofs ();
 	// m.classname = "slime_blob";
 	Ent (m).set (&qfields::classname, game::Str (QSTR(63096, "slime_blob")));
 	// m.owner = self;
@@ -216,13 +208,13 @@ void MG3_Slime_Blob (float xOffset)
 	// m.movetype = MOVETYPE_BOUNCE;
 	Ent (m).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// setmodel(m, "progs/v_spike.mdl");
-	QBUILTIN(qb::setmodel, m, QSTR(55604, "progs/v_spike.mdl"));
+	bi::setmodel (Ent (m), QSTRS(55604, "progs/v_spike.mdl"));
 	// setsize(m, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, m, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(m, self.origin + '0 0 16');
-	QBUILTIN(qb::setorigin, m, self->origin + glm::vec3(0.0f, 0.0f, 16.0f));
+	bi::setorigin (Ent (m), self->origin + glm::vec3(0.0f, 0.0f, 16.0f));
 	// makevectors(self.angles + '0 1 0' * xOffset);
-	QBUILTIN(qb::makevectors, self->angles + (glm::vec3(0.0f, 1.0f, 0.0f) * xOffset));
+	bi::makevectors (self->angles + (glm::vec3(0.0f, 1.0f, 0.0f) * xOffset));
 	// m.velocity = v_forward * 200;
 	Ent (m).set (&qfields::velocity, G->v_forward * 200.0f);
 	// m.velocity_z = 200;
@@ -285,7 +277,7 @@ void monster_slime ()
 	const FnFrame frame (fnum::monster_slime);
 	const Ent self = game::self ();
 	// precache_model("progs/v_spike.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55604, "progs/v_spike.mdl"));
+	bi::precache_model (QSTRS(55604, "progs/v_spike.mdl"));
 	// self.mg3_slime = 2;
 	self.set (&qfields::mg3_slime, 2.0f);
 	// self.mg3_slimekin = TRUE;

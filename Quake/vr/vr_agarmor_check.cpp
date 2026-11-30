@@ -24,7 +24,7 @@
 #include "gl_texmgr.h"
 #include "vr_rig2.hpp"
 #include "vr_rigpose.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -195,7 +195,7 @@ struct CheckData
 };
 CheckData cd;
 
-void skinShell(const Shell& s, const rigpose::Rigid* F, za::Vector<glm::vec3>& out)
+[[gnu::noinline]] void skinShell(const Shell& s, const rigpose::Rigid* F, za::Vector<glm::vec3>& out)
 {
     out.resize(s.verts.size(), glm::vec3{0.f});
     for(int v = 0; v < count(s.verts); v++)
@@ -210,7 +210,7 @@ void skinShell(const Shell& s, const rigpose::Rigid* F, za::Vector<glm::vec3>& o
     }
 }
 
-void measure(const Shell& s, const rig2::Rig& rig, const rig2::Pose& pose, Tally& t)
+[[gnu::noinline]] void measure(const Shell& s, const rig2::Rig& rig, const rig2::Pose& pose, Tally& t)
 {
     rigpose::Rigid F[rig2::maxBones];
     rig2::forward(rig, pose, F);
@@ -334,7 +334,7 @@ void printTally(const char* what, const Tally& t)
     }
 }
 
-void checkModel(const char* modelName, int randoms, int& passed, int& failed)
+QVR_DEBUG_CMD void checkModel(const char* modelName, int randoms, int& passed, int& failed)
 {
     Con_Printf("agarmor check: %s\n", modelName);
     const auto verdict = [&](bool ok, const char* what) {
@@ -566,7 +566,7 @@ namespace detail
 {
 
 // vr_agarmor_check [model | all] [random poses]: one model's shells, or (no model, "all") every authored wearer's.
-void check_f()
+QVR_DEBUG_CMD void check_f()
 {
     const bool all = Cmd_Argc() < 2 || !q_strcasecmp(Cmd_Argv(1), "all");
     const int randoms = Cmd_Argc() > 2 ? za::clamp(Q_atoi(Cmd_Argv(2)), 0, 5000) : 200;
@@ -613,7 +613,7 @@ struct LookPose
     return 0.f;
 }
 
-void lookPoseBone(const rig2::Rig& rig, int b, bool bent, LookPose& pose)
+[[gnu::noinline]] void lookPoseBone(const rig2::Rig& rig, int b, bool bent, LookPose& pose)
 {
     if(pose.done[b])
     {
@@ -670,7 +670,7 @@ constexpr int lookFewest = 8; // a piece's skin measured if it has this many ver
 
 // How much of a piece's skin is under its plates in a pose: rays out from each of its vertices along its normal, hitting any plate
 // within `reach` units. The share per piece.
-void lookCoverage(const Shell& s, const rig2::Rig& rig, bool bent, float backCut, float* share)
+[[gnu::noinline]] void lookCoverage(const Shell& s, const rig2::Rig& rig, bool bent, float backCut, float* share)
 {
     constexpr float reach = 9.f;
     LookPose pose;
@@ -793,7 +793,7 @@ struct LookFit
     float standoff{0.f};      // units: the mean of the plates' feet off the skin (half the width over, per side), all rows
 };
 
-void lookFit(const Shell& s, const rig2::Rig& rig, bool skipUpperArms, LookFit& fit)
+[[gnu::noinline]] void lookFit(const Shell& s, const rig2::Rig& rig, bool skipUpperArms, LookFit& fit)
 {
     int firstVert = 0;
     float standoffSum = 0.f;
@@ -912,7 +912,7 @@ void lookFit(const Shell& s, const rig2::Rig& rig, bool skipUpperArms, LookFit& 
 
 // Left against right, at rest: each outer vertex of `a`, mirrored, against the nearest of `b`'s (world mirrored about y 0 if `up` is
 // null; else in the pieces' own frames, each limb's rest pose its own). The mean distance.
-[[nodiscard]] float lookMirror(const Shell& s, const rig2::Rig& rig, int a, int b, bool local)
+[[gnu::noinline]] [[nodiscard]] float lookMirror(const Shell& s, const rig2::Rig& rig, int a, int b, bool local)
 {
     glm::vec3 oa{0.f}, ob{0.f}, ua{0.f, 0.f, 1.f}, ub{0.f, 0.f, 1.f}, fa{1.f, 0.f, 0.f}, fb{1.f, 0.f, 0.f}, la{0.f, 1.f, 0.f}, lb{0.f, 1.f, 0.f};
     if(local)
@@ -951,7 +951,7 @@ void lookFit(const Shell& s, const rig2::Rig& rig, bool skipUpperArms, LookFit& 
 // another; every piece there; each body's triangles within the budget; left and right each other's mirror image; each covered
 // piece's skin under its plates, at rest and bent. The paint: the three tiers' hues apart (the plates' mean colour, full-colour
 // skins), red still red and held back, each tier's plates one hue. Ends on "agarmor look: N passed, M failed".
-void lookCheck_f()
+QVR_DEBUG_CMD void lookCheck_f()
 {
     constexpr int triBudget = 3400;   // a body's whole set (the player's default was 23 000, a grunt's 3 436)
     constexpr float hueApart = 25.f;  // degrees between any two tiers' means (armourstyle: a mustard ochre and a brick red, his "after"; apart in value and saturation too)
@@ -1272,7 +1272,7 @@ struct PopChunk
 }
 
 // One pose (each bone's rest -> posed) added to the tallies.
-void popPose(const Shell& s, const rig2::Rig& rig, const glm::mat4* pose, PopTotals& out)
+[[gnu::noinline]] void popPose(const Shell& s, const rig2::Rig& rig, const glm::mat4* pose, PopTotals& out)
 {
     const Body& b = s.body;
     za::Vector<glm::vec3> posed(s.verts.size(), glm::vec3{0.f}), bodyP(b.p.size(), glm::vec3{0.f}), bodyN(b.p.size(), glm::vec3{0.f});
@@ -1518,7 +1518,7 @@ void popPrint(const char* m, const char* what, const PopTotals& t)
 }
 
 // The plates' standoff at rest: from each face's middle in along its normal to the skin. Mean and most, per group.
-void popBulk(const Shell& s, float* mean, float* most)
+[[gnu::noinline]] void popBulk(const Shell& s, float* mean, float* most)
 {
     float sum[popGroups]{};
     int n[popGroups]{};
@@ -1555,7 +1555,7 @@ void popBulk(const Shell& s, float* mean, float* most)
     }
 }
 
-void popPoseBone(const rig2::Rig& rig, int b, const PopDef& def, LookPose& pose)
+[[gnu::noinline]] void popPoseBone(const rig2::Rig& rig, int b, const PopDef& def, LookPose& pose)
 {
     if(pose.done[b])
     {
@@ -1598,7 +1598,7 @@ int popLiveCount = 0;
 
 // vr_agarmor_pop_check [model]: the body against the plates on every wearer and on your default body: the poses (rest, elbows and
 // knees bent, arms up, a crouch) against each set of pieces worn (all, one limb's part alone...). Ends on "agarmor pop: N passed, M failed".
-void popCheck_f()
+QVR_DEBUG_CMD void popCheck_f()
 {
     constexpr const char* all[] = {"progs/vrgrunt.mdl", "progs/vrenforcer.mdl", "progs/vrknight.mdl", "progs/vrhknight.mdl", "progs/vrbody_bare.mdl"};
     int passed = 0, failed = 0;

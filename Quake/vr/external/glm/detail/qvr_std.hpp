@@ -157,5 +157,13 @@ namespace qstd
 	// <cstring>
 	inline void* memcpy(void* dst, const void* src, size_t n) { return __builtin_memcpy(dst, src, n); }
 	inline int memcmp(const void* a, const void* b, size_t n) { return __builtin_memcmp(a, b, n); }
+
+	// <functional>'s arithmetic function objects (detail/compute_vector_decl.hpp, which GLM 1.0.3's vec3/vec4 include):
+	// <functional> itself is one of the most expensive standard headers.
+	template<typename T> struct plus { constexpr T operator()(T const& a, T const& b) const { return a + b; } };
+	template<typename T> struct minus { constexpr T operator()(T const& a, T const& b) const { return a - b; } };
+	template<typename T> struct multiplies { constexpr T operator()(T const& a, T const& b) const { return a * b; } };
+	template<typename T> struct divides { constexpr T operator()(T const& a, T const& b) const { return a / b; } };
+	template<typename T> struct modulus { constexpr T operator()(T const& a, T const& b) const { return a % b; } };
 }//namespace qstd
 }//namespace glm

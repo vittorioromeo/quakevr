@@ -26,13 +26,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int isragdoll = 149;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int nextent = 41;
-constexpr int ragdollcanstagger = 163;
-constexpr int cvar_set = 49;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +38,7 @@ constexpr int VR_DeadAnim_TestFrame = 19749;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -165,10 +159,10 @@ void VR_DeadAnim_Warn (int e, int xWhat)
 		QCPP_LEAVE(); return;
 	}
 	// e.classname, e.health, e.deadflag, e.vr_headless, isragdoll(e), xWhat, time - e.vr_da_dead));
-	QBUILTIN(qb::isragdoll, e);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70907, "deadanim: dead %s (health %g, deadflag %g, headless %g, ragd..."), E(e)->classname.bits (), E(e)->health, E(e)->deadflag, E(e)->vr_headless, F(OFS_RETURN), xWhat, G->time - E(e)->vr_da_dead));
+	bi::isragdoll (Ent (e));
+	bi::dprint (bi::sprintf (QSTRS(70907, "deadanim: dead %s (health %g, deadflag %g, headless %g, ragd..."), E(e)->classname.bits (), E(e)->health, E(e)->deadflag, E(e)->vr_headless, F(OFS_RETURN), xWhat, G->time - E(e)->vr_da_dead));
 	// dprint(sprintf(" (frame %g, solid %g, movetype %g, at %v)\n", e.frame, e.solid, e.movetype, e.origin));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70908, " (frame %g, solid %g, movetype %g, at %v)\n"), E(e)->frame, E(e)->solid, E(e)->movetype, E(e)->origin));
+	bi::dprint (bi::sprintf (QSTRS(70908, " (frame %g, solid %g, movetype %g, at %v)\n"), E(e)->frame, E(e)->solid, E(e)->movetype, E(e)->origin));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -188,7 +182,7 @@ void VR_DeadAnim_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		QCPP_LOOP();
@@ -238,7 +232,7 @@ void VR_DeadAnim_Frame ()
 			{
 				// VR_DeadAnim_Warn(e, sprintf("runs its %s", VR_DeadAnim_Name(ai)));
 				I(OFS_RETURN) = qc::VR_DeadAnim_Name(ai);
-				QBUILTIN(qb::sprintf, QSTR(70909, "runs its %s"), F(OFS_RETURN));
+				bi::sprintf (QSTRS(70909, "runs its %s"), F(OFS_RETURN));
 				qc::VR_DeadAnim_Warn(e, QI(F(OFS_RETURN)));
 				// else if(e.frame != e.vr_da_frame && time > e.vr_da_dead + VR_DA_SETTLE)
 			}
@@ -256,7 +250,7 @@ void VR_DeadAnim_Frame ()
 					if ((G->time - E(e)->vr_da_moved) < G->cVR_Forcegrab_AfterFoe)
 					{
 						// VR_DeadAnim_Warn(e, sprintf("animates (frame %g to %g)", e.vr_da_frame, e.frame));
-						QBUILTIN(qb::sprintf, QSTR(70910, "animates (frame %g to %g)"), E(e)->vr_da_frame, E(e)->frame);
+						bi::sprintf (QSTRS(70910, "animates (frame %g to %g)"), E(e)->vr_da_frame, E(e)->frame);
 						qc::VR_DeadAnim_Warn(e, QI(F(OFS_RETURN)));
 					}
 					// e.vr_da_moved = time;
@@ -268,7 +262,7 @@ void VR_DeadAnim_Frame ()
 			QCPP_STOREP(QI(t1), QI(E(e)->frame));
 			// }
 		}
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// };
 	QCPP_LEAVE(); return;
@@ -288,7 +282,7 @@ int VR_DeadAnim_Nearest (float xLive)
 	// float bestDist = 100000;
 	bestDist = 100000.0f;
 	// for(entity m = nextent(world); m; m = nextent(m))
-	m = QBUILTINI(qb::nextent, G->world);
+	m = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -323,7 +317,7 @@ int VR_DeadAnim_Nearest (float xLive)
 			bestDist = qbi::vlen(E(m)->origin - self->origin);
 		}
 		// }
-		m = QBUILTINI(qb::nextent, m);
+		m = bi::nextent (Ent (m)).ofs ();
 	}
 	// return best;
 	return best;
@@ -351,7 +345,7 @@ void VR_DeadAnim_Test (float xMode)
 		// float n = 0;
 		n = 0.0f;
 		// for(entity e = nextent(world); e; e = nextent(e))
-		e = QBUILTINI(qb::nextent, G->world);
+		e = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			QCPP_LOOP();
@@ -374,14 +368,14 @@ void VR_DeadAnim_Test (float xMode)
 				F(OFS_RETURN) = qc::VR_DeadAnim_AiThink(e);
 				// isragdoll(e), e.vr_da_warned));
 				t0 = F(OFS_RETURN);
-				QBUILTIN(qb::isragdoll, e);
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70911, "deadanim: %s dead %.1f s, frame %g, think AI %g, headless %g..."), E(e)->classname.bits (), ternary, E(e)->frame, t0, E(e)->vr_headless, F(OFS_RETURN), E(e)->vr_da_warned));
+				bi::isragdoll (Ent (e));
+				bi::dprint (bi::sprintf (QSTRS(70911, "deadanim: %s dead %.1f s, frame %g, think AI %g, headless %g..."), E(e)->classname.bits (), ternary, E(e)->frame, t0, E(e)->vr_headless, F(OFS_RETURN), E(e)->vr_da_warned));
 			}
 			// }
-			e = QBUILTINI(qb::nextent, e);
+			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// dprint(sprintf("deadanim: report: %g dead watched, %g warnings, time %.1f\n", n, vr_deadanim_count, time));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70912, "deadanim: report: %g dead watched, %g warnings, time %.1f\n"), n, G->vr_deadanim_count, G->time));
+		bi::dprint (bi::sprintf (QSTRS(70912, "deadanim: report: %g dead watched, %g warnings, time %.1f\n"), n, G->vr_deadanim_count, G->time));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -391,7 +385,7 @@ void VR_DeadAnim_Test (float xMode)
 	if (m == G->world.ofs ())
 	{
 		// dprint(sprintf("deadanim: test %g: no monster\n", xMode));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70913, "deadanim: test %g: no monster\n"), xMode));
+		bi::dprint (bi::sprintf (QSTRS(70913, "deadanim: test %g: no monster\n"), xMode));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -411,7 +405,7 @@ void VR_DeadAnim_Test (float xMode)
 		if (xMode == 2.0f)
 		{
 			// if(ragdollcanstagger(m))
-			t0 = QBUILTINF(qb::ragdollcanstagger, m) != 0.0f;
+			t0 = bi::ragdollcanstagger (Ent (m)) != 0.0f;
 			if (QI(t0))
 			{
 				// r = VR_Knockdown_Stagger(m, normalize(dir), 0.4, 1);
@@ -523,8 +517,8 @@ void VR_DeadAnim_Test (float xMode)
 		if (xMode == 9.0f)
 		{
 			// m.classname, m.vr_knockdown, m.vr_kd_stagger, m.vr_kd_parry, m.frame, isragdoll(m)));
-			QBUILTIN(qb::isragdoll, m);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70914, "deadanim: test 9: %s before the blow: knockdown %g stagger %..."), E(m)->classname.bits (), E(m)->vr_knockdown, E(m)->vr_kd_stagger, E(m)->vr_kd_parry, E(m)->frame, F(OFS_RETURN)));
+			bi::isragdoll (Ent (m));
+			bi::dprint (bi::sprintf (QSTRS(70914, "deadanim: test 9: %s before the blow: knockdown %g stagger %..."), E(m)->classname.bits (), E(m)->vr_knockdown, E(m)->vr_kd_stagger, E(m)->vr_kd_parry, E(m)->frame, F(OFS_RETURN)));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -534,12 +528,12 @@ void VR_DeadAnim_Test (float xMode)
 			// r = VR_DeadAnim_AiThink(m);
 			r = qc::VR_DeadAnim_AiThink(m);
 			// m.nextthink - time, m.frame));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70915, "deadanim: test 7: %s think AI %g nextthink in %.2f frame %g\n"), E(m)->classname.bits (), r, E(m)->nextthink - G->time, E(m)->frame));
+			bi::dprint (bi::sprintf (QSTRS(70915, "deadanim: test 7: %s think AI %g nextthink in %.2f frame %g\n"), E(m)->classname.bits (), r, E(m)->nextthink - G->time, E(m)->frame));
 		}
 		// m.vr_knockdown, isragdoll(m)));
 	}
-	QBUILTIN(qb::isragdoll, m);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70916, "deadanim: test %g on %s: %g (health %g, knockdown %g, ragdol..."), xMode, E(m)->classname.bits (), r, E(m)->health, E(m)->vr_knockdown, F(OFS_RETURN)));
+	bi::isragdoll (Ent (m));
+	bi::dprint (bi::sprintf (QSTRS(70916, "deadanim: test %g on %s: %g (health %g, knockdown %g, ragdol..."), xMode, E(m)->classname.bits (), r, E(m)->health, E(m)->vr_knockdown, F(OFS_RETURN)));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -562,9 +556,9 @@ void VR_DeadAnim_TestFrame ()
 		return;
 	}
 	// cvar_set("vr_deadanim_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51800, "vr_deadanim_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51800, "vr_deadanim_test"), QSTRS(53525, "0"));
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{

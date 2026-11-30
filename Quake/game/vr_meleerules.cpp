@@ -21,7 +21,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int meleeshowfoe = 293;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +33,8 @@ constexpr int VR_MeleeArc_ShowSwings = 20436;
 constexpr int VR_MeleeArc_ShowLanded = 20437;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -193,7 +194,7 @@ float VR_MeleeArc_Shown ()
 	t0 = qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc_show);
 	if (!(t0 != 0.0f))
 	{
-		QBUILTIN(qb::meleeshowfoe, G->world, -2.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+		bi::meleeshowfoe (G->world, -2.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 	}
 	return t0 || F(OFS_RETURN);
 }
@@ -253,9 +254,9 @@ void VR_MeleeArc_ShowSwing (int g_, int w)
 	// float fast = s >= vr_agp_tw && s < vr_agp_tw + vr_agp_ts;
 	fast = s >= G->vr_agp_tw && s < (G->vr_agp_tw + G->vr_agp_ts);
 	// meleeshowfoe(w, 0, w.origin, vr_ag_wb, fast);
-	QBUILTIN(qb::meleeshowfoe, w, 0.0f, E(w)->origin, G->vr_ag_wb, fast);
+	bi::meleeshowfoe (Ent (w), 0.0f, E(w)->origin, G->vr_ag_wb, fast);
 	// meleeshowfoe(w, 1, vr_ag_wa, '0 0 0', 0);
-	QBUILTIN(qb::meleeshowfoe, w, 1.0f, G->vr_ag_wa, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+	bi::meleeshowfoe (Ent (w), 1.0f, G->vr_ag_wa, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 	// vr_meleearc_swing_sent = vr_meleearc_swing_sent + 1;
 	G->vr_meleearc_swing_sent = G->vr_meleearc_swing_sent + 1.0f;
 	// vr_meleearc_swing_fast = vr_meleearc_swing_fast + fast;
@@ -301,7 +302,7 @@ void VR_MeleeArc_ShowLanded (int p)
 	// VR_AG_WeaponLine(p);
 	qc::VR_AG_WeaponLine(p);
 	// meleeshowfoe(p, 6, vr_ag_wb, '0 0 0', -1);
-	QBUILTIN(qb::meleeshowfoe, p, 6.0f, G->vr_ag_wb, glm::vec3(0.0f, 0.0f, 0.0f), -1.0f);
+	bi::meleeshowfoe (Ent (p), 6.0f, G->vr_ag_wb, glm::vec3(0.0f, 0.0f, 0.0f), -1.0f);
 	// };
 }
 } // namespace qc

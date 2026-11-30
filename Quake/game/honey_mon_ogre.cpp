@@ -21,13 +21,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int precache_model = 19;
-constexpr int WriteVec3 = 273;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -41,6 +34,7 @@ constexpr int ogre_crown_die = 8395;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -65,9 +59,9 @@ void ogre_start ()
 		// self.cnt = self.cnt - 1;
 		game::self ().set (&qfields::cnt, E(G->self)->cnt - 1.0f);
 		// n = spawn();
-		n = QBUILTINI(qb::spawn);
+		n = bi::spawn ().ofs ();
 		// setorigin(n, self.origin);
-		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
+		bi::setorigin (Ent (n), E(G->self)->origin);
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = self.classname;
@@ -120,9 +114,9 @@ void ogre_start ()
 	// n.movetype = MOVETYPE_STEP;
 	Ent (n).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, n.wad);
-	QBUILTIN(qb::setmodel, n, E(n)->wad.bits ());
+	bi::setmodel (Ent (n), E(n)->wad);
 	// setsize(n, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	QBUILTIN(qb::setsize, n, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (Ent (n), G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// self = n;
 	G->self = Ent (n);
 	// ogre_spawncrown();
@@ -188,7 +182,7 @@ void monster_ogre_marksman ()
 	// self.wad = "progs/mogre.mdl";
 	self.set (&qfields::wad, game::Str (QSTR(62847, "progs/mogre.mdl")));
 	// precache_model("progs/s_light2.spr");
-	QBUILTIN(qb::precache_model, QSTR(62848, "progs/s_light2.spr"));
+	bi::precache_model (QSTRS(62848, "progs/s_light2.spr"));
 	// monster_ogre_real();
 	qc::monster_ogre_real();
 	// };
@@ -272,7 +266,7 @@ void ogre_spawncrown ()
 		return;
 	}
 	// tf = spawn();
-	tf = QBUILTINI(qb::spawn);
+	tf = bi::spawn ().ofs ();
 	// tf.owner = self;
 	Ent (tf).set (&qfields::owner, G->self);
 	// tf.alpha = 0.6;
@@ -280,9 +274,9 @@ void ogre_spawncrown ()
 	// tf.movetype = MOVETYPE_NOCLIP;
 	Ent (tf).set (&qfields::movetype, G->FL_CLIENT_);
 	// setmodel(tf,"progs/s_light2.spr");
-	QBUILTIN(qb::setmodel, tf, QSTR(62848, "progs/s_light2.spr"));
+	bi::setmodel (Ent (tf), QSTRS(62848, "progs/s_light2.spr"));
 	// setorigin(tf, self.origin);
-	QBUILTIN(qb::setorigin, tf, self->origin);
+	bi::setorigin (Ent (tf), self->origin);
 	// tf.oldorigin = self.angles;
 	Ent (tf).set (&qfields::oldorigin, self->angles);
 	// tf.nextthink = time + 0.2;
@@ -314,11 +308,11 @@ void ogre_crown_die ()
 	// WriteByte(MSG_BROADCAST, TE_TAREXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, tf.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(tf)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(tf)->origin);
 	// self.trigger_field = world;
 	self.set (&qfields::trigger_field, G->world);
 	// remove(tf);
-	QBUILTIN(qb::remove, tf);
+	bi::remove (Ent (tf));
 	// }
 }
 } // namespace qc

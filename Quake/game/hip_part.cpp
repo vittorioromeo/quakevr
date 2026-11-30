@@ -21,12 +21,6 @@ constexpr int dest1_y = 506;
 } // namespace fld
 namespace qb
 {
-constexpr int checkclient = 16;
-constexpr int particle = 42;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -42,6 +36,7 @@ constexpr int func_togglewall = 7045;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -80,7 +75,7 @@ void particlefield_XZ ()
 		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	}
 	// if(!checkclient())
-	t0 = QBUILTINF(qb::checkclient);
+	t0 = bi::checkclient ().bits ();
 	if (!QI(t0))
 	{
 		// return;
@@ -107,7 +102,7 @@ void particlefield_XZ ()
 			frame.loop ();
 			if (!(pos.x <= end.x)) break;
 			// particle (pos, '0 0 0', self.color, self.count);
-			QBUILTIN(qb::particle, pos, glm::vec3(0.0f, 0.0f, 0.0f), self->color, self->count);
+			bi::particle (pos, glm::vec3(0.0f, 0.0f, 0.0f), self->color, self->count);
 			// pos_x = pos_x + 16;
 			pos.x = pos.x + 16.0f;
 		}
@@ -152,7 +147,7 @@ void particlefield_YZ ()
 		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	}
 	// if(!checkclient())
-	t0 = QBUILTINF(qb::checkclient);
+	t0 = bi::checkclient ().bits ();
 	if (!QI(t0))
 	{
 		// return;
@@ -179,7 +174,7 @@ void particlefield_YZ ()
 			frame.loop ();
 			if (!(pos.y < end.y)) break;
 			// particle (pos, '0 0 0', self.color, self.count);
-			QBUILTIN(qb::particle, pos, glm::vec3(0.0f, 0.0f, 0.0f), self->color, self->count);
+			bi::particle (pos, glm::vec3(0.0f, 0.0f, 0.0f), self->color, self->count);
 			// pos_y = pos_y + 16;
 			pos.y = pos.y + 16.0f;
 		}
@@ -224,7 +219,7 @@ void particlefield_XY ()
 		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	}
 	// if(!checkclient())
-	t0 = QBUILTINF(qb::checkclient);
+	t0 = bi::checkclient ().bits ();
 	if (!QI(t0))
 	{
 		// return;
@@ -251,7 +246,7 @@ void particlefield_XY ()
 			frame.loop ();
 			if (!(pos.y < end.y)) break;
 			// particle (pos, '0 0 0', self.color, self.count);
-			QBUILTIN(qb::particle, pos, glm::vec3(0.0f, 0.0f, 0.0f), self->color, self->count);
+			bi::particle (pos, glm::vec3(0.0f, 0.0f, 0.0f), self->color, self->count);
 			// pos_y = pos_y + 16;
 			pos.y = pos.y + 16.0f;
 		}
@@ -333,13 +328,13 @@ void func_particlefield ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
 	// self.origin = (self.mins + self.maxs) * 0.5;
 	self.set (&qfields::origin, (self->mins + self->maxs) * 0.5f);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.dest = self.maxs - self.mins - '16 16 16';
 	self.set (&qfields::dest, (self->maxs - self->mins) - glm::vec3(16.0f, 16.0f, 16.0f));
 	// self.dest1 = self.mins + '8 8 8' - self.origin;
@@ -347,7 +342,7 @@ void func_particlefield ()
 	// self.dest2 = self.maxs + '7.9 7.9 7.9' - self.origin;
 	self.set (&qfields::dest2, (self->maxs + glm::vec3(7.9000001f, 7.9000001f, 7.9000001f)) - self->origin);
 	// setsize(self, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// self.touch = particlefield_touch;
 	self.set (&qfields::touch, G->particlefield_touch);
 	// if(self.dest_x > self.dest_z)
@@ -395,7 +390,7 @@ void func_particlefield ()
 	if (QI(QCPP_SNE(self->noise, I(616))))
 	{
 		// precache_sound(self.noise);
-		QBUILTIN(qb::precache_sound, self->noise.bits ());
+		bi::precache_sound (self->noise);
 	}
 	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
@@ -438,7 +433,7 @@ void blocker_use ()
 		// self.state = 1;
 		self.set (&qfields::state, 1.0f);
 		// setorigin(self, self.origin - '8000 8000 8000');
-		QBUILTIN(qb::setorigin, G->self, self->origin - glm::vec3(8000.0f, 8000.0f, 8000.0f));
+		bi::setorigin (G->self, self->origin - glm::vec3(8000.0f, 8000.0f, 8000.0f));
 		// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 		// };
@@ -447,7 +442,7 @@ void blocker_use ()
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
 	// setorigin(self, self.origin + '8000 8000 8000');
-	QBUILTIN(qb::setorigin, G->self, self->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
+	bi::setorigin (G->self, self->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// };
@@ -475,11 +470,11 @@ void func_togglewall ()
 	// self.mdl = self.model;
 	self.set (&qfields::mdl, self->model);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize(self, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.touch = blocker_touch;
 	self.set (&qfields::touch, G->blocker_touch);
 	// self.use = blocker_use;
@@ -499,9 +494,9 @@ void func_togglewall ()
 		self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
 	}
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound(self.noise1);
-	QBUILTIN(qb::precache_sound, self->noise1.bits ());
+	bi::precache_sound (self->noise1);
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.model = string_null;
@@ -512,7 +507,7 @@ void func_togglewall ()
 		// self.state = 0;
 		self.set (&qfields::state, 0.0f);
 		// setorigin(self, self.origin + '8000 8000 8000');
-		QBUILTIN(qb::setorigin, G->self, self->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
+		bi::setorigin (G->self, self->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
 		// };
 		return;
 	}

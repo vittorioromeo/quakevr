@@ -18,12 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model2 = 51;
-constexpr int precache_sound2 = 52;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -145,6 +139,7 @@ constexpr int cu_monster_enforcer = 24401;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -284,7 +279,7 @@ void cu_enforcer_fire ()
 	v0 = qc::cu_enemy_vispos() - cu_org;
 	cu_vec = qbi::normalize(v0 + qc::cu_enemy_aim_vertical());
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// if (cu_angledif(self.ideal_yaw, self.angles_y) > 80) // no ass lasers
 	t2 = qc::cu_angledif(self->ideal_yaw, self->angles.y) > 80.0f;
 	if (QI(t2))
@@ -1550,9 +1545,9 @@ void cu_monster_enforcer_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/enforcer.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55470, "progs/enforcer.mdl"));
+	bi::setmodel (G->self, QSTRS(55470, "progs/enforcer.mdl"));
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// self.cu_th_stand = cu_enf_stand1;
@@ -1627,40 +1622,40 @@ void cu_monster_enforcer ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model2 ("progs/enforcer.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55470, "progs/enforcer.mdl"));
+	bi::precache_model2 (QSTRS(55470, "progs/enforcer.mdl"));
 	// precache_model2 ("progs/h_mega.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(53706, "progs/h_mega.mdl"));
+	bi::precache_model2 (QSTRS(53706, "progs/h_mega.mdl"));
 	// precache_model2 ("progs/laser.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55587, "progs/laser.mdl"));
+	bi::precache_model2 (QSTRS(55587, "progs/laser.mdl"));
 	// precache_sound2 ("enforcer/death1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55588, "enforcer/death1.wav"));
+	bi::precache_sound2 (QSTRS(55588, "enforcer/death1.wav"));
 	// precache_sound2 ("enforcer/enfire.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55589, "enforcer/enfire.wav"));
+	bi::precache_sound2 (QSTRS(55589, "enforcer/enfire.wav"));
 	// precache_sound2 ("enforcer/enfstop.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55590, "enforcer/enfstop.wav"));
+	bi::precache_sound2 (QSTRS(55590, "enforcer/enfstop.wav"));
 	// precache_sound2 ("enforcer/idle1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55591, "enforcer/idle1.wav"));
+	bi::precache_sound2 (QSTRS(55591, "enforcer/idle1.wav"));
 	// precache_sound2 ("enforcer/pain1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55592, "enforcer/pain1.wav"));
+	bi::precache_sound2 (QSTRS(55592, "enforcer/pain1.wav"));
 	// precache_sound2 ("enforcer/pain2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55593, "enforcer/pain2.wav"));
+	bi::precache_sound2 (QSTRS(55593, "enforcer/pain2.wav"));
 	// precache_sound2 ("enforcer/sight1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53647, "enforcer/sight1.wav"));
+	bi::precache_sound2 (QSTRS(53647, "enforcer/sight1.wav"));
 	// precache_sound2 ("enforcer/sight2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53648, "enforcer/sight2.wav"));
+	bi::precache_sound2 (QSTRS(53648, "enforcer/sight2.wav"));
 	// precache_sound2 ("enforcer/sight3.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53649, "enforcer/sight3.wav"));
+	bi::precache_sound2 (QSTRS(53649, "enforcer/sight3.wav"));
 	// precache_sound2 ("enforcer/sight4.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53650, "enforcer/sight4.wav"));
+	bi::precache_sound2 (QSTRS(53650, "enforcer/sight4.wav"));
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_enforcer_spawner ) ) return;
 	t0 = qc::cu_monster_spawnsetup(G->cu_monster_enforcer_spawner.num ()) != 0.0f;
 	if (QI(t0))

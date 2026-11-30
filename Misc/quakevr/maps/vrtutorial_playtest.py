@@ -784,7 +784,8 @@ def g16_arena():
     # (50 rounds of about 4.6 s: from the start, seed 1, 30 ended in wave 2: the nearest weapon lying is often an axe or
     # an empty gun, that fires nothing for a round; alone, --from arena, it cleared in about 20)
     for k in range(50):
-        c("vr_mock_turn_to monster", "vr_mock_hand_aim main monster", "vr_mock_walk_to monster 70")
+        pos("arena_r")     # (the check: inside the arena, both doors shut, from the first wave to the clearing)
+        c("vr_mock_turn_to monster","vr_mock_hand_aim main monster", "vr_mock_walk_to monster 70")
         for _ in range(6):
             w(30)
             c("+attack")
@@ -1165,6 +1166,27 @@ def check(softlock=False):
     for l in stuck[:10]:
         print("  " + l.strip())
     n += len(SOFTLOCK_LINES if softlock else LINE_CHECKS)
+    if not softlock:
+        # the arena's doors stay shut between the waves (arenadoor): from the countdown's FIGHT! to the clearing, every
+        # round's position is inside the courtyard (x < 1412, the entrance door's; y > -1548, the exit's)
+        live, out_n, in_n, want = False, 0, 0, False
+        for l in lines:
+            if "FIGHT!" in l:
+                live = True
+            elif "Arena cleared" in l:
+                live = False
+            if "PT " in l:
+                want = "PT arena_r pos" in l
+            m = re.search(r"Player pos: \((-?\d+) (-?\d+)", l)
+            if live and want and m:
+                want = False
+                in_n += 1
+                out_n += not (int(m.group(1)) < 1412 and int(m.group(2)) > -1548)
+        res = "PASS" if in_n and not out_n else "FAIL"
+        fails += res == "FAIL"
+        n += 1
+        print("%-14s %s  the arena's doors stayed shut between waves (%d positions, %d outside)" % ("arena_door", res,
+                                                                                                    in_n, out_n))
     print("%d of %d gates passed" % (n - fails, n))
     return 1 if fails else 0
 

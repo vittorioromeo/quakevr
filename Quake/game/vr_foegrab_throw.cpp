@@ -21,13 +21,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int canragdoll = 159;
-constexpr int makevectors = 2;
-constexpr int floattext = 270;
-constexpr int sprintf = 65;
-constexpr int isragdoll = 149;
-constexpr int dprint = 22;
-constexpr int monstergroupget = 165;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -44,6 +37,8 @@ constexpr int VR_FoeGrab_NeckSnap = 9417;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -190,7 +185,7 @@ float VR_FoeGrab_Throw (int m, float xYaw, float xTier)
 			t0 = t0 || t1;
 			if (!QI(t0))
 			{
-				t1 = !QBUILTINF(qb::canragdoll, m);
+				t1 = !bi::canragdoll (Ent (m));
 			}
 			t0 = t0 || t1;
 			if (!QI(t0))
@@ -206,7 +201,7 @@ float VR_FoeGrab_Throw (int m, float xYaw, float xTier)
 			}
 			else
 			{
-				QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * xYaw);
+				bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * xYaw);
 				// vector was = m.velocity;
 				was = E(m)->velocity;
 				// m.velocity = v_forward * max(0, cvar_hget(cvarh_vr_foegrab_throw_push)) +
@@ -260,7 +255,7 @@ float VR_FoeGrab_Throw (int m, float xYaw, float xTier)
 		if (result == 2.0f)
 		{
 			// floattext(at, "thrown", '0.4 1 0.4', 0.6);
-			QBUILTIN(qb::floattext, at, QSTR(55241, "thrown"), glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
+			bi::floattext (at, QSTRS(55241, "thrown"), glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
 			// return result;
 			return result;
 		}
@@ -269,13 +264,13 @@ float VR_FoeGrab_Throw (int m, float xYaw, float xTier)
 		{
 			// floattext(at, sprintf("hurt it below %g%%", rint(cvar_hget(cvarh_vr_foegrab_throw_hurt) * 100)), '1 0.8 0.2', 0.6);
 			F(OFS_RETURN) = qbi::rint(qbi::cvar_hget(G->cvarh_vr_foegrab_throw_hurt) * 100.0f);
-			QBUILTIN(qb::sprintf, QSTR(63912, "hurt it below %g%%"), F(OFS_RETURN));
-			QBUILTIN(qb::floattext, at, F(OFS_RETURN), glm::vec3(1.0f, 0.800000012f, 0.200000003f), 0.600000024f);
+			bi::sprintf (QSTRS(63912, "hurt it below %g%%"), F(OFS_RETURN));
+			bi::floattext (at, Str (QI (F(OFS_RETURN))), glm::vec3(1.0f, 0.800000012f, 0.200000003f), 0.600000024f);
 			// return result;
 			return result;
 		}
 		// floattext(at, "never thrown", '1 0.3 0.2', 0.6);
-		QBUILTIN(qb::floattext, at, QSTR(63916, "never thrown"), glm::vec3(1.0f, 0.300000012f, 0.200000003f), 0.600000024f);
+		bi::floattext (at, QSTRS(63916, "never thrown"), glm::vec3(1.0f, 0.300000012f, 0.200000003f), 0.600000024f);
 	}
 	// return result;
 	return result;
@@ -287,7 +282,7 @@ float VR_FoeGrab_HandOver (int m, float xHand, float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_HandOver);
 	// if(!VR_Hand_Free(self, xHand, VR_HANDFREE_FOE) || !isragdoll(m))
-	if (!qc::VR_Hand_Free(G->self.ofs (), xHand, G->VR_ATT_DAGGER_) || !QBUILTINF(qb::isragdoll, m))
+	if (!qc::VR_Hand_Free(G->self.ofs (), xHand, G->VR_ATT_DAGGER_) || !bi::isragdoll (Ent (m)))
 	{
 		// return 0;
 		return 0.0f;
@@ -326,7 +321,7 @@ float VR_FoeGrab_Lift (int m, float xUp, float xHold)
 		t0 = t0 || t1;
 		if (!QI(t0))
 		{
-			t1 = !QBUILTINF(qb::canragdoll, m);
+			t1 = !bi::canragdoll (Ent (m));
 		}
 		t0 = t0 || t1;
 		if (!QI(t0))
@@ -383,7 +378,7 @@ float VR_FoeGrab_Lift (int m, float xUp, float xHold)
 	if (dummy != 0.0f)
 	{
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "lifted", '0.4 1 0.4', 0.6);
-		QBUILTIN(qb::floattext, E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), QSTR(63920, "lifted"), glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
+		bi::floattext (E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), QSTRS(63920, "lifted"), glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
 	}
 	// return result;
 	return result;
@@ -417,7 +412,7 @@ float VR_FoeGrab_BreakFree (int m, float xDist, float xSound)
 		// sound(self, CHAN_AUTO, "vr/shove.wav", 1, ATTN_NORM); // (the shove's)
 		qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(54567, "vr/shove.wav"), 1.0f, G->TRUE_);
 		// dprint("foegrab: break free plays vr/shove.wav\n");
-		QBUILTIN(qb::dprint, QSTR(63921, "foegrab: break free plays vr/shove.wav\n"));
+		bi::dprint (QSTRS(63921, "foegrab: break free plays vr/shove.wav\n"));
 	}
 	// m.vr_kd_until = time;
 	Ent (m).set (&qfields::vr_kd_until, G->time);
@@ -512,7 +507,7 @@ float VR_FoeGrab_NeckSnap (int m, float xVolume, float xRagdoll)
 		// VR_FoeGrab_Crack(m, xVolume);
 		qc::VR_FoeGrab_Crack(m, xVolume);
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "neck snapped", '0.4 1 0.4', 0.6);
-		QBUILTIN(qb::floattext, E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), QSTR(63922, "neck snapped"), glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
+		bi::floattext (E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), QSTRS(63922, "neck snapped"), glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
 		// VR_Haptic_Both(VR_Haptic_NeckSnap);
 		qc::VR_Haptic_Both(G->VR_Haptic_NeckSnap.num ());
 		// return 2;
@@ -530,7 +525,7 @@ float VR_FoeGrab_NeckSnap (int m, float xVolume, float xRagdoll)
 		return 0.0f;
 	}
 	// if(!monstergroupget(m, MGP_SNAPKILLS))
-	t0 = QBUILTINF(qb::monstergroupget, m, G->IID_CELLS_);
+	t0 = bi::monstergroupget (Ent (m), G->IID_CELLS_);
 	if (!QI(t0))
 	{
 		// float full = m.max_health > 0 ? m.max_health : m.health;
@@ -551,9 +546,9 @@ float VR_FoeGrab_NeckSnap (int m, float xVolume, float xRagdoll)
 		// VR_Haptic_Both(VR_Haptic_NeckCrack);
 		qc::VR_Haptic_Both(G->VR_Haptic_NeckCrack.num ());
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "its neck holds", '1 0.7 0.3', 0.6);
-		QBUILTIN(qb::floattext, E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), QSTR(63923, "its neck holds"), glm::vec3(1.0f, 0.699999988f, 0.300000012f), 0.600000024f);
+		bi::floattext (E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), QSTRS(63923, "its neck holds"), glm::vec3(1.0f, 0.699999988f, 0.300000012f), 0.600000024f);
 		// m.classname, dmg, m.health, full));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63927, "necksnap: %s's neck holds (its monster group's Neck Snap Kil..."), E(m)->classname.bits (), dmg, E(m)->health, full));
+		bi::dprint (bi::sprintf (QSTRS(63927, "necksnap: %s's neck holds (its monster group's Neck Snap Kil..."), E(m)->classname.bits (), dmg, E(m)->health, full));
 		// T_Damage(m, self, self, dmg);
 		qc::T_Damage(m, G->self.ofs (), G->self.ofs (), dmg);
 		// return 2;
@@ -581,7 +576,7 @@ float VR_FoeGrab_NeckSnap (int m, float xVolume, float xRagdoll)
 	t0 = E(m)->vr_knockdown == 1.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::isragdoll, m);
+		bi::isragdoll (Ent (m));
 	}
 	down = t0 && F(OFS_RETURN);
 	// if(!down && !m.vr_knockdown && m.vr_kd_chance_h && !(m.flags & (FL_FLY | FL_SWIM)) && canragdoll(m) &&
@@ -590,7 +585,7 @@ float VR_FoeGrab_NeckSnap (int m, float xVolume, float xRagdoll)
 	t0 = (t0 && t1) && !(float)((int)E(m)->flags & (int)3.0f);
 	if (QI(t0))
 	{
-		QBUILTIN(qb::canragdoll, m);
+		bi::canragdoll (Ent (m));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
@@ -648,7 +643,7 @@ float VR_FoeGrab_NeckSnap (int m, float xVolume, float xRagdoll)
 	{
 		ternary_77510 = QSTR(63931, "no ragdoll");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63928, "necksnap: %s's neck snapped (%s, %s), %s; killed: %g monster..."), E(m)->classname.bits (), was, ternary_77509, ternary_77510, G->killed_monsters));
+	bi::dprint (bi::sprintf (QSTRS(63928, "necksnap: %s's neck snapped (%s, %s), %s; killed: %g monster..."), E(m)->classname.bits (), was, ternary_77509, ternary_77510, G->killed_monsters));
 	// return down ? 1 : 3;
 	if (down != 0.0f)
 	{

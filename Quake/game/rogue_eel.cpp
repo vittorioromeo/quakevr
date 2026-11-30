@@ -23,14 +23,6 @@ constexpr int angles_x = 19;
 } // namespace fld
 namespace qb
 {
-constexpr int pointcontents = 36;
-constexpr int droptofloor = 30;
-constexpr int traceline = 15;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -96,6 +88,7 @@ constexpr int monster_eel = 7310;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -107,11 +100,11 @@ void eel_pitch_change ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_pitch_change);
 	// if(pointcontents(self.origin) != CONTENT_WATER)
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
+	bi::pointcontents (E(G->self)->origin);
 	if (F(OFS_RETURN) != G->CONTENT_WATER_)
 	{
 		// droptofloor();
-		QBUILTIN(qb::droptofloor);
+		bi::droptofloor ();
 		// T_Damage(self, world, world, 6);
 		qc::T_Damage(G->self.ofs (), G->world.ofs (), G->world.ofs (), 6.0f);
 		// return;
@@ -391,7 +384,7 @@ void eel_melee ()
 	// attackOK = 1;
 	attackOK = 1.0f;
 	// traceline (self.origin, self.enemy.origin, FALSE, self);
-	QBUILTIN(qb::traceline, E(G->self)->origin, E(E(G->self)->enemy)->origin, G->cVR_OffHand, G->self);
+	bi::traceline (E(G->self)->origin, E(E(G->self)->enemy)->origin, G->cVR_OffHand, G->self);
 	// if(trace_ent != self.enemy)
 	if (G->trace_ent != E(G->self)->enemy)
 	{
@@ -746,7 +739,7 @@ void eel_death ()
 	// self.flags = self.flags + FL_SWIM;
 	self.set (&qfields::flags, self->flags + G->VR_ATT_DAGGER_);
 	// setsize(self, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(self.health < -12)
 	if (self->health < -12.0f)
 	{
@@ -880,26 +873,26 @@ void monster_eel ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/eel2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(57105, "progs/eel2.mdl"));
+	bi::precache_model (QSTRS(57105, "progs/eel2.mdl"));
 	// precache_model("progs/eelgib.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53723, "progs/eelgib.mdl"));
+	bi::precache_model (QSTRS(53723, "progs/eelgib.mdl"));
 	// precache_model("progs/gib1.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53702, "progs/gib1.mdl"));
+	bi::precache_model (QSTRS(53702, "progs/gib1.mdl"));
 	// precache_sound("eel/edie3r.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62367, "eel/edie3r.wav"));
+	bi::precache_sound (QSTRS(62367, "eel/edie3r.wav"));
 	// precache_sound("eel/epain3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62368, "eel/epain3.wav"));
+	bi::precache_sound (QSTRS(62368, "eel/epain3.wav"));
 	// precache_sound("eel/eactive1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62365, "eel/eactive1.wav"));
+	bi::precache_sound (QSTRS(62365, "eel/eactive1.wav"));
 	// precache_sound("eel/eatt1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62366, "eel/eatt1.wav"));
+	bi::precache_sound (QSTRS(62366, "eel/eatt1.wav"));
 	// precache_sound("eel/eelc5.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53643, "eel/eelc5.wav"));
+	bi::precache_sound (QSTRS(53643, "eel/eelc5.wav"));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
@@ -907,9 +900,9 @@ void monster_eel ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/eel2.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(57105, "progs/eel2.mdl"));
+	bi::setmodel (G->self, QSTRS(57105, "progs/eel2.mdl"));
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
 	// self.th_stand = eel_stand1;

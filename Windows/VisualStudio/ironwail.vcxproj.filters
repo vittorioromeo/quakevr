@@ -411,6 +411,9 @@
     <ClInclude Include="..\..\Quake\q_gl.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\q_glapi.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\q_gltypes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1635,6 +1638,12 @@
     <ClCompile Include="..\..\Quake\game\frikbot\bot_way.cpp">
       <Filter>Game</Filter>
     </ClCompile>
+    <ClInclude Include="..\..\Quake\game\game_bi.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\game\game_bicore.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\game\game_consts.h">
       <Filter>Game</Filter>
     </ClInclude>
@@ -6465,6 +6474,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_cvars_util.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_d3dbridge.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_d3dbridge.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_datafile.cpp">
       <Filter>VR</Filter>
     </ClCompile>
@@ -6553,6 +6568,12 @@
       <Filter>VR</Filter>
     </ClCompile>
     <ClInclude Include="..\..\Quake\vr\vr_dlightmap.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_dlss.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_dlss.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_doom.cpp">
@@ -6913,6 +6934,9 @@
       <Filter>VR</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Quake\vr\vr_geom.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_geom_closest.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Quake\vr\vr_gfx.hpp">
@@ -7885,6 +7909,12 @@
       <Filter>VR</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Quake\vr\vr_recbutton.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_reflex.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_reflex.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Quake\vr\vr_region_shared.h">

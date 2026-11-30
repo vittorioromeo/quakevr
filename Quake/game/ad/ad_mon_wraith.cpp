@@ -24,20 +24,6 @@ constexpr int spawnflags = 89;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int pointcontents = 36;
-constexpr int traceline = 15;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int particleeffectnum = 9676;
-constexpr int pointparticles = 9677;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -164,6 +150,8 @@ constexpr int ad_monster_wraith = 17804;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -538,7 +526,7 @@ void ad_wraith_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
@@ -553,7 +541,7 @@ void ad_wraith_create_attachment ()
 	if (!self->ad_attachment2)
 	{
 		// self.ad_attachment2 = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
 		// self.ad_attachment2.owner = self;
 		Ent (self->ad_attachment2).set (&qfields::owner, G->self);
@@ -568,7 +556,7 @@ void ad_wraith_create_attachment ()
 	if (!self->ad_attachment3)
 	{
 		// self.ad_attachment3 = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_attachment3, Ent (I(OFS_RETURN)));
 		// self.ad_attachment3.owner = self;
 		Ent (self->ad_attachment3).set (&qfields::owner, G->self);
@@ -592,7 +580,7 @@ void ad_wraith_finish_attachment ()
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment, "");
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), QSTR(53425, ""));
+		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// self.ad_attachment.state = ad_STATE_OFF;
 		Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
@@ -600,7 +588,7 @@ void ad_wraith_finish_attachment ()
 	if (self->ad_attachment2)
 	{
 		// setmodel(self.ad_attachment2, "");
-		QBUILTIN(qb::setmodel, self->ad_attachment2.bits (), QSTR(53425, ""));
+		bi::setmodel (self->ad_attachment2, QSTRS(53425, ""));
 		// self.ad_attachment2.state = ad_STATE_OFF;
 		Ent (self->ad_attachment2).set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
@@ -608,7 +596,7 @@ void ad_wraith_finish_attachment ()
 	if (self->ad_attachment3)
 	{
 		// setmodel(self.ad_attachment3, "");
-		QBUILTIN(qb::setmodel, self->ad_attachment3.bits (), QSTR(53425, ""));
+		bi::setmodel (self->ad_attachment3, QSTRS(53425, ""));
 		// self.ad_attachment3.state = ad_STATE_OFF;
 		Ent (self->ad_attachment3).set (&qfields::state, G->VR_ATT_DAGGER_);
 		// self.ad_attachment3.velocity = '0 0 0';
@@ -802,7 +790,7 @@ void ad_wraith_debuff_explode (glm::vec3 ad_start_org)
 		frame.loop ();
 		if (!(ad_fire_loop < 360.0f)) break;
 		// ad_newmis = spawn();
-		G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+		G->ad_newmis = Ent (bi::spawn ().ofs ());
 		// ad_newmis.ad_classtype = ad_CT_TEMPSTREAM;
 		Ent (G->ad_newmis).set (&qfields::ad_classtype, G->ad_CT_TEMPSTREAM);
 		// ad_newmis.movetype = ad_MOVETYPE_FLY;  // Fly, no gravity
@@ -810,20 +798,20 @@ void ad_wraith_debuff_explode (glm::vec3 ad_start_org)
 		// ad_newmis.solid = ad_SOLID_TRIGGER;
 		Ent (G->ad_newmis).set (&qfields::solid, G->TRUE_);
 		// setmodel(ad_newmis, ad_SBURST_FLAME);
-		QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_SBURST_FLAME);
+		bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_FLAME));
 		// ad_org = ad_start_org;
 		ad_org = ad_start_org;
 		// ad_org_z = ad_org_z + (ad_crandom() * 24);
 		t2 = qc::ad_crandom() * 24.0f;
 		ad_org.z = ad_org.z + t2;
 		// setorigin(ad_newmis, ad_org);
-		QBUILTIN(qb::setorigin, G->ad_newmis, ad_org);
+		bi::setorigin (G->ad_newmis, ad_org);
 		// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_fire_angles_y = ad_fire_loop;
 		ad_fire_angles.y = ad_fire_loop;
 		// makevectors(ad_fire_angles);
-		QBUILTIN(qb::makevectors, ad_fire_angles);
+		bi::makevectors (ad_fire_angles);
 		// ad_dir = ad_vecrand(0,50,ad_FALSE);
 		ad_dir = qc::ad_vecrand(0.0f, 50.0f, G->cVR_OffHand);
 		// ad_dir = ad_dir + (v_forward * (400 + random() * 50));
@@ -863,7 +851,7 @@ void ad_wraith_debuff_trail ()
 	int ad_tent;
 	glm::vec3 ad_org, ad_orgofs, ad_dir, ad_tvec, ad_tang, v0;
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// ad_orgofs = '52 4 6';
 	ad_orgofs = glm::vec3(52.0f, 4.0f, 6.0f);
 	// ad_org = self.origin + ad_attack_vector(ad_orgofs);
@@ -874,16 +862,16 @@ void ad_wraith_debuff_trail ()
 	// ad_dir = normalize(ad_tvec);
 	ad_dir = qbi::normalize(ad_tvec);
 	// ad_tang = vectoangles(ad_dir);
-	ad_tang = QBUILTINV(qb::vectoangles, ad_dir);
+	ad_tang = bi::vectoangles (ad_dir);
 	// ad_tpc = pointcontents(ad_org);
-	ad_tpc = QBUILTINF(qb::pointcontents, ad_org);
+	ad_tpc = bi::pointcontents (ad_org);
 	// if (ad_tpc == ad_CONTENT_SOLID || ad_tpc == ad_CONTENT_SKY) return;
 	if ((ad_tpc == G->CONTENT_SOLID_) || (ad_tpc == G->CONTENT_SKY_))
 	{
 		return;
 	}
 	// ad_tpc = pointcontents(ad_org+(ad_dir*16));
-	ad_tpc = QBUILTINF(qb::pointcontents, ad_org + (ad_dir * 16.0f));
+	ad_tpc = bi::pointcontents (ad_org + (ad_dir * 16.0f));
 	// if (ad_tpc == ad_CONTENT_SOLID || ad_tpc == ad_CONTENT_SKY) return;
 	if ((ad_tpc == G->CONTENT_SOLID_) || (ad_tpc == G->CONTENT_SKY_))
 	{
@@ -891,7 +879,7 @@ void ad_wraith_debuff_trail ()
 	}
 	// traceline(ad_org, ad_SUB_orgEnemyTarget(), ad_FALSE, self);
 	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
-	QBUILTIN(qb::traceline, ad_org, QV(OFS_RETURN), G->cVR_OffHand, G->self);
+	bi::traceline (ad_org, QV(OFS_RETURN), G->cVR_OffHand, G->self);
 	// ad_tdist = trace_fraction * vlen(ad_tvec);
 	ad_tdist = G->trace_fraction * qbi::vlen(ad_tvec);
 	// if (ad_tdist < 32) return;
@@ -932,21 +920,21 @@ void ad_wraith_debuff_trail ()
 		// ad_tvec = ad_org + (ad_dir* (16 + ad_tcount*32) );
 		ad_tvec = ad_org + (ad_dir * (16.0f + (ad_tcount * 32.0f)));
 		// ad_tent = spawn();
-		ad_tent = QBUILTINI(qb::spawn);
+		ad_tent = bi::spawn ().ofs ();
 		// ad_tent.owner = self;
 		Ent (ad_tent).set (&qfields::owner, G->self);
 		// ad_tent.ad_classtype = ad_CT_PROJ_WBOLT;
 		Ent (ad_tent).set (&qfields::ad_classtype, G->ad_CT_PROJ_WBOLT);
 		// setsize (ad_tent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, ad_tent, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (Ent (ad_tent), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_tent.movetype = ad_MOVETYPE_FLYMISSILE; // Needs to float up
 		Ent (ad_tent).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 		// ad_tent.solid = ad_SOLID_NOT;
 		Ent (ad_tent).set (&qfields::solid, 0.0f);
 		// setmodel(ad_tent, ad_MODEL_PROJ_WTRAIL);
-		QBUILTIN(qb::setmodel, ad_tent, G->ad_MODEL_PROJ_WTRAIL);
+		bi::setmodel (Ent (ad_tent), Str (G->ad_MODEL_PROJ_WTRAIL));
 		// setorigin(ad_tent, ad_tvec);
-		QBUILTIN(qb::setorigin, ad_tent, ad_tvec);
+		bi::setorigin (Ent (ad_tent), ad_tvec);
 		// ad_tent.velocity = -v_up*5; // Slowly drift up to create trail particles
 		Ent (ad_tent).set (&qfields::velocity, (glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up) * 5.0f);
 		// ad_tent.angles = ad_tang;   // Rotate segment into place
@@ -966,21 +954,21 @@ void ad_wraith_debuff_trail ()
 	// self.ad_finaldest = ad_tvec+(ad_dir *16);
 	game::self ().set (&qfields::ad_finaldest, ad_tvec + (ad_dir * 16.0f));
 	// ad_tent = spawn();
-	ad_tent = QBUILTINI(qb::spawn);
+	ad_tent = bi::spawn ().ofs ();
 	// ad_tent.owner = self;
 	Ent (ad_tent).set (&qfields::owner, G->self);
 	// ad_tent.ad_classtype = ad_CT_PROJ_WBOLT;
 	Ent (ad_tent).set (&qfields::ad_classtype, G->ad_CT_PROJ_WBOLT);
 	// setsize (ad_tent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, ad_tent, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (ad_tent), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_tent.movetype = ad_MOVETYPE_FLYMISSILE;// Needs to float upward
 	Ent (ad_tent).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// ad_tent.solid = ad_SOLID_NOT;
 	Ent (ad_tent).set (&qfields::solid, 0.0f);
 	// setmodel(ad_tent, ad_MODEL_PROJ_WBALL); // Initial ball
-	QBUILTIN(qb::setmodel, ad_tent, G->ad_MODEL_PROJ_WBALL);
+	bi::setmodel (Ent (ad_tent), Str (G->ad_MODEL_PROJ_WBALL));
 	// setorigin(ad_tent, self.ad_finaldest); // Move ball to end of final segment
-	QBUILTIN(qb::setorigin, ad_tent, E(G->self)->ad_finaldest);
+	bi::setorigin (Ent (ad_tent), E(G->self)->ad_finaldest);
 	// ad_tent.velocity = -v_up*5;   // Slowly drift upwards
 	Ent (ad_tent).set (&qfields::velocity, (glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up) * 5.0f);
 	// ad_tent.avelocity = '100 100 100';  // Slight rotation on all axis
@@ -1023,11 +1011,11 @@ void ad_wraith_debuffball (int ad_handent, glm::vec3 ad_orgofs, glm::vec3 ad_org
 		// ad_handent.state = ad_STATE_ON;
 		Ent (ad_handent).set (&qfields::state, G->TRUE_);
 		// setorigin(ad_handent, self.origin);
-		QBUILTIN(qb::setorigin, ad_handent, self->origin);
+		bi::setorigin (Ent (ad_handent), self->origin);
 		// setmodel(ad_handent, ad_handent.mdl);
-		QBUILTIN(qb::setmodel, ad_handent, E(ad_handent)->mdl.bits ());
+		bi::setmodel (Ent (ad_handent), E(ad_handent)->mdl);
 		// setsize (ad_handent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, ad_handent, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (Ent (ad_handent), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_handent.movetype = ad_MOVETYPE_NONE;
 		Ent (ad_handent).set (&qfields::movetype, 0.0f);
 		// ad_handent.solid = ad_SOLID_NOT;
@@ -1040,7 +1028,7 @@ void ad_wraith_debuffball (int ad_handent, glm::vec3 ad_orgofs, glm::vec3 ad_org
 	v0 = v0 + (ad_orgside * ad_orgofs.y);
 	ad_org = v0 + (G->v_up * ad_orgofs.z);
 	// setorigin(ad_handent, ad_org);
-	QBUILTIN(qb::setorigin, ad_handent, ad_org);
+	bi::setorigin (Ent (ad_handent), ad_org);
 	// ad_handent.angles_y = rint(random()*359);
 	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
 	QSETF(ad_handent, fld::angles_y, 588645, F(OFS_RETURN));
@@ -1070,11 +1058,11 @@ void ad_wraith_debuff (glm::vec3 ad_orgofs, float ad_dbframe)
 		// sound (self, ad_CHAN_WEAPON, "wraith/attack1.wav", 1, ad_ATTN_NORM);
 		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69619, "wraith/attack1.wav"), 1.0f, G->TRUE_);
 		// setorigin(self.ad_attachment3, self.origin);
-		QBUILTIN(qb::setorigin, self->ad_attachment3.bits (), self->origin);
+		bi::setorigin (self->ad_attachment3, self->origin);
 		// setmodel(self.ad_attachment3, self.ad_attachment3.mdl);
-		QBUILTIN(qb::setmodel, self->ad_attachment3.bits (), E(self->ad_attachment3)->mdl.bits ());
+		bi::setmodel (self->ad_attachment3, E(self->ad_attachment3)->mdl);
 		// setsize (self.ad_attachment3, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_attachment3.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment3, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment3.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment3).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment3.solid = ad_SOLID_NOT;
@@ -1099,7 +1087,7 @@ void ad_wraith_debuff (glm::vec3 ad_orgofs, float ad_dbframe)
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_wraith_debuffball(self.ad_attachment, ad_orgofs, v_right, ad_dbframe);
 	qc::ad_wraith_debuffball(QI(self->ad_attachment.bits ()), ad_orgofs, G->v_right, ad_dbframe);
 	// ad_wraith_debuffball(self.ad_attachment2, ad_orgofs, -v_right, ad_dbframe);
@@ -1291,11 +1279,11 @@ void ad_wraith_nailball (glm::vec3 ad_orgofs, float ad_nbframe)
 		// self.ad_attachment.state = ad_STATE_ON;
 		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), E(self->ad_attachment)->mdl.bits ());
+		bi::setmodel (self->ad_attachment, E(self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -1318,12 +1306,12 @@ void ad_wraith_nailball (glm::vec3 ad_orgofs, float ad_nbframe)
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_orgofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_orgofs);
 	// setorigin(self.ad_attachment, ad_org);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), ad_org);
+	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles_y = rint(random()*359);
 	t0 = self->ad_attachment.bits ();
 	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
@@ -1350,7 +1338,7 @@ void ad_wraith_firenails (glm::vec3 ad_boneofs)
 	// self.ad_attack_speed = ad_SPEED_WRAITHBONE + (ad_skill * ad_SPEED_WBONESKILL);
 	self.set (&qfields::ad_attack_speed, G->GH_HOLD_SPEED_ + (G->ad_skill * G->VR_SHOVE_MINSPEED_));
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_boneofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_boneofs);
@@ -1583,11 +1571,11 @@ void ad_Setup_WraithEgg (glm::vec3 ad_eggofs, float ad_eggframe)
 		// self.ad_attachment.state = ad_STATE_ON;
 		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), E(self->ad_attachment)->mdl.bits ());
+		bi::setmodel (self->ad_attachment, E(self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -1606,12 +1594,12 @@ void ad_Setup_WraithEgg (glm::vec3 ad_eggofs, float ad_eggframe)
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_eggofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_eggofs);
 	// setorigin(self.ad_attachment, ad_org);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), ad_org);
+	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = ad_eggframe;
@@ -1794,7 +1782,7 @@ void ad_wraith_magic ()
 	if (t0 && t1)
 	{
 		// ad_miniondef = find(world,classname,"monster_wraithminion");
-		ad_miniondef = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57130, "monster_wraithminion"));
+		ad_miniondef = bi::find (G->world, fld::classname, QSTRS(57130, "monster_wraithminion")).ofs ();
 		// if (ad_miniondef.ad_classtype == ad_CT_CACHESPIDER) ad_setup_minionsupport();
 		if (E(ad_miniondef)->ad_classtype == G->ad_CT_CACHESPIDER)
 		{
@@ -1804,7 +1792,7 @@ void ad_wraith_magic ()
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(69679, "........ Cannot find spider template!\n"));
+			bi::dprint (QSTRS(69679, "........ Cannot find spider template!\n"));
 			// self.spawnflags = self.spawnflags - ad_MON_WRAITH_SPIDERS;
 			self.set (&qfields::spawnflags, self->spawnflags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// self.ad_poisonous = ad_FALSE;
@@ -1821,7 +1809,7 @@ void ad_wraith_magic ()
 	if (t0 && t1)
 	{
 		// ad_miniondef = find(world,classname,"monster_wraithminion2");
-		ad_miniondef = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57131, "monster_wraithminion2"));
+		ad_miniondef = bi::find (G->world, fld::classname, QSTRS(57131, "monster_wraithminion2")).ofs ();
 		// if (ad_miniondef.ad_classtype == ad_CT_CACHESCORPION) ad_setup_minionsupport();
 		if (E(ad_miniondef)->ad_classtype == G->ad_CT_CACHESCORPION)
 		{
@@ -1831,7 +1819,7 @@ void ad_wraith_magic ()
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(69680, "........ Cannot find scorpion template!\n"));
+			bi::dprint (QSTRS(69680, "........ Cannot find scorpion template!\n"));
 			// self.spawnflags = self.spawnflags - ad_MON_WRAITH_SCORPIONS;
 			t1 = QF(QCPP_ADDRESS(G->self, fld::spawnflags, 589174));
 			QCPP_STOREP(QI(t1), QI(self->spawnflags - G->VR_ATT_DAGGER_));
@@ -2204,8 +2192,8 @@ void ad_wraith_death15 ()
 	if (G->ad_ext_dppart != 0.0f)
 	{
 		// pointparticles(particleeffectnum(ad_DPP_WRAITHEXPLODE), self.origin, '0 0 0', 1);
-		QBUILTIN(qb::particleeffectnum, G->ad_DPP_WRAITHEXPLODE);
-		QBUILTIN(qb::pointparticles, F(OFS_RETURN), E(G->self)->origin, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
+		bi::particleeffectnum (Str (G->ad_DPP_WRAITHEXPLODE));
+		bi::pointparticles (F(OFS_RETURN), E(G->self)->origin, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 		// else {
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	}
@@ -2282,27 +2270,27 @@ void ad_monster_wraith ()
 	// self.ad_gib3mdl = "progs/gib_wraith3.mdl"; // stump?
 	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(69686, "progs/gib_wraith3.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_weaponglow);  // Glowing halo effect
-	QBUILTIN(qb::precache_model, self->ad_weaponglow.bits ());
+	bi::precache_model (self->ad_weaponglow);
 	// precache_model (ad_MODEL_PROJ_WTRAIL);  // Hitscan blood bolt
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_WTRAIL);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_WTRAIL));
 	// precache_model (ad_MODEL_PROJ_WBALL);  // ball growing 8 frames
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_WBALL);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_WBALL));
 	// precache_model (ad_MODEL_PROJ_WEGG);  // ball turned into egg
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_WEGG);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_WEGG));
 	// precache_model (ad_MODEL_PROJ_WSHELL);  // Gibs from Egg
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_WSHELL);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_WSHELL));
 	// precache_model (ad_MODEL_PROJ_WBONE);  // Bone nails (fire/scorpion)
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_WBONE);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_WBONE));
 	// precache_model (ad_MODEL_PROJ_WPOISON); // Poison nails (spider)
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_WPOISON);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_WPOISON));
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// self.ad_idle_sound = "wraith/idle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69687, "wraith/idle1.wav")));
 	// self.ad_idle_sound2 = "wraith/idle2.wav";
@@ -2310,33 +2298,33 @@ void ad_monster_wraith ()
 	// self.ad_idle_soundcom = "wraith/idle3.wav";
 	self.set (&qfields::ad_idle_soundcom, game::Str (QSTR(69689, "wraith/idle3.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// precache_sound (self.ad_idle_soundcom);
-	QBUILTIN(qb::precache_sound, self->ad_idle_soundcom.bits ());
+	bi::precache_sound (self->ad_idle_soundcom);
 	// precache_sound ("wraith/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69681, "wraith/death1.wav"));
+	bi::precache_sound (QSTRS(69681, "wraith/death1.wav"));
 	// self.ad_pain_sound = "wraith/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69690, "wraith/pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound ("wraith/attack1.wav"); // HITSCAN bolt
-	QBUILTIN(qb::precache_sound, QSTR(69619, "wraith/attack1.wav"));
+	bi::precache_sound (QSTRS(69619, "wraith/attack1.wav"));
 	// precache_sound ("drole/r_explode.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67647, "drole/r_explode.wav"));
+	bi::precache_sound (QSTRS(67647, "drole/r_explode.wav"));
 	// precache_model (ad_SBURST_FLAME);   // Flames
-	QBUILTIN(qb::precache_model, G->ad_SBURST_FLAME);
+	bi::precache_model (Str (G->ad_SBURST_FLAME));
 	// precache_sound ("wraith/attack2.wav"); // Nail/Bones
-	QBUILTIN(qb::precache_sound, QSTR(69647, "wraith/attack2.wav"));
+	bi::precache_sound (QSTRS(69647, "wraith/attack2.wav"));
 	// precache_sound ("wraith/attack3.wav"); // Minions
-	QBUILTIN(qb::precache_sound, QSTR(69672, "wraith/attack3.wav"));
+	bi::precache_sound (QSTRS(69672, "wraith/attack3.wav"));
 	// precache_sound ("wraith/bounce.wav"); // Egg bounce
-	QBUILTIN(qb::precache_sound, QSTR(67663, "wraith/bounce.wav"));
+	bi::precache_sound (QSTRS(67663, "wraith/bounce.wav"));
 	// self.ad_sight_sound = "wraith/sight1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69691, "wraith/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement

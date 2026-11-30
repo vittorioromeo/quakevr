@@ -30,15 +30,6 @@ constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
-constexpr int fileexists = 301;
-constexpr int remove = 14;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -170,6 +161,7 @@ constexpr int monster_super_shambler = 8924;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -198,10 +190,10 @@ float MG3_SuperShambler_Available ()
 	const FnFrame frame (fnum::MG3_SuperShambler_Available);
 	float t0;
 	// return fileexists("owned/mg3/progs/shambler_blood.mdl") && fileexists("owned/mg3/progs/rogue/plasma.mdl");
-	t0 = QBUILTINF(qb::fileexists, QSTR(56464, "owned/mg3/progs/shambler_blood.mdl"));
+	t0 = bi::fileexists (QSTRS(56464, "owned/mg3/progs/shambler_blood.mdl"));
 	if (t0 != 0.0f)
 	{
-		QBUILTIN(qb::fileexists, QSTR(63097, "owned/mg3/progs/rogue/plasma.mdl"));
+		bi::fileexists (QSTRS(63097, "owned/mg3/progs/rogue/plasma.mdl"));
 	}
 	return t0 && F(OFS_RETURN);
 }
@@ -255,7 +247,7 @@ void supsham_removechild ()
 	if (QF(t0) && QF(t1))
 	{
 		// remove(self.supsham_child);
-		QBUILTIN(qb::remove, self->supsham_child.bits ());
+		bi::remove (self->supsham_child);
 	}
 	// self.supsham_child = world;
 	self.set (&qfields::supsham_child, G->world);
@@ -319,7 +311,7 @@ void supsham_plasma (glm::vec3 org, glm::vec3 vec, float speed, float up)
 	// m.classname = "knightspike";
 	Ent (m).set (&qfields::classname, game::Str (QSTR(55222, "knightspike")));
 	// setmodel(m, "owned/mg3/progs/rogue/plasma.mdl");
-	QBUILTIN(qb::setmodel, m, QSTR(63097, "owned/mg3/progs/rogue/plasma.mdl"));
+	bi::setmodel (Ent (m), QSTRS(63097, "owned/mg3/progs/rogue/plasma.mdl"));
 	// m.avelocity = '300 300 300';
 	Ent (m).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// m.avelocity_x = m.avelocity_x * crandom();
@@ -337,7 +329,7 @@ void supsham_plasma (glm::vec3 org, glm::vec3 vec, float speed, float up)
 	// m.movetype = MOVETYPE_TOSS;
 	Ent (m).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setsize(m, VEC_ORIGIN, VEC_ORIGIN);
-	QBUILTIN(qb::setsize, m, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (m), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// m.velocity = vec * speed;
 	Ent (m).set (&qfields::velocity, vec * speed);
 	// m.velocity_z = up + supsham_z_offset();
@@ -377,11 +369,11 @@ void supsham_blast1 (glm::vec3 posOffset)
 		if (!(a <= 5.0f)) break;
 		// vector offang = vectoangles(VR_AI_Origin(self.enemy) - self.origin);
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-		offang = QBUILTINV(qb::vectoangles, QV(OFS_RETURN) - self->origin);
+		offang = bi::vectoangles (QV(OFS_RETURN) - self->origin);
 		// offang_y = offang_y + a * 5;
 		offang.y = offang.y + (a * 5.0f);
 		// makevectors(offang);
-		QBUILTIN(qb::makevectors, offang);
+		bi::makevectors (offang);
 		// vector org = self.origin + self.mins + self.size * 0.5 + v_forward * 20 + posOffset;
 		v0 = self->origin + self->mins;
 		v0 = v0 + (self->size * 0.5f);
@@ -442,7 +434,7 @@ void supsham_blast2 (glm::vec3 posOffset)
 			if (!(y < 2.0f)) break;
 			// vector offang = vectoangles(VR_AI_Origin(self.enemy) - self.origin);
 			QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-			offang = QBUILTINV(qb::vectoangles, QV(OFS_RETURN) - self->origin);
+			offang = bi::vectoangles (QV(OFS_RETURN) - self->origin);
 			// offang_y = offang_y + x * (12 + crandom() * 4);
 			t0 = QI(qc::crandom() * 4.0f);
 			offang.y = offang.y + (x * (12.0f + QF(t0)));
@@ -450,7 +442,7 @@ void supsham_blast2 (glm::vec3 posOffset)
 			t0 = QI(qc::crandom() * 4.0f);
 			offang.x = offang.x + (y * (12.0f + QF(t0)));
 			// makevectors(offang);
-			QBUILTIN(qb::makevectors, offang);
+			bi::makevectors (offang);
 			// vector org = self.origin + self.mins + self.size * 0.5 + v_forward * 20 + posOffset;
 			v0 = self->origin + self->mins;
 			v0 = v0 + (self->size * 0.5f);
@@ -1111,7 +1103,7 @@ void SupShamClaw (float side)
 	if (side != 0.0f)
 	{
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// SpawnMeatSpray(self.origin + v_forward * 16, side * v_right);
 		v0 = E(G->self)->origin + (G->v_forward * 16.0f);
 		qc::SpawnMeatSpray(v0, side * G->v_right);
@@ -1202,7 +1194,7 @@ void supsham_swingl7 ()
 	// void() supsham_swingl7 = [$swingl7, supsham_swingl8]
 	QCPP_STATE(62.0f, G->supsham_swingl8);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// supsham_blast2(v_right * 16 + '0 0 32');
 	qc::supsham_blast2((G->v_right * 16.0f) + glm::vec3(0.0f, 0.0f, 32.0f));
 	// ai_charge(5);
@@ -1235,7 +1227,7 @@ void supsham_swingl9 ()
 	// ai_charge(8);
 	qc::ai_charge(8.0f);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// if(supsham_attack_check())
 	t0 = qc::supsham_attack_check() != 0.0f;
 	if (QI(t0))
@@ -1338,7 +1330,7 @@ void supsham_swingr7 ()
 	// void() supsham_swingr7 = [$swingr7, supsham_swingr8]
 	QCPP_STATE(53.0f, G->supsham_swingr8);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// supsham_blast2(v_right * -16 + '0 0 32');
 	qc::supsham_blast2((G->v_right * -16.0f) + glm::vec3(0.0f, 0.0f, 32.0f));
 	// ai_charge(6);
@@ -1373,7 +1365,7 @@ void supsham_swingr9 ()
 	// ai_charge(10);
 	qc::ai_charge(10.0f);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// if(supsham_attack_check())
 	t0 = qc::supsham_attack_check() != 0.0f;
 	if (QI(t0))
@@ -1441,7 +1433,7 @@ void supsham_melee ()
 	if (t0 || t1)
 	{
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// float chance = v_right * normalize(vec);
 		QSETV(OFS_RETURN, qbi::normalize(vec));
 		chance = qdot(G->v_right, QV(OFS_RETURN));
@@ -1529,7 +1521,7 @@ void supsham_makechild (float xLife)
 	// supsham_removechild();
 	qc::supsham_removechild();
 	// entity o = spawn();
-	o = QBUILTINI(qb::spawn);
+	o = bi::spawn ().ofs ();
 	// self.supsham_child = o;
 	self.set (&qfields::supsham_child, Ent (o));
 	// o.owner = self;
@@ -1537,9 +1529,9 @@ void supsham_makechild (float xLife)
 	// o.classname = "lightning_child";
 	Ent (o).set (&qfields::classname, game::Str (QSTR(63098, "lightning_child")));
 	// setmodel(o, "progs/s_light.mdl");
-	QBUILTIN(qb::setmodel, o, QSTR(55594, "progs/s_light.mdl"));
+	bi::setmodel (Ent (o), QSTRS(55594, "progs/s_light.mdl"));
 	// setorigin(o, self.origin);
-	QBUILTIN(qb::setorigin, o, self->origin);
+	bi::setorigin (Ent (o), self->origin);
 	// o.angles = self.angles;
 	Ent (o).set (&qfields::angles, self->angles);
 	// o.nextthink = time + xLife;
@@ -1942,7 +1934,7 @@ void supsham_cleanup ()
 	int t1 = I(86383); // (read before written on a path: the VM's slot)
 	int f, t0;
 	// entity f = find(world, classname, "monster_super_shambler");
-	f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53773, "monster_super_shambler"));
+	f = bi::find (G->world, fld::classname, QSTRS(53773, "monster_super_shambler")).ofs ();
 	// while(f)
 	for (;;)
 	{
@@ -1968,7 +1960,7 @@ void supsham_cleanup ()
 			QCPP_STOREP(t1, QI(G->time + 0.100000001f));
 		}
 		// f = find(f, classname, "monster_super_shambler");
-		f = QBUILTINI(qb::find, f, fld::classname, QSTR(53773, "monster_super_shambler"));
+		f = bi::find (Ent (f), fld::classname, QSTRS(53773, "monster_super_shambler")).ofs ();
 	}
 	// }
 	// };
@@ -2191,7 +2183,7 @@ void monster_super_shambler ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2230,9 +2222,9 @@ void monster_super_shambler ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "owned/mg3/progs/shambler_blood.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56464, "owned/mg3/progs/shambler_blood.mdl"));
+	bi::setmodel (G->self, QSTRS(56464, "owned/mg3/progs/shambler_blood.mdl"));
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };

@@ -1027,9 +1027,12 @@ double Host_GetFrameInterval (void)
 			maxfps = CLAMP (10.f, host_maxfps.value, 1000.f);
 		}
 
+		if (VR_ReflexPaces (1.0 / maxfps)) // QVR: NVIDIA Reflex's sleep mode limits the frames itself (vr/vr_reflex.cpp)
+			return 0.0;
 		return 1.0 / maxfps;
 	}
 
+	VR_ReflexPaces (0.0); // QVR: (no cap: Reflex's sleep mode none either)
 	return 0.0;
 }
 
@@ -1609,6 +1612,8 @@ void _Host_Frame (double time)
 // run async procs
 	VR_TRACY_DETAIL (1, "frame: async drain", AsyncQueue_Drain (&async_queue)); // QVR: (profiling builds: a zone)
 
+	VR_ReflexFrameBegin (); // QVR: NVIDIA Reflex's sleep and the simulation's start (vr/vr_reflex.cpp)
+
 // get new key events
 	VR_ProfileBegin ("input"); // QVR: profile
 	Key_UpdateForDest ();
@@ -1617,6 +1622,7 @@ void _Host_Frame (double time)
 
 // allow mice or other external controllers to add commands
 	IN_Commands ();
+	VR_ReflexMark (6); // QVR: Reflex: the input sample
 	VR_ProfileEnd (); // QVR
 	VR_BeginFrame (); // QVR
 	if (shaderwait) // QVR: the queued shaders: the loading panel's frame alone until done, then this frame's time after all
@@ -1742,6 +1748,8 @@ void _Host_Frame (double time)
 	S_MixKick (false); // QVR: the frame's sounds started: their mix on the thread pool while the screen updates (R_RenderScene's
 	              // S_ExtraUpdate was it); S_Update joins it, as does any sound call before (snd_mixstats lists them)
 	VR_ProfileBegin ("screen"); // QVR: profile
+	VR_ReflexMark (1); // QVR: Reflex: the simulation's end
+	VR_ReflexMark (2); // QVR: ... the render submission's start (its end and the present's: VR_ReflexPresent)
 	SCR_UpdateScreen ();
 	VR_Rig2Restore (); // QVR: live grunts drawn on the authored rig given their own models back once drawn (vr/vr_rig2.cpp)
 	VR_ProfileEnd (); // QVR

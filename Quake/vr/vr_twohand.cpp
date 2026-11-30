@@ -86,7 +86,7 @@
 #include "vr_axestick.hpp"
 #include "vr_weapons.hpp"
 #include "vr_seat.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_weapon_ids.h"
 
 #include "Zancle/Math/Abs.hpp"

@@ -17,8 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -35,6 +33,7 @@ constexpr int VR_RN_LaserDamage = 790;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -285,7 +284,7 @@ void ArrayGet_VR_RN (float __indexg)
 			QCPP_RETURNG(g::VR_RN_ + 47); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::VR_RN_ + 47); return;
 }
 

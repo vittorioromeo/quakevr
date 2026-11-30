@@ -19,12 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int pow = 59;
-constexpr int monstergroupget = 165;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int canragdoll = 159;
-constexpr int ragdollcanstagger = 163;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -38,6 +32,7 @@ constexpr int VR_HitStagger_Throw = 9372;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -108,11 +103,11 @@ float VR_HitStagger_Chance (int e, float xImpact, float xDamage)
 	if ((full > G->IID_LAVA_NAILGUN_) && (resist > 0.0f))
 	{
 		// p = p * pow(VR_HST_HEALTH_REF / full, resist);
-		p = p * QBUILTINF(qb::pow, G->IID_LAVA_NAILGUN_ / full, resist);
+		p = p * bi::pow (G->IID_LAVA_NAILGUN_ / full, resist);
 	}
 	// return p * max(0, cvar_hget(cvarh_vr_hit_stagger_chance)) * max(0, monstergroupget(e, MGP_STAGGER)) * VR_Poise_Factor(e);
 	t0 = p * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hit_stagger_chance));
-	QBUILTIN(qb::monstergroupget, e, G->IID_HORN_OF_CONJURING_);
+	bi::monstergroupget (Ent (e), G->IID_HORN_OF_CONJURING_);
 	t0 = t0 * qbi::max_(0.0f, F(OFS_RETURN));
 	t0 = t0 * qc::VR_Poise_Factor(e);
 	return t0;
@@ -219,7 +214,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 		if (loud && (chance > 0.0f))
 		{
 			// e.classname, xWhat, xImpact, xDamage, chance, roll));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63795, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), E(e)->classname.bits (), xWhat, xImpact, xDamage, chance, roll));
+			bi::dprint (bi::sprintf (QSTRS(63795, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), E(e)->classname.bits (), xWhat, xImpact, xDamage, chance, roll));
 		}
 		// return 0;
 		return 0.0f;
@@ -250,7 +245,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	push = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hit_stagger_push));
 	// float bashPush = cvar_hget(cvarh_vr_bash_push) * push * max(0, monstergroupget(e, MGP_PUSH)); // (its group's push)
 	t0 = qbi::cvar_hget(G->cvarh_vr_bash_push) * push;
-	QBUILTIN(qb::monstergroupget, e, G->IID_EMPATHY_SHIELDS_);
+	bi::monstergroupget (Ent (e), G->IID_EMPATHY_SHIELDS_);
 	bashPush = t0 * qbi::max_(0.0f, F(OFS_RETURN));
 	// VR_Push(e, xDir, 520 * bashPush, 140 * bashPush);
 	qc::VR_Push(e, xDir, 520.0f * bashPush, 140.0f * bashPush);
@@ -265,18 +260,18 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	t0 = t0 && QF(t1);
 	if (QI(t0))
 	{
-		QBUILTIN(qb::canragdoll, e);
+		bi::canragdoll (Ent (e));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
 		// ragdollcanstagger(e))
-		QBUILTIN(qb::ragdollcanstagger, e);
+		bi::ragdollcanstagger (Ent (e));
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// float kd = monstergroupget(e, MGP_SHOVE) * VR_Poise_Factor(e) * max(0, cvar_hget(cvarh_vr_knockdown_chance)) *
-		QBUILTIN(qb::monstergroupget, e, G->IID_WETSUIT_);
+		bi::monstergroupget (Ent (e), G->IID_WETSUIT_);
 		t0 = F(OFS_RETURN);
 		t0 = t0 * qc::VR_Poise_Factor(e);
 		t0 = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_knockdown_chance));
@@ -295,9 +290,9 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 			if (loud != 0.0f)
 			{
 				// xWhat, xImpact, xDamage, chance, roll));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63796, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), E(e)->classname.bits (), xWhat, xImpact, xDamage, chance, roll));
+				bi::dprint (bi::sprintf (QSTRS(63796, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), E(e)->classname.bits (), xWhat, xImpact, xDamage, chance, roll));
 				// dprint(sprintf(": staggers, push %.2f, balance %.2f\n", bashPush, balance));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63797, ": staggers, push %.2f, balance %.2f\n"), bashPush, balance));
+				bi::dprint (bi::sprintf (QSTRS(63797, ": staggers, push %.2f, balance %.2f\n"), bashPush, balance));
 			}
 			// return 1;
 			return 1.0f;
@@ -348,7 +343,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	if (loud != 0.0f)
 	{
 		// e.classname, xWhat, xImpact, xDamage, chance, roll, bashPush));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63798, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), E(e)->classname.bits (), xWhat, xImpact, xDamage, chance, roll, bashPush));
+		bi::dprint (bi::sprintf (QSTRS(63798, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), E(e)->classname.bits (), xWhat, xImpact, xDamage, chance, roll, bashPush));
 	}
 	// return 2;
 	return 2.0f;
@@ -397,7 +392,7 @@ float VR_HitStagger_Throw (int e, int xBy, glm::vec3 xDir, float xMass, float xS
 	// vr_hst_impact = TRUE; // (its momentum, whoever moved it: a hand's throw, a drop, a blast; DYNAMIC_SPAWNS.md)
 	G->vr_hst_impact = G->TRUE_;
 	// float r = VR_HitStagger_Try(e, xBy, xDir, impact, xDamage, sprintf("a throw (%.1f kg, %.0f kg m/s)", xMass, momentum));
-	QBUILTIN(qb::sprintf, QSTR(63800, "a throw (%.1f kg, %.0f kg m/s)"), xMass, momentum);
+	bi::sprintf (QSTRS(63800, "a throw (%.1f kg, %.0f kg m/s)"), xMass, momentum);
 	r = qc::VR_HitStagger_Try(e, xBy, xDir, impact, xDamage, QI(F(OFS_RETURN)));
 	// vr_hst_impact = FALSE;
 	G->vr_hst_impact = G->cVR_OffHand;

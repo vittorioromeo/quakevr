@@ -2,6 +2,7 @@
 // fire at their weapon's own standing rate times vr_agrunt_ragfire_rate (docs/vr-port/RAGFIRE.md, "Rate").
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "gview/vr_armedgrunt_ragrate_test.h"
@@ -21,10 +22,9 @@ constexpr int enemy = 75;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int cvar_set = 49;
-constexpr int ragdollshovetopple = 161;
 } // namespace qb
+namespace bi = game::bi;
+using game::Str;
 
 constexpr int kCases = 2;
 constexpr int kMaxShots = 16;
@@ -50,7 +50,7 @@ void SetCvar (qcvm_t *vm, const char *name, float v)
 {
 	char *val = rr.msgs[rr.msg++ % kMsgs]; // (PR_SetEngineString keeps the pointer: a ring of buffers)
 	snprintf (val, sizeof rr.msgs[0], "%g", v);
-	QBUILTIN (qb::cvar_set, PR_SetEngineString (name), PR_SetEngineString (val));
+	bi::cvar_set (Str (PR_SetEngineString (name)), Str (PR_SetEngineString (val)));
 }
 } // namespace
 
@@ -102,9 +102,9 @@ void VR_AGRR_Frame ()
 	{
 		if (!E (g_)->takedamage || G->time < rr.t0 + 0.3f)
 			return; // (its arms posed and sent first)
-		QBUILTIN (qb::makevectors, glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f));
+		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f));
 		qc::VR_Knockdown_Start (g_.ofs ());
-		QBUILTIN (qb::ragdollshovetopple, g_, G->v_forward, 1.0f, 0.0f, 40.0f);
+		bi::ragdollshovetopple (g_, G->v_forward, 1.0f, 0.0f, 40.0f);
 		QSETI (g_, fld::enemy, 4, p);
 		QSETF (p, fld::flags, 5, (float)((int)E (p)->flags & ~64));
 		rr.seen = G->vr_ag_rf_fired;

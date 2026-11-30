@@ -23,16 +23,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int traceline = 15;
-constexpr int cvar_set = 49;
-constexpr int localcmd = 39;
-constexpr int find = 17;
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int vectoyaw = 12;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -42,6 +32,7 @@ constexpr int VR_ShockArcs_TestFrame = 4028;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -67,7 +58,7 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 		// vector dir = VR_WZ_Dir(yaw);
 		dir = qc::VR_WZ_Dir(yaw);
 		// traceline(xEye, xEye - dir * VR_SA_BEHIND, TRUE, world);
-		QBUILTIN(qb::traceline, xEye, xEye - (dir * G->VR_SA_BEHIND_), G->TRUE_, G->world);
+		bi::traceline (xEye, xEye - (dir * G->VR_SA_BEHIND_), G->TRUE_, G->world);
 		// if(trace_fraction != 1)
 		if (G->trace_fraction != 1.0f)
 		{
@@ -76,7 +67,7 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 		}
 		else
 		{
-			QBUILTIN(qb::traceline, xEye, xEye + (dir * 384.0f), G->TRUE_, G->world);
+			bi::traceline (xEye, xEye + (dir * 384.0f), G->TRUE_, G->world);
 			// if(trace_fraction > best)
 			if (G->trace_fraction > best)
 			{
@@ -107,7 +98,7 @@ void VR_ShockArcs_TestFrame ()
 	if (ask != 0.0f)
 	{
 		// cvar_set("vr_shockarcs_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(53088, "vr_shockarcs_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(53088, "vr_shockarcs_test"), QSTRS(53525, "0"));
 		// vr_sa_pitch = 0;
 		G->vr_sa_pitch = 0.0f;
 		// vr_sa_swing = 0;
@@ -128,7 +119,7 @@ void VR_ShockArcs_TestFrame ()
 		if (ask == 3.0f)
 		{
 			// localcmd("tune vr_flat_crouch_drop 8\n+flatcrouch\n");
-			QBUILTIN(qb::localcmd, QSTR(58725, "tune vr_flat_crouch_drop 8\n+flatcrouch\n"));
+			bi::localcmd (QSTRS(58725, "tune vr_flat_crouch_drop 8\n+flatcrouch\n"));
 		}
 		// if(ask == 4)
 		if (ask == 4.0f)
@@ -143,7 +134,7 @@ void VR_ShockArcs_TestFrame ()
 		// vr_sa_caster = world;
 		G->vr_sa_caster = G->world;
 		// entity who = VR_Player();
-		who = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		who = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 		// vr_sa_yaw = who == world ? 0 : VR_SA_FindYaw(who.origin + who.view_ofs);
 		if (who == G->world.ofs ())
 		{
@@ -155,7 +146,7 @@ void VR_ShockArcs_TestFrame ()
 		}
 		G->vr_sa_yaw = ternary;
 		// bprint(sprintf("shockarcs: case %g: looking along yaw %g, %g down\n", ask, vr_sa_yaw, vr_sa_pitch));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58726, "shockarcs: case %g: looking along yaw %g, %g down\n"), ask, G->vr_sa_yaw, G->vr_sa_pitch));
+		bi::bprint (bi::sprintf (QSTRS(58726, "shockarcs: case %g: looking along yaw %g, %g down\n"), ask, G->vr_sa_yaw, G->vr_sa_pitch));
 	}
 	// if(!vr_sa_case)
 	if (!QI(G->vr_sa_case))
@@ -164,7 +155,7 @@ void VR_ShockArcs_TestFrame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -201,13 +192,13 @@ void VR_ShockArcs_TestFrame ()
 	if (G->vr_sa_frame == G->VR_ATT_DAGGER_)
 	{
 		// localcmd("impulse 9\n");
-		QBUILTIN(qb::localcmd, QSTR(58714, "impulse 9\n"));
+		bi::localcmd (QSTRS(58714, "impulse 9\n"));
 		// else if(vr_sa_frame == VR_SA_FRAME_HAND)
 	}
 	else if (G->vr_sa_frame == G->FL_CLIENT_)
 	{
 		// localcmd("impulse 161\n");
-		QBUILTIN(qb::localcmd, QSTR(58716, "impulse 161\n"));
+		bi::localcmd (QSTRS(58716, "impulse 161\n"));
 	}
 	// if(since >= 0 && since < VR_SA_BOLTS * VR_SA_BOLT_EVERY && since == floor(since / VR_SA_BOLT_EVERY) * VR_SA_BOLT_EVERY)
 	t1 = QI(since < 21.0f);
@@ -222,7 +213,7 @@ void VR_ShockArcs_TestFrame ()
 		if (G->vr_sa_caster == G->world)
 		{
 			// vr_sa_caster = spawn();
-			G->vr_sa_caster = Ent (QBUILTINI(qb::spawn));
+			G->vr_sa_caster = Ent (bi::spawn ().ofs ());
 			// vr_sa_caster.classname = "monster_shambler";
 			Ent (G->vr_sa_caster).set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
 			// vr_sa_caster.flags = FL_MONSTER;
@@ -232,12 +223,12 @@ void VR_ShockArcs_TestFrame ()
 			// setorigin(vr_sa_caster, p.origin - VR_WZ_Dir(vr_sa_yaw) * VR_SA_BEHIND);
 			v0 = E(p)->origin;
 			QSETV(OFS_RETURN, qc::VR_WZ_Dir(G->vr_sa_yaw));
-			QBUILTIN(qb::setorigin, G->vr_sa_caster, v0 - (QV(OFS_RETURN) * G->VR_SA_BEHIND_));
+			bi::setorigin (G->vr_sa_caster, v0 - (QV(OFS_RETURN) * G->VR_SA_BEHIND_));
 			// vr_sa_caster.enemy = p;
 			Ent (G->vr_sa_caster).set (&qfields::enemy, Ent (p));
 		}
 		// vr_sa_caster.angles_y = vectoyaw(p.origin - vr_sa_caster.origin);
-		QBUILTIN(qb::vectoyaw, E(p)->origin - E(G->vr_sa_caster)->origin);
+		bi::vectoyaw (E(p)->origin - E(G->vr_sa_caster)->origin);
 		QSETF(G->vr_sa_caster, fld::angles_y, 272803, F(OFS_RETURN));
 		// vr_sa_caster.ideal_yaw = vr_sa_caster.angles_y;
 		Ent (G->vr_sa_caster).set (&qfields::ideal_yaw, E(G->vr_sa_caster)->angles.y);
@@ -265,7 +256,7 @@ void VR_ShockArcs_TestFrame ()
 	if (t0 && QF(t1))
 	{
 		// localcmd("screenshot\nvr_shock_self_info\n");
-		QBUILTIN(qb::localcmd, QSTR(58727, "screenshot\nvr_shock_self_info\n"));
+		bi::localcmd (QSTRS(58727, "screenshot\nvr_shock_self_info\n"));
 		// };
 		return;
 	}
@@ -273,17 +264,17 @@ void VR_ShockArcs_TestFrame ()
 	if (since == (lastShot + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
 	{
 		// localcmd("-flatcrouch\n");
-		QBUILTIN(qb::localcmd, QSTR(58728, "-flatcrouch\n"));
+		bi::localcmd (QSTRS(58728, "-flatcrouch\n"));
 		// bprint(sprintf("shockarcs: %g: crouched %g, pitch %g: the screenshot's taken\n", vr_sa_case, VR_Stealth_CrouchShare(p), look_x));
 		F(OFS_RETURN) = qc::VR_Stealth_CrouchShare(p);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58729, "shockarcs: %g: crouched %g, pitch %g: the screenshot's taken..."), G->vr_sa_case, F(OFS_RETURN), look.x));
+		bi::bprint (bi::sprintf (QSTRS(58729, "shockarcs: %g: crouched %g, pitch %g: the screenshot's taken..."), G->vr_sa_case, F(OFS_RETURN), look.x));
 		// vr_sa_case = 0;
 		G->vr_sa_case = 0.0f;
 		// if(vr_sa_caster != world)
 		if (G->vr_sa_caster != G->world)
 		{
 			// remove(vr_sa_caster);
-			QBUILTIN(qb::remove, G->vr_sa_caster);
+			bi::remove (G->vr_sa_caster);
 			// vr_sa_caster = world;
 			G->vr_sa_caster = G->world;
 		}

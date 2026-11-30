@@ -27,14 +27,6 @@ constexpr int punchangle_x = 25;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int pointcontents = 36;
-constexpr int remove = 14;
-constexpr int WriteVec3 = 273;
-constexpr int atan2 = 64;
-constexpr int makevectors = 2;
-constexpr int particle2 = 67;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -58,6 +50,7 @@ constexpr int weapon_nailpistol = 3589;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -135,7 +128,7 @@ void VR_NailPistol_Rack (int e, float xHand)
 	{
 		// VR_Reload_ModeOf(WID_NAILPISTOL)));
 		F(OFS_RETURN) = qc::VR_Reload_ModeOf(29.0f);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58140, "nailpistol: re-racked, hand %g (%s), reload mode %g\n"), xHand, E(e)->classname.bits (), F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(58140, "nailpistol: re-racked, hand %g (%s), reload mode %g\n"), xHand, E(e)->classname.bits (), F(OFS_RETURN)));
 	}
 	// };
 }
@@ -288,11 +281,11 @@ void VR_NailPistol_SpikeTouch ()
 		G->vr_np_lasthitat = G->time;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
+	bi::pointcontents (E(G->self)->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SKY_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -352,7 +345,7 @@ void VR_NailPistol_SpikeTouch ()
 				ternary = QSTR(57641, "nail");
 				// other.classname, vr_proj_at, vr_proj_factor, adjDmg, other.health));
 			}
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58141, "nailpistol: %s hit %s at %v, part x%.2f: %g (health %g)\n"), ternary, E(G->other)->classname.bits (), G->vr_proj_at, G->vr_proj_factor, adjDmg, E(G->other)->health));
+			bi::dprint (bi::sprintf (QSTRS(58141, "nailpistol: %s hit %s at %v, part x%.2f: %g (health %g)\n"), ternary, E(G->other)->classname.bits (), G->vr_proj_at, G->vr_proj_factor, adjDmg, E(G->other)->health));
 		}
 		// if(adjDmg > 0 && T_Damage(other, self, self.owner, adjDmg))
 		t0 = QI(adjDmg > 0.0f);
@@ -380,12 +373,12 @@ void VR_NailPistol_SpikeTouch ()
 		// WriteByte(MSG_BROADCAST, TE_SPIKE);
 		qc::WriteByte(G->cVR_OffHand, G->cVR_OffHand);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+		bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	}
 	// VR_Proj_End();
 	qc::VR_Proj_End();
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -402,7 +395,7 @@ float VR_DegreesBetween (glm::vec3 a, glm::vec3 b)
 	// float c = a * b;
 	c = qdot(a, b);
 	// return atan2(vlen(a - b * c), c) * 57.29578;
-	t0 = QBUILTINF(qb::atan2, qbi::vlen(a - (b * c)), c) * 57.2957802f;
+	t0 = bi::atan2 (qbi::vlen(a - (b * c)), c) * 57.2957802f;
 	return t0;
 }
 
@@ -423,7 +416,7 @@ void W_FireNailPistol (float xHand)
 		return;
 	}
 	// makevectors(VRGetWeaponFireRot(xHand));
-	QBUILTIN(qb::makevectors, qc::VRGetWeaponFireRot(xHand));
+	bi::makevectors (qc::VRGetWeaponFireRot(xHand));
 	// float vol = max(0, min(4, cvar_hget(cvarh_vr_nailpistol_volume)));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_nailpistol_volume);
 	vol = qbi::max_(0.0f, qbi::min_(4.0f, F(OFS_RETURN)));
@@ -505,7 +498,7 @@ void W_FireNailPistol (float xHand)
 	// VRGunHaptic(xHand, 0.06, 160, 0.85);
 	qc::VRGunHaptic(xHand, 0.0599999987f, 160.0f, 0.850000024f);
 	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
-	QBUILTIN(qb::particle2, (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
+	bi::particle2 ((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
 	// if(self.flags & FL_CLIENT)
 	if ((float)((int)self->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -565,7 +558,7 @@ void W_FireNailPistol (float xHand)
 		v13 = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
 		// newmis.velocity, getCurrentAmmoOrClip(xHand)));
 		F(OFS_RETURN) = qc::getCurrentAmmoOrClip(xHand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58143, "nailpistol: hand %g fired from %v at %v, %g left\n"), xHand, v13, E(newmis)->velocity, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(58143, "nailpistol: hand %g fired from %v at %v, %g left\n"), xHand, v13, E(newmis)->velocity, F(OFS_RETURN)));
 		// vector fwd = VRGetWeaponFireRotFwd(xHand);
 		fwd = qc::VRGetWeaponFireRotFwd(xHand);
 		// VR_DegreesBetween(newmis.velocity, fwd), VR_DegreesBetween(dir, fwd), carried, VRGetHandVel(xHand),
@@ -573,7 +566,7 @@ void W_FireNailPistol (float xHand)
 		t10 = F(OFS_RETURN);
 		t12 = qc::VR_DegreesBetween(dir, fwd);
 		// self.velocity));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58144, "nailpistol: off the shot line %g deg (spread %g deg); carrie..."), t10, t12, carried, (self->handvel * float(xHand != G->cVR_OffHand)) + (self->offhandvel * float(xHand == G->cVR_OffHand)), self->velocity));
+		bi::dprint (bi::sprintf (QSTRS(58144, "nailpistol: off the shot line %g deg (spread %g deg); carrie..."), t10, t12, carried, (self->handvel * float(xHand != G->cVR_OffHand)) + (self->offhandvel * float(xHand == G->cVR_OffHand)), self->velocity));
 	}
 	// };
 }
@@ -594,7 +587,7 @@ void VR_NailPistol_Attack (float xHand, float, int xOutAttackFinished)
 	if (QI(t0))
 	{
 		// dprint(sprintf("nailpistol: the trigger, hand %g, re-arm %g\n", xHand, rearm));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58145, "nailpistol: the trigger, hand %g, re-arm %g\n"), xHand, rearm));
+		bi::dprint (bi::sprintf (QSTRS(58145, "nailpistol: the trigger, hand %g, re-arm %g\n"), xHand, rearm));
 	}
 	// if(rearm && !(VR_Haste_FullAuto(self) && W_CheckNoAmmo(xHand)))
 	t0 = rearm != 0.0f;
@@ -659,7 +652,7 @@ void VR_NailPistol_Attack (float xHand, float, int xOutAttackFinished)
 		if (QI(t3))
 		{
 			// dprint(sprintf("nailpistol: dry click, hand %g\n", xHand));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58146, "nailpistol: dry click, hand %g\n"), xHand));
+			bi::dprint (bi::sprintf (QSTRS(58146, "nailpistol: dry click, hand %g\n"), xHand));
 		}
 		// return;
 		return;

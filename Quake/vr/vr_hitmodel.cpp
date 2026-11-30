@@ -1,7 +1,7 @@
 // vr_hitmodel.cpp -- see vr_hitmodel.hpp.
 
 #include "q_types.h"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_tracy.h"
 #include "vr_hitmodel_internal.hpp"
 #include "glm/fwd.hpp"

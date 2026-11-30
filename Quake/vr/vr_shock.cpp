@@ -10,7 +10,7 @@
 #include "client_seat.h"
 #include "vr_hand.hpp"
 #include "vr_random.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_shock.hpp"
 #include "vr_smoulder.hpp"

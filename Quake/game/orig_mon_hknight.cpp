@@ -26,17 +26,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model2 = 51;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int precache_sound2 = 52;
-constexpr int dprint = 22;
-constexpr int vtos = 24;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -220,6 +209,8 @@ constexpr int monster_hell_knight = 5501;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -245,11 +236,11 @@ void hknight_shot (float offset)
 	{
 		ternary = self->origin;
 	}
-	offang = QBUILTINV(qb::vectoangles, v0 - ternary);
+	offang = bi::vectoangles (v0 - ternary);
 	// offang_y = offang_y + offset * 6;
 	offang.y = offang.y + (offset * 6.0f);
 	// makevectors(offang);
-	QBUILTIN(qb::makevectors, offang);
+	bi::makevectors (offang);
 	// org = vr_hk_shot_from ? vr_hk_shot_org : self.origin + self.mins + self.size*0.5 + v_forward * 20;
 	if (G->vr_hk_shot_from != 0.0f)
 	{
@@ -281,9 +272,9 @@ void hknight_shot (float offset)
 	// newmis.classname = "knightspike";
 	Ent (newmis).set (&qfields::classname, game::Str (QSTR(55222, "knightspike")));
 	// setmodel(newmis, "progs/k_spike.mdl");
-	QBUILTIN(qb::setmodel, newmis, QSTR(55560, "progs/k_spike.mdl"));
+	bi::setmodel (Ent (newmis), QSTRS(55560, "progs/k_spike.mdl"));
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
-	QBUILTIN(qb::setsize, newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (newmis), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// newmis.velocity = vec * AD_MonsterSpeed(MG3_HknightSpikeSpeed(), AD_PROJ_HKNIGHT); // QVR: 300; Dawn of the Machine's Bloody Nightmare 500; AD support: AD's for
 	F(OFS_PARM0) = qc::MG3_HknightSpikeSpeed();
 	F(OFS_PARM1) = G->TRUE_;
@@ -2477,16 +2468,16 @@ void monster_hell_knight ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model2("progs/hknight.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55472, "progs/hknight.mdl"));
+	bi::precache_model2 (QSTRS(55472, "progs/hknight.mdl"));
 	// precache_model2("progs/k_spike.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55560, "progs/k_spike.mdl"));
+	bi::precache_model2 (QSTRS(55560, "progs/k_spike.mdl"));
 	// precache_model2("progs/h_hellkn.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(53710, "progs/h_hellkn.mdl"));
+	bi::precache_model2 (QSTRS(53710, "progs/h_hellkn.mdl"));
 	// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -2496,44 +2487,44 @@ void monster_hell_knight ()
 	if (t0 && t1)
 	{
 		// precache_model(VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl"));
-		QBUILTIN(qb::precache_model, QF(qc::VR_StatueFile(QSTR(53452, "progs/statgib1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))));
+		bi::precache_model (Str (QI (QF(qc::VR_StatueFile(QSTR(53452, "progs/statgib1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))))));
 		// precache_model(VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl"));
-		QBUILTIN(qb::precache_model, QF(qc::VR_StatueFile(QSTR(53453, "progs/statgib2.mdl"), QSTR(53713, "progs/vr_rock2.mdl"))));
+		bi::precache_model (Str (QI (QF(qc::VR_StatueFile(QSTR(53453, "progs/statgib2.mdl"), QSTR(53713, "progs/vr_rock2.mdl"))))));
 		// precache_model(VR_StatueFile("progs/statgib3.mdl", "progs/vr_rock3.mdl"));
-		QBUILTIN(qb::precache_model, QF(qc::VR_StatueFile(QSTR(53454, "progs/statgib3.mdl"), QSTR(53714, "progs/vr_rock3.mdl"))));
+		bi::precache_model (Str (QI (QF(qc::VR_StatueFile(QSTR(53454, "progs/statgib3.mdl"), QSTR(53714, "progs/vr_rock3.mdl"))))));
 		// precache_sound(VR_StatueFile("statue/see.wav", "hknight/sight1.wav"));
-		QBUILTIN(qb::precache_sound, QF(qc::VR_StatueFile(QSTR(61985, "statue/see.wav"), QSTR(53639, "hknight/sight1.wav"))));
+		bi::precache_sound (Str (QI (QF(qc::VR_StatueFile(QSTR(61985, "statue/see.wav"), QSTR(53639, "hknight/sight1.wav"))))));
 		// precache_sound(VR_StatueFile("statue/idle.wav", "hknight/idle.wav"));
-		QBUILTIN(qb::precache_sound, QF(qc::VR_StatueFile(QSTR(61984, "statue/idle.wav"), QSTR(55566, "hknight/idle.wav"))));
+		bi::precache_sound (Str (QI (QF(qc::VR_StatueFile(QSTR(61984, "statue/idle.wav"), QSTR(55566, "hknight/idle.wav"))))));
 		// precache_sound(VR_StatueFile("statue/pain.wav", "hknight/pain1.wav"));
-		QBUILTIN(qb::precache_sound, QF(qc::VR_StatueFile(QSTR(61968, "statue/pain.wav"), QSTR(55563, "hknight/pain1.wav"))));
+		bi::precache_sound (Str (QI (QF(qc::VR_StatueFile(QSTR(61968, "statue/pain.wav"), QSTR(55563, "hknight/pain1.wav"))))));
 		// precache_sound(VR_StatueFile("statue/death.wav", "hknight/death1.wav"));
-		QBUILTIN(qb::precache_sound, QF(qc::VR_StatueFile(QSTR(61969, "statue/death.wav"), QSTR(55562, "hknight/death1.wav"))));
+		bi::precache_sound (Str (QI (QF(qc::VR_StatueFile(QSTR(61969, "statue/death.wav"), QSTR(55562, "hknight/death1.wav"))))));
 		// else
 		// precache_sound2("hknight/death1.wav");
 	}
 	else
 	{
-		QBUILTIN(qb::precache_sound2, QSTR(55562, "hknight/death1.wav"));
+		bi::precache_sound2 (QSTRS(55562, "hknight/death1.wav"));
 		// precache_sound2("hknight/pain1.wav");
-		QBUILTIN(qb::precache_sound2, QSTR(55563, "hknight/pain1.wav"));
+		bi::precache_sound2 (QSTRS(55563, "hknight/pain1.wav"));
 		// precache_sound2("hknight/sight1.wav");
-		QBUILTIN(qb::precache_sound2, QSTR(53639, "hknight/sight1.wav"));
+		bi::precache_sound2 (QSTRS(53639, "hknight/sight1.wav"));
 		// precache_sound2("hknight/idle.wav");
-		QBUILTIN(qb::precache_sound2, QSTR(55566, "hknight/idle.wav"));
+		bi::precache_sound2 (QSTRS(55566, "hknight/idle.wav"));
 		// precache_sound2("hknight/attack1.wav");
 	}
-	QBUILTIN(qb::precache_sound2, QSTR(55561, "hknight/attack1.wav"));
+	bi::precache_sound2 (QSTRS(55561, "hknight/attack1.wav"));
 	// precache_sound("hknight/hit.wav");        // used by C code, so don't sound2
-	QBUILTIN(qb::precache_sound, QSTR(55564, "hknight/hit.wav"));
+	bi::precache_sound (QSTRS(55564, "hknight/hit.wav"));
 	// precache_sound2("hknight/slash1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55565, "hknight/slash1.wav"));
+	bi::precache_sound2 (QSTRS(55565, "hknight/slash1.wav"));
 	// precache_sound2("hknight/grunt.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55567, "hknight/grunt.wav"));
+	bi::precache_sound2 (QSTRS(55567, "hknight/grunt.wav"));
 	// precache_sound("knight/sword1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54513, "knight/sword1.wav"));
+	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
 	// precache_sound("knight/sword2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54237, "knight/sword2.wav"));
+	bi::precache_sound (QSTRS(54237, "knight/sword2.wav"));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -2562,9 +2553,9 @@ void monster_hell_knight ()
 	// self.movetype = MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/hknight.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55472, "progs/hknight.mdl"));
+	bi::setmodel (G->self, QSTRS(55472, "progs/hknight.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 36');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 36.0f));
+	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 36.0f));
 	// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
 	if (!qc::VR_OtherFlags() && (float)((int)E(G->self)->spawnflags & (int)2.0f))
 	{
@@ -2580,15 +2571,15 @@ void monster_hell_knight ()
 		if (QCPP_SNOT(E(G->self)->targetname))
 		{
 			// dprint("statue not targeted\n");
-			QBUILTIN(qb::dprint, QSTR(61989, "statue not targeted\n"));
+			bi::dprint (QSTRS(61989, "statue not targeted\n"));
 			// dprint(self.classname);
-			QBUILTIN(qb::dprint, E(G->self)->classname.bits ());
+			bi::dprint (E(G->self)->classname);
 			// dprint(" at ");
-			QBUILTIN(qb::dprint, QSTR(53810, " at "));
+			bi::dprint (QSTRS(53810, " at "));
 			// dprint(vtos(self.origin));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint("\n");
-			QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+			bi::dprint (QSTRS(53510, "\n"));
 			// return;
 			return;
 		}

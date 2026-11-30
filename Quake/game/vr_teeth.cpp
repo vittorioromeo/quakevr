@@ -23,15 +23,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int isragdoll = 149;
-constexpr int ragdolllimbs = 184;
-constexpr int ragdollcut = 181;
-constexpr int ragdollpoint = 179;
-constexpr int ragdollhead = 188;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int nextent = 41;
-constexpr int bprint = 21;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -49,6 +40,7 @@ constexpr int VR_Tooth_Touch = 3512;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -94,11 +86,11 @@ float VR_Teeth_Mouth (int e)
 		return 0.0f;
 	}
 	// if(isragdoll(e))
-	t0 = QBUILTINF(qb::isragdoll, e) != 0.0f;
+	t0 = bi::isragdoll (Ent (e)) != 0.0f;
 	if (QI(t0))
 	{
 		// float hb = ragdolllimbs(e, 3);
-		hb = QBUILTINF(qb::ragdolllimbs, e, 3.0f);
+		hb = bi::ragdolllimbs (Ent (e), 3.0f);
 		// if(e.vr_headless || hb < 0)
 		t0 = E(e)->vr_headless;
 		if (t0 || (hb < 0.0f))
@@ -107,15 +99,15 @@ float VR_Teeth_Mouth (int e)
 			return 0.0f;
 		}
 		// vector mid = ragdollcut(e, 6);
-		mid = QBUILTINV(qb::ragdollcut, e, 6.0f);
+		mid = bi::ragdollcut (Ent (e), 6.0f);
 		// vector inHead = ragdollpoint(e, hb, mid, 0);
-		inHead = QBUILTINV(qb::ragdollpoint, e, hb, mid, 0.0f);
+		inHead = bi::ragdollpoint (Ent (e), hb, mid, 0.0f);
 		// vr_teeth_facing = normalize(ragdollpoint(e, hb, inHead + '1 0 0', 1) - mid);
-		G->vr_teeth_facing = qbi::normalize(QBUILTINV(qb::ragdollpoint, e, hb, inHead + glm::vec3(1.0f, 0.0f, 0.0f), 1.0f) - mid);
+		G->vr_teeth_facing = qbi::normalize(bi::ragdollpoint (Ent (e), hb, inHead + glm::vec3(1.0f, 0.0f, 0.0f), 1.0f) - mid);
 		// vr_teeth_side = normalize(ragdollpoint(e, hb, inHead + '0 1 0', 1) - mid);
-		G->vr_teeth_side = qbi::normalize(QBUILTINV(qb::ragdollpoint, e, hb, inHead + glm::vec3(0.0f, 1.0f, 0.0f), 1.0f) - mid);
+		G->vr_teeth_side = qbi::normalize(bi::ragdollpoint (Ent (e), hb, inHead + glm::vec3(0.0f, 1.0f, 0.0f), 1.0f) - mid);
 		// vector up = normalize(ragdollpoint(e, hb, inHead + '0 0 1', 1) - mid);
-		up = qbi::normalize(QBUILTINV(qb::ragdollpoint, e, hb, inHead + glm::vec3(0.0f, 0.0f, 1.0f), 1.0f) - mid);
+		up = qbi::normalize(bi::ragdollpoint (Ent (e), hb, inHead + glm::vec3(0.0f, 0.0f, 1.0f), 1.0f) - mid);
 		// vr_teeth_mouth = mid + vr_teeth_facing * (xHeadRadius * 0.8) - up * (xHeadRadius * 0.35);
 		v0 = mid + (G->vr_teeth_facing * (G->xHeadRadius * 0.800000012f));
 		G->vr_teeth_mouth = v0 - (up * (G->xHeadRadius * 0.349999994f));
@@ -155,11 +147,11 @@ float VR_Teeth_OnFace (int e, glm::vec3 xAt, glm::vec3 xDir)
 	int ternary;
 	glm::vec3 d;
 	// float rag = isragdoll(e);
-	rag = QBUILTINF(qb::isragdoll, e);
+	rag = bi::isragdoll (Ent (e));
 	// if(rag ? ragdollhead(e, xAt, 0) <= 0 : !VR_Decap_OnHead(e, xAt, '0 0 0'))
 	if (rag != 0.0f)
 	{
-		ternary = QI(QBUILTINF(qb::ragdollhead, e, xAt, 0.0f) <= 0.0f);
+		ternary = QI(bi::ragdollhead (Ent (e), xAt, 0.0f) <= 0.0f);
 	}
 	else
 	{
@@ -263,7 +255,7 @@ void VR_Teeth_Knock (int e, glm::vec3 xDir, float n)
 	if (n > 0.0f)
 	{
 		// dprint(sprintf("teeth: %g out of %s (%g lost)\n", n, e.classname, e.vr_teeth_lost));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58028, "teeth: %g out of %s (%g lost)\n"), n, E(e)->classname.bits (), E(e)->vr_teeth_lost));
+		bi::dprint (bi::sprintf (QSTRS(58028, "teeth: %g out of %s (%g lost)\n"), n, E(e)->classname.bits (), E(e)->vr_teeth_lost));
 	}
 	// };
 }
@@ -458,7 +450,7 @@ void VR_Teeth_CorpseBlow (int c, float xHand, glm::vec3 xAt, glm::vec3 xDir, flo
 	t0 = !qbi::cvar_hget(G->cvarh_vr_teeth);
 	if (!QI(t0))
 	{
-		t1 = !QBUILTINF(qb::isragdoll, c);
+		t1 = !bi::isragdoll (Ent (c));
 	}
 	if ((t0 || t1) || !qc::VR_Teeth_Humanoid(c))
 	{
@@ -533,7 +525,7 @@ void VR_Teeth_Test ()
 	// entity t = world;
 	t = G->world.ofs ();
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -548,7 +540,7 @@ void VR_Teeth_Test ()
 			t1 = E(e)->health > 0.0f;
 			if (!QI(t1))
 			{
-				QBUILTIN(qb::isragdoll, e);
+				bi::isragdoll (Ent (e));
 			}
 			t1 = t1 || F(OFS_RETURN);
 		}
@@ -558,14 +550,14 @@ void VR_Teeth_Test ()
 			t = e;
 		}
 		// e = nextent(e);
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// if(t == world || !VR_Teeth_Humanoid(t))
 	if (t == G->world.ofs () || !qc::VR_Teeth_Humanoid(t))
 	{
 		// bprint("teeth: no humanoid monster\n");
-		QBUILTIN(qb::bprint, QSTR(58029, "teeth: no humanoid monster\n"));
+		bi::bprint (QSTRS(58029, "teeth: no humanoid monster\n"));
 		// return;
 		return;
 	}
@@ -582,7 +574,7 @@ void VR_Teeth_Test ()
 		{
 			ternary = QSTR(53425, "");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58030, "teeth: %s has no face%s\n"), E(t)->classname.bits (), ternary));
+		bi::bprint (bi::sprintf (QSTRS(58030, "teeth: %s has no face%s\n"), E(t)->classname.bits (), ternary));
 		// return;
 		return;
 	}
@@ -604,7 +596,7 @@ void VR_Teeth_Test ()
 		t0 = E(t)->vr_teeth_lost - before;
 		// t.vr_teeth_lost, VR_Melee_Thing(self, cVR_MainHand)));
 		F(OFS_RETURN) = qc::VR_Melee_Thing(G->self.ofs (), G->TRUE_);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58032, "teeth: %g out of %s's ragdoll (%g lost; thing %g)\n"), t0, E(t)->classname.bits (), E(t)->vr_teeth_lost, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(58032, "teeth: %g out of %s's ragdoll (%g lost; thing %g)\n"), t0, E(t)->classname.bits (), E(t)->vr_teeth_lost, F(OFS_RETURN)));
 		// return;
 		return;
 	}
@@ -614,7 +606,7 @@ void VR_Teeth_Test ()
 	F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
 	qc::VR_Teeth_Knock(t, v0, F(OFS_RETURN));
 	// bprint(sprintf("teeth: %g out of %s\n", t.vr_teeth_lost - before, t.classname));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58033, "teeth: %g out of %s\n"), E(t)->vr_teeth_lost - before, E(t)->classname.bits ()));
+	bi::bprint (bi::sprintf (QSTRS(58033, "teeth: %g out of %s\n"), E(t)->vr_teeth_lost - before, E(t)->classname.bits ()));
 	// };
 }
 

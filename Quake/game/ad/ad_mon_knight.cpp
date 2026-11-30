@@ -22,9 +22,6 @@ constexpr int pos1_z = 532;
 } // namespace fld
 namespace qb
 {
-constexpr int checkclient = 16;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -195,6 +192,7 @@ constexpr int ad_monster_knight = 12050;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -2082,7 +2080,7 @@ void ad_knight_statue ()
 		// ad_new_frame = ad_TRUE;
 		ad_new_frame = G->TRUE_;
 		// self.ad_oldenemy = checkclient();
-		QBUILTIN(qb::checkclient);
+		bi::checkclient ();
 		self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
 		// if (self.ad_oldenemy.flags & ad_FL_CLIENT) {
 		if ((float)((int)E(self->ad_oldenemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -2149,15 +2147,15 @@ void ad_monster_knight ()
 	// self.ad_gib3mdl = "progs/gib_knfoot_r.mdl"; // right foot
 	game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(68456, "progs/gib_knfoot_r.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib1mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib2mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib3mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib3mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	game::self ().set (&qfields::ad_gib1sound, G->IID_ANTIGRAV_);
 	// if (random() < 0.5) self.ad_gib2mdl = "";
@@ -2182,11 +2180,11 @@ void ad_monster_knight ()
 		// self.ad_idle_soundcom = "statue/comidle.wav";
 		game::self ().set (&qfields::ad_idle_soundcom, game::Str (QSTR(68721, "statue/comidle.wav")));
 		// precache_sound (self.ad_idle_sound);
-		QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+		bi::precache_sound (E(G->self)->ad_idle_sound);
 		// precache_sound (self.ad_idle_sound2);
-		QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound2.bits ());
+		bi::precache_sound (E(G->self)->ad_idle_sound2);
 		// precache_sound (self.ad_idle_soundcom);
-		QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_soundcom.bits ());
+		bi::precache_sound (E(G->self)->ad_idle_soundcom);
 		// self.ad_sight_sound = "statue/sight.wav";
 		game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(68722, "statue/sight.wav")));
 		// self.ad_pain_sound = "statue/hurt.wav";
@@ -2209,7 +2207,7 @@ void ad_monster_knight ()
 	{
 		game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55559, "knight/idle.wav")));
 		// precache_sound (self.ad_idle_sound);
-		QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+		bi::precache_sound (E(G->self)->ad_idle_sound);
 		// self.ad_sight_sound = "knight/ksight.wav";
 		game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53629, "knight/ksight.wav")));
 		// self.ad_pain_sound = "knight/khurt.wav";
@@ -2231,15 +2229,15 @@ void ad_monster_knight ()
 			// precache_sound (self.ad_sight_sound);
 		}
 	}
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_death_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_death_sound);
 	// precache_sound ("knight/sword1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54513, "knight/sword1.wav"));
+	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
 	// precache_sound ("knight/sword2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54237, "knight/sword2.wav"));
+	bi::precache_sound (QSTRS(54237, "knight/sword2.wav"));
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement

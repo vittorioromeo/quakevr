@@ -22,18 +22,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int traceline = 15;
-constexpr int vectoyaw = 12;
-constexpr int ChangeYaw = 43;
-constexpr int setorigin = 3;
-constexpr int anglemod = 283;
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
-constexpr int find = 17;
-constexpr int findradius = 20;
-constexpr int movetogoal = 45;
-constexpr int walkmove = 29;
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -73,6 +61,7 @@ constexpr int OgreCheckAttack = 770;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -128,7 +117,7 @@ float CheckAttack ()
 	{
 		ternary = G->cVR_OffHand;
 	}
-	QBUILTIN(qb::traceline, spot1, spot2, ternary, G->self);
+	bi::traceline (spot1, spot2, ternary, G->self);
 	// if((trace_ent != targ) && (!self.charmed) && !VR_Lean_Clear(targ)) // (QVR: or seen leaning: vr_leanaim.qc)
 	t0 = G->trace_ent.ofs () != targ;
 	if (QI(t0))
@@ -276,10 +265,10 @@ void ai_face ()
 	const Ent self = game::self ();
 	// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-	QBUILTIN(qb::vectoyaw, QV(OFS_RETURN) - self->origin);
+	bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// };
 }
 
@@ -455,7 +444,7 @@ void VR_MeleeSpace_Step (glm::vec3 before)
 		i = i + 1.0f;
 	}
 	// setorigin(self, before + way * lo);
-	QBUILTIN(qb::setorigin, G->self, before + (way * lo));
+	bi::setorigin (G->self, before + (way * lo));
 	// };
 }
 
@@ -653,8 +642,8 @@ float VR_MeleeArc_Off ()
 		return 0.0f;
 	}
 	// float a = anglemod(vectoyaw(d) - self.angles_y);
-	QBUILTIN(qb::vectoyaw, d);
-	a = QBUILTINF(qb::anglemod, F(OFS_RETURN) - self->angles.y);
+	bi::vectoyaw (d);
+	a = bi::anglemod (F(OFS_RETURN) - self->angles.y);
 	// return a > 180 ? 360 - a : a;
 	if (a > 180.0f)
 	{
@@ -735,7 +724,7 @@ float VR_MeleeArc_Hits (float wide)
 		{
 			ternary_77505 = QSTR(53853, "misses");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53851, "meleearc: %s blow %.0f deg off (arc %.0f, reach %.0f): %s\n"), self->classname.bits (), off, arc, ternary_77504, ternary_77505));
+		bi::bprint (bi::sprintf (QSTRS(53851, "meleearc: %s blow %.0f deg off (arc %.0f, reach %.0f): %s\n"), self->classname.bits (), off, arc, ternary_77504, ternary_77505));
 	}
 	// return vr_meleearc_last_hit;
 	return G->vr_meleearc_last_hit;
@@ -793,7 +782,7 @@ float VR_MeleeBlow (float inreach, float wide, float los)
 		{
 			// vlen(self.enemy.origin - self.origin), self.vr_melee_blow_reach));
 			F(OFS_RETURN) = qbi::vlen(E(self->enemy)->origin - self->origin);
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53854, "meleearc: %s blow out of reach (%.0f units, reach %.0f): mis..."), self->classname.bits (), F(OFS_RETURN), self->vr_melee_blow_reach));
+			bi::bprint (bi::sprintf (QSTRS(53854, "meleearc: %s blow out of reach (%.0f units, reach %.0f): mis..."), self->classname.bits (), F(OFS_RETURN), self->vr_melee_blow_reach));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -867,7 +856,7 @@ float VR_MeleeBlow_Radius (float dist, float reach)
 		{
 			ternary = QSTR(53853, "misses");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53855, "meleearc: %s blow all round (%.0f units, reach %.0f): %s\n"), self->classname.bits (), dist, reach, ternary));
+		bi::bprint (bi::sprintf (QSTRS(53855, "meleearc: %s blow all round (%.0f units, reach %.0f): %s\n"), self->classname.bits (), dist, reach, ternary));
 	}
 	// return lands;
 	return lands;
@@ -885,7 +874,7 @@ void VR_MeleeBlow_Leap ()
 	if ((t0 && G->other.bits ()) && (float)((int)E(G->other)->flags & (int)G->FL_CLIENT_))
 	{
 		// bprint(sprintf("meleearc: %s leap lands (touch)\n", self.classname));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53856, "meleearc: %s leap lands (touch)\n"), self->classname.bits ()));
+		bi::bprint (bi::sprintf (QSTRS(53856, "meleearc: %s leap lands (touch)\n"), self->classname.bits ()));
 	}
 	// };
 }
@@ -962,14 +951,14 @@ void VR_MeleeArc_ShowFrame ()
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(p)
 	for (;;)
 	{
 		frame.loop ();
 		if (!p) break;
 		// entity m = findradius(p.origin, 600);
-		m = QBUILTINI(qb::findradius, E(p)->origin, 600.0f);
+		m = bi::findradius (E(p)->origin, 600.0f).ofs ();
 		// while(m)
 		for (;;)
 		{
@@ -1100,7 +1089,7 @@ void VR_MeleeArc_ShowFrame ()
 					// self.classname, rule, self.size_x, self.vr_melee_arc, VR_MeleeArc_Angle(TRUE),
 					F(OFS_RETURN) = qc::VR_MeleeArc_Angle(G->TRUE_);
 					// self.vr_melee_reach, base));
-					QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53857, "meleearc: show %s rule %g width %g arc %.1f wide %.1f reach ..."), E(G->self)->classname.bits (), rule, E(G->self)->size.x, E(G->self)->vr_melee_arc, F(OFS_RETURN), E(G->self)->vr_melee_reach, base));
+					bi::bprint (bi::sprintf (QSTRS(53857, "meleearc: show %s rule %g width %g arc %.1f wide %.1f reach ..."), E(G->self)->classname.bits (), rule, E(G->self)->size.x, E(G->self)->vr_melee_arc, F(OFS_RETURN), E(G->self)->vr_melee_reach, base));
 				}
 				// self = oself;
 				G->self = Ent (oself);
@@ -1110,7 +1099,7 @@ void VR_MeleeArc_ShowFrame ()
 		}
 		// }
 		// p = VR_NextPlayer(p);
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// };
@@ -1151,7 +1140,7 @@ void VR_MeleeArc_TurnEnd ()
 		return;
 	}
 	// float turn = anglemod(self.angles_y - vr_meleearc_yaw0);
-	turn = QBUILTINF(qb::anglemod, self->angles.y - G->vr_meleearc_yaw0);
+	turn = bi::anglemod (self->angles.y - G->vr_meleearc_yaw0);
 	// turn = turn > 180 ? turn - 360 : turn;
 	if (turn > 180.0f)
 	{
@@ -1166,7 +1155,7 @@ void VR_MeleeArc_TurnEnd ()
 	if (turn > cap)
 	{
 		// self.angles_y = anglemod(vr_meleearc_yaw0 + cap);
-		QBUILTIN(qb::anglemod, G->vr_meleearc_yaw0 + cap);
+		bi::anglemod (G->vr_meleearc_yaw0 + cap);
 		QSETF(G->self, fld::angles_y, 96291, F(OFS_RETURN));
 		// };
 		return;
@@ -1175,7 +1164,7 @@ void VR_MeleeArc_TurnEnd ()
 	if (turn < (0.0f - cap))
 	{
 		// self.angles_y = anglemod(vr_meleearc_yaw0 - cap);
-		QBUILTIN(qb::anglemod, G->vr_meleearc_yaw0 - cap);
+		bi::anglemod (G->vr_meleearc_yaw0 - cap);
 		QSETF(G->self, fld::angles_y, 96299, F(OFS_RETURN));
 	}
 	// };
@@ -1208,7 +1197,7 @@ void ai_charge (float d)
 	// before = self.origin;
 	before = self->origin;
 	// movetogoal (d);        // done in C code...
-	QBUILTIN(qb::movetogoal, d);
+	bi::movetogoal (d);
 	// VR_MeleeArc_TurnEnd();
 	qc::VR_MeleeArc_TurnEnd();
 	// VR_MeleeSpace_Step(before);
@@ -1238,7 +1227,7 @@ void VR_MeleeArc_ChargeAhead (float d)
 	// vector before = self.origin;
 	before = self->origin;
 	// walkmove(self.angles_y, d);
-	QBUILTIN(qb::walkmove, self->angles.y, d);
+	bi::walkmove (self->angles.y, d);
 	// VR_MeleeSpace_Step(before);
 	qc::VR_MeleeSpace_Step(before);
 	// };
@@ -1256,24 +1245,24 @@ void ai_charge_side ()
 	self.set (&qfields::vr_melee_time, G->time);
 	// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-	QBUILTIN(qb::vectoyaw, QV(OFS_RETURN) - self->origin);
+	bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// VR_MeleeArc_TurnBegin(); // QVR: (melee arc)
 	qc::VR_MeleeArc_TurnBegin();
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// VR_MeleeArc_TurnEnd();
 	qc::VR_MeleeArc_TurnEnd();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// dtemp = self.enemy.origin - 30*v_right;
 	dtemp = E(self->enemy)->origin - (30.0f * G->v_right);
 	// heading = vectoyaw(dtemp - self.origin);
-	heading = QBUILTINF(qb::vectoyaw, dtemp - self->origin);
+	heading = bi::vectoyaw (dtemp - self->origin);
 	// dtemp = self.origin;
 	dtemp = self->origin;
 	// walkmove(heading, 20);
-	QBUILTIN(qb::walkmove, heading, 20.0f);
+	bi::walkmove (heading, 20.0f);
 	// VR_MeleeSpace_Step(dtemp);
 	qc::VR_MeleeSpace_Step(dtemp);
 	// };
@@ -1367,7 +1356,7 @@ float SoldierCheckAttack ()
 	{
 		ternary = G->cVR_OffHand;
 	}
-	QBUILTIN(qb::traceline, spot1, spot2, ternary, G->self);
+	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{
@@ -1501,7 +1490,7 @@ float ShamCheckAttack ()
 	{
 		ternary = G->cVR_OffHand;
 	}
-	QBUILTIN(qb::traceline, spot1, spot2, ternary, G->self);
+	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{
@@ -1586,7 +1575,7 @@ float OgreCheckAttack ()
 	{
 		ternary = G->cVR_OffHand;
 	}
-	QBUILTIN(qb::traceline, spot1, spot2, ternary, G->self);
+	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{

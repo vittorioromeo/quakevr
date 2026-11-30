@@ -115,7 +115,8 @@ because `self` stays in a register instead of being re-read through `G->self` af
 - `game::FnFrame frame (num, n)`: the VM frame for the scope (QCPP_ENTERF/QCPP_LEAVE); `frame.loop (n)` is QCPP_LOOP.
   It restores the depth it found rather than decrementing it.
 - `game::truthy (f)`: QuakeC's truth of a float by its bits (`-0` is true, as the VM's IF tests it).
-- `game::bi::spawn ()`, `bi::remove (e)`: builtins as typed calls (the pattern step 5 generates for all of them).
+- `game::bi::<name> (...)`: every builtin as a typed call (game_bi.h, generated from Misc/quakevr/game_bi.txt: step 5;
+  a file names them `bi::find (G->world, fld::targetname, s)` through its `namespace bi = game::bi;`).
 - `game::doneReturn ()`: a void thunk's OP_DONE copy.
 
 ## 5. The migration path
@@ -189,6 +190,31 @@ globaldefs has no constant names, so the pairing rests on the comment; the value
 only mislabel. Done: the armed grunts' 10 game files (172 reads, 97 constants; hashes identical). Left: the rest of the
 tree (batches by directory, hashes per batch), the comments with a number or two constants (by hand or a smarter
 pairing), and the flag views (`FlagSet<FL>`).
+
+Step 5's state (qcidiom8, 2026-12-01): **done for the calls**. `Misc/quakevr/game_bi.txt` is the one signature table
+(358 builtins: `<ret> <name> = <fnum> (<type> <param>, ...) [core]`, types Ent / Str / Fn / float / vec3 / int, `?` an
+optional parameter, `...` variadic), bootstrapped from the PF_* bodies' OFS_PARM/OFS_RETURN accesses, pr_builtindefs'
+signature comments and every call's argument types; `Misc/quakevr/game_bi.py --gen` writes `Quake/game/game_bi.h`
+(`game::bi::<name>`, an overload per argument count; `qvr_checks game_bi` fails a stale header). Each wrapper is the
+builtin's QBUILTIN path (the same function number, the same bits in the same parameter slots, the value read from
+OFS_RETURN, which keeps it): a type in the table only labels a slot, so a wrong label can't change behaviour.
+`game_bi.py <files>` converted the tree's 31,127 `QBUILTIN*` calls (all of them; QBUILTIN is left only in game_rt.h,
+for new hand-written code and the probe) driven by the compiler: each file compiled alone with `QVR_BI_PROBE`, under
+which QBUILTIN names its argument types in a warning, so every argument gets its parameter's type by a bit-preserving
+named form (`Ent (i)`, `x.bits ()` dropped where x has the type, `Str (QI (f))`, `QSTRS (o, "text")` for a string
+immediate, `QF (i)`, `e.bits ()`), and the return as the macro read it (`bi::spawn ().ofs ()` for QBUILTINI,
+`.bits ()` for QBUILTINF of an Ent/Str). A bare call's value is still read after it from OFS_RETURN (`F(OFS_RETURN)`):
+step 6 turns those into the call's value. Proof: 3 batches (Quake/game top level, the mod folders and the hand-written
+tests, the cores), the 5 state hashes identical to the base each time; saveload 15/0.
+
+**The cores:** 13 builtins call the engine's value function with no OFS_PARM stores and no dispatch: makevectors
+(returns `bi::Vectors {forward, right, up}` as well as setting the globals), setorigin, setsize, vectoyaw,
+vectoangles, spawn, remove, traceline, checkclient, find, findradius, pointcontents, nextent (pr_cmds.c's `PFC_*`,
+declared in Quake/pr_bicore.h; `game_bicore.h` the typed side; the PF_* reads OFS_PARM into its core). A core copies its
+vector arguments first (a game reference may be the entity's own field: `setsize (self, self->mins, self->maxs)`). The
+wrapper still writes the value to OFS_RETURN for the bare call's readers. (`sound` is not in the table: no game file calls it as a builtin.) Not split yet (next by the profiles): walkmove, movetogoal, droptofloor, ChangeYaw (no parameters: only the
+dispatch to save), tracebox, setmodel, checkbottom, ftos/vtos (tempstrings), cvar_set, the VR builtins (vr_builtins.cpp:
+their bodies read OFS_PARM in helpers).
 
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp

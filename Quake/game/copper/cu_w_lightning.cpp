@@ -20,10 +20,6 @@ constexpr int punchangle_x = 25;
 } // namespace fld
 namespace qb
 {
-constexpr int findradius = 20;
-constexpr int pointcontents = 36;
-constexpr int makevectors = 2;
-constexpr int particle = 42;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +30,7 @@ constexpr int cu_W_FireLightning = 22094;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -53,7 +50,7 @@ void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
 	// cu_dir = normalize(cu_start - self.origin); // self still attacker (player)
 	cu_dir = qbi::normalize(cu_start - self->origin);
 	// cu_head = findradius(cu_start + cu_dir * 120, 100);
-	cu_head = QBUILTINI(qb::findradius, cu_start + (cu_dir * 120.0f), 100.0f);
+	cu_head = bi::findradius (cu_start + (cu_dir * 120.0f), 100.0f).ofs ();
 	// cu_targ = cu_from;
 	cu_targ = cu_from;
 	// cu_len = cu_A_SHITLOAD;
@@ -100,7 +97,7 @@ void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
 				if (cu_dist <= cu_len)
 				{
 					// cu_zpc = pointcontents(cu_from.origin);
-					cu_zpc = QBUILTINF(qb::pointcontents, E(cu_from)->origin);
+					cu_zpc = bi::pointcontents (E(cu_from)->origin);
 					// if ( cu_dot > 0.825 ||
 					t0 = cu_dot > 0.824999988f;
 					if (!t0)
@@ -121,7 +118,7 @@ void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
 						t1 = t1 && t2;
 						if (QI(t1))
 						{
-							t2 = QBUILTINF(qb::pointcontents, E(cu_head)->origin) == cu_zpc;
+							t2 = bi::pointcontents (E(cu_head)->origin) == cu_zpc;
 						}
 						t1 = t1 && t2;
 					}
@@ -171,7 +168,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 	}
 	else
 	{
-		QBUILTIN(qb::makevectors, E(cu_from)->angles);
+		bi::makevectors (E(cu_from)->angles);
 		// cu_left = v_right * -12;
 		cu_left = G->v_right * -12.0f;
 		// cu_traceline2(cu_start, cu_limit, cu_from, 0);
@@ -222,7 +219,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 		}
 		qc::cu_AddMultiDamage(cu_targ, cu_damage);
 		// particle (cu_end, '0 0 100', 225, cu_damage*4);
-		QBUILTIN(qb::particle, cu_end, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
+		bi::particle (cu_end, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
 	}
 	// if (self.classname == "monster_shambler")
 	if (QCPP_SEQ(self->classname, QSTR(53630, "monster_shambler")))
@@ -277,7 +274,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 		// trace_ent.cu_customflags |= cu_CFL_ZAPPED;
 		Ent (G->trace_ent).set (&qfields::cu_customflags, (float)((int)E(G->trace_ent)->cu_customflags | (int)G->VR_ATT_DAGGER_));
 		// particle (trace_endpos, '0 0 100', 225, cu_damage*4);
-		QBUILTIN(qb::particle, G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
+		bi::particle (G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
 		// cu_AddMultiDamage (trace_ent, cu_damage);
 		qc::cu_AddMultiDamage(G->trace_ent.ofs (), cu_damage);
 	}
@@ -295,7 +292,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 		// trace_ent.cu_customflags |= cu_CFL_ZAPPED;
 		Ent (G->trace_ent).set (&qfields::cu_customflags, (float)((int)E(G->trace_ent)->cu_customflags | (int)G->VR_ATT_DAGGER_));
 		// particle (trace_endpos, '0 0 100', 225, cu_damage*4);
-		QBUILTIN(qb::particle, G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
+		bi::particle (G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
 		// cu_AddMultiDamage (trace_ent, cu_damage);
 		qc::cu_AddMultiDamage(G->trace_ent.ofs (), cu_damage);
 	}

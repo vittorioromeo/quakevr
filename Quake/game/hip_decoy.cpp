@@ -20,17 +20,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int ChangeYaw = 43;
-constexpr int movetogoal = 45;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int find = 17;
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int vectoyaw = 12;
-constexpr int dprint = 22;
-constexpr int vtos = 24;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -44,6 +33,7 @@ constexpr int become_decoy = 6508;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -57,7 +47,7 @@ void decoy_stand1 ()
 	// void()   decoy_stand1 =[  $axstnd1,   decoy_stand1  ]
 	QCPP_STATE(17.0f, G->decoy_stand1);
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if(self.walkframe >= 5)
 	if (E(G->self)->walkframe >= 5.0f)
 	{
@@ -98,7 +88,7 @@ void decoy_walk1 ()
 	// void()   decoy_walk1 =[  $rockrun1,  decoy_walk1  ]
 	QCPP_STATE(6.0f, G->decoy_walk1);
 	// movetogoal (12);
-	QBUILTIN(qb::movetogoal, 12.0f);
+	bi::movetogoal (12.0f);
 	// self.weaponframe=0;
 	self.set (&qfields::weaponframe, 0.0f);
 	// if(self.walkframe == 6)
@@ -177,9 +167,9 @@ void setup_decoy (int decoy)
 	// decoy.classname = "monster_decoy";
 	Ent (decoy).set (&qfields::classname, game::Str (QSTR(53626, "monster_decoy")));
 	// setmodel(decoy, "progs/player.mdl");
-	QBUILTIN(qb::setmodel, decoy, QSTR(55482, "progs/player.mdl"));
+	bi::setmodel (Ent (decoy), QSTRS(55482, "progs/player.mdl"));
 	// setsize(decoy, VEC_HULL_MIN, VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, decoy, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (Ent (decoy), G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// decoy.view_ofs = '0 0 22';
 	Ent (decoy).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 22.0f));
 	// decoy.solid = SOLID_SLIDEBOX;
@@ -201,7 +191,7 @@ void setup_decoy (int decoy)
 	// decoy.th_die = decoy_stand1;
 	Ent (decoy).set (&qfields::th_die, G->decoy_stand1);
 	// pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// decoy.colormap = pl.colormap;
 	Ent (decoy).set (&qfields::colormap, E(pl)->colormap);
 	// };
@@ -218,7 +208,7 @@ void monster_decoy ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -238,7 +228,7 @@ void become_decoy (int targ, glm::vec3 orig)
 	const FnFrame frame (fnum::become_decoy);
 	int decoy, t0, t1, t2;
 	// decoy = hipdecoy = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	G->hipdecoy = Ent (I(OFS_RETURN));
 	decoy = I(OFS_RETURN);
 	// temp = self;
@@ -248,7 +238,7 @@ void become_decoy (int targ, glm::vec3 orig)
 	// setup_decoy(decoy);
 	qc::setup_decoy(decoy);
 	// setorigin(decoy, orig);
-	QBUILTIN(qb::setorigin, decoy, orig);
+	bi::setorigin (Ent (decoy), orig);
 	// decoy.origin = orig;
 	Ent (decoy).set (&qfields::origin, orig);
 	// decoy.target = targ;
@@ -271,21 +261,21 @@ void become_decoy (int targ, glm::vec3 orig)
 	if (QI(QCPP_SNE(E(decoy)->target, I(616))))
 	{
 		// decoy.goalentity = decoy.movetarget = find(world, targetname, decoy.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, E(decoy)->target.bits ());
+		bi::find (G->world, fld::targetname, E(decoy)->target);
 		Ent (decoy).set (&qfields::movetarget, Ent (I(OFS_RETURN)));
 		Ent (decoy).set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// decoy.ideal_yaw = vectoyaw(decoy.goalentity.origin - decoy.origin);
-		QBUILTIN(qb::vectoyaw, E(E(decoy)->goalentity)->origin - E(decoy)->origin);
+		bi::vectoyaw (E(E(decoy)->goalentity)->origin - E(decoy)->origin);
 		Ent (decoy).set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// if(!decoy.movetarget)
 		if (!E(decoy)->movetarget)
 		{
 			// dprint("Monster can't find target at ");
-			QBUILTIN(qb::dprint, QSTR(56751, "Monster can't find target at "));
+			bi::dprint (QSTRS(56751, "Monster can't find target at "));
 			// dprint(vtos(decoy.origin));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(decoy)->origin));
+			bi::dprint (bi::vtos (E(decoy)->origin));
 			// dprint("\n");
-			QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+			bi::dprint (QSTRS(53510, "\n"));
 		}
 		// if(decoy.movetarget.classname == "path_corner")
 		if (QCPP_SEQ(E(E(decoy)->movetarget)->classname, QSTR(55363, "path_corner")))

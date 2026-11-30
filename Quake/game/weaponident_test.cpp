@@ -17,6 +17,7 @@
 // localcmd ("wait" frames, then "vr_ad_test 235" again); the verdict line "weaponident: N passed, M failed" ends the run.
 // Run: Misc/quakevr/weaponident_test.sh (vanilla only, AD, Dwell, AD + Dwell).
 #include "game_rt.h"
+#include "game_bi.h"
 #include "decls/base.h"
 #include "decls/dwell.h"
 #include "decls/vr.h"
@@ -37,10 +38,9 @@ namespace
 {
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int remove = 14;
 } // namespace qb
+namespace bi = game::bi;
+using game::Ent;
 
 constexpr int kMaxWeapons = 24;
 constexpr int kSlots = 8; // the two hands, then the six holsters
@@ -143,7 +143,7 @@ void addWeapon (qcvm_t *vm, QG_VIEW *G, int p, int wid, float dwvar, float adup)
 		return;
 	}
 	if (!st.keepProps)
-		QBUILTIN (qb::remove, probe);
+		bi::remove (Ent (probe));
 	++st.count;
 }
 
@@ -178,11 +178,10 @@ void buildWeapons (qcvm_t *vm, QG_VIEW *G, int p)
 // a weapon laid as the toolgun lays it; world when its pack is not here (the prop removed itself)
 int makeProp (qcvm_t *vm, QG_VIEW *G, int p, const Weapon &w, int k)
 {
-	float *const qg = vm->globals;
 	const game::Ent os = G->self;
-	const int e = QBUILTINI (qb::spawn);
+	const int e = bi::spawn ().ofs ();
 	G->self = game::Ent (e);
-	QBUILTIN (qb::setorigin, e, E(p)->origin + glm::vec3 (48.0f + 24.0f * (float)(k % 4), 32.0f * (float)(k / 4) - 48.0f, 16.0f));
+	bi::setorigin (Ent (e), E(p)->origin + glm::vec3 (48.0f + 24.0f * (float)(k % 4), 32.0f * (float)(k / 4) - 48.0f, 16.0f));
 	G->vr_grab_made = G->world;
 	if (w.adup != 0.0f)
 		qc::AD_UpgradeProp ((float)w.wid);

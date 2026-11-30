@@ -17,13 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int vectoyaw = 12;
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +27,7 @@ constexpr int shield_hit = 8141;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -52,7 +46,7 @@ void shield_think ()
 		// self.owner.shield_entity = world;
 		Ent (self->owner).set (&qfields::shield_entity, G->world);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -66,7 +60,7 @@ void shield_think ()
 	}
 	else
 	{
-		QBUILTIN(qb::setorigin, G->self, E(self->owner)->origin);
+		bi::setorigin (G->self, E(self->owner)->origin);
 		// self.v_angle = self.owner.v_angle;
 		v0 = E(self->owner)->v_angle;
 		self.set (&qfields::v_angle, v0);
@@ -94,7 +88,7 @@ void shield_spawn (int shieldOwner, glm::vec3)
 		return;
 	}
 	// newShield = spawn();
-	newShield = QBUILTINI(qb::spawn);
+	newShield = bi::spawn ().ofs ();
 	// newShield.owner = shieldOwner;
 	Ent (newShield).set (&qfields::owner, Ent (shieldOwner));
 	// newShield.solid = SOLID_NOT;
@@ -114,11 +108,11 @@ void shield_spawn (int shieldOwner, glm::vec3)
 	// newShield.angles = shieldOwner.angles;
 	Ent (newShield).set (&qfields::angles, E(shieldOwner)->angles);
 	// setorigin(newShield, shieldOwner.origin);
-	QBUILTIN(qb::setorigin, newShield, E(shieldOwner)->origin);
+	bi::setorigin (Ent (newShield), E(shieldOwner)->origin);
 	// setmodel(newShield, "progs/p_shield.mdl");
-	QBUILTIN(qb::setmodel, newShield, QSTR(53440, "progs/p_shield.mdl"));
+	bi::setmodel (Ent (newShield), QSTRS(53440, "progs/p_shield.mdl"));
 	// setsize(newShield, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, newShield, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (newShield), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// newShield.nextthink = time + 0.1;
 	Ent (newShield).set (&qfields::nextthink, G->time + 0.100000001f);
 	// newShield.think = shield_think;
@@ -136,11 +130,11 @@ float shield_hit (int targ, int inflictor, int, float damage)
 	// dir = inflictor.origin - targ.origin;
 	dir = E(inflictor)->origin - E(targ)->origin;
 	// save = vectoyaw (dir);
-	save = QBUILTINF(qb::vectoyaw, dir);
+	save = bi::vectoyaw (dir);
 	// makevectors(targ.angles);
-	QBUILTIN(qb::makevectors, E(targ)->angles);
+	bi::makevectors (E(targ)->angles);
 	// hitAngle = save - vectoyaw (v_forward);
-	hitAngle = save - QBUILTINF(qb::vectoyaw, G->v_forward);
+	hitAngle = save - bi::vectoyaw (G->v_forward);
 	// if(hitAngle > 90 && hitAngle < 270)
 	if ((hitAngle > 90.0f) && (hitAngle < 270.0f))
 	{

@@ -23,14 +23,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int pointcontents = 36;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -108,6 +100,8 @@ constexpr int ad_minion_wizard = 12806;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -578,7 +572,7 @@ void ad_Wiz_FastFire ()
 		// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 		game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 		// makevectors (ad_SUB_angEnemyTarget());
-		QBUILTIN(qb::makevectors, qc::ad_SUB_angEnemyTarget());
+		bi::makevectors (qc::ad_SUB_angEnemyTarget());
 		// ad_dst = ad_SUB_orgEnemyTarget() - 13 * ad_tmissile.movedir;
 		QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
 		ad_dst = QV(OFS_RETURN) - (13.0f * E(ad_tmissile)->movedir);
@@ -594,7 +588,7 @@ void ad_Wiz_FastFire ()
 		G->self = Ent (ad_tmissile);
 	}
 	// remove (self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -611,19 +605,19 @@ void ad_Wiz_StartFast ()
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_missile = spawn ();
-	ad_missile = QBUILTINI(qb::spawn);
+	ad_missile = bi::spawn ().ofs ();
 	// ad_missile.owner = self;
 	Ent (ad_missile).set (&qfields::owner, G->self);
 	// ad_missile.nextthink = time + 0.6;
 	Ent (ad_missile).set (&qfields::nextthink, G->time + 0.600000024f);
 	// setsize (ad_missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, ad_missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (ad_missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin (ad_missile, self.origin + self.ad_attack_offset + v_forward*14 + v_right*14);
 	v0 = self->origin + self->ad_attack_offset;
 	v0 = v0 + (G->v_forward * 14.0f);
-	QBUILTIN(qb::setorigin, ad_missile, v0 + (G->v_right * 14.0f));
+	bi::setorigin (Ent (ad_missile), v0 + (G->v_right * 14.0f));
 	// ad_missile.enemy = ad_SUB_entEnemyTarget();
 	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
 	Ent (ad_missile).set (&qfields::enemy, Ent (I(OFS_RETURN)));
@@ -634,17 +628,17 @@ void ad_Wiz_StartFast ()
 	// ad_missile.movedir = v_right;
 	Ent (ad_missile).set (&qfields::movedir, G->v_right);
 	// ad_missile = spawn ();
-	ad_missile = QBUILTINI(qb::spawn);
+	ad_missile = bi::spawn ().ofs ();
 	// ad_missile.owner = self;
 	Ent (ad_missile).set (&qfields::owner, G->self);
 	// ad_missile.nextthink = time + 1;
 	Ent (ad_missile).set (&qfields::nextthink, G->time + 1.0f);
 	// setsize (ad_missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, ad_missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (ad_missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin (ad_missile, self.origin + self.ad_attack_offset + v_forward*14 + v_right* -14);
 	v0 = self->origin + self->ad_attack_offset;
 	v0 = v0 + (G->v_forward * 14.0f);
-	QBUILTIN(qb::setorigin, ad_missile, v0 + (G->v_right * -14.0f));
+	bi::setorigin (Ent (ad_missile), v0 + (G->v_right * -14.0f));
 	// ad_missile.enemy = ad_SUB_entEnemyTarget();
 	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
 	Ent (ad_missile).set (&qfields::enemy, Ent (I(OFS_RETURN)));
@@ -768,7 +762,7 @@ void ad_wiz_wakeup ()
 	// void() ad_wiz_wakeup =[ $hover1, ad_wiz_run1 ] {
 	QCPP_STATE(0.0f, G->ad_wiz_run1);
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-	QBUILTIN(qb::pointcontents, self->origin);
+	bi::pointcontents (self->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SOLID_)
 	{
 		// self.health = self.ad_gibhealth;
@@ -1002,41 +996,41 @@ void ad_monster_wizard ()
 	// self.ad_gib3mdl = "progs/gib_wztail.mdl"; // Tail section
 	game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(68854, "progs/gib_wztail.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// precache_model (ad_MODEL_PROJ_WIZ);  // Originally progs/w_spike.mdl
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_WIZ);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_WIZ));
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib1mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib2mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib3mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib3mdl);
 	// self.ad_idle_sound = "wizard/widle1.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55612, "wizard/widle1.wav")));
 	// self.ad_idle_sound2 = "wizard/widle2.wav";
 	game::self ().set (&qfields::ad_idle_sound2, game::Str (QSTR(55613, "wizard/widle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound2.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound2);
 	// precache_sound ("wizard/hit.wav");  // used by c code
-	QBUILTIN(qb::precache_sound, QSTR(55610, "wizard/hit.wav"));
+	bi::precache_sound (QSTRS(55610, "wizard/hit.wav"));
 	// precache_sound ("wizard/wattack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53532, "wizard/wattack.wav"));
+	bi::precache_sound (QSTRS(53532, "wizard/wattack.wav"));
 	// self.ad_pain_sound = "wizard/wpain.wav";
 	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55614, "wizard/wpain.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// self.ad_death_sound = "wizard/wdeath.wav";
 	game::self ().set (&qfields::ad_death_sound, game::Str (QSTR(55611, "wizard/wdeath.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_death_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_death_sound);
 	// self.ad_sight_sound = "wizard/wsight.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53634, "wizard/wsight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
@@ -1187,11 +1181,11 @@ void ad_minion_wizard (glm::vec3 ad_minion_org, int ad_minion_targ, float ad_min
 	// ad_update_minioncount(self, 1);   // Update spawn counters
 	qc::ad_update_minioncount(G->self.ofs (), 1.0f);
 	// ad_minion = spawn();
-	ad_minion = QBUILTINI(qb::spawn);
+	ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_wizard"; // For function searching
 	Ent (ad_minion).set (&qfields::classname, game::Str (QSTR(53633, "monster_wizard")));
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location
-	QBUILTIN(qb::setorigin, ad_minion, ad_minion_org);
+	bi::setorigin (Ent (ad_minion), ad_minion_org);
 	// ad_minion.owner = self;     // Spawner Parent Link
 	Ent (ad_minion).set (&qfields::owner, G->self);
 	// ad_minion.effects = ad_minion.flags = 0;  // make sure are blank

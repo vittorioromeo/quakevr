@@ -18,12 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int dprint = 22;
-constexpr int spawn = 13;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -38,6 +32,8 @@ constexpr int cu_SUB_ShouldSpawn = 21834;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -113,12 +109,12 @@ void cu_RemoveTarget (int cu_victim)
 	else if (E(cu_victim)->cu_trigger_field != G->world)
 	{
 		// remove(cu_victim.cu_trigger_field);
-		QBUILTIN(qb::remove, E(cu_victim)->cu_trigger_field.bits ());
+		bi::remove (E(cu_victim)->cu_trigger_field);
 	}
 	// sound(cu_victim, cu_CHAN_VOICE, "misc/null.wav", 1, 1);
 	qc::sound(cu_victim, G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, 1.0f);
 	// remove (cu_victim);
-	QBUILTIN(qb::remove, cu_victim);
+	bi::remove (Ent (cu_victim));
 	// }
 }
 
@@ -152,17 +148,17 @@ void cu_SUB_ChangeModel (int cu_ent, int cu_mdl)
 	// cu_smax = cu_ent.maxs;
 	cu_smax = E(cu_ent)->maxs;
 	// setmodel(cu_ent, cu_mdl);
-	QBUILTIN(qb::setmodel, cu_ent, cu_mdl);
+	bi::setmodel (Ent (cu_ent), Str (cu_mdl));
 	// if (cu_sz == cu_VEC_ORIGIN)
 	if (qveq(cu_sz, G->VEC_ORIGIN_))
 	{
 		// setsize(cu_ent, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, cu_ent, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (Ent (cu_ent), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// }
 		return;
 	}
 	// setsize(cu_ent, cu_smin, cu_smax);
-	QBUILTIN(qb::setsize, cu_ent, cu_smin, cu_smax);
+	bi::setsize (Ent (cu_ent), cu_smin, cu_smax);
 	// }
 }
 
@@ -184,7 +180,7 @@ float cu_SUB_ShouldSpawn ()
 	if (t0 && t1)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return cu_FALSE;
 		return 0.0f;
 	}
@@ -198,7 +194,7 @@ float cu_SUB_ShouldSpawn ()
 	if (t0 && t1)
 	{
 		// dprint("\bwarning:\b cooponly and notincoop flags both set on the same entity");
-		QBUILTIN(qb::dprint, QSTR(75657, "........ cooponly and notincoop flags both set on the same e..."));
+		bi::dprint (QSTRS(75657, "........ cooponly and notincoop flags both set on the same e..."));
 	}
 	// if ( ((self.spawnflags & cu_SPAWN_NOTCOOP) && coop) || ((self.spawnflags & cu_SPAWN_COOPONLY) && !(coop)) )
 	t0 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
@@ -212,7 +208,7 @@ float cu_SUB_ShouldSpawn ()
 	if (t0 || t1)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return cu_FALSE;
 		return 0.0f;
 	}
@@ -223,7 +219,7 @@ float cu_SUB_ShouldSpawn ()
 		if (self->impulse >= 20.0f && self->impulse < 40.0f)
 		{
 			// entity cu_t = spawn();
-			cu_t = QBUILTINI(qb::spawn);
+			cu_t = bi::spawn ().ofs ();
 			// cu_t.owner = self;
 			Ent (cu_t).set (&qfields::owner, G->self);
 			// cu_t.impulse = self.impulse;
@@ -236,7 +232,7 @@ float cu_SUB_ShouldSpawn ()
 			return G->TRUE_;
 		}
 		// else cu_dprint5("\bwarning:\b ", self.classname," with impulse ", ftos(self.impulse), "not in the triggerable range (20-39)\n");
-		QBUILTIN(qb::ftos, self->impulse);
+		bi::ftos (self->impulse);
 		qc::cu_dprint5(QSTR(75659, "........ "), QI(self->classname.bits ()), QSTR(75660, " with impulse "), QI(F(OFS_RETURN)), QSTR(75661, "not in the triggerable range (20-39)\n"));
 	}
 	// return cu_TRUE;

@@ -308,6 +308,7 @@
       ..\..\Quake\vr\vr_crates.cpp;
       ..\..\Quake\vr\vr_crosshair.cpp;
       ..\..\Quake\vr\vr_cvars.cpp;
+      ..\..\Quake\vr\vr_d3dbridge.cpp;
       ..\..\Quake\vr\vr_datafile.cpp;
       ..\..\Quake\vr\vr_dazzledata.cpp;
       ..\..\Quake\vr\vr_dazzletest.cpp;
@@ -324,6 +325,7 @@
       ..\..\Quake\vr\vr_discord.cpp;
       ..\..\Quake\vr\vr_diskcache.cpp;
       ..\..\Quake\vr\vr_dlightmap.cpp;
+      ..\..\Quake\vr\vr_dlss.cpp;
       ..\..\Quake\vr\vr_doom.cpp;
       ..\..\Quake\vr\vr_drawblend.cpp;
       ..\..\Quake\vr\vr_drawnpose.cpp;
@@ -548,6 +550,7 @@
       ..\..\Quake\vr\vr_ragtest.cpp;
       ..\..\Quake\vr\vr_ragtool.cpp;
       ..\..\Quake\vr\vr_rangerhead.cpp;
+      ..\..\Quake\vr\vr_reflex.cpp;
       ..\..\Quake\vr\vr_relight.cpp;
       ..\..\Quake\vr\vr_relight_bsp.cpp;
       ..\..\Quake\vr\vr_relight_glow.cpp;
@@ -707,7 +710,8 @@
     </ClCompile>
     <!-- The menu (vr_menu.cpp and its page groups, vr_menu_pages_*.cpp): only what is marked inline is inlined (/Ob1,
          after the Release /Ob3). Its thousands of page builders and helpers were the inliner's work and the build's
-         long pole; it is UI code, built once a page is shown (docs/vr-port/archive/ROUND22.md, "Build speed, round 2"). -->
+         long pole; it is UI code, built once a page is shown (docs/vr-port/archive/ROUND22.md, "Build speed, round 2"). Outside Debug
+         also at -O1 (its backend 4.1 -> 3.3 s alone; Android builds it at -Os: android.cmake; ROUND26.md, "bs3engine"). -->
     <ClCompile Update="..\..\Quake\vr\vr_pch.cpp">
       <PrecompiledHeader Condition="'$(QvrPch)'=='true'">Create</PrecompiledHeader>
     </ClCompile>
@@ -715,6 +719,7 @@
          Linux already does; vr.cmake the same). -->
     <ClCompile Update="..\..\Quake\vr\vr_menu.cpp">
       <AdditionalOptions>%(AdditionalOptions) /Ob1</AdditionalOptions>
+      <AdditionalOptions Condition="'$(Configuration)'!='Debug'">%(AdditionalOptions) /clang:-O1</AdditionalOptions>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles></ForcedIncludeFiles>
     </ClCompile>
@@ -728,6 +733,7 @@
       ..\..\Quake\vr\vr_menu_pages_vrsettings.cpp;
     ">
       <AdditionalOptions>%(AdditionalOptions) /Ob1</AdditionalOptions>
+      <AdditionalOptions Condition="'$(Configuration)'!='Debug'">%(AdditionalOptions) /clang:-O1</AdditionalOptions>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles></ForcedIncludeFiles>
     </ClCompile>
@@ -850,6 +856,7 @@
       ..\..\Quake\vr\vr_crtheap.h;
       ..\..\Quake\vr\vr_cvars.hpp;
       ..\..\Quake\vr\vr_cvars_util.hpp;
+      ..\..\Quake\vr\vr_d3dbridge.hpp;
       ..\..\Quake\vr\vr_dazzledata.hpp;
       ..\..\Quake\vr\vr_dazzletest.hpp;
       ..\..\Quake\vr\vr_deathview.hpp;
@@ -864,6 +871,7 @@
       ..\..\Quake\vr\vr_discord.hpp;
       ..\..\Quake\vr\vr_diskcache.hpp;
       ..\..\Quake\vr\vr_dlightmap.hpp;
+      ..\..\Quake\vr\vr_dlss.hpp;
       ..\..\Quake\vr\vr_doom.hpp;
       ..\..\Quake\vr\vr_drawblend.hpp;
       ..\..\Quake\vr\vr_drawnpose.hpp;
@@ -927,6 +935,7 @@
       ..\..\Quake\vr\vr_gameplaypresets.hpp;
       ..\..\Quake\vr\vr_gearlights.hpp;
       ..\..\Quake\vr\vr_geom.hpp;
+      ..\..\Quake\vr\vr_geom_closest.hpp;
       ..\..\Quake\vr\vr_gfx.hpp;
       ..\..\Quake\vr\vr_gfxpresets.hpp;
       ..\..\Quake\vr\vr_gizmo.hpp;
@@ -1084,6 +1093,7 @@
       ..\..\Quake\vr\vr_random.hpp;
       ..\..\Quake\vr\vr_rangerhead.hpp;
       ..\..\Quake\vr\vr_recbutton.hpp;
+      ..\..\Quake\vr\vr_reflex.hpp;
       ..\..\Quake\vr\vr_region_shared.h;
       ..\..\Quake\vr\vr_relight.hpp;
       ..\..\Quake\vr\vr_relight_internal.hpp;
@@ -2485,6 +2495,8 @@
       ..\..\Quake\game\decls\vr_util.h;
       ..\..\Quake\game\decls\vr_wpnholster.h;
       ..\..\Quake\game\decls\weapons.h;
+      ..\..\Quake\game\game_bi.h;
+      ..\..\Quake\game\game_bicore.h;
       ..\..\Quake\game\game_consts.h;
       ..\..\Quake\game\game_ent.h;
       ..\..\Quake\game\game_fields.h;

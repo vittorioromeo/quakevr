@@ -17,12 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int selfhit_segment = 221;
-constexpr int selfhit_info = 222;
-constexpr int portal_crossings = 251;
-constexpr int haptic = 71;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -40,6 +34,7 @@ constexpr int VR_SelfShot_Felt = 536;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -137,7 +132,7 @@ void VR_SelfShot_Note (int pl, glm::vec3 xAt, glm::vec3 xDir, float xPart, float
 	if (t0)
 	{
 		// dprint(sprintf("selfshot: hand %g hit part %g at %v going %v\n", xHand, xPart, xAt, xDir));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53491, "selfshot: hand %g hit part %g at %v going %v\n"), xHand, xPart, xAt, xDir));
+		bi::dprint (bi::sprintf (QSTRS(53491, "selfshot: hand %g hit part %g at %v going %v\n"), xHand, xPart, xAt, xDir));
 	}
 	// };
 }
@@ -162,20 +157,20 @@ float VR_SelfShot_Segment (int pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 			t0 = qbi::cvar_hget(G->cvarh_vr_selfshot);
 			t4 = !(!(float)((int)E(pl)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
 			F(OFS_RETURN) = qc::VR_FlatPlay(pl);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53492, "selfshot: off (option %g, tracked %g, flat %g)\n"), t0, t4, F(OFS_RETURN)));
+			bi::dprint (bi::sprintf (QSTRS(53492, "selfshot: off (option %g, tracked %g, flat %g)\n"), t0, t4, F(OFS_RETURN)));
 		}
 		// return FALSE;
 		return 0.0f;
 	}
 	// float f = selfhit_segment(pl, xFrom, xTo, 0, VR_SelfShot_Skip(pl, xHand));
 	F(OFS_RETURN) = qc::VR_SelfShot_Skip(pl, xHand);
-	f = QBUILTINF(qb::selfhit_segment, pl, xFrom, xTo, 0.0f, F(OFS_RETURN));
+	f = bi::selfhit_segment (Ent (pl), xFrom, xTo, 0.0f, F(OFS_RETURN));
 	// if(cvar_hget(cvarh_vr_selfshot_debug) >= 2)
 	t0 = qbi::cvar_hget(G->cvarh_vr_selfshot_debug) >= 2.0f;
 	if (QI(t0))
 	{
 		// dprint(sprintf("selfshot: hand %g segment %v .. %v: %g\n", xHand, xFrom, xTo, f));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53493, "selfshot: hand %g segment %v .. %v: %g\n"), xHand, xFrom, xTo, f));
+		bi::dprint (bi::sprintf (QSTRS(53493, "selfshot: hand %g segment %v .. %v: %g\n"), xHand, xFrom, xTo, f));
 	}
 	// if(f < 0)
 	if (f < 0.0f)
@@ -187,7 +182,7 @@ float VR_SelfShot_Segment (int pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 	v0 = xFrom + ((xTo - xFrom) * f);
 	QSETV(OFS_RETURN, qbi::normalize(xTo - xFrom));
 	v1 = QV(OFS_RETURN);
-	QBUILTIN(qb::selfhit_info, 0.0f);
+	bi::selfhit_info (0.0f);
 	qc::VR_SelfShot_Note(pl, v0, v1, F(OFS_RETURN), xHand);
 	// return TRUE;
 	return G->TRUE_;
@@ -206,7 +201,7 @@ void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::ve
 	t0 = !(float)((int)self->flags & (int)G->FL_CLIENT_);
 	if (!QI(t0))
 	{
-		t1 = QBUILTINF(qb::portal_crossings) > 0.0f;
+		t1 = bi::portal_crossings () > 0.0f;
 	}
 	if (t0 || t1)
 	{
@@ -222,7 +217,7 @@ void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::ve
 	if (QI(t0))
 	{
 		// dprint(sprintf("selfshot: pellet from %g to %g (struck %s)\n", from, to, trace_ent.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53494, "selfshot: pellet from %g to %g (struck %s)\n"), from, to, E(G->trace_ent)->classname.bits ()));
+		bi::dprint (bi::sprintf (QSTRS(53494, "selfshot: pellet from %g to %g (struck %s)\n"), from, to, E(G->trace_ent)->classname.bits ()));
 	}
 	// if(to <= from ||!VR_SelfShot_Segment(self, xHand, xSrc + xDir * max(0, from), trace_endpos))
 	t0 = to <= from;
@@ -281,7 +276,7 @@ void VR_SelfShot_MissileStruck (int xMissile)
 	// VR_SelfShot_Note(xMissile.owner, xMissile.origin, normalize(xMissile.velocity), selfhit_info(0), -1);
 	QSETV(OFS_RETURN, qbi::normalize(E(xMissile)->velocity));
 	v0 = QV(OFS_RETURN);
-	QBUILTIN(qb::selfhit_info, 0.0f);
+	bi::selfhit_info (0.0f);
 	qc::VR_SelfShot_Note(QI(E(xMissile)->owner.bits ()), E(xMissile)->origin, v0, F(OFS_RETURN), -1.0f);
 	// };
 }
@@ -338,7 +333,7 @@ void VR_SelfShot_Felt (int targ, float take, float save)
 	// self = targ;
 	G->self = Ent (targ);
 	// haptic(hand, 0.0, 0.25, 90, 1.0);
-	QBUILTIN(qb::haptic, hand, 0.0f, 0.25f, 90.0f, 1.0f);
+	bi::haptic (hand, 0.0f, 0.25f, 90.0f, 1.0f);
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
 	// vr_ss_felt++;

@@ -25,12 +25,6 @@ constexpr int movedir_y = 97;
 } // namespace fld
 namespace qb
 {
-constexpr int checkclient = 16;
-constexpr int findradius = 20;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -120,6 +114,7 @@ constexpr int ad_monster_boil = 13098;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -702,7 +697,7 @@ void ad_boil_checktarget ()
 		QCPP_DONE(); return;
 	}
 	// ad_client = checkclient ();
-	ad_client = QBUILTINI(qb::checkclient);
+	ad_client = bi::checkclient ().ofs ();
 	// if (!ad_client) return ad_FALSE;
 	if (!ad_client)
 	{
@@ -1097,7 +1092,7 @@ void ad_boil_explode ()
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	glm::vec3 v0, v1;
 	// self.ad_enemytarget = findradius(self.origin, self.ad_death_dmg+40);
-	QBUILTIN(qb::findradius, E(G->self)->origin, E(G->self)->ad_death_dmg + 40.0f);
+	bi::findradius (E(G->self)->origin, E(G->self)->ad_death_dmg + 40.0f);
 	game::self ().set (&qfields::ad_enemytarget, Ent (I(OFS_RETURN)));
 	// while(self.ad_enemytarget) {
 	for (;;)
@@ -1279,27 +1274,27 @@ void ad_monster_boil ()
 	// self.mdl = "progs/mon_boil.mdl";
 	self.set (&qfields::mdl, game::Str (QSTR(68868, "progs/mon_boil.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.ad_idle_sound = "zombie/boil_idle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(68869, "zombie/boil_idle1.wav")));
 	// self.ad_idle_sound2 = "zombie/boil_idle2.wav";
 	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(68870, "zombie/boil_idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// self.ad_sight_sound = "zombie/boil_sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(68871, "zombie/boil_sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.ad_pain_sound = ad_SOUND_EMPTY;
 	self.set (&qfields::ad_pain_sound, game::Str (G->ad_SOUND_EMPTY));
 	// precache_sound ("zombie/boil_squirt.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68866, "zombie/boil_squirt.wav"));
+	bi::precache_sound (QSTRS(68866, "zombie/boil_squirt.wav"));
 	// precache_sound ("zombie/boil_windup.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68865, "zombie/boil_windup.wav"));
+	bi::precache_sound (QSTRS(68865, "zombie/boil_windup.wav"));
 	// precache_sound ("zombie/boil_explode.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68867, "zombie/boil_explode.wav"));
+	bi::precache_sound (QSTRS(68867, "zombie/boil_explode.wav"));
 	// if (self.ad_poisonous) {
 	if (self->ad_poisonous != 0.0f)
 	{
@@ -1443,10 +1438,10 @@ void ad_monster_boil ()
 		F(OFS_RETURN) = qc::ad_anglemod(self->angles.y + 180.0f);
 		QSETF(G->self, fld::movedir_y, 551017, F(OFS_RETURN));
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// self.angles = self.movedir + vectoangles(v_up);
 		v0 = self->movedir;
-		v0 = v0 + QBUILTINV(qb::vectoangles, G->v_up);
+		v0 = v0 + bi::vectoangles (G->v_up);
 		self.set (&qfields::angles, v0);
 		// self.origin = self.origin + v_forward*10;
 		self.set (&qfields::origin, self->origin + (G->v_forward * 10.0f));

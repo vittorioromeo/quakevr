@@ -12,6 +12,7 @@
 #include "vr_tracy.h"
 #include "vr_spacewarp.hpp"
 #include "vr_temporal.hpp"
+#include "vr_reflex.hpp"
 #include "vr_cheats.hpp"
 #include "vr_closeup.hpp"
 #include "vr_modelmetadata.hpp"
@@ -2449,6 +2450,7 @@ extern "C" void VR_Init()
     dirparryviz::registerCommands();
     blowline::registerCommands();
     temporal::registerCommands(); // vr_temporal_error (vr_temporal.cpp)
+    reflex::registerCommands(); // vr_reflex_stats, vr_reflex_test, vr_d3dbridge_check (vr_reflex.cpp)
     spacewarp::registerCommands(); // vr_spacewarp_check (vr_spacewarp.cpp)
     edictindex::registerCommands();
     findradius::registerCommands(); // vr_findradius_stats (vr_findradius.cpp)

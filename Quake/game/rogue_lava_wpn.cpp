@@ -22,17 +22,6 @@ constexpr int punchangle_x = 25;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int vectoangles = 44;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int makeforward = 200;
-constexpr int particle2 = 67;
-constexpr int makevectors = 2;
-constexpr int pointcontents = 36;
-constexpr int remove = 14;
-constexpr int WriteVec3 = 273;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +34,7 @@ constexpr int superlavaspike_touch = 7398;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -58,7 +48,7 @@ int launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 	int newmis;
 	glm::vec3 v0;
 	// newmis = spawn();
-	newmis = QBUILTINI(qb::spawn);
+	newmis = bi::spawn ().ofs ();
 	// newmis.owner = self;
 	Ent (newmis).set (&qfields::owner, G->self);
 	// newmis.movetype = MOVETYPE_FLYMISSILE;
@@ -66,7 +56,7 @@ int launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 	// newmis.solid = SOLID_BBOX;
 	Ent (newmis).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// newmis.angles = vectoangles(dir);
-	QBUILTIN(qb::vectoangles, dir);
+	bi::vectoangles (dir);
 	Ent (newmis).set (&qfields::angles, QV(OFS_RETURN));
 	// newmis.touch = lavaspike_touch;
 	Ent (newmis).set (&qfields::touch, G->lavaspike_touch);
@@ -81,11 +71,11 @@ int launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 	// newmis.effects = newmis.effects | EF_LAVATRAIL;
 	Ent (newmis).set (&qfields::effects, (float)((int)E(newmis)->effects | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// setmodel(newmis, "progs/lspike.mdl");
-	QBUILTIN(qb::setmodel, newmis, QSTR(53426, "progs/lspike.mdl"));
+	bi::setmodel (Ent (newmis), QSTRS(53426, "progs/lspike.mdl"));
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
-	QBUILTIN(qb::setsize, newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (newmis), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin(newmis, org);
-	QBUILTIN(qb::setorigin, newmis, org);
+	bi::setorigin (Ent (newmis), org);
 	// newmis.velocity = dir * VR_NailSpeed(); // QVR: as launch_spike's (1750 until round 23)
 	v0 = dir * qc::VR_NailSpeed();
 	Ent (newmis).set (&qfields::velocity, v0);
@@ -110,7 +100,7 @@ void W_FireSuperLavaSpikes (float xHand)
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_LAVA_NAILS, 2);
 	qc::delAmmoOrClipAndUpdateCounter(xHand, G->AID_LAVA_NAILS_, 2.0f);
 	// makeforward(VRGetWeaponFireRot(xHand));
-	QBUILTIN(qb::makeforward, qc::VRGetWeaponFireRot(xHand));
+	bi::makeforward (qc::VRGetWeaponFireRot(xHand));
 	// dir = v_forward;
 	dir = G->v_forward;
 	// newmis = launch_lava_spike(VRGetMuzzlePos(xHand), dir);
@@ -125,9 +115,9 @@ void W_FireSuperLavaSpikes (float xHand)
 	// newmis.vr_shot_push_kind = QVR_SHOTPUSH_SUPERNAIL;
 	Ent (newmis).set (&qfields::vr_shot_push_kind, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel(newmis, "progs/lspike.mdl");
-	QBUILTIN(qb::setmodel, newmis, QSTR(53426, "progs/lspike.mdl"));
+	bi::setmodel (Ent (newmis), QSTRS(53426, "progs/lspike.mdl"));
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
-	QBUILTIN(qb::setsize, newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (newmis), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 382623, -2.0f);
 	// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
@@ -135,7 +125,7 @@ void W_FireSuperLavaSpikes (float xHand)
 	// VRGunHaptic(xHand, 0.05, 150, 1.0);
 	qc::VRGunHaptic(xHand, 0.0500000007f, 150.0f, 1.0f);
 	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
-	QBUILTIN(qb::particle2, (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
+	bi::particle2 ((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
 	// };
 }
 
@@ -149,7 +139,7 @@ void W_FireLavaSpikes (float xHand, float ox)
 	int newmis;
 	glm::vec3 dir, v4, v7;
 	// makevectors(VRGetWeaponFireRot(xHand));
-	QBUILTIN(qb::makevectors, qc::VRGetWeaponFireRot(xHand));
+	bi::makevectors (qc::VRGetWeaponFireRot(xHand));
 	// if(getCurrentAmmoOrClip(xHand) >= 2 && VRGetWeapon(xHand) == WID_SUPER_NAILGUN)
 	if (qc::getCurrentAmmoOrClip(xHand) >= 2.0f && ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 7.0f)
 	{
@@ -189,7 +179,7 @@ void W_FireLavaSpikes (float xHand, float ox)
 	qc::VRGunHaptic(xHand, 0.0500000007f, 150.0f, 1.0f);
 	// particle2(VRGetMuzzlePos(xHand) + v_right*ox, '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
 	v7 = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
-	QBUILTIN(qb::particle2, v7 + (G->v_right * ox), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
+	bi::particle2 (v7 + (G->v_right * ox), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
 	// };
 }
 
@@ -212,11 +202,11 @@ void lavaspike_touch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
+	bi::pointcontents (E(G->self)->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SKY_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -273,12 +263,12 @@ void lavaspike_touch ()
 			qc::WriteByte(G->cVR_OffHand, G->cVR_OffHand);
 			// WriteVec3(MSG_BROADCAST, self.origin);
 		}
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+		bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 		// VR_Proj_End();
 	}
 	qc::VR_Proj_End();
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -302,11 +292,11 @@ void superlavaspike_touch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
+	bi::pointcontents (E(G->self)->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SKY_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -357,12 +347,12 @@ void superlavaspike_touch ()
 		// WriteByte(MSG_BROADCAST, TE_SUPERSPIKE);
 		qc::WriteByte(G->cVR_OffHand, G->TRUE_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+		bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 		// VR_Proj_End();
 	}
 	qc::VR_Proj_End();
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 } // namespace qc

@@ -18,8 +18,6 @@ constexpr int avelocity_x = 22;
 } // namespace fld
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -33,6 +31,7 @@ constexpr int func_bob = 1733;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -94,7 +93,7 @@ void MG_func_bob_tick (float dt)
 	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * dt);
 	offs = qc::MG_func_bob_GetPositionForAngle(self->avelocity.x * dt);
 	// setorigin(self, offs);
-	QBUILTIN(qb::setorigin, G->self, offs);
+	bi::setorigin (G->self, offs);
 	// }
 }
 
@@ -172,9 +171,9 @@ void func_bob ()
 		return;
 	}
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// if(!self.dest) self.dest = '0 0 64';
 	if (qvnot(self->dest))
 	{
@@ -219,7 +218,7 @@ void func_bob ()
 		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setorigin(self, self.origin); // link after setting collision type, even while stopped
 	}
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// if(self.spawnflags & FUNC_BOB_START_ON)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{

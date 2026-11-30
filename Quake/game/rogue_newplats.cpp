@@ -23,12 +23,6 @@ constexpr int pos1_z = 532;
 } // namespace fld
 namespace qb
 {
-constexpr int objerror = 10;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int precache_sound = 18;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -61,6 +55,7 @@ constexpr int func_new_plat = 7964;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -154,7 +149,7 @@ void dn_and_wait_crush ()
 		return;
 	}
 	// objerror ("plat_new_crush: bad self.state\n");
-	QBUILTIN(qb::objerror, QSTR(62444, "plat_new_crush: bad self.state\n"));
+	bi::objerror (QSTRS(62444, "plat_new_crush: bad self.state\n"));
 	// };
 }
 
@@ -257,7 +252,7 @@ void toggle_crush ()
 		return;
 	}
 	// objerror ("plat_new_crush: bad self.state\n");
-	QBUILTIN(qb::objerror, QSTR(62444, "plat_new_crush: bad self.state\n"));
+	bi::objerror (QSTRS(62444, "plat_new_crush: bad self.state\n"));
 	// };
 }
 
@@ -430,7 +425,7 @@ void plat2_spawn_inside_trigger ()
 	int trigger;
 	glm::vec3 tmin, tmax;
 	// trigger = spawn();
-	trigger = QBUILTINI(qb::spawn);
+	trigger = bi::spawn ().ofs ();
 	// trigger.touch = plat2_center_touch;
 	Ent (trigger).set (&qfields::touch, G->plat2_center_touch);
 	// trigger.movetype = MOVETYPE_NONE;
@@ -468,7 +463,7 @@ void plat2_spawn_inside_trigger ()
 		tmax.y = tmin.y + 1.0f;
 	}
 	// setsize(trigger, tmin, tmax);
-	QBUILTIN(qb::setsize, trigger, tmin, tmax);
+	bi::setsize (Ent (trigger), tmin, tmax);
 	// };
 }
 
@@ -749,7 +744,7 @@ void plat2_crush ()
 		return;
 	}
 	// objerror ("plat2_crush: bad self.state\n");
-	QBUILTIN(qb::objerror, QSTR(62445, "plat2_crush: bad self.state\n"));
+	bi::objerror (QSTRS(62445, "plat2_crush: bad self.state\n"));
 	// };
 }
 
@@ -827,9 +822,9 @@ void func_new_plat ()
 	if (self->sounds == 1.0f)
 	{
 		// precache_sound("plats/plat1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56761, "plats/plat1.wav"));
+		bi::precache_sound (QSTRS(56761, "plats/plat1.wav"));
 		// precache_sound("plats/plat2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56762, "plats/plat2.wav"));
+		bi::precache_sound (QSTRS(56762, "plats/plat2.wav"));
 		// self.noise = "plats/plat1.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56761, "plats/plat1.wav")));
 		// self.noise1 = "plats/plat2.wav";
@@ -839,9 +834,9 @@ void func_new_plat ()
 	if (self->sounds == 2.0f)
 	{
 		// precache_sound("plats/medplat1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56763, "plats/medplat1.wav"));
+		bi::precache_sound (QSTRS(56763, "plats/medplat1.wav"));
 		// precache_sound("plats/medplat2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56764, "plats/medplat2.wav"));
+		bi::precache_sound (QSTRS(56764, "plats/medplat2.wav"));
 		// self.noise = "plats/medplat1.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56763, "plats/medplat1.wav")));
 		// self.noise1 = "plats/medplat2.wav";
@@ -858,11 +853,11 @@ void func_new_plat ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize(self, self.mins , self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// if(!self.speed)
 	if (!QI(self->speed))
 	{
@@ -912,7 +907,7 @@ void func_new_plat ()
 			// self.state = STATE_BOTTOM;
 			self.set (&qfields::state, G->TRUE_);
 			// setorigin(self, self.pos2);
-			QBUILTIN(qb::setorigin, G->self, self->pos2);
+			bi::setorigin (G->self, self->pos2);
 			// else
 			// self.state = STATE_TOP;
 		}
@@ -938,7 +933,7 @@ void func_new_plat ()
 		if (negativeHeight == 1.0f)
 		{
 			// setorigin(self, self.pos2);
-			QBUILTIN(qb::setorigin, G->self, self->pos2);
+			bi::setorigin (G->self, self->pos2);
 			// self.state = STATE_BOTTOM;
 			self.set (&qfields::state, G->TRUE_);
 			// else
@@ -1020,7 +1015,7 @@ void func_new_plat ()
 			// self.spawnflags = PLAT2;
 			self.set (&qfields::spawnflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 			// setorigin(self, self.pos2);
-			QBUILTIN(qb::setorigin, G->self, self->pos2);
+			bi::setorigin (G->self, self->pos2);
 			// else
 			// self.spawnflags = self.spawnflags | START_AT_TOP;
 		}

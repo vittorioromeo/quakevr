@@ -23,11 +23,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int WriteVec3 = 273;
-constexpr int precache_sound = 18;
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -42,6 +37,7 @@ constexpr int func_multi_exploder = 6515;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -85,7 +81,7 @@ void exploder_fire ()
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+		bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	}
 	// BecomeExplosion();
 	qc::BecomeExplosion();
@@ -129,9 +125,9 @@ void func_exploder ()
 	const FnFrame frame (fnum::func_exploder);
 	const Ent self = game::self ();
 	// precache_sound("misc/shortexp.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61174, "misc/shortexp.wav"));
+	bi::precache_sound (QSTRS(61174, "misc/shortexp.wav"));
 	// precache_sound("misc/longexpl.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61175, "misc/longexpl.wav"));
+	bi::precache_sound (QSTRS(61175, "misc/longexpl.wav"));
 	// self.classname = "exploder";
 	self.set (&qfields::classname, game::Str (QSTR(62098, "exploder")));
 	// self.use = exploder_use;
@@ -194,12 +190,12 @@ void multi_exploder_fire ()
 	if (G->time > E(G->self)->duration)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// expl = spawn();
-	expl = QBUILTINI(qb::spawn);
+	expl = bi::spawn ().ofs ();
 	// expl.owner = self.owner;
 	Ent (expl).set (&qfields::owner, E(G->self)->owner);
 	// expl.dmg = self.dmg;
@@ -231,7 +227,7 @@ void multi_exploder_fire ()
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, expl.origin);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(expl)->origin);
+		bi::WriteVec3 (G->cVR_OffHand, E(expl)->origin);
 	}
 	// temp = self;
 	t0 = G->self.ofs ();
@@ -253,7 +249,7 @@ void multi_explosion (glm::vec3 loc, float rad, float damage, float dur, float p
 	// temp = self;
 	t0 = G->self.ofs ();
 	// self = spawn();
-	G->self = Ent (QBUILTINI(qb::spawn));
+	G->self = Ent (bi::spawn ().ofs ());
 	// self.origin = loc;
 	QSETV3(G->self, fld::origin_x, 367002, loc);
 	// self.dmg = damage;
@@ -323,15 +319,15 @@ void func_multi_exploder ()
 	const FnFrame frame (fnum::func_multi_exploder);
 	const Ent self = game::self ();
 	// precache_sound("misc/shortexp.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61174, "misc/shortexp.wav"));
+	bi::precache_sound (QSTRS(61174, "misc/shortexp.wav"));
 	// precache_sound("misc/longexpl.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61175, "misc/longexpl.wav"));
+	bi::precache_sound (QSTRS(61175, "misc/longexpl.wav"));
 	// self.classname = "exploder";
 	self.set (&qfields::classname, game::Str (QSTR(62098, "exploder")));
 	// self.use = multi_exploder_use;
 	self.set (&qfields::use, G->multi_exploder_use);
 	// setmodel(self,self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.modelindex = 0;

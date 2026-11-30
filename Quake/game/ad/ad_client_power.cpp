@@ -53,6 +53,7 @@ constexpr int ad_ClientPowerups = 10373;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

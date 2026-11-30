@@ -19,14 +19,6 @@ constexpr int oldorigin = 13;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int lightstyle = 31;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int setmodel = 4;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -42,6 +34,8 @@ constexpr int ad_func_shadow = 10023;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -104,7 +98,7 @@ void ArrayGet_ad_shad_str (float __indexg)
 			QCPP_RETURNG(g::ad_shad_str + 9); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 10.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 10.0f));
 	QCPP_RETURNG(g::ad_shad_str + 9); return;
 }
 
@@ -144,7 +138,7 @@ void ad_switch_shadow_on ()
 		return;
 	}
 	// lightstyle(self.ad_switchshadstyle, ad_shad_str[ad_SWITCH_ARRAY_OFF]);
-	QBUILTIN(qb::lightstyle, self->ad_switchshadstyle, G->ad_shad_str[0]);
+	bi::lightstyle (self->ad_switchshadstyle, Str (G->ad_shad_str[0]));
 	// };
 }
 
@@ -160,7 +154,7 @@ void ad_switch_shadow_off ()
 		return;
 	}
 	// lightstyle(self.ad_switchshadstyle, ad_shad_str[ad_SWITCH_ARRAY_ON]);
-	QBUILTIN(qb::lightstyle, self->ad_switchshadstyle, G->ad_shad_str[9]);
+	bi::lightstyle (self->ad_switchshadstyle, Str (G->ad_shad_str[9]));
 	// };
 }
 
@@ -208,7 +202,7 @@ void ad_func_shadow_controller ()
 		G->self = E(G->self)->owner;
 		// lightstyle(self.ad_switchshadstyle, ad_shad_str[self.count]);
 		qc::ArrayGet_ad_shad_str(E(G->self)->count);
-		QBUILTIN(qb::lightstyle, E(G->self)->ad_switchshadstyle, F(OFS_RETURN));
+		bi::lightstyle (E(G->self)->ad_switchshadstyle, Str (QI (F(OFS_RETURN))));
 		// self = ad_tself;
 		G->self = Ent (ad_tself);
 	}
@@ -222,7 +216,7 @@ void ad_func_shadow_setup_controller ()
 	const FnFrame frame (fnum::ad_func_shadow_setup_controller);
 	const Ent self = game::self ();
 	// self.ad_switchfader = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	self.set (&qfields::ad_switchfader, Ent (I(OFS_RETURN)));
 	// self.ad_switchfader.ad_classtype = ad_CT_CONTROL;
 	Ent (self->ad_switchfader).set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
@@ -233,9 +227,9 @@ void ad_func_shadow_setup_controller ()
 	// self.ad_switchfader.solid = ad_SOLID_NOT;
 	Ent (self->ad_switchfader).set (&qfields::solid, 0.0f);
 	// setorigin(self.ad_switchfader, self.oldorigin);
-	QBUILTIN(qb::setorigin, self->ad_switchfader.bits (), self->oldorigin);
+	bi::setorigin (self->ad_switchfader, self->oldorigin);
 	// setsize (self.ad_switchfader, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, self->ad_switchfader.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_switchfader, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_switchfader.state = 0;
 	Ent (self->ad_switchfader).set (&qfields::state, 0.0f);
 	// self.ad_switchfader.think = ad_func_shadow_controller;
@@ -302,7 +296,7 @@ void ad_func_shadow ()
 	// self.mdl = self.model;
 	game::self ().set (&qfields::mdl, E(G->self)->model);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+	bi::setmodel (G->self, E(G->self)->mdl);
 	// self.oldorigin = ad_bmodel_origin(self);
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 	QSETV3(G->self, fld::oldorigin, 459410, QV(OFS_RETURN));
@@ -310,11 +304,11 @@ void ad_func_shadow ()
 	if (E(G->self)->ad_switchshadstyle == 0.0f)
 	{
 		// dprint("\b[FUNC_SHADOW]\b Missing _switchableshadow entity key!!!\n");
-		QBUILTIN(qb::dprint, QSTR(67448, "............. Missing _switchableshadow entity key!!!\n"));
+		bi::dprint (QSTRS(67448, "............. Missing _switchableshadow entity key!!!\n"));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// setmodel (self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 		// return;
 		return;
 	}
@@ -323,7 +317,7 @@ void ad_func_shadow ()
 	// self.solid = ad_SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// if (self.spawnflags & ad_FUNC_SHADOW_FADING) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{

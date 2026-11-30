@@ -19,8 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +35,7 @@ constexpr int func_elvtr_button = 7319;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -226,7 +225,7 @@ void func_elvtr_button ()
 	if (self->sounds == 0.0f)
 	{
 		// precache_sound("buttons/airbut1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56434, "buttons/airbut1.wav"));
+		bi::precache_sound (QSTRS(56434, "buttons/airbut1.wav"));
 		// self.noise = "buttons/airbut1.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56434, "buttons/airbut1.wav")));
 	}
@@ -234,7 +233,7 @@ void func_elvtr_button ()
 	if (self->sounds == 1.0f)
 	{
 		// precache_sound("buttons/switch21.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56435, "buttons/switch21.wav"));
+		bi::precache_sound (QSTRS(56435, "buttons/switch21.wav"));
 		// self.noise = "buttons/switch21.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56435, "buttons/switch21.wav")));
 	}
@@ -242,7 +241,7 @@ void func_elvtr_button ()
 	if (self->sounds == 2.0f)
 	{
 		// precache_sound("buttons/switch02.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56436, "buttons/switch02.wav"));
+		bi::precache_sound (QSTRS(56436, "buttons/switch02.wav"));
 		// self.noise = "buttons/switch02.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56436, "buttons/switch02.wav")));
 	}
@@ -250,7 +249,7 @@ void func_elvtr_button ()
 	if (self->sounds == 3.0f)
 	{
 		// precache_sound("buttons/switch04.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56437, "buttons/switch04.wav"));
+		bi::precache_sound (QSTRS(56437, "buttons/switch04.wav"));
 		// self.noise = "buttons/switch04.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56437, "buttons/switch04.wav")));
 	}
@@ -261,7 +260,7 @@ void func_elvtr_button ()
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.blocked = elvtr_button_blocked;
 	self.set (&qfields::blocked, G->elvtr_button_blocked);
 	// self.use = elvtr_button_use;

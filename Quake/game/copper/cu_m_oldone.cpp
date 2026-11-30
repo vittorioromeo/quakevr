@@ -25,16 +25,6 @@ constexpr int model = 29;
 } // namespace fld
 namespace qb
 {
-constexpr int lightstyle = 31;
-constexpr int find = 17;
-constexpr int error = 9;
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int findradius = 20;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -120,6 +110,7 @@ constexpr int cu_monster_oldone = 24479;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -767,7 +758,7 @@ void cu_old_thrash18 ()
 	float t0;
 	// void() cu_old_thrash18 =[ $shake18, cu_old_thrash19 ] {lightstyle(0, "j");
 	QCPP_STATE(63.0f, G->cu_old_thrash19);
-	QBUILTIN(qb::lightstyle, 0.0f, QSTR(55416, "j"));
+	bi::lightstyle (0.0f, QSTRS(55416, "j"));
 	// sound (self, cu_CHAN_VOICE, "misc/null.wav", 1, cu_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 	// if (!(self.spawnflags & 1) && self.health <= 0)
@@ -793,7 +784,7 @@ void cu_old_thrash18 ()
 	if (self->cu_strength > 0.0f)
 	{
 		// lightstyle(0, "m");
-		QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
+		bi::lightstyle (0.0f, QSTRS(55419, "m"));
 		// self.think = cu_old_idle1;
 		self.set (&qfields::think, G->cu_old_idle1);
 		// return;
@@ -838,27 +829,27 @@ void cu_shub_set_viewpoints ()
 	// cu_intermission = 1;
 	G->cu_intermission = 1.0f;
 	// cu_pos = find (world, classname, "info_intermission");
-	cu_pos = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56502, "info_intermission"));
+	cu_pos = bi::find (G->world, fld::classname, QSTRS(56502, "info_intermission")).ofs ();
 	// if (!cu_pos)
 	if (!cu_pos)
 	{
 		// cu_pos = find (world, classname, "info_player_start");
-		cu_pos = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56503, "info_player_start"));
+		cu_pos = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
 	}
 	// if (!cu_pos)
 	if (!cu_pos)
 	{
 		// error ("no info_intermission");
-		QBUILTIN(qb::error, QSTR(62002, "no info_intermission"));
+		bi::error (QSTRS(62002, "no info_intermission"));
 	}
 	// self.cu_buddy = cu_pos;
 	self.set (&qfields::cu_buddy, Ent (cu_pos));
 	// cu_pl = find (world, classname, "misc_teleporttrain");
-	cu_pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62003, "misc_teleporttrain"));
+	cu_pl = bi::find (G->world, fld::classname, QSTRS(62003, "misc_teleporttrain")).ofs ();
 	// if (cu_pl) remove (cu_pl);
 	if (cu_pl)
 	{
-		QBUILTIN(qb::remove, cu_pl);
+		bi::remove (Ent (cu_pl));
 	}
 	// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
@@ -906,7 +897,7 @@ void cu_shub_finale_1 ()
 	// cu_shub_set_viewpoints();
 	qc::cu_shub_set_viewpoints();
 	// cu_timer = spawn();
-	cu_timer = QBUILTINI(qb::spawn);
+	cu_timer = bi::spawn ().ofs ();
 	// cu_timer.nextthink = time + 1;
 	Ent (cu_timer).set (&qfields::nextthink, G->time + 1.0f);
 	// cu_timer.think = cu_shub_finale_2;
@@ -924,7 +915,7 @@ void cu_shub_finale_2 ()
 	const Ent self = game::self ();
 	glm::vec3 cu_o;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// cu_o = self.origin + 100 * v_forward;
 	cu_o = self->origin + (100.0f * G->v_forward);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
@@ -1031,7 +1022,7 @@ void cu_shub_finale_4 ()
 		z = z + 96.0f;
 	}
 	// lightstyle(0, "m");
-	QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
+	bi::lightstyle (0.0f, QSTRS(55419, "m"));
 	// self.origin = cu_org;
 	QSETV3(G->self, fld::origin_x, 826926, cu_org);
 	// cu_killed_monster();
@@ -1050,15 +1041,15 @@ void cu_shub_finale_4 ()
 			qc::cu_shub_set_viewpoints();
 		}
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// cu_n = spawn();
-		cu_n = QBUILTINI(qb::spawn);
+		cu_n = bi::spawn ().ofs ();
 		// setmodel (cu_n, "progs/player.mdl");
-		QBUILTIN(qb::setmodel, cu_n, QSTR(55482, "progs/player.mdl"));
+		bi::setmodel (Ent (cu_n), QSTRS(55482, "progs/player.mdl"));
 		// cu_n.angles = self.angles;
 		Ent (cu_n).set (&qfields::angles, E(G->self)->angles);
 		// setorigin (cu_n, self.origin + v_forward * 128);
-		QBUILTIN(qb::setorigin, cu_n, E(G->self)->origin + (G->v_forward * 128.0f));
+		bi::setorigin (Ent (cu_n), E(G->self)->origin + (G->v_forward * 128.0f));
 		// if (cu_skill > 2) // axe on nightmare because you are very badass
 		if (G->cu_skill > 2.0f)
 		{
@@ -1105,7 +1096,7 @@ void cu_shub_finale_4 ()
 		qc::WriteByte(G->VR_ATT_DAGGER_, 2.0f);
 	}
 	// remove (self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// }
 }
 
@@ -1128,7 +1119,7 @@ void cu_shub_gibnearby ()
 	const FnFrame frame (fnum::cu_shub_gibnearby);
 	int cu_head;
 	// cu_head = findradius(self.origin, 272);
-	cu_head = QBUILTINI(qb::findradius, E(G->self)->origin, 272.0f);
+	cu_head = bi::findradius (E(G->self)->origin, 272.0f).ofs ();
 	// while (cu_head)
 	for (;;)
 	{
@@ -1152,7 +1143,7 @@ void cu_shub_gibnearby ()
 		frame.loop ();
 		if (!cu_head) break;
 		// remove(cu_head);
-		QBUILTIN(qb::remove, cu_head);
+		bi::remove (Ent (cu_head));
 		// cu_head = cu_head.chain;
 		cu_head = E(cu_head)->chain.ofs ();
 	}
@@ -1252,7 +1243,7 @@ void cu_monster_oldone ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1273,9 +1264,9 @@ void cu_monster_oldone ()
 	// self.cu_type = "boss";
 	self.set (&qfields::cu_type, game::Str (QSTR(61606, "boss")));
 	// setmodel (self, "progs/oldone.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62020, "progs/oldone.mdl"));
+	bi::setmodel (G->self, QSTRS(62020, "progs/oldone.mdl"));
 	// setsize (self, '-128 -128 -24', '128 128 256');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
+	bi::setsize (G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
 	// if (!self.cu_strength)
 	if (!QI(self->cu_strength))
 	{
