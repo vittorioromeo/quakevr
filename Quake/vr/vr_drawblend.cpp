@@ -38,10 +38,8 @@
 #include "vr_view_internal.hpp"
 
 #include "Zancle/Math/Acos.hpp"
-#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
-#include "Zancle/Math/MinMax.hpp"
 #include "vr_api.h"
 
 

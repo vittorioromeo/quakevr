@@ -15,7 +15,6 @@
 #include "vr_api.h"
 
 #include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 

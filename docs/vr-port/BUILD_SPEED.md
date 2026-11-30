@@ -1102,6 +1102,97 @@ No tests (his words: build only).
   direct users (30 engine C files with other-OS branches, 50 VR files with C-library .inc pieces: replace_stdinc.py's
   skips), (6) glm's vec3 core (type_vec3.hpp is the cost; `ext/vector_float3.hpp` alone is no cheaper).
 
+## The heaviest TUs' backend (branch agent/buildtu, 2026-11-30)
+
+His words (words_1201g.md, his cba_report.ps1 run 2026-11-30_121059): "Backend: vr_menu 10.0 s (menu_detail::row 3.5 s),
+gu_ad_mon_dfury 7.8, golem 5.8, vr_arena_perks 5.4." Functions: row 3.5 s, `seat::part<Copies>` 1.4 s, VR_CVars_InitGenerated
+1.2 s, buildShell 1.1 s. Each found with `-ftime-trace`'s OptFunction events (scratch/buildtu_tu.py: a TU's top functions).
+
+Done (engine side, no behaviour change):
+- **vr_menu.cpp `row(opt::Id)`**: a ~2800-case switch, each case building its Item inline (cycle choices in a Vector, help,
+  extent). Now `rowSpecs[]`, one `constexpr` table made from vr_menu_rows.inc by the same X-macros (each cycle's choices a
+  `constexpr Choice[]` in `namespace rowchoices`), and row() a lookup and four calls (toggle, slider, cycle, key). A
+  `static_assert` keeps the table one per `opt::Id`. vr_menu_rows.inc unchanged.
+- **vr_mpavatar.cpp `seat::part<Copies>`**: Copies' construction (the avatars, their histories, ~50 Drawn each with ~40
+  ViewEntity) was inlined and unrolled into part<Copies>. Copies, AvatarHistory and Drawn have out-of-line
+  `[[gnu::noinline]]` default constructors, and so does **view::ViewEntity** (vr_view.hpp, defined in vr_view.cpp: every
+  array of them, in any file, no longer unrolls entity_t's clearing).
+- **vr_agarmor.cpp `buildShell`**: its big one-caller steps (helmetOf, platesOf, bridgesOf, clipPiece, fillRadii, buildBody,
+  buildSkeletalBody, girdleShells) are `[[gnu::noinline]]`: inlined, they made one huge function.
+
+Backend, cba_report.ps1 on the tree before (2026-11-30_124032) and after (_125740, after merging origin/next): the machine
+was shared with other builds (load differs between the runs: untouched game TUs read 5-25% lower in the second), so the
+headline totals are not mine alone (wall 202 -> 175 s, compile CPU 849 -> 652 s, backend 568 -> 455 s; the frontend drop is
+next's include work).
+
+| TU | before | after | function | before | after |
+|---|---|---|---|---|---|
+| vr_menu | 13.5 s | 3.3 s | row() | 3.9 s | < 0.05 s |
+| vr_mpavatar | 4.6 s | 0.9 s | part<Copies> | 3.1 s | (gone; Drawn() 0.9 s before ViewEntity's) |
+| vr_agarmor | 5.5 s | 3.6 s | buildShell | 1.6 s | 0.13 s |
+| vr_view | 4.4 s | 3.8 s | | | |
+| vr_flatsight | 6.1 s | 3.2 s | (ViewEntity arrays) | | |
+
+Planned, not done (game side: Quake/game and its unity groups wait for qcidiom7):
+- **The AD monster unity groups** (gu_ad_mon_dfury 8.8 s, golem 6.9, bossmammoth 5.8, xmas_snowman 5.7...): no heavy
+  function (the costliest ~150 ms); the cost is their number: dfury's group holds 3114 functions (each monster frame a
+  function). Across the 89 groups backend correlates with the function count (0.91), much less with bytes (0.75).
+  game_unity.py groups 8 consecutive files; grouping consecutive files by function count instead (the same 89 groups, at
+  most 16 files) makes the largest 720 functions instead of 3114: the longest game TU ~2-3 s instead of ~9 s, for the same
+  total. (scratch/buildtu_unity_plan.py in the agent's tree measured it.) A file-count cap keeps an edit's rebuild small.
+- **VR_CVars_InitGenerated** (vr_cvars_gen.cpp, 0.6-1.2 s): 2333 `VR_CVar_Make` calls in one function, each three VM
+  stores and a call. The translator (or the QC) could emit a table of {string, global} pairs and one loop.
+- **gu_vr_arena_perks** (4.5-6.1 s): the same as the monster groups (many small functions); the grouping above covers it.
+
+Left for another pass (engine, not in the brief): VR_SetupViewEntities 1.0-1.2 s, ImFontAtlasBuildUpdateBasicTexData 1.0 s
+(Dear ImGui's), agarmor's lookCheck_f / checkModel (0.6-0.8 s each, debug commands).
+
+**includes11** (2026-11-30: unused includes by tool, the internal headers). His words (2026-12-01, items 1 and 5): "There are
+still headers to untangle (remove dependencies, replace `#include` with forward-declarations when possible, move
+definitions of functions from headers to source files ...)" and "Some includes seem to be unused, e.g. `#include
+"vr_zancle.hpp"` in `vr_box3d_internal.hpp`. ... Use a tool like IWYU or clang-tidy and iteratively clean up unused
+includes." Build only, no tests (his rule for include work, 2026-11-30). The tool: clang-include-cleaner (VS 2026's LLVM,
+the include_check.py loop); IWYU was not needed.
+- `header_prune.py [--apply] [--keep RE] <header>`: drops a header's own unused includes (the tool on the header as its
+  main file; `<system>`/glm kept, as the tool maps those names to detail headers), gives each user (direct or through
+  another header) the headers it used through them and the pruned header no longer brings (the tool's insertions on the
+  user, minus the kept includes' /showIncludes closure), then syntax-checks the users and puts back the dropped header
+  that declares each name an error asks for (the tool misses names in `.inc` pieces, macros, using-directives).
+- `drop_unused.py [--apply] <include_check output>`: removes the "-" includes of .c/.cpp files, removal only; a file is
+  kept changed only if it compiles in both flavours (dev, QVR_RELEASE), else put back whole. Never: system/glm, bases
+  and platform layers (q_defs/q_stdinc/q_windows/q_sdl/SDL/q_gl), PCH sources (quakedef.c, vr_pch.cpp), files with
+  other-OS branches (an #ifdef _WIN32 counts: 11 files put back after the Android build caught one) or .inc pieces.
+- `hoist_inc_includes.py`: a `.inc` included inside `namespace menu_detail` that includes Zancle headers must find them
+  already included at file scope, or `za::` lands in `menu_detail::za` (the menu pages, once vr_menu_internal.hpp stopped
+  bringing them).
+- Done: vr_box3d_internal.hpp 95 -> 44 includes (vr_zancle.hpp, vr_main, vr_portals, vr_weapons, vr_props... and 25
+  Zancle algorithm/math headers its users include themselves); vr_menu_internal.hpp 92 -> 28; vr_view_internal.hpp
+  127 -> ~41; vr_particles/hitmodel/hull/hitreact/audio/foegrab_internal.hpp ~30 each. 148 VR and engine files lost 324
+  unused includes. Objects: 148/148 identical for the removals; the pruned headers' 67 users identical or the same
+  symbols (llvm-nm) in a different layout (declaration order). Kit build, his-path rebuild and Android build_native.sh.
+- Function bodies out of headers: the internal headers' inline functions are small (box3d's 19 are accessors and
+  templates its parts call per contact); none moved. Forward declarations: vr_api.h's includes (progs.h, world.h,
+  q_sound.h, modelgen.h, wad.h, zone.h, sys.h, cvar.h, pr_comp.h) are needed only as type names (edict_t x24, trace_t
+  x16, portable_samplepair_t x9, channel_t x5, qpic_t, sfx_t, stvert_t, dtriangle_t, trivertx_t, cache_user_t, func_t,
+  qfileofs_t), but six are anonymous structs (`typedef struct {...} trace_t;`): forward typedefs need tags on them first,
+  and the 357 users then include what they used through vr_api.h (header_prune.py's user plan). vr_api.h alone is ~43 ms
+  (header_cost), q_defs.h 15 and progs.h 10 of it, its 860 declarations ~10: not done here (next, with an area split).
+
+| full rebuild (cba_report.ps1, his path: Release, PCH) | wall | compile CPU-s | frontend | backend |
+|---|---|---|---|---|
+| before (origin/next 2026-11-30 12:27) | 198.2 s | 1086 | 301 | 758 |
+| after includes11 (+ merged next) | 190.2 s | 690 | 186 | 480 |
+
+- The machine was heavily loaded by other workers' builds in both runs (2x his 104 s wall); the backend's own -37% shows
+  most of the CPU-s drop is load, not this change. Per header (CBA, same runs): vr_box3d_internal.hpp 6.4 s (x27, 238 ms)
+  -> 3.3 s (122 ms); vr_menu_internal.hpp 5.5 s (x8, 688 ms) -> 3.0 s (375 ms); vr_api.h 6.0 -> 4.5 s (unchanged; load).
+  Interleaved header_cost (steadier): vr_box3d_internal.hpp 307/260 -> 232/240 ms, vr_menu_internal.hpp 385/378 ->
+  289/313 ms alone (their users include most of what was dropped themselves, so a user saves less than that).
+- Next: (1) vr_api.h: tags on the six anonymous engine structs, forward typedefs, then a split by hook area (its section
+  comments) with replace_vr_cvars.py-style user rewriting; (2) drop_unused's 16 put-back files want the tool's
+  insertions applied with the removals; (3) header_prune.py over the remaining many-include headers (vr_*.hpp with 25+
+  includes) and a second include_check pass over the sources after it.
+
 ## windows.h behind vr_platform.h (includes10, 2026-11-30)
 
 His words (2026-12-01, item 4 of his ClangBuildAnalyzer notes): "`windows.h` and `q_windows.h` are used in quite a few

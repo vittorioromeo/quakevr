@@ -8,7 +8,6 @@
 #include "q_types.h"
 #include "vr_geom.hpp"
 #include "vr_hitmodel.hpp"
-#include "vr_ad.hpp" // AD support: small pellets retain precise model/corpse impacts.
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>
@@ -19,42 +18,14 @@
 #include "modelgen.h"
 #include "gl_model.h"
 #include "glquake.h"
-#include "vr_api.h"
-#include "vr_held.hpp"
-#include "vr_jobs.hpp"
-#include "vr_lines.hpp"
-#include "vr_modelcollide.hpp"
-#include "vr_profile.hpp"
-#include "vr_progs.hpp"
-#include "vr_props.hpp"
-#include "vr_mem.hpp"
-#include "vr_ragdoll.hpp"
 
-#include "Zancle/Algorithm/AnyOf.hpp"
-#include "Zancle/Algorithm/Copy.hpp"
-#include "Zancle/Algorithm/Fill.hpp"
-#include "Zancle/Algorithm/Iota.hpp"
-#include "Zancle/Algorithm/NthElement.hpp"
 #include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Base/Swap.hpp"
-#include "Zancle/Chrono/Clock.hpp"
-#include "Zancle/Base/BitCast.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Math/Cos.hpp"
-#include "Zancle/Math/Fabs.hpp"
-#include "Zancle/Math/MinMax.hpp"
-#include "Zancle/Math/Sin.hpp"
-#include "Zancle/Math/Sqrt.hpp"
-#include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "Zancle/String/String.hpp"
-#include "Zancle/Vocabulary/Pair.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
-#include "vr_zancle.hpp"
 
 namespace qvr::hitmodel::detail
 {

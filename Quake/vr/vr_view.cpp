@@ -114,6 +114,7 @@
 #include "vr_mem.hpp"
 #include "vr_playergore.hpp"
 #include "vr_view_internal.hpp"
+#include "glm/fwd.hpp"
 #include "vr_weaponstudio.hpp" // (vr_weaponstudio_viewFrame: its view-side markers, over this view)
 #include "vr_agarmor.hpp"
 #include "vr_blender.hpp" // (blender::addPreview: vr_model_show's model)
@@ -205,6 +206,9 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
+
+// (out of line, not inlined: buildtu, BUILD_SPEED.md)
+[[gnu::noinline]] qvr::view::ViewEntity::ViewEntity() = default;
 
 namespace view_detail
 {

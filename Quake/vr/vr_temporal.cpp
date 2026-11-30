@@ -65,8 +65,6 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Math/MinMax.hpp"
-#include "Zancle/String/String.hpp"
 
 
 #ifndef GL_COMPUTE_SHADER

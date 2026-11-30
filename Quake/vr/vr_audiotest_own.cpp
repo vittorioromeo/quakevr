@@ -24,10 +24,8 @@
 #include "vr_units.hpp"
 #include "vr_audiotest_internal.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Abs.hpp"
-#include "vr_api.h"
 
 #include <stdlib.h>
 

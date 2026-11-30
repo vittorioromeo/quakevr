@@ -62,7 +62,6 @@
 #include "gl_model.h"
 #include "host.h"
 #include "vr_hands.hpp"
-#include "vr_tunables_api.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatreload.hpp"
 #include "vr_flatsight.hpp"

@@ -30,7 +30,6 @@
 #include "world.h"
 #include "host.h"
 #include "Zancle/String/String.hpp"
-#include "vr_tunables_api.hpp"
 #include "vr_api.h"
 #include "vr_gore.hpp"
 #include "vr_goresound.hpp"
@@ -58,7 +57,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 
 #include <cstdio>

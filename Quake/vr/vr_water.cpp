@@ -41,7 +41,6 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_engine_render.hpp"
-#include "vr_tunables_api.hpp"
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_stereo.hpp"
@@ -51,7 +50,6 @@
 
 #include "Zancle/Algorithm/Count.hpp"
 #include "Zancle/Algorithm/Fill.hpp"
-#include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"

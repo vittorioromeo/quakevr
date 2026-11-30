@@ -23,6 +23,8 @@
 #include "vr_menu_internal.hpp"
 #include "vr_cvars.hpp"
 #include "vr_weaponvalues.hpp"
+#include "Zancle/Container/Vector.hpp" // (its .inc pieces, included inside a namespace)
+#include "Zancle/Math/Round.hpp" // (its .inc pieces, included inside a namespace)
 
 namespace menu_detail
 {
