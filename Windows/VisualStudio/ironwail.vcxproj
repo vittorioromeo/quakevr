@@ -246,6 +246,12 @@
     <ClInclude Include="..\..\Quake\console.h" />
     <ClInclude Include="..\..\Quake\crc.h" />
     <ClInclude Include="..\..\Quake\cvar.h" />
+    <ClInclude Include="..\..\Quake\client_seat.h" />
+    <ClInclude Include="..\..\Quake\cvar_type.h" />
+    <ClInclude Include="..\..\Quake\keys_seat.h" />
+    <ClInclude Include="..\..\Quake\q_types.h" />
+    <ClInclude Include="..\..\Quake\refdef.h" />
+    <ClInclude Include="..\..\Quake\vid_rect.h" />
     <ClInclude Include="..\..\Quake\draw.h" />
     <ClInclude Include="..\..\Quake\glquake.h" />
     <ClInclude Include="..\..\Quake\gl_model.h" />
