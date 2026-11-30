@@ -17,7 +17,6 @@
 #include "SDL_video.h"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_backend.hpp"
-#include "vr_bodytrack_xr.hpp"
 #include "vr_input.hpp"
 #include "vr_profile.h"
 #include "vr_xr_runtime.hpp"
