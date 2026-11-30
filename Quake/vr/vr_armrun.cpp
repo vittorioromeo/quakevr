@@ -323,8 +323,9 @@ void report_f()
 //   0 still hands: the stick asks the base speed (walk + base share of the way to the run);
 //   1 the hands pumping in turn (vr_mock_armpump 0.7 s, 0.2 m): the speed rises (never falling) to the sprint within 3 s,
 //     and stays there a second;
-//   2 the pumping stopped: the speed holds through the grace time, then is back at the base speed within the ramp down
-//     (and half a second);
+//   2 the pumping stopped: the speed holds through the grace time (from the last good pump: up to half a swing before
+//     the stop), then eases down over the ramp down (no cliff), back at the base within the grace, the ramp down and
+//     half a second; then 7 checks the reload paused the detector;
 //   3..7 none of these lifts it over the base speed: the main hand swung alone (vr_mock_swing 0.8, an overhand chop); both
 //     hands swung together (vr_mock_swing_both: one weapon); both hands bobbing together (vr_mock_armpump_sync 1: a
 //     gun's two-handed aim); slow sweeps in turn (vr_mock_armpump 3 s, 0.15 m: aiming about); the pump of phase 1 with
@@ -396,13 +397,27 @@ void testStartPhase(int phase)
     Con_Printf("armrun test: phase %d, %s\n", phase, testPhaseNames[phase]);
 }
 
+// The test's start, once a player is in the game in a headset.
+void testBegin(edict_t* p)
+{
+    Test& t = test;
+    t.start = glm::vec3{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
+    Cvar_SetValueQuick(&vr_armrun, 1.f);
+    Cvar_SetValueQuick(&cl_alwaysrun, 0.f);
+    Cbuf_AddText("vr_mock_stick off 0 1\n");
+    resetSwing(detector);
+    detector.intensity = 0.f;
+    t.phase = -1; // the stick's first frames (a frame for its command)
+    t.frames = 0;
+}
+
+// (A map just asked for: waits for its player, up to testSettleFrames * 3.)
 void test_f()
 {
     Test& t = test;
-    edict_t* p = progs::localPlayer();
-    if(t.active || !p || !vrActive() || flatplay::active())
+    if(t.active || flatplay::active())
     {
-        Con_Printf(t.active ? "armrun test: already running\n" : "armrun test: no player in a headset (a map, in VR)\n");
+        Con_Printf(t.active ? "armrun test: already running\n" : "armrun test: not in flatscreen play (a headset or the mock)\n");
         if(!t.active)
         {
             testkit::verdict("armrun test", 0, 1);
@@ -413,13 +428,7 @@ void test_f()
     t.active = true;
     t.armrun = vr_armrun.value;
     t.alwaysrun = cl_alwaysrun.value;
-    t.start = glm::vec3{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
-    Cvar_SetValueQuick(&vr_armrun, 1.f);
-    Cvar_SetValueQuick(&cl_alwaysrun, 0.f);
-    Cbuf_AddText("vr_mock_stick off 0 1\n");
-    resetSwing(detector);
-    detector.intensity = 0.f;
-    t.phase = -1; // the stick's first frame (a frame for its command)
+    t.phase = -2;
 }
 
 void testKeepInRoom()
@@ -444,6 +453,20 @@ void testKeepInRoom()
 void testTick()
 {
     Test& t = test;
+    if(t.phase == -2)
+    {
+        edict_t* p = progs::localPlayer();
+        if(p && vrActive() && cls.signon == SIGNONS && hands::current().valid)
+        {
+            testBegin(p);
+        }
+        else if(++t.frames > 3 * testSettleFrames)
+        {
+            testCheck(false, "no player in a headset (a map, in VR)");
+            testEnd();
+        }
+        return;
+    }
     if(!progs::localPlayer() || !vrActive())
     {
         testCheck(false, "the map or the headset went away");
@@ -534,18 +557,23 @@ void testTick()
         return;
     case 2:
     {
+        // The grace counts from the last good pump, up to half a swing (0.35 s) before the stop: the speed holds at
+        // least the grace less that, then eases down over the ramp down (no cliff), back at the base in time.
         const float seconds = static_cast<float>(t.frames) / testFps;
-        if(seconds < vr_armrun_grace.value - 0.1f && speed < sprint - testTolerance)
+        if(t.reachedAt < 0 && speed < sprint - testTolerance)
         {
-            t.falls = true; // fell during the grace
+            t.reachedAt = t.frames; // the first drop
         }
         if(speed <= base + testTolerance)
         {
+            const float held = static_cast<float>(t.reachedAt) / testFps;
+            const float eased = seconds - held;
             const float most = vr_armrun_grace.value + vr_armrun_rampdown.value + 0.5f;
-            q_snprintf(what, sizeof(what), "stopped: back at the base after %.2f s (held through the grace %.2f s: %s; at most %.2f s)",
-                       static_cast<double>(seconds), static_cast<double>(vr_armrun_grace.value), t.falls ? "no" : "yes",
-                       static_cast<double>(most));
-            testCheck(!t.falls && seconds <= most, what);
+            q_snprintf(what, sizeof(what), "stopped: held %.2f s (grace %.2f s), eased down over %.2f s (ramp down %.2f s), "
+                       "back at the base after %.2f s (at most %.2f s)", static_cast<double>(held),
+                       static_cast<double>(vr_armrun_grace.value), static_cast<double>(eased),
+                       static_cast<double>(vr_armrun_rampdown.value), static_cast<double>(seconds), static_cast<double>(most));
+            testCheck(held >= vr_armrun_grace.value - 0.4f && eased >= 0.8f * vr_armrun_rampdown.value && seconds <= most, what);
             testStartPhase(3);
         }
         else if(t.frames > 4 * testFps)
@@ -563,6 +591,10 @@ void testTick()
             return;
         }
         const float goal = t.phase == 8 ? d.walk : base;
+        if(t.phase == 7)
+        {
+            testCheck(d.busy && !q_strcasecmp(d.busy, "reloading"), va("pumping while reloading: paused for %s", d.busy ? d.busy : "nothing"));
+        }
         q_snprintf(what, sizeof(what), "%s: at most %.1f u/s (%s %.1f; the last pump: %s)", testPhaseNames[t.phase],
                    static_cast<double>(t.most), t.phase == 8 ? "the walk" : "the base", static_cast<double>(goal),
                    d.last.why ? d.last.why : "good");

@@ -12699,3 +12699,42 @@ shotgun, a nailgun, two normal bayonets, two daggers, and explain how to attach 
   progs/vr_crate1.mdl, health 52.5, max 52.5.
 - Review screenshots (flat): qvr-kit/scratch/fb1127n/tutmap_review_flat.png (the hall twice, a door frame from room 2a
   and in its doorway, room 4b, the keycard door and signs, the bare south wall, the bayonet table).
+
+## armrun: VR arm-swing sprint, opt-in (agent/armrun, 2026-11-30)
+
+His note (vrtutorial_2026-11-30_17-24-02): "Can you add an option to try out physical running? ... the player by default
+moves at a speed that is in between today's run and walk speeds. But if you basically make the running motion with your
+arms, the system would detect it and make you run faster while you do that. ... Don't turn it on by default, but give
+me, you know, some test scenario to test it out. And also give me tweaks for, you know, how smoothly the speed ramps up
+and the various tolerances and thresholds ..."
+
+- **Option**: `vr_armrun` (archived, default 0): Options > Locomotion "Arm-Swing Sprint" (VR Settings' Locomotion page
+  and the advanced Locomotion Settings page). On, in a headset (not flatscreen play), the moving stick's top speed is
+  `walk + (run - walk) * share`, share eased from `vr_armrun_base` (0.5: 260 u/s with walk 200 / run 320) up to
+  `vr_armrun_sprint` (1: the run) while the arms swing. It replaces the Default Speed, the speed button, the double tap
+  and Walk Into Run while on (vr_input.cpp VR_AdjustMove; the stick curve, deadzones and least speed still apply).
+- **Detector** (Quake/vr/vr_armrun.cpp): each controller's own velocity (`ownVel`: real motion in bullet time) less the
+  head's, along the head's level forward. A pump is a half swing between two turns (past 0.15 m/s the other way),
+  judged as the next starts: top speed >= `vr_armrun_minspeed` (0.6 m/s), travel >= `vr_armrun_minamp` (0.1 m), time
+  within half a swing at `vr_armrun_maxhz`..`vr_armrun_minhz` (4..0.8 Hz), forward-back share >= `vr_armrun_axis`
+  (0.6: not a slash), and the hands' forward velocities' correlation (averaged over 0.6 s) <= -`vr_armrun_alt` (-0.4).
+  `vr_armrun_swings` (3) good pumps in a row with both hands among them, the last within `vr_armrun_grace` (0.5 s), is
+  running; the intensity eases to 1 over `vr_armrun_rampup` (0.6 s) and back over `vr_armrun_rampdown` (0.8 s). A pump
+  with the hands together (correlation > 0) resets the count. Paused (and easing back) while a hand climbs
+  (climb::holding), reloads (reload button), fires (trigger), grabs (+grab), holds a foe, two hands aim one gun
+  (twohand::aiming), swimming, dead, or a menu is open. All twelve numbers are tuning constants: Debug > Tunables,
+  Locomotion > Arm-Swing Sprint.
+- **Readout**: Debug > Reports, "Arm-Swing Sprint: Live Readout On / Off" (`vr_debug_armrun`, floated 0.5 m below the
+  eyes: state, speed share, pumps in a row, correlation, the last pump and why it failed) and "Arm-Swing Sprint Report"
+  (`vr_armrun_report`, the console, with counts since the last report).
+- **Mock**: `vr_mock_armpump <period>` (`_amp` metres, `_sync 1` together): both hands pump forward and back with exact
+  velocities. The vr_mock_* cvars passed 20, so gen_cvar_areas.py made `cvars/vr_cvars_mock.hpp` (includes added).
+- **Test**: `vr_armrun_test` (Debug > Tests, by the stick tests): `run.sh <tree> -Script "map vrtesthall; vr_armrun_test"
+  -QuitOn "armrun test: [0-9]+ passed"`. Still hands give the base (260); pumping in turn (0.7 s, 0.2 m) reaches the
+  sprint (320) in 1.33 s, never falling, and holds; stopped, it holds 0.33 s then eases over 0.76 s, back in 1.10 s; a
+  one-handed chop (vr_mock_swing), two hands on one weapon (swing_both), a two-handed bob (armpump sync), slow sweeps
+  in turn (3 s, 0.15 m) and pumping with the reload button held never lift it (the last paused "reloading"); vr_armrun 0
+  gives the plain walk. 10 passed, 0 failed.
+- **Scene**: `vr_armrun` (vrtesthall's long stretch, the option and the readout on).
+- Not judged: real arm swings in a headset (the thresholds are guesses from running mechanics: a jog's arm pump is
+  about 1.2-1.8 Hz, 0.2-0.4 m of hand travel); rope climbing isn't a separate pause (climb::holding is the ledges').
