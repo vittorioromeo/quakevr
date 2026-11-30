@@ -42,6 +42,7 @@ QVR_FIELD(vr_ad_hudkeys) // AD support: the custom keys' HUD skins (STAT_QVR_ADK
 QVR_FIELD(vr_ad_hudtime) // AD support: the soonest artifact's seconds left (STAT_QVR_ADTIME)
 QVR_FIELD(vr_ad_tint)    // AD support: AD's screen tint's colour (QC vr_ad_player.qc VR_AD_Tint; STAT_QVR_ADTINT)
 QVR_FIELD(vr_ad_tintden) // AD support: its density, plus 256 for a cinematic camera's fade (STAT_QVR_ADTINTDEN)
+QVR_FIELD(ad_part_emitter) // AD support: an AD light's particle emitter (the toolgun spawn sweep: vr_toolgun.cpp sweepCheck)
 QVR_FIELD(vr_ad_hudart1)   // AD support: the gadget's AD page: the artifacts' seconds left (STAT_QVR_ADART1, ADART2)
 QVR_FIELD(vr_ad_hudart2)
 QVR_FIELD(vr_ad_huddebuff) // AD support: ... the debuffs (STAT_QVR_ADDEBUFF)

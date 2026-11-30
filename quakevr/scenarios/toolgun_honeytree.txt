@@ -1,0 +1,9 @@
+# toolgun_honeytree: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Honey's tree from the toolgun
+# (ROUND26.md, "tgspawn"): it went static when made (nothing spawned, no error); now it stays. Needs Honey's data.
+title Toolgun: the Honey Tree spawns
+map e1m1
+god
+notarget
+give "Toolgun" main
+spawn "Honey Tree" 160 0
+hint A Honey tree ahead. Toolgun, Spawn > Props > Honey Tree: place a few more; each appears where aimed, and the Remove tool takes one away.

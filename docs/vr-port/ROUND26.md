@@ -11326,3 +11326,32 @@ His words (words_1201a items 3, 4): "Can you move the vanilla (non-armed humanoi
 - vr_toolgun_panel.cpp: canvas 256x192 -> 320x250 virtual pixels (tile size unchanged, so labels are as readable as before); a virtual pixel keeps its world size (quadOf scales the width by 320/256); flat scales with the window height. gridColumns 5, gridRows 3, so 15 tiles a page. The tile/page layout lives in gridColumns/gridRows/spawnGrid() and the bottom bar in barTop (tgspawn/permanent: use those, no literal y of 175).
 - Monsters: Armed Humanoid is the first tile; legacyHumanoid() (grunt, enforcer, knight, death knight and the four MG3 infected) takes them off the packs' flow onto a fresh last page (a ">>" group stop too). Spawnable indices unchanged.
 - Checked: flat and VR screenshots of page 1 and the last page (11/11); toolgun_fire_test PASS.
+
+## Toolgun: AD's fires in any game, the Honey tree, the spawn list made honest (branch agent/tgspawn, 2026-11-30)
+
+His words (2026-12-01, items 5 and 6): "If AD is installed, they should be available in any gamemode (even non-AD ones).
+Ensure they can be spawned and work correctly." and ""Honey tree" is marked as available in the toolgun, but fails to
+spawn (nothing happens, no console error)."
+
+- **AD's Fire entries** (AD Short/Tall Brazier, AD Flame Pyre, AD Long Wall Torch; `needs` 2 in vr_toolgun.cpp): available
+  wherever AD's rules are on or AD's data is mounted (`vr_ad_mounted`) and the model is there, as AD's backpacks: the one
+  cross-game mechanism (vr_ad.cpp `toolgunAnywhereClasses`, read by `VR_AD_ToolgunSpawnsOutside` through
+  `VR_Rules_ToolgunPrefixed`; models and sounds from AD's mounted folder, AD's reduced world set up first). Made by the
+  toolgun (`vr_spawn_live 1`) with no `noise` of their own, they crackle with `ambience/fire1.wav` (ad_lights.cpp
+  ad_setup_light_sound). Outside AD's rules (AD's own sprite emitters are off there: QC AD_WorldDefaults) they get Quake
+  VR's torch light (vr_emissive.cpp `torchKinds`, `adOutside`) and Quake VR's fire particles (vr_fireparticles.cpp
+  `adFires`); in AD's maps nothing changes (their baked light, AD's emitters). The fire positions are guessed from the
+  models' boxes; his look decides (light reach: braziers 170, pyre 220, long torch 150).
+- **Honey tree**: misc_tree made itself static (makestatic frees the edict: spawnClass saw nothing made, no error). Made
+  live it now stays an entity (honey_misc2.cpp).
+- **Honest availability**: `vr_toolgun_spawn_test every [first [last]]` (Debug > Automation, "Sweep Every Toolgun
+  Entry"): each available entry made alone 128 units ahead by the spawn tool's path (toolgun::spawnEntryAt), checked 12
+  frames later (there and drawn, modelless, or something in its place: a pool's pick), removed; `spawnsweep: FAIL ...`
+  per failure, the verdict `spawnsweep: N passed, M failed` (testkit). The old ring test (without `every`) puts items into
+  walls in small maps ("Bonus item fell out of level"): not an availability fault.
+- **Test**: `Misc/quakevr/toolgun_spawnall_test.sh <tree>` (+ toolgun_spawnall_check.py): e1m1 (the four AD fires by the
+  trigger: made, torch light, particles, crackle; then the sweep), hip1m1 and r1m1 sweeps: 302 passed, 0 failed in each
+  (2 unavailable: Honey Spectral Knight, MG3 Health Upgrade outside its campaign). Scenes `toolgun_adfires`,
+  `toolgun_honeytree`.
+- Open: a remote client in an AD map reads its own `vr_ad_rules` (0), so it would add the torch light and particles to
+  AD's fires there too (listen and single player are right).
