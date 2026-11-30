@@ -430,30 +430,6 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, int ad_expl_soun
 	QCPP_LEAVE(); return;
 }
 
-// ad/ad_ai_explosion.qc:188
-void ad_BecomeExplosion ()
-{
-	QCPP_ENTERF(10131, 11);
-	// self.touch = ad_SUB_Null;
-	QSETI(G->self, fld::touch, 469177, G->ad_SUB_Null);
-	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 469179, glm::vec3(0.0f, 0.0f, 0.0f));
-	// self.movetype = ad_MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 469181, 0.0f);
-	// self.solid = ad_SOLID_NOT;
-	QSETF(G->self, fld::solid, 469183, 0.0f);
-	// setmodel(self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
-	// ad_SpawnExplosion(ad_EXPLODE_SMALL, self.origin, "");
-	qc::ad_SpawnExplosion(G->TRUE_, E(G->self)->origin, QSTR(53425, ""));
-	// self.nextthink = time + 0.6;
-	QSETF(G->self, fld::nextthink, 469193, G->time + 0.600000024f);
-	// self.think = ad_SUB_Remove;
-	QSETI(G->self, fld::think, 469195, G->ad_SUB_Remove);
-	// };
-	QCPP_LEAVE(); return;
-}
-
 // ad/ad_ai_explosion.qc:201
 void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase, float ad_uprnd)
 {
@@ -852,12 +828,6 @@ void ad_SpawnExplosion ()
 {
 	float *const qg = qcvm->globals;
 	qc::ad_SpawnExplosion (F(OFS_PARM0), QV(OFS_PARM1), I(OFS_PARM2));
-	QCPP_DONEG();
-}
-void ad_BecomeExplosion ()
-{
-	float *const qg = qcvm->globals;
-	qc::ad_BecomeExplosion ();
 	QCPP_DONEG();
 }
 void ad_SpawnProjectileSmoke ()

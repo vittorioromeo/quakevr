@@ -464,15 +464,6 @@ void cu_ItemPlace ()
 	QCPP_LEAVE(); return;
 }
 
-// copper/cu_items.qc:350
-void cu_PlaceItem ()
-{
-	QCPP_ENTERF(21967, 1);
-	// void() cu_PlaceItem = {cu_ItemPlace();}
-	QCPP_CALL(788478, 0, qct::cu_ItemPlace);
-	QCPP_LEAVE(); return;
-}
-
 // copper/cu_items.qc:360
 void cu_StartItem ()
 {
@@ -1602,12 +1593,6 @@ void cu_ItemPlace ()
 {
 	float *const qg = qcvm->globals;
 	qc::cu_ItemPlace ();
-	QCPP_DONEG();
-}
-void cu_PlaceItem ()
-{
-	float *const qg = qcvm->globals;
-	qc::cu_PlaceItem ();
 	QCPP_DONEG();
 }
 void cu_StartItem ()

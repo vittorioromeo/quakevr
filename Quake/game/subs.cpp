@@ -141,23 +141,6 @@ void InitTrigger ()
 	QCPP_LEAVE(); return;
 }
 
-// subs.qc:56
-void SUB_CalcMoveEnt (int ent, glm::vec3 tdest, float tspeed, int func)
-{
-	QCPP_ENTERF(884, 6);
-	int stemp;
-	// stemp = self;
-	stemp = G->self;
-	// self = ent;
-	G->self = ent;
-	// SUB_CalcMove (tdest, tspeed, func);
-	qc::SUB_CalcMove(tdest, tspeed, func);
-	// self = stemp;
-	G->self = stemp;
-	// };
-	QCPP_LEAVE(); return;
-}
-
 // subs.qc:66
 void SUB_CalcMove (glm::vec3 tdest, float tspeed, int func)
 {
@@ -223,23 +206,6 @@ void SUB_CalcMoveDone ()
 		// self.think1();
 		QCALLD(E(G->self)->think1);
 	}
-	// };
-	QCPP_LEAVE(); return;
-}
-
-// subs.qc:134
-void SUB_CalcAngleMoveEnt (int ent, glm::vec3 destangle, float tspeed, int func)
-{
-	QCPP_ENTERF(887, 6);
-	int stemp;
-	// stemp = self;
-	stemp = G->self;
-	// self = ent;
-	G->self = ent;
-	// SUB_CalcAngleMove (destangle, tspeed, func);
-	qc::SUB_CalcAngleMove(destangle, tspeed, func);
-	// self = stemp;
-	G->self = stemp;
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -626,12 +592,6 @@ void InitTrigger ()
 	qc::InitTrigger ();
 	QCPP_DONEG();
 }
-void SUB_CalcMoveEnt ()
-{
-	float *const qg = qcvm->globals;
-	qc::SUB_CalcMoveEnt (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), I(OFS_PARM3));
-	QCPP_DONEG();
-}
 void SUB_CalcMove ()
 {
 	float *const qg = qcvm->globals;
@@ -642,12 +602,6 @@ void SUB_CalcMoveDone ()
 {
 	float *const qg = qcvm->globals;
 	qc::SUB_CalcMoveDone ();
-	QCPP_DONEG();
-}
-void SUB_CalcAngleMoveEnt ()
-{
-	float *const qg = qcvm->globals;
-	qc::SUB_CalcAngleMoveEnt (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), I(OFS_PARM3));
 	QCPP_DONEG();
 }
 void SUB_CalcAngleMove ()

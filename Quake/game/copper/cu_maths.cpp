@@ -164,14 +164,6 @@ glm::vec3 cu_CrossProduct (glm::vec3 cu_a, glm::vec3 cu_b)
 	return QRET(cu_c);
 }
 
-// copper/cu_maths.qc:100
-float cu_DotProduct (glm::vec3 cu_a, glm::vec3 cu_b)
-{
-	QCPP_ENTERF(21747, 2);
-	// return cu_a * cu_b; // you idiot
-	return QRET(qdot(cu_a, cu_b));
-}
-
 // copper/cu_maths.qc:106
 float cu_lerp (float cu_a, float cu_b, float cu_mix)
 {
@@ -252,50 +244,6 @@ glm::vec3 cu_lerpVectorHermite (glm::vec3 cu_a, glm::vec3 cu_b, float cu_mix)
 	cu_h01 = cu_h01 * (3.0f - (2.0f * cu_mix));
 	// return (cu_b * cu_h01 + cu_a * ( 1 - cu_h01 ) );
 	return QRET((cu_b * cu_h01) + (cu_a * (1.0f - cu_h01)));
-}
-
-// copper/cu_maths.qc:148
-float cu_lerpCosine (float cu_a, float cu_b, float cu_mix)
-{
-	QCPP_ENTERF(21752, 2);
-	float cu_cmx, t0;
-	// if (cu_mix <= 0) return cu_a;
-	if (cu_mix <= 0.0f)
-	{
-		return QRET(cu_a);
-	}
-	// if (cu_mix >= 1) return cu_b;
-	if (cu_mix >= 1.0f)
-	{
-		return QRET(cu_b);
-	}
-	// cu_cmx = (1 - cu_cos(cu_mix * 180)) / 2;
-	t0 = 1.0f - qc::cu_cos(cu_mix * 180.0f);
-	cu_cmx = t0 / 2.0f;
-	// return (cu_b * cu_cmx + cu_a * ( 1 - cu_cmx ) );
-	return QRET((cu_b * cu_cmx) + (cu_a * (1.0f - cu_cmx)));
-}
-
-// copper/cu_maths.qc:159
-glm::vec3 cu_lerpVectorCosine (glm::vec3 cu_a, glm::vec3 cu_b, float cu_mix)
-{
-	QCPP_ENTERF(21753, 2);
-	float cu_cmx, t0;
-	// if (cu_mix <= 0) return cu_a;
-	if (cu_mix <= 0.0f)
-	{
-		return QRET(cu_a);
-	}
-	// if (cu_mix >= 1) return cu_b;
-	if (cu_mix >= 1.0f)
-	{
-		return QRET(cu_b);
-	}
-	// cu_cmx = (1 - cu_cos(cu_mix * 180)) / 2;
-	t0 = 1.0f - qc::cu_cos(cu_mix * 180.0f);
-	cu_cmx = t0 / 2.0f;
-	// return (cu_b * cu_cmx + cu_a * ( 1 - cu_cmx ) );
-	return QRET((cu_b * cu_cmx) + (cu_a * (1.0f - cu_cmx)));
 }
 
 // copper/cu_maths.qc:171
@@ -707,11 +655,6 @@ void cu_CrossProduct ()
 	const glm::vec3 r = qc::cu_CrossProduct (QV(OFS_PARM0), QV(OFS_PARM1));
 	QSETV(OFS_RETURN, r);
 }
-void cu_DotProduct ()
-{
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_DotProduct (QV(OFS_PARM0), QV(OFS_PARM1));
-}
 void cu_lerp ()
 {
 	float *const qg = qcvm->globals;
@@ -732,17 +675,6 @@ void cu_lerpVectorHermite ()
 {
 	float *const qg = qcvm->globals;
 	const glm::vec3 r = qc::cu_lerpVectorHermite (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
-	QSETV(OFS_RETURN, r);
-}
-void cu_lerpCosine ()
-{
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_lerpCosine (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
-}
-void cu_lerpVectorCosine ()
-{
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::cu_lerpVectorCosine (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
 	QSETV(OFS_RETURN, r);
 }
 void cu_bez ()

@@ -191,30 +191,6 @@ int ad_SUB_entEnemyTarget ()
 	return QRET(E(G->self)->enemy);
 }
 
-// ad/ad_ai_enemytarget.qc:102
-float ad_SUB_EnemyTarget ()
-{
-	QCPP_ENTERF(10097, 2);
-	// if (!self.enemy) return -1;
-	if (!E(G->self)->enemy)
-	{
-		return QRET(-1.0f);
-	}
-	// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) {
-	if (E(E(G->self)->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
-	{
-		// if (self.enemy.state == ad_STATE_ON) return ad_TRUE;
-		if (E(E(G->self)->enemy)->state == G->TRUE_)
-		{
-			return QRET(G->TRUE_);
-		}
-		// else return ad_FALSE;
-		return QRET(0.0f);
-	}
-	// else return ad_FALSE;
-	return QRET(0.0f);
-}
-
 // ad/ad_ai_enemytarget.qc:116
 void ad_SUB_switchEnemyTarget ()
 {
@@ -476,11 +452,6 @@ void ad_SUB_entEnemyTarget ()
 {
 	float *const qg = qcvm->globals;
 	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget ();
-}
-void ad_SUB_EnemyTarget ()
-{
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_SUB_EnemyTarget ();
 }
 void ad_SUB_switchEnemyTarget ()
 {

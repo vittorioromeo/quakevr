@@ -4541,43 +4541,6 @@ float VR_AT_GunCount (float xWid)
 	return QRET(n);
 }
 
-// vr_arena_test.qc:238
-float VR_AT_RowCount (float xRow)
-{
-	QCPP_ENTERF(21369, 2);
-	float n, j, t0;
-	bool t1;
-	// float n = 0;
-	n = 0.0f;
-	// for(j = 0; j < ar_plan_n; j++)
-	j = 0.0f;
-	for (;;)
-	{
-		QCPP_LOOP(2);
-		if (!(j < G->ar_plan_n)) break;
-		// if(VR_AT_IsHumanoid(ar_plan_kind[j]) && !ar_plan_boss[j] && VR_ARENA_GunRow(ar_plan_gun[j]) == xRow) { n = n + 1; }
-		t0 = qc::VR_AT_IsHumanoid((qc::ArrayGet_ar_plan_kind(j), F(OFS_RETURN)));
-		t1 = t0 != 0.0f;
-		if (t1)
-		{
-			t1 = !(qc::ArrayGet_ar_plan_boss(j), F(OFS_RETURN));
-		}
-		t0 = t0 && t1;
-		if (QI(t0))
-		{
-			t1 = qc::VR_ARENA_GunRow((qc::ArrayGet_ar_plan_gun(j), F(OFS_RETURN))) == xRow;
-		}
-		if (t0 && t1)
-		{
-			n = n + 1.0f;
-		}
-		// }
-		j = j + 1.0f;
-	}
-	// return n;
-	return QRET(n);
-}
-
 // vr_arena_test.qc:251
 float VR_AT_OffSchedule (float xWave)
 {
@@ -17940,11 +17903,6 @@ void VR_AT_GunCount ()
 {
 	float *const qg = qcvm->globals;
 	F(OFS_RETURN) = qc::VR_AT_GunCount (F(OFS_PARM0));
-}
-void VR_AT_RowCount ()
-{
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AT_RowCount (F(OFS_PARM0));
 }
 void VR_AT_OffSchedule ()
 {

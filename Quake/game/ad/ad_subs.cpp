@@ -401,23 +401,6 @@ void ad_SUB_CalcMoveDone ()
 	QCPP_LEAVE(); return;
 }
 
-// ad/ad_subs.qc:193
-void ad_SUB_CalcMoveEnt (int ad_ent, glm::vec3 ad_tdest, float ad_tspeed, int ad_func)
-{
-	QCPP_ENTERF(9741, 6);
-	int ad_stemp;
-	// ad_stemp = self;
-	ad_stemp = G->self;
-	// self = ad_ent;
-	G->self = ad_ent;
-	// ad_SUB_CalcMove (ad_tdest, ad_tspeed, ad_func);
-	qc::ad_SUB_CalcMove(ad_tdest, ad_tspeed, ad_func);
-	// self = ad_stemp;
-	G->self = ad_stemp;
-	// };
-	QCPP_LEAVE(); return;
-}
-
 // ad/ad_subs.qc:209
 void ad_SUB_MoveEntityDone ()
 {
@@ -426,39 +409,6 @@ void ad_SUB_MoveEntityDone ()
 	QSETF(G->self, fld::movetype, 444679, E(G->self)->ad_classmove);
 	// ad_SUB_CalcMoveDone();
 	qc::ad_SUB_CalcMoveDone();
-	// };
-	QCPP_LEAVE(); return;
-}
-
-// ad/ad_subs.qc:216
-void ad_SUB_CalcMoveEntity (glm::vec3 ad_tdest, float ad_tspeed, int ad_func)
-{
-	QCPP_ENTERF(9743, 1);
-	float ad_traveltime;
-	glm::vec3 ad_vdestdelta;
-	// if (!ad_tspeed) ad_tspeed = 4;   // Create default travel time if none specified
-	if (!QI(ad_tspeed))
-	{
-		ad_tspeed = 4.0f;
-	}
-	// self.ad_classmove = self.movetype;  // save previous movetype
-	QSETF(G->self, fld::ad_classmove, 444686, E(G->self)->movetype);
-	// self.movetype = ad_MOVETYPE_FLY;  // Allow entity to move smoothly
-	QSETF(G->self, fld::movetype, 444688, G->AID_LAVA_NAILS_);
-	// self.ad_think1 = ad_func;     // Store final function
-	QSETI(G->self, fld::ad_think1, 444690, ad_func);
-	// self.ad_finaldest = ad_tdest;    // Store final destination
-	QSETV3(G->self, fld::ad_finaldest, 444692, ad_tdest);
-	// ad_vdestdelta = ad_tdest - self.origin; // set destdelta to the vector needed to move
-	ad_vdestdelta = ad_tdest - E(G->self)->origin;
-	// ad_traveltime = 1 / ad_tspeed;     // Work out percentage travel velocity
-	ad_traveltime = 1.0f / ad_tspeed;
-	// self.velocity = ad_vdestdelta * ad_traveltime; // Calc time travel fraction
-	QSETV3(G->self, fld::velocity, 444698, ad_vdestdelta * ad_traveltime);
-	// self.nextthink = time + ad_tspeed;
-	QSETF(G->self, fld::nextthink, 444701, G->time + ad_tspeed);
-	// self.think = ad_SUB_MoveEntityDone;
-	QSETI(G->self, fld::think, 444703, G->ad_SUB_MoveEntityDone);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -511,23 +461,6 @@ void ad_SUB_CalcAngleMoveDone ()
 		// self.ad_think1();
 		QCALLD(E(G->self)->ad_think1);
 	}
-	// };
-	QCPP_LEAVE(); return;
-}
-
-// ad/ad_subs.qc:285
-void ad_SUB_CalcAngleMoveEnt (int ad_ent, glm::vec3 ad_destangle, float ad_tspeed, int ad_func)
-{
-	QCPP_ENTERF(9746, 6);
-	int ad_stemp;
-	// ad_stemp = self;
-	ad_stemp = G->self;
-	// self = ad_ent;
-	G->self = ad_ent;
-	// ad_SUB_CalcAngleMove (ad_destangle, ad_tspeed, ad_func);
-	qc::ad_SUB_CalcAngleMove(ad_destangle, ad_tspeed, ad_func);
-	// self = ad_stemp;
-	G->self = ad_stemp;
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1131,22 +1064,10 @@ void ad_SUB_CalcMoveDone ()
 	qc::ad_SUB_CalcMoveDone ();
 	QCPP_DONEG();
 }
-void ad_SUB_CalcMoveEnt ()
-{
-	float *const qg = qcvm->globals;
-	qc::ad_SUB_CalcMoveEnt (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), I(OFS_PARM3));
-	QCPP_DONEG();
-}
 void ad_SUB_MoveEntityDone ()
 {
 	float *const qg = qcvm->globals;
 	qc::ad_SUB_MoveEntityDone ();
-	QCPP_DONEG();
-}
-void ad_SUB_CalcMoveEntity ()
-{
-	float *const qg = qcvm->globals;
-	qc::ad_SUB_CalcMoveEntity (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_SUB_CalcAngleMove ()
@@ -1159,12 +1080,6 @@ void ad_SUB_CalcAngleMoveDone ()
 {
 	float *const qg = qcvm->globals;
 	qc::ad_SUB_CalcAngleMoveDone ();
-	QCPP_DONEG();
-}
-void ad_SUB_CalcAngleMoveEnt ()
-{
-	float *const qg = qcvm->globals;
-	qc::ad_SUB_CalcAngleMoveEnt (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), I(OFS_PARM3));
 	QCPP_DONEG();
 }
 void ad_DelayThink ()
