@@ -2878,7 +2878,7 @@ int qvr::menu::breadcrumbs(Crumb* out, int max)
     case m_singleplayer: add("Single Player", -1, m_singleplayer); break;
     case m_load: add("Single Player", -1, m_singleplayer); add("Load", -1, m_load); break;
     case m_save: add("Single Player", -1, m_singleplayer); add("Save", -1, m_save); break;
-    case m_autosaves: add("Single Player", -1, m_singleplayer); add("Autosaves", -1, m_autosaves); break;
+    case m_autosaves: add("Load Autosave", -1, m_autosaves); break; // (the main menu's row: menunav4, his item 7)
     case m_skill: add("Single Player", -1, m_singleplayer); add("Difficulty", -1, m_skill); break;
     case m_maps: add("Play Custom Map", -1, m_maps); break;
     case m_multiplayer: add("Multiplayer", -1, m_multiplayer); break;
@@ -2891,23 +2891,15 @@ int qvr::menu::breadcrumbs(Crumb* out, int max)
     case m_keys: add(pages[PageMain].title, PageMain, m_vr); add("Key Setup", -1, m_keys); break;
     case m_bindsetup: add(pages[PageMain].title, PageMain, m_vr); add("Controller Bindings", -1, m_bindsetup); break;
     case m_vr:
-    {
-        int chain[pageCount];
-        int c = 0;
-        for(int p = ui().page; c < pageCount; p = homeOf(p))
+        // Up the tree to its root (Options, Advanced Settings, the Map Library: the main menu's children, menunav4).
+        if(ui().page >= 0 && ui().page < pageCount)
         {
-            chain[c++] = p;
-            if(p == PageMain || p < 0 || p >= pageCount)
+            for(const int p : treeChain(ui().page, true))
             {
-                break;
+                add(pageShownTitle(p), p, m_vr); // (without its parent's name: menunav4, his item 2)
             }
         }
-        for(int i = c - 1; i >= 0; i--)
-        {
-            add(pages[chain[i]].title, chain[i], m_vr);
-        }
         break;
-    }
     default: return 0; // (a dialog over a menu, the credits, Ironwail's own Options screens)
     }
     return n;
@@ -2915,24 +2907,20 @@ int qvr::menu::breadcrumbs(Crumb* out, int max)
 
 void qvr::menu::openCrumb(const Crumb& c)
 {
+    // (menunav4, his items 1 and 6: every crumb opens its page, Options from its pages too; one sound each time.)
     if(c.page >= 0 && c.page < pageCount)
     {
-        if(m_state == m_vr && key_dest == key_menu)
-        {
-            if(c.page != ui().page)
-            {
-                openInTree(c.page);
-                qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
-            }
-            return;
-        }
-        openFromAnywhere(c.page);
+        openCrumbPage(c.page);
         return;
     }
     if(c.state != m_state)
     {
+        if(c.state == m_main)
+        {
+            navReset(); // (as the main menu's own way in: the VR pages' Back stack started again)
+        }
         menuui::openMenu(c.state);
-        qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
+        m_entersound = true; // (the menu's sound as it is drawn, once: not a second one over it)
     }
 }
 

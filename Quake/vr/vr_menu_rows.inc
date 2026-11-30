@@ -2412,6 +2412,10 @@ QVR_SLIDER_BYNAME(vr_menu_big_hl_alpha, "Big Menu Bar Opacity", 0.02f, 0.5f, 0.0
     "How opaque the soft bar behind the big menus' selected row is. 0.14: as the settings pages' selected row.")
 QVR_SLIDER_BYNAME(vr_menu_toolbar_groups, "Shortcut Group Gap", 0.f, 12.f, 1.f, "%.0f px", noExt,
     "The corner's shortcut buttons in groups (game, saves, menus, settings, levels, tools): this much space between groups. 0: evenly spaced.")
+QVR_SLIDER_BYNAME(vr_menu_crumb_pad, "Breadcrumb Padding", 0.f, 10.f, 1.f, "%.0f px", noExt,
+    "On a flat screen, the room round each name in the breadcrumb trail at the menu's top (Main Menu > Options > ...): bigger chips, easier to click.")
+QVR_SLIDER_BYNAME(vr_menu_crumb_pad_vr, "Breadcrumb Padding in VR", 0.f, 10.f, 1.f, "%.0f px", noExt,
+    "In the headset, the room round each name in the breadcrumb trail at the menu's top: bigger chips, easier to point at with the laser.")
 QVR_SLIDER_BYNAME(vr_menu_flash_time, "Search Result Flash", 0.f, 5.f, 0.1f, "%.1f s", noExt,
     "A Search result opened: its row flashes (a pulsing glow behind it, fading out) this long, the page scrolled to put it in the middle. 0: no flash.")
 QVR_SLIDER_BYNAME(vr_menu_flash_strength, "Search Flash Strength", 0.1f, 1.f, 0.05f, "%.2f", noExt,
