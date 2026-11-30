@@ -24,6 +24,7 @@ Flat-screen or VR: in Arcane Dimensions and in Dwell, start a map and watch the 
 Local co-op with a flat-screen player (Debug > Reports "Local Co-op: Flat-Screen Player" on): the desk player walks over a weapon and takes it, switches weapons with the holster menu (mouse wheel button), fires with the left mouse button and reloads with R, all in his own view on the window, while your headset play is unaffected. {tags:vr,flatscreen,splitscreen,weapons} {test:mp_coop_flatseat}
 Local co-op with a flat-screen player: his Escape opens his own menu on the window (not in your headset) and the game keeps running for you, you can still walk and shoot; Escape again shuts it. His console key opens the console in his view only. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
 Local co-op with a flat-screen player: his menu's Quit asks "Leave the game, player 2?" and takes him out; he does not join again until the Debug toggle is turned on again. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
+Flat-screen or VR: Options > Voice Chat, Test Microphone: your voice plays back clear (no muffled or buzzy sound) and about as loud as Windows' or Discord's mic test; Automatic Gain on brings a quiet microphone up, off leaves it at Microphone Gain {tags:vr,flatscreen,multiplayer} {test:hub_start}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
