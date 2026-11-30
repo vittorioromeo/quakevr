@@ -34,6 +34,8 @@
 #include "vr_main.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_decals.hpp"
+#include "SDL_thread.h" // (SDL_threadID: the Tracy build, trimmed by an includes pass)
+#include "SDL_video.h" // (SDL_GL_GetCurrentContext, SDL_GL_GetProcAddress)
 #include "vr_particles.hpp"
 extern "C" int r_numactiveparticles;
 extern "C" int vr_tracy_physics_zones = 0;
