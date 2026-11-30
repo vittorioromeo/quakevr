@@ -1043,6 +1043,8 @@ void VR_SysTest_Frame ()
 	qc::VR_CrucTest_Frame(); // (vr_crucified_test.cpp: 19-20's frames)
 	qc::VR_MagMomTest_Frame(); // (vr_magmom_test.cpp: 21's frames)
 	qc::VR_EmbedGhostTest_Frame(); // (vr_embedghost_test.cpp: 22's frames)
+	qc::VR_AiHearTest_Frame(); // (vr_aihear_test.cpp: 31-32's frames)
+	qc::VR_PropBayonetTest_Frame(); // (vr_propbayonet_test.cpp: 23's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_systems_test);
 	// if(!ask)
@@ -1083,6 +1085,21 @@ void VR_SysTest_Frame ()
 	if (ask == 22.0f)
 	{
 		qc::VR_EmbedGhostTest_Start();
+	}
+	// if(ask == 31) // who hears a shot: the map's own monsters, a spot each, dark (vr_aihear_test.cpp)
+	if (ask == 31.0f)
+	{
+		qc::VR_AiHearTest_Start(31.0f);
+	}
+	// if(ask == 32) // allies seen hit, spotting or alerted: two grunts ahead (vr_aihear_test.cpp)
+	if (ask == 32.0f)
+	{
+		qc::VR_AiHearTest_Start(32.0f);
+	}
+	// if(ask == 23) // propbayonet: a bayonet gun held off its grip stabs in and sticks, never fires stuck (vr_propbayonet_test.cpp)
+	if (ask == 23.0f)
+	{
+		qc::VR_PropBayonetTest_Start();
 	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))

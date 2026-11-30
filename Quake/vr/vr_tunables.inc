@@ -768,6 +768,7 @@ QVR_TUNABLE(vr_revolver_eject_cone, "60") // a frame further off that way than t
 QVR_TUNABLE(vr_revolver_eject_turn, "600") // and one with the hand turning faster than this (degrees a second: a flick of the wrist adds nothing; 0: any)
 QVR_TUNABLE(vr_revolver_spin_mult, "1") // how fast a swipe spins it, times
 QVR_TUNABLE(vr_revolver_spin_friction, "760") // degrees a second, each second, a spin slows by (it stops on a chamber)
+QVR_TUNABLE(vr_revolver_lineup_turn_time, "0.25") // flat-screen play: seconds the closed cylinder takes to turn half a turn as it lines its live rounds up behind the hammer (a shorter turn takes its share; 0: at once)
 QVR_TUNABLE(vr_revolver_spin_max, "900") // degrees a second at most
 QVR_TUNABLE(vr_revolver_hand_reach, "0.25") // units from the swung-out cylinder's middle (beyond its radius) the other hand spins it or pushes it home within
 
@@ -3274,3 +3275,6 @@ QVR_TUNABLE(vr_coop_markers_size, "1") // the player markers' size (vr_coop_mark
 QVR_TUNABLE(vr_coop_markers_vr_cone, "28") // in a headset: degrees off the head's forward a player counts as in view; the edge arrows stand this far out
 QVR_TUNABLE(vr_coop_markers_vr_dist, "2.5") // in a headset: a marker drawn at most this many metres away (over the scene, never in a wall: farther players' nearer, as large on screen)
 QVR_TUNABLE(vr_coop_markers_sendhz, "10") // the server: the other players' places sent each client this many times a second (QVR_SVC_PLAYERPOS; never in deathmatch)
+// aihear (his VR notes 2026-11-30: enemies not reacting to gunfire in their room, nor to allies seen hit or alerted; STEALTH.md).
+QVR_TUNABLE(vr_stealth_ambush_hear, "600") // units: a shot of yours in line with a monster placed in ambush (the same room, clear air) and within this turns it to look (Alert at you: it turns, never leaves its post, and wakes only on seeing you, Quake's ambush); within 120 (Quake's near range) and in sight it wakes at once, as in Quake. Round a corner or farther: deaf. 0: ambushers deaf to every noise
+QVR_TUNABLE(vr_stealth_share_fight, "1") // an Idle or Alert monster that sees an ally fighting you (Hostile at a player: hit, shooting, chasing) within vr_stealth_share_view, in front of it and in line, joins it (Hostile at you), not only at the moment the ally turned; ambushers excepted (0: only that moment)

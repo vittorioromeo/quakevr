@@ -114,11 +114,11 @@ cvar_t	host_fixedtick = {"host_fixedtick", "1", CVAR_NONE};
 // QVR: frames within this many seconds of a whole number of ticks run them with the frame's time spread over them (no
 // beat between a 72.1 Hz headset and the 72 Hz tick: a tick every frame, none skipped).
 cvar_t	host_fixedtick_tolerance = {"host_fixedtick_tolerance", "0.001", CVAR_NONE};
-// QVR: the most ticks a frame catches up on. The Quest's 2 (his decision 2026-12-01, questopt5-19): a frame there that
-// falls behind (a big AD fight's 30-60 ms frames) runs at most two ticks and the game slows a little, rather than
+// QVR: the most ticks a frame catches up on. The Quest's 3 (his decision 2026-12-01, tickcap3; questopt5-19 had 2): a frame
+// there that falls behind (a big AD fight's 30-60 ms frames) runs at most three ticks and the game slows a little, rather than
 // running more ticks that make the next frame slower still; the PC's 8.
 #ifdef __ANDROID__
-cvar_t	host_fixedtick_max = {"host_fixedtick_max", "2", CVAR_NONE};
+cvar_t	host_fixedtick_max = {"host_fixedtick_max", "3", CVAR_NONE};
 #else
 cvar_t	host_fixedtick_max = {"host_fixedtick_max", "8", CVAR_NONE};
 #endif
