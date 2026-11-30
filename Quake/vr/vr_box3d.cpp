@@ -1,3 +1,4 @@
+#include "vr_api_progs.h"
 #include <stdint.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -137,6 +138,7 @@ void setFlag(edict_t* ent, int flag, bool on)
 {
     const int flags = static_cast<int>(ent->v.flags);
     ent->v.flags = static_cast<float>(on ? flags | flag : flags & ~flag);
+    VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
 }
 [[nodiscard]] float gravityScaleOf(edict_t* ent)
 {

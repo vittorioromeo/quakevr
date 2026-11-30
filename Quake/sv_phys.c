@@ -394,6 +394,7 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 		if (i < numplanes)
 		{
 			VectorAdd (trace.plane.normal, ent->v.velocity, ent->v.velocity);
+			VR_FindRadius_MayMove (ent); // QVR (questopt5-19): findradiusmoving's movers
 			continue;
 		}
 
@@ -426,6 +427,7 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 		if (i != numplanes)
 		{	// go along this plane
 			VectorCopy (new_velocity, ent->v.velocity);
+			VR_FindRadius_MayMove (ent); // QVR (questopt5-19): findradiusmoving's movers
 		}
 		else
 		{	// go along the crease
@@ -438,6 +440,7 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 			CrossProduct (planes[0], planes[1], dir);
 			d = DotProduct (dir, ent->v.velocity);
 			VectorScale (dir, d, ent->v.velocity);
+			VR_FindRadius_MayMove (ent); // QVR (questopt5-19): findradiusmoving's movers
 		}
 
 //
@@ -473,6 +476,7 @@ void SV_AddGravity (edict_t *ent)
 		ent_gravity = 1.0;
 
 	ent->v.velocity[2] -= ent_gravity * sv_gravity.value * host_frametime;
+	VR_FindRadius_MayMove (ent); // QVR (questopt5-19): findradiusmoving's movers
 }
 
 
@@ -1102,6 +1106,7 @@ void SV_WalkMove (edict_t *ent)
 // cause the player to hop up higher on a slope too steep to climb
 		VectorCopy (nosteporg, ent->v.origin);
 		VectorCopy (nostepvel, ent->v.velocity);
+		VR_FindRadius_MayMove (ent); // QVR (questopt5-19): findradiusmoving's movers
 	}
 }
 
