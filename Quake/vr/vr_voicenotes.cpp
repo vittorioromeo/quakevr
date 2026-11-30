@@ -18,11 +18,7 @@
 #include "vr_units.hpp"
 #include "vr_api.h"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include "SDL_audio.h"
-#include "SDL_error.h"
-#else
-#include "SDL.h"
+#include "q_sdl.h" // (SDL_InitSubSystem is in SDL.h itself)
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
@@ -31,18 +27,10 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 
-#endif
-
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 #ifdef _WIN32
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
 #include "q_windows.h"
 #include <objbase.h> // (CoInitializeEx: the meter's device opened on a worker)
 #endif

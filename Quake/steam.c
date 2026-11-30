@@ -25,12 +25,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "steam.h"
 #include "json.h"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include "SDL_error.h"
-#include "SDL_messagebox.h"
-#else
-#include "SDL.h"
-#endif
+#include "q_sdl.h" // (SDL_Quit is in SDL.h itself)
 
 #ifdef _WIN32
 	#define STEAMAPI __cdecl

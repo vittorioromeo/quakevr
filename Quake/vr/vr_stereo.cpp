@@ -45,11 +45,7 @@
 #include "vr_testkit.hpp"
 #include "vr_tonemap.hpp"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include "SDL_video.h"
-#else
-#include "SDL.h"
-#endif
 #include "vr_viewuv_glsl.h"
 #include "vr_tracy.h"
 #include "vr_tunables.hpp"

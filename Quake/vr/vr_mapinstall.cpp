@@ -22,11 +22,7 @@
 #include "vr_slipseer.hpp"
 #include "vr_zancle.hpp"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include "SDL_timer.h"
-#else
-#include "SDL.h"
-#endif
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"

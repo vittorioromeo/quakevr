@@ -47,12 +47,8 @@
 #include "Zancle/Math/Pow.hpp"
 #include "vr_api.h"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include "SDL_error.h"
 #include "SDL_misc.h"
-#else
-#include "SDL.h"
-#endif
 
 extern "C" int M_TextLeft(void); // menu.c
 extern "C" float m_mousex, m_mousey; // menu.c: the menus' mouse, in menu coordinates

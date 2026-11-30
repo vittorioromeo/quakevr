@@ -19,11 +19,7 @@
 #include "Zancle/String/String.hpp"
 #include "vr_zancle.hpp"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include "SDL_video.h"
-#else
-#include "SDL.h"
-#endif
 
 #include <math.h>
 #include <stdio.h>

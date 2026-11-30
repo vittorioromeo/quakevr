@@ -36,11 +36,7 @@
 
 #include <string.h>
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include "SDL_mouse.h"
-#else
-#include "SDL.h"
-#endif
 
 extern "C" {
 void Char_Event(int key); // keys.c: a letter typed

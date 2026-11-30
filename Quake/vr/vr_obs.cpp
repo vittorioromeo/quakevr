@@ -28,11 +28,7 @@
 #include "vr_sha256.hpp"
 #include "vr_files.hpp"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include "SDL_timer.h"
-#else
-#include "SDL.h"
-#endif
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
