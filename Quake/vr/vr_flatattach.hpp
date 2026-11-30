@@ -6,7 +6,6 @@
 
 #include "vr_hands.hpp"
 
-#include <glm/glm.hpp>
 
 namespace qvr::flatattach
 {

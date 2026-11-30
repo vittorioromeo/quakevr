@@ -7,7 +7,7 @@
 // Engine-style code, kept out of gl_model.c (docs/vr-port/IRONWAIL_DIFF.md).
 
 #include "vr_modelmetadata.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"

@@ -9,7 +9,7 @@
 // prints every classname's group and the map's monsters' (Debug > Combat).
 
 #include "cvar_type.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "cvar.h"
 #include "progs.h"
 

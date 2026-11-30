@@ -25,7 +25,10 @@
 
 #include "vr_cvars.hpp"
 #include "vr_cvars_util.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "sys.h"
 #include "common.h"

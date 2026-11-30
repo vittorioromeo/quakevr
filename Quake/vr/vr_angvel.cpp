@@ -11,7 +11,10 @@
 
 #include "vr_angvel.hpp"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "strl_fn.h"
 #include "console.h"

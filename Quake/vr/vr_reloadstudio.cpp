@@ -18,7 +18,13 @@
 
 #include "vr_armourstudio.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "q_items.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -61,7 +67,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "vr_api.h"
 
-#include <glm/gtc/quaternion.hpp>
 
 #include "SDL_events.h"
 #include "SDL_mouse.h"

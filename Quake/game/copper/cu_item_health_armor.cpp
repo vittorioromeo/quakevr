@@ -514,16 +514,6 @@ Keys:
 "wait" - will respawn after 'wait' seconds. fires targets every time.
 "count" - limit number of times to respawn
 */
-// copper/cu_item_health_armor.qc:355
-void cu_item_armorInv ()
-{
-	QCPP_ENTERF(21991, 3);
-	// void() cu_item_armorInv = { cu_StartArmor(2,200); }
-	F(OFS_PARM0) = 2.0f;
-	F(OFS_PARM1) = 200.0f;
-	QCPP_CALL(789757, 2, qct::cu_StartArmor);
-	QCPP_LEAVE(); return;
-}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -580,12 +570,6 @@ void cu_item_armor2 ()
 {
 	float *const qg = qcvm->globals;
 	qc::cu_item_armor2 ();
-	QCPP_DONEG();
-}
-void cu_item_armorInv ()
-{
-	float *const qg = qcvm->globals;
-	qc::cu_item_armorInv ();
 	QCPP_DONEG();
 }
 } // namespace qct

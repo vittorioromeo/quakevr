@@ -126,35 +126,6 @@ void ad_PreCache_Flame ()
 	QCPP_LEAVE(); return;
 }
 
-// ad/ad_ai_hazards.qc:91
-void ad_PreCache_BlueFlame ()
-{
-	QCPP_ENTERF(10218, 2);
-	// precache_model (ad_MODEL_PROJ_BFLAMETINY);  // 16 (wide) x  48 (high)
-	I(OFS_PARM0) = G->ad_MODEL_PROJ_BFLAMETINY;
-	QCPP_BUILTIN(473437, 1, 19); // precache_model
-	// precache_model (ad_MODEL_PROJ_BFLAMESML);  // 24 (wide) x  64 (high)
-	I(OFS_PARM0) = G->ad_MODEL_PROJ_BFLAMESML;
-	QCPP_BUILTIN(473439, 1, 19); // precache_model
-	// precache_model (ad_MODEL_PROJ_BFLAMEMED);  // 32 (wide) x  96 (high)
-	I(OFS_PARM0) = G->ad_MODEL_PROJ_BFLAMEMED;
-	QCPP_BUILTIN(473441, 1, 19); // precache_model
-	// precache_sound ("ambience/flames1.wav");
-	I(OFS_PARM0) = QSTR(67614, "ambience/flames1.wav");
-	QCPP_BUILTIN(473443, 1, 18); // precache_sound
-	// precache_sound ("ambience/flames2.wav");
-	I(OFS_PARM0) = QSTR(67615, "ambience/flames2.wav");
-	QCPP_BUILTIN(473445, 1, 18); // precache_sound
-	// precache_sound ("ambience/flames3.wav");
-	I(OFS_PARM0) = QSTR(67616, "ambience/flames3.wav");
-	QCPP_BUILTIN(473447, 1, 18); // precache_sound
-	// precache_sound ("ambience/flames4.wav");
-	I(OFS_PARM0) = QSTR(67617, "ambience/flames4.wav");
-	QCPP_BUILTIN(473449, 1, 18); // precache_sound
-	// };
-	QCPP_LEAVE(); return;
-}
-
 // ad/ad_ai_hazards.qc:107
 float ad_HazardProjectile_CheckLimit (int ad_targ, float ad_maxextra)
 {
@@ -254,16 +225,6 @@ void ad_HazardProjectile_Finished (int ad_targ)
 	// else ad_entity_remove(ad_targ, 0.1);
 	qc::ad_entity_remove(ad_targ, 0.100000001f);
 	// };
-	QCPP_LEAVE(); return;
-}
-
-// ad/ad_ai_hazards.qc:183
-void ad_HazardProjectile_Exit ()
-{
-	QCPP_ENTERF(10222, 2);
-	// void() ad_HazardProjectile_Exit = { ad_HazardProjectile_Finished(self); };
-	I(OFS_PARM0) = G->self;
-	QCPP_CALL(473562, 1, qct::ad_HazardProjectile_Finished);
 	QCPP_LEAVE(); return;
 }
 
@@ -1187,12 +1148,6 @@ void ad_PreCache_Flame ()
 	qc::ad_PreCache_Flame ();
 	QCPP_DONEG();
 }
-void ad_PreCache_BlueFlame ()
-{
-	float *const qg = qcvm->globals;
-	qc::ad_PreCache_BlueFlame ();
-	QCPP_DONEG();
-}
 void ad_HazardProjectile_CheckLimit ()
 {
 	float *const qg = qcvm->globals;
@@ -1208,12 +1163,6 @@ void ad_HazardProjectile_Finished ()
 {
 	float *const qg = qcvm->globals;
 	qc::ad_HazardProjectile_Finished (I(OFS_PARM0));
-	QCPP_DONEG();
-}
-void ad_HazardProjectile_Exit ()
-{
-	float *const qg = qcvm->globals;
-	qc::ad_HazardProjectile_Exit ();
 	QCPP_DONEG();
 }
 void ad_Animate_HazardProjectile ()

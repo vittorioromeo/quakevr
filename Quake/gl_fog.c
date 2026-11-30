@@ -21,7 +21,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 //gl_fog.c -- global and volumetric fog
 
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdio.h>
+#include <string.h>
 #include <math.h>
 #include "strl_fn.h"
 #include "common.h"

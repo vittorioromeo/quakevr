@@ -7,7 +7,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 
 namespace qvr::still

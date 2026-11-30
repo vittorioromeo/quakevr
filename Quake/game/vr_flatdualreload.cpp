@@ -576,20 +576,6 @@ float VR_FlatDual_ChooseHs (float xHand, float xVacant)
 	return QRET(i >= 0.0f);
 }
 
-// vr_flatdualreload.qc:277
-float VR_FlatDual_StillNeeds (float xHand)
-{
-	QCPP_ENTERF(3189, 2);
-	float t0;
-	// return VR_FlatDual_Need(xHand) && VR_FlatReload_Can(xHand);
-	t0 = qc::VR_FlatDual_Need(xHand);
-	if (t0 != 0.0f)
-	{
-		F(OFS_RETURN) = qc::VR_FlatReload_Can(xHand);
-	}
-	return QRET(t0 && F(OFS_RETURN));
-}
-
 // vr_flatdualreload.qc:283
 float VR_FlatDual_Load (float xHand)
 {
@@ -1481,11 +1467,6 @@ void VR_FlatDual_ChooseHs ()
 {
 	float *const qg = qcvm->globals;
 	F(OFS_RETURN) = qc::VR_FlatDual_ChooseHs (F(OFS_PARM0), F(OFS_PARM1));
-}
-void VR_FlatDual_StillNeeds ()
-{
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FlatDual_StillNeeds (F(OFS_PARM0));
 }
 void VR_FlatDual_Load ()
 {

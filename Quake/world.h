@@ -23,7 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_WORLD_H
 #define _QUAKE_WORLD_H
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "progs.h"
 #include "gl_model.h"
 

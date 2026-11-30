@@ -10570,6 +10570,49 @@ Each case run with run_baseline (`--slow --only`, QVR_NO_POOL=1) before and afte
   (stalepose forearm shots), agrunt_231 (AD adpose reach short on rows 5), agrunt_232 (enforcer's dazzle hand 14.6 from
   its eyes, limit 14; the dual case's left hand 7.6 but another condition fails: its message is cut in the log),
   ragdoll_ragtest (ledge: ragact not begun in 4 s on monster_army 73).
+## qcidiom2: the game C++'s second idiomatic pass: 123 dead functions out, cvar_hget inline, the small gibs' kind table (branch agent/qcidiom2, 2026-11-30)
+
+His words (2026-11-30): "If you are done with the first idiomatic C++ pass, continue further and look for more
+improvement". Brief qcidiom2 (targets from qcidiom1's "Next idiomatic targets"); each a commit.
+- **1. Functions nothing names** (4,101 lines in 43 files, 246 declarations in decls/*.h): 123 game functions whose name appears nowhere else in
+  Quake/game, in no engine string, in nothing under quakevr/ or Misc/ (worktree `scratch/qci2_uncalled.py`, its list
+  `scratch/qci2_uncalled.txt`): rogue teamplay (`TeamFlagStatusReport`, `TossBackpack`, ...), id's `ChooseTurn`,
+  `LaunchMissile`, `T_BeamDamage`, honey's SUB_Delay*/SUB_CalcMove* variants, the `VRGet*` accessors the converter
+  inlined, MG3/horde leftovers, `MG_InitLightStyles`. Kept: names without an upper-case letter (a map's classname can
+  spawn them), a function a function global starts with (by number), names like an entity callback
+  (think/touch/use/die/pain/death/spawn: a 1.1 save could hold one in a field). **Decision**: their table lines are
+  blanked (`{"", nullptr}` with the name in a comment), not dropped, so every other function keeps its number (each
+  QCPP_ENTERF, the function globals' values in game_defs.cpp, game_frames.cpp, state hashes). A later pass can renumber with a script.
+  **Regression fixed (coordinator's suite, before the ship)**: the first pass (131) also removed MG3's infection
+  precache and become functions (VR_Infect_Precache{Dog,Knight,HKnight,Shalrath}, MG3_Infected_*), which nothing
+  names but VR_INFECT_ROWS's initial values (`{offset, number}` lines of a struct array in game_defs.cpp), called
+  through the array: agrunt 233 stopped on "no C++ for it" (Host_Error) and parry_pose's kind 33 never spawned. The
+  scan now keeps every function any function-typed global or array member starts with; the 8 are back. After the
+  fix: agrunt 233 52/0 x3, parry_pose 9/0 x3, saveload 30/0.
+- **2. cvar_hget inline**: `qbi::cvar_hget` (4,297 sites) reads a plain cvar's value straight from a pointer table the
+  engine keeps beside the handles (`vr_qc_cvar_fast`, vr_builtins.cpp); per-player preferences and bad handles still go
+  through VR_QC_CvarHGet. **Fix**: `resetBuiltinState` cleared the handles but not their preferences, so after it a new
+  game's handles read the old list's preference slots (harmless while the order was the same).
+- **3. VR_SmallGib_Mult**: the 19 th_die compares (322 generated lines) are a table of death function and cvar handles
+  (the beheaded zombie's mummy by classname as before), 57 lines.
+- **Not done**: 4 (float flags as ints: the flag fields are saved as floats; the casts are of `G->FL_*_` constants, which
+  a constexpr table would fold, ~5,300 sites, left for a generator pass) and 5 (find scans: `find` already goes through
+  the per-class edict index, vr_edictindex.cpp; in the hip1m1 fight 251 calls a frame cost 0.026 ms of 1.07). 6: host.c's
+  csprogs.dat load was already gone with vmimage (9fc14c397: CL_LoadCSProgs and cl_nocsqc); AUDIT_CODE.md marks
+  qcidiom1's items 2, 3, 5 and this removal done.
+- **Speed** (PC Release no-LTO, shared machine, hip1m1 fight: seed 1, skill 2, god, 69 woken, 300 settle frames, 720
+  measured, `vr_qcexec_time`; base / change interleaved, 3 runs each; worktree `scratch/qci2_ab.sh`):
+
+| build | game code ms a frame (3 runs) | median | statements a frame |
+|---|---|---|---|
+| origin/next | 0.961 0.883 0.867 / 0.964 1.028 0.928 | 0.883 / 0.964 | 16,488 |
+| + cvar_hget inline | 0.854 0.859 0.981 | 0.859 | 16,488 |
+| + all three | 1.065 0.985 0.895 | 0.985 | 16,488 |
+
+  Within the noise of a shared machine (the game code's time is mostly builtins: agpose, traceline, navsteer, agstruck,
+  limbpiece); the same 16,488 statements a frame in every run: the same fight.
+- **Tests**: vr_smallgibs_test 27 (mults) 12/0; saveload 30/0; agrunt subset (1-15, 18, 20-39, 50-59, 65, 66, 79, 85, 95)
+  47/1 (79 36/2 as on origin/next); smoke e1m1 + hip1m1 loads clean.
 
 ## Include untangling, phase 4: game_funcs.h split into decls/<group>.h, game_rt.h without quakedef.h (branch agent/includes-4, 2026-11-30)
 
@@ -10684,6 +10727,21 @@ the retro and metadata caches); the skinned props' begin/end per armed humanoid 
 **Quest A/B plan (for questopt):** armed_mix16 and combat_48 with `vr_agarms_jobs_order 0` / `1` interleaved, 3 each,
 the perf recorder's main-thread busy and `relink: armed arms`; also `vr_jobs_threads` 3 / 4 / 5 (the default takes
 the hardware's threads less one) to see whether fewer workers cut the caller's wait there.
+## Include untangling, phase 6: GLM by use, q_stdinc.h split into q_defs.h, SDL_endian.h without intrin.h (branch agent/includes-6, 2026-11-30)
+
+- What: the GLM fork's matrix.hpp no longer pulls all nine matrix types; `replace_glm.py` gave 575 VR files the public
+  GLM headers they use (vec3.hpp, geometric.hpp, mat4x4.hpp, gtc/quaternion.hpp ...) instead of glm.hpp (only the PCH
+  umbrella keeps it). `q_defs.h` is q_stdinc.h without stdio/stdlib/string/ctype; `replace_stdinc.py` moved 349 engine
+  and VR files (and the engine headers) to it plus the C library headers each calls. The vendored SDL_endian.h skips
+  `<intrin.h>` under clang-cl (Windows/SDL2/README.QVR.md).
+- Caught on the way: Windows' PATH_MAX came from `<stdlib.h>`'s `_MAX_PATH`; without it MAX_OSPATH grew 780 -> 1024 and
+  struct layouts differed between files with no build error. obj_compare found it; q_defs.h pins the value and
+  q_stdinc.h asserts it.
+- Proof: obj_compare samples 51/51, 41/41, 94/98, 55/55 byte-identical (the rest: host.c `__TIME__`, OpenXR files without
+  an old side, two stub C files that only lost the UCRT's unused inline stdio functions); glm_check 96/0.
+- Numbers (BUILD_SPEED.md "includes-6"): no PCH 1004 -> 793 CPU-s (load 63 -> 49%), frontend 427 -> 311, engine-vr frontend
+  319 -> 233; his path (PCH) 889 -> 836 (load 71 -> 67%). glm.hpp (71.7 s) and q_stdinc.h (50.6 s) left the top-10.
+- Tests: none (his words: build only). Kit build (ccache, no PCH), his path profiled, Android native build (OpenXR on).
 
 ## threadpool2: the AO occluders gathered on the job pool; why the alias set-up, the skinned props and the server step stay serial (branch agent/threadpool2, 2026-11-30)
 
@@ -10842,3 +10900,18 @@ automation and effort, tool updates, pitfalls).
   own), hip1m1 has 15. Committed and reverted (8fee3c35e, fa6303c0d) for the record.
 - **Not done** (budget): navsteer's partial searches at an unreachable foe, agpose, the GPU (draws ~250, GPU ~17 ms at
   dynres 0.55: CPU is still the limit at ~35 ms busy).
+## Include untangling, phase 7: quaternions without matrices, SDL_cpuinfo.h, GL types, sys.h without SDL (branch agent/includes-7, 2026-11-30)
+
+- No behaviour change (include lines and header splits; every step proved by obj_compare: byte-identical objects).
+- GLM fork: `type_quat.hpp` / `gtc/quaternion.hpp` without `gtc/matrix_transform.hpp`, the mat3/mat4 types and
+  `gtc/constants.hpp` (README.QVR.md). A file converting quaternions to matrices includes `<glm/mat3x3.hpp>` /
+  `<glm/mat4x4.hpp>` itself. glm_check --all-headers 96/0.
+- `Windows/SDL2/include/SDL_cpuinfo.h`: no intrinsic headers under clang-cl (README.QVR.md), so `SDL.h` is cheap.
+- `q_simd.h` (mathlib.h's USE_SIMD / USE_SSE2 without `<emmintrin.h>`), `q_gltypes.h` (gl_model.h's GLuint without the GL
+  API), vr_api.h forward-declares `gltexture_t`, sys.h's `Sys_Error` breakpoint without `SDL_assert.h`.
+- New tool: `Misc/quakevr/includes/syntax_check.py "Quake"`: a syntax-only compile of every file (~4 min), the loop's
+  quick "does it all still compile".
+- Numbers (BUILD_SPEED.md, "includes-7"): q_gl.h x521 -> x255 TUs; intrin.h / immintrin.h, mathlib.h, gl_model.h,
+  sys.h off the no-PCH top list; his path's immintrin.h x61 -> x31. Whole-build CPU-s not comparable (78% machine load
+  from other workers on every run). Next steps ranked there (windows.h x50, vr_box3d_internal.hpp, vr_cvars split...).
+- Not done from the brief: imgui_internal.h, the progs.h/protocol.h/common.h splits, the vr_cvars.hpp split.

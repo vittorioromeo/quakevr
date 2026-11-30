@@ -12,7 +12,8 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 
 namespace qvr::ribbons
 {

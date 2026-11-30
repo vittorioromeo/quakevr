@@ -19,7 +19,11 @@
 #include "vr_bindpanel.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "q_items.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -61,7 +65,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
-#include <glm/gtc/type_ptr.hpp>
 
 #include <stdio.h>
 #include <stdlib.h>

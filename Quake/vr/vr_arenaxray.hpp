@@ -9,7 +9,7 @@
 // of it (r_alias.c R_DrawAliasModels_Xray: the alias shader's coloured rim, the depth test turned round). Off
 // (vr_arena_xray 0) nothing is marked or drawn. vr_arena_xray_shown reads back how many the last view outlined.
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 
 namespace qvr::arenaxray

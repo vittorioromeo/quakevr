@@ -6,8 +6,9 @@
 // and defined in the file that owns them.
 
 #include "cvar_type.h"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include "q_defs.h"
 #include "cvar.h"
 #include "progs.h"
 #include "gl_model.h"

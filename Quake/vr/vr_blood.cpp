@@ -6,7 +6,10 @@
 #include "vr_cvars.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
 #include "q_items.h"
 #include "common.h"
 #include "mathlib.h"
@@ -31,7 +34,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "vr_api.h"
-#include <glm/geometric.hpp>
 
 namespace qvr::blood
 {

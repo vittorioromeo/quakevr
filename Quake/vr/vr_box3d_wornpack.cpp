@@ -1,6 +1,10 @@
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "progs.h"
 #include "server.h"
 #include "console.h"

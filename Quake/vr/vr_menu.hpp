@@ -4,7 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "cvar.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/String/String.hpp"

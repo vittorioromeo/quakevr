@@ -1,7 +1,16 @@
 // vr_grasp.cpp -- see vr_grasp.hpp.
 
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/vector_relational.hpp>
+#include <glm/ext/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "mathlib.h"
 #include "console.h"
@@ -38,7 +47,6 @@
 #include "vr_mem.hpp"
 #include "vr_zancle.hpp"
 
-#include <glm/gtc/matrix_transform.hpp>
 
 
 namespace qvr::grasp

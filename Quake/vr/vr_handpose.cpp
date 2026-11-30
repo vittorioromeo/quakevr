@@ -22,7 +22,11 @@
 #include "vr_handpose.hpp"
 #include "vr_hand.hpp"
 #include "vr_axestick.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "server.h"
 #include "console.h"
 #include "client.h"

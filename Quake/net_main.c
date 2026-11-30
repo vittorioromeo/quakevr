@@ -31,7 +31,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "client.h"
 #include "vr/vr_tracy.h"
 #include "vr/vr_api.h" // QVR: VR_BrowserSearchDone
-#include "q_stdinc.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
+#include <string.h>
 #include "arch_def.h"
 #include "net_sys.h"
 #include "net_defs.h"

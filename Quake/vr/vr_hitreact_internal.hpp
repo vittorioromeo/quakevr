@@ -15,9 +15,9 @@
 #include "vr_aglegs.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_animsmooth.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "protocol.h"
 #include "render.h"
 #include "gl_model.h"
@@ -53,8 +53,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
 
 
 using namespace qvr;

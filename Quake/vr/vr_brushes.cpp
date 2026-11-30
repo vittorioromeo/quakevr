@@ -4,7 +4,13 @@
 // flat light) and the vr_brush_* commands.
 
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/vector_relational.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_limits.h"
 #include "strl_fn.h"

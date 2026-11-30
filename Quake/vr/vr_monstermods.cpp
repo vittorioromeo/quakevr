@@ -21,7 +21,9 @@
 
 #include "q_types.h"
 #include "vr_modelmetadata.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "sys.h"
 #include "common.h"
 #include "console.h"

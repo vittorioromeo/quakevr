@@ -1,6 +1,11 @@
 #include <stdint.h>
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_limits.h"
 #include "sys.h"
@@ -71,7 +76,6 @@
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "vr_api.h"
 
-#include <glm/gtc/constants.hpp>
 
 #include <stdarg.h>
 #include <stdlib.h>

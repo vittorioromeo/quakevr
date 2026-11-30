@@ -7,7 +7,7 @@
 // (hitreact::drawnWeapon: the disarm volumes and a ragdoll's weapon, QC VR_AG_RagProp), an armed humanoid's body as drawn
 // (armedMesh: the precise hits, vr_hitmodel.cpp).
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_rigpose.hpp"

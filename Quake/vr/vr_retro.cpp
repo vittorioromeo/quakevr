@@ -10,7 +10,9 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_retro.h"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

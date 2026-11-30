@@ -14,7 +14,11 @@
 #include "vr_protocol.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"
@@ -60,8 +64,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 
-#include <glm/geometric.hpp>
-#include <glm/trigonometric.hpp>
 extern "C" int Key_StringToKeynum(const char* str); // keys.c
 extern "C" cvar_t sv_maxspeed;                      // sv_user.c
 

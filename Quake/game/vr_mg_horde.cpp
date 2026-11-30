@@ -2081,20 +2081,6 @@ void MGH_PrecacheMonsters ()
 	QCPP_LEAVE(); return;
 }
 
-// vr_mg_horde.qc:439
-void MGH_GibMonster ()
-{
-	QCPP_ENTERF(1849, 5);
-	// T_Damage(self, world, world, 4000);
-	I(OFS_PARM0) = G->self;
-	I(OFS_PARM1) = G->world;
-	I(OFS_PARM2) = G->world;
-	F(OFS_PARM3) = 4000.0f;
-	QCPP_CALL(152408, 4, qct::T_Damage);
-	// };
-	QCPP_LEAVE(); return;
-}
-
 // vr_mg_horde.qc:448
 int MGH_SpawnMonster (int class_, glm::vec3 org, glm::vec3 v0)
 {
@@ -5047,12 +5033,6 @@ void MGH_PrecacheMonsters ()
 {
 	float *const qg = qcvm->globals;
 	qc::MGH_PrecacheMonsters ();
-	QCPP_DONEG();
-}
-void MGH_GibMonster ()
-{
-	float *const qg = qcvm->globals;
-	qc::MGH_GibMonster ();
 	QCPP_DONEG();
 }
 void MGH_SpawnMonster ()

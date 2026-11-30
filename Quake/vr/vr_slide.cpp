@@ -8,7 +8,12 @@
 #include "vr_avatar.hpp"
 #include "vr_cvars.hpp"
 #include "vr_hands.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/ext/scalar_constants.hpp>
+#include <glm/gtc/constants.hpp>
 #include "common.h"
 #include "mathlib.h"
 #include "cmd.h"
@@ -40,9 +45,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
-#include <glm/geometric.hpp>
-#include <glm/gtc/constants.hpp>
-#include <glm/trigonometric.hpp>
 
 namespace qvr::slide
 {

@@ -3762,24 +3762,6 @@ void ad_maphack_grenade ()
 	QCPP_LEAVE(); return;
 }
 
-// ad/ad_ai_projectiles.qc:1896
-void ad_OgreGrenadeExplode ()
-{
-	QCPP_ENTERF(10252, 1);
-	// void() ad_OgreGrenadeExplode = { ad_maphack_grenade(); };
-	QCPP_CALL(478410, 0, qct::ad_maphack_grenade);
-	QCPP_LEAVE(); return;
-}
-
-// ad/ad_ai_projectiles.qc:1897
-void ad_GrenadeExplode ()
-{
-	QCPP_ENTERF(10253, 1);
-	// void() ad_GrenadeExplode = { ad_maphack_grenade(); };
-	QCPP_CALL(478412, 0, qct::ad_maphack_grenade);
-	QCPP_LEAVE(); return;
-}
-
 // ad/ad_ai_projectiles.qc:1898
 void ad_GrenadeTouch ()
 {
@@ -4323,18 +4305,6 @@ void ad_maphack_grenade ()
 {
 	float *const qg = qcvm->globals;
 	qc::ad_maphack_grenade ();
-	QCPP_DONEG();
-}
-void ad_OgreGrenadeExplode ()
-{
-	float *const qg = qcvm->globals;
-	qc::ad_OgreGrenadeExplode ();
-	QCPP_DONEG();
-}
-void ad_GrenadeExplode ()
-{
-	float *const qg = qcvm->globals;
-	qc::ad_GrenadeExplode ();
 	QCPP_DONEG();
 }
 void ad_GrenadeTouch ()

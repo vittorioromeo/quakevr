@@ -11,7 +11,7 @@
 
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
@@ -28,7 +28,8 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 

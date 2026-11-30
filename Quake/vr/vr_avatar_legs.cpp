@@ -5,7 +5,15 @@
 #include "vr_trace.hpp"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/ext/scalar_constants.hpp>
+#include <glm/gtc/constants.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "common.h"
 #include "bspfile.h"
 #include "client.h"
@@ -35,8 +43,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <glm/gtc/constants.hpp>
-#include <glm/gtc/quaternion.hpp>
 
 #include <string.h>
 #include "vr_geom.hpp"

@@ -6,7 +6,7 @@
 #include "vr_api.h"
 #include "vr_bindsetup.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"

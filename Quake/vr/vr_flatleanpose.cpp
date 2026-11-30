@@ -6,7 +6,9 @@
 
 #include "vr_api.h"
 #include "vr_tunables.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"
@@ -36,8 +38,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
-#include <glm/geometric.hpp>
-#include <glm/trigonometric.hpp>
 
 #include <cstdlib>
 

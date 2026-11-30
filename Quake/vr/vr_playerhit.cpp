@@ -3,7 +3,9 @@
 #include "vr_playerhit.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"
@@ -36,7 +38,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
-#include <glm/geometric.hpp>
 
 namespace qvr::playerhit
 {

@@ -24,7 +24,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __MATHLIB_H
 #define __MATHLIB_H
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 
 // mathlib.h
 
@@ -170,12 +170,8 @@ qboolean RayVsBox (const vec3_t org, const vec3_t rcpdelta, const vec3_t mins, c
 
 /*==========================================================================*/
 
-/* SIMD */
-#if (defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))) || (defined(__GNUC__) && defined(__SSE__) && defined(__SSE2__))
-	#define USE_SIMD
-	#define USE_SSE2
-	#include <emmintrin.h>
-#endif
+/* SIMD: USE_SIMD / USE_SSE2 (q_simd.h); the files that call SSE2 intrinsics include <emmintrin.h> themselves */
+#include "q_simd.h"
 
 /*==========================================================================*/
 

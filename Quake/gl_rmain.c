@@ -21,7 +21,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // r_main.c
 
-#include "q_stdinc.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <math.h>
 #include "q_limits.h"
 #include "q_items.h"

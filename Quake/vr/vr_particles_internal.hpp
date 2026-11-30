@@ -13,8 +13,10 @@
 #include "vr_particles.hpp"
 #include "vr_tracy.h"
 #include "vr_units.hpp"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include "q_defs.h"
 #include "render.h"
 #include "gl_model.h"
 #include "gl_texmgr.h"

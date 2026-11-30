@@ -2,7 +2,11 @@
 
 #include "vr_lines.hpp"
 #include "vr_gfx.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/geometric.hpp>
 #include "vr_profile.hpp"
 #include "vr_seat.hpp"
 

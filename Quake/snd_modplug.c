@@ -19,7 +19,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 
 #if defined(USE_CODEC_MODPLUG)
 #include "snd_codec.h"

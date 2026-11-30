@@ -2,8 +2,9 @@
 
 #include "q_types.h"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include "q_defs.h"
 #include "common.h"
 #include "mathlib.h"
 #include "protocol.h"

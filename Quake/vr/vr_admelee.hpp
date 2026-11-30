@@ -18,8 +18,9 @@
 #pragma once
 
 #include "q_types.h"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include "q_defs.h"
 
 namespace qvr::admelee
 {

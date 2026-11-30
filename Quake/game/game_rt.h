@@ -20,6 +20,7 @@
 #include <math.h>
 
 // (not quakedef.h: the game code needs the VM, its edicts and builtins, and sv.state; includes-4)
+#include "q_stdinc.h" /* QVR (includes-6): the C library the game code calls (progs.h now brings q_defs.h only) */
 #include "progs.h"
 #include "server.h"
 
@@ -409,6 +410,8 @@ static inline glm::vec3 qcpp_retv (const float *qg)
 // The builtins as C++ functions (qcc_cpp.c's cg_bis: by name and the progs' builtin number): the engine's PF_* exactly
 // (pr_cmds.c, vr_builtins.cpp: the same double steps), on values instead of OFS_PARM*/OFS_RETURN.
 float VR_QC_CvarHGet (float h); // (vr_builtins.cpp: PF_cvar_hget's value)
+extern const float *const *vr_qc_cvar_fast; // (vr_builtins.cpp: each handle's value, null for a per-player preference)
+extern int vr_qc_cvar_count;
 namespace qbi
 {
 static inline float random ()
@@ -468,6 +471,11 @@ template <typename... A> static inline float max_ (float r, A... a)
 }
 static inline float cvar_hget (float h)
 {
+	// a plain cvar's value read straight (vr_qc_cvar_fast); a per-player preference or a bad handle: VR_QC_CvarHGet
+	const int i = (int)h;
+	if ((unsigned)i < (unsigned)vr_qc_cvar_count)
+		if (const float *v = vr_qc_cvar_fast[i])
+			return *v;
 	return VR_QC_CvarHGet (h);
 }
 } // namespace qbi

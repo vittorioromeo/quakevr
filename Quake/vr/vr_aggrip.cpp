@@ -2,8 +2,10 @@
 
 #include "vr_aggrip.hpp"
 #include "cvar_type.h"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_defs.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
@@ -24,7 +26,6 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <glm/gtc/quaternion.hpp>
 
 #include <stdio.h>
 #include <stdlib.h>

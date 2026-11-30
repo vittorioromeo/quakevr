@@ -4,7 +4,7 @@
 // reads the model makers use on files they have already sized; View is the bounds-checked one (0 past the end).
 
 #include "q_types.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 
 #include "Zancle/Base/Memcpy.hpp"

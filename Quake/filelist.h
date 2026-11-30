@@ -20,7 +20,7 @@ See the GNU General Public License for more details.
 
 // The engine's file lists: add-on maps and mods, demos, saves, skies (quakedef.h's, includes-1).
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 
 #ifdef __cplusplus

@@ -3,8 +3,8 @@
 // vr_mdlbuild.hpp -- what the alias-model makers (ad guns, melee, weapons, gun art, limbs) share.
 
 #include "q_types.h"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include "q_defs.h"
 #include "glquake.h"
 
 namespace qvr::mdlbuild

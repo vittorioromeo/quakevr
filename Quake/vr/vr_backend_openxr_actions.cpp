@@ -4,9 +4,11 @@
 #include <stdint.h>
 #include "keys_seat.h"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

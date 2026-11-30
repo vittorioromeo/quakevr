@@ -12,7 +12,9 @@
 
 #include "vr_torso.hpp"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "cmd.h"
 #include "console.h"
 #include "vr_hands.hpp"

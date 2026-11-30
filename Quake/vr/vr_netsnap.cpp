@@ -8,7 +8,7 @@
 #include "vr_clientprefs.hpp"
 #include "vr_netmove.hpp"
 #include "vr_mpavatar.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"

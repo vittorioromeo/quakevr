@@ -8,7 +8,7 @@
 
 #include "vr_diskcache.hpp"
 #include <math.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "sys.h"
 #include "common.h"
 #include "zone.h"

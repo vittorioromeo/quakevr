@@ -3,9 +3,13 @@
 // of mass over its support) and held by the virtual hand (the physgun's hold on a part of a kind). Only the tool calls it.
 
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
+#include <glm/gtc/constants.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "progs.h"
 #include "server.h"
 #include "world.h"

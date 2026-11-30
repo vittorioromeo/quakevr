@@ -918,68 +918,6 @@ void ad_model_fade ()
 	QCPP_LEAVE(); return;
 }
 
-// ad/ad_subs_soc.qc:611
-float ad_SUB_ChanceAttack ()
-{
-	QCPP_ENTERF(9781, 5);
-	float ad_chrange, ad_chskill, ad_chance, t0;
-	// ad_chrange = ad_chskill = 0;     // taniwha patch
-	ad_chskill = 0.0f;
-	ad_chrange = 0.0f;
-	// if (self.ad_enemydist > ad_MON_MAX_RANGE) ad_chance =  0.05;
-	if (E(G->self)->ad_enemydist > G->VR_DUMMY_HEALTH_)
-	{
-		ad_chance = 0.0500000007f;
-		// else if (self.ad_enemydist < ad_MON_RANGE_MELEE) ad_chance = 0.95;
-	}
-	else if (E(G->self)->ad_enemydist < G->TOOCLOSE_CHARMER_DISTANCE_)
-	{
-		ad_chance = 0.949999988f;
-		// else {
-		// ad_chrange = ((ad_MON_MAX_RANGE - self.ad_enemydist) / ad_MON_STEPRANGE) / 10;
-	}
-	else
-	{
-		ad_chrange = ((G->VR_DUMMY_HEALTH_ - E(G->self)->ad_enemydist) / G->VR_SHOVE_MINSPEED_) / 10.0f;
-		// ad_chskill = ((ad_skill-ad_SKILL_HARD)*0.1);
-		ad_chskill = (G->ad_skill - G->VR_ATT_DAGGER_) * 0.100000001f;
-		// ad_chance = ad_chrange + ad_chskill;
-		ad_chance = ad_chrange + ad_chskill;
-		// if (ad_chance > 0.95) ad_chance = 0.95;
-		if (ad_chance > 0.949999988f)
-		{
-			ad_chance = 0.949999988f;
-			// else if (ad_chance < 0.05) ad_chance = 0.05;
-		}
-		else if (ad_chance < 0.0500000007f)
-		{
-			ad_chance = 0.0500000007f;
-		}
-		// if (random() < ad_chance) return ad_TRUE;
-	}
-	t0 = qbi::random() < ad_chance;
-	if (QI(t0))
-	{
-		return QRET(G->TRUE_);
-	}
-	// else return ad_FALSE;
-	return QRET(0.0f);
-}
-
-// ad/ad_subs_soc.qc:642
-float ad_SUB_SkillAttack (float ad_min_time, float ad_ranbase_time)
-{
-	QCPP_ENTERF(9782, 4);
-	float ad_ran_time, ad_sub_time, t0;
-	// ad_ran_time = ad_ranbase_time + ((ad_SKILL_NIGHTMARE - ad_skill) * 0.5);
-	ad_ran_time = ad_ranbase_time + ((G->QVR_HS_LEFT_SHOULDER_HOLSTER_ - G->ad_skill) * 0.5f);
-	// ad_sub_time = ad_min_time + (ad_ran_time * random());
-	t0 = ad_ran_time * qbi::random();
-	ad_sub_time = ad_min_time + t0;
-	// return ad_sub_time;
-	return QRET(ad_sub_time);
-}
-
 // ad/ad_subs_soc.qc:659
 glm::vec3 ad_SUB_Tracking (glm::vec3 ad_iorg, glm::vec3 ad_org_offset, int ad_targ, float ad_zspeed)
 {
@@ -1244,16 +1182,6 @@ void ad_model_fade ()
 	float *const qg = qcvm->globals;
 	qc::ad_model_fade ();
 	QCPP_DONEG();
-}
-void ad_SUB_ChanceAttack ()
-{
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_SUB_ChanceAttack ();
-}
-void ad_SUB_SkillAttack ()
-{
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_SUB_SkillAttack (F(OFS_PARM0), F(OFS_PARM1));
 }
 void ad_SUB_Tracking ()
 {

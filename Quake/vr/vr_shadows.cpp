@@ -7,7 +7,9 @@
 
 #include "vr_modelmetadata.hpp"
 #include "vr_gfx.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
 #include "protocol.h"
 #include "render.h"
 #include "client.h"

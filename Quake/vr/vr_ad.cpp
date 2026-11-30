@@ -19,7 +19,7 @@
 #include "vr_ad.hpp"
 #include "vr_adweapons.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

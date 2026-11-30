@@ -12,7 +12,8 @@
 // and halving the step where the probes cross the surface.
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 
 namespace qvr::handfit
 {

@@ -7,7 +7,7 @@
 #include "vr_ambient.hpp"
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"

@@ -21,7 +21,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // snd_mix.c -- portable code to mix sounds for snd_dma.c
 
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdlib.h>
+#include <string.h>
 #include <math.h>
 #include "sys.h"
 #include "common.h"

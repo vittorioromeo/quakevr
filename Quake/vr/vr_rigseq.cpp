@@ -33,8 +33,8 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 
 
 extern "C" int PR_MakeTempString(const char* val); // pr_cmds.c

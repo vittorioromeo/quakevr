@@ -1,7 +1,10 @@
 // vr_disarmviz.cpp -- Debug > Show Disarm Volumes (vr_debug_disarm): see vr_disarmviz.hpp.
 
 #include "vr_disarmviz.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -34,9 +37,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 
-#include <glm/geometric.hpp>
-#include <glm/trigonometric.hpp>
-#include <glm/vec4.hpp>
 
 namespace qvr::disarmviz
 {

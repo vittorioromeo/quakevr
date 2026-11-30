@@ -12,7 +12,7 @@
 #include "Zancle/String/String.hpp"
 #include "vr_agpose_shared.h"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 namespace qvr::agpose
 {

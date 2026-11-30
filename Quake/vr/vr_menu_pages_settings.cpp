@@ -4,7 +4,6 @@
 // vr_menu_pages_vrsettings.cpp; the props' pages and Weapon Offsets: vr_menu_pages_props.cpp.
 
 #include "vr_api.h"
-#include <glm/glm.hpp> // (its .inc files)
 #include "cmd.h" // (its .inc files)
 #include "common.h" // (its .inc files)
 #include "console.h" // (its .inc files)

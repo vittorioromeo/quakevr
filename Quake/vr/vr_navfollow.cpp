@@ -1,7 +1,11 @@
 // vr_navfollow.cpp -- the navmesh follower and vr_nav_follow (vr_navfollow.hpp; docs/vr-port/NAVMESH.md, section 22).
 
 #include <stdlib.h>
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "protocol.h"

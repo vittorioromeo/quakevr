@@ -22,7 +22,7 @@ See the GNU General Public License for more details.
 
 // host.c / host_cmd.c: the host's parameters, state and functions (quakedef.h's, includes-1).
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "cvar.h"
 #include "sys.h"

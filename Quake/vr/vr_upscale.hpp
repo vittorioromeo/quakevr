@@ -10,10 +10,10 @@
 
 #pragma once
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_gl.h"
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
 
 namespace qvr::upscale
 {

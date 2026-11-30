@@ -15,13 +15,14 @@
 
 #pragma once
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "render.h"
 #include "gl_model.h"
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 namespace qvr::hitreact

@@ -2,7 +2,7 @@
 // vr_box3d_diag_internal.hpp -- what vr_box3d_diag.cpp (the physics commands' registration and the rest) shares with
 // its command groups: vr_box3d_diag_piles.cpp, vr_box3d_diag_perf.cpp, vr_box3d_diag_ragdoll.cpp and
 // vr_box3d_diag_player.cpp. Internal: included by those alone.
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "progs.h"
 #include "vr_box3d_internal.hpp"
 #include "Zancle/Container/Vector.hpp"

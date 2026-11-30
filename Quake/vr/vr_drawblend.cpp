@@ -15,7 +15,10 @@
 
 #include "vr_drawblend.hpp"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "q_items.h"
 #include "common.h"
 #include "console.h"
@@ -39,7 +42,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api.h"
 
-#include <glm/gtc/quaternion.hpp>
 
 
 namespace qvr::drawblend

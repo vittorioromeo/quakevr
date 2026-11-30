@@ -5,9 +5,13 @@
 // goals own body-part masks, a turn shared over a chain by the joints' ranges, no overshoot in a frame, gravity carried.
 
 #include <stdint.h>
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 #include "cmd.h"
 #include "console.h"

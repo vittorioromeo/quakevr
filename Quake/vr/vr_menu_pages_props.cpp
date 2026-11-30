@@ -1,8 +1,8 @@
 // vr_menu_pages_props.cpp -- the VR menu's props pages and Weapon Offsets (split from vr_menu_pages_settings.cpp for the
 // build's speed); what they share is in vr_menu_internal.hpp.
 
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "vr_menu_internal.hpp"
-#include <glm/glm.hpp> // (its .inc files)
 #include "client.h" // (its .inc files)
 #include "cmd.h" // (its .inc files)
 #include "common.h" // (its .inc files)

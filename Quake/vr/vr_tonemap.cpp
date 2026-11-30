@@ -4,7 +4,8 @@
 #include "q_types.h"
 #include "vr_bullettime.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec4.hpp>
 #include "common.h"
 #include "zone.h"
 #include "cvar.h"

@@ -6,7 +6,15 @@
 #include "vr_flatholster.hpp"
 #include "vr_api.h"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/ext/scalar_constants.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "q_limits.h"
 #include "q_items.h"
 #include "common.h"
@@ -50,12 +58,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_api_render.h"
 
-#include <glm/geometric.hpp>
-#include <glm/gtc/constants.hpp>
-#include <glm/gtc/type_ptr.hpp>
-#include <glm/mat4x4.hpp>
-#include <glm/vec2.hpp>
-#include <glm/vec4.hpp>
 
 namespace qvr::flatxhair
 {

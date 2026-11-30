@@ -38,8 +38,8 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 
-#include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 
 #include <stdlib.h>
 

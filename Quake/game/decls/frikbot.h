@@ -186,7 +186,6 @@ void QCDumpWaypoints ();
 void PrintBSPWaypoint ();
 void BSPDumpWaypoints ();
 void SaveWaypoint ();
-void SaveWays ();
 } // namespace qc
 namespace qct
 {
@@ -370,5 +369,4 @@ void QCDumpWaypoints ();
 void PrintBSPWaypoint ();
 void BSPDumpWaypoints ();
 void SaveWaypoint ();
-void SaveWays ();
 } // namespace qct

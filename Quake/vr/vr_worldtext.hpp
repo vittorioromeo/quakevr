@@ -6,8 +6,9 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include "q_defs.h"
 #include "common.h"
 
 #include "Zancle/Container/Vector.hpp"
