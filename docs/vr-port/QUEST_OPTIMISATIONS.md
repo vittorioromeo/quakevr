@@ -2746,3 +2746,22 @@ block. "flush" is R_FlushAliasInstances' time a frame, first eye / second; "draw
   `vr_debug_alias_lrz 64`): the rest is validating each batch's changed state (textures, buffers, attributes, program).
 - What is left there needs fewer state changes per model: texture arrays, one vertex buffer for the models, or several
   batches a draw (multi-draw); not in this round.
+
+## Alias light grid kept and posed boxes shared (questopt5-9, 2026-11-30)
+
+Same method (measurement APK of agent/questopt5-9 8529fa988, his config, unworn, 72 Hz, dynres on, seeds 7,
+`vr_profile_detail 4`); ad_sepulcher, every monster woken; each launch interleaves `r_perf_off` 0 (on), 1536 (the light
+grid read anew and the posed box made in each eye) and 2048 (the dynamic lightmap merged up to 4096 texels), ABCCBA x 2,
+360 frames a block. ms a frame, first eye / second.
+
+| change | launch | light grid off -> on | cull off -> on | lights 1024 -> 4096 | busy med off -> on |
+|---|---|---|---|---|---|
+| light grid kept + posed box shared | 1 | 0.425 / 0.052 -> 0.220 / 0.033 | 0.555 / 0.277 -> 0.550 / 0.228 | 0.810 -> 0.902 | 43.6 -> 39.1 |
+| light grid kept + posed box shared | 2 | 0.450 / 0.053 -> 0.230 / 0.025 | 0.532 / 0.275 -> 0.527 / 0.232 | 0.790 -> 0.845 | 42.6 -> 40.2 |
+| light grid kept + posed box shared | 3 | 0.453 / 0.062 -> 0.228 / 0.028 | 0.537 / 0.283 -> 0.537 / 0.228 | 0.768 -> 0.820 | 38.4 -> 35.4 |
+
+- The light grid's read (vr_ambient.cpp gridLight) kept while a model stands at the same point with no animated style
+  in its corners: ~83 of the scene's models a frame; exact (r_perf_off 4096 compares: 0 of 54,719 differ).
+- The cull's cost is the posed models' bone boxes (first eye 0.33 of 0.53 ms), not the frustum test (0.04): a combined
+  frustum for both eyes would save under 0.1 ms. The merge threshold 4096 is worse: kept at 1024.
+- Next: the posed box kept across frames while the bones hold still; modellight::direction's traces (0.33 ms).

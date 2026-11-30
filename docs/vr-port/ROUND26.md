@@ -11087,3 +11087,32 @@ automation and effort, tool updates, pitfalls).
   entity where it can be.
 - Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (2 autosaves restored); the 5 new files moved
   to /data/local/tmp/q5_parked8/. No prox_close, no setting changed.
+
+## questopt5-9: the alias models' light grid read kept while they stand still; the posed box shared by the eyes (branch agent/questopt5-9, 2026-11-30)
+
+- **Where the first eye's per-model CPU goes** (Quest, ad_sepulcher all woken, `vr_profile_detail 4`, new sub-steps:
+  "cull poses", "cull box", "cull test", "cull count", "light grid", and "inst light" split into "inst stump", "inst
+  light dir", "inst ambient", "inst morph glow"): the cull 0.53 ms is mostly the IK-posed models' bone boxes (cull box
+  0.33; the frustum test itself 0.04 / 0.06 a eye); the light point is the light grid (0.45); VR_AliasInstance's light
+  is the light direction (modellight::direction, 0.33: its traces every 0.3 s or 12 units, staggered).
+- **Light grid** (vr_ambient.cpp gridLight): a model's read is kept while it reads at the same point as the frame
+  before, its corners hold no light style but 0 (Ironwail lerps the styles: they move every frame) and style 0, the lit
+  liquids' knobs, the intensity and the shading settings are as they were (gridReadKey): the spot, the corners seen and
+  the read are the same, so only the fades go on. Its open point (openPoint: up to five leaf lookups) kept while its
+  origin and anchor are. `r_perf_off 1024`: read anew; `4096`: read anew and compared (vr_model_light_grid_info prints
+  the count): ad_sepulcher 49,681 kept reads compared over 600 frames, e1m1 5,038, 0 differ.
+- **Posed box** (r_alias.c R_AliasPosedBox): the first eye's kept in the eye cache's entry for the second (same bone
+  matrices), or taken from the frame's shadow pass when of the same bones and transform. `r_perf_off 512`: made in each eye.
+- **Dynamic lightmap merge 4096** (`r_perf_off 2048`, an A/B only): worse in all three launches (lights 0.79 -> 0.85 ms):
+  left at 1024.
+- Quest, 3 launches x 4 blocks of 360 frames, `r_perf_off` 1536 (both off) vs 0: light grid 0.425 / 0.052 -> 0.220 /
+  0.033, 0.450 / 0.053 -> 0.230 / 0.025, 0.453 / 0.062 -> 0.228 / 0.028 ms (first eye / second); second eye's cull
+  0.277 -> 0.228, 0.275 -> 0.232, 0.283 -> 0.228; busy median 43.6 -> 39.1, 42.6 -> 40.2, 38.4 -> 35.4 (the server's
+  noise is larger than the change). PC (`-glescompat`): light grid 0.130 -> 0.068 ms.
+- Same pictures: the paused frame with r_perf_off 3584 vs 0 differs as two frames with 0 do (377 vs 242 pixels, by at
+  most 2). Tests: vr_model_light_grid_test 25/0 (e1m1, ad_sepulcher), darkflash dlmap_probe 2/0, animsmooth 9/0.
+- Not done: the combined frustum for both eyes (the test is ~0.1 ms of the two eyes' 0.76: the bone boxes are the cost;
+  next, a box kept across frames while a ragdoll's or an armour's bones hold still, which needs a pose serial from
+  vr_ragdoll.cpp / vr_agarmor.cpp); the light direction's traces (0.33 ms); the shared alias vertex buffer (not started).
+- Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (2 autosaves restored); the 5 new files moved
+  to /data/local/tmp/q5_parked9/. No prox_close, no setting changed.
