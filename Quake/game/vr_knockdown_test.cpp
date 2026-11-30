@@ -12,6 +12,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -22,13 +23,7 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int velocity = 16;
-constexpr int enemy = 75;
 constexpr int angles_y = 20;
-constexpr int vr_kd_until = 1048;
-constexpr int health = 48;
 } // namespace fld
 namespace qb
 {
@@ -42,6 +37,13 @@ constexpr int makevectors = 2;
 constexpr int setorigin = 3;
 constexpr int canragdoll = 159;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Knockdown_Test = 9366;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -50,7 +52,8 @@ namespace qc
 // vr_knockdown_test.qc:6
 void VR_Knockdown_Test (float xMode)
 {
-	QCPP_ENTERF(9366, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Test, 2);
 	float t5 = F(86388); // (read before written on a path: the VM's slot)
 	float removed, shd, nearest, distance, level, bestDist, d, nearest_77529, two, ternary_77537, ternary_77538, dmg, ternary_77547, ternary_77548, t0, t4;
 	int ternary = I(77527); // (read before written on a path: the VM's slot)
@@ -62,7 +65,7 @@ void VR_Knockdown_Test (float xMode)
 		// VR_Buzzsaw_Test(); // a buzzsaw on the nearest ragdoll (its blade cuts ragdolls)
 		qc::VR_Buzzsaw_Test();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode >= 40 && xMode < 50)
 	if ((xMode >= 40.0f) && (xMode < 50.0f))
@@ -70,7 +73,7 @@ void VR_Knockdown_Test (float xMode)
 		// VR_HitStagger_Test(xMode); // (vr_hitstagger.qc: hits that unbalance)
 		qc::VR_HitStagger_Test(xMode);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode >= 50 && xMode < 66)
 	t4 = xMode < 66.0f;
@@ -79,7 +82,7 @@ void VR_Knockdown_Test (float xMode)
 		// VR_RagImpact_Test(xMode); // (vr_ragimpact.qc: impacts, landing crush, manhandling)
 		qc::VR_RagImpact_Test(xMode);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 20)
 	if (xMode == 20.0f)
@@ -92,7 +95,7 @@ void VR_Knockdown_Test (float xMode)
 		mon = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!mon) break;
 			// next = nextent(mon);
 			next = QBUILTINI(qb::nextent, mon);
@@ -126,7 +129,7 @@ void VR_Knockdown_Test (float xMode)
 		// dprint(sprintf("knockdown test: %g monsters removed\n", removed));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63776, "knockdown test: %g monsters removed\n"), removed));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 25)
 	if (xMode == 25.0f)
@@ -143,7 +146,7 @@ void VR_Knockdown_Test (float xMode)
 		// ho.vr_corpse, ho != world, ho.origin));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63778, "shield: off %s %g (ragdoll %g corpse %g) held %g at %v\n"), QF(E(ho)->classname), E(ho)->health, F(OFS_RETURN), E(ho)->vr_corpse, float(ho != G->world), E(ho)->origin));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode >= 26 && xMode <= 28)
 	t4 = xMode <= 28.0f;
@@ -157,7 +160,7 @@ void VR_Knockdown_Test (float xMode)
 		s = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!s) break;
 			// if((s.classname == "monster_army" || s.classname == "monster_enforcer") && s.health > 0 &&
 			t0 = QCPP_SEQ(E(s)->classname, QSTR(53651, "monster_army"));
@@ -202,16 +205,16 @@ void VR_Knockdown_Test (float xMode)
 			// dprint("shield: no shooter\n");
 			QBUILTIN(qb::dprint, QSTR(63779, "shield: no shooter\n"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// sh.think = SUB_Null;
-		QSETI(sh, fld::think, 419871, G->SUB_Null);
+		Ent (sh).set (&qfields::think, G->SUB_Null);
 		// sh.nextthink = 0;
-		QSETF(sh, fld::nextthink, 419873, 0.0f);
+		Ent (sh).set (&qfields::nextthink, 0.0f);
 		// sh.velocity = '0 0 0';
-		QSETV3(sh, fld::velocity, 419875, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (sh).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// sh.enemy = self;
-		QSETI(sh, fld::enemy, 419877, G->self);
+		Ent (sh).set (&qfields::enemy, G->self);
 		// sh.angles_y = vectoyaw(self.origin - sh.origin);
 		QBUILTIN(qb::vectoyaw, E(G->self)->origin - E(sh)->origin);
 		QSETF(sh, fld::angles_y, 419883, F(OFS_RETURN));
@@ -242,12 +245,12 @@ void VR_Knockdown_Test (float xMode)
 			if (QCPP_SEQ(E(sh)->classname, QSTR(53651, "monster_army")))
 			{
 				// sh.enemy = aimAt;
-				QSETI(sh, fld::enemy, 419910, aimAt);
+				Ent (sh).set (&qfields::enemy, aimAt);
 				// EnemyFireBullets(1, normalize(aimAt.origin - sh.origin), '0 0 0');
 				QSETV(OFS_RETURN, qbi::normalize(E(aimAt)->origin - E(sh)->origin));
 				qc::EnemyFireBullets(1.0f, QV(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f));
 				// sh.enemy = was2;
-				QSETI(sh, fld::enemy, 419920, was2);
+				Ent (sh).set (&qfields::enemy, was2);
 				// else
 				// vector lorg2 = sh.origin + v_forward * 30 + v_right * 8.5 + '0 0 16';
 			}
@@ -289,7 +292,7 @@ void VR_Knockdown_Test (float xMode)
 			G->self = was;
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode >= 6 && xMode <= 8)
 	t4 = xMode <= 8.0f;
@@ -308,7 +311,7 @@ void VR_Knockdown_Test (float xMode)
 			down = QBUILTINI(qb::nextent, G->world);
 			for (;;)
 			{
-				QCPP_LOOP(1);
+				frame.loop (1);
 				if (!down) break;
 				// float distance = vlen(down.origin - self.origin);
 				distance = qbi::vlen(E(down)->origin - E(G->self)->origin);
@@ -332,15 +335,15 @@ void VR_Knockdown_Test (float xMode)
 			// setorigin(m, self.origin);
 			QBUILTIN(qb::setorigin, m, E(G->self)->origin);
 			// m.velocity = '0 0 0';
-			QSETV3(m, fld::velocity, 420003, glm::vec3(0.0f, 0.0f, 0.0f));
+			Ent (m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// m.vr_kd_until = time + 60;
-			QSETF(m, fld::vr_kd_until, 420006, G->time + 60.0f);
+			Ent (m).set (&qfields::vr_kd_until, G->time + 60.0f);
 		}
 		// if(xMode == 8 && m != world)
 		if ((xMode == 8.0f) && (m != G->world))
 		{
 			// m.health = 1;
-			QSETF(m, fld::health, 420012, 1.0f);
+			Ent (m).set (&qfields::health, 1.0f);
 			// VR_Test_Fire(1, (m.absmin + m.absmax) * 0.5);
 			qc::VR_Test_Fire(1.0f, (E(m)->absmin + E(m)->absmax) * 0.5f);
 		}
@@ -348,7 +351,7 @@ void VR_Knockdown_Test (float xMode)
 		body = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!body) break;
 			// if((body.flags & FL_MONSTER) && !body.vr_gib)
 			t0 = (float)((int)E(body)->flags & (int)G->FL_MONSTER_);
@@ -372,7 +375,7 @@ void VR_Knockdown_Test (float xMode)
 			body = QBUILTINI(qb::nextent, body);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity best = world;
 	best = G->world;
@@ -383,7 +386,7 @@ void VR_Knockdown_Test (float xMode)
 	// while(x)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!x) break;
 		// if((x.flags & FL_MONSTER) && x.health > 0)
 		t0 = (float)((int)E(x)->flags & (int)G->FL_MONSTER_);
@@ -415,7 +418,7 @@ void VR_Knockdown_Test (float xMode)
 				if (t0 && t4)
 				{
 					// x.vr_kd_until = time;
-					QSETF(x, fld::vr_kd_until, 420106, G->time);
+					Ent (x).set (&qfields::vr_kd_until, G->time);
 				}
 				// else if(d < bestDist && !VR_TestSkips(x) &&
 			}
@@ -463,7 +466,7 @@ void VR_Knockdown_Test (float xMode)
 	if ((xMode == 1.0f) || (xMode == 5.0f))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 10)
 	if (xMode == 10.0f)
@@ -476,7 +479,7 @@ void VR_Knockdown_Test (float xMode)
 		y = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!y) break;
 			// if((y.flags & FL_MONSTER) && y.health > 0 && !VR_TestSkips(y) && vlen(y.origin - self.origin) < nearest)
 			t0 = (float)((int)E(y)->flags & (int)G->FL_MONSTER_);
@@ -511,12 +514,12 @@ void VR_Knockdown_Test (float xMode)
 			// dprint("whynot: no living monster\n");
 			QBUILTIN(qb::dprint, QSTR(63783, "whynot: no living monster\n"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Knockdown_WhyNot(near);
 		qc::VR_Knockdown_WhyNot(near_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(best == world)
 	if (best == G->world)
@@ -524,7 +527,7 @@ void VR_Knockdown_Test (float xMode)
 		// dprint("knockdown test: no monster\n");
 		QBUILTIN(qb::dprint, QSTR(63784, "knockdown test: no monster\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 21 || xMode == 22)
 	if ((xMode == 21.0f) || (xMode == 22.0f))
@@ -543,7 +546,7 @@ void VR_Knockdown_Test (float xMode)
 		if (E(best)->enemy != G->self)
 		{
 			// best.enemy = self;
-			QSETI(best, fld::enemy, 420208, G->self);
+			Ent (best).set (&qfields::enemy, G->self);
 		}
 		// vr_test_shove_run = max(0, cvar_hget(cvarh_vr_test_shove_run));
 		G->vr_test_shove_run = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_test_shove_run));
@@ -592,7 +595,7 @@ void VR_Knockdown_Test (float xMode)
 		// vr_test_shove_run = 0;
 		G->vr_test_shove_run = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 23 || xMode == 24)
 	t4 = xMode == 24.0f;
@@ -629,7 +632,7 @@ void VR_Knockdown_Test (float xMode)
 		// best.solid));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63789, "knockdown test: %s %s: state %g, ragdoll %g, health %g, soli..."), QF(E(best)->classname), ternary_77542, E(best)->vr_knockdown, F(OFS_RETURN), E(best)->health, E(best)->solid));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(xMode == 0)
 	if (xMode == 0.0f)
@@ -640,7 +643,7 @@ void VR_Knockdown_Test (float xMode)
 			// dprint(sprintf("knockdown test: %s cannot be knocked down\n", best.classname));
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63792, "knockdown test: %s cannot be knocked down\n"), QF(E(best)->classname)));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vector dir = normalize(best.origin - self.origin);
 		dir = qbi::normalize(E(best)->origin - E(G->self)->origin);
@@ -648,12 +651,12 @@ void VR_Knockdown_Test (float xMode)
 		dir.z = 0.0f;
 		// best.velocity = normalize(dir) * 220 + '0 0 120';
 		v0 = qbi::normalize(dir) * 220.0f;
-		QSETV3(best, fld::velocity, 420331, v0 + glm::vec3(0.0f, 0.0f, 120.0f));
+		Ent (best).set (&qfields::velocity, v0 + glm::vec3(0.0f, 0.0f, 120.0f));
 		// dprint(sprintf("knockdown test: %s down: %g\n", best.classname, VR_Knockdown_Start(best)));
 		F(OFS_RETURN) = qc::VR_Knockdown_Start(best);
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63793, "knockdown test: %s down: %g\n"), QF(E(best)->classname), F(OFS_RETURN)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float dmg = xMode == 2 ? 5 : (xMode == 3 ? best.health : best.health + 200);
 	if (xMode == 2.0f)
@@ -678,7 +681,6 @@ void VR_Knockdown_Test (float xMode)
 	// T_Damage(best, self, self, dmg);
 	qc::T_Damage(best, G->self, G->self, dmg);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

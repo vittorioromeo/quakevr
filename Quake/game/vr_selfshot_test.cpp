@@ -8,6 +8,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -18,14 +19,7 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int health = 48;
-constexpr int armorvalue = 82;
-constexpr int weaponframe = 52;
-constexpr int pain_finished = 476;
 constexpr int classname = 28;
-constexpr int flags = 76;
-constexpr int noise = 101;
-constexpr int enemy = 75;
 } // namespace fld
 namespace qb
 {
@@ -42,6 +36,27 @@ constexpr int spawn = 13;
 constexpr int remove = 14;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_SST_To = 4493;
+constexpr int VR_SST_End = 4494;
+constexpr int VR_SST_Hp = 4495;
+constexpr int VR_SST_Mark = 4496;
+constexpr int VR_SST_Part = 4497;
+constexpr int VR_SST_Along = 4498;
+constexpr int VR_SST_Name = 4499;
+constexpr int VR_SST_Flare = 4500;
+constexpr int VR_SST_Nail = 4501;
+constexpr int VR_SST_Shoot = 4502;
+constexpr int VR_SST_Aimed = 4503;
+constexpr int VR_SST_Pose = 4504;
+constexpr int VR_SST_FireHand = 4505;
+constexpr int VR_SST_Ordinary = 4506;
+constexpr int VR_SelfShotTest_Frame = 4507;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -50,7 +65,8 @@ namespace qc
 // vr_selfshot_test.qc:33
 void VR_SST_To (float s, float frames)
 {
-	QCPP_ENTERF(4493, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SST_To, 4);
 	// vr_sst_s = s;
 	G->vr_sst_s = s;
 	// vr_sst_wait = frames;
@@ -58,13 +74,13 @@ void VR_SST_To (float s, float frames)
 	// vr_sst_t0 = time;
 	G->vr_sst_t0 = G->time;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_selfshot_test.qc:40
 void VR_SST_End ()
 {
-	QCPP_ENTERF(4494, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SST_End, 2);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_selfshot_debug) >= 3)
 	t0 = qbi::cvar_hget(G->cvarh_vr_selfshot_debug) >= 3.0f;
@@ -82,21 +98,21 @@ void VR_SST_End ()
 	// cvar_set("vr_selfshot_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(53078, "vr_selfshot_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_selfshot_test.qc:52
 float VR_SST_Hp (int p)
 {
-	QCPP_ENTERF(4495, 4);
+	const FnFrame frame (fnum::VR_SST_Hp, 4);
 	// float(entity p) VR_SST_Hp = { return p.health + p.armorvalue; };
-	return QRET(E(p)->health + E(p)->armorvalue);
+	return E(p)->health + E(p)->armorvalue;
 }
 
 // vr_selfshot_test.qc:55
 void VR_SST_Mark (int p)
 {
-	QCPP_ENTERF(4496, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SST_Mark, 3);
 	// vr_sst_hits0 = vr_ss_hits;
 	G->vr_sst_hits0 = G->vr_ss_hits;
 	// vr_sst_hp0 = VR_SST_Hp(p);
@@ -106,82 +122,84 @@ void VR_SST_Mark (int p)
 	// vr_sst_wounds0 = selfhit_info(1);
 	G->vr_sst_wounds0 = QBUILTINF(qb::selfhit_info, 1.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_selfshot_test.qc:64
 float VR_SST_Part (float xCase)
 {
-	QCPP_ENTERF(4497, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SST_Part, 2);
 	// if(xCase == 0) { return QVR_SS_PART_OFF_HAND; }
 	if (xCase == 0.0f)
 	{
-		return QRET(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// if(xCase == 1) { return QVR_SS_PART_OFF_FOREARM; }
 	if (xCase == 1.0f)
 	{
-		return QRET(G->VR_ATT_DAGGER_);
+		return G->VR_ATT_DAGGER_;
 	}
 	// return QVR_SS_PART_LEGS;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_selfshot_test.qc:70
 float VR_SST_Along (float xCase)
 {
-	QCPP_ENTERF(4498, 2);
+	const FnFrame frame (fnum::VR_SST_Along, 2);
 	// if(xCase == 0) { return 0.6; }
 	if (xCase == 0.0f)
 	{
-		return QRET(0.600000024f);
+		return 0.600000024f;
 	}
 	// if(xCase == 1) { return 0.5; }
 	if (xCase == 1.0f)
 	{
-		return QRET(0.5f);
+		return 0.5f;
 	}
 	// return 0.5; // (the legs' capsule from the knees' height up to the hips: the thigh)
-	return QRET(0.5f);
+	return 0.5f;
 }
 
 // vr_selfshot_test.qc:76
 int VR_SST_Name (float xCase)
 {
-	QCPP_ENTERF(4499, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SST_Name, 2);
 	// if(xCase == 0) { return "off hand's palm"; }
 	if (xCase == 0.0f)
 	{
-		return QRET(QSTR(60679, "off hand's palm"));
+		return QSTR(60679, "off hand's palm");
 	}
 	// if(xCase == 1) { return "off forearm"; }
 	if (xCase == 1.0f)
 	{
-		return QRET(QSTR(60680, "off forearm"));
+		return QSTR(60680, "off forearm");
 	}
 	// if(xCase == 2) { return "thigh"; }
 	if (xCase == 2.0f)
 	{
-		return QRET(QSTR(60681, "thigh"));
+		return QSTR(60681, "thigh");
 	}
 	// if(xCase == 3) { return "nail at the off forearm"; }
 	if (xCase == 3.0f)
 	{
-		return QRET(QSTR(60682, "nail at the off forearm"));
+		return QSTR(60682, "nail at the off forearm");
 	}
 	// if(xCase == 5) { return "flare at the off forearm"; }
 	if (xCase == 5.0f)
 	{
-		return QRET(QSTR(60683, "flare at the off forearm"));
+		return QSTR(60683, "flare at the off forearm");
 	}
 	// return "nail started inside the off forearm";
-	return QRET(QSTR(60684, "nail started inside the off forearm"));
+	return QSTR(60684, "nail started inside the off forearm");
 }
 
 // vr_selfshot_test.qc:88
 int VR_SST_Flare (int p, glm::vec3 xFrom, glm::vec3 xDir)
 {
-	QCPP_ENTERF(4500, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SST_Flare, 4);
 	int oldSelf, f;
 	// entity oldSelf = self;
 	oldSelf = G->self;
@@ -197,13 +215,14 @@ int VR_SST_Flare (int p, glm::vec3 xFrom, glm::vec3 xDir)
 	// self = oldSelf;
 	G->self = oldSelf;
 	// return f;
-	return QRET(f);
+	return f;
 }
 
 // vr_selfshot_test.qc:100
 int VR_SST_Nail (int p, glm::vec3 xFrom, glm::vec3 xDir)
 {
-	QCPP_ENTERF(4501, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SST_Nail, 5);
 	int oldSelf, n;
 	// entity oldSelf = self;
 	oldSelf = G->self;
@@ -218,13 +237,14 @@ int VR_SST_Nail (int p, glm::vec3 xFrom, glm::vec3 xDir)
 	// self = oldSelf;
 	G->self = oldSelf;
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_selfshot_test.qc:111
 void VR_SST_Shoot (int p, glm::vec3 xDir)
 {
-	QCPP_ENTERF(4502, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SST_Shoot, 7);
 	int oldSelf;
 	// entity oldSelf = self;
 	oldSelf = G->self;
@@ -235,13 +255,13 @@ void VR_SST_Shoot (int p, glm::vec3 xDir)
 	// self = oldSelf;
 	G->self = oldSelf;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_selfshot_test.qc:121
 void VR_SST_Aimed (int p)
 {
-	QCPP_ENTERF(4503, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SST_Aimed, 2);
 	float t1 = F(77533); // (read before written on a path: the VM's slot)
 	float part, ternary, ternary_77513, fh, headDmg, want, ternary_77523, frame0, firstFinished, firstFrame, fa, f, t0;
 	int n, ternary_77512, grunt, firstNoise, guest;
@@ -250,15 +270,15 @@ void VR_SST_Aimed (int p)
 	if (G->vr_sst_s == 0.0f)
 	{
 		// p.health = 100;
-		QSETF(p, fld::health, 328414, 100.0f);
+		Ent (p).set (&qfields::health, 100.0f);
 		// p.armorvalue = 0;
-		QSETF(p, fld::armorvalue, 328416, 0.0f);
+		Ent (p).set (&qfields::armorvalue, 0.0f);
 		// if(selfhit_info(4) < 7)
 		t0 = QBUILTINF(qb::selfhit_info, 4.0f) < 7.0f;
 		if (QI(t0))
 		{
 			// return; // (the body and both forearms posed: the next frames)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(TRUE, sprintf("the drawn body: %g parts", selfhit_info(4)));
 		QBUILTIN(qb::selfhit_info, 4.0f);
@@ -269,13 +289,13 @@ void VR_SST_Aimed (int p)
 		// VR_SST_To(1, 0);
 		qc::VR_SST_To(1.0f, 0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_sst_s == 1)
 	if (G->vr_sst_s == 1.0f)
 	{
 		// p.health = 100;
-		QSETF(p, fld::health, 328438, 100.0f);
+		Ent (p).set (&qfields::health, 100.0f);
 		// VR_SST_Mark(p);
 		qc::VR_SST_Mark(p);
 		// vector muzzle = VRGetMuzzlePos(cVR_MainHand);
@@ -294,7 +314,7 @@ void VR_SST_Aimed (int p)
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if(vr_sst_case == 3)
 		if (G->vr_sst_case == 3.0f)
@@ -305,7 +325,7 @@ void VR_SST_Aimed (int p)
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if(vr_sst_case == 5)
 		if (G->vr_sst_case == 5.0f)
@@ -316,7 +336,7 @@ void VR_SST_Aimed (int p)
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vector mid = selfhit_point(QVR_SS_PART_OFF_FOREARM, 0.5);
 		mid = QBUILTINV(qb::selfhit_point, G->VR_ATT_DAGGER_, 0.5f);
@@ -325,7 +345,7 @@ void VR_SST_Aimed (int p)
 		// VR_SST_To(2, 0);
 		qc::VR_SST_To(2.0f, 0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_sst_s == 2)
 	if (G->vr_sst_s == 2.0f)
@@ -345,14 +365,14 @@ void VR_SST_Aimed (int p)
 		if (G->vr_ss_hits == G->vr_sst_hits0)
 		{
 			// return; // (a nail: its flight's next frames)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(selfhit_info(1) == vr_sst_wounds0)
 		QBUILTIN(qb::selfhit_info, 1.0f);
 		if (F(OFS_RETURN) == G->vr_sst_wounds0)
 		{
 			// return; // (its wound: painted by the client the next frame)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// string n = VR_SST_Name(vr_sst_case);
 		n = qc::VR_SST_Name(G->vr_sst_case);
@@ -439,7 +459,7 @@ void VR_SST_Aimed (int p)
 		}
 		qc::VR_SST_To(ternary_77513, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_sst_s == 3)
 	if (G->vr_sst_s == 3.0f)
@@ -465,11 +485,11 @@ void VR_SST_Aimed (int p)
 		QBUILTIN(qb::sprintf, QSTR(60691, "a line through your own head: met (%g, part %g)"), fh, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// p.health = 100;
-		QSETF(p, fld::health, 328683, 100.0f);
+		Ent (p).set (&qfields::health, 100.0f);
 		// p.weaponframe = 2; // (mid-fire: player_pain skips its frames)
-		QSETF(p, fld::weaponframe, 328685, 2.0f);
+		Ent (p).set (&qfields::weaponframe, 2.0f);
 		// p.pain_finished = 0;
-		QSETF(p, fld::pain_finished, 328687, 0.0f);
+		Ent (p).set (&qfields::pain_finished, 0.0f);
 		// VR_SST_Mark(p);
 		qc::VR_SST_Mark(p);
 		// VR_SST_Shoot(p, normalize(head - m));
@@ -510,17 +530,17 @@ void VR_SST_Aimed (int p)
 		// entity grunt = spawn();
 		grunt = QBUILTINI(qb::spawn);
 		// grunt.classname = "monster_army";
-		QSETI(grunt, fld::classname, 328745, QSTR(53651, "monster_army"));
+		Ent (grunt).set (&qfields::classname, QSTR(53651, "monster_army"));
 		// grunt.flags = FL_MONSTER;
-		QSETF(grunt, fld::flags, 328747, G->FL_MONSTER_);
+		Ent (grunt).set (&qfields::flags, G->FL_MONSTER_);
 		// p.health = 100;
-		QSETF(p, fld::health, 328749, 100.0f);
+		Ent (p).set (&qfields::health, 100.0f);
 		// p.weaponframe = 3;
-		QSETF(p, fld::weaponframe, 328751, 3.0f);
+		Ent (p).set (&qfields::weaponframe, 3.0f);
 		// p.pain_finished = 0;
-		QSETF(p, fld::pain_finished, 328753, 0.0f);
+		Ent (p).set (&qfields::pain_finished, 0.0f);
 		// p.noise = "";
-		QSETI(p, fld::noise, 328755, QSTR(53425, ""));
+		Ent (p).set (&qfields::noise, QSTR(53425, ""));
 		// float frame0 = p.frame;
 		frame0 = E(p)->frame;
 		// T_Damage(p, grunt, grunt, 1);
@@ -532,7 +552,7 @@ void VR_SST_Aimed (int p)
 		// float firstFrame = p.frame;
 		firstFrame = E(p)->frame;
 		// p.noise = "none";
-		QSETI(p, fld::noise, 328766, QSTR(53498, "none"));
+		Ent (p).set (&qfields::noise, QSTR(53498, "none"));
 		// T_Damage(p, grunt, grunt, 1);
 		qc::T_Damage(p, grunt, grunt, 1.0f);
 		// remove(grunt);
@@ -560,9 +580,9 @@ void VR_SST_Aimed (int p)
 		QBUILTIN(qb::sprintf, QSTR(60696, "a second hit at once: rate-limited, not played again (%s)"), QF(E(p)->noise));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// p.weaponframe = 0;
-		QSETF(p, fld::weaponframe, 328804, 0.0f);
+		Ent (p).set (&qfields::weaponframe, 0.0f);
 		// p.health = 100;
-		QSETF(p, fld::health, 328806, 100.0f);
+		Ent (p).set (&qfields::health, 100.0f);
 		// float fa = selfhit_segment(p, head + v_forward * 8, head + v_forward * 600, 0, 0);
 		fa = QBUILTINF(qb::selfhit_segment, p, head + (G->v_forward * 8.0f), head + (G->v_forward * 600.0f), 0.0f, 0.0f);
 		// VR_Test_Check(fa < 0, sprintf("a shot ahead from in front of your face: not met (%g)", fa));
@@ -589,7 +609,7 @@ void VR_SST_Aimed (int p)
 		// entity guest = spawn();
 		guest = QBUILTINI(qb::spawn);
 		// guest.flags = FL_CLIENT;
-		QSETF(guest, fld::flags, 328852, G->FL_CLIENT_);
+		Ent (guest).set (&qfields::flags, G->FL_CLIENT_);
 		// float f = selfhit_segment(guest, m, selfhit_point(QVR_SS_PART_OFF_HAND, 0.6) + (selfhit_point(QVR_SS_PART_OFF_HAND, 0.6) - m), 0, 0);
 		QBUILTIN(qb::selfhit_point, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f);
 		v6 = QV(OFS_RETURN);
@@ -605,71 +625,72 @@ void VR_SST_Aimed (int p)
 		qc::VR_SST_End();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_selfshot_test.qc:276
 int VR_SST_Pose (float xCase)
 {
-	QCPP_ENTERF(4504, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SST_Pose, 2);
 	// if(xCase == 0) { return "vr_mock_hand main 0.2 1.2 -0.4 70 0 0; vr_mock_hand off -0.25 1.0 -0.2 70 0 0"; } // one hand forward
 	if (xCase == 0.0f)
 	{
-		return QRET(QSTR(60700, "vr_mock_hand main 0.2 1.2 -0.4 70 0 0; vr_mock_hand off -0.2..."));
+		return QSTR(60700, "vr_mock_hand main 0.2 1.2 -0.4 70 0 0; vr_mock_hand off -0.2...");
 	}
 	// if(xCase == 1) { return "vr_mock_hand main 0.15 1.25 -0.45 70 0 0; vr_mock_hand off -0.15 1.25 -0.45 70 0 0"; } // dual, side by side
 	if (xCase == 1.0f)
 	{
-		return QRET(QSTR(60701, "vr_mock_hand main 0.15 1.25 -0.45 70 0 0; vr_mock_hand off -..."));
+		return QSTR(60701, "vr_mock_hand main 0.15 1.25 -0.45 70 0 0; vr_mock_hand off -...");
 	}
 	// if(xCase == 2) { return "vr_mock_hand main -0.1 1.22 -0.42 70 0 0; vr_mock_hand off 0.1 1.15 -0.38 70 0 0"; } // dual, arms crossed
 	if (xCase == 2.0f)
 	{
-		return QRET(QSTR(60702, "vr_mock_hand main -0.1 1.22 -0.42 70 0 0; vr_mock_hand off 0..."));
+		return QSTR(60702, "vr_mock_hand main -0.1 1.22 -0.42 70 0 0; vr_mock_hand off 0...");
 	}
 	// if(xCase == 3) { return "vr_mock_hand main 0.05 1.2 -0.4 70 0 0; vr_mock_hand off 0.03 1.16 -0.37 70 0 0"; } // the off hand cupping the grip
 	if (xCase == 3.0f)
 	{
-		return QRET(QSTR(60703, "vr_mock_hand main 0.05 1.2 -0.4 70 0 0; vr_mock_hand off 0.0..."));
+		return QSTR(60703, "vr_mock_hand main 0.05 1.2 -0.4 70 0 0; vr_mock_hand off 0.0...");
 	}
 	// if(xCase == 4) { return "vr_mock_hand main 0.2 1.1 -0.4 25 0 0; vr_mock_hand off -0.2 1.1 -0.4 25 0 0"; } // pointing down ahead
 	if (xCase == 4.0f)
 	{
-		return QRET(QSTR(60704, "vr_mock_hand main 0.2 1.1 -0.4 25 0 0; vr_mock_hand off -0.2..."));
+		return QSTR(60704, "vr_mock_hand main 0.2 1.1 -0.4 25 0 0; vr_mock_hand off -0.2...");
 	}
 	// if(xCase == 5) { return "vr_mock_hand main 0.2 1.25 -0.4 105 0 0; vr_mock_hand off -0.2 1.25 -0.4 105 0 0"; } // kicked up (recoil)
 	if (xCase == 5.0f)
 	{
-		return QRET(QSTR(60705, "vr_mock_hand main 0.2 1.25 -0.4 105 0 0; vr_mock_hand off -0..."));
+		return QSTR(60705, "vr_mock_hand main 0.2 1.25 -0.4 105 0 0; vr_mock_hand off -0...");
 	}
 	// if(xCase == 6) { return "vr_mock_hand main 0.22 0.95 -0.25 70 0 0; vr_mock_hand off -0.22 0.95 -0.25 70 0 0"; } // from the hip
 	if (xCase == 6.0f)
 	{
-		return QRET(QSTR(60706, "vr_mock_hand main 0.22 0.95 -0.25 70 0 0; vr_mock_hand off -..."));
+		return QSTR(60706, "vr_mock_hand main 0.22 0.95 -0.25 70 0 0; vr_mock_hand off -...");
 	}
 	// if(xCase == 7) { return "vr_mock_hand main 0.35 1.2 -0.25 70 -60 0; vr_mock_hand off -0.35 1.2 -0.25 70 60 0"; } // turned out
 	if (xCase == 7.0f)
 	{
-		return QRET(QSTR(60707, "vr_mock_hand main 0.35 1.2 -0.25 70 -60 0; vr_mock_hand off ..."));
+		return QSTR(60707, "vr_mock_hand main 0.35 1.2 -0.25 70 -60 0; vr_mock_hand off ...");
 	}
 	// if(xCase == 8) { return "vr_mock_hand main 0.2 1.25 -0.45 70 25 0; vr_mock_hand off -0.2 1.0 -0.25 50 -25 0"; } // turned in, the other low
 	if (xCase == 8.0f)
 	{
-		return QRET(QSTR(60708, "vr_mock_hand main 0.2 1.25 -0.45 70 25 0; vr_mock_hand off -..."));
+		return QSTR(60708, "vr_mock_hand main 0.2 1.25 -0.45 70 25 0; vr_mock_hand off -...");
 	}
 	// if(xCase == 9) { return "vr_mock_hand main 0.2 1.1 -0.35 0 0 0; vr_mock_hand off -0.25 1.0 -0.15 0 0 0"; } // at the floor ahead of the feet
 	if (xCase == 9.0f)
 	{
-		return QRET(QSTR(60709, "vr_mock_hand main 0.2 1.1 -0.35 0 0 0; vr_mock_hand off -0.2..."));
+		return QSTR(60709, "vr_mock_hand main 0.2 1.1 -0.35 0 0 0; vr_mock_hand off -0.2...");
 	}
 	// return "";
-	return QRET(QSTR(53425, ""));
+	return QSTR(53425, "");
 }
 
 // vr_selfshot_test.qc:293
 void VR_SST_FireHand (int p, float xHand)
 {
-	QCPP_ENTERF(4505, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SST_FireHand, 4);
 	int oldSelf, n;
 	glm::vec3 fwd, muzzle;
 	// entity oldSelf = self;
@@ -693,20 +714,20 @@ void VR_SST_FireHand (int p, float xHand)
 	// self = oldSelf;
 	G->self = oldSelf;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_selfshot_test.qc:308
 void VR_SST_Ordinary (int p)
 {
-	QCPP_ENTERF(4506, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SST_Ordinary, 2);
 	float before, aOn, bOn, t0;
 	int mainNail, a, b;
 	// if(vr_sst_s == 0)
 	if (G->vr_sst_s == 0.0f)
 	{
 		// p.health = 100;
-		QSETF(p, fld::health, 328948, 100.0f);
+		Ent (p).set (&qfields::health, 100.0f);
 		// if(vr_sst_case == 0)
 		if (G->vr_sst_case == 0.0f)
 		{
@@ -718,19 +739,19 @@ void VR_SST_Ordinary (int p)
 		// VR_SST_To(1, VR_SST_POSE_FRAMES);
 		qc::VR_SST_To(1.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_sst_s == 1)
 	if (G->vr_sst_s == 1.0f)
 	{
 		// p.health = 100;
-		QSETF(p, fld::health, 328966, 100.0f);
+		Ent (p).set (&qfields::health, 100.0f);
 		// if(selfhit_info(4) < 7)
 		t0 = QBUILTINF(qb::selfhit_info, 4.0f) < 7.0f;
 		if (QI(t0))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float before = vr_ss_hits;
 		before = G->vr_ss_hits;
@@ -741,7 +762,7 @@ void VR_SST_Ordinary (int p)
 		// VR_SST_FireHand(p, cVR_OffHand);
 		qc::VR_SST_FireHand(p, G->cVR_OffHand);
 		// vr_sst_nail.enemy = mainNail; // (both awaited)
-		QSETI(G->vr_sst_nail, fld::enemy, 328981, mainNail);
+		Ent (G->vr_sst_nail).set (&qfields::enemy, mainNail);
 		// if(vr_ss_hits != before)
 		if (G->vr_ss_hits != before)
 		{
@@ -752,7 +773,7 @@ void VR_SST_Ordinary (int p)
 		// VR_SST_To(2, 0);
 		qc::VR_SST_To(2.0f, 0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_sst_s == 2)
 	if (G->vr_sst_s == 2.0f)
@@ -768,7 +789,7 @@ void VR_SST_Ordinary (int p)
 		if (aOn || bOn)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_sst_case++;
 		G->vr_sst_case = G->vr_sst_case + 1.0f;
@@ -778,7 +799,7 @@ void VR_SST_Ordinary (int p)
 			// VR_SST_To(0, 0);
 			qc::VR_SST_To(0.0f, 0.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(vr_ss_hits == vr_sst_hits0,
 		t0 = G->vr_ss_hits == G->vr_sst_hits0;
@@ -789,13 +810,13 @@ void VR_SST_Ordinary (int p)
 		qc::VR_SST_End();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_selfshot_test.qc:363
 void VR_SelfShotTest_Frame ()
 {
-	QCPP_ENTERF(4507, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SelfShotTest_Frame, 2);
 	float ask;
 	int p, oldSelf;
 	// float ask = cvar_hget(cvarh_vr_selfshot_test);
@@ -804,7 +825,7 @@ void VR_SelfShotTest_Frame ()
 	if (!QI(ask))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -812,7 +833,7 @@ void VR_SelfShotTest_Frame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_sst_on != ask)
 	if (G->vr_sst_on != ask)
@@ -834,7 +855,7 @@ void VR_SelfShotTest_Frame ()
 		// vr_sst_wait = vr_sst_wait - 1;
 		G->vr_sst_wait = G->vr_sst_wait - 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(time - vr_sst_t0 > VR_SST_GIVEUP)
 	if ((G->time - G->vr_sst_t0) > G->QVR_HS_RIGHT_HIP_HOLSTER_)
@@ -845,7 +866,7 @@ void VR_SelfShotTest_Frame ()
 		// VR_SST_End();
 		qc::VR_SST_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity oldSelf = self;
 	oldSelf = G->self;
@@ -869,7 +890,6 @@ void VR_SelfShotTest_Frame ()
 	}
 	G->self = oldSelf;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

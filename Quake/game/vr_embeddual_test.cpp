@@ -8,6 +8,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -19,9 +20,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int velocity = 16;
-constexpr int ammo_shells = 54;
-constexpr int health = 48;
 } // namespace fld
 namespace qb
 {
@@ -29,6 +27,19 @@ constexpr int setorigin = 3;
 constexpr int sprintf = 65;
 constexpr int localcmd = 39;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_ED_Begin = 4253;
+constexpr int VR_ED_Give = 4254;
+constexpr int VR_ED_HandName = 4255;
+constexpr int VR_ED_Blade = 4256;
+constexpr int VR_ED_Bit = 4257;
+constexpr int VR_ED_Next = 4258;
+constexpr int VR_ED_Step = 4259;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -37,7 +48,8 @@ namespace qc
 // vr_embeddual_test.qc:19
 void VR_ED_Begin ()
 {
-	QCPP_ENTERF(4253, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ED_Begin, 3);
 	// VR_Test_BeginFlags("embeddual", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59802, "embeddual");
 	F(OFS_PARM1) = G->TRUE_;
@@ -56,13 +68,13 @@ void VR_ED_Begin ()
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(304552, 1, qct::VR_ET_To);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_embeddual_test.qc:28
 void VR_ED_Give (float xHand, float xWid)
 {
-	QCPP_ENTERF(4254, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ED_Give, 4);
 	// VRSetEntWeapon(self, xHand, xWid);
 	qc::VRSetEntWeapon(G->self, xHand, xWid);
 	// VRSetEntWeaponFlags(self, xHand, 0);
@@ -73,75 +85,79 @@ void VR_ED_Give (float xHand, float xWid)
 	// W_SetCurrentAmmoFor(xHand);
 	qc::W_SetCurrentAmmoFor(xHand);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_embeddual_test.qc:36
 int VR_ED_HandName (float xHand)
 {
-	QCPP_ENTERF(4255, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ED_HandName, 2);
 	int ternary;
 	// return xHand == cVR_MainHand ? "main" : "off";
 	if (xHand == G->TRUE_)
 	{
 		ternary = QSTR(53500, "main");
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = QSTR(53501, "off");
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_embeddual_test.qc:41
 int VR_ED_Blade ()
 {
-	QCPP_ENTERF(4256, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ED_Blade, 2);
+	const Ent self = game::self ();
 	float ternary;
 	int ternary_77500, ternary_77501;
 	// return VR_Hand_Kind(self, vr_ed_hand) == VR_HOLD_EMBED ? VR_Hand_BusyEnt(self, vr_ed_hand) : world;
 	if (G->vr_ed_hand == G->cVR_OffHand)
 	{
-		ternary = E(G->self)->vr_hold_kind_off;
+		ternary = self->vr_hold_kind_off;
 	}
 	else
 	{
-		ternary = E(G->self)->vr_hold_kind_main;
+		ternary = self->vr_hold_kind_main;
 	}
 	if (ternary == G->IID_WETSUIT_)
 	{
 		if (G->vr_ed_hand == G->cVR_OffHand)
 		{
-			ternary_77500 = E(G->self)->vr_hold_ent_off;
+			ternary_77500 = self->vr_hold_ent_off;
 		}
 		else
 		{
-			ternary_77500 = E(G->self)->vr_hold_ent_main;
+			ternary_77500 = self->vr_hold_ent_main;
 		}
 		ternary_77501 = ternary_77500;
-		return QRET(ternary_77501);
+		return ternary_77501;
 	}
 	ternary_77501 = G->world;
-	return QRET(ternary_77501);
+	return ternary_77501;
 }
 
 // vr_embeddual_test.qc:46
 float VR_ED_Bit (float xBit)
 {
-	QCPP_ENTERF(4257, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ED_Bit, 3);
 	float ternary;
 	// return (vr_ed_bits & xBit) ? 1 : 0;
 	if ((float)((int)G->vr_ed_bits & (int)xBit) != 0.0f)
 	{
 		ternary = 1.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 0.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_embeddual_test.qc:51
 void VR_ED_Next ()
 {
-	QCPP_ENTERF(4258, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ED_Next, 2);
 	// localcmd("vr_flat_aim 0\n");
 	I(OFS_PARM0) = QSTR(59803, "vr_flat_aim 0\n");
 	QCPP_BUILTIN(304601, 1, 39); // localcmd
@@ -153,13 +169,13 @@ void VR_ED_Next ()
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(304605, 1, qct::VR_ET_To);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_embeddual_test.qc:59
 void VR_ED_Step ()
 {
-	QCPP_ENTERF(4259, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_ED_Step, 8);
 	float t25 = F(85262); // (read before written on a path: the VM's slot)
 	float t26 = F(85264); // (read before written on a path: the VM's slot)
 	float t, gun, ternary, onBlade, ternary_77505, t4, t5, t11, t14, t19, t24;
@@ -178,7 +194,7 @@ void VR_ED_Step ()
 		// vr_et_on = 0;
 		G->vr_et_on = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 0 && !VR_FlatPlay(p))
 	if (G->vr_et_s == 0.0f && !qc::VR_FlatPlay(p))
@@ -190,7 +206,7 @@ void VR_ED_Step ()
 		// vr_et_on = 0;
 		G->vr_et_on = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 0)
 	if (G->vr_et_s == 0.0f)
@@ -212,9 +228,9 @@ void VR_ED_Step ()
 		// setorigin(p, vr_eh_home);
 		QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 304647, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// p.ammo_shells = 50;
-		QSETF(p, fld::ammo_shells, 304649, 50.0f);
+		Ent (p).set (&qfields::ammo_shells, 50.0f);
 		// VR_ED_Give(vr_ed_hand, WID_AXE);
 		qc::VR_ED_Give(G->vr_ed_hand, 2.0f);
 		// VR_ED_Give(gun, WID_SHOTGUN);
@@ -231,7 +247,7 @@ void VR_ED_Step ()
 		// VR_ET_To(1);
 		qc::VR_ET_To(1.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 1 && t > 0.6) // (the weapons taken up: their pose eased in)
 	if ((G->vr_et_s == 1.0f) && (t > 0.600000024f))
@@ -241,7 +257,7 @@ void VR_ED_Step ()
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 2 && t > 0.05)
 	t5 = t > 0.0500000007f;
@@ -261,7 +277,7 @@ void VR_ED_Step ()
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 3)
 	if (G->vr_et_s == 3.0f)
@@ -273,7 +289,7 @@ void VR_ED_Step ()
 			// VR_ET_To(4);
 			qc::VR_ET_To(4.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_ed_swings == 0 || t > 1.2) // (a swing and its way back; one that missed or didn't stay in: again)
 		t5 = t > 1.20000005f;
@@ -288,7 +304,7 @@ void VR_ED_Step ()
 				// VR_ED_Next();
 				qc::VR_ED_Next();
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// if(vr_et_m == world || vr_et_m.health <= 0)
 			t4 = G->vr_et_m == G->world;
@@ -302,7 +318,7 @@ void VR_ED_Step ()
 				G->vr_et_m = qc::VR_ET_Grunt(44.0f);
 			}
 			// vr_et_m.health = 1000;
-			QSETF(G->vr_et_m, fld::health, 304746, 1000.0f);
+			Ent (G->vr_et_m).set (&qfields::health, 1000.0f);
 			// localcmd(sprintf("vr_flat_punch %s\n", VR_ED_HandName(vr_ed_hand)));
 			I(OFS_RETURN) = qc::VR_ED_HandName(G->vr_ed_hand);
 			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(59809, "vr_flat_punch %s\n"), F(OFS_RETURN)));
@@ -312,7 +328,7 @@ void VR_ED_Step ()
 			G->vr_et_t0 = G->time;
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity w = VR_ED_Blade();
 	w = qc::VR_ED_Blade();
@@ -329,7 +345,7 @@ void VR_ED_Step ()
 		// VR_ET_To(5);
 		qc::VR_ET_To(5.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 5 && t > 0.5) // (past the ironsight's travel, were it to come up)
 	if ((G->vr_et_s == 5.0f) && (t > 0.5f))
@@ -339,7 +355,7 @@ void VR_ED_Step ()
 		// VR_ET_To(6);
 		qc::VR_ET_To(6.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 6 && t > 0.05)
 	if ((G->vr_et_s == 6.0f) && (t > 0.0500000007f))
@@ -401,7 +417,7 @@ void VR_ED_Step ()
 		// VR_ET_To(7);
 		qc::VR_ET_To(7.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 7 && t > 0.8) // (the hand's ease off the blade, and onto the gun or into the ironsight)
 	if ((G->vr_et_s == 7.0f) && (t > 0.800000012f))
@@ -411,7 +427,7 @@ void VR_ED_Step ()
 		// VR_ET_To(8);
 		qc::VR_ET_To(8.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 8 && t > 0.05)
 	if ((G->vr_et_s == 8.0f) && (t > 0.0500000007f))
@@ -470,10 +486,9 @@ void VR_ED_Step ()
 		}
 		qc::VR_ED_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -9,6 +9,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,23 +21,7 @@ namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
-constexpr int weapon = 50;
-constexpr int vr_ar_type = 986;
-constexpr int vr_ar_mask = 987;
-constexpr int health = 48;
-constexpr int velocity = 16;
-constexpr int netname = 74;
-constexpr int enemy = 75;
-constexpr int vr_wp_dmg = 4237;
 constexpr int classname = 28;
-constexpr int vr_wp_peak = 1010;
-constexpr int vr_ag_prop = 867;
-constexpr int vr_ag_wid = 865;
-constexpr int vr_agr = 975;
-constexpr int flags = 76;
-constexpr int weaponinst = 129;
-constexpr int weaponflags = 124;
-constexpr int vr_ag_main_wid = 4032;
 } // namespace fld
 namespace qb
 {
@@ -60,6 +45,41 @@ constexpr int localcmd = 39;
 constexpr int weapondrawnpose = 95;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_WPT_FitNow = 20821;
+constexpr int VR_WPT_FitCvar = 20822;
+constexpr int VR_WPT_SpawnKind = 20823;
+constexpr int VR_WPT_Spawn = 20824;
+constexpr int VR_WPT_Loose = 20825;
+constexpr int VR_WPT_Hit = 20826;
+constexpr int VR_WPT_End = 20827;
+constexpr int VR_WPT_KnockDown = 20828;
+constexpr int VR_WPT_Begin = 20829;
+constexpr int VR_WPT_Shot = 20830;
+constexpr int VR_WPT_Standing = 20831;
+constexpr int VR_WPT_Down = 20832;
+constexpr int VR_WPT_Deaths = 20833;
+constexpr int VR_WPT_Gibbed = 20834;
+constexpr int VR_WPT_HandsOnPack = 20835;
+constexpr int VR_WPT_HandsBack = 20836;
+constexpr int VR_WPL_End = 20837;
+constexpr int VR_WPL_Begin = 20838;
+constexpr int VR_WPL_Track = 20839;
+constexpr int VR_WPL_Standing = 20840;
+constexpr int VR_WPL_Down = 20841;
+constexpr int VR_WPL_Others = 20842;
+constexpr int VR_WPB_Begin = 20843;
+constexpr int VR_WPB_Frame = 20844;
+constexpr int VR_WPR_Run = 20845;
+constexpr int VR_WPT_Eyeshot = 20846;
+constexpr int VR_WPP_Begin = 20847;
+constexpr int VR_WPP_Frame = 20848;
+constexpr int VR_WornPack_TestFrame = 20849;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -68,7 +88,8 @@ namespace qc
 // vr_wornpack_test.qc:26
 float VR_WPT_FitNow (float grunt, float knight, float dknight)
 {
-	QCPP_ENTERF(20821, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_FitNow, 2);
 	float ternary, ternary_77503;
 	// return cvar_hget(vr_wpt_kind == VR_AM_KNIGHT ? knight : (vr_wpt_kind == VR_AM_DKNIGHT ? dknight : grunt));
 	if (G->vr_wpt_kind == G->VR_ATT_DAGGER_)
@@ -87,13 +108,14 @@ float VR_WPT_FitNow (float grunt, float knight, float dknight)
 		}
 		ternary = ternary_77503;
 	}
-	return QRET(qbi::cvar_hget(ternary));
+	return qbi::cvar_hget(ternary);
 }
 
 // vr_wornpack_test.qc:32
 int VR_WPT_FitCvar (int which)
 {
-	QCPP_ENTERF(20822, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_FitCvar, 2);
 	int ternary, ternary_77501;
 	// return strcat(vr_wpt_kind == VR_AM_KNIGHT ? "vr_worn_backpack_knight_" : (vr_wpt_kind == VR_AM_DKNIGHT ? "vr_worn_backpack_dknight_" :
 	if (G->vr_wpt_kind == G->VR_ATT_DAGGER_)
@@ -113,13 +135,14 @@ int VR_WPT_FitCvar (int which)
 		}
 		ternary = ternary_77501;
 	}
-	return QRET(QBUILTINI(qb::strcat, ternary, which));
+	return QBUILTINI(qb::strcat, ternary, which);
 }
 
 // vr_wornpack_test.qc:49
 int VR_WPT_SpawnKind (int p, float kind, float wid, float side, float ahead, float away)
 {
-	QCPP_ENTERF(20823, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_SpawnKind, 2);
 	float ternary, t1, t2;
 	int oldself, g_;
 	glm::vec3 fw, v0;
@@ -152,7 +175,7 @@ int VR_WPT_SpawnKind (int p, float kind, float wid, float side, float ahead, flo
 	t1 = t2 + ternary;
 	QSETF(G->self, fld::angles_y, 702476, t1);
 	// self.weapon = wid;
-	QSETF(G->self, fld::weapon, 702478, wid);
+	game::self ().set (&qfields::weapon, wid);
 	// VR_AM_Spawn(kind);
 	qc::VR_AM_Spawn(kind);
 	// entity g = self;
@@ -160,27 +183,29 @@ int VR_WPT_SpawnKind (int p, float kind, float wid, float side, float ahead, flo
 	// self = oldself;
 	G->self = oldself;
 	// g.vr_ar_type = 0;
-	QSETF(g_, fld::vr_ar_type, 702484, 0.0f);
+	Ent (g_).set (&qfields::vr_ar_type, 0.0f);
 	// g.vr_ar_mask = 0;
-	QSETF(g_, fld::vr_ar_mask, 702486, 0.0f);
+	Ent (g_).set (&qfields::vr_ar_mask, 0.0f);
 	// g.health = 1000;
-	QSETF(g_, fld::health, 702488, 1000.0f);
+	Ent (g_).set (&qfields::health, 1000.0f);
 	// return g;
-	return QRET(g_);
+	return g_;
 }
 
 // vr_wornpack_test.qc:70
 int VR_WPT_Spawn (int p, float wid, float side, float ahead, float away)
 {
-	QCPP_ENTERF(20824, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_Spawn, 7);
 	// return VR_WPT_SpawnKind(p, vr_wpt_kind, wid, side, ahead, away);
-	return QRET(qc::VR_WPT_SpawnKind(p, G->vr_wpt_kind, wid, side, ahead, away));
+	return qc::VR_WPT_SpawnKind(p, G->vr_wpt_kind, wid, side, ahead, away);
 }
 
 // vr_wornpack_test.qc:76
 float VR_WPT_Loose ()
 {
-	QCPP_ENTERF(20825, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_Loose, 3);
 	float n;
 	int t1 = I(87690); // (read before written on a path: the VM's slot)
 	int e, t0;
@@ -191,7 +216,7 @@ float VR_WPT_Loose ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// n = n + (e.model == "progs/backpack.mdl" && e.classname != "vr_wornpack");
 		t0 = QI(QCPP_SEQ(E(e)->model, QSTR(54033, "progs/backpack.mdl")));
@@ -205,25 +230,25 @@ float VR_WPT_Loose ()
 	}
 	// }
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_wornpack_test.qc:89
 void VR_WPT_Hit (int g_, int p, glm::vec3 at, float d)
 {
-	QCPP_ENTERF(20826, 4);
+	const FnFrame frame (fnum::VR_WPT_Hit, 4);
 	// VR_Hit_SetZone(g, 0, at);
 	qc::VR_Hit_SetZone(g_, 0.0f, at);
 	// T_Damage(g, p, p, d);
 	qc::T_Damage(g_, p, p, d);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:95
 void VR_WPT_End ()
 {
-	QCPP_ENTERF(20827, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_End, 2);
 	// cvar_set("vr_worn_backpack_pool", ftos(vr_wpt_old_pool));
 	F(OFS_PARM0) = G->vr_wpt_old_pool;
 	QCPP_BUILTIN(702527, 1, 23); // ftos
@@ -269,13 +294,13 @@ void VR_WPT_End ()
 	// VR_Test_Verdict();
 	QCPP_CALL(702559, 0, qct::VR_Test_Verdict);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:109
 void VR_WPT_KnockDown (int g_, int p, float speed)
 {
-	QCPP_ENTERF(20828, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_KnockDown, 2);
 	glm::vec3 away, v0;
 	// if(!canragdoll(g) || !VR_Knockdown_MakeRoom(g))
 	if (!QBUILTINF(qb::canragdoll, g_) || !qc::VR_Knockdown_MakeRoom(g_))
@@ -284,7 +309,7 @@ void VR_WPT_KnockDown (int g_, int p, float speed)
 		QBUILTIN(qb::sprintf, QSTR(72505, "%s can be knocked down"), QF(E(g_)->netname));
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector away = g.origin - p.origin;
 	away = E(g_)->origin - E(p)->origin;
@@ -292,17 +317,17 @@ void VR_WPT_KnockDown (int g_, int p, float speed)
 	away.z = 0.0f;
 	// g.velocity = normalize(away) * speed + '0 0 40';
 	v0 = qbi::normalize(away) * speed;
-	QSETV3(g_, fld::velocity, 702585, v0 + glm::vec3(0.0f, 0.0f, 40.0f));
+	Ent (g_).set (&qfields::velocity, v0 + glm::vec3(0.0f, 0.0f, 40.0f));
 	// VR_Knockdown_Start(g);
 	qc::VR_Knockdown_Start(g_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:122
 void VR_WPT_Begin (int p)
 {
-	QCPP_ENTERF(20829, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_Begin, 2);
 	// VR_Test_Begin("wornpack");
 	qc::VR_Test_Begin(QSTR(72506, "wornpack"));
 	// vr_wpt_old_chance = cvar_hget(cvarh_vr_worn_backpack_hit_roll);
@@ -343,35 +368,35 @@ void VR_WPT_Begin (int p)
 	// vr_wpt_u = VR_WPT_Spawn(p, -1, -30, 180, FALSE);
 	G->vr_wpt_u = qc::VR_WPT_Spawn(p, -1.0f, -30.0f, 180.0f, G->cVR_OffHand);
 	// vr_wpt_f.netname = "F";
-	QSETI(G->vr_wpt_f, fld::netname, 702690, QSTR(56274, "F"));
+	Ent (G->vr_wpt_f).set (&qfields::netname, QSTR(56274, "F"));
 	// vr_wpt_a.netname = "A";
-	QSETI(G->vr_wpt_a, fld::netname, 702692, QSTR(56272, "A"));
+	Ent (G->vr_wpt_a).set (&qfields::netname, QSTR(56272, "A"));
 	// vr_wpt_b.netname = "B";
-	QSETI(G->vr_wpt_b, fld::netname, 702694, QSTR(72507, "B"));
+	Ent (G->vr_wpt_b).set (&qfields::netname, QSTR(72507, "B"));
 	// vr_wpt_c.netname = "C";
-	QSETI(G->vr_wpt_c, fld::netname, 702696, QSTR(72508, "C"));
+	Ent (G->vr_wpt_c).set (&qfields::netname, QSTR(72508, "C"));
 	// vr_wpt_d.netname = "D";
-	QSETI(G->vr_wpt_d, fld::netname, 702698, QSTR(72509, "D"));
+	Ent (G->vr_wpt_d).set (&qfields::netname, QSTR(72509, "D"));
 	// vr_wpt_e.netname = "E";
-	QSETI(G->vr_wpt_e, fld::netname, 702700, QSTR(60574, "E"));
+	Ent (G->vr_wpt_e).set (&qfields::netname, QSTR(60574, "E"));
 	// vr_wpt_g.netname = "G";
-	QSETI(G->vr_wpt_g, fld::netname, 702702, QSTR(72510, "G"));
+	Ent (G->vr_wpt_g).set (&qfields::netname, QSTR(72510, "G"));
 	// vr_wpt_sm.netname = "M";
-	QSETI(G->vr_wpt_sm, fld::netname, 702704, QSTR(72511, "M"));
+	Ent (G->vr_wpt_sm).set (&qfields::netname, QSTR(72511, "M"));
 	// vr_wpt_s.netname = "S";
-	QSETI(G->vr_wpt_s, fld::netname, 702706, QSTR(56271, "S"));
+	Ent (G->vr_wpt_s).set (&qfields::netname, QSTR(56271, "S"));
 	// vr_wpt_u.netname = "U";
-	QSETI(G->vr_wpt_u, fld::netname, 702708, QSTR(72512, "U"));
+	Ent (G->vr_wpt_u).set (&qfields::netname, QSTR(72512, "U"));
 	// vr_wpt_state = 2;
 	G->vr_wpt_state = 2.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:157
 void VR_WPT_Shot (int g_, int p, float d)
 {
-	QCPP_ENTERF(20830, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_Shot, 3);
 	float t1 = F(87690); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 mid;
@@ -402,13 +427,13 @@ void VR_WPT_Shot (int g_, int p, float d)
 	// VR_Hit_End();
 	qc::VR_Hit_End();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:172
 void VR_WPT_Standing (int p)
 {
-	QCPP_ENTERF(20831, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_Standing, 3);
 	float t0 = F(77562); // (read before written on a path: the VM's slot)
 	float back, up, rear, up0, otherWas, ternary_77516, upWas, upOther, upMine, r0, s0, fitYaw, fitPitch, dyaw, onIn, offOut, bad, y, near_, k, onPack, wrong, ternary_77549, dmg0, d1, d2, rg, t10;
 	int t1 = I(77563); // (read before written on a path: the VM's slot)
@@ -648,7 +673,7 @@ void VR_WPT_Standing (int p)
 	// while(y <= 14)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(y <= 14.0f)) break;
 		// vector st = mid - v_forward * 60 + v_right * y;
 		st = (mid - (G->v_forward * 60.0f)) + (G->v_right * y);
@@ -661,7 +686,7 @@ void VR_WPT_Standing (int p)
 		// while(k <= 120)
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(k <= 120.0f)) break;
 			// near = min(near, ragdollbone(a, st + v_forward * k, QVR_WORNPACK_AT));
 			QBUILTIN(qb::ragdollbone, a, st + (G->v_forward * k), G->QVR_WORNPACK_AT_);
@@ -734,11 +759,11 @@ void VR_WPT_Standing (int p)
 	// vr_wpt_rips0 = vr_wp_rips;
 	G->vr_wpt_rips0 = G->vr_wp_rips;
 	// a.enemy = world;
-	QSETI(a, fld::enemy, 703156, G->world);
+	Ent (a).set (&qfields::enemy, G->world);
 	// float dmg0 = pk.vr_wp_dmg;
 	dmg0 = E(pk)->vr_wp_dmg;
 	// pk.vr_wp_dmg = 0;
-	QSETF(pk, fld::vr_wp_dmg, 703159, 0.0f);
+	Ent (pk).set (&qfields::vr_wp_dmg, 0.0f);
 	// VR_WPT_Hit(a, p, mid, 12);
 	qc::VR_WPT_Hit(a, p, mid, 12.0f);
 	// VR_Test_Check(pk.vr_wp_state == VR_WP_WORN && pk.vr_wp_dmg >= 12 && pk.vr_wp_dmg == vr_wp_hit_counted && a.enemy == p,
@@ -782,7 +807,7 @@ void VR_WPT_Standing (int p)
 	QBUILTIN(qb::sprintf, QSTR(72524, "an explosion's damage counts (%g of 30)"), d2);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// blast.classname = "vr_adpoison";
-	QSETI(blast, fld::classname, 703220, QSTR(70635, "vr_adpoison"));
+	Ent (blast).set (&qfields::classname, QSTR(70635, "vr_adpoison"));
 	// T_Damage(a, blast, p, 10);
 	qc::T_Damage(a, blast, p, 10.0f);
 	// VR_Test_Check(pk.vr_wp_state == VR_WP_WORN && pk.vr_wp_dmg == d2, sprintf("poison doesn't (%g of 30)", pk.vr_wp_dmg));
@@ -795,7 +820,7 @@ void VR_WPT_Standing (int p)
 	QBUILTIN(qb::sprintf, QSTR(72525, "poison doesn't (%g of 30)"), E(pk)->vr_wp_dmg);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// blast.classname = "vr_adflame";
-	QSETI(blast, fld::classname, 703239, QSTR(70654, "vr_adflame"));
+	Ent (blast).set (&qfields::classname, QSTR(70654, "vr_adflame"));
 	// VR_Hit_BeginAs(-1, TRUE);
 	qc::VR_Hit_BeginAs(-1.0f, G->TRUE_);
 	// T_Damage(a, blast, p, 10);
@@ -894,13 +919,13 @@ void VR_WPT_Standing (int p)
 	// vr_wpt_state = 3;
 	G->vr_wpt_state = 3.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:319
 void VR_WPT_Down (int p)
 {
-	QCPP_ENTERF(20832, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_Down, 5);
 	float t1 = F(77504); // (read before written on a path: the VM's slot)
 	float moved, t0;
 	int b, c;
@@ -935,13 +960,13 @@ void VR_WPT_Down (int p)
 		QBUILTIN(qb::sprintf, QSTR(72531, "the ragdoll's pack where the standing one's was (%.1f units)"), moved);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_frames < 36)
 	if (G->vr_wpt_frames < 36.0f)
 	{
 		// return; // (half a second down)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Test_Check(b.vr_wp_pack.vr_wp_state == VR_WP_WORN && ragdollbone(b, '0 0 0', QVR_WORNPACK) == 1,
 	t0 = E(E(b)->vr_wp_pack)->vr_wp_state == G->TRUE_;
@@ -970,13 +995,13 @@ void VR_WPT_Down (int p)
 	// vr_wp_deathloots = 0;
 	G->vr_wp_deathloots = 0.0f;
 	// vr_wpt_d.health = 1;
-	QSETF(G->vr_wpt_d, fld::health, 703484, 1.0f);
+	Ent (G->vr_wpt_d).set (&qfields::health, 1.0f);
 	// vr_wpt_e.health = 1;
-	QSETF(G->vr_wpt_e, fld::health, 703486, 1.0f);
+	Ent (G->vr_wpt_e).set (&qfields::health, 1.0f);
 	// vr_wpt_s.health = 1;
-	QSETF(G->vr_wpt_s, fld::health, 703488, 1.0f);
+	Ent (G->vr_wpt_s).set (&qfields::health, 1.0f);
 	// vr_wpt_u.health = 1;
-	QSETF(G->vr_wpt_u, fld::health, 703490, 1.0f);
+	Ent (G->vr_wpt_u).set (&qfields::health, 1.0f);
 	// T_Damage(vr_wpt_d, p, p, 20);
 	qc::T_Damage(G->vr_wpt_d, p, p, 20.0f);
 	// T_Damage(vr_wpt_e, p, p, 20);
@@ -990,13 +1015,13 @@ void VR_WPT_Down (int p)
 	// vr_wpt_state = 7;
 	G->vr_wpt_state = 7.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:359
 void VR_WPT_Deaths (int p)
 {
-	QCPP_ENTERF(20833, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_Deaths, 3);
 	float t1 = F(87690); // (read before written on a path: the VM's slot)
 	float loose, t0;
 	int d, pk;
@@ -1022,7 +1047,7 @@ void VR_WPT_Deaths (int p)
 	if (t0 && t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Test_Check(vr_wp_deathloots == 1 && loose == vr_wpt_loose0 + 1, sprintf("killed: the wearer drops no other backpack, sword's and fists' none, the control one
 	t0 = G->vr_wp_deathloots == 1.0f;
@@ -1068,7 +1093,7 @@ void VR_WPT_Deaths (int p)
 	QBUILTIN(qb::sprintf, QSTR(72537, "taken: off its back into the hand (%s)"), G->vr_wp_rip_why);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// vr_wpt_f.health = 1;
-	QSETF(G->vr_wpt_f, fld::health, 703590, 1.0f);
+	Ent (G->vr_wpt_f).set (&qfields::health, 1.0f);
 	// T_Damage(vr_wpt_f, p, p, 200);
 	qc::T_Damage(G->vr_wpt_f, p, p, 200.0f);
 	// localcmd("-graboff\n");
@@ -1078,13 +1103,13 @@ void VR_WPT_Deaths (int p)
 	// vr_wpt_state = 8;
 	G->vr_wpt_state = 8.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:384
 void VR_WPT_Gibbed (int)
 {
-	QCPP_ENTERF(20834, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_Gibbed, 4);
 	float t1 = F(87690); // (read before written on a path: the VM's slot)
 	int ternary, t0;
 	// VR_Test_Check(vr_wpt_f.vr_wp_pack.vr_wp_state == VR_WP_OFF && vr_wpt_f.vr_wp_worn == 0,
@@ -1108,13 +1133,13 @@ void VR_WPT_Gibbed (int)
 	// VR_WPT_End();
 	qc::VR_WPT_End();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:392
 void VR_WPT_HandsOnPack (int, int g_, float two)
 {
-	QCPP_ENTERF(20835, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_HandsOnPack, 3);
 	glm::vec3 side, ternary;
 	// makevectors([0, g.angles_y, 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
@@ -1140,13 +1165,13 @@ void VR_WPT_HandsOnPack (int, int g_, float two)
 		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(60099, "vr_mock_hand_to off %g %g %g\n"), G->vr_wpt_hand.x - side.x, G->vr_wpt_hand.y - side.y, G->vr_wpt_hand.z));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:405
 void VR_WPT_HandsBack (float step, float two)
 {
-	QCPP_ENTERF(20836, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_HandsBack, 4);
 	glm::vec3 side, ternary;
 	// vr_wpt_hand = vr_wpt_hand + vr_wpt_pull * step;
 	G->vr_wpt_hand = G->vr_wpt_hand + (G->vr_wpt_pull * step);
@@ -1171,26 +1196,26 @@ void VR_WPT_HandsBack (float step, float two)
 		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(60099, "vr_mock_hand_to off %g %g %g\n"), G->vr_wpt_hand.x - side.x, G->vr_wpt_hand.y - side.y, G->vr_wpt_hand.z));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:427
 void VR_WPL_End ()
 {
-	QCPP_ENTERF(20837, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPL_End, 2);
 	// localcmd("-grabmain\n");
 	I(OFS_PARM0) = QSTR(59186, "-grabmain\n");
 	QCPP_BUILTIN(703694, 1, 39); // localcmd
 	// VR_WPT_End();
 	QCPP_CALL(703695, 0, qct::VR_WPT_End);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:433
 void VR_WPL_Begin (int)
 {
-	QCPP_ENTERF(20838, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPL_Begin, 2);
 	// VR_Test_Begin("wornpull");
 	qc::VR_Test_Begin(QSTR(72539, "wornpull"));
 	// vr_wpt_old_chance = cvar_hget(cvarh_vr_worn_backpack_hit_roll);
@@ -1219,13 +1244,13 @@ void VR_WPL_Begin (int)
 	// vr_wpt_state = 20;
 	G->vr_wpt_state = 20.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:452
 void VR_WPL_Track (int g_, int p)
 {
-	QCPP_ENTERF(20839, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPL_Track, 4);
 	float d, ternary;
 	// float d = ragdollbone(g, '9 0 0', QVR_WORNPACK);
 	d = QBUILTINF(qb::ragdollbone, g_, glm::vec3(9.0f, 0.0f, 0.0f), G->QVR_WORNPACK_);
@@ -1246,13 +1271,13 @@ void VR_WPL_Track (int g_, int p)
 		G->vr_wpt_off = G->vr_wpt_off + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:463
 void VR_WPL_Standing (int p)
 {
-	QCPP_ENTERF(20840, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPL_Standing, 5);
 	float t1 = F(77514); // (read before written on a path: the VM's slot)
 	float stiff, s0, s, f, swing, t0;
 	int g_, pk;
@@ -1274,13 +1299,13 @@ void VR_WPL_Standing (int p)
 			// g = VR_WPT_Spawn(p, WID_SHOTGUN, 0, 44, TRUE);
 			g_ = qc::VR_WPT_Spawn(p, 4.0f, 0.0f, 44.0f, G->TRUE_);
 			// g.netname = "G";
-			QSETI(g_, fld::netname, 703778, QSTR(72510, "G"));
+			Ent (g_).set (&qfields::netname, QSTR(72510, "G"));
 			// g.enemy = world;
-			QSETI(g_, fld::enemy, 703780, G->world);
+			Ent (g_).set (&qfields::enemy, G->world);
 			// vr_wpt_g = g;
 			G->vr_wpt_g = g_;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_WPT_HandsOnPack(p, g, FALSE);
 		qc::VR_WPT_HandsOnPack(p, g_, G->cVR_OffHand);
@@ -1288,7 +1313,7 @@ void VR_WPL_Standing (int p)
 		if (G->vr_wpt_frames < 4.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_wpt_frames == 4)
 		if (G->vr_wpt_frames == 4.0f)
@@ -1296,7 +1321,7 @@ void VR_WPL_Standing (int p)
 			// localcmd("+grabmain\n");
 			QBUILTIN(qb::localcmd, QSTR(59145, "+grabmain\n"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float s0 = ragdollbone(g, [5, 1, cVR_MainHand], QVR_WORNPACK);
 		s0 = QBUILTINF(qb::ragdollbone, g_, glm::vec3(5.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
@@ -1305,7 +1330,7 @@ void VR_WPL_Standing (int p)
 		if ((s0 < 0.0f) && t1)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(s0 >= 0 && pk.vr_wp_state == VR_WP_WORN && !isragdoll(g), sprintf("G's pack held by the hand while it stands (stretch %.1f units)", s0));
 		t0 = s0 >= 0.0f;
@@ -1327,7 +1352,7 @@ void VR_WPL_Standing (int p)
 			// VR_WPL_End();
 			qc::VR_WPL_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_wpt_pull = p.origin - g.origin;
 		G->vr_wpt_pull = E(p)->origin - E(g_)->origin;
@@ -1344,7 +1369,7 @@ void VR_WPL_Standing (int p)
 		// vr_wpt_state = 21;
 		G->vr_wpt_state = 21.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float s = ragdollbone(g, [5, 1, cVR_MainHand], QVR_WORNPACK);
 	s = QBUILTINF(qb::ragdollbone, g_, glm::vec3(5.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
@@ -1363,7 +1388,7 @@ void VR_WPL_Standing (int p)
 		if (G->vr_wpt_frames < 72.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(!isragdoll(g) && pk.vr_wp_state == VR_WP_WORN && vr_wp_lifts == vr_wpt_lifts0 && vr_wp_rips == vr_wpt_rips0 && s >= 0,
 		t0 = !QBUILTINF(qb::isragdoll, g_);
@@ -1384,7 +1409,7 @@ void VR_WPL_Standing (int p)
 		// vr_wpt_state = 22;
 		G->vr_wpt_state = 22.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_state == 22)
 	if (G->vr_wpt_state == 22.0f)
@@ -1396,7 +1421,7 @@ void VR_WPL_Standing (int p)
 			t0 = 1.5f * qc::VRMetersToUnits();
 			qc::VR_WPT_HandsBack(t0 / 72.0f, G->cVR_OffHand);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(vr_wp_lifts == vr_wpt_lifts0 + 1 && isragdoll(g) && g.vr_knockdown && g.health > 0,
 		t0 = G->vr_wp_lifts == (G->vr_wpt_lifts0 + 1.0f);
@@ -1439,7 +1464,7 @@ void VR_WPL_Standing (int p)
 			// VR_WPL_End();
 			qc::VR_WPL_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_wpt_d0 = ragdollbone(g, '9 0 0', QVR_WORNPACK);
 		G->vr_wpt_d0 = QBUILTINF(qb::ragdollbone, g_, glm::vec3(9.0f, 0.0f, 0.0f), G->QVR_WORNPACK_);
@@ -1454,7 +1479,7 @@ void VR_WPL_Standing (int p)
 		// vr_wpt_state = 23;
 		G->vr_wpt_state = 23.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// makevectors([0, vectoyaw(vr_wpt_pull), 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * QBUILTINF(qb::vectoyaw, G->vr_wpt_pull));
@@ -1471,7 +1496,7 @@ void VR_WPL_Standing (int p)
 			// localcmd(sprintf("vr_mock_hand_to main %g %g %g\n", vr_wpt_hand_x, vr_wpt_hand_y, vr_wpt_hand_z));
 			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vector went = limbpiece(g, 0, 22) - vr_wpt_b0;
 		QBUILTIN(qb::limbpiece, g_, 0.0f, 22.0f);
@@ -1489,7 +1514,7 @@ void VR_WPL_Standing (int p)
 		// vr_wpt_state = 24;
 		G->vr_wpt_state = 24.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_frames <= 10)
 	if (G->vr_wpt_frames <= 10.0f)
@@ -1506,13 +1531,13 @@ void VR_WPL_Standing (int p)
 			QBUILTIN(qb::localcmd, QSTR(59186, "-grabmain\n"));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_frames < 46)
 	if (G->vr_wpt_frames < 46.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector flew = limbpiece(g, 0, 22) - vr_wpt_b0;
 	QBUILTIN(qb::limbpiece, g_, 0.0f, 22.0f);
@@ -1538,13 +1563,13 @@ void VR_WPL_Standing (int p)
 	// vr_wpt_state = 25;
 	G->vr_wpt_state = 25.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:602
 void VR_WPL_Down (int p)
 {
-	QCPP_ENTERF(20841, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPL_Down, 5);
 	float t1 = F(77514); // (read before written on a path: the VM's slot)
 	float gap, f, t0;
 	int b, pk;
@@ -1564,11 +1589,11 @@ void VR_WPL_Down (int p)
 			// b = VR_WPT_Spawn(p, WID_SHOTGUN, 60, 90, FALSE); // (not where G was thrown)
 			b = qc::VR_WPT_Spawn(p, 4.0f, 60.0f, 90.0f, G->cVR_OffHand);
 			// b.netname = "B";
-			QSETI(b, fld::netname, 704109, QSTR(72507, "B"));
+			Ent (b).set (&qfields::netname, QSTR(72507, "B"));
 			// vr_wpt_b = b;
 			G->vr_wpt_b = b;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_wpt_frames == 2)
 		if (G->vr_wpt_frames == 2.0f)
@@ -1576,7 +1601,7 @@ void VR_WPL_Down (int p)
 			// VR_WPT_KnockDown(b, p, 40);
 			qc::VR_WPT_KnockDown(b, p, 40.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_wpt_frames == 38)
 		if (G->vr_wpt_frames == 38.0f)
@@ -1597,7 +1622,7 @@ void VR_WPL_Down (int p)
 			// setorigin(p, at);
 			QBUILTIN(qb::setorigin, p, at);
 			// p.velocity = '0 0 0';
-			QSETV3(p, fld::velocity, 704145, glm::vec3(0.0f, 0.0f, 0.0f));
+			Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// vr_wpt_until = 0;
 			G->vr_wpt_until = 0.0f;
 		}
@@ -1605,7 +1630,7 @@ void VR_WPL_Down (int p)
 		if (G->vr_wpt_frames < 38.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float gap = ragdollbone(b, p.handpos, QVR_WORNPACK_AT);
 		gap = QBUILTINF(qb::ragdollbone, b, E(p)->handpos, G->QVR_WORNPACK_AT_);
@@ -1623,7 +1648,7 @@ void VR_WPL_Down (int p)
 				if (G->vr_wpt_frames < 128.0f)
 				{
 					// return;
-					QCPP_LEAVE(); return;
+					return;
 				}
 				// VR_Test_Check(FALSE, sprintf("the hand gets onto B's pack (%.1f units off; B a ragdoll %g)", gap, isragdoll(b)));
 				QBUILTIN(qb::isragdoll, b);
@@ -1632,20 +1657,20 @@ void VR_WPL_Down (int p)
 				// VR_WPL_End();
 				qc::VR_WPL_End();
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// localcmd("+grabmain\n");
 			QBUILTIN(qb::localcmd, QSTR(59145, "+grabmain\n"));
 			// vr_wpt_until = vr_wpt_frames;
 			G->vr_wpt_until = G->vr_wpt_frames;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_wpt_frames < vr_wpt_until + 6)
 		if (G->vr_wpt_frames < (G->vr_wpt_until + 6.0f))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float f = ragdollbone(b, [2, 1, cVR_MainHand], QVR_WORNPACK);
 		f = QBUILTINF(qb::ragdollbone, b, glm::vec3(2.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
@@ -1665,18 +1690,18 @@ void VR_WPL_Down (int p)
 			// VR_WPL_End();
 			qc::VR_WPL_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_wpt_lifts0 = vr_wp_lifts;
 		G->vr_wpt_lifts0 = G->vr_wp_lifts;
 		// pk.vr_wp_peak = 0;
-		QSETF(pk, fld::vr_wp_peak, 704219, 0.0f);
+		Ent (pk).set (&qfields::vr_wp_peak, 0.0f);
 		// vr_wpt_frames = 0;
 		G->vr_wpt_frames = 0.0f;
 		// vr_wpt_state = 26;
 		G->vr_wpt_state = 26.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector away = p.origin - b.origin;
 	away = E(p)->origin - E(b)->origin;
@@ -1695,7 +1720,7 @@ void VR_WPL_Down (int p)
 		if (G->vr_wpt_frames < 48.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(pk.vr_wp_state == VR_WP_WORN && p.mainhand_held == b && 1 &&
 		t0 = E(pk)->vr_wp_state == G->TRUE_;
@@ -1720,14 +1745,14 @@ void VR_WPL_Down (int p)
 		// vr_wpt_state = 27;
 		G->vr_wpt_state = 27.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wp_lifts == vr_wpt_lifts0 && vr_wpt_frames < 36)
 	t1 = G->vr_wpt_frames < 36.0f;
 	if ((G->vr_wp_lifts == G->vr_wpt_lifts0) && t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Test_Check(vr_wp_lifts == vr_wpt_lifts0 + 1 && pk.vr_wp_state == VR_WP_WORN && ragdollbone(b, '0 0 0', QVR_WORNPACK) == 1 &&
 	t0 = G->vr_wp_lifts == (G->vr_wpt_lifts0 + 1.0f);
@@ -1758,13 +1783,13 @@ void VR_WPL_Down (int p)
 	// vr_wpt_state = 28;
 	G->vr_wpt_state = 28.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:709
 void VR_WPL_Others (int p)
 {
-	QCPP_ENTERF(20842, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPL_Others, 3);
 	float t1 = F(87690); // (read before written on a path: the VM's slot)
 	float baked, t0;
 	int pk, pd;
@@ -1776,13 +1801,13 @@ void VR_WPL_Others (int p)
 		// vr_wpt_a = VR_WPT_Spawn(p, WID_SHOTGUN, -60, 120, TRUE);
 		G->vr_wpt_a = qc::VR_WPT_Spawn(p, 4.0f, -60.0f, 120.0f, G->TRUE_);
 		// vr_wpt_a.netname = "A";
-		QSETI(G->vr_wpt_a, fld::netname, 704326, QSTR(56272, "A"));
+		Ent (G->vr_wpt_a).set (&qfields::netname, QSTR(56272, "A"));
 		// vr_wpt_d = VR_WPT_Spawn(p, WID_SHOTGUN, 0, 200, FALSE);
 		G->vr_wpt_d = qc::VR_WPT_Spawn(p, 4.0f, 0.0f, 200.0f, G->cVR_OffHand);
 		// vr_wpt_d.netname = "D";
-		QSETI(G->vr_wpt_d, fld::netname, 704335, QSTR(72509, "D"));
+		Ent (G->vr_wpt_d).set (&qfields::netname, QSTR(72509, "D"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity pk = vr_wpt_a.vr_wp_pack;
 	pk = E(G->vr_wpt_a)->vr_wp_pack;
@@ -1797,7 +1822,7 @@ void VR_WPL_Others (int p)
 		if (G->vr_wpt_frames < 3.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_wpt_rips0 = vr_wp_rips;
 		G->vr_wpt_rips0 = G->vr_wp_rips;
@@ -1825,7 +1850,7 @@ void VR_WPL_Others (int p)
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// vr_wpt_d.health = 1;
 		}
-		QSETF(G->vr_wpt_d, fld::health, 704377, 1.0f);
+		Ent (G->vr_wpt_d).set (&qfields::health, 1.0f);
 		// T_Damage(vr_wpt_d, p, p, 20);
 		qc::T_Damage(G->vr_wpt_d, p, p, 20.0f);
 		// vr_wpt_until = time + 2;
@@ -1833,7 +1858,7 @@ void VR_WPL_Others (int p)
 		// vr_wpt_state = 29;
 		G->vr_wpt_state = 29.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(baked)
 	if (baked != 0.0f)
@@ -1843,7 +1868,7 @@ void VR_WPL_Others (int p)
 		if (QF(E(G->vr_wpt_d)->vr_wp_pack) && t1)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(!vr_wpt_d.vr_wp_pack && !vr_wpt_d.vr_wp_worn, "a dead enforcer's lift zone is gone");
 		t0 = QCPP_ENOT(E(G->vr_wpt_d)->vr_wp_pack);
@@ -1855,13 +1880,13 @@ void VR_WPL_Others (int p)
 		// VR_WPL_End();
 		qc::VR_WPL_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(pd.vr_wp_state != VR_WP_DEAD && time < vr_wpt_until)
 	if ((E(pd)->vr_wp_state != G->VR_ATT_DAGGER_) && (G->time < G->vr_wpt_until))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Forcegrab_Launch(pd, cVR_OffHand);
 	qc::VR_Forcegrab_Launch(pd, G->cVR_OffHand);
@@ -1872,13 +1897,13 @@ void VR_WPL_Others (int p)
 	// VR_WPL_End();
 	qc::VR_WPL_End();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:766
 void VR_WPB_Begin (int p)
 {
-	QCPP_ENTERF(20843, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPB_Begin, 2);
 	// VR_Test_Begin("wornpack");
 	qc::VR_Test_Begin(QSTR(72506, "wornpack"));
 	// vr_wpt_old_chance = cvar_hget(cvarh_vr_worn_backpack_hit_roll);
@@ -1902,7 +1927,7 @@ void VR_WPB_Begin (int p)
 	// vr_wpt_u = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, -1, -90, 100, FALSE);
 	G->vr_wpt_u = qc::VR_WPT_SpawnKind(p, G->TRUE_, -1.0f, -90.0f, 100.0f, G->cVR_OffHand);
 	// vr_wpt_a.netname = "A";
-	QSETI(G->vr_wpt_a, fld::netname, 704470, QSTR(56272, "A"));
+	Ent (G->vr_wpt_a).set (&qfields::netname, QSTR(56272, "A"));
 	// vr_wpt_frames = 0;
 	G->vr_wpt_frames = 0.0f;
 	// vr_wpt_rips0 = vr_wp_rips;
@@ -1910,13 +1935,13 @@ void VR_WPB_Begin (int p)
 	// vr_wpt_state = 50;
 	G->vr_wpt_state = 50.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:785
 void VR_WPB_Frame (int p)
 {
-	QCPP_ENTERF(20844, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPB_Frame, 5);
 	float t1 = F(87690); // (read before written on a path: the VM's slot)
 	float back, t0;
 	int a, pk, blast;
@@ -1934,7 +1959,7 @@ void VR_WPB_Frame (int p)
 		if (G->vr_wpt_frames < 2.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(pk && pk.vr_wp_baked && a.vr_wp_worn == 1 && pk.model == "" && !a.vr_wp_had && pk.solid == SOLID_NOT,
 		t0 = QF(pk) && E(pk)->vr_wp_baked;
@@ -2043,7 +2068,7 @@ void VR_WPB_Frame (int p)
 		// vr_wpt_state = 51;
 		G->vr_wpt_state = 51.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_state == 51)
 	if (G->vr_wpt_state == 51.0f)
@@ -2052,7 +2077,7 @@ void VR_WPB_Frame (int p)
 		if (G->vr_wpt_frames < 36.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(isragdoll(a) && ragdollbone(a, '0 0 0', QVR_WORNPACK) == 1, "down: its ragdoll has the zone's box");
 		t0 = QBUILTINF(qb::isragdoll, a);
@@ -2071,7 +2096,7 @@ void VR_WPB_Frame (int p)
 		// vr_wpt_loose0 = VR_WPT_Loose();
 		G->vr_wpt_loose0 = qc::VR_WPT_Loose();
 		// a.health = 1;
-		QSETF(a, fld::health, 704666, 1.0f);
+		Ent (a).set (&qfields::health, 1.0f);
 		// T_Damage(a, p, p, 20);
 		qc::T_Damage(a, p, p, 20.0f);
 		// vr_wpt_until = time + 5;
@@ -2079,7 +2104,7 @@ void VR_WPB_Frame (int p)
 		// vr_wpt_state = 52;
 		G->vr_wpt_state = 52.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(VR_WPT_Loose() < vr_wpt_loose0 + 1 && time < vr_wpt_until)
 	F(OFS_RETURN) = qc::VR_WPT_Loose();
@@ -2087,7 +2112,7 @@ void VR_WPB_Frame (int p)
 	if ((F(OFS_RETURN) < (G->vr_wpt_loose0 + 1.0f)) && t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Test_Check(VR_WPT_Loose() == vr_wpt_loose0 + 1 && !a.vr_wp_worn, sprintf("killed: its own backpack dropped as before (loose %g -> %g), its zone gone",
 	F(OFS_RETURN) = qc::VR_WPT_Loose();
@@ -2099,13 +2124,13 @@ void VR_WPB_Frame (int p)
 	// VR_WPT_End();
 	qc::VR_WPT_End();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:852
 void VR_WPR_Run (int p)
 {
-	QCPP_ENTERF(20845, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPR_Run, 2);
 	float t1 = F(87690); // (read before written on a path: the VM's slot)
 	float dropG, dropE, t0;
 	int g_, k, oldself, e;
@@ -2139,13 +2164,13 @@ void VR_WPR_Run (int p)
 	// VR_AGR_Unmake(self.vr_ag_prop);
 	qc::VR_AGR_Unmake(QI(QF(E(G->self)->vr_ag_prop)));
 	// self.vr_ag_prop = world;
-	QSETI(G->self, fld::vr_ag_prop, 704743, G->world);
+	game::self ().set (&qfields::vr_ag_prop, G->world);
 	// self.vr_ag_wid = -1;
-	QSETF(G->self, fld::vr_ag_wid, 704745, -1.0f);
+	game::self ().set (&qfields::vr_ag_wid, -1.0f);
 	// self.vr_ag_wid = -1;
-	QSETF(G->self, fld::vr_ag_wid, 704747, -1.0f);
+	game::self ().set (&qfields::vr_ag_wid, -1.0f);
 	// self.vr_ag_prop = world;
-	QSETI(G->self, fld::vr_ag_prop, 704749, G->world);
+	game::self ().set (&qfields::vr_ag_prop, G->world);
 	// VR_AM_ArmAll(WID_SWORD, 0, world, 0, 0);
 	qc::VR_AM_ArmAll(13.0f, 0.0f, G->world, 0.0f, 0.0f);
 	// VR_WP_Refit(self);
@@ -2155,9 +2180,9 @@ void VR_WPR_Run (int p)
 	// VR_AGR_Unmake(self.vr_ag_prop);
 	qc::VR_AGR_Unmake(QI(QF(E(G->self)->vr_ag_prop)));
 	// self.vr_ag_prop = world;
-	QSETI(G->self, fld::vr_ag_prop, 704762, G->world);
+	game::self ().set (&qfields::vr_ag_prop, G->world);
 	// self.vr_ag_wid = -1;
-	QSETF(G->self, fld::vr_ag_wid, 704764, -1.0f);
+	game::self ().set (&qfields::vr_ag_wid, -1.0f);
 	// VR_AM_ArmAll(WID_SHOTGUN, 0, world, 0, 0);
 	qc::VR_AM_ArmAll(4.0f, 0.0f, G->world, 0.0f, 0.0f);
 	// VR_WP_Refit(self);
@@ -2187,9 +2212,9 @@ void VR_WPR_Run (int p)
 	// entity e = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_SWORD, -60, 120, FALSE);
 	e = qc::VR_WPT_SpawnKind(p, G->TRUE_, 13.0f, -60.0f, 120.0f, G->cVR_OffHand);
 	// g.vr_agr = 1;
-	QSETF(g_, fld::vr_agr, 704804, 1.0f);
+	Ent (g_).set (&qfields::vr_agr, 1.0f);
 	// e.vr_agr = 1;
-	QSETF(e, fld::vr_agr, 704806, 1.0f);
+	Ent (e).set (&qfields::vr_agr, 1.0f);
 	// self = g;
 	G->self = g_;
 	// float dropG = VR_AG_SoldierDrop();
@@ -2207,13 +2232,13 @@ void VR_WPR_Run (int p)
 	// VR_WPT_End();
 	qc::VR_WPT_End();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:895
 void VR_WPT_Eyeshot (int p)
 {
-	QCPP_ENTERF(20846, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPT_Eyeshot, 2);
 	float near_, ternary;
 	int g1, g2, g3;
 	// float near = vr_wpt_kind == VR_AM_DKNIGHT ? 96 : 64; // (he stands taller)
@@ -2237,17 +2262,17 @@ void VR_WPT_Eyeshot (int p)
 	// VR_WPT_KnockDown(g3, p, 40);
 	qc::VR_WPT_KnockDown(g3, p, 40.0f);
 	// g1.netname = g2.netname = g3.netname = "eyeshot";
-	QSETI(g3, fld::netname, 704861, QSTR(72577, "eyeshot"));
-	QSETI(g2, fld::netname, 704863, QSTR(72577, "eyeshot"));
-	QSETI(g1, fld::netname, 704865, QSTR(72577, "eyeshot"));
+	Ent (g3).set (&qfields::netname, QSTR(72577, "eyeshot"));
+	Ent (g2).set (&qfields::netname, QSTR(72577, "eyeshot"));
+	Ent (g1).set (&qfields::netname, QSTR(72577, "eyeshot"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:916
 void VR_WPP_Begin (int p)
 {
-	QCPP_ENTERF(20847, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPP_Begin, 2);
 	// VR_Test_Begin("wornpack");
 	qc::VR_Test_Begin(QSTR(72506, "wornpack"));
 	// vr_wpt_old_chance = cvar_hget(cvarh_vr_worn_backpack_hit_roll);
@@ -2270,13 +2295,13 @@ void VR_WPP_Begin (int p)
 	// cvar_set("vr_mock_hand_to_absolute", "1");
 	QBUILTIN(qb::cvar_set, QSTR(72504, "vr_mock_hand_to_absolute"), QSTR(54853, "1"));
 	// p.flags = p.flags | FL_GODMODE | FL_NOTARGET;
-	QSETF(p, fld::flags, 704903, (float)((int)(float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_));
+	Ent (p).set (&qfields::flags, (float)((int)(float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_));
 	// p.weapon = WID_FIST; // (an empty main hand)
-	QSETF(p, fld::weapon, 704905, 0.0f);
+	Ent (p).set (&qfields::weapon, 0.0f);
 	// p.weaponinst = world;
-	QSETI(p, fld::weaponinst, 704907, G->world);
+	Ent (p).set (&qfields::weaponinst, G->world);
 	// p.weaponflags = 0;
-	QSETF(p, fld::weaponflags, 704909, 0.0f);
+	Ent (p).set (&qfields::weaponflags, 0.0f);
 	// vr_wpt_a = world;
 	G->vr_wpt_a = G->world;
 	// vr_wpt_state = 40;
@@ -2284,13 +2309,13 @@ void VR_WPP_Begin (int p)
 	// vr_wpt_frames = 0;
 	G->vr_wpt_frames = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:938
 void VR_WPP_Frame (int p)
 {
-	QCPP_ENTERF(20848, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WPP_Frame, 6);
 	float behind, f, glided, sm, t0;
 	int ternary, g_;
 	glm::vec3 pack, toYou, ternary_77511, th;
@@ -2316,7 +2341,7 @@ void VR_WPP_Frame (int p)
 		// vr_wpt_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, -1, 0, 44, behind);
 		G->vr_wpt_a = qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, -1.0f, 0.0f, 44.0f, behind);
 		// vr_wpt_a.vr_ag_main_wid = WID_SHOTGUN; // (its hands empty as this test's bodies always were: the pack by a gun stowed)
-		QSETF(G->vr_wpt_a, fld::vr_ag_main_wid, 704934, 4.0f);
+		Ent (G->vr_wpt_a).set (&qfields::vr_ag_main_wid, 4.0f);
 		// VR_WP_Spawn(vr_wpt_a);
 		qc::VR_WP_Spawn(G->vr_wpt_a);
 		// vr_wpt_a.netname = behind ? "its back to you" : "facing you";
@@ -2328,11 +2353,11 @@ void VR_WPP_Frame (int p)
 		{
 			ternary = QSTR(72579, "facing you");
 		}
-		QSETI(G->vr_wpt_a, fld::netname, 704943, ternary);
+		Ent (G->vr_wpt_a).set (&qfields::netname, ternary);
 		// vr_wpt_a.enemy = world;
-		QSETI(G->vr_wpt_a, fld::enemy, 704945, G->world);
+		Ent (G->vr_wpt_a).set (&qfields::enemy, G->world);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity g = vr_wpt_a;
 	g_ = G->vr_wpt_a;
@@ -2362,7 +2387,7 @@ void VR_WPP_Frame (int p)
 		// vr_wpp_start_z));
 		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(72580, "vr_mock_hand_glide 0\nvr_mock_hand_to main %g %g %g\n"), G->vr_wpp_start.x, G->vr_wpp_start.y, G->vr_wpp_start.z));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(f == 8)
 	if (f == 8.0f)
@@ -2370,7 +2395,7 @@ void VR_WPP_Frame (int p)
 		// vr_wpp_end_z));
 		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(72581, "vr_mock_hand_glide %g\nvr_mock_hand_to main %g %g %g\n"), G->VR_MELEE_RELOAD_DOWN_, G->vr_wpp_end.x, G->vr_wpp_end.y, G->vr_wpp_end.z));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(f == glided)
 	if (f == glided)
@@ -2398,13 +2423,13 @@ void VR_WPP_Frame (int p)
 		}
 		QBUILTIN(qb::localcmd, QSTR(59145, "+grabmain\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(f < glided + 12)
 	if (f < (glided + 12.0f))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float sm = ragdollbone(g, [5, 1, cVR_MainHand], QVR_WORNPACK);
 	sm = QBUILTINF(qb::ragdollbone, g_, glm::vec3(5.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
@@ -2433,24 +2458,24 @@ void VR_WPP_Frame (int p)
 	{
 		// p.flags = p.flags - (p.flags & (FL_GODMODE | FL_NOTARGET));
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)192.0f);
-		QSETF(p, fld::flags, 705069, t0);
+		Ent (p).set (&qfields::flags, t0);
 		// VR_WPT_End();
 		qc::VR_WPT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_wpt_state = 41;
 	G->vr_wpt_state = 41.0f;
 	// vr_wpt_frames = 0;
 	G->vr_wpt_frames = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_wornpack_test.qc:1021
 void VR_WornPack_TestFrame ()
 {
-	QCPP_ENTERF(20849, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_WornPack_TestFrame, 4);
 	float request, tens, ternary, ternary_77503, ternary_77504;
 	int p;
 	bool t0;
@@ -2465,7 +2490,7 @@ void VR_WornPack_TestFrame ()
 		if ((!request) || QCPP_ENOT(p))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cvar_set("vr_wornpack_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(53423, "vr_wornpack_test"), QSTR(53525, "0"));
@@ -2538,7 +2563,7 @@ void VR_WornPack_TestFrame ()
 			qc::VR_WPR_Run(p);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_state == 40 || vr_wpt_state == 41)
 	if ((G->vr_wpt_state == 40.0f) || (G->vr_wpt_state == 41.0f))
@@ -2546,7 +2571,7 @@ void VR_WornPack_TestFrame ()
 		// VR_WPP_Frame(p);
 		qc::VR_WPP_Frame(p);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_state >= 50)
 	if (G->vr_wpt_state >= 50.0f)
@@ -2554,7 +2579,7 @@ void VR_WornPack_TestFrame ()
 		// VR_WPB_Frame(p);
 		qc::VR_WPB_Frame(p);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_state >= 20 && vr_wpt_state <= 24)
 	if ((G->vr_wpt_state >= 20.0f) && (G->vr_wpt_state <= 24.0f))
@@ -2562,7 +2587,7 @@ void VR_WornPack_TestFrame ()
 		// VR_WPL_Standing(p);
 		qc::VR_WPL_Standing(p);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_state >= 25 && vr_wpt_state <= 27)
 	if ((G->vr_wpt_state >= 25.0f) && (G->vr_wpt_state <= 27.0f))
@@ -2570,7 +2595,7 @@ void VR_WornPack_TestFrame ()
 		// VR_WPL_Down(p);
 		qc::VR_WPL_Down(p);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_state >= 28)
 	if (G->vr_wpt_state >= 28.0f)
@@ -2578,7 +2603,7 @@ void VR_WornPack_TestFrame ()
 		// VR_WPL_Others(p);
 		qc::VR_WPL_Others(p);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_state == 2)
 	if (G->vr_wpt_state == 2.0f)
@@ -2586,7 +2611,7 @@ void VR_WornPack_TestFrame ()
 		// VR_WPT_Standing(p);
 		qc::VR_WPT_Standing(p);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_state == 3)
 	if (G->vr_wpt_state == 3.0f)
@@ -2594,7 +2619,7 @@ void VR_WornPack_TestFrame ()
 		// VR_WPT_Down(p);
 		qc::VR_WPT_Down(p);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_state == 7)
 	if (G->vr_wpt_state == 7.0f)
@@ -2602,7 +2627,7 @@ void VR_WornPack_TestFrame ()
 		// VR_WPT_Deaths(p);
 		qc::VR_WPT_Deaths(p);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_wpt_state == 8)
 	if (G->vr_wpt_state == 8.0f)
@@ -2611,7 +2636,6 @@ void VR_WornPack_TestFrame ()
 		qc::VR_WPT_Gibbed(p);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

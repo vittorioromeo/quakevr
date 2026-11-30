@@ -12,6 +12,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -22,8 +23,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int vr_npt_frozen = 4269;
-constexpr int nextthink = 46;
 constexpr int flags = 76;
 constexpr int holsterweapon3 = 144;
 constexpr int holsterweaponflags3 = 156;
@@ -35,19 +34,9 @@ constexpr int holsterweaponinst5 = 136;
 constexpr int holsterweaponmodel5 = 152;
 constexpr int wi_clip = 138;
 constexpr int classname = 28;
-constexpr int solid = 9;
-constexpr int movetype = 8;
-constexpr int takedamage = 59;
-constexpr int health = 48;
 constexpr int angles_y = 20;
-constexpr int weapon = 50;
-constexpr int weapon2 = 125;
-constexpr int touch = 42;
 constexpr int velocity = 16;
-constexpr int dw_haste_finished = 849;
 constexpr int ammo_nails = 55;
-constexpr int ammo_cells = 57;
-constexpr int ammo_shells = 54;
 constexpr int velocity_y = 17;
 constexpr int offhandpos = 242;
 constexpr int vrbits0 = 343;
@@ -74,6 +63,29 @@ constexpr int droptofloor = 30;
 constexpr int find = 17;
 constexpr int strcat = 9630;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_NPT_ScreenRides = 21627;
+constexpr int VR_NPT_Freeze = 21628;
+constexpr int VR_NPT_End = 21629;
+constexpr int VR_NPT_Next = 21630;
+constexpr int VR_NPT_EmptyShow = 21631;
+constexpr int VR_NPT_Trigger = 21632;
+constexpr int VR_NPT_Target = 21633;
+constexpr int VR_NPT_Grunt = 21634;
+constexpr int VR_NPT_NailAt = 21635;
+constexpr int VR_NPT_Spikes = 21636;
+constexpr int VR_NPA_Pose = 21637;
+constexpr int VR_NPA_End = 21638;
+constexpr int VR_NPA_Frame = 21639;
+constexpr int VR_NPH_Wid = 21640;
+constexpr int VR_NPH_Count = 21641;
+constexpr int VR_NPH_End = 21642;
+constexpr int VR_NPH_Frame = 21643;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -82,17 +94,19 @@ namespace qc
 // vr_nailpistol_test.qc:48
 float VR_NPT_ScreenRides ()
 {
-	QCPP_ENTERF(21627, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPT_ScreenRides, 2);
 	float t0;
 	// return cvar_hget(cvarh_vr_nailpistol_screen_ride) != 0;
 	t0 = qbi::cvar_hget(G->cvarh_vr_nailpistol_screen_ride) != 0.0f;
-	return QRET(t0);
+	return t0;
 }
 
 // vr_nailpistol_test.qc:55
 void VR_NPT_Freeze (float xOn)
 {
-	QCPP_ENTERF(21628, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPT_Freeze, 2);
 	float t0, t1;
 	int e;
 	// entity e = nextent(world);
@@ -100,7 +114,7 @@ void VR_NPT_Freeze (float xOn)
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(xOn)
 		if (xOn != 0.0f)
@@ -120,31 +134,31 @@ void VR_NPT_Freeze (float xOn)
 			if (t0 && t1)
 			{
 				// e.vr_npt_frozen = TRUE;
-				QSETF(e, fld::vr_npt_frozen, 770066, G->TRUE_);
+				Ent (e).set (&qfields::vr_npt_frozen, G->TRUE_);
 				// e.nextthink = 0;
-				QSETF(e, fld::nextthink, 770068, 0.0f);
+				Ent (e).set (&qfields::nextthink, 0.0f);
 			}
 			// else if(e.vr_npt_frozen)
 		}
 		else if (E(e)->vr_npt_frozen != 0.0f)
 		{
 			// e.vr_npt_frozen = FALSE;
-			QSETF(e, fld::vr_npt_frozen, 770074, 0.0f);
+			Ent (e).set (&qfields::vr_npt_frozen, 0.0f);
 			// e.nextthink = time + 0.1;
-			QSETF(e, fld::nextthink, 770077, G->time + 0.100000001f);
+			Ent (e).set (&qfields::nextthink, G->time + 0.100000001f);
 		}
 		// e = nextent(e);
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nailpistol_test.qc:77
 void VR_NPT_End ()
 {
-	QCPP_ENTERF(21629, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPT_End, 2);
 	float t0;
 	// VR_NPT_Freeze(FALSE);
 	qc::VR_NPT_Freeze(G->cVR_OffHand);
@@ -170,63 +184,63 @@ void VR_NPT_End ()
 	if (!QI(G->vr_npt_notarget))
 	{
 		t0 = E(G->vr_npt_player)->flags - (float)((int)E(G->vr_npt_player)->flags & (int)G->VR_HANDGUARD_MAIN_);
-		QSETF(G->vr_npt_player, fld::flags, 770115, t0);
+		Ent (G->vr_npt_player).set (&qfields::flags, t0);
 	}
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// vr_npt_step = 0;
 	G->vr_npt_step = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nailpistol_test.qc:90
 void VR_NPT_Next ()
 {
-	QCPP_ENTERF(21630, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPT_Next, 3);
 	// void() VR_NPT_Next = { vr_npt_step++; vr_npt_frames = 0; };
 	G->vr_npt_step = G->vr_npt_step + 1.0f;
 	G->vr_npt_frames = 0.0f;
-	QCPP_LEAVE(); return;
 }
 
 // vr_nailpistol_test.qc:97
 void VR_NPT_EmptyShow (int p)
 {
-	QCPP_ENTERF(21631, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPT_EmptyShow, 3);
 	float k, ternary, ternary_77503, ternary_77505, ternary_77506, ternary_77507;
 	int inst, g_, t0;
 	glm::vec3 v0;
 	// VR_WeaponUtil_EntAddWeapon(p, WID_NAILPISTOL);
 	qc::VR_WeaponUtil_EntAddWeapon(p, 29.0f);
 	// p.holsterweapon3 = WID_NAILPISTOL;
-	QSETF(p, fld::holsterweapon3, 770126, 29.0f);
+	Ent (p).set (&qfields::holsterweapon3, 29.0f);
 	// p.holsterweaponflags3 = 0;
-	QSETF(p, fld::holsterweaponflags3, 770128, 0.0f);
+	Ent (p).set (&qfields::holsterweaponflags3, 0.0f);
 	// p.holsterweaponinst3 = WeaponInst_Carried(WID_NAILPISTOL, 0, 0);
 	I(OFS_RETURN) = qc::WeaponInst_Carried(29.0f, 0.0f, 0.0f);
-	QSETI(p, fld::holsterweaponinst3, 770134, I(OFS_RETURN));
+	Ent (p).set (&qfields::holsterweaponinst3, I(OFS_RETURN));
 	// p.holsterweaponmodel3 = WeaponIdToModel(WID_NAILPISTOL, 0);
 	I(OFS_RETURN) = qc::WeaponIdToModel(29.0f, 0.0f);
-	QSETI(p, fld::holsterweaponmodel3, 770139, I(OFS_RETURN));
+	Ent (p).set (&qfields::holsterweaponmodel3, I(OFS_RETURN));
 	// p.holsterweapon5 = WID_NAILPISTOL;
-	QSETF(p, fld::holsterweapon5, 770141, 29.0f);
+	Ent (p).set (&qfields::holsterweapon5, 29.0f);
 	// p.holsterweaponflags5 = 0;
-	QSETF(p, fld::holsterweaponflags5, 770143, 0.0f);
+	Ent (p).set (&qfields::holsterweaponflags5, 0.0f);
 	// p.holsterweaponinst5 = WeaponInst_Carried(WID_NAILPISTOL, VR_NailPistol_MagSize(), 0);
 	F(OFS_RETURN) = qc::VR_NailPistol_MagSize();
 	I(OFS_RETURN) = qc::WeaponInst_Carried(29.0f, F(OFS_RETURN), 0.0f);
-	QSETI(p, fld::holsterweaponinst5, 770150, I(OFS_RETURN));
+	Ent (p).set (&qfields::holsterweaponinst5, I(OFS_RETURN));
 	// p.holsterweaponmodel5 = WeaponIdToModel(WID_NAILPISTOL, 0);
 	I(OFS_RETURN) = qc::WeaponIdToModel(29.0f, 0.0f);
-	QSETI(p, fld::holsterweaponmodel5, 770155, I(OFS_RETURN));
+	Ent (p).set (&qfields::holsterweaponmodel5, I(OFS_RETURN));
 	// makevectors([0, p.v_angle_y, 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
 	// for(float k = 0; k < 2; k++)
 	k = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(k < 2.0f)) break;
 		// entity inst = WeaponInst_New(k ? VR_NailPistol_MagSize() : 0);
 		if (k != 0.0f)
@@ -249,7 +263,7 @@ void VR_NPT_EmptyShow (int p)
 		{
 			ternary_77503 = 0.0f;
 		}
-		QSETF(inst, fld::wi_clip, 770180, ternary_77503);
+		Ent (inst).set (&qfields::wi_clip, ternary_77503);
 		// entity g = CreateThrownWeapon(p, WID_NAILPISTOL, 0, inst, p.origin + v_forward * 40 + v_right * (k ? 8 : -8),
 		v0 = E(p)->origin + (G->v_forward * 40.0f);
 		if (k != 0.0f)
@@ -298,13 +312,13 @@ void VR_NPT_EmptyShow (int p)
 	}
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75280, "nptest: empty nail pistols: the right hip holster's and one ..."), ternary_77506, ternary_77507));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nailpistol_test.qc:124
 void VR_NPT_Trigger (float xOn)
 {
-	QCPP_ENTERF(21632, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPT_Trigger, 2);
 	float ternary;
 	int ternary_77501;
 	// xOn = xOn ? 1 : 0;
@@ -334,13 +348,13 @@ void VR_NPT_Trigger (float xOn)
 		G->vr_npt_trigger = xOn;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nailpistol_test.qc:135
 void VR_NPT_Target (float xDist)
 {
-	QCPP_ENTERF(21633, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPT_Target, 4);
 	int os, t;
 	glm::vec3 at, v4;
 	// entity os = self;
@@ -357,15 +371,15 @@ void VR_NPT_Target (float xDist)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "np_target";
-	QSETI(t, fld::classname, 770265, QSTR(75281, "np_target"));
+	Ent (t).set (&qfields::classname, QSTR(75281, "np_target"));
 	// t.solid = SOLID_BBOX;
-	QSETF(t, fld::solid, 770267, G->VR_ATT_DAGGER_);
+	Ent (t).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// t.movetype = MOVETYPE_NONE;
-	QSETF(t, fld::movetype, 770269, 0.0f);
+	Ent (t).set (&qfields::movetype, 0.0f);
 	// t.takedamage = DAMAGE_YES;
-	QSETF(t, fld::takedamage, 770271, G->TRUE_);
+	Ent (t).set (&qfields::takedamage, G->TRUE_);
 	// t.health = 100000;
-	QSETF(t, fld::health, 770273, 100000.0f);
+	Ent (t).set (&qfields::health, 100000.0f);
 	// setsize(t, '-24 -24 -24', '24 24 24');
 	QBUILTIN(qb::setsize, t, glm::vec3(-24.0f, -24.0f, -24.0f), glm::vec3(24.0f, 24.0f, 24.0f));
 	// setorigin(t, at);
@@ -375,13 +389,13 @@ void VR_NPT_Target (float xDist)
 	// vr_np_hits = 0;
 	G->vr_np_hits = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nailpistol_test.qc:155
 int VR_NPT_Grunt (float xDist, float xWeapon, float xWeapon2)
 {
-	QCPP_ENTERF(21634, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPT_Grunt, 4);
 	float ternary;
 	int p, os, g_;
 	glm::vec3 at;
@@ -411,27 +425,28 @@ int VR_NPT_Grunt (float xDist, float xWeapon, float xWeapon2)
 	QBUILTIN(qb::vectoyaw, E(p)->origin - at);
 	QSETF(G->self, fld::angles_y, 770313, F(OFS_RETURN));
 	// self.weapon = xWeapon;
-	QSETF(G->self, fld::weapon, 770315, xWeapon);
+	game::self ().set (&qfields::weapon, xWeapon);
 	// self.weapon2 = xWeapon2;
-	QSETF(G->self, fld::weapon2, 770317, xWeapon2);
+	game::self ().set (&qfields::weapon2, xWeapon2);
 	// droptofloor(); // (a ledge in a real map: it lands first, not after the nails)
 	QBUILTIN(qb::droptofloor);
 	// VR_AM_Spawn(0);
 	qc::VR_AM_Spawn(0.0f);
 	// self.movetype = MOVETYPE_NONE; // (it stands where the nails are aimed)
-	QSETF(G->self, fld::movetype, 770322, 0.0f);
+	game::self ().set (&qfields::movetype, 0.0f);
 	// entity g = self;
 	g_ = G->self;
 	// self = os;
 	G->self = os;
 	// return g;
-	return QRET(g_);
+	return g_;
 }
 
 // vr_nailpistol_test.qc:177
 void VR_NPT_NailAt (int g_, float xUp)
 {
-	QCPP_ENTERF(21635, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPT_NailAt, 9);
 	int os, n;
 	glm::vec3 to, from, dir, v0;
 	// entity os = self;
@@ -450,20 +465,20 @@ void VR_NPT_NailAt (int g_, float xUp)
 	// entity n = launch_spike(from, dir);
 	n = qc::launch_spike(from, dir);
 	// n.touch = VR_NailPistol_SpikeTouch;
-	QSETI(n, fld::touch, 770346, G->VR_NailPistol_SpikeTouch);
+	Ent (n).set (&qfields::touch, G->VR_NailPistol_SpikeTouch);
 	// n.velocity = dir * cvar_hget(cvarh_vr_nailpistol_speed);
 	v0 = dir * qbi::cvar_hget(G->cvarh_vr_nailpistol_speed);
-	QSETV3(n, fld::velocity, 770351, v0);
+	Ent (n).set (&qfields::velocity, v0);
 	// self = os;
 	G->self = os;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nailpistol_test.qc:191
 float VR_NPT_Spikes (int g_)
 {
-	QCPP_ENTERF(21636, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPT_Spikes, 5);
 	float c;
 	int t1 = I(87732); // (read before written on a path: the VM's slot)
 	int e, t0;
@@ -474,7 +489,7 @@ float VR_NPT_Spikes (int g_)
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.owner == g && e.touch == VR_NailPistol_SpikeTouch) { c++; }
 		t0 = QI(E(e)->owner == g_);
@@ -491,41 +506,43 @@ float VR_NPT_Spikes (int g_)
 	}
 	// }
 	// return c;
-	return QRET(c);
+	return c;
 }
 
 // vr_nailpistol_test.qc:217
 int VR_NPA_Pose (float c)
 {
-	QCPP_ENTERF(21637, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPA_Pose, 2);
 	// if(c <= 2) return "vr_mock_hand main 0.03 1.69 -0.20 70 0 0";
 	if (c <= 2.0f)
 	{
-		return QRET(QSTR(75282, "vr_mock_hand main 0.03 1.69 -0.20 70 0 0"));
+		return QSTR(75282, "vr_mock_hand main 0.03 1.69 -0.20 70 0 0");
 	}
 	// if(c == 3) return "vr_mock_hand main 0.15 1.5 -0.35 80 10 0";
 	if (c == 3.0f)
 	{
-		return QRET(QSTR(75283, "vr_mock_hand main 0.15 1.5 -0.35 80 10 0"));
+		return QSTR(75283, "vr_mock_hand main 0.15 1.5 -0.35 80 10 0");
 	}
 	// if(c == 4) return "vr_mock_hand main 0.15 1.5 -0.35 70 0 45";
 	if (c == 4.0f)
 	{
-		return QRET(QSTR(75284, "vr_mock_hand main 0.15 1.5 -0.35 70 0 45"));
+		return QSTR(75284, "vr_mock_hand main 0.15 1.5 -0.35 70 0 45");
 	}
 	// if(c == 5) return "vr_mock_hand main 0.15 1.5 -0.35 60 -15 90";
 	if (c == 5.0f)
 	{
-		return QRET(QSTR(75285, "vr_mock_hand main 0.15 1.5 -0.35 60 -15 90"));
+		return QSTR(75285, "vr_mock_hand main 0.15 1.5 -0.35 60 -15 90");
 	}
 	// return "vr_mock_hand off -0.15 1.5 -0.35 75 5 -30";
-	return QRET(QSTR(75286, "vr_mock_hand off -0.15 1.5 -0.35 75 5 -30"));
+	return QSTR(75286, "vr_mock_hand off -0.15 1.5 -0.35 75 5 -30");
 }
 
 // vr_nailpistol_test.qc:226
 void VR_NPA_End ()
 {
-	QCPP_ENTERF(21638, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPA_End, 2);
 	// VR_NPT_Trigger(0);
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(770391, 1, qct::VR_NPT_Trigger);
@@ -559,13 +576,13 @@ void VR_NPA_End ()
 	// vr_npa_on = FALSE;
 	G->vr_npa_on = G->cVR_OffHand;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nailpistol_test.qc:238
 void VR_NPA_Frame ()
 {
-	QCPP_ENTERF(21639, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPA_Frame, 4);
 	float t1 = F(87732); // (read before written on a path: the VM's slot)
 	float ternary_77506, ternary_77508, ternary_77509, flight, d, hit, t0;
 	int p, os, what;
@@ -583,7 +600,7 @@ void VR_NPA_Frame ()
 		// VR_NPA_End();
 		qc::VR_NPA_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npa_sub == 0)
 	if (G->vr_npa_sub == 0.0f)
@@ -607,7 +624,7 @@ void VR_NPA_Frame ()
 		// vr_npa_frames = 0;
 		G->vr_npa_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npa_sub == 1)
 	if (G->vr_npa_sub == 1.0f)
@@ -642,7 +659,7 @@ void VR_NPA_Frame ()
 		// if(vr_npa_still < 3) return;
 		if (G->vr_npa_still < 3.0f)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_npa_case <= 2)
 		if (G->vr_npa_case <= 2.0f)
@@ -677,7 +694,7 @@ void VR_NPA_Frame ()
 		// vr_npa_frames = 0;
 		G->vr_npa_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npa_sub == 2)
 	if (G->vr_npa_sub == 2.0f)
@@ -696,7 +713,7 @@ void VR_NPA_Frame ()
 		// vr_npa_sub = 3;
 		G->vr_npa_sub = 3.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npa_sub == 3)
 	if (G->vr_npa_sub == 3.0f)
@@ -704,7 +721,7 @@ void VR_NPA_Frame ()
 		// if(vr_np_shots <= vr_npa_seen) return;
 		if (G->vr_np_shots <= G->vr_npa_seen)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_npa_offhand) localcmd("-offhandattack\n"); else VR_NPT_Trigger(0);
 		if (G->vr_npa_offhand != 0.0f)
@@ -718,7 +735,7 @@ void VR_NPA_Frame ()
 		}
 		G->vr_npa_sub = 4.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_npa_sub == 4)
 	if (G->vr_npa_sub == 4.0f)
@@ -726,7 +743,7 @@ void VR_NPA_Frame ()
 		// if(!vr_np_lasthitat) return;
 		if (!QI(G->vr_np_lasthitat))
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float flight = VR_DegreesBetween(vr_np_lasthitvel, vr_np_lastfwd);
 		flight = qc::VR_DegreesBetween(G->vr_np_lasthitvel, G->vr_np_lastfwd);
@@ -753,72 +770,73 @@ void VR_NPA_Frame ()
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // vr_nailpistol_test.qc:319
 float VR_NPH_Wid (float g_)
 {
-	QCPP_ENTERF(21640, 2);
+	const FnFrame frame (fnum::VR_NPH_Wid, 2);
 	// if(g == 0) return WID_NAILGUN;
 	if (g_ == 0.0f)
 	{
-		return QRET(6.0f);
+		return 6.0f;
 	}
 	// if(g == 1) return WID_LIGHTNING;
 	if (g_ == 1.0f)
 	{
-		return QRET(11.0f);
+		return 11.0f;
 	}
 	// if(g == 2) return WID_SHOTGUN;
 	if (g_ == 2.0f)
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(g == 3) return WID_NAILPISTOL;
 	if (g_ == 3.0f)
 	{
-		return QRET(29.0f);
+		return 29.0f;
 	}
 	// if(g == 4) return WID_REVOLVER;
 	if (g_ == 4.0f)
 	{
-		return QRET(31.0f);
+		return 31.0f;
 	}
 	// return WID_FLAREGUN;
-	return QRET(30.0f);
+	return 30.0f;
 }
 
 // vr_nailpistol_test.qc:330
 float VR_NPH_Count (int p, float g_)
 {
-	QCPP_ENTERF(21641, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPH_Count, 2);
 	float t0;
 	// if(g == 4) return vr_rv_shots;
 	if (g_ == 4.0f)
 	{
-		return QRET(G->vr_rv_shots);
+		return G->vr_rv_shots;
 	}
 	// if(g == 3) return vr_np_shots;
 	if (g_ == 3.0f)
 	{
-		return QRET(G->vr_np_shots);
+		return G->vr_np_shots;
 	}
 	// return -(p.ammo_nails + p.ammo_cells + p.ammo_shells + VRGetEntWeaponClip(p, cVR_MainHand));
 	t0 = E(p)->ammo_nails + E(p)->ammo_cells;
 	t0 = t0 + E(p)->ammo_shells;
 	t0 = t0 + qc::VRGetEntWeaponClip(p, G->TRUE_);
-	return QRET(0.0f - t0);
+	return 0.0f - t0;
 }
 
 // vr_nailpistol_test.qc:337
 void VR_NPH_End ()
 {
-	QCPP_ENTERF(21642, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPH_End, 2);
 	// VR_NPT_Trigger(0);
 	qc::VR_NPT_Trigger(0.0f);
 	// vr_npt_player.dw_haste_finished = 0;
-	QSETF(G->vr_npt_player, fld::dw_haste_finished, 770589, 0.0f);
+	Ent (G->vr_npt_player).set (&qfields::dw_haste_finished, 0.0f);
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_nph_grip));
 	QBUILTIN(qb::ftos, G->vr_nph_grip);
 	QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), F(OFS_RETURN));
@@ -829,13 +847,13 @@ void VR_NPH_End ()
 	// vr_nph_on = FALSE;
 	G->vr_nph_on = G->cVR_OffHand;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nailpistol_test.qc:347
 void VR_NPH_Frame ()
 {
-	QCPP_ENTERF(21643, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_NPH_Frame, 3);
 	float g_, hasted, w, ternary, n, want, ternary_77508, t0, t1;
 	int p, what, ternary_77506;
 	// entity p = vr_npt_player;
@@ -859,11 +877,11 @@ void VR_NPH_Frame ()
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor(G->TRUE_);
 		// p.ammo_nails = 150;
-		QSETF(p, fld::ammo_nails, 770625, 150.0f);
+		Ent (p).set (&qfields::ammo_nails, 150.0f);
 		// p.ammo_cells = 100;
-		QSETF(p, fld::ammo_cells, 770627, 100.0f);
+		Ent (p).set (&qfields::ammo_cells, 100.0f);
 		// p.ammo_shells = 50;
-		QSETF(p, fld::ammo_shells, 770629, 50.0f);
+		Ent (p).set (&qfields::ammo_shells, 50.0f);
 		// p.dw_haste_finished = hasted ? time + 30 : 0;
 		if (hasted != 0.0f)
 		{
@@ -873,9 +891,9 @@ void VR_NPH_Frame ()
 		{
 			ternary = 0.0f;
 		}
-		QSETF(p, fld::dw_haste_finished, 770636, ternary);
+		Ent (p).set (&qfields::dw_haste_finished, ternary);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_nph_frames == 3)
 	if (G->vr_nph_frames == 3.0f)
@@ -885,7 +903,7 @@ void VR_NPH_Frame ()
 		// VR_NPT_Trigger(1);
 		qc::VR_NPT_Trigger(1.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_nph_frames == 3 + VR_NPH_HOLD)
 	if (G->vr_nph_frames == 111.0f)
@@ -893,13 +911,13 @@ void VR_NPH_Frame ()
 		// VR_NPT_Trigger(0);
 		qc::VR_NPT_Trigger(0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_nph_frames < 3 + VR_NPH_HOLD + 30)
 	if (G->vr_nph_frames < 141.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float n = VR_NPH_Count(p, g) - vr_nph_n0;
 	F(OFS_RETURN) = qc::VR_NPH_Count(p, g_);
@@ -973,7 +991,6 @@ void VR_NPH_Frame ()
 		qc::VR_NPH_End();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_nailpistol_test.qc:405

@@ -10,6 +10,7 @@
 #include "decls/vr_mg3.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,21 +21,10 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int armortype = 81;
-constexpr int armorvalue = 82;
 constexpr int classname = 28;
-constexpr int health = 48;
-constexpr int velocity = 16;
-constexpr int model = 29;
 constexpr int flags = 76;
 constexpr int invincible_finished = 477;
-constexpr int skin = 31;
-constexpr int movetype = 8;
-constexpr int solid = 9;
-constexpr int angles = 19;
 constexpr int angles_y = 20;
-constexpr int ideal_yaw = 85;
-constexpr int vr_pp_type = 547;
 } // namespace fld
 namespace qb
 {
@@ -55,6 +45,29 @@ constexpr int limbmodel = 185;
 constexpr int precache_model = 19;
 constexpr int setmodel = 4;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_PPT_To = 4199;
+constexpr int VR_PPT_Client = 4200;
+constexpr int VR_PPT_Set = 4201;
+constexpr int VR_PPT_CleanDebris = 4202;
+constexpr int VR_PPT_Hit = 4203;
+constexpr int VR_PPT_Counts = 4204;
+constexpr int VR_PPT_Hits = 4205;
+constexpr int VR_PPT_Absorb = 4206;
+constexpr int VR_PPT_Pick = 4207;
+constexpr int VR_PPT_Crooked = 4209;
+constexpr int VR_PPT_Shots = 4210;
+constexpr int VR_PPT_LookClean = 4211;
+constexpr int VR_PPT_Halves = 4212;
+constexpr int VR_PPT_LookWearer = 4213;
+constexpr int VR_PPT_Look = 4214;
+constexpr int VR_PPT_Live = 4215;
+constexpr int VR_PP_TestFrame = 4216;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -63,7 +76,8 @@ namespace qc
 // vr_playerplates_test.qc:30
 void VR_PPT_To (float s, float frames)
 {
-	QCPP_ENTERF(4199, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_To, 4);
 	// vr_ppt_s = s;
 	G->vr_ppt_s = s;
 	// vr_ppt_wait = frames;
@@ -71,21 +85,22 @@ void VR_PPT_To (float s, float frames)
 	// vr_ppt_t0 = time;
 	G->vr_ppt_t0 = G->time;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates_test.qc:37
 float VR_PPT_Client (int p, float what)
 {
-	QCPP_ENTERF(4200, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_Client, 5);
 	// return ragdollbone(p, [what, 0, 0], QVR_ARMOR_CLIENT);
-	return QRET(QBUILTINF(qb::ragdollbone, p, glm::vec3(1.0f, 0.0f, 0.0f) * what, G->QVR_ARMOR_CLIENT_));
+	return QBUILTINF(qb::ragdollbone, p, glm::vec3(1.0f, 0.0f, 0.0f) * what, G->QVR_ARMOR_CLIENT_);
 }
 
 // vr_playerplates_test.qc:43
 void VR_PPT_Set (int p, float tier, float value)
 {
-	QCPP_ENTERF(4201, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_Set, 2);
 	float ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	// p.armortype = tier == 3 ? 0.8 : tier == 2 ? 0.6 : tier == 1 ? 0.3 : 0;
 	if (tier == 3.0f)
@@ -112,9 +127,9 @@ void VR_PPT_Set (int p, float tier, float value)
 		}
 		ternary = ternary_77503;
 	}
-	QSETF(p, fld::armortype, 296878, ternary);
+	Ent (p).set (&qfields::armortype, ternary);
 	// p.armorvalue = value;
-	QSETF(p, fld::armorvalue, 296880, value);
+	Ent (p).set (&qfields::armorvalue, value);
 	// VR_ItemUtil_EntDelItem(p, IID_ARMOR1);
 	qc::VR_ItemUtil_EntDelItem(p, G->TRUE_);
 	// VR_ItemUtil_EntDelItem(p, IID_ARMOR2);
@@ -144,19 +159,19 @@ void VR_PPT_Set (int p, float tier, float value)
 		qc::VR_ItemUtil_EntAddItem(p, ternary_77505);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates_test.qc:56
 void VR_PPT_CleanDebris ()
 {
-	QCPP_ENTERF(4202, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_CleanDebris, 4);
 	int e, next;
 	// for(entity e = find(world, classname, "vr_ar_debris"); e; )
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57979, "vr_ar_debris"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity next = find(e, classname, "vr_ar_debris");
 		next = QBUILTINI(qb::find, e, fld::classname, QSTR(57979, "vr_ar_debris"));
@@ -167,43 +182,43 @@ void VR_PPT_CleanDebris ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates_test.qc:67
 void VR_PPT_Hit (int p, glm::vec3 at, float dmg)
 {
-	QCPP_ENTERF(4203, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_Hit, 1);
 	int inf;
 	// entity inf = spawn();
 	inf = QBUILTINI(qb::spawn);
 	// inf.classname = "vr_ppt_inflictor";
-	QSETI(inf, fld::classname, 296925, QSTR(59524, "vr_ppt_inflictor"));
+	Ent (inf).set (&qfields::classname, QSTR(59524, "vr_ppt_inflictor"));
 	// setorigin(inf, at);
 	QBUILTIN(qb::setorigin, inf, at);
 	// p.health = 10000;
-	QSETF(p, fld::health, 296930, 10000.0f);
+	Ent (p).set (&qfields::health, 10000.0f);
 	// T_Damage(p, inf, world, dmg);
 	qc::T_Damage(p, inf, G->world, dmg);
 	// p.velocity = '0 0 0';
-	QSETV3(p, fld::velocity, 296937, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// remove(inf);
 	QBUILTIN(qb::remove, inf);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates_test.qc:79
 void VR_PPT_Counts (int p)
 {
-	QCPP_ENTERF(4204, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_Counts, 1);
 	float t1 = F(84832); // (read before written on a path: the VM's slot)
 	float tier, most, ok, last, v, n, same, pct, c1, c2, c3, t0;
 	// for(float tier = 1; tier <= 3; tier++)
 	tier = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(tier <= 3.0f)) break;
 		// float most = 50 + 50 * tier;
 		most = 50.0f + (50.0f * tier);
@@ -241,7 +256,7 @@ void VR_PPT_Counts (int p)
 		v = most;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(v >= 1.0f)) break;
 			// VR_PPT_Set(p, tier, v);
 			qc::VR_PPT_Set(p, tier, v);
@@ -295,7 +310,7 @@ void VR_PPT_Counts (int p)
 	pct = 0.0500000007f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(pct < 1.00999999f)) break;
 		// float c1 = VR_PP_Count(1, 100 * pct);
 		c1 = qc::VR_PP_Count(1.0f, 100.0f * pct);
@@ -317,13 +332,13 @@ void VR_PPT_Counts (int p)
 	// VR_PPT_CleanDebris();
 	qc::VR_PPT_CleanDebris();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates_test.qc:129
 void VR_PPT_Hits (int p)
 {
-	QCPP_ENTERF(4205, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_Hits, 3);
 	float t1 = F(77518); // (read before written on a path: the VM's slot)
 	float cracks, pulses, made, i, halves, ternary, ternary_77513, split0, sp, ok, t0;
 	int d;
@@ -413,7 +428,7 @@ void VR_PPT_Hits (int p)
 	sp = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(sp < G->MOVETYPE_BOUNCE_)) break;
 		// if(sp != VR_AR_HELMET && (p.vr_pp_mask & VR_AgArmor_Bit(sp)))
 		t0 = sp != G->TRUE_;
@@ -492,7 +507,7 @@ void VR_PPT_Hits (int p)
 	// while(p.armorvalue > 0)
 	for (;;)
 	{
-		QCPP_LOOP(3);
+		frame.loop (3);
 		if (!(E(p)->armorvalue > 0.0f)) break;
 		// VR_PPT_Hit(p, left, 20);
 		qc::VR_PPT_Hit(p, left, 20.0f);
@@ -518,13 +533,13 @@ void VR_PPT_Hits (int p)
 	// VR_PPT_CleanDebris();
 	qc::VR_PPT_CleanDebris();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates_test.qc:207
 float VR_PPT_Absorb (int p, float on)
 {
-	QCPP_ENTERF(4206, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_Absorb, 2);
 	float t1 = F(77521); // (read before written on a path: the VM's slot)
 	float sum, bad, tier, frac, ternary_77506, ternary_77507, value, k, dmg, ternary_77511, ternary_77512, ternary_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, save, ternary_77519, t0, t2;
 	int ternary;
@@ -546,7 +561,7 @@ float VR_PPT_Absorb (int p, float on)
 	tier = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(tier <= 3.0f)) break;
 		// float frac = tier == 3 ? 0.8 : tier == 2 ? 0.6 : 0.3;
 		if (tier == 3.0f)
@@ -576,7 +591,7 @@ float VR_PPT_Absorb (int p, float on)
 		k = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(k < 8.0f)) break;
 			// float dmg = k == 0 ? 5 : k == 1 ? 17 : k == 2 ? 33 : k == 3 ? 60 : k == 4 ? 120 : k == 5 ? 3 : k == 6 ? 250 : 40;
 			if (k == 0.0f)
@@ -688,13 +703,14 @@ float VR_PPT_Absorb (int p, float on)
 	// vr_ppt_mask = bad;
 	G->vr_ppt_mask = bad;
 	// return sum;
-	return QRET(sum);
+	return sum;
 }
 
 // vr_playerplates_test.qc:242
 void VR_PPT_Pick (int p, float which)
 {
-	QCPP_ENTERF(4207, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_Pick, 1);
 	int it, ternary, ternary_77503, oldself, oldother;
 	// entity it = spawn();
 	it = QBUILTINI(qb::spawn);
@@ -715,9 +731,9 @@ void VR_PPT_Pick (int p, float which)
 		}
 		ternary = ternary_77503;
 	}
-	QSETI(it, fld::classname, 297493, ternary);
+	Ent (it).set (&qfields::classname, ternary);
 	// it.model = "pp";
-	QSETI(it, fld::model, 297495, QSTR(59547, "pp"));
+	Ent (it).set (&qfields::model, QSTR(59547, "pp"));
 	// entity oldself = self;
 	oldself = G->self;
 	// entity oldother = other;
@@ -745,7 +761,6 @@ void VR_PPT_Pick (int p, float which)
 	// remove(it);
 	QBUILTIN(qb::remove, it);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates_test.qc:264
@@ -1130,7 +1145,8 @@ s297960:
 // vr_playerplates_test.qc:426
 void VR_PPT_Crooked (int p)
 {
-	QCPP_ENTERF(4209, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_Crooked, 3);
 	// makevectors([0, p.angles_y, 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// VR_PPT_Set(p, 3, 200);
@@ -1140,7 +1156,7 @@ void VR_PPT_Crooked (int p)
 	// while(p.armorvalue > 105)
 	for (;;)
 	{
-		QCPP_LOOP(3);
+		frame.loop (3);
 		if (!(E(p)->armorvalue > 105.0f)) break;
 		// VR_PPT_Hit(p, p.origin - v_right * 400, 30);
 		qc::VR_PPT_Hit(p, E(p)->origin - (G->v_right * 400.0f), 30.0f);
@@ -1153,13 +1169,13 @@ void VR_PPT_Crooked (int p)
 	// VR_PPT_CleanDebris();
 	qc::VR_PPT_CleanDebris();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates_test.qc:441
 void VR_PPT_Shots (int p)
 {
-	QCPP_ENTERF(4210, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_Shots, 2);
 	float n, ternary, level, ternary_77503, ternary_77504, t0, t1, t2;
 	int ternary_77505, ternary_77506;
 	// float n = vr_ppt_on == 9 ? 1 : 6;
@@ -1178,7 +1194,7 @@ void VR_PPT_Shots (int p)
 		// vr_ppt_wait = vr_ppt_wait - 1;
 		G->vr_ppt_wait = G->vr_ppt_wait - 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_ppt_s == 0)
 	if (G->vr_ppt_s == 0.0f)
@@ -1204,7 +1220,7 @@ void VR_PPT_Shots (int p)
 		}
 		qc::VR_PPT_Set(p, 3.0f, ternary_77503);
 		// p.health = 100;
-		QSETF(p, fld::health, 298015, 100.0f);
+		Ent (p).set (&qfields::health, 100.0f);
 		// localcmd(vr_ppt_on == 9 ? "vr_mock_look 55 0\n" : vr_ppt_shot % 2 == 0 ? "vr_mock_camera 0 1.0 -1.7 0 180\n" : "vr_mock_camera 0 1.0 1.7 0 0\n");
 		if (G->vr_ppt_on == 9.0f)
 		{
@@ -1228,7 +1244,7 @@ void VR_PPT_Shots (int p)
 		F(OFS_RETURN) = qbi::rint(57.6000023f);
 		qc::VR_PPT_To(1.0f, F(OFS_RETURN));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_ppt_s == 1)
 	if (G->vr_ppt_s == 1.0f)
@@ -1247,7 +1263,7 @@ void VR_PPT_Shots (int p)
 		// VR_PPT_To(2, 4);
 		qc::VR_PPT_To(2.0f, 4.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_ppt_s == 2)
 	if (G->vr_ppt_s == 2.0f)
@@ -1268,20 +1284,20 @@ void VR_PPT_Shots (int p)
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates_test.qc:482
 void VR_PPT_LookClean ()
 {
-	QCPP_ENTERF(4211, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_LookClean, 4);
 	int h, nx;
 	// entity h = find(world, classname, "vr_ppt_half");
 	h = QBUILTINI(qb::find, G->world, fld::classname, QSTR(59572, "vr_ppt_half"));
 	// while(h)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!h) break;
 		// entity nx = find(h, classname, "vr_ppt_half");
 		nx = QBUILTINI(qb::find, h, fld::classname, QSTR(59572, "vr_ppt_half"));
@@ -1313,20 +1329,20 @@ void VR_PPT_LookClean ()
 	// vr_ppt_g2 = world;
 	G->vr_ppt_g2 = G->world;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates_test.qc:502
 float VR_PPT_Halves (int p, int base, float back)
 {
-	QCPP_ENTERF(4212, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_Halves, 1);
 	float made, cell, i, half, ternary, ternary_77513, ternary_77514;
 	int t, m, h, t0;
 	glm::vec3 at, v0;
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.model = base;
-	QSETI(t, fld::model, 298114, base);
+	Ent (t).set (&qfields::model, base);
 	// makevectors([0, p.angles_y, 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// float made = 0;
@@ -1337,7 +1353,7 @@ float VR_PPT_Halves (int p, int base, float back)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// if(i == VR_AR_HELMET)
 		if (i == G->TRUE_)
@@ -1358,7 +1374,7 @@ float VR_PPT_Halves (int p, int base, float back)
 			half = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(half < 2.0f)) break;
 				// string m = limbmodel(t, QVR_ARMOR_HALF - (2 * i + half));
 				m = QBUILTINI(qb::limbmodel, t, G->QVR_ARMOR_HALF_ - ((2.0f * i) + half));
@@ -1374,15 +1390,15 @@ float VR_PPT_Halves (int p, int base, float back)
 					// entity h = spawn();
 					h = QBUILTINI(qb::spawn);
 					// h.classname = "vr_ppt_half";
-					QSETI(h, fld::classname, 298161, QSTR(59572, "vr_ppt_half"));
+					Ent (h).set (&qfields::classname, QSTR(59572, "vr_ppt_half"));
 					// setmodel(h, m);
 					QBUILTIN(qb::setmodel, h, m);
 					// h.skin = 1;
-					QSETF(h, fld::skin, 298166, 1.0f);
+					Ent (h).set (&qfields::skin, 1.0f);
 					// h.movetype = MOVETYPE_NONE;
-					QSETF(h, fld::movetype, 298168, 0.0f);
+					Ent (h).set (&qfields::movetype, 0.0f);
 					// h.solid = SOLID_NOT;
-					QSETF(h, fld::solid, 298170, 0.0f);
+					Ent (h).set (&qfields::solid, 0.0f);
 					// h.angles = [0, p.angles_y + (back ? 0 : 180), 0];
 					t0 = QI(E(p)->angles.y);
 					if (back != 0.0f)
@@ -1394,7 +1410,7 @@ float VR_PPT_Halves (int p, int base, float back)
 						ternary = 180.0f;
 					}
 					v0 = glm::vec3(0.0f, 1.0f, 0.0f) * (QF(t0) + ternary);
-					QSETV3(h, fld::angles, 298180, v0);
+					Ent (h).set (&qfields::angles, v0);
 					// setorigin(h, at + v_right * (half ? 1 : -1) * (i == 0 ? 8 : 5));
 					if (half != 0.0f)
 					{
@@ -1427,26 +1443,27 @@ float VR_PPT_Halves (int p, int base, float back)
 	// remove(t);
 	QBUILTIN(qb::remove, t);
 	// return made;
-	return QRET(made);
+	return made;
 }
 
 // vr_playerplates_test.qc:540
 int VR_PPT_LookWearer (int p, float kind, float type, float side, float ahead)
 {
-	QCPP_ENTERF(4213, 5);
+	const FnFrame frame (fnum::VR_PPT_LookWearer, 5);
 	int g_;
 	// entity g = VR_ART_SpawnKind(p, side, kind, ahead);
 	g_ = qc::VR_ART_SpawnKind(p, side, kind, ahead);
 	// VR_AgArmor_Give(g, type, 1023);
 	qc::VR_AgArmor_Give(g_, type, 1023.0f);
 	// return g;
-	return QRET(g_);
+	return g_;
 }
 
 // vr_playerplates_test.qc:547
 void VR_PPT_Look (int p)
 {
-	QCPP_ENTERF(4214, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_Look, 2);
 	float n, ternary, ternary_77502, ternary_77503, ternary_77504, k, ternary_77506, ternary_77507, ternary_77510, ternary_77511, ternary_77515, ternary_77516, mask, ternary_77518, ternary_77519, made, kind, ternary_77529, ternary_77530, h, ternary_77534, view, ternary_77536, ternary_77537, ternary_77539, t0;
 	int ternary_77508, ternary_77509, ternary_77512, ternary_77513, ternary_77514, ternary_77520, ternary_77521, base, ternary_77523, ternary_77524, ternary_77525, ternary_77527, ternary_77531, ternary_77532, ternary_77538, ternary_77540;
 	glm::vec3 v0;
@@ -1516,7 +1533,7 @@ void VR_PPT_Look (int p)
 		// vr_ppt_wait = vr_ppt_wait - 1;
 		G->vr_ppt_wait = G->vr_ppt_wait - 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_ppt_s == 0)
 	if (G->vr_ppt_s == 0.0f)
@@ -1721,7 +1738,7 @@ void VR_PPT_Look (int p)
 					// vr_ppt_g0.angles_y = vr_ppt_g0.angles_y + 180;
 					QSETF(G->vr_ppt_g0, fld::angles_y, 298458, E(G->vr_ppt_g0)->angles.y + 180.0f);
 					// vr_ppt_g0.ideal_yaw = vr_ppt_g0.angles_y;
-					QSETF(G->vr_ppt_g0, fld::ideal_yaw, 298461, E(G->vr_ppt_g0)->angles.y);
+					Ent (G->vr_ppt_g0).set (&qfields::ideal_yaw, E(G->vr_ppt_g0)->angles.y);
 				}
 				// else if(vr_ppt_on == 16)
 			}
@@ -1776,7 +1793,7 @@ void VR_PPT_Look (int p)
 				// VR_PPT_To(4, 36);
 				qc::VR_PPT_To(4.0f, 36.0f);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(vr_ppt_on == 17)
 			if (G->vr_ppt_on == 17.0f)
@@ -1846,7 +1863,7 @@ void VR_PPT_Look (int p)
 				F(OFS_RETURN) = qbi::rint(93.5999985f);
 				qc::VR_PPT_To(6.0f, F(OFS_RETURN));
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(vr_ppt_on == 15)
 			if (G->vr_ppt_on == 15.0f)
@@ -1912,7 +1929,7 @@ void VR_PPT_Look (int p)
 					// vr_ppt_g0.angles_y = vr_ppt_g0.angles_y + 180;
 					QSETF(G->vr_ppt_g0, fld::angles_y, 298640, E(G->vr_ppt_g0)->angles.y + 180.0f);
 					// vr_ppt_g0.ideal_yaw = vr_ppt_g0.angles_y;
-					QSETF(G->vr_ppt_g0, fld::ideal_yaw, 298643, E(G->vr_ppt_g0)->angles.y);
+					Ent (G->vr_ppt_g0).set (&qfields::ideal_yaw, E(G->vr_ppt_g0)->angles.y);
 				}
 				// if(k >= 10)
 				if (!(k >= 10.0f)) goto s298694;
@@ -1923,7 +1940,7 @@ void VR_PPT_Look (int p)
 				// VR_PPT_To(3, 0);
 				qc::VR_PPT_To(3.0f, 0.0f);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(k < 8)
 			if (k < 8.0f)
@@ -1942,7 +1959,7 @@ void VR_PPT_Look (int p)
 					// vr_ppt_g0.angles_y = vr_ppt_g0.angles_y + 180;
 					QSETF(G->vr_ppt_g0, fld::angles_y, 298678, E(G->vr_ppt_g0)->angles.y + 180.0f);
 					// vr_ppt_g0.ideal_yaw = vr_ppt_g0.angles_y;
-					QSETF(G->vr_ppt_g0, fld::ideal_yaw, 298681, E(G->vr_ppt_g0)->angles.y);
+					Ent (G->vr_ppt_g0).set (&qfields::ideal_yaw, E(G->vr_ppt_g0)->angles.y);
 				}
 				// else
 				// VR_PPT_Set(p, 3, 200);
@@ -1966,7 +1983,7 @@ s298694:
 		F(OFS_RETURN) = qbi::rint(93.5999985f);
 		qc::VR_PPT_To(1.0f, F(OFS_RETURN));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_ppt_s == 3)
 	if (G->vr_ppt_s == 3.0f)
@@ -1986,16 +2003,16 @@ s298694:
 					qc::VR_PPT_To(2.0f, 0.0f);
 				}
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// vr_ppt_g0.health = 1;
-			QSETF(G->vr_ppt_g0, fld::health, 298727, 1.0f);
+			Ent (G->vr_ppt_g0).set (&qfields::health, 1.0f);
 			// T_Damage(vr_ppt_g0, p, p, 20);
 			qc::T_Damage(G->vr_ppt_g0, p, p, 20.0f);
 			// vr_ppt_prog = vr_ppt_g0.frame;
 			G->vr_ppt_prog = E(G->vr_ppt_g0)->frame;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_ppt_g0.frame != vr_ppt_prog)
 		if (E(G->vr_ppt_g0)->frame != G->vr_ppt_prog)
@@ -2005,7 +2022,7 @@ s298694:
 			// vr_ppt_frames = 0;
 			G->vr_ppt_frames = 0.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_ppt_frames = vr_ppt_frames + 1;
 		G->vr_ppt_frames = G->vr_ppt_frames + 1.0f;
@@ -2023,7 +2040,7 @@ s298694:
 		// VR_PPT_To(1, 0);
 		qc::VR_PPT_To(1.0f, 0.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_ppt_s == 4)
 	if (G->vr_ppt_s == 4.0f)
@@ -2037,7 +2054,7 @@ s298694:
 			h = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(h < 4.0f)) goto s298806;
 				// VR_PPT_Hit(p, p.origin + v_up * 8 + v_right * (h % 2 ? 400 : -400), 30);
 				v0 = E(p)->origin + (G->v_up * 8.0f);
@@ -2078,7 +2095,7 @@ s298806:
 		F(OFS_RETURN) = qbi::rint(108.0f);
 		qc::VR_PPT_To(1.0f, F(OFS_RETURN));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_ppt_s == 6)
 	if (G->vr_ppt_s == 6.0f)
@@ -2124,7 +2141,7 @@ s298806:
 		// VR_PPT_To(1, 3);
 		qc::VR_PPT_To(1.0f, 3.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_ppt_s == 1)
 	if (G->vr_ppt_s == 1.0f)
@@ -2134,7 +2151,7 @@ s298806:
 		// VR_PPT_To(2, 4);
 		qc::VR_PPT_To(2.0f, 4.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_ppt_s == 2)
 	if (G->vr_ppt_s == 2.0f)
@@ -2168,13 +2185,13 @@ s298806:
 		// };
 	}
 s298889:
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates_test.qc:798
 void VR_PPT_Live (int p)
 {
-	QCPP_ENTERF(4215, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PPT_Live, 1);
 	glm::vec3 v0;
 	// if(vr_ppt_g0) { setorigin(vr_ppt_g0, [vr_ppt_at0_x, vr_ppt_at0_y, vr_ppt_g0.origin_z]); }
 	if (G->vr_ppt_g0)
@@ -2206,7 +2223,7 @@ void VR_PPT_Live (int p)
 		// vr_ppt_wait = vr_ppt_wait - 1;
 		G->vr_ppt_wait = G->vr_ppt_wait - 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_ppt_s == 0)
 	if (G->vr_ppt_s == 0.0f)
@@ -2228,7 +2245,7 @@ void VR_PPT_Live (int p)
 		// VR_PPT_To(1, 72);
 		qc::VR_PPT_To(1.0f, 72.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// localcmd("vr_agarmor_pop_sample\n");
 	QBUILTIN(qb::localcmd, QSTR(59604, "vr_agarmor_pop_sample\n"));
@@ -2247,13 +2264,13 @@ void VR_PPT_Live (int p)
 		G->vr_ppt_on = 0.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_playerplates_test.qc:831
 void VR_PP_TestFrame ()
 {
-	QCPP_ENTERF(4216, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PP_TestFrame, 2);
 	float ask, ternary, ternary_77502, ternary_77503, mask, ternary_77505, begun, ternary_77507, told, t0;
 	int p, t1;
 	// float ask = cvar_hget(cvarh_vr_pp_test);
@@ -2292,9 +2309,9 @@ void VR_PP_TestFrame ()
 				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(59607, "pptest: god mode (%g) and the Pentagram (%g s) off for the t..."), ternary, F(OFS_RETURN)));
 			}
 			// p.flags = p.flags - vr_ppt_god;
-			QSETF(p, fld::flags, 299006, E(p)->flags - G->vr_ppt_god);
+			Ent (p).set (&qfields::flags, E(p)->flags - G->vr_ppt_god);
 			// p.invincible_finished = 0;
-			QSETF(p, fld::invincible_finished, 299008, 0.0f);
+			Ent (p).set (&qfields::invincible_finished, 0.0f);
 			// VR_PPT_To(0, 110);
 			qc::VR_PPT_To(0.0f, 110.0f);
 		}
@@ -2306,7 +2323,7 @@ void VR_PP_TestFrame ()
 			// VR_PPT_Crooked(p);
 			qc::VR_PPT_Crooked(p);
 			// p.vr_pp_type = 3;
-			QSETF(p, fld::vr_pp_type, 299020, 3.0f);
+			Ent (p).set (&qfields::vr_pp_type, 3.0f);
 			// vr_ppt_begun = VR_PPT_Client(p, 14);
 			G->vr_ppt_begun = qc::VR_PPT_Client(p, 14.0f);
 			// bprint(sprintf("ppsave: saving mask %g, armour %g\n", vr_ppt_mask, p.armorvalue));
@@ -2412,7 +2429,7 @@ void VR_PP_TestFrame ()
 	if ((!G->vr_ppt_on) || QCPP_ENOT(p))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_ppt_on == 1)
 	if (G->vr_ppt_on == 1.0f)
@@ -2420,7 +2437,7 @@ void VR_PP_TestFrame ()
 		// VR_PPT_Main(p);
 		qc::VR_PPT_Main(p);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_ppt_on == 14)
 	if (G->vr_ppt_on == 14.0f)
@@ -2428,7 +2445,7 @@ void VR_PP_TestFrame ()
 		// VR_PPT_Live(p);
 		qc::VR_PPT_Live(p);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_ppt_on == 10 || vr_ppt_on == 11 || vr_ppt_on == 12 || vr_ppt_on == 13 || vr_ppt_on == 15 || vr_ppt_on == 16 || vr_ppt_on == 17)
 	t0 = (G->vr_ppt_on == 10.0f) || (G->vr_ppt_on == 11.0f);
@@ -2441,7 +2458,7 @@ void VR_PP_TestFrame ()
 		// VR_PPT_Look(p);
 		qc::VR_PPT_Look(p);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_ppt_on == 8 || vr_ppt_on == 9)
 	if ((G->vr_ppt_on == 8.0f) || (G->vr_ppt_on == 9.0f))
@@ -2449,7 +2466,7 @@ void VR_PP_TestFrame ()
 		// VR_PPT_Shots(p);
 		qc::VR_PPT_Shots(p);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_ppt_on == 21 || vr_ppt_on == 30)
 	if ((G->vr_ppt_on == 21.0f) || (G->vr_ppt_on == 30.0f))
@@ -2460,7 +2477,7 @@ void VR_PP_TestFrame ()
 			// vr_ppt_wait = vr_ppt_wait - 1;
 			G->vr_ppt_wait = G->vr_ppt_wait - 1.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float mask = vr_ppt_on == 21 ? vr_ppt_mask : cvar_hget(cvarh_scratch1);
 		if (G->vr_ppt_on == 21.0f)
@@ -2494,7 +2511,7 @@ void VR_PP_TestFrame ()
 		if (t0 && QF(t1))
 		{
 			// return; // (the client's not told yet)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_ppt_s == 0)
 		if (G->vr_ppt_s == 0.0f)
@@ -2502,7 +2519,7 @@ void VR_PP_TestFrame ()
 			// VR_PPT_To(1, 10);
 			qc::VR_PPT_To(1.0f, 10.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(p.vr_pp_mask == mask, sprintf("the very pieces kept (%g, was %g; armour %g)", p.vr_pp_mask, mask, p.armorvalue));
 		t0 = E(p)->vr_pp_mask == mask;
@@ -2544,7 +2561,6 @@ void VR_PP_TestFrame ()
 		G->vr_ppt_on = 0.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

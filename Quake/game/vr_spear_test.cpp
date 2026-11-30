@@ -11,6 +11,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -41,6 +42,14 @@ constexpr int setorigin = 3;
 constexpr int makevectors = 2;
 constexpr int dprint = 22;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_SP_Flags = 4263;
+constexpr int VR_SP_InHand = 4264;
+constexpr int VR_SP_Begin = 4265;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -49,17 +58,19 @@ namespace qc
 // vr_spear_test.qc:29
 float VR_SP_Flags ()
 {
-	QCPP_ENTERF(4263, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SP_Flags, 2);
 	// float() VR_SP_Flags = { return VR_ADMelee_Flags(VR_SWORDKIND_SPEAR); };
 	F(OFS_PARM0) = G->IID_HORN_OF_CONJURING_;
 	QCPP_CALL(305715, 1, qct::VR_ADMelee_Flags);
-	return QRET(F(OFS_RETURN));
+	return F(OFS_RETURN);
 }
 
 // vr_spear_test.qc:32
 float VR_SP_InHand (int p, float h)
 {
-	QCPP_ENTERF(4264, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SP_InHand, 9);
 	float t9 = F(85302); // (read before written on a path: the VM's slot)
 	float t4;
 	// return VRGetEntWeapon(p, h) == WID_SWORD && VR_ADMelee_Kind(VRGetEntWeaponFlags(p, h)) == VR_SWORDKIND_SPEAR;
@@ -69,13 +80,14 @@ float VR_SP_InHand (int p, float h)
 		F(OFS_RETURN) = qc::VR_ADMelee_Kind((E(p)->weaponflags * (h != G->cVR_OffHand)) + (E(p)->weaponflags2 * (h == G->cVR_OffHand)));
 		t9 = F(OFS_RETURN) == G->IID_HORN_OF_CONJURING_;
 	}
-	return QRET(t4 && t9);
+	return t4 && t9;
 }
 
 // vr_spear_test.qc:37
 void VR_SP_Begin ()
 {
-	QCPP_ENTERF(4265, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SP_Begin, 3);
 	float ternary;
 	bool t0;
 	// VR_Test_BeginFlags("embedspear", VR_TEST_LOUD);
@@ -104,7 +116,6 @@ void VR_SP_Begin ()
 	// VR_ET_To(0);
 	qc::VR_ET_To(0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_spear_test.qc:49

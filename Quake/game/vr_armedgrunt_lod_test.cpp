@@ -9,6 +9,7 @@
 #include "decls/vr_stealth.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -25,10 +26,7 @@ constexpr int enemy = 75;
 constexpr int flags = 76;
 constexpr int angles_y = 20;
 constexpr int classname = 28;
-constexpr int health = 48;
-constexpr int armorvalue = 82;
 constexpr int vr_aglodc_shots = 4263;
-constexpr int vr_aglodc_dead = 4264;
 } // namespace fld
 namespace qb
 {
@@ -45,6 +43,19 @@ constexpr int setorigin = 3;
 constexpr int vectoyaw = 12;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGLOD_Name = 21164;
+constexpr int VR_AGLOD_Grunt = 21165;
+constexpr int VR_AGLOD_State = 21166;
+constexpr int VR_AGLOD_Tally = 21167;
+constexpr int VR_AGLOD_PackEnd = 21170;
+constexpr int VR_AGLOD_PackAt = 21171;
+constexpr int VR_AGLOD_CensusFrame = 21173;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -210,35 +221,37 @@ void ArraySet_aglod_count (float indexs___, float value___)
 // vr_armedgrunt_lod_test.qc:25
 int VR_AGLOD_Name (float s)
 {
-	QCPP_ENTERF(21164, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGLOD_Name, 2);
 	// if(s == 0) { return "idle-unseen"; }
 	if (s == 0.0f)
 	{
-		return QRET(QSTR(73633, "idle-unseen"));
+		return QSTR(73633, "idle-unseen");
 	}
 	// if(s == 1) { return "idle-seen"; }
 	if (s == 1.0f)
 	{
-		return QRET(QSTR(73634, "idle-seen"));
+		return QSTR(73634, "idle-seen");
 	}
 	// if(s == 2) { return "alert"; }
 	if (s == 2.0f)
 	{
-		return QRET(QSTR(73635, "alert"));
+		return QSTR(73635, "alert");
 	}
 	// if(s == 3) { return "fighting"; }
 	if (s == 3.0f)
 	{
-		return QRET(QSTR(73636, "fighting"));
+		return QSTR(73636, "fighting");
 	}
 	// return "dead";
-	return QRET(QSTR(54776, "dead"));
+	return QSTR(54776, "dead");
 }
 
 // vr_armedgrunt_lod_test.qc:35
 int VR_AGLOD_Grunt (int e)
 {
-	QCPP_ENTERF(21165, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGLOD_Grunt, 3);
 	float t0, t1;
 	int o;
 	// if(e.vr_ag && (e.flags & FL_MONSTER))
@@ -251,7 +264,7 @@ int VR_AGLOD_Grunt (int e)
 	if (t0 && t1)
 	{
 		// return e;
-		return QRET(e);
+		return e;
 	}
 	// entity o = e.owner;
 	o = E(e)->owner;
@@ -259,23 +272,24 @@ int VR_AGLOD_Grunt (int e)
 	if ((QF(o) && E(o)->vr_ag) && (float)((int)E(o)->flags & (int)G->FL_MONSTER_))
 	{
 		// return o;
-		return QRET(o);
+		return o;
 	}
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // vr_armedgrunt_lod_test.qc:49
 float VR_AGLOD_State (int g_)
 {
-	QCPP_ENTERF(21166, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGLOD_State, 3);
 	float sees, ternary, ternary_77503, t0;
 	int keep;
 	// if(g.health <= 0)
 	if (E(g_)->health <= 0.0f)
 	{
 		// return 4;
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(g.enemy)
 	if (E(g_)->enemy)
@@ -292,10 +306,10 @@ float VR_AGLOD_State (int g_)
 		if (sees != 0.0f)
 		{
 			ternary = 3.0f;
-			return QRET(ternary);
+			return ternary;
 		}
 		ternary = 2.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	// return unseenfar(g, cvar_hget(cvarh_vr_agrunt_pose_lod_near)) ? 0 : 1;
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_pose_lod_near);
@@ -303,16 +317,17 @@ float VR_AGLOD_State (int g_)
 	if (QI(t0))
 	{
 		ternary_77503 = 0.0f;
-		return QRET(ternary_77503);
+		return ternary_77503;
 	}
 	ternary_77503 = 1.0f;
-	return QRET(ternary_77503);
+	return ternary_77503;
 }
 
 // vr_armedgrunt_lod_test.qc:67
 void VR_AGLOD_Tally ()
 {
-	QCPP_ENTERF(21167, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGLOD_Tally, 2);
 	float c, s, t0;
 	int e, g_;
 	// entity e = nextent(world);
@@ -320,7 +335,7 @@ void VR_AGLOD_Tally ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// float c = thinkcost(e, TRUE);
 		c = QBUILTINF(qb::thinkcost, e, G->TRUE_);
@@ -353,7 +368,6 @@ void VR_AGLOD_Tally ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_lod_test.qc:91
@@ -881,11 +895,12 @@ void VR_AGLOD_WakeFrame ()
 // vr_armedgrunt_lod_test.qc:346
 void VR_AGLOD_PackEnd ()
 {
-	QCPP_ENTERF(21170, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGLOD_PackEnd, 7);
 	float t0;
 	// vr_agt_player.flags = vr_agt_player.flags - (vr_agt_player.flags & FL_NOTARGET);
 	t0 = E(G->vr_agt_player)->flags - (float)((int)E(G->vr_agt_player)->flags & (int)G->VR_HANDGUARD_MAIN_);
-	QSETF(G->vr_agt_player, fld::flags, 735753, t0);
+	Ent (G->vr_agt_player).set (&qfields::flags, t0);
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
 	// aglod_step = 0;
@@ -893,13 +908,13 @@ void VR_AGLOD_PackEnd ()
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_lod_test.qc:355
 glm::vec3 VR_AGLOD_PackAt (float ang)
 {
-	QCPP_ENTERF(21171, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGLOD_PackAt, 2);
 	float t1;
 	glm::vec3 at;
 	// makevectors('0 1 0' * (vectoyaw(aglod_fw) - ang));
@@ -910,7 +925,7 @@ glm::vec3 VR_AGLOD_PackAt (float ang)
 	// at_z = vr_agt_grunt.origin_z;
 	at.z = E(G->vr_agt_grunt)->origin.z;
 	// return at;
-	return QRET(at);
+	return at;
 }
 
 // vr_armedgrunt_lod_test.qc:363
@@ -1112,7 +1127,8 @@ void VR_AGLOD_PackFrame ()
 // vr_armedgrunt_lod_test.qc:466
 void VR_AGLOD_CensusFrame ()
 {
-	QCPP_ENTERF(21173, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGLOD_CensusFrame, 4);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float want, h, n, hunting, dmin, t0;
 	int p, e, head;
@@ -1135,15 +1151,15 @@ void VR_AGLOD_CensusFrame ()
 		G->aglodc_skips0 = G->vr_aglod_skips;
 		// p.flags = p.flags - (p.flags & FL_GODMODE);
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-		QSETF(p, fld::flags, 735964, t0);
+		Ent (p).set (&qfields::flags, t0);
 		// p.health = 100000;
-		QSETF(p, fld::health, 735966, 100000.0f);
+		Ent (p).set (&qfields::health, 100000.0f);
 		// p.armorvalue = 0;
-		QSETF(p, fld::armorvalue, 735968, 0.0f);
+		Ent (p).set (&qfields::armorvalue, 0.0f);
 		// aglodc_hp = p.health;
 		G->aglodc_hp = E(p)->health;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// aglodc_frames = aglodc_frames + 1;
 	G->aglodc_frames = G->aglodc_frames + 1.0f;
@@ -1160,7 +1176,7 @@ void VR_AGLOD_CensusFrame ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.flags & FL_MONSTER)
 		if ((float)((int)E(e)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -1183,7 +1199,7 @@ void VR_AGLOD_CensusFrame ()
 			if (t0 && t1)
 			{
 				// e.vr_aglodc_dead = 1;
-				QSETF(e, fld::vr_aglodc_dead, 736004, 1.0f);
+				Ent (e).set (&qfields::vr_aglodc_dead, 1.0f);
 				// aglodc_kills = aglodc_kills + 1;
 				G->aglodc_kills = G->aglodc_kills + 1.0f;
 			}
@@ -1198,7 +1214,7 @@ void VR_AGLOD_CensusFrame ()
 	if (G->aglodc_frames < want)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float h = p.health * 19;
 	h = E(p)->health * 19.0f;
@@ -1213,7 +1229,7 @@ void VR_AGLOD_CensusFrame ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.flags & FL_MONSTER)
 		if ((float)((int)E(e)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -1252,7 +1268,6 @@ void VR_AGLOD_CensusFrame ()
 	// cvar_set("vr_agrunt_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

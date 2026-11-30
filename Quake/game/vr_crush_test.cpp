@@ -7,6 +7,7 @@
 #include "decls/combat.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -18,9 +19,6 @@ namespace g
 namespace fld
 {
 constexpr int targetname = 91;
-constexpr int velocity = 16;
-constexpr int think = 44;
-constexpr int nextthink = 46;
 constexpr int classname = 28;
 } // namespace fld
 namespace qb
@@ -35,6 +33,31 @@ constexpr int remove = 14;
 constexpr int cvar_set = 49;
 constexpr int isragdoll = 149;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_CST_Mover = 20878;
+constexpr int VR_CST_Put = 20879;
+constexpr int VR_CST_Move = 20880;
+constexpr int VR_CST_Park = 20881;
+constexpr int VR_CST_ParkAll = 20882;
+constexpr int VR_CST_Name = 20883;
+constexpr int VR_CST_Spot = 20884;
+constexpr int VR_CST_InBox = 20885;
+constexpr int VR_CST_Clear = 20886;
+constexpr int VR_CST_Across = 20887;
+constexpr int VR_CST_Forearm = 20888;
+constexpr int VR_CST_Finish = 20889;
+constexpr int VR_CST_Next = 20890;
+constexpr int VR_CST_Spawn = 20891;
+constexpr int VR_CST_Begin = 20892;
+constexpr int VR_CST_Again = 20893;
+constexpr int VR_CST_Doors = 20894;
+constexpr int VR_CST_Judge = 20895;
+constexpr int VR_CrushTest_Frame = 20896;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -43,36 +66,38 @@ namespace qc
 // vr_crush_test.qc:31
 int VR_CST_Mover (int xName)
 {
-	QCPP_ENTERF(20878, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Mover, 4);
 	// return find(world, targetname, xName);
-	return QRET(QBUILTINI(qb::find, G->world, fld::targetname, xName));
+	return QBUILTINI(qb::find, G->world, fld::targetname, xName);
 }
 
 // vr_crush_test.qc:37
 void VR_CST_Put (int m, glm::vec3 xAt)
 {
-	QCPP_ENTERF(20879, 15);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Put, 15);
 	glm::vec3 c;
 	// vector c = (m.mins + m.maxs) * 0.5;
 	c = (E(m)->mins + E(m)->maxs) * 0.5f;
 	// c_z = m.mins_z;
 	c.z = E(m)->mins.z;
 	// m.velocity = '0 0 0';
-	QSETV3(m, fld::velocity, 707210, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// m.think = SUB_Null;
-	QSETI(m, fld::think, 707212, G->SUB_Null);
+	Ent (m).set (&qfields::think, G->SUB_Null);
 	// m.nextthink = 0;
-	QSETF(m, fld::nextthink, 707214, 0.0f);
+	Ent (m).set (&qfields::nextthink, 0.0f);
 	// setorigin(m, xAt - c);
 	QBUILTIN(qb::setorigin, m, xAt - c);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crush_test.qc:48
 void VR_CST_Move (int m, glm::vec3 xTo)
 {
-	QCPP_ENTERF(20880, 11);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Move, 11);
 	int oldSelf;
 	glm::vec3 c;
 	// vector c = (m.mins + m.maxs) * 0.5;
@@ -88,29 +113,29 @@ void VR_CST_Move (int m, glm::vec3 xTo)
 	// self = oldSelf;
 	G->self = oldSelf;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crush_test.qc:58
 void VR_CST_Park (int m)
 {
-	QCPP_ENTERF(20881, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Park, 9);
 	// m.velocity = '0 0 0';
-	QSETV3(m, fld::velocity, 707234, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// m.think = SUB_Null;
-	QSETI(m, fld::think, 707236, G->SUB_Null);
+	Ent (m).set (&qfields::think, G->SUB_Null);
 	// m.nextthink = 0;
-	QSETF(m, fld::nextthink, 707238, 0.0f);
+	Ent (m).set (&qfields::nextthink, 0.0f);
 	// setorigin(m, '0 0 0');
 	QBUILTIN(qb::setorigin, m, glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crush_test.qc:66
 void VR_CST_ParkAll ()
 {
-	QCPP_ENTERF(20882, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_ParkAll, 2);
 	// VR_CST_Park(VR_CST_Mover("crush_small"));
 	I(OFS_PARM0) = QSTR(72669, "crush_small");
 	QCPP_CALL(707245, 1, qct::VR_CST_Mover);
@@ -137,54 +162,55 @@ void VR_CST_ParkAll ()
 	F(OFS_PARM0) = F(OFS_RETURN);
 	QCPP_CALL(707263, 1, qct::VR_CST_Park);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crush_test.qc:75
 int VR_CST_Name (float xCase)
 {
-	QCPP_ENTERF(20883, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Name, 2);
 	// if(xCase == 1) { return "arm"; }
 	if (xCase == 1.0f)
 	{
-		return QRET(QSTR(72674, "arm"));
+		return QSTR(72674, "arm");
 	}
 	// if(xCase == 2) { return "head"; }
 	if (xCase == 2.0f)
 	{
-		return QRET(QSTR(57789, "head"));
+		return QSTR(57789, "head");
 	}
 	// if(xCase == 3) { return "whole body"; }
 	if (xCase == 3.0f)
 	{
-		return QRET(QSTR(72675, "whole body"));
+		return QSTR(72675, "whole body");
 	}
 	// if(xCase == 4) { return "near miss"; }
 	if (xCase == 4.0f)
 	{
-		return QRET(QSTR(72676, "near miss"));
+		return QSTR(72676, "near miss");
 	}
 	// if(xCase == 5) { return "lift"; }
 	if (xCase == 5.0f)
 	{
-		return QRET(QSTR(72677, "lift"));
+		return QSTR(72677, "lift");
 	}
 	// return "double door";
-	return QRET(QSTR(72678, "double door"));
+	return QSTR(72678, "double door");
 }
 
 // vr_crush_test.qc:86
 glm::vec3 VR_CST_Spot (float xCase)
 {
-	QCPP_ENTERF(20884, 5);
+	const FnFrame frame (fnum::VR_CST_Spot, 5);
 	// return '1 0 0' * (-640 + 256 * (xCase - 1));
-	return QRET(glm::vec3(1.0f, 0.0f, 0.0f) * (-640.0f + (256.0f * (xCase - 1.0f))));
+	return glm::vec3(1.0f, 0.0f, 0.0f) * (-640.0f + (256.0f * (xCase - 1.0f)));
 }
 
 // vr_crush_test.qc:96
 float VR_CST_InBox (glm::vec3 xAt, glm::vec3 xLo, glm::vec3 xHi)
 {
-	QCPP_ENTERF(20885, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_InBox, 3);
 	float t1 = F(87690); // (read before written on a path: the VM's slot)
 	float t0;
 	// return (xAt_x >= xLo_x - VR_CST_GIRTH) && (xAt_x <= xHi_x + VR_CST_GIRTH) && (xAt_y >= xLo_y - VR_CST_GIRTH) &&
@@ -204,20 +230,21 @@ float VR_CST_InBox (glm::vec3 xAt, glm::vec3 xLo, glm::vec3 xHi)
 		// (xAt_y <= xHi_y + VR_CST_GIRTH);
 		t1 = xAt.y <= (xHi.y + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
-	return QRET(t0 && t1);
+	return t0 && t1;
 }
 
 // vr_crush_test.qc:102
 float VR_CST_Clear (int g_, glm::vec3 xLo, glm::vec3 xHi, float xAllowed)
 {
-	QCPP_ENTERF(20886, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Clear, 1);
 	float b, t0;
 	bool t1;
 	// for(float b = 0; b < 20; b++)
 	b = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(b < 20.0f)) break;
 		// if(xAllowed & VR_Limb_Bit(b))
 		t0 = (float)((int)xAllowed & (int)qc::VR_Limb_Bit(b));
@@ -239,20 +266,21 @@ float VR_CST_Clear (int g_, glm::vec3 xLo, glm::vec3 xHi, float xAllowed)
 				// VR_Test_Print(sprintf("crushtest: part %g lies under the doors\n", b));
 				qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(72680, "crushtest: part %g lies under the doors\n"), b)));
 				// return FALSE;
-				return QRET(0.0f);
+				return 0.0f;
 			}
 			// }
 		}
 		b = b + 1.0f;
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_crush_test.qc:122
 glm::vec3 VR_CST_Across (int g_, float j)
 {
-	QCPP_ENTERF(20887, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Across, 6);
 	float t0;
 	glm::vec3 along, ternary, v0;
 	// vector along = ragdollpoint(g, j + 1, '0 0 0', 2) - ragdollpoint(g, j, '0 0 0', 2);
@@ -265,23 +293,24 @@ glm::vec3 VR_CST_Across (int g_, float j)
 	if (QI(t0))
 	{
 		ternary = glm::vec3(1.0f, 0.0f, 0.0f);
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = glm::vec3(0.0f, 1.0f, 0.0f);
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_crush_test.qc:130
 float VR_CST_Forearm (int g_)
 {
-	QCPP_ENTERF(20888, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Forearm, 1);
 	float j, t0;
 	glm::vec3 at, half, side, v0, v1;
 	// for(float j = 7; j <= 11; j = j + 4)
 	j = 7.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(j <= 11.0f)) break;
 		// if(ragdolllimbs(g, 5, j) != j - 1)
 		QBUILTIN(qb::ragdolllimbs, g_, 5.0f, j);
@@ -316,20 +345,21 @@ float VR_CST_Forearm (int g_)
 			if (QI(t0))
 			{
 				// return j;
-				return QRET(j);
+				return j;
 			}
 			// }
 		}
 		j = j + 4.0f;
 	}
 	// return -1;
-	return QRET(-1.0f);
+	return -1.0f;
 }
 
 // vr_crush_test.qc:154
 void VR_CST_Finish ()
 {
-	QCPP_ENTERF(20889, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Finish, 1);
 	// VR_CST_ParkAll();
 	QCPP_CALL(707422, 0, qct::VR_CST_ParkAll);
 	// vr_cst_state = 0;
@@ -337,13 +367,13 @@ void VR_CST_Finish ()
 	// VR_Test_Verdict();
 	QCPP_CALL(707424, 0, qct::VR_Test_Verdict);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crush_test.qc:164
 void VR_CST_Next ()
 {
-	QCPP_ENTERF(20890, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Next, 3);
 	// vr_cst_case = vr_cst_case + 1;
 	G->vr_cst_case = G->vr_cst_case + 1.0f;
 	// if(vr_cst_case > vr_cst_last)
@@ -352,20 +382,20 @@ void VR_CST_Next ()
 		// VR_CST_Finish();
 		qc::VR_CST_Finish();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_cst_tries = 0;
 	G->vr_cst_tries = 0.0f;
 	// VR_CST_Spawn(FALSE);
 	qc::VR_CST_Spawn(G->cVR_OffHand);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crush_test.qc:176
 void VR_CST_Spawn (float xAgain)
 {
-	QCPP_ENTERF(20891, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Spawn, 3);
 	int p;
 	glm::vec3 spot;
 	// if(xAgain && vr_cst_g)
@@ -409,13 +439,13 @@ void VR_CST_Spawn (float xAgain)
 		qc::VR_CST_Next();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crush_test.qc:202
 void VR_CST_Begin (int, float xFirst, float xLast)
 {
-	QCPP_ENTERF(20892, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Begin, 2);
 	// VR_Test_Begin("crushtest");
 	qc::VR_Test_Begin(QSTR(72682, "crushtest"));
 	// if(!VR_CST_Mover("crush_small") || !VR_CST_Mover("crush_lift"))
@@ -426,7 +456,7 @@ void VR_CST_Begin (int, float xFirst, float xLast)
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_cst_case = xFirst - 1;
 	G->vr_cst_case = xFirst - 1.0f;
@@ -435,13 +465,13 @@ void VR_CST_Begin (int, float xFirst, float xLast)
 	// VR_CST_Next();
 	qc::VR_CST_Next();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crush_test.qc:217
 void VR_CST_Again ()
 {
-	QCPP_ENTERF(20893, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Again, 2);
 	// VR_Test_Print(sprintf("crushtest: %s: grunt %g lies with the piece too near the rest of it: another\n", VR_CST_Name(vr_cst_case),
 	I(OFS_RETURN) = qc::VR_CST_Name(G->vr_cst_case);
 	// vr_cst_tries));
@@ -456,18 +486,18 @@ void VR_CST_Again ()
 		// VR_CST_Next();
 		qc::VR_CST_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_CST_Spawn(TRUE);
 	qc::VR_CST_Spawn(G->TRUE_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crush_test.qc:231
 void VR_CST_Doors ()
 {
-	QCPP_ENTERF(20894, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Doors, 4);
 	float t0;
 	int g_, s, a, b, h, w;
 	glm::vec3 at, side, base, out, lo, v0;
@@ -494,7 +524,7 @@ void VR_CST_Doors ()
 			// VR_CST_Again();
 			qc::VR_CST_Again();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_cst_arm = ragdolllimbs(g, 4, vr_cst_joint - 1); // (the whole arm from its shoulder, before the cut)
 		G->vr_cst_arm = QBUILTINF(qb::ragdolllimbs, g_, 4.0f, G->vr_cst_joint - 1.0f);
@@ -561,7 +591,7 @@ void VR_CST_Doors ()
 			// VR_CST_Again();
 			qc::VR_CST_Again();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// entity h = VR_CST_Mover("crush_small");
 		h = qc::VR_CST_Mover(QSTR(72669, "crush_small"));
@@ -607,13 +637,13 @@ void VR_CST_Doors ()
 	// vr_cst_frames = 0;
 	G->vr_cst_frames = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crush_test.qc:310
 void VR_CST_Judge ()
 {
-	QCPP_ENTERF(20895, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CST_Judge, 3);
 	float cut, gibbed, calls, arm, t0, t1;
 	int g_, n;
 	// entity g = vr_cst_g;
@@ -692,13 +722,13 @@ void VR_CST_Judge ()
 	// VR_CST_Next();
 	qc::VR_CST_Next();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_crush_test.qc:349
 void VR_CrushTest_Frame ()
 {
-	QCPP_ENTERF(20896, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CrushTest_Frame, 4);
 	float t2 = F(87690); // (read before written on a path: the VM's slot)
 	float t3 = F(87691); // (read before written on a path: the VM's slot)
 	float req, ternary, moving, ternary_77510, t1;
@@ -715,7 +745,7 @@ void VR_CrushTest_Frame ()
 		if ((!req) || QCPP_ENOT(p))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cvar_set("vr_crush_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51795, "vr_crush_test"), QSTR(53525, "0"));
@@ -725,7 +755,7 @@ void VR_CrushTest_Frame ()
 			// VR_CST_Begin(p, 1, 6);
 			qc::VR_CST_Begin(p, 1.0f, 6.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if(req >= 2 && req <= 7)
 		if ((req >= 2.0f) && (req <= 7.0f))
@@ -734,7 +764,7 @@ void VR_CrushTest_Frame ()
 			qc::VR_CST_Begin(p, req - 1.0f, req - 1.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_cst_frames = vr_cst_frames + 1;
 	G->vr_cst_frames = G->vr_cst_frames + 1.0f;
@@ -748,7 +778,7 @@ void VR_CrushTest_Frame ()
 		// VR_CST_Next();
 		qc::VR_CST_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_cst_state == 1)
 	if (G->vr_cst_state == 1.0f)
@@ -757,7 +787,7 @@ void VR_CrushTest_Frame ()
 		if (G->vr_cst_frames < 10.0f)
 		{
 			// return; // (its spawn done: its health set as it starts)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vector spot = VR_CST_Spot(vr_cst_case) + '0 0 24'; // (put back on its spot: it may have stepped off; the lift's: on it)
 		spot = qc::VR_CST_Spot(G->vr_cst_case) + glm::vec3(0.0f, 0.0f, 24.0f);
@@ -768,7 +798,7 @@ void VR_CrushTest_Frame ()
 			spot.z = spot.z + 16.0f;
 		}
 		// vr_cst_g.velocity = '0 0 0';
-		QSETV3(G->vr_cst_g, fld::velocity, 707883, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (G->vr_cst_g).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// setorigin(vr_cst_g, spot);
 		QBUILTIN(qb::setorigin, G->vr_cst_g, spot);
 		// T_Damage(vr_cst_g, vr_cst_g, p, vr_cst_g.health + 1); // (no knock: it dies where it is put)
@@ -778,7 +808,7 @@ void VR_CrushTest_Frame ()
 		// vr_cst_frames = 0;
 		G->vr_cst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_cst_state == 2)
 	if (G->vr_cst_state == 2.0f)
@@ -806,7 +836,7 @@ void VR_CrushTest_Frame ()
 			qc::VR_CST_Doors();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_cst_state == 3)
 	if (G->vr_cst_state == 3.0f)
@@ -817,7 +847,7 @@ void VR_CrushTest_Frame ()
 		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(64033, "func_wall"));
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e) break;
 			// if(e.velocity != '0 0 0')
 			if (qvne(E(e)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
@@ -834,20 +864,20 @@ void VR_CrushTest_Frame ()
 			// VR_CST_Judge();
 			qc::VR_CST_Judge();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if((vr_cst_frames < 3) || moving)
 		if ((G->vr_cst_frames < 3.0f) || moving)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_cst_state = 4; // (then a while with the doors shut on it, or resting on the stopped lift)
 		G->vr_cst_state = 4.0f;
 		// vr_cst_frames = 0;
 		G->vr_cst_frames = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if((vr_cst_state == 4) && ((vr_crush_gibs != vr_cst_gibs0) || (vr_cst_frames >= ((vr_cst_case == 5) ? 36 : 12))))
 	t1 = G->vr_cst_state == 4.0f;
@@ -874,7 +904,6 @@ void VR_CrushTest_Frame ()
 		qc::VR_CST_Judge();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

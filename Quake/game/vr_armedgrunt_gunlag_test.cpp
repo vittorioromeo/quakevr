@@ -8,6 +8,7 @@
 #include "decls/vr_armedgrunt_play.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -21,7 +22,6 @@ namespace fld
 constexpr int flags = 76;
 constexpr int velocity = 16;
 constexpr int angles_y = 20;
-constexpr int weapon = 50;
 constexpr int classname = 28;
 constexpr int enemy = 75;
 constexpr int attack_finished = 475;
@@ -40,6 +40,16 @@ constexpr int sprintf = 65;
 constexpr int remove = 14;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGL_PhaseName = 21259;
+constexpr int VR_AGL_Way = 21260;
+constexpr int VR_AGL_Step = 21261;
+constexpr int VR_AGL_Spawn = 21262;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -48,84 +58,88 @@ namespace qc
 // vr_armedgrunt_gunlag_test.qc:34
 int VR_AGL_PhaseName (float xPhase)
 {
-	QCPP_ENTERF(21259, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGL_PhaseName, 2);
 	// if(xPhase == 0) { return "on the spot"; }
 	if (xPhase == 0.0f)
 	{
-		return QRET(QSTR(73879, "on the spot"));
+		return QSTR(73879, "on the spot");
 	}
 	// if(xPhase == 1) { return "forward"; }
 	if (xPhase == 1.0f)
 	{
-		return QRET(QSTR(73880, "forward"));
+		return QSTR(73880, "forward");
 	}
 	// if(xPhase == 2) { return "right"; }
 	if (xPhase == 2.0f)
 	{
-		return QRET(QSTR(60611, "right"));
+		return QSTR(60611, "right");
 	}
 	// if(xPhase == 3) { return "backwards"; }
 	if (xPhase == 3.0f)
 	{
-		return QRET(QSTR(73881, "backwards"));
+		return QSTR(73881, "backwards");
 	}
 	// return "left";
-	return QRET(QSTR(60612, "left"));
+	return QSTR(60612, "left");
 }
 
 // vr_armedgrunt_gunlag_test.qc:43
 glm::vec3 VR_AGL_Way (float xPhase)
 {
-	QCPP_ENTERF(21260, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGL_Way, 2);
 	// if(xPhase == 1) { return vr_agl_fw; }
 	if (xPhase == 1.0f)
 	{
-		return QRET(G->vr_agl_fw);
+		return G->vr_agl_fw;
 	}
 	// if(xPhase == 2) { return vr_agl_right; }
 	if (xPhase == 2.0f)
 	{
-		return QRET(G->vr_agl_right);
+		return G->vr_agl_right;
 	}
 	// if(xPhase == 3) { return -vr_agl_fw; }
 	if (xPhase == 3.0f)
 	{
-		return QRET(glm::vec3(0.0f, 0.0f, 0.0f) - G->vr_agl_fw);
+		return glm::vec3(0.0f, 0.0f, 0.0f) - G->vr_agl_fw;
 	}
 	// if(xPhase == 4) { return -vr_agl_right; }
 	if (xPhase == 4.0f)
 	{
-		return QRET(glm::vec3(0.0f, 0.0f, 0.0f) - G->vr_agl_right);
+		return glm::vec3(0.0f, 0.0f, 0.0f) - G->vr_agl_right;
 	}
 	// return '0 0 0';
-	return QRET(glm::vec3(0.0f, 0.0f, 0.0f));
+	return glm::vec3(0.0f, 0.0f, 0.0f);
 }
 
 // vr_armedgrunt_gunlag_test.qc:53
 void VR_AGL_Step ()
 {
-	QCPP_ENTERF(21261, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGL_Step, 4);
+	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// VR_AM_Anim(VR_AM_A_RUN, vr_agl_i, VR_AGL_Step);
 	qc::VR_AM_Anim(G->cVR_OffHand, G->vr_agl_i, G->VR_AGL_Step);
 	// vr_agl_i = (vr_agl_i + 1) % 8;
 	G->vr_agl_i = qc::mod(G->vr_agl_i + 1.0f, 8.0f);
 	// setorigin(self, self.origin + VR_AGL_Way(vr_agl_phase) * (VR_AGL_SPEED * 0.1));
-	v0 = E(G->self)->origin;
+	v0 = self->origin;
 	v1 = qc::VR_AGL_Way(G->vr_agl_phase) * 12.0f;
 	QBUILTIN(qb::setorigin, G->self, v0 + v1);
 	// self.flags = self.flags | FL_ONGROUND;
-	QSETF(G->self, fld::flags, 743182, (float)((int)E(G->self)->flags | (int)G->FL_ONGROUND_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_ONGROUND_));
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 743184, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_gunlag_test.qc:62
 void VR_AGL_Spawn ()
 {
-	QCPP_ENTERF(21262, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGL_Spawn, 4);
 	int p, oldself;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player;
@@ -153,7 +167,7 @@ void VR_AGL_Spawn ()
 	QBUILTIN(qb::vectoyaw, G->vr_agl_fw);
 	QSETF(G->self, fld::angles_y, 743207, F(OFS_RETURN));
 	// self.weapon = WID_NAILPISTOL;
-	QSETF(G->self, fld::weapon, 743209, 29.0f);
+	game::self ().set (&qfields::weapon, 29.0f);
 	// VR_AM_Spawn(vr_agl_kind);
 	qc::VR_AM_Spawn(G->vr_agl_kind);
 	// vr_agt_grunt = self;
@@ -165,7 +179,6 @@ void VR_AGL_Spawn ()
 	// vr_agl_t0 = time;
 	G->vr_agl_t0 = G->time;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_armedgrunt_gunlag_test.qc:85

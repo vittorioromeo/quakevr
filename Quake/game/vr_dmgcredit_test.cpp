@@ -10,6 +10,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,28 +21,8 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int health = 48;
 constexpr int classname = 28;
-constexpr int solid = 9;
-constexpr int movetype = 8;
-constexpr int takedamage = 59;
-constexpr int th_pain = 467;
-constexpr int th_die = 468;
-constexpr int flags = 76;
-constexpr int items = 58;
-constexpr int ammo_cells = 57;
-constexpr int ammo_rockets = 56;
-constexpr int ammo_nails = 55;
-constexpr int ammo_shells = 54;
-constexpr int ammo_plasma = 2789;
-constexpr int ammo_multi_rockets = 2788;
-constexpr int ammo_lava_nails = 2787;
 constexpr int attack_finished = 475;
-constexpr int button0 = 65;
-constexpr int nextthink = 46;
-constexpr int velocity = 16;
-constexpr int damage_weapon = 729;
-constexpr int think = 44;
 } // namespace fld
 namespace qb
 {
@@ -60,6 +41,26 @@ constexpr int ftos = 23;
 constexpr int cvar_set = 49;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_DCTest_Wid = 19792;
+constexpr int VR_DCTest_Flags = 19793;
+constexpr int VR_DCTest_Name = 19794;
+constexpr int VR_DCTest_Expect = 19795;
+constexpr int VR_DCTest_Last = 19796;
+constexpr int VR_DCTest_Available = 19797;
+constexpr int VR_DCTest_TargetPain = 19798;
+constexpr int VR_DCTest_TargetDie = 19799;
+constexpr int VR_DCTest_ClearShots = 19800;
+constexpr int VR_DCTest_Place = 19801;
+constexpr int VR_DCTest_Fire = 19802;
+constexpr int VR_DCTest_Hit = 19803;
+constexpr int VR_DCTest_Think = 19804;
+constexpr int VR_DCTest_Frame = 19805;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -68,248 +69,251 @@ namespace qc
 // vr_dmgcredit_test.qc:31
 float VR_DCTest_Wid (float i)
 {
-	QCPP_ENTERF(19792, 2);
+	const FnFrame frame (fnum::VR_DCTest_Wid, 2);
 	// if(i == 0)  { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(i == 1)  { return WID_SUPER_SHOTGUN; }
 	if (i == 1.0f)
 	{
-		return QRET(5.0f);
+		return 5.0f;
 	}
 	// if(i == 2)  { return WID_NAILGUN; }
 	if (i == 2.0f)
 	{
-		return QRET(6.0f);
+		return 6.0f;
 	}
 	// if(i == 3)  { return WID_SUPER_NAILGUN; }
 	if (i == 3.0f)
 	{
-		return QRET(7.0f);
+		return 7.0f;
 	}
 	// if(i == 4)  { return WID_GRENADE_LAUNCHER; }
 	if (i == 4.0f)
 	{
-		return QRET(8.0f);
+		return 8.0f;
 	}
 	// if(i == 5)  { return WID_ROCKET_LAUNCHER; }
 	if (i == 5.0f)
 	{
-		return QRET(10.0f);
+		return 10.0f;
 	}
 	// if(i == 6)  { return WID_LIGHTNING; }
 	if (i == 6.0f)
 	{
-		return QRET(11.0f);
+		return 11.0f;
 	}
 	// if(i == 7)  { return WID_LASER_CANNON; }
 	if (i == 7.0f)
 	{
-		return QRET(12.0f);
+		return 12.0f;
 	}
 	// if(i == 8)  { return WID_PROXIMITY_GUN; }
 	if (i == 8.0f)
 	{
-		return QRET(9.0f);
+		return 9.0f;
 	}
 	// if(i == 9)  { return WID_NAILGUN; }          // lava nails
 	if (i == 9.0f)
 	{
-		return QRET(6.0f);
+		return 6.0f;
 	}
 	// if(i == 10) { return WID_SUPER_NAILGUN; }    // lava super nails
 	if (i == 10.0f)
 	{
-		return QRET(7.0f);
+		return 7.0f;
 	}
 	// if(i == 11) { return WID_GRENADE_LAUNCHER; } // multi grenades
 	if (i == 11.0f)
 	{
-		return QRET(8.0f);
+		return 8.0f;
 	}
 	// if(i == 12) { return WID_ROCKET_LAUNCHER; }  // multi rockets
 	if (i == 12.0f)
 	{
-		return QRET(10.0f);
+		return 10.0f;
 	}
 	// if(i == 13) { return WID_LIGHTNING; }        // plasma
 	if (i == 13.0f)
 	{
-		return QRET(11.0f);
+		return 11.0f;
 	}
 	// if(i == 14) { return WID_GRUNTGUN; }
 	if (i == 14.0f)
 	{
-		return QRET(15.0f);
+		return 15.0f;
 	}
 	// if(i == 15) { return WID_ENFRIFLE; }
 	if (i == 15.0f)
 	{
-		return QRET(16.0f);
+		return 16.0f;
 	}
 	// if(i == 16) { return WID_ADROCKET; }
 	if (i == 16.0f)
 	{
-		return QRET(20.0f);
+		return 20.0f;
 	}
 	// if(i == 17) { return WID_ADGRENADE; }
 	if (i == 17.0f)
 	{
-		return QRET(21.0f);
+		return 21.0f;
 	}
 	// if(i == 18) { return WID_ADPLASMA; }
 	if (i == 18.0f)
 	{
-		return QRET(22.0f);
+		return 22.0f;
 	}
 	// if(i == 19) { return WID_ADDEFENDER; }
 	if (i == 19.0f)
 	{
-		return QRET(23.0f);
+		return 23.0f;
 	}
 	// if(i == 20) { return WID_AXE; }              // thrown
 	if (i == 20.0f)
 	{
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// return WID_LASER_CANNON;                     // thrown
-	return QRET(12.0f);
+	return 12.0f;
 }
 
 // vr_dmgcredit_test.qc:56
 float VR_DCTest_Flags (float i)
 {
-	QCPP_ENTERF(19793, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DCTest_Flags, 4);
 	float ternary;
 	// float(float i) VR_DCTest_Flags = { return (i >= 9 && i <= 13) ? QVR_WPNFLAG_USE_SECONDARY_AMMO : 0; };
 	if ((i >= 9.0f) && (i <= 13.0f))
 	{
 		ternary = G->TRUE_;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 0.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_dmgcredit_test.qc:59
 int VR_DCTest_Name (float i)
 {
-	QCPP_ENTERF(19794, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DCTest_Name, 2);
 	// if(i == 0)  { return "shotgun"; }
 	if (i == 0.0f)
 	{
-		return QRET(QSTR(58864, "shotgun"));
+		return QSTR(58864, "shotgun");
 	}
 	// if(i == 1)  { return "super shotgun"; }
 	if (i == 1.0f)
 	{
-		return QRET(QSTR(58865, "super shotgun"));
+		return QSTR(58865, "super shotgun");
 	}
 	// if(i == 2)  { return "nails"; }
 	if (i == 2.0f)
 	{
-		return QRET(QSTR(54057, "nails"));
+		return QSTR(54057, "nails");
 	}
 	// if(i == 3)  { return "super nails"; }
 	if (i == 3.0f)
 	{
-		return QRET(QSTR(58868, "super nails"));
+		return QSTR(58868, "super nails");
 	}
 	// if(i == 4)  { return "grenade"; }
 	if (i == 4.0f)
 	{
-		return QRET(QSTR(53559, "grenade"));
+		return QSTR(53559, "grenade");
 	}
 	// if(i == 5)  { return "rocket"; }
 	if (i == 5.0f)
 	{
-		return QRET(QSTR(53558, "rocket"));
+		return QSTR(53558, "rocket");
 	}
 	// if(i == 6)  { return "lightning"; }
 	if (i == 6.0f)
 	{
-		return QRET(QSTR(55236, "lightning"));
+		return QSTR(55236, "lightning");
 	}
 	// if(i == 7)  { return "laser cannon"; }
 	if (i == 7.0f)
 	{
-		return QRET(QSTR(71100, "laser cannon"));
+		return QSTR(71100, "laser cannon");
 	}
 	// if(i == 8)  { return "proximity grenade"; }
 	if (i == 8.0f)
 	{
-		return QRET(QSTR(54682, "proximity grenade"));
+		return QSTR(54682, "proximity grenade");
 	}
 	// if(i == 9)  { return "lava nails"; }
 	if (i == 9.0f)
 	{
-		return QRET(QSTR(54060, "lava nails"));
+		return QSTR(54060, "lava nails");
 	}
 	// if(i == 10) { return "lava super nails"; }
 	if (i == 10.0f)
 	{
-		return QRET(QSTR(71101, "lava super nails"));
+		return QSTR(71101, "lava super nails");
 	}
 	// if(i == 11) { return "multi grenades"; }
 	if (i == 11.0f)
 	{
-		return QRET(QSTR(71102, "multi grenades"));
+		return QSTR(71102, "multi grenades");
 	}
 	// if(i == 12) { return "multi rockets"; }
 	if (i == 12.0f)
 	{
-		return QRET(QSTR(54061, "multi rockets"));
+		return QSTR(54061, "multi rockets");
 	}
 	// if(i == 13) { return "plasma"; }
 	if (i == 13.0f)
 	{
-		return QRET(QSTR(53560, "plasma"));
+		return QSTR(53560, "plasma");
 	}
 	// if(i == 14) { return "grunt's shotgun"; }
 	if (i == 14.0f)
 	{
-		return QRET(QSTR(71103, "grunt's shotgun"));
+		return QSTR(71103, "grunt's shotgun");
 	}
 	// if(i == 15) { return "enforcer's rifle"; }
 	if (i == 15.0f)
 	{
-		return QRET(QSTR(58099, "enforcer's rifle"));
+		return QSTR(58099, "enforcer's rifle");
 	}
 	// if(i == 16) { return "AD rocket soldier's launcher"; }
 	if (i == 16.0f)
 	{
-		return QRET(QSTR(71104, "AD rocket soldier's launcher"));
+		return QSTR(71104, "AD rocket soldier's launcher");
 	}
 	// if(i == 17) { return "AD grenade soldier's launcher"; }
 	if (i == 17.0f)
 	{
-		return QRET(QSTR(71105, "AD grenade soldier's launcher"));
+		return QSTR(71105, "AD grenade soldier's launcher");
 	}
 	// if(i == 18) { return "AD plasma rifle"; }
 	if (i == 18.0f)
 	{
-		return QRET(QSTR(71106, "AD plasma rifle"));
+		return QSTR(71106, "AD plasma rifle");
 	}
 	// if(i == 19) { return "AD defender's shotgun"; }
 	if (i == 19.0f)
 	{
-		return QRET(QSTR(71107, "AD defender's shotgun"));
+		return QSTR(71107, "AD defender's shotgun");
 	}
 	// if(i == 20) { return "thrown axe"; }
 	if (i == 20.0f)
 	{
-		return QRET(QSTR(71108, "thrown axe"));
+		return QSTR(71108, "thrown axe");
 	}
 	// return "thrown laser cannon";
-	return QRET(QSTR(71109, "thrown laser cannon"));
+	return QSTR(71109, "thrown laser cannon");
 }
 
 // vr_dmgcredit_test.qc:85
 float VR_DCTest_Expect (float i)
 {
-	QCPP_ENTERF(19795, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DCTest_Expect, 2);
 	float wid;
 	bool t0;
 	// float wid = VR_DCTest_Wid(i);
@@ -317,68 +321,70 @@ float VR_DCTest_Expect (float i)
 	// if(wid == WID_SHOTGUN || wid == WID_GRUNTGUN)                         { return IT_SHOTGUN; }
 	if ((wid == 4.0f) || (wid == 15.0f))
 	{
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(wid == WID_SUPER_SHOTGUN || wid == WID_ADDEFENDER)                 { return IT_SUPER_SHOTGUN; }
 	if ((wid == 5.0f) || (wid == 23.0f))
 	{
-		return QRET(G->VR_ATT_DAGGER_);
+		return G->VR_ATT_DAGGER_;
 	}
 	// if(wid == WID_NAILGUN)                                                { return IT_NAILGUN; }
 	if (wid == 6.0f)
 	{
-		return QRET(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	// if(wid == WID_SUPER_NAILGUN)                                          { return IT_SUPER_NAILGUN; }
 	if (wid == 7.0f)
 	{
-		return QRET(G->FL_CLIENT_);
+		return G->FL_CLIENT_;
 	}
 	// if(wid == WID_GRENADE_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADGRENADE) { return IT_GRENADE_LAUNCHER; }
 	t0 = (wid == 8.0f) || (wid == 9.0f);
 	if (t0 || (wid == 21.0f))
 	{
-		return QRET(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		return G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
 	}
 	// if(wid == WID_ROCKET_LAUNCHER || wid == WID_ADROCKET)                 { return IT_ROCKET_LAUNCHER; }
 	if ((wid == 10.0f) || (wid == 20.0f))
 	{
-		return QRET(G->FL_MONSTER_);
+		return G->FL_MONSTER_;
 	}
 	// if(wid == WID_LIGHTNING || wid == WID_ADPLASMA)                       { return IT_LIGHTNING; }
 	if ((wid == 11.0f) || (wid == 22.0f))
 	{
-		return QRET(G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		return G->QVR_VRBITS0_OFFHAND_RELOADING_;
 	}
 	// if(wid == WID_LASER_CANNON || wid == WID_ENFRIFLE)                    { return IT_LASER_CANNON; }
 	if ((wid == 12.0f) || (wid == 16.0f))
 	{
-		return QRET(G->IT_LASER_CANNON_);
+		return G->IT_LASER_CANNON_;
 	}
 	// return IT_AXE;
-	return QRET(G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+	return G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
 }
 
 // vr_dmgcredit_test.qc:99
 float VR_DCTest_Last (float i)
 {
-	QCPP_ENTERF(19796, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DCTest_Last, 2);
 	float ternary;
 	// float(float i) VR_DCTest_Last = { return VR_DCTest_Expect(i) == IT_AXE ? IT_SHOTGUN : IT_AXE; };
 	F(OFS_RETURN) = qc::VR_DCTest_Expect(i);
 	if (F(OFS_RETURN) == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		ternary = G->TRUE_;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_dmgcredit_test.qc:103
 float VR_DCTest_Available (float i)
 {
-	QCPP_ENTERF(19797, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DCTest_Available, 1);
 	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
 	if (!QI(G->vr_pack_refreshed))
 	{
@@ -387,47 +393,48 @@ float VR_DCTest_Available (float i)
 	// if(i == 9 || i == 10) { return vr_have_lava; }
 	if ((i == 9.0f) || (i == 10.0f))
 	{
-		return QRET(G->vr_have_lava);
+		return G->vr_have_lava;
 	}
 	// if(i == 12) { return vr_have_multirockets; }
 	if (i == 12.0f)
 	{
-		return QRET(G->vr_have_multirockets);
+		return G->vr_have_multirockets;
 	}
 	// if(i == 13) { return vr_have_plasma; }
 	if (i == 13.0f)
 	{
-		return QRET(G->vr_have_plasma);
+		return G->vr_have_plasma;
 	}
 	// return VR_Pack_WeaponAvailable(VR_DCTest_Wid(i));
-	return QRET(qc::VR_Pack_WeaponAvailable(qc::VR_DCTest_Wid(i)));
+	return qc::VR_Pack_WeaponAvailable(qc::VR_DCTest_Wid(i));
 }
 
 // vr_dmgcredit_test.qc:112
 void VR_DCTest_TargetPain (int, float)
 {
-	QCPP_ENTERF(19798, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DCTest_TargetPain, 3);
 	// vr_dctest_hit = TRUE;
 	G->vr_dctest_hit = G->TRUE_;
 	// vr_dctest_by = damage_inflictor.classname;
 	G->vr_dctest_by = E(G->damage_inflictor)->classname;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_dmgcredit_test.qc:116
 void VR_DCTest_TargetDie ()
 {
-	QCPP_ENTERF(19799, 3);
+	const FnFrame frame (fnum::VR_DCTest_TargetDie, 3);
+	const Ent self = game::self ();
 	// void() VR_DCTest_TargetDie = { self.health = 100000; };
-	QSETF(G->self, fld::health, 644807, 100000.0f);
-	QCPP_LEAVE(); return;
+	self.set (&qfields::health, 100000.0f);
 }
 
 // vr_dmgcredit_test.qc:120
 void VR_DCTest_ClearShots (int p)
 {
-	QCPP_ENTERF(19800, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DCTest_ClearShots, 2);
 	float t2 = F(86981); // (read before written on a path: the VM's slot)
 	int e, n, t0, t1;
 	// entity e = nextent(world);
@@ -435,7 +442,7 @@ void VR_DCTest_ClearShots (int p)
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// entity n = nextent(e);
 		n = QBUILTINI(qb::nextent, e);
@@ -488,13 +495,14 @@ void VR_DCTest_ClearShots (int p)
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_dmgcredit_test.qc:137
 void VR_DCTest_Place (float xDist, float xItems)
 {
-	QCPP_ENTERF(19801, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DCTest_Place, 3);
+	const Ent self = game::self ();
 	int t;
 	glm::vec3 from, dir, v3;
 	// entity t = vr_dctest_target;
@@ -505,17 +513,17 @@ void VR_DCTest_Place (float xDist, float xItems)
 		// t = spawn();
 		t = QBUILTINI(qb::spawn);
 		// t.classname = "vr_dmgcredit_target";
-		QSETI(t, fld::classname, 644861, QSTR(71110, "vr_dmgcredit_target"));
+		Ent (t).set (&qfields::classname, QSTR(71110, "vr_dmgcredit_target"));
 		// t.solid = SOLID_SLIDEBOX;
-		QSETF(t, fld::solid, 644863, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		Ent (t).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// t.movetype = MOVETYPE_NONE;
-		QSETF(t, fld::movetype, 644865, 0.0f);
+		Ent (t).set (&qfields::movetype, 0.0f);
 		// t.takedamage = DAMAGE_AIM;
-		QSETF(t, fld::takedamage, 644867, G->VR_ATT_DAGGER_);
+		Ent (t).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 		// t.th_pain = VR_DCTest_TargetPain;
-		QSETI(t, fld::th_pain, 644869, G->VR_DCTest_TargetPain);
+		Ent (t).set (&qfields::th_pain, G->VR_DCTest_TargetPain);
 		// t.th_die = VR_DCTest_TargetDie;
-		QSETI(t, fld::th_die, 644871, G->VR_DCTest_TargetDie);
+		Ent (t).set (&qfields::th_die, G->VR_DCTest_TargetDie);
 		// setmodel(t, "progs/player.mdl");
 		QBUILTIN(qb::setmodel, t, QSTR(55482, "progs/player.mdl"));
 		// setsize(t, '-16 -16 -24', '16 16 32');
@@ -524,13 +532,13 @@ void VR_DCTest_Place (float xDist, float xItems)
 		G->vr_dctest_target = t;
 	}
 	// t.health = 100000;
-	QSETF(t, fld::health, 644881, 100000.0f);
+	Ent (t).set (&qfields::health, 100000.0f);
 	// t.flags = FL_SPECIFICDAMAGE; // (not a monster: the monsters' hooks would want its AI)
-	QSETF(t, fld::flags, 644883, G->QVR_VRBITS0_HANDSTRACKED_);
+	Ent (t).set (&qfields::flags, G->QVR_VRBITS0_HANDSTRACKED_);
 	// t.items = xItems;
-	QSETF(t, fld::items, 644885, xItems);
+	Ent (t).set (&qfields::items, xItems);
 	// vector from = VRGetMuzzlePos(cVR_MainHand);
-	from = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
+	from = (self->muzzlepos * 1.0f) + (self->offmuzzlepos * 0.0f);
 	// vector dir = VRGetWeaponFireRotFwd(cVR_MainHand);
 	dir = qc::VRGetWeaponFireRotFwd(G->TRUE_);
 	// traceline(from, from + dir * (xDist + 40), TRUE, self); // (no monsters; short of the wall or floor it points at)
@@ -539,13 +547,13 @@ void VR_DCTest_Place (float xDist, float xItems)
 	v3 = dir * qbi::max_(48.0f, ((xDist + 40.0f) * G->trace_fraction) - 40.0f);
 	QBUILTIN(qb::setorigin, t, (from + v3) - glm::vec3(0.0f, 0.0f, 4.0f));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_dmgcredit_test.qc:163
 void VR_DCTest_Fire (float i)
 {
-	QCPP_ENTERF(19802, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DCTest_Fire, 3);
 	float h, wid, trigger, t0;
 	glm::vec3 dir, v3, v4, v5;
 	// float h = cVR_MainHand;
@@ -570,7 +578,7 @@ void VR_DCTest_Fire (float i)
 		F(54605) = F(OFS_RETURN);
 		QCALL(qc::CreateThrownWeapon, G->self, wid, 0.0f, t0, v4, v5, v3, glm::vec3(0.0f, 0.0f, 0.0f));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(VR_IsADGun(wid)) { VR_ADGun_Ensure(wid); }
 	t0 = qc::VR_IsADGun(wid) != 0.0f;
@@ -586,14 +594,14 @@ void VR_DCTest_Fire (float i)
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(wid);
 	qc::VRGiveEntWeapon(G->self, h, wid, t0, F(OFS_RETURN));
 	// self.ammo_shells = self.ammo_nails = self.ammo_rockets = self.ammo_cells = 100;
-	QSETF(G->self, fld::ammo_cells, 644976, 100.0f);
-	QSETF(G->self, fld::ammo_rockets, 644978, 100.0f);
-	QSETF(G->self, fld::ammo_nails, 644980, 100.0f);
-	QSETF(G->self, fld::ammo_shells, 644982, 100.0f);
+	game::self ().set (&qfields::ammo_cells, 100.0f);
+	game::self ().set (&qfields::ammo_rockets, 100.0f);
+	game::self ().set (&qfields::ammo_nails, 100.0f);
+	game::self ().set (&qfields::ammo_shells, 100.0f);
 	// self.ammo_lava_nails = self.ammo_multi_rockets = self.ammo_plasma = 100;
-	QSETF(G->self, fld::ammo_plasma, 644984, 100.0f);
-	QSETF(G->self, fld::ammo_multi_rockets, 644986, 100.0f);
-	QSETF(G->self, fld::ammo_lava_nails, 644988, 100.0f);
+	game::self ().set (&qfields::ammo_plasma, 100.0f);
+	game::self ().set (&qfields::ammo_multi_rockets, 100.0f);
+	game::self ().set (&qfields::ammo_lava_nails, 100.0f);
 	// W_SetCurrentAmmoFor(h);
 	qc::W_SetCurrentAmmoFor(h);
 	// VRSetAttackFinished(h, 0);
@@ -609,56 +617,56 @@ void VR_DCTest_Fire (float i)
 		t0 = QF(QCPP_ADDRESS(G->self, fld::attack_finished, 645003));
 		qc::VR_EnemyGun_Attack(h, wid, 0.0f, QI(t0));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 0)  { W_FireShotgun(h); }
 	if (i == 0.0f)
 	{
 		qc::W_FireShotgun(h);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 1)  { W_FireSuperShotgun(h); }
 	if (i == 1.0f)
 	{
 		qc::W_FireSuperShotgun(h);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 2)  { W_FireSpikes(h, 0); }
 	if (i == 2.0f)
 	{
 		qc::W_FireSpikes(h, 0.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 3)  { W_FireSuperSpikes(h); }
 	if (i == 3.0f)
 	{
 		qc::W_FireSuperSpikes(h);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 4)  { W_FireGrenade(h); }
 	if (i == 4.0f)
 	{
 		qc::W_FireGrenade(h);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 5)  { W_FireRocket(h); }
 	if (i == 5.0f)
 	{
 		qc::W_FireRocket(h);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 6)  { W_FireLightning(h); }
 	if (i == 6.0f)
 	{
 		qc::W_FireLightning(h);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 7) // (its trigger held: it fires only then)
 	if (i == 7.0f)
@@ -666,48 +674,48 @@ void VR_DCTest_Fire (float i)
 		// float trigger = self.button0;
 		trigger = E(G->self)->button0;
 		// self.button0 = 1;
-		QSETF(G->self, fld::button0, 645049, 1.0f);
+		game::self ().set (&qfields::button0, 1.0f);
 		// HIP_FireLaser(h, 0);
 		qc::HIP_FireLaser(h, 0.0f);
 		// self.button0 = trigger;
-		QSETF(G->self, fld::button0, 645054, trigger);
+		game::self ().set (&qfields::button0, trigger);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 8)  { W_FireProximityGrenade(h); }
 	if (i == 8.0f)
 	{
 		qc::W_FireProximityGrenade(h);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 9)  { W_FireLavaSpikes(h, 0); }
 	if (i == 9.0f)
 	{
 		qc::W_FireLavaSpikes(h, 0.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 10) { W_FireSuperLavaSpikes(h); }
 	if (i == 10.0f)
 	{
 		qc::W_FireSuperLavaSpikes(h);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 11) { W_FireMultiGrenade(h); }
 	if (i == 11.0f)
 	{
 		qc::W_FireMultiGrenade(h);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 12) { W_FireMultiRocket(h); }
 	if (i == 12.0f)
 	{
 		qc::W_FireMultiRocket(h);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(i == 13) { W_FirePlasma(h); }
 	if (i == 13.0f)
@@ -715,28 +723,29 @@ void VR_DCTest_Fire (float i)
 		qc::W_FirePlasma(h);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_dmgcredit_test.qc:203
 int VR_DCTest_Hit (float b)
 {
-	QCPP_ENTERF(19803, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DCTest_Hit, 2);
 	int ternary;
 	// string(float b) VR_DCTest_Hit = { return b ? "hit" : "refused"; };
 	if (b != 0.0f)
 	{
 		ternary = QSTR(53771, "hit");
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = QSTR(60959, "refused");
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_dmgcredit_test.qc:206
 void VR_DCTest_Think ()
 {
-	QCPP_ENTERF(19804, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DCTest_Think, 8);
 	float i, wid, dist, ternary, clip, own, last, credited, ok, t0;
 	int p, oldSelf, ternary_77510, t1;
 	glm::vec3 v3, v4;
@@ -747,14 +756,14 @@ void VR_DCTest_Think ()
 	// float i = vr_dctest_index;
 	i = G->vr_dctest_index;
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 645098, G->time + 0.100000001f);
+	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// if(vr_dctest_ticks == 0) // (where it started, a blast's push undone; the hands there by the next tick)
 	if (G->vr_dctest_ticks == 0.0f)
 	{
 		// setorigin(p, vr_dctest_home);
 		QBUILTIN(qb::setorigin, p, G->vr_dctest_home);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 645105, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_DCTest_ClearShots(p);
 		qc::VR_DCTest_ClearShots(p);
 		// else if(vr_dctest_ticks == 1)
@@ -794,7 +803,7 @@ void VR_DCTest_Think ()
 		qc::VR_DCTest_Place(dist, ternary);
 		// p.damage_weapon = VR_DCTest_Last(i); // (the last blow another weapon's)
 		F(OFS_RETURN) = qc::VR_DCTest_Last(i);
-		QSETF(p, fld::damage_weapon, 645145, F(OFS_RETURN));
+		Ent (p).set (&qfields::damage_weapon, F(OFS_RETURN));
 		// vr_dctest_hit = FALSE;
 		G->vr_dctest_hit = G->cVR_OffHand;
 		// if(!vr_dctest_pass) { vr_dctest_by = ""; } // (what struck it in either pass)
@@ -829,7 +838,7 @@ void VR_DCTest_Think ()
 	if (G->vr_dctest_ticks < 30.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_dctest_ticks = 0;
 	G->vr_dctest_ticks = 0.0f;
@@ -841,7 +850,7 @@ void VR_DCTest_Think ()
 		// vr_dctest_pass = 1;
 		G->vr_dctest_pass = 1.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float own = VR_DCTest_Expect(i), last = VR_DCTest_Last(i);
 	own = qc::VR_DCTest_Expect(i);
@@ -892,7 +901,7 @@ void VR_DCTest_Think ()
 	// while(vr_dctest_index < vr_dctest_end && !VR_DCTest_Available(vr_dctest_index))
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		t0 = G->vr_dctest_index < G->vr_dctest_end;
 		if (QI(t0))
 		{
@@ -915,7 +924,7 @@ void VR_DCTest_Think ()
 		qc::VR_DCTest_ClearShots(p);
 		// p.flags = p.flags - (p.flags & FL_GODMODE) + vr_dctest_godmode;
 		t0 = (E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)) + G->vr_dctest_godmode;
-		QSETF(p, fld::flags, 645279, t0);
+		Ent (p).set (&qfields::flags, t0);
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_dctest_grip));
 		QBUILTIN(qb::ftos, G->vr_dctest_grip);
 		QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), F(OFS_RETURN));
@@ -927,13 +936,13 @@ void VR_DCTest_Think ()
 		QBUILTIN(qb::remove, G->self);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_dmgcredit_test.qc:282
 void VR_DCTest_Frame ()
 {
-	QCPP_ENTERF(19805, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_DCTest_Frame, 2);
 	float ask, t0;
 	int p, d;
 	// float ask = cvar_hget(cvarh_vr_dmgcredit_test);
@@ -942,7 +951,7 @@ void VR_DCTest_Frame ()
 	if (!QI(ask))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_dmgcredit_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51937, "vr_dmgcredit_test"), QSTR(53525, "0"));
@@ -952,7 +961,7 @@ void VR_DCTest_Frame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_dctest_player = p;
 	G->vr_dctest_player = p;
@@ -981,7 +990,7 @@ void VR_DCTest_Frame ()
 		I(OFS_RETURN) = qc::VR_DCTest_Name(G->vr_dctest_index);
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71114, "dmgcredit: %s: not there, skipped\n"), F(OFS_RETURN)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_dctest_home = p.origin;
 	G->vr_dctest_home = E(p)->origin;
@@ -992,17 +1001,16 @@ void VR_DCTest_Frame ()
 	// cvar_set("vr_weapon_grip_mode", "1");
 	QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), QSTR(54853, "1"));
 	// p.flags = p.flags | FL_GODMODE; // (the blasts at the target: the player unhurt)
-	QSETF(p, fld::flags, 645345, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// entity d = spawn();
 	d = QBUILTINI(qb::spawn);
 	// d.classname = "vr_dmgcredit_test";
-	QSETI(d, fld::classname, 645349, QSTR(51937, "vr_dmgcredit_test"));
+	Ent (d).set (&qfields::classname, QSTR(51937, "vr_dmgcredit_test"));
 	// d.think = VR_DCTest_Think;
-	QSETI(d, fld::think, 645351, G->VR_DCTest_Think);
+	Ent (d).set (&qfields::think, G->VR_DCTest_Think);
 	// d.nextthink = time + 0.1;
-	QSETF(d, fld::nextthink, 645354, G->time + 0.100000001f);
+	Ent (d).set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -9,6 +9,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,8 +21,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int velocity = 16;
-constexpr int mh_far = 1271;
 } // namespace fld
 namespace qb
 {
@@ -37,6 +36,17 @@ constexpr int strcat = 9630;
 constexpr int skewerhold = 114;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_EQ_Begin = 4248;
+constexpr int VR_EQ_Across = 4249;
+constexpr int VR_EQ_Crate = 4250;
+constexpr int VR_EQ_Gib = 4251;
+constexpr int VR_EQ_Step = 4252;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -45,7 +55,8 @@ namespace qc
 // vr_embed_prop_test.qc:25
 void VR_EQ_Begin ()
 {
-	QCPP_ENTERF(4248, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_EQ_Begin, 3);
 	// VR_Test_BeginFlags("propblade", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59773, "propblade");
 	F(OFS_PARM1) = G->TRUE_;
@@ -72,26 +83,28 @@ void VR_EQ_Begin ()
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(303670, 1, qct::VR_ET_To);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_embed_prop_test.qc:38
 float VR_EQ_Across (int w)
 {
-	QCPP_ENTERF(4249, 13);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_EQ_Across, 13);
+	const Ent self = game::self ();
 	glm::vec3 gap;
 	// vector gap = w.origin - VRGetHandPos(cVR_MainHand);
-	gap = E(w)->origin - ((E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f));
+	gap = E(w)->origin - ((self->handpos * 1.0f) + (self->offhandpos * 0.0f));
 	// vr_eq_along = gap * w.vr_stick_dir;
 	G->vr_eq_along = qdot(gap, E(w)->vr_stick_dir);
 	// return vlen(gap - w.vr_stick_dir * vr_eq_along);
-	return QRET(qbi::vlen(gap - (E(w)->vr_stick_dir * G->vr_eq_along)));
+	return qbi::vlen(gap - (E(w)->vr_stick_dir * G->vr_eq_along));
 }
 
 // vr_embed_prop_test.qc:45
 void VR_EQ_Crate ()
 {
-	QCPP_ENTERF(4250, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_EQ_Crate, 4);
 	float t2 = F(85062); // (read before written on a path: the VM's slot)
 	float t, still, settled, turnAlong, turnedBy, across, pushed, drift, t0;
 	int p, c, w;
@@ -109,7 +122,7 @@ void VR_EQ_Crate ()
 			// setorigin(p, vr_eh_home);
 			QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 			// p.velocity = '0 0 0';
-			QSETV3(p, fld::velocity, 303697, glm::vec3(0.0f, 0.0f, 0.0f));
+			Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// localcmd("vr_mock_hand_to_absolute 1\n"); // (as test 30 puts the hand)
 			QBUILTIN(qb::localcmd, QSTR(59510, "vr_mock_hand_to_absolute 1\n"));
 			// vr_ee_target = VR_EP_Crate(1, 50);
@@ -123,7 +136,7 @@ void VR_EQ_Crate ()
 			qc::VR_ET_To(10.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity c = vr_et_m;
 	c = G->vr_et_m;
@@ -152,7 +165,7 @@ void VR_EQ_Crate ()
 			// VR_EP_Next();
 			qc::VR_EP_Next();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_et_w = w;
 		G->vr_et_w = w;
@@ -161,7 +174,7 @@ void VR_EQ_Crate ()
 		// VR_ET_To(11);
 		qc::VR_ET_To(11.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 11 && t > 0.5)
 	if ((G->vr_et_s == 11.0f) && (t > 0.5f))
@@ -186,7 +199,7 @@ void VR_EQ_Crate ()
 		// VR_ET_To(12);
 		qc::VR_ET_To(12.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 12)
 	if (G->vr_et_s == 12.0f)
@@ -222,7 +235,7 @@ void VR_EQ_Crate ()
 			// VR_ET_To(13);
 			qc::VR_ET_To(13.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_eq_dir0 = vr_et_w.vr_stick_dir;
 		G->vr_eq_dir0 = E(G->vr_et_w)->vr_stick_dir;
@@ -231,7 +244,7 @@ void VR_EQ_Crate ()
 		// VR_ET_To(15);
 		qc::VR_ET_To(15.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 15)
 	if (G->vr_et_s == 15.0f)
@@ -268,7 +281,7 @@ void VR_EQ_Crate ()
 		// VR_ET_To(13);
 		qc::VR_ET_To(13.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 13 && t > 0.4)
 	t2 = t > 0.400000006f;
@@ -294,7 +307,7 @@ void VR_EQ_Crate ()
 		// VR_ET_To(14);
 		qc::VR_ET_To(14.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 14 && t > 0.6)
 	t2 = t > 0.600000024f;
@@ -320,13 +333,13 @@ void VR_EQ_Crate ()
 	}
 	// };
 s303975:
-	QCPP_LEAVE(); return;
 }
 
 // vr_embed_prop_test.qc:152
 void VR_EQ_Gib ()
 {
-	QCPP_ENTERF(4251, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_EQ_Gib, 6);
 	float t1 = F(77530); // (read before written on a path: the VM's slot)
 	float t2 = F(77531); // (read before written on a path: the VM's slot)
 	float t3 = F(77532); // (read before written on a path: the VM's slot)
@@ -349,7 +362,7 @@ void VR_EQ_Gib ()
 		// setorigin(p, vr_eh_home);
 		QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 303985, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// cvar_set("vr_embed_skewer_most", "3");
 		QBUILTIN(qb::cvar_set, QSTR(52079, "vr_embed_skewer_most"), QSTR(54890, "3"));
 		// cvar_set("vr_embed_probe", "reset");
@@ -361,7 +374,7 @@ void VR_EQ_Gib ()
 		// VR_ET_To(10);
 		qc::VR_ET_To(10.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 10 && VR_HandGrabUtil_IsHandGrabbing(p, cVR_MainHand))
 	t0 = G->vr_et_s == 10.0f;
@@ -380,11 +393,11 @@ void VR_EQ_Gib ()
 		qc::VR_EH_Give(13.0f, 0.0f);
 		// VR_Blow(cVR_MainHand).mh_far = '0 0 0';
 		I(OFS_RETURN) = qc::VR_Blow(G->TRUE_);
-		QSETV3(I(OFS_RETURN), fld::mh_far, 304021, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (I(OFS_RETURN)).set (&qfields::mh_far, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_ET_To(1); // (its line, from the next frame's melee)
 		qc::VR_ET_To(1.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 1 && VR_Blow(cVR_MainHand).mh_far != '0 0 0')
 	t0 = G->vr_et_s == 1.0f;
@@ -403,7 +416,7 @@ void VR_EQ_Gib ()
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 2 && g.takedamage)
 	if ((G->vr_et_s == 2.0f) && E(g_)->takedamage)
@@ -429,7 +442,7 @@ void VR_EQ_Gib ()
 		// VR_ET_To(20);
 		qc::VR_ET_To(20.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 20 && t > 0.3)
 	if ((G->vr_et_s == 20.0f) && (t > 0.300000012f))
@@ -442,7 +455,7 @@ void VR_EQ_Gib ()
 			// VR_ET_To(40);
 			qc::VR_ET_To(40.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_et_at = VR_ETS_OffHandOn(g, VR_Skewer_Back(g, VR_Skewer_Line(g)), -vr_eq_off); // (on the other hand's own side of the blade)
 		F(OFS_RETURN) = qc::VR_Skewer_Line(g_);
@@ -451,7 +464,7 @@ void VR_EQ_Gib ()
 		// VR_ET_To(21);
 		qc::VR_ET_To(21.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 21 && vlen(VRGetEntHandVel(p, h)) < 0.5 && (vlen(VRGetHandPos(h) - vr_et_at) < 1 || t > 0.5)) // (settled: its jump there is no yank)
 	t0 = G->vr_et_s == 21.0f;
@@ -478,7 +491,7 @@ void VR_EQ_Gib ()
 			// VR_ET_To(40);
 			qc::VR_ET_To(40.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// localcmd("+graboff\n");
 		QBUILTIN(qb::localcmd, QSTR(59093, "+graboff\n"));
@@ -487,7 +500,7 @@ void VR_EQ_Gib ()
 		// VR_ET_To(22);
 		qc::VR_ET_To(22.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 22 && t > 0.08)
 	if ((G->vr_et_s == 22.0f) && (t > 0.0799999982f))
@@ -539,7 +552,7 @@ void VR_EQ_Gib ()
 		// VR_ET_To(23);
 		qc::VR_ET_To(23.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 23 && t > 0.08 && !VR_HandGrabUtil_IsHandGrabbing(p, h))
 	t8 = t > 0.0799999982f;
@@ -568,7 +581,7 @@ void VR_EQ_Gib ()
 		// vr_et_t0 = time - 1; // (no wait: the next try)
 		G->vr_et_t0 = G->time - 1.0f;
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 30 && t > 0.4) // (the drawn hand gone onto it: the engine's skewerDrawnHand)
 	if ((G->vr_et_s == 30.0f) && (t > 0.400000006f))
@@ -598,7 +611,7 @@ void VR_EQ_Gib ()
 		// VR_ET_To(31);
 		qc::VR_ET_To(31.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 31)
 	if (G->vr_et_s == 31.0f)
@@ -632,7 +645,7 @@ void VR_EQ_Gib ()
 		t8 = qc::VR_Skewer_Radius(g_) + 12.0f;
 		qc::VR_ETS_OffHandStep(g_, 0.0f - t8, G->vr_ets_ho);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 32 && t > 0.03) // (a frame or two in the hand: before a gib that has lain about this long fades)
 	if ((G->vr_et_s == 32.0f) && (t > 0.0299999993f))
@@ -681,7 +694,7 @@ void VR_EQ_Gib ()
 		// VR_ET_To(40);
 		qc::VR_ET_To(40.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 40 && t > 0.1)
 	if ((G->vr_et_s == 40.0f) && (t > 0.100000001f))
@@ -707,20 +720,20 @@ void VR_EQ_Gib ()
 	}
 	// };
 s304527:
-	QCPP_LEAVE(); return;
 }
 
 // vr_embed_prop_test.qc:318
 void VR_EQ_Step ()
 {
-	QCPP_ENTERF(4252, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_EQ_Step, 2);
 	// if(vr_et_case == 0)
 	if (G->vr_et_case == 0.0f)
 	{
 		// VR_EQ_Gib();
 		qc::VR_EQ_Gib();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_case == 1)
 	if (G->vr_et_case == 1.0f)
@@ -728,7 +741,7 @@ void VR_EQ_Step ()
 		// VR_EQ_Crate();
 		qc::VR_EQ_Crate();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// localcmd("vr_mock_hand_to_absolute 0\n");
 	QBUILTIN(qb::localcmd, QSTR(59219, "vr_mock_hand_to_absolute 0\n"));
@@ -737,7 +750,6 @@ void VR_EQ_Step ()
 	// vr_et_on = 0;
 	G->vr_et_on = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

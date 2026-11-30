@@ -6,6 +6,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -16,13 +17,8 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int flags = 76;
 constexpr int angles_y = 20;
 constexpr int v_angle_y = 71;
-constexpr int fixangle = 69;
-constexpr int velocity = 16;
-constexpr int vr_eshove_speed = 2075;
-constexpr int enemy = 75;
 } // namespace fld
 namespace qb
 {
@@ -32,6 +28,15 @@ constexpr int setorigin = 3;
 constexpr int makevectors = 2;
 constexpr int vectoyaw = 12;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_AGSC_Wid = 21608;
+constexpr int VR_AGSC_Dist = 21609;
+constexpr int VR_AGSC_Frame = 21610;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -40,46 +45,47 @@ namespace qc
 // vr_armedgrunt_shoveclose_test.qc:34
 float VR_AGSC_Wid (float t)
 {
-	QCPP_ENTERF(21608, 3);
+	const FnFrame frame (fnum::VR_AGSC_Wid, 3);
 	float w;
 	// float w = t & 3;
 	w = (float)((int)t & (int)3.0f);
 	// if(w == 0) { return WID_SHOTGUN; }
 	if (w == 0.0f)
 	{
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// if(w == 1) { return WID_NAILPISTOL; }
 	if (w == 1.0f)
 	{
-		return QRET(29.0f);
+		return 29.0f;
 	}
 	// if(w == 2) { return WID_NAILGUN; }
 	if (w == 2.0f)
 	{
-		return QRET(6.0f);
+		return 6.0f;
 	}
 	// return WID_ENFRIFLE;
-	return QRET(16.0f);
+	return 16.0f;
 }
 
 // vr_armedgrunt_shoveclose_test.qc:44
 float VR_AGSC_Dist (int a, int b)
 {
-	QCPP_ENTERF(21609, 6);
+	const FnFrame frame (fnum::VR_AGSC_Dist, 6);
 	glm::vec3 to;
 	// vector to = a.origin - b.origin;
 	to = E(a)->origin - E(b)->origin;
 	// to_z = 0;
 	to.z = 0.0f;
 	// return vlen(to);
-	return QRET(qbi::vlen(to));
+	return qbi::vlen(to);
 }
 
 // vr_armedgrunt_shoveclose_test.qc:51
 void VR_AGSC_Frame ()
 {
-	QCPP_ENTERF(21610, 12);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_AGSC_Frame, 12);
 	float t3 = F(87733); // (read before written on a path: the VM's slot)
 	float nearOk, wid, reach, close, d, t, dNow, shoved, backs, ins, done, ok, t1;
 	int pl, g_, ternary, what, ternary_77518, ternary_77519, ternary_77520, ternary_77521, t2;
@@ -89,7 +95,7 @@ void VR_AGSC_Frame ()
 	// entity g = vr_agt_grunt;
 	g_ = G->vr_agt_grunt;
 	// pl.flags = pl.flags | FL_GODMODE;
-	QSETF(pl, fld::flags, 768524, (float)((int)E(pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (pl).set (&qfields::flags, (float)((int)E(pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// if(vr_agsc_trial == 0 && vr_agsc_step == 0 && !vr_agsc_yaw)
 	t1 = (G->vr_agsc_trial == 0.0f) && (G->vr_agsc_step == 0.0f);
 	t2 = QI(!G->vr_agsc_yaw);
@@ -139,11 +145,11 @@ void VR_AGSC_Frame ()
 		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), QSTR(53525, "0"));
 		// pl.flags = pl.flags - (pl.flags & FL_GODMODE);
 		t1 = E(pl)->flags - (float)((int)E(pl)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-		QSETF(pl, fld::flags, 768592, t1);
+		Ent (pl).set (&qfields::flags, t1);
 		// cvar_set("vr_agrunt_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float wid = VR_AGSC_Wid(vr_agsc_trial);
 	wid = qc::VR_AGSC_Wid(G->vr_agsc_trial);
@@ -174,13 +180,13 @@ void VR_AGSC_Frame ()
 		// pl.v_angle_y = vr_agsc_yaw;
 		QSETF(pl, fld::v_angle_y, 768620, G->vr_agsc_yaw);
 		// pl.fixangle = TRUE;
-		QSETF(pl, fld::fixangle, 768622, G->TRUE_);
+		Ent (pl).set (&qfields::fixangle, G->TRUE_);
 		// setorigin(pl, vr_agsc_home);
 		QBUILTIN(qb::setorigin, pl, G->vr_agsc_home);
 		// pl.velocity = '0 0 0';
-		QSETV3(pl, fld::velocity, 768627, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (pl).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// pl.vr_eshove_speed = 0;
-		QSETF(pl, fld::vr_eshove_speed, 768629, 0.0f);
+		Ent (pl).set (&qfields::vr_eshove_speed, 0.0f);
 		// cvar_set("vr_agrunt_test_kind", wid == WID_ENFRIFLE ? "1" : "0");
 		if (wid == 16.0f)
 		{
@@ -196,7 +202,7 @@ void VR_AGSC_Frame ()
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt;
 		// g.enemy = pl;
-		QSETI(g_, fld::enemy, 768644, pl);
+		Ent (g_).set (&qfields::enemy, pl);
 		// float reach = VR_EnemyShove_Reach(g);
 		reach = qc::VR_EnemyShove_Reach(g_);
 		// float close = cvar_hget(cvarh_vr_agrunt_shove_close);
@@ -247,7 +253,7 @@ void VR_AGSC_Frame ()
 		I(OFS_RETURN) = qc::VR_AGT_Name(wid);
 		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75239, "shove close: trial %g: %s, band %g, %.0f units apart (reach ..."), G->vr_agsc_trial, F(OFS_RETURN), G->vr_agsc_band, G->vr_agsc_d0, reach, reach + close, G->vr_ag_rmin)));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float t = time - vr_agsc_at;
 	t = G->time - G->vr_agsc_at;
@@ -383,7 +389,6 @@ void VR_AGSC_Frame ()
 		G->vr_agsc_step = 0.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

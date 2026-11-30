@@ -8,6 +8,7 @@
 #include "decls/items.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,22 +21,7 @@ namespace fld
 {
 constexpr int health = 48;
 constexpr int velocity = 16;
-constexpr int v_angle = 70;
-constexpr int angles = 19;
-constexpr int enemy = 75;
-constexpr int target4 = 2992;
-constexpr int target3 = 2991;
-constexpr int target2 = 2990;
-constexpr int target1 = 2989;
-constexpr int last_way = 2987;
-constexpr int b_aiflags = 2976;
-constexpr int keys = 2963;
-constexpr int vr_botnav_foe = 3019;
-constexpr int vr_botnav = 3017;
-constexpr int vr_botnav_why = 3018;
-constexpr int search_time = 472;
 constexpr int classname = 28;
-constexpr int current_way = 2995;
 } // namespace fld
 namespace qb
 {
@@ -55,6 +41,19 @@ constexpr int spawn = 13;
 constexpr int find = 17;
 constexpr int makevectors = 2;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_BN_End = 20424;
+constexpr int VR_BN_Reset = 20425;
+constexpr int VR_BN_Hold = 20426;
+constexpr int VR_BN_Noticed = 20427;
+constexpr int VR_BN_Items = 20429;
+constexpr int VR_BN_Run = 20430;
+constexpr int VR_BotNavTest_Frame = 20431;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -89,7 +88,8 @@ void ArraySet_vr_bn_got (float indexs___, float value___)
 // vr_botnav_test.qc:31
 void VR_BN_End ()
 {
-	QCPP_ENTERF(20424, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BN_End, 2);
 	// cvar_set("vr_bot_navmesh", ftos(vr_bn_nav));
 	QBUILTIN(qb::ftos, G->vr_bn_nav);
 	QBUILTIN(qb::cvar_set, QSTR(51623, "vr_bot_navmesh"), F(OFS_RETURN));
@@ -97,7 +97,7 @@ void VR_BN_End ()
 	if (G->vr_dmt_human)
 	{
 		// vr_dmt_human.health = 100;
-		QSETF(G->vr_dmt_human, fld::health, 685158, 100.0f);
+		Ent (G->vr_dmt_human).set (&qfields::health, 100.0f);
 	}
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
@@ -108,26 +108,26 @@ void VR_BN_End ()
 	// vr_bn_s = -1;
 	G->vr_bn_s = -1.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_botnav_test.qc:45
 void VR_BN_Reset ()
 {
-	QCPP_ENTERF(20425, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BN_Reset, 4);
 	int b, os;
 	// entity b = vr_dmt_bot;
 	b = G->vr_dmt_bot;
 	// setorigin(b, vr_bn_start);
 	QBUILTIN(qb::setorigin, b, G->vr_bn_start);
 	// b.velocity = '0 0 0';
-	QSETV3(b, fld::velocity, 685171, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (b).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// b.angles = b.v_angle = vectoangles(vr_bn_fwd);
 	QBUILTIN(qb::vectoangles, G->vr_bn_fwd);
-	QSETV3(b, fld::v_angle, 685175, QV(OFS_RETURN));
-	QSETV3(b, fld::angles, 685177, QV(OFS_RETURN));
+	Ent (b).set (&qfields::v_angle, QV(OFS_RETURN));
+	Ent (b).set (&qfields::angles, QV(OFS_RETURN));
 	// b.health = 100;
-	QSETF(b, fld::health, 685179, 100.0f);
+	Ent (b).set (&qfields::health, 100.0f);
 	// entity os = self;
 	os = G->self;
 	// self = b;
@@ -139,49 +139,49 @@ void VR_BN_Reset ()
 	// self = os;
 	G->self = os;
 	// b.target1 = b.target2 = b.target3 = b.target4 = b.enemy = world;
-	QSETI(b, fld::enemy, 685189, G->world);
-	QSETI(b, fld::target4, 685191, G->world);
-	QSETI(b, fld::target3, 685193, G->world);
-	QSETI(b, fld::target2, 685195, G->world);
-	QSETI(b, fld::target1, 685197, G->world);
+	Ent (b).set (&qfields::enemy, G->world);
+	Ent (b).set (&qfields::target4, G->world);
+	Ent (b).set (&qfields::target3, G->world);
+	Ent (b).set (&qfields::target2, G->world);
+	Ent (b).set (&qfields::target1, G->world);
 	// b.last_way = world;
-	QSETI(b, fld::last_way, 685199, G->world);
+	Ent (b).set (&qfields::last_way, G->world);
 	// b.b_aiflags = 0;
-	QSETF(b, fld::b_aiflags, 685201, 0.0f);
+	Ent (b).set (&qfields::b_aiflags, 0.0f);
 	// b.keys = 0;
-	QSETF(b, fld::keys, 685203, 0.0f);
+	Ent (b).set (&qfields::keys, 0.0f);
 	// b.vr_botnav = b.vr_botnav_foe = world;
-	QSETI(b, fld::vr_botnav_foe, 685205, G->world);
-	QSETI(b, fld::vr_botnav, 685207, G->world);
+	Ent (b).set (&qfields::vr_botnav_foe, G->world);
+	Ent (b).set (&qfields::vr_botnav, G->world);
 	// b.vr_botnav_why = 0;
-	QSETF(b, fld::vr_botnav_why, 685209, 0.0f);
+	Ent (b).set (&qfields::vr_botnav_why, 0.0f);
 	// b.search_time = 0;
-	QSETF(b, fld::search_time, 685211, 0.0f);
+	Ent (b).set (&qfields::search_time, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_botnav_test.qc:67
 void VR_BN_Hold (glm::vec3 at)
 {
-	QCPP_ENTERF(20426, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BN_Hold, 4);
 	int h;
 	// entity h = vr_dmt_human;
 	h = G->vr_dmt_human;
 	// setorigin(h, at);
 	QBUILTIN(qb::setorigin, h, at);
 	// h.velocity = '0 0 0';
-	QSETV3(h, fld::velocity, 685218, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (h).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// h.health = 1000;
-	QSETF(h, fld::health, 685220, 1000.0f);
+	Ent (h).set (&qfields::health, 1000.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_botnav_test.qc:75
 float VR_BN_Noticed ()
 {
-	QCPP_ENTERF(20427, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BN_Noticed, 5);
 	int t1 = I(87638); // (read before written on a path: the VM's slot)
 	int b, h, t0;
 	// entity b = vr_dmt_bot, h = vr_dmt_human;
@@ -203,7 +203,7 @@ float VR_BN_Noticed ()
 	{
 		t1 = QI(E(b)->target2 == h);
 	}
-	return QRET(QF(t0) || QF(t1));
+	return QF(t0) || QF(t1);
 }
 
 // vr_botnav_test.qc:81
@@ -377,7 +377,8 @@ void VR_BN_Door ()
 // vr_botnav_test.qc:153
 void VR_BN_Items ()
 {
-	QCPP_ENTERF(20429, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BN_Items, 3);
 	float d, got, t0;
 	int b, w0, w1, w2, w3, os;
 	// entity b = vr_dmt_bot;
@@ -405,7 +406,7 @@ void VR_BN_Items ()
 			// VR_BN_End();
 			qc::VR_BN_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// entity w0 = make_waypoint(vr_bn_start);
 		w0 = qc::make_waypoint(G->vr_bn_start);
@@ -430,13 +431,13 @@ void VR_BN_Items ()
 		// self = vr_bn_item;
 		G->self = G->vr_bn_item;
 		// vr_bn_item.classname = "weapon_rocketlauncher";
-		QSETI(G->vr_bn_item, fld::classname, 685490, QSTR(54113, "weapon_rocketlauncher"));
+		Ent (G->vr_bn_item).set (&qfields::classname, QSTR(54113, "weapon_rocketlauncher"));
 		// weapon_rocketlauncher();
 		qc::weapon_rocketlauncher();
 		// self = os;
 		G->self = os;
 		// vr_bn_item.current_way = w3; // (its waypoint: FrikBot's priority adds the route's nearness)
-		QSETI(G->vr_bn_item, fld::current_way, 685494, w3);
+		Ent (G->vr_bn_item).set (&qfields::current_way, w3);
 		// vr_bn_used = 0;
 		G->vr_bn_used = 0.0f;
 		// vr_bn_way = 0;
@@ -446,7 +447,7 @@ void VR_BN_Items ()
 		// vr_bn_n = 0;
 		G->vr_bn_n = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_bn_s == 2) // till it has the rocket launcher
 	if (G->vr_bn_s == 2.0f)
@@ -455,7 +456,7 @@ void VR_BN_Items ()
 		qc::VR_BN_Hold(G->vr_bn_past);
 		// b.health = max(b.health, 100);
 		F(OFS_RETURN) = qbi::max_(E(b)->health, 100.0f);
-		QSETF(b, fld::health, 685508, F(OFS_RETURN));
+		Ent (b).set (&qfields::health, F(OFS_RETURN));
 		// if(b.vr_botnav)
 		if (E(b)->vr_botnav)
 		{
@@ -474,7 +475,7 @@ void VR_BN_Items ()
 		if ((!got) && (G->vr_bn_n < G->VR_BN_WALK_))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(got && vr_bn_way && !vr_bn_used, sprintf("vr_bot_navmesh 1, no player near: the bot takes the rocket "
 		t0 = (got && G->vr_bn_way) && (!G->vr_bn_used);
@@ -485,13 +486,13 @@ void VR_BN_Items ()
 		qc::VR_BN_End();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_botnav_test.qc:214
 void VR_BN_Run (float ask)
 {
-	QCPP_ENTERF(20430, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BN_Run, 2);
 	float ok, t0;
 	int os, st;
 	// if(vr_bn_on != ask)
@@ -517,7 +518,7 @@ void VR_BN_Run (float ask)
 	if (G->vr_bn_s < 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vr_bn_n++;
 	G->vr_bn_n = G->vr_bn_n + 1.0f;
@@ -544,7 +545,7 @@ void VR_BN_Run (float ask)
 		if ((!ok) && (G->vr_bn_n < G->ad_ART_JUMPHEIGHT))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// entity st = find(world, classname, "info_player_start");
 		st = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56503, "info_player_start"));
@@ -559,7 +560,7 @@ void VR_BN_Run (float ask)
 			// VR_BN_End();
 			qc::VR_BN_End();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_bn_start = st.origin;
 		G->vr_bn_start = E(st)->origin;
@@ -587,13 +588,13 @@ void VR_BN_Run (float ask)
 		qc::VR_BN_Items();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_botnav_test.qc:266
 void VR_BotNavTest_Frame ()
 {
-	QCPP_ENTERF(20431, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_BotNavTest_Frame, 2);
 	float ask;
 	// float ask = cvar_hget(cvarh_vr_dm_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_dm_test);
@@ -603,7 +604,6 @@ void VR_BotNavTest_Frame ()
 		qc::VR_BN_Run(ask);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

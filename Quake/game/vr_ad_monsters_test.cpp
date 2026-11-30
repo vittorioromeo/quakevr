@@ -7,6 +7,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,7 +18,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int vr_ad_tested = 3983;
 constexpr int classname = 28;
 } // namespace fld
 namespace qb
@@ -30,6 +30,15 @@ constexpr int find = 17;
 constexpr int isragdoll = 149;
 constexpr int cvar_set = 49;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int AD_MT_Report = 19738;
+constexpr int AD_MT_Find = 19739;
+constexpr int AD_MonstersTestFrame = 19741;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -38,7 +47,8 @@ namespace qc
 // vr_ad_monsters_test.qc:15
 void AD_MT_Report ()
 {
-	QCPP_ENTERF(19738, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_MT_Report, 3);
 	float t1 = F(86936); // (read before written on a path: the VM's slot)
 	float n, count, reg, rig, alive, t0;
 	int e, f;
@@ -48,7 +58,7 @@ void AD_MT_Report ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(!(e.flags & FL_MONSTER) || !(e.ad_classtype || e.dw_mon) || e.vr_ad_tested)
 		t0 = !(float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -74,7 +84,7 @@ void AD_MT_Report ()
 			f = e;
 			for (;;)
 			{
-				QCPP_LOOP(1);
+				frame.loop (1);
 				if (!f) break;
 				// if((f.flags & FL_MONSTER) && (f.ad_classtype || f.dw_mon) && f.classname == e.classname)
 				t0 = (float)((int)E(f)->flags & (int)G->FL_MONSTER_);
@@ -92,7 +102,7 @@ void AD_MT_Report ()
 				if (t0 && t1)
 				{
 					// f.vr_ad_tested = 1;
-					QSETF(f, fld::vr_ad_tested, 638958, 1.0f);
+					Ent (f).set (&qfields::vr_ad_tested, 1.0f);
 					// count++;
 					count = count + 1.0f;
 					// if(f.vr_ad_mon) { reg++; }
@@ -127,23 +137,23 @@ void AD_MT_Report ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// e.vr_ad_tested = 0;
-		QSETF(e, fld::vr_ad_tested, 638997, 0.0f);
+		Ent (e).set (&qfields::vr_ad_tested, 0.0f);
 		// }
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// dprint(sprintf("admtest: %g AD monster classes\n", n));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70891, "admtest: %g AD monster classes\n"), n));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_ad_monsters_test.qc:49
 int AD_MT_Find ()
 {
-	QCPP_ENTERF(19739, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_MT_Find, 4);
 	float bestd, t0, t1;
 	int p, best, e;
 	// entity p = VR_Player();
@@ -156,7 +166,7 @@ int AD_MT_Find ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && (e.ad_classtype || e.dw_mon) && e.modelindex && vlen(e.origin - p.origin) < bestd)
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -190,7 +200,7 @@ int AD_MT_Find ()
 		QBUILTIN(qb::dprint, QSTR(70892, "admtest: no AD monster\n"));
 	}
 	// return best;
-	return QRET(best);
+	return best;
 }
 
 // vr_ad_monsters_test.qc:69
@@ -240,7 +250,8 @@ void AD_MT_Nearest ()
 // vr_ad_monsters_test.qc:90
 void AD_MonstersTestFrame ()
 {
-	QCPP_ENTERF(19741, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::AD_MonstersTestFrame, 2);
 	float t2 = F(77512); // (read before written on a path: the VM's slot)
 	float request, ternary, before, r, t0, t1;
 	int p, m, oldSelf, p5, m5, e5, oldSelf5;
@@ -250,7 +261,7 @@ void AD_MonstersTestFrame ()
 	if (!QI(request))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_ad_mtest", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51129, "vr_ad_mtest"), QSTR(53525, "0"));
@@ -260,7 +271,7 @@ void AD_MonstersTestFrame ()
 		// AD_MT_Report();
 		qc::AD_MT_Report();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(request == 2)
 	if (request == 2.0f)
@@ -268,7 +279,7 @@ void AD_MonstersTestFrame ()
 		// AD_MT_Nearest();
 		qc::AD_MT_Nearest();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(request == 3 || request == 4)
 	if ((request == 3.0f) || (request == 4.0f))
@@ -299,7 +310,7 @@ void AD_MonstersTestFrame ()
 		// m.ad_gibbed, m.modelindex != 0));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70900, "admtest: %s hit: health %g corpse %g gibbed %g drawn %g\n"), QF(E(m)->classname), E(m)->health, E(m)->vr_corpse, E(m)->ad_gibbed, float(E(m)->modelindex != 0.0f)));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(request == 5)
 	if (request == 5.0f)
@@ -312,7 +323,7 @@ void AD_MonstersTestFrame ()
 		e5 = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!e5) break;
 			// if((e5.flags & FL_MONSTER) && (e5.ad_classtype || e5.dw_mon) && e5.health > 0 && e5.takedamage &&
 			t0 = (float)((int)E(e5)->flags & (int)G->FL_MONSTER_);
@@ -364,7 +375,6 @@ void AD_MonstersTestFrame ()
 		// };
 	}
 s639267:
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

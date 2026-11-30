@@ -10,6 +10,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -21,10 +22,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int velocity = 16;
-constexpr int health = 48;
-constexpr int angles = 19;
-constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
@@ -41,6 +38,15 @@ constexpr int isragdoll = 149;
 constexpr int ftos = 23;
 constexpr int spawn = 13;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_E8_Begin = 4230;
+constexpr int VR_E8_Next = 4231;
+constexpr int VR_E8_Step = 4232;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -49,7 +55,8 @@ namespace qc
 // vr_embed_1108_test.qc:24
 void VR_E8_Begin ()
 {
-	QCPP_ENTERF(4230, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_E8_Begin, 3);
 	// VR_Test_BeginFlags("embed1108", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59696, "embed1108");
 	F(OFS_PARM1) = G->TRUE_;
@@ -79,13 +86,13 @@ void VR_E8_Begin ()
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(301492, 1, qct::VR_ET_To);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_embed_1108_test.qc:36
 void VR_E8_Next ()
 {
-	QCPP_ENTERF(4231, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_E8_Next, 3);
 	// localcmd(sprintf("tune vr_embed_brake %g\n", vr_e8_brake));
 	I(OFS_PARM0) = QSTR(59697, "tune vr_embed_brake %g\n");
 	F(OFS_PARM1) = G->vr_e8_brake;
@@ -95,13 +102,13 @@ void VR_E8_Next ()
 	// VR_EH_NextCase();
 	QCPP_CALL(301499, 0, qct::VR_EH_NextCase);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_embed_1108_test.qc:42
 void VR_E8_Step ()
 {
-	QCPP_ENTERF(4232, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_E8_Step, 3);
 	float t4 = F(77556); // (read before written on a path: the VM's slot)
 	float t10 = F(85061); // (read before written on a path: the VM's slot)
 	float t, b, k, before, dummy, wid, ternary, ternary_77524, ternary_77527, off, along, behind, t0, t1, t2;
@@ -123,26 +130,26 @@ void VR_E8_Step ()
 			// setorigin(p, vr_eh_home);
 			QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 			// p.velocity = '0 0 0';
-			QSETV3(p, fld::velocity, 301512, glm::vec3(0.0f, 0.0f, 0.0f));
+			Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// vr_et_m = VR_ET_Grunt(54);
 			G->vr_et_m = qc::VR_ET_Grunt(54.0f);
 			// VR_ET_To(1);
 			qc::VR_ET_To(1.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if(vr_et_s == 1 && vr_et_m.takedamage && t > 0.1)
 		t0 = (G->vr_et_s == 1.0f) && E(G->vr_et_m)->takedamage;
 		if (t0 && (t > 0.100000001f))
 		{
 			// vr_et_m.health = 1;
-			QSETF(G->vr_et_m, fld::health, 301526, 1.0f);
+			Ent (G->vr_et_m).set (&qfields::health, 1.0f);
 			// T_Damage(vr_et_m, p, p, 2);
 			qc::T_Damage(G->vr_et_m, p, p, 2.0f);
 			// VR_ET_To(2);
 			qc::VR_ET_To(2.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if(vr_et_s == 2 && t > 2)
 		if ((G->vr_et_s == 2.0f) && (t > 2.0f))
@@ -155,7 +162,7 @@ void VR_E8_Step ()
 			k = 0.0f;
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(k < 24.0f)) break;
 				// if(b & VR_AgArmor_Bit(k))
 				t0 = (float)((int)b & (int)qc::VR_AgArmor_Bit(k));
@@ -187,7 +194,7 @@ void VR_E8_Step ()
 			qc::VR_E8_Next();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_case == 5)
 	if (G->vr_et_case == 5.0f)
@@ -198,13 +205,13 @@ void VR_E8_Step ()
 			// setorigin(p, vr_eh_home);
 			QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 			// p.velocity = '0 0 0';
-			QSETV3(p, fld::velocity, 301605, glm::vec3(0.0f, 0.0f, 0.0f));
+			Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// localcmd("+grabmain\n");
 			QBUILTIN(qb::localcmd, QSTR(59145, "+grabmain\n"));
 			// VR_ET_To(1);
 			qc::VR_ET_To(1.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if(vr_et_s == 1 && VR_HandGrabUtil_IsHandGrabbing(p, cVR_MainHand) && t > 0.1)
 		t0 = G->vr_et_s == 1.0f;
@@ -220,7 +227,7 @@ void VR_E8_Step ()
 			// VR_ET_To(2);
 			qc::VR_ET_To(2.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if(vr_et_s == 2 && t > 0.3)
 		if ((G->vr_et_s == 2.0f) && (t > 0.300000012f))
@@ -235,7 +242,7 @@ void VR_E8_Step ()
 			// VR_ET_To(3);
 			qc::VR_ET_To(3.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if(vr_et_s == 3 && t > 0.2)
 		t1 = t > 0.200000003f;
@@ -280,7 +287,7 @@ void VR_E8_Step ()
 			qc::VR_E8_Next();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_case == 6)
 	if (G->vr_et_case == 6.0f)
@@ -291,7 +298,7 @@ void VR_E8_Step ()
 			// setorigin(p, vr_eh_home);
 			QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 			// p.velocity = '0 0 0';
-			QSETV3(p, fld::velocity, 301713, glm::vec3(0.0f, 0.0f, 0.0f));
+			Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// vr_et_m = VR_ET_Grunt(44);
 			G->vr_et_m = qc::VR_ET_Grunt(44.0f);
 			// vr_e8_rag = 1;
@@ -307,7 +314,7 @@ void VR_E8_Step ()
 			// vr_et_t0 = time;
 			G->vr_et_t0 = G->time;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_et_s == 0 && vr_e8_rag == 1)
 		t1 = G->vr_e8_rag == 1.0f;
@@ -317,13 +324,13 @@ void VR_E8_Step ()
 			if ((E(G->vr_et_m)->health > 0.0f) && (t > 0.100000001f))
 			{
 				// vr_et_m.health = 1;
-				QSETF(G->vr_et_m, fld::health, 301742, 1.0f);
+				Ent (G->vr_et_m).set (&qfields::health, 1.0f);
 				// T_Damage(vr_et_m, p, p, 2);
 				qc::T_Damage(G->vr_et_m, p, p, 2.0f);
 				// vr_et_t0 = time;
 				G->vr_et_t0 = G->time;
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// else if(vr_et_m.health <= 0 && t > 2.5)
 			if ((E(G->vr_et_m)->health <= 0.0f) && (t > 2.5f))
@@ -346,7 +353,7 @@ void VR_E8_Step ()
 				G->vr_corpse_last_hit = -1.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(VR_EH_Blow(WID_AXE, 7, 0, TRUE, t))
 		t0 = qc::VR_EH_Blow(2.0f, 7.0f, 0.0f, G->TRUE_, t) != 0.0f;
@@ -381,7 +388,7 @@ void VR_E8_Step ()
 			qc::VR_E8_Next();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_case >= 7 && vr_et_case <= 10)
 	if ((G->vr_et_case >= 7.0f) && (G->vr_et_case <= 10.0f))
@@ -404,7 +411,7 @@ void VR_E8_Step ()
 			// setorigin(p, vr_eh_home);
 			QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 			// p.velocity = '0 0 0';
-			QSETV3(p, fld::velocity, 301833, glm::vec3(0.0f, 0.0f, 0.0f));
+			Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// localcmd("vr_wounds_debug 1\n");
 			QBUILTIN(qb::localcmd, QSTR(59704, "vr_wounds_debug 1\n"));
 			// entity g = VR_ET_Grunt(wid == WID_AXE ? 44 : 54);
@@ -423,11 +430,11 @@ void VR_E8_Step ()
 				// entity d = spawn();
 				d = QBUILTINI(qb::spawn);
 				// d.classname = "monster_army"; // (as the map's: the dummy stands as a grunt)
-				QSETI(d, fld::classname, 301849, QSTR(53651, "monster_army"));
+				Ent (d).set (&qfields::classname, QSTR(53651, "monster_army"));
 				// setorigin(d, g.origin);
 				QBUILTIN(qb::setorigin, d, E(g_)->origin);
 				// d.angles = g.angles;
-				QSETV3(d, fld::angles, 301855, E(g_)->angles);
+				Ent (d).set (&qfields::angles, E(g_)->angles);
 				// remove(g);
 				QBUILTIN(qb::remove, g_);
 				// entity os = self;
@@ -445,7 +452,7 @@ void VR_E8_Step ()
 			}
 			else
 			{
-				QSETF(g_, fld::health, 301865, 500.0f);
+				Ent (g_).set (&qfields::health, 500.0f);
 				// vr_et_m = g;
 			}
 			G->vr_et_m = g_;
@@ -454,7 +461,7 @@ void VR_E8_Step ()
 			// vr_et_t0 = time;
 			G->vr_et_t0 = G->time;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_et_s == 0 && vr_e8_rag == 1)
 		t1 = G->vr_e8_rag == 1.0f;
@@ -469,7 +476,7 @@ void VR_E8_Step ()
 				G->vr_e8_rag = 2.0f;
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_et_s < 10)
 		if (G->vr_et_s < 10.0f)
@@ -478,9 +485,9 @@ void VR_E8_Step ()
 			if (!dummy && E(G->vr_et_m)->health > 0.0f)
 			{
 				// vr_et_m.nextthink = time + 0.5; // (stands still for the blow)
-				QSETF(G->vr_et_m, fld::nextthink, 301889, G->time + 0.5f);
+				Ent (G->vr_et_m).set (&qfields::nextthink, G->time + 0.5f);
 				// vr_et_m.velocity = '0 0 0';
-				QSETV3(G->vr_et_m, fld::velocity, 301891, glm::vec3(0.0f, 0.0f, 0.0f));
+				Ent (G->vr_et_m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			}
 			// if(VR_EH_Blow(wid, wid == WID_AXE ? 7 : 6, 0, wid == WID_AXE, t))
 			if (wid == 2.0f)
@@ -520,7 +527,7 @@ void VR_E8_Step ()
 				qc::VR_ET_To(10.0f);
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_et_s == 10 && t > 0.2) // (before the stuck blade's own bleeding adds to it)
 		t1 = t > 0.200000003f;
@@ -538,7 +545,7 @@ void VR_E8_Step ()
 			// VR_ET_To(11);
 			qc::VR_ET_To(11.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if(vr_et_s == 11 && ((w == world && VRGetEntWeapon(p, cVR_MainHand) == wid) || t > 4))
 		t0 = G->vr_et_s == 11.0f;
@@ -567,7 +574,7 @@ void VR_E8_Step ()
 			// VR_ET_To(12);
 			qc::VR_ET_To(12.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if(vr_et_s == 12 && t > 0.5)
 		if ((G->vr_et_s == 12.0f) && (t > 0.5f))
@@ -577,7 +584,7 @@ void VR_E8_Step ()
 			// VR_ET_To(13);
 			qc::VR_ET_To(13.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if(vr_et_s == 13 && t > 0.3)
 		if ((G->vr_et_s == 13.0f) && (t > 0.300000012f))
@@ -598,7 +605,7 @@ void VR_E8_Step ()
 			qc::VR_E8_Next();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_case > 10)
 	if (G->vr_et_case > 10.0f)
@@ -608,7 +615,7 @@ void VR_E8_Step ()
 		// vr_et_on = 0;
 		G->vr_et_on = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_m != world && vr_et_m.health > 0)
 	t0 = G->vr_et_m != G->world;
@@ -619,14 +626,14 @@ void VR_E8_Step ()
 	if (t0 && QF(t5))
 	{
 		// vr_et_m.nextthink = time + 0.5;
-		QSETF(G->vr_et_m, fld::nextthink, 302020, G->time + 0.5f);
+		Ent (G->vr_et_m).set (&qfields::nextthink, G->time + 0.5f);
 		// vr_et_m.velocity = '0 0 0';
-		QSETV3(G->vr_et_m, fld::velocity, 302022, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (G->vr_et_m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// if(vr_et_case <= 2)
 		if (G->vr_et_case <= 2.0f)
 		{
 			// vr_et_m.health = 1; // (1, 2: a body the stab kills is no longer solid: nothing but the blade stops you running on, his case)
-			QSETF(G->vr_et_m, fld::health, 302026, 1.0f);
+			Ent (G->vr_et_m).set (&qfields::health, 1.0f);
 		}
 		// if(vr_et_s < 10)
 	}
@@ -646,7 +653,7 @@ void VR_E8_Step ()
 			qc::VR_ET_To(10.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_case == 0 && vr_et_s == 10)
 	t5 = QI(G->vr_et_s == 10.0f);
@@ -667,7 +674,7 @@ void VR_E8_Step ()
 			// VR_E8_Next();
 			qc::VR_E8_Next();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_et_w = w;
 		G->vr_et_w = w;
@@ -680,7 +687,7 @@ void VR_E8_Step ()
 		// VR_ET_To(11);
 		qc::VR_ET_To(11.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_case == 0 && vr_et_s == 11 && t > 2)
 	t0 = (G->vr_et_case == 0.0f) && (G->vr_et_s == 11.0f);
@@ -707,7 +714,7 @@ void VR_E8_Step ()
 		// VR_E8_Next();
 		qc::VR_E8_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if((vr_et_case == 1 || vr_et_case == 2) && vr_et_s == 10)
 	t0 = (G->vr_et_case == 1.0f) || (G->vr_et_case == 2.0f);
@@ -723,7 +730,7 @@ void VR_E8_Step ()
 			// VR_E8_Next();
 			qc::VR_E8_Next();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(vr_et_case == 2)
 		if (G->vr_et_case == 2.0f)
@@ -734,7 +741,7 @@ void VR_E8_Step ()
 		// vr_e8_at = vr_eh_fw; // (the way in, level)
 		G->vr_e8_at = G->vr_eh_fw;
 		// p.velocity = vr_e8_at * 320; // (running at it)
-		QSETV3(p, fld::velocity, 302143, G->vr_e8_at * 320.0f);
+		Ent (p).set (&qfields::velocity, G->vr_e8_at * 320.0f);
 		// vr_embed_braked = 0;
 		G->vr_embed_braked = 0.0f;
 		// vr_e8_v = 0;
@@ -742,7 +749,7 @@ void VR_E8_Step ()
 		// VR_ET_To(12);
 		qc::VR_ET_To(12.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if((vr_et_case == 1 || vr_et_case == 2) && vr_et_s == 12)
 	t0 = (G->vr_et_case == 1.0f) || (G->vr_et_case == 2.0f);
@@ -768,11 +775,11 @@ void VR_E8_Step ()
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// p.velocity = '0 0 0';
 		}
-		QSETV3(p, fld::velocity, 302179, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_E8_Next();
 		qc::VR_E8_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_case == 3 && vr_et_s == 10)
 	if ((G->vr_et_case == 3.0f) && (G->vr_et_s == 10.0f))
@@ -785,7 +792,7 @@ void VR_E8_Step ()
 			// VR_E8_Next();
 			qc::VR_E8_Next();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_et_w = w;
 		G->vr_et_w = w;
@@ -794,7 +801,7 @@ void VR_E8_Step ()
 		// VR_ET_To(13);
 		qc::VR_ET_To(13.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_case == 3 && vr_et_s == 13 && t > 0.3)
 	t0 = (G->vr_et_case == 3.0f) && (G->vr_et_s == 13.0f);
@@ -819,10 +826,9 @@ void VR_E8_Step ()
 		// VR_E8_Next();
 		qc::VR_E8_Next();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

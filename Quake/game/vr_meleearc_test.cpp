@@ -7,6 +7,7 @@
 #include "decls/vr_ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,13 +18,7 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int enemy = 75;
 constexpr int angles_y = 20;
-constexpr int ideal_yaw = 85;
-constexpr int health = 48;
-constexpr int armorvalue = 82;
-constexpr int armortype = 81;
-constexpr int delay = 512;
 constexpr int classname = 28;
 } // namespace fld
 namespace qb
@@ -38,6 +33,15 @@ constexpr int find = 17;
 constexpr int cvar_set = 49;
 constexpr int makevectors = 2;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_MeleeArcTest_Off = 4790;
+constexpr int VR_MeleeArcTest_Start = 4791;
+constexpr int VR_MeleeArcTest_Frame = 4792;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -46,7 +50,8 @@ namespace qc
 // vr_meleearc_test.qc:25
 float VR_MeleeArcTest_Off (int m, int p)
 {
-	QCPP_ENTERF(4790, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MeleeArcTest_Off, 6);
 	float off;
 	int oself, oenemy;
 	// entity oself = self, oenemy = m.enemy;
@@ -55,21 +60,22 @@ float VR_MeleeArcTest_Off (int m, int p)
 	// self = m;
 	G->self = m;
 	// self.enemy = p;
-	QSETI(G->self, fld::enemy, 351799, p);
+	game::self ().set (&qfields::enemy, p);
 	// float off = VR_MeleeArc_Off();
 	off = qc::VR_MeleeArc_Off();
 	// self.enemy = oenemy;
-	QSETI(G->self, fld::enemy, 351803, oenemy);
+	game::self ().set (&qfields::enemy, oenemy);
 	// self = oself;
 	G->self = oself;
 	// return off;
-	return QRET(off);
+	return off;
 }
 
 // vr_meleearc_test.qc:36
 void VR_MeleeArcTest_Start (int p, float request)
 {
-	QCPP_ENTERF(4791, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MeleeArcTest_Start, 2);
 	float mode, dist, ternary, bestd, yaw, ternary_77517, t0, t1;
 	int best, e, oself;
 	glm::vec3 d, ternary_77510, o;
@@ -95,7 +101,7 @@ void VR_MeleeArcTest_Start (int p, float request)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.deadflag == DEAD_NO && vlen(e.origin - p.origin) < bestd)
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -130,7 +136,7 @@ void VR_MeleeArcTest_Start (int p, float request)
 		// bprint("meleearc: no monster: FAIL\n");
 		QBUILTIN(qb::bprint, QSTR(61827, "meleearc: no monster: FAIL\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector d = best.origin - p.origin;
 	d = E(best)->origin - E(p)->origin;
@@ -168,18 +174,18 @@ void VR_MeleeArcTest_Start (int p, float request)
 	QBUILTIN(qb::anglemod, yaw);
 	QSETF(best, fld::angles_y, 351889, F(OFS_RETURN));
 	// best.ideal_yaw = best.angles_y;
-	QSETF(best, fld::ideal_yaw, 351892, E(best)->angles.y);
+	Ent (best).set (&qfields::ideal_yaw, E(best)->angles.y);
 	// p.health = 1000;
-	QSETF(p, fld::health, 351894, 1000.0f);
+	Ent (p).set (&qfields::health, 1000.0f);
 	// p.armorvalue = 0;
-	QSETF(p, fld::armorvalue, 351896, 0.0f);
+	Ent (p).set (&qfields::armorvalue, 0.0f);
 	// p.armortype = 0;
-	QSETF(p, fld::armortype, 351898, 0.0f);
+	Ent (p).set (&qfields::armortype, 0.0f);
 	// if(best.classname == "monster_sword")
 	if (QCPP_SEQ(E(best)->classname, QSTR(53775, "monster_sword")))
 	{
 		// best.delay = 0; // (the phantom swordsman waits its delay, 10 s, once woken: sword_pause)
-		QSETF(best, fld::delay, 351903, 0.0f);
+		Ent (best).set (&qfields::delay, 0.0f);
 	}
 	// entity oself = self;
 	oself = G->self;
@@ -190,7 +196,7 @@ void VR_MeleeArcTest_Start (int p, float request)
 	if (!QI(t0))
 	{
 		// self.enemy = p;
-		QSETI(G->self, fld::enemy, 351911, p);
+		game::self ().set (&qfields::enemy, p);
 		// FoundTarget();
 		qc::FoundTarget();
 	}
@@ -224,13 +230,13 @@ void VR_MeleeArcTest_Start (int p, float request)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_melee_turn);
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61828, "meleearc: start %s mode %g dist %g arc %g (%g deg, turn %g)\n"), QF(E(best)->classname), mode, dist, t0, t1, F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_meleearc_test.qc:91
 void VR_MeleeArcTest_Frame ()
 {
-	QCPP_ENTERF(4792, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_MeleeArcTest_Frame, 2);
 	float request, t0, t3;
 	int p, m;
 	glm::vec3 d, o, v0;
@@ -254,7 +260,7 @@ void VR_MeleeArcTest_Frame ()
 	if ((!G->vr_mat_mode) || QCPP_ENOT(p))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity m = vr_mat_mon;
 	m = G->vr_mat_mon;
@@ -295,7 +301,7 @@ void VR_MeleeArcTest_Frame ()
 			G->vr_mat_after = G->vr_mat_after + 1.0f;
 		}
 		// p.health = 1000;
-		QSETF(p, fld::health, 351999, 1000.0f);
+		Ent (p).set (&qfields::health, 1000.0f);
 	}
 	// if(vr_mat_mode == 3 && !vr_mat_stepped && m.health > 0 && m.vr_melee_time > vr_mat_start)
 	t3 = !G->vr_mat_stepped;
@@ -343,7 +349,6 @@ void VR_MeleeArcTest_Frame ()
 		G->vr_mat_mode = 0.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

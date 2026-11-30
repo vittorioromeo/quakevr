@@ -6,6 +6,7 @@
 #include "decls/combat.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,7 +18,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int pain_finished = 476;
 } // namespace fld
 namespace qb
 {
@@ -27,6 +27,13 @@ constexpr int cvar_set = 49;
 constexpr int find = 17;
 constexpr int nextent = 41;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_TestHit_One = 3887;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -143,7 +150,8 @@ void VR_TestHit_Frame ()
 // vr_hitreact_test.qc:57
 void VR_TestHit_One (int pl, int best, float part)
 {
-	QCPP_ENTERF(3887, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TestHit_One, 6);
 	float lo, hi, dmg, t0, t7;
 	glm::vec3 dir, right, at, v0;
 	// vector dir = best.origin - pl.origin;
@@ -223,7 +231,7 @@ void VR_TestHit_One (int pl, int best, float part)
 		if (QI(t0))
 		{
 			// best.pain_finished = time + 5;
-			QSETF(best, fld::pain_finished, 262678, G->time + 5.0f);
+			Ent (best).set (&qfields::pain_finished, G->time + 5.0f);
 			// T_Damage(best, pl, world, dmg);
 			qc::T_Damage(best, pl, G->world, dmg);
 			// else
@@ -239,7 +247,6 @@ void VR_TestHit_One (int pl, int best, float part)
 	// hit_targ = world;
 	G->hit_targ = G->world;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

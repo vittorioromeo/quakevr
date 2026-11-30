@@ -6,6 +6,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -17,9 +18,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int health = 48;
-constexpr int vr_ar_type = 986;
-constexpr int vr_ar_mask = 987;
 } // namespace fld
 namespace qb
 {
@@ -29,6 +27,16 @@ constexpr int nextent = 41;
 constexpr int dprint = 22;
 constexpr int sprintf = 65;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_TestOnly = 735;
+constexpr int VR_TestSkips = 736;
+constexpr int VR_TestKill_Frame = 737;
+constexpr int VR_TestHurt_Frame = 738;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -37,25 +45,27 @@ namespace qc
 // combat_test.qc:6
 void VR_TestOnly (int xTarget)
 {
-	QCPP_ENTERF(735, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TestOnly, 2);
 	// vr_test_only = xTarget;
 	G->vr_test_only = xTarget;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // combat_test.qc:12
 float VR_TestSkips (int e)
 {
-	QCPP_ENTERF(736, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TestSkips, 4);
 	// return (vr_test_only != world && e != vr_test_only);
-	return QRET((G->vr_test_only != G->world) && (e != G->vr_test_only));
+	return (G->vr_test_only != G->world) && (e != G->vr_test_only);
 }
 
 // combat_test.qc:20
 void VR_TestKill_Frame ()
 {
-	QCPP_ENTERF(737, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TestKill_Frame, 2);
 	float want, bestD, part, lo, hi, t0, t7;
 	int pl, best, e;
 	glm::vec3 dir, right, at, v0;
@@ -65,7 +75,7 @@ void VR_TestKill_Frame ()
 	if (want < 1.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_test_kill", "0");
 	QBUILTIN(qb::cvar_set, QSTR(53312, "vr_test_kill"), QSTR(53525, "0"));
@@ -80,7 +90,7 @@ void VR_TestKill_Frame ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e) &&
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -124,7 +134,7 @@ void VR_TestKill_Frame ()
 		// dprint("test kill: no live monster\n");
 		QBUILTIN(qb::dprint, QSTR(53839, "test kill: no live monster\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float part = want - 1;
 	part = want - 1.0f;
@@ -184,11 +194,11 @@ void VR_TestKill_Frame ()
 	// dprint(sprintf("test kill: %s at %v struck %g at %v\n", best.classname, best.origin, part, at));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53842, "test kill: %s at %v struck %g at %v\n"), QF(E(best)->classname), E(best)->origin, part, at));
 	// best.health = 1;
-	QSETF(best, fld::health, 95409, 1.0f);
+	Ent (best).set (&qfields::health, 1.0f);
 	// best.vr_ar_type = 0;
-	QSETF(best, fld::vr_ar_type, 95411, 0.0f);
+	Ent (best).set (&qfields::vr_ar_type, 0.0f);
 	// best.vr_ar_mask = 0;
-	QSETF(best, fld::vr_ar_mask, 95413, 0.0f);
+	Ent (best).set (&qfields::vr_ar_mask, 0.0f);
 	// T_Damage(best, pl, pl, 20);
 	qc::T_Damage(best, pl, pl, 20.0f);
 	// VR_Hit_End();
@@ -196,13 +206,13 @@ void VR_TestKill_Frame ()
 	// hit_targ = world;
 	G->hit_targ = G->world;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // combat_test.qc:94
 void VR_TestHurt_Frame ()
 {
-	QCPP_ENTERF(738, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_TestHurt_Frame, 2);
 	float dmg, bestD, before, t0, t2;
 	int pl, best, e;
 	glm::vec3 away;
@@ -212,7 +222,7 @@ void VR_TestHurt_Frame ()
 	if (dmg == 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_test_hurt", "0");
 	QBUILTIN(qb::cvar_set, QSTR(53311, "vr_test_hurt"), QSTR(53525, "0"));
@@ -227,7 +237,7 @@ void VR_TestHurt_Frame ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e) &&
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -271,7 +281,7 @@ void VR_TestHurt_Frame ()
 		// dprint("test hurt: no live monster\n");
 		QBUILTIN(qb::dprint, QSTR(53843, "test hurt: no live monster\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float before = best.health;
 	before = E(best)->health;
@@ -291,7 +301,6 @@ void VR_TestHurt_Frame ()
 	F(OFS_RETURN) = qbi::vlen(away);
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53844, "test hurt: %s %g damage, health %g -> %g, %.1f u away\n"), QF(E(best)->classname), dmg, before, E(best)->health, F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

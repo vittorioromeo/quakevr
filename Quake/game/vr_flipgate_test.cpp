@@ -8,6 +8,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -31,6 +32,15 @@ constexpr int weaponanygrip = 85;
 constexpr int weaponhotspot = 82;
 constexpr int weapondrawnpose = 95;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_FGT_Spot = 4369;
+constexpr int VR_FGT_Begin = 4370;
+constexpr int VR_FGT_Frame = 4371;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -39,33 +49,35 @@ namespace qc
 // vr_flipgate_test.qc:22
 float VR_FGT_Spot (float xType)
 {
-	QCPP_ENTERF(4369, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FGT_Spot, 1);
 	float i;
 	bool t0;
 	// for(float i = 0; i < 4; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 4.0f)) break;
 		// if(weaponhotspotinfo(self, cVR_MainHand, i, 0) == xType)
 		t0 = QBUILTINF(qb::weaponhotspotinfo, G->self, G->TRUE_, i, 0.0f) == xType;
 		if (t0)
 		{
 			// return i;
-			return QRET(i);
+			return i;
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// return -1;
-	return QRET(-1.0f);
+	return -1.0f;
 }
 
 // vr_flipgate_test.qc:34
 void VR_FGT_Begin ()
 {
-	QCPP_ENTERF(4370, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FGT_Begin, 3);
 	// VR_Test_BeginFlags("flipgate", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(60270, "flipgate");
 	F(OFS_PARM1) = G->TRUE_;
@@ -100,13 +112,14 @@ void VR_FGT_Begin ()
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(317580, 1, qct::VR_ET_To);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_flipgate_test.qc:48
 void VR_FGT_Frame ()
 {
-	QCPP_ENTERF(4371, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FGT_Frame, 7);
+	const Ent self = game::self ();
 	float t17 = F(85782); // (read before written on a path: the VM's slot)
 	float t, h, off, c, sword, k, ternary, ternary_77507, refuse, held, ternary_77522, spot, ternary_77527, ternary_77529, ternary_77533, flipped, t0, t3, t5, t7, t8, t10;
 	int p, what, ternary_77510, ternary_77511, ternary_77512, ternary_77513, ternary_77521, b, ternary_77534, ternary_77536, ternary_77537;
@@ -133,7 +146,7 @@ void VR_FGT_Frame ()
 		// vr_et_on = 0;
 		G->vr_et_on = 0.0f;
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(t > VR_ET_GIVEUP)
 	if (t > G->MOVETYPE_BOUNCE_)
@@ -148,7 +161,7 @@ void VR_FGT_Frame ()
 		// VR_EH_NextCase();
 		qc::VR_EH_NextCase();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float sword = c >= 4 && c <= 7;
 	sword = (c >= 4.0f) && (c <= 7.0f);
@@ -222,7 +235,7 @@ void VR_FGT_Frame ()
 		// VR_EH_NextCase();
 		qc::VR_EH_NextCase();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector eye = VRGetHeadPos(p);
 	eye = qc::VRGetHeadPos(p);
@@ -258,7 +271,7 @@ void VR_FGT_Frame ()
 		// VR_ET_To(1);
 		qc::VR_ET_To(1.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 1 && VR_HandGrabUtil_IsHandGrabbing(p, h) && t > 0.2)
 	t3 = G->vr_et_s == 1.0f;
@@ -281,7 +294,7 @@ void VR_FGT_Frame ()
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 2 && t > 0.4)
 	if ((G->vr_et_s == 2.0f) && (t > 0.400000006f))
@@ -311,7 +324,7 @@ void VR_FGT_Frame ()
 				// VR_EH_NextCase();
 				qc::VR_EH_NextCase();
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// to = weaponhotspot(p, h, spot);
 			to = QBUILTINV(qb::weaponhotspot, p, h, spot);
@@ -336,7 +349,7 @@ void VR_FGT_Frame ()
 			// VR_Test_Print(sprintf("flipgate: (%s: the blade %.1f long, the off hand %.1f from the hand)\n", what, vlen(b.mh_far - b.mh_grip),
 			// vlen(to - VRGetHandPos(h))));
 			t3 = qbi::vlen(E(b)->mh_far - E(b)->mh_grip);
-			F(OFS_RETURN) = qbi::vlen(to - ((E(G->self)->handpos * float(h != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(h == G->cVR_OffHand))));
+			F(OFS_RETURN) = qbi::vlen(to - ((self->handpos * float(h != G->cVR_OffHand)) + (self->offhandpos * float(h == G->cVR_OffHand))));
 			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60281, "flipgate: (%s: the blade %.1f long, the off hand %.1f from t..."), what, t3, F(OFS_RETURN))));
 		}
 		// if(k == 0)
@@ -354,7 +367,7 @@ void VR_FGT_Frame ()
 		// VR_ET_To(10);
 		qc::VR_ET_To(10.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 10 && t > 0.2)
 	t5 = t > 0.200000003f;
@@ -365,7 +378,7 @@ void VR_FGT_Frame ()
 		// VR_ET_To(11);
 		qc::VR_ET_To(11.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 11 && (held || t > 1))
 	t3 = G->vr_et_s == 11.0f;
@@ -383,7 +396,7 @@ void VR_FGT_Frame ()
 		// VR_ET_To(30);
 		qc::VR_ET_To(30.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 30 && t > 0.2)
 	if ((G->vr_et_s == 30.0f) && (t > 0.200000003f))
@@ -468,7 +481,7 @@ void VR_FGT_Frame ()
 		}
 		qc::VR_ET_To(31.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(vr_et_s == 31 && t > 0.3)
 	if ((G->vr_et_s == 31.0f) && (t > 0.300000012f))
@@ -487,7 +500,6 @@ void VR_FGT_Frame ()
 	}
 	// };
 s317982:
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

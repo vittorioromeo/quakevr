@@ -7,6 +7,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -18,9 +19,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int movetype = 8;
-constexpr int velocity = 16;
-constexpr int impulse = 68;
 } // namespace fld
 namespace qb
 {
@@ -33,6 +31,13 @@ constexpr int setmodel = 4;
 constexpr int setorigin = 3;
 constexpr int sprintf = 65;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_FlatKeysTest_Frame = 4445;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -41,7 +46,8 @@ namespace qc
 // vr_flatkeys_test.qc:16
 void VR_FlatKeysTest_Frame ()
 {
-	QCPP_ENTERF(4445, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FlatKeysTest_Frame, 2);
 	float mode, ternary_77505, ternary_77506, ternary_77507, ternary_77509, ternary_77510, ternary_77511, ternary_77512, ternary_77514, eye, ternary_77517, state, lit, worn, ternary_77523, t0, t3, t5, t7, t10, t12, t14, t19, t20;
 	int player, g_, hMain, hOff, ternary, ternary_77508, left, ternary_77515, cMain, cOff, ternary_77524, ternary_77525;
 	// float mode = cvar_hget(cvarh_vr_flatkeys_test);
@@ -50,7 +56,7 @@ void VR_FlatKeysTest_Frame ()
 	if (!QI(mode))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity player = VR_Player();
 	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -60,7 +66,7 @@ void VR_FlatKeysTest_Frame ()
 		// cvar_set("vr_flatkeys_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(52281, "vr_flatkeys_test"), QSTR(53525, "0"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!VR_FlatPlay(player))
 	t0 = qc::VR_FlatPlay(player);
@@ -71,7 +77,7 @@ void VR_FlatKeysTest_Frame ()
 		// cvar_set("vr_flatkeys_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(52281, "vr_flatkeys_test"), QSTR(53525, "0"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(mode == 3)
 	if (mode == 3.0f)
@@ -81,13 +87,13 @@ void VR_FlatKeysTest_Frame ()
 		// entity g = spawn();
 		g_ = QBUILTINI(qb::spawn);
 		// g.classname = "vr_test_gib";
-		QSETI(g_, fld::classname, 323992, QSTR(60501, "vr_test_gib"));
+		Ent (g_).set (&qfields::classname, QSTR(60501, "vr_test_gib"));
 		// setmodel(g, "progs/gib2.mdl");
 		QBUILTIN(qb::setmodel, g_, QSTR(53703, "progs/gib2.mdl"));
 		// g.movetype = MOVETYPE_BOUNCE;
-		QSETF(g_, fld::movetype, 323997, G->MOVETYPE_BOUNCE_);
+		Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 		// g.velocity = '0 0 -10';
-		QSETV3(g_, fld::velocity, 323999, glm::vec3(0.0f, 0.0f, -10.0f));
+		Ent (g_).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, -10.0f));
 		// setorigin(g, player.origin + v_forward * 52 + '0 0 8');
 		QBUILTIN(qb::setorigin, g_, (E(player)->origin + (G->v_forward * 52.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
 		// VR_MakeGibGrabbable(g);
@@ -97,7 +103,7 @@ void VR_FlatKeysTest_Frame ()
 		// cvar_set("vr_flatkeys_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(52281, "vr_flatkeys_test"), QSTR(53525, "0"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(mode == 4)
 	if (mode == 4.0f)
@@ -185,7 +191,7 @@ void VR_FlatKeysTest_Frame ()
 		// cvar_set("vr_flatkeys_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(52281, "vr_flatkeys_test"), QSTR(53525, "0"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(mode == 2)
 	if (mode == 2.0f)
@@ -206,20 +212,20 @@ void VR_FlatKeysTest_Frame ()
 			}
 			G->flatkeysTestWas = ternary_77512;
 			// player.impulse = 47; // G, through the game's own impulse path
-			QSETF(player, fld::impulse, 324132, 47.0f);
+			Ent (player).set (&qfields::impulse, 47.0f);
 			// flatkeysTestStep = 3;
 			G->flatkeysTestStep = 3.0f;
 			// bprint(sprintf("flatkeys: G sent (impulse 47), main hand held weapon %g\n", flatkeysTestWas));
 			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60509, "flatkeys: G sent (impulse 47), main hand held weapon %g\n"), G->flatkeysTestWas));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(--flatkeysTestStep > 0)
 		G->flatkeysTestStep = G->flatkeysTestStep + -1.0f;
 		if (G->flatkeysTestStep > 0.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// entity left = VR_Carry_Held(player, cVR_MainHand);
 		left = qc::VR_Carry_Held(player, G->TRUE_);
@@ -245,7 +251,7 @@ void VR_FlatKeysTest_Frame ()
 		// cvar_set("vr_flatkeys_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(52281, "vr_flatkeys_test"), QSTR(53525, "0"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float eye = player.headpos == '0 0 0' ? 0 : player.headpos_z - player.absmin_z;
 	if (qveq(E(player)->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
@@ -306,7 +312,6 @@ void VR_FlatKeysTest_Frame ()
 	// cvar_set("vr_flatkeys_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(52281, "vr_flatkeys_test"), QSTR(53525, "0"));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -8,6 +8,7 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -19,8 +20,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int velocity = 16;
-constexpr int health = 48;
 } // namespace fld
 namespace qb
 {
@@ -33,6 +32,19 @@ constexpr int sprintf = 65;
 constexpr int ftos = 23;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_FA_Kind = 4406;
+constexpr int VR_FA_AtHead = 4407;
+constexpr int VR_FA_Name = 4408;
+constexpr int VR_FA_Begin = 4409;
+constexpr int VR_FA_Floats = 4410;
+constexpr int VR_FA_Head = 4411;
+constexpr int VR_FA_Frame = 4412;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -41,58 +53,60 @@ namespace qc
 // vr_floataxe_test.qc:24
 float VR_FA_Kind (float c)
 {
-	QCPP_ENTERF(4406, 4);
+	const FnFrame frame (fnum::VR_FA_Kind, 4);
 	float ternary;
 	// float(float c) VR_FA_Kind = { return (c == 0 || c == 4) ? 2 : 0; }; // zombie, grunt
 	if ((c == 0.0f) || (c == 4.0f))
 	{
 		ternary = 2.0f;
-		return QRET(ternary);
+		return ternary;
 	}
 	ternary = 0.0f;
-	return QRET(ternary);
+	return ternary;
 }
 
 // vr_floataxe_test.qc:25
 float VR_FA_AtHead (float c)
 {
-	QCPP_ENTERF(4407, 2);
+	const FnFrame frame (fnum::VR_FA_AtHead, 2);
 	// float(float c) VR_FA_AtHead = { return c <= 1; };
-	return QRET(c <= 1.0f);
+	return c <= 1.0f;
 }
 
 // vr_floataxe_test.qc:28
 int VR_FA_Name (float c)
 {
-	QCPP_ENTERF(4408, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FA_Name, 2);
 	// if(c == 0) { return "an axe at a zombie's head"; }
 	if (c == 0.0f)
 	{
-		return QRET(QSTR(60395, "an axe at a zombie's head"));
+		return QSTR(60395, "an axe at a zombie's head");
 	}
 	// if(c == 1) { return "an axe at a grunt's head"; }
 	if (c == 1.0f)
 	{
-		return QRET(QSTR(60396, "an axe at a grunt's head"));
+		return QSTR(60396, "an axe at a grunt's head");
 	}
 	// if(c == 2) { return "an axe in a grunt's chest, the grunt gibbed"; }
 	if (c == 2.0f)
 	{
-		return QRET(QSTR(60397, "an axe in a grunt's chest, the grunt gibbed"));
+		return QSTR(60397, "an axe in a grunt's chest, the grunt gibbed");
 	}
 	// if(c == 3) { return "an axe in a grunt's chest, the grunt removed"; }
 	if (c == 3.0f)
 	{
-		return QRET(QSTR(60398, "an axe in a grunt's chest, the grunt removed"));
+		return QSTR(60398, "an axe in a grunt's chest, the grunt removed");
 	}
 	// return "an axe in a zombie's chest, the zombie gibbed";
-	return QRET(QSTR(60399, "an axe in a zombie's chest, the zombie gibbed"));
+	return QSTR(60399, "an axe in a zombie's chest, the zombie gibbed");
 }
 
 // vr_floataxe_test.qc:37
 void VR_FA_Begin ()
 {
-	QCPP_ENTERF(4409, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FA_Begin, 3);
 	// VR_Test_BeginFlags("floataxe", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(60400, "floataxe");
 	F(OFS_PARM1) = G->TRUE_;
@@ -117,13 +131,13 @@ void VR_FA_Begin ()
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(320397, 1, qct::VR_ET_To);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_floataxe_test.qc:49
 float VR_FA_Floats (int w)
 {
-	QCPP_ENTERF(4410, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FA_Floats, 3);
 	float t0;
 	int t2 = I(85778); // (read before written on a path: the VM's slot)
 	int h;
@@ -132,14 +146,14 @@ float VR_FA_Floats (int w)
 	if (E(w)->movetype != G->cVR_OffHand)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(!VR_AxeStick_IsStuck(w))
 	t0 = qc::VR_AxeStick_IsStuck(w);
 	if (!QI(t0))
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// entity h = w.vr_stick_ent;
 	h = E(w)->vr_stick_ent;
@@ -160,13 +174,14 @@ float VR_FA_Floats (int w)
 		}
 		t1 = t1 || QF(t2);
 	}
-	return QRET(t0 && t1);
+	return t0 && t1;
 }
 
 // vr_floataxe_test.qc:64
 glm::vec3 VR_FA_Head (int m)
 {
-	QCPP_ENTERF(4411, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FA_Head, 3);
 	float hb;
 	glm::vec3 v0;
 	// float hb = ragdolllimbs(m, 3);
@@ -176,16 +191,17 @@ glm::vec3 VR_FA_Head (int m)
 	{
 		// return limbplace(m, hb, 3) - '0 0 3'; // (its surface's point is its top: a zombie's blade would pass over, its handle striking)
 		v0 = QBUILTINV(qb::limbplace, m, hb, 3.0f) - glm::vec3(0.0f, 0.0f, 3.0f);
-		return QRET(v0);
+		return v0;
 	}
 	// return m.origin + '0 0 1' * (m.maxs_z - 8);
-	return QRET(E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z - 8.0f)));
+	return E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z - 8.0f));
 }
 
 // vr_floataxe_test.qc:74
 void VR_FA_Frame ()
 {
-	QCPP_ENTERF(4412, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_FA_Frame, 6);
 	float t2 = F(85777); // (read before written on a path: the VM's slot)
 	float t, head, fly, drop, ternary_77515, inIt, fell, t0;
 	int p, m, w, name;
@@ -215,7 +231,7 @@ void VR_FA_Frame ()
 			// vr_et_on = 0;
 			G->vr_et_on = 0.0f;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_ET_Clean();
 		qc::VR_ET_Clean();
@@ -224,7 +240,7 @@ void VR_FA_Frame ()
 		// setorigin(p, vr_eh_home);
 		QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 320464, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// makevectors([0, p.angles_y, 0]);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 		// vr_et_m = VR_Test_Spawn(p, VR_FA_Kind(vr_fa_case), p.origin + v_forward * 160, p.angles_y + 180);
@@ -233,7 +249,7 @@ void VR_FA_Frame ()
 		// VR_ET_To(1);
 		qc::VR_ET_To(1.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 1)
 	if (G->vr_et_s == 1.0f)
@@ -242,7 +258,7 @@ void VR_FA_Frame ()
 		if (t < 0.300000012f)
 		{
 			// return; // (on the floor, its pose taken)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(m == world)
 		if (m == G->world)
@@ -256,7 +272,7 @@ void VR_FA_Frame ()
 			// VR_ET_To(0);
 			qc::VR_ET_To(0.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float head = VR_FA_AtHead(vr_fa_case);
 		head = qc::VR_FA_AtHead(G->vr_fa_case);
@@ -295,7 +311,7 @@ void VR_FA_Frame ()
 		{
 			ternary_77515 = qbi::max_(E(m)->health, 500.0f);
 		}
-		QSETF(m, fld::health, 320555, ternary_77515);
+		Ent (m).set (&qfields::health, ternary_77515);
 		// if(!head)
 		if (!QI(head))
 		{
@@ -311,7 +327,7 @@ void VR_FA_Frame ()
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 2)
 	if (G->vr_et_s == 2.0f)
@@ -355,12 +371,12 @@ void VR_FA_Frame ()
 					// VR_ET_To(0);
 					qc::VR_ET_To(0.0f);
 					// return;
-					QCPP_LEAVE(); return;
+					return;
 				}
 				// VR_ET_To(3);
 				qc::VR_ET_To(3.0f);
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// VR_Test_Check(m.vr_headless, sprintf("%s: its head off (headless %g, health %g)", VR_FA_Name(vr_fa_case), m.vr_headless, m.health));
 			I(OFS_RETURN) = qc::VR_FA_Name(G->vr_fa_case);
@@ -374,7 +390,7 @@ void VR_FA_Frame ()
 			qc::VR_ET_To(4.0f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 3)
 	if (G->vr_et_s == 3.0f)
@@ -383,7 +399,7 @@ void VR_FA_Frame ()
 		if (t < 0.200000003f)
 		{
 			// return; // (its stick settled)
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_fa_z0 = w.origin_z;
 		G->vr_fa_z0 = E(w)->origin.z;
@@ -406,7 +422,7 @@ void VR_FA_Frame ()
 		}
 		qc::VR_ET_To(4.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_et_s == 4)
 	if (G->vr_et_s == 4.0f)
@@ -418,7 +434,7 @@ void VR_FA_Frame ()
 		if (t < G->TRUE_)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// float fell = vr_fa_z0 - w.origin_z;
 		fell = G->vr_fa_z0 - E(w)->origin.z;
@@ -442,7 +458,6 @@ void VR_FA_Frame ()
 		qc::VR_ET_To(0.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

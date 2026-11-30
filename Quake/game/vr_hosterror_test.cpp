@@ -5,6 +5,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -15,12 +16,18 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int frags = 49;
 } // namespace fld
 namespace qb
 {
 constexpr int dprint = 22;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_HostErrorTest_Raise = 3961;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -29,16 +36,16 @@ namespace qc
 // vr_hosterror_test.qc:6
 void VR_HostErrorTest_Raise ()
 {
-	QCPP_ENTERF(3961, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_HostErrorTest_Raise, 3);
 	int e;
 	// entity e = world;
 	e = G->world;
 	// dprint("vr_hosterror_test: QuakeC writes a field of the world: a QuakeC error\n");
 	QBUILTIN(qb::dprint, QSTR(58633, "vr_hosterror_test: QuakeC writes a field of the world: a Qua..."));
 	// e.frags = e.frags + 1;
-	QSETF(e, fld::frags, 269108, E(e)->frags + 1.0f);
+	Ent (e).set (&qfields::frags, E(e)->frags + 1.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -8,6 +8,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -20,10 +21,6 @@ namespace fld
 {
 constexpr int targetname = 91;
 constexpr int classname = 28;
-constexpr int items = 58;
-constexpr int ammo_rockets = 56;
-constexpr int vr_dummy_hp = 2689;
-constexpr int health = 48;
 } // namespace fld
 namespace qb
 {
@@ -36,6 +33,26 @@ constexpr int localcmd = 39;
 constexpr int dprint = 22;
 constexpr int bprint = 21;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_RT_To = 4574;
+constexpr int VR_RT_Resume = 4575;
+constexpr int VR_RT_Store = 4576;
+constexpr int VR_RT_End = 4577;
+constexpr int VR_RT_Mod = 4578;
+constexpr int VR_RT_Layout = 4579;
+constexpr int VR_RT_Links = 4580;
+constexpr int VR_RT_CheckLayout = 4581;
+constexpr int VR_RT_Pickups = 4582;
+constexpr int VR_RT_Ironman = 4583;
+constexpr int VR_RunTest_Frame = 4584;
+constexpr int VR_RLT_Blow = 4585;
+constexpr int VR_Run_LaunchCheck = 4586;
+constexpr int VR_Run_PresetLaunchCheck = 4587;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -44,7 +61,8 @@ namespace qc
 // vr_run_test.qc:26
 void VR_RT_To (float step, float load)
 {
-	QCPP_ENTERF(4574, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RT_To, 2);
 	// cvar_set("vr_run_test_step", ftos(step));
 	QBUILTIN(qb::ftos, step);
 	QBUILTIN(qb::cvar_set, QSTR(53069, "vr_run_test_step"), F(OFS_RETURN));
@@ -53,13 +71,13 @@ void VR_RT_To (float step, float load)
 	// vr_rt_frames = 0;
 	G->vr_rt_frames = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_run_test.qc:33
 void VR_RT_Resume (int tag)
 {
-	QCPP_ENTERF(4575, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RT_Resume, 2);
 	float t;
 	// VR_Test_Begin(tag); // (dprint: a broadcast before a map load never reaches the console)
 	qc::VR_Test_Begin(tag);
@@ -70,24 +88,24 @@ void VR_RT_Resume (int tag)
 	// vr_test_fail = t - vr_test_pass * 1000;
 	G->vr_test_fail = t - (G->vr_test_pass * 1000.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_run_test.qc:41
 void VR_RT_Store ()
 {
-	QCPP_ENTERF(4576, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RT_Store, 3);
 	// cvar_set("vr_run_test_tally", ftos(vr_test_pass * 1000 + vr_test_fail));
 	QBUILTIN(qb::ftos, (G->vr_test_pass * 1000.0f) + G->vr_test_fail);
 	QBUILTIN(qb::cvar_set, QSTR(53070, "vr_run_test_tally"), F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_run_test.qc:50
 void VR_RT_End ()
 {
-	QCPP_ENTERF(4577, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RT_End, 2);
 	// vr_test_flags = vr_test_flags | VR_TEST_ECHO;
 	G->vr_test_flags = (float)((int)G->vr_test_flags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// VR_Test_Verdict();
@@ -101,23 +119,23 @@ void VR_RT_End ()
 	F(OFS_PARM1) = G->cVR_OffHand;
 	QCPP_CALL(333546, 2, qct::VR_RT_To);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_run_test.qc:57
 float VR_RT_Mod (float x, float m)
 {
-	QCPP_ENTERF(4578, 2);
+	const FnFrame frame (fnum::VR_RT_Mod, 2);
 	float t0;
 	// float(float x, float m) VR_RT_Mod = { return x - floor(x / m) * m; };
 	t0 = qbi::floor(x / m) * m;
-	return QRET(x - t0);
+	return x - t0;
 }
 
 // vr_run_test.qc:67
 void VR_RT_Layout (float balanced)
 {
-	QCPP_ENTERF(4579, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RT_Layout, 8);
 	float r0, r, cat0, tier0, gun0, ok, t0, t1, t2;
 	int e;
 	// vr_rt_swapped = 0;
@@ -136,7 +154,7 @@ void VR_RT_Layout (float balanced)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.vr_rpk_row < 0)
 		if (E(e)->vr_rpk_row < 0.0f)
@@ -253,13 +271,13 @@ void VR_RT_Layout (float balanced)
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_run_test.qc:123
 float VR_RT_Links ()
 {
-	QCPP_ENTERF(4580, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RT_Links, 3);
 	float t1 = F(86140); // (read before written on a path: the VM's slot)
 	float n;
 	int e, t, t0;
@@ -269,7 +287,7 @@ float VR_RT_Links ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.target != "")
 		if (QI(QCPP_SNE(E(e)->target, QSTR(53425, ""))))
@@ -301,13 +319,14 @@ float VR_RT_Links ()
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// return n;
-	return QRET(n);
+	return n;
 }
 
 // vr_run_test.qc:140
 void VR_RT_CheckLayout (float balanced, int what)
 {
-	QCPP_ENTERF(4581, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RT_CheckLayout, 2);
 	float t0;
 	int ternary;
 	// VR_RT_Layout(balanced);
@@ -335,13 +354,13 @@ void VR_RT_CheckLayout (float balanced, int what)
 	QBUILTIN(qb::sprintf, QSTR(60876, "%s: the items the map names or counts kept (%g)"), what, G->vr_rpk_kept);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_run_test.qc:150
 void VR_RT_Pickups ()
 {
-	QCPP_ENTERF(4582, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RT_Pickups, 2);
 	float t1 = F(77506); // (read before written on a path: the VM's slot)
 	float step, mode, t0, t2, t3;
 	[[maybe_unused]] int p;
@@ -774,13 +793,13 @@ void VR_RT_Pickups ()
 	}
 	qc::VR_RT_Store();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_run_test.qc:339
 void VR_RT_Ironman ()
 {
-	QCPP_ENTERF(4583, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RT_Ironman, 2);
 	float t1 = F(77504); // (read before written on a path: the VM's slot)
 	float step, refused, t0, t2;
 	int p, oldself;
@@ -810,9 +829,9 @@ void VR_RT_Ironman ()
 		t0 = qbi::cvar_hget(G->cvarh_vr_run_ironman) == 1.0f;
 		qc::VR_Test_Check(float(t0 && float(QCPP_SEQ(G->mapname, QSTR(56156, "e1m1")))), QSTR(60929, "e1m1, Ironman on"));
 		// p.items = p.items | IT_ROCKET_LAUNCHER;
-		QSETF(p, fld::items, 334381, (float)((int)E(p)->items | (int)G->FL_MONSTER_));
+		Ent (p).set (&qfields::items, (float)((int)E(p)->items | (int)G->FL_MONSTER_));
 		// p.ammo_rockets = 50;
-		QSETF(p, fld::ammo_rockets, 334383, 50.0f);
+		Ent (p).set (&qfields::ammo_rockets, 50.0f);
 		// localcmd("save mp_iron_test\n");
 		QBUILTIN(qb::localcmd, QSTR(60930, "save mp_iron_test\n"));
 		// VR_RT_To(22, FALSE);
@@ -866,9 +885,9 @@ void VR_RT_Ironman ()
 		QBUILTIN(qb::ftos, G->vr_rt_hash);
 		QBUILTIN(qb::cvar_set, QSTR(53068, "vr_run_test_c"), F(OFS_RETURN));
 		// p.items = p.items | IT_GRENADE_LAUNCHER;
-		QSETF(p, fld::items, 334454, (float)((int)E(p)->items | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		Ent (p).set (&qfields::items, (float)((int)E(p)->items | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 		// p.ammo_rockets = 7;
-		QSETF(p, fld::ammo_rockets, 334456, 7.0f);
+		Ent (p).set (&qfields::ammo_rockets, 7.0f);
 		// T_Damage(p, world, world, 5000);
 		qc::T_Damage(p, G->world, G->world, 5000.0f);
 		// VR_Test_Check(p.health <= 0, "killed");
@@ -881,7 +900,7 @@ void VR_RT_Ironman ()
 		// if(p.deadflag < DEAD_DEAD) return; // (its death's frames: the respawn waits for them as Quake's does)
 		if (E(p)->deadflag < G->VR_ATT_DAGGER_)
 		{
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Test_Check(!vr_death_menu_hold, "dead: no death menu holds the respawn (no saves to load)");
 		qc::VR_Test_Check(float(!G->vr_death_menu_hold), QSTR(60935, "dead: no death menu holds the respawn (no saves to load)"));
@@ -972,13 +991,13 @@ void VR_RT_Ironman ()
 	// VR_RT_Store();
 	qc::VR_RT_Store();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_run_test.qc:422
 void VR_RunTest_Frame ()
 {
-	QCPP_ENTERF(4584, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RunTest_Frame, 2);
 	float ask, iron, ternary, ternary_77502, step;
 	int p, ternary_77505;
 	// float ask = cvar_hget(cvarh_vr_runpickups_test);
@@ -1013,7 +1032,7 @@ void VR_RunTest_Frame ()
 		}
 		qc::VR_RT_To(ternary, G->cVR_OffHand);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float step = cvar_hget(cvarh_vr_run_test_step);
 	step = qbi::cvar_hget(G->cvarh_vr_run_test_step);
@@ -1021,7 +1040,7 @@ void VR_RunTest_Frame ()
 	if (!QI(step))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -1046,13 +1065,13 @@ void VR_RunTest_Frame ()
 		// VR_RT_End();
 		qc::VR_RT_End();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(vr_rt_load || !p || (p.health <= 0 && step != 25))
 	if ((G->vr_rt_load || QCPP_ENOT(p)) || ((E(p)->health <= 0.0f) && (step != 25.0f)))
 	{
 		// return; // (the map asked for not loaded yet, or its player not in)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(step != 25) dprint(sprintf("runtest: step %g on %s\n", step, mapname));
 	if (step != 25.0f)
@@ -1064,18 +1083,18 @@ void VR_RunTest_Frame ()
 	{
 		qc::VR_RT_Ironman();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else VR_RT_Pickups();
 	qc::VR_RT_Pickups();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_run_test.qc:460
 float VR_RLT_Blow (int e, int p, float dmg, float how, float run)
 {
-	QCPP_ENTERF(4585, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_RLT_Blow, 2);
 	float dummy, h0, ternary, savedHealth, glass, lost, ternary_77511;
 	int oldself;
 	// float dummy = VR_IsDummy(e);
@@ -1131,20 +1150,21 @@ float VR_RLT_Blow (int e, int p, float dmg, float how, float run)
 	// if(dummy) e.vr_dummy_hp = h0;
 	if (dummy != 0.0f)
 	{
-		QSETF(e, fld::vr_dummy_hp, 334714, h0);
+		Ent (e).set (&qfields::vr_dummy_hp, h0);
 		// return lost;
-		return QRET(lost);
+		return lost;
 	}
 	// else e.health = savedHealth;
-	QSETF(e, fld::health, 334717, savedHealth);
+	Ent (e).set (&qfields::health, savedHealth);
 	// return lost;
-	return QRET(lost);
+	return lost;
 }
 
 // vr_run_test.qc:484
 float VR_Run_LaunchCheck (float w, float gm, float en)
 {
-	QCPP_ENTERF(4586, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Run_LaunchCheck, 4);
 	float g_, m, ternary, count, random, pickups, ok, want, ternary_77511, blows, monster, refused, looked, strike, a0, b0, a, b, gun, ternary_77523, t0, t1;
 	int p, e;
 	// entity p = VR_Player();
@@ -1153,7 +1173,7 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 	if (!p)
 	{
 		QBUILTIN(qb::bprint, QSTR(60945, "runlaunch: no player\n"));
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float g = gm & 1;
 	g_ = (float)((int)gm & (int)1.0f);
@@ -1207,7 +1227,7 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// float strike = (e.flags & FL_MONSTER) && (e.health > 20) && (!e.armorvalue) && e.takedamage;
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -1369,13 +1389,14 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 	}
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(60950, "runlaunch: %s: %g struck, %g of %g guns and ammunition refus..."), G->mapname, blows, refused, looked, G->vr_rpk_swapped));
 	// return ok;
-	return QRET(ok);
+	return ok;
 }
 
 // vr_run_test.qc:566
 float VR_Run_PresetLaunchCheck (float armed, float reload, float grunts)
 {
-	QCPP_ENTERF(4587, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Run_PresetLaunchCheck, 4);
 	float t1 = F(86140); // (read before written on a path: the VM's slot)
 	float ag, plain, modes, wid, shot, ok, t0;
 	int e;
@@ -1388,7 +1409,7 @@ float VR_Run_PresetLaunchCheck (float armed, float reload, float grunts)
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!e) break;
 		// if(e.health > 0 && (e.flags & FL_MONSTER) && !VR_IsDummy(e)) // (the firing range's training dummy: never armed)
 		t0 = E(e)->health > 0.0f;
@@ -1434,7 +1455,7 @@ float VR_Run_PresetLaunchCheck (float armed, float reload, float grunts)
 	wid = 1.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(wid <= 40.0f)) break;
 		// modes = modes + VR_Reload_ModeOf(wid);
 		modes = modes + qc::VR_Reload_ModeOf(wid);
@@ -1474,7 +1495,7 @@ float VR_Run_PresetLaunchCheck (float armed, float reload, float grunts)
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60951, "runlaunch: %s: %g armed humanoids, %g plain grunts and enfor..."), G->mapname, ag, plain, armed, modes, shot, reload));
 	}
 	// return ok;
-	return QRET(ok);
+	return ok;
 }
 } // namespace qc
 

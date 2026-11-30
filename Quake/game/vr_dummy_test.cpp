@@ -7,6 +7,7 @@
 #include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -28,6 +29,13 @@ constexpr int sprintf = 65;
 constexpr int cvar_set = 49;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_Dummy_TestZone = 4685;
+constexpr int VR_Dummy_TestFrame = 4687;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -36,7 +44,8 @@ namespace qc
 // vr_dummy_test.qc:7
 float VR_Dummy_TestZone (int d, float xUp)
 {
-	QCPP_ENTERF(4685, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Dummy_TestZone, 3);
 	float t0, t1;
 	glm::vec3 at, from, v0;
 	// makevectors('0 1 0' * d.angles_y);
@@ -65,10 +74,10 @@ float VR_Dummy_TestZone (int d, float xUp)
 	if (G->trace_ent != d)
 	{
 		// return -2; // (missed it)
-		return QRET(-2.0f);
+		return -2.0f;
 	}
 	// return PositionalRegion(d, trace_endpos, at - from);
-	return QRET(qc::PositionalRegion(d, G->trace_endpos, at - from));
+	return qc::PositionalRegion(d, G->trace_endpos, at - from);
 }
 
 // vr_dummy_test.qc:24
@@ -173,7 +182,8 @@ void VR_Dummy_Test (float xTest)
 // vr_dummy_test.qc:68
 void VR_Dummy_TestFrame ()
 {
-	QCPP_ENTERF(4687, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Dummy_TestFrame, 2);
 	float ask;
 	int p, oself;
 	// float ask = cvar_hget(cvarh_vr_dummy_test);
@@ -182,7 +192,7 @@ void VR_Dummy_TestFrame ()
 	if (!QI(ask))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cvar_set("vr_dummy_test", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51958, "vr_dummy_test"), QSTR(53525, "0"));
@@ -192,7 +202,7 @@ void VR_Dummy_TestFrame ()
 	if (p == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity oself = self;
 	oself = G->self;
@@ -203,7 +213,6 @@ void VR_Dummy_TestFrame ()
 	// self = oself;
 	G->self = oself;
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -8,6 +8,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 #ifdef QVR_TESTS
 
@@ -19,12 +20,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int movetype = 8;
-constexpr int solid = 9;
-constexpr int think = 44;
-constexpr int ltime = 7;
-constexpr int nextthink = 46;
-constexpr int velocity = 16;
 } // namespace fld
 namespace qb
 {
@@ -39,6 +34,20 @@ constexpr int bprint = 21;
 constexpr int sprintf = 65;
 constexpr int spawn = 13;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_SKL_Begin = 4240;
+constexpr int VR_SKL_StabInto = 4241;
+constexpr int VR_SKL_Stab = 4242;
+constexpr int VR_SKL_Shot = 4243;
+constexpr int VR_SKL_Gone = 4244;
+constexpr int VR_SKL_End = 4245;
+constexpr int VR_SKL_Step = 4246;
+constexpr int VR_SKL_AfterLoad = 4247;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -47,7 +56,8 @@ namespace qc
 // vr_skewerlist_test.qc:24
 void VR_SKL_Begin ()
 {
-	QCPP_ENTERF(4240, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SKL_Begin, 3);
 	// VR_Test_BeginFlags("skewerlist", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59753, "skewerlist");
 	F(OFS_PARM1) = G->TRUE_;
@@ -69,13 +79,13 @@ void VR_SKL_Begin ()
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(303031, 1, qct::VR_ET_To);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_skewerlist_test.qc:35
 int VR_SKL_StabInto (int p, int g_)
 {
-	QCPP_ENTERF(4241, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SKL_StabInto, 2);
 	glm::vec3 at;
 	// if(g == world)
 	if (g_ == G->world)
@@ -94,15 +104,15 @@ int VR_SKL_StabInto (int p, int g_)
 		// setsize(g, '0 0 0', '0 0 0');
 		QBUILTIN(qb::setsize, g_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// g.movetype = MOVETYPE_NONE;
-		QSETF(g_, fld::movetype, 303052, 0.0f);
+		Ent (g_).set (&qfields::movetype, 0.0f);
 		// g.solid = SOLID_NOT;
-		QSETF(g_, fld::solid, 303054, 0.0f);
+		Ent (g_).set (&qfields::solid, 0.0f);
 		// g.think = SUB_Remove;
-		QSETI(g_, fld::think, 303056, G->SUB_Remove);
+		Ent (g_).set (&qfields::think, G->SUB_Remove);
 		// g.ltime = time;
-		QSETF(g_, fld::ltime, 303058, G->time);
+		Ent (g_).set (&qfields::ltime, G->time);
 		// g.nextthink = time + 10;
-		QSETF(g_, fld::nextthink, 303061, G->time + 10.0f);
+		Ent (g_).set (&qfields::nextthink, G->time + 10.0f);
 		// VR_MakeGibGrabbable(g);
 		qc::VR_MakeGibGrabbable(g_);
 		// VR_Gib_MakeDestroyable(g, 1);
@@ -115,21 +125,23 @@ int VR_SKL_StabInto (int p, int g_)
 	// VR_ETS_Blow(p, g, VR_MKIND_STAB, 6);
 	qc::VR_ETS_Blow(p, g_, G->TRUE_, 6.0f);
 	// return g;
-	return QRET(g_);
+	return g_;
 }
 
 // vr_skewerlist_test.qc:59
 int VR_SKL_Stab (int p)
 {
-	QCPP_ENTERF(4242, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SKL_Stab, 3);
 	// entity(entity p) VR_SKL_Stab = { return VR_SKL_StabInto(p, world); };
-	return QRET(qc::VR_SKL_StabInto(p, G->world));
+	return qc::VR_SKL_StabInto(p, G->world);
 }
 
 // vr_skewerlist_test.qc:63
 int VR_SKL_Shot (int p, int g_)
 {
-	QCPP_ENTERF(4243, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SKL_Shot, 2);
 	int os;
 	glm::vec3 at, ternary;
 	// makevectors(p.angles);
@@ -159,13 +171,14 @@ int VR_SKL_Shot (int p, int g_)
 	// self = os;
 	G->self = os;
 	// return trace_ent;
-	return QRET(G->trace_ent);
+	return G->trace_ent;
 }
 
 // vr_skewerlist_test.qc:77
 void VR_SKL_Gone (int g_)
 {
-	QCPP_ENTERF(4244, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SKL_Gone, 4);
 	// if(g != world && g.modelindex)
 	if ((g_ != G->world) && E(g_)->modelindex)
 	{
@@ -173,13 +186,13 @@ void VR_SKL_Gone (int g_)
 		QBUILTIN(qb::remove, g_);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_skewerlist_test.qc:85
 void VR_SKL_End ()
 {
-	QCPP_ENTERF(4245, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SKL_End, 2);
 	// localcmd("-grabmain\n");
 	QBUILTIN(qb::localcmd, QSTR(59186, "-grabmain\n"));
 	// VR_SKL_Gone(vr_skl_g1);
@@ -200,18 +213,18 @@ void VR_SKL_End ()
 		// bprint("skewerlist: ready\n");
 		QBUILTIN(qb::bprint, QSTR(59754, "skewerlist: ready\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_skewerlist_test.qc:101
 void VR_SKL_Step ()
 {
-	QCPP_ENTERF(4246, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SKL_Step, 5);
 	float t10 = F(85100); // (read before written on a path: the VM's slot)
 	float t, s, k, k2, t0, t1, t4;
 	int p, none, hit, hit2, filler, e, hit3, again, e2, hit4, rest, ternary, hit5;
@@ -227,13 +240,13 @@ void VR_SKL_Step ()
 		// setorigin(p, vr_eh_home);
 		QBUILTIN(qb::setorigin, p, G->vr_eh_home);
 		// p.velocity = '0 0 0';
-		QSETV3(p, fld::velocity, 303149, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// localcmd("+grabmain\n");
 		QBUILTIN(qb::localcmd, QSTR(59145, "+grabmain\n"));
 		// VR_ET_To(1);
 		qc::VR_ET_To(1.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 1 && VR_HandGrabUtil_IsHandGrabbing(p, cVR_MainHand) && t > 0.1)
 	t0 = s == 1.0f;
@@ -249,7 +262,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 2 && t > 0.3)
 	if ((s == 2.0f) && (t > 0.300000012f))
@@ -271,7 +284,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 3 && t > 0.2)
 	if ((s == 3.0f) && (t > 0.200000003f))
@@ -281,7 +294,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(4);
 		qc::VR_ET_To(4.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 4 && t > 0.2)
 	t1 = t > 0.200000003f;
@@ -300,7 +313,7 @@ void VR_SKL_Step ()
 			// VR_ET_To(60);
 			qc::VR_ET_To(60.0f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// vr_skl_reb = vr_skewer_rebuilds;
 		G->vr_skl_reb = G->vr_skewer_rebuilds;
@@ -322,7 +335,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(5);
 		qc::VR_ET_To(5.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 5 && t > 0.2)
 	if ((s == 5.0f) && (t > 0.200000003f))
@@ -332,7 +345,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(6);
 		qc::VR_ET_To(6.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 6 && t > 0.2)
 	if ((s == 6.0f) && (t > 0.200000003f))
@@ -354,7 +367,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(7);
 		qc::VR_ET_To(7.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 7 && t > 0.2)
 	if ((s == 7.0f) && (t > 0.200000003f))
@@ -364,7 +377,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(8);
 		qc::VR_ET_To(8.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 8 && t > 0.2)
 	if ((s == 8.0f) && (t > 0.200000003f))
@@ -378,7 +391,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(9);
 		qc::VR_ET_To(9.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 9 && t > 2.5)
 	if ((s == 9.0f) && (t > 2.5f))
@@ -389,13 +402,13 @@ void VR_SKL_Step ()
 		k = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(4);
+			frame.loop (4);
 			t1 = filler == G->world;
 			if (!((k < 400.0f) && t1)) break;
 			// entity e = spawn();
 			e = QBUILTINI(qb::spawn);
 			// e.classname = "vr_skl_filler";
-			QSETI(e, fld::classname, 303329, QSTR(59759, "vr_skl_filler"));
+			Ent (e).set (&qfields::classname, QSTR(59759, "vr_skl_filler"));
 			// if(e == vr_skl_old) { filler = e; } else { e.think = SUB_Remove; e.nextthink = time + 0.1; }
 			if (e == G->vr_skl_old)
 			{
@@ -403,8 +416,8 @@ void VR_SKL_Step ()
 			}
 			else
 			{
-				QSETI(e, fld::think, 303335, G->SUB_Remove);
-				QSETF(e, fld::nextthink, 303338, G->time + 0.100000001f);
+				Ent (e).set (&qfields::think, G->SUB_Remove);
+				Ent (e).set (&qfields::nextthink, G->time + 0.100000001f);
 				// }
 			}
 			k = k + 1.0f;
@@ -437,7 +450,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(10);
 		qc::VR_ET_To(10.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 10 && t > 0.2)
 	if ((s == 10.0f) && (t > 0.200000003f))
@@ -447,7 +460,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(11);
 		qc::VR_ET_To(11.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 11 && t > 0.2)
 	if ((s == 11.0f) && (t > 0.200000003f))
@@ -461,7 +474,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(12);
 		qc::VR_ET_To(12.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 12 && t > 2.5)
 	if ((s == 12.0f) && (t > 2.5f))
@@ -472,7 +485,7 @@ void VR_SKL_Step ()
 		k2 = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(4);
+			frame.loop (4);
 			if (!((k2 < 400.0f) && (again == G->world))) break;
 			// entity e2 = spawn();
 			e2 = QBUILTINI(qb::spawn);
@@ -483,8 +496,8 @@ void VR_SKL_Step ()
 			}
 			else
 			{
-				QSETI(e2, fld::think, 303412, G->SUB_Remove);
-				QSETF(e2, fld::nextthink, 303415, G->time + 0.100000001f);
+				Ent (e2).set (&qfields::think, G->SUB_Remove);
+				Ent (e2).set (&qfields::nextthink, G->time + 0.100000001f);
 				// }
 			}
 			k2 = k2 + 1.0f;
@@ -500,7 +513,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(13);
 		qc::VR_ET_To(13.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 13 && t > 0.2)
 	t1 = t > 0.200000003f;
@@ -552,7 +565,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(14);
 		qc::VR_ET_To(14.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 14 && t > 0.2)
 	if ((s == 14.0f) && (t > 0.200000003f))
@@ -562,7 +575,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(15);
 		qc::VR_ET_To(15.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 15 && t > 0.2)
 	t1 = t > 0.200000003f;
@@ -580,7 +593,7 @@ void VR_SKL_Step ()
 		// VR_ET_To(16);
 		qc::VR_ET_To(16.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 16 && t > 0.3)
 	t1 = t > 0.300000012f;
@@ -597,13 +610,13 @@ void VR_SKL_Step ()
 		QBUILTIN(qb::sprintf, QSTR(59767, "the blade gone: both fell off, the walk visits nothing (%g) ..."), G->vr_skewer_walked);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_skl_g1.nextthink = time + 0.05; // (their own fade: SUB_Remove)
-		QSETF(G->vr_skl_g1, fld::nextthink, 303550, G->time + 0.0500000007f);
+		Ent (G->vr_skl_g1).set (&qfields::nextthink, G->time + 0.0500000007f);
 		// vr_skl_g2.nextthink = time + 0.05;
-		QSETF(G->vr_skl_g2, fld::nextthink, 303553, G->time + 0.0500000007f);
+		Ent (G->vr_skl_g2).set (&qfields::nextthink, G->time + 0.0500000007f);
 		// VR_ET_To(17);
 		qc::VR_ET_To(17.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 17 && t > 0.3)
 	t1 = t > 0.300000012f;
@@ -624,7 +637,7 @@ void VR_SKL_Step ()
 		// VR_SKL_End();
 		qc::VR_SKL_End();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(s == 60 && t > 0.2)
 	if ((s == 60.0f) && (t > 0.200000003f))
@@ -643,13 +656,13 @@ void VR_SKL_Step ()
 		QBUILTIN(qb::localcmd, QSTR(59769, "save vr_skewerlist_test\nload vr_skewerlist_test\n"));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_skewerlist_test.qc:294
 void VR_SKL_AfterLoad ()
 {
-	QCPP_ENTERF(4247, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_SKL_AfterLoad, 4);
 	int t1 = I(85062); // (read before written on a path: the VM's slot)
 	int p, hit, rest, ternary, hit2, t0;
 	// vr_skl_phase = 0;
@@ -698,7 +711,6 @@ void VR_SKL_AfterLoad ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 
