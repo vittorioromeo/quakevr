@@ -97,7 +97,7 @@ int VR_MOT_Make (int pl, float k)
 	// vector at = pl.origin + v_forward * 32;
 	at = E(pl)->origin + (G->v_forward * 32.0f);
 	// entity w = world;
-	w = G->world;
+	w = G->world.ofs ();
 	// if(k == 0 || k == 4 || k == 5)
 	t0 = (k == 0.0f) || (k == 4.0f);
 	if (t0 || (k == 5.0f))
@@ -147,13 +147,13 @@ int VR_MOT_Make (int pl, float k)
 		return qc::VR_FlareGun_Spawn(pl, at, glm::vec3(0.0f, 0.0f, 90.0f), glm::vec3(0.0f, 0.0f, 0.0f), F(OFS_RETURN));
 	}
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// w = spawn();
 	w = QBUILTINI(qb::spawn);
 	// setorigin(w, at + '0 0 8');
 	QBUILTIN(qb::setorigin, w, at + glm::vec3(0.0f, 0.0f, 8.0f));
 	// self = w;
-	G->self = w;
+	G->self = Ent (w);
 	// if(k == 1)
 	if (k == 1.0f)
 	{
@@ -164,7 +164,7 @@ int VR_MOT_Make (int pl, float k)
 	}
 	else
 	{
-		Ent (w).set (&qfields::classname, QSTR(51081, "item_shells"));
+		Ent (w).set (&qfields::classname, game::Str (QSTR(51081, "item_shells")));
 		// item_shells();
 		qc::item_shells();
 		// if(w.think == PlaceItem)
@@ -181,7 +181,7 @@ int VR_MOT_Make (int pl, float k)
 		QCALLD(E(w)->think2);
 	}
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// return w;
 	return w;
 }
@@ -196,9 +196,9 @@ float VR_MOT_Offer (int pl, float k, float how)
 	// float h = cVR_OffHand;
 	h = 0.0f;
 	// entity oldOther = other;
-	oldOther = G->other;
+	oldOther = G->other.ofs ();
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// if(!VRIsHandWeaponless(pl, h))
 	t5 = E(pl)->weapon2 * (h == G->cVR_OffHand);
 	if (!(((E(pl)->weapon * (h != G->cVR_OffHand)) + t5) == 0.0f))
@@ -211,7 +211,7 @@ float VR_MOT_Offer (int pl, float k, float how)
 	// entity w = VR_MOT_Make(pl, k);
 	w = qc::VR_MOT_Make(pl, k);
 	// if(w == world || w.model == string_null)
-	t4 = w == G->world;
+	t4 = w == G->world.ofs ();
 	if (!QI(t4))
 	{
 		t5 = QCPP_SEQ(E(w)->model, G->string_null);
@@ -255,13 +255,13 @@ float VR_MOT_Offer (int pl, float k, float how)
 	}
 	Ent (pl).set (&qfields::touchinghand, ternary);
 	// w.handtouch_ent = pl;
-	Ent (w).set (&qfields::handtouch_ent, pl);
+	Ent (w).set (&qfields::handtouch_ent, Ent (pl));
 	// w.handtouch_hand = h;
 	Ent (w).set (&qfields::handtouch_hand, h);
 	// self = w;
-	G->self = w;
+	G->self = Ent (w);
 	// other = pl;
-	G->other = pl;
+	G->other = Ent (pl);
 	// if(how == 3)
 	if (how == 3.0f)
 	{
@@ -291,9 +291,9 @@ float VR_MOT_Offer (int pl, float k, float how)
 		QCALLD(E(w)->handtouch);
 	}
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// other = oldOther;
-	G->other = oldOther;
+	G->other = Ent (oldOther);
 	// forcegrabCatching = catching;
 	G->forcegrabCatching = catching;
 	// pl.touchinghand = oldHand;
@@ -311,7 +311,7 @@ float VR_MOT_Offer (int pl, float k, float how)
 	t10 = QCPP_SNE(E(w)->model, G->string_null);
 	if (QI(t10))
 	{
-		t11 = E(w)->carry_player == pl;
+		t11 = E(w)->carry_player.ofs () == pl;
 	}
 	held = t10 && t11;
 	// float took = inHand || held || w.model == string_null || pl.ammo_shells > 0;
@@ -333,11 +333,11 @@ float VR_MOT_Offer (int pl, float k, float how)
 		// VRSetHandEmpty(pl, h);
 		qc::VRSetHandEmpty(pl, h);
 		// self = pl;
-		G->self = pl;
+		G->self = Ent (pl);
 		// W_SetCurrentAmmo();
 		qc::W_SetCurrentAmmo();
 		// self = oself;
-		G->self = oself;
+		G->self = Ent (oself);
 	}
 	// if(w.model != string_null)
 	if (QI(QCPP_SNE(E(w)->model, G->string_null)))
@@ -365,7 +365,7 @@ float VR_MOT_Eligible (int pl, float k)
 	// entity w = VR_MOT_Make(pl, k);
 	w = qc::VR_MOT_Make(pl, k);
 	// if(w == world || w.model == string_null)
-	t0 = w == G->world;
+	t0 = w == G->world.ofs ();
 	if (!t0)
 	{
 		t1 = QI(QCPP_SEQ(E(w)->model, G->string_null));
@@ -391,7 +391,7 @@ void VR_MeleeOnlyTest_Run ()
 	float was, holds, holdFlags, k, melee, j, t2, t5, t7, t8;
 	int pl, s, want, ternary, t, t6;
 	// entity pl = self;
-	pl = G->self;
+	pl = G->self.ofs ();
 	// VR_Test_BeginFlags("meleeonly", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(60958, "meleeonly"), G->TRUE_);
 	// float was = cvar_hget(cvarh_vr_run_meleeonly);

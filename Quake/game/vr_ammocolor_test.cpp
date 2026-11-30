@@ -176,11 +176,11 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 	float size, clip;
 	int p, os, inst;
 	// entity p = vr_act_player;
-	p = G->vr_act_player;
+	p = G->vr_act_player.ofs ();
 	// entity os = self;
-	os = G->self;
+	os = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// p.ammo_shells = p.ammo_nails = p.ammo_rockets = p.ammo_cells = 100;
 	Ent (p).set (&qfields::ammo_cells, 100.0f);
 	Ent (p).set (&qfields::ammo_rockets, 100.0f);
@@ -195,7 +195,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 		// entity inst = VRGetEntWeaponInst(p, xHand);
 		inst = qc::VRGetEntWeaponInst(p, xHand);
 		// if(inst != world)
-		if (inst != G->world)
+		if (inst != G->world.ofs ())
 		{
 			// inst.wi_adup = inst.wi_adup | ad_IT_UPGRADE_SSG; // (AD's upgrade: the super shotgun is the Widowmaker)
 			Ent (inst).set (&qfields::wi_adup, (float)((int)E(inst)->wi_adup | (int)G->VR_ATT_DAGGER_));
@@ -222,7 +222,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 	// updateAmmoCounters();
 	qc::updateAmmoCounters();
 	// self = os;
-	G->self = os;
+	G->self = Ent (os);
 	// vr_act_loaded = clip;
 	G->vr_act_loaded = clip;
 	// return size;
@@ -340,7 +340,7 @@ void VR_ACT_Start ()
 	// cvar_set("vr_ammo_color_seen4", "-1");
 	QBUILTIN(qb::cvar_set, QSTR(51548, "vr_ammo_color_seen4"), QSTR(54936, "-1"));
 	// entity p = vr_act_player;
-	p = G->vr_act_player;
+	p = G->vr_act_player.ofs ();
 	// if(vr_act_mode == 2)
 	if (G->vr_act_mode == 2.0f)
 	{
@@ -371,7 +371,7 @@ void VR_ACT_Start ()
 		F(54559) = 0.0f;
 		F(54562) = 0.0f;
 		F(54605) = 0.0f;
-		G->vr_act_prop = QCALLI(qc::CreateThrownWeapon, p, 4.0f, 0.0f, F(OFS_RETURN), E(p)->origin + glm::vec3(0.0f, 0.0f, 30.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+		G->vr_act_prop = Ent (QCALLI(qc::CreateThrownWeapon, p, 4.0f, 0.0f, F(OFS_RETURN), E(p)->origin + glm::vec3(0.0f, 0.0f, 30.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 		// else
 		// vr_act_size = VR_ACT_Give(vr_act_hand, g, fill);
 	}
@@ -383,9 +383,9 @@ void VR_ACT_Start ()
 	if (G->vr_act_mode == 1.0f)
 	{
 		// entity os = self;
-		os = G->self;
+		os = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// setHolsterWeapon(QVR_HS_LEFT_HIP_HOLSTER, WID_FIST); // (the left hip emptied: the last case's gun, a start's axe)
 		qc::setHolsterWeapon(G->AID_LAVA_NAILS_, 0.0f);
 		// setHolsterWeaponModel(QVR_HS_LEFT_HIP_HOLSTER, WeaponIdToModel(WID_FIST, 0));
@@ -394,11 +394,11 @@ void VR_ACT_Start ()
 		// setHolsterWeaponFlags(QVR_HS_LEFT_HIP_HOLSTER, 0);
 		qc::setHolsterWeaponFlags(G->AID_LAVA_NAILS_, 0.0f);
 		// VRSetEntHolsterWeaponInst(p, QVR_HS_LEFT_HIP_HOLSTER, world);
-		qc::VRSetEntHolsterWeaponInst(p, G->AID_LAVA_NAILS_, G->world);
+		qc::VRSetEntHolsterWeaponInst(p, G->AID_LAVA_NAILS_, G->world.ofs ());
 		// VRHolsterHandWeapon(p, vr_act_hand, QVR_HS_LEFT_HIP_HOLSTER); // (files the record under self)
 		qc::VRHolsterHandWeapon(p, G->vr_act_hand, G->AID_LAVA_NAILS_);
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// cvar_set("vr_ammo_color_probe", "2"); // (the left hip's stat: body::LeftHip)
 		QBUILTIN(qb::cvar_set, QSTR(75639, "vr_ammo_color_probe"), QSTR(54925, "2"));
 	}
@@ -456,7 +456,7 @@ void VR_AmmoColor_TestFrame ()
 		// cvar_set("vr_ammocolor_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51554, "vr_ammocolor_test"), QSTR(53525, "0"));
 		// vr_act_player = VR_Player();
-		G->vr_act_player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		G->vr_act_player = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 		// if(!vr_act_player) { bprint("ammocolor: no player\n"); return; }
 		if (!G->vr_act_player)
 		{

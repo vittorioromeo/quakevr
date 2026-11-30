@@ -91,9 +91,9 @@ void MGH_Unit ()
 	int caller, p, manager, point, m, sp, item, rewardspawn, reward, power, runetest, t0;
 	glm::vec3 pos;
 	// entity caller=self, p=VR_Player(), manager=MGH_horde_ent;
-	caller = G->self;
+	caller = G->self.ofs ();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-	manager = G->MGH_horde_ent;
+	manager = G->MGH_horde_ent.ofs ();
 	// VR_Test_Begin("mghordetest");
 	qc::VR_Test_Begin(QSTR(61565, "mghordetest"));
 	// manager.nextthink=0; manager.think=SUB_Null;
@@ -104,8 +104,8 @@ void MGH_Unit ()
 	savedflags = G->serverflags;
 	// entity point=spawn(); self=point; point.classname="info_monster_start"; setorigin(point,p.origin); info_monster_start();
 	point = QBUILTINI(qb::spawn);
-	G->self = point;
-	Ent (point).set (&qfields::classname, QSTR(55692, "info_monster_start"));
+	G->self = Ent (point);
+	Ent (point).set (&qfields::classname, game::Str (QSTR(55692, "info_monster_start")));
 	QBUILTIN(qb::setorigin, point, E(p)->origin);
 	qc::info_monster_start();
 	// VR_Test_Check(MGH_CheckBlockedSpawn(point),"living player blocks overlapping normal spawn");
@@ -127,9 +127,9 @@ void MGH_Unit ()
 	// float before=total_monsters;
 	before = G->total_monsters;
 	// self=manager; entity m=MGH_SpawnMonster("wizard",p.origin+'256 0 160','0 0 0'); self=m; MGH_MonsterStart();
-	G->self = manager;
+	G->self = Ent (manager);
 	m = qc::MGH_SpawnMonster(QSTR(55676, "wizard"), E(p)->origin + glm::vec3(256.0f, 0.0f, 160.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-	G->self = m;
+	G->self = Ent (m);
 	qc::MGH_MonsterStart();
 	// VR_Test_Check(m.classname=="monster_wizard" && (m.flags & FL_FLY) && m.max_health==80,"flying squad uses native VR scrag constructor");
 	t0 = QI(QCPP_SEQ(E(m)->classname, QSTR(53633, "monster_wizard")));
@@ -144,7 +144,7 @@ void MGH_Unit ()
 	}
 	qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61577, "flying squad uses native VR scrag constructor"));
 	// VR_Test_Check(m.enemy==p && m.think==FoundTarget,"spawned scrag targets living player"); remove(m);
-	t0 = QI(E(m)->enemy == p);
+	t0 = QI(E(m)->enemy.ofs () == p);
 	if (t0)
 	{
 		t1 = E(m)->think == G->FoundTarget;
@@ -152,9 +152,9 @@ void MGH_Unit ()
 	qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61578, "spawned scrag targets living player"));
 	QBUILTIN(qb::remove, m);
 	// self=manager; m=MGH_SpawnMonster("shambler",p.origin+'256 0 0','0 0 0'); self=m; MGH_MonsterStart();
-	G->self = manager;
+	G->self = Ent (manager);
 	m = qc::MGH_SpawnMonster(QSTR(55683, "shambler"), E(p)->origin + glm::vec3(256.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-	G->self = m;
+	G->self = Ent (m);
 	qc::MGH_MonsterStart();
 	// VR_Test_Check(m.classname=="monster_shambler" && m.max_health==600 && m.th_die==sham_die,"boss uses native VR shambler constructor"); remove(m);
 	t0 = QI(QCPP_SEQ(E(m)->classname, QSTR(53630, "monster_shambler")));
@@ -170,9 +170,9 @@ void MGH_Unit ()
 	qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61579, "boss uses native VR shambler constructor"));
 	QBUILTIN(qb::remove, m);
 	// self=manager; m=MGH_SpawnMonster("enforcer",p.origin+'256 0 0','0 0 0'); self=m; MGH_MonsterStart();
-	G->self = manager;
+	G->self = Ent (manager);
 	m = qc::MGH_SpawnMonster(QSTR(55673, "enforcer"), E(p)->origin + glm::vec3(256.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-	G->self = m;
+	G->self = Ent (m);
 	qc::MGH_MonsterStart();
 	// VR_Test_Check(m.classname=="monster_enforcer" && m.max_health==80 && m.th_missile==enf_atk1,"ranged squad uses native VR enforcer constructor"); remove(m);
 	t0 = QI(QCPP_SEQ(E(m)->classname, QSTR(53646, "monster_enforcer")));
@@ -222,7 +222,7 @@ void MGH_Unit ()
 	qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61584, "last key clears shared bit without underflow"));
 	// entity sp=spawn(); self=sp; setorigin(sp,p.origin+'64 0 0'); MGH_SpawnAmmo();
 	sp = QBUILTINI(qb::spawn);
-	G->self = sp;
+	G->self = Ent (sp);
 	QBUILTIN(qb::setorigin, sp, E(p)->origin + glm::vec3(64.0f, 0.0f, 0.0f));
 	qc::MGH_SpawnAmmo();
 	// entity item=nextent(world); while(item && item.MGH_pickup_spawn!=sp) item=nextent(item);
@@ -232,7 +232,7 @@ void MGH_Unit ()
 		frame.loop (1);
 		if (item)
 		{
-			t0 = QI(E(item)->MGH_pickup_spawn != sp);
+			t0 = QI(E(item)->MGH_pickup_spawn.ofs () != sp);
 		}
 		t0 = QI(QF(item) && QF(t0));
 		if (!t0) break;
@@ -261,8 +261,8 @@ void MGH_Unit ()
 	}
 	qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61588, "spawned ammunition has physical VR box interface"));
 	// self=item; other=p; item.carry_use();
-	G->self = item;
-	G->other = p;
+	G->self = Ent (item);
+	G->other = Ent (p);
 	QCALLD(E(item)->carry_use);
 	// VR_Test_Check(p.ammo_shells+p.ammo_nails+p.ammo_rockets+p.ammo_cells>0 && sp.think==MGH_SpawnAmmo && sp.nextthink==time+20,"shared ammo awards reserve and sched
 	t0 = QI(E(p)->ammo_shells + E(p)->ammo_nails);
@@ -302,7 +302,7 @@ void MGH_Unit ()
 	rewardspawn = QBUILTINI(qb::spawn);
 	QBUILTIN(qb::setorigin, rewardspawn, E(p)->origin + glm::vec3(64.0f, 64.0f, 0.0f));
 	// self=rewardspawn; MGH_SpawnItem(); entity reward=nextent(world);
-	G->self = rewardspawn;
+	G->self = Ent (rewardspawn);
 	qc::MGH_SpawnItem();
 	reward = QBUILTINI(qb::nextent, G->world);
 	// while(reward && reward.MGH_pickup_spawn!=rewardspawn) reward=nextent(reward);
@@ -311,7 +311,7 @@ void MGH_Unit ()
 		frame.loop (1);
 		if (reward)
 		{
-			t0 = QI(E(reward)->MGH_pickup_spawn != rewardspawn);
+			t0 = QI(E(reward)->MGH_pickup_spawn.ofs () != rewardspawn);
 		}
 		t0 = QI(QF(reward) && QF(t0));
 		if (!t0) break;
@@ -336,8 +336,8 @@ void MGH_Unit ()
 	// p.health=10; p.armorvalue=0; self=reward; other=p;
 	Ent (p).set (&qfields::health, 10.0f);
 	Ent (p).set (&qfields::armorvalue, 0.0f);
-	G->self = reward;
-	G->other = p;
+	G->self = Ent (reward);
+	G->other = Ent (p);
 	// if(reward.carry_use) reward.carry_use(); else reward.handtouch();
 	if (E(reward)->carry_use)
 	{
@@ -361,7 +361,7 @@ void MGH_Unit ()
 	qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61595, "wave reward heals or grants source armor and frees spawn"));
 	QBUILTIN(qb::remove, rewardspawn);
 	// self=manager; MGH_powerup_chance=1; MGH_horde_spawn_powerup();
-	G->self = manager;
+	G->self = Ent (manager);
 	G->MGH_powerup_chance = 1.0f;
 	qc::MGH_horde_spawn_powerup();
 	// entity power=nextent(world); while(power && !power.MGH_powerup_expire) power=nextent(power);
@@ -389,8 +389,8 @@ void MGH_Unit ()
 	}
 	qc::VR_Test_Check(float(QF(t0) && t1), QSTR(61596, "chance drop exposes native physical powerup and authored lif..."));
 	// self=power; other=p; MGH_powerup_touch();
-	G->self = power;
-	G->other = p;
+	G->self = Ent (power);
+	G->other = Ent (p);
 	qc::MGH_powerup_touch();
 	// VR_Test_Check(p.super_damage_finished==time+30 || p.invincible_finished==time+30,"actual powerup grants source thirty-second effect");
 	t1 = G->time + 30.0f;
@@ -402,7 +402,7 @@ void MGH_Unit ()
 	qc::VR_Test_Check(float(QF(t0) || t1), QSTR(61597, "actual powerup grants source thirty-second effect"));
 	// entity runetest=spawn(); self=runetest; runetest.spawnflags=2;
 	runetest = QBUILTINI(qb::spawn);
-	G->self = runetest;
+	G->self = Ent (runetest);
 	Ent (runetest).set (&qfields::spawnflags, 2.0f);
 	// serverflags=savedflags-(savedflags & 2); p.MGH_hunger_time=0;
 	G->serverflags = savedflags - (float)((int)savedflags & (int)2.0f);
@@ -414,7 +414,7 @@ void MGH_Unit ()
 	// serverflags=serverflags|2; p.health=40; other=p;
 	G->serverflags = (float)((int)G->serverflags | (int)2.0f);
 	Ent (p).set (&qfields::health, 40.0f);
-	G->other = p;
+	G->other = Ent (p);
 	// MGH_ResetHunger(p); VR_Test_Check(p.MGH_hunger_time==time+10,"Hunger rune schedules source ten-second timer");
 	qc::MGH_ResetHunger(p);
 	qc::VR_Test_Check(float(E(p)->MGH_hunger_time == (G->time + 10.0f)), QSTR(61599, "Hunger rune schedules source ten-second timer"));
@@ -438,7 +438,7 @@ void MGH_Unit ()
 	// serverflags=savedflags; setorigin(p,pos); self=caller;
 	G->serverflags = savedflags;
 	QBUILTIN(qb::setorigin, p, pos);
-	G->self = caller;
+	G->self = Ent (caller);
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
@@ -489,7 +489,7 @@ void MGH_TestMonitor ()
 	float fresh;
 	int manager, cat, e;
 	// entity manager=MGH_horde_ent; if(!manager) return;
-	manager = G->MGH_horde_ent;
+	manager = G->MGH_horde_ent.ofs ();
 	if (!manager)
 	{
 		return;
@@ -538,7 +538,7 @@ void MGH_TestMonitor ()
 			// e.MGH_test_seen=TRUE;
 			Ent (e).set (&qfields::MGH_test_seen, G->TRUE_);
 			// dprint(sprintf("mghordesquad: wave %g squad %g cat %s army %g class %s\n",manager.wave,MGH_test_squad,cat,manager.army,e.classname));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61607, "mghordesquad: wave %g squad %g cat %s army %g class %s\n"), E(manager)->wave, G->MGH_test_squad, cat, E(manager)->army, QF(E(e)->classname)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61607, "mghordesquad: wave %g squad %g cat %s army %g class %s\n"), E(manager)->wave, G->MGH_test_squad, cat, E(manager)->army, E(e)->classname.bits ()));
 		}
 		// e=find(e,MGH_category,MGH_CATEGORY_MONSTER);
 		e = QBUILTINI(qb::find, e, fld::MGH_category, G->MGH_CATEGORY_MONSTER_);
@@ -573,9 +573,9 @@ void MGH_TestFrame ()
 	}
 	QBUILTIN(qb::cvar_set, QSTR(52679, "vr_mg_horde_test"), QSTR(53525, "0"));
 	// entity caller=self,prevother=other,prevact=activator;
-	caller = G->self;
-	prevother = G->other;
-	prevact = G->activator;
+	caller = G->self.ofs ();
+	prevother = G->other.ofs ();
+	prevact = G->activator.ofs ();
 	// if(request==2) MGH_Report();
 	if (request == 2.0f)
 	{
@@ -627,8 +627,8 @@ void MGH_TestFrame ()
 				}
 				if (t0 || QF(t1))
 				{
-					G->self = key;
-					G->other = p;
+					G->self = Ent (key);
+					G->other = Ent (p);
 					qc::MGH_horde_key_touch();
 					break;
 				}
@@ -642,7 +642,7 @@ void MGH_TestFrame ()
 		{
 			// entity p=VR_Player(); self=p; float mainid=p.weaponinst.wi_uid,offid=p.weaponinst2.wi_uid,clip=p.weaponinst.wi_clip,offclip=p.weaponinst2.wi_clip;
 			p_77505 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-			G->self = p_77505;
+			G->self = Ent (p_77505);
 			mainid = E(E(p_77505)->weaponinst)->wi_uid;
 			offid = E(E(p_77505)->weaponinst2)->wi_uid;
 			clip = E(E(p_77505)->weaponinst)->wi_clip;
@@ -669,7 +669,7 @@ void MGH_TestFrame ()
 				qc::MGH_RespawnAllPlayers();
 				// self=p;
 			}
-			G->self = p_77505;
+			G->self = Ent (p_77505);
 			// VR_Test_Check(p.health==p.max_health && p.deadflag==DEAD_NO,"native Horde revival restores live player");
 			t1 = QI(E(p_77505)->max_health);
 			t0 = E(p_77505)->health == QF(t1);
@@ -741,9 +741,9 @@ void MGH_TestFrame ()
 					expected = ternary;
 					// MGH_horde_key_give(keybit); self=button; activator=other=p;
 					qc::MGH_horde_key_give(keybit);
-					G->self = button;
-					G->other = p_77512;
-					G->activator = p_77512;
+					G->self = Ent (button);
+					G->other = Ent (p_77512);
+					G->activator = Ent (p_77512);
 					// button_touch();
 					qc::button_touch();
 					// VR_Test_Check((keybit==IT_KEY1 ? MGH_keys_silver : MGH_keys_gold)==expected,"actual keyed physical button spends shared currency once");
@@ -784,9 +784,9 @@ void MGH_TestFrame ()
 				// if(exit) { self=exit; other=activator=p; changelevel_touch(); dprint(sprintf("mghordetest: actual authored arena exit next %s\n",nextmap)); }
 				if (exit)
 				{
-					G->self = exit;
-					G->activator = p_77519;
-					G->other = p_77519;
+					G->self = Ent (exit);
+					G->activator = Ent (p_77519);
+					G->other = Ent (p_77519);
 					qc::changelevel_touch();
 					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61616, "mghordetest: actual authored arena exit next %s\n"), G->nextmap));
 				}
@@ -825,8 +825,8 @@ void MGH_TestFrame ()
 					if (m)
 					{
 						// self=m; activator=p; MG_MonsterActivate(); MG_MonsterRunStart();
-						G->self = m;
-						G->activator = p_77521;
+						G->self = Ent (m);
+						G->activator = Ent (p_77521);
 						qc::MG_MonsterActivate();
 						qc::MG_MonsterRunStart();
 						// VR_Test_Check(m.MGH_category==MGH_CATEGORY_MONSTER && m.health>0,"authored deferred arena monster joins live wave accounting");
@@ -890,7 +890,7 @@ void MGH_TestFrame ()
 							frame.loop (1);
 							if (!pl) goto s347920;
 							// dprint(sprintf("mghordeplayer: %s client %g health %g dead %g ",pl.netname,!!(pl.flags & FL_CLIENT),pl.health,pl.deadflag));
-							QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61623, "mghordeplayer: %s client %g health %g dead %g "), QF(E(pl)->netname), float(!(!(float)((int)E(pl)->flags & (int)G->FL_CLIENT_))), E(pl)->health, E(pl)->deadflag));
+							QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61623, "mghordeplayer: %s client %g health %g dead %g "), E(pl)->netname.bits (), float(!(!(float)((int)E(pl)->flags & (int)G->FL_CLIENT_))), E(pl)->health, E(pl)->deadflag));
 							// dprint(sprintf("silver %g gold %g frags %g ids %g/%g\n",VR_ItemUtil_EntHasItem(pl,IID_KEY1),VR_ItemUtil_EntHasItem(pl,IID_KEY2),pl.frags,pl.weaponinst.wi_uid,pl
 							F(OFS_RETURN) = qc::VR_ItemUtil_EntHasItem(pl, G->AID_LAVA_NAILS_);
 							t0 = F(OFS_RETURN);
@@ -918,7 +918,7 @@ void MGH_TestFrame ()
 							}
 							if (t0 && QF(t1))
 							{
-								G->self = victim;
+								G->self = Ent (victim);
 								game::self ().set (&qfields::health, 0.0f);
 								qc::PlayerDie();
 							}
@@ -980,9 +980,9 @@ void MGH_TestFrame ()
 								qc::MGH_horde_key_remove_all(G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
 								qc::MGH_horde_key_remove_all(G->QVR_VRBITS0_MAINHAND_BUSY_);
 								// self=door; other=activator=p; door.owner.attack_finished=0; door_touch();
-								G->self = door;
-								G->activator = p_77527;
-								G->other = p_77527;
+								G->self = Ent (door);
+								G->activator = Ent (p_77527);
+								G->other = Ent (p_77527);
 								t1 = QCPP_ADDRESS(E(door)->owner, fld::attack_finished, 347849);
 								QCPP_STOREP(t1, I(616));
 								qc::door_touch();
@@ -1048,7 +1048,7 @@ void MGH_TestFrame ()
 						{
 							// entity p=VR_Player(); self=p; MGH_powerup_chance=1; MGH_horde_spawn_powerup(); dprint("mghordetest: forced production powerup drop\n");
 							p_77533 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-							G->self = p_77533;
+							G->self = Ent (p_77533);
 							G->MGH_powerup_chance = 1.0f;
 							qc::MGH_horde_spawn_powerup();
 							QBUILTIN(qb::dprint, QSTR(61631, "mghordetest: forced production powerup drop\n"));
@@ -1060,9 +1060,9 @@ void MGH_TestFrame ()
 		}
 	}
 s347920:
-	G->self = caller;
-	G->other = prevother;
-	G->activator = prevact;
+	G->self = Ent (caller);
+	G->other = Ent (prevother);
+	G->activator = Ent (prevact);
 	// };
 }
 } // namespace qc

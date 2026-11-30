@@ -130,9 +130,9 @@ void MG_TestFrame ()
 		return;
 	}
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// entity oother = other;
-	oother = G->other;
+	oother = G->other.ofs ();
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(!p) { dprint("mgworldtest: no player\n"); return; }
@@ -142,7 +142,7 @@ void MG_TestFrame ()
 		return;
 	}
 	// entity fog = VR_Fog_InfoEntity(world);
-	fog = qc::VR_Fog_InfoEntity(G->world, fld::fog_info_entity);
+	fog = qc::VR_Fog_InfoEntity(G->world.ofs (), fld::fog_info_entity);
 	// mapname, fog.fog_density, fog.fog_color, p.fog_density, p.fog_color));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61335, "mgworldtest: map %s world fog %.6f %v; player fog %.6f %v\n"), G->mapname, E(fog)->fog_density, E(fog)->fog_color, E(p)->fog_density, E(p)->fog_color));
 	// if(request == 1) return;
@@ -169,7 +169,7 @@ void MG_TestFrame ()
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
 	// self = e;
-	G->self = e;
+	G->self = Ent (e);
 	// e.dest = '0 0 64';
 	Ent (e).set (&qfields::dest, glm::vec3(0.0f, 0.0f, 64.0f));
 	// MG_TestCheck(fabs((MG_func_bob_GetPositionForAngle(90) * '0 0 1') - 64) < 0.001, "bob uses authored degrees");
@@ -256,7 +256,7 @@ void MG_TestFrame ()
 	// remove(e);
 	QBUILTIN(qb::remove, e);
 	// MG_test_barrel = find(world, classname, "func_explode");
-	G->MG_test_barrel = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53698, "func_explode"));
+	G->MG_test_barrel = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53698, "func_explode")));
 	// if(!MG_test_barrel) {
 	if (!G->MG_test_barrel)
 	{
@@ -269,7 +269,7 @@ void MG_TestFrame ()
 	}
 	else
 	{
-		barrel = G->MG_test_barrel;
+		barrel = G->MG_test_barrel.ofs ();
 		// float oldsolid = barrel.solid;
 		oldsolid = E(barrel)->solid;
 		// barrel.solid = SOLID_NOT;
@@ -277,9 +277,9 @@ void MG_TestFrame ()
 		// entity hazard = spawn();
 		hazard = QBUILTINI(qb::spawn);
 		// self = hazard;
-		G->self = hazard;
+		G->self = Ent (hazard);
 		// hazard.classname = "func_hurt";
-		Ent (hazard).set (&qfields::classname, QSTR(61364, "func_hurt"));
+		Ent (hazard).set (&qfields::classname, game::Str (QSTR(61364, "func_hurt")));
 		// hazard.model = barrel.model;
 		Ent (hazard).set (&qfields::model, E(barrel)->model);
 		// hazard.spawnflags = FUNC_HURT_START_ON;
@@ -289,7 +289,7 @@ void MG_TestFrame ()
 		// entity player = spawn();
 		player = QBUILTINI(qb::spawn);
 		// player.classname = "player";
-		Ent (player).set (&qfields::classname, QSTR(53483, "player"));
+		Ent (player).set (&qfields::classname, game::Str (QSTR(53483, "player")));
 		// player.ishuman = TRUE;
 		Ent (player).set (&qfields::ishuman, G->TRUE_);
 		// player.flags = FL_CLIENT;
@@ -335,7 +335,7 @@ void MG_TestFrame ()
 		// MG_TestCheck(player.health == 80, "hazard spares hands outside its brush hull");
 		qc::MG_TestCheck(float(E(player)->health == 80.0f), QSTR(61368, "hazard spares hands outside its brush hull"));
 		// other = player;
-		G->other = player;
+		G->other = Ent (player);
 		// MG_func_hurt_touch();
 		qc::MG_func_hurt_touch();
 		// dprint(sprintf("mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f\n", player.health, hazard.dmg, hazard.attack_finished, time));
@@ -367,7 +367,7 @@ void MG_TestFrame ()
 		// entity receiver = spawn();
 		receiver = QBUILTINI(qb::spawn);
 		// receiver.targetname = "MG_world_test_receiver";
-		Ent (receiver).set (&qfields::targetname, QSTR(61372, "MG_world_test_receiver"));
+		Ent (receiver).set (&qfields::targetname, game::Str (QSTR(61372, "MG_world_test_receiver")));
 		// receiver.use = MG_TestTarget;
 		Ent (receiver).set (&qfields::use, G->MG_TestTarget);
 		// MG_test_barrel.MG_test_tag = 1;
@@ -376,15 +376,15 @@ void MG_TestFrame ()
 		t1 = QF(QCPP_ADDRESS(G->MG_test_barrel, fld::target, 344224));
 		QCPP_STOREP(QI(t1), E(receiver)->targetname);
 		// MG_test_barrel.killtarget = "";
-		Ent (G->MG_test_barrel).set (&qfields::killtarget, QSTR(53425, ""));
+		Ent (G->MG_test_barrel).set (&qfields::killtarget, game::Str (QSTR(53425, "")));
 		// MG_test_blood = vr_blood_sent;
 		G->MG_test_blood = G->vr_blood_sent;
 		// MG_TestCheck(VR_Hit_Metal(MG_test_barrel), "breakable brush follows VR metal impact path");
-		qc::MG_TestCheck(qc::VR_Hit_Metal(G->MG_test_barrel), QSTR(61373, "breakable brush follows VR metal impact path"));
+		qc::MG_TestCheck(qc::VR_Hit_Metal(G->MG_test_barrel.ofs ()), QSTR(61373, "breakable brush follows VR metal impact path"));
 		// entity projectile = spawn();
 		projectile = QBUILTINI(qb::spawn);
 		// self = projectile;
-		G->self = projectile;
+		G->self = Ent (projectile);
 		// other = MG_test_barrel;
 		G->other = G->MG_test_barrel;
 		// projectile.origin = (other.absmin + other.absmax) * 0.5;
@@ -396,9 +396,9 @@ void MG_TestFrame ()
 		// remove(projectile);
 		QBUILTIN(qb::remove, projectile);
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// T_Damage(MG_test_barrel, p, p, 25);
-		qc::T_Damage(G->MG_test_barrel, p, p, 25.0f);
+		qc::T_Damage(G->MG_test_barrel.ofs (), p, p, 25.0f);
 		// MG_TestCheck(MG_test_barrel.takedamage == DAMAGE_NO && MG_test_barrel.nextthink > MG_test_barrel.ltime,
 		t0 = E(G->MG_test_barrel)->takedamage == G->cVR_OffHand;
 		if (QI(t0))
@@ -415,9 +415,9 @@ void MG_TestFrame ()
 		Ent (e).set (&qfields::nextthink, G->time + 0.5f);
 		// self = oself;
 	}
-	G->self = oself;
+	G->self = Ent (oself);
 	// other = oother;
-	G->other = oother;
+	G->other = Ent (oother);
 	// };
 }
 } // namespace qc

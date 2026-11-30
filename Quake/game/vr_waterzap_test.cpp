@@ -338,7 +338,7 @@ void VR_WaterZap_TestFrame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -496,15 +496,15 @@ void VR_WaterZap_TestFrame ()
 			if (G->vr_wz_frame <= G->IID_ANTIGRAV_)
 			{
 				// entity held = self;
-				held = G->self;
+				held = G->self.ofs ();
 				// self = p;
-				G->self = p;
+				G->self = Ent (p);
 				// vector ahead = VRGetWeaponFireRotFwd(cVR_MainHand);
 				ahead = qc::VRGetWeaponFireRotFwd(G->TRUE_);
 				// vector head = VRGetMuzzlePos(cVR_MainHand);
 				head = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
 				// self = held;
-				G->self = held;
+				G->self = Ent (held);
 				// ahead_z = 0;
 				ahead.z = 0.0f;
 				// vr_wz_knight = head + normalize(ahead) * 14 - '0 0 12';
@@ -523,16 +523,16 @@ void VR_WaterZap_TestFrame ()
 		if (G->vr_wz_caster == G->world)
 		{
 			// vr_wz_caster = spawn();
-			G->vr_wz_caster = QBUILTINI(qb::spawn);
+			G->vr_wz_caster = Ent (QBUILTINI(qb::spawn));
 			// vr_wz_caster.classname = "monster_shambler";
-			Ent (G->vr_wz_caster).set (&qfields::classname, QSTR(53630, "monster_shambler"));
+			Ent (G->vr_wz_caster).set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
 			// vr_wz_caster.flags = FL_MONSTER;
 			Ent (G->vr_wz_caster).set (&qfields::flags, G->FL_MONSTER_);
 			// setorigin(vr_wz_caster, vr_wz_surface + VR_WZ_Dir(vr_wz_yaw) * 150 + '0 0 110');
 			v3 = qc::VR_WZ_Dir(G->vr_wz_yaw) * 150.0f;
 			QBUILTIN(qb::setorigin, G->vr_wz_caster, (G->vr_wz_surface + v3) + glm::vec3(0.0f, 0.0f, 110.0f));
 			// vr_wz_caster.enemy = p;
-			Ent (G->vr_wz_caster).set (&qfields::enemy, p);
+			Ent (G->vr_wz_caster).set (&qfields::enemy, Ent (p));
 		}
 		// if(vr_wz_frame - VR_WZ_FRAME_FIRE == floor((vr_wz_frame - VR_WZ_FRAME_FIRE) / 7) * 7)
 		t0 = G->vr_wz_frame - G->IID_ANTIGRAV_;
@@ -540,13 +540,13 @@ void VR_WaterZap_TestFrame ()
 		if (t0 == t4)
 		{
 			// entity oself = self;
-			oself = G->self;
+			oself = G->self.ofs ();
 			// self = vr_wz_caster;
 			G->self = G->vr_wz_caster;
 			// CastLightning();
 			qc::CastLightning();
 			// self = oself;
-			G->self = oself;
+			G->self = Ent (oself);
 		}
 		// };
 	}

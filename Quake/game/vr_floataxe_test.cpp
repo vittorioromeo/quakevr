@@ -112,7 +112,7 @@ void VR_FA_Begin ()
 	F(OFS_PARM1) = G->TRUE_;
 	QCPP_CALL(320384, 2, qct::VR_Test_BeginFlags);
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world;
+	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
 	I(OFS_PARM2) = QSTR(53483, "player");
 	QCPP_BUILTIN(320388, 3, 17); // find
@@ -156,13 +156,13 @@ float VR_FA_Floats (int w)
 		return G->TRUE_;
 	}
 	// entity h = w.vr_stick_ent;
-	h = E(w)->vr_stick_ent;
+	h = E(w)->vr_stick_ent.ofs ();
 	// return VR_AxeStick_InMonster(w) && (h == world || h.model == "" || h.modelindex != vr_fa_model);
 	t0 = qc::VR_AxeStick_InMonster(w);
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
-		t1 = h == G->world;
+		t1 = h == G->world.ofs ();
 		if (!t1)
 		{
 			t2 = QI(QCPP_SEQ(E(h)->model, QSTR(53425, "")));
@@ -207,13 +207,13 @@ void VR_FA_Frame ()
 	int p, m, w, name;
 	glm::vec3 at, ternary, go, v0;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// entity m = vr_et_m;
-	m = G->vr_et_m;
+	m = G->vr_et_m.ofs ();
 	// entity w = vr_et_w;
-	w = G->vr_et_w;
+	w = G->vr_et_w.ofs ();
 	// if(vr_et_s == 0)
 	if (G->vr_et_s == 0.0f)
 	{
@@ -245,7 +245,7 @@ void VR_FA_Frame ()
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 		// vr_et_m = VR_Test_Spawn(p, VR_FA_Kind(vr_fa_case), p.origin + v_forward * 160, p.angles_y + 180);
 		F(OFS_RETURN) = qc::VR_FA_Kind(G->vr_fa_case);
-		G->vr_et_m = qc::VR_Test_Spawn(p, F(OFS_RETURN), E(p)->origin + (G->v_forward * 160.0f), E(p)->angles.y + 180.0f);
+		G->vr_et_m = Ent (qc::VR_Test_Spawn(p, F(OFS_RETURN), E(p)->origin + (G->v_forward * 160.0f), E(p)->angles.y + 180.0f));
 		// VR_ET_To(1);
 		qc::VR_ET_To(1.0f);
 		// return;
@@ -261,7 +261,7 @@ void VR_FA_Frame ()
 			return;
 		}
 		// if(m == world)
-		if (m == G->world)
+		if (m == G->world.ofs ())
 		{
 			// VR_Test_Check(FALSE, sprintf("%s: no monster spawned", VR_FA_Name(vr_fa_case)));
 			I(OFS_RETURN) = qc::VR_FA_Name(G->vr_fa_case);
@@ -323,7 +323,7 @@ void VR_FA_Frame ()
 		// vr_fa_model = m.modelindex;
 		G->vr_fa_model = E(m)->modelindex;
 		// vr_et_w = VR_ET_ThrowAxe(at - go * VR_FA_FROM + '0 0 1' * drop, go, head);
-		G->vr_et_w = qc::VR_ET_ThrowAxe((at - (go * G->AR_NAV_NEAR_)) + (glm::vec3(0.0f, 0.0f, 1.0f) * drop), go, head);
+		G->vr_et_w = Ent (qc::VR_ET_ThrowAxe((at - (go * G->AR_NAV_NEAR_)) + (glm::vec3(0.0f, 0.0f, 1.0f) * drop), go, head));
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// return;
@@ -356,7 +356,7 @@ void VR_FA_Frame ()
 				t2 = t0 != 0.0f;
 				if (QI(t2))
 				{
-					t2 = E(w)->vr_stick_ent == m;
+					t2 = E(w)->vr_stick_ent.ofs () == m;
 				}
 				inIt = t0 && t2;
 				// VR_Test_Check(inIt, sprintf("%s: the axe stays in the body (kind %g)", VR_FA_Name(vr_fa_case), w.vr_stick_kind));

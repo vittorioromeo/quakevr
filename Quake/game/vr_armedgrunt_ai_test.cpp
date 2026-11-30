@@ -244,42 +244,42 @@ void VR_AGAIT_Setup (float c)
 		// if(c == 0) { vr_agait_name = "reaction 1 (Normal)"; }
 		if (c == 0.0f)
 		{
-			G->vr_agait_name = QSTR(73966, "reaction 1 (Normal)");
+			G->vr_agait_name = game::Str (QSTR(73966, "reaction 1 (Normal)"));
 		}
 		// if(c == 1) { vr_agait_name = "reaction 0.3"; react = 0.3; }
 		if (c == 1.0f)
 		{
-			G->vr_agait_name = QSTR(73967, "reaction 0.3");
+			G->vr_agait_name = game::Str (QSTR(73967, "reaction 0.3"));
 			react = 0.300000012f;
 		}
 		// if(c == 2) { vr_agait_name = "reaction 2"; react = 2; }
 		if (c == 2.0f)
 		{
-			G->vr_agait_name = QSTR(73968, "reaction 2");
+			G->vr_agait_name = game::Str (QSTR(73968, "reaction 2"));
 			react = 2.0f;
 		}
 		// if(c == 3) { vr_agait_name = "reaction, Easy"; sk = 0; }
 		if (c == 3.0f)
 		{
-			G->vr_agait_name = QSTR(73969, "reaction, Easy");
+			G->vr_agait_name = game::Str (QSTR(73969, "reaction, Easy"));
 			sk = 0.0f;
 		}
 		// if(c == 4) { vr_agait_name = "reaction, Hard"; sk = 2; }
 		if (c == 4.0f)
 		{
-			G->vr_agait_name = QSTR(73970, "reaction, Hard");
+			G->vr_agait_name = game::Str (QSTR(73970, "reaction, Hard"));
 			sk = 2.0f;
 		}
 		// if(c == 5) { vr_agait_name = "reaction, Nightmare"; sk = 3; }
 		if (c == 5.0f)
 		{
-			G->vr_agait_name = QSTR(73971, "reaction, Nightmare");
+			G->vr_agait_name = game::Str (QSTR(73971, "reaction, Nightmare"));
 			sk = 3.0f;
 		}
 		// if(c == 6) { vr_agait_name = "reaction, Hard, impact 0"; sk = 2; imp = 0; }
 		if (c == 6.0f)
 		{
-			G->vr_agait_name = QSTR(73972, "reaction, Hard, impact 0");
+			G->vr_agait_name = game::Str (QSTR(73972, "reaction, Hard, impact 0"));
 			sk = 2.0f;
 			imp = 0.0f;
 		}
@@ -292,37 +292,37 @@ void VR_AGAIT_Setup (float c)
 		// if(c == 7) { vr_agait_name = "accuracy 1"; }
 		if (c == 7.0f)
 		{
-			G->vr_agait_name = QSTR(73973, "accuracy 1");
+			G->vr_agait_name = game::Str (QSTR(73973, "accuracy 1"));
 		}
 		// if(c == 8) { vr_agait_name = "accuracy 2"; acc = 2; }
 		if (c == 8.0f)
 		{
-			G->vr_agait_name = QSTR(73974, "accuracy 2");
+			G->vr_agait_name = game::Str (QSTR(73974, "accuracy 2"));
 			acc = 2.0f;
 		}
 		// if(c == 9) { vr_agait_name = "accuracy 0.5"; acc = 0.5; }
 		if (c == 9.0f)
 		{
-			G->vr_agait_name = QSTR(73975, "accuracy 0.5");
+			G->vr_agait_name = game::Str (QSTR(73975, "accuracy 0.5"));
 			acc = 0.5f;
 		}
 		// if(c == 10) { vr_agait_name = "accuracy, Nightmare"; sk = 3; }
 		if (c == 10.0f)
 		{
-			G->vr_agait_name = QSTR(73976, "accuracy, Nightmare");
+			G->vr_agait_name = game::Str (QSTR(73976, "accuracy, Nightmare"));
 			sk = 3.0f;
 		}
 		// if(c == 11) { vr_agait_name = "accuracy 1, its own gun"; vr_agait_wid = WID_GRUNTGUN; vr_agait_native = 1; }
 		if (c == 11.0f)
 		{
-			G->vr_agait_name = QSTR(73977, "accuracy 1, its own gun");
+			G->vr_agait_name = game::Str (QSTR(73977, "accuracy 1, its own gun"));
 			G->vr_agait_wid = 15.0f;
 			G->vr_agait_native = 1.0f;
 		}
 		// if(c == 12) { vr_agait_name = "accuracy 0.5, its own gun"; vr_agait_wid = WID_GRUNTGUN; vr_agait_native = 1; acc = 0.5; }
 		if (c == 12.0f)
 		{
-			G->vr_agait_name = QSTR(73978, "accuracy 0.5, its own gun");
+			G->vr_agait_name = game::Str (QSTR(73978, "accuracy 0.5, its own gun"));
 			G->vr_agait_wid = 15.0f;
 			G->vr_agait_native = 1.0f;
 			acc = 0.5f;
@@ -336,24 +336,24 @@ void VR_AGAIT_Setup (float c)
 		// if(c == 13) { vr_agait_name = "aggressiveness 1"; }
 		if (c == 13.0f)
 		{
-			G->vr_agait_name = QSTR(73979, "aggressiveness 1");
+			G->vr_agait_name = game::Str (QSTR(73979, "aggressiveness 1"));
 		}
 		// if(c == 14) { vr_agait_name = "aggressiveness 2"; agg = 2; }
 		if (c == 14.0f)
 		{
-			G->vr_agait_name = QSTR(73980, "aggressiveness 2");
+			G->vr_agait_name = game::Str (QSTR(73980, "aggressiveness 2"));
 			agg = 2.0f;
 		}
 		// if(c == 15) { vr_agait_name = "aggressiveness 0.5"; agg = 0.5; }
 		if (c == 15.0f)
 		{
-			G->vr_agait_name = QSTR(73981, "aggressiveness 0.5");
+			G->vr_agait_name = game::Str (QSTR(73981, "aggressiveness 0.5"));
 			agg = 0.5f;
 		}
 		// if(c == 16) { vr_agait_name = "fire rate 2"; fr = 2; }
 		if (c == 16.0f)
 		{
-			G->vr_agait_name = QSTR(73982, "fire rate 2");
+			G->vr_agait_name = game::Str (QSTR(73982, "fire rate 2"));
 			fr = 2.0f;
 		}
 		// else if(c <= 19)
@@ -367,18 +367,18 @@ void VR_AGAIT_Setup (float c)
 		// if(c == 17) { vr_agait_name = "retreat 1"; }
 		if (c == 17.0f)
 		{
-			G->vr_agait_name = QSTR(73983, "retreat 1");
+			G->vr_agait_name = game::Str (QSTR(73983, "retreat 1"));
 		}
 		// if(c == 18) { vr_agait_name = "retreat 0"; ret = 0; }
 		if (c == 18.0f)
 		{
-			G->vr_agait_name = QSTR(73984, "retreat 0");
+			G->vr_agait_name = game::Str (QSTR(73984, "retreat 0"));
 			ret = 0.0f;
 		}
 		// if(c == 19) { vr_agait_name = "retreat 2"; ret = 2; }
 		if (c == 19.0f)
 		{
-			G->vr_agait_name = QSTR(73985, "retreat 2");
+			G->vr_agait_name = game::Str (QSTR(73985, "retreat 2"));
 			ret = 2.0f;
 		}
 		// else
@@ -392,30 +392,30 @@ void VR_AGAIT_Setup (float c)
 		// if(c == 20) { vr_agait_name = "weapon search 384"; }
 		if (c == 20.0f)
 		{
-			G->vr_agait_name = QSTR(73986, "weapon search 384");
+			G->vr_agait_name = game::Str (QSTR(73986, "weapon search 384"));
 		}
 		// if(c == 21) { vr_agait_name = "weapon search 100"; rng = 100; }
 		if (c == 21.0f)
 		{
-			G->vr_agait_name = QSTR(73987, "weapon search 100");
+			G->vr_agait_name = game::Str (QSTR(73987, "weapon search 100"));
 			rng = 100.0f;
 		}
 		// if(c == 22) { vr_agait_name = "weapon search 384, punches within 200"; punch = 200; }
 		if (c == 22.0f)
 		{
-			G->vr_agait_name = QSTR(73988, "weapon search 384, punches within 200");
+			G->vr_agait_name = game::Str (QSTR(73988, "weapon search 384, punches within 200"));
 			punch = 200.0f;
 		}
 		// if(c == 23) { vr_agait_name = "weapon search 384, punches within 100"; punch = 100; }
 		if (c == 23.0f)
 		{
-			G->vr_agait_name = QSTR(73989, "weapon search 384, punches within 100");
+			G->vr_agait_name = game::Str (QSTR(73989, "weapon search 384, punches within 100"));
 			punch = 100.0f;
 		}
 		// if(c == 24) { vr_agait_name = "weapon search 384, Nightmare"; sk = 3; }
 		if (c == 24.0f)
 		{
-			G->vr_agait_name = QSTR(73990, "weapon search 384, Nightmare");
+			G->vr_agait_name = game::Str (QSTR(73990, "weapon search 384, Nightmare"));
 			sk = 3.0f;
 		}
 		// skill = sk;
@@ -608,7 +608,7 @@ void VR_AGAIT_Begin ()
 	float dist, ternary, ternary_77502, ternary_77503, ternary_77504;
 	int p, src, g_;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// if(vr_agt_step != 3)
 	if (G->vr_agt_step != 3.0f)
 	{
@@ -670,7 +670,7 @@ void VR_AGAIT_Begin ()
 		// entity src = VR_AGT_Spawn(WID_SHOTGUN, 300);
 		src = qc::VR_AGT_Spawn(4.0f, 300.0f);
 		// vr_agait_lying = VR_AG_DropHeld(src, '0 0 0');
-		G->vr_agait_lying = qc::VR_AG_DropHeld(src, glm::vec3(0.0f, 0.0f, 0.0f));
+		G->vr_agait_lying = Ent (qc::VR_AG_DropHeld(src, glm::vec3(0.0f, 0.0f, 0.0f)));
 		// VR_AGT_Remove(src);
 		qc::VR_AGT_Remove(src);
 		// vr_agait_t0 = time;
@@ -679,9 +679,9 @@ void VR_AGAIT_Begin ()
 		return;
 	}
 	// vr_agt_grunt = VR_AGT_Spawn(vr_agait_wid, dist);
-	G->vr_agt_grunt = qc::VR_AGT_Spawn(G->vr_agait_wid, dist);
+	G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(G->vr_agait_wid, dist));
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agait_native)
 	if (G->vr_agait_native != 0.0f)
 	{
@@ -732,9 +732,9 @@ void VR_AGAIT_Frame ()
 	float ternary, ternary_77502, alive, shots, ternary_77505, t, done, c, mean, ok, want, aim, dev, ternary_77515, backs, t0;
 	int p, g_, s, ternary_77516, ternary_77518, ternary_77519;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -1127,18 +1127,18 @@ void VR_AGLT_Frame ()
 	int p, g_;
 	glm::vec3 at;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 120);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 120.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 120.0f));
 		// g = vr_agt_grunt;
-		g_ = G->vr_agt_grunt;
+		g_ = G->vr_agt_grunt.ofs ();
 		// p.flags = p.flags | FL_NOTARGET;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// vr_aglt_phase = 0;
@@ -1205,7 +1205,7 @@ void VR_AGLT_Frame ()
 		t0 = F(OFS_RETURN);
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_strafe_turn);
 		QBUILTIN(qb::sprintf, QSTR(74007, "lean: %g phases moved, vr_agrunt_strafe_lean %g, vr_agrunt_s..."), G->vr_aglt_phase, t0, F(OFS_RETURN));
-		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(g_ != G->world));
+		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(g_ != G->world.ofs ()));
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// cvar_set("vr_agrunt_test", "0");

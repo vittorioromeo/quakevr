@@ -71,7 +71,7 @@ void VR_DPT_Measure (int g_, int what)
 	int p, wn, ternary, ternary_77504, pk;
 	glm::vec3 dfw, dat, ax, size, hv, src, at, v0;
 	// entity p = g.vr_ag_prop;
-	p = E(g_)->vr_ag_prop;
+	p = E(g_)->vr_ag_prop.ofs ();
 	// string wn = sprintf("drawnpose %s %s", VR_DPT_Wid(vr_dpt_k) == WID_NAILPISTOL ? "nail pistol" :
 	t0 = qc::VR_DPT_Wid(G->vr_dpt_k) == 29.0f;
 	if (QI(t0))
@@ -165,7 +165,7 @@ void VR_DPT_Measure (int g_, int what)
 		qc::VR_AGT_Check(QI(t1), float(t0 && t6));
 	}
 	// entity pk = g.vr_wp_pack;
-	pk = E(g_)->vr_wp_pack;
+	pk = E(g_)->vr_wp_pack.ofs ();
 	// if(pk)
 	if (pk)
 	{
@@ -211,7 +211,7 @@ float VR_DPT_Pellet (int g_, float along)
 	int p;
 	glm::vec3 ax, q, side, v0;
 	// entity p = g.vr_ag_prop;
-	p = E(g_)->vr_ag_prop;
+	p = E(g_)->vr_ag_prop.ofs ();
 	// VR_AG_WeaponLine(p);
 	qc::VR_AG_WeaponLine(p);
 	// vector ax = normalize(vr_ag_wb - vr_ag_wa);
@@ -238,7 +238,7 @@ float VR_DPT_Pellet (int g_, float along)
 	// float n = vr_ags_hits_w + vr_ags_hits_h;
 	n = G->vr_ags_hits_w + G->vr_ags_hits_h;
 	// VR_AGS_Shot(vr_agt_player, q - side * 40, q + side * 40, side, 1, QVR_AGS_PELLET);
-	qc::VR_AGS_Shot(G->vr_agt_player, q - (side * 40.0f), q + (side * 40.0f), side, 1.0f, G->cVR_OffHand);
+	qc::VR_AGS_Shot(G->vr_agt_player.ofs (), q - (side * 40.0f), q + (side * 40.0f), side, 1.0f, G->cVR_OffHand);
 	// return vr_ags_hits_w + vr_ags_hits_h > n;
 	return (G->vr_ags_hits_w + G->vr_ags_hits_h) > n;
 }
@@ -252,9 +252,9 @@ void VR_DPT_Frame ()
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int pl, g_;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float t = time - vr_dpt_t0;
 	t = G->time - G->vr_dpt_t0;
 	// if(vr_agt_step == 0)
@@ -275,7 +275,7 @@ void VR_DPT_Frame ()
 		// vr_agt_grunt = g = VR_AGT_Spawn(VR_DPT_Wid(vr_dpt_k), 60);
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(qc::VR_DPT_Wid(G->vr_dpt_k), 60.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 400;
 		Ent (g_).set (&qfields::health, 400.0f);
 		// vr_dpt_t0 = time;
@@ -298,7 +298,7 @@ void VR_DPT_Frame ()
 		qc::VR_DPT_Measure(g_, QSTR(58499, "standing"));
 		// if(VR_DPT_Wid(vr_dpt_k) == WID_NAILPISTOL && g.vr_ag_prop)
 		t0 = qc::VR_DPT_Wid(G->vr_dpt_k) == 29.0f;
-		if (t0 && QF(E(g_)->vr_ag_prop))
+		if (t0 && E(g_)->vr_ag_prop.bits ())
 		{
 			// VR_AGT_Check("drawnpose nail pistol: a pellet 3 units past its front end not counted", !VR_DPT_Pellet(g, 1 + 3 / max(1, vlen(vr_ag_wb - vr_ag_wa))));
 			t0 = 3.0f / qbi::max_(1.0f, qbi::vlen(G->vr_ag_wb - G->vr_ag_wa));

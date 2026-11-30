@@ -161,9 +161,9 @@ void VR_RTH_Frame ()
 	int p, g_, oldself, name, ternary_77522, ternary_77523, ternary_77524, ternary_77525, ending, ternary_77527, ternary_77528, ternary_77529, ternary_77530;
 	glm::vec3 at;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(mapname != "vrclimb")
 	if (QI(QCPP_SNE(G->mapname, QSTR(73521, "vrclimb"))))
 	{
@@ -255,7 +255,7 @@ void VR_RTH_Frame ()
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 40);
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 40.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// setorigin(g, at);
 		QBUILTIN(qb::setorigin, g_, at);
 		// g.angles_y = 0; // (facing the shover)
@@ -285,7 +285,7 @@ void VR_RTH_Frame ()
 		if (E(g_)->vr_wp_pack)
 		{
 			// remove(g.vr_wp_pack); // (as vr_ledgeshove_test.qc)
-			QBUILTIN(qb::remove, QF(E(g_)->vr_wp_pack));
+			QBUILTIN(qb::remove, E(g_)->vr_wp_pack.bits ());
 			// g.vr_wp_pack = world;
 			Ent (g_).set (&qfields::vr_wp_pack, G->world);
 		}
@@ -308,9 +308,9 @@ void VR_RTH_Frame ()
 		// rth_last = g.origin;
 		G->rth_last = E(g_)->origin;
 		// entity oldself = self;
-		oldself = G->self;
+		oldself = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// vr_bash_exhaust_dmg = 0;
 		G->vr_bash_exhaust_dmg = 0.0f;
 		// vr_bash_exhaust_push = 0;
@@ -333,7 +333,7 @@ void VR_RTH_Frame ()
 			}
 			// self = oldself;
 		}
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// if(dies)
 		if (dies != 0.0f)
 		{

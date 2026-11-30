@@ -233,7 +233,7 @@ void VR_TD_Frame ()
 	int p, m, w, name, ternary_77521, ternary_77522, ternary_77523, ternary_77524, ternary_77525;
 	glm::vec3 at, go, line, v0;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// if(vr_et_s == 10)
@@ -297,14 +297,14 @@ void VR_TD_Frame ()
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * G->vr_tp_yaw);
 		// vr_et_m = VR_Test_Spawn(p, VR_TD_Kind(vr_td_case), p.origin + v_forward * 160, vr_tp_yaw + 180);
 		F(OFS_RETURN) = qc::VR_TD_Kind(G->vr_td_case);
-		G->vr_et_m = qc::VR_Test_Spawn(p, F(OFS_RETURN), E(p)->origin + (G->v_forward * 160.0f), G->vr_tp_yaw + 180.0f);
+		G->vr_et_m = Ent (qc::VR_Test_Spawn(p, F(OFS_RETURN), E(p)->origin + (G->v_forward * 160.0f), G->vr_tp_yaw + 180.0f));
 		// VR_ET_To(11);
 		qc::VR_ET_To(11.0f);
 		// return;
 		return;
 	}
 	// entity m = vr_et_m;
-	m = G->vr_et_m;
+	m = G->vr_et_m.ofs ();
 	// if((vr_et_s == 11) && (t > 0.3)) // (on the floor, its pose taken)
 	if ((G->vr_et_s == 11.0f) && (t > 0.300000012f))
 	{
@@ -351,7 +351,7 @@ void VR_TD_Frame ()
 		}
 		G->vr_et_flags = ternary;
 		// vr_et_w = VR_ET_ThrowSword(WID_SWORD, at - go * VR_TD_FROM, go, line, TRUE);
-		G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, at - (go * G->VR_TD_FROM_), go, line, G->TRUE_);
+		G->vr_et_w = Ent (qc::VR_ET_ThrowSword(13.0f, at - (go * G->VR_TD_FROM_), go, line, G->TRUE_));
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vr_et_w.velocity = go * (vr_td_speed * VRMetersToUnits());
@@ -364,7 +364,7 @@ void VR_TD_Frame ()
 		return;
 	}
 	// entity w = vr_et_w;
-	w = G->vr_et_w;
+	w = G->vr_et_w.ofs ();
 	// if(vr_et_s == 12)
 	if (G->vr_et_s == 12.0f)
 	{

@@ -116,9 +116,9 @@ int VR_V16_Knight (int p)
 	// vector at = trace_endpos - fw * 24;
 	at = G->trace_endpos - (fw * 24.0f);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = game::Ent (QBUILTINI(qb::spawn));
 	// setorigin(self, at);
 	QBUILTIN(qb::setorigin, G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
@@ -129,11 +129,11 @@ int VR_V16_Knight (int p)
 	// VR_AM_Spawn(VR_AM_KNIGHT);
 	qc::VR_AM_Spawn(G->VR_ATT_DAGGER_);
 	// entity g = self;
-	g_ = G->self;
+	g_ = G->self.ofs ();
 	// self = oldself;
-	G->self = oldself;
+	G->self = game::Ent (oldself);
 	// vr_agt_player = p;
-	G->vr_agt_player = p;
+	G->vr_agt_player = game::Ent (p);
 	// VR_AGT_Hunt(g);
 	qc::VR_AGT_Hunt(g_);
 	// return g;
@@ -155,7 +155,7 @@ void VR_V16_Saw (int p)
 	if (G->vr_v16_s == 0.0f)
 	{
 		// vr_v16_g = VR_V16_Knight(p);
-		G->vr_v16_g = qc::VR_V16_Knight(p);
+		G->vr_v16_g = game::Ent (qc::VR_V16_Knight(p));
 		// VR_V16_To(1);
 		qc::VR_V16_To(1.0f);
 		// return;
@@ -189,7 +189,7 @@ void VR_V16_Saw (int p)
 			return;
 		}
 		// entity g = vr_v16_g;
-		g_ = G->vr_v16_g;
+		g_ = G->vr_v16_g.ofs ();
 		// if(vr_v16_case == 0)
 		switch (qcpp_case(G->vr_v16_case))
 		{
@@ -234,7 +234,7 @@ void VR_V16_Saw (int p)
 	if (G->vr_v16_s == 2.0f)
 	{
 		// if(vr_v16_case == 3 && vr_v16_g && vr_v16_g.health > 0 && time >= vr_v16_t0 + 0.5)
-		t1 = (G->vr_v16_case == 3.0f) && QF(G->vr_v16_g);
+		t1 = (G->vr_v16_case == 3.0f) && G->vr_v16_g.bits ();
 		if (QI(t1))
 		{
 			t2 = E(G->vr_v16_g)->health > 0.0f;
@@ -242,7 +242,7 @@ void VR_V16_Saw (int p)
 		if ((t1 && t2) && G->time >= (G->vr_v16_t0 + 0.5f))
 		{
 			// T_Damage(vr_v16_g, p, p, vr_v16_g.health + 5); // (down: killed as it lies)
-			qc::T_Damage(G->vr_v16_g, p, p, E(G->vr_v16_g)->health + 5.0f);
+			qc::T_Damage(G->vr_v16_g.ofs (), p, p, E(G->vr_v16_g)->health + 5.0f);
 		}
 		// if(time < vr_v16_t0 + cvar_hget(cvarh_vr_chainsaw_drop_run) + 1.5)
 		t1 = G->time < ((G->vr_v16_t0 + qbi::cvar_hget(G->cvarh_vr_chainsaw_drop_run)) + 1.5f);
@@ -256,9 +256,9 @@ void VR_V16_Saw (int p)
 		// if(vr_v16_g && !VR_AG_Freed(vr_v16_g))
 		if (G->vr_v16_g)
 		{
-			t1 = !qc::VR_AG_Freed(G->vr_v16_g);
+			t1 = !qc::VR_AG_Freed(G->vr_v16_g.ofs ());
 		}
-		if (QF(G->vr_v16_g) && t1)
+		if (G->vr_v16_g.bits () && t1)
 		{
 			// remove(vr_v16_g); // (its body out of the next one's way)
 			QBUILTIN(qb::remove, G->vr_v16_g);
@@ -325,7 +325,7 @@ void VR_V16_Wet (int p)
 				n = n + 1.0f;
 			}
 			// e = e.chain;
-			e = E(e)->chain;
+			e = E(e)->chain.ofs ();
 		}
 		// }
 		// dprint(sprintf("v16wet: %g monsters killed\n", n));

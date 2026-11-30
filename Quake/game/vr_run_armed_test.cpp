@@ -536,7 +536,7 @@ void VR_RAT_Map (float rk, float af)
 				// knights = knights + 1;
 				knights = knights + 1.0f;
 				// if((e.vr_ag_prop && e.vr_ag_wid != WID_SWORD) || (e.vr_ag_prop2 && e.vr_ag_wid2 != WID_SWORD))
-				t0 = QF(E(e)->vr_ag_prop);
+				t0 = E(e)->vr_ag_prop.bits ();
 				if (QI(t0))
 				{
 					t1 = E(e)->vr_ag_wid != 13.0f;
@@ -544,7 +544,7 @@ void VR_RAT_Map (float rk, float af)
 				t0 = t0 && t1;
 				if (!QI(t0))
 				{
-					t1 = QF(E(e)->vr_ag_prop2);
+					t1 = E(e)->vr_ag_prop2.bits ();
 					if (QI(t1))
 					{
 						t2 = E(e)->vr_ag_wid2 != 13.0f;
@@ -632,7 +632,7 @@ float VR_Run_ElitesCheck (float ae, float, float)
 	otherElites = 0.0f;
 	pending = 0.0f;
 	// entity probe = world;
-	probe = G->world;
+	probe = G->world.ofs ();
 	// for(e = nextent(world); e; e = nextent(e))
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
@@ -788,9 +788,9 @@ float VR_Classic_Check (float, float, float)
 	// entity pl = VR_Player();
 	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// VR_Test_Check(pl != world && !VRIsWeaponReloadingEnabled(pl),
-	t0 = pl != G->world && !qc::VRIsWeaponReloadingEnabled(pl);
+	t0 = pl != G->world.ofs () && !qc::VRIsWeaponReloadingEnabled(pl);
 	// sprintf("the player reloads nothing (%s play)", (pl != world && VR_FlatPlay(pl)) ? "flat-screen" : "VR"));
-	t1 = pl != G->world;
+	t1 = pl != G->world.ofs ();
 	if (QI(t1))
 	{
 		F(OFS_RETURN) = qc::VR_FlatPlay(pl);
@@ -865,7 +865,7 @@ float VR_Classic_DropCheck (float, float, float)
 	// float held = cvar_hget(cvarh_vr_enemy_held_drops);
 	held = qbi::cvar_hget(G->cvarh_vr_enemy_held_drops);
 	// entity g = world;
-	g_ = G->world;
+	g_ = G->world.ofs ();
 	// entity e = find(world, classname, "monster_army");
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53651, "monster_army"));
 	// while(e)
@@ -874,7 +874,7 @@ float VR_Classic_DropCheck (float, float, float)
 		frame.loop (1);
 		if (!e) break;
 		// if(pl != world && e.health > 0 && !e.vr_ag && (g == world || vlen(e.origin - pl.origin) < vlen(g.origin - pl.origin)))
-		t0 = pl != G->world;
+		t0 = pl != G->world.ofs ();
 		if (QI(t0))
 		{
 			t1 = E(e)->health > 0.0f;
@@ -887,7 +887,7 @@ float VR_Classic_DropCheck (float, float, float)
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = g_ == G->world;
+			t1 = g_ == G->world.ofs ();
 			if (!QI(t1))
 			{
 				t2 = qbi::vlen(E(e)->origin - E(pl)->origin);
@@ -905,10 +905,10 @@ float VR_Classic_DropCheck (float, float, float)
 	}
 	// }
 	// VR_Test_Check(pl != world && g != world, "a live plain grunt in the map");
-	qc::VR_Test_Check(float(float(pl != G->world) && float(g_ != G->world)), QSTR(74180, "a live plain grunt in the map"));
+	qc::VR_Test_Check(float(float(pl != G->world.ofs ()) && float(g_ != G->world.ofs ())), QSTR(74180, "a live plain grunt in the map"));
 	// if(pl == world || g == world)
-	t1 = g_ == G->world;
-	if ((pl == G->world) || t1)
+	t1 = g_ == G->world.ofs ();
+	if ((pl == G->world.ofs ()) || t1)
 	{
 		// return vr_test_fail * 1000 + vr_test_pass;
 		return (G->vr_test_fail * 1000.0f) + G->vr_test_pass;
@@ -1010,12 +1010,12 @@ float VR_Classic_DropCheck (float, float, float)
 	// cvar_set("vr_grunt_burst", "0");
 	QBUILTIN(qb::cvar_set, QSTR(52408, "vr_grunt_burst"), QSTR(53525, "0"));
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = pl;
-	G->self = pl;
+	G->self = game::Ent (pl);
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_GRUNTGUN, 0, WeaponIdToBaseClipSize(WID_GRUNTGUN));
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(15.0f);
-	qc::VRGiveEntWeapon(G->self, G->TRUE_, 15.0f, 0.0f, F(OFS_RETURN));
+	qc::VRGiveEntWeapon(G->self.ofs (), G->TRUE_, 15.0f, 0.0f, F(OFS_RETURN));
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor(G->TRUE_);
 	// float clip = VRGetEntWeaponClip(pl, cVR_MainHand);
@@ -1032,7 +1032,7 @@ float VR_Classic_DropCheck (float, float, float)
 	// VR_SetBurst(cVR_MainHand, 0, 0);
 	qc::VR_SetBurst(G->TRUE_, 0.0f, 0.0f);
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = game::Ent (oldSelf);
 	// cvar_set("vr_grunt_burst", ftos(burst));
 	QBUILTIN(qb::ftos, burst);
 	QBUILTIN(qb::cvar_set, QSTR(52408, "vr_grunt_burst"), F(OFS_RETURN));

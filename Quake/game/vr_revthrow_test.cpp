@@ -1122,7 +1122,7 @@ void VR_RT_Begin ()
 	F(OFS_PARM1) = G->TRUE_;
 	QCPP_CALL(319416, 2, qct::VR_Test_BeginFlags);
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world;
+	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
 	I(OFS_PARM2) = QSTR(53483, "player");
 	QCPP_BUILTIN(319420, 3, 17); // find
@@ -1212,7 +1212,7 @@ void VR_RT_Throw ()
 	int p, t0;
 	glm::vec3 go, side, line, v0;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float i = vr_rt_i;
 	i = G->vr_rt_i;
 	// float kind = VR_RT_Kind(i);
@@ -1289,7 +1289,7 @@ void VR_RT_Throw ()
 	}
 	G->vr_et_flags = (float)((int)flags | (int)ternary_77518);
 	// vr_et_w = VR_ET_ThrowSword(WID_SWORD, p.origin + '0 0 22' + go * 96, go, line, FALSE);
-	G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, (E(p)->origin + glm::vec3(0.0f, 0.0f, 22.0f)) + (go * 96.0f), go, line, G->cVR_OffHand);
+	G->vr_et_w = Ent (qc::VR_ET_ThrowSword(13.0f, (E(p)->origin + glm::vec3(0.0f, 0.0f, 22.0f)) + (go * 96.0f), go, line, G->cVR_OffHand));
 	// vr_et_flags = 0;
 	G->vr_et_flags = 0.0f;
 	// if(vr_et_w != world)
@@ -1523,7 +1523,7 @@ void VR_RT_Frame ()
 		return;
 	}
 	// entity w = vr_et_w;
-	w = G->vr_et_w;
+	w = G->vr_et_w.ofs ();
 	// float stuck = w.vr_stick_kind != 0;
 	stuck = E(w)->vr_stick_kind != 0.0f;
 	// float touched = stuck || w.throwhit == QVR_THROWHIT_HIT || vlen(w.velocity) < 3 * VRMetersToUnits();

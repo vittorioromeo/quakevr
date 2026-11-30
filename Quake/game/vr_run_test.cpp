@@ -256,7 +256,7 @@ void VR_RT_Layout (float balanced)
 						// vr_rt_broken++;
 						G->vr_rt_broken = G->vr_rt_broken + 1.0f;
 						// e.origin, r0, tier0, e.vr_rpk_mask));
-						qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60868, "%s: %s at %v replaced row %g (tier %g, ammo mask %g)\n"), G->vr_test_tag, QF(E(e)->classname), E(e)->origin, r0, tier0, E(e)->vr_rpk_mask)));
+						qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60868, "%s: %s at %v replaced row %g (tier %g, ammo mask %g)\n"), G->vr_test_tag, E(e)->classname.bits (), E(e)->origin, r0, tier0, E(e)->vr_rpk_mask)));
 					}
 					// vr_rt_hash = VR_RT_Mod(vr_rt_hash + (r + 1) * (1 + VR_RT_Mod(fabs(rint(e.origin_x)), 997) +
 				}
@@ -293,7 +293,7 @@ float VR_RT_Links ()
 		if (QI(QCPP_SNE(E(e)->target, QSTR(53425, ""))))
 		{
 			// entity t = find(world, targetname, e.target);
-			t = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(e)->target));
+			t = QBUILTINI(qb::find, G->world, fld::targetname, E(e)->target.bits ());
 			// if(!t) n++;
 			if (!t)
 			{
@@ -309,7 +309,7 @@ float VR_RT_Links ()
 		t0 = QI(QCPP_SNE(E(e)->killtarget, QSTR(53425, "")));
 		if (t0)
 		{
-			t1 = QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, QF(E(e)->killtarget)));
+			t1 = QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, E(e)->killtarget.bits ()));
 		}
 		if (QF(t0) && t1)
 		{
@@ -889,7 +889,7 @@ void VR_RT_Ironman ()
 		// p.ammo_rockets = 7;
 		Ent (p).set (&qfields::ammo_rockets, 7.0f);
 		// T_Damage(p, world, world, 5000);
-		qc::T_Damage(p, G->world, G->world, 5000.0f);
+		qc::T_Damage(p, G->world.ofs (), G->world.ofs (), 5000.0f);
 		// VR_Test_Check(p.health <= 0, "killed");
 		qc::VR_Test_Check(float(E(p)->health <= 0.0f), QSTR(56268, "killed"));
 		// VR_RT_To(25, FALSE);
@@ -905,13 +905,13 @@ void VR_RT_Ironman ()
 		// VR_Test_Check(!vr_death_menu_hold, "dead: no death menu holds the respawn (no saves to load)");
 		qc::VR_Test_Check(float(!G->vr_death_menu_hold), QSTR(60935, "dead: no death menu holds the respawn (no saves to load)"));
 		// entity oldself = self;
-		oldself = G->self;
+		oldself = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// respawn();
 		qc::respawn();
 		// self = oldself;
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// VR_RT_To(26, TRUE);
 		qc::VR_RT_To(26.0f, G->TRUE_);
 		// else if(step == 26)
@@ -1119,9 +1119,9 @@ float VR_RLT_Blow (int e, int p, float dmg, float how, float run)
 		QBUILTIN(qb::cvar_set, QSTR(53057, "vr_run_glasscannon"), QSTR(53525, "0"));
 	}
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = p; // (as the player's own blow: AD's T_Damage writes to self)
-	G->self = p;
+	G->self = Ent (p);
 	// if(how) T_Damage_VRMelee(e, p, p, dmg);
 	if (how != 0.0f)
 	{
@@ -1133,7 +1133,7 @@ float VR_RLT_Blow (int e, int p, float dmg, float how, float run)
 		qc::T_Damage(e, p, p, dmg);
 		// self = oldself;
 	}
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// cvar_set("vr_run_glasscannon", ftos(glass));
 	QBUILTIN(qb::ftos, glass);
 	QBUILTIN(qb::cvar_set, QSTR(53057, "vr_run_glasscannon"), F(OFS_RETURN));
@@ -1304,13 +1304,13 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 				// ok = FALSE;
 				ok = G->cVR_OffHand;
 				// e.classname, a, b, a0, b0, g));
-				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60946, "runlaunch: %s lost %g (gun) and %g (hand) of a 3 blow, %g an..."), QF(E(e)->classname), a, b, a0, b0, g_));
+				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60946, "runlaunch: %s lost %g (gun) and %g (hand) of a 3 blow, %g an..."), E(e)->classname.bits (), a, b, a0, b0, g_));
 				// else
 				// e.classname, a, b, a0, b0));
 			}
 			else
 			{
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(60947, "runlaunch: %s lost %g (gun) and %g (hand) of a 3 blow, %g an..."), QF(E(e)->classname), a, b, a0, b0));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(60947, "runlaunch: %s lost %g (gun) and %g (hand) of a 3 blow, %g an..."), E(e)->classname.bits (), a, b, a0, b0));
 				// if(!VR_IsDummy(e)) monster = TRUE;
 			}
 			t0 = qc::VR_IsDummy(e);

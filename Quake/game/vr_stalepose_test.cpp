@@ -57,7 +57,7 @@ int VR_SPT_Name (float k)
 	// VR_AM_Row(k);
 	qc::VR_AM_Row(k);
 	// return vr_am_name;
-	return G->vr_am_name;
+	return G->vr_am_name.id ();
 }
 
 // vr_stalepose_test.qc:40
@@ -67,9 +67,9 @@ float VR_SPT_Blow (int g_, glm::vec3 at)
 	const FnFrame frame (fnum::VR_SPT_Blow, 7);
 	int pl, p;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// entity p = g.vr_ag_prop;
-	p = E(g_)->vr_ag_prop;
+	p = E(g_)->vr_ag_prop.ofs ();
 	// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, '0 0 0', '0 0 0');
 	qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// hit_blast = 0;
@@ -81,7 +81,7 @@ float VR_SPT_Blow (int g_, glm::vec3 at)
 	// VR_Hit_End();
 	qc::VR_Hit_End();
 	// return g.vr_ag_prop == p && p != world;
-	return (E(g_)->vr_ag_prop == p) && (p != G->world);
+	return (E(g_)->vr_ag_prop.ofs () == p) && (p != G->world.ofs ());
 }
 
 // vr_stalepose_test.qc:56
@@ -282,9 +282,9 @@ void VR_SPT_Frame ()
 	int pl, g_, p, was, wn, t1;
 	glm::vec3 f, dg, v0;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float t = time - vr_spt_t0;
 	t = G->time - G->vr_spt_t0;
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
@@ -319,7 +319,7 @@ void VR_SPT_Frame ()
 		// vr_agt_grunt = g = VR_AGT_Spawn(-1, 60);
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(-1.0f, 60.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = game::Ent (I(OFS_RETURN));
 		// vr_spt_still = 0;
 		G->vr_spt_still = 0.0f;
 		// vr_spt_last = '0 0 0';
@@ -387,7 +387,7 @@ s744183:
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SWORD, 60);
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 60.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = game::Ent (I(OFS_RETURN));
 		// vr_spt_done = FALSE;
 		G->vr_spt_done = G->cVR_OffHand;
 		// vr_spt_gap = 0;
@@ -402,7 +402,7 @@ s744183:
 		QCPP_LEAVE(); return;
 	}
 	// entity p = g.vr_ag_prop;
-	p = E(g_)->vr_ag_prop;
+	p = E(g_)->vr_ag_prop.ofs ();
 	// if(vr_agt_step == 3)
 	if (G->vr_agt_step == 3.0f)
 	{
@@ -438,9 +438,9 @@ s744183:
 		// VR_AGST_Hold(g, 0);
 		qc::VR_AGST_Hold(g_, 0.0f);
 		// entity was = self;
-		was = G->self;
+		was = G->self.ofs ();
 		// self = g;
-		G->self = g_;
+		G->self = game::Ent (g_);
 		// g.enemy = pl;
 		QSETI(g_, fld::enemy, 744235, pl);
 		// VR_AGP_Begin(VR_AGP_SWING);
@@ -450,7 +450,7 @@ s744183:
 		// g.vr_ag_act_hand = 0;
 		QSETF(g_, fld::vr_ag_act_hand, 744241, 0.0f);
 		// self = was;
-		G->self = was;
+		G->self = game::Ent (was);
 		// vr_spt_t0 = time;
 		G->vr_spt_t0 = G->time;
 		// vr_agt_step = 4;
@@ -528,7 +528,7 @@ s744183:
 		// if((!vr_spt_done || !vr_spt_armdone) && vr_spt_swing < 3 && g.vr_ag_prop)
 		t0 = (!G->vr_spt_done) || (!G->vr_spt_armdone);
 		t0 = t0 && (G->vr_spt_swing < 3.0f);
-		if (t0 && QF(E(g_)->vr_ag_prop))
+		if (t0 && E(g_)->vr_ag_prop.bits ())
 		{
 			// vr_spt_swing = vr_spt_swing + 1; // (its next kind of swing: overhead, its other, horizontal, its other)
 			G->vr_spt_swing = G->vr_spt_swing + 1.0f;

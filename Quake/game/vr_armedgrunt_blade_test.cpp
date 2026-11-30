@@ -116,7 +116,7 @@ void VR_AGBL_End ()
 	float t0;
 	int p;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", vr_agbl_keep_beat)); // (a tunable: set by `tune`)
 	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73049, "tune vr_agrunt_strike_beat %g\n"), G->vr_agbl_keep_beat));
 	// cvar_set("vr_agrunt_parry", ftos(vr_agbl_keep_parry));
@@ -151,9 +151,9 @@ void VR_AGBL_Strike (int g_, float c)
 	int p, w, want, ternary_77562, ternary_77563, ternary_77564, got, ternary_77566;
 	glm::vec3 wa, wb, along, side, up, at, go, a0, b0p, bodyAt, la, lb, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity w = g.vr_ag_prop;
-	w = E(g_)->vr_ag_prop;
+	w = E(g_)->vr_ag_prop.ofs ();
 	// VR_AG_WeaponLine(w);
 	qc::VR_AG_WeaponLine(w);
 	// vector wa = vr_ag_wa;
@@ -426,9 +426,9 @@ void VR_AGBL_Frame ()
 	float ternary, ternary_77502, t0;
 	int p, g_, t1;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -479,7 +479,7 @@ void VR_AGBL_Frame ()
 		{
 			ternary_77502 = 13.0f;
 		}
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(ternary_77502, 60.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(ternary_77502, 60.0f));
 		// vr_agbl_until = time + 5;
 		G->vr_agbl_until = G->time + 5.0f;
 		// vr_agt_step = 1;
@@ -492,7 +492,7 @@ void VR_AGBL_Frame ()
 	{
 		// if(!(g.takedamage && g.vr_ag_prop && g.vr_ag_prop.vr_ag_was_n >= 1 && weapondrawnpose(g.vr_ag_prop, 0, 31) != '0 0 0'))
 		t0 = E(g_)->takedamage;
-		t1 = E(g_)->vr_ag_prop;
+		t1 = E(g_)->vr_ag_prop.ofs ();
 		t0 = t0 && QF(t1);
 		if (QI(t0))
 		{
@@ -501,7 +501,7 @@ void VR_AGBL_Frame ()
 		t0 = t0 && QF(t1);
 		if (QI(t0))
 		{
-			t1 = QI(qvne(QBUILTINV(qb::weapondrawnpose, QF(E(g_)->vr_ag_prop), 0.0f, 31.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
+			t1 = QI(qvne(QBUILTINV(qb::weapondrawnpose, E(g_)->vr_ag_prop.bits (), 0.0f, 31.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 		}
 		if (!(t0 && QF(t1)))
 		{

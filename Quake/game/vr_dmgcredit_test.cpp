@@ -447,8 +447,8 @@ void VR_DCTest_ClearShots (int p)
 		// entity n = nextent(e);
 		n = QBUILTINI(qb::nextent, e);
 		// if(e.owner == p && e.touch && e.touch != SUB_Null &&!(e.flags & FL_CLIENT) &&
-		t1 = E(e)->touch;
-		t0 = QI((E(e)->owner == p) && QF(t1));
+		t1 = E(e)->touch.num ();
+		t0 = QI((E(e)->owner.ofs () == p) && QF(t1));
 		if (t0)
 		{
 			t1 = QI(E(e)->touch != G->SUB_Null);
@@ -506,14 +506,14 @@ void VR_DCTest_Place (float xDist, float xItems)
 	int t;
 	glm::vec3 from, dir, v3;
 	// entity t = vr_dctest_target;
-	t = G->vr_dctest_target;
+	t = G->vr_dctest_target.ofs ();
 	// if(t == world)
-	if (t == G->world)
+	if (t == G->world.ofs ())
 	{
 		// t = spawn();
 		t = QBUILTINI(qb::spawn);
 		// t.classname = "vr_dmgcredit_target";
-		Ent (t).set (&qfields::classname, QSTR(71110, "vr_dmgcredit_target"));
+		Ent (t).set (&qfields::classname, game::Str (QSTR(71110, "vr_dmgcredit_target")));
 		// t.solid = SOLID_SLIDEBOX;
 		Ent (t).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// t.movetype = MOVETYPE_NONE;
@@ -529,7 +529,7 @@ void VR_DCTest_Place (float xDist, float xItems)
 		// setsize(t, '-16 -16 -24', '16 16 32');
 		QBUILTIN(qb::setsize, t, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 		// vr_dctest_target = t;
-		G->vr_dctest_target = t;
+		G->vr_dctest_target = Ent (t);
 	}
 	// t.health = 100000;
 	Ent (t).set (&qfields::health, 100000.0f);
@@ -587,12 +587,12 @@ void VR_DCTest_Fire (float i)
 		qc::VR_ADGun_Ensure(wid);
 	}
 	// VR_WeaponUtil_EntAddWeapon(self, wid);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self, wid);
+	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), wid);
 	// VRGiveEntWeapon(self, h, wid, VR_DCTest_Flags(i), WeaponIdToBaseClipSize(wid));
 	F(OFS_RETURN) = qc::VR_DCTest_Flags(i);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(wid);
-	qc::VRGiveEntWeapon(G->self, h, wid, t0, F(OFS_RETURN));
+	qc::VRGiveEntWeapon(G->self.ofs (), h, wid, t0, F(OFS_RETURN));
 	// self.ammo_shells = self.ammo_nails = self.ammo_rockets = self.ammo_cells = 100;
 	game::self ().set (&qfields::ammo_cells, 100.0f);
 	game::self ().set (&qfields::ammo_rockets, 100.0f);
@@ -750,9 +750,9 @@ void VR_DCTest_Think ()
 	int p, oldSelf, ternary_77510, t1;
 	glm::vec3 v3, v4;
 	// entity p = vr_dctest_player;
-	p = G->vr_dctest_player;
+	p = G->vr_dctest_player.ofs ();
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// float i = vr_dctest_index;
 	i = G->vr_dctest_index;
 	// self.nextthink = time + 0.1;
@@ -771,7 +771,7 @@ void VR_DCTest_Think ()
 	else if (G->vr_dctest_ticks == 1.0f)
 	{
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// float wid = VR_DCTest_Wid(i);
 		wid = qc::VR_DCTest_Wid(i);
 		// float dist = 120;
@@ -809,7 +809,7 @@ void VR_DCTest_Think ()
 		// if(!vr_dctest_pass) { vr_dctest_by = ""; } // (what struck it in either pass)
 		if (!QI(G->vr_dctest_pass))
 		{
-			G->vr_dctest_by = QSTR(53425, "");
+			G->vr_dctest_by = game::Str (QSTR(53425, ""));
 		}
 		// float clip = VRGetEntWeaponClip(p, cVR_MainHand);
 		clip = qc::VRGetEntWeaponClip(p, G->TRUE_);
@@ -830,7 +830,7 @@ void VR_DCTest_Think ()
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71111, "dmgcredit: %s pass %g: muzzle %v aim %v target %v, clip %g -..."), t0, G->vr_dctest_pass, v4, v3, E(G->vr_dctest_target)->origin, clip, F(OFS_RETURN)));
 		}
 		// self = oldSelf;
-		G->self = oldSelf;
+		G->self = Ent (oldSelf);
 	}
 	// vr_dctest_ticks = vr_dctest_ticks + 1;
 	G->vr_dctest_ticks = G->vr_dctest_ticks + 1.0f;
@@ -958,13 +958,13 @@ void VR_DCTest_Frame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		// return;
 		return;
 	}
 	// vr_dctest_player = p;
-	G->vr_dctest_player = p;
+	G->vr_dctest_player = Ent (p);
 	// vr_dctest_pass = vr_dctest_ticks = 0;
 	G->vr_dctest_ticks = 0.0f;
 	G->vr_dctest_pass = 0.0f;
@@ -1005,7 +1005,7 @@ void VR_DCTest_Frame ()
 	// entity d = spawn();
 	d = QBUILTINI(qb::spawn);
 	// d.classname = "vr_dmgcredit_test";
-	Ent (d).set (&qfields::classname, QSTR(51937, "vr_dmgcredit_test"));
+	Ent (d).set (&qfields::classname, game::Str (QSTR(51937, "vr_dmgcredit_test")));
 	// d.think = VR_DCTest_Think;
 	Ent (d).set (&qfields::think, G->VR_DCTest_Think);
 	// d.nextthink = time + 0.1;

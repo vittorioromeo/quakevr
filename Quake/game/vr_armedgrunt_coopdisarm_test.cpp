@@ -84,9 +84,9 @@ int VR_AGCD_MapGrunt ()
 	int p, best, e;
 	glm::vec3 fw, at;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestDist = 100000;
 	bestDist = 100000.0f;
 	// entity e = nextent(world);
@@ -104,7 +104,7 @@ int VR_AGCD_MapGrunt ()
 			t2 = E(e)->health > 0.0f;
 		}
 		t0 = t0 && t2;
-		t2 = QF(E(e)->vr_ag_prop);
+		t2 = E(e)->vr_ag_prop.bits ();
 		t0 = t0 && t2;
 		if (QI(t0))
 		{
@@ -125,7 +125,7 @@ int VR_AGCD_MapGrunt ()
 	if (!best)
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// makevectors(p.angles);
 	QBUILTIN(qb::makevectors, E(p)->angles);
@@ -164,7 +164,7 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 	int pl, oldself;
 	glm::vec3 eye, dir, from;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// vector eye = pl.origin + pl.view_ofs;
 	eye = E(pl)->origin + E(pl)->view_ofs;
 	// vector dir = normalize(at - eye);
@@ -172,9 +172,9 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 	// vector from = at - dir * 96;
 	from = at - (dir * 96.0f);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = pl;
-	G->self = pl;
+	G->self = Ent (pl);
 	// vr_pellet_damage = cvar_hget(cvarh_vr_dmg_shotgun);
 	G->vr_pellet_damage = qbi::cvar_hget(G->cvarh_vr_dmg_shotgun);
 	// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', dir);
@@ -190,7 +190,7 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 	// vr_pellet_damage = 0;
 	G->vr_pellet_damage = 0.0f;
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// };
 }
 
@@ -205,9 +205,9 @@ void VR_AGCD_Frame ()
 	[[maybe_unused]] int p;
 	int g_;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -218,15 +218,15 @@ void VR_AGCD_Frame ()
 		if (t0 != 0.0f)
 		{
 			// vr_agt_grunt = VR_AGCD_MapGrunt();
-			G->vr_agt_grunt = qc::VR_AGCD_MapGrunt();
+			G->vr_agt_grunt = Ent (qc::VR_AGCD_MapGrunt());
 			// vr_agt_grunt.vr_agr, vr_agt_grunt.vr_ag_prop.netname));
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72951, "coopdisarm: the map's %s (replacement %g) with %s"), QF(E(G->vr_agt_grunt)->classname), E(G->vr_agt_grunt)->vr_agr, QF(E(E(G->vr_agt_grunt)->vr_ag_prop)->netname))));
+			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72951, "coopdisarm: the map's %s (replacement %g) with %s"), E(G->vr_agt_grunt)->classname.bits (), E(G->vr_agt_grunt)->vr_agr, E(E(G->vr_agt_grunt)->vr_ag_prop)->netname.bits ())));
 			// else
 			// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 200);
 		}
 		else
 		{
-			G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 200.0f);
+			G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 200.0f));
 			// vr_agcd_until = time + 0.6;
 		}
 		G->vr_agcd_until = G->time + 0.600000024f;
@@ -304,7 +304,7 @@ void VR_AGCD_Frame ()
 			// vr_agcd_h0 = g.health;
 			G->vr_agcd_h0 = E(g_)->health;
 			// if(g.vr_ag_prop || g.health <= 0)
-			t0 = QF(E(g_)->vr_ag_prop);
+			t0 = E(g_)->vr_ag_prop.bits ();
 			if (!QI(t0))
 			{
 				t1 = E(g_)->health <= 0.0f;
@@ -321,7 +321,7 @@ void VR_AGCD_Frame ()
 		if (G->time >= G->vr_agcd_next)
 		{
 			// VR_AG_WeaponLine(g.vr_ag_prop);
-			qc::VR_AG_WeaponLine(QI(QF(E(g_)->vr_ag_prop)));
+			qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
 			// VR_AGCD_Blast((vr_ag_wa + vr_ag_wb) * 0.5, '0 0 0'); // (all on its gun: its body spared)
 			qc::VR_AGCD_Blast((G->vr_ag_wa + G->vr_ag_wb) * 0.5f, glm::vec3(0.0f, 0.0f, 0.0f));
 			// vr_agcd_shots = vr_agcd_shots + 1;
@@ -340,7 +340,7 @@ void VR_AGCD_Frame ()
 		if (E(g_)->health != G->vr_agcd_h0)
 		{
 			// damage_attacker.classname, damage_attacker.netname));
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72954, "coopdisarm: hurt while disarmed: health %g -> %g by %s (%s)"), G->vr_agcd_h0, E(g_)->health, QF(E(G->damage_attacker)->classname), QF(E(G->damage_attacker)->netname))));
+			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72954, "coopdisarm: hurt while disarmed: health %g -> %g by %s (%s)"), G->vr_agcd_h0, E(g_)->health, E(G->damage_attacker)->classname.bits (), E(G->damage_attacker)->netname.bits ())));
 			// vr_agcd_h0 = g.health;
 			G->vr_agcd_h0 = E(g_)->health;
 		}

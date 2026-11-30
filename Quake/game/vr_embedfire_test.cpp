@@ -165,7 +165,7 @@ void VR_EF_Note ()
 	float ternary;
 	int p;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// vr_ef_cells = p.ammo_cells;
 	G->vr_ef_cells = E(p)->ammo_cells;
 	// vr_ef_health = vr_et_m != world ? vr_et_m.health : 0;
@@ -194,7 +194,7 @@ float VR_EF_Stab (float t)
 	int p;
 	bool t1;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// if(!vr_ef_flat)
 	if (!QI(G->vr_ef_flat))
 	{
@@ -202,7 +202,7 @@ float VR_EF_Stab (float t)
 		if (G->vr_et_s == 0.0f)
 		{
 			// vr_eh_givecmd = "vr_ad_test 207\n";
-			G->vr_eh_givecmd = QSTR(59971, "vr_ad_test 207\n");
+			G->vr_eh_givecmd = game::Str (QSTR(59971, "vr_ad_test 207\n"));
 			// vr_eh_flags = 0;
 			G->vr_eh_flags = 0.0f;
 		}
@@ -280,7 +280,7 @@ float VR_EF_Stab (float t)
 	if (QI(t0))
 	{
 		I(OFS_RETURN) = qc::VR_EH_Blade();
-		t1 = (I(OFS_RETURN) != G->world) || (t > 0.899999976f);
+		t1 = (I(OFS_RETURN) != G->world.ofs ()) || (t > 0.899999976f);
 	}
 	if (t0 && t1)
 	{
@@ -301,7 +301,7 @@ void VR_EF_ShotCheck (int w, float xProp)
 	int p, ternary_77505;
 	glm::vec3 m;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float shots = dw_variant_shots - vr_ef_shots;
 	shots = G->dw_variant_shots - G->vr_ef_shots;
 	// float pshots = vr_pfire_shots - vr_ef_pshots;
@@ -356,7 +356,7 @@ void VR_EF_ShotCheck (int w, float xProp)
 	QBUILTIN(qb::sprintf, QSTR(60022, "%s: one charge, carried through (%g begun)"), G->vr_ef_name, t1);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// if(xProp && w != world)
-	if (xProp && (w != G->world))
+	if (xProp && (w != G->world.ofs ()))
 	{
 		// vector m = weapondrawnpose(w, 0, 6);
 		m = QBUILTINV(qb::weapondrawnpose, w, 0.0f, 6.0f);
@@ -369,7 +369,7 @@ void VR_EF_ShotCheck (int w, float xProp)
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	}
 	// if(vr_ef_flat && w != world)
-	if (G->vr_ef_flat && (w != G->world))
+	if (G->vr_ef_flat && (w != G->world.ofs ()))
 	{
 		// VR_Test_Check(w.vr_hold_flatpulls == vr_ef_pulls, sprintf("%s: the fire button held and let go is no pull (%g pulls)", vr_ef_name, w.vr_hold_flatpulls - vr_ef_p
 		t0 = E(w)->vr_hold_flatpulls == G->vr_ef_pulls;
@@ -390,7 +390,7 @@ void VR_EF_Frame ()
 	int p, w, ternary_77506, ternary_77507, ternary_77508, ternary_77509, was;
 	glm::vec3 v3, v4;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float u = time - vr_ef_t0;
@@ -501,7 +501,7 @@ void VR_EF_Frame ()
 				}
 				ternary_77506 = ternary_77507;
 			}
-			G->vr_ef_name = ternary_77506;
+			G->vr_ef_name = game::Str (ternary_77506);
 			// p.ammo_cells = 100;
 			Ent (p).set (&qfields::ammo_cells, 100.0f);
 			// W_SetCurrentAmmoFor(cVR_MainHand);
@@ -521,11 +521,11 @@ void VR_EF_Frame ()
 			return;
 		}
 		// VR_Test_Check(w != world, sprintf("%s: the Lance sticks in the grunt", vr_ef_name));
-		t0 = w != G->world;
+		t0 = w != G->world.ofs ();
 		QBUILTIN(qb::sprintf, QSTR(60030, "%s: the Lance sticks in the grunt"), G->vr_ef_name);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(w == world)
-		if (w == G->world)
+		if (w == G->world.ofs ())
 		{
 			// VR_EF_Next();
 			qc::VR_EF_Next();
@@ -534,7 +534,7 @@ void VR_EF_Frame ()
 		}
 		// VR_Test_Check(VR_PropFire_Held(p, h) == w, sprintf("%s: its hand drives it (embed_fire %g, hands %g)", vr_ef_name, weaponvalue(w.model, "embed_fire"), w.vr_hold
 		t0 = qc::VR_PropFire_Held(p, h) == w;
-		QBUILTIN(qb::weaponvalue, QF(E(w)->model), QSTR(53474, "embed_fire"));
+		QBUILTIN(qb::weaponvalue, E(w)->model.bits (), QSTR(53474, "embed_fire"));
 		QBUILTIN(qb::sprintf, QSTR(60031, "%s: its hand drives it (embed_fire %g, hands %g)"), G->vr_ef_name, F(OFS_RETURN), E(w)->vr_hold_hands);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_ef_pulls = w.vr_hold_flatpulls;
@@ -610,7 +610,7 @@ void VR_EF_Frame ()
 	if (t0 && t1)
 	{
 		// VR_Test_Check(p.dw_lc1 >= 1 && w != world && VR_PropFire_Held(p, h) == w, sprintf("%s: charged full on the stuck Lance (%.2f), still held", vr_ef_name, p.dw_lc1
-		t1 = w != G->world;
+		t1 = w != G->world.ofs ();
 		t0 = (E(p)->dw_lc1 >= 1.0f) && t1;
 		if (QI(t0))
 		{
@@ -659,22 +659,22 @@ void VR_EF_Frame ()
 	if (QI(t0))
 	{
 		t6 = u > 1.0f;
-		t1 = (w == G->world) || t6;
+		t1 = (w == G->world.ofs ()) || t6;
 	}
 	if (t0 && t1)
 	{
 		// entity was = find(world, classname, "thrown_weapon");
 		was = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 		// VR_Test_Check(w == world && was != world && was.vr_hold_hands == 0 && VR_AxeStick_IsStuck(was), sprintf("%s: let go, it stays stuck (hands %g)",
-		t1 = was != G->world;
-		t0 = (w == G->world) && t1;
+		t1 = was != G->world.ofs ();
+		t0 = (w == G->world.ofs ()) && t1;
 		if (QI(t0))
 		{
 			t1 = E(was)->vr_hold_hands == 0.0f;
 		}
 		t0 = (t0 && t1) && qc::VR_AxeStick_IsStuck(was);
 		// vr_ef_name, was != world ? was.vr_hold_hands : -1));
-		if (was != G->world)
+		if (was != G->world.ofs ())
 		{
 			ternary_77512 = E(was)->vr_hold_hands;
 		}
@@ -743,7 +743,7 @@ void VR_EF_Frame ()
 	if ((G->vr_ef_s == 31.0f) && t1)
 	{
 		// float pulls = w != world ? w.vr_hold_flatpulls - vr_ef_pulls : -1;
-		if (w != G->world)
+		if (w != G->world.ofs ())
 		{
 			ternary_77514 = E(w)->vr_hold_flatpulls - G->vr_ef_pulls;
 		}
@@ -795,11 +795,11 @@ void VR_EF_Frame ()
 	{
 		// VR_Test_Check(p.dw_lc1 >= VR_EF_PULL_AT && p.dw_lc1 < 1 && w != world, sprintf("%s: charging on the stuck Lance (%.2f)", vr_ef_name, p.dw_lc1));
 		t0 = E(p)->dw_lc1 >= G->VR_PARRY_ROCK_ && E(p)->dw_lc1 < 1.0f;
-		t0 = t0 && (w != G->world);
+		t0 = t0 && (w != G->world.ofs ());
 		QBUILTIN(qb::sprintf, QSTR(60038, "%s: charging on the stuck Lance (%.2f)"), G->vr_ef_name, E(p)->dw_lc1);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(w != world)
-		if (w != G->world)
+		if (w != G->world.ofs ())
 		{
 			// VR_EH_HandTo(VRGetHandPos(h) - w.vr_stick_dir * (max(0, w.vr_hold_err) + w.vr_stick_depth + w.vr_stick_slide + 12), VR_EF_PULL_TIME);
 			v4 = (E(G->self)->handpos * float(h != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(h == G->cVR_OffHand));
@@ -816,14 +816,14 @@ void VR_EF_Frame ()
 	t1 = G->vr_ef_s == 42.0f;
 	if (QI(t1))
 	{
-		t6 = w == G->world && ((E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand))) == 11.0f;
+		t6 = w == G->world.ofs () && ((E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand))) == 11.0f;
 		t7 = u > 1.45000005f;
 		t6 = t6 || t7;
 	}
 	if (t1 && t6)
 	{
 		// VR_Test_Check(w == world && DW_LanceInHand(h) && p.dw_lc1 > 0 && dw_lc_starts == vr_ef_starts + 1,
-		t1 = w == G->world && qc::DW_LanceInHand(h);
+		t1 = w == G->world.ofs () && qc::DW_LanceInHand(h);
 		if (QI(t1))
 		{
 			t6 = E(p)->dw_lc1 > 0.0f;
@@ -853,7 +853,7 @@ void VR_EF_Frame ()
 	if (G->vr_ef_s == 44.0f && ((G->dw_variant_shots != G->vr_ef_shots) || (u > G->VR_RAGDOLL_LETGO_SPARE_)))
 	{
 		// VR_EF_ShotCheck(world, FALSE);
-		qc::VR_EF_ShotCheck(G->world, G->cVR_OffHand);
+		qc::VR_EF_ShotCheck(G->world.ofs (), G->cVR_OffHand);
 		// VR_EF_To(45);
 		qc::VR_EF_To(45.0f);
 	}

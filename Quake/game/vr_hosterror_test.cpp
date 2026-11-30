@@ -40,7 +40,7 @@ void VR_HostErrorTest_Raise ()
 	const FnFrame frame (fnum::VR_HostErrorTest_Raise, 3);
 	int e;
 	// entity e = world;
-	e = G->world;
+	e = G->world.ofs ();
 	// dprint("vr_hosterror_test: QuakeC writes a field of the world: a QuakeC error\n");
 	QBUILTIN(qb::dprint, QSTR(58633, "vr_hosterror_test: QuakeC writes a field of the world: a Qua..."));
 	// e.frags = e.frags + 1;

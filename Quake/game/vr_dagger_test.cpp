@@ -104,7 +104,7 @@ void VR_DG_Frame ()
 	int p, w, name, ternary_77506, g_, ternary_77520, ternary_77521, g__77522, ternary_77525, ternary_77528;
 	glm::vec3 v0;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;
@@ -161,7 +161,7 @@ void VR_DG_Frame ()
 			QBUILTIN(qb::sprintf, QSTR(59823, "a dagger's swing at 6 m/s hurts a grunt (%g damage)"), E(G->vr_et_m)->max_health - E(G->vr_et_m)->health);
 			qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 			// VR_Test_Check(w != world || (VRGetEntWeapon(p, h) == WID_SWORD && kind == VR_SWORDKIND_DAGGER),
-			t4 = w != G->world;
+			t4 = w != G->world.ofs ();
 			if (!QI(t4))
 			{
 				t9 = ((E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand))) == 13.0f;
@@ -196,9 +196,9 @@ void VR_DG_Frame ()
 			}
 			name = ternary_77506;
 			// float stuck = w != world && VR_AxeStick_InMonster(w) && w.vr_stick_embed == AXESTICK_POINT;
-			stuck = (w != G->world && qc::VR_AxeStick_InMonster(w)) && E(w)->vr_stick_embed == G->TRUE_;
+			stuck = (w != G->world.ofs () && qc::VR_AxeStick_InMonster(w)) && E(w)->vr_stick_embed == G->TRUE_;
 			// float depth = w != world ? w.vr_stick_depth : 0;
-			if (w != G->world)
+			if (w != G->world.ofs ())
 			{
 				ternary_77509 = E(w)->vr_stick_depth;
 			}
@@ -208,7 +208,7 @@ void VR_DG_Frame ()
 			}
 			depth = ternary_77509;
 			// float blade = w != world ? w.vr_stick_bladelen : 0;
-			if (w != G->world)
+			if (w != G->world.ofs ())
 			{
 				ternary_77511 = E(w)->vr_stick_bladelen;
 			}
@@ -229,8 +229,8 @@ void VR_DG_Frame ()
 			if (G->vr_et_case == 1.0f)
 			{
 				// VR_Test_Check(w == world || w.model == "progs/v_dagger.mdl", sprintf("the stuck blade is the dagger (%s)", w.model));
-				t4 = w == G->world || QCPP_SEQ(E(w)->model, QSTR(53585, "progs/v_dagger.mdl"));
-				QBUILTIN(qb::sprintf, QSTR(59829, "the stuck blade is the dagger (%s)"), QF(E(w)->model));
+				t4 = w == G->world.ofs () || QCPP_SEQ(E(w)->model, QSTR(53585, "progs/v_dagger.mdl"));
+				QBUILTIN(qb::sprintf, QSTR(59829, "the stuck blade is the dagger (%s)"), E(w)->model.bits ());
 				qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 				// vr_dg_blade = blade;
 				G->vr_dg_blade = blade;
@@ -265,7 +265,7 @@ void VR_DG_Frame ()
 			// vr_et_flags = VR_DG_Flags();
 			G->vr_et_flags = qc::VR_DG_Flags();
 			// vr_et_w = VR_ET_ThrowSword(WID_SWORD, vr_et_at - v_forward * 90, v_forward, v_forward, FALSE);
-			G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, G->vr_et_at - (G->v_forward * 90.0f), G->v_forward, G->v_forward, G->cVR_OffHand);
+			G->vr_et_w = Ent (qc::VR_ET_ThrowSword(13.0f, G->vr_et_at - (G->v_forward * 90.0f), G->v_forward, G->v_forward, G->cVR_OffHand));
 			// vr_et_flags = 0;
 			G->vr_et_flags = 0.0f;
 			// VR_ET_To(1);
@@ -274,19 +274,19 @@ void VR_DG_Frame ()
 			return;
 		}
 		// else if(VR_ET_Resolved(vr_et_w))
-		t4 = qc::VR_ET_Resolved(G->vr_et_w) != 0.0f;
+		t4 = qc::VR_ET_Resolved(G->vr_et_w.ofs ()) != 0.0f;
 		if (QI(t4))
 		{
 			// VR_Test_Check(vr_et_w.vr_stick_kind == AXESTICK_LEVEL && vr_et_w.model == "progs/v_dagger.mdl",
 			t4 = E(G->vr_et_w)->vr_stick_kind == G->TRUE_ && QCPP_SEQ(E(G->vr_et_w)->model, QSTR(53585, "progs/v_dagger.mdl"));
 			// vr_et_w.vr_stick_embed, vr_et_w.vr_stick_depth, vr_et_w.model));
-			QBUILTIN(qb::sprintf, QSTR(59831, "a thrown dagger sticks in the wall (kind %g, how %g, depth %..."), E(G->vr_et_w)->vr_stick_kind, E(G->vr_et_w)->vr_stick_embed, E(G->vr_et_w)->vr_stick_depth, QF(E(G->vr_et_w)->model));
+			QBUILTIN(qb::sprintf, QSTR(59831, "a thrown dagger sticks in the wall (kind %g, how %g, depth %..."), E(G->vr_et_w)->vr_stick_kind, E(G->vr_et_w)->vr_stick_embed, E(G->vr_et_w)->vr_stick_depth, E(G->vr_et_w)->model.bits ());
 			qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 			// if(vr_et_w.vr_stick_embed == AXESTICK_POINT)
 			if (E(G->vr_et_w)->vr_stick_embed == G->TRUE_)
 			{
 				// VR_ET_CheckTip(vr_et_w);
-				qc::VR_ET_CheckTip(G->vr_et_w);
+				qc::VR_ET_CheckTip(G->vr_et_w.ofs ());
 			}
 			// VR_ET_NextCase();
 			qc::VR_ET_NextCase();
@@ -301,17 +301,17 @@ void VR_DG_Frame ()
 		if (G->vr_et_s == 0.0f)
 		{
 			// vr_et_m = VR_ET_Grunt(110);
-			G->vr_et_m = qc::VR_ET_Grunt(110.0f);
+			G->vr_et_m = Ent (qc::VR_ET_Grunt(110.0f));
 			// vr_dg_hp = vr_et_m.health;
 			G->vr_dg_hp = E(G->vr_et_m)->health;
 			// vr_et_flags = VR_DG_Flags();
 			G->vr_et_flags = qc::VR_DG_Flags();
 			// vr_et_w = VR_ET_SwordAt(VR_ET_Chest(vr_et_m), 80, TRUE);
-			QSETV(OFS_PARM0, qc::VR_ET_Chest(G->vr_et_m));
+			QSETV(OFS_PARM0, qc::VR_ET_Chest(G->vr_et_m.ofs ()));
 			F(OFS_PARM1) = 80.0f;
 			F(OFS_PARM2) = G->TRUE_;
 			QCPP_CALL(305284, 3, qct::VR_ET_SwordAt);
-			G->vr_et_w = I(OFS_RETURN);
+			G->vr_et_w = Ent (I(OFS_RETURN));
 			// vr_et_flags = 0;
 			G->vr_et_flags = 0.0f;
 			// VR_ET_To(1);
@@ -320,11 +320,11 @@ void VR_DG_Frame ()
 			return;
 		}
 		// else if(VR_ET_Resolved(vr_et_w))
-		t4 = qc::VR_ET_Resolved(G->vr_et_w) != 0.0f;
+		t4 = qc::VR_ET_Resolved(G->vr_et_w.ofs ()) != 0.0f;
 		if (QI(t4))
 		{
 			// VR_Test_Check(VR_AxeStick_InMonster(vr_et_w), sprintf("a dagger thrown at a grunt sticks in it (kind %g, how %g, depth %.1f)",
-			F(OFS_RETURN) = qc::VR_AxeStick_InMonster(G->vr_et_w);
+			F(OFS_RETURN) = qc::VR_AxeStick_InMonster(G->vr_et_w.ofs ());
 			// vr_et_w.vr_stick_kind, vr_et_w.vr_stick_embed, vr_et_w.vr_stick_depth));
 			t4 = F(OFS_RETURN);
 			QBUILTIN(qb::sprintf, QSTR(59832, "a dagger thrown at a grunt sticks in it (kind %g, how %g, de..."), E(G->vr_et_w)->vr_stick_kind, E(G->vr_et_w)->vr_stick_embed, E(G->vr_et_w)->vr_stick_depth);
@@ -353,7 +353,7 @@ void VR_DG_Frame ()
 			F(OFS_RETURN) = qc::VR_DG_Flags();
 			qc::VR_EH_Give(13.0f, F(OFS_RETURN));
 			// vr_et_m = VR_ET_Grunt(34);
-			G->vr_et_m = qc::VR_ET_Grunt(34.0f);
+			G->vr_et_m = Ent (qc::VR_ET_Grunt(34.0f));
 			// VR_ET_To(1);
 			qc::VR_ET_To(1.0f);
 			// return;
@@ -513,7 +513,7 @@ void VR_DG_Frame ()
 			// float back = VR_Skewer_Back(g, len);
 			back = qc::VR_Skewer_Back(g_, len);
 			// VR_Test_Check(g.vr_skewer_p == p, sprintf("%s: a head skewered", dag ? "dagger" : "sword"));
-			t28 = E(g_)->vr_skewer_p == p;
+			t28 = E(g_)->vr_skewer_p.ofs () == p;
 			if (dag != 0.0f)
 			{
 				ternary_77520 = QSTR(59825, "dagger");
@@ -557,7 +557,7 @@ void VR_DG_Frame ()
 			}
 			else
 			{
-				qc::VR_Test_Check(float(E(g_)->vr_skewer_p == p), QSTR(59842, "a second gib is taken, as before"));
+				qc::VR_Test_Check(float(E(g_)->vr_skewer_p.ofs () == p), QSTR(59842, "a second gib is taken, as before"));
 				// VR_ET_To(3);
 			}
 			qc::VR_ET_To(3.0f);
@@ -568,7 +568,7 @@ void VR_DG_Frame ()
 		if (G->vr_et_s == 3.0f)
 		{
 			// if(vr_ets_g[0].vr_skewer_p == p)
-			if (E(G->vr_ets_g[0])->vr_skewer_p == p)
+			if (E(G->vr_ets_g[0])->vr_skewer_p.ofs () == p)
 			{
 				// remove(vr_ets_g[0]);
 				QBUILTIN(qb::remove, G->vr_ets_g[0]);
@@ -579,7 +579,7 @@ void VR_DG_Frame ()
 			t28 = dag != 0.0f;
 			if (QI(t28))
 			{
-				t28 = E(G->vr_ets_g[1])->vr_skewer_p == p;
+				t28 = E(G->vr_ets_g[1])->vr_skewer_p.ofs () == p;
 			}
 			if (dag && t28)
 			{
@@ -593,7 +593,7 @@ void VR_DG_Frame ()
 				g__77522 = G->vr_ets_g[1];
 			}
 			// if(g.vr_skewer_p != p)
-			if (E(g__77522)->vr_skewer_p != p)
+			if (E(g__77522)->vr_skewer_p.ofs () != p)
 			{
 				// VR_ETS_PutOn(g, 0);
 				qc::VR_ETS_PutOn(g__77522, 0.0f);
@@ -607,7 +607,7 @@ void VR_DG_Frame ()
 			// float back2 = VR_Skewer_Back(g, len2);
 			back2 = qc::VR_Skewer_Back(g__77522, len2);
 			// VR_Test_Check(g.vr_skewer_p == p, sprintf("%s: a limb skewered", dag ? "dagger" : "sword"));
-			t28 = E(g__77522)->vr_skewer_p == p;
+			t28 = E(g__77522)->vr_skewer_p.ofs () == p;
 			if (dag != 0.0f)
 			{
 				ternary_77525 = QSTR(59825, "dagger");

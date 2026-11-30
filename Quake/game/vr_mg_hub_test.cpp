@@ -166,7 +166,7 @@ void MG1_H_Unit ()
 		return;
 	}
 	// entity caller = self, p = VR_Player();
-	caller = G->self;
+	caller = G->self.ofs ();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// float flags = serverflags;
 	flags = G->serverflags;
@@ -177,7 +177,7 @@ void MG1_H_Unit ()
 	bit = 1.0f;
 	// entity sink = spawn(); sink.targetname = "mghub_test_sink"; sink.use = MG1_H_Sink;
 	sink = QBUILTINI(qb::spawn);
-	Ent (sink).set (&qfields::targetname, QSTR(61501, "mghub_test_sink"));
+	Ent (sink).set (&qfields::targetname, game::Str (QSTR(61501, "mghub_test_sink")));
 	Ent (sink).set (&qfields::use, G->MG1_H_Sink);
 	// while(i <= 5) {
 	for (;;)
@@ -186,14 +186,14 @@ void MG1_H_Unit ()
 		if (!(i <= 5.0f)) break;
 		// entity rune = spawn(); self = rune; rune.classname = "item_sigil"; rune.spawnflags = bit; rune.target = sink.targetname;
 		rune = QBUILTINI(qb::spawn);
-		G->self = rune;
-		Ent (rune).set (&qfields::classname, QSTR(53882, "item_sigil"));
+		G->self = Ent (rune);
+		Ent (rune).set (&qfields::classname, game::Str (QSTR(53882, "item_sigil")));
 		Ent (rune).set (&qfields::spawnflags, bit);
 		t1 = QCPP_ADDRESS(rune, fld::target, 345693);
 		QCPP_STOREP(t1, E(sink)->targetname);
 		// MG1_item_sigil(); other = p; serverflags = 0;
 		qc::MG1_item_sigil();
-		G->other = p;
+		G->other = Ent (p);
 		G->serverflags = 0.0f;
 		// rune.MG1_rune_locked = TRUE; MG1_sigil_touch();
 		Ent (rune).set (&qfields::MG1_rune_locked, G->TRUE_);
@@ -221,7 +221,7 @@ void MG1_H_Unit ()
 		// entity spot = MG1_ReturnSpawn();
 		spot = qc::MG1_ReturnSpawn();
 		// VR_Test_Check(spot.netname == sprintf("start_%g", i) && MG1_LastRune() == 0 && (serverflags & 31) == bit,"return chooses authored spot and clears only last-pick
-		t0 = QF(E(spot)->netname);
+		t0 = E(spot)->netname.bits ();
 		t0 = QCPP_SEQ(QI(t0), QBUILTINI(qb::sprintf, QSTR(61505, "start_%g"), i));
 		if (QI(t0))
 		{
@@ -242,7 +242,7 @@ void MG1_H_Unit ()
 	// serverflags = flags; remove(sink); self = caller;
 	G->serverflags = flags;
 	QBUILTIN(qb::remove, sink);
-	G->self = caller;
+	G->self = Ent (caller);
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
@@ -258,8 +258,8 @@ void MG1_H_PuzzleDone ()
 	int manager, p, door, rune, t0;
 	glm::vec3 v0;
 	// entity manager = self, p = self.MG1_H_player;
-	manager = G->self;
-	p = E(G->self)->MG1_H_player;
+	manager = G->self.ofs ();
+	p = E(G->self)->MG1_H_player.ofs ();
 	// entity door = find(world,targetname,"rune_shell"); float opened = 0;
 	door = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61507, "rune_shell"));
 	opened = 0.0f;
@@ -299,8 +299,8 @@ void MG1_H_PuzzleDone ()
 	// VR_Test_Check(!rune.MG1_rune_locked,"authored shell button unlocks physical rune pickup");
 	qc::VR_Test_Check(float(!E(rune)->MG1_rune_locked), QSTR(61509, "authored shell button unlocks physical rune pickup"));
 	// self = rune; other = p; MG1_sigil_touch();
-	G->self = rune;
-	G->other = p;
+	G->self = Ent (rune);
+	G->other = Ent (p);
 	qc::MG1_sigil_touch();
 	// VR_Test_Check((serverflags & 2) && MG1_LastRune() == 2 && rune.model == "","unlocked physical rune awards second episode and runs targets");
 	t0 = QI((float)((int)G->serverflags & (int)2.0f));
@@ -331,8 +331,8 @@ void MG1_H_PuzzleOpen ()
 	float panels, t0;
 	int manager, p, counter, enemy, next, door, button;
 	// entity manager = self, p = self.MG1_H_player;
-	manager = G->self;
-	p = E(G->self)->MG1_H_player;
+	manager = G->self.ofs ();
+	p = E(G->self)->MG1_H_player.ofs ();
 	// VR_Test_Check(!find(world,classname,"mge2m2_electrode_target"),"all four matched electrode endpoints removed after physical presses");
 	qc::VR_Test_Check(float(QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::classname, QSTR(55535, "mge2m2_electrode_target")))), QSTR(61512, "all four matched electrode endpoints removed after physical ..."));
 	// entity counter = find(world,targetname,"electrode_counter");
@@ -365,7 +365,7 @@ void MG1_H_PuzzleOpen ()
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			G->self = enemy;
+			G->self = Ent (enemy);
 			qc::T_Damage(enemy, p, p, 100000.0f);
 		}
 		// enemy = next;
@@ -411,11 +411,11 @@ void MG1_H_PuzzleOpen ()
 		button = QBUILTINI(qb::find, button, fld::classname, QSTR(54047, "func_button"));
 	}
 	// self = button; other = p; button.handtouch();
-	G->self = button;
-	G->other = p;
+	G->self = Ent (button);
+	G->other = Ent (p);
 	QCALLD(E(button)->handtouch);
 	// self = manager; self.think = MG1_H_PuzzleDone; self.nextthink = time + 2.5;
-	G->self = manager;
+	G->self = Ent (manager);
 	game::self ().set (&qfields::think, G->MG1_H_PuzzleDone);
 	game::self ().set (&qfields::nextthink, G->time + 2.5f);
 	// };
@@ -435,7 +435,7 @@ void MG1_H_Puzzle ()
 		return;
 	}
 	// entity caller = self, p = VR_Player();
-	caller = G->self;
+	caller = G->self.ofs ();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// VR_Test_Begin("mghubtest");
 	qc::VR_Test_Begin(QSTR(61500, "mghubtest"));
@@ -445,8 +445,8 @@ void MG1_H_Puzzle ()
 	qc::VR_Test_Check(E(rune)->MG1_rune_locked, QSTR(61521, "rune starts locked after authored fixer delay"));
 	// float flags = serverflags; self = rune; other = p;
 	flags = G->serverflags;
-	G->self = rune;
-	G->other = p;
+	G->self = Ent (rune);
+	G->other = Ent (p);
 	// rune.handtouch(); VR_Test_Check(!rune.carry_player && serverflags == flags,"locked physical object cannot be grabbed or collected");
 	QCALLD(E(rune)->handtouch);
 	t1 = G->serverflags == flags;
@@ -468,8 +468,8 @@ void MG1_H_Puzzle ()
 		frame.loop (1);
 		if (!b) break;
 		// self = b; other = p; buttons++;
-		G->self = b;
-		G->other = p;
+		G->self = Ent (b);
+		G->other = Ent (p);
 		buttons = buttons + 1.0f;
 		// if(buttons == 2) b.vr_wpntouch(); else if(buttons == 3) VR_Button_PressBy(p,cVR_OffHand,b); else b.handtouch();
 		if (buttons == 2.0f)
@@ -513,16 +513,16 @@ void MG1_H_Puzzle ()
 		b = QBUILTINI(qb::find, b, fld::classname, QSTR(54047, "func_button"));
 	}
 	// self = b; other = p; b.handtouch();
-	G->self = b;
-	G->other = p;
+	G->self = Ent (b);
+	G->other = Ent (p);
 	QCALLD(E(b)->handtouch);
 	// entity manager = spawn(); manager.MG1_H_player = p; manager.think = MG1_H_PuzzleOpen; manager.nextthink = time + 17;
 	manager = QBUILTINI(qb::spawn);
-	Ent (manager).set (&qfields::MG1_H_player, p);
+	Ent (manager).set (&qfields::MG1_H_player, Ent (p));
 	Ent (manager).set (&qfields::think, G->MG1_H_PuzzleOpen);
 	Ent (manager).set (&qfields::nextthink, G->time + 17.0f);
 	// self = caller;
-	G->self = caller;
+	G->self = Ent (caller);
 	// };
 }
 
@@ -534,8 +534,8 @@ int MG1_H_NextExit (float alt)
 	float i, bit, t0;
 	int e, first;
 	// entity e = world, first = world;
-	e = G->world;
-	first = G->world;
+	e = G->world.ofs ();
+	first = G->world.ofs ();
 	// float i = 1, bit = 1;
 	i = 1.0f;
 	bit = 1.0f;
@@ -562,7 +562,7 @@ int MG1_H_NextExit (float alt)
 					frame.loop (1);
 					if (e)
 					{
-						t0 = QF(E(e)->map);
+						t0 = E(e)->map.bits ();
 						t0 = QCPP_SNE(QI(t0), QBUILTINI(qb::sprintf, QSTR(61527, "mge%gm1"), i));
 					}
 					t0 = QF(e) && t0;
@@ -695,7 +695,7 @@ void MG1_H_PresserThink ()
 	t0 = QI(QBUILTINF(qb::strlen, G->MG_intermissiontext) > 0.0f);
 	if (!t0)
 	{
-		t1 = QBUILTINF(qb::strlen, QF(E(G->world)->endtext)) > 0.0f;
+		t1 = QBUILTINF(qb::strlen, E(G->world)->endtext.bits ()) > 0.0f;
 	}
 	t0 = QI(QF(t0) || t1);
 	self.set (&qfields::MG1_H_text, QF(t0));
@@ -742,7 +742,7 @@ void MG1_H_Presser ()
 	}
 	// entity e = spawn(); e.classname = "mghub_presser"; e.think = MG1_H_PresserThink; e.nextthink = time;
 	e = QBUILTINI(qb::spawn);
-	Ent (e).set (&qfields::classname, QSTR(61536, "mghub_presser"));
+	Ent (e).set (&qfields::classname, game::Str (QSTR(61536, "mghub_presser")));
 	Ent (e).set (&qfields::think, G->MG1_H_PresserThink);
 	Ent (e).set (&qfields::nextthink, G->time);
 	// };
@@ -880,10 +880,10 @@ void MG1_H_Route (float request)
 	int caller, p, rune, exit, gate, dest, ternary, ternary_77507, gate_77508, walk, m, mk, dest_77513, ternary_77514, ternary_77515, ternary_77516, ternary_77517, gate_77518;
 	glm::vec3 v0;
 	// entity caller = self, p = VR_Player(); other = activator = p;
-	caller = G->self;
+	caller = G->self.ofs ();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-	G->activator = p;
-	G->other = p;
+	G->activator = Ent (p);
+	G->other = Ent (p);
 	// if(request == 4) {
 	if (request == 4.0f)
 	{
@@ -892,7 +892,7 @@ void MG1_H_Route (float request)
 		// if(rune) { self = rune; MG1_sigil_touch(); dprint(sprintf("mghubtest: actual rune %g map %s flags %g locked %g\n",rune.spawnflags,mapname,serverflags,rune.MG1_r
 		if (rune)
 		{
-			G->self = rune;
+			G->self = Ent (rune);
 			qc::MG1_sigil_touch();
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61538, "mghubtest: actual rune %g map %s flags %g locked %g\n"), E(rune)->spawnflags, G->mapname, G->serverflags, E(rune)->MG1_rune_locked));
 		}
@@ -958,7 +958,7 @@ void MG1_H_Route (float request)
 			// if(exit) { self = exit; changelevel_touch(); dprint(sprintf("mghubtest: actual return exit next %s\n",nextmap)); }
 			if (exit)
 			{
-				G->self = exit;
+				G->self = Ent (exit);
 				qc::changelevel_touch();
 				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61540, "mghubtest: actual return exit next %s\n"), G->nextmap));
 			}
@@ -971,7 +971,7 @@ void MG1_H_Route (float request)
 			// if(gate) { self = gate; changelevel_touch(); dprint(sprintf("mghubtest: actual final gate next %s\n",nextmap)); MG1_H_After(); }
 			if (gate)
 			{
-				G->self = gate;
+				G->self = Ent (gate);
 				qc::changelevel_touch();
 				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61541, "mghubtest: actual final gate next %s\n"), G->nextmap));
 				qc::MG1_H_After();
@@ -1020,7 +1020,7 @@ void MG1_H_Route (float request)
 				// if(gate) { self = gate; changelevel_touch(); dprint(sprintf("mghubtest: actual route exit next %s\n",nextmap)); }
 				if (gate_77508)
 				{
-					G->self = gate_77508;
+					G->self = Ent (gate_77508);
 					qc::changelevel_touch();
 					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61544, "mghubtest: actual route exit next %s\n"), G->nextmap));
 				}
@@ -1050,7 +1050,7 @@ void MG1_H_Route (float request)
 						QSETV3(p, fld::velocity, 346527, glm::vec3(0.0f, 0.0f, 0.0f));
 						// dprint(sprintf("mghubtest: walk %s %s -> %s skill %g flags %g\n",mapname,walk.classname,walk.map,cvar_hget(cvarh_skill),serverflags));
 						F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
-						QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61546, "mghubtest: walk %s %s -> %s skill %g flags %g\n"), G->mapname, QF(E(walk)->classname), QF(E(walk)->map), F(OFS_RETURN), G->serverflags));
+						QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61546, "mghubtest: walk %s %s -> %s skill %g flags %g\n"), G->mapname, E(walk)->classname.bits (), E(walk)->map.bits (), F(OFS_RETURN), G->serverflags));
 						// MG1_H_Presser();
 						qc::MG1_H_Presser();
 						// } else dprint(sprintf("mghubtest: walk %s no open exit\n",mapname));
@@ -1073,7 +1073,7 @@ void MG1_H_Route (float request)
 					t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 					QSETF(p, fld::flags, 346558, t0);
 					// T_Damage(p, world, world, p.health + 1000);
-					qc::T_Damage(p, G->world, G->world, E(p)->health + 1000.0f);
+					qc::T_Damage(p, G->world.ofs (), G->world.ofs (), E(p)->health + 1000.0f);
 					// dprint(sprintf("mghubtest: died health %g deadflag %g\n", p.health, p.deadflag));
 					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61548, "mghubtest: died health %g deadflag %g\n"), E(p)->health, E(p)->deadflag));
 					// MG1_H_Presser();
@@ -1096,10 +1096,10 @@ void MG1_H_Route (float request)
 							{
 								// vlen(m.origin - p.origin), m.enemy.classname, m.frame));
 								F(OFS_RETURN) = qbi::vlen(E(m)->origin - E(p)->origin);
-								QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61549, "mghubtest: monster %s health %g dist %g enemy %s frame %g\n"), QF(E(m)->classname), E(m)->health, F(OFS_RETURN), QF(E(E(m)->enemy)->classname), E(m)->frame));
+								QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61549, "mghubtest: monster %s health %g dist %g enemy %s frame %g\n"), E(m)->classname.bits (), E(m)->health, F(OFS_RETURN), E(E(m)->enemy)->classname.bits (), E(m)->frame));
 							}
 							// m = m.chain;
-							m = E(m)->chain;
+							m = E(m)->chain.ofs ();
 						}
 						// }
 					}
@@ -1119,23 +1119,23 @@ void MG1_H_Route (float request)
 						// mk.classname = "monster_ogre_marksman";
 						QSETI(mk, fld::classname, 346622, QSTR(53665, "monster_ogre_marksman"));
 						// self = mk; monster_ogre_marksman();
-						G->self = mk;
+						G->self = Ent (mk);
 						qc::monster_ogre_marksman();
 						// dprint(sprintf("mghubtest: spawned %s model %s health %g\n", mk.classname, mk.model, mk.health));
-						QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61550, "mghubtest: spawned %s model %s health %g\n"), QF(E(mk)->classname), QF(E(mk)->model), E(mk)->health));
+						QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61550, "mghubtest: spawned %s model %s health %g\n"), E(mk)->classname.bits (), E(mk)->model.bits (), E(mk)->health));
 						// } else if(request == 7) {
 					}
 					else if (request == 7.0f)
 					{
 						// self = p;
-						G->self = p;
+						G->self = Ent (p);
 						// if(intermission_running) {
 						if (G->intermission_running != 0.0f)
 						{
 							// float hadtext = strlen(MG_intermissiontext) + strlen(world.endtext);
 							QBUILTIN(qb::strlen, G->MG_intermissiontext);
 							t0 = F(OFS_RETURN);
-							hadtext = t0 + QBUILTINF(qb::strlen, QF(E(G->world)->endtext));
+							hadtext = t0 + QBUILTINF(qb::strlen, E(G->world)->endtext.bits ());
 							// ExitIntermission();
 							qc::ExitIntermission();
 							// if(hadtext && intermission_running == 2) {
@@ -1217,7 +1217,7 @@ void MG1_H_Route (float request)
 						// if(gate) { self = gate; changelevel_touch(); dprint(sprintf("mghubtest: actual episode gate next %s\n",nextmap)); MG1_H_After(); }
 						if (gate_77518)
 						{
-							G->self = gate_77518;
+							G->self = Ent (gate_77518);
 							qc::changelevel_touch();
 							QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61556, "mghubtest: actual episode gate next %s\n"), G->nextmap));
 							qc::MG1_H_After();
@@ -1234,7 +1234,7 @@ void MG1_H_Route (float request)
 		}
 	}
 s346715:
-	G->self = caller;
+	G->self = Ent (caller);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -1264,9 +1264,9 @@ void MG1_H_TestFrame ()
 		return;
 	}
 	// entity oldself = self, oldother = other, oldact = activator;
-	oldself = G->self;
-	oldother = G->other;
-	oldact = G->activator;
+	oldself = G->self.ofs ();
+	oldother = G->other.ofs ();
+	oldact = G->activator.ofs ();
 	// if(request == 1) MG1_H_Unit(); else if(request == 2) MG1_H_Puzzle(); else if(request == 3) MG1_H_Report(); else MG1_H_Route(request);
 	switch (qcpp_case(request))
 	{
@@ -1284,9 +1284,9 @@ void MG1_H_TestFrame ()
 		// self = oldself; other = oldother; activator = oldact;
 		break;
 	}
-	G->self = oldself;
-	G->other = oldother;
-	G->activator = oldact;
+	G->self = Ent (oldself);
+	G->other = Ent (oldother);
+	G->activator = Ent (oldact);
 	// };
 }
 } // namespace qc

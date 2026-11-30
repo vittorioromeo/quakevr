@@ -94,7 +94,7 @@ void VR_FGT_Begin ()
 	I(OFS_PARM0) = QSTR(60271, "tune vr_revgrip_2h_gate 1\n");
 	QCPP_BUILTIN(317568, 1, 39); // localcmd
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world;
+	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
 	I(OFS_PARM2) = QSTR(53483, "player");
 	QCPP_BUILTIN(317572, 3, 17); // find
@@ -125,7 +125,7 @@ void VR_FGT_Frame ()
 	int p, what, ternary_77510, ternary_77511, ternary_77512, ternary_77513, ternary_77521, b, ternary_77534, ternary_77536, ternary_77537;
 	glm::vec3 eye, before, to, may, v0, v1;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;

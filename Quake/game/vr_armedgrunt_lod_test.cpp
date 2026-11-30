@@ -267,7 +267,7 @@ int VR_AGLOD_Grunt (int e)
 		return e;
 	}
 	// entity o = e.owner;
-	o = E(e)->owner;
+	o = E(e)->owner.ofs ();
 	// if(o && o.vr_ag && (o.flags & FL_MONSTER))
 	if ((QF(o) && E(o)->vr_ag) && (float)((int)E(o)->flags & (int)G->FL_MONSTER_))
 	{
@@ -275,7 +275,7 @@ int VR_AGLOD_Grunt (int e)
 		return o;
 	}
 	// return world;
-	return G->world;
+	return G->world.ofs ();
 }
 
 // vr_armedgrunt_lod_test.qc:49
@@ -295,13 +295,13 @@ float VR_AGLOD_State (int g_)
 	if (E(g_)->enemy)
 	{
 		// entity keep = self;
-		keep = G->self;
+		keep = G->self.ofs ();
 		// self = g;
-		G->self = g_;
+		G->self = Ent (g_);
 		// float sees = visible(g.enemy);
-		sees = qc::visible(QI(QF(E(g_)->enemy)));
+		sees = qc::visible(QI(E(g_)->enemy.bits ()));
 		// self = keep;
-		G->self = keep;
+		G->self = Ent (keep);
 		// return sees ? 3 : 2;
 		if (sees != 0.0f)
 		{
@@ -377,7 +377,7 @@ void VR_AGLOD_Frame (float t)
 	float s, all, ternary, t0, t1, t2;
 	int p, keep, g_;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// if(aglod_step == 0)
 	if (G->aglod_step == 0.0f)
 	{
@@ -385,7 +385,7 @@ void VR_AGLOD_Frame (float t)
 		if (t == 227.0f)
 		{
 			// entity keep = self;
-			keep = G->self;
+			keep = G->self.ofs ();
 			// entity g = nextent(world);
 			g_ = QBUILTINI(qb::nextent, G->world);
 			// while(g)
@@ -413,7 +413,7 @@ void VR_AGLOD_Frame (float t)
 				if (t0 && t1)
 				{
 					// self = g;
-					G->self = g_;
+					G->self = Ent (g_);
 					// g.enemy = p;
 					QSETI(g_, fld::enemy, 735243, p);
 					// FoundTarget();
@@ -424,7 +424,7 @@ void VR_AGLOD_Frame (float t)
 			}
 			// }
 			// self = keep;
-			G->self = keep;
+			G->self = Ent (keep);
 		}
 		// for(s = 0; s < 5; s++)
 		s = 0.0f;
@@ -531,9 +531,9 @@ void VR_AGLOD_WakeFrame ()
 	int t2 = I(87718); // (read before written on a path: the VM's slot)
 	int p, g_, ternary_77503, ternary_77508;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(aglod_step == 0)
 	if (G->aglod_step == 0.0f)
 	{
@@ -604,7 +604,7 @@ void VR_AGLOD_WakeFrame ()
 		}
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary, 64.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// setorigin(g, p.origin - aglod_fw * AGLOD_WAKE_DIST);
 		QBUILTIN(qb::setorigin, g_, E(p)->origin - (G->aglod_fw * G->GH_HOLD_SPEED_));
 		// g.angles_y = vectoyaw(aglod_fw); // (its back to him: it faces the way he does)
@@ -630,11 +630,11 @@ void VR_AGLOD_WakeFrame ()
 		{
 			if (G->aglod_trial < 2.0f)
 			{
-				ternary_77503 = E(g_)->vr_ag_prop;
+				ternary_77503 = E(g_)->vr_ag_prop.ofs ();
 			}
 			else
 			{
-				ternary_77503 = E(g_)->vr_ag_poser;
+				ternary_77503 = E(g_)->vr_ag_poser.ofs ();
 			}
 			t1 = QCPP_ENOT(ternary_77503);
 		}
@@ -694,7 +694,7 @@ void VR_AGLOD_WakeFrame ()
 		// if(cvar_hget(cvarh_vr_agrunt_think_lod) && thinkEvery > aglod_every && g.vr_ag_prop) // (armed: its weapon's think)
 		t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_think_lod);
 		t0 = t0 && (thinkEvery > G->aglod_every);
-		if (t0 && QF(E(g_)->vr_ag_prop))
+		if (t0 && E(g_)->vr_ag_prop.bits ())
 		{
 			// aglod_every = thinkEvery;
 			G->aglod_every = thinkEvery;
@@ -763,7 +763,7 @@ void VR_AGLOD_WakeFrame ()
 	// float kf = floor((time - aglod_wake) * 72 + 0.5);
 	kf = qbi::floor(((G->time - G->aglod_wake) * 72.0f) + 0.5f);
 	// if(aglod_react_e < 0 && g.enemy)
-	if ((G->aglod_react_e < 0.0f) && QF(E(g_)->enemy))
+	if ((G->aglod_react_e < 0.0f) && E(g_)->enemy.bits ())
 	{
 		// aglod_react_e = kf;
 		G->aglod_react_e = kf;
@@ -855,8 +855,8 @@ void VR_AGLOD_WakeFrame ()
 	}
 	// VR_AGT_Check(sprintf("trial %g: alert to him (enemy %s, stealth state %g, shots %g, act %g)", aglod_trial, g.enemy.classname,
 	// g.stl_state, g.vr_ag_shots, g.vr_ag_act), g.enemy == p || (aglod_trial == 2 && g.stl_state == STL_ALERT));
-	QBUILTIN(qb::sprintf, QSTR(73655, "trial %g: alert to him (enemy %s, stealth state %g, shots %g..."), G->aglod_trial, QF(E(E(g_)->enemy)->classname), E(g_)->stl_state, E(g_)->vr_ag_shots, E(g_)->vr_ag_act);
-	t0 = E(g_)->enemy == p;
+	QBUILTIN(qb::sprintf, QSTR(73655, "trial %g: alert to him (enemy %s, stealth state %g, shots %g..."), G->aglod_trial, E(E(g_)->enemy)->classname.bits (), E(g_)->stl_state, E(g_)->vr_ag_shots, E(g_)->vr_ag_act);
+	t0 = E(g_)->enemy.ofs () == p;
 	t1 = F(OFS_RETURN);
 	if (!QI(t0))
 	{
@@ -938,11 +938,11 @@ void VR_AGLOD_PackFrame ()
 	int p, g_, pk;
 	glm::vec3 at;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// entity pk = g.vr_wp_pack;
-	pk = E(g_)->vr_wp_pack;
+	pk = E(g_)->vr_wp_pack.ofs ();
 	// if(aglod_step == 0)
 	if (G->aglod_step == 0.0f)
 	{
@@ -972,7 +972,7 @@ void VR_AGLOD_PackFrame ()
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 64);
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 64.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// aglod_t0 = time;
 		G->aglod_t0 = G->time;
 		// aglod_step = 1;
@@ -1237,7 +1237,7 @@ void VR_AGLOD_CensusFrame ()
 			// n = n + 1;
 			n = n + 1.0f;
 			// if(e.health > 0 && e.enemy == p)
-			if (E(e)->health > 0.0f && E(e)->enemy == p)
+			if (E(e)->health > 0.0f && E(e)->enemy.ofs () == p)
 			{
 				// hunting = hunting + 1;
 				hunting = hunting + 1.0f;

@@ -188,13 +188,13 @@ void VR_DropCapTest_Think ()
 			if (t0 && QF(t1))
 			{
 				// entity runner = self;
-				runner = G->self;
+				runner = G->self.ofs ();
 				// self = p;
-				G->self = p;
+				G->self = Ent (p);
 				// VR_EnemyGuns_TakeNearest();
 				qc::VR_EnemyGuns_TakeNearest();
 				// self = runner;
-				G->self = runner;
+				G->self = Ent (runner);
 				// vr_dct_tookone = 1;
 				G->vr_dct_tookone = 1.0f;
 				// dprint(sprintf("dctest: took one: hands %g %g\n", VRGetEntWeapon(p, cVR_MainHand), VRGetEntWeapon(p, cVR_OffHand)));
@@ -229,13 +229,13 @@ void VR_DropCapTest_Think ()
 		// g.angles_y = p.v_viewangle_y + 180;
 		QSETF(g_, fld::angles_y, 277785, E(p)->v_viewangle.y + 180.0f);
 		// entity runner2 = self;
-		runner2 = G->self;
+		runner2 = G->self.ofs ();
 		// self = g;
-		G->self = g_;
+		G->self = Ent (g_);
 		// VR_EnemyDispenser_Spawn(0);
 		qc::VR_EnemyDispenser_Spawn(0.0f);
 		// self = runner2;
-		G->self = runner2;
+		G->self = Ent (runner2);
 		// vr_dct_made = vr_dct_made + 1;
 		G->vr_dct_made = G->vr_dct_made + 1.0f;
 		// return;
@@ -325,7 +325,7 @@ void VR_DropCapTest_Frame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(!p || vr_dct_runner)
-	if (QCPP_ENOT(p) || QF(G->vr_dct_runner))
+	if (QCPP_ENOT(p) || G->vr_dct_runner.bits ())
 	{
 		// dprint("dctest: no player, or already running\n");
 		QBUILTIN(qb::dprint, QSTR(58917, "dctest: no player, or already running\n"));
@@ -342,38 +342,38 @@ void VR_DropCapTest_Frame ()
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = 0.0f;
-	G->vr_dct_other1 = QCALLI(qc::CreateThrownWeapon, p, 4.0f, 0.0f, F(OFS_RETURN), ahead + (G->v_right * 30.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	G->vr_dct_other1 = Ent (QCALLI(qc::CreateThrownWeapon, p, 4.0f, 0.0f, F(OFS_RETURN), ahead + (G->v_right * 30.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 	// vr_dct_other2 = CreateThrownWeapon(p, WID_NAILGUN, 0, WeaponInst_New(0), ahead, '0 0 0', '0 0 0', '0 0 0', FALSE,
 	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
 	// FALSE, 0);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = 0.0f;
-	G->vr_dct_other2 = QCALLI(qc::CreateThrownWeapon, p, 6.0f, 0.0f, F(OFS_RETURN), ahead, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	G->vr_dct_other2 = Ent (QCALLI(qc::CreateThrownWeapon, p, 6.0f, 0.0f, F(OFS_RETURN), ahead, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 	// vr_dct_other3 = CreateThrownWeapon(p, WID_LASER_CANNON, 0, WeaponInst_New(0), ahead - v_right * 30, '0 0 0', '0 0 0',
 	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
 	// '0 0 0', FALSE, FALSE, 0);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = 0.0f;
-	G->vr_dct_other3 = QCALLI(qc::CreateThrownWeapon, p, 12.0f, 0.0f, F(OFS_RETURN), ahead - (G->v_right * 30.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	G->vr_dct_other3 = Ent (QCALLI(qc::CreateThrownWeapon, p, 12.0f, 0.0f, F(OFS_RETURN), ahead - (G->v_right * 30.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 	// vr_dct_flyer = CreateThrownWeapon(p, WID_CHAINSAW, 0, WeaponInst_New(50), ahead + '0 0 40', '0 0 0', '0 0 900',
 	I(OFS_RETURN) = qc::WeaponInst_New(50.0f);
 	// '0 0 0', FALSE, FALSE, 0);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = 0.0f;
-	G->vr_dct_flyer = QCALLI(qc::CreateThrownWeapon, p, 14.0f, 0.0f, F(OFS_RETURN), ahead + glm::vec3(0.0f, 0.0f, 40.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 900.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	G->vr_dct_flyer = Ent (QCALLI(qc::CreateThrownWeapon, p, 14.0f, 0.0f, F(OFS_RETURN), ahead + glm::vec3(0.0f, 0.0f, 40.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 900.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 	// vr_dct_flyer.weaponinst.vr_enemy_drop = 1; // (as an ogre's)
 	Ent (E(G->vr_dct_flyer)->weaponinst).set (&qfields::vr_enemy_drop, 1.0f);
 	// vr_dct_flyer.vr_drop_born = -1; // (the oldest of all)
 	Ent (G->vr_dct_flyer).set (&qfields::vr_drop_born, -1.0f);
 	// VR_EnemyWeapons_MakeRoom(vr_dct_flyer); // (counted from now: as an ogre's drop would be)
-	qc::VR_EnemyWeapons_MakeRoom(G->vr_dct_flyer);
+	qc::VR_EnemyWeapons_MakeRoom(G->vr_dct_flyer.ofs ());
 	// vr_dct_lastspeed = 900;
 	G->vr_dct_lastspeed = 900.0f;
 	// vr_dct_other3.netname));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58921, "dctest: others %s %s %s, a chainsaw thrown up\n"), QF(E(G->vr_dct_other1)->netname), QF(E(G->vr_dct_other2)->netname), QF(E(G->vr_dct_other3)->netname)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58921, "dctest: others %s %s %s, a chainsaw thrown up\n"), E(G->vr_dct_other1)->netname.bits (), E(G->vr_dct_other2)->netname.bits (), E(G->vr_dct_other3)->netname.bits ()));
 	// vr_dct_made = 0;
 	G->vr_dct_made = 0.0f;
 	// vr_dct_total = cvar_hget(cvarh_vr_dropcap_test_n);
@@ -393,9 +393,9 @@ void VR_DropCapTest_Frame ()
 	// vr_dct_done = 0;
 	G->vr_dct_done = 0.0f;
 	// vr_dct_runner = spawn();
-	G->vr_dct_runner = QBUILTINI(qb::spawn);
+	G->vr_dct_runner = Ent (QBUILTINI(qb::spawn));
 	// vr_dct_runner.classname = "vr_dropcap_test";
-	Ent (G->vr_dct_runner).set (&qfields::classname, QSTR(51941, "vr_dropcap_test"));
+	Ent (G->vr_dct_runner).set (&qfields::classname, game::Str (QSTR(51941, "vr_dropcap_test")));
 	// vr_dct_runner.think = VR_DropCapTest_Think;
 	Ent (G->vr_dct_runner).set (&qfields::think, G->VR_DropCapTest_Think);
 	// vr_dct_runner.nextthink = time + 0.1;

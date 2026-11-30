@@ -55,18 +55,18 @@ float VR_MeleeArcTest_Off (int m, int p)
 	float off;
 	int oself, oenemy;
 	// entity oself = self, oenemy = m.enemy;
-	oself = G->self;
-	oenemy = E(m)->enemy;
+	oself = G->self.ofs ();
+	oenemy = E(m)->enemy.ofs ();
 	// self = m;
-	G->self = m;
+	G->self = Ent (m);
 	// self.enemy = p;
-	game::self ().set (&qfields::enemy, p);
+	game::self ().set (&qfields::enemy, Ent (p));
 	// float off = VR_MeleeArc_Off();
 	off = qc::VR_MeleeArc_Off();
 	// self.enemy = oenemy;
-	game::self ().set (&qfields::enemy, oenemy);
+	game::self ().set (&qfields::enemy, Ent (oenemy));
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// return off;
 	return off;
 }
@@ -94,7 +94,7 @@ void VR_MeleeArcTest_Start (int p, float request)
 	}
 	dist = ternary;
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestd = 100000;
 	bestd = 100000.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
@@ -188,25 +188,25 @@ void VR_MeleeArcTest_Start (int p, float request)
 		Ent (best).set (&qfields::delay, 0.0f);
 	}
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = best;
-	G->self = best;
+	G->self = Ent (best);
 	// if(!AD_TestWake(p)) // AD support: AD's monsters by AD's AI
 	t0 = qc::AD_TestWake(p);
 	if (!QI(t0))
 	{
 		// self.enemy = p;
-		game::self ().set (&qfields::enemy, p);
+		game::self ().set (&qfields::enemy, Ent (p));
 		// FoundTarget();
 		qc::FoundTarget();
 	}
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// best.angles_y = anglemod(yaw); // (as set: waking may turn it)
 	QBUILTIN(qb::anglemod, yaw);
 	QSETF(best, fld::angles_y, 351917, F(OFS_RETURN));
 	// vr_mat_mon = best;
-	G->vr_mat_mon = best;
+	G->vr_mat_mon = Ent (best);
 	// vr_mat_mode = mode;
 	G->vr_mat_mode = mode;
 	// vr_mat_start = time;
@@ -228,7 +228,7 @@ void VR_MeleeArcTest_Start (int p, float request)
 	t0 = qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc);
 	t1 = qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc_angle);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_melee_turn);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61828, "meleearc: start %s mode %g dist %g arc %g (%g deg, turn %g)\n"), QF(E(best)->classname), mode, dist, t0, t1, F(OFS_RETURN)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61828, "meleearc: start %s mode %g dist %g arc %g (%g deg, turn %g)\n"), E(best)->classname.bits (), mode, dist, t0, t1, F(OFS_RETURN)));
 	// };
 }
 
@@ -263,7 +263,7 @@ void VR_MeleeArcTest_Frame ()
 		return;
 	}
 	// entity m = vr_mat_mon;
-	m = G->vr_mat_mon;
+	m = G->vr_mat_mon.ofs ();
 	// if(vr_meleearc_last_time != vr_mat_blowtime)
 	if (G->vr_meleearc_last_time != G->vr_mat_blowtime)
 	{
@@ -342,7 +342,7 @@ void VR_MeleeArcTest_Frame ()
 	{
 		// cvar_hget(cvarh_vr_enemy_melee_arc), vr_mat_hits, vr_mat_dmg, vr_mat_first, vr_mat_first_off));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61830, "meleearc: result %s mode %g arc %g: hits %g dmg %.0f first %..."), QF(E(m)->classname), G->vr_mat_mode, F(OFS_RETURN), G->vr_mat_hits, G->vr_mat_dmg, G->vr_mat_first, G->vr_mat_first_off));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61830, "meleearc: result %s mode %g arc %g: hits %g dmg %.0f first %..."), E(m)->classname.bits (), G->vr_mat_mode, F(OFS_RETURN), G->vr_mat_hits, G->vr_mat_dmg, G->vr_mat_first, G->vr_mat_first_off));
 		// bprint(sprintf(" blows %g landed %g after-step %g\n", vr_mat_blows, vr_mat_landed, vr_mat_after));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61831, " blows %g landed %g after-step %g\n"), G->vr_mat_blows, G->vr_mat_landed, G->vr_mat_after));
 		// vr_mat_mode = 0;

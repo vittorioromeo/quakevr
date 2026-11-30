@@ -121,7 +121,7 @@ void VR_AGL_Step ()
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// VR_AM_Anim(VR_AM_A_RUN, vr_agl_i, VR_AGL_Step);
-	qc::VR_AM_Anim(G->cVR_OffHand, G->vr_agl_i, G->VR_AGL_Step);
+	qc::VR_AM_Anim(G->cVR_OffHand, G->vr_agl_i, G->VR_AGL_Step.num ());
 	// vr_agl_i = (vr_agl_i + 1) % 8;
 	G->vr_agl_i = qc::mod(G->vr_agl_i + 1.0f, 8.0f);
 	// setorigin(self, self.origin + VR_AGL_Way(vr_agl_phase) * (VR_AGL_SPEED * 0.1));
@@ -142,7 +142,7 @@ void VR_AGL_Spawn ()
 	const FnFrame frame (fnum::VR_AGL_Spawn, 4);
 	int p, oldself;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// makevectors('0 1 0' * p.angles_y);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// vr_agl_view = v_forward;
@@ -152,9 +152,9 @@ void VR_AGL_Spawn ()
 	// vr_agl_right = -v_forward;
 	G->vr_agl_right = glm::vec3(0.0f, 0.0f, 0.0f) - G->v_forward;
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// if(vr_agl_kind == 0)
 	if (G->vr_agl_kind == 0.0f)
 	{
@@ -173,7 +173,7 @@ void VR_AGL_Spawn ()
 	// vr_agt_grunt = self;
 	G->vr_agt_grunt = G->self;
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// vr_agt_step = 1;
 	G->vr_agt_step = 1.0f;
 	// vr_agl_t0 = time;
@@ -190,9 +190,9 @@ void VR_AGL_Frame ()
 	int p, g_, numbers, t1;
 	glm::vec3 camera, rel, mean, ternary, off, wayM, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -203,7 +203,7 @@ void VR_AGL_Frame ()
 		// vr_agl_kind = 0;
 		G->vr_agl_kind = 0.0f;
 		// vr_agl_prey = spawn();
-		G->vr_agl_prey = QBUILTINI(qb::spawn);
+		G->vr_agl_prey = Ent (QBUILTINI(qb::spawn));
 		// vr_agl_prey.classname = "vr_agl_prey";
 		QSETI(G->vr_agl_prey, fld::classname, 743230, QSTR(73882, "vr_agl_prey"));
 		// VR_AGL_Spawn();

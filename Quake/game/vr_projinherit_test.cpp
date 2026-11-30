@@ -133,7 +133,7 @@ int VR_PIT_Nail ()
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(e != G->world)) break;
+		if (!(e != G->world.ofs ())) break;
 		// entity next = find(e, classname, "spike");
 		next = QBUILTINI(qb::find, e, fld::classname, QSTR(55218, "spike"));
 		// if(e.owner == self) { remove(e); } // (the test's nail is the one left after)
@@ -153,7 +153,7 @@ int VR_PIT_Nail ()
 	for (;;)
 	{
 		frame.loop (2);
-		t0 = e != G->world;
+		t0 = e != G->world.ofs ();
 		if (QI(t0))
 		{
 			t1 = QI(E(e)->owner != G->self);
@@ -199,7 +199,7 @@ glm::vec3 VR_PIT_LobbedWant ()
 		return G->VEC_ORIGIN_;
 	}
 	// vector hv = VR_HandMotionTracked(self, cVR_MainHand) ? VRGetHandVel(cVR_MainHand) : VEC_ORIGIN;
-	t3 = qc::VR_HandMotionTracked(G->self, G->TRUE_) != 0.0f;
+	t3 = qc::VR_HandMotionTracked(G->self.ofs (), G->TRUE_) != 0.0f;
 	if (QI(t3))
 	{
 		ternary = (self->handvel * 1.0f) + (self->offhandvel * 0.0f);
@@ -259,7 +259,7 @@ void VR_PIT_Strafe (int p)
 	// entity n = VR_PIT_Nail();
 	n = qc::VR_PIT_Nail();
 	// if(n == world)
-	if (n == G->world)
+	if (n == G->world.ofs ())
 	{
 		// VR_Test_Check(FALSE, "strafe: no nail fired");
 		qc::VR_Test_Check(G->cVR_OffHand, QSTR(60718, "strafe: no nail fired"));
@@ -354,7 +354,7 @@ void VR_PIT_Forward (int p)
 	// entity n0 = VR_PIT_Nail(); // (its own speed: the launch is not exactly VR_PIT_NAILSPEED)
 	n0 = qc::VR_PIT_Nail();
 	// float base = n0 != world ? vlen(n0.velocity) : VR_PIT_NAILSPEED;
-	if (n0 != G->world)
+	if (n0 != G->world.ofs ())
 	{
 		t0 = QI(qbi::vlen(E(n0)->velocity));
 		ternary = QF(t0);
@@ -365,7 +365,7 @@ void VR_PIT_Forward (int p)
 	}
 	base = ternary;
 	// if(n0 != world) { remove(n0); }
-	if (n0 != G->world)
+	if (n0 != G->world.ofs ())
 	{
 		QBUILTIN(qb::remove, n0);
 	}
@@ -374,7 +374,7 @@ void VR_PIT_Forward (int p)
 	// entity n = VR_PIT_Nail();
 	n = qc::VR_PIT_Nail();
 	// if(n == world)
-	if (n == G->world)
+	if (n == G->world.ofs ())
 	{
 		// VR_Test_Check(FALSE, "forward: no nail fired");
 		qc::VR_Test_Check(G->cVR_OffHand, QSTR(60723, "forward: no nail fired"));
@@ -633,7 +633,7 @@ void VR_ProjInheritTest_Frame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -675,9 +675,9 @@ void VR_ProjInheritTest_Frame ()
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = p; // (the hands' getters and the guns read self)
-	G->self = p;
+	G->self = Ent (p);
 	// if(ask == 1) { VR_PIT_Mock(p); }
 	if (ask == 1.0f)
 	{
@@ -694,7 +694,7 @@ void VR_ProjInheritTest_Frame ()
 		qc::VR_PIT_End();
 		// self = oldSelf;
 	}
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// };
 }
 } // namespace qc
