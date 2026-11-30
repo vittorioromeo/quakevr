@@ -10027,3 +10027,31 @@ Always (headphones)); menu_paths.txt, FEATURES.md and SETTINGS.md renamed to mat
 Measured (flat, -Sound -RealTime, music off, vr_snd_capture of vr_snd_play_dir player/pain1.wav, 2 m): off, a sound at +90
 is right ear only (left -200 dB), at 180 equal; on (2): +90 R -14.4/L -15.9 dB, -90 mirrored, rms +7 dB, spectrum changed
 (HRTF reaches both ears; the grunt is low-frequency, so the level difference is small). Default stays 1 (VR only).
+## clscenes
+
+Five new Test scenes (quakevr/scenarios: vrkeyboard, flatscale, flatvisuals, menu_ironwail, saveload); checklist lines for vr_keyboard_test and vrkeyboard_flat now use vrkeyboard, dwcoexist uses weaponident (same weapons, vr_ad_test 236); "Advanced Options" is "Advanced Settings". checklist_tests_check 129/0; vr_scenario validate 0 errors, runall of the five OK.
+## menurows: row moves, renames, tags and order from his flat menu pass (branch agent/menurows, 2026-11-30)
+
+His items 1, 2, 4, 6, 8, 9, 10, 15, 17, 23, 24, 25 (words_1130m.md). Row definitions only (MENUS.md "Row moves",
+"Mode tags"):
+- **Advanced Options is Advanced Settings** (item 23): the page title, the main menu's row (ADVANCED SETTINGS, the big
+  font has the letters), the corner's button, every help text, Search path, docs, scenario hints and settings_page.json.
+  Search's recent entries saved under "Advanced Options" are read as the new name. Cvar names unchanged.
+- **Moved to Advanced Settings**: Quake Renderer's rows but Dynamic Lights (item 1; to Graphics > Models and Effects'
+  Quake Renderer section, beside Model Warping and AA Mode; Animations dropped there: the page's Model Animation row is
+  the same r_lerpmodels, menu_ironwail_test checks OPT_WATERWARP instead; Dynamic Lights stays alone under Options > Display and
+  Graphics > Quake Renderer); Arena In Any Map (item 6; it already was on Combat > Survival Arena: the Options >
+  Gameplay copy and its header removed); Ranger Head (item 8; linked from Body, its home Body); Voice Chat's Testing
+  section (item 15; Sound's "Voice Chat Testing", still Developer detail); Menu Background and Quit Prompt (item 17;
+  HUD and Menus > Menu; Menu Background Alpha dropped: Menu's Menu Background Opacity row is the same cvar,
+  scr_menubgalpha).
+- **Quest standalone rows** (item 2): `Item::standaloneOnly()` (VR only + `standalone`), left out by `shownAt` on any
+  PC, so the page, Search and the menu paths never list them there. Tagged: Quest Foveation (+ Dynamic, Shift),
+  SpaceWarp (+ GPU Share), Debug's two Android commands. Not tagged: the Standalone graphics preset (any PC can pick
+  it), Debug's "(Quest)" renderer switches; CPU/GPU level and refresh rate have no rows.
+- **Player Appearance**: Hand Shape's choices read Masculine / Feminine (item 9, value unchanged); Randomize under its
+  own "Random Look" header after Nails (item 10).
+- **Ironwail's screens**: Key Setup lists "Quake VR (flat screen)" and its keys first, then a "Quake bindings" title
+  over the binds (item 4; the cursor starts on the first key, past the title); the level list's heading reads "Play
+  Custom Map" (item 24); Single Player never shows the re-release's Levels row (item 25: `m_singleplayer_showlevels`
+  false).

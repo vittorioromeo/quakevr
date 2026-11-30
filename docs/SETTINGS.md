@@ -4,7 +4,7 @@ Everything you can adjust, and where to find it. The [README](../README.md#first
 the first things to set. This page goes further: every menu page, the controls, the console, and the config files.
 
 - [The VR Settings menu](#the-vr-settings-menu)
-- [Advanced Options](#advanced-vr-options)
+- [Advanced Settings](#advanced-vr-options)
 - [Graphics presets](#graphics-presets)
 - [Weapon offsets](#weapon-offsets)
 - [Controls and bindings](#controls-and-bindings)
@@ -17,8 +17,8 @@ the first things to set. This page goes further: every menu page, the controls, 
 
 Open the menu with the controller's menu button (on Index controllers, the left B button), or click both sticks
 together (any controller: *Menu Button*, below), and pick **VR Settings**
-(also Options > VR Settings) or **Advanced Options** (the corner's *Advanced Options* button too). `menu_vr` in the console opens it directly, and `menu_vr <n>` opens page *n* (0 is VR Settings, 1 is
-Advanced Options, then the pages in the order listed below; `menu_vr list` prints the numbers).
+(also Options > VR Settings) or **Advanced Settings** (the corner's *Advanced Settings* button too). `menu_vr` in the console opens it directly, and `menu_vr <n>` opens page *n* (0 is VR Settings, 1 is
+Advanced Settings, then the pages in the order listed below; `menu_vr list` prints the numbers).
 
 **Using the menus:** point with the laser from your hand and pull the trigger to click. Drag sliders with the
 trigger held. With the left stick (the off hand's), up and down move between rows, left and right change a value; A
@@ -29,9 +29,9 @@ at once (Menu page > *Menu Height*, `vr_menu_height`: 1.6 times Quake's height, 
 the shipped menu distance and scale).
 
 **Menu Detail** (the last row of every page, `vr_menu_level`): *Standard* (the default: what every player sets),
-*Advanced* (every gameplay, display and graphics setting: Advanced Options and its pages) or *Developer* (also
+*Advanced* (every gameplay, display and graphics setting: Advanced Settings and its pages) or *Developer* (also
 weapon and prop offsets and weights, ragdolls, hitboxes, the motion recorder, debug and tests, and the corner's
-Checklist button). The corner's *Advanced Options* button switches Standard to Advanced. `menu_vr <n>` opens any page,
+Checklist button). The corner's *Advanced Settings* button switches Standard to Advanced. `menu_vr <n>` opens any page,
 whatever the level. Each setting has one home page; other pages link to it ("Grenade Pouch: Hip Holsters").
 
 **Search** (the corner's *Search* button, in the headset or with the flat screen's corner buttons): a text box
@@ -42,27 +42,27 @@ starts, letters in order and one typo are all matches ("sanp tur" finds *Turning
 it (a result above Menu Detail, marked with its level, raises Menu Detail); Back returns to the results.
 `vr_menu_search <text>` prints the same results in the console.
 
-**Changes:** a setting changed from its default shows a `*` by its label. *Changed Settings* (Advanced Options > Setup)
+**Changes:** a setting changed from its default shows a `*` by its label. *Changed Settings* (Advanced Settings > Setup)
 lists them all, from every page, and lets you change them there. *Reset This Page* at the bottom of a page puts that
 page's settings back to their defaults (press it twice, within 3 seconds).
 
 **First start:** with no saved config, VR Calibration starts the first time the headset is on (`vr_setup_pending`): your
-height, your body, and the room's buttons for the main options. *Run VR Calibration Again* (Advanced Options > Setup) or the
+height, your body, and the room's buttons for the main options. *Run VR Calibration Again* (Advanced Settings > Setup) or the
 main menu's first row runs it again.
 
 **Live preview:** changes show in the game as you make them. In single player the game keeps running under the
 settings pages, and it pauses while a monster is after you (Menu page > *Live Preview*).
 
 The main page is for a first-time player: a few settings in each section, every one with a line of help. Everything
-else, and each of these again, is under *Advanced Options* (the main menu's *Advanced Options* row or the corner's
-*Advanced Options* button, not a row here; at Menu Detail: Standard they raise Menu Detail to Advanced). Search is the
+else, and each of these again, is under *Advanced Settings* (the main menu's *Advanced Settings* row or the corner's
+*Advanced Settings* button, not a row here; at Menu Detail: Standard they raise Menu Detail to Advanced). Search is the
 corner's *Search* button.
 
 | Section | Settings |
 |---|---|
 | **Height Calibration** | Height, *Set Height Now*, World Scale, Floor Offset |
 | **Hand Calibration** | Show Controller (the real controllers drawn, to line the hands up; not saved), Hand Forward, Hand Inward, Hand Up (cm), Hand Pitch, Hand Yaw, Hand Roll (degrees), *Reset Hand Offsets* |
-| **Body and Equipment** | Height, Legs Fit Your Height, Gear Fits Your Body, *Body Calibration*; the shoulders, torso, belt and flashlight; the ammo pouch's place, size, counter and rounds shown (its wobble: Advanced Options > Weapons > Reloading > *Ammo Pouch Wobble*); *Reset Body and Equipment* (the holsters too) |
+| **Body and Equipment** | Height, Legs Fit Your Height, Gear Fits Your Body, *Body Calibration*; the shoulders, torso, belt and flashlight; the ammo pouch's place, size, counter and rounds shown (its wobble: Advanced Settings > Weapons > Reloading > *Ammo Pouch Wobble*); *Reset Body and Equipment* (the holsters too) |
 | **Holster Calibration** (VR Settings > Calibration > *Holster Calibration*) | *Holster Setup (drag and drop)* (the recommended way, below), Hip, Chest and Back Holsters Forward, Inward, Up, *Seated Holsters*, *Reset Holsters*, Shoulder Holster Weapons (the guns in the back pair, over the shoulders, drawn: off by default) |
 
 **Holster Setup (drag and drop)** places the holsters and pouches by hand, no sliders needed. The game pauses (single
@@ -82,7 +82,7 @@ hip, chest and back holsters, the ammo pouch (Immersive reloading) and the grena
 | **Flashlight** | Flashlight (on your belt), Flashlight Side (left or right hip) |
 | **Lighting** | Ambient Light, Light Contrast |
 | **Weapons** | Weapon Grip (hold or sticky), Two-Handed (off, basic, virtual stock) |
-| **Item Collection** (under Playing) | Item Pickup Mode (Immersive: grip boxes and backpacks to carry them, put them away at a holster; Auto-Collect: a box gripped or force-grabbed is taken at once; Vanilla: walk into them, as in Quake), Backpacks Too (Auto-Collect takes backpacks at once too). The detailed rows: Advanced Options > Carrying and Throwing > Carrying |
+| **Item Collection** (under Playing) | Item Pickup Mode (Immersive: grip boxes and backpacks to carry them, put them away at a holster; Auto-Collect: a box gripped or force-grabbed is taken at once; Vanilla: walk into them, as in Quake), Backpacks Too (Auto-Collect takes backpacks at once too). The detailed rows: Advanced Settings > Carrying and Throwing > Carrying |
 | **Body** | Body Type (full, torso and arms, only hands), Wrist Gadget Arm, *Reset Position* |
 | **Haptics** | Vibration Strength (0: none) |
 | **HUD** | HUD (wrist gadget or status bar), Crosshair |
@@ -98,7 +98,7 @@ The settings that were on this page before (October 2026) are on their topic's p
 **Locomotion**; Handedness on **Body and Display**; Gun Angle and Off Hand Angle on **Hand/Gun Calibration**; Dominant
 Eye, Two-Handed and Two-Handed Hand-Off on **Aiming**; Haptics on or off on **Immersion**; Throw Speed and Throw Gravity
 on **Carrying and Throwing**; Force Grab on **Force Grab**. *Body and Display*,
-*Headset*, *Sound*, *Tips*, *Changed Settings* and *Run VR Calibration Again* are under Advanced Options > **Setup**.
+*Headset*, *Sound*, *Tips*, *Changed Settings* and *Run VR Calibration Again* are under Advanced Settings > **Setup**.
 
 **Body and Display:** Handedness (a preset: right- or left-handed, or Custom), Swap Stick Functions, Wrist Gadget Arm
 and Flashlight Side (Handedness sets all three), World Scale, Floor Offset (A), Chest Flashlight (Off, Immersive, Always on Head), Body (off, torso and
@@ -141,9 +141,9 @@ Notes:
   which the lenses blur anyway: 18% (conservative) to 64% (aggressive) less GPU time for the world in the desktop
   test headset. NVIDIA GPUs only (variable-rate shading, `GL_NV_shading_rate_image`); elsewhere it does nothing.
 
-## Advanced Options
+## Advanced Settings
 
-*Advanced Options* (Menu Detail: Advanced; also a row of the main menu) opens these pages, grouped by topic as on
+*Advanced Settings* (Menu Detail: Advanced; also a row of the main menu) opens these pages, grouped by topic as on
 its own page: Play, Combat, Movement, Carrying and Throwing, World, Gore, Body, Flashlight, Weapons, HUD and Menus,
 Graphics and, at Developer, Debug. Most settings are sliders with a line of help. Long topics are split into pages of
 about a screenful each. Pages marked (D) show only at Menu Detail: Developer.
@@ -265,10 +265,10 @@ row reads **Custom**.
 | **Crosshair** | Crosshair type, depth, size, alpha, hue, height offset |
 | **Menu** | Menu scale and distance, VR menu style, laser hue, row spacing, menu height, live preview, reopen where left |
 
-**Sound** (Advanced Options > Setup; Volume, Music Volume and Spatial Audio on VR Settings): Steam Audio's spatial sound (HRTF, occlusion, air absorption, room
+**Sound** (Advanced Settings > Setup; Volume, Music Volume and Spatial Audio on VR Settings): Steam Audio's spatial sound (HRTF, occlusion, air absorption, room
 reverb, sounds from your hands, Doppler, near field), the underwater muffle and the mix limiter.
 
-**Tips** (Advanced Options > Setup): the first-time tips (distance, line of sight, delay, time shown, the panel), *Show Tips
+**Tips** (Advanced Settings > Setup): the first-time tips (distance, line of sight, delay, time shown, the panel), *Show Tips
 Again*.
 
 **Debug** (D): the checklist, voice notes, and the Views, Logging, Profiling and Memory, Reports, Tools and Tests
@@ -295,7 +295,7 @@ death knight, ogre or zombie (`vr_ragdoll_act <name>`; the console says whether 
 
 ## Graphics presets
 
-**VR Settings > Graphics Presets** (also linked from Advanced Options > Graphics) sets all the graphics settings at
+**VR Settings > Graphics Presets** (also linked from Advanced Settings > Graphics) sets all the graphics settings at
 once: shadows and dynamic lights, the look (contrast, bloom, tone mapping, sheen), lights from torches, flames and
 projectiles, bumps and parallax, carved bullet holes, permanent marks, ambient occlusion, particles, liquids,
 teleporter views and the heat haze. It never touches comfort, gameplay, your body, calibration or sound. Change single
@@ -329,7 +329,7 @@ profiler in [INSTALL.md](INSTALL.md#performance).
 ## Weapon offsets
 
 Each weapon model has its own set of settings: where it sits in the hand, where the hand sits on it, the muzzle,
-where the other hand holds it two-handed, the ammo screen, and its weight. **Advanced Options > Weapons > Weapon
+where the other hand holds it two-handed, the ammo screen, and its weight. **Advanced Settings > Weapons > Weapon
 Offsets (Held Weapon)** (Menu Detail: Developer) edits the weapon your main hand is holding. Open it while holding the weapon in a game.
 
 The main page has the weapon's title, *Edit the Other Hand's Weapon* (every page has it), *Inherit From* (use

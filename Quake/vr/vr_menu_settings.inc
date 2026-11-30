@@ -3,9 +3,9 @@
 // translation unit, so its anonymous namespace).
 
 // VR Settings (Options > VR Settings, the main menu's VR Settings, the corner's): what a new player sets, each in a few
-// words, in the order they come to it. Every other setting is under Advanced Options (archive/ROUND21.md, "VR Settings for
+// words, in the order they come to it. Every other setting is under Advanced Settings (archive/ROUND21.md, "VR Settings for
 // first-time players"), and so is each row here, on its topic's page. No link to them here (nor to Search): the main
-// menu's Advanced Options row and the corner's Advanced Options and Search buttons open them, and the trees of Search and of the
+// menu's Advanced Settings row and the corner's Advanced Settings and Search buttons open them, and the trees of Search and of the
 // boards' menu paths start at both pages (menuRoots). Each of its sections is a page of its own, linked from here
 // (vrSettingsParts; archive/ROUND22.md, "VR Settings' sections as submenus"); Reset All to Defaults stays here.
 za::Vector<Item> pageMain()
@@ -107,7 +107,7 @@ za::Vector<Item> pageControlsDesktop()
         header("Mouse"),
         classic("OPT_MOUSESPEED").help("The mouse's look speed (sensitivity)."),
         classic("OPT_INVMOUSE").help("Moving the mouse forward looks down."),
-        // (optfix: Mouse Look, Look Strafe and Look Spring are Advanced Options' (Movement > Locomotion > Desktop Screen
+        // (optfix: Mouse Look, Look Strafe and Look Spring are Advanced Settings' (Movement > Locomotion > Desktop Screen
         // Play); Angle Limits gave way to flat play's own limits, the one place for them)
         row(opt::vr_flat_pitch_up),
         row(opt::vr_flat_pitch_down),
@@ -229,7 +229,7 @@ constexpr const char* flatHeightWhy = "Playing on the desktop screen the body ha
             .help("Playing seated (Height > Seated Play): where the holsters and pouches go then, on top of these."),
         action("Reset Holsters", resetHolsters)
             .help("Every pair of holsters and the ammo pouch back to their shipped places. Each pair's own values (its turn and reach too): "
-                  "Advanced Options > Weapons > Hip Holsters, and > Hotspots."),
+                  "Advanced Settings > Weapons > Hip Holsters, and > Hotspots."),
         row(opt::vr_holster_weapons_draw_shoulder),
     };
 }
@@ -260,7 +260,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
 }
 
 // Options > Gameplay (the author, 2026-11-06, BACKLOG "Gameplay page before 1.1": every major gameplay decision from
-// one simple menu): each row is the switch of a feature whose numbers live on the Advanced Options pages.
+// one simple menu): each row is the switch of a feature whose numbers live on the Advanced Settings pages.
 [[nodiscard]] za::Vector<Item> pageVrsGameplay()
 {
     return {
@@ -291,10 +291,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         row(opt::vr_gore),
         header("Maps"),
         row(opt::vr_fresh_map_seeds),
-        header("Survival Arena"),
-        row(opt::vr_arena)
-            .help("The Survival Arena's waves of monsters in any map you play, from its own spots (an arena map runs "
-                  "them anyway). More: Advanced Options > Combat > Survival Arena."),
+        // (menurows, his words 2026-11-30 item 6: Arena In Any Map is Advanced Settings' (Combat > Survival Arena))
     };
 }
 
@@ -328,13 +325,13 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
             .help("Keep the gameplay settings as they are now as My Settings, in place of the ones kept. Press it twice.")
             .settingRules(),
         open("Every Gameplay Switch", pageIndex(pageVrsGameplay))
-            .help("The big ones on one page (more on Advanced Options > Combat): change any after picking a preset; "
+            .help("The big ones on one page (more on Advanced Settings > Combat): change any after picking a preset; "
                   "the line above then says Custom."),
     };
 }
 
 // (The author's note e1m1_2026-10-07_22-40-30: its basics here, after the holsters; the rest of it, its turn, its reach
-// and the counter's place, on Advanced Options > Weapons > Reloading.)
+// and the counter's place, on Advanced Settings > Weapons > Reloading.)
 [[nodiscard]] za::Vector<Item> pageVrsAmmoPouch()
 {
     return {
@@ -346,11 +343,11 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         slider("Ammo Pouch Up", vr_ammo_pouch_z, -10.f, 10.f, 0.25f, "%+.2f").extend(-40.f, 40.f)
             .help("The ammo pouch up (negative: down) from the hip holsters' height, in Quake's units (about 3 cm)."),
         slider("Ammo Pouch Size", vr_ammo_pouch_scale, 0.2f, 3.f, 0.05f, "%.2fx").extend(0.05f, 10.f)
-            .help("How big the ammo pouch is drawn (how near a hand must come to reach into it: Advanced Options > "
+            .help("How big the ammo pouch is drawn (how near a hand must come to reach into it: Advanced Settings > "
                   "Weapons > Reloading > Reach)."),
         toggle("Ammo Counter", vr_ammo_pouch_counter)
             .help("A small screen on the ammo pouch: how many of what it gives (shells, nails, cells) you have left."),
-        // (The wobble's rows: Advanced Options > Weapons > Reloading > Ammo Pouch Wobble; the author, 2026-10-22: "too
+        // (The wobble's rows: Advanced Settings > Weapons > Reloading > Ammo Pouch Wobble; the author, 2026-10-22: "too
         // fine-grained" for here.)
         row(opt::vr_ammo_pouch_shells_max),
         row(opt::vr_ammo_pouch_mags_max),
@@ -466,7 +463,7 @@ void resetBodyEquipment()
                   "body, as in Quake. Third Person: your view stays where your eyes were, your body there to look at. "
                   "Immersive: your view goes into your body's head and follows it as it falls (its place smoothed, its "
                   "turns only sideways, never pitch or roll; the hands hidden; Third Person while a menu is open). Back "
-                  "to normal when you respawn. Its fine tuning: Advanced Options > Body, Death View."),
+                  "to normal when you respawn. Its fine tuning: Advanced Settings > Body, Death View."),
     };
 }
 
@@ -545,7 +542,7 @@ void resetBodyEquipment()
                          "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
                          "Disabled: no reloading. Only with the Immersive weapon mode."),
             row(opt::vr_flat_reload), "Reloading"),
-        row(opt::vr_selfshot).vrOnly(), // (its damage: Advanced Options > Combat > Damage and Knockback)
+        row(opt::vr_selfshot).vrOnly(), // (its damage: Advanced Settings > Combat > Damage and Knockback)
     };
 }
 
@@ -556,10 +553,10 @@ void resetBodyEquipment()
                    .help("What starts and stops bullet time (the world slowed while the gadget's TIME meter lasts). "
                          "Wrist Gadget: tap its screen hard with your other hand (or the butt of its gun). A thumbstick "
                          "press: that press does only this (never its bound key), and the screen tap does nothing. More: "
-                         "Advanced Options > Combat > Bullet Time."),
+                         "Advanced Settings > Combat > Bullet Time."),
             keyRow("Activation", vr_flat_key_bullettime)
                 .help("The key that starts and stops bullet time on the desktop screen (the world slowed while the TIME "
-                      "meter lasts). Enter, then press the key. More: Advanced Options > Combat > Bullet Time.")),
+                      "meter lasts). Enter, then press the key. More: Advanced Settings > Combat > Bullet Time.")),
         row(opt::vr_bullettime_meter_mode),
         row(opt::vr_bullettime_tap_gesture).vrOnly(),
         row(opt::vr_bullettime_tap_blow_quiet).vrOnly(),
@@ -573,7 +570,7 @@ void resetBodyEquipment()
         row(opt::vr_gadget_arm).vrOnly(), // (the gadget is never drawn without a headset: gadget::active)
         cycle("Leaning Detection", vr_lean_detect, {{1.f, "On"}, {0.f, "Off"}})
             .help("On: leaning over (your head lower and tilted, your hands by your hips) leaves your feet where they "
-                  "stand. Off: the body always slides back under your head. How readily: Advanced Options > Movement "
+                  "stand. Off: the body always slides back under your head. How readily: Advanced Settings > Movement "
                   "> Locomotion."),
         command("Reset Position", "vr_recenter")
             .vrOnly()
@@ -598,7 +595,7 @@ void resetBodyEquipment()
         byMode(row(opt::vr_hud_mode),
             cycle("HUD", vr_flat_visor, {{1.f, "Visor"}, {0.f, "Status Bar"}})
                 .help("Visor: the HUD as a helmet's visor, small panels on the screen's edges. Status Bar: Quake's status "
-                      "bar (its layout, alpha and detail below). More: Advanced Options > Movement > Locomotion > Desktop "
+                      "bar (its layout, alpha and detail below). More: Advanced Settings > Movement > Locomotion > Desktop "
                       "Screen Play.")),
         byMode(row(opt::vr_crosshair),
             cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
@@ -655,11 +652,12 @@ void resetBodyEquipment()
         row(opt::vr_foveated_gaze).advanced(),
         info(foveated::gazeStatus).advanced(),
         // (qfov: the runtime's fixed foveation, the eyes drawn straight into its images; the PC's runtimes have none)
-        row(opt::vr_xr_foveation).unavailableBecause(VR_Android() ? nullptr : "Quest standalone only: on a PC, Foveated Rendering."),
-        row(opt::vr_xr_foveation_dynamic).advanced().unavailableBecause(VR_Android() ? nullptr : "Quest standalone only."),
-        row(opt::vr_xr_foveation_offset).advanced().unavailableBecause(VR_Android() ? nullptr : "Quest standalone only."),
-        row(opt::vr_xr_spacewarp).unavailableBecause(VR_Android() ? nullptr : "Quest standalone only."),
-        row(opt::vr_spacewarp_budget).advanced().unavailableBecause(VR_Android() ? nullptr : "Quest standalone only."),
+        // (menurows, item 2: the Quest standalone rows, hidden on a PC (PCVR and the flat screen): standaloneOnly())
+        row(opt::vr_xr_foveation).standaloneOnly(),
+        row(opt::vr_xr_foveation_dynamic).advanced().standaloneOnly(),
+        row(opt::vr_xr_foveation_offset).advanced().standaloneOnly(),
+        row(opt::vr_xr_spacewarp).standaloneOnly(),
+        row(opt::vr_spacewarp_budget).advanced().standaloneOnly(),
         row(opt::vr_fov_reduce).vrOnly(), // (it narrows the headset's eye images)
     };
 }
@@ -782,9 +780,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
     return {
         header("Body"),
         row(opt::vr_body_build),
-        open("Ranger Head", pageIndex(pageVrsRangerHead))
-            .help("The Quake ranger's head on your body (on or off), its size, place and turn, and how far it sinks over "
-                  "the neck, with a mirror image of your body beside the menu while the page is open."),
+        // (menurows, his words 2026-11-30 item 8: Ranger Head is Advanced Settings' (Body))
         row(opt::vr_skin_tone),
         row(opt::vr_body_bracers),
         row(opt::vr_hand_shape),
@@ -808,6 +804,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         row(opt::vr_nail_saturation),
         row(opt::vr_nail_lightness),
         row(opt::vr_nail_gloss),
+        header("Random Look"), // (menurows, his words 2026-11-30 item 10: its own section, it randomizes more than the nails)
         action("Randomize", randomAppearance)
             .help("A new look at random: skin tone, gloves (none, fingerless or full) and their colour, painted nails "
                   "and their colour, the body shape (feminine one time in four, else your other shape kept) and the hands' "
@@ -840,7 +837,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
 [[nodiscard]] za::Vector<Item> pageDesktopInterface()
 {
     return {
-        // (optfix: Pixels and Show Speed are Advanced Options' (HUD and Menus > Menu); Desktop Crosshair is the HUD
+        // (optfix: Pixels and Show Speed are Advanced Settings' (HUD and Menus > Menu); Desktop Crosshair is the HUD
         // part's Crosshair. The status bar's rows are greyed while the visor HUD is on, Center Text BG while the visor's
         // centre print panel is: menu.c M_Options_Enabled.)
         classic("OPT_UISCALE", "Menu and HUD Scale").flatOnly()
@@ -855,16 +852,13 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
             .help("How much of the status bar shows (visor HUD off): all of it, the bottom line only, or none."),
         classic("OPT_SHOWTIME").flatOnly().help("The level's clock in a corner."),
         classic("OPT_SHOWFPS").flatOnly().help("Frames per second in a corner."),
-        classic("OPT_MENUBGSTYLE", "Menu Background").flatOnly()
-            .help("What is behind a menu: the game dimmed, blurred, or nothing."),
-        classic("OPT_MENUBGALPHA", "Menu Background Alpha").flatOnly()
-            .help("How strongly the game behind a menu is dimmed."),
+        // (menurows, his words 2026-11-30 item 17: Menu Background, its alpha and Quit Prompt are Advanced Settings' (HUD
+        // and Menus > Menu; the alpha its Menu Background Opacity row, the same cvar))
         classic("OPT_CENTERPRINTBG").flatOnly()
             .help("A box behind messages in the middle of the screen (the visor shows them in its own panel)."),
         classic("OPT_CONALPHA").flatOnly().help("How see-through the console is."),
         classic("OPT_CONBRIGHTNESS").flatOnly().help("How dark the console's background picture is."),
         classic("OPT_PREVIEW").flatOnly().help("Ironwail's screens (Display) fade to show the game while you change a setting."),
-        classic("OPT_CONFIRMQUIT").bothModes().help("Ask before quitting."),
         classic("OPT_LANGUAGE").bothModes()
             .help("The language of the 2021 re-release's text (its levels' messages); Auto follows Steam's."),
     };
@@ -899,22 +893,13 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
 }
 
 // Quake's own renderer's choices (menumerge: Ironwail's Options > Graphics; its Antialiasing and Anisotropic are the
-// Graphics part's rows already): both modes.
+// Graphics part's rows already): both modes. Only Dynamic Lights here: the rest are niche, Advanced Settings >
+// Graphics' Quake Renderer section (menurows, his words 2026-11-30 item 1).
 [[nodiscard]] za::Vector<Item> pageClassicGraphics()
 {
     return {
-        // (optfix: Model Warping and AA Mode are Advanced Options' (Graphics > Models))
-        classic("OPT_SOFTEMU").bothModes().help("Draws the world in Quake's 256 colours, like the software renderer."),
-        classic("OPT_ENHANCEDMODELS").bothModes().help("The 2021 re-release's smoother models, where the game has them."),
-        classic("OPT_ANIMLERP").bothModes()
-            .help("Monsters' and items' animations smoothed between frames (off: Quake's choppy frames)."),
-        classic("OPT_TEXFILTER").bothModes().help("Smooth (filtered) or chunky (nearest) textures."),
-        classic("OPT_ALPHAMODE").bothModes().help("How see-through surfaces are sorted and blended: faster, or exact."),
-        classic("OPT_PARTICLES").bothModes().help("Particles drawn round (smooth) or square (classic)."),
-        classic("OPT_WATERWARP").bothModes().help("The view warps under water."),
+        // (optfix: Model Warping and AA Mode are Advanced Settings' (Graphics > Models))
         classic("OPT_DLIGHTS").bothModes().help("Light from rockets, explosions and muzzle flashes on the walls."),
-        classic("OPT_FLASHALPHA").bothModes()
-            .help("How strongly pickups, damage and powerups tint the screen (0: never)."),
     };
 }
 
@@ -931,7 +916,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
 }
 
 
-// Split from VR Settings: its body and display settings (the quick ones; all of them under Advanced Options).
+// Split from VR Settings: its body and display settings (the quick ones; all of them under Advanced Settings).
 [[nodiscard]] za::Vector<Item> pageBodyDisplay()
 {
     return {
@@ -1021,7 +1006,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
     };
 }
 
-// Advanced Options: every page, in groups (a page for each group of many, the others here).
+// Advanced Settings: every page, in groups (a page for each group of many, the others here).
 za::Vector<Item> pageAdvanced()
 {
     return {

@@ -171,7 +171,7 @@ void backToGame(int hand);
 // with vr_menu_flat_shortcuts (the desktop mouse clicks them).
 [[nodiscard]] bool toolbarShown();
 
-// The corner's buttons under "Back to game" ("Advanced Options", "Levels", "Checklist"; vr_menuui.cpp): the column's
+// The corner's buttons under "Back to game" ("Advanced Settings", "Levels", "Checklist"; vr_menuui.cpp): the column's
 // bottom (menu y; far above the menu when they are not shown), where the menus' rows start at the
 // latest; whether the sticks' selection is on them (the menu's own cursor then hidden); and the
 // selection moved onto them from a VR page's end (dir 1: down, onto the top one; -1: up, onto the

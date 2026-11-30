@@ -183,11 +183,11 @@ void openRunSetupArena();  // Arena Mode's row after its experimental notice: th
 
 
 // The pages, by their number (menu_vr <n>): the numbers stay as they were, new pages are added last (the menus'
-// tree is in the pages' links: Options > Advanced Options > its groups > their pages; archive/ROUND21.md, "Menus
+// tree is in the pages' links: Options > Advanced Settings > its groups > their pages; archive/ROUND21.md, "Menus
 // reorganized"). Links find their page by its builder (pageIndex).
 inline constexpr Page pages[] = {
     {"Options", pageMain, nullptr, LevelStandard},                                         // 0
-    {"Advanced Options", pageAdvanced, pageMain},                        // 1
+    {"Advanced Settings", pageAdvanced, pageMain},                        // 1
     {"Play", pagePlay, pageAdvanced},                                       // 2
     {"World", pageGameplay, pageAdvanced},                                  // 3 (Gameplay before)
     {"Parry and Bash", pageParryBash, pageCombat},                          // 4 (Parry, Bash and Headbutt before)
@@ -384,7 +384,7 @@ inline constexpr Page pages[] = {
     {"Options - HUD, Haptics and Sound", pageVrsHudHapticsSound, pageMain, LevelStandard},
     {"Options - Display and Graphics", pageVrsDisplayGraphics, pageMain, LevelStandard},
     {"Options - Player Appearance", pageVrsAppearance, pageMain, LevelStandard}, // (archive/ROUND22.md, "Gloves; Player Appearance")
-    {"Ranger Head", pageVrsRangerHead, pageVrsAppearance, LevelStandard}, // (archive/ROUND22.md, "The ranger's head: sliders")
+    {"Ranger Head", pageVrsRangerHead, pageBody}, // (archive/ROUND22.md, "The ranger's head: sliders"; menurows: Advanced Settings > Body, item 8)
     {"Debug - Automation & Self-Tests", pageDebugAutomation, pageDebug, LevelDeveloper}, // (vr_menu_automation.inc)
     {"Holster Zones", pageHolsterZones, pageImmersionSettings}, // (vr_holsterzones.hpp)
     {"Graphics - Loot Beams", pageGraphicsLootBeams, pageGraphics}, // (vr_lootbeams.cpp)
@@ -556,7 +556,7 @@ inline constexpr PageHomes pageHomes = pageHomesOf();
 
 // Mode tags (menumerge; his words 2026-11-30, item 4: "VR-specific and flatscreen-specific settings/widgets should be
 // systematically tagged accordingly"; docs/vr-port/MENUS.md "Mode tags"): the pages one mode alone uses. Every other page
-// takes its home's mode, up the tree to the roots (Options, Advanced Options: both). A row's mode is its own tag, else its
+// takes its home's mode, up the tree to the roots (Options, Advanced Settings: both). A row's mode is its own tag, else its
 // cvar's (rowMode's lists, vr_menu.cpp), else its page's (stampMode, as the page is built). Flatscreen play (the game's
 // gameplay on the desktop screen, FLATPLAY.md) has held weapons, holsters, melee and the body: those pages are both modes;
 // only the headset's own (calibration, comfort, turning, its display) are VR-only.

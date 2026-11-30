@@ -9,7 +9,7 @@
    "kind": "choice",
    "label": "Turning",
    "help": "Smooth: the turning stick turns you steadily (Turn Speed). Snap: each push turns you at once by the angle.",
-   "path": "Advanced Options > Movement > Locomotion > Turning",
+   "path": "Advanced Settings > Movement > Locomotion > Turning",
    "default": "0",
    "choices": [
     {
@@ -101,7 +101,7 @@
    "kind": "apply",
    "label": "Handedness",
    "help": "Sets which stick moves you, the wrist gadget's arm, the flashlight's side and the face buttons together. Left-handed: the right stick moves, the gadget on the right arm, the torch on the right, the face buttons swapped (jump on X) (Custom: set apart, below).",
-   "path": "Advanced Options > Body and Display > Handedness",
+   "path": "Advanced Settings > Body and Display > Handedness",
    "default": "1",
    "choices": [
     {

@@ -1,0 +1,7 @@
+# flatscale: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Options > Display and Graphics > Scaling
+# (Render Scale, Upscaling, Sharpening) in flat play: a detailed hall to judge sharpness and cropping by.
+title Render Scale and Upscaling (flat)
+map vrtesthall
+god
+notarget
+hint Options > Display and Graphics > Scaling: Render Scale 0.5 with each Upscaling (Bilinear, FSR, NIS, Nearest): the 3D view fills the window, Nearest is blocky, FSR and NIS sharper than Bilinear, HUD and menus stay sharp. Render Scale 1.5: smoother edges, nothing cropped or offset; back to 1 restores the picture. In VR the rows show the headset's values.
