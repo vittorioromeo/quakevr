@@ -4557,6 +4557,13 @@ void EnemyFireBullets (float shotcount, glm::vec3 dir, glm::vec3 spread)
 	if (qvne(G->vr_agr_native_from, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// src = vr_agr_native_from; // QVR: an armed humanoid's own gun, from its drawn muzzle (vr_armedrepl.cpp VR_AGR_NativeShot)
+		// (bulletorigin, 2026-12-01: aimed from the muzzle at the point the body's line met at its enemy's distance, so a
+		// muzzle a hand's width aside converges on what a vanilla one hits, not a parallel line off by that width.)
+		if (E(G->self)->enemy)
+		{
+			const glm::vec3 at = src + (dir * qbi::vlen(E(E(G->self)->enemy)->origin - src));
+			dir = qbi::normalize(at - G->vr_agr_native_from);
+		}
 		src = G->vr_agr_native_from;
 	}
 	// if(!VR_AI_ShotReady(src)) { return; }

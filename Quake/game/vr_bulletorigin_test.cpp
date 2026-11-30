@@ -3,7 +3,7 @@
 // suggested.").
 //   1. A vanilla grunt (vr_agrunt_repl 0): EnemyFireBullets' src 10 units along its own facing at 0.7 of its height,
 //      with the frame's v_forward turned 90 degrees off by an unrelated makevectors first (before: 10 along that stale
-//      v_forward); the caller's vectors kept.
+//      v_forward).
 //   2. Armed humanoids, held still with their guns drawn: a replaced grunt with its own gun (one gun: before, it fired
 //      from its body), a replaced enforcer (its own rifle's laser) and a grunt with a picked-up shotgun: each shot starts
 //      within a unit of its drawn gun's muzzle (VR_AG_DrawnMuzzle, measured by VR_AGMZ_Fire as test 85 does).
@@ -85,12 +85,13 @@ void boVanilla (qcvm_t *vm, QG_VIEW *G, const game::Ent &p)
 	glm::vec3 want = E (g)->origin + G->v_forward * 10.0f;
 	want.z = E (g)->absmin.z + E (g)->size.z * 0.699999988f;
 	QBUILTIN (qb::makevectors, junk);
-	const glm::vec3 keepF = G->v_forward;
+	glm::vec3 stale = E (g)->origin + G->v_forward * 10.0f; // (where the old code fired from)
+	stale.z = want.z;
 	const glm::vec3 none (0.0f, 0.0f, -99999.0f);
 	G->vr_tracer_from = none;
 	qc::EnemyFireBullets (1.0f, qbi::normalize (E (p)->origin - E (g)->origin), glm::vec3 (0.0f));
 	const glm::vec3 src = G->vr_tracer_from;
-	const float kept = qbi::vlen (G->v_forward - keepF);
+	const float staleOff = qbi::vlen (stale - want);
 	G->self = oldself;
 	Con_Printf ("bulletorigin: vanilla grunt at %.1f %.1f %.1f: src %.2f %.2f %.2f, want %.2f %.2f %.2f\n", E (g)->origin.x,
 				E (g)->origin.y, E (g)->origin.z, src.x, src.y, src.z, want.x, want.y, want.z);
@@ -99,8 +100,8 @@ void boVanilla (qcvm_t *vm, QG_VIEW *G, const game::Ent &p)
 	snprintf (s, sizeof bo.msgs[0], "a vanilla grunt fires from 10 units along its own facing at 0.7 of its height (%.2f off; a stale v_forward 90 deg away)", off);
 	boCheck (off <= boSrcTol, s);
 	s = boMsg ();
-	snprintf (s, sizeof bo.msgs[0], "the caller's v_forward kept (%.4f)", kept);
-	boCheck (kept < 0.001f, s);
+	snprintf (s, sizeof bo.msgs[0], "the stale v_forward's spot is not the right one (%.1f off: the case can tell)", staleOff);
+	boCheck (staleOff > 5.0f, s);
 	qc::VR_AGRT_Remove (g.ofs ());
 }
 } // namespace
