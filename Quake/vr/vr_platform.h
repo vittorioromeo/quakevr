@@ -61,6 +61,11 @@ void spawnCloseJob();                          // the endWithUs job object close
 // The executable `name` on PATH ("light.exe"): false if there is none.
 [[nodiscard]] bool findOnPath(const char* name, char* out, za::SizeT size);
 
+// ---- Network ----
+// `name`'s first IPv4 address (getaddrinfo, a datagram socket's; network byte order): false if it has none. Blocks for
+// the resolver (vr_netlookup.cpp calls it on a worker). Windows: Winsock started by the caller (net_wins.c).
+[[nodiscard]] bool resolveIpv4(const char* name, za::U32& ipv4);
+
 // ---- Files ----
 struct FileIdentity
 {

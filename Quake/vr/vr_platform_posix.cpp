@@ -11,9 +11,12 @@
 
 #include <dlfcn.h>
 #include <fcntl.h>
+#include <netdb.h>
+#include <netinet/in.h>
 #include <signal.h>
 #include <spawn.h>
 #include <stdlib.h>
+#include <sys/socket.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <stdio.h>
@@ -74,6 +77,30 @@ void comInitThread()
 bool hiResSleep(double)
 {
     return false;
+}
+
+bool resolveIpv4(const char* name, za::U32& ipv4)
+{
+    addrinfo hints{};
+    hints.ai_family = AF_INET;
+    hints.ai_socktype = SOCK_DGRAM;
+    addrinfo* list = nullptr;
+    if(getaddrinfo(name, nullptr, &hints, &list) != 0 || !list)
+    {
+        return false;
+    }
+    bool found = false;
+    for(const addrinfo* a = list; a; a = a->ai_next)
+    {
+        if(a->ai_family == AF_INET && a->ai_addr)
+        {
+            ipv4 = reinterpret_cast<const sockaddr_in*>(a->ai_addr)->sin_addr.s_addr;
+            found = true;
+            break;
+        }
+    }
+    freeaddrinfo(list);
+    return found;
 }
 
 bool fileIdentity(const char* path, FileIdentity& out)
