@@ -11707,3 +11707,11 @@ vr_menu_internal.hpp 688 -> 375 ms (a loaded machine both runs). vr_api.h forwar
 engine types it names are anonymous structs. Numbers and next steps: BUILD_SPEED.md, includes11.
 ## wuitweak (flat world-panel tweaks, build only, untested by request)
 Poke eased (smootherstep) and held while attack is down plus vr_flat_wuipoint_click_hold; click pose offsets vr_flat_wuipoint_click_fwd/right/up/pitch/yaw/roll. Panel text: vr_flat_wuitext_glow (x text/panel glow, 0.4), vr_flat_wuitext_sharp (mip levels sharper via new gfx State::lodBias, 1), vr_flat_wuitext_title (section title size, 1.25) and titles centred on the panel rows (menu worldCentreX). Tunable headers renumbered by gen_tunable_areas.py.
+
+## includes12: vr_api.h forward-declares the engine types and is split by hook area (branch agent/includes12, 2026-11-30)
+Build only (his rule for include work). vr_api.h no longer includes progs/world/q_sound/modelgen/wad/zone/sys/pr_comp/
+cvar/render.h: forward typedefs (six anonymous engine structs tagged with their typedef's name). Split into
+vr_api_types.h + nine areas (core, host, runtime, fs, progs, proto, phys, client, content; vr_api.h the umbrella);
+332 users include the areas they call (Misc/quakevr/includes/split_vr_api.py, fix_vr_api_areas.py; header_prune.py
+--drop). Objects 323 identical. A user now pays ~0-2 ms over q_defs.h for vr_api, was ~25. game_globals.h's cost is
+its ~30k class-typed members (plain int: 40-140 ms less a parse), left for his call. Numbers: BUILD_SPEED.md, includes12.

@@ -1148,6 +1148,44 @@ the include_check.py loop); IWYU was not needed.
   insertions applied with the removals; (3) header_prune.py over the remaining many-include headers (vr_*.hpp with 25+
   includes) and a second include_check pass over the sources after it.
 
+**includes12** (2026-11-30: vr_api.h forward-declared and split by area; the game headers measured). His words as
+includes11's; build only.
+- Tags: trace_t, qpic_t, channel_t, portable_samplepair_t, stvert_t, trivertx_t were anonymous; each is now tagged with
+  its typedef's own name (`typedef struct trace_t {...} trace_t;`), so a C++ signature's mangled name is unchanged.
+- vr_api.h without progs.h, world.h, q_sound.h, modelgen.h, wad.h, zone.h, sys.h, pr_comp.h, cvar.h, render.h: forward
+  typedefs (edict_t, trace_t, qpic_t, sfx_t, channel_t, portable_samplepair_t, stvert_t, dtriangle_t, trivertx_t,
+  cache_user_t; func_t and qfileofs_t repeated, legal in C11/C++), cvar_type.h for cvar_t, `struct entity_s;`. It keeps
+  q_defs.h, q_filefwd.h, cvar_type.h. `header_prune.py --drop REGEX` (new) drops includes the header still uses (run it
+  before adding the forward declarations); its user plan now adds only headers the whole header used to bring
+  (`reach_old`): 81 includes in 74 files (most users had them through quakedef.h or their own includes).
+- vr_api.h by area (`split_vr_api.py`): vr_api_types.h (the base above) and nine areas cut at its section comments:
+  core (liquids, the VR protocol's flags and version), host, runtime, fs, progs, proto, phys, client, content (limits,
+  audio, campaigns, continue, music); vr_api.h is the umbrella. 332 users include the areas they name (a regex over
+  their text; 192 need one area, 84 two); `fix_vr_api_areas.py` adds an area to a file a syntax_check error shows
+  needing one (4 files: vr/iw pieces, a macro's use); 3 users naming none lost the include, 2 menu pages keep the
+  umbrella. vr_api_render.h unchanged.
+- Checks: syntax_check 1388/1388 (both flavours for the vr_api users), kit build, obj_compare against 572b115f7
+  (`--old-tree --align-lines`): 323 identical, host.c identical at /Od (declaration order), 3 old-side export
+  failures (openxr include path, vr_crash.cpp); Android build_native.sh.
+- Interleaved header_cost (like a game file): vr_api.h whole was 36-42 ms with q_defs.h 11-17 of it; now the umbrella is
+  24-28 ms with q_defs.h 20-22 the same run, one area 20-21, two 22: a user pays ~0-2 ms over q_defs.h, was ~25.
+- The game headers: game_rt.h's own text is ~6 ms of its 48-54 (glm vec3 15, q_defs.h 11, string.h 6, progs.h 7: all
+  used by the game code); nothing to forward-declare. game_globals.h (35,291 members) costs 85-185 ms over game_types.h;
+  the same struct without its comments costs the same, with its game::Ent/Str/Fn members as plain int 40-140 ms less:
+  the cost is the ~30,000 class-typed members (likely their default member initializers: each a non-trivial field;
+  not isolated), not the text. Not changed here: a fix keeps `G->name` typed (e.g. a trivial storage type for the struct's members that
+  converts to Ent/Str/Fn, or Ent/Str/Fn trivially default-constructible, which changes what an unset local holds); his call.
+- Not done: drop_unused's 16 put-back files and header_prune over more headers (brief item 3; budget).
+
+| full rebuild (cba_report.ps1, Release, PCH) | wall | compile CPU-s | frontend | backend |
+|---|---|---|---|---|
+| before (origin/next 572b115f7) | 229.7 s | 915 | 197 | 697 |
+| after includes12 | 174.1 s | 643 | 169 | 452 |
+
+- The backend fell 35% with no codegen change: most of the drop is the machine's load. Per header (CBA, same runs):
+  vr_api.h 4.1 s (x359, 11 ms) -> off the top-10 (under 3.1 s; its areas below the list); game_globals.h 14.1 -> 9.7 s
+  and game_rt.h 10.8 -> 9.0 s (unchanged: load).
+
 ## windows.h behind vr_platform.h (includes10, 2026-11-30)
 
 His words (2026-12-01, item 4 of his ClangBuildAnalyzer notes): "`windows.h` and `q_windows.h` are used in quite a few
