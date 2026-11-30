@@ -930,6 +930,10 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_systems_test 20, in the start map: a crate thrown into a crucified zombie tears it off its wall; it falls and gets up (the console: cructest's verdict)."),
         command("Stuck Bayonet Guns: Eject, No Ghost", "vr_systems_test 22")
             .help("vr_systems_test 22, any open floor ahead, VR: every gun that takes a bayonet stabbed into a grunt so it sticks, its eject button pressed, then let go of: no second gun appears in the hand, the super shotgun breaks open and the heavy revolver's cylinder swings out where it is stuck (the console: embedghost's verdict)."),
+        command("Who Hears a Shot (e1m1 survey)", "vr_systems_test 31")
+            .help("vr_systems_test 31, on a map with monsters (e1m1): for each monster in turn the map restarted, you put where it stood, dark, a shotgun's shot made there: who reacted (Hostile or Alert), by where they are (same room, round a corner, through walls), placed in ambush or not (the console: aihear_survey's lines and totals)."),
+        command("Allies Seen Hit or Alerted", "vr_systems_test 32")
+            .help("vr_systems_test 32, any open floor ahead: two grunts, V and B facing it, you dark: V hit, seeing you, turned Alert, hit again while fighting (B turned to it after), B in ambush: B joins (or stays Idle in ambush) (the console: aihear_allies' verdict)."),
         command("Bayonet Guns Held Anywhere: Stab, No Fire", "vr_systems_test 23")
             .help("vr_systems_test 23, any open floor ahead, VR: the shotgun and the nailgun with a bayonet on, held by the grip and taken off the floor by either end: each stabbed into a grunt sticks and hurts it; stuck, the trigger fires it only when it was held by its grip (the console: propbayonet's verdict)."),
         command("Magazine Out While Running", "vr_systems_test 21")

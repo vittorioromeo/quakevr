@@ -1958,6 +1958,7 @@
       ..\..\Quake\game\vr_agarmor_test.cpp;
       ..\..\Quake\game\vr_agtune_test.cpp;
       ..\..\Quake\game\vr_ai_props.cpp;
+      ..\..\Quake\game\vr_aihear_test.cpp;
       ..\..\Quake\game\vr_aimcone.cpp;
       ..\..\Quake\game\vr_aimcone_test.cpp;
       ..\..\Quake\game\vr_airskewer_test.cpp;
@@ -2823,6 +2824,7 @@
       ..\..\Quake\game\gview\vr_agarmor_test.h;
       ..\..\Quake\game\gview\vr_agtune_test.h;
       ..\..\Quake\game\gview\vr_ai_props.h;
+      ..\..\Quake\game\gview\vr_aihear_test.h;
       ..\..\Quake\game\gview\vr_aimcone.h;
       ..\..\Quake\game\gview\vr_aimcone_test.h;
       ..\..\Quake\game\gview\vr_airskewer_test.h;

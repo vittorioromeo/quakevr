@@ -12633,6 +12633,59 @@ flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_g
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD start autosaves needed
   the second restore pass, as in questopt5-17), the launches' new files moved to /data/local/tmp/q5_parked18/, the
   lock released. No proximity/power settings touched.
+
+## aihear: enemies react to his shots in their room, and join an ally seen fighting (2026-11-30, agent/aihear)
+
+His words (VR notes e1m1_2026-11-30_17-16-45 and 17-17-15, e1m1 near 1244 2042 -216, the hall under the bridge): "It
+feels like some enemies ... do not react to gunfire when there is gunfire in the same room they are in. I'm not sure if
+it's an issue with the sound propagation or I just need to increase the ranges or propagation strength, but please set
+up some test scenarios where the enemies should reasonably hear the gunfire and also some test scenarios where the
+enemies should reasonably see ..." / "... one of their allies getting hit or being alerted and ensure that the enemies
+also get alerted by those queues."
+
+**Measured (vr_systems_test 31, aihear_survey, e1m1 skill 2: 42 grounded monsters, 24 spots).** For each spot a
+monster's own place: the map restarted, that monster taken out, the player put there, dark (vr_stealth_light_force 0, so
+only the shot wakes anyone), a shotgun's shot (VR_Stealth_Shot + show_hostile, what W_Attack does); half a second on,
+every monster idle before it classed and counted (Hostile or Alert = reacted). Before:
+
+| monsters | in line (same room), near | round a corner, near | round a corner, far | solid walls |
+|---|---|---|---|---|
+| not in ambush | 65/65 (100%) | 36/36 (100%) | 36/42 (86%) | 49/334 (15%) |
+| placed in ambush (spawnflags 1) | **0/12 (0%)** | 0/1 | 0/10 | 0/63 |
+
+So the propagation and ranges were fine (shotgun 1100 x vr_stealth_noise_guns 1.5); every miss in a room was an
+ambusher: `vr_stealth_ambush_deaf 1` made them deaf to every noise, even a shotgun blast 84 units away in plain sight
+(Quake itself wakes that one: FindTarget's show_hostile rule within RANGE_NEAR 120). 7 of e1m1's 42 are ambushers, 4 of
+them (#127, #143, #148, #153) in that hall, which is where he stood. (STEALTH.md already noted hip1m1: 66 of 73.)
+
+**Fix 1: ambushers turn to look at his shot in their room** (`vr_stealth_ambush_hear`, tunable, 600 units; 0: deaf as
+before). In VR_Stealth_NoiseThinkNow an ambusher still skips every noise, but a shot of the player's (STL_N_GUN, his
+own) in clear line (VR_Stealth_NoisePath 1: no wall, prop or water between) within 600 and within its reach makes it
+Alert at him (an Alert ambusher turns, never leaves its post, no relay to others), and it wakes only on seeing him (the
+meter), which keeps Quake's ambush ("only wake up on really seeing the player"); within 120 and visible it wakes at once,
+Quake's own rule. Round a corner, other rooms, other monsters' alarms and cries: still deaf (the map's surprises kept).
+600: the e1m1 survey's same-room ambusher distances were 84-593 (one dog at 792 stays deaf).
+After: ambushers in line, near: **11/12 (92%)** (the 792-unit dog); everything else unchanged (in line 64/64, corner near
+37/37, corner far 36/42, solid 51/333; ambushers round corners / solid 0). Verdict `aihear_survey: 112 passed, 0 failed`
+(before, without the ambusher requirement: 101/0).
+
+**Allies (vr_systems_test 32, aihear_allies, vrtesthall: V 500 ahead looking away, B 350 to its side facing it, the
+player dark).** Before: V hit -> B Hostile; V seeing him -> B Hostile; V Alert -> B Alert; B in ambush stays Idle (all
+already there: VR_Provoke's FoundTarget + share, the cry); but **V already fighting him while B looked away, then B
+turned to V as V is hit again: B stayed Idle** (the share happens once, as V turns Hostile; a hit on a monster already
+after him shares nothing). 15/1 over seeds 1-4.
+**Fix 2: an ally seen fighting** (`vr_stealth_share_fight`, tunable, 1): in VR_Stealth_LookAbout (an idle or Alert
+monster's look about, every 0.2-0.3 s, the corpses' cone and findflagsinview) a monster sees an ally Hostile at a player
+(alive, not notarget/invisible) within vr_stealth_share_view, in line: it joins him (enemy, VR_Stealth_Found 0.1-0.3 s
+on, as the share does; logged "hostile (an ally seen fighting)"). Ambushers excepted (Quake's ambush). After: 16/0 on
+seeds 1-4. The test clears Quake's sight relay (sight_entity_time) between cases: it wakes a monster whose think falls
+within 0.1 s of another's waking, by chance of the think's phase (seeds 3-4 woke B looking away that way: Quake's own,
+left as is).
+
+Code: Quake/game/vr_stealth.cpp (ambushHears, seesFight: on game_ent.h, outside the function table; tunables via
+vr_tunables_stealth.hpp), Quake/game/vr_aihear_test.cpp (31-32; Debug > Systems Tests "Who Hears a Shot (e1m1 survey)",
+"Allies Seen Hit or Alerted"), test scenes quakevr/scenarios/aihear_room.txt (e1m1's hall, 976 1772 -408) and
+aihear_allies.txt (vrtesthall), STEALTH.md.
 ## A bayonet gun held anywhere stabs in and stays in; it fires only from its grip (branch agent/propbayonet, 2026-11-30)
 
 His words (vrtutorial_2026-11-30_16-54-49): "bayonets and weapon embedding with attached bayonets or daggers and guns only
