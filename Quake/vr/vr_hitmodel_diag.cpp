@@ -3,6 +3,7 @@
 
 #include "q_types.h"
 #include "vr_hitmodel_internal.hpp"
+#include "glm/fwd.hpp"
 #include "vr_animsmooth.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>

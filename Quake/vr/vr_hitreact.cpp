@@ -8,6 +8,7 @@
 #include "vr_testkit.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_hitreact_internal.hpp"
+#include "glm/fwd.hpp"
 #include "vr_client.hpp"
 #include "vr_agarms.hpp"
 #include "vr_agbody.hpp"

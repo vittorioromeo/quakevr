@@ -76,6 +76,7 @@
 #include "vr_weapons.hpp"
 #include "vr_wounds.hpp"
 #include "vr_view_internal.hpp"
+#include "vr_tunable_type.hpp"
 #include "vr_seat.hpp"
 #include "vr_avatar.hpp"
 #include "vr_axestick.hpp"

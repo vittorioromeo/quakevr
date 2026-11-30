@@ -38,6 +38,7 @@
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
 #include "vr_hitreact_internal.hpp"
+#include "glm/fwd.hpp"
 #include "vr_weaponstudio.hpp" // (its hold preview: the arms solve's notes, read-only)
 #include "vr_held.hpp"         // (the dazzle shield's head clearance: a weapon model's triangles)
 #include "vr_tracy.h"

@@ -113,6 +113,7 @@
 #include "vr_mem.hpp"
 #include "vr_playergore.hpp"
 #include "vr_view_internal.hpp"
+#include "glm/fwd.hpp"
 #include "vr_weaponstudio.hpp" // (vr_weaponstudio_viewFrame: its view-side markers, over this view)
 #include "vr_agarmor.hpp"
 #include "vr_blender.hpp" // (blender::addPreview: vr_model_show's model)

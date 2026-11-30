@@ -206,7 +206,8 @@ print("header_prune: applied")
 # user expands, using-directives): syntax-check the users and put back the dropped header that declares each name
 # an error asks for, until they all compile (or nothing more can be put back).
 NAME_RE = re.compile(r"error: (?:use of undeclared identifier|unknown type name|no member named|no template named|"
-                     r"unknown class name|expected namespace name|use of undeclared label)[^']*'([\w:]+)'")
+                     r"unknown class name|expected namespace name|use of undeclared label)[^']*'([\w:]+)'|"
+                     r"error: '([\w:]+)' is not a class, namespace")
 
 
 def syntax(p):
@@ -233,7 +234,8 @@ for rnd in range(8):
         break
     names = set()
     for _, out in bad:
-        names.update(NAME_RE.findall(out))
+        for t in NAME_RE.findall(out):
+            names.update(x for x in t if x)
     back = set()
     for ln, n in dropped.items():
         p = os.path.join(os.path.dirname(header), n)

@@ -101,6 +101,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_audio_internal.hpp"
+#include "glm/ext/vector_float2.hpp"
 #include "vr_api.h"
 
 #include "vr_simd.hpp" // (the filters four lanes at a time: SSE2 on x64, NEON on ARM)
