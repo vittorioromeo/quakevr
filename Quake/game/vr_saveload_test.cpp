@@ -20,10 +20,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int nextent = 41;
-constexpr int sprintf = 65;
-constexpr int find = 17;
-constexpr int localcmd = 39;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +30,8 @@ constexpr int VR_SLTest_Hands = 20819;
 constexpr int VR_SLTest_Frame = 20820;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -70,7 +68,7 @@ float VR_SLTest_Grunts ()
 	// float n = 0;
 	n = 0.0f;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -104,19 +102,19 @@ float VR_SLTest_Grunts ()
 			// VR_Test_Check(d < VR_SLT_HAND_NEAR, sprintf("armed kind %g at %v: its gun %.1f from its hand", e.vr_ag_kind,
 			t0 = d < G->QVR_PARTICLE_PRESET_BATTERYSMOKE_;
 			// e.origin, d));
-			QBUILTIN(qb::sprintf, QSTR(72490, "armed kind %g at %v: its gun %.1f from its hand"), E(e)->vr_ag_kind, E(e)->origin, d);
+			bi::sprintf (QSTRS(72490, "armed kind %g at %v: its gun %.1f from its hand"), E(e)->vr_ag_kind, E(e)->origin, d);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// if(e.vr_ag_kind == 0)
 			if (E(e)->vr_ag_kind == 0.0f)
 			{
 				// VR_Test_Check(!VR_AM_HasSpell(e), sprintf("the grunt at %v: no spell", e.origin));
 				t0 = !qc::VR_AM_HasSpell(e);
-				QBUILTIN(qb::sprintf, QSTR(72491, "the grunt at %v: no spell"), E(e)->origin);
+				bi::sprintf (QSTRS(72491, "the grunt at %v: no spell"), E(e)->origin);
 				qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			}
 			// e = nextent(e);
 		}
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// return n;
@@ -135,14 +133,14 @@ void VR_SLTest_Hands (int p, int when)
 	t2 = (t0 + (E(p)->weapon2 * 0.0f)) == 4.0f;
 	// VRGetEntWeapon(p, cVR_MainHand)));
 	t3 = E(p)->weapon;
-	QBUILTIN(qb::sprintf, QSTR(72492, "%s: the main hand holds the shotgun (%g)"), when, t3 + (E(p)->weapon2 * 0.0f));
+	bi::sprintf (QSTRS(72492, "%s: the main hand holds the shotgun (%g)"), when, t3 + (E(p)->weapon2 * 0.0f));
 	qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_OffHand) == WID_FIST, sprintf("%s: the off hand empty (%g, %s)", when,
 	t6 = E(p)->weapon2;
 	t7 = QI(((E(p)->weapon * 0.0f) + t6) == 0.0f);
 	// VRGetEntWeapon(p, cVR_OffHand), p.weaponmodel2));
 	t10 = E(p)->weapon2;
-	QBUILTIN(qb::sprintf, QSTR(72493, "%s: the off hand empty (%g, %s)"), when, (E(p)->weapon * 0.0f) + t10, E(p)->weaponmodel2.bits ());
+	bi::sprintf (QSTRS(72493, "%s: the off hand empty (%g, %s)"), when, (E(p)->weapon * 0.0f) + t10, E(p)->weaponmodel2.bits ());
 	qc::VR_Test_Check(QF(t7), QI(F(OFS_RETURN)));
 	// };
 }
@@ -161,7 +159,7 @@ void VR_SLTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -176,7 +174,7 @@ void VR_SLTest_Frame ()
 		// float grunts = 0;
 		grunts = 0.0f;
 		// entity e = nextent(world);
-		e = QBUILTINI(qb::nextent, G->world);
+		e = bi::nextent (G->world).ofs ();
 		// while(e)
 		for (;;)
 		{
@@ -191,7 +189,7 @@ void VR_SLTest_Frame ()
 			}
 			grunts = grunts + (t0 && t1);
 			// e = nextent(e);
-			e = QBUILTINI(qb::nextent, e);
+			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// }
 		// if(VRGetEntWeapon(p, cVR_MainHand) != WID_SHOTGUN || grunts < 2)
@@ -217,7 +215,7 @@ void VR_SLTest_Frame ()
 		// VR_SLTest_Grunts();
 		qc::VR_SLTest_Grunts();
 		// localcmd("vr_drips_soak\n");
-		QBUILTIN(qb::localcmd, QSTR(72496, "vr_drips_soak\n"));
+		bi::localcmd (QSTRS(72496, "vr_drips_soak\n"));
 		// vr_slt_phase = 2;
 		G->vr_slt_phase = 2.0f;
 		// vr_slt_frames = 0;
@@ -239,7 +237,7 @@ void VR_SLTest_Frame ()
 		// vr_slt_asked = TRUE;
 		G->vr_slt_asked = G->TRUE_;
 		// localcmd("echo \"sltest: wet before\"\nvr_drips_info\nvr_wounds_info\nsave qvr_saveload\nload qvr_saveload\n");
-		QBUILTIN(qb::localcmd, QSTR(72497, "echo \"sltest: wet before\"\nvr_drips_info\nvr_wounds_info\nsave ..."));
+		bi::localcmd (QSTRS(72497, "echo \"sltest: wet before\"\nvr_drips_info\nvr_wounds_info\nsave ..."));
 		// return;
 		return;
 	}
@@ -250,7 +248,7 @@ void VR_SLTest_Frame ()
 	// vr_slt_phase = 0;
 	G->vr_slt_phase = 0.0f;
 	// localcmd("echo \"sltest: wet after\"\nvr_drips_info\nvr_wounds_info\n");
-	QBUILTIN(qb::localcmd, QSTR(72500, "echo \"sltest: wet after\"\nvr_drips_info\nvr_wounds_info\n"));
+	bi::localcmd (QSTRS(72500, "echo \"sltest: wet after\"\nvr_drips_info\nvr_wounds_info\n"));
 	// VR_Test_Verdict(); // (echoed: after the drips' lines)
 	qc::VR_Test_Verdict();
 	// };

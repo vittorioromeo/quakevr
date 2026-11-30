@@ -24,21 +24,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int vectoangles = 44;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int vectoyaw = 12;
-constexpr int ChangeYaw = 43;
-constexpr int checkclient = 16;
-constexpr int walkmove = 29;
-constexpr int findradius = 20;
-constexpr int traceline = 15;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -209,6 +194,7 @@ constexpr int monster_armagon = 6732;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -240,7 +226,7 @@ void armagon_launch_missile (float ofs, float turn)
 		ang.y = ang.y - 165.0f;
 	}
 	// makevectors(ang);
-	QBUILTIN(qb::makevectors, ang);
+	bi::makevectors (ang);
 	// src = self.origin + '0 0 66' + v_right*ofs + v_forward*84;
 	v0 = (self->origin + glm::vec3(0.0f, 0.0f, 66.0f)) + (G->v_right * ofs);
 	src = v0 + (G->v_forward * 84.0f);
@@ -281,7 +267,7 @@ void armagon_launch_missile (float ofs, float turn)
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 368992, -2.0f);
 	// missile = spawn();
-	missile = QBUILTINI(qb::spawn);
+	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, G->self);
 	// VR_AI_Tag(missile);
@@ -295,7 +281,7 @@ void armagon_launch_missile (float ofs, float turn)
 	// missile.velocity = vec * 1000;
 	Ent (missile).set (&qfields::velocity, vec * 1000.0f);
 	// missile.angles = vectoangles(vec);
-	QBUILTIN(qb::vectoangles, vec);
+	bi::vectoangles (vec);
 	Ent (missile).set (&qfields::angles, QV(OFS_RETURN));
 	// missile.touch = T_MissileTouch;
 	Ent (missile).set (&qfields::touch, G->T_MissileTouch);
@@ -304,11 +290,11 @@ void armagon_launch_missile (float ofs, float turn)
 	// missile.think = SUB_Remove;
 	Ent (missile).set (&qfields::think, G->SUB_Remove);
 	// setmodel(missile, "progs/missile.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(56739, "progs/missile.mdl"));
+	bi::setmodel (Ent (missile), QSTRS(56739, "progs/missile.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, src);
-	QBUILTIN(qb::setorigin, missile, src);
+	bi::setorigin (Ent (missile), src);
 	// };
 }
 
@@ -325,7 +311,7 @@ void armagon_launch_laser (float ofs)
 	// ang_y = ang_y + self.fixangle;
 	ang.y = ang.y + self->fixangle;
 	// makevectors(ang);
-	QBUILTIN(qb::makevectors, ang);
+	bi::makevectors (ang);
 	// src = self.origin + '0 0 66' + v_right*ofs + v_forward*84;
 	v0 = (self->origin + glm::vec3(0.0f, 0.0f, 66.0f)) + (G->v_right * ofs);
 	src = v0 + (G->v_forward * 84.0f);
@@ -412,7 +398,7 @@ void armagon_think ()
 	float delta, angdelta, r;
 	int t0, t1;
 	// setorigin(self.trigger_field, self.origin);
-	QBUILTIN(qb::setorigin, self->trigger_field.bits (), self->origin);
+	bi::setorigin (self->trigger_field, self->origin);
 	// self.trigger_field.angles = self.angles;
 	Ent (self->trigger_field).set (&qfields::angles, self->angles);
 	// self.trigger_field.frame = self.frame;
@@ -422,7 +408,7 @@ void armagon_think ()
 	QSETF(self->trigger_field, fld::angles_y, 369122, QF(t1));
 	// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-	G->enemy_yaw = QBUILTINF(qb::vectoyaw, QV(OFS_RETURN) - self->origin);
+	G->enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 	// self.ideal_yaw = enemy_yaw;
 	self.set (&qfields::ideal_yaw, G->enemy_yaw);
 	// delta = self.ideal_yaw - self.angles_y;
@@ -509,7 +495,7 @@ void armagon_walkthink ()
 	float delta, angdelta, r;
 	int client, t0, t1;
 	// setorigin(self.trigger_field, self.origin);
-	QBUILTIN(qb::setorigin, self->trigger_field.bits (), self->origin);
+	bi::setorigin (self->trigger_field, self->origin);
 	// self.trigger_field.angles = self.angles;
 	Ent (self->trigger_field).set (&qfields::angles, self->angles);
 	// self.trigger_field.frame = self.frame;
@@ -518,7 +504,7 @@ void armagon_walkthink ()
 	t1 = QI(E(self->trigger_field)->angles.y + self->fixangle);
 	QSETF(self->trigger_field, fld::angles_y, 369220, QF(t1));
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// delta = 0;
 	delta = 0.0f;
 	// self.cnt = 0;
@@ -590,7 +576,7 @@ void armagon_walkthink ()
 			}
 		}
 	}
-	client = QBUILTINI(qb::checkclient);
+	client = bi::checkclient ().ofs ();
 	// if(!client)
 	if (!client)
 	{
@@ -618,11 +604,11 @@ void armagon_overleft_think ()
 	float delta, angdelta;
 	int t1;
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// walkmove(self.angles_y, 14);
-	QBUILTIN(qb::walkmove, self->angles.y, 14.0f);
+	bi::walkmove (self->angles.y, 14.0f);
 	// setorigin(self.trigger_field, self.origin);
-	QBUILTIN(qb::setorigin, self->trigger_field.bits (), self->origin);
+	bi::setorigin (self->trigger_field, self->origin);
 	// self.trigger_field.angles = self.angles;
 	Ent (self->trigger_field).set (&qfields::angles, self->angles);
 	// self.trigger_field.frame = self.frame;
@@ -635,7 +621,7 @@ void armagon_overleft_think ()
 	{
 		// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-		G->enemy_yaw = QBUILTINF(qb::vectoyaw, QV(OFS_RETURN) - self->origin);
+		G->enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 		// self.ideal_yaw = enemy_yaw;
 		self.set (&qfields::ideal_yaw, G->enemy_yaw);
 		// delta = self.ideal_yaw - self.angles_y - 165;
@@ -682,11 +668,11 @@ void armagon_overright_think ()
 	float delta, angdelta;
 	int t1;
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// walkmove(self.angles_y, 14);
-	QBUILTIN(qb::walkmove, self->angles.y, 14.0f);
+	bi::walkmove (self->angles.y, 14.0f);
 	// setorigin(self.trigger_field, self.origin);
-	QBUILTIN(qb::setorigin, self->trigger_field.bits (), self->origin);
+	bi::setorigin (self->trigger_field, self->origin);
 	// self.trigger_field.angles = self.angles;
 	Ent (self->trigger_field).set (&qfields::angles, self->angles);
 	// self.trigger_field.frame = self.frame;
@@ -699,7 +685,7 @@ void armagon_overright_think ()
 	{
 		// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-		G->enemy_yaw = QBUILTINF(qb::vectoyaw, QV(OFS_RETURN) - self->origin);
+		G->enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 		// self.ideal_yaw = enemy_yaw;
 		self.set (&qfields::ideal_yaw, G->enemy_yaw);
 		// delta = self.ideal_yaw - self.angles_y + 165;
@@ -1431,7 +1417,7 @@ void armagon_run12 ()
 	// void()   armagon_run12    =[ $lwalk12.asc  , armagon_run1    ]
 	QCPP_STATE(11.0f, G->armagon_run1);
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// RUN_STRAIGHT = 1;
 	G->RUN_STRAIGHT_ = 1.0f;
 	// ai_run(14);
@@ -2867,7 +2853,7 @@ void armagon_die14 ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setsize(self, '-32 -32 -24', '32 32 32');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 32.0f));
+	bi::setsize (G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 32.0f));
 	// self.flags = 0;
 	self.set (&qfields::flags, 0.0f);
 	// self.gorging = TRUE;
@@ -2924,7 +2910,7 @@ void armagon_body_explode2 ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self, "progs/s_explod.spr");
-	QBUILTIN(qb::setmodel, G->self, QSTR(57005, "progs/s_explod.spr"));
+	bi::setmodel (G->self, QSTRS(57005, "progs/s_explod.spr"));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.nextthink = time + 0.1;
@@ -3054,7 +3040,7 @@ void armagon_repulse_attack ()
 	if (E(G->self)->state == 1.0f)
 	{
 		// head = findradius(self.origin, 300);
-		head = QBUILTINI(qb::findradius, E(G->self)->origin, 300.0f);
+		head = bi::findradius (E(G->self)->origin, 300.0f).ofs ();
 		// while(head)
 		for (;;)
 		{
@@ -3122,7 +3108,7 @@ void armagon_stand_attack ()
 	{
 		ternary = G->cVR_OffHand;
 	}
-	QBUILTIN(qb::traceline, spot1, spot2, ternary, G->self);
+	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_ent != self.enemy && !VR_Lean_Clear(self.enemy)) // (QVR: vr_leanaim.qc)
 	t0 = QI(G->trace_ent != E(G->self)->enemy);
 	if (t0)
@@ -3230,7 +3216,7 @@ float ArmagonCheckAttack ()
 	{
 		ternary = G->cVR_OffHand;
 	}
-	QBUILTIN(qb::traceline, spot1, spot2, ternary, G->self);
+	bi::traceline (spot1, spot2, ternary, G->self);
 	// if((trace_ent != targ) && (!self.charmed) && !VR_Lean_Clear(targ)) // (QVR: vr_leanaim.qc)
 	t0 = QI(G->trace_ent.ofs () != targ);
 	if (t0)
@@ -3341,7 +3327,7 @@ void monster_armagon ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -3350,31 +3336,31 @@ void monster_armagon ()
 	// sk = cvar_hget(cvarh_skill);
 	sk = qbi::cvar_hget(G->cvarh_skill);
 	// precache_model("progs/armabody.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62164, "progs/armabody.mdl"));
+	bi::precache_model (QSTRS(62164, "progs/armabody.mdl"));
 	// precache_model("progs/armalegs.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62165, "progs/armalegs.mdl"));
+	bi::precache_model (QSTRS(62165, "progs/armalegs.mdl"));
 	// precache_sound("armagon/footfall.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62160, "armagon/footfall.wav"));
+	bi::precache_sound (QSTRS(62160, "armagon/footfall.wav"));
 	// precache_sound("armagon/servo.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62159, "armagon/servo.wav"));
+	bi::precache_sound (QSTRS(62159, "armagon/servo.wav"));
 	// precache_sound("armagon/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62161, "armagon/death.wav"));
+	bi::precache_sound (QSTRS(62161, "armagon/death.wav"));
 	// precache_sound("armagon/pain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62162, "armagon/pain.wav"));
+	bi::precache_sound (QSTRS(62162, "armagon/pain.wav"));
 	// precache_sound("armagon/repel.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62163, "armagon/repel.wav"));
+	bi::precache_sound (QSTRS(62163, "armagon/repel.wav"));
 	// precache_sound("armagon/sight.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53659, "armagon/sight.wav"));
+	bi::precache_sound (QSTRS(53659, "armagon/sight.wav"));
 	// precache_sound("armagon/idle1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62155, "armagon/idle1.wav"));
+	bi::precache_sound (QSTRS(62155, "armagon/idle1.wav"));
 	// precache_sound("armagon/idle2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62156, "armagon/idle2.wav"));
+	bi::precache_sound (QSTRS(62156, "armagon/idle2.wav"));
 	// precache_sound("armagon/idle3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62157, "armagon/idle3.wav"));
+	bi::precache_sound (QSTRS(62157, "armagon/idle3.wav"));
 	// precache_sound("armagon/idle4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62158, "armagon/idle4.wav"));
+	bi::precache_sound (QSTRS(62158, "armagon/idle4.wav"));
 	// body = spawn();
-	body = QBUILTINI(qb::spawn);
+	body = bi::spawn ().ofs ();
 	// body.origin = self.origin;
 	Ent (body).set (&qfields::origin, self->origin);
 	// body.origin = body.origin - '0 0 64';
@@ -3396,15 +3382,15 @@ void monster_armagon ()
 	// self.vr_hit_extra = body; // QVR: precise hits meet its torso (drawn by the body, not solid) as its (vr_hitmodel.cpp)
 	self.set (&qfields::vr_hit_extra, Ent (body));
 	// setmodel(body, "progs/armabody.mdl");
-	QBUILTIN(qb::setmodel, body, QSTR(62164, "progs/armabody.mdl"));
+	bi::setmodel (Ent (body), QSTRS(62164, "progs/armabody.mdl"));
 	// setmodel(self, "progs/armalegs.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62165, "progs/armalegs.mdl"));
+	bi::setmodel (G->self, QSTRS(62165, "progs/armalegs.mdl"));
 	// setsize(self, '-48 -48 -24', '48 48 84');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-48.0f, -48.0f, -24.0f), glm::vec3(48.0f, 48.0f, 84.0f));
+	bi::setsize (G->self, glm::vec3(-48.0f, -48.0f, -24.0f), glm::vec3(48.0f, 48.0f, 84.0f));
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setorigin(body, body.origin);
-	QBUILTIN(qb::setorigin, body, E(body)->origin);
+	bi::setorigin (Ent (body), E(body)->origin);
 	// if(sk==0)
 	if (sk == 0.0f)
 	{

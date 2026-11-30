@@ -28,14 +28,6 @@ constexpr int ad_powerup_sound = 3653;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int dprint = 22;
-constexpr int find = 17;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -69,6 +61,8 @@ constexpr int ad_W_WeaponFrame = 10625;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -104,7 +98,7 @@ void ad_W_FireAxe ()
 	int ad_onflr;
 	glm::vec3 ad_source, ad_org, ad_vec;
 	// makevectors (self.v_angle);    // Player forward angle
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// ad_source = self.origin + '0 0 16';  // Move source point up body
 	ad_source = E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
 	// if (self.flags & ad_FL_GODMODE && self.flags & ad_FL_NOTARGET) {
@@ -117,7 +111,7 @@ void ad_W_FireAxe ()
 	if (t3 && t4)
 	{
 		// traceline (ad_source, ad_source + (v_forward* ad_RANGE_PLAYAXE), ad_FALSE, self);
-		QBUILTIN(qb::traceline, ad_source, ad_source + (G->v_forward * G->VR_ARC_SETTLE_), G->cVR_OffHand, G->self);
+		bi::traceline (ad_source, ad_source + (G->v_forward * G->VR_ARC_SETTLE_), G->cVR_OffHand, G->self);
 		// if (trace_fraction < 1.0) {
 		if (G->trace_fraction < 1.0f)
 		{
@@ -131,7 +125,7 @@ void ad_W_FireAxe ()
 			if (t3 && t4)
 			{
 				// dprint("\n\b[DEBUG]\b system active, changing monster\n");
-				QBUILTIN(qb::dprint, QSTR(68234, "\n....... system active, changing monster\n"));
+				bi::dprint (QSTRS(68234, "\n....... system active, changing monster\n"));
 				// trace_ent.ad_debuglvl = 1 - trace_ent.ad_debuglvl;
 				Ent (G->trace_ent).set (&qfields::ad_debuglvl, 1.0f - E(G->trace_ent)->ad_debuglvl);
 			}
@@ -143,7 +137,7 @@ void ad_W_FireAxe ()
 	if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 	{
 		// ad_onflr = find(world, ad_bodyonflr, ad_MON_ONFLR);
-		ad_onflr = QBUILTINI(qb::find, G->world, fld::ad_bodyonflr, G->ad_MON_ONFLR);
+		ad_onflr = bi::find (G->world, fld::ad_bodyonflr, Str (G->ad_MON_ONFLR)).ofs ();
 		// while (ad_onflr) {
 		for (;;)
 		{
@@ -157,7 +151,7 @@ void ad_W_FireAxe ()
 				// ad_org = ad_onflr.origin - '0 0 16';  // move origin close to floor
 				ad_org = E(ad_onflr)->origin - glm::vec3(0.0f, 0.0f, 16.0f);
 				// makevectors (self.v_angle);   // Calculate viewing angle
-				QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+				bi::makevectors (E(G->self)->v_angle);
 				// ad_vec = normalize (ad_org - self.origin);
 				ad_vec = qbi::normalize(ad_org - E(G->self)->origin);
 				// ad_dotprod = ad_vec * v_forward;
@@ -174,12 +168,12 @@ void ad_W_FireAxe ()
 				}
 				// ad_onflr = find(ad_onflr,ad_bodyonflr, ad_MON_ONFLR);
 			}
-			ad_onflr = QBUILTINI(qb::find, ad_onflr, fld::ad_bodyonflr, G->ad_MON_ONFLR);
+			ad_onflr = bi::find (Ent (ad_onflr), fld::ad_bodyonflr, Str (G->ad_MON_ONFLR)).ofs ();
 		}
 		// }
 	}
 	// traceline (ad_source, ad_source + (v_forward* ad_RANGE_PLAYAXE), ad_FALSE, self);
-	QBUILTIN(qb::traceline, ad_source, ad_source + (G->v_forward * G->VR_ARC_SETTLE_), G->cVR_OffHand, G->self);
+	bi::traceline (ad_source, ad_source + (G->v_forward * G->VR_ARC_SETTLE_), G->cVR_OffHand, G->self);
 	// if (trace_fraction == 1.0) return; // No contact, no hit
 	if (G->trace_fraction == 1.0f)
 	{
@@ -383,7 +377,7 @@ void ad_MarkAttack (glm::vec3 ad_org, float ad_marker_time)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_MarkAttack);
 	// ad_newmis = spawn();
-	G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classtype = ad_CT_DEVMARKER;
 	Ent (G->ad_newmis).set (&qfields::ad_classtype, G->VR_WALLTORCH_KNOCK_SPEED_);
 	// ad_newmis.movetype = ad_MOVETYPE_NONE;
@@ -391,14 +385,14 @@ void ad_MarkAttack (glm::vec3 ad_org, float ad_marker_time)
 	// ad_newmis.solid = ad_SOLID_NOT;
 	Ent (G->ad_newmis).set (&qfields::solid, 0.0f);
 	// setmodel(ad_newmis, ad_MODEL_IMPACT);
-	QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_IMPACT);
+	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_IMPACT));
 	// ad_newmis.skin = rint(random()*7);
 	F(OFS_RETURN) = qbi::rint(qbi::random() * 7.0f);
 	Ent (G->ad_newmis).set (&qfields::skin, F(OFS_RETURN));
 	// setorigin(ad_newmis, ad_org);
-	QBUILTIN(qb::setorigin, G->ad_newmis, ad_org);
+	bi::setorigin (G->ad_newmis, ad_org);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_newmis.think = ad_SUB_Remove;
 	Ent (G->ad_newmis).set (&qfields::think, G->ad_SUB_Remove);
 	// ad_newmis.nextthink = time + ad_marker_time;
@@ -483,7 +477,7 @@ void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 	if ((float)((int)E(G->self)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// makevectors(self.v_angle);
-		QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+		bi::makevectors (E(G->self)->v_angle);
 		// ad_src = self.origin + v_forward*10;
 		ad_src = E(G->self)->origin + (G->v_forward * 10.0f);
 		// ad_src_z = self.absmin_z + self.size_z * 0.7;
@@ -503,7 +497,7 @@ void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 	}
 	else
 	{
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// ad_src = self.origin + ad_attack_vector(self.ad_attack_offset);
 		v0 = E(G->self)->origin;
 		ad_src = v0 + qc::ad_attack_vector(E(G->self)->ad_attack_offset);
@@ -538,7 +532,7 @@ void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 		t1 = qc::ad_crandom() * ad_spread.y;
 		ad_direction = v0 + (t1 * G->v_up);
 		// traceline (ad_src, ad_src + ad_direction*2048, ad_FALSE, self);
-		QBUILTIN(qb::traceline, ad_src, ad_src + (ad_direction * 2048.0f), G->cVR_OffHand, G->self);
+		bi::traceline (ad_src, ad_src + (ad_direction * 2048.0f), G->cVR_OffHand, G->self);
 		// if (trace_fraction != 1.0) ad_TraceAttack (ad_DAMAGE_SHELL, ad_direction);
 		if (G->trace_fraction != 1.0f)
 		{
@@ -643,7 +637,7 @@ void ad_W_FireSuperShotgun ()
 		return;
 	}
 	// makevectors (self.v_angle);  // Special view angle for the player
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// if (!(self.flags & ad_FL_ONGROUND))
 	if (!QI((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_)))
 	{
@@ -761,7 +755,7 @@ void ad_W_FireSpikes (float, float ad_ox)
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 505709, -2.0f);
 	// makevectors (self.v_angle);
-	QBUILTIN(qb::makevectors, self->v_angle);
+	bi::makevectors (self->v_angle);
 	// if (ad_autoaim_cvar < 1) ad_dir = aim(self, ad_SPEED_PLAYSPIKE);
 	if (G->ad_autoaim_cvar < 1.0f)
 	{
@@ -840,7 +834,7 @@ void ad_W_FireGrenade ()
 	// ad_player_grenreset();   // reset weaponframe
 	qc::ad_player_grenreset();
 	// makevectors (self.v_angle);
-	QBUILTIN(qb::makevectors, self->v_angle);
+	bi::makevectors (self->v_angle);
 	// if (self.v_angle_x) {
 	if (self->v_angle.x != 0.0f)
 	{
@@ -910,7 +904,7 @@ void ad_W_FireRocket ()
 	// ad_player_rockreset();   // reset weaponframe
 	qc::ad_player_rockreset();
 	// makevectors (self.v_angle);
-	QBUILTIN(qb::makevectors, self->v_angle);
+	bi::makevectors (self->v_angle);
 	// ad_org = self.origin + v_forward * 8 + '0 0 16';
 	ad_org = (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 	// if (ad_autoaim_cvar < 1) ad_dir = aim(self, ad_SPEED_RLPLAYER);
@@ -981,7 +975,7 @@ void ad_W_FirePlasma ()
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 505958, -2.0f);
 	// makevectors (self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// if (ad_autoaim_cvar < 1) ad_dir = aim(self, ad_SPEED_PLAYPLASMA);
 	if (G->ad_autoaim_cvar < 1.0f)
 	{
@@ -1021,7 +1015,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 	// VR_Lightning_Burn(ad_lstart, ad_lfinish); // QVR: and on a surface leaves a lasting burn
 	qc::VR_Lightning_Burn(ad_lstart, ad_lfinish);
 	// traceline (ad_lstart, ad_lfinish, ad_FALSE, ad_lsource);
-	QBUILTIN(qb::traceline, ad_lstart, ad_lfinish, G->cVR_OffHand, ad_lsource);
+	bi::traceline (ad_lstart, ad_lfinish, G->cVR_OffHand, Ent (ad_lsource));
 	// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
 	if (E(G->trace_ent)->takedamage > G->cVR_OffHand)
 	{
@@ -1033,13 +1027,13 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 	{
 		ad_lightdir = ad_lfinish - ad_lstart;
 		// makevectors(ad_lightdir);
-		QBUILTIN(qb::makevectors, ad_lightdir);
+		bi::makevectors (ad_lightdir);
 		// ad_spot1 = ad_lstart + v_right * ad_loffset;
 		ad_spot1 = ad_lstart + (G->v_right * ad_loffset);
 		// ad_spot2 = ad_lfinish + v_right * ad_loffset;
 		ad_spot2 = ad_lfinish + (G->v_right * ad_loffset);
 		// traceline (ad_spot1, ad_spot2, ad_FALSE, ad_lsource);
-		QBUILTIN(qb::traceline, ad_spot1, ad_spot2, G->cVR_OffHand, ad_lsource);
+		bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, Ent (ad_lsource));
 		// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
 		if (E(G->trace_ent)->takedamage > G->cVR_OffHand)
 		{
@@ -1053,7 +1047,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 			// ad_spot2 = ad_lfinish - v_right * ad_loffset;
 			ad_spot2 = ad_lfinish - (G->v_right * ad_loffset);
 			// traceline (ad_spot1, ad_spot2, ad_FALSE, ad_lsource);
-			QBUILTIN(qb::traceline, ad_spot1, ad_spot2, G->cVR_OffHand, ad_lsource);
+			bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, Ent (ad_lsource));
 			// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
 			if (E(G->trace_ent)->takedamage > G->cVR_OffHand)
 			{
@@ -1067,7 +1061,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 				// ad_spot2 = ad_lfinish + v_up * ad_loffset;
 				ad_spot2 = ad_lfinish + (G->v_up * ad_loffset);
 				// traceline (ad_spot1, ad_spot2, ad_FALSE, ad_lsource);
-				QBUILTIN(qb::traceline, ad_spot1, ad_spot2, G->cVR_OffHand, ad_lsource);
+				bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, Ent (ad_lsource));
 				// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
 				if (E(G->trace_ent)->takedamage > G->cVR_OffHand)
 				{
@@ -1081,7 +1075,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 					// ad_spot2 = ad_lfinish - v_up * ad_loffset;
 					ad_spot2 = ad_lfinish - (G->v_up * ad_loffset);
 					// traceline (ad_spot1, ad_spot2, ad_FALSE, ad_lsource);
-					QBUILTIN(qb::traceline, ad_spot1, ad_spot2, G->cVR_OffHand, ad_lsource);
+					bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, Ent (ad_lsource));
 					// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
 					if (E(G->trace_ent)->takedamage > G->cVR_OffHand)
 					{
@@ -1151,7 +1145,7 @@ void ad_LightningReflection (glm::vec3 ad_lstart, int ad_lsource, float ad_ldama
 	// ad_lfinish = ad_lstart + ad_vecrand(0,1000,1);
 	ad_lfinish = ad_lstart + qc::ad_vecrand(0.0f, 1000.0f, 1.0f);
 	// traceline(ad_lstart, ad_lfinish, ad_FALSE, ad_lsource);
-	QBUILTIN(qb::traceline, ad_lstart, ad_lfinish, G->cVR_OffHand, ad_lsource);
+	bi::traceline (ad_lstart, ad_lfinish, G->cVR_OffHand, Ent (ad_lsource));
 	// if (random() < 0.5) {
 	t0 = qbi::random() < 0.5f;
 	if (t0)
@@ -1213,7 +1207,7 @@ void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, int ad_from, fl
 	// ad_lighthit = ad_FALSE;
 	ad_lighthit = G->cVR_OffHand;
 	// traceline (ad_p1, ad_p2, ad_FALSE, self);
-	QBUILTIN(qb::traceline, ad_p1, ad_p2, G->cVR_OffHand, G->self);
+	bi::traceline (ad_p1, ad_p2, G->cVR_OffHand, G->self);
 	// if (trace_ent.takedamage) {
 	if (E(G->trace_ent)->takedamage != 0.0f)
 	{
@@ -1236,7 +1230,7 @@ void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, int ad_from, fl
 	{
 		ad_e1 = G->trace_ent.ofs ();
 		// traceline (ad_p1 + ad_f, ad_p2 + ad_f, ad_FALSE, self);
-		QBUILTIN(qb::traceline, ad_p1 + ad_f, ad_p2 + ad_f, G->cVR_OffHand, G->self);
+		bi::traceline (ad_p1 + ad_f, ad_p2 + ad_f, G->cVR_OffHand, G->self);
 		// if (trace_ent != ad_e1 && trace_ent.takedamage) ad_lighthit = ad_TRUE;
 		if ((G->trace_ent.ofs () != ad_e1) && E(G->trace_ent)->takedamage)
 		{
@@ -1248,7 +1242,7 @@ void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, int ad_from, fl
 		{
 			ad_e2 = G->trace_ent.ofs ();
 			// traceline (ad_p1 - ad_f, ad_p2 - ad_f, ad_FALSE, self);
-			QBUILTIN(qb::traceline, ad_p1 - ad_f, ad_p2 - ad_f, G->cVR_OffHand, G->self);
+			bi::traceline (ad_p1 - ad_f, ad_p2 - ad_f, G->cVR_OffHand, G->self);
 			// if (trace_ent != ad_e1 && trace_ent != ad_e2 && trace_ent.takedamage)
 			t3 = (G->trace_ent.ofs () != ad_e1) && (G->trace_ent.ofs () != ad_e2);
 			if (t3 && E(G->trace_ent)->takedamage)
@@ -1359,7 +1353,7 @@ void ad_W_FireLightning ()
 	// ad_dir = self.origin + '0 0 16';
 	ad_dir = E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
 	// traceline (ad_dir, ad_dir + v_forward*600, ad_TRUE, self);
-	QBUILTIN(qb::traceline, ad_dir, ad_dir + (G->v_forward * 600.0f), G->TRUE_, G->self);
+	bi::traceline (ad_dir, ad_dir + (G->v_forward * 600.0f), G->TRUE_, G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
@@ -1666,7 +1660,7 @@ void ad_W_Attack ()
 		return;
 	}
 	// makevectors (self.v_angle);  // calculate forward angle for velocity
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// self.ad_show_hostile = time + 1; // wake monsters up
 	game::self ().set (&qfields::ad_show_hostile, G->time + 1.0f);
 	// if (self.weapon == ad_IT_AXE) {

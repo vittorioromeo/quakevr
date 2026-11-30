@@ -18,17 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int setmodel = 4;
-constexpr int traceline = 15;
-constexpr int setorigin = 3;
-constexpr int debrisplace = 137;
-constexpr int remove = 14;
-constexpr int debrisplan = 134;
-constexpr int spawn = 13;
-constexpr int debrismodel = 135;
-constexpr int debrisput = 136;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -44,6 +33,8 @@ constexpr int VR_Debris_Frame = 1538;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -181,7 +172,7 @@ void VR_Debris_Impact (float xSpeed)
 	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55069, "debris: %s knocks at %.1f m/s\n"), self->classname.bits (), xSpeed));
+		bi::dprint (bi::sprintf (QSTRS(55069, "debris: %s knocks at %.1f m/s\n"), self->classname.bits (), xSpeed));
 	}
 	// };
 }
@@ -260,20 +251,20 @@ void vr_debris_piece ()
 		self.set (&qfields::model, game::Str (QSTR(53712, "progs/vr_rock1.mdl")));
 	}
 	// setmodel(self, self.model); // (precached: VR_Debris_Precache)
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
-	QBUILTIN(qb::traceline, self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, G->self);
+	bi::traceline (self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, G->self);
 	// setorigin(self, trace_endpos);
-	QBUILTIN(qb::setorigin, G->self, G->trace_endpos);
+	bi::setorigin (G->self, G->trace_endpos);
 	// float kind = debrisplace(self);
-	kind = QBUILTINF(qb::debrisplace, G->self);
+	kind = bi::debrisplace (G->self);
 	// if(!kind)
 	if (!QI(kind))
 	{
 		// dprint(sprintf("vr_debris_piece at %v: %s is not a rock or a brick\n", self.origin, self.model));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55075, "vr_debris_piece at %v: %s is not a rock or a brick\n"), self->origin, self->model.bits ()));
+		bi::dprint (bi::sprintf (QSTRS(55075, "vr_debris_piece at %v: %s is not a rock or a brick\n"), self->origin, self->model.bits ()));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -304,7 +295,7 @@ void VR_Debris_Frame ()
 		return;
 	}
 	// float n = debrisplan();
-	n = QBUILTINF(qb::debrisplan);
+	n = bi::debrisplan ();
 	// for(float i = 0; i < n; i++)
 	i = 0.0f;
 	for (;;)
@@ -312,17 +303,17 @@ void VR_Debris_Frame ()
 		frame.loop ();
 		if (!(i < n)) break;
 		// entity e = spawn();
-		e = QBUILTINI(qb::spawn);
+		e = bi::spawn ().ofs ();
 		// setmodel(e, debrismodel(i));
-		QBUILTIN(qb::debrismodel, i);
-		QBUILTIN(qb::setmodel, e, F(OFS_RETURN));
+		bi::debrismodel (i);
+		bi::setmodel (Ent (e), Str (QI (F(OFS_RETURN))));
 		// float kind = debrisput(e, i); // its skin, size, turn, place and box
-		kind = QBUILTINF(qb::debrisput, e, i);
+		kind = bi::debrisput (Ent (e), i);
 		// if(!kind)
 		if (!QI(kind))
 		{
 			// remove(e);
-			QBUILTIN(qb::remove, e);
+			bi::remove (Ent (e));
 			// continue;
 			// VR_Debris_Setup(e, kind);
 		}

@@ -23,13 +23,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int sprintf = 65;
-constexpr int cvar = 38;
-constexpr int localcmd = 39;
-constexpr int strcat = 9630;
-constexpr int cvar_set = 49;
-constexpr int substring = 62;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -53,6 +46,8 @@ constexpr int VR_AGPP_Case96 = 21106;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -230,7 +225,7 @@ void ArraySet_vr_agpp_keep (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -375,7 +370,7 @@ void ArrayGet_vr_agpp_keep (float __indexg)
 			QCPP_RETURNG(g::vr_agpp_keep + 27); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 28.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 28.0f));
 	QCPP_RETURNG(g::vr_agpp_keep + 27); return;
 }
 
@@ -548,7 +543,7 @@ void VR_AGPP_KeepAll (float restore)
 		if (!QI(restore))
 		{
 			// vr_agpp_keep[i] = cvar(n);
-			QBUILTIN(qb::cvar, n);
+			bi::cvar (Str (n));
 			qc::ArraySet_vr_agpp_keep(i, F(OFS_RETURN));
 			// else
 			// localcmd(sprintf("%s%s %g\n", i < VR_AGPP_KEEP_CVARS ? "tune " : "", n, vr_agpp_keep[i]));
@@ -564,7 +559,7 @@ void VR_AGPP_KeepAll (float restore)
 				ternary = QSTR(53425, "");
 			}
 			qc::ArrayGet_vr_agpp_keep(i);
-			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73320, "%s%s %g\n"), ternary, n, F(OFS_RETURN)));
+			bi::localcmd (bi::sprintf (QSTRS(73320, "%s%s %g\n"), ternary, n, F(OFS_RETURN)));
 			// }
 		}
 		i = i + 1.0f;
@@ -650,7 +645,7 @@ int VR_AGPP_Setup (float t, float c)
 	if (t == 96.0f)
 	{
 		// s = strcat(s, "vr_agrunt_preparry 1; vr_agrunt_windup_parry 0; tune vr_agrunt_preparry_interval 0.1\n");
-		s = QBUILTINI(qb::strcat, s, QSTR(73324, "vr_agrunt_preparry 1; vr_agrunt_windup_parry 0; tune vr_agru..."));
+		s = bi::strcat (Str (s), QSTRS(73324, "vr_agrunt_preparry 1; vr_agrunt_windup_parry 0; tune vr_agru...")).id ();
 		// s = strcat(s, sprintf("tune vr_agrunt_preparry_chance %g\n", c == 5 ? 0 : 1));
 		if (c == 5.0f)
 		{
@@ -660,28 +655,28 @@ int VR_AGPP_Setup (float t, float c)
 		{
 			ternary = 1.0f;
 		}
-		QBUILTIN(qb::sprintf, QSTR(73325, "tune vr_agrunt_preparry_chance %g\n"), ternary);
-		s = QBUILTINI(qb::strcat, s, F(OFS_RETURN));
+		bi::sprintf (QSTRS(73325, "tune vr_agrunt_preparry_chance %g\n"), ternary);
+		s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 		// if(c == 7)
 		if (c == 7.0f)
 		{
 			// "tune vr_agrunt_preparry_recover_min 0.2; tune vr_agrunt_preparry_recover_max 0.5\n");
-			s = QBUILTINI(qb::strcat, s, QSTR(73326, "tune vr_agrunt_preparry_delay_min 0.1; tune vr_agrunt_prepar..."));
+			s = bi::strcat (Str (s), QSTRS(73326, "tune vr_agrunt_preparry_delay_min 0.1; tune vr_agrunt_prepar...")).id ();
 			// return s;
 			return s;
 		}
 		// "tune vr_agrunt_preparry_recover_min 0.6; tune vr_agrunt_preparry_recover_max 0.6\n");
-		s = QBUILTINI(qb::strcat, s, QSTR(73327, "tune vr_agrunt_preparry_delay_min 0.2; tune vr_agrunt_prepar..."));
+		s = bi::strcat (Str (s), QSTRS(73327, "tune vr_agrunt_preparry_delay_min 0.2; tune vr_agrunt_prepar...")).id ();
 		// return s;
 		return s;
 	}
 	// s = strcat(s, "vr_agrunt_preparry 0; vr_agrunt_windup_parry 1; tune vr_agrunt_windup_read 0.08; tune vr_agrunt_windup_rearm 1\n");
-	s = QBUILTINI(qb::strcat, s, QSTR(73328, "vr_agrunt_preparry 0; vr_agrunt_windup_parry 1; tune vr_agru..."));
+	s = bi::strcat (Str (s), QSTRS(73328, "vr_agrunt_preparry 0; vr_agrunt_windup_parry 1; tune vr_agru...")).id ();
 	// if(c == 5)
 	if (c == 5.0f)
 	{
 		// "tune vr_agrunt_preparry_delay_min 0.1; tune vr_agrunt_preparry_delay_max 0.3\n");
-		return QBUILTINI(qb::strcat, s, QSTR(73329, "tune vr_agrunt_windup_chance 0.5; tune vr_agrunt_preparry_ch..."));
+		return bi::strcat (Str (s), QSTRS(73329, "tune vr_agrunt_windup_chance 0.5; tune vr_agrunt_preparry_ch...")).id ();
 	}
 	// s = strcat(s, sprintf("tune vr_agrunt_windup_chance %g\n", c == 4 ? 0 : 1));
 	if (c == 4.0f)
@@ -692,10 +687,10 @@ int VR_AGPP_Setup (float t, float c)
 	{
 		ternary_77503 = 1.0f;
 	}
-	QBUILTIN(qb::sprintf, QSTR(73330, "tune vr_agrunt_windup_chance %g\n"), ternary_77503);
-	s = QBUILTINI(qb::strcat, s, F(OFS_RETURN));
+	bi::sprintf (QSTRS(73330, "tune vr_agrunt_windup_chance %g\n"), ternary_77503);
+	s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 	// "tune vr_agrunt_windup_recover_min 0.6; tune vr_agrunt_windup_recover_max 0.6\n");
-	return QBUILTINI(qb::strcat, s, QSTR(73331, "tune vr_agrunt_windup_delay_min 0.15; tune vr_agrunt_windup_..."));
+	return bi::strcat (Str (s), QSTRS(73331, "tune vr_agrunt_windup_delay_min 0.15; tune vr_agrunt_windup_...")).id ();
 }
 
 // vr_armedgrunt_preparry_test.qc:177
@@ -863,7 +858,7 @@ void VR_AGPP_Note (float ok, int what)
 	{
 		ternary = QSTR(73348, "[x] ");
 	}
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73347, "  guard %g.%g: %s%s"), t1, G->vr_agpp_case, ternary, what)));
+	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73347, "  guard %g.%g: %s%s"), t1, G->vr_agpp_case, ternary, what).bits ()));
 	// };
 }
 
@@ -1037,7 +1032,7 @@ void VR_AGPP_Frame (float t)
 			// vr_agpp_case = 0;
 			G->vr_agpp_case = 0.0f;
 			// cvar_set("vr_agrunt_test", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 			// return;
 			return;
 		}
@@ -1046,7 +1041,7 @@ void VR_AGPP_Frame (float t)
 		// VR_AGPP_Hands(p, t == 98);
 		qc::VR_AGPP_Hands(p, float(t == 98.0f));
 		// localcmd(VR_AGPP_Setup(t, vr_agpp_case));
-		QBUILTIN(qb::localcmd, QF(qc::VR_AGPP_Setup(t, G->vr_agpp_case)));
+		bi::localcmd (Str (QI (QF(qc::VR_AGPP_Setup(t, G->vr_agpp_case)))));
 		// float wid = WID_SHOTGUN;
 		wid = 4.0f;
 		// if(t == 96 && vr_agpp_case == 6) { wid = WID_SWORD; }
@@ -1119,7 +1114,7 @@ void VR_AGPP_Frame (float t)
 				// VR_AGT_Check(sprintf("guard %s: timed out (takedamage %g, weapon %g, tuned %g)", VR_AGPP_Name(t, vr_agpp_case),
 				I(OFS_RETURN) = qc::VR_AGPP_Name(t, G->vr_agpp_case);
 				// g.takedamage, g.vr_ag_prop != world, tuned), FALSE);
-				F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73349, "guard %s: timed out (takedamage %g, weapon %g, tuned %g)"), F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world), tuned);
+				F(OFS_PARM0) = bi::sprintf (QSTRS(73349, "guard %s: timed out (takedamage %g, weapon %g, tuned %g)"), F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world), tuned).bits ();
 				F(OFS_PARM1) = G->cVR_OffHand;
 				QCPP_CALL(727952, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 3;
@@ -1211,7 +1206,7 @@ void VR_AGPP_Frame (float t)
 		if (G->time > G->vr_agpp_until)
 		{
 			// VR_AGPP_Note(FALSE, sprintf("timed out at its step %g (state %g)", vr_agpp_sub, g.vr_agg_state));
-			QBUILTIN(qb::sprintf, QSTR(73350, "timed out at its step %g (state %g)"), G->vr_agpp_sub, E(g_)->vr_agg_state);
+			bi::sprintf (QSTRS(73350, "timed out at its step %g (state %g)"), G->vr_agpp_sub, E(g_)->vr_agg_state);
 			qc::VR_AGPP_Note(G->cVR_OffHand, QI(F(OFS_RETURN)));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
@@ -1233,7 +1228,7 @@ void VR_AGPP_Frame (float t)
 		{
 			// VR_AGT_Check(sprintf("guard %s", VR_AGPP_Name(t, vr_agpp_case)), vr_agpp_ok);
 			I(OFS_RETURN) = qc::VR_AGPP_Name(t, G->vr_agpp_case);
-			F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73351, "guard %s"), F(OFS_RETURN));
+			F(OFS_PARM0) = bi::sprintf (QSTRS(73351, "guard %s"), F(OFS_RETURN)).bits ();
 			F(OFS_PARM1) = G->vr_agpp_ok;
 			QCPP_CALL(728043, 2, qct::VR_AGT_Check);
 		}
@@ -1275,7 +1270,7 @@ void VR_AGPP_Case95 (int g_, float c)
 		}
 		// VR_AGPP_Note(vr_agpp_raises == 0 && vr_agpp_t1 == 0, sprintf("guards %g", vr_agpp_raises));
 		t0 = (G->vr_agpp_raises == 0.0f) && (G->vr_agpp_t1 == 0.0f);
-		QBUILTIN(qb::sprintf, QSTR(73352, "guards %g"), G->vr_agpp_raises);
+		bi::sprintf (QSTRS(73352, "guards %g"), G->vr_agpp_raises);
 		qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 		// VR_AGPP_Note(c == 5 ? rolls >= 8 : rolls == 0, sprintf("rolls %g in 1 s", rolls));
 		if (c == 5.0f)
@@ -1286,7 +1281,7 @@ void VR_AGPP_Case95 (int g_, float c)
 		{
 			ternary = QI(rolls == 0.0f);
 		}
-		QBUILTIN(qb::sprintf, QSTR(73353, "rolls %g in 1 s"), rolls);
+		bi::sprintf (QSTRS(73353, "rolls %g in 1 s"), rolls);
 		qc::VR_AGPP_Note(QF(ternary), QI(F(OFS_RETURN)));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
@@ -1300,7 +1295,7 @@ void VR_AGPP_Case95 (int g_, float c)
 		if (G->vr_agpp_raises > 0.0f)
 		{
 			// VR_AGPP_Note(TRUE, sprintf("raised %.2f s in", vr_agpp_tR - vr_agpp_t0));
-			QBUILTIN(qb::sprintf, QSTR(73354, "raised %.2f s in"), G->vr_agpp_tR - G->vr_agpp_t0);
+			bi::sprintf (QSTRS(73354, "raised %.2f s in"), G->vr_agpp_tR - G->vr_agpp_t0);
 			qc::VR_AGPP_Note(G->TRUE_, QI(F(OFS_RETURN)));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
@@ -1342,7 +1337,7 @@ void VR_AGPP_Case95 (int g_, float c)
 				// VR_AGPP_Note(VR_AGPP_In(d, 0.1, 0.4), sprintf("delay %.3f", d));
 				F(OFS_RETURN) = qc::VR_AGPP_In(d, 0.100000001f, 0.400000006f);
 				t0 = F(OFS_RETURN);
-				QBUILTIN(qb::sprintf, QSTR(73356, "delay %.3f"), d);
+				bi::sprintf (QSTRS(73356, "delay %.3f"), d);
 				qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 			}
 			// if(g.vr_agg_state == 3 && vr_agpp_tD == time)
@@ -1353,7 +1348,7 @@ void VR_AGPP_Case95 (int g_, float c)
 				// VR_AGPP_Note(VR_AGPP_In(gd, 0.3, 0.6), sprintf("guard %.3f", gd));
 				F(OFS_RETURN) = qc::VR_AGPP_In(gd, 0.300000012f, 0.600000024f);
 				t0 = F(OFS_RETURN);
-				QBUILTIN(qb::sprintf, QSTR(73357, "guard %.3f"), gd);
+				bi::sprintf (QSTRS(73357, "guard %.3f"), gd);
 				qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 			}
 			// if(g.vr_agg_state <= 1 && vr_agpp_tE == time && vr_agpp_tD > 0)
@@ -1365,7 +1360,7 @@ void VR_AGPP_Case95 (int g_, float c)
 				// VR_AGPP_Note(VR_AGPP_In(rd, 0.2, 0.5), sprintf("recovery %.3f", rd));
 				F(OFS_RETURN) = qc::VR_AGPP_In(rd, 0.200000003f, 0.5f);
 				t0 = F(OFS_RETURN);
-				QBUILTIN(qb::sprintf, QSTR(73358, "recovery %.3f"), rd);
+				bi::sprintf (QSTRS(73358, "recovery %.3f"), rd);
 				qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 				// vr_agpp_sub = vr_agpp_sub + 1;
 				G->vr_agpp_sub = G->vr_agpp_sub + 1.0f;
@@ -1376,7 +1371,7 @@ void VR_AGPP_Case95 (int g_, float c)
 		// VR_AGPP_Note(vr_agpp_d_hi - vr_agpp_d_lo > VR_AGPP_FRAME * 1.5, sprintf("delays %.3f-%.3f (not all one)",
 		t0 = (G->vr_agpp_d_hi - G->vr_agpp_d_lo) > 0.020849999f;
 		// vr_agpp_d_lo, vr_agpp_d_hi));
-		QBUILTIN(qb::sprintf, QSTR(73359, "delays %.3f-%.3f (not all one)"), G->vr_agpp_d_lo, G->vr_agpp_d_hi);
+		bi::sprintf (QSTRS(73359, "delays %.3f-%.3f (not all one)"), G->vr_agpp_d_lo, G->vr_agpp_d_hi);
 		qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
@@ -1399,7 +1394,7 @@ void VR_AGPP_Case95 (int g_, float c)
 			// VR_AGPP_Note(VR_AGPP_In(dl, 0.2, 0.2), sprintf("raised %.3f s after the roll", dl));
 			F(OFS_RETURN) = qc::VR_AGPP_In(dl, 0.200000003f, 0.200000003f);
 			t0 = F(OFS_RETURN);
-			QBUILTIN(qb::sprintf, QSTR(73360, "raised %.3f s after the roll"), dl);
+			bi::sprintf (QSTRS(73360, "raised %.3f s after the roll"), dl);
 			qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 			// if(c == 1)
 			if (c == 1.0f)
@@ -1407,8 +1402,8 @@ void VR_AGPP_Case95 (int g_, float c)
 				// string lab = VR_AGG_Label(g);
 				lab = qc::VR_AGG_Label(g_);
 				// VR_AGPP_Note(substring(lab, 0, 8) == "preparry", sprintf("label '%s'", lab));
-				t0 = QCPP_SEQ(QBUILTINI(qb::substring, lab, 0.0f, 8.0f), QSTR(71959, "preparry"));
-				QBUILTIN(qb::sprintf, QSTR(73361, "label '%s'"), lab);
+				t0 = QCPP_SEQ(bi::substring (Str (lab), 0.0f, 8.0f).id (), QSTR(71959, "preparry"));
+				bi::sprintf (QSTRS(73361, "label '%s'"), lab);
 				qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 				// float n0 = vr_agpar_n;
 				n0 = G->vr_agpar_n;
@@ -1426,7 +1421,7 @@ void VR_AGPP_Case95 (int g_, float c)
 				{
 					ternary_77510 = QSTR(72801, "disarmed");
 				}
-				QBUILTIN(qb::sprintf, QSTR(73362, "a strike in it: parried %g, %s (%s)"), t1, ternary_77510, G->vr_ag_strike_why);
+				bi::sprintf (QSTRS(73362, "a strike in it: parried %g, %s (%s)"), t1, ternary_77510, G->vr_ag_strike_why);
 				qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 			}
 			// if(c == 3)
@@ -1452,7 +1447,7 @@ void VR_AGPP_Case95 (int g_, float c)
 				{
 					ternary_77513 = QSTR(72801, "disarmed");
 				}
-				QBUILTIN(qb::sprintf, QSTR(73363, "a punch in it: %g damage (parried %g), %s"), dmg, kept, ternary_77513);
+				bi::sprintf (QSTRS(73363, "a punch in it: %g damage (parried %g), %s"), dmg, kept, ternary_77513);
 				qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 			}
 			// vr_agpp_sub = 1;
@@ -1473,7 +1468,7 @@ void VR_AGPP_Case95 (int g_, float c)
 			// VR_AGPP_Note(VR_AGPP_In(gt, 0.8, 0.8), sprintf("guard %.3f s", gt));
 			F(OFS_RETURN) = qc::VR_AGPP_In(gt, 0.800000012f, 0.800000012f);
 			t0 = F(OFS_RETURN);
-			QBUILTIN(qb::sprintf, QSTR(73364, "guard %.3f s"), gt);
+			bi::sprintf (QSTRS(73364, "guard %.3f s"), gt);
 			qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 			// if(c == 1)
 			if (c == 1.0f)
@@ -1491,7 +1486,7 @@ void VR_AGPP_Case95 (int g_, float c)
 					ternary_77515 = QSTR(72801, "disarmed");
 					// vr_ag_strike_why));
 				}
-				QBUILTIN(qb::sprintf, QSTR(73365, "a strike in the recovery: %s (%s)"), ternary_77515, G->vr_ag_strike_why);
+				bi::sprintf (QSTRS(73365, "a strike in the recovery: %s (%s)"), ternary_77515, G->vr_ag_strike_why);
 				qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 				// vr_agt_step = 3;
 				G->vr_agt_step = 3.0f;
@@ -1516,7 +1511,7 @@ void VR_AGPP_Case95 (int g_, float c)
 				{
 					ternary_77518 = QSTR(72801, "disarmed");
 				}
-				QBUILTIN(qb::sprintf, QSTR(73366, "a punch in the recovery: %g damage, %s"), dmg2, ternary_77518);
+				bi::sprintf (QSTRS(73366, "a punch in the recovery: %g damage, %s"), dmg2, ternary_77518);
 				qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 				// vr_agt_step = 3;
 				G->vr_agt_step = 3.0f;
@@ -1525,7 +1520,7 @@ void VR_AGPP_Case95 (int g_, float c)
 			}
 			// VR_AGPP_Note(!VR_AGPar_Able(g, vr_agt_player), sprintf("can't parry: %s", vr_agpar_why));
 			t0 = !qc::VR_AGPar_Able(g_, G->vr_agt_player.ofs ());
-			QBUILTIN(qb::sprintf, QSTR(73367, "can't parry: %s"), G->vr_agpar_why);
+			bi::sprintf (QSTRS(73367, "can't parry: %s"), G->vr_agpar_why);
 			qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 			// vr_agpp_sub = 2;
 			G->vr_agpp_sub = 2.0f;
@@ -1541,13 +1536,13 @@ void VR_AGPP_Case95 (int g_, float c)
 		// VR_AGPP_Note(VR_AGPP_In(rt, 0.6, 0.6), sprintf("recovery %.3f s", rt));
 		F(OFS_RETURN) = qc::VR_AGPP_In(rt, 0.600000024f, 0.600000024f);
 		t0 = F(OFS_RETURN);
-		QBUILTIN(qb::sprintf, QSTR(73368, "recovery %.3f s"), rt);
+		bi::sprintf (QSTRS(73368, "recovery %.3f s"), rt);
 		qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 		// float again = vr_agpp_tR - vr_agpp_tE;
 		again = G->vr_agpp_tR - G->vr_agpp_tE;
 		// VR_AGPP_Note(again <= 0.1 + 0.2 + VR_AGPP_FRAME * 3, sprintf("raised again %.3f s after", again));
 		t0 = again <= 0.341700017f;
-		QBUILTIN(qb::sprintf, QSTR(73370, "raised again %.3f s after"), again);
+		bi::sprintf (QSTRS(73370, "raised again %.3f s after"), again);
 		qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
@@ -1590,7 +1585,7 @@ void VR_AGPP_Case96 (int g_, float c)
 		mx = t0 * sk;
 		// VR_AGPP_Note(lo >= mr - 0.0001 && hi <= mx + 0.0001, sprintf("axe delays %.3f-%.3f in %.3f-%.3f", lo, hi, mr, mx));
 		t0 = lo >= (mr - 9.99999975e-05f) && hi <= (mx + 9.99999975e-05f);
-		QBUILTIN(qb::sprintf, QSTR(73371, "axe delays %.3f-%.3f in %.3f-%.3f"), lo, hi, mr, mx);
+		bi::sprintf (QSTRS(73371, "axe delays %.3f-%.3f in %.3f-%.3f"), lo, hi, mr, mx);
 		qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 		// float gw = VR_AGPP_Rolls(g, WID_SHOTGUN, 2, 400);
 		gw = qc::VR_AGPP_Rolls(g_, 4.0f, 2.0f, 400.0f);
@@ -1605,15 +1600,15 @@ void VR_AGPP_Case96 (int g_, float c)
 		// VR_AGPP_Note(vr_agpp_d_lo >= mr - 0.0001 && vr_agpp_d_hi <= mx + 0.0001, sprintf("shotgun delays %.3f-%.3f in %.3f-%.3f",
 		t0 = G->vr_agpp_d_lo >= (mr - 9.99999975e-05f) && G->vr_agpp_d_hi <= (mx + 9.99999975e-05f);
 		// vr_agpp_d_lo, vr_agpp_d_hi, mr, mx));
-		QBUILTIN(qb::sprintf, QSTR(73372, "shotgun delays %.3f-%.3f in %.3f-%.3f"), G->vr_agpp_d_lo, G->vr_agpp_d_hi, mr, mx);
+		bi::sprintf (QSTRS(73372, "shotgun delays %.3f-%.3f in %.3f-%.3f"), G->vr_agpp_d_lo, G->vr_agpp_d_hi, mr, mx);
 		qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 		// VR_AGPP_Note(mw > gw + 0.1, sprintf("wind-up parried: axe %.2f, shotgun %.2f", mw, gw));
 		t0 = mw > (gw + 0.100000001f);
-		QBUILTIN(qb::sprintf, QSTR(73373, "wind-up parried: axe %.2f, shotgun %.2f"), mw, gw);
+		bi::sprintf (QSTRS(73373, "wind-up parried: axe %.2f, shotgun %.2f"), mw, gw);
 		qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 		// VR_AGPP_Note(md < gdl, sprintf("mean delay: axe %.3f s, shotgun %.3f s", md, gdl));
 		t0 = md < gdl;
-		QBUILTIN(qb::sprintf, QSTR(73374, "mean delay: axe %.3f s, shotgun %.3f s"), md, gdl);
+		bi::sprintf (QSTRS(73374, "mean delay: axe %.3f s, shotgun %.3f s"), md, gdl);
 		qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 		// float pm = VR_AGPP_Rolls(g, WID_AXE, 1, 400);
 		pm = qc::VR_AGPP_Rolls(g_, 2.0f, 1.0f, 400.0f);
@@ -1621,7 +1616,7 @@ void VR_AGPP_Case96 (int g_, float c)
 		pg = qc::VR_AGPP_Rolls(g_, 4.0f, 1.0f, 400.0f);
 		// VR_AGPP_Note(pm > pg + 0.1, sprintf("preventive: axe %.2f, shotgun %.2f", pm, pg));
 		t0 = pm > (pg + 0.100000001f);
-		QBUILTIN(qb::sprintf, QSTR(73375, "preventive: axe %.2f, shotgun %.2f"), pm, pg);
+		bi::sprintf (QSTRS(73375, "preventive: axe %.2f, shotgun %.2f"), pm, pg);
 		qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
@@ -1673,7 +1668,7 @@ void VR_AGPP_Case96 (int g_, float c)
 		}
 		// VR_AGPP_Note(vr_agpp_raises == 0, sprintf("guards %g", vr_agpp_raises));
 		t0 = G->vr_agpp_raises == 0.0f;
-		QBUILTIN(qb::sprintf, QSTR(73352, "guards %g"), G->vr_agpp_raises);
+		bi::sprintf (QSTRS(73352, "guards %g"), G->vr_agpp_raises);
 		qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 		// VR_AGPP_Note(c == 4 ? rolls == 1 : rolls == 0, sprintf("rolls %g in 1 s", rolls));
 		if (c == 4.0f)
@@ -1684,7 +1679,7 @@ void VR_AGPP_Case96 (int g_, float c)
 		{
 			ternary = QI(rolls == 0.0f);
 		}
-		QBUILTIN(qb::sprintf, QSTR(73353, "rolls %g in 1 s"), rolls);
+		bi::sprintf (QSTRS(73353, "rolls %g in 1 s"), rolls);
 		qc::VR_AGPP_Note(QF(ternary), QI(F(OFS_RETURN)));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
@@ -1698,7 +1693,7 @@ void VR_AGPP_Case96 (int g_, float c)
 		if (G->vr_agpp_raises > 0.0f)
 		{
 			// VR_AGPP_Note(TRUE, sprintf("raised %.3f s after the raise", vr_agpp_tR - vr_agpp_tRaise));
-			QBUILTIN(qb::sprintf, QSTR(73376, "raised %.3f s after the raise"), G->vr_agpp_tR - G->vr_agpp_tRaise);
+			bi::sprintf (QSTRS(73376, "raised %.3f s after the raise"), G->vr_agpp_tR - G->vr_agpp_tRaise);
 			qc::VR_AGPP_Note(G->TRUE_, QI(F(OFS_RETURN)));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
@@ -1709,7 +1704,7 @@ void VR_AGPP_Case96 (int g_, float c)
 		if (el > 1.0f)
 		{
 			// VR_AGPP_Note(FALSE, sprintf("no guard in 1 s (rolls %g)", rolls));
-			QBUILTIN(qb::sprintf, QSTR(73377, "no guard in 1 s (rolls %g)"), rolls);
+			bi::sprintf (QSTRS(73377, "no guard in 1 s (rolls %g)"), rolls);
 			qc::VR_AGPP_Note(G->cVR_OffHand, QI(F(OFS_RETURN)));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
@@ -1730,13 +1725,13 @@ void VR_AGPP_Case96 (int g_, float c)
 			// VR_AGPP_Note(VR_AGPP_In(dl, 0.08 + 0.15, 0.08 + 0.15 + VR_AGPP_FRAME), sprintf("raised %.3f s after the raise", dl));
 			F(OFS_RETURN) = qc::VR_AGPP_In(dl, 0.230000004f, 0.243900001f);
 			t0 = F(OFS_RETURN);
-			QBUILTIN(qb::sprintf, QSTR(73376, "raised %.3f s after the raise"), dl);
+			bi::sprintf (QSTRS(73376, "raised %.3f s after the raise"), dl);
 			qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 			// string lab = VR_AGG_Label(g);
 			lab = qc::VR_AGG_Label(g_);
 			// VR_AGPP_Note(substring(lab, 0, 6) == "windup", sprintf("label '%s'", lab));
-			t0 = QCPP_SEQ(QBUILTINI(qb::substring, lab, 0.0f, 6.0f), QSTR(61257, "windup"));
-			QBUILTIN(qb::sprintf, QSTR(73361, "label '%s'"), lab);
+			t0 = QCPP_SEQ(bi::substring (Str (lab), 0.0f, 6.0f).id (), QSTR(61257, "windup"));
+			bi::sprintf (QSTRS(73361, "label '%s'"), lab);
 			qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 		}
 		// if(vr_agpp_sub == 0 && g.vr_agg_state == 3 && vr_agpp_tD > 0)
@@ -1749,13 +1744,13 @@ void VR_AGPP_Case96 (int g_, float c)
 			// VR_AGPP_Note(VR_AGPP_In(gt, 0.5, 0.5), sprintf("guard %.3f s", gt));
 			F(OFS_RETURN) = qc::VR_AGPP_In(gt, 0.5f, 0.5f);
 			t0 = F(OFS_RETURN);
-			QBUILTIN(qb::sprintf, QSTR(73364, "guard %.3f s"), gt);
+			bi::sprintf (QSTRS(73364, "guard %.3f s"), gt);
 			qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 			// string lab2 = VR_AGG_Label(g);
 			lab2 = qc::VR_AGG_Label(g_);
 			// VR_AGPP_Note(substring(lab2, 0, 10) == "recovering", sprintf("label '%s'", lab2));
-			t0 = QCPP_SEQ(QBUILTINI(qb::substring, lab2, 0.0f, 10.0f), QSTR(73380, "recovering"));
-			QBUILTIN(qb::sprintf, QSTR(73361, "label '%s'"), lab2);
+			t0 = QCPP_SEQ(bi::substring (Str (lab2), 0.0f, 10.0f).id (), QSTR(73380, "recovering"));
+			bi::sprintf (QSTRS(73361, "label '%s'"), lab2);
 			qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 			// vr_agpp_sub = 1; // (lowered from the next frame)
 			G->vr_agpp_sub = 1.0f;
@@ -1785,7 +1780,7 @@ void VR_AGPP_Case96 (int g_, float c)
 				ternary_77521 = QSTR(72801, "disarmed");
 				// vr_ag_strike_why));
 			}
-			QBUILTIN(qb::sprintf, QSTR(73365, "a strike in the recovery: %s (%s)"), ternary_77521, G->vr_ag_strike_why);
+			bi::sprintf (QSTRS(73365, "a strike in the recovery: %s (%s)"), ternary_77521, G->vr_ag_strike_why);
 			qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
@@ -1799,7 +1794,7 @@ void VR_AGPP_Case96 (int g_, float c)
 	{
 		// VR_AGPP_Note(vr_agpp_raises == 1 && rolls == 1, sprintf("held 2 s: guards %g, rolls %g", vr_agpp_raises, rolls));
 		t0 = (G->vr_agpp_raises == 1.0f) && (rolls == 1.0f);
-		QBUILTIN(qb::sprintf, QSTR(73381, "held 2 s: guards %g, rolls %g"), G->vr_agpp_raises, rolls);
+		bi::sprintf (QSTRS(73381, "held 2 s: guards %g, rolls %g"), G->vr_agpp_raises, rolls);
 		qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 		// vr_agpp_sub = 1;
 		G->vr_agpp_sub = 1.0f;
@@ -1825,7 +1820,7 @@ void VR_AGPP_Case96 (int g_, float c)
 		if (G->vr_agpp_raises >= 2.0f)
 		{
 			// VR_AGPP_Note(TRUE, sprintf("raised again: %.3f s after", time - vr_agpp_tD));
-			QBUILTIN(qb::sprintf, QSTR(73382, "raised again: %.3f s after"), G->time - G->vr_agpp_tD);
+			bi::sprintf (QSTRS(73382, "raised again: %.3f s after"), G->time - G->vr_agpp_tD);
 			qc::VR_AGPP_Note(G->TRUE_, QI(F(OFS_RETURN)));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;

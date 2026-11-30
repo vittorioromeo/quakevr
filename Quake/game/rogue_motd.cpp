@@ -17,7 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -28,6 +27,7 @@ constexpr int SetMOTD = 7704;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -47,7 +47,7 @@ void MOTD_ ()
 		if ((G->teamplay > 3.0f) && (G->teamplay < 7.0f))
 		{
 			// tp = ftos(teamplay);
-			tp = QBUILTINI(qb::ftos, G->teamplay);
+			tp = bi::ftos (G->teamplay).id ();
 			// stuffcmd(self, "teamplay ");
 			qc::stuffcmd(G->self.ofs (), QSTR(62418, "teamplay "));
 			// stuffcmd(self, tp);

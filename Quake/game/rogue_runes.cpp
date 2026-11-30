@@ -22,14 +22,6 @@ constexpr int velocity_y = 17;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int find = 17;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -54,6 +46,7 @@ constexpr int RunePrecache = 8013;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -122,7 +115,7 @@ void RuneTouch ()
 		qc::centerprint(G->other.ofs (), QSTR(62648, "Edler Magic\n\nRegeneration"));
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -134,7 +127,7 @@ int RuneSpawnPoint ()
 	// "info_player_deathmatch");
 s389329:
 	frame.loop ();
-	G->rune_spawn_spot = Ent (QBUILTINI(qb::find, G->rune_spawn_spot, fld::classname, QSTR(56544, "info_player_deathmatch")));
+	G->rune_spawn_spot = Ent (bi::find (G->rune_spawn_spot, fld::classname, QSTRS(56544, "info_player_deathmatch")).ofs ());
 	// if(rune_spawn_spot != world)
 	if (!(G->rune_spawn_spot != G->world)) goto s389329;
 	// return rune_spawn_spot;
@@ -151,7 +144,7 @@ void RuneRespawn ()
 	// spot = RuneSpawnPoint();
 	spot = qc::RuneSpawnPoint();
 	// setorigin(self, spot.origin);
-	QBUILTIN(qb::setorigin, G->self, E(spot)->origin);
+	bi::setorigin (G->self, E(spot)->origin);
 	// self.velocity_z = 300;
 	QSETF(G->self, fld::velocity_z, 389344, 300.0f);
 	// self.velocity_x = -300 + (random() * 600);
@@ -179,9 +172,9 @@ void SpawnRune (float r, int spot)
 		spot = qc::RuneSpawnPoint();
 	}
 	// item = spawn();
-	item = QBUILTINI(qb::spawn);
+	item = bi::spawn ().ofs ();
 	// setorigin(item, spot.origin);
-	QBUILTIN(qb::setorigin, item, E(spot)->origin);
+	bi::setorigin (Ent (item), E(spot)->origin);
 	// item.rune = r;
 	Ent (item).set (&qfields::rune, r);
 	// item.velocity_z = 300;
@@ -202,28 +195,28 @@ void SpawnRune (float r, int spot)
 	if ((float)((int)r & (int)G->TRUE_) != 0.0f)
 	{
 		// setmodel(item, "progs/end1.mdl");
-		QBUILTIN(qb::setmodel, item, QSTR(53990, "progs/end1.mdl"));
+		bi::setmodel (Ent (item), QSTRS(53990, "progs/end1.mdl"));
 		// else if(r & ITEM_RUNE2)
 	}
 	else if ((float)((int)r & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setmodel(item, "progs/end2.mdl");
-		QBUILTIN(qb::setmodel, item, QSTR(53991, "progs/end2.mdl"));
+		bi::setmodel (Ent (item), QSTRS(53991, "progs/end2.mdl"));
 		// else if(r & ITEM_RUNE3)
 	}
 	else if ((float)((int)r & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// setmodel(item, "progs/end3.mdl");
-		QBUILTIN(qb::setmodel, item, QSTR(53992, "progs/end3.mdl"));
+		bi::setmodel (Ent (item), QSTRS(53992, "progs/end3.mdl"));
 		// else if(r & ITEM_RUNE4)
 	}
 	else if ((float)((int)r & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// setmodel(item, "progs/end4.mdl");
-		QBUILTIN(qb::setmodel, item, QSTR(53993, "progs/end4.mdl"));
+		bi::setmodel (Ent (item), QSTRS(53993, "progs/end4.mdl"));
 	}
 	// setsize(item, '-16 -16 0', '16 16 56');
-	QBUILTIN(qb::setsize, item, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (Ent (item), glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// item.touch = RuneTouch;
 	Ent (item).set (&qfields::touch, G->RuneTouch);
 	// item.nextthink = time + 120;    // remove after 2 minutes
@@ -317,7 +310,7 @@ void SpawnRunes ()
 	// runespawn = 1;
 	G->runespawn = 1.0f;
 	// spawner = spawn();
-	spawner = QBUILTINI(qb::spawn);
+	spawner = bi::spawn ().ofs ();
 	// spawner.think = DoSpawnRunes;
 	Ent (spawner).set (&qfields::think, G->DoSpawnRunes);
 	// spawner.nextthink = time + 0.1;
@@ -528,21 +521,21 @@ void RunePrecache ()
 		if ((float)((int)qbi::cvar_hget(G->cvarh_gamecfg) & (int)G->TRUE_) != 0.0f)
 		{
 			// precache_model("progs/end1.mdl");
-			QBUILTIN(qb::precache_model, QSTR(53990, "progs/end1.mdl"));
+			bi::precache_model (QSTRS(53990, "progs/end1.mdl"));
 			// precache_model("progs/end2.mdl");
-			QBUILTIN(qb::precache_model, QSTR(53991, "progs/end2.mdl"));
+			bi::precache_model (QSTRS(53991, "progs/end2.mdl"));
 			// precache_model("progs/end3.mdl");
-			QBUILTIN(qb::precache_model, QSTR(53992, "progs/end3.mdl"));
+			bi::precache_model (QSTRS(53992, "progs/end3.mdl"));
 			// precache_model("progs/end4.mdl");
-			QBUILTIN(qb::precache_model, QSTR(53993, "progs/end4.mdl"));
+			bi::precache_model (QSTRS(53993, "progs/end4.mdl"));
 			// precache_sound("runes/end1.wav");
-			QBUILTIN(qb::precache_sound, QSTR(62325, "runes/end1.wav"));
+			bi::precache_sound (QSTRS(62325, "runes/end1.wav"));
 			// precache_sound("runes/end2.wav");
-			QBUILTIN(qb::precache_sound, QSTR(62649, "runes/end2.wav"));
+			bi::precache_sound (QSTRS(62649, "runes/end2.wav"));
 			// precache_sound("runes/end3.wav");
-			QBUILTIN(qb::precache_sound, QSTR(62650, "runes/end3.wav"));
+			bi::precache_sound (QSTRS(62650, "runes/end3.wav"));
 			// precache_sound("runes/end4.wav");
-			QBUILTIN(qb::precache_sound, QSTR(62651, "runes/end4.wav"));
+			bi::precache_sound (QSTRS(62651, "runes/end4.wav"));
 		}
 		// };
 	}

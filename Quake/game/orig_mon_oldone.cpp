@@ -23,17 +23,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int lightstyle = 31;
-constexpr int find = 17;
-constexpr int error = 9;
-constexpr int remove = 14;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int WriteVec3 = 273;
-constexpr int setmodel = 4;
-constexpr int precache_model2 = 51;
-constexpr int precache_sound2 = 52;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -113,6 +102,7 @@ constexpr int monster_oldone = 5825;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -708,7 +698,7 @@ void old_thrash15 ()
 	const Ent self = game::self ();
 	// void() old_thrash15       =[      $shake15, old_thrash16      ] {lightstyle(0, "m");
 	QCPP_STATE(60.0f, G->old_thrash16);
-	QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
+	bi::lightstyle (0.0f, QSTRS(55419, "m"));
 	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	// if(self.cnt != 3)
@@ -795,29 +785,29 @@ void finale_1 ()
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// pos = find(world, classname, "info_intermission");
-	pos = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56502, "info_intermission"));
+	pos = bi::find (G->world, fld::classname, QSTRS(56502, "info_intermission")).ofs ();
 	// if(!pos)
 	if (!pos)
 	{
 		// error ("no info_intermission");
-		QBUILTIN(qb::error, QSTR(62002, "no info_intermission"));
+		bi::error (QSTRS(62002, "no info_intermission"));
 	}
 	// pl = find(world, classname, "misc_teleporttrain");
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62003, "misc_teleporttrain"));
+	pl = bi::find (G->world, fld::classname, QSTRS(62003, "misc_teleporttrain")).ofs ();
 	// if(!pl)
 	if (!pl)
 	{
 		// error ("no teleporttrain");
-		QBUILTIN(qb::error, QSTR(62004, "no teleporttrain"));
+		bi::error (QSTRS(62004, "no teleporttrain"));
 	}
 	// remove(pl);
-	QBUILTIN(qb::remove, pl);
+	bi::remove (Ent (pl));
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "");
 	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53425, ""));
 	// pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(pl != world)
 	for (;;)
 	{
@@ -844,13 +834,13 @@ void finale_1 ()
 		// pl.modelindex = 0;
 		Ent (pl).set (&qfields::modelindex, 0.0f);
 		// setorigin(pl, pos.origin);
-		QBUILTIN(qb::setorigin, pl, E(pos)->origin);
+		bi::setorigin (Ent (pl), E(pos)->origin);
 		// pl = VR_NextPlayer(pl);
-		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53483, "player"));
+		pl = bi::find (Ent (pl), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// timer = spawn();
-	timer = QBUILTINI(qb::spawn);
+	timer = bi::spawn ().ofs ();
 	// timer.nextthink = time + 1;
 	Ent (timer).set (&qfields::nextthink, G->time + 1.0f);
 	// timer.think = finale_2;
@@ -872,7 +862,7 @@ void finale_2 ()
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
 	qc::WriteByte(G->cVR_OffHand, G->IID_WETSUIT_);
 	// WriteVec3(MSG_BROADCAST, o);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, o);
+	bi::WriteVec3 (G->cVR_OffHand, o);
 	// sound(shub, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
 	qc::sound(G->shub.ofs (), G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
 	// self.nextthink = time + 2;
@@ -892,7 +882,7 @@ void finale_3 ()
 	// sound(shub, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);
 	qc::sound(G->shub.ofs (), G->VR_ATT_DAGGER_, QSTR(62008, "boss2/death.wav"), 1.0f, G->TRUE_);
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
-	QBUILTIN(qb::lightstyle, 0.0f, QSTR(62009, "abcdefghijklmlkjihgfedcb"));
+	bi::lightstyle (0.0f, QSTRS(62009, "abcdefghijklmlkjihgfedcb"));
 	// };
 }
 
@@ -973,19 +963,19 @@ void finale_4 ()
 	// WriteString (MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have
 	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(62012, "Congratulations and well done! You have\nbeaten the hideous S..."));
 	// n = spawn();
-	n = QBUILTINI(qb::spawn);
+	n = bi::spawn ().ofs ();
 	// setmodel(n, "progs/player.mdl");
-	QBUILTIN(qb::setmodel, n, QSTR(55482, "progs/player.mdl"));
+	bi::setmodel (Ent (n), QSTRS(55482, "progs/player.mdl"));
 	// oldo = oldo - '32 264 0';
 	oldo = oldo - glm::vec3(32.0f, 264.0f, 0.0f);
 	// setorigin(n, oldo);
-	QBUILTIN(qb::setorigin, n, oldo);
+	bi::setorigin (Ent (n), oldo);
 	// n.angles = '0 290 0';
 	Ent (n).set (&qfields::angles, glm::vec3(0.0f, 290.0f, 0.0f));
 	// n.frame = 1;
 	Ent (n).set (&qfields::frame, 1.0f);
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
 	// WriteByte(MSG_ALL, 3);
@@ -993,7 +983,7 @@ void finale_4 ()
 	// WriteByte(MSG_ALL, 3);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
 	// lightstyle(0, "m");
-	QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
+	bi::lightstyle (0.0f, QSTRS(55419, "m"));
 	// };
 }
 
@@ -1026,28 +1016,28 @@ void monster_oldone ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model2("progs/oldone.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(62020, "progs/oldone.mdl"));
+	bi::precache_model2 (QSTRS(62020, "progs/oldone.mdl"));
 	// precache_sound2("boss2/death.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(62008, "boss2/death.wav"));
+	bi::precache_sound2 (QSTRS(62008, "boss2/death.wav"));
 	// precache_sound2("boss2/idle.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(62021, "boss2/idle.wav"));
+	bi::precache_sound2 (QSTRS(62021, "boss2/idle.wav"));
 	// precache_sound2("boss2/sight.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53662, "boss2/sight.wav"));
+	bi::precache_sound2 (QSTRS(53662, "boss2/sight.wav"));
 	// precache_sound2("boss2/pop2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(62010, "boss2/pop2.wav"));
+	bi::precache_sound2 (QSTRS(62010, "boss2/pop2.wav"));
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/oldone.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62020, "progs/oldone.mdl"));
+	bi::setmodel (G->self, QSTRS(62020, "progs/oldone.mdl"));
 	// setsize(self, '-160 -128 -24', '160 128 256');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-160.0f, -128.0f, -24.0f), glm::vec3(160.0f, 128.0f, 256.0f));
+	bi::setsize (G->self, glm::vec3(-160.0f, -128.0f, -24.0f), glm::vec3(160.0f, 128.0f, 256.0f));
 	// self.health = 40000;        // kill by telefrag
 	self.set (&qfields::health, 40000.0f);
 	// self.think = old_idle1;

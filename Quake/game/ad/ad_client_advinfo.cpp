@@ -69,17 +69,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int sprintf = 65;
-constexpr int ftos = 23;
-constexpr int spawn = 13;
-constexpr int nextent = 41;
-constexpr int vtos = 24;
-constexpr int find = 17;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int ad_centerprint_msg3 = 9666;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -103,6 +92,8 @@ constexpr int ad_display_secretlocs = 10472;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -178,7 +169,7 @@ void ArraySet_ad_nailqty (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -252,7 +243,7 @@ void ArraySet_ad_shellqty (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -326,7 +317,7 @@ void ArraySet_ad_cellqty (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -400,7 +391,7 @@ void ArraySet_ad_rockqty (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -711,7 +702,7 @@ void ArraySet_ad_asmonent (float indexs___, int value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -1022,7 +1013,7 @@ void ArraySet_ad_asmonqty (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -1333,7 +1324,7 @@ void ArraySet_ad_asmonhp (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -1591,7 +1582,7 @@ void ArrayGet_ad_asmonent (float __indexg)
 			QCPP_RETURNG(l_ad_asmonent + 49); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
 	QCPP_RETURNG(l_ad_asmonent + 49); return;
 }
 
@@ -1849,7 +1840,7 @@ void ArrayGet_ad_asmonhp (float __indexg)
 			QCPP_RETURNG(l_ad_asmonhp + 49); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
 	QCPP_RETURNG(l_ad_asmonhp + 49); return;
 }
 
@@ -2107,7 +2098,7 @@ void ArrayGet_ad_asmonqty (float __indexg)
 			QCPP_RETURNG(l_ad_asmonqty + 49); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
 	QCPP_RETURNG(l_ad_asmonqty + 49); return;
 }
 
@@ -2418,7 +2409,7 @@ void ArraySet_ad_asmonqty_24977 (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -2729,7 +2720,7 @@ void ArraySet_ad_asmonent_24978 (float indexs___, int value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -3040,7 +3031,7 @@ void ArraySet_ad_asmonqty_24979 (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -3351,7 +3342,7 @@ void ArraySet_ad_asmonhp_24980 (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -3609,7 +3600,7 @@ void ArrayGet_ad_asmonent_24981 (float __indexg)
 			QCPP_RETURNG(l_ad_asmonent + 49); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
 	QCPP_RETURNG(l_ad_asmonent + 49); return;
 }
 
@@ -3920,7 +3911,7 @@ void ArraySet_ad_asmonhp_24982 (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -4178,7 +4169,7 @@ void ArrayGet_ad_asmonqty_24983 (float __indexg)
 			QCPP_RETURNG(l_ad_asmonqty + 49); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
 	QCPP_RETURNG(l_ad_asmonqty + 49); return;
 }
 
@@ -4436,7 +4427,7 @@ void ArrayGet_ad_asmonhp_24984 (float __indexg)
 			QCPP_RETURNG(l_ad_asmonhp + 49); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
 	QCPP_RETURNG(l_ad_asmonhp + 49); return;
 }
 
@@ -4694,7 +4685,7 @@ void ArrayGet_ad_asmonqty_24985 (float __indexg)
 			QCPP_RETURNG(l_ad_asmonqty + 49); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 50.0f));
 	QCPP_RETURNG(l_ad_asmonqty + 49); return;
 }
 
@@ -4750,7 +4741,7 @@ void ad_zerofill_number (int ad_targ, float ad_ammoqty, int ad_zero10, int ad_ze
 		qc::sprint(ad_targ, ad_zero10);
 	}
 	// sprint(ad_targ, ftos(ad_ammoqty));
-	QBUILTIN(qb::ftos, ad_ammoqty);
+	bi::ftos (ad_ammoqty);
 	qc::sprint(ad_targ, QI(F(OFS_RETURN)));
 	// };
 }
@@ -4779,7 +4770,7 @@ void ad_display_ammostats ()
 	// if (!ad_ammocontrol) ad_ammocontrol = spawn();
 	if (!G->ad_ammocontrol)
 	{
-		G->ad_ammocontrol = Ent (QBUILTINI(qb::spawn));
+		G->ad_ammocontrol = Ent (bi::spawn ().ofs ());
 	}
 	// if (ad_ammocontrol.state == ad_AC_PHASE0) {
 	if (E(G->ad_ammocontrol)->state == G->cVR_OffHand)
@@ -4878,7 +4869,7 @@ void ad_ammostats_phase1 ()
 	// sprint(self.owner, "\bNo Type Ammo Weapon Name\b\n");
 	qc::sprint(QI(self->owner.bits ()), QSTR(67929, "........................\n"));
 	// ad_entlist = nextent(world);
-	ad_entlist = QBUILTINI(qb::nextent, G->world);
+	ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
 	for (;;)
 	{
@@ -5075,7 +5066,7 @@ void ad_ammostats_phase1 ()
 			}
 			// ad_entlist = nextent(ad_entlist);
 		}
-		ad_entlist = QBUILTINI(qb::nextent, ad_entlist);
+		ad_entlist = bi::nextent (Ent (ad_entlist)).ofs ();
 	}
 	// }
 	// if (ad_as_wpnqty == 0) sprint(self.owner, "NO weapon pickups found!\n");
@@ -5088,11 +5079,11 @@ void ad_ammostats_phase1 ()
 	{
 		// sprint(self.owner, " * Found ("); sprint(self.owner, ftos(ad_as_wpnqty));
 		qc::sprint(QI(self->owner.bits ()), QSTR(67937, " * Found ("));
-		QBUILTIN(qb::ftos, G->ad_as_wpnqty);
+		bi::ftos (G->ad_as_wpnqty);
 		qc::sprint(QI(self->owner.bits ()), QI(F(OFS_RETURN)));
 		// sprint(self.owner, ") showing ("); sprint(self.owner, ftos(ad_MAX_WPNDISP));
 		qc::sprint(QI(self->owner.bits ()), QSTR(67938, ") showing ("));
-		QBUILTIN(qb::ftos, G->IID_ROCKETS_);
+		bi::ftos (G->IID_ROCKETS_);
 		qc::sprint(QI(self->owner.bits ()), QI(F(OFS_RETURN)));
 		// sprint(self.owner, ") only!\n");
 		qc::sprint(QI(self->owner.bits ()), QSTR(67939, ") only!\n"));
@@ -5128,7 +5119,7 @@ void ad_ammostats_phase2 ()
 	// sprint(self.owner, "\b No Type  Qty L X R Ammo Name\b\n");
 	qc::sprint(QI(self->owner.bits ()), QSTR(67941, ".............................\n"));
 	// ad_entlist = nextent(world);
-	ad_entlist = QBUILTINI(qb::nextent, G->world);
+	ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
 	for (;;)
 	{
@@ -5515,7 +5506,7 @@ void ad_ammostats_phase2 ()
 				}
 			}
 		}
-		ad_entlist = QBUILTINI(qb::nextent, ad_entlist);
+		ad_entlist = bi::nextent (Ent (ad_entlist)).ofs ();
 	}
 	// }
 	// if (ad_as_ammoqty == 0) {
@@ -5537,11 +5528,11 @@ void ad_ammostats_phase2 ()
 	{
 		// sprint(self.owner, " * Found ("); sprint(self.owner, ftos(ad_as_ammoqty));
 		qc::sprint(QI(self->owner.bits ()), QSTR(67937, " * Found ("));
-		QBUILTIN(qb::ftos, G->ad_as_ammoqty);
+		bi::ftos (G->ad_as_ammoqty);
 		qc::sprint(QI(self->owner.bits ()), QI(F(OFS_RETURN)));
 		// sprint(self.owner, ") showing ("); sprint(self.owner, ftos(ad_MAX_AMMODISP));
 		qc::sprint(QI(self->owner.bits ()), QSTR(67938, ") showing ("));
-		QBUILTIN(qb::ftos, G->GH_HOLD_SPEED_);
+		bi::ftos (G->GH_HOLD_SPEED_);
 		qc::sprint(QI(self->owner.bits ()), QI(F(OFS_RETURN)));
 		// sprint(self.owner, ") only\n");
 		qc::sprint(QI(self->owner.bits ()), QSTR(67949, ") only\n"));
@@ -5655,7 +5646,7 @@ void ad_ammostats_phase3 ()
 	G->ad_as_mondelay = 0.0f;
 	G->ad_as_monzombie = 0.0f;
 	// ad_entlist = nextent(world);
-	ad_entlist = QBUILTINI(qb::nextent, G->world);
+	ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
 	for (;;)
 	{
@@ -5756,7 +5747,7 @@ void ad_ammostats_phase3 ()
 				}
 			}
 		}
-		ad_entlist = QBUILTINI(qb::nextent, ad_entlist);
+		ad_entlist = bi::nextent (Ent (ad_entlist)).ofs ();
 	}
 	// }
 	// if (ad_as_monqty == 0) {
@@ -5814,7 +5805,7 @@ void ad_ammostats_phase4 ()
 	G->ad_as_backarmsec = 0.0f;
 	G->ad_as_backarmqty = 0.0f;
 	// ad_entlist = nextent(world);
-	ad_entlist = QBUILTINI(qb::nextent, G->world);
+	ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
 	for (;;)
 	{
@@ -5931,7 +5922,7 @@ void ad_ammostats_phase4 ()
 				// ad_entlist = nextent(ad_entlist);
 			}
 		}
-		ad_entlist = QBUILTINI(qb::nextent, ad_entlist);
+		ad_entlist = bi::nextent (Ent (ad_entlist)).ofs ();
 	}
 	// }
 	// ad_as_hpsec = (ad_as_hp15qty*ad_HEAL_ROT) + (ad_as_hp25qty*ad_HEAL_NORM);
@@ -6302,7 +6293,7 @@ void ad_ammostats_phase5 ()
 	qc::sprint(QI(self->owner.bits ()), QSTR(67950, "======================================\n"));
 	// sprint(self.owner, "\bSkill (\b"); sprint(self.owner, ftos(ad_skill));
 	qc::sprint(QI(self->owner.bits ()), QSTR(67977, "......."));
-	QBUILTIN(qb::ftos, G->ad_skill);
+	bi::ftos (G->ad_skill);
 	qc::sprint(QI(self->owner.bits ()), QI(F(OFS_RETURN)));
 	// sprint(self.owner, "\b)    HPvMo  MonHP   Ammo Ratio\b\n");
 	qc::sprint(QI(self->owner.bits ()), QSTR(67978, "..............................\n"));
@@ -6511,7 +6502,7 @@ void ad_display_monsleft ()
 	// sprint(self, " No   HP D Classname + XYZ location\n");
 	qc::sprint(G->self.ofs (), QSTR(67984, " No   HP D Classname + XYZ location\n"));
 	// ad_entlist = nextent(world);
-	ad_entlist = QBUILTINI(qb::nextent, G->world);
+	ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
 	for (;;)
 	{
@@ -6553,7 +6544,7 @@ void ad_display_monsleft ()
 					qc::sprint(G->self.ofs (), QI(E(ad_entlist)->classname.bits ()));
 					qc::sprint(G->self.ofs (), QSTR(53739, " "));
 					// sprint(self, vtos(ad_entlist.origin)); sprint(self, "\n");
-					QBUILTIN(qb::vtos, E(ad_entlist)->origin);
+					bi::vtos (E(ad_entlist)->origin);
 					qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 					qc::sprint(G->self.ofs (), QSTR(53510, "\n"));
 				}
@@ -6563,7 +6554,7 @@ void ad_display_monsleft ()
 					// sprint(self, " * Can only list ");
 					qc::sprint(G->self.ofs (), QSTR(67986, " * Can only list "));
 					// sprint(self, ftos(ad_MAX_MONCOUNT));
-					QBUILTIN(qb::ftos, G->GH_HOLD_SPEED_);
+					bi::ftos (G->GH_HOLD_SPEED_);
 					qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 					// sprint(self, "monsters!\n");
 					qc::sprint(G->self.ofs (), QSTR(67987, "monsters!\n"));
@@ -6576,28 +6567,28 @@ void ad_display_monsleft ()
 				// ad_entlist = nextent(ad_entlist);
 			}
 		}
-		ad_entlist = QBUILTINI(qb::nextent, ad_entlist);
+		ad_entlist = bi::nextent (Ent (ad_entlist)).ofs ();
 	}
 	// }
 	// sprint(self, "--------------------------------------\n");
 	qc::sprint(G->self.ofs (), QSTR(67122, "--------------------------------------\n"));
 	// sprint(self, "Monster Total ("); sprint(self, ftos(ad_montotal));
 	qc::sprint(G->self.ofs (), QSTR(67988, "Monster Total ("));
-	QBUILTIN(qb::ftos, ad_montotal);
+	bi::ftos (ad_montotal);
 	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	// sprint(self, ") Alive ("); sprint(self, ftos(ad_monalive));
 	qc::sprint(G->self.ofs (), QSTR(67989, ") Alive ("));
-	QBUILTIN(qb::ftos, ad_monalive);
+	bi::ftos (ad_monalive);
 	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	// sprint(self, ") Dead ("); sprint(self, ftos(ad_mondead));
 	qc::sprint(G->self.ofs (), QSTR(67990, ") Dead ("));
-	QBUILTIN(qb::ftos, ad_mondead);
+	bi::ftos (ad_mondead);
 	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	// sprint(self, ")\n");
 	qc::sprint(G->self.ofs (), QSTR(62831, ")\n"));
 	// sprint(self, "Player location "); sprint(self, vtos(self.origin));
 	qc::sprint(G->self.ofs (), QSTR(67991, "Player location "));
-	QBUILTIN(qb::vtos, self->origin);
+	bi::vtos (self->origin);
 	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	// sprint(self, "\n\n");
 	qc::sprint(G->self.ofs (), QSTR(55727, "\n\n"));
@@ -7136,7 +7127,7 @@ void ad_display_secrets ()
 		// sprint(self, "[Impulse ");
 		qc::sprint(G->self.ofs (), QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		QBUILTIN(qb::ftos, self->impulse);
+		bi::ftos (self->impulse);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self, "] cannot work, \bSecret Cam\b active!\n");
 		qc::sprint(G->self.ofs (), QSTR(68011, "] cannot work, .......... active!\n"));
@@ -7148,7 +7139,7 @@ void ad_display_secrets ()
 	// if (!ad_secloc_cam) ad_secloc_cam = spawn();
 	if (!G->ad_secloc_cam)
 	{
-		G->ad_secloc_cam = Ent (QBUILTINI(qb::spawn));
+		G->ad_secloc_cam = Ent (bi::spawn ().ofs ());
 	}
 	// ad_secloc_cam.count = 0;
 	Ent (G->ad_secloc_cam).set (&qfields::count, 0.0f);
@@ -7157,7 +7148,7 @@ void ad_display_secrets ()
 	// sprint(self, "List of secret locations:\n\n");
 	qc::sprint(G->self.ofs (), QSTR(68013, "List of secret locations:\n\n"));
 	// ad_secloc_cam.enemy = find(world, classname, "trigger_secret");
-	QBUILTIN(qb::find, G->world, fld::classname, QSTR(55125, "trigger_secret"));
+	bi::find (G->world, fld::classname, QSTRS(55125, "trigger_secret"));
 	Ent (G->ad_secloc_cam).set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// if (!ad_secloc_cam.enemy) { sprint(self, "No secrets found!\n"); return; }
 	if (!E(G->ad_secloc_cam)->enemy)
@@ -7182,12 +7173,12 @@ void ad_display_secrets ()
 			qc::sprint(G->self.ofs (), QSTR(53525, "0"));
 		}
 		// sprint(self, ftos(ad_secloc_cam.enemy.cnt));
-		QBUILTIN(qb::ftos, E(E(G->ad_secloc_cam)->enemy)->cnt);
+		bi::ftos (E(E(G->ad_secloc_cam)->enemy)->cnt);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// sprint(self, ") = ");
 		qc::sprint(G->self.ofs (), QSTR(68016, ") = "));
 		// sprint(self, vtos(ad_secloc_cam.enemy.oldorigin));
-		QBUILTIN(qb::vtos, E(E(G->ad_secloc_cam)->enemy)->oldorigin);
+		bi::vtos (E(E(G->ad_secloc_cam)->enemy)->oldorigin);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 		// if (ad_CheckZeroVector(ad_secloc_cam.enemy.oldorigin)) sprint(self, " [Err]");
 		t0 = qc::ad_CheckZeroVector(E(E(G->ad_secloc_cam)->enemy)->oldorigin) != 0.0f;
@@ -7208,7 +7199,7 @@ void ad_display_secrets ()
 		// sprint(self, "\n");
 		qc::sprint(G->self.ofs (), QSTR(53510, "\n"));
 		// ad_secloc_cam.enemy = find(ad_secloc_cam.enemy, classname, "trigger_secret");
-		QBUILTIN(qb::find, E(G->ad_secloc_cam)->enemy.bits (), fld::classname, QSTR(55125, "trigger_secret"));
+		bi::find (E(G->ad_secloc_cam)->enemy, fld::classname, QSTRS(55125, "trigger_secret"));
 		Ent (G->ad_secloc_cam).set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// }
@@ -7217,7 +7208,7 @@ void ad_display_secrets ()
 	// sprint(self, "Total secrets found (");
 	qc::sprint(G->self.ofs (), QSTR(68020, "Total secrets found ("));
 	// sprint(self, ftos(ad_secloc_cam.count));
-	QBUILTIN(qb::ftos, E(G->ad_secloc_cam)->count);
+	bi::ftos (E(G->ad_secloc_cam)->count);
 	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	// sprint(self, ")\n\n");
 	qc::sprint(G->self.ofs (), QSTR(66973, ")\n\n"));
@@ -7231,11 +7222,11 @@ void ad_FinishSecretCamera ()
 	const FnFrame frame (fnum::ad_FinishSecretCamera);
 	const Ent self = game::self ();
 	// setmodel (self, ad_MODEL_PLAYER);
-	QBUILTIN(qb::setmodel, G->self, G->ad_MODEL_PLAYER);
+	bi::setmodel (G->self, Str (G->ad_MODEL_PLAYER));
 	// ad_modelindex_player = self.modelindex;
 	G->ad_modelindex_player = self->modelindex;
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_WALK;
@@ -7248,7 +7239,7 @@ void ad_FinishSecretCamera ()
 	// self.flags = ad_secloc_cam.flags;
 	self.set (&qfields::flags, E(G->ad_secloc_cam)->flags);
 	// setorigin(self, ad_secloc_cam.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->ad_secloc_cam)->origin);
+	bi::setorigin (G->self, E(G->ad_secloc_cam)->origin);
 	// self.view_ofs = ad_secloc_cam.view_ofs;
 	self.set (&qfields::view_ofs, E(G->ad_secloc_cam)->view_ofs);
 	// self.angles = ad_secloc_cam.angles;
@@ -7337,20 +7328,20 @@ void ad_NextSecretCamera ()
 	if ((float)((int)E(E(G->ad_secloc_cam)->enemy)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
 		// ad_centerprint_msg3(self, "Secret (", ftos(ad_secloc_cam.enemy.cnt), ") Disabled\n");
-		QBUILTIN(qb::ftos, E(E(G->ad_secloc_cam)->enemy)->cnt);
-		QBUILTIN(qb::ad_centerprint_msg3, G->self, QSTR(68021, "Secret ("), F(OFS_RETURN), QSTR(68022, ") Disabled\n"));
+		bi::ftos (E(E(G->ad_secloc_cam)->enemy)->cnt);
+		bi::ad_centerprint_msg3 (G->self, QSTRS(68021, "Secret ("), Str (QI (F(OFS_RETURN))), QSTRS(68022, ") Disabled\n"));
 		// else
 		// ad_centerprint_msg3(self, "Secret (", ftos(ad_secloc_cam.enemy.cnt), ")\n");
 	}
 	else
 	{
-		QBUILTIN(qb::ftos, E(E(G->ad_secloc_cam)->enemy)->cnt);
-		QBUILTIN(qb::ad_centerprint_msg3, G->self, QSTR(68021, "Secret ("), F(OFS_RETURN), QSTR(62831, ")\n"));
+		bi::ftos (E(E(G->ad_secloc_cam)->enemy)->cnt);
+		bi::ad_centerprint_msg3 (G->self, QSTRS(68021, "Secret ("), Str (QI (F(OFS_RETURN))), QSTRS(62831, ")\n"));
 		// setorigin(self, ad_secloc_cam.enemy.oldorigin);
 	}
-	QBUILTIN(qb::setorigin, G->self, E(E(G->ad_secloc_cam)->enemy)->oldorigin);
+	bi::setorigin (G->self, E(E(G->ad_secloc_cam)->enemy)->oldorigin);
 	// ad_secloc_cam.enemy = find(ad_secloc_cam.enemy, classname, "trigger_secret");
-	QBUILTIN(qb::find, E(G->ad_secloc_cam)->enemy.bits (), fld::classname, QSTR(55125, "trigger_secret"));
+	bi::find (E(G->ad_secloc_cam)->enemy, fld::classname, QSTRS(55125, "trigger_secret"));
 	Ent (G->ad_secloc_cam).set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// };
 }
@@ -7431,12 +7422,12 @@ void ad_display_secretlocs ()
 	// if (!ad_secloc_cam) ad_secloc_cam = spawn();
 	if (!G->ad_secloc_cam)
 	{
-		G->ad_secloc_cam = Ent (QBUILTINI(qb::spawn));
+		G->ad_secloc_cam = Ent (bi::spawn ().ofs ());
 	}
 	// ad_secloc_cam.count = 0;
 	Ent (G->ad_secloc_cam).set (&qfields::count, 0.0f);
 	// ad_secloc_cam.enemy = find(world, classname, "trigger_secret");
-	QBUILTIN(qb::find, G->world, fld::classname, QSTR(55125, "trigger_secret"));
+	bi::find (G->world, fld::classname, QSTRS(55125, "trigger_secret"));
 	Ent (G->ad_secloc_cam).set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// if (!ad_secloc_cam.enemy) { sprint(self, "No secrets found!\n"); return; }
 	if (!E(G->ad_secloc_cam)->enemy)
@@ -7462,9 +7453,9 @@ void ad_display_secretlocs ()
 	// self.takedamage = ad_DAMAGE_NO;  // no more damage
 	self.set (&qfields::takedamage, 0.0f);
 	// setmodel(self, ad_MODEL_EMPTY);  // Hide player model
-	QBUILTIN(qb::setmodel, G->self, G->ad_MODEL_EMPTY);
+	bi::setmodel (G->self, Str (G->ad_MODEL_EMPTY));
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.weaponmodel = ad_string_null;  // No vmodel updates
 	self.set (&qfields::weaponmodel, G->ad_string_null);
 	// self.frame = self.weaponframe = 0; // reset all frames

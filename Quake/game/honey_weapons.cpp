@@ -18,8 +18,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int eprint = 28;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -29,6 +27,8 @@ constexpr int poopy = 8488;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -56,7 +56,7 @@ void poopy (int lol)
 	const FnFrame frame (fnum::poopy);
 	int rnde;
 	// rnde = find(world, classname, lol);
-	rnde = QBUILTINI(qb::find, G->world, fld::classname, lol);
+	rnde = bi::find (G->world, fld::classname, Str (lol)).ofs ();
 	// while(rnde){
 	for (;;)
 	{
@@ -66,14 +66,14 @@ void poopy (int lol)
 		if (E(rnde)->health > 0.0f)
 		{
 			// eprint(rnde);
-			QBUILTIN(qb::eprint, rnde);
+			bi::eprint (Ent (rnde));
 			// rnde.think = splashy;
 			Ent (rnde).set (&qfields::think, G->splashy);
 			// rnde.nextthink = time + 0.1;
 			Ent (rnde).set (&qfields::nextthink, G->time + 0.100000001f);
 		}
 		// rnde = find(rnde, classname, lol);
-		rnde = QBUILTINI(qb::find, rnde, fld::classname, lol);
+		rnde = bi::find (Ent (rnde), fld::classname, Str (lol)).ofs ();
 	}
 	// }
 	// }

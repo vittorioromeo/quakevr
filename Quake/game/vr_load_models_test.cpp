@@ -23,14 +23,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int strlen = 60;
-constexpr int str2chr = 63;
-constexpr int substring = 62;
-constexpr int fileexists = 301;
-constexpr int sprintf = 65;
-constexpr int precache_model = 19;
-constexpr int find = 17;
-constexpr int localcmd = 39;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -50,6 +42,8 @@ constexpr int VR_LMTest_Frame = 19732;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -69,7 +63,7 @@ float VR_LMTest_Installed (int m)
 		return 0.0f;
 	}
 	// float n = strlen(m);
-	n = QBUILTINF(qb::strlen, m);
+	n = bi::strlen (Str (m));
 	// for(float i = 0; i < n; i++)
 	i = 0.0f;
 	for (;;)
@@ -77,17 +71,17 @@ float VR_LMTest_Installed (int m)
 		frame.loop ();
 		if (!(i < n)) break;
 		// if(str2chr(m, i) == 35) // '#'
-		t0 = QBUILTINF(qb::str2chr, m, i) == 35.0f;
+		t0 = bi::str2chr (Str (m), i) == 35.0f;
 		if (t0)
 		{
 			// return fileexists(substring(m, 0, i));
-			return QBUILTINF(qb::fileexists, QBUILTINF(qb::substring, m, 0.0f, i));
+			return bi::fileexists (bi::substring (Str (m), 0.0f, i));
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// return fileexists(m);
-	return QBUILTINF(qb::fileexists, m);
+	return bi::fileexists (Str (m));
 }
 
 // vr_load_models_test.qc:43
@@ -221,17 +215,17 @@ int VR_LMTest_ItemName ()
 	const FnFrame frame (fnum::VR_LMTest_ItemName);
 	int s;
 	// string s = sprintf("%g", vr_lm_wid);
-	s = QBUILTINI(qb::sprintf, QSTR(54991, "%g"), G->vr_lm_wid);
+	s = bi::sprintf (QSTRS(54991, "%g"), G->vr_lm_wid).id ();
 	// if(vr_lm_flags) s = sprintf("%s/kind %g", s, VR_ADMelee_Kind(vr_lm_flags));
 	if (G->vr_lm_flags != 0.0f)
 	{
 		F(OFS_RETURN) = qc::VR_ADMelee_Kind(G->vr_lm_flags);
-		s = QBUILTINI(qb::sprintf, QSTR(70876, "%s/kind %g"), s, F(OFS_RETURN));
+		s = bi::sprintf (QSTRS(70876, "%s/kind %g"), s, F(OFS_RETURN)).id ();
 	}
 	// if(vr_lm_up) s = sprintf("%s/upgrade %g", s, vr_lm_up);
 	if (G->vr_lm_up != 0.0f)
 	{
-		s = QBUILTINI(qb::sprintf, QSTR(70877, "%s/upgrade %g"), s, G->vr_lm_up);
+		s = bi::sprintf (QSTRS(70877, "%s/upgrade %g"), s, G->vr_lm_up).id ();
 	}
 	// return s;
 	return s;
@@ -273,7 +267,7 @@ void VR_LMTest_Put (int p, float s)
 	// string m = WeaponIdToModel(vr_lm_wid, vr_lm_flags);
 	m = qc::WeaponIdToModel(G->vr_lm_wid, G->vr_lm_flags);
 	// precache_model(m);
-	QBUILTIN(qb::precache_model, m);
+	bi::precache_model (Str (m));
 	// if(s < 2)
 	if (s < 2.0f)
 	{
@@ -467,7 +461,7 @@ void VR_LMTest_CheckBatch (int p, float b)
 		{
 			// b, s, VR_LMTest_ItemName(), want, vr_lm_got_wid, vr_lm_got_model));
 			I(OFS_RETURN) = qc::VR_LMTest_ItemName();
-			QBUILTIN(qb::sprintf, QSTR(70878, "batch %g slot %g: weapon %s, model %s after the load (got we..."), b, s, F(OFS_RETURN), want, G->vr_lm_got_wid, G->vr_lm_got_model);
+			bi::sprintf (QSTRS(70878, "batch %g slot %g: weapon %s, model %s after the load (got we..."), b, s, F(OFS_RETURN), want, G->vr_lm_got_wid, G->vr_lm_got_model);
 			qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 			// else
 			// vr_test_pass++;
@@ -505,12 +499,12 @@ void VR_LMTest_Start ()
 		qc::VR_LMTest_Item(i);
 		// names = sprintf("%s %s", names, VR_LMTest_ItemName());
 		I(OFS_RETURN) = qc::VR_LMTest_ItemName();
-		names = QBUILTINI(qb::sprintf, QSTR(56300, "%s %s"), names, F(OFS_RETURN));
+		names = bi::sprintf (QSTRS(56300, "%s %s"), names, F(OFS_RETURN)).id ();
 		// }
 		i = i + 1.0f;
 	}
 	// VR_Test_Print(sprintf("loadmodels: %g weapons (id/AD melee kind/AD upgrade):%s\n", vr_lm_n, names));
-	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(70880, "loadmodels: %g weapons (id/AD melee kind/AD upgrade):%s\n"), G->vr_lm_n, names)));
+	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(70880, "loadmodels: %g weapons (id/AD melee kind/AD upgrade):%s\n"), G->vr_lm_n, names).bits ()));
 	// if(vr_lm_n < VR_LM_SLOTS)
 	if (G->vr_lm_n < 8.0f)
 	{
@@ -545,7 +539,7 @@ void VR_LMTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -585,7 +579,7 @@ void VR_LMTest_Frame ()
 	// vr_lm_wait = TRUE;
 	G->vr_lm_wait = G->TRUE_;
 	// localcmd("save qvr_loadmodels\nload qvr_loadmodels\n");
-	QBUILTIN(qb::localcmd, QSTR(70882, "save qvr_loadmodels\nload qvr_loadmodels\n"));
+	bi::localcmd (QSTRS(70882, "save qvr_loadmodels\nload qvr_loadmodels\n"));
 	// };
 }
 } // namespace qc

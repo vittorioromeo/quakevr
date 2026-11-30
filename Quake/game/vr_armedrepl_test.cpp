@@ -28,17 +28,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int sprintf = 65;
-constexpr int cvar = 38;
-constexpr int ftos = 23;
-constexpr int cvar_set = 49;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int vectoyaw = 12;
-constexpr int makevectors = 2;
-constexpr int remove = 14;
-constexpr int nextent = 41;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -67,6 +56,8 @@ constexpr int VR_AGRT_Begin = 21337;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -172,7 +163,7 @@ void ArraySet_vr_agrt_keep (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -257,7 +248,7 @@ void ArrayGet_vr_agrt_keep (float __indexg)
 			QCPP_RETURNG(g::vr_agrt_keep + 15); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 16.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 16.0f));
 	QCPP_RETURNG(g::vr_agrt_keep + 15); return;
 }
 
@@ -418,7 +409,7 @@ void ArrayGet_vr_agrt_res (float __indexg)
 			QCPP_RETURNG(g::vr_agrt_res + 31); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 32.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 32.0f));
 	QCPP_RETURNG(g::vr_agrt_res + 31); return;
 }
 
@@ -614,7 +605,7 @@ void ArraySet_vr_agrt_res (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -696,7 +687,7 @@ void VR_AGRT_Save ()
 		frame.loop ();
 		if (!(i < G->IID_WETSUIT_)) break;
 		// vr_agrt_keep[i] = cvar(VR_AGRT_CvarName(i));
-		QBUILTIN(qb::cvar, QF(qc::VR_AGRT_CvarName(i)));
+		bi::cvar (Str (QI (QF(qc::VR_AGRT_CvarName(i)))));
 		qc::ArraySet_vr_agrt_keep(i, F(OFS_RETURN));
 		// }
 		i = i + 1.0f;
@@ -721,8 +712,8 @@ void VR_AGRT_Restore ()
 		// cvar_set(VR_AGRT_CvarName(i), ftos(vr_agrt_keep[i]));
 		I(OFS_RETURN) = qc::VR_AGRT_CvarName(i);
 		t0 = F(OFS_RETURN);
-		QBUILTIN(qb::ftos, (qc::ArrayGet_vr_agrt_keep(i), F(OFS_RETURN)));
-		QBUILTIN(qb::cvar_set, t0, F(OFS_RETURN));
+		bi::ftos ((qc::ArrayGet_vr_agrt_keep(i), F(OFS_RETURN)));
+		bi::cvar_set (Str (QI (t0)), Str (QI (F(OFS_RETURN))));
 		// }
 		i = i + 1.0f;
 	}
@@ -737,28 +728,28 @@ void VR_AGRT_Set (float common, float uncommon, float rare, float dual, float gu
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRT_Set);
 	// cvar_set("vr_agrunt_repl", "1");
-	QBUILTIN(qb::cvar_set, QSTR(51372, "vr_agrunt_repl"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(51372, "vr_agrunt_repl"), QSTRS(54853, "1"));
 	// cvar_set("vr_agrunt_repl_id", "1");
-	QBUILTIN(qb::cvar_set, QSTR(51379, "vr_agrunt_repl_id"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(51379, "vr_agrunt_repl_id"), QSTRS(54853, "1"));
 	// cvar_set("vr_agrunt_repl_common", ftos(common));
-	QBUILTIN(qb::ftos, common);
-	QBUILTIN(qb::cvar_set, QSTR(51374, "vr_agrunt_repl_common"), F(OFS_RETURN));
+	bi::ftos (common);
+	bi::cvar_set (QSTRS(51374, "vr_agrunt_repl_common"), Str (QI (F(OFS_RETURN))));
 	// cvar_set("vr_agrunt_repl_uncommon", ftos(uncommon));
-	QBUILTIN(qb::ftos, uncommon);
-	QBUILTIN(qb::cvar_set, QSTR(51388, "vr_agrunt_repl_uncommon"), F(OFS_RETURN));
+	bi::ftos (uncommon);
+	bi::cvar_set (QSTRS(51388, "vr_agrunt_repl_uncommon"), Str (QI (F(OFS_RETURN))));
 	// cvar_set("vr_agrunt_repl_rare", ftos(rare));
-	QBUILTIN(qb::ftos, rare);
-	QBUILTIN(qb::cvar_set, QSTR(51381, "vr_agrunt_repl_rare"), F(OFS_RETURN));
+	bi::ftos (rare);
+	bi::cvar_set (QSTRS(51381, "vr_agrunt_repl_rare"), Str (QI (F(OFS_RETURN))));
 	// cvar_set("vr_agrunt_repl_dual", ftos(dual));
-	QBUILTIN(qb::ftos, dual);
-	QBUILTIN(qb::cvar_set, QSTR(51377, "vr_agrunt_repl_dual"), F(OFS_RETURN));
+	bi::ftos (dual);
+	bi::cvar_set (QSTRS(51377, "vr_agrunt_repl_dual"), Str (QI (F(OFS_RETURN))));
 	// cvar_set("vr_agrunt_repl_gunaxe", ftos(gunaxe));
-	QBUILTIN(qb::ftos, gunaxe);
-	QBUILTIN(qb::cvar_set, QSTR(51378, "vr_agrunt_repl_gunaxe"), F(OFS_RETURN));
+	bi::ftos (gunaxe);
+	bi::cvar_set (QSTRS(51378, "vr_agrunt_repl_gunaxe"), Str (QI (F(OFS_RETURN))));
 	// cvar_set("vr_agrunt_repl_rare_map", "4");
-	QBUILTIN(qb::cvar_set, QSTR(51382, "vr_agrunt_repl_rare_map"), QSTR(54990, "4"));
+	bi::cvar_set (QSTRS(51382, "vr_agrunt_repl_rare_map"), QSTRS(54990, "4"));
 	// cvar_set("vr_agrunt_repl_seed", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51383, "vr_agrunt_repl_seed"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51383, "vr_agrunt_repl_seed"), QSTRS(53525, "0"));
 	// };
 }
 
@@ -860,7 +851,7 @@ void VR_AGRT_Share (int what, float count, float lo, float hi)
 	// float f = count / max(1, vr_agrt_n);
 	f = count / qbi::max_(1.0f, G->vr_agrt_n);
 	// VR_AGT_Check(sprintf("stats %s: %g of %g (%.3f, want %.2f..%.2f)", what, count, vr_agrt_n, f, lo, hi), f >= lo && f <= hi);
-	QBUILTIN(qb::sprintf, QSTR(74077, "stats %s: %g of %g (%.3f, want %.2f..%.2f)"), what, count, G->vr_agrt_n, f, lo, hi);
+	bi::sprintf (QSTRS(74077, "stats %s: %g of %g (%.3f, want %.2f..%.2f)"), what, count, G->vr_agrt_n, f, lo, hi);
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((f >= lo) && (f <= hi)));
 	// };
 }
@@ -898,11 +889,11 @@ int VR_AGRT_Make (float kind, glm::vec3 at, float repl)
 	{
 		ternary = QSTR(53525, "0");
 	}
-	QBUILTIN(qb::cvar_set, QSTR(51372, "vr_agrunt_repl"), ternary);
+	bi::cvar_set (QSTRS(51372, "vr_agrunt_repl"), Str (ternary));
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = Ent (QBUILTINI(qb::spawn));
+	G->self = Ent (bi::spawn ().ofs ());
 	// self.classname = kind == VR_AM_ENFORCER ? "monster_enforcer" : "monster_army";
 	if (kind == G->TRUE_)
 	{
@@ -914,9 +905,9 @@ int VR_AGRT_Make (float kind, glm::vec3 at, float repl)
 	}
 	game::self ().set (&qfields::classname, game::Str (ternary_77506));
 	// setorigin(self, at);
-	QBUILTIN(qb::setorigin, G->self, at);
+	bi::setorigin (G->self, at);
 	// self.angles_y = vectoyaw(vr_agt_player.origin - at);
-	QBUILTIN(qb::vectoyaw, E(G->vr_agt_player)->origin - at);
+	bi::vectoyaw (E(G->vr_agt_player)->origin - at);
 	QSETF(G->self, fld::angles_y, 748771, F(OFS_RETURN));
 	// if(kind == VR_AM_ENFORCER) { monster_enforcer(); } else { monster_army(); }
 	if (kind == G->TRUE_)
@@ -942,7 +933,7 @@ glm::vec3 VR_AGRT_Ahead (float fw, float side)
 	const FnFrame frame (fnum::VR_AGRT_Ahead);
 	glm::vec3 f, l;
 	// makevectors(vr_agt_player.angles);
-	QBUILTIN(qb::makevectors, E(G->vr_agt_player)->angles);
+	bi::makevectors (E(G->vr_agt_player)->angles);
 	// vector f = v_forward;
 	f = G->v_forward;
 	// f_z = 0;
@@ -973,7 +964,7 @@ void VR_AGRT_Remove (int g_)
 		return;
 	}
 	// remove(g);
-	QBUILTIN(qb::remove, g_);
+	bi::remove (Ent (g_));
 	// };
 }
 
@@ -1109,7 +1100,7 @@ void VR_AGRT_Stats ()
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share(sprintf("rare 0.5 on %s (map index %g, from 4)", mapname, VR_AGR_MapIndex()), vr_agrt_t3, 0, 0);
 		F(OFS_RETURN) = qc::VR_AGR_MapIndex();
-		F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(74091, "rare 0.5 on %s (map index %g, from 4)"), G->mapname, F(OFS_RETURN));
+		F(OFS_PARM0) = bi::sprintf (QSTRS(74091, "rare 0.5 on %s (map index %g, from 4)"), G->mapname, F(OFS_RETURN)).bits ();
 		F(OFS_PARM1) = G->vr_agrt_t3;
 		F(OFS_PARM2) = 0.0f;
 		F(OFS_PARM3) = 0.0f;
@@ -1123,7 +1114,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Set(0, 0, 0.5, 0, 0);
 		qc::VR_AGRT_Set(0.0f, 0.0f, 0.5f, 0.0f, 0.0f);
 		// cvar_set("vr_agrunt_repl_rare_map", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51382, "vr_agrunt_repl_rare_map"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51382, "vr_agrunt_repl_rare_map"), QSTRS(53525, "0"));
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share("rare 0.5, any map", vr_agrt_t3, 0.43, 0.57);
@@ -1169,9 +1160,9 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Set(0, 0, 0, 0, 1);
 		qc::VR_AGRT_Set(0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 		// cvar_set("vr_agrunt_w_axe", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51497, "vr_agrunt_w_axe"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51497, "vr_agrunt_w_axe"), QSTRS(54853, "1"));
 		// cvar_set("vr_agrunt_w_dagger", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51500, "vr_agrunt_w_dagger"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51500, "vr_agrunt_w_dagger"), QSTRS(54853, "1"));
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share("gun and a melee weapon 1, grunt", vr_agrt_gunaxe, 1, 1);
@@ -1179,7 +1170,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Share("gun and a melee weapon, axe 1 dagger 1: daggers", vr_agrt_gundagger, 0.43, 0.57);
 		qc::VR_AGRT_Share(QSTR(74099, "gun and a melee weapon, axe 1 dagger 1: daggers"), G->vr_agrt_gundagger, 0.430000007f, 0.569999993f);
 		// cvar_set("vr_agrunt_w_axe", "3");
-		QBUILTIN(qb::cvar_set, QSTR(51497, "vr_agrunt_w_axe"), QSTR(54890, "3"));
+		bi::cvar_set (QSTRS(51497, "vr_agrunt_w_axe"), QSTRS(54890, "3"));
 		// VR_AGRT_Roll(1, n, 0);
 		qc::VR_AGRT_Roll(1.0f, n, 0.0f);
 		// VR_AGRT_Share("gun and a melee weapon, axe 3 dagger 1, enforcer: daggers", vr_agrt_gundagger, 0.19, 0.31);
@@ -1199,23 +1190,23 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Set(0, 0, 0, 0, 1);
 		qc::VR_AGRT_Set(0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 		// cvar_set("vr_agrunt_w_axe", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51497, "vr_agrunt_w_axe"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51497, "vr_agrunt_w_axe"), QSTRS(54853, "1"));
 		// cvar_set("vr_agrunt_w_dagger", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51500, "vr_agrunt_w_dagger"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51500, "vr_agrunt_w_dagger"), QSTRS(53525, "0"));
 		// VR_AGRT_Roll(0, 200, 0);
 		qc::VR_AGRT_Roll(0.0f, 200.0f, 0.0f);
 		// VR_AGRT_Share("gun and a melee weapon, dagger 0: daggers", vr_agrt_gundagger, 0, 0);
 		qc::VR_AGRT_Share(QSTR(74102, "gun and a melee weapon, dagger 0: daggers"), G->vr_agrt_gundagger, 0.0f, 0.0f);
 		// cvar_set("vr_agrunt_w_axe", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51497, "vr_agrunt_w_axe"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51497, "vr_agrunt_w_axe"), QSTRS(53525, "0"));
 		// cvar_set("vr_agrunt_w_dagger", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51500, "vr_agrunt_w_dagger"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51500, "vr_agrunt_w_dagger"), QSTRS(54853, "1"));
 		// VR_AGRT_Roll(1, 200, 0);
 		qc::VR_AGRT_Roll(1.0f, 200.0f, 0.0f);
 		// VR_AGRT_Share("gun and a melee weapon, axe 0: daggers", vr_agrt_gundagger, 1, 1);
 		qc::VR_AGRT_Share(QSTR(74103, "gun and a melee weapon, axe 0: daggers"), G->vr_agrt_gundagger, 1.0f, 1.0f);
 		// cvar_set("vr_agrunt_w_axe", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51497, "vr_agrunt_w_axe"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51497, "vr_agrunt_w_axe"), QSTRS(54853, "1"));
 		// for(wk = 0; wk < 16; wk++)
 		wk = 0.0f;
 		for (;;)
@@ -1277,7 +1268,7 @@ void VR_AGRT_Stats ()
 			wk = wk + 1.0f;
 		}
 		// nax, ndg, bad), nax >= 3 && ndg >= 3 && bad == 0);
-		QBUILTIN(qb::sprintf, QSTR(74104, "spawns: 16 with a gun and a melee weapon: %g axes, %g dagger..."), nax, ndg, bad);
+		bi::sprintf (QSTRS(74104, "spawns: 16 with a gun and a melee weapon: %g axes, %g dagger..."), nax, ndg, bad);
 		t0 = (nax >= 3.0f) && (ndg >= 3.0f);
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t0 && (bad == 0.0f)));
 		// return;
@@ -1295,17 +1286,17 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(0, 300, 5);
 		qc::VR_AGRT_Roll(0.0f, 300.0f, 5.0f);
 		// VR_AGT_Check(sprintf("determinism: the same seeds twice: %g, %g", h1, vr_agrt_hash), h1 == vr_agrt_hash);
-		QBUILTIN(qb::sprintf, QSTR(74105, "determinism: the same seeds twice: %g, %g"), h1, G->vr_agrt_hash);
+		bi::sprintf (QSTRS(74105, "determinism: the same seeds twice: %g, %g"), h1, G->vr_agrt_hash);
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(h1 == G->vr_agrt_hash));
 		// cvar_set("vr_agrunt_repl_seed", "7");
-		QBUILTIN(qb::cvar_set, QSTR(51383, "vr_agrunt_repl_seed"), QSTR(58852, "7"));
+		bi::cvar_set (QSTRS(51383, "vr_agrunt_repl_seed"), QSTRS(58852, "7"));
 		// VR_AGRT_Roll(0, 300, 5);
 		qc::VR_AGRT_Roll(0.0f, 300.0f, 5.0f);
 		// VR_AGT_Check(sprintf("vr_agrunt_repl_seed 7 shuffles them: %g", vr_agrt_hash), h1 != vr_agrt_hash);
-		QBUILTIN(qb::sprintf, QSTR(74106, "vr_agrunt_repl_seed 7 shuffles them: %g"), G->vr_agrt_hash);
+		bi::sprintf (QSTRS(74106, "vr_agrunt_repl_seed 7 shuffles them: %g"), G->vr_agrt_hash);
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(h1 != G->vr_agrt_hash));
 		// cvar_set("vr_agrunt_repl_seed", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51383, "vr_agrunt_repl_seed"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51383, "vr_agrunt_repl_seed"), QSTRS(53525, "0"));
 		// return;
 		return;
 	}
@@ -1399,18 +1390,18 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Remove(v);
 		qc::VR_AGRT_Remove(v);
 		// VR_AGT_Check(sprintf("spawns: %g of 12 armed replacements, %g with their own gun", armed, native), armed == 12 && native > 0 && native < 12);
-		QBUILTIN(qb::sprintf, QSTR(74107, "spawns: %g of 12 armed replacements, %g with their own gun"), armed, native);
+		bi::sprintf (QSTRS(74107, "spawns: %g of 12 armed replacements, %g with their own gun"), armed, native);
 		t1 = F(OFS_RETURN);
 		t0 = (armed == 12.0f) && (native > 0.0f);
 		qc::VR_AGT_Check(QI(t1), float(t0 && (native < 12.0f)));
 		// VR_AGT_Check(sprintf("spawns: the same spots twice, the same loadouts (%g, %g)", sum1, sum2), sum1 == sum2);
-		QBUILTIN(qb::sprintf, QSTR(74108, "spawns: the same spots twice, the same loadouts (%g, %g)"), sum1, sum2);
+		bi::sprintf (QSTRS(74108, "spawns: the same spots twice, the same loadouts (%g, %g)"), sum1, sum2);
 		t0 = sum1 == sum2;
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), t0);
 		// VR_AGT_Check("spawns: off, a grunt as it was", plain);
 		qc::VR_AGT_Check(QSTR(74109, "spawns: off, a grunt as it was"), plain);
 		// cvar_set("vr_agrunt_repl", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51372, "vr_agrunt_repl"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51372, "vr_agrunt_repl"), QSTRS(54853, "1"));
 		// entity t = VR_Test_Spawn(world, 0, VR_AGRT_Ahead(200, 0), -1);
 		QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(200.0f, 0.0f));
 		t = qc::VR_Test_Spawn(G->world.ofs (), 0.0f, QV(OFS_RETURN), -1.0f);
@@ -1432,12 +1423,12 @@ void VR_AGRT_Stats ()
 		}
 		// VR_AGT_Check(sprintf("spawns: vr_test_spawn 0 with replacements on, a plain grunt (%g), the hold back to %g", tplain, vr_agr_hold),
 		// tplain && vr_agr_hold == 0);
-		t0 = QBUILTINF(qb::sprintf, QSTR(74110, "spawns: vr_test_spawn 0 with replacements on, a plain grunt ..."), tplain, G->vr_agr_hold);
+		t0 = bi::sprintf (QSTRS(74110, "spawns: vr_test_spawn 0 with replacements on, a plain grunt ..."), tplain, G->vr_agr_hold).bits ();
 		qc::VR_AGT_Check(QI(t0), float(tplain && (G->vr_agr_hold == 0.0f)));
 		// VR_AGRT_Restore();
 		qc::VR_AGRT_Restore();
 		// cvar_set("vr_agrunt_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	}
 	// };
 }
@@ -1450,14 +1441,14 @@ void VR_AGRT_Clear ()
 	float t0;
 	int e, next;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
 		frame.loop ();
 		if (!e) break;
 		// entity next = nextent(e);
-		next = QBUILTINI(qb::nextent, e);
+		next = bi::nextent (Ent (e)).ofs ();
 		// if(e.vr_agrt_mark || e == vr_agrt_g)
 		t0 = E(e)->vr_agrt_mark;
 		if (t0 || (e == G->vr_agrt_g.ofs ()))
@@ -1504,14 +1495,14 @@ void VR_AGRT_CountDrops (float c)
 	// float on = c >= 0;
 	on = c >= 0.0f;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
 		frame.loop ();
 		if (!e) break;
 		// entity next = nextent(e);
-		next = QBUILTINI(qb::nextent, e);
+		next = bi::nextent (Ent (e)).ofs ();
 		// if(e.classname == "thrown_weapon")
 		if (QCPP_SEQ(E(e)->classname, QSTR(53762, "thrown_weapon")))
 		{
@@ -1539,7 +1530,7 @@ void VR_AGRT_CountDrops (float c)
 			}
 			Ent (e).set (&qfields::weaponinst, G->world);
 			// remove(e);
-			QBUILTIN(qb::remove, e);
+			bi::remove (Ent (e));
 			// else if(e.model == "progs/backpack.mdl" && (!on || e.vr_wp_state != VR_WP_WORN)) // (a dead grunt's worn pack: its loot)
 		}
 		else
@@ -1581,7 +1572,7 @@ void VR_AGRT_CountDrops (float c)
 				t1 = F(OFS_RETURN) + (mine * (t1 + t2));
 				qc::ArraySet_vr_agrt_res(QF(t0), t1);
 				// remove(e);
-				QBUILTIN(qb::remove, e);
+				bi::remove (Ent (e));
 			}
 			// e = next;
 		}
@@ -1662,7 +1653,7 @@ void VR_AGRT_Balance ()
 				F(OFS_PARM0) = (a * 8.0f) + 7.0f;
 				t1 = F(OFS_RETURN);
 				QCPP_CALL(749604, 1, qct::ArrayGet_vr_agrt_res);
-				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(74113, "balance %s vanilla: %g shots (%.2f/s), %g damage events, %.2..."), nm, t0, rateA, t1, accA, dpsA, F(OFS_RETURN))));
+				qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(74113, "balance %s vanilla: %g shots (%.2f/s), %g damage events, %.2..."), nm, t0, rateA, t1, accA, dpsA, F(OFS_RETURN)).bits ()));
 				// nm, vr_agrt_res[b * 8], rateB, vr_agrt_res[b * 8 + 1], accB, dpsB, vr_agrt_res[b * 8 + 7]));
 				qc::ArrayGet_vr_agrt_res(b * 8.0f);
 				F(OFS_PARM0) = (b * 8.0f) + 1.0f;
@@ -1671,7 +1662,7 @@ void VR_AGRT_Balance ()
 				F(OFS_PARM0) = (b * 8.0f) + 7.0f;
 				t1 = F(OFS_RETURN);
 				QCPP_CALL(749625, 1, qct::ArrayGet_vr_agrt_res);
-				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(74114, "balance %s replaced: %g shots (%.2f/s), %g damage events, %...."), nm, t0, rateB, t1, accB, dpsB, F(OFS_RETURN))));
+				qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(74114, "balance %s replaced: %g shots (%.2f/s), %g damage events, %...."), nm, t0, rateB, t1, accB, dpsB, F(OFS_RETURN)).bits ()));
 				// nm, VR_AGRT_KILLS, vr_agrt_res[a * 8 + 3], vr_agrt_res[a * 8 + 4], vr_agrt_res[a * 8 + 5], vr_agrt_res[a * 8 + 6]));
 				qc::ArrayGet_vr_agrt_res((a * 8.0f) + 3.0f);
 				F(OFS_PARM0) = (a * 8.0f) + 4.0f;
@@ -1683,7 +1674,7 @@ void VR_AGRT_Balance ()
 				F(OFS_PARM0) = (a * 8.0f) + 6.0f;
 				t2 = F(OFS_RETURN);
 				QCPP_CALL(749651, 1, qct::ArrayGet_vr_agrt_res);
-				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(74115, "drops %s vanilla (%g kills): guns %g, backpacks %g (ammo %g)..."), nm, G->IID_ANTIGRAV_, t0, t1, t2, F(OFS_RETURN))));
+				qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(74115, "drops %s vanilla (%g kills): guns %g, backpacks %g (ammo %g)..."), nm, G->IID_ANTIGRAV_, t0, t1, t2, F(OFS_RETURN)).bits ()));
 				// nm, VR_AGRT_KILLS, vr_agrt_res[b * 8 + 3], vr_agrt_res[b * 8 + 4], vr_agrt_res[b * 8 + 5], vr_agrt_res[b * 8 + 6]));
 				qc::ArrayGet_vr_agrt_res((b * 8.0f) + 3.0f);
 				F(OFS_PARM0) = (b * 8.0f) + 4.0f;
@@ -1695,27 +1686,27 @@ void VR_AGRT_Balance ()
 				F(OFS_PARM0) = (b * 8.0f) + 6.0f;
 				t2 = F(OFS_RETURN);
 				QCPP_CALL(749676, 1, qct::ArrayGet_vr_agrt_res);
-				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(74116, "drops %s replaced (%g kills): guns %g, backpacks %g (ammo %g..."), nm, G->IID_ANTIGRAV_, t0, t1, t2, F(OFS_RETURN))));
+				qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(74116, "drops %s replaced (%g kills): guns %g, backpacks %g (ammo %g..."), nm, G->IID_ANTIGRAV_, t0, t1, t2, F(OFS_RETURN)).bits ()));
 				// VR_AGT_Check(sprintf("balance %s: damage a second within 25%%", nm), fabs(dpsB - dpsA) <= 0.25 * max(0.1, dpsA));
-				QBUILTIN(qb::sprintf, QSTR(74117, "balance %s: damage a second within 25%%"), nm);
+				bi::sprintf (QSTRS(74117, "balance %s: damage a second within 25%%"), nm);
 				t0 = F(OFS_RETURN);
 				t1 = qbi::fabs(dpsB - dpsA);
 				t2 = 0.25f * qbi::max_(0.100000001f, dpsA);
 				qc::VR_AGT_Check(QI(t0), float(t1 <= t2));
 				// VR_AGT_Check(sprintf("balance %s: shots a second within 25%%", nm), fabs(rateB - rateA) <= 0.25 * max(0.01, rateA));
-				QBUILTIN(qb::sprintf, QSTR(74118, "balance %s: shots a second within 25%%"), nm);
+				bi::sprintf (QSTRS(74118, "balance %s: shots a second within 25%%"), nm);
 				t0 = F(OFS_RETURN);
 				t1 = qbi::fabs(rateB - rateA);
 				t2 = 0.25f * qbi::max_(0.00999999978f, rateA);
 				qc::VR_AGT_Check(QI(t0), float(t1 <= t2));
 				// VR_AGT_Check(sprintf("balance %s: damage a shot (accuracy) within 20%%", nm), fabs(accB - accA) <= 0.2 * max(0.1, accA));
-				QBUILTIN(qb::sprintf, QSTR(74119, "balance %s: damage a shot (accuracy) within 20%%"), nm);
+				bi::sprintf (QSTRS(74119, "balance %s: damage a shot (accuracy) within 20%%"), nm);
 				t0 = F(OFS_RETURN);
 				t1 = qbi::fabs(accB - accA);
 				t2 = 0.200000003f * qbi::max_(0.100000001f, accA);
 				qc::VR_AGT_Check(QI(t0), float(t1 <= t2));
 				// VR_AGT_Check(sprintf("drops %s: a gun from each, the same backpacks", nm),
-				QBUILTIN(qb::sprintf, QSTR(74120, "drops %s: a gun from each, the same backpacks"), nm);
+				bi::sprintf (QSTRS(74120, "drops %s: a gun from each, the same backpacks"), nm);
 				// vr_agrt_res[a * 8 + 3] == VR_AGRT_KILLS && vr_agrt_res[b * 8 + 3] == VR_AGRT_KILLS &&
 				F(OFS_PARM0) = (a * 8.0f) + 3.0f;
 				t0 = F(OFS_RETURN);
@@ -1747,7 +1738,7 @@ void VR_AGRT_Balance ()
 				}
 				qc::VR_AGT_Check(QI(t0), float(t1 && t2));
 				// VR_AGT_Check(sprintf("drops %s: no extra weapon from a replaced one, the vanilla one's chance kept", nm),
-				QBUILTIN(qb::sprintf, QSTR(74121, "drops %s: no extra weapon from a replaced one, the vanilla o..."), nm);
+				bi::sprintf (QSTRS(74121, "drops %s: no extra weapon from a replaced one, the vanilla o..."), nm);
 				// vr_agrt_res[b * 8 + 6] == 0 && vr_agrt_res[a * 8 + 6] > 0);
 				F(OFS_PARM0) = (b * 8.0f) + 6.0f;
 				t0 = F(OFS_RETURN);
@@ -1764,10 +1755,10 @@ void VR_AGRT_Balance ()
 			// VR_AGRT_Restore();
 			qc::VR_AGRT_Restore();
 			// cvar_set("vr_agrunt_range", ftos(vr_agrt_range_keep));
-			QBUILTIN(qb::ftos, G->vr_agrt_range_keep);
-			QBUILTIN(qb::cvar_set, QSTR(51362, "vr_agrunt_range"), F(OFS_RETURN));
+			bi::ftos (G->vr_agrt_range_keep);
+			bi::cvar_set (QSTRS(51362, "vr_agrunt_range"), Str (QI (F(OFS_RETURN))));
 			// cvar_set("vr_agrunt_test", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 			// return;
 			return;
 		}
@@ -1779,7 +1770,7 @@ void VR_AGRT_Balance ()
 			// vr_agrt_range_keep = cvar_hget(cvarh_vr_agrunt_range);
 			G->vr_agrt_range_keep = qbi::cvar_hget(G->cvarh_vr_agrunt_range);
 			// cvar_set("vr_agrunt_range", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51362, "vr_agrunt_range"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51362, "vr_agrunt_range"), QSTRS(53525, "0"));
 			// vr_agrt_home = pl.origin;
 			G->vr_agrt_home = E(pl)->origin;
 		}
@@ -1925,7 +1916,7 @@ void VR_AGRT_Balance ()
 		return;
 	}
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// if(vr_agrt_step == 4)
 	if (G->vr_agrt_step == 4.0f)
 	{
@@ -1951,7 +1942,7 @@ void VR_AGRT_Balance ()
 				up = up + (E(e)->health > 0.0f);
 			}
 			// e = nextent(e);
-			e = QBUILTINI(qb::nextent, e);
+			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// }
 		// if(up > 0)
@@ -2043,14 +2034,14 @@ void VR_AGRT_GunAxe ()
 		// VR_AGRT_Set(0, 0, 0, 0, 1);
 		qc::VR_AGRT_Set(0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 		// cvar_set("vr_agrunt_w_dagger", "0"); // (the axe here: the dagger's case after it, steps 6..8)
-		QBUILTIN(qb::cvar_set, QSTR(51500, "vr_agrunt_w_dagger"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51500, "vr_agrunt_w_dagger"), QSTRS(53525, "0"));
 		// vr_agrt_g = VR_AGRT_Make(0, VR_AGRT_Ahead(320, 0), TRUE);
 		QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(320.0f, 0.0f));
 		G->vr_agrt_g = Ent (qc::VR_AGRT_Make(0.0f, QV(OFS_RETURN), G->TRUE_));
 		// g = vr_agrt_g;
 		g_ = G->vr_agrt_g.ofs ();
 		// VR_AGT_Check(sprintf("gun and axe: spawned with %s and %s", g.vr_ag_prop.netname, g.vr_ag_prop2.netname),
-		QBUILTIN(qb::sprintf, QSTR(74122, "gun and axe: spawned with %s and %s"), E(E(g_)->vr_ag_prop)->netname.bits (), E(E(g_)->vr_ag_prop2)->netname.bits ());
+		bi::sprintf (QSTRS(74122, "gun and axe: spawned with %s and %s"), E(E(g_)->vr_ag_prop)->netname.bits (), E(E(g_)->vr_ag_prop2)->netname.bits ());
 		// g.vr_ag_gunaxe && g.vr_ag_prop.vr_ag_native && g.vr_ag_prop2.weapon == WID_AXE && g.vr_ag_prop2.vr_ag_left);
 		t0 = E(g_)->vr_ag_gunaxe;
 		t1 = F(OFS_RETURN);
@@ -2086,13 +2077,13 @@ void VR_AGRT_GunAxe ()
 		if ((E(g_)->vr_ag_total_shots > G->vr_agrt_shots0) || timedOut)
 		{
 			// makevectors(g.angles);
-			QBUILTIN(qb::makevectors, E(g_)->angles);
+			bi::makevectors (E(g_)->angles);
 			// float gunSide = (g.vr_ag_prop.origin - g.origin) * v_right;
 			gunSide = qdot(E(E(g_)->vr_ag_prop)->origin - E(g_)->origin, G->v_right);
 			// float axeSide = (g.vr_ag_prop2.origin - g.origin) * v_right;
 			axeSide = qdot(E(E(g_)->vr_ag_prop2)->origin - E(g_)->origin, G->v_right);
 			// gunSide - axeSide, gunSide, axeSide), gunSide - axeSide > 8);
-			QBUILTIN(qb::sprintf, QSTR(74123, "gun and axe: held in their hands: the gun %.1f right of the ..."), gunSide - axeSide, gunSide, axeSide);
+			bi::sprintf (QSTRS(74123, "gun and axe: held in their hands: the gun %.1f right of the ..."), gunSide - axeSide, gunSide, axeSide);
 			qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((gunSide - axeSide) > 8.0f));
 			// VR_AGRT_OnAxe() ? "in use" : "carried"), !VR_AGRT_OnAxe() && !timedOut);
 			t0 = qc::VR_AGRT_OnAxe() != 0.0f;
@@ -2104,12 +2095,12 @@ void VR_AGRT_GunAxe ()
 			{
 				ternary = QSTR(74126, "carried");
 			}
-			t0 = QBUILTINF(qb::sprintf, QSTR(74124, "gun and axe: at range, the gun fires (%g shots, the axe %s)"), E(g_)->vr_ag_total_shots, ternary);
+			t0 = bi::sprintf (QSTRS(74124, "gun and axe: at range, the gun fires (%g shots, the axe %s)"), E(g_)->vr_ag_total_shots, ternary).bits ();
 			t1 = !qc::VR_AGRT_OnAxe();
 			qc::VR_AGRT_StepCheck(QI(t0), float(t1 && (!timedOut)));
 			// setorigin(g, VR_AGRT_Ahead(56, 0)); // (up close)
 			QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(56.0f, 0.0f));
-			QBUILTIN(qb::setorigin, g_, QV(OFS_RETURN));
+			bi::setorigin (Ent (g_), QV(OFS_RETURN));
 			// vr_agrt_shots0 = g.vr_ag_strikes;
 			G->vr_agrt_shots0 = E(g_)->vr_ag_strikes;
 		}
@@ -2129,11 +2120,11 @@ void VR_AGRT_GunAxe ()
 		if ((t0 && t1) || timedOut)
 		{
 			// g.vr_agr_switches), !timedOut);
-			QBUILTIN(qb::sprintf, QSTR(74127, "gun and axe: up close, the axe swung (%g blows, %g switches)"), E(g_)->vr_ag_strikes, E(g_)->vr_agr_switches);
+			bi::sprintf (QSTRS(74127, "gun and axe: up close, the axe swung (%g blows, %g switches)"), E(g_)->vr_ag_strikes, E(g_)->vr_agr_switches);
 			qc::VR_AGRT_StepCheck(QI(F(OFS_RETURN)), float(!timedOut));
 			// setorigin(g, VR_AGRT_Ahead(330, 0)); // (backed off)
 			QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(330.0f, 0.0f));
-			QBUILTIN(qb::setorigin, g_, QV(OFS_RETURN));
+			bi::setorigin (Ent (g_), QV(OFS_RETURN));
 			// vr_agrt_shots0 = g.vr_ag_total_shots;
 			G->vr_agrt_shots0 = E(g_)->vr_ag_total_shots;
 		}
@@ -2152,7 +2143,7 @@ void VR_AGRT_GunAxe ()
 		if ((t0 && t1) || timedOut)
 		{
 			// g.vr_ag_total_shots, g.vr_agr_switches), !timedOut);
-			QBUILTIN(qb::sprintf, QSTR(74128, "gun and axe: backed off, the gun again (%g shots, %g switche..."), E(g_)->vr_ag_total_shots, E(g_)->vr_agr_switches);
+			bi::sprintf (QSTRS(74128, "gun and axe: backed off, the gun again (%g shots, %g switche..."), E(g_)->vr_ag_total_shots, E(g_)->vr_agr_switches);
 			qc::VR_AGRT_StepCheck(QI(F(OFS_RETURN)), float(!timedOut));
 			// VR_AGRT_Remove(g);
 			qc::VR_AGRT_Remove(g_);
@@ -2202,13 +2193,13 @@ void VR_AGRT_GunAxe ()
 				ternary_77505 = QSTR(54842, "nothing");
 			}
 			F(OFS_RETURN) = qbi::vlen(E(g_)->origin - E(pl)->origin);
-			t0 = QBUILTINF(qb::sprintf, QSTR(74129, "gun and axe: its gun spent, none near: the axe (%s, %g away)"), ternary_77505, F(OFS_RETURN));
+			t0 = bi::sprintf (QSTRS(74129, "gun and axe: its gun spent, none near: the axe (%s, %g away)"), ternary_77505, F(OFS_RETURN)).bits ();
 			t1 = qc::VR_AGRT_OnAxe();
 			qc::VR_AGRT_StepCheck(QI(t0), float(t1 && (!timedOut)));
 			// VR_AGT_ClearWeapons(); // (its spent gun)
 			qc::VR_AGT_ClearWeapons();
 			// makevectors(g.angles);
-			QBUILTIN(qb::makevectors, E(g_)->angles);
+			bi::makevectors (E(g_)->angles);
 			// CreateThrownWeapon(g, WID_SHOTGUN, 0, WeaponInst_New(VR_AG_ClipSize(WID_SHOTGUN)), g.origin + v_right * 40 + '0 0 8',
 			I(OFS_RETURN) = qc::WeaponInst_New(qc::VR_AG_ClipSize(4.0f));
 			// '0 0 0', '0 0 0', '0 0 0', FALSE, FALSE, 0);
@@ -2218,7 +2209,7 @@ void VR_AGRT_GunAxe ()
 			QCALL(qc::CreateThrownWeapon, g_, 4.0f, 0.0f, F(OFS_RETURN), (E(g_)->origin + (G->v_right * 40.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 			// setorigin(pl, VR_AGRT_Ahead(-250, 0));
 			QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(-250.0f, 0.0f));
-			QBUILTIN(qb::setorigin, pl, QV(OFS_RETURN));
+			bi::setorigin (Ent (pl), QV(OFS_RETURN));
 			// vr_agrt_shots0 = g.vr_ag_pickups;
 			G->vr_agrt_shots0 = E(g_)->vr_ag_pickups;
 		}
@@ -2259,16 +2250,16 @@ void VR_AGRT_GunAxe ()
 			{
 				ternary_77509 = QSTR(54842, "nothing");
 			}
-			t0 = QBUILTINF(qb::sprintf, QSTR(74130, "gun and axe: a gun lying near, taken up (%g pickups, %s and ..."), E(g_)->vr_ag_pickups, E(QI(t0))->netname.bits (), ternary_77509);
+			t0 = bi::sprintf (QSTRS(74130, "gun and axe: a gun lying near, taken up (%g pickups, %s and ..."), E(g_)->vr_ag_pickups, E(QI(t0))->netname.bits (), ternary_77509).bits ();
 			qc::VR_AGRT_StepCheck(QI(t0), float(gunR && (!timedOut)));
 			// VR_AGRT_Remove(g);
 			qc::VR_AGRT_Remove(g_);
 			// setorigin(pl, vr_agrt_home);
-			QBUILTIN(qb::setorigin, pl, G->vr_agrt_home);
+			bi::setorigin (Ent (pl), G->vr_agrt_home);
 			// cvar_set("vr_agrunt_w_axe", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51497, "vr_agrunt_w_axe"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51497, "vr_agrunt_w_axe"), QSTRS(53525, "0"));
 			// cvar_set("vr_agrunt_w_dagger", "1");
-			QBUILTIN(qb::cvar_set, QSTR(51500, "vr_agrunt_w_dagger"), QSTR(54853, "1"));
+			bi::cvar_set (QSTRS(51500, "vr_agrunt_w_dagger"), QSTRS(54853, "1"));
 			// VR_AGRT_Set(0, 0, 0, 0, 1);
 			qc::VR_AGRT_Set(0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 			// vr_agrt_g = VR_AGRT_Make(0, VR_AGRT_Ahead(320, 0), TRUE);
@@ -2279,7 +2270,7 @@ void VR_AGRT_GunAxe ()
 			// entity b = g.vr_ag_prop2;
 			b = E(g_)->vr_ag_prop2.ofs ();
 			// VR_AGT_Check(sprintf("gun and dagger: spawned with %s and %s", g.vr_ag_prop.netname, b.netname),
-			QBUILTIN(qb::sprintf, QSTR(74131, "gun and dagger: spawned with %s and %s"), E(E(g_)->vr_ag_prop)->netname.bits (), E(b)->netname.bits ());
+			bi::sprintf (QSTRS(74131, "gun and dagger: spawned with %s and %s"), E(E(g_)->vr_ag_prop)->netname.bits (), E(b)->netname.bits ());
 			// g.vr_ag_gunaxe && g.vr_ag_prop.vr_ag_native && b.weapon == WID_SWORD &&
 			t0 = E(g_)->vr_ag_gunaxe;
 			t1 = F(OFS_RETURN);
@@ -2330,12 +2321,12 @@ void VR_AGRT_GunAxe ()
 			{
 				ternary_77511 = QSTR(74126, "carried");
 			}
-			t0 = QBUILTINF(qb::sprintf, QSTR(74132, "gun and dagger: at range, the gun fires (%g shots, the dagge..."), E(g_)->vr_ag_total_shots, ternary_77511);
+			t0 = bi::sprintf (QSTRS(74132, "gun and dagger: at range, the gun fires (%g shots, the dagge..."), E(g_)->vr_ag_total_shots, ternary_77511).bits ();
 			t1 = !qc::VR_AGRT_OnAxe();
 			qc::VR_AGRT_StepCheck(QI(t0), float(t1 && (!timedOut)));
 			// setorigin(g, VR_AGRT_Ahead(56, 0)); // (up close)
 			QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(56.0f, 0.0f));
-			QBUILTIN(qb::setorigin, g_, QV(OFS_RETURN));
+			bi::setorigin (Ent (g_), QV(OFS_RETURN));
 			// vr_agrt_shots0 = g.vr_ag_strikes;
 			G->vr_agrt_shots0 = E(g_)->vr_ag_strikes;
 			// vr_agrt_dmg0 = -1; // (the damage dealt you when the dagger comes out)
@@ -2378,11 +2369,11 @@ void VR_AGRT_GunAxe ()
 			t0 = E(g_)->vr_ag_strikes - G->vr_agrt_shots0;
 			F(OFS_RETURN) = qbi::max_(0.0f, G->vr_agrt_dmg0);
 			// dagger && !timedOut);
-			t0 = QBUILTINF(qb::sprintf, QSTR(74133, "gun and dagger: up close, the dagger drawn and it hits (%s i..."), E(d)->netname.bits (), t0, G->vr_ag_player_dmg - F(OFS_RETURN), E(g_)->vr_agr_switches);
+			t0 = bi::sprintf (QSTRS(74133, "gun and dagger: up close, the dagger drawn and it hits (%s i..."), E(d)->netname.bits (), t0, G->vr_ag_player_dmg - F(OFS_RETURN), E(g_)->vr_agr_switches).bits ();
 			qc::VR_AGRT_StepCheck(QI(t0), float(dagger && (!timedOut)));
 			// setorigin(g, VR_AGRT_Ahead(330, 0)); // (backed off)
 			QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(330.0f, 0.0f));
-			QBUILTIN(qb::setorigin, g_, QV(OFS_RETURN));
+			bi::setorigin (Ent (g_), QV(OFS_RETURN));
 			// vr_agrt_shots0 = g.vr_ag_total_shots;
 			G->vr_agrt_shots0 = E(g_)->vr_ag_total_shots;
 		}
@@ -2409,18 +2400,18 @@ void VR_AGRT_GunAxe ()
 			{
 				ternary_77515 = QSTR(60456, "elsewhere");
 			}
-			QBUILTIN(qb::sprintf, QSTR(74134, "gun and dagger: backed off, the gun again (%g shots, %g swit..."), E(g_)->vr_ag_total_shots, E(g_)->vr_agr_switches, ternary_77515);
+			bi::sprintf (QSTRS(74134, "gun and dagger: backed off, the gun again (%g shots, %g swit..."), E(g_)->vr_ag_total_shots, E(g_)->vr_agr_switches, ternary_77515);
 			// g.vr_ag_prop2.vr_ag_left && !timedOut);
 			t0 = E(E(g_)->vr_ag_prop2)->vr_ag_left;
 			qc::VR_AGRT_StepCheck(QI(F(OFS_RETURN)), float(t0 && (!timedOut)));
 			// VR_AGRT_Remove(g);
 			qc::VR_AGRT_Remove(g_);
 			// setorigin(pl, vr_agrt_home);
-			QBUILTIN(qb::setorigin, pl, G->vr_agrt_home);
+			bi::setorigin (Ent (pl), G->vr_agrt_home);
 			// VR_AGRT_Restore();
 			qc::VR_AGRT_Restore();
 			// cvar_set("vr_agrunt_test", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 		}
 		// return;
 		return;
@@ -2472,7 +2463,7 @@ void VR_AGRT_Census ()
 		// float lh = 7; // (the loadouts' and armour's hash, in edict order: the map content seed's check, vr_fresh_map_seeds)
 		lh = 7.0f;
 		// entity e = nextent(world);
-		e = QBUILTINI(qb::nextent, G->world);
+		e = bi::nextent (G->world).ofs ();
 		// while(e)
 		for (;;)
 		{
@@ -2526,17 +2517,17 @@ void VR_AGRT_Census ()
 					// e = nextent(e);
 				}
 			}
-			e = QBUILTINI(qb::nextent, e);
+			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// }
 		// killed_monsters));
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(74136, "map %s: monsters %g, live %g (waiting %g), killed %g"), G->mapname, G->total_monsters, live, waiting, G->killed_monsters)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(74136, "map %s: monsters %g, live %g (waiting %g), killed %g"), G->mapname, G->total_monsters, live, waiting, G->killed_monsters).bits ()));
 		// native, varied, pending));
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(74137, "map %s: grunts and enforcers %g, replaced %g: own gun %g, va..."), G->mapname, humans, armed, native, varied, pending)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(74137, "map %s: grunts and enforcers %g, replaced %g: own gun %g, va..."), G->mapname, humans, armed, native, varied, pending).bits ()));
 		// VR_AGT_Print(sprintf("map %s: loadouts hash %g (map seed %g)", mapname, lh, vr_map_content_seed));
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(74138, "map %s: loadouts hash %g (map seed %g)"), G->mapname, lh, G->vr_map_content_seed)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(74138, "map %s: loadouts hash %g (map seed %g)"), G->mapname, lh, G->vr_map_content_seed).bits ()));
 		// e = nextent(world);
-		e = QBUILTINI(qb::nextent, G->world);
+		e = bi::nextent (G->world).ofs ();
 		// while(e)
 		for (;;)
 		{
@@ -2560,7 +2551,7 @@ void VR_AGRT_Census ()
 				qc::T_Damage(e, pl, pl, E(e)->health + 100.0f);
 			}
 			// e = nextent(e);
-			e = QBUILTINI(qb::nextent, e);
+			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// }
 		// vr_agrt_until = time + 2;
@@ -2571,9 +2562,9 @@ void VR_AGRT_Census ()
 		return;
 	}
 	// VR_AGT_Print(sprintf("map %s: killed %g of %g", mapname, killed_monsters, total_monsters));
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(74139, "map %s: killed %g of %g"), G->mapname, G->killed_monsters, G->total_monsters)));
+	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(74139, "map %s: killed %g of %g"), G->mapname, G->killed_monsters, G->total_monsters).bits ()));
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
 }
 

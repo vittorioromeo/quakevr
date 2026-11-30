@@ -23,6 +23,26 @@ namespace qvr::d3dbridge
 // The bridge's ID3D11Device (nullptr while not running).
 [[nodiscard]] void* device();
 
+// The device alone, without the swapchain (DLSS: the window keeps GL's present unless Reflex is on); false when it
+// can't (failure() says why). device() and context(): the ID3D11Device and its immediate context (or nullptr).
+[[nodiscard]] bool startDevice();
+[[nodiscard]] void* context();
+
+// A texture both APIs use (DLSS's inputs and output): the ID3D11Texture2D, the GL texture name registered over it, the
+// interop handle. GL may touch it only between lockForGL and unlockForD3D (the pair orders the two on the GPU).
+struct Shared
+{
+    void* d3d = nullptr;
+    unsigned gl = 0;
+    void* handle = nullptr;
+    int w = 0;
+    int h = 0;
+};
+[[nodiscard]] bool makeShared(Shared& s, int w, int h, int dxgiFormat); // (s freed first; false: failed, printed)
+void freeShared(Shared& s);
+[[nodiscard]] bool lockForGL(void** handles, int count);
+void unlockForD3D(void** handles, int count);
+
 // The window's GL back buffer copied into the swapchain and presented, `interval` the vsync interval (0: none, tearing
 // allowed when the system has it). False when not running or it failed (the caller presents through GL instead).
 [[nodiscard]] bool present(int interval);

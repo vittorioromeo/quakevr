@@ -27,18 +27,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int bprint = 21;
-constexpr int sprintf = 65;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int nextent = 41;
-constexpr int cvar_set = 49;
-constexpr int ftos = 23;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -47,6 +35,8 @@ constexpr int AD_WorldTest = 19531;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -72,7 +62,7 @@ void AD_WorldTest (float request, int p)
 		// float best = 999999;
 		best = 999999.0f;
 		// for(entity b = find(world, classname, "func_button"); b; b = find(b, classname, "func_button"))
-		b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54047, "func_button"));
+		b = bi::find (G->world, fld::classname, QSTRS(54047, "func_button")).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -93,12 +83,12 @@ void AD_WorldTest (float request, int p)
 				}
 				// }
 			}
-			b = QBUILTINI(qb::find, b, fld::classname, QSTR(54047, "func_button"));
+			b = bi::find (Ent (b), fld::classname, QSTRS(54047, "func_button")).ofs ();
 		}
 		// if(!button) { bprint("adworld: no AD touch button\n"); return; }
 		if (!button)
 		{
-			QBUILTIN(qb::bprint, QSTR(70420, "adworld: no AD touch button\n"));
+			bi::bprint (QSTRS(70420, "adworld: no AD touch button\n"));
 			return;
 		}
 		// float savedbits = p.vrbits0;
@@ -115,7 +105,7 @@ void AD_WorldTest (float request, int p)
 		estate = E(button)->ad_estate;
 		// (button.absmin + button.absmax)*0.5, button.target, button.handtouch == button_handtouch,
 		// button.vr_wpntouch == button_wpntouch, button.touch == button_touch_any));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70421, "adworld: button %s at %v target %s handlers %g/%g/%g\n"), E(button)->model.bits (), (E(button)->absmin + E(button)->absmax) * 0.5f, E(button)->target.bits (), float(E(button)->handtouch == G->button_handtouch), float(E(button)->vr_wpntouch == G->button_wpntouch), float(E(button)->touch == G->button_touch_any)));
+		bi::bprint (bi::sprintf (QSTRS(70421, "adworld: button %s at %v target %s handlers %g/%g/%g\n"), E(button)->model.bits (), (E(button)->absmin + E(button)->absmax) * 0.5f, E(button)->target.bits (), float(E(button)->handtouch == G->button_handtouch), float(E(button)->vr_wpntouch == G->button_wpntouch), float(E(button)->touch == G->button_touch_any)));
 		// for(float mode = 0; mode < 4; ++mode)
 		mode = 0.0f;
 		for (;;)
@@ -130,7 +120,7 @@ void AD_WorldTest (float request, int p)
 			// ad_func_button_done();
 			qc::ad_func_button_done();
 			// setorigin(button, button.pos1);
-			QBUILTIN(qb::setorigin, button, E(button)->pos1);
+			bi::setorigin (Ent (button), E(button)->pos1);
 			// if(mode == 0) button.handtouch();
 			if (mode == 0.0f)
 			{
@@ -156,7 +146,7 @@ void AD_WorldTest (float request, int p)
 			}
 			else
 			{
-				prop = QBUILTINI(qb::spawn);
+				prop = bi::spawn ().ofs ();
 				// prop.vr_rigid = 1; prop.movetype = MOVETYPE_TOSS; prop.velocity = '200 0 0'; prop.carry_letgo = p;
 				Ent (prop).set (&qfields::vr_rigid, 1.0f);
 				Ent (prop).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
@@ -174,9 +164,9 @@ void AD_WorldTest (float request, int p)
 				{
 					Ent (prop).set (&qfields::classname, game::Str (QSTR(70422, "vr_ad_button_test_prop")));
 					// setsize(prop, '-4 -4 -4', '4 4 4');
-					QBUILTIN(qb::setsize, prop, glm::vec3(-4.0f, -4.0f, -4.0f), glm::vec3(4.0f, 4.0f, 4.0f));
+					bi::setsize (Ent (prop), glm::vec3(-4.0f, -4.0f, -4.0f), glm::vec3(4.0f, 4.0f, 4.0f));
 					// setorigin(prop, (button.absmin + button.absmax) * 0.5);
-					QBUILTIN(qb::setorigin, prop, (E(button)->absmin + E(button)->absmax) * 0.5f);
+					bi::setorigin (Ent (prop), (E(button)->absmin + E(button)->absmax) * 0.5f);
 					// self = p; VR_Hand_Take(p, cVR_MainHand, prop);
 					G->self = Ent (p);
 					qc::VR_Hand_Take(p, G->TRUE_, prop);
@@ -187,10 +177,10 @@ void AD_WorldTest (float request, int p)
 					G->self = Ent (button);
 					// remove(prop);
 				}
-				QBUILTIN(qb::remove, prop);
+				bi::remove (Ent (prop));
 				// bprint(sprintf("adworld: button mode %g opened %g activator %g\n", mode, button.state == ad_STATE_UP, button.enemy == p));
 			}
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70423, "adworld: button mode %g opened %g activator %g\n"), mode, float(E(button)->state == G->VR_ATT_DAGGER_), float(E(button)->enemy.ofs () == p)));
+			bi::bprint (bi::sprintf (QSTRS(70423, "adworld: button mode %g opened %g activator %g\n"), mode, float(E(button)->state == G->VR_ATT_DAGGER_), float(E(button)->enemy.ofs () == p)));
 			// ad_func_button_wait(); // real AD targets, with real player activator
 			qc::ad_func_button_wait();
 			// }
@@ -207,12 +197,12 @@ void AD_WorldTest (float request, int p)
 		// VR_Button_PressBy(p, cVR_MainHand, button);
 		qc::VR_Button_PressBy(p, G->TRUE_, button);
 		// bprint(sprintf("adworld: disabled button stayed shut %g\n", button.state == ad_STATE_BOTTOM));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70424, "adworld: disabled button stayed shut %g\n"), float(E(button)->state == G->TRUE_)));
+		bi::bprint (bi::sprintf (QSTRS(70424, "adworld: disabled button stayed shut %g\n"), float(E(button)->state == G->TRUE_)));
 		// button.ad_estate = estate;
 		Ent (button).set (&qfields::ad_estate, estate);
 		// ad_func_button_done(); setorigin(button, button.pos1);
 		qc::ad_func_button_done();
-		QBUILTIN(qb::setorigin, button, E(button)->pos1);
+		bi::setorigin (Ent (button), E(button)->pos1);
 		// p.vrbits0 = savedbits; p.handpos = savedhand; p.handrot = savedrot;
 		Ent (p).set (&qfields::vrbits0, savedbits);
 		Ent (p).set (&qfields::handpos, savedhand);
@@ -225,7 +215,7 @@ void AD_WorldTest (float request, int p)
 		count = 0.0f;
 		physical = 0.0f;
 		// for(entity b = nextent(world); b; b = nextent(b))
-		b_77519 = QBUILTINI(qb::nextent, G->world);
+		b_77519 = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -263,16 +253,16 @@ void AD_WorldTest (float request, int p)
 				if (count <= 3.0f)
 				{
 					// b.maxs - b.mins, b.vr_pickup_obj, b.vr_rigid));
-					QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70425, "adworld: map bag %s size %v holster %g rigid %g\n"), E(b_77519)->model.bits (), E(b_77519)->maxs - E(b_77519)->mins, E(b_77519)->vr_pickup_obj, E(b_77519)->vr_rigid));
+					bi::bprint (bi::sprintf (QSTRS(70425, "adworld: map bag %s size %v holster %g rigid %g\n"), E(b_77519)->model.bits (), E(b_77519)->maxs - E(b_77519)->mins, E(b_77519)->vr_pickup_obj, E(b_77519)->vr_rigid));
 				}
 				// }
 			}
-			b_77519 = QBUILTINI(qb::nextent, b_77519);
+			b_77519 = bi::nextent (Ent (b_77519)).ofs ();
 		}
 		// bprint(sprintf("adworld: map bags %g physical %g\n", count, physical));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70426, "adworld: map bags %g physical %g\n"), count, physical));
+		bi::bprint (bi::sprintf (QSTRS(70426, "adworld: map bags %g physical %g\n"), count, physical));
 		// entity donor = spawn(); donor.origin = p.origin + '64 0 24'; donor.ad_classtype = ad_CT_MONENFORCER;
-		donor = QBUILTINI(qb::spawn);
+		donor = bi::spawn ().ofs ();
 		Ent (donor).set (&qfields::origin, E(p)->origin + glm::vec3(64.0f, 0.0f, 24.0f));
 		Ent (donor).set (&qfields::ad_classtype, G->ad_CT_MONENFORCER);
 		// donor.ammo_shells = 5;
@@ -280,11 +270,11 @@ void AD_WorldTest (float request, int p)
 		// self = donor; ad_DropBackpack(); remove(donor);
 		G->self = Ent (donor);
 		qc::ad_DropBackpack();
-		QBUILTIN(qb::remove, donor);
+		bi::remove (Ent (donor));
 		// entity bag = world;
 		bag = G->world.ofs ();
 		// for(entity b = find(world, classname, "item_backpack"); b; b = find(b, classname, "item_backpack"))
-		b_77522 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(68207, "item_backpack"));
+		b_77522 = bi::find (G->world, fld::classname, QSTRS(68207, "item_backpack")).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -299,12 +289,12 @@ void AD_WorldTest (float request, int p)
 			{
 				bag = b_77522;
 			}
-			b_77522 = QBUILTINI(qb::find, b_77522, fld::classname, QSTR(68207, "item_backpack"));
+			b_77522 = bi::find (Ent (b_77522), fld::classname, QSTRS(68207, "item_backpack")).ofs ();
 		}
 		// if(!bag) { bprint("adworld: drop missing\n"); self=os;other=oo;return; }
 		if (!bag)
 		{
-			QBUILTIN(qb::bprint, QSTR(70430, "adworld: drop missing\n"));
+			bi::bprint (QSTRS(70430, "adworld: drop missing\n"));
 			G->self = Ent (os);
 			G->other = Ent (oo);
 			return;
@@ -327,7 +317,7 @@ void AD_WorldTest (float request, int p)
 		G->other = Ent (p);
 		QCALLD(E(bag)->touch);
 		// bag.model, bag.maxs - bag.mins, bag.vr_rigid, bag.nextthink2 - time));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70431, "adworld: walkover ammo %g bag %s size %v rigid %g expiry %g\n"), E(p)->ammo_shells, E(bag)->model.bits (), E(bag)->maxs - E(bag)->mins, E(bag)->vr_rigid, E(bag)->nextthink2 - G->time));
+		bi::bprint (bi::sprintf (QSTRS(70431, "adworld: walkover ammo %g bag %s size %v rigid %g expiry %g\n"), E(p)->ammo_shells, E(bag)->model.bits (), E(bag)->maxs - E(bag)->mins, E(bag)->vr_rigid, E(bag)->nextthink2 - G->time));
 		// p.touchinghand = cVR_MainHand; p.handpos = bag.origin;
 		Ent (p).set (&qfields::touchinghand, G->TRUE_);
 		Ent (p).set (&qfields::handpos, E(bag)->origin);
@@ -340,7 +330,7 @@ void AD_WorldTest (float request, int p)
 		QCALLD(E(bag)->handtouch);
 		// bprint(sprintf("adworld: grabbed %g carry %g\n", VR_Carry_Held(p, cVR_MainHand) == bag, bag.carry_player == p));
 		t9 = qc::VR_Carry_Held(p, G->TRUE_) == bag;
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70432, "adworld: grabbed %g carry %g\n"), t9, float(E(bag)->carry_player.ofs () == p)));
+		bi::bprint (bi::sprintf (QSTRS(70432, "adworld: grabbed %g carry %g\n"), t9, float(E(bag)->carry_player.ofs () == p)));
 		// VRSetMainHandGrabbingBit(p, FALSE);
 		qc::VRSetMainHandGrabbingBit(p, G->cVR_OffHand);
 		// p.mainhand_hotspot = QVR_HS_RIGHT_SHOULDER_HOLSTER;
@@ -350,9 +340,9 @@ void AD_WorldTest (float request, int p)
 		qc::VR_Carry_HandFrame(G->TRUE_);
 		// VR_Carry_Held(p, cVR_MainHand) != world, p.weaponmodel, p.weaponmodel2));
 		I(OFS_RETURN) = qc::VR_Carry_Held(p, G->TRUE_);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70433, "adworld: holster ammo %g held %g models %s/%s\n"), E(p)->ammo_shells, float(I(OFS_RETURN) != G->world.ofs ()), E(p)->weaponmodel.bits (), E(p)->weaponmodel2.bits ()));
+		bi::bprint (bi::sprintf (QSTRS(70433, "adworld: holster ammo %g held %g models %s/%s\n"), E(p)->ammo_shells, float(I(OFS_RETURN) != G->world.ofs ()), E(p)->weaponmodel.bits (), E(p)->weaponmodel2.bits ()));
 		// entity placed = spawn(); placed.classname = "item_backpack";
-		placed = QBUILTINI(qb::spawn);
+		placed = bi::spawn ().ofs ();
 		Ent (placed).set (&qfields::classname, game::Str (QSTR(68207, "item_backpack")));
 		// placed.origin = p.origin + '96 0 24'; placed.ammo_shells = 5;
 		Ent (placed).set (&qfields::origin, E(p)->origin + glm::vec3(96.0f, 0.0f, 24.0f));
@@ -385,9 +375,9 @@ void AD_WorldTest (float request, int p)
 		}
 		t9 = t9 && t10;
 		// firstsize == placed.maxs - placed.mins, placed.vr_pickup_obj == QVR_PICKUPOBJ_HOLSTER));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70437, "adworld: restored bag physical %g same size %g holster %g\n"), t9, float(qveq(firstsize, E(placed)->maxs - E(placed)->mins)), float(E(placed)->vr_pickup_obj == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)));
+		bi::bprint (bi::sprintf (QSTRS(70437, "adworld: restored bag physical %g same size %g holster %g\n"), t9, float(qveq(firstsize, E(placed)->maxs - E(placed)->mins)), float(E(placed)->vr_pickup_obj == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)));
 		// remove(placed);
-		QBUILTIN(qb::remove, placed);
+		bi::remove (Ent (placed));
 		// p.flags = savedflags; p.vrbits0 = savedbits; p.mainhand_hotspot = savedhotspot; p.handpos = savedhand;
 		Ent (p).set (&qfields::flags, savedflags);
 		Ent (p).set (&qfields::vrbits0, savedbits_77524);
@@ -398,11 +388,11 @@ void AD_WorldTest (float request, int p)
 	else if (request == 63.0f)
 	{
 		// entity ladder = find(world, classname, "trigger_ladder");
-		ladder = QBUILTINI(qb::find, G->world, fld::classname, QSTR(70438, "trigger_ladder"));
+		ladder = bi::find (G->world, fld::classname, QSTRS(70438, "trigger_ladder")).ofs ();
 		// if(!ladder) { bprint("adworld: no ladder\n"); return; }
 		if (!ladder)
 		{
-			QBUILTIN(qb::bprint, QSTR(70439, "adworld: no ladder\n"));
+			bi::bprint (QSTRS(70439, "adworld: no ladder\n"));
 			return;
 		}
 		// float bits = p.vrbits0, oldflags = ladder.spawnflags, oldgrav = p.gravity;
@@ -431,7 +421,7 @@ void AD_WorldTest (float request, int p)
 			{
 				ternary_77541 = QSTR(54853, "1");
 			}
-			QBUILTIN(qb::cvar_set, QSTR(51731, "vr_climb_ladders"), ternary_77541);
+			bi::cvar_set (QSTRS(51731, "vr_climb_ladders"), Str (ternary_77541));
 			// for(float mode = 0; mode < 2; ++mode)
 			mode_77542 = 0.0f;
 			for (;;)
@@ -462,7 +452,7 @@ void AD_WorldTest (float request, int p)
 				G->self = Ent (p);
 				qc::AD_PlayerPreThink();
 				// p.ad_onladder, p.gravity));
-				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70443, "adworld: ladder cfg %g mode %g velocity %v state %g gravity ..."), cfg, mode_77542, E(p)->velocity, E(p)->ad_onladder, E(p)->gravity));
+				bi::bprint (bi::sprintf (QSTRS(70443, "adworld: ladder cfg %g mode %g velocity %v state %g gravity ..."), cfg, mode_77542, E(p)->velocity, E(p)->ad_onladder, E(p)->gravity));
 				// if(p.vr_ad_laddergravity) p.gravity = p.vr_ad_laddergravity;
 				if (E(p)->vr_ad_laddergravity != 0.0f)
 				{
@@ -478,8 +468,8 @@ void AD_WorldTest (float request, int p)
 			cfg = cfg + 1.0f;
 		}
 		// cvar_set("vr_climb_ladders", ftos(ladders));
-		QBUILTIN(qb::ftos, ladders);
-		QBUILTIN(qb::cvar_set, QSTR(51731, "vr_climb_ladders"), F(OFS_RETURN));
+		bi::ftos (ladders);
+		bi::cvar_set (QSTRS(51731, "vr_climb_ladders"), Str (QI (F(OFS_RETURN))));
 		// p.vrbits0 = bits; p.button2 = 0; ladder.spawnflags = oldflags; p.gravity = oldgrav; p.velocity = '0 0 0';
 		Ent (p).set (&qfields::vrbits0, bits);
 		Ent (p).set (&qfields::button2, 0.0f);
@@ -491,14 +481,14 @@ void AD_WorldTest (float request, int p)
 	else if (request == 64.0f)
 	{
 		// makevectors('0 180 0');
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 180.0f, 0.0f));
+		bi::makevectors (glm::vec3(0.0f, 180.0f, 0.0f));
 		// traceline(p.origin, p.origin + v_forward * 512, TRUE, p);
-		QBUILTIN(qb::traceline, E(p)->origin, E(p)->origin + (G->v_forward * 512.0f), G->TRUE_, p);
+		bi::traceline (E(p)->origin, E(p)->origin + (G->v_forward * 512.0f), G->TRUE_, Ent (p));
 		// vector wall = trace_endpos, n = trace_plane_normal;
 		wall = G->trace_endpos;
 		n = G->trace_plane_normal;
 		// entity flat = spawn();
-		flat = QBUILTINI(qb::spawn);
+		flat = bi::spawn ().ofs ();
 		// flat.classname = "vr_test_flatladder";
 		Ent (flat).set (&qfields::classname, game::Str (QSTR(70444, "vr_test_flatladder")));
 		// flat.solid = SOLID_TRIGGER;
@@ -506,7 +496,7 @@ void AD_WorldTest (float request, int p)
 		// flat.vr_climb_ladder = 1;
 		Ent (flat).set (&qfields::vr_climb_ladder, 1.0f);
 		// setorigin(flat, '0 0 0');
-		QBUILTIN(qb::setorigin, flat, glm::vec3(0.0f, 0.0f, 0.0f));
+		bi::setorigin (Ent (flat), glm::vec3(0.0f, 0.0f, 0.0f));
 		// vector lo = wall - '16 16 0', hi = wall + '16 16 128';
 		lo = wall - glm::vec3(16.0f, 16.0f, 0.0f);
 		hi = wall + glm::vec3(16.0f, 16.0f, 128.0f);
@@ -524,9 +514,9 @@ void AD_WorldTest (float request, int p)
 		}
 		lo.z = E(p)->origin.z + E(p)->mins.z;
 		// setsize(flat, lo, hi);
-		QBUILTIN(qb::setsize, flat, lo, hi);
+		bi::setsize (Ent (flat), lo, hi);
 		// n_z, trace_fraction));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70448, "adworld: flat ladder wall %g %g %g normal %g %g %g fraction ..."), wall.x, wall.y, wall.z, n.x, n.y, n.z, G->trace_fraction));
+		bi::bprint (bi::sprintf (QSTRS(70448, "adworld: flat ladder wall %g %g %g normal %g %g %g fraction ..."), wall.x, wall.y, wall.z, n.x, n.y, n.z, G->trace_fraction));
 	}
 	// self = os; other = oo;
 	G->self = Ent (os);

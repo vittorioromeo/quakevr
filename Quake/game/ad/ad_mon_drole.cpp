@@ -22,9 +22,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -241,6 +238,8 @@ constexpr int ad_monster_drole = 15032;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -2193,7 +2192,7 @@ void ad_drole_fire ()
 	// self.ad_attack_speed = 80;
 	self.set (&qfields::ad_attack_speed, 80.0f);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -2695,43 +2694,43 @@ void ad_monster_drole ()
 	// self.ad_gib3mdl = "progs/gib_droleleg1.mdl"; // stretched out leg
 	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(69001, "progs/gib_droleleg1.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// precache_model (ad_MODEL_PROJ_DROLE);  // growing fireball
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_DROLE);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_DROLE));
 	// self.ad_idle_sound = "drole/idle.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69002, "drole/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("drole/enrage.wav"); // sight2.wav
-	QBUILTIN(qb::precache_sound, QSTR(68995, "drole/enrage.wav"));
+	bi::precache_sound (QSTRS(68995, "drole/enrage.wav"));
 	// precache_sound ("drole/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68996, "drole/death.wav"));
+	bi::precache_sound (QSTRS(68996, "drole/death.wav"));
 	// self.ad_pain_sound = "drole/pain.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69003, "drole/pain.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound ("drole/fire.wav");  // Launch rockets
-	QBUILTIN(qb::precache_sound, QSTR(68994, "drole/fire.wav"));
+	bi::precache_sound (QSTRS(68994, "drole/fire.wav"));
 	// precache_sound ("drole/r_explode.wav"); // unique explosion sound
-	QBUILTIN(qb::precache_sound, QSTR(67647, "drole/r_explode.wav"));
+	bi::precache_sound (QSTRS(67647, "drole/r_explode.wav"));
 	// precache_sound ("drole/strike1.wav"); // melee impacts
-	QBUILTIN(qb::precache_sound, QSTR(68992, "drole/strike1.wav"));
+	bi::precache_sound (QSTRS(68992, "drole/strike1.wav"));
 	// precache_sound ("drole/strike2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68993, "drole/strike2.wav"));
+	bi::precache_sound (QSTRS(68993, "drole/strike2.wav"));
 	// precache_sound ("drole/swipe.wav");  // Missed melee
-	QBUILTIN(qb::precache_sound, QSTR(68991, "drole/swipe.wav"));
+	bi::precache_sound (QSTRS(68991, "drole/swipe.wav"));
 	// self.ad_sight_sound = "drole/sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69004, "drole/sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// if (self.ad_poisonous) {
 	if (self->ad_poisonous != 0.0f)
 	{
@@ -2740,7 +2739,7 @@ void ad_monster_drole ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_DROLEGRN); // growing poisonball
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_DROLEGRN);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_DROLEGRN));
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);

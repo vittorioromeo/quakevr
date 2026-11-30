@@ -39,20 +39,6 @@ constexpr int ad_bbmaxs_z = 3208;
 } // namespace fld
 namespace qb
 {
-constexpr int particle = 42;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int vtos = 24;
-constexpr int vectoangles = 44;
-constexpr int pointcontents = 36;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int makevectors = 2;
-constexpr int precache_sound = 18;
-constexpr int precache_model = 19;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -97,6 +83,7 @@ constexpr int ad_misc_breakable_pot2aflr = 10002;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -181,7 +168,7 @@ void ad_breakable_particle ()
 	t0 = self->pos1.x;
 	F(OFS_RETURN) = qbi::random();
 	F(OFS_RETURN) = qbi::rint(t0 + (F(OFS_RETURN) * self->pos1.y));
-	QBUILTIN(qb::particle, self->origin, self->oldorigin, F(OFS_RETURN), self->pos1.z);
+	bi::particle (self->origin, self->oldorigin, F(OFS_RETURN), self->pos1.z);
 	// if (self.ad_pain_finished < time) self.think = ad_breakable_remove;
 	if (self->ad_pain_finished < G->time)
 	{
@@ -369,7 +356,7 @@ void ad_funcbreakable_use ()
 			}
 			// self.ad_movetarget = find(world, targetname, self.target);
 		}
-		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		bi::find (G->world, fld::targetname, self->target);
 		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
 		// if (self.ad_movetarget.flags & ad_FL_MONSTER) {
 		if ((float)((int)E(self->ad_movetarget)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -429,13 +416,13 @@ void ad_funcbreakable_use ()
 				}
 				else
 				{
-					QBUILTIN(qb::dprint, QSTR(67324, "....... "));
-					QBUILTIN(qb::dprint, E(self->ad_movetarget)->classname.bits ());
+					bi::dprint (QSTRS(67324, "....... "));
+					bi::dprint (E(self->ad_movetarget)->classname);
 					// dprint (" at "); dprint (vtos(self.origin));
-					QBUILTIN(qb::dprint, QSTR(53810, " at "));
-					QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, self->origin));
+					bi::dprint (QSTRS(53810, " at "));
+					bi::dprint (bi::vtos (self->origin));
 					// dprint (" larger than breakable!\n");
-					QBUILTIN(qb::dprint, QSTR(67325, " larger than breakable!\n"));
+					bi::dprint (QSTRS(67325, " larger than breakable!\n"));
 					// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 					qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 					// self.waitmin = ad_TRUE;   // Only fire breakable ONCE
@@ -501,7 +488,7 @@ void ad_funcbreakable_use ()
 			ad_dirorg = E(self->ad_activate)->origin;
 			// ad_dirvec = vectoangles(self.ad_attachment.origin - ad_dirorg);
 		}
-		ad_dirvec = QBUILTINV(qb::vectoangles, E(self->ad_attachment)->origin - ad_dirorg);
+		ad_dirvec = bi::vectoangles (E(self->ad_attachment)->origin - ad_dirorg);
 		// if (ad_developer > 0) {
 	}
 	if (G->ad_developer > 0.0f)
@@ -567,7 +554,7 @@ void ad_funcbreakable_use ()
 				ad_rorg.z = t0 + (F(OFS_RETURN) * self->ad_brkvol.z);
 				// ad_content_flag = pointcontents(ad_rorg);
 			}
-			ad_content_flag = QBUILTINF(qb::pointcontents, ad_rorg);
+			ad_content_flag = bi::pointcontents (ad_rorg);
 			// if (ad_content_flag != ad_CONTENT_SOLID && ad_content_flag != ad_CONTENT_SKY) ad_content_loop = -1;
 			if ((ad_content_flag != G->CONTENT_SOLID_) && (ad_content_flag != G->CONTENT_SKY_))
 			{
@@ -582,7 +569,7 @@ void ad_funcbreakable_use ()
 		if (ad_content_loop < 0.0f)
 		{
 			// ad_newmis = spawn();
-			G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+			G->ad_newmis = Ent (bi::spawn ().ofs ());
 			// ad_newmis.classname = "rubble";
 			Ent (G->ad_newmis).set (&qfields::classname, game::Str (QSTR(62283, "rubble")));
 			// ad_newmis.ad_classtype = ad_CT_FUNCBREAKOBJ;
@@ -597,27 +584,27 @@ void ad_funcbreakable_use ()
 			// if (self.lip < 1) setmodel (ad_newmis, self.ad_brkobj1);
 			if (self->lip < 1.0f)
 			{
-				QBUILTIN(qb::setmodel, G->ad_newmis, self->ad_brkobj1.bits ());
+				bi::setmodel (G->ad_newmis, self->ad_brkobj1);
 				// else if (self.lip < 2) setmodel (ad_newmis, self.ad_brkobj2);
 			}
 			else if (self->lip < 2.0f)
 			{
-				QBUILTIN(qb::setmodel, G->ad_newmis, self->ad_brkobj2.bits ());
+				bi::setmodel (G->ad_newmis, self->ad_brkobj2);
 				// else if (self.lip < 3) setmodel (ad_newmis, self.ad_brkobj3);
 			}
 			else if (self->lip < 3.0f)
 			{
-				QBUILTIN(qb::setmodel, G->ad_newmis, self->ad_brkobj3.bits ());
+				bi::setmodel (G->ad_newmis, self->ad_brkobj3);
 				// else setmodel (ad_newmis, self.ad_brkobj4);
 			}
 			else
 			{
-				QBUILTIN(qb::setmodel, G->ad_newmis, self->ad_brkobj4.bits ());
+				bi::setmodel (G->ad_newmis, self->ad_brkobj4);
 				// setorigin (ad_newmis, ad_rorg);
 			}
-			QBUILTIN(qb::setorigin, G->ad_newmis, ad_rorg);
+			bi::setorigin (G->ad_newmis, ad_rorg);
 			// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-			QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+			bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 			// if (self.ad_classtype == ad_CT_FUNCBREAKMDL) ad_newmis.skin = self.ad_exactskin;
 			if (self->ad_classtype == G->ad_CT_FUNCBREAKMDL)
 			{
@@ -670,7 +657,7 @@ void ad_funcbreakable_use ()
 			}
 			else
 			{
-				QBUILTIN(qb::makevectors, ad_dirvec);
+				bi::makevectors (ad_dirvec);
 				// ad_gvel = v_forward * (self.ad_brkvelbase_x + random() * self.ad_brkveladd_x);
 				t0 = self->ad_brkvelbase.x;
 				F(OFS_RETURN) = qbi::random();
@@ -710,9 +697,9 @@ void ad_funcbreakable_use ()
 			// ad_newmis.pos1 = self.pos1;
 			Ent (G->ad_newmis).set (&qfields::pos1, self->pos1);
 			// ad_gvel = vectoangles(ad_newmis.velocity);
-			ad_gvel = QBUILTINV(qb::vectoangles, E(G->ad_newmis)->velocity);
+			ad_gvel = bi::vectoangles (E(G->ad_newmis)->velocity);
 			// makevectors(ad_gvel);
-			QBUILTIN(qb::makevectors, ad_gvel);
+			bi::makevectors (ad_gvel);
 			// ad_newmis.oldorigin = v_forward;
 			Ent (G->ad_newmis).set (&qfields::oldorigin, G->v_forward);
 			// if (self.ad_brkgravity) ad_newmis.gravity = self.ad_brkgravity;
@@ -735,7 +722,7 @@ void ad_funcbreakable_use ()
 		return;
 	}
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// if (self.spawnflags & ad_BREAK_EXPLOSION) {
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -834,7 +821,7 @@ void ad_funcbreakable_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 		return;
 	}
 	// makevectors(ad_inflictor.angles);
-	QBUILTIN(qb::makevectors, E(ad_inflictor)->angles);
+	bi::makevectors (E(ad_inflictor)->angles);
 	// ad_vel = -v_up*2;
 	ad_vel = (glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up) * 2.0f;
 	// while(ad_loop_count < 4) {
@@ -846,7 +833,7 @@ void ad_funcbreakable_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 		v0 = ad_vel * 0.100000001f;
 		t0 = self->ad_bleedcolour;
 		t0 = t0 + qbi::rint(qbi::random() * 7.0f);
-		QBUILTIN(qb::particle, E(ad_inflictor)->origin, v0, t0, ad_damage);
+		bi::particle (E(ad_inflictor)->origin, v0, t0, ad_damage);
 		// ad_loop_count = ad_loop_count + 1;
 		ad_loop_count = ad_loop_count + 1.0f;
 	}
@@ -1041,7 +1028,7 @@ void ad_breakable_cache ()
 		}
 		// precache_sound(self.noise);
 	}
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// if (self.ad_brkimpsound < ad_BTYPE_ROCK || self.ad_brkimpsound > ad_BTYPE_CUSTOM)
 	if (self->ad_brkimpsound < G->TRUE_ || self->ad_brkimpsound > G->MOVETYPE_BOUNCE_)
 	{
@@ -1252,13 +1239,13 @@ void ad_breakable_cache ()
 		}
 		// precache_sound (self.noise1);
 	}
-	QBUILTIN(qb::precache_sound, self->noise1.bits ());
+	bi::precache_sound (self->noise1);
 	// precache_sound (self.noise2);
-	QBUILTIN(qb::precache_sound, self->noise2.bits ());
+	bi::precache_sound (self->noise2);
 	// precache_sound (self.noise3);
-	QBUILTIN(qb::precache_sound, self->noise3.bits ());
+	bi::precache_sound (self->noise3);
 	// precache_sound (self.noise4);
-	QBUILTIN(qb::precache_sound, self->noise4.bits ());
+	bi::precache_sound (self->noise4);
 	// if (self.ad_brkobjects < ad_BMODTYPE_SELF) self.ad_brkobjects = ad_BMODTYPE_ROCK1;
 	if (self->ad_brkobjects < G->TRUE_)
 	{
@@ -2309,13 +2296,13 @@ void ad_breakable_cache ()
 		}
 		// precache_model(self.ad_brkobj1);
 	}
-	QBUILTIN(qb::precache_model, self->ad_brkobj1.bits ());
+	bi::precache_model (self->ad_brkobj1);
 	// precache_model(self.ad_brkobj2);
-	QBUILTIN(qb::precache_model, self->ad_brkobj2.bits ());
+	bi::precache_model (self->ad_brkobj2);
 	// precache_model(self.ad_brkobj3);
-	QBUILTIN(qb::precache_model, self->ad_brkobj3.bits ());
+	bi::precache_model (self->ad_brkobj3);
 	// precache_model(self.ad_brkobj4);
-	QBUILTIN(qb::precache_model, self->ad_brkobj4.bits ());
+	bi::precache_model (self->ad_brkobj4);
 	// };
 }
 
@@ -2462,7 +2449,7 @@ void ad_breakable_trigger_touch ()
 	// { if (other.flags & ad_FL_CLIENT) dprint("Client "); };
 	if ((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
-		QBUILTIN(qb::dprint, QSTR(67383, "Client "));
+		bi::dprint (QSTRS(67383, "Client "));
 	}
 }
 
@@ -2472,7 +2459,7 @@ void ad_breakable_trigger_field (int ad_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_trigger_field);
 	// ad_targ.ad_trigger_field = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	Ent (ad_targ).set (&qfields::ad_trigger_field, Ent (I(OFS_RETURN)));
 	// ad_targ.ad_trigger_field.ad_classtype = ad_CT_TEMPTRIG;
 	Ent (E(ad_targ)->ad_trigger_field).set (&qfields::ad_classtype, G->ad_CT_TEMPTRIG);
@@ -2485,9 +2472,9 @@ void ad_breakable_trigger_field (int ad_targ)
 	// ad_targ.ad_trigger_field.touch = ad_breakable_trigger_touch;
 	Ent (E(ad_targ)->ad_trigger_field).set (&qfields::touch, G->ad_breakable_trigger_touch);
 	// setsize(ad_targ.ad_trigger_field, ad_targ.ad_bbmins, ad_targ.ad_bbmaxs);
-	QBUILTIN(qb::setsize, E(ad_targ)->ad_trigger_field.bits (), E(ad_targ)->ad_bbmins, E(ad_targ)->ad_bbmaxs);
+	bi::setsize (E(ad_targ)->ad_trigger_field, E(ad_targ)->ad_bbmins, E(ad_targ)->ad_bbmaxs);
 	// setorigin(ad_targ.ad_trigger_field, ad_targ.origin);
-	QBUILTIN(qb::setorigin, E(ad_targ)->ad_trigger_field.bits (), E(ad_targ)->origin);
+	bi::setorigin (E(ad_targ)->ad_trigger_field, E(ad_targ)->origin);
 	// };
 }
 
@@ -2508,20 +2495,20 @@ void ad_breakable_on ()
 		// self.movetype = ad_MOVETYPE_PUSH;
 		self.set (&qfields::movetype, G->AID_PLASMA_);
 		// setmodel (self, self.model);
-		QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+		bi::setmodel (G->self, self->model);
 		// setorigin (self, self.origin);
-		QBUILTIN(qb::setorigin, G->self, self->origin);
+		bi::setorigin (G->self, self->origin);
 		// setsize (self, self.mins , self.maxs);
-		QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+		bi::setsize (G->self, self->mins, self->maxs);
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.origin = ad_bmodel_origin(self);
 		t0 = self->ad_attachment.ofs ();
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 		Ent (t0).set (&qfields::origin, QV(OFS_RETURN));
 		// setorigin(self.ad_attachment, self.ad_attachment.origin);
-		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), E(self->ad_attachment)->origin);
+		bi::setorigin (self->ad_attachment, E(self->ad_attachment)->origin);
 		// else {
 		// self.solid = ad_SOLID_BBOX;
 	}
@@ -2531,11 +2518,11 @@ void ad_breakable_on ()
 		// self.movetype = ad_MOVETYPE_NONE;
 		self.set (&qfields::movetype, 0.0f);
 		// setmodel (self, self.mdl);
-		QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+		bi::setmodel (G->self, self->mdl);
 		// setorigin (self, self.origin);
-		QBUILTIN(qb::setorigin, G->self, self->origin);
+		bi::setorigin (G->self, self->origin);
 		// setsize (self, self.ad_bbmins , self.ad_bbmaxs);
-		QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+		bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 		// self.angles = self.pos2;
 		self.set (&qfields::angles, self->pos2);
 		// self.skin = self.ad_exactskin;
@@ -2645,32 +2632,32 @@ void ad_func_breakable ()
 		if (self->ad_brktrigjump != 0.0f || self->ad_brktrigmissile != 0.0f)
 		{
 			// dprint("\b[BRKMDL]\b trigger jump/missile exception!\n");
-			QBUILTIN(qb::dprint, QSTR(67384, "........ trigger jump/missile exception!\n"));
+			bi::dprint (QSTRS(67384, "........ trigger jump/missile exception!\n"));
 			// else {
 			// dprint("\b[BRKMDL]\b Cannot be triggered or shoot, removed\n");
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(67385, "........ Cannot be triggered or shoot, removed\n"));
+			bi::dprint (QSTRS(67385, "........ Cannot be triggered or shoot, removed\n"));
 			// setmodel (self, self.model); // set size and link into world
-			QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+			bi::setmodel (G->self, self->model);
 			// setorigin (self, self.origin);
-			QBUILTIN(qb::setorigin, G->self, self->origin);
+			bi::setorigin (G->self, self->origin);
 			// setsize (self, self.mins , self.maxs);
-			QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+			bi::setsize (G->self, self->mins, self->maxs);
 			// self.oldorigin = ad_bmodel_origin(self);
 			QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 			self.set (&qfields::oldorigin, QV(OFS_RETURN));
 			// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 			// dprint("\b[BRKMDL]\b Origin - ");
-			QBUILTIN(qb::dprint, QSTR(67386, "........ Origin - "));
+			bi::dprint (QSTRS(67386, "........ Origin - "));
 			// dprint(vtos(self.oldorigin));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, self->oldorigin));
+			bi::dprint (bi::vtos (self->oldorigin));
 			// dprint("\n");
-			QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+			bi::dprint (QSTRS(53510, "\n"));
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 			// self.ad_classtype = ad_CT_FUNCBREAK;
@@ -2707,11 +2694,11 @@ void ad_func_breakable_spawner ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[BRKTRIG]\b Missing targetname\n");
-		QBUILTIN(qb::dprint, QSTR(67387, "......... Missing targetname\n"));
+		bi::dprint (QSTRS(67387, "......... Missing targetname\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2788,7 +2775,7 @@ void ad_breakable_wall_state ()
 			self.set (&qfields::movetype, 0.0f);
 			// setmodel (self, self.mdl);
 		}
-		QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+		bi::setmodel (G->self, self->mdl);
 		// };
 		return;
 	}
@@ -2895,7 +2882,7 @@ void ad_func_breakable_wall ()
 	// self.movetype = ad_MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// if (self.spawnflags & ad_BREAKWALL_FADEOUT) self.wait = -1;
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -2939,7 +2926,7 @@ void ad_trig_monbreak_delay ()
 	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 	{
 		// self.owner = find(world,targetname,self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+		bi::find (G->world, fld::targetname, E(G->self)->target);
 		game::self ().set (&qfields::owner, Ent (I(OFS_RETURN)));
 		// if (self.owner.ad_classtype == ad_CT_FUNCBREAK) {
 		if (E(E(G->self)->owner)->ad_classtype == G->ad_CT_FUNCBREAK)
@@ -2976,7 +2963,7 @@ void ad_trig_monbreak_use ()
 	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
 	{
 		// self.enemy = find(world,targetname,self.ad_target2);
-		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->ad_target2.bits ());
+		bi::find (G->world, fld::targetname, E(G->self)->ad_target2);
 		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// if (self.enemy.flags & ad_FL_MONSTER) {
 		if ((float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -3109,7 +3096,7 @@ void ad_misc_breakable_vase1 ()
 		self.set (&qfields::mdl, game::Str (QSTR(67388, "progs/brk_vase1.mdl")));
 	}
 	// precache_model(self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.ad_brkobj1 == "") self.ad_brkobj1 = "progs/brk_vase1part1.mdl";
 	if (QCPP_SEQ(self->ad_brkobj1, QSTR(53425, "")))
 	{
@@ -3275,7 +3262,7 @@ void ad_misc_breakable_pot_setup ()
 		break;
 	}
 	// precache_model(self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.ad_brkmdltype == 11 || self.ad_brkmdltype == 21) {
 	t0 = self->ad_brkmdltype == 11.0f;
 	if (!QI(t0))

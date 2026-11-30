@@ -31,15 +31,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int particle = 42;
-constexpr int find = 17;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int setmodel = 4;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -60,6 +51,7 @@ constexpr int ad_func_pushable = 10015;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -183,7 +175,7 @@ void ad_func_pushable_movement ()
 	if (!QI((float)((int)self->spawnflags & (int)G->FL_CLIENT_)))
 	{
 		// makevectors(self.finalangle);
-		QBUILTIN(qb::makevectors, self->finalangle);
+		bi::makevectors (self->finalangle);
 		// self.movedir = normalize(v_forward);
 		QSETV(OFS_RETURN, qbi::normalize(G->v_forward));
 		self.set (&qfields::movedir, QV(OFS_RETURN));
@@ -202,7 +194,7 @@ void ad_func_pushable_movement ()
 		t0 = self->ad_move_state.y + (self->size.y * 0.5f);
 		QSETF(G->self, fld::ad_move_state_y, 458579, t0);
 		// traceline(self.ad_move_state, self.ad_move_state+'0 0 -1024', ad_FALSE, self);
-		QBUILTIN(qb::traceline, self->ad_move_state, self->ad_move_state + glm::vec3(0.0f, 0.0f, -1024.0f), G->cVR_OffHand, G->self);
+		bi::traceline (self->ad_move_state, self->ad_move_state + glm::vec3(0.0f, 0.0f, -1024.0f), G->cVR_OffHand, G->self);
 		// self.t_length = fabs(trace_endpos_z - self.ad_move_state_z);
 		F(OFS_RETURN) = qbi::fabs(G->trace_endpos.z - self->ad_move_state.z);
 		self.set (&qfields::t_length, F(OFS_RETURN));
@@ -337,7 +329,7 @@ void ad_func_pushable_pain (int ad_inflictor, int, float ad_damage)
 		return;
 	}
 	// makevectors(ad_inflictor.angles);
-	QBUILTIN(qb::makevectors, E(ad_inflictor)->angles);
+	bi::makevectors (E(ad_inflictor)->angles);
 	// ad_vel = -v_up*2;
 	ad_vel = (glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up) * 2.0f;
 	// while(ad_loop_count < 4) {
@@ -349,7 +341,7 @@ void ad_func_pushable_pain (int ad_inflictor, int, float ad_damage)
 		v0 = ad_vel * 0.100000001f;
 		t0 = self->ad_bleedcolour;
 		t0 = t0 + qbi::rint(qbi::random() * 7.0f);
-		QBUILTIN(qb::particle, E(ad_inflictor)->origin, v0, t0, ad_damage);
+		bi::particle (E(ad_inflictor)->origin, v0, t0, ad_damage);
 		// ad_loop_count = ad_loop_count + 1;
 		ad_loop_count = ad_loop_count + 1.0f;
 	}
@@ -382,7 +374,7 @@ void ad_func_pushable_death ()
 	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
 	{
 		// self.enemy = find (world, targetname, self.ad_target2);
-		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->ad_target2.bits ());
+		bi::find (G->world, fld::targetname, E(G->self)->ad_target2);
 		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// if (self.enemy.ad_classtype == ad_CT_FUNCBREAKSPN) {
 		if (E(E(G->self)->enemy)->ad_classtype == G->ad_CT_FUNCBREAKSPN)
@@ -390,7 +382,7 @@ void ad_func_pushable_death ()
 			// self.enemy.origin = self.oldorigin;
 			Ent (E(G->self)->enemy).set (&qfields::origin, E(G->self)->oldorigin);
 			// setorigin(self.enemy, self.enemy.origin);
-			QBUILTIN(qb::setorigin, E(G->self)->enemy.bits (), E(E(G->self)->enemy)->origin);
+			bi::setorigin (E(G->self)->enemy, E(E(G->self)->enemy)->origin);
 			// self.enemy.ad_brkvol = self.size;
 			Ent (E(G->self)->enemy).set (&qfields::ad_brkvol, E(G->self)->size);
 			// ad_trigger_ent(self.enemy, self.ad_activate);
@@ -449,7 +441,7 @@ void ad_func_pushable_death ()
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 	QSETV3(G->self, fld::ad_move_state, 458843, QV(OFS_RETURN));
 	// traceline(self.ad_move_state, self.ad_move_state + '0 0 1024', ad_FALSE, self);
-	QBUILTIN(qb::traceline, E(G->self)->ad_move_state, E(G->self)->ad_move_state + glm::vec3(0.0f, 0.0f, 1024.0f), G->cVR_OffHand, G->self);
+	bi::traceline (E(G->self)->ad_move_state, E(G->self)->ad_move_state + glm::vec3(0.0f, 0.0f, 1024.0f), G->cVR_OffHand, G->self);
 	// if (trace_ent != self && trace_ent.ad_classtype == ad_CT_FUNCPUSHABLE)
 	t0 = G->trace_ent != G->self;
 	if (QI(t0))
@@ -522,7 +514,7 @@ void ad_func_pushable_controller_setup ()
 	// if (!self.ad_attachment) self.ad_attachment = spawn();
 	if (!self->ad_attachment)
 	{
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 	}
 	// self.ad_attachment.owner = self;
@@ -538,9 +530,9 @@ void ad_func_pushable_controller_setup ()
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 	Ent (t0).set (&qfields::origin, QV(OFS_RETURN));
 	// setorigin(self.ad_attachment, self.ad_attachment.origin);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), E(self->ad_attachment)->origin);
+	bi::setorigin (self->ad_attachment, E(self->ad_attachment)->origin);
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_attachment.think = ad_pushable_controller_think;
 	Ent (self->ad_attachment).set (&qfields::think, G->ad_pushable_controller_think);
 	// self.ad_attachment.nextthink = time + 0.1;
@@ -582,7 +574,7 @@ void ad_func_pushable_reset ()
 		return;
 	}
 	// setorigin(self, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setorigin, G->self, G->VEC_ORIGIN_);
+	bi::setorigin (G->self, G->VEC_ORIGIN_);
 	// self.velocity = self.avelocity = '0 0 0';
 	game::self ().set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	QSETV3(G->self, fld::velocity_x, 458978, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -609,7 +601,7 @@ void ad_func_pushable_off ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// };
@@ -635,7 +627,7 @@ void ad_func_pushable_on ()
 	// ad_func_pushable_push();
 	qc::ad_func_pushable_push();
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// if (!self.ad_attachment) ad_func_pushable_controller_setup();
 	if (!self->ad_attachment)
 	{
@@ -779,11 +771,11 @@ void ad_func_pushable ()
 		}
 		// precache_sound (self.noise1);
 	}
-	QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
+	bi::precache_sound (E(G->self)->noise1);
 	// precache_sound (self.noise2);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
+	bi::precache_sound (E(G->self)->noise2);
 	// precache_sound (self.noise3);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise3.bits ());
+	bi::precache_sound (E(G->self)->noise3);
 	// self.ad_classtype = ad_CT_FUNCPUSHABLE;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_FUNCPUSHABLE);
 	// self.ad_classgroup = ad_CG_BREAKABLE;
@@ -847,11 +839,11 @@ void ad_func_pushable ()
 	// ad_func_pushable_solid();
 	qc::ad_func_pushable_solid();
 	// setmodel(self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+	bi::setmodel (G->self, E(G->self)->mdl);
 	// setorigin(self, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setorigin, G->self, G->VEC_ORIGIN_);
+	bi::setorigin (G->self, G->VEC_ORIGIN_);
 	// setsize(self, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, G->self, E(G->self)->mins, E(G->self)->maxs);
+	bi::setsize (G->self, E(G->self)->mins, E(G->self)->maxs);
 	// self.t_width = rint((self.size_x + self.size_y) * 0.5);
 	F(OFS_RETURN) = qbi::rint((E(G->self)->size.x + E(G->self)->size.y) * 0.5f);
 	game::self ().set (&qfields::t_width, F(OFS_RETURN));

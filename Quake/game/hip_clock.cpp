@@ -59,6 +59,7 @@ void clockFirstThink (Ent self)
 	self.set (&qfields::think, game::Fn (fnum::clock_think));
 	clockThink (self);
 }
+namespace bi = game::bi;
 } // namespace
 
 // The table's and other files' entry points: self from the global (the callees still read it there). (The

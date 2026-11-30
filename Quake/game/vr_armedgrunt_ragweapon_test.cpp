@@ -20,14 +20,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int strcat = 9630;
-constexpr int cvar_set = 49;
-constexpr int localcmd = 39;
-constexpr int ftos = 23;
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int ragdollshovetopple = 161;
-constexpr int sprintf = 65;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -38,6 +30,8 @@ constexpr int VR_AGRW_Frame = 21203;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -95,7 +89,7 @@ int VR_AGRW_Name (float c)
 	{
 		ternary_77502 = QSTR(73762, " stagger");
 	}
-	return QBUILTINI(qb::strcat, ternary, ternary_77502);
+	return bi::strcat (Str (ternary), Str (ternary_77502)).id ();
 }
 
 // vr_armedgrunt_ragweapon_test.qc:33
@@ -125,12 +119,12 @@ void VR_AGRW_Frame ()
 			// vr_agrw_check = cvar_hget(cvarh_vr_agrunt_ragweapon_check);
 			G->vr_agrw_check = qbi::cvar_hget(G->cvarh_vr_agrunt_ragweapon_check);
 			// cvar_set("vr_agrunt_fall_keep_impact", "100");
-			QBUILTIN(qb::cvar_set, QSTR(51279, "vr_agrunt_fall_keep_impact"), QSTR(61166, "100"));
+			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), QSTRS(61166, "100"));
 			// if(!vr_agrw_check)
 			if (!QI(G->vr_agrw_check))
 			{
 				// cvar_set("vr_agrunt_ragweapon_check", "1");
-				QBUILTIN(qb::cvar_set, QSTR(51361, "vr_agrunt_ragweapon_check"), QSTR(54853, "1"));
+				bi::cvar_set (QSTRS(51361, "vr_agrunt_ragweapon_check"), QSTRS(54853, "1"));
 			}
 			// if(vr_agrw_case >= VR_AGRW_Cases())
 		}
@@ -138,33 +132,33 @@ void VR_AGRW_Frame ()
 		if (G->vr_agrw_case >= F(OFS_RETURN))
 		{
 			// localcmd("vr_agrunt_ragweapon_err done\n");
-			QBUILTIN(qb::localcmd, QSTR(73763, "vr_agrunt_ragweapon_err done\n"));
+			bi::localcmd (QSTRS(73763, "vr_agrunt_ragweapon_err done\n"));
 			// cvar_set("vr_agrunt_test_kind", ftos(vr_agrw_kind0));
-			QBUILTIN(qb::ftos, G->vr_agrw_kind0);
-			QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), F(OFS_RETURN));
+			bi::ftos (G->vr_agrw_kind0);
+			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
 			// cvar_set("vr_agrunt_fall_keep_impact", ftos(vr_agrw_keep));
-			QBUILTIN(qb::ftos, G->vr_agrw_keep);
-			QBUILTIN(qb::cvar_set, QSTR(51279, "vr_agrunt_fall_keep_impact"), F(OFS_RETURN));
+			bi::ftos (G->vr_agrw_keep);
+			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (F(OFS_RETURN))));
 			// cvar_set("vr_agrunt_ragweapon_check", ftos(vr_agrw_check));
-			QBUILTIN(qb::ftos, G->vr_agrw_check);
-			QBUILTIN(qb::cvar_set, QSTR(51361, "vr_agrunt_ragweapon_check"), F(OFS_RETURN));
+			bi::ftos (G->vr_agrw_check);
+			bi::cvar_set (QSTRS(51361, "vr_agrunt_ragweapon_check"), Str (QI (F(OFS_RETURN))));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (p).set (&qfields::flags, t0);
 			// vr_agrw_case = 0;
 			G->vr_agrw_case = 0.0f;
 			// cvar_set("vr_agrunt_test", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 			// return;
 			return;
 		}
 		// cvar_set("vr_agrunt_test_kind", ftos(floor(vr_agrw_case / 2)));
-		QBUILTIN(qb::ftos, qbi::floor(G->vr_agrw_case / 2.0f));
-		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), F(OFS_RETURN));
+		bi::ftos (qbi::floor(G->vr_agrw_case / 2.0f));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
 		// p.flags = p.flags | FL_NOTARGET;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// setorigin(p, vr_agrw_home);
-		QBUILTIN(qb::setorigin, p, G->vr_agrw_home);
+		bi::setorigin (Ent (p), G->vr_agrw_home);
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(vr_agrw_case >= 4 ? WID_SWORD : WID_SHOTGUN, 80);
@@ -202,9 +196,9 @@ void VR_AGRW_Frame ()
 			return;
 		}
 		// localcmd("vr_agrunt_ragweapon_err clear\n");
-		QBUILTIN(qb::localcmd, QSTR(73764, "vr_agrunt_ragweapon_err clear\n"));
+		bi::localcmd (QSTRS(73764, "vr_agrunt_ragweapon_err clear\n"));
 		// makevectors('0 1 0' * g.angles_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 		// vector back = v_forward * -1;
 		back = G->v_forward * -1.0f;
 		// if(vr_agrw_case & 1)
@@ -213,7 +207,7 @@ void VR_AGRW_Frame ()
 			// VR_Knockdown_Start(g);
 			qc::VR_Knockdown_Start(g_);
 			// ragdollshovetopple(g, back, 1, FALSE, 40);
-			QBUILTIN(qb::ragdollshovetopple, g_, back, 1.0f, G->cVR_OffHand, 40.0f);
+			bi::ragdollshovetopple (Ent (g_), back, 1.0f, G->cVR_OffHand, 40.0f);
 			// else
 			// VR_Knockdown_Stagger(g, back, 1, 1);
 		}
@@ -260,7 +254,7 @@ void VR_AGRW_Frame ()
 	if (QI(QCPP_SNE(why, QSTR(53425, ""))))
 	{
 		// VR_AGT_Check(sprintf("ragweapon %s: %s:", name, why), FALSE);
-		F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73767, "ragweapon %s: %s:"), name, why);
+		F(OFS_PARM0) = bi::sprintf (QSTRS(73767, "ragweapon %s: %s:"), name, why).bits ();
 		F(OFS_PARM1) = G->cVR_OffHand;
 		QCPP_CALL(739148, 2, qct::VR_AGT_Check);
 		// else if(!vr_agrw_down || g.vr_knockdown)
@@ -273,7 +267,7 @@ void VR_AGRW_Frame ()
 			return;
 		}
 		// VR_AGT_Print(sprintf("ragweapon %s: up again after %.2f s", name, t));
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73768, "ragweapon %s: up again after %.2f s"), name, t)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73768, "ragweapon %s: up again after %.2f s"), name, t).bits ()));
 		// localcmd(sprintf("vr_agrunt_ragweapon_err \"%s\"%s\n", name, why != "" ? " -1" : "")); // (-1: counted failed)
 	}
 	if (QI(QCPP_SNE(why, QSTR(53425, ""))))
@@ -284,7 +278,7 @@ void VR_AGRW_Frame ()
 	{
 		ternary_77508 = QSTR(53425, "");
 	}
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73769, "vr_agrunt_ragweapon_err \"%s\"%s\n"), name, ternary_77508));
+	bi::localcmd (bi::sprintf (QSTRS(73769, "vr_agrunt_ragweapon_err \"%s\"%s\n"), name, ternary_77508));
 	// VR_AGT_Remove(g);
 	qc::VR_AGT_Remove(g_);
 	// vr_agt_grunt = world;

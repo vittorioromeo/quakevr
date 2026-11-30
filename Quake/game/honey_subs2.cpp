@@ -18,12 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int objerror = 10;
-constexpr int dprint = 22;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -66,6 +60,8 @@ constexpr int sin_interpolate = 8473;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -80,7 +76,7 @@ float mod (float v, float m)
 	// if(m == 0) objerror("Illegal op: mod(x, 0)!");
 	if (m == 0.0f)
 	{
-		QBUILTIN(qb::objerror, QSTR(62969, "Illegal op: mod(x, 0)!"));
+		bi::objerror (QSTRS(62969, "Illegal op: mod(x, 0)!"));
 	}
 	// if(fabs(v) < m) return v;
 	t0 = qbi::fabs(v) < m;
@@ -371,7 +367,7 @@ void dprint_digit (float f)
 	if (d == 0.0f)
 	{
 		// dprint("0");
-		QBUILTIN(qb::dprint, QSTR(53525, "0"));
+		bi::dprint (QSTRS(53525, "0"));
 		// }
 		return;
 	}
@@ -379,7 +375,7 @@ void dprint_digit (float f)
 	if (d == 1.0f)
 	{
 		// dprint("1");
-		QBUILTIN(qb::dprint, QSTR(54853, "1"));
+		bi::dprint (QSTRS(54853, "1"));
 		// }
 		return;
 	}
@@ -387,7 +383,7 @@ void dprint_digit (float f)
 	if (d == 2.0f)
 	{
 		// dprint("2");
-		QBUILTIN(qb::dprint, QSTR(54925, "2"));
+		bi::dprint (QSTRS(54925, "2"));
 		// }
 		return;
 	}
@@ -395,7 +391,7 @@ void dprint_digit (float f)
 	if (d == 3.0f)
 	{
 		// dprint("3");
-		QBUILTIN(qb::dprint, QSTR(54890, "3"));
+		bi::dprint (QSTRS(54890, "3"));
 		// }
 		return;
 	}
@@ -403,7 +399,7 @@ void dprint_digit (float f)
 	if (d == 4.0f)
 	{
 		// dprint("4");
-		QBUILTIN(qb::dprint, QSTR(54990, "4"));
+		bi::dprint (QSTRS(54990, "4"));
 		// }
 		return;
 	}
@@ -411,7 +407,7 @@ void dprint_digit (float f)
 	if (d == 5.0f)
 	{
 		// dprint("5");
-		QBUILTIN(qb::dprint, QSTR(60847, "5"));
+		bi::dprint (QSTRS(60847, "5"));
 		// }
 		return;
 	}
@@ -419,7 +415,7 @@ void dprint_digit (float f)
 	if (d == 6.0f)
 	{
 		// dprint("6");
-		QBUILTIN(qb::dprint, QSTR(56385, "6"));
+		bi::dprint (QSTRS(56385, "6"));
 		// }
 		return;
 	}
@@ -427,7 +423,7 @@ void dprint_digit (float f)
 	if (d == 7.0f)
 	{
 		// dprint("7");
-		QBUILTIN(qb::dprint, QSTR(58852, "7"));
+		bi::dprint (QSTRS(58852, "7"));
 		// }
 		return;
 	}
@@ -435,7 +431,7 @@ void dprint_digit (float f)
 	if (d == 8.0f)
 	{
 		// dprint("8");
-		QBUILTIN(qb::dprint, QSTR(56223, "8"));
+		bi::dprint (QSTRS(56223, "8"));
 		// }
 		return;
 	}
@@ -443,7 +439,7 @@ void dprint_digit (float f)
 	if (d == 9.0f)
 	{
 		// dprint("9");
-		QBUILTIN(qb::dprint, QSTR(62970, "9"));
+		bi::dprint (QSTRS(62970, "9"));
 	}
 	// }
 }
@@ -458,7 +454,7 @@ void dprint_int (float f, float numdigits)
 	if (f == 0.0f)
 	{
 		// dprint("0");
-		QBUILTIN(qb::dprint, QSTR(53525, "0"));
+		bi::dprint (QSTRS(53525, "0"));
 		// return;
 		return;
 	}
@@ -466,7 +462,7 @@ void dprint_int (float f, float numdigits)
 	if (f < 0.0f)
 	{
 		// dprint("-");
-		QBUILTIN(qb::dprint, QSTR(58150, "-"));
+		bi::dprint (QSTRS(58150, "-"));
 		// f = fabs(f);
 		f = qbi::fabs(f);
 	}
@@ -516,7 +512,7 @@ void dprint_float (float f)
 	if (f == 0.0f)
 	{
 		// dprint("0");
-		QBUILTIN(qb::dprint, QSTR(53525, "0"));
+		bi::dprint (QSTRS(53525, "0"));
 		// return;
 		return;
 	}
@@ -534,12 +530,12 @@ void dprint_float (float f)
 	if (isNegative != 0.0f)
 	{
 		// dprint("-");
-		QBUILTIN(qb::dprint, QSTR(58150, "-"));
+		bi::dprint (QSTRS(58150, "-"));
 	}
 	// dprint_int(intpart, 0);
 	qc::dprint_int(intpart, 0.0f);
 	// dprint(".");
-	QBUILTIN(qb::dprint, QSTR(58847, "."));
+	bi::dprint (QSTRS(58847, "."));
 	// decpart = mod(f, 1);
 	decpart = qc::mod(f, 1.0f);
 	// decpart = decpart * 10000;
@@ -555,11 +551,11 @@ void dprint_str_f_str (int s1, float f, int s2)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dprint_str_f_str);
 	// dprint(s1);
-	QBUILTIN(qb::dprint, s1);
+	bi::dprint (Str (s1));
 	// dprint_float(f);
 	qc::dprint_float(f);
 	// dprint(s2);
-	QBUILTIN(qb::dprint, s2);
+	bi::dprint (Str (s2));
 	// }
 }
 
@@ -569,23 +565,23 @@ void dprint_str_v_str (int s1, glm::vec3 v, int s2)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dprint_str_v_str);
 	// dprint(s1);
-	QBUILTIN(qb::dprint, s1);
+	bi::dprint (Str (s1));
 	// dprint("[");
-	QBUILTIN(qb::dprint, QSTR(62971, "["));
+	bi::dprint (QSTRS(62971, "["));
 	// dprint_float(v_x);
 	qc::dprint_float(v.x);
 	// dprint(", ");
-	QBUILTIN(qb::dprint, QSTR(54021, ", "));
+	bi::dprint (QSTRS(54021, ", "));
 	// dprint_float(v_y);
 	qc::dprint_float(v.y);
 	// dprint(", ");
-	QBUILTIN(qb::dprint, QSTR(54021, ", "));
+	bi::dprint (QSTRS(54021, ", "));
 	// dprint_float(v_z);
 	qc::dprint_float(v.z);
 	// dprint("]");
-	QBUILTIN(qb::dprint, QSTR(62972, "]"));
+	bi::dprint (QSTRS(62972, "]"));
 	// dprint(s2);
-	QBUILTIN(qb::dprint, s2);
+	bi::dprint (Str (s2));
 	// }
 }
 
@@ -601,7 +597,7 @@ void SUB_CalcMoveRotate (glm::vec3 tdest, float tspeed, glm::vec3 tangle, int fu
 	if (!QI(tspeed))
 	{
 		// objerror("No speed is defined!");
-		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
+		bi::objerror (QSTRS(54046, "No speed is defined!"));
 	}
 	// self.think1 = func;
 	self.set (&qfields::think1, game::Fn (func));
@@ -697,7 +693,7 @@ void SUB_CalcMoveRotateTime (glm::vec3 tdest, float ttime, glm::vec3 tangle, int
 	if (!QI(ttime))
 	{
 		// objerror("No time is defined!");
-		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
+		bi::objerror (QSTRS(62968, "No time is defined!"));
 	}
 	// self.think1 = func;
 	self.set (&qfields::think1, game::Fn (func));
@@ -776,7 +772,7 @@ void SUB_CalcMoveRotateDone ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMoveRotateDone);
 	// setorigin(self, self.finaldest);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->finaldest);
+	bi::setorigin (G->self, E(G->self)->finaldest);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.angles = self.finalangle;
@@ -810,7 +806,7 @@ void SUB_CalcMoveSpline (glm::vec3 tdest, glm::vec3 tangle, float ttime, float c
 	if (!QI(ttime))
 	{
 		// objerror("No time is defined!");
-		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
+		bi::objerror (QSTRS(62968, "No time is defined!"));
 	}
 	// self.think2 = func; //What to do when done
 	self.set (&qfields::think2, game::Fn (func));
@@ -825,7 +821,7 @@ void SUB_CalcMoveSpline (glm::vec3 tdest, glm::vec3 tangle, float ttime, float c
 	// a_x = a_x * -1;
 	a.x = a.x * -1.0f;
 	// makevectors(a);
-	QBUILTIN(qb::makevectors, a);
+	bi::makevectors (a);
 	// tmp = v_forward * cpOffset;
 	// self.s_p1 = self.s_p0 + tmp; //Second point
 	self.set (&qfields::s_p1, self->s_p0 + (G->v_forward * cpOffset));
@@ -836,7 +832,7 @@ void SUB_CalcMoveSpline (glm::vec3 tdest, glm::vec3 tangle, float ttime, float c
 	// a_x = a_x * -1;
 	a.x = a.x * -1.0f;
 	// makevectors(a);
-	QBUILTIN(qb::makevectors, a);
+	bi::makevectors (a);
 	// tmp = v_forward * cpOffset;
 	// self.s_p2 = self.s_p3 - tmp; //Third point
 	self.set (&qfields::s_p2, self->s_p3 - (G->v_forward * cpOffset));
@@ -867,7 +863,7 @@ void SUB_CalcMoveSpline_norotate (glm::vec3 tdest, glm::vec3 tangle, float ttime
 	if (!QI(ttime))
 	{
 		// objerror("No time is defined!");
-		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
+		bi::objerror (QSTRS(62968, "No time is defined!"));
 	}
 	// self.think2 = func; //What to do when done
 	self.set (&qfields::think2, game::Fn (func));
@@ -882,7 +878,7 @@ void SUB_CalcMoveSpline_norotate (glm::vec3 tdest, glm::vec3 tangle, float ttime
 	// a_x = a_x * -1;
 	a.x = a.x * -1.0f;
 	// makevectors(a);
-	QBUILTIN(qb::makevectors, a);
+	bi::makevectors (a);
 	// tmp = v_forward * cpOffset;
 	// self.s_p1 = self.s_p0 + tmp; //Second point
 	self.set (&qfields::s_p1, self->s_p0 + (G->v_forward * cpOffset));
@@ -893,7 +889,7 @@ void SUB_CalcMoveSpline_norotate (glm::vec3 tdest, glm::vec3 tangle, float ttime
 	// a_x = a_x * -1;
 	a.x = a.x * -1.0f;
 	// makevectors(a);
-	QBUILTIN(qb::makevectors, a);
+	bi::makevectors (a);
 	// tmp = v_forward * cpOffset;
 	// self.s_p2 = self.s_p3 - tmp; //Third point
 	self.set (&qfields::s_p2, self->s_p3 - (G->v_forward * cpOffset));
@@ -969,7 +965,7 @@ void SUB_CalcMoveSplineDone ()
 	const FnFrame frame (fnum::SUB_CalcMoveSplineDone);
 	int doIt;
 	// setorigin(self, self.s_p3);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->s_p3);
+	bi::setorigin (G->self, E(G->self)->s_p3);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.angles = self.s_finalangle;
@@ -998,7 +994,7 @@ void SUB_CalcMoveSplineDone_norotate ()
 	const FnFrame frame (fnum::SUB_CalcMoveSplineDone_norotate);
 	int doIt;
 	// setorigin(self, self.s_p3);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->s_p3);
+	bi::setorigin (G->self, E(G->self)->s_p3);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.oldorigin = self.s_finalangle;
@@ -1107,7 +1103,7 @@ glm::vec3 InterpolateAngle ()
 	// DE = normalize(DE);
 	DE_ = qbi::normalize(DE_);
 	// DE = vectoangles(DE);
-	DE_ = QBUILTINV(qb::vectoangles, DE_);
+	DE_ = bi::vectoangles (DE_);
 	// DE = DE + self.angle_ofs;
 	DE_ = DE_ + self->angle_ofs;
 	// return DE;
@@ -1154,7 +1150,7 @@ void SUB_DoLater (int func, float later)
 		return;
 	}
 	// tmp = spawn();
-	t0 = QBUILTINI(qb::spawn);
+	t0 = bi::spawn ().ofs ();
 	// tmp.think1 = func;
 	Ent (t0).set (&qfields::think1, game::Fn (func));
 	// tmp.enemy = self;

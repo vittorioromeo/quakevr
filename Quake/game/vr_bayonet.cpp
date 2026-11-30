@@ -18,10 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int traceline = 15;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -31,6 +27,7 @@ constexpr int vr_bayonet = 1540;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -62,16 +59,16 @@ void vr_bayonet ()
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// setmodel(self, "progs/bayonet.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55076, "progs/bayonet.mdl"));
+	bi::setmodel (G->self, QSTRS(55076, "progs/bayonet.mdl"));
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
-	QBUILTIN(qb::traceline, self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, G->self);
+	bi::traceline (self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, G->self);
 	// setorigin(self, trace_endpos + '0 0 0.5');
-	QBUILTIN(qb::setorigin, G->self, G->trace_endpos + glm::vec3(0.0f, 0.0f, 0.5f));
+	bi::setorigin (G->self, G->trace_endpos + glm::vec3(0.0f, 0.0f, 0.5f));
 	// self.angles = '0 0 90' + self.angles_y * '0 1 0'; // on its side: the blade flat
 	v0 = glm::vec3(0.0f, 0.0f, 90.0f) + (self->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
 	self.set (&qfields::angles, v0);
 	// setsize(self, '-1 -1 -0.5', '6.5 1 0.5');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-1.0f, -1.0f, -0.5f), glm::vec3(6.5f, 1.0f, 0.5f));
+	bi::setsize (G->self, glm::vec3(-1.0f, -1.0f, -0.5f), glm::vec3(6.5f, 1.0f, 0.5f));
 	// self.classname = "vr_bayonet";
 	self.set (&qfields::classname, game::Str (QSTR(55084, "vr_bayonet")));
 	// self.movetype = MOVETYPE_TOSS;

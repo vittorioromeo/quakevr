@@ -18,8 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int playerbodypoint = 226;
-constexpr int traceline = 15;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -33,6 +31,7 @@ constexpr int VR_Lean_Aim = 611;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -89,7 +88,7 @@ float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 		// vector q = (i > 0 && share == 2) ? playerbodypoint(t, i + 16) : '0 0 0';
 		if ((i > 0.0f) && (share == 2.0f))
 		{
-			v0 = QBUILTINV(qb::playerbodypoint, t, i + 16.0f);
+			v0 = bi::playerbodypoint (Ent (t), i + 16.0f);
 			ternary = v0;
 		}
 		else
@@ -106,7 +105,7 @@ float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 		{
 			ternary_77518 = i;
 		}
-		p = QBUILTINV(qb::playerbodypoint, t, ternary_77518);
+		p = bi::playerbodypoint (Ent (t), ternary_77518);
 		// if(i > 0 && share == 2)
 		if ((i > 0.0f) && (share == 2.0f))
 		{
@@ -124,7 +123,7 @@ float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 		// total = total + w;
 		total = total + w;
 		// traceline(eye, p, TRUE, m);
-		QBUILTIN(qb::traceline, eye, p, G->TRUE_, m);
+		bi::traceline (eye, p, G->TRUE_, Ent (m));
 		// if(trace_fraction == 1 && !trace_startsolid)
 		if ((G->trace_fraction == 1.0f) && (!G->trace_startsolid))
 		{
@@ -283,7 +282,7 @@ glm::vec3 VR_Lean_Aim (int m, glm::vec3 dir, float lobbed)
 	// vector eye = m.origin + m.view_ofs;
 	eye = E(m)->origin + E(m)->view_ofs;
 	// traceline(eye, t.origin + t.view_ofs, TRUE, m);
-	QBUILTIN(qb::traceline, eye, E(t)->origin + E(t)->view_ofs, G->TRUE_, m);
+	bi::traceline (eye, E(t)->origin + E(t)->view_ofs, G->TRUE_, Ent (m));
 	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{

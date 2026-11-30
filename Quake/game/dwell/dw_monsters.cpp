@@ -28,15 +28,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -80,6 +71,7 @@ constexpr int dw_monster_excavator = 24588;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -363,19 +355,19 @@ void dw_monster_kamikaze ()
 	// if(deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// precache_model("progs/e1/mon_kami.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56467, "progs/e1/mon_kami.mdl"));
+	bi::precache_model (QSTRS(56467, "progs/e1/mon_kami.mdl"));
 	// precache_sound("kamikaze/kami_idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76204, "kamikaze/kami_idle.wav"));
+	bi::precache_sound (QSTRS(76204, "kamikaze/kami_idle.wav"));
 	// precache_sound("kamikaze/kami_scream.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76202, "kamikaze/kami_scream.wav"));
+	bi::precache_sound (QSTRS(76202, "kamikaze/kami_scream.wav"));
 	// precache_sound("kamikaze/kami_pain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76203, "kamikaze/kami_pain.wav"));
+	bi::precache_sound (QSTRS(76203, "kamikaze/kami_pain.wav"));
 	// precache_sound("zombie/z_gib.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55619, "zombie/z_gib.wav"));
+	bi::precache_sound (QSTRS(55619, "zombie/z_gib.wav"));
 	// self.classname = "monster_kamikaze";
 	self.set (&qfields::classname, game::Str (QSTR(55779, "monster_kamikaze")));
 	// self.dw_mon = DW_MON_KAMIKAZE;
@@ -399,9 +391,9 @@ void dw_monster_kamikaze ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/e1/mon_kami.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56467, "progs/e1/mon_kami.mdl"));
+	bi::setmodel (G->self, QSTRS(56467, "progs/e1/mon_kami.mdl"));
 	// setsize(self, '-16 -16 -24', '16 16 24');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
 	// DW_MonsterRow();
 	qc::DW_MonsterRow();
 	// walkmonster_start();
@@ -515,7 +507,7 @@ void dw_brute_punch ()
 	// sound(self, CHAN_WEAPON, "shambler/smack.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55603, "shambler/smack.wav"), 1.0f, G->TRUE_);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// SpawnMeatSpray(self.origin + v_forward * 16, crandom() * 100 * v_right);
 	v0 = E(G->self)->origin + (G->v_forward * 16.0f);
 	t0 = QI(qc::crandom() * 100.0f);
@@ -538,7 +530,7 @@ void dw_brute_grenade (float hand, float spray)
 		return;
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// vector org = self.origin + v_forward * 10 + v_up * 40;
 	v0 = self->origin + (G->v_forward * 10.0f);
 	org = v0 + (G->v_up * 40.0f);
@@ -578,7 +570,7 @@ void dw_brute_grenade (float hand, float spray)
 	// sound(self, CHAN_WEAPON, "brute/shoot.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(76207, "brute/shoot.wav"), 1.0f, G->TRUE_);
 	// entity g = spawn();
-	g_ = QBUILTINI(qb::spawn);
+	g_ = bi::spawn ().ofs ();
 	// g.owner = self;
 	Ent (g_).set (&qfields::owner, G->self);
 	// VR_AI_Tag(g);
@@ -590,11 +582,11 @@ void dw_brute_grenade (float hand, float spray)
 	// g.classname = "ogre_grenade";
 	Ent (g_).set (&qfields::classname, game::Str (QSTR(56879, "ogre_grenade")));
 	// setmodel(g, "progs/grenade.mdl");
-	QBUILTIN(qb::setmodel, g_, QSTR(54214, "progs/grenade.mdl"));
+	bi::setmodel (Ent (g_), QSTRS(54214, "progs/grenade.mdl"));
 	// setsize(g, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, g_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(g, org);
-	QBUILTIN(qb::setorigin, g_, org);
+	bi::setorigin (Ent (g_), org);
 	// OgreGrenadeAim(g); // (our ogre's lob, shared: Z-aware toward its enemy)
 	qc::OgreGrenadeAim(g_);
 	// g.velocity = normalize(g.velocity) * 632 + v_right * (side * 11);
@@ -604,7 +596,7 @@ void dw_brute_grenade (float hand, float spray)
 	// g.avelocity = '300 300 300';
 	Ent (g_).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// g.angles = vectoangles(g.velocity);
-	QBUILTIN(qb::vectoangles, E(g_)->velocity);
+	bi::vectoangles (E(g_)->velocity);
 	Ent (g_).set (&qfields::angles, QV(OFS_RETURN));
 	// g.touch = OgreGrenadeTouch;
 	Ent (g_).set (&qfields::touch, G->OgreGrenadeTouch);
@@ -939,37 +931,37 @@ void dw_monster_brute ()
 	// if(deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// precache_model("progs/e2/mon_brute.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56469, "progs/e2/mon_brute.mdl"));
+	bi::precache_model (QSTRS(56469, "progs/e2/mon_brute.mdl"));
 	// precache_model("progs/e2/h_brute.mdl");
-	QBUILTIN(qb::precache_model, QSTR(76148, "progs/e2/h_brute.mdl"));
+	bi::precache_model (QSTRS(76148, "progs/e2/h_brute.mdl"));
 	// precache_model("progs/grenade.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54214, "progs/grenade.mdl"));
+	bi::precache_model (QSTRS(54214, "progs/grenade.mdl"));
 	// precache_sound("brute/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76211, "brute/death1.wav"));
+	bi::precache_sound (QSTRS(76211, "brute/death1.wav"));
 	// precache_sound("brute/death2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76212, "brute/death2.wav"));
+	bi::precache_sound (QSTRS(76212, "brute/death2.wav"));
 	// precache_sound("brute/idle1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76205, "brute/idle1.wav"));
+	bi::precache_sound (QSTRS(76205, "brute/idle1.wav"));
 	// precache_sound("brute/idle2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76206, "brute/idle2.wav"));
+	bi::precache_sound (QSTRS(76206, "brute/idle2.wav"));
 	// precache_sound("brute/injure1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76209, "brute/injure1.wav"));
+	bi::precache_sound (QSTRS(76209, "brute/injure1.wav"));
 	// precache_sound("brute/injure2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76210, "brute/injure2.wav"));
+	bi::precache_sound (QSTRS(76210, "brute/injure2.wav"));
 	// precache_sound("brute/meleeswing.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76208, "brute/meleeswing.wav"));
+	bi::precache_sound (QSTRS(76208, "brute/meleeswing.wav"));
 	// precache_sound("brute/shoot.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76207, "brute/shoot.wav"));
+	bi::precache_sound (QSTRS(76207, "brute/shoot.wav"));
 	// precache_sound("brute/sight1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76213, "brute/sight1.wav"));
+	bi::precache_sound (QSTRS(76213, "brute/sight1.wav"));
 	// precache_sound("brute/sight2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76214, "brute/sight2.wav"));
+	bi::precache_sound (QSTRS(76214, "brute/sight2.wav"));
 	// precache_sound("shambler/smack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55603, "shambler/smack.wav"));
+	bi::precache_sound (QSTRS(55603, "shambler/smack.wav"));
 	// self.classname = "monster_brute";
 	self.set (&qfields::classname, game::Str (QSTR(55780, "monster_brute")));
 	// self.dw_mon = DW_MON_BRUTE;
@@ -999,9 +991,9 @@ void dw_monster_brute ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/e2/mon_brute.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56469, "progs/e2/mon_brute.mdl"));
+	bi::setmodel (G->self, QSTRS(56469, "progs/e2/mon_brute.mdl"));
 	// setsize(self, '-32 -32 -24', '32 32 64');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 64.0f));
+	bi::setsize (G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 64.0f));
 	// DW_MonsterRow();
 	qc::DW_MonsterRow();
 	// walkmonster_start();
@@ -1183,7 +1175,7 @@ void dw_exca_diveev ()
 	if (self->frame == 44.0f)
 	{
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// self.velocity = v_forward * 600;
 		self.set (&qfields::velocity, G->v_forward * 600.0f);
 		// self.movetype = MOVETYPE_FLY;
@@ -1207,7 +1199,7 @@ void dw_exca_diveev ()
 		self.set (&qfields::velocity, v0);
 	}
 	// self.angles = vectoangles(self.velocity);
-	QBUILTIN(qb::vectoangles, self->velocity);
+	bi::vectoangles (self->velocity);
 	self.set (&qfields::angles, QV(OFS_RETURN));
 	// };
 }
@@ -1313,33 +1305,33 @@ void dw_monster_excavator ()
 	// if(deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// precache_model("progs/e2/mon_excavator.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56470, "progs/e2/mon_excavator.mdl"));
+	bi::precache_model (QSTRS(56470, "progs/e2/mon_excavator.mdl"));
 	// precache_model("progs/e2/proj_crystal.mdl");
-	QBUILTIN(qb::precache_model, QSTR(76216, "progs/e2/proj_crystal.mdl"));
+	bi::precache_model (QSTRS(76216, "progs/e2/proj_crystal.mdl"));
 	// precache_model("progs/e2/gib_excavatora.mdl");
-	QBUILTIN(qb::precache_model, QSTR(76220, "progs/e2/gib_excavatora.mdl"));
+	bi::precache_model (QSTRS(76220, "progs/e2/gib_excavatora.mdl"));
 	// precache_model("progs/e2/gib_excavatorb.mdl");
-	QBUILTIN(qb::precache_model, QSTR(76219, "progs/e2/gib_excavatorb.mdl"));
+	bi::precache_model (QSTRS(76219, "progs/e2/gib_excavatorb.mdl"));
 	// precache_model("progs/e2/gib_excavatorc.mdl");
-	QBUILTIN(qb::precache_model, QSTR(76218, "progs/e2/gib_excavatorc.mdl"));
+	bi::precache_model (QSTRS(76218, "progs/e2/gib_excavatorc.mdl"));
 	// precache_model("progs/e2/gib_excavatord.mdl");
-	QBUILTIN(qb::precache_model, QSTR(76217, "progs/e2/gib_excavatord.mdl"));
+	bi::precache_model (QSTRS(76217, "progs/e2/gib_excavatord.mdl"));
 	// precache_sound("exca/ex_alert1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76224, "exca/ex_alert1.wav"));
+	bi::precache_sound (QSTRS(76224, "exca/ex_alert1.wav"));
 	// precache_sound("exca/ex_alert2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76225, "exca/ex_alert2.wav"));
+	bi::precache_sound (QSTRS(76225, "exca/ex_alert2.wav"));
 	// precache_sound("exca/ex_kami.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76221, "exca/ex_kami.wav"));
+	bi::precache_sound (QSTRS(76221, "exca/ex_kami.wav"));
 	// precache_sound("exca/ex_pain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76222, "exca/ex_pain1.wav"));
+	bi::precache_sound (QSTRS(76222, "exca/ex_pain1.wav"));
 	// precache_sound("exca/ex_pain2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76223, "exca/ex_pain2.wav"));
+	bi::precache_sound (QSTRS(76223, "exca/ex_pain2.wav"));
 	// precache_sound("exca/ex_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(76215, "exca/ex_fire.wav"));
+	bi::precache_sound (QSTRS(76215, "exca/ex_fire.wav"));
 	// self.classname = "monster_excavator";
 	self.set (&qfields::classname, game::Str (QSTR(55781, "monster_excavator")));
 	// self.dw_mon = DW_MON_CONSTRUCT;
@@ -1369,9 +1361,9 @@ void dw_monster_excavator ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/e2/mon_excavator.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56470, "progs/e2/mon_excavator.mdl"));
+	bi::setmodel (G->self, QSTRS(56470, "progs/e2/mon_excavator.mdl"));
 	// setsize(self, '-32 -32 -16', '32 32 72');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-32.0f, -32.0f, -16.0f), glm::vec3(32.0f, 32.0f, 72.0f));
+	bi::setsize (G->self, glm::vec3(-32.0f, -32.0f, -16.0f), glm::vec3(32.0f, 32.0f, 72.0f));
 	// DW_MonsterRow();
 	qc::DW_MonsterRow();
 	// flymonster_start();

@@ -18,9 +18,6 @@ constexpr int angles = 19;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +31,7 @@ constexpr int rotate_object_continuously = 1746;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -102,7 +100,7 @@ void info_rotate_axis ()
 		return;
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// }
 }
 
@@ -296,10 +294,10 @@ void rotate_object_continuously ()
 		// self.origin = self.pos2;
 		self.set (&qfields::origin, self->pos2);
 		// setorigin(self, self.origin);
-		QBUILTIN(qb::setorigin, G->self, self->origin);
+		bi::setorigin (G->self, self->origin);
 	}
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.use = MG_rotate_object_continuously_use;
 	self.set (&qfields::use, G->MG_rotate_object_continuously_use);
 	// self.MG_tick = MG_rotate_object_continuously_tick;

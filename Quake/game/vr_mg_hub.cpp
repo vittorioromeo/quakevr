@@ -22,12 +22,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int remove = 14;
-constexpr int precache_sound = 18;
-constexpr int precache_model = 19;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -53,6 +47,8 @@ constexpr int misc_rune_indicator = 1836;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -144,7 +140,7 @@ int MG1_ReturnSpawn ()
 		name = QSTR(55521, "start_5");
 	}
 	// entity spot = find(world, netname, name);
-	spot = QBUILTINI(qb::find, G->world, fld::netname, name);
+	spot = bi::find (G->world, fld::netname, Str (name)).ofs ();
 	// while(spot) {
 	for (;;)
 	{
@@ -157,7 +153,7 @@ int MG1_ReturnSpawn ()
 			return spot;
 		}
 		// spot = find(spot, netname, name);
-		spot = QBUILTINI(qb::find, spot, fld::netname, name);
+		spot = bi::find (Ent (spot), fld::netname, Str (name)).ofs ();
 	}
 	// }
 	// return world;
@@ -174,7 +170,7 @@ void info_player_start_hub ()
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 }
 
@@ -189,7 +185,7 @@ void hub_trigger_changelevel ()
 	// if(!MG1_Campaign() || (serverflags & 31) != 31) { remove(self); return; }
 	if (!qc::MG1_Campaign() || (float)((int)G->serverflags & (int)31.0f) != 31.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// trigger_changelevel();
@@ -278,7 +274,7 @@ void MG1_item_sigil ()
 	// self.spawnflags = bit;
 	self.set (&qfields::spawnflags, bit);
 	// precache_sound("misc/runekey.wav"); self.noise = "misc/runekey.wav";
-	QBUILTIN(qb::precache_sound, QSTR(53968, "misc/runekey.wav"));
+	bi::precache_sound (QSTRS(53968, "misc/runekey.wav"));
 	self.set (&qfields::noise, game::Str (QSTR(53968, "misc/runekey.wav")));
 	// string mdl = i == 1 ? "progs/mg1_rune1.mdl" : i == 2 ? "progs/mg1_rune2.mdl" : i == 3 ? "progs/mg1_rune3.mdl" : i == 4 ? "progs/mg1_rune4.mdl" : i == 5 ? "progs
 	if (i == 1.0f)
@@ -323,8 +319,8 @@ void MG1_item_sigil ()
 	}
 	mdl = ternary;
 	// precache_model(mdl); setmodel(self, mdl);
-	QBUILTIN(qb::precache_model, mdl);
-	QBUILTIN(qb::setmodel, G->self, mdl);
+	bi::precache_model (Str (mdl));
+	bi::setmodel (G->self, Str (mdl));
 	// self.netname = i == 1 ? "$qc_mg1_pickup_rune1" : i == 2 ? "$qc_mg1_pickup_rune2" : i == 3 ? "$qc_mg1_pickup_rune3" : i == 4 ? "$qc_mg1_pickup_rune4" : i == 5 ? 
 	if (i == 1.0f)
 	{
@@ -370,7 +366,7 @@ void MG1_item_sigil ()
 	// self.handtouch = MG1_sigil_touch;
 	self.set (&qfields::handtouch, G->MG1_sigil_touch);
 	// setsize(self, '-16 -16 -24', '16 16 32'); StartItem();
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	qc::StartItem();
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
 	qc::VR_PickupObj_Mark(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -391,7 +387,7 @@ void MG1_ElectrodePressed ()
 	self.set (&qfields::handtouch, G->SUB_Null);
 	self.set (&qfields::vr_wpntouch, G->SUB_Null);
 	// entity t = find(world, classname, "mge2m2_electrode_target");
-	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55535, "mge2m2_electrode_target"));
+	t = bi::find (G->world, fld::classname, QSTRS(55535, "mge2m2_electrode_target")).ofs ();
 	// while(t) {
 	for (;;)
 	{
@@ -404,7 +400,7 @@ void MG1_ElectrodePressed ()
 			Ent (t).set (&qfields::nextthink, G->time + 0.100000001f);
 		}
 		// t = find(t, classname, "mge2m2_electrode_target");
-		t = QBUILTINI(qb::find, t, fld::classname, QSTR(55535, "mge2m2_electrode_target"));
+		t = bi::find (Ent (t), fld::classname, QSTRS(55535, "mge2m2_electrode_target")).ofs ();
 	}
 	// }
 	// };
@@ -423,7 +419,7 @@ void mge2m2_electrode_target ()
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 }
 
@@ -440,7 +436,7 @@ void mge2m2_electrode_button ()
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	qc::func_button();
@@ -456,7 +452,7 @@ void mge2m2_rune_egg_opener_use ()
 	// entity caller = self;
 	caller = G->self.ofs ();
 	// entity t = find(world, targetname, self.target);
-	t = QBUILTINI(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+	t = bi::find (G->world, fld::targetname, E(G->self)->target).ofs ();
 	// while(t) {
 	for (;;)
 	{
@@ -485,7 +481,7 @@ void mge2m2_rune_egg_opener_use ()
 			qc::door_go_up();
 		}
 		// t = find(t, targetname, caller.target);
-		t = QBUILTINI(qb::find, t, fld::targetname, E(caller)->target.bits ());
+		t = bi::find (Ent (t), fld::targetname, E(caller)->target).ofs ();
 	}
 	// }
 	// self = caller;
@@ -507,7 +503,7 @@ void mge2m2_rune_egg_opener ()
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	self.set (&qfields::use, G->mge2m2_rune_egg_opener_use);
@@ -526,7 +522,7 @@ void mge2m2_rune_pickup_fixer_use ()
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// entity rune = find(world, classname, "item_sigil");
-	rune = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53882, "item_sigil"));
+	rune = bi::find (G->world, fld::classname, QSTRS(53882, "item_sigil")).ofs ();
 	// while(rune) {
 	for (;;)
 	{
@@ -537,7 +533,7 @@ void mge2m2_rune_pickup_fixer_use ()
 		// rune.carry_use = MG1_sigil_touch;
 		Ent (rune).set (&qfields::carry_use, G->MG1_sigil_touch);
 		// rune = find(rune, classname, "item_sigil");
-		rune = QBUILTINI(qb::find, rune, fld::classname, QSTR(53882, "item_sigil"));
+		rune = bi::find (Ent (rune), fld::classname, QSTRS(53882, "item_sigil")).ofs ();
 	}
 	// }
 	// };
@@ -557,7 +553,7 @@ void mge2m2_rune_pickup_fixer ()
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// self.use = mge2m2_rune_pickup_fixer_use; self.think = mge2m2_rune_pickup_fixer_use; self.nextthink = time + 0.8;
@@ -591,7 +587,7 @@ void misc_rune_indicator ()
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// float active = self.spawnflags & MG1_RUNE_INDICATOR_ACTIVE ? TRUE : FALSE;
@@ -666,9 +662,9 @@ void misc_rune_indicator ()
 		mdl = QSTR(55528, "progs/mg1_rune6.mdl");
 	}
 	// precache_model (mdl);
-	QBUILTIN(qb::precache_model, mdl);
+	bi::precache_model (Str (mdl));
 	// setmodel (self, mdl);
-	QBUILTIN(qb::setmodel, G->self, mdl);
+	bi::setmodel (G->self, Str (mdl));
 	// self.use = misc_rune_indicator_use;
 	self.set (&qfields::use, G->misc_rune_indicator_use);
 	// if(((self.spawnflags & serverflags) == self.spawnflags) || active )

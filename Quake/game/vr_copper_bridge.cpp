@@ -19,11 +19,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int substring = 62;
-constexpr int find = 17;
-constexpr int spawn = 13;
-constexpr int localcmd = 39;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -40,6 +35,7 @@ constexpr int VR_CU_ShaftBlocked = 24488;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -185,7 +181,7 @@ void CU_SpawnTargets_Think ()
 		qc::cu_SUB_UseEntTargets(QI(self->owner.bits ()));
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -208,7 +204,7 @@ void CU_PlayerSpawnedAt (int xSpot)
 	if (!QI(t0))
 	{
 		// substring(xSpot.classname, 0, 12) != "info_player_")
-		t1 = QCPP_SNE(QBUILTINI(qb::substring, E(xSpot)->classname.bits (), 0.0f, 12.0f), QSTR(76141, "info_player_"));
+		t1 = QCPP_SNE(bi::substring (E(xSpot)->classname, 0.0f, 12.0f).id (), QSTR(76141, "info_player_"));
 	}
 	if (t0 || t1)
 	{
@@ -223,7 +219,7 @@ void CU_PlayerSpawnedAt (int xSpot)
 	for (;;)
 	{
 		frame.loop ();
-		QBUILTIN(qb::find, l, fld::classname, QSTR(75925, "target_lock"));
+		bi::find (Ent (l), fld::classname, QSTRS(75925, "target_lock"));
 		l = I(OFS_RETURN);
 		if (!QI(F(OFS_RETURN))) break;
 		// if(l.think == cu_lock_targets && l.nextthink > time) { after = max(after, l.nextthink); }
@@ -237,7 +233,7 @@ void CU_PlayerSpawnedAt (int xSpot)
 	}
 	// }
 	// entity t = spawn();
-	t = QBUILTINI(qb::spawn);
+	t = bi::spawn ().ofs ();
 	// t.classname = "cu_spawntargets";
 	Ent (t).set (&qfields::classname, game::Str (QSTR(76142, "cu_spawntargets")));
 	// t.owner = xSpot;
@@ -268,7 +264,7 @@ void VR_CU_Autosave ()
 	if ((!G->deathmatch) && (!G->coop))
 	{
 		// localcmd("vr_autosave_now\n");
-		QBUILTIN(qb::localcmd, QSTR(76143, "vr_autosave_now\n"));
+		bi::localcmd (QSTRS(76143, "vr_autosave_now\n"));
 	}
 	// };
 }

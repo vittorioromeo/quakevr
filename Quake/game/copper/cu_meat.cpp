@@ -24,13 +24,6 @@ constexpr int cu_model3 = 457;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int particle = 42;
-constexpr int dprint = 22;
-constexpr int precache_model = 19;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -51,6 +44,8 @@ constexpr int cu_misc_meat_fireworks = 21940;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -87,7 +82,7 @@ int cu_ThrowGib (int cu_gibname, glm::vec3 cu_vel)
 	int cu_gib, t0;
 	glm::vec3 v0;
 	// cu_gib = spawn();
-	cu_gib = QBUILTINI(qb::spawn);
+	cu_gib = bi::spawn ().ofs ();
 	// cu_gib.owner = cu_gib.cu_trueowner = self;
 	Ent (cu_gib).set (&qfields::cu_trueowner, G->self);
 	Ent (cu_gib).set (&qfields::owner, G->self);
@@ -107,11 +102,11 @@ int cu_ThrowGib (int cu_gibname, glm::vec3 cu_vel)
 	t0 = QI(QF(t0) + t1);
 	Ent (cu_gib).set (&qfields::cu_lifetime_finished, QF(t0));
 	// setmodel(cu_gib, cu_gibname);
-	QBUILTIN(qb::setmodel, cu_gib, cu_gibname);
+	bi::setmodel (Ent (cu_gib), Str (cu_gibname));
 	// setsize (cu_gib, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, cu_gib, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (cu_gib), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin (cu_gib, self.origin);
-	QBUILTIN(qb::setorigin, cu_gib, self->origin);
+	bi::setorigin (Ent (cu_gib), self->origin);
 	// cu_gib.velocity = cu_gib.cu_oldvelocity = cu_vel;
 	Ent (cu_gib).set (&qfields::cu_oldvelocity, cu_vel);
 	Ent (cu_gib).set (&qfields::velocity, cu_vel);
@@ -138,7 +133,7 @@ void cu_ThrowHead (int cu_gibname, float cu_dm)
 	int t0;
 	glm::vec3 v0;
 	// setmodel (self, cu_gibname);
-	QBUILTIN(qb::setmodel, G->self, cu_gibname);
+	bi::setmodel (G->self, Str (cu_gibname));
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// self.think = cu_SUB_Null;
@@ -154,7 +149,7 @@ void cu_ThrowHead (int cu_gibname, float cu_dm)
 	// self.view_ofs = '0 0 8';
 	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 8.0f));
 	// setsize (self, '-16 -16 0', '16 16 56');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// self.velocity += cu_GibVelocityForHealth(cu_dm);
 	QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(cu_dm));
 	self.set (&qfields::velocity, self->velocity + QV(OFS_RETURN));
@@ -250,7 +245,7 @@ void cu_SpawnBlood (glm::vec3 cu_org, glm::vec3 cu_vel, float cu_damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SpawnBlood);
 	// particle (cu_org, cu_vel*0.1, 73, cu_damage*2);
-	QBUILTIN(qb::particle, cu_org, cu_vel * 0.100000001f, 73.0f, cu_damage * 2.0f);
+	bi::particle (cu_org, cu_vel * 0.100000001f, 73.0f, cu_damage * 2.0f);
 	// }
 }
 
@@ -315,7 +310,7 @@ void cu_target_meat_fireworks_do (int cu_gibname)
 	// cu_gib = cu_ThrowGib(cu_gibname, cu_spray);
 	cu_gib = qc::cu_ThrowGib(cu_gibname, cu_spray);
 	// setorigin(cu_gib, self.origin + self.pos1);
-	QBUILTIN(qb::setorigin, cu_gib, self->origin + self->pos1);
+	bi::setorigin (Ent (cu_gib), self->origin + self->pos1);
 	// }
 }
 
@@ -426,11 +421,11 @@ void cu_target_meat_fireworks_use ()
 		frame.loop ();
 		if (!(cu_i < self->count)) break;
 		// cu_meats = spawn();
-		cu_meats = QBUILTINI(qb::spawn);
+		cu_meats = bi::spawn ().ofs ();
 		// cu_meats.owner = self;
 		Ent (cu_meats).set (&qfields::owner, G->self);
 		// setorigin(cu_meats, self.origin);
-		QBUILTIN(qb::setorigin, cu_meats, self->origin);
+		bi::setorigin (Ent (cu_meats), self->origin);
 		// cu_meats.think = cu_target_meat_fireworks_go;
 		Ent (cu_meats).set (&qfields::think, G->cu_target_meat_fireworks_go);
 		// cu_meats.nextthink = time + cu_tnext;
@@ -466,7 +461,7 @@ void cu_target_meat_fireworks ()
 	const Ent self = game::self ();
 	float t0;
 	// dprint("target_meat_fireworks\n");
-	QBUILTIN(qb::dprint, QSTR(75709, "target_meat_fireworks\n"));
+	bi::dprint (QSTRS(75709, "target_meat_fireworks\n"));
 	// if (!cu_SUB_ShouldSpawn()) return;
 	t0 = qc::cu_SUB_ShouldSpawn();
 	if (!QI(t0))
@@ -506,19 +501,19 @@ void cu_target_meat_fireworks ()
 	if (QI(QCPP_SNE(self->model, G->cu_string_null)))
 	{
 		// precache_model(self.model);
-		QBUILTIN(qb::precache_model, self->model.bits ());
+		bi::precache_model (self->model);
 		// self.cu_cnt = 1;
 		self.set (&qfields::cu_cnt, 1.0f);
 		// if (self.cu_model2 != cu_string_null)
 		if (!QI(QCPP_SNE(self->wad, G->cu_string_null))) goto s787265;
 		// precache_model(self.cu_model2);
-		QBUILTIN(qb::precache_model, self->wad.bits ());
+		bi::precache_model (self->wad);
 		// self.cu_cnt = 2;
 		self.set (&qfields::cu_cnt, 2.0f);
 		// if (self.cu_model3 != cu_string_null)
 		if (!QI(QCPP_SNE(self->map, G->cu_string_null))) goto s787265;
 		// precache_model(self.cu_model3);
-		QBUILTIN(qb::precache_model, self->map.bits ());
+		bi::precache_model (self->map);
 		// self.cu_cnt = 3;
 		self.set (&qfields::cu_cnt, 3.0f);
 		// }

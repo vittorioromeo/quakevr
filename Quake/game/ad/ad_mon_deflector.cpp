@@ -22,10 +22,6 @@ constexpr int ad_proj_attqty_z = 3868;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -164,6 +160,8 @@ constexpr int ad_monster_deflector = 13620;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -1004,7 +1002,7 @@ void ad_deflect_fireflame (float ad_fire_explode)
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -1047,18 +1045,18 @@ void ad_deflect_fireflame (float ad_fire_explode)
 		}
 		// makevectors (self.angles);
 	}
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_torg = self.enemy.origin + (v_right * (self.ad_proj_attarc*24));
 	v0 = E(self->enemy)->origin;
 	ad_torg = v0 + (G->v_right * (self->ad_proj_attarc * 24.0f));
 	// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, ad_SPEED_FLAME);
 	ad_targetang = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, ad_torg, G->VR_TRAILER_CLEAN_RADIUS_);
 	// ad_ang = vectoangles(ad_torg - ad_org);
-	ad_ang = QBUILTINV(qb::vectoangles, ad_torg - ad_org);
+	ad_ang = bi::vectoangles (ad_torg - ad_org);
 	// ad_ang_x = -ad_targetang; // Negative = upwards angle
 	ad_ang.x = 0.0f - ad_targetang;
 	// makevectors (ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_dir = (v_forward + (v_up * (random()*0.1)) ) * ad_SPEED_FLAME;
 	t1 = QI(qbi::random() * 0.100000001f);
 	ad_dir = (G->v_forward + (G->v_up * QF(t1))) * G->VR_TRAILER_CLEAN_RADIUS_;
@@ -1226,7 +1224,7 @@ void ad_deflect_fireplasma (float ad_sideang)
 	// ad_ai_trackenemy();
 	qc::ad_ai_trackenemy();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -1407,7 +1405,7 @@ void ad_deflect_fire_rocket (float ad_sideang)
 	// ad_ai_trackenemy();
 	qc::ad_ai_trackenemy();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_meleeoffset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_meleeoffset);
@@ -2271,15 +2269,15 @@ void ad_monster_deflector ()
 	// self.ad_gib1mdl = "progs/w_enforcergun.mdl"; // Unique weapon
 	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(68763, "progs/w_enforcergun.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD; // Gib sound for gun
 	self.set (&qfields::ad_gib1sound, G->VR_MELEE_JUMP_);
 	// precache_sound ("deflector/melee_attack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68910, "deflector/melee_attack.wav"));
+	bi::precache_sound (QSTRS(68910, "deflector/melee_attack.wav"));
 	// if (self.spawnflags & ad_MON_DEFLECTOR_PLASMA) {
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -2292,13 +2290,13 @@ void ad_monster_deflector ()
 		// self.ad_dpp_name = ad_DPP_TRAILPARTB;   // Projectile particles
 		self.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TRAILPARTB));
 		// precache_model (ad_MODEL_PROJ_LASERBLUE);
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LASERBLUE);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_LASERBLUE));
 		// precache_sound (ad_SOUND_LASER_FIRE);
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_FIRE);
+		bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
 		// precache_sound (ad_SOUND_LASER_HIT);
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_HIT);
+		bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 		// precache_sound (ad_SOUND_LASER_RIC);
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_RIC);
+		bi::precache_sound (Str (G->ad_SOUND_LASER_RIC));
 		// else {
 		// ad_PreCache_Flame();
 	}
@@ -2306,16 +2304,16 @@ void ad_monster_deflector ()
 	{
 		qc::ad_PreCache_Flame();
 		// precache_sound ("deflector/flame_fire.wav");
-		QBUILTIN(qb::precache_sound, QSTR(68905, "deflector/flame_fire.wav"));
+		bi::precache_sound (QSTRS(68905, "deflector/flame_fire.wav"));
 		// precache_sound ("deflector/flame_explode.wav");
-		QBUILTIN(qb::precache_sound, QSTR(68909, "deflector/flame_explode.wav"));
+		bi::precache_sound (QSTRS(68909, "deflector/flame_explode.wav"));
 		// precache_model (ad_MODEL_PROJ_ROCKET);
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_ROCKET);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKET));
 		// self.ad_idle_sound = "deflector/idle1.wav";
 	}
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(68915, "deflector/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_sight_count = 3;
 	self.set (&qfields::ad_sight_count, 3.0f);
 	// self.ad_sight_sound = "deflector/sight1.wav";
@@ -2325,43 +2323,43 @@ void ad_monster_deflector ()
 	// self.ad_sight_sound3 = "deflector/sight3.wav";
 	self.set (&qfields::ad_sight_sound3, game::Str (QSTR(68918, "deflector/sight3.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound (self.ad_sight_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound2.bits ());
+	bi::precache_sound (self->ad_sight_sound2);
 	// precache_sound (self.ad_sight_sound3);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound3.bits ());
+	bi::precache_sound (self->ad_sight_sound3);
 	// precache_sound ("deflector/shield_off.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68904, "deflector/shield_off.wav"));
+	bi::precache_sound (QSTRS(68904, "deflector/shield_off.wav"));
 	// precache_sound ("deflector/shield_on.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68903, "deflector/shield_on.wav"));
+	bi::precache_sound (QSTRS(68903, "deflector/shield_on.wav"));
 	// precache_sound ("deflector/rocket_load.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68912, "deflector/rocket_load.wav"));
+	bi::precache_sound (QSTRS(68912, "deflector/rocket_load.wav"));
 	// precache_sound ("deflector/rocket_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68911, "deflector/rocket_fire.wav"));
+	bi::precache_sound (QSTRS(68911, "deflector/rocket_fire.wav"));
 	// precache_sound ("deflector/rocket_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67656, "deflector/rocket_hit.wav"));
+	bi::precache_sound (QSTRS(67656, "deflector/rocket_hit.wav"));
 	// precache_sound (ad_SOUND_PLASMA_LOAD);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLASMA_LOAD);
+	bi::precache_sound (Str (G->ad_SOUND_PLASMA_LOAD));
 	// precache_sound (ad_SOUND_PLASMA_FIRE);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLASMA_FIRE);
+	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
 	// precache_sound (ad_SOUND_PLASMA_HIT);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLASMA_HIT);
+	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
 	// self.ad_pain_sound = "deflector/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(68919, "deflector/pain1.wav")));
 	// self.ad_pain_sound2 = "deflector/pain2.wav";
 	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(68920, "deflector/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// self.ad_death_sound = "deflector/death1.wav";
 	self.set (&qfields::ad_death_sound, game::Str (QSTR(68921, "deflector/death1.wav")));
 	// self.ad_death_sound2 = "deflector/death2.wav";
 	self.set (&qfields::ad_death_sound2, game::Str (QSTR(68922, "deflector/death2.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// precache_sound (self.ad_death_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound2.bits ());
+	bi::precache_sound (self->ad_death_sound2);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement

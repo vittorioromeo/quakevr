@@ -24,14 +24,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int objerror = 10;
-constexpr int precache_sound = 18;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int find = 17;
-constexpr int precache_model2 = 51;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -58,6 +50,7 @@ constexpr int misc_teleporttrain = 2477;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -72,7 +65,7 @@ void plat_spawn_inside_trigger ()
 	int trigger;
 	glm::vec3 tmin, tmax;
 	// trigger = spawn();
-	trigger = QBUILTINI(qb::spawn);
+	trigger = bi::spawn ().ofs ();
 	// trigger.touch = plat_center_touch;
 	Ent (trigger).set (&qfields::touch, G->plat_center_touch);
 	// trigger.movetype = MOVETYPE_NONE;
@@ -110,7 +103,7 @@ void plat_spawn_inside_trigger ()
 		tmax.y = tmin.y + 1.0f;
 	}
 	// setsize(trigger, tmin, tmax);
-	QBUILTIN(qb::setsize, trigger, tmin, tmax);
+	bi::setsize (Ent (trigger), tmin, tmax);
 	// };
 }
 
@@ -335,7 +328,7 @@ void plat_crush ()
 		return;
 	}
 	// objerror ("plat_crush: bad self.state\n");
-	QBUILTIN(qb::objerror, QSTR(56759, "plat_crush: bad self.state\n"));
+	bi::objerror (QSTRS(56759, "plat_crush: bad self.state\n"));
 	// };
 }
 
@@ -351,7 +344,7 @@ void plat_use ()
 	if (self->state != G->VR_ATT_DAGGER_)
 	{
 		// objerror ("plat_use: not in up state");
-		QBUILTIN(qb::objerror, QSTR(56760, "plat_use: not in up state"));
+		bi::objerror (QSTRS(56760, "plat_use: not in up state"));
 	}
 	// plat_go_down();
 	qc::plat_go_down();
@@ -399,9 +392,9 @@ void func_plat ()
 	if (self->sounds == 1.0f)
 	{
 		// precache_sound("plats/plat1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56761, "plats/plat1.wav"));
+		bi::precache_sound (QSTRS(56761, "plats/plat1.wav"));
 		// precache_sound("plats/plat2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56762, "plats/plat2.wav"));
+		bi::precache_sound (QSTRS(56762, "plats/plat2.wav"));
 		// self.noise = "plats/plat1.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56761, "plats/plat1.wav")));
 		// self.noise1 = "plats/plat2.wav";
@@ -411,9 +404,9 @@ void func_plat ()
 	if (self->sounds == 2.0f)
 	{
 		// precache_sound("plats/medplat1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56763, "plats/medplat1.wav"));
+		bi::precache_sound (QSTRS(56763, "plats/medplat1.wav"));
 		// precache_sound("plats/medplat2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56764, "plats/medplat2.wav"));
+		bi::precache_sound (QSTRS(56764, "plats/medplat2.wav"));
 		// self.noise = "plats/medplat1.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56763, "plats/medplat1.wav")));
 		// self.noise1 = "plats/medplat2.wav";
@@ -430,11 +423,11 @@ void func_plat ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize(self, self.mins , self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// self.blocked = plat_crush;
 	self.set (&qfields::blocked, G->plat_crush);
 	// if(!self.speed)
@@ -483,7 +476,7 @@ void func_plat ()
 		return;
 	}
 	// setorigin(self, self.pos2);
-	QBUILTIN(qb::setorigin, G->self, self->pos2);
+	bi::setorigin (G->self, self->pos2);
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// };
@@ -561,14 +554,14 @@ void train_next ()
 	const Ent self = game::self ();
 	int targ;
 	// targ = find(world, targetname, self.target);
-	targ = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// self.target = targ.target;
 	self.set (&qfields::target, E(targ)->target);
 	// if(!self.target)
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("train_next: no next target");
-		QBUILTIN(qb::objerror, QSTR(56765, "train_next: no next target"));
+		bi::objerror (QSTRS(56765, "train_next: no next target"));
 	}
 	// if(targ.wait)
 	if (E(targ)->wait != 0.0f)
@@ -597,11 +590,11 @@ void func_train_find ()
 	const Ent self = game::self ();
 	int targ;
 	// targ = find(world, targetname, self.target);
-	targ = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// self.target = targ.target;
 	self.set (&qfields::target, E(targ)->target);
 	// setorigin(self, targ.origin - self.mins);
-	QBUILTIN(qb::setorigin, G->self, E(targ)->origin - self->mins);
+	bi::setorigin (G->self, E(targ)->origin - self->mins);
 	// if(!self.targetname)
 	if (QCPP_SNOT(self->targetname))
 	{
@@ -640,7 +633,7 @@ void func_train ()
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("func_train without a target");
-		QBUILTIN(qb::objerror, QSTR(56766, "func_train without a target"));
+		bi::objerror (QSTRS(56766, "func_train without a target"));
 	}
 	// if(!self.dmg)
 	if (!QI(self->dmg))
@@ -654,11 +647,11 @@ void func_train ()
 		// self.noise = ("misc/null.wav");
 		self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
 		// precache_sound("misc/null.wav");
-		QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+		bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 		// self.noise1 = ("misc/null.wav");
 		self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
 		// precache_sound("misc/null.wav");
-		QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+		bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	}
 	// if(self.sounds == 1)
 	if (self->sounds == 1.0f)
@@ -666,11 +659,11 @@ void func_train ()
 		// self.noise = ("plats/train2.wav");
 		self.set (&qfields::noise, game::Str (QSTR(56767, "plats/train2.wav")));
 		// precache_sound("plats/train2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56767, "plats/train2.wav"));
+		bi::precache_sound (QSTRS(56767, "plats/train2.wav"));
 		// self.noise1 = ("plats/train1.wav");
 		self.set (&qfields::noise1, game::Str (QSTR(56768, "plats/train1.wav")));
 		// precache_sound("plats/train1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56768, "plats/train1.wav"));
+		bi::precache_sound (QSTRS(56768, "plats/train1.wav"));
 	}
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
@@ -685,11 +678,11 @@ void func_train ()
 	// self.classname = "train";
 	self.set (&qfields::classname, game::Str (QSTR(56769, "train")));
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize(self, self.mins , self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// self.think = func_train_find;
@@ -716,7 +709,7 @@ void misc_teleporttrain ()
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("func_train without a target");
-		QBUILTIN(qb::objerror, QSTR(56766, "func_train without a target"));
+		bi::objerror (QSTRS(56766, "func_train without a target"));
 	}
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
@@ -733,19 +726,19 @@ void misc_teleporttrain ()
 	// self.noise = ("misc/null.wav");
 	self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
 	// precache_sound("misc/null.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+	bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	// self.noise1 = ("misc/null.wav");
 	self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
 	// precache_sound("misc/null.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+	bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	// precache_model2("progs/teleport.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(56773, "progs/teleport.mdl"));
+	bi::precache_model2 (QSTRS(56773, "progs/teleport.mdl"));
 	// setmodel(self, "progs/teleport.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56773, "progs/teleport.mdl"));
+	bi::setmodel (G->self, QSTRS(56773, "progs/teleport.mdl"));
 	// setsize(self, self.mins , self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// self.think = func_train_find;

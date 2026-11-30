@@ -17,7 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int particle = 42;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -33,6 +32,7 @@ constexpr int particle_tele_fountain = 1765;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -68,7 +68,7 @@ void MG_particle_embers_think ()
 	t0 = t0 * qc::crandom();
 	pos.y = pos.y + t0;
 	// particle(pos, speed, 234, 2);
-	QBUILTIN(qb::particle, pos, speed, 234.0f, 2.0f);
+	bi::particle (pos, speed, 234.0f, 2.0f);
 	// self.nextthink = time + self.wait + self.delay * random();
 	t0 = G->time + self->wait;
 	t6 = self->delay;
@@ -195,7 +195,7 @@ void MG_particle_tele_think ()
 	// pos = self.origin + (rando * dist);
 	pos = self->origin + (rando * dist);
 	// particle(pos, rando * dist * -.125, 3, 3);
-	QBUILTIN(qb::particle, pos, (rando * dist) * -0.125f, 3.0f, 3.0f);
+	bi::particle (pos, (rando * dist) * -0.125f, 3.0f, 3.0f);
 	// self.nextthink = time + self.wait + self.delay * random();
 	t3 = G->time + self->wait;
 	t4 = self->delay;
@@ -267,7 +267,7 @@ void MG_particle_tele_fountain_think ()
 	// dir_z = self.velocity_z;
 	dir.z = self->velocity.z;
 	// particle(self.origin, dir, 13, 2);
-	QBUILTIN(qb::particle, self->origin, dir, 13.0f, 2.0f);
+	bi::particle (self->origin, dir, 13.0f, 2.0f);
 	// self.nextthink = time + self.wait + self.delay * random();
 	t3 = G->time + self->wait;
 	t4 = self->delay;

@@ -27,6 +27,7 @@ constexpr int VR_GameUtil_InHoneyMap = 909;
 constexpr int VR_GameUtil_EnableHoneyExtensions = 910;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

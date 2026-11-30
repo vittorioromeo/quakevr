@@ -21,15 +21,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int setorigin = 3;
-constexpr int droptofloor = 30;
-constexpr int bprint = 21;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -44,6 +35,7 @@ constexpr int dmatch_score = 7134;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -56,7 +48,7 @@ void tag_token_respawn ()
 	const FnFrame frame (fnum::tag_token_respawn);
 	int spawnPoint, tagToken;
 	// tagToken = find(world, classname, "dmatch_tag_token");
-	tagToken = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62322, "dmatch_tag_token"));
+	tagToken = bi::find (G->world, fld::classname, QSTRS(62322, "dmatch_tag_token")).ofs ();
 	// if(tagToken == world)
 	if (tagToken == G->world.ofs ())
 	{
@@ -66,7 +58,7 @@ void tag_token_respawn ()
 	// spawnPoint = SelectSpawnPoint();
 	spawnPoint = qc::SelectSpawnPoint();
 	// setorigin(tagToken, spawnPoint.origin);
-	QBUILTIN(qb::setorigin, tagToken, E(spawnPoint)->origin);
+	bi::setorigin (Ent (tagToken), E(spawnPoint)->origin);
 	// tag_token_owner = world;
 	G->tag_token_owner = G->world;
 	// tagToken.solid = SOLID_TRIGGER;
@@ -80,7 +72,7 @@ void tag_token_respawn ()
 	// tagToken.tag_frags = 0;
 	Ent (tagToken).set (&qfields::tag_frags, 0.0f);
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// };
 }
 
@@ -97,7 +89,7 @@ void tag_token_fall ()
 	// self.nextthink = time + 30;
 	self.set (&qfields::nextthink, G->time + 30.0f);
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// };
 }
 
@@ -108,7 +100,7 @@ void tag_token_drop ()
 	const FnFrame frame (fnum::tag_token_drop);
 	int tagToken;
 	// tagToken = find(world, classname, "dmatch_tag_token");
-	tagToken = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62322, "dmatch_tag_token"));
+	tagToken = bi::find (G->world, fld::classname, QSTRS(62322, "dmatch_tag_token")).ofs ();
 	// if(tagToken == world)
 	if (tagToken == G->world.ofs ())
 	{
@@ -116,9 +108,9 @@ void tag_token_drop ()
 		return;
 	}
 	// bprint(tagToken.owner.netname);
-	QBUILTIN(qb::bprint, E(E(tagToken)->owner)->netname.bits ());
+	bi::bprint (E(E(tagToken)->owner)->netname);
 	// bprint(" lost the tag token!\n");
-	QBUILTIN(qb::bprint, QSTR(62323, " lost the tag token!\n"));
+	bi::bprint (QSTRS(62323, " lost the tag token!\n"));
 	// tagToken.tag_frags = 0;
 	Ent (tagToken).set (&qfields::tag_frags, 0.0f);
 	// tagToken.solid = SOLID_TRIGGER;
@@ -147,14 +139,14 @@ void tag_token_think ()
 		if (self->tag_message_time < G->time)
 		{
 			// bprint(self.owner.netname);
-			QBUILTIN(qb::bprint, E(self->owner)->netname.bits ());
+			bi::bprint (E(self->owner)->netname);
 			// bprint(" has the tag token!\n");
-			QBUILTIN(qb::bprint, QSTR(62324, " has the tag token!\n"));
+			bi::bprint (QSTRS(62324, " has the tag token!\n"));
 			// self.tag_message_time = time + 30;
 			self.set (&qfields::tag_message_time, G->time + 30.0f);
 		}
 		// setorigin(self, self.owner.origin + '0 0 48');
-		QBUILTIN(qb::setorigin, G->self, E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 48.0f));
+		bi::setorigin (G->self, E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 48.0f));
 		// self.think = tag_token_think;
 		self.set (&qfields::think, G->tag_token_think);
 		// self.nextthink = time + 0.1;
@@ -186,9 +178,9 @@ void tag_token_touch ()
 	// sound(self, CHAN_AUTO, "runes/end1.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(62325, "runes/end1.wav"), 1.0f, G->TRUE_);
 	// bprint(other.netname);
-	QBUILTIN(qb::bprint, E(G->other)->netname.bits ());
+	bi::bprint (E(G->other)->netname);
 	// bprint(" got the tag token!\n");
-	QBUILTIN(qb::bprint, QSTR(62326, " got the tag token!\n"));
+	bi::bprint (QSTRS(62326, " got the tag token!\n"));
 	// self.tag_message_time = time + 30;
 	self.set (&qfields::tag_message_time, G->time + 30.0f);
 	// self.owner = other;
@@ -224,20 +216,20 @@ void dmatch_tag_token ()
 	if (qbi::cvar_hget(G->cvarh_teamplay) != G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/sphere.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53448, "progs/sphere.mdl"));
+	bi::precache_model (QSTRS(53448, "progs/sphere.mdl"));
 	// precache_sound("runes/end1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62325, "runes/end1.wav"));
+	bi::precache_sound (QSTRS(62325, "runes/end1.wav"));
 	// setmodel(self, "progs/sphere.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53448, "progs/sphere.mdl"));
+	bi::setmodel (G->self, QSTRS(53448, "progs/sphere.mdl"));
 	// self.skin = 1;
 	self.set (&qfields::skin, 1.0f);
 	// setsize(self, '-16 -16 -16', '16 16 16');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// self.touch = tag_token_touch;
 	self.set (&qfields::touch, G->tag_token_touch);
 	// self.effects = self.effects | EF_DIMLIGHT;
@@ -257,7 +249,7 @@ void dmatch_score (int targ, int attacker)
 	if (G->teamplay == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// tagToken = find(world, classname, "dmatch_tag_token");
-		tagToken = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62322, "dmatch_tag_token"));
+		tagToken = bi::find (G->world, fld::classname, QSTRS(62322, "dmatch_tag_token")).ofs ();
 		// if(tagToken == world)
 		if (tagToken == G->world.ofs ())
 		{
@@ -293,9 +285,9 @@ void dmatch_score (int targ, int attacker)
 			}
 			if (!(E(tagToken)->tag_frags == 10.0f)) goto s379343;
 			// bprint(attacker.netname);
-			QBUILTIN(qb::bprint, E(attacker)->netname.bits ());
+			bi::bprint (E(attacker)->netname);
 			// bprint(" lost the tag token\n");
-			QBUILTIN(qb::bprint, QSTR(62329, " lost the tag token\n"));
+			bi::bprint (QSTRS(62329, " lost the tag token\n"));
 			// tagToken.solid = SOLID_TRIGGER;
 			Ent (tagToken).set (&qfields::solid, G->TRUE_);
 			// tagToken.tag_frags = 0;

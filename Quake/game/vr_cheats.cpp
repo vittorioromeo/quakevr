@@ -23,13 +23,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int nextent = 41;
-constexpr int sprintf = 65;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -46,6 +39,7 @@ constexpr int VR_Scene_Clean = 4041;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -148,17 +142,17 @@ void VR_Cheat_Die (float xHow)
 	if (xHow == 1.0f)
 	{
 		// makevectors('0 1 0' * self.v_angle_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_angle.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_angle.y);
 		// entity blow = spawn();
-		blow = QBUILTINI(qb::spawn);
+		blow = bi::spawn ().ofs ();
 		// setorigin(blow, self.origin + v_forward * 48);
-		QBUILTIN(qb::setorigin, blow, E(G->self)->origin + (G->v_forward * 48.0f));
+		bi::setorigin (Ent (blow), E(G->self)->origin + (G->v_forward * 48.0f));
 		// setsize(blow, '0 0 0', '0 0 0');
-		QBUILTIN(qb::setsize, blow, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+		bi::setsize (Ent (blow), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// T_Damage(self, blow, blow, self.health + 5);
 		qc::T_Damage(G->self.ofs (), blow, blow, E(G->self)->health + 5.0f);
 		// remove(blow);
-		QBUILTIN(qb::remove, blow);
+		bi::remove (Ent (blow));
 		// return;
 		return;
 	}
@@ -505,7 +499,7 @@ void VR_Scene_Remove (int e)
 	// e.nextthink2 = 0;
 	Ent (e).set (&qfields::nextthink2, 0.0f);
 	// remove(e);
-	QBUILTIN(qb::remove, e);
+	bi::remove (Ent (e));
 	// };
 }
 
@@ -530,7 +524,7 @@ void VR_Scene_Clean (float xWhat, float xCountOnly)
 	held = 0.0f;
 	removed = 0.0f;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -630,7 +624,7 @@ void VR_Scene_Clean (float xWhat, float xCountOnly)
 				}
 			}
 		}
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// sprint(self, sprintf("scene%s: gibs %g (heads %g), limbs %g, small gibs %g (brains %g), ", xCountOnly ? "" : " before",
@@ -643,10 +637,10 @@ void VR_Scene_Clean (float xWhat, float xCountOnly)
 		ternary = QSTR(58775, " before");
 		// gibs, heads, limbs, sgibs, brains));
 	}
-	QBUILTIN(qb::sprintf, QSTR(58774, "scene%s: gibs %g (heads %g), limbs %g, small gibs %g (brains..."), ternary, gibs, heads, limbs, sgibs, brains);
+	bi::sprintf (QSTRS(58774, "scene%s: gibs %g (heads %g), limbs %g, small gibs %g (brains..."), ternary, gibs, heads, limbs, sgibs, brains);
 	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	// props, fires));
-	QBUILTIN(qb::sprintf, QSTR(58776, "fountains %g, corpses %g, props made since the map loaded %g..."), fountains, corpses, props, fires);
+	bi::sprintf (QSTRS(58776, "fountains %g, corpses %g, props made since the map loaded %g..."), fountains, corpses, props, fires);
 	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	// if(!xCountOnly)
 	if (!QI(xCountOnly))
@@ -654,14 +648,14 @@ void VR_Scene_Clean (float xWhat, float xCountOnly)
 		// sprint(self, sprintf("scene: %g removed%s\n", removed, held ? sprintf(", %g held in a hand kept", held) : ""));
 		if (held != 0.0f)
 		{
-			t0 = QBUILTINF(qb::sprintf, QSTR(58778, ", %g held in a hand kept"), held);
+			t0 = bi::sprintf (QSTRS(58778, ", %g held in a hand kept"), held).bits ();
 			ternary_77515 = QI(t0);
 		}
 		else
 		{
 			ternary_77515 = QSTR(53425, "");
 		}
-		QBUILTIN(qb::sprintf, QSTR(58777, "scene: %g removed%s\n"), removed, ternary_77515);
+		bi::sprintf (QSTRS(58777, "scene: %g removed%s\n"), removed, ternary_77515);
 		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
 	}
 	// };

@@ -1,0 +1,81 @@
+// game_bicore.h -- the engine's value cores of the hottest builtins (docs/vr-port/GAME_CPP_IDIOMS.md step 5), typed:
+// pr_cmds.c's PFC_* (Quake/pr_bicore.h), the work its PF_* did, on values. game_bi.h's wrappers of the signature
+// table's `core` builtins call these with no OFS_PARM stores (the value still left in OFS_RETURN by the wrapper, for the
+// readers after a bare call). The vectors are passed by address (the core copies them first).
+#pragma once
+
+#include "game_types.h"
+#include "pr_bicore.h"
+
+#include <glm/vec3.hpp>
+
+namespace game::bi
+{
+// makevectors's three vectors (the v_forward / v_right / v_up globals it set)
+struct Vectors
+{
+	glm::vec3 forward, right, up;
+};
+} // namespace game::bi
+
+namespace game::bi::core
+{
+inline Vectors makevectors (const glm::vec3 &angles)
+{
+	PFC_makevectors (&angles.x);
+	const globalvars_t *const g = pr_global_struct;
+	return Vectors{glm::vec3 (g->v_forward[0], g->v_forward[1], g->v_forward[2]),
+				   glm::vec3 (g->v_right[0], g->v_right[1], g->v_right[2]),
+				   glm::vec3 (g->v_up[0], g->v_up[1], g->v_up[2])};
+}
+inline void setorigin (Ent e, const glm::vec3 &o)
+{
+	PFC_setorigin (e.ofs (), &o.x);
+}
+inline void setsize (Ent e, const glm::vec3 &mn, const glm::vec3 &mx)
+{
+	PFC_setsize (e.ofs (), &mn.x, &mx.x);
+}
+inline float vectoyaw (const glm::vec3 &v)
+{
+	return PFC_vectoyaw (&v.x);
+}
+inline glm::vec3 vectoangles (const glm::vec3 &v)
+{
+	glm::vec3 r;
+	PFC_vectoangles (&v.x, &r.x);
+	return r;
+}
+inline void traceline (const glm::vec3 &v1, const glm::vec3 &v2, float nomonsters, Ent e)
+{
+	PFC_traceline (&v1.x, &v2.x, nomonsters, e.ofs ());
+}
+inline Ent checkclient ()
+{
+	return Ent (PFC_checkclient ());
+}
+inline Ent findradius (const glm::vec3 &org, float rad)
+{
+	return Ent (PFC_findradius (&org.x, rad));
+}
+inline Ent spawn ()
+{
+	return Ent (PFC_spawn ());
+}
+inline void remove (Ent e)
+{
+	PFC_remove (e.ofs ());
+}
+inline Ent find (Ent start, int field, Str match)
+{
+	return Ent (PFC_find (start.ofs (), field, match.id ()));
+}
+inline float pointcontents (const glm::vec3 &p)
+{
+	return PFC_pointcontents (&p.x);
+}
+inline Ent nextent (Ent start)
+{
+	return Ent (PFC_nextent (start.ofs ()));
+}
+} // namespace game::bi::core

@@ -33,22 +33,6 @@ constexpr int carry_player = 1096;
 } // namespace fld
 namespace qb
 {
-constexpr int nextent = 41;
-constexpr int makevectors = 2;
-constexpr int dprint = 22;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int sprintf = 65;
-constexpr int traceline = 15;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int forcegrabpoint = 74;
-constexpr int tracebox = 208;
-constexpr int cvar_set = 49;
-constexpr int find = 17;
-constexpr int physicspush = 148;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -61,6 +45,7 @@ constexpr int VR_AxeStick_TestReport = 3825;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -81,7 +66,7 @@ int VR_AxeStick_TestTarget (float xKind)
 	// float bestDist = 100000;
 	bestDist = 100000.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -150,7 +135,7 @@ int VR_AxeStick_TestTarget (float xKind)
 			bestDist = d;
 		}
 		// }
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// return best;
 	return best;
@@ -166,7 +151,7 @@ void VR_AxeStick_TestThrow ()
 	int target, axe, thing, oldSelf, ternary_77557, ternary_77558, ternary_77559, ternary_77560;
 	glm::vec3 F_, eye, c, U_, L_, bf, hp, a, spin, t, w, fw, up, from, v0, v1;
 	// makevectors('0 1 0' * self.v_viewangle_y);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_viewangle.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(G->self)->v_viewangle.y);
 	// vector F = v_forward;
 	F_ = G->v_forward;
 	// float dist = cvar_hget(cvarh_vr_test_axe_dist);
@@ -186,7 +171,7 @@ void VR_AxeStick_TestThrow ()
 		if (target == G->world.ofs ())
 		{
 			// dprint("axe test: no target of that kind\n");
-			QBUILTIN(qb::dprint, QSTR(58422, "axe test: no target of that kind\n"));
+			bi::dprint (QSTRS(58422, "axe test: no target of that kind\n"));
 			// return;
 			return;
 		}
@@ -253,7 +238,7 @@ void VR_AxeStick_TestThrow ()
 		// eye = c - F * dist;
 		eye = c - (F_ * dist);
 		// setorigin(self, eye - '0 0 22');
-		QBUILTIN(qb::setorigin, G->self, eye - glm::vec3(0.0f, 0.0f, 22.0f));
+		bi::setorigin (G->self, eye - glm::vec3(0.0f, 0.0f, 22.0f));
 		// self.velocity = '0 0 0';
 		game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// dist = 0;
@@ -282,7 +267,7 @@ void VR_AxeStick_TestThrow ()
 		hp = F_ * -1.0f;
 	}
 	// vector a = vectoangles(bf * 0.9398 + hp * 0.3417);
-	a = QBUILTINV(qb::vectoangles, (bf * 0.939800024f) + (hp * 0.341699988f));
+	a = bi::vectoangles ((bf * 0.939800024f) + (hp * 0.341699988f));
 	// if(mode == 2)
 	if (mode == 2.0f)
 	{
@@ -293,7 +278,7 @@ void VR_AxeStick_TestThrow ()
 	if (mode == 1.0f)
 	{
 		// a = vectoangles(L * -1); // its forward to the right: its left (y, across the blade) ahead
-		a = QBUILTINV(qb::vectoangles, L_ * -1.0f);
+		a = bi::vectoangles (L_ * -1.0f);
 	}
 	// a_x = a_x * -1; // (MakeThrown turns a view's pitch into a model's)
 	a.x = a.x * -1.0f;
@@ -438,18 +423,18 @@ void VR_AxeStick_TestThrow ()
 		v0 = (F_ * w.x) + (L_ * w.y);
 		spin = v0 + (U_ * w.z);
 		// t_z, w_x, w_y, w_z));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58425, "axe test: hand throw roll %.0f pitch %.0f yaw %.0f, spin %.1..."), t.x, t.y, t.z, w.x, w.y, w.z));
+		bi::dprint (bi::sprintf (QSTRS(58425, "axe test: hand throw roll %.0f pitch %.0f yaw %.0f, spin %.1..."), t.x, t.y, t.z, w.x, w.y, w.z));
 	}
 	// if(dist > 0)
 	if (dist > 0.0f)
 	{
 		// traceline(self.origin + '0 0 22', self.origin + '0 0 22' + F * 4000, TRUE, self);
-		QBUILTIN(qb::traceline, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 22.0f), (E(G->self)->origin + glm::vec3(0.0f, 0.0f, 22.0f)) + (F_ * 4000.0f), G->TRUE_, G->self);
+		bi::traceline (E(G->self)->origin + glm::vec3(0.0f, 0.0f, 22.0f), (E(G->self)->origin + glm::vec3(0.0f, 0.0f, 22.0f)) + (F_ * 4000.0f), G->TRUE_, G->self);
 		// if(trace_fraction < 1)
 		if (G->trace_fraction < 1.0f)
 		{
 			// setorigin(self, self.origin + F * (4000 * trace_fraction - dist));
-			QBUILTIN(qb::setorigin, G->self, E(G->self)->origin + (F_ * ((4000.0f * G->trace_fraction) - dist)));
+			bi::setorigin (G->self, E(G->self)->origin + (F_ * ((4000.0f * G->trace_fraction) - dist)));
 			// self.velocity = '0 0 0';
 			game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		}
@@ -501,7 +486,7 @@ void VR_AxeStick_TestThrow ()
 	if ((t0 && F(OFS_RETURN)) && (speed > 0.0f))
 	{
 		// traceline(from, from + F * 4000, TRUE, self);
-		QBUILTIN(qb::traceline, from, from + (F_ * 4000.0f), G->TRUE_, G->self);
+		bi::traceline (from, from + (F_ * 4000.0f), G->TRUE_, G->self);
 		// float g = (axe.gravity ? axe.gravity : 1) * cvar_hget(cvarh_sv_gravity);
 		if (E(axe)->gravity != 0.0f)
 		{
@@ -543,13 +528,13 @@ void VR_AxeStick_TestThrow ()
 		if (what == 1.0f)
 		{
 			// thing = spawn();
-			thing = QBUILTINI(qb::spawn);
+			thing = bi::spawn ().ofs ();
 			// thing.classname = "test_gib";
 			Ent (thing).set (&qfields::classname, game::Str (QSTR(57672, "test_gib")));
 			// setmodel(thing, "progs/gib1.mdl");
-			QBUILTIN(qb::setmodel, thing, QSTR(53702, "progs/gib1.mdl"));
+			bi::setmodel (Ent (thing), QSTRS(53702, "progs/gib1.mdl"));
 			// setsize(thing, '0 0 0', '0 0 0');
-			QBUILTIN(qb::setsize, thing, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+			bi::setsize (Ent (thing), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 			// thing.movetype = MOVETYPE_BOUNCE;
 			Ent (thing).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 			// thing.solid = SOLID_NOT;
@@ -557,7 +542,7 @@ void VR_AxeStick_TestThrow ()
 			// thing.vr_rigid = 1;
 			Ent (thing).set (&qfields::vr_rigid, 1.0f);
 			// setorigin(thing, from);
-			QBUILTIN(qb::setorigin, thing, from);
+			bi::setorigin (Ent (thing), from);
 			// else
 			// entity oldSelf = self;
 		}
@@ -565,9 +550,9 @@ void VR_AxeStick_TestThrow ()
 		{
 			oldSelf = G->self.ofs ();
 			// self = spawn();
-			G->self = Ent (QBUILTINI(qb::spawn));
+			G->self = Ent (bi::spawn ().ofs ());
 			// setorigin(self, from - '16 16 32');
-			QBUILTIN(qb::setorigin, G->self, from - glm::vec3(16.0f, 16.0f, 32.0f));
+			bi::setorigin (G->self, from - glm::vec3(16.0f, 16.0f, 32.0f));
 			// misc_explobox();
 			qc::misc_explobox();
 			// thing = self;
@@ -577,7 +562,7 @@ void VR_AxeStick_TestThrow ()
 			// thing.takedamage = DAMAGE_NO;
 			Ent (thing).set (&qfields::takedamage, 0.0f);
 			// setorigin(thing, from - '16 16 32');
-			QBUILTIN(qb::setorigin, thing, from - glm::vec3(16.0f, 16.0f, 32.0f));
+			bi::setorigin (Ent (thing), from - glm::vec3(16.0f, 16.0f, 32.0f));
 			// thing.flags = thing.flags - (thing.flags & FL_ONGROUND);
 			t0 = E(thing)->flags - (float)((int)E(thing)->flags & (int)G->FL_ONGROUND_);
 			Ent (thing).set (&qfields::flags, t0);
@@ -591,12 +576,12 @@ void VR_AxeStick_TestThrow ()
 		// thing.owner = self;
 		Ent (thing).set (&qfields::owner, G->self);
 		// remove(axe);
-		QBUILTIN(qb::remove, axe);
+		bi::remove (Ent (axe));
 		// axe = thing;
 		axe = thing;
 	}
 	// traceline(from, from + F * 2000, FALSE, self);
-	QBUILTIN(qb::traceline, from, from + (F_ * 2000.0f), G->cVR_OffHand, G->self);
+	bi::traceline (from, from + (F_ * 2000.0f), G->cVR_OffHand, G->self);
 	// mode == 1 ? "flat" : mode == 2 ? "handle first" : mode == 3 ? "spinning" : "blade first",
 	if (mode == 1.0f)
 	{
@@ -633,7 +618,7 @@ void VR_AxeStick_TestThrow ()
 		ternary_77560 = E(G->trace_ent)->classname.id ();
 		// 2000 * trace_fraction));
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58426, "axe test: thrown %s at %.1f m/s (%.0f u/s) from %v, angles %..."), ternary_77557, t15, speed, from, E(axe)->angles, ternary_77560, 2000.0f * G->trace_fraction));
+	bi::dprint (bi::sprintf (QSTRS(58426, "axe test: thrown %s at %.1f m/s (%.0f u/s) from %v, angles %..."), ternary_77557, t15, speed, from, E(axe)->angles, ternary_77560, 2000.0f * G->trace_fraction));
 	// };
 }
 
@@ -652,7 +637,7 @@ void VR_AxeStick_TestReach ()
 	if (e == G->world.ofs ())
 	{
 		// dprint("axe test: no stuck axe\n");
-		QBUILTIN(qb::dprint, QSTR(58429, "axe test: no stuck axe\n"));
+		bi::dprint (QSTRS(58429, "axe test: no stuck axe\n"));
 		// return;
 		return;
 	}
@@ -668,18 +653,18 @@ void VR_AxeStick_TestReach ()
 	}
 	hand = ternary;
 	// vector d = forcegrabpoint(e) - VRGetHandPos(hand);
-	v3 = QBUILTINV(qb::forcegrabpoint, e);
+	v3 = bi::forcegrabpoint (Ent (e));
 	d = v3 - ((self->handpos * float(hand != G->cVR_OffHand)) + (self->offhandpos * float(hand == G->cVR_OffHand)));
 	// float up = d_z;
 	up = d.z;
 	// d_z = 0;
 	d.z = 0.0f;
 	// tracebox(self.origin, self.mins, self.maxs, self.origin + d, FALSE, self);
-	QBUILTIN(qb::tracebox, self->origin, self->mins, self->maxs, self->origin + d, G->cVR_OffHand, G->self);
+	bi::tracebox (self->origin, self->mins, self->maxs, self->origin + d, G->cVR_OffHand, G->self);
 	// d_z = up;
 	d.z = up;
 	// setorigin(self, trace_endpos);
-	QBUILTIN(qb::setorigin, G->self, G->trace_endpos);
+	bi::setorigin (G->self, G->trace_endpos);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// trace_fraction * 100, hand == cVR_MainHand ? "main" : "off", e.netname, e.vr_stick_ent == world ? "the level" : e.vr_stick_ent.classname, forcegrabpoint(e)));
@@ -700,8 +685,8 @@ void VR_AxeStick_TestReach ()
 	{
 		ternary_77507 = E(E(e)->vr_stick_ent)->classname.id ();
 	}
-	QBUILTIN(qb::forcegrabpoint, e);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58430, "axe test: you moved %v (%.0f%% of the way), your %s hand on ..."), d, t1, ternary_77506, E(e)->netname.bits (), ternary_77507, QV(OFS_RETURN)));
+	bi::forcegrabpoint (Ent (e));
+	bi::dprint (bi::sprintf (QSTRS(58430, "axe test: you moved %v (%.0f%% of the way), your %s hand on ..."), d, t1, ternary_77506, E(e)->netname.bits (), ternary_77507, QV(OFS_RETURN)));
 	// };
 }
 
@@ -717,11 +702,11 @@ void VR_AxeStick_TestHost ()
 	// float what = cvar_hget(cvarh_vr_test_axe_host);
 	what = qbi::cvar_hget(G->cvarh_vr_test_axe_host);
 	// cvar_set("vr_test_axe_host", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53278, "vr_test_axe_host"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(53278, "vr_test_axe_host"), QSTRS(53525, "0"));
 	// entity p = self;
 	p = G->self.ofs ();
 	// for(entity e = find(world, classname, "thrown_weapon"); e; e = find(e, classname, "thrown_weapon"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+	e = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -739,18 +724,18 @@ void VR_AxeStick_TestHost ()
 		else if (what == 1.0f)
 		{
 			// makevectors('0 1 0' * p.v_viewangle_y);
-			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
+			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 			// float pushed = physicspush(h, (h.absmin + h.absmax) * 0.5, v_right * 140 + '0 0 140');
 			v0 = (E(h)->absmin + E(h)->absmax) * 0.5f;
-			pushed = QBUILTINF(qb::physicspush, h, v0, (G->v_right * 140.0f) + glm::vec3(0.0f, 0.0f, 140.0f));
+			pushed = bi::physicspush (Ent (h), v0, (G->v_right * 140.0f) + glm::vec3(0.0f, 0.0f, 140.0f));
 			// dprint(sprintf("axe test: %s pushed (%g) from %v\n", h.classname, pushed, h.origin));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58434, "axe test: %s pushed (%g) from %v\n"), E(h)->classname.bits (), pushed, E(h)->origin));
+			bi::dprint (bi::sprintf (QSTRS(58434, "axe test: %s pushed (%g) from %v\n"), E(h)->classname.bits (), pushed, E(h)->origin));
 			// else if(what == 2)
 		}
 		else if (what == 2.0f)
 		{
 			// dprint(sprintf("axe test: breaking %s (health %g, takedamage %g)\n", h.classname, h.health, h.takedamage));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58435, "axe test: breaking %s (health %g, takedamage %g)\n"), E(h)->classname.bits (), E(h)->health, E(h)->takedamage));
+			bi::dprint (bi::sprintf (QSTRS(58435, "axe test: breaking %s (health %g, takedamage %g)\n"), E(h)->classname.bits (), E(h)->health, E(h)->takedamage));
 			// if(h.takedamage)
 			if (E(h)->takedamage != 0.0f)
 			{
@@ -775,7 +760,7 @@ void VR_AxeStick_TestHost ()
 			}
 			// }
 		}
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// };
 }
@@ -796,9 +781,9 @@ void VR_AxeStick_TestReport ()
 	}
 	// dprint(sprintf("axe test: you at %v, head %v, view %v\n", self.origin, VRGetHeadPos(self), self.v_viewangle));
 	QSETV(OFS_RETURN, qc::VRGetHeadPos(G->self.ofs ()));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58436, "axe test: you at %v, head %v, view %v\n"), E(G->self)->origin, QV(OFS_RETURN), E(G->self)->v_viewangle));
+	bi::dprint (bi::sprintf (QSTRS(58436, "axe test: you at %v, head %v, view %v\n"), E(G->self)->origin, QV(OFS_RETURN), E(G->self)->v_viewangle));
 	// for(entity e = find(world, classname, "thrown_weapon"); e; e = find(e, classname, "thrown_weapon"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+	e = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -820,12 +805,12 @@ void VR_AxeStick_TestReport ()
 				ternary = E(E(e)->vr_stick_ent)->classname.id ();
 				// e.vr_stick_ent.health, e.vr_stick_ent.origin, e.origin, e.angles, e.movetype));
 			}
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58437, "axe test: kind %g in %s (health %g, at %v), origin %v angles..."), E(e)->vr_stick_kind, ternary, E(E(e)->vr_stick_ent)->health, E(E(e)->vr_stick_ent)->origin, E(e)->origin, E(e)->angles, E(e)->movetype));
+			bi::dprint (bi::sprintf (QSTRS(58437, "axe test: kind %g in %s (health %g, at %v), origin %v angles..."), E(e)->vr_stick_kind, ternary, E(E(e)->vr_stick_ent)->health, E(E(e)->vr_stick_ent)->origin, E(e)->origin, E(e)->angles, E(e)->movetype));
 			// dprint(sprintf("axe test:   its edge at %v facing %v\n", e.vr_stick_at, e.vr_stick_dir));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58438, "axe test:   its edge at %v facing %v\n"), E(e)->vr_stick_at, E(e)->vr_stick_dir));
+			bi::dprint (bi::sprintf (QSTRS(58438, "axe test:   its edge at %v facing %v\n"), E(e)->vr_stick_at, E(e)->vr_stick_dir));
 			// }
 		}
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// };
 }
@@ -974,7 +959,7 @@ void VR_SlotTest_Run ()
 	// VR_Hand_Derive(self);
 	qc::VR_Hand_Derive(G->self.ofs ());
 	// entity e = spawn();
-	e = QBUILTINI(qb::spawn);
+	e = bi::spawn ().ofs ();
 	// e.classname = "slottest_axe";
 	QSETI(e, fld::classname, 259475, QSTR(58452, "slottest_axe"));
 	// e.vr_stick_kind = AXESTICK_LEVEL;
@@ -1056,7 +1041,7 @@ void VR_SlotTest_Run ()
 	}
 	qc::VR_Test_Check(float(ternary_77513 == G->cVR_OffHand), QSTR(58456, "a stale tug ends"));
 	// remove(e);
-	QBUILTIN(qb::remove, e);
+	bi::remove (Ent (e));
 	// entity g = VR_HandGrenade_Make(self, WID_GRENADE_LAUNCHER, AID_ROCKETS, VRGetEntHandPos(self, h), VRGetEntHandRot(self, h));
 	v6 = (E(G->self)->handpos * float(h != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(h == G->cVR_OffHand));
 	g_ = qc::VR_HandGrenade_Make(G->self.ofs (), 8.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, v6, (E(G->self)->handrot * float(h != G->cVR_OffHand)) + (E(G->self)->offhandrot * float(h == G->cVR_OffHand)));
@@ -1160,7 +1145,7 @@ void VR_SlotTest_Run ()
 	// "let go of: the hand empty and free");
 	qc::VR_Test_Check(float(t2 && F(OFS_RETURN)), QSTR(58461, "let go of: the hand empty and free"));
 	// remove(g);
-	QBUILTIN(qb::remove, g_);
+	bi::remove (Ent (g_));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };

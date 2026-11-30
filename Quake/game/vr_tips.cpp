@@ -19,20 +19,6 @@ constexpr int tip_targetname = 654;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int vr_tip_setentity = 265;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int vr_tip_setflags = 269;
-constexpr int remove = 14;
-constexpr int vr_tip_make = 261;
-constexpr int vr_tip_settext = 263;
-constexpr int vr_tip_setpos = 264;
-constexpr int vr_tip_setname = 262;
-constexpr int vr_tip_setdistance = 266;
-constexpr int vr_tip_setsize = 267;
-constexpr int stof = 61;
-constexpr int vr_tip_setdelay = 268;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -47,6 +33,7 @@ constexpr int func_vr_tip = 2300;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -64,7 +51,7 @@ int VR_Tip_FollowTarget (int tip)
 		return G->world.ofs ();
 	}
 	// return find(world, targetname, tip.target);
-	return QBUILTINI(qb::find, G->world, fld::targetname, E(tip)->target.bits ());
+	return bi::find (G->world, fld::targetname, E(tip)->target).ofs ();
 }
 
 // vr_tips.qc:34
@@ -83,18 +70,18 @@ void VR_Tip_Retry ()
 		if (e != G->world.ofs ())
 		{
 			// vr_tip_setentity(self.tiphandle, e);
-			QBUILTIN(qb::vr_tip_setentity, self->tiphandle, e);
+			bi::vr_tip_setentity (self->tiphandle, Ent (e));
 		}
 		// return;
 		return;
 	}
 	// e = find(world, targetname, self.tip_targetname);
-	e = QBUILTINI(qb::find, G->world, fld::targetname, self->tip_targetname.bits ());
+	e = bi::find (G->world, fld::targetname, self->tip_targetname).ofs ();
 	// if(e != world)
 	if (e != G->world.ofs ())
 	{
 		// self.origin, self.tip_targetname, e.classname, self.tip_targetname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56486, "func_vr_tip at %v: its targetname \"%s\" names a %s, which it ..."), self->origin, self->tip_targetname.bits (), E(e)->classname.bits (), self->tip_targetname.bits ()));
+		bi::dprint (bi::sprintf (QSTRS(56486, "func_vr_tip at %v: its targetname \"%s\" names a %s, which it ..."), self->origin, self->tip_targetname.bits (), E(e)->classname.bits (), self->tip_targetname.bits ()));
 	}
 	// }
 }
@@ -157,7 +144,7 @@ void VR_Tip_Use ()
 	self.set (&qfields::tip_on, G->TRUE_);
 	// vr_tip_setflags(self.tiphandle, VR_Tip_Flags(self));
 	F(OFS_RETURN) = qc::VR_Tip_Flags(G->self.ofs ());
-	QBUILTIN(qb::vr_tip_setflags, self->tiphandle, F(OFS_RETURN));
+	bi::vr_tip_setflags (self->tiphandle, F(OFS_RETURN));
 	// };
 }
 
@@ -185,7 +172,7 @@ void VR_Tips_Grabbed (int xThing)
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// for(entity e = find(world, classname, "func_vr_tip"); e; e = find(e, classname, "func_vr_tip"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56487, "func_vr_tip"));
+	e = bi::find (G->world, fld::classname, QSTRS(56487, "func_vr_tip")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -205,16 +192,16 @@ void VR_Tips_Grabbed (int xThing)
 		if (t0 && t1)
 		{
 			// dprint(sprintf("tips: %s taken in a hand: tip \"%s\" on it\n", xThing.classname, e.tipname));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56488, "tips: %s taken in a hand: tip \"%s\" on it\n"), E(xThing)->classname.bits (), E(e)->tipname.bits ()));
+			bi::dprint (bi::sprintf (QSTRS(56488, "tips: %s taken in a hand: tip \"%s\" on it\n"), E(xThing)->classname.bits (), E(e)->tipname.bits ()));
 			// vr_tip_setentity(e.tiphandle, xThing); // (before its flags: on it as it shows)
-			QBUILTIN(qb::vr_tip_setentity, E(e)->tiphandle, xThing);
+			bi::vr_tip_setentity (E(e)->tiphandle, Ent (xThing));
 			// self = e;
 			G->self = Ent (e);
 			// VR_Tip_Use();
 			qc::VR_Tip_Use();
 		}
 		// }
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(56487, "func_vr_tip"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(56487, "func_vr_tip")).ofs ();
 	}
 	// self = oself;
 	G->self = Ent (oself);
@@ -228,7 +215,7 @@ void VR_Tips_Reapply ()
 	const FnFrame frame (fnum::VR_Tips_Reapply);
 	int e, t;
 	// for(entity e = find(world, classname, "func_vr_tip"); e; e = find(e, classname, "func_vr_tip"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56487, "func_vr_tip"));
+	e = bi::find (G->world, fld::classname, QSTRS(56487, "func_vr_tip")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -252,15 +239,15 @@ void VR_Tips_Reapply ()
 					goto s178717;
 				}
 				// vr_tip_setentity(e.tiphandle, t);
-				QBUILTIN(qb::vr_tip_setentity, E(e)->tiphandle, t);
+				bi::vr_tip_setentity (E(e)->tiphandle, Ent (t));
 			}
 			// vr_tip_setflags(e.tiphandle, VR_Tip_Flags(e));
 			F(OFS_RETURN) = qc::VR_Tip_Flags(e);
-			QBUILTIN(qb::vr_tip_setflags, E(e)->tiphandle, F(OFS_RETURN));
+			bi::vr_tip_setflags (E(e)->tiphandle, F(OFS_RETURN));
 			// }
 		}
 s178717:
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(56487, "func_vr_tip"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(56487, "func_vr_tip")).ofs ();
 	}
 	// };
 }
@@ -294,9 +281,9 @@ void func_vr_tip ()
 	if (QCPP_SEQ(self->message, I(616)))
 	{
 		// dprint("func_vr_tip: no message\n");
-		QBUILTIN(qb::dprint, QSTR(56489, "func_vr_tip: no message\n"));
+		bi::dprint (QSTRS(56489, "func_vr_tip: no message\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -307,26 +294,26 @@ void func_vr_tip ()
 	// float flags = VR_Tip_Flags(self);
 	flags = qc::VR_Tip_Flags(G->self.ofs ());
 	// float h = vr_tip_make();
-	h = QBUILTINF(qb::vr_tip_make);
+	h = bi::vr_tip_make ();
 	// self.tiphandle = h;
 	self.set (&qfields::tiphandle, h);
 	// vr_tip_settext(h, self.message);
-	QBUILTIN(qb::vr_tip_settext, h, self->message.bits ());
+	bi::vr_tip_settext (h, self->message);
 	// vr_tip_setpos(h, self.origin);
-	QBUILTIN(qb::vr_tip_setpos, h, self->origin);
+	bi::vr_tip_setpos (h, self->origin);
 	// vr_tip_setflags(h, flags);
-	QBUILTIN(qb::vr_tip_setflags, h, flags);
+	bi::vr_tip_setflags (h, flags);
 	// if(self.tipname != NULLSTR)
 	if (QI(QCPP_SNE(self->tipname, I(616))))
 	{
 		// vr_tip_setname(h, self.tipname);
-		QBUILTIN(qb::vr_tip_setname, h, self->tipname.bits ());
+		bi::vr_tip_setname (h, self->tipname);
 		// else if(self.targetname != NULLSTR)
 	}
 	else if (QI(QCPP_SNE(self->targetname, I(616))))
 	{
 		// vr_tip_setname(h, self.targetname);
-		QBUILTIN(qb::vr_tip_setname, h, self->targetname.bits ());
+		bi::vr_tip_setname (h, self->targetname);
 	}
 	// if(self.spawnflags & (VR_TIP_TRIGGERED | VR_TIP_GRABBED))
 	if ((float)((int)self->spawnflags & (int)24.0f) != 0.0f)
@@ -341,25 +328,25 @@ void func_vr_tip ()
 		if (self->distance != 0.0f)
 		{
 			// vr_tip_setdistance(h, self.distance);
-			QBUILTIN(qb::vr_tip_setdistance, h, self->distance);
+			bi::vr_tip_setdistance (h, self->distance);
 		}
 		// if(self.tip_size != 0)
 		if (self->tip_size != 0.0f)
 		{
 			// vr_tip_setsize(h, self.tip_size);
-			QBUILTIN(qb::vr_tip_setsize, h, self->tip_size);
+			bi::vr_tip_setsize (h, self->tip_size);
 		}
 		// if(self.tip_delay != NULLSTR && stof(self.tip_delay) >= 0)
 		t0 = QI(QCPP_SNE(self->tip_delay, I(616)));
 		if (t0)
 		{
-			t1 = QBUILTINF(qb::stof, self->tip_delay.bits ()) >= 0.0f;
+			t1 = bi::stof (self->tip_delay) >= 0.0f;
 		}
 		if (QF(t0) && t1)
 		{
 			// vr_tip_setdelay(h, stof(self.tip_delay));
-			QBUILTIN(qb::stof, self->tip_delay.bits ());
-			QBUILTIN(qb::vr_tip_setdelay, h, F(OFS_RETURN));
+			bi::stof (self->tip_delay);
+			bi::vr_tip_setdelay (h, F(OFS_RETURN));
 		}
 		// entity t = VR_Tip_FollowTarget(self);
 		t = qc::VR_Tip_FollowTarget(G->self.ofs ());
@@ -367,7 +354,7 @@ void func_vr_tip ()
 		if (t != G->world.ofs ())
 		{
 			// vr_tip_setentity(h, t);
-			QBUILTIN(qb::vr_tip_setentity, h, t);
+			bi::vr_tip_setentity (h, Ent (t));
 			// return;
 			return;
 		}
@@ -391,25 +378,25 @@ void func_vr_tip ()
 	if (self->distance != 0.0f)
 	{
 		// vr_tip_setdistance(h, self.distance);
-		QBUILTIN(qb::vr_tip_setdistance, h, self->distance);
+		bi::vr_tip_setdistance (h, self->distance);
 	}
 	// if(self.tip_size != 0)
 	if (self->tip_size != 0.0f)
 	{
 		// vr_tip_setsize(h, self.tip_size);
-		QBUILTIN(qb::vr_tip_setsize, h, self->tip_size);
+		bi::vr_tip_setsize (h, self->tip_size);
 	}
 	// if(self.tip_delay != NULLSTR && stof(self.tip_delay) >= 0)
 	t0 = QI(QCPP_SNE(self->tip_delay, I(616)));
 	if (t0)
 	{
-		t1 = QBUILTINF(qb::stof, self->tip_delay.bits ()) >= 0.0f;
+		t1 = bi::stof (self->tip_delay) >= 0.0f;
 	}
 	if (QF(t0) && t1)
 	{
 		// vr_tip_setdelay(h, stof(self.tip_delay));
-		QBUILTIN(qb::stof, self->tip_delay.bits ());
-		QBUILTIN(qb::vr_tip_setdelay, h, F(OFS_RETURN));
+		bi::stof (self->tip_delay);
+		bi::vr_tip_setdelay (h, F(OFS_RETURN));
 	}
 	// entity e = VR_Tip_FollowTarget(self);
 	e = qc::VR_Tip_FollowTarget(G->self.ofs ());
@@ -417,7 +404,7 @@ void func_vr_tip ()
 	if (e != G->world.ofs ())
 	{
 		// vr_tip_setentity(h, e);
-		QBUILTIN(qb::vr_tip_setentity, h, e);
+		bi::vr_tip_setentity (h, Ent (e));
 		// };
 		return;
 	}

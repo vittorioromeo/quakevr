@@ -26,15 +26,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int walkmove = 29;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -242,6 +233,7 @@ constexpr int monster_mummy = 7923;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -857,7 +849,7 @@ void mummyGrenadeTouch ()
 		// VR_Proj_End();
 		qc::VR_Proj_End();
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -883,7 +875,7 @@ void mummyFireGrenade (glm::vec3 st)
 	// sound(self, CHAN_WEAPON, "zombie/z_shot1.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55618, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
 	// missile = spawn();
-	missile = QBUILTINI(qb::spawn);
+	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, G->self);
 	// VR_AI_Tag(missile);
@@ -897,12 +889,12 @@ void mummyFireGrenade (glm::vec3 st)
 	v0 = v0 + (st.y * G->v_right);
 	org = v0 + ((st.z - 24.0f) * G->v_up);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// if(!VR_AI_ShotReady(org)) { remove(missile); return; }
 	t0 = QI(qc::VR_AI_ShotReady(org));
 	if (!t0)
 	{
-		QBUILTIN(qb::remove, missile);
+		bi::remove (Ent (missile));
 		return;
 	}
 	// missile.velocity = normalize(VR_AI_Origin(self.enemy) - org);
@@ -924,11 +916,11 @@ void mummyFireGrenade (glm::vec3 st)
 	// missile.think = SUB_Remove;
 	Ent (missile).set (&qfields::think, G->SUB_Remove);
 	// setmodel(missile, "progs/zom_gib.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(55616, "progs/zom_gib.mdl"));
+	bi::setmodel (Ent (missile), QSTRS(55616, "progs/zom_gib.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, org);
-	QBUILTIN(qb::setorigin, missile, org);
+	bi::setorigin (Ent (missile), org);
 	// };
 }
 
@@ -2210,11 +2202,11 @@ void mummy_paine12 ()
 	// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if(!walkmove(0, 0))
-	t0 = QI(QBUILTINF(qb::walkmove, 0.0f, 0.0f));
+	t0 = QI(bi::walkmove (0.0f, 0.0f));
 	if (!t0)
 	{
 		// self.think = mummy_paine11;
@@ -2536,36 +2528,36 @@ void monster_mummy ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/mummy.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56453, "progs/mummy.mdl"));
+	bi::precache_model (QSTRS(56453, "progs/mummy.mdl"));
 	// precache_model("progs/h_zombie.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53720, "progs/h_zombie.mdl"));
+	bi::precache_model (QSTRS(53720, "progs/h_zombie.mdl"));
 	// precache_model("progs/zom_gib.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55616, "progs/zom_gib.mdl"));
+	bi::precache_model (QSTRS(55616, "progs/zom_gib.mdl"));
 	// precache_sound("zombie/z_idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53636, "zombie/z_idle.wav"));
+	bi::precache_sound (QSTRS(53636, "zombie/z_idle.wav"));
 	// precache_sound("zombie/z_idle1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55617, "zombie/z_idle1.wav"));
+	bi::precache_sound (QSTRS(55617, "zombie/z_idle1.wav"));
 	// precache_sound("zombie/z_shot1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55618, "zombie/z_shot1.wav"));
+	bi::precache_sound (QSTRS(55618, "zombie/z_shot1.wav"));
 	// precache_sound("zombie/z_gib.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55619, "zombie/z_gib.wav"));
+	bi::precache_sound (QSTRS(55619, "zombie/z_gib.wav"));
 	// precache_sound("zombie/z_pain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55620, "zombie/z_pain.wav"));
+	bi::precache_sound (QSTRS(55620, "zombie/z_pain.wav"));
 	// precache_sound("zombie/z_pain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55621, "zombie/z_pain1.wav"));
+	bi::precache_sound (QSTRS(55621, "zombie/z_pain1.wav"));
 	// precache_sound("zombie/z_fall.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55622, "zombie/z_fall.wav"));
+	bi::precache_sound (QSTRS(55622, "zombie/z_fall.wav"));
 	// precache_sound("zombie/z_miss.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55197, "zombie/z_miss.wav"));
+	bi::precache_sound (QSTRS(55197, "zombie/z_miss.wav"));
 	// precache_sound("zombie/z_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// precache_sound("zombie/idle_w2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55624, "zombie/idle_w2.wav"));
+	bi::precache_sound (QSTRS(55624, "zombie/idle_w2.wav"));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
@@ -2573,9 +2565,9 @@ void monster_mummy ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/mummy.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56453, "progs/mummy.mdl"));
+	bi::setmodel (G->self, QSTRS(56453, "progs/mummy.mdl"));
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// if(self.spawnflags & MUMMY_STRONG)
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -2604,7 +2596,7 @@ void monster_mummy ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-16 -16 -24', '16 16 -16');
-		QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, -16.0f));
+		bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, -16.0f));
 		// self.solid = SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// self.th_stand = mummy_sleep;

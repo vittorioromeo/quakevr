@@ -23,13 +23,6 @@ constexpr int group = 2782;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int find = 17;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int precache_sound = 18;
-constexpr int objerror = 10;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -67,6 +60,8 @@ constexpr int func_rotate_door = 7083;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -100,9 +95,9 @@ void RotateTargets ()
 	int ent;
 	glm::vec3 vx, vy, vz, org, v0;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ent = find(world, targetname, self.target);
-	ent = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// while(ent)
 	for (;;)
 	{
@@ -124,7 +119,7 @@ void RotateTargets ()
 			// ent.neworigin = vx + vy + vz;
 			Ent (ent).set (&qfields::neworigin, (vx + vy) + vz);
 			// setorigin(ent, ent.neworigin + self.origin);
-			QBUILTIN(qb::setorigin, ent, E(ent)->neworigin + self->origin);
+			bi::setorigin (Ent (ent), E(ent)->neworigin + self->origin);
 			// else if(ent.rotate_type == OBJECT_ROTATE)
 		}
 		else if (E(ent)->rotate_type == G->cVR_OffHand)
@@ -144,7 +139,7 @@ void RotateTargets ()
 			// ent.neworigin = vx + vy + vz;
 			Ent (ent).set (&qfields::neworigin, (vx + vy) + vz);
 			// setorigin(ent, ent.neworigin + self.origin);
-			QBUILTIN(qb::setorigin, ent, E(ent)->neworigin + self->origin);
+			bi::setorigin (Ent (ent), E(ent)->neworigin + self->origin);
 			// else
 			// org = ent.oldorigin;
 		}
@@ -168,7 +163,7 @@ void RotateTargets ()
 			Ent (ent).set (&qfields::velocity, (E(ent)->neworigin - E(ent)->origin) * 25.0f);
 			// ent = find(ent, targetname, self.target);
 		}
-		ent = QBUILTINI(qb::find, ent, fld::targetname, self->target.bits ());
+		ent = bi::find (Ent (ent), fld::targetname, self->target).ofs ();
 	}
 	// }
 	// };
@@ -182,7 +177,7 @@ void RotateTargetsFinal ()
 	const Ent self = game::self ();
 	int ent;
 	// ent = find(world, targetname, self.target);
-	ent = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// while(ent)
 	for (;;)
 	{
@@ -197,7 +192,7 @@ void RotateTargetsFinal ()
 			Ent (ent).set (&qfields::angles, self->angles);
 		}
 		// ent = find(ent, targetname, self.target);
-		ent = QBUILTINI(qb::find, ent, fld::targetname, self->target.bits ());
+		ent = bi::find (Ent (ent), fld::targetname, self->target).ofs ();
 	}
 	// }
 	// };
@@ -212,7 +207,7 @@ void SetTargetOrigin ()
 	int ent;
 	glm::vec3 v0;
 	// ent = find(world, targetname, self.target);
-	ent = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// while(ent)
 	for (;;)
 	{
@@ -224,16 +219,16 @@ void SetTargetOrigin ()
 			// setorigin(ent, self.origin - self.oldorigin +
 			v0 = self->origin - self->oldorigin;
 			// (ent.neworigin - ent.oldorigin));
-			QBUILTIN(qb::setorigin, ent, v0 + (E(ent)->neworigin - E(ent)->oldorigin));
+			bi::setorigin (Ent (ent), v0 + (E(ent)->neworigin - E(ent)->oldorigin));
 			// else
 			// setorigin(ent, ent.neworigin + self.origin);
 		}
 		else
 		{
-			QBUILTIN(qb::setorigin, ent, E(ent)->neworigin + self->origin);
+			bi::setorigin (Ent (ent), E(ent)->neworigin + self->origin);
 			// ent = find(ent, targetname, self.target);
 		}
-		ent = QBUILTINI(qb::find, ent, fld::targetname, self->target.bits ());
+		ent = bi::find (Ent (ent), fld::targetname, self->target).ofs ();
 	}
 	// }
 	// };
@@ -250,7 +245,7 @@ void LinkRotateTargets ()
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// ent = find(world, targetname, self.target);
-	ent = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// while(ent)
 	for (;;)
 	{
@@ -293,7 +288,7 @@ void LinkRotateTargets ()
 			Ent (ent).set (&qfields::neworigin, E(ent)->origin - self->oldorigin);
 			// ent = find(ent, targetname, self.target);
 		}
-		ent = QBUILTINI(qb::find, ent, fld::targetname, self->target.bits ());
+		ent = bi::find (Ent (ent), fld::targetname, self->target).ofs ();
 	}
 	// }
 	// };
@@ -307,7 +302,7 @@ void SetDamageOnTargets (float amount)
 	const Ent self = game::self ();
 	int ent;
 	// ent = find(world, targetname, self.target);
-	ent = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	ent = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// while(ent)
 	for (;;)
 	{
@@ -326,7 +321,7 @@ void SetDamageOnTargets (float amount)
 			Ent (ent).set (&qfields::dmg, amount);
 		}
 		// ent = find(ent, targetname, self.target);
-		ent = QBUILTINI(qb::find, ent, fld::targetname, self->target.bits ());
+		ent = bi::find (Ent (ent), fld::targetname, self->target).ofs ();
 	}
 	// }
 	// };
@@ -519,9 +514,9 @@ void func_rotate_entity ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize(self, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// if(self.speed != 0)
 	if (self->speed != 0.0f)
 	{
@@ -568,13 +563,13 @@ void path_rotate ()
 	if (QI(QCPP_SNE(self->noise, I(616))))
 	{
 		// precache_sound(self.noise);
-		QBUILTIN(qb::precache_sound, self->noise.bits ());
+		bi::precache_sound (self->noise);
 	}
 	// if(self.noise1 != NULLSTR)
 	if (QI(QCPP_SNE(self->noise1, I(616))))
 	{
 		// precache_sound(self.noise1);
-		QBUILTIN(qb::precache_sound, self->noise1.bits ());
+		bi::precache_sound (self->noise1);
 	}
 	// };
 }
@@ -604,7 +599,7 @@ void rotate_train_think ()
 		if (E(G->self)->state == G->TRUE_)
 		{
 			// setorigin(self, self.finaldest);
-			QBUILTIN(qb::setorigin, G->self, E(G->self)->finaldest);
+			bi::setorigin (G->self, E(G->self)->finaldest);
 			// self.velocity = '0 0 0';
 			game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		}
@@ -627,7 +622,7 @@ void rotate_train_think ()
 			timeelapsed = 1.0f;
 		}
 		// setorigin(self, self.dest1 + (self.dest2 * timeelapsed));
-		QBUILTIN(qb::setorigin, G->self, E(G->self)->dest1 + (E(G->self)->dest2 * timeelapsed));
+		bi::setorigin (G->self, E(G->self)->dest1 + (E(G->self)->dest2 * timeelapsed));
 		// self.angles = self.angles + (self.rotate * t);
 	}
 	game::self ().set (&qfields::angles, E(G->self)->angles + (E(G->self)->rotate * t));
@@ -763,12 +758,12 @@ void rotate_train_next ()
 	// current = self.goalentity;
 	current = self->goalentity.ofs ();
 	// targ = find(world, targetname, self.path);
-	targ = QBUILTINI(qb::find, G->world, fld::targetname, self->path.bits ());
+	targ = bi::find (G->world, fld::targetname, self->path).ofs ();
 	// if(targ.classname != "path_rotate")
 	if (QI(QCPP_SNE(E(targ)->classname, QSTR(62269, "path_rotate"))))
 	{
 		// objerror("Next target is not path_rotate");
-		QBUILTIN(qb::objerror, QSTR(62270, "Next target is not path_rotate"));
+		bi::objerror (QSTRS(62270, "Next target is not path_rotate"));
 	}
 	// if(self.goalentity.noise1 != NULLSTR)
 	if (QI(QCPP_SNE(E(self->goalentity)->noise1, I(616))))
@@ -786,7 +781,7 @@ void rotate_train_next ()
 	if (QCPP_SNOT(self->path))
 	{
 		// objerror ("rotate_train_next: no next target");
-		QBUILTIN(qb::objerror, QSTR(62271, "rotate_train_next: no next target"));
+		bi::objerror (QSTRS(62271, "rotate_train_next: no next target"));
 	}
 	// if(targ.spawnflags & STOP)
 	if ((float)((int)E(targ)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -852,7 +847,7 @@ void rotate_train_next ()
 	if (E(current)->speed == -1.0f)
 	{
 		// setorigin(self, targ.origin);
-		QBUILTIN(qb::setorigin, G->self, E(targ)->origin);
+		bi::setorigin (G->self, E(targ)->origin);
 		// self.endtime = self.ltime + 0.01;
 		self.set (&qfields::endtime, self->ltime + 0.00999999978f);
 		// SetTargetOrigin();
@@ -923,7 +918,7 @@ void rotate_train_next ()
 		if (!QI(self->speed))
 		{
 			// objerror("No speed is defined!");
-			QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
+			bi::objerror (QSTRS(54046, "No speed is defined!"));
 		}
 		// traveltime = len / self.speed;
 		traveltime = len / self->speed;
@@ -982,12 +977,12 @@ void rotate_train_find ()
 	// LinkRotateTargets();
 	qc::LinkRotateTargets();
 	// targ = find(world, targetname, self.path);
-	targ = QBUILTINI(qb::find, G->world, fld::targetname, self->path.bits ());
+	targ = bi::find (G->world, fld::targetname, self->path).ofs ();
 	// if(targ.classname != "path_rotate")
 	if (QI(QCPP_SNE(E(targ)->classname, QSTR(62269, "path_rotate"))))
 	{
 		// objerror("Next target is not path_rotate");
-		QBUILTIN(qb::objerror, QSTR(62270, "Next target is not path_rotate"));
+		bi::objerror (QSTRS(62270, "Next target is not path_rotate"));
 	}
 	// self.goalentity = targ;
 	self.set (&qfields::goalentity, Ent (targ));
@@ -1003,7 +998,7 @@ void rotate_train_find ()
 	// self.path = targ.target;
 	self.set (&qfields::path, E(targ)->target);
 	// setorigin(self, targ.origin);
-	QBUILTIN(qb::setorigin, G->self, E(targ)->origin);
+	bi::setorigin (G->self, E(targ)->origin);
 	// SetTargetOrigin();
 	qc::SetTargetOrigin();
 	// RotateTargetsFinal();
@@ -1087,7 +1082,7 @@ void func_rotate_train ()
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("rotate_train without a target");
-		QBUILTIN(qb::objerror, QSTR(62273, "rotate_train without a target"));
+		bi::objerror (QSTRS(62273, "rotate_train without a target"));
 	}
 	// if(!self.noise)
 	if (QCPP_SNOT(self->noise))
@@ -1122,9 +1117,9 @@ void func_rotate_train ()
 		}
 		// precache_sound(self.noise);
 	}
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound(self.noise1);
-	QBUILTIN(qb::precache_sound, self->noise1.bits ());
+	bi::precache_sound (self->noise1);
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
 	// self.solid    = SOLID_NOT;
@@ -1134,11 +1129,11 @@ void func_rotate_train ()
 	// self.use = rotate_train_use;
 	self.set (&qfields::use, G->rotate_train_use);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize(self, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
 	// self.nextthink = self.ltime + 0.1;
@@ -1298,7 +1293,7 @@ void func_movewall ()
 		self.set (&qfields::touch, G->movewall_touch);
 	}
 	// setmodel(self,self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// if(!(self.spawnflags & VISIBLE))
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
@@ -1330,9 +1325,9 @@ void rotate_object ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self,self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize(self, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// self.think = SUB_Null;
 	self.set (&qfields::think, G->SUB_Null);
 	// };
@@ -1474,7 +1469,7 @@ void rotate_door_group_reversedirection ()
 		// name = self.group;
 		name = E(G->self)->group.id ();
 		// self = find(world, group, name);
-		G->self = Ent (QBUILTINI(qb::find, G->world, fld::group, name));
+		G->self = Ent (bi::find (G->world, fld::group, Str (name)).ofs ());
 		// while(self)
 		for (;;)
 		{
@@ -1483,7 +1478,7 @@ void rotate_door_group_reversedirection ()
 			// rotate_door_reversedirection();
 			qc::rotate_door_reversedirection();
 			// self = find(self, group, name);
-			G->self = Ent (QBUILTINI(qb::find, G->self, fld::group, name));
+			G->self = Ent (bi::find (G->self, fld::group, Str (name)).ofs ());
 		}
 		// }
 	}
@@ -1589,7 +1584,7 @@ void func_rotate_door ()
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror("rotate_door without target.");
-		QBUILTIN(qb::objerror, QSTR(62282, "rotate_door without target."));
+		bi::objerror (QSTRS(62282, "rotate_door without target."));
 	}
 	// self.dest1 = '0 0 0';
 	self.set (&qfields::dest1, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -1627,11 +1622,11 @@ void func_rotate_door ()
 	if (self->sounds == 1.0f)
 	{
 		// precache_sound("doors/latch2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56708, "doors/latch2.wav"));
+		bi::precache_sound (QSTRS(56708, "doors/latch2.wav"));
 		// precache_sound("doors/winch2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56709, "doors/winch2.wav"));
+		bi::precache_sound (QSTRS(56709, "doors/winch2.wav"));
 		// precache_sound("doors/drclos4.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55537, "doors/drclos4.wav"));
+		bi::precache_sound (QSTRS(55537, "doors/drclos4.wav"));
 		// self.noise1 = "doors/latch2.wav";
 		self.set (&qfields::noise1, game::Str (QSTR(56708, "doors/latch2.wav")));
 		// self.noise2 = "doors/winch2.wav";
@@ -1643,9 +1638,9 @@ void func_rotate_door ()
 	if (self->sounds == 2.0f)
 	{
 		// precache_sound("doors/airdoor1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56710, "doors/airdoor1.wav"));
+		bi::precache_sound (QSTRS(56710, "doors/airdoor1.wav"));
 		// precache_sound("doors/airdoor2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56711, "doors/airdoor2.wav"));
+		bi::precache_sound (QSTRS(56711, "doors/airdoor2.wav"));
 		// self.noise2 = "doors/airdoor1.wav";
 		self.set (&qfields::noise2, game::Str (QSTR(56710, "doors/airdoor1.wav")));
 		// self.noise1 = "doors/airdoor2.wav";
@@ -1657,9 +1652,9 @@ void func_rotate_door ()
 	if (self->sounds == 3.0f)
 	{
 		// precache_sound("doors/basesec1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56712, "doors/basesec1.wav"));
+		bi::precache_sound (QSTRS(56712, "doors/basesec1.wav"));
 		// precache_sound("doors/basesec2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56713, "doors/basesec2.wav"));
+		bi::precache_sound (QSTRS(56713, "doors/basesec2.wav"));
 		// self.noise2 = "doors/basesec1.wav";
 		self.set (&qfields::noise2, game::Str (QSTR(56712, "doors/basesec1.wav")));
 		// self.noise1 = "doors/basesec2.wav";
@@ -1672,11 +1667,11 @@ void func_rotate_door ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setsize(self, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// self.state = STATE_CLOSED;
 	self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.use = rotate_door_use;

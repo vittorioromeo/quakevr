@@ -23,12 +23,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int setsize = 5;
-constexpr int setmodel = 4;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -246,6 +240,8 @@ constexpr int ad_monster_mummy = 13016;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -843,7 +839,7 @@ void ad_ZombieThrowFlesh (glm::vec3 ad_st)
 		return;
 	}
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_st);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_st);
@@ -867,11 +863,11 @@ void ad_ZombieThrowFlesh (glm::vec3 ad_st)
 		F(OFS_RETURN) = qc::ad_SUB_Elevation(self->ad_attack_elev, ad_org, E(self->enemy)->origin, self->ad_attack_speed);
 		self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
 		// ad_ang = vectoangles(self.enemy.origin - ad_org);
-		ad_ang = QBUILTINV(qb::vectoangles, E(self->enemy)->origin - ad_org);
+		ad_ang = bi::vectoangles (E(self->enemy)->origin - ad_org);
 		// ad_ang_x = -self.ad_attack_elev;
 		ad_ang.x = 0.0f - self->ad_attack_elev;
 		// makevectors (ad_ang);
-		QBUILTIN(qb::makevectors, ad_ang);
+		bi::makevectors (ad_ang);
 		// ad_dir = v_forward * self.ad_attack_speed;
 		ad_dir = G->v_forward * self->ad_attack_speed;
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
@@ -2502,7 +2498,7 @@ void ad_zombie_wakeup ()
 		qc::ad_FindTarget();
 	}
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if (!ad_walkmove (0, 0))
@@ -2892,9 +2888,9 @@ void ad_zombie_cruc_spawn ()
 	// self.movetype = ad_MOVETYPE_FLY;  // Cannot be movetype_none
 	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// setmodel(self, self.mdl);   // Nail to cross
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.ad_randomskin = 4;
 	self.set (&qfields::ad_randomskin, 4.0f);
 	// if (self.ad_exactskin > 0) self.skin = rint(self.ad_exactskin);
@@ -2982,7 +2978,7 @@ void ad_zombie_cruc_setup ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// setmodel(self, ad_string_null);
-		QBUILTIN(qb::setmodel, G->self, G->ad_string_null);
+		bi::setmodel (G->self, G->ad_string_null);
 		// self.solid = ad_SOLID_NOT;    // No world interaction
 		self.set (&qfields::solid, 0.0f);
 		// self.use = ad_zombie_cruc_spawn;  // Wait for trigger
@@ -3055,39 +3051,39 @@ void ad_monster_zombie ()
 	// self.ad_headmdl = "progs/h_zombie.mdl";
 	game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// precache_model (ad_MODEL_PROJ_FLESH);  // Also in world.qc
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_FLESH);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
 	// precache_sound ("zombie/z_idle.wav"); // Idle A
-	QBUILTIN(qb::precache_sound, QSTR(53636, "zombie/z_idle.wav"));
+	bi::precache_sound (QSTRS(53636, "zombie/z_idle.wav"));
 	// precache_sound ("zombie/z_idle1.wav"); // Idle B
-	QBUILTIN(qb::precache_sound, QSTR(55617, "zombie/z_idle1.wav"));
+	bi::precache_sound (QSTRS(55617, "zombie/z_idle1.wav"));
 	// precache_sound ("zombie/idle_w2.wav"); // Crucified
-	QBUILTIN(qb::precache_sound, QSTR(55624, "zombie/idle_w2.wav"));
+	bi::precache_sound (QSTRS(55624, "zombie/idle_w2.wav"));
 	// self.ad_pain_sound = "zombie/z_pain.wav";
 	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55620, "zombie/z_pain.wav")));
 	// self.ad_pain_sound2 = "zombie/z_pain1.wav";
 	game::self ().set (&qfields::ad_pain_sound2, game::Str (QSTR(55621, "zombie/z_pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound2.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound2);
 	// precache_sound ("zombie/z_shot1.wav"); // Swipe sound
-	QBUILTIN(qb::precache_sound, QSTR(55618, "zombie/z_shot1.wav"));
+	bi::precache_sound (QSTRS(55618, "zombie/z_shot1.wav"));
 	// precache_sound ("zombie/z_fall.wav"); // Impact - floor
-	QBUILTIN(qb::precache_sound, QSTR(55622, "zombie/z_fall.wav"));
+	bi::precache_sound (QSTRS(55622, "zombie/z_fall.wav"));
 	// precache_sound ("zombie/z_miss.wav"); // Impact - miss
-	QBUILTIN(qb::precache_sound, QSTR(55197, "zombie/z_miss.wav"));
+	bi::precache_sound (QSTRS(55197, "zombie/z_miss.wav"));
 	// precache_sound ("zombie/z_hit.wav"); // Impact - hit
-	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// precache_sound ("zombie/z_gib.wav"); // Death sound
-	QBUILTIN(qb::precache_sound, QSTR(55619, "zombie/z_gib.wav"));
+	bi::precache_sound (QSTRS(55619, "zombie/z_gib.wav"));
 	// self.ad_sight_sound = "zombie/z_idle.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53636, "zombie/z_idle.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
@@ -3096,7 +3092,7 @@ void ad_monster_zombie ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON;  // Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_FLESHP); // Green flesh!?!
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_FLESHP);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
 	}
 	// self.solid = ad_SOLID_NOT;     // No interaction with world
 	game::self ().set (&qfields::solid, 0.0f);

@@ -21,15 +21,6 @@ constexpr int spawnflags = 89;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -107,6 +98,8 @@ constexpr int ad_monster_shalrath = 12451;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -410,7 +403,7 @@ void ad_shalrath_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
@@ -444,11 +437,11 @@ void ad_shalrath_setup_attachment ()
 	// self.ad_attachment.solid = ad_SOLID_NOT;
 	Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 	// setmodel(self.ad_attachment, ad_MODEL_EMPTY);
-	QBUILTIN(qb::setmodel, self->ad_attachment.bits (), G->ad_MODEL_EMPTY);
+	bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_EMPTY));
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin(self.ad_attachment, self.origin);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+	bi::setorigin (self->ad_attachment, self->origin);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = self.ad_attachment.skin = 0;
@@ -468,7 +461,7 @@ void ad_shalrath_finish_attachment ()
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment, "");
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), QSTR(53425, ""));
+		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// self.ad_attachment.state = ad_STATE_OFF;
 		Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
@@ -533,15 +526,15 @@ void ad_Setup_ShalHome (glm::vec3 ad_hmofs, float ad_hmframe)
 		// if (self.ad_poisonous) setmodel(self.ad_attachment, ad_MODEL_PROJ_SHOMEGRN);
 		if (self->ad_poisonous != 0.0f)
 		{
-			QBUILTIN(qb::setmodel, self->ad_attachment.bits (), G->ad_MODEL_PROJ_SHOMEGRN);
+			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_SHOMEGRN));
 			// else setmodel(self.ad_attachment, ad_MODEL_PROJ_SHOME);
 		}
 		else
 		{
-			QBUILTIN(qb::setmodel, self->ad_attachment.bits (), G->ad_MODEL_PROJ_SHOME);
+			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_SHOME));
 			// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		}
-		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// else if (self.ad_attachment.state == ad_STATE_OFF) return;
 	}
 	else if (E(self->ad_attachment)->state == G->VR_ATT_DAGGER_)
@@ -551,12 +544,12 @@ void ad_Setup_ShalHome (glm::vec3 ad_hmofs, float ad_hmframe)
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_hmofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_hmofs);
 	// setorigin(self.ad_attachment, ad_org);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), ad_org);
+	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = ad_hmframe;
@@ -704,11 +697,11 @@ void ad_Setup_ShalrathEgg (glm::vec3 ad_eggofs, float ad_eggframe)
 		// self.ad_attachment.state = ad_STATE_ON;
 		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, ad_MODEL_PROJ_SBALL);
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), G->ad_MODEL_PROJ_SBALL);
+		bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_SBALL));
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -726,12 +719,12 @@ void ad_Setup_ShalrathEgg (glm::vec3 ad_eggofs, float ad_eggframe)
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_eggofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_eggofs);
 	// setorigin(self.ad_attachment, ad_org);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), ad_org);
+	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = ad_eggframe;
@@ -883,7 +876,7 @@ void ad_shal_magic ()
 	if (t0 && t1)
 	{
 		// ad_miniondef = find(world,classname,"monster_shalrathminion");
-		ad_miniondef = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57127, "monster_shalrathminion"));
+		ad_miniondef = bi::find (G->world, fld::classname, QSTRS(57127, "monster_shalrathminion")).ofs ();
 		// if (ad_miniondef.ad_classtype == ad_CT_CACHEVORELING) ad_setup_minionsupport();
 		if (E(ad_miniondef)->ad_classtype == G->ad_CT_CACHEVORELING)
 		{
@@ -893,7 +886,7 @@ void ad_shal_magic ()
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(68800, ".......... Cannot find minion template!\n"));
+			bi::dprint (QSTRS(68800, ".......... Cannot find minion template!\n"));
 			// self.spawnflags = self.spawnflags - ad_MON_SHALRATH_MINIONS;
 			t1 = QF(QCPP_ADDRESS(G->self, fld::spawnflags, 545112));
 			QCPP_STOREP(QI(t1), QI(self->spawnflags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
@@ -1135,41 +1128,41 @@ void ad_monster_shalrath ()
 	// self.ad_headmdl = "progs/h_shalrath.mdl"; // Matching new skin
 	game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(68801, "progs/h_shalrath.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// precache_model (ad_MODEL_PROJ_SHAL);  // Original - progs/v_spike.mdl
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SHAL);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SHAL));
 	// precache_model (ad_MODEL_PROJ_SHOME);  // Homing missile growing 8 frames
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SHOME);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SHOME));
 	// precache_model (ad_MODEL_PROJ_SBALL);  // ball growing 8 frames
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SBALL);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SBALL));
 	// precache_model (ad_MODEL_PROJ_SEGG);  // ball turned into egg
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SEGG);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SEGG));
 	// precache_model (ad_MODEL_PROJ_SSHELL);  // Gibs from Egg
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SSHELL);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SSHELL));
 	// self.ad_idle_sound = "shalrath/idle.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55608, "shalrath/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// precache_sound ("shalrath/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55607, "shalrath/death.wav"));
+	bi::precache_sound (QSTRS(55607, "shalrath/death.wav"));
 	// self.ad_pain_sound = "shalrath/pain.wav";
 	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55609, "shalrath/pain.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound ("shalrath/attack.wav"); // Start of attack
-	QBUILTIN(qb::precache_sound, QSTR(55605, "shalrath/attack.wav"));
+	bi::precache_sound (QSTRS(55605, "shalrath/attack.wav"));
 	// precache_sound ("shalrath/attack2.wav"); // Firing missile
-	QBUILTIN(qb::precache_sound, QSTR(55606, "shalrath/attack2.wav"));
+	bi::precache_sound (QSTRS(55606, "shalrath/attack2.wav"));
 	// precache_sound ("shalrath/attack3.wav"); // Minions
-	QBUILTIN(qb::precache_sound, QSTR(68787, "shalrath/attack3.wav"));
+	bi::precache_sound (QSTRS(68787, "shalrath/attack3.wav"));
 	// precache_sound ("shalrath/bounce.wav");  // Egg bounce
-	QBUILTIN(qb::precache_sound, QSTR(67664, "shalrath/bounce.wav"));
+	bi::precache_sound (QSTRS(67664, "shalrath/bounce.wav"));
 	// self.ad_sight_sound = "shalrath/sight.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53654, "shalrath/sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
@@ -1178,9 +1171,9 @@ void ad_monster_shalrath ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_SHALGRN); // Green voreball
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SHALGRN);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_SHALGRN));
 		// precache_model (ad_MODEL_PROJ_SHOMEGRN); // Expanding voreball
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SHOMEGRN);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_SHOMEGRN));
 	}
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	game::self ().set (&qfields::solid, 0.0f);

@@ -30,11 +30,6 @@ constexpr int angles_z = 21;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -205,6 +200,8 @@ constexpr int ad_set_suicide_frame = 10788;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -1794,7 +1791,7 @@ void ad_death_bubble_spawn ()
 		return;
 	}
 	// ad_bubble = spawn();
-	ad_bubble = QBUILTINI(qb::spawn);
+	ad_bubble = bi::spawn ().ofs ();
 	// ad_bubble.classname = "bubble";
 	Ent (ad_bubble).set (&qfields::classname, game::Str (QSTR(56743, "bubble")));
 	// ad_bubble.solid = ad_SOLID_NOT;
@@ -1802,14 +1799,14 @@ void ad_death_bubble_spawn ()
 	// ad_bubble.movetype = ad_MOVETYPE_NOCLIP;
 	Ent (ad_bubble).set (&qfields::movetype, G->FL_CLIENT_);
 	// setmodel (ad_bubble, ad_SBUBBLE_DROWN);
-	QBUILTIN(qb::setmodel, ad_bubble, G->ad_SBUBBLE_DROWN);
+	bi::setmodel (Ent (ad_bubble), Str (G->ad_SBUBBLE_DROWN));
 	// ad_bubble.frame = ad_bubble.cnt = 0;
 	Ent (ad_bubble).set (&qfields::cnt, 0.0f);
 	Ent (ad_bubble).set (&qfields::frame, 0.0f);
 	// setorigin (ad_bubble, self.owner.origin + '0 0 24');
-	QBUILTIN(qb::setorigin, ad_bubble, E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
+	bi::setorigin (Ent (ad_bubble), E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
 	// setsize (ad_bubble, '-8 -8 -8', '8 8 8');
-	QBUILTIN(qb::setsize, ad_bubble, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
+	bi::setsize (Ent (ad_bubble), glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// ad_bubble.velocity = '0 0 15';
 	Ent (ad_bubble).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 15.0f));
 	// ad_bubble.nextthink = time + 0.5;
@@ -1825,7 +1822,7 @@ void ad_death_bubble_spawn ()
 	// if (self.ad_air_finished >= self.ad_bubble_count) remove(self);
 	if (self->ad_air_finished >= self->ad_bubble_count)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// };
 }
@@ -1838,7 +1835,7 @@ void ad_death_bubbles (float ad_num_bubbles)
 	const Ent self = game::self ();
 	int ad_bubble_spawner;
 	// ad_bubble_spawner = spawn();
-	ad_bubble_spawner = QBUILTINI(qb::spawn);
+	ad_bubble_spawner = bi::spawn ().ofs ();
 	// ad_bubble_spawner.owner = self;
 	Ent (ad_bubble_spawner).set (&qfields::owner, G->self);
 	// ad_bubble_spawner.ad_air_finished = 0;
@@ -1846,7 +1843,7 @@ void ad_death_bubbles (float ad_num_bubbles)
 	// ad_bubble_spawner.ad_bubble_count = ad_num_bubbles;
 	Ent (ad_bubble_spawner).set (&qfields::ad_bubble_count, ad_num_bubbles);
 	// setorigin (ad_bubble_spawner, self.origin);
-	QBUILTIN(qb::setorigin, ad_bubble_spawner, self->origin);
+	bi::setorigin (Ent (ad_bubble_spawner), self->origin);
 	// ad_bubble_spawner.nextthink = time + 0.1;
 	Ent (ad_bubble_spawner).set (&qfields::nextthink, G->time + 0.100000001f);
 	// ad_bubble_spawner.think = ad_death_bubble_spawn;
@@ -2775,9 +2772,9 @@ void ad_player_gib ()
 	// self.movetype = ad_MOVETYPE_BOUNCE;
 	self.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// setmodel (self, self.ad_headmdl);
-	QBUILTIN(qb::setmodel, G->self, self->ad_headmdl.bits ());
+	bi::setmodel (G->self, self->ad_headmdl);
 	// setsize (self, '-16 -16 0', '16 16 32');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// self.frame = 0;  // Reset frame, head model only has 1 frame
 	self.set (&qfields::frame, 0.0f);
 	// self.height = 1; // Do not remove after model fadeout
@@ -2877,7 +2874,7 @@ void ad_player_death ()
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
 	self.set (&qfields::flags, t0);
 	// setorigin(self, self.origin + '0 0 1');
-	QBUILTIN(qb::setorigin, G->self, self->origin + glm::vec3(0.0f, 0.0f, 1.0f));
+	bi::setorigin (G->self, self->origin + glm::vec3(0.0f, 0.0f, 1.0f));
 	// if (self.health < self.ad_gibhealth) ad_player_gib();
 	if (self->health < self->ad_gibhealth)
 	{

@@ -24,13 +24,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int localcmd = 39;
-constexpr int sprintf = 65;
-constexpr int cvar_set = 49;
-constexpr int find = 17;
-constexpr int setorigin = 3;
-constexpr int weapondrawnpose = 95;
-constexpr int weaponvalue = 125;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -46,6 +39,8 @@ constexpr int VR_EF_Frame = 4302;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -83,12 +78,12 @@ void VR_EF_Trigger (float xOn)
 		{
 			ternary = QSTR(58720, "-attack\n");
 		}
-		QBUILTIN(qb::localcmd, ternary);
+		bi::localcmd (Str (ternary));
 		// };
 		return;
 	}
 	// localcmd(sprintf("vr_mock_button main trigger %g\n", xOn));
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(60014, "vr_mock_button main trigger %g\n"), xOn));
+	bi::localcmd (bi::sprintf (QSTRS(60014, "vr_mock_button main trigger %g\n"), xOn));
 	// };
 }
 
@@ -117,19 +112,19 @@ void VR_EF_Begin (float xAsk)
 	// vr_pe_saved_push = cvar_hget(cvarh_vr_melee_push);
 	G->vr_pe_saved_push = qbi::cvar_hget(G->cvarh_vr_melee_push);
 	// cvar_set("vr_knockdown", "0");
-	QBUILTIN(qb::cvar_set, QSTR(52552, "vr_knockdown"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// cvar_set("vr_hit_stagger", "0");
-	QBUILTIN(qb::cvar_set, QSTR(52436, "vr_hit_stagger"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(52436, "vr_hit_stagger"), QSTRS(53525, "0"));
 	// cvar_set("vr_melee_push", "0");
-	QBUILTIN(qb::cvar_set, QSTR(52651, "vr_melee_push"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(52651, "vr_melee_push"), QSTRS(53525, "0"));
 	// if(!vr_ef_flat)
 	if (!QI(G->vr_ef_flat))
 	{
 		// localcmd("vr_mock_hand_to_absolute 1\n");
-		QBUILTIN(qb::localcmd, QSTR(59510, "vr_mock_hand_to_absolute 1\n"));
+		bi::localcmd (QSTRS(59510, "vr_mock_hand_to_absolute 1\n"));
 	}
 	// vr_eh_home = VR_Player().origin;
-	G->vr_eh_home = E(QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// vr_et_on = xAsk;
 	G->vr_et_on = xAsk;
 	// vr_et_case = 0;
@@ -222,7 +217,7 @@ float VR_EF_Stab (float t)
 	if (G->vr_et_s == 0.0f)
 	{
 		// setorigin(p, vr_eh_home - '0 40 0');
-		QBUILTIN(qb::setorigin, p, G->vr_eh_home - glm::vec3(0.0f, 40.0f, 0.0f));
+		bi::setorigin (Ent (p), G->vr_eh_home - glm::vec3(0.0f, 40.0f, 0.0f));
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VRSetHandEmpty(p, cVR_OffHand);
@@ -230,7 +225,7 @@ float VR_EF_Stab (float t)
 		// VRSetHandEmpty(p, cVR_MainHand);
 		qc::VRSetHandEmpty(p, G->TRUE_);
 		// localcmd("vr_ad_test 207\n");
-		QBUILTIN(qb::localcmd, QSTR(59971, "vr_ad_test 207\n"));
+		bi::localcmd (QSTRS(59971, "vr_ad_test 207\n"));
 		// vr_et_m = world;
 		G->vr_et_m = G->world;
 		// VR_ET_To(1);
@@ -269,7 +264,7 @@ float VR_EF_Stab (float t)
 	if ((G->vr_et_s == 3.0f) && t1)
 	{
 		// localcmd("vr_flat_punch v\n");
-		QBUILTIN(qb::localcmd, QSTR(59889, "vr_flat_punch v\n"));
+		bi::localcmd (QSTRS(59889, "vr_flat_punch v\n"));
 		// VR_ET_To(4);
 		qc::VR_ET_To(4.0f);
 		// return FALSE;
@@ -330,12 +325,12 @@ void VR_EF_ShotCheck (int w, float xProp)
 	{
 		ternary_77505 = QSTR(60019, "from the hand");
 	}
-	QBUILTIN(qb::sprintf, QSTR(60017, "%s: one shot fired %s (shots %g, from a prop %g)"), G->vr_ef_name, ternary_77505, shots, pshots);
+	bi::sprintf (QSTRS(60017, "%s: one shot fired %s (shots %g, from a prop %g)"), G->vr_ef_name, ternary_77505, shots, pshots);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_ef_cells - p.ammo_cells == 6, sprintf("%s: 6 cells spent, once (%g)", vr_ef_name, vr_ef_cells - p.ammo_cells));
 	t0 = (G->vr_ef_cells - E(p)->ammo_cells) == 6.0f;
 	t1 = G->vr_ef_cells - E(p)->ammo_cells;
-	QBUILTIN(qb::sprintf, QSTR(60020, "%s: 6 cells spent, once (%g)"), G->vr_ef_name, t1);
+	bi::sprintf (QSTRS(60020, "%s: 6 cells spent, once (%g)"), G->vr_ef_name, t1);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_et_m != world && vr_ef_health - vr_et_m.health >= 150, sprintf("%s: the grunt hit by the bolt (%g damage)", vr_ef_name,
 	t0 = G->vr_et_m != G->world && (G->vr_ef_health - E(G->vr_et_m)->health) >= 150.0f;
@@ -348,24 +343,24 @@ void VR_EF_ShotCheck (int w, float xProp)
 	{
 		ternary_77506 = 0.0f;
 	}
-	QBUILTIN(qb::sprintf, QSTR(60021, "%s: the grunt hit by the bolt (%g damage)"), G->vr_ef_name, ternary_77506);
+	bi::sprintf (QSTRS(60021, "%s: the grunt hit by the bolt (%g damage)"), G->vr_ef_name, ternary_77506);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(dw_lc_starts == vr_ef_starts + 1, sprintf("%s: one charge, carried through (%g begun)", vr_ef_name, dw_lc_starts - vr_ef_starts));
 	t0 = G->dw_lc_starts == (G->vr_ef_starts + 1.0f);
 	t1 = G->dw_lc_starts - G->vr_ef_starts;
-	QBUILTIN(qb::sprintf, QSTR(60022, "%s: one charge, carried through (%g begun)"), G->vr_ef_name, t1);
+	bi::sprintf (QSTRS(60022, "%s: one charge, carried through (%g begun)"), G->vr_ef_name, t1);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// if(xProp && w != world)
 	if (xProp && (w != G->world.ofs ()))
 	{
 		// vector m = weapondrawnpose(w, 0, 6);
-		m = QBUILTINV(qb::weapondrawnpose, w, 0.0f, 6.0f);
+		m = bi::weapondrawnpose (Ent (w), 0.0f, 6.0f);
 		// VR_Test_Check(vlen(dw_lance_last_from - m) < 1 && vlen(m - w.origin) > 8, sprintf("%s: the bolt from the stuck Lance's tip (%.2f units off its muzzle, %.1f from
 		t0 = qbi::vlen(G->dw_lance_last_from - m) < 1.0f && qbi::vlen(m - E(w)->origin) > 8.0f;
 		// vr_ef_name, vlen(dw_lance_last_from - m), vlen(m - w.origin)));
 		t1 = qbi::vlen(G->dw_lance_last_from - m);
 		F(OFS_RETURN) = qbi::vlen(m - E(w)->origin);
-		QBUILTIN(qb::sprintf, QSTR(60023, "%s: the bolt from the stuck Lance's tip (%.2f units off its ..."), G->vr_ef_name, t1, F(OFS_RETURN));
+		bi::sprintf (QSTRS(60023, "%s: the bolt from the stuck Lance's tip (%.2f units off its ..."), G->vr_ef_name, t1, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	}
 	// if(vr_ef_flat && w != world)
@@ -373,7 +368,7 @@ void VR_EF_ShotCheck (int w, float xProp)
 	{
 		// VR_Test_Check(w.vr_hold_flatpulls == vr_ef_pulls, sprintf("%s: the fire button held and let go is no pull (%g pulls)", vr_ef_name, w.vr_hold_flatpulls - vr_ef_p
 		t0 = E(w)->vr_hold_flatpulls == G->vr_ef_pulls;
-		QBUILTIN(qb::sprintf, QSTR(60024, "%s: the fire button held and let go is no pull (%g pulls)"), G->vr_ef_name, E(w)->vr_hold_flatpulls - G->vr_ef_pulls);
+		bi::sprintf (QSTRS(60024, "%s: the fire button held and let go is no pull (%g pulls)"), G->vr_ef_name, E(w)->vr_hold_flatpulls - G->vr_ef_pulls);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	}
 	// };
@@ -418,7 +413,7 @@ void VR_EF_Frame ()
 		if (!QI(G->vr_ef_flat))
 		{
 			// localcmd("vr_mock_hand_to_absolute 0\n");
-			QBUILTIN(qb::localcmd, QSTR(59219, "vr_mock_hand_to_absolute 0\n"));
+			bi::localcmd (QSTRS(59219, "vr_mock_hand_to_absolute 0\n"));
 		}
 		// VR_PE_Finish();
 		qc::VR_PE_Finish();
@@ -436,7 +431,7 @@ void VR_EF_Frame ()
 	if (t0 || t1)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g/%g", vr_et_case, vr_et_s, vr_ef_s));
-		QBUILTIN(qb::sprintf, QSTR(59998, "timed out: case %g state %g/%g"), G->vr_et_case, G->vr_et_s, G->vr_ef_s);
+		bi::sprintf (QSTRS(59998, "timed out: case %g state %g/%g"), G->vr_et_case, G->vr_et_s, G->vr_ef_s);
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// VR_EF_Next();
 		qc::VR_EF_Next();
@@ -522,7 +517,7 @@ void VR_EF_Frame ()
 		}
 		// VR_Test_Check(w != world, sprintf("%s: the Lance sticks in the grunt", vr_ef_name));
 		t0 = w != G->world.ofs ();
-		QBUILTIN(qb::sprintf, QSTR(60030, "%s: the Lance sticks in the grunt"), G->vr_ef_name);
+		bi::sprintf (QSTRS(60030, "%s: the Lance sticks in the grunt"), G->vr_ef_name);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(w == world)
 		if (w == G->world.ofs ())
@@ -534,8 +529,8 @@ void VR_EF_Frame ()
 		}
 		// VR_Test_Check(VR_PropFire_Held(p, h) == w, sprintf("%s: its hand drives it (embed_fire %g, hands %g)", vr_ef_name, weaponvalue(w.model, "embed_fire"), w.vr_hold
 		t0 = qc::VR_PropFire_Held(p, h) == w;
-		QBUILTIN(qb::weaponvalue, E(w)->model.bits (), QSTR(53474, "embed_fire"));
-		QBUILTIN(qb::sprintf, QSTR(60031, "%s: its hand drives it (embed_fire %g, hands %g)"), G->vr_ef_name, F(OFS_RETURN), E(w)->vr_hold_hands);
+		bi::weaponvalue (E(w)->model, QSTRS(53474, "embed_fire"));
+		bi::sprintf (QSTRS(60031, "%s: its hand drives it (embed_fire %g, hands %g)"), G->vr_ef_name, F(OFS_RETURN), E(w)->vr_hold_hands);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_ef_pulls = w.vr_hold_flatpulls;
 		G->vr_ef_pulls = E(w)->vr_hold_flatpulls;
@@ -545,7 +540,7 @@ void VR_EF_Frame ()
 			// VR_Test_Check(p.dw_lc1 > 0 && dw_lc_starts == vr_ef_starts + 1, sprintf("%s: stuck charging (%.2f), the hand's charge (%g begun)", vr_ef_name,
 			t0 = E(p)->dw_lc1 > 0.0f && G->dw_lc_starts == (G->vr_ef_starts + 1.0f);
 			// p.dw_lc1, dw_lc_starts - vr_ef_starts));
-			QBUILTIN(qb::sprintf, QSTR(60032, "%s: stuck charging (%.2f), the hand's charge (%g begun)"), G->vr_ef_name, E(p)->dw_lc1, G->dw_lc_starts - G->vr_ef_starts);
+			bi::sprintf (QSTRS(60032, "%s: stuck charging (%.2f), the hand's charge (%g begun)"), G->vr_ef_name, E(p)->dw_lc1, G->dw_lc_starts - G->vr_ef_starts);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_EF_To(12);
 			qc::VR_EF_To(12.0f);
@@ -564,7 +559,7 @@ void VR_EF_Frame ()
 		if (G->vr_et_case == 2.0f)
 		{
 			// localcmd("-grabmain\nvr_mock_button main grip 0\n");
-			QBUILTIN(qb::localcmd, QSTR(60033, "-grabmain\nvr_mock_button main grip 0\n"));
+			bi::localcmd (QSTRS(60033, "-grabmain\nvr_mock_button main grip 0\n"));
 			// VR_EF_To(20);
 			qc::VR_EF_To(20.0f);
 			// return;
@@ -617,7 +612,7 @@ void VR_EF_Frame ()
 			t1 = qc::VR_PropFire_Held(p, h) == w;
 		}
 		t0 = t0 && t1;
-		QBUILTIN(qb::sprintf, QSTR(60034, "%s: charged full on the stuck Lance (%.2f), still held"), G->vr_ef_name, E(p)->dw_lc1);
+		bi::sprintf (QSTRS(60034, "%s: charged full on the stuck Lance (%.2f), still held"), G->vr_ef_name, E(p)->dw_lc1);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_EF_Note();
 		qc::VR_EF_Note();
@@ -664,7 +659,7 @@ void VR_EF_Frame ()
 	if (t0 && t1)
 	{
 		// entity was = find(world, classname, "thrown_weapon");
-		was = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+		was = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 		// VR_Test_Check(w == world && was != world && was.vr_hold_hands == 0 && VR_AxeStick_IsStuck(was), sprintf("%s: let go, it stays stuck (hands %g)",
 		t1 = was != G->world.ofs ();
 		t0 = (w == G->world.ofs ()) && t1;
@@ -682,7 +677,7 @@ void VR_EF_Frame ()
 		{
 			ternary_77512 = -1.0f;
 		}
-		QBUILTIN(qb::sprintf, QSTR(60035, "%s: let go, it stays stuck (hands %g)"), G->vr_ef_name, ternary_77512);
+		bi::sprintf (QSTRS(60035, "%s: let go, it stays stuck (hands %g)"), G->vr_ef_name, ternary_77512);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_EF_Note();
 		qc::VR_EF_Note();
@@ -719,7 +714,7 @@ void VR_EF_Frame ()
 		t0 = t0 && (G->dw_lc_starts == G->vr_ef_starts);
 		// sprintf("%s: the trigger held and let go fires nothing (shots %g, charges %g, cells %g)", vr_ef_name, dw_variant_shots - vr_ef_shots,
 		// dw_lc_starts - vr_ef_starts, vr_ef_cells - p.ammo_cells));
-		QBUILTIN(qb::sprintf, QSTR(60036, "%s: the trigger held and let go fires nothing (shots %g, cha..."), G->vr_ef_name, G->dw_variant_shots - G->vr_ef_shots, G->dw_lc_starts - G->vr_ef_starts, G->vr_ef_cells - E(p)->ammo_cells);
+		bi::sprintf (QSTRS(60036, "%s: the trigger held and let go fires nothing (shots %g, cha..."), G->vr_ef_name, G->dw_variant_shots - G->vr_ef_shots, G->dw_lc_starts - G->vr_ef_starts, G->vr_ef_cells - E(p)->ammo_cells);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_EF_Next();
 		qc::VR_EF_Next();
@@ -761,7 +756,7 @@ void VR_EF_Frame ()
 		}
 		t0 = t0 && t1;
 		// vr_ef_name, pulls, dw_variant_shots - vr_ef_shots, vr_ef_cells - p.ammo_cells));
-		QBUILTIN(qb::sprintf, QSTR(60037, "%s: a pull, no shot (pulls %g, shots %g, cells %g)"), G->vr_ef_name, pulls, G->dw_variant_shots - G->vr_ef_shots, G->vr_ef_cells - E(p)->ammo_cells);
+		bi::sprintf (QSTRS(60037, "%s: a pull, no shot (pulls %g, shots %g, cells %g)"), G->vr_ef_name, pulls, G->dw_variant_shots - G->vr_ef_shots, G->vr_ef_cells - E(p)->ammo_cells);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_EF_Next();
 		qc::VR_EF_Next();
@@ -796,7 +791,7 @@ void VR_EF_Frame ()
 		// VR_Test_Check(p.dw_lc1 >= VR_EF_PULL_AT && p.dw_lc1 < 1 && w != world, sprintf("%s: charging on the stuck Lance (%.2f)", vr_ef_name, p.dw_lc1));
 		t0 = E(p)->dw_lc1 >= G->VR_PARRY_ROCK_ && E(p)->dw_lc1 < 1.0f;
 		t0 = t0 && (w != G->world.ofs ());
-		QBUILTIN(qb::sprintf, QSTR(60038, "%s: charging on the stuck Lance (%.2f)"), G->vr_ef_name, E(p)->dw_lc1);
+		bi::sprintf (QSTRS(60038, "%s: charging on the stuck Lance (%.2f)"), G->vr_ef_name, E(p)->dw_lc1);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(w != world)
 		if (w != G->world.ofs ())
@@ -830,7 +825,7 @@ void VR_EF_Frame ()
 		}
 		t1 = (t1 && t6) && G->dw_lc_starts == (G->vr_ef_starts + 1.0f);
 		// sprintf("%s: out in the hand, the charge going on (%.2f, %g begun)", vr_ef_name, p.dw_lc1, dw_lc_starts - vr_ef_starts));
-		QBUILTIN(qb::sprintf, QSTR(60040, "%s: out in the hand, the charge going on (%.2f, %g begun)"), G->vr_ef_name, E(p)->dw_lc1, G->dw_lc_starts - G->vr_ef_starts);
+		bi::sprintf (QSTRS(60040, "%s: out in the hand, the charge going on (%.2f, %g begun)"), G->vr_ef_name, E(p)->dw_lc1, G->dw_lc_starts - G->vr_ef_starts);
 		qc::VR_Test_Check(t1, QI(F(OFS_RETURN)));
 		// VR_EF_To(43);
 		qc::VR_EF_To(43.0f);

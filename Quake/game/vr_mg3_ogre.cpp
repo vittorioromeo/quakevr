@@ -22,15 +22,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int pointcontents = 36;
-constexpr int remove = 14;
-constexpr int WriteVec3 = 273;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int vectoangles = 44;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -47,6 +38,7 @@ constexpr int monster_ogre_rocket = 8526;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -192,11 +184,11 @@ void MG3_OgreMissileTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
+	bi::pointcontents (E(G->self)->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SKY_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -214,9 +206,9 @@ void MG3_OgreMissileTouch ()
 		// WriteByte(MSG_BROADCAST, TE_KNIGHTSPIKE);
 		qc::WriteByte(G->cVR_OffHand, G->FL_CLIENT_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+		bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -255,7 +247,7 @@ void MG3_OgreMissileTouch ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion();
 	// };
@@ -271,7 +263,7 @@ void MG3_OgreFireRocket ()
 	int missile;
 	glm::vec3 lead, at, v;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// float offset = self.vr_mg3_volley * 64;
 	offset = self->vr_mg3_volley * 64.0f;
 	// if(random() > 0.5)
@@ -296,7 +288,7 @@ void MG3_OgreFireRocket ()
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// entity missile = spawn();
-	missile = QBUILTINI(qb::spawn);
+	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, G->self);
 	// missile.movetype = MOVETYPE_FLYMISSILE;
@@ -309,7 +301,7 @@ void MG3_OgreFireRocket ()
 	QSETV(OFS_RETURN, qc::VR_AimCone_Bend(v, G->TRUE_));
 	Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
 	// missile.angles = vectoangles(missile.velocity);
-	QBUILTIN(qb::vectoangles, E(missile)->velocity);
+	bi::vectoangles (E(missile)->velocity);
 	Ent (missile).set (&qfields::angles, QV(OFS_RETURN));
 	// missile.touch = MG3_OgreMissileTouch;
 	Ent (missile).set (&qfields::touch, G->MG3_OgreMissileTouch);
@@ -320,11 +312,11 @@ void MG3_OgreFireRocket ()
 	// missile.think = SUB_Remove;
 	Ent (missile).set (&qfields::think, G->SUB_Remove);
 	// setmodel(missile, "progs/missile.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(56739, "progs/missile.mdl"));
+	bi::setmodel (Ent (missile), QSTRS(56739, "progs/missile.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin + v_forward * 8 + '0 0 16');
-	QBUILTIN(qb::setorigin, missile, (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f));
+	bi::setorigin (Ent (missile), (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f));
 	// vr_mg3_rockets = vr_mg3_rockets + 1;
 	G->vr_mg3_rockets = G->vr_mg3_rockets + 1.0f;
 	// };

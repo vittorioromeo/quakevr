@@ -18,11 +18,6 @@ constexpr int punchangle_x = 25;
 } // namespace fld
 namespace qb
 {
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int pointcontents = 36;
-constexpr int remove = 14;
-constexpr int particle = 42;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -39,6 +34,7 @@ constexpr int cu_spike_touch = 22117;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -104,11 +100,11 @@ void cu_W_FireNailgun ()
 	// cu_dir = aim( self, cu_AUTOAIM_DIST );
 	cu_dir = qc::aim(G->self.ofs (), G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
 	// cu_v = vectoangles( cu_dir );
-	cu_v = QBUILTINV(qb::vectoangles, cu_dir);
+	cu_v = bi::vectoangles (cu_dir);
 	// cu_v_x *= -1; // pitch comes back inverted from vectoangles :|
 	cu_v.x = cu_v.x * -1.0f;
 	// makevectors( cu_v );
-	QBUILTIN(qb::makevectors, cu_v);
+	bi::makevectors (cu_v);
 	// sound (self, cu_CHAN_WEAPON, "weapons/rocket1i.wav", 1, cu_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 1;
@@ -294,11 +290,11 @@ float cu_CheckValidSpikeTouch ()
 		return 0.0f;
 	}
 	// if (pointcontents(self.origin) == cu_CONTENT_SKY)
-	QBUILTIN(qb::pointcontents, self->origin);
+	bi::pointcontents (self->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SKY_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return cu_FALSE;
 		return 0.0f;
 	}
@@ -379,7 +375,7 @@ s794149:
 			// sound (self, cu_CHAN_WEAPON, "enforcer/enfstop.wav", 1, cu_ATTN_STATIC);
 			qc::sound(G->self.ofs (), G->TRUE_, QSTR(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// particle (self.origin, self.velocity*-0.01, 235, 15);
-			QBUILTIN(qb::particle, E(G->self)->origin, E(G->self)->velocity * -0.00999999978f, 235.0f, 15.0f);
+			bi::particle (E(G->self)->origin, E(G->self)->velocity * -0.00999999978f, 235.0f, 15.0f);
 		}
 		// if (self.cu_buddy)
 	}
@@ -389,7 +385,7 @@ s794149:
 		Ent (E(G->self)->cu_buddy).set (&qfields::dmg, 0.0f);
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// }
 }
 } // namespace qc

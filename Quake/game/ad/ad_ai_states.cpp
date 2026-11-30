@@ -22,9 +22,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int vectoyaw = 12;
-constexpr int ChangeYaw = 43;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +31,7 @@ constexpr int ad_ai_walk = 10200;
 constexpr int ad_ai_run = 10201;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -83,10 +81,10 @@ void ad_ai_stand ()
 	if (QF(t0) && t1)
 	{
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-		QBUILTIN(qb::vectoyaw, E(E(G->self)->goalentity)->origin - E(G->self)->origin);
+		bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin);
 		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// ChangeYaw ();
-		QBUILTIN(qb::ChangeYaw);
+		bi::ChangeYaw ();
 		// self.ad_th_walk ();
 		QCALLD(E(G->self)->ad_th_walk);
 		// };
@@ -253,7 +251,7 @@ void ad_ai_run (float ad_dist)
 			if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 			{
 				// self.ad_movetarget = find(world, targetname, self.target);
-				QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+				bi::find (G->world, fld::targetname, E(G->self)->target);
 				game::self ().set (&qfields::ad_movetarget, game::Ent (I(OFS_RETURN)));
 			}
 			// if (self.ad_movetarget.ad_classtype == ad_CT_PATHCORNER) {
@@ -311,7 +309,7 @@ void ad_ai_run (float ad_dist)
 	G->ad_enemy_range = qc::ad_range(QI(QF(qc::ad_SUB_entEnemyTarget())));
 	// ad_enemy_yaw = vectoyaw(ad_SUB_orgEnemyTarget() - self.origin);
 	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
-	G->ad_enemy_yaw = QBUILTINF(qb::vectoyaw, QV(OFS_RETURN) - E(G->self)->origin);
+	G->ad_enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - E(G->self)->origin);
 	// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
 	F(OFS_PARM0) = QF(qc::ad_SUB_entEnemyTarget());
 	F(OFS_PARM1) = G->cVR_OffHand;

@@ -325,6 +325,7 @@
       ..\..\Quake\vr\vr_discord.cpp;
       ..\..\Quake\vr\vr_diskcache.cpp;
       ..\..\Quake\vr\vr_dlightmap.cpp;
+      ..\..\Quake\vr\vr_dlss.cpp;
       ..\..\Quake\vr\vr_doom.cpp;
       ..\..\Quake\vr\vr_drawblend.cpp;
       ..\..\Quake\vr\vr_drawnpose.cpp;
@@ -870,6 +871,7 @@
       ..\..\Quake\vr\vr_discord.hpp;
       ..\..\Quake\vr\vr_diskcache.hpp;
       ..\..\Quake\vr\vr_dlightmap.hpp;
+      ..\..\Quake\vr\vr_dlss.hpp;
       ..\..\Quake\vr\vr_doom.hpp;
       ..\..\Quake\vr\vr_drawblend.hpp;
       ..\..\Quake\vr\vr_drawnpose.hpp;
@@ -2493,6 +2495,8 @@
       ..\..\Quake\game\decls\vr_util.h;
       ..\..\Quake\game\decls\vr_wpnholster.h;
       ..\..\Quake\game\decls\weapons.h;
+      ..\..\Quake\game\game_bi.h;
+      ..\..\Quake\game\game_bicore.h;
       ..\..\Quake\game\game_consts.h;
       ..\..\Quake\game\game_ent.h;
       ..\..\Quake\game\game_fields.h;

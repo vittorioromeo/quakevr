@@ -34,14 +34,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
-constexpr int dprint = 22;
-constexpr int localcmd = 39;
-constexpr int strcat = 9630;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -60,6 +52,8 @@ constexpr int VR_TestsFrame = 550;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -86,7 +80,7 @@ void VR_Test_Begin (int tag)
 		// vr_test_fail = 1;
 		G->vr_test_fail = 1.0f;
 		// vr_cvar_handles_bad));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53504, "%s: FAIL %g cvar handle(s) name no cvar or tunable (\"cvar_hm..."), tag, G->vr_cvar_handles_bad));
+		bi::bprint (bi::sprintf (QSTRS(53504, "%s: FAIL %g cvar handle(s) name no cvar or tunable (\"cvar_hm..."), tag, G->vr_cvar_handles_bad));
 	}
 	// };
 }
@@ -111,12 +105,12 @@ void VR_Test_Print (int s)
 	// if(vr_test_flags & VR_TEST_LOUD) bprint(s); else dprint(s);
 	if ((float)((int)G->vr_test_flags & (int)G->TRUE_) != 0.0f)
 	{
-		QBUILTIN(qb::bprint, s);
+		bi::bprint (Str (s));
 		// };
 		return;
 	}
 	// if(vr_test_flags & VR_TEST_LOUD) bprint(s); else dprint(s);
-	QBUILTIN(qb::dprint, s);
+	bi::dprint (Str (s));
 	// };
 }
 
@@ -147,7 +141,7 @@ void VR_Test_Check (float ok, int what)
 		{
 			ternary = QSTR(53507, "FAIL");
 		}
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(53505, "%s: %s %s\n"), G->vr_test_tag, ternary, what)));
+		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(53505, "%s: %s %s\n"), G->vr_test_tag, ternary, what).bits ()));
 	}
 	// };
 }
@@ -176,16 +170,16 @@ void VR_Test_Verdict ()
 	const FnFrame frame (fnum::VR_Test_Verdict);
 	int line;
 	// string line = sprintf("%s: %g passed, %g failed", vr_test_tag, vr_test_pass, vr_test_fail);
-	line = QBUILTINI(qb::sprintf, QSTR(53508, "%s: %g passed, %g failed"), G->vr_test_tag, G->vr_test_pass, G->vr_test_fail);
+	line = bi::sprintf (QSTRS(53508, "%s: %g passed, %g failed"), G->vr_test_tag, G->vr_test_pass, G->vr_test_fail).id ();
 	// if(vr_test_flags & VR_TEST_ECHO) localcmd(sprintf("echo \"%s\"\n", line));
 	if ((float)((int)G->vr_test_flags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(53509, "echo \"%s\"\n"), line));
+		bi::localcmd (bi::sprintf (QSTRS(53509, "echo \"%s\"\n"), line));
 		// };
 		return;
 	}
 	// else VR_Test_Print(strcat(line, "\n"));
-	qc::VR_Test_Print(QI(QBUILTINF(qb::strcat, line, QSTR(53510, "\n"))));
+	qc::VR_Test_Print(QI(bi::strcat (Str (line), QSTRS(53510, "\n")).bits ()));
 	// };
 }
 
@@ -195,7 +189,7 @@ void VR_Test_VerdictPart (int part)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_VerdictPart);
 	// VR_Test_Print(sprintf("%s: %s %g passed, %g failed\n", vr_test_tag, part, vr_test_pass, vr_test_fail));
-	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(53511, "%s: %s %g passed, %g failed\n"), G->vr_test_tag, part, G->vr_test_pass, G->vr_test_fail)));
+	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(53511, "%s: %s %g passed, %g failed\n"), G->vr_test_tag, part, G->vr_test_pass, G->vr_test_fail).bits ()));
 	// };
 }
 
@@ -252,11 +246,11 @@ int VR_Test_Spawn (int player, float kind, glm::vec3 at, float yaw)
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// entity dispenser = spawn();
-	dispenser = QBUILTINI(qb::spawn);
+	dispenser = bi::spawn ().ofs ();
 	// dispenser.weapon = kind;
 	Ent (dispenser).set (&qfields::weapon, kind);
 	// setorigin(dispenser, at);
-	QBUILTIN(qb::setorigin, dispenser, at);
+	bi::setorigin (Ent (dispenser), at);
 	// if(yaw >= 0)
 	if (yaw >= 0.0f)
 	{
@@ -278,7 +272,7 @@ int VR_Test_Spawn (int player, float kind, glm::vec3 at, float yaw)
 	// self = oldself;
 	G->self = Ent (oldself);
 	// remove(dispenser);
-	QBUILTIN(qb::remove, dispenser);
+	bi::remove (Ent (dispenser));
 	// return made == dispenser ? world : made;
 	if (made == dispenser)
 	{

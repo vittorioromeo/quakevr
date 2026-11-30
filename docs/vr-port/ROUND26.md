@@ -13287,6 +13287,18 @@ His ask (build report 2026-11-30_203857): "see if we can optimize further". Deta
 - game_rt.h: no split (its own text ~9 ms of 81; the rest is glm, progs.h, the C headers).
 - Checked: build (Release), game_idiom_hash 5 scenes identical to origin/next.
 
+## GLM 1.0.3; lighter GLM function headers (branch agent/glmup, 2026-11-30)
+
+His ask (words_1201p, item 2): "Since we have forked GLM, is there anything that we can optimize further there in terms of compilation times? At
+the same time, also manually upgrade GLM to 1.0.3 (https://github.com/g-truc/glm/releases/tag/1.0.3) which seems to
+be the latest version. Do not reintroduce expensive standard library includes." Details and numbers: BUILD_SPEED.md, "GLM 1.0.3 and lighter GLM function headers".
+- The GLM fork is on 1.0.3 (official release, 3-way merged by `Misc/quakevr/glm_check/glm_update.py`); no standard header
+  came back (1.0.3's new `<functional>` include is gone). Results are still 1.0.1's, bit for bit (glm_check 104/0): the
+  fork keeps 1.0.1's vector/matrix operators and the vec4 `dot` order, because 1.0.3's change `-vec3` of +0 to +0 and
+  round `dot(vec4)` / `vec4 * mat4` differently under clang-cl, and compile slower (+4-6 ms per vector file).
+- exponential/common/geometric/matrix.hpp no longer include the vector types: no-PCH builds -2..-3 s per header
+  (geometric, matrix, mat3x3); the PCH build is unchanged (glm.hpp whole in vr_pch.hpp).
+- GLM_FORCE_XYZW_ONLY / INLINE / no constexpr: measured, no gain.
 ## depaudit: dependency audit (headers to split, windows.h/SDL, the C/C++ library left) (branch agent/depaudit, 2026-12-01)
 
 His words (words_1201p.md): "5. Any other header that could be split in smaller ones to untangle the include tree
@@ -13349,6 +13361,35 @@ then cba_report.ps1 before/after on the whole tree (2026-11-30_204907 -> 2026-11
 - Files: Windows/VisualStudio/ironwail.vcxproj, Windows/VisualStudio/quakevr.props, Quake/vr/vr.cmake,
   Quake/thirdparty/imgui/imconfig.h, Quake/vr/external/nis/NIS_Config.h, Quake/vr/vr_testkit.hpp,
   Quake/vr/vr_agarmor_check.cpp, Quake/vr/vr_agarmor_bridge.cpp, Quake/vr/vr_progs.cpp.
+
+## Game C++ idioms step 5: builtins as typed calls, 13 on engine value cores; bringing in new QuakeC (branch agent/qcidiom8, 2026-12-01)
+
+His words (2026-12-01): "Yes, please start the next idiom steps. Ensure that the QuakeC migration document also covers
+how future QuakeC code can be integrated after those steps are completed."
+
+- What: every builtin the game calls is a typed C++ call, `bi::find (G->world, fld::targetname, self->target)` returning
+  `Ent` (`game::bi`, Quake/game/game_bi.h), generated from one signature table, Misc/quakevr/game_bi.txt (358 rows:
+  `<ret> <name> = <fnum> (<type> <param>, ...) [core]`; Ent / Str / Fn / float / vec3 / int, `?` optional, `...`
+  variadic). `Misc/quakevr/game_bi.py --gen` writes the header; `qvr_checks game_bi` fails a stale one. All 31,127
+  `QBUILTIN*` calls in Quake/game converted by `game_bi.py <files>` (compiler-driven: each file compiled with
+  `QVR_BI_PROBE`, under which game_rt.h's QBUILTIN names its argument types; each argument then gets its parameter's
+  type by a bit-preserving named form). The wrappers keep the QBUILTIN path's bits exactly (same slots, value left in
+  OFS_RETURN for the bare calls' later `F(OFS_RETURN)` readers, which step 6 removes).
+- Cores: makevectors (also returns `bi::Vectors`), setorigin, setsize, vectoyaw, vectoangles, spawn, remove, traceline,
+  checkclient, find, findradius, pointcontents, nextent call pr_cmds.c's `PFC_*` value functions (Quake/pr_bicore.h;
+  Quake/game/game_bicore.h) with no OFS_PARM stores or dispatch; each PF_* now reads OFS_PARM into its core. Cores copy
+  their vector arguments first (game references may alias the entity's fields). Next by the profiles: walkmove,
+  movetogoal, droptofloor, ChangeYaw, tracebox, setmodel, checkbottom, ftos/vtos, cvar_set, the VR builtins.
+- Docs: GAME_CPP_IDIOMS.md "Step 5's state"; QUAKEC_MIGRATION.md section 10 "Bringing in new QuakeC code after the
+  migration" (the historical converter at bbc88b192, by hand in the target style with an example, the passes in order
+  game_idiom -> game_types_explicit -> game_consts -> game_bi -> step 6's script, the checks), table row and 3.5 updated.
+- Also: game_frames.py reads `QSTRS (o, "x.mdl")` (the typed string immediate) as it read QSTR; game_ent.h's two
+  hand-written bi:: functions replaced by the generated header.
+- Proof, per batch (Quake/game top level 377 files; mod folders and hand-written tests; the cores): the 5
+  game_idiom_hash.sh scenes identical to the base each time; saveload flat 15/0; the agrunt batch (QVR_NO_POOL=1) at
+  the end.
+- Files: Misc/quakevr/game_bi.py, game_bi.txt, game_frames.py; Quake/game/game_bi.h, game_bicore.h, game_rt.h (the
+  probe), game_ent.h, every game file with a builtin call; Quake/pr_cmds.c, Quake/pr_bicore.h; Tools/qvr_checks.
 ## pcfromquest: the Quest's optimisations checked for PC VR and PC flat (branch agent/pcfromquest, 2026-12-01)
 
 His words (2026-12-01, item 3): "Look at all the successful Quest optimizations so far, and see if there's anything
@@ -13443,3 +13484,18 @@ host.c (`__TIME__`), the 26 heldBytes-symbol objects, and 3 that now call the sa
 harness (box3d's C files, vr_crash.cpp: its copy's include paths), unchanged files. Files: Quake/q_gl.h, q_glapi.h,
 sys.h, mathlib.h, gl_draw.c, r_world.c, vr/vr_mem.hpp, Zancle Container/AnkerlUnorderedDense{,Fwd}.hpp, Math/Hypot.hpp,
 Misc/quakevr/includes/gen_q_glapi.py, Tools/qvr_checks (gl_api).
+## NVIDIA DLSS in flat-screen play (branch agent/dlss, 2026-12-01)
+
+- What: Options > Display and Graphics > Scaling > Upscaling **DLSS** (`vr_flat_upscale 4`) and **DLSS Mode**
+  (`vr_flat_dlss_mode`: DLAA, Quality (default), Balanced, Performance, Ultra Performance; it replaces Render Scale
+  while on). Flat TAA's inputs go to NGX D3D11 on the D3D11 bridge's device (shared textures over
+  `WGL_NV_DX_interop2`); the result goes back into the scene at full size, before the warp, bloom and tone curve.
+  Unavailable: the DLSS Mode row dimmed with the reason, Upscaling DLSS acts as FSR.
+- Distribution (his decision pending, TEMPORAL.md section 12 question 9): the NVIDIA code is in the optional module
+  `qvr_dlss.dll` (built only when the DLSS SDK is on the machine, `Windows/VisualStudio/qvr_dlss.vcxproj`); NVIDIA's
+  `nvngx_dlss.dll` is used only if it is next to the exe. `package-quakevr.ps1` leaves both out of the zip.
+- Files: `Quake/vr/vr_dlss.cpp`, `Quake/vr/dlss/` (module + ABI), `vr_d3dbridge.cpp` (device without swapchain, shared
+  textures), hooks in vr_temporal.cpp (resolve, jitter phases, flatWanted), vr_upscale.cpp (scale, FSR fallback),
+  gl_rmain.c (`R_SceneDrawnSize`). Details and measurements: TEMPORAL.md 9a.7.
+- Tests: `Misc/quakevr/dlss_test.sh` 4/4 on the 4090 (forced reasons + fallback; DLAA, Quality, Ultra Performance);
+  flatscale 18/0, taaparticles 2/0 (flat TAA unchanged with DLSS off). Review shots: qvr-agents/qtune/scratch/dlss_review/.

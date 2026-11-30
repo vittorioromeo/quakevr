@@ -27,12 +27,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int cvar_set = 49;
-constexpr int sprintf = 65;
-constexpr int strstrofs = 9680;
-constexpr int ftos = 23;
-constexpr int localcmd = 39;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -47,6 +41,8 @@ constexpr int VR_Clash_TestFrame = 21042;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -165,11 +161,11 @@ void VR_Clash_TestAll ()
 	// float need = cvar_hget(cvarh_vr_clash_speed);
 	need = qbi::cvar_hget(G->cvarh_vr_clash_speed);
 	// cvar_set("vr_clash_melee", "1");
-	QBUILTIN(qb::cvar_set, QSTR(51723, "vr_clash_melee"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(51723, "vr_clash_melee"), QSTRS(54853, "1"));
 	// cvar_set("vr_clash_ranged", "1");
-	QBUILTIN(qb::cvar_set, QSTR(51724, "vr_clash_ranged"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(51724, "vr_clash_ranged"), QSTRS(54853, "1"));
 	// cvar_set("vr_clash_speed", "1.5");
-	QBUILTIN(qb::cvar_set, QSTR(51726, "vr_clash_speed"), QSTR(56128, "1.5"));
+	bi::cvar_set (QSTRS(51726, "vr_clash_speed"), QSTRS(56128, "1.5"));
 	// sparks0 = vr_clash_nsparks;
 	sparks0 = G->vr_clash_nsparks;
 	// tinks0 = vr_clash_ntinks;
@@ -177,28 +173,28 @@ void VR_Clash_TestAll ()
 	// float hit = VR_Clash_TestCase(VR_MTHING_SWORD, VR_MTHING_SWORD, 6, FALSE, FALSE);
 	hit = qc::VR_Clash_TestCase(G->TRUE_, G->TRUE_, 6.0f, G->cVR_OffHand, G->cVR_OffHand);
 	// VR_Test_Check(hit, sprintf("swords at 6 m/s clash (%.2f m/s measured)", vr_clash_spd));
-	QBUILTIN(qb::sprintf, QSTR(73119, "swords at 6 m/s clash (%.2f m/s measured)"), G->vr_clash_spd);
+	bi::sprintf (QSTRS(73119, "swords at 6 m/s clash (%.2f m/s measured)"), G->vr_clash_spd);
 	qc::VR_Test_Check(hit, QI(F(OFS_RETURN)));
 	// VR_Test_Check(fabs(vr_clash_spd - 6) < 0.6, sprintf("its speed measured %.2f m/s, swung 6", vr_clash_spd));
 	t0 = qbi::fabs(G->vr_clash_spd - 6.0f) < 0.600000024f;
-	QBUILTIN(qb::sprintf, QSTR(73120, "its speed measured %.2f m/s, swung 6"), G->vr_clash_spd);
+	bi::sprintf (QSTRS(73120, "its speed measured %.2f m/s, swung 6"), G->vr_clash_spd);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_clash_nsparks > sparks0 && vr_clash_sparked > 0, sprintf("swords spark (%.0f)", vr_clash_sparked));
 	t0 = (G->vr_clash_nsparks > sparks0) && (G->vr_clash_sparked > 0.0f);
-	QBUILTIN(qb::sprintf, QSTR(73121, "swords spark (%.0f)"), G->vr_clash_sparked);
+	bi::sprintf (QSTRS(73121, "swords spark (%.0f)"), G->vr_clash_sparked);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_clash_ntinks > tinks0, "swords tink");
 	qc::VR_Test_Check(float(G->vr_clash_ntinks > tinks0), QSTR(73122, "swords tink"));
 	// VR_Test_Check(strstrofs(vr_clash_snd, "axhit", 0) >= 0, // (impactsound picks one of a set: its family's name)
-	t0 = QBUILTINF(qb::strstrofs, G->vr_clash_snd, QSTR(73123, "axhit"), 0.0f) >= 0.0f;
+	t0 = bi::strstrofs (G->vr_clash_snd, QSTRS(73123, "axhit"), 0.0f) >= 0.0f;
 	// sprintf("swords ring with the blade's clang (%s)", vr_clash_snd));
-	QBUILTIN(qb::sprintf, QSTR(73124, "swords ring with the blade's clang (%s)"), G->vr_clash_snd);
+	bi::sprintf (QSTRS(73124, "swords ring with the blade's clang (%s)"), G->vr_clash_snd);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vlen(vr_clash_x - vr_clash_test_at) < 2, sprintf("at the meeting point (%.2f units off)",
 	t0 = qbi::vlen(G->vr_clash_x - G->vr_clash_test_at) < 2.0f;
 	// vlen(vr_clash_x - vr_clash_test_at)));
 	F(OFS_RETURN) = qbi::vlen(G->vr_clash_x - G->vr_clash_test_at);
-	QBUILTIN(qb::sprintf, QSTR(73125, "at the meeting point (%.2f units off)"), F(OFS_RETURN));
+	bi::sprintf (QSTRS(73125, "at the meeting point (%.2f units off)"), F(OFS_RETURN));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// float fastSparks = vr_clash_sparked;
 	fastSparks = G->vr_clash_sparked;
@@ -212,7 +208,7 @@ void VR_Clash_TestAll ()
 	t0 = (G->vr_clash_sparked > 0.0f) && (G->vr_clash_sparked < fastSparks);
 	t0 = t0 && (G->vr_clash_vol < fastVol);
 	// vr_clash_vol, fastVol));
-	QBUILTIN(qb::sprintf, QSTR(73127, "2.5 m/s: fewer sparks (%.0f, at 6 %.0f), quieter (%.2f, at 6..."), G->vr_clash_sparked, fastSparks, G->vr_clash_vol, fastVol);
+	bi::sprintf (QSTRS(73127, "2.5 m/s: fewer sparks (%.0f, at 6 %.0f), quieter (%.2f, at 6..."), G->vr_clash_sparked, fastSparks, G->vr_clash_vol, fastVol);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// slow0 = vr_clash_slow;
 	slow0 = G->vr_clash_slow;
@@ -235,9 +231,9 @@ void VR_Clash_TestAll ()
 	// VR_Test_Check(vr_clash_ntinks == tinks0, "guns: no tink");
 	qc::VR_Test_Check(float(G->vr_clash_ntinks == tinks0), QSTR(73133, "guns: no tink"));
 	// VR_Test_Check(strstrofs(vr_clash_snd, "metal_l", 0) >= 0,
-	t0 = QBUILTINF(qb::strstrofs, G->vr_clash_snd, QSTR(73134, "metal_l"), 0.0f) >= 0.0f;
+	t0 = bi::strstrofs (G->vr_clash_snd, QSTRS(73134, "metal_l"), 0.0f) >= 0.0f;
 	// sprintf("guns: the dull light metal knock (%s)", vr_clash_snd));
-	QBUILTIN(qb::sprintf, QSTR(73135, "guns: the dull light metal knock (%s)"), G->vr_clash_snd);
+	bi::sprintf (QSTRS(73135, "guns: the dull light metal knock (%s)"), G->vr_clash_snd);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Clash_TestCase(VR_MTHING_SWORD, VR_MTHING_GUN, 6, FALSE, FALSE);
 	qc::VR_Clash_TestCase(G->TRUE_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 6.0f, G->cVR_OffHand, G->cVR_OffHand);
@@ -245,34 +241,34 @@ void VR_Clash_TestAll ()
 	t1 = G->vr_clash_sparked < fastSparks;
 	t0 = (G->vr_clash_sparked > 0.0f) && t1;
 	// vr_clash_sparked));
-	QBUILTIN(qb::sprintf, QSTR(73136, "sword on gun: fewer sparks (%.0f)"), G->vr_clash_sparked);
+	bi::sprintf (QSTRS(73136, "sword on gun: fewer sparks (%.0f)"), G->vr_clash_sparked);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(strstrofs(vr_clash_snd, "metal_h", 0) >= 0,
-	t0 = QBUILTINF(qb::strstrofs, G->vr_clash_snd, QSTR(71845, "metal_h"), 0.0f) >= 0.0f;
+	t0 = bi::strstrofs (G->vr_clash_snd, QSTRS(71845, "metal_h"), 0.0f) >= 0.0f;
 	// sprintf("sword on gun: the clank (%s)", vr_clash_snd));
-	QBUILTIN(qb::sprintf, QSTR(73137, "sword on gun: the clank (%s)"), G->vr_clash_snd);
+	bi::sprintf (QSTRS(73137, "sword on gun: the clank (%s)"), G->vr_clash_snd);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Clash_TestCase(VR_MTHING_CLUB, VR_MTHING_SWORD, 6, FALSE, FALSE);
 	qc::VR_Clash_TestCase(G->AID_LAVA_NAILS_, G->TRUE_, 6.0f, G->cVR_OffHand, G->cVR_OffHand);
 	// VR_Test_Check(vr_clash_sparked == 0 && strstrofs(vr_clash_snd, "wood_m", 0) >= 0,
-	t0 = G->vr_clash_sparked == 0.0f && QBUILTINF(qb::strstrofs, G->vr_clash_snd, QSTR(73138, "wood_m"), 0.0f) >= 0.0f;
+	t0 = G->vr_clash_sparked == 0.0f && bi::strstrofs (G->vr_clash_snd, QSTRS(73138, "wood_m"), 0.0f) >= 0.0f;
 	// sprintf("club on sword: a thud, no sparks (%s)", vr_clash_snd));
-	QBUILTIN(qb::sprintf, QSTR(73139, "club on sword: a thud, no sparks (%s)"), G->vr_clash_snd);
+	bi::sprintf (QSTRS(73139, "club on sword: a thud, no sparks (%s)"), G->vr_clash_snd);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// cvar_set("vr_clash_melee", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51723, "vr_clash_melee"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51723, "vr_clash_melee"), QSTRS(53525, "0"));
 	// VR_Test_Check(!VR_Clash_TestCase(VR_MTHING_SWORD, VR_MTHING_SWORD, 6, FALSE, FALSE), "melee off: swords none");
 	qc::VR_Test_Check(float(!qc::VR_Clash_TestCase(G->TRUE_, G->TRUE_, 6.0f, G->cVR_OffHand, G->cVR_OffHand)), QSTR(73140, "melee off: swords none"));
 	// cvar_set("vr_clash_melee", "1");
-	QBUILTIN(qb::cvar_set, QSTR(51723, "vr_clash_melee"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(51723, "vr_clash_melee"), QSTRS(54853, "1"));
 	// cvar_set("vr_clash_ranged", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51724, "vr_clash_ranged"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51724, "vr_clash_ranged"), QSTRS(53525, "0"));
 	// VR_Test_Check(!VR_Clash_TestCase(VR_MTHING_GUN, VR_MTHING_GUN, 6, FALSE, FALSE), "ranged off: guns none");
 	qc::VR_Test_Check(float(!qc::VR_Clash_TestCase(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 6.0f, G->cVR_OffHand, G->cVR_OffHand)), QSTR(73141, "ranged off: guns none"));
 	// VR_Test_Check(!VR_Clash_TestCase(VR_MTHING_SWORD, VR_MTHING_GUN, 6, FALSE, FALSE), "ranged off: sword on gun none");
 	qc::VR_Test_Check(float(!qc::VR_Clash_TestCase(G->TRUE_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 6.0f, G->cVR_OffHand, G->cVR_OffHand)), QSTR(73142, "ranged off: sword on gun none"));
 	// cvar_set("vr_clash_ranged", "1");
-	QBUILTIN(qb::cvar_set, QSTR(51724, "vr_clash_ranged"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(51724, "vr_clash_ranged"), QSTRS(54853, "1"));
 	// VR_Test_Check(!VR_Clash_TestCase(VR_MTHING_FIST, VR_MTHING_FIST, 6, FALSE, FALSE), "fists: none");
 	qc::VR_Test_Check(float(!qc::VR_Clash_TestCase(G->cVR_OffHand, G->cVR_OffHand, 6.0f, G->cVR_OffHand, G->cVR_OffHand)), QSTR(73143, "fists: none"));
 	// VR_Clash_Row(VR_Clash_MatOf(VR_MTHING_SWORD), VR_Clash_MatOfWid(WID_SWORD));
@@ -298,14 +294,14 @@ void VR_Clash_TestAll ()
 	// VR_Test_Check(vr_clash_rsparks == 0, "enemy: fist on its sword no sparks");
 	qc::VR_Test_Check(float(G->vr_clash_rsparks == 0.0f), QSTR(73146, "enemy: fist on its sword no sparks"));
 	// cvar_set("vr_clash_melee", ftos(melee));
-	QBUILTIN(qb::ftos, melee);
-	QBUILTIN(qb::cvar_set, QSTR(51723, "vr_clash_melee"), F(OFS_RETURN));
+	bi::ftos (melee);
+	bi::cvar_set (QSTRS(51723, "vr_clash_melee"), Str (QI (F(OFS_RETURN))));
 	// cvar_set("vr_clash_ranged", ftos(ranged));
-	QBUILTIN(qb::ftos, ranged);
-	QBUILTIN(qb::cvar_set, QSTR(51724, "vr_clash_ranged"), F(OFS_RETURN));
+	bi::ftos (ranged);
+	bi::cvar_set (QSTRS(51724, "vr_clash_ranged"), Str (QI (F(OFS_RETURN))));
 	// cvar_set("vr_clash_speed", ftos(need));
-	QBUILTIN(qb::ftos, need);
-	QBUILTIN(qb::cvar_set, QSTR(51726, "vr_clash_speed"), F(OFS_RETURN));
+	bi::ftos (need);
+	bi::cvar_set (QSTRS(51726, "vr_clash_speed"), Str (QI (F(OFS_RETURN))));
 	// self.vr_clash_next = 0;
 	self.set (&qfields::vr_clash_next, 0.0f);
 	// VR_Test_Verdict();
@@ -319,9 +315,9 @@ void VR_Clash_E2EPlace (float xAcross)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_E2EPlace);
 	// localcmd(sprintf("vr_mock_hand main %f 1.2 -0.42 0 40 0\n", 0.18 - xAcross));
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73147, "vr_mock_hand main %f 1.2 -0.42 0 40 0\n"), 0.180000007f - xAcross));
+	bi::localcmd (bi::sprintf (QSTRS(73147, "vr_mock_hand main %f 1.2 -0.42 0 40 0\n"), 0.180000007f - xAcross));
 	// localcmd("vr_mock_hand off -0.18 1.2 -0.42 0 -40 0\n");
-	QBUILTIN(qb::localcmd, QSTR(73148, "vr_mock_hand off -0.18 1.2 -0.42 0 -40 0\n"));
+	bi::localcmd (QSTRS(73148, "vr_mock_hand off -0.18 1.2 -0.42 0 -40 0\n"));
 	// };
 }
 
@@ -413,7 +409,7 @@ void VR_Clash_E2EFrame ()
 		// VR_Test_Check(VR_Clash_E2EGap() > 4, sprintf("the blades apart before the swing (%.1f units)", VR_Clash_E2EGap()));
 		t4 = qc::VR_Clash_E2EGap() > 4.0f;
 		F(OFS_RETURN) = qc::VR_Clash_E2EGap();
-		QBUILTIN(qb::sprintf, QSTR(73150, "the blades apart before the swing (%.1f units)"), F(OFS_RETURN));
+		bi::sprintf (QSTRS(73150, "the blades apart before the swing (%.1f units)"), F(OFS_RETURN));
 		qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 		// vr_clash_e2e = vr_clash_e2e + 1;
 		G->vr_clash_e2e = G->vr_clash_e2e + 1.0f;
@@ -459,13 +455,13 @@ void VR_Clash_E2EFrame ()
 		// VR_Test_Check(vr_clash_n == vr_clash_e2e_n, sprintf("the slow swing (%.2f m/s) made none (%g)",
 		t4 = G->vr_clash_n == G->vr_clash_e2e_n;
 		// VR_CLASH_E2E_SLOW * 72, vr_clash_n - vr_clash_e2e_n));
-		QBUILTIN(qb::sprintf, QSTR(73151, "the slow swing (%.2f m/s) made none (%g)"), 0.576000035f, G->vr_clash_n - G->vr_clash_e2e_n);
+		bi::sprintf (QSTRS(73151, "the slow swing (%.2f m/s) made none (%g)"), 0.576000035f, G->vr_clash_n - G->vr_clash_e2e_n);
 		qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 		// VR_Test_Check(vr_clash_slow > vr_clash_e2e_slow, sprintf("... its meeting counted as too slow (the blades %.1f "
 		t4 = G->vr_clash_slow > G->vr_clash_e2e_slow;
 		// "units apart now)", VR_Clash_E2EGap()));
 		F(OFS_RETURN) = qc::VR_Clash_E2EGap();
-		QBUILTIN(qb::sprintf, QSTR(73153, "... its meeting counted as too slow (the blades %.1f units a..."), F(OFS_RETURN));
+		bi::sprintf (QSTRS(73153, "... its meeting counted as too slow (the blades %.1f units a..."), F(OFS_RETURN));
 		qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 		// vr_clash_e2e = 3;
 		G->vr_clash_e2e = 3.0f;
@@ -477,12 +473,12 @@ void VR_Clash_E2EFrame ()
 	// VR_Test_Check(vr_clash_n == vr_clash_e2e_n + 1, sprintf("the fast swing (%.1f m/s) clashed once (%g)",
 	t4 = G->vr_clash_n == (G->vr_clash_e2e_n + 1.0f);
 	// VR_CLASH_E2E_STEP * 72, vr_clash_n - vr_clash_e2e_n));
-	QBUILTIN(qb::sprintf, QSTR(73154, "the fast swing (%.1f m/s) clashed once (%g)"), 3.60000014f, G->vr_clash_n - G->vr_clash_e2e_n);
+	bi::sprintf (QSTRS(73154, "the fast swing (%.1f m/s) clashed once (%g)"), 3.60000014f, G->vr_clash_n - G->vr_clash_e2e_n);
 	qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_clash_nsparks > vr_clash_e2e_s && vr_clash_ntinks > 0, sprintf("... with sparks (%.0f) and a tink, at "
 	t4 = (G->vr_clash_nsparks > G->vr_clash_e2e_s) && (G->vr_clash_ntinks > 0.0f);
 	// "%v, %.2f m/s", vr_clash_sparked, vr_clash_x, vr_clash_spd));
-	QBUILTIN(qb::sprintf, QSTR(73156, "... with sparks (%.0f) and a tink, at %v, %.2f m/s"), G->vr_clash_sparked, G->vr_clash_x, G->vr_clash_spd);
+	bi::sprintf (QSTRS(73156, "... with sparks (%.0f) and a tink, at %v, %.2f m/s"), G->vr_clash_sparked, G->vr_clash_x, G->vr_clash_spd);
 	qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 	// vr_clash_e2e = 0;
 	G->vr_clash_e2e = 0.0f;
@@ -504,7 +500,7 @@ void VR_Clash_TestFrame ()
 		// entity was = self;
 		was = G->self.ofs ();
 		// self = VR_Player();
-		G->self = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
+		G->self = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
 		// if(self != world)
 		if (G->self != G->world)
 		{
@@ -527,7 +523,7 @@ void VR_Clash_TestFrame ()
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// self = VR_Player();
-	G->self = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
+	G->self = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
 	// if(self == world || self.health <= 0)
 	if (G->self == G->world || E(G->self)->health <= 0.0f)
 	{
@@ -537,7 +533,7 @@ void VR_Clash_TestFrame ()
 		return;
 	}
 	// cvar_set("vr_clash_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51727, "vr_clash_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51727, "vr_clash_test"), QSTRS(53525, "0"));
 	// if(ask == 1)
 	if (ask == 1.0f)
 	{

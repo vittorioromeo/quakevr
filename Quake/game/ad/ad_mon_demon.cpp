@@ -23,10 +23,6 @@ constexpr int ad_jumprange_y = 3541;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -108,6 +104,7 @@ constexpr int ad_monster_demon1 = 11533;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -711,7 +708,7 @@ void ad_Demon_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -782,7 +779,7 @@ void ad_demon1_jump4 ()
 	// self.touch = ad_Demon_JumpTouch;
 	self.set (&qfields::touch, G->ad_Demon_JumpTouch);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
 	v0 = G->v_forward * self->ad_jumpdist.x;
 	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
@@ -1121,19 +1118,19 @@ void ad_monster_demon1 ()
 	// self.ad_gib5mdl = "progs/gib_dmclaw2.mdl";  // Claw 2
 	game::self ().set (&qfields::ad_gib5mdl, game::Str (QSTR(68452, "progs/gib_dmclaw2.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib1mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib2mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib3mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib3mdl);
 	// precache_model (self.ad_gib4mdl);  // Always precache extra models
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib4mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib4mdl);
 	// precache_model (self.ad_gib5mdl);  // regardless if picked or not
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib5mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib5mdl);
 	// if (random() < 0.5) self.ad_gib1mdl = self.ad_gib4mdl;
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
@@ -1152,25 +1149,25 @@ void ad_monster_demon1 ()
 	// self.ad_idle_sound = "demon/idle1.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55576, "demon/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_pain_sound = "demon/dpain1.wav";
 	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55575, "demon/dpain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound ("demon/ddeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55572, "demon/ddeath.wav"));
+	bi::precache_sound (QSTRS(55572, "demon/ddeath.wav"));
 	// precache_sound ("demon/dhit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55573, "demon/dhit2.wav"));
+	bi::precache_sound (QSTRS(55573, "demon/dhit2.wav"));
 	// precache_sound ("demon/djump.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55574, "demon/djump.wav"));
+	bi::precache_sound (QSTRS(55574, "demon/djump.wav"));
 	// precache_sound ("weapons/sword1a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68693, "weapons/sword1a.wav"));
+	bi::precache_sound (QSTRS(68693, "weapons/sword1a.wav"));
 	// precache_sound ("weapons/sword1b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68694, "weapons/sword1b.wav"));
+	bi::precache_sound (QSTRS(68694, "weapons/sword1b.wav"));
 	// self.ad_sight_sound = "demon/sight2.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53632, "demon/sight2.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{

@@ -122,6 +122,7 @@ int fgdgen(const Ctx& ctx, const Args& args, Out& out);
 int checkGameFrames(const Ctx& ctx, const Args& args, Out& out);
 int checkGameFnum(const Ctx& ctx, const Args& args, Out& out);
 int checkGameTypes(const Ctx& ctx, const Args& args, Out& out);
+int checkGameBi(const Ctx& ctx, const Args& args, Out& out);
 int checkGameGview(const Ctx& ctx, const Args& args, Out& out);
 int checkCvarAreas(const Ctx& ctx, const Args& args, Out& out);
 int checkTunableAreas(const Ctx& ctx, const Args& args, Out& out);

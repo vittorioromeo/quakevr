@@ -30,19 +30,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int vectoyaw = 12;
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int traceline = 15;
-constexpr int find = 17;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -175,6 +162,8 @@ constexpr int ad_monster_vermis = 19372;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -207,19 +196,19 @@ void ad_nour_WaveSetupHP ()
 		self.set (&qfields::ad_bosswavetrig, t0);
 		// dprint("\b[BOSS]\b Wave ("); dprint(ftos(self.ad_bosswave));
 	}
-	QBUILTIN(qb::dprint, QSTR(69817, "...... Wave ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswave));
+	bi::dprint (QSTRS(69817, "...... Wave ("));
+	bi::dprint (bi::ftos (self->ad_bosswave));
 	// dprint(" / "); dprint(ftos(self.ad_bosswavetotal));
-	QBUILTIN(qb::dprint, QSTR(66996, " / "));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswavetotal));
+	bi::dprint (QSTRS(66996, " / "));
+	bi::dprint (bi::ftos (self->ad_bosswavetotal));
 	// dprint(") HP ("); dprint(ftos(self.health));
-	QBUILTIN(qb::dprint, QSTR(67610, ") HP ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->health));
+	bi::dprint (QSTRS(67610, ") HP ("));
+	bi::dprint (bi::ftos (self->health));
 	// dprint(") Trig ("); dprint(ftos(self.ad_bosswavetrig));
-	QBUILTIN(qb::dprint, QSTR(67612, ") Trig ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswavetrig));
+	bi::dprint (QSTRS(67612, ") Trig ("));
+	bi::dprint (bi::ftos (self->ad_bosswavetrig));
 	// dprint(")\n");
-	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+	bi::dprint (QSTRS(62831, ")\n"));
 	// };
 }
 
@@ -662,7 +651,7 @@ void ad_nour_slideframe ()
 	game::self ().set (&qfields::frame, E(G->self)->ad_walkframe);
 	// self.ideal_yaw = vectoyaw(ad_SUB_orgEnemyTarget() - self.origin);
 	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
-	QBUILTIN(qb::vectoyaw, QV(OFS_RETURN) - E(G->self)->origin);
+	bi::vectoyaw (QV(OFS_RETURN) - E(G->self)->origin);
 	game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// if (ad_nour_CheckTether()) ad_ai_run(0);
 	t0 = qc::ad_nour_CheckTether() != 0.0f;
@@ -733,7 +722,7 @@ void ad_nour_runframe ()
 	game::self ().set (&qfields::frame, 11.0f + E(G->self)->ad_walkframe);
 	// self.ideal_yaw = vectoyaw(ad_SUB_orgEnemyTarget() - self.origin);
 	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
-	QBUILTIN(qb::vectoyaw, QV(OFS_RETURN) - E(G->self)->origin);
+	bi::vectoyaw (QV(OFS_RETURN) - E(G->self)->origin);
 	game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// if (ad_nour_CheckTether()) ad_ai_run(0);
 	t0 = qc::ad_nour_CheckTether() != 0.0f;
@@ -767,7 +756,7 @@ void ad_nour_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
@@ -791,7 +780,7 @@ void ad_nour_finish_attachment ()
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment, "");
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), QSTR(53425, ""));
+		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// self.ad_attachment.state = ad_STATE_OFF;
 		Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
@@ -842,9 +831,9 @@ void ad_nour_spike (glm::vec3 ad_offset)
 	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
 	ad_dtarget = QV(OFS_RETURN) - self->origin;
 	// ad_dtarget = vectoangles(ad_dtarget);
-	ad_dtarget = QBUILTINV(qb::vectoangles, ad_dtarget);
+	ad_dtarget = bi::vectoangles (ad_dtarget);
 	// makevectors (ad_dtarget);
-	QBUILTIN(qb::makevectors, ad_dtarget);
+	bi::makevectors (ad_dtarget);
 	// ad_starget = self.origin + v_forward * 16 + v_up * ad_offset_z;
 	v0 = self->origin + (G->v_forward * 16.0f);
 	ad_starget = v0 + (G->v_up * ad_offset.z);
@@ -1013,7 +1002,7 @@ void ad_Fire_NourBomb (glm::vec3 ad_bombofs)
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_bombofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_bombofs);
@@ -1025,11 +1014,11 @@ void ad_Fire_NourBomb (glm::vec3 ad_bombofs)
 	F(OFS_RETURN) = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, ad_org, ad_torg, self->ad_attack_speed);
 	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
 	// ad_ang = vectoangles(ad_torg - ad_org);
-	ad_ang = QBUILTINV(qb::vectoangles, ad_torg - ad_org);
+	ad_ang = bi::vectoangles (ad_torg - ad_org);
 	// ad_ang_x = -self.ad_attack_elev;
 	ad_ang.x = 0.0f - self->ad_attack_elev;
 	// makevectors (ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_dir = v_forward * self.ad_attack_speed;
 	ad_dir = G->v_forward * self->ad_attack_speed;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
@@ -1064,11 +1053,11 @@ void ad_Setup_NourBomb (glm::vec3 ad_bombofs, float ad_bombframe)
 		// self.ad_attachment.state = ad_STATE_ON;
 		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), E(self->ad_attachment)->mdl.bits ());
+		bi::setmodel (self->ad_attachment, E(self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -1081,12 +1070,12 @@ void ad_Setup_NourBomb (glm::vec3 ad_bombofs, float ad_bombframe)
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_bombofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_bombofs);
 	// setorigin(self.ad_attachment, ad_org);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), ad_org);
+	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.angles_x = random()*360;
@@ -1348,7 +1337,7 @@ void ad_Fire_NourPlasma (glm::vec3 ad_minofs)
 	const Ent self = game::self ();
 	glm::vec3 ad_org, v0;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_minofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_minofs);
@@ -1441,11 +1430,11 @@ void ad_Setup_NourMin (glm::vec3 ad_minofs, float ad_minframe)
 		// self.ad_attachment.state = ad_STATE_ON;
 		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), E(self->ad_attachment)->mdl.bits ());
+		bi::setmodel (self->ad_attachment, E(self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -1456,12 +1445,12 @@ void ad_Setup_NourMin (glm::vec3 ad_minofs, float ad_minframe)
 		qc::sound(G->self.ofs (), G->TRUE_, QSTR(70317, "nour/attack2.wav"), 1.0f, G->TRUE_);
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_minofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_minofs);
 	// setorigin(self.ad_attachment, ad_org);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), ad_org);
+	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.angles_x = random()*360;
@@ -1490,7 +1479,7 @@ void ad_Setup_NourMin (glm::vec3 ad_minofs, float ad_minframe)
 		QSETV(OFS_RETURN, qbi::normalize(self->pos1 + self->pos2));
 		self.set (&qfields::ad_pos3, QV(OFS_RETURN));
 		// traceline(ad_org, ad_org + self.ad_pos3 * 600, ad_FALSE, self);
-		QBUILTIN(qb::traceline, ad_org, ad_org + (self->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
+		bi::traceline (ad_org, ad_org + (self->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
@@ -2207,7 +2196,7 @@ void ad_nour_die9 ()
 		QSETV(OFS_RETURN, qbi::normalize(E(G->self)->pos2));
 		QSETV3(G->self, fld::ad_pos3, 615022, QV(OFS_RETURN));
 		// traceline(self.pos1, self.pos1 + self.ad_pos3 * 600, ad_FALSE, self);
-		QBUILTIN(qb::traceline, E(G->self)->pos1, E(G->self)->pos1 + (E(G->self)->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
+		bi::traceline (E(G->self)->pos1, E(G->self)->pos1 + (E(G->self)->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
@@ -2273,13 +2262,13 @@ void ad_nour_die ()
 	const Ent self = game::self ();
 	int t0;
 	// dprint("[NOUR] Dying State ("); dprint(ftos(self.style));
-	QBUILTIN(qb::dprint, QSTR(70343, "[NOUR] Dying State ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->style));
+	bi::dprint (QSTRS(70343, "[NOUR] Dying State ("));
+	bi::dprint (bi::ftos (self->style));
 	// dprint(") HP ("); dprint(ftos(self.health));
-	QBUILTIN(qb::dprint, QSTR(67610, ") HP ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->health));
+	bi::dprint (QSTRS(67610, ") HP ("));
+	bi::dprint (bi::ftos (self->health));
 	// dprint(")\n");
-	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+	bi::dprint (QSTRS(62831, ")\n"));
 	// self.deadflag = ad_DEAD_DEAD; // Nour bites the dust
 	self.set (&qfields::deadflag, G->VR_ATT_DAGGER_);
 	// self.effects = 0;   // Remove effects on death
@@ -2325,7 +2314,7 @@ float ad_nour_minionsetup ()
 		frame.loop ();
 		if (!(self->lip > 0.0f)) break;
 		// ad_newmis = spawn();
-		G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+		G->ad_newmis = Ent (bi::spawn ().ofs ());
 		// ad_newmis.origin = self.origin;
 		Ent (G->ad_newmis).set (&qfields::origin, self->origin);
 		// ad_newmis.owner = self;
@@ -2373,7 +2362,7 @@ void ad_nour_spawntether ()
 	const FnFrame frame (fnum::ad_nour_spawntether);
 	const Ent self = game::self ();
 	// self.ad_movelast = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
 	// self.ad_movelast.owner = self;
 	Ent (self->ad_movelast).set (&qfields::owner, G->self);
@@ -2386,7 +2375,7 @@ void ad_nour_spawntether ()
 	// self.ad_movelast.origin = self.origin;
 	Ent (self->ad_movelast).set (&qfields::origin, self->origin);
 	// setsize (self.ad_movelast, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, self->ad_movelast.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_movelast, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// };
 }
 
@@ -2553,7 +2542,7 @@ void ad_nour_awake ()
 	if (QI(t0))
 	{
 		// dprint("\b[NOUR]\b Cannot create minion chain!\n");
-		QBUILTIN(qb::dprint, QSTR(70346, "...... Cannot create minion chain!\n"));
+		bi::dprint (QSTRS(70346, "...... Cannot create minion chain!\n"));
 		// ad_spawn_marker(self.origin+'0 0 32', ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin + glm::vec3(0.0f, 0.0f, 32.0f), G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -2565,21 +2554,21 @@ void ad_nour_awake ()
 	if (QCPP_SEQ(E(G->self)->ad_tethertarget, QSTR(53425, "")))
 	{
 		// dprint("\b[NOUR]\b Generated tetherpoint!\n");
-		QBUILTIN(qb::dprint, QSTR(70347, "...... Generated tetherpoint!\n"));
+		bi::dprint (QSTRS(70347, "...... Generated tetherpoint!\n"));
 		// ad_nour_spawntether();
 		qc::ad_nour_spawntether();
 		// else self.ad_movelast = find(world,targetname,self.ad_tethertarget);
 	}
 	else
 	{
-		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->ad_tethertarget.bits ());
+		bi::find (G->world, fld::targetname, E(G->self)->ad_tethertarget);
 		game::self ().set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
 		// if (!self.ad_movelast) {
 	}
 	if (!E(G->self)->ad_movelast)
 	{
 		// dprint("\b[NOUR]\b Tether target not found!\n");
-		QBUILTIN(qb::dprint, QSTR(70348, "...... Tether target not found!\n"));
+		bi::dprint (QSTRS(70348, "...... Tether target not found!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -2617,13 +2606,13 @@ void ad_nour_awake ()
 	}
 	else
 	{
-		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->ad_message2.bits ());
+		bi::find (G->world, fld::targetname, E(G->self)->ad_message2);
 		game::self ().set (&qfields::ad_movetarget2, Ent (I(OFS_RETURN)));
 		// if (!self.ad_movetarget2) {
 		if (!E(G->self)->ad_movetarget2)
 		{
 			// dprint("\b[NOUR]\b Missing spawn destination!\n");
-			QBUILTIN(qb::dprint, QSTR(70349, "...... Missing spawn destination!\n"));
+			bi::dprint (QSTRS(70349, "...... Missing spawn destination!\n"));
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 			// ad_entity_hide(self);
@@ -2649,9 +2638,9 @@ void ad_nour_awake ()
 	// self.movetype = ad_MOVETYPE_FLY;    // Alway fly
 	game::self ().set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// setmodel(self, self.mdl);     // Setup model
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+	bi::setmodel (G->self, E(G->self)->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-	QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+	bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	// if (self.ad_delaymonstercount) {
 	if (E(G->self)->ad_delaymonstercount != 0.0f)
 	{
@@ -2745,27 +2734,27 @@ void ad_monster_nour ()
 	// self.ad_gib3mdl = "progs/gib_wztail.mdl"; // Tail section
 	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(68854, "progs/gib_wztail.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (ad_MODEL_PROJ_WIZ); // Originally progs/w_spike.mdl
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_WIZ);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_WIZ));
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// precache_model (ad_MODEL_PROJ_NOUR1); // Spit
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_NOUR1);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_NOUR1));
 	// precache_model (ad_MODEL_PROJ_NOUR2B); // Growing ball
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_NOUR2B);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_NOUR2B));
 	// precache_model (ad_MODEL_PROJ_NOUR2P); // Warping projectile
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_NOUR2P);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_NOUR2P));
 	// precache_model (ad_MODEL_PROJ_NOUR2S); // Explosive pieces
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_NOUR2S);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_NOUR2S));
 	// precache_model (ad_SBURST_POISON);  // Poison Burst
-	QBUILTIN(qb::precache_model, G->ad_SBURST_POISON);
+	bi::precache_model (Str (G->ad_SBURST_POISON));
 	// self.ad_idle_sound = "nour/idle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(70351, "nour/idle1.wav")));
 	// self.ad_pain_sound = "nour/pain.wav";
@@ -2773,31 +2762,31 @@ void ad_monster_nour ()
 	// self.ad_sight_sound = "nour/sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(70353, "nour/sight.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound ("nour/reveal.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70345, "nour/reveal.wav"));
+	bi::precache_sound (QSTRS(70345, "nour/reveal.wav"));
 	// precache_sound ("nour/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70344, "nour/death.wav"));
+	bi::precache_sound (QSTRS(70344, "nour/death.wav"));
 	// precache_sound ("nour/explode_death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70341, "nour/explode_death.wav"));
+	bi::precache_sound (QSTRS(70341, "nour/explode_death.wav"));
 	// precache_sound ("nour/elec_arch1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70330, "nour/elec_arch1.wav"));
+	bi::precache_sound (QSTRS(70330, "nour/elec_arch1.wav"));
 	// precache_sound ("nour/elec_arch2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70331, "nour/elec_arch2.wav"));
+	bi::precache_sound (QSTRS(70331, "nour/elec_arch2.wav"));
 	// precache_sound ("nour/implode_death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70342, "nour/implode_death.wav"));
+	bi::precache_sound (QSTRS(70342, "nour/implode_death.wav"));
 	// precache_sound ("nour/attack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70310, "nour/attack1.wav"));
+	bi::precache_sound (QSTRS(70310, "nour/attack1.wav"));
 	// precache_sound ("nour/attack2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70317, "nour/attack2.wav"));
+	bi::precache_sound (QSTRS(70317, "nour/attack2.wav"));
 	// precache_sound ("nour/explode2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67661, "nour/explode2.wav"));
+	bi::precache_sound (QSTRS(67661, "nour/explode2.wav"));
 	// precache_sound ("nour/bounce.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67665, "nour/bounce.wav"));
+	bi::precache_sound (QSTRS(67665, "nour/bounce.wav"));
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
@@ -2937,7 +2926,7 @@ void ad_monster_nour ()
 		if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 		{
 			// dprint("\b[NOUR]\b Missing targetname name!\n");
-			QBUILTIN(qb::dprint, QSTR(70355, "...... Missing targetname name!\n"));
+			bi::dprint (QSTRS(70355, "...... Missing targetname name!\n"));
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 			// return;
@@ -2947,7 +2936,7 @@ void ad_monster_nour ()
 		if (QCPP_SEQ(self->ad_tethertarget, QSTR(53425, "")))
 		{
 			// dprint("\b[NOUR]\b Missing tether target!\n");
-			QBUILTIN(qb::dprint, QSTR(70356, "...... Missing tether target!\n"));
+			bi::dprint (QSTRS(70356, "...... Missing tether target!\n"));
 		}
 		// if (self.ad_nomonstercount > 0 || self.ad_delaymonstercount > 0) {
 		if (self->ad_nomonstercount > 0.0f || self->ad_delaymonstercount > 0.0f)
@@ -2956,10 +2945,10 @@ void ad_monster_nour ()
 			if (E(G->world)->ad_no_moncountdevmsg <= 0.0f)
 			{
 				// dprint("\b[NOUR]\b ("); dprint(self.targetname);
-				QBUILTIN(qb::dprint, QSTR(70357, "...... ("));
-				QBUILTIN(qb::dprint, self->targetname.bits ());
+				bi::dprint (QSTRS(70357, "...... ("));
+				bi::dprint (self->targetname);
 				// dprint(") - no monster count\n");
-				QBUILTIN(qb::dprint, QSTR(68090, ") - no monster count\n"));
+				bi::dprint (QSTRS(68090, ") - no monster count\n"));
 			}
 			// else total_monsters = total_monsters + 1;
 		}

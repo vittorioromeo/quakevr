@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- qvr_dlss.dll: the optional DLSS module (Quake/vr/dlss/qvr_dlss_module.cpp, qvr_dlss_abi.h; docs/vr-port/TEMPORAL.md
+     9a.7). Built against NVIDIA's DLSS SDK (its headers and the NGX static library), and only when the SDK is there:
+     ironwail.vcxproj's QvrDlssModule target builds it after the engine when $(QvrDlssSdkDir)include\nvsdk_ngx.h exists
+     (DLSS_SDK_DIR, else C:\OHWorkspace\tools\DLSS\), into the engine's output folder. Not in the solution: a build
+     without the SDK never sees it. Always Release (its own CRT: /MD with nvsdk_ngx_d.lib). -->
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{7C1E2A94-3B5D-4F86-A0C2-9D4E6F8B1A35}</ProjectGuid>
+    <RootNamespace>qvr_dlss</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>ClangCL</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <QvrDlssSdkDir Condition="'$(QvrDlssSdkDir)'=='' and '$(DLSS_SDK_DIR)'!=''">$(DLSS_SDK_DIR)\</QvrDlssSdkDir>
+    <QvrDlssSdkDir Condition="'$(QvrDlssSdkDir)'==''">C:\OHWorkspace\tools\DLSS\</QvrDlssSdkDir>
+    <OutDir Condition="'$(QvrDlssOutDir)'!=''">$(QvrDlssOutDir)</OutDir>
+    <OutDir Condition="'$(QvrDlssOutDir)'==''">$(SolutionDir)Build-ironwail\bin\$(PlatformShortName)\Release\</OutDir>
+    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\Release\obj\</IntDir>
+    <TargetName>qvr_dlss</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalOptions>/clang:-std=c++20 %(AdditionalOptions)</AdditionalOptions>
+      <Optimization>MaxSpeed</Optimization>
+      <ExceptionHandling>false</ExceptionHandling>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <AdditionalIncludeDirectories>$(QvrDlssSdkDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(QvrDlssSdkDir)lib\Windows_x86_64\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>nvsdk_ngx_d.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\Quake\vr\dlss\qvr_dlss_module.cpp" />
+    <ClInclude Include="..\..\Quake\vr\dlss\qvr_dlss_abi.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

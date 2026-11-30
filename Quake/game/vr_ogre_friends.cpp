@@ -18,8 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -31,6 +29,7 @@ constexpr int VR_Ogre_FriendStepOver = 20067;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -47,13 +46,13 @@ int VR_Ogre_FriendOnLob (float deg)
 	glm::vec3 vel, ternary_77506;
 	bool t0;
 	// entity probe = spawn();
-	probe = QBUILTINI(qb::spawn);
+	probe = bi::spawn ().ofs ();
 	// OgreGrenadeAim(probe);
 	qc::OgreGrenadeAim(probe);
 	// vector vel = probe.velocity;
 	vel = E(probe)->velocity;
 	// remove(probe);
-	QBUILTIN(qb::remove, probe);
+	bi::remove (Ent (probe));
 	// for(i = 0; i < (deg > 0 ? 3 : 1); i++)
 	i = 0.0f;
 	for (;;)

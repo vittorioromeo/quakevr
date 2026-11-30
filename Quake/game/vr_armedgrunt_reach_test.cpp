@@ -25,14 +25,6 @@ constexpr int velocity_y = 17;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int vectoyaw = 12;
-constexpr int traceline = 15;
-constexpr int sprintf = 65;
-constexpr int cvar_set = 49;
-constexpr int strcat = 9630;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -49,6 +41,8 @@ constexpr int VR_AGMR_Frame = 21619;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -190,17 +184,17 @@ int VR_AGMR_Spawn (float k, float wid, float flags, float dist)
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// makevectors([0, vr_agmr_yaw, 0]);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * G->vr_agmr_yaw);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * G->vr_agmr_yaw);
 	// vector at = p.origin + v_forward * dist;
 	at = E(p)->origin + (G->v_forward * dist);
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = Ent (QBUILTINI(qb::spawn));
+	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, at);
-	QBUILTIN(qb::setorigin, G->self, at);
+	bi::setorigin (G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
-	QBUILTIN(qb::vectoyaw, E(p)->origin - at);
+	bi::vectoyaw (E(p)->origin - at);
 	QSETF(G->self, fld::angles_y, 768909, F(OFS_RETURN));
 	// self.weapon = wid;
 	game::self ().set (&qfields::weapon, wid);
@@ -233,7 +227,7 @@ void VR_AGMR_PlaceYou (int pl, int g_, float d)
 	// at_z = pl.origin_z;
 	at.z = E(pl)->origin.z;
 	// setorigin(pl, at);
-	QBUILTIN(qb::setorigin, pl, at);
+	bi::setorigin (Ent (pl), at);
 	// pl.velocity = '0 0 0';
 	Ent (pl).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
@@ -321,13 +315,13 @@ void VR_AGMR_Watch (int pl, int g_)
 			dir = qbi::normalize(E(g_)->handvel);
 			// traceline(g.handpos - dir * 6, g.handpos + dir * 85, MOVE_HITMODEL_MELEE, g);
 			v0 = E(g_)->handpos - (dir * 6.0f);
-			QBUILTIN(qb::traceline, v0, E(g_)->handpos + (dir * 85.0f), G->MOVE_HITMODEL_MELEE_, g_);
+			bi::traceline (v0, E(g_)->handpos + (dir * 85.0f), G->MOVE_HITMODEL_MELEE_, Ent (g_));
 			// vr_drp_parries);
-			met = QBUILTINI(qb::sprintf, QSTR(75250, "the line met %s at %.2f; parries %g"), E(G->trace_ent)->classname.bits (), G->trace_fraction, G->vr_drp_parries);
+			met = bi::sprintf (QSTRS(75250, "the line met %s at %.2f; parries %g"), E(G->trace_ent)->classname.bits (), G->trace_fraction, G->vr_drp_parries).id ();
 			// "its tip %v, its way %v: %s)", vr_agmr_phase, vr_agmr_d0, d, g.handpos - pl.origin,
 			v0 = E(g_)->handpos - E(pl)->origin;
 			// g.muzzlepos - pl.origin, dir, met));
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75251, "melee reach: an attack missed (phase %g, began %.0f, %.0f ap..."), G->vr_agmr_phase, G->vr_agmr_d0, d, v0, E(g_)->muzzlepos - E(pl)->origin, dir, met)));
+			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75251, "melee reach: an attack missed (phase %g, began %.0f, %.0f ap..."), G->vr_agmr_phase, G->vr_agmr_d0, d, v0, E(g_)->muzzlepos - E(pl)->origin, dir, met).bits ()));
 		}
 		// vr_agmr_actat = 0;
 		G->vr_agmr_actat = 0.0f;
@@ -396,7 +390,7 @@ void VR_AGMR_Frame ()
 		// vr_agmr_yaw = 0;
 		G->vr_agmr_yaw = 0.0f;
 		// cvar_set("vr_agrunt_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 		// return;
 		return;
 	}
@@ -433,7 +427,7 @@ void VR_AGMR_Frame ()
 		// pl.fixangle = TRUE;
 		Ent (pl).set (&qfields::fixangle, G->TRUE_);
 		// setorigin(pl, vr_agmr_home);
-		QBUILTIN(qb::setorigin, pl, G->vr_agmr_home);
+		bi::setorigin (Ent (pl), G->vr_agmr_home);
 		// pl.velocity = '0 0 0';
 		Ent (pl).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = VR_AGMR_Spawn(k, VR_AGMR_Wid(w), VR_AGMR_Flags(w), 160);
@@ -452,7 +446,7 @@ void VR_AGMR_Frame ()
 		t0 = F(OFS_RETURN);
 		I(OFS_RETURN) = qc::VR_AGMR_Name(w);
 		// vr_ag_msp_arm, vr_agmr_s, vr_ag_msp_raw));
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75252, "melee reach: trial %g: %s with %s: its weapon %.1f long from..."), G->vr_agmr_trial, t0, F(OFS_RETURN), G->vr_ag_msp_len, G->vr_ag_msp_arm, G->vr_agmr_s, G->vr_ag_msp_raw)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75252, "melee reach: trial %g: %s with %s: its weapon %.1f long from..."), G->vr_agmr_trial, t0, F(OFS_RETURN), G->vr_ag_msp_len, G->vr_ag_msp_arm, G->vr_agmr_s, G->vr_ag_msp_raw).bits ()));
 		// vr_agmr_phase = 1;
 		G->vr_agmr_phase = 1.0f;
 		// vr_agmr_at = time;
@@ -534,7 +528,7 @@ void VR_AGMR_Frame ()
 		{
 			// VR_AGMR_Dist(g, pl)));
 			F(OFS_RETURN) = qc::VR_AGMR_Dist(g_, pl);
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75253, "melee reach: phase %g timed out (%g attacks, %.0f apart)"), G->vr_agmr_phase, G->vr_agmr_n, F(OFS_RETURN))));
+			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75253, "melee reach: phase %g timed out (%g attacks, %.0f apart)"), G->vr_agmr_phase, G->vr_agmr_n, F(OFS_RETURN)).bits ()));
 			// vr_agmr_stuck = 1;
 			G->vr_agmr_stuck = 1.0f;
 			// done = TRUE;
@@ -633,7 +627,7 @@ void VR_AGMR_Frame ()
 	// string inC = vr_agmr_s > 0 ? sprintf("stepped in to %.0f, it struck from %.1f", vr_agmr_dC0, vr_agmr_dC) :
 	if (G->vr_agmr_s > 0.0f)
 	{
-		t0 = QBUILTINF(qb::sprintf, QSTR(75254, "stepped in to %.0f, it struck from %.1f"), G->vr_agmr_dC0, G->vr_agmr_dC);
+		t0 = bi::sprintf (QSTRS(75254, "stepped in to %.0f, it struck from %.1f"), G->vr_agmr_dC0, G->vr_agmr_dC).bits ();
 		ternary_77512 = QI(t0);
 		// "no standoff";
 	}
@@ -647,10 +641,10 @@ void VR_AGMR_Frame ()
 	// VR_AGMR_Name(w), vr_agmr_s, dA);
 	t0 = F(OFS_RETURN);
 	I(OFS_RETURN) = qc::VR_AGMR_Name(w);
-	what = QBUILTINI(qb::sprintf, QSTR(75256, "melee reach: %s %s: standoff %.0f, stood %.1f as its blows l..."), t0, F(OFS_RETURN), G->vr_agmr_s, dA);
+	what = bi::sprintf (QSTRS(75256, "melee reach: %s %s: standoff %.0f, stood %.1f as its blows l..."), t0, F(OFS_RETURN), G->vr_agmr_s, dA).id ();
 	// "you:", vr_agmr_tB, vr_agmr_dB, inC, vr_agmr_hits, vr_agmr_all)), ok);
-	QBUILTIN(qb::sprintf, QSTR(75257, "backed off: it attacked again after %.2f s from %.1f; %s: %g..."), G->vr_agmr_tB, G->vr_agmr_dB, inC, G->vr_agmr_hits, G->vr_agmr_all);
-	qc::VR_AGT_Check(QI(QBUILTINF(qb::strcat, what, F(OFS_RETURN))), ok);
+	bi::sprintf (QSTRS(75257, "backed off: it attacked again after %.2f s from %.1f; %s: %g..."), G->vr_agmr_tB, G->vr_agmr_dB, inC, G->vr_agmr_hits, G->vr_agmr_all);
+	qc::VR_AGT_Check(QI(bi::strcat (Str (what), Str (QI (F(OFS_RETURN)))).bits ()), ok);
 	// if(g && g.classname != "") { VR_AGT_Remove(g); }
 	if (g_)
 	{

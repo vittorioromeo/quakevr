@@ -19,13 +19,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int spawn = 13;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -41,6 +34,7 @@ constexpr int func_breakable = 9276;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -110,11 +104,11 @@ void MG3_SZombie_Setup (glm::vec3 org)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/zombie.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55615, "progs/zombie.mdl"));
+	bi::setmodel (G->self, QSTRS(55615, "progs/zombie.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 24'); // (monster_zombie's; standing up gives it the hull's)
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
+	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
 	// setorigin(self, org);
-	QBUILTIN(qb::setorigin, G->self, org);
+	bi::setorigin (G->self, org);
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// self.ideal_yaw = self.angles_y;
@@ -132,7 +126,7 @@ void MG3_SZombie_Setup (glm::vec3 org)
 	// MG3_Shub_CountMonster();
 	qc::MG3_Shub_CountMonster();
 	// self.enemy = VR_Player();
-	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// self.frame = MG3_ZOMBIE_PAINE12 + 1; // ($paine13: lying)
 	self.set (&qfields::frame, 174.0f);
@@ -153,7 +147,7 @@ void MG3_SZombie_Raise ()
 	// float count = 0;
 	count = 0.0f;
 	// entity e = find(world, classname, "monster_zombie");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53635, "monster_zombie"));
+	e = bi::find (G->world, fld::classname, QSTRS(53635, "monster_zombie")).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -166,7 +160,7 @@ void MG3_SZombie_Raise ()
 			count = count + 1.0f;
 		}
 		// e = find(e, classname, "monster_zombie");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53635, "monster_zombie"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53635, "monster_zombie")).ofs ();
 	}
 	// }
 	// if(count > 32)
@@ -178,7 +172,7 @@ void MG3_SZombie_Raise ()
 	// count = 0;
 	count = 0.0f;
 	// e = find(world, classname, "info_szombie_spawn");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(63461, "info_szombie_spawn"));
+	e = bi::find (G->world, fld::classname, QSTRS(63461, "info_szombie_spawn")).ofs ();
 	// if(!e)
 	if (!e)
 	{
@@ -202,14 +196,14 @@ void MG3_SZombie_Raise ()
 			count = count + 1.0f;
 		}
 		// e = find(e, classname, "info_szombie_spawn");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(63461, "info_szombie_spawn"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(63461, "info_szombie_spawn")).ofs ();
 	}
 	// }
 	// if(count == 0)
 	if (count == 0.0f)
 	{
 		// dprint("MG3 Shub: every info_szombie_spawn resting\n");
-		QBUILTIN(qb::dprint, QSTR(63462, "MG3 Shub: every info_szombie_spawn resting\n"));
+		bi::dprint (QSTRS(63462, "MG3 Shub: every info_szombie_spawn resting\n"));
 		// return;
 		return;
 	}
@@ -217,7 +211,7 @@ void MG3_SZombie_Raise ()
 	F(OFS_RETURN) = qbi::random();
 	pick = qbi::floor((F(OFS_RETURN) * (count - 1.0f)) + 0.5f);
 	// e = find(world, classname, "info_szombie_spawn");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(63461, "info_szombie_spawn"));
+	e = bi::find (G->world, fld::classname, QSTRS(63461, "info_szombie_spawn")).ofs ();
 	// count = 0;
 	count = 0.0f;
 	// while(count != pick)
@@ -228,7 +222,7 @@ void MG3_SZombie_Raise ()
 		// count++;
 		count = count + 1.0f;
 		// e = find(e, classname, "info_szombie_spawn");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(63461, "info_szombie_spawn"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(63461, "info_szombie_spawn")).ofs ();
 	}
 	// }
 	// if(!e)
@@ -242,7 +236,7 @@ void MG3_SZombie_Raise ()
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = Ent (QBUILTINI(qb::spawn));
+	G->self = Ent (bi::spawn ().ofs ());
 	// MG3_SZombie_Setup(e.origin);
 	qc::MG3_SZombie_Setup(E(e)->origin);
 	// self = oldself;
@@ -270,7 +264,7 @@ void monster_szombie ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -332,9 +326,9 @@ void func_breakable ()
 	// self.th_die = SUB_Remove;
 	self.set (&qfields::th_die, G->SUB_Remove);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// };
 }
 } // namespace qc

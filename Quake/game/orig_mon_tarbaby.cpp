@@ -27,18 +27,6 @@ constexpr int ideal_yaw = 85;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int WriteVec3 = 273;
-constexpr int walkmove = 29;
-constexpr int remove = 14;
-constexpr int droptofloor = 30;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int precache_model2 = 51;
-constexpr int precache_sound2 = 52;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -114,6 +102,8 @@ constexpr int monster_tarbaby = 6180;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -713,7 +703,7 @@ void Tar_JumpTouch ()
 		qc::sound(G->self.ofs (), G->TRUE_, QSTR(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
 		// if(!checkbottom(self))
 	}
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if(self.flags & FL_ONGROUND)
@@ -850,7 +840,7 @@ void tbaby_jump5 ()
 	// self.touch = Tar_JumpTouch;
 	self.set (&qfields::touch, G->Tar_JumpTouch);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
 	t2 = QF(QCPP_ADDRESS(G->self, fld::origin_z, 363628));
 	QCPP_STOREP(QI(t2), QI(self->origin.z + 1.0f));
@@ -943,7 +933,7 @@ void tbaby_die2 ()
 	// WriteByte(MSG_BROADCAST, TE_TAREXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// MG3_Slime_Split(); // QVR: Dawn of the Machine's slime throws its next generation (vr_mg3_slime.qc)
 	qc::MG3_Slime_Split();
 	// BecomeExplosion();
@@ -959,11 +949,11 @@ void tbaby_checknew ()
 	float t0;
 	int t1;
 	// if(!walkmove(0,0))
-	t0 = QBUILTINF(qb::walkmove, 0.0f, 0.0f);
+	t0 = bi::walkmove (0.0f, 0.0f);
 	if (!QI(t0))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -984,15 +974,15 @@ void tbaby_checknew ()
 	// self.origin_z = self.origin_z + 1;      // raise off floor a bit
 	QSETF(G->self, fld::origin_z, 363739, E(G->self)->origin.z + 1.0f);
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// if(!walkmove(0,0))
-	t0 = QBUILTINF(qb::walkmove, 0.0f, 0.0f);
+	t0 = bi::walkmove (0.0f, 0.0f);
 	if (!QI(t0))
 	{
 		// self.owner.th_pain = tbaby_mitosis;
 		Ent (E(G->self)->owner).set (&qfields::th_pain, G->tbaby_mitosis);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1045,13 +1035,13 @@ void tbaby_mitosis (int, float)
 	if (QI(t0))
 	{
 		// newSpawn = spawn();
-		newSpawn = QBUILTINI(qb::spawn);
+		newSpawn = bi::spawn ().ofs ();
 		// newSpawn.classname = self.classname;
 		Ent (newSpawn).set (&qfields::classname, self->classname);
 		// newSpawn.movetype = MOVETYPE_STEP;
 		Ent (newSpawn).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setsize(newSpawn, '-16 -16 -24', '16 16 40');
-		QBUILTIN(qb::setsize, newSpawn, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+		bi::setsize (Ent (newSpawn), glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 		// newSpawn.health = 80;
 		Ent (newSpawn).set (&qfields::health, 80.0f);
 		// if(self.skin == 1)
@@ -1071,13 +1061,13 @@ void tbaby_mitosis (int, float)
 		// self.th_pain = SUB_NullPain;
 		self.set (&qfields::th_pain, G->SUB_NullPain);
 		// setmodel(newSpawn, "progs/tarbaby.mdl");
-		QBUILTIN(qb::setmodel, newSpawn, QSTR(56450, "progs/tarbaby.mdl"));
+		bi::setmodel (Ent (newSpawn), QSTRS(56450, "progs/tarbaby.mdl"));
 		// newSpawn.solid = SOLID_SLIDEBOX;
 		Ent (newSpawn).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// newSpawn.skin = self.skin;
 		Ent (newSpawn).set (&qfields::skin, self->skin);
 		// setorigin(newSpawn, self.origin);
-		QBUILTIN(qb::setorigin, newSpawn, self->origin);
+		bi::setorigin (Ent (newSpawn), self->origin);
 		// newSpawn.think = tbaby_checknew;
 		Ent (newSpawn).set (&qfields::think, G->tbaby_checknew);
 		// newSpawn.nextthink = time + 0.5;
@@ -1113,22 +1103,22 @@ void monster_tarbaby ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model2("progs/tarbaby.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(56450, "progs/tarbaby.mdl"));
+	bi::precache_model2 (QSTRS(56450, "progs/tarbaby.mdl"));
 	// precache_sound2("blob/death1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(62050, "blob/death1.wav"));
+	bi::precache_sound2 (QSTRS(62050, "blob/death1.wav"));
 	// precache_sound2("blob/hit1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(62045, "blob/hit1.wav"));
+	bi::precache_sound2 (QSTRS(62045, "blob/hit1.wav"));
 	// precache_sound2("blob/land1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(62046, "blob/land1.wav"));
+	bi::precache_sound2 (QSTRS(62046, "blob/land1.wav"));
 	// precache_sound2("blob/sight1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53641, "blob/sight1.wav"));
+	bi::precache_sound2 (QSTRS(53641, "blob/sight1.wav"));
 	// precache_sound2(VR_SoundOr("blob/mytosis.wav", "blob/sight1.wav", "sound/blob/mytosis.wav")); // (Rogue's, else the spawn's own)
-	QBUILTIN(qb::precache_sound2, QF(qc::VR_SoundOr(QSTR(62051, "blob/mytosis.wav"), QSTR(53641, "blob/sight1.wav"), QSTR(62052, "sound/blob/mytosis.wav"))));
+	bi::precache_sound2 (Str (QI (QF(qc::VR_SoundOr(QSTR(62051, "blob/mytosis.wav"), QSTR(53641, "blob/sight1.wav"), QSTR(62052, "sound/blob/mytosis.wav"))))));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1281,9 +1271,9 @@ void monster_tarbaby ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/tarbaby.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56450, "progs/tarbaby.mdl"));
+	bi::setmodel (G->self, QSTRS(56450, "progs/tarbaby.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 24');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
+	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };

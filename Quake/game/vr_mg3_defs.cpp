@@ -19,9 +19,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int find = 17;
-constexpr int cvar_set = 49;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -49,6 +46,7 @@ constexpr int MG3_Frame = 1920;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -309,7 +307,7 @@ float MG3_RuneRemoved ()
 		return 0.0f;
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -701,12 +699,12 @@ void MG3_Frame ()
 		return;
 	}
 	// if(time < 1 || !VR_Player()) return; // (once the player is in: he is told)
-	if (G->time < 1.0f || QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"))))
+	if (G->time < 1.0f || QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ()))
 	{
 		return;
 	}
 	// cvar_set("vr_mg3_bn_start", "0");
-	QBUILTIN(qb::cvar_set, QSTR(52670, "vr_mg3_bn_start"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(52670, "vr_mg3_bn_start"), QSTRS(53525, "0"));
 	// if(!MG3_Campaign()) return;
 	t0 = qc::MG3_Campaign();
 	if (!QI(t0))
@@ -716,7 +714,7 @@ void MG3_Frame ()
 	// serverflags = serverflags | MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED;
 	G->serverflags = (float)((int)(float)((int)G->serverflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_);
 	// cvar_set("skill", "3");
-	QBUILTIN(qb::cvar_set, QSTR(51107, "skill"), QSTR(54890, "3"));
+	bi::cvar_set (QSTRS(51107, "skill"), QSTRS(54890, "3"));
 	// skill = 3;
 	G->skill = 3.0f;
 	// MG_PrintAll("$mg3_selected_bloody_nightmare"); // (centre printed: a broadcast this early may come before the client)

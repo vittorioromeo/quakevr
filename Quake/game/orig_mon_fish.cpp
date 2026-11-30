@@ -22,11 +22,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int precache_model2 = 51;
-constexpr int precache_sound2 = 52;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -131,6 +126,7 @@ constexpr int monster_fish = 5325;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -1205,18 +1201,18 @@ void monster_fish ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model2("progs/fish.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55471, "progs/fish.mdl"));
+	bi::precache_model2 (QSTRS(55471, "progs/fish.mdl"));
 	// precache_sound2("fish/death.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(61967, "fish/death.wav"));
+	bi::precache_sound2 (QSTRS(61967, "fish/death.wav"));
 	// precache_sound2("fish/bite.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(61966, "fish/bite.wav"));
+	bi::precache_sound2 (QSTRS(61966, "fish/bite.wav"));
 	// precache_sound2("fish/idle.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(61965, "fish/idle.wav"));
+	bi::precache_sound2 (QSTRS(61965, "fish/idle.wav"));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1257,9 +1253,9 @@ void monster_fish ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/fish.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55471, "progs/fish.mdl"));
+	bi::setmodel (G->self, QSTRS(55471, "progs/fish.mdl"));
 	// setsize(self, '-16 -16 -24', '16 16 24');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
 	// swimmonster_start();
 	qc::swimmonster_start();
 	// };

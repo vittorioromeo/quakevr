@@ -16,8 +16,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int vectoyaw = 12;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -63,6 +61,7 @@ constexpr int ad_mathlib_vectoangles = 9728;
 constexpr int ad_mathlib_makevectors = 9729;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -137,7 +136,7 @@ float ad_mathlib_sin (float ad_num)
 	// ad_ang = '0 1 0' * ad_num;
 	ad_ang = glm::vec3(0.0f, 1.0f, 0.0f) * ad_num;
 	// makevectors(ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_num = v_forward_y;
 	ad_num = G->v_forward.y;
 	// v_forward = ad_vf;
@@ -165,7 +164,7 @@ float ad_mathlib_cos (float ad_num)
 	// ad_ang = '0 1 0' * ad_num;
 	ad_ang = glm::vec3(0.0f, 1.0f, 0.0f) * ad_num;
 	// makevectors(ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_num = v_forward_x;
 	ad_num = G->v_forward.x;
 	// v_forward = ad_vf;
@@ -799,7 +798,7 @@ float ad_mathlib_tan (float ad_theta)
 	// ad_ang_y = ad_theta; //assign theta to the yaw to simplify reasoning
 	ad_ang.y = ad_theta;
 	// makevectors(ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// return v_forward_y / v_forward_x;
 	return G->v_forward.y / G->v_forward.x;
 }
@@ -817,7 +816,7 @@ float ad_mathlib_atan2 (float y, float x)
 	// ad_ang_y = y;
 	ad_ang.y = y;
 	// return vectoyaw(ad_ang);
-	return QBUILTINF(qb::vectoyaw, ad_ang);
+	return bi::vectoyaw (ad_ang);
 }
 
 // ad/ad_mathlib.qc:580

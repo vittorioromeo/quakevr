@@ -19,14 +19,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int cvar = 38;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -39,6 +31,8 @@ constexpr int ad_StartIntermissionCamera = 10436;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -56,7 +50,7 @@ void ad_SetupIntermissionCamera ()
 		return;
 	}
 	// ad_intercam = find (world, classname, "info_intermission");
-	ad_intercam = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56502, "info_intermission"));
+	ad_intercam = bi::find (G->world, fld::classname, QSTRS(56502, "info_intermission")).ofs ();
 	// ad_prevcam = world;
 	ad_prevcam = G->world.ofs ();
 	// if (ad_intercam) {
@@ -83,30 +77,30 @@ void ad_SetupIntermissionCamera ()
 			// ad_camera_ent.count = ad_camera_ent.count + 1;
 			Ent (G->ad_camera_ent).set (&qfields::count, E(G->ad_camera_ent)->count + 1.0f);
 			// ad_intercam = find(ad_intercam, classname, "info_intermission");
-			ad_intercam = QBUILTINI(qb::find, ad_intercam, fld::classname, QSTR(56502, "info_intermission"));
+			ad_intercam = bi::find (Ent (ad_intercam), fld::classname, QSTRS(56502, "info_intermission")).ofs ();
 		}
 		// }
 		// ad_prevcam.owner = ad_camera_ent;
 		Ent (ad_prevcam).set (&qfields::owner, G->ad_camera_ent);
 		// dprint("\b[CAMERA]\b Intermissions found (");
-		QBUILTIN(qb::dprint, QSTR(67915, "........ Intermissions found ("));
+		bi::dprint (QSTRS(67915, "........ Intermissions found ("));
 		// dprint(ftos(ad_camera_ent.count)); dprint(")\n");
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->ad_camera_ent)->count));
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (bi::ftos (E(G->ad_camera_ent)->count));
+		bi::dprint (QSTRS(62831, ")\n"));
 		// };
 		return;
 	}
 	// dprint("\b[CAMERA]\b Intermissions missing!\n");
-	QBUILTIN(qb::dprint, QSTR(67916, "........ Intermissions missing!\n"));
+	bi::dprint (QSTRS(67916, "........ Intermissions missing!\n"));
 	// if (deathmatch) ad_intercam = find (world, classname, "info_player_deathmatch");
 	if (G->deathmatch != 0.0f)
 	{
-		ad_intercam = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56544, "info_player_deathmatch"));
+		ad_intercam = bi::find (G->world, fld::classname, QSTRS(56544, "info_player_deathmatch")).ofs ();
 		// else ad_intercam = find (world, classname, "info_player_start");
 	}
 	else
 	{
-		ad_intercam = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56503, "info_player_start"));
+		ad_intercam = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
 		// if (!ad_intercam) ad_intercam = ad_client_ent;
 	}
 	if (!ad_intercam)
@@ -114,19 +108,19 @@ void ad_SetupIntermissionCamera ()
 		ad_intercam = G->ad_client_ent.ofs ();
 	}
 	// ad_camera_ent = spawn();
-	G->ad_camera_ent = Ent (QBUILTINI(qb::spawn));
+	G->ad_camera_ent = Ent (bi::spawn ().ofs ());
 	// ad_camera_ent.ad_classtype = ad_CT_CAMERA;
 	Ent (G->ad_camera_ent).set (&qfields::ad_classtype, G->ad_SPEED_ROCSTEERDIS);
 	// setsize (ad_camera_ent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->ad_camera_ent, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->ad_camera_ent, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_camera_ent.movetype = ad_MOVETYPE_NONE;
 	Ent (G->ad_camera_ent).set (&qfields::movetype, 0.0f);
 	// ad_camera_ent.solid = ad_SOLID_NOT;
 	Ent (G->ad_camera_ent).set (&qfields::solid, 0.0f);
 	// setorigin(ad_camera_ent, ad_intercam.origin);
-	QBUILTIN(qb::setorigin, G->ad_camera_ent, E(ad_intercam)->origin);
+	bi::setorigin (G->ad_camera_ent, E(ad_intercam)->origin);
 	// setmodel(ad_camera_ent, ad_MODEL_EMPTY);
-	QBUILTIN(qb::setmodel, G->ad_camera_ent, G->ad_MODEL_EMPTY);
+	bi::setmodel (G->ad_camera_ent, Str (G->ad_MODEL_EMPTY));
 	// ad_camera_ent.mangle = ad_intercam.angles;
 	Ent (G->ad_camera_ent).set (&qfields::mangle, E(ad_intercam)->angles);
 	// ad_camera_ent.count = 1;
@@ -165,7 +159,7 @@ void ad_FinishIntermissionCamera ()
 			// WriteByte (ad_MSG_ALL, 3);
 			qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
 			// if (!cvar("registered")) {
-			t0 = QBUILTINF(qb::cvar, QSTR(51097, "registered"));
+			t0 = bi::cvar (QSTRS(51097, "registered"));
 			if (!QI(t0))
 			{
 				// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
@@ -239,7 +233,7 @@ void ad_FinishIntermissionCamera ()
 	if (G->ad_intermission_running == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// if (!cvar("registered")) {
-		t0 = QBUILTINF(qb::cvar, QSTR(51097, "registered"));
+		t0 = bi::cvar (QSTRS(51097, "registered"));
 		if (!QI(t0))
 		{
 			// WriteByte (ad_MSG_ALL, ad_SVC_SELLSCREEN);
@@ -288,7 +282,7 @@ void ad_NextIntermissionCamera ()
 	// self.view_ofs = '0 0 0';
 	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(self, self.goalentity.origin);
-	QBUILTIN(qb::setorigin, G->self, E(self->goalentity)->origin);
+	bi::setorigin (G->self, E(self->goalentity)->origin);
 	// self.angles = self.v_angle = self.goalentity.mangle;
 	v0 = E(self->goalentity)->mangle;
 	self.set (&qfields::v_angle, v0);
@@ -301,7 +295,7 @@ void ad_NextIntermissionCamera ()
 		// self.solid = ad_SOLID_TRIGGER;
 		self.set (&qfields::solid, G->TRUE_);
 		// setsize(self, ad_VEC_HULLE_MIN, ad_VEC_HULLE_MAX);
-		QBUILTIN(qb::setsize, G->self, G->ad_VEC_HULLE_MIN, G->ad_VEC_HULLE_MAX);
+		bi::setsize (G->self, G->ad_VEC_HULLE_MIN, G->ad_VEC_HULLE_MAX);
 		// else {
 		// self.solid = ad_SOLID_NOT;
 	}
@@ -309,7 +303,7 @@ void ad_NextIntermissionCamera ()
 	{
 		self.set (&qfields::solid, 0.0f);
 		// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// if (self.goalentity.target != "") {
 	}
 	if (QI(QCPP_SNE(E(self->goalentity)->target, QSTR(53425, ""))))
@@ -444,9 +438,9 @@ void ad_StartIntermissionCamera ()
 		// self.takedamage = ad_DAMAGE_NO;  // no more damage
 		game::self ().set (&qfields::takedamage, 0.0f);
 		// setmodel(self, ad_MODEL_EMPTY);  // Hide player model
-		QBUILTIN(qb::setmodel, G->self, G->ad_MODEL_EMPTY);
+		bi::setmodel (G->self, Str (G->ad_MODEL_EMPTY));
 		// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.weaponmodel = ad_string_null;  // No vmodel updates
 		game::self ().set (&qfields::weaponmodel, G->ad_string_null);
 		// self.frame = self.weaponframe = 0; // reset all frames

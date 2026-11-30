@@ -17,9 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int nextent = 41;
-constexpr int remove = 14;
-constexpr int coredump = 25;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +34,7 @@ constexpr int cu_ImpulseCommands = 22143;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -111,7 +109,7 @@ void cu_Cheat_Genocide ()
 	float t0;
 	int cu_t;
 	// cu_t = nextent(world);
-	cu_t = QBUILTINI(qb::nextent, G->world);
+	cu_t = bi::nextent (G->world).ofs ();
 	// while(cu_t != world)
 	for (;;)
 	{
@@ -130,11 +128,11 @@ void cu_Cheat_Genocide ()
 			Ent (cu_t).set (&qfields::spawnflags, 0.0f);
 		}
 		// cu_t = nextent(cu_t);
-		cu_t = QBUILTINI(qb::nextent, cu_t);
+		cu_t = bi::nextent (Ent (cu_t)).ofs ();
 	}
 	// }
 	// cu_t = nextent(world);
-	cu_t = QBUILTINI(qb::nextent, G->world);
+	cu_t = bi::nextent (G->world).ofs ();
 	// while(cu_t != world)
 	for (;;)
 	{
@@ -157,7 +155,7 @@ void cu_Cheat_Genocide ()
 			if (t0 || t1)
 			{
 				// remove(cu_t);
-				QBUILTIN(qb::remove, cu_t);
+				bi::remove (Ent (cu_t));
 				// else
 				// cu_T_Damage(cu_t, self, self, cu_t.health, cu_DMGTYPE_SCRIPT);  // waurgh
 			}
@@ -167,7 +165,7 @@ void cu_Cheat_Genocide ()
 				// cu_t = nextent(cu_t);
 			}
 		}
-		cu_t = QBUILTINI(qb::nextent, cu_t);
+		cu_t = bi::nextent (Ent (cu_t)).ofs ();
 	}
 	// }
 	// }
@@ -458,7 +456,7 @@ s795020:
 			// coredump();
 s795022:
 			frame.loop ();
-			QBUILTIN(qb::coredump);
+			bi::coredump ();
 			// break;
 			goto s795128;
 			// sound(self, cu_CHAN_VOICE, "player/tornoff2.wav", 1, cu_ATTN_STATIC);

@@ -26,11 +26,6 @@ constexpr int avelocity_z = 24;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +40,8 @@ constexpr int func_rubble3 = 7090;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -90,13 +87,13 @@ void hipThrowRubble (int rubblename)
 	const Ent self = game::self ();
 	int newent, t0, t1;
 	// newent = spawn();
-	newent = QBUILTINI(qb::spawn);
+	newent = bi::spawn ().ofs ();
 	// newent.origin = self.origin;
 	Ent (newent).set (&qfields::origin, self->origin);
 	// setmodel(newent, rubblename);
-	QBUILTIN(qb::setmodel, newent, rubblename);
+	bi::setmodel (Ent (newent), Str (rubblename));
 	// setsize(newent, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, newent, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (newent), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// newent.velocity_x = 70 * crandom();
 	t0 = QI(70.0f * qc::crandom());
 	QSETF(newent, fld::velocity_x, 376808, QF(t0));
@@ -198,13 +195,13 @@ void func_rubble ()
 	const FnFrame frame (fnum::func_rubble);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62092, "progs/rubble1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(62092, "progs/rubble1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))))));
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62093, "progs/rubble2.mdl"), QSTR(53713, "progs/vr_rock2.mdl"))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(62093, "progs/rubble2.mdl"), QSTR(53713, "progs/vr_rock2.mdl"))))));
 	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62094, "progs/rubble3.mdl"), QSTR(53714, "progs/vr_rock3.mdl"))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(62094, "progs/rubble3.mdl"), QSTR(53714, "progs/vr_rock3.mdl"))))));
 	// precache_sound("zombie/z_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// self.classname = "rubble";
 	self.set (&qfields::classname, game::Str (QSTR(62283, "rubble")));
 	// self.cnt = 0;
@@ -231,9 +228,9 @@ void func_rubble1 ()
 	const FnFrame frame (fnum::func_rubble1);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62092, "progs/rubble1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(62092, "progs/rubble1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))))));
 	// precache_sound("zombie/z_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// self.classname = "rubble1";
 	self.set (&qfields::classname, game::Str (QSTR(62284, "rubble1")));
 	// self.cnt = 1;
@@ -260,9 +257,9 @@ void func_rubble2 ()
 	const FnFrame frame (fnum::func_rubble2);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62094, "progs/rubble3.mdl"), QSTR(53714, "progs/vr_rock3.mdl"))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(62094, "progs/rubble3.mdl"), QSTR(53714, "progs/vr_rock3.mdl"))))));
 	// precache_sound("zombie/z_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// self.classname = "rubble2";
 	self.set (&qfields::classname, game::Str (QSTR(62285, "rubble2")));
 	// self.cnt = 2;
@@ -289,9 +286,9 @@ void func_rubble3 ()
 	const FnFrame frame (fnum::func_rubble3);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62093, "progs/rubble2.mdl"), QSTR(53713, "progs/vr_rock2.mdl"))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(62093, "progs/rubble2.mdl"), QSTR(53713, "progs/vr_rock2.mdl"))))));
 	// precache_sound("zombie/z_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// self.classname = "rubble3";
 	self.set (&qfields::classname, game::Str (QSTR(62286, "rubble3")));
 	// self.cnt = 3;

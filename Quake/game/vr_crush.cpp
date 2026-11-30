@@ -17,10 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int isragdoll = 149;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int ragdolllimbs = 184;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -28,6 +24,8 @@ namespace fnum
 constexpr int VR_Crush_Ragdoll = 3448;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -49,7 +47,7 @@ void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 
 	{
 		t1 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
 	}
-	if ((t0 || t1) || !QBUILTINF(qb::isragdoll, m))
+	if ((t0 || t1) || !bi::isragdoll (Ent (m)))
 	{
 		// return;
 		return;
@@ -65,7 +63,7 @@ void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		if (live != 0.0f)
 		{
 			// dprint(sprintf("crush: %s crushed whole by %s (alive): gibbed\n", m.classname, mover.classname));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57872, "crush: %s crushed whole by %s (alive): gibbed\n"), E(m)->classname.bits (), E(mover)->classname.bits ()));
+			bi::dprint (bi::sprintf (QSTRS(57872, "crush: %s crushed whole by %s (alive): gibbed\n"), E(m)->classname.bits (), E(mover)->classname.bits ()));
 			// vr_crush_gibs++;
 			G->vr_crush_gibs = G->vr_crush_gibs + 1.0f;
 			// T_Damage(m, mover, mover, max(0, m.health) + VR_CRUSH_GIB_DAMAGE);
@@ -78,12 +76,12 @@ void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		if ((!qbi::cvar_hget(G->cvarh_vr_corpse_gib) || qc::VR_Corpse_NoGib(1.0f)) || !qc::VR_Corpse_Parts(m))
 		{
 			// dprint(sprintf("crush: %s crushed whole by %s, but corpses don't gib here\n", m.classname, mover.classname));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57873, "crush: %s crushed whole by %s, but corpses don't gib here\n"), E(m)->classname.bits (), E(mover)->classname.bits ()));
+			bi::dprint (bi::sprintf (QSTRS(57873, "crush: %s crushed whole by %s, but corpses don't gib here\n"), E(m)->classname.bits (), E(mover)->classname.bits ()));
 			// return;
 			return;
 		}
 		// dprint(sprintf("crush: %s crushed whole by %s: gibbed\n", m.classname, mover.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57874, "crush: %s crushed whole by %s: gibbed\n"), E(m)->classname.bits (), E(mover)->classname.bits ()));
+		bi::dprint (bi::sprintf (QSTRS(57874, "crush: %s crushed whole by %s: gibbed\n"), E(m)->classname.bits (), E(mover)->classname.bits ()));
 		// vr_crush_gibs++;
 		G->vr_crush_gibs = G->vr_crush_gibs + 1.0f;
 		// VR_Corpse_Gib(m, mover, mover, VR_CRUSH_GIB_DAMAGE);
@@ -92,7 +90,7 @@ void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		return;
 	}
 	// if(xJoint == ragdolllimbs(m, 3))
-	t0 = xJoint == QBUILTINF(qb::ragdolllimbs, m, 3.0f);
+	t0 = xJoint == bi::ragdolllimbs (Ent (m), 3.0f);
 	if (QI(t0))
 	{
 		// if(!VR_Decap_Allowed(m))
@@ -143,7 +141,7 @@ void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		return;
 	}
 	// float before = ragdolllimbs(m, 2);
-	before = QBUILTINF(qb::ragdolllimbs, m, 2.0f);
+	before = bi::ragdolllimbs (Ent (m), 2.0f);
 	// if(live)
 	if (live != 0.0f)
 	{
@@ -162,7 +160,7 @@ void VR_Crush_Ragdoll (int m, int mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		qc::VR_Limb_Cut(m, mover, vel, G->IID_HORN_OF_CONJURING_, xJoint, G->cVR_OffHand);
 		// if(ragdolllimbs(m, 2) != before)
 	}
-	t0 = QBUILTINF(qb::ragdolllimbs, m, 2.0f) != before;
+	t0 = bi::ragdolllimbs (Ent (m), 2.0f) != before;
 	if (QI(t0))
 	{
 		// vr_crush_cuts++;

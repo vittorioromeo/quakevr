@@ -20,16 +20,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int vectoangles = 44;
-constexpr int walkmove = 29;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -128,6 +118,7 @@ constexpr int cu_monster_demon1 = 23018;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -934,7 +925,7 @@ void cu_Demon_JumpTouchGround ()
 	// self.touch = cu_SUB_Null;
 	self.set (&qfields::touch, G->cu_SUB_Null);
 	// if (checkbottom(self))  // safely on ground
-	t0 = QBUILTINF(qb::checkbottom, G->self) != 0.0f;
+	t0 = bi::checkbottom (G->self) != 0.0f;
 	if (QI(t0))
 	{
 		// if (time < self.cu_attack_finished)
@@ -1017,7 +1008,7 @@ void cu_Demon_Jump ()
 		self.set (&qfields::speed, G->ad_CG_OGRE);
 	}
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// cu_leap = cu_SinCos(self.height);
 	cu_leap = qc::cu_SinCos(self->height);
 	// self.velocity = v_forward * cu_leap_y;
@@ -1058,7 +1049,7 @@ float cu_Demon_JumpSweep (glm::vec3 cu_attack, float cu_ang)
 	// cu_dir *= cu_sweepdist;
 	cu_dir = cu_dir * cu_sweepdist;
 	// traceline(self.origin, self.origin+cu_dir, cu_TRUE, self);
-	QBUILTIN(qb::traceline, self->origin, self->origin + cu_dir, G->TRUE_, G->self);
+	bi::traceline (self->origin, self->origin + cu_dir, G->TRUE_, G->self);
 	// if (trace_fraction < 1)
 	if (G->trace_fraction < 1.0f)
 	{
@@ -1089,7 +1080,7 @@ float cu_Demon_JumpSweep (glm::vec3 cu_attack, float cu_ang)
 				QSETV(OFS_RETURN, qc::cu_Vector(x, y, z));
 				cu_corner = cu_wmins + qc::cu_vec_scale(cu_hullsize, QV(OFS_RETURN));
 				// traceline(cu_corner, cu_corner+cu_dir, cu_TRUE, self);
-				QBUILTIN(qb::traceline, cu_corner, cu_corner + cu_dir, G->TRUE_, G->self);
+				bi::traceline (cu_corner, cu_corner + cu_dir, G->TRUE_, G->self);
 				// if (trace_fraction < 1 || trace_startsolid || trace_allsolid )
 				if (((G->trace_fraction < 1.0f) || G->trace_startsolid) || G->trace_allsolid)
 				{
@@ -1245,7 +1236,7 @@ float cu_CheckDemonJump ()
 			return 0.0f;
 		}
 		// traceline(cu_tgt,cu_tgt-'0 0 96',cu_TRUE,self.enemy);
-		QBUILTIN(qb::traceline, cu_tgt, cu_tgt - glm::vec3(0.0f, 0.0f, 96.0f), G->TRUE_, self->enemy.bits ());
+		bi::traceline (cu_tgt, cu_tgt - glm::vec3(0.0f, 0.0f, 96.0f), G->TRUE_, self->enemy);
 		// if (trace_fraction == 1.0) return cu_FALSE;
 		if (G->trace_fraction == 1.0f)
 		{
@@ -1271,7 +1262,7 @@ float cu_CheckDemonJump ()
 		cu_tgt.z = cu_tgt.z + E(self->enemy)->maxs.z;
 	}
 	// traceline(cu_org,cu_tgt,cu_TRUE,self);
-	QBUILTIN(qb::traceline, cu_org, cu_tgt, G->TRUE_, G->self);
+	bi::traceline (cu_org, cu_tgt, G->TRUE_, G->self);
 	// if (trace_fraction != 1.0){//bprint("not clear\n");
 	if (G->trace_fraction != 1.0f)
 	{
@@ -1287,7 +1278,7 @@ float cu_CheckDemonJump ()
 	// cu_dir = normalize(cu_tgt - cu_org);
 	cu_dir = qbi::normalize(cu_tgt - cu_org);
 	// angles = vectoangles(cu_dir);
-	angles = QBUILTINV(qb::vectoangles, cu_dir);
+	angles = bi::vectoangles (cu_dir);
 	// cu_ang = angles_x;
 	cu_ang = angles.x;
 	// if (cu_ang > 90) cu_ang -= 360;
@@ -1552,7 +1543,7 @@ void cu_Demon_Melee (float cu_side)
 	// cu_ai_face ();
 	qc::cu_ai_face();
 	// walkmove (self.ideal_yaw, 12); // allow a little closing
-	QBUILTIN(qb::walkmove, E(G->self)->ideal_yaw, 12.0f);
+	bi::walkmove (E(G->self)->ideal_yaw, 12.0f);
 	// cu_delta = self.enemy.origin - self.origin;
 	cu_delta = E(E(G->self)->enemy)->origin - E(G->self)->origin;
 	// if (vlen(cu_delta) > 100)
@@ -1577,7 +1568,7 @@ void cu_Demon_Melee (float cu_side)
 	// cu_T_Damage (self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
 	qc::cu_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), cu_ldmg, G->FL_CLIENT_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// cu_SpawnMeatSpray (self.origin + v_forward*16, cu_side * v_right);
 	v0 = E(G->self)->origin + (G->v_forward * 16.0f);
 	qc::cu_SpawnMeatSpray(v0, cu_side * G->v_right);
@@ -1639,9 +1630,9 @@ void cu_monster_demon_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/demon.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55468, "progs/demon.mdl"));
+	bi::setmodel (G->self, QSTRS(55468, "progs/demon.mdl"));
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
 	// self.health = 300;
 	game::self ().set (&qfields::health, 300.0f);
 	// self.yaw_speed = 30;
@@ -1722,32 +1713,32 @@ void cu_monster_demon1 ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model ("progs/demon.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55468, "progs/demon.mdl"));
+	bi::precache_model (QSTRS(55468, "progs/demon.mdl"));
 	// precache_model ("progs/h_demon.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53708, "progs/h_demon.mdl"));
+	bi::precache_model (QSTRS(53708, "progs/h_demon.mdl"));
 	// precache_sound ("demon/ddeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55572, "demon/ddeath.wav"));
+	bi::precache_sound (QSTRS(55572, "demon/ddeath.wav"));
 	// precache_sound ("demon/dhit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55573, "demon/dhit2.wav"));
+	bi::precache_sound (QSTRS(55573, "demon/dhit2.wav"));
 	// precache_sound ("demon/djump.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55574, "demon/djump.wav"));
+	bi::precache_sound (QSTRS(55574, "demon/djump.wav"));
 	// precache_sound ("demon/dpain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55575, "demon/dpain1.wav"));
+	bi::precache_sound (QSTRS(55575, "demon/dpain1.wav"));
 	// precache_sound ("demon/idle1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55576, "demon/idle1.wav"));
+	bi::precache_sound (QSTRS(55576, "demon/idle1.wav"));
 	// precache_sound ("demon/sight2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53632, "demon/sight2.wav"));
+	bi::precache_sound (QSTRS(53632, "demon/sight2.wav"));
 	// precache_sound ("misc/null.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+	bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	// self.health = 300;
 	game::self ().set (&qfields::health, 300.0f);
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_demon_spawner ) ) return;
 	t0 = qc::cu_monster_spawnsetup(G->cu_monster_demon_spawner.num ()) != 0.0f;
 	if (QI(t0))

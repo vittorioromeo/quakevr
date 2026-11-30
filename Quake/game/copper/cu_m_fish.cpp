@@ -19,15 +19,6 @@ constexpr int cu_customflags = 4335;
 } // namespace fld
 namespace qb
 {
-constexpr int particle = 42;
-constexpr int remove = 14;
-constexpr int pointcontents = 36;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int precache_model2 = 51;
-constexpr int precache_model = 19;
-constexpr int precache_sound2 = 52;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -148,6 +139,7 @@ constexpr int cu_monster_fish = 24229;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -1464,21 +1456,21 @@ void cu_fish_gib ()
 	// cu_org = self.origin - '0 0 8';
 	cu_org = self->origin - glm::vec3(0.0f, 0.0f, 8.0f);
 	// particle(cu_org + '-12 12 12', '-24 24 24', 73, 24);
-	QBUILTIN(qb::particle, cu_org + glm::vec3(-12.0f, 12.0f, 12.0f), glm::vec3(-24.0f, 24.0f, 24.0f), 73.0f, 24.0f);
+	bi::particle (cu_org + glm::vec3(-12.0f, 12.0f, 12.0f), glm::vec3(-24.0f, 24.0f, 24.0f), 73.0f, 24.0f);
 	// particle(cu_org + '12 12 12',  '24 24 24', 73, 24);
-	QBUILTIN(qb::particle, cu_org + glm::vec3(12.0f, 12.0f, 12.0f), glm::vec3(24.0f, 24.0f, 24.0f), 73.0f, 24.0f);
+	bi::particle (cu_org + glm::vec3(12.0f, 12.0f, 12.0f), glm::vec3(24.0f, 24.0f, 24.0f), 73.0f, 24.0f);
 	// particle(cu_org + '-12 -12 12', '-24 -24 24', 73, 24);
-	QBUILTIN(qb::particle, cu_org + glm::vec3(-12.0f, -12.0f, 12.0f), glm::vec3(-24.0f, -24.0f, 24.0f), 73.0f, 24.0f);
+	bi::particle (cu_org + glm::vec3(-12.0f, -12.0f, 12.0f), glm::vec3(-24.0f, -24.0f, 24.0f), 73.0f, 24.0f);
 	// particle(cu_org + '12 -12 12', '24 -24 24', 73, 24);
-	QBUILTIN(qb::particle, cu_org + glm::vec3(12.0f, -12.0f, 12.0f), glm::vec3(24.0f, -24.0f, 24.0f), 73.0f, 24.0f);
+	bi::particle (cu_org + glm::vec3(12.0f, -12.0f, 12.0f), glm::vec3(24.0f, -24.0f, 24.0f), 73.0f, 24.0f);
 	// particle(cu_org + '-12 12 -12', '-24 24 -24', 73, 24);
-	QBUILTIN(qb::particle, cu_org + glm::vec3(-12.0f, 12.0f, -12.0f), glm::vec3(-24.0f, 24.0f, -24.0f), 73.0f, 24.0f);
+	bi::particle (cu_org + glm::vec3(-12.0f, 12.0f, -12.0f), glm::vec3(-24.0f, 24.0f, -24.0f), 73.0f, 24.0f);
 	// particle(cu_org + '12 12 -12', '24 24 -24', 73, 24);
-	QBUILTIN(qb::particle, cu_org + glm::vec3(12.0f, 12.0f, -12.0f), glm::vec3(24.0f, 24.0f, -24.0f), 73.0f, 24.0f);
+	bi::particle (cu_org + glm::vec3(12.0f, 12.0f, -12.0f), glm::vec3(24.0f, 24.0f, -24.0f), 73.0f, 24.0f);
 	// particle(cu_org + '-12 -12 -12', '-24 -24 -24', 73, 24);
-	QBUILTIN(qb::particle, cu_org + glm::vec3(-12.0f, -12.0f, -12.0f), glm::vec3(-24.0f, -24.0f, -24.0f), 73.0f, 24.0f);
+	bi::particle (cu_org + glm::vec3(-12.0f, -12.0f, -12.0f), glm::vec3(-24.0f, -24.0f, -24.0f), 73.0f, 24.0f);
 	// particle(cu_org + '12 -12 -12', '24 -24 -24', 73, 24);
-	QBUILTIN(qb::particle, cu_org + glm::vec3(12.0f, -12.0f, -12.0f), glm::vec3(24.0f, -24.0f, -24.0f), 73.0f, 24.0f);
+	bi::particle (cu_org + glm::vec3(12.0f, -12.0f, -12.0f), glm::vec3(24.0f, -24.0f, -24.0f), 73.0f, 24.0f);
 	// sound (self, cu_CHAN_VOICE, "player/tornoff2.wav", 1, cu_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55763, "player/tornoff2.wav"), 1.0f, G->TRUE_);
 	// cu_fish_throwgib();
@@ -1488,7 +1480,7 @@ void cu_fish_gib ()
 	// cu_fish_throwgib();
 	qc::cu_fish_throwgib();
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// }
 }
 
@@ -1538,7 +1530,7 @@ float cu_fish_check_attack ()
 		return 0.0f;
 	}
 	// if (pointcontents(self.origin) == cu_CONTENT_EMPTY) // airfish
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
+	bi::pointcontents (E(G->self)->origin);
 	if (F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		// if (self.enemy.waterlevel >= cu_WL_EYES) return cu_FALSE; // enemy is in a liquid and i'm not
@@ -1583,9 +1575,9 @@ void cu_monster_fish_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/fish.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55471, "progs/fish.mdl"));
+	bi::setmodel (G->self, QSTRS(55471, "progs/fish.mdl"));
 	// setsize (self, '-16 -16 -16', '16 16 16');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// self.health = 35;
 	game::self ().set (&qfields::health, 35.0f);
 	// self.cu_customflags |= cu_CFL_MELEEONLY;
@@ -1679,26 +1671,26 @@ void cu_monster_fish ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model2 ("progs/fish.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55471, "progs/fish.mdl"));
+	bi::precache_model2 (QSTRS(55471, "progs/fish.mdl"));
 	// precache_model ("progs/zom_gib.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55616, "progs/zom_gib.mdl"));
+	bi::precache_model (QSTRS(55616, "progs/zom_gib.mdl"));
 	// precache_sound2 ("fish/death.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(61967, "fish/death.wav"));
+	bi::precache_sound2 (QSTRS(61967, "fish/death.wav"));
 	// precache_sound2 ("fish/bite.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(61966, "fish/bite.wav"));
+	bi::precache_sound2 (QSTRS(61966, "fish/bite.wav"));
 	// precache_sound2 ("fish/idle.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(61965, "fish/idle.wav"));
+	bi::precache_sound2 (QSTRS(61965, "fish/idle.wav"));
 	// self.health = 35;
 	game::self ().set (&qfields::health, 35.0f);
 	// setsize (self, '-16 -16 -16', '16 16 16');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// setorigin(self,self.origin - '0 0 8');
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 8.0f));
+	bi::setorigin (G->self, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 8.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_fish_spawner ) ) return;
 	t0 = qc::cu_monster_spawnsetup(G->cu_monster_fish_spawner.num ()) != 0.0f;
 	if (QI(t0))

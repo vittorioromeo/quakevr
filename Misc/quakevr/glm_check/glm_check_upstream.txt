@@ -51,6 +51,14 @@ vec2                         d66fe5f7fca6c93a
 vec2_normalize_minmax        844bcaf58eceac74
 vec4                         755afa958a0e894d
 vec4_normalize_minmax        dc56e8701e8d9f2e
+vec_negate                   4490819f1d503011
+vec3_negate_zero             a6772a521ad3cd6e
+vec3_compound                711f312110d954b5
+vec4_compound                9bbfe418daae8e7b
+vec4_mul_mat4                2e3c621fdcf70e7f
+mat4_mul_vec4                f217c0119539fd0d
+mat4_mul_mat4                546a15c5fb55a896
+mat4_scalar                  5214f24981bb8c68
 dvec3_arith                  a473e3d2c9967367
 dvec3_geom                   dca3125256f6de76
 dvec3_cross_normalize        de0bb5c723665f6f

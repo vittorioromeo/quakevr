@@ -21,16 +21,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int particle = 42;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int droptofloor = 30;
-constexpr int vtos = 24;
-constexpr int remove = 14;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int spawn = 13;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -64,6 +54,8 @@ constexpr int cu_trigger_inventory = 21981;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -139,13 +131,13 @@ void cu_ItemPiff ()
 		cu_org.z = cu_org.z + 20.0f;
 	}
 	// particle(cu_org, '8 8 0', 8, 16);
-	QBUILTIN(qb::particle, cu_org, glm::vec3(8.0f, 8.0f, 0.0f), 8.0f, 16.0f);
+	bi::particle (cu_org, glm::vec3(8.0f, 8.0f, 0.0f), 8.0f, 16.0f);
 	// particle(cu_org, '8 -8 0', 8, 16);
-	QBUILTIN(qb::particle, cu_org, glm::vec3(8.0f, -8.0f, 0.0f), 8.0f, 16.0f);
+	bi::particle (cu_org, glm::vec3(8.0f, -8.0f, 0.0f), 8.0f, 16.0f);
 	// particle(cu_org, '-8 8 0', 8, 16);
-	QBUILTIN(qb::particle, cu_org, glm::vec3(-8.0f, 8.0f, 0.0f), 8.0f, 16.0f);
+	bi::particle (cu_org, glm::vec3(-8.0f, 8.0f, 0.0f), 8.0f, 16.0f);
 	// particle(cu_org, '-8 -8 0', 8, 16);
-	QBUILTIN(qb::particle, cu_org, glm::vec3(-8.0f, -8.0f, 0.0f), 8.0f, 16.0f);
+	bi::particle (cu_org, glm::vec3(-8.0f, -8.0f, 0.0f), 8.0f, 16.0f);
 	// sound (self, cu_CHAN_VOICE, "items/itembk2.wav", 1, cu_ATTN_NORM); // play respawn sound
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53877, "items/itembk2.wav"), 1.0f, G->TRUE_);
 	// }
@@ -168,7 +160,7 @@ void cu_ItemSpawn ()
 	// self.solid = cu_SOLID_TRIGGER; // allow it to be touched again
 	self.set (&qfields::solid, G->TRUE_);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// cu_ItemPiff();
 	qc::cu_ItemPiff();
 	// if (self.wait)
@@ -256,7 +248,7 @@ void cu_ItemPrespawn ()
 	// self.model = self.wad;  // restore original model
 	self.set (&qfields::model, self->wad);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.think = cu_ItemPrespawnFlicker;
 	self.set (&qfields::think, G->cu_ItemPrespawnFlicker);
 	// cu_ItemPrespawnFlicker();
@@ -365,9 +357,9 @@ void cu_ItemRotateAndSize ()
 	// cu_offset = '16 16 0';
 	cu_offset = glm::vec3(16.0f, 16.0f, 0.0f);
 	// setorigin(self, self.origin + cu_offset);
-	QBUILTIN(qb::setorigin, G->self, self->origin + cu_offset);
+	bi::setorigin (G->self, self->origin + cu_offset);
 	// setsize(self, self.mins - cu_offset - cu_expand, self.maxs - cu_offset + cu_expand);
-	QBUILTIN(qb::setsize, G->self, (self->mins - cu_offset) - cu_expand, (self->maxs - cu_offset) + cu_expand);
+	bi::setsize (G->self, (self->mins - cu_offset) - cu_expand, (self->maxs - cu_offset) + cu_expand);
 	// }
 }
 
@@ -389,11 +381,11 @@ void cu_ItemDrop ()
 	// cu_oldz = self.origin_z;
 	cu_oldz = self->origin.z;
 	// if (!droptofloor())
-	t0 = QI(QBUILTINF(qb::droptofloor));
+	t0 = QI(bi::droptofloor ());
 	if (!t0)
 	{
 		// cu_dprint4(self.classname," fell out of level at ",vtos(self.origin),"\n");
-		QBUILTIN(qb::vtos, self->origin);
+		bi::vtos (self->origin);
 		qc::cu_dprint4(QI(self->classname.bits ()), QSTR(75720, " fell out of level at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
 		// if (self.classname == "item_sigil" || self.classname == "item_key1" || self.classname == "item_key2")
 		t0 = QI(QCPP_SEQ(self->classname, QSTR(53882, "item_sigil")));
@@ -411,12 +403,12 @@ void cu_ItemDrop ()
 			// self.origin_z = cu_oldz;
 			QSETF(G->self, fld::origin_z, 788435, cu_oldz);
 			// setorigin(self, self.origin); // relink
-			QBUILTIN(qb::setorigin, G->self, self->origin);
+			bi::setorigin (G->self, self->origin);
 			// }
 			return;
 		}
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// }
 }
@@ -530,7 +522,7 @@ void cu_target_drop_do (int cu_tname)
 	// cu_t = find (cu_t, targetname, cu_tname);
 s788518:
 	frame.loop ();
-	cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, cu_tname);
+	cu_t = bi::find (Ent (cu_t), fld::targetname, Str (cu_tname)).ofs ();
 	// if (!cu_t) break;
 	if (!cu_t)
 	{
@@ -1494,7 +1486,7 @@ void cu_trigger_inventory ()
 	int cu_trig;
 	glm::vec3 cu_bb;
 	// dprint("trigger_inventory is deprecated; use an ALL_CLIENTS trigger with a target_items\n");
-	QBUILTIN(qb::dprint, QSTR(75726, "trigger_inventory is deprecated; use an ALL_CLIENTS trigger ..."));
+	bi::dprint (QSTRS(75726, "trigger_inventory is deprecated; use an ALL_CLIENTS trigger ..."));
 	// if(!cu_SUB_ShouldSpawn()) return;
 	t3 = qc::cu_SUB_ShouldSpawn();
 	if (!QI(t3))
@@ -1502,7 +1494,7 @@ void cu_trigger_inventory ()
 		return;
 	}
 	// entity cu_trig = spawn();
-	cu_trig = QBUILTINI(qb::spawn);
+	cu_trig = bi::spawn ().ofs ();
 	// cu_trig.model = self.model;
 	Ent (cu_trig).set (&qfields::model, self->model);
 	// cu_trig.wait = self.wait;
@@ -1518,12 +1510,12 @@ void cu_trigger_inventory ()
 	// vector cu_bb = cu_BoundsCenter(cu_trig);
 	cu_bb = qc::cu_BoundsCenter(cu_trig);
 	// cu_trig.target = ftos(fabs(cu_bb_x+cu_bb_y+cu_bb_z)); // we need a unique-ish targetname ...
-	QBUILTIN(qb::ftos, qbi::fabs((cu_bb.x + cu_bb.y) + cu_bb.z));
+	bi::ftos (qbi::fabs((cu_bb.x + cu_bb.y) + cu_bb.z));
 	Ent (cu_trig).set (&qfields::target, game::Str (I(OFS_RETURN)));
 	// self.targetname = cu_trig.target;
 	self.set (&qfields::targetname, E(cu_trig)->target);
 	// setorigin(self,cu_bb);
-	QBUILTIN(qb::setorigin, G->self, cu_bb);
+	bi::setorigin (G->self, cu_bb);
 	// float cu_inv = !(self.spawnflags & 1);
 	cu_inv = !(float)((int)self->spawnflags & (int)1.0f);
 	// self.spawnflags = cu_not(self.spawnflags, cu_SPAWN_NOTEASY - 1);

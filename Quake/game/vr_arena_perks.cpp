@@ -23,10 +23,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int dprint = 22;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -76,6 +72,7 @@ constexpr int VR_ARK_PlateCost = 20735;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -358,7 +355,7 @@ void ArrayGet_VR_ARK_PERKS (float __indexg)
 			QCPP_RETURNG(g::VR_ARK_PERKS_ + 55); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 56.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 56.0f));
 	QCPP_RETURNG(g::VR_ARK_PERKS_ + 55); return;
 }
 
@@ -416,7 +413,7 @@ void ArraySet_ark_offer_bit (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -463,7 +460,7 @@ void ArrayGet_ark_offer_bit (float __indexg)
 			QCPP_RETURNG(g::ark_offer_bit + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(g::ark_offer_bit + 7); return;
 }
 
@@ -729,7 +726,7 @@ float VR_ARK_Take (float xBit)
 		// VR_ARK_CountTaken(), ARK_POOL_N));
 		t0 = QF(qc::VR_ARK_Name(xBit));
 		F(OFS_RETURN) = qc::VR_ARK_CountTaken();
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72358, "arena_perks: %s taken (%g of %g)\n"), t0, F(OFS_RETURN), G->FL_CLIENT_));
+		bi::dprint (bi::sprintf (QSTRS(72358, "arena_perks: %s taken (%g of %g)\n"), t0, F(OFS_RETURN), G->FL_CLIENT_));
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -852,7 +849,7 @@ void VR_ARK_Resume ()
 	// ark_hold_at = 0;
 	G->ark_hold_at = 0.0f;
 	// ar_mgr.ark_resume_left));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72360, "arena_perks: the arena goes on after %g s held (%g s of its ..."), held, E(G->ar_mgr)->ark_resume_left));
+	bi::dprint (bi::sprintf (QSTRS(72360, "arena_perks: the arena goes on after %g s held (%g s of its ..."), held, E(G->ar_mgr)->ark_resume_left));
 	// }
 }
 
@@ -902,7 +899,7 @@ void VR_ARK_Hold ()
 	// ark_hold_at = time;
 	G->ark_hold_at = G->time;
 	// dprint(sprintf("arena_perks: the arena waits for the choice (%g s of its rest left)\n", ar_mgr.ark_resume_left));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72361, "arena_perks: the arena waits for the choice (%g s of its res..."), E(G->ar_mgr)->ark_resume_left));
+	bi::dprint (bi::sprintf (QSTRS(72361, "arena_perks: the arena waits for the choice (%g s of its res..."), E(G->ar_mgr)->ark_resume_left));
 	// }
 }
 
@@ -918,7 +915,7 @@ void VR_ARK_HoldThink ()
 		// VR_ARENA_PrintAll("ARENA - no perk panel to choose on: the offer is withdrawn\n");
 		qc::VR_ARENA_PrintAll(QSTR(72362, "ARENA - no perk panel to choose on: the offer is withdrawn\n"));
 		// dprint("arena_perks: no panel showed the cards, the offer is withdrawn\n");
-		QBUILTIN(qb::dprint, QSTR(72363, "arena_perks: no panel showed the cards, the offer is withdra..."));
+		bi::dprint (QSTRS(72363, "arena_perks: no panel showed the cards, the offer is withdra..."));
 		// ark_open = 0;
 		G->ark_open = 0.0f;
 	}
@@ -952,7 +949,7 @@ void VR_ARK_Offer (float xWave)
 	if (!t0)
 	{
 		// dprint("arena_perks: a boss wave offers nothing (vr_arena_perks 0)\n");
-		QBUILTIN(qb::dprint, QSTR(72364, "arena_perks: a boss wave offers nothing (vr_arena_perks 0)\n"));
+		bi::dprint (QSTRS(72364, "arena_perks: a boss wave offers nothing (vr_arena_perks 0)\n"));
 		// return;
 		return;
 	}
@@ -964,7 +961,7 @@ void VR_ARK_Offer (float xWave)
 		// VR_ARENA_PrintAll("ARENA - every perk is taken already\n");
 		qc::VR_ARENA_PrintAll(QSTR(72365, "ARENA - every perk is taken already\n"));
 		// dprint("arena_perks: the pool is empty, nothing to offer\n");
-		QBUILTIN(qb::dprint, QSTR(72366, "arena_perks: the pool is empty, nothing to offer\n"));
+		bi::dprint (QSTRS(72366, "arena_perks: the pool is empty, nothing to offer\n"));
 		// return;
 		return;
 	}
@@ -980,7 +977,7 @@ void VR_ARK_Offer (float xWave)
 	qc::VR_ARK_Hold();
 	// dprint(sprintf("arena_perks: wave %g offers %g cards (%g perks left)\n", xWave, ark_offer_n, VR_ARK_CountLeft()));
 	F(OFS_RETURN) = qc::VR_ARK_CountLeft();
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72367, "arena_perks: wave %g offers %g cards (%g perks left)\n"), xWave, G->ark_offer_n, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(72367, "arena_perks: wave %g offers %g cards (%g perks left)\n"), xWave, G->ark_offer_n, F(OFS_RETURN)));
 	// }
 }
 
@@ -1061,7 +1058,7 @@ float VR_ARK_CardsSeen ()
 	// if(ark_open && ark_seen_at <= 0) { dprint(sprintf("arena_perks: the panel shows the %g cards\n", ark_offer_n)); }
 	if (G->ark_open && (G->ark_seen_at <= 0.0f))
 	{
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72370, "arena_perks: the panel shows the %g cards\n"), G->ark_offer_n));
+		bi::dprint (bi::sprintf (QSTRS(72370, "arena_perks: the panel shows the %g cards\n"), G->ark_offer_n));
 	}
 	// ark_seen_at = time;
 	G->ark_seen_at = G->time;
@@ -1097,7 +1094,7 @@ float VR_ARK_CardPick (float i)
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
 	// entity o = VR_Player();
-	o = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	o = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(o)
 	for (;;)
 	{
@@ -1107,17 +1104,17 @@ float VR_ARK_CardPick (float i)
 		if (o == p)
 		{
 			I(OFS_RETURN) = qc::VR_ARK_What(bit);
-			QBUILTIN(qb::sprintf, QSTR(72371, "ARENA - %s taken\n\n%s\n"), name, F(OFS_RETURN));
+			bi::sprintf (QSTRS(72371, "ARENA - %s taken\n\n%s\n"), name, F(OFS_RETURN));
 			qc::VR_ARENA_Show(o, QI(F(OFS_RETURN)), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else { VR_ARENA_Show(o, sprintf("ARENA - %s taken\n", name), AR_SAY); }
 		}
 		else
 		{
-			QBUILTIN(qb::sprintf, QSTR(72372, "ARENA - %s taken\n"), name);
+			bi::sprintf (QSTRS(72372, "ARENA - %s taken\n"), name);
 			qc::VR_ARENA_Show(o, QI(F(OFS_RETURN)), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// o = VR_NextPlayer(o);
 		}
-		o = QBUILTINI(qb::find, o, fld::classname, QSTR(53483, "player"));
+		o = bi::find (Ent (o), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// if(p != world) { stuffcmd(p, "bf\n"); } // (the same little haptic the shipped pickups give)
@@ -1128,7 +1125,7 @@ float VR_ARK_CardPick (float i)
 	// dprint(sprintf("arena_perks: %s chosen (card %g of %g, %g perks)\n", name, i + 1, ark_offer_n, VR_ARK_CountTaken()));
 	t0 = i + 1.0f;
 	F(OFS_RETURN) = qc::VR_ARK_CountTaken();
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72373, "arena_perks: %s chosen (card %g of %g, %g perks)\n"), name, t0, G->ark_offer_n, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(72373, "arena_perks: %s chosen (card %g of %g, %g perks)\n"), name, t0, G->ark_offer_n, F(OFS_RETURN)));
 	// return 1;
 	return 1.0f;
 }
@@ -1143,7 +1140,7 @@ void VR_ARK_DebugOffer ()
 	t0 = qc::VR_ARK_Running();
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(72374, "arena_perks: no Survival Arena run here (not an arena map)\n"));
+		bi::dprint (QSTRS(72374, "arena_perks: no Survival Arena run here (not an arena map)\n"));
 		return;
 	}
 	// if(!VR_ARENA_Between())
@@ -1226,7 +1223,7 @@ void VR_ARK_SecondWind ()
 	float top, was, t0;
 	int p;
 	// for(p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1263,11 +1260,11 @@ void VR_ARK_SecondWind ()
 					Ent (p).set (&qfields::health, top);
 				}
 				// dprint(sprintf("arena_perks: Second Wind: %s's health tops at %g\n", p.classname, top));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72377, "arena_perks: Second Wind: %s's health tops at %g\n"), E(p)->classname.bits (), top));
+				bi::dprint (bi::sprintf (QSTRS(72377, "arena_perks: Second Wind: %s's health tops at %g\n"), E(p)->classname.bits (), top));
 			}
 			// }
 		}
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 }
@@ -1368,7 +1365,7 @@ void VR_ARK_WaveDone (float xWave)
 		// float living = 0;
 		living = 0.0f;
 		// for(p = VR_Player(); p; p = VR_NextPlayer(p))
-		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -1389,12 +1386,12 @@ void VR_ARK_WaveDone (float xWave)
 				living = living + 1.0f;
 				// }
 			}
-			p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+			p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 		}
 		// VR_ARENA_PrintAll(sprintf("ARENA - Quartermaster: %g rounds back (%g armed)\n", gave, living));
-		qc::VR_ARENA_PrintAll(QI(QBUILTINF(qb::sprintf, QSTR(72378, "ARENA - Quartermaster: %g rounds back (%g armed)\n"), gave, living)));
+		qc::VR_ARENA_PrintAll(QI(bi::sprintf (QSTRS(72378, "ARENA - Quartermaster: %g rounds back (%g armed)\n"), gave, living).bits ()));
 		// dprint(sprintf("arena_perks: Quartermaster: wave %g gave %g rounds to %g players\n", xWave, gave, living));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72379, "arena_perks: Quartermaster: wave %g gave %g rounds to %g pla..."), xWave, gave, living));
+		bi::dprint (bi::sprintf (QSTRS(72379, "arena_perks: Quartermaster: wave %g gave %g rounds to %g pla..."), xWave, gave, living));
 	}
 	// if(VR_ARENA_IsBossWave(xWave)) { VR_ARK_Offer(xWave); }
 	t0 = qc::VR_ARENA_IsBossWave(xWave) != 0.0f;
@@ -1437,7 +1434,7 @@ void VR_ARK_Kill (int e, int by)
 		// VR_ARK_GiveQuad(by, ARK_QUAD_SECS);
 		qc::VR_ARK_GiveQuad(by, G->VR_ATT_DAGGER_);
 		// dprint(sprintf("arena_perks: Quad Strike: %g s of quad for a hand kill of %s\n", ARK_QUAD_SECS, e.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72380, "arena_perks: Quad Strike: %g s of quad for a hand kill of %s..."), G->VR_ATT_DAGGER_, E(e)->classname.bits ()));
+		bi::dprint (bi::sprintf (QSTRS(72380, "arena_perks: Quad Strike: %g s of quad for a hand kill of %s..."), G->VR_ATT_DAGGER_, E(e)->classname.bits ()));
 	}
 	// if(((bits & ARK_FEED) != 0) && (time >= ar_mgr.ark_feed_at))
 	if ((float)((int)bits & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f && G->time >= E(G->ar_mgr)->ark_feed_at)
@@ -1449,7 +1446,7 @@ void VR_ARK_Kill (int e, int by)
 		// VR_ARK_Heal(by, ARK_FEED_HP);
 		qc::VR_ARK_Heal(by, G->AID_LAVA_NAILS_);
 		// dprint(sprintf("arena_perks: Feeder: %g back for %s (%g health)\n", by.health - before, e.classname, by.health));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72381, "arena_perks: Feeder: %g back for %s (%g health)\n"), E(by)->health - before, E(e)->classname.bits (), E(by)->health));
+		bi::dprint (bi::sprintf (QSTRS(72381, "arena_perks: Feeder: %g back for %s (%g health)\n"), E(by)->health - before, E(e)->classname.bits (), E(by)->health));
 	}
 	// }
 }
@@ -1481,7 +1478,7 @@ void VR_ARK_Decap (int e, int by, float)
 	// VR_ARK_Heal(by, ARK_SNAP_HP);
 	qc::VR_ARK_Heal(by, G->VR_MELEE_JUMP_);
 	// dprint(sprintf("arena_perks: Neck Snapper: %g back for %s (%g health)\n", by.health - before, e.classname, by.health));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72382, "arena_perks: Neck Snapper: %g back for %s (%g health)\n"), E(by)->health - before, E(e)->classname.bits (), E(by)->health));
+	bi::dprint (bi::sprintf (QSTRS(72382, "arena_perks: Neck Snapper: %g back for %s (%g health)\n"), E(by)->health - before, E(e)->classname.bits (), E(by)->health));
 	// }
 }
 
@@ -1510,7 +1507,7 @@ void VR_ARK_ArmorBonus (int p, float xValue)
 	// p.armorvalue = xValue + ARK_IRON_ARM;
 	Ent (p).set (&qfields::armorvalue, xValue + G->IID_ROCKETS_);
 	// dprint(sprintf("arena_perks: Iron Skin: armour worth %g, not %g\n", p.armorvalue, xValue));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72383, "arena_perks: Iron Skin: armour worth %g, not %g\n"), E(p)->armorvalue, xValue));
+	bi::dprint (bi::sprintf (QSTRS(72383, "arena_perks: Iron Skin: armour worth %g, not %g\n"), E(p)->armorvalue, xValue));
 	// }
 }
 

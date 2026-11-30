@@ -1,0 +1,561 @@
+// vr_dlss.cpp -- NVIDIA DLSS in flat-screen play (vr_dlss.hpp; docs/vr-port/TEMPORAL.md 9a.7).
+
+#include "vr_dlss.hpp"
+#include "vr_d3dbridge.hpp"
+
+#if defined(_WIN32) && !defined(__ANDROID__)
+#include "q_windows.h"
+#include <d3d11.h>
+#include "dlss/qvr_dlss_abi.h"
+#define QVR_DLSS 1
+#endif
+
+#include "q_types.h"
+#include "cvar_type.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "q_gl.h"
+#include "console.h"
+#include "screen.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "vr_glutil.hpp"
+#include "vr_flatplay.hpp"
+#include "vr_testkit.hpp"
+#include "vr_api_render.h"
+#include "vr_api_fs.h"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_n.hpp"
+
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Clamp.hpp"
+
+#include <string.h>
+#include <stdlib.h>
+#include <wchar.h>
+
+namespace qvr::dlss
+{
+
+namespace
+{
+
+constexpr int kUpscaleDlss = 4; // vr_flat_upscale's DLSS
+constexpr float kScales[] = {1.f, 0.667f, 0.58f, 0.5f, 0.333f}; // DLAA, Quality, Balanced, Performance, Ultra Performance
+constexpr const char* kNoModule = "The DLSS module (qvr_dlss.dll) isn't installed: this build was made without NVIDIA's DLSS SDK.";
+constexpr const char* kNoDll = "NVIDIA's nvngx_dlss.dll isn't next to the game's exe (Quake VR doesn't ship it).";
+
+// The depth (the depth/stencil texture's depth) into the shared R32F texture
+constexpr const char* depthCopyCs = R"(#version 430
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(binding = 0) uniform sampler2D Depth;
+layout(binding = 0, r32f) uniform writeonly image2D DepthOut;
+void main()
+{
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (any(greaterThanEqual(p, imageSize(DepthOut))))
+        return;
+    imageStore(DepthOut, p, vec4(texelFetch(Depth, p, 0).r));
+}
+)";
+
+struct Test
+{
+    int left = 0;
+    int total = 0;
+    unsigned evalsAtStart = 0;
+};
+
+struct Dlss
+{
+#ifdef QVR_DLSS
+    HMODULE module = nullptr;
+    const QvrDlssApi* api = nullptr;
+    ID3D11Texture2D* outUav = nullptr; // DLSS writes here (an unordered-access view); copied into `out`
+#endif
+    bool locateTried = false;
+    bool startTried = false;
+    const char* startWhy = nullptr; // a constant reason
+    char why[224] = {};             // NGX's reason, or the last evaluation's failure
+    bool failed = false;
+    d3dbridge::Shared color, depth, motion, mask, out;
+    int colorFormat = 0; // the scene's GL internal format the shared colour was made for
+    GLuint readFbo = 0, drawFbo = 0;
+    GLuint depthProgram = 0;
+    bool programFailed = false;
+    bool drawn = false;        // DLSS wrote this frame's view
+    bool probe = false;        // vr_dlss_probe: the next evaluation prints a few texels
+    unsigned evals = 0;
+    unsigned fails = 0;
+    int lastRenderW = 0, lastRenderH = 0, lastOutW = 0, lastOutH = 0;
+    Test test;
+};
+Dlss d; // seat-shared: the one window's DLSS
+
+[[nodiscard]] int force()
+{
+    return static_cast<int>(vr_nvidia_force_unavailable.value);
+}
+
+[[nodiscard]] int mode()
+{
+    return za::clamp(static_cast<int>(vr_flat_dlss_mode.value), 0, 4);
+}
+
+#ifdef QVR_DLSS
+// The exe's folder (the module and nvngx_dlss.dll are looked for there), with its trailing backslash.
+void exeDir(wchar_t* out, DWORD len)
+{
+    const DWORD n = GetModuleFileNameW(nullptr, out, len);
+    out[n < len ? n : 0] = 0;
+    for(wchar_t* p = out + wcslen(out); p > out; p--)
+    {
+        if(p[-1] == L'\\' || p[-1] == L'/')
+        {
+            *p = 0;
+            return;
+        }
+    }
+}
+
+// The module and the DLL found (once; cheap: the menu asks without DLSS chosen) ...
+void locate()
+{
+    if(d.locateTried)
+    {
+        return;
+    }
+    d.locateTried = true;
+    wchar_t dir[MAX_PATH];
+    wchar_t path[MAX_PATH + 32];
+    exeDir(dir, MAX_PATH);
+    _snwprintf(path, MAX_PATH + 32, L"%lsqvr_dlss.dll", dir);
+    d.module = LoadLibraryW(path);
+    const auto getApi = d.module ? reinterpret_cast<QvrDlssGetApiFn>(GetProcAddress(d.module, "QvrDlssGetApi")) : nullptr;
+    d.api = getApi ? getApi() : nullptr;
+    if(!d.api || d.api->version != QVR_DLSS_ABI_VERSION)
+    {
+        d.api = nullptr;
+        d.startWhy = kNoModule;
+        return;
+    }
+    _snwprintf(path, MAX_PATH + 32, L"%lsnvngx_dlss.dll", dir);
+    if(GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES)
+    {
+        d.startWhy = kNoDll;
+    }
+}
+
+// ... then the device and NGX (once, the first time DLSS is chosen)
+void start()
+{
+    locate();
+    if(d.startWhy || d.startTried)
+    {
+        return;
+    }
+    d.startTried = true;
+    wchar_t dir[MAX_PATH];
+    exeDir(dir, MAX_PATH);
+    if(!d3dbridge::startDevice())
+    {
+        return; // (d3dbridge::failure() says why)
+    }
+    if(d.api->init(d3dbridge::device(), dir, d.why, sizeof(d.why)) != 0)
+    {
+        d.failed = true;
+        Con_Printf("dlss: %s\n", d.why);
+        return;
+    }
+    Con_DPrintf("dlss: NGX started, DLSS available\n");
+}
+#endif
+
+// Why not; `full`: NGX started to know (else only the cheap checks, until DLSS is chosen)
+[[nodiscard]] const char* reason(bool full = true)
+{
+    switch(force())
+    {
+        case 5: return kNoDll;
+        case 6: return kNoModule;
+        default: break;
+    }
+    if(const char* why = d3dbridge::probe())
+    {
+        return why;
+    }
+#ifdef QVR_DLSS
+    if(full)
+    {
+        start();
+    }
+    else
+    {
+        locate();
+    }
+#else
+    d.startWhy = "Windows only.";
+#endif
+    if(d.startWhy)
+    {
+        return d.startWhy;
+    }
+    if(const char* why = d3dbridge::failure())
+    {
+        return why;
+    }
+    return d.failed ? d.why : nullptr;
+}
+
+[[nodiscard]] bool ensureProgram()
+{
+    if(!d.depthProgram && !d.programFailed)
+    {
+        const GLuint cs = GL_CreateShaderFunc(GL_COMPUTE_SHADER);
+        VR_GLShaderSource(cs, 1, &depthCopyCs);
+        GL_CompileShaderFunc(cs);
+        if(gfx::compiled(cs, "vr dlss depth copy"))
+        {
+            d.depthProgram = gfx::linkProgram(0, cs, "vr dlss depth copy");
+        }
+        else
+        {
+            GL_DeleteShaderFunc(cs);
+        }
+        d.programFailed = !d.depthProgram;
+    }
+    return d.depthProgram != 0;
+}
+
+#ifdef QVR_DLSS
+void fail(const char* what)
+{
+    q_snprintf(d.why, sizeof(d.why), "%s", what);
+    d.failed = true;
+    d.fails++;
+    Con_Printf("dlss: %s\n", d.why);
+}
+
+// The shared inputs at the render size, the output at the view's (made again on a change)
+[[nodiscard]] bool ensureTargets(int rw, int rh, int ow, int oh, int colorFormat)
+{
+    if(d.color.w == rw && d.color.h == rh && d.out.w == ow && d.out.h == oh && d.colorFormat == colorFormat && d.outUav)
+    {
+        return true;
+    }
+    d.colorFormat = colorFormat;
+    bool ok = d3dbridge::makeShared(d.color, rw, rh, DXGI_FORMAT_R16G16B16A16_FLOAT) &&
+              d3dbridge::makeShared(d.depth, rw, rh, DXGI_FORMAT_R32_FLOAT) &&
+              d3dbridge::makeShared(d.motion, rw, rh, DXGI_FORMAT_R16G16_FLOAT) &&
+              d3dbridge::makeShared(d.mask, rw, rh, DXGI_FORMAT_R8_UNORM) &&
+              d3dbridge::makeShared(d.out, ow, oh, DXGI_FORMAT_R16G16B16A16_FLOAT);
+    if(d.outUav)
+    {
+        d.outUav->Release();
+        d.outUav = nullptr;
+    }
+    if(ok)
+    {
+        D3D11_TEXTURE2D_DESC desc = {};
+        desc.Width = static_cast<UINT>(ow);
+        desc.Height = static_cast<UINT>(oh);
+        desc.MipLevels = 1;
+        desc.ArraySize = 1;
+        desc.Format = DXGI_FORMAT_R16G16B16A16_FLOAT;
+        desc.SampleDesc.Count = 1;
+        desc.Usage = D3D11_USAGE_DEFAULT;
+        desc.BindFlags = D3D11_BIND_UNORDERED_ACCESS | D3D11_BIND_SHADER_RESOURCE;
+        ok = SUCCEEDED(static_cast<ID3D11Device*>(d3dbridge::device())->CreateTexture2D(&desc, nullptr, &d.outUav));
+    }
+    if(!ok)
+    {
+        fail("Couldn't make DLSS's shared textures.");
+        return false;
+    }
+    if(!d.readFbo)
+    {
+        GL_GenFramebuffersFunc(1, &d.readFbo);
+        GL_GenFramebuffersFunc(1, &d.drawFbo);
+    }
+    return true;
+}
+
+// src (a texture, or the read framebuffer as bound) into a shared texture, the same rows (both APIs see the same
+// memory: GL's bottom-up v and D3D's top-down y agree there)
+void blitInto(GLuint srcTex, GLuint srcFbo, GLuint dstTex, int w, int h)
+{
+    if(srcTex)
+    {
+        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
+        GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, srcTex, 0);
+    }
+    else
+    {
+        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, srcFbo);
+    }
+    glReadBuffer(GL_COLOR_ATTACHMENT0);
+    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, d.drawFbo);
+    GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dstTex, 0);
+    GL_BlitFramebufferFunc(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+}
+#endif
+
+void testFrame();
+
+} // namespace
+
+const char* unavailableReason()
+{
+    return reason(static_cast<int>(vr_flat_upscale.value) == kUpscaleDlss);
+}
+
+bool active()
+{
+    return static_cast<int>(vr_flat_upscale.value) == kUpscaleDlss && flatplay::active() && SCR_ViewsDrawn() <= 1 &&
+           !VR_RenderingEye() && !reason();
+}
+
+float scale()
+{
+    return kScales[mode()];
+}
+
+int jitterPhases()
+{
+    const float s = scale();
+    return za::clamp(static_cast<int>(8.f / (s * s) + 0.5f), 8, 72);
+}
+
+void frameBegin()
+{
+    d.drawn = false;
+    testFrame();
+}
+
+bool evaluate(const Inputs& in)
+{
+#ifdef QVR_DLSS
+    const int ow = r_refdef.vrect.width;
+    const int oh = r_refdef.vrect.height;
+    const int rw = in.renderWidth;
+    const int rh = in.renderHeight;
+    if(ow <= 0 || oh <= 0 || rw <= 0 || rh <= 0 || !ensureProgram())
+    {
+        return false;
+    }
+    GLint colorFormat = 0;
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.colorTex);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &colorFormat);
+    if(!ensureTargets(rw, rh, ow, oh, colorFormat))
+    {
+        return false;
+    }
+    const bool hdr = colorFormat == GL_RGBA16F || colorFormat == GL_RGBA32F || colorFormat == GL_R11F_G11F_B10F;
+
+    // the inputs into the shared textures (GL's turn)
+    void* inputs[] = {d.color.handle, d.depth.handle, d.motion.handle, d.mask.handle};
+    if(!d3dbridge::lockForGL(inputs, 4))
+    {
+        fail("Couldn't lock DLSS's inputs for GL.");
+        return false;
+    }
+    blitInto(0, in.sceneFbo, d.color.gl, rw, rh);
+    blitInto(in.motionTex, 0, d.motion.gl, rw, rh);
+    if(in.maskTex)
+    {
+        blitInto(in.maskTex, 0, d.mask.gl, rw, rh);
+    }
+    GL_UseProgram(d.depthProgram);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.depthTex);
+    GL_BindImageTextureFunc(0, d.depth.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
+    GL_DispatchComputeFunc(static_cast<GLuint>((rw + 15) / 16), static_cast<GLuint>((rh + 15) / 16), 1);
+    GL_MemoryBarrierFunc(GL_ALL_BARRIER_BITS);
+    GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
+    d3dbridge::unlockForD3D(inputs, 4);
+
+    // DLSS (D3D's turn)
+    auto* ctx = static_cast<ID3D11DeviceContext*>(d3dbridge::context());
+    QvrDlssEval e = {};
+    e.context = ctx;
+    e.color = d.color.d3d;
+    e.depth = d.depth.d3d;
+    e.motion = d.motion.d3d;
+    e.mask = in.maskTex ? d.mask.d3d : nullptr;
+    e.output = d.outUav;
+    e.renderWidth = rw;
+    e.renderHeight = rh;
+    e.outputWidth = ow;
+    e.outputHeight = oh;
+    const float sign = vr_flat_dlss_jitter_sign.value < 0.f ? -1.f : 1.f;
+    e.jitterX = sign * in.jitterX;
+    e.jitterY = sign * in.jitterY;
+    e.mvScaleX = static_cast<float>(rw);
+    e.mvScaleY = static_cast<float>(rh);
+    e.reset = in.reset ? 1 : 0;
+    e.mode = mode();
+    e.hdr = hdr ? 1 : 0;
+    e.depthInverted = in.reversedZ ? 1 : 0;
+    char why[192] = {};
+    if(d.api->evaluate(&e, why, sizeof(why)) != 0)
+    {
+        fail(why);
+        return false;
+    }
+    ctx->CopyResource(static_cast<ID3D11Texture2D*>(d.out.d3d), d.outUav);
+
+    // the result into the scene, at the view's size (GL's turn)
+    void* output[] = {d.out.handle};
+    if(!d3dbridge::lockForGL(output, 1))
+    {
+        fail("Couldn't lock DLSS's output for GL.");
+        return false;
+    }
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
+    GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, d.out.gl, 0);
+    glReadBuffer(GL_COLOR_ATTACHMENT0);
+    // (into the scene's colour alone: the scene framebuffer also holds the motion target, made at the render size, which
+    // limits a draw into it to that size)
+    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, d.drawFbo);
+    GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, in.colorTex, 0);
+    const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST); // (a blit is scissored: the view's render-size scissor)
+    glDisable(GL_SCISSOR_TEST);
+    while(glGetError() != GL_NO_ERROR) {}
+    GL_BlitFramebufferFunc(0, 0, ow, oh, 0, 0, ow, oh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    const GLenum err = glGetError();
+    if(d.probe)
+    {
+        // (vr_dlss_probe: DLSS's output and the scene after the copy, near the top right corner and the middle)
+        d.probe = false;
+        float px[4][4] = {};
+        const int xs[2] = {ow - 8, ow / 2};
+        const int ys[2] = {oh - 8, oh / 2};
+        for(int i = 0; i < 2; i++)
+        {
+            GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
+            glReadPixels(xs[i], ys[i], 1, 1, GL_RGBA, GL_FLOAT, px[i]);
+            GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, in.sceneFbo);
+            glReadBuffer(GL_COLOR_ATTACHMENT0);
+            glReadPixels(xs[i], ys[i], 1, 1, GL_RGBA, GL_FLOAT, px[i + 2]);
+        }
+        Con_Printf("dlss_probe: out top-right %.3f %.3f %.3f, middle %.3f %.3f %.3f; scene top-right %.3f %.3f %.3f, "
+                   "middle %.3f %.3f %.3f\n",
+            px[0][0], px[0][1], px[0][2], px[1][0], px[1][1], px[1][2], px[2][0], px[2][1], px[2][2], px[3][0], px[3][1],
+            px[3][2]);
+    }
+    if(scissor)
+    {
+        glEnable(GL_SCISSOR_TEST);
+    }
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
+    d3dbridge::unlockForD3D(output, 1);
+    if(err != GL_NO_ERROR)
+    {
+        char what[64];
+        q_snprintf(what, sizeof(what), "DLSS's result not copied back (GL error 0x%04X).", err);
+        fail(what);
+        return false;
+    }
+
+    d.drawn = true;
+    d.evals++;
+    d.lastRenderW = rw;
+    d.lastRenderH = rh;
+    d.lastOutW = ow;
+    d.lastOutH = oh;
+    return true;
+#else
+    (void)in;
+    return false;
+#endif
+}
+
+namespace
+{
+
+// vr_dlss_test's verdict: forced, DLSS off with that reason and Upscaling falling back; else DLSS on, every frame's view
+// through it at the window view's size, no failure.
+void finishTest()
+{
+    testkit::Tally t;
+    if(force() > 0)
+    {
+        const char* why = reason();
+        Con_Printf("dlss_test: forced %d: %s\n", force(), why ? why : "(none)");
+        t.check(!active() && why, "dlss_test", "on despite the forced reason");
+        t.check(d.evals == d.test.evalsAtStart, "dlss_test", "evaluated while unavailable");
+        // each forced reason in turn (the DLSS Mode row's help)
+        const float was = vr_nvidia_force_unavailable.value;
+        const int forced[] = {1, 2, 5, 6};
+        const char* const expected[] = {"Not an NVIDIA", "WGL_NV_DX_interop2", "nvngx_dlss.dll", "qvr_dlss.dll"};
+        for(int k = 0; k < 4; k++)
+        {
+            Cvar_SetValueQuick(&vr_nvidia_force_unavailable, static_cast<float>(forced[k]));
+            const char* r = reason();
+            Con_Printf("dlss_test: forced %d: %s\n", forced[k], r ? r : "(none)");
+            t.check(!active() && r && strstr(r, expected[k]), "dlss_test", "a forced reason not reported");
+        }
+        Cvar_SetValueQuick(&vr_nvidia_force_unavailable, was);
+    }
+    else
+    {
+        const unsigned evals = d.evals - d.test.evalsAtStart;
+        const char* why = reason();
+        Con_Printf("dlss: mode %d, %u evaluations in %d frames, %dx%d -> %dx%d, %u failures%s%s\n", mode(), evals,
+            d.test.total, d.lastRenderW, d.lastRenderH, d.lastOutW, d.lastOutH, d.fails, why ? ": " : "", why ? why : "");
+        t.check(active(), "dlss_test", "not active");
+        t.check(evals + 4 >= static_cast<unsigned>(d.test.total), "dlss_test", "frames not through DLSS");
+        t.check(d.fails == 0, "dlss_test", "failures");
+        t.check(d.lastOutW == r_refdef.vrect.width && d.lastOutH == r_refdef.vrect.height, "dlss_test",
+            "the output isn't the view's size");
+        const float s = scale();
+        t.check(za::abs(d.lastRenderW - static_cast<int>(r_refdef.vrect.width * s + 0.5f)) <= 2, "dlss_test",
+            "the render size isn't the mode's");
+    }
+    t.verdict("dlss_test");
+}
+
+void testFrame()
+{
+    if(d.test.left <= 0)
+    {
+        return;
+    }
+    if(--d.test.left == 0)
+    {
+        finishTest();
+    }
+}
+
+} // namespace
+
+void registerCommands()
+{
+    Cmd_AddCommand("vr_dlss_stats", [] {
+        const char* why = reason();
+        Con_Printf("dlss: %s, mode %d, %u evaluations, %dx%d -> %dx%d, %u failures\n",
+            why ? why : (active() ? "on" : "off"), mode(), d.evals, d.lastRenderW, d.lastRenderH, d.lastOutW, d.lastOutH,
+            d.fails);
+    });
+    Cmd_AddCommand("vr_dlss_probe", [] { d.probe = true; });
+    // vr_dlss_test <frames>: that many views, then the verdict (finishTest)
+    Cmd_AddCommand("vr_dlss_test", [] {
+        d.test.total = Cmd_Argc() > 1 ? q_max(8, atoi(Cmd_Argv(1))) : 60;
+        d.test.left = d.test.total;
+        d.test.evalsAtStart = d.evals;
+        Con_Printf("dlss_test: %d frames, vr_flat_upscale %g, mode %d, forced %d\n", d.test.total, vr_flat_upscale.value,
+            mode(), force());
+    });
+}
+
+} // namespace qvr::dlss
+
+// R_SceneDrawnSize: DLSS wrote this frame's view at the window view's size (the warp takes it as native).
+extern "C" int VR_DlssDrawn(void)
+{
+    return qvr::dlss::d.drawn ? 1 : 0;
+}

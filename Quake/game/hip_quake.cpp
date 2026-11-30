@@ -17,7 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -31,6 +30,7 @@ constexpr int func_earthquake = 7053;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -134,9 +134,9 @@ void func_earthquake ()
 	// quakeactive = 0;
 	G->quakeactive = 0.0f;
 	// precache_sound("misc/quake.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55496, "misc/quake.wav"));
+	bi::precache_sound (QSTRS(55496, "misc/quake.wav"));
 	// precache_sound("misc/quakeend.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55497, "misc/quakeend.wav"));
+	bi::precache_sound (QSTRS(55497, "misc/quakeend.wav"));
 	// self.classname = "earthquake";
 	self.set (&qfields::classname, game::Str (QSTR(62265, "earthquake")));
 	// self.use = hip_earthquake_use;
