@@ -24,13 +24,16 @@
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatsight.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
+#include "vr_protocol.hpp"
 #include "vr_seat.hpp"
 #include "vr_srvrandom.hpp"
 #include "vr_testkit.hpp"
+#include "vr_weapon_ids.h"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -117,6 +120,9 @@ struct Kick
     bool footSeen{false};   // the foot at full extension (the first frame from the impact) on the view:
     float footX{0.f}, footY{0.f}; // ... -1..1 from the centre to the edges (y up)
     float footZ{0.f};       // ... its height (the world)
+    bool extended{false};   // the leg at full extension (the first frame from the impact, whatever the camera; kick2h):
+    float footYaw{0.f};     // ... the hip-to-foot line's level yaw off the view's (degrees, + to his left)
+    float bodyYaw{0.f};     // ... the body's yaw off the view then (the long gun's stance turn, flatsight::stanceYaw)
 };
 
 [[nodiscard]] Kick& st()
@@ -212,6 +218,7 @@ void report_f()
     Con_Printf("flatkick: drawn leg: knee rise %.2f of the thigh, bend side min %.1f, longest bone x%.3f, foot on screen %s %.2f %.2f "
                "(z %.1f)\n",
         k.kneeRise, k.bendMin < 1e8f ? k.bendMin : 0.f, k.stretchMax, k.footSeen ? "at" : "unseen", k.footX, k.footY, k.footZ);
+    Con_Printf("flatkick: the hip-to-foot line at full extension %.1f deg off the view (the body %.1f off it)\n", k.footYaw, k.bodyYaw);
     const GameReport& r = report;
     Con_Printf("flatkick: game kicks %d shoves %d aim z %.1f torso %.1f target %d hits %d push %.2f stamina %.1f chance %.3f\n",
         r.kicks, r.shoves, r.aimZ, r.torsoZ, r.target, r.hits, r.push, r.stamina, r.chance);
@@ -698,6 +705,189 @@ void kickTest_f()
     Con_Printf("flat_kick_test: started\n");
 }
 
+// ---- vr_flat_kick_aim_test (kick2h) ---------------------------------------------------------------------------------
+// The kick straight ahead whatever the hands hold (his words 2026-12-01: in the two-handed stance "it goes too far
+// outwards to the right"). vrtesthall, nothing ahead; a kick each with both hands empty (impulse 81: both drop), the axe in
+// the main hand (impulse 152: one-handed, no stance) and the super shotgun in it (impulse 155: the two-handed stance, the
+// body turned off the view). Each waits on its hands (the weapon there, the stance fully in or out), kicks, and checks the
+// hip-to-foot line at full extension within aimYawMost degrees of the view's forward (and, in the stance, the body turned:
+// the case it is for). `shots`: a screenshot from above at each full extension (vr_flat_orbit). Ends
+// "flat_kick_aim_test: N passed, M failed"; a wait that never ends in testGiveUp frames is a FAIL "timed out".
+
+struct AimCase
+{
+    const char* name;
+    const char* setup;
+    int wid;     // the main hand's weapon (STAT_QVR_WEAPON); -1: both hands empty
+    bool stance; // the two-handed stance turns the body
+};
+
+constexpr AimCase aimCases[] = {
+    {"no weapon", "impulse 81\n", -1, false},
+    {"one-handed (axe)", "impulse 152\n", WID_AXE, false},
+    {"two-handed stance (super shotgun)", "impulse 155\n", WID_SUPER_SHOTGUN, true},
+};
+constexpr int aimCaseCount = static_cast<int>(sizeof(aimCases) / sizeof(aimCases[0]));
+constexpr float aimYawMost = 4.f;   // degrees off the view's forward at most (the foot's own vr_flat_kick_foot_out ~1.5)
+constexpr float aimStanceLeast = 5.f; // degrees the stance turns the body at least (its case's own check)
+
+enum class AimStage
+{
+    Wait,   // the map
+    Setup,  // the case's hands asked for
+    Ready,  // ... until they are so, the stance in or out
+    Kick,   // the kick asked until it starts
+    Extend, // ... until full extension
+    Back,   // ... until it is over
+    Done
+};
+
+struct AimTest
+{
+    bool on{false};
+    bool shots{false};
+    AimStage stage{AimStage::Wait};
+    int which{0};
+    int frames{0};
+    int total{0};
+    int kicksWas{0};
+    testkit::Tally tally;
+};
+
+AimTest aimTst; // seat-shared: a test's own (one at a time)
+
+[[nodiscard]] bool aimHandsReady(const AimCase& c)
+{
+    const bool hands = c.wid < 0 ? flatsight::handEmpty(HAND_MAIN) && flatsight::handEmpty(HAND_OFF)
+                                 : cl.stats[protocol::STAT_QVR_WEAPON] == c.wid && !flatsight::handEmpty(HAND_MAIN) && flatsight::handEmpty(HAND_OFF);
+    return hands && (c.stance ? flatsight::stanceRaw() >= 1.f : flatsight::stanceRaw() <= 0.f);
+}
+
+void aimTestStep(AimTest& t)
+{
+    const AimCase& c = aimCases[t.which];
+    const Kick& k = st();
+    t.frames++;
+    switch(t.stage)
+    {
+        case AimStage::Wait:
+            if(sv.active && cls.signon == SIGNONS && progs::localPlayer())
+            {
+                t.stage = AimStage::Setup;
+                t.frames = 0;
+            }
+            return;
+        case AimStage::Setup:
+            Cbuf_AddText(c.setup);
+            t.stage = AimStage::Ready;
+            t.frames = 0;
+            return;
+        case AimStage::Ready:
+            // (A few frames for the hands' own ease after the weapon and the stance are there.)
+            if(t.frames >= 3 && aimHandsReady(c) && !busy() && !flatplay::shoving(HAND_OFF) && !flatplay::shoving(HAND_MAIN))
+            {
+                if(t.shots)
+                {
+                    Cbuf_AddText("vr_flat_orbit 180 50 -90 65\n");
+                }
+                t.kicksWas = k.kicks;
+                t.stage = AimStage::Kick;
+                t.frames = 0;
+                return;
+            }
+            break;
+        case AimStage::Kick:
+            if(k.kicks != t.kicksWas)
+            {
+                t.stage = AimStage::Extend;
+                t.frames = 0;
+                return;
+            }
+            Cbuf_AddText("vr_flat_kick_now\n"); // (asked each frame until it takes)
+            break;
+        case AimStage::Extend:
+            if(k.extended)
+            {
+                Con_Printf("flat_kick_aim_test: %s: the foot %.1f deg off the view's forward at full extension (the body %.1f off it, "
+                           "main hand weapon %d)\n",
+                    c.name, k.footYaw, k.bodyYaw, cl.stats[protocol::STAT_QVR_WEAPON]);
+                const bool ok = za::abs(k.footYaw) <= aimYawMost;
+                if(t.tally.check(ok, "flat_kick_aim_test", va("%s: the kick goes straight ahead (within %g deg)", c.name, aimYawMost)))
+                {
+                    Con_Printf("flat_kick_aim_test: PASS %s: the kick goes straight ahead\n", c.name);
+                }
+                if(c.stance &&
+                    t.tally.check(za::abs(k.bodyYaw) >= aimStanceLeast, "flat_kick_aim_test", va("%s: the stance turns the body", c.name)))
+                {
+                    Con_Printf("flat_kick_aim_test: PASS %s: the stance turns the body\n", c.name);
+                }
+                if(t.shots)
+                {
+                    Cbuf_AddText("screenshot\n");
+                }
+                t.stage = AimStage::Back;
+                t.frames = 0;
+                return;
+            }
+            break;
+        case AimStage::Back:
+            if(!busy())
+            {
+                if(t.shots)
+                {
+                    Cbuf_AddText("vr_flat_orbit\n");
+                }
+                t.which++;
+                t.stage = t.which < aimCaseCount ? AimStage::Setup : AimStage::Done;
+                t.frames = 0;
+                return;
+            }
+            break;
+        case AimStage::Done:
+            return;
+    }
+    if(t.frames > testGiveUp)
+    {
+        t.tally.check(false, "flat_kick_aim_test", va("%s: timed out (stage %d)", c.name, static_cast<int>(t.stage)));
+        t.stage = AimStage::Done;
+    }
+}
+
+void aimTestFrame()
+{
+    AimTest& t = aimTst;
+    if(!t.on)
+    {
+        return;
+    }
+    if(++t.total <= testGiveUp * 6)
+    {
+        aimTestStep(t);
+    }
+    else
+    {
+        t.tally.check(false, "flat_kick_aim_test", "timed out (the whole test)");
+        t.stage = AimStage::Done;
+    }
+    if(t.stage == AimStage::Done)
+    {
+        if(t.shots)
+        {
+            Cbuf_AddText("vr_flat_orbit\n");
+        }
+        t.tally.verdict("flat_kick_aim_test");
+        t.on = false;
+    }
+}
+
+void aimTest_f()
+{
+    aimTst = AimTest{};
+    aimTst.on = true;
+    aimTst.shots = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
+    Con_Printf("flat_kick_aim_test: started\n");
+}
+
 } // namespace
 
 void init()
@@ -705,6 +895,7 @@ void init()
     Cmd_AddCommand("vr_flat_kick_now", kickNow_f);     // the kick key's kick, the console's way (tests)
     Cmd_AddCommand("vr_flat_kick_report", report_f);   // Debug > Reports
     Cmd_AddCommand("vr_flat_kick_test", kickTest_f);   // Debug > Tests
+    Cmd_AddCommand("vr_flat_kick_aim_test", aimTest_f); // Debug > Tests (kick2h)
 }
 
 void press(const char* from)
@@ -742,6 +933,7 @@ void press(const char* from)
     k.bendMin = 1e9f;
     k.stretchMax = 0.f;
     k.footSeen = false;
+    k.extended = false;
     aimAtPress(k);
     if(vr_flatplay_debug.value)
     {
@@ -752,6 +944,7 @@ void press(const char* from)
 void frame(bool on)
 {
     testFrame();
+    aimTestFrame();
     Kick& k = st();
     if(!on)
     {
@@ -800,8 +993,7 @@ void apply(hands::State& s)
     }
 }
 
-bool leg(int side, const glm::vec3& hip, float thigh, float shin, const glm::vec3& fwd, const glm::vec3& left, glm::vec3& target,
-    glm::vec3& kneeDir, float& stretch)
+bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& target, glm::vec3& kneeDir, float& stretch)
 {
     const Kick& k = st();
     const Phase p = phase();
@@ -810,6 +1002,12 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, const glm::vec
     {
         return false;
     }
+    // Straight ahead on the view's level frame, not the body's (kick2h, his words 2026-12-01: in the two-handed stance "it
+    // goes too far outwards to the right"): a long gun's stance turns the hips and legs vr_flat_stance_turn (and
+    // vr_flat_ads_turn sighted) off the view (flatsight::stanceYaw), and the leg went out along them. The torso aim
+    // (torsoAim) is the view's too.
+    const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
+    const glm::vec3 left{-fwd.y, fwd.x, 0.f};
     const glm::vec3 out = (side == 0 ? left : -left) * za::clamp(vr_flat_kick_foot_out.value, -12.f, 12.f);
     // The chamber (his words: "my knee almost touches my chest"): the thigh up ahead vr_flat_kick_chamber_knee degrees
     // over level, the shin folded back vr_flat_kick_chamber_fold off its line, the foot under the knee.
@@ -877,6 +1075,13 @@ void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::
             k.footY = glm::dot(to, geom::vec(u)) / ahead / ty;
             k.footZ = foot.z;
         }
+    }
+    // Its way at full extension (kick2h): the hip-to-foot line against the view's forward, whatever the camera.
+    if(!k.extended && t >= w.impact())
+    {
+        k.extended = true;
+        k.footYaw = geom::yawDelta(geom::yawOf(foot - hip), cl.viewangles[YAW]);
+        k.bodyYaw = flatsight::stanceYaw();
     }
 }
 
