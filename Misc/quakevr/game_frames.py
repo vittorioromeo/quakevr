@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""game_frames.py -- writes Quake/game/game_frames.cpp, the game code's frame table, from the game code itself.
+
+vr_mdldequant.cpp's progs loops need, for every frame function (QuakeC's `void() knight_stand1 = [$stand1,
+knight_stand2] {...}`, in C++ a function whose first statement is QCPP_STATE (frame, G->next)), its frame and next
+function, and for every function the models it names (QSTR immediates of a ".mdl") and the frame functions it names
+(G->x of a function constant whose function has a state). The interpreter's image kept the statements this was read
+from; the C++ is now the source (vmimage, docs/vr-port/QC_TO_CPP.md section 12).
+
+Run it after adding or changing frame functions or the models a function names (the build's source checks run
+`--check`, which fails when game_frames.cpp is out of date):
+    python Misc/quakevr/game_frames.py          (rewrites Quake/game/game_frames.cpp)
+    python Misc/quakevr/game_frames.py --check  (exit 1 if it would change)
+"""
+import glob
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+GAME = os.path.join(ROOT, 'Quake', 'game')
+OUT = os.path.join(GAME, 'game_frames.cpp')
+SKIP = {'game_table.cpp', 'game_defs.cpp', 'game_frames.cpp'}
+
+
+def unescape(s):
+    out, i = bytearray(), 0
+    b = s.encode('latin1')
+    while i < len(b):
+        c = b[i]
+        if c != 0x5c:
+            out.append(c)
+            i += 1
+            continue
+        n = b[i + 1:i + 2]
+        if n in (b'0', b'1', b'2', b'3'):
+            j = i + 1
+            while j < i + 4 and j < len(b) and 0x30 <= b[j] <= 0x37:
+                j += 1
+            out.append(int(b[i + 1:j], 8))
+            i = j
+            continue
+        out.append({b'n': 10, b'r': 13, b't': 9}.get(n, n[0]))
+        i += 2
+    return out.decode('latin1')
+
+
+def members():
+    m = {}
+    text = open(os.path.join(GAME, 'game_globals.h'), encoding='latin1').read()
+    for g in re.finditer(r'^\t(?:float|int|glm::vec3) (\w+)(?:\[[^;]*)?; // (\d+)', text, re.M):
+        m[g.group(1)] = int(g.group(2))
+    return m
+
+
+def derive():
+    mem = members()
+
+    def ofs(expr):
+        expr = expr.strip()
+        g = re.fullmatch(r'QG\((\w+)\)(?: \+ (\d+))?', expr)
+        if g:
+            return mem[g.group(1)] + int(g.group(2) or 0)
+        return int(expr)
+
+    defs = open(os.path.join(GAME, 'game_defs.cpp'), encoding='latin1').read()
+    ints, strs, fdefs, alldefs = {}, {}, set(), set()
+    sect = None
+    for line in defs.split('\n'):
+        if line.startswith('static const QCppInitI'):
+            sect = 'i'
+        elif line.startswith('static const QCppInitS'):
+            sect = 's'
+        elif line.startswith('static const'):
+            sect = 'd' if 'QCppDef' in line else None
+        g = re.match(r'\t\{([^,]+(?: \+ \d+)?), (.*)\},$', line)
+        if not g or not sect:
+            continue
+        if sect == 'i':
+            ints[ofs(g.group(1))] = int(g.group(2).replace('(-2147483647 - 1)', '-2147483648'))
+        elif sect == 's':
+            strs[ofs(g.group(1))] = unescape(g.group(2)[1:-1])
+        elif sect == 'd':
+            d = re.match(r'"(\w*)", ([^,]+), (\w+)', line.strip()[1:])
+            if d:
+                alldefs.add(ofs(d.group(2)))
+            if d and d.group(3) == 'ev_function':
+                fdefs.add(ofs(d.group(2)))
+    # the function table's names (game_table.cpp, by function number)
+    table = open(os.path.join(GAME, 'game_table.cpp'), encoding='latin1').read()
+    table = table[table.index('qcpp_functions['):]
+    table = table[table.index('\n') + 1:table.index('\n};')]
+    funcs = {}
+    for k, line in enumerate(table.split('\n')):
+        g = re.match(r'\t(?:QVR_TEST_FN\(|\{)"(\w+)", &?qct?::', line)
+        if g:
+            funcs.setdefault(g.group(1), k)
+    # each function body: its number, its first QCPP_STATE, the QSTRs and G->x it names
+    bodies, gconst = [], {}
+    for p in sorted(glob.glob(os.path.join(GAME, '**', '*.cpp'), recursive=True)):
+        if os.path.basename(p) in SKIP:
+            continue
+        text = open(p, encoding='latin1').read()
+        lines = text.split('\n')
+        where = os.path.relpath(p, ROOT)
+        gconst[where] = {}
+        k = text.find('namespace g\n{')
+        if k >= 0:  # the file's offsets of globals (namespace g: arrays, a global without a qglobals member)
+            for g in re.finditer(r'constexpr int (\w+) = (\d+);', text[k:text.find('} // namespace g', k)]):
+                gconst[where][g.group(1)] = int(g.group(2))
+        i = 0
+        while i < len(lines):
+            if lines[i] != '{' or i == 0 or not re.match(r'^[A-Za-z].*\w \(.*\)$', lines[i - 1]):
+                i += 1
+                continue
+            j = i + 1
+            while j < len(lines) and lines[j] != '}':
+                j += 1
+            code = [l for l in lines[i + 1:j] if not l.lstrip().startswith('//')]
+            num = None
+            for l in code[:40]:
+                g = re.search(r'QCPP_ENTERF\((\d+),|QCCpp_EnterFn \(vm, (\d+)\)', l)
+                if g:
+                    num = int(g.group(1) or g.group(2))
+                    break
+            if num is not None:
+                bodies.append((num, code, where))
+            i = j + 1
+    states = {}
+    for num, code, where in bodies:
+        for l in code:
+            s = l.strip()
+            if not s or s.startswith('QCPP_ENTERF(') or s.startswith('QCCpp_EnterFn') or re.match(
+                    r'^(?:\[\[maybe_unused\]\] )?[\w:]+ \w+(?: = [FIV]\(\d+\))?(?:, \w+(?: = [FIV]\(\d+\))?)*;(?: //.*)?$', s):
+                continue
+            g = re.match(r'QCPP_STATE\(([-\d.e]+)f?, G->(\w+)\);$', s)
+            if g:
+                f = float(g.group(1))
+                if 0 <= f < 65536 and float(int(f)) == f:
+                    states[num] = (int(f), ints.get(mem[g.group(2)], 0))
+            break
+    uses = []
+    for num, code, where in sorted(bodies, key=lambda b: b[0]):
+        models, refs = [], []
+        for l in code:
+            for g in re.finditer(r'QSTR\((\d+), ', l):
+                s = strs.get(int(g.group(1)), '')
+                if 5 <= len(s) < 64 and s.lower().endswith('.mdl') and s.lower() not in models:
+                    models.append(s.lower())
+            named = [mem.get(g.group(1)) for g in re.finditer(r'G->(\w+)', l)]
+            named += [gconst[where][g.group(1)] + int(g.group(2) or 0) for g in re.finditer(r'\bg::(\w+)(?: \+ (\d+))?', l)
+                      if g.group(1) in gconst[where]]
+            for o in named:
+                if o is not None and o not in alldefs and o in strs:
+                    s = strs[o]
+                    if 5 <= len(s) < 64 and s.lower().endswith('.mdl') and s.lower() not in models:
+                        models.append(s.lower())
+                if o in fdefs and ints.get(o, 0) in states and ints[o] not in refs:
+                    refs.append(ints[o])
+            for g in re.finditer(r'\bqct?::(\w+)\b', l):  # a call (QuakeC's OP_CALL names the function's constant)
+                f = funcs.get(g.group(1))
+                if f in states and f not in refs:
+                    refs.append(f)
+        if models or refs:
+            uses.append((num, models, refs))
+    return states, uses
+
+
+def render(states, uses):
+    out = ['// game_frames.cpp -- the game code\'s frame table (vr_mdldequant.cpp\'s progs loops): each frame function\'s frame and\n'
+           '// next function (its QCPP_STATE), and the models (QSTR \".mdl\") and frame functions (G->x) each function names.\n'
+           '// GENERATED by Misc/quakevr/game_frames.py from the game code: do not edit; run it after changing frame functions.\n'
+           '#include "game_rt.h"\n\nstatic const QCppFrame states[] = {\n']
+    for f in sorted(states):
+        out.append('\t{%d, %d, %d},\n' % (f, states[f][0], states[f][1]))
+    out.append('};\nstatic const QCppFrameUse uses[] = {\n')
+    for num, models, refs in uses:
+        for m in models:
+            out.append('\t{%d, "%s", 0},\n' % (num, m.replace('\\', '\\\\').replace('"', '\\"')))
+        for r in refs:
+            out.append('\t{%d, nullptr, %d},\n' % (num, r))
+    out.append('};\n\nextern const QCppFrames qcpp_frames = {states, (int)Q_COUNTOF (states), uses, (int)Q_COUNTOF (uses)};\n')
+    return ''.join(out)
+
+
+def main():
+    text = render(*derive())
+    old = open(OUT, encoding='latin1').read() if os.path.exists(OUT) else ''
+    if '--check' in sys.argv:
+        if old != text:
+            print('game_frames.cpp is out of date: run python Misc/quakevr/game_frames.py')
+            return 1
+        return 0
+    if old != text:
+        open(OUT, 'w', encoding='latin1', newline='\n').write(text)
+        print('wrote', OUT)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

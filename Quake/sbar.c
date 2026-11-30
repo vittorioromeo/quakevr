@@ -1734,50 +1734,11 @@ void Sbar_Draw (void)
 {
 	qboolean invuln;
 	int armor;
-	float x, y, w, h; //johnfitz
+	float x, y, w; //johnfitz
 	qpic_t *pic;
 
 	if (scr_con_current == vid.height)
 		return;		// console is full screen
-
-	if (cl.qcvm.extfuncs.CSQC_DrawHud && !qcvm)
-	{
-		qboolean deathmatchoverlay = false;
-		sb_updates++;
-		GL_SetCanvas (CANVAS_CSQC); //johnfitz
-		PR_SwitchQCVM(&cl.qcvm);
-		pr_global_struct->frametime = host_frametime;
-		if (qcvm->extglobals.cltime)
-			*qcvm->extglobals.cltime = realtime;
-		if (qcvm->extglobals.clframetime)
-			*qcvm->extglobals.clframetime = host_frametime;
-		if (qcvm->extglobals.player_localentnum)
-			*qcvm->extglobals.player_localentnum = cl.viewentity;
-		pr_global_struct->time = cl.time;
-		Sbar_SortFrags ();
-		w = glcanvas.right - glcanvas.left;
-		h = glcanvas.bottom - glcanvas.top;
-		G_VECTORSET(OFS_PARM0, w, h, 0);
-		G_FLOAT(OFS_PARM1) = SCR_SeatHud ()->showscores;
-		PR_ExecuteProgram(cl.qcvm.extfuncs.CSQC_DrawHud);
-		if (cl.qcvm.extfuncs.CSQC_DrawScores)
-		{
-			G_VECTORSET(OFS_PARM0, w, h, 0);
-			G_FLOAT(OFS_PARM1) = SCR_SeatHud ()->showscores;
-			if (key_dest != key_menu)
-				PR_ExecuteProgram(cl.qcvm.extfuncs.CSQC_DrawScores);
-		}
-		else
-			deathmatchoverlay = (SCR_SeatHud ()->showscores || cl.stats[STAT_HEALTH] <= 0);
-		PR_SwitchQCVM(NULL);
-
-		if (deathmatchoverlay && cl.gametype == GAME_DEATHMATCH)
-		{
-			GL_SetCanvas (CANVAS_SBAR);
-			Sbar_DeathmatchOverlay ();
-		}
-		return;
-	}
 
 	if (cl.intermission)
 		return; //johnfitz -- never draw sbar during intermission
@@ -2219,33 +2180,6 @@ void Sbar_IntermissionOverlay (void)
 	int		ltime, lsecrets, lmonsters;
 	int		total;
 	qboolean recolor; // QVR
-
-	if (cl.qcvm.extfuncs.CSQC_DrawScores && !qcvm)
-	{
-		float w, h;
-		GL_SetCanvas (CANVAS_CSQC);
-		PR_SwitchQCVM(&cl.qcvm);
-		if (qcvm->extglobals.cltime)
-			*qcvm->extglobals.cltime = realtime;
-		if (qcvm->extglobals.clframetime)
-			*qcvm->extglobals.clframetime = host_frametime;
-		if (qcvm->extglobals.player_localentnum)
-			*qcvm->extglobals.player_localentnum = cl.viewentity;
-		if (qcvm->extglobals.intermission)
-			*qcvm->extglobals.intermission = cl.intermission;
-		if (qcvm->extglobals.intermission_time)
-			*qcvm->extglobals.intermission_time = cl.completed_time;
-		pr_global_struct->time = cl.time;
-		pr_global_struct->frametime = host_frametime;
-		Sbar_SortFrags ();
-		w = glcanvas.right - glcanvas.left;
-		h = glcanvas.bottom - glcanvas.top;
-		G_VECTORSET(OFS_PARM0, w, h, 0);
-		G_FLOAT(OFS_PARM1) = SCR_SeatHud ()->showscores;
-		PR_ExecuteProgram(cl.qcvm.extfuncs.CSQC_DrawScores);
-		PR_SwitchQCVM(NULL);
-		return;
-	}
 
 	if (cl.gametype == GAME_DEATHMATCH)
 	{

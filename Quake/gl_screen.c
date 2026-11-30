@@ -839,7 +839,7 @@ static void SCR_CalcRefdef (void)
 	scale = CLAMP (1.0f, scr_sbarscale.value, (float)rect->width / 320.0f); // QVR: the seat's area (was glwidth)
 	scale *= (float) vid.height / vid.guiheight;
 
-	if (size >= 120 || cl.intermission || scr_sbaralpha.value < 1 || hudstyle != HUD_CLASSIC || cl.qcvm.extfuncs.CSQC_DrawHud //johnfitz -- scr_sbaralpha.value
+	if (size >= 120 || cl.intermission || scr_sbaralpha.value < 1 || hudstyle != HUD_CLASSIC //johnfitz -- scr_sbaralpha.value
 		|| VR_VisorOn ()) // QVR: flatscreen play's visor HUD keeps no status bar's room (vr/vr_visor.cpp)
 		sb_lines = 0;
 	else if (size >= 110)

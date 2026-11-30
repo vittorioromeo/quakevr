@@ -301,9 +301,23 @@ a C++ edit; QuakeC and FTEQCC are gone (`git log -- QC` has the history; tag-fre
 the switch's commits). Rules while the code still has the converted shape:
 - Keep its float semantics: the files build with `-ffp-contract=off` (no FMA) and off MSVC `-fno-strict-aliasing`;
   a field is read and written as float and int.
-- A new global, field or function name the engine or a save looks up by name must also exist in the built-in progs
-  image (game_image.cpp: the tables); until the image is generated from the C++ (the next steps, QC_TO_CPP.md
-  section 9), add game state to existing fields or to C++ (engine-side) state, and say so in the round notes.
+- **Game code: globals, fields and functions.** The engine builds the server's progs from the game's C++ tables at
+  each load (vr_qccpp.cpp `VR_QCCpp_BuiltinProgs`; no progs.dat, no fixed image: QC_TO_CPP.md section 12), so a new
+  name the engine, a map's entity keys or a save look up is a line in a table:
+  - a global: a member at the end of `qglobals` (game_globals.h, after the last one: the offsets above are fixed),
+    its definition in game_defs.cpp's `globaldefs` (`{"name", QG(name), ev_float | QSAVE}`: `QSAVE` for a global
+    saves keep, by name; `ev_string`/`ev_entity`/`ev_vector`/...), and its initial value if it has one
+    (`initfloats` `{QG(name), 5.0f}`, `initints`, `initstrings` `{QG(name), "text"}`). A global only C++ reads needs
+    no definition (or none at all: C++ state can be a file-scope variable).
+  - a field: a member at the end of `qfields` (game_fields.h) and its line at the end of game_table.cpp's
+    `qcpp_fields` (`{"name", <offset>, ev_float}`: the offset is the member's, `offsetof (qfields, name) / 4`). Map
+    keys of that name are then parsed into it, and saves keep it.
+  - a function the engine or a save names (a spawn function, a think): a line at the end of game_table.cpp's
+    `qcpp_functions` (`{"name", &qc::name}`; its number is its index there); a function only C++ calls needs none.
+  - a string the code makes: `PR_SetEngineString ("text")` (a static string), or an `initstrings` value of a global.
+  - frame functions (`QCPP_STATE`): run `python Misc/quakevr/game_frames.py` after adding or changing them (it
+    regenerates game_frames.cpp, the dequant's frame table, from the code; `--check` says whether it is current).
+  The build fails on a definition past `qglobals`/`qfields` (a Sys_Error at the load names it).
 - Test code stays out of releases: a test file (`*_test.cpp`, the stealth tests, `vr_testutil.cpp`) is wrapped whole
   in `#ifdef QVR_TESTS` ... `#endif` (game_rt.h defines it unless `QVR_NO_TESTS`: a release build's
   `/p:QvrReleaseVersion` or `/p:QvrQcNoTests=1`, CMake's `-DQVR_NO_TESTS=ON`), and every call into it from game code
