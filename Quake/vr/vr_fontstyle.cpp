@@ -1,3 +1,5 @@
+#include "q_types.h"
+#include "cvar_type.h"
 #include "vr_alloccount.h"
 // vr_fontstyle.cpp -- the 2D font restyled (Advanced Settings > HUD and Menus > Menu, "Fonts"): the console font
 // (conchars), Quake's text box pieces (gfx/box_*.lmp) and the main menu's lettering (vr_bigfont.cpp) upscaled 4x when
@@ -21,7 +23,6 @@
 #include "vr_fontstyle.hpp"
 #include "vr_cvars.hpp" // the vr_font_* cvars (by token pasting)
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

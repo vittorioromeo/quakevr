@@ -6,6 +6,7 @@
 // namespace is namespace menu_detail (each file's own names in it too, none repeated): its types here, its variables
 // and the functions another file uses declared here and defined in the file that has them.
 
+#include "cvar_type.h"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
 #include "vr_cheats.hpp"

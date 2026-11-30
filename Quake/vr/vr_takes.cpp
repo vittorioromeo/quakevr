@@ -7,10 +7,11 @@
 // (OBS still closing the file) is tried again every half second for vr_takes_move_wait seconds.
 
 #include "vr_takes.hpp"
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include "vr_obs.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
@@ -40,7 +41,6 @@
 #include "Zancle/String/StringView.hpp"
 
 #include "vr_api.h"
-#include "vr_backend.hpp"
 
 extern "C"
 {

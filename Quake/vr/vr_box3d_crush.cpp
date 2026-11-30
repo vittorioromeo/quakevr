@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "pr_comp.h"

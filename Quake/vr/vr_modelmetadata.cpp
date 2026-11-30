@@ -1,4 +1,5 @@
 // vr_modelmetadata.cpp -- shared main-thread cache; string-only identification is pure.
+#include "q_types.h"
 #include <string.h>
 #include "vr_strings.hpp"
 #include "vr_modelmetadata.hpp"

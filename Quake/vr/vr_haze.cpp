@@ -1,5 +1,6 @@
 // vr_haze.cpp -- see vr_haze.hpp.
 
+#include "q_types.h"
 #include "vr_glutil.hpp"
 #include "vr_geom.hpp"
 #include "vr_modelmetadata.hpp"
@@ -7,9 +8,7 @@
 #include "vr_bttrails.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "bspfile.h"
-#include "q_gl.h"
 #include "console.h"
 #include "vid.h"
 #include "render.h"

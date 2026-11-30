@@ -1,3 +1,4 @@
+#include "q_types.h"
 #include "vr_alloccount.h"
 // vr_normalmaps.cpp -- the normal maps Quake VR makes for the world's textures and the models' skins (vr_normalmaps;
 // gl_texmgr.c's TexMgr_LoadNormalMap makes them textures): from a texture's shading or a skin's colours, with the heights

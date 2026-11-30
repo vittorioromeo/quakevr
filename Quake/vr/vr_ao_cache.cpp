@@ -1,7 +1,6 @@
 // vr_ao_cache.cpp -- the AO bakes kept on disk (vr_ao_cache): see vr_ao.cpp.
 
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "modelgen.h"
 #include "glquake.h"

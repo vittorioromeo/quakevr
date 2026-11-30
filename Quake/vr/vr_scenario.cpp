@@ -3,6 +3,9 @@
 // settings put back when the test ends; vr_scenario validate and runall check every file headless.
 
 #include "vr_scenario.hpp"
+#include "q_types.h"
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,7 +13,6 @@
 #include "vr_box3d.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_checklist.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"
@@ -39,7 +41,6 @@
 #include "vr_toolgun.hpp"
 #include "vr_trace.hpp"
 #include "vr_tunables_api.hpp"
-#include "vr_zancle.hpp"
 
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Base/SizeT.hpp"

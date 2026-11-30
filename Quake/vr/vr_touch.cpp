@@ -6,18 +6,15 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "console.h"
 #include "draw.h"
 #include "host.h"
 #include "Zancle/Math/Fabs.hpp"
 #include "vr_backend.hpp"
 #include "vr_hands.hpp"
-#include "vr_gadget.hpp"
 #include "vr_gadgetlock.hpp"
 #include "vr_gearlights.hpp"
 #include "vr_gfx.hpp"
-#include "vr_main.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Base/Strlen.hpp"

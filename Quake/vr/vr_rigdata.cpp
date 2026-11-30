@@ -1,6 +1,7 @@
 // vr_rigdata.cpp -- the rigs' and animations' override data: see vr_rigdata.hpp.
 
 #include "vr_rigdata.hpp"
+#include "q_types.h"
 #include <stdint.h>
 #include "vr_cvars.hpp"
 #include "q_stdinc.h"

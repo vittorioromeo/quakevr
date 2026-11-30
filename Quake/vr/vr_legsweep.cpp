@@ -26,8 +26,8 @@
 // over the other way (forward or backward of its own facing, or to a side: whichever way the sweep goes past it).
 
 #include "vr_legsweep.hpp"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -39,7 +39,6 @@
 #include "client.h"
 #include "gl_model.h"
 #include "Zancle/Math/Fabs.hpp"
-#include "vr_backend.hpp"
 #include "vr_profile.h"
 #include "vr_mgroups.hpp"
 #include "vr_melee_shared.h"
@@ -55,7 +54,6 @@
 #include "vr_mem.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_motion.hpp"
-#include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_ragactive.hpp"
 #include "vr_render.hpp"

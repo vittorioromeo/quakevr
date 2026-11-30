@@ -2,8 +2,8 @@
 // impacts and splashes (rockets, sparkles, blobs, lava, teleports), liquids (mist, splash), fire, AD's streams, tank
 // fire, electricity, embers and shells.
 
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "bspfile.h"
 #include "render.h"
 #include "client.h"

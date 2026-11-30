@@ -1,8 +1,8 @@
 // vr_lagcomp.cpp -- lag compensation (vr_lagcomp.hpp; MP_PLAN.md, B8b).
 
 #include "vr_lagcomp.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"

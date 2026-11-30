@@ -1,6 +1,7 @@
 // vr_ragactive.cpp -- active ragdolls (vr_ragactive.hpp; archive/ROUND22.md, "Active ragdolls: core and deaths").
 
 #include "vr_ragactive.hpp"
+#include <stdint.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"

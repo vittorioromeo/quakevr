@@ -2,7 +2,6 @@
 
 #include "vr_strings.hpp"
 
-#include "q_stdinc.h"
 #include "common.h"
 #include "Zancle/String/StringView.hpp"
 

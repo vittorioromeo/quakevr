@@ -24,7 +24,6 @@
 
 #include "vr_api.h"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"
@@ -38,7 +37,6 @@
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_testkit.hpp"
-#include "vr_zancle.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan.hpp"

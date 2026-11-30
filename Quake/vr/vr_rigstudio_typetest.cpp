@@ -9,9 +9,9 @@
 // Backspace, Enter: "arm" (the bones filtered, the tool and the game's keys untouched); the console's key opens and
 // closes the console. Ends on `rigstudio typing: N passed, M failed`.
 
+#include "keys_seat.h"
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "console.h"

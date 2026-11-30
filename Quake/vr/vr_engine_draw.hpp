@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "q_types.h"
+#include "cvar_type.h"
 #include "q_stdinc.h"
 #include "cvar.h"
 #include "wad.h"

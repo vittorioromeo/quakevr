@@ -14,12 +14,12 @@
 // the crouched trunk (solveTorso) and lays the legs on the floor behind (solveLeg); the arms follow the controllers from
 // wherever the turned chest puts the shoulders.
 
+#include "q_types.h"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "cmd.h"
 #include "progs.h"

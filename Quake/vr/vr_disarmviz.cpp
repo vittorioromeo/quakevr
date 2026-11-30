@@ -2,7 +2,6 @@
 
 #include "vr_disarmviz.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

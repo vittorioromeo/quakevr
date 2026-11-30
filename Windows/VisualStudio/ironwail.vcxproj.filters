@@ -312,6 +312,24 @@
     <ClInclude Include="..\..\Quake\cfgfile.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\client_seat.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\cvar_type.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\keys_seat.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\q_types.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\refdef.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vid_rect.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\cvar.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -4768,6 +4786,9 @@
       <Filter>VR</Filter>
     </ClInclude>
     <ClInclude Include="..\..\Quake\vr\vr_gunvariants.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_hand.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_handfit.cpp">

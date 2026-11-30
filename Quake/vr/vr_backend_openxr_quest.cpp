@@ -4,6 +4,7 @@
 // Requested on Android alone, each when the runtime offers it (docs/vr-port/QUEST_OPTIMISATIONS.md, C4a); on the PC every
 // function here finds nothing enabled and does nothing.
 
+#include <stdint.h>
 #include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"

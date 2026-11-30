@@ -6,6 +6,8 @@
 // kept in standard-Quake mode: the mission-pack HUDs and weapon encodings do not apply
 // to the VR progs, which use their own weapon IDs.
 
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>

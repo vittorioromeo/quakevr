@@ -1,8 +1,8 @@
 // vr_selfshot.cpp -- see vr_selfshot.hpp.
 
 #include "vr_selfshot.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "mathlib.h"
 #include "pr_comp.h"

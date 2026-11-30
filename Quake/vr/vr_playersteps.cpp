@@ -22,10 +22,10 @@
 //   is the one sound (the touchdown is still counted, and the footprints have it).
 
 #include "vr_playersteps.hpp"
+#include "q_types.h"
 
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "progs.h"
 #include "console.h"

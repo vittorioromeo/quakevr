@@ -19,6 +19,8 @@
 // The main thread never waits: poll() hands over the cvars and takes the thread's last state, under a lock held for a
 // copy.
 
+#include "q_types.h"
+#include "keys_seat.h"
 #include "vr_menuui.hpp"
 #include "vr_random.hpp"
 #include "vr_obs.hpp"

@@ -3,7 +3,6 @@
 // Split from vr_foegrab.cpp (a pure move); what they share is in vr_foegrab_internal.hpp.
 
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

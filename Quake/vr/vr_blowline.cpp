@@ -22,13 +22,13 @@
 // vr_blowline_dump prints all of it, and QC's Show Disarm Volumes draws the line on the monster.
 
 #include "vr_blowline.hpp"
+#include "q_types.h"
+#include "cvar_type.h"
 
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"
-#include "cvar.h"
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"

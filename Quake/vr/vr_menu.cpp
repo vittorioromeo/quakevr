@@ -12,6 +12,15 @@
 // The page groups are in vr_menu_pages_debug.cpp, vr_menu_pages_gameplay.cpp and vr_menu_pages_settings.cpp;
 // what they share with this file is in vr_menu_internal.hpp.
 
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include "q_types.h"
+#include "cvar_type.h"
+#include "keys_seat.h"
+#include "Zancle/Math/Exp.hpp"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <math.h>
 #include "q_stdinc.h"

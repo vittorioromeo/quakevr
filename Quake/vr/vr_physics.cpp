@@ -4,9 +4,9 @@
 // The touches, the second think timer and the touch rules are inactive unless the server runs
 // Quake VR progs; the movement works with any progs (and moves a mod's shots to the gun).
 
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include "vr_box3d.hpp"
-#include "vr_random.hpp"
-#include "vr_trace.hpp"
 #include "vr_climb.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_netmove.hpp"
@@ -14,7 +14,6 @@
 #include "vr_tunables.hpp"
 #include "vr_disarmhull.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -32,7 +31,6 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_engine_server.hpp"
-#include "vr_backend.hpp"
 #include "vr_profile.h"
 #include "vr_grab.hpp"
 #include "vr_physics.hpp"
@@ -49,7 +47,6 @@
 #include "vr_protocol.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
-#include "vr_particles.hpp"
 #include "vr_profile.hpp"
 #include "vr_tracy.h"
 
@@ -73,7 +70,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 #include "vr_api.h"
 

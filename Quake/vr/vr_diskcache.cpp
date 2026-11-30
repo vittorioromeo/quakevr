@@ -3,6 +3,7 @@
 // root now, one way to make a folder, prune it, write a file and count.
 
 #include "vr_diskcache.hpp"
+#include "cvar_type.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>

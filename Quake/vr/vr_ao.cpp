@@ -1,5 +1,8 @@
 // vr_ao.cpp -- dynamic ambient occlusion: see vr_ao.hpp.
 
+#include <stdlib.h>
+#include "q_types.h"
+#include "cvar_type.h"
 #include "vr_diskcache.hpp"
 #include "vr_geom.hpp"
 #include "vr_modelmetadata.hpp"

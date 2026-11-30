@@ -1,9 +1,9 @@
 // vr_foveated.cpp -- see vr_foveated.hpp.
 
 #include "vr_foveated.hpp"
+#include <stdlib.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "cvar.h"
 #include "q_gl.h"
 #include "console.h"

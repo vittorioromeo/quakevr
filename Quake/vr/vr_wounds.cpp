@@ -1,5 +1,7 @@
 // vr_wounds.cpp -- see vr_wounds.hpp.
 
+#include "q_types.h"
+#include "client_seat.h"
 #include "vr_random.hpp"
 #include "vr_attach.hpp"
 #include "vr_seat.hpp"
@@ -12,13 +14,11 @@
 #include "vr_dents.hpp"
 #include "vr_bloodstream.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"
 #include "common.h"
 #include "bspfile.h"
-#include "q_gl.h"
 #include "progs.h"
 #include "server.h"
 #include "console.h"
@@ -32,7 +32,6 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_modelcollide.hpp"
-#include "vr_particles.hpp"
 #include "vr_playergore.hpp"
 #include "vr_profile.hpp"
 #include "vr_protocol.hpp"

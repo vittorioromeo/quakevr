@@ -1,7 +1,10 @@
 // vr_hull.cpp -- see vr_hull.hpp.
 
+#include <limits.h>
+#include <stdio.h>
+#include "q_types.h"
+#include "cvar_type.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -65,8 +68,6 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
-#include "vr_zancle.hpp"
-#include "vr_srvrandom.hpp"
 
 namespace qvr::hull
 {

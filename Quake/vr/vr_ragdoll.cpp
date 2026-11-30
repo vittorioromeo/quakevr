@@ -2,6 +2,10 @@
 // model made from it in memory, and the client's drawing of the server's ragdolls. See vr_ragdoll.hpp; the bodies and
 // joints are vr_box3d.cpp's ("Ragdolls"); archive/ROUND21.md, "Ragdolls".
 
+#include <math.h>
+#include <stdint.h>
+#include <string.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"

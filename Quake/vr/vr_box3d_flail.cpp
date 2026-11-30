@@ -18,6 +18,8 @@
 // its swing) with the hand: speeds are the hand's time's (handTime).
 // The view draws the head and its chain (vr_flail.cpp) where the step left them (flailHead).
 
+#include <stdint.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"

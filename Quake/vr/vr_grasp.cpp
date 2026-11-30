@@ -1,8 +1,8 @@
 // vr_grasp.cpp -- see vr_grasp.hpp.
 
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "mathlib.h"
 #include "console.h"
 #include "render.h"

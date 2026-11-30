@@ -10,11 +10,11 @@
 //           cause: each seat's pass drew the last seat's relinked plates), seatfire (each seat's +attack fires)
 // Verdict "seat_sync_test: N passed, M failed".
 
+#include "q_types.h"
 #include "vr_seat.hpp"
 
 #include "vr_agarmor.hpp"
 #include "vr_box3d.hpp"
-#include "q_stdinc.h"
 #include "common.h"
 #include "net.h"
 #include "cmd.h"

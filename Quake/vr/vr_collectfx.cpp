@@ -20,8 +20,8 @@
 // loose round by contact (dropped on it, thrown in) alike (server::sendCollectSeen).
 
 #include "vr_collectfx.hpp"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"
@@ -32,7 +32,6 @@
 #include "client.h"
 #include "gl_model.h"
 #include "host.h"
-#include "vr_backend.hpp"
 #include "vr_hands.hpp"
 #include "vr_body.hpp"
 #include "vr_client.hpp"
@@ -41,7 +40,6 @@
 #include "vr_held.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
-#include "vr_protocol.hpp"
 #include "vr_view.hpp"
 
 #include "Zancle/Base/SizeT.hpp"

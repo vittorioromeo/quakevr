@@ -10622,6 +10622,21 @@ Each case run with run_baseline (`--slow --no-cache --only`, QVR_NO_POOL=1), 3 r
 
 vr_menu_filter_test "best suggestion" failure was a stale expectation, not a ranking bug: Fold Animation Time lives under Advanced Settings (menunav4 moved it out of the Options tree), and the root phase types on Options, whose suggestions cover only its own tree (the only hits for "fold anim" were weak ones, Teleport first). The phase now types "teleport rang" and expects Teleport Range (Options > Comfort, Teleport and Turning). vr_menu_filter_test 32/0 VR and flat, vr_menu_search_filter_test 12/0.
 
+## Include untangling, phase 5: the shared VR headers (vr_seat, vr_cvars, vr_main) slimmed (branch agent/includes-5, 2026-11-30)
+
+- What: small engine headers for what the shared VR headers embed: `q_types.h` (Quake's plain types, no C library),
+  `vid_rect.h`, `refdef.h`, `client_seat.h` (the seat's input/view/HUD structs), `keys_seat.h`, `cvar_type.h`; the big
+  headers include them. vr_seat.hpp, vr_cvars.hpp and vr_main.hpp now include only those (vr_main.hpp declares the
+  backend's types; `vr_hand.hpp` has the Hand enum). `replace_vr_engine.py --transitive --drop --force=...` (new options)
+  gave 502 VR files their own includes and dropped the unused project headers from .cpp files.
+- Proof: obj_compare (--old-tree --align-lines) 58 of 60 sampled files byte-identical (2 OpenXR files: no old side).
+- Numbers (BUILD_SPEED.md, "includes-5"): the headers alone 4-10x cheaper (vr_seat.hpp 220 -> 19 ms, vr_main.hpp
+  422 -> 61, vr_cvars.hpp 195 -> 59, loaded machine); full rebuilds unchanged within noise (his path 792 -> 889 CPU-s,
+  no PCH 948 -> 1004, load ~67%): glm, q_stdinc.h and progs.h still reach every VR file through its own includes. Gain:
+  edits of client.h / keys.h / render.h / cvar.h / vr_backend.hpp recompile only their users.
+- Not done: the vr_cvars.hpp split by area and glm in vr_backend.hpp's Pose (BUILD_SPEED "Next": a slim glm core first).
+- Tests: none (his words: build only). Kit build (ccache, no PCH), his path profiled with and without PCH, Android native
+  build (OpenXR on): see the report.
 ## threadpool1: the job system audited and documented; the armed humanoids' solve batch runs the longest first (branch agent/threadpool1, 2026-11-30)
 
 His words (2026-11-28/30): QuakeC to C++ "correct, idiomatic, then the thread pool, then benchmarks"; "let's have some
@@ -10715,3 +10730,28 @@ job" (5) has the routing rule.
 **Quest A/B plan (for questopt):** combat_48 and ad_sepulcher with `vr_ao_jobs 0` / `1` interleaved, 3 each: the perf
 recorder's `ao occluders` (the Quest's "lights" 0.57 ms holds it) and main-thread busy; `vr_ao_hash` printed at each
 window's end must be equal.
+## questopt5-3: ad_sepulcher's walks of every edict through the edict index, -4.2 ms busy on the Quest (branch agent/questopt5-3, 2026-11-30)
+
+- **Why**: ad_sepulcher has 4,568 edicts in use (2,613 with a model), 17 KB each: a loop reading a few fields of every
+  edict pays a cache and TLB miss per field per edict, far dearer on the Quest than the PC shows.
+- **Climbable ropes' look for new ropes** (vr_climbrope.cpp serverFrame): the three rope classes stepped through the
+  edict index (edictindex::nextClassname, merged in edict order as the walk met them; every class looked up again
+  after a rope is made). PC 0.12-0.16 ms -> under the profile's floor (ad_sepulcher has none).
+- **Monster Health's look for new monsters** (vr_mgroups.cpp VR_MonsterHealth_Frame): the index's FL_MONSTER bit.
+- **Armour sent** (vr_agarmor.cpp serverFrame, new profile scope "armour sent"): only the players, the entities with
+  .vr_ar_type or .vr_pp_type not 0 (two new "not 0" fields of the edict index, vr_edictindex.cpp) and those last sent a
+  state, in edict order (stateOf is 0 when both are 0): 67 entities a frame instead of 4,568; PC 0.15 -> 0.03 ms.
+- **`sv_perf_off`** bits (world.c): 8 ropes' index, 16 Monster Health's, 64 armour's visit list (32 unused: below).
+- **Headset** (QUEST_OPTIMISATIONS.md "The walks of every edict in ad_sepulcher"): the three together busy 40.38 ->
+  36.16 ms, server 26.37 -> 21.58; hip1m1 69 woken 8.85 -> 8.92 (noise), server 4.48 -> 4.39. Beta6 put back
+  (`install -r`), his 461 saves/configs md5-equal (8 autosaves restored); the 3 new files moved to
+  /data/local/tmp/q5_parked3/. No prox_close, no setting changed.
+- **Tried and dropped**: ED_Prefetch (the next edicts' cache lines asked for early in SV_Physics, the entity send,
+  Box3D's sync): +1.85 ms busy on the Quest, nothing on the PC. A list of vr_nav's approach-slot holders (its walk of
+  every agent): navsteer's share of QuakeC unchanged on the PC; its path searches are 0.10 of its ~0.25 ms (1.95 a
+  frame, 388 of 406 full ones partial: the foe unreachable, 71 us each).
+- **Tests**: mp beastmp 19/0 (one earlier run 18/1: "corpses settled", a wizard's ragdoll piece 0.57 units off: ragdoll
+  settling, passes again), mp ropes 9/0, mp rules 16/0.
+- **Next**: the walks still whole: SV_Physics' loop (an index of edicts with a think due or moving would skip ~4,000),
+  Box3D's sync and hull prebuild and SV_WriteEntitiesToClient (only those with a model plus Box3D's active slots: a
+  "modelindex not 0" index; 7 engine writes to notify); then navsteer's unreachable-foe searches, agpose (8 us a call).

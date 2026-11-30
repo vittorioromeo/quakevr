@@ -2,6 +2,7 @@
 // port of relight_maps.py's glow_lights): the faces by texture, the things they make up, fixtures and liquids' spots,
 // the glowing textures' images measured, and the lights written out.
 
+#include "q_types.h"
 #include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
@@ -24,7 +25,6 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
 
 extern "C" {
 void VR_HeapFree(void* pointer);                                       // vr_alloccount.cpp

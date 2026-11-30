@@ -1,5 +1,7 @@
 // vr_decals.cpp -- see vr_decals.hpp.
 
+#include "q_types.h"
+#include "cvar_type.h"
 #include <stdlib.h>
 #include "vr_random.hpp"
 #include "vr_modelmetadata.hpp"
@@ -8,13 +10,11 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"
-#include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
 #include "server.h"
@@ -41,7 +41,6 @@
 #include "vr_profile.hpp"
 #include "vr_protocol.hpp"
 #include "vr_retro.hpp"
-#include "vr_stereo.hpp"
 #include "vr_ring.hpp"
 #include "vr_trace.hpp"
 
@@ -62,7 +61,6 @@
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"

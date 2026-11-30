@@ -8,7 +8,6 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_gfx.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "protocol.h"
 #include "render.h"
 #include "client.h"

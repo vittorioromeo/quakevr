@@ -3,7 +3,6 @@
 #include "vr_pouchitems.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "cmd.h"
@@ -13,9 +12,7 @@
 
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "vr_modelmetadata.hpp"
 #include "vr_props.hpp"
-#include "vr_protocol.hpp"
 #include "vr_view.hpp"
 #include "vr_geom.hpp"
 

@@ -7,8 +7,10 @@
 // keys.c's Key_Console and Char_Console).
 
 #include "vr_vkeyboard.hpp"
+#include "cvar_type.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
@@ -28,7 +30,6 @@
 #include "vr_files.hpp"
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
-#include "vr_main.hpp"
 #include "vr_menu.hpp"
 #include "vr_menupaint.hpp"
 #include "vr_menuui.hpp"

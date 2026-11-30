@@ -6,6 +6,7 @@
 // The same panel during a map load: the hull's wait for the world's collision (VR_MapLoadingFrame), and the whole load's
 // stages in player words once it has run a second (flatloadbar: qvr::loadbar, VR_LoadCount, VR_LoadPump), flat and VR.
 
+#include "q_types.h"
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "q_stdinc.h"
@@ -13,7 +14,6 @@
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
-#include "q_gl.h"
 #include "server.h"
 #include "console.h"
 #include "wad.h"

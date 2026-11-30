@@ -1,11 +1,11 @@
 // vr_arenaxray.cpp -- see vr_arenaxray.hpp.
 
 #include "vr_arenaxray.hpp"
+#include "q_types.h"
 
 #include "vr_api.h"
 #include "vr_api_render.h"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "common.h"
 #include "mathlib.h"
 #include "cvar.h"

@@ -9,9 +9,9 @@
 // the pass's lights and clusters (R_PushDlights), skipping what the pass drew.
 
 #include "vr_stereo_single.hpp"
+#include "q_types.h"
 
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "bspfile.h"

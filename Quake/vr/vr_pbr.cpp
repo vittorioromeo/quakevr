@@ -1,5 +1,6 @@
 // Content-addressed companion maps. No diffuse replacement or game-specific texture-name rules.
 #include "vr_pbr.hpp"
+#include "q_types.h"
 #include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
@@ -7,7 +8,6 @@
 #include "common.h"
 #include "zone.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "client.h"
 #include "gl_model.h"

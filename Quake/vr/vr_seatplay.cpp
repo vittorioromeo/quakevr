@@ -11,6 +11,7 @@
 // vr_seat_play_test: seat 2 joins a running game by a mock pad, moves by its stick, is seen by seat 1 as a player,
 // leaves, and joins again with its things (coop); in deathmatch it spawns, moves and leaves. Verdict
 // "seat_play_test: N passed, M failed".
+#include "q_types.h"
 #include "cvar.h"
 #include "glquake.h"
 #include "host.h"
@@ -21,7 +22,6 @@
 
 #include "vr_cvars.hpp"
 #include "vr_deskaudio.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "mathlib.h"

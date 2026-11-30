@@ -8,16 +8,15 @@
 // barrel going up and back towards the player first (the old engine's TurnVector(fwd, up, a)).
 
 #include "vr_flick.hpp"
+#include "vr_hand.hpp"
 #include "vr_handsource.hpp"
 #include "vr_client.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "console.h"
 #include "client.h"
 #include "host.h"
 #include "vr_hands.hpp"
-#include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"

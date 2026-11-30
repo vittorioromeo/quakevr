@@ -11,6 +11,9 @@
 // The log over it (vr_notify_wrist) is the console's notify lines (console.c keeps the times of
 // its last 16 lines for it: Con_NotifyLine), laid out by vr_text3d facing the viewer.
 
+#include "q_types.h"
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include "vr_menuui.hpp"
 #include "vr_gadget.hpp"
 #include "vr_fontstyle.hpp"

@@ -14,6 +14,7 @@
 
 #pragma once
 
+#include "q_types.h"
 #include "q_stdinc.h"
 #include "vr_view.hpp"
 

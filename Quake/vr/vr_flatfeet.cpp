@@ -10,10 +10,8 @@
 #include "vr_flatfeet.hpp"
 #include <stddef.h>
 
-#include "vr_api.h"
 #include "vr_avatar.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"

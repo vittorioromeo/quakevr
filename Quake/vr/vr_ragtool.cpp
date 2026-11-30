@@ -5,6 +5,9 @@
 // the console lists and the presets follow.
 
 #include "vr_ragtool.hpp"
+#include "q_types.h"
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "sys.h"

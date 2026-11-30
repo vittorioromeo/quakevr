@@ -5,11 +5,9 @@
 #include "vr_cvars.hpp"
 #include "vr_decals.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
-#include "q_gl.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"

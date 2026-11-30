@@ -32,17 +32,17 @@
 // frames is a few units off it at most mid-swing (vr_anim_smooth_check). What is drawn on the body (the beasts' armour)
 // reads the drawn shape itself: drawnPoints, the same memo and rows as the draw (ROUND26.md "armourrebuild").
 
+#include <stdint.h>
+#include "q_types.h"
 #include "vr_animsmooth_internal.hpp"
 #include "vr_geom.hpp"
 #include "vr_agarms.hpp"
 #include "vr_aglegs.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_jobs.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "zone.h"
-#include "q_gl.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"

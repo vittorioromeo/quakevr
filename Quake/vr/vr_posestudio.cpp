@@ -1,8 +1,10 @@
 // vr_posestudio.cpp -- the Pose Studio: see vr_posestudio.hpp.
 
 #include "vr_posestudio.hpp"
+#include "cvar_type.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
@@ -48,7 +50,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
-#include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 #include "vr_toolpanel.hpp"
 

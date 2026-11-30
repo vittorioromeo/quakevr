@@ -9,6 +9,7 @@
 // share of the leg's length.
 
 #include "vr_bodytrack.hpp"
+#include "vr_hand.hpp"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

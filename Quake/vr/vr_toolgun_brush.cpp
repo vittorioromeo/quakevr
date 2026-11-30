@@ -5,7 +5,6 @@
 
 #include "vr_toolgun_brush.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
@@ -20,10 +19,8 @@
 #include "vr_backend.hpp"
 #include "vr_brushes.hpp"
 #include "vr_cvars.hpp"
-#include "vr_hands.hpp"
 #include "vr_held.hpp"
 #include "vr_lines.hpp"
-#include "vr_main.hpp"
 #include "vr_physsound.hpp"
 #include "vr_text3d.hpp"
 #include "vr_toolgun.hpp"

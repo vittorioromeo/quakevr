@@ -11,6 +11,9 @@
 // vr_motion_eval (vr_motion_eval.cpp) plays many takes, each in the map loaded afresh, and checks each one's
 // events against quakevr/motions/expect.cfg; what the two files share is vr_motion_play_internal.hpp.
 
+#include "q_types.h"
+#include "cvar_type.h"
+#include "vr_hand.hpp"
 #include "vr_strings.hpp"
 #include "vr_geom.hpp"
 #include "vr_anchor.hpp"
@@ -19,13 +22,11 @@
 #include "vr_motion.hpp"
 #include "vr_motion_take.hpp"
 #include "vr_motion_play_internal.hpp"
-#include "vr_motion_review.hpp"
 
 #include "vr_cvars.hpp"
 #include "vr_cvars_util.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "mathlib.h"
@@ -44,7 +45,6 @@
 #include "vr_main.hpp"
 #include "vr_progs.hpp"
 #include "vr_twohand.hpp"
-#include "vr_units.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Copy.hpp"
@@ -71,9 +71,7 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
-#include "vr_zancle.hpp"
 #include "vr_srvrandom.hpp"
-#include "vr_weapon_ids.h"
 
 #include <stdio.h>
 #include <stdlib.h>

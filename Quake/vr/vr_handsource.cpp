@@ -1,13 +1,11 @@
 // vr_handsource.cpp -- see vr_handsource.hpp.
 
 #include "vr_handsource.hpp"
+#include "vr_hand.hpp"
 #include "vr_seat.hpp"
-#include "vr_backend.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "console.h"
 #include "Zancle/Base/IntTypes.hpp"
-#include "vr_hands.hpp"
 
 namespace qvr::handsource
 {

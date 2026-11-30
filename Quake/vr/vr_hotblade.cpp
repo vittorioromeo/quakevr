@@ -1,7 +1,6 @@
 // vr_hotblade.cpp -- see vr_hotblade.hpp.
 
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "protocol.h"

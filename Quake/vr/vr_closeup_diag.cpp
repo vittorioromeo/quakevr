@@ -12,7 +12,6 @@
 
 #include "vr_closeup.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "cmd.h"
 #include "progs.h"

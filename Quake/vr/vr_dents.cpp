@@ -1,11 +1,10 @@
 // vr_dents.cpp -- flesh dents (vr_dents.hpp; archive/ROUND22.md, "Flesh dents").
 
+#include "q_types.h"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
 #include "vr_dents.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
-#include "q_gl.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"

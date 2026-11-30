@@ -3,7 +3,6 @@
 // was made (.vr_born: the props made since the map loaded). See vr_cheats.hpp.
 
 #include "vr_cheats.hpp"
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "common.h"
 #include "cmd.h"
@@ -17,7 +16,6 @@
 #include "host.h"
 #include "vr_cvars.hpp"
 #include "vr_decals.hpp"
-#include "vr_gore.hpp"
 #include "vr_wounds.hpp"
 #include "vr_bodyblood.hpp"
 #include "vr_particles.hpp"

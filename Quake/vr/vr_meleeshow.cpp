@@ -1,10 +1,10 @@
 // vr_meleeshow.cpp -- Show Melee Blades: see vr_meleeshow.hpp.
 
 #include "vr_meleeshow.hpp"
+#include "q_types.h"
 #include <stdlib.h>
 
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"

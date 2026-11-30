@@ -4,13 +4,12 @@
 // says what each hand's counter reads and where bullet time's meter stands (VR_FlatHudHand, VR_FlatHudTime), and
 // vr_flathud_report prints both.
 
+#include "cvar_type.h"
+#include "vr_hand.hpp"
 #include "vr_api.h"
-#include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_bullettime.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "q_items.h"
-#include "cvar.h"
 #include "cmd.h"
 #include "console.h"
 #include "vid.h"
@@ -21,7 +20,6 @@
 #include "vr_weapon_ids.h"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_zancle.hpp"
 
 extern "C" cvar_t scr_sbarscale; // gl_screen.c
 

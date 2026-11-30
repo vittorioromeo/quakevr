@@ -2,8 +2,8 @@
 // for ericw-tools' light, and their light read back from the relit world.
 
 #include "vr_brushbake.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "bspfile.h"
 #include "client.h"

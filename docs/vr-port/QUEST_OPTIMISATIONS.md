@@ -2610,3 +2610,28 @@ one scene a launch, 8 blocks of 432 frames interleaved ABBA, the A/B a test knob
   not yet seen on the headset (the APK above predates it).
 - Next in ad_sepulcher (PC, after these): QuakeC 1.7 ms (navsteer 0.25, agpose 0.20, findflagsdue 0.05), SV_Physics' own
   0.6, box3d 0.45, climbable ropes' new-rope scan 0.16 (a walk of every edict with a classname compare), armour 0.15.
+
+## The walks of every edict in ad_sepulcher (questopt5-3, 2026-11-30)
+
+Same method (measurement APK of agent/questopt5-3 9c24a1aca, his config, unworn, 72 Hz, dynres on, seeds 7); the
+ad_sepulcher launch interleaves three values (0, 88, 32: ABCCBA, CBAABC), 4 blocks of 432 frames each; hip1m1 ABBA.
+`sv_perf_off` bits: 8 ropes' look through the edict index, 16 Monster Health's, 64 armour sent to the entities that
+can have some, 32 ED_Prefetch in the whole walks (0 = all on). ad_sepulcher has 4,568 edicts in use, 17 KB each.
+
+| change | scene | busy med / p90 off -> on | server off -> on | QuakeC off -> on | late |
+|---|---|---|---|---|---|
+| three walks through the index (`88` vs 0) | ad_sepulcher, every monster woken | **40.38 / 52.30 -> 36.16 / 44.80** | **26.37 -> 21.58** | 10.45 -> 9.32 | 99% -> 99% |
+| ED_Prefetch (`32` vs 0): **worse, removed** | ad_sepulcher, every monster woken | 34.31 / 43.13 -> 36.16 / 44.80 | 20.69 -> 21.58 | 8.88 -> 9.32 | 99% -> 99% |
+| all (`120` vs 0) | hip1m1, 69 woken | 8.85 / 9.97 -> 8.92 / 9.94 | 4.48 -> 4.39 | 3.26 -> 3.26 | 0.46% -> 0.34% |
+
+- **Climbable ropes' new ropes** (vr_climbrope.cpp): the three rope classes through edictindex::nextClassname, merged in
+  edict order. **Monster Health** (vr_mgroups.cpp): the index's FL_MONSTER. **Armour sent** (vr_agarmor.cpp): the
+  players, .vr_ar_type or .vr_pp_type not 0 (two new "not 0" fields of the index) and those last sent a state: 67
+  entities a frame instead of 4,568 (PC 0.15 -> 0.03 ms). Together -4.2 ms busy, -4.8 ms server: each walk paid a
+  TLB miss per field per edict, far dearer on the Quest than the PC suggested (0.3 ms there).
+- **ED_Prefetch** (asking for the next edicts' cache lines in SV_Physics, the entity send and Box3D's sync): +1.85
+  ms busy on the Quest, nothing on the PC: removed. The whole walks left want the index instead (below).
+- Busy with these (prefetch off): 34.3 ms, from questopt5-2's 40.35. Still CPU-bound (99% late).
+- Next: the walks still whole: SV_Physics' loop (every edict's think; an index of edicts with a think due or a
+  movetype other than none would skip ~4,000), Box3D's sync and hull prebuild and SV_WriteEntitiesToClient (only the
+  2,613 with a model, plus Box3D's active slots: a "modelindex not 0" index, 7 engine writes to notify).

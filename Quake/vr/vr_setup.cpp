@@ -1,12 +1,13 @@
 // vr_setup.cpp -- see vr_setup.hpp.
 
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include "vr_menuui.hpp"
 #include "vr_setup.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_config.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "strl_fn.h"
 #include "common.h"

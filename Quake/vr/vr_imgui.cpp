@@ -1,11 +1,11 @@
 // vr_imgui.cpp -- Dear ImGui in the game: see vr_imgui.hpp.
 
 #include "vr_imgui.hpp"
+#include "keys_seat.h"
 #include "vr_cvars.hpp"
 #include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
-#include "q_gl.h"
 #include "console.h"
 #include "vid.h"
 #include "keys.h"

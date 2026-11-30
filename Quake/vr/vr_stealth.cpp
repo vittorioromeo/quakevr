@@ -1,4 +1,4 @@
-#include "vr_alloccount.h"
+#include "q_types.h"
 // vr_stealth.cpp -- the monsters' senses' engine side: the light at a point and on each player, each player's flashlight
 // beam (QC vr_stealth.qc; docs/vr-port/STEALTH.md). Each client measures the light on its own player and sends it
 // with its lamp's beam in its VR move (vr_move.hpp): a coop client's lamp and the light he stands in are his own.
@@ -7,7 +7,6 @@
 #include "vr_geom.hpp"
 
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "bspfile.h"

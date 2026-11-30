@@ -4,7 +4,6 @@
 #include "vr_random.hpp"
 #include "vr_bodyblood.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "render.h"
 #include "client.h"
@@ -34,7 +33,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 
 

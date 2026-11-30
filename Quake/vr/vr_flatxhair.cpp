@@ -1,17 +1,16 @@
 // vr_flatxhair.cpp -- see vr_flatxhair.hpp.
 
 #include "vr_flatxhair.hpp"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_api.h"
-#include "vr_backend.hpp" // HAND_OFF / HAND_MAIN / HAND_COUNT
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "common.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "screen.h"
 #include "client.h"
@@ -28,7 +27,6 @@
 #include "vr_gadget.hpp"
 #include "vr_geom.hpp"
 #include "vr_gfx.hpp"
-#include "vr_glutil.hpp"
 #include "vr_hands.hpp"
 #include "vr_move.hpp"
 #include "vr_profile.hpp"
@@ -50,7 +48,6 @@
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api_render.h"
 
 #include <glm/geometric.hpp>

@@ -13,10 +13,10 @@
 // address; none: the lists printed).
 
 #include "vr_serverbrowser.hpp"
+#include "cvar_type.h"
 
 #include "vr_api.h"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
