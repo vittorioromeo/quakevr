@@ -12243,3 +12243,24 @@ occluded, etc.)." And: "One more small thing: crosshair should be hidden when th
 - A world panel's arrow cursor up (worldui::pointing(), static on or off): the visor crosshair is not drawn and Quake's own is hidden too
   (VR_FlatXhairOn); back when the cursor goes.
 - Test: flatxhair_test.sh scenarios staticflush/staticwall/staticthrow and panel/panelstatic/panelaway (37 passed, 0 failed).
+
+## questopt5-17: the server frame end's loops through the edict index; the catch-up measured (branch agent/questopt5-17, 2026-11-30)
+
+- Profiled a tick (PC, temporary scopes, not committed): VR_ServerFrameEnd was 0.85-0.92 ms of a ~6.3 ms tick, seven
+  loops reading a far field of all ~4,500 edicts (AD's edicts are 17 KB: a cache miss each). Now humlook, arena x-ray,
+  attach, the weapon records' check (vr_server.cpp weaponInstsKept), the stuck blades (axestick) and body contact step
+  through the edict index: five more "not 0" fields (.wi_uid, .vr_xray, .vr_hum_look, .vr_wp_state, .vr_stick_kind; the
+  index's pending mask widened to 32 bits; axestick's C stores of .vr_stick_kind tell it, setStickKind), FL_MONSTER
+  for body contact; edictindex::nonzeroOrKept for the loops that clear what they last sent. Same edicts, same order.
+  `sv_perf_off 4096` puts the walks back. PC: 0.85-0.92 -> 0.24-0.33 ms a tick.
+- Quest (3 launches, ABBA x 2 each, ad_sepulcher all woken): busy 35.9 -> 31.1 ms a frame (median; -2.9 to -6.0), the
+  server 23.7 -> 18.9. Ledger: QUEST_OPTIMISATIONS.md "The server frame end's loops through the edict index".
+- The 2.5-4 ticks a frame: an amplification that converges (a tick ~8.5 ms < 13.9), not a runaway. host_fixedtick_max
+  2 measured: frames 4-6 ms shorter, the game about real time here; 1: 65-72% speed. Not changed (gameplay timing);
+  a Quest default of 2-3 is a decision for him.
+- Tests: state hash on ad_sepulcher all woken equal (c5d28f66441816cc, physcheck on); elitefade_test 17/0;
+  attach_test 52/3 (the 3 known: BACKLOG section 1, vr_embed_test 79/84); vr_embed_test 28 20/4 with and without the
+  index walks (sv_perf_off 0 and 4096: the same 4, not this change's).
+- Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD autosaves needed a
+  second restore pass: q5_saves.py restore reads verify's diff), the launches' 5 new files moved to
+  /data/local/tmp/q5_parked17/, the lock released. No proximity/power settings touched.
