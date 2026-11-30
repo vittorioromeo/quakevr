@@ -208,7 +208,8 @@ struct Asked
 };
 Asked asked; // seat-shared: seat 0's connection asks for every seat
 
-// "vr_mapcheck_ask": a joining client's; the answer in his reliable message, before his spawn.
+// "vr_mapcheck_ask": a joining client's, after his "spawn" (which clears his reliable message); the answer follows its
+// signon 3 in it, read before his "begin" puts him in the game.
 void ask_f()
 {
     if(cmd_source != src_client || !sv.active || !host_client || !sv.name[0])
@@ -300,7 +301,7 @@ void parse()
 
 } // namespace qvr::mapcheck
 
-// CL_SignonReply's second step (before "spawn"): a Quake VR server's map files asked for (seat 0, not a demo, not the
+// CL_SignonReply's second step (after "spawn"): a Quake VR server's map files asked for (seat 0, not a demo, not the
 // host's own client).
 extern "C" void VR_MapCheckAsk(void)
 {
