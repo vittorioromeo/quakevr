@@ -5,6 +5,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -13,19 +14,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int shield_entity = 2794;
-constexpr int model = 29;
-constexpr int v_angle = 70;
-constexpr int angles = 19;
-constexpr int think = 44;
-constexpr int nextthink = 46;
-constexpr int owner = 95;
-constexpr int solid = 9;
-constexpr int takedamage = 59;
-constexpr int movetype = 8;
-constexpr int classname = 28;
-constexpr int shield_death_time = 2818;
-constexpr int shieldSoundTime = 2819;
 } // namespace fld
 namespace qb
 {
@@ -37,6 +25,15 @@ constexpr int setsize = 5;
 constexpr int vectoyaw = 12;
 constexpr int makevectors = 2;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int shield_think = 8139;
+constexpr int shield_spawn = 8140;
+constexpr int shield_hit = 8141;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -45,75 +42,77 @@ namespace qc
 // rogue_shield.qc:8
 void shield_think ()
 {
-	QCPP_ENTERF(8139, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::shield_think, 4);
+	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if(self.owner.shield_death_time < time)
-	if (E(E(G->self)->owner)->shield_death_time < G->time)
+	if (E(self->owner)->shield_death_time < G->time)
 	{
 		// self.owner.shield_entity = world;
-		QSETI(E(G->self)->owner, fld::shield_entity, 390558, G->world);
+		Ent (self->owner).set (&qfields::shield_entity, G->world);
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if((self.owner.shield_death_time - 0.25) <= time)
-	if ((E(E(G->self)->owner)->shield_death_time - 0.25f) <= G->time)
+	if ((E(self->owner)->shield_death_time - 0.25f) <= G->time)
 	{
 		// self.model = string_null;
-		QSETI(G->self, fld::model, 390568, G->string_null);
+		self.set (&qfields::model, G->string_null);
 		// else
 		// setorigin(self, self.owner.origin);
 	}
 	else
 	{
-		QBUILTIN(qb::setorigin, G->self, E(E(G->self)->owner)->origin);
+		QBUILTIN(qb::setorigin, G->self, E(self->owner)->origin);
 		// self.v_angle = self.owner.v_angle;
-		v0 = E(E(G->self)->owner)->v_angle;
-		QSETV3(G->self, fld::v_angle, 390577, v0);
+		v0 = E(self->owner)->v_angle;
+		self.set (&qfields::v_angle, v0);
 		// self.angles = self.owner.angles;
-		v0 = E(E(G->self)->owner)->angles;
-		QSETV3(G->self, fld::angles, 390581, v0);
+		v0 = E(self->owner)->angles;
+		self.set (&qfields::angles, v0);
 		// self.think = shield_think;
 	}
-	QSETI(G->self, fld::think, 390583, G->shield_think);
+	self.set (&qfields::think, G->shield_think);
 	// self.nextthink = time + 0.05;
-	QSETF(G->self, fld::nextthink, 390586, G->time + 0.0500000007f);
+	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_shield.qc:35
 void shield_spawn (int shieldOwner, glm::vec3)
 {
-	QCPP_ENTERF(8140, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::shield_spawn, 3);
 	int newShield;
 	// if(shieldOwner.shield_death_time > time)
 	if (E(shieldOwner)->shield_death_time > G->time)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// newShield = spawn();
 	newShield = QBUILTINI(qb::spawn);
 	// newShield.owner = shieldOwner;
-	QSETI(newShield, fld::owner, 390595, shieldOwner);
+	Ent (newShield).set (&qfields::owner, shieldOwner);
 	// newShield.solid = SOLID_NOT;
-	QSETF(newShield, fld::solid, 390597, 0.0f);
+	Ent (newShield).set (&qfields::solid, 0.0f);
 	// newShield.takedamage = DAMAGE_NO;
-	QSETF(newShield, fld::takedamage, 390599, 0.0f);
+	Ent (newShield).set (&qfields::takedamage, 0.0f);
 	// newShield.movetype = MOVETYPE_NONE;
-	QSETF(newShield, fld::movetype, 390601, 0.0f);
+	Ent (newShield).set (&qfields::movetype, 0.0f);
 	// newShield.classname = "power_shield";
-	QSETI(newShield, fld::classname, 390603, QSTR(56675, "power_shield"));
+	Ent (newShield).set (&qfields::classname, QSTR(56675, "power_shield"));
 	// shieldOwner.shield_death_time = time + 0.3;
-	QSETF(shieldOwner, fld::shield_death_time, 390606, G->time + 0.300000012f);
+	Ent (shieldOwner).set (&qfields::shield_death_time, G->time + 0.300000012f);
 	// shieldOwner.shield_entity = newShield;
-	QSETI(shieldOwner, fld::shield_entity, 390608, newShield);
+	Ent (shieldOwner).set (&qfields::shield_entity, newShield);
 	// newShield.v_angle = shieldOwner.v_angle;
-	QSETV3(newShield, fld::v_angle, 390611, E(shieldOwner)->v_angle);
+	Ent (newShield).set (&qfields::v_angle, E(shieldOwner)->v_angle);
 	// newShield.angles = shieldOwner.angles;
-	QSETV3(newShield, fld::angles, 390614, E(shieldOwner)->angles);
+	Ent (newShield).set (&qfields::angles, E(shieldOwner)->angles);
 	// setorigin(newShield, shieldOwner.origin);
 	QBUILTIN(qb::setorigin, newShield, E(shieldOwner)->origin);
 	// setmodel(newShield, "progs/p_shield.mdl");
@@ -121,17 +120,17 @@ void shield_spawn (int shieldOwner, glm::vec3)
 	// setsize(newShield, '0 0 0', '0 0 0');
 	QBUILTIN(qb::setsize, newShield, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// newShield.nextthink = time + 0.1;
-	QSETF(newShield, fld::nextthink, 390627, G->time + 0.100000001f);
+	Ent (newShield).set (&qfields::nextthink, G->time + 0.100000001f);
 	// newShield.think = shield_think;
-	QSETI(newShield, fld::think, 390629, G->shield_think);
+	Ent (newShield).set (&qfields::think, G->shield_think);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // rogue_shield.qc:70
 float shield_hit (int targ, int inflictor, int, float damage)
 {
-	QCPP_ENTERF(8141, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::shield_hit, 5);
 	float save, hitAngle;
 	glm::vec3 dir;
 	// dir = inflictor.origin - targ.origin;
@@ -146,13 +145,13 @@ float shield_hit (int targ, int inflictor, int, float damage)
 	if ((hitAngle > 90.0f) && (hitAngle < 270.0f))
 	{
 		// return damage;
-		return QRET(damage);
+		return damage;
 	}
 	// else if(hitAngle < -90 && hitAngle > -270)
 	if ((hitAngle < -90.0f) && (hitAngle > -270.0f))
 	{
 		// return damage;
-		return QRET(damage);
+		return damage;
 	}
 	// shield_spawn (targ, dir);
 	qc::shield_spawn(targ, dir);
@@ -162,7 +161,7 @@ float shield_hit (int targ, int inflictor, int, float damage)
 		// sound(targ, CHAN_ITEM, "shield/hit.wav", 1, ATTN_NORM);
 		qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(61182, "shield/hit.wav"), 1.0f, G->TRUE_);
 		// targ.shieldSoundTime = time + 0.5;
-		QSETF(targ, fld::shieldSoundTime, 390666, G->time + 0.5f);
+		Ent (targ).set (&qfields::shieldSoundTime, G->time + 0.5f);
 	}
 	// if(inflictor.classname == "lava_spike")
 	if (QCPP_SEQ(E(inflictor)->classname, QSTR(55219, "lava_spike")))
@@ -170,12 +169,12 @@ float shield_hit (int targ, int inflictor, int, float damage)
 		// save = damage * 0.70;
 		save = damage * 0.699999988f;
 		// return save;
-		return QRET(save);
+		return save;
 	}
 	// save = damage * 0.30;
 	save = damage * 0.300000012f;
 	// return save;
-	return QRET(save);
+	return save;
 }
 } // namespace qc
 

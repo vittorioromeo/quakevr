@@ -5,6 +5,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -13,19 +14,8 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int gravity = 2784;
 constexpr int cu_light_lev = 4310;
 constexpr int sounds = 100;
-constexpr int classname = 28;
-constexpr int owner = 95;
-constexpr int angles = 19;
-constexpr int model = 29;
-constexpr int modelindex = 0;
-constexpr int frame = 30;
-constexpr int colormap = 77;
-constexpr int movetype = 8;
-constexpr int velocity = 16;
-constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
@@ -39,6 +29,16 @@ constexpr int spawn = 13;
 constexpr int setorigin = 3;
 constexpr int setsize = 5;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int cu_worldspawn = 22144;
+constexpr int cu_bodyqueue = 22145;
+constexpr int cu_InitBodyQueue = 22146;
+constexpr int cu_CopyToBodyQueue = 22147;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -69,7 +69,9 @@ Keys:
 // copper/cu_world.qc:64
 void cu_worldspawn ()
 {
-	QCPP_ENTERF(22144, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_worldspawn, 3);
+	const Ent self = game::self ();
 	float t0;
 	// cu_lastspawn = world;
 	G->cu_lastspawn = G->world;
@@ -80,23 +82,23 @@ void cu_worldspawn ()
 	// cu_InitLightStyles(); // moved to lights.qc
 	qc::cu_InitLightStyles();
 	// if (!self.gravity)
-	if (!QI(E(G->self)->gravity))
+	if (!QI(self->gravity))
 	{
 		// if (mapname == "e1m8")
 		if (QCPP_SEQ(G->mapname, QSTR(75865, "e1m8")))
 		{
 			// self.gravity = 100;
-			QSETF(G->self, fld::gravity, 795139, 100.0f);
+			self.set (&qfields::gravity, 100.0f);
 			// else
 			// self.gravity = 800;
 		}
 		else
 		{
-			QSETF(G->self, fld::gravity, 795142, 800.0f);
+			self.set (&qfields::gravity, 800.0f);
 			// cvar_set("sv_gravity", ftos(self.gravity));
 		}
 	}
-	QBUILTIN(qb::ftos, E(G->self)->gravity);
+	QBUILTIN(qb::ftos, self->gravity);
 	QBUILTIN(qb::cvar_set, QSTR(51111, "sv_gravity"), F(OFS_RETURN));
 	// if (mapname == "e4m5") cu_sandyMadeThis = cu_TRUE;
 	if (QCPP_SEQ(G->mapname, QSTR(75866, "e4m5")))
@@ -278,29 +280,28 @@ void cu_worldspawn ()
 	// precache_model ("progs/zom_gib.mdl");
 	QBUILTIN(qb::precache_model, QSTR(55616, "progs/zom_gib.mdl"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_world.qc:229
 void cu_bodyqueue ()
 {
-	QCPP_ENTERF(22145, 1);
+	const FnFrame frame (fnum::cu_bodyqueue, 1);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_world.qc:233
 void cu_InitBodyQueue ()
 {
-	QCPP_ENTERF(22146, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_InitBodyQueue, 1);
 	float cu_i;
 	int cu_bq;
 	// cu_bq = spawn();
 	cu_bq = QBUILTINI(qb::spawn);
 	// cu_bq.classname = "bodyqueue";
-	QSETI(cu_bq, fld::classname, 795328, QSTR(75871, "bodyqueue"));
+	Ent (cu_bq).set (&qfields::classname, QSTR(75871, "bodyqueue"));
 	// cu_bq.owner = cu_bq;
-	QSETI(cu_bq, fld::owner, 795330, cu_bq);
+	Ent (cu_bq).set (&qfields::owner, cu_bq);
 	// cu_bodyqueue_head = cu_bq;
 	G->cu_bodyqueue_head = cu_bq;
 	// float cu_i = 0;
@@ -308,44 +309,44 @@ void cu_InitBodyQueue ()
 	// while (cu_i < 5)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(cu_i < 5.0f)) break;
 		// cu_bq = spawn();
 		cu_bq = QBUILTINI(qb::spawn);
 		// cu_bq.classname = "bodyqueue";
-		QSETI(cu_bq, fld::classname, 795338, QSTR(75871, "bodyqueue"));
+		Ent (cu_bq).set (&qfields::classname, QSTR(75871, "bodyqueue"));
 		// cu_bq.owner = cu_bodyqueue_head.owner;
-		QSETI(cu_bq, fld::owner, 795341, E(G->cu_bodyqueue_head)->owner);
+		Ent (cu_bq).set (&qfields::owner, E(G->cu_bodyqueue_head)->owner);
 		// cu_bodyqueue_head.owner = cu_bq;
-		QSETI(G->cu_bodyqueue_head, fld::owner, 795343, cu_bq);
+		Ent (G->cu_bodyqueue_head).set (&qfields::owner, cu_bq);
 		// cu_i++;
 		cu_i = cu_i + 1.0f;
 	}
 	// }
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_world.qc:264
 void cu_CopyToBodyQueue (int cu_ent)
 {
-	QCPP_ENTERF(22147, 26);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_CopyToBodyQueue, 26);
 	// cu_bodyqueue_head.angles = cu_ent.angles;
-	QSETV3(G->cu_bodyqueue_head, fld::angles, 795349, E(cu_ent)->angles);
+	Ent (G->cu_bodyqueue_head).set (&qfields::angles, E(cu_ent)->angles);
 	// cu_bodyqueue_head.model = cu_ent.model;
-	QSETI(G->cu_bodyqueue_head, fld::model, 795352, E(cu_ent)->model);
+	Ent (G->cu_bodyqueue_head).set (&qfields::model, E(cu_ent)->model);
 	// cu_bodyqueue_head.modelindex = cu_ent.modelindex;
-	QSETF(G->cu_bodyqueue_head, fld::modelindex, 795355, E(cu_ent)->modelindex);
+	Ent (G->cu_bodyqueue_head).set (&qfields::modelindex, E(cu_ent)->modelindex);
 	// cu_bodyqueue_head.frame = cu_ent.frame;
-	QSETF(G->cu_bodyqueue_head, fld::frame, 795358, E(cu_ent)->frame);
+	Ent (G->cu_bodyqueue_head).set (&qfields::frame, E(cu_ent)->frame);
 	// cu_bodyqueue_head.colormap = cu_ent.colormap;
-	QSETF(G->cu_bodyqueue_head, fld::colormap, 795361, E(cu_ent)->colormap);
+	Ent (G->cu_bodyqueue_head).set (&qfields::colormap, E(cu_ent)->colormap);
 	// cu_bodyqueue_head.movetype = cu_ent.movetype;
-	QSETF(G->cu_bodyqueue_head, fld::movetype, 795364, E(cu_ent)->movetype);
+	Ent (G->cu_bodyqueue_head).set (&qfields::movetype, E(cu_ent)->movetype);
 	// cu_bodyqueue_head.velocity = cu_ent.velocity;
-	QSETV3(G->cu_bodyqueue_head, fld::velocity, 795367, E(cu_ent)->velocity);
+	Ent (G->cu_bodyqueue_head).set (&qfields::velocity, E(cu_ent)->velocity);
 	// cu_bodyqueue_head.flags = 0;
-	QSETF(G->cu_bodyqueue_head, fld::flags, 795369, 0.0f);
+	Ent (G->cu_bodyqueue_head).set (&qfields::flags, 0.0f);
 	// setorigin (cu_bodyqueue_head, cu_ent.origin);
 	QBUILTIN(qb::setorigin, G->cu_bodyqueue_head, E(cu_ent)->origin);
 	// setsize (cu_bodyqueue_head, cu_ent.mins, cu_ent.maxs);
@@ -353,7 +354,6 @@ void cu_CopyToBodyQueue (int cu_ent)
 	// cu_bodyqueue_head = cu_bodyqueue_head.owner;
 	G->cu_bodyqueue_head = E(G->cu_bodyqueue_head)->owner;
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

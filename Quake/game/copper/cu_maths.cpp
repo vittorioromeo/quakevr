@@ -4,6 +4,7 @@
 #include "decls/copper_cu.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -18,6 +19,44 @@ namespace qb
 constexpr int makevectors = 2;
 constexpr int vectoyaw = 12;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int cu_Vector = 21737;
+constexpr int cu_vdist = 21738;
+constexpr int cu_hdist = 21739;
+constexpr int cu_vlensqr = 21740;
+constexpr int cu_SinCos = 21741;
+constexpr int cu_tan = 21744;
+constexpr int cu_atan2 = 21745;
+constexpr int cu_CrossProduct = 21746;
+constexpr int cu_lerp = 21748;
+constexpr int cu_lerpVector = 21749;
+constexpr int cu_lerpHermite = 21750;
+constexpr int cu_lerpVectorHermite = 21751;
+constexpr int cu_bez = 21754;
+constexpr int cu_bez_lenApprox = 21755;
+constexpr int cu_rotateVectorAround = 21756;
+constexpr int cu_crandom = 21757;
+constexpr int cu_vabs = 21758;
+constexpr int cu_vec_scale = 21759;
+constexpr int cu_is_angular = 21760;
+constexpr int cu_min = 21761;
+constexpr int cu_max = 21762;
+constexpr int cu_clamp = 21763;
+constexpr int cu_saturate = 21764;
+constexpr int cu_xor = 21765;
+constexpr int cu_not = 21766;
+constexpr int cu_cycle = 21767;
+constexpr int cu_BallisticTheta = 21768;
+constexpr int cu_ipow = 21769;
+constexpr int cu_mod = 21770;
+constexpr int cu_anglemod = 21771;
+constexpr int cu_angledif = 21772;
+constexpr int cu_sqrt = 21773;
+constexpr int cu_reflect = 21774;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -26,7 +65,7 @@ namespace qc
 // copper/cu_maths.qc:14
 glm::vec3 cu_Vector (float x, float y, float z)
 {
-	QCPP_ENTERF(21737, 4);
+	const FnFrame frame (fnum::cu_Vector, 4);
 	glm::vec3 cu_swiz;
 	// cu_swiz_x = x;
 	cu_swiz.x = x;
@@ -35,44 +74,45 @@ glm::vec3 cu_Vector (float x, float y, float z)
 	// cu_swiz_z = z;
 	cu_swiz.z = z;
 	// return cu_swiz;
-	return QRET(cu_swiz);
+	return cu_swiz;
 }
 
 // copper/cu_maths.qc:23
 float cu_vdist (glm::vec3 cu_a, glm::vec3 cu_b)
 {
-	QCPP_ENTERF(21738, 2);
+	const FnFrame frame (fnum::cu_vdist, 2);
 	// return vlen(cu_b-cu_a);
-	return QRET(qbi::vlen(cu_b - cu_a));
+	return qbi::vlen(cu_b - cu_a);
 }
 
 // copper/cu_maths.qc:27
 float cu_hdist (glm::vec3 cu_a, glm::vec3 cu_b)
 {
-	QCPP_ENTERF(21739, 4);
+	const FnFrame frame (fnum::cu_hdist, 4);
 	glm::vec3 cu_c;
 	// vector cu_c = cu_b - cu_a;
 	cu_c = cu_b - cu_a;
 	// cu_c_z = 0;
 	cu_c.z = 0.0f;
 	// return vlen(cu_c);
-	return QRET(qbi::vlen(cu_c));
+	return qbi::vlen(cu_c);
 }
 
 // copper/cu_maths.qc:34
 float cu_vlensqr (glm::vec3 cu_v)
 {
-	QCPP_ENTERF(21740, 6);
+	const FnFrame frame (fnum::cu_vlensqr, 6);
 	float t0;
 	// return cu_v_x * cu_v_x + cu_v_y * cu_v_y + cu_v_z * cu_v_z;
 	t0 = (cu_v.x * cu_v.x) + (cu_v.y * cu_v.y);
-	return QRET(t0 + (cu_v.z * cu_v.z));
+	return t0 + (cu_v.z * cu_v.z);
 }
 
 // copper/cu_maths.qc:39
 glm::vec3 cu_SinCos (float cu_num)
 {
-	QCPP_ENTERF(21741, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_SinCos, 6);
 	glm::vec3 cu_angle, cu_vf, cu_vu, cu_vr, cu_result;
 	// cu_vf = v_forward;
 	cu_vf = G->v_forward;
@@ -93,7 +133,7 @@ glm::vec3 cu_SinCos (float cu_num)
 	// v_right = cu_vr;
 	G->v_right = cu_vr;
 	// return cu_result;
-	return QRET(cu_result);
+	return cu_result;
 }
 
 // copper/cu_maths.qc:58
@@ -121,23 +161,25 @@ float cu_cos (float cu_num)
 // copper/cu_maths.qc:72
 float cu_tan (float cu_num)
 {
-	QCPP_ENTERF(21744, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_tan, 2);
 	glm::vec3 cu_temp;
 	// cu_temp = cu_SinCos(cu_num);
 	cu_temp = qc::cu_SinCos(cu_num);
 	// if (cu_temp_y == 0) return cu_A_SHITLOAD; // to infinity and beyond
 	if (cu_temp.y == 0.0f)
 	{
-		return QRET(G->cu_A_SHITLOAD);
+		return G->cu_A_SHITLOAD;
 	}
 	// return cu_temp_x / cu_temp_y;
-	return QRET(cu_temp.x / cu_temp.y);
+	return cu_temp.x / cu_temp.y;
 }
 
 // copper/cu_maths.qc:80
 float cu_atan2 (float y, float x)
 {
-	QCPP_ENTERF(21745, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_atan2, 5);
 	glm::vec3 cu_ang;
 	// cu_ang = '0 0 0';
 	cu_ang = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -146,13 +188,13 @@ float cu_atan2 (float y, float x)
 	// cu_ang_y = y;
 	cu_ang.y = y;
 	// return vectoyaw(cu_ang);
-	return QRET(QBUILTINF(qb::vectoyaw, cu_ang));
+	return QBUILTINF(qb::vectoyaw, cu_ang);
 }
 
 // copper/cu_maths.qc:89
 glm::vec3 cu_CrossProduct (glm::vec3 cu_a, glm::vec3 cu_b)
 {
-	QCPP_ENTERF(21746, 10);
+	const FnFrame frame (fnum::cu_CrossProduct, 10);
 	glm::vec3 cu_c;
 	// cu_c_x = cu_a_y * cu_b_z - cu_a_z * cu_b_y;
 	cu_c.x = (cu_a.y * cu_b.z) - (cu_a.z * cu_b.y);
@@ -161,108 +203,108 @@ glm::vec3 cu_CrossProduct (glm::vec3 cu_a, glm::vec3 cu_b)
 	// cu_c_z = cu_a_x * cu_b_y - cu_a_y * cu_b_x;
 	cu_c.z = (cu_a.x * cu_b.y) - (cu_a.y * cu_b.x);
 	// return cu_c;
-	return QRET(cu_c);
+	return cu_c;
 }
 
 // copper/cu_maths.qc:106
 float cu_lerp (float cu_a, float cu_b, float cu_mix)
 {
-	QCPP_ENTERF(21748, 2);
+	const FnFrame frame (fnum::cu_lerp, 2);
 	// if (cu_mix <= 0) return cu_a;
 	if (cu_mix <= 0.0f)
 	{
-		return QRET(cu_a);
+		return cu_a;
 	}
 	// if (cu_mix >= 1) return cu_b;
 	if (cu_mix >= 1.0f)
 	{
-		return QRET(cu_b);
+		return cu_b;
 	}
 	// return (cu_b * cu_mix + cu_a * ( 1 - cu_mix ) );
-	return QRET((cu_b * cu_mix) + (cu_a * (1.0f - cu_mix)));
+	return (cu_b * cu_mix) + (cu_a * (1.0f - cu_mix));
 }
 
 // copper/cu_maths.qc:113
 glm::vec3 cu_lerpVector (glm::vec3 cu_a, glm::vec3 cu_b, float cu_mix)
 {
-	QCPP_ENTERF(21749, 2);
+	const FnFrame frame (fnum::cu_lerpVector, 2);
 	// if (cu_mix <= 0) return cu_a;
 	if (cu_mix <= 0.0f)
 	{
-		return QRET(cu_a);
+		return cu_a;
 	}
 	// if (cu_mix >= 1) return cu_b;
 	if (cu_mix >= 1.0f)
 	{
-		return QRET(cu_b);
+		return cu_b;
 	}
 	// return (cu_b * cu_mix + cu_a * ( 1 - cu_mix ) );
-	return QRET((cu_b * cu_mix) + (cu_a * (1.0f - cu_mix)));
+	return (cu_b * cu_mix) + (cu_a * (1.0f - cu_mix));
 }
 
 // copper/cu_maths.qc:121
 float cu_lerpHermite (float cu_a, float cu_b, float cu_mix)
 {
-	QCPP_ENTERF(21750, 2);
+	const FnFrame frame (fnum::cu_lerpHermite, 2);
 	float cu_h01;
 	// if (cu_mix <= 0) return cu_a;
 	if (cu_mix <= 0.0f)
 	{
-		return QRET(cu_a);
+		return cu_a;
 	}
 	// if (cu_mix >= 1) return cu_b;
 	if (cu_mix >= 1.0f)
 	{
-		return QRET(cu_b);
+		return cu_b;
 	}
 	// cu_h01 = cu_mix * cu_mix;
 	cu_h01 = cu_mix * cu_mix;
 	// cu_h01 *= 3 - 2 * cu_mix;
 	cu_h01 = cu_h01 * (3.0f - (2.0f * cu_mix));
 	// return (cu_b * cu_h01 + cu_a * ( 1 - cu_h01 ) );
-	return QRET((cu_b * cu_h01) + (cu_a * (1.0f - cu_h01)));
+	return (cu_b * cu_h01) + (cu_a * (1.0f - cu_h01));
 }
 
 // copper/cu_maths.qc:134
 glm::vec3 cu_lerpVectorHermite (glm::vec3 cu_a, glm::vec3 cu_b, float cu_mix)
 {
-	QCPP_ENTERF(21751, 2);
+	const FnFrame frame (fnum::cu_lerpVectorHermite, 2);
 	float cu_h01;
 	// if (cu_mix <= 0) return cu_a;
 	if (cu_mix <= 0.0f)
 	{
-		return QRET(cu_a);
+		return cu_a;
 	}
 	// if (cu_mix >= 1) return cu_b;
 	if (cu_mix >= 1.0f)
 	{
-		return QRET(cu_b);
+		return cu_b;
 	}
 	// cu_h01 = cu_mix * cu_mix;
 	cu_h01 = cu_mix * cu_mix;
 	// cu_h01 *= 3 - 2 * cu_mix;
 	cu_h01 = cu_h01 * (3.0f - (2.0f * cu_mix));
 	// return (cu_b * cu_h01 + cu_a * ( 1 - cu_h01 ) );
-	return QRET((cu_b * cu_h01) + (cu_a * (1.0f - cu_h01)));
+	return (cu_b * cu_h01) + (cu_a * (1.0f - cu_h01));
 }
 
 // copper/cu_maths.qc:171
 glm::vec3 cu_bez (glm::vec3 cu_start, glm::vec3 cu_ctrl, glm::vec3 cu_end, float cu_t)
 {
-	QCPP_ENTERF(21754, 13);
+	const FnFrame frame (fnum::cu_bez, 13);
 	glm::vec3 cu_b1, cu_b2;
 	// vector cu_b1 = cu_t * cu_ctrl + (1-cu_t) * cu_start;
 	cu_b1 = (cu_t * cu_ctrl) + ((1.0f - cu_t) * cu_start);
 	// vector cu_b2 = cu_t * cu_end + (1-cu_t) * cu_ctrl;
 	cu_b2 = (cu_t * cu_end) + ((1.0f - cu_t) * cu_ctrl);
 	// return cu_t * cu_b2 + (1-cu_t) * cu_b1;
-	return QRET((cu_t * cu_b2) + ((1.0f - cu_t) * cu_b1));
+	return (cu_t * cu_b2) + ((1.0f - cu_t) * cu_b1);
 }
 
 // copper/cu_maths.qc:179
 float cu_bez_lenApprox (glm::vec3 cu_start, glm::vec3 cu_ctrl, glm::vec3 cu_end)
 {
-	QCPP_ENTERF(21755, 2);
+	const FnFrame frame (fnum::cu_bez_lenApprox, 2);
 	float cu_chord, cu_peri, t0;
 	// cu_chord = vlen(cu_start - cu_end);
 	cu_chord = qbi::vlen(cu_start - cu_end);
@@ -270,13 +312,13 @@ float cu_bez_lenApprox (glm::vec3 cu_start, glm::vec3 cu_ctrl, glm::vec3 cu_end)
 	t0 = qbi::vlen(cu_start - cu_ctrl);
 	cu_peri = t0 + qbi::vlen(cu_ctrl - cu_end);
 	// return (2 * cu_chord + cu_peri) / 3;
-	return QRET(((2.0f * cu_chord) + cu_peri) / 3.0f);
+	return ((2.0f * cu_chord) + cu_peri) / 3.0f;
 }
 
 // copper/cu_maths.qc:190
 glm::vec3 cu_rotateVectorAround (glm::vec3 cu_b, glm::vec3 cu_a, float cu_r)
 {
-	QCPP_ENTERF(21756, 3);
+	const FnFrame frame (fnum::cu_rotateVectorAround, 3);
 	float cu_sin, cu_cos, cu_dot;
 	glm::vec3 cu_cross, cu_temp, v0;
 	// cu_cross = cu_CrossProduct(cu_a, cu_b);
@@ -291,43 +333,45 @@ glm::vec3 cu_rotateVectorAround (glm::vec3 cu_b, glm::vec3 cu_a, float cu_r)
 	cu_cos = cu_temp.y;
 	// return cu_b*cu_cos + cu_cross*cu_sin + cu_a*cu_dot*(1-cu_cos);
 	v0 = (cu_b * cu_cos) + (cu_cross * cu_sin);
-	return QRET(v0 + ((cu_a * cu_dot) * (1.0f - cu_cos)));
+	return v0 + ((cu_a * cu_dot) * (1.0f - cu_cos));
 }
 
 // copper/cu_maths.qc:205
 float cu_crandom ()
 {
-	QCPP_ENTERF(21757, 1);
+	const FnFrame frame (fnum::cu_crandom, 1);
 	float t0;
 	// return 2*(random() - 0.5);
 	t0 = qbi::random() - 0.5f;
-	return QRET(2.0f * t0);
+	return 2.0f * t0;
 }
 
 // copper/cu_maths.qc:210
 glm::vec3 cu_vabs (glm::vec3 cu_v)
 {
-	QCPP_ENTERF(21758, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_vabs, 2);
 	float t0, t1;
 	// return cu_Vector(fabs(cu_v_x),fabs(cu_v_y),fabs(cu_v_z));
 	t0 = qbi::fabs(cu_v.x);
 	t1 = qbi::fabs(cu_v.y);
 	F(OFS_RETURN) = qbi::fabs(cu_v.z);
-	return QRET(qc::cu_Vector(t0, t1, F(OFS_RETURN)));
+	return qc::cu_Vector(t0, t1, F(OFS_RETURN));
 }
 
 // copper/cu_maths.qc:215
 glm::vec3 cu_vec_scale (glm::vec3 cu_a, glm::vec3 cu_b)
 {
-	QCPP_ENTERF(21759, 7);
+	const FnFrame frame (fnum::cu_vec_scale, 7);
 	// return cu_Vector(cu_a_x * cu_b_x, cu_a_y * cu_b_y, cu_a_z * cu_b_z);
-	return QRET(qc::cu_Vector(cu_a.x * cu_b.x, cu_a.y * cu_b.y, cu_a.z * cu_b.z));
+	return qc::cu_Vector(cu_a.x * cu_b.x, cu_a.y * cu_b.y, cu_a.z * cu_b.z);
 }
 
 // copper/cu_maths.qc:220
 float cu_is_angular (glm::vec3 cu_ang)
 {
-	QCPP_ENTERF(21760, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_is_angular, 2);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// return (fabs(cu_ang_x) > 1 || fabs(cu_ang_y) > 1 || fabs(cu_ang_z) > 1);
@@ -341,92 +385,93 @@ float cu_is_angular (glm::vec3 cu_ang)
 	{
 		t1 = qbi::fabs(cu_ang.z) > 1.0f;
 	}
-	return QRET(t0 || t1);
+	return t0 || t1;
 }
 
 // copper/cu_maths.qc:224
 float cu_min (float cu_a, float cu_b)
 {
-	QCPP_ENTERF(21761, 2);
+	const FnFrame frame (fnum::cu_min, 2);
 	// float(float cu_a, float cu_b) cu_min = { if (cu_a <= cu_b) return cu_a; return cu_b; }
 	if (cu_a <= cu_b)
 	{
-		return QRET(cu_a);
+		return cu_a;
 	}
-	return QRET(cu_b);
+	return cu_b;
 }
 
 // copper/cu_maths.qc:225
 float cu_max (float cu_a, float cu_b)
 {
-	QCPP_ENTERF(21762, 2);
+	const FnFrame frame (fnum::cu_max, 2);
 	// float(float cu_a, float cu_b) cu_max = { if (cu_a >= cu_b) return cu_a; return cu_b; }
 	if (cu_a >= cu_b)
 	{
-		return QRET(cu_a);
+		return cu_a;
 	}
-	return QRET(cu_b);
+	return cu_b;
 }
 
 // copper/cu_maths.qc:226
 float cu_clamp (float cu_a, float cu_mn, float cu_mx)
 {
-	QCPP_ENTERF(21763, 2);
+	const FnFrame frame (fnum::cu_clamp, 2);
 	// float(float cu_a, float cu_mn, float cu_mx) cu_clamp = { if (cu_a >= cu_mx) return cu_mx; if (cu_a <= cu_mn) return cu_mn; return cu_a; }
 	if (cu_a >= cu_mx)
 	{
-		return QRET(cu_mx);
+		return cu_mx;
 	}
 	if (cu_a <= cu_mn)
 	{
-		return QRET(cu_mn);
+		return cu_mn;
 	}
-	return QRET(cu_a);
+	return cu_a;
 }
 
 // copper/cu_maths.qc:227
 float cu_saturate (float cu_a)
 {
-	QCPP_ENTERF(21764, 4);
+	const FnFrame frame (fnum::cu_saturate, 4);
 	// float(float cu_a) cu_saturate = { return cu_clamp(cu_a, 0, 1); }
-	return QRET(qc::cu_clamp(cu_a, 0.0f, 1.0f));
+	return qc::cu_clamp(cu_a, 0.0f, 1.0f);
 }
 
 // copper/cu_maths.qc:229
 float cu_xor (float cu_a, float cu_b)
 {
-	QCPP_ENTERF(21765, 4);
+	const FnFrame frame (fnum::cu_xor, 4);
 	// float(float cu_a, float cu_b) cu_xor = { return (cu_a | cu_b) - (cu_a & cu_b); }
-	return QRET((float)((int)cu_a | (int)cu_b) - (float)((int)cu_a & (int)cu_b));
+	return (float)((int)cu_a | (int)cu_b) - (float)((int)cu_a & (int)cu_b);
 }
 
 // copper/cu_maths.qc:230
 float cu_not (float cu_a, float cu_b)
 {
-	QCPP_ENTERF(21766, 3);
+	const FnFrame frame (fnum::cu_not, 3);
 	// float(float cu_a, float cu_b) cu_not = { return cu_a - (cu_a & cu_b); }
-	return QRET(cu_a - (float)((int)cu_a & (int)cu_b));
+	return cu_a - (float)((int)cu_a & (int)cu_b);
 }
 
 // copper/cu_maths.qc:233
 float cu_cycle (float cu_a, float cu_limit)
 {
-	QCPP_ENTERF(21767, 3);
+	const FnFrame frame (fnum::cu_cycle, 3);
 	// cu_a += 1;
 	cu_a = cu_a + 1.0f;
 	// if (cu_a >= cu_limit) return 0;
 	if (cu_a >= cu_limit)
 	{
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// return cu_a;
-	return QRET(cu_a);
+	return cu_a;
 }
 
 // copper/cu_maths.qc:245
 float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 {
-	QCPP_ENTERF(21768, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_BallisticTheta, 5);
 	float cu_oldtheta = F(77321); // (read before written on a path: the VM's slot)
 	float cu_a, cu_b, cu_c, y, z, cu_theta, cu_tan_theta, t0;
 	// cu_theta = cu_th;
@@ -451,7 +496,7 @@ float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 		// while (fabs(cu_oldtheta - cu_theta) > 1 && y < 4)
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			t0 = qbi::fabs(cu_oldtheta - cu_theta) > 1.0f;
 			if (!(t0 && (y < 4.0f))) break;
 			// cu_oldtheta = cu_theta;
@@ -467,7 +512,7 @@ float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 		// while(cu_theta > 90)
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(cu_theta > 90.0f)) goto s782376;
 			// cu_theta = cu_theta - 180;
 			cu_theta = cu_theta - 180.0f;
@@ -477,13 +522,13 @@ float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 	cu_theta = G->cu_BAD_THETA;
 	// return cu_theta;
 s782376:
-	return QRET(cu_theta);
+	return cu_theta;
 }
 
 // copper/cu_maths.qc:288
 float cu_ipow (float cu_base, float cu_exp)
 {
-	QCPP_ENTERF(21769, 2);
+	const FnFrame frame (fnum::cu_ipow, 2);
 	float x, cu_out;
 	// x = cu_exp - 1;
 	x = cu_exp - 1.0f;
@@ -492,7 +537,7 @@ float cu_ipow (float cu_base, float cu_exp)
 	// while (x)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(x != 0.0f)) break;
 		// cu_out *= cu_base;
 		cu_out = cu_out * cu_base;
@@ -501,33 +546,33 @@ float cu_ipow (float cu_base, float cu_exp)
 	}
 	// }
 	// return cu_out;
-	return QRET(cu_out);
+	return cu_out;
 }
 
 // copper/cu_maths.qc:309
 float cu_mod (float cu_a, float cu_b)
 {
-	QCPP_ENTERF(21770, 2);
+	const FnFrame frame (fnum::cu_mod, 2);
 	float t0;
 	// return cu_a - (floor(cu_a / cu_b) * cu_b);
 	t0 = qbi::floor(cu_a / cu_b) * cu_b;
-	return QRET(cu_a - t0);
+	return cu_a - t0;
 }
 
 // copper/cu_maths.qc:315
 float cu_anglemod (float cu_v)
 {
-	QCPP_ENTERF(21771, 2);
+	const FnFrame frame (fnum::cu_anglemod, 2);
 	float t0;
 	// return cu_v - floor(cu_v/360) * 360;
 	t0 = qbi::floor(cu_v / 360.0f) * 360.0f;
-	return QRET(cu_v - t0);
+	return cu_v - t0;
 }
 
 // copper/cu_maths.qc:320
 float cu_angledif (float cu_anga, float cu_angb)
 {
-	QCPP_ENTERF(21772, 2);
+	const FnFrame frame (fnum::cu_angledif, 2);
 	float cu_dif;
 	// cu_dif = fabs(cu_anga - cu_angb);
 	cu_dif = qbi::fabs(cu_anga - cu_angb);
@@ -538,13 +583,14 @@ float cu_angledif (float cu_anga, float cu_angb)
 		cu_dif = 360.0f - cu_dif;
 	}
 	// return cu_dif;
-	return QRET(cu_dif);
+	return cu_dif;
 }
 
 // copper/cu_maths.qc:330
 float cu_sqrt (float cu_num)
 {
-	QCPP_ENTERF(21773, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_sqrt, 2);
 	float cu_apr;
 	// if(cu_mathlib_accuracy <= 0)
 	if (G->cu_mathlib_accuracy <= 0.0f)
@@ -556,7 +602,7 @@ float cu_sqrt (float cu_num)
 	if (cu_num < G->cu_mathlib_accuracy)
 	{
 		// return 0;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if (cu_num>1)
 	if (cu_num > 1.0f)
@@ -572,18 +618,18 @@ float cu_sqrt (float cu_num)
 		// cu_apr = (cu_num + (cu_apr * cu_apr)) / (2 * cu_apr);
 	}
 s782413:
-	QCPP_LOOP(7);
+	frame.loop (7);
 	cu_apr = (cu_num + (cu_apr * cu_apr)) / (2.0f * cu_apr);
 	// while (fabs((cu_apr * cu_apr) - cu_num) > (cu_num * cu_mathlib_accuracy));
 	if (qbi::fabs((cu_apr * cu_apr) - cu_num) > (cu_num * G->cu_mathlib_accuracy)) goto s782413;
 	// return cu_apr;
-	return QRET(cu_apr);
+	return cu_apr;
 }
 
 // copper/cu_maths.qc:351
 glm::vec3 cu_reflect (glm::vec3 cu_incident, glm::vec3 cu_normal, float cu_dampening)
 {
-	QCPP_ENTERF(21774, 9);
+	const FnFrame frame (fnum::cu_reflect, 9);
 	float cu_d;
 	glm::vec3 cu_p, cu_i2p, cu_reflected;
 	// float cu_d = cu_incident * cu_normal;
@@ -595,7 +641,7 @@ glm::vec3 cu_reflect (glm::vec3 cu_incident, glm::vec3 cu_normal, float cu_dampe
 	// vector cu_reflected = cu_incident + 2 * cu_i2p;
 	cu_reflected = cu_incident + (2.0f * cu_i2p);
 	// return cu_reflected - cu_d * cu_dampening * cu_normal;
-	return QRET(cu_reflected - ((cu_d * cu_dampening) * cu_normal));
+	return cu_reflected - ((cu_d * cu_dampening) * cu_normal);
 }
 } // namespace qc
 

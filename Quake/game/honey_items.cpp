@@ -9,6 +9,7 @@
 #include "decls/vr_util.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -18,18 +19,6 @@ namespace g
 namespace fld
 {
 constexpr int spawnflags = 89;
-constexpr int message = 99;
-constexpr int think = 44;
-constexpr int nextthink2 = 123;
-constexpr int think2 = 122;
-constexpr int use = 43;
-constexpr int model = 29;
-constexpr int solid = 9;
-constexpr int handtouch = 120;
-constexpr int mdl = 496;
-constexpr int th_pain = 467;
-constexpr int vr_unspawned_solid = 2871;
-constexpr int modelindex = 0;
 } // namespace fld
 namespace qb
 {
@@ -37,6 +26,15 @@ constexpr int setmodel = 4;
 constexpr int setsize = 5;
 constexpr int setorigin = 3;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int itemTouch = 8334;
+constexpr int item_spawn = 8335;
+constexpr int item_unspawn = 8336;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -45,7 +43,8 @@ namespace qc
 // honey_items.qc:5
 void itemTouch ()
 {
-	QCPP_ENTERF(8334, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::itemTouch, 1);
 	float t0, t1;
 	// if(MG1_Campaign() && self.classname == "item_sigil") { MG1_sigil_touch(); return; }
 	t0 = qc::MG1_Campaign();
@@ -57,19 +56,19 @@ void itemTouch ()
 	if (t0 && t1)
 	{
 		qc::MG1_sigil_touch();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(other.health <= 0)
 	if (E(G->other)->health <= 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// item_taken = FALSE;
 	G->item_taken = G->cVR_OffHand;
@@ -79,7 +78,7 @@ void itemTouch ()
 	if (!QI(G->item_taken))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(VR_GameUtil_EnableHoneyExtensions())
 	t0 = qc::VR_GameUtil_EnableHoneyExtensions() != 0.0f;
@@ -101,7 +100,7 @@ void itemTouch ()
 			// centerprint(other, self.message);
 			qc::centerprint(G->other, QI(QF(E(G->self)->message)));
 			// self.message = string_null;
-			QSETI(G->self, fld::message, 395728, G->string_null);
+			game::self ().set (&qfields::message, G->string_null);
 			// if(self.classname == "item_health" && self.spawnflags & H_MEGA) // Do nothing
 			if (QCPP_SEQ(E(G->self)->classname, QSTR(54263, "item_health")) && (float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_))
 			{
@@ -112,7 +111,7 @@ void itemTouch ()
 			}
 			else
 			{
-				QSETI(G->self, fld::think, 395739, G->SUB_Null);
+				game::self ().set (&qfields::think, G->SUB_Null);
 				// if(self.wait && self.solid == SOLID_NOT) {
 			}
 		}
@@ -126,93 +125,94 @@ void itemTouch ()
 	if (t0 && t1)
 	{
 		// self.nextthink2 = time + self.wait;
-		QSETF(G->self, fld::nextthink2, 395750, G->time + E(G->self)->wait);
+		game::self ().set (&qfields::nextthink2, G->time + E(G->self)->wait);
 		// self.think2 = SUB_regen;
-		QSETI(G->self, fld::think2, 395752, G->SUB_regen);
+		game::self ().set (&qfields::think2, G->SUB_regen);
 	}
 	// if(item_taken == ITEM_TAKEN_FIRED)
 	if (G->item_taken == G->VR_ATT_DAGGER_)
 	{
 		// return; // (its pickup fired them: the horn's)
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// activator = other;
 	G->activator = G->other;
 	// SUB_UseTargets();                // fire all targets / killtargets
 	qc::SUB_UseTargets();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // honey_items.qc:61
 void item_spawn ()
 {
-	QCPP_ENTERF(8335, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_spawn, 8);
+	const Ent self = game::self ();
 	float ternary;
 	glm::vec3 lo, hi;
 	// self.use = SUB_Null;
-	QSETI(G->self, fld::use, 395760, G->SUB_Null);
+	self.set (&qfields::use, G->SUB_Null);
 	// self.model = self.mdl;
-	QSETI(G->self, fld::model, 395763, E(G->self)->mdl);
+	self.set (&qfields::model, self->mdl);
 	// self.solid = self.vr_unspawned_solid ? self.vr_unspawned_solid : SOLID_TRIGGER;
-	if (E(G->self)->vr_unspawned_solid != 0.0f)
+	if (self->vr_unspawned_solid != 0.0f)
 	{
-		ternary = E(G->self)->vr_unspawned_solid;
+		ternary = self->vr_unspawned_solid;
 	}
 	else
 	{
 		ternary = G->TRUE_;
 	}
-	QSETF(G->self, fld::solid, 395771, ternary);
+	self.set (&qfields::solid, ternary);
 	// vector lo = self.mins, hi = self.maxs;
-	lo = E(G->self)->mins;
-	hi = E(G->self)->maxs;
+	lo = self->mins;
+	hi = self->maxs;
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
+	QBUILTIN(qb::setmodel, G->self, QF(self->model));
 	// setsize(self, lo, hi); // (setmodel takes a brush model's own box: a box object's is its shrunk one)
 	QBUILTIN(qb::setsize, G->self, lo, hi);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// self.handtouch = fromPainToTouchFn(self.th_pain);
-	I(OFS_RETURN) = qc::fromPainToTouchFn(QI(QF(E(G->self)->th_pain)));
-	QSETI(G->self, fld::handtouch, 395787, I(OFS_RETURN));
+	I(OFS_RETURN) = qc::fromPainToTouchFn(QI(QF(self->th_pain)));
+	self.set (&qfields::handtouch, I(OFS_RETURN));
 	// force_retouch = 2;
 	G->force_retouch = 2.0f;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_TFOG){
-	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - SPAWNFLAG_TRIGGER_SPAWN_TFOG;
-		QSETF(G->self, fld::spawnflags, 395796, E(G->self)->spawnflags - G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+		self.set (&qfields::spawnflags, self->spawnflags - G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
 		// spawn_tfog(self.origin);
-		qc::spawn_tfog(E(G->self)->origin);
+		qc::spawn_tfog(self->origin);
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_items.qc:82
 void item_unspawn ()
 {
-	QCPP_ENTERF(8336, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_unspawn, 5);
+	const Ent self = game::self ();
 	// self.mdl = self.model;        // so it can be restored on respawn
-	QSETI(G->self, fld::mdl, 395802, E(G->self)->model);
+	self.set (&qfields::mdl, self->model);
 	// self.th_pain = asPainFn(self.handtouch);
-	I(OFS_RETURN) = qc::asPainFn(QI(QF(E(G->self)->handtouch)));
-	QSETI(G->self, fld::th_pain, 395806, I(OFS_RETURN));
+	I(OFS_RETURN) = qc::asPainFn(QI(QF(self->handtouch)));
+	self.set (&qfields::th_pain, I(OFS_RETURN));
 	// self.vr_unspawned_solid = self.solid;
-	QSETF(G->self, fld::vr_unspawned_solid, 395809, E(G->self)->solid);
+	self.set (&qfields::vr_unspawned_solid, self->solid);
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 395811, 0.0f);
+	self.set (&qfields::solid, 0.0f);
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 395813, G->string_null);
+	self.set (&qfields::model, G->string_null);
 	// self.modelindex = 0; // VR: no physics body (Box3D) nor anything else for an item not there yet
-	QSETF(G->self, fld::modelindex, 395815, 0.0f);
+	self.set (&qfields::modelindex, 0.0f);
 	// setorigin(self, self.origin); // out of the server's lists until it comes
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// self.use = item_spawn;
-	QSETI(G->self, fld::use, 395820, G->item_spawn);
+	self.set (&qfields::use, G->item_spawn);
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

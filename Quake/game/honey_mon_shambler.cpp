@@ -6,6 +6,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,22 +15,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int cnt = 519;
-constexpr int angles = 19;
-constexpr int classname = 28;
-constexpr int spawnflags = 89;
-constexpr int target = 90;
-constexpr int killtarget = 459;
-constexpr int health = 48;
-constexpr int th_stand = 462;
-constexpr int th_walk = 463;
-constexpr int th_run = 464;
-constexpr int th_die = 468;
-constexpr int th_melee = 466;
-constexpr int th_missile = 465;
-constexpr int th_pain = 467;
-constexpr int solid = 9;
-constexpr int movetype = 8;
 } // namespace fld
 namespace qb
 {
@@ -38,6 +23,13 @@ constexpr int setorigin = 3;
 constexpr int setmodel = 4;
 constexpr int setsize = 5;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int shambler_start = 8397;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -46,7 +38,8 @@ namespace qc
 // honey_mon_shambler.qc:3
 void shambler_start ()
 {
-	QCPP_ENTERF(8397, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::shambler_start, 4);
 	float t0, t1;
 	int n;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)
@@ -59,37 +52,37 @@ void shambler_start ()
 	if (t0 && t1)
 	{
 		// self.cnt = self.cnt - 1;
-		QSETF(G->self, fld::cnt, 398161, E(G->self)->cnt - 1.0f);
+		game::self ().set (&qfields::cnt, E(G->self)->cnt - 1.0f);
 		// n = spawn();
 		n = QBUILTINI(qb::spawn);
 		// setorigin(n, self.origin);
 		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
 		// n.angles = self.angles;
-		QSETV3(n, fld::angles, 398169, E(G->self)->angles);
+		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_shambler";
-		QSETI(n, fld::classname, 398171, QSTR(53630, "monster_shambler"));
+		Ent (n).set (&qfields::classname, QSTR(53630, "monster_shambler"));
 		// n.spawnflags = self.spawnflags;
-		QSETF(n, fld::spawnflags, 398174, E(G->self)->spawnflags);
+		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;
-		QSETI(n, fld::target, 398177, E(G->self)->target);
+		Ent (n).set (&qfields::target, E(G->self)->target);
 		// n.killtarget = self.killtarget;
-		QSETI(n, fld::killtarget, 398180, E(G->self)->killtarget);
+		Ent (n).set (&qfields::killtarget, E(G->self)->killtarget);
 		// n.health = 600;
-		QSETF(n, fld::health, 398182, 600.0f);
+		Ent (n).set (&qfields::health, 600.0f);
 		// n.th_stand = sham_stand1;
-		QSETI(n, fld::th_stand, 398184, G->sham_stand1);
+		Ent (n).set (&qfields::th_stand, G->sham_stand1);
 		// n.th_walk = sham_walk1;
-		QSETI(n, fld::th_walk, 398186, G->sham_walk1);
+		Ent (n).set (&qfields::th_walk, G->sham_walk1);
 		// n.th_run = sham_run1;
-		QSETI(n, fld::th_run, 398188, G->sham_run1);
+		Ent (n).set (&qfields::th_run, G->sham_run1);
 		// n.th_die = sham_die;
-		QSETI(n, fld::th_die, 398190, G->sham_die);
+		Ent (n).set (&qfields::th_die, G->sham_die);
 		// n.th_melee = sham_melee;
-		QSETI(n, fld::th_melee, 398192, G->sham_melee);
+		Ent (n).set (&qfields::th_melee, G->sham_melee);
 		// n.th_missile = sham_magic1;
-		QSETI(n, fld::th_missile, 398194, G->sham_magic1);
+		Ent (n).set (&qfields::th_missile, G->sham_magic1);
 		// n.th_pain = sham_pain;
-		QSETI(n, fld::th_pain, 398196, G->sham_pain);
+		Ent (n).set (&qfields::th_pain, G->sham_pain);
 		// if(self.cnt <= -1){
 		if (E(G->self)->cnt <= -1.0f)
 		{
@@ -110,9 +103,9 @@ void shambler_start ()
 		n = G->self;
 		// n.solid = SOLID_SLIDEBOX;
 	}
-	QSETF(n, fld::solid, 398213, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	Ent (n).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	QSETF(n, fld::movetype, 398215, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (n).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/shambler.mdl");
 	QBUILTIN(qb::setmodel, n, QSTR(55478, "progs/shambler.mdl"));
 	// setsize(n, VEC_HULL2_MIN, VEC_HULL2_MAX);
@@ -124,7 +117,6 @@ void shambler_start ()
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

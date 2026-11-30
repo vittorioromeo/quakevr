@@ -4,6 +4,7 @@
 #include "decls/honey.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -12,22 +13,25 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int state = 529;
-constexpr int nextthink = 46;
-constexpr int think = 44;
-constexpr int frame = 30;
-constexpr int velocity = 16;
-constexpr int takedamage = 59;
-constexpr int health = 48;
-constexpr int spawnflags = 89;
 constexpr int targetname = 91;
-constexpr int use = 43;
 } // namespace fld
 namespace qb
 {
 constexpr int setorigin = 3;
 constexpr int find = 17;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int button_disable = 8296;
+constexpr int button_enable = 8297;
+constexpr int trigger_buttonenabler_enable = 8298;
+constexpr int trigger_buttonenabler_disable = 8299;
+constexpr int trigger_buttonenabler_toggle = 8300;
+constexpr int trigger_buttontoggle = 8301;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -36,135 +40,139 @@ namespace qc
 // honey_buttons.qc:4
 void button_disable (int but)
 {
-	QCPP_ENTERF(8296, 15);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_disable, 15);
 	// but.state = STATE_DISABLED;
-	QSETF(but, fld::state, 394713, G->AID_LAVA_NAILS_);
+	Ent (but).set (&qfields::state, G->AID_LAVA_NAILS_);
 	// but.nextthink = -1;
-	QSETF(but, fld::nextthink, 394715, -1.0f);
+	Ent (but).set (&qfields::nextthink, -1.0f);
 	// but.think = SUB_Null;
-	QSETI(but, fld::think, 394717, G->SUB_Null);
+	Ent (but).set (&qfields::think, G->SUB_Null);
 	// but.frame = 1;   // use alternate textures
-	QSETF(but, fld::frame, 394719, 1.0f);
+	Ent (but).set (&qfields::frame, 1.0f);
 	// but.velocity = '0 0 0';
-	QSETV3(but, fld::velocity, 394721, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (but).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// but.takedamage = DAMAGE_NO;
-	QSETF(but, fld::takedamage, 394723, 0.0f);
+	Ent (but).set (&qfields::takedamage, 0.0f);
 	// setorigin(but, but.pos2);
 	QBUILTIN(qb::setorigin, but, E(but)->pos2);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // honey_buttons.qc:15
 void button_enable (int but)
 {
-	QCPP_ENTERF(8297, 13);
+	QCPP_VM ();
+	const FnFrame frame (fnum::button_enable, 13);
 	// but.state = STATE_BOTTOM;
-	QSETF(but, fld::state, 394729, G->TRUE_);
+	Ent (but).set (&qfields::state, G->TRUE_);
 	// but.nextthink = -1;
-	QSETF(but, fld::nextthink, 394731, -1.0f);
+	Ent (but).set (&qfields::nextthink, -1.0f);
 	// but.think = SUB_Null;
-	QSETI(but, fld::think, 394733, G->SUB_Null);
+	Ent (but).set (&qfields::think, G->SUB_Null);
 	// but.frame = 0;   // use normal textures
-	QSETF(but, fld::frame, 394735, 0.0f);
+	Ent (but).set (&qfields::frame, 0.0f);
 	// but.velocity = '0 0 0';
-	QSETV3(but, fld::velocity, 394737, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (but).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(but.max_health){
 	if (E(but)->max_health != 0.0f)
 	{
 		// but.takedamage = DAMAGE_YES;
-		QSETF(but, fld::takedamage, 394742, G->TRUE_);
+		Ent (but).set (&qfields::takedamage, G->TRUE_);
 		// but.health = but.max_health;
-		QSETF(but, fld::health, 394745, E(but)->max_health);
+		Ent (but).set (&qfields::health, E(but)->max_health);
 	}
 	// setorigin(but, but.pos1);
 	QBUILTIN(qb::setorigin, but, E(but)->pos1);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // honey_buttons.qc:29
 void trigger_buttonenabler_enable ()
 {
-	QCPP_ENTERF(8298, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_buttonenabler_enable, 4);
+	const Ent self = game::self ();
 	int butt;
 	// if(self.spawnflags & START_DISABLED){
-	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - START_DISABLED;
-		QSETF(G->self, fld::spawnflags, 394757, E(G->self)->spawnflags - G->VR_ATT_DAGGER_);
+		self.set (&qfields::spawnflags, self->spawnflags - G->VR_ATT_DAGGER_);
 		// butt = find(world, targetname, self.target);
-		butt = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
+		butt = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
 		// while(butt){
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!butt) break;
 			// button_enable(butt);
 			qc::button_enable(butt);
 			// butt = find(butt, targetname, self.target);
-			butt = QBUILTINI(qb::find, butt, fld::targetname, QF(E(G->self)->target));
+			butt = QBUILTINI(qb::find, butt, fld::targetname, QF(self->target));
 		}
 		// }
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_buttons.qc:44
 void trigger_buttonenabler_disable ()
 {
-	QCPP_ENTERF(8299, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_buttonenabler_disable, 4);
+	const Ent self = game::self ();
 	int butt;
 	// if((self.spawnflags & START_DISABLED) == 0){
-	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) == 0.0f)
+	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) == 0.0f)
 	{
 		// self.spawnflags = self.spawnflags | START_DISABLED;
-		QSETF(G->self, fld::spawnflags, 394780, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 		// butt = find(world, targetname, self.target);
-		butt = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
+		butt = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
 		// while(butt){
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!butt) break;
 			// button_disable(butt);
 			qc::button_disable(butt);
 			// butt = find(butt, targetname, self.target);
-			butt = QBUILTINI(qb::find, butt, fld::targetname, QF(E(G->self)->target));
+			butt = QBUILTINI(qb::find, butt, fld::targetname, QF(self->target));
 		}
 		// }
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_buttons.qc:60
 void trigger_buttonenabler_toggle ()
 {
-	QCPP_ENTERF(8300, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_buttonenabler_toggle, 4);
+	const Ent self = game::self ();
 	// if(self.spawnflags & START_DISABLED){
-	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// trigger_buttonenabler_enable();
 		qc::trigger_buttonenabler_enable();
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// trigger_buttonenabler_disable();
 	qc::trigger_buttonenabler_disable();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_buttons.qc:69
 void trigger_buttontoggle ()
 {
-	QCPP_ENTERF(8301, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::trigger_buttontoggle, 3);
+	const Ent self = game::self ();
 	// self.use = trigger_buttonenabler_toggle;
-	QSETI(G->self, fld::use, 394805, G->trigger_buttonenabler_toggle);
+	self.set (&qfields::use, G->trigger_buttonenabler_toggle);
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

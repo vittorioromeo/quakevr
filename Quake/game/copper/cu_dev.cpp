@@ -5,6 +5,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,14 +15,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int angles = 19;
-constexpr int solid = 9;
-constexpr int movetype = 8;
-constexpr int pos1 = 530;
-constexpr int frame = 30;
-constexpr int think = 44;
-constexpr int speed = 470;
-constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
@@ -42,6 +35,28 @@ constexpr int setmodel = 4;
 constexpr int setsize = 5;
 constexpr int remove = 14;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int cu_dev_test = 22118;
+constexpr int cu_dev_tracetest = 22119;
+constexpr int cu_dev_hitpoints = 22120;
+constexpr int cu_dev_warp = 22121;
+constexpr int cu_dev_serverflags = 22122;
+constexpr int cu_dev_invoke = 22123;
+constexpr int cu_dev_reveal = 22124;
+constexpr int cu_dev_trigger = 22125;
+constexpr int cu_dev_impulse = 22126;
+constexpr int cu_dev_impulse_list = 22127;
+constexpr int cu_dev_enemychain = 22128;
+constexpr int cu_dev_remaining_monsters = 22129;
+constexpr int cu_dev_i_cant_see = 22130;
+constexpr int cu_dev_whatami = 22131;
+constexpr int cu_dev_add_meatball = 22132;
+constexpr int cu_dev_remove_meatball = 22133;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -50,27 +65,29 @@ namespace qc
 // copper/cu_dev.qc:14
 void cu_dev_test ()
 {
-	QCPP_ENTERF(22118, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_test, 2);
+	const Ent self = game::self ();
 	int cu_head;
 	glm::vec3 cu_org;
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	QBUILTIN(qb::makevectors, self->v_angle);
 	// cu_org = self.origin + self.view_ofs;
-	cu_org = E(G->self)->origin + E(G->self)->view_ofs;
+	cu_org = self->origin + self->view_ofs;
 	// cu_traceline2(cu_org, cu_org + v_forward * 8192, self, 0);
 	qc::cu_traceline2(cu_org, cu_org + (G->v_forward * 8192.0f), G->self, 0.0f);
 	// if (trace_fraction == 1.0 || !trace_ent)
 	if ((G->trace_fraction == 1.0f) || QCPP_ENOT(G->trace_ent))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity cu_head = cu_findalltargets(trace_ent);
 	cu_head = qc::cu_findalltargets(G->trace_ent);
 	// while(cu_head)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!cu_head) break;
 		// cu_bprint4(cu_head.classname, " @ ", vtos(cu_head.origin), "\n");
 		QBUILTIN(qb::vtos, E(cu_head)->origin);
@@ -82,18 +99,19 @@ void cu_dev_test ()
 	// bprint("-----\n");
 	QBUILTIN(qb::bprint, QSTR(75824, "-----\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:33
 void cu_dev_tracetest ()
 {
-	QCPP_ENTERF(22119, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_tracetest, 2);
+	const Ent self = game::self ();
 	glm::vec3 cu_org;
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	QBUILTIN(qb::makevectors, self->v_angle);
 	// cu_org = self.origin + self.view_ofs;
-	cu_org = E(G->self)->origin + E(G->self)->view_ofs;
+	cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 2048, cu_FALSE, self);
 	QBUILTIN(qb::traceline, cu_org, cu_org + (G->v_forward * 2048.0f), G->cVR_OffHand, G->self);
 	// cu_bprint3("startpos: ", vtos(cu_org), "\n");
@@ -129,13 +147,13 @@ void cu_dev_tracetest ()
 	QBUILTIN(qb::ftos, G->trace_allsolid);
 	qc::cu_bprint3(QSTR(75829, "allsolid: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:56
 void cu_dev_hitpoints ()
 {
-	QCPP_ENTERF(22120, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_hitpoints, 2);
 	float cu_zdif, t0;
 	// if (!cvar("developer"))
 	t0 = QBUILTINF(qb::cvar, QSTR(51092, "developer"));
@@ -144,7 +162,7 @@ void cu_dev_hitpoints ()
 		// bprint("start the map with developer 1 first\n");
 		QBUILTIN(qb::bprint, QSTR(75830, "start the map with developer 1 first\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// bprint("----------\nRockets: ");
 	QBUILTIN(qb::bprint, QSTR(75831, "----------\nRockets: "));
@@ -175,24 +193,25 @@ void cu_dev_hitpoints ()
 	// bprint("\n");
 	QBUILTIN(qb::bprint, QSTR(53510, "\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:83
 void cu_dev_warp ()
 {
-	QCPP_ENTERF(22121, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_warp, 3);
+	const Ent self = game::self ();
 	glm::vec3 cu_org;
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	QBUILTIN(qb::makevectors, self->v_angle);
 	// cu_org = self.origin + self.view_ofs;
-	cu_org = E(G->self)->origin + E(G->self)->view_ofs;
+	cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 8192, cu_FALSE, self);
 	QBUILTIN(qb::traceline, cu_org, cu_org + (G->v_forward * 8192.0f), G->cVR_OffHand, G->self);
 	// if (trace_fraction < 1.0)
@@ -206,13 +225,13 @@ void cu_dev_warp ()
 	// setorigin(self,cu_org);
 	QBUILTIN(qb::setorigin, G->self, cu_org);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:100
 void cu_dev_serverflags ()
 {
-	QCPP_ENTERF(22122, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_serverflags, 2);
 	// cu_bprint3("SERVER FLAGS:\n========\n  ",ftos(serverflags),"  \n");
 	QBUILTIN(qb::ftos, G->serverflags);
 	qc::cu_bprint3(QSTR(75836, "SERVER FLAGS:\n========\n  "), QI(F(OFS_RETURN)), QSTR(75837, "  \n"));
@@ -242,19 +261,19 @@ void cu_dev_serverflags ()
 		QBUILTIN(qb::bprint, QSTR(75842, "  all of quake completed\n"));
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:112
 void cu_dev_invoke ()
 {
-	QCPP_ENTERF(22123, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_invoke, 3);
 	glm::vec3 cu_org;
 	// if ((deathmatch || coop) && !cvar("developer"))
 	if ((G->deathmatch || G->coop) && !QBUILTINF(qb::cvar, QSTR(51092, "developer")))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// makevectors(self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
@@ -273,7 +292,7 @@ void cu_dev_invoke ()
 			// sound (trace_ent, cu_CHAN_VOICE, "player/plyrjmp8.wav", 1, cu_ATTN_NORM);
 			qc::sound(G->trace_ent, G->VR_ATT_DAGGER_, QSTR(56561, "player/plyrjmp8.wav"), 1.0f, G->TRUE_);
 			// }
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if (trace_ent.flags & cu_FL_MONSTER)
 		if ((float)((int)E(G->trace_ent)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -281,7 +300,7 @@ void cu_dev_invoke ()
 			// cu_monster_kill(trace_ent);
 			qc::cu_monster_kill(G->trace_ent);
 			// }
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if (trace_ent.classname == "func_door")
 		if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(56900, "func_door")))
@@ -289,7 +308,7 @@ void cu_dev_invoke ()
 			// cu_door_force(trace_ent);
 			qc::cu_door_force(G->trace_ent);
 			// }
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if (trace_ent.classname == "func_button")
 		if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(54047, "func_button")))
@@ -297,7 +316,7 @@ void cu_dev_invoke ()
 			// cu_button_force(trace_ent);
 			qc::cu_button_force(G->trace_ent);
 			// }
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if (trace_ent.classname == "func_plat")
 		if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(61014, "func_plat")))
@@ -305,7 +324,7 @@ void cu_dev_invoke ()
 			// cu_plat_force(trace_ent);
 			qc::cu_plat_force(G->trace_ent);
 			// }
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if (trace_ent.classname == "monster_boss")
 		if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(53517, "monster_boss")))
@@ -313,7 +332,7 @@ void cu_dev_invoke ()
 			// cu_SUB_CallAsSelf(cu_boss_death1, trace_ent);
 			qc::cu_SUB_CallAsSelf(G->cu_boss_death1, G->trace_ent);
 			// }
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else if (trace_ent.use)
 		if (E(G->trace_ent)->use)
@@ -323,19 +342,20 @@ void cu_dev_invoke ()
 		}
 		// }
 	}
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:141
 void cu_dev_reveal ()
 {
-	QCPP_ENTERF(22124, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_reveal, 2);
+	const Ent self = game::self ();
 	float t0;
 	glm::vec3 cu_org;
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	QBUILTIN(qb::makevectors, self->v_angle);
 	// cu_org = self.origin + self.view_ofs;
-	cu_org = E(G->self)->origin + E(G->self)->view_ofs;
+	cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 8192, cu_FALSE, self);
 	QBUILTIN(qb::traceline, cu_org, cu_org + (G->v_forward * 8192.0f), G->cVR_OffHand, G->self);
 	// if (trace_fraction < 1.0 && trace_ent)
@@ -362,28 +382,29 @@ void cu_dev_reveal ()
 		{
 			QBUILTIN(qb::bprint, QSTR(75846, "  checkbottom is true\n"));
 			// }
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// else bprint("  checkbottom is FALSE\n");
 		QBUILTIN(qb::bprint, QSTR(75847, "  checkbottom is FALSE\n"));
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:164
 void cu_dev_trigger ()
 {
-	QCPP_ENTERF(22125, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_trigger, 3);
+	const Ent self = game::self ();
 	int cu_t;
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// cu_dprint3("dev trigger impulse firing '", self.netname, "'\n");
-	qc::cu_dprint3(QSTR(75848, "dev trigger impulse firing '"), QI(QF(E(G->self)->netname)), QSTR(54074, "'\n"));
+	qc::cu_dprint3(QSTR(75848, "dev trigger impulse firing '"), QI(QF(self->netname)), QSTR(54074, "'\n"));
 	// cu_activator = self;
 	G->cu_activator = G->self;
 	// cu_t = world;
@@ -391,15 +412,15 @@ void cu_dev_trigger ()
 	// cu_t = cu_SUB_UseNextTarget( cu_t, self.netname );
 	for (;;)
 	{
-		QCPP_LOOP(3);
-		cu_t = qc::cu_SUB_UseNextTarget(cu_t, QI(QF(E(G->self)->netname)));
+		frame.loop (3);
+		cu_t = qc::cu_SUB_UseNextTarget(cu_t, QI(QF(self->netname)));
 		// cu_activator = self;
 		G->cu_activator = G->self;
 		// if (!cu_t) break;
 		if (!cu_t)
 		{
 			// }
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// cu_dprint3("  fired a ", cu_t.classname, "\n");
 		qc::cu_dprint3(QSTR(75849, "  fired a "), QI(QF(E(cu_t)->classname)), QSTR(53510, "\n"));
@@ -410,7 +431,8 @@ void cu_dev_trigger ()
 // copper/cu_dev.qc:181
 void cu_dev_impulse (float cu_i)
 {
-	QCPP_ENTERF(22126, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_impulse, 2);
 	int cu_t;
 	// cu_bprint3("dev impulse ", ftos(cu_i), " triggering\n");
 	QBUILTIN(qb::ftos, cu_i);
@@ -421,7 +443,7 @@ void cu_dev_impulse (float cu_i)
 	cu_t = G->world;
 	// cu_t = find(cu_t, classname, "tg_imp");
 s794549:
-	QCPP_LOOP(4);
+	frame.loop (4);
 	cu_t = QBUILTINI(qb::find, cu_t, fld::classname, QSTR(75658, "tg_imp"));
 	// if (cu_t.impulse == cu_i)
 	if (E(cu_t)->impulse == cu_i)
@@ -432,13 +454,13 @@ s794549:
 	// } while ( cu_t != world );
 	if (cu_t != G->world) goto s794549;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:194
 void cu_dev_impulse_list ()
 {
-	QCPP_ENTERF(22127, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_impulse_list, 2);
 	int cu_t;
 	// bprint("dev impulses:\n");
 	QBUILTIN(qb::bprint, QSTR(75852, "dev impulses:\n"));
@@ -446,7 +468,7 @@ void cu_dev_impulse_list ()
 	cu_t = G->world;
 	// cu_t = find(cu_t, classname, "tg_imp");
 s794567:
-	QCPP_LOOP(4);
+	frame.loop (4);
 	cu_t = QBUILTINI(qb::find, cu_t, fld::classname, QSTR(75658, "tg_imp"));
 	// if (cu_t)
 	if (cu_t)
@@ -472,20 +494,21 @@ s794567:
 	// bprint("end of list.\n");
 	QBUILTIN(qb::bprint, QSTR(75854, "end of list.\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:213
 void cu_dev_enemychain ()
 {
-	QCPP_ENTERF(22128, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_enemychain, 2);
+	const Ent self = game::self ();
 	float cu_i, t0;
 	int cu_e;
 	glm::vec3 cu_org;
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	QBUILTIN(qb::makevectors, self->v_angle);
 	// cu_org = self.origin + self.view_ofs;
-	cu_org = E(G->self)->origin + E(G->self)->view_ofs;
+	cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 8192, cu_FALSE, self);
 	QBUILTIN(qb::traceline, cu_org, cu_org + (G->v_forward * 8192.0f), G->cVR_OffHand, G->self);
 	// cu_i = 0;
@@ -497,7 +520,7 @@ void cu_dev_enemychain ()
 		cu_e = G->trace_ent;
 		// cu_bprint5(ftos(cu_i),": ",cu_e.classname," at ~ ",vtos((cu_e.absmin + cu_e.absmax)* 0.5));
 s794615:
-		QCPP_LOOP(2);
+		frame.loop (2);
 		QBUILTIN(qb::ftos, cu_i);
 		t0 = F(OFS_RETURN);
 		QBUILTIN(qb::vtos, (E(cu_e)->absmin + E(cu_e)->absmax) * 0.5f);
@@ -512,13 +535,13 @@ s794615:
 		if (cu_e != G->trace_ent) goto s794615;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:238
 void cu_dev_remaining_monsters ()
 {
-	QCPP_ENTERF(22129, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_remaining_monsters, 3);
 	float t0, t1;
 	int cu_mon;
 	// entity cu_mon = world;
@@ -527,7 +550,7 @@ void cu_dev_remaining_monsters ()
 	QBUILTIN(qb::bprint, QSTR(75856, "Remaining monsters and spawners:\n"));
 	// cu_mon = nextent(cu_mon);
 s794639:
-	QCPP_LOOP(2);
+	frame.loop (2);
 	cu_mon = QBUILTINI(qb::nextent, cu_mon);
 	// if (cu_mon.flags & cu_FL_MONSTER)
 	if ((float)((int)E(cu_mon)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -574,13 +597,13 @@ s794639:
 	// bprint("end of list.\n----------\n");
 	QBUILTIN(qb::bprint, QSTR(75860, "end of list.\n----------\n"));
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:264
 void cu_dev_i_cant_see ()
 {
-	QCPP_ENTERF(22130, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_i_cant_see, 2);
 	// if (cu_icantsee)
 	if (G->cu_icantsee != 0.0f)
 	{
@@ -598,36 +621,36 @@ void cu_dev_i_cant_see ()
 	// cu_initCleanup = 2;
 	G->cu_initCleanup = 2.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:275
 void cu_dev_whatami ()
 {
-	QCPP_ENTERF(22131, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_whatami, 2);
 	// eprint(self);
 	I(OFS_PARM0) = G->self;
 	QCPP_BUILTIN(794707, 1, 28); // eprint
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:284
 void cu_dev_add_meatball ()
 {
-	QCPP_ENTERF(22132, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_add_meatball, 1);
 	int cu_meatball, cu_spot;
 	// if (!coop) return;
 	if (!QI(G->coop))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity cu_meatball = spawn();
 	cu_meatball = QBUILTINI(qb::spawn);
 	// entity cu_spot = cu_SelectSpawnPoint();
 	cu_spot = qc::cu_SelectSpawnPoint();
 	// cu_meatball.classname = "meatball";
-	QSETI(cu_meatball, fld::classname, 794715, QSTR(75861, "meatball"));
+	Ent (cu_meatball).set (&qfields::classname, QSTR(75861, "meatball"));
 	// setmodel(cu_meatball, "progs/player.mdl");
 	QBUILTIN(qb::setmodel, cu_meatball, QSTR(55482, "progs/player.mdl"));
 	// setsize(cu_meatball,cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
@@ -635,21 +658,21 @@ void cu_dev_add_meatball ()
 	// setorigin(cu_meatball,cu_spot.origin);
 	QBUILTIN(qb::setorigin, cu_meatball, E(cu_spot)->origin);
 	// cu_meatball.angles = cu_spot.mangle;
-	QSETV3(cu_meatball, fld::angles, 794728, E(cu_spot)->mangle);
+	Ent (cu_meatball).set (&qfields::angles, E(cu_spot)->mangle);
 	// cu_meatball.solid = cu_SOLID_NOT;
-	QSETF(cu_meatball, fld::solid, 794730, 0.0f);
+	Ent (cu_meatball).set (&qfields::solid, 0.0f);
 	// cu_meatball.movetype = cu_MOVETYPE_NONE;
-	QSETF(cu_meatball, fld::movetype, 794732, 0.0f);
+	Ent (cu_meatball).set (&qfields::movetype, 0.0f);
 	// cu_meatball.pos1 = '12 12 16';
-	QSETV3(cu_meatball, fld::pos1, 794734, glm::vec3(12.0f, 12.0f, 16.0f));
+	Ent (cu_meatball).set (&qfields::pos1, glm::vec3(12.0f, 12.0f, 16.0f));
 	// cu_meatball.frame = 12;
-	QSETF(cu_meatball, fld::frame, 794736, 12.0f);
+	Ent (cu_meatball).set (&qfields::frame, 12.0f);
 	// cu_meatball.think = cu_misc_model_animate;
-	QSETI(cu_meatball, fld::think, 794738, G->cu_misc_model_animate);
+	Ent (cu_meatball).set (&qfields::think, G->cu_misc_model_animate);
 	// cu_meatball.speed = 0.1;
-	QSETF(cu_meatball, fld::speed, 794740, 0.100000001f);
+	Ent (cu_meatball).set (&qfields::speed, 0.100000001f);
 	// cu_meatball.nextthink = time + 0.1;
-	QSETF(cu_meatball, fld::nextthink, 794743, G->time + 0.100000001f);
+	Ent (cu_meatball).set (&qfields::nextthink, G->time + 0.100000001f);
 	// sound (cu_meatball, cu_CHAN_VOICE, "items/itembk2.wav", 1, cu_ATTN_NONE);
 	qc::sound(cu_meatball, G->VR_ATT_DAGGER_, QSTR(53877, "items/itembk2.wav"), 1.0f, G->cVR_OffHand);
 	// cu_clients += 1;
@@ -657,18 +680,18 @@ void cu_dev_add_meatball ()
 	// cu_clientsAlive += 1;
 	G->cu_clientsAlive = G->cu_clientsAlive + 1.0f;
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_dev.qc:310
 void cu_dev_remove_meatball ()
 {
-	QCPP_ENTERF(22133, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_dev_remove_meatball, 1);
 	int cu_meatball;
 	// if (!coop) return;
 	if (!QI(G->coop))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// entity cu_meatball = find(world,classname,"meatball");
 	cu_meatball = QBUILTINI(qb::find, G->world, fld::classname, QSTR(75861, "meatball"));
@@ -685,7 +708,6 @@ void cu_dev_remove_meatball ()
 		G->cu_clientsAlive = G->cu_clientsAlive - 1.0f;
 	}
 	// }
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

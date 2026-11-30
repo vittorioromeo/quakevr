@@ -4,6 +4,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -12,35 +13,7 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int target1 = 2989;
-constexpr int target2 = 2990;
-constexpr int target3 = 2991;
-constexpr int target4 = 2992;
-constexpr int b_aiflags = 2976;
 constexpr int classname = 28;
-constexpr int solid = 9;
-constexpr int movetype = 8;
-constexpr int items = 58;
-constexpr int _next = 2993;
-constexpr int _last = 2994;
-constexpr int count = 527;
-constexpr int dyn_flags = 2983;
-constexpr int enemy = 75;
-constexpr int portal_time = 2973;
-constexpr int dyn_dest = 3014;
-constexpr int current_way = 2995;
-constexpr int dyn_time = 2984;
-constexpr int dyn_plat = 2985;
-constexpr int nextthink = 46;
-constexpr int think = 44;
-constexpr int keys = 2963;
-constexpr int b_sound = 2971;
-constexpr int route_failed = 2982;
-constexpr int last_way = 2987;
-constexpr int b_pants = 2968;
-constexpr int b_skill = 2974;
-constexpr int b_shirt = 2967;
-constexpr int b_frags = 2965;
 } // namespace fld
 namespace qb
 {
@@ -54,6 +27,36 @@ constexpr int find = 17;
 constexpr int traceline = 15;
 constexpr int localcmd = 39;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int CheckLinked = 9494;
+constexpr int LinkWays = 9495;
+constexpr int TeleLinkWays = 9496;
+constexpr int UnlinkWays = 9497;
+constexpr int FindWayPoint = 9498;
+constexpr int make_waypoint = 9499;
+constexpr int DynamicWaypoint = 9500;
+constexpr int ClearAllWays = 9501;
+constexpr int WaypointForNum = 9502;
+constexpr int FixThisWaypoint = 9503;
+constexpr int FixWaypoints = 9504;
+constexpr int delete_waypoint = 9505;
+constexpr int FindThing = 9506;
+constexpr int FindRoute = 9507;
+constexpr int ClearRouteTable = 9508;
+constexpr int ClearMyRoute = 9509;
+constexpr int mark_path = 9510;
+constexpr int FollowLink = 9511;
+constexpr int WaypointThink = 9512;
+constexpr int begin_route = 9513;
+constexpr int bot_get_path = 9514;
+constexpr int waypoint = 9515;
+constexpr int make_way = 9516;
+constexpr int SpawnTempWaypoint = 9517;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -62,14 +65,15 @@ namespace qc
 // frikbot/bot_way.qc:57
 float CheckLinked (int e1, int e2)
 {
-	QCPP_ENTERF(9494, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::CheckLinked, 6);
 	float t0;
 	// if((e1 == e2) || (e2 == world) || (e1 == world))
 	t0 = (e1 == e2) || (e2 == G->world);
 	if (t0 || (e1 == G->world))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// else if(e1.target1 == e2)
 	if (E(e1)->target1 == e2)
@@ -78,10 +82,10 @@ float CheckLinked (int e1, int e2)
 		if ((float)((int)E(e1)->b_aiflags & (int)G->TRUE_) != 0.0f)
 		{
 			// return 2;
-			return QRET(2.0f);
+			return 2.0f;
 		}
 		// else return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(e1.target2 == e2)
 	if (E(e1)->target2 == e2)
@@ -90,10 +94,10 @@ float CheckLinked (int e1, int e2)
 		if ((float)((int)E(e1)->b_aiflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// return 2;
-			return QRET(2.0f);
+			return 2.0f;
 		}
 		// else return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(e1.target3 == e2)
 	if (E(e1)->target3 == e2)
@@ -102,10 +106,10 @@ float CheckLinked (int e1, int e2)
 		if ((float)((int)E(e1)->b_aiflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
 			// return 2;
-			return QRET(2.0f);
+			return 2.0f;
 		}
 		// else return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(e1.target4 == e2)
 	if (E(e1)->target4 == e2)
@@ -114,196 +118,200 @@ float CheckLinked (int e1, int e2)
 		if ((float)((int)E(e1)->b_aiflags & (int)G->FL_CLIENT_) != 0.0f)
 		{
 			// return 2;
-			return QRET(2.0f);
+			return 2.0f;
 		}
 		// else return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // frikbot/bot_way.qc:90
 float LinkWays (int e1, int e2)
 {
-	QCPP_ENTERF(9495, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::LinkWays, 6);
 	float t0;
 	// if((e1 == e2) || (e2 == world) || (e1 == world))
 	t0 = (e1 == e2) || (e2 == G->world);
 	if (t0 || (e1 == G->world))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// else if(CheckLinked(e1, e2))
 	t0 = qc::CheckLinked(e1, e2) != 0.0f;
 	if (QI(t0))
 	{
 		// return FALSE; // already linked!!!
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(e1.target1 == world)
 	if (E(e1)->target1 == G->world)
 	{
 		// e1.target1 = e2;
-		QSETI(e1, fld::target1, 429240, e2);
+		Ent (e1).set (&qfields::target1, e2);
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(e1.target2 == world)
 	if (E(e1)->target2 == G->world)
 	{
 		// e1.target2 = e2;
-		QSETI(e1, fld::target2, 429246, e2);
+		Ent (e1).set (&qfields::target2, e2);
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(e1.target3 == world)
 	if (E(e1)->target3 == G->world)
 	{
 		// e1.target3 = e2;
-		QSETI(e1, fld::target3, 429252, e2);
+		Ent (e1).set (&qfields::target3, e2);
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(e1.target4 == world)
 	if (E(e1)->target4 == G->world)
 	{
 		// e1.target4 = e2;
-		QSETI(e1, fld::target4, 429258, e2);
+		Ent (e1).set (&qfields::target4, e2);
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // frikbot/bot_way.qc:129
 float TeleLinkWays (int e1, int e2)
 {
-	QCPP_ENTERF(9496, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::TeleLinkWays, 6);
 	float t0;
 	// if((e1 == e2) || (e2 == world) || (e1 == world))
 	t0 = (e1 == e2) || (e2 == G->world);
 	if (t0 || (e1 == G->world))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// else if(CheckLinked(e1, e2))
 	t0 = qc::CheckLinked(e1, e2) != 0.0f;
 	if (QI(t0))
 	{
 		// return FALSE; // already linked!!!
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(e1.target1 == world)
 	if (E(e1)->target1 == G->world)
 	{
 		// e1.target1 = e2;
-		QSETI(e1, fld::target1, 429278, e2);
+		Ent (e1).set (&qfields::target1, e2);
 		// e1.b_aiflags = e1.b_aiflags | AI_TELELINK_1;
-		QSETF(e1, fld::b_aiflags, 429282, (float)((int)E(e1)->b_aiflags | (int)G->TRUE_));
+		Ent (e1).set (&qfields::b_aiflags, (float)((int)E(e1)->b_aiflags | (int)G->TRUE_));
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(e1.target2 == world)
 	if (E(e1)->target2 == G->world)
 	{
 		// e1.target2 = e2;
-		QSETI(e1, fld::target2, 429288, e2);
+		Ent (e1).set (&qfields::target2, e2);
 		// e1.b_aiflags = e1.b_aiflags | AI_TELELINK_2;
-		QSETF(e1, fld::b_aiflags, 429292, (float)((int)E(e1)->b_aiflags | (int)G->VR_ATT_DAGGER_));
+		Ent (e1).set (&qfields::b_aiflags, (float)((int)E(e1)->b_aiflags | (int)G->VR_ATT_DAGGER_));
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(e1.target3 == world)
 	if (E(e1)->target3 == G->world)
 	{
 		// e1.target3 = e2;
-		QSETI(e1, fld::target3, 429298, e2);
+		Ent (e1).set (&qfields::target3, e2);
 		// e1.b_aiflags = e1.b_aiflags | AI_TELELINK_3;
-		QSETF(e1, fld::b_aiflags, 429302, (float)((int)E(e1)->b_aiflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		Ent (e1).set (&qfields::b_aiflags, (float)((int)E(e1)->b_aiflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// else if(e1.target4 == world)
 	if (E(e1)->target4 == G->world)
 	{
 		// e1.target4 = e2;
-		QSETI(e1, fld::target4, 429308, e2);
+		Ent (e1).set (&qfields::target4, e2);
 		// e1.b_aiflags = e1.b_aiflags | AI_TELELINK_4;
-		QSETF(e1, fld::b_aiflags, 429312, (float)((int)E(e1)->b_aiflags | (int)G->FL_CLIENT_));
+		Ent (e1).set (&qfields::b_aiflags, (float)((int)E(e1)->b_aiflags | (int)G->FL_CLIENT_));
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // frikbot/bot_way.qc:165
 void UnlinkWays (int e1, int e2)
 {
-	QCPP_ENTERF(9497, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::UnlinkWays, 6);
 	float t0;
 	// if((e1 == e2) || (e2 == world) || (e1 == world))
 	t0 = (e1 == e2) || (e2 == G->world);
 	if (t0 || (e1 == G->world))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!CheckLinked(e1, e2))
 	t0 = qc::CheckLinked(e1, e2);
 	if (!QI(t0))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(e1.target1 == e2)
 	if (E(e1)->target1 == e2)
 	{
 		// e1.b_aiflags = e1.b_aiflags - (e1.b_aiflags & AI_TELELINK_1);
 		t0 = E(e1)->b_aiflags - (float)((int)E(e1)->b_aiflags & (int)G->TRUE_);
-		QSETF(e1, fld::b_aiflags, 429336, t0);
+		Ent (e1).set (&qfields::b_aiflags, t0);
 		// e1.target1 = world;
-		QSETI(e1, fld::target1, 429338, G->world);
+		Ent (e1).set (&qfields::target1, G->world);
 	}
 	// if(e1.target2 == e2)
 	if (E(e1)->target2 == e2)
 	{
 		// e1.b_aiflags = e1.b_aiflags - (e1.b_aiflags & AI_TELELINK_2);
 		t0 = E(e1)->b_aiflags - (float)((int)E(e1)->b_aiflags & (int)G->VR_ATT_DAGGER_);
-		QSETF(e1, fld::b_aiflags, 429347, t0);
+		Ent (e1).set (&qfields::b_aiflags, t0);
 		// e1.target2 = world;
-		QSETI(e1, fld::target2, 429349, G->world);
+		Ent (e1).set (&qfields::target2, G->world);
 	}
 	// if(e1.target3 == e2)
 	if (E(e1)->target3 == e2)
 	{
 		// e1.b_aiflags = e1.b_aiflags - (e1.b_aiflags & AI_TELELINK_3);
 		t0 = E(e1)->b_aiflags - (float)((int)E(e1)->b_aiflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		QSETF(e1, fld::b_aiflags, 429358, t0);
+		Ent (e1).set (&qfields::b_aiflags, t0);
 		// e1.target3 = world;
-		QSETI(e1, fld::target3, 429360, G->world);
+		Ent (e1).set (&qfields::target3, G->world);
 	}
 	// if(e1.target4 == e2)
 	if (E(e1)->target4 == e2)
 	{
 		// e1.b_aiflags = e1.b_aiflags - (e1.b_aiflags & AI_TELELINK_4);
 		t0 = E(e1)->b_aiflags - (float)((int)E(e1)->b_aiflags & (int)G->FL_CLIENT_);
-		QSETF(e1, fld::b_aiflags, 429369, t0);
+		Ent (e1).set (&qfields::b_aiflags, t0);
 		// e1.target4 = world;
-		QSETI(e1, fld::target4, 429371, G->world);
+		Ent (e1).set (&qfields::target4, G->world);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:209
 int FindWayPoint (int start)
 {
-	QCPP_ENTERF(9498, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::FindWayPoint, 2);
+	const Ent self = game::self ();
 	[[maybe_unused]] float iterations;
 	float dst, tdst, t0;
 	int best, t;
@@ -332,16 +340,16 @@ int FindWayPoint (int start)
 	t = G->way_head;
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// if(dst < 20)
 		if (dst < 20.0f)
 		{
 			// return best;
-			return QRET(best);
+			return best;
 		}
 		// if(!(t.b_aiflags & AI_IGNORE_TYPES) || self.ishuman)
-		if ((!(float)((int)E(t)->b_aiflags & (int)G->AI_IGNORE_TYPES_)) || E(G->self)->ishuman)
+		if ((!(float)((int)E(t)->b_aiflags & (int)G->AI_IGNORE_TYPES_)) || self->ishuman)
 		{
 			// float tdst = vlen(t.origin - org);
 			tdst = qbi::vlen(E(t)->origin - org);
@@ -363,24 +371,25 @@ int FindWayPoint (int start)
 		t = E(t)->_next;
 	}
 	// return best;
-	return QRET(best);
+	return best;
 }
 
 // frikbot/bot_way.qc:263
 int make_waypoint (glm::vec3 org)
 {
-	QCPP_ENTERF(9499, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::make_waypoint, 1);
 	int point;
 	// point = spawn();
 	point = QBUILTINI(qb::spawn);
 	// point.classname = "waypoint";
-	QSETI(point, fld::classname, 429416, QSTR(64006, "waypoint"));
+	Ent (point).set (&qfields::classname, QSTR(64006, "waypoint"));
 	// point.solid = SOLID_TRIGGER;
-	QSETF(point, fld::solid, 429418, G->TRUE_);
+	Ent (point).set (&qfields::solid, G->TRUE_);
 	// point.movetype = MOVETYPE_NONE;
-	QSETF(point, fld::movetype, 429420, 0.0f);
+	Ent (point).set (&qfields::movetype, 0.0f);
 	// point.items = -1;
-	QSETF(point, fld::items, 429422, -1.0f);
+	Ent (point).set (&qfields::items, -1.0f);
 	// setorigin(point, org);
 	QBUILTIN(qb::setorigin, point, org);
 	// setsize(point, VEC_HULL_MIN, VEC_HULL_MAX);
@@ -399,14 +408,14 @@ int make_waypoint (glm::vec3 org)
 	}
 	else
 	{
-		QSETI(G->way_foot, fld::_next, 429436, point);
+		Ent (G->way_foot).set (&qfields::_next, point);
 		// point._last = way_foot;
-		QSETI(point, fld::_last, 429438, G->way_foot);
+		Ent (point).set (&qfields::_last, G->way_foot);
 		// way_foot = point;
 		G->way_foot = point;
 		// point.count = waypoints;
 	}
-	QSETF(point, fld::count, 429441, G->waypoints);
+	Ent (point).set (&qfields::count, G->waypoints);
 	// if(waypoint_mode > WM_LOADED) // editor modes
 	if (G->waypoint_mode > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
@@ -414,13 +423,15 @@ int make_waypoint (glm::vec3 org)
 		QBUILTIN(qb::setmodel, point, QSTR(56742, "progs/s_bubble.spr"));
 	}
 	// return point;
-	return QRET(point);
+	return point;
 }
 
 // frikbot/bot_way.qc:302
 void DynamicWaypoint ()
 {
-	QCPP_ENTERF(9500, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::DynamicWaypoint, 8);
+	const Ent self = game::self ();
 	float dist, dynlink, dynpoint, editor, t0, t1;
 	int t;
 	// float dist = 0, dynlink = 0, dynpoint = 0, editor = 0;
@@ -429,30 +440,30 @@ void DynamicWaypoint ()
 	dynpoint = 0.0f;
 	editor = 0.0f;
 	// if(self.teleport_time > self.portal_time)
-	if (E(G->self)->teleport_time > E(G->self)->portal_time)
+	if (self->teleport_time > self->portal_time)
 	{
 		// if(!(self.flags & FL_WATERJUMP))
-		if (!QI((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_)))
+		if (!QI((float)((int)self->flags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_)))
 		{
 			// self.dyn_flags = 2;
-			QSETF(G->self, fld::dyn_flags, 429460, 2.0f);
+			self.set (&qfields::dyn_flags, 2.0f);
 			// if(!self.ishuman)
-			if (!QI(E(G->self)->ishuman))
+			if (!QI(self->ishuman))
 			{
 				// bot_lost(self.target1, TRUE);
-				qc::bot_lost(QI(QF(E(G->self)->target1)), G->TRUE_);
+				qc::bot_lost(QI(QF(self->target1)), G->TRUE_);
 				// self.enemy = world;
-				QSETI(G->self, fld::enemy, 429467, G->world);
+				self.set (&qfields::enemy, G->world);
 			}
 			// self.portal_time = self.teleport_time;
 		}
-		QSETF(G->self, fld::portal_time, 429470, E(G->self)->teleport_time);
+		self.set (&qfields::portal_time, self->teleport_time);
 	}
 	// if(waypoint_mode > WM_LOADED)
 	if (G->waypoint_mode > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// if(self.ishuman)
-		if (E(G->self)->ishuman != 0.0f)
+		if (self->ishuman != 0.0f)
 		{
 			// if(waypoint_mode == WM_EDITOR_DYNLINK)
 			if (G->waypoint_mode == G->QVR_HS_RIGHT_HIP_HOLSTER_)
@@ -485,137 +496,137 @@ void DynamicWaypoint ()
 		if (!QI(editor))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(!self.ishuman)
 	}
-	if (!QI(E(G->self)->ishuman))
+	if (!QI(self->ishuman))
 	{
 		// if(coop)
 		if (G->coop != 0.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(max_clients < 2)
 	}
 	if (G->max_clients < 2.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(self.health <= 0)
-	if (E(G->self)->health <= 0.0f)
+	if (self->health <= 0.0f)
 	{
 		// if(dynpoint)
 		if (dynpoint != 0.0f)
 		{
 			// if(self.current_way)
-			if (E(G->self)->current_way)
+			if (self->current_way)
 			{
 				// if(pointcontents(self.origin) < -4)
-				t0 = QBUILTINF(qb::pointcontents, E(G->self)->origin) < -4.0f;
+				t0 = QBUILTINF(qb::pointcontents, self->origin) < -4.0f;
 				if (QI(t0))
 				{
 					// if(self.current_way.b_aiflags & AI_BLIND)
-					if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+					if ((float)((int)E(self->current_way)->b_aiflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 					{
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_PRECISION;
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 429522, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->FL_MONSTER_));
+						Ent (self->current_way).set (&qfields::b_aiflags, (float)((int)E(self->current_way)->b_aiflags | (int)G->FL_MONSTER_));
 						// else
 						// self.current_way.b_aiflags = self.current_way.b_aiflags | AI_BLIND;
 					}
 					else
 					{
-						QSETF(E(G->self)->current_way, fld::b_aiflags, 429529, (float)((int)E(E(G->self)->current_way)->b_aiflags | (int)G->VR_HANDGUARD_MAIN_));
+						Ent (self->current_way).set (&qfields::b_aiflags, (float)((int)E(self->current_way)->b_aiflags | (int)G->VR_HANDGUARD_MAIN_));
 						// self.dyn_dest = '0 0 0';
 					}
 				}
 			}
 		}
-		QSETV3(G->self, fld::dyn_dest, 429531, glm::vec3(0.0f, 0.0f, 0.0f));
+		self.set (&qfields::dyn_dest, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.current_way = world;
-		QSETI(G->self, fld::current_way, 429533, G->world);
+		self.set (&qfields::current_way, G->world);
 		// self.dyn_flags = 0;
-		QSETF(G->self, fld::dyn_flags, 429535, 0.0f);
+		self.set (&qfields::dyn_flags, 0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(dynpoint)
 	if (dynpoint != 0.0f)
 	{
 		// if(!((self.flags & FL_ONGROUND) || self.waterlevel == 3))
-		t0 = (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
+		t0 = (float)((int)self->flags & (int)G->FL_ONGROUND_);
 		t1 = t0 != 0.0f;
 		if (!QI(t1))
 		{
-			t1 = E(G->self)->waterlevel == 3.0f;
+			t1 = self->waterlevel == 3.0f;
 		}
 		if (!(t0 || t1))
 		{
 			// if(self.dyn_flags != 2)
-			if (E(G->self)->dyn_flags != 2.0f)
+			if (self->dyn_flags != 2.0f)
 			{
 				// self.dyn_flags = 1;
-				QSETF(G->self, fld::dyn_flags, 429551, 1.0f);
+				self.set (&qfields::dyn_flags, 1.0f);
 			}
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(self.dyn_time > time)
 	}
-	if (E(G->self)->dyn_time > G->time)
+	if (self->dyn_time > G->time)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.dyn_time = time + 0.2;
-	QSETF(G->self, fld::dyn_time, 429559, G->time + 0.200000003f);
+	self.set (&qfields::dyn_time, G->time + 0.200000003f);
 	// if(editor)
 	if (editor != 0.0f)
 	{
 		// if(self.current_way)
-		if (E(G->self)->current_way)
+		if (self->current_way)
 		{
 			// if(self.current_way.target1)
-			if (E(E(G->self)->current_way)->target1)
+			if (E(self->current_way)->target1)
 			{
 				// DeveloperLightning(self.current_way, self.current_way.target1, self.current_way.b_aiflags & AI_TELELINK_1);
-				qc::DeveloperLightning(QI(QF(E(G->self)->current_way)), QI(QF(E(E(G->self)->current_way)->target1)), (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->TRUE_));
+				qc::DeveloperLightning(QI(QF(self->current_way)), QI(QF(E(self->current_way)->target1)), (float)((int)E(self->current_way)->b_aiflags & (int)G->TRUE_));
 			}
 			// if(self.current_way.target2)
-			if (E(E(G->self)->current_way)->target2)
+			if (E(self->current_way)->target2)
 			{
 				// DeveloperLightning(self.current_way, self.current_way.target2, self.current_way.b_aiflags & AI_TELELINK_2);
-				qc::DeveloperLightning(QI(QF(E(G->self)->current_way)), QI(QF(E(E(G->self)->current_way)->target2)), (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->VR_ATT_DAGGER_));
+				qc::DeveloperLightning(QI(QF(self->current_way)), QI(QF(E(self->current_way)->target2)), (float)((int)E(self->current_way)->b_aiflags & (int)G->VR_ATT_DAGGER_));
 			}
 			// if(self.current_way.target3)
-			if (E(E(G->self)->current_way)->target3)
+			if (E(self->current_way)->target3)
 			{
 				// DeveloperLightning(self.current_way, self.current_way.target3, self.current_way.b_aiflags & AI_TELELINK_3);
-				qc::DeveloperLightning(QI(QF(E(G->self)->current_way)), QI(QF(E(E(G->self)->current_way)->target3)), (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+				qc::DeveloperLightning(QI(QF(self->current_way)), QI(QF(E(self->current_way)->target3)), (float)((int)E(self->current_way)->b_aiflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 			}
 			// if(self.current_way.target4)
-			if (E(E(G->self)->current_way)->target4)
+			if (E(self->current_way)->target4)
 			{
 				// DeveloperLightning(self.current_way, self.current_way.target4, self.current_way.b_aiflags & AI_TELELINK_4);
-				qc::DeveloperLightning(QI(QF(E(G->self)->current_way)), QI(QF(E(E(G->self)->current_way)->target4)), (float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->FL_CLIENT_));
+				qc::DeveloperLightning(QI(QF(self->current_way)), QI(QF(E(self->current_way)->target4)), (float)((int)E(self->current_way)->b_aiflags & (int)G->FL_CLIENT_));
 			}
 			// if(self.b_aiflags & AI_HOLD_SELECT)
 		}
-		if ((float)((int)E(G->self)->b_aiflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)self->b_aiflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// t = FindWayPoint(self.current_way);
 	}
-	t = qc::FindWayPoint(QI(QF(E(G->self)->current_way)));
+	t = qc::FindWayPoint(QI(QF(self->current_way)));
 	// if(t)
 	if (t)
 	{
 		// dist = vlen(self.origin - t.origin);
-		dist = qbi::vlen(E(G->self)->origin - E(t)->origin);
+		dist = qbi::vlen(self->origin - E(t)->origin);
 		// if(dist < 192)
 		if (dist < 192.0f)
 		{
@@ -623,36 +634,36 @@ void DynamicWaypoint ()
 			if (dist < 64.0f)
 			{
 				// if(t != self.current_way)
-				if (t != E(G->self)->current_way)
+				if (t != self->current_way)
 				{
 					// if(dynlink)
 					if (dynlink != 0.0f)
 					{
 						// if(!self.dyn_flags)
-						if (!QI(E(G->self)->dyn_flags))
+						if (!QI(self->dyn_flags))
 						{
 							// if(wisible(t, self.current_way))
-							t0 = qc::wisible(t, QI(QF(E(G->self)->current_way))) != 0.0f;
+							t0 = qc::wisible(t, QI(QF(self->current_way))) != 0.0f;
 							if (QI(t0))
 							{
 								// LinkWays(t, self.current_way);
-								qc::LinkWays(t, QI(QF(E(G->self)->current_way)));
+								qc::LinkWays(t, QI(QF(self->current_way)));
 							}
 							// if(self.dyn_flags == 2)
 						}
-						if (E(G->self)->dyn_flags == 2.0f)
+						if (self->dyn_flags == 2.0f)
 						{
 							// TeleLinkWays(self.current_way, t);
-							qc::TeleLinkWays(QI(QF(E(G->self)->current_way)), t);
+							qc::TeleLinkWays(QI(QF(self->current_way)), t);
 							// else if(wisible(t, self.current_way))
 						}
 						else
 						{
-							t0 = qc::wisible(t, QI(QF(E(G->self)->current_way))) != 0.0f;
+							t0 = qc::wisible(t, QI(QF(self->current_way))) != 0.0f;
 							if (QI(t0))
 							{
 								// LinkWays(self.current_way, t);
-								qc::LinkWays(QI(QF(E(G->self)->current_way)), t);
+								qc::LinkWays(QI(QF(self->current_way)), t);
 							}
 							// if(editor)
 						}
@@ -662,22 +673,22 @@ void DynamicWaypoint ()
 						// setmodel(t, "progs/s_light.spr");
 						QBUILTIN(qb::setmodel, t, QSTR(56718, "progs/s_light.spr"));
 						// if(self.current_way)
-						if (E(G->self)->current_way)
+						if (self->current_way)
 						{
 							// setmodel(self.current_way, "progs/s_bubble.spr");
-							QBUILTIN(qb::setmodel, QF(E(G->self)->current_way), QSTR(56742, "progs/s_bubble.spr"));
+							QBUILTIN(qb::setmodel, QF(self->current_way), QSTR(56742, "progs/s_bubble.spr"));
 						}
 						// self.current_way = t;
 					}
 				}
-				QSETI(G->self, fld::current_way, 429667, t);
+				self.set (&qfields::current_way, t);
 				// self.dyn_flags = 0;
-				QSETF(G->self, fld::dyn_flags, 429669, 0.0f);
+				self.set (&qfields::dyn_flags, 0.0f);
 			}
 			// self.dyn_dest = self.origin + self.view_ofs;
-			QSETV3(G->self, fld::dyn_dest, 429674, E(G->self)->origin + E(G->self)->view_ofs);
+			self.set (&qfields::dyn_dest, self->origin + self->view_ofs);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(frik_recognize_plat(FALSE))
 	}
@@ -689,78 +700,78 @@ void DynamicWaypoint ()
 		if (QI(t0))
 		{
 			// if(self.dyn_plat)
-			if (E(G->self)->dyn_plat != 0.0f)
+			if (self->dyn_plat != 0.0f)
 			{
 				// return;
-				QCPP_LEAVE(); return;
+				return;
 			}
 			// self.dyn_plat = TRUE;
-			QSETF(G->self, fld::dyn_plat, 429689, G->TRUE_);
+			self.set (&qfields::dyn_plat, G->TRUE_);
 			// if(!self.dyn_flags)
-			if (!QI(E(G->self)->dyn_flags))
+			if (!QI(self->dyn_flags))
 			{
 				// self.dyn_flags = 1;
-				QSETF(G->self, fld::dyn_flags, 429693, 1.0f);
+				self.set (&qfields::dyn_flags, 1.0f);
 			}
 			// else
 			// self.dyn_plat = FALSE;
 		}
 		else
 		{
-			QSETF(G->self, fld::dyn_plat, 429696, 0.0f);
+			self.set (&qfields::dyn_plat, 0.0f);
 			// else
 			// self.dyn_plat = FALSE;
 		}
 	}
 	else
 	{
-		QSETF(G->self, fld::dyn_plat, 429699, 0.0f);
+		self.set (&qfields::dyn_plat, 0.0f);
 		// if(self.dyn_flags == 2)
 	}
-	if (E(G->self)->dyn_flags == 2.0f)
+	if (self->dyn_flags == 2.0f)
 	{
 		// self.dyn_dest = self.origin + self.view_ofs;
-		QSETV3(G->self, fld::dyn_dest, 429707, E(G->self)->origin + E(G->self)->view_ofs);
+		self.set (&qfields::dyn_dest, self->origin + self->view_ofs);
 		// else if(self.dyn_dest == '0 0 0')
 	}
-	else if (qveq(E(G->self)->dyn_dest, glm::vec3(0.0f, 0.0f, 0.0f)))
+	else if (qveq(self->dyn_dest, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// self.dyn_dest = self.origin + self.view_ofs;
-		QSETV3(G->self, fld::dyn_dest, 429716, E(G->self)->origin + E(G->self)->view_ofs);
+		self.set (&qfields::dyn_dest, self->origin + self->view_ofs);
 	}
 	// if(!dynpoint)
 	if (!QI(dynpoint))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// t = make_waypoint(self.dyn_dest);
-	t = qc::make_waypoint(E(G->self)->dyn_dest);
+	t = qc::make_waypoint(self->dyn_dest);
 	// if(!self.dyn_flags)
-	if (!QI(E(G->self)->dyn_flags))
+	if (!QI(self->dyn_flags))
 	{
 		// if(wisible(t, self.current_way))
-		t0 = qc::wisible(t, QI(QF(E(G->self)->current_way))) != 0.0f;
+		t0 = qc::wisible(t, QI(QF(self->current_way))) != 0.0f;
 		if (QI(t0))
 		{
 			// LinkWays(t, self.current_way);
-			qc::LinkWays(t, QI(QF(E(G->self)->current_way)));
+			qc::LinkWays(t, QI(QF(self->current_way)));
 		}
 		// if(self.dyn_flags == 2)
 	}
-	if (E(G->self)->dyn_flags == 2.0f)
+	if (self->dyn_flags == 2.0f)
 	{
 		// TeleLinkWays(self.current_way, t);
-		qc::TeleLinkWays(QI(QF(E(G->self)->current_way)), t);
+		qc::TeleLinkWays(QI(QF(self->current_way)), t);
 		// else if(wisible(t, self.current_way))
 	}
 	else
 	{
-		t0 = qc::wisible(t, QI(QF(E(G->self)->current_way))) != 0.0f;
+		t0 = qc::wisible(t, QI(QF(self->current_way))) != 0.0f;
 		if (QI(t0))
 		{
 			// LinkWays(self.current_way, t);
-			qc::LinkWays(QI(QF(E(G->self)->current_way)), t);
+			qc::LinkWays(QI(QF(self->current_way)), t);
 		}
 		// if(editor)
 	}
@@ -769,18 +780,18 @@ void DynamicWaypoint ()
 		// setmodel(t, "progs/s_light.spr");
 		QBUILTIN(qb::setmodel, t, QSTR(56718, "progs/s_light.spr"));
 		// if(self.current_way)
-		if (E(G->self)->current_way)
+		if (self->current_way)
 		{
 			// setmodel(self.current_way, "progs/s_bubble.spr");
-			QBUILTIN(qb::setmodel, QF(E(G->self)->current_way), QSTR(56742, "progs/s_bubble.spr"));
+			QBUILTIN(qb::setmodel, QF(self->current_way), QSTR(56742, "progs/s_bubble.spr"));
 		}
 		// self.current_way = t;
 	}
-	QSETI(G->self, fld::current_way, 429758, t);
+	self.set (&qfields::current_way, t);
 	// self.dyn_flags = 0;
-	QSETF(G->self, fld::dyn_flags, 429760, 0.0f);
+	self.set (&qfields::dyn_flags, 0.0f);
 	// self.dyn_dest = self.origin + self.view_ofs;
-	QSETV3(G->self, fld::dyn_dest, 429765, E(G->self)->origin + E(G->self)->view_ofs);
+	self.set (&qfields::dyn_dest, self->origin + self->view_ofs);
 	// if(frik_recognize_plat(FALSE))
 	t0 = qc::frik_recognize_plat(G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
@@ -789,24 +800,24 @@ void DynamicWaypoint ()
 		if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(55536, "door")))
 		{
 			// t.b_aiflags = t.b_aiflags | AI_DOORFLAG;
-			QSETF(t, fld::b_aiflags, 429776, (float)((int)E(t)->b_aiflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+			Ent (t).set (&qfields::b_aiflags, (float)((int)E(t)->b_aiflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:509
 void ClearAllWays ()
 {
-	QCPP_ENTERF(9501, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ClearAllWays, 1);
 	int t, n;
 	// t = way_head;
 	t = G->way_head;
 	// while(t)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// n = t._next;
 		n = E(t)->_next;
@@ -823,68 +834,70 @@ void ClearAllWays ()
 	// waypoints = 0;
 	G->waypoints = 0.0f;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:525
 int WaypointForNum (float num)
 {
-	QCPP_ENTERF(9502, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::WaypointForNum, 1);
 	int t;
 	// if(!num)
 	if (!QI(num))
 	{
 		// return world;
-		return QRET(G->world);
+		return G->world;
 	}
 	// t = way_head;
 	t = G->way_head;
 	// while (t)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// if(t.count == num)
 		if (E(t)->count == num)
 		{
 			// return t;
-			return QRET(t);
+			return t;
 		}
 		// t = t._next;
 		t = E(t)->_next;
 	}
 	// }
 	// return world;
-	return QRET(G->world);
+	return G->world;
 }
 
 // frikbot/bot_way.qc:541
 void FixThisWaypoint ()
 {
-	QCPP_ENTERF(9503, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::FixThisWaypoint, 4);
+	const Ent self = game::self ();
 	int t0;
 	// self.enemy.target1 = WaypointForNum(self.enemy.b_pants);
-	t0 = E(G->self)->enemy;
-	I(OFS_RETURN) = qc::WaypointForNum(E(E(G->self)->enemy)->b_pants);
-	QSETI(t0, fld::target1, 429805, I(OFS_RETURN));
+	t0 = self->enemy;
+	I(OFS_RETURN) = qc::WaypointForNum(E(self->enemy)->b_pants);
+	Ent (t0).set (&qfields::target1, I(OFS_RETURN));
 	// self.enemy.target2 = WaypointForNum(self.enemy.b_skill);
-	t0 = E(G->self)->enemy;
-	I(OFS_RETURN) = qc::WaypointForNum(E(E(G->self)->enemy)->b_skill);
-	QSETI(t0, fld::target2, 429811, I(OFS_RETURN));
+	t0 = self->enemy;
+	I(OFS_RETURN) = qc::WaypointForNum(E(self->enemy)->b_skill);
+	Ent (t0).set (&qfields::target2, I(OFS_RETURN));
 	// self.enemy.target3 = WaypointForNum(self.enemy.b_shirt);
-	t0 = E(G->self)->enemy;
-	I(OFS_RETURN) = qc::WaypointForNum(E(E(G->self)->enemy)->b_shirt);
-	QSETI(t0, fld::target3, 429817, I(OFS_RETURN));
+	t0 = self->enemy;
+	I(OFS_RETURN) = qc::WaypointForNum(E(self->enemy)->b_shirt);
+	Ent (t0).set (&qfields::target3, I(OFS_RETURN));
 	// self.enemy.target4 = WaypointForNum(self.enemy.b_frags);
-	t0 = E(G->self)->enemy;
-	I(OFS_RETURN) = qc::WaypointForNum(E(E(G->self)->enemy)->b_frags);
-	QSETI(t0, fld::target4, 429823, I(OFS_RETURN));
+	t0 = self->enemy;
+	I(OFS_RETURN) = qc::WaypointForNum(E(self->enemy)->b_frags);
+	Ent (t0).set (&qfields::target4, I(OFS_RETURN));
 	// self.enemy = self.enemy._next;
-	QSETI(G->self, fld::enemy, 429827, E(E(G->self)->enemy)->_next);
+	self.set (&qfields::enemy, E(self->enemy)->_next);
 	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 429829, G->time);
+	self.set (&qfields::nextthink, G->time);
 	// if(self.enemy == world)
-	if (E(G->self)->enemy == G->world)
+	if (self->enemy == G->world)
 	{
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
@@ -892,13 +905,13 @@ void FixThisWaypoint ()
 		G->fixer = G->world;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:556
 void FixWaypoints ()
 {
-	QCPP_ENTERF(9504, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::FixWaypoints, 1);
 	// if(!fixer)
 	if (!G->fixer)
 	{
@@ -906,19 +919,20 @@ void FixWaypoints ()
 		G->fixer = QBUILTINI(qb::spawn);
 	}
 	// fixer.nextthink = time;
-	QSETF(G->fixer, fld::nextthink, 429841, G->time);
+	Ent (G->fixer).set (&qfields::nextthink, G->time);
 	// fixer.think = FixThisWaypoint;
-	QSETI(G->fixer, fld::think, 429843, G->FixThisWaypoint);
+	Ent (G->fixer).set (&qfields::think, G->FixThisWaypoint);
 	// fixer.enemy = way_head;
-	QSETI(G->fixer, fld::enemy, 429845, G->way_head);
+	Ent (G->fixer).set (&qfields::enemy, G->way_head);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:567
 void delete_waypoint (int what)
 {
-	QCPP_ENTERF(9505, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::delete_waypoint, 2);
+	const Ent self = game::self ();
 	float t0;
 	int t;
 	// if(way_head == what)
@@ -937,13 +951,13 @@ void delete_waypoint (int what)
 	if (E(what)->_last)
 	{
 		// what._last._next = what._next;
-		QSETI(E(what)->_last, fld::_next, 429858, E(what)->_next);
+		Ent (E(what)->_last).set (&qfields::_next, E(what)->_next);
 	}
 	// if(what._next)
 	if (E(what)->_next)
 	{
 		// what._next._last = what._last;
-		QSETI(E(what)->_next, fld::_last, 429864, E(what)->_last);
+		Ent (E(what)->_next).set (&qfields::_last, E(what)->_last);
 	}
 	// waypoints = 0;
 	G->waypoints = 0.0f;
@@ -952,11 +966,11 @@ void delete_waypoint (int what)
 	// while(t)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// t.count = waypoints = waypoints + 1;
 		G->waypoints = G->waypoints + 1.0f;
-		QSETF(t, fld::count, 429870, G->waypoints);
+		Ent (t).set (&qfields::count, G->waypoints);
 		// if(CheckLinked(t, what))
 		t0 = qc::CheckLinked(t, what) != 0.0f;
 		if (QI(t0))
@@ -969,21 +983,22 @@ void delete_waypoint (int what)
 	}
 	// }
 	// if(self.current_way == what)
-	if (E(G->self)->current_way == what)
+	if (self->current_way == what)
 	{
 		// self.current_way = world;
-		QSETI(G->self, fld::current_way, 429885, G->world);
+		self.set (&qfields::current_way, G->world);
 	}
 	// remove(what);
 	QBUILTIN(qb::remove, what);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:603
 int FindThing (int s)
 {
-	QCPP_ENTERF(9506, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::FindThing, 6);
+	const Ent self = game::self ();
 	float tdst, dst;
 	int t, best;
 	glm::vec3 v0;
@@ -996,11 +1011,11 @@ int FindThing (int s)
 	// while (t != world)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(t != G->world)) break;
 		// tdst = vlen(((t.absmin + t.absmax) * 0.5) - self.origin);
 		v0 = (E(t)->absmin + E(t)->absmax) * 0.5f;
-		tdst = qbi::vlen(v0 - E(G->self)->origin);
+		tdst = qbi::vlen(v0 - self->origin);
 		// if(tdst < dst)
 		if (tdst < dst)
 		{
@@ -1014,18 +1029,20 @@ int FindThing (int s)
 	}
 	// }
 	// return best;
-	return QRET(best);
+	return best;
 }
 
 // frikbot/bot_way.qc:637
 int FindRoute (int lastone)
 {
-	QCPP_ENTERF(9507, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::FindRoute, 2);
+	const Ent self = game::self ();
 	float t1 = F(86398); // (read before written on a path: the VM's slot)
 	float dst, tdst, flag;
 	int t, best, t0;
 	// flag = ClientBitFlag(self.b_clientno);
-	flag = qc::ClientBitFlag(E(G->self)->b_clientno);
+	flag = qc::ClientBitFlag(self->b_clientno);
 	// if(lastone)
 	if (lastone)
 	{
@@ -1033,25 +1050,25 @@ int FindRoute (int lastone)
 		if ((float)((int)E(E(lastone)->target1)->b_sound & (int)flag) != 0.0f)
 		{
 			// return lastone.target1;
-			return QRET(E(lastone)->target1);
+			return E(lastone)->target1;
 		}
 		// else if(lastone.target2.b_sound & flag)
 		if ((float)((int)E(E(lastone)->target2)->b_sound & (int)flag) != 0.0f)
 		{
 			// return lastone.target2;
-			return QRET(E(lastone)->target2);
+			return E(lastone)->target2;
 		}
 		// else if(lastone.target3.b_sound & flag)
 		if ((float)((int)E(E(lastone)->target3)->b_sound & (int)flag) != 0.0f)
 		{
 			// return lastone.target3;
-			return QRET(E(lastone)->target3);
+			return E(lastone)->target3;
 		}
 		// else if(lastone.target4.b_sound & flag)
 		if ((float)((int)E(E(lastone)->target4)->b_sound & (int)flag) != 0.0f)
 		{
 			// return lastone.target4;
-			return QRET(E(lastone)->target4);
+			return E(lastone)->target4;
 		}
 		// t = way_head;
 	}
@@ -1063,10 +1080,10 @@ int FindRoute (int lastone)
 	// while(t)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// tdst = vlen(t.origin - self.origin);
-		tdst = qbi::vlen(E(t)->origin - E(G->self)->origin);
+		tdst = qbi::vlen(E(t)->origin - self->origin);
 		// if((tdst < dst) && (t.b_sound & flag))
 		t0 = QI(tdst < dst);
 		if (t0)
@@ -1085,65 +1102,67 @@ int FindRoute (int lastone)
 	}
 	// }
 	// return best;
-	return QRET(best);
+	return best;
 }
 
 // frikbot/bot_way.qc:679
 void ClearRouteTable ()
 {
-	QCPP_ENTERF(9508, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ClearRouteTable, 1);
 	int t;
 	// t = way_head;
 	t = G->way_head;
 	// while (t)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// t. keys = FALSE;
-		QSETF(t, fld::keys, 429972, 0.0f);
+		Ent (t).set (&qfields::keys, 0.0f);
 		// t.enemy = world;
-		QSETI(t, fld::enemy, 429974, G->world);
+		Ent (t).set (&qfields::enemy, G->world);
 		// t.items = -1; // not in table
-		QSETF(t, fld::items, 429976, -1.0f);
+		Ent (t).set (&qfields::items, -1.0f);
 		// t = t._next;
 		t = E(t)->_next;
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:694
 void ClearMyRoute ()
 {
-	QCPP_ENTERF(9509, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ClearMyRoute, 2);
+	const Ent self = game::self ();
 	float flag, t0;
 	int t;
 	// flag = ClientBitFlag(self.b_clientno);
-	flag = qc::ClientBitFlag(E(G->self)->b_clientno);
+	flag = qc::ClientBitFlag(self->b_clientno);
 	// t = way_head;
 	t = G->way_head;
 	// while (t)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// t.b_sound = t.b_sound - (t.b_sound & flag);
 		t0 = E(t)->b_sound - (float)((int)E(t)->b_sound & (int)flag);
-		QSETF(t, fld::b_sound, 429990, t0);
+		Ent (t).set (&qfields::b_sound, t0);
 		// t = t._next;
 		t = E(t)->_next;
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:723
 void mark_path (int this_)
 {
-	QCPP_ENTERF(9510, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::mark_path, 1);
 	float flag;
 	int t, oself, t0;
 	// ClearMyRoute();
@@ -1160,7 +1179,7 @@ void mark_path (int this_)
 	if (QI(QCPP_SNE(E(this_)->classname, QSTR(53483, "player"))))
 	{
 		// this.current_way = t;
-		QSETI(this_, fld::current_way, 430005, t);
+		Ent (this_).set (&qfields::current_way, t);
 	}
 	// if(t.enemy == world)
 	if (E(t)->enemy == G->world)
@@ -1170,14 +1189,14 @@ void mark_path (int this_)
 		if (t0)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// bot_lost(this, FALSE);
 		qc::bot_lost(this_, G->cVR_OffHand);
 		// self.route_failed = TRUE;
-		QSETF(G->self, fld::route_failed, 430020, G->TRUE_);
+		game::self ().set (&qfields::route_failed, G->TRUE_);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(BotNav_Take(this, 3, t.items + vlen(realorigin(this) - t.origin)))
 	t0 = QI(E(t)->items);
@@ -1187,53 +1206,54 @@ void mark_path (int this_)
 	if (t0)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// flag = ClientBitFlag(self.b_clientno);
 	flag = qc::ClientBitFlag(E(G->self)->b_clientno);
 	// while(t)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// if(t.b_sound & flag)
 		if ((float)((int)E(t)->b_sound & (int)flag) != 0.0f)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(t == self.last_way)
 		if (t == E(G->self)->last_way)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// t.b_sound = t.b_sound | flag;
-		QSETF(t, fld::b_sound, 430052, (float)((int)E(t)->b_sound | (int)flag));
+		Ent (t).set (&qfields::b_sound, (float)((int)E(t)->b_sound | (int)flag));
 		// t = t.enemy;
 		t = E(t)->enemy;
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:776
 void FollowLink (int e2, float b_bit)
 {
-	QCPP_ENTERF(9511, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::FollowLink, 4);
+	const Ent self = game::self ();
 	float dist, t0;
 	// if(self.b_aiflags & b_bit)
-	if ((float)((int)E(G->self)->b_aiflags & (int)b_bit) != 0.0f)
+	if ((float)((int)self->b_aiflags & (int)b_bit) != 0.0f)
 	{
 		// dist = self.items;
-		dist = E(G->self)->items;
+		dist = self->items;
 		// else
 		// dist = vlen(self.origin - e2.origin) + self.items;
 	}
 	else
 	{
-		dist = qbi::vlen(E(G->self)->origin - E(e2)->origin) + E(G->self)->items;
+		dist = qbi::vlen(self->origin - E(e2)->origin) + self->items;
 		// if(e2.b_aiflags & AI_SUPER_JUMP)
 	}
 	if ((float)((int)E(e2)->b_aiflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
@@ -1243,7 +1263,7 @@ void FollowLink (int e2, float b_bit)
 		if (!QI(t0))
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(e2.b_aiflags & AI_DIFFICULT)
 	}
@@ -1262,30 +1282,30 @@ void FollowLink (int e2, float b_bit)
 			G->busy_waypoints = G->busy_waypoints + 1.0f;
 		}
 		// e2.keys = TRUE;
-		QSETF(e2, fld::keys, 430093, G->TRUE_);
+		Ent (e2).set (&qfields::keys, G->TRUE_);
 		// e2.items = dist;
-		QSETF(e2, fld::items, 430095, dist);
+		Ent (e2).set (&qfields::items, dist);
 		// e2.think = WaypointThink;
-		QSETI(e2, fld::think, 430097, G->WaypointThink);
+		Ent (e2).set (&qfields::think, G->WaypointThink);
 		// e2.nextthink = time;
-		QSETF(e2, fld::nextthink, 430099, G->time);
+		Ent (e2).set (&qfields::nextthink, G->time);
 		// e2.enemy = self;
-		QSETI(e2, fld::enemy, 430101, G->self);
+		Ent (e2).set (&qfields::enemy, G->self);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:806
 void WaypointThink ()
 {
-	QCPP_ENTERF(9512, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::WaypointThink, 3);
 	int oself;
 	// if(self.items == -1)
 	if (E(G->self)->items == -1.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.b_aiflags & AI_TRACE_TEST)
 	if ((float)((int)E(G->self)->b_aiflags & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
@@ -1370,7 +1390,7 @@ void WaypointThink ()
 	}
 	G->busy_waypoints = G->busy_waypoints - 1.0f;
 	// self.keys = FALSE;
-	QSETF(G->self, fld::keys, 430186, 0.0f);
+	game::self ().set (&qfields::keys, 0.0f);
 	// if(busy_waypoints <= 0)
 	if (G->busy_waypoints <= 0.0f)
 	{
@@ -1390,19 +1410,20 @@ void WaypointThink ()
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:885
 float begin_route ()
 {
-	QCPP_ENTERF(9513, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::begin_route, 2);
+	const Ent self = game::self ();
 	float t0;
 	// if(busy_waypoints > 0)
 	if (G->busy_waypoints > 0.0f)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(route_table != world)
 	if (G->route_table != G->world)
@@ -1414,7 +1435,7 @@ float begin_route ()
 			if (E(G->route_table)->b_clientno != -1.0f)
 			{
 				// return FALSE;
-				return QRET(0.0f);
+				return 0.0f;
 			}
 			// route_table = self;
 		}
@@ -1423,44 +1444,45 @@ float begin_route ()
 	// ClearRouteTable();
 	qc::ClearRouteTable();
 	// self.last_way = FindWayPoint(self.current_way);
-	I(OFS_RETURN) = qc::FindWayPoint(QI(QF(E(G->self)->current_way)));
-	QSETI(G->self, fld::last_way, 430215, I(OFS_RETURN));
+	I(OFS_RETURN) = qc::FindWayPoint(QI(QF(self->current_way)));
+	self.set (&qfields::last_way, I(OFS_RETURN));
 	// if(self.last_way != world)
-	if (E(G->self)->last_way != G->world)
+	if (self->last_way != G->world)
 	{
 		// self.last_way.items = vlen(self.last_way.origin - self.origin);
-		t0 = QF(E(G->self)->last_way);
-		F(OFS_RETURN) = qbi::vlen(E(E(G->self)->last_way)->origin - E(G->self)->origin);
-		QSETF(QI(t0), fld::items, 430226, F(OFS_RETURN));
+		t0 = QF(self->last_way);
+		F(OFS_RETURN) = qbi::vlen(E(self->last_way)->origin - self->origin);
+		Ent (QI(t0)).set (&qfields::items, F(OFS_RETURN));
 		// self.last_way.nextthink = time;
-		QSETF(E(G->self)->last_way, fld::nextthink, 430229, G->time);
+		Ent (self->last_way).set (&qfields::nextthink, G->time);
 		// self.last_way.think = WaypointThink;
-		QSETI(E(G->self)->last_way, fld::think, 430232, G->WaypointThink);
+		Ent (self->last_way).set (&qfields::think, G->WaypointThink);
 		// self.last_way.keys = TRUE;
-		QSETF(E(G->self)->last_way, fld::keys, 430235, G->TRUE_);
+		Ent (self->last_way).set (&qfields::keys, G->TRUE_);
 		// busy_waypoints = 1;
 		G->busy_waypoints = 1.0f;
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// route_table = world;
 	G->route_table = G->world;
 	// busy_waypoints = 0;
 	G->busy_waypoints = 0.0f;
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // frikbot/bot_way.qc:920
 void bot_get_path (int this_, float direct)
 {
-	QCPP_ENTERF(9514, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::bot_get_path, 2);
 	bool t0;
 	// if(this == world)
 	if (this_ == G->world)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(route_table == self)
 	if (G->route_table == G->self)
@@ -1474,7 +1496,7 @@ void bot_get_path (int this_, float direct)
 			qc::mark_path(this_);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(direct)
 	if (direct != 0.0f)
@@ -1486,27 +1508,28 @@ void bot_get_path (int this_, float direct)
 			// direct_route = TRUE;
 			G->direct_route = G->TRUE_;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// bot_lost(this, FALSE);
 		qc::bot_lost(this_, G->cVR_OffHand);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:952
 void waypoint ()
 {
-	QCPP_ENTERF(9515, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::waypoint, 7);
+	const Ent self = game::self ();
 	// self.solid = SOLID_TRIGGER;
-	QSETF(G->self, fld::solid, 430265, G->TRUE_);
+	self.set (&qfields::solid, G->TRUE_);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 430267, 0.0f);
+	self.set (&qfields::movetype, 0.0f);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// waypoints = waypoints + 1;
@@ -1523,67 +1546,67 @@ void waypoint ()
 	}
 	else
 	{
-		QSETI(G->way_foot, fld::_next, 430281, G->self);
+		Ent (G->way_foot).set (&qfields::_next, G->self);
 		// self._last = way_foot;
-		QSETI(G->self, fld::_last, 430283, G->way_foot);
+		self.set (&qfields::_last, G->way_foot);
 		// way_foot = self;
 		G->way_foot = G->self;
 		// self.count = waypoints;
 	}
-	QSETF(G->self, fld::count, 430286, G->waypoints);
+	self.set (&qfields::count, G->waypoints);
 	// waypoint_mode = WM_LOADED;
 	G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	// if(self.count == 1)
-	if (E(G->self)->count == 1.0f)
+	if (self->count == 1.0f)
 	{
 		// localcmd("echo BSP waypoints detected\n");
 		QBUILTIN(qb::localcmd, QSTR(64007, "echo BSP waypoints detected\n"));
 		// self.think = FixWaypoints; // wait until all bsp loaded points are spawned
-		QSETI(G->self, fld::think, 430294, G->FixWaypoints);
+		self.set (&qfields::think, G->FixWaypoints);
 		// self.nextthink = time;
-		QSETF(G->self, fld::nextthink, 430296, G->time);
+		self.set (&qfields::nextthink, G->time);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:982
 void make_way (glm::vec3 org, glm::vec3 bit1, float bit4, float flargs)
 {
-	QCPP_ENTERF(9516, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::make_way, 3);
 	int y;
 	// waypoint_mode = WM_LOADED;
 	G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	// y = make_waypoint(org);
 	y = qc::make_waypoint(org);
 	// y.b_aiflags = flargs;
-	QSETF(y, fld::b_aiflags, 430303, flargs);
+	Ent (y).set (&qfields::b_aiflags, flargs);
 	// y.b_pants = bit1_x;
-	QSETF(y, fld::b_pants, 430305, bit1.x);
+	Ent (y).set (&qfields::b_pants, bit1.x);
 	// y.b_skill = bit1_y;
-	QSETF(y, fld::b_skill, 430307, bit1.y);
+	Ent (y).set (&qfields::b_skill, bit1.y);
 	// y.b_shirt = bit1_z;
-	QSETF(y, fld::b_shirt, 430309, bit1.z);
+	Ent (y).set (&qfields::b_shirt, bit1.z);
 	// y.b_frags = bit4;
-	QSETF(y, fld::b_frags, 430311, bit4);
+	Ent (y).set (&qfields::b_frags, bit4);
 	// if(y.count == 1)
 	if (E(y)->count == 1.0f)
 	{
 		// localcmd("echo QuakeC waypoints detected\n");
 		QBUILTIN(qb::localcmd, QSTR(64008, "echo QuakeC waypoints detected\n"));
 		// y.think = FixWaypoints; // wait until all qc loaded points are spawned
-		QSETI(y, fld::think, 430318, G->FixWaypoints);
+		Ent (y).set (&qfields::think, G->FixWaypoints);
 		// y.nextthink = time;
-		QSETF(y, fld::nextthink, 430320, G->time);
+		Ent (y).set (&qfields::nextthink, G->time);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot_way.qc:1009
 void SpawnTempWaypoint (glm::vec3 org)
 {
-	QCPP_ENTERF(9517, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::SpawnTempWaypoint, 2);
 	int tep;
 	// if(!self.temp_way)
 	if (!QCPP_LOAD(G->self, I(23527)))
@@ -1600,11 +1623,11 @@ void SpawnTempWaypoint (glm::vec3 org)
 		tep = QCPP_LOAD(G->self, I(23527));
 		// tep.classname = "temp_waypoint";
 	}
-	QSETI(tep, fld::classname, 430331, QSTR(64009, "temp_waypoint"));
+	Ent (tep).set (&qfields::classname, QSTR(64009, "temp_waypoint"));
 	// tep.solid = SOLID_TRIGGER;
-	QSETF(tep, fld::solid, 430333, G->TRUE_);
+	Ent (tep).set (&qfields::solid, G->TRUE_);
 	// tep.movetype = MOVETYPE_NOCLIP;
-	QSETF(tep, fld::movetype, 430335, G->FL_CLIENT_);
+	Ent (tep).set (&qfields::movetype, G->FL_CLIENT_);
 	// setorigin(tep, org);
 	QBUILTIN(qb::setorigin, tep, org);
 	// target_add(tep);
@@ -1612,7 +1635,6 @@ void SpawnTempWaypoint (glm::vec3 org)
 	// setsize(tep, VEC_HULL_MIN, VEC_HULL_MAX); // FIXME: convert these to numerical
 	QBUILTIN(qb::setsize, tep, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

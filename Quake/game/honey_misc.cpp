@@ -7,6 +7,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -15,15 +16,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int cnt = 519;
-constexpr int nextthink = 46;
-constexpr int frame = 30;
-constexpr int state = 529;
-constexpr int use = 43;
-constexpr int noise = 101;
-constexpr int volume = 540;
-constexpr int delay = 512;
-constexpr int think = 44;
 } // namespace fld
 namespace qb
 {
@@ -36,6 +28,23 @@ constexpr int precache_sound = 18;
 constexpr int spawn = 13;
 constexpr int setorigin = 3;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int light_fade_in = 8337;
+constexpr int light_fade_out = 8338;
+constexpr int model_candle_think = 8339;
+constexpr int model_candle = 8340;
+constexpr int air_bubbles_use = 8341;
+constexpr int wow_whoa_plopp = 8342;
+constexpr int ambient_use = 8343;
+constexpr int ambient_machine = 8344;
+constexpr int ambient_teleport = 8345;
+constexpr int ambient_secret_think = 8346;
+constexpr int ambient_secret_spawn = 8347;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -44,200 +53,205 @@ namespace qc
 // honey_misc.qc:2
 void light_fade_in ()
 {
-	QCPP_ENTERF(8337, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::light_fade_in, 3);
+	const Ent self = game::self ();
 	// if(self.cnt == 0)   lightstyle(self.style, "b");
-	switch (qcpp_case(E(G->self)->cnt))
+	switch (qcpp_case(self->cnt))
 	{
 	case 0:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55408, "b"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55408, "b"));
 		// else if(self.cnt == 1)   lightstyle(self.style, "c");
 		break;
 	case 1:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55409, "c"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55409, "c"));
 		// else if(self.cnt == 2)   lightstyle(self.style, "d");
 		break;
 	case 2:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55410, "d"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55410, "d"));
 		// else if(self.cnt == 3)   lightstyle(self.style, "e");
 		break;
 	case 3:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55411, "e"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55411, "e"));
 		// else if(self.cnt == 4)   lightstyle(self.style, "f");
 		break;
 	case 4:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55412, "f"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55412, "f"));
 		// else if(self.cnt == 5)   lightstyle(self.style, "g");
 		break;
 	case 5:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55413, "g"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55413, "g"));
 		// else if(self.cnt == 6)   lightstyle(self.style, "h");
 		break;
 	case 6:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55414, "h"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55414, "h"));
 		// else if(self.cnt == 7)   lightstyle(self.style, "i");
 		break;
 	case 7:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55415, "i"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55415, "i"));
 		// else if(self.cnt == 8)   lightstyle(self.style, "j");
 		break;
 	case 8:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55416, "j"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55416, "j"));
 		// else if(self.cnt == 9)   lightstyle(self.style, "k");
 		break;
 	case 9:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55417, "k"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55417, "k"));
 		// else if(self.cnt == 10)  lightstyle(self.style, "l");
 		break;
 	case 10:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55418, "l"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55418, "l"));
 		// else if(self.cnt == 11){ lightstyle(self.style, "m");
 		break;
 	case 11:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55419, "m"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55419, "m"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 		break;
 	}
 	// self.cnt = self.cnt + 1;
-	QSETF(G->self, fld::cnt, 395909, E(G->self)->cnt + 1.0f);
+	self.set (&qfields::cnt, self->cnt + 1.0f);
 	// self.nextthink = time + self.waitmin;
-	QSETF(G->self, fld::nextthink, 395913, G->time + E(G->self)->waitmin);
+	self.set (&qfields::nextthink, G->time + self->waitmin);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_misc.qc:22
 void light_fade_out ()
 {
-	QCPP_ENTERF(8338, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::light_fade_out, 3);
+	const Ent self = game::self ();
 	// if(self.cnt == 11)  lightstyle(self.style, "l");
-	switch (qcpp_case(E(G->self)->cnt))
+	switch (qcpp_case(self->cnt))
 	{
 	case 11:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55418, "l"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55418, "l"));
 		// else if(self.cnt == 10)  lightstyle(self.style, "k");
 		break;
 	case 10:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55417, "k"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55417, "k"));
 		// else if(self.cnt == 9)   lightstyle(self.style, "j");
 		break;
 	case 9:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55416, "j"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55416, "j"));
 		// else if(self.cnt == 8)   lightstyle(self.style, "i");
 		break;
 	case 8:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55415, "i"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55415, "i"));
 		// else if(self.cnt == 7)   lightstyle(self.style, "h");
 		break;
 	case 7:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55414, "h"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55414, "h"));
 		// else if(self.cnt == 6)   lightstyle(self.style, "g");
 		break;
 	case 6:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55413, "g"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55413, "g"));
 		// else if(self.cnt == 5)   lightstyle(self.style, "f");
 		break;
 	case 5:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55412, "f"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55412, "f"));
 		// else if(self.cnt == 4)   lightstyle(self.style, "e");
 		break;
 	case 4:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55411, "e"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55411, "e"));
 		// else if(self.cnt == 3)   lightstyle(self.style, "d");
 		break;
 	case 3:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55410, "d"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55410, "d"));
 		// else if(self.cnt == 2)   lightstyle(self.style, "c");
 		break;
 	case 2:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55409, "c"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55409, "c"));
 		// else if(self.cnt == 1)   lightstyle(self.style, "b");
 		break;
 	case 1:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55408, "b"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55408, "b"));
 		// else if(self.cnt == 0) { lightstyle(self.style, "a");
 		break;
 	case 0:
-		QBUILTIN(qb::lightstyle, E(G->self)->style, QSTR(55407, "a"));
+		QBUILTIN(qb::lightstyle, self->style, QSTR(55407, "a"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 		break;
 	}
 	// self.cnt = self.cnt - 1;
-	QSETF(G->self, fld::cnt, 396002, E(G->self)->cnt - 1.0f);
+	self.set (&qfields::cnt, self->cnt - 1.0f);
 	// self.nextthink = time + self.waitmin;
-	QSETF(G->self, fld::nextthink, 396006, G->time + E(G->self)->waitmin);
+	self.set (&qfields::nextthink, G->time + self->waitmin);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_misc.qc:42
 void model_candle_think ()
 {
-	QCPP_ENTERF(8339, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::model_candle_think, 7);
+	const Ent self = game::self ();
 	// self.frame = self.frame + 1;
-	QSETF(G->self, fld::frame, 396011, E(G->self)->frame + 1.0f);
+	self.set (&qfields::frame, self->frame + 1.0f);
 	// if(self.frame > 3)
-	if (E(G->self)->frame > 3.0f)
+	if (self->frame > 3.0f)
 	{
 		// self.frame = 0;
-		QSETF(G->self, fld::frame, 396016, 0.0f);
+		self.set (&qfields::frame, 0.0f);
 	}
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 396019, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // honey_misc.qc:50
 void model_candle ()
 {
-	QCPP_ENTERF(8340, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::model_candle, 2);
 	float t0;
 	// if(!fileexists("progs/candle.mdl")) { remove(self); return; }
 	t0 = QBUILTINF(qb::fileexists, QSTR(58131, "progs/candle.mdl"));
 	if (!QI(t0))
 	{
 		QBUILTIN(qb::remove, G->self);
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// precache_model("progs/candle.mdl");
 	QBUILTIN(qb::precache_model, QSTR(58131, "progs/candle.mdl"));
 	// setmodel(self, "progs/candle.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(58131, "progs/candle.mdl"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // honey_misc.qc:62
 void air_bubbles_use ()
 {
-	QCPP_ENTERF(8341, 7);
+	const FnFrame frame (fnum::air_bubbles_use, 7);
+	const Ent self = game::self ();
 	// self.state = 1 - self.state;
-	QSETF(G->self, fld::state, 396037, 1.0f - E(G->self)->state);
+	self.set (&qfields::state, 1.0f - self->state);
 	// if(self.state){ //switch them on
-	if (E(G->self)->state != 0.0f)
+	if (self->state != 0.0f)
 	{
 		// make_bubbles();
 		qc::make_bubbles();
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.nextthink = -1;
-	QSETF(G->self, fld::nextthink, 396044, -1.0f);
+	self.set (&qfields::nextthink, -1.0f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_misc.qc:73
 void wow_whoa_plopp ()
 {
-	QCPP_ENTERF(8342, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::wow_whoa_plopp, 2);
+	const Ent self = game::self ();
 	// precache_sound("honey/blaahd.wav");
 	I(OFS_PARM0) = QSTR(62822, "honey/blaahd.wav");
 	QCPP_BUILTIN(396048, 1, 18); // precache_sound
 	// ambientsound(self.origin, "honey/blaahd.wav", 1, ATTN_STATIC);
-	QSETV(OFS_PARM0, E(G->self)->origin);
+	QSETV(OFS_PARM0, self->origin);
 	I(OFS_PARM1) = QSTR(62822, "honey/blaahd.wav");
 	F(OFS_PARM2) = 1.0f;
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -245,54 +259,57 @@ void wow_whoa_plopp ()
 	// SUB_Remove();
 	QCPP_CALL(396054, 0, qct::SUB_Remove);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_misc.qc:90
 void ambient_use ()
 {
-	QCPP_ENTERF(8343, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ambient_use, 6);
+	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, self.volume, self.delay);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), E(G->self)->volume, E(G->self)->delay);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), self->volume, self->delay);
 	// self.use = SUB_Null;
-	QSETI(G->self, fld::use, 396062, G->SUB_Null);
+	self.set (&qfields::use, G->SUB_Null);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_misc.qc:96
 void ambient_machine ()
 {
-	QCPP_ENTERF(8344, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ambient_machine, 4);
+	const Ent self = game::self ();
 	// self.noise = "honey/machine.wav";
-	QSETI(G->self, fld::noise, 396065, QSTR(62823, "honey/machine.wav"));
+	self.set (&qfields::noise, QSTR(62823, "honey/machine.wav"));
 	// if(!self.volume) self.volume = 0.7;
-	if (!QI(E(G->self)->volume))
+	if (!QI(self->volume))
 	{
-		QSETF(G->self, fld::volume, 396069, 0.699999988f);
+		self.set (&qfields::volume, 0.699999988f);
 	}
 	// if(!self.delay) self.delay = ATTN_NORM;
-	if (!QI(E(G->self)->delay))
+	if (!QI(self->delay))
 	{
-		QSETF(G->self, fld::delay, 396073, G->TRUE_);
+		self.set (&qfields::delay, G->TRUE_);
 	}
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
+	QBUILTIN(qb::precache_sound, QF(self->noise));
 	// self.use = ambient_use;
-	QSETI(G->self, fld::use, 396077, G->ambient_use);
+	self.set (&qfields::use, G->ambient_use);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_misc.qc:105
 void ambient_teleport ()
 {
-	QCPP_ENTERF(8345, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ambient_teleport, 2);
+	const Ent self = game::self ();
 	// precache_sound("ambience/hum1.wav");
 	I(OFS_PARM0) = QSTR(56864, "ambience/hum1.wav");
 	QCPP_BUILTIN(396081, 1, 18); // precache_sound
 	// ambientsound(self.origin, "ambience/hum1.wav",0.5 , ATTN_STATIC);
-	QSETV(OFS_PARM0, E(G->self)->origin);
+	QSETV(OFS_PARM0, self->origin);
 	I(OFS_PARM1) = QSTR(56864, "ambience/hum1.wav");
 	F(OFS_PARM2) = 0.5f;
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -300,13 +317,14 @@ void ambient_teleport ()
 	// SUB_Remove();
 	QCPP_CALL(396087, 0, qct::SUB_Remove);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_misc.qc:113
 void ambient_secret_think ()
 {
-	QCPP_ENTERF(8346, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ambient_secret_think, 1);
+	const Ent self = game::self ();
 	float rnd, rnd2, t0;
 	// rnd = random();
 	rnd = qbi::random();
@@ -346,17 +364,17 @@ void ambient_secret_think ()
 	t0 = 3.0f * qbi::random();
 	rnd = 0.200000003f + t0;
 	// self.think = ambient_secret_think;
-	QSETI(G->self, fld::think, 396133, G->ambient_secret_think);
+	self.set (&qfields::think, G->ambient_secret_think);
 	// self.nextthink = time + rnd;
-	QSETF(G->self, fld::nextthink, 396136, G->time + rnd);
+	self.set (&qfields::nextthink, G->time + rnd);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // honey_misc.qc:146
 int ambient_secret_spawn (glm::vec3 org)
 {
-	QCPP_ENTERF(8347, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ambient_secret_spawn, 1);
 	int ambi, oself;
 	// ambi = spawn();
 	ambi = QBUILTINI(qb::spawn);
@@ -371,7 +389,7 @@ int ambient_secret_spawn (glm::vec3 org)
 	// self = oself;
 	G->self = oself;
 	// return ambi;
-	return QRET(ambi);
+	return ambi;
 }
 } // namespace qc
 

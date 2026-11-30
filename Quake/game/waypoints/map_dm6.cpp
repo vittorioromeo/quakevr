@@ -5,6 +5,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -17,6 +18,12 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int map_dm6 = 9653;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -25,7 +32,8 @@ namespace qc
 // waypoints/map_dm6.qc:9
 void map_dm6 ()
 {
-	QCPP_ENTERF(9653, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::map_dm6, 5);
 	// make_way('760.0 -1080.0 278.0', '2 8 47', 0, 0);
 	QSETV(OFS_PARM0, glm::vec3(760.0f, -1080.0f, 278.0f));
 	QSETV(OFS_PARM1, glm::vec3(2.0f, 8.0f, 47.0f));
@@ -441,7 +449,6 @@ void map_dm6 ()
 	F(OFS_PARM3) = 8.0f;
 	QCPP_CALL(442816, 4, qct::make_way);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

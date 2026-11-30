@@ -7,6 +7,7 @@
 #include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -15,23 +16,26 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int weaponframe = 52;
-constexpr int cu_touch_time = 4332;
-constexpr int lip = 528;
-constexpr int nextthink = 46;
-constexpr int think = 44;
-constexpr int cu_attack_finished = 4290;
-constexpr int cu_think1 = 4329;
-constexpr int cu_show_hostile = 4307;
 constexpr int cu_customflags = 4335;
 constexpr int origin_z = 12;
-constexpr int velocity = 16;
-constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
 constexpr int makevectors = 2;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int cu_W_AxeWhiffSound = 22085;
+constexpr int cu_W_AxeHitSound = 22086;
+constexpr int cu_W_AxeCycle = 22087;
+constexpr int cu_W_AxeThink = 22088;
+constexpr int cu_W_AxeThinkReverse = 22089;
+constexpr int cu_W_AxeSwing = 22090;
+constexpr int cu_W_FireAxe = 22091;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -40,7 +44,8 @@ namespace qc
 // copper/cu_w_axe.qc:16
 void cu_W_AxeWhiffSound ()
 {
-	QCPP_ENTERF(22085, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_W_AxeWhiffSound, 6);
 	// sound (self, cu_CHAN_OTHER, "weapons/ax1.wav", 1, cu_ATTN_NORM);
 	I(OFS_PARM0) = G->self;
 	F(OFS_PARM1) = G->QVR_HS_RIGHT_HIP_HOLSTER_;
@@ -49,13 +54,13 @@ void cu_W_AxeWhiffSound ()
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(792917, 5, qct::sound);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_w_axe.qc:21
 void cu_W_AxeHitSound ()
 {
-	QCPP_ENTERF(22086, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_W_AxeHitSound, 1);
 	bool t0;
 	// if (random() < 0.5)
 	t0 = qbi::random() < 0.5f;
@@ -64,22 +69,22 @@ void cu_W_AxeHitSound ()
 		// sound (self, cu_CHAN_WEAPON, "weapons/axhit1.wav", 1, cu_ATTN_NORM);
 		qc::sound(G->self, G->TRUE_, QSTR(75793, "weapons/axhit1.wav"), 1.0f, G->TRUE_);
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sound (self, cu_CHAN_WEAPON, "weapons/axhit2.wav", 1, cu_ATTN_NORM);
 	qc::sound(G->self, G->TRUE_, QSTR(75794, "weapons/axhit2.wav"), 1.0f, G->TRUE_);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_w_axe.qc:30
 void cu_W_AxeCycle (float cu_foff)
 {
-	QCPP_ENTERF(22087, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_W_AxeCycle, 5);
 	float t0, t1;
 	// self.weaponframe = cu_min(57, self.weaponframe + cu_foff);
 	F(OFS_RETURN) = qc::cu_min(57.0f, E(G->self)->weaponframe + cu_foff);
-	QSETF(G->self, fld::weaponframe, 792941, F(OFS_RETURN));
+	game::self ().set (&qfields::weaponframe, F(OFS_RETURN));
 	// if (self.cu_attack_finished <= time)
 	if (E(G->self)->cu_attack_finished <= G->time)
 	{
@@ -88,7 +93,7 @@ void cu_W_AxeCycle (float cu_foff)
 		// cu_player_run();
 		qc::cu_player_run();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (self.cu_touch_time && self.cu_touch_time <= time)
 	t0 = E(G->self)->cu_touch_time;
@@ -100,7 +105,7 @@ void cu_W_AxeCycle (float cu_foff)
 	if (t0 && t1)
 	{
 		// self.cu_touch_time = 0;
-		QSETF(G->self, fld::cu_touch_time, 792956, 0.0f);
+		game::self ().set (&qfields::cu_touch_time, 0.0f);
 		// cu_W_FireAxe();
 		qc::cu_W_FireAxe();
 		// else if (self.lip <= time)
@@ -110,60 +115,60 @@ void cu_W_AxeCycle (float cu_foff)
 		// self.cu_think1(); // advance the player anim on the standard 10fps clock
 		QCALLD(E(G->self)->cu_think1);
 		// self.lip = time + 0.1;
-		QSETF(G->self, fld::lip, 792966, G->time + 0.100000001f);
+		game::self ().set (&qfields::lip, G->time + 0.100000001f);
 	}
 	// self.nextthink = time + 0.05;
-	QSETF(G->self, fld::nextthink, 792969, G->time + 0.0500000007f);
+	game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_w_axe.qc:59
 void cu_W_AxeThink ()
 {
-	QCPP_ENTERF(22088, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_W_AxeThink, 4);
 	// void() cu_W_AxeThink = { self.think = cu_W_AxeThink; cu_W_AxeCycle(1);  }
-	QSETI(G->self, fld::think, 792972, G->cu_W_AxeThink);
+	game::self ().set (&qfields::think, G->cu_W_AxeThink);
 	qc::cu_W_AxeCycle(1.0f);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_w_axe.qc:60
 void cu_W_AxeThinkReverse ()
 {
-	QCPP_ENTERF(22089, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_W_AxeThinkReverse, 4);
 	// void() cu_W_AxeThinkReverse = {  self.think = cu_W_AxeThinkReverse; cu_W_AxeCycle(-1); }
-	QSETI(G->self, fld::think, 792977, G->cu_W_AxeThinkReverse);
+	game::self ().set (&qfields::think, G->cu_W_AxeThinkReverse);
 	qc::cu_W_AxeCycle(-1.0f);
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_w_axe.qc:63
 void cu_W_AxeSwing ()
 {
-	QCPP_ENTERF(22090, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_W_AxeSwing, 1);
 	float t0;
 	// cu_W_AxeWhiffSound();
 	qc::cu_W_AxeWhiffSound();
 	// self.weaponframe = 10 * (floor(4.99 * random()));
 	t0 = 10.0f * qbi::floor(4.98999977f * qbi::random());
-	QSETF(G->self, fld::weaponframe, 792987, t0);
+	game::self ().set (&qfields::weaponframe, t0);
 	// self.cu_touch_time = time + 0.1;
-	QSETF(G->self, fld::cu_touch_time, 792990, G->time + 0.100000001f);
+	game::self ().set (&qfields::cu_touch_time, G->time + 0.100000001f);
 	// self.cu_attack_finished = time + 0.49;
-	QSETF(G->self, fld::cu_attack_finished, 792993, G->time + 0.49000001f);
+	game::self ().set (&qfields::cu_attack_finished, G->time + 0.49000001f);
 	// self.cu_think1 = cu_player_axe;
-	QSETI(G->self, fld::cu_think1, 792995, G->cu_player_axe);
+	game::self ().set (&qfields::cu_think1, G->cu_player_axe);
 	// cu_W_AxeThink();
 	qc::cu_W_AxeThink();
 	// }
-	QCPP_LEAVE(); return;
 }
 
 // copper/cu_w_axe.qc:79
 void cu_W_FireAxe ()
 {
-	QCPP_ENTERF(22091, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::cu_W_FireAxe, 3);
 	float t1;
 	int t2;
 	glm::vec3 cu_source, cu_org, cu_toss;
@@ -171,7 +176,7 @@ void cu_W_FireAxe ()
 	if (E(G->self)->health <= 0.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// makevectors (self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
@@ -183,16 +188,16 @@ void cu_W_FireAxe ()
 	if (G->trace_ent == G->self)
 	{
 		// return; // some notrace shit happened
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if (trace_fraction == 1.0)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.cu_show_hostile = time + 1; // wake monsters up
-	QSETF(G->self, fld::cu_show_hostile, 793022, G->time + 1.0f);
+	game::self ().set (&qfields::cu_show_hostile, G->time + 1.0f);
 	// cu_org = trace_endpos - v_forward*4;
 	cu_org = G->trace_endpos - (G->v_forward * 4.0f);
 	// if (trace_ent.takedamage)
@@ -260,12 +265,12 @@ void cu_W_FireAxe ()
 		// trace_ent.origin_z = trace_ent.origin_z + 1;
 		QSETF(G->trace_ent, fld::origin_z, 793091, E(G->trace_ent)->origin.z + 1.0f);
 		// trace_ent.velocity = cu_toss;
-		QSETV3(G->trace_ent, fld::velocity, 793093, cu_toss);
+		Ent (G->trace_ent).set (&qfields::velocity, cu_toss);
 		// trace_ent.flags = cu_not(trace_ent.flags, cu_FL_ONGROUND);
 		F(OFS_RETURN) = qc::cu_not(E(G->trace_ent)->flags, G->FL_ONGROUND_);
-		QSETF(G->trace_ent, fld::flags, 793098, F(OFS_RETURN));
+		Ent (G->trace_ent).set (&qfields::flags, F(OFS_RETURN));
 		// }
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// sound (self, cu_CHAN_WEAPON, "player/axhit2.wav", 1, cu_ATTN_NORM);
 	qc::sound(G->self, G->TRUE_, QSTR(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
@@ -273,7 +278,6 @@ void cu_W_FireAxe ()
 	qc::cu_gunshot(cu_org);
 	// }
 s793109:
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

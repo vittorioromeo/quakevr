@@ -6,6 +6,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -14,49 +15,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int missile_speed = 2972;
-constexpr int b_sound = 2971;
-constexpr int items = 58;
-constexpr int weapon = 50;
-constexpr int weaponmodel = 51;
-constexpr int currentammo = 53;
-constexpr int weaponframe = 52;
-constexpr int ammo_shells = 54;
-constexpr int ammo_nails = 55;
-constexpr int ammo_rockets = 56;
-constexpr int ammo_cells = 57;
-constexpr int view_ofs = 62;
-constexpr int health = 48;
-constexpr int armorvalue = 82;
-constexpr int dmg_take = 92;
-constexpr int dmg_save = 93;
-constexpr int dmg_inflictor = 94;
-constexpr int punchangle = 25;
-constexpr int deadflag = 61;
-constexpr int modelindex = 0;
-constexpr int impulse = 68;
-constexpr int enemy = 75;
-constexpr int classname = 28;
-constexpr int solid = 9;
-constexpr int movetype = 8;
-constexpr int takedamage = 59;
-constexpr int switch_wallhug = 2975;
-constexpr int _last = 2994;
-constexpr int _next = 2993;
-constexpr int phys_obj = 2988;
-constexpr int ishuman = 347;
-constexpr int b_clientno = 2966;
-constexpr int b_frags = 2965;
-constexpr int owner = 95;
-constexpr int colormap = 77;
-constexpr int netname = 74;
-constexpr int b_skill = 2974;
-constexpr int b_pants = 2968;
-constexpr int b_shirt = 2967;
-constexpr int team = 78;
-constexpr int frags = 49;
-constexpr int b_aiflags = 2976;
-constexpr int keys = 2963;
 } // namespace fld
 namespace qb
 {
@@ -88,6 +46,55 @@ constexpr int cvar_set = 49;
 constexpr int localcmd = 39;
 constexpr int botmovethink = 313;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int bot_map_load = 9435;
+constexpr int stuffcmd = 9452;
+constexpr int setspawnparms = 9453;
+constexpr int sprint = 9454;
+constexpr int centerprint = 9455;
+constexpr int aim = 9456;
+constexpr int bot_heard = 9457;
+constexpr int sound = 9458;
+constexpr int sound_pitch = 9459;
+constexpr int WriteByte = 9460;
+constexpr int WriteChar = 9461;
+constexpr int WriteShort = 9462;
+constexpr int WriteLong = 9463;
+constexpr int WriteCoord = 9464;
+constexpr int WriteAngle = 9465;
+constexpr int WriteString = 9466;
+constexpr int WriteEntity = 9467;
+constexpr int botcam = 9468;
+constexpr int botcam_u = 9469;
+constexpr int ClientFixRankings = 9470;
+constexpr int ClientInRankings = 9471;
+constexpr int ClientDisconnected = 9472;
+constexpr int BotPreFrame = 9473;
+constexpr int BotPostFrame = 9474;
+constexpr int BotSay = 9475;
+constexpr int BotSayInit = 9476;
+constexpr int BotSay2 = 9477;
+constexpr int BotSayTeam = 9478;
+constexpr int BotInit = 9479;
+constexpr int UpdateClient = 9480;
+constexpr int ClientBitFlag = 9481;
+constexpr int ClientNextAvailable = 9482;
+constexpr int DeveloperLightning = 9483;
+constexpr int FindAnotherColor = 9484;
+constexpr int GetClientEntity = 9485;
+constexpr int BotConnect = 9486;
+constexpr int BotDisconnect = 9487;
+constexpr int BotInvalidClientNo = 9488;
+constexpr int LoadWaypoint = 9489;
+constexpr int bot_return = 9490;
+constexpr int WaypointWatch = 9491;
+constexpr int BotFrame = 9492;
+constexpr int BotImpulses = 9493;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -96,14 +103,15 @@ namespace qc
 // frikbot/bot.qc:106
 void bot_map_load ()
 {
-	QCPP_ENTERF(9435, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::bot_map_load, 2);
 	// if(mapname == "dm1")
 	if (QCPP_SEQ(G->mapname, QSTR(63991, "dm1")))
 	{
 		// map_dm1();
 		qc::map_dm1();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(mapname == "dm2")
 	if (QCPP_SEQ(G->mapname, QSTR(63992, "dm2")))
@@ -111,7 +119,7 @@ void bot_map_load ()
 		// map_dm2();
 		qc::map_dm2();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(mapname == "dm3")
 	if (QCPP_SEQ(G->mapname, QSTR(63993, "dm3")))
@@ -119,7 +127,7 @@ void bot_map_load ()
 		// map_dm3();
 		qc::map_dm3();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(mapname == "dm4")
 	if (QCPP_SEQ(G->mapname, QSTR(63994, "dm4")))
@@ -127,7 +135,7 @@ void bot_map_load ()
 		// map_dm4();
 		qc::map_dm4();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(mapname == "dm5")
 	if (QCPP_SEQ(G->mapname, QSTR(63995, "dm5")))
@@ -135,7 +143,7 @@ void bot_map_load ()
 		// map_dm5();
 		qc::map_dm5();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(mapname == "dm6")
 	if (QCPP_SEQ(G->mapname, QSTR(63996, "dm6")))
@@ -144,13 +152,13 @@ void bot_map_load ()
 		qc::map_dm6();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:344
 void stuffcmd (int client, int s)
 {
-	QCPP_ENTERF(9452, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::stuffcmd, 3);
 	// if(client.ishuman == 1)
 	if (E(client)->ishuman == 1.0f)
 	{
@@ -162,7 +170,7 @@ void stuffcmd (int client, int s)
 	// while(b_temp1)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!G->b_temp1) break;
 		// if(b_temp1.classname == "botcam")
 		if (QCPP_SEQ(E(G->b_temp1)->classname, QSTR(63997, "botcam")))
@@ -179,27 +187,27 @@ void stuffcmd (int client, int s)
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:361
 void setspawnparms (int e)
 {
-	QCPP_ENTERF(9453, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::setspawnparms, 3);
 	// if(e.ishuman == 1)
 	if (E(e)->ishuman == 1.0f)
 	{
 		// frik_setspawnparms(e);
 		QBUILTIN(qb::frik_setspawnparms, e);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// b_temp1 = player_head;
 	G->b_temp1 = G->player_head;
 	// while(b_temp1)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!G->b_temp1) break;
 		// if(b_temp1.ishuman)
 		if (E(G->b_temp1)->ishuman != 0.0f)
@@ -207,7 +215,7 @@ void setspawnparms (int e)
 			// frik_setspawnparms(b_temp1);
 			QBUILTIN(qb::frik_setspawnparms, G->b_temp1);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// b_temp1 = b_temp1._next;
 		G->b_temp1 = E(G->b_temp1)->_next;
@@ -216,13 +224,13 @@ void setspawnparms (int e)
 	// SetNewParms();
 	qc::SetNewParms();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:380
 void sprint (int client, int s)
 {
-	QCPP_ENTERF(9454, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::sprint, 3);
 	// if(client.ishuman == 1)
 	if (E(client)->ishuman == 1.0f)
 	{
@@ -234,7 +242,7 @@ void sprint (int client, int s)
 	// while(b_temp1)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!G->b_temp1) break;
 		// if(b_temp1.classname == "botcam")
 		if (QCPP_SEQ(E(G->b_temp1)->classname, QSTR(63997, "botcam")))
@@ -251,13 +259,13 @@ void sprint (int client, int s)
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:397
 void centerprint (int client, int s)
 {
-	QCPP_ENTERF(9455, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::centerprint, 3);
 	// if(client.ishuman == 1)
 	if (E(client)->ishuman == 1.0f)
 	{
@@ -269,7 +277,7 @@ void centerprint (int client, int s)
 	// while(b_temp1)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!G->b_temp1) break;
 		// if(b_temp1.classname == "botcam")
 		if (QCPP_SEQ(E(G->b_temp1)->classname, QSTR(63997, "botcam")))
@@ -286,286 +294,289 @@ void centerprint (int client, int s)
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:414
 glm::vec3 aim (int e, float sped)
 {
-	QCPP_ENTERF(9456, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::aim, 5);
 	// e.missile_speed = sped;
-	QSETF(e, fld::missile_speed, 427893, sped);
+	Ent (e).set (&qfields::missile_speed, sped);
 	// return frik_aim(e, sped);
-	return QRET(QBUILTINV(qb::frik_aim, e, sped));
+	return QBUILTINV(qb::frik_aim, e, sped);
 }
 
 // frikbot/bot.qc:421
 void bot_heard (int e, int samp)
 {
-	QCPP_ENTERF(9457, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::bot_heard, 2);
 	// if(samp == "items/inv3.wav")
 	if (QCPP_SEQ(samp, QSTR(54013, "items/inv3.wav")))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(e.classname == "player")
 	if (QCPP_SEQ(E(e)->classname, QSTR(53483, "player")))
 	{
 		// e.b_sound = time + 1;
-		QSETF(e, fld::b_sound, 427906, G->time + 1.0f);
+		Ent (e).set (&qfields::b_sound, G->time + 1.0f);
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// else if(other.classname == "player")
 	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 	{
 		// other.b_sound = time + 1;
-		QSETF(G->other, fld::b_sound, 427913, G->time + 1.0f);
+		Ent (G->other).set (&qfields::b_sound, G->time + 1.0f);
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:431
 void sound (int e, float chan, int samp, float vol, float atten)
 {
-	QCPP_ENTERF(9458, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::sound, 6);
 	// frik_sound(e, chan, samp, vol, atten);
 	QBUILTIN(qb::frik_sound, e, chan, samp, vol, atten);
 	// bot_heard(e, samp);
 	qc::bot_heard(e, samp);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:439
 void sound_pitch (int e, float chan, int samp, float vol, float atten, float xPitch)
 {
-	QCPP_ENTERF(9459, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::sound_pitch, 7);
 	// frik_sound_pitch(e, chan, samp, vol, atten, xPitch);
 	QBUILTIN(qb::frik_sound_pitch, e, chan, samp, vol, atten, xPitch);
 	// bot_heard(e, samp);
 	qc::bot_heard(e, samp);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:444
 void WriteByte (float to, float f)
 {
-	QCPP_ENTERF(9460, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::WriteByte, 2);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// frik_WriteByte(to, f);
 	QBUILTIN(qb::frik_WriteByte, to, f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:450
 void WriteChar (float to, float f)
 {
-	QCPP_ENTERF(9461, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::WriteChar, 2);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// frik_WriteChar(to, f);
 	QBUILTIN(qb::frik_WriteChar, to, f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:456
 void WriteShort (float to, float f)
 {
-	QCPP_ENTERF(9462, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::WriteShort, 2);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// frik_WriteShort(to, f);
 	QBUILTIN(qb::frik_WriteShort, to, f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:462
 void WriteLong (float to, float f)
 {
-	QCPP_ENTERF(9463, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::WriteLong, 2);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// frik_WriteLong(to, f);
 	QBUILTIN(qb::frik_WriteLong, to, f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:468
 void WriteCoord (float to, float f)
 {
-	QCPP_ENTERF(9464, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::WriteCoord, 2);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// frik_WriteCoord(to, f);
 	QBUILTIN(qb::frik_WriteCoord, to, f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:474
 void WriteAngle (float to, float f)
 {
-	QCPP_ENTERF(9465, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::WriteAngle, 2);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// frik_WriteAngle(to, f);
 	QBUILTIN(qb::frik_WriteAngle, to, f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:480
 void WriteString (float to, int s)
 {
-	QCPP_ENTERF(9466, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::WriteString, 2);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// frik_WriteString(to, s);
 	QBUILTIN(qb::frik_WriteString, to, s);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:486
 void WriteEntity (float to, int s)
 {
-	QCPP_ENTERF(9467, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::WriteEntity, 2);
 	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
 	if (to == G->TRUE_ && E(G->msg_entity)->ishuman != G->TRUE_)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// frik_WriteEntity(to, s);
 	QBUILTIN(qb::frik_WriteEntity, to, s);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:500
 float botcam ()
 {
-	QCPP_ENTERF(9468, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::botcam, 3);
+	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if(self.classname != "botcam")
-	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(63997, "botcam"))))
+	if (QI(QCPP_SNE(self->classname, QSTR(63997, "botcam"))))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// setorigin(self, self.enemy.origin);
-	QBUILTIN(qb::setorigin, G->self, E(E(G->self)->enemy)->origin);
+	QBUILTIN(qb::setorigin, G->self, E(self->enemy)->origin);
 	// self.items = self.enemy.items;
-	QSETF(G->self, fld::items, 428035, E(E(G->self)->enemy)->items);
+	self.set (&qfields::items, E(self->enemy)->items);
 	// self.weapon = self.enemy.weapon;
-	QSETF(G->self, fld::weapon, 428039, E(E(G->self)->enemy)->weapon);
+	self.set (&qfields::weapon, E(self->enemy)->weapon);
 	// self.weaponmodel = self.enemy.weaponmodel;
-	QSETI(G->self, fld::weaponmodel, 428043, E(E(G->self)->enemy)->weaponmodel);
+	self.set (&qfields::weaponmodel, E(self->enemy)->weaponmodel);
 	// self.currentammo = self.enemy.currentammo;
-	QSETF(G->self, fld::currentammo, 428047, E(E(G->self)->enemy)->currentammo);
+	self.set (&qfields::currentammo, E(self->enemy)->currentammo);
 	// self.weaponframe = self.enemy.weaponframe;
-	QSETF(G->self, fld::weaponframe, 428051, E(E(G->self)->enemy)->weaponframe);
+	self.set (&qfields::weaponframe, E(self->enemy)->weaponframe);
 	// self.ammo_shells = self.enemy.ammo_shells;
-	QSETF(G->self, fld::ammo_shells, 428055, E(E(G->self)->enemy)->ammo_shells);
+	self.set (&qfields::ammo_shells, E(self->enemy)->ammo_shells);
 	// self.ammo_nails = self.enemy.ammo_nails;
-	QSETF(G->self, fld::ammo_nails, 428059, E(E(G->self)->enemy)->ammo_nails);
+	self.set (&qfields::ammo_nails, E(self->enemy)->ammo_nails);
 	// self.ammo_rockets= self.enemy.ammo_rockets;
-	QSETF(G->self, fld::ammo_rockets, 428063, E(E(G->self)->enemy)->ammo_rockets);
+	self.set (&qfields::ammo_rockets, E(self->enemy)->ammo_rockets);
 	// self.ammo_cells = self.enemy.ammo_cells;
-	QSETF(G->self, fld::ammo_cells, 428067, E(E(G->self)->enemy)->ammo_cells);
+	self.set (&qfields::ammo_cells, E(self->enemy)->ammo_cells);
 	// self.view_ofs = self.enemy.view_ofs;
-	v0 = E(E(G->self)->enemy)->view_ofs;
-	QSETV3(G->self, fld::view_ofs, 428071, v0);
+	v0 = E(self->enemy)->view_ofs;
+	self.set (&qfields::view_ofs, v0);
 	// self.health = self.enemy.health;
-	QSETF(G->self, fld::health, 428075, E(E(G->self)->enemy)->health);
+	self.set (&qfields::health, E(self->enemy)->health);
 	// self.armorvalue = self.enemy.armorvalue;
-	QSETF(G->self, fld::armorvalue, 428079, E(E(G->self)->enemy)->armorvalue);
+	self.set (&qfields::armorvalue, E(self->enemy)->armorvalue);
 	// self.dmg_take = self.enemy.dmg_take;
-	QSETF(G->self, fld::dmg_take, 428083, E(E(G->self)->enemy)->dmg_take);
+	self.set (&qfields::dmg_take, E(self->enemy)->dmg_take);
 	// self.dmg_save = self.enemy.dmg_save;
-	QSETF(G->self, fld::dmg_save, 428087, E(E(G->self)->enemy)->dmg_save);
+	self.set (&qfields::dmg_save, E(self->enemy)->dmg_save);
 	// self.dmg_inflictor = self.enemy.dmg_inflictor;
-	QSETI(G->self, fld::dmg_inflictor, 428091, E(E(G->self)->enemy)->dmg_inflictor);
+	self.set (&qfields::dmg_inflictor, E(self->enemy)->dmg_inflictor);
 	// self.punchangle = self.enemy.punchangle;
-	v0 = E(E(G->self)->enemy)->punchangle;
-	QSETV3(G->self, fld::punchangle, 428095, v0);
+	v0 = E(self->enemy)->punchangle;
+	self.set (&qfields::punchangle, v0);
 	// self.deadflag = self.enemy.deadflag;
-	QSETF(G->self, fld::deadflag, 428099, E(E(G->self)->enemy)->deadflag);
+	self.set (&qfields::deadflag, E(self->enemy)->deadflag);
 	// msg_entity = self;
 	G->msg_entity = G->self;
 	// WriteByte(MSG_ONE,5);
 	qc::WriteByte(G->TRUE_, 5.0f);
 	// WriteEntity (MSG_ONE, self.enemy);
-	qc::WriteEntity(G->TRUE_, QI(QF(E(G->self)->enemy)));
+	qc::WriteEntity(G->TRUE_, QI(QF(self->enemy)));
 	// WriteByte(MSG_ONE, 10);
 	qc::WriteByte(G->TRUE_, 10.0f);
 	// WriteAngle (MSG_ONE,self.enemy.v_angle_x);
-	qc::WriteAngle(G->TRUE_, E(E(G->self)->enemy)->v_angle.x);
+	qc::WriteAngle(G->TRUE_, E(self->enemy)->v_angle.x);
 	// WriteAngle (MSG_ONE,self.enemy.v_angle_y);
-	qc::WriteAngle(G->TRUE_, E(E(G->self)->enemy)->v_angle.y);
+	qc::WriteAngle(G->TRUE_, E(self->enemy)->v_angle.y);
 	// WriteAngle (MSG_ONE,self.enemy.v_angle_z);
-	qc::WriteAngle(G->TRUE_, E(E(G->self)->enemy)->v_angle.z);
+	qc::WriteAngle(G->TRUE_, E(self->enemy)->v_angle.z);
 	// self.modelindex = 0;
-	QSETF(G->self, fld::modelindex, 428123, 0.0f);
+	self.set (&qfields::modelindex, 0.0f);
 	// self.impulse = 0;
-	QSETF(G->self, fld::impulse, 428125, 0.0f);
+	self.set (&qfields::impulse, 0.0f);
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // frikbot/bot.qc:535
 void botcam_u ()
 {
-	QCPP_ENTERF(9469, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::botcam_u, 3);
 	// if(self.classname != "botcam")
 	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(63997, "botcam"))))
 	{
 		// self.enemy = player_head;
-		QSETI(G->self, fld::enemy, 428131, G->player_head);
+		game::self ().set (&qfields::enemy, G->player_head);
 		// else
 		goto s428142;
 	}
 	// self.enemy = self.enemy._next;
 s428134:
-	QCPP_LOOP(8);
-	QSETI(G->self, fld::enemy, 428136, E(E(G->self)->enemy)->_next);
+	frame.loop (8);
+	game::self ().set (&qfields::enemy, E(E(G->self)->enemy)->_next);
 	// while (self.enemy.classname == "botcam");
 	if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(63997, "botcam"))) goto s428134;
 	// if(self.enemy == self)
@@ -574,19 +585,19 @@ s428142:
 	{
 		// self.enemy = self.enemy._next;
 s428145:
-		QCPP_LOOP(8);
-		QSETI(G->self, fld::enemy, 428147, E(E(G->self)->enemy)->_next);
+		frame.loop (8);
+		game::self ().set (&qfields::enemy, E(E(G->self)->enemy)->_next);
 		// while (self.enemy.classname == "botcam");
 		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(63997, "botcam"))) goto s428145;
 	}
 	// self.classname = "botcam";
-	QSETI(G->self, fld::classname, 428153, QSTR(63997, "botcam"));
+	game::self ().set (&qfields::classname, QSTR(63997, "botcam"));
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 428155, 0.0f);
+	game::self ().set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 428157, 0.0f);
+	game::self ().set (&qfields::movetype, 0.0f);
 	// self.takedamage = DAMAGE_NO;
-	QSETF(G->self, fld::takedamage, 428159, 0.0f);
+	game::self ().set (&qfields::takedamage, 0.0f);
 	// if(!self.enemy)
 	if (!E(G->self)->enemy)
 	{
@@ -601,15 +612,15 @@ s428145:
 		// PutClientInServer();
 		qc::PutClientInServer();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!self.enemy.ishuman)
 	if (!QI(E(E(G->self)->enemy)->ishuman))
 	{
 		// self.enemy.dmg_take = 0;
-		QSETF(E(G->self)->enemy, fld::dmg_take, 428179, 0.0f);
+		Ent (E(G->self)->enemy).set (&qfields::dmg_take, 0.0f);
 		// self.enemy.dmg_save = 0;
-		QSETF(E(G->self)->enemy, fld::dmg_save, 428182, 0.0f);
+		Ent (E(G->self)->enemy).set (&qfields::dmg_save, 0.0f);
 	}
 	// sprint(self, "Now tracking ");
 	qc::sprint(G->self, QSTR(63999, "Now tracking "));
@@ -618,23 +629,24 @@ s428145:
 	// sprint(self, "\n");
 	qc::sprint(G->self, QSTR(53510, "\n"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:589
 void ClientFixRankings ()
 {
-	QCPP_ENTERF(9470, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ClientFixRankings, 3);
+	const Ent self = game::self ();
 	float t1 = F(86398); // (read before written on a path: the VM's slot)
 	float cno, t0;
 	// if(self.switch_wallhug > time)
-	if (E(G->self)->switch_wallhug > G->time)
+	if (self->switch_wallhug > G->time)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.switch_wallhug = 0;
-	QSETF(G->self, fld::switch_wallhug, 428199, 0.0f);
+	self.set (&qfields::switch_wallhug, 0.0f);
 	// b_temp2 = nextent(world);
 	G->b_temp2 = QBUILTINI(qb::nextent, G->world);
 	// cno = 0;
@@ -642,7 +654,7 @@ void ClientFixRankings ()
 	// while (cno < max_clients)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(cno < G->max_clients)) break;
 		// if((!b_temp2.ishuman) && (active_clients & ClientBitFlag(cno)))
 		t0 = !E(G->b_temp2)->ishuman;
@@ -663,40 +675,41 @@ void ClientFixRankings ()
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:609
 void ClientInRankings ()
 {
-	QCPP_ENTERF(9471, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ClientInRankings, 4);
+	const Ent self = game::self ();
 	float cno, t0;
 	int t1 = I(86398); // (read before written on a path: the VM's slot)
 	// cno = self.colormap - 1;
-	cno = E(G->self)->colormap - 1.0f;
+	cno = self->colormap - 1.0f;
 	// BotInvalidClientNo (cno);
 	qc::BotInvalidClientNo(cno);
 	// if(player_head)
 	if (G->player_head)
 	{
 		// player_head._last = self;
-		QSETI(G->player_head, fld::_last, 428228, G->self);
+		Ent (G->player_head).set (&qfields::_last, G->self);
 	}
 	// self._next = player_head;
-	QSETI(G->self, fld::_next, 428230, G->player_head);
+	self.set (&qfields::_next, G->player_head);
 	// self._last = world;
-	QSETI(G->self, fld::_last, 428232, G->world);
+	self.set (&qfields::_last, G->world);
 	// player_head = self;
 	G->player_head = G->self;
 	// if(!self.phys_obj)
-	if (!E(G->self)->phys_obj)
+	if (!self->phys_obj)
 	{
 		// b_temp2 = phys_head;
 		G->b_temp2 = G->phys_head;
 		// while (b_temp2 != world && b_temp2.owner != self)
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			t0 = G->b_temp2 != G->world;
 			if (QI(t0))
 			{
@@ -707,92 +720,94 @@ void ClientInRankings ()
 			G->b_temp2 = E(G->b_temp2)->_next;
 		}
 		// self.phys_obj = b_temp2;
-		QSETI(G->self, fld::phys_obj, 428246, G->b_temp2);
+		self.set (&qfields::phys_obj, G->b_temp2);
 	}
 	// if(self.ishuman == 2)
-	if (E(G->self)->ishuman == 2.0f)
+	if (self->ishuman == 2.0f)
 	{
 		// self.ishuman = FALSE;
-		QSETF(G->self, fld::ishuman, 428251, 0.0f);
+		self.set (&qfields::ishuman, 0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// active_clients = active_clients | ClientBitFlag(cno);
 	F(OFS_RETURN) = qc::ClientBitFlag(cno);
 	G->active_clients = (float)((int)G->active_clients | (int)F(OFS_RETURN));
 	// self.b_clientno = cno;
-	QSETF(G->self, fld::b_clientno, 428257, cno);
+	self.set (&qfields::b_clientno, cno);
 	// self.ishuman = TRUE;
-	QSETF(G->self, fld::ishuman, 428259, G->TRUE_);
+	self.set (&qfields::ishuman, G->TRUE_);
 	// self.switch_wallhug = time + 1;
-	QSETF(G->self, fld::switch_wallhug, 428262, G->time + 1.0f);
+	self.set (&qfields::switch_wallhug, G->time + 1.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:644
 void ClientDisconnected ()
 {
-	QCPP_ENTERF(9472, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ClientDisconnected, 2);
+	const Ent self = game::self ();
 	// if(player_head == self)
 	if (G->player_head == G->self)
 	{
 		// player_head = self._next;
-		G->player_head = E(G->self)->_next;
+		G->player_head = self->_next;
 	}
 	// if(self._next)
-	if (E(G->self)->_next)
+	if (self->_next)
 	{
 		// self._next._last = self._last;
-		QSETI(E(G->self)->_next, fld::_last, 428272, E(G->self)->_last);
+		Ent (self->_next).set (&qfields::_last, self->_last);
 	}
 	// if(self._last)
-	if (E(G->self)->_last)
+	if (self->_last)
 	{
 		// self._last._next = self._next;
-		QSETI(E(G->self)->_last, fld::_next, 428278, E(G->self)->_next);
+		Ent (self->_last).set (&qfields::_next, self->_next);
 	}
 	// active_clients = active_clients - (active_clients & ClientBitFlag(self.b_clientno));
-	F(OFS_RETURN) = qc::ClientBitFlag(E(G->self)->b_clientno);
+	F(OFS_RETURN) = qc::ClientBitFlag(self->b_clientno);
 	G->active_clients = G->active_clients - (float)((int)G->active_clients & (int)F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:663
 float BotPreFrame ()
 {
-	QCPP_ENTERF(9473, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotPreFrame, 3);
+	const Ent self = game::self ();
 	// if(self.b_clientno == -1)
-	if (E(G->self)->b_clientno == -1.0f)
+	if (self->b_clientno == -1.0f)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(self.ishuman)
-	if (E(G->self)->ishuman != 0.0f)
+	if (self->ishuman != 0.0f)
 	{
 		// if(self.switch_wallhug)
-		if (E(G->self)->switch_wallhug != 0.0f)
+		if (self->switch_wallhug != 0.0f)
 		{
 			// ClientFixRankings();
 			qc::ClientFixRankings();
 		}
 		// if(self.classname == "botcam")
-		if (QCPP_SEQ(E(G->self)->classname, QSTR(63997, "botcam")))
+		if (QCPP_SEQ(self->classname, QSTR(63997, "botcam")))
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// if(self.b_frags != self.frags)
 	}
-	if (E(G->self)->b_frags != E(G->self)->frags)
+	if (self->b_frags != self->frags)
 	{
 		// if(self.b_frags > self.frags)
-		if (E(G->self)->b_frags > E(G->self)->frags)
+		if (self->b_frags > self->frags)
 		{
 			// if(pointcontents(self.origin) == CONTENT_LAVA)
-			QBUILTIN(qb::pointcontents, E(G->self)->origin);
+			QBUILTIN(qb::pointcontents, self->origin);
 			if (F(OFS_RETURN) == G->CONTENT_LAVA_)
 			{
 				// bot_start_topic(10);
@@ -812,24 +827,25 @@ float BotPreFrame ()
 			qc::bot_start_topic(2.0f);
 			// self.b_frags = self.frags;
 		}
-		QSETF(G->self, fld::b_frags, 428321, E(G->self)->frags);
+		self.set (&qfields::b_frags, self->frags);
 	}
 	// DynamicWaypoint();
 	qc::DynamicWaypoint();
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // frikbot/bot.qc:693
 float BotPostFrame ()
 {
-	QCPP_ENTERF(9474, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotPostFrame, 3);
 	float t0;
 	// if(self.b_clientno == -1)
 	if (E(G->self)->b_clientno == -1.0f)
 	{
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// if(self.ishuman)
 	if (E(G->self)->ishuman != 0.0f)
@@ -847,25 +863,27 @@ float BotPostFrame ()
 		if (QI(t0))
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// bot_setvrfields();
 	}
 	qc::bot_setvrfields();
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // frikbot/bot.qc:722
 void BotSay (int h)
 {
-	QCPP_ENTERF(9475, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotSay, 3);
+	const Ent self = game::self ();
 	// WriteByte(MSG_ALL, 8);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 8.0f);
 	// WriteByte(MSG_ALL, 1);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 1.0f);
 	// WriteString(MSG_ALL, self.netname);
-	qc::WriteString(G->VR_ATT_DAGGER_, QI(QF(E(G->self)->netname)));
+	qc::WriteString(G->VR_ATT_DAGGER_, QI(QF(self->netname)));
 	// WriteByte(MSG_ALL, 8);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 8.0f);
 	// WriteByte(MSG_ALL, 2);
@@ -873,13 +891,14 @@ void BotSay (int h)
 	// WriteString(MSG_ALL, h);
 	qc::WriteString(G->VR_ATT_DAGGER_, h);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:731
 void BotSayInit ()
 {
-	QCPP_ENTERF(9476, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotSayInit, 3);
+	const Ent self = game::self ();
 	// WriteByte(MSG_ALL, 8);
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM1) = 8.0f;
@@ -889,17 +908,17 @@ void BotSayInit ()
 	F(OFS_PARM1) = 1.0f;
 	QCPP_CALL(428366, 2, qct::WriteByte);
 	// WriteString(MSG_ALL, self.netname);
-	F(OFS_PARM1) = QF(E(G->self)->netname);
+	F(OFS_PARM1) = QF(self->netname);
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
 	QCPP_CALL(428369, 2, qct::WriteString);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:737
 void BotSay2 (int h)
 {
-	QCPP_ENTERF(9477, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotSay2, 3);
 	// WriteByte(MSG_ALL, 8);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 8.0f);
 	// WriteByte(MSG_ALL, 2);
@@ -907,29 +926,30 @@ void BotSay2 (int h)
 	// WriteString(MSG_ALL, h);
 	qc::WriteString(G->VR_ATT_DAGGER_, h);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:743
 void BotSayTeam (int h)
 {
-	QCPP_ENTERF(9478, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotSayTeam, 1);
+	const Ent self = game::self ();
 	int t;
 	// if(!teamplay)
 	if (!QI(G->teamplay))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// t = player_head;
 	t = G->player_head;
 	// while(t)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!t) break;
 		// if(t.team == self.team)
-		if (E(t)->team == E(G->self)->team)
+		if (E(t)->team == self->team)
 		{
 			// msg_entity = t;
 			G->msg_entity = t;
@@ -940,7 +960,7 @@ void BotSayTeam (int h)
 			// WriteByte(MSG_ONE, 40);
 			qc::WriteByte(G->TRUE_, 40.0f);
 			// WriteString(MSG_ONE, self.netname);
-			qc::WriteString(G->TRUE_, QI(QF(E(G->self)->netname)));
+			qc::WriteString(G->TRUE_, QI(QF(self->netname)));
 			// WriteByte(MSG_ONE, 8);
 			qc::WriteByte(G->TRUE_, 8.0f);
 			// WriteByte(MSG_ONE, 2);
@@ -955,13 +975,13 @@ void BotSayTeam (int h)
 	}
 	// }
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:775
 void BotInit ()
 {
-	QCPP_ENTERF(9479, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotInit, 2);
 	float numents;
 	int ent, fisent;
 	// entity ent = nextent(world);
@@ -971,7 +991,7 @@ void BotInit ()
 	// while(ent != world)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(ent != G->world)) break;
 		// max_clients = max_clients + 1;
 		G->max_clients = G->max_clients + 1.0f;
@@ -994,7 +1014,7 @@ void BotInit ()
 	// while (numents < max_clients)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(numents < G->max_clients)) break;
 		// phys_head = spawn();
 		G->phys_head = QBUILTINI(qb::spawn);
@@ -1002,18 +1022,18 @@ void BotInit ()
 		if (fisent)
 		{
 			// fisent._next = phys_head;
-			QSETI(fisent, fld::_next, 428441, G->phys_head);
+			Ent (fisent).set (&qfields::_next, G->phys_head);
 		}
 		// phys_head._last = fisent;
-		QSETI(G->phys_head, fld::_last, 428443, fisent);
+		Ent (G->phys_head).set (&qfields::_last, fisent);
 		// fisent = phys_head;
 		fisent = G->phys_head;
 		// ent.phys_obj = phys_head;
-		QSETI(ent, fld::phys_obj, 428446, G->phys_head);
+		Ent (ent).set (&qfields::phys_obj, G->phys_head);
 		// phys_head.classname = "phys_obj";
-		QSETI(G->phys_head, fld::classname, 428448, QSTR(64000, "phys_obj"));
+		Ent (G->phys_head).set (&qfields::classname, QSTR(64000, "phys_obj"));
 		// phys_head.owner = ent;
-		QSETI(G->phys_head, fld::owner, 428450, ent);
+		Ent (G->phys_head).set (&qfields::owner, ent);
 		// numents = numents + 1;
 		numents = numents + 1.0f;
 		// ent = nextent(ent);
@@ -1025,13 +1045,13 @@ void BotInit ()
 	// precache_model("progs/s_bubble.spr");
 	QBUILTIN(qb::precache_model, QSTR(56742, "progs/s_bubble.spr"));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:834
 void UpdateClient (int who)
 {
-	QCPP_ENTERF(9480, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::UpdateClient, 3);
 	// WriteByte(MSG_ALL, SVC_UPDATENAME);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_HORN_OF_CONJURING_);
 	// WriteByte(MSG_ALL, who.b_clientno);
@@ -1051,123 +1071,123 @@ void UpdateClient (int who)
 	// WriteShort (MSG_ALL, who.frags);
 	qc::WriteShort(G->VR_ATT_DAGGER_, E(who)->frags);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:847
 float ClientBitFlag (float clientno)
 {
-	QCPP_ENTERF(9481, 2);
+	const FnFrame frame (fnum::ClientBitFlag, 2);
 	// if(clientno == 0)
 	if (clientno == 0.0f)
 	{
 		// return 1;
-		return QRET(1.0f);
+		return 1.0f;
 	}
 	// else if(clientno == 1)
 	if (clientno == 1.0f)
 	{
 		// return 2;
-		return QRET(2.0f);
+		return 2.0f;
 	}
 	// else if(clientno == 2)
 	if (clientno == 2.0f)
 	{
 		// return 4;
-		return QRET(4.0f);
+		return 4.0f;
 	}
 	// else if(clientno == 3)
 	if (clientno == 3.0f)
 	{
 		// return 8;
-		return QRET(8.0f);
+		return 8.0f;
 	}
 	// else if(clientno == 4)
 	if (clientno == 4.0f)
 	{
 		// return 16;
-		return QRET(16.0f);
+		return 16.0f;
 	}
 	// else if(clientno == 5)
 	if (clientno == 5.0f)
 	{
 		// return 32;
-		return QRET(32.0f);
+		return 32.0f;
 	}
 	// else if(clientno == 6)
 	if (clientno == 6.0f)
 	{
 		// return 64;
-		return QRET(64.0f);
+		return 64.0f;
 	}
 	// else if(clientno == 7)
 	if (clientno == 7.0f)
 	{
 		// return 128;
-		return QRET(128.0f);
+		return 128.0f;
 	}
 	// else if(clientno == 8)
 	if (clientno == 8.0f)
 	{
 		// return 256;
-		return QRET(256.0f);
+		return 256.0f;
 	}
 	// else if(clientno == 9)
 	if (clientno == 9.0f)
 	{
 		// return 512;
-		return QRET(512.0f);
+		return 512.0f;
 	}
 	// else if(clientno == 10)
 	if (clientno == 10.0f)
 	{
 		// return 1024;
-		return QRET(1024.0f);
+		return 1024.0f;
 	}
 	// else if(clientno == 11)
 	if (clientno == 11.0f)
 	{
 		// return 2048;
-		return QRET(2048.0f);
+		return 2048.0f;
 	}
 	// else if(clientno == 12)
 	if (clientno == 12.0f)
 	{
 		// return 4096;
-		return QRET(4096.0f);
+		return 4096.0f;
 	}
 	// else if(clientno == 13)
 	if (clientno == 13.0f)
 	{
 		// return 8192;
-		return QRET(8192.0f);
+		return 8192.0f;
 	}
 	// else if(clientno == 14)
 	if (clientno == 14.0f)
 	{
 		// return 16384;
-		return QRET(16384.0f);
+		return 16384.0f;
 	}
 	// else if(clientno == 15)
 	if (clientno == 15.0f)
 	{
 		// return 32768;
-		return QRET(32768.0f);
+		return 32768.0f;
 	}
 	// return 0;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // frikbot/bot.qc:885
 float ClientNextAvailable ()
 {
-	QCPP_ENTERF(9482, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::ClientNextAvailable, 1);
 	float clientno;
 	// clientno = max_clients;
 	clientno = G->max_clients;
 	// while(clientno > 0)
 s428544:
-	QCPP_LOOP(2);
+	frame.loop (2);
 	if (clientno > 0.0f)
 	{
 		// clientno = clientno - 1;
@@ -1176,16 +1196,17 @@ s428544:
 		F(OFS_RETURN) = qc::ClientBitFlag(clientno);
 		if (QI((float)((int)G->active_clients & (int)F(OFS_RETURN)))) goto s428544;
 		// return clientno;
-		return QRET(clientno);
+		return clientno;
 	}
 	// return -1;
-	return QRET(-1.0f);
+	return -1.0f;
 }
 
 // frikbot/bot.qc:902
 void DeveloperLightning (int e1, int e2, float flag)
 {
-	QCPP_ENTERF(9483, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::DeveloperLightning, 3);
 	// WriteByte(MSG_BROADCAST, 23);
 	qc::WriteByte(G->cVR_OffHand, 23.0f);
 	// if(flag)
@@ -1207,13 +1228,13 @@ void DeveloperLightning (int e1, int e2, float flag)
 	// WriteVec3(MSG_BROADCAST, e2.origin);
 	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(e2)->origin);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:925
 float FindAnotherColor (float tcolor)
 {
-	QCPP_ENTERF(9484, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::FindAnotherColor, 3);
 	float bestbet, pcount, bestp, scolor;
 	// float scolor = 0;
 	scolor = 0.0f;
@@ -1224,7 +1245,7 @@ float FindAnotherColor (float tcolor)
 	// while(scolor < 14)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(scolor < 14.0f)) break;
 		// if(scolor != tcolor)
 		if (scolor != tcolor)
@@ -1236,7 +1257,7 @@ float FindAnotherColor (float tcolor)
 			// while(b_temp2 != world)
 			for (;;)
 			{
-				QCPP_LOOP(2);
+				frame.loop (2);
 				if (!(G->b_temp2 != G->world)) break;
 				// if(b_temp2.team == scolor + 1)
 				if (E(G->b_temp2)->team == (scolor + 1.0f))
@@ -1269,7 +1290,7 @@ float FindAnotherColor (float tcolor)
 		// while (bestbet == tcolor)
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			frame.loop (2);
 			if (!(bestbet == tcolor)) break;
 			// bestbet = floor(random() * 13);
 			bestbet = qbi::floor(qbi::random() * 13.0f);
@@ -1277,13 +1298,14 @@ float FindAnotherColor (float tcolor)
 		// }
 	}
 	// return bestbet;
-	return QRET(bestbet);
+	return bestbet;
 }
 
 // frikbot/bot.qc:969
 int GetClientEntity (float num)
 {
-	QCPP_ENTERF(9485, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::GetClientEntity, 2);
 	int upsy;
 	// upsy = world;
 	upsy = G->world;
@@ -1292,7 +1314,7 @@ int GetClientEntity (float num)
 	// while (num > 0)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(num > 0.0f)) break;
 		// num = num - 1;
 		num = num - 1.0f;
@@ -1301,13 +1323,14 @@ int GetClientEntity (float num)
 	}
 	// }
 	// return upsy;
-	return QRET(upsy);
+	return upsy;
 }
 
 // frikbot/bot.qc:982
 void BotConnect (float whichteam, float whatbot, float whatskill)
 {
-	QCPP_ENTERF(9486, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotConnect, 1);
 	float f;
 	int h, uself;
 	// f = ClientNextAvailable();
@@ -1320,7 +1343,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 		// bprint("Unable to connect a bot, server is full.\n");
 		QBUILTIN(qb::bprint, QSTR(64001, "Unable to connect a bot, server is full.\n"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// bot_count = bot_count + 1;
 	G->bot_count = G->bot_count + 1.0f;
@@ -1333,22 +1356,22 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 		qc::bot_start_topic(1.0f);
 	}
 	// self.b_clientno = f;
-	QSETF(G->self, fld::b_clientno, 428637, f);
+	game::self ().set (&qfields::b_clientno, f);
 	// self.colormap = f + 1;
-	QSETF(G->self, fld::colormap, 428640, f + 1.0f);
+	game::self ().set (&qfields::colormap, f + 1.0f);
 	// if(whatbot)
 	if (whatbot != 0.0f)
 	{
 		// self.netname = BotName(whatbot);
 		I(OFS_RETURN) = qc::BotName(whatbot);
-		QSETI(G->self, fld::netname, 428646, I(OFS_RETURN));
+		game::self ().set (&qfields::netname, I(OFS_RETURN));
 		// else
 		// self.netname = PickARandomName();
 	}
 	else
 	{
 		I(OFS_RETURN) = qc::PickARandomName();
-		QSETI(G->self, fld::netname, 428650, I(OFS_RETURN));
+		game::self ().set (&qfields::netname, I(OFS_RETURN));
 		// whatskill = rint(whatskill);
 	}
 	whatskill = qbi::rint(whatskill);
@@ -1365,7 +1388,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 		whatskill = 0.0f;
 	}
 	// self.b_skill = whatskill;
-	QSETF(G->self, fld::b_skill, 428662, whatskill);
+	game::self ().set (&qfields::b_skill, whatskill);
 	// if(teamplay && !coop)
 	if (G->teamplay && (!G->coop))
 	{
@@ -1374,19 +1397,19 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 		{
 			// self.b_pants = FindAnotherColor(uself.team - 1);
 			F(OFS_RETURN) = qc::FindAnotherColor(E(uself)->team - 1.0f);
-			QSETF(G->self, fld::b_pants, 428673, F(OFS_RETURN));
+			game::self ().set (&qfields::b_pants, F(OFS_RETURN));
 			// else
 			// self.b_pants = uself.team - 1;
 		}
 		else
 		{
-			QSETF(G->self, fld::b_pants, 428678, E(uself)->team - 1.0f);
+			game::self ().set (&qfields::b_pants, E(uself)->team - 1.0f);
 			// self.b_shirt = self.b_pants;
 		}
-		QSETF(G->self, fld::b_shirt, 428681, E(G->self)->b_pants);
+		game::self ().set (&qfields::b_shirt, E(G->self)->b_pants);
 	}
 	// self.team = self.b_pants + 1;
-	QSETF(G->self, fld::team, 428685, E(G->self)->b_pants + 1.0f);
+	game::self ().set (&qfields::team, E(G->self)->b_pants + 1.0f);
 	// UpdateClient(self);
 	qc::UpdateClient(G->self);
 	// SetNewParms();
@@ -1394,7 +1417,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	// botcarryparms(self); // QVR (MP bots phase 1): back on the next level of a coop game with what it had (as a player)
 	QBUILTIN(qb::botcarryparms, G->self);
 	// self.ishuman = 2;
-	QSETF(G->self, fld::ishuman, 428692, 2.0f);
+	game::self ().set (&qfields::ishuman, 2.0f);
 	// ClientConnect();
 	qc::ClientConnect();
 	// PutClientInServer();
@@ -1435,13 +1458,13 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	// self = uself;
 	G->self = uself;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:1059
 void BotDisconnect (int bot)
 {
-	QCPP_ENTERF(9487, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotDisconnect, 6);
 	int h, uself;
 	// uself = self;
 	uself = G->self;
@@ -1462,47 +1485,48 @@ void BotDisconnect (int bot)
 	if (E(G->self)->b_clientno != -1.0f)
 	{
 		// self.b_frags = self.frags = 0;
-		QSETF(G->self, fld::frags, 428762, 0.0f);
-		QSETF(G->self, fld::b_frags, 428764, 0.0f);
+		game::self ().set (&qfields::frags, 0.0f);
+		game::self ().set (&qfields::b_frags, 0.0f);
 		// self.netname = "";
-		QSETI(G->self, fld::netname, 428766, QSTR(53425, ""));
+		game::self ().set (&qfields::netname, QSTR(53425, ""));
 		// self.classname = "";
-		QSETI(G->self, fld::classname, 428768, QSTR(53425, ""));
+		game::self ().set (&qfields::classname, QSTR(53425, ""));
 		// self.health = 0;
-		QSETF(G->self, fld::health, 428770, 0.0f);
+		game::self ().set (&qfields::health, 0.0f);
 		// VR_ItemUtil_EntClearItems(self);
 		qc::VR_ItemUtil_EntClearItems(G->self);
 		// self.armorvalue = 0;
-		QSETF(G->self, fld::armorvalue, 428774, 0.0f);
+		game::self ().set (&qfields::armorvalue, 0.0f);
 		// self.weaponmodel = "";
-		QSETI(G->self, fld::weaponmodel, 428776, QSTR(53425, ""));
+		game::self ().set (&qfields::weaponmodel, QSTR(53425, ""));
 		// self.b_pants = 0;
-		QSETF(G->self, fld::b_pants, 428778, 0.0f);
+		game::self ().set (&qfields::b_pants, 0.0f);
 		// self.b_shirt = 0;
-		QSETF(G->self, fld::b_shirt, 428780, 0.0f);
+		game::self ().set (&qfields::b_shirt, 0.0f);
 		// self.ammo_shells = self.ammo_nails = self.ammo_rockets = self.ammo_cells = 0;
-		QSETF(G->self, fld::ammo_cells, 428782, 0.0f);
-		QSETF(G->self, fld::ammo_rockets, 428784, 0.0f);
-		QSETF(G->self, fld::ammo_nails, 428786, 0.0f);
-		QSETF(G->self, fld::ammo_shells, 428788, 0.0f);
+		game::self ().set (&qfields::ammo_cells, 0.0f);
+		game::self ().set (&qfields::ammo_rockets, 0.0f);
+		game::self ().set (&qfields::ammo_nails, 0.0f);
+		game::self ().set (&qfields::ammo_shells, 0.0f);
 		// UpdateClient(self);
 		qc::UpdateClient(G->self);
 		// active_clients = active_clients - (active_clients & ClientBitFlag(self.b_clientno));
 		F(OFS_RETURN) = qc::ClientBitFlag(E(G->self)->b_clientno);
 		G->active_clients = G->active_clients - (float)((int)G->active_clients & (int)F(OFS_RETURN));
 		// self.b_clientno = -1;
-		QSETF(G->self, fld::b_clientno, 428796, -1.0f);
+		game::self ().set (&qfields::b_clientno, -1.0f);
 	}
 	// self = uself;
 	G->self = uself;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:1104
 void BotInvalidClientNo (float clientno)
 {
-	QCPP_ENTERF(9488, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotInvalidClientNo, 2);
+	const Ent self = game::self ();
 	int bot;
 	// bot = GetClientEntity(clientno);
 	bot = qc::GetClientEntity(clientno);
@@ -1510,30 +1534,30 @@ void BotInvalidClientNo (float clientno)
 	if (E(bot)->b_clientno > 0.0f)
 	{
 		// if(active_clients & ClientBitFlag(self.b_clientno))
-		F(OFS_RETURN) = qc::ClientBitFlag(E(G->self)->b_clientno);
+		F(OFS_RETURN) = qc::ClientBitFlag(self->b_clientno);
 		if ((float)((int)G->active_clients & (int)F(OFS_RETURN)) != 0.0f)
 		{
 			// bot.b_clientno = -1;
-			QSETF(bot, fld::b_clientno, 428811, -1.0f);
+			Ent (bot).set (&qfields::b_clientno, -1.0f);
 			// BotDisconnect(bot);
 			qc::BotDisconnect(bot);
 			// active_clients = active_clients | ClientBitFlag(self.b_clientno);
-			F(OFS_RETURN) = qc::ClientBitFlag(E(G->self)->b_clientno);
+			F(OFS_RETURN) = qc::ClientBitFlag(self->b_clientno);
 			G->active_clients = (float)((int)G->active_clients | (int)F(OFS_RETURN));
 			// BotConnect(0, bot.b_num, bot.b_skill);
 			qc::BotConnect(0.0f, E(bot)->b_num, E(bot)->b_skill);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:1129
 void LoadWaypoint ()
 {
-	QCPP_ENTERF(9489, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::LoadWaypoint, 2);
 	float r;
 	int tep;
 	glm::vec3 org;
@@ -1549,27 +1573,27 @@ void LoadWaypoint ()
 	r = qbi::cvar_hget(G->cvarh_saved4);
 	// tep.b_aiflags = floor(r / 4);
 	F(OFS_RETURN) = qbi::floor(r / 4.0f);
-	QSETF(tep, fld::b_aiflags, 428841, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_aiflags, F(OFS_RETURN));
 	// tep.b_pants = cvar_hget(cvarh_scratch1);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch1);
-	QSETF(tep, fld::b_pants, 428845, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_pants, F(OFS_RETURN));
 	// tep.b_skill = cvar_hget(cvarh_scratch2);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch2);
-	QSETF(tep, fld::b_skill, 428849, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_skill, F(OFS_RETURN));
 	// tep.b_shirt = cvar_hget(cvarh_scratch3);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch3);
-	QSETF(tep, fld::b_shirt, 428853, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_shirt, F(OFS_RETURN));
 	// tep.b_frags = cvar_hget(cvarh_scratch4);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch4);
-	QSETF(tep, fld::b_frags, 428857, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_frags, F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:1149
 void bot_return ()
 {
-	QCPP_ENTERF(9490, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::bot_return, 2);
 	// if(time > 2)
 	if (G->time > 2.0f)
 	{
@@ -1661,26 +1685,26 @@ void bot_return ()
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:1179
 void WaypointWatch ()
 {
-	QCPP_ENTERF(9491, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::WaypointWatch, 2);
 	float bigboobs;
 	int h;
 	// if(framecount < 4)
 	if (G->framecount < 4.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(max_clients < 2)
 	if (G->max_clients < 2.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(waypoint_mode != WM_UNINIT)
 	if (G->waypoint_mode != G->cVR_OffHand)
@@ -1711,7 +1735,7 @@ void WaypointWatch ()
 			// waypoint_mode = WM_LOADED;
 			G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// LoadWaypoint();
 		qc::LoadWaypoint();
@@ -1720,7 +1744,7 @@ void WaypointWatch ()
 		// cvar_set("saved4", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51102, "saved4"), QSTR(53525, "0"));
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// b_options = cvar_hget(cvarh_saved1);
 	G->b_options = qbi::cvar_hget(G->cvarh_saved1);
@@ -1750,19 +1774,19 @@ void WaypointWatch ()
 		// bot_map_load();
 		qc::bot_map_load();
 		// };
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// waypoint_mode = WM_LOADED;
 	G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	// };
 s429083:
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:1233
 void BotFrame ()
 {
-	QCPP_ENTERF(9492, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotFrame, 2);
 	float num;
 	// sv_maxspeed = cvar_hget(cvarh_sv_maxspeed);
 	G->sv_maxspeed = qbi::cvar_hget(G->cvarh_sv_maxspeed);
@@ -1783,7 +1807,7 @@ void BotFrame ()
 	// while (num < max_clients)
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(num < G->max_clients)) break;
 		// if(self.ishuman == FALSE)
 		if (E(G->self)->ishuman == G->cVR_OffHand)
@@ -1798,7 +1822,7 @@ void BotFrame ()
 				if ((float)((int)E(E(G->self)->vr_botreach)->flags & (int)G->FL_CLIENT_) != 0.0f)
 				{
 					// self.keys = 0; // QVR: its hand on a player's weapon: it stands to take hold (MP B11 part 4)
-					QSETF(G->self, fld::keys, 429120, 0.0f);
+					game::self ().set (&qfields::keys, 0.0f);
 				}
 				// CL_KeyMove();
 				qc::CL_KeyMove();
@@ -1827,13 +1851,13 @@ void BotFrame ()
 		qc::bot_return();
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // frikbot/bot.qc:1285
 void BotImpulses ()
 {
-	QCPP_ENTERF(9493, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::BotImpulses, 3);
 	float f;
 	// if(self.impulse == 100)
 	switch (qcpp_case(E(G->self)->impulse))
@@ -1869,13 +1893,12 @@ void BotImpulses ()
 		// return;
 		break;
 	default:
-		QCPP_LEAVE(); return;
+		return;
 		// self.impulse = 0;
 		break;
 	}
-	QSETF(G->self, fld::impulse, 429177, 0.0f);
+	game::self ().set (&qfields::impulse, 0.0f);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 
