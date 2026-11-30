@@ -1499,3 +1499,121 @@ one after another (cba_report.ps1, Release, nothing else building; CPU-s of the 
   gu_ad_traps 4.2 (the weight model under-rates some AD files); the test groups are all under 1 s.
 - Checked: game_idiom_hash.sh's 5 scenes identical to origin/next (beasts_bare, armed_mix16, crowd_ad, e1m1_run,
   hip1m1_fight).
+
+## Dependency audit: headers to split, windows.h and SDL, the C/C++ library left (branch agent/depaudit, 2026-12-01)
+
+His words (words_1201p.md, items 5-7):
+
+> 5. Any other header that could be split in smaller ones to untangle the include tree further?
+>
+> 6. Could `windows.h`  or expensive dependencies such as SDL be isolated/optimized further? Are we using the same tricks
+> that Zancle's `WindowHeader.hpp` uses to mimize the overhead of including `windows.h`?
+>
+> 7. Is there any remaining C or C++ Standard Library dependency?
+
+Build only (his rule for include work, words_1130o.md: "I don't want the worker to run any tests. I just want it to
+actually just build the code"). Measured with `Misc/quakevr/cba_report.ps1` (fresh full rebuilds, with and without the
+PCH: his Visual Studio build uses the PCH, the kit's ccache builds don't) and the standalone `header_cost.py`; the
+machine was shared (an Android build, other workers), so per-header totals and counts are the comparison, not wall.
+Scripts (scratch, not committed): a /showIncludes census of all 1401 compile_commands files, a per-declaration
+breakdown of a header's parse time from the -ftime-trace files, and interleaved clang-cl timings of header variants.
+
+### 5. Headers: the ten worth splitting (ranked by TUs x parse cost, both builds)
+
+`cba_report.ps1` before the fixes (origin/next 910f6989): PCH build 878 compile CPU-s (frontend 269), no-PCH 865
+(frontend 324). "PCH" / "no-PCH": avg ms a TU as ClangBuildAnalyzer charges it (inclusive of what it drags in first).
+
+| header | TUs | PCH | no-PCH | what costs | proposal |
+|---|---|---|---|---|---|
+| game/game_rt.h | 95 (unity) | 246 | 98 | glm/vec3.hpp 83 ms a game TU (no PCH in the game), progs.h, server.h | the game's vec3 without glm's relational/bool vectors (glm worker), a game-only server.h slice (edicts, globals) |
+| q_defs.h | 691 | (PCH) | 33 | the CRT base: limits/stddef/stdarg/float/stdint/sys/types.h pull vcruntime.h, sal.h, corecrt.h | compiler builtins (Zancle Limits/IntTypes/SizeT, `__builtin_va_list`); pays only where a TU then reaches no other CRT header (see 7) |
+| q_gl.h | 256 | (PCH) | 46 | SDL_opengl.h 20 ms: SDL_opengl_glext.h 13, SDL_config.h 4 | a generated `q_glapi.h` with only the GL enums / PFN typedefs the engine uses; no SDL under the GL headers |
+| gl_texmgr.h | 239 | (PCH) | 42 | q_gl.h 18 + q_defs.h 12 | `gl_texmgr_fwd.h` (gltexture_t and the calls without GL types) for the VR files that only hold texture pointers |
+| host.h | 277 | - | 41 standalone | SDL_assert.h 20 ms (for Host_Error's breakpoint) | **done** |
+| vr_hands.hpp | 260 | 10 | 41 | glm mat/quat classes and their operators | hands::State (data) apart from the functions; most includers read the State only |
+| vr_geom.hpp | 228 | 21 | 17 | the inline bodies' glm template overload resolution: yawOf's glm::degrees 4.8 ms a TU, closestOnSegment 4, safeNormalize 2.8, closestOnTriangle 2, ...; glm/geometric.hpp 21 ms standalone | **done** |
+| vr_mem.hpp | 194 | 6 | 36 | AnkerlUnorderedDense.hpp 18 ms, for the `heldBytes` overloads of ankerl map/set/pair | forward-declare ankerl's map/set/pair (a Zancle `AnkerlUnorderedDenseFwd.hpp`, its versioned namespace); the full header only in files that own a map. Not done: the overloads must all be declared before the templates (they find each other for nested containers) |
+| vr_backend.hpp | 192 | 8 | 38 | glm mat4/quat, the backend types | the pose types (`vr_backend_types.hpp`) apart from the backend interface; bs3headers already moved its inline helpers out |
+| vr_ragdoll.hpp / vr_box3d.hpp / vr_box3d_internal.hpp | 117 / 94 / 27 | 19 / 19 / 204 | 64 / 61 / 209 | box3d's public header, ankerl, the cvar/tunable areas, progs/world | a `vr_b3fwd.hpp` of the box3d handle types for the 117 ragdoll includers; vr_box3d_internal.hpp split by its four users' needs (diag, props, ragdoll, debris) |
+
+Also high per TU, few TUs: vr_menu_internal.hpp (8 TUs, ~500 ms: the menu's page tables), vr_rigstudio_internal.hpp
+(9, 274 ms), q_windows.h / q_winsock.h / net_sys.h (below).
+
+**Done (clear wins):**
+- **host.h** no longer includes SDL_assert.h (SDL_stdinc.h, SDL_config.h, ~20 ms of its 41 standalone): `Host_Error`
+  breaks with sys.h's `Q_TriggerBreakpoint()` (`__debugbreak` / `__builtin_debugtrap`: what `SDL_TriggerBreakpoint`
+  expands to on these compilers). The one file that had SDL_assert from it (gl_rmain.c, for common.h's `VEC_POP`)
+  includes it itself.
+- **vr_geom.hpp split**: `vr_geom_closest.hpp` holds `safeNormalize` and the segment / triangle closest points (the
+  ones needing glm's geometric functions), included by the 30 files that call them; vr_geom.hpp keeps the scalar and
+  vec3 basics on `<glm/vec3.hpp>` alone, and `yawOf` multiplies by glm::degrees' own factor (the same float) instead of
+  instantiating it. 3 files that used nothing from it dropped the include. The canonical-helpers allowlist follows
+  (vr_geom.hpp 7 sites, vr_geom_closest.hpp 4).
+- **Measured** (cba_report.ps1 full rebuilds, a very busy machine: walls 180-290 s, so wall and total CPU are load;
+  the header rows are the comparison):
+  - no-PCH, base / new interleaved, medians of 3: host.h 1.3 s (x277) -> under the listing threshold; SDL_stdinc.h
+    reached by 314 TUs (1.2 s) -> 80 (0.4 s); vr_geom.hpp 2.2 s (x228) -> 0.9 s (x224) + vr_geom_closest.hpp 0.4 s
+    (x34). glm/geometric.hpp is still reached by 413 TUs through other headers (vr_hands.hpp, vr_backend.hpp...), so
+    without the PCH the split saves vr_geom's own text, not geometric.hpp.
+  - PCH (his Visual Studio build), one run against the audit's base run: vr_geom.hpp 4.9 s (x228, 21 ms) -> 0.85 s
+    (x224, 3 ms) + vr_geom_closest.hpp 0.5 s (x34): ~3.5 CPU-s less, the inline bodies' glm overload resolution.
+  - Together a few CPU-s of ~600-900: a step, not a cure. The bigger remaining items are the proposals above
+    (q_gl.h's SDL_opengl.h 256 x 20 ms, vr_mem.hpp's ankerl 194 x 18 ms, game_rt.h's glm).
+
+### 6. windows.h and SDL
+
+- **Zancle's `Base/WindowsHeader.hpp`** sets `WIN32_LEAN_AND_MEAN` and `NOMINMAX` (both already in `q_windows.h`), plus
+  `_WIN32_WINNT` / `WINVER` / `_WIN32_WINDOWS` 0x0602 and `UNICODE` / `_UNICODE`. Those four select APIs, not parse
+  cost: `UNICODE` would turn every `CreateFile`/`MessageBox` macro we call into the W version, so they are not copied.
+  It forward-declares no handles; SFML's `Window/WindowHandle.hpp` does (`struct HWND__`), and our equivalent is
+  `vr_platform.h` (includes10): `void*` handles and plain types, `<windows.h>` in `vr_platform_win.cpp` only.
+- **The other `NO*` macros** (clang-cl /Zs of a one-line file, interleaved, medians of 21, a busy machine): lean
+  windows.h is 141-221 ms over an empty file (34.7k lines); `NOGDI NOUSER` drops 8k lines and measured 0-30 ms; the
+  rest (`NOSERVICE NOMCX NOIME NOKANJI NOHELP NOPROFILER NOCOMM NOSOUND`) within the noise. The base (winnt.h,
+  winbase.h) is the cost and no macro removes it. With 18 TUs on q_windows.h that is under 0.5 CPU-s a build: not
+  applied (each of those TUs would have to prove it uses no GDI/USER call).
+- **What is still on windows.h** (18 q_windows.h TUs + 6 q_winsock.h): each genuinely Win32 (includes10's list:
+  crash handler, diagnostics, discord pipes, PDH, dbghelp, OpenXR runtime registry, run logs, the file layer, OBS /
+  Winsock, the OpenXR Win32 binding, vr_platform_win.cpp, sys_sdl_win.c, pl_win.c). Moving more of them behind
+  vr_platform.h saves ~0.3 CPU-s each but no wall time (they compile in parallel with 1000 others).
+- **SDL**: Quake/game reaches none. 52 Quake/vr files include an SDL header directly, each only the piece it calls
+  (sdl_narrow.py: window, events, GL context, audio, clipboard, timer, the studios' windows); vr_engine.hpp's
+  quakedef.h brings SDL_stdinc/assert/atomic/version, but only into the PCH (vr_pch.hpp: parsed once) and one other file.
+  The wide one left is **q_gl.h's SDL_opengl.h** (256 TUs, 20 ms each without the PCH; proposal in 5). Smaller:
+  download.h / savedata.h (SDL_atomic.h for their atomics), host.h (done above). `SDL.h` itself: only the C engine's
+  platform, input, video and sound files.
+
+### 7. The C and C++ standard library left
+
+C++ standard headers: **none in our code**. Quake/vr, Quake/game and the C engine include no C++ library header
+directly. Transitively (a /showIncludes census of all 1401 TUs), 482 of 532 VR TUs reach exactly one: `<initializer_list>`
+(with `yvals_core.h`, `<cstddef>`), through Zancle's `Base/InitializerList.hpp`, deliberately: MSVC's STL lays
+`std::initializer_list` out as two pointers, so on Windows Zancle must use the real one (its own definition is used
+on Android's libc++). Zancle's other `<type_traits>`, `<bit>`, `<new>` includes are fallbacks for compilers without the
+builtins (not taken with clang). The rest is third-party: imgui (`<cstdio>`, `<cstdlib>` in 25 / 14 VR TUs), box3d,
+mimalloc, opus, recast, rnnoise, NIS_Config.h (`<algorithm>`: vr_upscale), Zancle's threadpool (concurrentqueue).
+
+C headers, direct includes (files) by area, and what keeps them:
+
+| header | engine C | Quake/vr | game | Zancle | third-party | what our code calls (VR, calls) | Zancle has |
+|---|---|---|---|---|---|---|---|
+| `<stdio.h>` | 40 | 156 | 3 | 4 | 119 | fprintf 208, snprintf 138, fclose 133, fopen 100, sscanf 59, fread 58, fwrite 39, fseek 37 | no: needed (Con_Printf's vsnprintf, the FILE layer) |
+| `<stdlib.h>` | 36 | 143 | | 3 | 103 | atoi 166, atof 121, getenv 47, abs 47, strtol 29, strtof 29, free 29, strtod 21, malloc 8, qsort 4 | `abs` only (`Math/Abs.hpp`); parsing, getenv, the heap: needed |
+| `<string.h>` | 63 | 1 | | 17 | 108 | (zanclelib converted Quake/vr: one file left) | yes (`ZA_STR*`, `ZA_MEM*`) |
+| `<time.h>` | 8 | 33 | | 4 | 9 | time 59, localtime 25, strftime 25 | no: needed |
+| `<math.h>` | 36 | | | 38 | 45 | (the C engine: mathlib.h) | yes for C++ (`ZA_MATH_*`); the C engine's are C |
+| `<ctype.h>` | 3 | 18 | | | 13 | tolower 26, isdigit 19, isalnum 7 | no |
+| `<stdarg.h>` | 2 | 18 | 1 | | 23 | va_list 24, va_start 22 | no (clang's own header, cheap) |
+| `<stddef.h>` | 4 | 15 | 2 | 2 | 48 | offsetof 46 | `SizeT`, `PtrDiffT`; `offsetof` no (clang's own) |
+| `<stdint.h>` | 9 | 5 | | 2 | 54 | intptr_t, INT32_MIN | yes (`IntTypes.hpp`; zanclelib left these 5) |
+| `<limits.h>` | 4 | 7 | | 1 | 20 | PATH_MAX 7, INT_MAX 3, INT_MIN 3 | `ZA_INT_MAX` / `ZA_INT_MIN` (`Base/Limits.hpp`); PATH_MAX is POSIX |
+| `<errno.h>`, `<signal.h>`, `<wchar.h>` | 6, 0, 0 | 4, 2, 2 | | | | errno 11; signal/raise (crash tests); wcslen | no |
+
+Transitively nearly every TU still reaches the CRT base (vcruntime.h, sal.h, corecrt.h: 1398 of 1401), `<time.h>`
+(1303: sys.h, for `Sys_GetFileTime`'s `time_t`), `<math.h>` (1234: the C engine's mathlib.h, through protocol.h) and
+`<assert.h>` (1170: glm's setup.hpp). Standalone, each C header costs 10-40 ms over an empty file, but they share
+the base: stdio + stdlib + string + time + math together measured the same as any one of them. So dropping one C
+header from a TU saves little unless it drops the last one; the two that would make most TUs CRT-free are sys.h's
+`<time.h>` (its `time_t` is already defined by q_defs.h's `<sys/types.h>` on both platforms) and mathlib.h's
+`<math.h>` (its macros could use `__builtin_sqrtf` ...). Proposed, not done: each needs a pass over the files that
+call `time()` / `sqrt()` through them.

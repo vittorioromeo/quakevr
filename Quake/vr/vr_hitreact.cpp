@@ -56,7 +56,7 @@
 #include "vr_render.hpp"
 #include "vr_weapons.hpp"
 #include "vr_twohand.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_region_shared.h"
 #include "vr_tracy.h"
 

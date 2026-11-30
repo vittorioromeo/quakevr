@@ -28,7 +28,7 @@
 #include "vr_files.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_rigdata.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"

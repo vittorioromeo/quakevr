@@ -35,7 +35,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_engine_server.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_gore.hpp"
 #include "vr_goresound.hpp"
 #include "vr_lines.hpp"

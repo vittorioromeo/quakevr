@@ -2,7 +2,7 @@
 
 #include "q_types.h"
 #include "vr_random.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_dents.hpp"
 #include "sys.h"
 #include "console.h"

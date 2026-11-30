@@ -16,7 +16,7 @@
 #include "glquake.h"
 #include "vr_avatar.hpp"
 #include "vr_flatplay.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_progs.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
