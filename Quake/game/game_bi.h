@@ -384,12 +384,13 @@ inline void changelevel (Str a0)
 }
 inline void ChangeYaw ()
 {
-	qcpp_builtin (qcvm, 43);
+	core::ChangeYaw ();
 }
 inline float checkbottom (Ent a0)
 {
-	qcpp_builtin (qcvm, 35, a0);
-	return detail::retF ();
+	const float r = core::checkbottom (a0);
+	detail::setRet (r);
+	return r;
 }
 inline Ent checkclient ()
 {
@@ -539,8 +540,9 @@ inline glm::vec3 drawnbounds (Ent a0, float a1)
 }
 inline float droptofloor ()
 {
-	qcpp_builtin (qcvm, 30);
-	return detail::retF ();
+	const float r = core::droptofloor ();
+	detail::setRet (r);
+	return r;
 }
 inline void ejectcasings (float a0, float a1, float a2, float a3, float a4)
 {
@@ -1006,8 +1008,9 @@ inline float movernear (const glm::vec3 &a0, float a1)
 }
 inline float movetogoal (float a0)
 {
-	qcpp_builtin (qcvm, 45, a0);
-	return detail::retF ();
+	const float r = core::movetogoal (a0);
+	detail::setRet (r);
+	return r;
 }
 inline glm::vec3 navbot (Ent a0, Ent a1, float a2)
 {
@@ -1817,8 +1820,9 @@ inline Str vtos (const glm::vec3 &a0)
 }
 inline float walkmove (float yaw, float dist)
 {
-	qcpp_builtin (qcvm, 29, yaw, dist);
-	return detail::retF ();
+	const float r = core::walkmove (yaw, dist);
+	detail::setRet (r);
+	return r;
 }
 inline float waterclimb (float a0)
 {

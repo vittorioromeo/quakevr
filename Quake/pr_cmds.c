@@ -1255,23 +1255,18 @@ PF_walkmove
 float(float yaw, float dist) walkmove
 ===============
 */
-static void PF_walkmove (void)
+float PFC_walkmove (float yaw, float dist) /* QVR (qcidiom9): the value core */
 {
 	edict_t	*ent;
-	float	yaw, dist;
 	vec3_t	move;
 	dfunction_t	*oldf;
 	int	oldself;
+	float	r;
 
 	ent = PROG_TO_EDICT(pr_global_struct->self);
-	yaw = G_FLOAT(OFS_PARM0);
-	dist = G_FLOAT(OFS_PARM1);
 
 	if ( !( (int)ent->v.flags & (FL_ONGROUND|FL_FLY|FL_SWIM) ) )
-	{
-		G_FLOAT(OFS_RETURN) = 0;
-		return;
-	}
+		return 0;
 
 	yaw = yaw * M_PI * 2 / 360;
 
@@ -1283,12 +1278,17 @@ static void PF_walkmove (void)
 	oldf = qcvm->xfunction;
 	oldself = pr_global_struct->self;
 
-	G_FLOAT(OFS_RETURN) = SV_movestep(ent, move, true);
+	r = SV_movestep(ent, move, true);
 
 
 // restore program state
 	qcvm->xfunction = oldf;
 	pr_global_struct->self = oldself;
+	return r;
+}
+static void PF_walkmove (void)
+{
+	G_FLOAT(OFS_RETURN) = PFC_walkmove (G_FLOAT(OFS_PARM0), G_FLOAT(OFS_PARM1));
 }
 
 /*
@@ -1298,14 +1298,14 @@ PF_droptofloor
 void() droptofloor
 ===============
 */
-static void PF_droptofloor (void)
+float PFC_droptofloor (void) /* QVR (qcidiom9): the value core */
 {
 	edict_t		*ent;
 	vec3_t		end;
 	trace_t		trace;
 
-	if (VR_DropToFloor ()) // QVR
-		return;
+	if (VR_DropToFloor ()) // QVR (its value left in OFS_RETURN)
+		return G_FLOAT(OFS_RETURN);
 
 	ent = PROG_TO_EDICT(pr_global_struct->self);
 
@@ -1315,7 +1315,7 @@ static void PF_droptofloor (void)
 	trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, false, ent);
 
 	if (trace.fraction == 1 || trace.allsolid)
-		G_FLOAT(OFS_RETURN) = 0;
+		return 0;
 	else
 	{
 		VectorCopy (trace.endpos, ent->v.origin);
@@ -1323,8 +1323,12 @@ static void PF_droptofloor (void)
 		ent->v.flags = (int)ent->v.flags | FL_ONGROUND;
 		if (trace.ent && !trace.ent->free) // QVR: never a NULL or freed ground (after vkQuake 96dae868)
 			ent->v.groundentity = EDICT_TO_PROG(trace.ent);
-		G_FLOAT(OFS_RETURN) = 1;
+		return 1;
 	}
+}
+static void PF_droptofloor (void)
+{
+	G_FLOAT(OFS_RETURN) = PFC_droptofloor ();
 }
 
 /*
@@ -1395,13 +1399,13 @@ static void PF_ceil (void)
 PF_checkbottom
 =============
 */
+float PFC_checkbottom (int ent) /* QVR (qcidiom9): the value core */
+{
+	return SV_CheckBottom ((edict_t *)((byte *)qcvm->edicts + ent));
+}
 static void PF_checkbottom (void)
 {
-	edict_t	*ent;
-
-	ent = G_EDICT(OFS_PARM0);
-
-	G_FLOAT(OFS_RETURN) = SV_CheckBottom (ent);
+	G_FLOAT(OFS_RETURN) = PFC_checkbottom (G_INT(OFS_PARM0));
 }
 
 /*
@@ -1537,6 +1541,10 @@ This was a major timewaster in progs, so it was converted to C
 ==============
 */
 void PF_changeyaw (void)
+{
+	PFC_changeyaw ();
+}
+void PFC_changeyaw (void) /* QVR (qcidiom9): the core (no parameters, no value: only the dispatch saved) */
 {
 	edict_t		*ent;
 	float		ideal, current, move, speed;
