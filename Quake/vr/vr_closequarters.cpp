@@ -17,6 +17,7 @@
 // Sideways untouched. Only his own momentum: on the ground, not sliding from an enemy's shove (QC .vr_eshove_speed) nor
 // within pushGrace of a hit's knockback (QC .vr_deathdoll_pushtime); a jump is off the ground.
 
+#include "vr_api_progs.h"
 #include "vr_closequarters.hpp"
 #include "q_types.h"
 #include <glm/vec2.hpp>
@@ -153,6 +154,7 @@ float brakeMomentum(edict_t* ent, const glm::vec3& toEnemy, const float gapM, co
     const float to = za::max(cap, along - rate * static_cast<float>(host_frametime));
     ent->v.velocity[0] += toEnemy.x * (to - along);
     ent->v.velocity[1] += toEnemy.y * (to - along);
+    VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
     return along - to;
 }
 

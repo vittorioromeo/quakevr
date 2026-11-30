@@ -6,10 +6,12 @@
 //
 // It is climbed as vrtutorial's ladder is (whose rungs are brushes): its rails and rungs are runtime brushes
 // (vr_brushes.cpp: the map's own kind of geometry), so a headset's hands take its rungs as ledges and the flat ladder
-// (vr_climb.cpp flatLadder) climbs it, on the same code as every rung ladder. The brushes are not seen (alpha 1/254: still
-// sent, so a client's own moves meet them); the ladder is drawn as the climbing poles are (gfx::drawTube, the poles' wood grain or brushed metal: their
-// look), from its entity: `vr_ladder`, SOLID_NOT, its box the ladder's (the toolgun aims at it, its permanent label over
-// it). Its settings are fields a save keeps (rope_length its length, rope_slack its width, rope_segments its rung
+// (vr_climb.cpp flatLadder) climbs it, on the same code as every rung ladder. The brushes are what is seen (laddertex):
+// drawn as the world, lit by their baked light, with id1's dark wood or grimy metal (texture() below), the world's relief
+// and parallax, the texture laid along each rail, rung and bracket. While the physgun moves it (and if its texture could
+// not be loaded), the brushes are hidden (alpha 1/254: still sent, so a client's own moves meet them) and it is drawn as
+// the climbing poles are (gfx::drawTube) where its entity is: `vr_ladder`, SOLID_NOT, its box the ladder's (the toolgun
+// aims at it, its permanent label over it). Its settings are fields a save keeps (rope_length its length, rope_slack its width, rope_segments its rung
 // spacing, rope_thickness its rails', rope_mass its rungs', rope_style 1 metal, rope_pinned 1 on a wall: its brackets);
 // its brushes are made from it the frame after (and again once it has stood still after the physgun moved it), each in
 // group `groupBase` + its entity's number (a save's brush lines keep it). Listen server only, as the runtime brushes.
@@ -19,6 +21,8 @@
 #include "q_defs.h"
 #include "progs.h"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
+
+struct texture_s; // (gl_model.h)
 
 namespace qvr::ladders
 {
@@ -43,6 +47,7 @@ struct Params
 [[nodiscard]] Params paramsOf(edict_t* e);
 // Its rungs, and brushes (two rails and its rungs).
 [[nodiscard]] int rungCount(const Params& p);
+[[nodiscard]] int brushesWanted(const Params& p); // its rails, rungs and (on a wall) its four brackets
 // Where a ladder goes for an aim meeting a surface at `point`, its normal `normal`: a wall (not a floor or a ceiling):
 // its back on the wall, facing out of it, its foot on the floor under the point (`wall` true); else standing at the point
 // facing `facingYaw`. The server's VM current.
@@ -68,6 +73,10 @@ void frame();
 void setGhost(const glm::vec3& foot, float yaw, const Params& p);
 // The scene's opaque pass (vr_text3d.cpp VR_DrawSceneOpaque).
 void drawOpaque();
+// The ladders' own textures (laddertex: id1's dark deep-grained wood and grimy rusted metal, from maps/start.bsp whatever
+// the map, with the world's normal map and parallax heights), by the name their brushes' faces give
+// (vr_brushes_model.cpp worldTexture, after the map's): null for another name, or if it could not be loaded.
+[[nodiscard]] ::texture_s* texture(const char* name);
 // The ladders drawn this frame whose foot is within `within` units of `at` (vr_toolgun_permanent_loadtest).
 [[nodiscard]] int drawnNear(const glm::vec3& at, float within);
 // vr_ladder_test.

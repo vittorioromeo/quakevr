@@ -12633,6 +12633,7 @@ flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_g
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD start autosaves needed
   the second restore pass, as in questopt5-17), the launches' new files moved to /data/local/tmp/q5_parked18/, the
   lock released. No proximity/power settings touched.
+## laddertex: toolgun ladders seen as world brushes, id1's dark wood and grimy metal (branch agent/laddertex, 2026-11-30)
 
 ## tutpanels: climbing always on; vrtutorial's pool, firing range and darkness buttons become world panels (branch agent/tutpanels, 2026-12-01)
 
@@ -12677,6 +12678,51 @@ or not. So basically either enabling it or disabling it and controlling also the
   qvr-kit/scratch/fb1127n/tutpanels_flat.png (the drop-down, the settings wall, then the three panels) and
   tutpanels_vr.png. Scenes: tutorial_swimpanel, tutorial_rangepanel, tutorial_torchpanel.
 - Maps recompiled (final): vrtutorial, vrtesthall, vrstart.
+His words (words_1201vr.md, start_2026-11-30_17-05-59): "The wooden ladder texture is a little bit too bright and lacks any
+relief or parallax mapping. I would prefer if it used one of the existing wooden textures." (e1m1_2026-11-30_17-07-13):
+"Same for the metal texture of the ladder. It looks a little bit too bright, too clean."
+
+- **What:** the ladder's own brushes (rails, rungs, and now a wall ladder's 4 brackets) are drawn as the world (alpha 1)
+  instead of the poles' procedural tubes: baked light, dynamic lights, the made normal map with heights (parallax, as
+  the ammo boxes': NORMALMAP_HEIGHTS always). Textures are id1's from maps/start.bsp (pak0), loaded whatever the map
+  (`ladders::texture`; the brushes' faces are named qvrladder_wood / qvrladder_metal and vr_brushes_model.cpp
+  worldTexture asks it after the map's): **wizwood1_3** (dark, deep grain) and **metal5_1** (rust, grime). The pole he
+  named could not be found in start or e1m1 (his start ladder stands against wbrick1_5; e1m1 has no wood texture):
+  wizwood1_3 is start's darkest wood. Each face's axes laid by `lay`: t along the piece (the grain), s round it,
+  2 texels a unit, each piece shifted. Metal rails are now 8-sided cylinders (same size); wooden ones stay square bars.
+- **Moves and fallbacks:** while the physgun moves a ladder its brushes are hidden (1/254) and the old tubes are drawn
+  where it is, until it has stood still 8 frames and is remade. No texture (no start.bsp with it): the old look.
+  A save's ladder from before (no brackets, or the map's texture) is remade; `brushesWanted` (2 + rungs + 4 on a wall)
+  replaces the 2 + rungs counts in vr_permanent.cpp.
+- **Tests:** ladder_test.sh flat_wood, flat_metal, vr_wood, vr_metal 5/0 each (new checks: drawn with the look's
+  texture, no tubes; the test ladder now has the toolgun's brackets), permanent 63/0. Review shots (flat; his e1m1
+  metal ladder with a wooden one beside it, and his start ladder's corner): qvr-kit/scratch/fb1127n/laddertex_e1m1_both.png,
+  laddertex_spots.png.
+- **Open:** his start ladder's corner is so dark the wood barely shows (lit like the world, as asked). Remote MP
+  clients still get no ladder (runtime brushes, as before).
+
+## vrconsole: the VR console inside the menus' central zone (branch agent/vrconsole, 2026-11-30)
+
+His note vrtesthall_2026-11-30_17-28-10: "The console positioning in the VR console screen is off. It's not in the boundaries of the central zone and it should be pushed there and it should take full advantage of that zone, but at the moment the positioning is wrong."
+
+- The central zone is the 320 x vr_menu_height block (rows spaced out) the menus sit in (canvasScale() in vr_menuui.cpp). New `VR_ConsoleZone` (vr_api_render.h, vr_menuui.cpp) gives it in canvas units while VR is on. Draw_GetCanvasTransform CANVAS_CONSOLE maps the console into it (centred as the menus are; the slide-down scaled to the zone); VID_RecalcConsoleSize takes the zone's width as its base (conwidth = zone width / scr_conscale, conheight in the zone's aspect) and runs each frame (SCR_SetUpToDrawConsole) since the menu scale may change. The text is the size of the menus'. Flat play is unchanged.
+- Height: new archived cvar con_height_vr (default 1: the whole zone); Con_HeightFraction and the bottom-edge drag use it in the headset, con_height on the flat screen; Reset in the console's bar resets both.
+- Test: vr_console_zone_test (Debug > Tests, scene vrconsole) opens the console, waits for it to settle, checks its rectangle lies inside the zone, spans its width and (full height) its height, text at least 45% of the menus' size: 7/0. On the mock (960x540 canvas) the zone is 270 x 540 at (345,0) and the console 345.2,-0.2 .. 615.2,539.8: 40 columns. con_view test 31/0 (its height checks use the headset's cvar now), vr_keyboard_test 54/0 (its Time-button step waits for the console to slide to the zone's full height).
+- Screenshots: scratch/vrcon_before.png (console over the top half, full width), scratch/vrcon_after.png (in the central column, full height). Decision: the zone is narrow (40 columns at the menu's text size); the Font buttons still shrink the text (conwidth minimum 320).
+## vrsmall: four small VR tweaks (agent/vrsmall)
+His words (2026-11-30 VR session): keyboard "by default let's make it like half the size, otherwise it's way too big" (vrstart 16:38/16:39);
+toolgun "I just had to close the toolgun menu to make it work. So maybe leave it as it is or make it more obvious that the menu has to
+be closed" (vrstart 17:00); nail pistol ammo switch "horizontal position is good but vertically needs to go a little bit up so it
+stands clear of the trigger and the trigger guard" (vrtesthall 17:41); headbutt "should always make a swish sound whether it hits a
+target or not" (vrtutorial 16:45).
+- Keyboard: `vr_keyboard_size` default 0.8 -> 0.4 (still resizable by the drag; the clamps allow it).
+- Toolgun: the hint, not placement with the menu open (key_dest is the menu's then; the trigger path is gated on it everywhere): the
+  gun's screen reads "CLOSE MENU TO PLACE" while the panel is open with the Spawn tool and a tile chosen. Checked in
+  vr_toolgun_tworope_test (17/0).
+- Nail pistol button: weapons.txt slot 36 `wpnbtn_av` z 2.3 -> 2.9 (x, y same); the press zone follows the anchor. Chosen by
+  arithmetic, not by eye (0.6 unit ~ 1.1 cm; the bore is at z 3.76): he may want to nudge it.
+- Headbutt: knight/sword1.wav (the flat shove's swish) plays when the lunge begins (PlayerVRMeleeHeadbutt), hit or miss. Test aid:
+  `vr_debug_headvel` (Debug > Headbutt Lunge) forces the head's velocity forward; `Misc/quakevr/vrsmall_test.sh` checks all four.
 ## tutmap: vrtutorial polish: the curved hall's walls, door frames, the pool room, the keycard crate and signs, the settings room's right wall, a bayonet table (branch agent/tutmap, 2026-11-30)
 
 His words (VR session 2026-11-30, notes vrtutorial_16-42-31, 16-48-02, 16-47-36, 16-49-00, 16-49-33, 16-44-22, 16-53-40):
@@ -12728,3 +12774,29 @@ shotgun, a nailgun, two normal bayonets, two daggers, and explain how to attach 
   progs/vr_crate1.mdl, health 52.5, max 52.5.
 - Review screenshots (flat): qvr-kit/scratch/fb1127n/tutmap_review_flat.png (the hall twice, a door frame from room 2a
   and in its doorway, room 4b, the keycard door and signs, the bare south wall, the bayonet table).
+
+## questopt5-19: findradiusmoving through the listed movers; Box3D sync's kind check; the Quest's tick cap 2 (branch agent/questopt5-19, 2026-11-30)
+
+- findradiusmoving (agstruck's looks, VR_AGS_Projectiles) reads only the listed possible movers (vr_findradius.cpp
+  MayMove, ~28 edicts on ad_sepulcher all woken) instead of the area grid's candidates. Exact by construction: .velocity
+  is a new field watch of the edict index (QuakeC's stores list the edict; .flags and think-field stores list it if it
+  is a mover); the engine's velocity stores that can make one not 0 call VR_FindRadius_MayMove (sv_phys.c gravity and
+  slide, Box3D props/collisions, throws, ropes, portals, climbing, the tools; 38 sites); taken/cleared/linked edicts are
+  listed too. New command `vr_findradius_movercheck 1`: every search compared with the walk (0 differences). PC:
+  findradius 0.069 -> 0.014 ms a frame. `sv_perf_off 16384`: the grid's way.
+- Box3D sync's kind check reads .vr_rigid only where it decides and prefetches the next visit's fields
+  (`sv_perf_off 32768`: as before). PC: no change measurable; Quest: in the A/B below with the findradius change.
+- agpose: not changed (once a prop a frame: nothing to cache; an exact unchanged-inputs skip needs the whole port's read
+  and write sets and the props' relinks). Left in QUEST_OPTIMISATIONS.md.
+- His decision 2026-12-01: `host_fixedtick_max` defaults to 2 on the Quest (host.c, __ANDROID__), 8 on the PC.
+  Headset, ad_sepulcher all woken: busy -2.5 ms, p90 -5 to -9 ms, but the game at x0.77 real speed (worst block x0.62)
+  against x0.92 at 8: a visible slow motion in this worst case. Ledger: QUEST_OPTIMISATIONS.md (questopt5-19).
+- Save restore fixed (scratch/q5/q5_saves.py): `restore` read the last verify's diff.txt; run before a verify (the post
+  scripts did) it put back a stale list, so the launches' AD start autosaves needed a second pass. Now `restore` stops
+  the app (waits for its process to go), works out the differences itself, puts them back and verifies: this session's
+  one pass put back ad~start.sav and ad~start@2.sav and ended 461/461 md5-equal.
+- Tests: state hash ad_sepulcher all woken equal with sv_perf_off 0 / 16384 / 32768 / 49152 (c5d28f66441816cc before
+  the merge, 09c1585f65ce98f0 after); agrunt targeted 27/28 (agrunt_39 "tughand index curled" fails on origin/next
+  607f9a323 too: not this branch's); toolgun_physgun_ragdoll PASS.
+- Headset: beta6 reinstalled (install -r), his 461 saves/configs md5-equal, the launches' new files in
+  /data/local/tmp/q5_parked19/, lock released. No proximity/power settings touched.

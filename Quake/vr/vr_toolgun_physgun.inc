@@ -85,6 +85,7 @@ void dragEnd(bool freeze)
         e->v.velocity[0] = v.x;
         e->v.velocity[1] = v.y;
         e->v.velocity[2] = v.z;
+        VR_FindRadius_MayMove(e); // (findradiusmoving's movers)
         if(d.prop)
         {
             box3d::setPinned(d.num, false);
