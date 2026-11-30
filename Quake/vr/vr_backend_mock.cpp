@@ -4,6 +4,7 @@
 // its own textures (the left eye is mirrored to the window), so the VR code paths -- including
 // stereo rendering -- can run and be tested without a headset.
 
+#include <stdlib.h>
 #include "vr_angvel.hpp"
 #include "vr_backend.hpp"
 #include "vr_tracy.h"
@@ -16,7 +17,23 @@
 #include "vr_gearlights.hpp"
 #include "vr_cvars.hpp"
 #include "vr_disarmhull.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr_modelmetadata.hpp"
+#include "vr_pouchitems.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_gfx.hpp"
 #include "vr_hands.hpp"

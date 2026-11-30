@@ -2,6 +2,11 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "render.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
 #include "vr_view.hpp"
 
 namespace qvr::render

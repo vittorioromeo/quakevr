@@ -13,10 +13,17 @@
 // - the hinges' bend from the posed bones (the knee's shin behind it: below 0);
 // - a coarse self-intersection count near the joint swept (an edge through a triangle not its own, more than at rest).
 
+#include <stdint.h>
 #include "vr_testkit.hpp"
 #include "vr_rig2.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "modelgen.h"
+#include "gl_model.h"
 #include "vr_rigpose.hpp"
 #include "vr_geom.hpp"
 

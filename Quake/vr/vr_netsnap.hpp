@@ -31,7 +31,9 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "server.h"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"

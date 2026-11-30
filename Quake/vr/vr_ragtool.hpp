@@ -10,7 +10,7 @@
 // physgun's hold as a hand). The camera orbits the subject (the mouse turns it, the wheel zooms); the VR menu's Ragdoll
 // Tool page (Tab) is its panel. Off (no flag, no vr_ragtool), nothing here runs and the game is as it was.
 #pragma once
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
 
 namespace qvr::ragtool
 {

@@ -6,6 +6,9 @@
 // kept in standard-Quake mode: the mission-pack HUDs and weapon encodings do not apply
 // to the VR progs, which use their own weapon IDs.
 
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
 #include "vr_ambient.hpp"
 #include "vr_anchor.hpp"
 #include "vr_ao.hpp"
@@ -15,7 +18,24 @@
 #include "vr_cvars.hpp"
 #include "vr_detail.hpp"
 #include "vr_emissive.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "screen.h"
+#include "client.h"
+#include "keys.h"
+#include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/String/StringView.hpp"
+#include "vr_engine_console.hpp"
+#include "vr_alloccount.h"
 #include "vr_files.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_gfx.hpp"

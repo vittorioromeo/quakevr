@@ -3,7 +3,11 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <stdint.h>
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"

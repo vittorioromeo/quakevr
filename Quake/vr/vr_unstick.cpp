@@ -1,6 +1,20 @@
 // vr_unstick.cpp -- see vr_unstick.hpp.
 
 #include "vr_unstick.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "world.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "vr_engine_server.hpp"
 #include "vr_api.h"
 #include "vr_cvars.hpp"
 #include "vr_progs.hpp"

@@ -20,7 +20,14 @@
 #include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
+#include "Zancle/Math/Round.hpp"
+#include "vr_hands.hpp"
 #include "vr_seat.hpp"
 #include "vr_fgfx.hpp"
 #include "vr_flashlight.hpp"

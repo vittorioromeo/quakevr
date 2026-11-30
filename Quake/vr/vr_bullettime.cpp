@@ -1,10 +1,26 @@
 // vr_bullettime.cpp -- see vr_bullettime.hpp.
 
 #include "vr_bullettime.hpp"
+#include <stdlib.h>
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "screen.h"
+#include "q_sound.h"
+#include "client.h"
+#include "keys.h"
+#include "host.h"
+#include "vr_backend.hpp"
+#include "vr_tunables_api.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_touch.hpp"
 #include "vr_gadget.hpp"

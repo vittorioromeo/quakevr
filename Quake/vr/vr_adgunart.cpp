@@ -9,6 +9,16 @@
 // light kept), decals painted where its sides face (each texel's place on the model found through its triangle), the
 // add-ons' surfaces painted as they are laid out.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "modelgen.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "vr_alloccount.h"
 #include "vr_mdlbuild.hpp"
 #include "vr_bytes.hpp"
 #include "vr_adguns.hpp"

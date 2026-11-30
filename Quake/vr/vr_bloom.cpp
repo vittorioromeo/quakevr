@@ -2,7 +2,12 @@
 
 #include "vr_bloom.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_gl.h"
+#include "console.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_profile.hpp"

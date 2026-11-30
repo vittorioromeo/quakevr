@@ -10,6 +10,15 @@
 // ramp in, bursts and lulls, fatigue, a flinch when hit, its health) and a guard that eases it off as the hold lags make
 // two grunts never move alike and the hold never break from its struggle alone.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "console.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_modelmetadata.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_ragactive.hpp"
 
 #include "vr_b3glm.hpp"

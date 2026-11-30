@@ -44,6 +44,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define	WADFILENAME "gfx.wad" //johnfitz -- filename is now hard-coded for honesty
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
 	int			width, height;
@@ -80,5 +84,8 @@ void	*W_GetLumpNum (int num);
 
 void SwapPic (qpic_t *pic);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_WAD_H */
 

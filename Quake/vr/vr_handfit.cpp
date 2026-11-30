@@ -1,6 +1,7 @@
 // vr_handfit.cpp -- the hand fits' shared core: the shape query and the solver (vr_handfit.hpp).
 
 #include "vr_handfit.hpp"
+#include <glm/glm.hpp>
 
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Fmax.hpp"

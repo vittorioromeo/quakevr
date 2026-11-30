@@ -1,3 +1,5 @@
+#include <stddef.h>
+#include <stdint.h>
 #include "vr_alloccount.h"
 // vr_edictindex.cpp -- the server's edicts indexed by classname and by the bits of a few flag fields, kept exact as
 // they change, so that find() on .classname and findflags() on those fields step straight to the next match instead of
@@ -21,7 +23,15 @@
 // (PERF_DECISIONS.md 9).
 
 #include "vr_edictindex.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progdefs.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "Zancle/Base/PtrDiffT.hpp"
+#include "vr_engine_server.hpp"
 #include "vr_findradius.hpp"
 #include "vr_mem.hpp"
 

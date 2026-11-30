@@ -5,9 +5,13 @@
 // is namespace animsmooth::detail: its types and variables here (each variable one object: inline), its functions
 // declared here and defined in the file that owns them.
 
+#include <stdint.h>
 #include "vr_animsmooth.hpp"
 #include "vr_hitreact.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "render.h"
+#include "gl_model.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_mem.hpp"
 #include "vr_ragdoll.hpp"

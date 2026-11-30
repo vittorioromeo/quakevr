@@ -10,6 +10,14 @@
 // names. The constants are made on the CPU: FsrEasuCon's and FsrRcasCon's formulas here, NIS_Config.h's
 // NVScalerUpdateConfig and coefficient tables as they are.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "cvar.h"
+#include "q_gl.h"
+#include "console.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "host.h"
 #include "vr_glutil.hpp"
 #include "vr_upscale.hpp"
 #include "vr_backend.hpp"

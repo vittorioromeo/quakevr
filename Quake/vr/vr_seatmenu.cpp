@@ -21,6 +21,7 @@
 //
 // vr_seat_menu_test (Misc/quakevr/seat_menu_test.sh: coop and deathmatch) and vr_seat_opts_test (vr_seatopts_test.cpp)
 // check it; verdicts "seat_menu_test: N passed, M failed", "seat_opts_test: ...".
+#include <stdio.h>
 #include "vr_seat.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
@@ -33,7 +34,28 @@
 
 #include "vr_bindpanel.hpp"
 #include "vr_bindsetup.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "net.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "vid.h"
+#include "screen.h"
+#include "draw.h"
+#include "client.h"
+#include "keys.h"
+#include "input.h"
+#include "menu.h"
+#include "glquake.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_gadget.hpp"
 #include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_flatholster.hpp"
 #include "vr_flatplay.hpp"

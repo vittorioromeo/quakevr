@@ -2,7 +2,11 @@
 <base-rev> and as it is now (Release flags of compile_commands.json, no debug info, /Brepro, the copies' folder mapped to
 one name so __FILE__ matches) and the two objects must be byte-identical. A missing header that only changes an #ifdef
 (a feature macro no longer defined) shows up here, where the build would still pass. Default files: the C/C++ files
-changed since <base-rev>. Prints the differing files, then "obj_compare: N identical, D differ, F failed"."""
+changed since <base-rev>. Prints the differing files, then "obj_compare: N identical, D differ, F failed".
+--old-tree: the old side compiles against <base-rev>'s headers too (Quake/ and the Windows include folders exported to
+scratch/obj_compare/tree_<rev>/ once), for a change that also moved what headers include (includes-3: a file that got
+the engine through a header). --align-lines: the new side gets a `#line` before the part both versions share (the
+file's body after its include lines), so __LINE__ in asserts and messages compares equal (includes-3)."""
 import concurrent.futures
 import json
 import os
@@ -11,8 +15,31 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-base = sys.argv[1]
-files = sys.argv[2:]
+opts = {a for a in sys.argv[1:] if a.startswith("--")}
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+base = args[0]
+files = args[1:]
+old_tree = None
+if "--old-tree" in opts:
+    old_tree = os.path.join(TREE, "scratch", "obj_compare", "tree_" + base.replace("/", "_"))
+    if not os.path.isdir(os.path.join(old_tree, "Quake")):
+        os.makedirs(old_tree, exist_ok=True)
+        paths = ["Quake", "Windows/VisualStudio", "Windows/SDL2/include", "Windows/codecs/include",
+                 "Windows/curl/include"]
+        tar = subprocess.run(["git", "-C", TREE, "archive", "--format=tar", base] + paths, capture_output=True, check=True).stdout
+        subprocess.run(["tar", "-x", "-C", old_tree.replace("\\", "/")], input=tar, check=True)
+
+
+def align(old, new):
+    """new with a #line before the lines it shares with old at the end, numbered as in old."""
+    o = old.split(b"\n")
+    n = new.split(b"\n")
+    k = 0
+    while k < min(len(o), len(n)) and o[-1 - k] == n[-1 - k]:
+        k += 1
+    if k == 0 or k == len(n):
+        return new
+    return b"\n".join(n[:len(n) - k] + [b"#line %d" % (len(o) - k + 1)] + n[len(n) - k:])
 if not files:
     out = subprocess.run(["git", "-C", TREE, "diff", "--name-only", base, "--", "*.c", "*.cpp"], capture_output=True,
                          text=True, check=True).stdout
@@ -28,28 +55,41 @@ def build(rel):
         return rel, "skip"
     name = os.path.basename(rel)
     objs = []
+    olddata = None
     for side in ("old", "new"):
-        d = os.path.join(work, side, os.path.dirname(rel))
+        # both sides compile from the same path (the anonymous namespaces' mangled names hash it; __FILE__)
+        d = os.path.join(work, "src", os.path.dirname(rel))
+        od = os.path.join(work, side, os.path.dirname(rel))
+        os.makedirs(od, exist_ok=True)
         os.makedirs(d, exist_ok=True)
         if side == "old":
             r = subprocess.run(["git", "-C", TREE, "show", "%s:%s" % (base, rel)], capture_output=True, check=False)
             if r.returncode != 0:
                 return rel, "new file"
             data = r.stdout
+            olddata = data
         else:
             with open(os.path.join(TREE, rel), "rb") as fh:
                 data = fh.read()
+            if "--align-lines" in opts:
+                data = align(olddata, data)
         src = os.path.join(d, name)
         with open(src, "wb") as fh:
             fh.write(data)
-        obj = src + ".obj"
+        obj = os.path.join(od, name + ".obj")
         # the file's own folder first (its quoted includes), then the usual include paths
+        root = old_tree if (side == "old" and old_tree) else TREE
         argv = [a for a in e["arguments"][:-1] if a not in ("/Zi", "/Z7", "/ZI") and not a.startswith("/Fd")]
-        argv += ["/I" + os.path.dirname(os.path.join(TREE, rel)), "/Brepro", "/clang:-ffile-prefix-map=%s=SRC" % d.replace("\\", "/"),
-                 "/clang:-ffile-prefix-map=%s=SRC" % d, "/Fo" + obj, src]
-        r = subprocess.run(argv, cwd=e["directory"], capture_output=True, text=True, check=False)
+        if root != TREE:
+            argv = [a.replace(TREE, root).replace(TREE.replace("\\", "/"), root.replace("\\", "/")) for a in argv]
+        argv += ["/I" + os.path.dirname(os.path.join(root, rel)), "/Brepro", "/clang:-ffile-prefix-map=%s=SRC" % d.replace("\\", "/"),
+                 "/clang:-ffile-prefix-map=%s=SRC" % d, "/clang:-ffile-prefix-map=%s=ROOT" % root,
+                 "/clang:-ffile-prefix-map=%s=ROOT" % root.replace("\\", "/"), "/Fo" + obj, src]
+        cwd = e["directory"] if root == TREE else os.path.join(root, os.path.relpath(e["directory"], TREE))
+        r = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, check=False)
         if r.returncode != 0:
-            return rel, "failed (%s): %s" % (side, (r.stdout + r.stderr).strip().splitlines()[-1][:160])
+            errs = [l for l in (r.stdout + r.stderr).splitlines() if "error" in l] or (r.stdout + r.stderr).strip().splitlines()[-1:]
+            return rel, "failed (%s): %s" % (side, errs[0][:220])
         objs.append(obj)
     with open(objs[0], "rb") as a, open(objs[1], "rb") as b:
         return rel, "same" if a.read() == b.read() else "DIFFER"

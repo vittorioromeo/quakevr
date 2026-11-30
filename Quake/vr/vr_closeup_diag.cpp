@@ -11,7 +11,19 @@
 // same count on the PC and on the Quest, whatever the GL (GLES has no sample-counting query).
 
 #include "vr_closeup.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "glquake.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_hands.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_progs.hpp"

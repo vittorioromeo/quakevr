@@ -1,9 +1,24 @@
 // vr_rangerhead.cpp -- the body's head made of the Quake ranger's: see vr_rangerhead.hpp.
 
 #include "vr_rangerhead.hpp"
+#include <stdint.h>
 #include "vr_geom.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "vr_engine_render.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"

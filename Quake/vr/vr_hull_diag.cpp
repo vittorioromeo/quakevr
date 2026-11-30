@@ -2,6 +2,20 @@
 // _walktest, _probe, _leafdebug, _approach, _hittest and vr_mhull_walktest.
 // Split from vr_hull.cpp (a pure move); what they share is in vr_hull_internal.hpp.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "bspfile.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "world.h"
+#include "vr_engine_server.hpp"
+#include "vr_hull.hpp"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
 #include "vr_hull_internal.hpp"

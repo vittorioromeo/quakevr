@@ -1,6 +1,15 @@
 // vr_grip.cpp -- see vr_grip.hpp.
 
 #include "vr_grip.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "host.h"
 #include "vr_seat.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_cvars.hpp"

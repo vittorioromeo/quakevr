@@ -1,3 +1,4 @@
+#include <math.h>
 #include "vr_alloccount.h"
 // vr_modelload.cpp -- what Quake VR adds to loading models (gl_model.c calls these): the light's directions beside a
 // relit map (.lux, deluxemaps; and their texture's texels, r_brush.c), the parts of their textures the item boxes' faces show (parallax mapping), full-colour
@@ -5,7 +6,21 @@
 // Engine-style code, kept out of gl_model.c (docs/vr-port/IRONWAIL_DIFF.md).
 
 #include "vr_modelmetadata.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "bspfile.h"
+#include "zone.h"
+#include "mathlib.h"
+#include "console.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr_engine_render.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
 #include "Zancle/Base/Memcmp.hpp"

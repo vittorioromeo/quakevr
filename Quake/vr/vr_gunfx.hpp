@@ -24,6 +24,10 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "render.h"
+#include "gl_model.h"
 #include "vr_view.hpp"
 
 struct qmodel_s;

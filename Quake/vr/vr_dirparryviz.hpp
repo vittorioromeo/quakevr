@@ -14,7 +14,9 @@
 // - Debug only: nothing here changes the game; nothing is kept or drawn while off.
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "render.h"
 
 #include <glm/vec3.hpp>
 

@@ -22,7 +22,22 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
 #include "arch_def.h"
-#include "quakedef.h"
+#include "q_version.h"
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "platform.h"
+#include "console.h"
+#include "gl_model.h"
+#include "vr/vr_textedit.h"
+#include "input.h"
+#include "host.h"
+#include "filelist.h"
+#include "vr/vr_alloccount.h"
 #include "steam.h"
 #include "vr/vr_api.h"
 

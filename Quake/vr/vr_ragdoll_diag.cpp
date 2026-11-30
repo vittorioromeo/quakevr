@@ -2,6 +2,17 @@
 // vr_ragdoll_info (a rig). Split from vr_ragdoll.cpp (a pure move); registered in vr_box3d_diag.cpp; what they share is in
 // vr_ragdoll_internal.hpp.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_geom.hpp"
 #include "vr_ragdoll_internal.hpp"

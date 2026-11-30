@@ -2,7 +2,9 @@
 
 #include "vr_strings.hpp"
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "Zancle/String/StringView.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"

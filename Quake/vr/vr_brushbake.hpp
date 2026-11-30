@@ -16,7 +16,7 @@
 
 #include "vr_brushlight.hpp"
 #include "vr_brushes.hpp"
-#include "vr_engine.hpp"
+#include "Zancle/Base/SizeT.hpp"
 
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"

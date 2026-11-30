@@ -2,6 +2,20 @@
 // port of relight_maps.py's glow_lights): the faces by texture, the things they make up, fixtures and liquids' spots,
 // the glowing textures' images measured, and the lights written out.
 
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "gl_texmgr.h"
+#include "Zancle/Algorithm/StableSort.hpp"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Pow.hpp"
+#include "Zancle/String/StringView.hpp"
+#include "vr_engine_render.hpp"
+#include "vr_strings.hpp"
 #include "vr_relight_internal.hpp"
 #include "vr_cvars.hpp"
 #include "Zancle/Base/Memcpy.hpp"

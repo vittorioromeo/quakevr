@@ -1,6 +1,25 @@
 // vr_agarms.cpp -- armed humanoids' arms posed and skinned (vr_agarms.hpp; archive/ROUND22.md, "Armed humanoids' arms: posed
 // and skinned").
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_alloccount.h"
+#include "vr_backend.hpp"
+#include "vr_ragdoll.hpp"
+#include "vr_rigpose.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_agarms.hpp"
 #include "vr_client.hpp"

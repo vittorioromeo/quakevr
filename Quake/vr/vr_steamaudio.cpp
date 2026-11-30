@@ -1,7 +1,9 @@
 // vr_steamaudio.cpp -- Steam Audio loaded at run time; see vr_steamaudio.hpp.
 
 #include "vr_steamaudio.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "console.h"
+#include "SDL_loadso.h"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>

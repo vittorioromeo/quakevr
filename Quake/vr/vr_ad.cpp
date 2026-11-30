@@ -13,11 +13,24 @@
 //   intermission and the level exit (decision 1; QC vr_ad_bridge.qc adapts AD's keys and flags on them);
 // - a map key no field of Quake VR's has goes to AD's field of that name, ad_<key> (pr_edict.c ED_ParseEdict).
 
+#include <stdint.h>
+#include <string.h>
 #include "vr_strings.hpp"
 #include "vr_ad.hpp"
 #include "vr_adweapons.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "vr_engine_server.hpp"
 #include "vr_protocol.hpp"
 #include "vr_progs.hpp"
 #include "vr_rules.hpp"

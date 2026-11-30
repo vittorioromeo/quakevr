@@ -8,7 +8,9 @@
 // The QC asks through monstergroup and monstergroupget (its MGP_* numbers are Param's: QC builtins.qc). vr_mgroup_list
 // prints every classname's group and the map's monsters' (Debug > Combat).
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "cvar.h"
+#include "progs.h"
 
 #include "Zancle/Vocabulary/Span.hpp"
 

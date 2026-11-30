@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "cvar.h"
 #include "vr_rigpose.hpp"
 
 #include "Zancle/String/String.hpp"

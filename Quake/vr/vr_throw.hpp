@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
 #include "vr_backend.hpp"
 
 namespace qvr::throwing

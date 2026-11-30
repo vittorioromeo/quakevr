@@ -1,5 +1,21 @@
 // vr_adtank.cpp -- see vr_adtank.hpp.
 
+#include <glm/glm.hpp>
+#include <math.h>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "sys.h"
+#include "common.h"
+#include "bspfile.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
+#include "vr_hands.hpp"
 #include "vr_random.hpp"
 #include "vr_adtank.hpp"
 

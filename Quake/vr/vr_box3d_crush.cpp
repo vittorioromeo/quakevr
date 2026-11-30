@@ -1,3 +1,12 @@
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "console.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/Array.hpp"
+#include "vr_progs.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_alloccount.h"
 // vr_box3d_crush.cpp -- ragdolls crushed by doors, lifts, trains and crushers (vr_ragdoll_crush; QC vr_crush.qc;
 // ROUND26.md, "doorcrush"; the author, 2026-11-29: "dismembered where the door hits them if supported, or fully gibbed

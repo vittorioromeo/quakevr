@@ -3,6 +3,7 @@
 // numbers; the drawing is camera-facing quads of 1.5 x scale units, turned by their angle about
 // the view direction, as the old geometry shader built them.
 
+#include <math.h>
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
@@ -11,7 +12,25 @@
 #include "vr_particles.hpp"
 #include "vr_tracy.h"
 #include "vr_units.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "bspfile.h"
+#include "zone.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Concurrency/Atomic.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "vr_engine_render.hpp"
 #include "vr_cvars.hpp"
 #include "vr_gfx.hpp"
 #include "vr_hue.hpp"

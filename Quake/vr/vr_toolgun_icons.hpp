@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
 #include "vr_gfx.hpp"
 
 #include "Zancle/Container/Vector.hpp"

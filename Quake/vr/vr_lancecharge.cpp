@@ -1,13 +1,24 @@
 // vr_lancecharge.cpp -- Dwell's Crystal Lance's charged shot as drawn and heard (vr_lancecharge.hpp).
 
 #include "vr_lancecharge.hpp"
+#include <stdlib.h>
 
 #include "vr_anchor.hpp"
 #include "vr_axestick.hpp"
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "vr_emissive.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "bspfile.h"
+#include "console.h"
+#include "q_sound.h"
+#include "client.h"
+#include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "vr_view.hpp"
 #include "vr_geom.hpp"
 #include "vr_gunfx.hpp"
 #include "vr_mem.hpp"

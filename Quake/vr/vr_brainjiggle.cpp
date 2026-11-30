@@ -1,6 +1,13 @@
 // vr_brainjiggle.cpp -- see vr_brainjiggle.hpp.
 
 #include "vr_brainjiggle.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
 #include "vr_tunables.hpp"
 #include "vr_mem.hpp"
 #include "vr_units.hpp"

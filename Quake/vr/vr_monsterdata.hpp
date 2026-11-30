@@ -7,7 +7,8 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "cvar.h"
 
 #include "Zancle/Vocabulary/Span.hpp"
 

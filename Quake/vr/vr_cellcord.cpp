@@ -1,6 +1,16 @@
 // vr_cellcord.cpp -- see vr_cellcord.hpp.
 
 #include "vr_cellcord.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "host.h"
+#include "vr_hands.hpp"
 
 #include "vr_backend.hpp"
 #include "vr_coil.hpp"

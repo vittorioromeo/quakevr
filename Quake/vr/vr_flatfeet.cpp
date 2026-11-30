@@ -8,10 +8,21 @@
 // your own body's lowest foot vertex (the posed mesh, skinned as drawn) and each other player's body's sole (its ankle
 // less the ankle's height over the sole, as posed), each against a trace down under it.
 #include "vr_flatfeet.hpp"
+#include <stddef.h>
 
 #include "vr_api.h"
 #include "vr_avatar.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "world.h"
+#include "input.h"
+#include "Zancle/Container/Vector.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_seat.hpp"
 #include "vr_testkit.hpp"

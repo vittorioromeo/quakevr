@@ -4,7 +4,9 @@
 // namespace) are namespace agarmor::detail; buildShell and shellFor are defined in vr_agarmor.cpp, check_f (the
 // vr_agarmor_check command) in vr_agarmor_check.cpp.
 #include "vr_agarmor.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "gl_model.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_rig2.hpp"
 
 #include "Zancle/Container/Vector.hpp"

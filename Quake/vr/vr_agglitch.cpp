@@ -6,7 +6,15 @@
 #include "vr_rig2.hpp"
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_files.hpp"
 #include "vr_tonemap.hpp"
 

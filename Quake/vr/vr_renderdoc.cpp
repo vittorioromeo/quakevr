@@ -10,8 +10,18 @@
 // the capture waits for the next one. vr_renderdoc_status counts the presents against the game's frames.
 
 #include "vr_renderdoc.hpp"
+#include <stdlib.h>
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "screen.h"
+#include "keys.h"
+#include "menu.h"
+#include "host.h"
 #include "vr_menu.hpp"
 #include "vr_api.h"
 

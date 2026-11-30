@@ -1,5 +1,21 @@
 // vr_limbmodel.cpp -- see vr_limbmodel.hpp.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "Zancle/Base/Macros.hpp"
+#include "vr_alloccount.h"
+#include "vr_modelmetadata.hpp"
 #include "vr_mdlbuild.hpp"
 #include "vr_geom.hpp"
 #include "vr_edictindex.hpp"

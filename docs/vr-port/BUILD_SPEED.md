@@ -797,3 +797,36 @@ SDL_opengl.h to the GL files; vr_engine.hpp (glm 84 ms + quakedef.h); the game h
   windows.h 12.9, game_globals.h 9.1, vr_cvars.hpp 8.0, SDL.h 7.7, q_stdinc.h 7.5.
 - Next (includes-3): vr_engine.hpp (glm + all of quakedef.h in each of the 582 VR files without PCH): the engine headers
   need their own `extern "C"` before a VR file can include them directly; then the game headers after vmimage.
+
+**includes-3** (engine headers with their own `extern "C"`, VR files without vr_engine.hpp, the 12 skipped engine files):
+- `extern_c.py`: the 45 quakedef.h headers carry `#ifdef __cplusplus extern "C" {` after their leading #includes (zone.h's
+  partial one widened), so C++ includes them directly; declarations keep the C linkage vr_engine.hpp gave them.
+- vr_engine.hpp's own declarations are split by subsystem: `vr_engine_{render,draw,console,server,sound,zone}.hpp`, each
+  including only the engine headers its types need. vr_engine.hpp is now an umbrella (glm, quakedef.h, the six parts)
+  used only by vr_pch.hpp (his path's PCH). glm's `countof` is parenthesised (the engine's `countof` macro broke it
+  when glm came after an engine header), so include order no longer matters.
+- `replace_vr_engine.py`: each of the 468 VR files that included vr_engine.hpp includes what it uses instead
+  (clang-include-cleaner's insertions: `<glm/glm.hpp>` and `<glm/gtc/quaternion.hpp>` only where used, engine headers
+  in quakedef.h's order, the vr_engine_* parts, C library headers as `<x.h>`, never the SDK's). `--transitive` (the
+  tool run with vr_engine.hpp forced in) does the 342 files that got the engine through a header. .cpp files with .inc
+  pieces were analysed with the pieces inlined (scratch-only helper). vr_api.h / vr_api_render.h use one include list
+  for C and C++.
+- The 12 engine files with other-OS branches (host.c, host_cmd.c, gl_vidsdl.c, in_sdl.c, keys.c, main_sdl.c, net_dgrm.c,
+  snd_mp3.c, pl_linux.c, net_bsd.c, net_udp.c, sys_sdl_unix.c) dropped quakedef.h: the Windows tool's insertions united
+  with a token index of quakedef.h's headers that sees every branch; the Android build (OpenXR on: unix files, Android
+  branches) checks them. Only quakedef.c (the engine PCH) and vr_engine.hpp still include quakedef.h.
+- `obj_compare.py --old-tree --align-lines`: the old side compiles against the base revision's headers (exported to
+  scratch once), the new side gets a `#line` so __LINE__ matches, both from one path (anonymous namespaces' mangled
+  names hash it). Two samples, 199 files: 189 byte-identical; the rest: comdat order of glm instantiations (same code),
+  a missing `/FAILIFMISMATCH` stdio directive (no `<stdio.h>`), host.c's `__TIME__`; vr_crash.cpp and two OpenXR files
+  could not build their old side (qvr_buildver.h is generated; the export has no OpenXR headers).
+- Result: the cost moved, it did not shrink. Frontend /Zs of 30 VR files, best of 3: 315 -> 312 ms a file (1%). Profiled
+  rebuild without PCH: 1014 -> 1053 CPU-s (load 63 -> 73%: noise), vr_engine.hpp 147 s (x508) gone, quakedef.h 98 -> 19 s
+  (x607 -> x95: game groups and quakedef.c), but glm.hpp 84 s (x434), q_gl.h 22 s (x614), gl_model.h 18 s (x614),
+  progs.h 12 s (x609). His path (PCH): 906 CPU-s at load 73% (777 at 55% before): unchanged, the PCH serves every file.
+  Why: nearly every VR file includes vr_backend.hpp / vr_seat.hpp / vr_cvars.hpp / vr_main.hpp, which include glm,
+  gl_model.h, progs.h, client.h, glquake.h, so the engine and glm still reach ~610 TUs; the VR files' own code is most
+  of their 300 ms (vr_gunsfx.cpp: 308 ms, its headers ~90).
+- Next: the widely included VR headers (vr_backend.hpp, vr_seat.hpp, vr_cvars.hpp, vr_main.hpp, vr_mem.hpp): forward
+  declarations and opaque types instead of engine headers and glm in their interfaces, then re-run replace_vr_engine's
+  `--transitive` pass; glm (87 ms alone) out of headers that only pass vectors; then the game headers (vmimage shipped).

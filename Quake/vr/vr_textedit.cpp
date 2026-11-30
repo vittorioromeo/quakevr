@@ -3,7 +3,16 @@
 
 #include "vr_textedit.hpp"
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "arch_def.h" // PLATFORM_OSX / PLATFORM_MAC (the paste key)
+#include "strl_fn.h"
+#include "zone.h"
+#include "platform.h"
+#include "draw.h"
+#include "keys.h"
+#include "host.h"
+#include "Zancle/String/String.hpp"
+#include "vr_textedit.h"
 
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"

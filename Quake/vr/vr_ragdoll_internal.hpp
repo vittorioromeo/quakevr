@@ -5,6 +5,11 @@
 // ragdoll::detail: its types and variables here (each variable one object: inline), its functions declared here
 // and defined in the file that owns them.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "client.h"
+#include "gl_model.h"
 #include "vr_modelmetadata.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_tracy.h"

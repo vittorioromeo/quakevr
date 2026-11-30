@@ -7,10 +7,20 @@
 // palette's fullbright colours unlit.
 
 #include "vr_toolgun_icons.hpp"
+#include <limits.h>
+#include <stdint.h>
 
 #include "vr_alloccount.h"
 #include "vr_attach.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "bspfile.h"
+#include "console.h"
+#include "modelgen.h"
+#include "gl_texmgr.h"
+#include "vr_gfx.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_weapons.hpp"

@@ -1,6 +1,15 @@
 // vr_modellight.cpp -- see vr_modellight.hpp.
 
 #include "vr_modellight.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
 #include "vr_cvars.hpp"

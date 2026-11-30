@@ -27,6 +27,10 @@ See the GNU General Public License for more details.
 #include "SDL_atomic.h"
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* One HTTP transfer (host_cmd.c's Download, on libcurl): the add-on list and installer, and the VR map index
    (Quake/vr/vr_mapindex.cpp). write_fn/write_data are fwrite's shape; abort, when given, is checked between the
    poll cycles. Download returns whether it got a 200; `response` and `error` say what happened instead. */
@@ -65,4 +69,7 @@ qboolean			Download_LocalHost (const char *host);
    is kept for it (one more curl_global_init: NET_Shutdown's curl_global_cleanup then frees nothing). */
 void				Download_KeepGlobalState (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif /* DOWNLOAD_H */

@@ -1,6 +1,21 @@
 // vr_box3d_diag_perf.cpp -- the physics timing commands: the step's and the frame's times, the multithreaded
 // bench. Moved out of vr_box3d_diag.cpp; what they share with it is vr_box3d_diag_internal.hpp.
 
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "host.h"
+#include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Algorithm/UpperBound.hpp"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Container/Array.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Sqrt.hpp"
+#include "Zancle/Vocabulary/UniquePtr.hpp"
+#include "vr_cvars.hpp"
+#include "vr_jobs.hpp"
 #include "vr_stats.hpp"
 #include "vr_alloccount.h"
 #include "vr_geom.hpp"

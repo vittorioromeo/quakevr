@@ -10,6 +10,8 @@
 
 #pragma once
 
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_backend.hpp"
 
 #include "Zancle/Container/InPlaceVector.hpp"

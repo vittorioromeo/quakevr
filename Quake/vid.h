@@ -33,6 +33,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define GAMMA_MAX	3.0
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // moved here for global use -- kristian
 typedef enum { MS_UNINIT, MS_WINDOWED, MS_FULLSCREEN } modestate_t;
 
@@ -104,5 +108,8 @@ void		VID_SetMouseCursor (mousecursor_t cursor);
 void		VID_RecalcConsoleSize (void);
 void		VID_RecalcInterfaceSize (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* __VID_DEFS_H */
 

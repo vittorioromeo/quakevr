@@ -3,11 +3,29 @@
 // the file and the smoothing are vr_animrec_data.cpp's.
 
 #include "vr_animrec.hpp"
+#include <stdlib.h>
 #include "vr_animrec_internal.hpp"
 
 #include "vr_body.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "q_items.h"
+#include "sys.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "screen.h"
+#include "client.h"
+#include "gl_model.h"
+#include "keys.h"
+#include "host.h"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/String/StringView.hpp"
+#include "vr_backend.hpp"
 #include "vr_files.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_geom.hpp"
