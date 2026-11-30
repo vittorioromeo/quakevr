@@ -2688,6 +2688,9 @@
     <ClInclude Include="..\..\Quake\game\gview\vr_ai_props.h">
       <Filter>Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\game\gview\vr_aihear_test.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\game\gview\vr_aimcone.h">
       <Filter>Game</Filter>
     </ClInclude>
@@ -4162,6 +4165,9 @@
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_ai_props.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\game\vr_aihear_test.cpp">
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_aimcone.cpp">

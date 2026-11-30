@@ -345,6 +345,7 @@
 #include "gview/vr_agarmor_test.h"
 #include "gview/vr_agtune_test.h"
 #include "gview/vr_ai_props.h"
+#include "gview/vr_aihear_test.h"
 #include "gview/vr_aimcone.h"
 #include "gview/vr_aimcone_test.h"
 #include "gview/vr_airskewer_test.h"
@@ -25320,6 +25321,11 @@ QGV_CHECK (qgv_vr_ai_props, cvarh_vr_shaft);
 QGV_CHECK (qgv_vr_ai_props, cvarh_vr_stealth_debug);
 QGV_CHECK (qgv_vr_ai_props, dog_leap1);
 QGV_CHECK (qgv_vr_ai_props, vr_nav_trail_steps);
+QGV_CHECK (qgv_vr_aihear_test, self);
+QGV_CHECK (qgv_vr_aihear_test, world);
+QGV_CHECK (qgv_vr_aihear_test, time);
+QGV_CHECK (qgv_vr_aihear_test, trace_fraction);
+QGV_CHECK (qgv_vr_aihear_test, sight_entity_time);
 QGV_CHECK (qgv_vr_aimcone, self);
 QGV_CHECK (qgv_vr_aimcone, world);
 QGV_CHECK (qgv_vr_aimcone, time);

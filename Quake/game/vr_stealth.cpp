@@ -12,6 +12,7 @@
 #include "gview/vr_stealth.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/tunables/vr_tunables_stealth.hpp"
 
 namespace
 {
@@ -2360,6 +2361,78 @@ int VR_Stealth_InView (int start, int fld_, float flags, glm::vec3 eye, float ra
 	return QBUILTINI(qb::findflagsinview, start, fld_, flags, eye, range, 0.300000012f);
 }
 
+// QVR aihear (his VR notes 2026-11-30, e1m1_2026-11-30_17-16-45 and 17-17-15: enemies not reacting to gunfire in their
+// room, nor to allies seen hit or alerted; vr_systems_test 31-32, STEALTH.md "Noise" and "Hostile and Alert propagation").
+// Written on game_ent.h, outside the function table (called from the translated functions below).
+namespace
+{
+constexpr int flNotarget = 128;           // QC FL_NOTARGET
+constexpr int itInvisibility = 524288;    // QC IT_INVISIBILITY
+constexpr float quakeNear = 120.0f;       // Quake's RANGE_NEAR: a shot this near in sight wakes even an ambusher (show_hostile)
+
+// A monster placed in ambush (deaf: Quake's meaning, it wakes only on really seeing the player) still turns to look at a
+// shot of his in line with it (the same room, clear air) within vr_stealth_ambush_hear: Alert at him (an Alert ambusher
+// turns, never leaves its post), no relay to others; within Quake's near range and in sight it wakes at once, as
+// Quake's own show_hostile rule did. Round a corner, past a prop, through water or farther it stays deaf.
+void ambushHears (int e, glm::vec3 org, float range, int src, float kind, float own)
+{
+	QCPP_VM ();
+	const float most = qvr::vr_stealth_ambush_hear.value;
+	if (!game::truthy (own) || kind != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || most <= 0.0f) // (STL_N_GUN: his shots only)
+		return;
+	const game::Ent m (e), s (src);
+	const float d = qbi::vlen ((m->origin + m->view_ofs) - org);
+	const float reach = range * qc::VR_Stealth_Hearing (e);
+	if (d > most || d > reach || qc::VR_Stealth_NoisePath (org, e, src) < 1.0f)
+		return;
+	m.set (&qfields::stl_heard, G->time);
+	m.set (&qfields::stl_heard_kind, kind);
+	m.set (&qfields::stl_heard_src, s);
+	const game::Ent was = G->self;
+	G->self = m;
+	const bool seen = d <= quakeNear && !((int)s->flags & flNotarget) && !((int)s->items & itInvisibility) &&
+					  qc::visible (src) != 0.0f;
+	G->self = was;
+	if (seen)
+		qc::VR_Stealth_Spot (e, src);
+	else
+		qc::VR_Stealth_Alert (e, s->origin, kind, reach / qbi::max_ (1.0f, d), 0.0f);
+}
+
+// An Idle or Alert monster (not in ambush: Quake's, no monster wakes it) that sees an ally fighting a player (Hostile
+// at him: hit, shooting, chasing) within vr_stealth_share_view, in front of it (the corpses' cone) and in line, joins
+// it, Hostile at him (as the share when the ally turned does: VR_Stealth_Found a moment on); not only at that moment.
+// TRUE when it joined.
+bool seesFight (int m, glm::vec3 eye)
+{
+	QCPP_VM ();
+	const float view = qbi::cvar_hget (G->cvarh_vr_stealth_share_view);
+	if (qvr::vr_stealth_share_fight.value == 0.0f || view <= 0.0f || qc::VR_Stealth_Ambusher (m) != 0.0f)
+		return false;
+	for (int e = qc::VR_Stealth_InView (G->world.ofs (), fld::flags, G->FL_MONSTER_, eye, view); e;
+		 e = qc::VR_Stealth_InView (e, fld::flags, G->FL_MONSTER_, eye, view))
+	{
+		const game::Ent a (e);
+		if (e == m || a->health <= 0.0f)
+			continue;
+		const game::Ent foe = a->enemy;
+		if (foe == G->world || !QCPP_SEQ (foe->classname, QSTR (53483, "player")) || foe->health <= 0.0f ||
+			((int)foe->flags & flNotarget) || ((int)foe->items & itInvisibility))
+			continue;
+		qc::VR_Stealth_Line (eye, a->origin + a->view_ofs, 1.0f, m);
+		if (G->trace_fraction < 1.0f)
+			continue;
+		const game::Ent me (m);
+		me.set (&qfields::enemy, foe);
+		me.set (&qfields::think, G->VR_Stealth_Found);
+		me.set (&qfields::nextthink, G->time + 0.1f + qbi::random () * 0.2f);
+		qc::VR_Stealth_Log (m, game::Str::engine ("hostile (an ally seen fighting)").id ());
+		return true;
+	}
+	return false;
+}
+} // namespace
+
 // vr_stealth.qc:957
 void VR_Stealth_LookAbout (int m, glm::vec3 eye)
 {
@@ -2369,6 +2442,10 @@ void VR_Stealth_LookAbout (int m, glm::vec3 eye)
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int e;
 	glm::vec3 at;
+	if (seesFight (m, eye))
+	{
+		return; // QVR aihear: an ally seen fighting him: it joins
+	}
 	// float bodies = cvar_hget(cvarh_vr_stealth_corpses);
 	bodies = qbi::cvar_hget(G->cvarh_vr_stealth_corpses);
 	// float torches = cvar_hget(cvarh_vr_stealth_torch);
@@ -4765,6 +4842,12 @@ void VR_Stealth_NoiseThinkNow ()
 		if (!t0)
 		{
 			F(OFS_RETURN) = qc::VR_Stealth_Ambusher(e);
+			const float amb = F(OFS_RETURN);
+			if (amb != 0.0f && hunt == 0.0f)
+			{
+				ambushHears (e, org, range, src, kind, own); // QVR aihear: his shot in line turns it to look
+			}
+			F(OFS_RETURN) = amb;
 		}
 		if (QF(t0) || F(OFS_RETURN))
 		{
