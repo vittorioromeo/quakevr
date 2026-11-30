@@ -1196,7 +1196,7 @@ namespace
         if(upState[s] == 0)
         {
             upState[s] = -1;
-            for(const float back : {0.f, 2.f, 4.f})
+            for(const float back : mantleBacks)
             {
                 const glm::vec3 m = glm::vec3{origin.x, origin.y, z} + along * mantleSides[s] + out * back;
                 if(traceBody(b, origin, m).fraction >= 1.f)
@@ -1318,7 +1318,7 @@ namespace
             }
             const float overZ = za::max(z, land.z);
             to = glm::vec3{land.x, land.y, overZ};
-            for(const float back : {0.f, 2.f, 4.f})
+            for(const float back : mantleBacks)
             {
                 const glm::vec3 m = glm::vec3{origin.x, origin.y, overZ} + along * side + out * back;
                 if(traceBody(b, origin, m).fraction >= 1.f && traceBody(b, m, to).fraction >= 1.f)
@@ -1378,9 +1378,18 @@ bool hangMantle(Body& b, Hang& h, const float (*rel)[3], float headZ, float dt, 
         // (The head's height over the top: under it, he can lean up and down over the ledge without mantling.)
         const float pulledDown = g.relAtGrabZ - rel[k][2];
         const float headAbove = headZ + now.z - g.top;
-        if(pulledDown < mantlePull || headAbove < h.mantleHeight)
+        if(pulledDown < mantlePull || headAbove < h.mantleHeight - mantleFlushEase)
         {
             continue;
+        }
+        if(headAbove < h.mantleHeight)
+        {
+            // (Flush: the body against the face under the hold.)
+            const glm::vec3 into = -glm::vec3{g.out[0], g.out[1], 0.f} * mantleFlushProbe;
+            if(traceBody(b, now, now + into).fraction >= 1.f)
+            {
+                continue;
+            }
         }
         // No room found here lately, the body and the hold where they were: none yet.
         if(g.missed && g.missAge < mantleRetry && glm::distance(now, gv(g.missOrigin)) <= mantleRetryMove &&

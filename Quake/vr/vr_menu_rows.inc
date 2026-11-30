@@ -2711,6 +2711,8 @@ QVR_TOGGLE_BYNAME(vr_climb_props, "Climb Props",
     "The edges of crates, barrels, explosive boxes and their stacks are holds too, as they lie (on their side, tipped, on a lift), and you can pull up onto them. A heavy one holds like a wall; a light one tips or slides towards you and your hand lets go. Their lips are orange in Debug: Show Ledges.")
 QVR_SLIDER_BYNAME(vr_climb_prop_min_height, "Lowest Prop Ledge", 0.f, 96.f, 2.f, "%.0f units", ext(),
     "Standing on the ground, how far above your feet a prop's edge must be to climb it: lower, a grip there picks the prop up instead (a small crate is 32, a large one 48; one lying on its side 40). Hanging or in the air: Lowest Ledge, as any ledge.")
+QVR_SLIDER_BYNAME(vr_climb_prop_leniency, "Prop Ledge Leniency", 0.f, 30.f, 1.f, "+%.0f cm", ext(),
+    "Extra Grab Leniency for the top edges of crates, explosive boxes and other props you can climb: a grip with your hand near a prop's top edge takes hold of it to climb (anywhere else on the prop, the grip picks it up or drags it). 0: the same as any ledge.")
 QVR_SLIDER_BYNAME(vr_climb_stamina_slip, "Exhausted: Slip Time", 0.f, 5.f, 0.25f, "%.2f s", ext(),
     "With no stamina left: 0, your hands let go at once. More: they can't pull you up any more, you sink until your arms are straight, and they slip off after this long.")
 QVR_SLIDER_BYNAME(vr_climb_hand_out, "Hand on Hold: Towards You", -10.f, 10.f, 0.5f, "%.1f cm", ext(),
@@ -5760,7 +5762,7 @@ QVR_TOGGLE(vr_prone, "Lie Down and Crawl",
     "crouch can't pass, slowly, and you can't jump. Getting up needs room for a crouch over you. Flat-screen: the "
     "prone key (X) lies down and gets up. Needs the Crouched Hitbox. Off: never lying down (vr_prone).")
 QVR_SLIDER(vr_prone_eye, "Lying Down Below", 8.f, 48.f, 1.f, "%.0f units", noExt,
-    "Your eyes' height over your feet under which you lie down (22 is about 0.6 m: propped on your elbows; 30 or "
+    "Your eyes' height over your feet under which you lie down (18 is about 0.5 m: lying on the floor, under a deep crouch; 30 or "
     "more: on all fours; at most 48). Up again with them Getting Up Margin over this or your lying box's top, the "
     "higher, where a crouch fits (vr_prone_eye).")
 QVR_SLIDER(vr_prone_rise_margin, "Getting Up Margin", 2.f, 16.f, 1.f, "%.0f units", noExt,

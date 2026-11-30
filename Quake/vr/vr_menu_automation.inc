@@ -928,6 +928,8 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_systems_test 19, in the start map: a crucified zombie hit under Damage to Tear Off stays, the next hit tears it off; it falls and gets up to come for you (the console: cructest's verdict)."),
         command("Crucified Zombie Hit by a Crate (start)", "vr_systems_test 20")
             .help("vr_systems_test 20, in the start map: a crate thrown into a crucified zombie tears it off its wall; it falls and gets up (the console: cructest's verdict)."),
+        command("Stuck Bayonet Guns: Eject, No Ghost", "vr_systems_test 22")
+            .help("vr_systems_test 22, any open floor ahead, VR: every gun that takes a bayonet stabbed into a grunt so it sticks, its eject button pressed, then let go of: no second gun appears in the hand, the super shotgun breaks open and the heavy revolver's cylinder swings out where it is stuck (the console: embedghost's verdict)."),
         command("Magazine Out While Running", "vr_systems_test 21")
             .help("vr_systems_test 21, any open floor ahead: the nailgun's magazine let out with you still, then running, flat-screen then VR: the running one flies on with your motion and lands further ahead (the console: magmomtest's verdict)."),
         header("Burning Tests (developer 1: burning: ...)"),

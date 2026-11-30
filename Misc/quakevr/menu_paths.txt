@@ -1636,6 +1636,7 @@ vr_climb_mantle_grunt_sound|1|Climbing|Mantle Grunt Sound|Advanced Settings > Mo
 |1|Climbing|Hear Mantle Grunt|Advanced Settings > Movement > Climbing > Hear Mantle Grunt
 vr_climb_props|1|Climbing|Climb Props|Advanced Settings > Movement > Climbing > Climb Props
 vr_climb_prop_min_height|1|Climbing|Lowest Prop Ledge|Advanced Settings > Movement > Climbing > Lowest Prop Ledge
+vr_climb_prop_leniency|1|Climbing|Prop Ledge Leniency|Advanced Settings > Movement > Climbing > Prop Ledge Leniency
 vr_climb_stamina_slip|1|Climbing|Exhausted: Slip Time|Advanced Settings > Movement > Climbing > Exhausted: Slip Time
 vr_climb_hand_out|1|Climbing|Hand on Hold: Towards You|Advanced Settings > Movement > Climbing > Hand on Hold: Towards You
 vr_climb_hand_up|1|Climbing|Hand on Hold: Up|Advanced Settings > Movement > Climbing > Hand on Hold: Up

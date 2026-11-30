@@ -201,6 +201,7 @@ class Air:
         self.open = set(open)
         self.floor = lo[2] if floor is None else floor
         self.align = align
+        self.runs = {}   # (nx, ny) -> a wall run's piece (wall_run): that wall's texture laid along the run
 
     def contains(self, p):
         return all(self.lo[i] < p[i] < self.hi[i] for i in range(3))
@@ -232,6 +233,12 @@ class Air:
         u = right_of(n)
         alo, ahi = self.align or (lo, hi)
         left = min(alo[0] * u[0] + alo[1] * u[1], ahi[0] * u[0] + ahi[1] * u[1])
+        run = self.runs.get((round(n[0]), round(n[1])))
+
+        def ws(name, ztop):
+            if run:   # a wall of a run (wall_run): its texture carried on from the run's start, scaled to whole panels
+                return run_spec(name, u, run, ztop)
+            return wall_spec(name, n, left, ztop)
         if self.kind == "pool":
             return wall_spec(TX["pool"], n, left, self.hi[2])
         z = c[2] - self.floor
@@ -239,9 +246,9 @@ class Air:
             top = hi[2] - self.floor if z1 is None else z1
             if z0 <= z < top:
                 if z1 is None:  # the upper wall: whole tiles down from the ceiling
-                    return wall_spec(name, n, left, hi[2])
-                return wall_spec(name, n, left, self.floor + z1)
-        return wall_spec(st.bands[-1][2], n, left, hi[2])
+                    return ws(name, hi[2])
+                return ws(name, self.floor + z1)
+        return ws(st.bands[-1][2], hi[2])
 
 
 AIRS = []
@@ -375,8 +382,28 @@ def arc_point(cx, cy, r, a):
     return (cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
 
 
-def arc_hall(cx, cy, r0, r1, a0, a1, z0, z1, style, segs=8):
+ARC_SEGS = 16    # a curved hall's segments (16 to the quarter turn: its walls' panels bend smoothly round it)
+
+
+def arc_len(r, a0, a1, segs=ARC_SEGS):
+    """The length of arc_hall's wall at radius r (its segments' chords)."""
+    return segs * 2 * r * math.sin(math.radians(abs(a1 - a0)) / (2 * segs))
+
+
+def run_spec(name, u, run, ztop, sv=1.0):
+    """A wall's texture as a piece of a run (wall_run): run = (a, la, sign, su), the piece's start `a` (x, y), the
+    run's length there, whether the texture's u runs with the run (+1) or against it (-1), and its scale along it."""
+    a, la, sign, su = run
+    org = (a[0] - u[0] * sign * la, a[1] - u[1] * sign * la, ztop)
+    return spec(name, u, DOWN, org, su, sv)
+
+
+def arc_hall(cx, cy, r0, r1, a0, a1, z0, z1, style, segs=ARC_SEGS, run=None, flat_org=(0, 0)):
+    """`run`: {"in": (l0, su), "out": (l0, su)}: the inner (r0) and outer (r1) walls' texture as pieces of a longer
+    wall run (the run's length at a0, the scale along it: build_bend); `flat_org`: the floor's and ceiling's texture
+    origin (the halls' it joins)."""
     angs = [a0 + (a1 - a0) * i / segs for i in range(segs + 1)]
+    run = run or {}
 
     def ring(r):
         return [arc_point(cx, cy, r, a) for a in angs]
@@ -386,17 +413,18 @@ def arc_hall(cx, cy, r0, r1, a0, a1, z0, z1, style, segs=8):
 
     def floor_fn(n, c):
         if n[2] > 0.5:
-            return flat_spec(style.floor, 0, 0)
+            return flat_spec(style.floor, flat_org[0], flat_org[1])
         if n[2] < -0.5:
-            return spec(TX["sky"], X, MY, (0, 0, 0)) if style.sky else flat_spec(style.ceiling, 0, 0)
+            return spec(TX["sky"], X, MY, (0, 0, 0)) if style.sky else flat_spec(style.ceiling, flat_org[0], flat_org[1])
         return mapgeom.Tex(TX["upper"]).spec(n, c)
     ri, ro = ring(r0), ring(r1)
     rii, roo = ring(r0 - T), ring(r1 + T)
-    levels = [z0 + b[0] for b in style.bands] + [z1]
+    levels = [z0 + b[0] for b in style.bands if z0 + b[0] < z1] + [z1]
     for wall, (ra, rb), inner in (("in", (rii, ri), True), ("out", (ro, roo), False)):
+        l0, su = run.get(wall, (0.0, 1.0))
         # cumulative lengths along the wall's face (the face on the hall's side)
         face = rb if inner else ra
-        L = [0.0]
+        L = [l0]
         for i in range(segs):
             L.append(L[-1] + math.hypot(face[i + 1][0] - face[i][0], face[i + 1][1] - face[i][1]))
         for i in range(segs):
@@ -412,13 +440,15 @@ def arc_hall(cx, cy, r0, r1, a0, a1, z0, z1, style, segs=8):
             sign = 1.0 if dot(u, d) > 0 else -1.0
             for b, (bz0, bz1, name) in enumerate(style.bands):
                 zlo = z0 + bz0
-                zhi = z1 if bz1 is None else z0 + bz1
-                ztop = z1 if bz1 is None else zhi
-                org = (p[0] - u[0] * sign * L[i], p[1] - u[1] * sign * L[i], ztop)
+                zhi = z1 if bz1 is None else min(z1, z0 + bz1)
+                if zhi <= zlo:   # (a band over the ceiling: the upper wall of a hall as high as its rail)
+                    continue
+                ztop = z1 if bz1 is None else z0 + bz1
+                piece = (p, L[i], sign, su)
 
-                def fn(n, c, name=name, org=org, nrm=nrm, u=u):
+                def fn(n, c, name=name, piece=piece, nrm=nrm, u=u, ztop=ztop):
                     if dot(n, nrm) > 0.99:
-                        return spec(name, u, DOWN, org)
+                        return run_spec(name, u, piece, ztop)
                     return mapgeom.Tex(TX["upper"]).spec(n, c)
                 CURVED.append(prism([ra[i], ra[i + 1], rb[i + 1], rb[i]], zlo, zhi, fn))
             # the walls' feet and tops (under the floor, over the ceiling)
@@ -613,6 +643,10 @@ FLAT_BANNERS = {
     "LESSON 12: BLADES": ["LESSON 12: BLADES", "", "Take a blade: " + GRAB + " at it.", FIRE + " swings: the edge cuts,",
                           "the point sticks in.", "", K("vr_flat_key_ammo") + ": the dagger point down.", "",
                           "THROW: hold " + THROW + ", let go.", "Throw an axe into the target to go on."],
+    "BAYONETS": ["BAYONETS", "", "Hold a gun and a bayonet (or a dagger),", "one in each hand, and press " +
+                 K("vr_flat_key_attach") + ":", "it goes on the gun. Daggers go on the shotguns.", "",
+                 "Stab with it (" + PUNCH + "): it sticks in,", "and the gun still fires.", "",
+                 "TAKE IT OFF: your other hand empty,", "press " + K("vr_flat_key_attach") + "."],
     "LESSON 13: BASH AND BAT": ["LESSON 13: BASH AND BAT", "", "SHOVE: " + K("vr_flat_key_shove") +
                                 " pushes an open hand out.", "Shove the enemy off the bridge!", "",
                                 "BAT: press for a spike, swing through it.", "Press for a grenade: get clear!"],
@@ -724,23 +758,54 @@ def wall_axes(side):
     return n
 
 
+RIVET = 16   # the riveted strips' rivet spacing (tech04_3 down, tech04_1 along: one row of rivets each)
+
+
+def frame_tex(lo, hi, thin, vertical):
+    """A door frame member's texturing (the author, 2026-11-30: "the door frames should only have one set of rivets";
+    "rivets consistently placed in a single row with the right width"): its front and back (facing the rooms) one
+    riveted strip, a jamb's down it (tech04_3, 16 wide: the member's width), the header's along it (tech04_1, 16 high,
+    stretched to whole rivet spacings); every other face (the reveal round the opening, its ends, the top) the plain
+    strip (tech04_2) laid along the face's long side: the opening's only rivets are the doorway's own, one row."""
+    along = 1 - thin
+    ax = [(1.0, 0.0, 0.0), (0.0, 1.0, 0.0)]
+
+    def fn(n, c):
+        if abs(n[thin]) > 0.5:   # the front or the back
+            u = right_of(n)
+            corners = [(x, y) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])]
+            left = min(p[0] * u[0] + p[1] * u[1] for p in corners)
+            width = max(p[0] * u[0] + p[1] * u[1] for p in corners) - left
+            if vertical:
+                return wall_spec(TX["strip_v"], n, left, hi[2])
+            su = width / (RIVET * max(1, round(width / RIVET))) if width > 0 else 1.0
+            return wall_spec(TX["lintel"], n, left, hi[2], su, (hi[2] - lo[2]) / tsize(TX["lintel"])[1])
+        plain = "tech04_2"
+        if abs(n[2]) > 0.5:      # top or underside: the strip along the member
+            return spec(plain, ax[along], ax[thin], lo)
+        # an end or the reveal's side: the strip up the face
+        return spec(plain, DOWN, ax[thin], hi)
+    return fn
+
+
 def door_frame(out, door, sides=("in", "out")):
-    """A door frame round a doorway (an Air of kind door): jambs and a header on both faces of the wall, 16 wide, 8
-    deep (the riveted strips)."""
+    """A door frame round a doorway (an Air of kind door): on both faces of the wall, jambs 16 wide from the floor up
+    to the header's top and a header 16 high between them (as wide as the opening: its strip one copy across a
+    128 doorway), all 8 deep; textured by frame_tex."""
     lo, hi = door.lo, door.hi
     thin = 0 if hi[0] - lo[0] < hi[1] - lo[1] else 1
     along = 1 - thin
     for face in (lo[thin] - 8, hi[thin]):
-        def B(a0, a1, z0, z1, tex):
+        def B(a0, a1, z0, z1, vertical):
             l, h = [0, 0, z0], [0, 0, z1]
             l[thin], h[thin] = face, face + 8
             l[along], h[along] = a0, a1
-            return dbox(out, tuple(l), tuple(h), tex)
-        strip_v = {"side": TX["strip_v"], "top": TX["lintel"], "bottom": TX["lintel"]}
-        B(lo[along] - 16, lo[along], lo[2], hi[2], strip_v)
-        B(hi[along], hi[along] + 16, lo[2], hi[2], strip_v)
-        B(lo[along] - 16, hi[along] + 16, hi[2], hi[2] + 16, {"side": TX["lintel"], "top": TX["lintel"],
-                                                               "bottom": TX["lintel"]})
+            b = mapgeom.box(l[0], l[1], l[2], h[0], h[1], h[2], frame_tex(tuple(l), tuple(h), thin, vertical))
+            out.append(b)
+            return b
+        B(lo[along] - 16, lo[along], lo[2], hi[2] + 16, True)
+        B(hi[along], hi[along] + 16, lo[2], hi[2] + 16, True)
+        B(lo[along], hi[along], hi[2], hi[2] + 16, False)
 
 
 def sliding_door(door, name=None, keys=None, tex=None, wait=-1, speed=100):
@@ -1111,11 +1176,23 @@ def build_room1():
 # ---- The bending hall: east from room 1, a curve north, a curve east, into room 2's vestibule.
 def build_bend():
     st = bands(TX["panel3"])
-    air("bend_a", (656, 192, 0), (720, 320, 160), style=st, open=("+x",))
-    arc_hall(720, 448, 128, 256, -90, 0, 0, 160, st)
-    air("bend_b", (848, 448, 0), (976, 512, 160), style=st, open=("-y", "+y"))
-    arc_hall(1104, 512, 128, 256, 180, 90, 0, 160, st)
-    air("bend_c", (1104, 640, 0), (1168, 768, 160), style=st, open=("-x",))
+    # Each side's wall is one run (the author, 2026-11-30: "misaligned textures and visible texture seams in the first
+    # hallway ... some textures repeat a bit too early"): its panels, skirting and rail carried on from the hall's
+    # start through the straights and both curves (the left wall: the first curve's inner, the second's outer; the
+    # right: the other way round), stretched a little so the run holds whole panels (no half panel at a join).
+    a_in, a_out = arc_len(128, -90, 0), arc_len(256, -90, 0)
+    total = 3 * 64 + a_in + a_out
+    su = total / (round(total / 128) * 128)
+    flat_org = (656, 320)   # (the straights' floor and ceiling texture origin, mod 64: the curves take it)
+    a = air("bend_a", (656, 192, 0), (720, 320, 160), style=st, open=("+x",))
+    a.runs = {(0, -1): ((656, 320), 0, 1, su), (0, 1): ((656, 192), 0, -1, su)}
+    arc_hall(720, 448, 128, 256, -90, 0, 0, 160, st, run={"in": (64, su), "out": (64, su)}, flat_org=flat_org)
+    b = air("bend_b", (848, 448, 0), (976, 512, 160), style=st, open=("-y", "+y"))
+    b.runs = {(1, 0): ((848, 448), 64 + a_in, 1, su), (-1, 0): ((976, 448), 64 + a_out, -1, su)}
+    arc_hall(1104, 512, 128, 256, 180, 90, 0, 160, st, run={"out": (128 + a_in, su), "in": (128 + a_out, su)},
+             flat_org=flat_org)
+    c = air("bend_c", (1104, 640, 0), (1168, 768, 160), style=st, open=("-x",))
+    c.runs = {(0, -1): ((1104, 768), 128 + a_in + a_out, 1, su), (0, 1): ((1104, 640), 128 + a_out + a_in, -1, su)}
     out = group("bend")
     pts = [(688, 256)] + [arc_point(720, 448, 192, a) for a in (-75, -45, -15)] + [(912, 480)] + \
           [arc_point(1104, 512, 192, a) for a in (165, 135, 105)] + [(1136, 704), (1180, 704)]
@@ -1129,7 +1206,8 @@ def build_bend():
         700, 256, 60, 160)
 
 
-# The settings room's menu panel (func_vr_worldui): its page, the part shown (menu coordinates) and its size.
+# The settings room's old south-wall menu panel (removed 2026-11-30; the world UI tests' own copy of it, vr_worldui.cpp
+# testPanel, keeps these): its page, the part shown (menu coordinates) and its size.
 WORLDUI_PAGE = "Locomotion"
 WORLDUI_CLIP = "-40 -44 350 46"
 WORLDUI_WIDTH = 96
@@ -1170,12 +1248,11 @@ def build_room2():
     # buttons in the vrtutorial map with a bespoke world-space menu panel ... Consider putting two world-space panels
     # side by side"): the turning and the moving settings (vr_menu_pages.inc pageTutorialTurning / _Moving: each mode's
     # own rows; their part shown fits the rows, clip "fit"). They replace the old row of setting buttons and their tips.
-    # (Written after the south wall's panel below: that one stays the map's first, vr_worldui_test's.)
+    # The south wall's clipped Locomotion panel (the first world panel) is gone (the author, 2026-11-30: "get rid of
+    # the temporary panel ... Let's keep the right side of the room empty"): the world UI tests put a copy of it back
+    # there for themselves (vr_worldui.cpp testPanel: WORLDUI_PAGE, _CLIP, _WIDTH, _Z at 1776 385, facing north).
     banner(N.join(["MOVING AND TURNING", "Point at a setting and press to change it.", "More: {menu:Locomotion}"]),
            1776, 1020, 116, 270, "0.3")
-    # on the opposite wall, a menu panel (func_vr_worldui, the engine's vr_worldui.cpp: a part of a VR Settings page,
-    # used by the laser or the view's middle; the author, 2026-12-01: Doom 3's world-space UIs)
-    ent("func_vr_worldui", 1776, 385, WORLDUI_Z, angle=90, page=WORLDUI_PAGE, clip=WORLDUI_CLIP, width=WORLDUI_WIDTH)
     for page, x in ((WORLDUI_TURNING, 1776 - WORLDUI_PAIR_GAP / 2 - WORLDUI_PAIR_WIDTH / 2),
                     (WORLDUI_MOVING, 1776 + WORLDUI_PAIR_GAP / 2 + WORLDUI_PAIR_WIDTH / 2)):
         ent("func_vr_worldui", int(x), 1023, WORLDUI_PAIR_Z, angle=270, page=page, clip="fit", width=WORLDUI_PAIR_WIDTH)
@@ -1243,7 +1320,8 @@ def build_room3():
 # ---- Room 4: swimming. A pool, a passage under water (down, round a corner, up into the next room's pool), then a room
 # with a hole in its floor down to the lower floor (a fall that hurts).
 R4A = dict(x0=3568, y0=448, x1=4080, y1=960)
-R4B = dict(x0=3568, y0=1008, x1=4336, y1=1392)
+R4B = dict(x0=3952, y0=1008, x1=4336, y1=1392)   # (its back wall as far behind pool B as its north side is: the
+# author, 2026-11-30, "very, very big for no reason ... the same margin that is on the sides of the pool"; was x0 3568)
 R4C = dict(x0=4496, y0=1008, x1=4880, y1=1392)
 POOL_A = ((3824, 704), (4016, 896))
 POOL_B = ((4064, 1088), (4256, 1280))
@@ -1297,7 +1375,7 @@ def build_room4():
     WATER.append(((qx0, qy0, POOL_FLOOR), (qx1, qy1, WATER_Z)))
     for i in range(4):
         SOLIDS.append(((qx1 - 24 * (i + 1), qy1 - 64, POOL_FLOOR), (qx1, qy1, UP - 16 * (i + 1))))
-    lamp_grid(out, r["x0"], r["y0"], r["x1"], r["y1"], UP + 224, 3, 2, 240)
+    lamp_grid(out, r["x0"], r["y0"], r["x1"], r["y1"], UP + 224, 2, 2, 240)
     light((qx0 + qx1) / 2, (qy0 + qy1) / 2, POOL_FLOOR + 40, 260, "0.7 0.85 1", wait="0.6")
     doorway("room4b_exit", r["x1"], 1136, r["x1"] + 16, 1264, UP, out)
     air("hall4bc", (4352, 1136, UP), (R4C["x0"] - 16, 1264, UP + 160), style=bands(TX["panel3"]))
@@ -1380,6 +1458,21 @@ def build_room5():
 
 # ---- Room 6: melee and the keycard. A crate holds the key; punch it open, take the card, open the door.
 R6 = dict(x0=4960, y0=1088, x1=5472, y1=1472)
+R6_CRATE_HP = 0.7   # the keycard crate's health, of a crate's (Crates' settings)
+
+
+def key_panel(out, side, x, y, z, tex="key01_1", size=32):
+    """A keycard sign on a wall beside a key door (id's own: key01_1 the blue/silver card, key01_2 the gold): the card's
+    texture once across a plate `size` square, in a metal frame, its middle at (x, y, z) on the wall `side`."""
+    n = wall_axes(side)                       # the wall's inward normal
+    front = {(1, 0): "+x", (-1, 0): "-x", (0, 1): "+y", (0, -1): "-y"}[n]
+    for depth, half, tx in ((2, size / 2 + 4, TX["lamp_frame"]), (3, size / 2, tex)):
+        p = (x, y)
+        q = (x + n[0] * depth, y + n[1] * depth)
+        lo = [min(p[i], q[i]) - (half if n[i] == 0 else 0) for i in (0, 1)] + [z - half]
+        hi = [max(p[i], q[i]) + (half if n[i] == 0 else 0) for i in (0, 1)] + [z + half]
+        dbox(out, tuple(lo), tuple(hi), {front: tx, "side": TX["lamp_frame"], "top": TX["lamp_frame"],
+                                         "bottom": TX["lamp_frame"]}, fit=(front,) if tx == tex else ())
 
 
 def build_room6():
@@ -1389,10 +1482,10 @@ def build_room6():
     skylight(5152, 1280, 5280, 1408, 64)
     checkpoint("cp6", 5024, 1216, LOW, 0)
     lamp_grid(out, r["x0"], r["y0"], r["x1"], r["y1"], 64, 2, 2)
-    ent("vr_crate", 5216, 1344, LOW + 2, spawnflags=1, angle=20, skin=1, contents="item_key1", contents_name="r6_key",
-        target="r6_crate")
-    for (x, y, a) in ((5408, 1408, 5), (5400, 1160, 40)):
-        ent("vr_crate", x, y, LOW + 2, angle=a, skin=2)
+    # The one crate, the keycard's: a small one, at 70% of a crate's health (vr_hpscale) so it breaks sooner here (the
+    # author, 2026-11-30: "remove the other crates ... make it a normal crate and not a big one ... 70% of the normal HP").
+    ent("vr_crate", 5216, 1344, LOW + 2, angle=20, skin=1, contents="item_key1", contents_name="r6_key",
+        target="r6_crate", vr_hpscale=R6_CRATE_HP)
     banner(N.join(["LESSON 6: MELEE", "", "Make a fist and punch the crate", "until it breaks. Swing hard!", "",
                    "You can also grab the crate", "with both hands and throw it."]),
            5216, r["y1"] - 4, LOW + 120, 270, "0.3")
@@ -1406,6 +1499,9 @@ def build_room6():
         LOW + 40, 150, target="r6_key", flags=4 | 16, delay=0)
     d = doorway("room6_exit", 5152, r["y0"] - 16, 5280, r["y0"], LOW, out)
     sliding_door(d, None, keys={"spawnflags": 16})
+    # the blue keycard's sign either side of it, as id's key doors have (the author, 2026-11-30)
+    for kx in (5152 - 16 - 40, 5280 + 16 + 40):
+        key_panel(out, "-y", kx, r["y0"], LOW + 64)
     banner(N.join(["KEYCARD DOOR", "Walk up to it with the card."]), 5216, r["y0"] + 4, LOW + 156, 90, "0.3")
 
 
@@ -1865,6 +1961,23 @@ def build_room12b():
         LOW + 60, 160)
     d = doorway("room12b_exit", r["x1"], -512, r["x1"] + 16, -384, LOW, out)
     sliding_door(d, "r12b_open")
+    # Bayonets: a second table on the left (the east wall, south of the door), a shotgun, a nailgun, two bayonets and
+    # two daggers on it and a board on putting them on and taking them off (the author, 2026-11-30: "add another table
+    # on the left hand side that explains bayonets ... a shotgun, a nailgun, two normal bayonets, two daggers").
+    # (late(): after every other entity, the playthrough's edict numbers kept)
+    bx0 = r["x1"] - 56
+    table(out, bx0, -784, r["x1"] - 16, -560, LOW, 36)
+    with late():
+        ex = bx0 + 10   # (10 in from the table's front, as the blades')
+        ent("weapon_shotgun", ex + 6, -600, LOW + 40, angle=90)
+        ent("weapon_nailgun", ex + 6, -672, LOW + 40, angle=90)
+        for y, cls in ((-724, "vr_bayonet"), (-760, "weapon_dagger")):
+            for x in (ex, ex + 16):
+                ent(cls, x, y, LOW + 40, angle=90)
+        banner(N.join(["BAYONETS", "", "Hold a bayonet to the front of a gun,", "pointing the way the gun points:",
+                       "it snaps on. Daggers go on the shotguns.", "", "Stab with it: it sticks in, and the gun",
+                       "still fires.", "", "TAKE IT OFF: grip it with your free hand", "and press B (Y on the off hand)."]),
+               r["x1"] - 4, -672, LOW + 116, 180, "0.28")
 
 
 def build_room13():

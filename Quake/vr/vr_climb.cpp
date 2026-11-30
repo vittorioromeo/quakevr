@@ -58,7 +58,8 @@
 // drop starts where the prop's own side, flaring out under the lip, leaves the column clear; the checks when a hold is
 // taken see the props' shapes too (box3d::climbRay: another crate on the top, under the lip). From the ground, a prop's
 // ledge must be vr_climb_prop_min_height over the feet (lower, the grip is the QC's: it picks the prop up); hanging or
-// in the air, vr_climb_min_height as any. The hold keeps its place on the prop: each frame (followProps) it, its ledge
+// in the air, vr_climb_min_height as any. A prop's ledge is taken vr_climb_prop_leniency cm further than Grab Leniency
+// (a hand near a crate's top edge climbs it; anywhere else on it the grip is the QC's). The hold keeps its place on the prop: each frame (followProps) it, its ledge
 // and the way out are moved as the prop's body moved (turned too). A prop at least vr_climb_prop_mass kg (or pinned)
 // holds like the level: nothing pushes it, and its motion carries the body as a moving brush's does. A lighter one is
 // pulled (pullProps): the body's weight shared by the holding hands, at most vr_climb_prop_pull kg a hand, from the hold
@@ -126,7 +127,9 @@
 //
 // Mantle: once a hand has pulled down by `mantlePull` units since it took hold and the head is vr_climb_mantle_height units
 // above its ledge, and the player's box fits on top (with floor under it) and the way there (straight up, then over)
-// is clear, the body is carried there in `mantleTime` seconds, and stands. The ledge map knows how deep the top is at
+// is clear, the body is carried there in `mantleTime` seconds, and stands. A body flush against the face under the hold
+// needs its head only pmove::mantleFlushEase units less high, and the way up is tried from up to 12 units out from it
+// (pmove::mantleBacks): flush against a wall, a pull straight up mantles. The ledge map knows how deep the top is at
 // each place along the lip: a spot whose middle is over the top needs only the sweep over to it (and the sweep up,
 // shared by the spots on its side); elsewhere the traces below the box as before. The spot is 22 to 38 units in from the lip;
 // on a narrower top (a wall's, a beam's: at least `minFooting` deep), over its middle, or further out, as long as the
@@ -546,13 +549,13 @@ struct LenientStats
 
 // The ledges the hand at `hand` is within `radius` of being at (see the top of the file), in the world and the brush
 // models round it (`movers`: those, SOLID_BSP, their boxes near).
-void gather(const Seeker& s, const glm::vec3& hand, float radius, za::Vector<Candidate>& out, za::Vector<edict_t*>& movers,
-    LenientStats& st)
+void gather(const Seeker& s, const glm::vec3& hand, float radius, float propRadius, za::Vector<Candidate>& out,
+    za::Vector<edict_t*>& movers, LenientStats& st)
 {
     edict_t* const player = s.player;
     const glm::vec2 toBody = towardsBody(s, hand);
     const Touch k = touch();
-    const glm::vec3 reach{radius + za::max(k.in, k.sink) + 1.f}; // the furthest a hand at a ledge is from its lip
+    const glm::vec3 reach{za::max(radius, propRadius) + za::max(k.in, k.sink) + 1.f}; // the furthest a hand at a ledge is from its lip
     const glm::vec3 lo = hand - reach, hi = hand + reach;
     za::Vector<int>& nearby = scratch.nearby;
     const auto from = [&](const ledges::Map& m, edict_t* ent, const glm::vec3& offset) {
@@ -601,7 +604,7 @@ void gather(const Seeker& s, const glm::vec3& hand, float radius, za::Vector<Can
                 {
                     st.points++;
                     const Place p = placeOf(props, props.edges[k], hand, toBody);
-                    if(p.dist <= radius + 1e-3f)
+                    if(p.dist <= propRadius + 1e-3f)
                     {
                         Candidate c{&props, static_cast<int>(k), e, glm::vec3{0.f}, p};
                         c.prop = true;
@@ -1134,7 +1137,10 @@ void surfBounds(const qmodel_t* m, const msurface_t& surf, float (&fmin)[3], flo
     za::Vector<edict_t*>& movers = scratch.movers;
     found.clear();
     movers.clear();
-    gather(s, hand, radius, found, movers, st);
+    // A prop's ledge (a crate's top edge) reaches vr_climb_prop_leniency further: a hand near it takes it, elsewhere on
+    // the prop the grip is the QC's (it picks the prop up or drags it).
+    const float propRadius = radius + za::max(0.f, vr_climb_prop_leniency.value) * 0.01f * units::metresToUnits();
+    gather(s, hand, radius, propRadius, found, movers, st);
     const float feet = s.feet;
     const float lowest = feet + vr_climb_min_height.value - lower;
     const auto finish = [&](const Candidate* c) -> za::Optional<Ledge> {
@@ -1174,7 +1180,7 @@ void surfBounds(const qmodel_t* m, const msurface_t& surf, float (&fmin)[3], flo
     {
         if(const za::Optional<Ledge> rung = ladderHold(s.player, hand, headPos, lowest)) { return rung; } // AD support: actual solid only
     }
-    if(radius <= 0.f)
+    if(radius <= 0.f && propRadius <= 0.f)
     {
         return finish(nullptr);
     }
@@ -1201,10 +1207,11 @@ void surfBounds(const qmodel_t* m, const msurface_t& surf, float (&fmin)[3], flo
             continue; // (at it: turned down above)
         }
         st.found++;
+        const float r = c.prop ? propRadius : radius;
         // Where in its place the hand would take it (not where another ledge comes first: the near side of a thin
         // wall, a rung's front at its end, the rung above), nearest the hand; the hold is there along the ledge.
         glm::vec3 at;
-        if(!freePoint(c, found, frameBoxes, hand, toBody, at) || glm::distance(at, hand) > radius + 1e-3f)
+        if(!freePoint(c, found, frameBoxes, hand, toBody, at) || glm::distance(at, hand) > r + 1e-3f)
         {
             st.hidden++;
             continue;
@@ -1217,14 +1224,14 @@ void surfBounds(const qmodel_t* m, const msurface_t& surf, float (&fmin)[3], flo
             st.low++;
             continue; // too low for a hold (Lowest Ledge)
         }
-        if(l.top < hand.z - touch().over - radius - 1e-3f)
+        if(l.top < hand.z - touch().over - r - 1e-3f)
         {
             st.below++;
             continue; // lower under the hand than a hold may be
         }
         const glm::vec3 d = l.hold - hand;
         const float dist = glm::length(d);
-        if(dist > radius + lenientReach)
+        if(dist > r + lenientReach)
         {
             st.tooFar++;
             continue; // further than a hold taken at it, just short of it, plus the leniency
@@ -5328,6 +5335,9 @@ constexpr float slideInStep = 0.6f;    // (climbfix) units a frame at most (the 
 constexpr float slideGapSlack = 0.02f; // (climbfix) units: a wrist off its arm by less is on it
 constexpr float slideReachMost = 24.f; // (climbfix) units: the most the hands come down more for the arms' reach
 constexpr float ropeHoldNear = 12.f;   // units: a hold this near a drawn rope is on it (a frame's swing between them and more: ropeHold)
+// (ropejitter, his VR note start 2026-11-30 17:04: the hands came off a fast-moving rope or chain) A hand drawn on a rope
+// stays on it while its hold is this near it (a fast swing's jerk, a late message): not drawn off at the server's hold.
+constexpr float ropeHoldKeep = 32.f;
 constexpr float ropeHandOut = 0.025f;  // m: a hand on a rope, its palm's middle from the rope towards the climber (the rope hold's offset)
 constexpr float ropeHandSurface = 0.4f; // of its thickness: at least this far (a thick chain's surface, a little in: ropePalm)
 
@@ -5829,12 +5839,13 @@ bool qvr::climb::ropeHold(const glm::vec3& hold)
 }
 
 bool qvr::climb::ropePalm(const glm::vec3& hold, const glm::vec3& out, glm::vec3& palm, glm::vec3* up, glm::vec3* axis,
-    float* thick, glm::vec3* usedOut)
+    float* thick, glm::vec3* usedOut, bool kept)
 {
     glm::vec3 at{0.f};
     glm::vec3 ropeUp{0.f, 0.f, 1.f};
     float thickness = 0.f;
-    if(!climbrope::clientRopeNearest(hold, ropeHoldNear, at, ropeUp, thickness))
+    const float near = kept ? ropeHoldKeep : ropeHoldNear;
+    if(!climbrope::clientRopeNearest(hold, near, at, ropeUp, thickness))
     {
         return false;
     }
@@ -5842,7 +5853,7 @@ bool qvr::climb::ropePalm(const glm::vec3& hold, const glm::vec3& out, glm::vec3
     // (ropes8b, his flat note 2026-11-23: on a level rope the hands were beside it, turned as on an upright one) Under
     // a monkey traverse's rope (or level pole) the body hangs below it: the hand is out from it downwards (square to
     // it), the palm under the rope, the knuckles up over it (turnOn).
-    if(climbrope::clientRopeMonkey(hold, ropeHoldNear))
+    if(climbrope::clientRopeMonkey(hold, near))
     {
         const glm::vec3 down{0.f, 0.f, -1.f};
         o = down - ropeUp * glm::dot(down, ropeUp);
@@ -6041,7 +6052,10 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
         glm::vec3 palmOut = out;
         bool rung = false; // (tutorial) on a thin round rung (rungAt)
         const int holdSerial = (bits >> (2 + 6 * hand)) & 63;
-        if(ropePalm(at, out, hold, &ropeUp, &axis, &thick, &palmOut))
+        // (ropejitter) The same hold drawn on a rope last frame: kept on it further off (ropeHoldKeep), not dropped to
+        // the server's hold a moment and back (the hand off the rope and on again).
+        const bool keptOnRope = pin.weight > 0.f && holdSerial == pin.serial && pin.thickness > 0.f && !pin.toRung;
+        if(ropePalm(at, out, hold, &ropeUp, &axis, &thick, &palmOut, keptOnRope))
         {
             if(palmOut.z < -0.5f)
             {

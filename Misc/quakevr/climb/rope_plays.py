@@ -13,6 +13,8 @@ import sys
 
 REST = {"off": (-0.12, 1.2, -0.3), "main": (0.12, 1.2, -0.3)}
 AT = {"off": -0.02, "main": 0.02}
+HANDS_JITTER = 1.0  # (ropejitter) units: a drawn palm's, arm's or elbow's jitter a frame at most, pumped (were 2.3-2.7)
+HANDS_GAP = 1.5  # units: the palm off the drawn rope, the wrist off the arm, at most (0.9, 0)
 FWD = -0.5
 
 
@@ -123,6 +125,27 @@ def pump():
     p.check(3.9, "mark")
     p.cmd(3.9, "+forward")
     p.check(9.9, "swing 250")
+    p.cmd(9.9, "-forward")
+    p.check(9.95, "held 2")
+    p.check(10.0, "done")
+    return p
+
+
+def hands():
+    # (ropejitter, his VR note start 2026-11-30 17:04: the hands and arms jittered and came off a fast-moving rope or
+    # chain) up, both hands, the forward key held 6 s: pumped to the cap; from 4.5 s the drawn hands sampled each frame
+    # (their jitter, off the drawn rope, the wrists off the arms): smooth and on it. (A regrab higher up while swinging
+    # this fast misses: the rope slants, a hold far up it is off to a side; not played.)
+    p = Play()
+    up_two(p)
+    p.rope(3.6, "main", 1.75)
+    p.cmd(3.7, "+grabmain")
+    p.check(3.9, "held 2")
+    p.check(3.9, "mark")
+    p.cmd(3.9, "+forward")
+    p.check(4.5, "handsmark")
+    p.check(9.9, f"hands {HANDS_JITTER} {HANDS_GAP}")
+    p.check(9.9, "swing 200")
     p.cmd(9.9, "-forward")
     p.check(9.95, "held 2")
     p.check(10.0, "done")
@@ -392,6 +415,8 @@ if __name__ == "__main__":
     climb().write(os.path.join(out, "rope_climb.txt"))
     jump().write(os.path.join(out, "rope_jump.txt"))
     pump().write(os.path.join(out, "rope_pump.txt"))
+    hands().write(os.path.join(out, "rope_hands.txt"))
+    hands().write(os.path.join(out, "chain_hands.txt"))  # (ropejitter: `... 0 chain`)
     calm().write(os.path.join(out, "rope_calm.txt"))
     short().write(os.path.join(out, "rope_short.txt"))
     print("rope plays written to", out)
