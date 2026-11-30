@@ -28,7 +28,20 @@
 
 #include "q_defs.h"
 #include "q_limits.h"
+#if defined(_WIN32)
+/* QVR (bs3headers): only sys_socket_t here, without net_sys.h's Winsock (<windows.h> under it: ~300 ms a parse) in each
+   file that only names the drivers' types (net_loop.c, net_dgrm.c): a file that calls sockets includes net_sys.h. */
+#ifndef QVR_SYS_SOCKET_T
+#define QVR_SYS_SOCKET_T
+#if defined(_WIN64)
+typedef unsigned long long sys_socket_t; /* SOCKET: UINT_PTR (net_sys.h asserts it) */
+#else
+typedef unsigned int sys_socket_t;
+#endif
+#endif
+#else
 #include "net_sys.h"
+#endif
 
 struct qsockaddr
 {
