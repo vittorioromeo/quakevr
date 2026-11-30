@@ -2484,6 +2484,7 @@ QVR_CVAR(vr_player_shadows, "3", CVAR_ARCHIVE)
 QVR_CVAR(vr_entity_shadows, "1", CVAR_ARCHIVE)        // blob shadows under monsters and items
 // Dynamic ambient occlusion (vr_ao.cpp): what moves darkens the baked light round it.
 QVR_CVAR(vr_ao_dynamic, "1.5", CVAR_ARCHIVE)            // ellipsoids round monsters, items, gibs and your body: strength (0 off .. 2)
+QVR_CVAR(vr_ao_jobs, "1", CVAR_NONE)                    // the frame's occluder candidates gathered on the job threads (each visible model's shape; the hooks that write as they go, your body, armour, reacting, brains, flames, on the main thread after; the same occluders, vr_ao_hash); 0 all on the main thread (before)
 QVR_CVAR(vr_ao_dynamic_range, "4", CVAR_ARCHIVE)    // how far their darkening reaches, in their radii (1.25 .. 5)
 QVR_CVAR(vr_ao_brush, "1", CVAR_ARCHIVE)              // boxes round doors, lifts, platforms and the item boxes: strength (0 off .. 2)
 QVR_CVAR(vr_ao_models, "1.5", CVAR_ARCHIVE)             // models' own occlusion, baked per vertex as they load (armpits, under guns): strength (0 off .. 2)

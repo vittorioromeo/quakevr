@@ -31,8 +31,14 @@
 #include "glquake.h"
 #include "host.h"
 #include "SDL_stdinc.h"
+#include "vr_agarmor.hpp"
 #include "vr_avatar.hpp"
+#include "vr_brainjiggle.hpp"
 #include "vr_cvars.hpp"
+#include "vr_flamewobble.hpp"
+#include "vr_hitreact.hpp"
+#include "vr_props.hpp"
+#include "vr_weapons.hpp"
 #include "vr_main.hpp"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
@@ -133,14 +139,39 @@ struct Occluder
 za::Vector<Occluder> candidates;
 za::Vector<Occluder> chosen;
 
+// What a model gave the frame's candidates: nothing, one occluder (a gather worker's slot), or "on the main thread after"
+// (vr_ao_jobs: its hooks write as they go, or it is your body's many shapes).
+enum class Got : za::U8
+{
+    None,
+    One,
+    Serial
+};
+
+// A visible model's share of the gather (vr_ao_jobs): pooled, its one occluder or what it gave.
+struct Gathered
+{
+    Occluder o;
+    Got got{Got::Serial};
+    bool pooled{false};
+};
+
 // The choice's buffers, each frame (build: the main thread; the bake's worker has its own).
 struct AoScratch
 {
     za::Vector<const entity_t*> owners; // each candidate's entity
     za::Vector<int> order;              // the candidates in view, nearest first
-    auto members() { return qvr::mem::list(owners, order); }
+    za::Vector<Gathered> gathered;      // each visible model's (vr_ao_jobs), by cl_visedicts' order
+    auto members() { return qvr::mem::list(owners, order, gathered); }
 };
 mem::Scratch<AoScratch> scratch{"ao"};
+jobs::Site gatherSite{"ao occluders' gather"}; // seat-shared: a parallelFor site's counters (vr_jobs_sites)
+// host_framecount: the gather all on the main thread to then, from a new map (the seat's parts its hooks make on first
+// use made by the frames drawn meanwhile)
+int gatherSerialUntil = -1; // seat-shared: the occluders are built once a frame, for both eyes and every seat
+int gatherGeneration = -1; // seat-shared: the map's (worldGeneration)
+za::U64 occluderHash = 1469598103934665603ull; // seat-shared: vr_ao_hash, FNV-1a over the chosen occluders' rows of each build
+long long occluderHashBuilds = 0; // seat-shared: vr_ao_hash's builds
 // The chosen occluders' models and their groups (a model's shapes share one: they don't darken the model itself), at
 // most MAX_OCCLUDERS, filled each frame: a flat array searched in order (build, and each model drawn in each eye).
 struct Group
@@ -324,18 +355,25 @@ void aliasMatrix(const entity_t* e, const aliashdr_t* hdr, float m[16])
     VR_AliasPostTransform(e, m);
 }
 
-void addEllipsoid(Occluder o, float strength, float reach, float group)
+// (slot: a gather worker's model's one occluder, vr_ao_jobs; else the frame's candidates)
+Got addEllipsoid(Occluder o, float strength, float reach, float group, Occluder* slot = nullptr)
 {
     if(za::max(o.size.x, o.size.y, o.size.z) < 1.5f)
     {
-        return;
+        return Got::None;
     }
     o.box = false;
     o.strength = strength;
     o.reach = reach;
     o.influence = za::max(o.size.x, o.size.y, o.size.z) * reach;
     o.group = group;
+    if(slot)
+    {
+        *slot = o;
+        return Got::One;
+    }
     candidates.pushBack(o);
+    return Got::One;
 }
 
 // An ellipsoid round the segment a..b, `radius` across, `extra` beyond each end.
@@ -531,33 +569,53 @@ void addBody(const entity_t* e, const aliashdr_t* hdr, float strength, float rea
     }
 }
 
-void addAlias(const entity_t* e, float strength, float reach)
+// `slot` (a gather worker, vr_ao_jobs): its occluder there, or Got::Serial for what must run on the main thread after
+// (VR_AliasPreTransform's hooks that write as they go: an armour's body, a reacting model's kicks, a brain's spring, a
+// swinging flame; a model not loaded yet; your body's shapes). Everything else here only reads.
+Got addAlias(const entity_t* e, float strength, float reach, Occluder* slot = nullptr)
 {
     // A skeletal copy drawn in its .mdl's place (a ragdoll's "#rag", the Rig Studio's subject on the authored rig: not
     // your body, though bone-posed): a monster's occluder, its own group, as its .mdl had alive.
+    if(slot && (agarmor::sourceOf(e) || hitreact::reacting(e) || brainjiggle::brainChunk(e) || flamewobble::wobbling(e)))
+    {
+        return Got::Serial;
+    }
     const qmodel_t* source = render::sourceModel(e);
     const qmodel_t* model = source ? source : e->model;
-    const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
+    const void* data = Cache_Peek(&model->cache); // (Mod_Extradata is the main thread's: it may load)
+    if(!data)
+    {
+        if(slot)
+        {
+            return Got::Serial;
+        }
+        data = Mod_Extradata(const_cast<qmodel_t*>(model));
+    }
+    const auto* hdr = static_cast<const aliashdr_t*>(data);
     if(!source && VR_AliasBonePoses(e, nullptr))
     {
+        if(slot)
+        {
+            return Got::Serial;
+        }
         if(!view::handBonePoses(e, nullptr) && !view::plateBonePoses(e, nullptr, view::PlatePass::View)) // the jointed hands, the armour's plates: the body's shapes stand for them
         {
             addBody(e, hdr, strength, reach);
         }
-        return;
+        return Got::None;
     }
     if(VR_IsViewEntity(e) || e == &cl.viewent || e == &cl_entities[cl.viewentity])
     {
-        return; // hands, held and holstered weapons: the body's shapes stand for them
+        return Got::None; // hands, held and holstered weapons: the body's shapes stand for them
     }
     if((model->flags & (EF_ROCKET | EF_GRENADE | EF_TRACER | EF_TRACER2 | EF_TRACER3 | EF_ZOMGIB | MOD_NOSHADOW)) ||
        (e->alpha != ENTALPHA_DEFAULT && ENTALPHA_DECODE(e->alpha) < 0.5f))
     {
-        return; // projectiles, flames, beams, see-through things
+        return Got::None; // projectiles, flames, beams, see-through things
     }
     if(hdr->poseverttype != aliashdr_t::PV_QUAKE1 || hdr->numframes <= 0)
     {
-        return;
+        return Got::None;
     }
     glm::vec3 centre, axes[3], half;
     if(ragdoll::drawnBox(e, centre, axes, half))
@@ -572,8 +630,7 @@ void addAlias(const entity_t* e, float strength, float reach)
             o.axes[i] = axes[i];
             o.size[i] = za::max(half[i] * fill[i], 0.25f);
         }
-        addEllipsoid(o, strength, reach, -1.f);
-        return;
+        return addEllipsoid(o, strength, reach, -1.f, slot);
     }
     const int frame = e->frame >= 0 && e->frame < hdr->numframes ? e->frame : 0;
     const maliasframedesc_t& f = hdr->frames[frame];
@@ -585,7 +642,7 @@ void addAlias(const entity_t* e, float strength, float reach)
     // Inside the frame's box, a little narrower than it (arms and weapons reach its corners); as tall, so that it
     // rests on the floor where the model stands.
     shapeFromBox(m, lo, hi, {0.8f, 0.8f, 1.f}, o);
-    addEllipsoid(o, strength, reach, -1.f); // its own group, given below
+    return addEllipsoid(o, strength, reach, -1.f, slot); // its own group, given below
 }
 
 void addBrush(const entity_t* e, float strength)
@@ -642,16 +699,66 @@ void build()
     }
     za::Vector<const entity_t*>& owners = scratch.owners;
     owners.clear();
-    for(int i = 0; i < cl_numvisedicts; i++)
+    // vr_ao_jobs: each alias model's shape on the job threads, into its own slot; then, on the main thread in the visible
+    // list's order, the slots and the rest (brushes, the first alias model, those addAlias gave back): the candidates the
+    // same, in the same order, as all on the main thread. Not in a new map's first frames, and the first alias model
+    // never: the seat's parts its hooks' lookups make on first use (seat::part) made on the main thread.
+    const int count = cl_numvisedicts;
+    if(gatherGeneration != worldGeneration())
+    {
+        gatherGeneration = worldGeneration();
+        gatherSerialUntil = host_framecount + 2;
+    }
+    za::Vector<Gathered>& gathered = scratch.gathered;
+    const bool pooling = vr_ao_jobs.value != 0.f && dynamic > 0.f && host_framecount > gatherSerialUntil;
+    if(pooling)
+    {
+        gathered.resize(static_cast<za::SizeT>(count));
+        bool first = true;
+        for(int i = 0; i < count; i++)
+        {
+            const entity_t* e = cl_visedicts[i];
+            Gathered& g = gathered[i];
+            g.got = Got::Serial;
+            g.pooled = e && e->model && e->model->type == mod_alias && !first;
+            if(g.pooled)
+            {
+                // (VR_AliasPreTransform's lookups that fill their caches on a model's first use, filled here)
+                (void)weapons::modelTransform(e->model);
+                (void)props::drawnSize(e->model);
+            }
+            first = first && !(e && e->model && e->model->type == mod_alias);
+        }
+        hitreact::pauseCost(true); // (tiltModel's cost counter: the main thread's)
+        jobs::parallelFor(gatherSite, static_cast<za::SizeT>(count), 16, [&](za::SizeT b, za::SizeT end) {
+            for(za::SizeT i = b; i < end; i++)
+            {
+                Gathered& g = gathered[i];
+                if(g.pooled)
+                {
+                    g.got = addAlias(cl_visedicts[i], dynamic, reach, &g.o);
+                }
+            }
+        });
+        hitreact::pauseCost(false);
+    }
+    for(int i = 0; i < count; i++)
     {
         const entity_t* e = cl_visedicts[i];
         if(!e || !e->model)
         {
             continue;
         }
-        if(e->model->type == mod_alias && dynamic > 0.f)
+        if(pooling && gathered[i].pooled && gathered[i].got != Got::Serial)
         {
-            addAlias(e, dynamic, reach);
+            if(gathered[i].got == Got::One)
+            {
+                candidates.pushBack(gathered[i].o);
+            }
+        }
+        else if(e->model->type == mod_alias && dynamic > 0.f)
+        {
+            (void)addAlias(e, dynamic, reach);
         }
         else if(e->model->type == mod_brush && brush > 0.f && e != &cl_entities[0])
         {
@@ -732,6 +839,15 @@ void build()
     }
     buildSeconds += za::nanosecondsToSeconds(za::Clock::nowNanoseconds() - t0);
     buildCount++;
+    // vr_ao_hash: the chosen occluders' rows (vr_ao_jobs on and off: the same)
+    const auto* bytes = reinterpret_cast<const unsigned char*>(&block.occ[0][0]);
+    const za::SizeT n = chosen.size() * VECS * 4 * sizeof(float);
+    for(za::SizeT i = 0; i < n; i++)
+    {
+        occluderHash = (occluderHash ^ bytes[i]) * 1099511628211ull;
+    }
+    occluderHash = (occluderHash ^ static_cast<za::U64>(chosen.size())) * 1099511628211ull;
+    occluderHashBuilds++;
 }
 
 // This eye's tiles: each occluder's reach projected with the eye's view-projection (a box round it; the whole view
@@ -1841,6 +1957,15 @@ extern "C" float VR_BrushAOSelf(const entity_t* e)
 namespace
 {
 
+// vr_ao_hash: the chosen occluders' hash over the builds since the last (vr_ao_jobs on and off: the same); then reset.
+void hash_f()
+{
+    Con_Printf("vr_ao_hash: %016llx over %lld builds (vr_ao_jobs %g)\n", static_cast<unsigned long long>(occluderHash),
+        occluderHashBuilds, vr_ao_jobs.value);
+    occluderHash = 1469598103934665603ull;
+    occluderHashBuilds = 0;
+}
+
 void show_f()
 {
     Con_Printf("vr_ao: %d occluders this frame (of %d candidates), choosing them %.3f ms a frame on average\n",
@@ -2053,6 +2178,7 @@ void ao::init()
 {
     Cmd_AddCommand("vr_ao_bench", bench_f);
     Cmd_AddCommand("vr_ao_show", show_f);
+    Cmd_AddCommand("vr_ao_hash", hash_f);
     Cmd_AddCommand("vr_ao_cache_info", cacheInfo_f);
     Cmd_AddCommand("vr_ao_finish", finish_f);
 }

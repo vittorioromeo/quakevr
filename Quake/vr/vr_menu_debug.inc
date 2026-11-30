@@ -968,6 +968,13 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_agarms_jobs_order: the job threads' batch starts with the solves that took longest last frame, so "
                   "the main thread and the job threads finish together (the same results either way: vr_agarms_hash); "
                   "off: in the order queued, as before."),
+        toggle("Ambient Occlusion: Occluders on Job Threads", vr_ao_jobs)
+            .help("vr_ao_jobs: the frame's occluder candidates (a shape round each visible model) gathered on the job "
+                  "threads; your body, armour, reacting models, brains and flames after, on the main thread (the same "
+                  "occluders: vr_ao_hash); off: all on the main thread, as before."),
+        command("Ambient Occlusion: Occluders' Hash", "vr_ao_hash")
+            .help("vr_ao_hash: the chosen occluders' hash over the frames since the last (compare it with Occluders on "
+                  "Job Threads off: the same)."),
         command("Armed Humanoids: Arms' Solve Time", "vr_agarms_cost")
             .help("vr_agarms_cost: the arms' solves since the last (one armed humanoid's arms a frame): how many, us each."),
         command("Armed Monsters' Weapons: Drawn vs Server", "vr_agrunt_weapon_probe")
