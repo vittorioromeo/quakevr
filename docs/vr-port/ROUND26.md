@@ -12302,8 +12302,8 @@ enemies such as death knights and ogres, useless against enemies like the shambl
   Run: `run.sh <tree> -ExtraArgs "-flatscreenmode" -Script "map vrtesthall; god; notarget; vr_flat_legsweep_test shots"
   -QuitOn "flat_legsweep_test: [0-9]+ passed"`; `flat_kick_strip.py <shots> <out.png>` makes the strip (its labels are
   the kick's). Checklist scene `flat_legsweep`.
-- `vr_flat_kick_test`: 12/2 on this branch with the sweep off too (`vr_flat_legsweep_enable 0`): "foot near the middle
-  of the screen" (y -0.42) and "knockdown chance 1.75 times": checks before its crouched step, not the sweep's path.
+- `vr_flat_kick_test`: 14/0 on this branch (origin/next 9a481bcba, with kickhit's retuned test, 14/0 too); the 12/2
+  seen earlier was before kickhit's merge.
 ## kickhit: the kick's and the shove's contact: props pushed, the foot stops at walls and props as a melee hit; misses cost stamina; tired blows slower; the kick's ragdoll speed; exhausted kicks stagger (branch agent/kickhit, 2026-11-30)
 - His words 2026-12-01 (words_1201n.md 1-3): "Kicking and shoving large props should apply a force to them, at the moment
   they seem to do barely anything." "Kicking against geometry makes the foot go through, it should correctly stop at the
