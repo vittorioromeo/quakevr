@@ -12402,6 +12402,34 @@ the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kic
   2.72 (the last frames hand back to the jump's legs, ~5 units off the stance); push 2.02/1.68, damage 1.50/1.25, a miss's
   stamina 7.20/6.00 (1.2x). `shots`: side and first-person frames (Misc/quakevr/flat_kick_strip.py makes the strip).
   vr_flat_kick_test 14/0, vr_flat_kick_hit_test 17/0. Scene `flatkick_jump`.
+
+## Hands steady on fast-swinging ropes and chains (branch agent/ropejitter, 2026-12-01)
+
+His VR note (start, 2026-11-30 17:04): "sometimes the hands and arms jitter a little bit, and sometimes they get
+detached from the rope or chain ... especially the jittering is very off-putting, but obviously don't go overboard to make
+the player be able to get into very unnatural and weird positions."
+
+- Cause (measured): the lower hand jittered, the upper one never did. The server lays the ridden rope's points on the
+  rider's line (top through the bob) only up to the last point above the lowest hand; the piece that hand holds ran to a
+  free point below, which swings behind the rider unevenly. The drawn curve (Catmull-Rom through the points) bent towards
+  that free point at the lower hand, so the hand drawn on it moved 3.5, 2.8, 0.5, 1.2 units on consecutive frames while
+  the server's hold moved a steady 2.3 (and sat 4-5 units off it).
+- Fix: layRider (vr_climbrope.cpp) lays one more point, the end of the piece the lowest hand holds: the rope is straight
+  through both hands (a rope's piece is 16 units, so at most that much under the hand is straight; the feet wrap it
+  there anyway). The bob's physics is unchanged.
+- Detach: a hand drawn on a rope is kept on it while the server's hold is within 32 units of the drawn rope
+  (vr_climb.cpp ropeHoldKeep, ropePalm's new `kept`); before, a hold more than 12 units off (a hard jerk, a late
+  message) dropped the hand to the server's hold for a frame. A new hold still needs 12.
+- IK stretch: not raised. vr_body_arm_stretch is already 1.5 plus the shoulder reach, and the drawn wrist never left its
+  arm in the tests (0.00): more would only allow the unnatural poses he warned about.
+- Test: rope_climb_test.sh `rope_hands` / `chain_hands` (vr_rope_climb_test's new `chain` kind; checks `handsmark`,
+  `hands <jitter> <gap>`; the sampler now also takes the elbow and the wrist-to-arm gap). Pumped to 238 units/s at the
+  hands: palm / arm / elbow jitter max at 72 Hz 2.31 / 2.24 / 2.74 -> 0.57 / 0.59 / 0.32 (chain 2.33 / 2.21 / 2.34 ->
+  0.57 / 0.56 / 0.31); 120 Hz 1.44 / 1.44 / 1.63 -> 0.57 / 0.56 / 0.31; off the drawn rope max 0.91 (was 0.83), the wrist
+  off its arm 0.00. Limits 1.0 and 1.5. All 16 rope_climb_test.sh plays pass except rope_pump (238 of 250 units/s; fails
+  the same without this change), vr_rope_hands_test (flat) 6/0.
+- Open: a regrab higher up while swinging fast misses in the mock (the rope slants, the hold far up it is off to a side);
+  not played. flatslide_test.sh's key checks (3 swaps, R reloads, mouse 4 grabs) fail; unrelated to ropes.
 ## pouch: the ammo pouch in halves only with both kinds; magazine reloads from it a little more lenient (branch agent/pouch, 2026-12-01)
 
 His notes (VR, 2026-11-30): e1m1_2026-11-30_17-17-46 "if the player only has one kind of ammo, then the ammo pouch should not
