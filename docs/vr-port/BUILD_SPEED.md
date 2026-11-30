@@ -1500,6 +1500,42 @@ one after another (cba_report.ps1, Release, nothing else building; CPU-s of the 
 - Checked: game_idiom_hash.sh's 5 scenes identical to origin/next (beasts_bare, armed_mix16, crowd_ad, e1m1_run,
   hip1m1_fight).
 
+## GLM 1.0.3 and lighter GLM function headers (branch agent/glmup, 2026-11-30)
+
+His words (words_1201p, item 2): "Since we have forked GLM, is there anything that we can optimize further there in terms of compilation times? At
+the same time, also manually upgrade GLM to 1.0.3 (https://github.com/g-truc/glm/releases/tag/1.0.3) which seems to
+be the latest version. Do not reintroduce expensive standard library includes."
+
+- **1.0.3**: the official release archive (C:/OHWorkspace/tools/glm-1.0.3), merged into the fork by
+  `Misc/quakevr/glm_check/glm_update.py` (a 3-way merge against 1.0.1 after giving both releases the fork's mechanical
+  edits; README.QVR.md, "Updating from upstream"). No standard header came back: 1.0.3's vec3/vec4 operators go through a
+  new `detail/compute_vector_decl.hpp` that includes `<functional>` (its `std::plus`... are now `glm::qstd::plus`...).
+- **Same results as before**: glm_check 104/0 against upstream 1.0.1 (8 new operator checks). Pristine 1.0.3 differs in
+  4: `dot(vec4)` sums left to right whenever `_MSC_VER` is defined (clang-cl defines it; Android never did), `vec4 *
+  mat4` uses that `dot`, and `-vec3` became `0 - v` (`-(+0)` is `+0`, not `-0`: the sign reaches atan2). The fork keeps
+  1.0.1's `type_vec3.inl`, `type_vec4.inl`, `type_mat3x3.inl`, `type_mat4x4.inl` and the pairwise `dot` under clang;
+  the rest of 1.0.3 is in (README.QVR.md lists what).
+- **Compile time of 1.0.3 itself** (A/B micro TUs, -ftime-trace totals, 9-11 interleaved runs, median; machine shared):
+  1.0.3's own vector operators cost +4-6 ms in every file that includes a vector (vec3 TU 19.4 ms with 1.0.1's
+  operators vs 25.6 with 1.0.3's) - another reason to keep 1.0.1's.
+- **Function headers without the vector types**: `exponential.hpp`, `common.hpp` (func_common.inl), `geometric.hpp`
+  and `matrix.hpp` included vec1-4 / vec3 / vec2-4 only to declare templates on `vec<L, T, Q>`; now vec1 only (the
+  scalar overloads use it) or nothing. No-PCH rebuild (cba_report.ps1 -NoPch, runs A (before), B, B again; header rows
+  of ClangBuildAnalyzer): geometric.hpp x415 7.0 -> 4.9 / 5.8 s, matrix.hpp x366 6.8 -> 4.0 / 4.7, mat3x3.hpp x356 7.9 ->
+  5.1 / 5.9, common.hpp x417 4.7 -> below the list's threshold; glm rows together 44 -> 31 / 36 s. Whole-build CPU
+  620 / 585 / 646 s: the machine's load swings more than that. Micro TU "VR file without the PCH" (vec3, vec2,
+  geometric, common, trigonometric): 86 -> 65 ms median. **With the PCH** (vr_pch.hpp on PC and Android: glm.hpp whole)
+  the VR files don't parse these headers at all: this helps the no-PCH builds and the include tools, not the default
+  build. The game files (no PCH on PC) include only vec3.hpp, unchanged.
+- Measured, no gain (not done): `GLM_FORCE_XYZW_ONLY`, `GLM_FORCE_INLINE`, constexpr off (`GLM_CONSTEXPR` empty): all
+  within noise on the vec3 / VR-file / mat4 micro TUs. `GLM_FORCE_PURE`: nothing to gain (GLM_ARCH is already "unknown",
+  GLM_CONFIG_SIMD 0: no intrinsic headers). The quaternion headers keep vec3/vec4 (their bodies and relational results
+  need them). A lighter `fwd.hpp`: its 24 includers are PCH files. Unused GLM files cost nothing (never opened).
+- Left: GLM's cost now is vec3.hpp in the game TUs (~17 ms each, about half of it setup.hpp + the CRT's assert.h, which
+  the game's C headers bring anyway) and the PCH's glm.hpp (once per build).
+- Checked: build (Release) 0 warnings, Android build_native.sh, glm_check 104/0 (and --all-headers), no-PCH rebuild 0
+  errors. No game tests (his build-only rule, words_1130o; the fork's results are 1.0.1's by glm_check).
+
 ## Dependency audit: headers to split, windows.h and SDL, the C/C++ library left (branch agent/depaudit, 2026-12-01)
 
 His words (words_1201p.md, items 5-7):

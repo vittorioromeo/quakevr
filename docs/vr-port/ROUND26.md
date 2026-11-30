@@ -13287,6 +13287,18 @@ His ask (build report 2026-11-30_203857): "see if we can optimize further". Deta
 - game_rt.h: no split (its own text ~9 ms of 81; the rest is glm, progs.h, the C headers).
 - Checked: build (Release), game_idiom_hash 5 scenes identical to origin/next.
 
+## GLM 1.0.3; lighter GLM function headers (branch agent/glmup, 2026-11-30)
+
+His ask (words_1201p, item 2): "Since we have forked GLM, is there anything that we can optimize further there in terms of compilation times? At
+the same time, also manually upgrade GLM to 1.0.3 (https://github.com/g-truc/glm/releases/tag/1.0.3) which seems to
+be the latest version. Do not reintroduce expensive standard library includes." Details and numbers: BUILD_SPEED.md, "GLM 1.0.3 and lighter GLM function headers".
+- The GLM fork is on 1.0.3 (official release, 3-way merged by `Misc/quakevr/glm_check/glm_update.py`); no standard header
+  came back (1.0.3's new `<functional>` include is gone). Results are still 1.0.1's, bit for bit (glm_check 104/0): the
+  fork keeps 1.0.1's vector/matrix operators and the vec4 `dot` order, because 1.0.3's change `-vec3` of +0 to +0 and
+  round `dot(vec4)` / `vec4 * mat4` differently under clang-cl, and compile slower (+4-6 ms per vector file).
+- exponential/common/geometric/matrix.hpp no longer include the vector types: no-PCH builds -2..-3 s per header
+  (geometric, matrix, mat3x3); the PCH build is unchanged (glm.hpp whole in vr_pch.hpp).
+- GLM_FORCE_XYZW_ONLY / INLINE / no constexpr: measured, no gain.
 ## depaudit: dependency audit (headers to split, windows.h/SDL, the C/C++ library left) (branch agent/depaudit, 2026-12-01)
 
 His words (words_1201p.md): "5. Any other header that could be split in smaller ones to untangle the include tree

@@ -1,6 +1,6 @@
 
 #pragma once
-#include <functional>
+// Quake VR fork: no <functional> (std::plus... are glm::qstd::plus..., detail/qvr_std.hpp)
 #include "_vectorize.hpp"
 
 namespace glm {
@@ -53,7 +53,7 @@ namespace glm {
 		{
 			GLM_FUNC_QUALIFIER GLM_CONSTEXPR static vec<L, T, Q> call(vec<L, T, Q> const& a, vec<L, T, Q> const& b)
 			{
-				return detail::functor2<vec, L, T, Q>::call(std::plus<T>(), a, b);
+				return detail::functor2<vec, L, T, Q>::call(glm::qstd::plus<T>(), a, b);
 			}
 		};
 
@@ -62,7 +62,7 @@ namespace glm {
 		{
 			GLM_FUNC_QUALIFIER GLM_CONSTEXPR static vec<L, T, Q> call(vec<L, T, Q> const& a, vec<L, T, Q> const& b)
 			{
-				return detail::functor2<vec, L, T, Q>::call(std::minus<T>(), a, b);
+				return detail::functor2<vec, L, T, Q>::call(glm::qstd::minus<T>(), a, b);
 			}
 		};
 
@@ -71,7 +71,7 @@ namespace glm {
 		{
 			GLM_FUNC_QUALIFIER GLM_CONSTEXPR static vec<L, T, Q> call(vec<L, T, Q> const& a, vec<L, T, Q> const& b)
 			{
-				return detail::functor2<vec, L, T, Q>::call(std::multiplies<T>(), a, b);
+				return detail::functor2<vec, L, T, Q>::call(glm::qstd::multiplies<T>(), a, b);
 			}
 		};
 
@@ -80,7 +80,7 @@ namespace glm {
 		{
 			GLM_FUNC_QUALIFIER GLM_CONSTEXPR static vec<L, T, Q> call(vec<L, T, Q> const& a, vec<L, T, Q> const& b)
 			{
-				return detail::functor2<vec, L, T, Q>::call(std::divides<T>(), a, b);
+				return detail::functor2<vec, L, T, Q>::call(glm::qstd::divides<T>(), a, b);
 			}
 		};
 
@@ -89,7 +89,7 @@ namespace glm {
 		{
 			GLM_FUNC_QUALIFIER GLM_CONSTEXPR static vec<L, T, Q> call(vec<L, T, Q> const& a, vec<L, T, Q> const& b)
 			{
-				return detail::functor2<vec, L, T, Q>::call(std::modulus<T>(), a, b);
+				return detail::functor2<vec, L, T, Q>::call(glm::qstd::modulus<T>(), a, b);
 			}
 		};
 
@@ -159,8 +159,8 @@ namespace glm {
 			GLM_FUNC_QUALIFIER GLM_CONSTEXPR static bool call(vec<L, T, Q> const& v1, vec<L, T, Q> const& v2)
 			{
 				bool b = true;
-				for (length_t i = 0; i < L; ++i)
-					b = b && detail::compute_equal<T, glm::qstd::numeric_limits<T>::is_iec559>::call(v1.x, v2.x);
+				for (length_t i = 0; b && i < L; ++i)
+					b = detail::compute_equal<T, glm::qstd::numeric_limits<T>::is_iec559>::call(v1[i], v2[i]);
 				return b;
 			}
 		};
