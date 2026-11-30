@@ -12478,3 +12478,47 @@ flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_g
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD start autosaves needed
   the second restore pass, as in questopt5-17), the launches' new files moved to /data/local/tmp/q5_parked18/, the
   lock released. No proximity/power settings touched.
+
+## vrstartpanels: vrstart's settings pavilion becomes menu panels; blades on the range benches (branch agent/vrstartpanels, 2026-12-01)
+
+His words (vrstart_2026-11-30_17-01-41): "In the VR start map, the hut containing all the buttons should be completely
+replaced by a series of new world UI panels. So just make sure to audit what all these buttons are doing and what options
+they provide and just replace them with the more nice and easy to use panels that contain the same set of options and maybe
+even more of them that could make sense to tweak in this particular scenario." (vrstart_2026-11-30_17-02-22): "Add a few
+bayonets and maybe a dagger as well to the tables in the VR start map in the firing range so the player can also experiment
+with those."
+
+- **The audit** (the pavilion's 21 buttons, all `vr_setup_option <key>`, vr_setup.cpp's table): north wall Turning
+  (vr_snap_turn), Turn Speed (vr_turn_speed), Move Towards (vr_movement_mode), Swap Sticks (vr_stick_swap), Run or Walk
+  (cl_alwaysrun), Teleport (vr_teleport_enabled), Climbing (vr_climb), World Scale (vr_world_scale), Standing or Seated
+  (vr_bodycal_seated), Tips (vr_tips); south wall Body (vr_body_mode), HUD (vr_hud_mode), Crosshair (vr_crosshair), Weapon
+  Grip (vr_weapon_grip_mode), Gadget Arm (vr_gadget_arm), Flashlight Side (vr_flashlight_side), Weapon Mode
+  (vr_holster_mode), Reloading (vr_reload_mode), Two-Handed Aim (vr_2h_mode), Swimming (vr_swim); east board Classic Quake
+  (vr_gameplaypresets.cpp's Classic, again: My Settings).
+- **The panels** (func_vr_worldui, clip "fit"; vrstart_gen.py SETTINGS_PANELS): north side, facing in, vrtutorial's two
+  pages shared: "Turning and Looking" (turning, turn speed, sticks, position, world scale | flat: mouse speed, invert,
+  FOV) and "Moving" (comfort, move towards, teleport, default speed, movement speed); south side, two new pages
+  (vr_menu_settings.inc): "Body and Hands" (body, HUD and crosshair by mode, grip, gadget arm, flashlight side, tips) and
+  "Weapons and Play" (weapon mode, reloading by mode, two-handed aim, climbing, swimming); east, where Classic Quake's board
+  stood: "Game Style" (the active preset's line, Classic Quake, Light, Unleashed, My Settings, Difficulty). Every old
+  button's setting is on one; new: Movement Speed, Comfort, the desktop screen's mouse/FOV/visor HUD/crosshair/reloading,
+  the other presets, the difficulty. Their other mode's rows hidden (worldPanelPage, now a list of the five pages; byMode
+  rows). 104 units wide (Game Style 72), middles 64 over the deck; banners over each side and the way in rewritten.
+- **The hut**: its two walls of buttons (the setting boards and caps) and Classic Quake's board, the 21 buttons, the
+  settings tip (vs2_settings) gone; the pavilion's deck, posts, roof and lanterns stay (the bridge's end and the stairs
+  down to the range start on it), with railings now along its north and south sides behind the panels. The generator
+  still draws the removed planks' random grain offsets, so the rest of the island is byte-for-byte as before. Map
+  recompiled (final preset, 1538 s; bsp_holes: the same 2 unlisted faces far south as origin/next's .bsp). Needs
+  quakevr/wads/id_textures.wad (make_id_wad.py) in the tree. The vrtesthall's setting buttons and vr_setup_option stay.
+  A vrstart save from before has its edicts renumbered (21 buttons fewer): vrstart saves are not campaign saves.
+- **Blades** (build_entities): three vr_bayonet on the range benches between the guns and the boxes (y -163, -95, 55,
+  points to the targets) and a weapon_dagger at the second bench's near end.
+- **Test** `vr_worldui_map_test [nobuttons] [page ...]` (vr_worldui.cpp; Debug > Tools "Test This Map's Menu Panels"):
+  the named pages on panels, no vr_setup_option left (nobuttons), then each panel: stood in front, drawn, the mock pointer
+  down its face finds >= 2 rows and none of the other mode's settings, a click on its last setting row (a step inside its
+  top; a bar already at the spot: once more further along) changes it, put back. Run: `run.sh <tree> [-ExtraArgs
+  -flatscreenmode] -Script 'map vrstart;wait10;vr_worldui_map_test nobuttons "Turning and Looking" Moving "Body and
+  Hands" "Weapons and Play" "Game Style"' -QuitOn "worldui_map_test: [0-9]+ passed"`: flat 27/0, VR mock 27/0.
+  vr_worldui_test (vrtutorial) flat 21/0, VR 10/0; settings_page_test 23/0. Scenes vrstart_panels, vrstart_blades.
+  Review images: qvr-kit/scratch/fb1127n/vrstartpanels_flat.png, vrstartpanels_vr.png (north pair, south pair, Game
+  Style, the range).

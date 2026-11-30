@@ -2218,6 +2218,7 @@ struct MapTest
     za::String lastRow;
     za::String wrongNames;
     float clickV{-1.f};
+    float rowStart{0.f};
     cvar_t* setting{nullptr};
     za::String was;
     glm::vec3 target{0.f};
@@ -2380,7 +2381,19 @@ void mapTestFrame()
             // Down the face, a step a frame: the rows under the pointer (the mouse moved there last frame).
             cvar_t* setting = nullptr;
             const char* row = pm().hit.valid && pm().hit.panel == t.panel ? menu::worldRow(t.panel, setting) : "";
-            if(row[0] && ZA_STRCMP(row, t.lastRow.cStr()))
+            // (The click goes a step inside its row's top: below the last row, the margin keeps it selected but a
+            // click there hits nothing.)
+            const bool newRow = row[0] && ZA_STRCMP(row, t.lastRow.cStr());
+            if(newRow)
+            {
+                t.rowStart = t.scanV;
+            }
+            if(setting && !otherModeSetting(*setting, vr) && t.scanV - t.rowStart < 0.035f)
+            {
+                t.setting = setting;
+                t.clickV = t.scanV;
+            }
+            if(newRow)
             {
                 t.rows++;
                 t.lastRow = za::String{row};
@@ -2390,11 +2403,6 @@ void mapTestFrame()
                     t.wrongNames += za::String{setting->name};
                     t.wrongNames += za::String{" "};
                 }
-            }
-            if(setting && !otherModeSetting(*setting, vr))
-            {
-                t.setting = setting;
-                t.clickV = t.scanV;
             }
             t.scanV += 0.03f;
             if(t.scanV < 0.99f)
@@ -2414,6 +2422,7 @@ void mapTestFrame()
             }
             t.was = za::String{t.setting->string};
             st.mock[HAND_MAIN].face.y = t.clickV;
+            st.mock[HAND_MAIN].face.x = 0.67f;
             next(4);
             return;
         }
@@ -2428,7 +2437,18 @@ void mapTestFrame()
         case 5:
         {
             const bool changed = ZA_STRCMP(t.setting->string, t.was.cStr()) != 0;
+            if(!changed && t.frames < 10)
+            {
+                return;
+            }
             Cmd_ExecuteString("-attack", src_command);
+            if(!changed && st.mock[HAND_MAIN].face.x < 0.8f)
+            {
+                // (A bar set where it is clicked may already be there: once more, further along it.)
+                st.mock[HAND_MAIN].face.x = 0.88f;
+                next(4);
+                return;
+            }
             t.tally.check(changed, name, va("panel %d: a click changed %s (%s -> %s)", t.panel, t.setting->name, t.was.cStr(), t.setting->string));
             Cvar_Set(t.setting->name, t.was.cStr());
             t.setting = nullptr;
