@@ -3,7 +3,7 @@
 #include "vr_rigdata.hpp"
 #include "q_types.h"
 #include <stdint.h>
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 #include "q_defs.h"
 #include "q_limits.h"
 #include "sys.h"

@@ -14,7 +14,7 @@
 #include "world.h"
 #include "glquake.h"
 #include "host.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_decals.hpp"
 #include "vr_wounds.hpp"
 #include "vr_bodyblood.hpp"

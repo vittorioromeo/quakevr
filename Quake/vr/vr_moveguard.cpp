@@ -2,7 +2,7 @@
 
 #include "vr_moveguard.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_mp.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "q_limits.h"

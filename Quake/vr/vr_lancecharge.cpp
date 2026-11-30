@@ -7,7 +7,7 @@
 #include "vr_anchor.hpp"
 #include "vr_axestick.hpp"
 #include "vr_backend.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "vr_emissive.hpp"
 #include "q_limits.h"
 #include "common.h"

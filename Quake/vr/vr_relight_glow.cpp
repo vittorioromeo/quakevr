@@ -19,7 +19,7 @@
 #include "vr_engine_render.hpp"
 #include "vr_strings.hpp"
 #include "vr_relight_internal.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_e.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"

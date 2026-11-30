@@ -32,7 +32,7 @@
 //   is red already.
 
 #include "vr_color.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_menu.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include "strl_fn.h"

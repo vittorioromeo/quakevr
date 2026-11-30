@@ -12,7 +12,8 @@
 
 #include "vr_dlightmap.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 #include "sys.h"
 #include "common.h"
 #include "cmd.h"

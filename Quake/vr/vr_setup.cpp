@@ -6,7 +6,12 @@
 #include "vr_setup.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_config.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
+#include "cvars/vr_cvars_misc_v.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>

@@ -5,7 +5,8 @@
 
 #pragma once
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 
 #include <cstdlib>
 

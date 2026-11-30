@@ -2,7 +2,7 @@
 
 #include "vr_warmup.hpp"
 #include "vr_ao.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_diskcache.hpp"
 #include "q_stdinc.h"
 #include "sys.h"

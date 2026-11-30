@@ -7,7 +7,12 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_decals.hpp"
 #include "vr_brushes.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_adgun.hpp"
+#include "cvars/vr_cvars_gore.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
+#include "cvars/vr_cvars_misc_n.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

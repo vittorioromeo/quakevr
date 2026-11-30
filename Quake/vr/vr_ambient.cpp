@@ -24,7 +24,7 @@
 #include "vr_tunables_api.hpp"
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_tunables.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_evict.hpp"

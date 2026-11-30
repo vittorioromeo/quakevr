@@ -21,7 +21,7 @@
 #include "cvar_type.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_tunables.hpp"
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "sys.h"

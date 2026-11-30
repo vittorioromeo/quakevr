@@ -3,7 +3,7 @@
 #include "vr_lowceil.hpp"
 #include "keys_seat.h"
 #include "vr_comfortfade.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
 #include <glm/vec3.hpp>
 #include "cmd.h"
 #include "console.h"

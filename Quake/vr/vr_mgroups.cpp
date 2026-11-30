@@ -12,7 +12,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_tunables.hpp"
 #include "vr_progs.hpp"

@@ -33,7 +33,7 @@
 #include "vr_text3d.hpp"
 #include "vr_foegrab_internal.hpp"
 #include "vr_progs.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_foegrab.hpp"
 #include "vr_tunables.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Span.hpp"

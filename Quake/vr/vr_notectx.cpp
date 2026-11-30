@@ -7,7 +7,8 @@
 #include "vr_weapon_ids.h"
 #include "vr_box3d.hpp"
 #include "vr_checklist.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_knockdown.hpp"
+#include "cvars/vr_cvars_misc_n.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "q_limits.h"

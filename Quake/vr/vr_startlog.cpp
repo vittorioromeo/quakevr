@@ -16,7 +16,7 @@
 #include "vr_startlog.hpp"
 #include "cvar_type.h"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"

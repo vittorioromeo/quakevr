@@ -67,7 +67,9 @@
 #include "vr_flattp.hpp"
 
 #include "vr_api.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_2.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_tunables.hpp"
 #include "vr_avatar.hpp"
 #include "vr_client.hpp"

@@ -45,6 +45,7 @@ constexpr Check checks[] = {
     {"client_prefs", checkClientPrefs, "every QVR_PREF setting in vr_cvars.inc is in vr_clientprefs.cpp's prefNames, and the reverse"},
     {"setpos_walk", checkSetposWalk, "no test script walks after a setpos with its noclip still on"},
     {"game_frames", checkGameFrames, "Quake/game/game_frames.cpp is current (Misc/quakevr/game_frames.py --check; Python)"},
+    {"cvar_areas", checkCvarAreas, "Quake/vr/cvars/ matches vr_cvars.inc (Misc/quakevr/includes/gen_cvar_areas.py --check; Python)"},
 };
 
 // How `all` reports a failure: how many of the check's last lines, the line after them, and whether it fails the build.
@@ -66,6 +67,7 @@ constexpr AllEntry allEntries[] = {
     {"client_prefs", 12, "CLIENT PREFS CHECK FAILED (see Quake/vr/vr_cvars.hpp, QVR_PREF)", true},
     {"setpos_walk", 12, "SETPOS WALK CHECK FAILED (setpos turns noclip on: see docs/vr-port/TESTING.md, 'setpos')", true},
     {"game_frames", 12, "GAME FRAMES CHECK FAILED (run python Misc/quakevr/game_frames.py: docs/vr-port/CODE_STYLE.md, 'Game code')", true},
+    {"cvar_areas", 12, "CVAR AREAS CHECK FAILED (run python Misc/quakevr/includes/gen_cvar_areas.py: Quake/vr/vr_cvars.hpp)", true},
 };
 
 const Check* findCheck(za::StringView name)

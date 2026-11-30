@@ -16,7 +16,8 @@
 #include "vr_box3d.hpp"
 #include "vr_bullettime.hpp"
 #include "vr_gearlights.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_disarmhull.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

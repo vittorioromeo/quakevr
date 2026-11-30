@@ -5,7 +5,7 @@
 #include "client_seat.h"
 
 #include "vr_client.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_player.hpp"
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"

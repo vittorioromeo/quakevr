@@ -1,7 +1,7 @@
 // vr_xr_stall.cpp -- see vr_xr_stall.hpp.
 
 #include "vr_xr_stall.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"

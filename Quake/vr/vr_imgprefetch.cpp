@@ -41,7 +41,7 @@
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
 #include "vr_extmaps.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"

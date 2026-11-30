@@ -34,7 +34,7 @@
 #include "SDL_mouse.h"
 #include "vr_seat.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_api.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

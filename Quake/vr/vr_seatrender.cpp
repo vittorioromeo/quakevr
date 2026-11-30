@@ -23,7 +23,8 @@
 
 #include "vr_avatar.hpp"
 #include "vr_blood.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_emissive.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

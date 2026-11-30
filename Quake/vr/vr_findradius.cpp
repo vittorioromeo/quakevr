@@ -28,7 +28,7 @@
 #include "console.h"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_engine_server.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_mem.hpp"
 
 #include "Zancle/Base/SizeT.hpp"

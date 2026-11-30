@@ -17,7 +17,7 @@
 #include "vr_alloccount.hpp"
 #include "vr_alloccount.h"
 #include "vr_crtheap.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_jobs.hpp"
 
 #include "Zancle/Base/FwdStdNew.hpp" // za::AlignValT (std::align_val_t; not <new>)

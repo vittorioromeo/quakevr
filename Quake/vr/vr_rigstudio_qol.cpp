@@ -15,7 +15,7 @@
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
 #include "vr_box3d.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

@@ -28,7 +28,14 @@
 #include "vr_weapons.hpp" // (its .inc files)
 #include "vr_weight.hpp" // (its .inc files)
 #include "vr_attach.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_attach.hpp"
+#include "cvars/vr_cvars_misc_2.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
+#include "cvars/vr_cvars_weapon.hpp"
 #include "vr_tunables.hpp"
 
 namespace menu_detail

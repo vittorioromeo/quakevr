@@ -17,7 +17,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_profile.h"
 #include "vr_profile.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include "vr_dynres.hpp"
 #include "vr_lighting.hpp"
 #include "vr_alloccount.hpp"

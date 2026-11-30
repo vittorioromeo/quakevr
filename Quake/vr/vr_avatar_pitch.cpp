@@ -17,7 +17,8 @@
 #include "q_types.h"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_body.hpp"
+#include "cvars/vr_cvars_prone.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -39,6 +40,7 @@
 #include "vr_hull.hpp"
 #include "vr_ledges.hpp"
 #include "vr_progs.hpp"
+#include <stdio.h>
 #include "vr_testkit.hpp"
 #include "vr_slide.hpp"
 #include "vr_trace.hpp"

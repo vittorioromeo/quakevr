@@ -37,7 +37,10 @@
 
 #include "vr_box3d_internal.hpp"
 #include "vr_mgroups.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_foegrab.hpp"
+#include "cvars/vr_cvars_knockdown.hpp"
+#include "cvars/vr_cvars_ragdoll.hpp"
 #include "vr_tunables.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Clamp.hpp"

@@ -57,7 +57,8 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_toolgun.hpp"
 #include "vr_api.h"
 
 #include <stdio.h>

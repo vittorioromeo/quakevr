@@ -34,7 +34,7 @@
 #include "vr_seat.hpp"
 #include "vr_backend.hpp"
 #include "vr_config.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
 #include "vr_cvars_util.hpp"
 #include "common.h"
 #include "cvar.h"

@@ -20,7 +20,7 @@
 
 #include "vr_client.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_net.hpp"
 #include "vr_cvars_util.hpp"
 #include "vr_grip.hpp"
 #include "vr_gripfit.hpp"

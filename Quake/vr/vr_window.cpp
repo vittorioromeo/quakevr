@@ -30,7 +30,9 @@
 #include "vr_api.h"
 #include "vr_window.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Base/SizeT.hpp"

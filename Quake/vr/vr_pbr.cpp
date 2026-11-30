@@ -20,7 +20,7 @@
 #include "Zancle/String/String.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_alloccount.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include "vr_tunables.hpp"
 #include "vr_extmaps.hpp"
 #include "vr_files.hpp"

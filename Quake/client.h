@@ -24,7 +24,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define _CLIENT_H_
 
 #include "q_defs.h"
-#include <stdio.h>
+#include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"

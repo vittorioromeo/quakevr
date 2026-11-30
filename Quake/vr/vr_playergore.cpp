@@ -4,7 +4,9 @@
 
 #include "vr_avatar.hpp"
 #include "vr_bloodstream.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_gore.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_player.hpp"
 #include "vr_tunables.hpp"
 #include "vr_decals.hpp"
 #include <glm/vec2.hpp>

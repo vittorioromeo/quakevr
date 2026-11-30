@@ -16,7 +16,7 @@
 #include "vr_box3d_internal.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_box3d.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 
 namespace box3d::detail

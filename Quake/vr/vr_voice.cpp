@@ -19,7 +19,8 @@
 //    Overlap-add normalised by the windows' sum; the peak never above the original's (no clipping).
 
 #include "vr_voice.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_misc_v.hpp"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

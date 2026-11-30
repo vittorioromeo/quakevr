@@ -3,7 +3,7 @@
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vr_geom.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec2.hpp>

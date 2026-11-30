@@ -17,7 +17,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_modelmetadata.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_prop.hpp"
 #include "vr_mem.hpp"
 #include "vr_zancle.hpp"
 #include "Zancle/Base/GetArraySize.hpp"

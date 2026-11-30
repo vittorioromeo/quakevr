@@ -16,7 +16,7 @@
 #include "host.h"
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_evict.hpp"
 #include "vr_trace.hpp"
 

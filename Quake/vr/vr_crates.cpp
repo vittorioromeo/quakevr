@@ -27,7 +27,9 @@
 #include "vr_crates.hpp"
 
 #include "vr_box3d.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include "vr_tunables.hpp"
 #include "vr_debris.hpp"
 #include "vr_held.hpp"

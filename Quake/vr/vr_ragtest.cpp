@@ -27,7 +27,10 @@
 #include "vr_trace.hpp"
 
 #include "vr_box3d.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_knockdown.hpp"
+#include "cvars/vr_cvars_misc_k.hpp"
+#include "cvars/vr_cvars_ragdoll.hpp"
+#include "cvars/vr_cvars_test.hpp"
 #include "vr_cvars_util.hpp"
 #include "vr_tunables.hpp"
 #include "vr_hitreact.hpp"

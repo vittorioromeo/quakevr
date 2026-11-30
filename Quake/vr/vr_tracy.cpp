@@ -29,7 +29,7 @@
 #include "vr_jobs.hpp"
 #include "vr_profile.hpp"
 #include "vr_profile.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include "vr_backend.hpp"
 #include "vr_main.hpp"
 #include "vr_ragdoll.hpp"

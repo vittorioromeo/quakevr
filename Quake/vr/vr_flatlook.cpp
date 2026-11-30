@@ -2,7 +2,7 @@
 
 #include "vr_flatlook.hpp"
 #include "vr_bloom.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"

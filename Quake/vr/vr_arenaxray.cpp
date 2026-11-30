@@ -5,7 +5,7 @@
 
 #include "vr_api.h"
 #include "vr_api_render.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_arena.hpp"
 #include "common.h"
 #include "mathlib.h"
 #include "cvar.h"

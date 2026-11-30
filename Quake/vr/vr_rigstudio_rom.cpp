@@ -9,7 +9,7 @@
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
 #include "vr_agarms.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

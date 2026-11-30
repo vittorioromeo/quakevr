@@ -19,7 +19,7 @@
 #include "vr_client.hpp"
 #include "vr_navfollow.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_n.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
 #include "vr_lines.hpp"

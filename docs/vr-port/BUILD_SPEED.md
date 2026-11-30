@@ -995,3 +995,48 @@ against the step's parent (`--old-tree`), then commit.
   their intrinsics), (3) vr_cvars.hpp / vr_cvars.inc split by area (x435), (4) common.h without stdio.h/stdlib.h for
   the files that only need its types (FILE users are few), (5) vr_hands.hpp (x283) and vr_tunables.hpp (x204),
   (6) imgui_internal.h (6 TUs), (7) progs.h's common.h for the VR files that need only edict_t.
+
+**includes-8** (Winsock over the lean windows.h, FILE without stdio.h, vr_cvars.hpp by area). Each step: syntax_check.py
+over all 1380 files, obj_compare against the step's parent (`--old-tree --align-lines`, an explicit sha: `HEAD` reuses a
+stale `tree_HEAD` export from an earlier run), commit. Kit build (ccache, no PCH) and Android build_native.sh (OpenXR on) at
+the end. No tests (his words: build only).
+- `q_winsock.h`: Winsock 2 on q_windows.h's lean windows.h. `<winsock2.h>` alone includes all of windows.h (OLE, RPC,
+  shell...): 291 -> 146 ms (header_cost). net_sys.h (the net C files) and the curl users (host_cmd.c, net_main.c: curl.h
+  includes winsock2.h itself) include it. Objects: same code; only `/DEFAULTLIB:uuid.lib` left their .drectve (full
+  windows.h's OLE headers asked for it; the link does not need it). windows.h no-PCH: avg 326 -> 258 ms (still x50: the
+  other 42 files call Win32 themselves; NOGDI/NOUSER would save only ~20 ms more, not done).
+- `q_filefwd.h`: FILE declared without `<stdio.h>` (the C library's own typedef repeated: `_iobuf` on the UCRT, `__sFILE`
+  on bionic/Apple, `_IO_FILE` on glibc, else stdio.h), for the headers that only pass a `FILE *` along: common.h, sys.h,
+  cvar.h, keys.h, client.h, savedata.h, vr_api.h, vr_api_render.h, vr_flatplay.hpp, vr_files.hpp. common.h also lost
+  `<stdlib.h>` (unused). One file needed `<stdio.h>` (vr_avatar_pitch.cpp: includes-6 had given the rest theirs).
+  Objects: 78/110 sampled identical, 28 C++ files differ only by the UCRT's `/FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS`
+  directive (no stdio.h), 2 C files only by the UCRT's unused inline stdio functions (sprintf...) they no longer emit.
+- vr_cvars.hpp by area: `Misc/quakevr/includes/gen_cvar_areas.py` writes `Quake/vr/cvars/vr_cvars_<area>.hpp` (80 headers:
+  the word after `vr_`, areas under 20 cvars merged by first letter into vr_cvars_misc_<letter>.hpp; the pasted
+  QVR_AGHOLD/QVR_AGGUN families expanded) from vr_cvars.inc; a header is rewritten only when it changes. qvr_checks
+  `cvar_areas` (gen_cvar_areas.py --check) fails the build when they are out of date. `replace_vr_cvars.py`: 392 files
+  include the areas whose cvars they name instead of vr_cvars.hpp (162 one area, 94 two); 24 keep it (they use QVR_RULE
+  and the kinds, recordingClean, reloadModeBest, vr_backend, or read more than 24 areas: vr_cvars.cpp, the menu pages).
+  Three by hand: vr_fontstyle.cpp (names by token pasting), vr_coopsave.cpp / vr_renderdoc.cpp (InitializerList.hpp).
+  Objects: 380/380 identical (5 OpenXR files have no old side).
+
+| full rebuild (profile_build.sh, QVR_NO_POOL=1) | wall | load | compile CPU-s | frontend |
+|---|---|---|---|---|
+| no PCH, before (includes-7 after) | 64.9 s | 78% | 1034 | 452 |
+| no PCH, after | 56.4 s | 76% | 947 | 342 |
+| his path (PCH), before (includes-7 after) | 73.2 s | 78% | 1028 | 290 |
+| his path (PCH), after | 79.1 s | 83% | 930 | 274 |
+
+- Per header (no PCH): stdio.h x814 16.4 s -> x454 8.4 s; stdlib.h x873 12.6 s -> x653 8.2 s; common.h 21.9 s and
+  vr_cvars.hpp 13.4 s (x435) -> off the list (under its 8.2 s cut-off); windows.h 16.3 -> 12.9 s. His path:
+  vr_cvars.hpp 11.2 s -> under 4.6 s (off the list); stdio.h 9.3 s x407 (the PCH's files).
+- No-PCH top-10 after (load 76%): q_defs.h 17.4 s (x683), glm/vec3.hpp 13.8, game_rt.h 13.8, q_stdinc.h 13.3 (x176),
+  windows.h 12.9 (x50), gtc/quaternion.hpp 12.8, q_gl.h 11.2, mat3x3.hpp 11.2, q_windows.h 10.4 (x36), vr_hands.hpp 9.8.
+  His path top: windows.h 14.8, game_rt.h 14.6, stdlib.h 11.6 (x602), q_stdinc.h 11.6, q_windows.h 11.4, immintrin.h 9.8,
+  game_globals.h 9.5, stdio.h 9.3, vr_tunables.hpp 9.0, vr_box3d_internal.hpp 9.0.
+- Not done: vr_box3d_internal.hpp (x27, ~0.3 s: the cost is spread over ~90 includes the integration files mostly use;
+  header_cost shows no single fat child), vr_hands.hpp / vr_tunables.hpp (vr_tunables.inc: 3091 entries expanded twice;
+  an area split like the cvars' is the way), imgui_internal.h, q_defs.h. windows.h's 42 genuine Win32 files: moving their
+  calls behind sys wrappers changes code (not obj-provable), left for a decision.
+- Next: (1) vr_tunables.hpp by area (as gen_cvar_areas.py: x204, 44 ms), (2) q_stdinc.h's last 176 users (game_rt.h x97:
+  the game groups), (3) vr_hands.hpp (x283: its glm::mat3 members), (4) windows.h wrappers if he wants code moved.

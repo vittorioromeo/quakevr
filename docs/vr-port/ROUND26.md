@@ -10915,3 +10915,24 @@ automation and effort, tool updates, pitfalls).
   sys.h off the no-PCH top list; his path's immintrin.h x61 -> x31. Whole-build CPU-s not comparable (78% machine load
   from other workers on every run). Next steps ranked there (windows.h x50, vr_box3d_internal.hpp, vr_cvars split...).
 - Not done from the brief: imgui_internal.h, the progs.h/protocol.h/common.h splits, the vr_cvars.hpp split.
+
+## Include untangling, phase 8: Winsock over the lean windows.h, FILE without stdio.h, vr_cvars.hpp by area (branch agent/includes-8, 2026-11-30)
+
+- No behaviour change (include lines, header splits, a generated header set; every step proved by obj_compare).
+- `q_winsock.h`: Winsock 2 over q_windows.h's lean windows.h, for net_sys.h and the curl users (winsock2.h alone is all
+  of windows.h: 291 -> 146 ms a parse).
+- `q_filefwd.h`: FILE without `<stdio.h>` (the C library's own typedef: UCRT, bionic, glibc, Apple; else stdio.h) for
+  common.h, sys.h, cvar.h, keys.h, client.h, savedata.h, vr_api.h, vr_api_render.h, vr_flatplay.hpp, vr_files.hpp;
+  common.h without `<stdlib.h>`. A file that calls stdio includes `<stdio.h>` itself.
+- vr_cvars.hpp by area: `Quake/vr/cvars/vr_cvars_<area>.hpp` (80 headers) generated from vr_cvars.inc by
+  `Misc/quakevr/includes/gen_cvar_areas.py`. **After adding a cvar, run it** (the build's new qvr_checks `cvar_areas`
+  check fails until you do). A file includes the areas of the cvars it reads (`cvars/vr_cvars_flat.hpp`...); vr_cvars.hpp
+  still declares them all (with the kinds, recordingClean, reloadModeBest) and stays for files that need those or most
+  areas. `replace_vr_cvars.py` did the 392 files (`--add FILE` gives a file the areas it names).
+- Numbers (BUILD_SPEED.md, "includes-8"): no PCH 1034 -> 947 CPU-s, frontend 452 -> 342 (load 78 -> 76%); his path 1028
+  -> 930, frontend 290 -> 274 (load 78 -> 83%). stdio.h x814 -> x454, stdlib.h x873 -> x653; common.h (21.9 s) and
+  vr_cvars.hpp (13.4 s) off the no-PCH top list.
+- Tests: none (his words: build only). syntax_check all files, kit build (ccache, no PCH), his path profiled, Android
+  build_native.sh (OpenXR on).
+- Not done: vr_box3d_internal.hpp, vr_hands.hpp / vr_tunables.hpp, imgui_internal.h, q_defs.h; windows.h's 42 Win32
+  files (moving their calls behind wrappers changes code). Next steps ranked in BUILD_SPEED.md.

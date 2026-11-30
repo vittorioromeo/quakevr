@@ -14,7 +14,13 @@
 
 #include "keys_seat.h"
 #include "vr_hand.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_menu.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_v.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_deathview.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

@@ -16,7 +16,8 @@
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_geom.hpp"
 
 #include "Zancle/Algorithm/Copy.hpp"

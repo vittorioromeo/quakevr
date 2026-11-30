@@ -15,7 +15,7 @@
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_box3d.hpp"
 #include "vr_jobs.hpp"
 #include "vr_stats.hpp"
 #include "vr_alloccount.h"

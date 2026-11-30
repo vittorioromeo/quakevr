@@ -1,7 +1,7 @@
 // vr_poselive.cpp -- the Pose Studio's Live mode: see vr_poselive.hpp.
 
 #include "vr_poselive.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

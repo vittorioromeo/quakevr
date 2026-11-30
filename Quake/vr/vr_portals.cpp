@@ -3,7 +3,9 @@
 #include "vr_portals.hpp"
 #include <stdio.h>
 #include "q_types.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

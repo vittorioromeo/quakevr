@@ -13,7 +13,7 @@
 #pragma once
 
 #include "cvar_type.h"
-#include <stdio.h>
+#include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
 #include "vr_tunables_api.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>

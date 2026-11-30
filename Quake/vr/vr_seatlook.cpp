@@ -34,7 +34,7 @@
 #include "client.h"
 #include "vr_seat.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_player.hpp"
 #include "vr_menu.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 

@@ -20,7 +20,8 @@
 #include "vr_water.hpp"
 #include "vr_ambient.hpp"
 #include "vr_particles_internal.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_particle.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 namespace qvr::particles

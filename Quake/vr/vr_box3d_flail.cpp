@@ -50,7 +50,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_tunables.hpp"
 
 namespace box3d::detail

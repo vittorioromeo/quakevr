@@ -25,7 +25,8 @@
 #include "vr_aglegs.hpp"
 #include "vr_client.hpp"
 #include "vr_agpose.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_geom.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"

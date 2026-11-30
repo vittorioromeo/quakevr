@@ -5,7 +5,7 @@
 #include "vr_hand.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_api.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

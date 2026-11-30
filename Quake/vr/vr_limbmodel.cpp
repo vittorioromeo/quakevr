@@ -26,7 +26,7 @@
 #include "vr_bytes.hpp"
 #include "vr_limbmodel.hpp"
 #include "vr_box3d.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_api.h"
 #include "vr_jobs.hpp"

@@ -7,7 +7,7 @@
 // scoreboard's `ping`.
 
 #include "vr_api.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "common.h"
 #include "cmd.h"
 #include "server.h"

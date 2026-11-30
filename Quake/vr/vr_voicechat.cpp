@@ -31,7 +31,9 @@
 
 #include "vr_voicechat.hpp"
 #include "vr_voicenotes.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_n.hpp"
+#include "cvars/vr_cvars_misc_v.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_backend.hpp"
 #include "vr_input.hpp"

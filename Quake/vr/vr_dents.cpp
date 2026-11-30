@@ -15,7 +15,8 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_modelmetadata.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_gore.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_mem.hpp"
 #include "vr_ragdoll.hpp"
 

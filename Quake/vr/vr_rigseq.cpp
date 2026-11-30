@@ -3,7 +3,7 @@
 #include "vr_rigseq.hpp"
 #include "vr_client.hpp"
 #include "vr_agarms.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

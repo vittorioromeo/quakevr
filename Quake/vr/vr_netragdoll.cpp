@@ -28,7 +28,7 @@
 #include "vr_seat.hpp"
 #include "vr_api_render.h"
 #include "vr_box3d.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_net.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_netsnap.hpp"
 #include "vr_progs.hpp"

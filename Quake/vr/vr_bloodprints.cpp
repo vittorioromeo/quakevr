@@ -4,7 +4,10 @@
 #include "vr_geom.hpp"
 #include "vr_mem.hpp"
 #include "vr_trace.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_tunables.hpp"
 #include "vr_decals.hpp"
 #include <glm/vec2.hpp>

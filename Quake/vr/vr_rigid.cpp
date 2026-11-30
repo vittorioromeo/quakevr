@@ -13,7 +13,10 @@
 #include <float.h>
 #include "vr_box3d.hpp"
 #include "vr_carry2h.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
+#include "cvars/vr_cvars_prop.hpp"
 #include "vr_mem.hpp"
 #include "vr_weapons.hpp"
 #include <glm/vec3.hpp>

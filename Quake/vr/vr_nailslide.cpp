@@ -15,7 +15,7 @@
 
 #include "vr_view_internal.hpp"
 #include "vr_client.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_n.hpp"
 #include "vr_tunables.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"

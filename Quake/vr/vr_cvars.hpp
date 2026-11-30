@@ -1,5 +1,7 @@
 // vr_cvars.hpp -- Quake VR cvars by name (definitions generated from vr_cvars.inc): include it only where one is read
-// (vr_x.value), so an edit of the list recompiles those files alone. The rest that was here has headers of its own:
+// (vr_x.value), so an edit of the list recompiles those files alone. A file that reads a few cvars includes their areas
+// instead (cvars/vr_cvars_<area>.hpp, generated from vr_cvars.inc by Misc/quakevr/includes/gen_cvar_areas.py: rerun it
+// after adding a cvar; the build's cvar_areas check says so). The rest that was here has headers of its own:
 // - vr_tunables.hpp: the tuning constants by name (vr_tunables.inc); their type and functions: vr_tunables_api.hpp;
 // - vr_monstervalues.hpp, vr_weaponvalues.hpp: the data tables' named values (vr_monsterdata.inc, vr_weaponvalues.inc);
 // - vr_cvars_util.hpp: cvars::forEach, cvars::Override, cvars::Snapshot;

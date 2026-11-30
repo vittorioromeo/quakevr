@@ -1,7 +1,7 @@
 // vr_agpose.cpp -- armed humanoids' pose keys (vr_agpose.hpp).
 
 #include "vr_agpose.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>

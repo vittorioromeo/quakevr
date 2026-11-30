@@ -8,7 +8,7 @@
 
 #include "q_types.h"
 #include "vr_backend.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
 #include "q_defs.h"
 #include "sys.h"
 #include "strl_fn.h"
