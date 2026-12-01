@@ -159,6 +159,11 @@ struct Gait
     glm::vec3 dir{1.f, 0.f, 0.f};
     float stride{0.f};      // metres, one step
     float lift{0.f};        // metres, the swinging foot at its highest
+    // tpbody: the walk's pace and way (while walking), and lying down the crawl's cycle (avatar::GaitNow).
+    float run{0.f};         // 0 a slow walk .. 1 a full run
+    float forward{1.f};     // the walk's way along the body's facing (-1 .. 1)
+    float crawlPhase{0.f};  // radians, a full cycle is a crawl stroke of each side
+    float crawl{0.f};       // 0 still .. 1 crawling, eased
 };
 
 struct Water
@@ -201,6 +206,12 @@ void updateWater(const Body& b, const hands::State& s, float dt);
 void updateGait(const Body& b, float dt);
 void updateStance(const Body& b, const glm::vec3& stand, float dt);
 void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& still);
+// tpbody: the trunk's motion with the walk (vr_flat_gait_*): the hips turned towards the leg ahead, the chest back the other
+// way, the trunk swayed over the standing foot about the neck's top and bobbed (lowest as a foot lands); `share` of it.
+// solveTorso, before the body's pitch, on bodies vr_flat_gait_trunk picks (`flatBody`: a flat-screen player's).
+void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody);
+// tpbody: the posed body's crawl's share (lying down and moving: Gait::crawl), on bodies vr_flat_crawl picks.
+[[nodiscard]] float crawlShare();
 
 // ---- Climbing (vr_avatar_climb.cpp) ----
 
@@ -335,6 +346,9 @@ void initLie();
 // proneroll (vr_avatar_roll.cpp): vr_prone_roll_test, run from each posed local body (captureLieProbe).
 void rollTestFrame(const Body& b, const hands::State& s);
 void initRoll();
+// tpbody (vr_avatar_gaittest.cpp): vr_flattpbody_test, run from each posed local body.
+void gaitTestFrame(const Body& b, const hands::State& s);
+void initGaitTest();
 
 // The legs', climbing's and the pitch's state of one body, carried from frame to frame (the globals above are the body
 // being posed): swapMotion (vr_avatar_legs.cpp) exchanges them with another body's (poseOther).

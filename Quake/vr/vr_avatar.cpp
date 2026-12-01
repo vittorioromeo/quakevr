@@ -796,6 +796,16 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         }
     }
 
+    // tpbody (his words 2026-12-01: "the player's torso is almost completely still while walking/running, which looks
+    // unnatural"): the trunk moves with the walk (vr_avatar_legs.cpp gaitTrunk: the hips and the chest turned against each
+    // other, a sway and a bob), not the reference poses; less lying down, sliding, on a rope, swimming, climbing, sighted.
+    if(crouchPose)
+    {
+        // (Gone within the first fifth of a slide's ease: its pelvis on the floor bobbed 1.8 units with it, vr_body_lie_test.)
+        const float unslid = za::max(0.f, 1.f - 5.f * bodyPitch.sliding);
+        gaitTrunk(b, top, (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) * leanKeep * (1.f - ads.w), flatBody);
+    }
+
     // The body's pitch (vr_avatar_pitch.cpp; swimming under water: vr_body_swim_tilt): the trunk turned forward about the
     // top of the neck, so the head stays at the eyes; the arms and legs solve from the turned shoulders and hips (not
     // the reference poses).
@@ -2330,6 +2340,7 @@ glm::vec3 pose(const hands::State& s, qmodel_t* model, const entity_t* ent, cons
             logClimbing(b);
             traceLean(b, s);
             captureLieProbe(b, s);
+            gaitTestFrame(b, s);
         }
     }
 
@@ -2578,6 +2589,19 @@ bool ownPitch(float& angle, float& lying, float& sliding)
     lying = bodyPitch.lying;
     sliding = bodyPitch.sliding;
     return true;
+}
+
+GaitNow ownGait()
+{
+    // (outside poseOther the globals are your own body's motion: swapMotion puts them back)
+    GaitNow g;
+    g.phase = gait.phase;
+    g.walk = gait.amount * (1.f - za::max(bodyPitch.lying, bodyPitch.sliding)) * (1.f - water.swim) * (1.f - za::clamp(climbing.weight, 0.f, 1.f));
+    g.run = gait.run;
+    g.forward = gait.forward;
+    g.crawlPhase = gait.crawlPhase;
+    g.crawl = crawlShare(); // (vr_flat_crawl 0: the hands keep still too)
+    return g;
 }
 
 bool otherClimb(int player, float& weight)

@@ -1,0 +1,10 @@
+# flat_tp_body: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode):
+# the third-person body walking, running and crawling (tpbody: vr_flat_gait_*, vr_flat_arm_swing*, vr_flat_crawl*,
+# the relaxed free arm vr_flat_relaxed_*; vr_flattpbody_test). An axe (one-handed: vr_flat_1h_axe) in the right hand, the left empty, open floor
+# ahead in vrtesthall.
+title Flat-screen: third-person body walking, running and crawling
+map vrtesthall
+notarget
+give "Axe" main
+cvar vr_flat_tp 1
+hint Play with -flatscreenmode, the third-person camera on (F10 or vr_flat_tp 1), an axe in the right hand. Stand: the left arm hangs relaxed, the elbow a little bent, not stretched. Walk, then run (Shift): the left arm swings opposite the left leg, more running; the hips and chest turn against each other with the steps, the trunk sways and bobs a little. Lie down (X) and move: the legs draw up in turn and the left hand reaches and pulls with them; stop: all still. Tunables: Debug > Tunables > Flatscreen > Free Hands (Arm Swing, Walk: Trunk ..., Crawl ...).

@@ -886,14 +886,25 @@ constexpr glm::vec3 anchorFromShoulder{2.5f, -3.f, 12.f};
 // model's bones), stretched up to vr_body_arm_stretch, then the shoulder reaching out by vr_body_shoulder_reach — the
 // same order and the same numbers vr_avatar.cpp solves the arm with ("only past all of it does the hand leave the arm").
 // Body Calibration's own measured arms differ from the model's; the tests run without it.
-[[nodiscard]] float armSpan()
+[[nodiscard]] float armMetre()
 {
     // (a bot's arms at its own height: poseBot)
-    const float m2w = units::metresToUnits() * (bot != nullptr ? bot->eyeHeight / units::modelEyeHeight : units::bodyScale());
+    return units::metresToUnits() * (bot != nullptr ? bot->eyeHeight / units::modelEyeHeight : units::bodyScale());
+}
+
+// The arm as it is, unstretched: shoulder to wrist, straight (the bones alone). tpbody (his words 2026-12-01: "the other arm
+// is very stretched in an unnatural pose"): the relaxed hand's place is a share of this, not of armSpan, whose stretch put
+// it 1.4 times the arm's length below the shoulder.
+[[nodiscard]] float armNatural()
+{
     float upper, fore;
     avatar::armBones(upper, fore);
-    const float bones = (upper + fore) * m2w * za::clamp(vr_body_arm_length.value, 0.5f, 2.f);
-    return bones * za::max(1.f, vr_body_arm_stretch.value) + za::max(0.f, vr_body_shoulder_reach.value) * m2w;
+    return (upper + fore) * armMetre() * za::clamp(vr_body_arm_length.value, 0.5f, 2.f);
+}
+
+[[nodiscard]] float armSpan()
+{
+    return armNatural() * za::max(1.f, vr_body_arm_stretch.value) + za::max(0.f, vr_body_shoulder_reach.value) * armMetre();
 }
 
 // The body pose's limits, the part of them that is shape and not taste.
@@ -920,6 +931,68 @@ constexpr float stanceFadeTo = 55.f;
         return za::clamp(bot->lying, 0.f, 1.f);
     }
     return bodyPose() ? keyState().proneRatio : 0.f;
+}
+
+// tpbody (his words 2026-12-01: "The arm that doesn't hold anything should also realistically swing a bit as the player
+// is moving"): a relaxed hand's arm swung forward about its shoulder (radians; back is negative) opposite its own side's
+// leg, on the legs' own gait (avatar::ownGait: the body as drawn), Arm Swing at a walk to Arm Swing Run at a full run,
+// none sideways, sliding, swimming or lying down; `share` of it (the relaxed pose's: none in the guard). The legs put the
+// left foot ahead at the gait's 0 (vr_avatar_legs.cpp gaitOffset), so the right arm is ahead there.
+// The swing behind the shoulder is this share of the one in front (a walker's arm swings further forward than back; the
+// back of a full run's swing also stretched the arm 5%, the hand's own turn carrying its wrist off).
+constexpr float armSwingBack = 0.6f;
+
+[[nodiscard]] float armSwingDeg(const Tunable& t)
+{
+    return za::clamp(t.value, -45.f, 45.f);
+}
+
+[[nodiscard]] float armSwingMost()
+{
+    return glm::radians(za::max(za::fabs(armSwingDeg(vr_flat_arm_swing)), za::fabs(armSwingDeg(vr_flat_arm_swing_run))));
+}
+
+[[nodiscard]] float armSwing(int h, float share)
+{
+    const avatar::GaitNow g = avatar::ownGait();
+    const float walk = armSwingDeg(vr_flat_arm_swing);
+    const float amp = glm::radians(walk + (armSwingDeg(vr_flat_arm_swing_run) - walk) * g.run);
+    const float phase =
+        g.phase + glm::radians(za::clamp(vr_flat_arm_swing_phase.value, -180.f, 180.f)) + (h == HAND_OFF ? glm::pi<float>() : 0.f);
+    return amp * za::cos(phase) * g.forward * g.walk * share * (1.f - proneShare());
+}
+
+// tpbody (his words 2026-12-01: "While lying down, legs and arms should crawl while the player is moving"): lying down,
+// a relaxed hand rests on the floor ahead of its shoulder (Crawl Out, Crawl Down of the unstretched arm, `natural`); moving,
+// the two crawl in turn on the legs' crawl (avatar::ownGait: the leg on the other side drawn up as a hand reaches): each
+// reaches out to Crawl Reach, lifted (Crawl Lift), and pulls back along the floor to Crawl Pull. A hand in the guard
+// (`guard`: both hands empty) crawls only while moving; still, it keeps its guard. Shares of the arm off the shoulder,
+// in the hang's level frame (`at`), and the hand's pitch and roll, eased in by how far down he is.
+void crawlPose(int h, float guard, float natural, float sideOf, glm::vec3& at, float& pitchTo, float& rollTo)
+{
+    const float lying = proneShare();
+    if(lying <= 0.f)
+    {
+        return;
+    }
+    const avatar::GaitNow g = avatar::ownGait();
+    const float w = lying * ((1.f - guard) + guard * g.crawl);
+    if(w <= 0.f)
+    {
+        return;
+    }
+    const float reach = za::clamp(vr_flat_crawl_reach.value, -0.5f, 1.f);
+    const float pull = za::clamp(vr_flat_crawl_pull.value, -0.5f, 1.f);
+    const float psi = g.crawlPhase + (h == HAND_OFF ? glm::pi<float>() : 0.f);
+    const float ahead = 0.5f * (reach + pull) + 0.5f * (reach - pull) * za::cos(psi) * g.crawl;
+    // (lifted on the way forward: the reach growing, the second half of its cycle)
+    const float lift = za::clamp(vr_flat_crawl_lift.value, 0.f, 0.5f) * za::max(0.f, -za::sin(psi)) * g.crawl;
+    const glm::vec3 crawlAt =
+        glm::vec3{ahead, sideOf * za::clamp(vr_flat_crawl_out.value, -0.5f, 1.f), -za::clamp(vr_flat_crawl_down.value, -0.5f, 1.f) + lift} *
+        natural;
+    at += (crawlAt - at) * w;
+    pitchTo += (za::clamp(vr_flat_crawl_pitch.value, -90.f, 90.f) - pitchTo) * w;
+    rollTo += (sideOf * za::clamp(vr_flat_crawl_roll.value, -180.f, 180.f) - rollTo) * w;
 }
 
 // A lying-down gun pose number at the look `pitch` (Quake's: positive down): `level` at a level look, going to `down`
@@ -5563,16 +5636,35 @@ void poseHands(hands::State& s, const glm::vec3& aim)
             if(restPose >= 0 || propFist)
             {
                 // (Shares of the arm's reach off the shoulder, level with the body; the punch's or shove's swing on top.)
-                const float span = armSpan(), g = fs().guard[h];
+                // (tpbody: the relaxed hand's shares of the unstretched arm, armNatural -- of armSpan, the stretched arm and
+                // the shoulder's reach, it hung 1.4 arms below the shoulder: his attachment 1, 2026-12-01; the guard's as before.)
+                const float span = armSpan(), natural = armNatural(), g = fs().guard[h];
                 const auto mixed = [g](const Tunable& relaxed, const Tunable& guard) {
                     return poseNum(relaxed) + (poseNum(guard) - poseNum(relaxed)) * g;
                 };
-                at = glm::vec3{mixed(vr_flat_relaxed_fwd, vr_flat_guard_fwd), sideOf * mixed(vr_flat_relaxed_out, vr_flat_guard_out),
-                         -mixed(vr_flat_relaxed_down, vr_flat_guard_down)} *
-                         span +
-                     swing;
+                const glm::vec3 relaxedAt =
+                    glm::vec3{poseNum(vr_flat_relaxed_fwd), sideOf * poseNum(vr_flat_relaxed_out), -poseNum(vr_flat_relaxed_down)} * natural;
+                const glm::vec3 guardAt =
+                    glm::vec3{poseNum(vr_flat_guard_fwd), sideOf * poseNum(vr_flat_guard_out), -poseNum(vr_flat_guard_down)} * span;
+                at = relaxedAt + (guardAt - relaxedAt) * g + swing;
                 pitchTo = mixed(vr_flat_relaxed_pitch, vr_flat_guard_pitch);
                 rollTo = sideOf * mixed(vr_flat_relaxed_roll, vr_flat_guard_roll);
+                // tpbody: the relaxed arm swings with the walk, opposite its leg (armSwing); lying down, the hands crawl
+                // (crawlPose). Not a bot's (its body is posed from the server's own gait), not under a punch or a shove.
+                if(bot == nullptr && !punching(h) && !shoving(h))
+                {
+                    // (the back of the swing shorter than its front, as a walker's: armSwingBack)
+                    const float swung = armSwing(h, 1.f - g);
+                    const float turn = swung < 0.f ? swung * armSwingBack : swung;
+                    // (about the shoulder's level axis across the body: forward and up, the hand's fingers with the arm)
+                    at = glm::vec3{at.x * za::cos(turn) - at.z * za::sin(turn), at.y, at.x * za::sin(turn) + at.z * za::cos(turn)};
+                    // (the elbow bends at the front of the swing, half as much at the back: the hand's own turn carries
+                    // its wrist further off there, which stretched the arm 7% at a run)
+                    const float through = za::sin(turn) / za::max(1e-3f, za::sin(armSwingMost()));
+                    at *= 1.f - za::clamp(poseNum(vr_flat_arm_swing_bend), 0.f, 0.3f) * (through > 0.f ? through : -0.5f * through);
+                    pitchTo -= glm::degrees(turn);
+                    crawlPose(h, g, natural, sideOf, at, pitchTo, rollTo);
+                }
             }
             const glm::vec3 level = shoulder(s, h) + nudge + levelFwd * at.x + levelRight * at.y + levelUp * at.z;
             s.pos[h] += (level - s.pos[h]) * fs().hang[h];

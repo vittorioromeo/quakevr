@@ -930,6 +930,11 @@ za::Vector<Item> pageDebugTests()
             .help("vr_flatcrouchlean_test [shot] (-flatscreenmode, standing still on open floor): upright and crouched, straight "
                   "and at a full lean right: the eye's move, the view's roll and the trunk's sideways tilt; crouched no more than "
                   "upright (vr_flat_lean_crouch_*, vr_body_crouch_lean_most). Lines and a verdict (flatcrouchlean)."),
+        command("Third-Person Body Walk and Crawl Test", "vr_flattpbody_test")
+            .help("vr_flattpbody_test (-flatscreenmode, a one-handed weapon in the right hand, the left empty, open floor ahead): "
+                  "standing, walking, running, stopping, then lying down and crawling: the free arm relaxed (elbow bent, never "
+                  "stretched) and swinging opposite its leg, the trunk's turn, sway and bob with the walk, the legs and hands "
+                  "crawling in turn only while moving (vr_flat_arm_swing*, vr_flat_gait_*, vr_flat_crawl*). Verdict flattpbody."),
         command("Headset Crouch and Floor Test", "vr_body_crouch_test")
             .help("vr_body_crouch_test [<standing> <crouched> <floor> m] | watch (a headset game, the mock's head): standing, a "
                   "deep crouch held 2 s (never lying down, the ammo pouch still, on the belt, in reach; the feet under the hips; "
