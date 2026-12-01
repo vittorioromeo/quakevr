@@ -18,6 +18,11 @@ Flat-screen: run about with your head torch lit: its beam barely bobs against th
 Flat-screen: take the wall torch and run and strafe with it: the flame stays on the torch's head through the bob and the turn, no lag behind it. {tags:flatscreen} {test:flat_torch_run}
 Flat-screen: fire the shotgun empty, R, and right-click mid-reload: it goes straight to the sights, the reload stops and the left hand never punches. {tags:flatscreen,weapons} {test:flat_proc_reload}
 Flat-screen: mid-reload press swap (3), throw (B), the holster key (5), force grab or attach: the reload stops (the shells go back in the pouch) and the key does its job, none dropped; jump, crouch, run and E don't stop it. {tags:flatscreen,weapons} {test:flat_proc_reload}
+VR: Tutorial pool: the Swimming Style panel has only Swimming, Stick Swimming and Jump Out of Water (no Air Supply, no Underwater FX). {tags:vr} {test:tutorial_swimpanel}
+Flat-screen: Tutorial pool: there is no swimming panel on the wall; dive in and the view goes murky green and wobbles as it does in a headset. {tags:flatscreen} {test:tutorial_swimpanel}
+Flat-screen: Tutorial firing range: the Weapon Settings panel has Static Visor Crosshair; cycle Crosshair through Off, Visor and Classic and the panel never moves, resizes or changes its text size. {tags:flatscreen,weapons} {test:tutorial_rangepanel}
+Flat-screen or VR: Tutorial blades room: the table holds one sword, one dagger and one axe; wait a couple of minutes and no more appear; take one away and it comes back a few seconds later. {tags:vr,flatscreen,weapons} {test:tutorial_blades}
+Flat-screen or VR: VR hub settings pavilion: no Game Style panel by the stairs (Run Setup has the presets and difficulty); the four other panels work as before. {tags:vr,flatscreen} {test:vrstart_panels}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

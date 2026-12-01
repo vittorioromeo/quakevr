@@ -13742,6 +13742,51 @@ server, alias submission in every scene, and (new) the spatial audio mix at 4.2-
 changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
 Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.
 
+## Tutorial and hub panels: swim rows, fixed layout, the dagger pile, no Game Style panel, flat underwater view (branch agent/tutfix3, 2026-12-01)
+
+His words (words_1201t): 10. "the swimming options world UI panel should not include "air supply" nor "underwater fx".
+... we don't really apply any underwater distorsion in flatscreen with the default settings, it should match the same
+distorsion we have in VR. If there are no reasonable settings to change for swimming in flatscreen mode, just
+conditionally hide the world panel in flatscreen." 11. "the firing range world UI panel should also include the "static
+visor crosshair" option ... It would be nice if the panel precalculated the maximum size needed and never dynamically
+resized/relayouted while changing options." 14. "there were hundreds of swords on the table. Something is spawining them
+continuously ... regardless the swords should not spawn forever." 16. "get rid of the "game style" panel altogether in
+the VR hub, those options are handled by the run setup menu anyway."
+
+- **Swimming Style** (vr_menu_pages.inc pageTutorialSwimming): Swimming, Stick Swimming, Jump Out of Water (headset
+  rows); Air Supply and Underwater FX gone. A flat screen has none of its rows left, so the panel is not shown there:
+  `menu::worldPageShown` (a world panel's page with no row of this mode's: not drawn, not pointed at; before, a page all
+  of the other mode's showed its rows greyed). Swim Strokes (vr_flat_swim, cosmetic) was not added to keep one there.
+- **Flat underwater view** (vr_water.cpp `underwaterViewHere`): the headset's underwater view (the liquid's fog and tint,
+  the wobble and blur, vr_water_underwater / vr_water_wobble) now also on a flat screen (no headset for the seat), in
+  place of r_waterwarp's (2: the subtle FOV breathing, hardly visible). The post-process is needed under water on a flat
+  screen (`VR_WaterPostProcess` in GL_NeedsPostprocess). vr_water_underwater 0 turns it off in both modes.
+- **Weapon Settings**: Static Visor Crosshair (vr_flat_xhair_static, flat only) added.
+- **Fixed panel layout** (vr_menu.cpp drawItemLooked `widest`, noteWorldRow): a row's extent on a world panel is its
+  widest value (a cycle's longest choice, a slider's ends and a step in, a negative label; Ironwail's rows room for 6
+  (bar) or 10 (text) letters), so the fit never changes with a value. The rows' middle (worldDraw) leaves the page name
+  out: centred on it, the name kept whatever middle it was first drawn at, half a unit either way (one unit's wobble).
+- **The blades table** (vrtutorial room 12b): weapon_dagger spawned with flags 0, a knight's sword: the C++ conversion read
+  a stale OFS_RETURN for `VR_ADMelee_Flags(...)` as an argument (buttons.cpp weapon_dagger, weapon_spear), so the dagger's
+  restock never saw a dagger and made one (a sword) every 6 seconds. Fixed, and the same slip in weapons.cpp
+  updateAmmoCounters (VRGetCurrentAmmo's result). A scan (scratch/tutfix3_scan.py: a typed call statement whose next
+  statement reads OFS_RETURN, ArrayGet/builtins aside) finds no other. QC VR_Restock_Put is also bounded: none made
+  while `count` + 3 of its class (a weapon's: any thrown weapon) lie within its distance. Coop/deathmatch remove the
+  restocks, as before.
+- **vrstart**: the Game Style panel (and its GAME STYLE board) gone; pageStartStyle removed. vrstart.bsp's entity lump
+  replaced in place (point entities only; scratch/tutfix3_ents.py + bsp_entities.py), vrstart.map regenerated.
+- **Tests**: `vr_worldui_map_test` now also skips (and checks) a page shown in no row of this mode, and sweeps every
+  value of every row (menu::worldPageValues; Ironwail rows stepped) checking the panel's part shown and image size stay
+  put: vrtutorial flat 23/0, VR 26/0; vrstart (nobuttons, the four pages) flat 26/0, VR 26/0. `vr_worldui_panels_test`:
+  the swim panel not shown on a flat screen, Static Visor Crosshair shown, Air Supply / Underwater FX never: flat 28/0,
+  VR 30/0. `vr_restock_test [seconds, 60]` (new, vr_restocktest.cpp): each func_vr_restock has no more near at the end
+  than half way, a weapon's 1..count: vrtutorial 24/0, also after a coop session and e1m1 24/0. `vr_water_view_test`
+  (new): under water (vrtutorial pool A, `setpos 3920 800 120`), the underwater view on: flat 4/0, VR 3/0. All in Debug >
+  Tools / Tests. vr_menu_path_check vrcalibration: 0 missing; menu_paths.txt regenerated.
+  Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script "map vrtutorial;vr_restock_test" -Filter restock_test -QuitOn
+  "restock_test: [0-9]+ passed"`. Review images: qvr-kit/scratch/fb1127n/tutfix3_flat.png (range panel Crosshair Off
+  and Classic at one size; the pool wall without a panel; under water), tutfix3_vr.png (the swim panel).
+  Scenes: tutorial_swimpanel, tutorial_rangepanel, tutorial_blades (new), vrstart_panels.
 ## Flat: torch beam bob, held wall torch flame, reload interrupts (branch agent/flatfix, 2026-12-01)
 
 His words (words_1201t.md): 13 "The newly added flashlight beam annoyingly bobs up and down extremely in flatscreen
