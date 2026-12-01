@@ -1,0 +1,10 @@
+# flat_tp_camera: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode):
+# the third-person camera (vr_flat_tp; vr_flattp.cpp): its turn offsets (vr_flat_tp_pitch / _yaw / _roll) and following
+# the ragdoll when dead (vr_flat_tp_death; vr_flat_tp_test). A two-handed gun (the grunt's, impulse 154), open floor in
+# vrtesthall, the camera on.
+title Flat-screen: the third-person camera
+map vrtesthall
+notarget
+cvar vr_flat_tp 1
+cmd impulse 154
+hint Play with -flatscreenmode. Third person is on (F10 toggles it). Try Camera Pitch / Yaw / Roll (Locomotion > Third-Person Camera) with Height Above Eyes raised: shots land on the crosshair wherever it sits; aiming down the sights is first person. Then die (console: impulse 195): the camera stays out, following your ragdoll.

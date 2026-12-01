@@ -44,7 +44,7 @@ struct Module
 {
     ID3D12Device* device = nullptr;
     NVSDK_NGX_Parameter* params = nullptr;
-    Feature feature;
+    Feature features[QVR_DLSS_MAX_VIEWS]; // a view's each (splitscreen: each seat's tile its own history)
     FgFeature fg;
 };
 Module m; // seat-shared: the one window's DLSS
@@ -96,13 +96,13 @@ void transition(ID3D12GraphicsCommandList* cl, ID3D12Resource* const* reads, int
     cl->ResourceBarrier(static_cast<UINT>(n), b);
 }
 
-void releaseFeature()
+void releaseFeature(Feature& f)
 {
-    if(m.feature.handle)
+    if(f.handle)
     {
-        NVSDK_NGX_D3D12_ReleaseFeature(m.feature.handle);
+        NVSDK_NGX_D3D12_ReleaseFeature(f.handle);
     }
-    m.feature = Feature{};
+    f = Feature{};
 }
 
 void releaseFg()
@@ -180,12 +180,17 @@ int evaluate(const QvrDlssEval* e, char* why, int whyLen)
     const int flags = NVSDK_NGX_DLSS_Feature_Flags_MVLowRes | NVSDK_NGX_DLSS_Feature_Flags_AutoExposure |
                       (e->hdr ? NVSDK_NGX_DLSS_Feature_Flags_IsHDR : 0) |
                       (e->depthInverted ? NVSDK_NGX_DLSS_Feature_Flags_DepthInverted : 0);
-    Feature& f = m.feature;
+    if(e->view < 0 || e->view >= QVR_DLSS_MAX_VIEWS)
+    {
+        say(why, whyLen, "DLSS asked for a view it doesn't have", NVSDK_NGX_Result_FAIL_InvalidParameter);
+        return 1;
+    }
+    Feature& f = m.features[e->view];
     const bool remake = !f.handle || f.renderW != e->renderWidth || f.renderH != e->renderHeight ||
                         f.outW != e->outputWidth || f.outH != e->outputHeight || f.mode != e->mode || f.flags != flags;
     if(remake)
     {
-        releaseFeature();
+        releaseFeature(f);
         NVSDK_NGX_DLSS_Create_Params cp = {};
         cp.Feature.InWidth = static_cast<unsigned>(e->renderWidth);
         cp.Feature.InHeight = static_cast<unsigned>(e->renderHeight);
@@ -361,7 +366,10 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
 
 void shutdown()
 {
-    releaseFeature();
+    for(Feature& f : m.features)
+    {
+        releaseFeature(f);
+    }
     releaseFg();
     if(m.params)
     {

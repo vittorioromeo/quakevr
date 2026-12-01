@@ -6003,6 +6003,9 @@
     <ClCompile Include="..\..\Quake\vr\vr_avatar_climb.cpp">
       <Filter>VR</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Quake\vr\vr_avatar_gaittest.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
     <ClInclude Include="..\..\Quake\vr\vr_avatar_internal.hpp">
       <Filter>VR</Filter>
     </ClInclude>
@@ -7989,6 +7992,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_renderdoc.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_restocktest.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_restocktest.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_retro.cpp">
       <Filter>VR</Filter>
     </ClCompile>
@@ -8296,6 +8305,9 @@
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_splitjoin.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\vr\vr_splitupscale_test.cpp">
       <Filter>VR</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_srvrandom.cpp">

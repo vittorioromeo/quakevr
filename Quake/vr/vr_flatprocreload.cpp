@@ -184,6 +184,7 @@ struct ProcState
     int cancels{0};
     int failsafes{0};
     const char* lastCancel{"-"};
+    bool adsWas{false};          // flatfix: the ironsight asked for last frame (its press cancels a trip)
     float grip{0.f};             // the free hand's fingers on the item (gripShare), before its ease
     glm::vec3 appliedPos{0.f}, appliedRot{0.f}; // reloadstudio4: the free hand as the keys placed it last (the lock's or the trip's; world)
     glm::vec3 ownPos{0.f};       // reloadstudio6: the free hand's own pose as the keys found it last (world; the posetrace's)
@@ -624,6 +625,19 @@ void cancel(const char* why, bool tellServer)
         toEnding(why);
     }
 }
+
+// flatfix (his words 2026-12-01 item 19: "review all other edge cases regarding actions that can interrupt reloads and ensure
+// everything works intuitively"): the keys of the hands' own actions, which a trip's free hand can't do with a round in it.
+struct HandsKey
+{
+    const cvar_t* key;
+    const char* why; // the cancel's reason (the report)
+};
+const HandsKey handsKeys[] = {{&vr_flat_key_swap, "the swap key"}, {&vr_flat_key_throw, "the throw / drop key"},
+    {&vr_flat_key_grenade, "the quick grenade key"}, {&vr_flat_key_holster_left, "the left holster key"},
+    {&vr_flat_key_holster_right, "the right holster key"}, {&vr_flat_key_drop_left, "the left drop key"},
+    {&vr_flat_key_drop_right, "the right drop key"}, {&vr_flat_key_grab, "the force grab key"},
+    {&vr_flat_key_attach, "the attach key"}};
 
 // The port of the gun in `g` measured in its hand's frame (hands::State::loadPort, placed by the view with the muzzle), and
 // its opening's way; kept from the last good frame. In the game's hand (State::placedFrom, its turn), not the drawn one: the
@@ -1380,6 +1394,13 @@ void frame(bool on)
     ps().lastTime = vr_gametime;
     dt = za::clamp(dt, 0.0, 0.1);
     Trip& t = ps().trip;
+    // flatfix (his words 2026-12-01 item 19: the right mouse button mid-reload "causes both the hand to punch and enter ADS at
+    // the same time. The punch should not happen, we should just enter ADS and interrupt the reload"): the ironsight asked for
+    // (its press, held or toggled on, or vr_flat_aim) cancels the trip; the free hand goes back to the gun's grip for it. The
+    // round it carried is no prop to strike with (flatplay routeButtons): the button aims.
+    const bool adsNow = flatsight::adsWanted();
+    const bool adsAsked = adsNow && !ps().adsWas;
+    ps().adsWas = adsNow;
     if(dt > 0.0)
     {
         tracePath(); // (vr_flat_prl_path: as placed last frame)
@@ -1567,6 +1588,10 @@ void frame(bool on)
         else if(flatplay::punching(t.free) || flatplay::punching(t.gun) || flatplay::shoving(t.free) || flatplay::shoving(t.gun))
         {
             cancel("a quick melee", true);
+        }
+        else if(adsAsked)
+        {
+            cancel("the ironsight", true);
         }
         if(!t.on)
         {
@@ -1975,6 +2000,29 @@ int carryHeld(int h)
 bool busy(int h)
 {
     return (ps().trip.on && h == ps().trip.free) || (lk().on && h == lk().free);
+}
+
+bool holdsBack(const cvar_s& key)
+{
+    const Trip& t = ps().trip;
+    if(!t.on)
+    {
+        return false;
+    }
+    for(const HandsKey& k : handsKeys)
+    {
+        if(k.key != &key)
+        {
+            continue;
+        }
+        if(!t.ending)
+        {
+            cancel(k.why, true);
+            return true;
+        }
+        return ps().bitUp[t.gun]; // (cancelled: the press waits for the server's reload to stop, its round back in the pouch)
+    }
+    return false;
 }
 
 bool lockPair(int& hand, float& scale)

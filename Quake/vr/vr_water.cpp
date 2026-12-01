@@ -21,6 +21,7 @@
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_lowceil.hpp"
+#include "vr_testkit.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -1690,7 +1691,71 @@ constexpr Look looks[3] = {
     return looks[viewLiquid == CONTENTS_SLIME ? 1 : viewLiquid == CONTENTS_LAVA ? 2 : 0];
 }
 
+// Whether this view gets the underwater view: an eye's, and a flat screen's (no headset for this seat) as well (his
+// words 2026-12-01, words_1201t 10: "we don't really apply any underwater distorsion in flatscreen with the default
+// settings, it should match the same distorsion we have in VR"). Not a headset's other views (its desktop window's).
+[[nodiscard]] bool underwaterViewHere()
+{
+    return stereo::isRenderingEye() || !vrActive();
+}
+
+// vr_water_view_test (tutfix3): with the view in a liquid (the script puts him there: vrtutorial's pool), the underwater
+// view is on with the settings as they are (the defaults in a test run): its liquid, its wobble, and on a flat screen
+// the post-process that draws it, r_waterwarp's warp off. Ends "water_view_test: N passed, M failed".
+struct ViewTest
+{
+    bool on{false};
+    int views{0};
+    int wet{0}; // views in a row in a liquid
+    testkit::Tally tally;
+};
+ViewTest viewTest; // seat-shared: the main view's
+
+constexpr const char* viewTestName = "water_view_test";
+
+void viewTestFrame(int contents)
+{
+    if(!viewTest.on || (vrActive() && !stereo::isRenderingEye()))
+    {
+        return;
+    }
+    viewTest.views++;
+    viewTest.wet = worldtrace::isLiquid(contents) ? viewTest.wet + 1 : 0;
+    if(viewTest.wet < 3)
+    {
+        if(viewTest.views > 600)
+        {
+            viewTest.tally.check(false, viewTestName, "timed out: the view never in a liquid (put him under water first)");
+            viewTest.on = false;
+            viewTest.tally.verdict(viewTestName);
+        }
+        return;
+    }
+    const glm::vec3 w = viewWobble();
+    viewTest.tally.check(viewLiquid != 0, viewTestName,
+        va("the underwater view on in a liquid (%s; vr_water_underwater %s)", vrActive() ? "headset" : "flat screen",
+            vr_water_underwater.string));
+    viewTest.tally.check(w.y > 0.f, viewTestName, va("its wobble on (%.4f; vr_water_wobble %s)", w.y, vr_water_wobble.string));
+    viewTest.tally.check(w.z > 0.f, viewTestName, va("its blur on (%.4f)", w.z));
+    if(!vrActive())
+    {
+        viewTest.tally.check(VR_WaterPostProcess() != 0 && GL_NeedsPostprocess(), viewTestName,
+            "a flat screen: the post-process draws it");
+    }
+    Con_Printf("%s: %s, liquid %d, wobble %.4f, blur %.4f\n", viewTestName, vrActive() ? "headset" : "flat screen", viewLiquid,
+        w.y, w.z);
+    viewTest.on = false;
+    viewTest.tally.verdict(viewTestName);
+}
+
 } // namespace
+
+void viewTest_f()
+{
+    viewTest = ViewTest{};
+    viewTest.on = true;
+    Con_Printf("%s: started\n", viewTestName);
+}
 
 const za::Vector<LavaTop>& lavaTops(unsigned& generation)
 {
@@ -2394,7 +2459,8 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
     contents = actualContents;
     const bool liquid = worldtrace::isLiquid(contents);
     const float underwater = za::clamp(vr_water_underwater.value, 0.f, 2.f);
-    water::viewLiquid = liquid && underwater > 0.f && stereo::isRenderingEye() ? contents : 0;
+    water::viewLiquid = liquid && underwater > 0.f && water::underwaterViewHere() ? contents : 0;
+    water::viewTestFrame(contents);
     if(water::viewLiquid)
     {
         *waterwarp = false;
@@ -2522,9 +2588,20 @@ glm::vec3 qvr::water::viewWobble()
     return {static_cast<float>(cl.time), wobble, blur};
 }
 
+// GL_NeedsPostprocess: a flat screen's view under water wobbles in the post-process too (an eye has its target anyway).
+extern "C" int VR_WaterPostProcess(void)
+{
+    if(stereo::isRenderingEye() || !water::underwaterViewHere())
+    {
+        return 0;
+    }
+    const glm::vec3 w = water::viewWobble();
+    return w.y + w.z > 0.f;
+}
+
 extern "C" void VR_PostProcessWater(void)
 {
-    const glm::vec3 w = stereo::isRenderingEye() ? water::viewWobble() : glm::vec3{static_cast<float>(cl.time), 0.f, 0.f};
+    const glm::vec3 w = water::underwaterViewHere() ? water::viewWobble() : glm::vec3{static_cast<float>(cl.time), 0.f, 0.f};
     const float wobble = w.y;
     const float blur = w.z;
     GL_Uniform4fFunc(2, w.x, wobble, blur, 0.f);

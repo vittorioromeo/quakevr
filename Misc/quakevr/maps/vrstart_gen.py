@@ -113,7 +113,6 @@ TERRACE = dict(x=-1150, y=-150, r=232, rx=280, z=112)  # (an ellipse: r north-so
 GATE = dict(x=-1150, y=46)                                                  # the teleporter (faces south)
 BRIDGE = dict(x0=-868, x1=-436, y=-150, z=112, arch=14, w=96)
 PAVILION = dict(x0=-300, x1=84, y0=-232, y1=40, z=128)
-CLASSIC_BOARD = dict(y0=-48, y1=20)  # Classic Quake's board in the pavilion (its east side, north of STAIR2's opening)
 STAIR2 = dict(cx=84, cy=-96, dx=1, dy=0, zb=56, zt=128, run=16, w=80)
 RANGE = dict(x0=300, x1=1500, y0=-250, y1=170, z=56, line=470)
 TOWER = dict(x=1160, y=-770, z=56, half=88, deck=260)
@@ -1590,14 +1589,13 @@ CAMPAIGNS = [("QUAKE","vr_activestartpaknameidx 0; echo Quake selected: step int
 # buttons' settings: Turning, Turn Speed, Swap Sticks, Standing or Seated, World Scale (Turning and Looking); Move
 # Towards, Teleport, Run or Walk (Moving); Body, HUD, Crosshair, Weapon Grip, Gadget Arm, Flashlight Side, Tips (Body
 # and Hands); Weapon Mode, Reloading, Two-Handed Aim, Swimming (Weapons and Play; Climbing went with the vr_climb
-# switch, tutpanels: always on); Classic Quake (Game Style,
-# with the other gameplay presets and the difficulty). Pages: Quake/vr/vr_menu_pages.inc (vrtutorial's two, shared),
-# vr_menu_settings.inc (pageStartBody, pageStartWeapons, pageStartStyle).
+# switch, tutpanels: always on); Classic Quake went with the Game Style panel (tutfix3: Run Setup has the presets and
+# the difficulty). Pages: Quake/vr/vr_menu_pages.inc (vrtutorial's two, shared),
+# vr_menu_settings.inc (pageStartBody, pageStartWeapons).
 SETTINGS_PANELS = [("Turning and Looking", -168, "north"), ("Moving", -48, "north"),
                    ("Body and Hands", -168, "south"), ("Weapons and Play", -48, "south")]
 SETTINGS_PANEL_WIDTH = 104   # (vrtutorial's pair's: vrtutorial_gen.py WORLDUI_PAIR_WIDTH)
 SETTINGS_PANEL_Z = 64        # their middles over the deck
-SETTINGS_STYLE_WIDTH = 72    # Game Style's, on the east side (Classic Quake's board's place), facing west
 
 
 def build_entities(mw):
@@ -1633,10 +1631,8 @@ def build_entities(mw):
         yy, angle = (y1 - 22, 270) if side == "north" else (y0 + 22, 90)
         mw.add({"classname": "func_vr_worldui", "origin": "%d %d %d" % (cx, yy, z + SETTINGS_PANEL_Z), "angle": str(angle),
                 "page": page, "clip": "fit", "width": str(SETTINGS_PANEL_WIDTH)})
-    cqy = 0.5 * (CLASSIC_BOARD["y0"] + CLASSIC_BOARD["y1"])
-    mw.add({"classname": "func_vr_worldui", "origin": "%d %d %d" % (x1 - 14, cqy, z + SETTINGS_PANEL_Z), "angle": "180",
-            "page": "Game Style", "clip": "fit", "width": str(SETTINGS_STYLE_WIDTH)})
-    banner(mw, N.join(["GAME STYLE", "More: {menu:Gameplay Presets}"]), x1 - 15, cqy, z + 112, 180, "0.25")
+    # (no Game Style panel on the east side: his words 2026-12-01, words_1201t 16, "those options are handled by the run
+    # setup menu anyway")
     banner(mw, N.join(["MOVING AND TURNING", "More: {menu:Locomotion}"]), -108, y1 - 23, z + 116, 270, "0.3")
     banner(mw, N.join(["BODY AND HANDS", "More: {menu:Body and Display}"]), -108, y0 + 23, z + 116, 90, "0.3")
     # (over the way in, between the torches on either side of it: it stood in front of one of them)

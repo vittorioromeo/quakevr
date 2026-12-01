@@ -321,13 +321,19 @@ void Mixer::destroy()
     sa = nullptr;
 }
 
-void Mixer::setReverb(IPLReflectionEffectType type, int order, float duration)
+void Mixer::setReverb(IPLReflectionEffectType type, int order, float duration, int div)
 {
-    const int size = za::max(frame, static_cast<int>(za::ceil(duration * static_cast<float>(sampleRate))));
-    if(!valid() || (reflection && type == reverbType && order == reverbOrder && size == irSize))
+    // (the convolution only: the parametric reverb is cheap, and its level is not the response's)
+    div = div == 2 && frame % 2 == 0 && type == IPL_REFLECTIONEFFECTTYPE_CONVOLUTION ? 2 : 1;
+    const int rate = sampleRate / div;
+    const int rframe = frame / div;
+    const int size = za::max(rframe, static_cast<int>(za::ceil(duration * static_cast<float>(rate))));
+    if(!valid() || (reflection && type == reverbType && order == reverbOrder && size == irSize && div == reverbDiv))
     {
         return;
     }
+    reverbDiv = div;
+    reverbFrame = rframe;
     if(reflection)
     {
         sa->iplReflectionEffectRelease(&reflection);
@@ -342,9 +348,10 @@ void Mixer::setReverb(IPLReflectionEffectType type, int order, float duration)
     reverbOrder = order;
     reverbChannels = (order + 1) * (order + 1);
     irSize = size;
-    IPLAudioSettings as{sampleRate, frame};
+    IPLAudioSettings ras{rate, rframe}; // (the convolution's: at the reverb's rate)
+    IPLAudioSettings as{sampleRate, frame}; // (the decode's: at the mix's)
     IPLReflectionEffectSettings rs{type, irSize, reverbChannels};
-    if(sa->iplReflectionEffectCreate(steamaudio::context(), &as, &rs, &reflection) != IPL_STATUS_SUCCESS)
+    if(sa->iplReflectionEffectCreate(steamaudio::context(), &ras, &rs, &reflection) != IPL_STATUS_SUCCESS)
     {
         reflection = nullptr;
         return;
@@ -372,6 +379,15 @@ void Mixer::setReverb(IPLReflectionEffectType type, int order, float duration)
     reverbOutL.resize(maxSamples, 0.f);
     reverbOutR.clear();
     reverbOutR.resize(maxSamples, 0.f);
+    reverbLow.clear();
+    reverbLow.resize(rframe, 0.f);
+    reverbAmbiUp.clear();
+    reverbAmbiUp.resize(div == 2 ? reverbChannels : 0, za::Vector<float>(frame, 0.f));
+    decimator.reset();
+    for(HalfBand& h : upAmbi)
+    {
+        h.reset();
+    }
     reverbSilence = 1 << 30;
 }
 
@@ -811,17 +827,27 @@ void Mixer::reverbConvolve(int blocks, const int* list, int active, const IPLRef
         }
         // Nothing in for longer than the response: the tail has rung out (the effect keeps saying it hasn't).
         reverbSilence = silent ? za::min(reverbSilence + frame, 1 << 30) : 0;
-        reverbRan[b] = reverbSilence <= irSize + frame;
-        if(reverbRan[b])
+        // (at a lower rate: its response in mix samples, and the rate changes' filters to ring out too)
+        reverbRan[b] = reverbSilence <= irSize * reverbDiv + frame + (reverbDiv == 2 ? 2 * HalfBand::taps : 0);
+        if(!reverbRan[b])
+        {
+            decimator.reset(); // (rung out: its history zeros, as it would be)
+        }
+        else
         {
             float* ambiPtr[16]{};
             for(int c = 0; c < reverbChannels && c < 16; c++)
             {
-                ambiPtr[c] = reverbAmbi[c].data() + b * frame;
+                ambiPtr[c] = reverbAmbi[c].data() + b * reverbFrame;
             }
             float* inPtr[1] = {reverbIn.data()};
-            IPLAudioBuffer in{1, frame, inPtr};
-            IPLAudioBuffer ambi{reverbChannels, frame, ambiPtr};
+            if(reverbDiv == 2)
+            {
+                decimator.decimate(reverbIn.data(), reverbLow.data(), frame);
+                inPtr[0] = reverbLow.data();
+            }
+            IPLAudioBuffer in{1, reverbFrame, inPtr};
+            IPLAudioBuffer ambi{reverbChannels, reverbFrame, ambiPtr};
             const double convStart = timing ? Sys_DoubleTime() : 0.0;
             sa->iplReflectionEffectApply(reflection, &p, &in, &ambi, nullptr);
             times.reverbConv += timing ? Sys_DoubleTime() - convStart : 0.0;
@@ -839,12 +865,25 @@ void Mixer::reverbDecode(int blocks, const Features& f, float* toL, float* toR, 
         {
             ZA_CPU_RELAX(); // (pause on x86, yield on ARM)
         }
-        if(reverbRan[b])
+        if(!reverbRan[b])
+        {
+            for(HalfBand& h : upAmbi)
+            {
+                h.reset(); // (rung out: their history zeros, as it would be)
+            }
+        }
+        else
         {
             float* ambiPtr[16]{};
             for(int c = 0; c < reverbChannels && c < 16; c++)
             {
-                ambiPtr[c] = reverbAmbi[c].data() + b * frame;
+                ambiPtr[c] = reverbAmbi[c].data() + b * reverbFrame;
+                if(reverbDiv == 2)
+                {
+                    // (back to the mix's rate for the decode: its HRTF's)
+                    upAmbi[c].interpolate(ambiPtr[c], reverbAmbiUp[c].data(), reverbFrame);
+                    ambiPtr[c] = reverbAmbiUp[c].data();
+                }
             }
             IPLAudioBuffer ambi{reverbChannels, frame, ambiPtr};
             const double decodeStart = timing ? Sys_DoubleTime() : 0.0;
@@ -857,7 +896,9 @@ void Mixer::reverbDecode(int blocks, const Features& f, float* toL, float* toR, 
             IPLAudioBuffer stereo{2, frame, stereoPtr};
             sa->iplAmbisonicsDecodeEffectApply(decode, &dp, &ambi, &stereo);
             times.reverbDecode += timing ? Sys_DoubleTime() - decodeStart : 0.0;
-            const float mix = f.reverb;
+            // (Steam Audio's response has the same level a sample at any rate: at half the rate, half its energy a
+            // second, 3 dB quieter; vr_snd_test reverbhalf)
+            const float mix = reverbDiv == 2 ? f.reverb * 1.41421356f : f.reverb;
             for(int i = 0; i < frame; i++)
             {
                 toL[b * frame + i] += reverbL[i] * mix;
@@ -1207,6 +1248,97 @@ void AntiAlias::applyOne(float* x, za::Vector<float>& history, int& quiet, int n
 }
 
 // ----------------------------------------------------------------------------
+// The reverb's 2:1 rate change (HalfBand)
+
+namespace
+{
+
+// The kernel `c` (taps long) against the high-rate samples from `in`, in eight sums.
+float dot(const float* c, const float* in)
+{
+    float s[8]{};
+    int k = 0;
+    for(; k + 8 <= HalfBand::taps; k += 8)
+    {
+        for(int j = 0; j < 8; j++)
+        {
+            s[j] += c[k + j] * in[k + j];
+        }
+    }
+    float y = ((s[0] + s[1]) + (s[2] + s[3])) + ((s[4] + s[5]) + (s[6] + s[7]));
+    for(; k < HalfBand::taps; k++)
+    {
+        y += c[k] * in[k];
+    }
+    return y;
+}
+
+} // namespace
+
+void HalfBand::reset()
+{
+    za::fill(work, 0.f);
+}
+
+void HalfBand::prepare(int highSamples)
+{
+    if(kernel.empty())
+    {
+        // A Blackman-windowed sinc at a quarter of the high rate (its sum 1).
+        kernel.resize(taps, 0.f);
+        constexpr double fc = 0.25;
+        constexpr double pi = 3.14159265358979;
+        double sum = 0.0;
+        for(int k = 0; k < taps; k++)
+        {
+            const double t = k - delay;
+            const double sinc = t == 0.0 ? 2.0 * fc : za::sin(2.0 * pi * fc * t) / (pi * t);
+            const double w = 0.42 - 0.5 * za::cos(2.0 * pi * k / (taps - 1)) + 0.08 * za::cos(4.0 * pi * k / (taps - 1));
+            kernel[k] = static_cast<float>(sinc * w);
+            sum += sinc * w;
+        }
+        for(float& c : kernel)
+        {
+            c = static_cast<float>(c / sum);
+        }
+    }
+    if(static_cast<int>(work.size()) < taps - 1 + highSamples)
+    {
+        work.resize(taps - 1 + highSamples, 0.f); // (the history kept: at the front)
+    }
+}
+
+void HalfBand::decimate(const float* in, float* out, int n)
+{
+    const int h = taps - 1;
+    prepare(n);
+    za::copy(in, in + n, work.begin() + h);
+    for(int j = 0; j < n / 2; j++)
+    {
+        out[j] = dot(kernel.data(), work.data() + 2 * j + 1); // (the taps up to the high rate's sample 2 j + 1)
+    }
+    za::copy(work.begin() + n, work.begin() + n + h, work.begin());
+}
+
+void HalfBand::interpolate(const float* in, float* out, int n)
+{
+    const int h = taps - 1;
+    const int high = 2 * n;
+    prepare(high);
+    // Zeros between the samples, twice as loud (the kernel's sum 1 at the high rate), then the low-pass.
+    for(int i = 0; i < n; i++)
+    {
+        work[h + 2 * i] = 2.f * in[i];
+        work[h + 2 * i + 1] = 0.f;
+    }
+    for(int i = 0; i < high; i++)
+    {
+        out[i] = dot(kernel.data(), work.data() + i); // (the taps up to the high rate's sample i)
+    }
+    za::copy(work.begin() + high, work.begin() + high + h, work.begin());
+}
+
+// ----------------------------------------------------------------------------
 // The game's mixer
 
 namespace
@@ -1311,12 +1443,20 @@ int frameSetting()
     return f >= 1024 ? 1024 : f >= 512 ? 512 : 256;
 }
 
+// The reverb's rate divisor (Mixer::setReverb): 2, half the mix's rate, with vr_snd_reverb_half while the reverb is
+// low-passed to 5.5 kHz after it anyway (Quake's 11 kHz sound at 44.1 kHz: renderVoices' AntiAlias); else 1.
+int reverbDivWanted()
+{
+    return vr_snd_reverb_half.value != 0.f && shm && sndspeed.value == 11025 && shm->speed == 44100 ? 2 : 1;
+}
+
 void createSim()
 {
     live->quality = static_cast<int>(vr_snd_reverb_quality.value);
     const Quality q = qualityPreset(live->quality);
-    live->sim.create(live->rate, live->frame, q.type, q.order, q.duration, 8192);
-    live->mixer.setReverb(q.type, q.order, q.duration);
+    live->mixer.setReverb(q.type, q.order, q.duration, reverbDivWanted());
+    live->reverbDiv = live->mixer.reverbDivisor(); // (the simulation's response at the reverb's rate)
+    live->sim.create(live->rate / live->reverbDiv, live->frame / live->reverbDiv, q.type, q.order, q.duration, 8192);
     live->worldGen = -1; // (the scene made again)
     live->haveReverb = false;
     live->haveReverbSecond = false;
@@ -1329,7 +1469,8 @@ void ensure()
     const za::String sofa = sofaPath();
     if(live->tried && live->rate == shm->speed && live->frame == frame && live->sofa == sofa)
     {
-        if(live->ok && live->quality != static_cast<int>(vr_snd_reverb_quality.value))
+        if(live->ok &&
+            (live->quality != static_cast<int>(vr_snd_reverb_quality.value) || live->reverbDiv != reverbDivWanted()))
         {
             createSim();
         }
@@ -2774,7 +2915,8 @@ bool shadowMixer(Shadow& sh)
     {
         return false;
     }
-    if(sh.tried && sh.rate == L.rate && sh.frame == L.frame && sh.sofa == L.sofa && sh.quality == L.quality)
+    if(sh.tried && sh.rate == L.rate && sh.frame == L.frame && sh.sofa == L.sofa && sh.quality == L.quality &&
+        sh.reverbDiv == L.reverbDiv)
     {
         return sh.mixer.valid();
     }
@@ -2790,13 +2932,14 @@ bool shadowMixer(Shadow& sh)
     sh.frame = L.frame;
     sh.sofa = L.sofa;
     sh.quality = L.quality;
+    sh.reverbDiv = L.reverbDiv;
     sh.mixer.destroy();
     if(!sh.mixer.create(L.rate, L.frame, L.sofa.cStr()))
     {
         return false;
     }
     const Quality q = qualityPreset(L.quality);
-    sh.mixer.setReverb(q.type, q.order, q.duration);
+    sh.mixer.setReverb(q.type, q.order, q.duration, L.reverbDiv); // (the simulation's second response: at its rate)
     sh.carryLen = 0;
     return true;
 }

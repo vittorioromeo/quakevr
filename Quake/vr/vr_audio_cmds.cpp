@@ -73,7 +73,8 @@ void info_f()
             L.sim.sceneTriangles(), L.sim.sceneBuildMs(), L.sim.instanceCount(), L.brushSeen, L.sim.directMs(), L.sim.reflectionsMs());
         if(L.haveReverb && L.reverb.type == IPL_REFLECTIONEFFECTTYPE_CONVOLUTION)
         {
-            Con_Printf("  reverb: convolution, %d-sample response (%d channels)\n", L.reverb.irSize, L.reverb.numChannels);
+            Con_Printf("  reverb: convolution, %d-sample response (%d channels) at %d Hz\n", L.reverb.irSize,
+                L.reverb.numChannels, L.rate / L.reverbDiv);
         }
         else if(L.haveReverb)
         {

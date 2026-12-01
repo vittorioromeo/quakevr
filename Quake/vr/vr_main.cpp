@@ -24,6 +24,7 @@
 #include "vr_armourstudio.hpp"
 #include "vr_reloadstudio.hpp"
 #include "vr_dazzletest.hpp"
+#include "vr_restocktest.hpp"
 #include "vr_humlook.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_mapstyle.hpp"
@@ -2422,6 +2423,7 @@ extern "C" void VR_Init()
     agarmor::init();   // the armed humanoids' armour shells (vr_agarmor.cpp): vr_agarmor_info, _check, _rebuild, _set
     armourdata::init();   // the armour's hand tweaks, quakevr/data/armour.txt (vr_armourdata.cpp): read; vr_armour_reload, _print
     armourstudio::init(); // the Armour Studio (vr_armourstudio.cpp): vr_armourstudio, _close, _save, _undo, _reset_*; vr_armour_test
+    restocktest::init();  // vr_restock_test: a map's supplies stay bounded (vr_restocktest.cpp)
     dazzletest::init();   // the Rig Studio's Dazzle Shield tests (vr_dazzletest.cpp): vr_rigstudio_test_dazzle, _dazzlesweep
     VR_RegisterPackStatus();
     VR_RegisterContinue();
@@ -2540,6 +2542,7 @@ extern "C" void VR_Init()
     closequarters::init();
     rangerhead::init();
     Cmd_AddCommand("vr_body_head_info", rangerhead::info_f);
+    Cmd_AddCommand("vr_body_skin_mask_check", rangerhead::skinMaskCheck_f);
     Cmd_AddCommand("vr_body_head_check", rangerhead::check_f);
     posing::init();
     holstersetup::init();
@@ -2604,6 +2607,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_cleanskins", cleanskins::list_f);
     Cmd_AddCommand("vr_gore_mist_test", particles::mistTest_f);
     Cmd_AddCommand("vr_water_blood_test", water::bloodTest_f);
+    Cmd_AddCommand("vr_water_view_test", water::viewTest_f);
     Cmd_AddCommand("vr_water_blood_info", water::bloodInfo_f);
     Cmd_AddCommand("vr_water_foam_info", particles::shoreFoamInfo_f);
     Cmd_AddCommand("vr_water_blood_spray", particles::bloodSprayTest_f);
@@ -2925,6 +2929,7 @@ extern "C" void VR_BeginFrame()
         ragtool::clientFrame(); // -ragtool: the ragdoll tool started once the game is up (vr_ragtool.cpp)
         armourstudio::windowFrame(); // vr_armourstudio_window: its ImGui window (first: it closes when another tool opens)
         reloadstudio::frame(); // vr_reloadstudio: the procedural reloads' keyframes (vr_reloadstudio.cpp; closes when another tool opens)
+        restocktest::frame(); // vr_restock_test: its check once its game time has passed (vr_restocktest.cpp)
         dazzletest::frame(); // vr_rigstudio_test_dazzle, _dazzlesweep: a running Dazzle Shield test's step (vr_dazzletest.cpp; headless)
         rigstudio::clientFrame(); // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)
         waveeditor::clientFrame(); // vr_waveeditor: likewise (never both: it won't open with the studio's up)
@@ -3342,6 +3347,7 @@ extern "C" void VR_HostFrameEnd()
     qvr::armourstudio::frame(); // armour.txt read again when it changed (vr_armour_watch); the Armour Studio's sliders and subject
     qvr::humlook::studioFrame(); // the Texture Studio: its sliders laid into the recolours' table, its strokes (vr_humstudio.cpp)
     qvr::humlook::testFrame(); // vr_humlook_fadetest's steps (vr_humlook.cpp)
+    qvr::splitupscale::testFrame(); // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
     qvr::mapinstall::poll(); // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
     qvr::mpdownload::poll(); // a server's map package: mounted or installed, then joined again (vr_mpdownload.cpp)
     qvr::relight::poll(); // the in-game relighting's light process: its progress, its result (vr_relight.cpp)

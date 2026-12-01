@@ -378,26 +378,8 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
     };
 }
 
-[[nodiscard]] za::Vector<Item> pageStartStyle()
-{
-    return {
-        info(gameplaypresets::menuStateLine),
-        action("Classic Quake", []() { gameplaypresets::menuApply(gameplaypresets::levelClassic); })
-            .help("As close to Quake's monsters, combat and movement as the mod allows: no armed grunts, knockdowns, "
-                  "stamina, bullet time or reloading. Your hands, grabbing and holsters stay.")
-            .settingRules(),
-        action("Light", []() { gameplaypresets::menuApply(gameplaypresets::levelLight); })
-            .help("Quake's monsters and rules, with the vanilla-but-better things kept: reloading, melee, physics props.")
-            .settingRules(),
-        action("Unleashed (as shipped)", []() { gameplaypresets::menuApply(gameplaypresets::levelUnleashed); })
-            .help("The game's defaults: every Quake VR gameplay feature on.")
-            .settingRules(),
-        action("My Settings", gameplaypresets::menuRestoreMine)
-            .help("Your own gameplay settings back, exactly as they were before you first picked a preset.")
-            .settingRules(),
-        row(opt::skill),
-    };
-}
+// (Its Game Style panel went, his words 2026-12-01, words_1201t 16: "those options are handled by the run setup menu
+// anyway".)
 
 // (The author's note e1m1_2026-10-07_22-40-30: its basics here, after the holsters; the rest of it, its turn, its reach
 // and the counter's place, on Advanced Settings > Weapons > Reloading.)

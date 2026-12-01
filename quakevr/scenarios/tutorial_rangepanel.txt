@@ -6,4 +6,4 @@ map vrtutorial
 start 5504 320 -120 90
 god
 notarget
-hint Point at the Weapon Settings panel. In a headset: Weapon Mode, Reloading, Two-Handed Aim, Weapon Grip, Magnetic Holsters, Crosshair. On a flat screen: Reloading, Auto Reload, Right Click Ironsight, Crosshair. Change one, turn round and try it on the range.
+hint Point at the Weapon Settings panel. In a headset: Weapon Mode, Reloading, Two-Handed Aim, Weapon Grip, Magnetic Holsters, Crosshair. On a flat screen: Reloading, Auto Reload, Right Click Ironsight, Crosshair, Static Visor Crosshair. Change one, turn round and try it on the range. Cycling a row (Crosshair Off, Visor, Classic) never moves or rescales the panel.

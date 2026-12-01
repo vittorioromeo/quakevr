@@ -376,6 +376,12 @@ bool immersive()
     return state().active && weight() > 0.5f; // (out for a menu: the hands and gear drawn again, for its pointer)
 }
 
+bool bodyEyes(glm::vec3& eyes)
+{
+    float yaw = 0.f;
+    return dead() && readHead(dollOf(cl.viewentity), eyes, yaw);
+}
+
 void clear()
 {
     state() = State{};

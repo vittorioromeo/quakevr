@@ -65,6 +65,7 @@ vr_move_doubletap|0|Options - Locomotion and Controls|Double-Tap for Other Speed
 vr_deadzone|0|Options - Locomotion and Controls|Stick Deadzone|Options > Locomotion and Controls > Stick Deadzone
 vr_move_curve|0|Options - Locomotion and Controls|Stick Response Curve|Options > Locomotion and Controls > Stick Response Curve
 vr_move_autorun|0|Options - Locomotion and Controls|Walk Into Run|Options > Locomotion and Controls > Walk Into Run
+vr_armrun|0|Options - Locomotion and Controls|Arm-Swing Sprint|Options > Locomotion and Controls > Arm-Swing Sprint
 vr_stick_swap|0|Options - Locomotion and Controls|Swap Stick Functions|Options > Locomotion and Controls > Swap Stick Functions
 vr_button_swap|0|Options - Locomotion and Controls|Swap Face Buttons|Options > Locomotion and Controls > Swap Face Buttons
 vr_swim|0|Options - Locomotion and Controls|Swimming|Options > Locomotion and Controls > Swimming
@@ -244,6 +245,7 @@ gamma|0|Options - Display and Graphics|Gamma|Options > Display and Graphics > Ga
 contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
 |0|Options - Display and Graphics|Resolution and Display Mode|Options > Display and Graphics > Resolution and Display Mode
 fov|0|Options - Display and Graphics|Field Of View|Options > Display and Graphics > Field Of View
+vr_flat_reflex|0|Options - Display and Graphics|NVIDIA Reflex|Options > Display and Graphics > NVIDIA Reflex
 cl_bob|0|Options - Display and Graphics|View Bob|Options > Display and Graphics > View Bob
 v_gunkick|0|Options - Display and Graphics|Recoil|Options > Display and Graphics > Recoil
 vr_ambient_light|0|Options - Display and Graphics|Ambient Light|Options > Display and Graphics > Ambient Light
@@ -256,6 +258,9 @@ vr_dynres_min_fight|1|Options - Display and Graphics|Dynamic Lowest in Fights|Op
 vr_dynres_max|1|Options - Display and Graphics|Dynamic Highest Scale|Options > Display and Graphics > Dynamic Highest Scale
 vr_flat_upscale|0|Options - Display and Graphics|Upscaling|Options > Display and Graphics > Upscaling
 vr_flat_upscale_sharpness|0|Options - Display and Graphics|Sharpening|Options > Display and Graphics > Sharpening
+vr_flat_dlss_mode|0|Options - Display and Graphics|DLSS Mode|Options > Display and Graphics > DLSS Mode
+vr_flat_dlss_fg|0|Options - Display and Graphics|Frame Generation|Options > Display and Graphics > Frame Generation
+vr_flat_dlss_nr|0|Options - Display and Graphics|DLSS 5 Neural Rendering|Options > Display and Graphics > DLSS 5 Neural Rendering
 vr_foveated|0|Options - Display and Graphics|Foveated Rendering|Options > Display and Graphics > Foveated Rendering
 vr_foveated_gaze|1|Options - Display and Graphics|Eye-Tracked Foveation|Options > Display and Graphics > Eye-Tracked Foveation
 vr_fov_reduce|0|Options - Display and Graphics|FOV Reduction|Options > Display and Graphics > FOV Reduction
@@ -577,6 +582,7 @@ vr_prone_hip_floor|1|Body|Lying Down Hips Over Floor|Advanced Settings > Body > 
 vr_prone_leg_reach|1|Body|Lying Down Leg Reach|Advanced Settings > Body > Lying Down Leg Reach
 vr_prone_foot_lift|1|Body|Lying Down Feet Over Floor|Advanced Settings > Body > Lying Down Feet Over Floor
 vr_prone_elbow_out|1|Body|Lying Down Elbows Out|Advanced Settings > Body > Lying Down Elbows Out
+vr_prone_roll|1|Body|Lying Down: Roll on a Side or Back|Advanced Settings > Body > Lying Down: Roll on a Side or Back
 vr_body_climb_feet|1|Body|Climbing Footholds|Advanced Settings > Body > Climbing Footholds
 vr_body_climb_feet_reach|1|Body|Foothold Reach|Advanced Settings > Body > Foothold Reach
 vr_body_climb_feet_speed|1|Body|Foothold Step Speed|Advanced Settings > Body > Foothold Step Speed
@@ -1471,6 +1477,7 @@ vr_move_hold|1|Locomotion|Stick Full Push Hold|Advanced Settings > Movement > Lo
 vr_move_curve|1|Locomotion|Stick Response Curve|Advanced Settings > Movement > Locomotion > Stick Response Curve
 vr_move_autorun|1|Locomotion|Walk Into Run|Advanced Settings > Movement > Locomotion > Walk Into Run
 vr_move_autorun_threshold|1|Locomotion|Run From Push|Advanced Settings > Movement > Locomotion > Run From Push
+vr_armrun|1|Locomotion|Arm-Swing Sprint|Advanced Settings > Movement > Locomotion > Arm-Swing Sprint
 cl_forwardspeed|1|Locomotion|Movement Speed|Advanced Settings > Movement > Locomotion > Movement Speed
 cl_alwaysrun|1|Locomotion|Default Speed|Advanced Settings > Movement > Locomotion > Default Speed
 vr_sprint_toggle|1|Locomotion|Speed Button|Advanced Settings > Movement > Locomotion > Speed Button
@@ -3429,6 +3436,7 @@ vr_revolver_eject_cone|2|Tunables|Eject Push Cone|Advanced Settings > Debug > Tu
 vr_revolver_eject_turn|2|Tunables|Eject Push Turn|Advanced Settings > Debug > Tunables > Eject Push Turn
 vr_revolver_spin_mult|2|Tunables|Spin Strength|Advanced Settings > Debug > Tunables > Spin Strength
 vr_revolver_spin_friction|2|Tunables|Spin Friction|Advanced Settings > Debug > Tunables > Spin Friction
+vr_revolver_lineup_turn_time|2|Tunables|Line-Up Turn Time|Advanced Settings > Debug > Tunables > Line-Up Turn Time
 vr_revolver_spin_max|2|Tunables|Fastest Spin|Advanced Settings > Debug > Tunables > Fastest Spin
 vr_revolver_hand_reach|2|Tunables|Hand Reach|Advanced Settings > Debug > Tunables > Hand Reach
 vr_reload_front_hold_yaw|2|Tunables|Round In Hand Yaw|Advanced Settings > Debug > Tunables > Round In Hand Yaw
@@ -4729,6 +4737,7 @@ vr_flat_legsweep_cam_yaw|2|Tunables|Leg Sweep: Camera: Turn With Foot|Advanced S
 vr_flat_legsweep_cam_roll|2|Tunables|Leg Sweep: Camera: Roll|Advanced Settings > Debug > Tunables > Leg Sweep: Camera: Roll
 vr_flat_legsweep_damage|2|Tunables|Leg Sweep: Game: Damage|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Damage
 vr_flat_legsweep_stamina|2|Tunables|Leg Sweep: Game: Stamina|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Stamina
+vr_flat_legsweep_swoosh_volume|2|Tunables|Leg Sweep: Game: Swoosh Volume|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Swoosh Volume
 vr_flat_legsweep_chance|2|Tunables|Leg Sweep: Game: Chance (Humanoids)|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Chance (Humanoids)
 vr_flat_legsweep_big_mass|2|Tunables|Leg Sweep: Game: Big From|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Big From
 vr_flat_legsweep_big_chance|2|Tunables|Leg Sweep: Game: Big Chance|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Big Chance
@@ -5497,6 +5506,7 @@ vr_stealth_scout_time|2|Tunables|Stealth: Scout a Noise For|Advanced Settings > 
 vr_stealth_hunt_clue|2|Tunables|Stealth: Hunters Hear Clues Within|Advanced Settings > Debug > Tunables > Stealth: Hunters Hear Clues Within
 vr_nav_link_retry|2|Tunables|Navmesh: Link Retry Time|Advanced Settings > Debug > Tunables > Navmesh: Link Retry Time
 vr_nav_plat_monsters|2|Tunables|Monsters Call Lifts|Advanced Settings > Debug > Tunables > Monsters Call Lifts
+vr_nav_lift_rest|2|Tunables|Navmesh: Lift Rest Below|Advanced Settings > Debug > Tunables > Navmesh: Lift Rest Below
 vr_nav_separation|2|Tunables|Navmesh: Crowd Separation|Advanced Settings > Debug > Tunables > Navmesh: Crowd Separation
 vr_nav_separation_range|2|Tunables|Navmesh: Separation Range|Advanced Settings > Debug > Tunables > Navmesh: Separation Range
 vr_nav_smooth|2|Tunables|Navmesh: Corner Smoothing|Advanced Settings > Debug > Tunables > Navmesh: Corner Smoothing
@@ -5668,6 +5678,26 @@ vr_coop_markers_size|2|Tunables|Marker Size|Advanced Settings > Debug > Tunables
 vr_coop_markers_vr_cone|2|Tunables|Headset View Cone|Advanced Settings > Debug > Tunables > Headset View Cone
 vr_coop_markers_vr_dist|2|Tunables|Headset Marker Distance|Advanced Settings > Debug > Tunables > Headset Marker Distance
 vr_coop_markers_sendhz|2|Tunables|Places Sent per Second|Advanced Settings > Debug > Tunables > Places Sent per Second
+vr_prone_roll_time|2|Tunables|Roll Ease Time|Advanced Settings > Debug > Tunables > Roll Ease Time
+vr_prone_roll_hyst|2|Tunables|Roll Side Margin|Advanced Settings > Debug > Tunables > Roll Side Margin
+vr_prone_roll_pouch|2|Tunables|Pouch Reach From|Advanced Settings > Debug > Tunables > Pouch Reach From
+vr_prone_roll_hands|2|Tunables|Hands' Weight|Advanced Settings > Debug > Tunables > Hands' Weight
+vr_prone_roll_min_sure|2|Tunables|Least Confidence|Advanced Settings > Debug > Tunables > Least Confidence
+vr_prone_roll_yaw|2|Tunables|Body Along the Head|Advanced Settings > Debug > Tunables > Body Along the Head
+vr_armrun_base|2|Tunables|Base Speed|Advanced Settings > Debug > Tunables > Base Speed
+vr_armrun_sprint|2|Tunables|Sprint Speed|Advanced Settings > Debug > Tunables > Sprint Speed
+vr_armrun_rampup|2|Tunables|Ramp Up|Advanced Settings > Debug > Tunables > Ramp Up
+vr_armrun_rampdown|2|Tunables|Ramp Down|Advanced Settings > Debug > Tunables > Ramp Down
+vr_armrun_minspeed|2|Tunables|Least Pump Speed|Advanced Settings > Debug > Tunables > Least Pump Speed
+vr_armrun_minamp|2|Tunables|Least Pump Travel|Advanced Settings > Debug > Tunables > Least Pump Travel
+vr_armrun_minhz|2|Tunables|Slowest Swinging|Advanced Settings > Debug > Tunables > Slowest Swinging
+vr_armrun_maxhz|2|Tunables|Fastest Swinging|Advanced Settings > Debug > Tunables > Fastest Swinging
+vr_armrun_alt|2|Tunables|Alternation|Advanced Settings > Debug > Tunables > Alternation
+vr_armrun_axis|2|Tunables|Forward-Back Share|Advanced Settings > Debug > Tunables > Forward-Back Share
+vr_armrun_swings|2|Tunables|Pumps to Start|Advanced Settings > Debug > Tunables > Pumps to Start
+vr_armrun_grace|2|Tunables|Grace Time|Advanced Settings > Debug > Tunables > Grace Time
+vr_stealth_ambush_hear|2|Tunables|Ambushers Hear Your Shots Within|Advanced Settings > Debug > Tunables > Ambushers Hear Your Shots Within
+vr_stealth_share_fight|2|Tunables|Join an Ally Seen Fighting|Advanced Settings > Debug > Tunables > Join an Ally Seen Fighting
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -5902,6 +5932,8 @@ vr_debug_weight|2|Debug - Logging|Weight Trace|Advanced Settings > Debug > Loggi
 vr_debug_lean|2|Debug - Logging|Lean Trace|Advanced Settings > Debug > Logging > Lean Trace
 |2|Debug - Logging|Reset This Page|Advanced Settings > Debug > Logging > Reset This Page
 @page|2|Debug - Profiling and Memory||Advanced Settings > Debug > Profiling and Memory
+|2|Debug - Profiling and Memory|Reflex Latency in the Console|Advanced Settings > Debug > Profiling and Memory > Reflex Latency in the Console
+|2|Debug - Profiling and Memory|DLSS 5 Injector in the Console|Advanced Settings > Debug > Profiling and Memory > DLSS 5 Injector in the Console
 vr_perf_record|2|Debug - Profiling and Memory|Perf Recorder|Advanced Settings > Debug > Profiling and Memory > Perf Recorder
 vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Advanced Settings > Debug > Profiling and Memory > World Models Pre-pass
 vr_alias_batch_posed|2|Debug - Profiling and Memory|Batch Posed Models|Advanced Settings > Debug > Profiling and Memory > Batch Posed Models
@@ -6136,6 +6168,8 @@ vr_xr_skip_incompatible_layers|2|Debug - Profiling and Memory|Skip Incompatible 
 vr_xr_debug|2|Debug - Profiling and Memory|OpenXR Loader Log|Advanced Settings > Debug > Profiling and Memory > OpenXR Loader Log
 |2|Debug - Profiling and Memory|Reset This Page|Advanced Settings > Debug > Profiling and Memory > Reset This Page
 @page|2|Debug - Reports||Advanced Settings > Debug > Reports
+|2|Debug - Reports|Arm-Swing Sprint: Live Readout On / Off|Advanced Settings > Debug > Reports > Arm-Swing Sprint: Live Readout On / Off
+|2|Debug - Reports|Arm-Swing Sprint Report|Advanced Settings > Debug > Reports > Arm-Swing Sprint Report
 |2|Debug - Reports|Splitscreen: Gamepads and Seats|Advanced Settings > Debug > Reports > Splitscreen: Gamepads and Seats
 |2|Debug - Reports|Flatscreen Play Status|Advanced Settings > Debug > Reports > Flatscreen Play Status
 |2|Debug - Reports|Held Hands on Arms: Start|Advanced Settings > Debug > Reports > Held Hands on Arms: Start
@@ -6296,6 +6330,8 @@ vr_handsource_force|2|Debug - Reports|Force Hands Synthesized|Advanced Settings 
 |2|Debug - Reports|Ambient Occlusion|Advanced Settings > Debug > Reports > Ambient Occlusion
 |2|Debug - Reports|AO Bakes on Disk|Advanced Settings > Debug > Reports > AO Bakes on Disk
 vr_ao_cache|2|Debug - Reports|Keep AO Bakes on Disk|Advanced Settings > Debug > Reports > Keep AO Bakes on Disk
+|2|Debug - Reports|Lying Roll|Advanced Settings > Debug > Reports > Lying Roll
+|2|Debug - Reports|Lying Roll: Watch|Advanced Settings > Debug > Reports > Lying Roll: Watch
 |2|Debug - Reports|Hand Rig|Advanced Settings > Debug > Reports > Hand Rig
 |2|Debug - Reports|Wrists (Bare Forearms)|Advanced Settings > Debug > Reports > Wrists (Bare Forearms)
 |2|Debug - Reports|Grasp Spheres|Advanced Settings > Debug > Reports > Grasp Spheres
@@ -6402,7 +6438,10 @@ vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > De
 |2|Debug - Reports|Menu Panel Back in Front|Advanced Settings > Debug > Reports > Menu Panel Back in Front
 |2|Debug - Reports|Menu Panels|Advanced Settings > Debug > Reports > Menu Panels
 |2|Debug - Reports|Menu Panel in the World Here|Advanced Settings > Debug > Reports > Menu Panel in the World Here
+|2|Debug - Reports|Test Idle World Panels|Advanced Settings > Debug > Reports > Test Idle World Panels
+vr_worldui_cull|2|Debug - Reports|World Panels Culled Out of View|Advanced Settings > Debug > Reports > World Panels Culled Out of View
 |2|Debug - Reports|World Menu Panels|Advanced Settings > Debug > Reports > World Menu Panels
+|2|Debug - Reports|Test This Map's Menu Panels|Advanced Settings > Debug > Reports > Test This Map's Menu Panels
 |2|Debug - Reports|Open Another Menu Panel|Advanced Settings > Debug > Reports > Open Another Menu Panel
 |2|Debug - Reports|Menu Rows by Mode|Advanced Settings > Debug > Reports > Menu Rows by Mode
 |2|Debug - Reports|Menu Rows|Advanced Settings > Debug > Reports > Menu Rows
@@ -6496,6 +6535,7 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Settings > De
 |2|Debug - Tools|Filter Panel Test|Advanced Settings > Debug > Tools > Filter Panel Test
 |2|Debug - Tools|Search Filter Test|Advanced Settings > Debug > Tools > Search Filter Test
 |2|Debug - Tools|Main Menu, Corner and Scrollbar Test|Advanced Settings > Debug > Tools > Main Menu, Corner and Scrollbar Test
+|2|Debug - Tools|Console Zone Test|Advanced Settings > Debug > Tools > Console Zone Test
 |2|Debug - Tools|Menu Layout Test|Advanced Settings > Debug > Tools > Menu Layout Test
 |2|Debug - Tools|Menu Stops Walking Test|Advanced Settings > Debug > Tools > Menu Stops Walking Test
 |2|Debug - Tools|Continue Rows Test|Advanced Settings > Debug > Tools > Continue Rows Test
@@ -6628,6 +6668,7 @@ vr_debug_stick|2|Debug - Tests|Stick: Show Speed|Advanced Settings > Debug > Tes
 vr_display_clock|2|Debug - Tests|Game Time From the Display Clock|Advanced Settings > Debug > Tests > Game Time From the Display Clock
 |2|Debug - Tests|Stick: Curve Table|Advanced Settings > Debug > Tests > Stick: Curve Table
 |2|Debug - Tests|Stick: Run Steadiness|Advanced Settings > Debug > Tests > Stick: Run Steadiness
+|2|Debug - Tests|Stick: Arm-Swing Sprint|Advanced Settings > Debug > Tests > Stick: Arm-Swing Sprint
 |2|Debug - Tests|Noclip: Flies Where You Look|Advanced Settings > Debug > Tests > Noclip: Flies Where You Look
 |2|Debug - Tests|Teleport: Smooth + Teleport|Advanced Settings > Debug > Tests > Teleport: Smooth + Teleport
 |2|Debug - Tests|Doom: Info|Advanced Settings > Debug > Tests > Doom: Info
@@ -6809,8 +6850,10 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Flat Aim Sensitivity Status|Advanced Settings > Debug > Tests > Flat Aim Sensitivity Status
 |2|Debug - Tests|Lying Body Test|Advanced Settings > Debug > Tests > Lying Body Test
 |2|Debug - Tests|Crouched Lean Test|Advanced Settings > Debug > Tests > Crouched Lean Test
+|2|Debug - Tests|Headset Crouch and Floor Test|Advanced Settings > Debug > Tests > Headset Crouch and Floor Test
 |2|Debug - Tests|Crouched Sights Arms Test|Advanced Settings > Debug > Tests > Crouched Sights Arms Test
 |2|Debug - Tests|Lying Body Report|Advanced Settings > Debug > Tests > Lying Body Report
+|2|Debug - Tests|Lying Roll Test|Advanced Settings > Debug > Tests > Lying Roll Test
 |2|Debug - Tests|Flat Lean Test|Advanced Settings > Debug > Tests > Flat Lean Test
 |2|Debug - Tests|Flat Lean Mouse Test|Advanced Settings > Debug > Tests > Flat Lean Mouse Test
 |2|Debug - Tests|Flat Prone Test|Advanced Settings > Debug > Tests > Flat Prone Test
@@ -6845,6 +6888,7 @@ vr_struggle_force|2|Debug - Tests|Every Downed One Struggles|Advanced Settings >
 vr_enemy_melee_arc_debug|2|Debug - Tests|Log Melee Arc|Advanced Settings > Debug > Tests > Log Melee Arc
 vr_enemy_melee_arc_show|2|Debug - Tests|Show Melee Arcs|Advanced Settings > Debug > Tests > Show Melee Arcs
 |2|Debug - Tests|Melee Arcs Drawn|Advanced Settings > Debug > Tests > Melee Arcs Drawn
+|2|Debug - Tests|Test: Shot Origins (Muzzles)|Advanced Settings > Debug > Tests > Test: Shot Origins (Muzzles)
 |2|Debug - Tests|Test: Elite Armed Humanoids|Advanced Settings > Debug > Tests > Test: Elite Armed Humanoids
 |2|Debug - Tests|Test: Bayonet Grunts|Advanced Settings > Debug > Tests > Test: Bayonet Grunts
 |2|Debug - Tests|Spawn a Bayonet Grunt|Advanced Settings > Debug > Tests > Spawn a Bayonet Grunt
@@ -7103,6 +7147,8 @@ vr_debug_pain|2|Debug - Tests|Print Hits|Advanced Settings > Debug > Tests > Pri
 |2|Debug - Tests|Hang a Rope Ahead|Advanced Settings > Debug > Tests > Hang a Rope Ahead
 |2|Debug - Tests|Hang a Chain Ahead|Advanced Settings > Debug > Tests > Hang a Chain Ahead
 |2|Debug - Tests|Test the Climbable Ropes|Advanced Settings > Debug > Tests > Test the Climbable Ropes
+|2|Debug - Tests|Test Idle Ropes Cost Nothing|Advanced Settings > Debug > Tests > Test Idle Ropes Cost Nothing
+vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests > Idle Ropes Sleep
 |2|Debug - Tests|Test the Flat-Screen Rope Climb|Advanced Settings > Debug > Tests > Test the Flat-Screen Rope Climb
 |2|Debug - Tests|Test the Poles' Solidity|Advanced Settings > Debug > Tests > Test the Poles' Solidity
 |2|Debug - Tests|Test Falling Beside a Pole|Advanced Settings > Debug > Tests > Test Falling Beside a Pole
@@ -7125,6 +7171,7 @@ vr_unstick_monsters_time|2|Debug - Tests|Unstick Monsters After|Advanced Setting
 |2|Debug - Tests|Trace Ahead|Advanced Settings > Debug > Tests > Trace Ahead
 vr_debug_walkmove|2|Debug - Tests|Print Walk Moves|Advanced Settings > Debug > Tests > Print Walk Moves
 vr_debug_sound_log|2|Debug - Tests|Log Sounds|Advanced Settings > Debug > Tests > Log Sounds
+vr_debug_headvel|2|Debug - Tests|Headbutt Lunge|Advanced Settings > Debug > Tests > Headbutt Lunge
 |2|Debug - Tests|Hitbox Stats|Advanced Settings > Debug > Tests > Hitbox Stats
 vr_hull_keep|2|Debug - Tests|Keep Hitboxes for Reloads|Advanced Settings > Debug > Tests > Keep Hitboxes for Reloads
 vr_hull_cache|2|Debug - Tests|Hitboxes on Disk|Advanced Settings > Debug > Tests > Hitboxes on Disk
@@ -7555,6 +7602,10 @@ vr_decap_poptest_dist|2|Debug - Automation & Self-Tests|Test Range|Advanced Sett
 |2|Debug - Automation & Self-Tests|Hipnotic Clock Hand Logic|Advanced Settings > Debug > Automation & Self-Tests > Hipnotic Clock Hand Logic
 |2|Debug - Automation & Self-Tests|Crucified Zombie Shot Off (start)|Advanced Settings > Debug > Automation & Self-Tests > Crucified Zombie Shot Off (start)
 |2|Debug - Automation & Self-Tests|Crucified Zombie Hit by a Crate (start)|Advanced Settings > Debug > Automation & Self-Tests > Crucified Zombie Hit by a Crate (start)
+|2|Debug - Automation & Self-Tests|Stuck Bayonet Guns: Eject, No Ghost|Advanced Settings > Debug > Automation & Self-Tests > Stuck Bayonet Guns: Eject, No Ghost
+|2|Debug - Automation & Self-Tests|Who Hears a Shot (e1m1 survey)|Advanced Settings > Debug > Automation & Self-Tests > Who Hears a Shot (e1m1 survey)
+|2|Debug - Automation & Self-Tests|Allies Seen Hit or Alerted|Advanced Settings > Debug > Automation & Self-Tests > Allies Seen Hit or Alerted
+|2|Debug - Automation & Self-Tests|Bayonet Guns Held Anywhere: Stab, No Fire|Advanced Settings > Debug > Automation & Self-Tests > Bayonet Guns Held Anywhere: Stab, No Fire
 |2|Debug - Automation & Self-Tests|Magazine Out While Running|Advanced Settings > Debug > Automation & Self-Tests > Magazine Out While Running
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Torch's Blow)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Torch's Blow)
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Lava Nail)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Lava Nail)
@@ -9714,6 +9765,9 @@ vr_flat_tp_up|1|Third-Person Camera|Height Above Eyes|Advanced Settings > Moveme
 vr_flat_tp_side|1|Third-Person Camera|Shoulder|Advanced Settings > Movement > Locomotion > Third-Person Camera > Shoulder
 vr_flat_tp_auto_swap|1|Third-Person Camera|Swap Shoulder At Walls|Advanced Settings > Movement > Locomotion > Third-Person Camera > Swap Shoulder At Walls
 vr_flat_tp_fov|1|Third-Person Camera|Field Of View|Advanced Settings > Movement > Locomotion > Third-Person Camera > Field Of View
+vr_flat_tp_pitch|1|Third-Person Camera|Camera Pitch|Advanced Settings > Movement > Locomotion > Third-Person Camera > Camera Pitch
+vr_flat_tp_yaw|1|Third-Person Camera|Camera Yaw|Advanced Settings > Movement > Locomotion > Third-Person Camera > Camera Yaw
+vr_flat_tp_roll|1|Third-Person Camera|Camera Roll|Advanced Settings > Movement > Locomotion > Third-Person Camera > Camera Roll
 vr_flat_tp_probe|1|Third-Person Camera|Wall Margin|Advanced Settings > Movement > Locomotion > Third-Person Camera > Wall Margin
 vr_flat_tp_ease_out|1|Third-Person Camera|Ease Back Out|Advanced Settings > Movement > Locomotion > Third-Person Camera > Ease Back Out
 vr_flat_tp_ease_side|1|Third-Person Camera|Shoulder Swap Time|Advanced Settings > Movement > Locomotion > Third-Person Camera > Shoulder Swap Time
@@ -9721,6 +9775,8 @@ vr_flat_tp_fade|1|Third-Person Camera|Fade Body Nearer Than|Advanced Settings > 
 vr_flat_tp_fade_min|1|Third-Person Camera|Faded Body Opacity|Advanced Settings > Movement > Locomotion > Third-Person Camera > Faded Body Opacity
 vr_flat_tp_aim|1|Third-Person Camera|Aiming Down The Sights|Advanced Settings > Movement > Locomotion > Third-Person Camera > Aiming Down The Sights
 vr_flat_tp_aim_scale|1|Third-Person Camera|Sighted Distance|Advanced Settings > Movement > Locomotion > Third-Person Camera > Sighted Distance
+vr_flat_tp_death|1|Third-Person Camera|Follow Your Body When Dead|Advanced Settings > Movement > Locomotion > Third-Person Camera > Follow Your Body When Dead
+vr_flat_tp_death_lift|1|Third-Person Camera|Height Above Your Body|Advanced Settings > Movement > Locomotion > Third-Person Camera > Height Above Your Body
 |1|Third-Person Camera|Reset This Page|Advanced Settings > Movement > Locomotion > Third-Person Camera > Reset This Page
 @page|2|Gibs and Corpses - Corpse Damage and Health||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Corpse Damage and Health
 @page|2|Gibs and Corpses - Ragdolls||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings

@@ -399,6 +399,14 @@ za::Vector<Item> pageDebugViews()
         command("Flashlight Beam Cost", "vr_flashlight_beam_cost")
             .help("vr_flashlight_beam_cost: in the console, what shaping the visible beams in the air cost since the last "
                   "time (yours and the other players', Flashlight > Visible Beams): how many, microseconds and traces each."),
+        command("Flashlight Bob Trace", "vr_flashlight_bobtrace 144")
+            .help("vr_flashlight_bobtrace: in the console, over the next 144 frames (2 s), how far the torch's lens moved and "
+                  "its beam turned against the view: its bob on the screen while you walk (Torch Beam Bob, "
+                  "vr_flat_flashlight_bob)."),
+        command("Wall Torch Flame Trace", "vr_walltorch_flametrace 144")
+            .help("vr_walltorch_flametrace: in the console, over the next 144 frames (2 s), how far a held wall torch's flame "
+                  "was drawn off the torch's head, and how far the drawn torch stood off where the game holds it (its bob "
+                  "and lag) (Flame Follows Drawn Torch, vr_walltorch_flame_follow)."),
         command("Cell Cord Info", "vr_cellcord_info")
             .help("vr_cellcord_info: in the console, the cell cords (Weapons > Reloading > Cell Cords): each one's weapon, "
                   "its ends (the weapon's bottom, the pouch's cell), loose or plugged in, its length and rings."),
@@ -1825,7 +1833,9 @@ za::Vector<Item> pageDebugReports()
             .help("vr_worldui_cull: a world menu panel behind you or past your field of view is neither drawn afresh, traced nor drawn. "
                   "Off: as before (to compare)."),
         command("World Menu Panels", "vr_worldui_dump").help("vr_worldui_dump: the map's menu panels (WORLDUI: page, place, clip, size, image) and what is pointed at (the row under the cursor and its setting). vr_worldui_test: their test (vrtutorial's panel)."),
-        command("Test This Map's Menu Panels", "vr_worldui_map_test").help("vr_worldui_map_test [nobuttons] [page ...]: each of this map's menu panels in turn (you are moved in front of each): drawn, its rows this mode's alone, a click on a setting changes it (put back at once); the named pages on panels, and with nobuttons no setting buttons left (vrstart's pavilion). Ends \"worldui_map_test: N passed, M failed\"."),
+        command("Test This Map's Menu Panels", "vr_worldui_map_test").help("vr_worldui_map_test [nobuttons] [page ...]: each of this map's menu panels in turn (you are moved in front of each): drawn (a page with none of this mode's rows: not shown), its rows this mode's alone, its layout the same through every value of every row (put back after), a click on a setting changes it (put back at once); the named pages on panels, and with nobuttons no setting buttons left (vrstart's pavilion). Ends \"worldui_map_test: N passed, M failed\"."),
+        command("Test This Map's Supplies", "vr_restock_test").help("vr_restock_test [seconds, 60]: lets the game run, then each of the map's restocks (func_vr_restock: vrtutorial's blades table, ammo, rocks) has no more near it than half way, and a weapon's its own one (vrtutorial's daggers piled up before). Ends \"restock_test: N passed, M failed\"."),
+        command("Test the Underwater View", "vr_water_view_test").help("vr_water_view_test: with the view under water (dive in first), the underwater view's fog, wobble and blur are on, a flat screen's too. Ends \"water_view_test: N passed, M failed\"."),
         command("Open Another Menu Panel", "vr_menu_panels open").help("vr_menu_panels open: another menu panel beside this one, on this page (as the corner's New Panel; three at most, in the headset)."),
         command("Menu Rows by Mode", "menu_vr modes").help("menu_vr modes [page]: every VR page's one-mode rows (MMODE: page, label, vr or flat, dimmed now), the counts of VR-only, flat-only, both and untagged rows, and the mode check's verdict (no page given). The other mode's rows are dimmed, their help saying so (menumerge: MENUS.md, Mode tags)."),
         command("Menu Rows", "menu_vr rows").help("menu_vr rows: this page's rows as drawn (MROW: row, top, label), the scroll, the section gap, and whether the laser and mouse find each row where it is drawn."),

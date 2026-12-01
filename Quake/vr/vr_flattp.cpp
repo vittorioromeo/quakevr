@@ -11,8 +11,11 @@
 // camera stands at the offsets; backed into a wall it is pulled in; a walk round the room turning and strafing along its
 // walls and corners never has the camera in a wall or a wall between it and the eye; the gun's shot (the visor crosshair's
 // trace of it) lands on the camera's crosshair point; aiming down the sights goes into his eyes (vr_flat_tp_aim 0) and
-// back out after, or stays out drawn in (vr_flat_tp_aim 1) with the gun still on the point. `vr_flat_tp_test shots`
-// takes a screenshot in the open, against the wall and in each aim.
+// back out after, or stays out drawn in (vr_flat_tp_aim 1) with the gun still on the point; the camera turned
+// (vr_flat_tp_pitch / _yaw / _roll) turns the drawn view by them, leaves the aim's point where it was and the shot on the
+// moved crosshair, and aiming down the sights is first person on the look again; dead (impulse 195, vr_flat_tp_death 1) the
+// camera stays out on the ragdoll's head, no first-person death view, no dead roll. `vr_flat_tp_test shots` takes a
+// screenshot in the open, against the wall, in each aim, turned and dead.
 
 #include "vr_flattp.hpp"
 #include "vr_hand.hpp"
@@ -22,6 +25,7 @@
 #include "cvars/vr_cvars_flat.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_limits.h"
 #include "q_items.h"
 #include "common.h"
@@ -36,6 +40,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_seat.hpp"
+#include "vr_deathview.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_flatxhair.hpp"
@@ -47,7 +52,9 @@
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Tan.hpp"
 
 
 namespace qvr::flattp
@@ -55,9 +62,14 @@ namespace qvr::flattp
 namespace
 {
 
-constexpr float backMost = 200.f;  // vr_flat_tp_back's range
+constexpr float backMost = 400.f;  // vr_flat_tp_back's range
 constexpr float sideMost = 64.f;   // vr_flat_tp_right's
-constexpr float upMost = 64.f;     // vr_flat_tp_up's (and as far down)
+constexpr float upMost = 256.f;    // vr_flat_tp_up's (and as far down): room for a bird's eye view
+constexpr float pitchMost = 90.f;  // vr_flat_tp_pitch's range, and the turned view's pitch at most
+constexpr float turnMost = 180.f;  // vr_flat_tp_yaw's and _roll's
+constexpr float liftMost = 64.f;   // vr_flat_tp_death_lift's
+constexpr float followEase = 0.1f; // seconds (time constant) the pivot eases over onto the ragdoll's head, following it
+constexpr float aheadLeast = 0.05f; // the look's line this little ahead of the turned view at the least (aimShift: off the screen)
 constexpr float probeMost = 16.f;  // vr_flat_tp_probe's: the eye stands 16 from a wall at the nearest (his box's half width)
 constexpr float awayMin = 0.5f;    // the camera this far off the eye counts as away from it
 constexpr float headNear = 8.f;    // the body's fade reaches vr_flat_tp_fade_min this near the eye
@@ -79,6 +91,12 @@ struct State
     float offLen{0.f};         // the camera's distance off the eye, last drawn
     float allowed{1.f};        // the share of the arm its sweep allowed, last drawn
     float lastFovScale{1.f};   // what the field of view was last recalculated for
+    glm::vec3 inAngles{0.f};   // the view's angles as they came in (Quake's dead roll left out) and went out (the turn)
+    glm::vec3 outAngles{0.f};
+    bool followSet{false};     // following the ragdoll: the pivot eased onto its head (followAt), there (followTo)
+    bool followBody{false};    // and the body's head found
+    glm::vec3 followAt{0.f};
+    glm::vec3 followTo{0.f};
 };
 
 // One camera answered for an eye and an aim this frame (the crosshair asks several times a pose).
@@ -124,6 +142,17 @@ struct SeatTp
         return 1.f - ads;
     }
     return 1.f - ads * (1.f - za::clamp(vr_flat_tp_aim_scale.value, 0.1f, 1.f));
+}
+
+// The view's turn off the look (vr_flat_tp_pitch / _yaw / _roll), gone over the sights' travel either way (sighting looks
+// along the gun: the turned view is not aimed with; his words 2026-12-01, "Going into ADS will normally use the
+// first-person camera").
+[[nodiscard]] glm::vec3 turn()
+{
+    const float k = 1.f - geom::smooth01(flatsight::adsShare());
+    return glm::vec3{za::clamp(vr_flat_tp_pitch.value, -pitchMost, pitchMost), za::clamp(vr_flat_tp_yaw.value, -turnMost, turnMost),
+               za::clamp(vr_flat_tp_roll.value, -turnMost, turnMost)} *
+           k;
 }
 
 // The camera's arm off the eye, in the look's frame (yaw and pitch, no roll), in two legs as the third-person games sweep
@@ -243,6 +272,34 @@ struct Arm
     return keepOut(eye, eye + arm.at(za::min(share, allowedShare(eye, arm))));
 }
 
+// Following the ragdoll (followingBody): the pivot, eased onto its head's eyes vr_flat_tp_death_lift above them (no
+// higher than the ceiling allows), or onto Quake's dead eye `eye` with no body to follow.
+[[nodiscard]] glm::vec3 followPivot(const glm::vec3& eye, float dt)
+{
+    glm::vec3 to = eye;
+    glm::vec3 body{0.f};
+    st().followBody = deathview::bodyEyes(body);
+    if(st().followBody)
+    {
+        to = body;
+    }
+    const float lift = za::clamp(vr_flat_tp_death_lift.value, 0.f, liftMost);
+    if(lift > 0.f)
+    {
+        const trace_t tr = worldtrace::world(to, to + glm::vec3{0.f, 0.f, lift});
+        to.z += tr.startsolid || tr.allsolid ? 0.f : za::max(0.f, tr.fraction * lift - probe());
+    }
+    if(!st().followSet)
+    {
+        st().followSet = true;
+        st().followAt = eye; // (from where the eyes were: eased onto the body, no jump)
+    }
+    const float k = dt > 0.f ? 1.f - za::exp(-dt / followEase) : 0.f;
+    st().followTo = to;
+    st().followAt += (to - st().followAt) * k;
+    return st().followAt;
+}
+
 // The shoulder: the preferred one, or the other while the near side is blocked and the other is clearer.
 // Returns the preferred side's sweep when it made one (allowedShare of armFor(aim, preferredSide())), -1 otherwise: the
 // view's own sweep when the camera is on that side (nearly always) takes it, not up to ten traces again.
@@ -284,6 +341,8 @@ void reset()
     st().drawn = false;
     st().offLen = 0.f;
     st().lastTime = -1e9;
+    st().followSet = false;
+    st().outAngles = st().inAngles;
     memo() = Memo{};
 }
 
@@ -314,8 +373,10 @@ struct Test
     bool strafeRight{false};
     char startPos[96]{};         // "setpos x y z" of where it started (the aim's spot)
     glm::vec3 startOrigin{0.f};
+    glm::vec3 point0{0.f};       // the aim's point before the camera turned
 };
 Test test; // seat-shared: a test's own (one at a time)
+const glm::vec3 testTurn{20.f, 15.f, 10.f}; // the camera's turn the test asks for (pitch, yaw, roll)
 
 void check(bool ok, const char* what)
 {
@@ -617,9 +678,84 @@ void testFrame()
                 checkAim("aim, third person sighted");
                 shot();
                 Cbuf_InsertText("vr_flat_aim 0\nvr_flat_tp_aim 0\n");
+                nextPhase(9);
+            }
+            break;
+        case 9: // out of the sights again: the aim's point as it is, then the camera turned (vr_flat_tp_pitch / _yaw / _roll)
+            t.steady = flatsight::adsShare() <= 0.f && st().share >= st().allowed - 1e-3f ? t.steady + 1 : 0;
+            if(t.steady >= settleFrames)
+            {
+                t.point0 = flatsight::crosshairHit(hands::current(), glm::vec3{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]});
+                Cbuf_InsertText(va("vr_flat_tp_pitch %g\nvr_flat_tp_yaw %g\nvr_flat_tp_roll %g\n", testTurn.x, testTurn.y, testTurn.z));
+                nextPhase(10);
+            }
+            break;
+        case 10: // turned: the drawn view turned by the offsets, the aim's ray as it was, the shot on the (moved) crosshair
+        {
+            glm::vec3 hit{0.f};
+            float offPx = 0.f;
+            const bool known = flatxhair::lastHit(HAND_MAIN, hit, offPx);
+            t.steady = known && glm::distance(hit, t.lastHit) < 0.2f && turn() == testTurn ? t.steady + 1 : 0;
+            t.lastHit = hit;
+            if(t.steady >= settleFrames * 2)
+            {
+                const glm::vec3 point = flatsight::crosshairHit(hands::current(), glm::vec3{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]});
+                const glm::vec3 drawn = geom::vec(r_refdef.viewangles) - st().inAngles;
+                const glm::vec2 moved = aimShift();
+                q_snprintf(line, sizeof(line), "turned: the aim's point %.3f units from where it was unturned; the view turned %.1f %.1f %.1f "
+                    "(asked %.0f %.0f %.0f), the crosshair moved %.3f %.3f of the screen's height", glm::distance(point, t.point0),
+                    drawn.x, drawn.y, drawn.z, testTurn.x, testTurn.y, testTurn.z, moved.x, moved.y);
+                check(glm::distance(point, t.point0) < 0.01f && glm::distance(drawn, testTurn) < 0.05f && glm::length(moved) > 0.05f &&
+                          away(), line);
+                checkAim("aim, third person turned");
+                shot();
+                Cbuf_InsertText("vr_flat_aim 1\n");
+                nextPhase(11);
+            }
+            break;
+        }
+        case 11: // sighted, turned: first person, the view on the look (the turn gone with the sights' travel)
+            t.steady = flatsight::adsShare() >= 1.f ? t.steady + 1 : 0;
+            if(t.steady >= settleFrames)
+            {
+                const glm::vec3 drawn = geom::vec(r_refdef.viewangles) - st().inAngles;
+                q_snprintf(line, sizeof(line), "sights, turned: the camera %.2f off the eye, away %d, the view turned %.2f %.2f %.2f, "
+                    "the crosshair moved %.3f", st().offLen, away() ? 1 : 0, drawn.x, drawn.y, drawn.z, glm::length(aimShift()));
+                check(st().offLen < awayMin && !away() && glm::length(drawn) < 0.01f && glm::length(aimShift()) < 1e-4f, line);
+                shot();
+                Cbuf_InsertText("vr_flat_aim 0\n");
+                nextPhase(12);
+            }
+            break;
+        case 12: // out again; then dead (not gibbed: impulse 195), vr_flat_tp_death 1
+            t.steady = flatsight::adsShare() <= 0.f && st().share >= st().allowed - 1e-3f ? t.steady + 1 : 0;
+            if(t.steady >= settleFrames)
+            {
+                Cbuf_InsertText("vr_flat_tp_death 1\nvr_death_view 2\nimpulse 195\n");
+                nextPhase(13);
+            }
+            break;
+        case 13: // dead: the camera stays out, on the ragdoll's head (not the first-person death view), no dead roll
+        {
+            const bool settled = cl.stats[STAT_HEALTH] <= 0 && st().followBody && glm::distance(st().pivot, st().followTo) < 2.f;
+            t.steady = settled ? t.steady + 1 : 0;
+            if(t.steady >= settleFrames * 3)
+            {
+                glm::vec3 body{0.f};
+                const bool found = deathview::bodyEyes(body);
+                q_snprintf(line, sizeof(line), "dead: following the body %d (its head %.0f %.0f %.0f), the pivot %.1f off it, the camera "
+                    "%.1f off the pivot, away %d, the death view in the head %d, the view's roll %.1f (the turn's %.0f)", found ? 1 : 0,
+                    body.x, body.y, body.z, glm::distance(st().pivot, body), st().offLen, away() ? 1 : 0, deathview::immersive() ? 1 : 0,
+                    r_refdef.viewangles[ROLL], testTurn.z);
+                check(found && followingBody() && away() && st().offLen > 10.f && !deathview::immersive() &&
+                          glm::distance(st().pivot, body) < liftMost + 2.f && za::abs(r_refdef.viewangles[ROLL] - testTurn.z) < 0.05f,
+                    line);
+                shot();
+                Cbuf_InsertText("vr_flat_tp_pitch 0\nvr_flat_tp_yaw 0\nvr_flat_tp_roll 0\n");
                 nextPhase(99);
             }
             break;
+        }
         case 99:
             if(flatsight::adsShare() <= 0.f || t.frames > 200)
             {
@@ -686,8 +822,29 @@ void status_f()
 
 bool on()
 {
-    return flatplay::active() && vr_flat_tp.value != 0.f && cl.stats[STAT_HEALTH] > 0 && !cl.intermission && !flycam::on() &&
-           flatplay::orbit.dist <= 0.f;
+    return flatplay::active() && vr_flat_tp.value != 0.f && (cl.stats[STAT_HEALTH] > 0 || vr_flat_tp_death.value != 0.f) &&
+           !cl.intermission && !flycam::on() && flatplay::orbit.dist <= 0.f;
+}
+
+bool followingBody()
+{
+    return cl.stats[STAT_HEALTH] <= 0 && on();
+}
+
+glm::vec2 aimShift()
+{
+    if(!on() || !st().drawn || st().outAngles == st().inAngles)
+    {
+        return glm::vec2{0.f};
+    }
+    // The look's line through the camera, on the turned view: a line through the eye of a view lands on one point whatever
+    // its depth (the crosshair's ray starts on it, rayStart).
+    const glm::vec3 d = hands::forward(st().inAngles);
+    glm::vec3 fwd{}, right{}, up{};
+    hands::angleVectors(st().outAngles, fwd, right, up);
+    const float ahead = za::max(glm::dot(d, fwd), aheadLeast);
+    const float half = za::max(static_cast<float>(za::tan(glm::radians(za::clamp(r_refdef.fov_y, 1.f, 179.f)) * 0.5f)), 1e-3f);
+    return glm::vec2{glm::dot(d, right), -glm::dot(d, up)} / (ahead * 2.f * half);
 }
 
 bool away()
@@ -753,10 +910,10 @@ float bodyAlpha()
     return lowest + (1.f - lowest) * geom::smooth01((st().offLen - headNear) / (far - headNear));
 }
 
-void view(float* vieworg, const float* viewangles, float bob)
+void view(float* vieworg, float* viewangles, float bob)
 {
-    (void)viewangles;
     st().inOrg = st().outOrg = geom::vec(vieworg);
+    st().inAngles = st().outAngles = geom::vec(viewangles);
     if(!on())
     {
         if(st().drawn)
@@ -770,7 +927,17 @@ void view(float* vieworg, const float* viewangles, float bob)
     st().lastTime = now;
     // The eye, its walk bob left out (the camera rides the body, not the bob); the arm in the look's frame (the pose's aim:
     // the angles the crosshair's point is measured with, not the drawn view's kick and roll).
-    const glm::vec3 eye = st().inOrg - glm::vec3{0.f, 0.f, bob};
+    // Dead, following the ragdoll: the pivot on its head, Quake's dead roll (80) left out of the view.
+    const bool following = followingBody();
+    if(following)
+    {
+        st().inAngles.z = 0.f;
+    }
+    else
+    {
+        st().followSet = false;
+    }
+    const glm::vec3 eye = following ? followPivot(st().inOrg, dt) : st().inOrg - glm::vec3{0.f, 0.f, bob};
     const glm::vec3 aim{cl.viewangles[PITCH], cl.viewangles[YAW], 0.f};
     if(!st().drawn)
     {
@@ -798,6 +965,13 @@ void view(float* vieworg, const float* viewangles, float bob)
     vieworg[0] = cam.x;
     vieworg[1] = cam.y;
     vieworg[2] = cam.z;
+    // The view turned off the look (vr_flat_tp_pitch / _yaw / _roll): the drawn view only, the aim stays the look's.
+    const glm::vec3 t = turn();
+    st().outAngles = st().inAngles + t;
+    st().outAngles.x = za::clamp(st().outAngles.x, -pitchMost, pitchMost);
+    viewangles[0] = st().outAngles.x;
+    viewangles[1] = st().outAngles.y;
+    viewangles[2] = st().outAngles.z;
 }
 
 void frame(bool modeOn)

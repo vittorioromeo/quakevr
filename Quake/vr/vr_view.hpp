@@ -903,6 +903,10 @@ void platesInfo_f();
 // vr_player_plates_model_check [end]: the plates drawn as the drawn body's own armour model (`ppmodel: ok|FAIL ...`); `end`
 // the tally (`ppmodel: N passed, M failed`). Misc/quakevr/plates_model_test.sh.
 void platesModelCheck_f();
+// The light a view entity was drawn in (VR_AliasLightModifier, last); vr_body_light_check: what is worn on the body lit
+// as the body is (BODYLIGHT lines, "bodylight_test: N passed, M failed"; vr_view_body.cpp).
+void noteLit(const entity_t* e, const float lightcolor[3]);
+void bodyLightCheck_f();
 // The tests (ragdollbone's QVR_ARMOR_CLIENT, `what`): 10 the settled pieces drawn, 11 those coming in, 12 those going out, 13
 // the newest morph coming in's progress (per mille; 0 none), 14 morphs begun so far, 15 the pieces drawn from the eyes last
 // frame (a view without the head), 16 those drawn with the head (a view away from the eyes: a gate's, a spectator's), 17 the
