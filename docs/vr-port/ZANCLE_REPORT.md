@@ -11,9 +11,9 @@ upstream).
 
 ## Summary
 
-- **Vendored commit:** `826841b20e5162c257ff7b1eb8eabac1beb28081` (branch `master`, 2026-12-01: the merge of
-  vittorioromeo/zancle#28; `master` is the branch to use): 206 files, about
-  1.5 MB (`external/zancle/README.md`; before it, `2f8a1ca5` with QVR's local edits, 188 files, then `304ea6c3`, `534219bf`, 186 files, and `4ed9c3cc`, 178). It was first vendored at `6b8c6106` (2026-09-28), the concurrency module
+- **Vendored commit:** `d9b7b073518b56e40bd578c8b1167bcda35918a3` (branch `master`, 2026-12-02: the merge of
+  vittorioromeo/zancle#29; `master` is the branch to use): 204 files, about
+  1.5 MB (`external/zancle/README.md`; before it, `826841b2`, 206 files, `2f8a1ca5` with QVR's local edits, 188 files, then `304ea6c3`, `534219bf`, 186 files, and `4ed9c3cc`, 178). It was first vendored at `6b8c6106` (2026-09-28), the concurrency module
   only (ROUND21, "Zancle, vendored"). `zancle_vendor.py` copies the include closure of what `Quake/vr` uses. It keeps
   files that are already there unless run with `--update`, which takes every file upstream changed.
 - **Local changes: none since 534219bf** (none at 304ea6c3 either). The three kept at 4ed9c3cc went upstream at `fad225a4`: `Base/InitializerList.hpp`

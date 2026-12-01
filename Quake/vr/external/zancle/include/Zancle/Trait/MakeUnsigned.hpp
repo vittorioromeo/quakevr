@@ -9,14 +9,12 @@
 #include "Zancle/HasBuiltin.hpp"
 
 
-// QVR: not with libstdc++ around: its <type_traits> declares a class template `std::__make_unsigned`, and Clang then
-// demotes the `__make_unsigned` keyword to a plain identifier for the rest of the translation unit, so a later
-// `__make_unsigned(T)` is "unknown type name" (the Linux/Flatpak build). Keyed on the header's presence, not on
-// `__GLIBCXX__`, since <type_traits> may come after this header.
-#if defined(__has_include)
-    #if __has_include(<bits/c++config.h>)
-        #define ZA_PRIV_LIBSTDCXX_AROUND
-    #endif
+// libstdc++'s <type_traits> declares a class template `std::__make_unsigned`; once it has been seen, Clang treats
+// the `__make_unsigned` keyword as a plain identifier for the rest of the translation unit, so `__make_unsigned(T)`
+// becomes "unknown type name". Keyed on the header's presence rather than `__GLIBCXX__`, since <type_traits> may be
+// included after this header.
+#if __has_include(<bits/c++config.h>)
+    #define ZA_PRIV_LIBSTDCXX_AROUND
 #endif
 
 #if ZA_HAS_BUILTIN(__make_unsigned) && !defined(ZA_PRIV_LIBSTDCXX_AROUND)
