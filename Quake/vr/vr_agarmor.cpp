@@ -6437,6 +6437,7 @@ void init()
     Cmd_AddCommand("vr_agarmor_info", info_f);
     Cmd_AddCommand("vr_player_plates_info", view::platesInfo_f);
     Cmd_AddCommand("vr_player_plates_model_check", view::platesModelCheck_f);
+    Cmd_AddCommand("vr_body_light_check", view::bodyLightCheck_f);
     Cmd_AddCommand("vr_agarmor_rebuild", rebuild_f);
     Cmd_AddCommand("vr_agarmor_set", set_f);
     Cmd_AddCommand("vr_agarmor_check", check_f);
