@@ -2176,12 +2176,16 @@ QVR_TUNABLE(vr_flat_kick_knockdown, "1.75") // The kicked monster's chance to fa
 QVR_TUNABLE(vr_flat_kick_damage, "1.25") // The kick's damage, times the two-handed shove's.
 QVR_TUNABLE(vr_flat_kick_sweep_reach, "1.3") // How far the kick reaches, times the headset shove's (the flat shove's is Shove Reach).
 QVR_TUNABLE(vr_flat_kick_sweep_width, "1.15") // How wide the kick's sweep is round its line, times the headset shove's.
-QVR_TUNABLE(vr_flat_kick_aim_cone, "40") // The torso aim's cone: what is within this many degrees of the look (level) is aimed at.
+QVR_TUNABLE(vr_flat_kick_aim_cone, "25") // The torso aim's cone: what is within this many degrees of the look (level) is aimed at.
 QVR_TUNABLE(vr_flat_kick_aim_range, "96") // The torso aim's range in units (to the target's box).
 QVR_TUNABLE(vr_flat_kick_aim_torso, "0.55") // The height the kick goes for: this share of the target's box up from its bottom (nothing there: his own).
 QVR_TUNABLE(vr_flat_kick_ragdoll_speed, "1.25") // The kick's stagger on an active ragdoll this many times faster (and farther) than a shove's of the same push.
 QVR_TUNABLE(vr_flat_kick_foot_radius, "4") // Units: the kicking foot stops this far short of a wall or a prop it meets (its contact is a melee hit there).
 QVR_TUNABLE(vr_flat_kick_strike_speed, "7") // M/s: the kicking foot's speed on an armed enemy's weapon, read as a punch's (kickmelee; a jumping kick's times vr_flat_kick_jump_push).
+QVR_TUNABLE(vr_flat_kick_disarm_exact, "1") // kickdisarm2: 1 the kick disarms only when its foot meets the weapon's own shape (vr_flat_kick_disarm_margin) off the enemy's torso (vr_flat_kick_disarm_torso); 0 the punch's broader strike test (the weapon or its gun hand, padded).
+QVR_TUNABLE(vr_flat_kick_disarm_margin, "2") // kickdisarm2: units: the kicking foot (a ball of vr_flat_kick_foot_radius) disarms only this close to the weapon's own shape (vr_flat_kick_disarm_exact).
+QVR_TUNABLE(vr_flat_kick_disarm_torso, "8") // kickdisarm2: units: the kicking foot's centre meeting the weapon under this far sideways from the enemy's middle (and under vr_flat_kick_disarm_front in front of it) is on its torso: a gun held against its chest is pressed into it, a body hit.
+QVR_TUNABLE(vr_flat_kick_disarm_front, "22") // kickdisarm2: units: ... and under this far in front of its middle (a held gun's barrel sticking out farther is knocked away).
 QVR_TUNABLE(vr_flat_blow_prop_speed, "160") // Units a second: a kick or a flat shove meets a loose prop at this speed times the blow's push (the kick's x1.5).
 QVR_TUNABLE(vr_flat_blow_prop_mass, "40") // Kg behind a kick or a flat shove on a prop: a prop that much heavier takes that much less of the blow's speed (0: all of it).
 QVR_TUNABLE(vr_flat_blow_prop_least, "40") // Units a second: vr_flat_kick_hit_test's least speed for a kicked or shoved prop (a crate, a barrel).
