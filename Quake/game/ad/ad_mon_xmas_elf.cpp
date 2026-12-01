@@ -119,6 +119,31 @@ constexpr int ad_elf_dieb9 = 18187;
 constexpr int ad_elf_die = 18188;
 constexpr int ad_monster_xmas_elf = 18189;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm progs_xmas_gib_elfcane_mdl {69709}; // "progs/xmas/gib_elfcane.mdl"
+constexpr game::StrImm progs_xmas_h_elf_mdl {58027}; // "progs/xmas/h_elf.mdl"
+constexpr game::StrImm progs_xmas_mon_elf_mdl {69708}; // "progs/xmas/mon_elf.mdl"
+constexpr game::StrImm was_torn_to_pieces_by_a {69721}; // " was torn to pieces by a Elf\n"
+constexpr game::StrImm xmas_elf_attack1_wav {69700}; // "xmas/elf/attack1.wav"
+constexpr game::StrImm xmas_elf_cane_hit1_wav {69702}; // "xmas/elf/cane_hit1.wav"
+constexpr game::StrImm xmas_elf_cane_hit2_wav {69703}; // "xmas/elf/cane_hit2.wav"
+constexpr game::StrImm xmas_elf_cane_swipe1_wav {69704}; // "xmas/elf/cane_swipe1.wav"
+constexpr game::StrImm xmas_elf_cane_swipe2_wav {69705}; // "xmas/elf/cane_swipe2.wav"
+constexpr game::StrImm xmas_elf_death1_wav {69716}; // "xmas/elf/death1.wav"
+constexpr game::StrImm xmas_elf_death2_wav {69717}; // "xmas/elf/death2.wav"
+constexpr game::StrImm xmas_elf_idle_wav {69710}; // "xmas/elf/idle.wav"
+constexpr game::StrImm xmas_elf_jump1_wav {69706}; // "xmas/elf/jump1.wav"
+constexpr game::StrImm xmas_elf_jump2_wav {69707}; // "xmas/elf/jump2.wav"
+constexpr game::StrImm xmas_elf_magic_wav {69701}; // "xmas/elf/magic.wav"
+constexpr game::StrImm xmas_elf_miss_wav {67641}; // "xmas/elf/miss.wav"
+constexpr game::StrImm xmas_elf_pain_wav {69715}; // "xmas/elf/pain.wav"
+constexpr game::StrImm xmas_elf_sight1_wav {69711}; // "xmas/elf/sight1.wav"
+constexpr game::StrImm xmas_elf_sight2_wav {69712}; // "xmas/elf/sight2.wav"
+constexpr game::StrImm xmas_elf_sight3_wav {69713}; // "xmas/elf/sight3.wav"
+constexpr game::StrImm xmas_elf_sight4_wav {69714}; // "xmas/elf/sight4.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -527,7 +552,7 @@ void ad_elf_shot (Ent self, float ad_sideang)
 	// if (ad_sideang < 0) sound (self, ad_CHAN_WEAPON, "xmas/elf/attack1.wav", 1, ad_ATTN_NORM);
 	if (ad_sideang < 0.0f)
 	{
-		qc::sound(self, G->TRUE_, QSTRS(69700, "xmas/elf/attack1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::xmas_elf_attack1_wav, 1.0f, G->TRUE_);
 	}
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
@@ -557,7 +582,7 @@ void ad_elf_magic1 (Ent self)
 	// void() ad_elf_magic1 = [ $magic12, ad_elf_magic2 ] {
 	QCPP_STATE(48.0f, G->ad_elf_magic2);
 	// sound(self, ad_CHAN_WEAPON, "xmas/elf/magic.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, QSTRS(69701, "xmas/elf/magic.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::xmas_elf_magic_wav, 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_xmas_elf.qc:129
@@ -713,12 +738,12 @@ void ad_elf_melee ()
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69702, "xmas/elf/cane_hit1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::xmas_elf_cane_hit1_wav, 1.0f, G->TRUE_);
 		// else sound(self, ad_CHAN_VOICE, "xmas/elf/cane_hit2.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69703, "xmas/elf/cane_hit2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::xmas_elf_cane_hit2_wav, 1.0f, G->TRUE_);
 		// ad_ldmg = (random() + random() + random()) * 3;
 	}
 	t0 = QI(qbi::random());
@@ -750,12 +775,12 @@ void ad_elf_cane1 (Ent self)
 	t0 = qbi::random() < 0.5f;
 	if (t0)
 	{
-		qc::sound(self, G->TRUE_, QSTRS(69704, "xmas/elf/cane_swipe1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::xmas_elf_cane_swipe1_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound(self, ad_CHAN_WEAPON, "xmas/elf/cane_swipe2.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(69705, "xmas/elf/cane_swipe2.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::xmas_elf_cane_swipe2_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -891,12 +916,12 @@ void ad_elf_leap1 (Ent self)
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		qc::sound(self, G->TRUE_, QSTRS(69706, "xmas/elf/jump1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::xmas_elf_jump1_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound(self, ad_CHAN_WEAPON, "xmas/elf/jump2.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(69707, "xmas/elf/jump2.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::xmas_elf_jump2_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1317,11 +1342,11 @@ void ad_monster_xmas_elf ()
 		return;
 	}
 	// self.mdl = "progs/xmas/mon_elf.mdl";  // Crazy Grinning Fool
-	self.set (&qfields::mdl, QSTRS(69708, "progs/xmas/mon_elf.mdl"));
+	self.set (&qfields::mdl, qstr::progs_xmas_mon_elf_mdl);
 	// self.ad_headmdl = "progs/xmas/h_elf.mdl";  // Shrunken Head
-	self.set (&qfields::ad_headmdl, QSTRS(58027, "progs/xmas/h_elf.mdl"));
+	self.set (&qfields::ad_headmdl, qstr::progs_xmas_h_elf_mdl);
 	// self.ad_gib1mdl = "progs/xmas/gib_elfcane.mdl";// Candy Cane
-	self.set (&qfields::ad_gib1mdl, QSTRS(69709, "progs/xmas/gib_elfcane.mdl"));
+	self.set (&qfields::ad_gib1mdl, qstr::progs_xmas_gib_elfcane_mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib1sound, G->IID_ANTIGRAV_);
 	// precache_model (self.mdl);
@@ -1333,17 +1358,17 @@ void ad_monster_xmas_elf ()
 	// precache_model (ad_MODEL_PROJ_ELF);   // Magic ice
 	bi::precache_model (Str (G->ad_MODEL_PROJ_ELF));
 	// self.ad_idle_sound = "xmas/elf/idle.wav";  // Lots of giggling
-	self.set (&qfields::ad_idle_sound, QSTRS(69710, "xmas/elf/idle.wav"));
+	self.set (&qfields::ad_idle_sound, qstr::xmas_elf_idle_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_sight_sound = "xmas/elf/sight1.wav"; // Snarling sound
-	self.set (&qfields::ad_sight_sound, QSTRS(69711, "xmas/elf/sight1.wav"));
+	self.set (&qfields::ad_sight_sound, qstr::xmas_elf_sight1_wav);
 	// self.ad_sight_sound2 = "xmas/elf/sight2.wav"; // DIE HUMAN!?!
-	self.set (&qfields::ad_sight_sound2, QSTRS(69712, "xmas/elf/sight2.wav"));
+	self.set (&qfields::ad_sight_sound2, qstr::xmas_elf_sight2_wav);
 	// self.ad_sight_sound3 = "xmas/elf/sight3.wav"; // Screams
-	self.set (&qfields::ad_sight_sound3, QSTRS(69713, "xmas/elf/sight3.wav"));
+	self.set (&qfields::ad_sight_sound3, qstr::xmas_elf_sight3_wav);
 	// self.ad_sight_sound4 = "xmas/elf/sight4.wav"; // Screams
-	self.set (&qfields::ad_sight_sound4, QSTRS(69714, "xmas/elf/sight4.wav"));
+	self.set (&qfields::ad_sight_sound4, qstr::xmas_elf_sight4_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound (self.ad_sight_sound2);
@@ -1355,29 +1380,29 @@ void ad_monster_xmas_elf ()
 	// self.ad_sight_count = 4;
 	self.set (&qfields::ad_sight_count, 4.0f);
 	// precache_sound ("xmas/elf/cane_swipe1.wav");
-	bi::precache_sound (QSTRS(69704, "xmas/elf/cane_swipe1.wav"));
+	bi::precache_sound (qstr::xmas_elf_cane_swipe1_wav);
 	// precache_sound ("xmas/elf/cane_swipe2.wav");
-	bi::precache_sound (QSTRS(69705, "xmas/elf/cane_swipe2.wav"));
+	bi::precache_sound (qstr::xmas_elf_cane_swipe2_wav);
 	// precache_sound ("xmas/elf/cane_hit1.wav");
-	bi::precache_sound (QSTRS(69702, "xmas/elf/cane_hit1.wav"));
+	bi::precache_sound (qstr::xmas_elf_cane_hit1_wav);
 	// precache_sound ("xmas/elf/cane_hit2.wav");
-	bi::precache_sound (QSTRS(69703, "xmas/elf/cane_hit2.wav"));
+	bi::precache_sound (qstr::xmas_elf_cane_hit2_wav);
 	// precache_sound ("xmas/elf/jump1.wav");
-	bi::precache_sound (QSTRS(69706, "xmas/elf/jump1.wav"));
+	bi::precache_sound (qstr::xmas_elf_jump1_wav);
 	// precache_sound ("xmas/elf/jump2.wav");
-	bi::precache_sound (QSTRS(69707, "xmas/elf/jump2.wav"));
+	bi::precache_sound (qstr::xmas_elf_jump2_wav);
 	// precache_sound ("xmas/elf/magic.wav");
-	bi::precache_sound (QSTRS(69701, "xmas/elf/magic.wav"));
+	bi::precache_sound (qstr::xmas_elf_magic_wav);
 	// precache_sound ("xmas/elf/attack1.wav");
-	bi::precache_sound (QSTRS(69700, "xmas/elf/attack1.wav"));
+	bi::precache_sound (qstr::xmas_elf_attack1_wav);
 	// precache_sound ("xmas/elf/miss.wav");
-	bi::precache_sound (QSTRS(67641, "xmas/elf/miss.wav"));
+	bi::precache_sound (qstr::xmas_elf_miss_wav);
 	// self.ad_pain_sound = "xmas/elf/pain.wav";
-	self.set (&qfields::ad_pain_sound, QSTRS(69715, "xmas/elf/pain.wav"));
+	self.set (&qfields::ad_pain_sound, qstr::xmas_elf_pain_wav);
 	// self.ad_death_sound = "xmas/elf/death1.wav";
-	self.set (&qfields::ad_death_sound, QSTRS(69716, "xmas/elf/death1.wav"));
+	self.set (&qfields::ad_death_sound, qstr::xmas_elf_death1_wav);
 	// self.ad_death_sound2 = "xmas/elf/death2.wav";
-	self.set (&qfields::ad_death_sound2, QSTRS(69717, "xmas/elf/death2.wav"));
+	self.set (&qfields::ad_death_sound2, qstr::xmas_elf_death2_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_death_sound);
@@ -1448,7 +1473,7 @@ void ad_monster_xmas_elf ()
 	// self.ad_poisonous = ad_FALSE;    // Not Supported
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was torn to pieces by a Elf\n";
-	self.set (&qfields::ad_deathstring, QSTRS(69721, " was torn to pieces by a Elf\n"));
+	self.set (&qfields::ad_deathstring, qstr::was_torn_to_pieces_by_a);
 	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '400 0 200';
 	t0 = qc::ad_CheckZeroVector(self->ad_jumpdist) != 0.0f;
 	if (QI(t0))

@@ -27,6 +27,25 @@ constexpr int ad_setup_tethersystem = 10112;
 constexpr int ad_check_tethersystem = 10113;
 constexpr int ad_check_tethertimer = 10114;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm active_no_nl {67582}; // ") Active (NO)\n"
+constexpr game::StrImm active_yes_nl {67581}; // ") Active (YES)\n"
+constexpr game::StrImm class_ {67580}; // "Class ("
+constexpr game::StrImm dist_max {67583}; // "Dist Max ("
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm enemy {67585}; // ") Enemy ("
+constexpr game::StrImm nl {67579}; // "...............\n"
+constexpr game::StrImm nl_2 {67122}; // "--------------------------------------\n"
+constexpr game::StrImm nl_3 {62831}; // ")\n"
+constexpr game::StrImm nl_4 {53510}; // "\n"
+constexpr game::StrImm no_range_attack_for {67589}; // "........ No range attack for "
+constexpr game::StrImm pause {67588}; // ") Pause ("
+constexpr game::StrImm tether {67584}; // ") Tether ("
+constexpr game::StrImm turn {67587}; // ") Turn ("
+constexpr game::StrImm wait_time {67586}; // "Wait time ("
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -73,46 +92,46 @@ void ad_display_tethersystem (Ent self, Ent ad_targ)
 		ad_targ.set (&qfields::ad_tetherenemy, 0.0f);
 		// dprint("\b[Tether system]\b\n");
 	}
-	bi::dprint (QSTRS(67579, "...............\n"));
+	bi::dprint (qstr::nl);
 	// dprint("--------------------------------------\n");
-	bi::dprint (QSTRS(67122, "--------------------------------------\n"));
+	bi::dprint (qstr::nl_2);
 	// dprint("Class ("); dprint(ad_targ.classname);
-	bi::dprint (QSTRS(67580, "Class ("));
+	bi::dprint (qstr::class_);
 	bi::dprint (E(ad_targ)->classname);
 	// if (ad_targ.ad_tethered) dprint(") Active (YES)\n");
 	if (E(ad_targ)->ad_tethered != 0.0f)
 	{
-		bi::dprint (QSTRS(67581, ") Active (YES)\n"));
+		bi::dprint (qstr::active_yes_nl);
 		// else dprint(") Active (NO)\n");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67582, ") Active (NO)\n"));
+		bi::dprint (qstr::active_no_nl);
 		// dprint("Dist Max ("); dprint(ftos(ad_targ.ad_tetherrange));
 	}
-	bi::dprint (QSTRS(67583, "Dist Max ("));
+	bi::dprint (qstr::dist_max);
 	bi::dprint (bi::ftos (E(ad_targ)->ad_tetherrange));
 	// dprint(") Tether ("); dprint(ftos(ad_targ.ad_tetherdist));
-	bi::dprint (QSTRS(67584, ") Tether ("));
+	bi::dprint (qstr::tether);
 	bi::dprint (bi::ftos (E(ad_targ)->ad_tetherdist));
 	// dprint(") Enemy ("); dprint(ftos(ad_targ.ad_tetherenemy));
-	bi::dprint (QSTRS(67585, ") Enemy ("));
+	bi::dprint (qstr::enemy);
 	bi::dprint (bi::ftos (E(ad_targ)->ad_tetherenemy));
 	// dprint(")\n");
-	bi::dprint (QSTRS(62831, ")\n"));
+	bi::dprint (qstr::nl_3);
 	// dprint("Wait time ("); dprint(ftos(ad_targ.ad_tetherwait));
-	bi::dprint (QSTRS(67586, "Wait time ("));
+	bi::dprint (qstr::wait_time);
 	bi::dprint (bi::ftos (E(ad_targ)->ad_tetherwait));
 	// dprint(") Turn ("); dprint(ftos(ad_targ.ad_tetherturn));
-	bi::dprint (QSTRS(67587, ") Turn ("));
+	bi::dprint (qstr::turn);
 	bi::dprint (bi::ftos (E(ad_targ)->ad_tetherturn));
 	// dprint(") Pause ("); dprint(ftos(ad_targ.ad_tetherpause));
-	bi::dprint (QSTRS(67588, ") Pause ("));
+	bi::dprint (qstr::pause);
 	bi::dprint (bi::ftos (E(ad_targ)->ad_tetherpause));
 	// dprint(")\n");
-	bi::dprint (QSTRS(62831, ")\n"));
+	bi::dprint (qstr::nl_3);
 	// dprint("--------------------------------------\n");
-	bi::dprint (QSTRS(67122, "--------------------------------------\n"));
+	bi::dprint (qstr::nl_2);
 	// };
 }
 
@@ -122,19 +141,19 @@ void ad_setup_tethersystem (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_tethersystem);
 	// if (self.ad_tethertarget != "") {
-	if (QI(QCPP_SNE(self->ad_tethertarget, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_tethertarget, qstr::empty)))
 	{
 		// if (!self.ad_th_missile) {
 		if (!self->ad_th_missile)
 		{
 			// dprint("\b[TETHER]\b No range attack for ");
-			bi::dprint (QSTRS(67589, "........ No range attack for "));
+			bi::dprint (qstr::no_range_attack_for);
 			// dprint(self.ad_tethertarget);
 			bi::dprint (self->ad_tethertarget);
 			// dprint("\n");
-			bi::dprint (QSTRS(53510, "\n"));
+			bi::dprint (qstr::nl_4);
 			// self.ad_tethertarget = "";
-			self.set (&qfields::ad_tethertarget, QSTRS(53425, ""));
+			self.set (&qfields::ad_tethertarget, qstr::empty);
 			// return;
 			return;
 		}
@@ -168,7 +187,7 @@ void ad_setup_tethersystem (Ent self)
 				self.set (&qfields::ad_th_tether, self->ad_th_missile);
 			}
 			// self.ad_tethertarget = "";
-			self.set (&qfields::ad_tethertarget, QSTRS(53425, ""));
+			self.set (&qfields::ad_tethertarget, qstr::empty);
 		}
 		// };
 	}

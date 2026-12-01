@@ -81,6 +81,20 @@ constexpr int ad_ai_melee_side = 10196;
 constexpr int ad_ai_shockwave_think = 10197;
 constexpr int ad_ai_shockwave = 10198;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm ent {67602}; // ") Ent ("
+constexpr game::StrImm immune_nl {67607}; // ") Immune\n"
+constexpr game::StrImm nl {62831}; // ")\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm rp_space_eq_space_lp {67603}; // ") = ("
+constexpr game::StrImm shockwave_breakable {67605}; // "[SHOCKWAVE] Breakable ("
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm spnflg {67606}; // ") spnflg ("
+constexpr game::StrImm trace {67601}; // "Trace ("
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -403,25 +417,25 @@ float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3
 	if (self->ad_debuglvl != 0.0f)
 	{
 		// dprint("Trace ("); dprint(ftos(ad_tr_line_x));
-		bi::dprint (QSTRS(67601, "Trace ("));
+		bi::dprint (qstr::trace);
 		bi::dprint (bi::ftos (ad_tr_line.x));
 		// dprint(" "); dprint(ftos(ad_tr_line_y));
-		bi::dprint (QSTRS(53739, " "));
+		bi::dprint (qstr::space);
 		bi::dprint (bi::ftos (ad_tr_line.y));
 		// dprint(" "); dprint(ftos(ad_tr_line_z));
-		bi::dprint (QSTRS(53739, " "));
+		bi::dprint (qstr::space);
 		bi::dprint (bi::ftos (ad_tr_line.z));
 		// dprint(") Ent ("); dprint(ftos(ad_tr_leftmon));
-		bi::dprint (QSTRS(67602, ") Ent ("));
+		bi::dprint (qstr::ent);
 		bi::dprint (bi::ftos (ad_tr_leftmon));
 		// dprint(" "); dprint(ftos(ad_tr_rightmon));
-		bi::dprint (QSTRS(53739, " "));
+		bi::dprint (qstr::space);
 		bi::dprint (bi::ftos (ad_tr_rightmon));
 		// dprint(") = ("); dprint(ftos(ad_tr_result));
-		bi::dprint (QSTRS(67603, ") = ("));
+		bi::dprint (qstr::rp_space_eq_space_lp);
 		bi::dprint (bi::ftos (ad_tr_result));
 		// dprint(")\n");
-		bi::dprint (QSTRS(62831, ")\n"));
+		bi::dprint (qstr::nl);
 	}
 	// return ad_tr_result;
 	return ad_tr_result;
@@ -670,7 +684,7 @@ void ad_FoundTarget (Ent self)
 		self.set (&qfields::ad_liquidblock, 0.0f);
 	}
 	// if (self.ad_sightgroup != "") {
-	if (QI(QCPP_SNE(self->ad_sightgroup, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_sightgroup, qstr::empty)))
 	{
 		// if (self.enemy.health > 0 && self.enemy.takedamage > ad_DAMAGE_NO) {
 		t0 = E(self->enemy)->health > 0.0f;
@@ -703,7 +717,7 @@ void ad_FoundTarget (Ent self)
 	}
 	// if (self.ad_sighttarget != "") {
 s470535:
-	if (QI(QCPP_SNE(self->ad_sighttarget, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_sighttarget, qstr::empty)))
 	{
 		// if (self.enemy.targetname == self.ad_sighttarget) {
 		if (QCPP_SEQ(E(self->enemy)->targetname, self->ad_sighttarget))
@@ -776,7 +790,7 @@ void ad_FoundHuntTarget (Ent self, float ad_wakeupothers)
 	if (t0 && (ad_wakeupothers == G->TRUE_))
 	{
 		// if (self.ad_sightgroup != "") {
-		if (QI(QCPP_SNE(self->ad_sightgroup, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(self->ad_sightgroup, qstr::empty)))
 		{
 			// ad_sightgroup_entity = self;  // Angry monster for others
 			G->ad_sightgroup_entity = self;
@@ -839,7 +853,7 @@ float ad_FindTarget ()
 		return G->TRUE_;
 	}
 	// if (self.ad_sighttarget != "") {
-	if (QI(QCPP_SNE(self->ad_sighttarget, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_sighttarget, qstr::empty)))
 	{
 		// if (ad_sight_entity.targetname == self.ad_sighttarget) {
 		t1 = self->ad_sighttarget.id ();
@@ -848,7 +862,7 @@ float ad_FindTarget ()
 			// if (ad_sight_entity.health < 0) self.ad_sighttarget = "";
 			if (E(G->ad_sight_entity)->health < 0.0f)
 			{
-				self.set (&qfields::ad_sighttarget, QSTRS(53425, ""));
+				self.set (&qfields::ad_sighttarget, qstr::empty);
 				// else {
 				// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) ad_SUB_switchEnemyTarget();
 			}
@@ -870,7 +884,7 @@ float ad_FindTarget ()
 			}
 		}
 	}
-	if (QI(QCPP_SNE(self->ad_sightgroup, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_sightgroup, qstr::empty)))
 	{
 		// if (ad_sightgroup_entity_time >= time - 0.1) {
 		if (G->ad_sightgroup_entity_time >= (G->time - 0.100000001f))
@@ -932,7 +946,7 @@ s470708:
 	}
 	else
 	{
-		ad_playtarg = bi::find (G->world, fld::targetname, QSTRS(53483, "player")).ofs ();
+		ad_playtarg = bi::find (G->world, fld::targetname, qstr::player).ofs ();
 		// if (ad_client == self.enemy) return ad_FALSE;
 	}
 	if (ad_client == self->enemy.ofs ())
@@ -2062,14 +2076,14 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 					if (QI(t1))
 					{
 						// dprint("[SHOCKWAVE] Breakable (");
-						bi::dprint (QSTRS(67605, "[SHOCKWAVE] Breakable ("));
+						bi::dprint (qstr::shockwave_breakable);
 						// dprint(ftos(ad_sjump.ad_classtype));
 						bi::dprint (bi::ftos (E(ad_sjump)->ad_classtype));
 						// dprint(") spnflg ("); dprint(ftos(ad_sjump.spawnflags));
-						bi::dprint (QSTRS(67606, ") spnflg ("));
+						bi::dprint (qstr::spnflg);
 						bi::dprint (bi::ftos (E(ad_sjump)->spawnflags));
 						// dprint(") Immune\n");
-						bi::dprint (QSTRS(67607, ") Immune\n"));
+						bi::dprint (qstr::immune_nl);
 						// else if (ad_sjump.ad_classgroup != ad_CG_STONE && ad_sjump.ad_bossflag == ad_FALSE) {
 					}
 					else

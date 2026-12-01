@@ -52,6 +52,21 @@ constexpr int cu_target_items = 21979;
 constexpr int cu_target_give = 21980;
 constexpr int cu_trigger_inventory = 21981;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bf_nl {53897}; // "bf\n"
+constexpr game::StrImm fell_out_of_level_at {75720}; // " fell out of level at "
+constexpr game::StrImm had_their_life_removed {75724}; // "had their life removed"
+constexpr game::StrImm item {75721}; // "item"
+constexpr game::StrImm item_key1 {56869}; // "item_key1"
+constexpr game::StrImm item_key2 {56870}; // "item_key2"
+constexpr game::StrImm item_sigil {53882}; // "item_sigil"
+constexpr game::StrImm items_itembk2_wav {53877}; // "items/itembk2.wav"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm trigger_inventory_is_deprecated_use_an {75726}; // "trigger_inventory is deprecated; use an ALL_CLIENTS trigg..."
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -136,7 +151,7 @@ void cu_ItemPiff (Ent self)
 	// particle(cu_org, '-8 -8 0', 8, 16);
 	bi::particle (cu_org, glm::vec3(-8.0f, -8.0f, 0.0f), 8.0f, 16.0f);
 	// sound (self, cu_CHAN_VOICE, "items/itembk2.wav", 1, cu_ATTN_NORM); // play respawn sound
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53877, "items/itembk2.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::items_itembk2_wav, 1.0f, G->TRUE_);
 	// }
 }
 
@@ -376,17 +391,17 @@ void cu_ItemDrop (Ent self)
 	if (!t0)
 	{
 		// cu_dprint4(self.classname," fell out of level at ",vtos(self.origin),"\n");
-		qc::cu_dprint4(self->classname, QSTRS(75720, " fell out of level at "), Str (QI(bi::vtos (self->origin).bits ())), QSTRS(53510, "\n"));
+		qc::cu_dprint4(self->classname, qstr::fell_out_of_level_at, Str (QI(bi::vtos (self->origin).bits ())), qstr::nl);
 		// if (self.classname == "item_sigil" || self.classname == "item_key1" || self.classname == "item_key2")
-		t0 = QI(QCPP_SEQ(self->classname, QSTR(53882, "item_sigil")));
+		t0 = QI(QCPP_SEQ(self->classname, qstr::item_sigil));
 		if (!t0)
 		{
-			t1 = QI(QCPP_SEQ(self->classname, QSTR(56869, "item_key1")));
+			t1 = QI(QCPP_SEQ(self->classname, qstr::item_key1));
 		}
 		t0 = QI(QF(t0) || QF(t1));
 		if (!t0)
 		{
-			t1 = QI(QCPP_SEQ(self->classname, QSTR(56870, "item_key2")));
+			t1 = QI(QCPP_SEQ(self->classname, qstr::item_key2));
 		}
 		if (QF(t0) || QF(t1))
 		{
@@ -470,7 +485,7 @@ void cu_StartItem (Ent self)
 	if (QCPP_SNOT(self->cu_type))
 	{
 		// self.cu_type = "item";
-		self.set (&qfields::cu_type, QSTRS(75721, "item"));
+		self.set (&qfields::cu_type, qstr::item);
 	}
 	// self.wad = self.model;  // so it can be restored on respawn
 	self.set (&qfields::wad, self->model);
@@ -1241,7 +1256,7 @@ void cu_target_items_use ()
 	// entity cu_act = cu_SUB_PlayerizeActivator();
 	cu_act = qc::cu_SUB_PlayerizeActivator().ofs ();
 	// if (cu_act.classname != "player") return;
-	if (QI(QCPP_SNE(E(cu_act)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(cu_act)->classname, qstr::player)))
 	{
 		return;
 	}
@@ -1304,7 +1319,7 @@ s789279:
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// stuffcmd(cu_act, "bf\n");
-		qc::stuffcmd(Ent (cu_act), QSTRS(53897, "bf\n"));
+		qc::stuffcmd(Ent (cu_act), qstr::bf_nl);
 	}
 	// if (self.noise != cu_string_null)
 	if (QI(QCPP_SNE(E(G->self)->noise, G->cu_string_null)))
@@ -1383,7 +1398,7 @@ void cu_target_items (Ent self)
 	if (QCPP_SEQ(self->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "had their life removed";
-		self.set (&qfields::deathtype, QSTRS(75724, "had their life removed"));
+		self.set (&qfields::deathtype, qstr::had_their_life_removed);
 	}
 	// if (self.items > 0)
 	if (self->items > 0.0f)
@@ -1444,7 +1459,7 @@ void cu_trigger_inventory ()
 	int cu_trig;
 	glm::vec3 cu_bb;
 	// dprint("trigger_inventory is deprecated; use an ALL_CLIENTS trigger with a target_items\n");
-	bi::dprint (QSTRS(75726, "trigger_inventory is deprecated; use an ALL_CLIENTS trigger ..."));
+	bi::dprint (qstr::trigger_inventory_is_deprecated_use_an);
 	// if(!cu_SUB_ShouldSpawn()) return;
 	t3 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t3))

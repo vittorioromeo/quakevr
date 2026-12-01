@@ -158,6 +158,30 @@ constexpr int ad_deflect_fdie11 = 13618;
 constexpr int ad_deflect_die = 13619;
 constexpr int ad_monster_deflector = 13620;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm deflector_death1_wav {68921}; // "deflector/death1.wav"
+constexpr game::StrImm deflector_death2_wav {68922}; // "deflector/death2.wav"
+constexpr game::StrImm deflector_flame_explode_wav {68909}; // "deflector/flame_explode.wav"
+constexpr game::StrImm deflector_flame_fire_wav {68905}; // "deflector/flame_fire.wav"
+constexpr game::StrImm deflector_idle1_wav {68915}; // "deflector/idle1.wav"
+constexpr game::StrImm deflector_melee_attack_wav {68910}; // "deflector/melee_attack.wav"
+constexpr game::StrImm deflector_pain1_wav {68919}; // "deflector/pain1.wav"
+constexpr game::StrImm deflector_pain2_wav {68920}; // "deflector/pain2.wav"
+constexpr game::StrImm deflector_rocket_fire_wav {68911}; // "deflector/rocket_fire.wav"
+constexpr game::StrImm deflector_rocket_hit_wav {67656}; // "deflector/rocket_hit.wav"
+constexpr game::StrImm deflector_rocket_load_wav {68912}; // "deflector/rocket_load.wav"
+constexpr game::StrImm deflector_shield_off_wav {68904}; // "deflector/shield_off.wav"
+constexpr game::StrImm deflector_shield_on_wav {68903}; // "deflector/shield_on.wav"
+constexpr game::StrImm deflector_sight1_wav {68916}; // "deflector/sight1.wav"
+constexpr game::StrImm deflector_sight2_wav {68917}; // "deflector/sight2.wav"
+constexpr game::StrImm deflector_sight3_wav {68918}; // "deflector/sight3.wav"
+constexpr game::StrImm progs_h_deflector_mdl {68914}; // "progs/h_deflector.mdl"
+constexpr game::StrImm progs_mon_deflector_mdl {68913}; // "progs/mon_deflector.mdl"
+constexpr game::StrImm progs_w_enforcergun_mdl {68763}; // "progs/w_enforcergun.mdl"
+constexpr game::StrImm was_crushed_by_the_deflector_nl {68926}; // " was crushed by the Deflector\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -225,7 +249,7 @@ void ad_deflect_shieldsound_on (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_deflect_shieldsound_on);
 	// sound (self, ad_CHAN_ITEM, "deflector/shield_on.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(68903, "deflector/shield_on.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::deflector_shield_on_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -235,7 +259,7 @@ void ad_deflect_shieldsound_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_deflect_shieldsound_off);
 	// sound (self, ad_CHAN_ITEM, "deflector/shield_off.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(68904, "deflector/shield_off.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::deflector_shield_off_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -937,7 +961,7 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "deflector/flame_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(68905, "deflector/flame_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::deflector_flame_fire_wav, 1.0f, G->TRUE_);
 	// ad_ai_face();
 	qc::ad_ai_face(self);
 	// makevectors (self.angles);
@@ -971,7 +995,7 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 			ad_expl_type = G->TRUE_;
 			// ad_SpawnExplosion(ad_expl_type, ad_eorg, "deflector/flame_explode.wav");
 		}
-		qc::ad_SpawnExplosion(ad_expl_type, ad_eorg, QSTRS(68909, "deflector/flame_explode.wav"));
+		qc::ad_SpawnExplosion(ad_expl_type, ad_eorg, qstr::deflector_flame_explode_wav);
 		// else {
 		// if (random() > 0.5) ad_SpawnProjectileSmoke(ad_eorg, 200, 50, 250);
 	}
@@ -1046,7 +1070,7 @@ void ad_deflect_flameframe (Ent self)
 		self.set (&qfields::ad_attack_timer, 0.0f);
 		self.set (&qfields::ad_attack_switch, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, "deflector/melee_attack.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, QSTRS(68910, "deflector/melee_attack.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::deflector_melee_attack_wav, 1.0f, G->TRUE_);
 		// else if (self.ad_walkframe == 1) { self.frame = $attack2;ad_ai_face();
 	}
 	else if (self->ad_walkframe == 1.0f)
@@ -1199,7 +1223,7 @@ void ad_deflect_plasmaframe (Ent self)
 		self.set (&qfields::ad_attack_switch, 0.0f);
 		self.set (&qfields::ad_attack_count, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, "deflector/melee_attack.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, QSTRS(68910, "deflector/melee_attack.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::deflector_melee_attack_wav, 1.0f, G->TRUE_);
 		// else if (self.ad_walkframe == 1) { self.frame = $attack2; ad_ai_face();
 		break;
 	case 1:
@@ -1332,7 +1356,7 @@ void ad_deflect_fire_rocket (Ent self, float ad_sideang)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "deflector/rocket_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(68911, "deflector/rocket_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::deflector_rocket_fire_wav, 1.0f, G->TRUE_);
 	// self.ad_attack_speed = ad_SPEED_DEFLECTROCKET + (ad_skill * ad_SPEED_DEFLECTRSKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_SPEED_DEFLECTROCKET + (G->ad_skill * G->VR_PROP_BREAK_HEALTH_));
 	// ad_ai_trackenemy();
@@ -1377,7 +1401,7 @@ void ad_deflect_rocketframe (Ent self)
 		// self.ad_attack_track = ad_SUB_orgEnemyTarget();
 		self.set (&qfields::ad_attack_track, qc::ad_SUB_orgEnemyTarget(self));
 		// sound (self, ad_CHAN_WEAPON, "deflector/rocket_load.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, QSTRS(68912, "deflector/rocket_load.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::deflector_rocket_load_wav, 1.0f, G->TRUE_);
 		// else if (self.ad_walkframe == 1) {
 		break;
 	case 1:
@@ -2176,11 +2200,11 @@ void ad_monster_deflector ()
 		return;
 	}
 	// self.mdl = "progs/mon_deflector.mdl";
-	self.set (&qfields::mdl, QSTRS(68913, "progs/mon_deflector.mdl"));
+	self.set (&qfields::mdl, qstr::progs_mon_deflector_mdl);
 	// self.ad_headmdl = "progs/h_deflector.mdl";
-	self.set (&qfields::ad_headmdl, QSTRS(68914, "progs/h_deflector.mdl"));
+	self.set (&qfields::ad_headmdl, qstr::progs_h_deflector_mdl);
 	// self.ad_gib1mdl = "progs/w_enforcergun.mdl"; // Unique weapon
-	self.set (&qfields::ad_gib1mdl, QSTRS(68763, "progs/w_enforcergun.mdl"));
+	self.set (&qfields::ad_gib1mdl, qstr::progs_w_enforcergun_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
@@ -2190,7 +2214,7 @@ void ad_monster_deflector ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD; // Gib sound for gun
 	self.set (&qfields::ad_gib1sound, G->VR_MELEE_JUMP_);
 	// precache_sound ("deflector/melee_attack.wav");
-	bi::precache_sound (QSTRS(68910, "deflector/melee_attack.wav"));
+	bi::precache_sound (qstr::deflector_melee_attack_wav);
 	// if (self.spawnflags & ad_MON_DEFLECTOR_PLASMA) {
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -2217,24 +2241,24 @@ void ad_monster_deflector ()
 	{
 		qc::ad_PreCache_Flame();
 		// precache_sound ("deflector/flame_fire.wav");
-		bi::precache_sound (QSTRS(68905, "deflector/flame_fire.wav"));
+		bi::precache_sound (qstr::deflector_flame_fire_wav);
 		// precache_sound ("deflector/flame_explode.wav");
-		bi::precache_sound (QSTRS(68909, "deflector/flame_explode.wav"));
+		bi::precache_sound (qstr::deflector_flame_explode_wav);
 		// precache_model (ad_MODEL_PROJ_ROCKET);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKET));
 		// self.ad_idle_sound = "deflector/idle1.wav";
 	}
-	self.set (&qfields::ad_idle_sound, QSTRS(68915, "deflector/idle1.wav"));
+	self.set (&qfields::ad_idle_sound, qstr::deflector_idle1_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_sight_count = 3;
 	self.set (&qfields::ad_sight_count, 3.0f);
 	// self.ad_sight_sound = "deflector/sight1.wav";
-	self.set (&qfields::ad_sight_sound, QSTRS(68916, "deflector/sight1.wav"));
+	self.set (&qfields::ad_sight_sound, qstr::deflector_sight1_wav);
 	// self.ad_sight_sound2 = "deflector/sight2.wav";
-	self.set (&qfields::ad_sight_sound2, QSTRS(68917, "deflector/sight2.wav"));
+	self.set (&qfields::ad_sight_sound2, qstr::deflector_sight2_wav);
 	// self.ad_sight_sound3 = "deflector/sight3.wav";
-	self.set (&qfields::ad_sight_sound3, QSTRS(68918, "deflector/sight3.wav"));
+	self.set (&qfields::ad_sight_sound3, qstr::deflector_sight3_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound (self.ad_sight_sound2);
@@ -2242,15 +2266,15 @@ void ad_monster_deflector ()
 	// precache_sound (self.ad_sight_sound3);
 	bi::precache_sound (self->ad_sight_sound3);
 	// precache_sound ("deflector/shield_off.wav");
-	bi::precache_sound (QSTRS(68904, "deflector/shield_off.wav"));
+	bi::precache_sound (qstr::deflector_shield_off_wav);
 	// precache_sound ("deflector/shield_on.wav");
-	bi::precache_sound (QSTRS(68903, "deflector/shield_on.wav"));
+	bi::precache_sound (qstr::deflector_shield_on_wav);
 	// precache_sound ("deflector/rocket_load.wav");
-	bi::precache_sound (QSTRS(68912, "deflector/rocket_load.wav"));
+	bi::precache_sound (qstr::deflector_rocket_load_wav);
 	// precache_sound ("deflector/rocket_fire.wav");
-	bi::precache_sound (QSTRS(68911, "deflector/rocket_fire.wav"));
+	bi::precache_sound (qstr::deflector_rocket_fire_wav);
 	// precache_sound ("deflector/rocket_hit.wav");
-	bi::precache_sound (QSTRS(67656, "deflector/rocket_hit.wav"));
+	bi::precache_sound (qstr::deflector_rocket_hit_wav);
 	// precache_sound (ad_SOUND_PLASMA_LOAD);
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_LOAD));
 	// precache_sound (ad_SOUND_PLASMA_FIRE);
@@ -2258,17 +2282,17 @@ void ad_monster_deflector ()
 	// precache_sound (ad_SOUND_PLASMA_HIT);
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
 	// self.ad_pain_sound = "deflector/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTRS(68919, "deflector/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, qstr::deflector_pain1_wav);
 	// self.ad_pain_sound2 = "deflector/pain2.wav";
-	self.set (&qfields::ad_pain_sound2, QSTRS(68920, "deflector/pain2.wav"));
+	self.set (&qfields::ad_pain_sound2, qstr::deflector_pain2_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
 	bi::precache_sound (self->ad_pain_sound2);
 	// self.ad_death_sound = "deflector/death1.wav";
-	self.set (&qfields::ad_death_sound, QSTRS(68921, "deflector/death1.wav"));
+	self.set (&qfields::ad_death_sound, qstr::deflector_death1_wav);
 	// self.ad_death_sound2 = "deflector/death2.wav";
-	self.set (&qfields::ad_death_sound2, QSTRS(68922, "deflector/death2.wav"));
+	self.set (&qfields::ad_death_sound2, qstr::deflector_death2_wav);
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
 	// precache_sound (self.ad_death_sound2);
@@ -2312,7 +2336,7 @@ void ad_monster_deflector ()
 	// self.ad_attack_offset = '28 8.5 16'; // End of Gun
 	self.set (&qfields::ad_attack_offset, glm::vec3(28.0f, 8.5f, 16.0f));
 	// self.ad_deathstring = " was crushed by the Deflector\n";
-	self.set (&qfields::ad_deathstring, QSTRS(68926, " was crushed by the Deflector\n"));
+	self.set (&qfields::ad_deathstring, qstr::was_crushed_by_the_deflector_nl);
 	// self.ad_attack_count = self.ad_attack_timer = 0;
 	self.set (&qfields::ad_attack_timer, 0.0f);
 	self.set (&qfields::ad_attack_count, 0.0f);

@@ -86,6 +86,48 @@ constexpr int cu_ai_run_slide = 21925;
 constexpr int cu_ai_run = 21926;
 constexpr int cu_ai_nop = 21927;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm blob_sight1_wav {53641}; // "blob/sight1.wav"
+constexpr game::StrImm boss {61606}; // "boss"
+constexpr game::StrImm demon_sight2_wav {53632}; // "demon/sight2.wav"
+constexpr game::StrImm dog_dsight_wav {53637}; // "dog/dsight.wav"
+constexpr game::StrImm enforcer_sight1_wav {53647}; // "enforcer/sight1.wav"
+constexpr game::StrImm enforcer_sight2_wav {53648}; // "enforcer/sight2.wav"
+constexpr game::StrImm enforcer_sight3_wav {53649}; // "enforcer/sight3.wav"
+constexpr game::StrImm enforcer_sight4_wav {53650}; // "enforcer/sight4.wav"
+constexpr game::StrImm hknight_sight1_wav {53639}; // "hknight/sight1.wav"
+constexpr game::StrImm knight_ksight_wav {53629}; // "knight/ksight.wav"
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm monster_axegrunt {75684}; // "monster_axegrunt"
+constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
+constexpr game::StrImm monster_dog {53519}; // "monster_dog"
+constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
+constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
+constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
+constexpr game::StrImm monster_rotfish {75698}; // "monster_rotfish"
+constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
+constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
+constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
+constexpr game::StrImm monster_wizard {53633}; // "monster_wizard"
+constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm ogre_ogdrag_wav {53625}; // "ogre/ogdrag.wav"
+constexpr game::StrImm ogre_ogwake_wav {53628}; // "ogre/ogwake.wav"
+constexpr game::StrImm path_corner {55363}; // "path_corner"
+constexpr game::StrImm path_corner_with_no_targetname_at {75687}; // "path_corner with no targetname at "
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm shalrath_sight_wav {53654}; // "shalrath/sight.wav"
+constexpr game::StrImm shambler_ssight_wav {53631}; // "shambler/ssight.wav"
+constexpr game::StrImm soldier_sight1_wav {53652}; // "soldier/sight1.wav"
+constexpr game::StrImm tried_to_freeze_the_world {75685}; // "tried to freeze the world"
+constexpr game::StrImm tried_to_unfreeze_the_world {75686}; // "tried to unfreeze the world"
+constexpr game::StrImm victim_path {75691}; // "victim_path"
+constexpr game::StrImm wizard_wsight_wav {53634}; // "wizard/wsight.wav"
+constexpr game::StrImm zombie_z_idle_wav {53636}; // "zombie/z_idle.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -239,7 +281,7 @@ glm::vec3 cu_enemy_vispos (Ent self)
 	t2 = !qc::cu_has_invis(self->enemy);
 	if (!QI(t2))
 	{
-		t3 = QI(QCPP_SEQ(self->classname, QSTR(53519, "monster_dog")));
+		t3 = QI(QCPP_SEQ(self->classname, qstr::monster_dog));
 	}
 	if (t2 || QF(t3))
 	{
@@ -428,7 +470,7 @@ float cu_ReprioritizeEnemy (Ent self)
 	float cu_priority, cu_bestp;
 	int cu_pl, cu_best, t0;
 	// if (self.enemy.classname != "player") return cu_FALSE;
-	if (QI(QCPP_SNE(E(self->enemy)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(self->enemy)->classname, qstr::player)))
 	{
 		return 0.0f;
 	}
@@ -537,7 +579,7 @@ float cu_CheckClearAttack (Ent self)
 	if (G->trace_ent != self->enemy)
 	{
 		// if (trace_ent.classname == "player")
-		if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(53483, "player")))
+		if (QCPP_SEQ(E(G->trace_ent)->classname, qstr::player))
 		{
 			// return cu_TRUE; // go ahead and hit a player
 			return G->TRUE_;
@@ -792,10 +834,10 @@ void cu_HuntTarget (Ent self)
 	if (G->cu_skill == 3.0f)
 	{
 		// if (self.classname == "monster_tarbaby" || self.classname == "monster_army")
-		t0 = QI(QCPP_SEQ(self->classname, QSTR(53521, "monster_tarbaby")));
+		t0 = QI(QCPP_SEQ(self->classname, qstr::monster_tarbaby));
 		if (!t0)
 		{
-			t1 = QI(QCPP_SEQ(self->classname, QSTR(53651, "monster_army")));
+			t1 = QI(QCPP_SEQ(self->classname, qstr::monster_army));
 		}
 		if (QF(t0) || QF(t1))
 		{
@@ -824,84 +866,84 @@ void cu_SightSound (Ent self)
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.classname == "monster_ogre" )
-	if (QCPP_SEQ(self->classname, QSTR(53624, "monster_ogre")))
+	if (QCPP_SEQ(self->classname, qstr::monster_ogre))
 	{
 		// sound (self, cu_CHAN_VOICE, "ogre/ogwake.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53628, "ogre/ogwake.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::ogre_ogwake_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// else if (self.classname == "monster_knight" || self.classname == "monster_axegrunt")
-	t0 = QI(QCPP_SEQ(self->classname, QSTR(53524, "monster_knight")));
+	t0 = QI(QCPP_SEQ(self->classname, qstr::monster_knight));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(self->classname, QSTR(75684, "monster_axegrunt")));
+		t1 = QI(QCPP_SEQ(self->classname, qstr::monster_axegrunt));
 	}
 	if (QF(t0) || QF(t1))
 	{
 		// sound (self, cu_CHAN_VOICE, "knight/ksight.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53629, "knight/ksight.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::knight_ksight_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// else if (self.classname == "monster_shambler")
-	if (QCPP_SEQ(self->classname, QSTR(53630, "monster_shambler")))
+	if (QCPP_SEQ(self->classname, qstr::monster_shambler))
 	{
 		// sound (self, cu_CHAN_VOICE, "shambler/ssight.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53631, "shambler/ssight.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::shambler_ssight_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// else if (self.classname == "monster_demon1")
-	if (QCPP_SEQ(self->classname, QSTR(53520, "monster_demon1")))
+	if (QCPP_SEQ(self->classname, qstr::monster_demon1))
 	{
 		// sound (self, cu_CHAN_VOICE, "demon/sight2.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53632, "demon/sight2.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::demon_sight2_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// else if (self.classname == "monster_wizard")
-	if (QCPP_SEQ(self->classname, QSTR(53633, "monster_wizard")))
+	if (QCPP_SEQ(self->classname, qstr::monster_wizard))
 	{
 		// sound (self, cu_CHAN_VOICE, "wizard/wsight.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53634, "wizard/wsight.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::wizard_wsight_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// else if (self.classname == "monster_zombie")
-	if (QCPP_SEQ(self->classname, QSTR(53635, "monster_zombie")))
+	if (QCPP_SEQ(self->classname, qstr::monster_zombie))
 	{
 		// sound (self, cu_CHAN_VOICE, "zombie/z_idle.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53636, "zombie/z_idle.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// else if (self.classname == "monster_dog")
-	if (QCPP_SEQ(self->classname, QSTR(53519, "monster_dog")))
+	if (QCPP_SEQ(self->classname, qstr::monster_dog))
 	{
 		// sound (self, cu_CHAN_VOICE, "dog/dsight.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53637, "dog/dsight.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::dog_dsight_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// else if (self.classname == "monster_hell_knight" )
-	if (QCPP_SEQ(self->classname, QSTR(53638, "monster_hell_knight")))
+	if (QCPP_SEQ(self->classname, qstr::monster_hell_knight))
 	{
 		// sound (self, cu_CHAN_VOICE, "hknight/sight1.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53639, "hknight/sight1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::hknight_sight1_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// else if (self.classname == "monster_tarbaby")
-	if (QCPP_SEQ(self->classname, QSTR(53521, "monster_tarbaby")))
+	if (QCPP_SEQ(self->classname, qstr::monster_tarbaby))
 	{
 		// sound (self, cu_CHAN_VOICE, "blob/sight1.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53641, "blob/sight1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::blob_sight1_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// else if (self.classname == "monster_enforcer")
-	if (QCPP_SEQ(self->classname, QSTR(53646, "monster_enforcer")))
+	if (QCPP_SEQ(self->classname, qstr::monster_enforcer))
 	{
 		// cu_rsnd = random();
 		cu_rsnd = qbi::random();
@@ -909,42 +951,42 @@ void cu_SightSound (Ent self)
 		if (cu_rsnd < 0.25f)
 		{
 			// sound (self, cu_CHAN_VOICE, "enforcer/sight1.wav", 1, cu_ATTN_NORM);
-			qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53647, "enforcer/sight1.wav"), 1.0f, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_sight1_wav, 1.0f, G->TRUE_);
 			// else if (cu_rsnd < 0.5)
 			goto s785566;
 		}
 		if (cu_rsnd < 0.5f)
 		{
 			// sound (self, cu_CHAN_VOICE, "enforcer/sight2.wav", 1, cu_ATTN_NORM);
-			qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53648, "enforcer/sight2.wav"), 1.0f, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_sight2_wav, 1.0f, G->TRUE_);
 			// else if (cu_rsnd < 0.75)
 			goto s785566;
 		}
 		if (cu_rsnd < 0.75f)
 		{
 			// sound (self, cu_CHAN_VOICE, "enforcer/sight3.wav", 1, cu_ATTN_NORM);
-			qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53649, "enforcer/sight3.wav"), 1.0f, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_sight3_wav, 1.0f, G->TRUE_);
 			// else
 			goto s785566;
 		}
 		// sound (self, cu_CHAN_VOICE, "enforcer/sight4.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53650, "enforcer/sight4.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_sight4_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// else if (self.classname == "monster_army")
-	if (QCPP_SEQ(self->classname, QSTR(53651, "monster_army")))
+	if (QCPP_SEQ(self->classname, qstr::monster_army))
 	{
 		// sound (self, cu_CHAN_VOICE, "soldier/sight1.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53652, "soldier/sight1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::soldier_sight1_wav, 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// else if (self.classname == "monster_shalrath")
-	if (QCPP_SEQ(self->classname, QSTR(53653, "monster_shalrath")))
+	if (QCPP_SEQ(self->classname, qstr::monster_shalrath))
 	{
 		// sound (self, cu_CHAN_VOICE, "shalrath/sight.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53654, "shalrath/sight.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::shalrath_sight_wav, 1.0f, G->TRUE_);
 	}
 	// }
 s785566:
@@ -986,7 +1028,7 @@ void cu_FoundTarget ()
 s785589:
 	qc::cu_monster_alt_use(G->TRUE_, G->cVR_OffHand, G->cVR_OffHand, G->cVR_OffHand);
 	// if (self.enemy.classname == "player")
-	if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(E(G->self)->enemy)->classname, qstr::player))
 	{
 		// cu_sight_entity = self;
 		G->cu_sight_entity = G->self;
@@ -1112,7 +1154,7 @@ s785674:
 		return 0.0f;
 	}
 	// if (cu_client.classname != "player" && !cu_FilterTarget(cu_client.enemy))
-	t0 = QCPP_SNE(E(cu_client)->classname, QSTR(53483, "player"));
+	t0 = QCPP_SNE(E(cu_client)->classname, qstr::player);
 	if (QI(t0))
 	{
 		t1 = !qc::cu_FilterTarget(game::self (), E(cu_client)->enemy);
@@ -1165,12 +1207,12 @@ s785721:
 		t0 = cu_r == G->cVR_OffHand;
 		if (QI(t0))
 		{
-			t1 = QCPP_SEQ(E(G->self)->classname, QSTR(53519, "monster_dog"));
+			t1 = QCPP_SEQ(E(G->self)->classname, qstr::monster_dog);
 		}
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = QCPP_SEQ(E(cu_client)->classname, QSTR(53483, "player"));
+			t1 = QCPP_SEQ(E(cu_client)->classname, qstr::player);
 		}
 		if (!(t0 && t1))
 		{
@@ -1191,12 +1233,12 @@ s785721:
 	}
 	game::self ().set (&qfields::enemy, Ent (cu_client));
 	// if (self.enemy.classname != "player")
-	if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, qstr::player)))
 	{
 		// self.enemy = self.enemy.enemy; // angered by a monster angering, use its enemy
 		game::self ().set (&qfields::enemy, E(E(G->self)->enemy)->enemy);
 		// if (self.enemy.classname != "player")
-		if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53483, "player"))))
+		if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, qstr::player)))
 		{
 			// self.enemy = world;
 			game::self ().set (&qfields::enemy, G->world);
@@ -1220,7 +1262,7 @@ void cu_ai_freeze_monster (Ent cu_m)
 	if (cu_m == G->world)
 	{
 		// error("tried to freeze the world");
-		bi::error (QSTRS(75685, "tried to freeze the world"));
+		bi::error (qstr::tried_to_freeze_the_world);
 	}
 	// if (cu_m.nextthink > time + 0.11 || cu_m.nextthink < time)
 	t1 = G->time + 0.109999999f;
@@ -1261,7 +1303,7 @@ void cu_ai_unfreeze_monster (Ent cu_m)
 	if (cu_m == G->world)
 	{
 		// error("tried to unfreeze the world");
-		bi::error (QSTRS(75686, "tried to unfreeze the world"));
+		bi::error (qstr::tried_to_unfreeze_the_world);
 	}
 	// if (!cu_m.button0 && !cu_m.button1 && !cu_m.button2)
 	t0 = !E(cu_m)->button0;
@@ -1344,10 +1386,10 @@ void cu_path_corner_touch ()
 		return;
 	}
 	// if (other.classname == "monster_ogre")
-	if (QCPP_SEQ(E(G->other)->classname, QSTR(53624, "monster_ogre")))
+	if (QCPP_SEQ(E(G->other)->classname, qstr::monster_ogre))
 	{
 		// sound (other, cu_CHAN_VOICE, "ogre/ogdrag.wav", 1, cu_ATTN_IDLE);// play chainsaw drag sound
-		qc::sound(G->other, G->VR_ATT_DAGGER_, QSTRS(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->other, G->VR_ATT_DAGGER_, qstr::ogre_ogdrag_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// if (self.wait)
 	if (E(G->self)->wait != 0.0f)
@@ -1402,7 +1444,7 @@ void cu_path_corner (Ent self)
 	if (QCPP_SEQ(self->targetname, G->cu_string_null))
 	{
 		// cu_dprint3("path_corner with no targetname at ", vtos(self.origin), "\n");
-		qc::cu_dprint3(QSTRS(75687, "path_corner with no targetname at "), game::Str (QI(bi::vtos (self->origin).bits ())), QSTRS(53510, "\n"));
+		qc::cu_dprint3(qstr::path_corner_with_no_targetname_at, game::Str (QI(bi::vtos (self->origin).bits ())), qstr::nl);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -1468,7 +1510,7 @@ void cu_ai_approach_victim (Ent cu_vic)
 	t0 = E(cu_vic)->enemy.ofs ();
 	if (t0)
 	{
-		t1 = QI(QCPP_SEQ(E(E(cu_vic)->enemy)->classname, QSTR(75691, "victim_path")));
+		t1 = QI(QCPP_SEQ(E(E(cu_vic)->enemy)->classname, qstr::victim_path));
 	}
 	if (QF(t0) && QF(t1))
 	{
@@ -1481,7 +1523,7 @@ void cu_ai_approach_victim (Ent cu_vic)
 	{
 		cu_targ = bi::spawn ().ofs ();
 		// cu_targ.classname = "victim_path";
-		Ent (cu_targ).set (&qfields::classname, QSTRS(75691, "victim_path"));
+		Ent (cu_targ).set (&qfields::classname, qstr::victim_path);
 		// cu_targ.solid = cu_SOLID_TRIGGER;
 		Ent (cu_targ).set (&qfields::solid, G->TRUE_);
 		// setorigin(cu_targ, self.goalentity.origin);
@@ -1516,10 +1558,10 @@ float cu_ai_check_liquid ()
 	int t2;
 	glm::vec3 cu_wtt;
 	// if (self.cu_type == "boss" || self.classname == "monster_rotfish")
-	t2 = QI(QCPP_SEQ(E(G->self)->cu_type, QSTR(61606, "boss")));
+	t2 = QI(QCPP_SEQ(E(G->self)->cu_type, qstr::boss));
 	if (!t2)
 	{
-		t3 = QI(QCPP_SEQ(E(G->self)->classname, QSTR(75698, "monster_rotfish")));
+		t3 = QI(QCPP_SEQ(E(G->self)->classname, qstr::monster_rotfish));
 	}
 	if (QF(t2) || QF(t3))
 	{
@@ -1823,7 +1865,7 @@ void cu_ai_floatmove_finish (Ent self, float cu_dist)
 	// cu_interv = cu_max(0.01, self.nextthink - time);
 	cu_interv = qc::cu_max(0.00999999978f, self->nextthink - G->time);
 	// if (self.goalentity.classname == "path_corner")
-	if (QCPP_SEQ(E(self->goalentity)->classname, QSTR(55363, "path_corner")))
+	if (QCPP_SEQ(E(self->goalentity)->classname, qstr::path_corner))
 	{
 		// cu_dst = self.goalentity.origin - self.origin;
 		cu_dst = E(self->goalentity)->origin - self->origin;
@@ -2410,10 +2452,10 @@ void cu_ai_run (float cu_dist)
 		return;
 	}
 	// if (self.enemy.classname != "player" && self.cu_oldenemy.classname == "player")
-	t0 = QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53483, "player"));
+	t0 = QCPP_SNE(E(E(G->self)->enemy)->classname, qstr::player);
 	if (QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(E(G->self)->cu_oldenemy)->classname, QSTR(53483, "player")));
+		t1 = QI(QCPP_SEQ(E(E(G->self)->cu_oldenemy)->classname, qstr::player));
 	}
 	if (t0 && QF(t1))
 	{
@@ -2465,7 +2507,7 @@ void cu_ai_run (float cu_dist)
 		}
 		else
 		{
-			if (QCPP_SEQ(E(cu_e)->classname, QSTR(53483, "player")))
+			if (QCPP_SEQ(E(cu_e)->classname, qstr::player))
 			{
 				// if (!coop || !(cu_ReprioritizeEnemy()))
 				t0 = !G->coop;

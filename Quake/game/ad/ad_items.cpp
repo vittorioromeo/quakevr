@@ -142,6 +142,171 @@ constexpr int ad_weapon_bomb = 10587;
 constexpr int ad_item_artifact_trinity = 10588;
 constexpr int ad_item_artifact_cross = 10589;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm aegis_of_chthon {68175}; // "Aegis of Chthon"
+constexpr game::StrImm air_tank {68173}; // "Air Tank"
+constexpr game::StrImm airtank {68204}; // "AirTank"
+constexpr game::StrImm arcane_key_1 {68148}; // "Arcane Key 1"
+constexpr game::StrImm arcane_key_2 {68149}; // "Arcane Key 2"
+constexpr game::StrImm arcane_key_3 {68150}; // "Arcane Key 3"
+constexpr game::StrImm arcane_key_4 {68151}; // "Arcane Key 4"
+constexpr game::StrImm armor_shards {68196}; // " armor shards"
+constexpr game::StrImm armor_upgraded {68195}; // "armor upgraded"
+constexpr game::StrImm axe {54088}; // "Axe"
+constexpr game::StrImm bang {55954}; // "!"
+constexpr game::StrImm battery {68137}; // "battery"
+constexpr game::StrImm bf_nl {53897}; // "bf\n"
+constexpr game::StrImm blast_belt {68177}; // "Blast Belt"
+constexpr game::StrImm blue_armour {68103}; // "Blue Armour"
+constexpr game::StrImm box_of_cells {68141}; // "box of cells"
+constexpr game::StrImm box_of_nails {68131}; // "box of nails"
+constexpr game::StrImm box_of_rockets {68134}; // "box of rockets"
+constexpr game::StrImm box_of_shells {68128}; // "box of shells"
+constexpr game::StrImm cells {54025}; // " cells"
+constexpr game::StrImm comma_space {54021}; // ", "
+constexpr game::StrImm custom_item {68153}; // "Custom Item"
+constexpr game::StrImm dot_dot_dot_dot_dot_dot {68092}; // "...... ("
+constexpr game::StrImm dot_dot_dot_dot_dot_dot_2 {68094}; // "....... "
+constexpr game::StrImm double_barrelled_shotgun {54098}; // "Double-barrelled Shotgun"
+constexpr game::StrImm effects_flag_active_nl {68098}; // "...... Effects flag active\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm environment_suit {68163}; // "Environment Suit"
+constexpr game::StrImm envsuit {68200}; // "EnvSuit"
+constexpr game::StrImm from_a_backpack_nl {68206}; // " from a backpack\n"
+constexpr game::StrImm gl {68189}; // "GL"
+constexpr game::StrImm gold_key {53983}; // "gold key"
+constexpr game::StrImm gold_key_2 {68198}; // "Gold Key"
+constexpr game::StrImm gold_keycard {53987}; // "gold keycard"
+constexpr game::StrImm gold_runekey {53985}; // "gold runekey"
+constexpr game::StrImm grapple_hook {68116}; // "Grapple Hook"
+constexpr game::StrImm green_armour {68101}; // "Green Armour"
+constexpr game::StrImm grenade_launcher {54110}; // "Grenade Launcher"
+constexpr game::StrImm health_nl {53896}; // " health\n"
+constexpr game::StrImm invring {68199}; // "InvRing"
+constexpr game::StrImm is_empty_removing_nl {68208}; // ".......... is empty, removing\n"
+constexpr game::StrImm item_backpack {68207}; // "item_backpack"
+constexpr game::StrImm item_health {54263}; // "item_health"
+constexpr game::StrImm items_armor1_wav {53900}; // "items/armor1.wav"
+constexpr game::StrImm items_backpack_ammo_wav {68209}; // "items/backpack_ammo.wav"
+constexpr game::StrImm items_backpack_armour_wav {68213}; // "items/backpack_armour.wav"
+constexpr game::StrImm jump_boots {68182}; // "Jump Boots"
+constexpr game::StrImm jump_boots_2 {68179}; // "Jump Boots +2"
+constexpr game::StrImm jump_boots_3 {68180}; // "Jump Boots +3"
+constexpr game::StrImm jump_boots_4 {68181}; // "Jump Boots +4"
+constexpr game::StrImm jumpboots {68205}; // "JumpBoots"
+constexpr game::StrImm keygold {67537}; // "KEYGOLD"
+constexpr game::StrImm keygreen {67540}; // "KEYGREEN"
+constexpr game::StrImm keypurple {67541}; // "KEYPURPLE"
+constexpr game::StrImm keyred {67539}; // "KEYRED"
+constexpr game::StrImm keysilver {67538}; // "KEYSILVER"
+constexpr game::StrImm keywhite {67542}; // "KEYWHITE"
+constexpr game::StrImm lg {68192}; // "LG"
+constexpr game::StrImm maps_ad_dm5_bsp {68138}; // "maps/ad_dm5.bsp"
+constexpr game::StrImm maps_end_bsp {68121}; // "maps/end.bsp"
+constexpr game::StrImm misc_basekey_wav {53969}; // "misc/basekey.wav"
+constexpr game::StrImm misc_medkey_wav {53967}; // "misc/medkey.wav"
+constexpr game::StrImm misc_runekey_wav {53968}; // "misc/runekey.wav"
+constexpr game::StrImm missing_model_nl {68147}; // "............ Missing model\n"
+constexpr game::StrImm missing_spawnflag_key_number_nl {68152}; // "............ Missing spawnflag key number!\n"
+constexpr game::StrImm nail_piercer {68171}; // "Nail Piercer"
+constexpr game::StrImm nailgun {54102}; // "Nailgun"
+constexpr game::StrImm nails {54023}; // " nails"
+constexpr game::StrImm ng {68187}; // "NG"
+constexpr game::StrImm nl {62831}; // ")\n"
+constexpr game::StrImm nl_2 {68096}; // "\n...... "
+constexpr game::StrImm nl_3 {53510}; // "\n"
+constexpr game::StrImm no_rune_type_selected_nl {68154}; // "....... No Rune type selected!?!\n"
+constexpr game::StrImm pentagram_of_protection {54005}; // "Pentagram of Protection"
+constexpr game::StrImm piercer {68203}; // "Piercer"
+constexpr game::StrImm plasma_gun {68118}; // "Plasma Gun"
+constexpr game::StrImm plasmagun {68191}; // "PlasmaGun"
+constexpr game::StrImm press_i_key_to_open_inventory {68142}; // "Press 'i' Key to open Inventory\nTo see what ........... ..."
+constexpr game::StrImm progs_ammo_battery0_mdl {68136}; // "progs/ammo_battery0.mdl"
+constexpr game::StrImm progs_ammo_battery1_mdl {68135}; // "progs/ammo_battery1.mdl"
+constexpr game::StrImm progs_ammo_cells0_mdl {68140}; // "progs/ammo_cells0.mdl"
+constexpr game::StrImm progs_ammo_cells1_mdl {68139}; // "progs/ammo_cells1.mdl"
+constexpr game::StrImm progs_ammo_lidlarge_mdl {68125}; // "progs/ammo_lidlarge.mdl"
+constexpr game::StrImm progs_ammo_lidsmall_mdl {68127}; // "progs/ammo_lidsmall.mdl"
+constexpr game::StrImm progs_ammo_nails0_mdl {68130}; // "progs/ammo_nails0.mdl"
+constexpr game::StrImm progs_ammo_nails1_mdl {68129}; // "progs/ammo_nails1.mdl"
+constexpr game::StrImm progs_ammo_rockets0_mdl {68133}; // "progs/ammo_rockets0.mdl"
+constexpr game::StrImm progs_ammo_rockets1_mdl {68132}; // "progs/ammo_rockets1.mdl"
+constexpr game::StrImm progs_ammo_shells0_mdl {68126}; // "progs/ammo_shells0.mdl"
+constexpr game::StrImm progs_ammo_shells1_mdl {68124}; // "progs/ammo_shells1.mdl"
+constexpr game::StrImm progs_armour_mdl {68100}; // "progs/armour.mdl"
+constexpr game::StrImm progs_artifact_airtank_mdl {68172}; // "progs/artifact_airtank.mdl"
+constexpr game::StrImm progs_artifact_blastbelt_mdl {68176}; // "progs/artifact_blastbelt.mdl"
+constexpr game::StrImm progs_artifact_envsuit_mdl {68162}; // "progs/artifact_envsuit.mdl"
+constexpr game::StrImm progs_artifact_invis_mdl {68165}; // "progs/artifact_invis.mdl"
+constexpr game::StrImm progs_artifact_jumpboots_mdl {68178}; // "progs/artifact_jumpboots.mdl"
+constexpr game::StrImm progs_artifact_lavashield_mdl {68174}; // "progs/artifact_lavashield.mdl"
+constexpr game::StrImm progs_artifact_pent_mdl {68166}; // "progs/artifact_pent.mdl"
+constexpr game::StrImm progs_artifact_piercer_mdl {68170}; // "progs/artifact_piercer.mdl"
+constexpr game::StrImm progs_artifact_quad_mdl {68167}; // "progs/artifact_quad.mdl"
+constexpr game::StrImm progs_artifact_sharp_mdl {68168}; // "progs/artifact_sharp.mdl"
+constexpr game::StrImm progs_artifact_tome_mdl {68160}; // "progs/artifact_tome.mdl"
+constexpr game::StrImm progs_health_15_mdl {66916}; // "progs/health_15.mdl"
+constexpr game::StrImm progs_health_15b_mdl {66917}; // "progs/health_15b.mdl"
+constexpr game::StrImm progs_health_25_mdl {66918}; // "progs/health_25.mdl"
+constexpr game::StrImm progs_health_25b_mdl {66919}; // "progs/health_25b.mdl"
+constexpr game::StrImm progs_key_base_mdl {68144}; // "progs/key_base.mdl"
+constexpr game::StrImm progs_key_medieval_mdl {68145}; // "progs/key_medieval.mdl"
+constexpr game::StrImm progs_key_rune1_mdl {68155}; // "progs/key_rune1.mdl"
+constexpr game::StrImm progs_key_rune2_mdl {68156}; // "progs/key_rune2.mdl"
+constexpr game::StrImm progs_key_rune3_mdl {68157}; // "progs/key_rune3.mdl"
+constexpr game::StrImm progs_key_rune4_mdl {68158}; // "progs/key_rune4.mdl"
+constexpr game::StrImm progs_key_runic_mdl {68143}; // "progs/key_runic.mdl"
+constexpr game::StrImm quad_damage {54018}; // "Quad Damage"
+constexpr game::StrImm quaddam {68201}; // "QuadDam"
+constexpr game::StrImm quake_axe {68119}; // "Quake Axe"
+constexpr game::StrImm red_armour {68106}; // "Red Armour"
+constexpr game::StrImm removing_grapple_hook_nl {68107}; // "Removing Grapple Hook!\n"
+constexpr game::StrImm removing_shadow_axe_nl {68108}; // "Removing Shadow Axe!\n"
+constexpr game::StrImm ring_of_shadows {54014}; // "Ring of Shadows"
+constexpr game::StrImm rl {68190}; // "RL"
+constexpr game::StrImm rocket_launcher {54116}; // "Rocket Launcher"
+constexpr game::StrImm rockets {54024}; // " rockets"
+constexpr game::StrImm sawn_off_shotgun {68120}; // "Sawn-off Shotgun"
+constexpr game::StrImm sg {68184}; // "SG"
+constexpr game::StrImm shadow_axe {68115}; // "Shadow Axe"
+constexpr game::StrImm shadowaxe {68183}; // "ShadowAxe"
+constexpr game::StrImm sharp_shooter {68169}; // "Sharp Shooter"
+constexpr game::StrImm shells {54022}; // " shells"
+constexpr game::StrImm shotgun {54095}; // "Shotgun"
+constexpr game::StrImm shpshoot {68202}; // "ShpShoot"
+constexpr game::StrImm silver_key {53971}; // "silver key"
+constexpr game::StrImm silver_key_2 {68197}; // "Silver Key"
+constexpr game::StrImm silver_keycard {53975}; // "silver keycard"
+constexpr game::StrImm silver_runekey {53973}; // "silver runekey"
+constexpr game::StrImm sng {68188}; // "SNG"
+constexpr game::StrImm ssg {68186}; // "SSG"
+constexpr game::StrImm stuck_at {68097}; // " stuck at ("
+constexpr game::StrImm super_nailgun {54106}; // "Super Nailgun"
+constexpr game::StrImm the {68194}; // "the"
+constexpr game::StrImm the_rune {68159}; // "The Rune"
+constexpr game::StrImm thunderbolt {54121}; // "Thunderbolt"
+constexpr game::StrImm tome_of_power {68161}; // "Tome of Power"
+constexpr game::StrImm unreliable_target_s_in_coop_nl {68093}; // ") unreliable target(s) in coop!\n"
+constexpr game::StrImm weapon_upgrade_lg {68123}; // "weapon_upgrade_lg"
+constexpr game::StrImm weapon_upgrade_ssg {68122}; // "weapon_upgrade_ssg"
+constexpr game::StrImm widow_maker_shotgun {68193}; // "Widow Maker Shotgun"
+constexpr game::StrImm widowmaker {68185}; // "WidowMaker"
+constexpr game::StrImm widowmaker_shotgun {68117}; // "Widowmaker Shotgun"
+constexpr game::StrImm with_custom_mdl {68095}; // " with Custom mdl ("
+constexpr game::StrImm yellow_armour {68105}; // "Yellow Armour"
+constexpr game::StrImm you_get {54020}; // "You get "
+constexpr game::StrImm you_got {53995}; // "You got "
+constexpr game::StrImm you_got_a_brand_new_left {68110}; // "You got a brand new left hook\n"
+constexpr game::StrImm you_got_a_handful_of_shells {68111}; // "You got a handful of Shells\n"
+constexpr game::StrImm you_got_another_axe_to_grind {68109}; // "You got another axe to grind\n"
+constexpr game::StrImm you_got_another_burst_of_plasma {68114}; // "You got another burst of plasma\n"
+constexpr game::StrImm you_got_some_aaa_batteries_nl {68113}; // "You got some AAA batteries\n"
+constexpr game::StrImm you_got_the {53930}; // "You got the "
+constexpr game::StrImm you_got_triple_barrel_boomstick_nl {68112}; // "You got triple barrel boomstick\n"
+constexpr game::StrImm you_receive {53895}; // "You receive "
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -169,19 +334,19 @@ void ad_item_coopcheck (Ent self)
 		return;
 	}
 	// if (self.target != "" || self.ad_target2 != "") {
-	t0 = QCPP_SNE(self->target, QSTR(53425, ""));
+	t0 = QCPP_SNE(self->target, qstr::empty);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SNE(self->ad_target2, QSTR(53425, "")));
+		t1 = QI(QCPP_SNE(self->ad_target2, qstr::empty));
 	}
 	if (t0 || QF(t1))
 	{
 		// dprint("\b[Coop]\b (");
-		bi::dprint (QSTRS(68092, "...... ("));
+		bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
 		// dprint(self.classname);
 		bi::dprint (self->classname);
 		// dprint(") unreliable target(s) in coop!\n");
-		bi::dprint (QSTRS(68093, ") unreliable target(s) in coop!\n"));
+		bi::dprint (qstr::unreliable_target_s_in_coop_nl);
 	}
 	// };
 }
@@ -290,16 +455,16 @@ void ad_item_debugcustomdl (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_debugcustomdl);
 	// if (self.mdl != "") {
-	if (QI(QCPP_SNE(self->mdl, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->mdl, qstr::empty)))
 	{
 		// dprint("\b[ITEMS]\b "); dprint(self.classname);
-		bi::dprint (QSTRS(68094, "....... "));
+		bi::dprint (qstr::dot_dot_dot_dot_dot_dot_2);
 		bi::dprint (self->classname);
 		// dprint(" with Custom mdl ("); dprint(self.mdl);
-		bi::dprint (QSTRS(68095, " with Custom mdl ("));
+		bi::dprint (qstr::with_custom_mdl);
 		bi::dprint (self->mdl);
 		// dprint(")\n");
-		bi::dprint (QSTRS(62831, ")\n"));
+		bi::dprint (qstr::nl);
 		// ad_spawn_marker(self.origin+'0 0 32', ad_SPNMARK_GREEN);
 		qc::ad_spawn_marker(self->origin + glm::vec3(0.0f, 0.0f, 32.0f), G->VR_ATT_DAGGER_);
 	}
@@ -829,12 +994,12 @@ void ad_item_delay ()
 		if (!QI(t0))
 		{
 			// dprint ("\n\b[Item]\b "); dprint (self.classname);
-			bi::dprint (QSTRS(68096, "\n...... "));
+			bi::dprint (qstr::nl_2);
 			bi::dprint (E(G->self)->classname);
 			// dprint (" stuck at ("); dprint (vtos(self.origin)); dprint (")\n");
-			bi::dprint (QSTRS(68097, " stuck at ("));
+			bi::dprint (qstr::stuck_at);
 			bi::dprint (bi::vtos (E(G->self)->origin));
-			bi::dprint (QSTRS(62831, ")\n"));
+			bi::dprint (qstr::nl);
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 			// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
@@ -987,7 +1152,7 @@ void ad_item_off (Ent self)
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self,"");
-	bi::setmodel (self, QSTRS(53425, ""));
+	bi::setmodel (self, qstr::empty);
 	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -1001,7 +1166,7 @@ void ad_item_off (Ent self)
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment,"");
-		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
+		bi::setmodel (self->ad_attachment, qstr::empty);
 		// setsize(self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	}
@@ -1019,7 +1184,7 @@ void ad_item_estate_setup (Ent self)
 		self.set (&qfields::use, G->ad_SUB_regen);
 		// else if (self.targetname != "") self.use = ad_entity_state_use;
 	}
-	else if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	else if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -1052,7 +1217,7 @@ void ad_item_start ()
 	if (self->effects != 0.0f)
 	{
 		// dprint("\b[ITEM]\b Effects flag active\n");
-		bi::dprint (QSTRS(68098, "...... Effects flag active\n"));
+		bi::dprint (qstr::effects_flag_active_nl);
 		// self.ad_savedeffects = self.effects;
 		t1 = QCPP_ADDRESS(G->self, fld::ad_savedeffects, 498513);
 		QCPP_STOREP(t1, QI(self->effects));
@@ -1219,13 +1384,13 @@ s498652:
 	// ad_ResetDebuffPoisoned(other);
 	qc::ad_ResetDebuffPoisoned(G->other);
 	// sprint(other, "You receive ");
-	qc::sprint(G->other, QSTRS(53895, "You receive "));
+	qc::sprint(G->other, qstr::you_receive);
 	// ad_s = ftos(self.healamount);
 	ad_s = bi::ftos (E(G->self)->healamount).id ();
 	// sprint(other, ad_s);
 	qc::sprint(G->other, Str (ad_s));
 	// sprint(other, " health\n");
-	qc::sprint(G->other, QSTRS(53896, " health\n"));
+	qc::sprint(G->other, qstr::health_nl);
 	// if (self.noise != ad_SOUND_EMPTY)
 	if (QI(QCPP_SNE(E(G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
@@ -1233,7 +1398,7 @@ s498652:
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	}
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// ad_activator = other;
 	G->ad_activator = G->other;
 	// ad_SUB_UseTargets();
@@ -1529,11 +1694,11 @@ void ad_armor_touch ()
 	t0 = t0 + E(G->self)->items;
 	G->other.set (&qfields::items, t0);
 	// sprint (other, "You got the ");
-	qc::sprint(G->other, QSTRS(53930, "You got the "));
+	qc::sprint(G->other, qstr::you_got_the);
 	// sprint (other, self.netname);
 	qc::sprint(G->other, Str (QI(E(G->self)->netname.bits ())));
 	// sprint (other, "\n");
-	qc::sprint(G->other, QSTRS(53510, "\n"));
+	qc::sprint(G->other, qstr::nl_3);
 	// if (self.noise != ad_SOUND_EMPTY)
 	if (QI(QCPP_SNE(E(G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
@@ -1541,7 +1706,7 @@ void ad_armor_touch ()
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	}
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// ad_activator = other;
 	G->ad_activator = G->other;
 	// ad_SUB_UseTargets();
@@ -1580,7 +1745,7 @@ void ad_item_armor_setup ()
 		self.set (&qfields::ad_respawn_time, G->VR_MELEE_JUMP_);
 	}
 	// self.noise = "items/armor1.wav";
-	self.set (&qfields::noise, QSTRS(53900, "items/armor1.wav"));
+	self.set (&qfields::noise, qstr::items_armor1_wav);
 	// ad_item_coopcheck();
 	qc::ad_item_coopcheck(self);
 	// ad_item_start ();
@@ -1602,9 +1767,9 @@ void ad_item_armor1 ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(game::self ());
 	// if (self.mdl == "") { self.mdl = "progs/armour.mdl"; self.skin = 0; }
-	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->mdl, qstr::empty))
 	{
-		game::self ().set (&qfields::mdl, QSTRS(68100, "progs/armour.mdl"));
+		game::self ().set (&qfields::mdl, qstr::progs_armour_mdl);
 		game::self ().set (&qfields::skin, 0.0f);
 	}
 	// precache_model (self.mdl);
@@ -1614,9 +1779,9 @@ void ad_item_armor1 ()
 	// self.items = ad_IT_ARMOR1;
 	game::self ().set (&qfields::items, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	// if (self.netname == "") self.netname = "Green Armour";
-	if (QCPP_SEQ(E(G->self)->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->netname, qstr::empty))
 	{
-		game::self ().set (&qfields::netname, QSTRS(68101, "Green Armour"));
+		game::self ().set (&qfields::netname, qstr::green_armour);
 	}
 	// if (self.armortype <= 0) self.armortype = ad_ARMOR_GRN_TYPE;
 	if (E(G->self)->armortype <= 0.0f)
@@ -1653,9 +1818,9 @@ void ad_item_armor2 ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(game::self ());
 	// if (self.mdl == "") self.mdl = "progs/armour.mdl";
-	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->mdl, qstr::empty))
 	{
-		game::self ().set (&qfields::mdl, QSTRS(68100, "progs/armour.mdl"));
+		game::self ().set (&qfields::mdl, qstr::progs_armour_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
@@ -1681,9 +1846,9 @@ void ad_item_armor2 ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// if (self.netname == "") self.netname = "Blue Armour";
-		if (QCPP_SEQ(E(G->self)->netname, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->netname, qstr::empty))
 		{
-			game::self ().set (&qfields::netname, QSTRS(68103, "Blue Armour"));
+			game::self ().set (&qfields::netname, qstr::blue_armour);
 		}
 		// self.ad_respawn_style = ad_PARTICLE_BURST_BLUE + ad_PARTICLE_BURST_RING;
 		game::self ().set (&qfields::ad_respawn_style, 264.0f);
@@ -1694,9 +1859,9 @@ void ad_item_armor2 ()
 	}
 	else
 	{
-		if (QCPP_SEQ(E(G->self)->netname, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->netname, qstr::empty))
 		{
-			game::self ().set (&qfields::netname, QSTRS(68105, "Yellow Armour"));
+			game::self ().set (&qfields::netname, qstr::yellow_armour);
 		}
 		// self.ad_respawn_style = ad_PARTICLE_BURST_YELLOW + ad_PARTICLE_BURST_RING;
 		game::self ().set (&qfields::ad_respawn_style, 257.0f);
@@ -1722,9 +1887,9 @@ void ad_item_armorInv ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(game::self ());
 	// if (self.mdl == "") { self.mdl = "progs/armour.mdl"; self.skin = 2; }
-	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->mdl, qstr::empty))
 	{
-		game::self ().set (&qfields::mdl, QSTRS(68100, "progs/armour.mdl"));
+		game::self ().set (&qfields::mdl, qstr::progs_armour_mdl);
 		game::self ().set (&qfields::skin, 2.0f);
 	}
 	// precache_model (self.mdl);
@@ -1734,9 +1899,9 @@ void ad_item_armorInv ()
 	// self.items = ad_IT_ARMOR3;
 	game::self ().set (&qfields::items, G->FL_FORCEGRABBABLE_);
 	// if (self.netname == "") self.netname = "Red Armour";
-	if (QCPP_SEQ(E(G->self)->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->netname, qstr::empty))
 	{
-		game::self ().set (&qfields::netname, QSTRS(68106, "Red Armour"));
+		game::self ().set (&qfields::netname, qstr::red_armour);
 	}
 	// if (self.armortype <= 0) self.armortype = ad_ARMOR_RED_TYPE;
 	if (E(G->self)->armortype <= 0.0f)
@@ -1868,7 +2033,7 @@ void ad_weapon_touch ()
 		if ((float)((int)E(G->other)->ad_moditems & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 		{
 			// sprint (other, "Removing Grapple Hook!\n");
-			qc::sprint(G->other, QSTRS(68107, "Removing Grapple Hook!\n"));
+			qc::sprint(G->other, qstr::removing_grapple_hook_nl);
 			// other.ad_moditems = other.ad_moditems - (other.ad_moditems & ad_IT_UPGRADE_GHOOK);
 			t0 = E(G->other)->ad_moditems - (float)((int)E(G->other)->ad_moditems & (int)G->VR_HANDGUARD_MAIN_);
 			t1 = QF(QCPP_ADDRESS(G->other, fld::ad_moditems, 499179));
@@ -1900,7 +2065,7 @@ void ad_weapon_touch ()
 		if ((float)((int)E(G->other)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 		{
 			// sprint (other, "Removing Shadow Axe!\n");
-			qc::sprint(G->other, QSTRS(68108, "Removing Shadow Axe!\n"));
+			qc::sprint(G->other, qstr::removing_shadow_axe_nl);
 			// other.ad_moditems = other.ad_moditems - (other.ad_moditems & ad_IT_UPGRADE_AXE);
 			t0 = E(G->other)->ad_moditems - (float)((int)E(G->other)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 			t1 = QF(QCPP_ADDRESS(G->other, fld::ad_moditems, 499209));
@@ -2271,7 +2436,7 @@ void ad_weapon_touch ()
 	if (E(G->self)->ad_classtype == G->ad_CT_UPGRADE_AXE && (float)((int)E(G->other)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_))
 	{
 		// sprint (other, "You got another axe to grind\n");
-		qc::sprint(G->other, QSTRS(68109, "You got another axe to grind\n"));
+		qc::sprint(G->other, qstr::you_got_another_axe_to_grind);
 		// else if (self.ad_classtype == ad_CT_UPGRADE_GHOOK && other.ad_moditems & ad_IT_UPGRADE_GHOOK)
 	}
 	else
@@ -2279,7 +2444,7 @@ void ad_weapon_touch ()
 		if (E(G->self)->ad_classtype == G->ad_CT_UPGRADE_GHOOK && (float)((int)E(G->other)->ad_moditems & (int)G->VR_HANDGUARD_MAIN_))
 		{
 			// sprint (other, "You got a brand new left hook\n");
-			qc::sprint(G->other, QSTRS(68110, "You got a brand new left hook\n"));
+			qc::sprint(G->other, qstr::you_got_a_brand_new_left);
 			// else if (self.ad_classtype == ad_CT_SUPER_SHOTGUN && other.ad_moditems & ad_IT_UPGRADE_SSG)
 		}
 		else
@@ -2287,7 +2452,7 @@ void ad_weapon_touch ()
 			if (E(G->self)->ad_classtype == G->ad_CT_SUPER_SHOTGUN && (float)((int)E(G->other)->ad_moditems & (int)G->VR_ATT_DAGGER_))
 			{
 				// sprint (other, "You got a handful of Shells\n");
-				qc::sprint(G->other, QSTRS(68111, "You got a handful of Shells\n"));
+				qc::sprint(G->other, qstr::you_got_a_handful_of_shells);
 				// else if (self.ad_classtype == ad_CT_UPGRADE_SSG && other.ad_moditems & ad_IT_UPGRADE_SSG)
 			}
 			else
@@ -2295,7 +2460,7 @@ void ad_weapon_touch ()
 				if (E(G->self)->ad_classtype == G->ad_CT_UPGRADE_SSG && (float)((int)E(G->other)->ad_moditems & (int)G->VR_ATT_DAGGER_))
 				{
 					// sprint (other, "You got triple barrel boomstick\n");
-					qc::sprint(G->other, QSTRS(68112, "You got triple barrel boomstick\n"));
+					qc::sprint(G->other, qstr::you_got_triple_barrel_boomstick_nl);
 					// else if (self.ad_classtype == ad_CT_LIGHTNING && other.ad_moditems & ad_IT_UPGRADE_LG)
 				}
 				else
@@ -2303,7 +2468,7 @@ void ad_weapon_touch ()
 					if (E(G->self)->ad_classtype == G->ad_CT_LIGHTNING && (float)((int)E(G->other)->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
 					{
 						// sprint (other, "You got some AAA batteries\n");
-						qc::sprint(G->other, QSTRS(68113, "You got some AAA batteries\n"));
+						qc::sprint(G->other, qstr::you_got_some_aaa_batteries_nl);
 						// else if (self.ad_classtype == ad_CT_UPGRADE_LG && other.ad_moditems & ad_IT_UPGRADE_LG)
 					}
 					else
@@ -2311,17 +2476,17 @@ void ad_weapon_touch ()
 						if (E(G->self)->ad_classtype == G->ad_CT_UPGRADE_LG && (float)((int)E(G->other)->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
 						{
 							// sprint (other, "You got another burst of plasma\n");
-							qc::sprint(G->other, QSTRS(68114, "You got another burst of plasma\n"));
+							qc::sprint(G->other, qstr::you_got_another_burst_of_plasma);
 							// else {
 							// sprint (other, "You got the ");
 						}
 						else
 						{
-							qc::sprint(G->other, QSTRS(53930, "You got the "));
+							qc::sprint(G->other, qstr::you_got_the);
 							// sprint (other, self.netname);
 							qc::sprint(G->other, Str (QI(E(G->self)->netname.bits ())));
 							// sprint (other, "\n");
-							qc::sprint(G->other, QSTRS(53510, "\n"));
+							qc::sprint(G->other, qstr::nl_3);
 							// if (self.noise != ad_SOUND_EMPTY)
 						}
 					}
@@ -2335,7 +2500,7 @@ void ad_weapon_touch ()
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	}
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// ad_bound_other_ammo (other);
 	qc::ad_bound_other_ammo(G->other);
 	// if (deathmatch > 0) {
@@ -2402,8 +2567,8 @@ void ad_weapon_touch ()
 	// if (coop > 0) { self.target = ""; self.ad_target2 = ""; }
 	if (G->coop > 0.0f)
 	{
-		game::self ().set (&qfields::target, QSTRS(53425, ""));
-		game::self ().set (&qfields::ad_target2, QSTRS(53425, ""));
+		game::self ().set (&qfields::target, qstr::empty);
+		game::self ().set (&qfields::ad_target2, qstr::empty);
 	}
 	// };
 }
@@ -2445,7 +2610,7 @@ void ad_weapon_upgrade_axe ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") { self.mdl = ad_MODEL_GWEAP_UPAXE; self.skin = 4; }
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_UPAXE));
 		self.set (&qfields::skin, 4.0f);
@@ -2457,9 +2622,9 @@ void ad_weapon_upgrade_axe ()
 	// self.ad_classtype = ad_CT_UPGRADE_AXE;
 	self.set (&qfields::ad_classtype, G->ad_CT_UPGRADE_AXE);
 	// if (self.netname == "") self.netname = "Shadow Axe";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68115, "Shadow Axe"));
+		self.set (&qfields::netname, qstr::shadow_axe);
 	}
 	// if (self.ad_upgrade_axe != 0) self.ad_upgrade_axe = ad_FALSE;
 	if (self->ad_upgrade_axe != 0.0f)
@@ -2482,7 +2647,7 @@ void ad_weapon_upgrade_ghook ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = ad_MODEL_GWEAP_GHOOK;
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_GHOOK));
 	}
@@ -2493,9 +2658,9 @@ void ad_weapon_upgrade_ghook ()
 	// self.ad_classtype = ad_CT_UPGRADE_GHOOK;
 	self.set (&qfields::ad_classtype, G->ad_CT_UPGRADE_GHOOK);
 	// if (self.netname == "") self.netname = "Grapple Hook";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68116, "Grapple Hook"));
+		self.set (&qfields::netname, qstr::grapple_hook);
 	}
 	// if (self.ad_upgrade_ghook != 0) self.ad_upgrade_ghook = ad_FALSE;
 	if (self->ad_upgrade_ghook != 0.0f)
@@ -2523,7 +2688,7 @@ void ad_weapon_upgrade_ssg ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = ad_MODEL_GWEAP_UPSSG;
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_UPSSG));
 	}
@@ -2534,9 +2699,9 @@ void ad_weapon_upgrade_ssg ()
 	// self.ad_classtype = ad_CT_UPGRADE_SSG;
 	self.set (&qfields::ad_classtype, G->ad_CT_UPGRADE_SSG);
 	// if (self.netname == "") self.netname = "Widowmaker Shotgun";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68117, "Widowmaker Shotgun"));
+		self.set (&qfields::netname, qstr::widowmaker_shotgun);
 	}
 	// if (self.ad_upgrade_ssg != 0) self.ad_upgrade_ssg = ad_FALSE;
 	if (self->ad_upgrade_ssg != 0.0f)
@@ -2567,7 +2732,7 @@ void ad_weapon_upgrade_lg ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = ad_MODEL_GWEAP_UPLG;
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_UPLG));
 	}
@@ -2578,9 +2743,9 @@ void ad_weapon_upgrade_lg ()
 	// self.ad_classtype = ad_CT_UPGRADE_LG;
 	self.set (&qfields::ad_classtype, G->ad_CT_UPGRADE_LG);
 	// if (self.netname == "") self.netname = "Plasma Gun";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68118, "Plasma Gun"));
+		self.set (&qfields::netname, qstr::plasma_gun);
 	}
 	// if (self.ad_upgrade_lg != 0) self.ad_upgrade_lg = ad_FALSE;
 	if (self->ad_upgrade_lg != 0.0f)
@@ -2611,7 +2776,7 @@ void ad_weapon_axe ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = ad_MODEL_GWEAP_AXE;
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_AXE));
 	}
@@ -2622,9 +2787,9 @@ void ad_weapon_axe ()
 	// self.ad_classtype = ad_CT_AXE;
 	self.set (&qfields::ad_classtype, G->ad_CT_AXE);
 	// if (self.netname == "") self.netname = "Quake Axe";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68119, "Quake Axe"));
+		self.set (&qfields::netname, qstr::quake_axe);
 	}
 	// self.aflag = 0;
 	self.set (&qfields::aflag, 0.0f);
@@ -2642,7 +2807,7 @@ void ad_weapon_shotgun ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = ad_MODEL_GWEAP_SG;
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_SG));
 	}
@@ -2653,9 +2818,9 @@ void ad_weapon_shotgun ()
 	// self.ad_classtype = ad_CT_SHOTGUN;
 	self.set (&qfields::ad_classtype, G->ad_CT_SHOTGUN);
 	// if (self.netname == "") self.netname = "Sawn-off Shotgun";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68120, "Sawn-off Shotgun"));
+		self.set (&qfields::netname, qstr::sawn_off_shotgun);
 	}
 	// if (self.aflag == 0) self.aflag = ad_AMMO_SHELLS_WPN;
 	if (self->aflag == 0.0f)
@@ -2680,10 +2845,10 @@ void ad_weapon_supershotgun ()
 	const Ent self = game::self ();
 	int t0;
 	// if (world.model == "maps/end.bsp") {
-	if (QCPP_SEQ(E(G->world)->model, QSTR(68121, "maps/end.bsp")))
+	if (QCPP_SEQ(E(G->world)->model, qstr::maps_end_bsp))
 	{
 		// self.classname = "weapon_upgrade_ssg";
-		self.set (&qfields::classname, QSTRS(68122, "weapon_upgrade_ssg"));
+		self.set (&qfields::classname, qstr::weapon_upgrade_ssg);
 		// ad_weapon_upgrade_ssg();
 		qc::ad_weapon_upgrade_ssg();
 		// return;
@@ -2699,7 +2864,7 @@ void ad_weapon_supershotgun ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = ad_MODEL_GWEAP_SSG;
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_SSG));
 	}
@@ -2712,9 +2877,9 @@ void ad_weapon_supershotgun ()
 	// self.ad_classtype = ad_CT_SUPER_SHOTGUN;
 	self.set (&qfields::ad_classtype, G->ad_CT_SUPER_SHOTGUN);
 	// if (self.netname == "") self.netname = "Double-barrelled Shotgun";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(54098, "Double-barrelled Shotgun"));
+		self.set (&qfields::netname, qstr::double_barrelled_shotgun);
 	}
 	// if (self.aflag == 0) self.aflag = ad_AMMO_SHELLS_WPN;
 	if (self->aflag == 0.0f)
@@ -2740,7 +2905,7 @@ void ad_weapon_nailgun ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = ad_MODEL_GWEAP_NG;
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_NG));
 	}
@@ -2751,9 +2916,9 @@ void ad_weapon_nailgun ()
 	// self.ad_classtype = ad_CT_NAILGUN;
 	self.set (&qfields::ad_classtype, G->ad_CT_NAILGUN);
 	// if (self.netname == "") self.netname = "Nailgun";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(54102, "Nailgun"));
+		self.set (&qfields::netname, qstr::nailgun);
 	}
 	// if (self.aflag == 0) self.aflag = ad_AMMO_NAILS_WPN;
 	if (self->aflag == 0.0f)
@@ -2779,7 +2944,7 @@ void ad_weapon_supernailgun ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = ad_MODEL_GWEAP_SNG;
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_SNG));
 	}
@@ -2790,9 +2955,9 @@ void ad_weapon_supernailgun ()
 	// self.ad_classtype = ad_CT_SUPER_NAILGUN;
 	self.set (&qfields::ad_classtype, G->ad_CT_SUPER_NAILGUN);
 	// if (self.netname == "") self.netname = "Super Nailgun";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(54106, "Super Nailgun"));
+		self.set (&qfields::netname, qstr::super_nailgun);
 	}
 	// if (self.aflag == 0) self.aflag = ad_AMMO_NAILS_WPN;
 	if (self->aflag == 0.0f)
@@ -2818,7 +2983,7 @@ void ad_weapon_grenadelauncher ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = ad_MODEL_GWEAP_GL;
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_GL));
 	}
@@ -2829,9 +2994,9 @@ void ad_weapon_grenadelauncher ()
 	// self.ad_classtype = ad_CT_GRENADE_LAUNCHER;
 	self.set (&qfields::ad_classtype, G->ad_CT_GRENADE_LAUNCHER);
 	// if (self.netname == "") self.netname = "Grenade Launcher";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(54110, "Grenade Launcher"));
+		self.set (&qfields::netname, qstr::grenade_launcher);
 	}
 	// if (self.aflag == 0) self.aflag = ad_AMMO_ROCKETS_WPN;
 	if (self->aflag == 0.0f)
@@ -2857,7 +3022,7 @@ void ad_weapon_rocketlauncher ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = ad_MODEL_GWEAP_RL;
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_RL));
 	}
@@ -2868,9 +3033,9 @@ void ad_weapon_rocketlauncher ()
 	// self.ad_classtype = ad_CT_ROCKET_LAUNCHER;
 	self.set (&qfields::ad_classtype, G->ad_CT_ROCKET_LAUNCHER);
 	// if (self.netname == "") self.netname = "Rocket Launcher";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(54116, "Rocket Launcher"));
+		self.set (&qfields::netname, qstr::rocket_launcher);
 	}
 	// if (self.aflag == 0) self.aflag = ad_AMMO_ROCKETS_WPN;
 	if (self->aflag == 0.0f)
@@ -2895,10 +3060,10 @@ void ad_weapon_lightning ()
 	const Ent self = game::self ();
 	int t0;
 	// if (world.model == "maps/end.bsp") {
-	if (QCPP_SEQ(E(G->world)->model, QSTR(68121, "maps/end.bsp")))
+	if (QCPP_SEQ(E(G->world)->model, qstr::maps_end_bsp))
 	{
 		// self.classname = "weapon_upgrade_lg";
-		self.set (&qfields::classname, QSTRS(68123, "weapon_upgrade_lg"));
+		self.set (&qfields::classname, qstr::weapon_upgrade_lg);
 		// ad_weapon_upgrade_lg();
 		qc::ad_weapon_upgrade_lg();
 		// return;
@@ -2914,7 +3079,7 @@ void ad_weapon_lightning ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = ad_MODEL_GWEAP_LG;
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_LG));
 	}
@@ -2925,9 +3090,9 @@ void ad_weapon_lightning ()
 	// self.ad_classtype = ad_CT_LIGHTNING;
 	self.set (&qfields::ad_classtype, G->ad_CT_LIGHTNING);
 	// if (self.netname == "") self.netname = "Thunderbolt";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(54121, "Thunderbolt"));
+		self.set (&qfields::netname, qstr::thunderbolt);
 	}
 	// if (self.aflag < 1) self.aflag = ad_AMMO_CELLS_WPN;
 	if (self->aflag < 1.0f)
@@ -3049,11 +3214,11 @@ void ad_ammo_touch ()
 	// ad_bound_other_ammo (other);
 	qc::ad_bound_other_ammo(G->other);
 	// sprint (other, "You got the ");
-	qc::sprint(G->other, QSTRS(53930, "You got the "));
+	qc::sprint(G->other, qstr::you_got_the);
 	// sprint (other, self.netname);
 	qc::sprint(G->other, Str (QI(E(G->self)->netname.bits ())));
 	// sprint (other, "\n");
-	qc::sprint(G->other, QSTRS(53510, "\n"));
+	qc::sprint(G->other, qstr::nl_3);
 	// if (self.noise != ad_SOUND_EMPTY)
 	if (QI(QCPP_SNE(E(G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
@@ -3061,7 +3226,7 @@ void ad_ammo_touch ()
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	}
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// ad_ammo_touchrandomizer();
 	qc::ad_ammo_touchrandomizer();
 	// ad_best = ad_W_BestWeapon(other);
@@ -3195,14 +3360,14 @@ void ad_item_shells ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/ammo_shells1.mdl";
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68124, "progs/ammo_shells1.mdl"));
+			self.set (&qfields::mdl, qstr::progs_ammo_shells1_mdl);
 		}
 		// if (self.ad_headmdl == "") self.ad_headmdl = "progs/ammo_lidlarge.mdl";
-		if (QCPP_SEQ(self->ad_headmdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->ad_headmdl, qstr::empty))
 		{
-			self.set (&qfields::ad_headmdl, QSTRS(68125, "progs/ammo_lidlarge.mdl"));
+			self.set (&qfields::ad_headmdl, qstr::progs_ammo_lidlarge_mdl);
 		}
 		// if (self.aflag < 1) self.aflag = ad_AMMO_SHELLS_LGR;
 		if (self->aflag < 1.0f)
@@ -3214,14 +3379,14 @@ void ad_item_shells ()
 	}
 	else
 	{
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68126, "progs/ammo_shells0.mdl"));
+			self.set (&qfields::mdl, qstr::progs_ammo_shells0_mdl);
 		}
 		// if (self.ad_headmdl == "") self.ad_headmdl = "progs/ammo_lidsmall.mdl";
-		if (QCPP_SEQ(self->ad_headmdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->ad_headmdl, qstr::empty))
 		{
-			self.set (&qfields::ad_headmdl, QSTRS(68127, "progs/ammo_lidsmall.mdl"));
+			self.set (&qfields::ad_headmdl, qstr::progs_ammo_lidsmall_mdl);
 		}
 		// if (self.aflag < 1) self.aflag = ad_AMMO_SHELLS_SML;
 		if (self->aflag < 1.0f)
@@ -3236,9 +3401,9 @@ void ad_item_shells ()
 	// self.ad_classtype = ad_CT_AMMOSHELLS;
 	self.set (&qfields::ad_classtype, G->ad_CT_AMMOSHELLS);
 	// if (self.netname == "") self.netname = "box of shells";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68128, "box of shells"));
+		self.set (&qfields::netname, qstr::box_of_shells);
 	}
 	// self.ad_respawn_style = ad_PARTICLE_BURST_YELLOW + ad_PARTICLE_BURST_RING;
 	self.set (&qfields::ad_respawn_style, 257.0f);
@@ -3291,14 +3456,14 @@ void ad_item_spikes ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/ammo_nails1.mdl";
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68129, "progs/ammo_nails1.mdl"));
+			self.set (&qfields::mdl, qstr::progs_ammo_nails1_mdl);
 		}
 		// if (self.ad_headmdl == "") self.ad_headmdl = "progs/ammo_lidlarge.mdl";
-		if (QCPP_SEQ(self->ad_headmdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->ad_headmdl, qstr::empty))
 		{
-			self.set (&qfields::ad_headmdl, QSTRS(68125, "progs/ammo_lidlarge.mdl"));
+			self.set (&qfields::ad_headmdl, qstr::progs_ammo_lidlarge_mdl);
 		}
 		// if (self.aflag < 1) self.aflag = ad_AMMO_NAILS_LGR;
 		if (self->aflag < 1.0f)
@@ -3310,14 +3475,14 @@ void ad_item_spikes ()
 	}
 	else
 	{
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68130, "progs/ammo_nails0.mdl"));
+			self.set (&qfields::mdl, qstr::progs_ammo_nails0_mdl);
 		}
 		// if (self.ad_headmdl == "") self.ad_headmdl = "progs/ammo_lidsmall.mdl";
-		if (QCPP_SEQ(self->ad_headmdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->ad_headmdl, qstr::empty))
 		{
-			self.set (&qfields::ad_headmdl, QSTRS(68127, "progs/ammo_lidsmall.mdl"));
+			self.set (&qfields::ad_headmdl, qstr::progs_ammo_lidsmall_mdl);
 		}
 		// if (self.aflag < 1) self.aflag = ad_AMMO_NAILS_SML;
 		if (self->aflag < 1.0f)
@@ -3332,9 +3497,9 @@ void ad_item_spikes ()
 	// self.ad_classtype = ad_CT_AMMONAILS;
 	self.set (&qfields::ad_classtype, G->ad_CT_AMMONAILS);
 	// if (self.netname == "") self.netname = "box of nails";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68131, "box of nails"));
+		self.set (&qfields::netname, qstr::box_of_nails);
 	}
 	// self.ad_respawn_style = ad_PARTICLE_BURST_WHITE + ad_PARTICLE_BURST_RING;
 	self.set (&qfields::ad_respawn_style, 320.0f);
@@ -3387,9 +3552,9 @@ void ad_item_rockets ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/ammo_rockets1.mdl";
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68132, "progs/ammo_rockets1.mdl"));
+			self.set (&qfields::mdl, qstr::progs_ammo_rockets1_mdl);
 		}
 		// if (self.aflag < 1) self.aflag = ad_AMMO_ROCKETS_LGR;
 		if (self->aflag < 1.0f)
@@ -3401,9 +3566,9 @@ void ad_item_rockets ()
 	}
 	else
 	{
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68133, "progs/ammo_rockets0.mdl"));
+			self.set (&qfields::mdl, qstr::progs_ammo_rockets0_mdl);
 		}
 		// if (self.aflag < 1) self.aflag = ad_AMMO_ROCKETS_SML;
 		if (self->aflag < 1.0f)
@@ -3416,9 +3581,9 @@ void ad_item_rockets ()
 	// self.ad_classtype = ad_CT_AMMOROCKETS;
 	self.set (&qfields::ad_classtype, G->ad_CT_AMMOROCKETS);
 	// if (self.netname == "") self.netname = "box of rockets";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68134, "box of rockets"));
+		self.set (&qfields::netname, qstr::box_of_rockets);
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_A_LID);
 	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
@@ -3455,9 +3620,9 @@ void ad_item_cells ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/ammo_battery1.mdl";
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68135, "progs/ammo_battery1.mdl"));
+			self.set (&qfields::mdl, qstr::progs_ammo_battery1_mdl);
 		}
 		// if (self.aflag < 1) self.aflag = ad_AMMO_CELLS_LGR;
 		if (self->aflag < 1.0f)
@@ -3469,9 +3634,9 @@ void ad_item_cells ()
 	}
 	else
 	{
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68136, "progs/ammo_battery0.mdl"));
+			self.set (&qfields::mdl, qstr::progs_ammo_battery0_mdl);
 		}
 		// if (self.aflag < 1) self.aflag = ad_AMMO_CELLS_SML;
 		if (self->aflag < 1.0f)
@@ -3484,9 +3649,9 @@ void ad_item_cells ()
 	// self.ad_classtype = ad_CT_AMMOCELLS;
 	self.set (&qfields::ad_classtype, G->ad_CT_AMMOCELLS);
 	// if (self.netname == "") self.netname = "battery";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68137, "battery"));
+		self.set (&qfields::netname, qstr::battery);
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_A_LID);
 	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
@@ -3523,14 +3688,14 @@ void ad_item_plasma ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// if (world.model == "maps/ad_dm5.bsp") self.mdl = "progs/ammo_cells1.mdl";
-		if (QCPP_SEQ(E(G->world)->model, QSTR(68138, "maps/ad_dm5.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_ad_dm5_bsp))
 		{
-			self.set (&qfields::mdl, QSTRS(68139, "progs/ammo_cells1.mdl"));
+			self.set (&qfields::mdl, qstr::progs_ammo_cells1_mdl);
 			// else if (self.mdl == "") self.mdl = "progs/ammo_cells1.mdl";
 		}
-		else if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		else if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68139, "progs/ammo_cells1.mdl"));
+			self.set (&qfields::mdl, qstr::progs_ammo_cells1_mdl);
 		}
 		// if (self.aflag < 1) self.aflag = ad_AMMO_CELLS_LGR;
 		if (self->aflag < 1.0f)
@@ -3542,14 +3707,14 @@ void ad_item_plasma ()
 	}
 	else
 	{
-		if (QCPP_SEQ(E(G->world)->model, QSTR(68138, "maps/ad_dm5.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_ad_dm5_bsp))
 		{
-			self.set (&qfields::mdl, QSTRS(68140, "progs/ammo_cells0.mdl"));
+			self.set (&qfields::mdl, qstr::progs_ammo_cells0_mdl);
 			// else if (self.mdl == "") self.mdl = "progs/ammo_cells0.mdl";
 		}
-		else if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		else if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68140, "progs/ammo_cells0.mdl"));
+			self.set (&qfields::mdl, qstr::progs_ammo_cells0_mdl);
 		}
 		// if (self.aflag < 1) self.aflag = ad_AMMO_CELLS_SML;
 		if (self->aflag < 1.0f)
@@ -3562,9 +3727,9 @@ void ad_item_plasma ()
 	// self.ad_classtype = ad_CT_AMMOCELLS;
 	self.set (&qfields::ad_classtype, G->ad_CT_AMMOCELLS);
 	// if (self.netname == "") self.netname = "box of cells";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68141, "box of cells"));
+		self.set (&qfields::netname, qstr::box_of_cells);
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_A_LID);
 	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
@@ -3590,7 +3755,7 @@ void ad_key_touchbindmsg (Ent self)
 	// sound (self.enemy, ad_CHAN_VOICE, ad_SOUND_TALK, 1, ad_ATTN_NORM);
 	qc::sound (Ent (QI (self->enemy.bits ())), G->VR_ATT_DAGGER_, Str (G->ad_SOUND_TALK), 1.0f, G->TRUE_);
 	// ad_centerprint(self.enemy, "Press 'i' Key to open Inventory\nTo see what \bArcane keys\b you have!\n");
-	qc::ad_centerprint (Ent (QI (self->enemy.bits ())), QSTRS(68142, "Press 'i' Key to open Inventory\nTo see what ........... you ..."));
+	qc::ad_centerprint (Ent (QI (self->enemy.bits ())), qstr::press_i_key_to_open_inventory);
 	// };
 }
 
@@ -3632,11 +3797,11 @@ void ad_key_touch ()
 		return;
 	}
 	// sprint (other, "You got the ");
-	qc::sprint(G->other, QSTRS(53930, "You got the "));
+	qc::sprint(G->other, qstr::you_got_the);
 	// sprint (other, self.netname);
 	qc::sprint(G->other, Str (QI(E(G->self)->netname.bits ())));
 	// sprint (other,"\n");
-	qc::sprint(G->other, QSTRS(53510, "\n"));
+	qc::sprint(G->other, qstr::nl_3);
 	// if (self.noise != ad_SOUND_EMPTY)
 	if (QI(QCPP_SNE(E(G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
@@ -3644,7 +3809,7 @@ void ad_key_touch ()
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	}
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// if (self.ad_moditems > 0) {
 	if (E(G->self)->ad_moditems > 0.0f)
 	{
@@ -3725,7 +3890,7 @@ void ad_key_touch ()
 	// if (coop > 0) self.target = "";
 	if (G->coop > 0.0f)
 	{
-		game::self ().set (&qfields::target, QSTRS(53425, ""));
+		game::self ().set (&qfields::target, qstr::empty);
 	}
 	// if (self.ad_moditems > 0 && other.ad_ckeyhint == ad_FALSE) {
 	if (E(G->self)->ad_moditems > 0.0f && E(G->other)->ad_ckeyhint == G->cVR_OffHand)
@@ -3756,22 +3921,22 @@ void ad_key_setup ()
 	const FnFrame frame (fnum::ad_key_setup);
 	const Ent self = game::self ();
 	// if (self.noise == "") {
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		// if (self.worldtype == 1) self.noise = "misc/runekey.wav";
 		if (self->worldtype == 1.0f)
 		{
-			self.set (&qfields::noise, QSTRS(53968, "misc/runekey.wav"));
+			self.set (&qfields::noise, qstr::misc_runekey_wav);
 			// else if (self.worldtype == 2) self.noise = "misc/basekey.wav";
 		}
 		else if (self->worldtype == 2.0f)
 		{
-			self.set (&qfields::noise, QSTRS(53969, "misc/basekey.wav"));
+			self.set (&qfields::noise, qstr::misc_basekey_wav);
 			// else self.noise = "misc/medkey.wav";
 		}
 		else
 		{
-			self.set (&qfields::noise, QSTRS(53967, "misc/medkey.wav"));
+			self.set (&qfields::noise, qstr::misc_medkey_wav);
 			// precache_sound (self.noise);
 		}
 	}
@@ -3813,42 +3978,42 @@ void ad_item_key1 ()
 	if (self->worldtype == 1.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/key_runic.mdl"; // progs/m_s_key.mdl
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68143, "progs/key_runic.mdl"));
+			self.set (&qfields::mdl, qstr::progs_key_runic_mdl);
 		}
 		// if (self.netname == "") self.netname = "silver runekey";
-		if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+		if (QCPP_SEQ(self->netname, qstr::empty))
 		{
-			self.set (&qfields::netname, QSTRS(53973, "silver runekey"));
+			self.set (&qfields::netname, qstr::silver_runekey);
 		}
 		// else if (self.worldtype == 2) {
 	}
 	else if (self->worldtype == 2.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/key_base.mdl"; // progs/b_s_key.mdl
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68144, "progs/key_base.mdl"));
+			self.set (&qfields::mdl, qstr::progs_key_base_mdl);
 		}
 		// if (self.netname == "") self.netname = "silver keycard";
-		if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+		if (QCPP_SEQ(self->netname, qstr::empty))
 		{
-			self.set (&qfields::netname, QSTRS(53975, "silver keycard"));
+			self.set (&qfields::netname, qstr::silver_keycard);
 		}
 		// else {
 		// if (self.mdl == "") self.mdl = "progs/key_medieval.mdl"; // progs/w_s_key.mdl
 	}
 	else
 	{
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68145, "progs/key_medieval.mdl"));
+			self.set (&qfields::mdl, qstr::progs_key_medieval_mdl);
 		}
 		// if (self.netname == "") self.netname = "silver key";
-		if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+		if (QCPP_SEQ(self->netname, qstr::empty))
 		{
-			self.set (&qfields::netname, QSTRS(53971, "silver key"));
+			self.set (&qfields::netname, qstr::silver_key);
 		}
 		// precache_model (self.mdl);
 	}
@@ -3887,42 +4052,42 @@ void ad_item_key2 ()
 	if (self->worldtype == 1.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/key_runic.mdl"; // progs/m_g_key.mdl
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68143, "progs/key_runic.mdl"));
+			self.set (&qfields::mdl, qstr::progs_key_runic_mdl);
 		}
 		// if (self.netname == "") self.netname = "gold runekey";
-		if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+		if (QCPP_SEQ(self->netname, qstr::empty))
 		{
-			self.set (&qfields::netname, QSTRS(53985, "gold runekey"));
+			self.set (&qfields::netname, qstr::gold_runekey);
 		}
 		// else if (self.worldtype == 2) {
 	}
 	else if (self->worldtype == 2.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/key_base.mdl"; // progs/b_g_key.mdl
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68144, "progs/key_base.mdl"));
+			self.set (&qfields::mdl, qstr::progs_key_base_mdl);
 		}
 		// if (self.netname == "") self.netname = "gold keycard";
-		if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+		if (QCPP_SEQ(self->netname, qstr::empty))
 		{
-			self.set (&qfields::netname, QSTRS(53987, "gold keycard"));
+			self.set (&qfields::netname, qstr::gold_keycard);
 		}
 		// else {
 		// if (self.mdl == "") self.mdl = "progs/key_medieval.mdl"; // progs/w_g_key.mdl
 	}
 	else
 	{
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68145, "progs/key_medieval.mdl"));
+			self.set (&qfields::mdl, qstr::progs_key_medieval_mdl);
 		}
 		// if (self.netname == "") self.netname = "gold key";
-		if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+		if (QCPP_SEQ(self->netname, qstr::empty))
 		{
-			self.set (&qfields::netname, QSTRS(53983, "gold key"));
+			self.set (&qfields::netname, qstr::gold_key);
 		}
 		// precache_model (self.mdl);
 	}
@@ -3956,10 +4121,10 @@ void ad_item_keyx ()
 		self.set (&qfields::worldtype, E(G->world)->worldtype);
 	}
 	// if (self.mdl == "") {
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		// dprint("\b[CUSTOM KEY]\b Missing model\n");
-		bi::dprint (QSTRS(68147, "............ Missing model\n"));
+		bi::dprint (qstr::missing_model_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -3990,9 +4155,9 @@ void ad_item_keyx ()
 		// self.ad_moditems = ad_IT_CKEY1;
 		self.set (&qfields::ad_moditems, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 		// if (self.netname == "") self.netname = "Arcane Key 1";
-		if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+		if (QCPP_SEQ(self->netname, qstr::empty))
 		{
-			self.set (&qfields::netname, QSTRS(68148, "Arcane Key 1"));
+			self.set (&qfields::netname, qstr::arcane_key_1);
 		}
 		// self.ad_ckeyskin1 = self.ad_ckeyhudskin;
 		self.set (&qfields::ad_ckeyskin1, self->ad_ckeyhudskin);
@@ -4003,9 +4168,9 @@ void ad_item_keyx ()
 		// self.ad_moditems = ad_IT_CKEY2;
 		self.set (&qfields::ad_moditems, G->QVR_VRBITS0_HANDSTRACKED_);
 		// if (self.netname == "") self.netname = "Arcane Key 2";
-		if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+		if (QCPP_SEQ(self->netname, qstr::empty))
 		{
-			self.set (&qfields::netname, QSTRS(68149, "Arcane Key 2"));
+			self.set (&qfields::netname, qstr::arcane_key_2);
 		}
 		// else if (self.spawnflags & ad_ITEM_CKEY3) {
 	}
@@ -4014,9 +4179,9 @@ void ad_item_keyx ()
 		// self.ad_moditems = ad_IT_CKEY3;
 		self.set (&qfields::ad_moditems, G->FL_FORCEGRABBABLE_);
 		// if (self.netname == "") self.netname = "Arcane Key 3";
-		if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+		if (QCPP_SEQ(self->netname, qstr::empty))
 		{
-			self.set (&qfields::netname, QSTRS(68150, "Arcane Key 3"));
+			self.set (&qfields::netname, qstr::arcane_key_3);
 		}
 		// else if (self.spawnflags & ad_ITEM_CKEY4) {
 	}
@@ -4025,16 +4190,16 @@ void ad_item_keyx ()
 		// self.ad_moditems = ad_IT_CKEY4;
 		self.set (&qfields::ad_moditems, G->SPAWNFLAG_SF_SILENT_WAKEUP_);
 		// if (self.netname == "") self.netname = "Arcane Key 4";
-		if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+		if (QCPP_SEQ(self->netname, qstr::empty))
 		{
-			self.set (&qfields::netname, QSTRS(68151, "Arcane Key 4"));
+			self.set (&qfields::netname, qstr::arcane_key_4);
 		}
 		// else {
 		// dprint("\b[CUSTOM KEY]\b Missing spawnflag key number!\n");
 	}
 	else
 	{
-		bi::dprint (QSTRS(68152, "............ Missing spawnflag key number!\n"));
+		bi::dprint (qstr::missing_spawnflag_key_number_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -4047,32 +4212,32 @@ void ad_item_keyx ()
 	// self.items = ad_IT_KEY1 | ad_IT_KEY2;
 	self.set (&qfields::items, 393216.0f);
 	// if (self.ad_message2 == "KEYGOLD") self.ad_part_active = ad_PARTICLE_STYLE_KEYGOLD;
-	if (QCPP_SEQ(self->ad_message2, QSTR(67537, "KEYGOLD")))
+	if (QCPP_SEQ(self->ad_message2, qstr::keygold))
 	{
 		self.set (&qfields::ad_part_active, G->ad_PARTICLE_STYLE_KEYGOLD);
 		// else if (self.ad_message2 == "KEYSILVER") self.ad_part_active = ad_PARTICLE_STYLE_KEYSILVER;
 	}
-	else if (QCPP_SEQ(self->ad_message2, QSTR(67538, "KEYSILVER")))
+	else if (QCPP_SEQ(self->ad_message2, qstr::keysilver))
 	{
 		self.set (&qfields::ad_part_active, G->TOOCLOSE_CHARMER_DISTANCE_);
 		// else if (self.ad_message2 == "KEYRED") self.ad_part_active = ad_PARTICLE_STYLE_KEYRED;
 	}
-	else if (QCPP_SEQ(self->ad_message2, QSTR(67539, "KEYRED")))
+	else if (QCPP_SEQ(self->ad_message2, qstr::keyred))
 	{
 		self.set (&qfields::ad_part_active, G->ad_PARTICLE_STYLE_KEYRED);
 		// else if (self.ad_message2 == "KEYGREEN") self.ad_part_active = ad_PARTICLE_STYLE_KEYGREEN;
 	}
-	else if (QCPP_SEQ(self->ad_message2, QSTR(67540, "KEYGREEN")))
+	else if (QCPP_SEQ(self->ad_message2, qstr::keygreen))
 	{
 		self.set (&qfields::ad_part_active, G->ad_PARTICLE_STYLE_KEYGREEN);
 		// else if (self.ad_message2 == "KEYPURPLE") self.ad_part_active = ad_PARTICLE_STYLE_KEYPURPLE;
 	}
-	else if (QCPP_SEQ(self->ad_message2, QSTR(67541, "KEYPURPLE")))
+	else if (QCPP_SEQ(self->ad_message2, qstr::keypurple))
 	{
 		self.set (&qfields::ad_part_active, G->VR_HANDGUARD_MAIN_);
 		// else if (self.ad_message2 == "KEYWHITE") self.ad_part_active = ad_PARTICLE_STYLE_KEYWHITE;
 	}
-	else if (QCPP_SEQ(self->ad_message2, QSTR(67542, "KEYWHITE")))
+	else if (QCPP_SEQ(self->ad_message2, qstr::keywhite))
 	{
 		self.set (&qfields::ad_part_active, G->ad_PARTICLE_STYLE_KEYWHITE);
 		// else self.ad_part_active = 0;
@@ -4089,7 +4254,7 @@ void ad_item_keyx ()
 		self.set (&qfields::ad_respawn_ofs, glm::vec3(0.0f, 0.0f, 20.0f));
 	}
 	// self.ad_message2 = "";
-	self.set (&qfields::ad_message2, QSTRS(53425, ""));
+	self.set (&qfields::ad_message2, qstr::empty);
 	// ad_key_setup();
 	qc::ad_key_setup();
 	// };
@@ -4103,11 +4268,11 @@ void ad_item_custom_touch ()
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// sprint (other, "You got the ");
-	qc::sprint(G->other, QSTRS(53930, "You got the "));
+	qc::sprint(G->other, qstr::you_got_the);
 	// sprint (other, self.netname);
 	qc::sprint(G->other, Str (QI(E(G->self)->netname.bits ())));
 	// sprint (other,"\n");
-	qc::sprint(G->other, QSTRS(53510, "\n"));
+	qc::sprint(G->other, qstr::nl_3);
 	// if (self.noise != ad_SOUND_EMPTY)
 	if (QI(QCPP_SNE(E(G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
@@ -4115,7 +4280,7 @@ void ad_item_custom_touch ()
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	}
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// ad_activator = other;
 	G->ad_activator = G->other;
 	// ad_SUB_UseTargets();
@@ -4169,12 +4334,12 @@ void ad_item_custom ()
 	const Ent self = game::self ();
 	int t0;
 	// if (self.mdl == "") self.mdl = ad_MODEL_BROKEN;
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_BROKEN));
 	}
 	// if (self.noise == "") self.noise = ad_AMMO_PICKUP;
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_AMMO_PICKUP));
 	}
@@ -4187,9 +4352,9 @@ void ad_item_custom ()
 	// self.ad_classgroup = ad_CG_KEY;
 	self.set (&qfields::ad_classgroup, G->VR_GRENSHOT_KNOCK_MIN_);
 	// if (self.netname == "") self.netname = "Custom Item";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68153, "Custom Item"));
+		self.set (&qfields::netname, qstr::custom_item);
 	}
 	// if (self.ad_respawn_time == 0) self.ad_respawn_time = ad_RESPAWN_KEY;
 	if (self->ad_respawn_time == 0.0f)
@@ -4284,7 +4449,7 @@ void ad_sigil_touch ()
 		return;
 	}
 	// ad_centerprint3( other, "You got ", self.netname, "!");
-	qc::ad_centerprint3(G->other, QSTRS(53995, "You got "), Str (QI(E(G->self)->netname.bits ())), QSTRS(55954, "!"));
+	qc::ad_centerprint3(G->other, qstr::you_got, Str (QI(E(G->self)->netname.bits ())), qstr::bang);
 	// if (self.noise != ad_SOUND_EMPTY)
 	if (QI(QCPP_SNE(E(G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
@@ -4292,7 +4457,7 @@ void ad_sigil_touch ()
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	}
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// ad_update_configflag(self.ad_customkey, ad_TRUE);
 	qc::ad_update_configflag(E(G->self)->ad_customkey, G->TRUE_);
 	// if (ad_ext_dppart) pointparticles(particleeffectnum(ad_DPP_SIGILPICKUP), self.origin, '0 0 0', 1);
@@ -4327,7 +4492,7 @@ void ad_item_sigil ()
 	if (!QI(self->spawnflags))
 	{
 		// dprint("\b[SIGIL]\b No Rune type selected!?!\n");
-		bi::dprint (QSTRS(68154, "....... No Rune type selected!?!\n"));
+		bi::dprint (qstr::no_rune_type_selected_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// return;
@@ -4339,9 +4504,9 @@ void ad_item_sigil ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/key_rune1.mdl";
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68155, "progs/key_rune1.mdl"));
+			self.set (&qfields::mdl, qstr::progs_key_rune1_mdl);
 		}
 		// self.ad_customkey = ad_SVR_RUNE_KEY1;
 		self.set (&qfields::ad_customkey, G->TRUE_);
@@ -4350,9 +4515,9 @@ void ad_item_sigil ()
 	else if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/key_rune2.mdl";
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68156, "progs/key_rune2.mdl"));
+			self.set (&qfields::mdl, qstr::progs_key_rune2_mdl);
 		}
 		// self.ad_customkey = ad_SVR_RUNE_KEY2;
 		self.set (&qfields::ad_customkey, G->VR_ATT_DAGGER_);
@@ -4361,9 +4526,9 @@ void ad_item_sigil ()
 	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/key_rune3.mdl";
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68157, "progs/key_rune3.mdl"));
+			self.set (&qfields::mdl, qstr::progs_key_rune3_mdl);
 		}
 		// self.ad_customkey = ad_SVR_RUNE_KEY3;
 		self.set (&qfields::ad_customkey, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -4372,9 +4537,9 @@ void ad_item_sigil ()
 	else if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/key_rune4.mdl";
-		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+		if (QCPP_SEQ(self->mdl, qstr::empty))
 		{
-			self.set (&qfields::mdl, QSTRS(68158, "progs/key_rune4.mdl"));
+			self.set (&qfields::mdl, qstr::progs_key_rune4_mdl);
 		}
 		// self.ad_customkey = ad_SVR_RUNE_KEY4;
 		self.set (&qfields::ad_customkey, G->FL_CLIENT_);
@@ -4382,9 +4547,9 @@ void ad_item_sigil ()
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = "misc/runekey.wav";
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
-		self.set (&qfields::noise, QSTRS(53968, "misc/runekey.wav"));
+		self.set (&qfields::noise, qstr::misc_runekey_wav);
 	}
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
@@ -4395,9 +4560,9 @@ void ad_item_sigil ()
 	// self.ad_classgroup = ad_CG_RUNE;
 	self.set (&qfields::ad_classgroup, G->ad_CG_RUNE);
 	// if (self.netname == "") self.netname = "The Rune";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68159, "The Rune"));
+		self.set (&qfields::netname, qstr::the_rune);
 	}
 	// self.ad_part_active = ad_PARTICLE_STYLE_SIGIL;
 	self.set (&qfields::ad_part_active, G->VR_SA_BEHIND_);
@@ -4428,11 +4593,11 @@ void ad_tomeofpower_touch ()
 	const FnFrame frame (fnum::ad_tomeofpower_touch);
 	const Ent self = game::self ();
 	// sprint (other, "You got the ");
-	qc::sprint(G->other, QSTRS(53930, "You got the "));
+	qc::sprint(G->other, qstr::you_got_the);
 	// sprint (other, self.netname);
 	qc::sprint(G->other, self->netname);
 	// sprint (other,"\n");
-	qc::sprint(G->other, QSTRS(53510, "\n"));
+	qc::sprint(G->other, qstr::nl_3);
 	// if (self.noise != ad_SOUND_EMPTY)
 	if (QI(QCPP_SNE(self->noise, G->ad_SOUND_EMPTY)))
 	{
@@ -4440,7 +4605,7 @@ void ad_tomeofpower_touch ()
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// ad_activator = other;
 	G->ad_activator = G->other;
 	// ad_SUB_UseTargets();
@@ -4464,16 +4629,16 @@ void ad_item_artifact_tomeofpower ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = "progs/artifact_tome.mdl";
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
-		self.set (&qfields::mdl, QSTRS(68160, "progs/artifact_tome.mdl"));
+		self.set (&qfields::mdl, qstr::progs_artifact_tome_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = "misc/medkey.wav";
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
-		self.set (&qfields::noise, QSTRS(53967, "misc/medkey.wav"));
+		self.set (&qfields::noise, qstr::misc_medkey_wav);
 	}
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
@@ -4484,9 +4649,9 @@ void ad_item_artifact_tomeofpower ()
 	// self.ad_moditems = 0;
 	self.set (&qfields::ad_moditems, 0.0f);
 	// if (self.netname == "") self.netname = "Tome of Power";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68161, "Tome of Power"));
+		self.set (&qfields::netname, qstr::tome_of_power);
 	}
 	// self.ad_touch2 = ad_tomeofpower_touch;
 	self.set (&qfields::ad_touch2, G->ad_tomeofpower_touch);
@@ -4776,11 +4941,11 @@ void ad_artifact_touch ()
 		return;
 		// sprint (other, "You got the ");
 	}
-	qc::sprint(G->other, QSTRS(53930, "You got the "));
+	qc::sprint(G->other, qstr::you_got_the);
 	// sprint (other, self.netname);
 	qc::sprint(G->other, Str (QI(E(G->self)->netname.bits ())));
 	// sprint (other,"\n");
-	qc::sprint(G->other, QSTRS(53510, "\n"));
+	qc::sprint(G->other, qstr::nl_3);
 	// if (self.noise != ad_SOUND_EMPTY)
 	if (QI(QCPP_SNE(E(G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
@@ -4788,7 +4953,7 @@ void ad_artifact_touch ()
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	}
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// other.items = other.items | VR_AD_ArtifactItems(self);
 	t0 = E(G->other)->items;
 	t0 = (float)((int)t0 | (int)qc::VR_AD_ArtifactItems(G->self));
@@ -4886,14 +5051,14 @@ void ad_item_artifact_envirosuit ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(game::self ());
 	// if (self.mdl == "") self.mdl = "progs/artifact_envsuit.mdl";
-	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->mdl, qstr::empty))
 	{
-		game::self ().set (&qfields::mdl, QSTRS(68162, "progs/artifact_envsuit.mdl"));
+		game::self ().set (&qfields::mdl, qstr::progs_artifact_envsuit_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTSUIT1;
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->noise, qstr::empty))
 	{
 		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_ARTSUIT1));
 	}
@@ -4907,9 +5072,9 @@ void ad_item_artifact_envirosuit ()
 	// precache_sound (self.noise2);
 	bi::precache_sound (E(G->self)->noise2);
 	// if (self.netname == "") self.netname = "Environment Suit";
-	if (QCPP_SEQ(E(G->self)->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->netname, qstr::empty))
 	{
-		game::self ().set (&qfields::netname, QSTRS(68163, "Environment Suit"));
+		game::self ().set (&qfields::netname, qstr::environment_suit);
 	}
 	// self.items = ad_IT_SUIT;
 	game::self ().set (&qfields::items, G->QVR_VRBITS0_OFFHAND_PRIMARY_);
@@ -4940,14 +5105,14 @@ void ad_item_artifact_invisibility ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(game::self ());
 	// if (self.mdl == "") self.mdl = "progs/artifact_invis.mdl";
-	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->mdl, qstr::empty))
 	{
-		game::self ().set (&qfields::mdl, QSTRS(68165, "progs/artifact_invis.mdl"));
+		game::self ().set (&qfields::mdl, qstr::progs_artifact_invis_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTINV1;
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->noise, qstr::empty))
 	{
 		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_ARTINV1));
 	}
@@ -4960,9 +5125,9 @@ void ad_item_artifact_invisibility ()
 	game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_ARTINV3));
 	bi::precache_sound (Str (G->ad_SOUND_ARTINV3));
 	// if (self.netname == "") self.netname = "Ring of Shadows";
-	if (QCPP_SEQ(E(G->self)->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->netname, qstr::empty))
 	{
-		game::self ().set (&qfields::netname, QSTRS(54014, "Ring of Shadows"));
+		game::self ().set (&qfields::netname, qstr::ring_of_shadows);
 	}
 	// self.items = ad_IT_INVISIBILITY;
 	game::self ().set (&qfields::items, G->QVR_VRBITS0_OFFHAND_SECONDARY_);
@@ -4988,14 +5153,14 @@ void ad_item_artifact_invulnerability ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = "progs/artifact_pent.mdl";
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
-		self.set (&qfields::mdl, QSTRS(68166, "progs/artifact_pent.mdl"));
+		self.set (&qfields::mdl, qstr::progs_artifact_pent_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTPENT1;
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTPENT1));
 	}
@@ -5008,9 +5173,9 @@ void ad_item_artifact_invulnerability ()
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTPENT3));
 	bi::precache_sound (Str (G->ad_SOUND_ARTPENT3));
 	// if (self.netname == "") self.netname = "Pentagram of Protection";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(54005, "Pentagram of Protection"));
+		self.set (&qfields::netname, qstr::pentagram_of_protection);
 	}
 	// self.items = ad_IT_INVULNERABILITY;
 	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_SECONDARY_);
@@ -5036,14 +5201,14 @@ void ad_item_artifact_super_damage ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = "progs/artifact_quad.mdl";
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
-		self.set (&qfields::mdl, QSTRS(68167, "progs/artifact_quad.mdl"));
+		self.set (&qfields::mdl, qstr::progs_artifact_quad_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTQUAD1;
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTQUAD1));
 	}
@@ -5056,9 +5221,9 @@ void ad_item_artifact_super_damage ()
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTQUAD3));
 	bi::precache_sound (Str (G->ad_SOUND_ARTQUAD3));
 	// if (self.netname == "") self.netname = "Quad Damage";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(54018, "Quad Damage"));
+		self.set (&qfields::netname, qstr::quad_damage);
 	}
 	// self.items = ad_IT_QUAD;
 	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_PRIMARY_);
@@ -5084,14 +5249,14 @@ void ad_item_artifact_sharp_shooter ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = "progs/artifact_sharp.mdl";
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
-		self.set (&qfields::mdl, QSTRS(68168, "progs/artifact_sharp.mdl"));
+		self.set (&qfields::mdl, qstr::progs_artifact_sharp_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTSHARP1;
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTSHARP1));
 	}
@@ -5104,9 +5269,9 @@ void ad_item_artifact_sharp_shooter ()
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTSHARP3));
 	bi::precache_sound (Str (G->ad_SOUND_ARTSHARP3));
 	// if (self.netname == "") self.netname = "Sharp Shooter";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68169, "Sharp Shooter"));
+		self.set (&qfields::netname, qstr::sharp_shooter);
 	}
 	// self.items = ad_IT_QUAD;
 	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_PRIMARY_);
@@ -5134,14 +5299,14 @@ void ad_item_artifact_nail_piercer ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = "progs/artifact_piercer.mdl";
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
-		self.set (&qfields::mdl, QSTRS(68170, "progs/artifact_piercer.mdl"));
+		self.set (&qfields::mdl, qstr::progs_artifact_piercer_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTNAILP1;
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTNAILP1));
 	}
@@ -5154,9 +5319,9 @@ void ad_item_artifact_nail_piercer ()
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTNAILP3));
 	bi::precache_sound (Str (G->ad_SOUND_ARTNAILP3));
 	// if (self.netname == "") self.netname = "Nail Piercer";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68171, "Nail Piercer"));
+		self.set (&qfields::netname, qstr::nail_piercer);
 	}
 	// self.items = ad_IT_QUAD;
 	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_PRIMARY_);
@@ -5184,14 +5349,14 @@ void ad_item_artifact_airtank ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = "progs/artifact_airtank.mdl";
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
-		self.set (&qfields::mdl, QSTRS(68172, "progs/artifact_airtank.mdl"));
+		self.set (&qfields::mdl, qstr::progs_artifact_airtank_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTAIRTANK1;
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTAIRTANK1));
 	}
@@ -5207,9 +5372,9 @@ void ad_item_artifact_airtank ()
 	self.set (&qfields::noise3, game::Str (G->ad_SOUND_ARTAIRTANK3B));
 	bi::precache_sound (Str (G->ad_SOUND_ARTAIRTANK3B));
 	// if (self.netname == "") self.netname = "Air Tank";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68173, "Air Tank"));
+		self.set (&qfields::netname, qstr::air_tank);
 	}
 	// self.items = 0;
 	self.set (&qfields::items, 0.0f);
@@ -5275,14 +5440,14 @@ void ad_item_artifact_lavashield ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = "progs/artifact_lavashield.mdl";
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
-		self.set (&qfields::mdl, QSTRS(68174, "progs/artifact_lavashield.mdl"));
+		self.set (&qfields::mdl, qstr::progs_artifact_lavashield_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTLSHIELD1;
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTLSHIELD1));
 	}
@@ -5295,9 +5460,9 @@ void ad_item_artifact_lavashield ()
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTLSHIELD3));
 	bi::precache_sound (Str (G->ad_SOUND_ARTLSHIELD3));
 	// if (self.netname == "") self.netname = "Aegis of Chthon";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68175, "Aegis of Chthon"));
+		self.set (&qfields::netname, qstr::aegis_of_chthon);
 	}
 	// self.items = 0;
 	self.set (&qfields::items, 0.0f);
@@ -5340,14 +5505,14 @@ void ad_item_artifact_blastbelt ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = "progs/artifact_blastbelt.mdl";
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
-		self.set (&qfields::mdl, QSTRS(68176, "progs/artifact_blastbelt.mdl"));
+		self.set (&qfields::mdl, qstr::progs_artifact_blastbelt_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTBLASTBELT1;
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTBLASTBELT1));
 	}
@@ -5360,9 +5525,9 @@ void ad_item_artifact_blastbelt ()
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTBLASTBELT3));
 	bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT3));
 	// if (self.netname == "") self.netname = "Blast Belt";
-	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->netname, qstr::empty))
 	{
-		self.set (&qfields::netname, QSTRS(68177, "Blast Belt"));
+		self.set (&qfields::netname, qstr::blast_belt);
 	}
 	// self.items = 0;
 	self.set (&qfields::items, 0.0f);
@@ -5407,14 +5572,14 @@ void ad_item_artifact_jumpboots ()
 	// ad_item_debugcustomdl();
 	qc::ad_item_debugcustomdl(self);
 	// if (self.mdl == "") self.mdl = "progs/artifact_jumpboots.mdl";
-	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
+	if (QCPP_SEQ(self->mdl, qstr::empty))
 	{
-		self.set (&qfields::mdl, QSTRS(68178, "progs/artifact_jumpboots.mdl"));
+		self.set (&qfields::mdl, qstr::progs_artifact_jumpboots_mdl);
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise  = ad_SOUND_ARTJUMPBOOTS1;
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTJUMPBOOTS1));
 	}
@@ -5458,19 +5623,19 @@ void ad_item_artifact_jumpboots ()
 	switch (qcpp_case(self->count))
 	{
 	case 2:
-		self.set (&qfields::netname, QSTRS(68179, "Jump Boots +2"));
+		self.set (&qfields::netname, qstr::jump_boots_2);
 		// else if (self.count == 3) self.netname = "Jump Boots +3";
 		break;
 	case 3:
-		self.set (&qfields::netname, QSTRS(68180, "Jump Boots +3"));
+		self.set (&qfields::netname, qstr::jump_boots_3);
 		// else if (self.count == 4) self.netname = "Jump Boots +4";
 		break;
 	case 4:
-		self.set (&qfields::netname, QSTRS(68181, "Jump Boots +4"));
+		self.set (&qfields::netname, qstr::jump_boots_4);
 		// else self.netname = "Jump Boots";
 		break;
 	default:
-		self.set (&qfields::netname, QSTRS(68182, "Jump Boots"));
+		self.set (&qfields::netname, qstr::jump_boots);
 		// if (self.cnt <= 0) self.cnt = ad_POWERUP_VANIA;
 		break;
 	}
@@ -5501,15 +5666,15 @@ float ad_BackpackText (Ent ad_backent, Str ad_backtext1, Str ad_backtext2, float
 	// if (ad_backcomma > 0) sprint (ad_backent, ", ");
 	if (ad_backcomma > 0.0f)
 	{
-		qc::sprint(ad_backent, QSTRS(54021, ", "));
+		qc::sprint(ad_backent, qstr::comma_space);
 	}
 	// if (ad_backtext1 != "") sprint (ad_backent, ad_backtext1);
-	if (QI(QCPP_SNE(ad_backtext1, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(ad_backtext1, qstr::empty)))
 	{
 		qc::sprint(ad_backent, ad_backtext1);
 	}
 	// if (ad_backtext2 != "") sprint (ad_backent, ad_backtext2);
-	if (QI(QCPP_SNE(ad_backtext2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(ad_backtext2, qstr::empty)))
 	{
 		qc::sprint(ad_backent, ad_backtext2);
 	}
@@ -5533,7 +5698,7 @@ void ad_BackpackTouch ()
 	// ad_acount = 0;
 	ad_acount = 0.0f;
 	// sprint (other, "You get ");
-	qc::sprint(G->other, QSTRS(54020, "You get "));
+	qc::sprint(G->other, qstr::you_get);
 	// if (coop > 0) {
 	if (G->coop > 0.0f)
 	{
@@ -5551,7 +5716,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_pickupweapon;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)ad_pickupweapon));
 			// ad_acount = ad_BackpackText(other, "ShadowAxe", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68183, "ShadowAxe"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::shadowaxe, qstr::empty, ad_acount);
 			// other.ad_moditems = other.ad_moditems | ad_pickupweapon;
 			G->other.set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)ad_pickupweapon));
 			// ad_update_configflag(ad_SVR_UPDAXE, ad_TRUE);
@@ -5571,7 +5736,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_pickupweapon;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)ad_pickupweapon));
 			// ad_acount = ad_BackpackText(other, "SG", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68184, "SG"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::sg, qstr::empty, ad_acount);
 		}
 		// if (self.ad_moditems & ad_IT_UPGRADE_SSG && !(other.ad_moditems & ad_IT_UPGRADE_SSG)) {
 		t0 = (float)((int)E(G->self)->ad_moditems & (int)G->VR_ATT_DAGGER_);
@@ -5587,7 +5752,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_pickupweapon;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)ad_pickupweapon));
 			// ad_acount = ad_BackpackText(other, "WidowMaker", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68185, "WidowMaker"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::widowmaker, qstr::empty, ad_acount);
 			// other.ad_moditems = other.ad_moditems | ad_pickupweapon;
 			G->other.set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)ad_pickupweapon));
 			// ad_update_configflag(ad_SVR_UPDSSG, ad_TRUE);
@@ -5609,7 +5774,7 @@ void ad_BackpackTouch ()
 				// other.items = other.items | ad_pickupweapon;
 				G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)ad_pickupweapon));
 				// ad_acount = ad_BackpackText(other, "SSG", "", ad_acount);
-				ad_acount = qc::ad_BackpackText(G->other, QSTRS(68186, "SSG"), QSTRS(53425, ""), ad_acount);
+				ad_acount = qc::ad_BackpackText(G->other, qstr::ssg, qstr::empty, ad_acount);
 			}
 			// if (self.items & ad_IT_NAILGUN && !(other.items & ad_IT_NAILGUN)) {
 		}
@@ -5626,7 +5791,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_pickupweapon;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)ad_pickupweapon));
 			// ad_acount = ad_BackpackText(other, "NG", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68187, "NG"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::ng, qstr::empty, ad_acount);
 		}
 		// if (self.items & ad_IT_SUPER_NAILGUN && !(other.items & ad_IT_SUPER_NAILGUN)) {
 		t0 = (float)((int)E(G->self)->items & (int)G->FL_CLIENT_);
@@ -5642,7 +5807,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_pickupweapon;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)ad_pickupweapon));
 			// ad_acount = ad_BackpackText(other, "SNG", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68188, "SNG"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::sng, qstr::empty, ad_acount);
 		}
 		// if (self.items & ad_IT_GRENADE_LAUNCHER && !(other.items & ad_IT_GRENADE_LAUNCHER)) {
 		t0 = (float)((int)E(G->self)->items & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
@@ -5658,7 +5823,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_pickupweapon;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)ad_pickupweapon));
 			// ad_acount = ad_BackpackText(other, "GL", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68189, "GL"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::gl, qstr::empty, ad_acount);
 		}
 		// if (self.items & ad_IT_ROCKET_LAUNCHER && !(other.items & ad_IT_ROCKET_LAUNCHER)) {
 		t0 = (float)((int)E(G->self)->items & (int)G->FL_MONSTER_);
@@ -5674,7 +5839,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_pickupweapon;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)ad_pickupweapon));
 			// ad_acount = ad_BackpackText(other, "RL", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68190, "RL"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::rl, qstr::empty, ad_acount);
 		}
 		// if (self.ad_moditems & ad_IT_UPGRADE_LG && !(other.ad_moditems & ad_IT_UPGRADE_LG)) {
 		t0 = (float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
@@ -5690,7 +5855,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_pickupweapon;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)ad_pickupweapon));
 			// ad_acount = ad_BackpackText(other, "PlasmaGun", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68191, "PlasmaGun"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::plasmagun, qstr::empty, ad_acount);
 			// other.ad_moditems = other.ad_moditems | ad_pickupweapon;
 			G->other.set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)ad_pickupweapon));
 			// ad_update_configflag(ad_SVR_UPDLG, ad_TRUE);
@@ -5712,7 +5877,7 @@ void ad_BackpackTouch ()
 				// other.items = other.items | ad_pickupweapon;
 				G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)ad_pickupweapon));
 				// ad_acount = ad_BackpackText(other, "LG", "", ad_acount);
-				ad_acount = qc::ad_BackpackText(G->other, QSTRS(68192, "LG"), QSTRS(53425, ""), ad_acount);
+				ad_acount = qc::ad_BackpackText(G->other, qstr::lg, qstr::empty, ad_acount);
 			}
 			// else {
 			// if (self.items & ad_IT_LIGHTNING && self.ad_moditems & ad_IT_UPGRADE_LG)
@@ -5729,32 +5894,32 @@ void ad_BackpackTouch ()
 		if (t0 && t1)
 		{
 			// self.netname = "Plasma Gun";
-			game::self ().set (&qfields::netname, QSTRS(68118, "Plasma Gun"));
+			game::self ().set (&qfields::netname, qstr::plasma_gun);
 			// else if (self.items & ad_IT_LIGHTNING) self.netname = "Thunderbolt";
 		}
 		else if ((float)((int)E(G->self)->items & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 		{
-			game::self ().set (&qfields::netname, QSTRS(54121, "Thunderbolt"));
+			game::self ().set (&qfields::netname, qstr::thunderbolt);
 			// else if (self.items & ad_IT_ROCKET_LAUNCHER) self.netname = "Rocket Launcher";
 		}
 		else if ((float)((int)E(G->self)->items & (int)G->FL_MONSTER_) != 0.0f)
 		{
-			game::self ().set (&qfields::netname, QSTRS(54116, "Rocket Launcher"));
+			game::self ().set (&qfields::netname, qstr::rocket_launcher);
 			// else if (self.items & ad_IT_GRENADE_LAUNCHER) self.netname = "Grenade Launcher";
 		}
 		else if ((float)((int)E(G->self)->items & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 		{
-			game::self ().set (&qfields::netname, QSTRS(54110, "Grenade Launcher"));
+			game::self ().set (&qfields::netname, qstr::grenade_launcher);
 			// else if (self.items & ad_IT_SUPER_NAILGUN) self.netname = "Super Nailgun";
 		}
 		else if ((float)((int)E(G->self)->items & (int)G->FL_CLIENT_) != 0.0f)
 		{
-			game::self ().set (&qfields::netname, QSTRS(54106, "Super Nailgun"));
+			game::self ().set (&qfields::netname, qstr::super_nailgun);
 			// else if (self.items & ad_IT_NAILGUN) self.netname = "Nailgun";
 		}
 		else if ((float)((int)E(G->self)->items & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
-			game::self ().set (&qfields::netname, QSTRS(54102, "Nailgun"));
+			game::self ().set (&qfields::netname, qstr::nailgun);
 			// else if (self.items & ad_IT_SUPER_SHOTGUN && self.ad_moditems & ad_IT_UPGRADE_SSG)
 		}
 		else
@@ -5768,17 +5933,17 @@ void ad_BackpackTouch ()
 			if (t0 && t1)
 			{
 				// self.netname = "Widow Maker Shotgun";
-				game::self ().set (&qfields::netname, QSTRS(68193, "Widow Maker Shotgun"));
+				game::self ().set (&qfields::netname, qstr::widow_maker_shotgun);
 				// else if (self.items & ad_IT_SUPER_SHOTGUN) self.netname = "Double-barrelled Shotgun";
 			}
 			else if ((float)((int)E(G->self)->items & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
-				game::self ().set (&qfields::netname, QSTRS(54098, "Double-barrelled Shotgun"));
+				game::self ().set (&qfields::netname, qstr::double_barrelled_shotgun);
 				// else if (self.items & ad_IT_SHOTGUN) self.netname = "Shotgun";
 			}
 			else if ((float)((int)E(G->self)->items & (int)G->TRUE_) != 0.0f)
 			{
-				game::self ().set (&qfields::netname, QSTRS(54095, "Shotgun"));
+				game::self ().set (&qfields::netname, qstr::shotgun);
 				// else if (self.items & ad_IT_AXE && self.ad_moditems & ad_IT_UPGRADE_AXE)
 			}
 			else
@@ -5792,17 +5957,17 @@ void ad_BackpackTouch ()
 				if (t0 && t1)
 				{
 					// self.netname = "Shadow Axe";
-					game::self ().set (&qfields::netname, QSTRS(68115, "Shadow Axe"));
+					game::self ().set (&qfields::netname, qstr::shadow_axe);
 					// else if (self.items & ad_IT_AXE) self.netname = "Axe";
 				}
 				else if ((float)((int)E(G->self)->items & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 				{
-					game::self ().set (&qfields::netname, QSTRS(54088, "Axe"));
+					game::self ().set (&qfields::netname, qstr::axe);
 					// else self.netname = "";
 				}
 				else
 				{
-					game::self ().set (&qfields::netname, QSTRS(53425, ""));
+					game::self ().set (&qfields::netname, qstr::empty);
 					// if ((other.items & self.items) == 0 && self.netname != "") {
 				}
 			}
@@ -5811,7 +5976,7 @@ void ad_BackpackTouch ()
 		t0 = (float)((int)E(G->other)->items & (int)t1) == 0.0f;
 		if (QI(t0))
 		{
-			t1 = QCPP_SNE(E(G->self)->netname, QSTR(53425, ""));
+			t1 = QCPP_SNE(E(G->self)->netname, qstr::empty);
 		}
 		if (t0 && t1)
 		{
@@ -5822,7 +5987,7 @@ void ad_BackpackTouch ()
 			t0 = (float)((int)E(G->other)->ad_moditems | (int)E(G->self)->ad_moditems);
 			G->other.set (&qfields::ad_moditems, t0);
 			// ad_acount = ad_BackpackText(other, "the", self.netname, ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68194, "the"), Str (QI(E(G->self)->netname.bits ())), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::the, Str (QI(E(G->self)->netname.bits ())), ad_acount);
 		}
 		// if (self.count > 0) {
 	}
@@ -5875,7 +6040,7 @@ void ad_BackpackTouch ()
 		// ad_s = ftos(self.ammo_shells);
 		ad_s = bi::ftos (E(G->self)->ammo_shells).id ();
 		// ad_acount = ad_BackpackText(other, ad_s, " shells", ad_acount);
-		ad_acount = qc::ad_BackpackText(G->other, Str (ad_s), QSTRS(54022, " shells"), ad_acount);
+		ad_acount = qc::ad_BackpackText(G->other, Str (ad_s), qstr::shells, ad_acount);
 	}
 	// if (self.ammo_nails > 0) {
 	if (E(G->self)->ammo_nails > 0.0f)
@@ -5888,7 +6053,7 @@ void ad_BackpackTouch ()
 		// ad_s = ftos(self.ammo_nails);
 		ad_s = bi::ftos (E(G->self)->ammo_nails).id ();
 		// ad_acount = ad_BackpackText(other, ad_s, " nails", ad_acount);
-		ad_acount = qc::ad_BackpackText(G->other, Str (ad_s), QSTRS(54023, " nails"), ad_acount);
+		ad_acount = qc::ad_BackpackText(G->other, Str (ad_s), qstr::nails, ad_acount);
 	}
 	// if (self.ammo_rockets > 0) {
 	if (E(G->self)->ammo_rockets > 0.0f)
@@ -5901,7 +6066,7 @@ void ad_BackpackTouch ()
 		// ad_s = ftos(self.ammo_rockets);
 		ad_s = bi::ftos (E(G->self)->ammo_rockets).id ();
 		// ad_acount = ad_BackpackText(other, ad_s, " rockets", ad_acount);
-		ad_acount = qc::ad_BackpackText(G->other, Str (ad_s), QSTRS(54024, " rockets"), ad_acount);
+		ad_acount = qc::ad_BackpackText(G->other, Str (ad_s), qstr::rockets, ad_acount);
 	}
 	// if (self.ammo_cells > 0) {
 	if (E(G->self)->ammo_cells > 0.0f)
@@ -5914,7 +6079,7 @@ void ad_BackpackTouch ()
 		// ad_s = ftos(self.ammo_cells);
 		ad_s = bi::ftos (E(G->self)->ammo_cells).id ();
 		// ad_acount = ad_BackpackText(other, ad_s, " cells", ad_acount);
-		ad_acount = qc::ad_BackpackText(G->other, Str (ad_s), QSTRS(54025, " cells"), ad_acount);
+		ad_acount = qc::ad_BackpackText(G->other, Str (ad_s), qstr::cells, ad_acount);
 	}
 	// if (self.armorvalue > 0 && deathmatch == 0) {
 	t1 = G->deathmatch == 0.0f;
@@ -5943,7 +6108,7 @@ void ad_BackpackTouch ()
 				t0 = E(G->other)->items + (float)((int)E(G->self)->items & (int)G->ad_IT_ALLARMOR);
 				G->other.set (&qfields::items, t0);
 				// ad_acount = ad_BackpackText(other, "armor upgraded", "", ad_acount);
-				ad_acount = qc::ad_BackpackText(G->other, QSTRS(68195, "armor upgraded"), QSTRS(53425, ""), ad_acount);
+				ad_acount = qc::ad_BackpackText(G->other, qstr::armor_upgraded, qstr::empty, ad_acount);
 			}
 			// else {
 			// other.armorvalue = other.armorvalue + self.armorvalue;
@@ -6001,7 +6166,7 @@ void ad_BackpackTouch ()
 				// ad_s = ftos(self.armorvalue);
 				ad_s = bi::ftos (E(G->self)->armorvalue).id ();
 				// ad_acount = ad_BackpackText(other, ad_s, " armor shards", ad_acount);
-				ad_acount = qc::ad_BackpackText(G->other, Str (ad_s), QSTRS(68196, " armor shards"), ad_acount);
+				ad_acount = qc::ad_BackpackText(G->other, Str (ad_s), qstr::armor_shards, ad_acount);
 			}
 			// if (coop > 0) {
 		}
@@ -6014,7 +6179,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_IT_KEY1;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
 			// ad_acount = ad_BackpackText(other, "Silver Key", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68197, "Silver Key"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::silver_key_2, qstr::empty, ad_acount);
 		}
 		// if (self.items & ad_IT_KEY2) {
 		if ((float)((int)E(G->self)->items & (int)G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f)
@@ -6022,7 +6187,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_IT_KEY2;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)G->QVR_VRBITS0_MAINHAND_BUSY_));
 			// ad_acount = ad_BackpackText(other, "Gold Key", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68198, "Gold Key"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::gold_key_2, qstr::empty, ad_acount);
 		}
 		// if (self.ad_moditems & ad_IT_CKEY1) {
 		if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
@@ -6032,7 +6197,7 @@ void ad_BackpackTouch ()
 			// other.ad_ckeyname1 = self.ad_ckeyname1;
 			G->other.set (&qfields::ad_ckeyname1, E(G->self)->ad_ckeyname1);
 			// ad_acount = ad_BackpackText(other, self.ad_ckeyname1, "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, Str (QI(E(G->self)->ad_ckeyname1.bits ())), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, Str (QI(E(G->self)->ad_ckeyname1.bits ())), qstr::empty, ad_acount);
 		}
 		// if (self.ad_moditems & ad_IT_CKEY2) {
 		if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_HANDSTRACKED_) != 0.0f)
@@ -6042,7 +6207,7 @@ void ad_BackpackTouch ()
 			// other.ad_ckeyname2 = self.ad_ckeyname2;
 			G->other.set (&qfields::ad_ckeyname2, E(G->self)->ad_ckeyname2);
 			// ad_acount = ad_BackpackText(other, self.ad_ckeyname2, "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, Str (QI(E(G->self)->ad_ckeyname2.bits ())), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, Str (QI(E(G->self)->ad_ckeyname2.bits ())), qstr::empty, ad_acount);
 		}
 		// if (self.ad_moditems & ad_IT_CKEY3) {
 		if ((float)((int)E(G->self)->ad_moditems & (int)G->FL_FORCEGRABBABLE_) != 0.0f)
@@ -6052,7 +6217,7 @@ void ad_BackpackTouch ()
 			// other.ad_ckeyname3 = self.ad_ckeyname3;
 			G->other.set (&qfields::ad_ckeyname3, E(G->self)->ad_ckeyname3);
 			// ad_acount = ad_BackpackText(other, self.ad_ckeyname3, "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, Str (QI(E(G->self)->ad_ckeyname3.bits ())), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, Str (QI(E(G->self)->ad_ckeyname3.bits ())), qstr::empty, ad_acount);
 		}
 		// if (self.ad_moditems & ad_IT_CKEY4) {
 		if ((float)((int)E(G->self)->ad_moditems & (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_) != 0.0f)
@@ -6062,7 +6227,7 @@ void ad_BackpackTouch ()
 			// other.ad_ckeyname4 = self.ad_ckeyname4;
 			G->other.set (&qfields::ad_ckeyname4, E(G->self)->ad_ckeyname4);
 			// ad_acount = ad_BackpackText(other, self.ad_ckeyname4, "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, Str (QI(E(G->self)->ad_ckeyname4.bits ())), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, Str (QI(E(G->self)->ad_ckeyname4.bits ())), qstr::empty, ad_acount);
 		}
 		// if (coop > 0) {
 	}
@@ -6074,7 +6239,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_IT_INVISIBILITY;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
 			// ad_acount = ad_BackpackText(other, "InvRing", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68199, "InvRing"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::invring, qstr::empty, ad_acount);
 			// other.ad_invisible_finished = self.ad_invisible_finished;
 			G->other.set (&qfields::ad_invisible_finished, E(G->self)->ad_invisible_finished);
 			// other.ad_invisible_time = self.ad_invisible_time;
@@ -6088,7 +6253,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_IT_SUIT;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
 			// ad_acount = ad_BackpackText(other, "EnvSuit", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68200, "EnvSuit"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::envsuit, qstr::empty, ad_acount);
 			// other.ad_radsuit_finished = self.ad_radsuit_finished;
 			G->other.set (&qfields::ad_radsuit_finished, E(G->self)->ad_radsuit_finished);
 			// other.ad_rad_time = self.ad_rad_time;
@@ -6100,7 +6265,7 @@ void ad_BackpackTouch ()
 			// other.items = other.items | ad_IT_QUAD;
 			G->other.set (&qfields::items, (float)((int)E(G->other)->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
 			// ad_acount = ad_BackpackText(other, "QuadDam", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68201, "QuadDam"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::quaddam, qstr::empty, ad_acount);
 			// other.super_damage_finished = self.super_damage_finished;
 			G->other.set (&qfields::super_damage_finished, E(G->self)->super_damage_finished);
 			// other.super_time = self.super_time;
@@ -6114,7 +6279,7 @@ void ad_BackpackTouch ()
 			// other.ad_moditems = other.ad_moditems | ad_IT_ARTSHARP;
 			G->other.set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
 			// ad_acount = ad_BackpackText(other, "ShpShoot", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68202, "ShpShoot"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::shpshoot, qstr::empty, ad_acount);
 			// other.ad_sharpshoot_finished = self.ad_sharpshoot_finished;
 			G->other.set (&qfields::ad_sharpshoot_finished, E(G->self)->ad_sharpshoot_finished);
 			// other.ad_sharpshoot_time = self.ad_sharpshoot_time;
@@ -6128,7 +6293,7 @@ void ad_BackpackTouch ()
 			// other.ad_moditems = other.ad_moditems | ad_IT_ARTPIERCE;
 			G->other.set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
 			// ad_acount = ad_BackpackText(other, "Piercer", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68203, "Piercer"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::piercer, qstr::empty, ad_acount);
 			// other.ad_nailpiercer_finished = self.ad_nailpiercer_finished;
 			G->other.set (&qfields::ad_nailpiercer_finished, E(G->self)->ad_nailpiercer_finished);
 			// other.ad_nailpiercer_time = self.ad_nailpiercer_time;
@@ -6142,7 +6307,7 @@ void ad_BackpackTouch ()
 			// other.ad_moditems = other.ad_moditems | ad_IT_ARTAIRTANK;
 			G->other.set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_BUSY_));
 			// ad_acount = ad_BackpackText(other, "AirTank", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68204, "AirTank"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::airtank, qstr::empty, ad_acount);
 			// other.ad_airtank_finished = self.ad_airtank_finished;
 			G->other.set (&qfields::ad_airtank_finished, E(G->self)->ad_airtank_finished);
 			// other.ad_airtank_time = self.ad_airtank_time;
@@ -6156,7 +6321,7 @@ void ad_BackpackTouch ()
 			// other.ad_moditems = other.ad_moditems | ad_IT_ARTJUMPBOOTS;
 			G->other.set (&qfields::ad_moditems, (float)((int)E(G->other)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
 			// ad_acount = ad_BackpackText(other, "JumpBoots", "", ad_acount);
-			ad_acount = qc::ad_BackpackText(G->other, QSTRS(68205, "JumpBoots"), QSTRS(53425, ""), ad_acount);
+			ad_acount = qc::ad_BackpackText(G->other, qstr::jumpboots, qstr::empty, ad_acount);
 			// other.ad_jumpboots_finished = self.ad_jumpboots_finished;
 			G->other.set (&qfields::ad_jumpboots_finished, E(G->self)->ad_jumpboots_finished);
 			// other.ad_jumpboots_time = self.ad_jumpboots_time;
@@ -6168,7 +6333,7 @@ void ad_BackpackTouch ()
 		}
 		// sprint (other, " from a backpack\n");
 	}
-	qc::sprint(G->other, QSTRS(68206, " from a backpack\n"));
+	qc::sprint(G->other, qstr::from_a_backpack_nl);
 	// if (self.noise != ad_SOUND_EMPTY)
 	if (QI(QCPP_SNE(E(G->self)->noise, G->ad_SOUND_EMPTY)))
 	{
@@ -6176,7 +6341,7 @@ void ad_BackpackTouch ()
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	}
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// ad_bound_other_ammo (other);
 	qc::ad_bound_other_ammo(G->other);
 	// if (deathmatch) other.weapon = ad_W_BestWeapon(other);
@@ -6236,7 +6401,7 @@ void ad_DropBackpack ()
 	// ad_item.ad_classgroup = ad_CG_AMMOITEM;
 	Ent (ad_item).set (&qfields::ad_classgroup, G->MAX_CHARMER_DISTANCE_);
 	// ad_item.classname = "item_backpack";
-	Ent (ad_item).set (&qfields::classname, QSTRS(68207, "item_backpack"));
+	Ent (ad_item).set (&qfields::classname, qstr::item_backpack);
 	// ad_item.origin = self.origin - '0 0 20';
 	Ent (ad_item).set (&qfields::origin, self->origin - glm::vec3(0.0f, 0.0f, 20.0f));
 	// ad_item.noise = ad_AMMO_PICKUP;
@@ -6511,7 +6676,7 @@ void ad_item_backpack_setup ()
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.netname = "";
-	self.set (&qfields::netname, QSTRS(53425, ""));
+	self.set (&qfields::netname, qstr::empty);
 	// self.origin = self.origin + '0 0 12';
 	self.set (&qfields::origin, self->origin + glm::vec3(0.0f, 0.0f, 12.0f));
 	// self.frame = self.weapon = self.items = 0;
@@ -6646,7 +6811,7 @@ void ad_item_backpack_setup ()
 	if (QF(t0) && t1)
 	{
 		// dprint("\b[BACKPACK]\b is empty, removing\n");
-		bi::dprint (QSTRS(68208, ".......... is empty, removing\n"));
+		bi::dprint (qstr::is_empty_removing_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -6670,9 +6835,9 @@ void ad_item_backpack (Ent self)
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = "items/backpack_ammo.wav";
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
-		self.set (&qfields::noise, QSTRS(68209, "items/backpack_ammo.wav"));
+		self.set (&qfields::noise, qstr::items_backpack_ammo_wav);
 	}
 	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);
@@ -6744,9 +6909,9 @@ void ad_item_backpack_armour (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_backpack_armour);
 	// if (self.noise == "") self.noise = "items/backpack_armour.wav";
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
-		self.set (&qfields::noise, QSTRS(68213, "items/backpack_armour.wav"));
+		self.set (&qfields::noise, qstr::items_backpack_armour_wav);
 	}
 	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);
@@ -6842,7 +7007,7 @@ void ad_DropHealthpack (Ent self)
 	// ad_item.ad_classgroup = ad_CG_HEALTH;
 	Ent (ad_item).set (&qfields::ad_classgroup, G->VR_SHOVE_MINSPEED_);
 	// ad_item.classname = "item_health";
-	Ent (ad_item).set (&qfields::classname, QSTRS(54263, "item_health"));
+	Ent (ad_item).set (&qfields::classname, qstr::item_health);
 	// ad_item.origin = self.origin - '0 0 20';
 	Ent (ad_item).set (&qfields::origin, self->origin - glm::vec3(0.0f, 0.0f, 20.0f));
 	// ad_item.ad_skin_override = ad_FALSE;
@@ -6863,12 +7028,12 @@ void ad_DropHealthpack (Ent self)
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
 			// ad_item.mdl = "progs/health_25.mdl";
-			Ent (ad_item).set (&qfields::mdl, QSTRS(66918, "progs/health_25.mdl"));
+			Ent (ad_item).set (&qfields::mdl, qstr::progs_health_25_mdl);
 			// else ad_item.mdl = "progs/health_25b.mdl";
 		}
 		else
 		{
-			Ent (ad_item).set (&qfields::mdl, QSTRS(66919, "progs/health_25b.mdl"));
+			Ent (ad_item).set (&qfields::mdl, qstr::progs_health_25b_mdl);
 			// else {
 			// ad_item.ad_classtype = ad_CT_HEALROT;
 		}
@@ -6887,12 +7052,12 @@ void ad_DropHealthpack (Ent self)
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
 			// ad_item.mdl = "progs/health_15.mdl";
-			Ent (ad_item).set (&qfields::mdl, QSTRS(66916, "progs/health_15.mdl"));
+			Ent (ad_item).set (&qfields::mdl, qstr::progs_health_15_mdl);
 			// else ad_item.mdl = "progs/health_15b.mdl";
 		}
 		else
 		{
-			Ent (ad_item).set (&qfields::mdl, QSTRS(66917, "progs/health_15b.mdl"));
+			Ent (ad_item).set (&qfields::mdl, qstr::progs_health_15b_mdl);
 			// ad_item.velocity_z = 300;
 		}
 	}

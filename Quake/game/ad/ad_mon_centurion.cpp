@@ -134,6 +134,24 @@ constexpr int ad_cent_fdie11 = 13201;
 constexpr int ad_cent_die = 13202;
 constexpr int ad_monster_centurion = 13203;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm enforcer_cent_hover_wav {68882}; // "enforcer/cent_hover.wav"
+constexpr game::StrImm enforcer_death1_wav {55588}; // "enforcer/death1.wav"
+constexpr game::StrImm enforcer_elim_pg_load_wav {68759}; // "enforcer/elim_pg_load.wav"
+constexpr game::StrImm enforcer_idle1_wav {55591}; // "enforcer/idle1.wav"
+constexpr game::StrImm enforcer_pain1_wav {55592}; // "enforcer/pain1.wav"
+constexpr game::StrImm enforcer_pain2_wav {55593}; // "enforcer/pain2.wav"
+constexpr game::StrImm enforcer_sight1_wav {53647}; // "enforcer/sight1.wav"
+constexpr game::StrImm enforcer_sight2_wav {53648}; // "enforcer/sight2.wav"
+constexpr game::StrImm enforcer_sight3_wav {53649}; // "enforcer/sight3.wav"
+constexpr game::StrImm enforcer_sight4_wav {53650}; // "enforcer/sight4.wav"
+constexpr game::StrImm progs_h_centurion_mdl {68884}; // "progs/h_centurion.mdl"
+constexpr game::StrImm progs_mon_centurion_mdl {68883}; // "progs/mon_centurion.mdl"
+constexpr game::StrImm was_vaporized_by_a_centurion_nl {68888}; // " was vaporized by a Centurion\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -158,7 +176,7 @@ void ad_centurionhover (Ent self)
 		t0 = t0 + t1;
 		self.set (&qfields::waitmin, t0);
 		// sound(self, ad_CHAN_ITEM, "enforcer/cent_hover.wav", 1, ad_ATTN_IDLE);
-		qc::sound(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(68882, "enforcer/cent_hover.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::enforcer_cent_hover_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -464,7 +482,7 @@ void ad_cent_atk1 (Ent self)
 	// void() ad_cent_atk1 =[ $attack1, ad_cent_atk2 ] {
 	QCPP_STATE(8.0f, G->ad_cent_atk2);
 	// sound (self, ad_CHAN_WEAPON, "enforcer/elim_pg_load.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, QSTRS(68759, "enforcer/elim_pg_load.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::enforcer_elim_pg_load_wav, 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_centurion.qc:102
@@ -1005,7 +1023,7 @@ void ad_cent_crash (Ent self)
 			v0 = v0 + qc::ad_vecrand(0.0f, 32.0f, G->TRUE_);
 			self.set (&qfields::oldorigin, v0);
 			// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.oldorigin, "");
-			qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, self->oldorigin, QSTRS(53425, ""));
+			qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, self->oldorigin, qstr::empty);
 			// if (self.flags & ad_FL_ONGROUND) {
 		}
 		if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
@@ -1303,7 +1321,7 @@ void ad_cent_die ()
 		// self.state = ad_TRUE;
 		game::self ().set (&qfields::state, G->TRUE_);
 		// sound (self, ad_CHAN_VOICE, "enforcer/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::enforcer_death1_wav, 1.0f, G->TRUE_);
 		// self.velocity_x = -200 + 400*random();
 		t0 = 400.0f * qbi::random();
 		QSETF(G->self, fld::velocity_x, 551572, -200.0f + t0);
@@ -1345,9 +1363,9 @@ void ad_monster_centurion ()
 		return;
 	}
 	// self.mdl = "progs/mon_centurion.mdl";
-	self.set (&qfields::mdl, QSTRS(68883, "progs/mon_centurion.mdl"));
+	self.set (&qfields::mdl, qstr::progs_mon_centurion_mdl);
 	// self.ad_headmdl = "progs/h_centurion.mdl";
-	self.set (&qfields::ad_headmdl, QSTRS(68884, "progs/h_centurion.mdl"));
+	self.set (&qfields::ad_headmdl, qstr::progs_h_centurion_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
@@ -1355,37 +1373,37 @@ void ad_monster_centurion ()
 	// precache_model (ad_MODEL_PROJ_PLASMA);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
 	// precache_sound ("enforcer/death1.wav");
-	bi::precache_sound (QSTRS(55588, "enforcer/death1.wav"));
+	bi::precache_sound (qstr::enforcer_death1_wav);
 	// self.ad_pain_sound = "enforcer/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTRS(55592, "enforcer/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, qstr::enforcer_pain1_wav);
 	// self.ad_pain_sound2 = "enforcer/pain2.wav";
-	self.set (&qfields::ad_pain_sound2, QSTRS(55593, "enforcer/pain2.wav"));
+	self.set (&qfields::ad_pain_sound2, qstr::enforcer_pain2_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
 	bi::precache_sound (self->ad_pain_sound2);
 	// self.ad_idle_sound = "enforcer/idle1.wav";
-	self.set (&qfields::ad_idle_sound, QSTRS(55591, "enforcer/idle1.wav"));
+	self.set (&qfields::ad_idle_sound, qstr::enforcer_idle1_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_sight_sound = "enforcer/sight1.wav";
-	self.set (&qfields::ad_sight_sound, QSTRS(53647, "enforcer/sight1.wav"));
+	self.set (&qfields::ad_sight_sound, qstr::enforcer_sight1_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound ("enforcer/sight2.wav");
-	bi::precache_sound (QSTRS(53648, "enforcer/sight2.wav"));
+	bi::precache_sound (qstr::enforcer_sight2_wav);
 	// precache_sound ("enforcer/sight3.wav");
-	bi::precache_sound (QSTRS(53649, "enforcer/sight3.wav"));
+	bi::precache_sound (qstr::enforcer_sight3_wav);
 	// precache_sound ("enforcer/sight4.wav");
-	bi::precache_sound (QSTRS(53650, "enforcer/sight4.wav"));
+	bi::precache_sound (qstr::enforcer_sight4_wav);
 	// precache_sound ("enforcer/elim_pg_load.wav");
-	bi::precache_sound (QSTRS(68759, "enforcer/elim_pg_load.wav"));
+	bi::precache_sound (qstr::enforcer_elim_pg_load_wav);
 	// precache_sound (ad_SOUND_PLASMA_FIRE);
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
 	// precache_sound (ad_SOUND_PLASMA_HIT);
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
 	// precache_sound ("enforcer/cent_hover.wav");
-	bi::precache_sound (QSTRS(68882, "enforcer/cent_hover.wav"));
+	bi::precache_sound (qstr::enforcer_cent_hover_wav);
 	// precache_sound (ad_GIB_SOUND_WOOD);
 	bi::precache_sound (Str (G->ad_GIB_SOUND_WOOD));
 	// if (self.ad_poisonous) {
@@ -1447,7 +1465,7 @@ void ad_monster_centurion ()
 	// self.ad_attack_offset = '28 8.5 24';
 	self.set (&qfields::ad_attack_offset, glm::vec3(28.0f, 8.5f, 24.0f));
 	// self.ad_deathstring = " was vaporized by a Centurion\n";
-	self.set (&qfields::ad_deathstring, QSTRS(68888, " was vaporized by a Centurion\n"));
+	self.set (&qfields::ad_deathstring, qstr::was_vaporized_by_a_centurion_nl);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);

@@ -33,6 +33,139 @@ constexpr int PrintBSPWaypoint = 9628;
 constexpr int BSPDumpWaypoints = 9629;
 constexpr int SaveWaypoint = 9637;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ai_flag_management_nl_1_door {64164}; // "|-- AI Flag Management --|\n(1) ** Door Flag        \n"
+constexpr game::StrImm ai_flag_management_nl_1_door_2 {64165}; // "|-- AI Flag Management --|\n(1) -- Door Flag        \n"
+constexpr game::StrImm ai_flags_pg_2_nl_1 {64178}; // "|-- AI Flags pg. 2--|\n(1) ** Difficult        \n"
+constexpr game::StrImm ai_flags_pg_2_nl_1_2 {64179}; // "|-- AI Flags pg. 2--|\n(1) -- Difficult        \n"
+constexpr game::StrImm bot_management_nl_1_add_a {64192}; // "|-- Bot Management --|\n(1) Add a Test Bot       \n(2) Or..."
+constexpr game::StrImm bsp_entities_dump_maps {64246}; // "/* BSP entities Dump - maps/"
+constexpr game::StrImm cmdline_nl {64212}; // "cmdline\n"
+constexpr game::StrImm comma_space {54021}; // ", "
+constexpr game::StrImm comma_space_quote {64231}; // ", '"
+constexpr game::StrImm create_link_x2_nl_nl_select {64203}; // "|-- Create Link X2 --|\n\nSelect another way and push 1\n..."
+constexpr game::StrImm delete_all_ways_nl_nl_are {64205}; // "|-- Delete ALL Ways --|\n\nAre you sure? Push 1 to go\nth..."
+constexpr game::StrImm delete_link_nl_nl_select_another {64202}; // "|-- Delete Link --|\n\nSelect another way and push 1\nor ..."
+constexpr game::StrImm delete_link_x2_nl_nl_select {64204}; // "|-- Delete Link X2 --|\n\nSelect another way and push 1\n..."
+constexpr game::StrImm delete_waypoint_nl_nl_are_you {64207}; // "|-- Delete Waypoint --|\n\nAre you sure? Push 1 to go\nth..."
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm end_dump_nl {64238}; // "// End dump\n"
+constexpr game::StrImm ent_nl_for_instructions_please_read {64247}; // ".ent\nFor instructions please read the\nreadme.html that ..."
+constexpr game::StrImm error_check_complete_nl {64151}; // "Error check complete\n"
+constexpr game::StrImm error_failed_to_save_file_nl {64250}; // "Error: failed to save file\n"
+constexpr game::StrImm exec {64249}; // "exec "
+constexpr game::StrImm exec_maps {64004}; // "exec maps/"
+constexpr game::StrImm has_no_outbound_links_nl {64149}; // " has no outbound links\n"
+constexpr game::StrImm link_management_nl_1_unlink_waypoint {64163}; // "|-- Link Management --|\n(1) Unlink Waypoint      \n(2) C..."
+constexpr game::StrImm link_ways_nl_nl_select_another {64200}; // "|-- Link Ways --|\n\nSelect another way and push 1\nor pr..."
+constexpr game::StrImm links_to_itself_nl {64150}; // " links to itself (.?)\n"
+constexpr game::StrImm main_menu_nl_1_waypoint_management {64154}; // "|-- Main Menu --|\n(1) >>Waypoint Management\n(2) >>Link ..."
+constexpr game::StrImm make_sure_the_following_line_contains {64211}; // "MAKE SURE THE FOLLOWING LINE CONTAINS -CONDEBUG BEFORE PR..."
+constexpr game::StrImm make_way {64230}; // "    make_way("
+constexpr game::StrImm maps {64227}; // " - maps/"
+constexpr game::StrImm maps_2 {64248}; // "maps/"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n2_precision_nl {64166}; // "(2) ** Precision        \n"
+constexpr game::StrImm n2_precision_nl_2 {64167}; // "(2) -- Precision        \n"
+constexpr game::StrImm n2_wait_for_plat_nl {64180}; // "(2) ** Wait for plat    \n"
+constexpr game::StrImm n2_wait_for_plat_nl_2 {64181}; // "(2) -- Wait for plat    \n"
+constexpr game::StrImm n3_ride_train_nl {64182}; // "(3) ** Ride train       \n"
+constexpr game::StrImm n3_ride_train_nl_2 {64183}; // "(3) -- Ride train       \n"
+constexpr game::StrImm n3_surface_for_air_nl {64168}; // "(3) ** Surface for air  \n"
+constexpr game::StrImm n3_surface_for_air_nl_2 {64169}; // "(3) -- Surface for air  \n"
+constexpr game::StrImm n4_blind_mode_nl {64170}; // "(4) ** Blind mode       \n"
+constexpr game::StrImm n4_blind_mode_nl_2 {64171}; // "(4) -- Blind mode       \n"
+constexpr game::StrImm n4_door_flag_no_open_nl {64184}; // "(4) ** Door flag no open\n"
+constexpr game::StrImm n4_door_flag_no_open_nl_2 {64185}; // "(4) -- Door flag no open\n"
+constexpr game::StrImm n5_ambush_nl {64186}; // "(5) ** Ambush           \n"
+constexpr game::StrImm n5_ambush_nl_2 {64187}; // "(5) -- Ambush           \n"
+constexpr game::StrImm n5_dynamic_mode_nl_6_dynamic {64194}; // "(5) ** Dynamic Mode     \n(6) ** Dynamic Link     \n"
+constexpr game::StrImm n5_dynamic_mode_nl_6_dynamic_2 {64195}; // "(5) -- Dynamic Mode     \n(6) ** Dynamic Link     \n"
+constexpr game::StrImm n5_dynamic_mode_nl_6_dynamic_3 {64196}; // "(5) -- Dynamic Mode     \n(6) -- Dynamic Link     \n"
+constexpr game::StrImm n5_jump_nl {64172}; // "(5) ** Jump             \n"
+constexpr game::StrImm n5_jump_nl_2 {64173}; // "(5) -- Jump             \n"
+constexpr game::StrImm n6_directional_nl {64174}; // "(6) ** Directional      \n"
+constexpr game::StrImm n6_directional_nl_2 {64175}; // "(6) -- Directional      \n"
+constexpr game::StrImm n6_noclip_nl {64155}; // "(6) ** Noclip           \n"
+constexpr game::StrImm n6_noclip_nl_2 {64156}; // "(6) -- Noclip           \n"
+constexpr game::StrImm n6_snipe_nl {64188}; // "(6) ** Snipe            \n"
+constexpr game::StrImm n6_snipe_nl_2 {64189}; // "(6) -- Snipe            \n"
+constexpr game::StrImm n7_godmode_nl {64157}; // "(7) ** Godmode          \n"
+constexpr game::StrImm n7_godmode_nl_2 {64158}; // "(7) -- Godmode          \n"
+constexpr game::StrImm n7_super_jump_nl_nl_9 {64176}; // "(7) ** Super Jump       \n\n(9) >>AI Flags page 2    \n....."
+constexpr game::StrImm n7_super_jump_nl_nl_9_2 {64177}; // "(7) -- Super Jump       \n\n(9) >>AI Flags page 2    \n....."
+constexpr game::StrImm n7_trace_test_nl_nl_9 {64190}; // "(7) ** Trace Test       \n\n(9) >>AI Flag Management \n....."
+constexpr game::StrImm n7_trace_test_nl_nl_9_2 {64191}; // "(7) -- Trace Test       \n\n(9) >>AI Flag Management \n....."
+constexpr game::StrImm n7_way_output_nl_8_qc {64197}; // "(7) ** WAY output       \n(8) -- QC output        \n(9) -..."
+constexpr game::StrImm n7_way_output_nl_8_qc_2 {64198}; // "(7) -- WAY output       \n(8) ** QC output        \n(9) -..."
+constexpr game::StrImm n7_way_output_nl_8_qc_3 {64199}; // "(7) -- WAY output       \n(8) -- QC output        \n(9) *..."
+constexpr game::StrImm n8_hold_select_nl {64159}; // "(8) ** Hold Select      \n"
+constexpr game::StrImm n8_hold_select_nl_2 {64160}; // "(8) -- Hold Select      \n"
+constexpr game::StrImm n9_teleport_to_way_nl_close {64161}; // "(9) Teleport to Way #    \n... Close Menu           \n"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm nl_2 {64233}; // ");\n"
+constexpr game::StrImm nl_ai_flag_value {64138}; // "\nAI Flag value: "
+constexpr game::StrImm nl_b_aiflags {64244}; // "\"\n\"b_aiflags\" \""
+constexpr game::StrImm nl_b_frags {64243}; // "\"\n\"b_frags\" \""
+constexpr game::StrImm nl_b_pants {64240}; // "\"\n\"b_pants\" \""
+constexpr game::StrImm nl_b_shirt {64242}; // "\"\n\"b_shirt\" \""
+constexpr game::StrImm nl_b_skill {64241}; // "\"\n\"b_skill\" \""
+constexpr game::StrImm nl_break_here_nl {64214}; // "\n// **** break here ****\n"
+constexpr game::StrImm nl_classname_waypoint_nl_origin {64239}; // "{\n\"classname\" \"waypoint\"\n\"origin\" \""
+constexpr game::StrImm nl_end_dump_nl {64229}; // "};\n// End dump\n"
+constexpr game::StrImm nl_link1_to {64140}; // "\nLink1 to:"
+constexpr game::StrImm nl_link2_to {64142}; // "\nLink2 to:"
+constexpr game::StrImm nl_link3_to {64144}; // "\nLink3 to:"
+constexpr game::StrImm nl_link4_to {64146}; // "\nLink4 to:"
+constexpr game::StrImm nl_nl {55727}; // "\n\n"
+constexpr game::StrImm nl_nl_2 {64237}; // " =\n{\n"
+constexpr game::StrImm nl_nl_3 {64245}; // "\"\n}\n"
+constexpr game::StrImm nl_telelink1_to {64139}; // "\nTelelink1 to:"
+constexpr game::StrImm nl_telelink2_to {64141}; // "\nTelelink2 to:"
+constexpr game::StrImm nl_telelink3_to {64143}; // "\nTelelink3 to:"
+constexpr game::StrImm nl_telelink4_to {64145}; // "\nTelelink4 to:"
+constexpr game::StrImm nl_waypoint_info_for_waypoint {64137}; // "\nwaypoint info for waypoint #"
+constexpr game::StrImm no_waypoint_with_that_number_nl {64210}; // "No waypoint with that number\n"
+constexpr game::StrImm progs_s_bubble_spr {56742}; // "progs/s_bubble.spr"
+constexpr game::StrImm progs_s_light_spr {56718}; // "progs/s_light.spr"
+constexpr game::StrImm qc_nl_for_instructions_please_read {64235}; // ".qc\nFor instructions please read the\nreadme.html that c..."
+constexpr game::StrImm qc_waypoint_dump_src_frikbot_map {64234}; // "/* QC Waypoint Dump - src/frikbot/map_"
+constexpr game::StrImm quote_comma_space {64232}; // "', "
+constexpr game::StrImm save_waypoints_nl_nl_save_waypoints {64209}; // "|-- Save Waypoints --|\n\nSave Waypoints requires\nFRIK_F..."
+constexpr game::StrImm saved1 {64216}; // "saved1 "
+constexpr game::StrImm saved2 {51100}; // "saved2"
+constexpr game::StrImm saved2_2 {64218}; // "saved2 "
+constexpr game::StrImm saved3 {64219}; // "saved3 "
+constexpr game::StrImm saved4 {64224}; // "saved4 "
+constexpr game::StrImm saved4_3_nl {64251}; // "saved4 3\n"
+constexpr game::StrImm saved4_3_nl_end_waypoint_dump {64215}; // "saved4 3\n// end waypoint dump\n"
+constexpr game::StrImm scratch1 {64220}; // "scratch1 "
+constexpr game::StrImm scratch2 {64221}; // "scratch2 "
+constexpr game::StrImm scratch3 {64222}; // "scratch3 "
+constexpr game::StrImm scratch4 {64223}; // "scratch4 "
+constexpr game::StrImm select_a_waypoint_first_nl {64147}; // "select a waypoint first\n"
+constexpr game::StrImm semi_space {64217}; // "; "
+constexpr game::StrImm slash_slash_space {64226}; // "// "
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm telelink_ways_nl_nl_select_another {64201}; // "|-- Telelink Ways --|\n\nSelect another way and push 1\no..."
+constexpr game::StrImm teleport_to_way_nl_nl_enter {64206}; // "|-- Teleport to Way # --|\n\nEnter way number and press\n..."
+constexpr game::StrImm unable_to_link_1_to_2 {64152}; // "Unable to link 1 to 2\n"
+constexpr game::StrImm unable_to_link_2_to_1 {64153}; // "Unable to link 2 to 1\n"
+constexpr game::StrImm unable_to_link_old_to_new {64136}; // "Unable to link old to new\n"
+constexpr game::StrImm unable_to_link_them_nl {64135}; // "Unable to link them\n"
+constexpr game::StrImm unlink_waypoint_nl_nl_are_you {64208}; // "|-- Unlink Waypoint --|\n\nAre you sure? Push 1 to go\nth..."
+constexpr game::StrImm void_map {64236}; // "void() map_"
+constexpr game::StrImm wa {64213}; // ".wa"
+constexpr game::StrImm wait_nl {64225}; // "; wait\n"
+constexpr game::StrImm way_nl {64005}; // ".way\n"
+constexpr game::StrImm waylist_management_nl_1_delete_all {64193}; // "|-- Waylist Management --|\n(1) Delete ALL Waypoints \n(2..."
+constexpr game::StrImm waypoint {64148}; // "Waypoint #"
+constexpr game::StrImm waypoint_management_nl_1_move_waypoint {64162}; // "|-- Waypoint Management --|\n(1) Move Waypoint        \n(..."
+constexpr game::StrImm waypoints_saved_nl {64252}; // "waypoints saved.\n"
+constexpr game::StrImm ways_by {64228}; // "// Ways by "
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -201,7 +334,7 @@ void bot_menu_display ()
 				if (!QI(t0))
 				{
 					// sprint(self, "Unable to link them\n");
-					qc::sprint(G->self, QSTRS(64135, "Unable to link them\n"));
+					qc::sprint(G->self, qstr::unable_to_link_them_nl);
 				}
 				// else if(self.impulse == 5)
 				break;
@@ -213,7 +346,7 @@ void bot_menu_display ()
 				if (!QI(t0))
 				{
 					// sprint(self, "Unable to link old to new\n");
-					qc::sprint(G->self, QSTRS(64136, "Unable to link old to new\n"));
+					qc::sprint(G->self, qstr::unable_to_link_old_to_new);
 				}
 				// LinkWays(t, self.current_way);
 				qc::LinkWays(Ent (t), Ent (QI(E(G->self)->current_way.bits ())));
@@ -227,7 +360,7 @@ void bot_menu_display ()
 				if (!QI(t0))
 				{
 					// sprint(self, "Unable to link them\n");
-					qc::sprint(G->self, QSTRS(64135, "Unable to link them\n"));
+					qc::sprint(G->self, qstr::unable_to_link_them_nl);
 				}
 				// else if(self.impulse == 7)
 				break;
@@ -236,13 +369,13 @@ void bot_menu_display ()
 				if (E(G->self)->current_way)
 				{
 					// sprint(self, "\nwaypoint info for waypoint #");
-					qc::sprint(G->self, QSTRS(64137, "\nwaypoint info for waypoint #"));
+					qc::sprint(G->self, qstr::nl_waypoint_info_for_waypoint);
 					// h = ftos(self.current_way.count);
 					h = bi::ftos (E(E(G->self)->current_way)->count).id ();
 					// sprint(self, h);
 					qc::sprint(G->self, Str (h));
 					// sprint(self, "\nAI Flag value: ");
-					qc::sprint(G->self, QSTRS(64138, "\nAI Flag value: "));
+					qc::sprint(G->self, qstr::nl_ai_flag_value);
 					// h = ftos(self.current_way.b_aiflags);
 					h = bi::ftos (E(E(G->self)->current_way)->b_aiflags).id ();
 					// sprint(self, h);
@@ -256,13 +389,13 @@ void bot_menu_display ()
 						if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->TRUE_) != 0.0f)
 						{
 							// sprint(self, "\nTelelink1 to:");
-							qc::sprint(G->self, QSTRS(64139, "\nTelelink1 to:"));
+							qc::sprint(G->self, qstr::nl_telelink1_to);
 							// else
 							// sprint(self, "\nLink1 to:");
 						}
 						else
 						{
-							qc::sprint(G->self, QSTRS(64140, "\nLink1 to:"));
+							qc::sprint(G->self, qstr::nl_link1_to);
 							// sprint(self, h);
 						}
 						qc::sprint(G->self, Str (h));
@@ -276,13 +409,13 @@ void bot_menu_display ()
 						if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 						{
 							// sprint(self, "\nTelelink2 to:");
-							qc::sprint(G->self, QSTRS(64141, "\nTelelink2 to:"));
+							qc::sprint(G->self, qstr::nl_telelink2_to);
 							// else
 							// sprint(self, "\nLink2 to:");
 						}
 						else
 						{
-							qc::sprint(G->self, QSTRS(64142, "\nLink2 to:"));
+							qc::sprint(G->self, qstr::nl_link2_to);
 							// sprint(self, h);
 						}
 						qc::sprint(G->self, Str (h));
@@ -296,13 +429,13 @@ void bot_menu_display ()
 						if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 						{
 							// sprint(self, "\nTelelink3 to:");
-							qc::sprint(G->self, QSTRS(64143, "\nTelelink3 to:"));
+							qc::sprint(G->self, qstr::nl_telelink3_to);
 							// else
 							// sprint(self, "\nLink3 to:");
 						}
 						else
 						{
-							qc::sprint(G->self, QSTRS(64144, "\nLink3 to:"));
+							qc::sprint(G->self, qstr::nl_link3_to);
 							// sprint(self, h);
 						}
 						qc::sprint(G->self, Str (h));
@@ -316,19 +449,19 @@ void bot_menu_display ()
 						if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->FL_CLIENT_) != 0.0f)
 						{
 							// sprint(self, "\nTelelink4 to:");
-							qc::sprint(G->self, QSTRS(64145, "\nTelelink4 to:"));
+							qc::sprint(G->self, qstr::nl_telelink4_to);
 							// else
 							// sprint(self, "\nLink4 to:");
 						}
 						else
 						{
-							qc::sprint(G->self, QSTRS(64146, "\nLink4 to:"));
+							qc::sprint(G->self, qstr::nl_link4_to);
 							// sprint(self, h);
 						}
 						qc::sprint(G->self, Str (h));
 					}
 					// sprint(self, "\n\n");
-					qc::sprint(G->self, QSTRS(55727, "\n\n"));
+					qc::sprint(G->self, qstr::nl_nl);
 				}
 				// if(self.impulse == 8)
 				break;
@@ -863,7 +996,7 @@ void bot_menu_display ()
 					}
 					else
 					{
-						qc::sprint(G->self, QSTRS(64147, "select a waypoint first\n"));
+						qc::sprint(G->self, qstr::select_a_waypoint_first_nl);
 						// else if(self.impulse == 6)
 					}
 				}
@@ -946,13 +1079,13 @@ void bot_menu_display ()
 					if (t0 && t1)
 					{
 						// sprint(self, "Waypoint #");
-						qc::sprint(G->self, QSTRS(64148, "Waypoint #"));
+						qc::sprint(G->self, qstr::waypoint);
 						// h = ftos(t.count);
 						h = bi::ftos (E(t)->count).id ();
 						// sprint(self, h);
 						qc::sprint(G->self, Str (h));
 						// sprint(self, " has no outbound links\n");
-						qc::sprint(G->self, QSTRS(64149, " has no outbound links\n"));
+						qc::sprint(G->self, qstr::has_no_outbound_links_nl);
 					}
 					// if((t.target1 == t) || (t.target2 == t) || (t.target3 == t) || (t.target4 == t))
 					t0 = E(t)->target1.ofs () == t;
@@ -973,20 +1106,20 @@ void bot_menu_display ()
 					if (t0 || t1)
 					{
 						// sprint(self, "Waypoint #");
-						qc::sprint(G->self, QSTRS(64148, "Waypoint #"));
+						qc::sprint(G->self, qstr::waypoint);
 						// h = ftos(t.count);
 						h = bi::ftos (E(t)->count).id ();
 						// sprint(self, h);
 						qc::sprint(G->self, Str (h));
 						// sprint(self, " links to itself (.?)\n");
-						qc::sprint(G->self, QSTRS(64150, " links to itself (.?)\n"));
+						qc::sprint(G->self, qstr::links_to_itself_nl);
 					}
 					// t = t._next;
 					t = E(t)->_next.ofs ();
 				}
 				// }
 				// sprint(self, "Error check complete\n");
-				qc::sprint(G->self, QSTRS(64151, "Error check complete\n"));
+				qc::sprint(G->self, qstr::error_check_complete_nl);
 				// else if(self.impulse == 4)
 			}
 			else if (E(G->self)->impulse == 4.0f)
@@ -1079,7 +1212,7 @@ void bot_menu_display ()
 					if (!QI(t0))
 					{
 						// sprint(self, "Unable to link them\n");
-						qc::sprint(G->self, QSTRS(64135, "Unable to link them\n"));
+						qc::sprint(G->self, qstr::unable_to_link_them_nl);
 					}
 					// self.b_menu = MENU_LINKS;
 					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1110,7 +1243,7 @@ void bot_menu_display ()
 					if (!QI(t0))
 					{
 						// sprint(self, "Unable to link them\n");
-						qc::sprint(G->self, QSTRS(64135, "Unable to link them\n"));
+						qc::sprint(G->self, qstr::unable_to_link_them_nl);
 					}
 					// self.b_menu = MENU_LINKS;
 					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1167,14 +1300,14 @@ void bot_menu_display ()
 					if (!QI(t0))
 					{
 						// sprint(self, "Unable to link 1 to 2\n");
-						qc::sprint(G->self, QSTRS(64152, "Unable to link 1 to 2\n"));
+						qc::sprint(G->self, qstr::unable_to_link_1_to_2);
 					}
 					// if(!LinkWays(self.current_way, self.last_way))
 					t0 = qc::LinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (QI(E(G->self)->last_way.bits ())));
 					if (!QI(t0))
 					{
 						// sprint(self, "Unable to link 2 to 1\n");
-						qc::sprint(G->self, QSTRS(64153, "Unable to link 2 to 1\n"));
+						qc::sprint(G->self, qstr::unable_to_link_2_to_1);
 					}
 					// self.b_menu = MENU_LINKS;
 					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1332,74 +1465,74 @@ void bot_menu_display ()
 	if (E(G->self)->b_menu_time <= G->time)
 	{
 		// string s1 = "";
-		s1 = QSTR(53425, "");
+		s1 = qstr::empty.id ();
 		// string s2 = "";
-		s2 = QSTR(53425, "");
+		s2 = qstr::empty.id ();
 		// string s3 = "";
-		s3 = QSTR(53425, "");
+		s3 = qstr::empty.id ();
 		// string s4 = "";
-		s4 = QSTR(53425, "");
+		s4 = qstr::empty.id ();
 		// string s5 = "";
-		s5 = QSTR(53425, "");
+		s5 = qstr::empty.id ();
 		// string s6 = "";
-		s6 = QSTR(53425, "");
+		s6 = qstr::empty.id ();
 		// string s7 = "";
-		s7 = QSTR(53425, "");
+		s7 = qstr::empty.id ();
 		// if(self.b_menu == MENU_MAIN)
 		if (E(G->self)->b_menu == G->TRUE_)
 		{
 			// s1 = "|-- Main Menu --|\n(1) >>Waypoint Management\n(2) >>Link Management    \n(3) >>AI Flag Management \n(4) >>Bot Management     \n(5) >>Waylist Management \n
-			s1 = QSTR(64154, "|-- Main Menu --|\n(1) >>Waypoint Management\n(2) >>Link Manag...");
+			s1 = qstr::main_menu_nl_1_waypoint_management.id ();
 			// if(self.movetype == MOVETYPE_NOCLIP)
 			if (E(G->self)->movetype == G->FL_CLIENT_)
 			{
 				// s2 = "(6) ** Noclip           \n";
-				s2 = QSTR(64155, "(6) ** Noclip           \n");
+				s2 = qstr::n6_noclip_nl.id ();
 				// else
 				// s2 = "(6) -- Noclip           \n";
 			}
 			else
 			{
-				s2 = QSTR(64156, "(6) -- Noclip           \n");
+				s2 = qstr::n6_noclip_nl_2.id ();
 				// if(self.flags & FL_GODMODE)
 			}
 			if ((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 			{
 				// s3 = "(7) ** Godmode          \n";
-				s3 = QSTR(64157, "(7) ** Godmode          \n");
+				s3 = qstr::n7_godmode_nl.id ();
 				// else
 				// s3 = "(7) -- Godmode          \n";
 			}
 			else
 			{
-				s3 = QSTR(64158, "(7) -- Godmode          \n");
+				s3 = qstr::n7_godmode_nl_2.id ();
 				// if(self.b_aiflags & AI_HOLD_SELECT)
 			}
 			if ((float)((int)E(G->self)->b_aiflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
 				// s4 = "(8) ** Hold Select      \n";
-				s4 = QSTR(64159, "(8) ** Hold Select      \n");
+				s4 = qstr::n8_hold_select_nl.id ();
 				// else
 				// s4 = "(8) -- Hold Select      \n";
 			}
 			else
 			{
-				s4 = QSTR(64160, "(8) -- Hold Select      \n");
+				s4 = qstr::n8_hold_select_nl_2.id ();
 				// s5 = "(9) Teleport to Way #    \n\[\0\] Close Menu           \n";
 			}
-			s5 = QSTR(64161, "(9) Teleport to Way #    \n... Close Menu           \n");
+			s5 = qstr::n9_teleport_to_way_nl_close.id ();
 			// else if(self.b_menu == MENU_WAYPOINTS)
 		}
 		else if (E(G->self)->b_menu == G->VR_ATT_DAGGER_)
 		{
 			// s1 = "|-- Waypoint Management --|\n(1) Move Waypoint        \n(2) Delete Waypoint      \n(3) Make Waypoint        \n(4) Make Way + Link      \n(5) Make Way + Li
-			s1 = QSTR(64162, "|-- Waypoint Management --|\n(1) Move Waypoint        \n(2) De...");
+			s1 = qstr::waypoint_management_nl_1_move_waypoint.id ();
 			// else if(self.b_menu == MENU_LINKS)
 		}
 		else if (E(G->self)->b_menu == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
 			// s1 = "|-- Link Management --|\n(1) Unlink Waypoint      \n(2) Create Link          \n(3) Create Telelink      \n(4) Delete Link          \n(5) Create Link X2   
-			s1 = QSTR(64163, "|-- Link Management --|\n(1) Unlink Waypoint      \n(2) Create...");
+			s1 = qstr::link_management_nl_1_unlink_waypoint.id ();
 			// else if(self.b_menu == MENU_FLAGS)
 		}
 		else if (E(G->self)->b_menu == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
@@ -1408,85 +1541,85 @@ void bot_menu_display ()
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 			{
 				// s1 = "|-- AI Flag Management --|\n(1) ** Door Flag        \n";
-				s1 = QSTR(64164, "|-- AI Flag Management --|\n(1) ** Door Flag        \n");
+				s1 = qstr::ai_flag_management_nl_1_door.id ();
 				// else
 				// s1 = "|-- AI Flag Management --|\n(1) -- Door Flag        \n";
 			}
 			else
 			{
-				s1 = QSTR(64165, "|-- AI Flag Management --|\n(1) -- Door Flag        \n");
+				s1 = qstr::ai_flag_management_nl_1_door_2.id ();
 				// if(self.current_way.b_aiflags & AI_PRECISION)
 			}
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->FL_MONSTER_) != 0.0f)
 			{
 				// s2 = "(2) ** Precision        \n";
-				s2 = QSTR(64166, "(2) ** Precision        \n");
+				s2 = qstr::n2_precision_nl.id ();
 				// else
 				// s2 = "(2) -- Precision        \n";
 			}
 			else
 			{
-				s2 = QSTR(64167, "(2) -- Precision        \n");
+				s2 = qstr::n2_precision_nl_2.id ();
 				// if(self.current_way.b_aiflags & AI_SURFACE)
 			}
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 			{
 				// s3 = "(3) ** Surface for air  \n";
-				s3 = QSTR(64168, "(3) ** Surface for air  \n");
+				s3 = qstr::n3_surface_for_air_nl.id ();
 				// else
 				// s3 = "(3) -- Surface for air  \n";
 			}
 			else
 			{
-				s3 = QSTR(64169, "(3) -- Surface for air  \n");
+				s3 = qstr::n3_surface_for_air_nl_2.id ();
 				// if(self.current_way.b_aiflags & AI_BLIND)
 			}
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 			{
 				// s4 = "(4) ** Blind mode       \n";
-				s4 = QSTR(64170, "(4) ** Blind mode       \n");
+				s4 = qstr::n4_blind_mode_nl.id ();
 				// else
 				// s4 = "(4) -- Blind mode       \n";
 			}
 			else
 			{
-				s4 = QSTR(64171, "(4) -- Blind mode       \n");
+				s4 = qstr::n4_blind_mode_nl_2.id ();
 				// if(self.current_way.b_aiflags & AI_JUMP)
 			}
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
 			{
 				// s5 = "(5) ** Jump             \n";
-				s5 = QSTR(64172, "(5) ** Jump             \n");
+				s5 = qstr::n5_jump_nl.id ();
 				// else
 				// s5 = "(5) -- Jump             \n";
 			}
 			else
 			{
-				s5 = QSTR(64173, "(5) -- Jump             \n");
+				s5 = qstr::n5_jump_nl_2.id ();
 				// if(self.current_way.b_aiflags & AI_DIRECTIONAL)
 			}
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->FL_ONGROUND_) != 0.0f)
 			{
 				// s6 = "(6) ** Directional      \n";
-				s6 = QSTR(64174, "(6) ** Directional      \n");
+				s6 = qstr::n6_directional_nl.id ();
 				// else
 				// s6 = "(6) -- Directional      \n";
 			}
 			else
 			{
-				s6 = QSTR(64175, "(6) -- Directional      \n");
+				s6 = qstr::n6_directional_nl_2.id ();
 				// if(self.current_way.b_aiflags & AI_SUPER_JUMP)
 			}
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 			{
 				// s7 = "(7) ** Super Jump       \n\n(9) >>AI Flags page 2    \n\[\0\] >>Main Menu          \n";
-				s7 = QSTR(64176, "(7) ** Super Jump       \n\n(9) >>AI Flags page 2    \n... >>Ma...");
+				s7 = qstr::n7_super_jump_nl_nl_9.id ();
 				// else
 				// s7 = "(7) -- Super Jump       \n\n(9) >>AI Flags page 2    \n\[\0\] >>Main Menu          \n";
 			}
 			else
 			{
-				s7 = QSTR(64177, "(7) -- Super Jump       \n\n(9) >>AI Flags page 2    \n... >>Ma...");
+				s7 = qstr::n7_super_jump_nl_nl_9_2.id ();
 				// else if(self.b_menu == MENU_FLAGS2)
 			}
 		}
@@ -1496,132 +1629,132 @@ void bot_menu_display ()
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_) != 0.0f)
 			{
 				// s1 = "|-- AI Flags pg. 2--|\n(1) ** Difficult        \n";
-				s1 = QSTR(64178, "|-- AI Flags pg. 2--|\n(1) ** Difficult        \n");
+				s1 = qstr::ai_flags_pg_2_nl_1.id ();
 				// else
 				// s1 = "|-- AI Flags pg. 2--|\n(1) -- Difficult        \n";
 			}
 			else
 			{
-				s1 = QSTR(64179, "|-- AI Flags pg. 2--|\n(1) -- Difficult        \n");
+				s1 = qstr::ai_flags_pg_2_nl_1_2.id ();
 				// if(self.current_way.b_aiflags & AI_PLAT_BOTTOM)
 			}
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_) != 0.0f)
 			{
 				// s2 = "(2) ** Wait for plat    \n";
-				s2 = QSTR(64180, "(2) ** Wait for plat    \n");
+				s2 = qstr::n2_wait_for_plat_nl.id ();
 				// else
 				// s2 = "(2) -- Wait for plat    \n";
 			}
 			else
 			{
-				s2 = QSTR(64181, "(2) -- Wait for plat    \n");
+				s2 = qstr::n2_wait_for_plat_nl_2.id ();
 				// if(self.current_way.b_aiflags & AI_RIDE_TRAIN)
 			}
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
 			{
 				// s3 = "(3) ** Ride train       \n";
-				s3 = QSTR(64182, "(3) ** Ride train       \n");
+				s3 = qstr::n3_ride_train_nl.id ();
 				// else
 				// s3 = "(3) -- Ride train       \n";
 			}
 			else
 			{
-				s3 = QSTR(64183, "(3) -- Ride train       \n");
+				s3 = qstr::n3_ride_train_nl_2.id ();
 				// if(self.current_way.b_aiflags & AI_DOOR_NO_OPEN)
 			}
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->FL_FORCEGRABBABLE_) != 0.0f)
 			{
 				// s4 = "(4) ** Door flag no open\n";
-				s4 = QSTR(64184, "(4) ** Door flag no open\n");
+				s4 = qstr::n4_door_flag_no_open_nl.id ();
 				// else
 				// s4 = "(4) -- Door flag no open\n";
 			}
 			else
 			{
-				s4 = QSTR(64185, "(4) -- Door flag no open\n");
+				s4 = qstr::n4_door_flag_no_open_nl_2.id ();
 				// if(self.current_way.b_aiflags & AI_AMBUSH)
 			}
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_HANDSTRACKED_) != 0.0f)
 			{
 				// s5 = "(5) ** Ambush           \n";
-				s5 = QSTR(64186, "(5) ** Ambush           \n");
+				s5 = qstr::n5_ambush_nl.id ();
 				// else
 				// s5 = "(5) -- Ambush           \n";
 			}
 			else
 			{
-				s5 = QSTR(64187, "(5) -- Ambush           \n");
+				s5 = qstr::n5_ambush_nl_2.id ();
 				// if(self.current_way.b_aiflags & AI_SNIPER)
 			}
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
 			{
 				// s6 = "(6) ** Snipe            \n";
-				s6 = QSTR(64188, "(6) ** Snipe            \n");
+				s6 = qstr::n6_snipe_nl.id ();
 				// else
 				// s6 = "(6) -- Snipe            \n";
 			}
 			else
 			{
-				s6 = QSTR(64189, "(6) -- Snipe            \n");
+				s6 = qstr::n6_snipe_nl_2.id ();
 				// if(self.current_way.b_aiflags & AI_TRACE_TEST)
 			}
 			if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
 			{
 				// s7 = "(7) ** Trace Test       \n\n(9) >>AI Flag Management \n\[\0\] >>Main Menu          \n";
-				s7 = QSTR(64190, "(7) ** Trace Test       \n\n(9) >>AI Flag Management \n... >>Ma...");
+				s7 = qstr::n7_trace_test_nl_nl_9.id ();
 				// else
 				// s7 = "(7) -- Trace Test       \n\n(9) >>AI Flag Management \n\[\0\] >>Main Menu          \n";
 			}
 			else
 			{
-				s7 = QSTR(64191, "(7) -- Trace Test       \n\n(9) >>AI Flag Management \n... >>Ma...");
+				s7 = qstr::n7_trace_test_nl_nl_9_2.id ();
 				// else if(self.b_menu == MENU_BOTS)
 			}
 		}
 		else if (E(G->self)->b_menu == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 		{
 			// s1 = "|-- Bot Management --|\n(1) Add a Test Bot       \n(2) Order Test Bot here  \n(3) Remove Test Bot      \n(4) Stop Test Bot        \n(5) Teleport Bot here 
-			s1 = QSTR(64192, "|-- Bot Management --|\n(1) Add a Test Bot       \n(2) Order T...");
+			s1 = qstr::bot_management_nl_1_add_a.id ();
 			// else if(self.b_menu == MENU_WAYLIST)
 		}
 		else if (E(G->self)->b_menu == G->AID_PLASMA_)
 		{
 			// s1 = "|-- Waylist Management --|\n(1) Delete ALL Waypoints \n(2) Dump Waypoints       \n(3) Check For Errors     \n(4) Save Waypoints       \n";
-			s1 = QSTR(64193, "|-- Waylist Management --|\n(1) Delete ALL Waypoints \n(2) Dum...");
+			s1 = qstr::waylist_management_nl_1_delete_all.id ();
 			// if(waypoint_mode == WM_EDITOR_DYNAMIC)
 			if (G->waypoint_mode == G->AID_LAVA_NAILS_)
 			{
 				// s2 = "(5) ** Dynamic Mode     \n(6) ** Dynamic Link     \n";
-				s2 = QSTR(64194, "(5) ** Dynamic Mode     \n(6) ** Dynamic Link     \n");
+				s2 = qstr::n5_dynamic_mode_nl_6_dynamic.id ();
 				// else if(waypoint_mode == WM_EDITOR_DYNLINK)
 			}
 			else if (G->waypoint_mode == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 			{
 				// s2 = "(5) -- Dynamic Mode     \n(6) ** Dynamic Link     \n";
-				s2 = QSTR(64195, "(5) -- Dynamic Mode     \n(6) ** Dynamic Link     \n");
+				s2 = qstr::n5_dynamic_mode_nl_6_dynamic_2.id ();
 				// else
 				// s2 = "(5) -- Dynamic Mode     \n(6) -- Dynamic Link     \n";
 			}
 			else
 			{
-				s2 = QSTR(64196, "(5) -- Dynamic Mode     \n(6) -- Dynamic Link     \n");
+				s2 = qstr::n5_dynamic_mode_nl_6_dynamic_3.id ();
 				// if(dump_mode == 0)
 			}
 			switch (qcpp_case(G->dump_mode))
 			{
 			case 0:
 				// s3 = "(7) ** WAY output       \n(8) -- QC output        \n(9) -- BSP ents output  \n\[\0\] Main Menu            \n";
-				s3 = QSTR(64197, "(7) ** WAY output       \n(8) -- QC output        \n(9) -- BSP...");
+				s3 = qstr::n7_way_output_nl_8_qc.id ();
 				// else if(dump_mode == 1)
 				break;
 			case 1:
 				// s3 = "(7) -- WAY output       \n(8) ** QC output        \n(9) -- BSP ents output  \n\[\0\] Main Menu            \n";
-				s3 = QSTR(64198, "(7) -- WAY output       \n(8) ** QC output        \n(9) -- BSP...");
+				s3 = qstr::n7_way_output_nl_8_qc_2.id ();
 				// else if(dump_mode == 2)
 				break;
 			case 2:
 				// s3 = "(7) -- WAY output       \n(8) -- QC output        \n(9) ** BSP ents output  \n\[\0\] Main Menu            \n";
-				s3 = QSTR(64199, "(7) -- WAY output       \n(8) -- QC output        \n(9) ** BSP...");
+				s3 = qstr::n7_way_output_nl_8_qc_3.id ();
 				break;
 			}
 			// else if(self.b_menu == 8)
@@ -1629,43 +1762,43 @@ void bot_menu_display ()
 		else if (E(G->self)->b_menu == 8.0f)
 		{
 			// s1 = "|-- Link Ways --|\n\nSelect another way and push 1\nor press 2 to cancel";
-			s1 = QSTR(64200, "|-- Link Ways --|\n\nSelect another way and push 1\nor press 2 ...");
+			s1 = qstr::link_ways_nl_nl_select_another.id ();
 			// else if(self.b_menu == 9)
 		}
 		else if (E(G->self)->b_menu == 9.0f)
 		{
 			// s1 = "|-- Telelink Ways --|\n\nSelect another way and push 1\nor press 2 to cancel";
-			s1 = QSTR(64201, "|-- Telelink Ways --|\n\nSelect another way and push 1\nor pres...");
+			s1 = qstr::telelink_ways_nl_nl_select_another.id ();
 			// else if(self.b_menu == 10)
 		}
 		else if (E(G->self)->b_menu == 10.0f)
 		{
 			// s1 = "|-- Delete Link --|\n\nSelect another way and push 1\nor press 2 to cancel";
-			s1 = QSTR(64202, "|-- Delete Link --|\n\nSelect another way and push 1\nor press ...");
+			s1 = qstr::delete_link_nl_nl_select_another.id ();
 			// else if(self.b_menu == 11)
 		}
 		else if (E(G->self)->b_menu == 11.0f)
 		{
 			// s1 = "|-- Create Link X2 --|\n\nSelect another way and push 1\nor press 2 to cancel";
-			s1 = QSTR(64203, "|-- Create Link X2 --|\n\nSelect another way and push 1\nor pre...");
+			s1 = qstr::create_link_x2_nl_nl_select.id ();
 			// else if(self.b_menu == 12)
 		}
 		else if (E(G->self)->b_menu == 12.0f)
 		{
 			// s1 = "|-- Delete Link X2 --|\n\nSelect another way and push 1\nor press 2 to cancel";
-			s1 = QSTR(64204, "|-- Delete Link X2 --|\n\nSelect another way and push 1\nor pre...");
+			s1 = qstr::delete_link_x2_nl_nl_select.id ();
 			// else if(self.b_menu == 13)
 		}
 		else if (E(G->self)->b_menu == 13.0f)
 		{
 			// s1 = "|-- Delete ALL Ways --|\n\nAre you sure? Push 1 to go\nthrough with it, 2 to cancel";
-			s1 = QSTR(64205, "|-- Delete ALL Ways --|\n\nAre you sure? Push 1 to go\nthrough ...");
+			s1 = qstr::delete_all_ways_nl_nl_are.id ();
 			// else if(self.b_menu == 14)
 		}
 		else if (E(G->self)->b_menu == 14.0f)
 		{
 			// s1 = "|-- Teleport to Way # --|\n\nEnter way number and press\nimpulse 104 to warp\n\nWaypoint #";
-			s1 = QSTR(64206, "|-- Teleport to Way # --|\n\nEnter way number and press\nimpuls...");
+			s1 = qstr::teleport_to_way_nl_nl_enter.id ();
 			// s2 = ftos(self.b_menu_value);
 			s2 = bi::ftos (E(G->self)->b_menu_value).id ();
 			// else if(self.b_menu == 15)
@@ -1673,19 +1806,19 @@ void bot_menu_display ()
 		else if (E(G->self)->b_menu == 15.0f)
 		{
 			// s1 = "|-- Delete Waypoint --|\n\nAre you sure? Push 1 to go\nthrough with it, 2 to cancel";
-			s1 = QSTR(64207, "|-- Delete Waypoint --|\n\nAre you sure? Push 1 to go\nthrough ...");
+			s1 = qstr::delete_waypoint_nl_nl_are_you.id ();
 			// else if(self.b_menu == 16)
 		}
 		else if (E(G->self)->b_menu == 16.0f)
 		{
 			// s1 = "|-- Unlink Waypoint --|\n\nAre you sure? Push 1 to go\nthrough with it, 2 to cancel";
-			s1 = QSTR(64208, "|-- Unlink Waypoint --|\n\nAre you sure? Push 1 to go\nthrough ...");
+			s1 = qstr::unlink_waypoint_nl_nl_are_you.id ();
 			// else if(self.b_menu == 17)
 		}
 		else if (E(G->self)->b_menu == 17.0f)
 		{
 			// s1 = "|-- Save Waypoints --|\n\nSave Waypoints requires\nFRIK_FILE support from\nwww.quakesrc.org to be present\n in the engine code.\n Push 1 to return to prev
-			s1 = QSTR(64209, "|-- Save Waypoints --|\n\nSave Waypoints requires\nFRIK_FILE su...");
+			s1 = qstr::save_waypoints_nl_nl_save_waypoints.id ();
 		}
 		// frik_big_centerprint(self, s1, s2, s3, s4, s5, s6, s7);
 		bi::frik_big_centerprint (G->self, s1, s2, s3, s4, s5, s6, s7);
@@ -1720,7 +1853,7 @@ void bot_way_edit ()
 			}
 			else
 			{
-				qc::sprint(G->self, QSTRS(64210, "No waypoint with that number\n"));
+				qc::sprint(G->self, qstr::no_waypoint_with_that_number_nl);
 				// self.b_menu = MENU_MAIN;
 			}
 			game::self ().set (&qfields::b_menu, G->TRUE_);
@@ -1742,15 +1875,15 @@ void bot_way_edit ()
 		// self.b_menu_time = 0;
 		game::self ().set (&qfields::b_menu_time, 0.0f);
 		// cvar_set("saved2", "0");
-		bi::cvar_set (QSTRS(51100, "saved2"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::saved2, qstr::n0);
 		// WriteByte(MSG_ALL, 8);
 		qc::WriteByte(G->VR_ATT_DAGGER_, 8.0f);
 		// WriteByte(MSG_ALL, 1);
 		qc::WriteByte(G->VR_ATT_DAGGER_, 1.0f);
 		// WriteString(MSG_ALL, "MAKE SURE THE FOLLOWING LINE CONTAINS -CONDEBUG BEFORE PROCEEDING\n");
-		qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(64211, "MAKE SURE THE FOLLOWING LINE CONTAINS -CONDEBUG BEFORE PROCE..."));
+		qc::WriteString(G->VR_ATT_DAGGER_, qstr::make_sure_the_following_line_contains);
 		// localcmd("cmdline\n");
-		bi::localcmd (QSTRS(64212, "cmdline\n"));
+		bi::localcmd (qstr::cmdline_nl);
 		// t = way_head;
 		t = G->way_head.ofs ();
 		// while (t)
@@ -1759,7 +1892,7 @@ void bot_way_edit ()
 			frame.loop ();
 			if (!t) break;
 			// setmodel(t, "progs/s_bubble.spr"); // show the waypoints
-			bi::setmodel (Ent (t), QSTRS(56742, "progs/s_bubble.spr"));
+			bi::setmodel (Ent (t), qstr::progs_s_bubble_spr);
 			// t = t._next;
 			t = E(t)->_next.ofs ();
 		}
@@ -1767,7 +1900,7 @@ void bot_way_edit ()
 		// if(self.current_way)
 		if (!E(G->self)->current_way) goto s438906;
 		// setmodel(self.current_way, "progs/s_light.spr");
-		bi::setmodel (E(G->self)->current_way, QSTRS(56718, "progs/s_light.spr"));
+		bi::setmodel (E(G->self)->current_way, qstr::progs_s_light_spr);
 		// };
 		return;
 	}
@@ -1793,7 +1926,7 @@ void bot_way_edit ()
 			game::self ().set (&qfields::b_menu, f);
 		}
 		// cvar_set("saved2", "0");
-		bi::cvar_set (QSTRS(51100, "saved2"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::saved2, qstr::n0);
 		// return;
 		return;
 	}
@@ -1842,11 +1975,11 @@ void PrintWaypoint (Ent self)
 	if (G->bytecounter >= 8000.0f)
 	{
 		// bprint("exec maps/");
-		bi::bprint (QSTRS(64004, "exec maps/"));
+		bi::bprint (qstr::exec_maps);
 		// bprint(mapname);
 		bi::bprint (G->mapname);
 		// bprint(".wa");
-		bi::bprint (QSTRS(64213, ".wa"));
+		bi::bprint (qstr::wa);
 		// h = ftos(filecount);
 		h = bi::ftos (G->filecount).id ();
 		// bprint(h);
@@ -1854,7 +1987,7 @@ void PrintWaypoint (Ent self)
 		// filecount = filecount + 1;
 		G->filecount = G->filecount + 1.0f;
 		// bprint("\n// **** break here ****\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
-		bi::bprint (QSTRS(64214, "\n// **** break here ****\n"));
+		bi::bprint (qstr::nl_break_here_nl);
 		// bytecounter = 26;
 		G->bytecounter = 26.0f;
 	}
@@ -1866,7 +1999,7 @@ void PrintWaypoint (Ent self)
 		// fixer = world;
 		G->fixer = G->world;
 		// bprint("saved4 3\n// end waypoint dump\n");
-		bi::bprint (QSTRS(64215, "saved4 3\n// end waypoint dump\n"));
+		bi::bprint (qstr::saved4_3_nl_end_waypoint_dump);
 		// bytecounter = bytecounter + 27;
 		G->bytecounter = G->bytecounter + 27.0f;
 		// return;
@@ -1892,7 +2025,7 @@ void PrintWaypoint (Ent self)
 	if (QF(t0) || t1)
 	{
 		// bprint("saved1 ");
-		bi::bprint (QSTRS(64216, "saved1 "));
+		bi::bprint (qstr::saved1);
 		// h = ftos(t.origin_x);
 		h = bi::ftos (E(t)->origin.x).id ();
 		// bprint(h);
@@ -1916,7 +2049,7 @@ void PrintWaypoint (Ent self)
 		if (needcolon != 0.0f)
 		{
 			// bprint("; ");
-			bi::bprint (QSTRS(64217, "; "));
+			bi::bprint (qstr::semi_space);
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -1927,7 +2060,7 @@ void PrintWaypoint (Ent self)
 			needcolon = G->TRUE_;
 			// bprint("saved2 ");
 		}
-		bi::bprint (QSTRS(64218, "saved2 "));
+		bi::bprint (qstr::saved2_2);
 		// h = ftos(t.origin_y);
 		h = bi::ftos (E(t)->origin.y).id ();
 		// bprint(h);
@@ -1949,7 +2082,7 @@ void PrintWaypoint (Ent self)
 		if (needcolon != 0.0f)
 		{
 			// bprint("; ");
-			bi::bprint (QSTRS(64217, "; "));
+			bi::bprint (qstr::semi_space);
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -1960,7 +2093,7 @@ void PrintWaypoint (Ent self)
 			needcolon = G->TRUE_;
 			// bprint("saved3 ");
 		}
-		bi::bprint (QSTRS(64219, "saved3 "));
+		bi::bprint (qstr::saved3);
 		// h = ftos(t.origin_z);
 		h = bi::ftos (E(t)->origin.z).id ();
 		// bprint(h);
@@ -1976,7 +2109,7 @@ void PrintWaypoint (Ent self)
 		// bytecounter = bytecounter + 1;
 		G->bytecounter = G->bytecounter + 1.0f;
 		// bprint("\n");
-		bi::bprint (QSTRS(53510, "\n"));
+		bi::bprint (qstr::nl);
 		// needcolon = FALSE;
 		needcolon = G->cVR_OffHand;
 	}
@@ -1991,7 +2124,7 @@ void PrintWaypoint (Ent self)
 		// needcolon = TRUE;
 		needcolon = G->TRUE_;
 		// bprint("scratch1 ");
-		bi::bprint (QSTRS(64220, "scratch1 "));
+		bi::bprint (qstr::scratch1);
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target1.count);
@@ -2013,7 +2146,7 @@ void PrintWaypoint (Ent self)
 		if (needcolon != 0.0f)
 		{
 			// bprint("; ");
-			bi::bprint (QSTRS(64217, "; "));
+			bi::bprint (qstr::semi_space);
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2024,7 +2157,7 @@ void PrintWaypoint (Ent self)
 			needcolon = G->TRUE_;
 			// bprint("scratch2 ");
 		}
-		bi::bprint (QSTRS(64221, "scratch2 "));
+		bi::bprint (qstr::scratch2);
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target2.count);
@@ -2046,7 +2179,7 @@ void PrintWaypoint (Ent self)
 		if (needcolon != 0.0f)
 		{
 			// bprint("; ");
-			bi::bprint (QSTRS(64217, "; "));
+			bi::bprint (qstr::semi_space);
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2057,7 +2190,7 @@ void PrintWaypoint (Ent self)
 			needcolon = G->TRUE_;
 			// bprint("scratch3 ");
 		}
-		bi::bprint (QSTRS(64222, "scratch3 "));
+		bi::bprint (qstr::scratch3);
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target3.count);
@@ -2079,7 +2212,7 @@ void PrintWaypoint (Ent self)
 		if (needcolon != 0.0f)
 		{
 			// bprint("; ");
-			bi::bprint (QSTRS(64217, "; "));
+			bi::bprint (qstr::semi_space);
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2090,7 +2223,7 @@ void PrintWaypoint (Ent self)
 			needcolon = G->TRUE_;
 			// bprint("scratch4 ");
 		}
-		bi::bprint (QSTRS(64223, "scratch4 "));
+		bi::bprint (qstr::scratch4);
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target4.count);
@@ -2104,12 +2237,12 @@ void PrintWaypoint (Ent self)
 	if (needcolon != 0.0f)
 	{
 		// bprint("\n");
-		bi::bprint (QSTRS(53510, "\n"));
+		bi::bprint (qstr::nl);
 		// needcolon = FALSE;
 		needcolon = G->cVR_OffHand;
 	}
 	// bprint("saved4 ");
-	bi::bprint (QSTRS(64224, "saved4 "));
+	bi::bprint (qstr::saved4);
 	// bytecounter = bytecounter + 19;
 	G->bytecounter = G->bytecounter + 19.0f;
 	// if(t.count != 1)
@@ -2127,7 +2260,7 @@ void PrintWaypoint (Ent self)
 	}
 	bi::bprint (Str (h));
 	// bprint ("; wait\n");
-	bi::bprint (QSTRS(64225, "; wait\n"));
+	bi::bprint (qstr::wait_nl);
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;
@@ -2145,21 +2278,21 @@ void DumpWaypoints (Ent self)
 	// filecount = 1;
 	G->filecount = 1.0f;
 	// bprint("// ");
-	bi::bprint (QSTRS(64226, "// "));
+	bi::bprint (qstr::slash_slash_space);
 	// bprint(world.message);
 	bi::bprint (E(G->world)->message);
 	// bprint(" - maps/");    // 2001-09-10 FrikBot support by FrikaC/Maddes
-	bi::bprint (QSTRS(64227, " - maps/"));
+	bi::bprint (qstr::maps);
 	// bprint(mapname);
 	bi::bprint (G->mapname);
 	// bprint(".way\n");
-	bi::bprint (QSTRS(64005, ".way\n"));
+	bi::bprint (qstr::way_nl);
 	// bprint("// Ways by ");
-	bi::bprint (QSTRS(64228, "// Ways by "));
+	bi::bprint (qstr::ways_by);
 	// bprint(self.netname);
 	bi::bprint (self->netname);
 	// bprint("\n");
-	bi::bprint (QSTRS(53510, "\n"));
+	bi::bprint (qstr::nl);
 	// if(!fixer)
 	if (!G->fixer)
 	{
@@ -2201,12 +2334,12 @@ void PrintQCWaypoint (Ent self)
 		// fixer = world;
 		G->fixer = G->world;
 		// bprint("};\n// End dump\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
-		bi::bprint (QSTRS(64229, "};\n// End dump\n"));
+		bi::bprint (qstr::nl_end_dump_nl);
 		// return;
 		return;
 	}
 	// bprint("    make_way(");
-	bi::bprint (QSTRS(64230, "    make_way("));
+	bi::bprint (qstr::make_way);
 	// t.origin_x = rint(t.origin_x);
 	F(OFS_RETURN) = qbi::rint(E(t)->origin.x);
 	QSETF(t, fld::origin_x, 439200, F(OFS_RETURN));
@@ -2221,37 +2354,37 @@ void PrintQCWaypoint (Ent self)
 	// bprint(h);
 	bi::bprint (Str (h));
 	// bprint(", '");
-	bi::bprint (QSTRS(64231, ", '"));
+	bi::bprint (qstr::comma_space_quote);
 	// h = ftos(t.target1.count);
 	h = bi::ftos (E(E(t)->target1)->count).id ();
 	// bprint(h);
 	bi::bprint (Str (h));
 	// bprint(" ");
-	bi::bprint (QSTRS(53739, " "));
+	bi::bprint (qstr::space);
 	// h = ftos(t.target2.count);
 	h = bi::ftos (E(E(t)->target2)->count).id ();
 	// bprint(h);
 	bi::bprint (Str (h));
 	// bprint(" ");
-	bi::bprint (QSTRS(53739, " "));
+	bi::bprint (qstr::space);
 	// h = ftos(t.target3.count);
 	h = bi::ftos (E(E(t)->target3)->count).id ();
 	// bprint(h);
 	bi::bprint (Str (h));
 	// bprint("', ");
-	bi::bprint (QSTRS(64232, "', "));
+	bi::bprint (qstr::quote_comma_space);
 	// h = ftos(t.target4.count);
 	h = bi::ftos (E(E(t)->target4)->count).id ();
 	// bprint(h);
 	bi::bprint (Str (h));
 	// bprint(", ");
-	bi::bprint (QSTRS(54021, ", "));
+	bi::bprint (qstr::comma_space);
 	// h = ftos(t.b_aiflags);
 	h = bi::ftos (E(t)->b_aiflags).id ();
 	// bprint(h);
 	bi::bprint (Str (h));
 	// bprint(");\n");
-	bi::bprint (QSTRS(64233, ");\n"));
+	bi::bprint (qstr::nl_2);
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;
@@ -2265,23 +2398,23 @@ void QCDumpWaypoints (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::QCDumpWaypoints);
 	// bprint("/* QC Waypoint Dump - src/frikbot/map_");
-	bi::bprint (QSTRS(64234, "/* QC Waypoint Dump - src/frikbot/map_"));
+	bi::bprint (qstr::qc_waypoint_dump_src_frikbot_map);
 	// bprint(mapname);
 	bi::bprint (G->mapname);
 	// bprint(".qc\nFor instructions please read the\nreadme.html that comes with FrikBot ./\n\nvoid(vector org, vector bit1, float bit4, float flargs) make_way;\n");
-	bi::bprint (QSTRS(64235, ".qc\nFor instructions please read the\nreadme.html that comes ..."));
+	bi::bprint (qstr::qc_nl_for_instructions_please_read);
 	// bprint("// Ways by ");
-	bi::bprint (QSTRS(64228, "// Ways by "));
+	bi::bprint (qstr::ways_by);
 	// bprint(self.netname);
 	bi::bprint (self->netname);
 	// bprint("\n\n");
-	bi::bprint (QSTRS(55727, "\n\n"));
+	bi::bprint (qstr::nl_nl);
 	// bprint("void() map_");
-	bi::bprint (QSTRS(64236, "void() map_"));
+	bi::bprint (qstr::void_map);
 	// bprint(mapname);
 	bi::bprint (G->mapname);
 	// bprint(" =\n{\n");
-	bi::bprint (QSTRS(64237, " =\n{\n"));
+	bi::bprint (qstr::nl_nl_2);
 	// if(!fixer)
 	if (!G->fixer)
 	{
@@ -2319,7 +2452,7 @@ void PrintBSPWaypoint (Ent self)
 	if (t == G->world.ofs ())
 	{
 		// bprint("// End dump\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
-		bi::bprint (QSTRS(64238, "// End dump\n"));
+		bi::bprint (qstr::end_dump_nl);
 		// remove(self);
 		bi::remove (self);
 		// fixer = world;
@@ -2328,7 +2461,7 @@ void PrintBSPWaypoint (Ent self)
 		return;
 	}
 	// bprint("{\n\"classname\" \"waypoint\"\n\"origin\" \"");
-	bi::bprint (QSTRS(64239, "{\n\"classname\" \"waypoint\"\n\"origin\" \""));
+	bi::bprint (qstr::nl_classname_waypoint_nl_origin);
 	// t.origin_x = rint(t.origin_x);
 	F(OFS_RETURN) = qbi::rint(E(t)->origin.x);
 	QSETF(t, fld::origin_x, 439310, F(OFS_RETURN));
@@ -2343,13 +2476,13 @@ void PrintBSPWaypoint (Ent self)
 	// bprint(h);
 	bi::bprint (Str (h));
 	// bprint(" ");
-	bi::bprint (QSTRS(53739, " "));
+	bi::bprint (qstr::space);
 	// h = ftos(t.origin_y);
 	h = bi::ftos (E(t)->origin.y).id ();
 	// bprint(h);
 	bi::bprint (Str (h));
 	// bprint(" ");
-	bi::bprint (QSTRS(53739, " "));
+	bi::bprint (qstr::space);
 	// h = ftos(t.origin_z);
 	h = bi::ftos (E(t)->origin.z).id ();
 	// bprint(h);
@@ -2358,7 +2491,7 @@ void PrintBSPWaypoint (Ent self)
 	if (E(E(t)->target1)->count != 0.0f)
 	{
 		// bprint("\"\n\"b_pants\" \"");
-		bi::bprint (QSTRS(64240, "\"\n\"b_pants\" \""));
+		bi::bprint (qstr::nl_b_pants);
 		// h = ftos(t.target1.count);
 		h = bi::ftos (E(E(t)->target1)->count).id ();
 		// bprint(h);
@@ -2368,7 +2501,7 @@ void PrintBSPWaypoint (Ent self)
 	if (E(E(t)->target2)->count != 0.0f)
 	{
 		// bprint("\"\n\"b_skill\" \"");
-		bi::bprint (QSTRS(64241, "\"\n\"b_skill\" \""));
+		bi::bprint (qstr::nl_b_skill);
 		// h = ftos(t.target2.count);
 		h = bi::ftos (E(E(t)->target2)->count).id ();
 		// bprint(h);
@@ -2378,7 +2511,7 @@ void PrintBSPWaypoint (Ent self)
 	if (E(E(t)->target3)->count != 0.0f)
 	{
 		// bprint("\"\n\"b_shirt\" \"");
-		bi::bprint (QSTRS(64242, "\"\n\"b_shirt\" \""));
+		bi::bprint (qstr::nl_b_shirt);
 		// h = ftos(t.target3.count);
 		h = bi::ftos (E(E(t)->target3)->count).id ();
 		// bprint(h);
@@ -2388,7 +2521,7 @@ void PrintBSPWaypoint (Ent self)
 	if (E(E(t)->target4)->count != 0.0f)
 	{
 		// bprint("\"\n\"b_frags\" \"");
-		bi::bprint (QSTRS(64243, "\"\n\"b_frags\" \""));
+		bi::bprint (qstr::nl_b_frags);
 		// h = ftos(t.target4.count);
 		h = bi::ftos (E(E(t)->target4)->count).id ();
 		// bprint(h);
@@ -2398,14 +2531,14 @@ void PrintBSPWaypoint (Ent self)
 	if (E(t)->b_aiflags != 0.0f)
 	{
 		// bprint("\"\n\"b_aiflags\" \"");
-		bi::bprint (QSTRS(64244, "\"\n\"b_aiflags\" \""));
+		bi::bprint (qstr::nl_b_aiflags);
 		// h = ftos(t.b_aiflags);
 		h = bi::ftos (E(t)->b_aiflags).id ();
 		// bprint(h);
 		bi::bprint (Str (h));
 	}
 	// bprint("\"\n}\n");
-	bi::bprint (QSTRS(64245, "\"\n}\n"));
+	bi::bprint (qstr::nl_nl_3);
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;
@@ -2419,11 +2552,11 @@ void BSPDumpWaypoints ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::BSPDumpWaypoints);
 	// bprint("/* BSP entities Dump - maps/");
-	bi::bprint (QSTRS(64246, "/* BSP entities Dump - maps/"));
+	bi::bprint (qstr::bsp_entities_dump_maps);
 	// bprint(mapname);
 	bi::bprint (G->mapname);
 	// bprint(".ent\nFor instructions please read the\nreadme.html that comes with FrikBot ./\n\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
-	bi::bprint (QSTRS(64247, ".ent\nFor instructions please read the\nreadme.html that comes..."));
+	bi::bprint (qstr::ent_nl_for_instructions_please_read);
 	// if(!fixer)
 	if (!G->fixer)
 	{
@@ -2463,14 +2596,14 @@ void SaveWaypoint (Ent self)
 	if (G->bytecounter >= 8000.0f)
 	{
 		// h = "maps/";
-		h = QSTR(64248, "maps/");
+		h = qstr::maps_2.id ();
 		// j = ftos(filecount);
 		j = bi::ftos (G->filecount).id ();
 		// k = h = zone(strcat("maps/", mapname));
-		h = bi::zone (bi::strcat (QSTRS(64248, "maps/"), G->mapname).bits ()).id ();
+		h = bi::zone (bi::strcat (qstr::maps_2, G->mapname).bits ()).id ();
 		k = I(OFS_RETURN);
 		// l = h = zone(strcat(h, ".wa"));
-		h = bi::zone (bi::strcat (Str (h), QSTRS(64213, ".wa")).bits ()).id ();
+		h = bi::zone (bi::strcat (Str (h), qstr::wa).bits ()).id ();
 		l = I(OFS_RETURN);
 		// unzone(k);
 		bi::unzone (k);
@@ -2479,11 +2612,11 @@ void SaveWaypoint (Ent self)
 		// unzone(l);
 		bi::unzone (l);
 		// write(file, "exec ");
-		bi::write (G->file, QSTR(64249, "exec "));
+		bi::write (G->file, qstr::exec.id ());
 		// write(file, h);
 		bi::write (G->file, h);
 		// write(file, "\n");
-		bi::write (G->file, QSTR(53510, "\n"));
+		bi::write (G->file, qstr::nl.id ());
 		// filecount = filecount + 1;
 		G->filecount = G->filecount + 1.0f;
 		// close(file);
@@ -2500,7 +2633,7 @@ void SaveWaypoint (Ent self)
 			// fixer = world;
 			G->fixer = G->world;
 			// bprint("Error: failed to save file\n");
-			bi::bprint (QSTRS(64250, "Error: failed to save file\n"));
+			bi::bprint (qstr::error_failed_to_save_file_nl);
 			// return;
 			return;
 		}
@@ -2515,11 +2648,11 @@ void SaveWaypoint (Ent self)
 		// fixer = world;
 		G->fixer = G->world;
 		// write(file, "saved4 3\n");
-		bi::write (G->file, QSTR(64251, "saved4 3\n"));
+		bi::write (G->file, qstr::saved4_3_nl.id ());
 		// close(file);
 		bi::close (G->file);
 		// bprint("waypoints saved.\n");
-		bi::bprint (QSTRS(64252, "waypoints saved.\n"));
+		bi::bprint (qstr::waypoints_saved_nl);
 		// bytecounter = bytecounter + 27;
 		G->bytecounter = G->bytecounter + 27.0f;
 		// return;
@@ -2545,7 +2678,7 @@ void SaveWaypoint (Ent self)
 	if (QF(t0) || t1)
 	{
 		// write(file, "saved1 ");
-		bi::write (G->file, QSTR(64216, "saved1 "));
+		bi::write (G->file, qstr::saved1.id ());
 		// h = ftos(t.origin_x);
 		h = bi::ftos (E(t)->origin.x).id ();
 		// write(file, h);
@@ -2569,7 +2702,7 @@ void SaveWaypoint (Ent self)
 		if (needcolon != 0.0f)
 		{
 			// write(file, "; ");
-			bi::write (G->file, QSTR(64217, "; "));
+			bi::write (G->file, qstr::semi_space.id ());
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2580,7 +2713,7 @@ void SaveWaypoint (Ent self)
 			needcolon = G->TRUE_;
 			// write(file, "saved2 ");
 		}
-		bi::write (G->file, QSTR(64218, "saved2 "));
+		bi::write (G->file, qstr::saved2_2.id ());
 		// h = ftos(t.origin_y);
 		h = bi::ftos (E(t)->origin.y).id ();
 		// write(file, h);
@@ -2602,7 +2735,7 @@ void SaveWaypoint (Ent self)
 		if (needcolon != 0.0f)
 		{
 			// write(file, "; ");
-			bi::write (G->file, QSTR(64217, "; "));
+			bi::write (G->file, qstr::semi_space.id ());
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2613,7 +2746,7 @@ void SaveWaypoint (Ent self)
 			needcolon = G->TRUE_;
 			// write(file, "saved3 ");
 		}
-		bi::write (G->file, QSTR(64219, "saved3 "));
+		bi::write (G->file, qstr::saved3.id ());
 		// h = ftos(t.origin_z);
 		h = bi::ftos (E(t)->origin.z).id ();
 		// write(file, h);
@@ -2629,7 +2762,7 @@ void SaveWaypoint (Ent self)
 		// bytecounter = bytecounter + 1;
 		G->bytecounter = G->bytecounter + 1.0f;
 		// write(file, "\n");
-		bi::write (G->file, QSTR(53510, "\n"));
+		bi::write (G->file, qstr::nl.id ());
 		// needcolon = FALSE;
 		needcolon = G->cVR_OffHand;
 	}
@@ -2644,7 +2777,7 @@ void SaveWaypoint (Ent self)
 		// needcolon = TRUE;
 		needcolon = G->TRUE_;
 		// write(file, "scratch1 ");
-		bi::write (G->file, QSTR(64220, "scratch1 "));
+		bi::write (G->file, qstr::scratch1.id ());
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target1.count);
@@ -2666,7 +2799,7 @@ void SaveWaypoint (Ent self)
 		if (needcolon != 0.0f)
 		{
 			// write(file, "; ");
-			bi::write (G->file, QSTR(64217, "; "));
+			bi::write (G->file, qstr::semi_space.id ());
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2677,7 +2810,7 @@ void SaveWaypoint (Ent self)
 			needcolon = G->TRUE_;
 			// write(file, "scratch2 ");
 		}
-		bi::write (G->file, QSTR(64221, "scratch2 "));
+		bi::write (G->file, qstr::scratch2.id ());
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target2.count);
@@ -2699,7 +2832,7 @@ void SaveWaypoint (Ent self)
 		if (needcolon != 0.0f)
 		{
 			// write(file, "; ");
-			bi::write (G->file, QSTR(64217, "; "));
+			bi::write (G->file, qstr::semi_space.id ());
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2710,7 +2843,7 @@ void SaveWaypoint (Ent self)
 			needcolon = G->TRUE_;
 			// write(file, "scratch3 ");
 		}
-		bi::write (G->file, QSTR(64222, "scratch3 "));
+		bi::write (G->file, qstr::scratch3.id ());
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target3.count);
@@ -2732,7 +2865,7 @@ void SaveWaypoint (Ent self)
 		if (needcolon != 0.0f)
 		{
 			// write(file, "; ");
-			bi::write (G->file, QSTR(64217, "; "));
+			bi::write (G->file, qstr::semi_space.id ());
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2743,7 +2876,7 @@ void SaveWaypoint (Ent self)
 			needcolon = G->TRUE_;
 			// write(file, "scratch4 ");
 		}
-		bi::write (G->file, QSTR(64223, "scratch4 "));
+		bi::write (G->file, qstr::scratch4.id ());
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target4.count);
@@ -2757,12 +2890,12 @@ void SaveWaypoint (Ent self)
 	if (needcolon != 0.0f)
 	{
 		// write(file, "\n");
-		bi::write (G->file, QSTR(53510, "\n"));
+		bi::write (G->file, qstr::nl.id ());
 		// needcolon = FALSE;
 		needcolon = G->cVR_OffHand;
 	}
 	// write(file, "saved4 ");
-	bi::write (G->file, QSTR(64224, "saved4 "));
+	bi::write (G->file, qstr::saved4.id ());
 	// bytecounter = bytecounter + 19;
 	G->bytecounter = G->bytecounter + 19.0f;
 	// if(t.count != 1)
@@ -2780,7 +2913,7 @@ void SaveWaypoint (Ent self)
 	}
 	bi::write (G->file, h);
 	// write(file, "; wait\n");
-	bi::write (G->file, QSTR(64225, "; wait\n"));
+	bi::write (G->file, qstr::wait_nl.id ());
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;

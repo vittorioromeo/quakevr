@@ -53,6 +53,19 @@ constexpr int ad_model_fade = 9780;
 constexpr int ad_SUB_Tracking = 9783;
 constexpr int ad_SUB_Elevation = 9784;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm activator {66935}; // ") Activator ("
+constexpr game::StrImm coop {56024}; // "coop"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm ent {66937}; // ".......... Ent ("
+constexpr game::StrImm error_nl {66936}; // ") - ERROR!!\n"
+constexpr game::StrImm nl {62831}; // ")\n"
+constexpr game::StrImm skill {51107}; // "skill"
+constexpr game::StrImm sky {66938}; // "SKY"
+constexpr game::StrImm str_ {66934}; // ".......... Str ("
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -223,24 +236,24 @@ void ad_trigger_strs (Str ad_target_strs, Ent ad_activator_ent)
 	if (E(ad_activator_ent)->ad_nodebuginfo == G->cVR_OffHand)
 	{
 		// dprint("\b[STR_TRIG]\b Str ("); dprint(ad_target_strs);
-		bi::dprint (QSTRS(66934, ".......... Str ("));
+		bi::dprint (qstr::str_);
 		bi::dprint (ad_target_strs);
 		// dprint(") Activator ("); dprint(ad_activator_ent.classname);
-		bi::dprint (QSTRS(66935, ") Activator ("));
+		bi::dprint (qstr::activator);
 		bi::dprint (E(ad_activator_ent)->classname);
 		// if (ad_target_strs == "") dprint(") - ERROR!!\n");
-		if (QCPP_SEQ(ad_target_strs, QSTR(53425, "")))
+		if (QCPP_SEQ(ad_target_strs, qstr::empty))
 		{
-			bi::dprint (QSTRS(66936, ") - ERROR!!\n"));
+			bi::dprint (qstr::error_nl);
 			// else dprint(")\n");
 		}
 		else
 		{
-			bi::dprint (QSTRS(62831, ")\n"));
+			bi::dprint (qstr::nl);
 			// if (ad_target_strs != "") {
 		}
 	}
-	if (QI(QCPP_SNE(ad_target_strs, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(ad_target_strs, qstr::empty)))
 	{
 		// ad_tself = self;
 		ad_tself = G->self.ofs ();
@@ -299,20 +312,20 @@ void ad_trigger_ent (Ent ad_target_ent, Ent ad_activator_ent)
 	if (E(ad_activator_ent)->ad_nodebuginfo == G->cVR_OffHand)
 	{
 		// dprint("\b[ENT_TRIG]\b Ent ("); dprint(ftos(ad_target_ent.ad_classtype));
-		bi::dprint (QSTRS(66937, ".......... Ent ("));
+		bi::dprint (qstr::ent);
 		bi::dprint (bi::ftos (E(ad_target_ent)->ad_classtype));
 		// dprint(") Activator ("); dprint(ad_activator_ent.classname);
-		bi::dprint (QSTRS(66935, ") Activator ("));
+		bi::dprint (qstr::activator);
 		bi::dprint (E(ad_activator_ent)->classname);
 		// if (!ad_target_ent) dprint(") - ERROR!!\n");
 		if (!ad_target_ent)
 		{
-			bi::dprint (QSTRS(66936, ") - ERROR!!\n"));
+			bi::dprint (qstr::error_nl);
 			// else dprint(")\n");
 		}
 		else
 		{
-			bi::dprint (QSTRS(62831, ")\n"));
+			bi::dprint (qstr::nl);
 			// if (ad_target_ent && ad_target_ent.use) {
 		}
 	}
@@ -431,7 +444,7 @@ float ad_check_skycontent (Ent self, glm::vec3 ad_targ_origin)
 		// ad_texturename = getsurfacetexture(world, ad_surfnum);
 		ad_texturename = bi::getsurfacetexture (G->world, ad_surfnum).id ();
 		// if (strncasecmp(ad_texturename, "SKY", 3) == 0) return ad_TRUE;
-		t0 = QI(bi::strncasecmp (Str (ad_texturename), QSTRS(66938, "SKY"), 3.0f) == 0.0f);
+		t0 = QI(bi::strncasecmp (Str (ad_texturename), qstr::sky, 3.0f) == 0.0f);
 		if (!t0) goto s445533;
 		return G->TRUE_;
 	}
@@ -589,7 +602,7 @@ void ad_entity_hide (Ent ad_targ)
 	// ad_targ.modelindex = 0;    // Make sure no model
 	ad_targ.set (&qfields::modelindex, 0.0f);
 	// setmodel (ad_targ, "");    // invisible
-	bi::setmodel (ad_targ, QSTRS(53425, ""));
+	bi::setmodel (ad_targ, qstr::empty);
 	// };
 }
 
@@ -783,7 +796,7 @@ float ad_check_nightmare (Ent self)
 		// if (ad_skill_cvar != ad_TRUE) { ad_skill = cvar("skill"); ad_skill_cvar = ad_TRUE; }
 		if (G->ad_skill_cvar != G->TRUE_)
 		{
-			G->ad_skill = bi::cvar (QSTRS(51107, "skill"));
+			G->ad_skill = bi::cvar (qstr::skill);
 			G->ad_skill_cvar = G->TRUE_;
 		}
 		// if (ad_skill >= ad_SKILL_NIGHTMARE) return ad_FALSE;
@@ -823,7 +836,7 @@ float ad_check_coop (Ent self)
 		// if (ad_coop_cvar != ad_TRUE) { coop = cvar("coop"); ad_coop_cvar = ad_TRUE; }
 		if (G->ad_coop_cvar != G->TRUE_)
 		{
-			G->coop = bi::cvar (QSTRS(56024, "coop"));
+			G->coop = bi::cvar (qstr::coop);
 			G->ad_coop_cvar = G->TRUE_;
 		}
 		// if (self.ad_cooponly == ad_TRUE && coop == ad_TRUE) return ad_FALSE;
@@ -863,17 +876,17 @@ void ad_clear_trigstrs (Ent ad_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_clear_trigstrs);
 	// if (ad_targ.target != "") ad_targ.target = ad_string_null;
-	if (QI(QCPP_SNE(E(ad_targ)->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(ad_targ)->target, qstr::empty)))
 	{
 		ad_targ.set (&qfields::target, G->ad_string_null);
 	}
 	// if (ad_targ.ad_target2 != "") ad_targ.ad_target2 = ad_string_null;
-	if (QI(QCPP_SNE(E(ad_targ)->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(ad_targ)->ad_target2, qstr::empty)))
 	{
 		ad_targ.set (&qfields::ad_target2, G->ad_string_null);
 	}
 	// if (ad_targ.killtarget != "") ad_targ.killtarget = ad_string_null;
-	if (QI(QCPP_SNE(E(ad_targ)->killtarget, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(ad_targ)->killtarget, qstr::empty)))
 	{
 		ad_targ.set (&qfields::killtarget, G->ad_string_null);
 	}
@@ -900,7 +913,7 @@ void ad_model_fade (Ent self)
 		// self.modelindex = 0; // Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
 		// self.model = "";
-		self.set (&qfields::model, QSTRS(53425, ""));
+		self.set (&qfields::model, qstr::empty);
 		// if (self.height == 0) {
 		if (self->height == 0.0f)
 		{

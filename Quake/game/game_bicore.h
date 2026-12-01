@@ -133,3 +133,43 @@ inline float isragdoll (Ent e)
 	return PFC_isragdoll (e.ofs ());
 }
 } // namespace game::bi::core
+
+// The typed prints (GAME_CPP_IDIOMS.md step 8, qcidiom13): QuakeC's `dprint ("x="); dprint (ftos (x)); dprint ("\n");`
+// as `game::dprint (qstr::x_eq, x, qstr::nl);`. Each piece is printed as its own one-argument builtin call printed it
+// (the same text, the same Con_DPrintf / SV_BroadcastPrintf calls in the same order): a string as it is, a float as
+// ftos formats it, a vector as vtos, with no tempstring, no OFS_PARM store and no dispatch. The arguments are evaluated
+// before the first piece is printed: Misc/quakevr/game_prints.py merges only pieces that read no state a print changes.
+namespace game
+{
+namespace detail
+{
+template <void (*P) (const char *const *, int)> void printPiece (Str s)
+{
+	const char *t = s.c_str ();
+	P (&t, 1);
+}
+template <void (*P) (const char *const *, int)> void printPiece (float v)
+{
+	char b[PFC_TEXT_LENGTH];
+	PFC_ftostext (v, b);
+	const char *t = b;
+	P (&t, 1);
+}
+template <void (*P) (const char *const *, int)> void printPiece (const glm::vec3 &v)
+{
+	char b[PFC_TEXT_LENGTH];
+	PFC_vtostext (&v.x, b);
+	const char *t = b;
+	P (&t, 1);
+}
+} // namespace detail
+
+template <typename... A> void dprint (const A &...a)
+{
+	(detail::printPiece<PFC_dprint> (a), ...);
+}
+template <typename... A> void bprint (const A &...a)
+{
+	(detail::printPiece<PFC_bprint> (a), ...);
+}
+} // namespace game

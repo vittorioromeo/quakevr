@@ -71,6 +71,34 @@ constexpr int ad_xxchthon_rise17 = 18763;
 constexpr int ad_xxchthon_awake = 18764;
 constexpr int ad_monster_chthon = 18765;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm chthon_attack1_wav {69985}; // "chthon/attack1.wav"
+constexpr game::StrImm chthon_bounce_wav {67666}; // "chthon/bounce.wav"
+constexpr game::StrImm chthon_death1_wav {69990}; // "chthon/death1.wav"
+constexpr game::StrImm chthon_idle1_wav {70024}; // "chthon/idle1.wav"
+constexpr game::StrImm chthon_lavasplash_wav {69986}; // "chthon/lavasplash.wav"
+constexpr game::StrImm chthon_pain1_wav {69989}; // "chthon/pain1.wav"
+constexpr game::StrImm chthon_sight1_wav {69991}; // "chthon/sight1.wav"
+constexpr game::StrImm dot_dot_dot_dot_dot_dot {70032}; // "........ ("
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm force_wave_hp {70020}; // "...... Force Wave HP ("
+constexpr game::StrImm hp {67610}; // ") HP ("
+constexpr game::StrImm missing_trigger_name_nl {70031}; // "........ Missing trigger name!\n"
+constexpr game::StrImm nl {62831}; // ")\n"
+constexpr game::StrImm no_monster_count_nl {68090}; // ") - no monster count\n"
+constexpr game::StrImm progs_mon_bosschthon_mdl {69988}; // "progs/mon_bosschthon.mdl"
+constexpr game::StrImm space_slash_space {66996}; // " / "
+constexpr game::StrImm te_lavasplash {70022}; // "TE_LAVASPLASH"
+constexpr game::StrImm te_slimesplash {70021}; // "TE_SLIMESPLASH"
+constexpr game::StrImm tr_bosschthon {69998}; // "TR_BOSSCHTHON"
+constexpr game::StrImm tr_bosschthongrn {70023}; // "TR_BOSSCHTHONGRN"
+constexpr game::StrImm trig {67612}; // ") Trig ("
+constexpr game::StrImm was_blown_apart_by_chthon_nl {69999}; // " was blown apart by Chthon\n"
+constexpr game::StrImm wave {69817}; // "...... Wave ("
+constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -173,19 +201,19 @@ void ad_xxchthon_WaveSetupHP (Ent self)
 		self.set (&qfields::ad_bosswavetrig, t0);
 		// dprint("\b[BOSS]\b Wave ("); dprint(ftos(self.ad_bosswave));
 	}
-	bi::dprint (QSTRS(69817, "...... Wave ("));
+	bi::dprint (qstr::wave);
 	bi::dprint (bi::ftos (self->ad_bosswave));
 	// dprint(" / "); dprint(ftos(self.ad_bosswavetotal));
-	bi::dprint (QSTRS(66996, " / "));
+	bi::dprint (qstr::space_slash_space);
 	bi::dprint (bi::ftos (self->ad_bosswavetotal));
 	// dprint(") HP ("); dprint(ftos(self.health));
-	bi::dprint (QSTRS(67610, ") HP ("));
+	bi::dprint (qstr::hp);
 	bi::dprint (bi::ftos (self->health));
 	// dprint(") Trig ("); dprint(ftos(self.ad_bosswavetrig));
-	bi::dprint (QSTRS(67612, ") Trig ("));
+	bi::dprint (qstr::trig);
 	bi::dprint (bi::ftos (self->ad_bosswavetrig));
 	// dprint(")\n");
-	bi::dprint (QSTRS(62831, ")\n"));
+	bi::dprint (qstr::nl);
 	// };
 }
 
@@ -199,7 +227,7 @@ float ad_xxchthon_WaveCheck ()
 	if (self->health > 1.0f && self->health < self->ad_bosswavetrig)
 	{
 		// self.noise = "";
-		self.set (&qfields::noise, QSTRS(53425, ""));
+		self.set (&qfields::noise, qstr::empty);
 		// if (self.ad_bosswave == 1) self.noise = self.noise1;
 		switch (qcpp_case(self->ad_bosswave))
 		{
@@ -220,7 +248,7 @@ float ad_xxchthon_WaveCheck ()
 			break;
 		}
 		// if (self.noise != "") ad_trigger_strs(self.noise, self);
-		if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(self->noise, qstr::empty)))
 		{
 			qc::ad_trigger_strs(self->noise, G->self);
 		}
@@ -245,13 +273,13 @@ void ad_xxchthon_WaveTrigger ()
 	// ad_T_Damage (self, self, self, (self.health-self.ad_bosswavetrig)+1, ad_NOARMOR);
 	qc::ad_T_Damage(G->self, G->self, G->self, (E(G->self)->health - E(G->self)->ad_bosswavetrig) + 1.0f, G->VR_ATT_DAGGER_);
 	// dprint("\b[BOSS]\b Force Wave HP ("); dprint(ftos(self.health));
-	bi::dprint (QSTRS(70020, "...... Force Wave HP ("));
+	bi::dprint (qstr::force_wave_hp);
 	bi::dprint (bi::ftos (E(G->self)->health));
 	// dprint(") Trig ("); dprint(ftos(self.ad_bosswavetrig));
-	bi::dprint (QSTRS(67612, ") Trig ("));
+	bi::dprint (qstr::trig);
 	bi::dprint (bi::ftos (E(G->self)->ad_bosswavetrig));
 	// dprint(")\n");
-	bi::dprint (QSTRS(62831, ")\n"));
+	bi::dprint (qstr::nl);
 	// };
 }
 
@@ -340,7 +368,7 @@ void ad_xxchthon_missile (Ent self, glm::vec3 ad_orgofs)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(69985, "chthon/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::chthon_attack1_wav, 1.0f, G->TRUE_);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
 	ad_offang = bi::vectoangles (E(self->enemy)->origin - self->origin);
 	// makevectors (ad_offang);
@@ -610,7 +638,7 @@ void ad_xxchthon_lavasplash (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxchthon_lavasplash);
 	// sound (self, ad_CHAN_BODY, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69986, "chthon/lavasplash.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
 	// if (ad_ext_dppart) {
 	if (G->ad_ext_dppart != 0.0f)
 	{
@@ -618,13 +646,13 @@ void ad_xxchthon_lavasplash (Ent self)
 		if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
 			// pointparticles(particleeffectnum("TE_SLIMESPLASH"), self.origin, '0 0 0', 1);
-			bi::particleeffectnum (QSTRS(70021, "TE_SLIMESPLASH"));
+			bi::particleeffectnum (qstr::te_slimesplash);
 			bi::pointparticles (F(OFS_RETURN), self->origin, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 			// else
 			goto s602543;
 		}
 		// pointparticles(particleeffectnum("TE_LAVASPLASH"), self.origin, '0 0 0', 1);
-		bi::particleeffectnum (QSTRS(70022, "TE_LAVASPLASH"));
+		bi::particleeffectnum (qstr::te_lavasplash);
 		bi::pointparticles (F(OFS_RETURN), self->origin, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 		// };
 		return;
@@ -690,7 +718,7 @@ void ad_xxchthon_explosion (Ent self)
 		self.set (&qfields::lip, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// ad_SpawnExplosion(self.lip, self.oldorigin, "");
 	}
-	qc::ad_SpawnExplosion(self->lip, self->oldorigin, QSTRS(53425, ""));
+	qc::ad_SpawnExplosion(self->lip, self->oldorigin, qstr::empty);
 	// ad_ThrowGib(11, 1);
 	qc::ad_ThrowGib(self, 11.0f, 1.0f);
 	// };
@@ -801,7 +829,7 @@ void ad_xxchthon_die (Ent self)
 	// self.max_health = ad_MON_GIBEXPLOSION;
 	self.set (&qfields::max_health, G->CONTENT_SLIME_);
 	// sound (self, ad_CHAN_VOICE, "chthon/death1.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(69990, "chthon/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::chthon_death1_wav, 1.0f, G->TRUE_);
 	// ad_xxchthon_death1 ();
 	qc::ad_xxchthon_death1();
 	// };
@@ -1101,7 +1129,7 @@ void ad_monster_chthon (Ent self)
 		return;
 	}
 	// self.mdl = "progs/mon_bosschthon.mdl";
-	self.set (&qfields::mdl, QSTRS(69988, "progs/mon_bosschthon.mdl"));
+	self.set (&qfields::mdl, qstr::progs_mon_bosschthon_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model(ad_MODEL_PROJ_CHTHON1);
@@ -1119,7 +1147,7 @@ void ad_monster_chthon (Ent self)
 		// precache_model (ad_MODEL_PROJ_SLIME);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_SLIME));
 		// self.ad_dpp_name = "TR_BOSSCHTHONGRN";
-		self.set (&qfields::ad_dpp_name, QSTRS(70023, "TR_BOSSCHTHONGRN"));
+		self.set (&qfields::ad_dpp_name, qstr::tr_bosschthongrn);
 		// self.ad_gibtype = ad_GIBTYPE_POISON;
 		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// self.ad_poisonous = ad_TRUE;
@@ -1138,32 +1166,32 @@ void ad_monster_chthon (Ent self)
 		// precache_model (ad_MODEL_PROJ_LAVA);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_LAVA));
 		// self.ad_dpp_name = "TR_BOSSCHTHON";
-		self.set (&qfields::ad_dpp_name, QSTRS(69998, "TR_BOSSCHTHON"));
+		self.set (&qfields::ad_dpp_name, qstr::tr_bosschthon);
 		// self.ad_poisonous = ad_FALSE;
 		self.set (&qfields::ad_poisonous, 0.0f);
 		// self.ad_idle_sound = "chthon/idle1.wav";
 	}
-	self.set (&qfields::ad_idle_sound, QSTRS(70024, "chthon/idle1.wav"));
+	self.set (&qfields::ad_idle_sound, qstr::chthon_idle1_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("chthon/attack1.wav");
-	bi::precache_sound (QSTRS(69985, "chthon/attack1.wav"));
+	bi::precache_sound (qstr::chthon_attack1_wav);
 	// precache_sound ("weapons/rocket1i.wav");
-	bi::precache_sound (QSTRS(56741, "weapons/rocket1i.wav"));
+	bi::precache_sound (qstr::weapons_rocket1i_wav);
 	// precache_sound ("chthon/bounce.wav");
-	bi::precache_sound (QSTRS(67666, "chthon/bounce.wav"));
+	bi::precache_sound (qstr::chthon_bounce_wav);
 	// self.ad_pain_sound = "chthon/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTRS(69989, "chthon/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, qstr::chthon_pain1_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound ("chthon/death1.wav");
-	bi::precache_sound (QSTRS(69990, "chthon/death1.wav"));
+	bi::precache_sound (qstr::chthon_death1_wav);
 	// self.ad_sight_sound = "chthon/sight1.wav";
-	self.set (&qfields::ad_sight_sound, QSTRS(69991, "chthon/sight1.wav"));
+	self.set (&qfields::ad_sight_sound, qstr::chthon_sight1_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound ("chthon/lavasplash.wav");
-	bi::precache_sound (QSTRS(69986, "chthon/lavasplash.wav"));
+	bi::precache_sound (qstr::chthon_lavasplash_wav);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
@@ -1188,7 +1216,7 @@ void ad_monster_chthon (Ent self)
 	// self.ad_gibbed = ad_FALSE;   // Still in one piece
 	self.set (&qfields::ad_gibbed, 0.0f);
 	// self.ad_deathstring = " was blown apart by Chthon\n";
-	self.set (&qfields::ad_deathstring, QSTRS(69999, " was blown apart by Chthon\n"));
+	self.set (&qfields::ad_deathstring, qstr::was_blown_apart_by_chthon_nl);
 	// self.ad_lastorigin = self.origin; // Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// self.frame = 0; self.ad_exactskin = self.skin;
@@ -1244,10 +1272,10 @@ void ad_monster_chthon (Ent self)
 	// self.style = 0;
 	self.set (&qfields::style, 0.0f);
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[CHTHON]\b Missing trigger name!\n");
-		bi::dprint (QSTRS(70031, "........ Missing trigger name!\n"));
+		bi::dprint (qstr::missing_trigger_name_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// return;
@@ -1265,10 +1293,10 @@ void ad_monster_chthon (Ent self)
 		if (E(G->world)->ad_no_moncountdevmsg <= 0.0f)
 		{
 			// dprint("\b[CHTHON]\b ("); dprint(self.targetname);
-			bi::dprint (QSTRS(70032, "........ ("));
+			bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
 			bi::dprint (self->targetname);
 			// dprint(") - no monster count\n");
-			bi::dprint (QSTRS(68090, ") - no monster count\n"));
+			bi::dprint (qstr::no_monster_count_nl);
 		}
 		// else total_monsters = total_monsters + 1;
 	}

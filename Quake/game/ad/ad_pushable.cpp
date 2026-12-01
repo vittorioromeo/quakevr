@@ -49,6 +49,11 @@ constexpr int ad_func_pushable_off = 10013;
 constexpr int ad_func_pushable_on = 10014;
 constexpr int ad_func_pushable = 10015;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -239,7 +244,7 @@ void ad_func_pushable_touch (Ent self)
 	t1 = QF(QCPP_ADDRESS(self, fld::ad_pain_finished, 458630));
 	QCPP_STOREP(QI(t1), QI(G->time + 0.5f));
 	// if (self.ad_message2 != "" && self.ad_idletimer < time) {
-	t0 = QCPP_SNE(self->ad_message2, QSTR(53425, ""));
+	t0 = QCPP_SNE(self->ad_message2, qstr::empty);
 	if (QI(t0))
 	{
 		t1 = self->ad_idletimer < G->time;
@@ -257,7 +262,7 @@ void ad_func_pushable_touch (Ent self)
 		// if (self.wait < 0) self.ad_message2 = "";
 		if (self->wait < 0.0f)
 		{
-			self.set (&qfields::ad_message2, QSTRS(53425, ""));
+			self.set (&qfields::ad_message2, qstr::empty);
 		}
 		// if (self.ad_oldenemy != other || self.ad_meleetimer < time) {
 	}
@@ -363,7 +368,7 @@ void ad_func_pushable_death ()
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
 	QSETV3(G->self, fld::oldorigin, 458750, QV(OFS_RETURN));
 	// if (self.ad_target2 != "") {
-	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_target2, qstr::empty)))
 	{
 		// self.enemy = find (world, targetname, self.ad_target2);
 		game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->self)->ad_target2));
@@ -399,12 +404,12 @@ void ad_func_pushable_death ()
 		qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
 	}
 	// if (self.ad_deathtarget != "") ad_trigger_strs(self.ad_deathtarget, self.ad_activate);
-	if (QI(QCPP_SNE(E(G->self)->ad_deathtarget, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_deathtarget, qstr::empty)))
 	{
 		qc::ad_trigger_strs(game::Str (QI(E(G->self)->ad_deathtarget.bits ())), Ent (QI(E(G->self)->ad_activate.bits ())));
 	}
 	// if (self.target != "") ad_trigger_strs(self.target, self.ad_activate);
-	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->target, qstr::empty)))
 	{
 		qc::ad_trigger_strs(game::Str (QI(E(G->self)->target.bits ())), Ent (QI(E(G->self)->ad_activate.bits ())));
 	}
@@ -413,7 +418,7 @@ void ad_func_pushable_death ()
 	t1 = QI(t0 != 0.0f);
 	if (t1)
 	{
-		t1 = QI(QCPP_SNE(E(G->self)->message, QSTR(53425, "")));
+		t1 = QI(QCPP_SNE(E(G->self)->message, qstr::empty));
 	}
 	if (t0 && QF(t1))
 	{
@@ -424,9 +429,9 @@ void ad_func_pushable_death ()
 	if (E(G->self)->wait < 0.0f)
 	{
 		// self.target = self.ad_deathtarget = self.message = "";
-		game::self ().set (&qfields::message, QSTRS(53425, ""));
-		game::self ().set (&qfields::ad_deathtarget, QSTRS(53425, ""));
-		game::self ().set (&qfields::target, QSTRS(53425, ""));
+		game::self ().set (&qfields::message, qstr::empty);
+		game::self ().set (&qfields::ad_deathtarget, qstr::empty);
+		game::self ().set (&qfields::target, qstr::empty);
 	}
 	// self.ad_move_state = ad_bmodel_origin(self);
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
@@ -587,7 +592,7 @@ void ad_func_pushable_off (Ent self)
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	bi::setmodel (self, QSTRS(53425, ""));
+	bi::setmodel (self, qstr::empty);
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// };
@@ -720,17 +725,17 @@ void ad_func_pushable ()
 	else if (E(G->self)->style == G->MOVETYPE_BOUNCE_)
 	{
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
-		if (QCPP_SEQ(E(G->self)->noise1, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->noise1, qstr::empty))
 		{
 			game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.noise2 == "") self.noise2 = ad_SOUND_EMPTY;
-		if (QCPP_SEQ(E(G->self)->noise2, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->noise2, qstr::empty))
 		{
 			game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.noise3 == "") self.noise3 = ad_SOUND_EMPTY;
-		if (QCPP_SEQ(E(G->self)->noise3, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->noise3, qstr::empty))
 		{
 			game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_EMPTY));
 		}

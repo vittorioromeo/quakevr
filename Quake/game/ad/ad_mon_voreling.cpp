@@ -152,6 +152,25 @@ constexpr int ad_monster_shalrathminion = 17683;
 constexpr int ad_setup_voreling = 17684;
 constexpr int ad_minion_voreling = 17685;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm monster_voreling {57081}; // "monster_voreling"
+constexpr game::StrImm progs_gib_voreleg_mdl {69610}; // "progs/gib_voreleg.mdl"
+constexpr game::StrImm progs_gib_vorelegp_mdl {69608}; // "progs/gib_vorelegp.mdl"
+constexpr game::StrImm progs_mon_voreling_mdl {69609}; // "progs/mon_voreling.mdl"
+constexpr game::StrImm progs_mon_vorelingp_mdl {69607}; // "progs/mon_vorelingp.mdl"
+constexpr game::StrImm voreling_attackmunch_wav {69604}; // "voreling/attackmunch.wav"
+constexpr game::StrImm voreling_attacktear_wav {69605}; // "voreling/attacktear.wav"
+constexpr game::StrImm voreling_death_wav {69606}; // "voreling/death.wav"
+constexpr game::StrImm voreling_hiss2_wav {69603}; // "voreling/hiss2.wav"
+constexpr game::StrImm voreling_idle_wav {69611}; // "voreling/idle.wav"
+constexpr game::StrImm voreling_jumpland_wav {69613}; // "voreling/jumpland.wav"
+constexpr game::StrImm voreling_miss_wav {67640}; // "voreling/miss.wav"
+constexpr game::StrImm voreling_pain_wav {69612}; // "voreling/pain.wav"
+constexpr game::StrImm voreling_sight_wav {69614}; // "voreling/sight.wav"
+constexpr game::StrImm was_nibbled_by_a_voreling_nl {69615}; // " was nibbled by a Voreling\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -709,7 +728,7 @@ void ad_voreling_spitacid (Ent self, float ad_sideang)
 	// if (ad_sideang < 0) sound (self, ad_CHAN_WEAPON, "voreling/hiss2.wav", 1, ad_ATTN_NORM);
 	if (ad_sideang < 0.0f)
 	{
-		qc::sound(self, G->TRUE_, QSTRS(69603, "voreling/hiss2.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::voreling_hiss2_wav, 1.0f, G->TRUE_);
 	}
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
@@ -871,12 +890,12 @@ void ad_voreling_melee ()
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69604, "voreling/attackmunch.wav"), G->TRUE_, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::voreling_attackmunch_wav, G->TRUE_, G->TRUE_);
 		// else sound(self, ad_CHAN_VOICE, "voreling/attacktear.wav", ad_TRUE, ad_TRUE);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69605, "voreling/attacktear.wav"), G->TRUE_, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::voreling_attacktear_wav, G->TRUE_, G->TRUE_);
 		// ad_ldmg = (random() + random() + random()) * 3;
 	}
 	t0 = QI(qbi::random());
@@ -1815,7 +1834,7 @@ void ad_voreling_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "voreling/death.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69606, "voreling/death.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::voreling_death_wav, 1.0f, G->TRUE_);
 		// if (random() < 0.6) ad_voreling_die1();
 		t0 = QI(qbi::random() < 0.600000024f);
 		if (t0)
@@ -1848,9 +1867,9 @@ void ad_monster_voreling ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.mdl = "progs/mon_vorelingp.mdl";
-		self.set (&qfields::mdl, QSTRS(69607, "progs/mon_vorelingp.mdl"));
+		self.set (&qfields::mdl, qstr::progs_mon_vorelingp_mdl);
 		// self.ad_gib1mdl = "progs/gib_vorelegp.mdl"; // Single Leg
-		self.set (&qfields::ad_gib1mdl, QSTRS(69608, "progs/gib_vorelegp.mdl"));
+		self.set (&qfields::ad_gib1mdl, qstr::progs_gib_vorelegp_mdl);
 		// precache_model (self.mdl);
 		bi::precache_model (self->mdl);
 		// precache_model (self.ad_gib1mdl);
@@ -1868,36 +1887,36 @@ void ad_monster_voreling ()
 	if (t0 || t1)
 	{
 		// self.mdl = "progs/mon_voreling.mdl";
-		self.set (&qfields::mdl, QSTRS(69609, "progs/mon_voreling.mdl"));
+		self.set (&qfields::mdl, qstr::progs_mon_voreling_mdl);
 		// self.ad_gib1mdl = "progs/gib_voreleg.mdl";  // Single Leg
-		self.set (&qfields::ad_gib1mdl, QSTRS(69610, "progs/gib_voreleg.mdl"));
+		self.set (&qfields::ad_gib1mdl, qstr::progs_gib_voreleg_mdl);
 		// precache_model (self.mdl);
 		bi::precache_model (self->mdl);
 		// precache_model (self.ad_gib1mdl);
 		bi::precache_model (self->ad_gib1mdl);
 	}
 	// self.ad_idle_sound = "voreling/idle.wav";
-	self.set (&qfields::ad_idle_sound, QSTRS(69611, "voreling/idle.wav"));
+	self.set (&qfields::ad_idle_sound, qstr::voreling_idle_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound("voreling/death.wav");
-	bi::precache_sound (QSTRS(69606, "voreling/death.wav"));
+	bi::precache_sound (qstr::voreling_death_wav);
 	// self.ad_pain_sound = "voreling/pain.wav";
-	self.set (&qfields::ad_pain_sound, QSTRS(69612, "voreling/pain.wav"));
+	self.set (&qfields::ad_pain_sound, qstr::voreling_pain_wav);
 	// precache_sound(self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound("voreling/miss.wav"); // Spit misses
-	bi::precache_sound (QSTRS(67640, "voreling/miss.wav"));
+	bi::precache_sound (qstr::voreling_miss_wav);
 	// precache_sound("voreling/hiss2.wav"); // Spit attack
-	bi::precache_sound (QSTRS(69603, "voreling/hiss2.wav"));
+	bi::precache_sound (qstr::voreling_hiss2_wav);
 	// precache_sound("voreling/attackmunch.wav");
-	bi::precache_sound (QSTRS(69604, "voreling/attackmunch.wav"));
+	bi::precache_sound (qstr::voreling_attackmunch_wav);
 	// precache_sound("voreling/attacktear.wav");
-	bi::precache_sound (QSTRS(69605, "voreling/attacktear.wav"));
+	bi::precache_sound (qstr::voreling_attacktear_wav);
 	// precache_sound("voreling/jumpland.wav");
-	bi::precache_sound (QSTRS(69613, "voreling/jumpland.wav"));
+	bi::precache_sound (qstr::voreling_jumpland_wav);
 	// self.ad_sight_sound = "voreling/sight.wav";
-	self.set (&qfields::ad_sight_sound, QSTRS(69614, "voreling/sight.wav"));
+	self.set (&qfields::ad_sight_sound, qstr::voreling_sight_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// if (self.ad_classtype != ad_CT_CACHEVORELING) ad_setup_voreling();
@@ -1958,7 +1977,7 @@ void ad_setup_voreling ()
 	// self.ad_poisonous = ad_FALSE;    // Use swamplings if wanting poison
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was nibbled by a Voreling\n";
-	self.set (&qfields::ad_deathstring, QSTRS(69615, " was nibbled by a Voreling\n"));
+	self.set (&qfields::ad_deathstring, qstr::was_nibbled_by_a_voreling_nl);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
@@ -2096,7 +2115,7 @@ void ad_minion_voreling (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// ad_minion = spawn();
 	ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_voreling"; // For function searching
-	Ent (ad_minion).set (&qfields::classname, QSTRS(57081, "monster_voreling"));
+	Ent (ad_minion).set (&qfields::classname, qstr::monster_voreling);
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location
 	bi::setorigin (Ent (ad_minion), ad_minion_org);
 	// ad_minion.owner = self.owner;    // Spawner Parent Link
@@ -2133,24 +2152,24 @@ void ad_minion_voreling (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	if ((float)((int)E(ad_minion)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// ad_minion.mdl = "progs/mon_vorelingp.mdl";  // Purpler horror
-		Ent (ad_minion).set (&qfields::mdl, QSTRS(69607, "progs/mon_vorelingp.mdl"));
+		Ent (ad_minion).set (&qfields::mdl, qstr::progs_mon_vorelingp_mdl);
 		// ad_minion.ad_gib1mdl = "progs/gib_vorelegp.mdl"; // Single Leg
-		Ent (ad_minion).set (&qfields::ad_gib1mdl, QSTRS(69608, "progs/gib_vorelegp.mdl"));
+		Ent (ad_minion).set (&qfields::ad_gib1mdl, qstr::progs_gib_vorelegp_mdl);
 		// else {
 		// ad_minion.mdl = "progs/mon_voreling.mdl";  // Creamy delight
 	}
 	else
 	{
-		Ent (ad_minion).set (&qfields::mdl, QSTRS(69609, "progs/mon_voreling.mdl"));
+		Ent (ad_minion).set (&qfields::mdl, qstr::progs_mon_voreling_mdl);
 		// ad_minion.ad_gib1mdl = "progs/gib_voreleg.mdl"; // Single Leg
-		Ent (ad_minion).set (&qfields::ad_gib1mdl, QSTRS(69610, "progs/gib_voreleg.mdl"));
+		Ent (ad_minion).set (&qfields::ad_gib1mdl, qstr::progs_gib_voreleg_mdl);
 		// ad_minion.ad_idle_sound = "voreling/idle.wav";
 	}
-	Ent (ad_minion).set (&qfields::ad_idle_sound, QSTRS(69611, "voreling/idle.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_sound, qstr::voreling_idle_wav);
 	// ad_minion.ad_sight_sound = "voreling/sight.wav";
-	Ent (ad_minion).set (&qfields::ad_sight_sound, QSTRS(69614, "voreling/sight.wav"));
+	Ent (ad_minion).set (&qfields::ad_sight_sound, qstr::voreling_sight_wav);
 	// ad_minion.ad_pain_sound = "voreling/pain.wav";
-	Ent (ad_minion).set (&qfields::ad_pain_sound, QSTRS(69612, "voreling/pain.wav"));
+	Ent (ad_minion).set (&qfields::ad_pain_sound, qstr::voreling_pain_wav);
 	// ad_minion.nextthink = time + 0.01;
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// ad_minion.think = ad_setup_voreling;

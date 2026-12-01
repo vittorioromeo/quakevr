@@ -38,6 +38,26 @@ constexpr int cu_void_find_teleport = 22709;
 constexpr int cu_void_lock = 22710;
 constexpr int cu_func_void = 22711;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm gl_cshiftpercent {76027}; // "gl_cshiftpercent"
+constexpr game::StrImm gl_farclip {76028}; // "gl_farclip"
+constexpr game::StrImm info_teleport_destination {59625}; // "info_teleport_destination"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm nl_v_cshift {76024}; // "\nv_cshift "
+constexpr game::StrImm nl_v_cshift_0_0_0 {76023}; // "\nv_cshift 0 0 0 "
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm player_land2_wav {56591}; // "player/land2.wav"
+constexpr game::StrImm player_q3fall_wav {76029}; // "player/q3fall.wav"
+constexpr game::StrImm player_splat1_wav {76030}; // "player/splat1.wav"
+constexpr game::StrImm player_voidmonitor {76026}; // "player_voidmonitor"
+constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm trigger_void {75903}; // "trigger_void"
+constexpr game::StrImm void_ghost {76031}; // "void_ghost"
+constexpr game::StrImm void_plunge_trigger {76032}; // "void_plunge_trigger"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -62,11 +82,11 @@ void cu_TintScreen (Ent cu_who, float cu_amt)
 		return;
 	}
 	// stuffcmd(cu_who, "\nv_cshift 0 0 0 ");
-	qc::stuffcmd(cu_who, QSTRS(76023, "\nv_cshift 0 0 0 "));
+	qc::stuffcmd(cu_who, qstr::nl_v_cshift_0_0_0);
 	// stuffcmd(cu_who, ftos(cu_amt));
 	qc::stuffcmd(cu_who, game::Str (QI(bi::ftos (cu_amt).bits ())));
 	// stuffcmd(cu_who, "\n");
-	qc::stuffcmd(cu_who, QSTRS(53510, "\n"));
+	qc::stuffcmd(cu_who, qstr::nl);
 	// }
 }
 
@@ -100,23 +120,23 @@ void cu_TintScreenColor (Ent cu_who, float cu_amt, glm::vec3 cu_color)
 		return;
 	}
 	// stuffcmd(cu_who, "\nv_cshift ");
-	qc::stuffcmd(cu_who, QSTRS(76024, "\nv_cshift "));
+	qc::stuffcmd(cu_who, qstr::nl_v_cshift);
 	// stuffcmd(cu_who, ftos(cu_color_x));
 	qc::stuffcmd(cu_who, game::Str (QI(bi::ftos (cu_color.x).bits ())));
 	// stuffcmd(cu_who, " ");
-	qc::stuffcmd(cu_who, QSTRS(53739, " "));
+	qc::stuffcmd(cu_who, qstr::space);
 	// stuffcmd(cu_who, ftos(cu_color_y));
 	qc::stuffcmd(cu_who, game::Str (QI(bi::ftos (cu_color.y).bits ())));
 	// stuffcmd(cu_who, " ");
-	qc::stuffcmd(cu_who, QSTRS(53739, " "));
+	qc::stuffcmd(cu_who, qstr::space);
 	// stuffcmd(cu_who, ftos(cu_color_z));
 	qc::stuffcmd(cu_who, game::Str (QI(bi::ftos (cu_color.z).bits ())));
 	// stuffcmd(cu_who, " ");
-	qc::stuffcmd(cu_who, QSTRS(53739, " "));
+	qc::stuffcmd(cu_who, qstr::space);
 	// stuffcmd(cu_who, ftos(cu_amt));
 	qc::stuffcmd(cu_who, game::Str (QI(bi::ftos (cu_amt).bits ())));
 	// stuffcmd(cu_who, "\n");
-	qc::stuffcmd(cu_who, QSTRS(53510, "\n"));
+	qc::stuffcmd(cu_who, qstr::nl);
 	// }
 }
 
@@ -141,7 +161,7 @@ void cu_void_unplunge (Ent cu_e)
 		cu_e.set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// cu_e.model = "progs/player.mdl";
-	cu_e.set (&qfields::model, QSTRS(55482, "progs/player.mdl"));
+	cu_e.set (&qfields::model, qstr::progs_player_mdl);
 	// cu_SUB_CallAsSelf(cu_W_ResetWeaponState, cu_e); // restore weaponmodel
 	qc::cu_SUB_CallAsSelf(G->cu_W_ResetWeaponState, cu_e);
 	// cu_TintScreen(cu_e,0);
@@ -183,7 +203,7 @@ float cu_void_salvation (Ent cu_me, Ent cu_o)
 		// cu_teleport(cu_o, cu_spot, cu_TRUE, cu_TRUE);
 		qc::cu_teleport(cu_o, Ent (cu_spot), G->TRUE_, G->TRUE_);
 		// sound (cu_o, cu_CHAN_VOICE, "player/land2.wav", 1, cu_ATTN_NORM);
-		qc::sound(cu_o, G->VR_ATT_DAGGER_, QSTRS(56591, "player/land2.wav"), 1.0f, G->TRUE_);
+		qc::sound(cu_o, G->VR_ATT_DAGGER_, qstr::player_land2_wav, 1.0f, G->TRUE_);
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
@@ -242,7 +262,7 @@ void cu_void_func_touch ()
 		return;
 	}
 	// else if (other.classname != "player") // not a living player who IS in noclip
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
 	{
 		// if (other.takedamage)
 		if (E(G->other)->takedamage != 0.0f)
@@ -250,7 +270,7 @@ void cu_void_func_touch ()
 			// other.cu_customflags |= cu_CFL_PLUNGE; // set this so Killed() doesn't throw gibs
 			G->other.set (&qfields::cu_customflags, (float)((int)E(G->other)->cu_customflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 			// if (other.enemy.classname == "player")
-			if (QCPP_SEQ(E(E(G->other)->enemy)->classname, QSTR(53483, "player")))
+			if (QCPP_SEQ(E(E(G->other)->enemy)->classname, qstr::player))
 			{
 				// cu_Killed(other,other.enemy, cu_DMGTYPE_FALLING);
 				qc::cu_Killed(G->other, Ent (QI(E(G->other)->enemy.bits ())), G->VR_HANDGUARD_MAIN_);
@@ -258,7 +278,7 @@ void cu_void_func_touch ()
 				return;
 			}
 			// else if (other.cu_oldenemy.classname == "player")
-			if (QCPP_SEQ(E(E(G->other)->cu_oldenemy)->classname, QSTR(53483, "player")))
+			if (QCPP_SEQ(E(E(G->other)->cu_oldenemy)->classname, qstr::player))
 			{
 				// cu_Killed(other,other.cu_oldenemy, cu_DMGTYPE_FALLING);
 				qc::cu_Killed(G->other, Ent (QI(E(G->other)->cu_oldenemy.bits ())), G->VR_HANDGUARD_MAIN_);
@@ -435,7 +455,7 @@ void cu_player_spawn_void_monitor (Ent self)
 	// cu_vmon.owner = self;
 	Ent (cu_vmon).set (&qfields::owner, self);
 	// cu_vmon.classname = "player_voidmonitor";
-	Ent (cu_vmon).set (&qfields::classname, QSTRS(76026, "player_voidmonitor"));
+	Ent (cu_vmon).set (&qfields::classname, qstr::player_voidmonitor);
 	// cu_vmon.movetype = cu_MOVETYPE_TOSS;
 	Ent (cu_vmon).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// cu_vmon.solid = cu_SOLID_BBOX;
@@ -461,7 +481,7 @@ void cu_void_trigger_touch ()
 	const Ent self = game::self ();
 	int cu_e, cu_fall, t0;
 	// if (other.classname == "player_voidmonitor")
-	if (QCPP_SEQ(E(G->other)->classname, QSTR(76026, "player_voidmonitor")))
+	if (QCPP_SEQ(E(G->other)->classname, qstr::player_voidmonitor))
 	{
 		// cu_e = other.owner;
 		cu_e = E(G->other)->owner.ofs ();
@@ -506,7 +526,7 @@ s812537:
 	// cu_fall = spawn();
 	cu_fall = bi::spawn ().ofs ();
 	// cu_fall.classname = "trigger_void";
-	Ent (cu_fall).set (&qfields::classname, QSTRS(75903, "trigger_void"));
+	Ent (cu_fall).set (&qfields::classname, qstr::trigger_void);
 	// cu_fall.deathtype = self.deathtype;
 	Ent (cu_fall).set (&qfields::deathtype, self->deathtype);
 	// cu_fall.nextthink = time + 0.05;
@@ -529,10 +549,10 @@ s812537:
 	// cu_fall.cu_fadecolor = self.cu_fadecolor;
 	Ent (cu_fall).set (&qfields::fog_color, self->fog_color);
 	// cu_noTint = ((cvar("gl_cshiftpercent") < cu_CSHIFT_CUTOFF) && cvar("gl_farclip") && !coop); // QVR: Copper's bug fixed as meant (QC reads `x = a && b` as `(x = 
-	t0 = QI(bi::cvar (QSTRS(76027, "gl_cshiftpercent")) < G->VR_GREN_BOUNCE_);
+	t0 = QI(bi::cvar (qstr::gl_cshiftpercent) < G->VR_GREN_BOUNCE_);
 	if (t0)
 	{
-		bi::cvar (QSTRS(76028, "gl_farclip"));
+		bi::cvar (qstr::gl_farclip);
 	}
 	G->cu_noTint = (QF(t0) && F(OFS_RETURN)) && (!G->coop);
 	// }
@@ -583,7 +603,7 @@ s812613:
 	}
 	else
 	{
-		t0 = QI(QCPP_SEQ(E(cu_head)->classname, QSTR(59625, "info_teleport_destination")));
+		t0 = QI(QCPP_SEQ(E(cu_head)->classname, qstr::info_teleport_destination));
 		if (t0)
 		{
 			t1 = QI(!(float)((int)E(cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
@@ -606,7 +626,7 @@ s812631:
 	}
 	else
 	{
-		t0 = QI(QCPP_SEQ(E(cu_head)->classname, QSTR(59625, "info_teleport_destination")));
+		t0 = QI(QCPP_SEQ(E(cu_head)->classname, qstr::info_teleport_destination));
 		if (t0)
 		{
 			t1 = QI(!(float)((int)E(cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
@@ -629,7 +649,7 @@ s812649:
 	}
 	else
 	{
-		t0 = QI(QCPP_SEQ(E(cu_head)->classname, QSTR(59625, "info_teleport_destination")));
+		t0 = QI(QCPP_SEQ(E(cu_head)->classname, qstr::info_teleport_destination));
 		if (t0)
 		{
 			t1 = QI(!(float)((int)E(cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
@@ -651,7 +671,7 @@ s812667:
 		return G->world;
 	}
 	// if (cu_head.classname == "info_teleport_destination" && !(cu_head.cu_customflags & cu_CFL_LOCKED))
-	t0 = QI(QCPP_SEQ(E(cu_head)->classname, QSTR(59625, "info_teleport_destination")));
+	t0 = QI(QCPP_SEQ(E(cu_head)->classname, qstr::info_teleport_destination));
 	if (t0)
 	{
 		t1 = QI(!(float)((int)E(cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
@@ -739,12 +759,12 @@ void cu_func_void (Ent self)
 	// if (self.noise == cu_string_null) self.noise = "player/q3fall.wav";
 	if (QCPP_SEQ(self->noise, G->cu_string_null))
 	{
-		self.set (&qfields::noise, QSTRS(76029, "player/q3fall.wav"));
+		self.set (&qfields::noise, qstr::player_q3fall_wav);
 	}
 	// if (self.noise2 == cu_string_null) self.noise2 = "player/splat1.wav";
 	if (QCPP_SEQ(self->noise2, G->cu_string_null))
 	{
-		self.set (&qfields::noise2, QSTRS(76030, "player/splat1.wav"));
+		self.set (&qfields::noise2, qstr::player_splat1_wav);
 	}
 	// cu_precache_sound3(self.noise);
 	qc::cu_precache_sound3(self->noise);
@@ -775,7 +795,7 @@ void cu_func_void (Ent self)
 	// self.cu_buddy.modelindex = self.modelindex;
 	self->cu_buddy.set (&qfields::modelindex, self->modelindex);
 	// self.cu_buddy.classname = "void_ghost";
-	self->cu_buddy.set (&qfields::classname, QSTRS(76031, "void_ghost"));
+	self->cu_buddy.set (&qfields::classname, qstr::void_ghost);
 	// self.cu_buddy.owner = self;
 	self->cu_buddy.set (&qfields::owner, self);
 	// self.model = cu_string_null;
@@ -792,7 +812,7 @@ void cu_func_void (Ent self)
 	// self.enemy = spawn();
 	self.set (&qfields::enemy, bi::spawn ());
 	// self.enemy.classname = "void_plunge_trigger";
-	self->enemy.set (&qfields::classname, QSTRS(76032, "void_plunge_trigger"));
+	self->enemy.set (&qfields::classname, qstr::void_plunge_trigger);
 	// self.enemy.movetype = cu_MOVETYPE_NONE;
 	self->enemy.set (&qfields::movetype, 0.0f);
 	// self.enemy.solid = cu_SOLID_TRIGGER;

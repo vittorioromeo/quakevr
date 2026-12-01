@@ -59,6 +59,31 @@ constexpr int cu_nomonster_find = 22341;
 constexpr int cu_nomonster_go = 22342;
 constexpr int cu_nomonster = 22343;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm at {75920}; // "' at "
+constexpr game::StrImm at_2 {53810}; // " at "
+constexpr game::StrImm can_t_find_target_nl {75921}; // " can't find target\n"
+constexpr game::StrImm coop {56024}; // "coop"
+constexpr game::StrImm delayeduse {54049}; // "DelayedUse"
+constexpr game::StrImm developer {51092}; // "developer"
+constexpr game::StrImm flymonster_in_wall_at {75923}; // "flymonster in wall at: "
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm monster_boss {53517}; // "monster_boss"
+constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
+constexpr game::StrImm monster_oldone {53858}; // "monster_oldone"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm nomonsters {68086}; // "nomonsters"
+constexpr game::StrImm path_corner {55363}; // "path_corner"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm removed_triggered_spawn {75916}; // "........ removed triggered-spawn "
+constexpr game::StrImm triggered_spawn {75918}; // "........ triggered-spawn "
+constexpr game::StrImm walkmonster_in_wall_at {75922}; // "walkmonster in wall at: "
+constexpr game::StrImm with_no_targetname_at {75917}; // " with no targetname at "
+constexpr game::StrImm with_unmatched_targetname {75919}; // " with unmatched targetname '"
+constexpr game::StrImm zombie {55627}; // "zombie"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -75,16 +100,16 @@ void cu_TallyHitpoints (Ent self)
 	float cu_num, t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	// if (!cvar("developer")) return;
-	t0 = bi::cvar (QSTRS(51092, "developer"));
+	t0 = bi::cvar (qstr::developer);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// if (self.classname == "monster_boss" || self.classname == "monster_oldone")
-	t0 = QCPP_SEQ(self->classname, QSTR(53517, "monster_boss"));
+	t0 = QCPP_SEQ(self->classname, qstr::monster_boss);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(self->classname, QSTR(53858, "monster_oldone")));
+		t1 = QI(QCPP_SEQ(self->classname, qstr::monster_oldone));
 	}
 	if (t0 || QF(t1))
 	{
@@ -104,7 +129,7 @@ void cu_TallyHitpoints (Ent self)
 		}
 		// if (self.cu_type == "zombie")
 	}
-	if (QCPP_SEQ(self->cu_type, QSTR(55627, "zombie")))
+	if (QCPP_SEQ(self->cu_type, qstr::zombie))
 	{
 		// if ( !( self.spawnflags & cu_SPAWN_CRUCIFIED ) )
 		if (!QI((float)((int)self->spawnflags & (int)G->FL_FORCEGRABBABLE_)))
@@ -120,13 +145,13 @@ void cu_TallyHitpoints (Ent self)
 		G->cu_monster_health = G->cu_monster_health + (self->health * cu_num);
 		// if (self.classname == "monster_army")
 	}
-	if (QCPP_SEQ(self->classname, QSTR(53651, "monster_army")))
+	if (QCPP_SEQ(self->classname, qstr::monster_army))
 	{
 		// cu_ammo_total += 5 * cu_DEBUG_DMG_PER_SHELL;
 		G->cu_ammo_total = G->cu_ammo_total + 120.0f;
 	}
 	// if (self.classname == "monster_ogre")
-	if (QCPP_SEQ(self->classname, QSTR(53624, "monster_ogre")))
+	if (QCPP_SEQ(self->classname, qstr::monster_ogre))
 	{
 		// cu_num_rockets += 1;
 		G->cu_num_rockets = G->cu_num_rockets + 1.0f;
@@ -146,14 +171,14 @@ void cu_monster_spawnsetup_go (Ent self)
 	if (QCPP_SEQ(self->targetname, G->cu_string_null))
 	{
 		// " with no targetname at ", vtos(self.origin), "\n");
-		qc::cu_dprint5(QSTRS(75916, "........ removed triggered-spawn "), self->classname, QSTRS(75917, " with no targetname at "), game::Str (QI(bi::vtos (self->origin).bits ())), QSTRS(53510, "\n"));
+		qc::cu_dprint5(qstr::removed_triggered_spawn, self->classname, qstr::with_no_targetname_at, game::Str (QI(bi::vtos (self->origin).bits ())), qstr::nl);
 		// remove(self);
 		bi::remove (self);
 		// return;
 		return;
 	}
 	// if (cvar("developer"))
-	t0 = QI(bi::cvar (QSTRS(51092, "developer")) != 0.0f);
+	t0 = QI(bi::cvar (qstr::developer) != 0.0f);
 	if (t0)
 	{
 		// if (!cu_SUB_VerifyTriggerable())
@@ -161,9 +186,9 @@ void cu_monster_spawnsetup_go (Ent self)
 		if (!t0)
 		{
 			// " with unmatched targetname '", self.targetname);
-			qc::cu_dprint4(QSTRS(75918, "........ triggered-spawn "), self->classname, QSTRS(75919, " with unmatched targetname '"), self->targetname);
+			qc::cu_dprint4(qstr::triggered_spawn, self->classname, qstr::with_unmatched_targetname, self->targetname);
 			// cu_dprint3("' at ", vtos(self.origin), "\n");
-			qc::cu_dprint3(QSTRS(75920, "' at "), game::Str (QI(bi::vtos (self->origin).bits ())), QSTRS(53510, "\n"));
+			qc::cu_dprint3(qstr::at, game::Str (QI(bi::vtos (self->origin).bits ())), qstr::nl);
 			// return;
 			return;
 		}
@@ -211,7 +236,7 @@ float cu_monster_spawnsetup (Ent self, game::Fn cu_spawnthink)
 		return 0.0f;
 	}
 	// if (self.count == -4 && !cvar("coop"))
-	if (self->count == -4.0f && !bi::cvar (QSTRS(56024, "coop")))
+	if (self->count == -4.0f && !bi::cvar (qstr::coop))
 	{
 		// self.count = 0;
 		self.set (&qfields::count, 0.0f);
@@ -304,10 +329,10 @@ float cu_monster_check_enemy_inheritance (Ent)
 		return 0.0f;
 	}
 	// if (!(cu_activator.enemy.classname == "player" || cu_activator.cu_oldenemy.classname == "player"))
-	t0 = QCPP_SEQ(E(E(G->cu_activator)->enemy)->classname, QSTR(53483, "player"));
+	t0 = QCPP_SEQ(E(E(G->cu_activator)->enemy)->classname, qstr::player);
 	if (!QI(t0))
 	{
-		t1 = QCPP_SEQ(E(E(G->cu_activator)->cu_oldenemy)->classname, QSTR(53483, "player"));
+		t1 = QCPP_SEQ(E(E(G->cu_activator)->cu_oldenemy)->classname, qstr::player);
 	}
 	if (!(t0 || t1))
 	{
@@ -645,7 +670,7 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 			// cu_t = spawn();
 			cu_t = bi::spawn ().ofs ();
 			// cu_t.classname = "DelayedUse";
-			Ent (cu_t).set (&qfields::classname, QSTRS(54049, "DelayedUse"));
+			Ent (cu_t).set (&qfields::classname, qstr::delayeduse);
 			// cu_t.nextthink = time + self.delay;
 			Ent (cu_t).set (&qfields::nextthink, G->time + self->delay);
 			// cu_t.think = cu_SUB_UseTargetsGo;
@@ -683,7 +708,7 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 			// cu_t = spawn();
 			cu_t = bi::spawn ().ofs ();
 			// cu_t.classname = "DelayedUse";
-			Ent (cu_t).set (&qfields::classname, QSTRS(54049, "DelayedUse"));
+			Ent (cu_t).set (&qfields::classname, qstr::delayeduse);
 			// cu_t.nextthink = time + self.delay;
 			Ent (cu_t).set (&qfields::nextthink, G->time + self->delay);
 			// cu_t.think = cu_SUB_UseTargetsGo;
@@ -781,10 +806,10 @@ void cu_monster_death_use ()
 		return;
 	}
 	// if (self.enemy.classname != "player")
-	if (QI(QCPP_SNE(E(self->enemy)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(self->enemy)->classname, qstr::player)))
 	{
 		// if (self.cu_oldenemy.classname == "player")
-		if (QCPP_SEQ(E(self->cu_oldenemy)->classname, QSTR(53483, "player")))
+		if (QCPP_SEQ(E(self->cu_oldenemy)->classname, qstr::player))
 		{
 			// cu_activator = self.cu_oldenemy;
 			G->cu_activator = self->cu_oldenemy;
@@ -837,7 +862,7 @@ void cu_monster_start (Ent self)
 	if (G->time > 2.0f)
 	{
 		// if ((self.cu_type != "zombie" || !(self.spawnflags & cu_SPAWN_LYING))) // lying zombies are nonsolid
-		t0 = QCPP_SNE(self->cu_type, QSTR(55627, "zombie"));
+		t0 = QCPP_SNE(self->cu_type, qstr::zombie);
 		if (!QI(t0))
 		{
 			t1 = !(float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
@@ -944,14 +969,14 @@ void cu_monster_start_go ()
 			// dprint (self.classname);
 			bi::dprint (E(G->self)->classname);
 			// dprint (" at ");
-			bi::dprint (QSTRS(53810, " at "));
+			bi::dprint (qstr::at_2);
 			// dprint (vtos(self.origin));
 			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint (" can't find target\n");
-			bi::dprint (QSTRS(75921, " can't find target\n"));
+			bi::dprint (qstr::can_t_find_target_nl);
 		}
 		// if (cu_pathgoal.classname == "path_corner")
-		if (QCPP_SEQ(E(cu_pathgoal)->classname, QSTR(55363, "path_corner")))
+		if (QCPP_SEQ(E(cu_pathgoal)->classname, qstr::path_corner))
 		{
 			// self.goalentity = cu_pathgoal;
 			game::self ().set (&qfields::goalentity, Ent (cu_pathgoal));
@@ -1024,11 +1049,11 @@ void cu_walkmonster_start_go ()
 	if (!t0)
 	{
 		// dprint ("walkmonster in wall at: ");
-		bi::dprint (QSTRS(75922, "walkmonster in wall at: "));
+		bi::dprint (qstr::walkmonster_in_wall_at);
 		// dprint (vtos(self.origin));
 		bi::dprint (bi::vtos (E(G->self)->origin));
 		// dprint ("\n");
-		bi::dprint (QSTRS(53510, "\n"));
+		bi::dprint (qstr::nl);
 	}
 	// if (!self.yaw_speed)
 	if (!QI(E(G->self)->yaw_speed))
@@ -1104,11 +1129,11 @@ void cu_flymonster_start_go ()
 	if (!t0)
 	{
 		// dprint ("flymonster in wall at: ");
-		bi::dprint (QSTRS(75923, "flymonster in wall at: "));
+		bi::dprint (qstr::flymonster_in_wall_at);
 		// dprint (vtos(self.origin));
 		bi::dprint (bi::vtos (E(G->self)->origin));
 		// dprint ("\n");
-		bi::dprint (QSTRS(53510, "\n"));
+		bi::dprint (qstr::nl);
 	}
 	// cu_monster_start_go();
 	qc::cu_monster_start_go();
@@ -1291,7 +1316,7 @@ void cu_nomonster_find (Ent self)
 			frame.loop ();
 			if (!cu_e) break;
 			// if (cu_e.classname != "path_corner")
-			if (QI(QCPP_SNE(E(cu_e)->classname, QSTR(55363, "path_corner"))))
+			if (QI(QCPP_SNE(E(cu_e)->classname, qstr::path_corner)))
 			{
 				// return;
 				return;
@@ -1312,7 +1337,7 @@ void cu_nomonster_find (Ent self)
 			frame.loop ();
 			if (!cu_e) break;
 			// if (cu_e.classname != "path_corner")
-			if (QI(QCPP_SNE(E(cu_e)->classname, QSTR(55363, "path_corner"))))
+			if (QI(QCPP_SNE(E(cu_e)->classname, qstr::path_corner)))
 			{
 				// return;
 				return;
@@ -1333,7 +1358,7 @@ void cu_nomonster_find (Ent self)
 			frame.loop ();
 			if (!cu_e) break;
 			// if (cu_e.classname != "path_corner")
-			if (QI(QCPP_SNE(E(cu_e)->classname, QSTR(55363, "path_corner"))))
+			if (QI(QCPP_SNE(E(cu_e)->classname, qstr::path_corner)))
 			{
 				// return;
 				return;
@@ -1354,7 +1379,7 @@ void cu_nomonster_find (Ent self)
 			frame.loop ();
 			if (!cu_e) break;
 			// if (cu_e.classname != "path_corner")
-			if (QI(QCPP_SNE(E(cu_e)->classname, QSTR(55363, "path_corner"))))
+			if (QI(QCPP_SNE(E(cu_e)->classname, qstr::path_corner)))
 			{
 				// return;
 				return;
@@ -1400,7 +1425,7 @@ float cu_nomonster (Ent self)
 	float t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	// if (cvar("nomonsters") == 0)
-	t0 = bi::cvar (QSTRS(68086, "nomonsters")) == 0.0f;
+	t0 = bi::cvar (qstr::nomonsters) == 0.0f;
 	if (QI(t0))
 	{
 		// return cu_FALSE;

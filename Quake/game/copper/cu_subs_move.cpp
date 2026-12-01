@@ -31,6 +31,12 @@ constexpr int cu_SUB_CalcMoveCurve = 21842;
 constexpr int cu_SUB_CalcAngleMoveDone = 21843;
 constexpr int cu_SUB_CalcAngleMove = 21844;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm no_speed_is_defined {54046}; // "No speed is defined!"
+constexpr game::StrImm shadowmonitor {75665}; // "shadowmonitor"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -130,7 +136,7 @@ void cu_SUB_CalcMove (Ent self, glm::vec3 cu_tdest, float cu_tspeed, game::Fn cu
 	if (!QI(cu_tspeed))
 	{
 		// objerror( "No speed is defined!" );
-		bi::objerror (QSTRS(54046, "No speed is defined!"));
+		bi::objerror (qstr::no_speed_is_defined);
 	}
 	// self.cu_think1 = cu_func;
 	self.set (&qfields::cu_think1, cu_func);
@@ -234,7 +240,7 @@ void cu_SUB_CalcMoveLight (Ent self, glm::vec3 cu_tstart, glm::vec3 cu_tdest, fl
 		// entity cu_mon = spawn();
 		cu_mon = bi::spawn ().ofs ();
 		// cu_mon.classname = "shadowmonitor";
-		Ent (cu_mon).set (&qfields::classname, QSTRS(75665, "shadowmonitor"));
+		Ent (cu_mon).set (&qfields::classname, qstr::shadowmonitor);
 		// cu_mon.owner = self;
 		Ent (cu_mon).set (&qfields::owner, self);
 		// cu_mon.state = self.state; // removes self if these stop matching
@@ -373,7 +379,7 @@ void cu_SUB_CalcAngleMove (Ent self, glm::vec3 cu_destangle, float cu_tspeed, ga
 	if (!QI(cu_tspeed))
 	{
 		// objerror( "No speed is defined!");
-		bi::objerror (QSTRS(54046, "No speed is defined!"));
+		bi::objerror (qstr::no_speed_is_defined);
 	}
 	// cu_destdelta = cu_destangle - self.angles;
 	cu_destdelta = cu_destangle - self->angles;

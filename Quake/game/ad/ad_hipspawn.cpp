@@ -22,6 +22,14 @@ namespace fnum
 {
 constexpr int ad_func_spawn = 9832;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm dot_dot_dot_dot_dot_dot {66947}; // "............ ("
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm missing_targetname_nl {66948}; // ") - Missing targetname!\n"
+constexpr game::StrImm random_monster_not_supported_nl {66949}; // ") - Random monster not supported!\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -43,13 +51,13 @@ void ad_func_spawn ()
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
-		bi::dprint (QSTRS(66947, "............ ("));
+		bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
 		bi::dprint (self->ad_spawnclassname);
 		// dprint(") - Missing targetname!\n");
-		bi::dprint (QSTRS(66948, ") - Missing targetname!\n"));
+		bi::dprint (qstr::missing_targetname_nl);
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -59,10 +67,10 @@ void ad_func_spawn ()
 	if (!self->ad_spawnfunction)
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
-		bi::dprint (QSTRS(66947, "............ ("));
+		bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
 		bi::dprint (self->ad_spawnclassname);
 		// dprint(") - Random monster not supported!\n");
-		bi::dprint (QSTRS(66949, ") - Random monster not supported!\n"));
+		bi::dprint (qstr::random_monster_not_supported_nl);
 		// remove(self);
 		bi::remove (G->self);
 		// return;

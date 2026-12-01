@@ -32,6 +32,16 @@ constexpr int cu_W_FireSpikes = 22115;
 constexpr int cu_CheckValidSpikeTouch = 22116;
 constexpr int cu_spike_touch = 22117;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm enforcer_enfstop_wav {55590}; // "enforcer/enfstop.wav"
+constexpr game::StrImm knightspike {55222}; // "knightspike"
+constexpr game::StrImm laser {55220}; // "laser"
+constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
+constexpr game::StrImm weapons_spike2_wav {56731}; // "weapons/spike2.wav"
+constexpr game::StrImm wizspike {55223}; // "wizspike"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -103,7 +113,7 @@ void cu_W_FireNailgun (Ent self)
 	// makevectors( cu_v );
 	bi::makevectors (cu_v);
 	// sound (self, cu_CHAN_WEAPON, "weapons/rocket1i.wav", 1, cu_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::weapons_rocket1i_wav, 1.0f, G->TRUE_);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 1;
 	t2 = self->ammo_nails - 1.0f;
 	self.set (&qfields::ammo_nails, t2);
@@ -149,7 +159,7 @@ void cu_W_FirePerforator (Ent self)
 	glm::vec3 cu_offset = QV(77362); // (read before written on a path: the VM's slot)
 	glm::vec3 v0, v1;
 	// sound (self, cu_CHAN_WEAPON, "weapons/spike2.wav", 1, cu_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::weapons_spike2_wav, 1.0f, G->TRUE_);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 2;
 	t0 = self->ammo_nails - 2.0f;
 	self.set (&qfields::ammo_nails, t0);
@@ -346,9 +356,9 @@ s794134:
 				break;
 				// switch(self.classname)
 s794142:
-				if (QCPP_SEQ(QI(t0), QSTR(55223, "wizspike"))) goto s794126;
-				if (QCPP_SEQ(QI(t0), QSTR(55222, "knightspike"))) goto s794130;
-				if (QCPP_SEQ(QI(t0), QSTR(55220, "laser"))) goto s794134;
+				if (QCPP_SEQ(QI(t0), qstr::wizspike)) goto s794126;
+				if (QCPP_SEQ(QI(t0), qstr::knightspike)) goto s794130;
+				if (QCPP_SEQ(QI(t0), qstr::laser)) goto s794134;
 			}
 			// WriteCoord (cu_MSG_BROADCAST, self.origin_x);
 s794149:
@@ -359,10 +369,10 @@ s794149:
 			qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.z);
 			// if (self.classname == "laser")
 		}
-		if (QCPP_SEQ(E(G->self)->classname, QSTR(55220, "laser")))
+		if (QCPP_SEQ(E(G->self)->classname, qstr::laser))
 		{
 			// sound (self, cu_CHAN_WEAPON, "enforcer/enfstop.wav", 1, cu_ATTN_STATIC);
-			qc::sound(G->self, G->TRUE_, QSTRS(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->TRUE_, qstr::enforcer_enfstop_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// particle (self.origin, self.velocity*-0.01, 235, 15);
 			bi::particle (E(G->self)->origin, E(G->self)->velocity * -0.00999999978f, 235.0f, 15.0f);
 		}

@@ -41,6 +41,18 @@ constexpr int ad_path_corner_stop = 10120;
 constexpr int ad_path_corner_touch = 10121;
 constexpr int ad_path_corner = 10122;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm corner {67592}; // "Corner ("
+constexpr game::StrImm deadend_found_nl {67591}; // ") - Deadend found\n"
+constexpr game::StrImm dot_dot_dot_dot_dot_dot {67590}; // "............. ("
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm missing_targetname_nl {67594}; // "............. Missing targetname!\n"
+constexpr game::StrImm nl {62831}; // ")\n"
+constexpr game::StrImm ogre_ogdrag_wav {53625}; // "ogre/ogdrag.wav"
+constexpr game::StrImm route {67593}; // ") Route ("
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -318,7 +330,7 @@ void ad_path_corner_setuptargets (Ent self)
 	self.set (&qfields::ad_movetarget2, G->world);
 	self.set (&qfields::ad_movetarget, G->world);
 	// if (self.target != "") {
-	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->target, qstr::empty)))
 	{
 		// ad_fdest = find (world, targetname, self.target);
 		ad_fdest = bi::find (G->world, fld::targetname, self->target).ofs ();
@@ -344,7 +356,7 @@ void ad_path_corner_setuptargets (Ent self)
 		// }
 	}
 	// if (self.ad_target2 != "") {
-	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_target2, qstr::empty)))
 	{
 		// ad_fdest = find (world, targetname, self.ad_target2);
 		ad_fdest = bi::find (G->world, fld::targetname, self->ad_target2).ofs ();
@@ -370,7 +382,7 @@ void ad_path_corner_setuptargets (Ent self)
 		// }
 	}
 	// if (self.ad_targetback != "") {
-	if (QI(QCPP_SNE(self->ad_targetback, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_targetback, qstr::empty)))
 	{
 		// ad_fdest = find (world, targetname, self.ad_targetback);
 		ad_fdest = bi::find (G->world, fld::targetname, self->ad_targetback).ofs ();
@@ -450,10 +462,10 @@ s468378:
 	if (!QI((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)))
 	{
 		// dprint("\b[PATH_CORNER]\b ("); dprint(self.targetname);
-		bi::dprint (QSTRS(67590, "............. ("));
+		bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
 		bi::dprint (self->targetname);
 		// dprint(") - Deadend found\n");
-		bi::dprint (QSTRS(67591, ") - Deadend found\n"));
+		bi::dprint (qstr::deadend_found_nl);
 		// if (self.ad_movetarget) self.ad_movetarget3 = self.ad_movetarget;
 		if (self->ad_movetarget)
 		{
@@ -638,13 +650,13 @@ void ad_path_corner_use (Ent self)
 				// dprint("Corner ("); dprint(self.targetname);
 			}
 		}
-		bi::dprint (QSTRS(67592, "Corner ("));
+		bi::dprint (qstr::corner);
 		bi::dprint (self->targetname);
 		// dprint(") Route ("); dprint(ftos(self.state));
-		bi::dprint (QSTRS(67593, ") Route ("));
+		bi::dprint (qstr::route);
 		bi::dprint (bi::ftos (self->state));
 		// dprint(")\n");
-		bi::dprint (QSTRS(62831, ")\n"));
+		bi::dprint (qstr::nl);
 		// else {
 		// if (self.spawnflags & ad_PATHC_EXACT && self.spawnflags & ad_PATHC_TARGET2) {
 	}
@@ -740,7 +752,7 @@ void ad_path_corner_touch ()
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
 		{
-			qc::sound(G->other, G->VR_ATT_DAGGER_, QSTRS(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->other, G->VR_ATT_DAGGER_, qstr::ogre_ogdrag_wav, 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// if (self.ad_corner_event) ad_trigger_strs(self.ad_corner_event,other);
 	}
@@ -848,10 +860,10 @@ void ad_path_corner (Ent self)
 	const FnFrame frame (fnum::ad_path_corner);
 	int t0, t1;
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[PATH_CORNER]\b Missing targetname!\n");
-		bi::dprint (QSTRS(67594, "............. Missing targetname!\n"));
+		bi::dprint (qstr::missing_targetname_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -924,7 +936,7 @@ void ad_path_corner (Ent self)
 	t0 = QI(self->state == G->VR_ATT_DAGGER_);
 	if (t0)
 	{
-		t1 = QI(QCPP_SEQ(self->ad_target2, QSTR(53425, "")));
+		t1 = QI(QCPP_SEQ(self->ad_target2, qstr::empty));
 	}
 	if (QF(t0) && QF(t1))
 	{
@@ -972,7 +984,7 @@ void ad_path_corner (Ent self)
 		self.set (&qfields::speed, self->ad_corner_speed);
 	}
 	// if (self.target == "") self.spawnflags = self.spawnflags | ad_PATHC_DEADEND;
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_HANDGUARD_MAIN_));
 	}

@@ -203,6 +203,26 @@ constexpr int ad_monster_ogre = 12222;
 constexpr int ad_monster_ogre_marksman = 12223;
 constexpr int ad_monster_ogre_flak = 12224;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm ogre_nail_fire_wav {68739}; // "ogre/nail_fire.wav"
+constexpr game::StrImm ogre_ogdrag_wav {53625}; // "ogre/ogdrag.wav"
+constexpr game::StrImm ogre_ogdth_wav {55577}; // "ogre/ogdth.wav"
+constexpr game::StrImm ogre_ogidle2_wav {55579}; // "ogre/ogidle2.wav"
+constexpr game::StrImm ogre_ogidle_wav {55578}; // "ogre/ogidle.wav"
+constexpr game::StrImm ogre_ogpain1_wav {55580}; // "ogre/ogpain1.wav"
+constexpr game::StrImm ogre_ogsawatk_wav {55581}; // "ogre/ogsawatk.wav"
+constexpr game::StrImm ogre_ogwake_wav {53628}; // "ogre/ogwake.wav"
+constexpr game::StrImm progs_gib_ogfoot1_mdl {68742}; // "progs/gib_ogfoot1.mdl"
+constexpr game::StrImm progs_gib_ogfoot2_mdl {68743}; // "progs/gib_ogfoot2.mdl"
+constexpr game::StrImm progs_h_ogre_mdl {53709}; // "progs/h_ogre.mdl"
+constexpr game::StrImm progs_mon_ogre_mdl {68740}; // "progs/mon_ogre.mdl"
+constexpr game::StrImm progs_w_chainsaw_mdl {68741}; // "progs/w_chainsaw.mdl"
+constexpr game::StrImm progs_w_ogregl_mdl {68744}; // "progs/w_ogregl.mdl"
+constexpr game::StrImm was_destroyed_by_an_ogre_nl {56660}; // " was destroyed by an Ogre\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -368,7 +388,7 @@ void ad_ogre_walk6 ()
 	t0 = qbi::random() < 0.100000001f;
 	if (t0)
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::ogre_ogdrag_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 }
 
@@ -1003,7 +1023,7 @@ void ad_ogre_melee (Ent self)
 	const FnFrame frame (fnum::ad_ogre_melee);
 	bool t0;
 	// sound (self, ad_CHAN_WEAPON, "ogre/ogsawatk.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(55581, "ogre/ogsawatk.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::ogre_ogsawatk_wav, 1.0f, G->TRUE_);
 	// if (random() > 0.5) ad_ogre_smash1 ();
 	t0 = qbi::random() > 0.5f;
 	if (t0)
@@ -1042,7 +1062,7 @@ void ad_OgreFireNails (Ent self)
 	// self.ad_attack_speed = ad_SPEED_NAILOGREPROJ + (ad_skill * ad_SPEED_NAILOGRESKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
 	// sound(self, ad_CHAN_WEAPON, "ogre/nail_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(68739, "ogre/nail_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::ogre_nail_fire_wav, 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -2222,19 +2242,19 @@ void ad_ogre_fishwakeup ()
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment, "");
-		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
+		bi::setmodel (self->ad_attachment, qstr::empty);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
 		self->ad_attachment.set (&qfields::solid, 0.0f);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		self->ad_attachment.set (&qfields::movetype, 0.0f);
 	}
 	// if (self.ad_target2 != "") {
-	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_target2, qstr::empty)))
 	{
 		// ad_trigger_strs(self.ad_target2, self);
 		qc::ad_trigger_strs(self->ad_target2, G->self);
 		// self.ad_target2 = "";
-		self.set (&qfields::ad_target2, QSTRS(53425, ""));
+		self.set (&qfields::ad_target2, qstr::empty);
 	}
 	// setmodel(self, self.mdl);
 	bi::setmodel (G->self, self->mdl);
@@ -2256,17 +2276,17 @@ void ad_monster_ogre_precache (Ent self)
 	const FnFrame frame (fnum::ad_monster_ogre_precache);
 	int t0;
 	// self.mdl = "progs/mon_ogre.mdl";  // ID + Rogue Ogre
-	self.set (&qfields::mdl, QSTRS(68740, "progs/mon_ogre.mdl"));
+	self.set (&qfields::mdl, qstr::progs_mon_ogre_mdl);
 	// self.ad_headmdl = "progs/h_ogre.mdl";
-	self.set (&qfields::ad_headmdl, QSTRS(53709, "progs/h_ogre.mdl"));
+	self.set (&qfields::ad_headmdl, qstr::progs_h_ogre_mdl);
 	// self.ad_gib1mdl = "progs/w_chainsaw.mdl"; // Chainsaw
-	self.set (&qfields::ad_gib1mdl, QSTRS(68741, "progs/w_chainsaw.mdl"));
+	self.set (&qfields::ad_gib1mdl, qstr::progs_w_chainsaw_mdl);
 	// self.ad_gib2mdl = "progs/gib_ogfoot1.mdl"; // Left foot
-	self.set (&qfields::ad_gib2mdl, QSTRS(68742, "progs/gib_ogfoot1.mdl"));
+	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_ogfoot1_mdl);
 	// self.ad_gib3mdl = "progs/gib_ogfoot2.mdl"; // Right foot
-	self.set (&qfields::ad_gib3mdl, QSTRS(68743, "progs/gib_ogfoot2.mdl"));
+	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_ogfoot2_mdl);
 	// self.ad_gib4mdl = "progs/w_ogregl.mdl"; // Grenade Launcher
-	self.set (&qfields::ad_gib4mdl, QSTRS(68744, "progs/w_ogregl.mdl"));
+	self.set (&qfields::ad_gib4mdl, qstr::progs_w_ogregl_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (ad_MODEL_PROJ_GRENADE);
@@ -2290,29 +2310,29 @@ void ad_monster_ogre_precache (Ent self)
 		self.set (&qfields::ad_gib1mdl, self->ad_gib4mdl);
 	}
 	// self.ad_gib4mdl = "";
-	self.set (&qfields::ad_gib4mdl, QSTRS(53425, ""));
+	self.set (&qfields::ad_gib4mdl, qstr::empty);
 	// self.ad_idle_sound = "ogre/ogidle.wav";
-	self.set (&qfields::ad_idle_sound, QSTRS(55578, "ogre/ogidle.wav"));
+	self.set (&qfields::ad_idle_sound, qstr::ogre_ogidle_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_idle_soundcom = "ogre/ogidle2.wav";
-	self.set (&qfields::ad_idle_soundcom, QSTRS(55579, "ogre/ogidle2.wav"));
+	self.set (&qfields::ad_idle_soundcom, qstr::ogre_ogidle2_wav);
 	// precache_sound (self.ad_idle_soundcom);
 	bi::precache_sound (self->ad_idle_soundcom);
 	// self.ad_pain_sound = "ogre/ogpain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTRS(55580, "ogre/ogpain1.wav"));
+	self.set (&qfields::ad_pain_sound, qstr::ogre_ogpain1_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_death_sound = "ogre/ogdth.wav";
-	self.set (&qfields::ad_death_sound, QSTRS(55577, "ogre/ogdth.wav"));
+	self.set (&qfields::ad_death_sound, qstr::ogre_ogdth_wav);
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
 	// precache_sound ("ogre/ogdrag.wav");
-	bi::precache_sound (QSTRS(53625, "ogre/ogdrag.wav"));
+	bi::precache_sound (qstr::ogre_ogdrag_wav);
 	// precache_sound ("ogre/ogsawatk.wav");
-	bi::precache_sound (QSTRS(55581, "ogre/ogsawatk.wav"));
+	bi::precache_sound (qstr::ogre_ogsawatk_wav);
 	// self.ad_sight_sound = "ogre/ogwake.wav";
-	self.set (&qfields::ad_sight_sound, QSTRS(53628, "ogre/ogwake.wav"));
+	self.set (&qfields::ad_sight_sound, qstr::ogre_ogwake_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// if (self.spawnflags & ad_MON_OGRE_NAIL) {
@@ -2321,7 +2341,7 @@ void ad_monster_ogre_precache (Ent self)
 		// precache_model (ad_MODEL_PROJ_NGRED);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
 		// precache_sound("ogre/nail_fire.wav");
-		bi::precache_sound (QSTRS(68739, "ogre/nail_fire.wav"));
+		bi::precache_sound (qstr::ogre_nail_fire_wav);
 		// if (self.ad_attack_count < 1) self.ad_attack_count = 5;
 		if (self->ad_attack_count < 1.0f)
 		{
@@ -2401,7 +2421,7 @@ void ad_monster_ogre ()
 	// self.ad_attack_offset = '24 0 20';  // Run + Gun vector
 	game::self ().set (&qfields::ad_attack_offset, glm::vec3(24.0f, 0.0f, 20.0f));
 	// self.ad_deathstring = " was destroyed by an Ogre\n";
-	game::self ().set (&qfields::ad_deathstring, QSTRS(56660, " was destroyed by an Ogre\n"));
+	game::self ().set (&qfields::ad_deathstring, qstr::was_destroyed_by_an_ogre_nl);
 	// if (self.health < 1) self.health = ad_HP_MONOGRE;
 	if (E(G->self)->health < 1.0f)
 	{

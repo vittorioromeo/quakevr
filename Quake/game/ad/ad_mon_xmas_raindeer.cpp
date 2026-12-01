@@ -80,6 +80,21 @@ constexpr int ad_raind_die = 18241;
 constexpr int ad_raind_deadbody = 18242;
 constexpr int ad_monster_xmas_raindeer = 18243;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm progs_xmas_gib_rdleg1_mdl {69732}; // "progs/xmas/gib_rdleg1.mdl"
+constexpr game::StrImm progs_xmas_gib_rdrockpack_mdl {69733}; // "progs/xmas/gib_rdrockpack.mdl"
+constexpr game::StrImm progs_xmas_h_raindeer_mdl {69731}; // "progs/xmas/h_raindeer.mdl"
+constexpr game::StrImm progs_xmas_mon_raindeer_mdl {69730}; // "progs/xmas/mon_raindeer.mdl"
+constexpr game::StrImm was_trampled_by_a_raindeer_nl {69737}; // " was trampled by a Raindeer\n"
+constexpr game::StrImm xmas_raindeer_attack1_wav {69722}; // "xmas/raindeer/attack1.wav"
+constexpr game::StrImm xmas_raindeer_attack2_wav {69723}; // "xmas/raindeer/attack2.wav"
+constexpr game::StrImm xmas_raindeer_death_wav {69736}; // "xmas/raindeer/death.wav"
+constexpr game::StrImm xmas_raindeer_hit_wav {67648}; // "xmas/raindeer/hit.wav"
+constexpr game::StrImm xmas_raindeer_idle_wav {69734}; // "xmas/raindeer/idle.wav"
+constexpr game::StrImm xmas_raindeer_sight_wav {69735}; // "xmas/raindeer/sight.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -551,13 +566,13 @@ void ad_raind_attack (Ent self, glm::vec3 ad_sideofs)
 	if (self->lefty == 0.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, "xmas/raindeer/attack1.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, QSTRS(69722, "xmas/raindeer/attack1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::xmas_raindeer_attack1_wav, 1.0f, G->TRUE_);
 		// else
 		// sound (self, ad_CHAN_WEAPON, "xmas/raindeer/attack2.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(self, G->TRUE_, QSTRS(69723, "xmas/raindeer/attack2.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::xmas_raindeer_attack2_wav, 1.0f, G->TRUE_);
 		// self.lefty = 1 - self.lefty;
 	}
 	self.set (&qfields::lefty, 1.0f - self->lefty);
@@ -869,13 +884,13 @@ void ad_monster_xmas_raindeer ()
 		return;
 	}
 	// self.mdl = "progs/xmas/mon_raindeer.mdl";  // Brown meat
-	game::self ().set (&qfields::mdl, QSTRS(69730, "progs/xmas/mon_raindeer.mdl"));
+	game::self ().set (&qfields::mdl, qstr::progs_xmas_mon_raindeer_mdl);
 	// self.ad_headmdl = "progs/xmas/h_raindeer.mdl";  // Bloody meat
-	game::self ().set (&qfields::ad_headmdl, QSTRS(69731, "progs/xmas/h_raindeer.mdl"));
+	game::self ().set (&qfields::ad_headmdl, qstr::progs_xmas_h_raindeer_mdl);
 	// self.ad_gib1mdl = "progs/xmas/gib_rdleg1.mdl";  // Bloody stump
-	game::self ().set (&qfields::ad_gib1mdl, QSTRS(69732, "progs/xmas/gib_rdleg1.mdl"));
+	game::self ().set (&qfields::ad_gib1mdl, qstr::progs_xmas_gib_rdleg1_mdl);
 	// self.ad_gib2mdl = "progs/xmas/gib_rdrockpack.mdl"; // Rocket backpack
-	game::self ().set (&qfields::ad_gib2mdl, QSTRS(69733, "progs/xmas/gib_rdrockpack.mdl"));
+	game::self ().set (&qfields::ad_gib2mdl, qstr::progs_xmas_gib_rdrockpack_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
@@ -887,23 +902,23 @@ void ad_monster_xmas_raindeer ()
 	// precache_model (self.ad_gib2mdl);  // Rocket Packs
 	bi::precache_model (E(G->self)->ad_gib2mdl);
 	// self.ad_idle_sound = "xmas/raindeer/idle.wav";
-	game::self ().set (&qfields::ad_idle_sound, QSTRS(69734, "xmas/raindeer/idle.wav"));
+	game::self ().set (&qfields::ad_idle_sound, qstr::xmas_raindeer_idle_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_sight_sound = "xmas/raindeer/sight.wav";
-	game::self ().set (&qfields::ad_sight_sound, QSTRS(69735, "xmas/raindeer/sight.wav"));
+	game::self ().set (&qfields::ad_sight_sound, qstr::xmas_raindeer_sight_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// precache_sound ("xmas/raindeer/attack1.wav");
-	bi::precache_sound (QSTRS(69722, "xmas/raindeer/attack1.wav"));
+	bi::precache_sound (qstr::xmas_raindeer_attack1_wav);
 	// precache_sound ("xmas/raindeer/attack2.wav");
-	bi::precache_sound (QSTRS(69723, "xmas/raindeer/attack2.wav"));
+	bi::precache_sound (qstr::xmas_raindeer_attack2_wav);
 	// self.ad_pain_sound = "xmas/raindeer/hit.wav";
-	game::self ().set (&qfields::ad_pain_sound, QSTRS(67648, "xmas/raindeer/hit.wav"));
+	game::self ().set (&qfields::ad_pain_sound, qstr::xmas_raindeer_hit_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// self.ad_death_sound = "xmas/raindeer/death.wav";
-	game::self ().set (&qfields::ad_death_sound, QSTRS(69736, "xmas/raindeer/death.wav"));
+	game::self ().set (&qfields::ad_death_sound, qstr::xmas_raindeer_death_wav);
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (E(G->self)->ad_death_sound);
 	// if (self.spawnflags & ad_MON_RAINDEER_DEAD) {
@@ -953,7 +968,7 @@ void ad_monster_xmas_raindeer ()
 	// self.lefty = 0;      // Cycle attack sounds
 	game::self ().set (&qfields::lefty, 0.0f);
 	// self.ad_deathstring = " was trampled by a Raindeer\n";
-	game::self ().set (&qfields::ad_deathstring, QSTRS(69737, " was trampled by a Raindeer\n"));
+	game::self ().set (&qfields::ad_deathstring, qstr::was_trampled_by_a_raindeer_nl);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);

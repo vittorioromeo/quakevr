@@ -96,6 +96,24 @@ constexpr int ad_shal_death7 = 12449;
 constexpr int ad_shal_die = 12450;
 constexpr int ad_monster_shalrath = 12451;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm cannot_find_minion_template_nl {68800}; // ".......... Cannot find minion template!\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm monster_shalrathminion {57127}; // "monster_shalrathminion"
+constexpr game::StrImm progs_h_shalrath_mdl {68801}; // "progs/h_shalrath.mdl"
+constexpr game::StrImm progs_mon_shalrath_mdl {68589}; // "progs/mon_shalrath.mdl"
+constexpr game::StrImm shalrath_attack2_wav {55606}; // "shalrath/attack2.wav"
+constexpr game::StrImm shalrath_attack3_wav {68787}; // "shalrath/attack3.wav"
+constexpr game::StrImm shalrath_attack_wav {55605}; // "shalrath/attack.wav"
+constexpr game::StrImm shalrath_bounce_wav {67664}; // "shalrath/bounce.wav"
+constexpr game::StrImm shalrath_death_wav {55607}; // "shalrath/death.wav"
+constexpr game::StrImm shalrath_idle_wav {55608}; // "shalrath/idle.wav"
+constexpr game::StrImm shalrath_pain_wav {55609}; // "shalrath/pain.wav"
+constexpr game::StrImm shalrath_sight_wav {53654}; // "shalrath/sight.wav"
+constexpr game::StrImm was_exploded_by_a_vore_nl {56663}; // " was exploded by a Vore\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -427,7 +445,7 @@ void ad_shalrath_finish_attachment (Ent self)
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment, "");
-		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
+		bi::setmodel (self->ad_attachment, qstr::empty);
 		// self.ad_attachment.state = ad_STATE_OFF;
 		self->ad_attachment.set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
@@ -458,7 +476,7 @@ void ad_ShalMissile (Ent self)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "shalrath/attack2.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(55606, "shalrath/attack2.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::shalrath_attack2_wav, 1.0f, G->TRUE_);
 	// self.ad_attack_speed = ad_SPEED_SHALMISSILE + (ad_skill * ad_SPEED_SHALSKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_CG_PROJGRENADES + (G->ad_skill * G->IID_ROCKETS_));
 	// ad_Launch_HomingMissile ('0 8 20', '0 0 10', ad_CT_PROJ_SHAL, self.ad_attack_speed);
@@ -529,7 +547,7 @@ void ad_shal_attack1 (Ent self)
 	QCPP_STATE(0.0f, G->ad_shal_attack2);
 	qc::ad_ai_face (self);
 	// sound (self, ad_CHAN_WEAPON, "shalrath/attack.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, QSTRS(55605, "shalrath/attack.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::shalrath_attack_wav, 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_shalrath.qc:168
@@ -660,7 +678,7 @@ void ad_Setup_ShalrathEgg (Ent self, glm::vec3 ad_eggofs, float ad_eggframe)
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// sound (self, ad_CHAN_WEAPON, "shalrath/attack3.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, QSTRS(68787, "shalrath/attack3.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::shalrath_attack3_wav, 1.0f, G->TRUE_);
 		// else if (self.ad_attachment.state == ad_STATE_OFF) return;
 	}
 	else if (E(self->ad_attachment)->state == G->VR_ATT_DAGGER_)
@@ -811,7 +829,7 @@ void ad_shal_magic (Ent self)
 	if (t0 && t1)
 	{
 		// ad_miniondef = find(world,classname,"monster_shalrathminion");
-		ad_miniondef = bi::find (G->world, fld::classname, QSTRS(57127, "monster_shalrathminion")).ofs ();
+		ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_shalrathminion).ofs ();
 		// if (ad_miniondef.ad_classtype == ad_CT_CACHEVORELING) ad_setup_minionsupport();
 		if (E(ad_miniondef)->ad_classtype == G->ad_CT_CACHEVORELING)
 		{
@@ -821,7 +839,7 @@ void ad_shal_magic (Ent self)
 		}
 		else
 		{
-			bi::dprint (QSTRS(68800, ".......... Cannot find minion template!\n"));
+			bi::dprint (qstr::cannot_find_minion_template_nl);
 			// self.spawnflags = self.spawnflags - ad_MON_SHALRATH_MINIONS;
 			t1 = QF(QCPP_ADDRESS(self, fld::spawnflags, 545112));
 			QCPP_STOREP(QI(t1), QI(self->spawnflags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
@@ -1032,7 +1050,7 @@ void ad_shal_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "shalrath/death.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55607, "shalrath/death.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::shalrath_death_wav, 1.0f, G->TRUE_);
 		// ad_shal_death1();
 		qc::ad_shal_death1();
 	}
@@ -1057,9 +1075,9 @@ void ad_monster_shalrath ()
 		return;
 	}
 	// self.mdl = "progs/mon_shalrath.mdl"; // Extra skin
-	game::self ().set (&qfields::mdl, QSTRS(68589, "progs/mon_shalrath.mdl"));
+	game::self ().set (&qfields::mdl, qstr::progs_mon_shalrath_mdl);
 	// self.ad_headmdl = "progs/h_shalrath.mdl"; // Matching new skin
-	game::self ().set (&qfields::ad_headmdl, QSTRS(68801, "progs/h_shalrath.mdl"));
+	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_shalrath_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
@@ -1075,25 +1093,25 @@ void ad_monster_shalrath ()
 	// precache_model (ad_MODEL_PROJ_SSHELL);  // Gibs from Egg
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SSHELL));
 	// self.ad_idle_sound = "shalrath/idle.wav";
-	game::self ().set (&qfields::ad_idle_sound, QSTRS(55608, "shalrath/idle.wav"));
+	game::self ().set (&qfields::ad_idle_sound, qstr::shalrath_idle_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// precache_sound ("shalrath/death.wav");
-	bi::precache_sound (QSTRS(55607, "shalrath/death.wav"));
+	bi::precache_sound (qstr::shalrath_death_wav);
 	// self.ad_pain_sound = "shalrath/pain.wav";
-	game::self ().set (&qfields::ad_pain_sound, QSTRS(55609, "shalrath/pain.wav"));
+	game::self ().set (&qfields::ad_pain_sound, qstr::shalrath_pain_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound ("shalrath/attack.wav"); // Start of attack
-	bi::precache_sound (QSTRS(55605, "shalrath/attack.wav"));
+	bi::precache_sound (qstr::shalrath_attack_wav);
 	// precache_sound ("shalrath/attack2.wav"); // Firing missile
-	bi::precache_sound (QSTRS(55606, "shalrath/attack2.wav"));
+	bi::precache_sound (qstr::shalrath_attack2_wav);
 	// precache_sound ("shalrath/attack3.wav"); // Minions
-	bi::precache_sound (QSTRS(68787, "shalrath/attack3.wav"));
+	bi::precache_sound (qstr::shalrath_attack3_wav);
 	// precache_sound ("shalrath/bounce.wav");  // Egg bounce
-	bi::precache_sound (QSTRS(67664, "shalrath/bounce.wav"));
+	bi::precache_sound (qstr::shalrath_bounce_wav);
 	// self.ad_sight_sound = "shalrath/sight.wav";
-	game::self ().set (&qfields::ad_sight_sound, QSTRS(53654, "shalrath/sight.wav"));
+	game::self ().set (&qfields::ad_sight_sound, qstr::shalrath_sight_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
@@ -1141,7 +1159,7 @@ void ad_monster_shalrath ()
 	// self.ad_blockudeath = ad_TRUE;  // no humanoid death sound
 	game::self ().set (&qfields::ad_blockudeath, G->TRUE_);
 	// self.ad_deathstring = " was exploded by a Vore\n";
-	game::self ().set (&qfields::ad_deathstring, QSTRS(56663, " was exploded by a Vore\n"));
+	game::self ().set (&qfields::ad_deathstring, qstr::was_exploded_by_a_vore_nl);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);

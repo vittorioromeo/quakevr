@@ -190,6 +190,30 @@ constexpr int ad_knight_wakeup = 12048;
 constexpr int ad_knight_statue = 12049;
 constexpr int ad_monster_knight = 12050;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm knight_idle_wav {55559}; // "knight/idle.wav"
+constexpr game::StrImm knight_kdeath_wav {55557}; // "knight/kdeath.wav"
+constexpr game::StrImm knight_khurt_wav {55558}; // "knight/khurt.wav"
+constexpr game::StrImm knight_ksight_wav {53629}; // "knight/ksight.wav"
+constexpr game::StrImm knight_sword1_wav {54513}; // "knight/sword1.wav"
+constexpr game::StrImm knight_sword2_wav {54237}; // "knight/sword2.wav"
+constexpr game::StrImm progs_gib_knfoot_l_mdl {68455}; // "progs/gib_knfoot_l.mdl"
+constexpr game::StrImm progs_gib_knfoot_r_mdl {68456}; // "progs/gib_knfoot_r.mdl"
+constexpr game::StrImm progs_h_knight_mdl {53711}; // "progs/h_knight.mdl"
+constexpr game::StrImm progs_mon_knight_mdl {68573}; // "progs/mon_knight.mdl"
+constexpr game::StrImm progs_w_knightsword_mdl {68737}; // "progs/w_knightsword.mdl"
+constexpr game::StrImm statue_comidle_wav {68721}; // "statue/comidle.wav"
+constexpr game::StrImm statue_death_wav {61969}; // "statue/death.wav"
+constexpr game::StrImm statue_hurt_wav {68723}; // "statue/hurt.wav"
+constexpr game::StrImm statue_idle1_wav {68719}; // "statue/idle1.wav"
+constexpr game::StrImm statue_idle2_wav {68720}; // "statue/idle2.wav"
+constexpr game::StrImm statue_sight_wav {68722}; // "statue/sight.wav"
+constexpr game::StrImm was_slashed_by_a_knight_nl {56600}; // " was slashed by a Knight\n"
+constexpr game::StrImm was_smashed_by_a_stone_knight {68738}; // " was smashed by a Stone Knight\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -1946,12 +1970,12 @@ void ad_knight_sword_sound (Ent self)
 	t0 = qbi::random() > 0.5f;
 	if (t0)
 	{
-		qc::sound(self, G->TRUE_, QSTRS(54237, "knight/sword2.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::knight_sword2_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "knight/sword1.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::knight_sword1_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -2078,15 +2102,15 @@ void ad_monster_knight ()
 		return;
 	}
 	// self.mdl = "progs/mon_knight.mdl";
-	game::self ().set (&qfields::mdl, QSTRS(68573, "progs/mon_knight.mdl"));
+	game::self ().set (&qfields::mdl, qstr::progs_mon_knight_mdl);
 	// self.ad_headmdl = "progs/h_knight.mdl";  // Large head
-	game::self ().set (&qfields::ad_headmdl, QSTRS(53711, "progs/h_knight.mdl"));
+	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_knight_mdl);
 	// self.ad_gib1mdl = "progs/w_knightsword.mdl"; // Unique sword
-	game::self ().set (&qfields::ad_gib1mdl, QSTRS(68737, "progs/w_knightsword.mdl"));
+	game::self ().set (&qfields::ad_gib1mdl, qstr::progs_w_knightsword_mdl);
 	// self.ad_gib2mdl = "progs/gib_knfoot_l.mdl"; // left foot
-	game::self ().set (&qfields::ad_gib2mdl, QSTRS(68455, "progs/gib_knfoot_l.mdl"));
+	game::self ().set (&qfields::ad_gib2mdl, qstr::progs_gib_knfoot_l_mdl);
 	// self.ad_gib3mdl = "progs/gib_knfoot_r.mdl"; // right foot
-	game::self ().set (&qfields::ad_gib3mdl, QSTRS(68456, "progs/gib_knfoot_r.mdl"));
+	game::self ().set (&qfields::ad_gib3mdl, qstr::progs_gib_knfoot_r_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
@@ -2103,23 +2127,23 @@ void ad_monster_knight ()
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		game::self ().set (&qfields::ad_gib2mdl, QSTRS(53425, ""));
+		game::self ().set (&qfields::ad_gib2mdl, qstr::empty);
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = "";
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		game::self ().set (&qfields::ad_gib3mdl, QSTRS(53425, ""));
+		game::self ().set (&qfields::ad_gib3mdl, qstr::empty);
 	}
 	// if (self.spawnflags & ad_MON_STATUE) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.ad_idle_sound = "statue/idle1.wav";
-		game::self ().set (&qfields::ad_idle_sound, QSTRS(68719, "statue/idle1.wav"));
+		game::self ().set (&qfields::ad_idle_sound, qstr::statue_idle1_wav);
 		// self.ad_idle_sound2 = "statue/idle2.wav";
-		game::self ().set (&qfields::ad_idle_sound2, QSTRS(68720, "statue/idle2.wav"));
+		game::self ().set (&qfields::ad_idle_sound2, qstr::statue_idle2_wav);
 		// self.ad_idle_soundcom = "statue/comidle.wav";
-		game::self ().set (&qfields::ad_idle_soundcom, QSTRS(68721, "statue/comidle.wav"));
+		game::self ().set (&qfields::ad_idle_soundcom, qstr::statue_comidle_wav);
 		// precache_sound (self.ad_idle_sound);
 		bi::precache_sound (E(G->self)->ad_idle_sound);
 		// precache_sound (self.ad_idle_sound2);
@@ -2127,11 +2151,11 @@ void ad_monster_knight ()
 		// precache_sound (self.ad_idle_soundcom);
 		bi::precache_sound (E(G->self)->ad_idle_soundcom);
 		// self.ad_sight_sound = "statue/sight.wav";
-		game::self ().set (&qfields::ad_sight_sound, QSTRS(68722, "statue/sight.wav"));
+		game::self ().set (&qfields::ad_sight_sound, qstr::statue_sight_wav);
 		// self.ad_pain_sound = "statue/hurt.wav";
-		game::self ().set (&qfields::ad_pain_sound, QSTRS(68723, "statue/hurt.wav"));
+		game::self ().set (&qfields::ad_pain_sound, qstr::statue_hurt_wav);
 		// self.ad_death_sound = "statue/death.wav";
-		game::self ().set (&qfields::ad_death_sound, QSTRS(61969, "statue/death.wav"));
+		game::self ().set (&qfields::ad_death_sound, qstr::statue_death_wav);
 		// self.ad_gib1skin = 1;     // Stoney sword
 		game::self ().set (&qfields::ad_gib1skin, 1.0f);
 		// ad_precache_stonegibs();    // Cache gib models
@@ -2146,15 +2170,15 @@ void ad_monster_knight ()
 	}
 	else
 	{
-		game::self ().set (&qfields::ad_idle_sound, QSTRS(55559, "knight/idle.wav"));
+		game::self ().set (&qfields::ad_idle_sound, qstr::knight_idle_wav);
 		// precache_sound (self.ad_idle_sound);
 		bi::precache_sound (E(G->self)->ad_idle_sound);
 		// self.ad_sight_sound = "knight/ksight.wav";
-		game::self ().set (&qfields::ad_sight_sound, QSTRS(53629, "knight/ksight.wav"));
+		game::self ().set (&qfields::ad_sight_sound, qstr::knight_ksight_wav);
 		// self.ad_pain_sound = "knight/khurt.wav";
-		game::self ().set (&qfields::ad_pain_sound, QSTRS(55558, "knight/khurt.wav"));
+		game::self ().set (&qfields::ad_pain_sound, qstr::knight_khurt_wav);
 		// self.ad_death_sound = "knight/kdeath.wav";
-		game::self ().set (&qfields::ad_death_sound, QSTRS(55557, "knight/kdeath.wav"));
+		game::self ().set (&qfields::ad_death_sound, qstr::knight_kdeath_wav);
 		// if (self.ad_poisonous) {
 		if (E(G->self)->ad_poisonous != 0.0f)
 		{
@@ -2176,9 +2200,9 @@ void ad_monster_knight ()
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (E(G->self)->ad_death_sound);
 	// precache_sound ("knight/sword1.wav");
-	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
+	bi::precache_sound (qstr::knight_sword1_wav);
 	// precache_sound ("knight/sword2.wav");
-	bi::precache_sound (QSTRS(54237, "knight/sword2.wav"));
+	bi::precache_sound (qstr::knight_sword2_wav);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
@@ -2208,7 +2232,7 @@ void ad_monster_knight ()
 	// self.ad_th_die = ad_knight_die;   // Face meets floor
 	game::self ().set (&qfields::ad_th_die, G->ad_knight_die);
 	// self.ad_deathstring = " was slashed by a Knight\n";
-	game::self ().set (&qfields::ad_deathstring, QSTRS(56600, " was slashed by a Knight\n"));
+	game::self ().set (&qfields::ad_deathstring, qstr::was_slashed_by_a_knight_nl);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
@@ -2242,7 +2266,7 @@ void ad_monster_knight ()
 		// self.ad_no_liquiddmg = ad_TRUE;  // Immune to slime/lava
 		game::self ().set (&qfields::ad_no_liquiddmg, G->TRUE_);
 		// self.ad_deathstring = " was smashed by a Stone Knight\n";
-		game::self ().set (&qfields::ad_deathstring, QSTRS(68738, " was smashed by a Stone Knight\n"));
+		game::self ().set (&qfields::ad_deathstring, qstr::was_smashed_by_a_stone_knight);
 		// if (self.spawnflags & ad_MON_NOTFROZEN) {
 		if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{

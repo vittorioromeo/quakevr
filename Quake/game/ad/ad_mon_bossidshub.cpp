@@ -102,6 +102,35 @@ constexpr int ad_idshub_pain = 18718;
 constexpr int ad_idshub_die = 18719;
 constexpr int ad_monster_oldone = 18720;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a {55407}; // "a"
+constexpr game::StrImm abcdefghijklmlkjihgfedcb {62009}; // "abcdefghijklmlkjihgfedcb"
+constexpr game::StrImm b {55408}; // "b"
+constexpr game::StrImm became_one_with_shub_niggurath_nl {56661}; // " became one with Shub-Niggurath\n"
+constexpr game::StrImm boss2_death_wav {62008}; // "boss2/death.wav"
+constexpr game::StrImm boss2_funk_crush_wav {70013}; // "boss2/funk_crush.wav"
+constexpr game::StrImm boss2_idle_wav {62021}; // "boss2/idle.wav"
+constexpr game::StrImm boss2_pop2_wav {62010}; // "boss2/pop2.wav"
+constexpr game::StrImm boss2_sight_wav {53662}; // "boss2/sight.wav"
+constexpr game::StrImm c {55409}; // "c"
+constexpr game::StrImm cannot_find_info_intermission {70000}; // "Cannot find info_intermission"
+constexpr game::StrImm cannot_find_teleporttrain {70001}; // "Cannot find teleporttrain"
+constexpr game::StrImm congratulations_and_well_done_you_have {70005}; // "Congratulations and well done! You have\nbeaten the hideo..."
+constexpr game::StrImm congratulations_and_well_done_you_have_2 {70012}; // "Congratulations and well done! You have\nbeaten the hideo..."
+constexpr game::StrImm e {55411}; // "e"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm g {55413}; // "g"
+constexpr game::StrImm i {55415}; // "i"
+constexpr game::StrImm info_intermission {56502}; // "info_intermission"
+constexpr game::StrImm k {55417}; // "k"
+constexpr game::StrImm m {55419}; // "m"
+constexpr game::StrImm misc_r_tele1_wav {56854}; // "misc/r_tele1.wav"
+constexpr game::StrImm misc_teleporttrain {62003}; // "misc_teleporttrain"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_oldone_mdl {62020}; // "progs/oldone.mdl"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -532,7 +561,7 @@ void ad_idshub_pain1 ()
 	const FnFrame frame (fnum::ad_idshub_pain1);
 	// void() ad_idshub_pain1 = [ $shake1,  ad_idshub_pain2 ] { lightstyle(0, "m");};
 	QCPP_STATE(46.0f, G->ad_idshub_pain2);
-	bi::lightstyle (0.0f, QSTRS(55419, "m"));
+	bi::lightstyle (0.0f, qstr::m);
 }
 
 // ad/ad_mon_bossidshub.qc:74
@@ -542,7 +571,7 @@ void ad_idshub_pain2 ()
 	const FnFrame frame (fnum::ad_idshub_pain2);
 	// void() ad_idshub_pain2 = [ $shake2,  ad_idshub_pain3 ] { lightstyle(0, "k");};
 	QCPP_STATE(47.0f, G->ad_idshub_pain3);
-	bi::lightstyle (0.0f, QSTRS(55417, "k"));
+	bi::lightstyle (0.0f, qstr::k);
 }
 
 // ad/ad_mon_bossidshub.qc:75
@@ -552,7 +581,7 @@ void ad_idshub_pain3 ()
 	const FnFrame frame (fnum::ad_idshub_pain3);
 	// void() ad_idshub_pain3 = [ $shake3,  ad_idshub_pain4 ] { lightstyle(0, "k");};
 	QCPP_STATE(48.0f, G->ad_idshub_pain4);
-	bi::lightstyle (0.0f, QSTRS(55417, "k"));
+	bi::lightstyle (0.0f, qstr::k);
 }
 
 // ad/ad_mon_bossidshub.qc:76
@@ -562,7 +591,7 @@ void ad_idshub_pain4 ()
 	const FnFrame frame (fnum::ad_idshub_pain4);
 	// void() ad_idshub_pain4 = [ $shake4,  ad_idshub_pain5 ] { lightstyle(0, "i");};
 	QCPP_STATE(49.0f, G->ad_idshub_pain5);
-	bi::lightstyle (0.0f, QSTRS(55415, "i"));
+	bi::lightstyle (0.0f, qstr::i);
 }
 
 // ad/ad_mon_bossidshub.qc:77
@@ -572,7 +601,7 @@ void ad_idshub_pain5 ()
 	const FnFrame frame (fnum::ad_idshub_pain5);
 	// void() ad_idshub_pain5 = [ $shake5,  ad_idshub_pain6 ] { lightstyle(0, "g");};
 	QCPP_STATE(50.0f, G->ad_idshub_pain6);
-	bi::lightstyle (0.0f, QSTRS(55413, "g"));
+	bi::lightstyle (0.0f, qstr::g);
 }
 
 // ad/ad_mon_bossidshub.qc:78
@@ -582,7 +611,7 @@ void ad_idshub_pain6 ()
 	const FnFrame frame (fnum::ad_idshub_pain6);
 	// void() ad_idshub_pain6 = [ $shake6,  ad_idshub_pain7 ] { lightstyle(0, "e");};
 	QCPP_STATE(51.0f, G->ad_idshub_pain7);
-	bi::lightstyle (0.0f, QSTRS(55411, "e"));
+	bi::lightstyle (0.0f, qstr::e);
 }
 
 // ad/ad_mon_bossidshub.qc:79
@@ -592,7 +621,7 @@ void ad_idshub_pain7 ()
 	const FnFrame frame (fnum::ad_idshub_pain7);
 	// void() ad_idshub_pain7 = [ $shake7,  ad_idshub_pain8 ] { lightstyle(0, "c");};
 	QCPP_STATE(52.0f, G->ad_idshub_pain8);
-	bi::lightstyle (0.0f, QSTRS(55409, "c"));
+	bi::lightstyle (0.0f, qstr::c);
 }
 
 // ad/ad_mon_bossidshub.qc:80
@@ -602,7 +631,7 @@ void ad_idshub_pain8 ()
 	const FnFrame frame (fnum::ad_idshub_pain8);
 	// void() ad_idshub_pain8 = [ $shake8,  ad_idshub_pain9 ] { lightstyle(0, "a");};
 	QCPP_STATE(53.0f, G->ad_idshub_pain9);
-	bi::lightstyle (0.0f, QSTRS(55407, "a"));
+	bi::lightstyle (0.0f, qstr::a);
 }
 
 // ad/ad_mon_bossidshub.qc:81
@@ -612,7 +641,7 @@ void ad_idshub_pain9 ()
 	const FnFrame frame (fnum::ad_idshub_pain9);
 	// void() ad_idshub_pain9 = [ $shake9,  ad_idshub_pain10 ] {lightstyle(0, "c");};
 	QCPP_STATE(54.0f, G->ad_idshub_pain10);
-	bi::lightstyle (0.0f, QSTRS(55409, "c"));
+	bi::lightstyle (0.0f, qstr::c);
 }
 
 // ad/ad_mon_bossidshub.qc:82
@@ -622,7 +651,7 @@ void ad_idshub_pain10 ()
 	const FnFrame frame (fnum::ad_idshub_pain10);
 	// void() ad_idshub_pain10 =[ $shake10, ad_idshub_pain11 ] {lightstyle(0, "e");};
 	QCPP_STATE(55.0f, G->ad_idshub_pain11);
-	bi::lightstyle (0.0f, QSTRS(55411, "e"));
+	bi::lightstyle (0.0f, qstr::e);
 }
 
 // ad/ad_mon_bossidshub.qc:84
@@ -632,7 +661,7 @@ void ad_idshub_pain11 ()
 	const FnFrame frame (fnum::ad_idshub_pain11);
 	// void() ad_idshub_pain11 =[ $shake11, ad_idshub_pain12 ] {lightstyle(0, "g");};
 	QCPP_STATE(56.0f, G->ad_idshub_pain12);
-	bi::lightstyle (0.0f, QSTRS(55413, "g"));
+	bi::lightstyle (0.0f, qstr::g);
 }
 
 // ad/ad_mon_bossidshub.qc:85
@@ -642,7 +671,7 @@ void ad_idshub_pain12 ()
 	const FnFrame frame (fnum::ad_idshub_pain12);
 	// void() ad_idshub_pain12 =[ $shake12, ad_idshub_pain13 ] {lightstyle(0, "i");};
 	QCPP_STATE(57.0f, G->ad_idshub_pain13);
-	bi::lightstyle (0.0f, QSTRS(55415, "i"));
+	bi::lightstyle (0.0f, qstr::i);
 }
 
 // ad/ad_mon_bossidshub.qc:86
@@ -652,7 +681,7 @@ void ad_idshub_pain13 ()
 	const FnFrame frame (fnum::ad_idshub_pain13);
 	// void() ad_idshub_pain13 =[ $shake13, ad_idshub_pain14 ] {lightstyle(0, "k");};
 	QCPP_STATE(58.0f, G->ad_idshub_pain14);
-	bi::lightstyle (0.0f, QSTRS(55417, "k"));
+	bi::lightstyle (0.0f, qstr::k);
 }
 
 // ad/ad_mon_bossidshub.qc:87
@@ -662,7 +691,7 @@ void ad_idshub_pain14 ()
 	const FnFrame frame (fnum::ad_idshub_pain14);
 	// void() ad_idshub_pain14 =[ $shake14, ad_idshub_pain15 ] {lightstyle(0, "m");};
 	QCPP_STATE(59.0f, G->ad_idshub_pain15);
-	bi::lightstyle (0.0f, QSTRS(55419, "m"));
+	bi::lightstyle (0.0f, qstr::m);
 }
 
 // ad/ad_mon_bossidshub.qc:88
@@ -672,7 +701,7 @@ void ad_idshub_pain15 (Ent self)
 	const FnFrame frame (fnum::ad_idshub_pain15);
 	// void() ad_idshub_pain15 =[ $shake15, ad_idshub_pain16 ] {lightstyle(0, "m");
 	QCPP_STATE(60.0f, G->ad_idshub_pain16);
-	bi::lightstyle (0.0f, QSTRS(55419, "m"));
+	bi::lightstyle (0.0f, qstr::m);
 	// self.cnt = self.cnt + 1; if (self.cnt < 3) self.think = ad_idshub_pain1; };
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	if (self->cnt < 3.0f)
@@ -688,7 +717,7 @@ void ad_idshub_pain16 ()
 	const FnFrame frame (fnum::ad_idshub_pain16);
 	// void() ad_idshub_pain16 =[ $shake16, ad_idshub_pain17 ] {lightstyle(0, "g");};
 	QCPP_STATE(61.0f, G->ad_idshub_pain17);
-	bi::lightstyle (0.0f, QSTRS(55413, "g"));
+	bi::lightstyle (0.0f, qstr::g);
 }
 
 // ad/ad_mon_bossidshub.qc:92
@@ -698,7 +727,7 @@ void ad_idshub_pain17 ()
 	const FnFrame frame (fnum::ad_idshub_pain17);
 	// void() ad_idshub_pain17 =[ $shake17, ad_idshub_pain18 ] {lightstyle(0, "c");};
 	QCPP_STATE(62.0f, G->ad_idshub_pain18);
-	bi::lightstyle (0.0f, QSTRS(55409, "c"));
+	bi::lightstyle (0.0f, qstr::c);
 }
 
 // ad/ad_mon_bossidshub.qc:93
@@ -708,7 +737,7 @@ void ad_idshub_pain18 ()
 	const FnFrame frame (fnum::ad_idshub_pain18);
 	// void() ad_idshub_pain18 =[ $shake18, ad_idshub_pain19 ] {lightstyle(0, "b");};
 	QCPP_STATE(63.0f, G->ad_idshub_pain19);
-	bi::lightstyle (0.0f, QSTRS(55408, "b"));
+	bi::lightstyle (0.0f, qstr::b);
 }
 
 // ad/ad_mon_bossidshub.qc:94
@@ -718,7 +747,7 @@ void ad_idshub_pain19 ()
 	const FnFrame frame (fnum::ad_idshub_pain19);
 	// void() ad_idshub_pain19 =[ $shake19, ad_idshub_pain20 ] {lightstyle(0, "a");};
 	QCPP_STATE(64.0f, G->ad_idshub_pain20);
-	bi::lightstyle (0.0f, QSTRS(55407, "a"));
+	bi::lightstyle (0.0f, qstr::a);
 }
 
 // ad/ad_mon_bossidshub.qc:95
@@ -743,18 +772,18 @@ void ad_finale_1 (Ent self)
 	// ad_intermission_exittime = time + 100000;   // never allow exit
 	G->ad_intermission_exittime = G->time + 100000.0f;
 	// self.owner = find (world, classname, "info_intermission");
-	self.set (&qfields::owner, bi::find (G->world, fld::classname, QSTRS(56502, "info_intermission")));
+	self.set (&qfields::owner, bi::find (G->world, fld::classname, qstr::info_intermission));
 	// if (!self.owner) dprint("Cannot find info_intermission");
 	if (!self->owner)
 	{
-		bi::dprint (QSTRS(70000, "Cannot find info_intermission"));
+		bi::dprint (qstr::cannot_find_info_intermission);
 	}
 	// self.enemy = find (world, classname, "misc_teleporttrain");
-	self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(62003, "misc_teleporttrain")));
+	self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::misc_teleporttrain));
 	// if (!self.enemy) dprint("Cannot find teleporttrain");
 	if (!self->enemy)
 	{
-		bi::dprint (QSTRS(70001, "Cannot find teleporttrain"));
+		bi::dprint (qstr::cannot_find_teleporttrain);
 		// else remove (self.enemy);
 	}
 	else
@@ -764,9 +793,9 @@ void ad_finale_1 (Ent self)
 	}
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (ad_MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(53425, ""));
+	qc::WriteString(G->VR_ATT_DAGGER_, qstr::empty);
 	// self.enemy = find (world, classname, "player");
-	self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
+	self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 	// while (self.enemy != world) {
 	for (;;)
 	{
@@ -796,7 +825,7 @@ void ad_finale_1 (Ent self)
 		// setorigin (self.enemy, self.owner.origin);
 		bi::setorigin (self->enemy, E(self->owner)->origin);
 		// self.enemy = find (self.enemy, classname, "player");
-		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, QSTRS(53483, "player")));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, qstr::player));
 	}
 	// }
 	// self.nextthink = time + 0.3;
@@ -822,7 +851,7 @@ void ad_finale_2 (Ent self)
 		return;
 	}
 	// sound (self, ad_CHAN_VOICE, "misc/r_tele1.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::misc_r_tele1_wav, 1.0f, G->TRUE_);
 	// self.view_ofs_x = ad_crandom()*50;
 	t0 = qc::ad_crandom() * 50.0f;
 	QSETF(self, fld::view_ofs, 601591, t0);
@@ -866,7 +895,7 @@ void ad_finale_3 (Ent self)
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(601636, 5, qct::sound);
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
-	bi::lightstyle (0.0f, QSTRS(62009, "abcdefghijklmlkjihgfedcb"));
+	bi::lightstyle (0.0f, qstr::abcdefghijklmlkjihgfedcb);
 	// ad_idshub_pain1();
 	qc::ad_idshub_pain1 ();
 	// };
@@ -982,7 +1011,7 @@ void ad_finale_4 ()
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 		qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 		// WriteString (ad_MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You h
-		qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(70005, "Congratulations and well done! You have\nbeaten the hideous S..."));
+		qc::WriteString(G->VR_ATT_DAGGER_, qstr::congratulations_and_well_done_you_have);
 		// self.oldorigin = self.oldorigin - '32 235 0';
 		game::self ().set (&qfields::oldorigin, E(G->self)->oldorigin - glm::vec3(32.0f, 235.0f, 0.0f));
 		// setorigin (self.ad_movelast, self.oldorigin);
@@ -1000,7 +1029,7 @@ void ad_finale_4 ()
 		// WriteByte (ad_MSG_ALL, 35);
 		qc::WriteByte(G->VR_ATT_DAGGER_, 35.0f);
 		// lightstyle(0, "m");
-		bi::lightstyle (0.0f, QSTRS(55419, "m"));
+		bi::lightstyle (0.0f, qstr::m);
 		// else {
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 	}
@@ -1008,7 +1037,7 @@ void ad_finale_4 ()
 	{
 		qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 		// WriteString (ad_MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You h
-		qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(70012, "Congratulations and well done! You have\nbeaten the hideous S..."));
+		qc::WriteString(G->VR_ATT_DAGGER_, qstr::congratulations_and_well_done_you_have_2);
 		// self.oldorigin = self.oldorigin - '32 264 0';
 		game::self ().set (&qfields::oldorigin, E(G->self)->oldorigin - glm::vec3(32.0f, 264.0f, 0.0f));
 		// setorigin (self.ad_movelast, self.oldorigin);
@@ -1026,7 +1055,7 @@ void ad_finale_4 ()
 		// WriteByte (ad_MSG_ALL, 3);
 		qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
 		// lightstyle(0, "m");
-		bi::lightstyle (0.0f, QSTRS(55419, "m"));
+		bi::lightstyle (0.0f, qstr::m);
 		// ad_entity_hide(self);
 	}
 	qc::ad_entity_hide(G->self);
@@ -1070,23 +1099,23 @@ void ad_monster_oldone (Ent self)
 		return;
 	}
 	// self.mdl = "progs/oldone.mdl";
-	self.set (&qfields::mdl, QSTRS(62020, "progs/oldone.mdl"));
+	self.set (&qfields::mdl, qstr::progs_oldone_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// self.ad_idle_sound = "boss2/idle.wav";
-	self.set (&qfields::ad_idle_sound, QSTRS(62021, "boss2/idle.wav"));
+	self.set (&qfields::ad_idle_sound, qstr::boss2_idle_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_sight_sound = "boss2/sight.wav";
-	self.set (&qfields::ad_sight_sound, QSTRS(53662, "boss2/sight.wav"));
+	self.set (&qfields::ad_sight_sound, qstr::boss2_sight_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.ad_pain_sound = ad_SOUND_EMPTY;
 	self.set (&qfields::ad_pain_sound, game::Str (G->ad_SOUND_EMPTY));
 	// self.ad_death_sound = "boss2/death.wav";
-	self.set (&qfields::ad_death_sound, QSTRS(62008, "boss2/death.wav"));
+	self.set (&qfields::ad_death_sound, qstr::boss2_death_wav);
 	// self.ad_death_sound2 = "boss2/pop2.wav";
-	self.set (&qfields::ad_death_sound2, QSTRS(62010, "boss2/pop2.wav"));
+	self.set (&qfields::ad_death_sound2, qstr::boss2_pop2_wav);
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
 	// precache_sound (self.ad_death_sound2);
@@ -1094,7 +1123,7 @@ void ad_monster_oldone (Ent self)
 	// precache_model (ad_MODEL_PLAYER_DANCE);
 	bi::precache_model (Str (G->ad_MODEL_PLAYER_DANCE));
 	// precache_sound ("boss2/funk_crush.wav");
-	bi::precache_sound (QSTRS(70013, "boss2/funk_crush.wav"));
+	bi::precache_sound (qstr::boss2_funk_crush_wav);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
@@ -1129,7 +1158,7 @@ void ad_monster_oldone (Ent self)
 	// self.ad_lastorigin = self.origin; // Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// self.ad_deathstring = " became one with Shub-Niggurath\n";
-	self.set (&qfields::ad_deathstring, QSTRS(56661, " became one with Shub-Niggurath\n"));
+	self.set (&qfields::ad_deathstring, qstr::became_one_with_shub_niggurath_nl);
 	// ad_setup_passivestate_boss(self);
 	qc::ad_setup_passivestate_boss(self);
 	// self.ad_resist_shells = self.ad_resist_nails = 1;

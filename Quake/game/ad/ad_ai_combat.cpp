@@ -38,6 +38,18 @@ constexpr int ad_Killed = 10203;
 constexpr int ad_T_Damage = 10204;
 constexpr int ad_T_RadiusDamage = 10205;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm cannot_add_hp_triggers_to_bosses {67608}; // "......... Cannot add HP triggers to bosses!\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm hp {67610}; // ") HP ("
+constexpr game::StrImm nl {62831}; // ")\n"
+constexpr game::StrImm rp_space_pct_space_lp {67611}; // ") % ("
+constexpr game::StrImm second_hp_trigger_high_than_first {67613}; // "......... Second HP % trigger high than first!\n"
+constexpr game::StrImm target {67609}; // "Target ("
+constexpr game::StrImm trig {67612}; // ") Trig ("
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -562,13 +574,13 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 		if (E(ad_targ)->ad_bossflag > 0.0f)
 		{
 			// dprint("\b[MONSTER]\b Cannot add HP triggers to bosses!\n");
-			bi::dprint (QSTRS(67608, "......... Cannot add HP triggers to bosses!\n"));
+			bi::dprint (qstr::cannot_add_hp_triggers_to_bosses);
 			// ad_targ.ad_turrethealth = ad_targ.ad_turrethealth2 = 0;
 			ad_targ.set (&qfields::ad_turrethealth2, 0.0f);
 			ad_targ.set (&qfields::ad_turrethealth, 0.0f);
 			// ad_targ.ad_turrettarget = ad_targ.ad_turrettarget2 = "";
-			ad_targ.set (&qfields::ad_turrettarget2, QSTRS(53425, ""));
-			ad_targ.set (&qfields::ad_turrettarget, QSTRS(53425, ""));
+			ad_targ.set (&qfields::ad_turrettarget2, qstr::empty);
+			ad_targ.set (&qfields::ad_turrettarget, qstr::empty);
 			// else if (ad_targ.flags & ad_FL_MONSTER) {
 		}
 		else if ((float)((int)E(ad_targ)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -577,21 +589,21 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 			if (E(ad_targ)->health < (E(ad_targ)->max_health * E(ad_targ)->ad_turrethealth))
 			{
 				// dprint("Target ("); dprint(ad_targ.classname);
-				bi::dprint (QSTRS(67609, "Target ("));
+				bi::dprint (qstr::target);
 				bi::dprint (E(ad_targ)->classname);
 				// dprint(") HP ("); dprint(ftos(ad_targ.health));
-				bi::dprint (QSTRS(67610, ") HP ("));
+				bi::dprint (qstr::hp);
 				bi::dprint (bi::ftos (E(ad_targ)->health));
 				// dprint(") % ("); dprint(ftos(ad_targ.ad_turrethealth));
-				bi::dprint (QSTRS(67611, ") % ("));
+				bi::dprint (qstr::rp_space_pct_space_lp);
 				bi::dprint (bi::ftos (E(ad_targ)->ad_turrethealth));
 				// dprint(") Trig ("); dprint(ad_targ.ad_turrettarget);
-				bi::dprint (QSTRS(67612, ") Trig ("));
+				bi::dprint (qstr::trig);
 				bi::dprint (E(ad_targ)->ad_turrettarget);
 				// dprint(")\n");
-				bi::dprint (QSTRS(62831, ")\n"));
+				bi::dprint (qstr::nl);
 				// if (ad_targ.ad_turrettarget != "") ad_trigger_strs(ad_targ.ad_turrettarget, ad_attacker);
-				if (QI(QCPP_SNE(E(ad_targ)->ad_turrettarget, QSTR(53425, ""))))
+				if (QI(QCPP_SNE(E(ad_targ)->ad_turrettarget, qstr::empty)))
 				{
 					qc::ad_trigger_strs(E(ad_targ)->ad_turrettarget, ad_attacker);
 				}
@@ -607,13 +619,13 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 					if (E(ad_targ)->ad_turrethealth2 >= E(ad_targ)->ad_turrethealth)
 					{
 						// dprint("\b[MONSTER]\b Second HP % trigger high than first!\n");
-						bi::dprint (QSTRS(67613, "......... Second HP % trigger high than first!\n"));
+						bi::dprint (qstr::second_hp_trigger_high_than_first);
 						// ad_targ.ad_turrethealth = ad_targ.ad_turrethealth2 = 0;
 						ad_targ.set (&qfields::ad_turrethealth2, 0.0f);
 						ad_targ.set (&qfields::ad_turrethealth, 0.0f);
 						// ad_targ.ad_turrettarget = ad_targ.ad_turrettarget2 = "";
-						ad_targ.set (&qfields::ad_turrettarget2, QSTRS(53425, ""));
-						ad_targ.set (&qfields::ad_turrettarget, QSTRS(53425, ""));
+						ad_targ.set (&qfields::ad_turrettarget2, qstr::empty);
+						ad_targ.set (&qfields::ad_turrettarget, qstr::empty);
 						// else {
 						// ad_targ.ad_turrethealth = ad_targ.ad_turrethealth2;
 					}
@@ -632,7 +644,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 				{
 					ad_targ.set (&qfields::ad_turrethealth, 0.0f);
 					// ad_targ.ad_turrettarget = "";
-					ad_targ.set (&qfields::ad_turrettarget, QSTRS(53425, ""));
+					ad_targ.set (&qfields::ad_turrettarget, qstr::empty);
 					// if (ad_inflictor.ad_classgroup == ad_CG_PROJSHELLS) {
 				}
 			}

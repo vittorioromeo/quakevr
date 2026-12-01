@@ -35,6 +35,14 @@ constexpr int cu_target_fogblend_use = 22694;
 constexpr int cu_fog_blendTimeThink = 22695;
 constexpr int cu_target_fogblend = 22696;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm r_skyfog {76022}; // "r_skyfog "
+constexpr game::StrImm setting_fog_values_nl {76021}; // "setting fog values\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -242,7 +250,7 @@ void cu_fog_save (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_save);
 	// if (cu_client.classname != "player") return;
-	if (QI(QCPP_SNE(E(cu_client)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(cu_client)->classname, qstr::player)))
 	{
 		return;
 	}
@@ -261,7 +269,7 @@ void cu_fog_setFromEnt (Ent cu_client, Ent cu_fogger)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_setFromEnt);
 	// dprint("setting fog values\n");
-	bi::dprint (QSTRS(76021, "setting fog values\n"));
+	bi::dprint (qstr::setting_fog_values_nl);
 	// if (cu_fogger.fog_density == -1 && cu_fogger.cu_fog_sky == -1)
 	if (E(cu_fogger)->fog_density == -1.0f && E(cu_fogger)->cu_fog_sky == -1.0f)
 	{
@@ -282,7 +290,7 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 	float cu_skyz;
 	int t0;
 	// if (cu_client.classname != "player") return;
-	if (QI(QCPP_SNE(E(cu_client)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(cu_client)->classname, qstr::player)))
 	{
 		QCPP_DONE(); return;
 	}
@@ -338,11 +346,11 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 		// float cu_skyz = cu_zeroconvert(cu_sky);
 		cu_skyz = qc::cu_zeroconvert(cu_sky);
 		// stuffcmd(cu_client, "r_skyfog ");
-		qc::stuffcmd(cu_client, QSTRS(76022, "r_skyfog "));
+		qc::stuffcmd(cu_client, qstr::r_skyfog);
 		// cu_stuffcmd_float(cu_client, cu_skyz);
 		qc::cu_stuffcmd_float(cu_client, cu_skyz);
 		// stuffcmd(cu_client, "\n");
-		qc::stuffcmd(cu_client, QSTRS(53510, "\n"));
+		qc::stuffcmd(cu_client, qstr::nl);
 	}
 	// cu_fog_save(cu_client, cu_density, cu_color, cu_sky);
 	qc::cu_fog_save(cu_client, cu_density, cu_color, cu_sky);

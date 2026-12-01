@@ -122,6 +122,20 @@ constexpr int cu_monster_dog_spawn = 23526;
 constexpr int cu_monster_dog_spawner = 23527;
 constexpr int cu_monster_dog = 23528;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm dog_dattack1_wav {55568}; // "dog/dattack1.wav"
+constexpr game::StrImm dog_ddeath_wav {55569}; // "dog/ddeath.wav"
+constexpr game::StrImm dog_dpain1_wav {55570}; // "dog/dpain1.wav"
+constexpr game::StrImm dog_dsight_wav {53637}; // "dog/dsight.wav"
+constexpr game::StrImm dog_idle_wav {55571}; // "dog/idle.wav"
+constexpr game::StrImm monster_dog {53519}; // "monster_dog"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_dog_mdl {55469}; // "progs/dog.mdl"
+constexpr game::StrImm progs_h_dog_mdl {53707}; // "progs/h_dog.mdl"
+constexpr game::StrImm was_mauled_by_a_rottweiler {76060}; // "was mauled by a Rottweiler"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -219,14 +233,14 @@ void cu_Dog_JumpTouch ()
 	// if (other.classname != "monster_dog" && // pack dogs whose bboxes brush each other during leaps wind up killing each other
 	// other.takedamage)
 	t1 = E(G->other)->takedamage;
-	if (QCPP_SNE(E(G->other)->classname, QSTR(53519, "monster_dog")) && t1)
+	if (QCPP_SNE(E(G->other)->classname, qstr::monster_dog) && t1)
 	{
 		// if ( vlen(self.velocity) > 300 )
 		t0 = qbi::vlen(E(G->self)->velocity) > 300.0f;
 		if (QI(t0))
 		{
 			// if (other.classname != "player" || time > self.cu_touch_time) // fix for landing on the player's head
-			t0 = QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"));
+			t0 = QCPP_SNE(E(G->other)->classname, qstr::player);
 			if (!QI(t0))
 			{
 				t1 = G->time > E(G->self)->cu_touch_time;
@@ -234,7 +248,7 @@ void cu_Dog_JumpTouch ()
 			if (t0 || t1)
 			{
 				// if (other.classname == "player")
-				if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
+				if (QCPP_SEQ(E(G->other)->classname, qstr::player))
 				{
 					// self.cu_touch_time = time + 0.2;
 					game::self ().set (&qfields::cu_touch_time, G->time + 0.200000003f);
@@ -390,7 +404,7 @@ void cu_dog_walk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "dog/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::dog_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(8);}
 	qc::cu_ai_walk(8.0f);
@@ -479,7 +493,7 @@ void cu_dog_run1 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "dog/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::dog_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -647,7 +661,7 @@ void cu_dog_atta4 ()
 	QCPP_STATE(3.0f, G->cu_dog_atta5);
 	qc::cu_nmfast (game::self ());
 	// sound (self, cu_CHAN_VOICE, "dog/dattack1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55568, "dog/dattack1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::dog_dattack1_wav, 1.0f, G->TRUE_);
 	// cu_dog_bite();}
 	qc::cu_dog_bite ();
 }
@@ -1054,7 +1068,7 @@ void cu_dog_pain (Ent self, Ent, float)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "dog/dpain1.wav", 1, cu_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55570, "dog/dpain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::dog_dpain1_wav, 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1247,12 +1261,12 @@ void cu_dog_die (Ent self)
 	if (self->health < -35.0f)
 	{
 		// cu_Gib ("progs/h_dog.mdl", self.health);
-		qc::cu_Gib(self, QSTRS(53707, "progs/h_dog.mdl"), self->health);
+		qc::cu_Gib(self, qstr::progs_h_dog_mdl, self->health);
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "dog/ddeath.wav", 1, cu_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55569, "dog/ddeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::dog_ddeath_wav, 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1365,11 +1379,11 @@ void cu_monster_dog_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_dog_spawn);
 	// self.classname = "monster_dog";
-	game::self ().set (&qfields::classname, QSTRS(53519, "monster_dog"));
+	game::self ().set (&qfields::classname, qstr::monster_dog);
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/dog.mdl");
-	bi::setmodel (G->self, QSTRS(55469, "progs/dog.mdl"));
+	bi::setmodel (G->self, qstr::progs_dog_mdl);
 	// setsize (self, '-32 -32 -24', '32 32 40');
 	bi::setsize (G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 40.0f));
 	// self.health = 35;
@@ -1396,7 +1410,7 @@ void cu_monster_dog_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was mauled by a Rottweiler";
-		game::self ().set (&qfields::deathtype, QSTRS(76060, "was mauled by a Rottweiler"));
+		game::self ().set (&qfields::deathtype, qstr::was_mauled_by_a_rottweiler);
 	}
 	// cu_nmspeed(0.07);
 	qc::cu_nmspeed(game::self (), 0.0700000003f);
@@ -1456,19 +1470,19 @@ void cu_monster_dog ()
 		return;
 	}
 	// precache_model ("progs/h_dog.mdl");
-	bi::precache_model (QSTRS(53707, "progs/h_dog.mdl"));
+	bi::precache_model (qstr::progs_h_dog_mdl);
 	// precache_model ("progs/dog.mdl");
-	bi::precache_model (QSTRS(55469, "progs/dog.mdl"));
+	bi::precache_model (qstr::progs_dog_mdl);
 	// precache_sound ("dog/dattack1.wav");
-	bi::precache_sound (QSTRS(55568, "dog/dattack1.wav"));
+	bi::precache_sound (qstr::dog_dattack1_wav);
 	// precache_sound ("dog/ddeath.wav");
-	bi::precache_sound (QSTRS(55569, "dog/ddeath.wav"));
+	bi::precache_sound (qstr::dog_ddeath_wav);
 	// precache_sound ("dog/dpain1.wav");
-	bi::precache_sound (QSTRS(55570, "dog/dpain1.wav"));
+	bi::precache_sound (qstr::dog_dpain1_wav);
 	// precache_sound ("dog/dsight.wav");
-	bi::precache_sound (QSTRS(53637, "dog/dsight.wav"));
+	bi::precache_sound (qstr::dog_dsight_wav);
 	// precache_sound ("dog/idle.wav");
-	bi::precache_sound (QSTRS(55571, "dog/idle.wav"));
+	bi::precache_sound (qstr::dog_idle_wav);
 	// self.health = 35;
 	game::self ().set (&qfields::health, 35.0f);
 	// setsize (self, '-32 -32 -24', '32 32 40');

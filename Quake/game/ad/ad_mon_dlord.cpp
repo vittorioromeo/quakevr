@@ -145,6 +145,27 @@ constexpr int ad_dlord_die = 14590;
 constexpr int ad_dlord_sword_sound = 14591;
 constexpr int ad_monster_death_lord = 14592;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm dlord_death_wav {68982}; // "dlord/death.wav"
+constexpr game::StrImm dlord_idle_wav {68979}; // "dlord/idle.wav"
+constexpr game::StrImm dlord_pain_wav {68981}; // "dlord/pain.wav"
+constexpr game::StrImm dlord_sight_wav {68980}; // "dlord/sight.wav"
+constexpr game::StrImm hknight_attack1_wav {55561}; // "hknight/attack1.wav"
+constexpr game::StrImm hknight_hit_wav {55564}; // "hknight/hit.wav"
+constexpr game::StrImm progs_gib_knfoot_l_mdl {68455}; // "progs/gib_knfoot_l.mdl"
+constexpr game::StrImm progs_gib_knfoot_r_mdl {68456}; // "progs/gib_knfoot_r.mdl"
+constexpr game::StrImm progs_h_dlord_mdl {68978}; // "progs/h_dlord.mdl"
+constexpr game::StrImm progs_mon_dlord_mdl {68977}; // "progs/mon_dlord.mdl"
+constexpr game::StrImm progs_w_hknightsword_mdl {68718}; // "progs/w_hknightsword.mdl"
+constexpr game::StrImm was_executed_by_a_death_lord {68983}; // " was executed by a Death Lord\n"
+constexpr game::StrImm weapons_lstart_wav {57019}; // "weapons/lstart.wav"
+constexpr game::StrImm weapons_sword1a_wav {68693}; // "weapons/sword1a.wav"
+constexpr game::StrImm weapons_sword1b_wav {68694}; // "weapons/sword1b.wav"
+constexpr game::StrImm weapons_sword2a_wav {68716}; // "weapons/sword2a.wav"
+constexpr game::StrImm weapons_sword2b_wav {68717}; // "weapons/sword2b.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -993,7 +1014,7 @@ void ad_dlord_magica7 ()
 		return;
 	}
 	// sound(self, ad_CHAN_AUTO, "weapons/lstart.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, QSTRS(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->cVR_OffHand, qstr::weapons_lstart_wav, 1.0f, G->TRUE_);
 	// ad_dlord_lightning(40);};
 	qc::ad_dlord_lightning(40.0f);
 }
@@ -1122,7 +1143,7 @@ void ad_dlord_attackb (Ent self)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "hknight/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(55561, "hknight/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::hknight_attack1_wav, 1.0f, G->TRUE_);
 	// if (random() < 0.4) self.ad_weaponstate = 0;
 	t2 = qbi::random() < 0.400000006f;
 	if (QI(t2))
@@ -1660,26 +1681,26 @@ void ad_dlord_sword_sound (Ent self)
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
-		qc::sound(self, G->TRUE_, QSTRS(68693, "weapons/sword1a.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::weapons_sword1a_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword2a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.5f)
 	{
-		qc::sound(self, G->TRUE_, QSTRS(68716, "weapons/sword2a.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::weapons_sword2a_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.75) sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.75f)
 	{
-		qc::sound(self, G->TRUE_, QSTRS(68694, "weapons/sword1b.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::weapons_sword1b_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "weapons/sword2b.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(68717, "weapons/sword2b.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::weapons_sword2b_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1697,15 +1718,15 @@ void ad_monster_death_lord ()
 		return;
 	}
 	// self.mdl = "progs/mon_dlord.mdl";   // hknight.mdl (quoth)
-	self.set (&qfields::mdl, QSTRS(68977, "progs/mon_dlord.mdl"));
+	self.set (&qfields::mdl, qstr::progs_mon_dlord_mdl);
 	// self.ad_gib1mdl = "progs/h_dlord.mdl";   // h_dlord.mdl (quoth)
-	self.set (&qfields::ad_gib1mdl, QSTRS(68978, "progs/h_dlord.mdl"));
+	self.set (&qfields::ad_gib1mdl, qstr::progs_h_dlord_mdl);
 	// self.ad_gib2mdl = "progs/w_hknightsword.mdl"; // Unique sword
-	self.set (&qfields::ad_gib2mdl, QSTRS(68718, "progs/w_hknightsword.mdl"));
+	self.set (&qfields::ad_gib2mdl, qstr::progs_w_hknightsword_mdl);
 	// self.ad_gib3mdl = "progs/gib_knfoot_l.mdl"; // left foot
-	self.set (&qfields::ad_gib3mdl, QSTRS(68455, "progs/gib_knfoot_l.mdl"));
+	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_knfoot_l_mdl);
 	// self.ad_gib4mdl = "progs/gib_knfoot_r.mdl"; // right foot
-	self.set (&qfields::ad_gib4mdl, QSTRS(68456, "progs/gib_knfoot_r.mdl"));
+	self.set (&qfields::ad_gib4mdl, qstr::progs_gib_knfoot_r_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (ad_MODEL_PROJ_DLORD1);   // Copy of proj_serg.mdl
@@ -1733,33 +1754,33 @@ void ad_monster_death_lord ()
 		self.set (&qfields::ad_gib4mdl, G->ad_string_null);
 	}
 	// self.ad_idle_sound = "dlord/idle.wav";
-	self.set (&qfields::ad_idle_sound, QSTRS(68979, "dlord/idle.wav"));
+	self.set (&qfields::ad_idle_sound, qstr::dlord_idle_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("hknight/attack1.wav");
-	bi::precache_sound (QSTRS(55561, "hknight/attack1.wav"));
+	bi::precache_sound (qstr::hknight_attack1_wav);
 	// precache_sound ("hknight/hit.wav");
-	bi::precache_sound (QSTRS(55564, "hknight/hit.wav"));
+	bi::precache_sound (qstr::hknight_hit_wav);
 	// self.ad_sight_sound = "dlord/sight.wav";
-	self.set (&qfields::ad_sight_sound, QSTRS(68980, "dlord/sight.wav"));
+	self.set (&qfields::ad_sight_sound, qstr::dlord_sight_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.ad_pain_sound = "dlord/pain.wav";
-	self.set (&qfields::ad_pain_sound, QSTRS(68981, "dlord/pain.wav"));
+	self.set (&qfields::ad_pain_sound, qstr::dlord_pain_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_death_sound = "dlord/death.wav";
-	self.set (&qfields::ad_death_sound, QSTRS(68982, "dlord/death.wav"));
+	self.set (&qfields::ad_death_sound, qstr::dlord_death_wav);
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
 	// precache_sound ("weapons/sword1a.wav");
-	bi::precache_sound (QSTRS(68693, "weapons/sword1a.wav"));
+	bi::precache_sound (qstr::weapons_sword1a_wav);
 	// precache_sound ("weapons/sword1b.wav");
-	bi::precache_sound (QSTRS(68694, "weapons/sword1b.wav"));
+	bi::precache_sound (qstr::weapons_sword1b_wav);
 	// precache_sound ("weapons/sword2a.wav");
-	bi::precache_sound (QSTRS(68716, "weapons/sword2a.wav"));
+	bi::precache_sound (qstr::weapons_sword2a_wav);
 	// precache_sound ("weapons/sword2b.wav");
-	bi::precache_sound (QSTRS(68717, "weapons/sword2b.wav"));
+	bi::precache_sound (qstr::weapons_sword2b_wav);
 	// self.solid = ad_SOLID_NOT;     // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;   // Static item, no movement
@@ -1793,7 +1814,7 @@ void ad_monster_death_lord ()
 	// self.ad_poisonous = ad_FALSE;     // No support for this
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was executed by a Death Lord\n";
-	self.set (&qfields::ad_deathstring, QSTRS(68983, " was executed by a Death Lord\n"));
+	self.set (&qfields::ad_deathstring, qstr::was_executed_by_a_death_lord);
 	// ad_dlord_shieldoff();
 	qc::ad_dlord_shieldoff(self);
 	// self.ad_th_checkattack = ad_DLordCheckAttack;

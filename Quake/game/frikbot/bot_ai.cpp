@@ -44,6 +44,46 @@ constexpr int bot_look_for_crap = 9563;
 constexpr int bot_angle_set = 9564;
 constexpr int BotAI = 9565;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm added_best {64041}; // "added best:"
+constexpr game::StrImm bot_look_for_crap {64036}; // "bot_look_for_crap("
+constexpr game::StrImm door {55536}; // "door"
+constexpr game::StrImm forcegrab_wav {54190}; // "forcegrab.wav"
+constexpr game::StrImm found_nothing_best_world_nl {64040}; // "found nothing (best == world)\n"
+constexpr game::StrImm func_button {54047}; // "func_button"
+constexpr game::StrImm func_wall {64033}; // "func_wall"
+constexpr game::StrImm invalid_target_tg {64031}; // "Invalid target tg '"
+constexpr game::StrImm item_artifact_envirosuit {53999}; // "item_artifact_envirosuit"
+constexpr game::StrImm item_artifact_invisibility {53998}; // "item_artifact_invisibility"
+constexpr game::StrImm item_artifact_invulnerability {53997}; // "item_artifact_invulnerability"
+constexpr game::StrImm item_artifact_super_damage {54001}; // "item_artifact_super_damage"
+constexpr game::StrImm item_health {54263}; // "item_health"
+constexpr game::StrImm nl {54074}; // "'\n"
+constexpr game::StrImm nl_2 {62831}; // ")\n"
+constexpr game::StrImm nl_3 {64038}; // "]\n"
+constexpr game::StrImm nl_4 {53510}; // "\n"
+constexpr game::StrImm nl_nl {55727}; // "\n\n"
+constexpr game::StrImm plat {56292}; // "plat"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm priority_for_thing {64034}; // "priority_for_thing("
+constexpr game::StrImm progs_armor_mdl {53922}; // "progs/armor.mdl"
+constexpr game::StrImm progs_backpack_mdl {54033}; // "progs/backpack.mdl"
+constexpr game::StrImm radius {64037}; // ") [radius: "
+constexpr game::StrImm space_dash_gt_space {64039}; // " -> "
+constexpr game::StrImm temp_waypoint {64009}; // "temp_waypoint"
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+constexpr game::StrImm train {56769}; // "train"
+constexpr game::StrImm trigger_teleport {53551}; // "trigger_teleport"
+constexpr game::StrImm waypoint {64006}; // "waypoint"
+constexpr game::StrImm weapon_grenadelauncher {54107}; // "weapon_grenadelauncher"
+constexpr game::StrImm weapon_lightning {54118}; // "weapon_lightning"
+constexpr game::StrImm weapon_nailgun {54099}; // "weapon_nailgun"
+constexpr game::StrImm weapon_rocketlauncher {54113}; // "weapon_rocketlauncher"
+constexpr game::StrImm weapon_supernailgun {54103}; // "weapon_supernailgun"
+constexpr game::StrImm weapon_supershotgun {54096}; // "weapon_supershotgun"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -174,11 +214,11 @@ void target_drop (Ent self, Ent ent)
 		// bprint("Invalid target tg '");
 		break;
 	default:
-		bi::bprint (QSTRS(64031, "Invalid target tg '"));
+		bi::bprint (qstr::invalid_target_tg);
 		// bprint(ftos(tg));
 		bi::bprint (bi::ftos (tg));
 		// bprint("'\n");
-		bi::bprint (QSTRS(54074, "'\n"));
+		bi::bprint (qstr::nl);
 		// self.search_time = time + 5;
 		break;
 	}
@@ -202,7 +242,7 @@ void bot_lost (Ent self, Ent targ, float success)
 	// target_drop(targ);
 	qc::target_drop(self, targ);
 	// if(targ.classname == "waypoint")
-	if (QCPP_SEQ(E(targ)->classname, QSTR(64006, "waypoint")))
+	if (QCPP_SEQ(E(targ)->classname, qstr::waypoint))
 	{
 		// targ.b_sound = targ.b_sound - (targ.b_sound & ClientBitFlag(self.b_clientno));
 		t0 = QI(E(targ)->b_sound);
@@ -230,7 +270,7 @@ void bot_lost (Ent self, Ent targ, float success)
 	}
 	else
 	{
-		if (QCPP_SEQ(E(targ)->classname, QSTR(53998, "item_artifact_invisibility")))
+		if (QCPP_SEQ(E(targ)->classname, qstr::item_artifact_invisibility))
 		{
 			// if(self.items & 524288)
 			if ((float)((int)self->items & (int)524288.0f) != 0.0f)
@@ -257,7 +297,7 @@ void bot_lost (Ent self, Ent targ, float success)
 			}
 		}
 	}
-	if (QI(QCPP_SNE(E(targ)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(targ)->classname, qstr::player)))
 	{
 		// targ.search_time = time + 5;
 		targ.set (&qfields::search_time, G->time + 5.0f);
@@ -302,7 +342,7 @@ void bot_check_lost (Ent self, Ent targ)
 		}
 		// else if(targ.classname == "waypoint")
 	}
-	else if (QCPP_SEQ(E(targ)->classname, QSTR(64006, "waypoint")))
+	else if (QCPP_SEQ(E(targ)->classname, qstr::waypoint))
 	{
 		// if(!(self.b_aiflags & (AI_SNIPER | AI_AMBUSH)))
 		if (!QI((float)((int)self->b_aiflags & (int)24576.0f)))
@@ -342,7 +382,7 @@ void bot_check_lost (Ent self, Ent targ)
 			}
 		}
 	}
-	else if (QCPP_SEQ(E(targ)->classname, QSTR(64009, "temp_waypoint")))
+	else if (QCPP_SEQ(E(targ)->classname, qstr::temp_waypoint))
 	{
 		// if(vlen(targ.origin - self.origin) < 32)
 		t1 = qbi::vlen(E(targ)->origin - self->origin) < 32.0f;
@@ -353,7 +393,7 @@ void bot_check_lost (Ent self, Ent targ)
 		}
 		// else if(targ.classname == "player")
 	}
-	else if (QCPP_SEQ(E(targ)->classname, QSTR(53483, "player")))
+	else if (QCPP_SEQ(E(targ)->classname, qstr::player))
 	{
 		// if(targ.health <= 0)
 		if (E(targ)->health <= 0.0f)
@@ -377,7 +417,7 @@ void bot_check_lost (Ent self, Ent targ)
 			if (G->coop || t1)
 			{
 				// if(targ.target1.classname == "player")
-				if (QCPP_SEQ(E(E(targ)->target1)->classname, QSTR(53483, "player")))
+				if (QCPP_SEQ(E(E(targ)->target1)->classname, qstr::player))
 				{
 					// if(!targ.target1.ishuman)
 					if (!QI(E(E(targ)->target1)->ishuman))
@@ -442,7 +482,7 @@ void bot_check_lost (Ent self, Ent targ)
 			}
 		}
 	}
-	else if (QCPP_SEQ(E(targ)->classname, QSTR(54047, "func_button")))
+	else if (QCPP_SEQ(E(targ)->classname, qstr::func_button))
 	{
 		// if(targ.frame)
 		if (E(targ)->frame != 0.0f)
@@ -500,7 +540,7 @@ void bot_check_lost (Ent self, Ent targ)
 			}
 		}
 	}
-	else if (QCPP_SEQ(E(targ)->classname, QSTR(56769, "train")))
+	else if (QCPP_SEQ(E(targ)->classname, qstr::train))
 	{
 		// if(frik_recognize_plat(FALSE))
 		t1 = qc::frik_recognize_plat(self, G->cVR_OffHand) != 0.0f;
@@ -545,7 +585,7 @@ void bot_handle_ai ()
 		if (!QI(t1))
 		{
 			// newt = FindThing("door"); // this is likely the door responsible (crossfingers)
-			newt = qc::FindThing(game::self (), QSTRS(55536, "door")).ofs ();
+			newt = qc::FindThing(game::self (), qstr::door).ofs ();
 			// self = b_temp3;
 			G->self = G->b_temp3;
 			// if(self.b_aiflags & AI_DOOR_NO_OPEN)
@@ -715,7 +755,7 @@ void bot_handle_ai ()
 	if ((float)((int)E(G->self)->b_aiflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_) != 0.0f)
 	{
 		// newt = FindThing("plat");
-		newt = qc::FindThing(game::self (), QSTRS(56292, "plat")).ofs ();
+		newt = qc::FindThing(game::self (), qstr::plat).ofs ();
 		// if(newt.state != 1)
 		if (E(newt)->state != 1.0f)
 		{
@@ -805,13 +845,13 @@ void bot_path (Ent self)
 		if (E(self->target1)->current_way.ofs () != t1)
 		{
 			// if(self.target1.classname != "temp_waypoint")
-			if (QI(QCPP_SNE(E(self->target1)->classname, QSTR(64009, "temp_waypoint"))))
+			if (QI(QCPP_SNE(E(self->target1)->classname, qstr::temp_waypoint)))
 			{
 				// if(self.target1.classname != "player")
-				if (QI(QCPP_SNE(E(self->target1)->classname, QSTR(53483, "player"))))
+				if (QI(QCPP_SNE(E(self->target1)->classname, qstr::player)))
 				{
 					// if(self.target1.classname == "waypoint" || !BotNav_Take(self.target1, 2, 0)) // QVR: vr_bot_navmesh (b)
-					t0 = QI(QCPP_SEQ(E(self->target1)->classname, QSTR(64006, "waypoint")));
+					t0 = QI(QCPP_SEQ(E(self->target1)->classname, qstr::waypoint));
 					if (!t0)
 					{
 						t1 = QI(!qc::BotNav_Take(self, self->target1, 2.0f, 0.0f));
@@ -841,7 +881,7 @@ void bot_path (Ent self)
 		if (t0)
 		{
 			// tele = FindThing("trigger_teleport"); // this is probbly the teleport responsible
-			tele = qc::FindThing(self, QSTRS(53551, "trigger_teleport")).ofs ();
+			tele = qc::FindThing(self, qstr::trigger_teleport).ofs ();
 			// target_add(tele);
 			qc::target_add(self, Ent (tele));
 		}
@@ -851,7 +891,7 @@ void bot_path (Ent self)
 		if (G->trace_fraction != 1.0f)
 		{
 			// if(trace_ent.classname == "door" && !(self.b_aiflags & AI_DOOR_NO_OPEN)) // a door blocks the way
-			t0 = QI(QCPP_SEQ(E(G->trace_ent)->classname, QSTR(55536, "door")));
+			t0 = QI(QCPP_SEQ(E(G->trace_ent)->classname, qstr::door));
 			if (t0)
 			{
 				t1 = QI(!(float)((int)self->b_aiflags & (int)G->FL_FORCEGRABBABLE_));
@@ -902,7 +942,7 @@ void bot_path (Ent self)
 				return;
 			}
 			// else if(trace_ent.classname == "func_wall")
-			if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(64033, "func_wall")))
+			if (QCPP_SEQ(E(G->trace_ent)->classname, qstr::func_wall))
 			{
 				// bot_lost(self.target1, FALSE);
 				qc::bot_lost(self, self->target1, G->cVR_OffHand);
@@ -968,11 +1008,11 @@ float priority_for_thing (Ent thing)
 	if (QI(t0))
 	{
 		// bprint("priority_for_thing(");
-		bi::bprint (QSTRS(64034, "priority_for_thing("));
+		bi::bprint (qstr::priority_for_thing);
 		// bprint(thing.netname);
 		bi::bprint (E(thing)->netname);
 		// bprint(")\n");
-		bi::bprint (QSTRS(62831, ")\n"));
+		bi::bprint (qstr::nl_2);
 	}
 	// thisp = 0;
 	thisp = 0.0f;
@@ -990,7 +1030,7 @@ float priority_for_thing (Ent thing)
 	t1 = t0 != 0.0f;
 	if (!QI(t1))
 	{
-		t1 = QCPP_SEQ(E(thing)->classname, QSTR(53762, "thrown_weapon"));
+		t1 = QCPP_SEQ(E(thing)->classname, qstr::thrown_weapon);
 	}
 	t0 = t0 || t1;
 	if (QI(t0))
@@ -1013,7 +1053,7 @@ float priority_for_thing (Ent thing)
 			thisp = 20.0f;
 		}
 		// if(thing.classname == "thrown_weapon" &&
-		t0 = QCPP_SEQ(E(thing)->classname, QSTR(53762, "thrown_weapon"));
+		t0 = QCPP_SEQ(E(thing)->classname, qstr::thrown_weapon);
 		if (QI(t0))
 		{
 			// !VR_WeaponUtil_EntHasWeapon(self, thing.weapon))
@@ -1027,28 +1067,28 @@ float priority_for_thing (Ent thing)
 			isThrownWeapon = 1.0f;
 			// else if(thing.classname == "item_artifact_super_damage")
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(54001, "item_artifact_super_damage")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::item_artifact_super_damage))
 		{
 			// thisp = 10*(random()) + 55;
 			t0 = 10.0f * qbi::random();
 			thisp = t0 + 55.0f;
 			// else if(thing.classname == "item_artifact_invulnerability")
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(53997, "item_artifact_invulnerability")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::item_artifact_invulnerability))
 		{
 			// thisp = 10*(random()) + 55;
 			t0 = 10.0f * qbi::random();
 			thisp = t0 + 55.0f;
 			// else if(thing.classname == "item_artifact_invisibility")
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(53998, "item_artifact_invisibility")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::item_artifact_invisibility))
 		{
 			// thisp = 10*(random()) + 55;
 			t0 = 10.0f * qbi::random();
 			thisp = t0 + 55.0f;
 			// else if(thing.classname == "item_health")
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(54263, "item_health")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::item_health))
 		{
 			// if(thing.spawnflags & 2)
 			if ((float)((int)E(thing)->spawnflags & (int)2.0f) != 0.0f)
@@ -1065,43 +1105,43 @@ float priority_for_thing (Ent thing)
 			}
 			// else if(thing.classname == "weapon_rocketlauncher")
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(54113, "weapon_rocketlauncher")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::weapon_rocketlauncher))
 		{
 			// thisp = get_weapon_priority(WID_ROCKET_LAUNCHER);
 			thisp = qc::get_weapon_priority(10.0f);
 			// else if(thing.classname == "weapon_lightning")
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(54118, "weapon_lightning")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::weapon_lightning))
 		{
 			// thisp = get_weapon_priority(WID_LIGHTNING);
 			thisp = qc::get_weapon_priority(11.0f);
 			// else if(thing.classname == "weapon_grenadelauncher")
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(54107, "weapon_grenadelauncher")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::weapon_grenadelauncher))
 		{
 			// thisp = get_weapon_priority(WID_GRENADE_LAUNCHER);
 			thisp = qc::get_weapon_priority(8.0f);
 			// else if(thing.classname == "weapon_supernailgun")
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(54103, "weapon_supernailgun")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::weapon_supernailgun))
 		{
 			// thisp = get_weapon_priority(WID_SUPER_NAILGUN);
 			thisp = qc::get_weapon_priority(7.0f);
 			// else if(thing.classname == "weapon_nailgun")
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(54099, "weapon_nailgun")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::weapon_nailgun))
 		{
 			// thisp = get_weapon_priority(WID_NAILGUN);
 			thisp = qc::get_weapon_priority(6.0f);
 			// else if(thing.classname == "weapon_supershotgun")
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(54096, "weapon_supershotgun")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::weapon_supershotgun))
 		{
 			// thisp = get_weapon_priority(WID_SUPER_SHOTGUN);
 			thisp = qc::get_weapon_priority(5.0f);
 			// else if(thing.model == "progs/armor.mdl")
 		}
-		else if (QCPP_SEQ(E(thing)->model, QSTR(53922, "progs/armor.mdl")))
+		else if (QCPP_SEQ(E(thing)->model, qstr::progs_armor_mdl))
 		{
 			// if(self.armorvalue < 200)
 			if (E(G->self)->armorvalue < 200.0f)
@@ -1143,13 +1183,13 @@ float priority_for_thing (Ent thing)
 				}
 			}
 		}
-		else if (QCPP_SEQ(E(thing)->model, QSTR(54033, "progs/backpack.mdl")))
+		else if (QCPP_SEQ(E(thing)->model, qstr::progs_backpack_mdl))
 		{
 			// thisp = 45;
 			thisp = 45.0f;
 			// else if(thing.classname == "item_artifact_envirosuit")
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(53999, "item_artifact_envirosuit")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::item_artifact_envirosuit))
 		{
 			// thisp = 30;
 			thisp = 30.0f;
@@ -1170,7 +1210,7 @@ float priority_for_thing (Ent thing)
 			thisp = 45.0f;
 			// else if(thing.classname == "player")
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(53483, "player")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::player))
 		{
 			// if(thing.health > 0)
 			if (E(thing)->health > 0.0f)
@@ -1196,7 +1236,7 @@ float priority_for_thing (Ent thing)
 						// thisp = 200;
 						thisp = 200.0f;
 						// if(thing.target1.classname == "player")
-						if (!QCPP_SEQ(E(E(thing)->target1)->classname, QSTR(53483, "player"))) goto s433516;
+						if (!QCPP_SEQ(E(E(thing)->target1)->classname, qstr::player)) goto s433516;
 						// if(!thing.target1.ishuman)
 						if (QI(E(E(thing)->target1)->ishuman)) goto s433516;
 						// return 0;
@@ -1214,7 +1254,7 @@ float priority_for_thing (Ent thing)
 						// thisp = 100;
 						thisp = 100.0f;
 						// if(thing.target1.classname == "player")
-						if (!QCPP_SEQ(E(E(thing)->target1)->classname, QSTR(53483, "player"))) goto s433516;
+						if (!QCPP_SEQ(E(E(thing)->target1)->classname, qstr::player)) goto s433516;
 						// return 0;
 						return 0.0f;
 					}
@@ -1224,7 +1264,7 @@ float priority_for_thing (Ent thing)
 				}
 			}
 		}
-		else if (QCPP_SEQ(E(thing)->classname, QSTR(64006, "waypoint")))
+		else if (QCPP_SEQ(E(thing)->classname, qstr::waypoint))
 		{
 			// if(thing.b_aiflags & AI_SNIPER)
 			if ((float)((int)E(thing)->b_aiflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
@@ -1280,7 +1320,7 @@ s433516:
 		if (isThrownWeapon && t0)
 		{
 			// sound(self, VRGetGunChannel(cVR_MainHand), "forcegrab.wav", 0.75, ATTN_NORM);
-			qc::sound(G->self, 1.0f, QSTRS(54190, "forcegrab.wav"), 0.75f, G->TRUE_);
+			qc::sound(G->self, 1.0f, qstr::forcegrab_wav, 0.75f, G->TRUE_);
 			// &self.weapon, &self.weaponflags);
 			t0 = QF(QCPP_ADDRESS(G->self, fld::weapon, 433554));
 			t1 = QF(QCPP_ADDRESS(G->self, fld::weaponflags, 433555));
@@ -1318,15 +1358,15 @@ void bot_look_for_crap (float scope)
 	if (QI(t0))
 	{
 		// bprint("bot_look_for_crap(");
-		bi::bprint (QSTRS(64036, "bot_look_for_crap("));
+		bi::bprint (qstr::bot_look_for_crap);
 		// bprint(ftos(scope));
 		bi::bprint (bi::ftos (scope));
 		// bprint(") [radius: ");
-		bi::bprint (QSTRS(64037, ") [radius: "));
+		bi::bprint (qstr::radius);
 		// bprint(ftos(radius));
 		bi::bprint (bi::ftos (radius));
 		// bprint("]\n");
-		bi::bprint (QSTRS(64038, "]\n"));
+		bi::bprint (qstr::nl_3);
 	}
 	// entity best = NULLENT;
 	best = G->world.ofs ();
@@ -1346,11 +1386,11 @@ void bot_look_for_crap (float scope)
 		if (QI(t0))
 		{
 			// bprint(" -> ");
-			bi::bprint (QSTRS(64039, " -> "));
+			bi::bprint (qstr::space_dash_gt_space);
 			// bprint(ftos(thatp));
 			bi::bprint (bi::ftos (thatp));
 			// bprint("\n\n");
-			bi::bprint (QSTRS(55727, "\n\n"));
+			bi::bprint (qstr::nl_nl);
 		}
 		// if(thatp && !scope)
 		if (thatp && (!scope))
@@ -1385,7 +1425,7 @@ void bot_look_for_crap (float scope)
 		if (QI(t0))
 		{
 			// bprint("found nothing (best == world)\n");
-			bi::bprint (QSTRS(64040, "found nothing (best == world)\n"));
+			bi::bprint (qstr::found_nothing_best_world_nl);
 		}
 		// return;
 		return;
@@ -1401,11 +1441,11 @@ void bot_look_for_crap (float scope)
 		if (QI(t0))
 		{
 			// bprint("added best:");
-			bi::bprint (QSTRS(64041, "added best:"));
+			bi::bprint (qstr::added_best);
 			// bprint(best.netname);
 			bi::bprint (E(best)->netname);
 			// bprint("\n");
-			bi::bprint (QSTRS(53510, "\n"));
+			bi::bprint (qstr::nl_4);
 		}
 		// if(scope)
 		if (scope != 0.0f)
@@ -1561,7 +1601,7 @@ void bot_angle_set (Ent self)
 	t2 = QI(QF(t2) || QF(t3));
 	if (t2)
 	{
-		t3 = QI(QCPP_SNE(E(self->target1)->classname, QSTR(53483, "player")));
+		t3 = QI(QCPP_SNE(E(self->target1)->classname, qstr::player));
 	}
 	if (QF(t2) && QF(t3))
 	{

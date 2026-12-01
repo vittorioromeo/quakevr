@@ -30,6 +30,37 @@ constexpr int cu_BackpackAutoTouch = 22043;
 constexpr int cu_item_backpack = 22044;
 constexpr int cu_DropBackpack = 22045;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm armor {75768}; // " armor"
+constexpr game::StrImm bf_nl {53897}; // "bf\n"
+constexpr game::StrImm cell {54737}; // "cell"
+constexpr game::StrImm comma_space {54021}; // ", "
+constexpr game::StrImm double_barrelled_shotgun {75773}; // "Double-Barrelled Shotgun"
+constexpr game::StrImm grenade_launcher {54110}; // "Grenade Launcher"
+constexpr game::StrImm item_backpack {68207}; // "item_backpack"
+constexpr game::StrImm items_pack_wav {75769}; // "items/pack.wav"
+constexpr game::StrImm items_patch_wav {75770}; // "items/patch.wav"
+constexpr game::StrImm n1 {75766}; // "1 "
+constexpr game::StrImm nail {57641}; // "nail"
+constexpr game::StrImm nailgun {54102}; // "Nailgun"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm perforator {75735}; // "Perforator"
+constexpr game::StrImm progs_backpack_mdl {54033}; // "progs/backpack.mdl"
+constexpr game::StrImm rocket {53558}; // "rocket"
+constexpr game::StrImm rocket_launcher {54116}; // "Rocket Launcher"
+constexpr game::StrImm s {54571}; // "s"
+constexpr game::StrImm shell {71136}; // "shell"
+constexpr game::StrImm shotgun {54095}; // "Shotgun"
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm the {75767}; // "the "
+constexpr game::StrImm thunderbolt {54121}; // "Thunderbolt"
+constexpr game::StrImm weapons_lock4_wav {53947}; // "weapons/lock4.wav"
+constexpr game::StrImm you_found_a_backpack_nl {75772}; // "You found a backpack\n"
+constexpr game::StrImm you_found_a_big_backpack_nl {75771}; // "You found a big backpack!\n"
+constexpr game::StrImm you_got {53995}; // "You got "
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -48,7 +79,7 @@ void cu_print_quant (float cu_amt, game::Str cu_noun, Ent cu_to)
 	if (cu_amt == 1.0f)
 	{
 		// sprint (cu_to, "1 ");
-		qc::sprint(cu_to, QSTRS(75766, "1 "));
+		qc::sprint(cu_to, qstr::n1);
 		// sprint (cu_to, cu_noun);
 		qc::sprint(cu_to, cu_noun);
 		// return;
@@ -59,11 +90,11 @@ void cu_print_quant (float cu_amt, game::Str cu_noun, Ent cu_to)
 	// sprint (cu_to, cu_s);
 	qc::sprint(cu_to, game::Str (cu_s));
 	// sprint (cu_to, " ");
-	qc::sprint(cu_to, QSTRS(53739, " "));
+	qc::sprint(cu_to, qstr::space);
 	// sprint (cu_to, cu_noun);
 	qc::sprint(cu_to, cu_noun);
 	// sprint (cu_to, "s");
-	qc::sprint(cu_to, QSTRS(54571, "s"));
+	qc::sprint(cu_to, qstr::s);
 	// }
 }
 
@@ -98,7 +129,7 @@ void cu_BackpackTouch ()
 	// cu_armor_give(other, self.armorvalue, 0, cu_FALSE);
 	qc::cu_armor_give(G->other, self->armorvalue, 0.0f, G->cVR_OffHand);
 	// sprint (other, "You got ");
-	qc::sprint(G->other, QSTRS(53995, "You got "));
+	qc::sprint(G->other, qstr::you_got);
 	// if (self.items && (other.items & self.items) == 0)
 	t0 = self->items;
 	t1 = t0 != 0.0f;
@@ -114,7 +145,7 @@ void cu_BackpackTouch ()
 		t0 = (float)((int)E(G->other)->items | (int)self->items);
 		G->other.set (&qfields::items, t0);
 		// sprint (other, "the ");
-		qc::sprint(G->other, QSTRS(75767, "the "));
+		qc::sprint(G->other, qstr::the);
 		// sprint (other, self.netname);
 		qc::sprint(G->other, self->netname);
 		// cu_W_BetterWeapon(other, self.items);
@@ -126,14 +157,14 @@ void cu_BackpackTouch ()
 		// if (cu_acount) sprint(other, ", ");
 		if (cu_acount != 0.0f)
 		{
-			qc::sprint(G->other, QSTRS(54021, ", "));
+			qc::sprint(G->other, qstr::comma_space);
 		}
 		// cu_acount = 1;
 		cu_acount = 1.0f;
 		// sprint(other, ftos(self.armorvalue));
 		qc::sprint(G->other, game::Str (QI(bi::ftos (self->armorvalue).bits ())));
 		// sprint(other, " armor");
-		qc::sprint(G->other, QSTRS(75768, " armor"));
+		qc::sprint(G->other, qstr::armor);
 	}
 	// if (self.ammo_shells)
 	if (self->ammo_shells != 0.0f)
@@ -141,12 +172,12 @@ void cu_BackpackTouch ()
 		// if (cu_acount) sprint(other, ", ");
 		if (cu_acount != 0.0f)
 		{
-			qc::sprint(G->other, QSTRS(54021, ", "));
+			qc::sprint(G->other, qstr::comma_space);
 		}
 		// cu_acount = 2;
 		cu_acount = 2.0f;
 		// cu_print_quant(self.ammo_shells, "shell", other);
-		qc::cu_print_quant(self->ammo_shells, QSTRS(71136, "shell"), G->other);
+		qc::cu_print_quant(self->ammo_shells, qstr::shell, G->other);
 	}
 	// if (self.ammo_nails)
 	if (self->ammo_nails != 0.0f)
@@ -154,12 +185,12 @@ void cu_BackpackTouch ()
 		// if (cu_acount) sprint(other, ", ");
 		if (cu_acount != 0.0f)
 		{
-			qc::sprint(G->other, QSTRS(54021, ", "));
+			qc::sprint(G->other, qstr::comma_space);
 		}
 		// cu_acount = 2;
 		cu_acount = 2.0f;
 		// cu_print_quant(self.ammo_nails, "nail", other);
-		qc::cu_print_quant(self->ammo_nails, QSTRS(57641, "nail"), G->other);
+		qc::cu_print_quant(self->ammo_nails, qstr::nail, G->other);
 	}
 	// if (self.ammo_rockets)
 	if (self->ammo_rockets != 0.0f)
@@ -167,12 +198,12 @@ void cu_BackpackTouch ()
 		// if (cu_acount) sprint(other, ", ");
 		if (cu_acount != 0.0f)
 		{
-			qc::sprint(G->other, QSTRS(54021, ", "));
+			qc::sprint(G->other, qstr::comma_space);
 		}
 		// cu_acount = 2;
 		cu_acount = 2.0f;
 		// cu_print_quant(self.ammo_rockets, "rocket", other);
-		qc::cu_print_quant(self->ammo_rockets, QSTRS(53558, "rocket"), G->other);
+		qc::cu_print_quant(self->ammo_rockets, qstr::rocket, G->other);
 	}
 	// if (self.ammo_cells)
 	if (self->ammo_cells != 0.0f)
@@ -180,15 +211,15 @@ void cu_BackpackTouch ()
 		// if (cu_acount) sprint(other, ", ");
 		if (cu_acount != 0.0f)
 		{
-			qc::sprint(G->other, QSTRS(54021, ", "));
+			qc::sprint(G->other, qstr::comma_space);
 		}
 		// cu_acount = 2;
 		cu_acount = 2.0f;
 		// cu_print_quant(self.ammo_cells, "cell", other);
-		qc::cu_print_quant(self->ammo_cells, QSTRS(54737, "cell"), G->other);
+		qc::cu_print_quant(self->ammo_cells, qstr::cell, G->other);
 	}
 	// sprint (other, "\n");
-	qc::sprint(G->other, QSTRS(53510, "\n"));
+	qc::sprint(G->other, qstr::nl);
 	// if (self.healamount)
 	if (self->healamount != 0.0f)
 	{
@@ -196,29 +227,29 @@ void cu_BackpackTouch ()
 		qc::cu_T_Heal(G->other, self->healamount, 0.0f);
 	}
 	// if (self.classname == "item_backpack")
-	if (QCPP_SEQ(self->classname, QSTR(68207, "item_backpack")))
+	if (QCPP_SEQ(self->classname, qstr::item_backpack))
 	{
 		// if (cu_acount == 2)
 		if (cu_acount == 2.0f)
 		{
 			// sound(other, cu_CHAN_ITEM, "items/pack.wav", 1, cu_ATTN_NORM);
-			qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(75769, "items/pack.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_pack_wav, 1.0f, G->TRUE_);
 			// else // only got armor, play armor sound instead
 			// sound(other, cu_CHAN_ITEM, "items/patch.wav", 1, cu_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(75770, "items/patch.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_patch_wav, 1.0f, G->TRUE_);
 			// else
 			// sound (other, cu_CHAN_ITEM, "weapons/lock4.wav", 1, cu_ATTN_NORM);
 		}
 	}
 	else
 	{
-		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(53947, "weapons/lock4.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, G->TRUE_);
 		// stuffcmd (other, "bf\n");
 	}
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// if ((coop == 1 && self.cu_buddy && self.cu_buddy == other)
 	t1 = self->cu_buddy.bits ();
 	t0 = (G->coop == 1.0f) && t1;
@@ -265,13 +296,13 @@ void cu_BackpackAutoTouch ()
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// sprint (other, "You found a big backpack!\n");
-		qc::sprint(G->other, QSTRS(75771, "You found a big backpack!\n"));
+		qc::sprint(G->other, qstr::you_found_a_big_backpack_nl);
 		// else
 		// sprint (other, "You found a backpack\n");
 	}
 	else
 	{
-		qc::sprint(G->other, QSTRS(75772, "You found a backpack\n"));
+		qc::sprint(G->other, qstr::you_found_a_backpack_nl);
 		// if (other.ammo_shells + self.ammo_shells > cu_MAX_AMMO_SHELLS)
 	}
 	if ((E(G->other)->ammo_shells + self->ammo_shells) > G->VR_SHOVE_MINSPEED_)
@@ -369,13 +400,13 @@ void cu_item_backpack (Ent self)
 		return;
 	}
 	// cu_precache_model_safe("progs/backpack.mdl");
-	qc::cu_precache_model_safe(self, QSTRS(54033, "progs/backpack.mdl"));
+	qc::cu_precache_model_safe(self, qstr::progs_backpack_mdl);
 	// cu_precache_sound3("items/pack.wav"); // backpacks can play either of these
-	qc::cu_precache_sound3(QSTRS(75769, "items/pack.wav"));
+	qc::cu_precache_sound3(qstr::items_pack_wav);
 	// cu_precache_sound3("items/patch.wav");
-	qc::cu_precache_sound3(QSTRS(75770, "items/patch.wav"));
+	qc::cu_precache_sound3(qstr::items_patch_wav);
 	// setmodel (self, "progs/backpack.mdl");
-	bi::setmodel (self, QSTRS(54033, "progs/backpack.mdl"));
+	bi::setmodel (self, qstr::progs_backpack_mdl);
 	// setsize (self, '-16 -16 0', '16 16 56');
 	bi::setsize (self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// self.skin = 1;
@@ -441,43 +472,43 @@ void cu_DropBackpack (Ent self)
 		else if (E(cu_item)->items == G->TRUE_)
 		{
 			// cu_item.netname = "Shotgun";
-			Ent (cu_item).set (&qfields::netname, QSTRS(54095, "Shotgun"));
+			Ent (cu_item).set (&qfields::netname, qstr::shotgun);
 			// else if (cu_item.items == cu_IT_SUPER_SHOTGUN)
 		}
 		else if (E(cu_item)->items == G->VR_ATT_DAGGER_)
 		{
 			// cu_item.netname = "Double-Barrelled Shotgun";
-			Ent (cu_item).set (&qfields::netname, QSTRS(75773, "Double-Barrelled Shotgun"));
+			Ent (cu_item).set (&qfields::netname, qstr::double_barrelled_shotgun);
 			// else if (cu_item.items == cu_IT_NAILGUN)
 		}
 		else if (E(cu_item)->items == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 		{
 			// cu_item.netname = "Nailgun";
-			Ent (cu_item).set (&qfields::netname, QSTRS(54102, "Nailgun"));
+			Ent (cu_item).set (&qfields::netname, qstr::nailgun);
 			// else if (cu_item.items == cu_IT_SUPER_NAILGUN)
 		}
 		else if (E(cu_item)->items == G->FL_CLIENT_)
 		{
 			// cu_item.netname = "Perforator";
-			Ent (cu_item).set (&qfields::netname, QSTRS(75735, "Perforator"));
+			Ent (cu_item).set (&qfields::netname, qstr::perforator);
 			// else if (cu_item.items == cu_IT_GRENADE_LAUNCHER)
 		}
 		else if (E(cu_item)->items == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 		{
 			// cu_item.netname = "Grenade Launcher";
-			Ent (cu_item).set (&qfields::netname, QSTRS(54110, "Grenade Launcher"));
+			Ent (cu_item).set (&qfields::netname, qstr::grenade_launcher);
 			// else if (cu_item.items == cu_IT_ROCKET_LAUNCHER)
 		}
 		else if (E(cu_item)->items == G->FL_MONSTER_)
 		{
 			// cu_item.netname = "Rocket Launcher";
-			Ent (cu_item).set (&qfields::netname, QSTRS(54116, "Rocket Launcher"));
+			Ent (cu_item).set (&qfields::netname, qstr::rocket_launcher);
 			// else if (cu_item.items == cu_IT_LIGHTNING)
 		}
 		else if (E(cu_item)->items == G->QVR_VRBITS0_OFFHAND_RELOADING_)
 		{
 			// cu_item.netname = "Thunderbolt";
-			Ent (cu_item).set (&qfields::netname, QSTRS(54121, "Thunderbolt"));
+			Ent (cu_item).set (&qfields::netname, qstr::thunderbolt);
 			// else
 			// cu_item.netname = cu_string_null;
 		}
@@ -517,7 +548,7 @@ void cu_DropBackpack (Ent self)
 	// cu_item.movetype = cu_MOVETYPE_TOSS;
 	Ent (cu_item).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setmodel (cu_item, "progs/backpack.mdl");
-	bi::setmodel (Ent (cu_item), QSTRS(54033, "progs/backpack.mdl"));
+	bi::setmodel (Ent (cu_item), qstr::progs_backpack_mdl);
 	// setsize (cu_item, '-16 -16 0', '16 16 56');
 	bi::setsize (Ent (cu_item), glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// cu_item.touch = cu_BackpackTouch;

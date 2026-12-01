@@ -174,6 +174,29 @@ constexpr int ad_fred_die = 15545;
 constexpr int ad_monster_freddie = 15546;
 constexpr int ad_monster_edie = 15547;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm freddie_death_wav {69138}; // "freddie/death.wav"
+constexpr game::StrImm freddie_explode_major_wav {69139}; // "freddie/explode_major.wav"
+constexpr game::StrImm freddie_idle1_wav {69137}; // "freddie/idle1.wav"
+constexpr game::StrImm freddie_mangle_wav {69133}; // "freddie/mangle.wav"
+constexpr game::StrImm freddie_pain_wav {69140}; // "freddie/pain.wav"
+constexpr game::StrImm freddie_painshrt_wav {69141}; // "freddie/painshrt.wav"
+constexpr game::StrImm freddie_sawstart_wav {69134}; // "freddie/sawstart.wav"
+constexpr game::StrImm freddie_sight_wav {69142}; // "freddie/sight.wav"
+constexpr game::StrImm freddie_step2_wav {69145}; // "freddie/step2.wav"
+constexpr game::StrImm freddie_step3_wav {69146}; // "freddie/step3.wav"
+constexpr game::StrImm freddie_step_wav {69144}; // "freddie/step.wav"
+constexpr game::StrImm freddie_stfire_wav {69048}; // "freddie/stfire.wav"
+constexpr game::StrImm progs_gib_freddiejunk_mdl {69136}; // "progs/gib_freddiejunk.mdl"
+constexpr game::StrImm progs_gib_metal1_mdl {69037}; // "progs/gib_metal1.mdl"
+constexpr game::StrImm progs_gib_metal3_mdl {69038}; // "progs/gib_metal3.mdl"
+constexpr game::StrImm progs_h_ogre_mdl {53709}; // "progs/h_ogre.mdl"
+constexpr game::StrImm progs_mon_freddie_mdl {69135}; // "progs/mon_freddie.mdl"
+constexpr game::StrImm was_exterminated_by_freddie_nl {69143}; // " was exterminated by Freddie\n"
+constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -488,7 +511,7 @@ void ad_fred_fireweapon (Ent self, glm::vec3 ad_weapofs)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "weapons/rocket1i.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::weapons_rocket1i_wav, 1.0f, G->TRUE_);
 	// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_MONNG, self.ad_attack_speed);
 	qc::ad_launch_projectile(self, ad_org, ad_dir, G->ad_CT_PROJ_MONNG, self->ad_attack_speed);
 	// };
@@ -507,7 +530,7 @@ void ad_fred_sfire1 (Ent self)
 	t0 = (G->time + 0.5f) + (G->ad_skill * 0.5f);
 	self.set (&qfields::ad_pain_finished, t0);
 	// sound (self, ad_CHAN_WEAPON, "freddie/stfire.wav", 1, ad_ATTN_NORM);};
-	qc::sound(self, G->TRUE_, QSTRS(69048, "freddie/stfire.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::freddie_stfire_wav, 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_freddie.qc:131
@@ -1044,7 +1067,7 @@ void ad_fred_blade (float ad_side)
 		qc::ad_PoisonDeBuff(Ent (QI(E(G->self)->enemy.bits ())));
 	}
 	// sound (self, ad_CHAN_WEAPON, "freddie/mangle.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(69133, "freddie/mangle.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::freddie_mangle_wav, 1.0f, G->TRUE_);
 	// ad_ldmg = (random() + random() + random()) * 15;
 	t0 = QI(qbi::random());
 	t0 = QI(QF(t0) + qbi::random());
@@ -1073,7 +1096,7 @@ void ad_fred_bswing1 (Ent self)
 	QCPP_STATE(98.0f, G->ad_fred_bswing2);
 	qc::ad_ai_faceforward (self, 20.0f);
 	// sound (self, ad_CHAN_WEAPON, "freddie/sawstart.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, QSTRS(69134, "freddie/sawstart.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::freddie_sawstart_wav, 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_freddie.qc:285
@@ -1218,7 +1241,7 @@ void ad_fred_fswing1 (Ent self)
 	QCPP_STATE(77.0f, G->ad_fred_fswing2);
 	qc::ad_ai_faceforward (self, 8.0f);
 	// sound (self, ad_CHAN_WEAPON, "freddie/sawstart.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, QSTRS(69134, "freddie/sawstart.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::freddie_sawstart_wav, 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_freddie.qc:303
@@ -2072,15 +2095,15 @@ void ad_monster_freddie ()
 		return;
 	}
 	// self.mdl = "progs/mon_freddie.mdl";   // was edie.mdl
-	self.set (&qfields::mdl, QSTRS(69135, "progs/mon_freddie.mdl"));
+	self.set (&qfields::mdl, qstr::progs_mon_freddie_mdl);
 	// self.ad_headmdl = "progs/h_ogre.mdl";   // ID ogre
-	self.set (&qfields::ad_headmdl, QSTRS(53709, "progs/h_ogre.mdl"));
+	self.set (&qfields::ad_headmdl, qstr::progs_h_ogre_mdl);
 	// self.ad_gib1mdl = "progs/gib_freddiejunk.mdl"; // wreckage.mdl
-	self.set (&qfields::ad_gib1mdl, QSTRS(69136, "progs/gib_freddiejunk.mdl"));
+	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_freddiejunk_mdl);
 	// self.ad_gib2mdl = "progs/gib_metal1.mdl";  // Breakable metal
-	self.set (&qfields::ad_gib2mdl, QSTRS(69037, "progs/gib_metal1.mdl"));
+	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_metal1_mdl);
 	// self.ad_gib3mdl = "progs/gib_metal3.mdl";  // Breakable metal
-	self.set (&qfields::ad_gib3mdl, QSTRS(69038, "progs/gib_metal3.mdl"));
+	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_metal3_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);  // ID Ogre head
@@ -2094,17 +2117,17 @@ void ad_monster_freddie ()
 	// precache_model (self.ad_gib3mdl);  // Generic metal1_2
 	bi::precache_model (self->ad_gib3mdl);
 	// self.ad_idle_sound = "freddie/idle1.wav";
-	self.set (&qfields::ad_idle_sound, QSTRS(69137, "freddie/idle1.wav"));
+	self.set (&qfields::ad_idle_sound, qstr::freddie_idle1_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound("freddie/sawstart.wav");
-	bi::precache_sound (QSTRS(69134, "freddie/sawstart.wav"));
+	bi::precache_sound (qstr::freddie_sawstart_wav);
 	// precache_sound("freddie/mangle.wav");
-	bi::precache_sound (QSTRS(69133, "freddie/mangle.wav"));
+	bi::precache_sound (qstr::freddie_mangle_wav);
 	// precache_model (ad_MODEL_PROJ_NGRED);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
 	// precache_sound("freddie/stfire.wav");
-	bi::precache_sound (QSTRS(69048, "freddie/stfire.wav"));
+	bi::precache_sound (qstr::freddie_stfire_wav);
 	// if (self.spawnflags & ad_MON_FREDDIE_LASER) {
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -2116,23 +2139,23 @@ void ad_monster_freddie ()
 		bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 	}
 	// self.ad_death_sound = "freddie/death.wav";
-	self.set (&qfields::ad_death_sound, QSTRS(69138, "freddie/death.wav"));
+	self.set (&qfields::ad_death_sound, qstr::freddie_death_wav);
 	// self.ad_death_sound2 = "freddie/explode_major.wav";
-	self.set (&qfields::ad_death_sound2, QSTRS(69139, "freddie/explode_major.wav"));
+	self.set (&qfields::ad_death_sound2, qstr::freddie_explode_major_wav);
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
 	// precache_sound (self.ad_death_sound2);
 	bi::precache_sound (self->ad_death_sound2);
 	// self.ad_pain_sound = "freddie/pain.wav";
-	self.set (&qfields::ad_pain_sound, QSTRS(69140, "freddie/pain.wav"));
+	self.set (&qfields::ad_pain_sound, qstr::freddie_pain_wav);
 	// self.ad_pain_sound2 = "freddie/painshrt.wav";
-	self.set (&qfields::ad_pain_sound2, QSTRS(69141, "freddie/painshrt.wav"));
+	self.set (&qfields::ad_pain_sound2, qstr::freddie_painshrt_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
 	bi::precache_sound (self->ad_pain_sound2);
 	// self.ad_sight_sound = "freddie/sight.wav";
-	self.set (&qfields::ad_sight_sound, QSTRS(69142, "freddie/sight.wav"));
+	self.set (&qfields::ad_sight_sound, qstr::freddie_sight_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
@@ -2178,7 +2201,7 @@ void ad_monster_freddie ()
 	// self.ad_poisonous = ad_FALSE;    // Robots are not poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was exterminated by Freddie\n";
-	self.set (&qfields::ad_deathstring, QSTRS(69143, " was exterminated by Freddie\n"));
+	self.set (&qfields::ad_deathstring, qstr::was_exterminated_by_freddie_nl);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
@@ -2186,15 +2209,15 @@ void ad_monster_freddie ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_stepc1 = "freddie/step.wav";
-	self.set (&qfields::ad_stepc1, QSTRS(69144, "freddie/step.wav"));
+	self.set (&qfields::ad_stepc1, qstr::freddie_step_wav);
 	// self.ad_stepc2 = "freddie/step2.wav";
-	self.set (&qfields::ad_stepc2, QSTRS(69145, "freddie/step2.wav"));
+	self.set (&qfields::ad_stepc2, qstr::freddie_step2_wav);
 	// self.ad_stepc3 = "freddie/step.wav";
-	self.set (&qfields::ad_stepc3, QSTRS(69144, "freddie/step.wav"));
+	self.set (&qfields::ad_stepc3, qstr::freddie_step_wav);
 	// self.ad_stepc4 = "freddie/step2.wav";
-	self.set (&qfields::ad_stepc4, QSTRS(69145, "freddie/step2.wav"));
+	self.set (&qfields::ad_stepc4, qstr::freddie_step2_wav);
 	// self.ad_stepc5 = "freddie/step3.wav";
-	self.set (&qfields::ad_stepc5, QSTRS(69146, "freddie/step3.wav"));
+	self.set (&qfields::ad_stepc5, qstr::freddie_step3_wav);
 	// precache_sound (self.ad_stepc1);
 	bi::precache_sound (self->ad_stepc1);
 	// precache_sound (self.ad_stepc2);

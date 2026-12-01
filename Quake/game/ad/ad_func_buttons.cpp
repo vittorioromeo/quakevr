@@ -42,6 +42,17 @@ constexpr int ad_func_button_off = 11074;
 constexpr int ad_func_button_disable = 11075;
 constexpr int ad_func_button = 11076;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm buttons_airbut1_wav {56434}; // "buttons/airbut1.wav"
+constexpr game::StrImm buttons_switch02_wav {56436}; // "buttons/switch02.wav"
+constexpr game::StrImm buttons_switch04_wav {56437}; // "buttons/switch04.wav"
+constexpr game::StrImm buttons_switch21_wav {56435}; // "buttons/switch21.wav"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm starting_disabled_with_no_targetname_nl {68417}; // "........ Starting DISABLED with no targetname!\n"
+constexpr game::StrImm starting_off_with_no_targetname_nl {68418}; // "........ Starting OFF with no targetname!\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -85,7 +96,7 @@ void ad_func_button_final_setup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_button_final_setup);
 	// if (self.ad_angletarget != "") {
-	if (QI(QCPP_SNE(E(G->self)->ad_angletarget, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_angletarget, qstr::empty)))
 	{
 		// ad_func_door_angletarget();
 		qc::ad_func_door_angletarget(game::self ());
@@ -218,7 +229,7 @@ void ad_func_button_fire (Ent self)
 		return;
 	}
 	// if (self.ad_angletarget != "") {
-	if (QI(QCPP_SNE(self->ad_angletarget, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_angletarget, qstr::empty)))
 	{
 		// self.ad_movetarget = find(world, targetname, self.ad_angletarget);
 		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->ad_angletarget));
@@ -372,7 +383,7 @@ void ad_func_button_off (Ent self)
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	bi::setmodel (self, QSTRS(53425, ""));
+	bi::setmodel (self, qstr::empty);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);
 	qc::sound(self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), self->volume, G->TRUE_);
 	// self.takedamage = ad_DAMAGE_NO;
@@ -419,7 +430,7 @@ void ad_func_button ()
 		return;
 	}
 	// if (self.noise == "") self.noise = ad_SOUND_EMPTY;
-	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->noise, qstr::empty))
 	{
 		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 	}
@@ -427,19 +438,19 @@ void ad_func_button ()
 	switch (qcpp_case(E(G->self)->sounds))
 	{
 	case 0:
-		game::self ().set (&qfields::noise, QSTRS(56434, "buttons/airbut1.wav"));
+		game::self ().set (&qfields::noise, qstr::buttons_airbut1_wav);
 		// else if (self.sounds == 1) self.noise = "buttons/switch21.wav";
 		break;
 	case 1:
-		game::self ().set (&qfields::noise, QSTRS(56435, "buttons/switch21.wav"));
+		game::self ().set (&qfields::noise, qstr::buttons_switch21_wav);
 		// else if (self.sounds == 2) self.noise = "buttons/switch02.wav";
 		break;
 	case 2:
-		game::self ().set (&qfields::noise, QSTRS(56436, "buttons/switch02.wav"));
+		game::self ().set (&qfields::noise, qstr::buttons_switch02_wav);
 		// else if (self.sounds == 3) self.noise = "buttons/switch04.wav";
 		break;
 	case 3:
-		game::self ().set (&qfields::noise, QSTRS(56437, "buttons/switch04.wav"));
+		game::self ().set (&qfields::noise, qstr::buttons_switch04_wav);
 		// else if (self.sounds == 4) self.noise = ad_SOUND_EMPTY;
 		break;
 	case 4:
@@ -449,7 +460,7 @@ void ad_func_button ()
 	// precache_sound (self.noise);
 	bi::precache_sound (E(G->self)->noise);
 	// if (self.noise1 != "") precache_sound (self.noise1);
-	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise1, qstr::empty)))
 	{
 		bi::precache_sound (E(G->self)->noise1);
 	}
@@ -541,12 +552,12 @@ void ad_func_button ()
 	t1 = QI(t0 != 0.0f);
 	if (t1)
 	{
-		t1 = QI(QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")));
+		t1 = QI(QCPP_SEQ(E(G->self)->targetname, qstr::empty));
 	}
 	if (t0 && QF(t1))
 	{
 		// dprint("\b[BUTTON]\b Starting DISABLED with no targetname!\n");
-		bi::dprint (QSTRS(68417, "........ Starting DISABLED with no targetname!\n"));
+		bi::dprint (qstr::starting_disabled_with_no_targetname_nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -559,12 +570,12 @@ void ad_func_button ()
 	t1 = QI(t0 != 0.0f);
 	if (t1)
 	{
-		t1 = QI(QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")));
+		t1 = QI(QCPP_SEQ(E(G->self)->targetname, qstr::empty));
 	}
 	if (t0 && QF(t1))
 	{
 		// dprint("\b[BUTTON]\b Starting OFF with no targetname!\n");
-		bi::dprint (QSTRS(68418, "........ Starting OFF with no targetname!\n"));
+		bi::dprint (qstr::starting_off_with_no_targetname_nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -591,7 +602,7 @@ void ad_func_button ()
 	}
 	game::self ().set (&qfields::blocked, G->ad_func_button_blocked);
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -604,7 +615,7 @@ void ad_func_button ()
 	// self.ad_estate_disable = ad_func_button_disable;
 	game::self ().set (&qfields::ad_estate_disable, G->ad_func_button_disable);
 	// if (self.ad_angletarget != "") {
-	if (QI(QCPP_SNE(E(G->self)->ad_angletarget, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_angletarget, qstr::empty)))
 	{
 		// self.think = ad_func_button_final_setup;
 		game::self ().set (&qfields::think, G->ad_func_button_final_setup);

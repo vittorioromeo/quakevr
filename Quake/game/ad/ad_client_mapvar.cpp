@@ -40,6 +40,22 @@ constexpr int ad_trigger_mapvar_toggle = 10343;
 constexpr int ad_trigger_mapvar_multiple_fire = 10344;
 constexpr int ad_trigger_mapvar_multiple = 10345;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bank {67772}; // "Bank "
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm missing_targetname_nl {67774}; // "........ Missing targetname!\n"
+constexpr game::StrImm nl {67122}; // "--------------------------------------\n"
+constexpr game::StrImm nl_2 {53510}; // "\n"
+constexpr game::StrImm nl_current_system_values_nl {67771}; // "\n........ Current System Values\n"
+constexpr game::StrImm only_works_in_developer_mode_nl {67769}; // "......... Only works in developer mode!\n"
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm space_dash_space {67773}; // " - "
+constexpr game::StrImm system_has_not_been_setup_yet {67770}; // "........ System has not been setup yet!\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -200,7 +216,7 @@ void ArraySet_ad_bitflags (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -248,7 +264,7 @@ void ArraySet_ad_mapvar (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -287,7 +303,7 @@ void ArrayGet_ad_mapvar (float __indexg)
 			QCPP_RETURNG(g::ad_mapvar + 5); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
 	QCPP_RETURNG(g::ad_mapvar + 5); return;
 }
 
@@ -416,7 +432,7 @@ void ArrayGet_ad_bitflags (float __indexg)
 			QCPP_RETURNG(g::ad_bitflags + 23); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 24.0f));
 	QCPP_RETURNG(g::ad_bitflags + 23); return;
 }
 
@@ -609,7 +625,7 @@ void ad_display_mapvar (Ent self)
 	if (G->ad_developer == 0.0f)
 	{
 		// sprint(self,"\b[IMPULSE]\b Only works in developer mode!\n");
-		qc::sprint(self, QSTRS(67769, "......... Only works in developer mode!\n"));
+		qc::sprint(self, qstr::only_works_in_developer_mode_nl);
 		// return;
 		return;
 	}
@@ -617,7 +633,7 @@ void ad_display_mapvar (Ent self)
 	if (!QI(G->ad_mapvar_cvar))
 	{
 		// sprint(self,"\b[MAPVAR]\b System has not been setup yet!\n");
-		qc::sprint(self, QSTRS(67770, "........ System has not been setup yet!\n"));
+		qc::sprint(self, qstr::system_has_not_been_setup_yet);
 		// return;
 		return;
 	}
@@ -627,18 +643,18 @@ void ad_display_mapvar (Ent self)
 	ad_loopcell = 0.0f;
 	ad_loopbank = 0.0f;
 	// dprint("\n\b[MAPVAR]\b Current System Values\n");
-	bi::dprint (QSTRS(67771, "\n........ Current System Values\n"));
+	bi::dprint (qstr::nl_current_system_values_nl);
 	// dprint("--------------------------------------\n");
-	bi::dprint (QSTRS(67122, "--------------------------------------\n"));
+	bi::dprint (qstr::nl);
 	// while (ad_loopbank < ad_MAPV_BLCK) {
 	for (;;)
 	{
 		frame.loop ();
 		if (!(ad_loopbank < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		// dprint("Bank "); dprint(ftos(ad_loopbank)); dprint(" - ");
-		bi::dprint (QSTRS(67772, "Bank "));
+		bi::dprint (qstr::bank);
 		bi::dprint (bi::ftos (ad_loopbank));
-		bi::dprint (QSTRS(67773, " - "));
+		bi::dprint (qstr::space_dash_space);
 		// ad_loopcell = 0; ad_loopspace = 4;
 		ad_loopcell = 0.0f;
 		ad_loopspace = 4.0f;
@@ -656,19 +672,19 @@ void ad_display_mapvar (Ent self)
 			// if (ad_loopcell == ad_loopspace) {
 			if (!(ad_loopcell == ad_loopspace)) continue;
 			// dprint(" ");
-			bi::dprint (QSTRS(53739, " "));
+			bi::dprint (qstr::space);
 			// ad_loopspace = ad_loopspace+4;
 			ad_loopspace = ad_loopspace + 4.0f;
 		}
 		// }
 		// dprint("\n");
-		bi::dprint (QSTRS(53510, "\n"));
+		bi::dprint (qstr::nl_2);
 		// ad_loopbank = ad_loopbank+1;
 		ad_loopbank = ad_loopbank + 1.0f;
 	}
 	// }
 	// dprint("--------------------------------------\n");
-	bi::dprint (QSTRS(67122, "--------------------------------------\n"));
+	bi::dprint (qstr::nl);
 	// };
 }
 
@@ -716,19 +732,19 @@ void ad_trigger_mapvar_base_use ()
 	if (self->lefty == G->cVR_OffHand)
 	{
 		// if (self.target != "") ad_trigger_strs(self.target, ad_activator);
-		if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(self->target, qstr::empty)))
 		{
 			qc::ad_trigger_strs(self->target, G->ad_activator);
 		}
 		// else {
 		// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, ad_activator);
 	}
-	else if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
+	else if (QI(QCPP_SNE(self->ad_target2, qstr::empty)))
 	{
 		qc::ad_trigger_strs(self->ad_target2, G->ad_activator);
 	}
 	// if (self.noise != "") {
-	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->noise, qstr::empty)))
 	{
 		// if (!self.ad_oldenemy)
 		if (!self->ad_oldenemy)
@@ -771,9 +787,9 @@ void ad_trigger_mapvar_base (Ent self)
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.targetname == "") dprint("\b[MAPVAR]\b Missing targetname!\n");
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
-		bi::dprint (QSTRS(67774, "........ Missing targetname!\n"));
+		bi::dprint (qstr::missing_targetname_nl);
 	}
 	// self.count = fabs(rint(self.count));
 	self.set (&qfields::count, qbi::fabs(qbi::rint(self->count)));
@@ -794,7 +810,7 @@ void ad_trigger_mapvar_base (Ent self)
 		self.set (&qfields::cnt, 0.0f);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -877,7 +893,7 @@ void ad_trigger_mapvar_multiple_fire ()
 		self.set (&qfields::message, self->ad_idle_soundcom2);
 		// if (self.noise != "") sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
-	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->noise, qstr::empty)))
 	{
 		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
@@ -958,11 +974,11 @@ void ad_trigger_mapvar_multiple ()
 	// self.ad_idle_soundcom2 = self.ad_message2;
 	game::self ().set (&qfields::ad_idle_soundcom2, E(G->self)->ad_message2);
 	// self.target = ""; self.ad_target2 = "";
-	game::self ().set (&qfields::target, QSTRS(53425, ""));
-	game::self ().set (&qfields::ad_target2, QSTRS(53425, ""));
+	game::self ().set (&qfields::target, qstr::empty);
+	game::self ().set (&qfields::ad_target2, qstr::empty);
 	// self.message = ""; self.ad_message2 = "";
-	game::self ().set (&qfields::message, QSTRS(53425, ""));
-	game::self ().set (&qfields::ad_message2, QSTRS(53425, ""));
+	game::self ().set (&qfields::message, qstr::empty);
+	game::self ().set (&qfields::ad_message2, qstr::empty);
 	// self.ad_estate_fire = ad_trigger_mapvar_multiple_fire;
 	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_mapvar_multiple_fire);
 	// ad_trigger_bmodel_setup();

@@ -68,6 +68,18 @@ constexpr int ad_eel_die15 = 15320;
 constexpr int ad_eel_die = 15321;
 constexpr int ad_monster_eel = 15322;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm eel_attack1_wav {69015}; // "eel/attack1.wav"
+constexpr game::StrImm eel_death1_wav {69016}; // "eel/death1.wav"
+constexpr game::StrImm eel_idle1_wav {69022}; // "eel/idle1.wav"
+constexpr game::StrImm eel_pain1_wav {69023}; // "eel/pain1.wav"
+constexpr game::StrImm eel_sight1_wav {69024}; // "eel/sight1.wav"
+constexpr game::StrImm progs_h_eel_mdl {69021}; // "progs/h_eel.mdl"
+constexpr game::StrImm progs_mon_eel_mdl {69020}; // "progs/mon_eel.mdl"
+constexpr game::StrImm was_electrified_by_an_eel_nl {56603}; // " was electrified by an Eel\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -208,7 +220,7 @@ void ad_eel_attack1 (Ent self)
 	self.set (&qfields::skin, 1.0f);
 	qc::ad_ai_face(self);
 	// sound (self, ad_CHAN_VOICE, "eel/attack1.wav", 1, ad_ATTN_NORM);};
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(69015, "eel/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::eel_attack1_wav, 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_eel.qc:69
@@ -595,7 +607,7 @@ void ad_eel_die ()
 			game::self ().set (&qfields::gravity, 0.25f);
 		}
 		// sound (self, ad_CHAN_BODY, "eel/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69016, "eel/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::eel_death1_wav, 1.0f, G->TRUE_);
 		// self.ad_bbmins = '-12 -12 -1';
 		game::self ().set (&qfields::ad_bbmins, glm::vec3(-12.0f, -12.0f, -1.0f));
 		// self.ad_bbmaxs = '12 12 12';
@@ -625,9 +637,9 @@ void ad_monster_eel ()
 		return;
 	}
 	// self.mdl = "progs/mon_eel.mdl";
-	self.set (&qfields::mdl, QSTRS(69020, "progs/mon_eel.mdl"));
+	self.set (&qfields::mdl, qstr::progs_mon_eel_mdl);
 	// self.ad_headmdl = "progs/h_eel.mdl";
-	self.set (&qfields::ad_headmdl, QSTRS(69021, "progs/h_eel.mdl"));
+	self.set (&qfields::ad_headmdl, qstr::progs_h_eel_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
@@ -635,19 +647,19 @@ void ad_monster_eel ()
 	// precache_model (ad_MODEL_PROJ_PLASMA);  // Plasma spike/bolt
 	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
 	// self.ad_idle_sound = "eel/idle1.wav";
-	self.set (&qfields::ad_idle_sound, QSTRS(69022, "eel/idle1.wav"));
+	self.set (&qfields::ad_idle_sound, qstr::eel_idle1_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("eel/attack1.wav");
-	bi::precache_sound (QSTRS(69015, "eel/attack1.wav"));
+	bi::precache_sound (qstr::eel_attack1_wav);
 	// precache_sound ("eel/death1.wav");
-	bi::precache_sound (QSTRS(69016, "eel/death1.wav"));
+	bi::precache_sound (qstr::eel_death1_wav);
 	// self.ad_pain_sound = "eel/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTRS(69023, "eel/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, qstr::eel_pain1_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_sight_sound = "eel/sight1.wav";
-	self.set (&qfields::ad_sight_sound, QSTRS(69024, "eel/sight1.wav"));
+	self.set (&qfields::ad_sight_sound, qstr::eel_sight1_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// if (self.ad_poisonous) {
@@ -687,7 +699,7 @@ void ad_monster_eel ()
 	// self.ad_attack_offset = '20 0 -2'; // Plasma start location
 	self.set (&qfields::ad_attack_offset, glm::vec3(20.0f, 0.0f, -2.0f));
 	// self.ad_deathstring = " was electrified by an Eel\n";
-	self.set (&qfields::ad_deathstring, QSTRS(56603, " was electrified by an Eel\n"));
+	self.set (&qfields::ad_deathstring, qstr::was_electrified_by_an_eel_nl);
 	// if (self.spawnflags & ad_MON_LIQUIDBLOCK) self.ad_liquidblock = ad_TRUE;
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{

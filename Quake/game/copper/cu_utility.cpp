@@ -77,6 +77,26 @@ constexpr int cu_dprint_int = 21825;
 constexpr int cu_dprint_float = 21826;
 constexpr int cu_dprint_vector = 21827;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm colon_space {73796}; // ": "
+constexpr game::StrImm dash {58150}; // "-"
+constexpr game::StrImm dot {58847}; // "."
+constexpr game::StrImm lp_space {75655}; // "( "
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm n2 {54925}; // "2"
+constexpr game::StrImm n3 {54890}; // "3"
+constexpr game::StrImm n4 {54990}; // "4"
+constexpr game::StrImm n5 {60847}; // "5"
+constexpr game::StrImm n6 {56385}; // "6"
+constexpr game::StrImm n7 {58852}; // "7"
+constexpr game::StrImm n8 {56223}; // "8"
+constexpr game::StrImm n9 {62970}; // "9"
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm space_rp {75656}; // " )"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -464,52 +484,52 @@ float cu_bprint_int (float cu_in)
 	// bprint("9"); break;
 s782701:
 	frame.loop ();
-	bi::bprint (QSTRS(62970, "9"));
+	bi::bprint (qstr::n9);
 	goto s782751;
 	// bprint("8"); break;
 s782704:
 	frame.loop ();
-	bi::bprint (QSTRS(56223, "8"));
+	bi::bprint (qstr::n8);
 	goto s782751;
 	// bprint("7"); break;
 s782707:
 	frame.loop ();
-	bi::bprint (QSTRS(58852, "7"));
+	bi::bprint (qstr::n7);
 	goto s782751;
 	// bprint("6"); break;
 s782710:
 	frame.loop ();
-	bi::bprint (QSTRS(56385, "6"));
+	bi::bprint (qstr::n6);
 	goto s782751;
 	// bprint("5"); break;
 s782713:
 	frame.loop ();
-	bi::bprint (QSTRS(60847, "5"));
+	bi::bprint (qstr::n5);
 	goto s782751;
 	// bprint("4"); break;
 s782716:
 	frame.loop ();
-	bi::bprint (QSTRS(54990, "4"));
+	bi::bprint (qstr::n4);
 	goto s782751;
 	// bprint("3"); break;
 s782719:
 	frame.loop ();
-	bi::bprint (QSTRS(54890, "3"));
+	bi::bprint (qstr::n3);
 	goto s782751;
 	// bprint("2"); break;
 s782722:
 	frame.loop ();
-	bi::bprint (QSTRS(54925, "2"));
+	bi::bprint (qstr::n2);
 	goto s782751;
 	// bprint("1"); break;
 s782725:
 	frame.loop ();
-	bi::bprint (QSTRS(54853, "1"));
+	bi::bprint (qstr::n1);
 	goto s782751;
 	// bprint("0"); break;
 s782728:
 	frame.loop ();
-	bi::bprint (QSTRS(53525, "0"));
+	bi::bprint (qstr::n0);
 	goto s782751;
 	// switch(cu_digit) {
 s782731:
@@ -1327,11 +1347,11 @@ float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, gl
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// dprint(": ");
-	bi::dprint (QSTRS(73796, ": "));
+	bi::dprint (qstr::colon_space);
 	// dprint(ftos(cu_outCount));
 	bi::dprint (bi::ftos (cu_outCount));
 	// dprint(" ");
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// return cu_outCount;
 	return cu_outCount;
 }
@@ -1350,7 +1370,7 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 	if (cu_d == 0.0f)
 	{
 		// stuffcmd(cu_client, "0");
-		qc::stuffcmd(cu_client, QSTRS(53525, "0"));
+		qc::stuffcmd(cu_client, qstr::n0);
 		// }
 		return;
 	}
@@ -1358,7 +1378,7 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 	if (cu_d == 1.0f)
 	{
 		// stuffcmd(cu_client, "1");
-		qc::stuffcmd(cu_client, QSTRS(54853, "1"));
+		qc::stuffcmd(cu_client, qstr::n1);
 		// }
 		return;
 	}
@@ -1366,7 +1386,7 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 	if (cu_d == 2.0f)
 	{
 		// stuffcmd(cu_client, "2");
-		qc::stuffcmd(cu_client, QSTRS(54925, "2"));
+		qc::stuffcmd(cu_client, qstr::n2);
 		// }
 		return;
 	}
@@ -1374,7 +1394,7 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 	if (cu_d == 3.0f)
 	{
 		// stuffcmd(cu_client, "3");
-		qc::stuffcmd(cu_client, QSTRS(54890, "3"));
+		qc::stuffcmd(cu_client, qstr::n3);
 		// }
 		return;
 	}
@@ -1382,7 +1402,7 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 	if (cu_d == 4.0f)
 	{
 		// stuffcmd(cu_client, "4");
-		qc::stuffcmd(cu_client, QSTRS(54990, "4"));
+		qc::stuffcmd(cu_client, qstr::n4);
 		// }
 		return;
 	}
@@ -1390,7 +1410,7 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 	if (cu_d == 5.0f)
 	{
 		// stuffcmd(cu_client, "5");
-		qc::stuffcmd(cu_client, QSTRS(60847, "5"));
+		qc::stuffcmd(cu_client, qstr::n5);
 		// }
 		return;
 	}
@@ -1398,7 +1418,7 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 	if (cu_d == 6.0f)
 	{
 		// stuffcmd(cu_client, "6");
-		qc::stuffcmd(cu_client, QSTRS(56385, "6"));
+		qc::stuffcmd(cu_client, qstr::n6);
 		// }
 		return;
 	}
@@ -1406,7 +1426,7 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 	if (cu_d == 7.0f)
 	{
 		// stuffcmd(cu_client, "7");
-		qc::stuffcmd(cu_client, QSTRS(58852, "7"));
+		qc::stuffcmd(cu_client, qstr::n7);
 		// }
 		return;
 	}
@@ -1414,7 +1434,7 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 	if (cu_d == 8.0f)
 	{
 		// stuffcmd(cu_client, "8");
-		qc::stuffcmd(cu_client, QSTRS(56223, "8"));
+		qc::stuffcmd(cu_client, qstr::n8);
 		// }
 		return;
 	}
@@ -1422,7 +1442,7 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 	if (cu_d == 9.0f)
 	{
 		// stuffcmd(cu_client, "9");
-		qc::stuffcmd(cu_client, QSTRS(62970, "9"));
+		qc::stuffcmd(cu_client, qstr::n9);
 	}
 	// }
 }
@@ -1437,7 +1457,7 @@ void cu_stuffcmd_int (Ent cu_client, float cu_f, float cu_numdigits)
 	if (cu_f == 0.0f)
 	{
 		// stuffcmd( cu_client, "0");
-		qc::stuffcmd(cu_client, QSTRS(53525, "0"));
+		qc::stuffcmd(cu_client, qstr::n0);
 		// return;
 		return;
 	}
@@ -1445,7 +1465,7 @@ void cu_stuffcmd_int (Ent cu_client, float cu_f, float cu_numdigits)
 	if (cu_f < 0.0f)
 	{
 		// stuffcmd( cu_client, "-");
-		qc::stuffcmd(cu_client, QSTRS(58150, "-"));
+		qc::stuffcmd(cu_client, qstr::dash);
 		// cu_f = fabs(cu_f);
 		cu_f = qbi::fabs(cu_f);
 	}
@@ -1496,7 +1516,7 @@ void cu_stuffcmd_float (Ent cu_client, float cu_f)
 	if (cu_f == 0.0f)
 	{
 		// stuffcmd( cu_client, "0");
-		qc::stuffcmd(cu_client, QSTRS(53525, "0"));
+		qc::stuffcmd(cu_client, qstr::n0);
 		// return;
 		return;
 	}
@@ -1514,12 +1534,12 @@ void cu_stuffcmd_float (Ent cu_client, float cu_f)
 	if (cu_isNegative != 0.0f)
 	{
 		// stuffcmd( cu_client, "-");
-		qc::stuffcmd(cu_client, QSTRS(58150, "-"));
+		qc::stuffcmd(cu_client, qstr::dash);
 	}
 	// cu_stuffcmd_int( cu_client, cu_intpart, 0);
 	qc::cu_stuffcmd_int(cu_client, cu_intpart, 0.0f);
 	// stuffcmd( cu_client, ".");
-	qc::stuffcmd(cu_client, QSTRS(58847, "."));
+	qc::stuffcmd(cu_client, qstr::dot);
 	// cu_decpart = cu_mod( cu_f, 1);
 	cu_decpart = qc::cu_mod(cu_f, 1.0f);
 	// cu_decpart = cu_decpart * 10000;
@@ -1542,70 +1562,70 @@ void cu_dprint_digit (float cu_f)
 	// if(cu_d == 0)  dprint("0");
 	if (cu_d == 0.0f)
 	{
-		bi::dprint (QSTRS(53525, "0"));
+		bi::dprint (qstr::n0);
 		// }
 		return;
 	}
 	// else if(cu_d == 1) dprint("1");
 	if (cu_d == 1.0f)
 	{
-		bi::dprint (QSTRS(54853, "1"));
+		bi::dprint (qstr::n1);
 		// }
 		return;
 	}
 	// else if(cu_d == 2) dprint("2");
 	if (cu_d == 2.0f)
 	{
-		bi::dprint (QSTRS(54925, "2"));
+		bi::dprint (qstr::n2);
 		// }
 		return;
 	}
 	// else if(cu_d == 3) dprint("3");
 	if (cu_d == 3.0f)
 	{
-		bi::dprint (QSTRS(54890, "3"));
+		bi::dprint (qstr::n3);
 		// }
 		return;
 	}
 	// else if(cu_d == 4) dprint("4");
 	if (cu_d == 4.0f)
 	{
-		bi::dprint (QSTRS(54990, "4"));
+		bi::dprint (qstr::n4);
 		// }
 		return;
 	}
 	// else if(cu_d == 5) dprint("5");
 	if (cu_d == 5.0f)
 	{
-		bi::dprint (QSTRS(60847, "5"));
+		bi::dprint (qstr::n5);
 		// }
 		return;
 	}
 	// else if(cu_d == 6) dprint("6");
 	if (cu_d == 6.0f)
 	{
-		bi::dprint (QSTRS(56385, "6"));
+		bi::dprint (qstr::n6);
 		// }
 		return;
 	}
 	// else if(cu_d == 7) dprint("7");
 	if (cu_d == 7.0f)
 	{
-		bi::dprint (QSTRS(58852, "7"));
+		bi::dprint (qstr::n7);
 		// }
 		return;
 	}
 	// else if(cu_d == 8) dprint("8");
 	if (cu_d == 8.0f)
 	{
-		bi::dprint (QSTRS(56223, "8"));
+		bi::dprint (qstr::n8);
 		// }
 		return;
 	}
 	// else if(cu_d == 9) dprint("9");
 	if (cu_d == 9.0f)
 	{
-		bi::dprint (QSTRS(62970, "9"));
+		bi::dprint (qstr::n9);
 	}
 	// }
 }
@@ -1620,7 +1640,7 @@ void cu_dprint_int (float cu_f, float cu_numdigits)
 	if (cu_f == 0.0f)
 	{
 		// dprint("0");
-		bi::dprint (QSTRS(53525, "0"));
+		bi::dprint (qstr::n0);
 		// return;
 		return;
 	}
@@ -1628,7 +1648,7 @@ void cu_dprint_int (float cu_f, float cu_numdigits)
 	if (cu_f < 0.0f)
 	{
 		// dprint("-");
-		bi::dprint (QSTRS(58150, "-"));
+		bi::dprint (qstr::dash);
 		// cu_f = fabs(cu_f);
 		cu_f = qbi::fabs(cu_f);
 	}
@@ -1679,7 +1699,7 @@ void cu_dprint_float (float cu_f)
 	if (cu_f == 0.0f)
 	{
 		// dprint( "0");
-		bi::dprint (QSTRS(53525, "0"));
+		bi::dprint (qstr::n0);
 		// return;
 		return;
 	}
@@ -1697,12 +1717,12 @@ void cu_dprint_float (float cu_f)
 	if (cu_isNegative != 0.0f)
 	{
 		// dprint( "-");
-		bi::dprint (QSTRS(58150, "-"));
+		bi::dprint (qstr::dash);
 	}
 	// cu_dprint_int( cu_intpart, 0);
 	qc::cu_dprint_int(cu_intpart, 0.0f);
 	// dprint(".");
-	bi::dprint (QSTRS(58847, "."));
+	bi::dprint (qstr::dot);
 	// cu_decpart = cu_mod( cu_f, 1);
 	cu_decpart = qc::cu_mod(cu_f, 1.0f);
 	// cu_decpart = cu_decpart * 10000;
@@ -1718,19 +1738,19 @@ void cu_dprint_vector (glm::vec3 cu_v)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint_vector);
 	// dprint("( ");
-	bi::dprint (QSTRS(75655, "( "));
+	bi::dprint (qstr::lp_space);
 	// cu_dprint_float(cu_v_x);
 	qc::cu_dprint_float(cu_v.x);
 	// dprint(" ");
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// cu_dprint_float(cu_v_y);
 	qc::cu_dprint_float(cu_v.y);
 	// dprint(" ");
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// cu_dprint_float(cu_v_z);
 	qc::cu_dprint_float(cu_v.z);
 	// dprint(" )");
-	bi::dprint (QSTRS(75656, " )"));
+	bi::dprint (qstr::space_rp);
 	// }
 }
 } // namespace qc
