@@ -24,7 +24,7 @@
 #ifndef __NET_SYS_H__
 #define __NET_SYS_H__
 
-#include "arch_def.h"
+#include "arch_def.h" // QVR: (includes rounds) the header self-contained
 
 #include <sys/types.h>
 #include <errno.h>
@@ -161,6 +161,7 @@ typedef u_long	in_addr_t;	/* uint32_t */
 typedef int	socklen_t;
 #endif	/* socklen_t type */
 
+// QVR BEGIN: (bs3headers): net_defs.h's sys_socket_t, the same type, when it came first
 #ifndef QVR_SYS_SOCKET_T /* QVR (bs3headers): net_defs.h's, the same type, when it came first */
 #define QVR_SYS_SOCKET_T
 #if defined(_WIN64)
@@ -174,6 +175,7 @@ static_assert(sizeof(sys_socket_t) == sizeof(SOCKET) && (sys_socket_t)-1 == (SOC
 #else
 _Static_assert(sizeof(sys_socket_t) == sizeof(SOCKET) && (sys_socket_t)-1 == (SOCKET)-1, "sys_socket_t is SOCKET");
 #endif
+// QVR END
 
 #define	selectsocket	select
 #define	IOCTLARG_P(x)	/* (u_long *) */ x

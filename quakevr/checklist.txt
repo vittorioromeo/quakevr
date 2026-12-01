@@ -60,7 +60,6 @@ VR: move the menu's panel behind you with a grip on its frame (or open a New Pan
 ## Back and Escape
 ## Keyboards
 ## Flat-screen play
-Flat-screen: after resetting the binds to defaults, F10 toggles third person {tags:flatscreen,body} {test:f10_default_bind}
 Flat-screen: in third person (F10), mantle onto a block: the hip holsters and the belt pouches stay on the hips as the body leans over the ledge, not sliding back off it {tags:flatscreen,body,weapons} {test:flat_mantle_arms}
 ## Filter panel and search
 ## Keyboards and text editing

@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // chase.c -- chase camera code
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_defs.h"
 #include <string.h>
 #include "q_limits.h"
@@ -29,6 +30,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "client.h"
 #include "world.h"
 #include "glquake.h"
+// QVR END
 
 cvar_t	chase_back = {"chase_back", "100", CVAR_NONE};
 cvar_t	chase_up = {"chase_up", "16", CVAR_NONE};
