@@ -125,10 +125,12 @@ struct ContinueScan
 ContinueScan continueScanned;
 
 // The saves Continue passed over because their map package is not installed, already said in the console (each once,
-// not at every menu opening).
-constexpr int maxWarned = 16;
-ContinueScan  warnedMissing[maxWarned];
-int           warnedCount = 0;
+// not at every menu opening: was 16, and 45 such autosaves were said again at each refresh, twice as the hub spawned,
+// a redraw each on a flat screen: seconds of the start-up; startupfast). Said as one line per refresh (sayMissing): how
+// many, and their map packages; vr_continue_info names each.
+za::Vector<ContinueScan> warnedMissing;
+int  missingNew = 0;      // seat-shared: the saves folder is the process's; new this refresh (sayMissing)
+char missingNames[160]{}; // seat-shared: (as above) their map packages, each once
 
 struct Candidate
 {
@@ -137,7 +139,7 @@ struct Candidate
     time_t when;
 };
 
-constexpr int maxCandidates = 256;
+constexpr int maxCandidates = 1024;      // (was 256: a folder of 269 saves had its last ones by name never offered)
 Candidate     candidates[maxCandidates]; // (the refresh's list: written before it is read, too big for the stack)
 int           candidateCount = 0;
 
@@ -538,20 +540,32 @@ bool inspect(const Candidate& c, ContinueSave& out, bool verbose, bool coopToo =
         (!testPackage[0] || q_strcasecmp(ctx.package, testPackage)))
     {
         bool warned = false;
-        for (int i = 0; i < warnedCount; ++i)
+        for (const ContinueScan& w : warnedMissing)
         {
-            warned = warned || (!ZA_STRCMP(warnedMissing[i].path, c.path) && warnedMissing[i].when == c.when);
+            warned = warned || (!ZA_STRCMP(w.path, c.path) && w.when == c.when);
         }
-        if (verbose || !warned)
+        if (verbose)
         {
             Con_Printf("Continue: %s passed over: it was made in the map package %s, which is not installed\n",
                        c.relname,
                        packageName(ctx));
         }
-        if (!warned && warnedCount < maxWarned)
+        if (!warned)
         {
-            q_strlcpy(warnedMissing[warnedCount].path, c.path, sizeof(warnedMissing[warnedCount].path));
-            warnedMissing[warnedCount++].when = c.when;
+            ContinueScan w;
+            q_strlcpy(w.path, c.path, sizeof(w.path));
+            w.when = c.when;
+            warnedMissing.pushBack(w);
+            ++missingNew;
+            const char* name = packageName(ctx);
+            if (!ZA_STRSTR(missingNames, name))
+            {
+                if (missingNames[0])
+                {
+                    q_strlcat(missingNames, ", ", sizeof(missingNames));
+                }
+                q_strlcat(missingNames, name, sizeof(missingNames));
+            }
         }
         return refused("its map package not installed");
     }
@@ -572,7 +586,28 @@ bool inspect(const Candidate& c, ContinueSave& out, bool verbose, bool coopToo =
     return true;
 }
 
+// The saves passed over for the first time in this refresh (their map package not installed): one line for them all.
+void sayMissing()
+{
+    if (missingNew > 0)
+    {
+        Con_Printf("Continue: %d save%s passed over: made in map packages not installed (%s; vr_continue_info names them)\n",
+                   missingNew,
+                   missingNew == 1 ? "" : "s",
+                   missingNames);
+    }
+    missingNew      = 0;
+    missingNames[0] = 0;
+}
+
+void refreshSaves(bool verbose);
 void refresh(bool verbose)
+{
+    refreshSaves(verbose);
+    sayMissing();
+}
+
+void refreshSaves(bool verbose)
 {
     candidateCount = 0;
     addCandidates("");
@@ -714,9 +749,10 @@ struct InspectedAutosave
     const char*  refusal{""}; // (why not: inspectRefusal)
     ContinueSave save;
 };
-constexpr int     maxInspected = 128;
-InspectedAutosave inspected[maxInspected];
-int               inspectedNext = 0; // (the slot replaced next when none is free: round)
+// (as many as the folder has: a fixed 128 were read again at every refresh once the folder had more, 257 saves twice as
+// the hub spawned; startupfast. Emptied when it grows past a few folders' worth: files replaced over a long session.)
+constexpr int                 maxInspected = 4096;
+za::Vector<InspectedAutosave> inspected;
 
 bool inspectAutosave(const Candidate& c, ContinueSave& out)
 {
@@ -729,8 +765,12 @@ bool inspectAutosave(const Candidate& c, ContinueSave& out)
             return e.loadable;
         }
     }
-    InspectedAutosave& e = inspected[inspectedNext];
-    inspectedNext        = (inspectedNext + 1) % maxInspected;
+    if (inspected.size() >= maxInspected)
+    {
+        inspected.clear();
+    }
+    inspected.pushBack(InspectedAutosave{});
+    InspectedAutosave& e = inspected.back();
     q_strlcpy(e.path, c.path, sizeof(e.path));
     e.when     = c.when;
     e.save     = ContinueSave{};
@@ -799,6 +839,7 @@ void refreshAutosaves(bool verbose = false)
         autosaves[at] = found;
         autosaveCount = za::min(autosaveCount + 1, maxAutosaves);
     }
+    sayMissing();
 }
 
 // How long ago a save was made: "just now", "12 min ago", "3 h ago", "4 days ago".
@@ -868,10 +909,7 @@ void autosaveList()
     const bool cold = Cmd_Argc() >= 2 && !ZA_STRCMP(Cmd_Argv(1), "cold");
     if (cold)
     {
-        for (InspectedAutosave& e : inspected)
-        {
-            e = InspectedAutosave{};
-        }
+        inspected.clear();
     }
     const double start = Sys_DoubleTime();
     refreshAutosaves(cold);
@@ -966,6 +1004,7 @@ void refreshLaunchSaves()
             launchSaves[at].save = found;
         }
     }
+    sayMissing();
 }
 
 LaunchSave* launchSave(int campaign, const char* sha)

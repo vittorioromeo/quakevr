@@ -52,9 +52,10 @@ namespace qvr::startlog
 namespace
 {
 
-constexpr int    maxDepth   = 12;
-constexpr int    nameLength = 160;
-constexpr double beatEvery  = 2.0; // seconds: the heartbeat's period, and how long a step runs before its first beat
+constexpr int    maxDepth    = 12;
+constexpr int    nameLength  = 160;
+constexpr double beatEvery   = 2.0;  // seconds: the heartbeat's period, and how long a step runs before its first beat
+constexpr double slowCommand = 0.02; // seconds: a console command (a config's line) this slow is noted in the trace
 
 enum class Phase
 {
@@ -628,4 +629,19 @@ extern "C" void VR_StepNote(const char* fmt, ...)
     q_vsnprintf(text, sizeof(text), fmt, args);
     va_end(args);
     emit(trace.depth, "%s", text);
+}
+
+extern "C" int VR_StartupTracing(void)
+{
+    return qvr::startlog::trace.phase != qvr::startlog::Phase::Off ? 1 : 0;
+}
+
+extern "C" void VR_StepSlowCommand(const char* line, double seconds)
+{
+    using namespace qvr::startlog;
+    if (trace.phase == Phase::Off || seconds < slowCommand || !onMain())
+    {
+        return;
+    }
+    emit(trace.depth, "slow (%.1f ms): %.100s", seconds * 1000., line);
 }

@@ -41,6 +41,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_client.h"
+#include "vr/vr_api_runtime.h" // QVR: VR_StepSlowCommand (the start-up trace)
 #include "cvar_type.h"
 // QVR END
 
@@ -322,7 +323,11 @@ void Cbuf_Execute (void)
 			cbuf_start += i + 1; // QVR: the read position moves (was a memmove of the rest)
 
 // execute the command line
-		Cmd_ExecuteString (line, src_command);
+		{
+			double t0 = Sys_DoubleTime (); // QVR: the start-up trace notes a slow command (a config line's cost)
+			Cmd_ExecuteString (line, src_command);
+			VR_StepSlowCommand (line, Sys_DoubleTime () - t0); // QVR
+		}
 		VR_MenuSeatNote (); // QVR: splitopts: a menu this command opened is its seat's
 		if (line != stackline) // QVR
 			VR_HeapFree (line);

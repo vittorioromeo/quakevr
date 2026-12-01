@@ -1,5 +1,6 @@
 // vr_dlss.cpp -- NVIDIA DLSS in flat-screen play (vr_dlss.hpp; docs/vr-port/TEMPORAL.md 9a.7).
 
+#include "vr_api_runtime.h" // (VR_StartupTracing: NGX's start waited for only after the start-up)
 #include "vr_dlss.hpp"
 #include "vr_d3dbridge.hpp"
 
@@ -34,6 +35,8 @@
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 
+#include "Zancle/Concurrency/Atomic.hpp"
+#include "Zancle/Concurrency/Thread.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 
@@ -57,6 +60,7 @@ constexpr const char* kNoModule = "The DLSS module (qvr_dlss.dll) isn't installe
 constexpr const char* kNoDll =
     "NVIDIA's nvngx_dlss.dll isn't next to the game's exe (Quake VR doesn't ship it): run Setup again and tick "
     "NVIDIA DLSS, which downloads it from NVIDIA.";
+constexpr const char* kStarting = "NVIDIA DLSS is starting (a few seconds after the game starts).";
 
 // The depth (the depth/stencil texture's depth) into the shared R32F texture
 constexpr const char* depthCopyCs = R"(#version 430
@@ -86,6 +90,14 @@ struct Dlss
 #ifdef QVR_DLSS
     HMODULE           module = nullptr;
     const QvrDlssApi* api    = nullptr;
+#endif
+#ifdef QVR_DLSS
+    // NGX's start on a job thread (start): its result once done (finishStart joins it, reads them after)
+    za::Thread       initThread;
+    za::Atomic<bool> initDone{false};
+    bool             initPending = false;
+    int              initResult  = 0;
+    wchar_t          initDir[MAX_PATH]{};
 #endif
     FrameInputs frame; // this frame's, for frame generation (valid while `drawn`)
     bool        locateTried = false;
@@ -167,28 +179,50 @@ void locate()
     }
 }
 
-// ... then the device and NGX (once, the first time DLSS is chosen)
-void start()
+// NGX's start on its job thread done (once): its result taken. `wait`: until it is (else only when it is already).
+void finishStart(bool wait)
 {
-    locate();
-    if (d.startWhy || d.startTried)
+    if (!d.initPending || (!wait && !d.initDone.loadAcquire()))
     {
         return;
     }
-    d.startTried = true;
-    wchar_t dir[MAX_PATH];
-    exeDir(dir, MAX_PATH);
-    if (!d3dbridge::startDevice())
-    {
-        return; // (d3dbridge::failure() says why)
-    }
-    if (d.api->init(d3dbridge::device(), dir, d.why, sizeof(d.why)) != 0)
+    d.initThread.join();
+    d.initPending = false;
+    if (d.initResult != 0)
     {
         d.failed = true;
         Con_Printf("dlss: %s\n", d.why);
         return;
     }
     Con_DPrintf("dlss: NGX started, DLSS available\n");
+}
+
+// ... then the device and NGX (once, the first time DLSS is chosen). NGX's own start (about 2 s: most of the game's
+// start-up when the config chooses DLSS, at its first redraw; startupfast) runs on a job thread: while the start-up
+// trace runs DLSS is "starting" (the loading frames drawn without it); after it, the first ask waits for it.
+void start()
+{
+    locate();
+    if (d.startWhy || d.startTried)
+    {
+        finishStart(!VR_StartupTracing());
+        return;
+    }
+    d.startTried = true;
+    exeDir(d.initDir, MAX_PATH);
+    if (!d3dbridge::startDevice())
+    {
+        return; // (d3dbridge::failure() says why)
+    }
+    void* const device = d3dbridge::device(); // (the D3D12 device is free-threaded; NGX's other calls wait for this)
+    d.initPending      = true;
+    d.initDone.storeRelease(false);
+    d.initThread = za::Thread{[device]
+    {
+        d.initResult = d.api->init(device, d.initDir, d.why, sizeof(d.why));
+        d.initDone.storeRelease(true);
+    }};
+    finishStart(!VR_StartupTracing());
 }
 #endif
 
@@ -224,6 +258,12 @@ void start()
     {
         return d.startWhy;
     }
+#ifdef QVR_DLSS
+    if (d.initPending)
+    {
+        return kStarting;
+    }
+#endif
     if (const char* why = d3dbridge::failure())
     {
         return why;
@@ -370,7 +410,7 @@ bool evaluate(const Inputs& in)
     const int oh = r_refdef.vrect.height;
     const int rw = in.renderWidth;
     const int rh = in.renderHeight;
-    if (ow <= 0 || oh <= 0 || rw <= 0 || rh <= 0 || in.view < 0 || in.view >= kViews || !ensureProgram())
+    if (d.initPending || ow <= 0 || oh <= 0 || rw <= 0 || rh <= 0 || in.view < 0 || in.view >= kViews || !ensureProgram())
     {
         return false;
     }
