@@ -2214,7 +2214,9 @@ BODYSYNC_SLACK = 1.0 / 72.0  # s: each frame's lag give or take this (the action
 # messages, two processes' clocks: in the first runs the worst frames, 6-7 units off, were the fast kicks' and sweeps'
 # frames 4-14 ms out of step at 500-1000 u/s; seat_sync_test's one process has no such step)
 BODYSYNC_SECONDS = 2.0   # s of each client's game time traced (vr_mp_legtrace): the press and the action's end in it
-BODYSYNC_GAP = 128.0     # units: B watches A from this far
+BODYSYNC_STANCE = 4.0    # units: A's own ankles and B's copy's at rest at most this apart before a press (the copy's
+# stance stood 2.5 units wider in the first runs)
+BODYSYNC_GAP = 128.0    # units: B watches A from this far
 STOMP_SOUND = "sound:vr/shove.wav"  # stomp3's swooshes (flatkick::otherSounds: the knee up's, the foot down's)
 
 
@@ -2295,14 +2297,23 @@ def bodysync_settled(s, a, b, ea, what, tries=60):
         still = still + 1 if prev and all(dist(x, y) < 0.25 for x, y in zip(now, prev)) else 0
         prev = now
         if still >= 2:
-            return
+            return max(dist(now[0], now[2]), dist(now[1], now[3]))
     raise StepFailed("A's feet (his own and B's copy) never stood still before the %s" % what)
 
 
 def bodysync_trace(s, a, b, ea, press, what, seconds=BODYSYNC_SECONDS):
     """A's own body and B's copy of it traced (vr_mp_legtrace) while `press(a)` starts A's action -> (A's trace, B's,
-    B's sounds round A since the press (near_counts))."""
-    bodysync_settled(s, a, b, ea, what)
+    B's sounds round A since the press (near_counts)). First A's feet stand still, his own and B's copy's in the same
+    stance (within BODYSYNC_STANCE): a teleport (setpos) left his own foot 6 units ahead of the copy's, his own body's
+    foot planting, not a body action's; a kick puts them back (at most 3)."""
+    for _ in range(3):
+        off = bodysync_settled(s, a, b, ea, what)
+        if off <= BODYSYNC_STANCE:
+            break
+        s.note("%s: A's own feet %.1f units off B's copy's at rest: a kick first" % (what, off))
+        mk = a.mark()
+        a.cmd("vr_flat_kick_now; vr_mp_legtrace 0 1")
+        a.wait(r"mp_legs: done", 10, mk, "A's kick to stand as his copy (%s)" % what)
     ma, mb = a.mark(), b.mark()
     a.cmd("vr_mp_legtrace 0 %g" % seconds)
     b.cmd("vr_mp_legtrace %d %g" % (ea, seconds))
