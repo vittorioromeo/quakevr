@@ -11,6 +11,8 @@
 #include "gview/vr_armedgrunt_dazzle.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_dazzledata.hpp"
+#include "../vr/tunables/vr_tunables_agrunt.hpp"
 
 namespace
 {
@@ -281,6 +283,38 @@ float VR_AG_DazzleShare (Ent g_)
 	t0 = qc::VR_Smooth((E(g_)->vr_ag_dazzle - thr) / (1.0f - thr));
 	t0 = t0 * qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_pose)));
 	return t0;
+}
+
+// The dazzle shield only while its body is upright (his words 2026-12-01, item 18: crouching, recovering, "the dazzle pose
+// looks completely wrong and makes the humanoid raise the arm way above their head"; ROUND26.md "dazzleup"). The shield's
+// hand goes before its standing eyes (VR_AGP_ShieldAt: its row's vr_am_eye), so in a crouch, a fall or getting up it rose
+// far over its lowered head. Its head's height in `frame` of its model, a share of standing (dazzledata::headHeightShare:
+// the standing frame's vertices about its eyes, 9 of the grunt's units, followed into that frame).
+float VR_AG_DazzleHeadShare (Ent g_, float frame)
+{
+	QCPP_VM ();
+	qc::VR_AM_Row(E(g_)->vr_ag_kind);
+	const float s = G->vr_am_arm / 15.1999998f;
+	return qvr::dazzledata::headHeightShare((int)E(g_)->modelindex, (int)frame, (int)G->vr_am_f_stand, G->vr_am_eye, 9.0f * s);
+}
+
+// The shield's share in its body's pose now: none at or below vr_agrunt_dazzle_upright_lo of its standing head height, all
+// of it from vr_agrunt_dazzle_upright_hi up (smoothly between), none knocked down (lying or getting up); 1 with
+// vr_agrunt_dazzle_upright 0 (before). VR_AGP_Shield's target times this: its hand eases down and back up (VR_AGP_Ease).
+float VR_AG_DazzleUpright (Ent g_)
+{
+	QCPP_VM ();
+	if (qvr::vr_agrunt_dazzle_upright.value == 0.0f)
+	{
+		return 1.0f;
+	}
+	if (E(g_)->vr_knockdown != 0.0f)
+	{
+		return 0.0f;
+	}
+	const float lo = qvr::vr_agrunt_dazzle_upright_lo.value;
+	const float hi = qbi::max_(lo + 0.01f, qvr::vr_agrunt_dazzle_upright_hi.value);
+	return qc::VR_Smooth((qc::VR_AG_DazzleHeadShare(g_, E(g_)->frame) - lo) / (hi - lo));
 }
 
 // vr_armedgrunt_dazzle.qc:141
@@ -614,6 +648,11 @@ void VR_AGP_Shield (Ent g_, Ent p)
 		{
 			// target = 0;
 			target = 0.0f;
+		}
+		// (only while its body is upright: its hand eased down in a crouch, a fall, getting up; dazzleup)
+		if (target > 0.0f)
+		{
+			target = target * qc::VR_AG_DazzleUpright(g_);
 		}
 		// vr_agh_set = keepSet;
 	}

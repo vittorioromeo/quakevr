@@ -1,9 +1,9 @@
 /* qvr_dlss_abi.h -- the engine's interface to the optional DLSS module, qvr_dlss.dll (docs/vr-port/TEMPORAL.md 9a.3, 9a.7,
  * 9b).
  *
- * The module is our own source (Quake/vr/dlss/qvr_dlss_module.cpp, MIT) built against NVIDIA's DLSS SDK only when the
- * SDK is on the build machine (DLSS_SDK_DIR; Windows/VisualStudio/qvr_dlss.vcxproj): the engine never links NVIDIA's
- * code, and runs without the module. The module finds NVIDIA's nvngx_dlss.dll (and nvngx_dlssg.dll for frame
+ * The module is only our own source (Quake/vr/dlss/qvr_dlss_module.cpp, MIT; since dlssgpl no NVIDIA SDK at build time:
+ * it loads the driver's NGX core at run time, TEMPORAL.md 3.3b; Windows/VisualStudio/qvr_dlss.vcxproj): the engine
+ * never links NVIDIA's code, and runs without the module. The module finds NVIDIA's nvngx_dlss.dll (and nvngx_dlssg.dll for frame
  * generation) next to the exe (never shipped by us: the RTX SDK licence, TEMPORAL.md section 12 question 9). The engine
  * loads the module with LoadLibrary and asks it for this table (QvrDlssGetApi). A plain C interface: the two sides may
  * be built apart. Version 2 (dlssfg, 2026-12-01): Direct3D 12 (the D3D12 bridge), and frame generation. Version 3

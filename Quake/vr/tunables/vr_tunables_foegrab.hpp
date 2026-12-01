@@ -49,7 +49,7 @@ inline constexpr Tunable vr_foegrab_necksnap_twist{"vr_foegrab_necksnap_twist", 
 inline constexpr Tunable vr_foegrab_necksnap_friction{"vr_foegrab_necksnap_friction", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_foegrab_necksnap_tough{"vr_foegrab_necksnap_tough", "0.25", tunableValue("0.25")};
 #else
-extern Tunable tunables[2942]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2946]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_foegrab_drag_speed = tunables[1113];
 inline constexpr Tunable& vr_foegrab_strength_small = tunables[1114];
 inline constexpr Tunable& vr_foegrab_strength_medium = tunables[1115];

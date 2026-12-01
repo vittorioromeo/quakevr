@@ -49,7 +49,9 @@ struct qgv_vr_armedgrunt_dazzle
 	game::Ent vr_dzs_subject; // 16762
 	int _16763[19847];
 	float vr_am_kind; // 36610
-	int _36611[39];
+	int _36611[17];
+	float vr_am_f_stand; // 36628
+	int _36629[21];
 	float vr_am_classes; // 36650
 	int _36651[14];
 	glm::vec3 vr_am_anchor_at; // 36665

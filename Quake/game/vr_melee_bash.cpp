@@ -1,7 +1,9 @@
 // vr_melee_bash.cpp -- the game code of QuakeC's vr_melee_bash.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_melee.h"
+#include "decls/vr_armedgrunt.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
@@ -3250,6 +3252,63 @@ void VR_FlatKick_Strike (int xEnt, glm::vec3 xAt, glm::vec3 xNormal, glm::vec3 x
 	qvr::flatkick::gameReport ().struckSound++;
 }
 
+// kickmelee (his words 2026-12-01: "can you make the kick and jump-kick disarm enemies if the kick hits their weapon? In
+// general, they should share the same code paths and interactions as other melee attacks such as punches"): the kick's
+// foot, its path `xFrom`..`xTo` going `xFwd`, as a punch's strike on each armed enemy's weapon near it: the punch's own
+// test (VR_AG_BlowOnWeapon, asked for hand -1 while FootBlow holds the foot: its sweep against the weapon's and its gun
+// hand's volumes, the strike speed it needs, a raised parry's roll), disarmed as a punch disarms (VR_AG_DisarmBy) or
+// parried as a punch is (VR_AGPar_Parried, the hand's haptics left out). The shove on the body follows (VR_Bash_Land).
+// How many weapons it struck (disarmed or parried: a blow landed).
+int VR_FlatKick_Weapons (glm::vec3 xFrom, glm::vec3 xTo, glm::vec3 xFwd)
+{
+	QCPP_VM ();
+	qvr::flatkick::GameReport& kickReport = qvr::flatkick::gameReport ();
+	qvr::flatkick::FootBlow& foot = qvr::flatkick::gameFoot ();
+	foot.from = xFrom;
+	foot.to = xTo;
+	foot.radius = qbi::max_(0.0f, qvr::vr_flat_kick_foot_radius.value);
+	foot.speed = qvr::flatkick::gameStrikeSpeed ();
+	foot.vel = xFwd * (foot.speed * qc::VRMetersToUnits());
+	kickReport.strikeSpeed = foot.speed;
+	kickReport.footFrom = xFrom;
+	kickReport.footTo = xTo;
+	// (The armed ones first, gathered: what the strike sets off (a weapon thrown loose) may search again.)
+	int armed[8] = {};
+	int n = 0;
+	const float reach = qbi::vlen(xTo - xFrom) * 0.5f + 64.0f;
+	kickReport.weaponNear = 0;
+	for (int e = bi::findradius ((xFrom + xTo) * 0.5f, reach).ofs (); e && n < 8; e = E(e)->chain.ofs ())
+	{
+		kickReport.weaponNear += (float)((int)E(e)->flags & (int)G->FL_MONSTER_) != 0.0f ? 1 : 0;
+		if (e != G->self.ofs () && E(e)->vr_ag != 0.0f && E(e)->vr_ag_prop && E(e)->health > 0.0f)
+		{
+			armed[n++] = e;
+		}
+	}
+	foot.on = true;
+	int struck = 0;
+	for (int i = 0; i < n; i++)
+	{
+		const Ent g (armed[i]);
+		kickReport.weaponTries++;
+		const float r = qc::VR_AG_BlowOnWeapon (g, G->self, -1.0f, glm::vec3 (0.0f));
+		if (r == qk::VR_AG_STRIKE_DISARM)
+		{
+			kickReport.disarms++;
+			struck++;
+		}
+		else if (r == qk::VR_AG_STRIKE_PARRY)
+		{
+			kickReport.parried++;
+			struck++;
+			qc::VR_AGPar_Parried (g, G->self, -1.0f, 0.0f);
+			G->vr_agpar_now = G->cVR_OffHand;
+		}
+	}
+	foot = qvr::flatkick::FootBlow {};
+	return struck;
+}
+
 // vr_melee_bash.qc:1436
 void VR_FlatShove (float xHand, float xBoth)
 {
@@ -3374,9 +3433,11 @@ void VR_FlatShove (float xHand, float xBoth)
 	// from his middle out over the sweep's reach (VR_Bash_FindNow's), the two hands as far either side.)
 	glm::vec3 lineFrom, lineTo;
 	const glm::vec3 lineAcross = G->vr_bash_across;
+	int weapons = 0;
 	if (kick)
 	{
 		qvr::flatkick::footPath (G->self.ed (), self->v_viewangle.y, kickReport.aimZ, lineFrom, lineTo);
+		weapons = qc::VR_FlatKick_Weapons (lineFrom, lineTo, fwd); // (kickmelee: a punch's strike on an armed enemy's weapon)
 	}
 	else
 	{
@@ -3455,7 +3516,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	{
 		// (kickhit, his words 2026-12-01: "Missed shoves and kicks should also deplete stamina with a multiplier, let's start
 		// with 0.2x": nothing met at all; a wall or a prop met is a blow landed, its whole cost.)
-		const bool missed = !contact.hit && kickReport.props == 0;
+		const bool missed = !contact.hit && kickReport.props == 0 && weapons == 0;
 		qc::VR_FlatBlow_PayShare (xBoth, missed ? qbi::max_(0.0f, qvr::vr_flat_blow_miss_stamina.value) : 1.0f);
 		if (missed)
 		{
