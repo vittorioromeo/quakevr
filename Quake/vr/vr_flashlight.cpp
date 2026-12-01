@@ -39,6 +39,7 @@
 
 #include "vr_flashlight.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flycam.hpp"
 #include "vr_handsource.hpp"
 #include "vr_avatar.hpp"
 #include "vr_coil.hpp"
@@ -1073,15 +1074,26 @@ struct GunMountOwn
 // cm out to the side (vr_flashlight_head_forward, _up and _out move it), the tube running back along the side of the
 // head, the switch out. The beam goes where the head looks, crossing the line of sight headAim ahead: lit from beside
 // the eyes, not from them, the shadows read. Nothing of it is in view: behind the eyes, out at the side.
+// Flatscreen play (his words 2026-12-01: the beam "annoyingly bobs up and down extremely in flatscreen first-person when the
+// player is running ... By default it should be 2% of what it is now"): worn at the eyes, it rides the drawn view's own move
+// and turn (the walk's bob, a step's easing, the bob's roll, a kick: flatplay::viewMove) but vr_flat_flashlight_bob of it.
+// Before, it rode none: it stood on the pose's still eye while the view bobbed past it, the beam swinging across the screen.
 [[nodiscard]] Pose headPose(const hands::State& s, float side)
 {
+    glm::vec3 head = s.head, angles = s.headAngles;
+    if(glm::vec3 move, turn; flatplay::viewMove(s, move, turn))
+    {
+        const float ride = 1.f - za::clamp(vr_flat_flashlight_bob.value, 0.f, 1.f);
+        head += move * ride;
+        angles += turn * ride;
+    }
     glm::vec3 fwd, right, up;
-    hands::angleVectors(s.headAngles, fwd, right, up);
+    hands::angleVectors(angles, fwd, right, up);
     const float m2w = bodyUnits();
-    const glm::vec3 lens = s.head + (fwd * vr_flashlight_head_forward.value + right * (side * (0.085f + vr_flashlight_head_out.value)) +
+    const glm::vec3 lens = head + (fwd * vr_flashlight_head_forward.value + right * (side * (0.085f + vr_flashlight_head_out.value)) +
                                         up * (0.035f + vr_flashlight_head_up.value)) *
                                         m2w;
-    const glm::vec3 beam = glm::normalize(s.head + fwd * (headAim * units::metresToUnits()) - lens);
+    const glm::vec3 beam = glm::normalize(head + fwd * (headAim * units::metresToUnits()) - lens);
     glm::vec3 out = right * side - beam * glm::dot(right * side, beam);
     out = glm::normalize(out);
     Pose p = poseFromAxes(glm::vec3{0.f}, beam, glm::cross(out, beam), out);
@@ -2515,6 +2527,54 @@ void beamCost_f()
     beamCost = BeamCost{};
 }
 
+// vr_flashlight_bobtrace N (flatfix 2026-12-01; Debug > Reports > Flatscreen Play; Misc/quakevr/flatbeambob_test.sh): the
+// next N frames' lamp as placed, in the drawn view's frame (its forward, right and up: flycam's eye): how far its lens moved
+// each way (the range, units) and its beam turned (the range of its direction's up and right parts): its bob on the screen.
+// Ends with `flashlight bobtrace: ...`.
+struct BobTrace
+{
+    int left{0};
+    int frames{0};
+    glm::vec3 lo{0.f}, hi{0.f};       // the lens in the view's frame
+    glm::vec2 dirLo{0.f}, dirHi{0.f}; // the beam's up and right parts
+};
+BobTrace bobTrace; // seat-shared: a test's (the local player's lamp)
+
+void bobTraceSample(const Pose& p)
+{
+    BobTrace& t = bobTrace;
+    if(t.left <= 0)
+    {
+        return;
+    }
+    glm::vec3 f, r, u;
+    hands::angleVectors(flycam::eyeAngles(), f, r, u);
+    const glm::vec3 d = modelPointAt(p, shape().lens) - flycam::eyeOrg();
+    const glm::vec3 local{glm::dot(d, f), glm::dot(d, r), glm::dot(d, u)};
+    const glm::vec3 dir = p.rot * glm::vec3{1.f, 0.f, 0.f};
+    const glm::vec2 dirLocal{glm::dot(dir, u), glm::dot(dir, r)};
+    t.lo = t.frames == 0 ? local : glm::min(t.lo, local);
+    t.hi = t.frames == 0 ? local : glm::max(t.hi, local);
+    t.dirLo = t.frames == 0 ? dirLocal : glm::min(t.dirLo, dirLocal);
+    t.dirHi = t.frames == 0 ? dirLocal : glm::max(t.dirHi, dirLocal);
+    t.frames++;
+    if(--t.left > 0)
+    {
+        return;
+    }
+    const glm::vec3 range = t.hi - t.lo;
+    const glm::vec2 turn = t.dirHi - t.dirLo;
+    // (Short: the console wraps a long line. The lens's range forward, right, up and its largest; the beam's up, right.)
+    Con_Printf("flashlight bobtrace: bob %g frames %d lens %.3f %.3f %.3f max %.3f beam %.4f %.4f\n", vr_flat_flashlight_bob.value,
+        t.frames, range.x, range.y, range.z, za::max(range.x, za::max(range.y, range.z)), turn.x, turn.y);
+}
+
+void bobTrace_f()
+{
+    bobTrace = BobTrace{};
+    bobTrace.left = Cmd_Argc() > 1 ? za::max(1, Q_atoi(Cmd_Argv(1))) : 144;
+}
+
 // The draws' buffers (the main thread).
 struct FlashlightScratch
 {
@@ -2583,6 +2643,7 @@ void init()
     Cmd_AddCommand("vr_flashlight_home", home_f);
     Cmd_AddCommand("vr_flashlight_cord_info", cordInfo_f);
     Cmd_AddCommand("vr_flashlight_beam_cost", beamCost_f);
+    Cmd_AddCommand("vr_flashlight_bobtrace", bobTrace_f);
     headModeWas = headMode();
     Cvar_SetCallback(&vr_flashlight, onModeChanged);
 }
@@ -2751,6 +2812,7 @@ void setupView(const hands::State& s, view::ViewEntity& ve)
         }
     }
     st().pose = p;
+    bobTraceSample(p); // (vr_flashlight_bobtrace)
     st().placed = true;
     st().placedPivot = s.playerOrigin + s.lean;
     st().placedYaw = s.turnYaw;
