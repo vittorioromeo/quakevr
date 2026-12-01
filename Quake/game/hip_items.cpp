@@ -394,7 +394,7 @@ void spikemine_Home ()
 			if (t0 && QF(t1))
 			{
 				// if(visible(head) && (head.health > 0))
-				t0 = qc::visible(Ent (head));
+				t0 = qc::visible(self, Ent (head));
 				t1 = QI(t0 != 0.0f);
 				if (t1)
 				{
@@ -444,7 +444,7 @@ void spikemine_Home ()
 	// dir = normalize(vtemp - self.origin);
 	dir = qbi::normalize(vtemp - self->origin);
 	// if(infront(self.enemy))
-	t0 = qc::infront(self->enemy) != 0.0f;
+	t0 = qc::infront(self, self->enemy) != 0.0f;
 	if (QI(t0))
 	{
 		// self.velocity = dir * ((skill*50) + 50);
@@ -1048,7 +1048,7 @@ void trap_tesla_scan ()
 		if (t0 && t1)
 		{
 			// if(visible(head) && (head.health > 0) &&
-			t0 = qc::visible(Ent (head));
+			t0 = qc::visible(self, Ent (head));
 			t1 = t0 != 0.0f;
 			if (QI(t1))
 			{

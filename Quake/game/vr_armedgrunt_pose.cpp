@@ -4638,19 +4638,17 @@ void VR_AGK_Release (Ent g_)
 }
 
 // vr_armedgrunt_pose.qc:2083
-void VR_AGK_TargetPain (Ent, float)
+void VR_AGK_TargetPain (Ent self, Ent, float)
 {
 	const FnFrame frame (fnum::VR_AGK_TargetPain);
-	const Ent self = game::self ();
 	// void(entity attacker, float damage) VR_AGK_TargetPain = { self.health = 100000; };
 	self.set (&qfields::health, 100000.0f);
 }
 
 // vr_armedgrunt_pose.qc:2084
-void VR_AGK_TargetDie ()
+void VR_AGK_TargetDie (Ent self)
 {
 	const FnFrame frame (fnum::VR_AGK_TargetDie);
-	const Ent self = game::self ();
 	// void() VR_AGK_TargetDie = { self.health = 100000; }; // (th_die is a void(): no arguments)
 	self.set (&qfields::health, 100000.0f);
 }
@@ -5019,7 +5017,7 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 		// self.enemy = tg;
 		game::self ().set (&qfields::enemy, Ent (tg));
 		// FoundTarget();
-		qc::FoundTarget();
+		qc::FoundTarget(game::self ());
 		// self = oldself;
 	}
 	// if(loop == 0 && u >= 13.2 && g.vr_agk_live_hits < 1 + floor((u - 13.2) / 0.7) && g.vr_agk_live_hits < 3)
@@ -7990,13 +7988,13 @@ void VR_AGK_Release ()
 void VR_AGK_TargetPain ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGK_TargetPain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::VR_AGK_TargetPain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_AGK_TargetDie ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGK_TargetDie ();
+	qc::VR_AGK_TargetDie (game::self ());
 	QCPP_DONEG();
 }
 void VR_AGK_LiveTarget ()

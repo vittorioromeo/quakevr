@@ -10943,7 +10943,7 @@ void VR_AGTT_Hunt (Ent g_)
 	// self.enemy = vr_agtt_pl;
 	game::self ().set (&qfields::enemy, G->vr_agtt_pl);
 	// FoundTarget();
-	qc::FoundTarget();
+	qc::FoundTarget(game::self ());
 	// self = oldself;
 	// };
 }
@@ -11116,7 +11116,7 @@ float VR_AGTT_Reload (float wid)
 		{
 			const SelfScope selfScope (G->vr_agtt_g);
 			// vr_ag_reload1();
-			qc::vr_ag_reload1();
+			qc::vr_ag_reload1(game::self ());
 			// self = oldself;
 		}
 		// vr_agtt_t0 = time;

@@ -168,7 +168,7 @@ void VR_AI_TestFrame ()
 		found = qc::FindTarget();
 		// found, self.enemy == player, physical, pvs, self.vr_ai_gate, range(player), VR_AI_Origin(player)));
 		t0 = E(G->self)->enemy.ofs () == player;
-		t1 = qc::range(Ent (player));
+		t1 = qc::range(game::self (), Ent (player));
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (player)));
 		bi::bprint (bi::sprintf (QSTRS(53534, "portalaitest: found=%g enemy_player=%g physical=%g pvs=%g ga..."), found, t0, physical, pvs, E(G->self)->vr_ai_gate, t1, QV(OFS_RETURN)));
 		// self.think = SUB_Null; self.nextthink = -1;

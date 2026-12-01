@@ -272,7 +272,7 @@ void MG3_BT_Wake (Ent m, Ent p)
 	// self.enemy = p;
 	game::self ().set (&qfields::enemy, p);
 	// FoundTarget();
-	qc::FoundTarget();
+	qc::FoundTarget(game::self ());
 	// self = oldself;
 	// };
 }
@@ -347,17 +347,17 @@ void MG3_BT_OrbStep ()
 		bi::vectoyaw (E(G->self)->origin - E(p)->origin);
 		QSETF(G->self, fld::angles_y, 413776, F(OFS_RETURN));
 		// float behind = infront(p);
-		behind = qc::infront(Ent (p));
+		behind = qc::infront(game::self (), Ent (p));
 		// self.angles_y = vectoyaw(p.origin - self.origin);
 		bi::vectoyaw (E(p)->origin - E(G->self)->origin);
 		QSETF(G->self, fld::angles_y, 413785, F(OFS_RETURN));
 		// float ahead = infront(p);
-		ahead = qc::infront(Ent (p));
+		ahead = qc::infront(game::self (), Ent (p));
 		// self.angles_y = 90 + vectoyaw(p.origin - self.origin);
 		t0 = 90.0f + bi::vectoyaw (E(p)->origin - E(G->self)->origin);
 		QSETF(G->self, fld::angles_y, 413795, t0);
 		// float side = infront(p);
-		side = qc::infront(Ent (p));
+		side = qc::infront(game::self (), Ent (p));
 		// self = oldself;
 		G->self = Ent (oldself);
 		// VR_Test_Check(behind && ahead && !side, sprintf("its eyes: ahead %g, behind %g, aside %g", ahead, behind, side));

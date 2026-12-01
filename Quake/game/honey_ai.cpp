@@ -165,7 +165,7 @@ float canSee (Ent src, Ent targ)
 	// self = src;
 	G->self = src;
 	// if(infront(targ))
-	t0 = qc::infront(targ) != 0.0f;
+	t0 = qc::infront(game::self (), targ) != 0.0f;
 	if (t0)
 	{
 		// if(bbox_visible(targ, src.origin + src.view_ofs))

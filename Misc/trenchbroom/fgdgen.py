@@ -480,7 +480,9 @@ def load_qc():
             for a in re.finditer(r"[,(]\s*([A-Za-z_]\w*)\s*[,)]", view):
                 assigned.add(a.group(1))      # passed as a function value (SUB_CalcMove's callback...)
             if name not in funcs:
-                funcs[name] = (f, m.group(3).strip(), "{\n" + view + "\n}", "QCPP_STATE(" in cbody)
+                # (self as a parameter, GAME_CPP_IDIOMS step 7: still the table's void() function)
+                params = re.sub(r"^Ent self(?:,\s*|$)", "", m.group(3).strip())
+                funcs[name] = (f, params, "{\n" + view + "\n}", "QCPP_STATE(" in cbody)
     # Copper's own classnames (no Quake VR spawn function of that name): its cu_<classname>'s entry, as <classname>.
     COPPER_NAMES.clear()
     for name, (f, q) in copper_quaked.items():

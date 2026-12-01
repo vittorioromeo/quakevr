@@ -764,7 +764,7 @@ void VR_OGFT_Frame ()
 			// self.enemy = p;
 			game::self ().set (&qfields::enemy, Ent (p));
 			// FoundTarget();
-			qc::FoundTarget();
+			qc::FoundTarget(game::self ());
 			// self = was;
 			G->self = Ent (was);
 			// }

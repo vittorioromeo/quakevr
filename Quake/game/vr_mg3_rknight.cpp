@@ -1088,7 +1088,7 @@ void rknight_die1 ()
 	const FnFrame frame (fnum::rknight_die1);
 	// void() rknight_die1 =[ $death1, rknight_die2 ] {ai_forward(10);};
 	QCPP_STATE(42.0f, G->rknight_die2);
-	qc::ai_forward (10.0f);
+	qc::ai_forward (game::self (), 10.0f);
 }
 
 // vr_mg3_rknight.qc:288
@@ -1098,7 +1098,7 @@ void rknight_die2 ()
 	const FnFrame frame (fnum::rknight_die2);
 	// void() rknight_die2 =[ $death2, rknight_die3 ] {ai_forward(8);};
 	QCPP_STATE(43.0f, G->rknight_die3);
-	qc::ai_forward (8.0f);
+	qc::ai_forward (game::self (), 8.0f);
 }
 
 // vr_mg3_rknight.qc:289
@@ -1110,7 +1110,7 @@ void rknight_die3 ()
 	// void() rknight_die3 =[ $death3, rknight_die4 ] {self.solid = SOLID_NOT; ai_forward(7);};
 	QCPP_STATE(44.0f, G->rknight_die4);
 	self.set (&qfields::solid, 0.0f);
-	qc::ai_forward(7.0f);
+	qc::ai_forward(self, 7.0f);
 }
 
 // vr_mg3_rknight.qc:290
@@ -1156,7 +1156,7 @@ void rknight_die8 ()
 	const FnFrame frame (fnum::rknight_die8);
 	// void() rknight_die8 =[ $death8, rknight_die9 ] {ai_forward(10);};
 	QCPP_STATE(49.0f, G->rknight_die9);
-	qc::ai_forward (10.0f);
+	qc::ai_forward (game::self (), 10.0f);
 }
 
 // vr_mg3_rknight.qc:295
@@ -1166,7 +1166,7 @@ void rknight_die9 ()
 	const FnFrame frame (fnum::rknight_die9);
 	// void() rknight_die9 =[ $death9, rknight_die10 ] {ai_forward(11);};
 	QCPP_STATE(50.0f, G->rknight_die10);
-	qc::ai_forward (11.0f);
+	qc::ai_forward (game::self (), 11.0f);
 }
 
 // vr_mg3_rknight.qc:296

@@ -2155,7 +2155,7 @@ void HIP_LightningThink ()
 			if (t0 && QF(t1))
 			{
 				// if((visible(head)) && (head!=self.owner.owner) && (head.health>0))
-				t0 = qc::visible(Ent (head));
+				t0 = qc::visible(game::self (), Ent (head));
 				t1 = QI(t0 != 0.0f);
 				if (t1)
 				{
@@ -2824,7 +2824,7 @@ void W_FireAxe (float xHand)
 				if (zombie_dist <= 64.0f)
 				{
 					// if(infront(zombie))
-					t0 = qc::infront(Ent (zombie)) != 0.0f;
+					t0 = qc::infront(game::self (), Ent (zombie)) != 0.0f;
 					if (QI(t0))
 					{
 						// zombie.wad = "";

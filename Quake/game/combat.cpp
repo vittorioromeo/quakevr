@@ -3989,7 +3989,7 @@ void VR_Provoke (Ent m, Ent by)
 		// self.enemy = by;
 		game::self ().set (&qfields::enemy, by);
 		// FoundTarget();
-		qc::FoundTarget();
+		qc::FoundTarget(game::self ());
 		// self = was;
 	}
 	// VR_Stealth_Cry(m, by); // QVR: hurt by a player unawares: its cry heard round walls (vr_stealth.qc)

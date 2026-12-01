@@ -690,7 +690,7 @@ void MG3_Infected_DropWeapon ()
 		// if(self.vr_ag_kind < 2 || self.vr_wp_had) { VR_AG_SoldierDrop(); } // (the gun holders: VR_AM_GUN_KINDS)
 		if ((self->vr_ag_kind < 2.0f) || self->vr_wp_had)
 		{
-			qc::VR_AG_SoldierDrop();
+			qc::VR_AG_SoldierDrop(self);
 		}
 		// VR_AgArmor_Shed(self, self.health);
 		qc::VR_AgArmor_Shed(G->self, self->health);
@@ -1355,28 +1355,28 @@ void MG3_HKnight_RiseStep ()
 			// if(d == 9) { ai_forward(-11); }
 			if (d == 9.0f)
 			{
-				qc::ai_forward(-11.0f);
+				qc::ai_forward(game::self (), -11.0f);
 				// return;
 				return;
 			}
 			// else if(d == 8) { ai_forward(-10); }
 			if (d == 8.0f)
 			{
-				qc::ai_forward(-10.0f);
+				qc::ai_forward(game::self (), -10.0f);
 				// return;
 				return;
 			}
 			// else if(d == 3) { ai_forward(-7); }
 			if (d == 3.0f)
 			{
-				qc::ai_forward(-7.0f);
+				qc::ai_forward(game::self (), -7.0f);
 				// return;
 				return;
 			}
 			// else if(d == 2) { ai_forward(-8); }
 			if (d == 2.0f)
 			{
-				qc::ai_forward(-8.0f);
+				qc::ai_forward(game::self (), -8.0f);
 			}
 			// return;
 		}
@@ -1396,7 +1396,7 @@ void MG3_HKnight_RiseStep ()
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->IT_LASER_CANNON_)))
 	{
 		// ai_forward(-10);
-		qc::ai_forward(-10.0f);
+		qc::ai_forward(game::self (), -10.0f);
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & (MG3_CORPSE_A | MG3_CORPSE_B));
 	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)8454144.0f);

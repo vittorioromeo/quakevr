@@ -581,13 +581,13 @@ void armagon_walkthink ()
 		return;
 	}
 	// if(visible(client))
-	t0 = QI(qc::visible(Ent (client)) != 0.0f);
+	t0 = QI(qc::visible(self, Ent (client)) != 0.0f);
 	if (t0)
 	{
 		// self.enemy = client;
 		self.set (&qfields::enemy, Ent (client));
 		// FoundTarget();
-		qc::FoundTarget();
+		qc::FoundTarget(self);
 	}
 	// };
 }
@@ -2817,7 +2817,7 @@ void armagon_repulse_attack ()
 			if (t0 && t1)
 			{
 				// if(visible(head) && (head.health > 0))
-				t0 = qc::visible(Ent (head));
+				t0 = qc::visible(game::self (), Ent (head));
 				t1 = t0 != 0.0f;
 				if (QI(t1))
 				{

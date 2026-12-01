@@ -814,7 +814,7 @@ void hknight_die1 ()
 	const FnFrame frame (fnum::hknight_die1);
 	// void()    hknight_die1    =[    $death1,    hknight_die2    ] {ai_forward(10);};
 	QCPP_STATE(42.0f, G->hknight_die2);
-	qc::ai_forward (10.0f);
+	qc::ai_forward (game::self (), 10.0f);
 }
 
 // orig_mon_hknight.qc:191
@@ -824,7 +824,7 @@ void hknight_die2 ()
 	const FnFrame frame (fnum::hknight_die2);
 	// void()    hknight_die2    =[    $death2,    hknight_die3    ] {ai_forward(8);};
 	QCPP_STATE(43.0f, G->hknight_die3);
-	qc::ai_forward (8.0f);
+	qc::ai_forward (game::self (), 8.0f);
 }
 
 // orig_mon_hknight.qc:192
@@ -837,7 +837,7 @@ void hknight_die3 ()
 	QCPP_STATE(44.0f, G->hknight_die4);
 	// {self.solid = SOLID_NOT; ai_forward(7);};
 	self.set (&qfields::solid, 0.0f);
-	qc::ai_forward(7.0f);
+	qc::ai_forward(self, 7.0f);
 }
 
 // orig_mon_hknight.qc:194
@@ -883,7 +883,7 @@ void hknight_die8 ()
 	const FnFrame frame (fnum::hknight_die8);
 	// void()    hknight_die8    =[    $death8,    hknight_die9    ] {ai_forward(10);};
 	QCPP_STATE(49.0f, G->hknight_die9);
-	qc::ai_forward (10.0f);
+	qc::ai_forward (game::self (), 10.0f);
 }
 
 // orig_mon_hknight.qc:199
@@ -893,7 +893,7 @@ void hknight_die9 ()
 	const FnFrame frame (fnum::hknight_die9);
 	// void()    hknight_die9    =[    $death9,    hknight_die10    ] {ai_forward(11);};
 	QCPP_STATE(50.0f, G->hknight_die10);
-	qc::ai_forward (11.0f);
+	qc::ai_forward (game::self (), 11.0f);
 }
 
 // orig_mon_hknight.qc:200

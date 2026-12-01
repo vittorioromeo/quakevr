@@ -1165,7 +1165,7 @@ void VR_Test_CrateCoverReport ()
 	// self = grunt;
 	G->self = Ent (grunt);
 	// float sees = visible(player);
-	sees = qc::visible(Ent (player));
+	sees = qc::visible(game::self (), Ent (player));
 	// self = player;
 	G->self = Ent (player);
 	// vector head = VRGetHeadPos(player);

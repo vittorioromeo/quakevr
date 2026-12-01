@@ -2164,11 +2164,11 @@ void VR_WPR_Run (Ent p)
 	// self = g;
 	G->self = Ent (g_);
 	// float dropG = VR_AG_SoldierDrop();
-	dropG = qc::VR_AG_SoldierDrop();
+	dropG = qc::VR_AG_SoldierDrop(game::self ());
 	// self = e;
 	G->self = Ent (e);
 	// float dropE = VR_AG_SoldierDrop();
-	dropE = qc::VR_AG_SoldierDrop();
+	dropE = qc::VR_AG_SoldierDrop(game::self ());
 	// self = oldself;
 	G->self = Ent (oldself);
 	// VR_Test_Check(dropG && dropE, sprintf("a melee replacement's loot its own: grunt's %g, enforcer's %g", dropG, dropE));

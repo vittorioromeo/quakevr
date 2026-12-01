@@ -825,7 +825,7 @@ void scourge_turn1 ()
 	QCPP_STATE(12.0f, G->scourge_turn2);
 	self.set (&qfields::spawnsilent, 1.0f);
 	qc::scourge_think();
-	qc::ai_turn_in_place();
+	qc::ai_turn_in_place(self);
 }
 
 // hip_mon_scrge.qc:220
@@ -835,7 +835,7 @@ void scourge_turn2 ()
 	const FnFrame frame (fnum::scourge_turn2);
 	// void()   scourge_turn2  =[ $walk2.asc, scourge_turn3  ] {ai_turn_in_place();};
 	QCPP_STATE(13.0f, G->scourge_turn3);
-	qc::ai_turn_in_place ();
+	qc::ai_turn_in_place (game::self ());
 }
 
 // hip_mon_scrge.qc:221
@@ -845,7 +845,7 @@ void scourge_turn3 ()
 	const FnFrame frame (fnum::scourge_turn3);
 	// void()   scourge_turn3  =[ $walk3.asc, scourge_turn4  ] {ai_turn_in_place();};
 	QCPP_STATE(14.0f, G->scourge_turn4);
-	qc::ai_turn_in_place ();
+	qc::ai_turn_in_place (game::self ());
 }
 
 // hip_mon_scrge.qc:222
@@ -855,7 +855,7 @@ void scourge_turn4 ()
 	const FnFrame frame (fnum::scourge_turn4);
 	// void()   scourge_turn4  =[ $walk4.asc, scourge_turn5  ] {ai_turn_in_place();};
 	QCPP_STATE(15.0f, G->scourge_turn5);
-	qc::ai_turn_in_place ();
+	qc::ai_turn_in_place (game::self ());
 }
 
 // hip_mon_scrge.qc:223
@@ -865,7 +865,7 @@ void scourge_turn5 ()
 	const FnFrame frame (fnum::scourge_turn5);
 	// void()   scourge_turn5  =[ $walk5.asc, scourge_turn6  ] {ai_turn_in_place();};
 	QCPP_STATE(16.0f, G->scourge_turn6);
-	qc::ai_turn_in_place ();
+	qc::ai_turn_in_place (game::self ());
 }
 
 // hip_mon_scrge.qc:224
@@ -875,7 +875,7 @@ void scourge_turn6 ()
 	const FnFrame frame (fnum::scourge_turn6);
 	// void()   scourge_turn6  =[ $walk6.asc, scourge_turn1  ] {ai_turn_in_place();};
 	QCPP_STATE(17.0f, G->scourge_turn1);
-	qc::ai_turn_in_place ();
+	qc::ai_turn_in_place (game::self ());
 }
 
 // hip_mon_scrge.qc:226

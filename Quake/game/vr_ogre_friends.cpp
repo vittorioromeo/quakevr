@@ -84,9 +84,9 @@ Ent VR_Ogre_FriendOnLob (float deg)
 			}
 			ternary_77506 = qc::VR_AG_Rotate(vel, glm::vec3(0.0f, 0.0f, 1.0f), ternary_77509);
 		}
-		qc::VR_AG_ArcBurst(self->origin, ternary_77506, G->cVR_OffHand);
+		qc::VR_AG_ArcBurst(self, self->origin, ternary_77506, G->cVR_OffHand);
 		// if(VR_AI_IsFriend(vr_ag_arc_hit))
-		t0 = qc::VR_AI_IsFriend(G->vr_ag_arc_hit) != 0.0f;
+		t0 = qc::VR_AI_IsFriend(self, G->vr_ag_arc_hit) != 0.0f;
 		if (t0)
 		{
 			// return vr_ag_arc_hit;
@@ -140,7 +140,7 @@ Ent VR_Ogre_FriendInWay ()
 	{
 		ternary = 0.0f;
 	}
-	return qc::VR_AG_FriendInLine(v0, qbi::max_(deg, ternary));
+	return qc::VR_AG_FriendInLine(self, v0, qbi::max_(deg, ternary));
 }
 
 // vr_ogre_friends.qc:53
@@ -165,7 +165,7 @@ float VR_Ogre_FriendHold ()
 	// if(!VR_AI_FriendCare(VR_Ogre_FriendInWay(), care, giveup, cvar_hget(cvarh_vr_ogre_friendly_step), max(2, giveup)))
 	t0 = qc::VR_Ogre_FriendInWay().bits ();
 	t1 = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_step);
-	t0 = qc::VR_AI_FriendCare(Ent (QI(t0)), care, giveup, t1, qbi::max_(2.0f, giveup));
+	t0 = qc::VR_AI_FriendCare(self, Ent (QI(t0)), care, giveup, t1, qbi::max_(2.0f, giveup));
 	if (!QI(t0))
 	{
 		// vr_ogre_ff_shots = vr_ogre_ff_shots + 1;

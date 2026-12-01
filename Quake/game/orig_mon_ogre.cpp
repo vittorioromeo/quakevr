@@ -2068,7 +2068,7 @@ void ogre_bdie2 ()
 	const FnFrame frame (fnum::ogre_bdie2);
 	// void()    ogre_bdie2    =[    $bdeath2,    ogre_bdie3    ] {ai_forward(5);};
 	QCPP_STATE(127.0f, G->ogre_bdie3);
-	qc::ai_forward (5.0f);
+	qc::ai_forward (game::self (), 5.0f);
 }
 
 // orig_mon_ogre.qc:518
@@ -2112,7 +2112,7 @@ void ogre_bdie4 ()
 	const FnFrame frame (fnum::ogre_bdie4);
 	// void()    ogre_bdie4    =[    $bdeath4,    ogre_bdie5    ] {ai_forward(1);};
 	QCPP_STATE(129.0f, G->ogre_bdie5);
-	qc::ai_forward (1.0f);
+	qc::ai_forward (game::self (), 1.0f);
 }
 
 // orig_mon_ogre.qc:532
@@ -2122,7 +2122,7 @@ void ogre_bdie5 ()
 	const FnFrame frame (fnum::ogre_bdie5);
 	// void()    ogre_bdie5    =[    $bdeath5,    ogre_bdie6    ] {ai_forward(3);};
 	QCPP_STATE(130.0f, G->ogre_bdie6);
-	qc::ai_forward (3.0f);
+	qc::ai_forward (game::self (), 3.0f);
 }
 
 // orig_mon_ogre.qc:533
@@ -2132,7 +2132,7 @@ void ogre_bdie6 ()
 	const FnFrame frame (fnum::ogre_bdie6);
 	// void()    ogre_bdie6    =[    $bdeath6,    ogre_bdie7    ] {ai_forward(7);};
 	QCPP_STATE(131.0f, G->ogre_bdie7);
-	qc::ai_forward (7.0f);
+	qc::ai_forward (game::self (), 7.0f);
 }
 
 // orig_mon_ogre.qc:534
@@ -2142,7 +2142,7 @@ void ogre_bdie7 ()
 	const FnFrame frame (fnum::ogre_bdie7);
 	// void()    ogre_bdie7    =[    $bdeath7,    ogre_bdie8    ] {ai_forward(25);};
 	QCPP_STATE(132.0f, G->ogre_bdie8);
-	qc::ai_forward (25.0f);
+	qc::ai_forward (game::self (), 25.0f);
 }
 
 // orig_mon_ogre.qc:535

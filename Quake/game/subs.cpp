@@ -547,7 +547,7 @@ void SUB_CheckRefire (game::Fn thinkst)
 		return;
 	}
 	// if(!visible (self.enemy))
-	t0 = qc::visible(self->enemy);
+	t0 = qc::visible(self, self->enemy);
 	if (!QI(t0))
 	{
 		// return;

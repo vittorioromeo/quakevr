@@ -187,7 +187,7 @@ void boss_face ()
 	// entity selectedTarget = self.vr_ai_target;
 	selectedTarget = self->vr_ai_target.ofs ();
 	// if(!visible(self.enemy) && selectedGate > 0 && selectedTarget == self.enemy)
-	t0 = QI(!qc::visible(self->enemy));
+	t0 = QI(!qc::visible(self, self->enemy));
 	t1 = selectedGate > 0.0f;
 	t0 = QI(QF(t0) && t1);
 	if (t0)

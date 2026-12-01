@@ -1527,7 +1527,7 @@ void zombie_paina2 ()
 	const FnFrame frame (fnum::zombie_paina2);
 	// void() zombie_paina2    =[    $paina2,    zombie_paina3    ] {ai_painforward(3);};
 	QCPP_STATE(92.0f, G->zombie_paina3);
-	qc::ai_painforward (3.0f);
+	qc::ai_painforward (game::self (), 3.0f);
 }
 
 // orig_mon_zombie.qc:324
@@ -1537,7 +1537,7 @@ void zombie_paina3 ()
 	const FnFrame frame (fnum::zombie_paina3);
 	// void() zombie_paina3    =[    $paina3,    zombie_paina4    ] {ai_painforward(1);};
 	QCPP_STATE(93.0f, G->zombie_paina4);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // orig_mon_zombie.qc:325
@@ -1862,7 +1862,7 @@ void zombie_painb25 ()
 	const FnFrame frame (fnum::zombie_painb25);
 	// void() zombie_painb25    =[    $painb25,    zombie_painb26    ] {ai_painforward(1);};
 	QCPP_STATE(127.0f, G->zombie_painb26);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // orig_mon_zombie.qc:369
@@ -1992,7 +1992,7 @@ void zombie_painc11 ()
 	const FnFrame frame (fnum::zombie_painc11);
 	// void() zombie_painc11    =[    $painc11,    zombie_painc12    ] {ai_painforward(1);};
 	QCPP_STATE(141.0f, G->zombie_painc12);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // orig_mon_zombie.qc:384
@@ -2002,7 +2002,7 @@ void zombie_painc12 ()
 	const FnFrame frame (fnum::zombie_painc12);
 	// void() zombie_painc12    =[    $painc12,    zombie_painc13    ] {ai_painforward(1);};
 	QCPP_STATE(142.0f, G->zombie_painc13);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // orig_mon_zombie.qc:385
@@ -2483,7 +2483,7 @@ void zombie_paine25 ()
 	const FnFrame frame (fnum::zombie_paine25);
 	// void() zombie_paine25    =[    $paine25,    zombie_paine26    ] {ai_painforward(5);};
 	QCPP_STATE(186.0f, G->zombie_paine26);
-	qc::ai_painforward (5.0f);
+	qc::ai_painforward (game::self (), 5.0f);
 }
 
 // orig_mon_zombie.qc:476
@@ -2493,7 +2493,7 @@ void zombie_paine26 ()
 	const FnFrame frame (fnum::zombie_paine26);
 	// void() zombie_paine26    =[    $paine26,    zombie_paine27    ] {ai_painforward(3);};
 	QCPP_STATE(187.0f, G->zombie_paine27);
-	qc::ai_painforward (3.0f);
+	qc::ai_painforward (game::self (), 3.0f);
 }
 
 // orig_mon_zombie.qc:477
@@ -2503,7 +2503,7 @@ void zombie_paine27 ()
 	const FnFrame frame (fnum::zombie_paine27);
 	// void() zombie_paine27    =[    $paine27,    zombie_paine28    ] {ai_painforward(1);};
 	QCPP_STATE(188.0f, G->zombie_paine28);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // orig_mon_zombie.qc:478

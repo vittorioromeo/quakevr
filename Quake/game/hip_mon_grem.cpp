@@ -914,7 +914,7 @@ float GremlinFindTarget ()
 				// result = fabs(head.origin_z - self.origin_z);
 				result = qbi::fabs(E(head)->origin.z - self->origin.z);
 				// if((visible(head)) && (result<80) && (head.gorging == FALSE) && (visible_distance<dist))
-				t0 = qc::visible(Ent (head));
+				t0 = qc::visible(self, Ent (head));
 				t1 = result < 80.0f;
 				t0 = (t0 && t1) && E(head)->gorging == G->cVR_OffHand;
 				t1 = G->visible_distance < dist;
@@ -947,7 +947,7 @@ float GremlinFindTarget ()
 		// self.search_time = time + 4.0;
 		self.set (&qfields::search_time, G->time + 4.0f);
 		// FoundTarget();
-		qc::FoundTarget();
+		qc::FoundTarget(self);
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -962,7 +962,7 @@ float GremlinFindTarget ()
 			// self.enemy = head;
 			self.set (&qfields::enemy, Ent (head));
 			// FoundTarget();
-			qc::FoundTarget();
+			qc::FoundTarget(self);
 			// self.attack_finished = time;
 			self.set (&qfields::attack_finished, G->time);
 			// self.search_time = time + 2.0;
@@ -1065,7 +1065,7 @@ void gremlin_run (float dist)
 			return;
 		}
 		// if(!visible(self.enemy))
-		t1 = qc::visible(Ent (QI(E(G->self)->enemy.bits ())));
+		t1 = qc::visible(game::self (), Ent (QI(E(G->self)->enemy.bits ())));
 		if (!QI(t1))
 		{
 			// self.gorging = FALSE;
@@ -2735,7 +2735,7 @@ void gremlin_look9 ()
 		// self.enemy = self.oldenemy;
 		game::self ().set (&qfields::enemy, E(G->self)->oldenemy);
 		// HuntTarget();
-		qc::HuntTarget();
+		qc::HuntTarget(game::self ());
 		// };
 		return;
 	}
@@ -2940,7 +2940,7 @@ void gremlin_glook20 ()
 		// self.enemy = self.oldenemy;
 		game::self ().set (&qfields::enemy, E(G->self)->oldenemy);
 		// HuntTarget();
-		qc::HuntTarget();
+		qc::HuntTarget(game::self ());
 		// };
 		return;
 	}
@@ -2964,7 +2964,7 @@ void gremlin_pain1 ()
 	const FnFrame frame (fnum::gremlin_pain1);
 	// void()   gremlin_pain1   =[ $pain1.asc,     gremlin_pain2   ] {ai_back(4);};
 	QCPP_STATE(100.0f, G->gremlin_pain2);
-	qc::ai_back (4.0f);
+	qc::ai_back (game::self (), 4.0f);
 }
 
 // hip_mon_grem.qc:855
@@ -2974,7 +2974,7 @@ void gremlin_pain2 ()
 	const FnFrame frame (fnum::gremlin_pain2);
 	// void()   gremlin_pain2   =[ $pain2.asc,     gremlin_pain3   ] {ai_back(4);};
 	QCPP_STATE(101.0f, G->gremlin_pain3);
-	qc::ai_back (4.0f);
+	qc::ai_back (game::self (), 4.0f);
 }
 
 // hip_mon_grem.qc:856
@@ -2984,7 +2984,7 @@ void gremlin_pain3 ()
 	const FnFrame frame (fnum::gremlin_pain3);
 	// void()   gremlin_pain3   =[ $pain3.asc,     gremlin_pain4   ] {ai_back(2);};
 	QCPP_STATE(102.0f, G->gremlin_pain4);
-	qc::ai_back (2.0f);
+	qc::ai_back (game::self (), 2.0f);
 }
 
 // hip_mon_grem.qc:857
@@ -3003,7 +3003,7 @@ void gremlin_gunpain1 ()
 	const FnFrame frame (fnum::gremlin_gunpain1);
 	// void()   gremlin_gunpain1   =[ $gpain1.asc,     gremlin_gunpain2   ] {ai_back(4);};
 	QCPP_STATE(161.0f, G->gremlin_gunpain2);
-	qc::ai_back (4.0f);
+	qc::ai_back (game::self (), 4.0f);
 }
 
 // hip_mon_grem.qc:860
@@ -3013,7 +3013,7 @@ void gremlin_gunpain2 ()
 	const FnFrame frame (fnum::gremlin_gunpain2);
 	// void()   gremlin_gunpain2   =[ $gpain2.asc,     gremlin_gunpain3   ] {ai_back(2);};
 	QCPP_STATE(162.0f, G->gremlin_gunpain3);
-	qc::ai_back (2.0f);
+	qc::ai_back (game::self (), 2.0f);
 }
 
 // hip_mon_grem.qc:861
@@ -3042,7 +3042,7 @@ void gremlin_pain (Ent attacker, float)
 		// self.enemy = attacker;
 		self.set (&qfields::enemy, attacker);
 		// FoundTarget();
-		qc::FoundTarget();
+		qc::FoundTarget(self);
 	}
 	// if(self.touch == Gremlin_JumpTouch)
 	if (self->touch == G->Gremlin_JumpTouch)
@@ -3186,7 +3186,7 @@ void gremlin_die2 ()
 	const FnFrame frame (fnum::gremlin_die2);
 	// void()   gremlin_die2    =[ $death2.asc,    gremlin_die3 ] {ai_forward(2);};
 	QCPP_STATE(105.0f, G->gremlin_die3);
-	qc::ai_forward (2.0f);
+	qc::ai_forward (game::self (), 2.0f);
 }
 
 // hip_mon_grem.qc:916
@@ -3196,7 +3196,7 @@ void gremlin_die3 ()
 	const FnFrame frame (fnum::gremlin_die3);
 	// void()   gremlin_die3    =[ $death3.asc,    gremlin_die4 ] {ai_forward(1);};
 	QCPP_STATE(106.0f, G->gremlin_die4);
-	qc::ai_forward (1.0f);
+	qc::ai_forward (game::self (), 1.0f);
 }
 
 // hip_mon_grem.qc:917
@@ -3206,7 +3206,7 @@ void gremlin_die4 ()
 	const FnFrame frame (fnum::gremlin_die4);
 	// void()   gremlin_die4    =[ $death4.asc,    gremlin_die5 ] {ai_forward(2);};
 	QCPP_STATE(107.0f, G->gremlin_die5);
-	qc::ai_forward (2.0f);
+	qc::ai_forward (game::self (), 2.0f);
 }
 
 // hip_mon_grem.qc:918
@@ -3216,7 +3216,7 @@ void gremlin_die5 ()
 	const FnFrame frame (fnum::gremlin_die5);
 	// void()   gremlin_die5    =[ $death5.asc,    gremlin_die6 ] {ai_forward(1);};
 	QCPP_STATE(108.0f, G->gremlin_die6);
-	qc::ai_forward (1.0f);
+	qc::ai_forward (game::self (), 1.0f);
 }
 
 // hip_mon_grem.qc:919
@@ -3238,7 +3238,7 @@ void gremlin_die7 ()
 	const FnFrame frame (fnum::gremlin_die7);
 	// void()   gremlin_die7    =[ $death7.asc,    gremlin_die8 ] {ai_forward(2);};
 	QCPP_STATE(110.0f, G->gremlin_die8);
-	qc::ai_forward (2.0f);
+	qc::ai_forward (game::self (), 2.0f);
 }
 
 // hip_mon_grem.qc:922
@@ -3248,7 +3248,7 @@ void gremlin_die8 ()
 	const FnFrame frame (fnum::gremlin_die8);
 	// void()   gremlin_die8    =[ $death8.asc,    gremlin_die9 ] {ai_forward(1);};
 	QCPP_STATE(111.0f, G->gremlin_die9);
-	qc::ai_forward (1.0f);
+	qc::ai_forward (game::self (), 1.0f);
 }
 
 // hip_mon_grem.qc:923
@@ -3258,7 +3258,7 @@ void gremlin_die9 ()
 	const FnFrame frame (fnum::gremlin_die9);
 	// void()   gremlin_die9    =[ $death9.asc,    gremlin_die10 ] {ai_forward(2);};
 	QCPP_STATE(112.0f, G->gremlin_die10);
-	qc::ai_forward (2.0f);
+	qc::ai_forward (game::self (), 2.0f);
 }
 
 // hip_mon_grem.qc:924
@@ -3268,7 +3268,7 @@ void gremlin_die10 ()
 	const FnFrame frame (fnum::gremlin_die10);
 	// void()   gremlin_die10    =[ $death10.asc,    gremlin_die11 ] {ai_forward(1);};
 	QCPP_STATE(113.0f, G->gremlin_die11);
-	qc::ai_forward (1.0f);
+	qc::ai_forward (game::self (), 1.0f);
 }
 
 // hip_mon_grem.qc:925
@@ -3278,7 +3278,7 @@ void gremlin_die11 ()
 	const FnFrame frame (fnum::gremlin_die11);
 	// void()   gremlin_die11    =[ $death11.asc,    gremlin_die12 ] {ai_forward(2);};
 	QCPP_STATE(114.0f, G->gremlin_die12);
-	qc::ai_forward (2.0f);
+	qc::ai_forward (game::self (), 2.0f);
 }
 
 // hip_mon_grem.qc:926
@@ -3697,7 +3697,7 @@ Ent GremlinFindVictim ()
 		if (t0 && QF(t1))
 		{
 			// if(visible(head) && (head.health > 0) && (head != self))
-			t0 = qc::visible(Ent (head));
+			t0 = qc::visible(self, Ent (head));
 			t1 = QI(t0 != 0.0f);
 			if (t1)
 			{

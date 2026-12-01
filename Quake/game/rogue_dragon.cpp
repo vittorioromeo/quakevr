@@ -242,7 +242,7 @@ void dragon_check_attack ()
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// if(!visible(self.enemy)) { return; }
-	t0 = qc::visible(self->enemy);
+	t0 = qc::visible(self, self->enemy);
 	if (!QI(t0))
 	{
 		return;

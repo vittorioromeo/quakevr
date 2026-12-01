@@ -173,7 +173,7 @@ Ent VR_EnemyShove_Target (Ent m)
 		if (t0)
 		{
 			// visible(p))
-			F(OFS_RETURN) = qc::visible(Ent (p));
+			F(OFS_RETURN) = qc::visible(game::self (), Ent (p));
 		}
 		if (t0 && F(OFS_RETURN))
 		{
@@ -364,7 +364,7 @@ float VR_EnemyShove_Check ()
 			// self.enemy = p;
 			game::self ().set (&qfields::enemy, Ent (p));
 			// FoundTarget(); // (idle, you behind it: it notices you, as Quake's FindTarget would up close)
-			qc::FoundTarget();
+			qc::FoundTarget(game::self ());
 			// return TRUE;
 			return G->TRUE_;
 		}
@@ -390,7 +390,7 @@ float VR_EnemyShove_Check ()
 		// self.enemy = p;
 		game::self ().set (&qfields::enemy, Ent (p));
 		// FoundTarget();
-		qc::FoundTarget();
+		qc::FoundTarget(game::self ());
 		// if(self.enemy != p)
 		if (E(G->self)->enemy.ofs () != p)
 		{

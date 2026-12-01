@@ -1030,7 +1030,7 @@ float VR_AGG_Frame (Ent g_)
 			// VR_AGPar_Able(g, pl) && visible(pl))
 			F(OFS_RETURN) = qc::VR_AGPar_Able(g_, Ent (pl));
 		}
-		if ((t0 && F(OFS_RETURN)) && qc::visible(Ent (pl)))
+		if ((t0 && F(OFS_RETURN)) && qc::visible(game::self (), Ent (pl)))
 		{
 			// VR_AGG_Roll(g, pl, -1, VR_AGG_KIND_PRE);
 			qc::VR_AGG_Roll(g_, Ent (pl), -1.0f, G->TRUE_);

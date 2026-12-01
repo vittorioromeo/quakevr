@@ -94,7 +94,7 @@ void army_painc10 ();
 void army_painc11 ();
 void army_painc12 ();
 void army_painc13 ();
-void army_pain (game::Ent, float);
+void army_pain (game::Ent, game::Ent, float);
 void army_burst_round ();
 void army_burst ();
 void army_fire ();

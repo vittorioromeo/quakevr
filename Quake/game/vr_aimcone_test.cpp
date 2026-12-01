@@ -163,7 +163,7 @@ void VR_AimConeTest_Start (Ent p, float request)
 			// self.enemy = p;
 			game::self ().set (&qfields::enemy, p);
 			// FoundTarget();
-			qc::FoundTarget();
+			qc::FoundTarget(game::self ());
 		}
 		// self.angles_y = anglemod(vectoyaw(-1 * d)); // (as set: waking may turn it)
 		bi::anglemod (bi::vectoyaw (-1.0f * d));

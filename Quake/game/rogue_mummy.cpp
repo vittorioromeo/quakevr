@@ -1330,7 +1330,7 @@ void mummy_paina2 ()
 	const FnFrame frame (fnum::mummy_paina2);
 	// void() mummy_paina2    =[  $paina2,    mummy_paina3   ] {ai_painforward(3);};
 	QCPP_STATE(92.0f, G->mummy_paina3);
-	qc::ai_painforward (3.0f);
+	qc::ai_painforward (game::self (), 3.0f);
 }
 
 // rogue_mummy.qc:270
@@ -1340,7 +1340,7 @@ void mummy_paina3 ()
 	const FnFrame frame (fnum::mummy_paina3);
 	// void() mummy_paina3    =[  $paina3,    mummy_paina4   ] {ai_painforward(1);};
 	QCPP_STATE(93.0f, G->mummy_paina4);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:271
@@ -1658,7 +1658,7 @@ void mummy_painb25 ()
 	const FnFrame frame (fnum::mummy_painb25);
 	// void() mummy_painb25   =[  $painb25,   mummy_painb26  ] {ai_painforward(1);};
 	QCPP_STATE(127.0f, G->mummy_painb26);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:308
@@ -1789,7 +1789,7 @@ void mummy_painc11 ()
 	const FnFrame frame (fnum::mummy_painc11);
 	// void() mummy_painc11   =[  $painc11,   mummy_painc12  ] {ai_painforward(1);};
 	QCPP_STATE(141.0f, G->mummy_painc12);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:324
@@ -1799,7 +1799,7 @@ void mummy_painc12 ()
 	const FnFrame frame (fnum::mummy_painc12);
 	// void() mummy_painc12   =[  $painc12,   mummy_painc13  ] {ai_painforward(1);};
 	QCPP_STATE(142.0f, G->mummy_painc13);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:325
@@ -2237,7 +2237,7 @@ void mummy_paine25 ()
 	const FnFrame frame (fnum::mummy_paine25);
 	// void() mummy_paine25   =[  $paine25,   mummy_paine26  ] {ai_painforward(5);};
 	QCPP_STATE(186.0f, G->mummy_paine26);
-	qc::ai_painforward (5.0f);
+	qc::ai_painforward (game::self (), 5.0f);
 }
 
 // rogue_mummy.qc:390
@@ -2247,7 +2247,7 @@ void mummy_paine26 ()
 	const FnFrame frame (fnum::mummy_paine26);
 	// void() mummy_paine26   =[  $paine26,   mummy_paine27  ] {ai_painforward(3);};
 	QCPP_STATE(187.0f, G->mummy_paine27);
-	qc::ai_painforward (3.0f);
+	qc::ai_painforward (game::self (), 3.0f);
 }
 
 // rogue_mummy.qc:391
@@ -2257,7 +2257,7 @@ void mummy_paine27 ()
 	const FnFrame frame (fnum::mummy_paine27);
 	// void() mummy_paine27   =[  $paine27,   mummy_paine28  ] {ai_painforward(1);};
 	QCPP_STATE(188.0f, G->mummy_paine28);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:392

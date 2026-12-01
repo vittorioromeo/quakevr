@@ -463,7 +463,7 @@ void VR_Stealth_Found ()
 		return;
 	}
 	// FoundTarget();
-	qc::FoundTarget();
+	qc::FoundTarget(game::self ());
 	// };
 }
 
@@ -1534,7 +1534,7 @@ void VR_Stealth_Share (Ent ev)
 						{
 							ternary_77519 = m;
 						}
-						F(OFS_RETURN) = qc::infront(Ent (ternary_77519));
+						F(OFS_RETURN) = qc::infront(game::self (), Ent (ternary_77519));
 					}
 					sees = t0 && F(OFS_RETURN);
 					// self = os;
@@ -1997,7 +1997,7 @@ float VR_Stealth_SeeNow (Ent client)
 	float d, far_, nearShare, ternary, dot, facing, ternary_77509, ternary_77510, light, ternary_77512, rate, ternary_77514, ternary_77515, dt, t0;
 	glm::vec3 eye, v0;
 	// if(!visible(client))
-	t0 = qc::visible(client);
+	t0 = qc::visible(self, client);
 	if (!QI(t0))
 	{
 		// return FALSE;
@@ -2338,7 +2338,7 @@ void ambushHears (int e, glm::vec3 org, float range, int src, float kind, float 
 	const game::Ent was = G->self;
 	G->self = m;
 	const bool seen = d <= quakeNear && !((int)s->flags & flNotarget) && !((int)s->items & itInvisibility) &&
-					  qc::visible (Ent (src)) != 0.0f;
+					  qc::visible (game::self (), Ent (src)) != 0.0f;
 	G->self = was;
 	if (seen)
 		qc::VR_Stealth_Spot (Ent (e), Ent (src));
@@ -2862,7 +2862,7 @@ float VR_Stealth_StandNow ()
 			// VR_Stealth_Turn();
 			qc::VR_Stealth_Turn();
 			// if(FacingIdeal())
-			t0 = qc::FacingIdeal() != 0.0f;
+			t0 = qc::FacingIdeal(self) != 0.0f;
 			if (QI(t0))
 			{
 				// self.stl_settle = 0;
@@ -2889,7 +2889,7 @@ float VR_Stealth_StandNow ()
 		// VR_Stealth_Turn();
 		qc::VR_Stealth_Turn();
 		// if(FacingIdeal() || time - self.stl_phase_time > 2.5)
-		t0 = qc::FacingIdeal();
+		t0 = qc::FacingIdeal(self);
 		t2 = QI(t0 != 0.0f);
 		if (!t2)
 		{
@@ -4616,7 +4616,7 @@ void VR_Stealth_NoiseGates (glm::vec3 org, float range, Ent src, float kind, flo
 										t0 = t0 && t1;
 										if (QI(t0))
 										{
-											F(OFS_RETURN) = qc::visible(src);
+											F(OFS_RETURN) = qc::visible(game::self (), src);
 										}
 										spotted = t0 && F(OFS_RETURN);
 										// self = os;
@@ -4841,7 +4841,7 @@ void VR_Stealth_NoiseThinkNow ()
 							t0 = QI(QF(t0) && t1);
 							if (t0)
 							{
-								F(OFS_RETURN) = qc::visible(Ent (src));
+								F(OFS_RETURN) = qc::visible(game::self (), Ent (src));
 							}
 							spotted = QF(t0) && F(OFS_RETURN);
 							// self = ev;

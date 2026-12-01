@@ -154,7 +154,7 @@ void VR_MonstersTest_Run (float xRequest)
 						// self.enemy = p;
 						game::self ().set (&qfields::enemy, game::Ent (p));
 						// FoundTarget();
-						qc::FoundTarget();
+						qc::FoundTarget(game::self ());
 						// acted++;
 						acted = acted + 1.0f;
 						// else if(p && xRequest == 3 && e.takedamage)

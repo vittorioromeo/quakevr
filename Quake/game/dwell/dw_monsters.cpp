@@ -227,7 +227,7 @@ void dw_kami_runev ()
 	t0 = QI(G->time >= E(G->self)->rad_time);
 	if (t0)
 	{
-		t1 = QI(!qc::visible(Ent (QI(E(G->self)->enemy.bits ()))));
+		t1 = QI(!qc::visible(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 	}
 	if (QF(t0) && QF(t1))
 	{

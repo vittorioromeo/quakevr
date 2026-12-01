@@ -791,7 +791,7 @@ void VR_QF_Think ()
 			// self.enemy = vr_qf_player;
 			game::self ().set (&qfields::enemy, G->vr_qf_player);
 			// FoundTarget();
-			qc::FoundTarget();
+			qc::FoundTarget(game::self ());
 			// self = os;
 		}
 		// self.nextthink = time + 0.1;

@@ -221,7 +221,7 @@ void VR_RST_TauntEvent (Str seq, Str ev, float frame)
 		G->vr_rst_tend = dt;
 	}
 	// VR_AG_SeqEvent(seq, ev, frame);
-	qc::VR_AG_SeqEvent(seq, ev, frame);
+	qc::VR_AG_SeqEvent(game::self (), seq, ev, frame);
 	// };
 	QCPP_LEAVE(); return;
 }

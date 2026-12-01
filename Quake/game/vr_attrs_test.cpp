@@ -181,27 +181,27 @@ float VR_ATT_Knob (Ent g_, float which)
 	// if(which == 0) { v = VR_AGAI_FireRate(); }
 	if (which == 0.0f)
 	{
-		v = qc::VR_AGAI_FireRate();
+		v = qc::VR_AGAI_FireRate(game::self ());
 	}
 	// if(which == 1) { v = VR_AGAI_Reaction(); }
 	if (which == 1.0f)
 	{
-		v = qc::VR_AGAI_Reaction();
+		v = qc::VR_AGAI_Reaction(game::self ());
 	}
 	// if(which == 2) { v = VR_AGAI_Accuracy(); }
 	if (which == 2.0f)
 	{
-		v = qc::VR_AGAI_Accuracy();
+		v = qc::VR_AGAI_Accuracy(game::self ());
 	}
 	// if(which == 3) { v = VR_AGAI_Aggression(); }
 	if (which == 3.0f)
 	{
-		v = qc::VR_AGAI_Aggression();
+		v = qc::VR_AGAI_Aggression(game::self ());
 	}
 	// if(which == 4) { v = VR_AG_Speed(); }
 	if (which == 4.0f)
 	{
-		v = qc::VR_AG_Speed();
+		v = qc::VR_AG_Speed(game::self ());
 	}
 	// self = oldself;
 	// return v;

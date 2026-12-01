@@ -748,7 +748,7 @@ void knight_painb1 ()
 	const FnFrame frame (fnum::knight_painb1);
 	// void()    knight_painb1    =[    $painb1,    knight_painb2    ] {ai_painforward(0);};
 	QCPP_STATE(31.0f, G->knight_painb2);
-	qc::ai_painforward (0.0f);
+	qc::ai_painforward (game::self (), 0.0f);
 }
 
 // orig_mon_knight.qc:144
@@ -758,7 +758,7 @@ void knight_painb2 ()
 	const FnFrame frame (fnum::knight_painb2);
 	// void()    knight_painb2    =[    $painb2,    knight_painb3    ] {ai_painforward(3);};
 	QCPP_STATE(32.0f, G->knight_painb3);
-	qc::ai_painforward (3.0f);
+	qc::ai_painforward (game::self (), 3.0f);
 }
 
 // orig_mon_knight.qc:145
@@ -786,7 +786,7 @@ void knight_painb5 ()
 	const FnFrame frame (fnum::knight_painb5);
 	// void()    knight_painb5    =[    $painb5,    knight_painb6    ] {ai_painforward(2);};
 	QCPP_STATE(35.0f, G->knight_painb6);
-	qc::ai_painforward (2.0f);
+	qc::ai_painforward (game::self (), 2.0f);
 }
 
 // orig_mon_knight.qc:148
@@ -796,7 +796,7 @@ void knight_painb6 ()
 	const FnFrame frame (fnum::knight_painb6);
 	// void()    knight_painb6    =[    $painb6,    knight_painb7    ] {ai_painforward(4);};
 	QCPP_STATE(36.0f, G->knight_painb7);
-	qc::ai_painforward (4.0f);
+	qc::ai_painforward (game::self (), 4.0f);
 }
 
 // orig_mon_knight.qc:149
@@ -806,7 +806,7 @@ void knight_painb7 ()
 	const FnFrame frame (fnum::knight_painb7);
 	// void()    knight_painb7    =[    $painb7,    knight_painb8    ] {ai_painforward(2);};
 	QCPP_STATE(37.0f, G->knight_painb8);
-	qc::ai_painforward (2.0f);
+	qc::ai_painforward (game::self (), 2.0f);
 }
 
 // orig_mon_knight.qc:150
@@ -816,7 +816,7 @@ void knight_painb8 ()
 	const FnFrame frame (fnum::knight_painb8);
 	// void()    knight_painb8    =[    $painb8,    knight_painb9    ] {ai_painforward(5);};
 	QCPP_STATE(38.0f, G->knight_painb9);
-	qc::ai_painforward (5.0f);
+	qc::ai_painforward (game::self (), 5.0f);
 }
 
 // orig_mon_knight.qc:151
@@ -826,7 +826,7 @@ void knight_painb9 ()
 	const FnFrame frame (fnum::knight_painb9);
 	// void()    knight_painb9    =[    $painb9,    knight_painb10    ] {ai_painforward(5);};
 	QCPP_STATE(39.0f, G->knight_painb10);
-	qc::ai_painforward (5.0f);
+	qc::ai_painforward (game::self (), 5.0f);
 }
 
 // orig_mon_knight.qc:152
@@ -836,7 +836,7 @@ void knight_painb10 ()
 	const FnFrame frame (fnum::knight_painb10);
 	// void()    knight_painb10    =[    $painb10,    knight_painb11    ] {ai_painforward(0);};
 	QCPP_STATE(40.0f, G->knight_painb11);
-	qc::ai_painforward (0.0f);
+	qc::ai_painforward (game::self (), 0.0f);
 }
 
 // orig_mon_knight.qc:153

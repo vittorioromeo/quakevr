@@ -1642,7 +1642,7 @@ float VR_AG_TugBegin (Ent g_, Ent pl, float h)
 			// self.enemy = pl;
 			game::self ().set (&qfields::enemy, pl);
 			// FoundTarget();
-			qc::FoundTarget();
+			qc::FoundTarget(game::self ());
 		}
 		// self.vr_ag_act = 0;
 		game::self ().set (&qfields::vr_ag_act, 0.0f);

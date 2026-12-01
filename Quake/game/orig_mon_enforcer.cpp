@@ -1069,7 +1069,7 @@ void enf_paind4 ()
 	const FnFrame frame (fnum::enf_paind4);
 	// void()    enf_paind4    =[    $paind4,    enf_paind5    ] {ai_painforward(2);};
 	QCPP_STATE(86.0f, G->enf_paind5);
-	qc::ai_painforward (2.0f);
+	qc::ai_painforward (game::self (), 2.0f);
 }
 
 // orig_mon_enforcer.qc:239
@@ -1079,7 +1079,7 @@ void enf_paind5 ()
 	const FnFrame frame (fnum::enf_paind5);
 	// void()    enf_paind5    =[    $paind5,    enf_paind6    ] {ai_painforward(1);};
 	QCPP_STATE(87.0f, G->enf_paind6);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // orig_mon_enforcer.qc:240
@@ -1134,7 +1134,7 @@ void enf_paind11 ()
 	const FnFrame frame (fnum::enf_paind11);
 	// void()    enf_paind11    =[    $paind11,    enf_paind12    ] {ai_painforward(1);};
 	QCPP_STATE(93.0f, G->enf_paind12);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // orig_mon_enforcer.qc:246
@@ -1144,7 +1144,7 @@ void enf_paind12 ()
 	const FnFrame frame (fnum::enf_paind12);
 	// void()    enf_paind12    =[    $paind12,    enf_paind13    ] {ai_painforward(1);};
 	QCPP_STATE(94.0f, G->enf_paind13);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // orig_mon_enforcer.qc:247
@@ -1154,7 +1154,7 @@ void enf_paind13 ()
 	const FnFrame frame (fnum::enf_paind13);
 	// void()    enf_paind13    =[    $paind13,    enf_paind14    ] {ai_painforward(1);};
 	QCPP_STATE(95.0f, G->enf_paind14);
-	qc::ai_painforward (1.0f);
+	qc::ai_painforward (game::self (), 1.0f);
 }
 
 // orig_mon_enforcer.qc:248
@@ -1296,7 +1296,7 @@ void EnforcerDrop ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(VR_AG_SoldierDrop())
-	t0 = QI(qc::VR_AG_SoldierDrop() != 0.0f);
+	t0 = QI(qc::VR_AG_SoldierDrop(self) != 0.0f);
 	if (t0)
 	{
 		// return; // VR: an armed enforcer's loot: its reserve's ammo (vr_armedgrunt.qc; its weapon fell as it died)
@@ -1389,7 +1389,7 @@ void enf_die4 ()
 	const FnFrame frame (fnum::enf_die4);
 	// void()    enf_die4    =[    $death4,    enf_die5    ] {ai_forward(14);};
 	QCPP_STATE(44.0f, G->enf_die5);
-	qc::ai_forward (14.0f);
+	qc::ai_forward (game::self (), 14.0f);
 }
 
 // orig_mon_enforcer.qc:327
@@ -1399,7 +1399,7 @@ void enf_die5 ()
 	const FnFrame frame (fnum::enf_die5);
 	// void()    enf_die5    =[    $death5,    enf_die6    ] {ai_forward(2);};
 	QCPP_STATE(45.0f, G->enf_die6);
-	qc::ai_forward (2.0f);
+	qc::ai_forward (game::self (), 2.0f);
 }
 
 // orig_mon_enforcer.qc:328
@@ -1436,7 +1436,7 @@ void enf_die9 ()
 	const FnFrame frame (fnum::enf_die9);
 	// void()    enf_die9    =[    $death9,    enf_die10    ] {ai_forward(3);};
 	QCPP_STATE(49.0f, G->enf_die10);
-	qc::ai_forward (3.0f);
+	qc::ai_forward (game::self (), 3.0f);
 }
 
 // orig_mon_enforcer.qc:332
@@ -1446,7 +1446,7 @@ void enf_die10 ()
 	const FnFrame frame (fnum::enf_die10);
 	// void()    enf_die10    =[    $death10,    enf_die11    ] {ai_forward(5);};
 	QCPP_STATE(50.0f, G->enf_die11);
-	qc::ai_forward (5.0f);
+	qc::ai_forward (game::self (), 5.0f);
 }
 
 // orig_mon_enforcer.qc:333
@@ -1456,7 +1456,7 @@ void enf_die11 ()
 	const FnFrame frame (fnum::enf_die11);
 	// void()    enf_die11    =[    $death11,    enf_die12    ] {ai_forward(5);};
 	QCPP_STATE(51.0f, G->enf_die12);
-	qc::ai_forward (5.0f);
+	qc::ai_forward (game::self (), 5.0f);
 }
 
 // orig_mon_enforcer.qc:334
@@ -1466,7 +1466,7 @@ void enf_die12 ()
 	const FnFrame frame (fnum::enf_die12);
 	// void()    enf_die12    =[    $death12,    enf_die13    ] {ai_forward(5);};
 	QCPP_STATE(52.0f, G->enf_die13);
-	qc::ai_forward (5.0f);
+	qc::ai_forward (game::self (), 5.0f);
 }
 
 // orig_mon_enforcer.qc:335

@@ -606,7 +606,7 @@ Ent VR_PDT_Grunt (float wid, float wid2)
 	// g.enemy = p;
 	Ent (g_).set (&qfields::enemy, Ent (p));
 	// FoundTarget();
-	qc::FoundTarget();
+	qc::FoundTarget(game::self ());
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return g;

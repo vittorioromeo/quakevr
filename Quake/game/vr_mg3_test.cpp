@@ -1426,7 +1426,7 @@ void MG3_T_Keys ()
 		// entity os = self; self = m; self.enemy = p; FoundTarget(); self = os;
 		const SelfScope selfScope{Ent (m)};
 		game::self ().set (&qfields::enemy, Ent (p));
-		qc::FoundTarget();
+		qc::FoundTarget(game::self ());
 		// else dprint("mg3test: no sleeping monster with an aggro_target here\n");
 	}
 	else

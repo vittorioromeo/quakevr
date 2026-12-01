@@ -498,14 +498,14 @@ void VR_AGAIT_Table ()
 			// skill = sk;
 			G->skill = sk;
 			// VR_AGAI_Aggression(), VR_AGAI_Accuracy(), VR_AGAI_Reaction());
-			t0 = qc::VR_AGAI_Aggression();
-			t1 = qc::VR_AGAI_Accuracy();
-			F(OFS_RETURN) = qc::VR_AGAI_Reaction();
+			t0 = qc::VR_AGAI_Aggression(game::self ());
+			t1 = qc::VR_AGAI_Accuracy(game::self ());
+			F(OFS_RETURN) = qc::VR_AGAI_Reaction(game::self ());
 			row = bi::sprintf (QSTRS(73992, "ai: table, impact %g, skill %g: aggressiveness %.2f accuracy..."), imp, sk, t0, t1, F(OFS_RETURN)).id ();
 			// VR_AGT_Print(strcat(row, sprintf(" retreat %.2f fire rate %.2f parry chance %.2f reaction %.2f", VR_AGAI_Retreat(),
 			// VR_AGAI_FireRate(), VR_AGPar_SkillChance(), VR_AGPar_SkillReact())));
 			t0 = qc::VR_AGAI_Retreat();
-			t1 = qc::VR_AGAI_FireRate();
+			t1 = qc::VR_AGAI_FireRate(game::self ());
 			t2 = qc::VR_AGPar_SkillChance();
 			F(OFS_RETURN) = qc::VR_AGPar_SkillReact();
 			bi::sprintf (QSTRS(73993, " retreat %.2f fire rate %.2f parry chance %.2f reaction %.2f"), t0, t1, t2, F(OFS_RETURN));
@@ -515,15 +515,15 @@ void VR_AGAIT_Table ()
 			t0 = (sk == 1.0f) || t1;
 			if (QI(t0))
 			{
-				t1 = qc::VR_AGAI_Aggression() != 1.0f;
+				t1 = qc::VR_AGAI_Aggression(game::self ()) != 1.0f;
 				if (!QI(t1))
 				{
-					t2 = qc::VR_AGAI_Accuracy() != 1.0f;
+					t2 = qc::VR_AGAI_Accuracy(game::self ()) != 1.0f;
 				}
 				t1 = t1 || t2;
 				if (!QI(t1))
 				{
-					t2 = qc::VR_AGAI_Reaction() != 1.0f;
+					t2 = qc::VR_AGAI_Reaction(game::self ()) != 1.0f;
 				}
 				t1 = t1 || t2;
 				if (!QI(t1))
@@ -534,7 +534,7 @@ void VR_AGAIT_Table ()
 				t1 = t1 || t2;
 				if (!QI(t1))
 				{
-					t2 = qc::VR_AGAI_FireRate() != 1.0f;
+					t2 = qc::VR_AGAI_FireRate(game::self ()) != 1.0f;
 				}
 				t1 = t1 || t2;
 				if (!QI(t1))
@@ -889,7 +889,7 @@ void VR_AGAIT_Frame ()
 		// vr_agait_val[c] = vr_agait_first;
 		qc::ArraySet_vr_agait_val(c, G->vr_agait_first);
 		// float want = VR_AGAI_Reaction(); // (the case's skill still set)
-		want = qc::VR_AGAI_Reaction();
+		want = qc::VR_AGAI_Reaction(game::self ());
 		// s = strcat(s, sprintf(": waits %.2f s, first shot after %.2f s (reaction %.2f s)", vr_agait_gate, vr_agait_first, want));
 		bi::sprintf (QSTRS(73998, ": waits %.2f s, first shot after %.2f s (reaction %.2f s)"), G->vr_agait_gate, G->vr_agait_first, want);
 		s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();

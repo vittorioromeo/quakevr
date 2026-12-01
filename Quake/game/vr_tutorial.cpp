@@ -515,7 +515,7 @@ void VR_Spawner_Rouse (Ent xSpawner)
 			// self.enemy = p;
 			game::self ().set (&qfields::enemy, Ent (p));
 			// FoundTarget();
-			qc::FoundTarget();
+			qc::FoundTarget(game::self ());
 			// self = oself;
 		}
 		// }

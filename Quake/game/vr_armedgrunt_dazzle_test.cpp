@@ -162,7 +162,7 @@ float VR_AGDZ_Acc (Ent g_)
 	// self = g;
 	const SelfScope selfScope (g_);
 	// float a = VR_AGAI_Accuracy();
-	a = qc::VR_AGAI_Accuracy();
+	a = qc::VR_AGAI_Accuracy(game::self ());
 	// self = oldself;
 	// return a;
 	return a;

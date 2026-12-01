@@ -196,7 +196,7 @@ float LavaManCheckAttack ()
 	// spot1 = self.origin + '0 0 64';
 	spot1 = E(G->self)->origin + glm::vec3(0.0f, 0.0f, 64.0f);
 	// visible(targ);
-	qc::visible(Ent (targ));
+	qc::visible(game::self (), Ent (targ));
 	// traceline(spot1, VR_AI_Origin(targ), self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	v0 = qc::VR_AI_Origin(Ent (targ));
 	if (E(G->self)->vr_ai_gate > 0.0f)

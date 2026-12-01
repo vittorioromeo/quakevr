@@ -1952,11 +1952,10 @@ float VR_AGR_NativeAlone (Ent g_)
 }
 
 // vr_armedrepl.qc:836
-float VR_AGR_NativeChance (float r)
+float VR_AGR_NativeChance (Ent self, float r)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGR_NativeChance);
-	const Ent self = game::self ();
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	// if(self.vr_ag_kind == VR_AM_ENFORCER)
 	if (self->vr_ag_kind == G->TRUE_)
@@ -2013,11 +2012,10 @@ float VR_AGR_NativeChance (float r)
 }
 
 // vr_armedrepl.qc:846
-void VR_AGR_NativeFinished ()
+void VR_AGR_NativeFinished (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGR_NativeFinished);
-	const Ent self = game::self ();
 	// if(self.vr_ag_kind == VR_AM_ENFORCER)
 	if (self->vr_ag_kind == G->TRUE_)
 	{
@@ -2136,7 +2134,7 @@ void VR_AGR_NatStep ()
 		return;
 	}
 	// VR_AM_Anim(VR_AM_A_ATK, idx, VR_AGR_NatStep);
-	qc::VR_AM_Anim(G->TRUE_, idx, G->VR_AGR_NatStep);
+	qc::VR_AM_Anim(game::self (), G->TRUE_, idx, G->VR_AGR_NatStep);
 	// ai_face();
 	qc::ai_face();
 	// if(!self.enemy)
@@ -2146,14 +2144,14 @@ void VR_AGR_NatStep ()
 		return;
 	}
 	// VR_AG_WalkFire(0.1, TRUE); // (walking as it fires: its fighting distance, vr_armedgrunt.qc)
-	qc::VR_AG_WalkFire(0.100000001f, G->TRUE_);
+	qc::VR_AG_WalkFire(game::self (), 0.100000001f, G->TRUE_);
 	// if(s >= 3)
 	if (s >= 3.0f)
 	{
 		// vr_ag_aim_mult = -1; // (its gun drawn on its target: no aim error, the monster's own shots have their own)
 		G->vr_ag_aim_mult = -1.0f;
 		// self.vr_ag_aim = VR_AG_AimDir(p.origin);
-		QSETV(OFS_RETURN, qc::VR_AG_AimDir(E(p)->origin));
+		QSETV(OFS_RETURN, qc::VR_AG_AimDir(game::self (), E(p)->origin));
 		QSETV3(G->self, fld::vr_ag_aim, 687907, QV(OFS_RETURN));
 		// vr_ag_aim_mult = 0;
 		G->vr_ag_aim_mult = 0.0f;
@@ -2174,7 +2172,7 @@ void VR_AGR_NatStep ()
 	// if(VR_AGR_NatRefire(self.vr_ag_kind, s) && skill == 3 && self.cnt != 1 && visible(self.enemy))
 	t0 = qc::VR_AGR_NatRefire(E(G->self)->vr_ag_kind, s);
 	t1 = G->skill == 3.0f;
-	if (((t0 && t1) && E(G->self)->cnt != 1.0f) && qc::visible(Ent (QI(E(G->self)->enemy.bits ()))))
+	if (((t0 && t1) && E(G->self)->cnt != 1.0f) && qc::visible(game::self (), Ent (QI(E(G->self)->enemy.bits ()))))
 	{
 		// self.cnt = 1; // (SUB_CheckRefire's: once more on nightmare)
 		game::self ().set (&qfields::cnt, 1.0f);
@@ -2263,11 +2261,11 @@ void VR_AGR_NativeShot (Ent p)
 			}
 			aimAt = v0 + ternary_77515;
 			// if(VR_AG_XOn(self.enemy))
-			t0 = QI(qc::VR_AG_XOn(Ent (QI(E(G->self)->enemy.bits ()))) != 0.0f);
+			t0 = QI(qc::VR_AG_XOn(game::self (), Ent (QI(E(G->self)->enemy.bits ()))) != 0.0f);
 			if (t0)
 			{
 				// VR_AG_Expose(FALSE);
-				qc::VR_AG_Expose(G->cVR_OffHand);
+				qc::VR_AG_Expose(game::self (), G->cVR_OffHand);
 				// aimAt = VR_AI_Origin(self.enemy) + self.vr_ag_xofs; // (the part of you it can hit: vr_agrunt_aim_exposed)
 				QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))));
 				aimAt = QV(OFS_RETURN) + E(G->self)->vr_ag_xofs;
@@ -2283,7 +2281,7 @@ void VR_AGR_NativeShot (Ent p)
 			}
 			ldir = ternary_77521;
 			// if(VR_AGAI_Accuracy() < 1 && vr_ag_rf_dir == '0 0 0')
-			t0 = QI(qc::VR_AGAI_Accuracy() < 1.0f);
+			t0 = QI(qc::VR_AGAI_Accuracy(game::self ()) < 1.0f);
 			if (QF(t0) && qveq(G->vr_ag_rf_dir, glm::vec3(0.0f, 0.0f, 0.0f)))
 			{
 				// ldir = VR_AGAI_LaserError(ldir); // (vr_agrunt_ai_accuracy under 1: off by some of its aim error)
@@ -2663,12 +2661,12 @@ void VR_AGR_NativeAlone ()
 void VR_AGR_NativeChance ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AGR_NativeChance (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AGR_NativeChance (game::self (), F(OFS_PARM0));
 }
 void VR_AGR_NativeFinished ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGR_NativeFinished ();
+	qc::VR_AGR_NativeFinished (game::self ());
 	QCPP_DONEG();
 }
 void VR_AGR_NatFrame ()

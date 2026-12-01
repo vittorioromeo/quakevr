@@ -100,7 +100,7 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 	}
 	{
 		const SelfScope selfScope{Ent (g_)};
-		fr = qc::VR_AGAI_FireRate();
+		fr = qc::VR_AGAI_FireRate(game::self ());
 	}
 	return (1.0f + qbi::random()) / fr / rate;
 }
@@ -200,7 +200,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	// self = g;
 	G->self = g_;
 	// vector at = VR_AG_AimPoint(); // (its target's chest, as its standing shots')
-	at = qc::VR_AG_AimPoint();
+	at = qc::VR_AG_AimPoint(game::self ());
 	// self = oldself;
 	G->self = Ent (oldself);
 	// VR_AG_DrawnFrame(p); // (its gun as drawn on the ragdoll's hand: vr_ag_df_fw)
