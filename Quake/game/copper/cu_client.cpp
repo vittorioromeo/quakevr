@@ -282,7 +282,7 @@ void cu_autosave (Ent, Str)
 }
 
 // copper/cu_client.qc:165
-int cu_get_closest_client ()
+Ent cu_get_closest_client ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_get_closest_client);
@@ -294,7 +294,7 @@ int cu_get_closest_client ()
 	if ((G->coop == 0.0f) || (G->cu_clients == 1.0f))
 	{
 		// return nextent(world);
-		return bi::nextent (G->world).ofs ();
+		return bi::nextent (G->world);
 	}
 	// cu_close = cu_A_SHITLOAD;
 	cu_close = G->cu_A_SHITLOAD;
@@ -320,11 +320,11 @@ int cu_get_closest_client ()
 	}
 	// }
 	// return cu_best;
-	return cu_best;
+	return Ent (cu_best);
 }
 
 // copper/cu_client.qc:187
-int cu_get_next_client (Ent cu_start)
+Ent cu_get_next_client (Ent cu_start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_get_next_client);
@@ -338,7 +338,7 @@ int cu_get_next_client (Ent cu_start)
 		cu_next = bi::nextent (G->world).ofs ();
 	}
 	// return cu_next;
-	return cu_next;
+	return Ent (cu_next);
 }
 
 // copper/cu_client.qc:208
@@ -365,7 +365,7 @@ float cu_TransferKeys ()
 		return G->TRUE_;
 	}
 	// cu_recipient = cu_get_next_client(self);
-	cu_recipient = qc::cu_get_next_client(G->self);
+	cu_recipient = qc::cu_get_next_client(G->self).ofs ();
 	// while (cu_recipient != self)
 	for (;;)
 	{
@@ -429,7 +429,7 @@ float cu_TransferKeys ()
 				// stuffcmd(cu_recipient, "bf\n");
 				qc::stuffcmd(Ent (cu_recipient), QSTRS(53897, "bf\n"));
 				// sound (cu_recipient, cu_CHAN_ITEM, cu_key_sound(), 1, cu_ATTN_NORM);
-				I(OFS_RETURN) = qc::cu_key_sound();
+				I(OFS_RETURN) = qc::cu_key_sound().id ();
 				qc::sound(Ent (cu_recipient), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 			}
 			// if (cu_gold > 0)
@@ -492,7 +492,7 @@ float cu_TransferKeys ()
 				// stuffcmd(cu_recipient, "bf\n");
 				qc::stuffcmd(Ent (cu_recipient), QSTRS(53897, "bf\n"));
 				// sound (cu_recipient, cu_CHAN_ITEM, cu_key_sound(), 1, cu_ATTN_NORM);
-				I(OFS_RETURN) = qc::cu_key_sound();
+				I(OFS_RETURN) = qc::cu_key_sound().id ();
 				qc::sound(Ent (cu_recipient), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 			}
 			// if (!cu_silver && !cu_gold)
@@ -507,7 +507,7 @@ float cu_TransferKeys ()
 			return G->TRUE_;
 		}
 		// cu_recipient = cu_get_next_client(cu_recipient);
-		cu_recipient = qc::cu_get_next_client(Ent (cu_recipient));
+		cu_recipient = qc::cu_get_next_client(Ent (cu_recipient)).ofs ();
 	}
 	// }
 	// self.worldtype = cu_silver + cu_gold * 16;
@@ -761,7 +761,7 @@ s795918:
 }
 
 // copper/cu_client.qc:470
-int cu_NextCoopStart (Ent cu_spot)
+Ent cu_NextCoopStart (Ent cu_spot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_NextCoopStart);
@@ -775,11 +775,11 @@ int cu_NextCoopStart (Ent cu_spot)
 		cu_next = bi::find (G->world, fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
 	}
 	// return cu_next;
-	return cu_next;
+	return Ent (cu_next);
 }
 
 // copper/cu_client.qc:486
-int cu_SelectSpawnPoint ()
+Ent cu_SelectSpawnPoint ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SelectSpawnPoint);
@@ -817,13 +817,13 @@ int cu_SelectSpawnPoint ()
 		// cu_lastspawn = cu_spot;
 		G->cu_lastspawn = Ent (cu_spot);
 		// return cu_spot;
-		return cu_spot;
+		return Ent (cu_spot);
 	}
 	// if (coop)
 	if (G->coop != 0.0f)
 	{
 		// cu_lastspawn = cu_NextCoopStart(cu_lastspawn);
-		G->cu_lastspawn = Ent (qc::cu_NextCoopStart(G->cu_lastspawn));
+		G->cu_lastspawn = qc::cu_NextCoopStart(G->cu_lastspawn);
 		// cu_spot = cu_lastspawn;
 		cu_spot = G->cu_lastspawn.ofs ();
 		// if (!cu_teleport_check_for_client(cu_spot))
@@ -837,7 +837,7 @@ s795988:
 		}
 		else
 		{
-			cu_spot = qc::cu_NextCoopStart(Ent (cu_spot));
+			cu_spot = qc::cu_NextCoopStart(Ent (cu_spot)).ofs ();
 			// } while (cu_spot != cu_lastspawn && cu_spot != world);
 			if ((cu_spot != G->cu_lastspawn.ofs ()) && (cu_spot != G->world.ofs ())) goto s795988;
 			// if (!cu_spot)
@@ -856,7 +856,7 @@ s795988:
 		// cu_lastspawn = cu_spot;
 		G->cu_lastspawn = Ent (cu_spot);
 		// return cu_lastspawn;
-		return G->cu_lastspawn.ofs ();
+		return G->cu_lastspawn;
 	}
 	// cu_spot = find (world, classname, "info_player_start_test");
 	cu_spot = bi::find (G->world, fld::classname, QSTRS(75893, "info_player_start_test")).ofs ();
@@ -864,7 +864,7 @@ s795988:
 	if (cu_spot)
 	{
 		// return cu_spot;
-		return cu_spot;
+		return Ent (cu_spot);
 	}
 	// if (serverflags) // return with a rune to start
 	if (G->serverflags != 0.0f)
@@ -920,7 +920,7 @@ s796021:
 		if (cu_spot)
 		{
 			// return cu_spot;
-			return cu_spot;
+			return Ent (cu_spot);
 		}
 		// cu_spot = find (world, classname, "info_player_start");
 	}
@@ -932,7 +932,7 @@ s796021:
 		bi::error (QSTRS(75894, "SelectSpawnPoint: no info_player_start on level"));
 	}
 	// return cu_spot;
-	return cu_spot;
+	return Ent (cu_spot);
 }
 
 // copper/cu_client.qc:576
@@ -943,7 +943,7 @@ void cu_PutClientInServer ()
 	int cu_spot, t0, t1;
 	glm::vec3 v0;
 	// cu_spot = cu_SelectSpawnPoint();
-	cu_spot = qc::cu_SelectSpawnPoint();
+	cu_spot = qc::cu_SelectSpawnPoint().ofs ();
 	// self.classname = "player";
 	game::self ().set (&qfields::classname, QSTRS(53483, "player"));
 	// self.max_health = 100;
@@ -2242,12 +2242,12 @@ void cu_autosave ()
 void cu_get_closest_client ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_get_closest_client ();
+	I(OFS_RETURN) = qc::cu_get_closest_client ().ofs ();
 }
 void cu_get_next_client ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_get_next_client (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::cu_get_next_client (Ent (I(OFS_PARM0))).ofs ();
 }
 void cu_TransferKeys ()
 {
@@ -2287,12 +2287,12 @@ void cu_respawn ()
 void cu_NextCoopStart ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_NextCoopStart (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::cu_NextCoopStart (Ent (I(OFS_PARM0))).ofs ();
 }
 void cu_SelectSpawnPoint ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_SelectSpawnPoint ();
+	I(OFS_RETURN) = qc::cu_SelectSpawnPoint ().ofs ();
 }
 void cu_PutClientInServer ()
 {

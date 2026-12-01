@@ -315,7 +315,7 @@ float VR_AGGT_Dual (float c)
 }
 
 // vr_armedgrunt_grab_test.qc:52
-int VR_AGGT_Name (float c)
+Str VR_AGGT_Name (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGGT_Name);
@@ -324,7 +324,7 @@ int VR_AGGT_Name (float c)
 	if (c == 6.0f)
 	{
 		ternary = QSTR(73415, "dual-shotgun(left)");
-		return ternary;
+		return Str (ternary);
 	}
 	if (c == 7.0f)
 	{
@@ -332,14 +332,14 @@ int VR_AGGT_Name (float c)
 	}
 	else
 	{
-		ternary_77501 = qc::VR_AGT_Name(qc::VR_AGGT_Wid(c));
+		ternary_77501 = qc::VR_AGT_Name(qc::VR_AGGT_Wid(c)).id ();
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_grab_test.qc:55
-int VR_AGGT_StateName (float s)
+Str VR_AGGT_StateName (float s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGGT_StateName);
@@ -348,7 +348,7 @@ int VR_AGGT_StateName (float s)
 	if (s == 0.0f)
 	{
 		ternary = QSTR(56055, "idle");
-		return ternary;
+		return Str (ternary);
 	}
 	if (s == 1.0f)
 	{
@@ -367,11 +367,11 @@ int VR_AGGT_StateName (float s)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_grab_test.qc:59
-int VR_AGGT_Target (Ent g_)
+Ent VR_AGGT_Target (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGGT_Target);
@@ -385,7 +385,7 @@ int VR_AGGT_Target (Ent g_)
 		if (E(E(g_)->vr_ag_prop)->vr_ag_left != 0.0f)
 		{
 			ternary = E(g_)->vr_ag_prop.ofs ();
-			return ternary;
+			return Ent (ternary);
 		}
 		if (E(E(g_)->vr_ag_prop2)->vr_ag_left != 0.0f)
 		{
@@ -396,10 +396,10 @@ int VR_AGGT_Target (Ent g_)
 			ternary_77501 = G->world.ofs ();
 		}
 		ternary = ternary_77501;
-		return ternary;
+		return Ent (ternary);
 	}
 	// return g.vr_ag_prop;
-	return E(g_)->vr_ag_prop.ofs ();
+	return E(g_)->vr_ag_prop;
 }
 
 // vr_armedgrunt_grab_test.qc:69
@@ -440,9 +440,9 @@ void VR_AGGT_GroupEnd ()
 		return;
 	}
 	// string a = sprintf("grabtable: %s %s %s: %g/%g", VR_AGGT_Name(vr_aggt_case), VR_AGGT_StateName(vr_aggt_state),
-	t0 = QF (qc::VR_AGGT_Name(G->vr_aggt_case));
+	t0 = qc::VR_AGGT_Name(G->vr_aggt_case).bits ();
 	// vr_aggt_bt ? "bullet" : "normal", vr_aggt_tug + vr_aggt_yank, n);
-	t2 = QF (qc::VR_AGGT_StateName(G->vr_aggt_state));
+	t2 = qc::VR_AGGT_StateName(G->vr_aggt_state).bits ();
 	if (G->vr_aggt_bt != 0.0f)
 	{
 		ternary = QSTR(73420, "bullet");
@@ -838,7 +838,7 @@ void VR_AGGT_Run ()
 		}
 		Ent (p).set (&qfields::flags, ternary_77507);
 		// vr_agt_grunt = g = VR_AGT_Spawn(VR_AGGT_Wid(vr_aggt_case), dist);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(qc::VR_AGGT_Wid(G->vr_aggt_case), dist);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(qc::VR_AGGT_Wid(G->vr_aggt_case), dist).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// vr_agt_weapon2 = 0;
@@ -947,7 +947,7 @@ void VR_AGGT_Run ()
 		return;
 	}
 	// entity w = VR_AGGT_Target(g);
-	w = qc::VR_AGGT_Target(Ent (g_));
+	w = qc::VR_AGGT_Target(Ent (g_)).ofs ();
 	// if(vr_agt_step == 1)
 	if (G->vr_agt_step == 1.0f)
 	{
@@ -1038,10 +1038,10 @@ void VR_AGGT_Run ()
 			// vr_aggt_knock = vr_aggt_knock + 1;
 			G->vr_aggt_knock = G->vr_aggt_knock + 1.0f;
 			// VR_AGT_Print(sprintf("grabtry %s %s %s: its weapon knocked away before the press", VR_AGGT_Name(vr_aggt_case),
-			I(OFS_RETURN) = qc::VR_AGGT_Name(G->vr_aggt_case);
+			I(OFS_RETURN) = qc::VR_AGGT_Name(G->vr_aggt_case).id ();
 			// VR_AGGT_StateName(vr_aggt_state), vr_aggt_bt ? "bullet" : "normal"));
 			t0 = F(OFS_RETURN);
-			I(OFS_RETURN) = qc::VR_AGGT_StateName(G->vr_aggt_state);
+			I(OFS_RETURN) = qc::VR_AGGT_StateName(G->vr_aggt_state).id ();
 			t2 = F(OFS_RETURN);
 			if (G->vr_aggt_bt != 0.0f)
 			{
@@ -1270,9 +1270,9 @@ void VR_AGGT_Run ()
 	if (t0 || t1)
 	{
 		// string a = sprintf("grabtry %s %s %s %.2f: %s", VR_AGGT_Name(vr_aggt_case), VR_AGGT_StateName(vr_aggt_state),
-		I(OFS_RETURN) = qc::VR_AGGT_Name(G->vr_aggt_case);
+		I(OFS_RETURN) = qc::VR_AGGT_Name(G->vr_aggt_case).id ();
 		t0 = F(OFS_RETURN);
-		I(OFS_RETURN) = qc::VR_AGGT_StateName(G->vr_aggt_state);
+		I(OFS_RETURN) = qc::VR_AGGT_StateName(G->vr_aggt_state).id ();
 		// vr_aggt_bt ? "bullet" : "normal", f, tug ? "tug" : yank ? "at once" : knocked ? "knocked" :
 		t2 = F(OFS_RETURN);
 		if (G->vr_aggt_bt != 0.0f)
@@ -1385,7 +1385,7 @@ void VR_AGGT_Dual68 ()
 			// vr_agt_weapon2 = WID_NAILGUN;
 			G->vr_agt_weapon2 = 6.0f;
 			// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 60);
-			I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 60.0f);
+			I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 60.0f).ofs ();
 			g_ = I(OFS_RETURN);
 			G->vr_agt_grunt = Ent (I(OFS_RETURN));
 			// vr_agt_weapon2 = 0;
@@ -1546,7 +1546,7 @@ void VR_AGGT_Dual68 ()
 		t0 = E(g_)->vr_ag_prop.bits ();
 		if (other >= 0.0f)
 		{
-			t3 = QI(QF(qc::VR_AGT_Name(other)));
+			t3 = QI(qc::VR_AGT_Name(other).bits ());
 			ternary_77510 = t3;
 		}
 		else
@@ -1654,7 +1654,7 @@ void VR_AGGT_Dual68 ()
 			ternary_77522 = QSTR(60611, "right");
 			// VR_AGT_Name(p.weapon), g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing", g.vr_ag_prop2 ? " and more" : ""),
 		}
-		I(OFS_RETURN) = qc::VR_AGT_Name(E(p)->weapon);
+		I(OFS_RETURN) = qc::VR_AGT_Name(E(p)->weapon).id ();
 		t3 = QI(F(OFS_RETURN));
 		if (E(g_)->vr_ag_prop)
 		{
@@ -1761,7 +1761,7 @@ void VR_AGGT_Saw69 ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_CHAINSAW, 120);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(14.0f, 120.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(14.0f, 120.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// vr_aggt_t0 = time;
@@ -1906,7 +1906,7 @@ void VR_AGGT_Saw69 ()
 }
 
 // vr_armedgrunt_grab_test.qc:640
-int VR_AGGT_Name69 (float c)
+Str VR_AGGT_Name69 (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGGT_Name69);
@@ -1916,7 +1916,7 @@ int VR_AGGT_Name69 (float c)
 	{
 		ternary = QSTR(73460, "shoved over");
 		// c == 4 ? "shoulder-charged" : c == 5 ? "shoulder-charged hard" : "flung while down";
-		return ternary;
+		return Str (ternary);
 	}
 	// return c == 0 ? "shoved over" : c == 1 ? "lifted, let go" : c == 2 ? "lifted, slammed down" : c == 3 ? "judo-thrown" :
 	if (c == 1.0f)
@@ -1961,7 +1961,7 @@ int VR_AGGT_Name69 (float c)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_grab_test.qc:646
@@ -2005,7 +2005,7 @@ void VR_AGGT_Hold69 ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 80);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 80.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 80.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 400; // (a throw's or a landing's impact damage, vr_ragimpact.qc, never kills it: a death drops it anyway)
@@ -2097,7 +2097,7 @@ void VR_AGGT_Hold69 ()
 			r = qc::VR_KdTrig_Bump(G->FL_CLIENT_, Ent (g_), Ent (p), t1, back, ternary, QSTRS(73467, "the test's charge"));
 			// VR_AGT_Print(sprintf("holdon %s: begun (%g), down %g", VR_AGGT_Name69(c), r, g.vr_knockdown));
 		}
-		I(OFS_RETURN) = qc::VR_AGGT_Name69(c);
+		I(OFS_RETURN) = qc::VR_AGGT_Name69(c).id ();
 		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73468, "holdon %s: begun (%g), down %g"), F(OFS_RETURN), r, E(g_)->vr_knockdown).bits ())));
 		// vr_aggt_t0 = time;
 		G->vr_aggt_t0 = G->time;
@@ -2174,7 +2174,7 @@ void VR_AGGT_Hold69 ()
 		}
 		ok = t0 && t1;
 		// VR_AGGT_Name69(vr_aggt_case69), dropped ? sprintf("dropped at %.2f s", vr_aggt_drop_at - vr_aggt_t0) : "kept",
-		t1 = QF (qc::VR_AGGT_Name69(G->vr_aggt_case69));
+		t1 = qc::VR_AGGT_Name69(G->vr_aggt_case69).bits ();
 		if (dropped != 0.0f)
 		{
 			t0 = bi::sprintf (QSTRS(73470, "dropped at %.2f s"), G->vr_aggt_drop_at - G->vr_aggt_t0).bits ();
@@ -2317,17 +2317,17 @@ void VR_AGGT_Dual ()
 void VR_AGGT_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGGT_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGGT_Name (F(OFS_PARM0)).id ();
 }
 void VR_AGGT_StateName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGGT_StateName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGGT_StateName (F(OFS_PARM0)).id ();
 }
 void VR_AGGT_Target ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGGT_Target (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_AGGT_Target (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_AGGT_Wanted ()
 {
@@ -2377,7 +2377,7 @@ void VR_AGGT_Saw69 ()
 void VR_AGGT_Name69 ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGGT_Name69 (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGGT_Name69 (F(OFS_PARM0)).id ();
 }
 void VR_AGGT_Hold69 ()
 {

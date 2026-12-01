@@ -550,7 +550,7 @@ void ad_start_item_respawn ()
 				}
 				else
 				{
-					I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, G->VR_SHOVE_MINSPEED_, G->VR_ATT_DAGGER_);
+					I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, G->VR_SHOVE_MINSPEED_, G->VR_ATT_DAGGER_).ofs ();
 					game::self ().set (&qfields::ad_respawn_part, Ent (I(OFS_RETURN)));
 					// ad_alphafade_item_respawn();
 				}
@@ -890,7 +890,7 @@ void ad_item_delay ()
 		if (t0 && QF(t1))
 		{
 			// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
-			I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, G->VR_ATT_DAGGER_);
+			I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, G->VR_ATT_DAGGER_).ofs ();
 			game::self ().set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
 		}
 		// self.oldorigin = self.origin;

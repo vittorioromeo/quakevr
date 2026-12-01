@@ -253,7 +253,7 @@ void VR_BG_Grab (float ask)
 	// cvar_set("vr_player_disarm_grab", ftos(grab));
 	bi::cvar_set (QSTRS(52783, "vr_player_disarm_grab"), Str (QI (bi::ftos (grab).bits ())));
 	// WeaponIdToWeaponName(gun), gap, cvar_hget(cvarh_vr_player_disarm_reach) * 0.01 * VRMetersToUnits());
-	I(OFS_RETURN) = qc::WeaponIdToWeaponName(gun);
+	I(OFS_RETURN) = qc::WeaponIdToWeaponName(gun).id ();
 	t2 = F(OFS_RETURN);
 	t3 = qbi::cvar_hget(G->cvarh_vr_player_disarm_reach) * 0.00999999978f;
 	t3 = t3 * qc::VRMetersToUnits();
@@ -280,9 +280,9 @@ void VR_BG_Grab (float ask)
 		}
 		t2 = t2 && t9;
 		// WeaponIdToWeaponName(gun), WeaponIdToWeaponName(VRGetEntWeapon(him, cVR_MainHand))));
-		t7 = QF(qc::WeaponIdToWeaponName(gun));
+		t7 = qc::WeaponIdToWeaponName(gun).bits ();
 		t9 = E(him)->weapon;
-		I(OFS_RETURN) = qc::WeaponIdToWeaponName(t9 + (E(him)->weapon2 * 0.0f));
+		I(OFS_RETURN) = qc::WeaponIdToWeaponName(t9 + (E(him)->weapon2 * 0.0f)).id ();
 		bi::sprintf (QSTRS(72153, "pulled away: the %s in the human's hand (%s)"), t7, F(OFS_RETURN));
 		qc::VR_Test_Check(t2, Str (QI(F(OFS_RETURN))));
 		// };
@@ -412,7 +412,7 @@ void VR_BG_Run (float ask)
 				// cVR_MainHand))));
 			}
 			t0 = E(G->vr_bg_victim)->weapon;
-			I(OFS_RETURN) = qc::WeaponIdToWeaponName(t0 + (E(G->vr_bg_victim)->weapon2 * 0.0f));
+			I(OFS_RETURN) = qc::WeaponIdToWeaponName(t0 + (E(G->vr_bg_victim)->weapon2 * 0.0f)).id ();
 			qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(72157, "dmtest: hold: %s (human %g) held by %s, its %s: ready\n"), E(G->vr_bg_victim)->netname.bits (), ternary, E(G->vr_dmt_human)->netname.bits (), F(OFS_RETURN)).bits ())));
 		}
 		// return;

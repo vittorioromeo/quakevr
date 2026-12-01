@@ -13726,6 +13726,13 @@ installer self-test (dlss) 1/1. Details, numbers and open points: TEMPORAL.md 9b
 - Not built: 9c.5's intensity/tone/model/mask rows (OptiScaler_DLSSNR documents no ini keys for them: they wait for NVIDIA's
   SDK). The On case on a real injector is untested (needs his own OptiScaler_DLSSNR and DLL; officially RTX 50).
 
+## qcidiom11: typed returns, 7 more builtin cores, step 7 begun (scoped self swaps)
+
+- Typed returns on 610 qc:: functions (Ent 350, Str 260; Misc/quakevr/game_returns.py), 7 more value cores (setmodel,
+  cvar_set, ftos, vtos, tracebox, makeforward, isragdoll), 334 self swaps as `const SelfScope` (Misc/quakevr/game_self.py
+  --swaps; --plan proposes 4,406 functions for self as a parameter, not applied). Details: GAME_CPP_IDIOMS.md
+  "qcidiom11"; QUAKEC_MIGRATION.md 10.3 (passes 5-6, and new QuakeC after the steps).
+- Proof per batch: the 5 game_idiom_hash scenes identical to the base, saveload 30/0; the agrunt batch once at the end.
 ## Quest scenario survey on beta7 (branch agent/questopt6-1, 2026-12-01)
 
 One headset launch a scene (hip1m1 69 woken, ad_sepulcher and ad_magna all woken, ad_tears, the e1m1 gib fight,
@@ -13783,3 +13790,135 @@ realistic relaxed pose. The arm that doesn't hold anything should also realistic
   vr_body_lie_test's "slide: no bob" fails here (pelvis 2.69..4.50) with vr_flat_gait_trunk 0 and vr_flat_crawl 0 as well:
   not from this change. With the Dagger the free hand takes its cup grip (vr_flat_melee_two_hand), with the Heavy Revolver
   the view's free grip draws it on the gun: neither is the relaxed pose.
+## Tutorial and hub panels: swim rows, fixed layout, the dagger pile, no Game Style panel, flat underwater view (branch agent/tutfix3, 2026-12-01)
+
+His words (words_1201t): 10. "the swimming options world UI panel should not include "air supply" nor "underwater fx".
+... we don't really apply any underwater distorsion in flatscreen with the default settings, it should match the same
+distorsion we have in VR. If there are no reasonable settings to change for swimming in flatscreen mode, just
+conditionally hide the world panel in flatscreen." 11. "the firing range world UI panel should also include the "static
+visor crosshair" option ... It would be nice if the panel precalculated the maximum size needed and never dynamically
+resized/relayouted while changing options." 14. "there were hundreds of swords on the table. Something is spawining them
+continuously ... regardless the swords should not spawn forever." 16. "get rid of the "game style" panel altogether in
+the VR hub, those options are handled by the run setup menu anyway."
+
+- **Swimming Style** (vr_menu_pages.inc pageTutorialSwimming): Swimming, Stick Swimming, Jump Out of Water (headset
+  rows); Air Supply and Underwater FX gone. A flat screen has none of its rows left, so the panel is not shown there:
+  `menu::worldPageShown` (a world panel's page with no row of this mode's: not drawn, not pointed at; before, a page all
+  of the other mode's showed its rows greyed). Swim Strokes (vr_flat_swim, cosmetic) was not added to keep one there.
+- **Flat underwater view** (vr_water.cpp `underwaterViewHere`): the headset's underwater view (the liquid's fog and tint,
+  the wobble and blur, vr_water_underwater / vr_water_wobble) now also on a flat screen (no headset for the seat), in
+  place of r_waterwarp's (2: the subtle FOV breathing, hardly visible). The post-process is needed under water on a flat
+  screen (`VR_WaterPostProcess` in GL_NeedsPostprocess). vr_water_underwater 0 turns it off in both modes.
+- **Weapon Settings**: Static Visor Crosshair (vr_flat_xhair_static, flat only) added.
+- **Fixed panel layout** (vr_menu.cpp drawItemLooked `widest`, noteWorldRow): a row's extent on a world panel is its
+  widest value (a cycle's longest choice, a slider's ends and a step in, a negative label; Ironwail's rows room for 6
+  (bar) or 10 (text) letters), so the fit never changes with a value. The rows' middle (worldDraw) leaves the page name
+  out: centred on it, the name kept whatever middle it was first drawn at, half a unit either way (one unit's wobble).
+- **The blades table** (vrtutorial room 12b): weapon_dagger spawned with flags 0, a knight's sword: the C++ conversion read
+  a stale OFS_RETURN for `VR_ADMelee_Flags(...)` as an argument (buttons.cpp weapon_dagger, weapon_spear), so the dagger's
+  restock never saw a dagger and made one (a sword) every 6 seconds. Fixed, and the same slip in weapons.cpp
+  updateAmmoCounters (VRGetCurrentAmmo's result). A scan (scratch/tutfix3_scan.py: a typed call statement whose next
+  statement reads OFS_RETURN, ArrayGet/builtins aside) finds no other. QC VR_Restock_Put is also bounded: none made
+  while `count` + 3 of its class (a weapon's: any thrown weapon) lie within its distance. Coop/deathmatch remove the
+  restocks, as before.
+- **vrstart**: the Game Style panel (and its GAME STYLE board) gone; pageStartStyle removed. vrstart.bsp's entity lump
+  replaced in place (point entities only; scratch/tutfix3_ents.py + bsp_entities.py), vrstart.map regenerated.
+- **Tests**: `vr_worldui_map_test` now also skips (and checks) a page shown in no row of this mode, and sweeps every
+  value of every row (menu::worldPageValues; Ironwail rows stepped) checking the panel's part shown and image size stay
+  put: vrtutorial flat 23/0, VR 26/0; vrstart (nobuttons, the four pages) flat 26/0, VR 26/0. `vr_worldui_panels_test`:
+  the swim panel not shown on a flat screen, Static Visor Crosshair shown, Air Supply / Underwater FX never: flat 28/0,
+  VR 30/0. `vr_restock_test [seconds, 60]` (new, vr_restocktest.cpp): each func_vr_restock has no more near at the end
+  than half way, a weapon's 1..count: vrtutorial 24/0, also after a coop session and e1m1 24/0. `vr_water_view_test`
+  (new): under water (vrtutorial pool A, `setpos 3920 800 120`), the underwater view on: flat 4/0, VR 3/0. All in Debug >
+  Tools / Tests. vr_menu_path_check vrcalibration: 0 missing; menu_paths.txt regenerated.
+  Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script "map vrtutorial;vr_restock_test" -Filter restock_test -QuitOn
+  "restock_test: [0-9]+ passed"`. Review images: qvr-kit/scratch/fb1127n/tutfix3_flat.png (range panel Crosshair Off
+  and Classic at one size; the pool wall without a panel; under water), tutfix3_vr.png (the swim panel).
+  Scenes: tutorial_swimpanel, tutorial_rangepanel, tutorial_blades (new), vrstart_panels.
+## Flat: torch beam bob, held wall torch flame, reload interrupts (branch agent/flatfix, 2026-12-01)
+
+His words (words_1201t.md): 13 "The newly added flashlight beam annoyingly bobs up and down extremely in flatscreen
+first-person when the player is running ... make it tweakable/tunable. By default it should be 2% of what it is now." 17 "The
+3d model flame on held walltorches seems to lag behind a little bit too much when moving in flatscreen, it also doesn't seem to
+respect the camera/viewmodel bobbing." 19 "pressing the RMB button while the reload is underway causes both the hand to punch
+and enter ADS at the same time. The punch should not happen, we should just enter ADS and interrupt the reload. Please also
+review all other edge cases regarding actions that can interrupt reloads".
+
+- Beam bob (vr_flashlight.cpp headPose, flatplay::viewMove): the flat torch sat on the pose's still eye while the drawn view
+  bobbed past it (5.8 units up and down against the view at a run). It now rides the drawn view's own move and turn (bob, step
+  easing, roll, kick) but `vr_flat_flashlight_bob` of it (Tunables > Flatscreen, "Torch Beam Bob", default 0.02; 1 = old).
+  Measured: 5.804 -> 0.116 units (2.0%). `vr_flashlight_bobtrace N` (Debug > Reports).
+- Held wall torch flame (vr_walltorch.cpp followDrawn, called at the end of VR_SetupViewEntities): the flame was made in
+  CL_ReadFromServer on the stick where the game put it, before the view moved the held stick onto the drawn hand (bob, sway,
+  turn lag): up to 5.7 units behind. Now moved onto the drawn stick's head each frame (orientation kept: it still rises and
+  leans from the head's motion), its fire particles let out there. VR's drawn held props get the same. `vr_walltorch_flame_follow`
+  (default 1; 0 = old), `vr_walltorch_flametrace N`. Measured: gap 5.707 -> 0.000.
+- Reload interrupts (procedural reload, the shotgun two-handed): RMB routed the round in the free hand as a prop, so the off
+  hand punched (the punch cancelled the reload) and then the held button aimed. Now the reload's round is no prop
+  (flatplay routeButtons): RMB is the ironsight's, and the ironsight asked for (held, toggled, vr_flat_aim) cancels the trip
+  (flatsight::adsWanted). The hands' own keys (swap, throw/drop, quick grenade, holster/drop keys, force grab, attach) did nothing
+  or worse (B dropped the carried round): now flatplay::keyHeld asks flatprocreload::holdsBack, which cancels the trip (impulse
+  106, the round back in the pouch) and holds the key back until the server's reload stops (2-4 frames), then the press goes
+  through. Matrix (each pressed 20 frames into a trip; Misc/quakevr/flatinterrupt_test.sh):
+  fire: cancels, fires | RMB held / toggle: cancels, ADS, no punch | V punch, shove, kick: cancel, strike | swap (3): cancels,
+  swaps | quick grenade (G), throw/drop (B), holster (5), force grab, attach: cancel, then act | wheel (1/2), toolgun: cancel
+  (the server: hand / weapon changed) | sprint, jump, crouch, E use: the reload goes on.
+- Tests: flatbeambob_test.sh (6/0), flatflame_test.sh (6/0), flatinterrupt_test.sh (18 cases, 53/0). Scene flat_torch_run.
+- Open: a tap of a hands' key shorter than the cancel (2-4 frames) only cancels. Kick cancels the reload (the server treats it as
+  a shove: kept, consistent with the quick melee). The timed (dual) reload's interrupts were not reviewed here.
+
+## modellight: the skin colour on the neck, not the helmet; body parts' light in darkness (branch agent/modellight, 2026-12-01)
+
+His words (words_1201t.md): 12. "some parts of the player model seem to be fullbright or lighted even in total darkness
+(e.g. back pouch, pauldrons, ammo pouch, ammo inside ammo pouch). They should be consistently lighted like the rest of the
+models." 21. "Skin color customization does not seem to affect the player's neck. It also seems to incorrectly affect
+the helmet's metal texture. It should only affect the skin."
+
+Skin colour (21, done). The body's skin masks (progs/vrbody_NN_00_skinmask.tga, Misc/quakevr/make_skin_masks.py) held
+only the arms' block (v < 0.4); the neck lives in the head block (v 0.424 .. 0.441). The masks now also take the head
+block's texels painted in the skin's colours (palette 116-127; 112-115 are BROWN's leather), so the neck and the
+placeholder face are tinted, the hair not. The ranger's head (vr_rangerhead.cpp VR_RangerHeadImage) marked every texel of
+palette row 7 (112-127) as skin; his helmet's metal and beard use that row's darks, scattered. Now faceSkin: a texel of
+116+ or 114+ counts only where at least half of the 5 x 5 round it (in his skin) is 116+: his forehead, cheeks and chin,
+not the helmet's speckles (helmet back region: 469 texels before, 25 now, those the neck's bottom edge).
+`vr_body_skin_mask_check [skin]` (a test): the neck's band tinted (100 % now, 0 before), his face tinted (867 texels),
+texels amid his helmet's metal tinted 0 (of 20969; 6468 would have been under the old rule) -> `skinmask_test: 3 passed,
+0 failed`. Scene `skintone_neck` (Skin Tone -1).
+
+Light in darkness (12, NOT fixed: cause not found). `vr_body_light_check` records the light each view entity is drawn in
+(VR_AliasLightModifier, after the minimum light and the curve) and compares the pauldrons, lames, the grenade and ammo
+pouches, the rounds in the ammo pouch and the holstered weapons with the body, and checks their skins for fullbright
+texels. In vrtutorial's dark course (quest_darkroom), VR and flatscreen, flashlight off and on its head: every part 0.85
+to 1.01 times the body's light, no fullbright texels in vrpauldron(_arm), vrpouch(_ammo), vr_shell_live (their skins
+have no palette 224+ texels; no _luma/_glow files). So the CPU-side light and the fullbright layer are not the cause.
+Screens with model light grid intensity 0 and with r_dynamic 0 did not reproduce his pictures (lit pauldrons and back
+pouch, black body): the pauldrons only a little lighter. Left to check: the shader's per-pixel terms that differ between
+the body (vr_gl_alias_body 2: dynamic lights added flat, R_AliasLightFinishBody) and the attached models (per pixel:
+vr_dlight_models), the ambient cube each reads (vr_ambient.cpp gridPoint: view entities at their origin with the eye as
+the anchor) and his flatscreen third-person view in a truly black spot (his screenshots fb1201t_3/4). The check only
+compares parts drawn in the view (a part culled is never lit: look at the body, e.g. `vr_mock_camera 0 1.9 -0.6 45 180`).
+## Third-person camera: follows the ragdoll, camera angle, F10 (branch agent/tpcam, 2026-12-01)
+
+His words (flatscreen feedback 2026-12-01): 2. "Dying with third person camera enabled should not go into the first-person
+death camera mode, the camera should follow the player ragdoll still in third person." 5. "Please also add customizable
+rotation offsets for the third person camera, to let the player experiment with other camera styles (e.g. bird's eye
+view). The aiming should be unaffected, the dynamic crosshair will point to where the player is aiming. Going into ADS
+will normally use the first-person camera." 8. "Please change the F10 key from "quit" to "toggle third person mode" by
+default."
+
+- Dying: `vr_flat_tp_death` (1) keeps the camera on while dead (`flattp::on`), its pivot eased onto the ragdoll's head
+  (`deathview::bodyEyes`) `vr_flat_tp_death_lift` (16) above it; `VR_FlatDeathView` clears the death view instead
+  (head drawn), the hands and gear are hidden (`vr_view.cpp`, as for the immersive death view), Quake's dead roll 80 left
+  out. Menu: Third-Person Camera > Dying.
+- Camera Angle: `vr_flat_tp_pitch` / `_yaw` / `_roll` (0) turn the drawn view only; the crosshair moves to the look's
+  line on the turned view (`flattp::aimShift` in `VR_FlatCrosshairShift`: both the visor and Quake's crosshair); the turn
+  goes over the sights' travel in both sight modes. Ranges raised for it: Distance Behind to 400, Height Above Eyes to
+  +-256. Position offsets unchanged otherwise.
+- F10: `bind F10 "vr_flat_tp_toggle"` in quakevr/default.cfg and default_cfg.h (a saved config keeps its own bind).
+- Files: vr_flattp.cpp/.hpp, vr_deathview.cpp/.hpp, vr_flatplay.cpp, vr_flatsight.cpp, vr_view.cpp, vr_cvars.inc, menu
+  rows/pages, FLATPLAY.md ("The third-person camera"). Scene `flat_tp_camera`.
+- Test: `vr_flat_tp_test` grew steps 9-13 (turned: view turned by 20 15 10, aim point unchanged, shot on the moved
+  crosshair; sighted turned: first person, no turn; dead via impulse 195: out on the ragdoll's head, no death view, roll =
+  the turn's): 13 passed, 0 failed. `exec default.cfg; bind F10` prints vr_flat_tp_toggle.
+- Open: the dead camera's arm is the live one (56 behind at the look's pitch); a lying body can fill the view until the
+  mouse looks down; a death-specific distance or pitch could follow if he wants one.

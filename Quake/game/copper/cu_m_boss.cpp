@@ -654,7 +654,7 @@ void cu_boss_missile1 ()
 	t0 = qc::cu_alive(self->enemy);
 	if (!QI(t0))
 	{
-		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
+		self.set (&qfields::enemy, qc::cu_get_closest_client());
 	}
 	// if (random() < 0.66) cu_ReprioritizeEnemy();
 	t0 = qbi::random() < 0.660000026f;
@@ -780,7 +780,7 @@ void cu_boss_missile12 ()
 	t0 = qc::cu_alive(self->enemy);
 	if (!QI(t0))
 	{
-		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
+		self.set (&qfields::enemy, qc::cu_get_closest_client());
 	}
 	// if (random() < 0.66) cu_ReprioritizeEnemy();
 	t0 = qbi::random() < 0.660000026f;
@@ -1442,7 +1442,7 @@ void cu_boss_missile (glm::vec3 cu_p)
 	}
 	cu_vec = qbi::normalize(cu_dir);
 	// cu_missile = cu_launch_lavamissile (cu_org, cu_vec*cu_spd);
-	cu_missile = qc::cu_launch_lavamissile(cu_org, cu_vec * cu_spd);
+	cu_missile = qc::cu_launch_lavamissile(cu_org, cu_vec * cu_spd).ofs ();
 	// cu_missile.avelocity = '200 100 300';
 	Ent (cu_missile).set (&qfields::avelocity, glm::vec3(200.0f, 100.0f, 300.0f));
 	// cu_missile.dmg = 100;
@@ -1481,7 +1481,7 @@ void cu_boss_missile (glm::vec3 cu_p)
 			return;
 		}
 		// self.enemy = cu_get_closest_client(); // break out of infights with dead monsters
-		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
+		self.set (&qfields::enemy, qc::cu_get_closest_client());
 	}
 	// }
 s822429:
@@ -1620,7 +1620,7 @@ void cu_boss_awake ()
 	if (QI(QCPP_SNE(E(self->enemy)->classname, QSTR(53483, "player"))))
 	{
 		// self.enemy = cu_get_closest_client(); // just get mad at player1 for now
-		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
+		self.set (&qfields::enemy, qc::cu_get_closest_client());
 	}
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);

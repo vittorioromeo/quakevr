@@ -113,6 +113,7 @@ void addBloodAt(const glm::vec3& surface, float amount);
 // vr_water_blood_test [distance] [amount]: a cloud on the liquid below a point that far ahead (96); vr_water_blood_info:
 // the clouds now.
 void bloodTest_f();
+void viewTest_f(); // vr_water_view_test: the underwater view on with the view in a liquid (a flat screen's too: tutfix3)
 void bloodInfo_f();
 
 // How fast the ripples spread on a liquid (CONTENTS_*: lava's slow, slime's slower than water's), in units a second:

@@ -95,7 +95,7 @@ float VR_WPT_FitNow (float grunt, float knight, float dknight)
 }
 
 // vr_wornpack_test.qc:32
-int VR_WPT_FitCvar (Str which)
+Str VR_WPT_FitCvar (Str which)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WPT_FitCvar);
@@ -118,11 +118,11 @@ int VR_WPT_FitCvar (Str which)
 		}
 		ternary = ternary_77501;
 	}
-	return bi::strcat (Str (ternary), which).id ();
+	return bi::strcat (Str (ternary), which);
 }
 
 // vr_wornpack_test.qc:49
-int VR_WPT_SpawnKind (Ent p, float kind, float wid, float side, float ahead, float away)
+Ent VR_WPT_SpawnKind (Ent p, float kind, float wid, float side, float ahead, float away)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WPT_SpawnKind);
@@ -171,11 +171,11 @@ int VR_WPT_SpawnKind (Ent p, float kind, float wid, float side, float ahead, flo
 	// g.health = 1000;
 	Ent (g_).set (&qfields::health, 1000.0f);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_wornpack_test.qc:70
-int VR_WPT_Spawn (Ent p, float wid, float side, float ahead, float away)
+Ent VR_WPT_Spawn (Ent p, float wid, float side, float ahead, float away)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WPT_Spawn);
@@ -301,29 +301,29 @@ void VR_WPT_Begin (Ent p)
 	// cvar_set("vr_worn_backpack_debug", ftos(max(1, vr_wpt_old_debug)));
 	bi::cvar_set (QSTRS(53397, "vr_worn_backpack_debug"), Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_wpt_old_debug)).bits ())));
 	// vr_wpt_e = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_SHOTGUN, 60, 120, FALSE); // (the loot's control: an enforcer drops its own)
-	G->vr_wpt_e = Ent (qc::VR_WPT_SpawnKind(p, G->TRUE_, 4.0f, 60.0f, 120.0f, G->cVR_OffHand));
+	G->vr_wpt_e = qc::VR_WPT_SpawnKind(p, G->TRUE_, 4.0f, 60.0f, 120.0f, G->cVR_OffHand);
 	// cvar_set("vr_worn_backpack_pool", "30");
 	bi::cvar_set (QSTRS(53417, "vr_worn_backpack_pool"), QSTRS(60446, "30"));
 	// cvar_set("vr_worn_backpack_hit_roll", "0");
 	bi::cvar_set (QSTRS(53407, "vr_worn_backpack_hit_roll"), QSTRS(53525, "0"));
 	// vr_wpt_a = VR_WPT_Spawn(p, WID_SHOTGUN, -60, 120, TRUE);
-	G->vr_wpt_a = Ent (qc::VR_WPT_Spawn(p, 4.0f, -60.0f, 120.0f, G->TRUE_));
+	G->vr_wpt_a = qc::VR_WPT_Spawn(p, 4.0f, -60.0f, 120.0f, G->TRUE_);
 	// vr_wpt_b = VR_WPT_Spawn(p, WID_SHOTGUN, 35, 70, FALSE);
-	G->vr_wpt_b = Ent (qc::VR_WPT_Spawn(p, 4.0f, 35.0f, 70.0f, G->cVR_OffHand));
+	G->vr_wpt_b = qc::VR_WPT_Spawn(p, 4.0f, 35.0f, 70.0f, G->cVR_OffHand);
 	// vr_wpt_c = VR_WPT_Spawn(p, WID_SHOTGUN, 25, 150, FALSE);
-	G->vr_wpt_c = Ent (qc::VR_WPT_Spawn(p, 4.0f, 25.0f, 150.0f, G->cVR_OffHand));
+	G->vr_wpt_c = qc::VR_WPT_Spawn(p, 4.0f, 25.0f, 150.0f, G->cVR_OffHand);
 	// vr_wpt_d = VR_WPT_Spawn(p, WID_SHOTGUN, 0, 200, FALSE);
-	G->vr_wpt_d = Ent (qc::VR_WPT_Spawn(p, 4.0f, 0.0f, 200.0f, G->cVR_OffHand));
+	G->vr_wpt_d = qc::VR_WPT_Spawn(p, 4.0f, 0.0f, 200.0f, G->cVR_OffHand);
 	// vr_wpt_f = VR_WPT_Spawn(p, WID_SHOTGUN, 90, 200, FALSE);
-	G->vr_wpt_f = Ent (qc::VR_WPT_Spawn(p, 4.0f, 90.0f, 200.0f, G->cVR_OffHand));
+	G->vr_wpt_f = qc::VR_WPT_Spawn(p, 4.0f, 90.0f, 200.0f, G->cVR_OffHand);
 	// vr_wpt_g = VR_WPT_Spawn(p, WID_NAILGUN, -50, 40, TRUE);
-	G->vr_wpt_g = Ent (qc::VR_WPT_Spawn(p, 6.0f, -50.0f, 40.0f, G->TRUE_));
+	G->vr_wpt_g = qc::VR_WPT_Spawn(p, 6.0f, -50.0f, 40.0f, G->TRUE_);
 	// vr_wpt_sm = VR_WPT_Spawn(p, WID_NAILGUN, -85, 70, TRUE);
-	G->vr_wpt_sm = Ent (qc::VR_WPT_Spawn(p, 6.0f, -85.0f, 70.0f, G->TRUE_));
+	G->vr_wpt_sm = qc::VR_WPT_Spawn(p, 6.0f, -85.0f, 70.0f, G->TRUE_);
 	// vr_wpt_s = VR_WPT_Spawn(p, WID_SWORD, 100, 100, FALSE);
-	G->vr_wpt_s = Ent (qc::VR_WPT_Spawn(p, 13.0f, 100.0f, 100.0f, G->cVR_OffHand));
+	G->vr_wpt_s = qc::VR_WPT_Spawn(p, 13.0f, 100.0f, 100.0f, G->cVR_OffHand);
 	// vr_wpt_u = VR_WPT_Spawn(p, -1, -30, 180, FALSE);
-	G->vr_wpt_u = Ent (qc::VR_WPT_Spawn(p, -1.0f, -30.0f, 180.0f, G->cVR_OffHand));
+	G->vr_wpt_u = qc::VR_WPT_Spawn(p, -1.0f, -30.0f, 180.0f, G->cVR_OffHand);
 	// vr_wpt_f.netname = "F";
 	G->vr_wpt_f.set (&qfields::netname, QSTRS(56274, "F"));
 	// vr_wpt_a.netname = "A";
@@ -504,7 +504,7 @@ void VR_WPT_Standing (Ent p)
 	// float up0 = mid_z;
 	up0 = mid.z;
 	// string upName = VR_WPT_FitCvar("z");
-	upName = qc::VR_WPT_FitCvar(QSTRS(55421, "z"));
+	upName = qc::VR_WPT_FitCvar(QSTRS(55421, "z")).id ();
 	// string otherName = vr_wpt_kind == VR_AM_KNIGHT ? "vr_worn_backpack_grunt_z" : "vr_worn_backpack_knight_z";
 	if (G->vr_wpt_kind == G->VR_ATT_DAGGER_)
 	{
@@ -1244,7 +1244,7 @@ void VR_WPL_Standing (Ent p)
 		if (G->vr_wpt_frames == 1.0f)
 		{
 			// g = VR_WPT_Spawn(p, WID_SHOTGUN, 0, 44, TRUE);
-			g_ = qc::VR_WPT_Spawn(p, 4.0f, 0.0f, 44.0f, G->TRUE_);
+			g_ = qc::VR_WPT_Spawn(p, 4.0f, 0.0f, 44.0f, G->TRUE_).ofs ();
 			// g.netname = "G";
 			Ent (g_).set (&qfields::netname, QSTRS(72510, "G"));
 			// g.enemy = world;
@@ -1534,7 +1534,7 @@ void VR_WPL_Down (Ent p)
 		if (G->vr_wpt_frames == 1.0f)
 		{
 			// b = VR_WPT_Spawn(p, WID_SHOTGUN, 60, 90, FALSE); // (not where G was thrown)
-			b = qc::VR_WPT_Spawn(p, 4.0f, 60.0f, 90.0f, G->cVR_OffHand);
+			b = qc::VR_WPT_Spawn(p, 4.0f, 60.0f, 90.0f, G->cVR_OffHand).ofs ();
 			// b.netname = "B";
 			Ent (b).set (&qfields::netname, QSTRS(72507, "B"));
 			// vr_wpt_b = b;
@@ -1746,11 +1746,11 @@ void VR_WPL_Others (Ent p)
 	if (G->vr_wpt_frames == 1.0f)
 	{
 		// vr_wpt_a = VR_WPT_Spawn(p, WID_SHOTGUN, -60, 120, TRUE);
-		G->vr_wpt_a = Ent (qc::VR_WPT_Spawn(p, 4.0f, -60.0f, 120.0f, G->TRUE_));
+		G->vr_wpt_a = qc::VR_WPT_Spawn(p, 4.0f, -60.0f, 120.0f, G->TRUE_);
 		// vr_wpt_a.netname = "A";
 		G->vr_wpt_a.set (&qfields::netname, QSTRS(56272, "A"));
 		// vr_wpt_d = VR_WPT_Spawn(p, WID_SHOTGUN, 0, 200, FALSE);
-		G->vr_wpt_d = Ent (qc::VR_WPT_Spawn(p, 4.0f, 0.0f, 200.0f, G->cVR_OffHand));
+		G->vr_wpt_d = qc::VR_WPT_Spawn(p, 4.0f, 0.0f, 200.0f, G->cVR_OffHand);
 		// vr_wpt_d.netname = "D";
 		G->vr_wpt_d.set (&qfields::netname, QSTRS(72509, "D"));
 		// return;
@@ -1868,11 +1868,11 @@ void VR_WPB_Begin (Ent p)
 	// cvar_set("vr_worn_backpack_hit_roll", "1");
 	bi::cvar_set (QSTRS(53407, "vr_worn_backpack_hit_roll"), QSTRS(54853, "1"));
 	// vr_wpt_a = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_SHOTGUN, 0, 100, TRUE);
-	G->vr_wpt_a = Ent (qc::VR_WPT_SpawnKind(p, G->TRUE_, 4.0f, 0.0f, 100.0f, G->TRUE_));
+	G->vr_wpt_a = qc::VR_WPT_SpawnKind(p, G->TRUE_, 4.0f, 0.0f, 100.0f, G->TRUE_);
 	// vr_wpt_s = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_SWORD, 90, 100, FALSE);
-	G->vr_wpt_s = Ent (qc::VR_WPT_SpawnKind(p, G->TRUE_, 13.0f, 90.0f, 100.0f, G->cVR_OffHand));
+	G->vr_wpt_s = qc::VR_WPT_SpawnKind(p, G->TRUE_, 13.0f, 90.0f, 100.0f, G->cVR_OffHand);
 	// vr_wpt_u = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, -1, -90, 100, FALSE);
-	G->vr_wpt_u = Ent (qc::VR_WPT_SpawnKind(p, G->TRUE_, -1.0f, -90.0f, 100.0f, G->cVR_OffHand));
+	G->vr_wpt_u = qc::VR_WPT_SpawnKind(p, G->TRUE_, -1.0f, -90.0f, 100.0f, G->cVR_OffHand);
 	// vr_wpt_a.netname = "A";
 	G->vr_wpt_a.set (&qfields::netname, QSTRS(56272, "A"));
 	// vr_wpt_frames = 0;
@@ -2093,9 +2093,9 @@ void VR_WPR_Run (Ent p)
 	// vr_wpt_old_debug = cvar_hget(cvarh_vr_worn_backpack_debug);
 	G->vr_wpt_old_debug = qbi::cvar_hget(G->cvarh_vr_worn_backpack_debug);
 	// entity g = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_SHOTGUN, 0, 120, FALSE);
-	g_ = qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 4.0f, 0.0f, 120.0f, G->cVR_OffHand);
+	g_ = qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 4.0f, 0.0f, 120.0f, G->cVR_OffHand).ofs ();
 	// entity k = VR_WPT_SpawnKind(p, VR_AM_KNIGHT, WID_SWORD, 60, 120, FALSE);
-	k = qc::VR_WPT_SpawnKind(p, G->VR_ATT_DAGGER_, 13.0f, 60.0f, 120.0f, G->cVR_OffHand);
+	k = qc::VR_WPT_SpawnKind(p, G->VR_ATT_DAGGER_, 13.0f, 60.0f, 120.0f, G->cVR_OffHand).ofs ();
 	// VR_Test_Check(g.vr_wp_worn == 1 && !k.vr_wp_worn, "a gun's wears one, a sword's none");
 	t0 = E(g_)->vr_wp_worn == 1.0f;
 	if (QI(t0))
@@ -2156,7 +2156,7 @@ void VR_WPR_Run (Ent p)
 	t0 = t0 && t1;
 	qc::VR_Test_Check(float(t0 && E(k)->vr_wp_had), QSTRS(72575, "rolled a gun: it wears one"));
 	// entity e = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_SWORD, -60, 120, FALSE);
-	e = qc::VR_WPT_SpawnKind(p, G->TRUE_, 13.0f, -60.0f, 120.0f, G->cVR_OffHand);
+	e = qc::VR_WPT_SpawnKind(p, G->TRUE_, 13.0f, -60.0f, 120.0f, G->cVR_OffHand).ofs ();
 	// g.vr_agr = 1;
 	Ent (g_).set (&qfields::vr_agr, 1.0f);
 	// e.vr_agr = 1;
@@ -2198,13 +2198,13 @@ void VR_WPT_Eyeshot (Ent p)
 	}
 	near_ = ternary;
 	// entity g1 = VR_WPT_Spawn(p, WID_SHOTGUN, -24, near, TRUE);
-	g1 = qc::VR_WPT_Spawn(p, 4.0f, -24.0f, near_, G->TRUE_);
+	g1 = qc::VR_WPT_Spawn(p, 4.0f, -24.0f, near_, G->TRUE_).ofs ();
 	// entity g2 = VR_WPT_Spawn(p, WID_SHOTGUN, 24, near, FALSE);
-	g2 = qc::VR_WPT_Spawn(p, 4.0f, 24.0f, near_, G->cVR_OffHand);
+	g2 = qc::VR_WPT_Spawn(p, 4.0f, 24.0f, near_, G->cVR_OffHand).ofs ();
 	// g2.angles_y = g2.angles_y + 90;
 	QSETF(g2, fld::angles_y, 704848, E(g2)->angles.y + 90.0f);
 	// entity g3 = VR_WPT_Spawn(p, WID_SHOTGUN, 60, 110, FALSE);
-	g3 = qc::VR_WPT_Spawn(p, 4.0f, 60.0f, 110.0f, G->cVR_OffHand);
+	g3 = qc::VR_WPT_Spawn(p, 4.0f, 60.0f, 110.0f, G->cVR_OffHand).ofs ();
 	// VR_WPT_KnockDown(g3, p, 40);
 	qc::VR_WPT_KnockDown(Ent (g3), p, 40.0f);
 	// g1.netname = g2.netname = g3.netname = "eyeshot";
@@ -2284,7 +2284,7 @@ void VR_WPP_Frame (Ent p)
 			bi::remove (G->vr_wpt_a);
 		}
 		// vr_wpt_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, -1, 0, 44, behind);
-		G->vr_wpt_a = Ent (qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, -1.0f, 0.0f, 44.0f, behind));
+		G->vr_wpt_a = qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, -1.0f, 0.0f, 44.0f, behind);
 		// vr_wpt_a.vr_ag_main_wid = WID_SHOTGUN; // (its hands empty as this test's bodies always were: the pack by a gun stowed)
 		G->vr_wpt_a.set (&qfields::vr_ag_main_wid, 4.0f);
 		// VR_WP_Spawn(vr_wpt_a);
@@ -2595,17 +2595,17 @@ void VR_WPT_FitNow ()
 void VR_WPT_FitCvar ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_WPT_FitCvar (Str (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_WPT_FitCvar (Str (I(OFS_PARM0))).id ();
 }
 void VR_WPT_SpawnKind ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_WPT_SpawnKind (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
+	I(OFS_RETURN) = qc::VR_WPT_SpawnKind (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5)).ofs ();
 }
 void VR_WPT_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_WPT_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	I(OFS_RETURN) = qc::VR_WPT_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4)).ofs ();
 }
 void VR_WPT_Loose ()
 {

@@ -13,18 +13,33 @@
 // traces the shot itself. Aiming down the sights: back to his own eyes over the ironsight's travel (vr_flat_tp_aim 0), or
 // the camera kept, drawn in over the shoulder (vr_flat_tp_aim 1).
 //
-// Flatscreen play only, and only with vr_flat_tp on, alive, out of the fly camera and the orbit aid: a headset and the
-// option off draw exactly what they drew before (every entry point returns at once).
+// Its view can be turned off the look (vr_flat_tp_pitch / _yaw / _roll: a bird's eye view, say; his request 2026-12-01):
+// only the drawn view turns, the aim stays the look's, and the crosshair is drawn where the look's line is on the turned
+// view (aimShift); the turn goes over the sights' travel as the camera does. Dead (vr_flat_tp_death 1, his request
+// 2026-12-01), it stays out, following the ragdoll's head (vr_flat_tp_death_lift above it), instead of the first-person
+// death view; the hands and the gear are not drawn then.
+//
+// Flatscreen play only, and only with vr_flat_tp on, alive (or following the ragdoll), out of the fly camera and the orbit
+// aid: a headset and the option off draw exactly what they drew before (every entry point returns at once).
 
 #pragma once
 
+#include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
 namespace qvr::flattp
 {
 
-// The camera can be up this frame: flatscreen play, vr_flat_tp on, alive, no intermission, fly camera or orbit aid.
+// The camera can be up this frame: flatscreen play, vr_flat_tp on, alive or following the ragdoll (vr_flat_tp_death), no
+// intermission, fly camera or orbit aid.
 [[nodiscard]] bool on();
+
+// Dead and following the ragdoll (on(), vr_flat_tp_death 1): the death view stays out, the hands and gear are not drawn.
+[[nodiscard]] bool followingBody();
+
+// Where the look's line is on the drawn view, off the screen's centre, as fractions of the screen's height (x right, y
+// down): the camera's turn (vr_flat_tp_pitch / _yaw / _roll) moved it. 0 0 with no turn, the camera not up or sighted.
+[[nodiscard]] glm::vec2 aimShift();
 
 // The drawn view stands off his eyes (the camera's offset this frame is more than a hair): the hands and the body stay on
 // the body (flatplay::viewIsHisOwn says no), the body is drawn with its head. False with the camera off, and once the
@@ -47,7 +62,7 @@ namespace qvr::flattp
 
 // V_CalcRefdef (VR_FlatThirdPersonView): the drawn view moved out to the camera, the state stepped. `bob`: the walk's bob
 // V_CalcRefdef put into the eye, which the camera leaves out.
-void view(float* vieworg, const float* viewangles, float bob);
+void view(float* vieworg, float* viewangles, float bob);
 
 // Once a frame (flatplay::frame): the field of view's recalculation asked for when its scale moves, the test's step.
 void frame(bool on);

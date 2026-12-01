@@ -192,7 +192,7 @@ float VR_TestImpulse ()
 		// vector eye = self.origin + self.view_ofs;
 		eye = E(G->self)->origin + E(G->self)->view_ofs;
 		// entity b = VR_Blow(cVR_MainHand);
-		b = qc::VR_Blow(G->TRUE_);
+		b = qc::VR_Blow(G->TRUE_).ofs ();
 		// b.mh_thing = self.impulse == 126 ? VR_MTHING_SWORD : VR_MTHING_CROWBAR;
 		if (E(G->self)->impulse == 126.0f)
 		{
@@ -361,7 +361,7 @@ float VR_TestImpulse ()
 		if (spawnKind == 105.0f)
 		{
 			// spawned = VR_Test_Spawn(spawnPlayer, 1, spawnAt, -1);
-			spawned = qc::VR_Test_Spawn(Ent (spawnPlayer), 1.0f, spawnAt, -1.0f);
+			spawned = qc::VR_Test_Spawn(Ent (spawnPlayer), 1.0f, spawnAt, -1.0f).ofs ();
 			// if(spawned)
 			if (spawned)
 			{
@@ -446,7 +446,7 @@ float VR_TestImpulse ()
 			{
 				ternary_77522 = 2.0f;
 			}
-			spawned = qc::VR_Crate_TestSpawn(G->trace_endpos, ternary_77522, E(spawnPlayer)->v_viewangle.y + 30.0f, float(spawnKind == 109.0f));
+			spawned = qc::VR_Crate_TestSpawn(G->trace_endpos, ternary_77522, E(spawnPlayer)->v_viewangle.y + 30.0f, float(spawnKind == 109.0f)).ofs ();
 			// else if(spawnKind >= 120 && spawnKind <= 124)
 		}
 		else if ((spawnKind >= 120.0f) && (spawnKind <= 124.0f))
@@ -454,7 +454,7 @@ float VR_TestImpulse ()
 			// traceline(spawnAt + '0 0 8', spawnAt - '0 0 256', TRUE, self); // (on the floor)
 			bi::traceline (spawnAt + glm::vec3(0.0f, 0.0f, 8.0f), spawnAt - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
 			// spawned = VR_Crate_ClimbTestSpawn(trace_endpos, spawnPlayer.v_viewangle_y, spawnKind - 119);
-			spawned = qc::VR_Crate_ClimbTestSpawn(G->trace_endpos, E(spawnPlayer)->v_viewangle.y, spawnKind - 119.0f);
+			spawned = qc::VR_Crate_ClimbTestSpawn(G->trace_endpos, E(spawnPlayer)->v_viewangle.y, spawnKind - 119.0f).ofs ();
 			// else if(spawnKind == 111 || spawnKind == 112)
 		}
 		else if ((spawnKind == 111.0f) || (spawnKind == 112.0f))
@@ -724,7 +724,7 @@ float VR_TestImpulse ()
 			// float spawnFaceYaw = VR_TestSpawn_FacingYaw(spawnPlayer); // (given before its spawn function: its ideal_yaw too)
 			spawnFaceYaw = qc::VR_TestSpawn_FacingYaw(Ent (spawnPlayer));
 			// spawned = VR_Test_Spawn(spawnPlayer, spawnKind, spawnAt, spawnFaceYaw);
-			spawned = qc::VR_Test_Spawn(Ent (spawnPlayer), spawnKind, spawnAt, spawnFaceYaw);
+			spawned = qc::VR_Test_Spawn(Ent (spawnPlayer), spawnKind, spawnAt, spawnFaceYaw).ofs ();
 			// if(spawned)
 			if (spawned)
 			{
@@ -1050,12 +1050,12 @@ float VR_TestImpulse ()
 		{
 		case 1:
 			// shot = LaunchLaser(shooter.origin, dir);
-			shot = qc::LaunchLaser(E(shooter)->origin, dir);
+			shot = qc::LaunchLaser(E(shooter)->origin, dir).ofs ();
 			// else if(kind == 2)
 			break;
 		case 2:
 			// shot = launch_spike(shooter.origin, dir);
-			shot = qc::launch_spike(E(shooter)->origin, dir);
+			shot = qc::launch_spike(E(shooter)->origin, dir).ofs ();
 			// shot.velocity = dir * 600;
 			Ent (shot).set (&qfields::velocity, dir * 600.0f);
 			// shot.classname = "wizspike";
@@ -1112,7 +1112,7 @@ float VR_TestImpulse ()
 				}
 			}
 			// shot = launch_spike(shooter.origin, dir);
-			shot = qc::launch_spike(E(shooter)->origin, dir);
+			shot = qc::launch_spike(E(shooter)->origin, dir).ofs ();
 			// shot.velocity = dir * (player.impulse == 246 ? 600 : 300);
 			if (E(player_77568)->impulse == 246.0f)
 			{

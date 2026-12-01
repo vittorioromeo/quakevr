@@ -89,6 +89,7 @@ constexpr int VR_BMP_Frame = 4113;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1451,31 +1452,31 @@ void ArraySet_vr_ttk_res (float indexs___, float value___)
 
 
 // vr_beastarmour_test.qc:37
-int VR_BAT_Ent (float i)
+Ent VR_BAT_Ent (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BAT_Ent);
 	// if(i == 0) return vr_bat_e0;
 	if (i == 0.0f)
 	{
-		return G->vr_bat_e0.ofs ();
+		return G->vr_bat_e0;
 	}
 	// if(i == 1) return vr_bat_e1;
 	if (i == 1.0f)
 	{
-		return G->vr_bat_e1.ofs ();
+		return G->vr_bat_e1;
 	}
 	// if(i == 2) return vr_bat_e2;
 	if (i == 2.0f)
 	{
-		return G->vr_bat_e2.ofs ();
+		return G->vr_bat_e2;
 	}
 	// return vr_bat_e3;
-	return G->vr_bat_e3.ofs ();
+	return G->vr_bat_e3;
 }
 
 // vr_beastarmour_test.qc:48
-int VR_BAT_Spawn (Ent p, float kind, float side, float ahead, float turn)
+Ent VR_BAT_Spawn (Ent p, float kind, float side, float ahead, float turn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BAT_Spawn);
@@ -1540,21 +1541,21 @@ int VR_BAT_Spawn (Ent p, float kind, float side, float ahead, float turn)
 	// g.health = 1000;
 	Ent (g_).set (&qfields::health, 1000.0f);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_beastarmour_test.qc:68
-int VR_BAT_SpawnOwn (Ent p, float kind, float side, float ahead, float turn)
+Ent VR_BAT_SpawnOwn (Ent p, float kind, float side, float ahead, float turn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BAT_SpawnOwn);
 	int g_;
 	// entity g = VR_BAT_Spawn(p, kind, side, ahead, turn);
-	g_ = qc::VR_BAT_Spawn(p, kind, side, ahead, turn);
+	g_ = qc::VR_BAT_Spawn(p, kind, side, ahead, turn).ofs ();
 	// g.health = vr_bat_spawn_health;
 	Ent (g_).set (&qfields::health, G->vr_bat_spawn_health);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_beastarmour_test.qc:76
@@ -1689,7 +1690,7 @@ float VR_BAT_SizeSpread (float i, float first)
 	int e;
 	glm::vec3 size;
 	// entity e = VR_BAT_Ent(i);
-	e = qc::VR_BAT_Ent(i);
+	e = qc::VR_BAT_Ent(i).ofs ();
 	// float k, worst = 0;
 	worst = 0.0f;
 	// for(k = 0; k < VR_AR_PIECES; k++)
@@ -2268,13 +2269,13 @@ void VR_BAT_Frame (float req)
 		if (req == 16.0f)
 		{
 			// VR_AgArmor_Give(VR_BAT_SpawnOwn(p, 0, -84, 150, 0), 1, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_BAT_SpawnOwn(Ent (p), 0.0f, -84.0f, 150.0f, 0.0f)))), 1.0f, 1023.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_BAT_SpawnOwn(Ent (p), 0.0f, -84.0f, 150.0f, 0.0f).bits ())), 1.0f, 1023.0f);
 			// VR_AgArmor_Give(VR_BAT_SpawnOwn(p, 1, -28, 170, 0), 2, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_BAT_SpawnOwn(Ent (p), 1.0f, -28.0f, 170.0f, 0.0f)))), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_BAT_SpawnOwn(Ent (p), 1.0f, -28.0f, 170.0f, 0.0f).bits ())), 2.0f, 1023.0f);
 			// VR_AgArmor_Give(VR_BAT_SpawnOwn(p, 2, 28, 150, 0), 3, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_BAT_SpawnOwn(Ent (p), 2.0f, 28.0f, 150.0f, 0.0f)))), 3.0f, 1023.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_BAT_SpawnOwn(Ent (p), 2.0f, 28.0f, 150.0f, 0.0f).bits ())), 3.0f, 1023.0f);
 			// VR_AgArmor_Give(VR_BAT_SpawnOwn(p, 3, 84, 170, 0), 2, 1023);
-			qc::VR_AgArmor_Give(Ent (QI(QF(qc::VR_BAT_SpawnOwn(Ent (p), 3.0f, 84.0f, 170.0f, 0.0f)))), 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give(Ent (QI(qc::VR_BAT_SpawnOwn(Ent (p), 3.0f, 84.0f, 170.0f, 0.0f).bits ())), 2.0f, 1023.0f);
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -2302,7 +2303,7 @@ void VR_BAT_Frame (float req)
 			}
 			ternary = ternary_77504;
 		}
-		G->vr_bat_render = Ent (qc::VR_BAT_SpawnOwn(Ent (p), t0, 0.0f, ternary, 35.0f));
+		G->vr_bat_render = qc::VR_BAT_SpawnOwn(Ent (p), t0, 0.0f, ternary, 35.0f);
 		// float tier = cvar_hget(cvarh_temp1); // (temp1 1-3: that tier, else yellow)
 		tier = qbi::cvar_hget(G->cvarh_temp1);
 		// VR_AgArmor_Give(vr_bat_render, (tier >= 1 && tier <= 3) ? tier : 2, 1023);
@@ -2332,15 +2333,15 @@ void VR_BAT_Frame (float req)
 		// p.flags = p.flags | FL_NOTARGET;
 		QSETF(p, fld::flags, 278800, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// vr_bat_e0 = VR_BAT_Spawn(p, 0, -96, 170, 0);
-		G->vr_bat_e0 = Ent (qc::VR_BAT_Spawn(Ent (p), 0.0f, -96.0f, 170.0f, 0.0f));
+		G->vr_bat_e0 = qc::VR_BAT_Spawn(Ent (p), 0.0f, -96.0f, 170.0f, 0.0f);
 		// vr_bat_e1 = VR_BAT_Spawn(p, 1, -32, 190, 0);
-		G->vr_bat_e1 = Ent (qc::VR_BAT_Spawn(Ent (p), 1.0f, -32.0f, 190.0f, 0.0f));
+		G->vr_bat_e1 = qc::VR_BAT_Spawn(Ent (p), 1.0f, -32.0f, 190.0f, 0.0f);
 		// vr_bat_e2 = VR_BAT_Spawn(p, 2, 32, 170, 0);
-		G->vr_bat_e2 = Ent (qc::VR_BAT_Spawn(Ent (p), 2.0f, 32.0f, 170.0f, 0.0f));
+		G->vr_bat_e2 = qc::VR_BAT_Spawn(Ent (p), 2.0f, 32.0f, 170.0f, 0.0f);
 		// vr_bat_e3 = VR_BAT_Spawn(p, 3, 96, 190, 0);
-		G->vr_bat_e3 = Ent (qc::VR_BAT_Spawn(Ent (p), 3.0f, 96.0f, 190.0f, 0.0f));
+		G->vr_bat_e3 = qc::VR_BAT_Spawn(Ent (p), 3.0f, 96.0f, 190.0f, 0.0f);
 		// vr_bat_cut = VR_BAT_Spawn(p, 2, 0, 100, 0);// (scragtail's tail cut: bare until then, settled with the others)
-		G->vr_bat_cut = Ent (qc::VR_BAT_Spawn(Ent (p), 2.0f, 0.0f, 100.0f, 0.0f));
+		G->vr_bat_cut = qc::VR_BAT_Spawn(Ent (p), 2.0f, 0.0f, 100.0f, 0.0f);
 		// vr_bat_state = 1;
 		G->vr_bat_state = 1.0f;
 		// vr_bat_wait = time + 0.8; // (their start_go: up to half a second's spread)
@@ -2392,7 +2393,7 @@ void VR_BAT_Frame (float req)
 			QCPP_LOOP();
 			if (!(i < 4.0f)) break;
 			// e = VR_BAT_Ent(i);
-			e = qc::VR_BAT_Ent(i);
+			e = qc::VR_BAT_Ent(i).ofs ();
 			// float sl = ragdollbone(e, '0 0 0', QVR_ARMOR_BEAST);
 			sl = bi::ragdollbone (Ent (e), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_);
 			// float gr = ragdollbone(e, '1 0 0', QVR_ARMOR_BEAST);
@@ -2432,7 +2433,7 @@ void VR_BAT_Frame (float req)
 			bi::sprintf (QSTRS(58942, "%s: a full set is its own pieces (%g), the cuirass's pool %g"), E(e)->classname.bits (), E(e)->vr_ar_mask, E(e)->vr_ar_hp_0_);
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// string m = VR_AgArmor_Model(e, 0);
-			m = qc::VR_AgArmor_Model(Ent (e), 0.0f);
+			m = qc::VR_AgArmor_Model(Ent (e), 0.0f).id ();
 			// VR_Test_Check(m != "" && (VR_AgArmor_Model(e, 4) == "") == (i == 0), sprintf("%s: its cuirass's model %s", e.classname, m));
 			t0 = QCPP_SNE(m, QSTR(53425, ""));
 			if (QI(t0))
@@ -2472,7 +2473,7 @@ void VR_BAT_Frame (float req)
 			QCPP_LOOP();
 			if (!(i < 4.0f)) break;
 			// e = VR_BAT_Ent(i);
-			e = qc::VR_BAT_Ent(i);
+			e = qc::VR_BAT_Ent(i).ofs ();
 			// float sp = VR_BAT_SizeSpread(i, vr_bat_sweep == 0);
 			sp = qc::VR_BAT_SizeSpread(i, float(G->vr_bat_sweep == 0.0f));
 			// vr_bat_spread[i] = vr_bat_sweep == 0 ? 0 : max(vr_bat_spread[i], sp);
@@ -2507,7 +2508,7 @@ void VR_BAT_Frame (float req)
 			QCPP_LOOP();
 			if (!(i < 4.0f)) break;
 			// e = VR_BAT_Ent(i);
-			e = qc::VR_BAT_Ent(i);
+			e = qc::VR_BAT_Ent(i).ofs ();
 			// vector sc = limbpiece(e, 0, 18);
 			sc = bi::limbpiece (Ent (e), 0.0f, 18.0f);
 			// VR_Test_Check(vr_bat_spread[i] < 0.01 && fabs(sc_x - (i == 2 ? 1.25 : 1)) < 0.01,
@@ -2558,7 +2559,7 @@ void VR_BAT_Frame (float req)
 			QCPP_LOOP();
 			if (!(i < 4.0f)) break;
 			// e = VR_BAT_Ent(i);
-			e = qc::VR_BAT_Ent(i);
+			e = qc::VR_BAT_Ent(i).ofs ();
 			// want = want + VR_BAT_Count(e);
 			want = want + qc::VR_BAT_Count(Ent (e));
 			// float heard = ragdollbone(e, '1 0 0', QVR_ARMOR_CLIENT);
@@ -2615,7 +2616,7 @@ void VR_BAT_Frame (float req)
 			QCPP_LOOP();
 			if (!(i < 4.0f)) break;
 			// e = VR_BAT_Ent(i);
-			e = qc::VR_BAT_Ent(i);
+			e = qc::VR_BAT_Ent(i).ofs ();
 			// vector was = i == 0 ? vr_bat_was0 : i == 1 ? vr_bat_was1 : i == 2 ? vr_bat_was2 : vr_bat_was3;
 			if (i == 0.0f)
 			{
@@ -2804,7 +2805,7 @@ s279315:
 		// cvar_set("skill", "3");
 		bi::cvar_set (QSTRS(51107, "skill"), QSTRS(54890, "3"));
 		// e = VR_BAT_Spawn(p, 1, 0, 300, 0);
-		e = qc::VR_BAT_Spawn(Ent (p), 1.0f, 0.0f, 300.0f, 0.0f);
+		e = qc::VR_BAT_Spawn(Ent (p), 1.0f, 0.0f, 300.0f, 0.0f).ofs ();
 		// VR_Test_Check(e.vr_ar_type > 0 && e.vr_ar_mask == 4095, sprintf("the skill's roll dresses a spawned ogre (type %g, pieces %g)",
 		t0 = E(e)->vr_ar_type > 0.0f;
 		if (QI(t0))
@@ -2834,7 +2835,7 @@ s279315:
 			QCPP_LOOP();
 			if (!(i < 2.0f)) break;
 			// e = VR_BAT_Ent(i);
-			e = qc::VR_BAT_Ent(i);
+			e = qc::VR_BAT_Ent(i).ofs ();
 			// e.health = 2;
 			QSETF(e, fld::health, 279478, 2.0f);
 			// e.think = SUB_Null;
@@ -2869,7 +2870,7 @@ s279315:
 			QCPP_LOOP();
 			if (!(i < 2.0f)) break;
 			// e = VR_BAT_Ent(i);
-			e = qc::VR_BAT_Ent(i);
+			e = qc::VR_BAT_Ent(i).ofs ();
 			// vector died = i == 0 ? vr_bat_dead0 : vr_bat_dead1;
 			if (i == 0.0f)
 			{
@@ -2930,7 +2931,7 @@ s279315:
 			QCPP_LOOP();
 			if (!(i < 4.0f)) break;
 			// e = VR_BAT_Ent(i);
-			e = qc::VR_BAT_Ent(i);
+			e = qc::VR_BAT_Ent(i).ofs ();
 			// if(e) remove(e);
 			if (e)
 			{
@@ -2961,7 +2962,7 @@ s279315:
 }
 
 // vr_beastarmour_test.qc:573
-int VR_DLT_Name (float c)
+Str VR_DLT_Name (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DLT_Name);
@@ -2972,7 +2973,7 @@ int VR_DLT_Name (float c)
 	if (c == 0.0f)
 	{
 		ternary = QSTR(58965, "rottweiler leap");
-		return ternary;
+		return Str (ternary);
 	}
 	if (c == 1.0f)
 	{
@@ -3015,7 +3016,7 @@ int VR_DLT_Name (float c)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_beastarmour_test.qc:580
@@ -3070,7 +3071,7 @@ void VR_DLT_Spawn (Ent p, float c)
 		}
 		ternary_77506 = ternary_77507;
 	}
-	G->vr_dlt_e = Ent (qc::VR_BAT_Spawn(p, kind, 0.0f, ternary_77506, 0.0f));
+	G->vr_dlt_e = qc::VR_BAT_Spawn(p, kind, 0.0f, ternary_77506, 0.0f);
 	// if(kind != 4)
 	if (kind != 4.0f)
 	{
@@ -3227,7 +3228,7 @@ void VR_DLT_Frame (float req)
 	if ((G->time > G->vr_dlt_until) && QF(t1))
 	{
 		// VR_Test_Check(FALSE, sprintf("%s: timed out in state %g", VR_DLT_Name(vr_dlt_case), vr_dlt_state));
-		I(OFS_RETURN) = qc::VR_DLT_Name(G->vr_dlt_case);
+		I(OFS_RETURN) = qc::VR_DLT_Name(G->vr_dlt_case).id ();
 		bi::sprintf (QSTRS(58976, "%s: timed out in state %g"), F(OFS_RETURN), G->vr_dlt_state);
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// localcmd("vr_drawnlerp_watch 0 timedout\n");
@@ -3292,12 +3293,12 @@ void VR_DLT_Frame (float req)
 		if ((k == 0.0f) || (k == 2.0f))
 		{
 			// VR_Test_Check(vr_dlt_flew, sprintf("%s: off the ground in it", VR_DLT_Name(vr_dlt_case)));
-			I(OFS_RETURN) = qc::VR_DLT_Name(G->vr_dlt_case);
+			I(OFS_RETURN) = qc::VR_DLT_Name(G->vr_dlt_case).id ();
 			bi::sprintf (QSTRS(58979, "%s: off the ground in it"), F(OFS_RETURN));
 			qc::VR_Test_Check(G->vr_dlt_flew, Str (QI(F(OFS_RETURN))));
 		}
 		// localcmd(sprintf("vr_drawnlerp_watch 0 \"%s at %s\"\n", VR_DLT_Name(vr_dlt_case), vr_dlt_case < VR_DLT_CASES ? "0.25x" : "1x"));
-		t1 = QI(QF (qc::VR_DLT_Name(G->vr_dlt_case)));
+		t1 = QI(qc::VR_DLT_Name(G->vr_dlt_case).bits ());
 		if (G->vr_dlt_case < G->AID_PLASMA_)
 		{
 			ternary_77504 = QSTR(58981, "0.25x");
@@ -3308,7 +3309,7 @@ void VR_DLT_Frame (float req)
 		}
 		bi::localcmd (bi::sprintf (QSTRS(58980, "vr_drawnlerp_watch 0 \"%s at %s\"\n"), t1, ternary_77504));
 		// localcmd(sprintf("vr_drawnhits_check 0 \"%s at %s\"\n", VR_DLT_Name(vr_dlt_case), vr_dlt_case < VR_DLT_CASES ? "0.25x" : "1x"));
-		t1 = QI(QF (qc::VR_DLT_Name(G->vr_dlt_case)));
+		t1 = QI(qc::VR_DLT_Name(G->vr_dlt_case).bits ());
 		if (G->vr_dlt_case < G->AID_PLASMA_)
 		{
 			ternary_77505 = QSTR(58981, "0.25x");
@@ -3343,7 +3344,7 @@ void VR_DLT_Frame (float req)
 			r = qbi::cvar_hget(G->cvarh_vr_drawnlerp_result);
 			// VR_Test_Check(r == 1, sprintf("%s at %s: drawn smoothly, the armour in step (%s)", VR_DLT_Name(vr_dlt_case),
 			t0 = r == 1.0f;
-			I(OFS_RETURN) = qc::VR_DLT_Name(G->vr_dlt_case);
+			I(OFS_RETURN) = qc::VR_DLT_Name(G->vr_dlt_case).id ();
 			// vr_dlt_case < VR_DLT_CASES ? "0.25x" : "1x", r == 0 ? "not smooth" : r < 0 ? "too few frames" : "smooth"));
 			t2 = F(OFS_RETURN);
 			if (G->vr_dlt_case < G->AID_PLASMA_)
@@ -3379,7 +3380,7 @@ void VR_DLT_Frame (float req)
 			{
 				// VR_Test_Check(hr == 1, sprintf("%s at %s: shots at the drawn pieces' middles strike them (%s)", VR_DLT_Name(vr_dlt_case),
 				t0 = hr == 1.0f;
-				I(OFS_RETURN) = qc::VR_DLT_Name(G->vr_dlt_case);
+				I(OFS_RETURN) = qc::VR_DLT_Name(G->vr_dlt_case).id ();
 				// vr_dlt_case < VR_DLT_CASES ? "0.25x" : "1x", hr == 1 ? "struck" : "too few struck"));
 				t2 = F(OFS_RETURN);
 				if (G->vr_dlt_case < G->AID_PLASMA_)
@@ -3502,7 +3503,7 @@ void VR_ARC_Frame (float req)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARC_Frame);
 	float i, row, t0;
-	int p, g_, oself, e, nx;
+	int p, g_, e, nx;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(req == 23)
@@ -3524,22 +3525,22 @@ void VR_ARC_Frame (float req)
 			// float row = floor(i / 5);
 			row = qbi::floor(i / 5.0f);
 			// entity g = VR_BAT_Spawn(p, 1, (i - row * 5 - 2) * 72, 320 + row * 110, 0);
-			g_ = qc::VR_BAT_Spawn(Ent (p), 1.0f, ((i - (row * 5.0f)) - 2.0f) * 72.0f, 320.0f + (row * 110.0f), 0.0f);
+			g_ = qc::VR_BAT_Spawn(Ent (p), 1.0f, ((i - (row * 5.0f)) - 2.0f) * 72.0f, 320.0f + (row * 110.0f), 0.0f).ofs ();
 			// VR_AgArmor_Give(g, 2, VR_BAT_Slots(1));
 			qc::VR_AgArmor_Give(Ent (g_), 2.0f, qc::VR_BAT_Slots(1.0f));
 			// entity oself = self;
-			oself = G->self.ofs ();
 			// self = g;
-			G->self = Ent (g_);
-			// self.enemy = self.goalentity = p;
-			game::self ().set (&qfields::goalentity, Ent (p));
-			game::self ().set (&qfields::enemy, Ent (p));
-			// self.attack_finished = time + 100;
-			game::self ().set (&qfields::attack_finished, G->time + 100.0f);
-			// ogre_run1();
-			qc::ogre_run1();
-			// self = oself;
-			G->self = Ent (oself);
+			{
+				const SelfScope selfScope{Ent (g_)};
+				// self.enemy = self.goalentity = p;
+				game::self ().set (&qfields::goalentity, Ent (p));
+				game::self ().set (&qfields::enemy, Ent (p));
+				// self.attack_finished = time + 100;
+				game::self ().set (&qfields::attack_finished, G->time + 100.0f);
+				// ogre_run1();
+				qc::ogre_run1();
+				// self = oself;
+			}
 			// i = i + 1;
 			i = i + 1.0f;
 		}
@@ -3624,7 +3625,7 @@ void VR_ARC_Frame (float req)
 }
 
 // vr_beastarmour_test.qc:864
-int VR_TTK_Name (float t)
+Str VR_TTK_Name (float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TTK_Name);
@@ -3633,7 +3634,7 @@ int VR_TTK_Name (float t)
 	if (t == 0.0f)
 	{
 		ternary = QSTR(58995, "rottweiler");
-		return ternary;
+		return Str (ternary);
 	}
 	if (t == 1.0f)
 	{
@@ -3668,11 +3669,11 @@ int VR_TTK_Name (float t)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_beastarmour_test.qc:867
-int VR_TTK_Weapon (float w)
+Str VR_TTK_Weapon (float w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TTK_Weapon);
@@ -3681,7 +3682,7 @@ int VR_TTK_Weapon (float w)
 	if (w == 0.0f)
 	{
 		ternary = QSTR(58864, "shotgun");
-		return ternary;
+		return Str (ternary);
 	}
 	if (w == 1.0f)
 	{
@@ -3692,7 +3693,7 @@ int VR_TTK_Weapon (float w)
 		ternary_77501 = QSTR(58998, "nailgun");
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_beastarmour_test.qc:868
@@ -3719,7 +3720,7 @@ float VR_TTK_Refire (float w)
 }
 
 // vr_beastarmour_test.qc:869
-int VR_TTK_State (float s)
+Str VR_TTK_State (float s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TTK_State);
@@ -3728,7 +3729,7 @@ int VR_TTK_State (float s)
 	if (s == 0.0f)
 	{
 		ternary = QSTR(58999, "bare");
-		return ternary;
+		return Str (ternary);
 	}
 	if (s == 1.0f)
 	{
@@ -3747,7 +3748,7 @@ int VR_TTK_State (float s)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_beastarmour_test.qc:872
@@ -3781,7 +3782,7 @@ float VR_TTK_Mask (float s)
 }
 
 // vr_beastarmour_test.qc:880
-int VR_TTK_Spawn (Ent p, float t)
+Ent VR_TTK_Spawn (Ent p, float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TTK_Spawn);
@@ -3791,7 +3792,7 @@ int VR_TTK_Spawn (Ent p, float t)
 	if (t < 4.0f)
 	{
 		// g = VR_BAT_SpawnOwn(p, t, 0, 128, 0);
-		g_ = qc::VR_BAT_SpawnOwn(p, t, 0.0f, 128.0f, 0.0f);
+		g_ = qc::VR_BAT_SpawnOwn(p, t, 0.0f, 128.0f, 0.0f).ofs ();
 		// else
 		// makevectors('0 1 0' * p.angles_y);
 	}
@@ -3827,7 +3828,7 @@ int VR_TTK_Spawn (Ent p, float t)
 	}
 	qc::VR_AgArmor_Give(Ent (g_), 0.0f, 0.0f);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_beastarmour_test.qc:904
@@ -3860,7 +3861,7 @@ void VR_TTK_Fire (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TTK_Fire);
 	float w, a1, a2, ternary, ternary_77521, t1;
-	int e, oself;
+	int e;
 	glm::vec3 mid, to, src, aim, dir, ternary_77522, v0, v1;
 	// entity e = vr_ttk_e;
 	e = G->vr_ttk_e.ofs ();
@@ -3897,57 +3898,57 @@ void VR_TTK_Fire (Ent p)
 	// vector dir = normalize(aim - src);
 	dir = qbi::normalize(aim - src);
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// if(w == 2)
-	if (w == 2.0f)
 	{
-		// vr_ttk_nail = launch_spike(aim - dir * 48, dir); // (on the same line, near: a frame or two in flight)
-		G->vr_ttk_nail = Ent (qc::launch_spike(aim - (dir * 48.0f), dir));
-		// vr_ttk_nail_until = time + 0.5;
-		G->vr_ttk_nail_until = G->time + 0.5f;
-		// else
-		// VR_Hit_Begin(QVR_HITKIND_SHOT, 0, '0 0 0', dir);
+		const SelfScope selfScope (p);
+		// if(w == 2)
+		if (w == 2.0f)
+		{
+			// vr_ttk_nail = launch_spike(aim - dir * 48, dir); // (on the same line, near: a frame or two in flight)
+			G->vr_ttk_nail = qc::launch_spike(aim - (dir * 48.0f), dir);
+			// vr_ttk_nail_until = time + 0.5;
+			G->vr_ttk_nail_until = G->time + 0.5f;
+			// else
+			// VR_Hit_Begin(QVR_HITKIND_SHOT, 0, '0 0 0', dir);
+		}
+		else
+		{
+			qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, 0.0f, glm::vec3(0.0f, 0.0f, 0.0f), dir);
+			// vr_pellet_damage = cvar_hget(w == 0 ? cvarh_vr_dmg_shotgun : cvarh_vr_dmg_super_shotgun);
+			if (w == 0.0f)
+			{
+				ternary = G->cvarh_vr_dmg_shotgun;
+			}
+			else
+			{
+				ternary = G->cvarh_vr_dmg_super_shotgun;
+			}
+			G->vr_pellet_damage = qbi::cvar_hget(ternary);
+			// FireBulletsImpl(w == 0 ? 6 : 14, dir, w == 0 ? '0.01 0.01 0' : '0.035 0.025 0', src, 2048, FALSE);
+			if (w == 0.0f)
+			{
+				ternary_77521 = 6.0f;
+			}
+			else
+			{
+				ternary_77521 = 14.0f;
+			}
+			if (w == 0.0f)
+			{
+				ternary_77522 = glm::vec3(0.00999999978f, 0.00999999978f, 0.0f);
+			}
+			else
+			{
+				ternary_77522 = glm::vec3(0.0350000001f, 0.0250000004f, 0.0f);
+			}
+			qc::FireBulletsImpl(ternary_77521, dir, ternary_77522, src, 2048.0f, G->cVR_OffHand);
+			// vr_pellet_damage = 0;
+			G->vr_pellet_damage = 0.0f;
+			// VR_Hit_End();
+			qc::VR_Hit_End();
+			// self = oself;
+		}
 	}
-	else
-	{
-		qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, 0.0f, glm::vec3(0.0f, 0.0f, 0.0f), dir);
-		// vr_pellet_damage = cvar_hget(w == 0 ? cvarh_vr_dmg_shotgun : cvarh_vr_dmg_super_shotgun);
-		if (w == 0.0f)
-		{
-			ternary = G->cvarh_vr_dmg_shotgun;
-		}
-		else
-		{
-			ternary = G->cvarh_vr_dmg_super_shotgun;
-		}
-		G->vr_pellet_damage = qbi::cvar_hget(ternary);
-		// FireBulletsImpl(w == 0 ? 6 : 14, dir, w == 0 ? '0.01 0.01 0' : '0.035 0.025 0', src, 2048, FALSE);
-		if (w == 0.0f)
-		{
-			ternary_77521 = 6.0f;
-		}
-		else
-		{
-			ternary_77521 = 14.0f;
-		}
-		if (w == 0.0f)
-		{
-			ternary_77522 = glm::vec3(0.00999999978f, 0.00999999978f, 0.0f);
-		}
-		else
-		{
-			ternary_77522 = glm::vec3(0.0350000001f, 0.0250000004f, 0.0f);
-		}
-		qc::FireBulletsImpl(ternary_77521, dir, ternary_77522, src, 2048.0f, G->cVR_OffHand);
-		// vr_pellet_damage = 0;
-		G->vr_pellet_damage = 0.0f;
-		// VR_Hit_End();
-		qc::VR_Hit_End();
-		// self = oself;
-	}
-	G->self = Ent (oself);
 	// vr_ttk_shots = vr_ttk_shots + 1;
 	G->vr_ttk_shots = G->vr_ttk_shots + 1.0f;
 	// };
@@ -3977,9 +3978,9 @@ void VR_TTK_Report ()
 			qc::ArrayGet_vr_ttk_res((t * 12.0f) + w);
 			b = F(OFS_RETURN) / G->VR_ATT_DAGGER_;
 			// string line = sprintf("ttk: %s, %s: bare %g shots (%g s)", VR_TTK_Name(t), VR_TTK_Weapon(w), b, b * VR_TTK_Refire(w));
-			I(OFS_RETURN) = qc::VR_TTK_Name(t);
+			I(OFS_RETURN) = qc::VR_TTK_Name(t).id ();
 			t0 = F(OFS_RETURN);
-			I(OFS_RETURN) = qc::VR_TTK_Weapon(w);
+			I(OFS_RETURN) = qc::VR_TTK_Weapon(w).id ();
 			t1 = F(OFS_RETURN);
 			t2 = b * qc::VR_TTK_Refire(w);
 			line = bi::sprintf (QSTRS(59004, "ttk: %s, %s: bare %g shots (%g s)"), t0, t1, b, t2).id ();
@@ -3993,7 +3994,7 @@ void VR_TTK_Report ()
 				qc::ArrayGet_vr_ttk_res(((t * 12.0f) + (s * 3.0f)) + w);
 				a = F(OFS_RETURN) / G->VR_ATT_DAGGER_;
 				// line = strcat(line, sprintf("; %s %g (%g s, %gx)", VR_TTK_State(s), a, a * VR_TTK_Refire(w), b > 0 ? rint(a / b * 100) / 100 : 0));
-				I(OFS_RETURN) = qc::VR_TTK_State(s);
+				I(OFS_RETURN) = qc::VR_TTK_State(s).id ();
 				t0 = F(OFS_RETURN);
 				t1 = a * qc::VR_TTK_Refire(w);
 				if (b > 0.0f)
@@ -4082,9 +4083,9 @@ void VR_TTK_Report ()
 			// VR_Test_Check(br >= hr * VR_TTK_LO && br <= hr * VR_TTK_HI, sprintf("%s on %s: armoured / bare %g, the humanoids' %g (%g of it)",
 			t0 = br >= (hr * G->VR_PARRY_ROCK_) && br <= (hr * G->VR_MELEE_GUN_LAND_);
 			// VR_TTK_Name(t), VR_TTK_State(s), rint(br * 100) / 100, rint(hr * 100) / 100, rint(br / max(0.01, hr) * 100) / 100));
-			I(OFS_RETURN) = qc::VR_TTK_Name(t);
+			I(OFS_RETURN) = qc::VR_TTK_Name(t).id ();
 			t1 = F(OFS_RETURN);
-			I(OFS_RETURN) = qc::VR_TTK_State(s);
+			I(OFS_RETURN) = qc::VR_TTK_State(s).id ();
 			t2 = F(OFS_RETURN);
 			t3 = qbi::rint(br * 100.0f) / 100.0f;
 			t4 = qbi::rint(hr * 100.0f) / 100.0f;
@@ -4155,7 +4156,7 @@ void VR_TTK_Frame (float req)
 		}
 		// vr_ttk_e = VR_TTK_Spawn(p, floor(vr_ttk_run / 12));
 		F(OFS_RETURN) = qbi::floor(G->vr_ttk_run / 12.0f);
-		G->vr_ttk_e = Ent (qc::VR_TTK_Spawn(Ent (p), F(OFS_RETURN)));
+		G->vr_ttk_e = qc::VR_TTK_Spawn(Ent (p), F(OFS_RETURN));
 		// vr_ttk_step = 1;
 		G->vr_ttk_step = 1.0f;
 		// vr_ttk_nail_until = time + 0.6; // (its start_go: up to half a second's spread)
@@ -4277,15 +4278,15 @@ void VR_TTK_Frame (float req)
 	if (!QI(dead))
 	{
 		// VR_Test_Check(FALSE, sprintf("%s, %s, %s: not killed after %g shots (took %g of %g; timed out)", VR_TTK_Name(floor(vr_ttk_run / 12)),
-		I(OFS_RETURN) = qc::VR_TTK_Name(qbi::floor(G->vr_ttk_run / 12.0f));
+		I(OFS_RETURN) = qc::VR_TTK_Name(qbi::floor(G->vr_ttk_run / 12.0f)).id ();
 		// VR_TTK_State(floor(vr_ttk_run / 3) - floor(vr_ttk_run / 12) * 4), VR_TTK_Weapon(vr_ttk_run - floor(vr_ttk_run / 3) * 3),
 		t0 = F(OFS_RETURN);
 		t1 = QI(qbi::floor(G->vr_ttk_run / 3.0f));
 		t2 = qbi::floor(G->vr_ttk_run / 12.0f) * 4.0f;
-		I(OFS_RETURN) = qc::VR_TTK_State(QF(t1) - t2);
+		I(OFS_RETURN) = qc::VR_TTK_State(QF(t1) - t2).id ();
 		t1 = QI(F(OFS_RETURN));
 		t2 = qbi::floor(G->vr_ttk_run / 3.0f) * 3.0f;
-		I(OFS_RETURN) = qc::VR_TTK_Weapon(G->vr_ttk_run - t2);
+		I(OFS_RETURN) = qc::VR_TTK_Weapon(G->vr_ttk_run - t2).id ();
 		// vr_ttk_shots, vr_ttk_own + 100000 - e.health, vr_ttk_own));
 		bi::sprintf (QSTRS(59009, "%s, %s, %s: not killed after %g shots (took %g of %g; timed ..."), t0, t1, F(OFS_RETURN), G->vr_ttk_shots, (G->vr_ttk_own + 100000.0f) - E(e)->health, G->vr_ttk_own);
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
@@ -4426,9 +4427,9 @@ void VR_BMP_Frame (float req)
 		// p.flags = p.flags | FL_NOTARGET;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// vr_bmp_ogre = VR_BAT_SpawnOwn(p, 1, -40, 170, 0);
-		G->vr_bmp_ogre = Ent (qc::VR_BAT_SpawnOwn(Ent (p), 1.0f, -40.0f, 170.0f, 0.0f));
+		G->vr_bmp_ogre = qc::VR_BAT_SpawnOwn(Ent (p), 1.0f, -40.0f, 170.0f, 0.0f);
 		// vr_bmp_scrag = VR_BAT_SpawnOwn(p, 2, 40, 150, 0);
-		G->vr_bmp_scrag = Ent (qc::VR_BAT_SpawnOwn(Ent (p), 2.0f, 40.0f, 150.0f, 0.0f));
+		G->vr_bmp_scrag = qc::VR_BAT_SpawnOwn(Ent (p), 2.0f, 40.0f, 150.0f, 0.0f);
 		// VR_AgArmor_Give(vr_bmp_ogre, 2, 1023);
 		qc::VR_AgArmor_Give(G->vr_bmp_ogre, 2.0f, 1023.0f);
 		// VR_AgArmor_Give(vr_bmp_scrag, 2, 1023);
@@ -4504,17 +4505,17 @@ void ArraySet_vr_ttk_res ()
 void VR_BAT_Ent ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_BAT_Ent (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_BAT_Ent (F(OFS_PARM0)).ofs ();
 }
 void VR_BAT_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_BAT_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	I(OFS_RETURN) = qc::VR_BAT_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4)).ofs ();
 }
 void VR_BAT_SpawnOwn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_BAT_SpawnOwn (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	I(OFS_RETURN) = qc::VR_BAT_SpawnOwn (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4)).ofs ();
 }
 void VR_BAT_Hit ()
 {
@@ -4610,7 +4611,7 @@ void VR_BAT_Frame ()
 void VR_DLT_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DLT_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_DLT_Name (F(OFS_PARM0)).id ();
 }
 void VR_DLT_Spawn ()
 {
@@ -4650,12 +4651,12 @@ void VR_ARC_Frame ()
 void VR_TTK_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_TTK_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_TTK_Name (F(OFS_PARM0)).id ();
 }
 void VR_TTK_Weapon ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_TTK_Weapon (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_TTK_Weapon (F(OFS_PARM0)).id ();
 }
 void VR_TTK_Refire ()
 {
@@ -4665,7 +4666,7 @@ void VR_TTK_Refire ()
 void VR_TTK_State ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_TTK_State (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_TTK_State (F(OFS_PARM0)).id ();
 }
 void VR_TTK_Type ()
 {
@@ -4680,7 +4681,7 @@ void VR_TTK_Mask ()
 void VR_TTK_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_TTK_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_TTK_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1)).ofs ();
 }
 void VR_TTK_Hold ()
 {

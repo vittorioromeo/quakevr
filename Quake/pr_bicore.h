@@ -28,6 +28,15 @@ float PFC_droptofloor (void);
 float PFC_checkbottom (int ent);
 void PFC_changeyaw (void);
 void PFC_movetogoal (float dist); /* (OFS_RETURN set to 0 off the ground, else left: the builtin's value) */
+/* qcidiom11: setmodel, cvar_set, ftos/vtos (a tempstring's string_t, as the builtin returned it) in pr_cmds.c;
+   the VR builtins tracebox (the trace_* globals), makeforward (v_forward), isragdoll in vr/vr_builtins.cpp */
+void PFC_setmodel (int ent, int model);
+void PFC_cvar_set (int var, int val);
+int PFC_ftos (float v);
+int PFC_vtos (const float *v);
+void PFC_tracebox (const float *v1, const float *mins, const float *maxs, const float *v2, float nomonsters, int ent);
+void PFC_makeforward (const float *angles);
+float PFC_isragdoll (int ent);
 
 #ifdef __cplusplus
 }

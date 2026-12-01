@@ -41,7 +41,7 @@ namespace qc
 {
 
 // rogue_lava_wpn.qc:11
-int launch_lava_spike (glm::vec3 org, glm::vec3 dir)
+Ent launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::launch_lava_spike);
@@ -81,7 +81,7 @@ int launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 	// VR_ShotPush_Launch(newmis, QVR_SHOTPUSH_NAIL); // VR: pushes the prop it hits or flies through
 	qc::VR_ShotPush_Launch(Ent (newmis), G->VR_ATT_DAGGER_);
 	// return newmis;
-	return newmis;
+	return Ent (newmis);
 }
 
 // rogue_lava_wpn.qc:41
@@ -103,7 +103,7 @@ void W_FireSuperLavaSpikes (float xHand)
 	// dir = v_forward;
 	dir = G->v_forward;
 	// newmis = launch_lava_spike(VRGetMuzzlePos(xHand), dir);
-	newmis = qc::launch_lava_spike((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir);
+	newmis = qc::launch_lava_spike((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir).ofs ();
 	// VR_ShotLaunched(newmis, xHand); // behind what the muzzle is inside (VR_ShotPlace)
 	qc::VR_ShotLaunched(Ent (newmis), xHand);
 	// newmis.velocity += vrProjectileVelocity(xHand, VR_PROJK_FAST);
@@ -164,7 +164,7 @@ void W_FireLavaSpikes (float xHand, float ox)
 	dir = G->v_forward;
 	// newmis = launch_lava_spike(VRGetMuzzlePos(xHand) + v_right*ox, dir);
 	v4 = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
-	newmis = qc::launch_lava_spike(v4 + (G->v_right * ox), dir);
+	newmis = qc::launch_lava_spike(v4 + (G->v_right * ox), dir).ofs ();
 	// VR_ShotLaunched(newmis, xHand); // behind what the muzzle is inside (VR_ShotPlace)
 	qc::VR_ShotLaunched(Ent (newmis), xHand);
 	// newmis.velocity += vrProjectileVelocity(xHand, VR_PROJK_FAST);
@@ -360,7 +360,7 @@ namespace qct
 void launch_lava_spike ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::launch_lava_spike (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::launch_lava_spike (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void W_FireSuperLavaSpikes ()
 {

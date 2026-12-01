@@ -35,6 +35,7 @@ constexpr int VR_Knockdown_Test = 9366;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -49,7 +50,7 @@ void VR_Knockdown_Test (float xMode)
 	float t5 = F(86388); // (read before written on a path: the VM's slot)
 	float removed, shd, nearest, distance, level, bestDist, d, nearest_77529, two, ternary_77537, ternary_77538, dmg, ternary_77547, ternary_77548, t0, t4;
 	int ternary = I(77527); // (read before written on a path: the VM's slot)
-	int next, mon, hm, ho, sh, s, aimAt, was2, was, m, down, body, best, x, near_, y, ternary_77535, ternary_77536, ternary_77542;
+	int next, mon, hm, ho, sh, s, aimAt, was2, m, down, body, best, x, near_, y, ternary_77535, ternary_77536, ternary_77542;
 	glm::vec3 lorg2, lorg, away, short_, dir, v0, v1;
 	// if(xMode == 70)
 	if (xMode == 70.0f)
@@ -127,9 +128,9 @@ void VR_Knockdown_Test (float xMode)
 	if (xMode == 25.0f)
 	{
 		// entity hm = VR_Carry_Held(self, cVR_MainHand);
-		hm = qc::VR_Carry_Held(G->self, G->TRUE_);
+		hm = qc::VR_Carry_Held(G->self, G->TRUE_).ofs ();
 		// entity ho = VR_Carry_Held(self, cVR_OffHand);
-		ho = qc::VR_Carry_Held(G->self, G->cVR_OffHand);
+		ho = qc::VR_Carry_Held(G->self, G->cVR_OffHand).ofs ();
 		// hm.classname, hm.health, isragdoll(hm), hm.vr_corpse, hm.origin));
 		bi::isragdoll (Ent (hm));
 		bi::dprint (bi::sprintf (QSTRS(63777, "shield: player health %g at %v; main %s %g (ragdoll %g corps..."), E(G->self)->health, E(G->self)->origin, E(hm)->classname.bits (), E(hm)->health, F(OFS_RETURN), E(hm)->vr_corpse, E(hm)->origin));
@@ -211,13 +212,13 @@ void VR_Knockdown_Test (float xMode)
 		bi::vectoyaw (E(G->self)->origin - E(sh)->origin);
 		QSETF(sh, fld::angles_y, 419883, F(OFS_RETURN));
 		// entity aimAt = VR_Carry_Held(self, cVR_MainHand);
-		aimAt = qc::VR_Carry_Held(G->self, G->TRUE_);
+		aimAt = qc::VR_Carry_Held(G->self, G->TRUE_).ofs ();
 		// if(!isragdoll(aimAt))
 		t0 = bi::isragdoll (Ent (aimAt));
 		if (!QI(t0))
 		{
 			// aimAt = VR_Carry_Held(self, cVR_OffHand);
-			aimAt = qc::VR_Carry_Held(G->self, G->cVR_OffHand);
+			aimAt = qc::VR_Carry_Held(G->self, G->cVR_OffHand).ofs ();
 		}
 		// if(xMode == 28 && isragdoll(aimAt))
 		t0 = xMode == 28.0f;
@@ -259,9 +260,8 @@ void VR_Knockdown_Test (float xMode)
 		if (xMode == 27.0f)
 		{
 			// entity was = self;
-			was = G->self.ofs ();
 			// self = sh;
-			G->self = Ent (sh);
+			const SelfScope selfScope{Ent (sh)};
 			// if(sh.classname == "monster_army") { army_fire(); }
 			if (QCPP_SEQ(E(sh)->classname, QSTR(53651, "monster_army")))
 			{
@@ -280,7 +280,6 @@ void VR_Knockdown_Test (float xMode)
 				qc::LaunchLaser(lorg, QV(OFS_RETURN) - E(sh)->origin);
 				// self = was;
 			}
-			G->self = Ent (was);
 		}
 		// return;
 		return;
@@ -290,7 +289,7 @@ void VR_Knockdown_Test (float xMode)
 	if ((xMode >= 6.0f) && t4)
 	{
 		// entity m = VR_Decap_TestTarget(TRUE);
-		m = qc::VR_Decap_TestTarget(G->TRUE_);
+		m = qc::VR_Decap_TestTarget(G->TRUE_).ofs ();
 		// if(xMode == 7)
 		if (xMode == 7.0f)
 		{

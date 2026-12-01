@@ -40,6 +40,7 @@ constexpr int VR_AGDZ_Frame = 21053;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -157,15 +158,12 @@ float VR_AGDZ_Acc (Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDZ_Acc);
 	float a;
-	int oldself;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	const SelfScope selfScope (g_);
 	// float a = VR_AGAI_Accuracy();
 	a = qc::VR_AGAI_Accuracy();
 	// self = oldself;
-	G->self = Ent (oldself);
 	// return a;
 	return a;
 }
@@ -345,7 +343,7 @@ void VR_AGDZ_Frame ()
 		// localcmd("tune vr_agrunt_dazzle_dual 0\n"); // (a tunable: set by `tune`)
 		bi::localcmd (QSTRS(73159, "tune vr_agrunt_dazzle_dual 0\n"));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 120);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 120.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 120.0f);
 		// if(!VR_AGDZ_LampOn())
 		t0 = qc::VR_AGDZ_LampOn();
 		if (!QI(t0))
@@ -650,7 +648,7 @@ void VR_AGDZ_Frame ()
 			// cvar_set("vr_agrunt_test_kind", ftos(vr_agdz_kind));
 			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agdz_kind).bits ())));
 			// vr_agt_grunt = VR_AGT_Spawn(VR_AGDZ_KindWid(vr_agdz_kind), 120);
-			G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGDZ_KindWid(G->vr_agdz_kind), 120.0f));
+			G->vr_agt_grunt = qc::VR_AGT_Spawn(qc::VR_AGDZ_KindWid(G->vr_agdz_kind), 120.0f);
 		}
 		// return;
 		return;
@@ -754,7 +752,7 @@ s723162:
 			// vr_agt_weapon2 = WID_REVOLVER;
 			G->vr_agt_weapon2 = 31.0f;
 			// vr_agt_grunt = VR_AGT_Spawn(WID_REVOLVER, 120);
-			G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(31.0f, 120.0f));
+			G->vr_agt_grunt = qc::VR_AGT_Spawn(31.0f, 120.0f);
 			// vr_agt_weapon2 = 0;
 			G->vr_agt_weapon2 = 0.0f;
 			// VR_AGDZ_Step(8);
@@ -765,7 +763,7 @@ s723162:
 		// cvar_set("vr_agrunt_test_kind", ftos(vr_agdz_kind));
 		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agdz_kind).bits ())));
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGDZ_KindWid(vr_agdz_kind), 120);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGDZ_KindWid(G->vr_agdz_kind), 120.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(qc::VR_AGDZ_KindWid(G->vr_agdz_kind), 120.0f);
 		// VR_AGDZ_Step(7);
 		qc::VR_AGDZ_Step(7.0f);
 		// return;

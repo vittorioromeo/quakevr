@@ -53,7 +53,7 @@ static const char default_cfg[] =
 "bind F5 \"menu_multiplayer\"\n"
 "bind F6 \"echo Quicksaving...; wait; save quick\"\n"
 "bind F9 \"echo Quickloading...; wait; load quick\"\n"
-"bind F10 \"quit\"\n"
+"bind F10 \"vr_flat_tp_toggle\"\n"
 "bind F12 \"screenshot\"\n"
 
 "bind PRINTSCREEN \"screenshot\"\n"

@@ -125,7 +125,7 @@ float VR_ARENA_BannerValue (float xShow)
 }
 
 // vr_arena_banners.qc:67
-int VR_ARENA_BannerText ()
+Str VR_ARENA_BannerText ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_BannerText);
@@ -144,7 +144,7 @@ int VR_ARENA_BannerText ()
 	}
 	t0 = qc::VR_ARENA_BannerValue(show);
 	F(OFS_RETURN) = qc::VR_ARENA_BannerSeconds();
-	return bi::sprintf (QSTRS(72401, "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"), G->ar_wave, ternary, show, t0, G->ar_plan_n, F(OFS_RETURN), G->ar_score).id ();
+	return bi::sprintf (QSTRS(72401, "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"), G->ar_wave, ternary, show, t0, G->ar_plan_n, F(OFS_RETURN), G->ar_score);
 }
 
 // vr_arena_banners.qc:75
@@ -229,7 +229,7 @@ void VR_ARENA_BannerFrame ()
 	// string text = on == 2 ? VR_ARENA_BannerText() : "";
 	if (on == 2.0f)
 	{
-		t0 = QF(qc::VR_ARENA_BannerText());
+		t0 = qc::VR_ARENA_BannerText().bits ();
 		ternary_77505 = QI(t0);
 	}
 	else
@@ -317,7 +317,7 @@ void VR_ARENA_BannerValue ()
 void VR_ARENA_BannerText ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ARENA_BannerText ();
+	I(OFS_RETURN) = qc::VR_ARENA_BannerText ().id ();
 }
 void VR_ARENA_BannerFrame ()
 {

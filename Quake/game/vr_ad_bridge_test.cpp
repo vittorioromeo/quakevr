@@ -42,6 +42,7 @@ constexpr int AD_TestWake = 19489;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -55,7 +56,7 @@ void AD_Test (float request)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Test);
 	float wid, ternary, shells, cells, before, after, t0, t2, t3, t6;
-	int p, cam, oself, oother, oself5, os8, oself_77506, e, ternary_77514, t7;
+	int p, cam, oself, oother, oself5, oself_77506, e, ternary_77514, t7;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(request >= 10)
@@ -140,10 +141,10 @@ void AD_Test (float request)
 		// bprint(sprintf("adtest: upgrades: main hand %s (%g), off hand %s (%g), ", WeaponIdToWeaponName(VRGetEntWeapon(p, cVR_MainHand)),
 		t0 = E(p)->weapon;
 		// AD_UpgradeCode(p.weaponinst), WeaponIdToWeaponName(VRGetEntWeapon(p, cVR_OffHand)), AD_UpgradeCode(p.weaponinst2)));
-		t2 = QF (qc::WeaponIdToWeaponName(t0 + (E(p)->weapon2 * 0.0f)));
+		t2 = qc::WeaponIdToWeaponName(t0 + (E(p)->weapon2 * 0.0f)).bits ();
 		t3 = qc::AD_UpgradeCode(E(p)->weaponinst);
 		t6 = E(p)->weapon2;
-		t7 = QI(QF (qc::WeaponIdToWeaponName((E(p)->weapon * 0.0f) + t6)));
+		t7 = QI(qc::WeaponIdToWeaponName((E(p)->weapon * 0.0f) + t6).bits ());
 		F(OFS_RETURN) = qc::AD_UpgradeCode(E(p)->weaponinst2);
 		bi::bprint (bi::sprintf (QSTRS(70400, "adtest: upgrades: main hand %s (%g), off hand %s (%g), "), t2, t3, t7, F(OFS_RETURN)));
 		// bprint(sprintf("packed with the holsters' %g; player's own %g\n", AD_PackWeaponUpgrades(p),
@@ -157,13 +158,13 @@ void AD_Test (float request)
 	if ((request == 8.0f) || (request == 9.0f))
 	{
 		// entity os8 = self;
-		os8 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// SetChangeParms();
-		qc::SetChangeParms();
-		// self = os8;
-		G->self = Ent (os8);
+		{
+			const SelfScope selfScope{Ent (p)};
+			// SetChangeParms();
+			qc::SetChangeParms();
+			// self = os8;
+		}
 		// bprint(sprintf("adtest: slots before %g %g | %g %g %g ", parm8, parm10, parm11, parm12, parm13));
 		bi::bprint (bi::sprintf (QSTRS(70402, "adtest: slots before %g %g | %g %g %g "), G->parm8, G->parm10, G->parm11, G->parm12, G->parm13));
 		// bprint(sprintf("%g %g %g\n", parm14, parm15, parm16));
@@ -302,7 +303,7 @@ void AD_Test (float request)
 		{
 			// bprint(sprintf("adtest: Plasma Gun's shot sound %s (AD's data mounted %g)\n", AD_PlasmaFireSound(),
 			// cvar_hget(cvarh_vr_ad_mounted)));
-			t2 = QF (qc::AD_PlasmaFireSound());
+			t2 = qc::AD_PlasmaFireSound().bits ();
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_mounted);
 			bi::bprint (bi::sprintf (QSTRS(70408, "adtest: Plasma Gun's shot sound %s (AD's data mounted %g)\n"), t2, F(OFS_RETURN)));
 		}

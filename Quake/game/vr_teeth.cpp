@@ -54,7 +54,7 @@ float VR_Teeth_Humanoid (Ent e)
 	float t0;
 	int h;
 	// string h = VR_Decap_HeadModel(e);
-	h = qc::VR_Decap_HeadModel(e);
+	h = qc::VR_Decap_HeadModel(e).id ();
 	// return h == "progs/h_guard.mdl" || h == "progs/h_mega.mdl" || h == "progs/h_knight.mdl" || h == "progs/h_hellkn.mdl" ||
 	t0 = QCPP_SEQ(h, QSTR(53705, "progs/h_guard.mdl")) || QCPP_SEQ(h, QSTR(53706, "progs/h_mega.mdl"));
 	t0 = t0 || QCPP_SEQ(h, QSTR(53711, "progs/h_knight.mdl"));
@@ -227,7 +227,7 @@ void VR_Teeth_Knock (Ent e, glm::vec3 xDir, float n)
 		v0 = G->vr_teeth_mouth + (side * t0);
 		v1 = v * speed;
 		t0 = qbi::random() * 0.600000024f;
-		g_ = qc::VR_SmallGib_SpawnAs(v0, v1 * (0.600000024f + t0), e, 2.0f);
+		g_ = qc::VR_SmallGib_SpawnAs(v0, v1 * (0.600000024f + t0), e, 2.0f).ofs ();
 		// if(g == world)
 		if (g_ == G->world.ofs ())
 		{
@@ -321,7 +321,7 @@ void VR_Teeth_Blow (Ent targ, Ent attacker, float xDamage)
 		return;
 	}
 	// entity b = VR_Blow(hit_hand);
-	b = qc::VR_Blow(G->hit_hand);
+	b = qc::VR_Blow(G->hit_hand).ofs ();
 	// if(b.mh_kind == VR_MKIND_SLAP)
 	if (E(b)->mh_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -414,7 +414,7 @@ void VR_GoreSnd_FaceBlow (Ent targ, Ent attacker, float xDamage)
 		return;
 	}
 	// entity b = VR_Blow(hit_hand);
-	b = qc::VR_Blow(G->hit_hand);
+	b = qc::VR_Blow(G->hit_hand).ofs ();
 	// if(b.mh_kind == VR_MKIND_SLAP || !VR_Teeth_OnFace(targ, b.mh_c_pos, hit_dir))
 	if (E(b)->mh_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || !qc::VR_Teeth_OnFace(targ, E(b)->mh_c_pos, G->hit_dir))
 	{
@@ -454,7 +454,7 @@ void VR_Teeth_CorpseBlow (Ent c, float xHand, glm::vec3 xAt, glm::vec3 xDir, flo
 		return;
 	}
 	// entity b = VR_Blow(xHand);
-	b = qc::VR_Blow(xHand);
+	b = qc::VR_Blow(xHand).ofs ();
 	// float thing = VR_Melee_Thing(self, xHand);
 	thing = qc::VR_Melee_Thing(G->self, xHand);
 	// float own = b.mh_thing == thing; // (the hand's blow record is this thing's: its kind holds)

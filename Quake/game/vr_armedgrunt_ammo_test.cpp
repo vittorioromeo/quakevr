@@ -625,7 +625,7 @@ void VR_AGAM_Expected (Ent g_)
 }
 
 // vr_armedgrunt_ammo_test.qc:135
-int VR_AGAM_Backpack ()
+Ent VR_AGAM_Backpack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAM_Backpack);
@@ -647,14 +647,14 @@ int VR_AGAM_Backpack ()
 		if (QF(t0) && t1)
 		{
 			// return e;
-			return e;
+			return Ent (e);
 		}
 		// e = nextent(e);
 		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_armedgrunt_ammo_test.qc:150
@@ -849,7 +849,7 @@ void VR_AGAM_Frame ()
 		}
 		dist = ternary;
 		// g = VR_AGT_Spawn(code, dist);
-		g_ = qc::VR_AGT_Spawn(code, dist);
+		g_ = qc::VR_AGT_Spawn(code, dist).ofs ();
 		// vr_agt_weapon2 = 0;
 		G->vr_agt_weapon2 = 0.0f;
 		// vr_agam_g = g;
@@ -1093,7 +1093,7 @@ void VR_AGAM_Frame ()
 		return;
 	}
 	// entity b = VR_AGAM_Backpack();
-	b = qc::VR_AGAM_Backpack();
+	b = qc::VR_AGAM_Backpack().ofs ();
 	// if(!b && time < vr_agam_until + 3)
 	t0 = QI(QCPP_ENOT(b));
 	if (t0)
@@ -1218,7 +1218,7 @@ void VR_AGAM_Expected ()
 void VR_AGAM_Backpack ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGAM_Backpack ();
+	I(OFS_RETURN) = qc::VR_AGAM_Backpack ().ofs ();
 }
 void VR_AGAM_ClearBackpacks ()
 {

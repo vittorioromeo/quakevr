@@ -115,7 +115,7 @@ float VR_Has4 (Str a, Str b, Str c, Str d)
 }
 
 // vr_packutil.qc:36
-int VR_ModelOr (Str xPack, Str xOwn)
+Str VR_ModelOr (Str xPack, Str xOwn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ModelOr);
@@ -124,13 +124,13 @@ int VR_ModelOr (Str xPack, Str xOwn)
 	t0 = bi::fileexists (xPack) != 0.0f;
 	if (t0)
 	{
-		return xPack.id ();
+		return xPack;
 	}
-	return xOwn.id ();
+	return xOwn;
 }
 
 // vr_packutil.qc:39
-int VR_StatueFile (Str xStatue, Str xOwn)
+Str VR_StatueFile (Str xStatue, Str xOwn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_StatueFile);
@@ -141,13 +141,13 @@ int VR_StatueFile (Str xStatue, Str xOwn)
 	}
 	if (G->vr_have_statue != 0.0f)
 	{
-		return xStatue.id ();
+		return xStatue;
 	}
-	return xOwn.id ();
+	return xOwn;
 }
 
 // vr_packutil.qc:42
-int VR_SoundOr (Str xPack, Str xOwn, Str xPackFile)
+Str VR_SoundOr (Str xPack, Str xOwn, Str xPackFile)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SoundOr);
@@ -156,9 +156,9 @@ int VR_SoundOr (Str xPack, Str xOwn, Str xPackFile)
 	t0 = bi::fileexists (xPackFile) != 0.0f;
 	if (t0)
 	{
-		return xPack.id ();
+		return xPack;
 	}
-	return xOwn.id ();
+	return xOwn;
 }
 
 // vr_packutil.qc:57
@@ -433,17 +433,17 @@ void VR_Has4 ()
 void VR_ModelOr ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ModelOr (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::VR_ModelOr (Str (I(OFS_PARM0)), Str (I(OFS_PARM1))).id ();
 }
 void VR_StatueFile ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_StatueFile (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::VR_StatueFile (Str (I(OFS_PARM0)), Str (I(OFS_PARM1))).id ();
 }
 void VR_SoundOr ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_SoundOr (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)), Str (I(OFS_PARM2)));
+	I(OFS_RETURN) = qc::VR_SoundOr (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)), Str (I(OFS_PARM2))).id ();
 }
 void VR_Pack_Refresh ()
 {

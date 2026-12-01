@@ -77,7 +77,7 @@ glm::vec3 boAhead (const game::Ent &p, float fw, float side)
 // 1. A vanilla grunt's EnemyFireBullets from 10 units along its own facing, whatever v_forward was.
 void boVanilla (qcvm_t *vm, QG_VIEW *G, const game::Ent &p)
 {
-	const game::Ent g = game::Ent (qc::VR_AGRT_Make (0.0f, boAhead (p, 200.0f, 0.0f), 0.0f));
+	const game::Ent g = qc::VR_AGRT_Make (0.0f, boAhead (p, 200.0f, 0.0f), 0.0f);
 	const game::Ent oldself = G->self;
 	G->self = g;
 	g.set (&qfields::enemy, p);

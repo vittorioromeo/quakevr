@@ -348,9 +348,9 @@ void VR_E3_Spawn ()
 	// vr_att_dist = 200;
 	G->vr_att_dist = 200.0f;
 	// e3_ents[0] = VR_ATT_Spawn(0, WID_SHOTGUN, -70, 0);
-	G->e3_ents[0] = qc::VR_ATT_Spawn (0.0f, 4.0f, -70.0f, 0.0f);
+	G->e3_ents[0] = qc::VR_ATT_Spawn (0.0f, 4.0f, -70.0f, 0.0f).ofs ();
 	// e3_ents[1] = VR_ATT_Spawn(0, WID_SHOTGUN, 70, VR_ATTR_ELITE);
-	G->e3_ents[1] = qc::VR_ATT_Spawn (0.0f, 4.0f, 70.0f, G->VR_ATT_DAGGER_);
+	G->e3_ents[1] = qc::VR_ATT_Spawn (0.0f, 4.0f, 70.0f, G->VR_ATT_DAGGER_).ofs ();
 	// vr_att_dist = 0;
 	G->vr_att_dist = 0.0f;
 	// e3_done[0] = e3_done[1] = 0;

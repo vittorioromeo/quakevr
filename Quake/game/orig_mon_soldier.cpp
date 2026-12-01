@@ -1114,7 +1114,7 @@ void army_burst_round ()
 		return;
 	}
 	// sound(self, CHAN_AUTO, VR_BurstSound(), 1, ATTN_NORM); // (not its weapon channel: each round's tail rings on)
-	I(OFS_RETURN) = qc::VR_BurstSound();
+	I(OFS_RETURN) = qc::VR_BurstSound().id ();
 	qc::sound(G->self, G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	// dir = self.enemy.origin - self.enemy.velocity * 0.2; // as the shotgun: aimed a little behind a moving target
 	v0 = E(E(G->self)->enemy)->origin;
@@ -1198,7 +1198,7 @@ void SoldierDrop ()
 	const Ent self = game::self ();
 	int entPlayer, t0;
 	// entPlayer = FindEntPlayerForDrop();
-	entPlayer = qc::FindEntPlayerForDrop();
+	entPlayer = qc::FindEntPlayerForDrop().ofs ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(VR_AG_SoldierDrop())

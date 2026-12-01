@@ -482,7 +482,7 @@ void VR_ImpactFx (float m, float xKind, Ent xTarg, glm::vec3 org, glm::vec3 dir,
 }
 
 // vr_crates.qc:204
-int VR_Melee_HitSoundOn (Ent xTarg, Str xSound, float xBlade)
+Str VR_Melee_HitSoundOn (Ent xTarg, Str xSound, float xBlade)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_HitSoundOn);
@@ -509,7 +509,7 @@ int VR_Melee_HitSoundOn (Ent xTarg, Str xSound, float xBlade)
 		// dprint(sprintf("melee sound: %s on metal (%s)\n", s, xTarg.classname));
 		bi::dprint (bi::sprintf (QSTRS(55129, "melee sound: %s on metal (%s)\n"), s, E(xTarg)->classname.bits ()));
 		// return s;
-		return s;
+		return Str (s);
 	}
 	// return VR_Melee_HitSound(xSound);
 	return qc::VR_Melee_HitSound(xSound);
@@ -746,7 +746,7 @@ void VR_SolidProp_Impact (float xSpeed)
 	t0 = approach - qbi::vlen(E(G->other)->velocity);
 	qc::VR_Prop_Flung(approach, t0, G->cVR_OffHand);
 	// entity thrower = VR_Throw_Thrower(self); // (its owner; past vr_throw_self_grace the player who threw it)
-	thrower = qc::VR_Throw_Thrower(G->self);
+	thrower = qc::VR_Throw_Thrower(G->self).ofs ();
 	// if(self.throwhit == QVR_THROWHIT_NEVER_HIT && thrower.classname == "player")
 	t0 = E(G->self)->throwhit == G->cVR_OffHand;
 	if (QI(t0))
@@ -2137,7 +2137,7 @@ void VR_Crate_Contents (Ent crate, glm::vec3 mid, glm::vec3 dir)
 		if (QI(QCPP_SNE(E(crate)->contents, QSTR(53498, "none"))))
 		{
 			// entity e = VR_Tut_Make(crate.contents, at, 0, NULLSTR, '0 0 0');
-			e = qc::VR_Tut_Make(E(crate)->contents, at, 0.0f, Str (QI(0.0f)), glm::vec3(0.0f, 0.0f, 0.0f));
+			e = qc::VR_Tut_Make(E(crate)->contents, at, 0.0f, Str (QI(0.0f)), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 			// if(e != world && crate.contents_name != NULLSTR)
 			t0 = e != G->world.ofs ();
 			if (QI(t0))
@@ -2647,7 +2647,7 @@ void VR_ImpactFx ()
 void VR_Melee_HitSoundOn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Melee_HitSoundOn (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_Melee_HitSoundOn (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)), F(OFS_PARM2)).id ();
 }
 void VR_Blunt_HitLayer ()
 {

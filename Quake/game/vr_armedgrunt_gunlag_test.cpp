@@ -48,32 +48,32 @@ namespace qc
 {
 
 // vr_armedgrunt_gunlag_test.qc:34
-int VR_AGL_PhaseName (float xPhase)
+game::Str VR_AGL_PhaseName (float xPhase)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGL_PhaseName);
 	// if(xPhase == 0) { return "on the spot"; }
 	if (xPhase == 0.0f)
 	{
-		return QSTR(73879, "on the spot");
+		return game::Str (QSTR(73879, "on the spot"));
 	}
 	// if(xPhase == 1) { return "forward"; }
 	if (xPhase == 1.0f)
 	{
-		return QSTR(73880, "forward");
+		return game::Str (QSTR(73880, "forward"));
 	}
 	// if(xPhase == 2) { return "right"; }
 	if (xPhase == 2.0f)
 	{
-		return QSTR(60611, "right");
+		return game::Str (QSTR(60611, "right"));
 	}
 	// if(xPhase == 3) { return "backwards"; }
 	if (xPhase == 3.0f)
 	{
-		return QSTR(73881, "backwards");
+		return game::Str (QSTR(73881, "backwards"));
 	}
 	// return "left";
-	return QSTR(60612, "left");
+	return game::Str (QSTR(60612, "left"));
 }
 
 // vr_armedgrunt_gunlag_test.qc:43
@@ -337,14 +337,14 @@ void VR_AGL_Frame ()
 	numbers = bi::sprintf (QSTRS(73883, "hand from head %.1f %.1f %.1f, off %.1f %.1f %.1f, way %.1f"), mean.x, mean.y, mean.z, off.x, off.y, off.z, along).id ();
 	// VR_AGT_Print(sprintf("gunlag: %s %s: %s, biggest frame step %.2f (%g frames)", VR_AM_UiKindName(vr_agl_kind),
 	// VR_AGL_PhaseName(vr_agl_phase), numbers, vr_agl_jump, vr_agl_n));
-	t0 = QF (qc::VR_AM_UiKindName(G->vr_agl_kind));
-	I(OFS_RETURN) = qc::VR_AGL_PhaseName(G->vr_agl_phase);
+	t0 = qc::VR_AM_UiKindName(G->vr_agl_kind).bits ();
+	I(OFS_RETURN) = qc::VR_AGL_PhaseName(G->vr_agl_phase).id ();
 	qc::VR_AGT_Print(game::Str (QI(bi::sprintf (QSTRS(73884, "gunlag: %s %s: %s, biggest frame step %.2f (%g frames)"), t0, F(OFS_RETURN), numbers, G->vr_agl_jump, G->vr_agl_n).bits ())));
 	// if(vr_agl_phase == 0)
 	if (G->vr_agl_phase == 0.0f)
 	{
 		// VR_AGT_Check(sprintf("gunlag: %s: its hand drawn on the spot", VR_AM_UiKindName(vr_agl_kind)), vr_agl_n > 40);
-		I(OFS_RETURN) = qc::VR_AM_UiKindName(G->vr_agl_kind);
+		I(OFS_RETURN) = qc::VR_AM_UiKindName(G->vr_agl_kind).id ();
 		bi::sprintf (QSTRS(73885, "gunlag: %s: its hand drawn on the spot"), F(OFS_RETURN));
 		qc::VR_AGT_Check(game::Str (QI(F(OFS_RETURN))), float(G->vr_agl_n > 40.0f));
 		// else
@@ -353,8 +353,8 @@ void VR_AGL_Frame ()
 	else
 	{
 		// VR_AGL_PhaseName(vr_agl_phase), vlen(off), VR_AGL_MOST), (vr_agl_n > 40) && (vlen(off) <= VR_AGL_MOST));
-		t0 = QF (qc::VR_AM_UiKindName(G->vr_agl_kind));
-		t1 = QI(QF (qc::VR_AGL_PhaseName(G->vr_agl_phase)));
+		t0 = qc::VR_AM_UiKindName(G->vr_agl_kind).bits ();
+		t1 = QI(qc::VR_AGL_PhaseName(G->vr_agl_phase).bits ());
 		F(OFS_RETURN) = qbi::vlen(off);
 		bi::sprintf (QSTRS(73886, "gunlag: %s %s: its gun stays with it (%.1f off, most %g)"), t0, t1, F(OFS_RETURN), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		t0 = G->vr_agl_n > 40.0f;
@@ -413,7 +413,7 @@ namespace qct
 void VR_AGL_PhaseName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGL_PhaseName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGL_PhaseName (F(OFS_PARM0)).id ();
 }
 void VR_AGL_Way ()
 {

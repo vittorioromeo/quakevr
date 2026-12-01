@@ -281,19 +281,19 @@ void VR_ARENA_DirPlan (float xWave)
 }
 
 // vr_arena_director.qc:161
-int VR_ARENA_DirTheme (float xWave)
+game::Str VR_ARENA_DirTheme (float xWave)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirTheme);
 	// if(!VR_ARENA_DirOn() || cvar_hget(cvarh_vr_arena_theme_banner) == 0) { return ""; }
 	if (!qc::VR_ARENA_DirOn() || qbi::cvar_hget(G->cvarh_vr_arena_theme_banner) == 0.0f)
 	{
-		return QSTR(53425, "");
+		return game::Str (QSTR(53425, ""));
 	}
 	// arenadirplan(xWave);
 	bi::arenadirplan (xWave);
 	// return arenadirname(0, 0);
-	return bi::arenadirname (0.0f, 0.0f).id ();
+	return bi::arenadirname (0.0f, 0.0f);
 }
 
 // vr_arena_director.qc:169
@@ -436,7 +436,7 @@ float VR_ARENA_DirSector (glm::vec3 xAt)
 		return G->TRUE_;
 	}
 	// entity p = VR_PlayerAlive();
-	p = qc::VR_PlayerAlive();
+	p = qc::VR_PlayerAlive().ofs ();
 	// if(p == world) { return TRUE; }
 	if (p == G->world.ofs ())
 	{
@@ -614,7 +614,7 @@ float VR_ARENA_DirCadence (float xAlive)
 		// if(boss) { VR_ARENA_ShowAll(sprintf("A BOSS IS COMING\n\n%s\n", VR_ARENA_BossName(ar_wave)), AR_BOSS_WARN); }
 		if (boss != 0.0f)
 		{
-			I(OFS_RETURN) = qc::VR_ARENA_BossName(G->ar_wave);
+			I(OFS_RETURN) = qc::VR_ARENA_BossName(G->ar_wave).id ();
 			F(OFS_PARM0) = bi::sprintf (QSTRS(72341, "A BOSS IS COMING\n\n%s\n"), F(OFS_RETURN)).bits ();
 			F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			QCPP_CALL(695585, 2, qct::VR_ARENA_ShowAll);
@@ -740,7 +740,7 @@ float VR_ARENA_DirWorth (Ent xFoe)
 }
 
 // vr_arena_director.qc:340
-int VR_ARENA_DirClearLine ()
+game::Str VR_ARENA_DirClearLine ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirClearLine);
@@ -749,10 +749,10 @@ int VR_ARENA_DirClearLine ()
 	t0 = !qc::VR_ARENA_DirOn();
 	if (t0 || (G->ar_dir_quick <= 0.0f))
 	{
-		return QSTR(53425, "");
+		return game::Str (QSTR(53425, ""));
 	}
 	// return sprintf("%g quick kills: +%g\n", ar_dir_quick, ar_dir_quick_pts);
-	return bi::sprintf (QSTRS(72353, "%g quick kills: +%g\n"), G->ar_dir_quick, G->ar_dir_quick_pts).id ();
+	return bi::sprintf (QSTRS(72353, "%g quick kills: +%g\n"), G->ar_dir_quick, G->ar_dir_quick_pts);
 }
 
 // vr_arena_director.qc:347
@@ -884,7 +884,7 @@ void VR_ARENA_DirDrops (float xWave)
 		}
 		else
 		{
-			t0 = QF(qc::VR_ARENA_SpawnDrop(what, at));
+			t0 = qc::VR_ARENA_SpawnDrop(what, at).bits ();
 			if (!QI(t0))
 			{
 				// if(what == 1 || what == 5) { ar_drop_health = ar_drop_health + 1; }
@@ -971,7 +971,7 @@ void VR_ARENA_DirPlan ()
 void VR_ARENA_DirTheme ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ARENA_DirTheme (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_ARENA_DirTheme (F(OFS_PARM0)).id ();
 }
 void VR_ARENA_DirWaveStart ()
 {
@@ -1018,7 +1018,7 @@ void VR_ARENA_DirWorth ()
 void VR_ARENA_DirClearLine ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ARENA_DirClearLine ();
+	I(OFS_RETURN) = qc::VR_ARENA_DirClearLine ().id ();
 }
 void VR_ARENA_DirDropWhat ()
 {

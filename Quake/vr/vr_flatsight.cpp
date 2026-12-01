@@ -2766,6 +2766,11 @@ bool adsHelper(int h)
     return h == st().helping && st().gripWanted;
 }
 
+bool adsWanted()
+{
+    return st().ads;
+}
+
 float adsShare()
 {
     // How far this frame's travel has gone, whatever the toggle says about the next one: what the weapon's shift onto the
@@ -3159,6 +3164,8 @@ extern "C" float VR_FlatCrosshairAlpha(void)
 extern "C" void VR_FlatCrosshairShift(float* x, float* y)
 {
     const glm::vec2 shift = qvr::flatsight::screenPlace();
-    *x = shift.x * 0.01f;
-    *y = -shift.y * 0.01f;
+    // (And the third-person camera's view turned off the look, vr_flat_tp_pitch / _yaw / _roll: where the look's line is.)
+    const glm::vec2 turned = qvr::flattp::aimShift();
+    *x = shift.x * 0.01f + turned.x;
+    *y = -shift.y * 0.01f + turned.y;
 }

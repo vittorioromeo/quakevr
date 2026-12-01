@@ -101,7 +101,7 @@ const char *caseName ()
 
 const char *gunName ()
 {
-	return Str (qc::WeaponIdToWeaponName (pb.wid)).c_str ();
+	return qc::WeaponIdToWeaponName (pb.wid).c_str ();
 }
 
 void removeGrunt ()
@@ -140,7 +140,7 @@ void giveWithBayonet ()
 	qc::VR_EH_Give (pb.wid, 0.0f);
 	const Ent rec (qc::VRGetEntWeaponInst (p, handMain));
 	rec.set (&qfields::wi_attach, attBayonet);
-	p.set (&qfields::weaponmodel, Str (qc::VR_Attach_HandModel (p, handMain)));
+	p.set (&qfields::weaponmodel, qc::VR_Attach_HandModel (p, handMain));
 	qc::W_SetCurrentAmmoFor (handMain);
 	pb.rec = rec.ofs ();
 }
@@ -249,7 +249,7 @@ void takeFrame ()
 {
 	QCPP_VM ();
 	const Ent p (pb.player);
-	const bool taken = p->weapon == pb.wid && qc::VRGetEntWeaponInst (p, handMain) == pb.rec;
+	const bool taken = p->weapon == pb.wid && qc::VRGetEntWeaponInst (p, handMain).ofs () == pb.rec;
 	if (!taken && pb.frames < takeFrames)
 		return;
 	const int flags = (int)p->weaponflags;
@@ -281,7 +281,7 @@ void stabFrame ()
 	{
 		// the run-up: VR_EH_Blow's puts the blade's line from the hand (its grip); held off its grip the hand is elsewhere on
 		// it: the tip driven the same way past the chest from where the hand holds it
-		const int b = qc::VR_Blow (handMain);
+		const game::Ent b = qc::VR_Blow (handMain);
 		const glm::vec3 hand = p->handpos;
 		const Ent b0 (b);
 		Con_Printf ("propbayonet: %s %s: the blow's line grip %.1f, tip %.1f units from the hand\n", gunName (), caseName (),
@@ -299,10 +299,10 @@ void stabFrame ()
 	}
 	if (done == 0.0f)
 		return;
-	const int w = qc::VR_EH_Blade ();
+	const game::Ent w = qc::VR_EH_Blade ();
 	const float hurt = G->vr_et_m != G->world ? gruntHealth - G->vr_et_m->health : 0.0f;
 	Con_Printf ("propbayonet: %s %s stabbed: %s, the grunt hurt %g\n", gunName (), caseName (), w ? "stuck, held" : "not stuck", hurt);
-	check (w != 0, offGrip () ? "off its grip: the bayonet stabbed in sticks, the hand holds it" : "by its grip: the bayonet stabbed in sticks");
+	check (w.ofs () != 0, offGrip () ? "off its grip: the bayonet stabbed in sticks, the hand holds it" : "by its grip: the bayonet stabbed in sticks");
 	check (hurt > 0.0f, offGrip () ? "off its grip: the stab hurts the grunt" : "by its grip: the stab hurts the grunt");
 	if (!w)
 	{
@@ -310,11 +310,11 @@ void stabFrame ()
 		return;
 	}
 	const Ent stuck (w);
-	pb.held = w;
+	pb.held = w.ofs ();
 	const bool marked = ((int)stuck->vr_hold_offgrip & (int)mainBit) != 0;
-	const int fires = qc::VR_PropFire_Held (p, handMain);
+	const game::Ent fires = qc::VR_PropFire_Held (p, handMain);
 	if (offGrip ())
-		check (marked && fires == 0, "off its grip: the stuck gun marked held off its grip, not one the trigger fires");
+		check (marked && fires.ofs () == 0, "off its grip: the stuck gun marked held off its grip, not one the trigger fires");
 	else
 		check (!marked && fires == w, "by its grip: the stuck gun one the trigger fires");
 	if (G->vr_et_m != G->world && G->vr_et_m->health > 0.0f)
@@ -346,7 +346,7 @@ void fireFrame ()
 void letGoFrame ()
 {
 	QCPP_VM ();
-	const bool off = qc::VR_EH_Blade () == 0;
+	const bool off = qc::VR_EH_Blade ().ofs () == 0;
 	if (!off && pb.frames < letGoFrames)
 		return;
 	check (off, "the grip let go: the hand is off the stuck gun");

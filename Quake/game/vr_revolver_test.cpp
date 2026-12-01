@@ -84,6 +84,7 @@ constexpr int VR_RVR_Frame = 21725;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -92,7 +93,7 @@ namespace qc
 {
 
 // vr_revolver_test.qc:66
-int VR_RVT_Rec ()
+Ent VR_RVT_Rec ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RVT_Rec);
@@ -106,67 +107,67 @@ float VR_RVT_Swipe (Ent rec, float xSpeed, float xHolding)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RVT_Swipe);
 	float ok, spin0, spun;
-	int p, os, h, held0;
+	int p, h, held0;
 	glm::vec3 radial, pos0, vel0, v0, v1;
 	// entity p = vr_rvt_player;
 	p = G->vr_rvt_player.ofs ();
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
-	// entity h = VR_Revolver_Hand(p, cVR_MainHand);
-	h = qc::VR_Revolver_Hand(Ent (p), G->TRUE_);
-	// float ok = h && VR_Revolver_Frame(cVR_MainHand); // (vr_rv_port, vr_rv_axis, vr_rv_up)
-	if (h)
 	{
-		F(OFS_RETURN) = qc::VR_Revolver_Frame(G->TRUE_);
+		const SelfScope selfScope{Ent (p)};
+		// entity h = VR_Revolver_Hand(p, cVR_MainHand);
+		h = qc::VR_Revolver_Hand(Ent (p), G->TRUE_).ofs ();
+		// float ok = h && VR_Revolver_Frame(cVR_MainHand); // (vr_rv_port, vr_rv_axis, vr_rv_up)
+		if (h)
+		{
+			F(OFS_RETURN) = qc::VR_Revolver_Frame(G->TRUE_);
+		}
+		ok = QF(h) && F(OFS_RETURN);
+		// vector radial = normalize(vr_rv_up - vr_rv_axis * (vr_rv_up * vr_rv_axis));
+		radial = qbi::normalize(G->vr_rv_up - (G->vr_rv_axis * qdot(G->vr_rv_up, G->vr_rv_axis)));
+		// vector pos0 = p.offhandpos;
+		pos0 = E(p)->offhandpos;
+		// vector vel0 = p.offhandvel;
+		vel0 = E(p)->offhandvel;
+		// entity held0 = p.offhand_held;
+		held0 = E(p)->offhand_held.ofs ();
+		// p.offhandpos = vr_rv_port + vr_rv_axis * (RV_CYL_LEN * 0.5 * RV_SCALE) + radial * (RV_CYL_RADIUS * RV_SCALE);
+		Ent (p).set (&qfields::offhandpos, (G->vr_rv_port + (G->vr_rv_axis * 0.99000001f)) + (radial * 1.01249993f));
+		// p.offhandvel = p.handvel + VR_Cross(vr_rv_axis, radial) * xSpeed;
+		v0 = E(p)->handvel;
+		v1 = qc::VR_Cross(G->vr_rv_axis, radial) * xSpeed;
+		Ent (p).set (&qfields::offhandvel, v0 + v1);
+		// if(xHolding) { VR_Hand_Take(p, cVR_OffHand, rec); } // (any thing: a hand that holds one is not empty)
+		if (xHolding != 0.0f)
+		{
+			qc::VR_Hand_Take(Ent (p), G->cVR_OffHand, rec);
+		}
+		// float spin0 = rec.wi_rv_spin;
+		spin0 = E(rec)->wi_rv_spin;
+		// rec.wi_rv_spin = 0;
+		rec.set (&qfields::wi_rv_spin, 0.0f);
+		// if(h) { h.rvh_spun = -10; }
+		if (h)
+		{
+			Ent (h).set (&qfields::rvh_spun, -10.0f);
+		}
+		// if(ok) { VR_Revolver_OtherHand(cVR_MainHand, h, rec); }
+		if (ok != 0.0f)
+		{
+			qc::VR_Revolver_OtherHand(G->TRUE_, Ent (h), rec);
+		}
+		// float spun = rec.wi_rv_spin != 0;
+		spun = E(rec)->wi_rv_spin != 0.0f;
+		// rec.wi_rv_spin = spin0;
+		rec.set (&qfields::wi_rv_spin, spin0);
+		// p.offhandpos = pos0;
+		Ent (p).set (&qfields::offhandpos, pos0);
+		// p.offhandvel = vel0;
+		Ent (p).set (&qfields::offhandvel, vel0);
+		// VR_Hand_Take(p, cVR_OffHand, held0);
+		qc::VR_Hand_Take(Ent (p), G->cVR_OffHand, Ent (held0));
+		// self = os;
 	}
-	ok = QF(h) && F(OFS_RETURN);
-	// vector radial = normalize(vr_rv_up - vr_rv_axis * (vr_rv_up * vr_rv_axis));
-	radial = qbi::normalize(G->vr_rv_up - (G->vr_rv_axis * qdot(G->vr_rv_up, G->vr_rv_axis)));
-	// vector pos0 = p.offhandpos;
-	pos0 = E(p)->offhandpos;
-	// vector vel0 = p.offhandvel;
-	vel0 = E(p)->offhandvel;
-	// entity held0 = p.offhand_held;
-	held0 = E(p)->offhand_held.ofs ();
-	// p.offhandpos = vr_rv_port + vr_rv_axis * (RV_CYL_LEN * 0.5 * RV_SCALE) + radial * (RV_CYL_RADIUS * RV_SCALE);
-	Ent (p).set (&qfields::offhandpos, (G->vr_rv_port + (G->vr_rv_axis * 0.99000001f)) + (radial * 1.01249993f));
-	// p.offhandvel = p.handvel + VR_Cross(vr_rv_axis, radial) * xSpeed;
-	v0 = E(p)->handvel;
-	v1 = qc::VR_Cross(G->vr_rv_axis, radial) * xSpeed;
-	Ent (p).set (&qfields::offhandvel, v0 + v1);
-	// if(xHolding) { VR_Hand_Take(p, cVR_OffHand, rec); } // (any thing: a hand that holds one is not empty)
-	if (xHolding != 0.0f)
-	{
-		qc::VR_Hand_Take(Ent (p), G->cVR_OffHand, rec);
-	}
-	// float spin0 = rec.wi_rv_spin;
-	spin0 = E(rec)->wi_rv_spin;
-	// rec.wi_rv_spin = 0;
-	rec.set (&qfields::wi_rv_spin, 0.0f);
-	// if(h) { h.rvh_spun = -10; }
-	if (h)
-	{
-		Ent (h).set (&qfields::rvh_spun, -10.0f);
-	}
-	// if(ok) { VR_Revolver_OtherHand(cVR_MainHand, h, rec); }
-	if (ok != 0.0f)
-	{
-		qc::VR_Revolver_OtherHand(G->TRUE_, Ent (h), rec);
-	}
-	// float spun = rec.wi_rv_spin != 0;
-	spun = E(rec)->wi_rv_spin != 0.0f;
-	// rec.wi_rv_spin = spin0;
-	rec.set (&qfields::wi_rv_spin, spin0);
-	// p.offhandpos = pos0;
-	Ent (p).set (&qfields::offhandpos, pos0);
-	// p.offhandvel = vel0;
-	Ent (p).set (&qfields::offhandvel, vel0);
-	// VR_Hand_Take(p, cVR_OffHand, held0);
-	qc::VR_Hand_Take(Ent (p), G->cVR_OffHand, Ent (held0));
-	// self = os;
-	G->self = Ent (os);
 	// return ok && spun;
 	return ok && spun;
 }
@@ -257,19 +258,19 @@ void VR_RVT_Target (float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RVT_Target);
-	int os, t;
+	int t;
 	glm::vec3 at, v4;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = vr_rvt_player;
-	G->self = G->vr_rvt_player;
-	// makevectors(VRGetWeaponFireRot(cVR_MainHand));
-	bi::makevectors (qc::VRGetWeaponFireRot(G->TRUE_));
-	// vector at = VRGetMuzzlePos(cVR_MainHand) + v_forward * xDist;
-	v4 = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
-	at = v4 + (G->v_forward * xDist);
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope (G->vr_rvt_player);
+		// makevectors(VRGetWeaponFireRot(cVR_MainHand));
+		bi::makevectors (qc::VRGetWeaponFireRot(G->TRUE_));
+		// vector at = VRGetMuzzlePos(cVR_MainHand) + v_forward * xDist;
+		v4 = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
+		at = v4 + (G->v_forward * xDist);
+		// self = os;
+	}
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "rv_target";
@@ -296,12 +297,10 @@ void VR_RVT_SlugAt (Ent g_, float xUp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RVT_SlugAt);
-	int os;
 	glm::vec3 to, from, v0;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = vr_rvt_player;
-	G->self = G->vr_rvt_player;
+	const SelfScope selfScope (G->vr_rvt_player);
 	// vector to = g.origin + '0 0 1' * xUp;
 	to = E(g_)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * xUp);
 	// if(xUp < 0 && VR_Decap_HeadZone(g))
@@ -322,7 +321,6 @@ void VR_RVT_SlugAt (Ent g_, float xUp)
 	// VR_Revolver_SlugFrom(from, normalize(to - from), 128);
 	qc::VR_Revolver_SlugFrom(from, qbi::normalize(to - from), 128.0f);
 	// self = os;
-	G->self = Ent (os);
 	// };
 }
 
@@ -332,16 +330,15 @@ glm::vec3 VR_RVT_ChamberPoint (float c)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RVT_ChamberPoint);
 	float a, t0;
-	int os, r;
+	int r;
 	glm::vec3 at, v0;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = vr_rvt_player;
-	G->self = G->vr_rvt_player;
+	const SelfScope selfScope (G->vr_rvt_player);
 	// VR_Revolver_Frame(cVR_MainHand);
 	qc::VR_Revolver_Frame(G->TRUE_);
 	// entity r = VR_RVT_Rec();
-	r = qc::VR_RVT_Rec();
+	r = qc::VR_RVT_Rec().ofs ();
 	// float a = (90 + 60 * c + VR_Revolver_CylAngle(r) + RV_SWING) * 0.0174533;
 	t0 = 90.0f + (60.0f * c);
 	t0 = t0 + qc::VR_Revolver_CylAngle(Ent (r));
@@ -351,13 +348,12 @@ glm::vec3 VR_RVT_ChamberPoint (float c)
 	v0 = G->vr_rv_port + ((v0 + (G->vr_rv_up * qbi::sin(a))) * 0.652500033f);
 	at = v0 - (G->vr_rv_axis * 0.400000006f);
 	// self = os;
-	G->self = Ent (os);
 	// return at;
 	return at;
 }
 
 // vr_revolver_test.qc:187
-int VR_RVT_Monster (float xDist, float xYaw, float xOgre)
+Ent VR_RVT_Monster (float xDist, float xYaw, float xOgre)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RVT_Monster);
@@ -421,11 +417,11 @@ int VR_RVT_Monster (float xDist, float xYaw, float xOgre)
 	// self = os;
 	G->self = Ent (os);
 	// return m;
-	return m;
+	return Ent (m);
 }
 
 // vr_revolver_test.qc:211
-int VR_RVT_Expect (Ent r, float xShots)
+Str VR_RVT_Expect (Ent r, float xShots)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RVT_Expect);
@@ -460,7 +456,7 @@ int VR_RVT_Expect (Ent r, float xShots)
 		k = k + 1.0f;
 	}
 	// return s;
-	return s;
+	return Str (s);
 }
 
 // vr_revolver_test.qc:230
@@ -1015,7 +1011,7 @@ void VR_RVP_Start (float xCase)
 	{
 		ternary_77503 = 0.0f;
 	}
-	G->vr_rvp_g = Ent (qc::VR_RVT_Monster(160.0f, ternary_77503, float(xCase >= 5.0f)));
+	G->vr_rvp_g = qc::VR_RVT_Monster(160.0f, ternary_77503, float(xCase >= 5.0f));
 	// vr_rvp_g.enemy = vr_rvt_player;
 	G->vr_rvp_g.set (&qfields::enemy, G->vr_rvt_player);
 	// vr_rvp_g.th_pain = SUB_NullPain;
@@ -1033,14 +1029,13 @@ void VR_RVP_Fire ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RVP_Fire);
 	float head, ternary, ad, t0;
-	int g_, os, ternary_77510;
+	int g_, ternary_77510;
 	glm::vec3 to, dir, v0;
 	// entity g = vr_rvp_g;
 	g_ = G->vr_rvp_g.ofs ();
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = vr_rvt_player;
-	G->self = G->vr_rvt_player;
+	const SelfScope selfScope (G->vr_rvt_player);
 	// float head = vr_rvp_case == 0 || vr_rvp_case == 2 || vr_rvp_case == 4;
 	t0 = (G->vr_rvp_case == 0.0f) || (G->vr_rvp_case == 2.0f);
 	head = t0 || (G->vr_rvp_case == 4.0f);
@@ -1112,7 +1107,6 @@ void VR_RVP_Fire ()
 	}
 	bi::dprint (bi::sprintf (QSTRS(75542, "rvpop: case %g fired at %s's %s, AD's pellets %g\n"), G->vr_rvp_case, E(g_)->classname.bits (), ternary_77510, ad));
 	// self = os;
-	G->self = Ent (os);
 	// };
 }
 
@@ -1416,9 +1410,9 @@ void VR_RVR_Frame ()
 	// vr_rvr_frames++;
 	G->vr_rvr_frames = G->vr_rvr_frames + 1.0f;
 	// entity rec = VR_RVT_Rec();
-	rec = qc::VR_RVT_Rec();
+	rec = qc::VR_RVT_Rec().ofs ();
 	// entity h = VR_Revolver_Hand(p, cVR_MainHand);
-	h = qc::VR_Revolver_Hand(Ent (p), G->TRUE_);
+	h = qc::VR_Revolver_Hand(Ent (p), G->TRUE_).ofs ();
 	// float s = vr_rvr_step;
 	s = G->vr_rvr_step;
 	// if(vr_rvr_frames > 72 * 10 || (s > 1 && !rec)) // (a safety net only: a stuck step, the revolver gone)
@@ -1431,7 +1425,7 @@ void VR_RVR_Frame ()
 	{
 		// WeaponIdToWeaponName(VRGetEntWeapon(p, cVR_MainHand))));
 		t0 = E(p)->weapon;
-		I(OFS_RETURN) = qc::WeaponIdToWeaponName(t0 + (E(p)->weapon2 * 0.0f));
+		I(OFS_RETURN) = qc::WeaponIdToWeaponName(t0 + (E(p)->weapon2 * 0.0f)).id ();
 		bi::sprintf (QSTRS(75550, "step %g timed out or its revolver is gone (%s in the main ha..."), s, F(OFS_RETURN));
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_RVR_End();
@@ -1538,7 +1532,7 @@ void VR_RVR_Frame ()
 			}
 			t5 = QI(QF(t5) && t6);
 			// vr_rv_ej_spent, vr_rv_ej_live, VR_Revolver_Desc(rec), VRGetWeaponClip(cVR_MainHand)));
-			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
+			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec)).id ();
 			t6 = F(OFS_RETURN);
 			F(OFS_RETURN) = qc::VRGetWeaponClip(G->TRUE_);
 			bi::sprintf (QSTRS(75552, "B/Y, spent first: %g spent and %g live dropped (want 2, 0), ..."), G->vr_rv_ej_spent, G->vr_rv_ej_live, t6, F(OFS_RETURN));
@@ -1584,7 +1578,7 @@ void VR_RVR_Frame ()
 			}
 			t5 = QI(QF(t5) && t6);
 			// vr_rv_ej_spent, vr_rv_ej_live, VR_Revolver_Desc(rec), VRGetWeaponClip(cVR_MainHand), VR_RVT_BlueRounds()));
-			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
+			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec)).id ();
 			t6 = F(OFS_RETURN);
 			t7 = qc::VRGetWeaponClip(G->TRUE_);
 			F(OFS_RETURN) = qc::VR_RVT_BlueRounds();
@@ -1618,7 +1612,7 @@ void VR_RVR_Frame ()
 			}
 			t5 = QI(QF(t5) && t6);
 			// VR_Revolver_Desc(rec)));
-			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
+			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec)).id ();
 			bi::sprintf (QSTRS(75557, "none spent: all at once: %g spent, %g live (want 0, 3), cham..."), G->vr_rv_ej_spent, G->vr_rv_ej_live, F(OFS_RETURN));
 			qc::VR_Test_Check(QF(t5), Str (QI(F(OFS_RETURN))));
 			// cvar_set("vr_revolver_spent_first", "0");
@@ -1641,7 +1635,7 @@ void VR_RVR_Frame ()
 			}
 			t5 = QI(QF(t5) && t6);
 			// vr_rv_ej_live, VR_Revolver_Desc(rec)));
-			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
+			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec)).id ();
 			bi::sprintf (QSTRS(75559, "spent first off: all at once, as before: %g spent, %g live (..."), G->vr_rv_ej_spent, G->vr_rv_ej_live, F(OFS_RETURN));
 			qc::VR_Test_Check(QF(t5), Str (QI(F(OFS_RETURN))));
 			// float offReady = VR_Revolver_EjectReady(h);
@@ -1682,7 +1676,7 @@ void VR_RVR_Frame ()
 				// VR_Reload_Take(cVR_OffHand);
 				qc::VR_Reload_Take(G->cVR_OffHand);
 				// entity sh = VR_Carry_Held(p, cVR_OffHand);
-				sh = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+				sh = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 				// VR_Test_Check(sh && sh.vr_ammo_count == 2 && sh.skin == 1 && sh.model == VR_RELOAD_PAIR && p.ammo_shells == before - 2,
 				if (sh)
 				{
@@ -1762,7 +1756,7 @@ void VR_RVR_Frame ()
 				if (t5)
 				{
 					// VR_Carry_Held(p, cVR_OffHand) == world && VR_RVR_CountClass("vr_reload_shell2") == snd0 + 1,
-					I(OFS_RETURN) = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+					I(OFS_RETURN) = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 					t6 = I(OFS_RETURN) == G->world.ofs ();
 				}
 				t5 = QI(QF(t5) && t6);
@@ -1775,7 +1769,7 @@ void VR_RVR_Frame ()
 				// used, vr_rv_loaded, vr_rv_lastch, vr_rv_lastch2, VRGetWeaponClip(cVR_MainHand), VR_Revolver_Desc(rec),
 				F(OFS_RETURN) = qc::VRGetWeaponClip(G->TRUE_);
 				t6 = F(OFS_RETURN);
-				I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
+				I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec)).id ();
 				// VR_RVR_CountClass("vr_reload_shell2") - snd0));
 				t7 = F(OFS_RETURN);
 				t8 = qc::VR_RVR_CountClass(QSTRS(54720, "vr_reload_shell2")) - snd0;
@@ -1786,7 +1780,7 @@ void VR_RVR_Frame ()
 				// VR_Reload_Take(cVR_OffHand);
 				qc::VR_Reload_Take(G->cVR_OffHand);
 				// sh = VR_Carry_Held(p, cVR_OffHand);
-				sh = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+				sh = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 				// float single = sh ? sh.vr_ammo_count : -1;
 				if (sh)
 				{
@@ -1823,7 +1817,7 @@ void VR_RVR_Frame ()
 				// VR_Reload_Take(cVR_OffHand);
 				qc::VR_Reload_Take(G->cVR_OffHand);
 				// sh = VR_Carry_Held(p, cVR_OffHand);
-				sh = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+				sh = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 				// float took = sh ? sh.vr_ammo_count : -1;
 				if (sh)
 				{
@@ -1846,7 +1840,7 @@ void VR_RVR_Frame ()
 					used = qc::VR_Revolver_LoadInto(G->TRUE_, Ent (sh), G->TRUE_);
 				}
 				// entity kept = VR_Carry_Held(p, cVR_OffHand);
-				kept = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+				kept = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 				// VR_Test_Check(took == 2 && !used && vr_rv_loaded == 1 && vr_rv_lastch == 5 && vr_rv_lastch2 < 0 && kept &&
 				t5 = QI((took == 2.0f) && (!used));
 				t5 = QI(QF(t5) && (G->vr_rv_loaded == 1.0f));
@@ -1898,7 +1892,7 @@ void VR_RVR_Frame ()
 				// VR_Reload_Take(cVR_OffHand);
 				qc::VR_Reload_Take(G->cVR_OffHand);
 				// sh = VR_Carry_Held(p, cVR_OffHand);
-				sh = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+				sh = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 				// single = sh ? sh.vr_ammo_count : -1;
 				if (sh)
 				{
@@ -1920,7 +1914,7 @@ void VR_RVR_Frame ()
 				}
 				// entity loose = VR_Reload_MakeRound(0, AID_SHELLS, 2, VR_RVT_ChamberPoint(0), '0 0 0');
 				QSETV(OFS_RETURN, qc::VR_RVT_ChamberPoint(0.0f));
-				loose = qc::VR_Reload_MakeRound(0.0f, G->TRUE_, 2.0f, QV(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f));
+				loose = qc::VR_Reload_MakeRound(0.0f, G->TRUE_, 2.0f, QV(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 				// used = VR_Revolver_LoadInto(cVR_MainHand, loose, FALSE);
 				used = qc::VR_Revolver_LoadInto(G->TRUE_, Ent (loose), G->cVR_OffHand);
 				// VR_Test_Check(single == 1 && !used && loose.vr_ammo_count == 1 && vr_rv_loaded == 2 && VRGetWeaponClip(cVR_MainHand) == 2,
@@ -2016,7 +2010,7 @@ void VR_Revolver_TestFrame ()
 				// cvar_set("vr_reload_mode_revolver", "3");
 				bi::cvar_set (QSTRS(52940, "vr_reload_mode_revolver"), QSTRS(54890, "3"));
 				// entity r4 = VRGetEntWeaponInst(self, cVR_MainHand);
-				r4 = qc::VRGetEntWeaponInst(G->self, G->TRUE_);
+				r4 = qc::VRGetEntWeaponInst(G->self, G->TRUE_).ofs ();
 				// r4.wi_rv = 1 + 4 * 2 + 16 * 1 + 64 * 2 + 256 * 0 + 1024 * 1; // (live, spent, live, spent, empty, live)
 				QSETF(r4, fld::wi_rv, 779598, 1177.0f);
 				// VRSetEntWeaponClip(self, cVR_MainHand, 3);
@@ -2054,7 +2048,7 @@ void VR_Revolver_TestFrame ()
 			// self = os0;
 			G->self = Ent (os0);
 			// vr_rvt_g = VR_NPT_Grunt(200, WID_REVOLVER, 0);
-			G->vr_rvt_g = Ent (qc::VR_NPT_Grunt(200.0f, 31.0f, 0.0f));
+			G->vr_rvt_g = qc::VR_NPT_Grunt(200.0f, 31.0f, 0.0f);
 			// dprint(sprintf("rvtest: an armed grunt with %s\n", vr_rvt_g.vr_ag_prop ? vr_rvt_g.vr_ag_prop.netname : "nothing"));
 			if (E(G->vr_rvt_g)->vr_ag_prop)
 			{
@@ -2202,7 +2196,7 @@ void VR_Revolver_TestFrame ()
 	// vr_rvt_frames++;
 	G->vr_rvt_frames = G->vr_rvt_frames + 1.0f;
 	// entity rec = VR_RVT_Rec();
-	rec = qc::VR_RVT_Rec();
+	rec = qc::VR_RVT_Rec().ofs ();
 	// if(vr_rv_shots > vr_rvt_seen)
 	if (G->vr_rv_shots > G->vr_rvt_seen)
 	{
@@ -2325,10 +2319,10 @@ void VR_Revolver_TestFrame ()
 		// sprintf("in hand: %s, chambers %s, clip %g, loaded by hand %g, drawn %g", WeaponIdToWeaponName(VRGetWeapon(cVR_MainHand)),
 		t6 = E(G->self)->weapon;
 		// rec ? VR_Revolver_Desc(rec) : "?", VRGetWeaponClip(cVR_MainHand), VR_Reload_ManualInHand(p, cVR_MainHand),
-		t8 = QF(qc::WeaponIdToWeaponName(t6 + (E(G->self)->weapon2 * 0.0f)));
+		t8 = qc::WeaponIdToWeaponName(t6 + (E(G->self)->weapon2 * 0.0f)).bits ();
 		if (rec)
 		{
-			t9 = QF(qc::VR_Revolver_Desc(Ent (rec)));
+			t9 = qc::VR_Revolver_Desc(Ent (rec)).bits ();
 			ternary_77509 = QI(t9);
 		}
 		else
@@ -2408,7 +2402,7 @@ void VR_Revolver_TestFrame ()
 			}
 			t5 = (t5 && t16) && qc::VRGetWeaponClip(G->TRUE_) == 5.0f;
 			// VR_Revolver_Desc(rec), VRGetWeaponClip(cVR_MainHand)));
-			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
+			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec)).id ();
 			t16 = F(OFS_RETURN);
 			F(OFS_RETURN) = qc::VRGetWeaponClip(G->TRUE_);
 			bi::sprintf (QSTRS(75582, "the cylinder turned a chamber: chamber %g under the hammer, ..."), E(rec)->wi_rv_at, t16, F(OFS_RETURN));
@@ -2452,7 +2446,7 @@ void VR_Revolver_TestFrame ()
 			// VR_Test_Check(VR_Revolver_Desc(rec) == "SSSSSS" && VRGetWeaponClip(cVR_MainHand) == 0,
 			t5 = QCPP_SEQ(qc::VR_Revolver_Desc(Ent (rec)), QSTR(75586, "SSSSSS")) && qc::VRGetWeaponClip(G->TRUE_) == 0.0f;
 			// sprintf("spent: %s, clip %g", VR_Revolver_Desc(rec), VRGetWeaponClip(cVR_MainHand)));
-			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
+			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec)).id ();
 			t16 = F(OFS_RETURN);
 			F(OFS_RETURN) = qc::VRGetWeaponClip(G->TRUE_);
 			bi::sprintf (QSTRS(75587, "spent: %s, clip %g"), t16, F(OFS_RETURN));
@@ -2555,7 +2549,7 @@ void VR_Revolver_TestFrame ()
 			}
 			t5 = t5 && t16;
 			// vr_rv_ej_spent, vr_rv_ej_live, VR_Revolver_Desc(rec), (p.vr_rv_hud & 8192) != 0));
-			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
+			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec)).id ();
 			bi::sprintf (QSTRS(75590, "B/Y again: %g spent and %g live shells dropped (want 6, 0), ..."), G->vr_rv_ej_spent, G->vr_rv_ej_live, F(OFS_RETURN), float((float)((int)E(p)->vr_rv_hud & (int)8192.0f) != 0.0f));
 			qc::VR_Test_Check(t5, Str (QI(F(OFS_RETURN))));
 			// VR_RVT_Next();
@@ -2610,7 +2604,7 @@ void VR_Revolver_TestFrame ()
 				// VR_Reload_Take(cVR_OffHand);
 				qc::VR_Reload_Take(G->cVR_OffHand);
 				// entity sh = VR_Carry_Held(p, cVR_OffHand);
-				sh = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+				sh = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 				// if(sh && sh.skin == 1) { blue++; }
 				if (sh)
 				{
@@ -2677,14 +2671,14 @@ void VR_Revolver_TestFrame ()
 			if (QI(t5))
 			{
 				// VR_Carry_Held(p, cVR_OffHand) == world,
-				I(OFS_RETURN) = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+				I(OFS_RETURN) = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 				t16 = I(OFS_RETURN) == G->world.ofs ();
 			}
 			t5 = t5 && t16;
 			// VRGetWeaponClip(cVR_MainHand), before, p.ammo_shells, VR_Revolver_Desc(rec)));
 			F(OFS_RETURN) = qc::VRGetWeaponClip(G->TRUE_);
 			t16 = F(OFS_RETURN);
-			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
+			I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec)).id ();
 			bi::sprintf (QSTRS(75593, "three single shells by chamber (want 3 5 0): into%s; clip %g..."), got, t16, before, E(p)->ammo_shells, F(OFS_RETURN));
 			qc::VR_Test_Check(t5, Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(blue == 3, sprintf("the shells taken from the pouch for it: %g of 3 blue slugs (skin 1)", blue));
@@ -2736,7 +2730,7 @@ void VR_Revolver_TestFrame ()
 			if ((G->vr_rvt_frames == 14.0f) || (G->vr_rvt_frames == 7.0f))
 			{
 				// entity hr = VR_Carry_Held(p, cVR_OffHand);
-				hr = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+				hr = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 				// vr_rvt_frames, hr ? hr.classname : "nothing", hr ? hr.vr_ammo_count : 0,
 				if (hr)
 				{
@@ -2805,7 +2799,7 @@ void VR_Revolver_TestFrame ()
 			if (G->vr_rvt_frames == 2.0f)
 			{
 				// entity rh = VR_Revolver_Hand(p, cVR_MainHand);
-				rh = qc::VR_Revolver_Hand(Ent (p), G->TRUE_);
+				rh = qc::VR_Revolver_Hand(Ent (p), G->TRUE_).ofs ();
 				// float since = time - rh.rvh_held_at;
 				since = G->time - E(rh)->rvh_held_at;
 				// float spd = cvar_hget(cvarh_vr_revolver_spin_speed);
@@ -2887,7 +2881,7 @@ void VR_Revolver_TestFrame ()
 					t5 = t5 && t16;
 					// vr_rvt_turned, (vr_rvt_frames - 2) * frametime, rec.wi_rv_at, vr_rvt_at0, VR_Revolver_Desc(rec)));
 					t16 = (G->vr_rvt_frames - 2.0f) * G->frametime;
-					I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
+					I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec)).id ();
 					bi::sprintf (QSTRS(75603, "spun: turned %.1f deg over %.2f s, stopped on a chamber; und..."), G->vr_rvt_turned, t16, E(rec)->wi_rv_at, G->vr_rvt_at0, F(OFS_RETURN));
 					qc::VR_Test_Check(t5, Str (QI(F(OFS_RETURN))));
 					// VR_RVT_Next();
@@ -2923,7 +2917,7 @@ void VR_Revolver_TestFrame ()
 				bi::sprintf (QSTRS(75605, "a flick away from its cylinder's side (the mock's roll -150 ..."), float(!E(rec)->wi_rv_open), G->vr_rv_lasthow, G->vr_rv_rollmax);
 				qc::VR_Test_Check(t5, Str (QI(F(OFS_RETURN))));
 				// vr_rvt_want = VR_RVT_Expect(rec, 2);
-				G->vr_rvt_want = game::Str (qc::VR_RVT_Expect(Ent (rec), 2.0f));
+				G->vr_rvt_want = qc::VR_RVT_Expect(Ent (rec), 2.0f);
 				// vr_rvt_got = "";
 				G->vr_rvt_got = QSTRS(53425, "");
 				// vr_rvt_shots0 = vr_rv_shots;
@@ -3170,7 +3164,7 @@ void VR_Revolver_TestFrame ()
 				else if ((f13 >= 180.0f) && (f13 < 190.0f))
 				{
 					// VR_Revolver_Hand(p, cVR_MainHand).rvh_loaded_at = time; // (a shell just gone in)
-					I(OFS_RETURN) = qc::VR_Revolver_Hand(Ent (p), G->TRUE_);
+					I(OFS_RETURN) = qc::VR_Revolver_Hand(Ent (p), G->TRUE_).ofs ();
 					QSETF(I(OFS_RETURN), fld::rvh_loaded_at, 780949, G->time);
 					// VR_RVT_HandMove(way13 * 1.6);
 					qc::VR_RVT_HandMove(way13 * 1.60000002f);
@@ -3211,7 +3205,7 @@ void VR_Revolver_TestFrame ()
 						t16 = qc::VR_RVT_LiveRounds();
 						F(OFS_RETURN) = qc::VR_RVT_LiveRounds();
 						t17 = F(OFS_RETURN) - G->vr_rvt_live0;
-						I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
+						I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec)).id ();
 						bi::sprintf (QSTRS(75627, "%s: %g spent and %g live shells out (want 2, 2), %g live rou..."), G->vr_rv_lasthow, sp, lv, t16, t17, F(OFS_RETURN));
 						qc::VR_Test_Check(t5, Str (QI(F(OFS_RETURN))));
 						// VR_Test_Check(VR_RVT_BlueRounds() - vr_rvt_blue0 == 2,
@@ -3256,7 +3250,7 @@ void VR_Revolver_TestFrame ()
 					}
 					else
 					{
-						I(OFS_RETURN) = qc::VR_Revolver_Hand(Ent (p), G->TRUE_);
+						I(OFS_RETURN) = qc::VR_Revolver_Hand(Ent (p), G->TRUE_).ofs ();
 						QSETF(I(OFS_RETURN), fld::rvh_held_at, 781065, G->time);
 						// VR_RVT_HandMove(way13 * 1.6);
 						qc::VR_RVT_HandMove(way13 * 1.60000002f);
@@ -3328,7 +3322,7 @@ void VR_Revolver_TestFrame ()
 				F(OFS_RETURN) = qc::VRGetEntWeaponClip(Ent (p), G->TRUE_);
 				// VR_Revolver_Desc(rec), vr_rv_ej_spent + vr_rv_ej_live - vr_rvt_shots0 - vr_rvt_dry0));
 				t16 = F(OFS_RETURN);
-				I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
+				I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec)).id ();
 				bi::sprintf (QSTRS(75630, "reload mode %g: a push along it: clip %g (want 3), out %g, c..."), m13, t16, E(rec)->wi_rv_open, F(OFS_RETURN), ((G->vr_rv_ej_spent + G->vr_rv_ej_live) - G->vr_rvt_shots0) - G->vr_rvt_dry0);
 				qc::VR_Test_Check(t5, Str (QI(F(OFS_RETURN))));
 				// localcmd("vr_mock_hand main 0.15 1.2 -0.45 70 0 0\n");
@@ -3343,7 +3337,7 @@ void VR_Revolver_TestFrame ()
 			// VR_RVT_Flicks();
 			qc::VR_RVT_Flicks();
 			// vr_rvt_g = VR_RVT_Monster(256, 0, FALSE);
-			G->vr_rvt_g = Ent (qc::VR_RVT_Monster(256.0f, 0.0f, G->cVR_OffHand));
+			G->vr_rvt_g = qc::VR_RVT_Monster(256.0f, 0.0f, G->cVR_OffHand);
 			// vr_rvt_n = 0;
 			G->vr_rvt_n = 0.0f;
 			// VR_RVT_Next();
@@ -3469,7 +3463,7 @@ void VR_Revolver_TestFrame ()
 						bi::sprintf (QSTRS(75633, "a grunt's head: dead to %g slug (want 1), %.1f dealt (part %..."), G->vr_rvt_n, G->vr_rv_lastdmg, G->vr_rv_lastpart, G->vr_decap_pops - G->vr_rvt_k, E(g_)->vr_headless);
 						qc::VR_Test_Check(t5, Str (QI(F(OFS_RETURN))));
 						// vr_rvt_g = VR_RVT_Monster(256, 35, FALSE);
-						G->vr_rvt_g = Ent (qc::VR_RVT_Monster(256.0f, 35.0f, G->cVR_OffHand));
+						G->vr_rvt_g = qc::VR_RVT_Monster(256.0f, 35.0f, G->cVR_OffHand);
 						// else if(s == 16)
 					}
 					else if (s == 16.0f)
@@ -3486,7 +3480,7 @@ void VR_Revolver_TestFrame ()
 						bi::sprintf (QSTRS(75634, "a grunt's body: dead to %g slugs (want 2, or 1 that rolled 3..."), G->vr_rvt_n, G->vr_rv_lastdmg);
 						qc::VR_Test_Check(t5, Str (QI(F(OFS_RETURN))));
 						// vr_rvt_g = VR_RVT_Monster(300, -35, TRUE); // (a big body: vr_revolver_heavy_mult)
-						G->vr_rvt_g = Ent (qc::VR_RVT_Monster(300.0f, -35.0f, G->TRUE_));
+						G->vr_rvt_g = qc::VR_RVT_Monster(300.0f, -35.0f, G->TRUE_);
 						// else
 						// VR_Test_Check(!alive && (vr_rvt_n == 4 || vr_rvt_n == 5) && vr_rv_lastpart != 1,
 					}
@@ -3524,7 +3518,7 @@ void VR_Revolver_TestFrame ()
 						bi::sprintf (QSTRS(75636, "its head pop chance: %.2f at 4 player lengths, %.2f at 8, %...."), c4, c8, c11, sg8, ssg8);
 						qc::VR_Test_Check(t5, Str (QI(F(OFS_RETURN))));
 						// vr_rvt_g = VR_NPT_Grunt(300, WID_REVOLVER, 0);
-						G->vr_rvt_g = Ent (qc::VR_NPT_Grunt(300.0f, 31.0f, 0.0f));
+						G->vr_rvt_g = qc::VR_NPT_Grunt(300.0f, 31.0f, 0.0f);
 						// vr_rvt_n = 0;
 					}
 					G->vr_rvt_n = 0.0f;
@@ -3636,7 +3630,7 @@ void VR_Revolver_TestFrame ()
 					// VR_Reload_Take(cVR_OffHand);
 					qc::VR_Reload_Take(G->cVR_OffHand);
 					// entity rs = VR_Carry_Held(p, cVR_OffHand);
-					rs = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+					rs = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 					// VR_Test_Check(vr_rvt_n == 1 + 8 && p.vr_pouch_kind == 1 && rs && rs.skin == 0,
 					t5 = G->vr_rvt_n == 9.0f;
 					if (QI(t5))
@@ -3688,7 +3682,7 @@ namespace qct
 void VR_RVT_Rec ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_RVT_Rec ();
+	I(OFS_RETURN) = qc::VR_RVT_Rec ().ofs ();
 }
 void VR_RVT_Swipe ()
 {
@@ -3734,12 +3728,12 @@ void VR_RVT_ChamberPoint ()
 void VR_RVT_Monster ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_RVT_Monster (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_RVT_Monster (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 void VR_RVT_Expect ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_RVT_Expect (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_RVT_Expect (Ent (I(OFS_PARM0)), F(OFS_PARM1)).id ();
 }
 void VR_RVT_LiveRounds ()
 {

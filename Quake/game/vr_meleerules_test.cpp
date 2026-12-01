@@ -38,6 +38,7 @@ constexpr int VR_MRT_ParryFrame = 20950;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -101,7 +102,7 @@ void VR_MRT_HuntAll (Ent p)
 }
 
 // vr_meleerules_test.qc:49
-int VR_MRT_Shown (Ent p, float rule)
+Ent VR_MRT_Shown (Ent p, float rule)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MRT_Shown);
@@ -140,14 +141,14 @@ int VR_MRT_Shown (Ent p, float rule)
 		if (t0 && t1)
 		{
 			// return m;
-			return m;
+			return Ent (m);
 		}
 		// m = m.chain;
 		m = E(m)->chain.ofs ();
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_meleerules_test.qc:64
@@ -156,7 +157,7 @@ void VR_MRT_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MRT_Frame);
 	float c, d, dmg, cone, t0, t1, t4;
-	int p, g_, arc, ag, m, leap, round, shove, os;
+	int p, g_, arc, ag, m, leap, round, shove;
 	glm::vec3 to, a, v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -179,7 +180,7 @@ void VR_MRT_Frame ()
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear();
 			// vr_agt_grunt = g = VR_AGT_Spawn(WID_SWORD, 56);
-			I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 56.0f);
+			I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 56.0f).ofs ();
 			g_ = I(OFS_RETURN);
 			G->vr_agt_grunt = Ent (I(OFS_RETURN));
 			// VR_AGT_Hunt(g);
@@ -314,7 +315,7 @@ void VR_MRT_Frame ()
 		return;
 	}
 	// entity arc = VR_MRT_Shown(p, VR_MELEE_RULE_ARC);
-	arc = qc::VR_MRT_Shown(Ent (p), G->cVR_OffHand);
+	arc = qc::VR_MRT_Shown(Ent (p), G->cVR_OffHand).ofs ();
 	// entity ag = world;
 	ag = G->world.ofs ();
 	// entity m = findradius(p.origin, 800);
@@ -353,11 +354,11 @@ void VR_MRT_Frame ()
 	}
 	// }
 	// entity leap = VR_MRT_Shown(p, VR_MELEE_RULE_LEAP);
-	leap = qc::VR_MRT_Shown(Ent (p), G->TRUE_);
+	leap = qc::VR_MRT_Shown(Ent (p), G->TRUE_).ofs ();
 	// entity round = VR_MRT_Shown(p, VR_MELEE_RULE_ROUND);
-	round = qc::VR_MRT_Shown(Ent (p), G->VR_ATT_DAGGER_);
+	round = qc::VR_MRT_Shown(Ent (p), G->VR_ATT_DAGGER_).ofs ();
 	// entity shove = VR_MRT_Shown(p, VR_MELEE_RULE_SHOVE);
-	shove = qc::VR_MRT_Shown(Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	shove = qc::VR_MRT_Shown(Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_).ofs ();
 	// arc.classname, ag.vr_melee_reach, ag.vr_melee_arc), arc != world && ag != world && ag.vr_melee_reach > 62);
 	bi::sprintf (QSTRS(72848, "meleerules: Show Melee Arcs: an arc (%s), the armed sword's ..."), E(arc)->classname.bits (), E(ag)->vr_melee_reach, E(ag)->vr_melee_arc);
 	t1 = F(OFS_RETURN);
@@ -382,13 +383,13 @@ void VR_MRT_Frame ()
 	}
 	qc::VR_AGT_Check(Str (QI(t1)), float(t0 && t4));
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = g;
-	G->self = Ent (g_);
-	// float cone = VR_MeleeArc_ShoveAngle();
-	cone = qc::VR_MeleeArc_ShoveAngle();
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope{Ent (g_)};
+		// float cone = VR_MeleeArc_ShoveAngle();
+		cone = qc::VR_MeleeArc_ShoveAngle();
+		// self = os;
+	}
 	// shove.classname, shove.vr_melee_arc, shove.vr_melee_reach, cone),
 	bi::sprintf (QSTRS(72851, "meleerules: Show Melee Arcs: a shove's cone (%s, cone %.1f, ..."), E(shove)->classname.bits (), E(shove)->vr_melee_arc, E(shove)->vr_melee_reach, cone);
 	// shove != world && shove.vr_melee_arc > 0 && fabs(cone - 60) < 1);
@@ -448,7 +449,7 @@ void VR_MRT_SwingFrame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SWORD, 56);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 56.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 56.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// VR_AGT_Hunt(g);
@@ -523,7 +524,7 @@ void VR_MRT_ParryFrame ()
 	const FnFrame frame (fnum::VR_MRT_ParryFrame);
 	float t1 = F(87690); // (read before written on a path: the VM's slot)
 	float d, bestyaw, a, best, woke, chomp, chomping, t0;
-	int p, wasGive, m, os, mon, en, via;
+	int p, m, mon, en, via;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// if(vr_agt_step == 0)
@@ -535,16 +536,16 @@ void VR_MRT_ParryFrame ()
 			// vr_mrt_wait = time + 3;
 			G->vr_mrt_wait = G->time + 3.0f;
 			// entity wasGive = self;
-			wasGive = G->self.ofs ();
 			// self = p;
-			G->self = Ent (p);
-			// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, WeaponIdToBaseClipSize(WID_CROWBAR));
-			F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(17.0f);
-			qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 17.0f, 0.0f, F(OFS_RETURN));
-			// W_SetCurrentAmmoFor(cVR_MainHand);
-			qc::W_SetCurrentAmmoFor(G->TRUE_);
-			// self = wasGive;
-			G->self = Ent (wasGive);
+			{
+				const SelfScope selfScope{Ent (p)};
+				// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, WeaponIdToBaseClipSize(WID_CROWBAR));
+				F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(17.0f);
+				qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 17.0f, 0.0f, F(OFS_RETURN));
+				// W_SetCurrentAmmoFor(cVR_MainHand);
+				qc::W_SetCurrentAmmoFor(G->TRUE_);
+				// self = wasGive;
+			}
 			// vr_mrt_grip0 = cvar_hget(cvarh_vr_weapon_grip_mode);
 			G->vr_mrt_grip0 = qbi::cvar_hget(G->cvarh_vr_weapon_grip_mode);
 			// cvar_set("vr_weapon_grip_mode", "1");
@@ -641,13 +642,13 @@ void VR_MRT_ParryFrame ()
 			return;
 		}
 		// entity os = self;
-		os = G->self.ofs ();
 		// self = vr_mrt_mon;
-		G->self = G->vr_mrt_mon;
-		// float woke = AD_TestWake(p);
-		woke = qc::AD_TestWake(Ent (p));
-		// self = os;
-		G->self = Ent (os);
+		{
+			const SelfScope selfScope2 (G->vr_mrt_mon);
+			// float woke = AD_TestWake(p);
+			woke = qc::AD_TestWake(Ent (p));
+			// self = os;
+		}
 		// if(!woke)
 		if (!QI(woke))
 		{
@@ -767,7 +768,7 @@ void VR_MRT_HuntAll ()
 void VR_MRT_Shown ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_MRT_Shown (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_MRT_Shown (Ent (I(OFS_PARM0)), F(OFS_PARM1)).ofs ();
 }
 void VR_MRT_Frame ()
 {

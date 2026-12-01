@@ -126,7 +126,7 @@ float VR_AGCT_RunUp (bool fist)
 }
 
 // vr_armedgrunt_close_test.qc:23
-int VR_AGCT_Name (float i)
+Str VR_AGCT_Name (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGCT_Name);
@@ -136,7 +136,7 @@ int VR_AGCT_Name (float i)
 	{
 		ternary = QSTR(73400, "its barrel, slowly");
 		// "an axe swung at its chest at 4.5 m/s";
-		return ternary;
+		return Str (ternary);
 	}
 	// return i == 0 ? "its barrel, slowly" : i == 1 ? "its stock, slowly" : i == 2 ? "its body, slowly" :
 	if (i == 1.0f)
@@ -174,7 +174,7 @@ int VR_AGCT_Name (float i)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_close_test.qc:31
@@ -467,7 +467,7 @@ void VR_AGCT_Grab ()
 	if (G->vr_agct_case == G->AID_LAVA_NAILS_)
 	{
 		// VR_AGT_Check(sprintf("grab anywhere: %s: its parry raised %.2f, parried %g, disarmed %g:", VR_AGCT_Name(vr_agct_case),
-		I(OFS_RETURN) = qc::VR_AGCT_Name(G->vr_agct_case);
+		I(OFS_RETURN) = qc::VR_AGCT_Name(G->vr_agct_case).id ();
 		// vr_agct_w, parried, dis), vr_agct_w > 0.2);
 		bi::sprintf (QSTRS(73408, "grab anywhere: %s: its parry raised %.2f, parried %g, disarm..."), F(OFS_RETURN), G->vr_agct_w, parried, dis);
 		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(G->vr_agct_w > 0.200000003f));
@@ -478,7 +478,7 @@ void VR_AGCT_Grab ()
 	{
 		taken = qc::VR_AGPT_Taken(Ent (g_), Ent (p));
 		// VR_AGCT_Name(vr_agct_case), vr_agt_clip, vr_agct_d, taken, g.vr_ag_tug_pl == p),
-		I(OFS_RETURN) = qc::VR_AGCT_Name(G->vr_agct_case);
+		I(OFS_RETURN) = qc::VR_AGCT_Name(G->vr_agct_case).id ();
 		bi::sprintf (QSTRS(73409, "grab anywhere: %s: the fist %.1f cm off it after %.1f units,..."), F(OFS_RETURN), G->vr_agt_clip, G->vr_agct_d, taken, float(E(g_)->vr_ag_tug_pl.ofs () == p));
 		// sprintf(", its parry raised %.2f, parried %g, disarmed %g:", vr_agct_w, parried, dis)),
 		t0 = F(OFS_RETURN);
@@ -584,7 +584,7 @@ void VR_AGCT_Lying ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 110);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 110.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 110.0f);
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// vr_agt_until = time + 0.5;
@@ -815,7 +815,7 @@ void VR_AGCT_Speed ()
 void VR_AGCT_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGCT_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGCT_Name (F(OFS_PARM0)).id ();
 }
 void VR_AGCT_Point ()
 {

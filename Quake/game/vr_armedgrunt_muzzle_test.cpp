@@ -34,6 +34,7 @@ constexpr int VR_AGMZ_Frame = 21607;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -140,7 +141,7 @@ glm::vec3 VR_AGMZ_Fire (Ent g_, Ent pr)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGMZ_Fire);
 	float before, t0, t1;
-	int ternary, ternary_77502, e, oldself;
+	int ternary, ternary_77502, e;
 	glm::vec3 none;
 	// if(!pr || !g)
 	t1 = QCPP_ENOT(g_);
@@ -182,34 +183,34 @@ glm::vec3 VR_AGMZ_Fire (Ent g_, Ent pr)
 	}
 	// }
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
-	// g.enemy = vr_agt_player;
-	g_.set (&qfields::enemy, G->vr_agt_player);
-	// if(pr.weaponinst)
-	if (E(pr)->weaponinst)
 	{
-		// pr.weaponinst.wi_clip = max(pr.weaponinst.wi_clip, 8);
-		t0 = E(pr)->weaponinst.bits ();
-		F(OFS_RETURN) = qbi::max_(E(E(pr)->weaponinst)->wi_clip, 8.0f);
-		t1 = QF(QCPP_ADDRESS(QI(t0), fld::wi_clip, 768075));
-		QCPP_STOREP(QI(t1), I(OFS_RETURN));
+		const SelfScope selfScope (g_);
+		// g.enemy = vr_agt_player;
+		g_.set (&qfields::enemy, G->vr_agt_player);
+		// if(pr.weaponinst)
+		if (E(pr)->weaponinst)
+		{
+			// pr.weaponinst.wi_clip = max(pr.weaponinst.wi_clip, 8);
+			t0 = E(pr)->weaponinst.bits ();
+			F(OFS_RETURN) = qbi::max_(E(E(pr)->weaponinst)->wi_clip, 8.0f);
+			t1 = QF(QCPP_ADDRESS(QI(t0), fld::wi_clip, 768075));
+			QCPP_STOREP(QI(t1), I(OFS_RETURN));
+		}
+		// pr.vr_ag_hk = 0;
+		pr.set (&qfields::vr_ag_hk, 0.0f);
+		// vector none = '0 0 -99999';
+		none = glm::vec3(0.0f, 0.0f, -99999.0f);
+		// vr_tracer_from = none;
+		G->vr_tracer_from = none;
+		// g.muzzlepos = none;
+		g_.set (&qfields::muzzlepos, none);
+		// float before = pr.vr_ag_total_shots;
+		before = E(pr)->vr_ag_total_shots;
+		// VR_AG_ShootProp(pr);
+		qc::VR_AG_ShootProp(pr);
+		// self = oldself;
 	}
-	// pr.vr_ag_hk = 0;
-	pr.set (&qfields::vr_ag_hk, 0.0f);
-	// vector none = '0 0 -99999';
-	none = glm::vec3(0.0f, 0.0f, -99999.0f);
-	// vr_tracer_from = none;
-	G->vr_tracer_from = none;
-	// g.muzzlepos = none;
-	g_.set (&qfields::muzzlepos, none);
-	// float before = pr.vr_ag_total_shots;
-	before = E(pr)->vr_ag_total_shots;
-	// VR_AG_ShootProp(pr);
-	qc::VR_AG_ShootProp(pr);
-	// self = oldself;
-	G->self = Ent (oldself);
 	// if(pr.vr_ag_total_shots == before)
 	if (E(pr)->vr_ag_total_shots == before)
 	{
@@ -334,7 +335,7 @@ void VR_AGMZ_Frame ()
 	}
 	kn = ternary;
 	// string name = sprintf("%s, two %s%s", kn, VR_AGT_Name(wid), vr_agmz_native ? " (its own)" : "");
-	I(OFS_RETURN) = qc::VR_AGT_Name(wid);
+	I(OFS_RETURN) = qc::VR_AGT_Name(wid).id ();
 	t1 = QI(F(OFS_RETURN));
 	if (G->vr_agmz_native != 0.0f)
 	{
@@ -380,7 +381,7 @@ void VR_AGMZ_Frame ()
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// vr_agt_grunt = VR_AGT_SpawnPair(wid, wid, 300);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_SpawnPair(wid, wid, 300.0f));
+		G->vr_agt_grunt = qc::VR_AGT_SpawnPair(wid, wid, 300.0f);
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// if(!g.vr_ag_prop || !g.vr_ag_prop2)

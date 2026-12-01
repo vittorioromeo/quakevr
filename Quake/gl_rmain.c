@@ -998,6 +998,7 @@ qboolean GL_NeedsPostprocess (void)
 	return vid_gamma.value != 1.f || vid_contrast.value != 1.f || softemu || R_GetEffectiveAlphaMode () == ALPHAMODE_OIT
 		|| VR_RenderingEye () || VR_PortalDrawing () // QVR: an offscreen camera always has a target
 		|| VR_FlatBulletTimeLook () // QVR: flatscreen play's bullet time look, drawn by the post-process
+		|| VR_WaterPostProcess () // QVR: a flat screen's view under water: its wobble (vr/vr_water.cpp)
 		|| VR_FlatLook () // QVR: flatscreen play's look, drawn over the view in the post-process's target (vr/vr_flatlook.cpp)
 		|| VR_FlatNearPlane () > 0.f; // QVR: the window's own depth is not the float one flatscreen play's near plane asks
 }

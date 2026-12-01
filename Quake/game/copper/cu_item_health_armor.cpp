@@ -70,7 +70,7 @@ void cu_health_touch ()
 	if (t0 && t1)
 	{
 		// cu_pl = cu_get_next_client(other);
-		cu_pl = qc::cu_get_next_client(G->other);
+		cu_pl = qc::cu_get_next_client(G->other).ofs ();
 		// while (cu_pl != other)
 		for (;;)
 		{
@@ -90,7 +90,7 @@ void cu_health_touch ()
 				qc::sound(Ent (cu_pl), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
 			}
 			// cu_pl = cu_get_next_client(cu_pl);
-			cu_pl = qc::cu_get_next_client(Ent (cu_pl));
+			cu_pl = qc::cu_get_next_client(Ent (cu_pl)).ofs ();
 		}
 		// }
 	}

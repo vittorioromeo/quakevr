@@ -7998,6 +7998,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_renderdoc.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_restocktest.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_restocktest.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_retro.cpp">
       <Filter>VR</Filter>
     </ClCompile>

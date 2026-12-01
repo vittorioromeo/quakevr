@@ -1433,7 +1433,7 @@ void cu_train_wait ()
 	if (QI(QCPP_SNE(E(G->cu_activator)->classname, QSTR(53483, "player"))))
 	{
 		// cu_activator = cu_get_closest_client();
-		G->cu_activator = Ent (qc::cu_get_closest_client());
+		G->cu_activator = qc::cu_get_closest_client();
 		// self.aiment = cu_activator;
 		game::self ().set (&qfields::aiment, G->cu_activator);
 	}
@@ -1487,7 +1487,7 @@ void cu_train_next ()
 	int cu_corner, t0, t1;
 	glm::vec3 cu_travel, v0;
 	// cu_corner = cu_findunlockedtarget(self.enemy, world);
-	cu_corner = qc::cu_findunlockedtarget(Ent (QI(E(G->self)->enemy.bits ())), G->world);
+	cu_corner = qc::cu_findunlockedtarget(Ent (QI(E(G->self)->enemy.bits ())), G->world).ofs ();
 	// if (!cu_corner)
 	if (!cu_corner)
 	{
@@ -1519,7 +1519,7 @@ void cu_train_next ()
 		// cu_ctrl = cu_corner;
 		cu_ctrl = cu_corner;
 		// cu_corner = cu_findunlockedtarget(cu_ctrl, world);
-		cu_corner = qc::cu_findunlockedtarget(Ent (cu_ctrl), G->world);
+		cu_corner = qc::cu_findunlockedtarget(Ent (cu_ctrl), G->world).ofs ();
 		// if (!cu_corner)
 		if (!cu_corner)
 		{
@@ -1660,7 +1660,7 @@ void cu_func_train_find ()
 	if (!E(G->self)->enemy)
 	{
 		// self.enemy = cu_findunlockedtarget(self, world);
-		I(OFS_RETURN) = qc::cu_findunlockedtarget(G->self, G->world);
+		I(OFS_RETURN) = qc::cu_findunlockedtarget(G->self, G->world).ofs ();
 		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// setorigin (self, self.enemy.origin - self.movedir);

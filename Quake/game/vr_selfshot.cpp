@@ -34,6 +34,7 @@ constexpr int VR_SelfShot_Felt = 536;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -301,7 +302,6 @@ void VR_SelfShot_Felt (Ent targ, float take, float save)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Felt);
 	float hand;
-	int oldSelf;
 	// vr_ss_last_take = take + save;
 	G->vr_ss_last_take = take + save;
 	// float hand = -1;
@@ -325,13 +325,13 @@ void VR_SelfShot_Felt (Ent targ, float take, float save)
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = targ;
-	G->self = targ;
-	// haptic(hand, 0.0, 0.25, 90, 1.0);
-	bi::haptic (hand, 0.0f, 0.25f, 90.0f, 1.0f);
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
+	{
+		const SelfScope selfScope (targ);
+		// haptic(hand, 0.0, 0.25, 90, 1.0);
+		bi::haptic (hand, 0.0f, 0.25f, 90.0f, 1.0f);
+		// self = oldSelf;
+	}
 	// vr_ss_felt++;
 	G->vr_ss_felt = G->vr_ss_felt + 1.0f;
 	// vr_ss_felt_hand = hand;

@@ -565,6 +565,7 @@
       ..\..\Quake\vr\vr_reloadsys.cpp;
       ..\..\Quake\vr\vr_render.cpp;
       ..\..\Quake\vr\vr_renderdoc.cpp;
+      ..\..\Quake\vr\vr_restocktest.cpp;
       ..\..\Quake\vr\vr_retro.cpp;
       ..\..\Quake\vr\vr_retrolight.cpp;
       ..\..\Quake\vr\vr_ribbons.cpp;
@@ -1109,6 +1110,7 @@
       ..\..\Quake\vr\vr_reloadsys.hpp;
       ..\..\Quake\vr\vr_render.hpp;
       ..\..\Quake\vr\vr_renderdoc.hpp;
+      ..\..\Quake\vr\vr_restocktest.hpp;
       ..\..\Quake\vr\vr_retro.h;
       ..\..\Quake\vr\vr_retro.hpp;
       ..\..\Quake\vr\vr_retrolight.h;

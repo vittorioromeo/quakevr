@@ -278,16 +278,30 @@ void qvr::menu::worldDraw(int panel, int page, float (&transform)[4], bool held)
     for(int pass = 0; pass < 2; pass++)
     {
         worldRows.count = 0;
+        worldRows.title = -1;
         worldCentreX = centre;
         drawnInstance = worldSlot(panel);
         M_DrawPanel();
         drawnInstance = -1;
-        float rowsBox[4]{};
-        if(!worldContent(0.f, 0.f, rowsBox))
+        // (The rows' middle, the title left out: centred on it, it would keep whatever middle it was drawn at first,
+        // within the half unit, so a panel drawn again could be a unit wider or narrower: tutfix3's layout sweep.)
+        float x0 = 0.f, x1 = 0.f;
+        bool any = false;
+        for(int i = 0; i < worldRows.count; i++)
+        {
+            if(i == worldRows.title)
+            {
+                continue;
+            }
+            x0 = any ? za::min(x0, worldRows.box[i][0]) : worldRows.box[i][0];
+            x1 = any ? za::max(x1, worldRows.box[i][2]) : worldRows.box[i][2];
+            any = true;
+        }
+        if(!any)
         {
             break;
         }
-        const float now = (rowsBox[0] + rowsBox[2]) * 0.5f; // (the panel's view centres on its rows)
+        const float now = (x0 + x1) * 0.5f; // (the panel's view centres on its rows)
         const bool moved = za::fabs(now - centre) > 0.5f;
         centre = now;
         if(!moved)
@@ -430,6 +444,79 @@ bool qvr::menu::worldContent(float top, float bottom, float (&box)[4])
         any = true;
     }
     return any;
+}
+
+bool qvr::menu::worldPageShown(int page)
+{
+    if(page < 0 || page >= pageCount)
+    {
+        return false;
+    }
+    const auto& list = items(page);
+    return za::anyOf(list.begin(), list.end(), [](const Item& item) {
+        return item.kind != Item::Header && item.kind != Item::Info && !footerRow(item) && !otherModeItem(item);
+    });
+}
+
+void qvr::menu::worldPageValues(int page, za::Vector<cvar_t*>& settings, za::Vector<za::String>& values)
+{
+    settings.clear();
+    values.clear();
+    if(page < 0 || page >= pageCount)
+    {
+        return;
+    }
+    const auto put = [&](cvar_t* c, za::String v) {
+        settings.pushBack(c);
+        values.pushBack(static_cast<za::String&&>(v));
+    };
+    for(const Item& item : items(page))
+    {
+        if(!item.cvar || item.hidden)
+        {
+            continue;
+        }
+        switch(item.kind)
+        {
+            case Item::Cycle:
+                for(const Choice& c : item.choices)
+                {
+                    put(item.cvar, za::String{va("%g", c.value)});
+                }
+                break;
+            case Item::Slider:
+                put(item.cvar, za::String{va("%g", item.min)});
+                put(item.cvar, za::String{va("%g", item.max)});
+                put(item.cvar, za::String{va("%g", item.min + item.step)});
+                if(item.negativeLabel)
+                {
+                    put(item.cvar, za::String{"-1"});
+                }
+                break;
+            case Item::Classic:
+            {
+                // (Its choices are Ironwail's own: stepped through as its row steps them, then put back.)
+                if(M_Options_Opens(item.arg))
+                {
+                    break;
+                }
+                const za::String was{item.cvar->string};
+                constexpr int mostSteps = 24;
+                for(int s = 0; s < mostSteps; s++)
+                {
+                    M_Options_Adjust(item.arg, 1);
+                    if(!ZA_STRCMP(item.cvar->string, was.cStr()))
+                    {
+                        break;
+                    }
+                    put(item.cvar, za::String{item.cvar->string});
+                }
+                Cvar_Set(item.cvar->name, was.cStr());
+                break;
+            }
+            default: break;
+        }
+    }
 }
 
 bool qvr::menu::worldRowSlider(int panel)

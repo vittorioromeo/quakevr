@@ -329,7 +329,7 @@ void AD_WorldTest (float request, Ent p)
 		G->other = p;
 		QCALLD(E(bag)->handtouch);
 		// bprint(sprintf("adworld: grabbed %g carry %g\n", VR_Carry_Held(p, cVR_MainHand) == bag, bag.carry_player == p));
-		t9 = qc::VR_Carry_Held(p, G->TRUE_) == bag;
+		t9 = qc::VR_Carry_Held(p, G->TRUE_).ofs () == bag;
 		bi::bprint (bi::sprintf (QSTRS(70432, "adworld: grabbed %g carry %g\n"), t9, float(E(bag)->carry_player == p)));
 		// VRSetMainHandGrabbingBit(p, FALSE);
 		qc::VRSetMainHandGrabbingBit(p, G->cVR_OffHand);
@@ -339,7 +339,7 @@ void AD_WorldTest (float request, Ent p)
 		G->self = p;
 		qc::VR_Carry_HandFrame(G->TRUE_);
 		// VR_Carry_Held(p, cVR_MainHand) != world, p.weaponmodel, p.weaponmodel2));
-		I(OFS_RETURN) = qc::VR_Carry_Held(p, G->TRUE_);
+		I(OFS_RETURN) = qc::VR_Carry_Held(p, G->TRUE_).ofs ();
 		bi::bprint (bi::sprintf (QSTRS(70433, "adworld: holster ammo %g held %g models %s/%s\n"), E(p)->ammo_shells, float(I(OFS_RETURN) != G->world.ofs ()), E(p)->weaponmodel.bits (), E(p)->weaponmodel2.bits ()));
 		// entity placed = spawn(); placed.classname = "item_backpack";
 		placed = bi::spawn ().ofs ();

@@ -240,6 +240,13 @@ void resolve(Panel& p)
     size(p);
 }
 
+// Its page found and with a row of this mode's: else not drawn nor pointed at (tutfix3: vrtutorial's Swimming Style on
+// a flat screen, where none of its rows apply).
+[[nodiscard]] bool shown(const Panel& p)
+{
+    return p.page >= 0 && menu::worldPageShown(p.page);
+}
+
 // The part of its page panel `p` shows, from what the page drew (menu::worldContent; his words 2026-12-01: "ensure the
 // contents of the menus are properly centered in the world-space panels"): a fit panel's every row and a margin round
 // them; a clipped one's clip moved across so the rows in it sit in its middle (its size and rows as the map has them).
@@ -367,7 +374,7 @@ void readMap()
 [[nodiscard]] bool intersect(int i, const glm::vec3& o, const glm::vec3& d, float reach, Hit& out, bool clampToFace = false)
 {
     const Panel& p = st.panels[i];
-    if(p.page < 0 || !p.drawn)
+    if(!shown(p) || !p.drawn)
     {
         return false;
     }
@@ -804,7 +811,7 @@ void frame(const hands::State& s)
     viewRay(eye, fwd);
     for(const Panel& p : st.panels)
     {
-        if(p.drawn && p.face.tex && glm::distance(eye, p.origin) < za::max(vr_worldui_draw_distance.value, 64.f) * 2.f)
+        if(shown(p) && p.drawn && p.face.tex && glm::distance(eye, p.origin) < za::max(vr_worldui_draw_distance.value, 64.f) * 2.f)
         {
             if(!inView(p, eye, fwd))
             {
@@ -838,7 +845,7 @@ void render()
     for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
     {
         Panel& p = st.panels[i];
-        if(p.page < 0 || (p.drawn && glm::distance(eye, p.origin) > za::max(vr_worldui_draw_distance.value, 64.f)))
+        if(!shown(p) || (p.drawn && glm::distance(eye, p.origin) > za::max(vr_worldui_draw_distance.value, 64.f)))
         {
             continue;
         }
@@ -1718,9 +1725,10 @@ struct TutPanelCheck
     const char* vrWant;
     const char* flatWant;
 };
+// (flatWant none: the panel is not shown on a flat screen, none of its rows applying: tutfix3.)
 constexpr TutPanelCheck tutPanelChecks[]{
-    {"Swimming Style", "vr_swim", "vr_air_supply"},
-    {"Weapon Settings", "vr_holster_mode", "vr_flat_reload"},
+    {"Swimming Style", "vr_swim", nullptr},
+    {"Weapon Settings", "vr_holster_mode", "vr_flat_xhair_static"},
     {"Flashlight and Darkness", "vr_flashlight_side", "vr_flat_key_flashlight"},
 };
 constexpr int tutPanelCount = static_cast<int>(sizeof(tutPanelChecks) / sizeof(tutPanelChecks[0]));
@@ -1728,7 +1736,10 @@ constexpr int tutPanelCount = static_cast<int>(sizeof(tutPanelChecks) / sizeof(t
 constexpr const char* tutVrRows[]{"vr_swim", "vr_swim_stick_speed", "vr_water_jump", "vr_holster_mode", "vr_reload_mode",
     "vr_2h_mode", "vr_weapon_grip_mode", "vr_magholster", "vr_crosshair", "vr_flashlight_side"};
 constexpr const char* tutFlatRows[]{"vr_flat_reload", "vr_flat_autoreload", "vr_flat_aim_mode", "vr_menu_flat_crosshair",
-    "vr_flat_key_flashlight"};
+    "vr_flat_key_flashlight", "vr_flat_xhair_static"};
+// Rows on none of them, in either mode (his words 2026-12-01, words_1201t 10: the air supply "a balance setting not meant
+// to be changed by the user", the underwater warp "niche/deprecated").
+constexpr const char* tutNoRows[]{"vr_air_supply", "r_waterwarp"};
 
 [[nodiscard]] bool namedIn(const char* name, const char* const* names, int count)
 {
@@ -2256,6 +2267,16 @@ void panelsTestFrame()
                 return;
             }
             const Panel& p = st.panels[t.tutPanel];
+            const TutPanelCheck& c = tutPanelChecks[t.tutAt];
+            const char* want = vrActive() ? c.vrWant : c.flatWant;
+            t.tally.check(shown(p) == (want != nullptr), name,
+                va("the %s panel %s (%s)", c.title, shown(p) ? "shown" : "not shown", vrActive() ? "a headset" : "a flat screen"));
+            if(!want || !shown(p))
+            {
+                t.tutAt++;
+                t.frames = 0;
+                return;
+            }
             t.target = p.origin + p.normal * 64.f;
             Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
                 glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
@@ -2306,8 +2327,9 @@ void panelsTestFrame()
             {
                 t.tutRows++;
                 t.tutSawWant = t.tutSawWant || !ZA_STRCMP(setting->name, vrActive() ? c.vrWant : c.flatWant);
-                const bool wrong = vrActive() ? namedIn(setting->name, tutFlatRows, static_cast<int>(sizeof(tutFlatRows) / sizeof(tutFlatRows[0])))
-                                              : namedIn(setting->name, tutVrRows, static_cast<int>(sizeof(tutVrRows) / sizeof(tutVrRows[0])));
+                const bool wrong = (vrActive() ? namedIn(setting->name, tutFlatRows, static_cast<int>(sizeof(tutFlatRows) / sizeof(tutFlatRows[0])))
+                                               : namedIn(setting->name, tutVrRows, static_cast<int>(sizeof(tutVrRows) / sizeof(tutVrRows[0])))) ||
+                                   namedIn(setting->name, tutNoRows, static_cast<int>(sizeof(tutNoRows) / sizeof(tutNoRows[0])));
                 if(wrong)
                 {
                     t.tutWrong++;
@@ -2666,9 +2688,31 @@ struct MapTest
     float wasDropdown{0.f};
     za::Vector<za::String> want;
     bool noButtons{false};
+    // (tutfix3) The layout sweep: every value of every row set in turn (menu::worldPageValues), the panel's part shown
+    // and its image's size the same through them all; the settings put back after.
+    za::Vector<cvar_t*> sweepSettings;
+    za::Vector<za::String> sweepValues;
+    za::Vector<za::String> sweepWas;
+    int sweepAt{0};
+    int sweepRedraws{0};
+    int sweepMoved{0};
+    glm::vec4 sweepView{0.f};
+    glm::ivec2 sweepPixels{0};
+    za::String sweepFirstMoved;
     testkit::Tally tally;
 };
 MapTest mt; // seat-shared
+
+void sweepRestore()
+{
+    for(int i = static_cast<int>(mt.sweepSettings.size()) - 1; i >= 0; i--)
+    {
+        Cvar_Set(mt.sweepSettings[i]->name, mt.sweepWas[i].cStr());
+    }
+    mt.sweepSettings.clear();
+    mt.sweepValues.clear();
+    mt.sweepWas.clear();
+}
 
 void mapTest_f()
 {
@@ -2693,6 +2737,7 @@ void mapTest_f()
 
 void mapTestEnd()
 {
+    sweepRestore();
     st.mock[HAND_MAIN].on = false;
     Cvar_SetValueQuick(&vr_menu_dropdown, mt.wasDropdown);
     mt.step = -1;
@@ -2791,6 +2836,14 @@ void mapTestFrame()
         {
             // In front of it, 64 units off, facing it (the eye 22 over the origin).
             const Panel& p = st.panels[t.panel];
+            if(!shown(p))
+            {
+                // (A page with none of this mode's rows: no panel at all, tutfix3. Not drawn, not pointed at.)
+                t.tally.check(p.page >= 0, name, va("panel %d \"%s\": none of this mode's rows, not shown", t.panel, p.pageName.cStr()));
+                next(6);
+                t.frames = 2;
+                return;
+            }
             t.target = p.origin + p.normal * 64.f;
             Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f, glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
             st.mock[HAND_MAIN].on = false;
@@ -2813,8 +2866,67 @@ void mapTestFrame()
             t.wrongNames = za::String{};
             t.clickV = -1.f;
             t.setting = nullptr;
-            st.mock[HAND_MAIN] = {true, t.panel, {0.67f, t.scanV}};
-            next(3);
+            // (The layout sweep first, the pointer off its rows.)
+            menu::worldPageValues(p.page, t.sweepSettings, t.sweepValues);
+            t.sweepWas.clear();
+            for(cvar_t* c : t.sweepSettings)
+            {
+                t.sweepWas.pushBack(za::String{c->string});
+            }
+            t.sweepAt = 0;
+            t.sweepMoved = 0;
+            t.sweepFirstMoved = za::String{};
+            t.sweepView = p.view;
+            t.sweepPixels = p.facePixels;
+            next(10);
+            return;
+        }
+        case 10:
+        {
+            // The next value set (none left: the verdict, the settings put back, on to the rows' scan).
+            const Panel& p = st.panels[t.panel];
+            if(t.sweepAt >= static_cast<int>(t.sweepSettings.size()))
+            {
+                t.tally.check(t.sweepMoved == 0, name,
+                    va("panel %d \"%s\": the same layout through its rows' %d values (%.0f..%.0f x %.0f..%.0f, %dx%d px)%s%s", t.panel,
+                        menu::pageTitle(p.page), static_cast<int>(t.sweepSettings.size()), t.sweepView.x, t.sweepView.z, t.sweepView.y,
+                        t.sweepView.w, t.sweepPixels.x, t.sweepPixels.y, t.sweepMoved ? ": changed with " : "",
+                        t.sweepFirstMoved.cStr()));
+                sweepRestore();
+                st.mock[HAND_MAIN] = {true, t.panel, {0.67f, t.scanV}};
+                next(3);
+                return;
+            }
+            if(!ZA_STRCMP(t.sweepSettings[t.sweepAt]->string, t.sweepValues[t.sweepAt].cStr()))
+            {
+                t.sweepAt++; // (already so: shown as it is)
+                t.frames = 0;
+                return;
+            }
+            t.sweepRedraws = p.redraws;
+            Cvar_Set(t.sweepSettings[t.sweepAt]->name, t.sweepValues[t.sweepAt].cStr());
+            next(11);
+            return;
+        }
+        case 11:
+        {
+            // Drawn again with it (a setting changed: its look), its part shown compared.
+            const Panel& p = st.panels[t.panel];
+            if(t.frames < 2 || p.redraws == t.sweepRedraws)
+            {
+                return;
+            }
+            const glm::vec4 d = glm::abs(p.view - t.sweepView);
+            if(d.x > 0.5f || d.y > 0.5f || d.z > 0.5f || d.w > 0.5f || p.facePixels != t.sweepPixels)
+            {
+                if(!t.sweepMoved++)
+                {
+                    t.sweepFirstMoved = za::String{va("%s %s (%.0f..%.0f x %.0f..%.0f, %dx%d px)", t.sweepSettings[t.sweepAt]->name,
+                        t.sweepValues[t.sweepAt].cStr(), p.view.x, p.view.z, p.view.y, p.view.w, p.facePixels.x, p.facePixels.y)};
+                }
+            }
+            t.sweepAt++;
+            next(10);
             return;
         }
         case 3:

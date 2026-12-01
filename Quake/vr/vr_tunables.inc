@@ -1183,6 +1183,7 @@ QVR_TUNABLE(vr_bullettime_sound_denied, "misc/menu2.wav") // pressed with the me
 // Combat > Burning
 QVR_TUNABLE(vr_walltorch_lean, "1") // how far a swung torch's flame leans and trails behind its motion, times the default (0: always straight up)
 QVR_TUNABLE(vr_walltorch_flatten, "1") // how much a fast-swung torch's flame flattens and stretches back, times the default (0: never)
+QVR_TUNABLE(vr_walltorch_flame_follow, "1") // a taken torch's flame drawn on its stick's head as the stick is finally drawn (a hand's bob, sway and turn's lag; flatfix 2026-12-01); 0 where the game put the stick (before: it lagged behind the drawn torch)
 QVR_TUNABLE(vr_walltorch_hand_motion, "3") // strength of hand motion relative to locomotion in the flame's lean/stretch
 QVR_TUNABLE(vr_walltorch_motion_smooth, "0.08") // seconds of flame velocity smoothing
 QVR_TUNABLE(vr_walltorch_inv_size, "0.15") // fully inverted flame height; clamp 0.05..0.3 keeps it short and visible
@@ -2477,6 +2478,7 @@ QVR_TUNABLE(vr_flat_prone_eye, "14") // lying down, his eyes this many units ove
 QVR_TUNABLE(vr_flat_prone_neck_drop, "4.5") // lying down, the drawn trunk hangs from this many units further under the eye (0..10; the head is not drawn): the body turns until its hips rest on the floor, so the chest lies lower, almost on it (his note 2026-11-08: the torso too high; 0 before)
 QVR_TUNABLE(vr_flat_prone_jump_stands, "1") // flatscreen play, lying down: the jump key stands him up (the prone key's get-up: to a crouch or standing where it fits, as that key) and does not jump; a held jump does not jump on after it, only a fresh press does; 0 the jump key does what it does lying (the server's jump)
 QVR_TUNABLE(vr_flat_flashlight_hide, "1") // flatscreen play: the torch's model is not drawn (its light still is)
+QVR_TUNABLE(vr_flat_flashlight_bob, "0.02") // flatscreen play: the torch worn at the eyes keeps this share of its bob against the view (0..1; 1 as before 2026-12-01: it stood still on the walk while the view bobbed past it; 0 locked to the view: its bob, step easing, roll and kick)
 QVR_TUNABLE(vr_flat_support_out, "3") // the same free hand: how far out at its own side (-30..30; 6 off the old anchor)
 QVR_TUNABLE(vr_flat_shove_wind_back, "8") // the windup: the hands drawn this far back (units)
 QVR_TUNABLE(vr_flat_shove_wind_up, "2") // and this far up (units)

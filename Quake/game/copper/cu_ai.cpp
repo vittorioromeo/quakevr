@@ -1337,7 +1337,7 @@ void cu_path_corner_touch ()
 	if (QI(QCPP_SNE(E(G->self)->target, G->cu_string_null)))
 	{
 		// other.goalentity = cu_findunlocked(world, targetname, self.target);
-		I(OFS_RETURN) = qc::cu_findunlocked(G->world, fld::targetname, game::Str (QI(E(G->self)->target.bits ())));
+		I(OFS_RETURN) = qc::cu_findunlocked(G->world, fld::targetname, game::Str (QI(E(G->self)->target.bits ()))).ofs ();
 		G->other.set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// else
 		// other.goalentity = world;

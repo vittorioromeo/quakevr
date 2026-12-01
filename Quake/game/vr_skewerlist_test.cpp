@@ -38,6 +38,7 @@ constexpr int VR_SKL_AfterLoad = 4247;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -65,7 +66,7 @@ void VR_SKL_Begin ()
 }
 
 // vr_skewerlist_test.qc:35
-int VR_SKL_StabInto (Ent p, Ent g_)
+Ent VR_SKL_StabInto (Ent p, Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SKL_StabInto);
@@ -74,7 +75,7 @@ int VR_SKL_StabInto (Ent p, Ent g_)
 	if (g_ == G->world)
 	{
 		// g = VR_ETS_Gib(p, VR_ETS_OnLine(0));
-		g_ = Ent (qc::VR_ETS_Gib(p, qc::VR_ETS_OnLine(0.0f)));
+		g_ = qc::VR_ETS_Gib(p, qc::VR_ETS_OnLine(0.0f));
 		// else
 		// vector at = VR_ETS_OnLine(0);
 	}
@@ -107,11 +108,11 @@ int VR_SKL_StabInto (Ent p, Ent g_)
 	// VR_ETS_Blow(p, g, VR_MKIND_STAB, 6);
 	qc::VR_ETS_Blow(p, g_, G->TRUE_, 6.0f);
 	// return g;
-	return g_.ofs ();
+	return g_;
 }
 
 // vr_skewerlist_test.qc:59
-int VR_SKL_Stab (Ent p)
+Ent VR_SKL_Stab (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SKL_Stab);
@@ -120,11 +121,10 @@ int VR_SKL_Stab (Ent p)
 }
 
 // vr_skewerlist_test.qc:63
-int VR_SKL_Shot (Ent p, Ent g_)
+Ent VR_SKL_Shot (Ent p, Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SKL_Shot);
-	int os;
 	glm::vec3 at, ternary;
 	// makevectors(p.angles);
 	bi::makevectors (E(p)->angles);
@@ -145,15 +145,15 @@ int VR_SKL_Shot (Ent p, Ent g_)
 	// hit_hand = -1;
 	G->hit_hand = -1.0f;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// VR_Gib_TraceHeld(at + v_right * 60, at - v_right * 60);
-	qc::VR_Gib_TraceHeld(at + (G->v_right * 60.0f), at - (G->v_right * 60.0f));
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope (p);
+		// VR_Gib_TraceHeld(at + v_right * 60, at - v_right * 60);
+		qc::VR_Gib_TraceHeld(at + (G->v_right * 60.0f), at - (G->v_right * 60.0f));
+		// self = os;
+	}
 	// return trace_ent;
-	return G->trace_ent.ofs ();
+	return G->trace_ent;
 }
 
 // vr_skewerlist_test.qc:77
@@ -253,7 +253,7 @@ void VR_SKL_Step ()
 		if (!QI(G->vr_skl_save))
 		{
 			// entity none = VR_SKL_Shot(p, world);
-			none = qc::VR_SKL_Shot(Ent (p), G->world);
+			none = qc::VR_SKL_Shot(Ent (p), G->world).ofs ();
 			// VR_Test_Check(none == world && vr_skewer_walked == 0 && vr_skewer_head == world,
 			t0 = (none == G->world.ofs ()) && (G->vr_skewer_walked == 0.0f);
 			t0 = t0 && (G->vr_skewer_head == G->world);
@@ -262,7 +262,7 @@ void VR_SKL_Step ()
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		}
 		// vr_skl_g1 = VR_SKL_Stab(p);
-		G->vr_skl_g1 = Ent (qc::VR_SKL_Stab(Ent (p)));
+		G->vr_skl_g1 = qc::VR_SKL_Stab(Ent (p));
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
@@ -272,7 +272,7 @@ void VR_SKL_Step ()
 	if ((s == 3.0f) && (t > 0.200000003f))
 	{
 		// vr_skl_g2 = VR_SKL_Stab(p);
-		G->vr_skl_g2 = Ent (qc::VR_SKL_Stab(Ent (p)));
+		G->vr_skl_g2 = qc::VR_SKL_Stab(Ent (p));
 		// VR_ET_To(4);
 		qc::VR_ET_To(4.0f);
 		// };
@@ -304,7 +304,7 @@ void VR_SKL_Step ()
 		// vr_skl_g2 = world;
 		G->vr_skl_g2 = G->world;
 		// entity hit = VR_SKL_Shot(p, vr_skl_g1);
-		hit = qc::VR_SKL_Shot(Ent (p), G->vr_skl_g1);
+		hit = qc::VR_SKL_Shot(Ent (p), G->vr_skl_g1).ofs ();
 		// VR_Test_Check(hit == vr_skl_g1 && vr_skewer_rebuilds == vr_skl_reb,
 		t0 = (hit == G->vr_skl_g1.ofs ()) && (G->vr_skewer_rebuilds == G->vr_skl_reb);
 		// vr_skewer_rebuilds - vr_skl_reb));
@@ -313,7 +313,7 @@ void VR_SKL_Step ()
 		// VR_SKL_Gone(vr_skl_g1);
 		qc::VR_SKL_Gone(G->vr_skl_g1);
 		// vr_skl_g1 = VR_SKL_Stab(p);
-		G->vr_skl_g1 = Ent (qc::VR_SKL_Stab(Ent (p)));
+		G->vr_skl_g1 = qc::VR_SKL_Stab(Ent (p));
 		// VR_ET_To(5);
 		qc::VR_ET_To(5.0f);
 		// };
@@ -323,7 +323,7 @@ void VR_SKL_Step ()
 	if ((s == 5.0f) && (t > 0.200000003f))
 	{
 		// vr_skl_g2 = VR_SKL_Stab(p);
-		G->vr_skl_g2 = Ent (qc::VR_SKL_Stab(Ent (p)));
+		G->vr_skl_g2 = qc::VR_SKL_Stab(Ent (p));
 		// VR_ET_To(6);
 		qc::VR_ET_To(6.0f);
 		// };
@@ -337,7 +337,7 @@ void VR_SKL_Step ()
 		// vr_skl_g2 = world;
 		G->vr_skl_g2 = G->world;
 		// entity hit2 = VR_SKL_Shot(p, vr_skl_g1);
-		hit2 = qc::VR_SKL_Shot(Ent (p), G->vr_skl_g1);
+		hit2 = qc::VR_SKL_Shot(Ent (p), G->vr_skl_g1).ofs ();
 		// VR_Test_Check(hit2 == vr_skl_g1, sprintf("one burst: a shot across the other hits it (%s)", hit2.classname));
 		t0 = hit2 == G->vr_skl_g1.ofs ();
 		bi::sprintf (QSTRS(59758, "one burst: a shot across the other hits it (%s)"), E(hit2)->classname.bits ());
@@ -345,7 +345,7 @@ void VR_SKL_Step ()
 		// VR_SKL_Gone(vr_skl_g1);
 		qc::VR_SKL_Gone(G->vr_skl_g1);
 		// vr_skl_g1 = VR_SKL_Stab(p);
-		G->vr_skl_g1 = Ent (qc::VR_SKL_Stab(Ent (p)));
+		G->vr_skl_g1 = qc::VR_SKL_Stab(Ent (p));
 		// VR_ET_To(7);
 		qc::VR_ET_To(7.0f);
 		// };
@@ -355,7 +355,7 @@ void VR_SKL_Step ()
 	if ((s == 7.0f) && (t > 0.200000003f))
 	{
 		// vr_skl_g2 = VR_SKL_Stab(p);
-		G->vr_skl_g2 = Ent (qc::VR_SKL_Stab(Ent (p)));
+		G->vr_skl_g2 = qc::VR_SKL_Stab(Ent (p));
 		// VR_ET_To(8);
 		qc::VR_ET_To(8.0f);
 		// };
@@ -409,7 +409,7 @@ void VR_SKL_Step ()
 		// vr_skl_reb = vr_skewer_rebuilds;
 		G->vr_skl_reb = G->vr_skewer_rebuilds;
 		// entity hit3 = VR_SKL_Shot(p, vr_skl_g2);
-		hit3 = qc::VR_SKL_Shot(Ent (p), G->vr_skl_g2);
+		hit3 = qc::VR_SKL_Shot(Ent (p), G->vr_skl_g2).ofs ();
 		// VR_Test_Check(hit3 == vr_skl_g2 && vr_skewer_rebuilds == vr_skl_reb + 1,
 		t0 = hit3 == G->vr_skl_g2.ofs ();
 		if (QI(t0))
@@ -428,7 +428,7 @@ void VR_SKL_Step ()
 		// VR_SKL_Gone(vr_skl_g2);
 		qc::VR_SKL_Gone(G->vr_skl_g2);
 		// vr_skl_g1 = VR_SKL_Stab(p);
-		G->vr_skl_g1 = Ent (qc::VR_SKL_Stab(Ent (p)));
+		G->vr_skl_g1 = qc::VR_SKL_Stab(Ent (p));
 		// VR_ET_To(10);
 		qc::VR_ET_To(10.0f);
 		// };
@@ -438,7 +438,7 @@ void VR_SKL_Step ()
 	if ((s == 10.0f) && (t > 0.200000003f))
 	{
 		// vr_skl_g2 = VR_SKL_Stab(p);
-		G->vr_skl_g2 = Ent (qc::VR_SKL_Stab(Ent (p)));
+		G->vr_skl_g2 = qc::VR_SKL_Stab(Ent (p));
 		// VR_ET_To(11);
 		qc::VR_ET_To(11.0f);
 		// };
@@ -490,7 +490,7 @@ void VR_SKL_Step ()
 		if (again != G->world.ofs ())
 		{
 			// vr_skl_g1 = VR_SKL_StabInto(p, again);
-			G->vr_skl_g1 = Ent (qc::VR_SKL_StabInto(Ent (p), Ent (again)));
+			G->vr_skl_g1 = qc::VR_SKL_StabInto(Ent (p), Ent (again));
 		}
 		// VR_ET_To(13);
 		qc::VR_ET_To(13.0f);
@@ -513,7 +513,7 @@ void VR_SKL_Step ()
 		bi::sprintf (QSTRS(59763, "a loop (the reused edict skewered again): the walk made the ..."), t1, G->vr_skewer_walked);
 		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// entity hit4 = VR_SKL_Shot(p, vr_skl_g2);
-		hit4 = qc::VR_SKL_Shot(Ent (p), G->vr_skl_g2);
+		hit4 = qc::VR_SKL_Shot(Ent (p), G->vr_skl_g2).ofs ();
 		// VR_Test_Check(hit4 != world && (hit4 == vr_skl_g1 || hit4 == vr_skl_g2), "a shot across them hits one");
 		t0 = hit4 != G->world.ofs ();
 		if (QI(t0))
@@ -532,7 +532,7 @@ void VR_SKL_Step ()
 		}
 		rest = ternary;
 		// entity hit5 = VR_SKL_Shot(p, rest);
-		hit5 = qc::VR_SKL_Shot(Ent (p), Ent (rest));
+		hit5 = qc::VR_SKL_Shot(Ent (p), Ent (rest)).ofs ();
 		// VR_Test_Check(hit5 == rest && vr_skewer_rebuilds == vr_skl_reb + 1,
 		t0 = hit5 == rest && G->vr_skewer_rebuilds == (G->vr_skl_reb + 1.0f);
 		// sprintf("... a second across the other hits it, the list not made again (%g)", vr_skewer_rebuilds - vr_skl_reb));
@@ -543,7 +543,7 @@ void VR_SKL_Step ()
 		// VR_SKL_Gone(vr_skl_g2);
 		qc::VR_SKL_Gone(G->vr_skl_g2);
 		// vr_skl_g1 = VR_SKL_Stab(p);
-		G->vr_skl_g1 = Ent (qc::VR_SKL_Stab(Ent (p)));
+		G->vr_skl_g1 = qc::VR_SKL_Stab(Ent (p));
 		// VR_ET_To(14);
 		qc::VR_ET_To(14.0f);
 		// };
@@ -553,7 +553,7 @@ void VR_SKL_Step ()
 	if ((s == 14.0f) && (t > 0.200000003f))
 	{
 		// vr_skl_g2 = VR_SKL_Stab(p);
-		G->vr_skl_g2 = Ent (qc::VR_SKL_Stab(Ent (p)));
+		G->vr_skl_g2 = qc::VR_SKL_Stab(Ent (p));
 		// VR_ET_To(15);
 		qc::VR_ET_To(15.0f);
 		// };
@@ -667,7 +667,7 @@ void VR_SKL_AfterLoad ()
 	bi::sprintf (QSTRS(59771, "the list made at the load holds both (%g visited)"), G->vr_skewer_walked);
 	qc::VR_Test_Check(QF(t0), game::Str (QI(F(OFS_RETURN))));
 	// entity hit = VR_SKL_Shot(p, vr_skl_g2);
-	hit = qc::VR_SKL_Shot(Ent (p), G->vr_skl_g2);
+	hit = qc::VR_SKL_Shot(Ent (p), G->vr_skl_g2).ofs ();
 	// VR_Test_Check(hit == vr_skl_g1 || hit == vr_skl_g2, "a shot across them hits one");
 	qc::VR_Test_Check(float(float(hit == G->vr_skl_g1.ofs ()) || float(hit == G->vr_skl_g2.ofs ())), QSTRS(59764, "a shot across them hits one"));
 	// entity rest = hit == vr_skl_g1 ? vr_skl_g2 : vr_skl_g1;
@@ -681,7 +681,7 @@ void VR_SKL_AfterLoad ()
 	}
 	rest = ternary;
 	// entity hit2 = VR_SKL_Shot(p, rest);
-	hit2 = qc::VR_SKL_Shot(Ent (p), Ent (rest));
+	hit2 = qc::VR_SKL_Shot(Ent (p), Ent (rest)).ofs ();
 	// VR_Test_Check(hit2 == rest, "a second across the other hits it");
 	qc::VR_Test_Check(float(hit2 == rest), QSTRS(59772, "a second across the other hits it"));
 	// localcmd("-grabmain\n");
@@ -708,17 +708,17 @@ void VR_SKL_Begin ()
 void VR_SKL_StabInto ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_SKL_StabInto (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::VR_SKL_StabInto (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1))).ofs ();
 }
 void VR_SKL_Stab ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_SKL_Stab (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_SKL_Stab (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_SKL_Shot ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_SKL_Shot (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::VR_SKL_Shot (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1))).ofs ();
 }
 void VR_SKL_Gone ()
 {
