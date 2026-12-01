@@ -31,8 +31,8 @@ namespace glm
 		GLM_STATIC_ASSERT(glm::qstd::numeric_limits<T>::is_iec559 || GLM_CONFIG_UNRESTRICTED_FLOAT, "'lerp' only accept floating-point inputs");
 
 		// Lerp is only defined in [0, 1]
-		assert(a >= static_cast<T>(0));
-		assert(a <= static_cast<T>(1));
+		GLM_QVR_ASSERT(a >= static_cast<T>(0));
+		GLM_QVR_ASSERT(a <= static_cast<T>(1));
 
 		return x * (static_cast<T>(1) - a) + (y * a);
 	}

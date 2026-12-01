@@ -225,7 +225,7 @@ namespace glm
 	GLM_FUNC_QUALIFIER T nextFloat(T x, int ULPs)
 	{
 		GLM_STATIC_ASSERT(glm::qstd::numeric_limits<T>::is_iec559 || GLM_CONFIG_UNRESTRICTED_FLOAT, "'next_float' only accept floating-point input");
-		assert(ULPs >= 0);
+		GLM_QVR_ASSERT(ULPs >= 0);
 
 		T temp = x;
 		for(int i = 0; i < ULPs; ++i)
@@ -263,7 +263,7 @@ namespace glm
 	GLM_FUNC_QUALIFIER T prevFloat(T x, int ULPs)
 	{
 		GLM_STATIC_ASSERT(glm::qstd::numeric_limits<T>::is_iec559 || GLM_CONFIG_UNRESTRICTED_FLOAT, "'prev_float' only accept floating-point input");
-		assert(ULPs >= 0);
+		GLM_QVR_ASSERT(ULPs >= 0);
 
 		T temp = x;
 		for(int i = 0; i < ULPs; ++i)

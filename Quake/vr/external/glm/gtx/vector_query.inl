@@ -1,6 +1,5 @@
 /// @ref gtx_vector_query
 
-#include <assert.h>
 
 namespace glm{
 namespace detail

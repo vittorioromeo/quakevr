@@ -13,9 +13,18 @@ of the License, or (at your option) any later version.
 // every file. The typedef repeats the C library's own (same type: legal in C11 and C++), named per C library; any other
 // gets <stdio.h>. A file that calls stdio functions includes <stdio.h> itself.
 
+#if defined(_MSC_VER) && defined(__clang__)
+// QVR (includes14): clang-cl builds on the UCRT; its <sys/types.h> brings the C runtime's base (vcruntime.h, sal.h,
+// corecrt.h: ~10 ms a file). time_t (sys.h's Sys_GetFileTime) is the UCRT's: 64 bits (no _USE_32BIT_TIME_T here).
+struct _iobuf;
+typedef struct _iobuf FILE;
+typedef __INT64_TYPE__ time_t;
+#else
 #include <sys/types.h> // the C library's identifying macros (_UCRT, __GLIBC__, __BIONIC__) come with it
+#endif
 
-#if defined(_UCRT)
+#if defined(_MSC_VER) && defined(__clang__)
+#elif defined(_UCRT)
 struct _iobuf;
 typedef struct _iobuf FILE;
 #elif defined(__BIONIC__) || defined(__APPLE__)

@@ -3,7 +3,6 @@
 
 #include "../vector_relational.hpp"
 #include "_vectorize.hpp"
-#include <assert.h>
 
 namespace glm{
 namespace detail
