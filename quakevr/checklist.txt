@@ -83,9 +83,6 @@ VR: put both hands near a large crate's top edge (a little over it, or just in f
 
 [3. Graphics and performance]
 ## Scaling
-Flat-screen: In splitscreen, DLSS upscales each player's tile on its own (its own history at its tile's size): sharp and steady, no smearing or ghosting carried over from another tile when a player turns; FSR (Render Scale under 100%) and TAA likewise work in each tile, upscaled from its own render size and antialiased with its own history; Frame Generation's row says it is off in splitscreen. {tags:flatscreen,splitscreen,graphics} {test:split_dlss}
-Flat-screen: DLSS Quality and Frame Generation 2x still work with the new qvr_dlss.dll (no NVIDIA library inside); the console shows no NGX error {tags:flatscreen,graphics} {test:dlss}
-Flat-screen: Upscaling DLSS, Frame Generation 2x with an FPS limit of 120: the FPS counter shows about 240 (twice Off's) and motion is smoother, never lower than Off; the DLSS 5 row is gone {tags:flatscreen,graphics} {test:flat_dlss_aa}
 ## Reliefs
 
 [4. Weapons and holsters]
