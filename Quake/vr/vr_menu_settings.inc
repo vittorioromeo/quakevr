@@ -686,6 +686,7 @@ void resetBodyEquipment()
                          "in the middle of the screen. Off: none.")),
         row(opt::vr_coop_markers),
         row(opt::vr_coop_markers_hidden),
+        row(opt::vr_coop_markers_icons),
         row(opt::vr_player_hue), // (splitmenu2, his item 4: also here, by the markers it colours; the Colours page's)
         open("Doom on the Wrist Gadget", pageIndex(pageDoom))
             .help("Play Doom on the gadget's screen while you play Quake: touch it with your fingertip."),

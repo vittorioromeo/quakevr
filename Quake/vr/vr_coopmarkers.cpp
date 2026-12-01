@@ -35,6 +35,7 @@
 #include "vr_hands.hpp"
 #include "vr_color.hpp"
 #include "vr_playercolour.hpp"
+#include "vr_playerscheme.hpp"
 #include "vr_progs.hpp"
 #include "vr_seat.hpp"
 #include "vr_protocol.hpp"
@@ -97,6 +98,7 @@ struct Marker
     bool      clear{false}; // a line of sight to him (his eyes or his middle)
     Kind      kind{Kind::Edge};
     glm::vec2 ndc{0.f}; // Seen, Hidden: his marker's place in the view's field (-1..1, x right, y up); Edge: toward him (unit)
+    int scheme{0}; // nameicons: his control scheme's icon by his name (vr_playerscheme.hpp; 0 none)
 };
 
 constexpr int    maxMarkers = MAX_SCOREBOARD;
@@ -118,6 +120,7 @@ struct Drawn
         glm::vec2 screen{0.f}; // in its view: 0..1 from the top left (an edge arrow's on its border)
         float     dist{0.f};
         glm::vec3 rgb{1.f};
+        int       scheme{0}; // (the icon drawn: 0 none)
     } entries[maxMarkers];
 };
 Drawn drawn[MAX_SPLITSEATS]; // seat-shared: by seat (each seat's entry written in its own pass)
@@ -229,6 +232,7 @@ int collect(const View& v, Marker* out)
         m.slot    = slot;
         m.at      = org + glm::vec3{0.f, 0.f, overHead};
         m.rgb     = rgbOf(slot);
+        m.scheme  = vr_coop_markers_icons.value != 0.f ? cl.qvr_playerscheme[slot] : 0;
         m.dist    = glm::length(org - v.org);
         m.clear   = fresh && (lineClear(v.org, org + glm::vec3{0.f, 0.f, eyeHeight}) || lineClear(v.org, org));
         place(v, m);
@@ -253,6 +257,7 @@ void recordEntry(Drawn& d, const Marker& m, const glm::vec2& screen)
     e.screen        = screen;
     e.dist          = m.dist;
     e.rgb           = m.rgb;
+    e.scheme        = m.scheme;
 }
 
 [[nodiscard]] const char* distText(const Marker& m)
@@ -284,25 +289,65 @@ struct FlatBox
     return cs * 1.95f;
 }
 
-// His name over his distance (smaller), centred on `centre`, kept inside the view, on a dark backing.
+// nameicons: an icon's height and width, and its gap to the name, for characters `cs` (the flat label's and the headset's)
+[[nodiscard]] float iconTall(float cs)
+{
+    return cs * 1.6f;
+}
+[[nodiscard]] float iconWide(float cs)
+{
+    return iconTall(cs) * (playerscheme::iconWidth / playerscheme::iconHeight);
+}
+[[nodiscard]] float iconGap(float cs)
+{
+    return cs * 0.4f;
+}
+
+// His control scheme's icon (vr_playerscheme.hpp), its top left at `at`, `h` tall: its shapes in his colour, its
+// cut-outs dark.
+void flatIcon(const glm::vec2& at, float h, int scheme, const glm::vec3& rgb, float alpha)
+{
+    const float k = h / playerscheme::iconHeight;
+    const float black[3]{0.f, 0.f, 0.f};
+    for (const playerscheme::IconQuad& q : playerscheme::icon(scheme))
+    {
+        float xy[8];
+        for (int i = 0; i < 4; i++)
+        {
+            xy[2 * i]     = at.x + q.x[i] * k;
+            xy[2 * i + 1] = at.y + q.y[i] * k;
+        }
+        Draw_FillQuad(xy, q.cut ? black : &rgb.x, q.cut ? 0.85f * alpha : alpha);
+    }
+}
+
+// His name over his distance (smaller), centred on `centre`, kept inside the view, on a dark backing; his control
+// scheme's icon at their left (nameicons; `scheme` 0 none).
 void flatLabel(const glm::vec2& centre,
                const char*      name,
                const char*      dist,
                float            cs,
                const glm::vec3& rgb,
                float            alpha,
+               int              scheme,
                const FlatBox&   box)
 {
     const float ds = cs * 0.75f;
     const float wn = static_cast<float>(ZA_STRLEN(name)) * cs, wd = static_cast<float>(ZA_STRLEN(dist)) * ds;
-    const float w = za::max(wn, wd), h = labelHeight(cs), pad = cs * 0.25f;
+    const float wt = za::max(wn, wd), h = labelHeight(cs), pad = cs * 0.25f;
+    const float wi = scheme ? iconWide(cs) + iconGap(cs) : 0.f; // (the icon and its gap, at the text's left)
+    const float w  = wi + wt;
     const float x0 = za::clamp(centre.x - w * 0.5f, box.x0 + pad, za::max(box.x0 + pad, box.x1 - w - pad));
     const float y0 = za::clamp(centre.y - h * 0.5f, box.y0 + pad, za::max(box.y0 + pad, box.y1 - h - pad));
     const float black[3]{0.f, 0.f, 0.f};
     Draw_FillEx(x0 - pad, y0 - pad, w + 2.f * pad, h + 2.f * pad, black, 0.4f * alpha);
+    if (scheme)
+    {
+        flatIcon(glm::vec2{x0, y0 + (h - iconTall(cs)) * 0.5f}, iconTall(cs), scheme, rgb, alpha);
+    }
     GL_PushCanvasColor(rgb.r, rgb.g, rgb.b, alpha);
-    Draw_StringEx(x0 + (w - wn) * 0.5f, y0, cs, name);
-    Draw_StringEx(x0 + (w - wd) * 0.5f, y0 + cs * 1.2f, ds, dist);
+    Draw_StringEx(x0 + wi + (wt - wn) * 0.5f, y0, cs, name);
+    Draw_StringEx(x0 + wi + (wt - wd) * 0.5f, y0 + cs * 1.2f, ds, dist);
     GL_PopCanvasColor();
 }
 
@@ -351,7 +396,14 @@ extern "C" void VR_CoopMarkersDraw(void)
             const glm::vec2 s{centre.x + m.ndc.x * half.x, centre.y - m.ndc.y * half.y};
             const float     a = cs * 0.55f;
             flatArrow(glm::vec2{s.x - a, s.y - 1.3f * a}, glm::vec2{s.x + a, s.y - 1.3f * a}, s, m.rgb, alpha);
-            flatLabel(glm::vec2{s.x, s.y - 1.3f * a - cs * 0.45f - labelHeight(cs) * 0.5f}, name, dist, cs, m.rgb, alpha, box);
+            flatLabel(glm::vec2{s.x, s.y - 1.3f * a - cs * 0.45f - labelHeight(cs) * 0.5f},
+                      name,
+                      dist,
+                      cs,
+                      m.rgb,
+                      alpha,
+                      m.scheme,
+                      box);
             recordEntry(rec, m, (s - glm::vec2{box.x0, box.y0}) / (half * 2.f));
             continue;
         }
@@ -364,7 +416,7 @@ extern "C" void VR_CoopMarkersDraw(void)
         const glm::vec2 perp{-dc.y, dc.x};
         const float     a = cs * 0.7f;
         flatArrow(p - dc * (0.5f * a) + perp * a, p + dc * (1.2f * a), p - dc * (0.5f * a) - perp * a, m.rgb, 1.f);
-        flatLabel(p - dc * (1.2f * a + cs * 2.2f), name, dist, cs, m.rgb, 1.f, box);
+        flatLabel(p - dc * (1.2f * a + cs * 2.2f), name, dist, cs, m.rgb, 1.f, m.scheme, box);
         recordEntry(rec, m, (p - glm::vec2{box.x0, box.y0}) / (half * 2.f));
     }
 }
@@ -395,9 +447,41 @@ void vrArrow(const glm::vec3& tip, const glm::vec3& b1, const glm::vec3& b2, con
 
 void vrLabel(const glm::vec3& eye, const glm::vec3& centre, const Marker& m, float scale, float alpha)
 {
-    const char*     text = va("%s\n%s", cl.scores[m.slot].name, distText(m));
-    const glm::vec3 tint = m.rgb * (alpha < 1.f ? 0.6f : 1.f);
-    text3d::queueOverlay(text, centre, facing(eye, centre), scale, {}, 0.45f * alpha, &tint);
+    const char*     name   = cl.scores[m.slot].name;
+    const char*     dist   = distText(m);
+    const char*     text   = va("%s\n%s", name, dist);
+    const glm::vec3 tint   = m.rgb * (alpha < 1.f ? 0.6f : 1.f);
+    const glm::vec3 angles = facing(eye, centre);
+    if (!m.scheme)
+    {
+        text3d::queueOverlay(text, centre, angles, scale, {}, 0.45f * alpha, &tint);
+        return;
+    }
+    // nameicons: his control scheme's icon at the text's left, on a backing of its own meeting the text's (text3d's
+    // overlay: lines of `cs` characters, its backing `cs` * 0.4 round them).
+    const float cs = 8.f * scale, pad = cs * 0.4f;
+    const float wt = cs * static_cast<float>(za::max(ZA_STRLEN(name), ZA_STRLEN(dist)));
+    const float wi = iconWide(cs) + iconGap(cs), w = wi + wt;
+    glm::vec3   f, r, u;
+    hands::angleVectors(angles, f, r, u);
+    text3d::queueOverlay(text, centre + r * (w * 0.5f - wt * 0.5f), angles, scale, {}, 0.45f * alpha, &tint);
+    const float left = -w * 0.5f - pad, right = w * 0.5f - wt - pad, half = cs + pad; // (2 lines)
+    text3d::queueOverlayShape(centre + r * left - u * half,
+                              centre + r * right - u * half,
+                              centre + r * right + u * half,
+                              centre + r * left + u * half,
+                              glm::vec4{0.f, 0.f, 0.f, 0.45f * alpha});
+    const float     k       = iconTall(cs) / playerscheme::iconHeight;
+    const glm::vec3 topLeft = centre + r * (-w * 0.5f) + u * (iconTall(cs) * 0.5f);
+    for (const playerscheme::IconQuad& q : playerscheme::icon(m.scheme))
+    {
+        glm::vec3 c[4];
+        for (int i = 0; i < 4; i++)
+        {
+            c[i] = topLeft + r * (q.x[i] * k) - u * (q.y[i] * k);
+        }
+        text3d::queueOverlayShape(c[0], c[1], c[2], c[3], q.cut ? glm::vec4{0.f, 0.f, 0.f, 0.85f * alpha} : glm::vec4{tint, alpha});
+    }
 }
 
 void vrMarkers()
@@ -483,10 +567,23 @@ void report_f()
                    d.count,
                    d.frame,
                    net ? net->cstate.qvr_playerpos_count : 0);
+        if (net)
+        {
+            // nameicons: the control schemes this seat's client has from its server, by slot (as its icons show them)
+            Con_Printf("coopmarkers: seat %d schemes:", s + 1);
+            for (int slot = 0; slot < net->cstate.maxclients && slot < MAX_SCOREBOARD; slot++)
+            {
+                if (net->cstate.scores[slot].name[0])
+                {
+                    Con_Printf(" %d=%s", slot + 1, playerscheme::name(net->cstate.qvr_playerscheme[slot]));
+                }
+            }
+            Con_Printf("\n");
+        }
         for (int i = 0; i < d.count; i++)
         {
             const Drawn::Entry& e = d.entries[i];
-            Con_Printf("coopmarkers:   slot %d \"%s\" %s at %.2f %.2f, %.0f units, colour %.2f %.2f %.2f\n",
+            Con_Printf("coopmarkers:   slot %d \"%s\" %s at %.2f %.2f, %.0f units, colour %.2f %.2f %.2f, icon %s\n",
                        e.slot + 1,
                        net && e.slot < net->cstate.maxclients ? net->cstate.scores[e.slot].name : "?",
                        kindNames[static_cast<int>(e.kind)],
@@ -495,7 +592,8 @@ void report_f()
                        e.dist,
                        e.rgb.r,
                        e.rgb.g,
-                       e.rgb.b);
+                       e.rgb.b,
+                       playerscheme::name(e.scheme));
         }
     }
 }
@@ -527,12 +625,14 @@ void qvr::coopmarkers::parse()
         {
             o[k] = MSG_ReadCoord(cl.protocolflags);
         }
-        const int hue = MSG_ReadByte(); // (splitmenu2: his hue, QVR_NET_VERSION 52)
+        const int hue    = MSG_ReadByte(); // (splitmenu2: his hue, QVR_NET_VERSION 52)
+        const int scheme = MSG_ReadByte(); // (nameicons: his control scheme, QVR_NET_VERSION 54)
         if (slot >= 0 && slot < MAX_SCOREBOARD)
         {
             VectorCopy(o, cl.qvr_playerpos[slot]);
             cl.qvr_playerpos_time[slot] = cl.mtime[0];
             cl.qvr_playerhue[slot]      = hue + 1;
+            cl.qvr_playerscheme[slot]   = scheme < playerscheme::schemeCount ? scheme : 0;
         }
     }
     cl.qvr_playerpos_count++;
@@ -559,7 +659,7 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
     {
         others += (i != slot && inGame(svs.clients[i])) ? 1 : 0;
     }
-    constexpr int recBytes = 1 + 3 * 4 + 1; // a slot, its coordinates (of 4 bytes at most), its hue
+    constexpr int recBytes = 1 + 3 * 4 + 2; // a slot, its coordinates (of 4 bytes at most), its hue, its scheme
     if (others == 0 || msg->maxsize - msg->cursize < 3 + others * recBytes)
     {
         return;
@@ -580,6 +680,7 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
         {
             MSG_WriteCoord(msg, c.edict->v.origin[k], sv.protocolflags);
         }
-        MSG_WriteByte(msg, playercolour::hueByte(i)); // (his Player Effects Hue: his marker's colour; 255 none)
+        MSG_WriteByte(msg, playercolour::hueByte(i));    // (his Player Effects Hue: his marker's colour; 255 none)
+        MSG_WriteByte(msg, playerscheme::schemeByte(i)); // (nameicons: his control scheme, his marker's icon; 0 none)
     }
 }
