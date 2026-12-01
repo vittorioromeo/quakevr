@@ -518,7 +518,7 @@ void finish()
                       "Show Front Kick Spot draws the marker (lines queued while on, none while off)");
                 // The stomp's spot: looking down past the stomp's pitch on the ground.
                 const Spot  s  = spot(p, t.yaw, stompLook);
-                const Stomp sa = stompAim(p, t.yaw);
+                const Stomp sa = stompAim(p, t.yaw, stompLook);
                 printSpot("stomp", s);
                 check(s.stomp && glm::length(s.point - sa.at) < slack && glm::length(s.pathTo - sa.spot) < slack,
                       "looking down past the stomp's pitch the spot is the stomp's (stompAim)");
@@ -588,7 +588,7 @@ Spot spot(const edict_s* player, float yaw, float pitch)
     // The stomp (press(): on the ground, looking down past the stomp's pitch).
     if ((static_cast<int>(p->v.flags) & FL_ONGROUND) && stompWanted(pitch))
     {
-        const Stomp st = stompAim(p, yaw);
+        const Stomp st = stompAim(p, yaw, pitch);
         s.stomp        = true;
         s.kind         = st.found ? 4 : 0;
         s.target       = st.target;

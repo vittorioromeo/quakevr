@@ -15,6 +15,12 @@
 // damage counted then, not at the press), the sole within soleTilt of the ground's normal at the contact.
 // `vr_flat_kick_stomp_test shots`: six screenshots of that stomp from his side (shotTime: half up, the top, half down,
 // the contact, settled, half back).
+// stomp3 (words_1201flat5 item 1): the impact's sound by material (flesh on the bodies, the floor's texture on a miss); the
+// ragdolls pushed down and along; 5) a corpse stomped on a limb (limbSpot: box3d::limbAt under the spot) for Corpse Limb
+// Damage times the damage, a torso's and a living body's without it; the spot's Ahead leaning to the crosshair (Aim
+// Share; the game's and the drawn foot's the same); on the downed grunt's stomp: the two swooshes (the knee up's
+// quieter) at the raise's and the stomp's first frames, the hands' shift easing back through the recovery (no frame's
+// step over the curve's steepest, none at the end), the ankle with no jump from the contact on, the torso's twist.
 // Each wait is a condition (the grunt there, down or dead and still, the kick running, the game's blow counted, the kick
 // over); a wait past giveUp frames is a FAIL "timed out". Ends "flat_kick_stomp_test: N passed, M failed".
 
@@ -36,6 +42,8 @@
 #include "client.h"
 #include "server.h"
 #include "world.h"
+#include "vr_box3d.hpp"
+#include "vr_hand.hpp"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -45,6 +53,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Tan.hpp"
 
 namespace qvr::flatkick
 {
@@ -79,13 +88,14 @@ constexpr float soleTilt    = 10.f; // stomp2: degrees the sole may lie off the 
 
 enum class Kind
 {
-    Down,     // the knocked-down grunt: stomped
-    Standing, // a standing grunt just ahead: not stomped
-    Corpse,   // a dead grunt's corpse: stomped
-    Level     // under the threshold, nothing ahead: a front kick
+    Down,      // the knocked-down grunt: stomped
+    Standing,  // a standing grunt just ahead: not stomped
+    Corpse,    // a dead grunt's corpse: stomped
+    Level,     // under the threshold, nothing ahead: a front kick
+    CorpseLimb // stomp3: a corpse stomped on a limb (its ragdoll's): the limb's damage multiplier
 };
-constexpr Kind kinds[]   = {Kind::Down, Kind::Standing, Kind::Corpse, Kind::Level};
-constexpr int  kindCount = 4;
+constexpr Kind kinds[]   = {Kind::Down, Kind::Standing, Kind::Corpse, Kind::Level, Kind::CorpseLimb};
+constexpr int  kindCount = 5;
 
 enum class Stage
 {
@@ -104,6 +114,17 @@ struct Result
     int   target{0};
     float asked{0.f}, damage{0.f}, stamina{0.f}, punch{0.f};
     float healthBefore{0.f}, healthAfter{0.f};
+    // stomp3: the game's stomp's sound, push, limb and spot (StompReport's).
+    const char* material{""};
+    int         sounds{0};
+    bool        pushed{false};
+    glm::vec3   pushWant{0.f}, pointVel{0.f};
+    int         limbPiece{-1};
+    float       limbMul{1.f};
+    float       ahead{0.f};
+    float       quad{1.f};
+    glm::vec3   fwd{1.f, 0.f, 0.f}; // his level forward then
+    bool        limbAimed{false};   // (CorpseLimb) a limb found under the spot before the stomp
 };
 
 // stomp2: the downed grunt's stomp sampled each frame of its run: its parts (stompStage) in order, their frames, the
@@ -121,6 +142,18 @@ struct Phases
     int       damageFrame{-1}; // host_framecount when the game's stomp was seen counted
     StompFoot foot;            // the foot at the contact
     int       shot{0};         // `shots`: screenshots taken (shotTime)
+    // stomp3: host_framecount each part was first seen; the hands' shifts (handsShift) frame to frame: the largest
+    // (the peak), the largest step from the recovery on (to the first frame after the stomp), the last shift drawn;
+    // the ankle's largest step a frame from the contact on; the torso's twist at most and on its last frame.
+    int       firstHost[6]{-1, -1, -1, -1, -1, -1};
+    bool      handsSeen{false};
+    glm::vec3 hands[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    float     handPeak{0.f}, recoverStep{0.f}, lastShift{0.f};
+    bool      footSeen{false};
+    glm::vec3 lastFoot{0.f};
+    float     footStep{0.f};
+    float     twistMax{0.f}, twistLast{0.f};
+    bool      wasRunning{false};
 };
 
 struct StompTest
@@ -200,6 +233,41 @@ void placeBy(edict_t* p, const edict_t* g, float ahead, StompTest& t)
     t.yaw = glm::degrees(za::atan2(d.y, d.x));
 }
 
+// stomp3: him moved so that the stomp's spot (`ahead` in front of him) is `at`, facing it.
+void placeAt(edict_t* p, const glm::vec3& at, float ahead, StompTest& t)
+{
+    glm::vec2 d      = glm::vec2{at.x, at.y} - glm::vec2{p->v.origin[0], p->v.origin[1]};
+    d                = glm::length(d) > 1.f ? glm::normalize(d) : glm::vec2{1.f, 0.f};
+    p->v.origin[0]   = at.x - d.x * ahead;
+    p->v.origin[1]   = at.y - d.y * ahead;
+    p->v.velocity[0] = p->v.velocity[1] = 0.f;
+    SV_LinkEdict(p, false);
+    t.yaw = glm::degrees(za::atan2(d.y, d.x));
+}
+
+// stomp3: a point over corpse `g`'s ragdoll where the stomp's foot would meet a limb (box3d::limbAt: a limb's joint,
+// not the torso or the head), at the height stompAim's foot meets it (its box's top, at most topMost over his feet).
+[[nodiscard]] bool limbSpot(const edict_t* p, edict_t* g, glm::vec3& out)
+{
+    const float floor = p->v.absmin[2];
+    const float z     = za::clamp(g->v.absmax[2], floor, floor + topMost);
+    const int   head  = static_cast<int>(box3d::limbInfo(g, 3, -1));
+    for (float x = g->v.absmin[0] + 1.f; x < g->v.absmax[0]; x += 2.f)
+    {
+        for (float y = g->v.absmin[1] + 1.f; y < g->v.absmax[1]; y += 2.f)
+        {
+            const glm::vec3 at{x, y, z};
+            const int       bone = box3d::limbAt(g, at);
+            if (bone > 0 && bone < 24 && bone != head) // (VR_LIMB_JOINTS 24)
+            {
+                out = at;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 void checkThreshold()
 {
     const float at = vr_flat_kick_stomp_pitch.value;
@@ -209,14 +277,32 @@ void checkThreshold()
 }
 
 void checkPhases();
+void checkAim(const Result& d);
 
 void finish()
 {
     StompTest&  t                = stt;
-    const char* names[kindCount] = {"downed grunt", "standing grunt", "corpse", "level kick"};
+    const char* names[kindCount] = {"downed grunt", "standing grunt", "corpse", "level kick", "corpse's limb"};
     for (int i = 0; i < kindCount; i++)
     {
         const Result& r = t.results[i];
+        Con_Printf(
+            "flat_kick_stomp_test: %s: sound %s (%d sent), pushed %d (asked %.0f %.0f %.0f u/s; the point then %.0f %.0f "
+            "%.0f u/s), limb %d x%.2f (aimed %d), ahead %.1f\n",
+            names[i],
+            r.material[0] ? r.material : "none",
+            r.sounds,
+            r.pushed ? 1 : 0,
+            r.pushWant.x,
+            r.pushWant.y,
+            r.pushWant.z,
+            r.pointVel.x,
+            r.pointVel.y,
+            r.pointVel.z,
+            r.limbPiece,
+            r.limbMul,
+            r.limbAimed ? 1 : 0,
+            r.ahead);
         Con_Printf(
             "flat_kick_stomp_test: %s: stomp %d, game stomps %d hits %d kicks %d, target %d, damage asked %.2f (a punch's %.2f), "
             "health %.1f -> %.1f (lost %.1f), stamina %.2f\n",
@@ -255,6 +341,26 @@ void finish()
     check(c.stomp && c.hits == 1 && c.target > 0, "the stomp lands on a corpse");
     check(!l.stomp && l.stomps == 0 && l.kicks == 1,
           "looking down a little under the threshold the kick key kicks (kickaim's tilt)");
+    // stomp3's checks on the game's side.
+    const auto  same     = [](const char* a, const char* b) { return a && b && q_strcasecmp(a, b) == 0; };
+    const float stompDmg = vr_flat_kick_stomp_damage.value;
+    check(same(d.material, "flesh") && same(c.material, "flesh") && d.sounds > 0 && c.sounds > 0,
+          "a stomp on a body sounds of flesh (the downed grunt, the corpse)");
+    check(same(s.material, "wood") || same(s.material, "metal") || same(s.material, "stone"),
+          "a stomp on the floor sounds of the floor's texture (wood, metal or stone)");
+    const auto pushedRight = [](const Result& r)
+    { return r.pushed && r.pointVel.z < -1.f && glm::dot(r.pointVel, r.fwd) > 1.f; };
+    check(pushedRight(d) && pushedRight(c),
+          "the stomped ragdoll is pushed down and along the stomp (the downed grunt, the corpse)");
+    const Result& lr = t.results[4];
+    check(lr.limbAimed && lr.hits == 1 && lr.target > 0 && lr.limbPiece >= 0 &&
+              za::abs(lr.limbMul - vr_flat_kick_stomp_limb_damage.value) < slack &&
+              za::abs(lr.asked - lr.punch * stompDmg * lr.quad * vr_flat_kick_stomp_limb_damage.value) < slack,
+          "a stomp on a corpse's limb deals Stomp: Corpse Limb Damage times its damage");
+    check(za::abs(d.limbMul - 1.f) < slack && d.limbPiece < 0 &&
+              za::abs(c.asked - c.punch * stompDmg * c.quad * (c.limbPiece >= 0 ? c.limbMul : 1.f)) < slack,
+          "the limb multiplier is a corpse's limb's only (not a living body's, not a corpse's torso)");
+    checkAim(d);
     checkPhases();
     t.tally.verdict("flat_kick_stomp_test");
     t.on = false;
@@ -274,8 +380,21 @@ void samplePhases(StompTest& t, bool counted)
         }
         if (ph.first[s] < 0)
         {
-            ph.first[s] = ph.frame;
+            ph.first[s]     = ph.frame;
+            ph.firstHost[s] = host_framecount;
         }
+        // (stomp3: the ankle frame to frame from the contact on: it follows the body down, then back, no jump.)
+        if (s >= 4 && f.drawn)
+        {
+            if (ph.footSeen)
+            {
+                ph.footStep = za::max(ph.footStep, glm::distance(f.at, ph.lastFoot));
+            }
+            ph.footSeen = true;
+            ph.lastFoot = f.at;
+        }
+        ph.twistMax  = za::max(ph.twistMax, torsoTwist());
+        ph.twistLast = torsoTwist();
         ph.count[s]++;
         ph.last = s;
         if (s == 2 && f.drawn)
@@ -298,6 +417,28 @@ void samplePhases(StompTest& t, bool counted)
             ph.shot++;
         }
     }
+    // stomp3: the hands' shifts frame to frame, while it runs and on the first frame after (back to none).
+    if (s > 0 || ph.wasRunning)
+    {
+        float     step = 0.f;
+        glm::vec3 now[2]{handsShift(HAND_MAIN), handsShift(HAND_OFF)};
+        for (int h = 0; h < 2; h++)
+        {
+            step        = za::max(step, ph.handsSeen ? glm::distance(now[h], ph.hands[h]) : 0.f);
+            ph.handPeak = za::max(ph.handPeak, glm::length(now[h]));
+            ph.hands[h] = now[h];
+        }
+        if (s == 5 || (s == 0 && ph.wasRunning))
+        {
+            ph.recoverStep = za::max(ph.recoverStep, step);
+        }
+        if (s > 0)
+        {
+            ph.lastShift = za::max(glm::length(now[0]), glm::length(now[1]));
+        }
+        ph.handsSeen = true;
+    }
+    ph.wasRunning = s > 0;
     if (counted && ph.damageFrame < 0)
     {
         ph.damageFrame = host_framecount;
@@ -358,6 +499,74 @@ void checkPhases()
           "the stomp's damage lands with the contact (not at the press)");
     check(f.contact && f.tilt <= soleTilt,
           "at the contact the sole lies flat on the ground (within 10 degrees of its normal)");
+    // stomp3: the swooshes, the smooth recovery, the twist.
+    Con_Printf(
+        "flat_kick_stomp_test: swooshes: knee up at frame %d (the raise from %d) volume %.2f, stomp at frame %d (the stomp "
+        "from %d) volume %.2f; the hands' shift at most %.2f u, its largest step a frame from the recovery on %.2f u, the "
+        "last drawn %.2f u; the ankle's largest step a frame from the contact %.2f u; the twist at most %.1f deg, last "
+        "%.1f deg\n",
+        f.swooshUpFrame,
+        ph.firstHost[1],
+        f.swooshUpVolume,
+        f.swooshDownFrame,
+        ph.firstHost[3],
+        f.swooshDownVolume,
+        ph.handPeak,
+        ph.recoverStep,
+        ph.lastShift,
+        ph.footStep,
+        ph.twistMax,
+        ph.twistLast);
+    check(f.swooshUpFrame >= 0 && za::abs(f.swooshUpFrame - ph.firstHost[1]) <= 1 && f.swooshDownFrame >= 0 &&
+              za::abs(f.swooshDownFrame - ph.firstHost[3]) <= 1,
+          "a swoosh plays as the knee comes up and another as the foot comes down");
+    check(za::abs(f.swooshUpVolume - vr_flat_kick_stomp_swoosh_up.value) < slack &&
+              za::abs(f.swooshDownVolume - vr_flat_kick_stomp_swoosh_down.value) < slack &&
+              f.swooshUpVolume < f.swooshDownVolume,
+          "the knee up's swoosh is quieter than the stomp's (their Swoosh Volume tunables)");
+    // (The recovery's steepest frame of an ease in and out by power p over n frames: about p / n of the way.)
+    const float recoverFrames = za::max(1.f, w.recover * fps);
+    const float stepMost = ph.handPeak * za::clamp(vr_flat_kick_stomp_recover_ease.value, 1.f, 8.f) / recoverFrames + 0.05f;
+    check(ph.handPeak > 0.5f && ph.recoverStep <= stepMost && ph.lastShift <= stepMost,
+          "the hands ease back through the recovery (no frame jumps more than the curve's steepest step, none at the end)");
+    check(ph.footStep < 4.f, "the foot moves on smoothly from the contact through the recovery (under 4 u a frame)");
+    check(za::abs(ph.twistMax - vr_flat_kick_stomp_twist.value) < 0.5f && za::abs(ph.twistLast) < 1.f,
+          "the torso twists to the left through the stomp (Torso Twist) and back by its end");
+}
+
+// stomp3: the stomp's target leans towards the crosshair: stompAhead against its formula; the game's spot and the drawn
+// foot's the same.
+void checkAim(const Result& d)
+{
+    const progs::ServerVm vm;
+    const edict_t*        p = progs::localPlayer();
+    if (!p)
+    {
+        check(false, "the aim's checks: no player");
+        return;
+    }
+    const float base  = za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f);
+    const float share = za::clamp(vr_flat_kick_stomp_aim_share.value, 0.f, 1.f);
+    const float eye   = p->v.origin[2] + p->v.view_ofs[2] - p->v.absmin[2];
+    const auto  want  = [&](float pitch)
+    { return za::clamp(base + share * (eye / za::tan(glm::radians(pitch)) - base), -16.f, 48.f); };
+    const float steep = stompAhead(p, 85.f), shallow = stompAhead(p, 55.f);
+    Con_Printf(
+        "flat_kick_stomp_test: aim: Ahead %.1f, share %.2f, eyes %.1f over his floor: 85 deg down %.1f (want %.1f), 55 "
+        "deg %.1f (want %.1f); the game's spot %.1f, the drawn foot's %.1f\n",
+        base,
+        share,
+        eye,
+        steep,
+        want(85.f),
+        shallow,
+        want(55.f),
+        d.ahead,
+        stt.ph.foot.ahead0);
+    check(share > 0.f && za::abs(steep - want(85.f)) < slack && za::abs(shallow - want(55.f)) < slack && shallow > steep,
+          "the stomp's target leans Aim Share of the way to where the crosshair meets the floor");
+    check(za::abs(d.ahead - stt.ph.foot.ahead0) < 0.5f && za::abs(d.ahead - want(stompLook)) < 0.5f,
+          "the game's stomp and the drawn foot aim at the same spot");
 }
 
 [[nodiscard]] bool stepTest(StompTest& t)
@@ -426,7 +635,7 @@ void checkPhases()
                 {
                     Cbuf_AddText("vr_knockdown_test 0\n");
                 }
-                else if (kind == Kind::Corpse)
+                else if (kind == Kind::Corpse || kind == Kind::CorpseLimb)
                 {
                     Cbuf_AddText(va("vr_test_hurt %g\n", EDICT_NUM(t.grunt)->v.health + 5.f)); // (a kill, not a gibbing)
                 }
@@ -455,7 +664,7 @@ void checkPhases()
                     Cbuf_AddText("vr_knockdown_test 0\n"); // (asked again: the first came before it was ready)
                 }
             }
-            else if (kind == Kind::Corpse)
+            else if (kind == Kind::Corpse || kind == Kind::CorpseLimb)
             {
                 ready = g->v.health <= 0.f;
             }
@@ -466,12 +675,23 @@ void checkPhases()
             t.still = ready && !moved ? t.still + 1 : 0;
             if (t.still >= stillFrames)
             {
-                placeBy(p, g, kind == Kind::Standing ? standGap : za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f), t);
+                // (stomp3: the spot's Ahead with the crosshair's share at the stomp's look.)
+                const float ahead = stompAhead(p, stompLook);
+                glm::vec3   limb{0.f};
+                if (kind == Kind::CorpseLimb && limbSpot(p, g, limb))
+                {
+                    placeAt(p, limb, ahead, t);
+                    t.results[t.kick].limbAimed = true;
+                }
+                else
+                {
+                    placeBy(p, g, kind == Kind::Standing ? standGap : ahead, t);
+                }
                 t.pitch       = stompLook;
-                const Stomp s = stompAim(p, t.yaw);
+                const Stomp s = stompAim(p, t.yaw, t.pitch);
                 Con_Printf(
                     "flat_kick_stomp_test: kick %d: grunt %d (health %.0f, knockdown %g, takedamage %g) box z %.1f..%.1f, his "
-                    "bottom %.1f; the stomp's aim: found %d target %d at %.1f %.1f %.1f\n",
+                    "bottom %.1f; the stomp's aim: found %d target %d at %.1f %.1f %.1f (%s)\n",
                     t.kick,
                     t.grunt,
                     g->v.health,
@@ -484,7 +704,8 @@ void checkPhases()
                     s.target,
                     s.at.x,
                     s.at.y,
-                    s.at.z);
+                    s.at.z,
+                    s.target > 0 ? PR_GetString(EDICT_NUM(s.target)->v.classname) : "-");
                 t.stage  = Stage::Settle;
                 t.frames = 0;
             }
@@ -542,11 +763,21 @@ void checkPhases()
                 r.kicks   = kicks;
                 if (r.stomps > 0)
                 {
-                    r.target  = sr.target;
-                    r.asked   = sr.asked;
-                    r.damage  = sr.damage;
-                    r.stamina = sr.stamina;
-                    r.punch   = sr.punch;
+                    r.target    = sr.target;
+                    r.asked     = sr.asked;
+                    r.damage    = sr.damage;
+                    r.stamina   = sr.stamina;
+                    r.punch     = sr.punch;
+                    r.material  = sr.material;
+                    r.sounds    = sr.sounds;
+                    r.pushed    = sr.pushed;
+                    r.pushWant  = sr.pushWant;
+                    r.pointVel  = sr.pointVel;
+                    r.limbPiece = sr.limbPiece;
+                    r.limbMul   = sr.limbMul;
+                    r.ahead     = sr.ahead;
+                    r.quad      = sr.quad;
+                    r.fwd       = glm::vec3{za::cos(glm::radians(t.yaw)), za::sin(glm::radians(t.yaw)), 0.f};
                 }
                 const edict_t* g = edictAt(t.grunt);
                 r.healthAfter    = g ? g->v.health : 0.f;
@@ -554,9 +785,9 @@ void checkPhases()
                 {
                     Cbuf_AddText("vr_flat_orbit\n"); // (the side view off)
                 }
-                if (kind == Kind::Down && r.target != t.grunt)
+                if ((kind == Kind::Down || kind == Kind::CorpseLimb) && r.target != t.grunt)
                 {
-                    r.target = -r.target; // (another body met: not the downed grunt)
+                    r.target = -r.target; // (another body met: not the downed grunt or the corpse aimed at)
                 }
                 if (++t.kick >= kindCount)
                 {
@@ -592,7 +823,21 @@ void stompTest_f()
 
 } // namespace
 
-Stomp stompAim(const edict_s* player, float yaw)
+float stompAhead(const edict_s* player, float pitch)
+{
+    const float base  = za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f);
+    const float share = za::clamp(vr_flat_kick_stomp_aim_share.value, 0.f, 1.f);
+    const float down  = geom::yawDelta(pitch, 0.f); // (degrees down +; 0..360 read as -180..180)
+    if (!player || share <= 0.f || down < 5.f)
+    {
+        return base; // (looking nearly level the crosshair meets no floor near)
+    }
+    const float eye   = player->v.origin[2] + player->v.view_ofs[2] - player->v.absmin[2];
+    const float cross = za::max(0.f, eye) / za::tan(glm::radians(za::min(down, 89.f)));
+    return za::clamp(base + share * (cross - base), -16.f, 48.f);
+}
+
+Stomp stompAim(const edict_s* player, float yaw, float pitch)
 {
     Stomp s;
     if (!player)
@@ -602,20 +847,20 @@ Stomp stompAim(const edict_s* player, float yaw)
     const float     y = glm::radians(yaw);
     const glm::vec3 fwd{za::cos(y), za::sin(y), 0.f};
     const float     floor = player->v.absmin[2];
-    s.spot                = glm::vec3{player->v.origin[0], player->v.origin[1], floor} +
-                            fwd * za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f);
-    s.at                  = s.spot;
-    float best            = za::clamp(vr_flat_kick_stomp_radius.value, 0.f, 96.f) + 1e-3f;
+    s.spot     = glm::vec3{player->v.origin[0], player->v.origin[1], floor} + fwd * stompAhead(player, pitch);
+    s.at       = s.spot;
+    float best = za::clamp(vr_flat_kick_stomp_radius.value, 0.f, 96.f) + 1e-3f;
     for (int i = 1; i < qcvm->num_edicts; i++)
     {
         const edict_t* e = EDICT_NUM(i);
-        if (e->free || e == player || e->v.takedamage == 0.f)
+        if (e->free || e == player)
         {
             continue;
         }
-        // (Lying: knocked down, or a monster's corpse; a standing enemy never.)
+        // (Lying: knocked down, or a monster's corpse; a standing enemy never. stomp3: or a loose prop lying there.)
         const bool corpse = e->v.health <= 0.f && (static_cast<int>(e->v.flags) & FL_MONSTER);
-        if (!corpse && knockdownOf(e) == 0.f)
+        const bool body   = e->v.takedamage != 0.f && (corpse || knockdownOf(e) != 0.f);
+        if (!body && !box3d::isBox3DProp(i))
         {
             continue;
         }
