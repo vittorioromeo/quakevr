@@ -386,10 +386,10 @@ int shrunkCorners(b3ShapeId shape, const b3WorldTransform& xf, float sink, za::A
 // `context` for each, as b3World_OverlapShape calls it.
 void overlapShrunk(b3BodyId body, float sink, b3QueryFilter filter, b3OverlapResultFcn* fcn, void* context)
 {
-    za::Array<b3ShapeId, maxBodyShapes> shapes;
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
     const int                           count = b3Body_GetShapes(body, shapes.data(), static_cast<int>(shapes.size()));
     const b3WorldTransform              xf    = b3Body_GetTransform(body);
-    za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS> points;
+    za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS> points{};
     for (int k = 0; k < count; k++)
     {
         if (b3Shape_GetType(shapes[k]) != b3_hullShape)

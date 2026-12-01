@@ -891,11 +891,13 @@ namespace
 // picture's, and scratch.
 struct Signatures
 {
-    const byte*    data;
-    enum srcformat fmt;
-    int            width, height;
-    float*         sig;
-    bool           made{false};
+    const byte* data{};
+    enum srcformat fmt
+    {
+    };
+    int    width{}, height{};
+    float* sig{};
+    bool   made{false};
 
     // How well a pack picture matches the texture (correlation of their detail; -1: another shape).
     float match(const byte* img, enum srcformat efmt, int ew, int eh)

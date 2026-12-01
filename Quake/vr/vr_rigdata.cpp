@@ -209,7 +209,7 @@ struct Words
 struct KeyAxes
 {
     bool      on{false};
-    glm::mat3 m[rigdata::maxBones];
+    glm::mat3 m[rigdata::maxBones]{};
 
     [[nodiscard]] glm::vec3 toFile(int b, const glm::vec3& v) const
     {

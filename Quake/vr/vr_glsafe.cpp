@@ -1776,9 +1776,9 @@ void judgeTest_f()
 {
     struct Case
     {
-        const char* name;
-        const char* log;
-        bool        counted;
+        const char* name{};
+        const char* log{};
+        bool        counted{};
         bool        android = false; // judged as on Android (only a crash report counts)
     };
     const Case cases[] = {

@@ -458,7 +458,7 @@ void buildWorld()
         if ((t->type == TEXTYPE_WATER || t->type == TEXTYPE_SLIME) && za::fabs(s->plane->normal[2]) > 0.99f)
         {
             // (both sides of a level face share its plane; seen from above where the air is over it)
-            LevelLiquid l;
+            LevelLiquid l{};
             l.z    = s->plane->dist * s->plane->normal[2];
             l.mins = {s->mins[0], s->mins[1]};
             l.maxs = {s->maxs[0], s->maxs[1]};

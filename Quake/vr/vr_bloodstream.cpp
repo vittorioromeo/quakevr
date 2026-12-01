@@ -192,9 +192,9 @@ constexpr float maxBodySpeed = 400.f; // the body's motion it takes at most (uni
 // Wounds received this frame, started in frame() (the entities posed then).
 struct Pending
 {
-    int       ent;
-    glm::vec3 at, dir;
-    int       amount;
+    int       ent{};
+    glm::vec3 at{}, dir{};
+    int       amount{};
     int       blade = -1;
 };
 constexpr int    maxPending     = 32;

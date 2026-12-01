@@ -908,7 +908,7 @@ bool firstCrossing(const Drawn& d, const glm::vec3& a, const glm::vec3& dir, flo
         f.faceN = glm::cross(e1, e2) * m.winding;
         f.front = glm::dot(dir, f.faceN) < 0.f;
     };
-    za::Array<Entry, 64> stack;
+    za::Array<Entry, 64> stack{};
     int                  sp = 0;
     if (const float t = enter(0); t <= best)
     {

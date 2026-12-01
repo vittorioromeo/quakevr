@@ -211,7 +211,7 @@ struct Settings
 constexpr int maxObstacleVerts = 16;
 struct Obstacle
 {
-    float     xy[maxObstacleVerts * 2];
+    float     xy[maxObstacleVerts * 2]{};
     int       count = 0;
     float     zlo = 0.f, zhi = 0.f;
     glm::vec2 lo{0.f}, hi{0.f}; // its outline's bounds

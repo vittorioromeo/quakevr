@@ -115,7 +115,7 @@ jobs::Site                   edgeSite{"skin edges"}; // (its parallelFor: vr_job
 
 [[nodiscard]] Tri makeTri(const float (&x)[3], const float (&y)[3])
 {
-    Tri t;
+    Tri t{};
     for (int j = 0; j < 3; j++)
     {
         t.x[j] = x[j];

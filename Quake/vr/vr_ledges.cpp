@@ -557,7 +557,7 @@ void joinPieces(const za::Vector<Piece>& pieces, za::Vector<Line>& lines)
     keyed.reserve(pieces.size());
     for (const Piece& p : pieces)
     {
-        Line l;
+        Line l{};
         l.out    = p.out;
         l.normal = p.normal;
         l.along  = glm::vec3{-p.out.y, p.out.x, 0.f};
@@ -998,7 +998,7 @@ void propLedges(int                      num,
                 za::Vector<int>&         nums)
 {
     constexpr int                    maxCorners = 64;
-    za::Array<glm::vec3, maxCorners> p;
+    za::Array<glm::vec3, maxCorners> p{};
     for (const box3d::ClimbShape::Face& face : shape.faces)
     {
         const glm::vec3 n = body.turn * face.normal;

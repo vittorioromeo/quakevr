@@ -102,7 +102,7 @@ constexpr NamedValue namedValues[] = {
 // before 74 taking theirs on them as they did on the cvars, and takeRecoilUnits74 converting them to the new keys.
 struct OldRecoilDefault
 {
-    int       slot;
+    int       slot{};
     OldRecoil values;
 };
 constexpr OldRecoilDefault oldRecoilDefaults[] =

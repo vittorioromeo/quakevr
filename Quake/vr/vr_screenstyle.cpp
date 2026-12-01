@@ -28,7 +28,7 @@ constexpr Style defaultStyle{.radius   = 4.f,
 
 struct Entry
 {
-    const char* stem; // the model's name without its folder, its v_ or g_ and its extension
+    const char* stem{}; // the model's name without its folder, its v_ or g_ and its extension
     Style       style;
 };
 

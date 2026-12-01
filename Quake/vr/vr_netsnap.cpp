@@ -1235,7 +1235,7 @@ struct Building
     client_t*             client{nullptr};
     int                   rate{0};
     Snapshot              cur;
-    za::U8                body[MAX_DATAGRAM];
+    za::U8                body[MAX_DATAGRAM]{};
     za::Vector<float>     prio;           // each record's priority (cur's order)
     za::Vector<za::U8>    unsent;         // each record that waited
     za::Vector<za::U8>    cosmetic;       // each record a cosmetic fragment's (B12c)
@@ -2394,7 +2394,7 @@ namespace
 struct SelftestScratch
 {
     Snapshot base, cur, sent, read;
-    byte     data[4096];
+    byte     data[4096]{};
 };
 // seat-shared: the self-test's scratch
 SelftestScratch    selftestScratch;

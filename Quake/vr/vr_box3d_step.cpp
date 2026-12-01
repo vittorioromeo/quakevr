@@ -396,7 +396,7 @@ void capAwakeGibs()
         return;
     }
     constexpr int                 listMost = 512;
-    za::Array<GibSpeed, listMost> list;
+    za::Array<GibSpeed, listMost> list{};
     int                           n = 0;
     for (int num = nextActiveSlot(0);
          num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts && n < listMost;
@@ -496,7 +496,7 @@ void beforeStep(float dt)
         bool touching = false;
         if (b3Body_GetContactCapacity(s.body) > 0)
         {
-            za::Array<b3ContactData, 8> contacts;
+            za::Array<b3ContactData, 8> contacts{};
             if (b3Body_GetContactData(s.body, contacts.data(), static_cast<int>(contacts.size())) > 0)
             {
                 touching          = true;
@@ -792,7 +792,7 @@ void ragdollsInLiquids(float dt)
 // from the other to it), else the world.
 [[nodiscard]] edict_t* supportOf(const Slot& s)
 {
-    za::Array<b3ContactData, 16> contacts;
+    za::Array<b3ContactData, 16> contacts{};
     const int count  = b3Body_GetContactData(s.body, contacts.data(), static_cast<int>(contacts.size()));
     edict_t*  best   = qcvm->edicts;
     float     bestUp = 0.7f;
@@ -829,7 +829,7 @@ namespace
 // `ignore`: the categories not slid on as well (a body's: other bodies and its own parts). False: no slide.
 [[nodiscard]] bool bodySlide(b3BodyId body, float dt, za::U64 ignore, float& bestSlip, float& bestPress)
 {
-    za::Array<b3ContactData, 16> contacts;
+    za::Array<b3ContactData, 16> contacts{};
     const int count = b3Body_GetContactData(body, contacts.data(), static_cast<int>(contacts.size()));
     if (count <= 0)
     {

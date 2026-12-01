@@ -76,14 +76,14 @@ using Began = bool (*)(const Run& run, const ragactive::State* s, const char*& d
 
 struct Action
 {
-    const char* command; // "vr_ragdoll_act <name>": the menu row's command
-    const char* group;
-    const char* label;
-    const char* help;
-    const char* needs; // the settings it needs on (cvar names, space-separated)
-    Fire        fire;
-    Began       began;
-    float       within;        // s: it should have begun by then
+    const char* command{}; // "vr_ragdoll_act <name>": the menu row's command
+    const char* group{};
+    const char* label{};
+    const char* help{};
+    const char* needs{}; // the settings it needs on (cvar names, space-separated)
+    Fire        fire{};
+    Began       began{};
+    float       within{};      // s: it should have begun by then
     bool        zombie{false}; // a zombie can (it dies only beheaded and never crawls: its deaths' tests pass it by)
 };
 

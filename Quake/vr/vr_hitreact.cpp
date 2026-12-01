@@ -126,10 +126,10 @@ struct Kick
     const qmodel_t* model{nullptr}; // the model it was resolved for (another one since: ignored)
     bool            rigged{false};  // resolved for the bones (else the tilt)
     int             hitBone{-1};
-    za::U32         bones{0};                // the bones turned (bits)
-    glm::vec3       turn[ragdoll::maxBones]; // each one's turn (axis times angle, rad) in its own frame (rest space)
-    glm::vec3       tilt{0.f};               // the whole-model tilt (entity space)
-    float           hold{0.f};               // a guard's (part guardPart): s its arms stay up (then down over guardOut)
+    za::U32         bones{0};                  // the bones turned (bits)
+    glm::vec3       turn[ragdoll::maxBones]{}; // each one's turn (axis times angle, rad) in its own frame (rest space)
+    glm::vec3       tilt{0.f};                 // the whole-model tilt (entity space)
+    float           hold{0.f}; // a guard's (part guardPart): s its arms stay up (then down over guardOut)
 };
 
 // A guard (QC VR_Guard_Raise; vr_ragdoll_active_guard): its arms up before its face from a blow coming from `at`, posed
@@ -1099,10 +1099,10 @@ struct LiveHeld
     int           ent{0};
     ArmPose       pose;
     int           armsLen{0}, legsLen{0}, bodyLen{0};
-    unsigned char arms[agarms::stateBytes];
-    unsigned char legs[aglegs::stateBytes];
-    unsigned char body[agbody::stateBytes];
-    entity_t      place;
+    unsigned char arms[agarms::stateBytes]{};
+    unsigned char legs[aglegs::stateBytes]{};
+    unsigned char body[agbody::stateBytes]{};
+    entity_t      place{};
 };
 LiveHeld liveHeld;
 

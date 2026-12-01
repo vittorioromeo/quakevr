@@ -627,7 +627,7 @@ namespace
 // the spine leaning: a body at work. Any wearer or body build, by its bones' names; each bone about its pivot under its parent.
 struct LookPose
 {
-    glm::mat4 m[rig2::maxBones];
+    glm::mat4 m[rig2::maxBones]{};
     bool      done[rig2::maxBones]{};
 };
 

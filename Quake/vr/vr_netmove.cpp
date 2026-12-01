@@ -1173,7 +1173,7 @@ struct SelftestScratch
 {
     WireMove    m, back;
     Quant       q, q2, base, read;
-    byte        data[4096];
+    byte        data[4096]{};
     ClientState savedClient; // (mpoverflow: writeMoves' check runs on a fresh client state, this one's put back)
 };
 // seat-shared: the self-test's scratch

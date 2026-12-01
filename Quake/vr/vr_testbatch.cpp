@@ -247,7 +247,7 @@ struct Regex
 struct ReParser
 {
     Regex&      re;
-    const char* p;
+    const char* p{};
     bool        bad{false};
 
     int node(ReNode::Kind k, int a = -1, int b = -1, unsigned char c = 0)

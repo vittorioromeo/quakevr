@@ -285,7 +285,7 @@ void list_f()
 // inside them (the most negative plane distance: > 0 inside; < 0 outside, roughly how far).
 bool hullExtents(b3BodyId body, glm::vec3& lo, glm::vec3& hi, const glm::vec3* point, float* depth)
 {
-    za::Array<b3ShapeId, maxBodyShapes> shapes;
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
     const int                           count = b3Body_GetShapes(body, shapes.data(), static_cast<int>(shapes.size()));
     const b3WorldTransform              xf    = b3Body_GetTransform(body);
     const glm::vec3                     at    = world->toU(xf.p);

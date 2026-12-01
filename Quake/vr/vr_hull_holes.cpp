@@ -307,7 +307,7 @@ void cells(PairWork& w, double u0, double u1, double v0, double v1)
     {
         if (farStart - nearEnd > minThick && widest >= w.low)
         {
-            HoleBox   box;
+            HoleBox   box{};
             const int a = w.mode == Mode::Tilt ? 0 : w.a, u = w.mode == Mode::Tilt ? 1 : w.u;
             const int v = w.mode == Mode::Tilt ? 2 : w.v;
             box.lo[a]   = nearEnd;

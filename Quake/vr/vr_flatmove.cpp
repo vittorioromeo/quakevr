@@ -2724,14 +2724,14 @@ enum class LadderKind : za::U8
 };
 struct LadderCase
 {
-    const char* name;
-    LadderKind  kind;
-    float       x, y, z, yaw;
-    float       riseTo;    // None: the feet must come this high (stairs); -1e9 none
-    float       ground;    // the feet at the ladder's foot
-    float       top;       // and on its top
-    float       line;      // the rungs' line: how far along the look (yaw) from the origin 0 0 0 (Up ends 9 past it)
-    bool        free;      // the ladder stands free (non-solid): climbed down, he ends anywhere within 36 of its line
+    const char* name{};
+    LadderKind  kind{};
+    float       x{}, y{}, z{}, yaw{};
+    float       riseTo{};  // None: the feet must come this high (stairs); -1e9 none
+    float       ground{};  // the feet at the ladder's foot
+    float       top{};     // and on its top
+    float       line{};    // the rungs' line: how far along the look (yaw) from the origin 0 0 0 (Up ends 9 past it)
+    bool        free{};    // the ladder stands free (non-solid): climbed down, he ends anywhere within 36 of its line
     float       mid{0.f};  // Side: the ladder's middle across its width (along the look's right: sin, -cos of yaw)
     float       face{0.f}; // and its bars' near face along the look (as `line`): his box's front no further
 };

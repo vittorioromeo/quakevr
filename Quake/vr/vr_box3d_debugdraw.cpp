@@ -119,7 +119,7 @@ bool ragdollPartDraw(int num, int bone, const glm::vec4& colour, float width)
         return false;
     }
     const b3BodyId          body = r->body[static_cast<za::SizeT>(bone)];
-    za::Array<b3ShapeId, 8> shapes;
+    za::Array<b3ShapeId, 8> shapes{};
     const b3WorldTransform  xf    = b3Body_GetTransform(body);
     const int               count = b3Body_GetShapes(body, shapes.data(), static_cast<int>(shapes.size()));
     for (int i = 0; i < count; i++)
@@ -145,8 +145,8 @@ void debugDraw()
     {
         return;
     }
-    za::Array<b3ShapeId, 64>     shapes;
-    za::Array<b3ContactData, 16> contacts;
+    za::Array<b3ShapeId, 64>     shapes{};
+    za::Array<b3ContactData, 16> contacts{};
     constexpr float              width = 0.15f;
     for (int num = 1; num < static_cast<int>(world->slots.size()); num++)
     {

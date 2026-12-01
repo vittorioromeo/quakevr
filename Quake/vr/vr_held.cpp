@@ -2818,7 +2818,7 @@ void wallFrame(const hands::State& s)
         glm::vec3 want{0.f};
         float     deepest    = 0.f;
         int       deepestEnt = 0; // the client entity met deepest (0: the world)
-        Box       box;
+        Box       box{};
         if (vr_held_collide_walls.value && most > 0.f && hd.drawn && hd.ent != hs().both.ent && s.valid && propBox(hd, box))
         {
             glm::vec3 points[14];
@@ -2926,7 +2926,7 @@ void wallFrame(const hands::State& s)
         {
             // Its drawn box's lowest corner over the surface under it (below: into it; a floor, a table top).
             float lowest = 1e9f;
-            if (Box drawnBox; propBox(hd, drawnBox))
+            if (Box drawnBox{}; propBox(hd, drawnBox))
             {
                 for (int i = 0; i < 8; i++)
                 {

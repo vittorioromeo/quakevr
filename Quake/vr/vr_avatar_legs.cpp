@@ -432,7 +432,7 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
     }
     stance.lastYaw = bodyYaw;
 
-    za::Array<glm::vec2, 2> home;
+    za::Array<glm::vec2, 2> home{};
     for (int side = 0; side < 2; side++)
     {
         home[side] = homeOf(b, stand, side);
@@ -518,7 +518,7 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
         return;
     }
 
-    za::Array<float, 2> turned, moved;
+    za::Array<float, 2> turned{}, moved{};
     for (int side = 0; side < 2; side++)
     {
         turned[side] = yawDelta(bodyYaw, stance.feet[side].yaw);

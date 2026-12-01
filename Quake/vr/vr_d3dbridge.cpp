@@ -152,8 +152,8 @@ struct Bridge
     // the present thread
     HANDLE             threadHandle = nullptr;
     HANDLE             beatTimer    = nullptr; // the present thread's high-resolution waitable timer (nullptr: Sleep's)
-    CRITICAL_SECTION   lock;
-    CONDITION_VARIABLE changed;
+    CRITICAL_SECTION   lock{};
+    CONDITION_VARIABLE changed{};
     Job                jobs[kJobs];
     unsigned           submitted    = 0; // jobs handed over
     unsigned           done         = 0; // jobs presented

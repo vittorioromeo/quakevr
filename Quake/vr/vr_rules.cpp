@@ -143,7 +143,7 @@ constexpr const char* copperExtraSignals[]      = {
 // A worldspawn key whose value names the ruleset (its value contains one of `values`, any case).
 struct WorldValue
 {
-    const char* key;
+    const char* key{};
     Names       values;
 };
 constexpr const char* copperTbMods[] = {"copper", "dwell"};
@@ -153,18 +153,18 @@ constexpr const char* copperKeptOurs[] = {"misc_explobox", "misc_explobox2"};
 
 struct Ruleset
 {
-    Id          id;
-    const char* name;
-    const char* prefix;  // its imported code's spawn functions' prefix ("ad_"), or nullptr
-    bool        detects; // its signals are counted (else only its campaign sets it)
-    int         threshold;
-    bool (*mounted)(); // its data is on the search path (it is detected only then)
-    Names notSignals;  // its own classnames that are not signals (shared with mods and compilers)
+    Id          id{};
+    const char* name{};
+    const char* prefix{};  // its imported code's spawn functions' prefix ("ad_"), or nullptr
+    bool        detects{}; // its signals are counted (else only its campaign sets it)
+    int         threshold{};
+    bool (*mounted)(){}; // its data is on the search path (it is detected only then)
+    Names notSignals;    // its own classnames that are not signals (shared with mods and compilers)
     Names notSignalPrefixes;
     Names worldSignals; // its worldspawn keys
     Names ownedClashes; // shared classnames whose imported version plays by its rules although Quake VR keeps the kind
-    int (*spawnsOutside)(const char* classname); // outside its rules: its <prefix><classname> spawns this one (or null)
-    int (*toolgunOutside)(const char* classname); // outside its rules: the toolgun's explicit <prefix><classname> spawns
+    int (*spawnsOutside)(const char* classname){}; // outside its rules: its <prefix><classname> spawns this one (or null)
+    int (*toolgunOutside)(const char* classname){}; // outside its rules: the toolgun's explicit <prefix><classname> spawns
     Names      extraSignals; // classnames that are its signals although it has no spawn function for them (Dwell's own)
     WorldValue worldValue;   // a worldspawn key whose value names it ({}: none)
     Names      madeFor;      // a Map Library package made for one of these (vr_mapinstall.cpp madeFor) plays by it

@@ -117,7 +117,7 @@ namespace qvr::ao::detail
         return FileRead::Missing;
     }
     const za::SizeT count = static_cast<za::SizeT>(job.numposes) * job.numverts;
-    FileHeader      h;
+    FileHeader      h{};
     bool ok = fread(&h, 1, sizeof(h), in) == sizeof(h) && ZA_MEMCMP(h.magic, FILE_MAGIC, 4) == 0 &&
               h.version == BAKE_VERSION && h.numverts == static_cast<za::U32>(job.numverts) &&
               h.numposes == static_cast<za::U32>(job.numposes) && ZA_MEMCMP(h.key, key.bytes, sizeof(h.key)) == 0 &&

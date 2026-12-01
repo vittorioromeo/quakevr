@@ -1746,11 +1746,11 @@ void drawPowerups(int slot, int powerups)
 // [lo, hi] (on both sides: what a client sends and what the server keeps are the same numbers).
 struct CalField
 {
-    const char*   name;
-    const cvar_t* var; // (null: get's)
-    float         scale;
-    int           lo;
-    int           hi;
+    const char*   name{};
+    const cvar_t* var{}; // (null: get's)
+    float         scale{};
+    int           lo{};
+    int           hi{};
     float (*get)(){nullptr};
 };
 const CalField calFields[numCalFields] = {

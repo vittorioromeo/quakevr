@@ -5072,7 +5072,7 @@ struct TorsoCaps
     const avatar::BuildShape& build = avatar::buildShape(avatar::bodyBuild());
     const avatar::Torso       t     = avatar::torso(s);
     const float               k     = units::metresToUnits() * units::bodyScale();
-    TorsoCaps                 out;
+    TorsoCaps                 out{};
     int                       n = 0;
     for (const float side : {-1.f, 1.f})
     {

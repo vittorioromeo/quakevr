@@ -80,11 +80,11 @@ namespace
 struct Queued
 {
     za::String                text;
-    glm::vec3                 pos;
-    glm::vec3                 angles;
-    Align                     align;
-    float                     scale;
-    bool                      screen;
+    glm::vec3                 pos{};
+    glm::vec3                 angles{};
+    Align                     align{};
+    float                     scale{};
+    bool                      screen{};
     bool                      tinted{false}; // a screen's text in `tint`, not the screen's colour (queue's `tint`)
     glm::vec3                 tint{1.f};
     const screenstyle::Style* style{nullptr}; // a screen's look (queue's `style`; null: the default)
@@ -441,12 +441,12 @@ void              liveStep();          // vr_fontstyle_live_test's step a frame 
 struct TipScreen
 {
     za::String text;
-    glm::vec3  pos, right, up;
-    float      charSize, alpha;
-    glm::vec3  eye; // the head's middle: the cable's facing and width, and its start (not the frame's first view)
-    bool       line;
-    glm::vec3  lineTo;
-    float      widthPerUnit;
+    glm::vec3  pos{}, right{}, up{};
+    float      charSize{}, alpha{};
+    glm::vec3  eye{}; // the head's middle: the cable's facing and width, and its start (not the frame's first view)
+    bool       line{};
+    glm::vec3  lineTo{};
+    float      widthPerUnit{};
 };
 za::Vector<TipScreen> tipScreens;
 za::SizeT             tipScreenCount = 0;

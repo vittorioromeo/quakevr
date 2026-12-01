@@ -156,7 +156,7 @@ constexpr char sextets[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
     const auto* indexes = reinterpret_cast<const unsigned short*>(base + hdr->indexes);
     for (int i = 0; i + 2 < hdr->numindexes; i += 3)
     {
-        za::Array<int, 3> t;
+        za::Array<int, 3> t{};
         glm::vec3         c{0.f};
         for (int k = 0; k < 3; k++)
         {

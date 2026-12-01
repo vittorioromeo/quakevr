@@ -233,7 +233,7 @@ struct DrawnEdge
 [[nodiscard]] DrawnEdge drawnEdge(edict_t* ent, const Blade& blade, int e)
 {
     const Edge& edge = blade.edges[static_cast<za::SizeT>(e)];
-    DrawnEdge   d;
+    DrawnEdge   d{};
     d.a                  = held::drawnModelPoint(ent, edge.a);
     d.b                  = held::drawnModelPoint(ent, edge.b);
     d.mid                = (d.a + d.b) * 0.5f;

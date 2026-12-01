@@ -72,7 +72,7 @@ struct Squeeze
 // `going`: a squeeze already begun on it (the brush need not be closing still, only not drawing back).
 [[nodiscard]] Squeeze squeezeOf(b3BodyId body, bool going)
 {
-    za::Array<b3ContactData, crushContactsMost> contacts;
+    za::Array<b3ContactData, crushContactsMost> contacts{};
     const int count = b3Body_GetContactData(body, contacts.data(), static_cast<int>(contacts.size()));
     za::Array<CrushSide, crushContactsMost> sides;
     int                                     n        = 0;

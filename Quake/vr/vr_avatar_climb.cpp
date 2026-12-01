@@ -506,7 +506,7 @@ void updateClimbing(const Body& b, float dt, bool legs)
     const float             reach = CLAMP(0.5f, vr_body_climb_feet_reach.value, 1.2f);
     const float             speed = CLAMP(0.3f, vr_body_climb_feet_speed.value, 3.f);
     za::Array<bool, 2>      want{false, false};
-    za::Array<glm::vec3, 2> hip;
+    za::Array<glm::vec3, 2> hip{};
     for (int side = 0; side < 2; side++)
     {
         ClimbFoot& f    = c.feet[side];

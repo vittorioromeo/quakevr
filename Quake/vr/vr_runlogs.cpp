@@ -382,7 +382,7 @@ bool writeWhole(const char* path, const char* data, za::SizeT size)
 // A folder's entries' names (files or folders), sorted.
 struct Names
 {
-    char name[maxNames][nameSize];
+    char name[maxNames][nameSize]{};
     int  count = 0;
 };
 

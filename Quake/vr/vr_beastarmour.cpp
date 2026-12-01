@@ -2860,9 +2860,9 @@ constexpr float maxPoke = 0.4f; // the covered skin's share through its plate ov
 
 struct Target
 {
-    const char* model;
-    float       cover; // the share of these bones' skin under armour, at least
-    const char* bones[12];
+    const char* model{};
+    float       cover{}; // the share of these bones' skin under armour, at least
+    const char* bones[12]{};
     float       face{maxFace}; // the face's share under its helmet, at most
 };
 // (judged as made, armour.txt's tweaks off: the rottweiler's generator is the pre-beastfit one, kept bit for bit, his tweaks

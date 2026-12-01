@@ -465,7 +465,7 @@ void sweepWeaponInsts()
 // (B13c) A remote client's share of the broadcast of the frames he got no datagram (vr_net_sendhz), for his next one.
 struct HeldBroadcast
 {
-    za::U8 data[DATAGRAM_MTU];
+    za::U8 data[DATAGRAM_MTU]{};
     int    size{0};
 };
 HeldBroadcast heldBroadcast[MAX_SCOREBOARD];

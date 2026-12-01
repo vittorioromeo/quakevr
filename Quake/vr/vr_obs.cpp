@@ -289,7 +289,7 @@ void closeSocket(Socket& s)
     FD_ZERO(&err);
     FD_SET(s, &set);
     FD_SET(s, &err);
-    timeval tv;
+    timeval tv{};
     tv.tv_sec   = static_cast<long>(ms / 1000);
     tv.tv_usec  = static_cast<long>((ms % 1000) * 1000);
     const int n = select(static_cast<int>(s) + 1, write ? nullptr : &set, write ? &set : nullptr, &err, &tv);

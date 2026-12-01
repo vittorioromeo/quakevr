@@ -111,14 +111,14 @@ lightcache_t dropLight{}; // dropColor's light lookup (the client's frame)
 
 struct Ray
 {
-    glm::vec3 from, dir;
-    float     reach, size;
-    float     dripChance;   // a mark on the ceiling drips
-    float     streakChance; // a mark on a wall runs down it
-    bool      big;          // a burst's (splotches head on)
-    float     aspect = 1.f; // > 1: a back-splatter's thin streak (its length over its width), flying fast
-    glm::vec3 axis{0.f};    // (a back-splatter's) the shot's line
-    bool      wet = false;  // let under water (vr_water_blood): slowed, short, its mark smaller and late
+    glm::vec3 from{}, dir{};
+    float     reach{}, size{};
+    float     dripChance{};   // a mark on the ceiling drips
+    float     streakChance{}; // a mark on a wall runs down it
+    bool      big{};          // a burst's (splotches head on)
+    float     aspect = 1.f;   // > 1: a back-splatter's thin streak (its length over its width), flying fast
+    glm::vec3 axis{0.f};      // (a back-splatter's) the shot's line
+    bool      wet = false;    // let under water (vr_water_blood): slowed, short, its mark smaller and late
 };
 
 constexpr za::SizeT maxRays      = 320;

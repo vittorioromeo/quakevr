@@ -55,12 +55,12 @@ namespace
 // length); with "csv", every frame of each run into weight_test.csv (the game folder) for plotting.
 struct TestCase
 {
-    const char* name;
-    float  mass, balance, length; // a rod (kg, m, m); length 0: a box, its middle `balance` metres out from the grip
-    float  twoHanded;             // (a rod: its foregrip 35 cm ahead; a box: the other hand on its far side)
-    float  stamina;               // left, 0..1
-    Tuning tune;                  // its own multipliers (Weapon Weights, Held Object Weights)
-    bool   empty{false};          // an empty hand: its mass is the stamina's (vr_weight_stamina_empty)
+    const char* name{};
+    float mass{}, balance{}, length{}; // a rod (kg, m, m); length 0: a box, its middle `balance` metres out from the grip
+    float  twoHanded{};                // (a rod: its foregrip 35 cm ahead; a box: the other hand on its far side)
+    float  stamina{};                  // left, 0..1
+    Tuning tune;                       // its own multipliers (Weapon Weights, Held Object Weights)
+    bool   empty{false};               // an empty hand: its mass is the stamina's (vr_weight_stamina_empty)
 };
 
 void test_f()
@@ -863,9 +863,9 @@ void heavyWiggle_f()
     constexpr float fps = 90.f, dt = 1.f / fps;
     struct Motion
     {
-        const char* name;
-        int         kind; // 0 wiggle, 1 flick, 2 blow
-        float       amp, hz;
+        const char* name{};
+        int         kind{}; // 0 wiggle, 1 flick, 2 blow
+        float       amp{}, hz{};
         int         about = 2; // the hand's axis: 0 its roll (the forearm's twist), 1 pitch, 2 yaw
     };
     constexpr Motion motions[] =

@@ -554,7 +554,7 @@ void syncPortalCopies(float dt)
         def.rotation                = toB3(glm::normalize(glm::quat_cast(gate.turn) * fromB3(pose.q)));
         def.userData                = b3Body_GetUserData(body);
         c.copy                      = b3CreateBody(world->id, &def);
-        za::Array<b3ShapeId, maxBodyShapes> shapes; // (every shape: a gun's pieces and magazine, a blade's gibs)
+        za::Array<b3ShapeId, maxBodyShapes> shapes{}; // (every shape: a gun's pieces and magazine, a blade's gibs)
         const int count = b3Body_GetShapes(body, shapes.data(), static_cast<int>(shapes.size()));
         for (int i = 0; i < count; i++)
         {
@@ -624,7 +624,7 @@ void syncPortalCopies(float dt)
             rest->restGates = gates;
             return;
         }
-        portals::LightGate gate;
+        portals::LightGate gate{};
         const glm::vec3    velocity = world->toU(b3Body_GetLinearVelocity(body));
         if (!portals::splitBounds(ulo, uhi, gate, 4.f, &velocity))
         {
@@ -669,7 +669,7 @@ void syncPortalCopies(float dt)
             uhi -= inset;
             return true;
         };
-        portals::LightGate gate;
+        portals::LightGate gate{};
         const glm::vec3    velocity = world->toU(b3Body_GetLinearVelocity(r.body[0]));
         bool               found    = false;
         for (int b = 0; b < r.count && !found; b++)
@@ -725,7 +725,7 @@ void carryRagdolls()
             continue;
         }
         glm::vec3          pelvis = world->toU(b3Body_GetTransform(r.body[0]).p);
-        portals::LightGate gate;
+        portals::LightGate gate{};
         if (r.pelvisKnown && portals::crossedGate(r.lastPelvis, pelvis, gate))
         {
             const glm::vec3 shift = gate.to - gate.turn * gate.from;
@@ -789,7 +789,7 @@ void carryCorpses()
             continue;
         }
         glm::vec3          mid = world->toU(b3Body_GetWorldCenter(s.body));
-        portals::LightGate gate;
+        portals::LightGate gate{};
         if (s.midKnown && portals::crossedGate(s.lastMid, mid, gate))
         {
             const glm::vec3        shift = gate.to - gate.turn * gate.from;
@@ -990,7 +990,7 @@ struct HandPush
     float                   fastest{0.f}; // m/s: the fastest of them into it there
     bool                    full{false};
     glm::vec3               normal{0.f};
-    za::Array<b3BodyId, 32> counted; // (two players' hands, reach and body are already 8; held props add more)
+    za::Array<b3BodyId, 32> counted{}; // (two players' hands, reach and body are already 8; held props add more)
     za::SizeT               countedN{0};
 };
 

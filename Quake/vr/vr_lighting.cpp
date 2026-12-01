@@ -1714,8 +1714,8 @@ AtlasGrowth atlasGrowth;
 struct PortalLight
 {
     int                index = -1;
-    portals::LightGate gate;
-    glm::vec3          pos;
+    portals::LightGate gate{};
+    glm::vec3          pos{};
     glm::vec2          sourceTile{0.f}, exitTile{0.f};
     float              size = 256.f, score = 0.f;
 };

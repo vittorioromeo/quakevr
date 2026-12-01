@@ -134,7 +134,7 @@ struct SeatTest
     struct Entry
     {
         int seat, sign, key;
-    } log[32];
+    } log[32]{};
     int       logged  = 0;
     keydest_t keyDest = key_game;
     char      saved[3][256]{};

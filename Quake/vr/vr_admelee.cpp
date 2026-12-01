@@ -82,13 +82,13 @@ struct Heavy
 // it, measured with Misc/quakevr scratch fits (the handle's middle on a sword, 6 units from a heavy handle's end).
 struct Weapon
 {
-    const char*  model;
-    float        grip[3];
-    float        axis[3];
-    float        guard[3];
-    bool         flip; // turned half round the handle: the fury's curve, the hammer's spike away from the player
-    const Sword* sword;
-    const Heavy* heavy;
+    const char*  model{};
+    float        grip[3]{};
+    float        axis[3]{};
+    float        guard[3]{};
+    bool         flip{}; // turned half round the handle: the fury's curve, the hammer's spike away from the player
+    const Sword* sword{};
+    const Heavy* heavy{};
     bool flail{false}; // the death sergeant's flail: AD's handle kept (its chain and head the engine's: flailPart)
 };
 
@@ -337,8 +337,8 @@ struct Built
 // AD's frame (the weapon's own axes at its grip) to the knight sword's.
 struct Frame
 {
-    glm::vec3 grip, a, g, n; // source
-    glm::vec3 A, G, N;       // the knight's sword's
+    glm::vec3 grip{}, a{}, g{}, n{}; // source
+    glm::vec3 A{}, G{}, N{};         // the knight's sword's
     bool      flip{false};
     glm::vec3 base{swordHand}; // where the source's grip goes, and its scale (the flail's head: 0, flailHeadScale)
     float     k{swordScale};
@@ -464,7 +464,7 @@ struct Source
     for (int i = 0; i < numTris; i++)
     {
         const za::SizeT o = tr + static_cast<za::SizeT>(i) * 16;
-        Source::Tri     t;
+        Source::Tri     t{};
         const bool      front = qvr::bytes::le32(src, o) != 0;
         int             keys[3];
         for (int c = 0; c < 3; c++)

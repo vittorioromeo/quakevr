@@ -197,8 +197,8 @@ mem::Scratch<WeaponFxScratch> scratch{"weaponfx"};
 //   in attack6, the fire frame; 0.3 at most in the others); 29.9..30.3 model units apart in every frame.
 struct MonsterGun
 {
-    modelmeta::Id               model;
-    int                         verts;
+    modelmeta::Id               model{};
+    int                         verts{};
     za::Span<const char* const> muzzle;
     za::Span<const char* const> rear;
     za::Span<const float>       muzzleTwins; // per muzzle anchor, the vertices it stands for (empty: 1 each)

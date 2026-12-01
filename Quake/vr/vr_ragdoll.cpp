@@ -140,12 +140,12 @@ struct Seed
 
 struct SeedTable
 {
-    modelmeta::Id model;
-    int           numVerts; // the model the table was made for (Quake VR's grunt): another one is not rigged
-    const Seed*   seeds;
-    int           count;
-    int           deaths;
-    int           deathFirst[2], deathLast[2];
+    modelmeta::Id model{};
+    int           numVerts{}; // the model the table was made for (Quake VR's grunt): another one is not rigged
+    const Seed*   seeds{};
+    int           count{};
+    int           deaths{};
+    int           deathFirst[2]{}, deathLast[2]{};
     int clusters{18}; // the motion clusters (more than the bones: the seeds gather them); more for a rig whose 18 merge
                       // two of its bones (the fiend's right thigh and shin, rig.py's k)
     bool wholePieces{false}; // every piece but the body (welded meshes of their own) one bone's, the seed nearest its
@@ -1540,7 +1540,7 @@ void deriveRig(DeriveWork& w, qmodel_t* model, const aliashdr_t* hdr, const Seed
     rig.poseHidden.resize(static_cast<za::SizeT>(m.np * numBones), 0);
     for (int pose = 0; pose < m.np; pose++)
     {
-        za::Array<glm::vec3, maxBones> lo, hi;
+        za::Array<glm::vec3, maxBones> lo{}, hi{};
         for (int b = 0; b < numBones; b++)
         {
             lo[static_cast<za::SizeT>(b)] = glm::vec3{1e30f};
@@ -2114,8 +2114,8 @@ struct RigOut
 
 struct RigIn
 {
-    const char* p;
-    const char* end;
+    const char* p{};
+    const char* end{};
     bool        ok{true};
     template <typename T>
     void pod(T& v)
