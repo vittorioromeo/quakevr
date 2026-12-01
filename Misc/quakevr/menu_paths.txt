@@ -4699,6 +4699,7 @@ vr_flat_blow_prop_speed|2|Tunables|Front Kick: Prop Push Speed|Advanced Settings
 vr_flat_blow_prop_mass|2|Tunables|Front Kick: Prop Push Mass|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Mass
 vr_flat_blow_prop_least|2|Tunables|Front Kick: Prop Push Test Speed|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Test Speed
 vr_flat_blow_miss_stamina|2|Tunables|Front Kick: Miss Stamina|Advanced Settings > Debug > Tunables > Front Kick: Miss Stamina
+vr_flat_blow_momentum|2|Tunables|Front Kick: Running Momentum|Advanced Settings > Debug > Tunables > Front Kick: Running Momentum
 vr_flat_blow_tired_at|2|Tunables|Front Kick: Tired Below|Advanced Settings > Debug > Tunables > Front Kick: Tired Below
 vr_flat_blow_tired_fast|2|Tunables|Front Kick: Tired Speed|Advanced Settings > Debug > Tunables > Front Kick: Tired Speed
 vr_flat_blow_tired_slow|2|Tunables|Front Kick: Exhausted Speed|Advanced Settings > Debug > Tunables > Front Kick: Exhausted Speed

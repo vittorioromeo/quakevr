@@ -2205,6 +2205,9 @@ QVR_TUNABLE(vr_flat_blow_prop_speed, "267") // Units a second: a kick or a flat 
 QVR_TUNABLE(vr_flat_blow_prop_mass, "40") // Kg behind a kick or a flat shove on a prop: a prop that much heavier takes that much less of the blow's speed (0: all of it).
 QVR_TUNABLE(vr_flat_blow_prop_least, "40") // Units a second: vr_flat_kick_hit_test's least speed for a kicked or shoved prop (a crate, a barrel).
 QVR_TUNABLE(vr_flat_blow_miss_stamina, "0.2") // A kick or a flat shove that meets nothing (no enemy, prop or wall) costs this share of its stamina.
+// kickmomentum (his words 2026-12-01, words_1201flat4 item 1: "add a cvar/tunable for the momentum transfer to ragdolls
+// when I kick/shove them, and make it 0.35x of what it is now by default"): standing still the push is unchanged.
+QVR_TUNABLE(vr_flat_blow_momentum, "0.35") // A kick or a flat shove while you run at an enemy: this share of the running carry (vr_shove_run_carry: your speed along the blow) goes into its launch, stagger and knockdown (1: as before kickmomentum; 0: none, a standing blow's push only).
 QVR_TUNABLE(vr_flat_blow_tired_at, "0.3") // Below this share of the stamina bar the kick and the flat shove play slower (Tired Speed .. Exhausted Speed).
 QVR_TUNABLE(vr_flat_blow_tired_fast, "0.8") // The kick's and the flat shove's animation speed just below Tired Below.
 QVR_TUNABLE(vr_flat_blow_tired_slow, "0.5") // The kick's and the flat shove's animation speed with no stamina left.

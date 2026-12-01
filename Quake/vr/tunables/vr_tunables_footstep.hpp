@@ -36,7 +36,7 @@ inline constexpr Tunable vr_footstep_range{"vr_footstep_range", "1000", tunableV
 inline constexpr Tunable vr_footstep_rate{"vr_footstep_rate", "14", tunableValue("14")};
 inline constexpr Tunable vr_footstep_log{"vr_footstep_log", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3021]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3022]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_footstep_player_volume = tunables[1065];
 inline constexpr Tunable& vr_footstep_player_walk_vol = tunables[1066];
 inline constexpr Tunable& vr_footstep_player_run_vol = tunables[1067];

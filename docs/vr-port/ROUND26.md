@@ -15331,6 +15331,31 @@ ArrayBound row left).
 - Tests: tidy --all clean, Release 0 warnings, flatslide_test.sh 30/0, weaponwheel_test.sh flat 21/0, smoke e1m1,
   Android build_native.
 
+## Flat kick and shove: less of your run in the throw (branch agent/kickmomentum, 2026-12-01)
+
+His words (words_1201flat4 item 1): standing still the push is fine; running at the enemy it is excessive: "add a
+cvar/tunable for the momentum transfer to ragdolls when I kick/shove them, and make it 0.35x of what it is now by default".
+
+- The one place his velocity enters a blow: VR_Bash_Hit's running carry (vr_melee_bash.cpp: his speed along the blow, over
+  VR_SHOVE_RUN_MIN, times vr_shove_run_carry 1, times the group's push over the enemy's mass). It feeds the launch
+  (VR_Push's speed), the stagger's carry (vr_kd_stagger_far's speedUp) and so the knockdown's ragdoll. While a flat blow lands
+  (flatkick::gameFlatBlow: the kick, a flat shove) that run is now times **vr_flat_blow_momentum** (tunable, 0.35; Debug >
+  Tunables > Front Kick: Running Momentum; 1 = before). The headset's shoves and bashes keep vr_shove_run_carry alone.
+  Standing still nothing is carried: unchanged.
+- Props: not on this path (pushProps takes the blow's push alone, no velocity): unchanged.
+- The game reports the blow's launch (GameReport launch, carried, run). Test hook flatkick::testRunSpeed(): the hit test's
+  running blows land as if he ran in at 320 u/s (like vr_test_shove_run for vr_knockdown_test 21/22).
+- vr_flat_kick_hit_test (vrtesthall, -flatscreenmode): the launch series is 10-29 now: the four as before (game's chance),
+  then each knocked down (vr_knockdown_chance 100, no roll) standing at the default and at momentum 1 (same launch speed,
+  nothing carried), running at 1 and at the default (run carried 0.35x, slower launch, less far). Measured (farthest, m;
+  launch u/s): dog kicked running 17.7 -> 9.8 (860 -> 608), dog shoved 11.2 -> 5.1 (703 -> 451), grunt shoved 3.7 -> 2.2
+  (768 -> 473); standing 6.5 / 2.2 / 1.9 either way. A kicked grunt's fall goes 1.8-3.1 m at any launch (472-973 u/s:
+  its travel not compared, printed); its carried share varies with an armed grunt's weapon mass (159-176 u/s).
+  Ragdoll travel between like blows varies about 10-30% (the dog shoved standing: 2.2 / 3.1 m), so standing is checked on
+  the launch speed, not the travel.
+- Open: a running kicked dog still lands ~9.8 m (the standing one 6.5); vr_flat_blow_momentum lower if that is too far.
+- Tests: vr_flat_kick_hit_test 32/0, vr_flat_kick_test 17/0, _tilt_test 12/0, _stomp_test 12/0, _spot_test 13/0.
+  Scene flatkick_launch.
 ## stomp2: the stomp raises the knee, holds, stamps down; every part and the foot's angle/target tunable (branch agent/stomp2, 2026-12-01)
 
 - **His words** (words_1201flat4 item 2): a two-phase stomp like the kick: knee raised, held "for a split second", then

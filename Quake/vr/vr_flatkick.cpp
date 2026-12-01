@@ -1261,7 +1261,13 @@ void aimTest_f()
 // 5) a wall 30 units ahead (him moved there): the foot stops at it, a melee hit there (its sound, a dent);
 // 6) the launch (kickpush3, his words 2026-12-01: "if I kick a dog it can fly for over 7-8 meters"): back where he
 //    began, a dog and a grunt each kicked and shoved at the game's knockdown chance (seeded): each one's farthest over
-//    3 s under hitLaunchMost metres (vr_flat_shove_push 0.6, the kick's times vr_flat_kick_push).
+//    3 s under hitLaunchMost metres (vr_flat_shove_push 0.6, the kick's times vr_flat_kick_push);
+// 7) the running launch (kickmomentum, his words 2026-12-01: "add a cvar/tunable for the momentum transfer to ragdolls
+//    when I kick/shove them, and make it 0.35x of what it is now by default"): the four again, each knocked down
+//    (hitDown: every blow a ragdoll launch, no roll), standing at the default vr_flat_blow_momentum and at 1 (the same
+//    launch speed, within hitStandTol, nothing carried), then running at hitRunSpeed at 1 (as before kickmomentum) and at
+//    its default (the run's carry that share of the one at 1, a slower launch; each one's farthest under the one at 1
+//    where the run at 1 threw it farther than standing: a kicked grunt's fall goes about as far at any launch).
 // `shots`: a screenshot at the crate's and the wall's kicks (his review). Each wait a condition; FAIL "timed out" at
 // hitGiveUp frames. Ends "flat_kick_hit_test: N passed, M failed".
 
@@ -1275,7 +1281,15 @@ constexpr float hitSteady       = 0.01f; // the grunts' knockdown chance: a stea
 constexpr int   hitLaunchFrames = 216;   // the launch series' farthest read over 3 s
 constexpr float hitLaunchMost = 9.f; // metres: the farthest at most (a standing dog kicked: 18 m at Shove Strength 1, 8 at 0.6)
 const char* const hitLaunchNames[4] = {"dog kicked", "dog shoved", "grunt kicked", "grunt shoved"};
-const char* const hitProps[2]       = {"vr_crate", "vr_barrel"};
+// The launch series 10-29, by hitLaunchNames each: standing at the game's chance; then knocked down: standing, standing
+// at momentum 1, running at 1, running at the default (HitLaunch).
+constexpr int   hitLaunchLast  = 29;
+constexpr float hitRunSpeed    = 320.f;  // units/s: the running blows' run at the enemy (his run's)
+constexpr float hitStandTol    = 0.005f; // standing, the launch speed at momentum 1 within this share of the default's
+constexpr float hitDown        = 100.f;  // vr_knockdown_chance for the momentum series: every blow knocks down
+constexpr float hitTravelNoise = 0.15f;  // a ragdoll's farthest varies about 10% between like blows (seen)
+const char* const hitLaunchKinds[5] = {"", " (down)", " (down, momentum 1)", " running (down, momentum 1)", " running (down)"};
+const char* const hitProps[2] = {"vr_crate", "vr_barrel"};
 
 enum class HitStage
 {
@@ -1293,7 +1307,7 @@ struct HitTest
     bool     shots{false};
     HitStage stage{HitStage::Wait};
     int series{0}; // 0 grunt rested, 1 grunt out of stamina, 2-5 props (crate kick, crate shove, barrel kick, barrel
-                   // shove), 6 miss kick, 7 miss shove, 8 low stamina, 9 the wall, 10-13 the launch (hitLaunchNames)
+                   // shove), 6 miss kick, 7 miss shove, 8 low stamina, 9 the wall, 10-25 the launch (hitLaunchLast)
     int            frames{0};
     int            total{0};
     int            ent{0};
@@ -1310,7 +1324,10 @@ struct HitTest
     float          travel[2]{0.f, 0.f};
     float          carry[2]{0.f, 0.f};
     float          propSpeed[4]{0.f, 0.f, 0.f, 0.f};
-    float          launch[4]{0.f, 0.f, 0.f, 0.f}; // the launch series' farthest, units
+    float          launch[20]{}; // the launch series' farthest, units (by series - 10)
+    float          launchSpeed[20]{}, launchCarried[20]{}, launchRun[20]{}; // ... the game's (GameReport's), u/s
+    float          run{0.f}; // the blow's run at the enemy, units/s (testRunSpeed)
+    float          momentumWas{0.35f};
     glm::vec3      home{0.f}; // where he began (the launch series start there, the wall's move undone)
     float          crateHealthWas{0.f}, surpriseWas{1.f}, chanceWas{0.6f};
     float          travelMax{0.f}; // the grunt's farthest from where it stood (before it walks back)
@@ -1319,14 +1336,14 @@ struct HitTest
 
 HitTest ht; // seat-shared: a test's own (one at a time)
 
-[[nodiscard]] bool hitKicks(int series)
-{
-    return series != 3 && series != 5 && series != 7 && series != 11 && series != 13;
-}
-
 [[nodiscard]] bool hitLaunch(int series)
 {
-    return series >= 10 && series <= 13;
+    return series >= 10 && series <= hitLaunchLast;
+}
+
+[[nodiscard]] bool hitKicks(int series)
+{
+    return hitLaunch(series) ? (series - 10) % 2 == 0 : series != 3 && series != 5 && series != 7;
 }
 
 void hitCheck(bool ok, const char* what)
@@ -1406,11 +1423,29 @@ void hitEnd()
         t.launch[3] / m2u,
         vr_flat_shove_push.value,
         vr_flat_kick_push.value);
+    for (int i = 0; i < 4; i++)
+    {
+        Con_Printf(
+            "flat_kick_hit_test: %s knocked down (farthest, m): standing %.2f (momentum 1: %.2f); running at %.0f u/s "
+            "%.2f at momentum 1, %.2f at %g (launch %.0f -> %.0f u/s)\n",
+            hitLaunchNames[i],
+            t.launch[4 + i] / m2u,
+            t.launch[8 + i] / m2u,
+            hitRunSpeed,
+            t.launch[12 + i] / m2u,
+            t.launch[16 + i] / m2u,
+            t.momentumWas,
+            t.launchSpeed[12 + i],
+            t.launchSpeed[16 + i]);
+    }
+    t.run = 0.f;
     Cbuf_AddText(
-        va("vr_crate_health %g; vr_knockdown_surprise %g; vr_knockdown_chance %g; vr_debug_stamina_hold 0; vr_stamina_set 1\n",
+        va("vr_crate_health %g; vr_knockdown_surprise %g; vr_knockdown_chance %g; vr_debug_stamina_hold 0; vr_stamina_set 1; "
+           "tune vr_flat_blow_momentum %g\n",
            t.crateHealthWas,
            t.surpriseWas,
-           t.chanceWas));
+           t.chanceWas,
+           t.momentumWas));
     t.tally.verdict("flat_kick_hit_test");
     t.on = false;
 }
@@ -1540,26 +1575,75 @@ void hitChecks(HitTest& t)
                      "the kick on the wall is a melee hit (its sound, a dent)");
             return;
         }
-        case 10:
-        case 11:
-        case 12:
-        case 13:
+        default:
         {
-            const int   i   = t.series - 10;
-            const float m2u = units::metresToUnits();
-            t.launch[i]     = t.travelMax;
-            Con_Printf("flat_kick_hit_test: launch: %s: farthest %.1f units (%.2f m), its roll's chance %.2f, downs so far %d\n",
-                       hitLaunchNames[i],
-                       t.travelMax,
-                       t.travelMax / m2u,
-                       r.chance,
-                       r.downs);
-            hitCheck(t.travelMax > 1.f && t.travelMax < hitLaunchMost * m2u,
-                     va("the %s goes somewhere but under %.0f m", hitLaunchNames[i], hitLaunchMost));
+            if (!hitLaunch(t.series))
+            {
+                return;
+            }
+            const int   j      = t.series - 10;
+            const int   i      = j % 4;
+            const int   kind   = j / 4; // hitLaunchKinds
+            const float m2u    = units::metresToUnits();
+            t.launch[j]        = t.travelMax;
+            t.launchSpeed[j]   = r.launch;
+            t.launchCarried[j] = r.carried;
+            t.launchRun[j]     = r.run;
+            Con_Printf(
+                "flat_kick_hit_test: launch: %s%s: farthest %.1f units (%.2f m), launch %.0f u/s (carried %.0f), its roll's "
+                "chance %.2f, downs so far %d (run %.0f u/s, vr_flat_blow_momentum %g)\n",
+                hitLaunchNames[i],
+                hitLaunchKinds[kind],
+                t.travelMax,
+                t.travelMax / m2u,
+                r.launch,
+                r.carried,
+                r.chance,
+                r.downs,
+                t.run,
+                vr_flat_blow_momentum.value);
+            if (kind == 0)
+            {
+                hitCheck(t.travelMax > 1.f && t.travelMax < hitLaunchMost * m2u,
+                         va("the %s goes somewhere but under %.0f m", hitLaunchNames[i], hitLaunchMost));
+            }
+            else if (kind == 2)
+            {
+                // (Standing, nothing carried: the same launch at either momentum.)
+                const float was = t.launchSpeed[4 + i];
+                hitCheck(was > 1.f && t.launchCarried[4 + i] == 0.f && r.carried == 0.f &&
+                             za::abs(r.launch - was) <= hitStandTol * was,
+                         va("standing, the %s's launch is the same at vr_flat_blow_momentum 1 as at its default",
+                            hitLaunchNames[i]));
+            }
+            else if (kind == 4)
+            {
+                // (The run carried: vr_flat_blow_momentum of the one at 1. Its launch's share goes by the enemy's mass
+                // too, which an armed grunt's weapon changes: carried 159-176 u/s seen at 0.35.)
+                const float full = t.launchRun[12 + i];
+                const float want = full * za::max(0.f, t.momentumWas);
+                hitCheck(full > 1.f && za::abs(r.run - want) <= 0.01f * full + 0.5f && r.launch < t.launchSpeed[12 + i],
+                         va("running, the %s's launch carries vr_flat_blow_momentum of the run's carry at 1 (a slower launch)",
+                            hitLaunchNames[i]));
+                // (The travel: less far where the run at 1 threw it farther than standing. Where it did not (a kicked
+                // grunt's fall: 1.8-3.1 m at any launch, seen) only printed.)
+                const float atOne = t.launch[12 + i];
+                if (atOne > (1.f + hitTravelNoise) * t.launch[4 + i])
+                {
+                    hitCheck(t.travelMax > 1.f && t.travelMax < atOne,
+                             va("running, the %s goes less far at the default vr_flat_blow_momentum than at 1",
+                                hitLaunchNames[i]));
+                }
+                else
+                {
+                    Con_Printf(
+                        "flat_kick_hit_test: running, the %s went no farther than standing at momentum 1: its "
+                        "travel not compared\n",
+                        hitLaunchNames[i]);
+                }
+            }
             return;
         }
-        default:
-            return;
     }
 }
 
@@ -1573,7 +1657,7 @@ void hitChecks(HitTest& t)
     const auto next  = [&t]
     {
         t.series++;
-        t.stage  = t.series > 13 ? HitStage::Done : HitStage::Spawn;
+        t.stage  = t.series > hitLaunchLast ? HitStage::Done : HitStage::Spawn;
         t.frames = 0;
     };
     switch (t.stage)
@@ -1608,6 +1692,15 @@ void hitChecks(HitTest& t)
                     SV_LinkEdict(p, false);
                     Cbuf_AddText(va("vr_knockdown_chance %g\n", t.chanceWas));
                 }
+                if (hitLaunch(t.series))
+                {
+                    // (kickmomentum: past the first four each knocked down, at hitLaunchKinds' momentum and run.)
+                    const int kind = (t.series - 10) / 4;
+                    t.run          = kind >= 3 ? hitRunSpeed : 0.f;
+                    Cbuf_AddText(va("tune vr_flat_blow_momentum %g; vr_knockdown_chance %g\n",
+                                    kind == 2 || kind == 3 ? 1.f : t.momentumWas,
+                                    kind == 0 ? t.chanceWas : hitDown));
+                }
                 return false;
             }
             if (grunt)
@@ -1619,9 +1712,9 @@ void hitChecks(HitTest& t)
                 else if (!t.spawned && t.frames > 2 && findGrunt(p) == 0)
                 {
                     t.spawned = true;
-                    // (7: the firing range's dog; the launch series 10/11.)
+                    // (7: the firing range's dog; the launch series' first two of each four.)
                     Cbuf_AddText(va("vr_test_spawn %d; vr_test_spawn_dist 44; impulse 241\n",
-                                    t.series == 10 || t.series == 11 ? 7 : 0));
+                                    hitLaunch(t.series) && (t.series - 10) % 4 < 2 ? 7 : 0));
                 }
                 else if (t.spawned && (t.ent = findGrunt(p)) > 0)
                 {
@@ -1711,12 +1804,15 @@ void hitChecks(HitTest& t)
                 {
                     srvrandom::seedNow(rollSeed);
                 }
-                t.countWas   = hitKicks(t.series) ? report.kicks : report.shoves;
-                t.missedWas  = report.missed;
-                t.decalsWas  = decals::laidCount();
-                t.blowFrames = 0;
-                t.stage      = HitStage::Blow;
-                t.frames     = 0;
+                t.countWas     = hitKicks(t.series) ? report.kicks : report.shoves;
+                report.launch  = 0.f; // (the blow's own, not a stale one: kickmomentum)
+                report.carried = 0.f;
+                report.run     = 0.f;
+                t.missedWas    = report.missed;
+                t.decalsWas    = decals::laidCount();
+                t.blowFrames   = 0;
+                t.stage        = HitStage::Blow;
+                t.frames       = 0;
             }
             break;
         }
@@ -1809,7 +1905,7 @@ void hitTestFrame()
     {
         return;
     }
-    if (++t.total > hitGiveUp * 20)
+    if (++t.total > hitGiveUp * 40) // (30 series; the launch's 20 about 300 frames each)
     {
         hitCheck(false, "timed out (the whole test)");
         hitEnd();
@@ -1829,6 +1925,7 @@ void hitTest_f()
     ht.crateHealthWas = vr_crate_health.value;
     ht.surpriseWas    = vr_knockdown_surprise.value;
     ht.chanceWas      = vr_knockdown_chance.value;
+    ht.momentumWas    = vr_flat_blow_momentum.value;
     Con_Printf("flat_kick_hit_test: started\n");
 }
 
@@ -2586,6 +2683,11 @@ bool gameFlatBlow()
 void setGameFlatBlow(bool on)
 {
     flatBlow = on;
+}
+
+float testRunSpeed()
+{
+    return ht.on ? ht.run : 0.f;
 }
 
 FootBlow& gameFoot()
