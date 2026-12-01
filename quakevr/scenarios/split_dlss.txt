@@ -1,0 +1,11 @@
+# split_dlss: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen splitscreen with
+# Upscaling DLSS (Quality): each player's tile upscaled by its own DLSS feature and history (splitdlss; TEMPORAL.md 9a.9;
+# Misc/quakevr/split_upscale_test.sh). A local coop game of 4 slots on e1m1 a second controller drops into.
+title Flat-screen splitscreen: DLSS in each player's tile
+map e1m1
+mp coop
+god
+notarget
+cvar vr_flat_upscale 4
+cvar vr_flat_dlss_mode 1
+hint Play with -flatscreenmode. Press A (or Start) on a second controller (and more): each player's tile is upscaled by DLSS on its own, sharp and steady, with no smearing or ghosts from another tile when either player turns. Then set Upscaling to FSR with Render Scale 75% and TAA on: each tile looks the same way.
