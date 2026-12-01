@@ -14,6 +14,10 @@ Flat-screen: In third person (F10 or vr_flat_tp 1), die without being gibbed (co
 Flat-screen: In third person, set Camera Pitch / Yaw / Roll (Locomotion > Third-Person Camera > Camera Angle), e.g. Height Above Eyes 128, Distance Behind 150, Camera Pitch 40 for a bird's eye view: you still aim where you look, the crosshair moves to that spot on the screen and the shots land on it; aiming down the sights goes back to the first-person view and the crosshair to the centre. {tags:flatscreen,weapons} {test:flat_tp_camera}
 Flat-screen: With a fresh config (no saved binds), F10 toggles the third-person camera instead of quitting; a config that already had F10 bound keeps its own bind. {tags:flatscreen} {test:hub_start}
 Flat-screen or VR: set Skin Tone to its darkest (Options > Player Appearance; the mirror beside the panel shows you): your neck and face darken with your arms, while the helmet's metal keeps its own colour with no dark speckles on it. {tags:vr,flatscreen} {test:skintone_neck}
+Flat-screen: run about with your head torch lit: its beam barely bobs against the view now (2% of the old bob; Tunables > Flatscreen: Torch Beam Bob). {tags:flatscreen} {test:flat_torch_run}
+Flat-screen: take the wall torch and run and strafe with it: the flame stays on the torch's head through the bob and the turn, no lag behind it. {tags:flatscreen} {test:flat_torch_run}
+Flat-screen: fire the shotgun empty, R, and right-click mid-reload: it goes straight to the sights, the reload stops and the left hand never punches. {tags:flatscreen,weapons} {test:flat_proc_reload}
+Flat-screen: mid-reload press swap (3), throw (B), the holster key (5), force grab or attach: the reload stops (the shells go back in the pouch) and the key does its job, none dropped; jump, crouch, run and E don't stop it. {tags:flatscreen,weapons} {test:flat_proc_reload}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
