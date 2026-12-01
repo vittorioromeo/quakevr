@@ -45,6 +45,15 @@ constexpr int DW_ConstructCheckAttack = 24503;
 constexpr int DW_DamageScale = 24504;
 constexpr int DW_MonsterRow = 24505;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm dw_missile {76144}; // "dw_missile"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_e2_h_brute_mdl {76148}; // "progs/e2/h_brute.mdl"
+constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -205,7 +214,7 @@ void DW_UseNamed (Str t)
 	float keepDelay;
 	int keep, kill, ternary;
 	// if(t == "") { return; }
-	if (QCPP_SEQ(t, QSTR(53425, "")))
+	if (QCPP_SEQ(t, qstr::empty))
 	{
 		return;
 	}
@@ -222,7 +231,7 @@ void DW_UseNamed (Str t)
 	// self.delay = 0;
 	self.set (&qfields::delay, 0.0f);
 	// activator = self.enemy.classname == "player" ? self.enemy : activator;
-	if (QCPP_SEQ(E(self->enemy)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(self->enemy)->classname, qstr::player))
 	{
 		ternary = self->enemy.ofs ();
 	}
@@ -310,7 +319,7 @@ void DW_MissileTouch ()
 		qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->cnt, G->other);
 	}
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
 	// DW_Boom(self.origin);
 	qc::DW_Boom(E(G->self)->origin);
 	// remove(self);
@@ -343,7 +352,7 @@ Ent DW_Missile (Ent self, glm::vec3 org, glm::vec3 vel, Str mdl, float direct, f
 	// m.enemy = self.enemy;
 	Ent (m).set (&qfields::enemy, self->enemy);
 	// m.classname = "dw_missile";
-	Ent (m).set (&qfields::classname, QSTRS(76144, "dw_missile"));
+	Ent (m).set (&qfields::classname, qstr::dw_missile);
 	// m.movetype = MOVETYPE_FLYMISSILE;
 	Ent (m).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// m.solid = SOLID_BBOX;
@@ -593,7 +602,7 @@ void DW_MonsterRow ()
 		F(54562) = 221.0f;
 		QCALL(qc::VR_AD_MonKd, 34.0f, 5.0f, 61.0f, 10.0f, G->cvarh_vr_corpse_health_shambler, G->cvarh_vr_knockdown_chance_shambler, 211.0f, 199.0f);
 		// self.ad_headmdl = "progs/e2/h_brute.mdl";
-		self.set (&qfields::ad_headmdl, QSTRS(76148, "progs/e2/h_brute.mdl"));
+		self.set (&qfields::ad_headmdl, qstr::progs_e2_h_brute_mdl);
 		// };
 		return;
 	}

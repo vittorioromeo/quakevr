@@ -69,6 +69,34 @@ constexpr int cu_trigger_monsterjump_init = 22447;
 constexpr int cu_trigger_monsterjump = 22448;
 constexpr int cu_trigger_monsterjump_box = 22449;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ambience_windfly_wav {56865}; // "ambience/windfly.wav"
+constexpr game::StrImm ammo {53584}; // "ammo"
+constexpr game::StrImm armor {75732}; // "armor"
+constexpr game::StrImm found_a_secret_area_nl {75942}; // " found a secret area\n"
+constexpr game::StrImm gib {54301}; // "gib"
+constexpr game::StrImm grenade {53559}; // "grenade"
+constexpr game::StrImm head {57789}; // "head"
+constexpr game::StrImm health {58767}; // "health"
+constexpr game::StrImm init_trigger_allclients_and_health_don {75940}; // "init_trigger: allclients and health don't make sense toge..."
+constexpr game::StrImm init_trigger_allclients_and_notouch_don {75941}; // "init_trigger: allclients and notouch don't make sense tog..."
+constexpr game::StrImm init_trigger_health_and_notouch_don {75939}; // "init_trigger: health and notouch don't make sense together\n"
+constexpr game::StrImm misc_secret_wav {56845}; // "misc/secret.wav"
+constexpr game::StrImm misc_talk_wav {54050}; // "misc/talk.wav"
+constexpr game::StrImm misc_trigger1_wav {56846}; // "misc/trigger1.wav"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm registered {51097}; // "registered"
+constexpr game::StrImm skill {51107}; // "skill"
+constexpr game::StrImm target_secret_targeted_by_something_the {75944}; // "........ target_secret targeted by something the player m..."
+constexpr game::StrImm trigger_hurt {62268}; // "trigger_hurt"
+constexpr game::StrImm trigger_is_locked_not_firing_nl {75938}; // "  trigger is locked: not firing\n"
+constexpr game::StrImm trigger_monsterjump {75945}; // "trigger_monsterjump"
+constexpr game::StrImm trigger_secret {55125}; // "trigger_secret"
+constexpr game::StrImm you_found_a_secret_area {75943}; // "You found a .... secret area!"
+constexpr game::StrImm you_found_a_secret_area_2 {56848}; // "You found a secret area!"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -108,7 +136,7 @@ float cu_CheckValidTouch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CheckValidTouch);
 	// if (other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -246,17 +274,17 @@ void cu_InitTriggerSounds (Ent self)
 		{
 		case 1:
 			// self.noise = "misc/secret.wav";
-			self.set (&qfields::noise, QSTRS(56845, "misc/secret.wav"));
+			self.set (&qfields::noise, qstr::misc_secret_wav);
 			// else if (self.sounds == 2)
 			break;
 		case 2:
 			// self.noise = "misc/talk.wav";
-			self.set (&qfields::noise, QSTRS(54050, "misc/talk.wav"));
+			self.set (&qfields::noise, qstr::misc_talk_wav);
 			// else if (self.sounds == 3)
 			break;
 		case 3:
 			// self.noise = "misc/trigger1.wav";
-			self.set (&qfields::noise, QSTRS(56846, "misc/trigger1.wav"));
+			self.set (&qfields::noise, qstr::misc_trigger1_wav);
 			break;
 		}
 		// if (self.noise)
@@ -314,7 +342,7 @@ float cu_multi_trigger ()
 	// cu_activator = self.enemy;
 	G->cu_activator = self->enemy;
 	// if (self.classname == "trigger_secret")
-	if (QCPP_SEQ(self->classname, QSTR(55125, "trigger_secret")))
+	if (QCPP_SEQ(self->classname, qstr::trigger_secret))
 	{
 		// cu_SUB_UseTargetsSilent();
 		qc::cu_SUB_UseTargetsSilent();
@@ -375,7 +403,7 @@ float cu_multi_trigger_coop ()
 	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// dprint("  trigger is locked: not firing\n");
-		bi::dprint (QSTRS(75938, "  trigger is locked: not firing\n"));
+		bi::dprint (qstr::trigger_is_locked_not_firing_nl);
 		// return cu_FALSE;
 		return 0.0f;
 	}
@@ -530,13 +558,13 @@ void cu_init_trigger_multiple (Ent self)
 		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			// objerror ("init_trigger: health and notouch don't make sense together\n");
-			bi::objerror (QSTRS(75939, "init_trigger: health and notouch don't make sense together\n"));
+			bi::objerror (qstr::init_trigger_health_and_notouch_don);
 		}
 		// if (self.spawnflags & cu_SPAWNFLAG_ALL_CLIENTS)
 		if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 		{
 			// objerror ("init_trigger: allclients and health don't make sense together\n");
-			bi::objerror (QSTRS(75940, "init_trigger: allclients and health don't make sense togethe..."));
+			bi::objerror (qstr::init_trigger_allclients_and_health_don);
 		}
 		// self.max_health = self.health;
 		self.set (&qfields::max_health, self->health);
@@ -560,7 +588,7 @@ void cu_init_trigger_multiple (Ent self)
 		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			// objerror ("init_trigger: allclients and notouch don't make sense together\n");
-			bi::objerror (QSTRS(75941, "init_trigger: allclients and notouch don't make sense togeth..."));
+			bi::objerror (qstr::init_trigger_allclients_and_notouch_don);
 		}
 		// self.cu_th_checkattack = cu_multi_trigger_coop;
 		self.set (&qfields::cu_th_checkattack, G->cu_multi_trigger_coop);
@@ -753,7 +781,7 @@ void cu_secret_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secret_use);
 	// if (cu_activator.classname != "player")
-	if (QI(QCPP_SNE(E(G->cu_activator)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(G->cu_activator)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -783,7 +811,7 @@ void cu_secret_use (Ent self)
 	// cu_SUB_PrintMessage();
 	qc::cu_SUB_PrintMessage(self);
 	// cu_sprint2_to_others(cu_activator.netname, " found a secret area\n", cu_activator);
-	qc::cu_sprint2_to_others(Str (QI(E(G->cu_activator)->netname.bits ())), QSTRS(75942, " found a secret area\n"), G->cu_activator);
+	qc::cu_sprint2_to_others(Str (QI(E(G->cu_activator)->netname.bits ())), qstr::found_a_secret_area_nl, G->cu_activator);
 	// self.touch = cu_SUB_Null;
 	self.set (&qfields::touch, G->cu_SUB_Null);
 	// cu_SUB_RemoveSoon();
@@ -807,7 +835,7 @@ void cu_trigger_secret_setup (Ent self)
 	// self.wait = -1;
 	self.set (&qfields::wait, -1.0f);
 	// self.classname = "trigger_secret";
-	self.set (&qfields::classname, QSTRS(55125, "trigger_secret"));
+	self.set (&qfields::classname, qstr::trigger_secret);
 	// if (self.message == cu_string_null)
 	if (QCPP_SEQ(self->message, G->cu_string_null))
 	{
@@ -815,13 +843,13 @@ void cu_trigger_secret_setup (Ent self)
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// self.message = "You found a \bvery\b secret area!";
-			self.set (&qfields::message, QSTRS(75943, "You found a .... secret area!"));
+			self.set (&qfields::message, qstr::you_found_a_secret_area);
 			// else
 			// self.message = "You found a secret area!";
 		}
 		else
 		{
-			self.set (&qfields::message, QSTRS(56848, "You found a secret area!"));
+			self.set (&qfields::message, qstr::you_found_a_secret_area_2);
 			// if (!self.sounds)
 		}
 	}
@@ -849,15 +877,15 @@ void cu_target_secret_check (Ent self)
 	if (cu_w)
 	{
 		// if (cu_w.cu_type == "ammo" || cu_w.cu_type == "armor" || ( cu_w.cu_type == "health" && !(cu_w.spawnflags & 2)) )
-		t0 = QI(QCPP_SEQ(E(cu_w)->cu_type, QSTR(53584, "ammo")));
+		t0 = QI(QCPP_SEQ(E(cu_w)->cu_type, qstr::ammo));
 		if (!t0)
 		{
-			t1 = QI(QCPP_SEQ(E(cu_w)->cu_type, QSTR(75732, "armor")));
+			t1 = QI(QCPP_SEQ(E(cu_w)->cu_type, qstr::armor));
 		}
 		t0 = QI(QF(t0) || QF(t1));
 		if (!t0)
 		{
-			t1 = QI(QCPP_SEQ(E(cu_w)->cu_type, QSTR(58767, "health")));
+			t1 = QI(QCPP_SEQ(E(cu_w)->cu_type, qstr::health));
 			if (t1)
 			{
 				t2 = !(float)((int)E(cu_w)->spawnflags & (int)2.0f);
@@ -867,7 +895,7 @@ void cu_target_secret_check (Ent self)
 		if (QF(t0) || QF(t1))
 		{
 			// dprint("\bwarning:\b target_secret targeted by something the player might not be able to grab\n");
-			bi::dprint (QSTRS(75944, "........ target_secret targeted by something the player migh..."));
+			bi::dprint (qstr::target_secret_targeted_by_something_the);
 		}
 		// }
 	}
@@ -1019,7 +1047,7 @@ void cu_skill_set (Str cu_sk)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_skill_set);
 	// cvar_set ("skill", cu_sk);
-	bi::cvar_set (QSTRS(51107, "skill"), cu_sk);
+	bi::cvar_set (qstr::skill, cu_sk);
 	// cu_skill_str = cu_sk;
 	G->cu_skill_str = cu_sk;
 	// }
@@ -1133,7 +1161,7 @@ void cu_trigger_onlyregistered_touch ()
 	// self.cu_attack_finished = time + 2;
 	self.set (&qfields::cu_attack_finished, G->time + 2.0f);
 	// if (cvar("registered"))
-	t0 = bi::cvar (QSTRS(51097, "registered")) != 0.0f;
+	t0 = bi::cvar (qstr::registered) != 0.0f;
 	if (QI(t0))
 	{
 		// self.message = cu_string_null;
@@ -1153,7 +1181,7 @@ void cu_trigger_onlyregistered_touch ()
 		// centerprint (other, self.message);
 		qc::centerprint(G->other, self->message);
 		// sound (other, cu_CHAN_BODY, "misc/talk.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_talk_wav, 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -1167,7 +1195,7 @@ void cu_trigger_onlyregistered (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_onlyregistered);
 	// cu_precache_sound_safe ("misc/talk.wav");
-	qc::cu_precache_sound_safe(QSTRS(54050, "misc/talk.wav"));
+	qc::cu_precache_sound_safe(qstr::misc_talk_wav);
 	// cu_InitTrigger ();
 	qc::cu_InitTrigger(self);
 	// self.touch = cu_trigger_onlyregistered_touch;
@@ -1216,7 +1244,7 @@ void cu_hurt_touch ()
 		QCPP_DONE(); return;
 	}
 	// if (other.classname == "player")
-	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(G->other)->classname, qstr::player))
 	{
 		// if (other.movetype == cu_MOVETYPE_NOCLIP)
 		if (E(G->other)->movetype == G->FL_CLIENT_)
@@ -1371,7 +1399,7 @@ void cu_trigger_hurt_box (Ent self)
 	// self.delay = cu_zeroconvertdefault(self.delay,1);
 	self.set (&qfields::delay, qc::cu_zeroconvertdefault(self->delay, 1.0f));
 	// self.classname = "trigger_hurt";
-	self.set (&qfields::classname, QSTRS(62268, "trigger_hurt"));
+	self.set (&qfields::classname, qstr::trigger_hurt);
 	// }
 }
 
@@ -1399,18 +1427,18 @@ void cu_trigger_push_touch (Ent self)
 	t0 = E(G->other)->health > 0.0f;
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(G->other)->cu_type, QSTR(53559, "grenade")));
+		t1 = QI(QCPP_SEQ(E(G->other)->cu_type, qstr::grenade));
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
 	{
 		// other.cu_type == "gib" || other.cu_type == "head")) // suck up gibs too, why not
-		t1 = QI(QCPP_SEQ(E(G->other)->cu_type, QSTR(54301, "gib")));
+		t1 = QI(QCPP_SEQ(E(G->other)->cu_type, qstr::gib));
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(G->other)->cu_type, QSTR(57789, "head")));
+		t1 = QI(QCPP_SEQ(E(G->other)->cu_type, qstr::head));
 	}
 	if (!(t0 || QF(t1)))
 	{
@@ -1463,7 +1491,7 @@ void cu_trigger_push_touch (Ent self)
 		G->other.set (&qfields::velocity, v0);
 		// if (other.classname == "player")
 	}
-	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(G->other)->classname, qstr::player))
 	{
 		// if (other.cu_nextmovesound < time)
 		if (E(G->other)->cu_nextmovesound < G->time)
@@ -1555,7 +1583,7 @@ void cu_trigger_push (Ent self)
 	if (QCPP_SEQ(self->noise, G->cu_string_null))
 	{
 		// self.noise = "ambience/windfly.wav";
-		self.set (&qfields::noise, QSTRS(56865, "ambience/windfly.wav"));
+		self.set (&qfields::noise, qstr::ambience_windfly_wav);
 	}
 	// cu_precache_sound_safe (self.noise);
 	qc::cu_precache_sound_safe(self->noise);
@@ -1881,7 +1909,7 @@ void cu_trigger_monsterjump_box (Ent self)
 	// cu_InitTriggerBounds();
 	qc::cu_InitTriggerBounds(self);
 	// self.classname = "trigger_monsterjump";
-	self.set (&qfields::classname, QSTRS(75945, "trigger_monsterjump"));
+	self.set (&qfields::classname, qstr::trigger_monsterjump);
 	// }
 }
 } // namespace qc

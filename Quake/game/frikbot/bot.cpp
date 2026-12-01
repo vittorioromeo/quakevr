@@ -66,6 +66,35 @@ constexpr int WaypointWatch = 9491;
 constexpr int BotFrame = 9492;
 constexpr int BotImpulses = 9493;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm botcam {63997}; // "botcam"
+constexpr game::StrImm dm1 {63991}; // "dm1"
+constexpr game::StrImm dm2 {63992}; // "dm2"
+constexpr game::StrImm dm3 {63993}; // "dm3"
+constexpr game::StrImm dm4 {63994}; // "dm4"
+constexpr game::StrImm dm5 {63995}; // "dm5"
+constexpr game::StrImm dm6 {63996}; // "dm6"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm exec_maps {64004}; // "exec maps/"
+constexpr game::StrImm items_inv3_wav {54013}; // "items/inv3.wav"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm no_one_left_to_track_nl {63998}; // "No one left to track!\n"
+constexpr game::StrImm now_tracking {63999}; // "Now tracking "
+constexpr game::StrImm phys_obj {64000}; // "phys_obj"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_s_bubble_spr {56742}; // "progs/s_bubble.spr"
+constexpr game::StrImm progs_s_light_spr {56718}; // "progs/s_light.spr"
+constexpr game::StrImm saved1 {51099}; // "saved1"
+constexpr game::StrImm saved4 {51102}; // "saved4"
+constexpr game::StrImm scratch1 {51103}; // "scratch1"
+constexpr game::StrImm scratch2 {51104}; // "scratch2"
+constexpr game::StrImm scratch3 {51105}; // "scratch3"
+constexpr game::StrImm unable_to_connect_a_bot_server {64001}; // "Unable to connect a bot, server is full.\n"
+constexpr game::StrImm way_nl {64005}; // ".way\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -82,7 +111,7 @@ void bot_map_load ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_map_load);
 	// if(mapname == "dm1")
-	if (QCPP_SEQ(G->mapname, QSTR(63991, "dm1")))
+	if (QCPP_SEQ(G->mapname, qstr::dm1))
 	{
 		// map_dm1();
 		qc::map_dm1();
@@ -90,7 +119,7 @@ void bot_map_load ()
 		return;
 	}
 	// else if(mapname == "dm2")
-	if (QCPP_SEQ(G->mapname, QSTR(63992, "dm2")))
+	if (QCPP_SEQ(G->mapname, qstr::dm2))
 	{
 		// map_dm2();
 		qc::map_dm2();
@@ -98,7 +127,7 @@ void bot_map_load ()
 		return;
 	}
 	// else if(mapname == "dm3")
-	if (QCPP_SEQ(G->mapname, QSTR(63993, "dm3")))
+	if (QCPP_SEQ(G->mapname, qstr::dm3))
 	{
 		// map_dm3();
 		qc::map_dm3();
@@ -106,7 +135,7 @@ void bot_map_load ()
 		return;
 	}
 	// else if(mapname == "dm4")
-	if (QCPP_SEQ(G->mapname, QSTR(63994, "dm4")))
+	if (QCPP_SEQ(G->mapname, qstr::dm4))
 	{
 		// map_dm4();
 		qc::map_dm4();
@@ -114,7 +143,7 @@ void bot_map_load ()
 		return;
 	}
 	// else if(mapname == "dm5")
-	if (QCPP_SEQ(G->mapname, QSTR(63995, "dm5")))
+	if (QCPP_SEQ(G->mapname, qstr::dm5))
 	{
 		// map_dm5();
 		qc::map_dm5();
@@ -122,7 +151,7 @@ void bot_map_load ()
 		return;
 	}
 	// else if(mapname == "dm6")
-	if (QCPP_SEQ(G->mapname, QSTR(63996, "dm6")))
+	if (QCPP_SEQ(G->mapname, qstr::dm6))
 	{
 		// map_dm6();
 		qc::map_dm6();
@@ -149,7 +178,7 @@ void stuffcmd (Ent client, Str s)
 		frame.loop ();
 		if (!G->b_temp1) break;
 		// if(b_temp1.classname == "botcam")
-		if (QCPP_SEQ(E(G->b_temp1)->classname, QSTR(63997, "botcam")))
+		if (QCPP_SEQ(E(G->b_temp1)->classname, qstr::botcam))
 		{
 			// if((b_temp1.enemy == client) && b_temp1.ishuman)
 			if ((E(G->b_temp1)->enemy == client) && E(G->b_temp1)->ishuman)
@@ -221,7 +250,7 @@ void sprint (Ent client, Str s)
 		frame.loop ();
 		if (!G->b_temp1) break;
 		// if(b_temp1.classname == "botcam")
-		if (QCPP_SEQ(E(G->b_temp1)->classname, QSTR(63997, "botcam")))
+		if (QCPP_SEQ(E(G->b_temp1)->classname, qstr::botcam))
 		{
 			// if((b_temp1.enemy == client) && b_temp1.ishuman)
 			if ((E(G->b_temp1)->enemy == client) && E(G->b_temp1)->ishuman)
@@ -256,7 +285,7 @@ void centerprint (Ent client, Str s)
 		frame.loop ();
 		if (!G->b_temp1) break;
 		// if(b_temp1.classname == "botcam")
-		if (QCPP_SEQ(E(G->b_temp1)->classname, QSTR(63997, "botcam")))
+		if (QCPP_SEQ(E(G->b_temp1)->classname, qstr::botcam))
 		{
 			// if((b_temp1.enemy == client) && b_temp1.ishuman)
 			if ((E(G->b_temp1)->enemy == client) && E(G->b_temp1)->ishuman)
@@ -289,13 +318,13 @@ void bot_heard (Ent e, Str samp)
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_heard);
 	// if(samp == "items/inv3.wav")
-	if (QCPP_SEQ(samp, QSTR(54013, "items/inv3.wav")))
+	if (QCPP_SEQ(samp, qstr::items_inv3_wav))
 	{
 		// return;
 		return;
 	}
 	// else if(e.classname == "player")
-	if (QCPP_SEQ(E(e)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(e)->classname, qstr::player))
 	{
 		// e.b_sound = time + 1;
 		e.set (&qfields::b_sound, G->time + 1.0f);
@@ -303,7 +332,7 @@ void bot_heard (Ent e, Str samp)
 		return;
 	}
 	// else if(other.classname == "player")
-	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(G->other)->classname, qstr::player))
 	{
 		// other.b_sound = time + 1;
 		G->other.set (&qfields::b_sound, G->time + 1.0f);
@@ -470,7 +499,7 @@ float botcam (Ent self)
 	const FnFrame frame (fnum::botcam);
 	glm::vec3 v0;
 	// if(self.classname != "botcam")
-	if (QI(QCPP_SNE(self->classname, QSTR(63997, "botcam"))))
+	if (QI(QCPP_SNE(self->classname, qstr::botcam)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -541,7 +570,7 @@ void botcam_u ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::botcam_u);
 	// if(self.classname != "botcam")
-	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(63997, "botcam"))))
+	if (QI(QCPP_SNE(E(G->self)->classname, qstr::botcam)))
 	{
 		// self.enemy = player_head;
 		game::self ().set (&qfields::enemy, G->player_head);
@@ -553,7 +582,7 @@ s428134:
 	frame.loop ();
 	game::self ().set (&qfields::enemy, E(E(G->self)->enemy)->_next);
 	// while (self.enemy.classname == "botcam");
-	if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(63997, "botcam"))) goto s428134;
+	if (QCPP_SEQ(E(E(G->self)->enemy)->classname, qstr::botcam)) goto s428134;
 	// if(self.enemy == self)
 s428142:
 	if (E(G->self)->enemy == G->self)
@@ -563,10 +592,10 @@ s428145:
 		frame.loop ();
 		game::self ().set (&qfields::enemy, E(E(G->self)->enemy)->_next);
 		// while (self.enemy.classname == "botcam");
-		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(63997, "botcam"))) goto s428145;
+		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, qstr::botcam)) goto s428145;
 	}
 	// self.classname = "botcam";
-	game::self ().set (&qfields::classname, QSTRS(63997, "botcam"));
+	game::self ().set (&qfields::classname, qstr::botcam);
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
@@ -577,7 +606,7 @@ s428145:
 	if (!E(G->self)->enemy)
 	{
 		// sprint(self, "No one left to track!\n");
-		qc::sprint(G->self, QSTRS(63998, "No one left to track!\n"));
+		qc::sprint(G->self, qstr::no_one_left_to_track_nl);
 		// msg_entity = self;
 		G->msg_entity = G->self;
 		// WriteByte(MSG_ONE,5);
@@ -598,11 +627,11 @@ s428145:
 		Ent (E(G->self)->enemy).set (&qfields::dmg_save, 0.0f);
 	}
 	// sprint(self, "Now tracking ");
-	qc::sprint(G->self, QSTRS(63999, "Now tracking "));
+	qc::sprint(G->self, qstr::now_tracking);
 	// sprint(self, self.enemy.netname);
 	qc::sprint(G->self, Str (QI(E(E(G->self)->enemy)->netname.bits ())));
 	// sprint(self, "\n");
-	qc::sprint(G->self, QSTRS(53510, "\n"));
+	qc::sprint(G->self, qstr::nl);
 	// };
 }
 
@@ -766,7 +795,7 @@ float BotPreFrame (Ent self)
 			qc::ClientFixRankings(self);
 		}
 		// if(self.classname == "botcam")
-		if (QCPP_SEQ(self->classname, QSTR(63997, "botcam")))
+		if (QCPP_SEQ(self->classname, qstr::botcam))
 		{
 			// return TRUE;
 			return G->TRUE_;
@@ -995,7 +1024,7 @@ void BotInit ()
 		// ent.phys_obj = phys_head;
 		Ent (ent).set (&qfields::phys_obj, G->phys_head);
 		// phys_head.classname = "phys_obj";
-		G->phys_head.set (&qfields::classname, QSTRS(64000, "phys_obj"));
+		G->phys_head.set (&qfields::classname, qstr::phys_obj);
 		// phys_head.owner = ent;
 		G->phys_head.set (&qfields::owner, Ent (ent));
 		// numents = numents + 1;
@@ -1005,9 +1034,9 @@ void BotInit ()
 	}
 	// }
 	// precache_model("progs/s_light.spr");
-	bi::precache_model (QSTRS(56718, "progs/s_light.spr"));
+	bi::precache_model (qstr::progs_s_light_spr);
 	// precache_model("progs/s_bubble.spr");
-	bi::precache_model (QSTRS(56742, "progs/s_bubble.spr"));
+	bi::precache_model (qstr::progs_s_bubble_spr);
 	// };
 }
 
@@ -1305,7 +1334,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	if (f == -1.0f)
 	{
 		// bprint("Unable to connect a bot, server is full.\n");
-		bi::bprint (QSTRS(64001, "Unable to connect a bot, server is full.\n"));
+		bi::bprint (qstr::unable_to_connect_a_bot_server);
 		// return;
 		return;
 	}
@@ -1410,15 +1439,15 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	}
 	h = bi::ftos (G->current_bots).id ();
 	// cvar_set("scratch1", h);
-	bi::cvar_set (QSTRS(51103, "scratch1"), Str (h));
+	bi::cvar_set (qstr::scratch1, Str (h));
 	// h = ftos(saved_skills1);
 	h = bi::ftos (G->saved_skills1).id ();
 	// cvar_set("scratch2", h);
-	bi::cvar_set (QSTRS(51104, "scratch2"), Str (h));
+	bi::cvar_set (qstr::scratch2, Str (h));
 	// h = ftos(saved_skills2);
 	h = bi::ftos (G->saved_skills2).id ();
 	// cvar_set("scratch3", h);
-	bi::cvar_set (QSTRS(51105, "scratch3"), Str (h));
+	bi::cvar_set (qstr::scratch3, Str (h));
 	// self = uself;
 	G->self = Ent (uself);
 	// };
@@ -1441,7 +1470,7 @@ void BotDisconnect (Ent bot)
 	// h = ftos(current_bots);
 	h = bi::ftos (G->current_bots).id ();
 	// cvar_set("scratch1", h);
-	bi::cvar_set (QSTRS(51103, "scratch1"), Str (h));
+	bi::cvar_set (qstr::scratch1, Str (h));
 	// ClientDisconnect();
 	qc::ClientDisconnect(game::self ());
 	// if(self.b_clientno != -1)
@@ -1451,9 +1480,9 @@ void BotDisconnect (Ent bot)
 		game::self ().set (&qfields::frags, 0.0f);
 		game::self ().set (&qfields::b_frags, 0.0f);
 		// self.netname = "";
-		game::self ().set (&qfields::netname, QSTRS(53425, ""));
+		game::self ().set (&qfields::netname, qstr::empty);
 		// self.classname = "";
-		game::self ().set (&qfields::classname, QSTRS(53425, ""));
+		game::self ().set (&qfields::classname, qstr::empty);
 		// self.health = 0;
 		game::self ().set (&qfields::health, 0.0f);
 		// VR_ItemUtil_EntClearItems(self);
@@ -1461,7 +1490,7 @@ void BotDisconnect (Ent bot)
 		// self.armorvalue = 0;
 		game::self ().set (&qfields::armorvalue, 0.0f);
 		// self.weaponmodel = "";
-		game::self ().set (&qfields::weaponmodel, QSTRS(53425, ""));
+		game::self ().set (&qfields::weaponmodel, qstr::empty);
 		// self.b_pants = 0;
 		game::self ().set (&qfields::b_pants, 0.0f);
 		// self.b_shirt = 0;
@@ -1684,11 +1713,11 @@ void WaypointWatch ()
 			// h = ftos(b_options);
 			h = bi::ftos (G->b_options).id ();
 			// cvar_set("saved1", h);
-			bi::cvar_set (QSTRS(51099, "saved1"), Str (h));
+			bi::cvar_set (qstr::saved1, Str (h));
 			// cvar_set("saved4", "0");
-			bi::cvar_set (QSTRS(51102, "saved4"), QSTRS(53525, "0"));
+			bi::cvar_set (qstr::saved4, qstr::n0);
 			// cvar_set("scratch1", "0");
-			bi::cvar_set (QSTRS(51103, "scratch1"), QSTRS(53525, "0"));
+			bi::cvar_set (qstr::scratch1, qstr::n0);
 			// waypoint_mode = WM_LOADED;
 			G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			// return;
@@ -1699,7 +1728,7 @@ void WaypointWatch ()
 		// waypoint_mode = WM_LOADING;
 		G->waypoint_mode = G->VR_ATT_DAGGER_;
 		// cvar_set("saved4", "0");
-		bi::cvar_set (QSTRS(51102, "saved4"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::saved4, qstr::n0);
 		// };
 		return;
 	}
@@ -1716,16 +1745,16 @@ void WaypointWatch ()
 		G->saved_skills2 = qbi::cvar_hget(G->cvarh_scratch3);
 	}
 	// cvar_set("saved4", "0");
-	bi::cvar_set (QSTRS(51102, "saved4"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::saved4, qstr::n0);
 	// if(max_clients > 1)
 	if (G->max_clients > 1.0f)
 	{
 		// localcmd("exec maps/");
-		bi::localcmd (QSTRS(64004, "exec maps/"));
+		bi::localcmd (qstr::exec_maps);
 		// localcmd(mapname);
 		bi::localcmd (G->mapname);
 		// localcmd(".way\n");
-		bi::localcmd (QSTRS(64005, ".way\n"));
+		bi::localcmd (qstr::way_nl);
 		// waypoint_mode = WM_DYNAMIC;
 		G->waypoint_mode = G->TRUE_;
 		// bot_map_load();

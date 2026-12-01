@@ -36,6 +36,11 @@ constexpr int VR_Shaft_Stand = 2153;
 constexpr int VR_Shaft_Blocked = 2154;
 constexpr int VR_AI_MoveToGoal = 2155;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ai_props_s_blocked_by_s {55989}; // "ai_props: %s blocked by %s at %v: round it by %v\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -254,7 +259,7 @@ float VR_AI_PropBlocked (Ent self, float dist)
 	if (t0)
 	{
 		// dprint(sprintf("ai_props: %s blocked by %s at %v: round it by %v\n", self.classname, p.classname, p.origin, at));
-		bi::dprint (bi::sprintf (QSTRS(55989, "ai_props: %s blocked by %s at %v: round it by %v\n"), self->classname.bits (), E(p)->classname.bits (), E(p)->origin, at));
+		bi::dprint (bi::sprintf (qstr::ai_props_s_blocked_by_s, self->classname.bits (), E(p)->classname.bits (), E(p)->origin, at));
 	}
 	// return VR_AI_Detour(dist);
 	return qc::VR_AI_Detour(self, dist);

@@ -62,6 +62,24 @@ constexpr int WeaponInst_PackHot = 389;
 constexpr int WeaponInst_UnpackHotOne = 390;
 constexpr int WeaponInst_UnpackHot = 391;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_holster {53481}; // "a holster"
+constexpr game::StrImm a_main_hand_or_a_prop {53479}; // "a main hand or a prop"
+constexpr game::StrImm an_off_hand {53480}; // "an off hand"
+constexpr game::StrImm att1_ok {53472}; // "att1_ok"
+constexpr game::StrImm att2_ok {53471}; // "att2_ok"
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm embed {53473}; // "embed"
+constexpr game::StrImm embed_fire {53474}; // "embed_fire"
+constexpr game::StrImm freed_edict {53477}; // "freed edict"
+constexpr game::StrImm vrsetentholsterweaponinst_invalid {53475}; // "`VRSetEntHolsterWeaponInst`: invalid holster ID: %g\n"
+constexpr game::StrImm weapon_g_g_clip_g {53482}; // "weapon %g #%g clip %g"
+constexpr game::StrImm weapon_inst {53470}; // "weapon_inst"
+constexpr game::StrImm weapon_record_repaired_s_referred_to {53476}; // "weapon record repaired: %s referred to a %s (clip %g, att..."
+constexpr game::StrImm weapon_record_repaired_weapon_g_s {53478}; // "weapon record repaired: weapon #%g's dagger was a %s\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -115,7 +133,7 @@ void ArrayGet_insts (float __indexg)
 			QCPP_RETURNG(l_insts + 7); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
 	QCPP_RETURNG(l_insts + 7); return;
 }
 
@@ -163,7 +181,7 @@ void ArrayGet_wids (float __indexg)
 			QCPP_RETURNG(l_wids + 7); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
 	QCPP_RETURNG(l_wids + 7); return;
 }
 
@@ -408,7 +426,7 @@ Ent WeaponInst_Find (float xUid)
 	const FnFrame frame (fnum::WeaponInst_Find);
 	int e;
 	// entity e = find(world, classname, "weapon_inst");
-	e = bi::find (G->world, fld::classname, QSTRS(53470, "weapon_inst")).ofs ();
+	e = bi::find (G->world, fld::classname, qstr::weapon_inst).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -421,7 +439,7 @@ Ent WeaponInst_Find (float xUid)
 			return Ent (e);
 		}
 		// e = find(e, classname, "weapon_inst");
-		e = bi::find (Ent (e), fld::classname, QSTRS(53470, "weapon_inst")).ofs ();
+		e = bi::find (Ent (e), fld::classname, qstr::weapon_inst).ofs ();
 	}
 	// }
 	// return world;
@@ -441,7 +459,7 @@ float WeaponInst_IdTop ()
 		// float top = 1;
 		top = 1.0f;
 		// for(entity e = find(world, classname, "weapon_inst"); e; e = find(e, classname, "weapon_inst"))
-		e = bi::find (G->world, fld::classname, QSTRS(53470, "weapon_inst")).ofs ();
+		e = bi::find (G->world, fld::classname, qstr::weapon_inst).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -449,7 +467,7 @@ float WeaponInst_IdTop ()
 			// top = max(top, e.wi_uid + 1);
 			top = qbi::max_(top, E(e)->wi_uid + 1.0f);
 			// }
-			e = bi::find (Ent (e), fld::classname, QSTRS(53470, "weapon_inst")).ofs ();
+			e = bi::find (Ent (e), fld::classname, qstr::weapon_inst).ofs ();
 		}
 		// qvr_weaponinst_idtop = top;
 		G->qvr_weaponinst_idtop = top;
@@ -519,7 +537,7 @@ Ent WeaponInst_Make (float xClip, float xUid)
 	// entity r = spawn();
 	r = bi::spawn ().ofs ();
 	// r.classname = "weapon_inst";
-	Ent (r).set (&qfields::classname, QSTRS(53470, "weapon_inst"));
+	Ent (r).set (&qfields::classname, qstr::weapon_inst);
 	// r.wi_uid = WeaponInst_FreeUid(xUid);
 	Ent (r).set (&qfields::wi_uid, qc::WeaponInst_FreeUid(xUid));
 	// r.wi_clip = xClip;
@@ -629,10 +647,10 @@ Str VR_Attach_OkKey (float xKind)
 	// string(float xKind) VR_Attach_OkKey = { return xKind == VR_ATT_DAGGER ? "att2_ok" : "att1_ok"; };
 	if (xKind == G->VR_ATT_DAGGER_)
 	{
-		ternary = QSTR(53471, "att2_ok");
+		ternary = qstr::att2_ok.id ();
 		return Str (ternary);
 	}
-	ternary = QSTR(53472, "att1_ok");
+	ternary = qstr::att1_ok.id ();
 	return Str (ternary);
 }
 
@@ -670,7 +688,7 @@ float VR_Attach_Embed (Str xModel, Ent xInst)
 		ternary = 1.0f;
 		return ternary;
 	}
-	ternary = bi::weaponvalue (xModel, QSTRS(53473, "embed"));
+	ternary = bi::weaponvalue (xModel, qstr::embed);
 	return ternary;
 }
 
@@ -688,7 +706,7 @@ float VR_Attach_EmbedFire (Str xModel, Ent xInst)
 		ternary = 1.0f;
 		return ternary;
 	}
-	ternary = bi::weaponvalue (xModel, QSTRS(53474, "embed_fire"));
+	ternary = bi::weaponvalue (xModel, qstr::embed_fire);
 	return ternary;
 }
 
@@ -931,7 +949,7 @@ void VRSetEntHolsterWeaponInst (Ent e, float xHolster, Ent xInst)
 		return;
 	}
 	// bprint(sprintf("`VRSetEntHolsterWeaponInst`: invalid holster ID: %g\n", xHolster));
-	bi::bprint (bi::sprintf (QSTRS(53475, "`VRSetEntHolsterWeaponInst`: invalid holster ID: %g\n"), xHolster));
+	bi::bprint (bi::sprintf (qstr::vrsetentholsterweaponinst_invalid, xHolster));
 	// };
 }
 
@@ -947,7 +965,7 @@ Ent WeaponInst_Fixed (Ent r, Str xWhat)
 	t0 = r == G->world;
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(r)->classname, QSTR(53470, "weapon_inst")));
+		t1 = QI(QCPP_SEQ(E(r)->classname, qstr::weapon_inst));
 	}
 	if (t0 || QF(t1))
 	{
@@ -963,7 +981,7 @@ Ent WeaponInst_Fixed (Ent r, Str xWhat)
 	// n.wi_attach = r.wi_attach;
 	Ent (n).set (&qfields::wi_attach, E(r)->wi_attach);
 	// n.wi_attach_inst = r.wi_attach_inst.classname == "weapon_inst" ? r.wi_attach_inst : world;
-	if (QCPP_SEQ(E(E(r)->wi_attach_inst)->classname, QSTR(53470, "weapon_inst")))
+	if (QCPP_SEQ(E(E(r)->wi_attach_inst)->classname, qstr::weapon_inst))
 	{
 		ternary = E(r)->wi_attach_inst.ofs ();
 	}
@@ -981,13 +999,13 @@ Ent WeaponInst_Fixed (Ent r, Str xWhat)
 	// r.classname == string_null ? "freed edict" : r.classname, r.wi_clip, r.wi_attach, n.wi_uid));
 	if (QCPP_SEQ(E(r)->classname, G->string_null))
 	{
-		ternary_77503 = QSTR(53477, "freed edict");
+		ternary_77503 = qstr::freed_edict.id ();
 	}
 	else
 	{
 		ternary_77503 = E(r)->classname.id ();
 	}
-	bi::dprint (bi::sprintf (QSTRS(53476, "weapon record repaired: %s referred to a %s (clip %g, attach..."), xWhat, ternary_77503, E(r)->wi_clip, E(r)->wi_attach, E(n)->wi_uid));
+	bi::dprint (bi::sprintf (qstr::weapon_record_repaired_s_referred_to, xWhat, ternary_77503, E(r)->wi_clip, E(r)->wi_attach, E(n)->wi_uid));
 	// r.wi_clip = 0;
 	r.set (&qfields::wi_clip, 0.0f);
 	// r.wi_adup = 0;
@@ -1024,18 +1042,18 @@ void WeaponInst_RepairAll ()
 		frame.loop ();
 		if (!e) break;
 		// if(e.classname == "weapon_inst")
-		if (QCPP_SEQ(E(e)->classname, QSTR(53470, "weapon_inst")))
+		if (QCPP_SEQ(E(e)->classname, qstr::weapon_inst))
 		{
 			// if(e.wi_attach_inst != world && e.wi_attach_inst.classname != "weapon_inst")
 			t0 = QI(E(e)->wi_attach_inst != G->world);
 			if (t0)
 			{
-				t1 = QI(QCPP_SNE(E(E(e)->wi_attach_inst)->classname, QSTR(53470, "weapon_inst")));
+				t1 = QI(QCPP_SNE(E(E(e)->wi_attach_inst)->classname, qstr::weapon_inst));
 			}
 			if (QF(t0) && QF(t1))
 			{
 				// dprint(sprintf("weapon record repaired: weapon #%g's dagger was a %s\n", e.wi_uid, e.wi_attach_inst.classname));
-				bi::dprint (bi::sprintf (QSTRS(53478, "weapon record repaired: weapon #%g's dagger was a %s\n"), E(e)->wi_uid, E(E(e)->wi_attach_inst)->classname.bits ()));
+				bi::dprint (bi::sprintf (qstr::weapon_record_repaired_weapon_g_s, E(e)->wi_uid, E(E(e)->wi_attach_inst)->classname.bits ()));
 				// e.wi_attach_inst = world;
 				Ent (e).set (&qfields::wi_attach_inst, G->world);
 				// wi_repaired++;
@@ -1046,21 +1064,21 @@ void WeaponInst_RepairAll ()
 		}
 		else
 		{
-			Ent (e).set (&qfields::weaponinst, qc::WeaponInst_Fixed(E(e)->weaponinst, QSTRS(53479, "a main hand or a prop")));
+			Ent (e).set (&qfields::weaponinst, qc::WeaponInst_Fixed(E(e)->weaponinst, qstr::a_main_hand_or_a_prop));
 			// e.weaponinst2 = WeaponInst_Fixed(e.weaponinst2, "an off hand");
-			Ent (e).set (&qfields::weaponinst2, qc::WeaponInst_Fixed(E(e)->weaponinst2, QSTRS(53480, "an off hand")));
+			Ent (e).set (&qfields::weaponinst2, qc::WeaponInst_Fixed(E(e)->weaponinst2, qstr::an_off_hand));
 			// e.holsterweaponinst0 = WeaponInst_Fixed(e.holsterweaponinst0, "a holster");
-			Ent (e).set (&qfields::holsterweaponinst0, qc::WeaponInst_Fixed(E(e)->holsterweaponinst0, QSTRS(53481, "a holster")));
+			Ent (e).set (&qfields::holsterweaponinst0, qc::WeaponInst_Fixed(E(e)->holsterweaponinst0, qstr::a_holster));
 			// e.holsterweaponinst1 = WeaponInst_Fixed(e.holsterweaponinst1, "a holster");
-			Ent (e).set (&qfields::holsterweaponinst1, qc::WeaponInst_Fixed(E(e)->holsterweaponinst1, QSTRS(53481, "a holster")));
+			Ent (e).set (&qfields::holsterweaponinst1, qc::WeaponInst_Fixed(E(e)->holsterweaponinst1, qstr::a_holster));
 			// e.holsterweaponinst2 = WeaponInst_Fixed(e.holsterweaponinst2, "a holster");
-			Ent (e).set (&qfields::holsterweaponinst2, qc::WeaponInst_Fixed(E(e)->holsterweaponinst2, QSTRS(53481, "a holster")));
+			Ent (e).set (&qfields::holsterweaponinst2, qc::WeaponInst_Fixed(E(e)->holsterweaponinst2, qstr::a_holster));
 			// e.holsterweaponinst3 = WeaponInst_Fixed(e.holsterweaponinst3, "a holster");
-			Ent (e).set (&qfields::holsterweaponinst3, qc::WeaponInst_Fixed(E(e)->holsterweaponinst3, QSTRS(53481, "a holster")));
+			Ent (e).set (&qfields::holsterweaponinst3, qc::WeaponInst_Fixed(E(e)->holsterweaponinst3, qstr::a_holster));
 			// e.holsterweaponinst4 = WeaponInst_Fixed(e.holsterweaponinst4, "a holster");
-			Ent (e).set (&qfields::holsterweaponinst4, qc::WeaponInst_Fixed(E(e)->holsterweaponinst4, QSTRS(53481, "a holster")));
+			Ent (e).set (&qfields::holsterweaponinst4, qc::WeaponInst_Fixed(E(e)->holsterweaponinst4, qstr::a_holster));
 			// e.holsterweaponinst5 = WeaponInst_Fixed(e.holsterweaponinst5, "a holster");
-			Ent (e).set (&qfields::holsterweaponinst5, qc::WeaponInst_Fixed(E(e)->holsterweaponinst5, QSTRS(53481, "a holster")));
+			Ent (e).set (&qfields::holsterweaponinst5, qc::WeaponInst_Fixed(E(e)->holsterweaponinst5, qstr::a_holster));
 			// }
 		}
 		e = bi::nextent (Ent (e)).ofs ();
@@ -1122,7 +1140,7 @@ Str VRWeaponInstDesc (Ent e, float xHand)
 	{
 		ternary = E(e)->weapon;
 	}
-	return bi::sprintf (QSTRS(53482, "weapon %g #%g clip %g"), ternary, E(r)->wi_uid, E(r)->wi_clip);
+	return bi::sprintf (qstr::weapon_g_g_clip_g, ternary, E(r)->wi_uid, E(r)->wi_clip);
 }
 
 // vr_weaponinst.qc:431

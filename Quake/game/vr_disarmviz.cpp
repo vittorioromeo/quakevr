@@ -33,6 +33,19 @@ constexpr int VR_DV_Hand = 20440;
 constexpr int VR_DV_Player = 20441;
 constexpr int VR_DV_Frame = 20442;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm grab_a_tug {72176}; // "grab: a tug"
+constexpr game::StrImm grab_at_once_s {72175}; // "grab: at once (%s)"
+constexpr game::StrImm grab_none_a_tug_over_its {72174}; // "grab: none (a tug over its other)"
+constexpr game::StrImm grab_off_vr_agrunt_disarm_yank {72173}; // "grab: off (vr_agrunt_disarm_yank)"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm ragdoll {72178}; // "; ragdoll"
+constexpr game::StrImm s_s {72177}; // "%s; %s"
+constexpr game::StrImm vr_ag_weapon {54163}; // "vr_ag_weapon"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
@@ -181,13 +194,13 @@ void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 		if (!QI(t0))
 		{
 			// s = "grab: off (vr_agrunt_disarm_yank)";
-			s = QSTR(72173, "grab: off (vr_agrunt_disarm_yank)");
+			s = qstr::grab_off_vr_agrunt_disarm_yank.id ();
 			// else if(g.vr_ag_tug_pl)
 		}
 		else if (E(g_)->vr_ag_tug_pl)
 		{
 			// s = "grab: none (a tug over its other)";
-			s = QSTR(72174, "grab: none (a tug over its other)");
+			s = qstr::grab_none_a_tug_over_its.id ();
 			// else
 			// string why = pl ? VR_AG_TugEasy(g, pl) : "";
 		}
@@ -200,18 +213,18 @@ void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 			}
 			else
 			{
-				ternary_77524 = QSTR(53425, "");
+				ternary_77524 = qstr::empty.id ();
 			}
 			why = ternary_77524;
 			// s = why != "" ? sprintf("grab: at once (%s)", why) : "grab: a tug";
-			if (QI(QCPP_SNE(why, QSTR(53425, ""))))
+			if (QI(QCPP_SNE(why, qstr::empty)))
 			{
-				t0 = bi::sprintf (QSTRS(72175, "grab: at once (%s)"), why).bits ();
+				t0 = bi::sprintf (qstr::grab_at_once_s, why).bits ();
 				ternary_77525 = QI(t0);
 			}
 			else
 			{
-				ternary_77525 = QSTR(72176, "grab: a tug");
+				ternary_77525 = qstr::grab_a_tug.id ();
 			}
 			s = ternary_77525;
 			// string gs = VR_AGG_Label(g); // (its guard: preparry, windup, recovering; vr_armedgrunt_guard.qc)
@@ -219,16 +232,16 @@ void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 	}
 	gs = qc::VR_AGG_Label(g_).id ();
 	// if(gs != "")
-	if (QI(QCPP_SNE(gs, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(gs, qstr::empty)))
 	{
 		// s = sprintf("%s; %s", s, gs);
-		s = bi::sprintf (QSTRS(72177, "%s; %s"), s, gs).id ();
+		s = bi::sprintf (qstr::s_s, s, gs).id ();
 	}
 	// debugdisarmnote(p, 0, p.origin + '0 0 16', rag ? strcat(s, "; ragdoll") : s);
 	v3 = E(p)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
 	if (rag != 0.0f)
 	{
-		t0 = bi::strcat (Str (s), QSTRS(72178, "; ragdoll")).bits ();
+		t0 = bi::strcat (Str (s), qstr::ragdoll).bits ();
 		ternary_77527 = QI(t0);
 	}
 	else
@@ -411,11 +424,11 @@ void VR_DV_Frame ()
 		return;
 	}
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// float held = 0;
 	held = 0.0f;
 	// entity p = find(world, classname, "vr_ag_weapon");
-	p = bi::find (G->world, fld::classname, QSTRS(54163, "vr_ag_weapon")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::vr_ag_weapon).ofs ();
 	// while(p)
 	for (;;)
 	{
@@ -443,7 +456,7 @@ void VR_DV_Frame ()
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = QCPP_SNE(E(p)->model, QSTR(53425, ""));
+			t1 = QCPP_SNE(E(p)->model, qstr::empty);
 		}
 		if (t0 && t1)
 		{
@@ -453,7 +466,7 @@ void VR_DV_Frame ()
 			held = held + 1.0f;
 		}
 		// p = find(p, classname, "vr_ag_weapon");
-		p = bi::find (Ent (p), fld::classname, QSTRS(54163, "vr_ag_weapon")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::vr_ag_weapon).ofs ();
 	}
 	// }
 	// for(entity v = pl; v; v = VR_NextPlayer(v))
@@ -480,7 +493,7 @@ void VR_DV_Frame ()
 			qc::VR_DV_Player(Ent (v));
 		}
 		// }
-		v = bi::find (Ent (v), fld::classname, QSTRS(53483, "player")).ofs ();
+		v = bi::find (Ent (v), fld::classname, qstr::player).ofs ();
 	}
 	// while(held && pl)
 	for (;;)
@@ -496,7 +509,7 @@ void VR_DV_Frame ()
 			qc::VR_DV_Hand(Ent (pl), G->cVR_OffHand);
 		}
 		// pl = VR_NextPlayer(pl);
-		pl = bi::find (Ent (pl), fld::classname, QSTRS(53483, "player")).ofs ();
+		pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// };

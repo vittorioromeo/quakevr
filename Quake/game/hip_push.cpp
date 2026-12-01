@@ -23,6 +23,15 @@ namespace fnum
 constexpr int push_use = 7046;
 constexpr int func_pushable = 7047;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm comma_space {54021}; // ", "
+constexpr game::StrImm pushablewall {62260}; // "pushablewall"
+constexpr game::StrImm pushablewallproxy {62261}; // "pushablewallproxy"
+constexpr game::StrImm x_move_nl_nl_nl_nl {62258}; // " x move\n\n\n\n"
+constexpr game::StrImm y_move_nl_nl_nl_nl {62259}; // " y move\n\n\n\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -45,16 +54,14 @@ void push_use (Ent self)
 	// y = fabs(other.velocity_y);
 	y = qbi::fabs(E(G->other)->velocity.y);
 	// dprint(ftos(x));
-	bi::dprint (bi::ftos (x));
 	// dprint(", ");
-	bi::dprint (QSTRS(54021, ", "));
 	// dprint(ftos(y));
-	bi::dprint (bi::ftos (y));
+	game::dprint (x, qstr::comma_space, y);
 	// if(x > y)
 	if (x > y)
 	{
 		// dprint(" x move\n\n\n\n");
-		bi::dprint (QSTRS(62258, " x move\n\n\n\n"));
+		bi::dprint (qstr::x_move_nl_nl_nl_nl);
 		// if(other.velocity_x > 0)
 		if (E(G->other)->velocity.x > 0.0f)
 		{
@@ -72,7 +79,7 @@ void push_use (Ent self)
 	}
 	else
 	{
-		bi::dprint (QSTRS(62259, " y move\n\n\n\n"));
+		bi::dprint (qstr::y_move_nl_nl_nl_nl);
 		// if(other.velocity_y > 0)
 		if (E(G->other)->velocity.y > 0.0f)
 		{
@@ -108,7 +115,7 @@ void func_pushable (Ent self)
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "pushablewall";
-	self.set (&qfields::classname, QSTRS(62260, "pushablewall"));
+	self.set (&qfields::classname, qstr::pushablewall);
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
@@ -130,7 +137,7 @@ void func_pushable (Ent self)
 	// new.angles = self.angles;
 	Ent (new_).set (&qfields::angles, self->angles);
 	// new.classname = "pushablewallproxy";
-	Ent (new_).set (&qfields::classname, QSTRS(62261, "pushablewallproxy"));
+	Ent (new_).set (&qfields::classname, qstr::pushablewallproxy);
 	// new.solid = SOLID_BBOX;
 	Ent (new_).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// new.movetype = MOVETYPE_STEP;

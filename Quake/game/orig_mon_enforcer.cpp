@@ -151,6 +151,32 @@ constexpr int enf_fdie11 = 5226;
 constexpr int enf_die = 5227;
 constexpr int monster_enforcer = 5228;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm enforcer_death1_wav {55588}; // "enforcer/death1.wav"
+constexpr game::StrImm enforcer_enfire_wav {55589}; // "enforcer/enfire.wav"
+constexpr game::StrImm enforcer_enfstop_wav {55590}; // "enforcer/enfstop.wav"
+constexpr game::StrImm enforcer_idle1_wav {55591}; // "enforcer/idle1.wav"
+constexpr game::StrImm enforcer_laser {61957}; // "enforcer_laser"
+constexpr game::StrImm enforcer_pain1_wav {55592}; // "enforcer/pain1.wav"
+constexpr game::StrImm enforcer_pain2_wav {55593}; // "enforcer/pain2.wav"
+constexpr game::StrImm enforcer_sight1_wav {53647}; // "enforcer/sight1.wav"
+constexpr game::StrImm enforcer_sight2_wav {53648}; // "enforcer/sight2.wav"
+constexpr game::StrImm enforcer_sight3_wav {53649}; // "enforcer/sight3.wav"
+constexpr game::StrImm enforcer_sight4_wav {53650}; // "enforcer/sight4.wav"
+constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
+constexpr game::StrImm monster_morph {53776}; // "monster_morph"
+constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
+constexpr game::StrImm progs_enforcer_mdl {55470}; // "progs/enforcer.mdl"
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
+constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
+constexpr game::StrImm progs_h_mega_mdl {53706}; // "progs/h_mega.mdl"
+constexpr game::StrImm progs_laser_mdl {55587}; // "progs/laser.mdl"
+constexpr game::StrImm shot_a_laser_met_s_health {61956}; // "shot: a laser met %s (health %g) at %v\n"
+constexpr game::StrImm the_world {55813}; // "the world"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -192,7 +218,7 @@ void Laser_Touch ()
 	if (!(t0 && t1))
 	{
 		// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
-		qc::sound(G->self, G->TRUE_, QSTRS(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, G->TRUE_, qstr::enforcer_enfstop_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// org = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
@@ -217,14 +243,14 @@ void Laser_Touch ()
 		// dprint(sprintf("shot: a laser met %s (health %g) at %v\n", other == world ? "the world" : other.classname,
 		if (G->other == G->world)
 		{
-			ternary_77504 = QSTR(55813, "the world");
+			ternary_77504 = qstr::the_world.id ();
 		}
 		else
 		{
 			ternary_77504 = E(G->other)->classname.id ();
 			// other.health, self.origin));
 		}
-		bi::dprint (bi::sprintf (QSTRS(61956, "shot: a laser met %s (health %g) at %v\n"), ternary_77504, E(G->other)->health, E(G->self)->origin));
+		bi::dprint (bi::sprintf (qstr::shot_a_laser_met_s_health, ternary_77504, E(G->other)->health, E(G->self)->origin));
 	}
 	// if(other.health)
 	if (E(G->other)->health != 0.0f)
@@ -259,10 +285,10 @@ Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec)
 	int newmis;
 	glm::vec3 v0;
 	// if(self.classname == "monster_enforcer")
-	if (QCPP_SEQ(self->classname, QSTR(53646, "monster_enforcer")))
+	if (QCPP_SEQ(self->classname, qstr::monster_enforcer))
 	{
 		// sound(self, CHAN_WEAPON, "enforcer/enfire.wav", 1, ATTN_NORM);
-		qc::sound(self, G->TRUE_, QSTRS(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::enforcer_enfire_wav, 1.0f, G->TRUE_);
 	}
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: a monster's bent to its facing's aim cone (vr_aimcone.qc)
 	vec = qc::VR_AimCone_Bend (self, qbi::normalize(vec), G->TRUE_);
@@ -279,13 +305,13 @@ Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec)
 	// newmis.effects = EF_DIMLIGHT;
 	Ent (newmis).set (&qfields::effects, G->FL_CLIENT_);
 	// newmis.classname = "enforcer_laser";
-	Ent (newmis).set (&qfields::classname, QSTRS(61957, "enforcer_laser"));
+	Ent (newmis).set (&qfields::classname, qstr::enforcer_laser);
 	// setmodel(newmis, "progs/laser.mdl");
-	bi::setmodel (Ent (newmis), QSTRS(55587, "progs/laser.mdl"));
+	bi::setmodel (Ent (newmis), qstr::progs_laser_mdl);
 	// setsize(newmis, '0 0 0', '0 0 0');
 	bi::setsize (Ent (newmis), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(self.classname == "monster_morph")
-	if (QCPP_SEQ(self->classname, QSTR(53776, "monster_morph")))
+	if (QCPP_SEQ(self->classname, qstr::monster_morph))
 	{
 		// if(!self.owner)
 		if (!self->owner)
@@ -434,7 +460,7 @@ void enf_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "enforcer/idle1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::enforcer_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_walk(2);};
 	qc::ai_walk(2.0f);
@@ -603,7 +629,7 @@ void enf_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "enforcer/idle1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::enforcer_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_run(18);};
 	qc::ai_run(18.0f);
@@ -1236,13 +1262,13 @@ void enf_pain (Ent self, Ent, float damage)
 	if (r < 0.5f)
 	{
 		// sound(self, CHAN_VOICE, "enforcer/pain1.wav", 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_pain1_wav, 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, "enforcer/pain2.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55593, "enforcer/pain2.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::enforcer_pain2_wav, 1.0f, G->TRUE_);
 		// if(r < 0.2)
 	}
 	if (r < 0.200000003f)
@@ -1606,22 +1632,22 @@ void enf_die ()
 	if (self->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_mega.mdl", self.health);
-		qc::ThrowHead(self, QSTRS(53706, "progs/h_mega.mdl"), self->health);
+		qc::ThrowHead(self, qstr::progs_h_mega_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib2_mdl, self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib3_mdl, self->health);
 		// EnforcerDrop();
 		qc::EnforcerDrop();
 		// return;
 		return;
 	}
 	// sound(self, CHAN_VOICE, "enforcer/death1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::enforcer_death1_wav, 1.0f, G->TRUE_);
 	// if(random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1667,31 +1693,31 @@ void monster_enforcer ()
 		return;
 	}
 	// precache_model2("progs/enforcer.mdl");
-	bi::precache_model2 (QSTRS(55470, "progs/enforcer.mdl"));
+	bi::precache_model2 (qstr::progs_enforcer_mdl);
 	// precache_model2("progs/h_mega.mdl");
-	bi::precache_model2 (QSTRS(53706, "progs/h_mega.mdl"));
+	bi::precache_model2 (qstr::progs_h_mega_mdl);
 	// precache_model2("progs/laser.mdl");
-	bi::precache_model2 (QSTRS(55587, "progs/laser.mdl"));
+	bi::precache_model2 (qstr::progs_laser_mdl);
 	// precache_sound2("enforcer/death1.wav");
-	bi::precache_sound2 (QSTRS(55588, "enforcer/death1.wav"));
+	bi::precache_sound2 (qstr::enforcer_death1_wav);
 	// precache_sound2("enforcer/enfire.wav");
-	bi::precache_sound2 (QSTRS(55589, "enforcer/enfire.wav"));
+	bi::precache_sound2 (qstr::enforcer_enfire_wav);
 	// precache_sound2("enforcer/enfstop.wav");
-	bi::precache_sound2 (QSTRS(55590, "enforcer/enfstop.wav"));
+	bi::precache_sound2 (qstr::enforcer_enfstop_wav);
 	// precache_sound2("enforcer/idle1.wav");
-	bi::precache_sound2 (QSTRS(55591, "enforcer/idle1.wav"));
+	bi::precache_sound2 (qstr::enforcer_idle1_wav);
 	// precache_sound2("enforcer/pain1.wav");
-	bi::precache_sound2 (QSTRS(55592, "enforcer/pain1.wav"));
+	bi::precache_sound2 (qstr::enforcer_pain1_wav);
 	// precache_sound2("enforcer/pain2.wav");
-	bi::precache_sound2 (QSTRS(55593, "enforcer/pain2.wav"));
+	bi::precache_sound2 (qstr::enforcer_pain2_wav);
 	// precache_sound2("enforcer/sight1.wav");
-	bi::precache_sound2 (QSTRS(53647, "enforcer/sight1.wav"));
+	bi::precache_sound2 (qstr::enforcer_sight1_wav);
 	// precache_sound2("enforcer/sight2.wav");
-	bi::precache_sound2 (QSTRS(53648, "enforcer/sight2.wav"));
+	bi::precache_sound2 (qstr::enforcer_sight2_wav);
 	// precache_sound2("enforcer/sight3.wav");
-	bi::precache_sound2 (QSTRS(53649, "enforcer/sight3.wav"));
+	bi::precache_sound2 (qstr::enforcer_sight3_wav);
 	// precache_sound2("enforcer/sight4.wav");
-	bi::precache_sound2 (QSTRS(53650, "enforcer/sight4.wav"));
+	bi::precache_sound2 (qstr::enforcer_sight4_wav);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1734,7 +1760,7 @@ void monster_enforcer ()
 	// self.movetype = MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/enforcer.mdl");
-	bi::setmodel (G->self, QSTRS(55470, "progs/enforcer.mdl"));
+	bi::setmodel (G->self, qstr::progs_enforcer_mdl);
 	// setsize(self, '-14 -14 -24', '14 14 28');
 	bi::setsize (G->self, glm::vec3(-14.0f, -14.0f, -24.0f), glm::vec3(14.0f, 14.0f, 28.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_enforcer, $paind7, enf_paind7); // VR: knocked down (vr_knockdown.qc): on a knee: paind7 on rises

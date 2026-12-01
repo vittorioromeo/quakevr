@@ -33,6 +33,36 @@ constexpr int VR_DentsTest_Find = 4030;
 constexpr int VR_DentsTest_SwordLine = 4031;
 constexpr int VR_DentsTest_Frame = 4032;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_hand_s_blow {58753}; // "a hand's blow"
+constexpr game::StrImm a_pommel_strike {57833}; // "a pommel strike"
+constexpr game::StrImm a_sword_by_its_blade_pommel {58755}; // "a sword by its blade, pommel first"
+constexpr game::StrImm a_sword_by_its_handle_blade {58756}; // "a sword by its handle, blade first"
+constexpr game::StrImm a_thrown_brick {58746}; // "a thrown brick"
+constexpr game::StrImm alive {56219}; // "alive"
+constexpr game::StrImm blunt {58760}; // " blunt"
+constexpr game::StrImm corpse {58764}; // "corpse"
+constexpr game::StrImm corpse_hp {58766}; // "corpse hp"
+constexpr game::StrImm dentstest_d_s_on_s_s {58763}; // "dentstest: %d %s on %s (%s; main hand weapon %d): "
+constexpr game::StrImm dentstest_d_s_on_s_the {58757}; // "dentstest: %d (%s) on %s: the line struck no corpse%s\n"
+constexpr game::StrImm dentstest_no_monster_near_nl {58745}; // "dentstest: no monster near\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm five_shotgun_pellets {58754}; // "five shotgun pellets"
+constexpr game::StrImm health {58767}; // "health"
+constexpr game::StrImm it_lives_the_living_s_melee {58758}; // " (it lives: the living's melee is vr_melee.qc's)"
+constexpr game::StrImm melee_a_cut {58762}; // "melee, a cut"
+constexpr game::StrImm melee_blunt {58761}; // "melee, blunt"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm nail {57641}; // "nail"
+constexpr game::StrImm none {53498}; // "none"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_vr_brick1_mdl {55058}; // "progs/vr_brick1.mdl"
+constexpr game::StrImm s_struck_s_2f_of_the {58759}; // "%s (struck%s, %.2f of the way from its handle to its tip)"
+constexpr game::StrImm vr_dents_test {51884}; // "vr_dents_test"
+constexpr game::StrImm wound_events_d_s_s_0f {58765}; // "wound events +%d (%s), %s %.0f -> %.0f\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -186,9 +216,9 @@ void VR_DentsTest_Frame ()
 		return;
 	}
 	// cvar_set("vr_dents_test", "0");
-	bi::cvar_set (QSTRS(51884, "vr_dents_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_dents_test, qstr::n0);
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world || !VR_DentsTest_Find(p))
 	t0 = p == G->world.ofs ();
 	if (!QI(t0))
@@ -198,7 +228,7 @@ void VR_DentsTest_Frame ()
 	if (t0 || t1)
 	{
 		// bprint("dentstest: no monster near\n");
-		bi::bprint (QSTRS(58745, "dentstest: no monster near\n"));
+		bi::bprint (qstr::dentstest_no_monster_near_nl);
 		// return;
 		return;
 	}
@@ -221,7 +251,7 @@ void VR_DentsTest_Frame ()
 	// vr_wound_lastkind = 0;
 	G->vr_wound_lastkind = 0.0f;
 	// string what = "";
-	what = QSTR(53425, "");
+	what = qstr::empty.id ();
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// entity oldOther = other;
@@ -232,11 +262,11 @@ void VR_DentsTest_Frame ()
 	if (n == 1.0f)
 	{
 		// what = "a thrown brick";
-		what = QSTR(58746, "a thrown brick");
+		what = qstr::a_thrown_brick.id ();
 		// entity b = spawn();
 		b = bi::spawn ().ofs ();
 		// setmodel(b, "progs/vr_brick1.mdl");
-		bi::setmodel (Ent (b), QSTRS(55058, "progs/vr_brick1.mdl"));
+		bi::setmodel (Ent (b), qstr::progs_vr_brick1_mdl);
 		// setsize(b, '-3 -3 -2', '3 3 2');
 		bi::setsize (Ent (b), glm::vec3(-3.0f, -3.0f, -2.0f), glm::vec3(3.0f, 3.0f, 2.0f));
 		// setorigin(b, vr_dtest_at - vr_dtest_dir * 4);
@@ -258,11 +288,11 @@ void VR_DentsTest_Frame ()
 		// what = n == 2 ? "a hand's blow" : "a pommel strike";
 		if (n == 2.0f)
 		{
-			ternary_77510 = QSTR(58753, "a hand's blow");
+			ternary_77510 = qstr::a_hand_s_blow.id ();
 		}
 		else
 		{
-			ternary_77510 = QSTR(57833, "a pommel strike");
+			ternary_77510 = qstr::a_pommel_strike.id ();
 		}
 		what = ternary_77510;
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, vr_dtest_at, vr_dtest_dir);
@@ -292,7 +322,7 @@ void VR_DentsTest_Frame ()
 		if (n == 6.0f)
 		{
 			// what = "five shotgun pellets";
-			what = QSTR(58754, "five shotgun pellets");
+			what = qstr::five_shotgun_pellets.id ();
 			// vector side = '0 0 0';
 			side = glm::vec3(0.0f, 0.0f, 0.0f);
 			// side_x = vr_dtest_dir_y;
@@ -322,11 +352,11 @@ void VR_DentsTest_Frame ()
 			// what = n == 4 ? "a sword by its blade, pommel first" : "a sword by its handle, blade first";
 			if (n == 4.0f)
 			{
-				ternary_77518 = QSTR(58755, "a sword by its blade, pommel first");
+				ternary_77518 = qstr::a_sword_by_its_blade_pommel.id ();
 			}
 			else
 			{
-				ternary_77518 = QSTR(58756, "a sword by its handle, blade first");
+				ternary_77518 = qstr::a_sword_by_its_handle_blade.id ();
 			}
 			what = ternary_77518;
 			// VR_DentsTest_SwordLine(p.origin + p.view_ofs, n == 4);
@@ -339,13 +369,13 @@ void VR_DentsTest_Frame ()
 				// corpse ? "" : " (it lives: the living's melee is vr_melee.qc's)"));
 				if (corpse != 0.0f)
 				{
-					ternary_77520 = QSTR(53425, "");
+					ternary_77520 = qstr::empty.id ();
 				}
 				else
 				{
-					ternary_77520 = QSTR(58758, " (it lives: the living's melee is vr_melee.qc's)");
+					ternary_77520 = qstr::it_lives_the_living_s_melee.id ();
 				}
-				bi::bprint (bi::sprintf (QSTRS(58757, "dentstest: %d (%s) on %s: the line struck no corpse%s\n"), n, what, E(m)->classname.bits (), ternary_77520));
+				bi::bprint (bi::sprintf (qstr::dentstest_d_s_on_s_the, n, what, E(m)->classname.bits (), ternary_77520));
 				// else
 				// m.vr_corpse_struck = 0;
 			}
@@ -357,14 +387,14 @@ void VR_DentsTest_Frame ()
 				// what = sprintf("%s (struck%s, %.2f of the way from its handle to its tip)", what, vr_cstrike_blunt ? " blunt" : "",
 				if (G->vr_cstrike_blunt != 0.0f)
 				{
-					ternary_77521 = QSTR(58760, " blunt");
+					ternary_77521 = qstr::blunt.id ();
 				}
 				else
 				{
-					ternary_77521 = QSTR(53425, "");
+					ternary_77521 = qstr::empty.id ();
 					// vr_cstrike_fh);
 				}
-				what = bi::sprintf (QSTRS(58759, "%s (struck%s, %.2f of the way from its handle to its tip)"), what, ternary_77521, G->vr_cstrike_fh).id ();
+				what = bi::sprintf (qstr::s_struck_s_2f_of_the, what, ternary_77521, G->vr_cstrike_fh).id ();
 				// self = oldSelf;
 			}
 		}
@@ -378,7 +408,7 @@ s273294:
 	// string kn = k == 0 ? "none" : (floor(k) == QVR_WOUND_MELEE ? (k != floor(k) ? "melee, blunt" : "melee, a cut") :
 	if (k == 0.0f)
 	{
-		ternary_77524 = QSTR(53498, "none");
+		ternary_77524 = qstr::none.id ();
 	}
 	else
 	{
@@ -387,11 +417,11 @@ s273294:
 			t0 = k != qbi::floor(k);
 			if (QI(t0))
 			{
-				ternary_77525 = QSTR(58761, "melee, blunt");
+				ternary_77525 = qstr::melee_blunt.id ();
 			}
 			else
 			{
-				ternary_77525 = QSTR(58762, "melee, a cut");
+				ternary_77525 = qstr::melee_a_cut.id ();
 			}
 			ternary_77526 = ternary_77525;
 			// (floor(k) == QVR_WOUND_NAIL ? "nail" : ftos(k)));
@@ -400,7 +430,7 @@ s273294:
 		{
 			if (qbi::floor(k) == G->VR_ATT_DAGGER_)
 			{
-				ternary_77527 = QSTR(57641, "nail");
+				ternary_77527 = qstr::nail.id ();
 			}
 			else
 			{
@@ -414,24 +444,24 @@ s273294:
 	// bprint(sprintf("dentstest: %d %s on %s (%s; main hand weapon %d): ", n, what, m.classname, corpse ? "corpse" : "alive",
 	if (corpse != 0.0f)
 	{
-		ternary_77528 = QSTR(58764, "corpse");
+		ternary_77528 = qstr::corpse.id ();
 	}
 	else
 	{
-		ternary_77528 = QSTR(56219, "alive");
+		ternary_77528 = qstr::alive.id ();
 		// VRGetEntWeapon(p, cVR_MainHand)));
 	}
 	t0 = E(p)->weapon;
-	bi::bprint (bi::sprintf (QSTRS(58763, "dentstest: %d %s on %s (%s; main hand weapon %d): "), n, what, E(m)->classname.bits (), ternary_77528, t0 + (E(p)->weapon2 * 0.0f)));
+	bi::bprint (bi::sprintf (qstr::dentstest_d_s_on_s_s, n, what, E(m)->classname.bits (), ternary_77528, t0 + (E(p)->weapon2 * 0.0f)));
 	// bprint(sprintf("wound events +%d (%s), %s %.0f -> %.0f\n", vr_wound_sent - sent, kn, corpse ? "corpse hp" : "health",
 	t4 = G->vr_wound_sent - sent;
 	if (corpse != 0.0f)
 	{
-		ternary_77529 = QSTR(58766, "corpse hp");
+		ternary_77529 = qstr::corpse_hp.id ();
 	}
 	else
 	{
-		ternary_77529 = QSTR(58767, "health");
+		ternary_77529 = qstr::health.id ();
 		// hp, corpse ? m.vr_corpse_hp : m.health));
 	}
 	if (corpse != 0.0f)
@@ -442,7 +472,7 @@ s273294:
 	{
 		ternary_77530 = E(m)->health;
 	}
-	bi::bprint (bi::sprintf (QSTRS(58765, "wound events +%d (%s), %s %.0f -> %.0f\n"), t4, kn, ternary_77529, hp, ternary_77530));
+	bi::bprint (bi::sprintf (qstr::wound_events_d_s_s_0f, t4, kn, ternary_77529, hp, ternary_77530));
 	// };
 }
 } // namespace qc

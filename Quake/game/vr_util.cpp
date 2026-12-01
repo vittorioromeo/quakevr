@@ -101,6 +101,15 @@ constexpr int VR_SegmentDistance = 498;
 constexpr int VR_Rope_IsChain = 499;
 constexpr int VR_Rope_Is = 500;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm vr_chain {53485}; // "vr_chain"
+constexpr game::StrImm vr_pole {53487}; // "vr_pole"
+constexpr game::StrImm vr_pole_solid {53488}; // "vr_pole_solid"
+constexpr game::StrImm vr_rope {53486}; // "vr_rope"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -1075,7 +1084,7 @@ Ent VR_Player ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Player);
 	// inline entity() VR_Player = { return find(world, classname, "player"); };
-	return bi::find (G->world, fld::classname, QSTRS(53483, "player"));
+	return bi::find (G->world, fld::classname, qstr::player);
 }
 
 // vr_util.qc:714
@@ -1084,7 +1093,7 @@ Ent VR_NextPlayer (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NextPlayer);
 	// inline entity(entity p) VR_NextPlayer = { return find(p, classname, "player"); };
-	return bi::find (p, fld::classname, QSTRS(53483, "player"));
+	return bi::find (p, fld::classname, qstr::player);
 }
 
 // vr_util.qc:718
@@ -1094,7 +1103,7 @@ Ent VR_PlayerAlive ()
 	const FnFrame frame (fnum::VR_PlayerAlive);
 	int p;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p)
 	for (;;)
 	{
@@ -1106,7 +1115,7 @@ Ent VR_PlayerAlive ()
 			return Ent (p);
 		}
 		// p = VR_NextPlayer(p);
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// return world;
@@ -1315,10 +1324,10 @@ float VR_Rope_IsChain (Ent e)
 	int t1 = I(77917); // (read before written on a path: the VM's slot)
 	int t0;
 	// return e.classname == "vr_chain" || (e.classname == "vr_rope" && e.rope_style >= 1);
-	t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53485, "vr_chain")));
+	t0 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_chain));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53486, "vr_rope")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_rope));
 		if (t1)
 		{
 			t2 = E(e)->rope_style >= 1.0f;
@@ -1336,20 +1345,20 @@ float VR_Rope_Is (Ent e)
 	int t1 = I(77917); // (read before written on a path: the VM's slot)
 	int t0;
 	// return e.classname == "vr_rope" || e.classname == "vr_chain" || e.classname == "vr_pole" || e.classname == "vr_pole_solid";
-	t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53486, "vr_rope")));
+	t0 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_rope));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53485, "vr_chain")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_chain));
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53487, "vr_pole")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_pole));
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53488, "vr_pole_solid")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_pole_solid));
 	}
 	return QF(t0) || QF(t1);
 }

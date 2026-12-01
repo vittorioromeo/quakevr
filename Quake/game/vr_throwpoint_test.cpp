@@ -46,6 +46,35 @@ constexpr int VR_TP_Frac = 4385;
 constexpr int VR_TP_Throw = 4386;
 constexpr int VR_TP_Frame = 4387;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm axes_fly_the_same_in_every {60349}; // "axes fly the same in every pass (spin %.3f, %.3f, %.3f ra..."
+constexpr game::StrImm axes_spin_2f_2f_2f_rad {60342}; // "; axes' spin %.2f, %.2f, %.2f rad/s; %g touched first\n"
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
+constexpr game::StrImm daggers_let_go_any_way_settle {60352}; // "daggers let go any way settle point first in most throws ..."
+constexpr game::StrImm daggers_off_g_on_g_extreme {60351}; // " daggers off %g, on %g, extreme %g of %g (mean %.0f degre..."
+constexpr game::StrImm every_throw_read_in_the_air {60343}; // "every throw read in the air at %g m (%g touched something..."
+constexpr game::StrImm gibthrow {60310}; // "gibthrow"
+constexpr game::StrImm gibthrow_throw_g_set_g_pass {60326}; // "gibthrow: throw %g (set %g, pass %g): %.1f degrees off it..."
+constexpr game::StrImm good {60338}; // "good"
+constexpr game::StrImm good_throws_settle_point_first_more {60344}; // "good throws settle point first more often (%g of %g, %g w..."
+constexpr game::StrImm in_the_air {60328}; // "in the air"
+constexpr game::StrImm mean_0f_0f_0f_degrees_off {60340}; // " (mean %.0f, %.0f, %.0f degrees off)\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm s_0f_u_out_0f_u {60327}; // " %s (%.0f u out, %.0f u up, %.2f s)\n"
+constexpr game::StrImm s_any_way_throws_point_first {60350}; // "%s: any way throws point first: swords off %g, on %g, ext..."
+constexpr game::StrImm s_s_throws_point_first_within {60337}; // "%s: %s throws point first (within %g degrees at 3 and 5 m..."
+constexpr game::StrImm s_spun_throws_tumble_across_the {60341}; // "%s: spun throws' tumble across the blade %.1f, %.1f, %.1f..."
+constexpr game::StrImm spun {60339}; // "spun"
+constexpr game::StrImm spun_sword_throws_stay_a_tumble {60346}; // "spun sword throws stay a tumble (%g point first, %g witho..."
+constexpr game::StrImm the_extreme_settings_steady_even_spun {60347}; // "the extreme settings steady even spun throws (%g of %g) a..."
+constexpr game::StrImm touched_first {60329}; // "(touched first)"
+constexpr game::StrImm tune_vr_throw_point_align_g {60309}; // "tune vr_throw_point_align %g\ntune vr_throw_point_spin %g..."
+constexpr game::StrImm vr {57195}; // "vr"
+constexpr game::StrImm vr_style_overhand_throws_most_point {60345}; // "VR-style overhand throws: most point first (%g of %g, %g ..."
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -149,7 +178,7 @@ void ArraySet_vr_tp_hit (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -248,7 +277,7 @@ void ArraySet_vr_tp_angsum (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -296,7 +325,7 @@ void ArraySet_vr_tp_tumble (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -344,7 +373,7 @@ void ArraySet_vr_tp_anyb (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -374,7 +403,7 @@ void ArraySet_vr_tp_spunsw (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -404,7 +433,7 @@ void ArraySet_vr_tp_tumblesw (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -485,7 +514,7 @@ void ArrayGet_vr_tp_hit (float __indexg)
 			QCPP_RETURNG(g::vr_tp_hit + 14); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 15.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 15.0f));
 	QCPP_RETURNG(g::vr_tp_hit + 14); return;
 }
 
@@ -524,7 +553,7 @@ void ArrayGet_vr_tp_anyb (float __indexg)
 			QCPP_RETURNG(g::vr_tp_anyb + 5); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
 	QCPP_RETURNG(g::vr_tp_anyb + 5); return;
 }
 
@@ -548,7 +577,7 @@ void ArrayGet_vr_tp_spunsw (float __indexg)
 			QCPP_RETURNG(g::vr_tp_spunsw + 2); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 3.0f));
 	QCPP_RETURNG(g::vr_tp_spunsw + 2); return;
 }
 
@@ -629,7 +658,7 @@ void ArrayGet_vr_tp_angsum (float __indexg)
 			QCPP_RETURNG(g::vr_tp_angsum + 14); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 15.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 15.0f));
 	QCPP_RETURNG(g::vr_tp_angsum + 14); return;
 }
 
@@ -668,7 +697,7 @@ void ArrayGet_vr_tp_tumble (float __indexg)
 			QCPP_RETURNG(g::vr_tp_tumble + 5); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
 	QCPP_RETURNG(g::vr_tp_tumble + 5); return;
 }
 
@@ -692,7 +721,7 @@ void ArrayGet_vr_tp_tumblesw (float __indexg)
 			QCPP_RETURNG(g::vr_tp_tumblesw + 2); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 3.0f));
 	QCPP_RETURNG(g::vr_tp_tumblesw + 2); return;
 }
 
@@ -776,7 +805,7 @@ void ArraySet_vr_tp_axeang (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -845,7 +874,7 @@ void ArrayGet_vr_tp_axeang (float __indexg)
 			QCPP_RETURNG(g::vr_tp_axeang + 11); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 12.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 12.0f));
 	QCPP_RETURNG(g::vr_tp_axeang + 11); return;
 }
 
@@ -926,7 +955,7 @@ void VR_TP_Tune (float xPass)
 	{
 		ternary_77504 = G->vr_tp_keept;
 	}
-	bi::localcmd (bi::sprintf (QSTRS(60309, "tune vr_throw_point_align %g\ntune vr_throw_point_spin %g\ntun..."), align, ternary_77503, ternary_77504));
+	bi::localcmd (bi::sprintf (qstr::tune_vr_throw_point_align_g, align, ternary_77503, ternary_77504));
 	// };
 }
 
@@ -937,9 +966,9 @@ void VR_TP_Begin ()
 	const FnFrame frame (fnum::VR_TP_Begin);
 	float k, k2, k3;
 	// VR_Test_BeginFlags("gibthrow", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTRS(60310, "gibthrow"), G->TRUE_);
+	qc::VR_Test_BeginFlags(qstr::gibthrow, G->TRUE_);
 	// vr_eh_home = VR_Player().origin;
-	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 	// vr_tp_keep = cvar_hget(cvarh_vr_throw_point_align);
 	G->vr_tp_keep = qbi::cvar_hget(G->cvarh_vr_throw_point_align);
 	// vr_tp_keeps = cvar_hget(cvarh_vr_throw_point_spin);
@@ -1000,7 +1029,7 @@ void VR_TP_Begin ()
 	// VR_TP_Tune(0);
 	qc::VR_TP_Tune(0.0f);
 	// vr_tp_yaw = VR_TP_OpenYaw(VR_Player());
-	G->vr_tp_yaw = qc::VR_TP_OpenYaw(Ent (QI(bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits ())));
+	G->vr_tp_yaw = qc::VR_TP_OpenYaw(Ent (QI(bi::find (G->world, fld::classname, qstr::player).bits ())));
 	// vr_et_on = 47;
 	G->vr_et_on = 47.0f;
 	// vr_et_case = 0;
@@ -1403,17 +1432,17 @@ void VR_TP_Frame ()
 		if (QI(t0))
 		{
 			// vr_tp_on, vr_tp_ang1, ang));
-			bi::dprint (bi::sprintf (QSTRS(60326, "gibthrow: throw %g (set %g, pass %g): %.1f degrees off its f..."), G->vr_tp_i, set, G->vr_tp_on, G->vr_tp_ang1, ang));
+			bi::dprint (bi::sprintf (qstr::gibthrow_throw_g_set_g_pass, G->vr_tp_i, set, G->vr_tp_on, G->vr_tp_ang1, ang));
 			// dprint(sprintf(" %s (%.0f u out, %.0f u up, %.2f s)\n", out ? "in the air" : "(touched first)", far, w.origin_z - vr_tp_from_z, t));
 			if (out != 0.0f)
 			{
-				ternary = QSTR(60328, "in the air");
+				ternary = qstr::in_the_air.id ();
 			}
 			else
 			{
-				ternary = QSTR(60329, "(touched first)");
+				ternary = qstr::touched_first.id ();
 			}
-			bi::dprint (bi::sprintf (QSTRS(60327, " %s (%.0f u out, %.0f u up, %.2f s)\n"), ternary, far_, E(w)->origin.z - G->vr_tp_from.z, t));
+			bi::dprint (bi::sprintf (qstr::s_0f_u_out_0f_u, ternary, far_, E(w)->origin.z - G->vr_tp_from.z, t));
 		}
 		// ang = max(ang, vr_tp_ang1); // (point first at both)
 		ang = qbi::max_(ang, G->vr_tp_ang1);
@@ -1533,17 +1562,17 @@ void VR_TP_Frame ()
 			// (s == 0) ? "good" : ((s == 1) ? "vr" : "spun"), a, vr_tp_hit[s * 3], vr_tp_hit[s * 3 + 1], vr_tp_hit[s * 3 + 2], n));
 			if (s == 0.0f)
 			{
-				ternary_77520 = QSTR(60338, "good");
+				ternary_77520 = qstr::good.id ();
 			}
 			else
 			{
 				if (s == 1.0f)
 				{
-					ternary_77521 = QSTR(57195, "vr");
+					ternary_77521 = qstr::vr.id ();
 				}
 				else
 				{
-					ternary_77521 = QSTR(60339, "spun");
+					ternary_77521 = qstr::spun.id ();
 				}
 				ternary_77520 = ternary_77521;
 			}
@@ -1554,46 +1583,46 @@ void VR_TP_Frame ()
 			F(OFS_PARM0) = (s * 3.0f) + 2.0f;
 			t1 = F(OFS_RETURN);
 			QCPP_CALL(319192, 1, qct::ArrayGet_vr_tp_hit);
-			qc::VR_Test_Print(game::Str (QI(bi::sprintf (QSTRS(60337, "%s: %s throws point first (within %g degrees at 3 and 5 m): ..."), G->vr_test_tag, ternary_77520, a, t0, t1, F(OFS_RETURN), n).bits ())));
+			qc::VR_Test_Print(game::Str (QI(bi::sprintf (qstr::s_s_throws_point_first_within, G->vr_test_tag, ternary_77520, a, t0, t1, F(OFS_RETURN), n).bits ())));
 			// VR_Test_Print(sprintf(" (mean %.0f, %.0f, %.0f degrees off)\n", vr_tp_angsum[s * 3] / n, vr_tp_angsum[s * 3 + 1] / n,
 			t0 = (qc::ArrayGet_vr_tp_angsum(s * 3.0f), F(OFS_RETURN)) / n;
 			t1 = (qc::ArrayGet_vr_tp_angsum((s * 3.0f) + 1.0f), F(OFS_RETURN)) / n;
 			// vr_tp_angsum[s * 3 + 2] / n));
 			t5 = (qc::ArrayGet_vr_tp_angsum((s * 3.0f) + 2.0f), F(OFS_RETURN)) / n;
-			qc::VR_Test_Print(game::Str (QI(bi::sprintf (QSTRS(60340, " (mean %.0f, %.0f, %.0f degrees off)\n"), t0, t1, t5).bits ())));
+			qc::VR_Test_Print(game::Str (QI(bi::sprintf (qstr::mean_0f_0f_0f_degrees_off, t0, t1, t5).bits ())));
 			// }
 			s = s + 1.0f;
 		}
 		// VR_Test_Print(sprintf("%s: spun throws' tumble across the blade %.1f, %.1f, %.1f rad/s", vr_test_tag, vr_tp_tumble[0] / VR_TP_SPUN,
 		// vr_tp_tumble[1] / VR_TP_SPUN, vr_tp_tumble[2] / VR_TP_SPUN));
-		qc::VR_Test_Print(game::Str (QI(bi::sprintf (QSTRS(60341, "%s: spun throws' tumble across the blade %.1f, %.1f, %.1f ra..."), G->vr_test_tag, G->vr_tp_tumble[0] / G->QVR_HS_RIGHT_HIP_HOLSTER_, G->vr_tp_tumble[1] / G->QVR_HS_RIGHT_HIP_HOLSTER_, G->vr_tp_tumble[2] / G->QVR_HS_RIGHT_HIP_HOLSTER_).bits ())));
+		qc::VR_Test_Print(game::Str (QI(bi::sprintf (qstr::s_spun_throws_tumble_across_the, G->vr_test_tag, G->vr_tp_tumble[0] / G->QVR_HS_RIGHT_HIP_HOLSTER_, G->vr_tp_tumble[1] / G->QVR_HS_RIGHT_HIP_HOLSTER_, G->vr_tp_tumble[2] / G->QVR_HS_RIGHT_HIP_HOLSTER_).bits ())));
 		// VR_Test_Print(sprintf("; axes' spin %.2f, %.2f, %.2f rad/s; %g touched first\n", vr_tp_tumble[3] / VR_TP_AXES,
 		// vr_tp_tumble[4] / VR_TP_AXES, vr_tp_tumble[5] / VR_TP_AXES, vr_tp_early));
 		t1 = G->vr_tp_tumble[4] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-		qc::VR_Test_Print(game::Str (QI(bi::sprintf (QSTRS(60342, "; axes' spin %.2f, %.2f, %.2f rad/s; %g touched first\n"), G->vr_tp_tumble[3] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, t1, G->vr_tp_tumble[5] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->vr_tp_early).bits ())));
+		qc::VR_Test_Print(game::Str (QI(bi::sprintf (qstr::axes_spin_2f_2f_2f_rad, G->vr_tp_tumble[3] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, t1, G->vr_tp_tumble[5] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->vr_tp_early).bits ())));
 		// VR_Test_Check(vr_tp_early == 0, sprintf("every throw read in the air at %g m (%g touched something first)", VR_TP_DIST2, vr_tp_early));
 		t0 = G->vr_tp_early == 0.0f;
-		bi::sprintf (QSTRS(60343, "every throw read in the air at %g m (%g touched something fi..."), G->AID_LAVA_NAILS_, G->vr_tp_early);
+		bi::sprintf (qstr::every_throw_read_in_the_air, G->AID_LAVA_NAILS_, G->vr_tp_early);
 		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(vr_tp_hit[1] >= vr_tp_hit[0] + 3, sprintf("good throws settle point first more often (%g of %g, %g without)", vr_tp_hit[1], VR_TP_GOOD, vr_tp_hit[
 		t0 = G->vr_tp_hit[1] >= (G->vr_tp_hit[0] + 3.0f);
-		bi::sprintf (QSTRS(60344, "good throws settle point first more often (%g of %g, %g with..."), G->vr_tp_hit[1], G->IID_EMPATHY_SHIELDS_, G->vr_tp_hit[0]);
+		bi::sprintf (qstr::good_throws_settle_point_first_more, G->vr_tp_hit[1], G->IID_EMPATHY_SHIELDS_, G->vr_tp_hit[0]);
 		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(vr_tp_hit[4] >= 9 && vr_tp_hit[4] >= vr_tp_hit[3] + 4, sprintf("VR-style overhand throws: most point first (%g of %g, %g without)", vr_tp_hit[4], 
 		t0 = G->vr_tp_hit[4] >= 9.0f && G->vr_tp_hit[4] >= (G->vr_tp_hit[3] + 4.0f);
-		bi::sprintf (QSTRS(60345, "VR-style overhand throws: most point first (%g of %g, %g wit..."), G->vr_tp_hit[4], G->IID_EMPATHY_SHIELDS_, G->vr_tp_hit[3]);
+		bi::sprintf (qstr::vr_style_overhand_throws_most_point, G->vr_tp_hit[4], G->IID_EMPATHY_SHIELDS_, G->vr_tp_hit[3]);
 		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// float spunSw = VR_TP_SPUN / 2;
 		spunSw = 3.0f;
 		// VR_Test_Check((vr_tp_spunsw[1] <= vr_tp_spunsw[0] + 1) && (vr_tp_tumblesw[1] >= vr_tp_tumblesw[0] * 0.85),
 		t0 = G->vr_tp_spunsw[1] <= (G->vr_tp_spunsw[0] + 1.0f) && G->vr_tp_tumblesw[1] >= (G->vr_tp_tumblesw[0] * 0.850000024f);
 		// vr_tp_tumblesw[1] / spunSw, vr_tp_tumblesw[0] / spunSw));
-		bi::sprintf (QSTRS(60346, "spun sword throws stay a tumble (%g point first, %g without;..."), G->vr_tp_spunsw[1], G->vr_tp_spunsw[0], G->vr_tp_tumblesw[1] / spunSw, G->vr_tp_tumblesw[0] / spunSw);
+		bi::sprintf (qstr::spun_sword_throws_stay_a_tumble, G->vr_tp_spunsw[1], G->vr_tp_spunsw[0], G->vr_tp_tumblesw[1] / spunSw, G->vr_tp_tumblesw[0] / spunSw);
 		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check((vr_tp_hit[8] >= 4) && (vr_tp_hit[5] >= 11), sprintf("the extreme settings steady even spun throws (%g of %g) and the VR ones (%g of %g)", vr_tp_h
 		t1 = G->vr_tp_hit[5] >= 11.0f;
 		t0 = (G->vr_tp_hit[8] >= 4.0f) && t1;
-		bi::sprintf (QSTRS(60347, "the extreme settings steady even spun throws (%g of %g) and ..."), G->vr_tp_hit[8], G->QVR_HS_RIGHT_HIP_HOLSTER_, G->vr_tp_hit[5], G->IID_EMPATHY_SHIELDS_);
+		bi::sprintf (qstr::the_extreme_settings_steady_even_spun, G->vr_tp_hit[8], G->QVR_HS_RIGHT_HIP_HOLSTER_, G->vr_tp_hit[5], G->IID_EMPATHY_SHIELDS_);
 		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// float same = TRUE;
 		same = G->TRUE_;
@@ -1639,18 +1668,18 @@ void VR_TP_Frame ()
 		}
 		t0 = t0 && t1;
 		// sprintf("axes fly the same in every pass (spin %.3f, %.3f, %.3f rad/s)", vr_tp_tumble[3] / VR_TP_AXES, vr_tp_tumble[4] / VR_TP_AXES, vr_tp_tumble[5] / VR_TP_AXE
-		bi::sprintf (QSTRS(60349, "axes fly the same in every pass (spin %.3f, %.3f, %.3f rad/s..."), G->vr_tp_tumble[3] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->vr_tp_tumble[4] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->vr_tp_tumble[5] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		bi::sprintf (qstr::axes_fly_the_same_in_every, G->vr_tp_tumble[3] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->vr_tp_tumble[4] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->vr_tp_tumble[5] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// float half = VR_TP_ANY / 2;
 		half = 8.0f;
 		// vr_tp_anyb[1], vr_tp_anyb[2], half));
-		qc::VR_Test_Print(game::Str (QI(bi::sprintf (QSTRS(60350, "%s: any way throws point first: swords off %g, on %g, extrem..."), G->vr_test_tag, G->vr_tp_anyb[0], G->vr_tp_anyb[1], G->vr_tp_anyb[2], half).bits ())));
+		qc::VR_Test_Print(game::Str (QI(bi::sprintf (qstr::s_any_way_throws_point_first, G->vr_test_tag, G->vr_tp_anyb[0], G->vr_tp_anyb[1], G->vr_tp_anyb[2], half).bits ())));
 		// vr_tp_anyb[5], half, vr_tp_angsum[13] / VR_TP_ANY));
-		qc::VR_Test_Print(game::Str (QI(bi::sprintf (QSTRS(60351, " daggers off %g, on %g, extreme %g of %g (mean %.0f degrees ..."), G->vr_tp_anyb[3], G->vr_tp_anyb[4], G->vr_tp_anyb[5], half, G->vr_tp_angsum[13] / G->QVR_VRBITS0_MAINHAND_PREVGRABBING_).bits ())));
+		qc::VR_Test_Print(game::Str (QI(bi::sprintf (qstr::daggers_off_g_on_g_extreme, G->vr_tp_anyb[3], G->vr_tp_anyb[4], G->vr_tp_anyb[5], half, G->vr_tp_angsum[13] / G->QVR_VRBITS0_MAINHAND_PREVGRABBING_).bits ())));
 		// VR_Test_Check(vr_tp_anyb[4] >= half - 2 && vr_tp_anyb[4] > vr_tp_anyb[3],
 		t0 = (G->vr_tp_anyb[4] >= (half - 2.0f)) && (G->vr_tp_anyb[4] > G->vr_tp_anyb[3]);
 		// sprintf("daggers let go any way settle point first in most throws (%g of %g; off %g; swords %g)", vr_tp_anyb[4], half, vr_tp_anyb[3], vr_tp_anyb[1]));
-		bi::sprintf (QSTRS(60352, "daggers let go any way settle point first in most throws (%g..."), G->vr_tp_anyb[4], half, G->vr_tp_anyb[3], G->vr_tp_anyb[1]);
+		bi::sprintf (qstr::daggers_let_go_any_way_settle, G->vr_tp_anyb[4], half, G->vr_tp_anyb[3], G->vr_tp_anyb[1]);
 		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// VR_TD_Start(); // (the thrown blades' blows: vr_throwdmg_test.qc; it ends the test)
 		qc::VR_TD_Start();

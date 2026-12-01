@@ -57,6 +57,156 @@ constexpr int ad_ClientRespawn = 10426;
 constexpr int ad_ClientDeath = 10427;
 constexpr int ad_ClientObituary = 10431;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm accepts {56626}; // " accepts "
+constexpr game::StrImm ammo_cells {67866}; // "........ Ammo Cells ("
+constexpr game::StrImm ammo_rockets {67865}; // "........ Ammo Rockets ("
+constexpr game::StrImm ammo_shells {67863}; // "........ Ammo Shells ("
+constexpr game::StrImm ammo_spikes {67864}; // "........ Ammo Spikes ("
+constexpr game::StrImm ate_2_loads_of {56618}; // " ate 2 loads of "
+constexpr game::StrImm ate_a_lavaball_nl {56609}; // " ate a lavaball\n"
+constexpr game::StrImm becomes_bored_with_life_nl {56637}; // " becomes bored with life\n"
+constexpr game::StrImm bled_to_death_nl {67911}; // " bled to death\n"
+constexpr game::StrImm blew_up_nl {56668}; // " blew up\n"
+constexpr game::StrImm burst_into_flames_nl {56682}; // " burst into flames\n"
+constexpr game::StrImm can_t_exist_on_slime_alone {56680}; // " can't exist on slime alone\n"
+constexpr game::StrImm cannot_resurrect_evil_mode_nl {67900}; // "Cannot resurrect EVIL mode!?!\n"
+constexpr game::StrImm checks_his_glasses_nl {56640}; // " checks his glasses\n"
+constexpr game::StrImm chewed_on {56616}; // " chewed on "
+constexpr game::StrImm decode_level_parms_nl {67885}; // "........ Decode (Level) Parms\n"
+constexpr game::StrImm decode_worldspawn_inv_parms_nl {67848}; // "........ Decode Worldspawn Inv Parms\n"
+constexpr game::StrImm developer_only_start_nl {67890}; // ".............. Developer only start!\n"
+constexpr game::StrImm did_not_stick_around_nl {67905}; // " did not stick around\n"
+constexpr game::StrImm discharges_into_the_water_nl {56633}; // " discharges into the water.\n"
+constexpr game::StrImm e1m1 {56156}; // "e1m1"
+constexpr game::StrImm e2m1 {56556}; // "e2m1"
+constexpr game::StrImm e3m1 {56557}; // "e3m1"
+constexpr game::StrImm e4m1 {56558}; // "e4m1"
+constexpr game::StrImm eats {56622}; // " eats "
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm falling {56575}; // "falling"
+constexpr game::StrImm fc {67894}; // ".......... FC ("
+constexpr game::StrImm fell_to_his_death_nl {56670}; // " fell to his death\n"
+constexpr game::StrImm fraglimit {51093}; // "fraglimit"
+constexpr game::StrImm gets_a_frag_for_the_other {56641}; // " gets a frag for the other team\n"
+constexpr game::StrImm gl {67855}; // "GL "
+constexpr game::StrImm green_armor {67868}; // "........ Green Armor ("
+constexpr game::StrImm gulped_a_load_of_slime_nl {56679}; // " gulped a load of slime\n"
+constexpr game::StrImm info_player_coop {55342}; // "info_player_coop"
+constexpr game::StrImm info_player_deathmatch {56544}; // "info_player_deathmatch"
+constexpr game::StrImm info_player_start {56503}; // "info_player_start"
+constexpr game::StrImm info_player_start2 {56550}; // "info_player_start2"
+constexpr game::StrImm info_player_startdev {67889}; // "info_player_startdev"
+constexpr game::StrImm inventory_adding_axe_upgrade_nl {67874}; // "........ Inventory adding Axe Upgrade\n"
+constexpr game::StrImm inventory_adding_grapple_hook_nl {67878}; // "........ Inventory adding Grapple Hook\n"
+constexpr game::StrImm inventory_adding_lg_upgrade_nl {67884}; // "........ Inventory adding LG Upgrade\n"
+constexpr game::StrImm inventory_adding_ssg_upgrade_nl {67881}; // "........ Inventory adding SSG Upgrade\n"
+constexpr game::StrImm is_dead_jim_nl {67914}; // " is dead Jim!\n"
+constexpr game::StrImm is_too_evil_to_live_again {67912}; // " is too EVIL to live again!\n"
+constexpr game::StrImm lg {67857}; // "LG "
+constexpr game::StrImm live_map_variables_detected_nl {67843}; // "........ LIVE Map Variables Detected\n"
+constexpr game::StrImm loadingevil {67899}; // "loadingevil"
+constexpr game::StrImm loses_another_friend_nl {56642}; // " loses another friend\n"
+constexpr game::StrImm maps_start_bsp {53881}; // "maps/start.bsp"
+constexpr game::StrImm max_health {67862}; // "........ Max Health ("
+constexpr game::StrImm min_health {67861}; // "........ Min Health ("
+constexpr game::StrImm misc_outwater_wav {56564}; // "misc/outwater.wav"
+constexpr game::StrImm misc_water1_wav {56559}; // "misc/water1.wav"
+constexpr game::StrImm misc_water2_wav {56560}; // "misc/water2.wav"
+constexpr game::StrImm missing_info_player_start_nl {67892}; // ".............. missing info_player_start!\n"
+constexpr game::StrImm mows_down_a_teammate_nl {56639}; // " mows down a teammate\n"
+constexpr game::StrImm ng {67853}; // "NG "
+constexpr game::StrImm nl {62831}; // ")\n"
+constexpr game::StrImm nl_2 {53510}; // "\n"
+constexpr game::StrImm nl_r_wateralpha {67901}; // "\nr_wateralpha "
+constexpr game::StrImm no_axe_start_detected_nl {67849}; // "........ No Axe start detected\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm player_gasp1_wav {54521}; // "player/gasp1.wav"
+constexpr game::StrImm player_gasp2_wav {54522}; // "player/gasp2.wav"
+constexpr game::StrImm player_h2ojump_wav {56590}; // "player/h2ojump.wav"
+constexpr game::StrImm player_inh2o_wav {56566}; // "player/inh2o.wav"
+constexpr game::StrImm player_inlava_wav {56565}; // "player/inlava.wav"
+constexpr game::StrImm player_land2_wav {56591}; // "player/land2.wav"
+constexpr game::StrImm player_land_wav {53912}; // "player/land.wav"
+constexpr game::StrImm player_slimbrn2_wav {56567}; // "player/slimbrn2.wav"
+constexpr game::StrImm pr_checkextension {67897}; // "pr_checkextension"
+constexpr game::StrImm putclientinserver_nl {67893}; // "........ PutClientInServer\n"
+constexpr game::StrImm r_wateralpha {51096}; // "r_wateralpha"
+constexpr game::StrImm reading_map_variables_nl {67886}; // "........ Reading Map Variables\n"
+constexpr game::StrImm red_armor {67870}; // "........ Red Armor ("
+constexpr game::StrImm registered {51097}; // "registered"
+constexpr game::StrImm removing_grapple_hook_nl {67873}; // "........ Removing Grapple Hook!\n"
+constexpr game::StrImm removing_shadow_axe_nl {67877}; // "........ Removing Shadow Axe!\n"
+constexpr game::StrImm reset_health {67859}; // "........ Reset Health ("
+constexpr game::StrImm resetting_map_variables_nl {67844}; // "........ RESETTING Map Variables\n"
+constexpr game::StrImm restart_nl {56537}; // "restart\n"
+constexpr game::StrImm rides {56624}; // " rides "
+constexpr game::StrImm rl {67856}; // "RL "
+constexpr game::StrImm s_boomstick_nl {56617}; // "'s boomstick\n"
+constexpr game::StrImm s_buckshot_nl {56619}; // "'s buckshot\n"
+constexpr game::StrImm s_discharge_nl {56652}; // "'s discharge\n"
+constexpr game::StrImm s_grenade_nl {56651}; // "'s grenade\n"
+constexpr game::StrImm s_pineapple_nl {56623}; // "'s pineapple\n"
+constexpr game::StrImm s_rocket_nl {56625}; // "'s rocket\n"
+constexpr game::StrImm s_shaft_nl {56627}; // "'s shaft\n"
+constexpr game::StrImm s_telefrag_nl {56632}; // "'s telefrag\n"
+constexpr game::StrImm samelevel {51098}; // "samelevel"
+constexpr game::StrImm satan_s_power_deflects {56631}; // "Satan's power deflects "
+constexpr game::StrImm save_game_found_nl {67896}; // ") Save Game Found!\n"
+constexpr game::StrImm setnewparms_nl {67842}; // "........ SetNewParms\n"
+constexpr game::StrImm sg {67851}; // "SG "
+constexpr game::StrImm skill_4_death_detected_nl {67895}; // ") Skill 4 death detected!\n"
+constexpr game::StrImm sleeps_with_the_fishes_nl {56677}; // " sleeps with the fishes\n"
+constexpr game::StrImm sliding_unbreakable_obj_at {67903}; // "[SLIDING] Unbreakable obj at "
+constexpr game::StrImm sng {67854}; // "SNG "
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm spawn_locations_found {67887}; // "...... Spawn locations found ("
+constexpr game::StrImm spawn_locations_missing_nl {67888}; // "...... Spawn locations Missing!\n"
+constexpr game::StrImm ssg {67852}; // "SSG "
+constexpr game::StrImm start {54065}; // "start"
+constexpr game::StrImm sucks_it_down_nl {56678}; // " sucks it down\n"
+constexpr game::StrImm sv_aim {51109}; // "sv_aim"
+constexpr game::StrImm sv_gravity {51111}; // "sv_gravity"
+constexpr game::StrImm teledeath {56628}; // "teledeath"
+constexpr game::StrImm teledeath2 {56630}; // "teledeath2"
+constexpr game::StrImm timelimit {51116}; // "timelimit"
+constexpr game::StrImm to {67860}; // ") To ("
+constexpr game::StrImm touched_the_void_nl {67913}; // " touched the void\n"
+constexpr game::StrImm tried_to_leave_nl {56610}; // " tried to leave\n"
+constexpr game::StrImm tries_to_put_the_pin_back {56634}; // " tries to put the pin back in\n"
+constexpr game::StrImm trigger_changelevel {55380}; // "trigger_changelevel"
+constexpr game::StrImm turned_into_hot_slag_nl {56683}; // " turned into hot slag\n"
+constexpr game::StrImm unique_info_player_start2_active_nl {67891}; // "........ Unique Info_Player_Start2 Active\n"
+constexpr game::StrImm visits_the_volcano_god_nl {56684}; // " visits the Volcano God\n"
+constexpr game::StrImm was_ax_murdered_by {56615}; // " was ax-murdered by "
+constexpr game::StrImm was_blasted_nl {67907}; // " was blasted\n"
+constexpr game::StrImm was_burnt_to_a_crisp_nl {67909}; // " was burnt to a crisp\n"
+constexpr game::StrImm was_cleaved_in_two_nl {56613}; // " was cleaved in two\n"
+constexpr game::StrImm was_gibbed_by {56650}; // " was gibbed by "
+constexpr game::StrImm was_killed_by_quake_nl {67904}; // " was killed by Quake!\n"
+constexpr game::StrImm was_nailed_by {56620}; // " was nailed by "
+constexpr game::StrImm was_pineappled_nl {67906}; // " was pineappled\n"
+constexpr game::StrImm was_poisoned_nl {67910}; // " was poisoned\n"
+constexpr game::StrImm was_punctured_by {56621}; // " was punctured by "
+constexpr game::StrImm was_sliced_to_pieces_nl {56614}; // " was sliced to pieces\n"
+constexpr game::StrImm was_squished_nl {56669}; // " was squished\n"
+constexpr game::StrImm was_struck_down_nl {67908}; // " was struck down\n"
+constexpr game::StrImm was_telefragged_by {56629}; // " was telefragged by "
+constexpr game::StrImm water_alpha {67902}; // "........ Water Alpha ("
+constexpr game::StrImm weapon_give {67850}; // "........ Weapon Give ( "
+constexpr game::StrImm weapon_take {67858}; // "........ Weapon Take ( "
+constexpr game::StrImm worldspawn_adding_axe_upgrade_nl {67872}; // "........ Worldspawn adding Axe Upgrade\n"
+constexpr game::StrImm worldspawn_adding_grapple_hook_nl {67876}; // "........ Worldspawn adding Grapple Hook\n"
+constexpr game::StrImm worldspawn_adding_lg_upgrade_nl {67883}; // "........ Worldspawn adding LG Upgrade\n"
+constexpr game::StrImm worldspawn_adding_ssg_upgrade_nl {67880}; // "........ Worldspawn adding SSG Upgrade\n"
+constexpr game::StrImm worldspawn_removing_axe_upgrade_nl {67871}; // "........ Worldspawn removing Axe Upgrade\n"
+constexpr game::StrImm worldspawn_removing_grapple_hook_nl {67875}; // "........ Worldspawn removing Grapple Hook\n"
+constexpr game::StrImm worldspawn_removing_lg_upgrade_nl {67882}; // "........ Worldspawn removing LG Upgrade\n"
+constexpr game::StrImm worldspawn_removing_ssg_upgrade_nl {67879}; // "........ Worldspawn removing SSG Upgrade\n"
+constexpr game::StrImm yellow_armor {67869}; // "........ Yellow Armor ("
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -73,7 +223,7 @@ void ad_SetNewParms ()
 	const FnFrame frame (fnum::ad_SetNewParms);
 	float t0;
 	// dprint("\b[CLIENT]\b SetNewParms\n");
-	bi::dprint (QSTRS(67842, "........ SetNewParms\n"));
+	bi::dprint (qstr::setnewparms_nl);
 	// ad_update_configflag(ad_SVR_SPAWN_BIT1, ad_FALSE);
 	qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, G->cVR_OffHand);
 	// ad_update_configflag(ad_SVR_SPAWN_BIT2, ad_FALSE);
@@ -181,12 +331,12 @@ void ad_SetNewParms ()
 	// if (ad_mapvar_cvar) dprint("\b[CLIENT]\b LIVE Map Variables Detected\n");
 	if (G->ad_mapvar_cvar != 0.0f)
 	{
-		bi::dprint (QSTRS(67843, "........ LIVE Map Variables Detected\n"));
+		bi::dprint (qstr::live_map_variables_detected_nl);
 		// };
 		return;
 	}
 	// dprint("\b[CLIENT]\b RESETTING Map Variables\n");
-	bi::dprint (QSTRS(67844, "........ RESETTING Map Variables\n"));
+	bi::dprint (qstr::resetting_map_variables_nl);
 	// parm11 = parm12 = parm13 = parm14 = parm15 = parm16 = 0;
 	G->parm16 = 0.0f;
 	G->parm15 = 0.0f;
@@ -209,97 +359,97 @@ void ad_DecodeWorldParms (Ent self)
 	// ad_parm_items = parm1;
 	ad_parm_items = G->parm1;
 	// dprint("\b[CLIENT]\b Decode Worldspawn Inv Parms\n");
-	bi::dprint (QSTRS(67848, "........ Decode Worldspawn Inv Parms\n"));
+	bi::dprint (qstr::decode_worldspawn_inv_parms_nl);
 	// if (world.ad_no_axestart) dprint("\b[CLIENT]\b No Axe start detected\n");
 	if (E(G->world)->ad_no_axestart != 0.0f)
 	{
-		bi::dprint (QSTRS(67849, "........ No Axe start detected\n"));
+		bi::dprint (qstr::no_axe_start_detected_nl);
 	}
 	// if (world.ad_give_weapons) {
 	if (E(G->world)->ad_give_weapons != 0.0f)
 	{
 		// dprint("\b[CLIENT]\b Weapon Give ( ");
-		bi::dprint (QSTRS(67850, "........ Weapon Give ( "));
+		bi::dprint (qstr::weapon_give);
 		// if (world.ad_give_weapons & ad_IT_SHOTGUN) dprint("SG ");
 		if ((float)((int)E(G->world)->ad_give_weapons & (int)G->TRUE_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67851, "SG "));
+			bi::dprint (qstr::sg);
 		}
 		// if (world.ad_give_weapons & ad_IT_SUPER_SHOTGUN) dprint("SSG ");
 		if ((float)((int)E(G->world)->ad_give_weapons & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67852, "SSG "));
+			bi::dprint (qstr::ssg);
 		}
 		// if (world.ad_give_weapons & ad_IT_NAILGUN) dprint("NG ");
 		if ((float)((int)E(G->world)->ad_give_weapons & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67853, "NG "));
+			bi::dprint (qstr::ng);
 		}
 		// if (world.ad_give_weapons & ad_IT_SUPER_NAILGUN) dprint("SNG ");
 		if ((float)((int)E(G->world)->ad_give_weapons & (int)G->FL_CLIENT_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67854, "SNG "));
+			bi::dprint (qstr::sng);
 		}
 		// if (world.ad_give_weapons & ad_IT_GRENADE_LAUNCHER) dprint("GL ");
 		if ((float)((int)E(G->world)->ad_give_weapons & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67855, "GL "));
+			bi::dprint (qstr::gl);
 		}
 		// if (world.ad_give_weapons & ad_IT_ROCKET_LAUNCHER) dprint("RL ");
 		if ((float)((int)E(G->world)->ad_give_weapons & (int)G->FL_MONSTER_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67856, "RL "));
+			bi::dprint (qstr::rl);
 		}
 		// if (world.ad_give_weapons & ad_IT_LIGHTNING) dprint("LG ");
 		if ((float)((int)E(G->world)->ad_give_weapons & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67857, "LG "));
+			bi::dprint (qstr::lg);
 		}
 		// dprint(")\n");
-		bi::dprint (QSTRS(62831, ")\n"));
+		bi::dprint (qstr::nl);
 	}
 	// if (world.ad_take_weapons) {
 	if (E(G->world)->ad_take_weapons != 0.0f)
 	{
 		// dprint("\b[CLIENT]\b Weapon Take ( ");
-		bi::dprint (QSTRS(67858, "........ Weapon Take ( "));
+		bi::dprint (qstr::weapon_take);
 		// if (world.ad_take_weapons & ad_IT_SHOTGUN) dprint("SG ");
 		if ((float)((int)E(G->world)->ad_take_weapons & (int)G->TRUE_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67851, "SG "));
+			bi::dprint (qstr::sg);
 		}
 		// if (world.ad_take_weapons & ad_IT_SUPER_SHOTGUN) dprint("SSG ");
 		if ((float)((int)E(G->world)->ad_take_weapons & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67852, "SSG "));
+			bi::dprint (qstr::ssg);
 		}
 		// if (world.ad_take_weapons & ad_IT_NAILGUN) dprint("NG ");
 		if ((float)((int)E(G->world)->ad_take_weapons & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67853, "NG "));
+			bi::dprint (qstr::ng);
 		}
 		// if (world.ad_take_weapons & ad_IT_SUPER_NAILGUN) dprint("SNG ");
 		if ((float)((int)E(G->world)->ad_take_weapons & (int)G->FL_CLIENT_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67854, "SNG "));
+			bi::dprint (qstr::sng);
 		}
 		// if (world.ad_take_weapons & ad_IT_GRENADE_LAUNCHER) dprint("GL ");
 		if ((float)((int)E(G->world)->ad_take_weapons & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67855, "GL "));
+			bi::dprint (qstr::gl);
 		}
 		// if (world.ad_take_weapons & ad_IT_ROCKET_LAUNCHER) dprint("RL ");
 		if ((float)((int)E(G->world)->ad_take_weapons & (int)G->FL_MONSTER_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67856, "RL "));
+			bi::dprint (qstr::rl);
 		}
 		// if (world.ad_take_weapons & ad_IT_LIGHTNING) dprint("LG ");
 		if ((float)((int)E(G->world)->ad_take_weapons & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 		{
-			bi::dprint (QSTRS(67857, "LG "));
+			bi::dprint (qstr::lg);
 		}
 		// dprint(")\n");
-		bi::dprint (QSTRS(62831, ")\n"));
+		bi::dprint (qstr::nl);
 	}
 	// if (world.ad_no_axestart == ad_TRUE && ad_Client_QueryEvilmode() == ad_FALSE) {
 	t0 = E(G->world)->ad_no_axestart == G->TRUE_;
@@ -399,14 +549,14 @@ void ad_DecodeWorldParms (Ent self)
 		if (E(G->world)->ad_reset_health > 0.0f && E(G->world)->ad_reset_health <= G->VR_SHOVE_MINSPEED_)
 		{
 			// dprint("\b[CLIENT]\b Reset Health ("); dprint(ftos(parm2)); dprint(") To (");
-			bi::dprint (QSTRS(67859, "........ Reset Health ("));
+			bi::dprint (qstr::reset_health);
 			bi::dprint (bi::ftos (G->parm2));
-			bi::dprint (QSTRS(67860, ") To ("));
+			bi::dprint (qstr::to);
 			// parm2 = world.ad_reset_health;
 			G->parm2 = E(G->world)->ad_reset_health;
 			// dprint(ftos(parm2)); dprint(")\n");
 			bi::dprint (bi::ftos (G->parm2));
-			bi::dprint (QSTRS(62831, ")\n"));
+			bi::dprint (qstr::nl);
 			// else if (world.max_health > 0 && parm2 < world.max_health) {
 		}
 		else
@@ -414,9 +564,9 @@ void ad_DecodeWorldParms (Ent self)
 			if (E(G->world)->max_health > 0.0f && G->parm2 < E(G->world)->max_health)
 			{
 				// dprint("\b[CLIENT]\b Min Health ("); dprint(ftos(parm2)); dprint(") To (");
-				bi::dprint (QSTRS(67861, "........ Min Health ("));
+				bi::dprint (qstr::min_health);
 				bi::dprint (bi::ftos (G->parm2));
-				bi::dprint (QSTRS(67860, ") To ("));
+				bi::dprint (qstr::to);
 				// if (parm2 < world.max_health) parm2 = world.max_health;
 				if (G->parm2 < E(G->world)->max_health)
 				{
@@ -424,21 +574,21 @@ void ad_DecodeWorldParms (Ent self)
 				}
 				// dprint(ftos(parm2)); dprint(")\n");
 				bi::dprint (bi::ftos (G->parm2));
-				bi::dprint (QSTRS(62831, ")\n"));
+				bi::dprint (qstr::nl);
 			}
 			// if (parm2 > self.max_health && self.max_health > 0) {
 		}
 		if (G->parm2 > self->max_health && self->max_health > 0.0f)
 		{
 			// dprint("\b[CLIENT]\b Max Health ("); dprint(ftos(parm2)); dprint(") To (");
-			bi::dprint (QSTRS(67862, "........ Max Health ("));
+			bi::dprint (qstr::max_health);
 			bi::dprint (bi::ftos (G->parm2));
-			bi::dprint (QSTRS(67860, ") To ("));
+			bi::dprint (qstr::to);
 			// parm2 = self.max_health;
 			G->parm2 = self->max_health;
 			// dprint(ftos(parm2)); dprint(")\n");
 			bi::dprint (bi::ftos (G->parm2));
-			bi::dprint (QSTRS(62831, ")\n"));
+			bi::dprint (qstr::nl);
 		}
 		// if (world.ammo_shells || (world.currentammo && parm4 > 0)) {
 	}
@@ -452,9 +602,9 @@ void ad_DecodeWorldParms (Ent self)
 	if (t0 || t1)
 	{
 		// dprint("\b[CLIENT]\b Ammo Shells ("); dprint(ftos(parm4)); dprint(") To (");
-		bi::dprint (QSTRS(67863, "........ Ammo Shells ("));
+		bi::dprint (qstr::ammo_shells);
 		bi::dprint (bi::ftos (G->parm4));
-		bi::dprint (QSTRS(67860, ") To ("));
+		bi::dprint (qstr::to);
 		// if (world.currentammo) parm4 = world.ammo_shells;
 		if (E(G->world)->currentammo != 0.0f)
 		{
@@ -477,7 +627,7 @@ void ad_DecodeWorldParms (Ent self)
 		}
 		// dprint(ftos(parm4)); dprint(")\n");
 		bi::dprint (bi::ftos (G->parm4));
-		bi::dprint (QSTRS(62831, ")\n"));
+		bi::dprint (qstr::nl);
 	}
 	// if (world.ammo_nails || (world.currentammo && parm5 > 0)) {
 	t0 = E(G->world)->ammo_nails;
@@ -490,9 +640,9 @@ void ad_DecodeWorldParms (Ent self)
 	if (t0 || t1)
 	{
 		// dprint("\b[CLIENT]\b Ammo Spikes ("); dprint(ftos(parm5)); dprint(") To (");
-		bi::dprint (QSTRS(67864, "........ Ammo Spikes ("));
+		bi::dprint (qstr::ammo_spikes);
 		bi::dprint (bi::ftos (G->parm5));
-		bi::dprint (QSTRS(67860, ") To ("));
+		bi::dprint (qstr::to);
 		// if (world.currentammo) parm5 = world.ammo_nails;
 		if (E(G->world)->currentammo != 0.0f)
 		{
@@ -515,7 +665,7 @@ void ad_DecodeWorldParms (Ent self)
 		}
 		// dprint(ftos(parm5)); dprint(")\n");
 		bi::dprint (bi::ftos (G->parm5));
-		bi::dprint (QSTRS(62831, ")\n"));
+		bi::dprint (qstr::nl);
 	}
 	// if (world.ammo_rockets || (world.currentammo && parm6 > 0)) {
 	t0 = E(G->world)->ammo_rockets;
@@ -528,9 +678,9 @@ void ad_DecodeWorldParms (Ent self)
 	if (t0 || t1)
 	{
 		// dprint("\b[CLIENT]\b Ammo Rockets ("); dprint(ftos(parm6)); dprint(") To (");
-		bi::dprint (QSTRS(67865, "........ Ammo Rockets ("));
+		bi::dprint (qstr::ammo_rockets);
 		bi::dprint (bi::ftos (G->parm6));
-		bi::dprint (QSTRS(67860, ") To ("));
+		bi::dprint (qstr::to);
 		// if (world.currentammo) parm6 = world.ammo_rockets;
 		if (E(G->world)->currentammo != 0.0f)
 		{
@@ -553,7 +703,7 @@ void ad_DecodeWorldParms (Ent self)
 		}
 		// dprint(ftos(parm6)); dprint(")\n");
 		bi::dprint (bi::ftos (G->parm6));
-		bi::dprint (QSTRS(62831, ")\n"));
+		bi::dprint (qstr::nl);
 	}
 	// if (world.ammo_cells || (world.currentammo && parm7 > 0)) {
 	t0 = E(G->world)->ammo_cells;
@@ -566,9 +716,9 @@ void ad_DecodeWorldParms (Ent self)
 	if (t0 || t1)
 	{
 		// dprint("\b[CLIENT]\b Ammo Cells ("); dprint(ftos(parm7)); dprint(") To (");
-		bi::dprint (QSTRS(67866, "........ Ammo Cells ("));
+		bi::dprint (qstr::ammo_cells);
 		bi::dprint (bi::ftos (G->parm7));
-		bi::dprint (QSTRS(67860, ") To ("));
+		bi::dprint (qstr::to);
 		// if (world.currentammo) parm7 = world.ammo_cells;
 		if (E(G->world)->currentammo != 0.0f)
 		{
@@ -591,7 +741,7 @@ void ad_DecodeWorldParms (Ent self)
 		}
 		// dprint(ftos(parm7)); dprint(")\n");
 		bi::dprint (bi::ftos (G->parm7));
-		bi::dprint (QSTRS(62831, ")\n"));
+		bi::dprint (qstr::nl);
 	}
 	// if (world.armortype > 0) {
 	if (E(G->world)->armortype > 0.0f)
@@ -616,9 +766,9 @@ void ad_DecodeWorldParms (Ent self)
 				G->parm3 = G->VR_SHOVE_MINSPEED_;
 			}
 			// dprint("\b[CLIENT]\b Green Armor ("); dprint(ftos(parm3)); dprint(")\n");
-			bi::dprint (QSTRS(67868, "........ Green Armor ("));
+			bi::dprint (qstr::green_armor);
 			bi::dprint (bi::ftos (G->parm3));
-			bi::dprint (QSTRS(62831, ")\n"));
+			bi::dprint (qstr::nl);
 			// };
 			return;
 		}
@@ -635,9 +785,9 @@ void ad_DecodeWorldParms (Ent self)
 				G->parm3 = G->MIN_CHARMER_DISTANCE_;
 			}
 			// dprint("\b[CLIENT]\b Yellow Armor ("); dprint(ftos(parm3)); dprint(")\n");
-			bi::dprint (QSTRS(67869, "........ Yellow Armor ("));
+			bi::dprint (qstr::yellow_armor);
 			bi::dprint (bi::ftos (G->parm3));
-			bi::dprint (QSTRS(62831, ")\n"));
+			bi::dprint (qstr::nl);
 			// };
 			return;
 		}
@@ -654,9 +804,9 @@ void ad_DecodeWorldParms (Ent self)
 				G->parm3 = G->MAX_CHARMER_DISTANCE_;
 			}
 			// dprint("\b[CLIENT]\b Red Armor ("); dprint(ftos(parm3)); dprint(")\n");
-			bi::dprint (QSTRS(67870, "........ Red Armor ("));
+			bi::dprint (qstr::red_armor);
 			bi::dprint (bi::ftos (G->parm3));
-			bi::dprint (QSTRS(62831, ")\n"));
+			bi::dprint (qstr::nl);
 			// };
 			return;
 		}
@@ -679,7 +829,7 @@ void ad_SyncModInventory ()
 		if (E(G->world)->ad_upgrade_axe < 0.0f)
 		{
 			// dprint("\b[MODINV]\b Worldspawn removing Axe Upgrade\n");
-			bi::dprint (QSTRS(67871, "........ Worldspawn removing Axe Upgrade\n"));
+			bi::dprint (qstr::worldspawn_removing_axe_upgrade_nl);
 			// parm10 = parm10 - (parm10 & ad_IT_UPGRADE_AXE);
 			G->parm10 = G->parm10 - (float)((int)G->parm10 & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 			// ad_update_configflag(ad_SVR_UPDAXE, ad_FALSE);
@@ -689,7 +839,7 @@ void ad_SyncModInventory ()
 		else if (E(G->world)->ad_upgrade_axe > 0.0f)
 		{
 			// dprint("\b[MODINV]\b Worldspawn adding Axe Upgrade\n");
-			bi::dprint (QSTRS(67872, "........ Worldspawn adding Axe Upgrade\n"));
+			bi::dprint (qstr::worldspawn_adding_axe_upgrade_nl);
 			// parm10 = parm10 | ad_IT_UPGRADE_AXE;
 			G->parm10 = (float)((int)G->parm10 | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 			// parm1 = parm1 | ad_IT_AXE;
@@ -700,7 +850,7 @@ void ad_SyncModInventory ()
 			if ((float)((int)G->parm10 & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 			{
 				// dprint ("\b[MODINV]\b Removing Grapple Hook!\n");
-				bi::dprint (QSTRS(67873, "........ Removing Grapple Hook!\n"));
+				bi::dprint (qstr::removing_grapple_hook_nl);
 				// parm10 = parm10 - (parm10 & ad_IT_UPGRADE_GHOOK);
 				G->parm10 = G->parm10 - (float)((int)G->parm10 & (int)G->VR_HANDGUARD_MAIN_);
 				// ad_update_configflag(ad_SVR_UPDGHOOK, ad_FALSE);
@@ -711,7 +861,7 @@ void ad_SyncModInventory ()
 		else if ((float)((int)G->parm10 & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 		{
 			// dprint("\b[MODINV]\b Inventory adding Axe Upgrade\n");
-			bi::dprint (QSTRS(67874, "........ Inventory adding Axe Upgrade\n"));
+			bi::dprint (qstr::inventory_adding_axe_upgrade_nl);
 			// ad_update_configflag(ad_SVR_UPDAXE, ad_TRUE);
 			qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, G->TRUE_);
 		}
@@ -724,7 +874,7 @@ void ad_SyncModInventory ()
 		if (E(G->world)->ad_upgrade_ghook < 0.0f)
 		{
 			// dprint("\b[MODINV]\b Worldspawn removing Grapple Hook\n");
-			bi::dprint (QSTRS(67875, "........ Worldspawn removing Grapple Hook\n"));
+			bi::dprint (qstr::worldspawn_removing_grapple_hook_nl);
 			// parm10 = parm10 - (parm10 & ad_IT_UPGRADE_GHOOK);
 			G->parm10 = G->parm10 - (float)((int)G->parm10 & (int)G->VR_HANDGUARD_MAIN_);
 			// ad_update_configflag(ad_SVR_UPDGHOOK, ad_FALSE);
@@ -734,7 +884,7 @@ void ad_SyncModInventory ()
 		else if (E(G->world)->ad_upgrade_ghook > 0.0f)
 		{
 			// dprint("\b[MODINV]\b Worldspawn adding Grapple Hook\n");
-			bi::dprint (QSTRS(67876, "........ Worldspawn adding Grapple Hook\n"));
+			bi::dprint (qstr::worldspawn_adding_grapple_hook_nl);
 			// parm10 = parm10 | ad_IT_UPGRADE_GHOOK;
 			G->parm10 = (float)((int)G->parm10 | (int)G->VR_HANDGUARD_MAIN_);
 			// parm1 = parm1 | ad_IT_AXE;
@@ -745,7 +895,7 @@ void ad_SyncModInventory ()
 			if ((float)((int)G->parm10 & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 			{
 				// dprint ("\b[MODINV]\b Removing Shadow Axe!\n");
-				bi::dprint (QSTRS(67877, "........ Removing Shadow Axe!\n"));
+				bi::dprint (qstr::removing_shadow_axe_nl);
 				// parm10 = parm10 - (parm10 & ad_IT_UPGRADE_AXE);
 				G->parm10 = G->parm10 - (float)((int)G->parm10 & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 				// ad_update_configflag(ad_SVR_UPDAXE, ad_FALSE);
@@ -756,7 +906,7 @@ void ad_SyncModInventory ()
 		else if ((float)((int)G->parm10 & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 		{
 			// dprint("\b[MODINV]\b Inventory adding Grapple Hook\n");
-			bi::dprint (QSTRS(67878, "........ Inventory adding Grapple Hook\n"));
+			bi::dprint (qstr::inventory_adding_grapple_hook_nl);
 			// ad_update_configflag(ad_SVR_UPDGHOOK, ad_TRUE);
 			qc::ad_update_configflag(G->FL_FORCEGRABBABLE_, G->TRUE_);
 		}
@@ -765,7 +915,7 @@ void ad_SyncModInventory ()
 	if (E(G->world)->ad_upgrade_ssg < 0.0f)
 	{
 		// dprint("\b[MODINV]\b Worldspawn removing SSG Upgrade\n");
-		bi::dprint (QSTRS(67879, "........ Worldspawn removing SSG Upgrade\n"));
+		bi::dprint (qstr::worldspawn_removing_ssg_upgrade_nl);
 		// parm10 = parm10 - (parm10 & ad_IT_UPGRADE_SSG);
 		G->parm10 = G->parm10 - (float)((int)G->parm10 & (int)G->VR_ATT_DAGGER_);
 		// ad_update_configflag(ad_SVR_UPDSSG, ad_FALSE);
@@ -775,7 +925,7 @@ void ad_SyncModInventory ()
 	else if (E(G->world)->ad_upgrade_ssg > 0.0f)
 	{
 		// dprint("\b[MODINV]\b Worldspawn adding SSG Upgrade\n");
-		bi::dprint (QSTRS(67880, "........ Worldspawn adding SSG Upgrade\n"));
+		bi::dprint (qstr::worldspawn_adding_ssg_upgrade_nl);
 		// parm10 = parm10 | ad_IT_UPGRADE_SSG;
 		G->parm10 = (float)((int)G->parm10 | (int)G->VR_ATT_DAGGER_);
 		// parm1 = parm1 | ad_IT_SUPER_SHOTGUN;
@@ -787,7 +937,7 @@ void ad_SyncModInventory ()
 	else if ((float)((int)G->parm10 & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// dprint("\b[MODINV]\b Inventory adding SSG Upgrade\n");
-		bi::dprint (QSTRS(67881, "........ Inventory adding SSG Upgrade\n"));
+		bi::dprint (qstr::inventory_adding_ssg_upgrade_nl);
 		// ad_update_configflag(ad_SVR_UPDSSG, ad_TRUE);
 		qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_, G->TRUE_);
 	}
@@ -807,7 +957,7 @@ void ad_SyncModInventory ()
 	if (E(G->world)->ad_upgrade_lg < 0.0f)
 	{
 		// dprint("\b[MODINV]\b Worldspawn removing LG Upgrade\n");
-		bi::dprint (QSTRS(67882, "........ Worldspawn removing LG Upgrade\n"));
+		bi::dprint (qstr::worldspawn_removing_lg_upgrade_nl);
 		// parm10 = parm10 - (parm10 & ad_IT_UPGRADE_LG);
 		G->parm10 = G->parm10 - (float)((int)G->parm10 & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// ad_update_configflag(ad_SVR_UPDLG, ad_FALSE);
@@ -819,7 +969,7 @@ void ad_SyncModInventory ()
 	if (E(G->world)->ad_upgrade_lg > 0.0f)
 	{
 		// dprint("\b[MODINV]\b Worldspawn adding LG Upgrade\n");
-		bi::dprint (QSTRS(67883, "........ Worldspawn adding LG Upgrade\n"));
+		bi::dprint (qstr::worldspawn_adding_lg_upgrade_nl);
 		// parm10 = parm10 | ad_IT_UPGRADE_LG;
 		G->parm10 = (float)((int)G->parm10 | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// parm1 = parm1 | ad_IT_LIGHTNING;
@@ -833,7 +983,7 @@ void ad_SyncModInventory ()
 	if ((float)((int)G->parm10 & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// dprint("\b[MODINV]\b Inventory adding LG Upgrade\n");
-		bi::dprint (QSTRS(67884, "........ Inventory adding LG Upgrade\n"));
+		bi::dprint (qstr::inventory_adding_lg_upgrade_nl);
 		// ad_update_configflag(ad_SVR_UPDLG, ad_TRUE);
 		qc::ad_update_configflag(G->QVR_VRBITS0_HANDSTRACKED_, G->TRUE_);
 	}
@@ -847,14 +997,14 @@ void ad_DecodeLevelParms ()
 	const FnFrame frame (fnum::ad_DecodeLevelParms);
 	const Ent self = game::self ();
 	// dprint("\b[CLIENT]\b Decode (Level) Parms\n");
-	bi::dprint (QSTRS(67885, "........ Decode (Level) Parms\n"));
+	bi::dprint (qstr::decode_level_parms_nl);
 	// ad_mapvar_cvar = ad_TRUE;
 	G->ad_mapvar_cvar = G->TRUE_;
 	// if (serverflags & ad_SVR_RUNE_ALL) {
 	if ((float)((int)G->serverflags & (int)G->VR_GRAB_AMMO_POUCH_) != 0.0f)
 	{
 		// if (world.model == "maps/start.bsp") ad_SetNewParms ();
-		if (QCPP_SEQ(E(G->world)->model, QSTR(53881, "maps/start.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_start_bsp))
 		{
 			qc::ad_SetNewParms();
 		}
@@ -900,7 +1050,7 @@ void ad_DecodeLevelParms ()
 	// ad_Client_CheckEvilInv(self);
 	qc::ad_Client_CheckEvilInv(G->self);
 	// dprint("\b[CLIENT]\b Reading Map Variables\n");
-	bi::dprint (QSTRS(67886, "........ Reading Map Variables\n"));
+	bi::dprint (qstr::reading_map_variables_nl);
 	// ad_mapvar[0] = parm11; ad_mapvar[1] = parm12; ad_mapvar[2] = parm13;
 	G->ad_mapvar[0] = G->parm11;
 	G->ad_mapvar[1] = G->parm12;
@@ -926,7 +1076,7 @@ void ad_GotoNextMap ()
 	const FnFrame frame (fnum::ad_GotoNextMap);
 	bool t0;
 	// if (cvar("samelevel")) changelevel (mapname);
-	t0 = bi::cvar (QSTRS(51098, "samelevel")) != 0.0f;
+	t0 = bi::cvar (qstr::samelevel) != 0.0f;
 	if (t0)
 	{
 		bi::changelevel (G->mapname);
@@ -946,13 +1096,13 @@ void ad_NextLevel ()
 	float t0;
 	int ad_o;
 	// if (mapname == "start") {
-	if (QCPP_SEQ(G->mapname, QSTR(54065, "start")))
+	if (QCPP_SEQ(G->mapname, qstr::start))
 	{
 		// if (!cvar("registered")) mapname = "e1m1";
-		t0 = bi::cvar (QSTRS(51097, "registered"));
+		t0 = bi::cvar (qstr::registered);
 		if (!QI(t0))
 		{
-			G->mapname = QSTRS(56156, "e1m1");
+			G->mapname = qstr::e1m1;
 			// else if (ad_query_configflag(ad_SVR_RUNE_KEY1) == ad_FALSE) {
 		}
 		else
@@ -961,7 +1111,7 @@ void ad_NextLevel ()
 			if (F(OFS_RETURN) == G->cVR_OffHand)
 			{
 				// mapname = "e1m1";
-				G->mapname = QSTRS(56156, "e1m1");
+				G->mapname = qstr::e1m1;
 				// ad_update_configflag(ad_SVR_RUNE_KEY1, ad_TRUE);
 				qc::ad_update_configflag(G->TRUE_, G->TRUE_);
 				// else if (ad_query_configflag(ad_SVR_RUNE_KEY2) == ad_FALSE) {
@@ -972,7 +1122,7 @@ void ad_NextLevel ()
 				if (F(OFS_RETURN) == G->cVR_OffHand)
 				{
 					// mapname = "e2m1";
-					G->mapname = QSTRS(56556, "e2m1");
+					G->mapname = qstr::e2m1;
 					// ad_update_configflag(ad_SVR_RUNE_KEY1, ad_TRUE);
 					qc::ad_update_configflag(G->TRUE_, G->TRUE_);
 					// else if (ad_query_configflag(ad_SVR_RUNE_KEY3) == ad_FALSE) {
@@ -983,7 +1133,7 @@ void ad_NextLevel ()
 					if (F(OFS_RETURN) == G->cVR_OffHand)
 					{
 						// mapname = "e3m1";
-						G->mapname = QSTRS(56557, "e3m1");
+						G->mapname = qstr::e3m1;
 						// ad_update_configflag(ad_SVR_RUNE_KEY1, ad_TRUE);
 						qc::ad_update_configflag(G->TRUE_, G->TRUE_);
 						// else if (ad_query_configflag(ad_SVR_RUNE_KEY4) == ad_FALSE) {
@@ -994,7 +1144,7 @@ void ad_NextLevel ()
 						if (F(OFS_RETURN) == G->cVR_OffHand)
 						{
 							// mapname = "e4m1";
-							G->mapname = QSTRS(56558, "e4m1");
+							G->mapname = qstr::e4m1;
 							// ad_update_configflag(ad_SVR_RUNE_KEY1, ad_FALSE);
 							qc::ad_update_configflag(G->TRUE_, G->cVR_OffHand);
 							// ad_update_configflag(ad_SVR_RUNE_KEY2, ad_FALSE);
@@ -1015,12 +1165,12 @@ void ad_NextLevel ()
 	}
 	else
 	{
-		ad_o = bi::find (G->world, fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
+		ad_o = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
 		// if (!ad_o) {
 		if (!ad_o)
 		{
 			// mapname = "start";
-			G->mapname = QSTRS(54065, "start");
+			G->mapname = qstr::start;
 			// ad_o = spawn();
 			ad_o = bi::spawn ().ofs ();
 			// ad_o.map = mapname;
@@ -1059,9 +1209,9 @@ void ad_CheckRules (Ent self)
 		return;
 	}
 	// ad_timelimit = cvar("timelimit") * 60;
-	ad_timelimit = bi::cvar (QSTRS(51116, "timelimit")) * 60.0f;
+	ad_timelimit = bi::cvar (qstr::timelimit) * 60.0f;
 	// ad_fraglimit = cvar("fraglimit");
-	ad_fraglimit = bi::cvar (QSTRS(51093, "fraglimit"));
+	ad_fraglimit = bi::cvar (qstr::fraglimit);
 	// if (ad_timelimit && time >= ad_timelimit) ad_NextLevel();
 	if (ad_timelimit && (G->time >= ad_timelimit))
 	{
@@ -1089,7 +1239,7 @@ void ad_SetupSpawnCoopLocations ()
 	const FnFrame frame (fnum::ad_SetupSpawnCoopLocations);
 	int ad_cooploc, ad_prevloc;
 	// ad_cooploc = find (world, classname, "info_player_coop");
-	ad_cooploc = bi::find (G->world, fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
+	ad_cooploc = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
 	// ad_prevloc = world;
 	ad_prevloc = G->world.ofs ();
 	// if (ad_cooploc) {
@@ -1118,23 +1268,21 @@ void ad_SetupSpawnCoopLocations ()
 			// ad_coop_ent.count = ad_coop_ent.count + 1;
 			G->ad_coop_ent.set (&qfields::count, E(G->ad_coop_ent)->count + 1.0f);
 			// ad_cooploc = find(ad_cooploc, classname, "info_player_coop");
-			ad_cooploc = bi::find (Ent (ad_cooploc), fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
+			ad_cooploc = bi::find (Ent (ad_cooploc), fld::classname, qstr::info_player_coop).ofs ();
 		}
 		// }
 		// ad_prevloc.owner = ad_coop_ent;
 		Ent (ad_prevloc).set (&qfields::owner, G->ad_coop_ent);
 		// dprint("\b[COOP]\b Spawn locations found (");
-		bi::dprint (QSTRS(67887, "...... Spawn locations found ("));
 		// dprint(ftos(ad_coop_ent.count)); dprint(")\n");
-		bi::dprint (bi::ftos (E(G->ad_coop_ent)->count));
-		bi::dprint (QSTRS(62831, ")\n"));
+		game::dprint (qstr::spawn_locations_found, E(G->ad_coop_ent)->count, qstr::nl);
 		// };
 		return;
 	}
 	// dprint("\b[COOP]\b Spawn locations Missing!\n");
-	bi::dprint (QSTRS(67888, "...... Spawn locations Missing!\n"));
+	bi::dprint (qstr::spawn_locations_missing_nl);
 	// ad_coop_ent = find (world, classname, "info_player_start");
-	G->ad_coop_ent = Ent (bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ());
+	G->ad_coop_ent = Ent (bi::find (G->world, fld::classname, qstr::info_player_start).ofs ());
 	// if (!ad_coop_ent) ad_coop_ent = ad_client_ent;
 	if (!G->ad_coop_ent)
 	{
@@ -1155,19 +1303,19 @@ Ent ad_SelectSpawnPoint ()
 	// if (!ad_lastspawn) ad_lastspawn = find (world, classname, "info_player_start");
 	if (!G->ad_lastspawn)
 	{
-		G->ad_lastspawn = Ent (bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ());
+		G->ad_lastspawn = Ent (bi::find (G->world, fld::classname, qstr::info_player_start).ofs ());
 	}
 	// if (ad_developer > 0 && coop == 0 && deathmatch == 0) {
 	t0 = (G->ad_developer > 0.0f) && (G->coop == 0.0f);
 	if (t0 && (G->deathmatch == 0.0f))
 	{
 		// ad_spot = find( world, classname, "info_player_startdev");
-		ad_spot = bi::find (G->world, fld::classname, QSTRS(67889, "info_player_startdev")).ofs ();
+		ad_spot = bi::find (G->world, fld::classname, qstr::info_player_startdev).ofs ();
 		// if (ad_spot) {
 		if (ad_spot)
 		{
 			// dprint ("\b[CLIENT_SPAWN]\b Developer only start!\n");
-			bi::dprint (QSTRS(67890, ".............. Developer only start!\n"));
+			bi::dprint (qstr::developer_only_start_nl);
 			// return ad_spot;
 			return Ent (ad_spot);
 		}
@@ -1219,7 +1367,7 @@ Ent ad_SelectSpawnPoint ()
 		if ((float)((int)E(G->ad_lastspawn)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 		{
 			// ad_lastspawn = find (world, classname, "info_player_start");
-			G->ad_lastspawn = Ent (bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ());
+			G->ad_lastspawn = Ent (bi::find (G->world, fld::classname, qstr::info_player_start).ofs ());
 		}
 		// return ad_lastspawn;
 		return G->ad_lastspawn;
@@ -1232,11 +1380,11 @@ Ent ad_SelectSpawnPoint ()
 		// ad_spot = find(ad_spot, classname, "info_player_deathmatch");
 s489470:
 		frame.loop ();
-		ad_spot = bi::find (Ent (ad_spot), fld::classname, QSTRS(56544, "info_player_deathmatch")).ofs ();
+		ad_spot = bi::find (Ent (ad_spot), fld::classname, qstr::info_player_deathmatch).ofs ();
 		// if (ad_spot == world) ad_spot = find (world, classname, "info_player_start");
 		if (ad_spot == G->world.ofs ())
 		{
-			ad_spot = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
+			ad_spot = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
 		}
 		// if (ad_spot != world) {
 		if (!(ad_spot != G->world.ofs ())) goto s489470;
@@ -1296,7 +1444,7 @@ s489470:
 	// if (ad_start2 > 0) dprint("\b[CLIENT]\b Unique Info_Player_Start2 Active\n");
 	if (ad_start2 > 0.0f)
 	{
-		bi::dprint (QSTRS(67891, "........ Unique Info_Player_Start2 Active\n"));
+		bi::dprint (qstr::unique_info_player_start2_active_nl);
 	}
 	// ad_runeactive = ad_query_configflag(ad_SVR_RUNE_ALL);
 	ad_runeactive = qc::ad_query_configflag(G->VR_GRAB_AMMO_POUCH_);
@@ -1305,7 +1453,7 @@ s489470:
 	if ((ad_runeactive > 0.0f) || t1)
 	{
 		// ad_spot = find (world, classname, "info_player_start2");
-		ad_spot = bi::find (G->world, fld::classname, QSTRS(56550, "info_player_start2")).ofs ();
+		ad_spot = bi::find (G->world, fld::classname, qstr::info_player_start2).ofs ();
 		// while (ad_spot) {
 		for (;;)
 		{
@@ -1329,16 +1477,16 @@ s489470:
 				return Ent (ad_spot);
 			}
 			// ad_spot = find(ad_spot, classname, "info_player_start2");
-			ad_spot = bi::find (Ent (ad_spot), fld::classname, QSTRS(56550, "info_player_start2")).ofs ();
+			ad_spot = bi::find (Ent (ad_spot), fld::classname, qstr::info_player_start2).ofs ();
 		}
 		// }
 	}
 	// ad_spot = find (world, classname, "info_player_start");
-	ad_spot = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
+	ad_spot = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
 	// if (!ad_spot) dprint ("\b[CLIENT_SPAWN]\b missing info_player_start!\n");
 	if (!ad_spot)
 	{
-		bi::dprint (QSTRS(67892, ".............. missing info_player_start!\n"));
+		bi::dprint (qstr::missing_info_player_start_nl);
 	}
 	// return ad_spot;
 	return Ent (ad_spot);
@@ -1352,11 +1500,11 @@ void ad_PutClientInServer ()
 	const Ent self = game::self ();
 	int ad_spot, t0;
 	// dprint("\b[CLIENT]\b PutClientInServer\n");
-	bi::dprint (QSTRS(67893, "........ PutClientInServer\n"));
+	bi::dprint (qstr::putclientinserver_nl);
 	// ad_client_ent = self;
 	G->ad_client_ent = G->self;
 	// self.classname = "player";
-	self.set (&qfields::classname, QSTRS(53483, "player"));
+	self.set (&qfields::classname, qstr::player);
 	// self.ad_classtype = ad_CT_PLAYER;
 	self.set (&qfields::ad_classtype, G->AID_PLASMA_);
 	// self.ad_classgroup = ad_CG_PLAYERS;
@@ -1395,7 +1543,7 @@ void ad_PutClientInServer ()
 	}
 	else
 	{
-		self.set (&qfields::ad_target2, QSTRS(53425, ""));
+		self.set (&qfields::ad_target2, qstr::empty);
 		// if (ad_spot.ad_cameratarget) self.ad_cameratarget = ad_spot.ad_cameratarget;
 	}
 	if (E(ad_spot)->ad_cameratarget.id ())
@@ -1512,7 +1660,7 @@ void ad_PutClientInServer ()
 	// ad_player_stand1 ();
 	qc::ad_player_stand1(self);
 	// if (self.ad_cameratarget != "" && coop == 0) {
-	if (QCPP_SNE(self->ad_cameratarget, QSTR(53425, "")) && (G->coop == 0.0f))
+	if (QCPP_SNE(self->ad_cameratarget, qstr::empty) && (G->coop == 0.0f))
 	{
 		// self.enemy = find(world, targetname, self.ad_cameratarget);
 		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->ad_cameratarget));
@@ -1633,10 +1781,8 @@ void ad_PlayerPreThink ()
 			if (QI(t0))
 			{
 				// dprint("\b[RND_SYNC]\b FC ("); dprint(ftos(ad_framecount));
-				bi::dprint (QSTRS(67894, ".......... FC ("));
-				bi::dprint (bi::ftos (G->ad_framecount));
 				// dprint(") Skill 4 death detected!\n");
-				bi::dprint (QSTRS(67895, ") Skill 4 death detected!\n"));
+				game::dprint (qstr::fc, G->ad_framecount, qstr::skill_4_death_detected_nl);
 				// ad_chaoscount = 10;
 				G->ad_chaoscount = 10.0f;
 				// ad_framecount = ad_framecount + ad_RND_FRAMECOUNT;
@@ -1646,10 +1792,8 @@ void ad_PlayerPreThink ()
 			}
 			else
 			{
-				bi::dprint (QSTRS(67894, ".......... FC ("));
-				bi::dprint (bi::ftos (G->ad_framecount));
 				// dprint(") Save Game Found!\n");
-				bi::dprint (QSTRS(67896, ") Save Game Found!\n"));
+				game::dprint (qstr::fc, G->ad_framecount, qstr::save_game_found_nl);
 				// if (ad_chaoscount == 2) {
 			}
 		}
@@ -1660,7 +1804,7 @@ void ad_PlayerPreThink ()
 			if (QI(t0))
 			{
 				// localcmd ("restart\n");
-				bi::localcmd (QSTRS(56537, "restart\n"));
+				bi::localcmd (qstr::restart_nl);
 				// ad_prethink = ad_postthink = ad_TRUE;
 				G->ad_postthink = G->TRUE_;
 				G->ad_prethink = G->TRUE_;
@@ -1681,7 +1825,7 @@ void ad_PlayerPreThink ()
 		// self.ad_air_finished = time + ad_WATER_AIR;
 		game::self ().set (&qfields::ad_air_finished, G->time + G->IID_EMPATHY_SHIELDS_);
 		// ad_ext_active = cvar("pr_checkextension");
-		G->ad_ext_active = bi::cvar (QSTRS(67897, "pr_checkextension"));
+		G->ad_ext_active = bi::cvar (qstr::pr_checkextension);
 		// if (!ad_ext_active) {
 		if (!QI(G->ad_ext_active))
 		{
@@ -1701,7 +1845,7 @@ void ad_PlayerPreThink ()
 			qc::ad_trigger_cdtrack_change(game::self ());
 		}
 		// if (ad_trig_skybox != "") ad_trigger_skybox_change(self);
-		if (QI(QCPP_SNE(G->ad_trig_skybox, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(G->ad_trig_skybox, qstr::empty)))
 		{
 			qc::ad_trigger_skybox_change(G->self);
 		}
@@ -1709,7 +1853,7 @@ void ad_PlayerPreThink ()
 		if (G->ad_map_gravity != G->ad_DEF_GRAVITY)
 		{
 			// cvar_set("sv_gravity", ftos(ad_map_gravity));
-			bi::cvar_set (QSTRS(51111, "sv_gravity"), Str (QI (bi::ftos (G->ad_map_gravity).bits ())));
+			bi::cvar_set (qstr::sv_gravity, Str (QI (bi::ftos (G->ad_map_gravity).bits ())));
 		}
 		// if (ad_intermission_running > 0) { ad_impulse_notvalid(); ad_CycleIntermissionCamera(); return; }
 	}
@@ -1933,9 +2077,9 @@ void ad_PlayerPostThink ()
 			if (t0 && (G->ad_framecount > G->ad_RND_OFFSET))
 			{
 				// self.deathtype = "loadingevil";
-				game::self ().set (&qfields::deathtype, QSTRS(67899, "loadingevil"));
+				game::self ().set (&qfields::deathtype, qstr::loadingevil);
 				// ad_centerprint(self,"Cannot resurrect EVIL mode!?!\n");
-				qc::ad_centerprint(G->self, QSTRS(67900, "Cannot resurrect EVIL mode!?!\n"));
+				qc::ad_centerprint(G->self, qstr::cannot_resurrect_evil_mode_nl);
 				// ad_T_Damage(self, world, world, ad_MEGADEATH, ad_NOARMOR);
 				qc::ad_T_Damage(G->self, G->world, G->world, G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
 				// return;
@@ -1952,25 +2096,25 @@ void ad_PlayerPostThink ()
 				// ad_liquid_alpha = world.ad_water_alpha;
 				G->ad_liquid_alpha = E(G->world)->ad_water_alpha;
 				// stuffcmd(self, "\nr_wateralpha ");
-				qc::stuffcmd(G->self, QSTRS(67901, "\nr_wateralpha "));
+				qc::stuffcmd(G->self, qstr::nl_r_wateralpha);
 				// ad_lftos(self, ad_liquid_alpha ,1,3, ad_BUFFER_STUFFCMD);
 				qc::ad_lftos(G->self, G->ad_liquid_alpha, 1.0f, 3.0f, G->TRUE_);
 				// stuffcmd(self, "\n");
-				qc::stuffcmd(G->self, QSTRS(53510, "\n"));
+				qc::stuffcmd(G->self, qstr::nl_2);
 				// dprint("\b[CLIENT]\b Water Alpha (");
-				bi::dprint (QSTRS(67902, "........ Water Alpha ("));
+				bi::dprint (qstr::water_alpha);
 				// ad_lftos(self, ad_liquid_alpha ,1,3, ad_BUFFER_DPRINT);
 				qc::ad_lftos(G->self, G->ad_liquid_alpha, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 				// dprint(")\n");
-				bi::dprint (QSTRS(62831, ")\n"));
+				bi::dprint (qstr::nl);
 				// else ad_liquid_alpha = cvar("r_wateralpha");
 			}
 			else
 			{
-				G->ad_liquid_alpha = bi::cvar (QSTRS(51096, "r_wateralpha"));
+				G->ad_liquid_alpha = bi::cvar (qstr::r_wateralpha);
 				// ad_autoaim_cvar = cvar("sv_aim");
 			}
-			G->ad_autoaim_cvar = bi::cvar (QSTRS(51109, "sv_aim"));
+			G->ad_autoaim_cvar = bi::cvar (qstr::sv_aim);
 			// if (ad_fog_active) ad_change_fog(self);
 			if (G->ad_fog_active != 0.0f)
 			{
@@ -2163,11 +2307,11 @@ void ad_PlayerPostThink ()
 		return;
 	}
 	// if (self.ad_target2 != "") {
-	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_target2, qstr::empty)))
 	{
 		// ad_trigger_strs(self.ad_target2, self); self.ad_target2 = "";
 		qc::ad_trigger_strs(Str (QI(E(G->self)->ad_target2.bits ())), G->self);
-		game::self ().set (&qfields::ad_target2, QSTRS(53425, ""));
+		game::self ().set (&qfields::ad_target2, qstr::empty);
 	}
 	// ad_W_WeaponFrame ();
 	qc::ad_W_WeaponFrame();
@@ -2181,8 +2325,7 @@ void ad_PlayerPostThink ()
 	if (t0 && t1)
 	{
 		// dprint(ftos(self.jump_flag)); dprint(" ");
-		bi::dprint (bi::ftos (E(G->self)->jump_flag));
-		bi::dprint (QSTRS(53739, " "));
+		game::dprint (E(G->self)->jump_flag, qstr::space);
 	}
 	// if (self.velocity_z == 0 && !(self.flags & ad_FL_ONGROUND) && ad_postthink) {
 	t0 = E(G->self)->velocity.z == 0.0f;
@@ -2219,11 +2362,9 @@ void ad_PlayerPostThink ()
 						// self.ad_jumptimer = time + 2;
 						game::self ().set (&qfields::ad_jumptimer, G->time + 2.0f);
 						// dprint("[SLIDING] Unbreakable obj at ");
-						bi::dprint (QSTRS(67903, "[SLIDING] Unbreakable obj at "));
 						// dprint(vtos(self.ad_jumptouch.origin));
-						bi::dprint (bi::vtos (E(E(G->self)->ad_jumptouch)->origin));
 						// dprint("\n");
-						bi::dprint (QSTRS(53510, "\n"));
+						game::dprint (qstr::sliding_unbreakable_obj_at, E(E(G->self)->ad_jumptouch)->origin, qstr::nl_2);
 						// else {
 						// if ( (self.ad_jumptouch.origin_z + self.ad_jumptouch.ad_bbmaxs_z) < self.origin_z-self.view_ofs_z &&
 					}
@@ -2267,16 +2408,16 @@ void ad_PlayerPostThink ()
 		if (E(G->self)->watertype == G->CONTENT_WATER_)
 		{
 			// sound (self, ad_CHAN_BODY, "player/h2ojump.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56590, "player/h2ojump.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_h2ojump_wav, 1.0f, G->TRUE_);
 			// if (ad_map_falldmgwater > 0) {
 			if (G->ad_map_falldmgwater > 0.0f)
 			{
 				// ad_T_Damage (self, world, world, ad_map_falldmgwater, ad_DAMARMOR);
 				qc::ad_T_Damage(G->self, G->world, G->world, G->ad_map_falldmgwater, G->TRUE_);
 				// sound (self, ad_CHAN_VOICE, "player/land.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53912, "player/land.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_land_wav, 1.0f, G->TRUE_);
 				// self.deathtype = "falling";
-				game::self ().set (&qfields::deathtype, QSTRS(56575, "falling"));
+				game::self ().set (&qfields::deathtype, qstr::falling);
 			}
 			// else if (self.jump_flag < ad_map_fallspeedhigh) {
 		}
@@ -2288,32 +2429,32 @@ void ad_PlayerPostThink ()
 				// ad_T_Damage (self, world, world, ad_map_falldmg, ad_DAMARMOR);
 				qc::ad_T_Damage(G->self, G->world, G->world, G->ad_map_falldmg, G->TRUE_);
 				// sound (self, ad_CHAN_VOICE, "player/land2.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56591, "player/land2.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_land2_wav, 1.0f, G->TRUE_);
 				// self.deathtype = "falling";
-				game::self ().set (&qfields::deathtype, QSTRS(56575, "falling"));
+				game::self ().set (&qfields::deathtype, qstr::falling);
 				// else sound (self, ad_CHAN_VOICE, "player/land.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53912, "player/land.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_land_wav, 1.0f, G->TRUE_);
 				// else
 				// sound (self, ad_CHAN_VOICE, "player/land.wav", 1, ad_ATTN_NORM);
 			}
 		}
 		else
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53912, "player/land.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_land_wav, 1.0f, G->TRUE_);
 			// self.jump_flag = 0;
 		}
 		game::self ().set (&qfields::jump_flag, 0.0f);
 	}
 	// if (self.ad_touchedliquid < time && self.ad_touchedsound != "") {
-	if (E(G->self)->ad_touchedliquid < G->time && QCPP_SNE(E(G->self)->ad_touchedsound, QSTR(53425, "")))
+	if (E(G->self)->ad_touchedliquid < G->time && QCPP_SNE(E(G->self)->ad_touchedsound, qstr::empty))
 	{
 		// sound (self, ad_CHAN_BODY, self.ad_touchedsound, 1, ad_ATTN_NORM);
 		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->ad_touchedsound.bits ())), 1.0f, G->TRUE_);
 		// self.ad_touchedsound = "";
-		game::self ().set (&qfields::ad_touchedsound, QSTRS(53425, ""));
+		game::self ().set (&qfields::ad_touchedsound, qstr::empty);
 	}
 	// if (!(self.flags & ad_FL_ONGROUND)) self.jump_flag = self.velocity_z;
 	if (!QI((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_)))
@@ -2372,12 +2513,12 @@ void ad_PlayerJump (Ent self)
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56559, "misc/water1.wav"), 1.0f, G->TRUE_);
+				qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_water1_wav, 1.0f, G->TRUE_);
 				// return;
 				return;
 			}
 			// else sound (self, ad_CHAN_BODY, "misc/water2.wav", 1, ad_ATTN_NORM);
-			qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56560, "misc/water2.wav"), 1.0f, G->TRUE_);
+			qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_water2_wav, 1.0f, G->TRUE_);
 		}
 		// return;
 		return;
@@ -2559,13 +2700,13 @@ void ad_WaterMove ()
 		if (E(G->self)->ad_air_finished < G->time)
 		{
 			// sound (self, ad_CHAN_VOICE, "player/gasp2.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(54522, "player/gasp2.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_gasp2_wav, 1.0f, G->TRUE_);
 			// else if (self.ad_air_finished < time + (ad_WATER_AIR-3))
 		}
 		else if (E(G->self)->ad_air_finished < (G->time + 9.0f))
 		{
 			// sound (self, ad_CHAN_VOICE, "player/gasp1.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(54521, "player/gasp1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_gasp1_wav, 1.0f, G->TRUE_);
 		}
 		// self.ad_air_finished = time + ad_WATER_AIR;
 		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_air_finished, 490770));
@@ -2600,7 +2741,7 @@ void ad_WaterMove ()
 		if ((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 		{
 			// sound (self, ad_CHAN_BODY, "misc/outwater.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56564, "misc/outwater.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_outwater_wav, 1.0f, G->TRUE_);
 			// self.flags = self.flags - ad_FL_INWATER;
 			game::self ().set (&qfields::flags, E(G->self)->flags - G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		}
@@ -2652,19 +2793,19 @@ void ad_WaterMove ()
 		if (E(G->self)->watertype == G->CONTENT_LAVA_)
 		{
 			// sound (self, ad_CHAN_BODY, "player/inlava.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56565, "player/inlava.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_inlava_wav, 1.0f, G->TRUE_);
 		}
 		// if (self.watertype == ad_CONTENT_WATER)
 		if (E(G->self)->watertype == G->CONTENT_WATER_)
 		{
 			// sound (self, ad_CHAN_BODY, "player/inh2o.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56566, "player/inh2o.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_inh2o_wav, 1.0f, G->TRUE_);
 		}
 		// if (self.watertype == ad_CONTENT_SLIME)
 		if (E(G->self)->watertype == G->CONTENT_SLIME_)
 		{
 			// sound (self, ad_CHAN_BODY, "player/slimbrn2.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56567, "player/slimbrn2.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_slimbrn2_wav, 1.0f, G->TRUE_);
 		}
 		// self.flags = self.flags + ad_FL_INWATER;
 		game::self ().set (&qfields::flags, E(G->self)->flags + G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
@@ -2764,7 +2905,7 @@ void ad_ClientRespawn ()
 		return;
 	}
 	// else localcmd ("restart\n");
-	bi::localcmd (QSTRS(56537, "restart\n"));
+	bi::localcmd (qstr::restart_nl);
 	// };
 }
 
@@ -2846,30 +2987,30 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 	if ((float)((int)E(ad_targ)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// if (ad_attacker.classname == "teledeath") {
-		if (QCPP_SEQ(E(ad_attacker)->classname, QSTR(56628, "teledeath")))
+		if (QCPP_SEQ(E(ad_attacker)->classname, qstr::teledeath))
 		{
 			// bprint (ad_targ.netname);
 			bi::bprint (E(ad_targ)->netname);
 			// bprint (" was telefragged by ");
-			bi::bprint (QSTRS(56629, " was telefragged by "));
+			bi::bprint (qstr::was_telefragged_by);
 			// bprint (ad_attacker.owner.netname);
 			bi::bprint (E(E(ad_attacker)->owner)->netname);
 			// bprint ("\n");
-			bi::bprint (QSTRS(53510, "\n"));
+			bi::bprint (qstr::nl_2);
 			// ad_attacker.owner.frags = ad_attacker.owner.frags + 1;
 			E(ad_attacker)->owner.set (&qfields::frags, E(E(ad_attacker)->owner)->frags + 1.0f);
 			// return;
 			return;
 		}
 		// if (ad_attacker.classname == "teledeath2") {
-		if (QCPP_SEQ(E(ad_attacker)->classname, QSTR(56630, "teledeath2")))
+		if (QCPP_SEQ(E(ad_attacker)->classname, qstr::teledeath2))
 		{
 			// bprint ("Satan's power deflects ");
-			bi::bprint (QSTRS(56631, "Satan's power deflects "));
+			bi::bprint (qstr::satan_s_power_deflects);
 			// bprint (ad_targ.netname);
 			bi::bprint (E(ad_targ)->netname);
 			// bprint ("'s telefrag\n");
-			bi::bprint (QSTRS(56632, "'s telefrag\n"));
+			bi::bprint (qstr::s_telefrag_nl);
 			// ad_targ.frags = ad_targ.frags - 1;
 			ad_targ.set (&qfields::frags, E(ad_targ)->frags - 1.0f);
 			// return;
@@ -2895,7 +3036,7 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 				if (t0 && QF(t1))
 				{
 					// bprint (" discharges into the water.\n");
-					bi::bprint (QSTRS(56633, " discharges into the water.\n"));
+					bi::bprint (qstr::discharges_into_the_water_nl);
 					// return;
 					return;
 				}
@@ -2903,12 +3044,12 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 				if (E(ad_targ)->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 				{
 					// bprint (" tries to put the pin back in\n");
-					bi::bprint (QSTRS(56634, " tries to put the pin back in\n"));
+					bi::bprint (qstr::tries_to_put_the_pin_back);
 					// return;
 					return;
 				}
 				// bprint (" becomes bored with life\n");
-				bi::bprint (QSTRS(56637, " becomes bored with life\n"));
+				bi::bprint (qstr::becomes_bored_with_life_nl);
 				// return;
 				return;
 			}
@@ -2928,22 +3069,22 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 				// if (ad_rnum < 0.25) ad_clientstring = " mows down a teammate\n";
 				if (ad_rnum < 0.25f)
 				{
-					ad_clientstring = QSTR(56639, " mows down a teammate\n");
+					ad_clientstring = qstr::mows_down_a_teammate_nl.id ();
 					// else if (ad_rnum < 0.50) ad_clientstring = " checks his glasses\n";
 				}
 				else if (ad_rnum < 0.5f)
 				{
-					ad_clientstring = QSTR(56640, " checks his glasses\n");
+					ad_clientstring = qstr::checks_his_glasses_nl.id ();
 					// else if (ad_rnum < 0.75) ad_clientstring = " gets a frag for the other team\n";
 				}
 				else if (ad_rnum < 0.75f)
 				{
-					ad_clientstring = QSTR(56641, " gets a frag for the other team\n");
+					ad_clientstring = qstr::gets_a_frag_for_the_other.id ();
 					// else ad_clientstring = " loses another friend\n";
 				}
 				else
 				{
-					ad_clientstring = QSTR(56642, " loses another friend\n");
+					ad_clientstring = qstr::loses_another_friend_nl.id ();
 					// bprint (ad_attacker.netname);
 				}
 				bi::bprint (E(ad_attacker)->netname);
@@ -2962,88 +3103,88 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 			if (ad_rnum == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 			{
 				// ad_clientstring = " was ax-murdered by ";
-				ad_clientstring = QSTR(56615, " was ax-murdered by ");
+				ad_clientstring = qstr::was_ax_murdered_by.id ();
 				// ad_clientstring2 = "\n";
-				ad_clientstring2 = QSTR(53510, "\n");
+				ad_clientstring2 = qstr::nl_2.id ();
 			}
 			// if (ad_rnum == ad_IT_SHOTGUN) {
 			if (ad_rnum == G->TRUE_)
 			{
 				// ad_clientstring = " chewed on ";
-				ad_clientstring = QSTR(56616, " chewed on ");
+				ad_clientstring = qstr::chewed_on.id ();
 				// ad_clientstring2 = "'s boomstick\n";
-				ad_clientstring2 = QSTR(56617, "'s boomstick\n");
+				ad_clientstring2 = qstr::s_boomstick_nl.id ();
 			}
 			// if (ad_rnum == ad_IT_SUPER_SHOTGUN) {
 			if (ad_rnum == G->VR_ATT_DAGGER_)
 			{
 				// ad_clientstring = " ate 2 loads of ";
-				ad_clientstring = QSTR(56618, " ate 2 loads of ");
+				ad_clientstring = qstr::ate_2_loads_of.id ();
 				// ad_clientstring2 = "'s buckshot\n";
-				ad_clientstring2 = QSTR(56619, "'s buckshot\n");
+				ad_clientstring2 = qstr::s_buckshot_nl.id ();
 			}
 			// if (ad_rnum == ad_IT_NAILGUN) {
 			if (ad_rnum == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 			{
 				// ad_clientstring = " was nailed by ";
-				ad_clientstring = QSTR(56620, " was nailed by ");
+				ad_clientstring = qstr::was_nailed_by.id ();
 				// ad_clientstring2 = "\n";
-				ad_clientstring2 = QSTR(53510, "\n");
+				ad_clientstring2 = qstr::nl_2.id ();
 			}
 			// if (ad_rnum == ad_IT_SUPER_NAILGUN) {
 			if (ad_rnum == G->FL_CLIENT_)
 			{
 				// ad_clientstring = " was punctured by ";
-				ad_clientstring = QSTR(56621, " was punctured by ");
+				ad_clientstring = qstr::was_punctured_by.id ();
 				// ad_clientstring2 = "\n";
-				ad_clientstring2 = QSTR(53510, "\n");
+				ad_clientstring2 = qstr::nl_2.id ();
 			}
 			// if (ad_rnum == ad_IT_GRENADE_LAUNCHER) {
 			if (ad_rnum == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 			{
 				// ad_clientstring = " eats ";
-				ad_clientstring = QSTR(56622, " eats ");
+				ad_clientstring = qstr::eats.id ();
 				// ad_clientstring2 = "'s pineapple\n";
-				ad_clientstring2 = QSTR(56623, "'s pineapple\n");
+				ad_clientstring2 = qstr::s_pineapple_nl.id ();
 				// if (ad_targ.health < -40) {
 				if (E(ad_targ)->health < -40.0f)
 				{
 					// ad_clientstring = " was gibbed by ";
-					ad_clientstring = QSTR(56650, " was gibbed by ");
+					ad_clientstring = qstr::was_gibbed_by.id ();
 					// ad_clientstring2 = "'s grenade\n";
-					ad_clientstring2 = QSTR(56651, "'s grenade\n");
+					ad_clientstring2 = qstr::s_grenade_nl.id ();
 				}
 				// if (ad_rnum == ad_IT_ROCKET_LAUNCHER) {
 			}
 			if (ad_rnum == G->FL_MONSTER_)
 			{
 				// ad_clientstring = " rides ";
-				ad_clientstring = QSTR(56624, " rides ");
+				ad_clientstring = qstr::rides.id ();
 				// ad_clientstring2 = "'s rocket\n";
-				ad_clientstring2 = QSTR(56625, "'s rocket\n");
+				ad_clientstring2 = qstr::s_rocket_nl.id ();
 				// if (ad_targ.health < -40) {
 				if (E(ad_targ)->health < -40.0f)
 				{
 					// ad_clientstring = " was gibbed by ";
-					ad_clientstring = QSTR(56650, " was gibbed by ");
+					ad_clientstring = qstr::was_gibbed_by.id ();
 					// ad_clientstring2 = "'s rocket\n" ;
-					ad_clientstring2 = QSTR(56625, "'s rocket\n");
+					ad_clientstring2 = qstr::s_rocket_nl.id ();
 				}
 				// if (ad_rnum == ad_IT_LIGHTNING) {
 			}
 			if (ad_rnum == G->QVR_VRBITS0_OFFHAND_RELOADING_)
 			{
 				// ad_clientstring = " accepts ";
-				ad_clientstring = QSTR(56626, " accepts ");
+				ad_clientstring = qstr::accepts.id ();
 				// if (ad_attacker.waterlevel > 1) ad_clientstring2 = "'s discharge\n";
 				if (E(ad_attacker)->waterlevel > 1.0f)
 				{
-					ad_clientstring2 = QSTR(56652, "'s discharge\n");
+					ad_clientstring2 = qstr::s_discharge_nl.id ();
 					// else ad_clientstring2 = "'s shaft\n";
 				}
 				else
 				{
-					ad_clientstring2 = QSTR(56627, "'s shaft\n");
+					ad_clientstring2 = qstr::s_shaft_nl.id ();
 					// bprint (ad_targ.netname);
 				}
 			}
@@ -3071,91 +3212,91 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 		if (t0 || QF(t1))
 		{
 			// if (ad_attacker.ad_deathstring != "") bprint (ad_attacker.ad_deathstring);
-			if (QI(QCPP_SNE(E(ad_attacker)->ad_deathstring, QSTR(53425, ""))))
+			if (QI(QCPP_SNE(E(ad_attacker)->ad_deathstring, qstr::empty)))
 			{
 				bi::bprint (E(ad_attacker)->ad_deathstring);
 				// return;
 				return;
 			}
 			// else bprint(" was killed by Quake!\n");
-			bi::bprint (QSTRS(67904, " was killed by Quake!\n"));
+			bi::bprint (qstr::was_killed_by_quake_nl);
 			// return;
 			return;
 		}
 		// if (ad_attacker.solid == ad_SOLID_BSP && ad_attacker != world) bprint (" was squished\n");
 		if ((E(ad_attacker)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (ad_attacker != G->world))
 		{
-			bi::bprint (QSTRS(56669, " was squished\n"));
+			bi::bprint (qstr::was_squished_nl);
 			// };
 			return;
 		}
 		// else if (ad_attacker.ad_classtype == ad_CT_EXPLO_BOX) bprint (" blew up\n");
 		if (E(ad_attacker)->ad_classtype == G->ad_CT_EXPLO_BOX)
 		{
-			bi::bprint (QSTRS(56668, " blew up\n"));
+			bi::bprint (qstr::blew_up_nl);
 			// };
 			return;
 		}
 		// else if (ad_attacker.ad_classtype == ad_CT_SPIKESHOOTER) bprint (" did not stick around\n");
 		if (E(ad_attacker)->ad_classtype == G->ad_CT_SPIKESHOOTER)
 		{
-			bi::bprint (QSTRS(67905, " did not stick around\n"));
+			bi::bprint (qstr::did_not_stick_around_nl);
 			// };
 			return;
 		}
 		// else if (ad_attacker.ad_classtype == ad_CT_GRENADESHOOTER) bprint (" was pineappled\n");
 		if (E(ad_attacker)->ad_classtype == G->ad_CT_GRENADESHOOTER)
 		{
-			bi::bprint (QSTRS(67906, " was pineappled\n"));
+			bi::bprint (qstr::was_pineappled_nl);
 			// };
 			return;
 		}
 		// else if (ad_attacker.ad_classtype == ad_CT_ROCKETSHOOTER) bprint (" was blasted\n");
 		if (E(ad_attacker)->ad_classtype == G->ad_CT_ROCKETSHOOTER)
 		{
-			bi::bprint (QSTRS(67907, " was blasted\n"));
+			bi::bprint (qstr::was_blasted_nl);
 			// };
 			return;
 		}
 		// else if (ad_attacker.ad_classtype == ad_CT_LIGHTSHOOTER) bprint (" was struck down\n");
 		if (E(ad_attacker)->ad_classtype == G->ad_CT_LIGHTSHOOTER)
 		{
-			bi::bprint (QSTRS(67908, " was struck down\n"));
+			bi::bprint (qstr::was_struck_down_nl);
 			// };
 			return;
 		}
 		// else if (ad_attacker.ad_classtype == ad_CT_GASSHOOTER) bprint (" was burnt to a crisp\n");
 		if (E(ad_attacker)->ad_classtype == G->ad_CT_GASSHOOTER)
 		{
-			bi::bprint (QSTRS(67909, " was burnt to a crisp\n"));
+			bi::bprint (qstr::was_burnt_to_a_crisp_nl);
 			// };
 			return;
 		}
 		// else if (ad_attacker.ad_classtype == ad_CT_PENDULUM) bprint (" was cleaved in two\n");
 		if (E(ad_attacker)->ad_classtype == G->ad_CT_PENDULUM)
 		{
-			bi::bprint (QSTRS(56613, " was cleaved in two\n"));
+			bi::bprint (qstr::was_cleaved_in_two_nl);
 			// };
 			return;
 		}
 		// else if (ad_attacker.ad_classtype == ad_CT_SAWBLADE) bprint (" was sliced to pieces\n");
 		if (E(ad_attacker)->ad_classtype == G->ad_CT_SAWBLADE)
 		{
-			bi::bprint (QSTRS(56614, " was sliced to pieces\n"));
+			bi::bprint (qstr::was_sliced_to_pieces_nl);
 			// };
 			return;
 		}
 		// else if (ad_attacker.ad_classtype == ad_CT_FIREBALL) bprint (" ate a lavaball\n");
 		if (E(ad_attacker)->ad_classtype == G->ad_CT_FIREBALL)
 		{
-			bi::bprint (QSTRS(56609, " ate a lavaball\n"));
+			bi::bprint (qstr::ate_a_lavaball_nl);
 			// };
 			return;
 		}
 		// else if (ad_attacker.ad_classtype == ad_CT_TRIGLEVEL) bprint (" tried to leave\n");
 		if (E(ad_attacker)->ad_classtype == G->ad_CT_TRIGLEVEL)
 		{
-			bi::bprint (QSTRS(56610, " tried to leave\n"));
+			bi::bprint (qstr::tried_to_leave_nl);
 			// };
 			return;
 		}
@@ -3166,11 +3307,11 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				bi::bprint (QSTRS(56677, " sleeps with the fishes\n"));
+				bi::bprint (qstr::sleeps_with_the_fishes_nl);
 				// else bprint (" sucks it down\n");
 				goto s491420;
 			}
-			bi::bprint (QSTRS(56678, " sucks it down\n"));
+			bi::bprint (qstr::sucks_it_down_nl);
 			// };
 			return;
 		}
@@ -3181,11 +3322,11 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				bi::bprint (QSTRS(56679, " gulped a load of slime\n"));
+				bi::bprint (qstr::gulped_a_load_of_slime_nl);
 				// else bprint (" can't exist on slime alone\n");
 				goto s491420;
 			}
-			bi::bprint (QSTRS(56680, " can't exist on slime alone\n"));
+			bi::bprint (qstr::can_t_exist_on_slime_alone);
 			// };
 			return;
 		}
@@ -3195,59 +3336,59 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 			// if (ad_targ.health < -15) bprint (" burst into flames\n");
 			if (E(ad_targ)->health < -15.0f)
 			{
-				bi::bprint (QSTRS(56682, " burst into flames\n"));
+				bi::bprint (qstr::burst_into_flames_nl);
 				// else if (random() < 0.5) bprint (" turned into hot slag\n");
 				goto s491420;
 			}
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				bi::bprint (QSTRS(56683, " turned into hot slag\n"));
+				bi::bprint (qstr::turned_into_hot_slag_nl);
 				// else bprint (" visits the Volcano God\n");
 				goto s491420;
 			}
-			bi::bprint (QSTRS(56684, " visits the Volcano God\n"));
+			bi::bprint (qstr::visits_the_volcano_god_nl);
 			// };
 			return;
 		}
 		// else if (ad_targ.ad_burning) bprint (" was burnt to a crisp\n");
 		if (E(ad_targ)->ad_burning != 0.0f)
 		{
-			bi::bprint (QSTRS(67909, " was burnt to a crisp\n"));
+			bi::bprint (qstr::was_burnt_to_a_crisp_nl);
 			// };
 			return;
 		}
 		// else if (ad_targ.ad_poisoned) bprint (" was poisoned\n");
 		if (E(ad_targ)->ad_poisoned != 0.0f)
 		{
-			bi::bprint (QSTRS(67910, " was poisoned\n"));
+			bi::bprint (qstr::was_poisoned_nl);
 			// };
 			return;
 		}
 		// else if (ad_targ.ad_bleeding) bprint (" bled to death\n");
 		if (E(ad_targ)->ad_bleeding != 0.0f)
 		{
-			bi::bprint (QSTRS(67911, " bled to death\n"));
+			bi::bprint (qstr::bled_to_death_nl);
 			// };
 			return;
 		}
 		// else if(ad_targ.deathtype == "loadingevil") {
-		if (QCPP_SEQ(E(ad_targ)->deathtype, QSTR(67899, "loadingevil")))
+		if (QCPP_SEQ(E(ad_targ)->deathtype, qstr::loadingevil))
 		{
 			// ad_targ.deathtype = ad_string_null;
 			ad_targ.set (&qfields::deathtype, G->ad_string_null);
 			// bprint (" is too EVIL to live again!\n");
-			bi::bprint (QSTRS(67912, " is too EVIL to live again!\n"));
+			bi::bprint (qstr::is_too_evil_to_live_again);
 			// };
 			return;
 		}
 		// else if (ad_targ.deathtype == "falling") {
-		if (QCPP_SEQ(E(ad_targ)->deathtype, QSTR(56575, "falling")))
+		if (QCPP_SEQ(E(ad_targ)->deathtype, qstr::falling))
 		{
 			// ad_targ.deathtype = ad_string_null;
 			ad_targ.set (&qfields::deathtype, G->ad_string_null);
 			// bprint (" fell to his death\n");
-			bi::bprint (QSTRS(56670, " fell to his death\n"));
+			bi::bprint (qstr::fell_to_his_death_nl);
 			// };
 			return;
 		}
@@ -3257,12 +3398,12 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 			// ad_targ.deathtype = ad_string_null;
 			ad_targ.set (&qfields::deathtype, G->ad_string_null);
 			// bprint (" touched the void\n");
-			bi::bprint (QSTRS(67913, " touched the void\n"));
+			bi::bprint (qstr::touched_the_void_nl);
 			// };
 			return;
 		}
 		// bprint (" is dead Jim!\n");
-		bi::bprint (QSTRS(67914, " is dead Jim!\n"));
+		bi::bprint (qstr::is_dead_jim_nl);
 	}
 	// };
 s491420:

@@ -37,6 +37,36 @@ constexpr int ad_item_proglist_controller = 10597;
 constexpr int ad_item_progspawn_setup = 10598;
 constexpr int ad_item_progspawn = 10599;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm dont_match_nl {68227}; // ") Dont match!\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm end {68218}; // " END "
+constexpr game::StrImm list {68225}; // "....... List ("
+constexpr game::StrImm list_2 {68229}; // "...... List ("
+constexpr game::StrImm missing_progspawnlist_key_nl {68219}; // "........... missing progspawnlist key!\n"
+constexpr game::StrImm missing_target_entity_nl {68233}; // ".......... missing target entity!\n"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n2nd_list_item_missing_nl {68222}; // "........... 2nd list item missing!\n"
+constexpr game::StrImm nl {68214}; // ".............................\n"
+constexpr game::StrImm nl_2 {67122}; // "--------------------------------------\n"
+constexpr game::StrImm nl_3 {53510}; // "\n"
+constexpr game::StrImm nl_nl {68228}; // "--------------------------------------\n\n"
+constexpr game::StrImm nl_nl_2 {66973}; // ")\n\n"
+constexpr game::StrImm no {68217}; // " No  "
+constexpr game::StrImm no_ekey_item_targ_class_nl {68215}; // "No Ekey Item Targ Class\n"
+constexpr game::StrImm only_1_item_in_list_nl {68221}; // "........... Only 1 item in list!\n"
+constexpr game::StrImm respawn_spawnflag_ignored_nl {68223}; // "........... RESPAWN spawnflag ignored!\n"
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm spawns {68230}; // ") Spawns ("
+constexpr game::StrImm spn {68226}; // ") Spn ("
+constexpr game::StrImm target_is_missing_nl {68232}; // ".......... target is missing!\n"
+constexpr game::StrImm targetname_is_missing_nl {68231}; // ".......... targetname is missing!\n"
+constexpr game::StrImm wrong_entity_type_nl {68220}; // "........... wrong entity type!\n"
+constexpr game::StrImm wrong_entity_type_nl_2 {68224}; // ".......... wrong entity type!\n"
+constexpr game::StrImm yes {68216}; // " Yes "
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -65,7 +95,7 @@ void ad_item_proglist_setup (Ent ad_targ)
 	// ad_targ.modelindex = 0;    // Make sure no model
 	ad_targ.set (&qfields::modelindex, 0.0f);
 	// setmodel (ad_targ, "");    // invisible
-	bi::setmodel (ad_targ, QSTRS(53425, ""));
+	bi::setmodel (ad_targ, qstr::empty);
 	// setsize (ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN); // No size, no impact
 	bi::setsize (ad_targ, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_targ.movetype = ad_MOVETYPE_NONE;  // Stationary
@@ -143,14 +173,14 @@ void ad_item_progspawn_off (Ent ad_targ)
 	// ad_targ.solid = ad_SOLID_NOT;
 	ad_targ.set (&qfields::solid, 0.0f);
 	// setmodel (ad_targ, "");
-	bi::setmodel (ad_targ, QSTRS(53425, ""));
+	bi::setmodel (ad_targ, qstr::empty);
 	// setsize (ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (ad_targ, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// if (ad_targ.ad_attachment) {
 	if (E(ad_targ)->ad_attachment)
 	{
 		// setmodel(ad_targ.ad_attachment,"");
-		bi::setmodel (E(ad_targ)->ad_attachment, QSTRS(53425, ""));
+		bi::setmodel (E(ad_targ)->ad_attachment, qstr::empty);
 		// setsize(ad_targ.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (E(ad_targ)->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	}
@@ -287,7 +317,7 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 			if (E(ad_targ)->ad_attachment)
 			{
 				// setmodel(ad_targ.ad_attachment,"");
-				bi::setmodel (E(ad_targ)->ad_attachment, QSTRS(53425, ""));
+				bi::setmodel (E(ad_targ)->ad_attachment, qstr::empty);
 				// setsize(ad_targ.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 				bi::setsize (E(ad_targ)->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 			}
@@ -299,7 +329,7 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 			t1 = QF(t0) != 0.0f;
 			if (QI(t1))
 			{
-				t1 = QCPP_SNE(E(ad_spnlist)->ad_headmdl, QSTR(53425, ""));
+				t1 = QCPP_SNE(E(ad_spnlist)->ad_headmdl, qstr::empty);
 			}
 			if (QF(t0) && t1)
 			{
@@ -476,12 +506,12 @@ void ad_item_progspawn_touch ()
 s504526:
 	qc::ad_item_progspawn_off(G->self);
 	// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, other);
-	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->ad_target2, qstr::empty)))
 	{
 		qc::ad_trigger_strs(game::Str (QI(E(G->self)->ad_target2.bits ())), G->other);
 	}
 	// if (self.message != "") ad_centerprint (other, self.message);
-	if (QI(QCPP_SNE(E(G->self)->message, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->message, qstr::empty)))
 	{
 		qc::ad_centerprint(G->other, game::Str (QI(E(G->self)->message.bits ())));
 	}
@@ -497,7 +527,7 @@ s504526:
 		G->self = Ent (ad_oself);
 	}
 	// if (self.owner.ad_movetarget.target == "") self.owner.state = ad_STATE_OFF;
-	if (QCPP_SEQ(E(E(E(G->self)->owner)->ad_movetarget)->target, QSTR(53425, "")))
+	if (QCPP_SEQ(E(E(E(G->self)->owner)->ad_movetarget)->target, qstr::empty))
 	{
 		Ent (E(G->self)->owner).set (&qfields::state, G->VR_ATT_DAGGER_);
 		// else {
@@ -580,11 +610,9 @@ void ad_item_proglist_controller_setup (Ent self)
 	// self.goalentity = find(world, targetname, self.ad_sighttarget);
 	self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->ad_sighttarget));
 	// dprint("\b[-- Progression List Info --]\b\n");
-	bi::dprint (QSTRS(68214, ".............................\n"));
 	// dprint("--------------------------------------\n");
-	bi::dprint (QSTRS(67122, "--------------------------------------\n"));
 	// dprint("No Ekey Item Targ Class\n");
-	bi::dprint (QSTRS(68215, "No Ekey Item Targ Class\n"));
+	game::dprint (qstr::nl, qstr::nl_2, qstr::no_ekey_item_targ_class_nl);
 	// while (self.goalentity) {
 	for (;;)
 	{
@@ -598,30 +626,30 @@ void ad_item_proglist_controller_setup (Ent self)
 		// if (self.waitmin < 9) dprint("0");
 		if (self->waitmin < 9.0f)
 		{
-			bi::dprint (QSTRS(53525, "0"));
+			bi::dprint (qstr::n0);
 		}
 		// dprint(ftos(self.waitmin));
-		bi::dprint (bi::ftos (self->waitmin));
+		game::dprint (self->waitmin);
 		// if (self.goalentity.ad_progspawnlist) dprint(" Yes ");
 		if (E(self->goalentity)->ad_progspawnlist != 0.0f)
 		{
-			bi::dprint (QSTRS(68216, " Yes "));
+			bi::dprint (qstr::yes);
 			// else { dprint(" No  "); ad_error_ekey = ad_TRUE; }
 		}
 		else
 		{
-			bi::dprint (QSTRS(68217, " No  "));
+			bi::dprint (qstr::no);
 			ad_error_ekey = G->TRUE_;
 			// if (self.goalentity.flags & ad_FL_ITEM) dprint(" Yes ");
 		}
 		if ((float)((int)E(self->goalentity)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
 		{
-			bi::dprint (QSTRS(68216, " Yes "));
+			bi::dprint (qstr::yes);
 			// else { dprint(" No  "); ad_error_flag = ad_TRUE; }
 		}
 		else
 		{
-			bi::dprint (QSTRS(68217, " No  "));
+			bi::dprint (qstr::no);
 			ad_error_flag = G->TRUE_;
 			// if (self.goalentity.ad_classgroup == ad_CG_KEY) ad_coop_warning = ad_TRUE;
 		}
@@ -640,21 +668,19 @@ void ad_item_proglist_controller_setup (Ent self)
 			ad_float_spnflag = G->TRUE_;
 		}
 		// if (self.goalentity.target != "") dprint(" Yes ");
-		if (QI(QCPP_SNE(E(self->goalentity)->target, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(E(self->goalentity)->target, qstr::empty)))
 		{
-			bi::dprint (QSTRS(68216, " Yes "));
+			bi::dprint (qstr::yes);
 			// else { dprint(" END "); ad_exit_targ = ad_TRUE; }
 		}
 		else
 		{
-			bi::dprint (QSTRS(68218, " END "));
+			bi::dprint (qstr::end);
 			ad_exit_targ = G->TRUE_;
 			// dprint(" "); dprint(self.goalentity.classname);
 		}
-		bi::dprint (QSTRS(53739, " "));
-		bi::dprint (E(self->goalentity)->classname);
 		// dprint("\n");
-		bi::dprint (QSTRS(53510, "\n"));
+		game::dprint (qstr::space, E(self->goalentity)->classname, qstr::nl_3);
 		// if (ad_exit_targ) self.goalentity = world;
 		if (ad_exit_targ != 0.0f)
 		{
@@ -675,7 +701,7 @@ void ad_item_proglist_controller_setup (Ent self)
 	}
 	// }
 	// dprint("--------------------------------------\n");
-	bi::dprint (QSTRS(67122, "--------------------------------------\n"));
+	bi::dprint (qstr::nl_2);
 	// self.goalentity = find(world, targetname, self.ad_target2);
 	self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->ad_target2));
 	// while (self.goalentity) {
@@ -699,7 +725,7 @@ void ad_item_proglist_controller_setup (Ent self)
 	if (ad_error_ekey != 0.0f)
 	{
 		// dprint("\b[PROG_LIST]\b missing progspawnlist key!\n");
-		bi::dprint (QSTRS(68219, "........... missing progspawnlist key!\n"));
+		bi::dprint (qstr::missing_progspawnlist_key_nl);
 		// ad_spawn_marker(self.ad_movetarget.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(self->ad_movetarget)->origin, G->cVR_OffHand);
 		// self.state = ad_STATE_OFF;
@@ -709,7 +735,7 @@ void ad_item_proglist_controller_setup (Ent self)
 	if (ad_error_flag != 0.0f)
 	{
 		// dprint("\b[PROG_LIST]\b wrong entity type!\n");
-		bi::dprint (QSTRS(68220, "........... wrong entity type!\n"));
+		bi::dprint (qstr::wrong_entity_type_nl);
 		// ad_spawn_marker(self.ad_movetarget.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(self->ad_movetarget)->origin, G->cVR_OffHand);
 		// self.state = ad_STATE_OFF;
@@ -719,7 +745,7 @@ void ad_item_proglist_controller_setup (Ent self)
 	if (self->waitmin == 1.0f)
 	{
 		// dprint("\b[PROG_LIST]\b Only 1 item in list!\n");
-		bi::dprint (QSTRS(68221, "........... Only 1 item in list!\n"));
+		bi::dprint (qstr::only_1_item_in_list_nl);
 		// ad_spawn_marker(self.ad_movetarget.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(self->ad_movetarget)->origin, G->cVR_OffHand);
 		// self.state = ad_STATE_OFF;
@@ -729,7 +755,7 @@ void ad_item_proglist_controller_setup (Ent self)
 	if ((self->waitmin == 1.0f) && ad_error_targ)
 	{
 		// dprint("\b[PROG_LIST]\b 2nd list item missing!\n");
-		bi::dprint (QSTRS(68222, "........... 2nd list item missing!\n"));
+		bi::dprint (qstr::n2nd_list_item_missing_nl);
 		// ad_spawn_marker(self.ad_movetarget.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(self->ad_movetarget)->origin, G->cVR_OffHand);
 		// self.state = ad_STATE_OFF;
@@ -739,13 +765,13 @@ void ad_item_proglist_controller_setup (Ent self)
 	if (ad_respawn_spnflag != 0.0f)
 	{
 		// dprint("\b[PROG_LIST]\b RESPAWN spawnflag ignored!\n");
-		bi::dprint (QSTRS(68223, "........... RESPAWN spawnflag ignored!\n"));
+		bi::dprint (qstr::respawn_spawnflag_ignored_nl);
 	}
 	// if (ad_error_spawn) {
 	if (ad_error_spawn != 0.0f)
 	{
 		// dprint("\b[PROG_SPN]\b wrong entity type!\n");
-		bi::dprint (QSTRS(68224, ".......... wrong entity type!\n"));
+		bi::dprint (qstr::wrong_entity_type_nl_2);
 		// ad_spawn_marker(self.ad_movetarget.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(self->ad_movetarget)->origin, G->cVR_OffHand);
 		// self.state = ad_STATE_OFF;
@@ -755,13 +781,9 @@ void ad_item_proglist_controller_setup (Ent self)
 	if (self->waitmin != self->ad_waitmin2)
 	{
 		// dprint("\b[TOTAL]\b List ("); dprint(ftos(self.waitmin));
-		bi::dprint (QSTRS(68225, "....... List ("));
-		bi::dprint (bi::ftos (self->waitmin));
 		// dprint(") Spn ("); dprint(ftos(self.ad_waitmin2));
-		bi::dprint (QSTRS(68226, ") Spn ("));
-		bi::dprint (bi::ftos (self->ad_waitmin2));
 		// dprint(") Dont match!\n");
-		bi::dprint (QSTRS(68227, ") Dont match!\n"));
+		game::dprint (qstr::list, self->waitmin, qstr::spn, self->ad_waitmin2, qstr::dont_match_nl);
 		// ad_spawn_marker(self.ad_movetarget.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(self->ad_movetarget)->origin, G->cVR_OffHand);
 		// self.state = ad_STATE_OFF;
@@ -771,7 +793,7 @@ void ad_item_proglist_controller_setup (Ent self)
 	if (self->state == G->VR_ATT_DAGGER_)
 	{
 		// dprint("--------------------------------------\n\n");
-		bi::dprint (QSTRS(68228, "--------------------------------------\n\n"));
+		bi::dprint (qstr::nl_nl);
 		// };
 		return;
 	}
@@ -793,13 +815,9 @@ void ad_item_proglist_controller_setup (Ent self)
 	}
 	// }
 	// dprint("\bTOTALS\b List ("); dprint(ftos(self.waitmin));
-	bi::dprint (QSTRS(68229, "...... List ("));
-	bi::dprint (bi::ftos (self->waitmin));
 	// dprint(") Spawns ("); dprint(ftos(self.ad_waitmin2));
-	bi::dprint (QSTRS(68230, ") Spawns ("));
-	bi::dprint (bi::ftos (self->ad_waitmin2));
 	// dprint(")\n\n");
-	bi::dprint (QSTRS(66973, ")\n\n"));
+	game::dprint (qstr::list_2, self->waitmin, qstr::spawns, self->ad_waitmin2, qstr::nl_nl_2);
 	// };
 }
 
@@ -851,10 +869,10 @@ void ad_item_progspawn_setup (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_progspawn_setup);
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[PROG_SPN]\b targetname is missing!\n");
-		bi::dprint (QSTRS(68231, ".......... targetname is missing!\n"));
+		bi::dprint (qstr::targetname_is_missing_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -863,10 +881,10 @@ void ad_item_progspawn_setup (Ent self)
 		return;
 	}
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
 		// dprint("\b[PROG_SPN]\b target is missing!\n");
-		bi::dprint (QSTRS(68232, ".......... target is missing!\n"));
+		bi::dprint (qstr::target_is_missing_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -880,7 +898,7 @@ void ad_item_progspawn_setup (Ent self)
 	if (!self->ad_movetarget)
 	{
 		// dprint("\b[PROG_SPN]\b missing target entity!\n");
-		bi::dprint (QSTRS(68233, ".......... missing target entity!\n"));
+		bi::dprint (qstr::missing_target_entity_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);

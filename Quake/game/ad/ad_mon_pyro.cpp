@@ -118,6 +118,31 @@ constexpr int ad_pyro_die = 16911;
 constexpr int ad_monster_pyro = 16912;
 constexpr int ad_monster_fumigator = 16913;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm enforcer_death1_wav {55588}; // "enforcer/death1.wav"
+constexpr game::StrImm enforcer_fum_poisonoff_wav {69385}; // "enforcer/fum_poisonoff.wav"
+constexpr game::StrImm enforcer_fum_poisonon_wav {69384}; // "enforcer/fum_poisonon.wav"
+constexpr game::StrImm enforcer_idle1_wav {55591}; // "enforcer/idle1.wav"
+constexpr game::StrImm enforcer_pain1_wav {55592}; // "enforcer/pain1.wav"
+constexpr game::StrImm enforcer_pain2_wav {55593}; // "enforcer/pain2.wav"
+constexpr game::StrImm enforcer_pyro_flameoff_wav {69378}; // "enforcer/pyro_flameoff.wav"
+constexpr game::StrImm enforcer_pyro_flameon_wav {69377}; // "enforcer/pyro_flameon.wav"
+constexpr game::StrImm enforcer_sight1_wav {53647}; // "enforcer/sight1.wav"
+constexpr game::StrImm enforcer_sight2_wav {53648}; // "enforcer/sight2.wav"
+constexpr game::StrImm enforcer_sight3_wav {53649}; // "enforcer/sight3.wav"
+constexpr game::StrImm enforcer_sight4_wav {53650}; // "enforcer/sight4.wav"
+constexpr game::StrImm pburst {69374}; // "PBurst"
+constexpr game::StrImm progs_h_pyro_mdl {69376}; // "progs/h_pyro.mdl"
+constexpr game::StrImm progs_mon_fumigator_mdl {69383}; // "progs/mon_fumigator.mdl"
+constexpr game::StrImm progs_mon_pyro_mdl {69375}; // "progs/mon_pyro.mdl"
+constexpr game::StrImm progs_w_enforcergun_mdl {68763}; // "progs/w_enforcergun.mdl"
+constexpr game::StrImm vr_adgun_fumigator_poison {69372}; // "vr_adgun_fumigator_poison"
+constexpr game::StrImm vr_adgun_fumigator_poisontime {69373}; // "vr_adgun_fumigator_poisontime"
+constexpr game::StrImm was_choked_by_a_fumigator_nl {69386}; // " was choked by a Fumigator\n"
+constexpr game::StrImm was_toasted_by_a_pyro_nl {69382}; // " was toasted by a Pyro\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -550,8 +575,8 @@ void ad_pyroflame_touch ()
 		// if (other.flags & ad_FL_MONSTER) VR_ADGun_Poison(other, self, self.owner, cvar("vr_adgun_fumigator_poison"), cvar("vr_adgun_fumigator_poisontime"));
 		if ((float)((int)E(G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
-			t0 = QI(bi::cvar (QSTRS(69372, "vr_adgun_fumigator_poison")));
-			qc::VR_ADGun_Poison(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), QF(t0), bi::cvar (QSTRS(69373, "vr_adgun_fumigator_poisontime")));
+			t0 = QI(bi::cvar (qstr::vr_adgun_fumigator_poison));
+			qc::VR_ADGun_Poison(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), QF(t0), bi::cvar (qstr::vr_adgun_fumigator_poisontime));
 		}
 		// VR_Hit_End();
 	}
@@ -611,7 +636,7 @@ void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 	// ad_newmis.ad_classtype = ad_CT_TEMPSTREAM;
 	G->ad_newmis.set (&qfields::ad_classtype, G->ad_CT_TEMPSTREAM);
 	// ad_newmis.classname = "PBurst";
-	G->ad_newmis.set (&qfields::classname, QSTRS(69374, "PBurst"));
+	G->ad_newmis.set (&qfields::classname, qstr::pburst);
 	// ad_newmis.owner = self;
 	G->ad_newmis.set (&qfields::owner, self);
 	// ad_newmis.frame = ad_newmis.cnt = 0;
@@ -1320,7 +1345,7 @@ void ad_pyro_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "enforcer/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::enforcer_death1_wav, 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_pyro_die1 ();
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
@@ -1354,11 +1379,11 @@ void ad_monster_pyro ()
 		return;
 	}
 	// self.mdl = "progs/mon_pyro.mdl";
-	game::self ().set (&qfields::mdl, QSTRS(69375, "progs/mon_pyro.mdl"));
+	game::self ().set (&qfields::mdl, qstr::progs_mon_pyro_mdl);
 	// self.ad_headmdl = "progs/h_pyro.mdl";
-	game::self ().set (&qfields::ad_headmdl, QSTRS(69376, "progs/h_pyro.mdl"));
+	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_pyro_mdl);
 	// self.ad_gib1mdl = "progs/w_enforcergun.mdl"; // Unique weapon
-	game::self ().set (&qfields::ad_gib1mdl, QSTRS(68763, "progs/w_enforcergun.mdl"));
+	game::self ().set (&qfields::ad_gib1mdl, qstr::progs_w_enforcergun_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
@@ -1368,33 +1393,33 @@ void ad_monster_pyro ()
 	// self.ad_gib1skin = 3;
 	game::self ().set (&qfields::ad_gib1skin, 3.0f);
 	// precache_sound ("enforcer/death1.wav");
-	bi::precache_sound (QSTRS(55588, "enforcer/death1.wav"));
+	bi::precache_sound (qstr::enforcer_death1_wav);
 	// self.ad_pain_sound = "enforcer/pain1.wav";
-	game::self ().set (&qfields::ad_pain_sound, QSTRS(55592, "enforcer/pain1.wav"));
+	game::self ().set (&qfields::ad_pain_sound, qstr::enforcer_pain1_wav);
 	// self.ad_pain_sound2 = "enforcer/pain2.wav";
-	game::self ().set (&qfields::ad_pain_sound2, QSTRS(55593, "enforcer/pain2.wav"));
+	game::self ().set (&qfields::ad_pain_sound2, qstr::enforcer_pain2_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
 	bi::precache_sound (E(G->self)->ad_pain_sound2);
 	// self.ad_idle_sound = "enforcer/idle1.wav";
-	game::self ().set (&qfields::ad_idle_sound, QSTRS(55591, "enforcer/idle1.wav"));
+	game::self ().set (&qfields::ad_idle_sound, qstr::enforcer_idle1_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_sight_sound = "enforcer/sight1.wav";
-	game::self ().set (&qfields::ad_sight_sound, QSTRS(53647, "enforcer/sight1.wav"));
+	game::self ().set (&qfields::ad_sight_sound, qstr::enforcer_sight1_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// precache_sound ("enforcer/sight2.wav");
-	bi::precache_sound (QSTRS(53648, "enforcer/sight2.wav"));
+	bi::precache_sound (qstr::enforcer_sight2_wav);
 	// precache_sound ("enforcer/sight3.wav");
-	bi::precache_sound (QSTRS(53649, "enforcer/sight3.wav"));
+	bi::precache_sound (qstr::enforcer_sight3_wav);
 	// precache_sound ("enforcer/sight4.wav");
-	bi::precache_sound (QSTRS(53650, "enforcer/sight4.wav"));
+	bi::precache_sound (qstr::enforcer_sight4_wav);
 	// self.noise3 = "enforcer/pyro_flameon.wav";
-	game::self ().set (&qfields::noise3, QSTRS(69377, "enforcer/pyro_flameon.wav"));
+	game::self ().set (&qfields::noise3, qstr::enforcer_pyro_flameon_wav);
 	// self.noise4 = "enforcer/pyro_flameoff.wav";
-	game::self ().set (&qfields::noise4, QSTRS(69378, "enforcer/pyro_flameoff.wav"));
+	game::self ().set (&qfields::noise4, qstr::enforcer_pyro_flameoff_wav);
 	// precache_sound (self.noise3);
 	bi::precache_sound (E(G->self)->noise3);
 	// precache_sound (self.noise4);
@@ -1451,7 +1476,7 @@ void ad_monster_pyro ()
 	// self.ad_poisonous = ad_FALSE;    // Use Fumigator instead
 	game::self ().set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was toasted by a Pyro\n";
-	game::self ().set (&qfields::ad_deathstring, QSTRS(69382, " was toasted by a Pyro\n"));
+	game::self ().set (&qfields::ad_deathstring, qstr::was_toasted_by_a_pyro_nl);
 	// self.ad_resist_shells = 0; self.ad_resist_nails = 0.5;
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
 	game::self ().set (&qfields::ad_resist_nails, 0.5f);
@@ -1504,11 +1529,11 @@ void ad_monster_fumigator ()
 		return;
 	}
 	// self.mdl = "progs/mon_fumigator.mdl";
-	game::self ().set (&qfields::mdl, QSTRS(69383, "progs/mon_fumigator.mdl"));
+	game::self ().set (&qfields::mdl, qstr::progs_mon_fumigator_mdl);
 	// self.ad_headmdl = "progs/h_pyro.mdl";
-	game::self ().set (&qfields::ad_headmdl, QSTRS(69376, "progs/h_pyro.mdl"));
+	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_pyro_mdl);
 	// self.ad_gib1mdl = "progs/w_enforcergun.mdl"; // Unique weapon
-	game::self ().set (&qfields::ad_gib1mdl, QSTRS(68763, "progs/w_enforcergun.mdl"));
+	game::self ().set (&qfields::ad_gib1mdl, qstr::progs_w_enforcergun_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
@@ -1520,33 +1545,33 @@ void ad_monster_fumigator ()
 	// self.ad_gib1skin = 4;
 	game::self ().set (&qfields::ad_gib1skin, 4.0f);
 	// precache_sound ("enforcer/death1.wav");
-	bi::precache_sound (QSTRS(55588, "enforcer/death1.wav"));
+	bi::precache_sound (qstr::enforcer_death1_wav);
 	// self.ad_pain_sound = "enforcer/pain1.wav";
-	game::self ().set (&qfields::ad_pain_sound, QSTRS(55592, "enforcer/pain1.wav"));
+	game::self ().set (&qfields::ad_pain_sound, qstr::enforcer_pain1_wav);
 	// self.ad_pain_sound2 = "enforcer/pain2.wav";
-	game::self ().set (&qfields::ad_pain_sound2, QSTRS(55593, "enforcer/pain2.wav"));
+	game::self ().set (&qfields::ad_pain_sound2, qstr::enforcer_pain2_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
 	bi::precache_sound (E(G->self)->ad_pain_sound2);
 	// self.ad_idle_sound = "enforcer/idle1.wav";
-	game::self ().set (&qfields::ad_idle_sound, QSTRS(55591, "enforcer/idle1.wav"));
+	game::self ().set (&qfields::ad_idle_sound, qstr::enforcer_idle1_wav);
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_sight_sound = "enforcer/sight1.wav";
-	game::self ().set (&qfields::ad_sight_sound, QSTRS(53647, "enforcer/sight1.wav"));
+	game::self ().set (&qfields::ad_sight_sound, qstr::enforcer_sight1_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// precache_sound ("enforcer/sight2.wav");
-	bi::precache_sound (QSTRS(53648, "enforcer/sight2.wav"));
+	bi::precache_sound (qstr::enforcer_sight2_wav);
 	// precache_sound ("enforcer/sight3.wav");
-	bi::precache_sound (QSTRS(53649, "enforcer/sight3.wav"));
+	bi::precache_sound (qstr::enforcer_sight3_wav);
 	// precache_sound ("enforcer/sight4.wav");
-	bi::precache_sound (QSTRS(53650, "enforcer/sight4.wav"));
+	bi::precache_sound (qstr::enforcer_sight4_wav);
 	// self.noise3 = "enforcer/fum_poisonon.wav";
-	game::self ().set (&qfields::noise3, QSTRS(69384, "enforcer/fum_poisonon.wav"));
+	game::self ().set (&qfields::noise3, qstr::enforcer_fum_poisonon_wav);
 	// self.noise4 = "enforcer/fum_poisonoff.wav";
-	game::self ().set (&qfields::noise4, QSTRS(69385, "enforcer/fum_poisonoff.wav"));
+	game::self ().set (&qfields::noise4, qstr::enforcer_fum_poisonoff_wav);
 	// precache_sound (self.noise3);
 	bi::precache_sound (E(G->self)->noise3);
 	// precache_sound (self.noise4);
@@ -1599,7 +1624,7 @@ void ad_monster_fumigator ()
 		game::self ().set (&qfields::ad_randomskin, 4.0f);
 	}
 	// self.ad_deathstring = " was choked by a Fumigator\n";
-	game::self ().set (&qfields::ad_deathstring, QSTRS(69386, " was choked by a Fumigator\n"));
+	game::self ().set (&qfields::ad_deathstring, qstr::was_choked_by_a_fumigator_nl);
 	// self.ad_resist_shells = 0; self.ad_resist_nails = 0.5;
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
 	game::self ().set (&qfields::ad_resist_nails, 0.5f);

@@ -36,6 +36,11 @@ constexpr int VR_PropFire_HudCounter = 3780;
 constexpr int VR_PropFire_HudFrame = 3781;
 constexpr int VR_PropFire_Frame = 3782;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm propfire_s_fired_where_it_is {58402}; // "propfire: %s fired where it is (hand %g, from %v along %v)\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -701,7 +706,7 @@ float VR_PropFire_Frame (float xHand)
 		{
 			// weapondrawnpose(w, 0, 6), vr_pfire_dir));
 			bi::weapondrawnpose (Ent (w), 0.0f, 6.0f);
-			bi::dprint (bi::sprintf (QSTRS(58402, "propfire: %s fired where it is (hand %g, from %v along %v)\n"), E(w)->netname.bits (), xHand, QV(OFS_RETURN), G->vr_pfire_dir));
+			bi::dprint (bi::sprintf (qstr::propfire_s_fired_where_it_is, E(w)->netname.bits (), xHand, QV(OFS_RETURN), G->vr_pfire_dir));
 		}
 		// return TRUE;
 	}

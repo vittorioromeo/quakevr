@@ -106,7 +106,7 @@ def derive():
         if g:
             funcs.setdefault(g.group(1), k)
     # each function body: its number, its first QCPP_STATE, the QSTRs and G->x it names
-    bodies, gconst = [], {}
+    bodies, gconst, qstrs = [], {}, {}
     for p in sorted(glob.glob(os.path.join(GAME, '**', '*.cpp'), recursive=True)):
         if os.path.basename(p) in SKIP:
             continue
@@ -118,6 +118,11 @@ def derive():
         if k >= 0:  # the file's offsets of globals (namespace g: arrays, a global without a qglobals member)
             for g in re.finditer(r'constexpr int (\w+) = (\d+);', text[k:text.find('} // namespace g', k)]):
                 gconst[where][g.group(1)] = int(g.group(2))
+        qstr = qstrs[where] = {}
+        k = text.find('namespace qstr\n{')
+        if k >= 0:  # the file's named string immediates (game_strs.py: GAME_CPP_IDIOMS.md step 8)
+            for g in re.finditer(r'constexpr game::StrImm (\w+) \{(\d+)\};', text[k:text.find('} // namespace qstr', k)]):
+                qstr[g.group(1)] = int(g.group(2))
         fnum = {}
         k = text.find('namespace fnum\n{')
         if k >= 0:  # a rewritten file's function numbers (game_ent.h's FnFrame (fnum::x): GAME_CPP_IDIOMS.md)
@@ -164,8 +169,10 @@ def derive():
     for num, code, where in sorted(bodies, key=lambda b: b[0]):
         models, refs = [], []
         for l in code:
-            for g in re.finditer(r'QSTRS?\((\d+), ', l):  # (QSTRS: the typed form, a bi:: call's Str argument)
-                s = strs.get(int(g.group(1)), '')
+            imms = [int(g.group(1)) for g in re.finditer(r'QSTRS?\((\d+), ', l)]  # (QSTRS: a bi:: call's Str argument)
+            imms += [qstrs[where][g.group(1)] for g in re.finditer(r'\bqstr::(\w+)', l) if g.group(1) in qstrs[where]]
+            for o in imms:
+                s = strs.get(o, '')
                 if 5 <= len(s) < 64 and s.lower().endswith('.mdl') and s.lower() not in models:
                     models.append(s.lower())
             named = [mem.get(g.group(1)) for g in re.finditer(r'G->(\w+)', l)]

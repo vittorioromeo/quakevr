@@ -37,6 +37,30 @@ constexpr int VR_DDT_KillAndCheck = 9644;
 constexpr int VR_DeathDropTest_Run = 9645;
 constexpr int VR_DeathDropTest_Frame = 9646;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_client_slot_free_for_a {64256}; // "a client slot free for a bot (maxplayers 2 or more)"
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
+constexpr game::StrImm deathdrops {64276}; // "deathdrops"
+constexpr game::StrImm deathdrops_s_slot_g_prop_g {64274}; // "deathdrops: %s slot %g: prop %g weapon %g flags %g\n"
+constexpr game::StrImm deathmatch_or_coop_a_death_drops {64277}; // "deathmatch or coop (a death drops the weapons)"
+constexpr game::StrImm holster_g {55898}; // "holster %g"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm s_s_from_s_dropped_as {64273}; // "%s: %s from %s dropped as itself, its own record (#%g)"
+constexpr game::StrImm s_the_dead_one_s_records {64275}; // "%s: the dead one's records moved to the drops (none left ..."
+constexpr game::StrImm s_the_shotgun_from_s_dropped {64272}; // "%s: the shotgun from %s dropped with its magazine (3 roun..."
+constexpr game::StrImm the_bot {64278}; // "the bot"
+constexpr game::StrImm the_dagger {60243}; // "the dagger"
+constexpr game::StrImm the_knight_s_sword {60242}; // "the knight's sword"
+constexpr game::StrImm the_main_hand {58470}; // "the main hand"
+constexpr game::StrImm the_off_hand {58471}; // "the off hand"
+constexpr game::StrImm the_player {64279}; // "the player"
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+constexpr game::StrImm vr_dm_test {51903}; // "vr_dm_test"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -100,7 +124,7 @@ void ArraySet_vr_ddt_uid (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -147,7 +171,7 @@ void ArrayGet_vr_ddt_uid (float __indexg)
 			QCPP_RETURNG(g::vr_ddt_uid + 7); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
 	QCPP_RETURNG(g::vr_ddt_uid + 7); return;
 }
 
@@ -312,7 +336,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 		frame.loop ();
 		if (!(s < 8.0f)) break;
 		// entity w = find(world, classname, "thrown_weapon");
-		w = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+		w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 		// entity hit = world;
 		hit = G->world.ofs ();
 		// while(w)
@@ -333,24 +357,24 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 				hit = w;
 			}
 			// w = find(w, classname, "thrown_weapon");
-			w = bi::find (Ent (w), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+			w = bi::find (Ent (w), fld::classname, qstr::thrown_weapon).ofs ();
 		}
 		// }
 		// string from = s == 0 ? "the main hand" : (s == 1 ? "the off hand" : sprintf("holster %g", VR_DDT_Holster(s)));
 		if (s == 0.0f)
 		{
-			ternary = QSTR(58470, "the main hand");
+			ternary = qstr::the_main_hand.id ();
 		}
 		else
 		{
 			if (s == 1.0f)
 			{
-				ternary_77507 = QSTR(58471, "the off hand");
+				ternary_77507 = qstr::the_off_hand.id ();
 			}
 			else
 			{
 				F(OFS_RETURN) = qc::VR_DDT_Holster(s);
-				ternary_77507 = bi::sprintf (QSTRS(55898, "holster %g"), F(OFS_RETURN)).id ();
+				ternary_77507 = bi::sprintf (qstr::holster_g, F(OFS_RETURN)).id ();
 			}
 			ternary = ternary_77507;
 		}
@@ -373,7 +397,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 			t0 = QI(QF(t0) && QF(t1));
 			// sprintf("%s: the shotgun from %s dropped with its magazine (3 rounds, record #%g)", who, from, vr_ddt_uid[s]));
 			qc::ArrayGet_vr_ddt_uid(s);
-			bi::sprintf (QSTRS(64272, "%s: the shotgun from %s dropped with its magazine (3 rounds,..."), who, from, F(OFS_RETURN));
+			bi::sprintf (qstr::s_the_shotgun_from_s_dropped, who, from, F(OFS_RETURN));
 			qc::VR_Test_Check(QF(t0), game::Str (QI(F(OFS_RETURN))));
 			// s = s + 1;
 			s = s + 1.0f;
@@ -388,11 +412,11 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 		// string what = want == VR_SWORDKIND_DAGGER ? "the dagger" : "the knight's sword";
 		if (want == G->IID_EMPATHY_SHIELDS_)
 		{
-			ternary_77511 = QSTR(60243, "the dagger");
+			ternary_77511 = qstr::the_dagger.id ();
 		}
 		else
 		{
-			ternary_77511 = QSTR(60242, "the knight's sword");
+			ternary_77511 = qstr::the_knight_s_sword.id ();
 		}
 		what = ternary_77511;
 		// VR_Test_Check(hit != world && hit.weapon == WID_SWORD && VR_ADMelee_Kind(hit.weaponflags) == want &&
@@ -415,7 +439,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 		t0 = QI(QF(t0) && QF(t1));
 		// sprintf("%s: %s from %s dropped as itself, its own record (#%g)", who, what, from, vr_ddt_uid[s]));
 		qc::ArrayGet_vr_ddt_uid(s);
-		bi::sprintf (QSTRS(64273, "%s: %s from %s dropped as itself, its own record (#%g)"), who, what, from, F(OFS_RETURN));
+		bi::sprintf (qstr::s_s_from_s_dropped_as, who, what, from, F(OFS_RETURN));
 		qc::VR_Test_Check(QF(t0), game::Str (QI(F(OFS_RETURN))));
 		// if(hit == world || VR_ADMelee_Kind(hit.weaponflags) != want)
 		t0 = QI(hit == G->world.ofs ());
@@ -427,7 +451,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 		{
 			// bprint(sprintf("deathdrops: %s slot %g: prop %g weapon %g flags %g\n", who, s, hit != world, hit.weapon,
 			// hit.weaponflags));
-			bi::bprint (bi::sprintf (QSTRS(64274, "deathdrops: %s slot %g: prop %g weapon %g flags %g\n"), who, s, float(hit != G->world.ofs ()), E(hit)->weapon, E(hit)->weaponflags));
+			bi::bprint (bi::sprintf (qstr::deathdrops_s_slot_g_prop_g, who, s, float(hit != G->world.ofs ()), E(hit)->weapon, E(hit)->weaponflags));
 		}
 		// s = s + 1;
 		s = s + 1.0f;
@@ -472,7 +496,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 	}
 	t0 = QI(QF(t0) && QF(t1));
 	// sprintf("%s: the dead one's records moved to the drops (none left on him)", who));
-	bi::sprintf (QSTRS(64275, "%s: the dead one's records moved to the drops (none left on ..."), who);
+	bi::sprintf (qstr::s_the_dead_one_s_records, who);
 	qc::VR_Test_Check(QF(t0), game::Str (QI(F(OFS_RETURN))));
 	// };
 }
@@ -487,13 +511,13 @@ void VR_DeathDropTest_Run ()
 	// entity pl = self;
 	pl = G->self.ofs ();
 	// VR_Test_BeginFlags("deathdrops", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTRS(64276, "deathdrops"), G->TRUE_);
+	qc::VR_Test_BeginFlags(qstr::deathdrops, G->TRUE_);
 	// VR_Test_Check(deathmatch || coop, "deathmatch or coop (a death drops the weapons)");
-	qc::VR_Test_Check(float(G->deathmatch || G->coop), QSTRS(64277, "deathmatch or coop (a death drops the weapons)"));
+	qc::VR_Test_Check(float(G->deathmatch || G->coop), qstr::deathmatch_or_coop_a_death_drops);
 	// float f = ClientNextAvailable();
 	f = qc::ClientNextAvailable();
 	// VR_Test_Check(f != -1, "a client slot free for a bot (maxplayers 2 or more)");
-	qc::VR_Test_Check(float(f != -1.0f), QSTRS(64256, "a client slot free for a bot (maxplayers 2 or more)"));
+	qc::VR_Test_Check(float(f != -1.0f), qstr::a_client_slot_free_for_a);
 	// if(f != -1)
 	if (f != -1.0f)
 	{
@@ -502,10 +526,10 @@ void VR_DeathDropTest_Run ()
 		// entity bot = GetClientEntity(f);
 		bot = qc::GetClientEntity(f).ofs ();
 		// VR_DDT_KillAndCheck(bot, "the bot");
-		qc::VR_DDT_KillAndCheck(Ent (bot), QSTRS(64278, "the bot"));
+		qc::VR_DDT_KillAndCheck(Ent (bot), qstr::the_bot);
 	}
 	// VR_DDT_KillAndCheck(pl, "the player");
-	qc::VR_DDT_KillAndCheck(Ent (pl), QSTRS(64279, "the player"));
+	qc::VR_DDT_KillAndCheck(Ent (pl), qstr::the_player);
 	// self = pl;
 	G->self = Ent (pl);
 	// VR_Test_Verdict();
@@ -526,17 +550,17 @@ void VR_DeathDropTest_Frame ()
 	if (ask == 21.0f)
 	{
 		// if(VR_Player() == world)
-		if (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs () == G->world.ofs ())
+		if (bi::find (G->world, fld::classname, qstr::player).ofs () == G->world.ofs ())
 		{
 			// return; // (kept until the player is in)
 			return;
 		}
 		// cvar_set("vr_dm_test", "0");
-		bi::cvar_set (QSTRS(51903, "vr_dm_test"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_dm_test, qstr::n0);
 		// entity oself = self;
 		oself = G->self.ofs ();
 		// self = VR_Player();
-		G->self = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
+		G->self = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 		// VR_DeathDropTest_Run();
 		qc::VR_DeathDropTest_Run();
 		// self = oself;

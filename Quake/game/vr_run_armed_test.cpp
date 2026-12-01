@@ -46,6 +46,66 @@ constexpr int VR_Run_ElitesCheck = 21352;
 constexpr int VR_Classic_Check = 21353;
 constexpr int VR_Classic_DropCheck = 21354;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_live_plain_grunt_in_the {74180}; // "a live plain grunt in the map"
+constexpr game::StrImm armour_rolls_on_skill_g {74158}; // "armour rolls on skill %g"
+constexpr game::StrImm burst_rifle {54132}; // "Burst Rifle"
+constexpr game::StrImm chainsaw_g_other_gun_g_g {74142}; // "chainsaw %g, other gun %g (%g unowned or early; %g guns o..."
+constexpr game::StrImm classicdrop {74179}; // "classicdrop"
+constexpr game::StrImm classicdrop_vr_enemy_held_drops_g {74181}; // "classicdrop: vr_enemy_held_drops %g: grunt gibbed at %v: ..."
+constexpr game::StrImm flat_screen {59562}; // "flat-screen"
+constexpr game::StrImm grunts_every_weapon_owned_no_rare {74153}; // "grunts: every weapon owned, no rare before its map (%g, %g)"
+constexpr game::StrImm grunts_wild_weaponry_rare_ones_before {74155}; // "grunts: Wild Weaponry: rare ones before their map (%g)"
+constexpr game::StrImm grunts_wild_weaponry_weapons_not_owned {74154}; // "grunts: Wild Weaponry: weapons not owned yet (%g)"
+constexpr game::StrImm it_is_named_the_burst_rifle {74189}; // "it is named the burst rifle"
+constexpr game::StrImm its_backpack_fell_quake_s_ammo {74183}; // "its backpack fell (Quake's ammo)"
+constexpr game::StrImm its_burst_rifle_fell_to_be {74184}; // "its burst rifle fell, to be taken"
+constexpr game::StrImm its_gun_fell_as_scenery_its {74186}; // "its gun fell as scenery (its death frames have none)"
+constexpr game::StrImm knights_crossbow_and_sword_among_the {74148}; // "knights: crossbow and sword among the crossbows"
+constexpr game::StrImm knights_other_guns {74146}; // "knights: other guns"
+constexpr game::StrImm knights_other_guns_owned_and_in {74150}; // "knights: other guns owned and in their map (%g not)"
+constexpr game::StrImm knights_the_chainsaw {74145}; // "knights: the chainsaw"
+constexpr game::StrImm knights_the_crossbow {74144}; // "knights: the crossbow"
+constexpr game::StrImm knights_the_sword {74143}; // "knights: the sword"
+constexpr game::StrImm knights_the_sword_the_most_common {74149}; // "knights: the sword the most common"
+constexpr game::StrImm knights_two_swords_among_the_swords {74147}; // "knights: two swords among the swords"
+constexpr game::StrImm knights_wild_weaponry_guns_not_owned {74151}; // "knights: Wild Weaponry: guns not owned or before their ma..."
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm no_armed_humanoid_in_the_map {74177}; // "no armed humanoid in the map"
+constexpr game::StrImm no_burst_rifle_grunts {74175}; // "no burst rifle grunts"
+constexpr game::StrImm no_gun_has_a_reloading_mode {74172}; // "no gun has a reloading mode (sum %g)"
+constexpr game::StrImm no_weapon_to_take_classic_enemies {74185}; // "no weapon to take (Classic: enemies drop no weapons)"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_backpack_mdl {54033}; // "progs/backpack.mdl"
+constexpr game::StrImm s_g_of_g_3f_want {74140}; // "%s: %g of %g (%.3f, want %.3f +- %.2f)"
+constexpr game::StrImm the_grunt_died {74182}; // "the grunt died"
+constexpr game::StrImm the_hook_an_arena_wave_s {74170}; // "the hook: an arena wave's %g, a preset wave's %g, the map..."
+constexpr game::StrImm the_map_armored_foes_most_armoured {74164}; // "the map: Armored Foes: most armoured (%g of %g)"
+constexpr game::StrImm the_map_every_armed_humanoid_rolled {74160}; // "the map: every armed humanoid rolled"
+constexpr game::StrImm the_map_g_armed_humanoids_g {74167}; // "the map: %g armed humanoids, %g still to roll"
+constexpr game::StrImm the_map_g_of_g_armed {74168}; // "the map: %g of %g armed humanoids elite (all elites %g)"
+constexpr game::StrImm the_map_g_of_its_g {74169}; // "the map: %g of its %g other monsters elite"
+constexpr game::StrImm the_map_knights_hold_swords_only {74161}; // "the map: knights hold swords only"
+constexpr game::StrImm the_map_knights_take_guns_up {74163}; // "the map: knights take guns up as the run says (%g of %g)"
+constexpr game::StrImm the_map_no_sword_weight_every {74162}; // "the map: no sword weight: every knight holds a gun or the..."
+constexpr game::StrImm the_map_s_grunts_are_the {74178}; // "the map's grunts are the original monster_army"
+constexpr game::StrImm the_player_reloads_nothing_s_play {74174}; // "the player reloads nothing (%s play)"
+constexpr game::StrImm the_shotgun_rocket_launcher_and_revolver {74173}; // "the shotgun, rocket launcher and revolver fire from the r..."
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+constexpr game::StrImm vr {57421}; // "VR"
+constexpr game::StrImm vr_gameplay_classic_check {74171}; // "vr_gameplay_classic_check"
+constexpr game::StrImm vr_gameplay_classic_check_the_map {74176}; // "vr_gameplay_classic_check: the map: %g grunts, %g armed h..."
+constexpr game::StrImm vr_grunt_burst {52408}; // "vr_grunt_burst"
+constexpr game::StrImm vr_grunt_burst_0_a_burst {74187}; // "vr_grunt_burst 0: a burst rifle's clip is rounds, a multi..."
+constexpr game::StrImm vr_grunt_burst_0_a_pull {74188}; // "vr_grunt_burst 0: a pull begins a burst (%g more to come,..."
+constexpr game::StrImm vr_run_armed_check_grunts_over {74152}; // "vr_run_armed_check: grunts over %g: %g not owned, %g rare..."
+constexpr game::StrImm vr_run_armed_check_knights_pool {74141}; // "vr_run_armed_check: knights' pool over %g: sword %g (two ..."
+constexpr game::StrImm vr_run_armed_check_the_map {74159}; // "vr_run_armed_check: the map: %g armed (%g armoured), %g k..."
+constexpr game::StrImm vr_run_elites_check {74166}; // "vr_run_elites_check"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
@@ -72,7 +132,7 @@ void VR_RAT_Share (Str what, float n, float of, float want, float tol)
 	// float f = n / max(1, of);
 	f = n / qbi::max_(1.0f, of);
 	// VR_RAT_Expect(sprintf("%s: %g of %g (%.3f, want %.3f +- %.2f)", what, n, of, f, want, tol), fabs(f - want) <= tol);
-	bi::sprintf (QSTRS(74140, "%s: %g of %g (%.3f, want %.3f +- %.2f)"), what, n, of, f, want, tol);
+	bi::sprintf (qstr::s_g_of_g_3f_want, what, n, of, f, want, tol);
 	t0 = F(OFS_RETURN);
 	t1 = qbi::fabs(f - want) <= tol;
 	qc::VR_RAT_Expect(Str (QI(t0)), t1);
@@ -291,31 +351,31 @@ void VR_RAT_Knights (float ww)
 	// float tot = max(0.001, ws + wx + wc + wg);
 	tot = qbi::max_(0.00100000005f, ((ws + wx) + wc) + wg);
 	// xbow, xsword));
-	bi::dprint (bi::sprintf (QSTRS(74141, "vr_run_armed_check: knights' pool over %g: sword %g (two %g)..."), n, sword, dual, xbow, xsword));
+	bi::dprint (bi::sprintf (qstr::vr_run_armed_check_knights_pool, n, sword, dual, xbow, xsword));
 	// dprint(sprintf("chainsaw %g, other gun %g (%g unowned or early; %g guns open)\n", saw, gun, unowned, VR_AKN_GunCount()));
 	F(OFS_RETURN) = qc::VR_AKN_GunCount();
-	bi::dprint (bi::sprintf (QSTRS(74142, "chainsaw %g, other gun %g (%g unowned or early; %g guns open..."), saw, gun, unowned, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::chainsaw_g_other_gun_g_g, saw, gun, unowned, F(OFS_RETURN)));
 	// VR_RAT_Share("knights: the sword", sword, n, ws / tot, 0.04);
-	qc::VR_RAT_Share(QSTRS(74143, "knights: the sword"), sword, n, ws / tot, 0.0399999991f);
+	qc::VR_RAT_Share(qstr::knights_the_sword, sword, n, ws / tot, 0.0399999991f);
 	// VR_RAT_Share("knights: the crossbow", xbow, n, wx / tot, 0.03);
-	qc::VR_RAT_Share(QSTRS(74144, "knights: the crossbow"), xbow, n, wx / tot, 0.0299999993f);
+	qc::VR_RAT_Share(qstr::knights_the_crossbow, xbow, n, wx / tot, 0.0299999993f);
 	// VR_RAT_Share("knights: the chainsaw", saw, n, wc / tot, 0.02);
-	qc::VR_RAT_Share(QSTRS(74145, "knights: the chainsaw"), saw, n, wc / tot, 0.0199999996f);
+	qc::VR_RAT_Share(qstr::knights_the_chainsaw, saw, n, wc / tot, 0.0199999996f);
 	// VR_RAT_Share("knights: other guns", gun, n, wg / tot, 0.02);
-	qc::VR_RAT_Share(QSTRS(74146, "knights: other guns"), gun, n, wg / tot, 0.0199999996f);
+	qc::VR_RAT_Share(qstr::knights_other_guns, gun, n, wg / tot, 0.0199999996f);
 	// if(sword >= 50)
 	if (sword >= 50.0f)
 	{
 		// VR_RAT_Share("knights: two swords among the swords", dual, sword, VR_AGR_Unit(cvar_hget(cvarh_vr_rangedknights_dual)), 0.05);
 		F(OFS_RETURN) = qc::VR_AGR_Unit(qbi::cvar_hget(G->cvarh_vr_rangedknights_dual));
-		qc::VR_RAT_Share(QSTRS(74147, "knights: two swords among the swords"), dual, sword, F(OFS_RETURN), 0.0500000007f);
+		qc::VR_RAT_Share(qstr::knights_two_swords_among_the_swords, dual, sword, F(OFS_RETURN), 0.0500000007f);
 	}
 	// if(xbow >= 50)
 	if (xbow >= 50.0f)
 	{
 		// VR_AGR_Unit(cvar_hget(cvarh_vr_rangedknights_xbow_sword)), 0.08);
 		F(OFS_RETURN) = qc::VR_AGR_Unit(qbi::cvar_hget(G->cvarh_vr_rangedknights_xbow_sword));
-		qc::VR_RAT_Share(QSTRS(74148, "knights: crossbow and sword among the crossbows"), xsword, xbow, F(OFS_RETURN), 0.0799999982f);
+		qc::VR_RAT_Share(qstr::knights_crossbow_and_sword_among_the, xsword, xbow, F(OFS_RETURN), 0.0799999982f);
 	}
 	// if(ws >= wx && ws >= wc && ws >= wg) // (the shipped weights; a test may set the sword's to 0)
 	t0 = (ws >= wx) && (ws >= wc);
@@ -323,13 +383,13 @@ void VR_RAT_Knights (float ww)
 	{
 		// VR_RAT_Expect("knights: the sword the most common", sword > xbow && sword > saw && sword > gun);
 		t0 = (sword > xbow) && (sword > saw);
-		qc::VR_RAT_Expect(QSTRS(74149, "knights: the sword the most common"), float(t0 && (sword > gun)));
+		qc::VR_RAT_Expect(qstr::knights_the_sword_the_most_common, float(t0 && (sword > gun)));
 	}
 	// if(!ww)
 	if (!QI(ww))
 	{
 		// VR_RAT_Expect(sprintf("knights: other guns owned and in their map (%g not)", unowned), unowned == 0);
-		bi::sprintf (QSTRS(74150, "knights: other guns owned and in their map (%g not)"), unowned);
+		bi::sprintf (qstr::knights_other_guns_owned_and_in, unowned);
 		qc::VR_RAT_Expect(Str (QI(F(OFS_RETURN))), float(unowned == 0.0f));
 		// };
 		return;
@@ -339,7 +399,7 @@ void VR_RAT_Knights (float ww)
 	if (QI(t0))
 	{
 		// VR_RAT_Expect(sprintf("knights: Wild Weaponry: guns not owned or before their map (%g)", unowned), unowned > 0);
-		bi::sprintf (QSTRS(74151, "knights: Wild Weaponry: guns not owned or before their map (..."), unowned);
+		bi::sprintf (qstr::knights_wild_weaponry_guns_not_owned, unowned);
 		qc::VR_RAT_Expect(Str (QI(F(OFS_RETURN))), float(unowned > 0.0f));
 	}
 	// };
@@ -389,25 +449,25 @@ void VR_RAT_Grunts (float ww)
 	// cvar_hget(cvarh_vr_agrunt_repl_rare_map), VR_AGR_MapIndex()));
 	t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_repl_rare_map);
 	F(OFS_RETURN) = qc::VR_AGR_MapIndex();
-	bi::dprint (bi::sprintf (QSTRS(74152, "vr_run_armed_check: grunts over %g: %g not owned, %g rare be..."), n, unowned, early, t0, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::vr_run_armed_check_grunts_over, n, unowned, early, t0, F(OFS_RETURN)));
 	// if(!ww)
 	if (!QI(ww))
 	{
 		// VR_RAT_Expect(sprintf("grunts: every weapon owned, no rare before its map (%g, %g)", unowned, early), unowned == 0 && early == 0);
-		bi::sprintf (QSTRS(74153, "grunts: every weapon owned, no rare before its map (%g, %g)"), unowned, early);
+		bi::sprintf (qstr::grunts_every_weapon_owned_no_rare, unowned, early);
 		qc::VR_RAT_Expect(Str (QI(F(OFS_RETURN))), float((unowned == 0.0f) && (early == 0.0f)));
 		// };
 		return;
 	}
 	// VR_RAT_Expect(sprintf("grunts: Wild Weaponry: weapons not owned yet (%g)", unowned), unowned > 0);
-	bi::sprintf (QSTRS(74154, "grunts: Wild Weaponry: weapons not owned yet (%g)"), unowned);
+	bi::sprintf (qstr::grunts_wild_weaponry_weapons_not_owned, unowned);
 	qc::VR_RAT_Expect(Str (QI(F(OFS_RETURN))), float(unowned > 0.0f));
 	// if(VR_RAT_RareEarly())
 	t0 = qc::VR_RAT_RareEarly() != 0.0f;
 	if (QI(t0))
 	{
 		// VR_RAT_Expect(sprintf("grunts: Wild Weaponry: rare ones before their map (%g)", early), early > 0);
-		bi::sprintf (QSTRS(74155, "grunts: Wild Weaponry: rare ones before their map (%g)"), early);
+		bi::sprintf (qstr::grunts_wild_weaponry_rare_ones_before, early);
 		qc::VR_RAT_Expect(Str (QI(F(OFS_RETURN))), float(early > 0.0f));
 	}
 	// };
@@ -468,7 +528,7 @@ void VR_RAT_Armour (float af)
 	// vr_ar_seq = seq; // (the game's own sequence as it was)
 	G->vr_ar_seq = seq;
 	// VR_RAT_Share(sprintf("armour rolls on skill %g", sk), worn, n, want, 0.04);
-	qc::VR_RAT_Share(Str (QI(bi::sprintf (QSTRS(74158, "armour rolls on skill %g"), sk).bits ())), worn, n, want, 0.0399999991f);
+	qc::VR_RAT_Share(Str (QI(bi::sprintf (qstr::armour_rolls_on_skill_g, sk).bits ())), worn, n, want, 0.0399999991f);
 	// };
 }
 
@@ -563,14 +623,14 @@ void VR_RAT_Map (float rk, float af)
 	}
 	// }
 	// armed, armoured, knights, ranged, takes, pending));
-	bi::dprint (bi::sprintf (QSTRS(74159, "vr_run_armed_check: the map: %g armed (%g armoured), %g knig..."), armed, armoured, knights, ranged, takes, pending));
+	bi::dprint (bi::sprintf (qstr::vr_run_armed_check_the_map, armed, armoured, knights, ranged, takes, pending));
 	// VR_RAT_Expect("the map: every armed humanoid rolled", pending == 0);
-	qc::VR_RAT_Expect(QSTRS(74160, "the map: every armed humanoid rolled"), float(pending == 0.0f));
+	qc::VR_RAT_Expect(qstr::the_map_every_armed_humanoid_rolled, float(pending == 0.0f));
 	// if(!rk)
 	if (!QI(rk))
 	{
 		// VR_RAT_Expect("the map: knights hold swords only", ranged == 0);
-		qc::VR_RAT_Expect(QSTRS(74161, "the map: knights hold swords only"), float(ranged == 0.0f));
+		qc::VR_RAT_Expect(qstr::the_map_knights_hold_swords_only, float(ranged == 0.0f));
 		// else if(cvar_hget(cvarh_vr_rangedknights_w_sword) <= 0 && knights > 0)
 	}
 	else
@@ -579,7 +639,7 @@ void VR_RAT_Map (float rk, float af)
 		if (t0 && (knights > 0.0f))
 		{
 			// VR_RAT_Expect(sprintf("the map: no sword weight: every knight holds a gun or the chainsaw (%g of %g)", ranged, knights),
-			bi::sprintf (QSTRS(74162, "the map: no sword weight: every knight holds a gun or the ch..."), ranged, knights);
+			bi::sprintf (qstr::the_map_no_sword_weight_every, ranged, knights);
 			// ranged == knights);
 			qc::VR_RAT_Expect(Str (QI(F(OFS_RETURN))), float(ranged == knights));
 		}
@@ -588,7 +648,7 @@ void VR_RAT_Map (float rk, float af)
 	pick = qbi::cvar_hget(G->cvarh_vr_agknight_ranged_pickup);
 	// VR_RAT_Expect(sprintf("the map: knights take guns up as the run says (%g of %g)", takes, knights),
 	// takes == ((rk || pick) ? knights : 0));
-	t0 = bi::sprintf (QSTRS(74163, "the map: knights take guns up as the run says (%g of %g)"), takes, knights).bits ();
+	t0 = bi::sprintf (qstr::the_map_knights_take_guns_up, takes, knights).bits ();
 	if (rk || pick)
 	{
 		ternary = knights;
@@ -602,7 +662,7 @@ void VR_RAT_Map (float rk, float af)
 	if (af && (armed >= 6.0f))
 	{
 		// VR_RAT_Expect(sprintf("the map: Armored Foes: most armoured (%g of %g)", armoured, armed), armoured * 2 > armed);
-		bi::sprintf (QSTRS(74164, "the map: Armored Foes: most armoured (%g of %g)"), armoured, armed);
+		bi::sprintf (qstr::the_map_armored_foes_most_armoured, armoured, armed);
 		qc::VR_RAT_Expect(Str (QI(F(OFS_RETURN))), float((armoured * 2.0f) > armed));
 	}
 	// };
@@ -617,7 +677,7 @@ float VR_Run_ElitesCheck (float ae, float, float)
 	float armed, elites, others, otherElites, pending, ternary_77510, hold0, roll0, arena, preset, tools, map, t0;
 	int probe, e, ternary;
 	// VR_Test_Begin("vr_run_elites_check");
-	qc::VR_Test_Begin(QSTRS(74166, "vr_run_elites_check"));
+	qc::VR_Test_Begin(qstr::vr_run_elites_check);
 	// float armed = 0, elites = 0, others = 0, otherElites = 0, pending = 0;
 	armed = 0.0f;
 	elites = 0.0f;
@@ -676,7 +736,7 @@ float VR_Run_ElitesCheck (float ae, float, float)
 	// VR_Test_Check(armed > 0 && pending == 0, sprintf("the map: %g armed humanoids, %g still to roll", armed, pending));
 	t1 = pending == 0.0f;
 	t0 = (armed > 0.0f) && t1;
-	bi::sprintf (QSTRS(74167, "the map: %g armed humanoids, %g still to roll"), armed, pending);
+	bi::sprintf (qstr::the_map_g_armed_humanoids_g, armed, pending);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(elites == (ae ? armed : 0), sprintf("the map: %g of %g armed humanoids elite (all elites %g)", elites, armed, ae));
 	if (ae != 0.0f)
@@ -688,11 +748,11 @@ float VR_Run_ElitesCheck (float ae, float, float)
 		ternary_77510 = 0.0f;
 	}
 	t0 = elites == ternary_77510;
-	bi::sprintf (QSTRS(74168, "the map: %g of %g armed humanoids elite (all elites %g)"), elites, armed, ae);
+	bi::sprintf (qstr::the_map_g_of_g_armed, elites, armed, ae);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(otherElites == 0, sprintf("the map: %g of its %g other monsters elite", otherElites, others));
 	t0 = otherElites == 0.0f;
-	bi::sprintf (QSTRS(74169, "the map: %g of its %g other monsters elite"), otherElites, others);
+	bi::sprintf (qstr::the_map_g_of_its_g, otherElites, others);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// if(probe)
 	if (probe)
@@ -731,7 +791,7 @@ float VR_Run_ElitesCheck (float ae, float, float)
 		t0 = (t0 && t1) && map == (ae != 0.0f);
 		t0 = t0 && (!tools);
 		// map, tools, ae));
-		bi::sprintf (QSTRS(74170, "the hook: an arena wave's %g, a preset wave's %g, the map's ..."), arena, preset, map, tools, ae);
+		bi::sprintf (qstr::the_hook_an_arena_wave_s, arena, preset, map, tools, ae);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	}
 	// return vr_test_fail == 0;
@@ -747,7 +807,7 @@ float VR_Classic_Check (float, float, float)
 	float modes, wid, grunts, armed, t0;
 	int pl, ternary, e;
 	// VR_Test_Begin("vr_gameplay_classic_check");
-	qc::VR_Test_Begin(QSTRS(74171, "vr_gameplay_classic_check"));
+	qc::VR_Test_Begin(qstr::vr_gameplay_classic_check);
 	// float modes = 0;
 	modes = 0.0f;
 	// for(wid = 1; wid <= 40; wid = wid + 1)
@@ -763,7 +823,7 @@ float VR_Classic_Check (float, float, float)
 	}
 	// VR_Test_Check(modes == 0, sprintf("no gun has a reloading mode (sum %g)", modes));
 	t0 = modes == 0.0f;
-	bi::sprintf (QSTRS(74172, "no gun has a reloading mode (sum %g)"), modes);
+	bi::sprintf (qstr::no_gun_has_a_reloading_mode, modes);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(VR_Reload_ModeOf(WID_SHOTGUN) == 0 && VR_Reload_ModeOf(WID_ROCKET_LAUNCHER) == 0 &&
 	t0 = qc::VR_Reload_ModeOf(4.0f) == 0.0f;
@@ -777,9 +837,9 @@ float VR_Classic_Check (float, float, float)
 		// VR_Reload_ModeOf(WID_REVOLVER) == 0, "the shotgun, rocket launcher and revolver fire from the reserve");
 		t1 = qc::VR_Reload_ModeOf(31.0f) == 0.0f;
 	}
-	qc::VR_Test_Check(float(t0 && t1), QSTRS(74173, "the shotgun, rocket launcher and revolver fire from the rese..."));
+	qc::VR_Test_Check(float(t0 && t1), qstr::the_shotgun_rocket_launcher_and_revolver);
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Check(pl != world && !VRIsWeaponReloadingEnabled(pl),
 	t0 = pl != G->world.ofs () && !qc::VRIsWeaponReloadingEnabled(Ent (pl));
 	// sprintf("the player reloads nothing (%s play)", (pl != world && VR_FlatPlay(pl)) ? "flat-screen" : "VR"));
@@ -790,16 +850,16 @@ float VR_Classic_Check (float, float, float)
 	}
 	if (t1 && F(OFS_RETURN))
 	{
-		ternary = QSTR(59562, "flat-screen");
+		ternary = qstr::flat_screen.id ();
 	}
 	else
 	{
-		ternary = QSTR(57421, "VR");
+		ternary = qstr::vr.id ();
 	}
-	bi::sprintf (QSTRS(74174, "the player reloads nothing (%s play)"), ternary);
+	bi::sprintf (qstr::the_player_reloads_nothing_s_play, ternary);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(cvar_hget(cvarh_vr_grunt_burst) == 0, "no burst rifle grunts");
-	qc::VR_Test_Check(float(qbi::cvar_hget(G->cvarh_vr_grunt_burst) == 0.0f), QSTRS(74175, "no burst rifle grunts"));
+	qc::VR_Test_Check(float(qbi::cvar_hget(G->cvarh_vr_grunt_burst) == 0.0f), qstr::no_burst_rifle_grunts);
 	// float grunts = 0;
 	grunts = 0.0f;
 	// float armed = 0;
@@ -821,7 +881,7 @@ float VR_Classic_Check (float, float, float)
 				armed = armed + 1.0f;
 			}
 			// if(e.classname == "monster_army")
-			if (QCPP_SEQ(E(e)->classname, QSTR(53651, "monster_army")))
+			if (QCPP_SEQ(E(e)->classname, qstr::monster_army))
 			{
 				// grunts = grunts + 1;
 				grunts = grunts + 1.0f;
@@ -832,11 +892,11 @@ float VR_Classic_Check (float, float, float)
 	}
 	// }
 	// dprint(sprintf("vr_gameplay_classic_check: the map: %g grunts, %g armed humanoids\n", grunts, armed));
-	bi::dprint (bi::sprintf (QSTRS(74176, "vr_gameplay_classic_check: the map: %g grunts, %g armed huma..."), grunts, armed));
+	bi::dprint (bi::sprintf (qstr::vr_gameplay_classic_check_the_map, grunts, armed));
 	// VR_Test_Check(armed == 0, "no armed humanoid in the map");
-	qc::VR_Test_Check(float(armed == 0.0f), QSTRS(74177, "no armed humanoid in the map"));
+	qc::VR_Test_Check(float(armed == 0.0f), qstr::no_armed_humanoid_in_the_map);
 	// VR_Test_Check(grunts > 0, "the map's grunts are the original monster_army");
-	qc::VR_Test_Check(float(grunts > 0.0f), QSTRS(74178, "the map's grunts are the original monster_army"));
+	qc::VR_Test_Check(float(grunts > 0.0f), qstr::the_map_s_grunts_are_the);
 	// return vr_test_fail == 0;
 	return G->vr_test_fail == 0.0f;
 }
@@ -852,15 +912,15 @@ float VR_Classic_DropCheck (float, float, float)
 	int pl, g_, e, oldSelf;
 	glm::vec3 at;
 	// VR_Test_Begin("classicdrop");
-	qc::VR_Test_Begin(QSTRS(74179, "classicdrop"));
+	qc::VR_Test_Begin(qstr::classicdrop);
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// float held = cvar_hget(cvarh_vr_enemy_held_drops);
 	held = qbi::cvar_hget(G->cvarh_vr_enemy_held_drops);
 	// entity g = world;
 	g_ = G->world.ofs ();
 	// entity e = find(world, classname, "monster_army");
-	e = bi::find (G->world, fld::classname, QSTRS(53651, "monster_army")).ofs ();
+	e = bi::find (G->world, fld::classname, qstr::monster_army).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -894,11 +954,11 @@ float VR_Classic_DropCheck (float, float, float)
 			g_ = e;
 		}
 		// e = find(e, classname, "monster_army");
-		e = bi::find (Ent (e), fld::classname, QSTRS(53651, "monster_army")).ofs ();
+		e = bi::find (Ent (e), fld::classname, qstr::monster_army).ofs ();
 	}
 	// }
 	// VR_Test_Check(pl != world && g != world, "a live plain grunt in the map");
-	qc::VR_Test_Check(float(float(pl != G->world.ofs ()) && float(g_ != G->world.ofs ())), QSTRS(74180, "a live plain grunt in the map"));
+	qc::VR_Test_Check(float(float(pl != G->world.ofs ()) && float(g_ != G->world.ofs ())), qstr::a_live_plain_grunt_in_the);
 	// if(pl == world || g == world)
 	t1 = g_ == G->world.ofs ();
 	if ((pl == G->world.ofs ()) || t1)
@@ -933,7 +993,7 @@ float VR_Classic_DropCheck (float, float, float)
 		}
 		else
 		{
-			t0 = QCPP_SEQ(E(e)->classname, QSTR(53762, "thrown_weapon"));
+			t0 = QCPP_SEQ(E(e)->classname, qstr::thrown_weapon);
 			if (QI(t0))
 			{
 				t1 = E(e)->weapon == 15.0f;
@@ -962,7 +1022,7 @@ float VR_Classic_DropCheck (float, float, float)
 				}
 				// if(e.model == "progs/backpack.mdl")
 			}
-			if (QCPP_SEQ(E(e)->model, QSTR(54033, "progs/backpack.mdl")))
+			if (QCPP_SEQ(E(e)->model, qstr::progs_backpack_mdl))
 			{
 				// packs = packs + 1;
 				packs = packs + 1.0f;
@@ -972,36 +1032,36 @@ float VR_Classic_DropCheck (float, float, float)
 		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// held, at, takeable, lying, packs));
-	bi::dprint (bi::sprintf (QSTRS(74181, "classicdrop: vr_enemy_held_drops %g: grunt gibbed at %v: %g ..."), held, at, takeable, lying, packs));
+	bi::dprint (bi::sprintf (qstr::classicdrop_vr_enemy_held_drops_g, held, at, takeable, lying, packs));
 	// VR_Test_Check(g.health <= 0, "the grunt died");
-	qc::VR_Test_Check(float(E(g_)->health <= 0.0f), QSTRS(74182, "the grunt died"));
+	qc::VR_Test_Check(float(E(g_)->health <= 0.0f), qstr::the_grunt_died);
 	// VR_Test_Check(packs >= 1, "its backpack fell (Quake's ammo)");
-	qc::VR_Test_Check(float(packs >= 1.0f), QSTRS(74183, "its backpack fell (Quake's ammo)"));
+	qc::VR_Test_Check(float(packs >= 1.0f), qstr::its_backpack_fell_quake_s_ammo);
 	// if(held)
 	if (held != 0.0f)
 	{
 		// VR_Test_Check(takeable == 1 && lying == 0 && vr_held_scenery_n == scenery, "its burst rifle fell, to be taken");
 		t0 = (takeable == 1.0f) && (lying == 0.0f);
 		t1 = G->vr_held_scenery_n == scenery;
-		qc::VR_Test_Check(float(t0 && t1), QSTRS(74184, "its burst rifle fell, to be taken"));
+		qc::VR_Test_Check(float(t0 && t1), qstr::its_burst_rifle_fell_to_be);
 		// else
 		// VR_Test_Check(takeable == 0, "no weapon to take (Classic: enemies drop no weapons)");
 	}
 	else
 	{
-		qc::VR_Test_Check(float(takeable == 0.0f), QSTRS(74185, "no weapon to take (Classic: enemies drop no weapons)"));
+		qc::VR_Test_Check(float(takeable == 0.0f), qstr::no_weapon_to_take_classic_enemies);
 		// VR_Test_Check(lying == 1 && vr_held_scenery_n == scenery + 1, "its gun fell as scenery (its death frames have none)");
 		t0 = lying == 1.0f;
 		if (QI(t0))
 		{
 			t1 = G->vr_held_scenery_n == (scenery + 1.0f);
 		}
-		qc::VR_Test_Check(float(t0 && t1), QSTRS(74186, "its gun fell as scenery (its death frames have none)"));
+		qc::VR_Test_Check(float(t0 && t1), qstr::its_gun_fell_as_scenery_its);
 		// float burst = cvar_hget(cvarh_vr_grunt_burst);
 	}
 	burst = qbi::cvar_hget(G->cvarh_vr_grunt_burst);
 	// cvar_set("vr_grunt_burst", "0");
-	bi::cvar_set (QSTRS(52408, "vr_grunt_burst"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_grunt_burst, qstr::n0);
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// self = pl;
@@ -1027,7 +1087,7 @@ float VR_Classic_DropCheck (float, float, float)
 	// self = oldSelf;
 	G->self = game::Ent (oldSelf);
 	// cvar_set("vr_grunt_burst", ftos(burst));
-	bi::cvar_set (QSTRS(52408, "vr_grunt_burst"), Str (QI (bi::ftos (burst).bits ())));
+	bi::cvar_set (qstr::vr_grunt_burst, Str (QI (bi::ftos (burst).bits ())));
 	// VR_Test_Check(clip >= VR_BURST_ROUNDS && clip == VR_GruntGun_ClipSize() && clip == rint(clip / VR_BURST_ROUNDS) * VR_BURST_ROUNDS,
 	t0 = clip >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	if (QI(t0))
@@ -1036,15 +1096,15 @@ float VR_Classic_DropCheck (float, float, float)
 	}
 	t0 = (t0 && t1) && clip == (qbi::rint(clip / G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sprintf("vr_grunt_burst 0: a burst rifle's clip is rounds, a multiple of 3 (%g)", clip));
-	bi::sprintf (QSTRS(74187, "vr_grunt_burst 0: a burst rifle's clip is rounds, a multiple..."), clip);
+	bi::sprintf (qstr::vr_grunt_burst_0_a_burst, clip);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(left == VR_BURST_ROUNDS - 1 && after == clip - 1,
 	t0 = left == 2.0f && after == (clip - 1.0f);
 	// sprintf("vr_grunt_burst 0: a pull begins a burst (%g more to come, %g of %g left), not a shotgun's shot", left, after, clip));
-	bi::sprintf (QSTRS(74188, "vr_grunt_burst 0: a pull begins a burst (%g more to come, %g..."), left, after, clip);
+	bi::sprintf (qstr::vr_grunt_burst_0_a_pull, left, after, clip);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(VR_EnemyGun_Name(WID_GRUNTGUN) == "Burst Rifle", "it is named the burst rifle");
-	qc::VR_Test_Check(float(QCPP_SEQ(qc::VR_EnemyGun_Name(15.0f), QSTR(54132, "Burst Rifle"))), QSTRS(74189, "it is named the burst rifle"));
+	qc::VR_Test_Check(float(QCPP_SEQ(qc::VR_EnemyGun_Name(15.0f), qstr::burst_rifle)), qstr::it_is_named_the_burst_rifle);
 	// return vr_test_fail * 1000 + vr_test_pass;
 	return (G->vr_test_fail * 1000.0f) + G->vr_test_pass;
 }

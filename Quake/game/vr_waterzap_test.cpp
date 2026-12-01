@@ -34,6 +34,29 @@ constexpr int VR_WZ_FindWater = 4024;
 constexpr int VR_WZ_Pitch = 4025;
 constexpr int VR_WaterZap_TestFrame = 4026;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm attack_nl {58719}; // "+attack\n"
+constexpr game::StrImm attack_nl_2 {58720}; // "-attack\n"
+constexpr game::StrImm attack_nl_vr_mock_swing_0 {58718}; // "+attack\nvr_mock_swing 0.4\n"
+constexpr game::StrImm impulse_153_nl {58715}; // "impulse 153\n"
+constexpr game::StrImm impulse_161_nl {58716}; // "impulse 161\n"
+constexpr game::StrImm impulse_241_nl {58717}; // "impulse 241\n"
+constexpr game::StrImm impulse_9_nl {58714}; // "impulse 9\n"
+constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm screenshot_nl {58264}; // "screenshot\n"
+constexpr game::StrImm vr_mock_look_35_0_nl {58713}; // "vr_mock_look 35 0\n"
+constexpr game::StrImm vr_mock_look_g_0_nl {58709}; // "vr_mock_look %g 0\nvr_mock_hand main 0.2 1.2 -0.4 %g 0 0\n"
+constexpr game::StrImm vr_waterzap_test {53384}; // "vr_waterzap_test"
+constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
+constexpr game::StrImm waterzap_case_g_the_surface_at {58708}; // "waterzap: case %g: the surface at %v, looking along yaw %g\n"
+constexpr game::StrImm waterzap_g_the_screenshot_s_taken {58721}; // "waterzap: %g: the screenshot's taken\n"
+constexpr game::StrImm waterzap_no_open_water_on_this {58707}; // "waterzap: no open water on this map: the screenshot's tak..."
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -278,13 +301,13 @@ void VR_WaterZap_TestFrame ()
 	if (ask != 0.0f)
 	{
 		// cvar_set("vr_waterzap_test", "0");
-		bi::cvar_set (QSTRS(53384, "vr_waterzap_test"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_waterzap_test, qstr::n0);
 		// if(!VR_WZ_FindWater())
 		t0 = qc::VR_WZ_FindWater();
 		if (!QI(t0))
 		{
 			// bprint("waterzap: no open water on this map: the screenshot's taken\n");
-			bi::bprint (QSTRS(58707, "waterzap: no open water on this map: the screenshot's taken\n"));
+			bi::bprint (qstr::waterzap_no_open_water_on_this);
 			// return;
 			return;
 		}
@@ -309,13 +332,13 @@ void VR_WaterZap_TestFrame ()
 			G->vr_wz_eye = G->vr_wz_surface + glm::vec3(0.0f, 0.0f, 6.0f);
 		}
 		// bprint(sprintf("waterzap: case %g: the surface at %v, looking along yaw %g\n", ask, vr_wz_surface, vr_wz_yaw));
-		bi::bprint (bi::sprintf (QSTRS(58708, "waterzap: case %g: the surface at %v, looking along yaw %g\n"), ask, G->vr_wz_surface, G->vr_wz_yaw));
+		bi::bprint (bi::sprintf (qstr::waterzap_case_g_the_surface_at, ask, G->vr_wz_surface, G->vr_wz_yaw));
 		// cvar_set("vr_weapon_grip_mode", "1"); // (a weapon stays in the mock's hand, not gripping)
-		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), QSTRS(54853, "1"));
+		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 		// localcmd(sprintf("vr_mock_look %g 0\nvr_mock_hand main 0.2 1.2 -0.4 %g 0 0\n", VR_WZ_Pitch(ask), 70 - VR_WZ_Pitch(ask)));
 		t0 = qc::VR_WZ_Pitch(ask);
 		t4 = 70.0f - qc::VR_WZ_Pitch(ask);
-		bi::localcmd (bi::sprintf (QSTRS(58709, "vr_mock_look %g 0\nvr_mock_hand main 0.2 1.2 -0.4 %g 0 0\n"), t0, t4));
+		bi::localcmd (bi::sprintf (qstr::vr_mock_look_g_0_nl, t0, t4));
 	}
 	// if(!vr_wz_case)
 	if (!QI(G->vr_wz_case))
@@ -324,7 +347,7 @@ void VR_WaterZap_TestFrame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -365,7 +388,7 @@ void VR_WaterZap_TestFrame ()
 			v1 = qc::VR_WZ_Dir(G->vr_wz_yaw) * 90.0f;
 			G->vr_wz_eye = v0 - v1;
 			// localcmd("vr_mock_look 35 0\n");
-			bi::localcmd (QSTRS(58713, "vr_mock_look 35 0\n"));
+			bi::localcmd (qstr::vr_mock_look_35_0_nl);
 		}
 		// if(!vr_wz_shot && (vr_wz_lit ? vr_wz_frame >= vr_wz_lit + VR_WZ_FRAME_LIT : vr_wz_frame >= VR_WZ_FRAME_FIRE + VR_WZ_FRAME_GIVEUP))
 	}
@@ -386,7 +409,7 @@ void VR_WaterZap_TestFrame ()
 		// vr_wz_shot = vr_wz_frame;
 		G->vr_wz_shot = G->vr_wz_frame;
 		// localcmd("screenshot\n");
-		bi::localcmd (QSTRS(58264, "screenshot\n"));
+		bi::localcmd (qstr::screenshot_nl);
 	}
 	// setorigin(p, vr_wz_eye - p.view_ofs);
 	bi::setorigin (Ent (p), G->vr_wz_eye - E(p)->view_ofs);
@@ -414,7 +437,7 @@ void VR_WaterZap_TestFrame ()
 	if (G->vr_wz_frame == G->VR_ATT_DAGGER_)
 	{
 		// localcmd("impulse 9\n");
-		bi::localcmd (QSTRS(58714, "impulse 9\n"));
+		bi::localcmd (qstr::impulse_9_nl);
 		// else if(vr_wz_frame == VR_WZ_FRAME_HAND)
 	}
 	else if (G->vr_wz_frame == G->FL_CLIENT_)
@@ -422,11 +445,11 @@ void VR_WaterZap_TestFrame ()
 		// localcmd(vr_wz_case == 3 ? "impulse 153\n" : "impulse 161\n");
 		if (G->vr_wz_case == 3.0f)
 		{
-			ternary_77506 = QSTR(58715, "impulse 153\n");
+			ternary_77506 = qstr::impulse_153_nl.id ();
 		}
 		else
 		{
-			ternary_77506 = QSTR(58716, "impulse 161\n");
+			ternary_77506 = qstr::impulse_161_nl.id ();
 		}
 		bi::localcmd (Str (ternary_77506));
 		// else if(vr_wz_frame == VR_WZ_FRAME_HAND + 6 && vr_wz_case == 3)
@@ -434,19 +457,19 @@ void VR_WaterZap_TestFrame ()
 	else if ((G->vr_wz_frame == 14.0f) && (G->vr_wz_case == 3.0f))
 	{
 		// localcmd("impulse 241\n");
-		bi::localcmd (QSTRS(58717, "impulse 241\n"));
+		bi::localcmd (qstr::impulse_241_nl);
 		// else if(vr_wz_frame == VR_WZ_FRAME_FIRE && vr_wz_case == 3)
 	}
 	else if ((G->vr_wz_frame == G->IID_ANTIGRAV_) && (G->vr_wz_case == 3.0f))
 	{
 		// localcmd("+attack\nvr_mock_swing 0.4\n");
-		bi::localcmd (QSTRS(58718, "+attack\nvr_mock_swing 0.4\n"));
+		bi::localcmd (qstr::attack_nl_vr_mock_swing_0);
 		// else if(vr_wz_frame == VR_WZ_FRAME_FIRE && vr_wz_case != 4)
 	}
 	else if ((G->vr_wz_frame == G->IID_ANTIGRAV_) && (G->vr_wz_case != 4.0f))
 	{
 		// localcmd("+attack\n");
-		bi::localcmd (QSTRS(58719, "+attack\n"));
+		bi::localcmd (qstr::attack_nl);
 		// else if(vr_wz_shot && vr_wz_frame == vr_wz_shot + VR_WZ_FRAME_END)
 	}
 	else
@@ -459,9 +482,9 @@ void VR_WaterZap_TestFrame ()
 		if (G->vr_wz_shot && t0)
 		{
 			// localcmd("-attack\n");
-			bi::localcmd (QSTRS(58720, "-attack\n"));
+			bi::localcmd (qstr::attack_nl_2);
 			// bprint(sprintf("waterzap: %g: the screenshot's taken\n", vr_wz_case));
-			bi::bprint (bi::sprintf (QSTRS(58721, "waterzap: %g: the screenshot's taken\n"), G->vr_wz_case));
+			bi::bprint (bi::sprintf (qstr::waterzap_g_the_screenshot_s_taken, G->vr_wz_case));
 			// vr_wz_case = 0;
 			G->vr_wz_case = 0.0f;
 		}
@@ -513,7 +536,7 @@ void VR_WaterZap_TestFrame ()
 			// vr_wz_caster = spawn();
 			G->vr_wz_caster = Ent (bi::spawn ().ofs ());
 			// vr_wz_caster.classname = "monster_shambler";
-			G->vr_wz_caster.set (&qfields::classname, QSTRS(53630, "monster_shambler"));
+			G->vr_wz_caster.set (&qfields::classname, qstr::monster_shambler);
 			// vr_wz_caster.flags = FL_MONSTER;
 			G->vr_wz_caster.set (&qfields::flags, G->FL_MONSTER_);
 			// setorigin(vr_wz_caster, vr_wz_surface + VR_WZ_Dir(vr_wz_yaw) * 150 + '0 0 110');

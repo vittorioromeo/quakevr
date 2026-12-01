@@ -34,6 +34,29 @@ constexpr int VR_STT5_State = 2203;
 constexpr int VR_STT5_Check = 2204;
 constexpr int VR_STT5_Frame = 2205;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a {56272}; // "A"
+constexpr game::StrImm alarm {56263}; // "alarm"
+constexpr game::StrImm alarm_s_s {56262}; // "alarm_%s_%s"
+constexpr game::StrImm alerted {56267}; // "alerted"
+constexpr game::StrImm f {56274}; // "F"
+constexpr game::StrImm hurt {56266}; // "hurt"
+constexpr game::StrImm killed {56268}; // "killed"
+constexpr game::StrImm n {56270}; // "N"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm not_on_vralert_a_grunt_missing {56264}; // "not on vralert (a grunt missing from its mark)"
+constexpr game::StrImm s {56271}; // "S"
+constexpr game::StrImm s_0f_units_off_its_post {56261}; // "%s, %.0f units off its post"
+constexpr game::StrImm state_g_0_idle_1_alert {56259}; // "state %g (0 idle, 1 alert, 2 hostile), heard %g kind %g, ..."
+constexpr game::StrImm stealthtest_alarm_done_1_failed_nl {56265}; // "stealthtest: alarm done, 1 failed\n"
+constexpr game::StrImm stealthtest_alarm_done_g_failed_nl {56275}; // "stealthtest: alarm done, %g failed\n"
+constexpr game::StrImm stealthtest_alarm_s_s_info_s {56260}; // "stealthtest:   alarm_%s_%s (info) %s\n"
+constexpr game::StrImm v {56269}; // "V"
+constexpr game::StrImm vr_stealth_light_force {53221}; // "vr_stealth_light_force"
+constexpr game::StrImm w {56273}; // "W"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -266,12 +289,12 @@ void VR_STT5_Check (game::Str xScene, game::Str xName, Ent m, float xWant)
 	v0 = E(m)->origin;
 	t1 = qbi::vlen(v0 - qc::VR_STT5_Home(0.0f));
 	F(OFS_RETURN) = qc::VR_Stealth_NoisePath(cry, m, G->stt5_v);
-	info = bi::sprintf (QSTRS(56259, "state %g (0 idle, 1 alert, 2 hostile), heard %g kind %g, %.0..."), s, t0, E(m)->stl_heard_kind, t1, F(OFS_RETURN)).id ();
+	info = bi::sprintf (qstr::state_g_0_idle_1_alert, s, t0, E(m)->stl_heard_kind, t1, F(OFS_RETURN)).id ();
 	// if(xWant < 0)
 	if (xWant < 0.0f)
 	{
 		// bprint(sprintf("stealthtest:   alarm_%s_%s (info) %s\n", xScene, xName, info));
-		bi::bprint (bi::sprintf (QSTRS(56260, "stealthtest:   alarm_%s_%s (info) %s\n"), xScene, xName, info));
+		bi::bprint (bi::sprintf (qstr::stealthtest_alarm_s_s_info_s, xScene, xName, info));
 		// return;
 		return;
 	}
@@ -295,10 +318,10 @@ void VR_STT5_Check (game::Str xScene, game::Str xName, Ent m, float xWant)
 		t0 = (s == 0.0f) || (s == 1.0f);
 		pass = t0 && (off < 24.0f);
 		// info = sprintf("%s, %.0f units off its post", info, off);
-		info = bi::sprintf (QSTRS(56261, "%s, %.0f units off its post"), info, off).id ();
+		info = bi::sprintf (qstr::s_0f_units_off_its_post, info, off).id ();
 	}
 	// VR_STT2_Report(sprintf("alarm_%s_%s", xScene, xName), pass, info);
-	qc::VR_STT2_Report(game::Str (QI(bi::sprintf (QSTRS(56262, "alarm_%s_%s"), xScene, xName).bits ())), pass, game::Str (info));
+	qc::VR_STT2_Report(game::Str (QI(bi::sprintf (qstr::alarm_s_s, xScene, xName).bits ())), pass, game::Str (info));
 	// };
 }
 
@@ -336,16 +359,16 @@ void VR_STT5_Frame ()
 		if (t0 || QCPP_ENOT(G->stt5_f))
 		{
 			// VR_STT2_Report("alarm", FALSE, "not on vralert (a grunt missing from its mark)");
-			qc::VR_STT2_Report(QSTRS(56263, "alarm"), G->cVR_OffHand, QSTRS(56264, "not on vralert (a grunt missing from its mark)"));
+			qc::VR_STT2_Report(qstr::alarm, G->cVR_OffHand, qstr::not_on_vralert_a_grunt_missing);
 			// bprint("stealthtest: alarm done, 1 failed\n");
-			bi::bprint (QSTRS(56265, "stealthtest: alarm done, 1 failed\n"));
+			bi::bprint (qstr::stealthtest_alarm_done_1_failed_nl);
 			// VR_STT2_End();
 			qc::VR_STT2_End();
 			// return;
 			return;
 		}
 		// cvar_set("vr_stealth_light_force", "0");
-		bi::cvar_set (QSTRS(53221, "vr_stealth_light_force"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_stealth_light_force, qstr::n0);
 		// stt5_scene = 0;
 		G->stt5_scene = 0.0f;
 		// VR_STT5_Reset();
@@ -387,17 +410,17 @@ void VR_STT5_Frame ()
 		// string sc = stt5_scene == 0 ? "hurt" : (stt5_scene == 1 ? "alerted" : "killed");
 		if (G->stt5_scene == 0.0f)
 		{
-			ternary = QSTR(56266, "hurt");
+			ternary = qstr::hurt.id ();
 		}
 		else
 		{
 			if (G->stt5_scene == 1.0f)
 			{
-				ternary_77503 = QSTR(56267, "alerted");
+				ternary_77503 = qstr::alerted.id ();
 			}
 			else
 			{
-				ternary_77503 = QSTR(56268, "killed");
+				ternary_77503 = qstr::killed.id ();
 			}
 			ternary = ternary_77503;
 		}
@@ -406,31 +429,31 @@ void VR_STT5_Frame ()
 		if (G->stt5_scene == 1.0f)
 		{
 			// VR_STT5_Check(sc, "V", stt5_v, 1);
-			qc::VR_STT5_Check(game::Str (sc), QSTRS(56269, "V"), G->stt5_v, 1.0f);
+			qc::VR_STT5_Check(game::Str (sc), qstr::v, G->stt5_v, 1.0f);
 			// VR_STT5_Check(sc, "N", stt5_n, 1);
-			qc::VR_STT5_Check(game::Str (sc), QSTRS(56270, "N"), G->stt5_n, 1.0f);
+			qc::VR_STT5_Check(game::Str (sc), qstr::n, G->stt5_n, 1.0f);
 			// VR_STT5_Check(sc, "S", stt5_s, -1);
-			qc::VR_STT5_Check(game::Str (sc), QSTRS(56271, "S"), G->stt5_s, -1.0f);
+			qc::VR_STT5_Check(game::Str (sc), qstr::s, G->stt5_s, -1.0f);
 			// VR_STT5_Check(sc, "A", stt5_a, 5);
-			qc::VR_STT5_Check(game::Str (sc), QSTRS(56272, "A"), G->stt5_a, 5.0f);
+			qc::VR_STT5_Check(game::Str (sc), qstr::a, G->stt5_a, 5.0f);
 			// VR_STT5_Check(sc, "W", stt5_w, -1);
-			qc::VR_STT5_Check(game::Str (sc), QSTRS(56273, "W"), G->stt5_w, -1.0f);
+			qc::VR_STT5_Check(game::Str (sc), qstr::w, G->stt5_w, -1.0f);
 			// VR_STT5_Check(sc, "F", stt5_f, 0);
-			qc::VR_STT5_Check(game::Str (sc), QSTRS(56274, "F"), G->stt5_f, 0.0f);
+			qc::VR_STT5_Check(game::Str (sc), qstr::f, G->stt5_f, 0.0f);
 			// else
 			// VR_STT5_Check(sc, "N", stt5_n, 2);
 		}
 		else
 		{
-			qc::VR_STT5_Check(game::Str (sc), QSTRS(56270, "N"), G->stt5_n, 2.0f);
+			qc::VR_STT5_Check(game::Str (sc), qstr::n, G->stt5_n, 2.0f);
 			// VR_STT5_Check(sc, "S", stt5_s, 2);
-			qc::VR_STT5_Check(game::Str (sc), QSTRS(56271, "S"), G->stt5_s, 2.0f);
+			qc::VR_STT5_Check(game::Str (sc), qstr::s, G->stt5_s, 2.0f);
 			// VR_STT5_Check(sc, "A", stt5_a, 5);
-			qc::VR_STT5_Check(game::Str (sc), QSTRS(56272, "A"), G->stt5_a, 5.0f);
+			qc::VR_STT5_Check(game::Str (sc), qstr::a, G->stt5_a, 5.0f);
 			// VR_STT5_Check(sc, "W", stt5_w, 4);
-			qc::VR_STT5_Check(game::Str (sc), QSTRS(56273, "W"), G->stt5_w, 4.0f);
+			qc::VR_STT5_Check(game::Str (sc), qstr::w, G->stt5_w, 4.0f);
 			// VR_STT5_Check(sc, "F", stt5_f, 0);
-			qc::VR_STT5_Check(game::Str (sc), QSTRS(56274, "F"), G->stt5_f, 0.0f);
+			qc::VR_STT5_Check(game::Str (sc), qstr::f, G->stt5_f, 0.0f);
 			// stt5_scene = stt5_scene + 1;
 		}
 		G->stt5_scene = G->stt5_scene + 1.0f;
@@ -438,7 +461,7 @@ void VR_STT5_Frame ()
 		if (G->stt5_scene > 2.0f)
 		{
 			// bprint(sprintf("stealthtest: alarm done, %g failed\n", stt2_fails));
-			bi::bprint (bi::sprintf (QSTRS(56275, "stealthtest: alarm done, %g failed\n"), G->stt2_fails));
+			bi::bprint (bi::sprintf (qstr::stealthtest_alarm_done_g_failed_nl, G->stt2_fails));
 			// VR_STT2_End();
 			qc::VR_STT2_End();
 			// return;

@@ -31,6 +31,38 @@ constexpr int VR_AGBL_End = 21031;
 constexpr int VR_AGBL_Strike = 21032;
 constexpr int VR_AGBL_Frame = 21033;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_blade_contact {73098}; // "a blade contact"
+constexpr game::StrImm armed {57471}; // "armed"
+constexpr game::StrImm blade_s_s_expected_s_s {73103}; // "blade %s: %s; expected %s (%s%s)"
+constexpr game::StrImm blade_s_timed_out_takedamage_g {73104}; // "blade %s: timed out (takedamage %g, weapon %g)"
+constexpr game::StrImm disarmed {72801}; // "disarmed"
+constexpr game::StrImm fist_on_its_blade_s_middle {73091}; // "fist on its blade's middle, 5 m/s, caught out"
+constexpr game::StrImm its_full_damage {73099}; // "its full damage"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm parried {61263}; // "parried"
+constexpr game::StrImm s_dealt_g_of_g {73102}; // "%s, dealt %g of %g"
+constexpr game::StrImm s_parried_g_blade_contacts_g {73101}; // "%s, parried %g, blade contacts %g (sparks %g), staggered ..."
+constexpr game::StrImm staggered_its_arm_knocked {73100}; // ", staggered, its arm knocked"
+constexpr game::StrImm sword_on_a_shotgun_grunt_s {73096}; // "sword on a shotgun grunt's barrel, 5 m/s, caught out"
+constexpr game::StrImm sword_on_its_blade_s_middle {73086}; // "sword on its blade's middle, 3 m/s, unaware"
+constexpr game::StrImm sword_on_its_blade_s_middle_2 {73087}; // "sword on its blade's middle, 5 m/s, caught out"
+constexpr game::StrImm sword_on_its_blade_s_middle_3 {73090}; // "sword on its blade's middle, 8 m/s, caught out"
+constexpr game::StrImm sword_on_its_blade_s_middle_4 {73093}; // "sword on its blade's middle, 5 m/s, into its raised parry..."
+constexpr game::StrImm sword_on_its_blade_s_middle_5 {73097}; // "sword on its blade's middle, 4 m/s, aware and facing you"
+constexpr game::StrImm sword_on_its_blade_s_tip {73088}; // "sword on its blade's tip, 3 m/s, unaware"
+constexpr game::StrImm sword_on_its_blade_s_tip_2 {73089}; // "sword on its blade's tip, 5 m/s, caught out"
+constexpr game::StrImm sword_on_its_sword_hand_5 {73092}; // "sword on its sword hand, 5 m/s, caught out"
+constexpr game::StrImm the_melee_s_cut_across_its {73095}; // "the melee's cut across its legs, 5 m/s, caught out"
+constexpr game::StrImm the_melee_s_cut_through_its {73094}; // "the melee's cut through its blade into its chest, 5 m/s, ..."
+constexpr game::StrImm tune_vr_agrunt_strike_beat_g {73049}; // "tune vr_agrunt_strike_beat %g\n"
+constexpr game::StrImm vr_agarmor_rule {51196}; // "vr_agarmor_rule"
+constexpr game::StrImm vr_agrunt_parry {51302}; // "vr_agrunt_parry"
+constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -48,60 +80,60 @@ Str VR_AGBL_Name (float c)
 	// if(c == 0) { return "sword on its blade's middle, 3 m/s, unaware"; }
 	if (c == 0.0f)
 	{
-		return Str (QSTR(73086, "sword on its blade's middle, 3 m/s, unaware"));
+		return qstr::sword_on_its_blade_s_middle;
 	}
 	// if(c == 1) { return "sword on its blade's middle, 5 m/s, caught out"; }
 	if (c == 1.0f)
 	{
-		return Str (QSTR(73087, "sword on its blade's middle, 5 m/s, caught out"));
+		return qstr::sword_on_its_blade_s_middle_2;
 	}
 	// if(c == 2) { return "sword on its blade's tip, 3 m/s, unaware"; }
 	if (c == 2.0f)
 	{
-		return Str (QSTR(73088, "sword on its blade's tip, 3 m/s, unaware"));
+		return qstr::sword_on_its_blade_s_tip;
 	}
 	// if(c == 3) { return "sword on its blade's tip, 5 m/s, caught out"; }
 	if (c == 3.0f)
 	{
-		return Str (QSTR(73089, "sword on its blade's tip, 5 m/s, caught out"));
+		return qstr::sword_on_its_blade_s_tip_2;
 	}
 	// if(c == 4) { return "sword on its blade's middle, 8 m/s, caught out"; }
 	if (c == 4.0f)
 	{
-		return Str (QSTR(73090, "sword on its blade's middle, 8 m/s, caught out"));
+		return qstr::sword_on_its_blade_s_middle_3;
 	}
 	// if(c == 5) { return "fist on its blade's middle, 5 m/s, caught out"; }
 	if (c == 5.0f)
 	{
-		return Str (QSTR(73091, "fist on its blade's middle, 5 m/s, caught out"));
+		return qstr::fist_on_its_blade_s_middle;
 	}
 	// if(c == 6) { return "sword on its sword hand, 5 m/s, caught out"; }
 	if (c == 6.0f)
 	{
-		return Str (QSTR(73092, "sword on its sword hand, 5 m/s, caught out"));
+		return qstr::sword_on_its_sword_hand_5;
 	}
 	// if(c == 7) { return "sword on its blade's middle, 5 m/s, into its raised parry, beat 1"; }
 	if (c == 7.0f)
 	{
-		return Str (QSTR(73093, "sword on its blade's middle, 5 m/s, into its raised parry, b..."));
+		return qstr::sword_on_its_blade_s_middle_4;
 	}
 	// if(c == 8) { return "the melee's cut through its blade into its chest, 5 m/s, caught out"; }
 	if (c == 8.0f)
 	{
-		return Str (QSTR(73094, "the melee's cut through its blade into its chest, 5 m/s, cau..."));
+		return qstr::the_melee_s_cut_through_its;
 	}
 	// if(c == 9) { return "the melee's cut across its legs, 5 m/s, caught out"; }
 	if (c == 9.0f)
 	{
-		return Str (QSTR(73095, "the melee's cut across its legs, 5 m/s, caught out"));
+		return qstr::the_melee_s_cut_across_its;
 	}
 	// if(c == 10) { return "sword on a shotgun grunt's barrel, 5 m/s, caught out"; }
 	if (c == 10.0f)
 	{
-		return Str (QSTR(73096, "sword on a shotgun grunt's barrel, 5 m/s, caught out"));
+		return qstr::sword_on_a_shotgun_grunt_s;
 	}
 	// return "sword on its blade's middle, 4 m/s, aware and facing you";
-	return Str (QSTR(73097, "sword on its blade's middle, 4 m/s, aware and facing you"));
+	return qstr::sword_on_its_blade_s_middle_5;
 }
 
 // vr_armedgrunt_blade_test.qc:47
@@ -114,11 +146,11 @@ void VR_AGBL_End ()
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", vr_agbl_keep_beat)); // (a tunable: set by `tune`)
-	bi::localcmd (bi::sprintf (QSTRS(73049, "tune vr_agrunt_strike_beat %g\n"), G->vr_agbl_keep_beat));
+	bi::localcmd (bi::sprintf (qstr::tune_vr_agrunt_strike_beat_g, G->vr_agbl_keep_beat));
 	// cvar_set("vr_agrunt_parry", ftos(vr_agbl_keep_parry));
-	bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), Str (QI (bi::ftos (G->vr_agbl_keep_parry).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_parry, Str (QI (bi::ftos (G->vr_agbl_keep_parry).bits ())));
 	// cvar_set("vr_agarmor_rule", ftos(vr_agbl_keep_armor));
-	bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (bi::ftos (G->vr_agbl_keep_armor).bits ())));
+	bi::cvar_set (qstr::vr_agarmor_rule, Str (QI (bi::ftos (G->vr_agbl_keep_armor).bits ())));
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
@@ -132,7 +164,7 @@ void VR_AGBL_End ()
 	// vr_agbl_case = 0;
 	G->vr_agbl_case = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
-	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	// };
 }
 
@@ -359,23 +391,23 @@ void VR_AGBL_Strike (Ent g_, float c)
 	// string want = wantDis ? "disarmed" : wantParry ? "parried" : wantBlade ? "a blade contact" : "its full damage";
 	if (wantDis != 0.0f)
 	{
-		ternary_77562 = QSTR(72801, "disarmed");
+		ternary_77562 = qstr::disarmed.id ();
 	}
 	else
 	{
 		if (wantParry != 0.0f)
 		{
-			ternary_77563 = QSTR(61263, "parried");
+			ternary_77563 = qstr::parried.id ();
 		}
 		else
 		{
 			if (wantBlade != 0.0f)
 			{
-				ternary_77564 = QSTR(73098, "a blade contact");
+				ternary_77564 = qstr::a_blade_contact.id ();
 			}
 			else
 			{
-				ternary_77564 = QSTR(73099, "its full damage");
+				ternary_77564 = qstr::its_full_damage.id ();
 			}
 			ternary_77563 = ternary_77564;
 		}
@@ -386,28 +418,28 @@ void VR_AGBL_Strike (Ent g_, float c)
 	if (wantStagger != 0.0f)
 	{
 		// want = strcat(want, ", staggered, its arm knocked");
-		want = bi::strcat (Str (want), QSTRS(73100, ", staggered, its arm knocked")).id ();
+		want = bi::strcat (Str (want), qstr::staggered_its_arm_knocked).id ();
 	}
 	// string got = sprintf("%s, parried %g, blade contacts %g (sparks %g), staggered %g, arm kicks %g, hurt %g", disarmed ?
 	if (disarmed != 0.0f)
 	{
 		// "disarmed" : "armed", parried, blade, sparks, staggered, kicks, hurt);
-		ternary_77566 = QSTR(72801, "disarmed");
+		ternary_77566 = qstr::disarmed.id ();
 	}
 	else
 	{
-		ternary_77566 = QSTR(57471, "armed");
+		ternary_77566 = qstr::armed.id ();
 	}
-	got = bi::sprintf (QSTRS(73101, "%s, parried %g, blade contacts %g (sparks %g), staggered %g,..."), ternary_77566, parried, blade, sparks, staggered, kicks, hurt).id ();
+	got = bi::sprintf (qstr::s_parried_g_blade_contacts_g, ternary_77566, parried, blade, sparks, staggered, kicks, hurt).id ();
 	// if(dmg >= 0)
 	if (dmg >= 0.0f)
 	{
 		// got = sprintf("%s, dealt %g of %g", got, dmg, vr_agpt2_expect);
-		got = bi::sprintf (QSTRS(73102, "%s, dealt %g of %g"), got, dmg, G->vr_agpt2_expect).id ();
+		got = bi::sprintf (qstr::s_dealt_g_of_g, got, dmg, G->vr_agpt2_expect).id ();
 	}
 	// VR_AGT_Check(sprintf("blade %s: %s; expected %s (%s%s)", VR_AGBL_Name(c), got, want, vr_ag_strike_why, vr_agbc_why), ok);
 	I(OFS_RETURN) = qc::VR_AGBL_Name(c).id ();
-	qc::VR_AGT_Check(Str (QI(bi::sprintf (QSTRS(73103, "blade %s: %s; expected %s (%s%s)"), F(OFS_RETURN), got, want, G->vr_ag_strike_why, G->vr_agbc_why).bits ())), ok);
+	qc::VR_AGT_Check(Str (QI(bi::sprintf (qstr::blade_s_s_expected_s_s, F(OFS_RETURN), got, want, G->vr_ag_strike_why, G->vr_agbc_why).bits ())), ok);
 	// };
 }
 
@@ -435,9 +467,9 @@ void VR_AGBL_Frame ()
 			// vr_agbl_keep_armor = cvar_hget(cvarh_vr_agarmor_rule);
 			G->vr_agbl_keep_armor = qbi::cvar_hget(G->cvarh_vr_agarmor_rule);
 			// cvar_set("vr_agrunt_parry", "1");
-			bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), QSTRS(54853, "1"));
+			bi::cvar_set (qstr::vr_agrunt_parry, qstr::n1);
 			// cvar_set("vr_agarmor_rule", "0"); // (the armour rule's plates stay out of the damage cases: test 94's)
-			bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), QSTRS(53525, "0"));
+			bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
 			// p.flags = p.flags | FL_NOTARGET;
 			Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		}
@@ -462,7 +494,7 @@ void VR_AGBL_Frame ()
 		{
 			ternary = G->vr_agbl_keep_beat;
 		}
-		bi::localcmd (bi::sprintf (QSTRS(73049, "tune vr_agrunt_strike_beat %g\n"), ternary));
+		bi::localcmd (bi::sprintf (qstr::tune_vr_agrunt_strike_beat_g, ternary));
 		// vr_agt_grunt = VR_AGT_Spawn(vr_agbl_case == 10 ? WID_SHOTGUN : WID_SWORD, 60);
 		if (G->vr_agbl_case == 10.0f)
 		{
@@ -504,7 +536,7 @@ void VR_AGBL_Frame ()
 				// VR_AGT_Check(sprintf("blade %s: timed out (takedamage %g, weapon %g)", VR_AGBL_Name(vr_agbl_case),
 				I(OFS_RETURN) = qc::VR_AGBL_Name(G->vr_agbl_case).id ();
 				// g.takedamage, g.vr_ag_prop != world), FALSE);
-				F(OFS_PARM0) = bi::sprintf (QSTRS(73104, "blade %s: timed out (takedamage %g, weapon %g)"), F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world)).bits ();
+				F(OFS_PARM0) = bi::sprintf (qstr::blade_s_timed_out_takedamage_g, F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world)).bits ();
 				F(OFS_PARM1) = G->cVR_OffHand;
 				QCPP_CALL(721702, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 2;

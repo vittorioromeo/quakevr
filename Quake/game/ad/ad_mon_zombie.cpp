@@ -238,6 +238,25 @@ constexpr int ad_zombie_cruc_setup = 13014;
 constexpr int ad_monster_zombie = 13015;
 constexpr int ad_monster_mummy = 13016;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm joins_the_zombies_nl {56602}; // " joins the Zombies\n"
+constexpr game::StrImm progs_h_zombie_mdl {53720}; // "progs/h_zombie.mdl"
+constexpr game::StrImm progs_mon_zombie_mdl {68582}; // "progs/mon_zombie.mdl"
+constexpr game::StrImm was_mummified_nl {56605}; // " was Mummified\n"
+constexpr game::StrImm zombie_idle_w2_wav {55624}; // "zombie/idle_w2.wav"
+constexpr game::StrImm zombie_z_fall_wav {55622}; // "zombie/z_fall.wav"
+constexpr game::StrImm zombie_z_gib_wav {55619}; // "zombie/z_gib.wav"
+constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
+constexpr game::StrImm zombie_z_idle1_wav {55617}; // "zombie/z_idle1.wav"
+constexpr game::StrImm zombie_z_idle_wav {53636}; // "zombie/z_idle.wav"
+constexpr game::StrImm zombie_z_miss_wav {55197}; // "zombie/z_miss.wav"
+constexpr game::StrImm zombie_z_pain1_wav {55621}; // "zombie/z_pain1.wav"
+constexpr game::StrImm zombie_z_pain_wav {55620}; // "zombie/z_pain.wav"
+constexpr game::StrImm zombie_z_shot1_wav {55618}; // "zombie/z_shot1.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -2425,7 +2444,7 @@ void ad_zombie_wakeup ()
 		return;
 	}
 	// self.ad_bodyonflr = "";   // Body is chop proof!
-	self.set (&qfields::ad_bodyonflr, QSTRS(53425, ""));
+	self.set (&qfields::ad_bodyonflr, qstr::empty);
 	// self.ad_inpain = 2;    // Animation not finished
 	self.set (&qfields::ad_inpain, 2.0f);
 	// ad_zombie_sound(6);    // Wake up sound
@@ -2558,7 +2577,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 		// if (self.lip < 0.1)
 		if (!(self->lip < 0.100000001f)) goto s549859;
 		// sound (self, ad_CHAN_VOICE, "zombie/idle_w2.wav", 1, ad_ATTN_STATIC);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55624, "zombie/idle_w2.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_idle_w2_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// };
 		return;
 	}
@@ -2578,7 +2597,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 		// if (self.lip < 0.2)
 		if (!(self->lip < 0.200000003f)) goto s549859;
 		// sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 		// };
 		return;
 	}
@@ -2598,11 +2617,11 @@ void ad_zombie_sound (Ent self, float ad_type)
 		// if (self.lip < 0.2) sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
 		if (self->lip < 0.200000003f)
 		{
-			qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// if (self.lip > 0.8) sound (self, ad_CHAN_VOICE, "zombie/z_idle1.wav", 1, ad_ATTN_IDLE);
 		if (!(self->lip > 0.800000012f)) goto s549859;
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55617, "zombie/z_idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
 		// };
 		return;
 	}
@@ -2625,7 +2644,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 	if (ad_type == 5.0f)
 	{
 		// sound (self, ad_CHAN_BODY, "zombie/z_fall.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55622, "zombie/z_fall.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::zombie_z_fall_wav, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -2635,11 +2654,11 @@ void ad_zombie_sound (Ent self, float ad_type)
 		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
 		if (self->lip < 0.5f)
 		{
-			qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 			// else sound (self, ad_CHAN_VOICE, "zombie/z_idle1.wav", 1, ad_ATTN_IDLE);
 			goto s549859;
 		}
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55617, "zombie/z_idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
 		// };
 		return;
 	}
@@ -2647,7 +2666,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 	if (ad_type == 7.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, "zombie/z_shot1.wav", 1, ad_ATTN_NORM);
-		qc::sound(self, G->TRUE_, QSTRS(55618, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, qstr::zombie_z_shot1_wav, 1.0f, G->TRUE_);
 	}
 	// };
 s549859:
@@ -2934,9 +2953,9 @@ void ad_monster_zombie ()
 		}
 		// self.mdl = "progs/mon_zombie.mdl";
 	}
-	game::self ().set (&qfields::mdl, QSTRS(68582, "progs/mon_zombie.mdl"));
+	game::self ().set (&qfields::mdl, qstr::progs_mon_zombie_mdl);
 	// self.ad_headmdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_headmdl, QSTRS(53720, "progs/h_zombie.mdl"));
+	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_zombie_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
@@ -2944,31 +2963,31 @@ void ad_monster_zombie ()
 	// precache_model (ad_MODEL_PROJ_FLESH);  // Also in world.qc
 	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
 	// precache_sound ("zombie/z_idle.wav"); // Idle A
-	bi::precache_sound (QSTRS(53636, "zombie/z_idle.wav"));
+	bi::precache_sound (qstr::zombie_z_idle_wav);
 	// precache_sound ("zombie/z_idle1.wav"); // Idle B
-	bi::precache_sound (QSTRS(55617, "zombie/z_idle1.wav"));
+	bi::precache_sound (qstr::zombie_z_idle1_wav);
 	// precache_sound ("zombie/idle_w2.wav"); // Crucified
-	bi::precache_sound (QSTRS(55624, "zombie/idle_w2.wav"));
+	bi::precache_sound (qstr::zombie_idle_w2_wav);
 	// self.ad_pain_sound = "zombie/z_pain.wav";
-	game::self ().set (&qfields::ad_pain_sound, QSTRS(55620, "zombie/z_pain.wav"));
+	game::self ().set (&qfields::ad_pain_sound, qstr::zombie_z_pain_wav);
 	// self.ad_pain_sound2 = "zombie/z_pain1.wav";
-	game::self ().set (&qfields::ad_pain_sound2, QSTRS(55621, "zombie/z_pain1.wav"));
+	game::self ().set (&qfields::ad_pain_sound2, qstr::zombie_z_pain1_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
 	bi::precache_sound (E(G->self)->ad_pain_sound2);
 	// precache_sound ("zombie/z_shot1.wav"); // Swipe sound
-	bi::precache_sound (QSTRS(55618, "zombie/z_shot1.wav"));
+	bi::precache_sound (qstr::zombie_z_shot1_wav);
 	// precache_sound ("zombie/z_fall.wav"); // Impact - floor
-	bi::precache_sound (QSTRS(55622, "zombie/z_fall.wav"));
+	bi::precache_sound (qstr::zombie_z_fall_wav);
 	// precache_sound ("zombie/z_miss.wav"); // Impact - miss
-	bi::precache_sound (QSTRS(55197, "zombie/z_miss.wav"));
+	bi::precache_sound (qstr::zombie_z_miss_wav);
 	// precache_sound ("zombie/z_hit.wav"); // Impact - hit
-	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (qstr::zombie_z_hit_wav);
 	// precache_sound ("zombie/z_gib.wav"); // Death sound
-	bi::precache_sound (QSTRS(55619, "zombie/z_gib.wav"));
+	bi::precache_sound (qstr::zombie_z_gib_wav);
 	// self.ad_sight_sound = "zombie/z_idle.wav";
-	game::self ().set (&qfields::ad_sight_sound, QSTRS(53636, "zombie/z_idle.wav"));
+	game::self ().set (&qfields::ad_sight_sound, qstr::zombie_z_idle_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
@@ -3005,10 +3024,10 @@ void ad_monster_zombie ()
 		game::self ().set (&qfields::ad_randomskin, 4.0f);
 	}
 	// if (self.ad_deathstring == "")
-	if (QCPP_SEQ(E(G->self)->ad_deathstring, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->ad_deathstring, qstr::empty))
 	{
 		// self.ad_deathstring = " joins the Zombies\n";
-		game::self ().set (&qfields::ad_deathstring, QSTRS(56602, " joins the Zombies\n"));
+		game::self ().set (&qfields::ad_deathstring, qstr::joins_the_zombies_nl);
 	}
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
@@ -3092,7 +3111,7 @@ void ad_monster_mummy ()
 	t0 = QI(E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_));
 	game::self ().set (&qfields::spawnflags, QF(t0));
 	// self.ad_deathstring = " was Mummified\n";
-	game::self ().set (&qfields::ad_deathstring, QSTRS(56605, " was Mummified\n"));
+	game::self ().set (&qfields::ad_deathstring, qstr::was_mummified_nl);
 	// ad_monster_zombie();
 	qc::ad_monster_zombie();
 	// };

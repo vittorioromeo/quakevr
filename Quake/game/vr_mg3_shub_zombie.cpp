@@ -32,6 +32,16 @@ constexpr int breakable_stop = 9274;
 constexpr int breakable_pain = 9275;
 constexpr int func_breakable = 9276;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm info_szombie_spawn {63461}; // "info_szombie_spawn"
+constexpr game::StrImm mg3_shub_every_info_szombie_spawn {63462}; // "MG3 Shub: every info_szombie_spawn resting\n"
+constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_zombie_mdl {55615}; // "progs/zombie.mdl"
+constexpr game::StrImm zombie_z_idle_wav {53636}; // "zombie/z_idle.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -70,7 +80,7 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_SZombie_Setup);
 	// self.classname = "monster_zombie";
-	self.set (&qfields::classname, QSTRS(53635, "monster_zombie"));
+	self.set (&qfields::classname, qstr::monster_zombie);
 	// self.mg3_szombie = TRUE;
 	self.set (&qfields::mg3_szombie, G->TRUE_);
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, MG3_ZOMBIE_PAINE12, zombie_paine13);
@@ -102,7 +112,7 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/zombie.mdl");
-	bi::setmodel (self, QSTRS(55615, "progs/zombie.mdl"));
+	bi::setmodel (self, qstr::progs_zombie_mdl);
 	// setsize(self, '-12 -12 -24', '12 12 24'); // (monster_zombie's; standing up gives it the hull's)
 	bi::setsize (self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
 	// setorigin(self, org);
@@ -118,13 +128,13 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.noise = "zombie/z_idle.wav";
-	self.set (&qfields::noise, QSTRS(53636, "zombie/z_idle.wav"));
+	self.set (&qfields::noise, qstr::zombie_z_idle_wav);
 	// self.wad = ZOMBIE_ONGROUND;
 	self.set (&qfields::wad, game::Str (G->ZOMBIE_ONGROUND_));
 	// MG3_Shub_CountMonster();
 	qc::MG3_Shub_CountMonster();
 	// self.enemy = VR_Player();
-	self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
+	self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 	// self.frame = MG3_ZOMBIE_PAINE12 + 1; // ($paine13: lying)
 	self.set (&qfields::frame, 174.0f);
 	// self.think = zombie_paine11; // (5 s more, then up if there is room)
@@ -144,7 +154,7 @@ void MG3_SZombie_Raise ()
 	// float count = 0;
 	count = 0.0f;
 	// entity e = find(world, classname, "monster_zombie");
-	e = bi::find (G->world, fld::classname, QSTRS(53635, "monster_zombie")).ofs ();
+	e = bi::find (G->world, fld::classname, qstr::monster_zombie).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -157,7 +167,7 @@ void MG3_SZombie_Raise ()
 			count = count + 1.0f;
 		}
 		// e = find(e, classname, "monster_zombie");
-		e = bi::find (Ent (e), fld::classname, QSTRS(53635, "monster_zombie")).ofs ();
+		e = bi::find (Ent (e), fld::classname, qstr::monster_zombie).ofs ();
 	}
 	// }
 	// if(count > 32)
@@ -169,7 +179,7 @@ void MG3_SZombie_Raise ()
 	// count = 0;
 	count = 0.0f;
 	// e = find(world, classname, "info_szombie_spawn");
-	e = bi::find (G->world, fld::classname, QSTRS(63461, "info_szombie_spawn")).ofs ();
+	e = bi::find (G->world, fld::classname, qstr::info_szombie_spawn).ofs ();
 	// if(!e)
 	if (!e)
 	{
@@ -193,21 +203,21 @@ void MG3_SZombie_Raise ()
 			count = count + 1.0f;
 		}
 		// e = find(e, classname, "info_szombie_spawn");
-		e = bi::find (Ent (e), fld::classname, QSTRS(63461, "info_szombie_spawn")).ofs ();
+		e = bi::find (Ent (e), fld::classname, qstr::info_szombie_spawn).ofs ();
 	}
 	// }
 	// if(count == 0)
 	if (count == 0.0f)
 	{
 		// dprint("MG3 Shub: every info_szombie_spawn resting\n");
-		bi::dprint (QSTRS(63462, "MG3 Shub: every info_szombie_spawn resting\n"));
+		bi::dprint (qstr::mg3_shub_every_info_szombie_spawn);
 		// return;
 		return;
 	}
 	// float pick = floor(random() * (count - 1) + 0.5);
 	pick = qbi::floor((qbi::random() * (count - 1.0f)) + 0.5f);
 	// e = find(world, classname, "info_szombie_spawn");
-	e = bi::find (G->world, fld::classname, QSTRS(63461, "info_szombie_spawn")).ofs ();
+	e = bi::find (G->world, fld::classname, qstr::info_szombie_spawn).ofs ();
 	// count = 0;
 	count = 0.0f;
 	// while(count != pick)
@@ -218,7 +228,7 @@ void MG3_SZombie_Raise ()
 		// count++;
 		count = count + 1.0f;
 		// e = find(e, classname, "info_szombie_spawn");
-		e = bi::find (Ent (e), fld::classname, QSTRS(63461, "info_szombie_spawn")).ofs ();
+		e = bi::find (Ent (e), fld::classname, qstr::info_szombie_spawn).ofs ();
 	}
 	// }
 	// if(!e)

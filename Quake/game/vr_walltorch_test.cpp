@@ -28,6 +28,22 @@ namespace fnum
 {
 constexpr int VR_WallTorch_TestShot = 1695;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm light_torch_small_walltorch {55270}; // "light_torch_small_walltorch"
+constexpr game::StrImm n1 {54936}; // "-1"
+constexpr game::StrImm test_immediate_grip {55335}; // "test immediate grip"
+constexpr game::StrImm vr_test_walltorch_shot {53338}; // "vr_test_walltorch_shot"
+constexpr game::StrImm walltorch_grip_result_detached_g_held {55336}; // "walltorch grip result: detached=%g held=%g\n"
+constexpr game::StrImm walltorch_result_kind_g_detached_g {55332}; // "walltorch result: kind %g detached=%g held=%g blood=%g mi..."
+constexpr game::StrImm walltorch_test_a_blast_at_it {55338}; // "walltorch test: a blast at it\n"
+constexpr game::StrImm walltorch_test_a_lightning_bolt_at {55337}; // "walltorch test: a lightning bolt at it\n"
+constexpr game::StrImm walltorch_test_kind_g_at_the {55334}; // "walltorch test: kind %g at the wall torch at %v\n"
+constexpr game::StrImm walltorch_test_no_loose_prop_to {55339}; // "walltorch test: no loose prop to throw\n"
+constexpr game::StrImm walltorch_test_no_wall_torch_on {55333}; // "walltorch test: no wall torch on a wall within reach (%g ..."
+constexpr game::StrImm walltorch_test_s_sent_at_it {55340}; // "walltorch test: %s sent at it along %v at %g m/s\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -59,7 +75,7 @@ void VR_WallTorch_TestShot ()
 		{
 			t9 = QI(QCPP_SNE(E(G->vr_wt_test_missile)->model, G->string_null));
 		}
-		bi::dprint (bi::sprintf (QSTRS(55332, "walltorch result: kind %g detached=%g held=%g blood=%g missi..."), G->vr_wt_test_kind, t0, t6, t7, float(t8 && QF(t9))));
+		bi::dprint (bi::sprintf (qstr::walltorch_result_kind_g_detached_g, G->vr_wt_test_kind, t0, t6, t7, float(t8 && QF(t9))));
 		// vr_wt_test_until = 0;
 		G->vr_wt_test_until = 0.0f;
 	}
@@ -72,7 +88,7 @@ void VR_WallTorch_TestShot ()
 		return;
 	}
 	// cvar_set("vr_test_walltorch_shot", "-1");
-	bi::cvar_set (QSTRS(53338, "vr_test_walltorch_shot"), QSTRS(54936, "-1"));
+	bi::cvar_set (qstr::vr_test_walltorch_shot, qstr::n1);
 	// if(self.health <= 0)
 	if (E(G->self)->health <= 0.0f)
 	{
@@ -92,7 +108,7 @@ void VR_WallTorch_TestShot ()
 		frame.loop ();
 		if (!(e != G->world.ofs ())) break;
 		// if(e.classname != "light_torch_small_walltorch" || e.wt_state != 0)
-		t0 = QCPP_SNE(E(e)->classname, QSTR(55270, "light_torch_small_walltorch"));
+		t0 = QCPP_SNE(E(e)->classname, qstr::light_torch_small_walltorch);
 		if (!QI(t0))
 		{
 			t6 = QI(E(e)->wt_state != 0.0f);
@@ -123,14 +139,14 @@ void VR_WallTorch_TestShot ()
 	if (t == G->world.ofs ())
 	{
 		// dprint(sprintf("walltorch test: no wall torch on a wall within reach (%g in this map)\n", all));
-		bi::dprint (bi::sprintf (QSTRS(55333, "walltorch test: no wall torch on a wall within reach (%g in ..."), all));
+		bi::dprint (bi::sprintf (qstr::walltorch_test_no_wall_torch_on, all));
 		// return;
 		return;
 	}
 	// vector mid = 0.5 * (t.absmin + t.absmax);
 	mid = 0.5f * (E(t)->absmin + E(t)->absmax);
 	// dprint(sprintf("walltorch test: kind %g at the wall torch at %v\n", kind, t.origin));
-	bi::dprint (bi::sprintf (QSTRS(55334, "walltorch test: kind %g at the wall torch at %v\n"), kind, E(t)->origin));
+	bi::dprint (bi::sprintf (qstr::walltorch_test_kind_g_at_the, kind, E(t)->origin));
 	// vr_wt_test_target = t;
 	G->vr_wt_test_target = Ent (t);
 	// vr_wt_test_missile = world;
@@ -161,9 +177,9 @@ void VR_WallTorch_TestShot ()
 	if (kind == 24.0f)
 	{
 		// VR_WallTorch_Grip(t, self, cVR_MainHand, "test immediate grip");
-		qc::VR_WallTorch_Grip(Ent (t), G->self, G->TRUE_, QSTRS(55335, "test immediate grip"));
+		qc::VR_WallTorch_Grip(Ent (t), G->self, G->TRUE_, qstr::test_immediate_grip);
 		// dprint(sprintf("walltorch grip result: detached=%g held=%g\n", t.wt_state != 0, t.carry_player == self));
-		bi::dprint (bi::sprintf (QSTRS(55336, "walltorch grip result: detached=%g held=%g\n"), float(E(t)->wt_state != 0.0f), float(E(t)->carry_player == G->self)));
+		bi::dprint (bi::sprintf (qstr::walltorch_grip_result_detached_g_held, float(E(t)->wt_state != 0.0f), float(E(t)->carry_player == G->self)));
 		// return;
 		return;
 	}
@@ -176,7 +192,7 @@ void VR_WallTorch_TestShot ()
 		if (kind == G->MGP_POISE_)
 		{
 			// dprint("walltorch test: a lightning bolt at it\n");
-			bi::dprint (QSTRS(55337, "walltorch test: a lightning bolt at it\n"));
+			bi::dprint (qstr::walltorch_test_a_lightning_bolt_at);
 			// LightningDamage(self.origin + self.view_ofs, mid, self, cvar_hget(cvarh_vr_dmg_lightning));
 			v0 = E(G->self)->origin + E(G->self)->view_ofs;
 			qc::LightningDamage(v0, mid, G->self, qbi::cvar_hget(G->cvarh_vr_dmg_lightning));
@@ -188,7 +204,7 @@ void VR_WallTorch_TestShot ()
 		// setorigin(blast, t.origin);
 		bi::setorigin (Ent (blast), E(t)->origin);
 		// dprint("walltorch test: a blast at it\n");
-		bi::dprint (QSTRS(55338, "walltorch test: a blast at it\n"));
+		bi::dprint (qstr::walltorch_test_a_blast_at_it);
 		// T_RadiusDamage(blast, self, VR_WALLTORCH_TEST_BLAST_RADIUS, world);
 		qc::T_RadiusDamage(Ent (blast), G->self, G->MIN_CHARMER_DISTANCE_, G->world);
 		// remove(blast);
@@ -247,7 +263,7 @@ void VR_WallTorch_TestShot ()
 		if (p == G->world.ofs ())
 		{
 			// dprint("walltorch test: no loose prop to throw\n");
-			bi::dprint (QSTRS(55339, "walltorch test: no loose prop to throw\n"));
+			bi::dprint (qstr::walltorch_test_no_loose_prop_to);
 			// return;
 			return;
 		}
@@ -300,7 +316,7 @@ void VR_WallTorch_TestShot ()
 		// p.velocity = dir * speed;
 		Ent (p).set (&qfields::velocity, dir * speed);
 		// cvar_hget(cvarh_vr_test_fling_speed)));
-		bi::dprint (bi::sprintf (QSTRS(55340, "walltorch test: %s sent at it along %v at %g m/s\n"), E(p)->classname.bits (), dir, qbi::cvar_hget(G->cvarh_vr_test_fling_speed)));
+		bi::dprint (bi::sprintf (qstr::walltorch_test_s_sent_at_it, E(p)->classname.bits (), dir, qbi::cvar_hget(G->cvarh_vr_test_fling_speed)));
 		// return;
 		return;
 	}

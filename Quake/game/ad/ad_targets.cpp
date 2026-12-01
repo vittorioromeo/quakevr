@@ -79,6 +79,57 @@ constexpr int ad_trig_explode_fire = 10972;
 constexpr int ad_trig_explode_use = 10973;
 constexpr int ad_trigger_explode = 10974;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm default_trigger_message_nl {68356}; // "Default Trigger Message!\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm event_times_out_of_sync_nl {68342}; // "....... Event times out of sync!\n"
+constexpr game::StrImm fte_sv_pointparticles {67286}; // "FTE_SV_POINTPARTICLES"
+constexpr game::StrImm invalid_target_entity_nl {68351}; // "......... invalid target entity!\n"
+constexpr game::StrImm light_style {68348}; // "......... light style ("
+constexpr game::StrImm more_to_go {68338}; // " more to go..."
+constexpr game::StrImm n1st_event_not_defined_nl {68341}; // "....... 1st event not defined!\n"
+constexpr game::StrImm nl {62831}; // ")\n"
+constexpr game::StrImm nl_2 {53510}; // "\n"
+constexpr game::StrImm not_designed_to_work_on_bosses {68365}; // ".......... Not designed to work on bosses!\n"
+constexpr game::StrImm only {68337}; // "Only "
+constexpr game::StrImm only_1_more_to_go {56852}; // "Only 1 more to go..."
+constexpr game::StrImm only_2_more_to_go {56851}; // "Only 2 more to go..."
+constexpr game::StrImm only_3_more_to_go {56850}; // "Only 3 more to go..."
+constexpr game::StrImm out_of_range_nl {68255}; // ") out of range!\n"
+constexpr game::StrImm particle_name_missing_nl {68345}; // "............... particle name missing!\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm remap {68346}; // "......... remap ("
+constexpr game::StrImm remap_and_style_are_the_same {68352}; // "......... remap and style are the same!\n"
+constexpr game::StrImm remap_or_string_missing_nl {68354}; // "......... remap or string missing!\n"
+constexpr game::StrImm remap_style {68349}; // "......... remap style ("
+constexpr game::StrImm sequence_completed {56853}; // "Sequence completed!"
+constexpr game::StrImm sky {68358}; // "sky "
+constexpr game::StrImm sky_2 {68360}; // "Sky"
+constexpr game::StrImm string {68253}; // ") string ("
+constexpr game::StrImm style {68347}; // "......... style ("
+constexpr game::StrImm target_missing_nl {68362}; // "............ target missing!\n"
+constexpr game::StrImm target_missing_nl_2 {68364}; // "............. target missing!\n"
+constexpr game::StrImm target_missing_nl_3 {68367}; // ".......... target missing!\n"
+constexpr game::StrImm target_missing_nl_4 {68369}; // "............ target missing!\n"
+constexpr game::StrImm target_not_valid_switch_light_nl {68350}; // "......... target not valid switch light!\n"
+constexpr game::StrImm targetname_missing_nl {68336}; // "............ targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_10 {68361}; // "............ targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_11 {68363}; // "............. targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_12 {68366}; // ".......... targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_13 {68368}; // "............ targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_14 {68370}; // ".......... targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_2 {68339}; // "......... targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_3 {68340}; // "....... targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_4 {68343}; // ".......... targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_5 {68344}; // "............... targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_6 {68353}; // "......... targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_7 {68355}; // ".......... targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_8 {68357}; // "......... targetname missing!\n"
+constexpr game::StrImm targetname_missing_nl_9 {68359}; // "............. targetname missing!\n"
+constexpr game::StrImm there_are_more_to_go {56849}; // "There are more to go..."
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -139,7 +190,7 @@ void ad_trigger_relay_fire ()
 					self.set (&qfields::target, self->noise4);
 					// if (self.target != "") ad_trigger_strs(self.target, self);
 				}
-				if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+				if (QI(QCPP_SNE(self->target, qstr::empty)))
 				{
 					qc::ad_trigger_strs(self->target, G->self);
 				}
@@ -183,7 +234,7 @@ void ad_trigger_relay_fire ()
 			self.set (&qfields::ad_attack_finished, G->time + G->ad_LARGE_TIMER);
 		}
 		// if (self.noise != "")
-		if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(self->noise, qstr::empty)))
 		{
 			// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
@@ -228,7 +279,7 @@ void ad_trigger_relay_fire ()
 	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// if (self.target != "") ad_trigger_strs(self.target, self);
-		if (!QI(QCPP_SNE(self->target, QSTR(53425, "")))) goto s515872;
+		if (!QI(QCPP_SNE(self->target, qstr::empty))) goto s515872;
 		qc::ad_trigger_strs(self->target, G->self);
 		// };
 		return;
@@ -320,7 +371,7 @@ void ad_trigger_relay ()
 		return;
 	}
 	// if (self.targetname == "" && !(self.spawnflags & ad_TRIG_REPEATTARGET)) {
-	t0 = QI(QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")));
+	t0 = QI(QCPP_SEQ(E(G->self)->targetname, qstr::empty));
 	if (t0)
 	{
 		t1 = !(float)((int)E(G->self)->spawnflags & (int)G->FL_CLIENT_);
@@ -328,7 +379,7 @@ void ad_trigger_relay ()
 	if (QF(t0) && t1)
 	{
 		// dprint("\b[TRIG_RELAY]\b targetname missing!\n");
-		bi::dprint (QSTRS(68336, "............ targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// remove(self);
@@ -379,12 +430,12 @@ void ad_trigger_relay ()
 		// self.ad_nodebuginfo = ad_TRUE;
 		game::self ().set (&qfields::ad_nodebuginfo, G->TRUE_);
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
-		if (QCPP_SEQ(E(G->self)->noise1, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->noise1, qstr::empty))
 		{
 			game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.noise2 == "") self.noise2 = ad_SOUND_EMPTY;
-		if (QCPP_SEQ(E(G->self)->noise2, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->noise2, qstr::empty))
 		{
 			game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 		}
@@ -433,15 +484,15 @@ void ad_trigger_relay ()
 			game::self ().set (&qfields::waitmin, 0.5f);
 		}
 		// self.noise3 = self.noise4 = "";
-		game::self ().set (&qfields::noise4, QSTRS(53425, ""));
-		game::self ().set (&qfields::noise3, QSTRS(53425, ""));
+		game::self ().set (&qfields::noise4, qstr::empty);
+		game::self ().set (&qfields::noise3, qstr::empty);
 		// if (self.target != "") self.noise3 = self.target;
-		if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(E(G->self)->target, qstr::empty)))
 		{
 			game::self ().set (&qfields::noise3, E(G->self)->target);
 		}
 		// if (self.ad_target2 != "") self.noise4 = self.ad_target2;
-		if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(E(G->self)->ad_target2, qstr::empty)))
 		{
 			game::self ().set (&qfields::noise4, E(G->self)->ad_target2);
 			// else self.noise4 = self.noise3;
@@ -451,11 +502,11 @@ void ad_trigger_relay ()
 			game::self ().set (&qfields::noise4, E(G->self)->noise3);
 			// self.target = self.ad_target2 = "";
 		}
-		game::self ().set (&qfields::ad_target2, QSTRS(53425, ""));
-		game::self ().set (&qfields::target, QSTRS(53425, ""));
+		game::self ().set (&qfields::ad_target2, qstr::empty);
+		game::self ().set (&qfields::target, qstr::empty);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -477,7 +528,7 @@ void ad_trigger_relay ()
 	t1 = QF(t0) != 0.0f;
 	if (QI(t1))
 	{
-		t1 = QCPP_SEQ(E(G->self)->targetname, QSTR(53425, ""));
+		t1 = QCPP_SEQ(E(G->self)->targetname, qstr::empty);
 	}
 	if (QF(t0) && t1)
 	{
@@ -498,7 +549,7 @@ void ad_trigger_counter_updateno ()
 	const FnFrame frame (fnum::ad_trigger_counter_updateno);
 	int ad_tdfind, ad_tself, ad_tother, t0;
 	// if (self.ad_counttarget == "") return;
-	if (QCPP_SEQ(E(G->self)->ad_counttarget, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->ad_counttarget, qstr::empty))
 	{
 		return;
 	}
@@ -556,12 +607,12 @@ void ad_trigger_counter_use ()
 		return;
 	}
 	// if (self.ad_startmsg != "") {
-	if (QI(QCPP_SNE(self->ad_startmsg, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_startmsg, qstr::empty)))
 	{
 		// ad_centerprint (ad_activator, self.ad_startmsg);
 		qc::ad_centerprint(G->ad_activator, self->ad_startmsg);
 		// self.ad_startmsg = "";
-		self.set (&qfields::ad_startmsg, QSTRS(53425, ""));
+		self.set (&qfields::ad_startmsg, qstr::empty);
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 		// self.think = self.ad_estate_use;
@@ -597,30 +648,30 @@ void ad_trigger_counter_use ()
 				if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 				{
 					// ad_centerprint3 (ad_activator, "Only ", ftos(self.count), " more to go...");
-					qc::ad_centerprint3(G->ad_activator, QSTRS(68337, "Only "), Str (QI(bi::ftos (self->count).bits ())), QSTRS(68338, " more to go..."));
+					qc::ad_centerprint3(G->ad_activator, qstr::only, Str (QI(bi::ftos (self->count).bits ())), qstr::more_to_go);
 					// else ad_centerprint (ad_activator, "There are more to go...");
 					goto s516212;
 				}
-				qc::ad_centerprint(G->ad_activator, QSTRS(56849, "There are more to go..."));
+				qc::ad_centerprint(G->ad_activator, qstr::there_are_more_to_go);
 				// return;
 				return;
 			}
 			// else if (self.count == 3) ad_centerprint (ad_activator, "Only 3 more to go...");
 			if (self->count == 3.0f)
 			{
-				qc::ad_centerprint(G->ad_activator, QSTRS(56850, "Only 3 more to go..."));
+				qc::ad_centerprint(G->ad_activator, qstr::only_3_more_to_go);
 				// return;
 				return;
 			}
 			// else if (self.count == 2) ad_centerprint (ad_activator, "Only 2 more to go...");
 			if (self->count == 2.0f)
 			{
-				qc::ad_centerprint(G->ad_activator, QSTRS(56851, "Only 2 more to go..."));
+				qc::ad_centerprint(G->ad_activator, qstr::only_2_more_to_go);
 				// return;
 				return;
 			}
 			// else ad_centerprint (ad_activator, "Only 1 more to go...");
-			qc::ad_centerprint(G->ad_activator, QSTRS(56852, "Only 1 more to go..."));
+			qc::ad_centerprint(G->ad_activator, qstr::only_1_more_to_go);
 		}
 		// return;
 s516212:
@@ -630,7 +681,7 @@ s516212:
 	if ((float)((int)E(G->ad_activator)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// if (self.ad_message2 != "") ad_centerprint(ad_activator, self.ad_message2);
-		if (QI(QCPP_SNE(self->ad_message2, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(self->ad_message2, qstr::empty)))
 		{
 			qc::ad_centerprint(G->ad_activator, self->ad_message2);
 			// else if ( !(self.spawnflags & ad_TRIG_COUNTNOMESSAGE) )
@@ -638,11 +689,11 @@ s516212:
 		else if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 		{
 			// ad_centerprint(ad_activator, "Sequence completed!");
-			qc::ad_centerprint(G->ad_activator, QSTRS(56853, "Sequence completed!"));
+			qc::ad_centerprint(G->ad_activator, qstr::sequence_completed);
 		}
 		// if (self.noise != "") sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
-	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->noise, qstr::empty)))
 	{
 		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
@@ -707,10 +758,10 @@ void ad_trigger_counter (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[COUNTER]\b targetname missing!\n");
-		bi::dprint (QSTRS(68339, "......... targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_2);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -733,7 +784,7 @@ void ad_trigger_counter (Ent self)
 		self.set (&qfields::wait, 2.0f);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -775,7 +826,7 @@ void ad_trigger_timer_updateno (float ad_tvalue, Str ad_tdstr)
 	const FnFrame frame (fnum::ad_trigger_timer_updateno);
 	int ad_tdfind, ad_tself, ad_tother;
 	// if (ad_tdstr == "") return;
-	if (QCPP_SEQ(ad_tdstr, QSTR(53425, "")))
+	if (QCPP_SEQ(ad_tdstr, qstr::empty))
 	{
 		return;
 	}
@@ -867,12 +918,12 @@ void ad_trigger_timer_use ()
 			self.set (&qfields::owner, G->ad_client_ent);
 			// if (self.ad_startmsg != "" ) ad_centerprint(self.owner, self.ad_startmsg);
 		}
-		if (QI(QCPP_SNE(self->ad_startmsg, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(self->ad_startmsg, qstr::empty)))
 		{
 			qc::ad_centerprint(self->owner, self->ad_startmsg);
 		}
 		// if (self.ad_timertarget != "") ad_trigger_timer_think();
-		if (!QI(QCPP_SNE(self->ad_timertarget, QSTR(53425, "")))) goto s516474;
+		if (!QI(QCPP_SNE(self->ad_timertarget, qstr::empty))) goto s516474;
 		qc::ad_trigger_timer_think();
 		// };
 		return;
@@ -895,7 +946,7 @@ void ad_trigger_timer_use ()
 		self.set (&qfields::owner, G->ad_client_ent);
 		// if (self.message != "") ad_centerprint(self.owner, self.message);
 	}
-	if (QI(QCPP_SNE(self->message, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->message, qstr::empty)))
 	{
 		qc::ad_centerprint(self->owner, self->message);
 	}
@@ -1038,10 +1089,10 @@ void ad_trigger_timer (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[TIMER]\b targetname missing!\n");
-		bi::dprint (QSTRS(68340, "....... targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_3);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -1050,10 +1101,10 @@ void ad_trigger_timer (Ent self)
 		return;
 	}
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
 		// dprint("\b[TIMER]\b 1st event not defined!\n");
-		bi::dprint (QSTRS(68341, "....... 1st event not defined!\n"));
+		bi::dprint (qstr::n1st_event_not_defined_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -1088,7 +1139,7 @@ void ad_trigger_timer (Ent self)
 	if (QF(t0) || t1)
 	{
 		// dprint("\b[TIMER]\b Event times out of sync!\n");
-		bi::dprint (QSTRS(68342, "....... Event times out of sync!\n"));
+		bi::dprint (qstr::event_times_out_of_sync_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -1101,7 +1152,7 @@ void ad_trigger_timer (Ent self)
 	// self.ad_nodebuginfo = ad_TRUE;
 	self.set (&qfields::ad_nodebuginfo, G->TRUE_);
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -1180,7 +1231,7 @@ void ad_trigger_engine_fire ()
 			if (QF(t0) && (G->ad_engine == G->VR_ATT_DAGGER_))
 			{
 				// if (ad_checkextension("FTE_SV_POINTPARTICLES")) self.aflag = ad_TRUE;
-				t0 = QI(bi::ad_checkextension (QSTR(67286, "FTE_SV_POINTPARTICLES")) != 0.0f);
+				t0 = QI(bi::ad_checkextension (qstr::fte_sv_pointparticles.id ()) != 0.0f);
 				if (t0)
 				{
 					self.set (&qfields::aflag, G->TRUE_);
@@ -1230,7 +1281,7 @@ void ad_trigger_engine_fire ()
 				self.set (&qfields::ad_attack_finished, G->time + self->waitmin);
 				// if (self.target != "") ad_trigger_strs(self.target, self.ad_bmodel_act);
 			}
-			if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+			if (QI(QCPP_SNE(self->target, qstr::empty)))
 			{
 				qc::ad_trigger_strs(self->target, self->ad_bmodel_act);
 			}
@@ -1292,10 +1343,10 @@ void ad_trigger_engine (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[TRIG_ENG]\b targetname missing!\n");
-		bi::dprint (QSTRS(68343, ".......... targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_4);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -1309,7 +1360,7 @@ void ad_trigger_engine (Ent self)
 		self.set (&qfields::waitmin, 1.0f);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -1399,11 +1450,11 @@ void ad_trigger_playerparticles_use ()
 		self->enemy.set (&qfields::ad_entactive, 0.0f);
 		// self.ad_entattachment.ad_emiteffectnum = particleeffectnum("");
 		t0 = self->ad_entattachment.bits ();
-		bi::particleeffectnum (QSTRS(53425, ""));
+		bi::particleeffectnum (qstr::empty);
 		Ent (QI(t0)).set (&qfields::ad_emiteffectnum, F(OFS_RETURN));
 		// if (self.target != "") ad_trigger_strs(self.target, self.enemy);
 	}
-	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->target, qstr::empty)))
 	{
 		qc::ad_trigger_strs(self->target, self->enemy);
 	}
@@ -1441,7 +1492,7 @@ void ad_trigger_playerparticles_off (Ent self)
 		{
 			// self.enemy.ad_entattachment.ad_emiteffectnum = particleeffectnum("");
 			t0 = E(self->enemy)->ad_entattachment.ofs ();
-			Ent (t0).set (&qfields::ad_emiteffectnum, bi::particleeffectnum (QSTRS(53425, "")));
+			Ent (t0).set (&qfields::ad_emiteffectnum, bi::particleeffectnum (qstr::empty));
 		}
 		// };
 	}
@@ -1475,10 +1526,10 @@ void ad_trigger_playerparticles (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[TRIG_PLAYPART]\b targetname missing!\n");
-		bi::dprint (QSTRS(68344, "............... targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_5);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -1487,26 +1538,26 @@ void ad_trigger_playerparticles (Ent self)
 		return;
 	}
 	// if (self.noise == "") {
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// dprint("\b[TRIG_PLAYPART]\b particle name missing!\n");
-		bi::dprint (QSTRS(68345, "............... particle name missing!\n"));
+		bi::dprint (qstr::particle_name_missing_nl);
 		// remove(self);
 		bi::remove (self);
 		// return;
 		return;
 	}
 	// if (ad_checkextension("FTE_SV_POINTPARTICLES"))
-	t0 = QI(bi::ad_checkextension (QSTR(67286, "FTE_SV_POINTPARTICLES")) != 0.0f);
+	t0 = QI(bi::ad_checkextension (qstr::fte_sv_pointparticles.id ()) != 0.0f);
 	if (t0)
 	{
 		// particleeffectnum(self.noise);
 		bi::particleeffectnum (self->noise);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -1550,16 +1601,16 @@ void ad_trigger_lightstyle_use ()
 		qc::ArrayGet_ad_light_style_str(self->ad_customstyle_remap);
 		self.set (&qfields::ad_customstyle_string, game::Str (I(OFS_RETURN)));
 		// dprint("\b[TRIG_LS]\b remap ("); dprint(ftos(self.ad_customstyle_remap));
-		bi::dprint (QSTRS(68346, "......... remap ("));
+		bi::dprint (qstr::remap);
 		bi::dprint (bi::ftos (self->ad_customstyle_remap));
 		// dprint(") string ("); dprint(self.ad_customstyle_string);
-		bi::dprint (QSTRS(68253, ") string ("));
+		bi::dprint (qstr::string);
 		bi::dprint (self->ad_customstyle_string);
 		// dprint(")\n");
-		bi::dprint (QSTRS(62831, ")\n"));
+		bi::dprint (qstr::nl);
 	}
 	// if (self.ad_customstyle_string != "") {
-	if (QI(QCPP_SNE(self->ad_customstyle_string, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_customstyle_string, qstr::empty)))
 	{
 		// ad_light_style_str[self.style] = self.ad_customstyle_string;
 		t0 = self->ad_customstyle_string.bits ();
@@ -1581,16 +1632,16 @@ void ad_trigger_lightstyle_use ()
 			bi::lightstyle (self->style, self->ad_customstyle_string);
 		}
 		// dprint("\b[TRIG_LS]\b style ("); dprint(ftos(self.style));
-		bi::dprint (QSTRS(68347, "......... style ("));
+		bi::dprint (qstr::style);
 		bi::dprint (bi::ftos (self->style));
 		// dprint(") string ("); dprint(self.ad_customstyle_string);
-		bi::dprint (QSTRS(68253, ") string ("));
+		bi::dprint (qstr::string);
 		bi::dprint (self->ad_customstyle_string);
 		// dprint(")\n");
-		bi::dprint (QSTRS(62831, ")\n"));
+		bi::dprint (qstr::nl);
 	}
 	// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, other);
-	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_target2, qstr::empty)))
 	{
 		qc::ad_trigger_strs(self->ad_target2, G->other);
 	}
@@ -1623,10 +1674,10 @@ void ad_trigger_lightstyle_setup (Ent self)
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// dprint("\b[TRIG_LS]\b light style ("); dprint(ftos(self.style));
-		bi::dprint (QSTRS(68348, "......... light style ("));
+		bi::dprint (qstr::light_style);
 		bi::dprint (bi::ftos (self->style));
 		// dprint(") out of range!\n");
-		bi::dprint (QSTRS(68255, ") out of range!\n"));
+		bi::dprint (qstr::out_of_range_nl);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -1643,17 +1694,17 @@ void ad_trigger_lightstyle_setup (Ent self)
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// dprint("\b[TRIG_LS]\b remap style ("); dprint(ftos(self.ad_customstyle_remap));
-		bi::dprint (QSTRS(68349, "......... remap style ("));
+		bi::dprint (qstr::remap_style);
 		bi::dprint (bi::ftos (self->ad_customstyle_remap));
 		// dprint(") out of range!\n");
-		bi::dprint (QSTRS(68255, ") out of range!\n"));
+		bi::dprint (qstr::out_of_range_nl);
 		// remove(self);
 		bi::remove (self);
 		// return;
 		return;
 	}
 	// if (self.target != "") {
-	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->target, qstr::empty)))
 	{
 		// self.enemy = find(world, targetname, self.target);
 		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
@@ -1661,7 +1712,7 @@ void ad_trigger_lightstyle_setup (Ent self)
 		if (self->enemy)
 		{
 			// if (self.enemy.targetname != "" && self.enemy.style >= 0 &&
-			t0 = QCPP_SNE(E(self->enemy)->targetname, QSTR(53425, ""));
+			t0 = QCPP_SNE(E(self->enemy)->targetname, qstr::empty);
 			if (QI(t0))
 			{
 				t1 = E(self->enemy)->style >= 0.0f;
@@ -1682,7 +1733,7 @@ void ad_trigger_lightstyle_setup (Ent self)
 			}
 			else
 			{
-				bi::dprint (QSTRS(68350, "......... target not valid switch light!\n"));
+				bi::dprint (qstr::target_not_valid_switch_light_nl);
 				// self.enemy = world;
 				self.set (&qfields::enemy, G->world);
 				// else dprint("\b[TRIG_LS]\b invalid target entity!\n");
@@ -1690,7 +1741,7 @@ void ad_trigger_lightstyle_setup (Ent self)
 		}
 		else
 		{
-			bi::dprint (QSTRS(68351, "......... invalid target entity!\n"));
+			bi::dprint (qstr::invalid_target_entity_nl);
 			// else self.enemy = world;
 		}
 	}
@@ -1704,14 +1755,14 @@ void ad_trigger_lightstyle_setup (Ent self)
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// dprint("\b[TRIG_LS]\b remap and style are the same!\n");
-		bi::dprint (QSTRS(68352, "......... remap and style are the same!\n"));
+		bi::dprint (qstr::remap_and_style_are_the_same);
 		// remove(self);
 		bi::remove (self);
 		// return;
 		return;
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -1746,10 +1797,10 @@ void ad_trigger_lightstyle (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[TRIG_LS]\b targetname missing!\n");
-		bi::dprint (QSTRS(68353, "......... targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_6);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -1761,14 +1812,14 @@ void ad_trigger_lightstyle (Ent self)
 	t0 = QI(self->ad_customstyle_remap < 1.0f);
 	if (t0)
 	{
-		t1 = QI(QCPP_SEQ(self->ad_customstyle_string, QSTR(53425, "")));
+		t1 = QI(QCPP_SEQ(self->ad_customstyle_string, qstr::empty));
 	}
 	if (QF(t0) && QF(t1))
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// dprint("\b[TRIG_LS]\b remap or string missing!\n");
-		bi::dprint (QSTRS(68354, "......... remap or string missing!\n"));
+		bi::dprint (qstr::remap_or_string_missing_nl);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -1798,7 +1849,7 @@ void ad_trigger_clientmsg_use (Ent self)
 	// WriteString (ad_MSG_ALL, self.message);
 	qc::WriteString(G->VR_ATT_DAGGER_, self->message);
 	// if (self.noise != "") sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
-	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->noise, qstr::empty)))
 	{
 		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
@@ -1827,10 +1878,10 @@ void ad_trigger_clientmsg (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[TRIG_MSG]\b targetname missing!\n");
-		bi::dprint (QSTRS(68355, ".......... targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_7);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -1846,12 +1897,12 @@ void ad_trigger_clientmsg (Ent self)
 	// ad_trigger_bmodel_sounds();
 	qc::ad_trigger_bmodel_sounds(self);
 	// if (self.message == "") self.message = "Default Trigger Message!\n";
-	if (QCPP_SEQ(self->message, QSTR(53425, "")))
+	if (QCPP_SEQ(self->message, qstr::empty))
 	{
-		self.set (&qfields::message, QSTRS(68356, "Default Trigger Message!\n"));
+		self.set (&qfields::message, qstr::default_trigger_message_nl);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -1917,10 +1968,10 @@ void ad_trigger_cdtrack (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[TRIG_CD]\b targetname missing!\n");
-		bi::dprint (QSTRS(68357, "......... targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_8);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -1931,7 +1982,7 @@ void ad_trigger_cdtrack (Ent self)
 	// self.count = fabs(rint(self.count));
 	self.set (&qfields::count, qbi::fabs(qbi::rint(self->count)));
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -1955,11 +2006,11 @@ void ad_trigger_skybox_change (Ent ad_targ)
 		return;
 	}
 	// stuffcmd(ad_targ, "sky ");
-	qc::stuffcmd(ad_targ, QSTRS(68358, "sky "));
+	qc::stuffcmd(ad_targ, qstr::sky);
 	// stuffcmd(ad_targ, ad_trig_skybox);
 	qc::stuffcmd(ad_targ, G->ad_trig_skybox);
 	// stuffcmd(ad_targ, "\n");
-	qc::stuffcmd(ad_targ, QSTRS(53510, "\n"));
+	qc::stuffcmd(ad_targ, qstr::nl_2);
 	// };
 }
 
@@ -1982,7 +2033,7 @@ void ad_trigger_skybox_use (Ent self)
 	if (!self->enemy)
 	{
 		// self.enemy = find(world,targetname,"player");
-		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, QSTRS(53483, "player")));
+		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, qstr::player));
 		// if (self.enemy.ad_classtype != ad_CT_PLAYER) return;
 		if (E(self->enemy)->ad_classtype != G->AID_PLASMA_)
 		{
@@ -2018,10 +2069,10 @@ void ad_trigger_skybox (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[TRIG_SKYBOX]\b targetname missing!\n");
-		bi::dprint (QSTRS(68359, "............. targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_9);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -2030,12 +2081,12 @@ void ad_trigger_skybox (Ent self)
 		return;
 	}
 	// if (self.message == "") self.message = "Sky";
-	if (QCPP_SEQ(self->message, QSTR(53425, "")))
+	if (QCPP_SEQ(self->message, qstr::empty))
 	{
-		self.set (&qfields::message, QSTRS(68360, "Sky"));
+		self.set (&qfields::message, qstr::sky_2);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -2110,10 +2161,10 @@ void ad_trigger_itemrespawnupd (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[ITEM_RESPN]\b targetname missing!\n");
-		bi::dprint (QSTRS(68361, "............ targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_10);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -2122,10 +2173,10 @@ void ad_trigger_itemrespawnupd (Ent self)
 		return;
 	}
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
 		// dprint("\b[ITEM_RESPN]\b target missing!\n");
-		bi::dprint (QSTRS(68362, "............ target missing!\n"));
+		bi::dprint (qstr::target_missing_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -2134,7 +2185,7 @@ void ad_trigger_itemrespawnupd (Ent self)
 		return;
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -2228,10 +2279,10 @@ void ad_trigger_monstermovespeed (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[MON_MOVESPD]\b targetname missing!\n");
-		bi::dprint (QSTRS(68363, "............. targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_11);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -2240,10 +2291,10 @@ void ad_trigger_monstermovespeed (Ent self)
 		return;
 	}
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
 		// dprint("\b[MON_MOVESPD]\b target missing!\n");
-		bi::dprint (QSTRS(68364, "............. target missing!\n"));
+		bi::dprint (qstr::target_missing_nl_2);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -2262,7 +2313,7 @@ void ad_trigger_monstermovespeed (Ent self)
 		self.set (&qfields::state, 0.0f);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -2309,7 +2360,7 @@ void ad_trigger_monsterkill_use ()
 		if (E(E(G->self)->enemy)->ad_bossflag != 0.0f)
 		{
 			// dprint("\b[MON_KILL]\b Not designed to work on bosses!\n");
-			bi::dprint (QSTRS(68365, ".......... Not designed to work on bosses!\n"));
+			bi::dprint (qstr::not_designed_to_work_on_bosses);
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		}
@@ -2410,10 +2461,10 @@ void ad_trigger_monsterkill (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[MON_KILL]\b targetname missing!\n");
-		bi::dprint (QSTRS(68366, ".......... targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_12);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -2422,10 +2473,10 @@ void ad_trigger_monsterkill (Ent self)
 		return;
 	}
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
 		// dprint("\b[MON_KILL]\b target missing!\n");
-		bi::dprint (QSTRS(68367, ".......... target missing!\n"));
+		bi::dprint (qstr::target_missing_nl_3);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -2440,7 +2491,7 @@ void ad_trigger_monsterkill (Ent self)
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -2507,10 +2558,10 @@ void ad_trigger_monsterattack (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[MON_ATTACK]\b targetname missing!\n");
-		bi::dprint (QSTRS(68368, "............ targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_13);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -2519,10 +2570,10 @@ void ad_trigger_monsterattack (Ent self)
 		return;
 	}
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
 		// dprint("\b[MON_ATTACK]\b target missing!\n");
-		bi::dprint (QSTRS(68369, "............ target missing!\n"));
+		bi::dprint (qstr::target_missing_nl_4);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -2531,7 +2582,7 @@ void ad_trigger_monsterattack (Ent self)
 		return;
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -2758,10 +2809,10 @@ void ad_trigger_explode (Ent self)
 		return;
 	}
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[TRIG_EXP]\b targetname missing!\n");
-		bi::dprint (QSTRS(68370, ".......... targetname missing!\n"));
+		bi::dprint (qstr::targetname_missing_nl_14);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
@@ -2802,7 +2853,7 @@ void ad_trigger_explode (Ent self)
 	// self.ad_attack_finished = 0;
 	self.set (&qfields::ad_attack_finished, 0.0f);
 	// if (self.noise == "") {
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		// if (self.style == 3) self.noise = ad_SOUND_PLASMA_HIT;
 		if (self->style == 3.0f)
@@ -2875,7 +2926,7 @@ void ad_trigger_explode (Ent self)
 			break;
 		}
 	}
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}

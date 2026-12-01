@@ -46,6 +46,44 @@ constexpr int cu_W_SelectLastWeapon = 22081;
 constexpr int cu_W_Select = 22082;
 constexpr int cu_W_Attack = 22083;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm items_damage3_wav {53834}; // "items/damage3.wav"
+constexpr game::StrImm no_weapon_nl {57023}; // "no weapon.\n"
+constexpr game::StrImm not_enough_ammo_nl {57024}; // "not enough ammo.\n"
+constexpr game::StrImm player_axhit1_wav {61173}; // "player/axhit1.wav"
+constexpr game::StrImm player_axhit2_wav {53747}; // "player/axhit2.wav"
+constexpr game::StrImm progs_k_spike_mdl {55560}; // "progs/k_spike.mdl"
+constexpr game::StrImm progs_lavaball_mdl {56721}; // "progs/lavaball.mdl"
+constexpr game::StrImm progs_v_axe2_mdl {75795}; // "progs/v_axe2.mdl"
+constexpr game::StrImm progs_v_axe_mdl {54087}; // "progs/v_axe.mdl"
+constexpr game::StrImm progs_v_light_mdl {54119}; // "progs/v_light.mdl"
+constexpr game::StrImm progs_v_nail2_mdl {54104}; // "progs/v_nail2.mdl"
+constexpr game::StrImm progs_v_nail_mdl {54100}; // "progs/v_nail.mdl"
+constexpr game::StrImm progs_v_rock2_mdl {54114}; // "progs/v_rock2.mdl"
+constexpr game::StrImm progs_v_rock_mdl {54108}; // "progs/v_rock.mdl"
+constexpr game::StrImm progs_v_shot2_mdl {54097}; // "progs/v_shot2.mdl"
+constexpr game::StrImm progs_v_shot_mdl {54094}; // "progs/v_shot.mdl"
+constexpr game::StrImm weapons_ax1_wav {54512}; // "weapons/ax1.wav"
+constexpr game::StrImm weapons_axhit1_wav {75793}; // "weapons/axhit1.wav"
+constexpr game::StrImm weapons_axhit2_wav {75794}; // "weapons/axhit2.wav"
+constexpr game::StrImm weapons_bounce_wav {54643}; // "weapons/bounce.wav"
+constexpr game::StrImm weapons_grenade_wav {56878}; // "weapons/grenade.wav"
+constexpr game::StrImm weapons_guncock_wav {56970}; // "weapons/guncock.wav"
+constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
+constexpr game::StrImm weapons_lstart_wav {57019}; // "weapons/lstart.wav"
+constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
+constexpr game::StrImm weapons_ric1_wav {56971}; // "weapons/ric1.wav"
+constexpr game::StrImm weapons_ric2_wav {56972}; // "weapons/ric2.wav"
+constexpr game::StrImm weapons_ric3_wav {56973}; // "weapons/ric3.wav"
+constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
+constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
+constexpr game::StrImm weapons_shotgn2_wav {56974}; // "weapons/shotgn2.wav"
+constexpr game::StrImm weapons_spike2_wav {56731}; // "weapons/spike2.wav"
+constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
+constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -60,65 +98,65 @@ void cu_W_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_Precache);
 	// precache_sound ("weapons/r_exp3.wav");
-	bi::precache_sound (QSTRS(55486, "weapons/r_exp3.wav"));
+	bi::precache_sound (qstr::weapons_r_exp3_wav);
 	// precache_sound ("weapons/rocket1i.wav"); // nailgun
-	bi::precache_sound (QSTRS(56741, "weapons/rocket1i.wav"));
+	bi::precache_sound (qstr::weapons_rocket1i_wav);
 	// precache_sound ("weapons/sgun1.wav");
-	bi::precache_sound (QSTRS(56737, "weapons/sgun1.wav"));
+	bi::precache_sound (qstr::weapons_sgun1_wav);
 	// precache_sound ("weapons/guncock.wav");  // sg
-	bi::precache_sound (QSTRS(56970, "weapons/guncock.wav"));
+	bi::precache_sound (qstr::weapons_guncock_wav);
 	// precache_sound ("weapons/ric1.wav");  // ricochet (used in c code)
-	bi::precache_sound (QSTRS(56971, "weapons/ric1.wav"));
+	bi::precache_sound (qstr::weapons_ric1_wav);
 	// precache_sound ("weapons/ric2.wav");  // ricochet (used in c code)
-	bi::precache_sound (QSTRS(56972, "weapons/ric2.wav"));
+	bi::precache_sound (qstr::weapons_ric2_wav);
 	// precache_sound ("weapons/ric3.wav");  // ricochet (used in c code)
-	bi::precache_sound (QSTRS(56973, "weapons/ric3.wav"));
+	bi::precache_sound (qstr::weapons_ric3_wav);
 	// precache_sound ("weapons/spike2.wav");  // super spikes
-	bi::precache_sound (QSTRS(56731, "weapons/spike2.wav"));
+	bi::precache_sound (qstr::weapons_spike2_wav);
 	// precache_sound ("weapons/tink1.wav");  // spikes tink (used in c code)
-	bi::precache_sound (QSTRS(54603, "weapons/tink1.wav"));
+	bi::precache_sound (qstr::weapons_tink1_wav);
 	// precache_sound ("weapons/grenade.wav");  // grenade launcher
-	bi::precache_sound (QSTRS(56878, "weapons/grenade.wav"));
+	bi::precache_sound (qstr::weapons_grenade_wav);
 	// precache_sound ("weapons/bounce.wav");  // grenade bounce
-	bi::precache_sound (QSTRS(54643, "weapons/bounce.wav"));
+	bi::precache_sound (qstr::weapons_bounce_wav);
 	// precache_sound ("weapons/shotgn2.wav");  // ssg
-	bi::precache_sound (QSTRS(56974, "weapons/shotgn2.wav"));
+	bi::precache_sound (qstr::weapons_shotgn2_wav);
 	// precache_model2 ("progs/k_spike.mdl");
-	bi::precache_model2 (QSTRS(55560, "progs/k_spike.mdl"));
+	bi::precache_model2 (qstr::progs_k_spike_mdl);
 	// precache_model ("progs/lavaball.mdl");
-	bi::precache_model (QSTRS(56721, "progs/lavaball.mdl"));
+	bi::precache_model (qstr::progs_lavaball_mdl);
 	// precache_sound ("weapons/lhit.wav");  //lightning
-	bi::precache_sound (QSTRS(57012, "weapons/lhit.wav"));
+	bi::precache_sound (qstr::weapons_lhit_wav);
 	// precache_sound ("weapons/lstart.wav");  //lightning start
-	bi::precache_sound (QSTRS(57019, "weapons/lstart.wav"));
+	bi::precache_sound (qstr::weapons_lstart_wav);
 	// precache_sound ("weapons/ax1.wav");   // ax swoosh
-	bi::precache_sound (QSTRS(54512, "weapons/ax1.wav"));
+	bi::precache_sound (qstr::weapons_ax1_wav);
 	// precache_sound2 ("weapons/axhit1.wav");  // ax hit meat
-	bi::precache_sound2 (QSTRS(75793, "weapons/axhit1.wav"));
+	bi::precache_sound2 (qstr::weapons_axhit1_wav);
 	// precache_sound2 ("weapons/axhit2.wav");  // ax hit meat 2
-	bi::precache_sound2 (QSTRS(75794, "weapons/axhit2.wav"));
+	bi::precache_sound2 (qstr::weapons_axhit2_wav);
 	// precache_sound ("player/axhit1.wav");  // ax hit me
-	bi::precache_sound (QSTRS(61173, "player/axhit1.wav"));
+	bi::precache_sound (qstr::player_axhit1_wav);
 	// precache_sound ("player/axhit2.wav");  // ax hit world
-	bi::precache_sound (QSTRS(53747, "player/axhit2.wav"));
+	bi::precache_sound (qstr::player_axhit2_wav);
 	// precache_sound ("zombie/z_hit.wav");
-	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (qstr::zombie_z_hit_wav);
 	// precache_model (VR_ModelOr("progs/v_axe2.mdl", "progs/v_axe.mdl"));
-	bi::precache_model (game::Str (QI (qc::VR_ModelOr (QSTRS(75795, "progs/v_axe2.mdl"), QSTRS(54087, "progs/v_axe.mdl")).bits ())));
+	bi::precache_model (game::Str (QI (qc::VR_ModelOr (qstr::progs_v_axe2_mdl, qstr::progs_v_axe_mdl).bits ())));
 	// precache_model ("progs/v_shot.mdl");
-	bi::precache_model (QSTRS(54094, "progs/v_shot.mdl"));
+	bi::precache_model (qstr::progs_v_shot_mdl);
 	// precache_model ("progs/v_nail.mdl");
-	bi::precache_model (QSTRS(54100, "progs/v_nail.mdl"));
+	bi::precache_model (qstr::progs_v_nail_mdl);
 	// precache_model ("progs/v_rock.mdl");
-	bi::precache_model (QSTRS(54108, "progs/v_rock.mdl"));
+	bi::precache_model (qstr::progs_v_rock_mdl);
 	// precache_model ("progs/v_shot2.mdl");
-	bi::precache_model (QSTRS(54097, "progs/v_shot2.mdl"));
+	bi::precache_model (qstr::progs_v_shot2_mdl);
 	// precache_model ("progs/v_nail2.mdl");
-	bi::precache_model (QSTRS(54104, "progs/v_nail2.mdl"));
+	bi::precache_model (qstr::progs_v_nail2_mdl);
 	// precache_model ("progs/v_rock2.mdl");
-	bi::precache_model (QSTRS(54114, "progs/v_rock2.mdl"));
+	bi::precache_model (qstr::progs_v_rock2_mdl);
 	// precache_model ("progs/v_light.mdl");
-	bi::precache_model (QSTRS(54119, "progs/v_light.mdl"));
+	bi::precache_model (qstr::progs_v_light_mdl);
 	// }
 }
 
@@ -145,7 +183,7 @@ void cu_SuperDamageSound (Ent self)
 		// self.cu_super_sound = time + 0.9;
 		self.set (&qfields::cu_super_sound, G->time + 0.899999976f);
 		// sound (self, cu_CHAN_POWERUP, "items/damage3.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->AID_LAVA_NAILS_, QSTRS(53834, "items/damage3.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->AID_LAVA_NAILS_, qstr::items_damage3_wav, 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -426,12 +464,12 @@ void cu_W_SelectBestShotgun (Ent self)
 		}
 		if (!(t0 && t1)) goto s792477;
 		// sprint (self, "not enough ammo.\n");
-		qc::sprint(self, QSTRS(57024, "not enough ammo.\n"));
+		qc::sprint(self, qstr::not_enough_ammo_nl);
 		// }
 		return;
 	}
 	// sprint(self, "no weapon.\n");
-	qc::sprint(self, QSTRS(57023, "no weapon.\n"));
+	qc::sprint(self, qstr::no_weapon_nl);
 	// }
 s792477:
 }
@@ -454,12 +492,12 @@ void cu_W_SelectBestNailgun (Ent self)
 		}
 		if (!(t0 && t1)) goto s792498;
 		// sprint (self, "not enough ammo.\n");
-		qc::sprint(self, QSTRS(57024, "not enough ammo.\n"));
+		qc::sprint(self, qstr::not_enough_ammo_nl);
 		// }
 		return;
 	}
 	// sprint(self, "no weapon.\n");
-	qc::sprint(self, QSTRS(57023, "no weapon.\n"));
+	qc::sprint(self, qstr::no_weapon_nl);
 	// }
 s792498:
 }
@@ -573,7 +611,7 @@ void cu_W_ChangeWeapon (Ent self)
 	if (!QI((float)((int)self->items & (int)cu_fl)))
 	{
 		// sprint (self, "no weapon.\n");
-		qc::sprint(self, QSTRS(57023, "no weapon.\n"));
+		qc::sprint(self, qstr::no_weapon_nl);
 		// return;
 		return;
 	}
@@ -581,7 +619,7 @@ void cu_W_ChangeWeapon (Ent self)
 	if (cu_am != 0.0f)
 	{
 		// sprint (self, "not enough ammo.\n");
-		qc::sprint(self, QSTRS(57024, "not enough ammo.\n"));
+		qc::sprint(self, qstr::not_enough_ammo_nl);
 		// return;
 		return;
 	}
@@ -795,49 +833,49 @@ void cu_W_ResetWeaponState (Ent self)
 	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// self.weaponmodel = VR_ModelOr("progs/v_axe2.mdl", "progs/v_axe.mdl");
-		self.set (&qfields::weaponmodel, qc::VR_ModelOr(QSTRS(75795, "progs/v_axe2.mdl"), QSTRS(54087, "progs/v_axe.mdl")));
+		self.set (&qfields::weaponmodel, qc::VR_ModelOr(qstr::progs_v_axe2_mdl, qstr::progs_v_axe_mdl));
 		// else if (self.weapon == cu_IT_SHOTGUN)
 	}
 	else if (self->weapon == G->TRUE_)
 	{
 		// self.weaponmodel = "progs/v_shot.mdl";
-		self.set (&qfields::weaponmodel, QSTRS(54094, "progs/v_shot.mdl"));
+		self.set (&qfields::weaponmodel, qstr::progs_v_shot_mdl);
 		// else if (self.weapon == cu_IT_SUPER_SHOTGUN)
 	}
 	else if (self->weapon == G->VR_ATT_DAGGER_)
 	{
 		// self.weaponmodel = "progs/v_shot2.mdl";
-		self.set (&qfields::weaponmodel, QSTRS(54097, "progs/v_shot2.mdl"));
+		self.set (&qfields::weaponmodel, qstr::progs_v_shot2_mdl);
 		// else if (self.weapon == cu_IT_NAILGUN)
 	}
 	else if (self->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// self.weaponmodel = "progs/v_nail.mdl";
-		self.set (&qfields::weaponmodel, QSTRS(54100, "progs/v_nail.mdl"));
+		self.set (&qfields::weaponmodel, qstr::progs_v_nail_mdl);
 		// else if (self.weapon == cu_IT_SUPER_NAILGUN)
 	}
 	else if (self->weapon == G->FL_CLIENT_)
 	{
 		// self.weaponmodel = "progs/v_nail2.mdl";
-		self.set (&qfields::weaponmodel, QSTRS(54104, "progs/v_nail2.mdl"));
+		self.set (&qfields::weaponmodel, qstr::progs_v_nail2_mdl);
 		// else if (self.weapon == cu_IT_GRENADE_LAUNCHER)
 	}
 	else if (self->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 	{
 		// self.weaponmodel = "progs/v_rock.mdl";
-		self.set (&qfields::weaponmodel, QSTRS(54108, "progs/v_rock.mdl"));
+		self.set (&qfields::weaponmodel, qstr::progs_v_rock_mdl);
 		// else if (self.weapon == cu_IT_ROCKET_LAUNCHER)
 	}
 	else if (self->weapon == G->FL_MONSTER_)
 	{
 		// self.weaponmodel = "progs/v_rock2.mdl";
-		self.set (&qfields::weaponmodel, QSTRS(54114, "progs/v_rock2.mdl"));
+		self.set (&qfields::weaponmodel, qstr::progs_v_rock2_mdl);
 		// else if (self.weapon == cu_IT_LIGHTNING)
 	}
 	else if (self->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_)
 	{
 		// self.weaponmodel = "progs/v_light.mdl";
-		self.set (&qfields::weaponmodel, QSTRS(54119, "progs/v_light.mdl"));
+		self.set (&qfields::weaponmodel, qstr::progs_v_light_mdl);
 		// else
 		// self.weaponmodel = cu_string_null;
 	}
@@ -920,7 +958,7 @@ void cu_W_Attack ()
 		if (!E(G->self)->weapon || E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 		{
 			// sprint (self, "not enough ammo.\n");
-			qc::sprint(G->self, QSTRS(57024, "not enough ammo.\n"));
+			qc::sprint(G->self, qstr::not_enough_ammo_nl);
 			// return;
 			return;
 		}
@@ -1004,7 +1042,7 @@ void cu_W_Attack ()
 		// self.cu_attack_finished = time + 0.1;
 		game::self ().set (&qfields::cu_attack_finished, G->time + 0.100000001f);
 		// sound (self, cu_CHAN_AUTO, "weapons/lstart.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, QSTRS(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, qstr::weapons_lstart_wav, 1.0f, G->TRUE_);
 	}
 	// }
 }

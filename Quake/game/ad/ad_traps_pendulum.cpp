@@ -70,6 +70,18 @@ constexpr int ad_trap_pendlongx = 11419;
 constexpr int ad_trap_pendshort = 11420;
 constexpr int ad_trap_pendshortx = 11421;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm missing_targetname_cannot_be_triggered {68654}; // ".......... missing targetname, cannot be triggered!\n"
+constexpr game::StrImm progs_trap_pendlong_mdl {68648}; // "progs/trap_pendlong.mdl"
+constexpr game::StrImm progs_trap_pendshort_mdl {68647}; // "progs/trap_pendshort.mdl"
+constexpr game::StrImm traps_pend_hit_wav {68653}; // "traps/pend_hit.wav"
+constexpr game::StrImm traps_pend_swing_wav {68652}; // "traps/pend_swing.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -211,7 +223,7 @@ void ArrayGet_ad_pend_short (float __indexg)
 			QCPP_RETURNG(g::ad_pend_short + 75); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 26.0f));
 	QCPP_RETURNG(g::ad_pend_short + 75); return;
 }
 
@@ -377,7 +389,7 @@ void ArraySet_ad_pend_short (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -514,7 +526,7 @@ void ArrayGet_ad_pend_Y (float __indexg)
 			QCPP_RETURNG(g::ad_pend_Y + 75); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 26.0f));
 	QCPP_RETURNG(g::ad_pend_Y + 75); return;
 }
 
@@ -680,7 +692,7 @@ void ArraySet_ad_pend_X (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -817,7 +829,7 @@ void ArrayGet_ad_pend_X (float __indexg)
 			QCPP_RETURNG(g::ad_pend_X + 75); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 26.0f));
 	QCPP_RETURNG(g::ad_pend_X + 75); return;
 }
 
@@ -1534,7 +1546,7 @@ void ad_trap_pendulum_off (Ent self)
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	bi::setmodel (self, QSTRS(53425, ""));
+	bi::setmodel (self, qstr::empty);
 	// self.frame = self.ad_frame_override;
 	self.set (&qfields::frame, self->ad_frame_override);
 	// self.state = ad_STATE_OFF;
@@ -1562,12 +1574,12 @@ void ad_trap_pendlong ()
 	// if (self.spawnflags & ad_PEND_SHORT) self.mdl = "progs/trap_pendshort.mdl";
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
-		game::self ().set (&qfields::mdl, QSTRS(68647, "progs/trap_pendshort.mdl"));
+		game::self ().set (&qfields::mdl, qstr::progs_trap_pendshort_mdl);
 		// else self.mdl = "progs/trap_pendlong.mdl";
 	}
 	else
 	{
-		game::self ().set (&qfields::mdl, QSTRS(68648, "progs/trap_pendlong.mdl"));
+		game::self ().set (&qfields::mdl, qstr::progs_trap_pendlong_mdl);
 		// precache_model (self.mdl);
 	}
 	bi::precache_model (E(G->self)->mdl);
@@ -1576,9 +1588,9 @@ void ad_trap_pendlong ()
 	// self.oldorigin = '0 0 0'; // Entity is correct location
 	game::self ().set (&qfields::oldorigin, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.noise1 = "traps/pend_swing.wav";
-	game::self ().set (&qfields::noise1, QSTRS(68652, "traps/pend_swing.wav"));
+	game::self ().set (&qfields::noise1, qstr::traps_pend_swing_wav);
 	// self.noise2 = "traps/pend_hit.wav";
-	game::self ().set (&qfields::noise2, QSTRS(68653, "traps/pend_hit.wav"));
+	game::self ().set (&qfields::noise2, qstr::traps_pend_hit_wav);
 	// precache_sound (self.noise1);
 	bi::precache_sound (E(G->self)->noise1);
 	// precache_sound (self.noise2);
@@ -1608,10 +1620,10 @@ void ad_trap_pendlong ()
 	// self.state = ad_STATE_OFF;
 	game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
 	// if (self.targetname == "") {
-	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->targetname, qstr::empty))
 	{
 		// dprint("\b[PENDULUM]\b missing targetname, cannot be triggered!\n");
-		bi::dprint (QSTRS(68654, ".......... missing targetname, cannot be triggered!\n"));
+		bi::dprint (qstr::missing_targetname_cannot_be_triggered);
 	}
 	// if (self.spawnflags & ad_PEND_XSWING) self.angles = '0 270 0';
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
@@ -1636,7 +1648,7 @@ void ad_trap_pendlong ()
 	}
 	game::self ().set (&qfields::frame, E(G->self)->ad_frame_override);
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}

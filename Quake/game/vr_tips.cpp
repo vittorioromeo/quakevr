@@ -31,6 +31,14 @@ constexpr int VR_Tips_Grabbed = 2298;
 constexpr int VR_Tips_Reapply = 2299;
 constexpr int func_vr_tip = 2300;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm func_vr_tip {56487}; // "func_vr_tip"
+constexpr game::StrImm func_vr_tip_at_v_its {56486}; // "func_vr_tip at %v: its targetname \"%s\" names a %s, whic..."
+constexpr game::StrImm func_vr_tip_no_message_nl {56489}; // "func_vr_tip: no message\n"
+constexpr game::StrImm tips_s_taken_in_a_hand {56488}; // "tips: %s taken in a hand: tip \"%s\" on it\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -80,7 +88,7 @@ void VR_Tip_Retry (Ent self)
 	if (e != G->world.ofs ())
 	{
 		// self.origin, self.tip_targetname, e.classname, self.tip_targetname));
-		bi::dprint (bi::sprintf (QSTRS(56486, "func_vr_tip at %v: its targetname \"%s\" names a %s, which it ..."), self->origin, self->tip_targetname.bits (), E(e)->classname.bits (), self->tip_targetname.bits ()));
+		bi::dprint (bi::sprintf (qstr::func_vr_tip_at_v_its, self->origin, self->tip_targetname.bits (), E(e)->classname.bits (), self->tip_targetname.bits ()));
 	}
 	// }
 }
@@ -170,7 +178,7 @@ void VR_Tips_Grabbed (Ent xThing)
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// for(entity e = find(world, classname, "func_vr_tip"); e; e = find(e, classname, "func_vr_tip"))
-	e = bi::find (G->world, fld::classname, QSTRS(56487, "func_vr_tip")).ofs ();
+	e = bi::find (G->world, fld::classname, qstr::func_vr_tip).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -190,7 +198,7 @@ void VR_Tips_Grabbed (Ent xThing)
 		if (t0 && t1)
 		{
 			// dprint(sprintf("tips: %s taken in a hand: tip \"%s\" on it\n", xThing.classname, e.tipname));
-			bi::dprint (bi::sprintf (QSTRS(56488, "tips: %s taken in a hand: tip \"%s\" on it\n"), E(xThing)->classname.bits (), E(e)->tipname.bits ()));
+			bi::dprint (bi::sprintf (qstr::tips_s_taken_in_a_hand, E(xThing)->classname.bits (), E(e)->tipname.bits ()));
 			// vr_tip_setentity(e.tiphandle, xThing); // (before its flags: on it as it shows)
 			bi::vr_tip_setentity (E(e)->tiphandle, xThing);
 			// self = e;
@@ -199,7 +207,7 @@ void VR_Tips_Grabbed (Ent xThing)
 			qc::VR_Tip_Use(game::self ());
 		}
 		// }
-		e = bi::find (Ent (e), fld::classname, QSTRS(56487, "func_vr_tip")).ofs ();
+		e = bi::find (Ent (e), fld::classname, qstr::func_vr_tip).ofs ();
 	}
 	// self = oself;
 	G->self = Ent (oself);
@@ -213,7 +221,7 @@ void VR_Tips_Reapply ()
 	const FnFrame frame (fnum::VR_Tips_Reapply);
 	int e, t;
 	// for(entity e = find(world, classname, "func_vr_tip"); e; e = find(e, classname, "func_vr_tip"))
-	e = bi::find (G->world, fld::classname, QSTRS(56487, "func_vr_tip")).ofs ();
+	e = bi::find (G->world, fld::classname, qstr::func_vr_tip).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -245,7 +253,7 @@ void VR_Tips_Reapply ()
 			// }
 		}
 s178717:
-		e = bi::find (Ent (e), fld::classname, QSTRS(56487, "func_vr_tip")).ofs ();
+		e = bi::find (Ent (e), fld::classname, qstr::func_vr_tip).ofs ();
 	}
 	// };
 }
@@ -278,7 +286,7 @@ void func_vr_tip (Ent self)
 	if (QCPP_SEQ(self->message, I(616)))
 	{
 		// dprint("func_vr_tip: no message\n");
-		bi::dprint (QSTRS(56489, "func_vr_tip: no message\n"));
+		bi::dprint (qstr::func_vr_tip_no_message_nl);
 		// remove(self);
 		bi::remove (self);
 		// return;

@@ -29,6 +29,11 @@ constexpr int VR_Lean_Clear = 609;
 constexpr int VR_Lean_Spread = 610;
 constexpr int VR_Lean_Aim = 611;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm player {53483}; // "player"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -167,7 +172,7 @@ float VR_Lean_Sight (Ent self, Ent client, glm::vec3 spot1)
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
-		t1 = QCPP_SNE(E(client)->classname, QSTR(53483, "player"));
+		t1 = QCPP_SNE(E(client)->classname, qstr::player);
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
@@ -259,7 +264,7 @@ glm::vec3 VR_Lean_Aim (Ent m, glm::vec3 dir, float lobbed)
 	t9 = t9 || t10;
 	if (!QI(t9))
 	{
-		t10 = QCPP_SNE(E(t)->classname, QSTR(53483, "player"));
+		t10 = QCPP_SNE(E(t)->classname, qstr::player);
 	}
 	t9 = t9 || t10;
 	if (!QI(t9))

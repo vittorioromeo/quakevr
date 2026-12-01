@@ -14435,3 +14435,21 @@ and never drawn from are now dropped (single-pass eyes no longer dispatch stale 
   still off (a small GPU loss everywhere, +2 ms in the hub; CPU -1.0 to -1.3 ms). Open: the two-layer image is not
   foveated on the device (single-pass is sharper away from the centre; lead: its unfoveated depth texture).
 - Tests: stereo_single_es_test 9/0, stereo_targets 12/0, selfchecks 5/0 (PC); release APK built (check_apk 30/0).
+## Game C++ idioms step 8: named string immediates and typed prints (branch agent/qcidiom13, 2026-12-01)
+
+- What: no behaviour change. Every `QSTR(ofs, "text")` / `QSTRS(...)` in the game files (34,442 in 665 files) is a
+  named constant of the file's `namespace qstr` (`qstr::monster_army`: game_types.h's `StrImm`, the same global slot
+  read when used); runs of `bi::dprint` / `bi::bprint` pieces are one `game::dprint (qstr::shove, E(m)->classname,
+  qstr::landed_from, xDrop, qstr::nl);` (879 statements -> 230 calls; numbers without `bi::ftos`).
+- Tools: `Misc/quakevr/game_strs.py`, `Misc/quakevr/game_prints.py` (new); game_unity.py renames `qstr` per member;
+  game_frames.py reads `qstr::`. Engine: pr_cmds.c's PF_VarString works on texts (`PR_VarStrings`), `PFC_dprint` /
+  `PFC_bprint`, `PFC_ftostext` / `PFC_vtostext`. Details, the batch table and what is left: GAME_CPP_IDIOMS.md
+  "qcidiom13"; new code: QUAKEC_MIGRATION.md 10.2 / 10.3.
+- Found: the state hashes see engine string ids. Formatting a print's number into a local buffer instead of ftos's
+  tempstring changed beasts_bare's hash: the tempstring ring's first use of each buffer allocates an engine string
+  slot, so every later engine string got another id (same texts). The helper keeps the tempstring (and OFS_RETURN)
+  until the hash compares texts.
+- Tests: the 5 game_idiom_hash scenes identical to the base after each batch, saveload 30/0, a developer-1 console
+  capture (e1m1, hip1m1, crowd_ad) identical but the timing lines. After merging origin/next crowd_ad's hash changed
+  (345 edicts in use, not 375): agrunt239's vr_ragactive.cpp, checked by building the merge with the pre-merge
+  vr_ragactive.cpp (the base hash back).

@@ -47,6 +47,59 @@ constexpr int VR_AGBY_StripFrame = 20963;
 constexpr int VR_AGBY_LoopStop = 20964;
 constexpr int VR_AGBY_LoopFrame = 20965;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_dummy_side_on {72906}; // "a dummy, side on"
+constexpr game::StrImm agbayonet_a_s_with_a_bayonet {72899}; // "agbayonet: a %s with a bayonet (%g) 160 units ahead, hunt..."
+constexpr game::StrImm agbayonet_and_hurts_you_0f_damage {72889}; // "agbayonet: ... and hurts you (%.0f damage counted)"
+constexpr game::StrImm agbayonet_and_on_a_nailgun_weapon {72898}; // "agbayonet: ... and on a nailgun (weapon %g, kind %g, the ..."
+constexpr game::StrImm agbayonet_chance_0_a_shotgun_grunt {72883}; // "agbayonet: chance 0: a shotgun grunt has none"
+constexpr game::StrImm agbayonet_chance_1_a_shotgun_grunt {72881}; // "agbayonet: chance 1: a shotgun grunt spawns with a bayone..."
+constexpr game::StrImm agbayonet_chance_1_an_axe_grunt {72882}; // "agbayonet: chance 1: an axe grunt has none"
+constexpr game::StrImm agbayonet_close_shoves_g_steps_g {72884}; // "agbayonet: close shoves %g steps %g holds %g, its strikes %g"
+constexpr game::StrImm agbayonet_its_stab_lands_on_you {72888}; // "agbayonet: its stab lands on you, %g damage (the punch's %g)"
+constexpr game::StrImm agbayonet_its_thrust_is_a_parryable {72892}; // "agbayonet: its thrust is a parryable melee blow (VR_Parry..."
+constexpr game::StrImm agbayonet_never_stuck_in_you_nothing {72890}; // "agbayonet: ... never stuck in you (nothing of its stuck t..."
+constexpr game::StrImm agbayonet_parries_of_its_thrust_in {72893}; // "agbayonet: parries of its thrust in the mock: %g (stab on..."
+constexpr game::StrImm agbayonet_the_attach_key_takes_the {72897}; // "agbayonet: the Attach key takes the bayonet off into your..."
+constexpr game::StrImm agbayonet_the_grunt_is_gone {72886}; // "agbayonet: the grunt is gone"
+constexpr game::StrImm agbayonet_the_gun_it_drops_as {72894}; // "agbayonet: the gun it drops as it dies carries the bayone..."
+constexpr game::StrImm agbayonet_timed_out_in_case_g {72885}; // "agbayonet: timed out in case %g (act %g, stabs %g, %.0f u..."
+constexpr game::StrImm agbayonet_up_close_it_thrusts_with {72887}; // "agbayonet: up close it thrusts with the bayonet (act seen..."
+constexpr game::StrImm agbayonet_your_hand_takes_it_up {72895}; // "agbayonet: your hand takes it up: the same record, the ba..."
+constexpr game::StrImm agbyloop {72909}; // "agbyloop:"
+constexpr game::StrImm agbyloop_a_s_with_a_bayonet {72905}; // "agbyloop: a %s with a bayonet (%g) thrusting on a loop at..."
+constexpr game::StrImm agbyloop_hold_still_vr_agrunt_freeze {72907}; // "agbyloop: Hold Still (vr_agrunt_freeze) is on: it stands ..."
+constexpr game::StrImm agbyloop_stopped {72903}; // "agbyloop: stopped"
+constexpr game::StrImm agbyloop_thrust_g_s_out_1f {72908}; // "agbyloop: thrust %g %s: out %.1f .. %.1f"
+constexpr game::StrImm agbystrip_done {72901}; // "agbystrip: done"
+constexpr game::StrImm agbystrip_shot_g_at_2f_s {72902}; // "agbystrip: shot %g at %.2f s (act %g, out %.1f)"
+constexpr game::StrImm agbystrip_the_grunt_is_gone {72900}; // "agbystrip: the grunt is gone"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm fail {53507}; // "FAIL"
+constexpr game::StrImm grabmain_nl_graboff_nl_vr_test {72880}; // "-grabmain\n-graboff\nvr_test_handcontact 1 0\n"
+constexpr game::StrImm impulse_52_nl {60104}; // "impulse 52\n"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm pass {53506}; // "PASS"
+constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
+constexpr game::StrImm screenshot_nl {58264}; // "screenshot\n"
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+constexpr game::StrImm vr_agby_dummy {72904}; // "vr_agby_dummy"
+constexpr game::StrImm vr_agrunt_bayonet_chance_easy {51232}; // "vr_agrunt_bayonet_chance_easy"
+constexpr game::StrImm vr_agrunt_bayonet_chance_hard {51233}; // "vr_agrunt_bayonet_chance_hard"
+constexpr game::StrImm vr_agrunt_bayonet_chance_nm {51234}; // "vr_agrunt_bayonet_chance_nm"
+constexpr game::StrImm vr_agrunt_bayonet_chance_normal {51235}; // "vr_agrunt_bayonet_chance_normal"
+constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
+constexpr game::StrImm vr_bayonet {55084}; // "vr_bayonet"
+constexpr game::StrImm vr_mock_hand_main_0_25 {72858}; // "vr_mock_hand main 0.25 0.8 -0.05 70 0 0\n"
+constexpr game::StrImm vr_mock_hand_off_0_35 {72891}; // "vr_mock_hand off -0.35 0.85 0 0 0 0\nvr_mock_hand main 0...."
+constexpr game::StrImm vr_mock_hand_to_main_weaponpalm {60081}; // "vr_mock_hand_to main weaponpalm 0.5\n"
+constexpr game::StrImm vr_test_handcontact_1_0_nl {72896}; // "vr_test_handcontact 1 0\n+graboff\nwait2\nimpulse 52\n"
+constexpr game::StrImm vr_test_handcontact_1_1_nl {60082}; // "vr_test_handcontact 1 1\n+grabmain\n"
+constexpr game::StrImm you {55862}; // "you"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -126,13 +179,13 @@ void VR_AGBY_Chances (Str xVal)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBY_Chances);
 	// cvar_set("vr_agrunt_bayonet_chance_easy", xVal);
-	bi::cvar_set (QSTRS(51232, "vr_agrunt_bayonet_chance_easy"), xVal);
+	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_easy, xVal);
 	// cvar_set("vr_agrunt_bayonet_chance_normal", xVal);
-	bi::cvar_set (QSTRS(51235, "vr_agrunt_bayonet_chance_normal"), xVal);
+	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_normal, xVal);
 	// cvar_set("vr_agrunt_bayonet_chance_hard", xVal);
-	bi::cvar_set (QSTRS(51233, "vr_agrunt_bayonet_chance_hard"), xVal);
+	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_hard, xVal);
 	// cvar_set("vr_agrunt_bayonet_chance_nm", xVal);
-	bi::cvar_set (QSTRS(51234, "vr_agrunt_bayonet_chance_nm"), xVal);
+	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_nm, xVal);
 	// };
 }
 
@@ -142,13 +195,13 @@ void VR_AGBY_ChancesBack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBY_ChancesBack);
 	// cvar_set("vr_agrunt_bayonet_chance_easy", ftos(vr_agby_keep1));
-	bi::cvar_set (QSTRS(51232, "vr_agrunt_bayonet_chance_easy"), Str (QI (bi::ftos (G->vr_agby_keep1).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_easy, Str (QI (bi::ftos (G->vr_agby_keep1).bits ())));
 	// cvar_set("vr_agrunt_bayonet_chance_normal", ftos(vr_agby_keep2));
-	bi::cvar_set (QSTRS(51235, "vr_agrunt_bayonet_chance_normal"), Str (QI (bi::ftos (G->vr_agby_keep2).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_normal, Str (QI (bi::ftos (G->vr_agby_keep2).bits ())));
 	// cvar_set("vr_agrunt_bayonet_chance_hard", ftos(vr_agby_keep3));
-	bi::cvar_set (QSTRS(51233, "vr_agrunt_bayonet_chance_hard"), Str (QI (bi::ftos (G->vr_agby_keep3).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_hard, Str (QI (bi::ftos (G->vr_agby_keep3).bits ())));
 	// cvar_set("vr_agrunt_bayonet_chance_nm", ftos(vr_agby_keep4));
-	bi::cvar_set (QSTRS(51234, "vr_agrunt_bayonet_chance_nm"), Str (QI (bi::ftos (G->vr_agby_keep4).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_bayonet_chance_nm, Str (QI (bi::ftos (G->vr_agby_keep4).bits ())));
 	// };
 }
 
@@ -199,9 +252,9 @@ void VR_AGBY_End ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBY_End);
 	// localcmd("-grabmain\n-graboff\nvr_test_handcontact 1 0\n");
-	bi::localcmd (QSTRS(72880, "-grabmain\n-graboff\nvr_test_handcontact 1 0\n"));
+	bi::localcmd (qstr::grabmain_nl_graboff_nl_vr_test);
 	// cvar_set("vr_agrunt_test", "0");
-	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	// };
 }
 
@@ -244,11 +297,11 @@ void VR_AGBY_Frame ()
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// entity a = VR_AGBY_Spawn(WID_SHOTGUN, 140, "1");
-		a = qc::VR_AGBY_Spawn(4.0f, 140.0f, QSTRS(54853, "1")).ofs ();
+		a = qc::VR_AGBY_Spawn(4.0f, 140.0f, qstr::n1).ofs ();
 		// entity b = VR_AGBY_Spawn(WID_AXE, 140, "1");
-		b = qc::VR_AGBY_Spawn(2.0f, 140.0f, QSTRS(54853, "1")).ofs ();
+		b = qc::VR_AGBY_Spawn(2.0f, 140.0f, qstr::n1).ofs ();
 		// entity c = VR_AGBY_Spawn(WID_SHOTGUN, 140, "0");
-		c = qc::VR_AGBY_Spawn(4.0f, 140.0f, QSTRS(53525, "0")).ofs ();
+		c = qc::VR_AGBY_Spawn(4.0f, 140.0f, qstr::n0).ofs ();
 		// a.vr_ag_prop ? VR_Attach_Of(a.vr_ag_prop.weaponinst) : -1), VR_AGBY_Has(a));
 		if (E(a)->vr_ag_prop)
 		{
@@ -259,7 +312,7 @@ void VR_AGBY_Frame ()
 		{
 			ternary = -1.0f;
 		}
-		bi::sprintf (QSTRS(72881, "agbayonet: chance 1: a shotgun grunt spawns with a bayonet o..."), ternary);
+		bi::sprintf (qstr::agbayonet_chance_1_a_shotgun_grunt, ternary);
 		t0 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_AGBY_Has(Ent (a));
 		qc::VR_AGT_Check(Str (QI(t0)), F(OFS_RETURN));
@@ -269,14 +322,14 @@ void VR_AGBY_Frame ()
 		{
 			t1 = !qc::VR_AGBY_Has(Ent (b));
 		}
-		qc::VR_AGT_Check(QSTRS(72882, "agbayonet: chance 1: an axe grunt has none"), float(t0 && t1));
+		qc::VR_AGT_Check(qstr::agbayonet_chance_1_an_axe_grunt, float(t0 && t1));
 		// VR_AGT_Check("agbayonet: chance 0: a shotgun grunt has none", c.vr_ag_prop && !VR_AGBY_Has(c));
 		t0 = E(c)->vr_ag_prop.bits ();
 		if (QI(t0))
 		{
 			t1 = !qc::VR_AGBY_Has(Ent (c));
 		}
-		qc::VR_AGT_Check(QSTRS(72883, "agbayonet: chance 0: a shotgun grunt has none"), float(t0 && t1));
+		qc::VR_AGT_Check(qstr::agbayonet_chance_0_a_shotgun_grunt, float(t0 && t1));
 		// VR_AGT_Remove(b);
 		qc::VR_AGT_Remove(Ent (b));
 		// VR_AGT_Remove(c);
@@ -287,7 +340,7 @@ void VR_AGBY_Frame ()
 		// vr_agby_rec = a.vr_ag_prop.weaponinst;
 		G->vr_agby_rec = E(E(a)->vr_ag_prop)->weaponinst;
 		// localcmd("vr_mock_hand main 0.25 0.8 -0.05 70 0 0\n"); // (your guard down: the gun at your hip)
-		bi::localcmd (QSTRS(72858, "vr_mock_hand main 0.25 0.8 -0.05 70 0 0\n"));
+		bi::localcmd (qstr::vr_mock_hand_main_0_25);
 		// makevectors([0, p.angles_y, 0]);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 		// setorigin(g, [p.origin_x, p.origin_y, g.origin_z] + v_forward * 60); // (up close: in its shove's reach)
@@ -312,11 +365,11 @@ void VR_AGBY_Frame ()
 	if (G->time >= G->vr_agt_until)
 	{
 		// vr_ag_close_holds, g.vr_ag_strikes));
-		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(72884, "agbayonet: close shoves %g steps %g holds %g, its strikes %g"), G->vr_ag_close_shoves, G->vr_ag_close_steps, G->vr_ag_close_holds, E(g_)->vr_ag_strikes).bits ())));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::agbayonet_close_shoves_g_steps_g, G->vr_ag_close_shoves, G->vr_ag_close_steps, G->vr_ag_close_holds, E(g_)->vr_ag_strikes).bits ())));
 		// vr_agp_stabs - vr_agby_s0, vlen(g.origin - p.origin)), FALSE);
 		t0 = G->vr_agp_stabs - G->vr_agby_s0;
 		F(OFS_RETURN) = qbi::vlen(E(g_)->origin - E(p)->origin);
-		F(OFS_PARM0) = bi::sprintf (QSTRS(72885, "agbayonet: timed out in case %g (act %g, stabs %g, %.0f unit..."), G->vr_agby_case, E(g_)->vr_ag_act, t0, F(OFS_RETURN)).bits ();
+		F(OFS_PARM0) = bi::sprintf (qstr::agbayonet_timed_out_in_case_g, G->vr_agby_case, E(g_)->vr_ag_act, t0, F(OFS_RETURN)).bits ();
 		F(OFS_PARM1) = G->cVR_OffHand;
 		QCPP_CALL(714799, 2, qct::VR_AGT_Check);
 		// VR_AGBY_End();
@@ -338,7 +391,7 @@ void VR_AGBY_Frame ()
 	if (t0 && t1)
 	{
 		// VR_AGT_Check("agbayonet: the grunt is gone", FALSE);
-		qc::VR_AGT_Check(QSTRS(72886, "agbayonet: the grunt is gone"), G->cVR_OffHand);
+		qc::VR_AGT_Check(qstr::agbayonet_the_grunt_is_gone, G->cVR_OffHand);
 		// VR_AGBY_End();
 		qc::VR_AGBY_End();
 		// return;
@@ -363,12 +416,12 @@ void VR_AGBY_Frame ()
 		// float dmg = vr_ag_player_dmg - vr_agby_d0;
 		dmg = G->vr_ag_player_dmg - G->vr_agby_d0;
 		// VR_AGT_Check(sprintf("agbayonet: up close it thrusts with the bayonet (act seen %g)", vr_agby_thrust), vr_agby_thrust);
-		F(OFS_PARM0) = bi::sprintf (QSTRS(72887, "agbayonet: up close it thrusts with the bayonet (act seen %g..."), G->vr_agby_thrust).bits ();
+		F(OFS_PARM0) = bi::sprintf (qstr::agbayonet_up_close_it_thrusts_with, G->vr_agby_thrust).bits ();
 		F(OFS_PARM1) = G->vr_agby_thrust;
 		QCPP_CALL(714833, 2, qct::VR_AGT_Check);
 		// cvar_hget(cvarh_vr_agrunt_melee_dmg_fist)), vr_agp_stab_on == p &&
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_melee_dmg_fist);
-		bi::sprintf (QSTRS(72888, "agbayonet: its stab lands on you, %g damage (the punch's %g)"), G->vr_agp_stab_dmg, F(OFS_RETURN));
+		bi::sprintf (qstr::agbayonet_its_stab_lands_on_you, G->vr_agp_stab_dmg, F(OFS_RETURN));
 		t0 = G->vr_agp_stab_on.ofs () == p;
 		t1 = F(OFS_RETURN);
 		if (QI(t0))
@@ -383,11 +436,11 @@ void VR_AGBY_Frame ()
 		}
 		qc::VR_AGT_Check(Str (QI(t1)), float(t0 && t2));
 		// VR_AGT_Check(sprintf("agbayonet: ... and hurts you (%.0f damage counted)", dmg), dmg > 0);
-		bi::sprintf (QSTRS(72889, "agbayonet: ... and hurts you (%.0f damage counted)"), dmg);
+		bi::sprintf (qstr::agbayonet_and_hurts_you_0f_damage, dmg);
 		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(dmg > 0.0f));
 		// VR_AGT_Check("agbayonet: ... never stuck in you (nothing of its stuck to you)", !VR_AxeStick_IsStuck(g.vr_ag_prop));
 		t0 = !qc::VR_AxeStick_IsStuck(E(g_)->vr_ag_prop);
-		qc::VR_AGT_Check(QSTRS(72890, "agbayonet: ... never stuck in you (nothing of its stuck to y..."), t0);
+		qc::VR_AGT_Check(qstr::agbayonet_never_stuck_in_you_nothing, t0);
 		// entity os1 = self;
 		// self = p;
 		{
@@ -399,7 +452,7 @@ void VR_AGBY_Frame ()
 			// self = os1;
 		}
 		// localcmd("vr_mock_hand off -0.35 0.85 0 0 0 0\nvr_mock_hand main 0.15 1.35 -0.35 0 90 0\nwait5\nimpulse 249\n");
-		bi::localcmd (QSTRS(72891, "vr_mock_hand off -0.35 0.85 0 0 0 0\nvr_mock_hand main 0.15 1..."));
+		bi::localcmd (qstr::vr_mock_hand_off_0_35);
 		// vr_agby_p0 = vr_parry_count;
 		G->vr_agby_p0 = G->vr_parry_count;
 		// VR_AGBY_To(2);
@@ -444,7 +497,7 @@ void VR_AGBY_Frame ()
 		{
 			// VR_AGT_Check("agbayonet: its thrust is a parryable melee blow (VR_Parry_MeleeMonster)", VR_Parry_MeleeMonster(g));
 			F(OFS_RETURN) = qc::VR_Parry_MeleeMonster(Ent (g_));
-			qc::VR_AGT_Check(QSTRS(72892, "agbayonet: its thrust is a parryable melee blow (VR_Parry_Me..."), F(OFS_RETURN));
+			qc::VR_AGT_Check(qstr::agbayonet_its_thrust_is_a_parryable, F(OFS_RETURN));
 			// vr_agby_thrust = 2;
 			G->vr_agby_thrust = 2.0f;
 		}
@@ -456,7 +509,7 @@ void VR_AGBY_Frame ()
 		}
 		// VR_AGT_Print(sprintf("agbayonet: parries of its thrust in the mock: %g (stab on %s)", vr_parry_count - vr_agby_p0,
 		// vr_agp_stab_on.classname));
-		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(72893, "agbayonet: parries of its thrust in the mock: %g (stab on %s..."), G->vr_parry_count - G->vr_agby_p0, E(G->vr_agp_stab_on)->classname.bits ()).bits ())));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::agbayonet_parries_of_its_thrust_in, G->vr_parry_count - G->vr_agby_p0, E(G->vr_agp_stab_on)->classname.bits ()).bits ())));
 		// T_Damage(g, p, p, g.health + 5); // (its death: its gun falls)
 		qc::T_Damage(Ent (g_), Ent (p), Ent (p), E(g_)->health + 5.0f);
 		// VR_AGBY_To(3);
@@ -469,7 +522,7 @@ void VR_AGBY_Frame ()
 	if (QI(t0))
 	{
 		// entity w = find(world, classname, "thrown_weapon");
-		w = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+		w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 		// while(w && w.weaponinst != vr_agby_rec)
 		for (;;)
 		{
@@ -481,7 +534,7 @@ void VR_AGBY_Frame ()
 			t0 = QF(w) && t0;
 			if (!QI(t0)) break;
 			// w = find(w, classname, "thrown_weapon");
-			w = bi::find (Ent (w), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+			w = bi::find (Ent (w), fld::classname, qstr::thrown_weapon).ofs ();
 		}
 		// }
 		// if(!w)
@@ -495,7 +548,7 @@ void VR_AGBY_Frame ()
 		{
 			// VR_AGT_Check(sprintf("agbayonet: the gun it drops as it dies carries the bayonet (kind %g)", VR_Attach_Of(w.weaponinst)),
 			F(OFS_RETURN) = qc::VR_Attach_Of(E(w)->weaponinst);
-			bi::sprintf (QSTRS(72894, "agbayonet: the gun it drops as it dies carries the bayonet (..."), F(OFS_RETURN));
+			bi::sprintf (qstr::agbayonet_the_gun_it_drops_as, F(OFS_RETURN));
 			// VR_Attach_Of(w.weaponinst) == VR_ATT_BAYONET);
 			t0 = F(OFS_RETURN);
 			F(OFS_RETURN) = qc::VR_Attach_Of(E(w)->weaponinst);
@@ -538,13 +591,13 @@ void VR_AGBY_Frame ()
 			if (QI(t0))
 			{
 				// localcmd("vr_mock_hand_to main weaponpalm 0.5\n");
-				bi::localcmd (QSTRS(60081, "vr_mock_hand_to main weaponpalm 0.5\n"));
+				bi::localcmd (qstr::vr_mock_hand_to_main_weaponpalm);
 			}
 			// if(vr_agby_n == 12)
 			if (G->vr_agby_n == 12.0f)
 			{
 				// localcmd("vr_test_handcontact 1 1\n+grabmain\n"); // (attach test 79's pick-up: its grip pressed there)
-				bi::localcmd (QSTRS(60082, "vr_test_handcontact 1 1\n+grabmain\n"));
+				bi::localcmd (qstr::vr_test_handcontact_1_1_nl);
 			}
 			// return;
 			return;
@@ -558,7 +611,7 @@ void VR_AGBY_Frame ()
 		}
 		// VRGetEntWeapon(p, cVR_MainHand)), VRGetEntWeaponInst(p, cVR_MainHand) == vr_agby_rec && vr_agby_rec.wi_attach == VR_ATT_BAYONET);
 		t0 = E(p)->weapon;
-		bi::sprintf (QSTRS(72895, "agbayonet: your hand takes it up: the same record, the bayon..."), t0 + (E(p)->weapon2 * 0.0f));
+		bi::sprintf (qstr::agbayonet_your_hand_takes_it_up, t0 + (E(p)->weapon2 * 0.0f));
 		t2 = F(OFS_RETURN);
 		I(OFS_RETURN) = qc::VRGetEntWeaponInst(Ent (p), G->TRUE_).ofs ();
 		t3 = I(OFS_RETURN) == G->vr_agby_rec.ofs ();
@@ -568,7 +621,7 @@ void VR_AGBY_Frame ()
 		}
 		qc::VR_AGT_Check(Str (QI(t2)), float(t3 && t4));
 		// localcmd("vr_test_handcontact 1 0\n+graboff\nwait2\nimpulse 52\n");
-		bi::localcmd (QSTRS(72896, "vr_test_handcontact 1 0\n+graboff\nwait2\nimpulse 52\n"));
+		bi::localcmd (qstr::vr_test_handcontact_1_0_nl);
 		// VR_AGBY_To(5);
 		qc::VR_AGBY_To(5.0f);
 		// return;
@@ -588,14 +641,14 @@ void VR_AGBY_Frame ()
 		// vr_agby_rec.wi_attach, c5.classname, VRGetEntWeapon(p, cVR_OffHand), VRGetEntWeapon(p, cVR_MainHand)),
 		t4 = E(p)->weapon2;
 		t6 = E(p)->weapon;
-		bi::sprintf (QSTRS(72897, "agbayonet: the Attach key takes the bayonet off into your of..."), E(G->vr_agby_rec)->wi_attach, E(c5)->classname.bits (), (E(p)->weapon * 0.0f) + t4, t6 + (E(p)->weapon2 * 0.0f));
+		bi::sprintf (qstr::agbayonet_the_attach_key_takes_the, E(G->vr_agby_rec)->wi_attach, E(c5)->classname.bits (), (E(p)->weapon * 0.0f) + t4, t6 + (E(p)->weapon2 * 0.0f));
 		// vr_agby_rec.wi_attach == 0 && c5 != world && c5.classname == "vr_bayonet");
 		t8 = F(OFS_RETURN);
 		t9 = c5 != G->world.ofs ();
 		t5 = QI((E(G->vr_agby_rec)->wi_attach == 0.0f) && t9);
 		if (t5)
 		{
-			t9 = QCPP_SEQ(E(c5)->classname, QSTR(55084, "vr_bayonet"));
+			t9 = QCPP_SEQ(E(c5)->classname, qstr::vr_bayonet);
 		}
 		qc::VR_AGT_Check(Str (QI(t8)), float(QF(t5) && t9));
 		// entity os5 = self;
@@ -609,7 +662,7 @@ void VR_AGBY_Frame ()
 			// self = os5;
 		}
 		// localcmd("impulse 52\n");
-		bi::localcmd (QSTRS(60104, "impulse 52\n"));
+		bi::localcmd (qstr::impulse_52_nl);
 		// VR_AGBY_To(6);
 		qc::VR_AGBY_To(6.0f);
 		// return;
@@ -632,7 +685,7 @@ void VR_AGBY_Frame ()
 		// VR_Attach_Of(r6), VR_Carry_Held(p, cVR_OffHand) == world), VRGetEntWeapon(p, cVR_MainHand) == WID_NAILGUN &&
 		t9 = qc::VR_Attach_Of(Ent (r6));
 		I(OFS_RETURN) = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
-		t9 = bi::sprintf (QSTRS(72898, "agbayonet: ... and on a nailgun (weapon %g, kind %g, the off..."), t10, t9, float(I(OFS_RETURN) == G->world.ofs ())).bits ();
+		t9 = bi::sprintf (qstr::agbayonet_and_on_a_nailgun_weapon, t10, t9, float(I(OFS_RETURN) == G->world.ofs ())).bits ();
 		t10 = E(p)->weapon;
 		t13 = t10 + (E(p)->weapon2 * 0.0f);
 		t12 = t13 == 6.0f;
@@ -663,19 +716,19 @@ void VR_AGBY_SpawnOne ()
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear ();
 	// vr_agt_grunt = VR_AGBY_Spawn(WID_SHOTGUN, 160, "1");
-	G->vr_agt_grunt = qc::VR_AGBY_Spawn (4.0f, 160.0f, QSTRS(54853, "1"));
+	G->vr_agt_grunt = qc::VR_AGBY_Spawn (4.0f, 160.0f, qstr::n1);
 	// VR_AGT_Hunt(vr_agt_grunt);
 	qc::VR_AGT_Hunt (G->vr_agt_grunt);
 	// VR_AGBY_Has(vr_agt_grunt)));
 	I(OFS_PARM0) = G->vr_agt_grunt.ofs ();
 	QCPP_CALL(715153, 1, qct::VR_AGBY_Has);
 	F(OFS_PARM1) = E(G->vr_agt_grunt)->classname.bits ();
-	I(OFS_PARM0) = QSTR(72899, "agbayonet: a %s with a bayonet (%g) 160 units ahead, hunting...");
+	I(OFS_PARM0) = qstr::agbayonet_a_s_with_a_bayonet.id ();
 	F(OFS_PARM2) = F(OFS_RETURN);
 	QCPP_BUILTIN(715157, 3, 65); // sprintf
 	qc::VR_AGT_Print (Str (QI (F(OFS_RETURN))));
 	// cvar_set("vr_agrunt_test", "0");
-	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	// };
 }
 
@@ -699,7 +752,7 @@ void VR_AGBY_StripFrame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = g = VR_AGBY_Spawn(WID_SHOTGUN, 110, "1");
-		I(OFS_RETURN) = qc::VR_AGBY_Spawn(4.0f, 110.0f, QSTRS(54853, "1")).ofs ();
+		I(OFS_RETURN) = qc::VR_AGBY_Spawn(4.0f, 110.0f, qstr::n1).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// if(!vr_agby_tgt)
@@ -732,11 +785,11 @@ void VR_AGBY_StripFrame ()
 	if (t0 || t1)
 	{
 		// VR_AGT_Print("agbystrip: the grunt is gone");
-		qc::VR_AGT_Print(QSTRS(72900, "agbystrip: the grunt is gone"));
+		qc::VR_AGT_Print(qstr::agbystrip_the_grunt_is_gone);
 		// VR_AGT_Print("agbystrip: done");
-		qc::VR_AGT_Print(QSTRS(72901, "agbystrip: done"));
+		qc::VR_AGT_Print(qstr::agbystrip_done);
 		// cvar_set("vr_agrunt_test", "0");
-		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 		// return;
 		return;
 	}
@@ -788,9 +841,9 @@ void VR_AGBY_StripFrame ()
 	if (G->vr_agby_shot < G->FL_CLIENT_ && s >= qc::VR_AGBY_ShotAt(G->vr_agby_shot))
 	{
 		// VR_AGT_Print(sprintf("agbystrip: shot %g at %.2f s (act %g, out %.1f)", vr_agby_shot, s, g.vr_ag_act, vr_agp_thrust_out));
-		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(72902, "agbystrip: shot %g at %.2f s (act %g, out %.1f)"), G->vr_agby_shot, s, E(g_)->vr_ag_act, G->vr_agp_thrust_out).bits ())));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::agbystrip_shot_g_at_2f_s, G->vr_agby_shot, s, E(g_)->vr_ag_act, G->vr_agp_thrust_out).bits ())));
 		// localcmd("screenshot\n");
-		bi::localcmd (QSTRS(58264, "screenshot\n"));
+		bi::localcmd (qstr::screenshot_nl);
 		// vr_agby_shot = vr_agby_shot + 1;
 		G->vr_agby_shot = G->vr_agby_shot + 1.0f;
 	}
@@ -802,9 +855,9 @@ void VR_AGBY_StripFrame ()
 		// g.nextthink = -1;
 		Ent (g_).set (&qfields::nextthink, -1.0f);
 		// VR_AGT_Print("agbystrip: done");
-		qc::VR_AGT_Print(QSTRS(72901, "agbystrip: done"));
+		qc::VR_AGT_Print(qstr::agbystrip_done);
 		// cvar_set("vr_agrunt_test", "0");
-		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	}
 	// };
 }
@@ -831,9 +884,9 @@ void VR_AGBY_LoopStop ()
 		G->vr_agby_tgt = G->world;
 	}
 	// VR_AGT_Print("agbyloop: stopped");
-	qc::VR_AGT_Print(QSTRS(72903, "agbyloop: stopped"));
+	qc::VR_AGT_Print(qstr::agbyloop_stopped);
 	// cvar_set("vr_agrunt_test", "0");
-	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	// };
 }
 
@@ -870,7 +923,7 @@ void VR_AGBY_LoopFrame (float atYou)
 			qc::VR_AGT_Remove(G->vr_agby_lg);
 		}
 		// vr_agt_grunt = g = VR_AGBY_Spawn(WID_SHOTGUN, 110, "1");
-		I(OFS_RETURN) = qc::VR_AGBY_Spawn(4.0f, 110.0f, QSTRS(54853, "1")).ofs ();
+		I(OFS_RETURN) = qc::VR_AGBY_Spawn(4.0f, 110.0f, qstr::n1).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// vr_agby_lg = g;
@@ -885,18 +938,18 @@ void VR_AGBY_LoopFrame (float atYou)
 			// vr_agby_tgt = spawn();
 			G->vr_agby_tgt = Ent (bi::spawn ().ofs ());
 			// vr_agby_tgt.classname = "vr_agby_dummy";
-			G->vr_agby_tgt.set (&qfields::classname, QSTRS(72904, "vr_agby_dummy"));
+			G->vr_agby_tgt.set (&qfields::classname, qstr::vr_agby_dummy);
 		}
 		// makevectors('0 1 0' * p.angles_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 		// setmodel(vr_agby_tgt, atYou ? "" : "progs/player.mdl");
 		if (atYou != 0.0f)
 		{
-			ternary = QSTR(53425, "");
+			ternary = qstr::empty.id ();
 		}
 		else
 		{
-			ternary = QSTR(55482, "progs/player.mdl");
+			ternary = qstr::progs_player_mdl.id ();
 		}
 		bi::setmodel (G->vr_agby_tgt, Str (ternary));
 		// setorigin(vr_agby_tgt, g.origin + v_right * 60);
@@ -916,19 +969,19 @@ void VR_AGBY_LoopFrame (float atYou)
 		t1 = qc::VR_AGBY_Has(Ent (g_));
 		if (atYou != 0.0f)
 		{
-			ternary_77503 = QSTR(55862, "you");
+			ternary_77503 = qstr::you.id ();
 		}
 		else
 		{
-			ternary_77503 = QSTR(72906, "a dummy, side on");
+			ternary_77503 = qstr::a_dummy_side_on.id ();
 		}
-		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(72905, "agbyloop: a %s with a bayonet (%g) thrusting on a loop at %s..."), E(g_)->classname.bits (), t1, ternary_77503).bits ())));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::agbyloop_a_s_with_a_bayonet, E(g_)->classname.bits (), t1, ternary_77503).bits ())));
 		// if(cvar_hget(cvarh_vr_agrunt_freeze))
 		t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_freeze) != 0.0f;
 		if (QI(t0))
 		{
 			// VR_AGT_Print("agbyloop: Hold Still (vr_agrunt_freeze) is on: it stands frozen until it is off");
-			qc::VR_AGT_Print(QSTRS(72907, "agbyloop: Hold Still (vr_agrunt_freeze) is on: it stands fro..."));
+			qc::VR_AGT_Print(qstr::agbyloop_hold_still_vr_agrunt_freeze);
 		}
 		// return;
 		return;
@@ -982,14 +1035,14 @@ void VR_AGBY_LoopFrame (float atYou)
 		// VR_AGT_Print(sprintf("agbyloop: thrust %g %s: out %.1f .. %.1f", vr_agby_loops, ok ? "PASS" : "FAIL", vr_agby_min,
 		if (ok != 0.0f)
 		{
-			ternary_77507 = QSTR(53506, "PASS");
+			ternary_77507 = qstr::pass.id ();
 		}
 		else
 		{
-			ternary_77507 = QSTR(53507, "FAIL");
+			ternary_77507 = qstr::fail.id ();
 			// vr_agby_max));
 		}
-		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(72908, "agbyloop: thrust %g %s: out %.1f .. %.1f"), G->vr_agby_loops, ternary_77507, G->vr_agby_min, G->vr_agby_max).bits ())));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::agbyloop_thrust_g_s_out_1f, G->vr_agby_loops, ternary_77507, G->vr_agby_min, G->vr_agby_max).bits ())));
 		// vr_agby_min = 999;
 		G->vr_agby_min = 999.0f;
 		// float most = cvar_hget(cvarh_scratch2);
@@ -998,7 +1051,7 @@ void VR_AGBY_LoopFrame (float atYou)
 		if ((most > 0.0f) && (G->vr_agby_loops >= most))
 		{
 			// VR_Test_VerdictPart("agbyloop:");
-			qc::VR_Test_VerdictPart(QSTRS(72909, "agbyloop:"));
+			qc::VR_Test_VerdictPart(qstr::agbyloop);
 			// VR_AGBY_LoopStop();
 			qc::VR_AGBY_LoopStop();
 			// return;

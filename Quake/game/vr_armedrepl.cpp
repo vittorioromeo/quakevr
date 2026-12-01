@@ -81,6 +81,30 @@ constexpr int VR_AGR_NativeShot = 20487;
 constexpr int VR_AGR_AxeNear = 20488;
 constexpr int VR_AGR_GunAxe = 20489;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm and_ {62787}; // " and "
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm fists {55237}; // "fists"
+constexpr game::StrImm gun_and_axe_its_gun_spent {72189}; // "gun and axe: its gun spent: thrown away, the axe"
+constexpr game::StrImm gun_and_axe_the_axe_0f {72190}; // "gun and axe: the axe (%.0f away)"
+constexpr game::StrImm gun_and_axe_the_gun_0f {72192}; // "gun and axe: the gun (%.0f away)"
+constexpr game::StrImm its_axe_put_away_for_its {72191}; // "its axe put away for its gun"
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
+constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_backpack_mdl {54033}; // "progs/backpack.mdl"
+constexpr game::StrImm replacement_rolled_s_s_s {72187}; // "replacement rolled: %s%s%s"
+constexpr game::StrImm spawned_with_a_bayonet_on_its {72185}; // "spawned with a bayonet on its %s (chance %.2f at skill %g)"
+constexpr game::StrImm vr_pack_rip_wav {72188}; // "vr/pack_rip.wav"
+constexpr game::StrImm weapons_ax1_wav {54512}; // "weapons/ax1.wav"
+constexpr game::StrImm weapons_lock4_wav {53947}; // "weapons/lock4.wav"
+constexpr game::StrImm weapons_pkup_wav {53931}; // "weapons/pkup.wav"
+constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -302,7 +326,7 @@ void VR_AGR_MaybeBayonet (Ent g_)
 	// vr_agr_bayonets = vr_agr_bayonets + 1;
 	G->vr_agr_bayonets = G->vr_agr_bayonets + 1.0f;
 	// VR_AG_Log(sprintf("spawned with a bayonet on its %s (chance %.2f at skill %g)", p.netname, chance, skill));
-	qc::VR_AG_Log(Str (QI(bi::sprintf (QSTRS(72185, "spawned with a bayonet on its %s (chance %.2f at skill %g)"), E(p)->netname.bits (), chance, G->skill).bits ())));
+	qc::VR_AG_Log(Str (QI(bi::sprintf (qstr::spawned_with_a_bayonet_on_its, E(p)->netname.bits (), chance, G->skill).bits ())));
 	// };
 }
 
@@ -440,7 +464,7 @@ float VR_AGR_Owned (float wid)
 	int p;
 	bool t0;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p)
 	for (;;)
 	{
@@ -454,7 +478,7 @@ float VR_AGR_Owned (float wid)
 			return G->TRUE_;
 		}
 		// p = VR_NextPlayer(p);
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// return FALSE;
@@ -1361,11 +1385,11 @@ float VR_AGR_Replace (float kind)
 	t0 = E(G->self)->classname.bits ();
 	if (kind == G->TRUE_)
 	{
-		ternary = QSTR(53646, "monster_enforcer");
+		ternary = qstr::monster_enforcer.id ();
 	}
 	else
 	{
-		ternary = QSTR(53651, "monster_army");
+		ternary = qstr::monster_army.id ();
 	}
 	t1 = E(G->self)->vr_mg3_infected;
 	t0 = QCPP_SNE(QI(t0), ternary) || t1;
@@ -1404,7 +1428,7 @@ float VR_AGR_Replace (float kind)
 	if (QI(t0))
 	{
 		// if(VR_Player())
-		t0 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits ();
+		t0 = bi::find (G->world, fld::classname, qstr::player).bits ();
 		if (QI(t0))
 		{
 			// VR_AGR_Pick(kind, self.vr_agr_seed); // (a spawner's, a player in: rolled now)
@@ -1449,13 +1473,13 @@ float VR_AKN_Replace ()
 	float kind, ternary, ternary_77501, ternary_77502, t1;
 	int t0;
 	// float kind = self.classname == "monster_knight" ? VR_AM_KNIGHT : self.classname == "monster_hell_knight" ? VR_AM_DKNIGHT : -1;
-	if (QCPP_SEQ(E(G->self)->classname, QSTR(53524, "monster_knight")))
+	if (QCPP_SEQ(E(G->self)->classname, qstr::monster_knight))
 	{
 		ternary = G->VR_ATT_DAGGER_;
 	}
 	else
 	{
-		if (QCPP_SEQ(E(G->self)->classname, QSTR(53638, "monster_hell_knight")))
+		if (QCPP_SEQ(E(G->self)->classname, qstr::monster_hell_knight))
 		{
 			ternary_77501 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		}
@@ -1523,7 +1547,7 @@ float VR_AKN_Replace ()
 			QSETV(OFS_RETURN, qc::VR_AGR_SeedOf(G->self, kind));
 			QSETV3(G->self, fld::vr_agr_seed, 687443, QV(OFS_RETURN));
 			// if(VR_Player())
-			t0 = QI(bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits ());
+			t0 = QI(bi::find (G->world, fld::classname, qstr::player).bits ());
 			if (t0)
 			{
 				// VR_AKN_Pick(kind, self.vr_agr_seed);
@@ -1663,16 +1687,16 @@ void VR_AGR_Resolve (Ent g_)
 	}
 	else
 	{
-		ternary_77506 = QSTR(55237, "fists");
+		ternary_77506 = qstr::fists.id ();
 		// self.vr_ag_prop2 ? " and " : "", self.vr_ag_prop2 ? self.vr_ag_prop2.netname : ""));
 	}
 	if (E(G->self)->vr_ag_prop2)
 	{
-		ternary_77507 = QSTR(62787, " and ");
+		ternary_77507 = qstr::and_.id ();
 	}
 	else
 	{
-		ternary_77507 = QSTR(53425, "");
+		ternary_77507 = qstr::empty.id ();
 	}
 	if (E(G->self)->vr_ag_prop2)
 	{
@@ -1680,9 +1704,9 @@ void VR_AGR_Resolve (Ent g_)
 	}
 	else
 	{
-		ternary_77508 = QSTR(53425, "");
+		ternary_77508 = qstr::empty.id ();
 	}
-	qc::VR_AG_Log(Str (QI(bi::sprintf (QSTRS(72187, "replacement rolled: %s%s%s"), ternary_77506, ternary_77507, ternary_77508).bits ())));
+	qc::VR_AG_Log(Str (QI(bi::sprintf (qstr::replacement_rolled_s_s_s, ternary_77506, ternary_77507, ternary_77508).bits ())));
 	// self = oldself;
 	// };
 }
@@ -1699,7 +1723,7 @@ void VR_AGR_Frame ()
 	t0 = G->vr_agr_npending <= 0.0f;
 	if (!QI(t0))
 	{
-		t1 = QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
+		t1 = QCPP_ENOT(bi::find (G->world, fld::classname, qstr::player).ofs ());
 	}
 	if (t0 || t1)
 	{
@@ -1773,9 +1797,9 @@ void VR_AGR_PrecacheArmour ()
 		return;
 	}
 	// precache_model("progs/backpack.mdl"); // (a replacement's worn pack comes as its loadout is rolled: VR_WP_Refit)
-	bi::precache_model (QSTRS(54033, "progs/backpack.mdl"));
+	bi::precache_model (qstr::progs_backpack_mdl);
 	// precache_sound(VR_WP_RIP_SOUND_FILE);
-	bi::precache_sound (QSTRS(72188, "vr/pack_rip.wav"));
+	bi::precache_sound (qstr::vr_pack_rip_wav);
 	// for(k = 0; k < VR_AM_COUNT; k++)
 	k = 0.0f;
 	for (;;)
@@ -1851,9 +1875,9 @@ void VR_AGR_Precache ()
 			t = t + 1.0f;
 		}
 		// precache_sound("weapons/lock4.wav");
-		bi::precache_sound (QSTRS(53947, "weapons/lock4.wav"));
+		bi::precache_sound (qstr::weapons_lock4_wav);
 		// precache_sound("weapons/pkup.wav");
-		bi::precache_sound (QSTRS(53931, "weapons/pkup.wav"));
+		bi::precache_sound (qstr::weapons_pkup_wav);
 		// VR_AG_PlayPrecache();
 		qc::VR_AG_PlayPrecache();
 	}
@@ -1880,13 +1904,13 @@ void VR_AGR_Precache ()
 		k = k + 1.0f;
 	}
 	// precache_sound("weapons/lock4.wav");
-	bi::precache_sound (QSTRS(53947, "weapons/lock4.wav"));
+	bi::precache_sound (qstr::weapons_lock4_wav);
 	// precache_sound("weapons/pkup.wav");
-	bi::precache_sound (QSTRS(53931, "weapons/pkup.wav"));
+	bi::precache_sound (qstr::weapons_pkup_wav);
 	// precache_sound("weapons/ax1.wav");
-	bi::precache_sound (QSTRS(54512, "weapons/ax1.wav"));
+	bi::precache_sound (qstr::weapons_ax1_wav);
 	// precache_sound("weapons/tink1.wav");
-	bi::precache_sound (QSTRS(54603, "weapons/tink1.wav"));
+	bi::precache_sound (qstr::weapons_tink1_wav);
 	// VR_AG_PlayPrecache();
 	qc::VR_AG_PlayPrecache();
 	// if(!VR_AGR_Varied())
@@ -2431,7 +2455,7 @@ void VR_AGR_GunAxe (float d)
 		// self.vr_agr_switches = self.vr_agr_switches + 1;
 		self.set (&qfields::vr_agr_switches, self->vr_agr_switches + 1.0f);
 		// VR_AG_Log("gun and axe: its gun spent: thrown away, the axe");
-		qc::VR_AG_Log(QSTRS(72189, "gun and axe: its gun spent: thrown away, the axe"));
+		qc::VR_AG_Log(qstr::gun_and_axe_its_gun_spent);
 		// return;
 		return;
 	}
@@ -2443,7 +2467,7 @@ void VR_AGR_GunAxe (float d)
 		// self.vr_agr_switches = self.vr_agr_switches + 1;
 		self.set (&qfields::vr_agr_switches, self->vr_agr_switches + 1.0f);
 		// VR_AG_Log(sprintf("gun and axe: the axe (%.0f away)", d));
-		qc::VR_AG_Log(Str (QI(bi::sprintf (QSTRS(72190, "gun and axe: the axe (%.0f away)"), d).bits ())));
+		qc::VR_AG_Log(Str (QI(bi::sprintf (qstr::gun_and_axe_the_axe_0f, d).bits ())));
 		// };
 		return;
 	}
@@ -2451,13 +2475,13 @@ void VR_AGR_GunAxe (float d)
 	if ((onAxe && (d > G->MIN_CHARMER_DISTANCE_)) && rounds)
 	{
 		// VR_DRP_DropHeld(self, "its axe put away for its gun");
-		qc::VR_DRP_DropHeld(G->self, QSTRS(72191, "its axe put away for its gun"));
+		qc::VR_DRP_DropHeld(G->self, qstr::its_axe_put_away_for_its);
 		// VR_AG_Swap(self);
 		qc::VR_AG_Swap(G->self);
 		// self.vr_agr_switches = self.vr_agr_switches + 1;
 		self.set (&qfields::vr_agr_switches, self->vr_agr_switches + 1.0f);
 		// VR_AG_Log(sprintf("gun and axe: the gun (%.0f away)", d));
-		qc::VR_AG_Log(Str (QI(bi::sprintf (QSTRS(72192, "gun and axe: the gun (%.0f away)"), d).bits ())));
+		qc::VR_AG_Log(Str (QI(bi::sprintf (qstr::gun_and_axe_the_gun_0f, d).bits ())));
 	}
 	// };
 }

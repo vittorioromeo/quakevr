@@ -29,6 +29,16 @@ constexpr int HIP_train_next = 7099;
 constexpr int HIP_func_train_find = 7100;
 constexpr int func_train2 = 7101;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm func_train_without_a_target {56766}; // "func_train without a target"
+constexpr game::StrImm hip_train_next_no_next_target {62288}; // "HIP_train_next: no next target"
+constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
+constexpr game::StrImm plats_train1_wav {56768}; // "plats/train1.wav"
+constexpr game::StrImm plats_train2_wav {56767}; // "plats/train2.wav"
+constexpr game::StrImm train2 {62289}; // "train2"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -110,7 +120,7 @@ void HIP_train_next ()
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("HIP_train_next: no next target");
-		bi::objerror (QSTRS(62288, "HIP_train_next: no next target"));
+		bi::objerror (qstr::hip_train_next_no_next_target);
 	}
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
@@ -238,7 +248,7 @@ void func_train2 (Ent self)
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("func_train without a target");
-		bi::objerror (QSTRS(56766, "func_train without a target"));
+		bi::objerror (qstr::func_train_without_a_target);
 	}
 	// if(!self.dmg)
 	if (!QI(self->dmg))
@@ -253,13 +263,13 @@ void func_train2 (Ent self)
 		if (self->sounds == 0.0f)
 		{
 			// self.noise = ("misc/null.wav");
-			self.set (&qfields::noise, QSTRS(54326, "misc/null.wav"));
+			self.set (&qfields::noise, qstr::misc_null_wav);
 		}
 		// if(self.sounds == 1)
 		if (self->sounds == 1.0f)
 		{
 			// self.noise = ("plats/train2.wav");
-			self.set (&qfields::noise, QSTRS(56767, "plats/train2.wav"));
+			self.set (&qfields::noise, qstr::plats_train2_wav);
 		}
 		// if(!self.noise1)
 	}
@@ -269,13 +279,13 @@ void func_train2 (Ent self)
 		if (self->sounds == 0.0f)
 		{
 			// self.noise1 = ("misc/null.wav");
-			self.set (&qfields::noise1, QSTRS(54326, "misc/null.wav"));
+			self.set (&qfields::noise1, qstr::misc_null_wav);
 		}
 		// if(self.sounds == 1)
 		if (self->sounds == 1.0f)
 		{
 			// self.noise1 = ("plats/train1.wav");
-			self.set (&qfields::noise1, QSTRS(56768, "plats/train1.wav"));
+			self.set (&qfields::noise1, qstr::plats_train1_wav);
 		}
 		// precache_sound(self.noise);
 	}
@@ -293,7 +303,7 @@ void func_train2 (Ent self)
 	// self.use = HIP_train_use;
 	self.set (&qfields::use, G->HIP_train_use);
 	// self.classname = "train2";
-	self.set (&qfields::classname, QSTRS(62289, "train2"));
+	self.set (&qfields::classname, qstr::train2);
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// setsize(self, self.mins , self.maxs);

@@ -35,6 +35,15 @@ constexpr int MG_func_hurt_tick = 1781;
 constexpr int func_hurt = 1782;
 constexpr int ambient_generic = 1783;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ambient_generic_with_no_noise_removing {55487}; // "ambient_generic with no noise. Removing.\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm func_explode {53698}; // "func_explode"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -118,13 +127,13 @@ void func_explode (Ent self)
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// precache_sound ("weapons/r_exp3.wav");
-	bi::precache_sound (QSTRS(55486, "weapons/r_exp3.wav"));
+	bi::precache_sound (qstr::weapons_r_exp3_wav);
 	// self.health = 20;
 	self.set (&qfields::health, 20.0f);
 	// self.th_die = MG_func_explode_die;
 	self.set (&qfields::th_die, G->MG_func_explode_die);
 	// self.classname = "func_explode";
-	self.set (&qfields::classname, QSTRS(53698, "func_explode"));
+	self.set (&qfields::classname, qstr::func_explode);
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// };
@@ -200,7 +209,7 @@ void MG_func_hurt_tick (float)
 	// entity oother = other;
 	oother = G->other.ofs ();
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p) {
 	for (;;)
 	{
@@ -250,7 +259,7 @@ void MG_func_hurt_tick (float)
 			}
 			// p = VR_NextPlayer(p);
 		}
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// other = oother;
@@ -316,10 +325,10 @@ void ambient_generic (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_generic);
 	// if(self.noise == "")
-	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
+	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		// dprint("ambient_generic with no noise. Removing.\n");
-		bi::dprint (QSTRS(55487, "ambient_generic with no noise. Removing.\n"));
+		bi::dprint (qstr::ambient_generic_with_no_noise_removing);
 		// remove(self);
 		bi::remove (self);
 		// return;

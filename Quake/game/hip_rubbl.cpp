@@ -38,6 +38,21 @@ constexpr int func_rubble1 = 7088;
 constexpr int func_rubble2 = 7089;
 constexpr int func_rubble3 = 7090;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm progs_rubble1_mdl {62092}; // "progs/rubble1.mdl"
+constexpr game::StrImm progs_rubble2_mdl {62093}; // "progs/rubble2.mdl"
+constexpr game::StrImm progs_rubble3_mdl {62094}; // "progs/rubble3.mdl"
+constexpr game::StrImm progs_vr_rock1_mdl {53712}; // "progs/vr_rock1.mdl"
+constexpr game::StrImm progs_vr_rock2_mdl {53713}; // "progs/vr_rock2.mdl"
+constexpr game::StrImm progs_vr_rock3_mdl {53714}; // "progs/vr_rock3.mdl"
+constexpr game::StrImm rubble {62283}; // "rubble"
+constexpr game::StrImm rubble1 {62284}; // "rubble1"
+constexpr game::StrImm rubble2 {62285}; // "rubble2"
+constexpr game::StrImm rubble3 {62286}; // "rubble3"
+constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -72,7 +87,7 @@ void hipRubbleTouch ()
 		// T_Damage(other, self, self.owner, self.dmg);
 		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg);
 		// sound(self, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTRS(55623, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, qstr::zombie_z_hit_wav, 1.0f, G->TRUE_);
 		// self.lip = TRUE;
 		game::self ().set (&qfields::lip, G->TRUE_);
 	}
@@ -160,19 +175,19 @@ s376856:
 	if (which == 1.0f)
 	{
 		// hipThrowRubble(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
-		qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(QSTRS(62092, "progs/rubble1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
+		qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
 		// else if(which == 2)
 	}
 	else if (which == 2.0f)
 	{
 		// hipThrowRubble(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
-		qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(QSTRS(62094, "progs/rubble3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl")).bits ())));
+		qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
 		// else
 		// hipThrowRubble(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
 	}
 	else
 	{
-		qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(QSTRS(62093, "progs/rubble2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl")).bits ())));
+		qc::hipThrowRubble(self, Str (QI(qc::VR_ModelOr(qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
 		// index += 1;
 	}
 	index = index + 1.0f;
@@ -192,15 +207,15 @@ void func_rubble (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rubble);
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62092, "progs/rubble1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
-	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62093, "progs/rubble2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl")).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
 	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
-	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62094, "progs/rubble3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl")).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
 	// precache_sound("zombie/z_hit.wav");
-	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (qstr::zombie_z_hit_wav);
 	// self.classname = "rubble";
-	self.set (&qfields::classname, QSTRS(62283, "rubble"));
+	self.set (&qfields::classname, qstr::rubble);
 	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
 	// self.use = hip_rubble_use;
@@ -224,11 +239,11 @@ void func_rubble1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rubble1);
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62092, "progs/rubble1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
 	// precache_sound("zombie/z_hit.wav");
-	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (qstr::zombie_z_hit_wav);
 	// self.classname = "rubble1";
-	self.set (&qfields::classname, QSTRS(62284, "rubble1"));
+	self.set (&qfields::classname, qstr::rubble1);
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
 	// self.use = hip_rubble_use;
@@ -252,11 +267,11 @@ void func_rubble2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rubble2);
 	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
-	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62094, "progs/rubble3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl")).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
 	// precache_sound("zombie/z_hit.wav");
-	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (qstr::zombie_z_hit_wav);
 	// self.classname = "rubble2";
-	self.set (&qfields::classname, QSTRS(62285, "rubble2"));
+	self.set (&qfields::classname, qstr::rubble2);
 	// self.cnt = 2;
 	self.set (&qfields::cnt, 2.0f);
 	// self.use = hip_rubble_use;
@@ -280,11 +295,11 @@ void func_rubble3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rubble3);
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
-	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62093, "progs/rubble2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl")).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
 	// precache_sound("zombie/z_hit.wav");
-	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (qstr::zombie_z_hit_wav);
 	// self.classname = "rubble3";
-	self.set (&qfields::classname, QSTRS(62286, "rubble3"));
+	self.set (&qfields::classname, qstr::rubble3);
 	// self.cnt = 3;
 	self.set (&qfields::cnt, 3.0f);
 	// self.use = hip_rubble_use;

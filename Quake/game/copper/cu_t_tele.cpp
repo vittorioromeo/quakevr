@@ -57,6 +57,32 @@ constexpr int cu_trigger_teleport_setup = 22471;
 constexpr int cu_trigger_teleport = 22472;
 constexpr int cu_trigger_teleport_box = 22473;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm act_on_targets_with_no_target {75950}; // "act_on_targets with no target set"
+constexpr game::StrImm ambience_hum1_wav {56864}; // "ambience/hum1.wav"
+constexpr game::StrImm head {57789}; // "head"
+constexpr game::StrImm info_notnull {75682}; // "info_notnull"
+constexpr game::StrImm info_teleport_destination {59625}; // "info_teleport_destination"
+constexpr game::StrImm info_teleport_target {75946}; // "info_teleport_target"
+constexpr game::StrImm misc_r_tele1_wav {56854}; // "misc/r_tele1.wav"
+constexpr game::StrImm misc_r_tele2_wav {56855}; // "misc/r_tele2.wav"
+constexpr game::StrImm misc_r_tele3_wav {56856}; // "misc/r_tele3.wav"
+constexpr game::StrImm misc_r_tele4_wav {53948}; // "misc/r_tele4.wav"
+constexpr game::StrImm misc_r_tele5_wav {56857}; // "misc/r_tele5.wav"
+constexpr game::StrImm misc_teleporttrain {62003}; // "misc_teleporttrain"
+constexpr game::StrImm no_target {56863}; // "no target"
+constexpr game::StrImm no_targetname {56862}; // "no targetname"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_eyes_mdl {56552}; // "progs/eyes.mdl"
+constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
+constexpr game::StrImm teledeath {56628}; // "teledeath"
+constexpr game::StrImm teledeath2 {56630}; // "teledeath2"
+constexpr game::StrImm teleport_target_is_locked_not {75949}; // "  teleport_target is locked: not teleporting\n"
+constexpr game::StrImm teleporter_couldn_t_find_target {75948}; // "teleporter couldn't find target"
+constexpr game::StrImm telepush {75947}; // "telepush"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -79,31 +105,31 @@ void cu_teleport_flash (Ent self)
 	if (cu_v < 1.0f)
 	{
 		// cu_snd = "misc/r_tele1.wav";
-		cu_snd = QSTR(56854, "misc/r_tele1.wav");
+		cu_snd = qstr::misc_r_tele1_wav.id ();
 		// else if (cu_v < 2)
 	}
 	else if (cu_v < 2.0f)
 	{
 		// cu_snd = "misc/r_tele2.wav";
-		cu_snd = QSTR(56855, "misc/r_tele2.wav");
+		cu_snd = qstr::misc_r_tele2_wav.id ();
 		// else if (cu_v < 3)
 	}
 	else if (cu_v < 3.0f)
 	{
 		// cu_snd = "misc/r_tele3.wav";
-		cu_snd = QSTR(56856, "misc/r_tele3.wav");
+		cu_snd = qstr::misc_r_tele3_wav.id ();
 		// else if (cu_v < 4)
 	}
 	else if (cu_v < 4.0f)
 	{
 		// cu_snd = "misc/r_tele4.wav";
-		cu_snd = QSTR(53948, "misc/r_tele4.wav");
+		cu_snd = qstr::misc_r_tele4_wav.id ();
 		// else
 		// cu_snd = "misc/r_tele5.wav";
 	}
 	else
 	{
-		cu_snd = QSTR(56857, "misc/r_tele5.wav");
+		cu_snd = qstr::misc_r_tele5_wav.id ();
 		// sound (self, cu_CHAN_VOICE, cu_snd, 1, cu_ATTN_NORM);
 	}
 	qc::sound(self, G->VR_ATT_DAGGER_, Str (cu_snd), 1.0f, G->TRUE_);
@@ -224,14 +250,14 @@ void cu_teleport_exit_limbo (Ent self, Ent cu_client)
 		// cu_client.modelindex = cu_modelindex_eyes;
 		cu_client.set (&qfields::modelindex, G->cu_modelindex_eyes);
 		// cu_client.model = "progs/eyes.mdl";
-		cu_client.set (&qfields::model, QSTRS(56552, "progs/eyes.mdl"));
+		cu_client.set (&qfields::model, qstr::progs_eyes_mdl);
 		// }
 		return;
 	}
 	// cu_client.modelindex = cu_modelindex_player;
 	cu_client.set (&qfields::modelindex, G->cu_modelindex_player);
 	// cu_client.model = "progs/player.mdl";
-	cu_client.set (&qfields::model, QSTRS(55482, "progs/player.mdl"));
+	cu_client.set (&qfields::model, qstr::progs_player_mdl);
 	// }
 }
 
@@ -289,7 +315,7 @@ float cu_teleport_check_for_client (Ent self, Ent cu_spot)
 		frame.loop ();
 		if (!(cu_cl < G->cu_clients)) break;
 		// cu_pl = find(cu_pl, classname, "player");
-		cu_pl = bi::find (Ent (cu_pl), fld::classname, QSTRS(53483, "player")).ofs ();
+		cu_pl = bi::find (Ent (cu_pl), fld::classname, qstr::player).ofs ();
 		// if (!cu_pl) break;
 		if (!cu_pl)
 		{
@@ -299,7 +325,7 @@ float cu_teleport_check_for_client (Ent self, Ent cu_spot)
 		t0 = E(cu_pl)->health <= 0.0f;
 		if (!QI(t0))
 		{
-			t1 = QI(QCPP_SEQ(E(cu_pl)->cu_type, QSTR(57789, "head")));
+			t1 = QI(QCPP_SEQ(E(cu_pl)->cu_type, qstr::head));
 		}
 		if (t0 || QF(t1))
 		{
@@ -325,12 +351,12 @@ float cu_teleport_check_for_client (Ent self, Ent cu_spot)
 	// cu_pl = find(cu_pl, classname, "teledeath");
 s803602:
 	frame.loop ();
-	cu_pl = bi::find (Ent (cu_pl), fld::classname, QSTRS(56628, "teledeath")).ofs ();
+	cu_pl = bi::find (Ent (cu_pl), fld::classname, qstr::teledeath).ofs ();
 	// if (cu_pl)
 	if (cu_pl)
 	{
 		// if (cu_pl.owner.classname == "player")
-		if (QCPP_SEQ(E(E(cu_pl)->owner)->classname, QSTR(53483, "player")))
+		if (QCPP_SEQ(E(E(cu_pl)->owner)->classname, qstr::player))
 		{
 			// if (cu_BoundsTouching(cu_spot.absmin, cu_spot.absmax, cu_pl.absmin, cu_pl.absmax, 2))
 			t0 = qc::cu_BoundsTouching(E(cu_spot)->absmin, E(cu_spot)->absmax, E(cu_pl)->absmin, E(cu_pl)->absmax, 2.0f) != 0.0f;
@@ -362,7 +388,7 @@ void cu_teleport (Ent cu_traveler, Ent cu_dst, float cu_tfog, float cu_nofwd)
 	t1 = G->coop != 0.0f;
 	if (QI(t1))
 	{
-		t1 = QCPP_SEQ(E(cu_traveler)->classname, QSTR(53483, "player"));
+		t1 = QCPP_SEQ(E(cu_traveler)->classname, qstr::player);
 	}
 	if (G->coop && t1)
 	{
@@ -402,7 +428,7 @@ void cu_teleport (Ent cu_traveler, Ent cu_dst, float cu_tfog, float cu_nofwd)
 		// if (cu_dst.classname == "misc_teleporttrain")
 	}
 s803660:
-	if (QCPP_SEQ(E(cu_dst)->classname, QSTR(62003, "misc_teleporttrain")))
+	if (QCPP_SEQ(E(cu_dst)->classname, qstr::misc_teleporttrain))
 	{
 		// if ((cu_traveler.flags & cu_FL_MONSTER) && cu_traveler.enemy)
 		t1 = (float)((int)E(cu_traveler)->flags & (int)G->FL_MONSTER_);
@@ -458,7 +484,7 @@ s803660:
 			// cu_t = spawn();
 			cu_t = bi::spawn ().ofs ();
 			// if (cu_traveler.classname == "player")
-			if (QCPP_SEQ(E(cu_traveler)->classname, QSTR(53483, "player")))
+			if (QCPP_SEQ(E(cu_traveler)->classname, qstr::player))
 			{
 				// makevectors (cu_vdir);
 				bi::makevectors (cu_vdir);
@@ -498,7 +524,7 @@ s803660:
 		QCPP_STOREP(QI(t2), QI(E(cu_traveler)->angles.y));
 	}
 	// if (cu_traveler.classname == "player")
-	if (QCPP_SEQ(E(cu_traveler)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(cu_traveler)->classname, qstr::player))
 	{
 		// cu_fog_setFromEnt(cu_traveler, cu_dst);
 		qc::cu_fog_setFromEnt(cu_traveler, cu_dst);
@@ -507,23 +533,23 @@ s803660:
 		// makevectors (cu_vdir);
 		bi::makevectors (cu_vdir);
 		// if (cu_dst.classname == "info_teleport_destination" ||
-		t1 = QCPP_SEQ(E(cu_dst)->classname, QSTR(59625, "info_teleport_destination"));
+		t1 = QCPP_SEQ(E(cu_dst)->classname, qstr::info_teleport_destination);
 		if (!QI(t1))
 		{
 			// cu_dst.classname == "info_teleport_target" ||
-			t2 = QCPP_SEQ(E(cu_dst)->classname, QSTR(75946, "info_teleport_target"));
+			t2 = QCPP_SEQ(E(cu_dst)->classname, qstr::info_teleport_target);
 		}
 		t1 = t1 || t2;
 		if (!QI(t1))
 		{
 			// cu_dst.classname == "misc_teleporttrain" ||
-			t2 = QCPP_SEQ(E(cu_dst)->classname, QSTR(62003, "misc_teleporttrain"));
+			t2 = QCPP_SEQ(E(cu_dst)->classname, qstr::misc_teleporttrain);
 		}
 		t1 = t1 || t2;
 		if (!QI(t1))
 		{
 			// cu_dst.classname == "info_notnull")
-			t2 = QCPP_SEQ(E(cu_dst)->classname, QSTR(75682, "info_notnull"));
+			t2 = QCPP_SEQ(E(cu_dst)->classname, qstr::info_notnull);
 		}
 		if (t1 || t2)
 		{
@@ -613,7 +639,7 @@ void cu_spawn_tpush (Ent cu_spot, Ent cu_pusher)
 	// cu_p = spawn();
 	cu_p = bi::spawn ().ofs ();
 	// cu_p.classname = "telepush";
-	Ent (cu_p).set (&qfields::classname, QSTRS(75947, "telepush"));
+	Ent (cu_p).set (&qfields::classname, qstr::telepush);
 	// cu_p.movetype = cu_MOVETYPE_NONE;
 	Ent (cu_p).set (&qfields::movetype, 0.0f);
 	// cu_p.solid = cu_SOLID_TRIGGER;
@@ -673,17 +699,17 @@ void cu_tdeath_touch ()
 		return;
 	}
 	// if (other.classname == "player")
-	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(G->other)->classname, qstr::player))
 	{
 		// if (cu_has_invuln(other))
 		t0 = QI(qc::cu_has_invuln(G->other) != 0.0f);
 		if (t0)
 		{
 			// self.classname = "teledeath2";
-			game::self ().set (&qfields::classname, QSTRS(56630, "teledeath2"));
+			game::self ().set (&qfields::classname, qstr::teledeath2);
 		}
 		// if (self.owner.classname != "player")
-		if (QI(QCPP_SNE(E(E(G->self)->owner)->classname, QSTR(53483, "player"))))
+		if (QI(QCPP_SNE(E(E(G->self)->owner)->classname, qstr::player)))
 		{
 			// cu_T_Damage (self.owner, self, self, 50000, cu_DMGTYPE_TELEFRAG);
 			qc::cu_T_Damage(Ent (QI(E(G->self)->owner.bits ())), G->self, G->self, 50000.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
@@ -711,7 +737,7 @@ Ent cu_spawn_tdeath (glm::vec3 cu_org, Ent cu_death_owner)
 	// cu_death = spawn();
 	cu_death = bi::spawn ().ofs ();
 	// cu_death.classname = "teledeath";
-	Ent (cu_death).set (&qfields::classname, QSTRS(56628, "teledeath"));
+	Ent (cu_death).set (&qfields::classname, qstr::teledeath);
 	// cu_death.movetype = cu_MOVETYPE_NONE;
 	Ent (cu_death).set (&qfields::movetype, 0.0f);
 	// cu_death.solid = cu_SOLID_TRIGGER;
@@ -764,7 +790,7 @@ void cu_teleport_touch ()
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"));
+		t1 = QCPP_SNE(E(G->other)->classname, qstr::player);
 	}
 	if (t0 && t1)
 	{
@@ -805,7 +831,7 @@ void cu_teleport_touch ()
 	if (!cu_t)
 	{
 		// objerror ("teleporter couldn't find target");
-		bi::objerror (QSTRS(75948, "teleporter couldn't find target"));
+		bi::objerror (qstr::teleporter_couldn_t_find_target);
 		// return;
 		return;
 	}
@@ -828,7 +854,7 @@ void cu_teleport_touch ()
 	// cu_teleport( other, cu_t, ((self.spawnflags & cu_TELEPORT_NOFLASH) == 0), 0 );
 	qc::cu_teleport(G->other, Ent (cu_t), float((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) == 0.0f), 0.0f);
 	// if (cu_t.classname == "misc_teleporttrain")
-	if (QCPP_SEQ(E(cu_t)->classname, QSTR(62003, "misc_teleporttrain")))
+	if (QCPP_SEQ(E(cu_t)->classname, qstr::misc_teleporttrain))
 	{
 		// return;
 		return;
@@ -864,7 +890,7 @@ void cu_info_teleport_destination (Ent self)
 	if (QCPP_SNOT(self->targetname))
 	{
 		// objerror ("no targetname");
-		bi::objerror (QSTRS(56862, "no targetname"));
+		bi::objerror (qstr::no_targetname);
 	}
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
@@ -934,7 +960,7 @@ float cu_teleport_target_check (Ent self, Ent cu_e)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// if (cu_e.classname != "player")
-		if (QI(QCPP_SNE(E(cu_e)->classname, QSTR(53483, "player"))))
+		if (QI(QCPP_SNE(E(cu_e)->classname, qstr::player)))
 		{
 			// return cu_FALSE;
 			return 0.0f;
@@ -987,7 +1013,7 @@ void cu_teleport_target_use ()
 	if ((float)((int)E(G->self)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// dprint("  teleport_target is locked: not teleporting\n");
-		bi::dprint (QSTRS(75949, "  teleport_target is locked: not teleporting\n"));
+		bi::dprint (qstr::teleport_target_is_locked_not);
 		// return;
 		return;
 	}
@@ -1104,7 +1130,7 @@ void cu_info_teleport_target (Ent self)
 	if (QCPP_SEQ(self->targetname, G->cu_string_null) && !self->impulse)
 	{
 		// objerror ("no targetname");
-		bi::objerror (QSTRS(56862, "no targetname"));
+		bi::objerror (qstr::no_targetname);
 	}
 	// if ((self.spawnflags & 8) &&
 	t0 = (float)((int)self->spawnflags & (int)8.0f);
@@ -1133,7 +1159,7 @@ void cu_info_teleport_target (Ent self)
 	if (t0 && t1)
 	{
 		// objerror ("act_on_targets with no target set");
-		bi::objerror (QSTRS(75950, "act_on_targets with no target set"));
+		bi::objerror (qstr::act_on_targets_with_no_target);
 	}
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
@@ -1171,7 +1197,7 @@ void cu_teleport_hum (Ent self)
 		cu_o = (self->absmin + self->absmax) * 0.5f;
 		// ambientsound (cu_o, "ambience/hum1.wav",0.5 , cu_ATTN_STATIC);
 	}
-	bi::ambientsound (cu_o, QSTRS(56864, "ambience/hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (cu_o, qstr::ambience_hum1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 }
 
@@ -1225,7 +1251,7 @@ void cu_trigger_teleport_setup (Ent self)
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("no target");
-		bi::objerror (QSTRS(56863, "no target"));
+		bi::objerror (qstr::no_target);
 	}
 	// self.use = cu_teleport_use;
 	self.set (&qfields::use, G->cu_teleport_use);
@@ -1235,7 +1261,7 @@ void cu_trigger_teleport_setup (Ent self)
 	if (!QI((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_)))
 	{
 		// cu_precache_sound_safe ("ambience/hum1.wav");
-		qc::cu_precache_sound_safe(QSTRS(56864, "ambience/hum1.wav"));
+		qc::cu_precache_sound_safe(qstr::ambience_hum1_wav);
 		// if (!(self.spawnflags & cu_TELEPORT_TRIGGER_FIRST))
 		if (!QI((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
 		{

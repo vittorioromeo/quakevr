@@ -42,6 +42,12 @@ constexpr int VR_AD_StealthStand = 19588;
 constexpr int VR_AD_StealthWalk = 19589;
 constexpr int VR_AD_StealthLose = 19590;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm player {53483}; // "player"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 } // namespace
@@ -189,7 +195,7 @@ void VR_AD_StealthVoice (Ent m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthVoice);
 	// if(m.ad_idle_sound != "")
-	if (QI(QCPP_SNE(E(m)->ad_idle_sound, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(m)->ad_idle_sound, qstr::empty)))
 	{
 		// sound(m, CHAN_VOICE, m.ad_idle_sound, 0.7, ATTN_NORM);
 		qc::sound(m, G->VR_ATT_DAGGER_, E(m)->ad_idle_sound, 0.699999988f, G->TRUE_);
@@ -258,7 +264,7 @@ float VR_AD_StealthSight (Ent self, Ent client)
 	float t1 = F(86632); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(client.classname != "player" || !VR_Stealth_MeterOn())
-	t0 = QI(QCPP_SNE(E(client)->classname, QSTR(53483, "player")));
+	t0 = QI(QCPP_SNE(E(client)->classname, qstr::player));
 	if (!t0)
 	{
 		t1 = !qc::VR_Stealth_MeterOn(self);

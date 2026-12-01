@@ -51,6 +51,36 @@ constexpr int VR_AGS_Show = 20256;
 constexpr int VR_AGS_ShotOut = 20257;
 constexpr int VR_AGS_Frame = 20258;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm blast {63823}; // "blast"
+constexpr game::StrImm bolt {71876}; // "bolt"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm hand {57368}; // "hand"
+constexpr game::StrImm nail {57641}; // "nail"
+constexpr game::StrImm near_ {71881}; // ", near"
+constexpr game::StrImm pellet {60452}; // "pellet"
+constexpr game::StrImm roll_on_s_1f_damage_chance {71892}; // "roll on %s: %.1f damage, chance %.2f, rolled %.2f: holds on"
+constexpr game::StrImm roll_on_s_1f_damage_chance_2 {71893}; // "roll on %s: %.1f damage, chance %.2f, rolled %.2f: shot o..."
+constexpr game::StrImm s_0f_damage_chance_2f_rolled {71889}; // "%s: %.0f damage, chance %.2f, rolled %.2f: holds on"
+constexpr game::StrImm s_0f_damage_chance_2f_rolled_2 {71890}; // "%s: %.0f damage, chance %.2f, rolled %.2f: shot out of it..."
+constexpr game::StrImm s_1f {71882}; // "%s: %.1f"
+constexpr game::StrImm s_1f_1f_of_g_in {71884}; // "%s: %.1f, %.1f of %g in %.2f s"
+constexpr game::StrImm s_1f_cooling_down_2f_s {71883}; // "%s: %.1f, cooling down (%.2f s)"
+constexpr game::StrImm s_on_its_body {71888}; // "%s on its body"
+constexpr game::StrImm s_on_its_s_s_s {71880}; // "%s on its %s%s (%s)"
+constexpr game::StrImm s_stopped_on_its_weapon {71887}; // "%s stopped on its weapon"
+constexpr game::StrImm s_stopped_on_its_weapon_s {71886}; // "%s stopped on its weapon (%s): no damage to it"
+constexpr game::StrImm shot_out_of_its_hand_1f {71894}; // "shot out of its hand, %.1f damage"
+constexpr game::StrImm shot_out_of_its_hand_by {71891}; // "shot out of its hand by a projectile, %.0f damage"
+constexpr game::StrImm shotdisarm_s_nl {71875}; // "shotdisarm: %s\n"
+constexpr game::StrImm splash {70627}; // "splash"
+constexpr game::StrImm vr_ag_weapon {54163}; // "vr_ag_weapon"
+constexpr game::StrImm weapon {54574}; // "weapon"
+constexpr game::StrImm weapons_ric_g_wav {71885}; // "weapons/ric%g.wav"
+constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -70,7 +100,7 @@ void VR_AGS_Log (game::Str s)
 	if (t0)
 	{
 		// bprint(sprintf("shotdisarm: %s\n", s)); // (without developer 1: a debug view)
-		bi::bprint (bi::sprintf (QSTRS(71875, "shotdisarm: %s\n"), s));
+		bi::bprint (bi::sprintf (qstr::shotdisarm_s_nl, s));
 	}
 	// };
 }
@@ -83,25 +113,25 @@ game::Str VR_AGS_KindName (float kind)
 	// if(kind == QVR_AGS_PELLET) { return "pellet"; }
 	if (kind == G->cVR_OffHand)
 	{
-		return game::Str (QSTR(60452, "pellet"));
+		return qstr::pellet;
 	}
 	// if(kind == QVR_AGS_NAIL) { return "nail"; }
 	if (kind == qk::QVR_AGS_NAIL)
 	{
-		return game::Str (QSTR(57641, "nail"));
+		return qstr::nail;
 	}
 	// if(kind == QVR_AGS_LIGHTNING) { return "bolt"; }
 	if (kind == qk::QVR_AGS_LIGHTNING)
 	{
-		return game::Str (QSTR(71876, "bolt"));
+		return qstr::bolt;
 	}
 	// if(kind == QVR_AGS_BLAST) { return "blast"; }
 	if (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(63823, "blast"));
+		return qstr::blast;
 	}
 	// return "splash";
-	return game::Str (QSTR(70627, "splash"));
+	return qstr::splash;
 }
 
 // vr_armedgrunt_shot.qc:86
@@ -670,7 +700,7 @@ void VR_AGS_Meet (glm::vec3 a, glm::vec3 b)
 	// vr_ags_ms = 2;
 	G->vr_ags_ms = 2.0f;
 	// entity p = find(world, classname, "vr_ag_weapon");
-	p = bi::find (G->world, fld::classname, QSTRS(54163, "vr_ag_weapon")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::vr_ag_weapon).ofs ();
 	// while(p)
 	for (;;)
 	{
@@ -684,7 +714,7 @@ void VR_AGS_Meet (glm::vec3 a, glm::vec3 b)
 			qc::VR_AGS_MeetOne(E(p)->owner, Ent (p), a, b);
 		}
 		// p = find(p, classname, "vr_ag_weapon");
-		p = bi::find (Ent (p), fld::classname, QSTRS(54163, "vr_ag_weapon")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::vr_ag_weapon).ofs ();
 	}
 	// }
 	// };
@@ -712,27 +742,27 @@ void VR_AGS_Add (Ent p, float amount, glm::vec3 dir, float part, glm::vec3 at, f
 	t1 = F(OFS_RETURN);
 	if (part == 1.0f)
 	{
-		ternary = QSTR(54574, "weapon");
+		ternary = qstr::weapon.id ();
 	}
 	else
 	{
-		ternary = QSTR(57368, "hand");
+		ternary = qstr::hand.id ();
 		// (vr_ags_mf < 1 && kind != QVR_AGS_SPLASH) ? ", near" : "", p.netname);
 	}
 	if ((G->vr_ags_mf < 1.0f) && (kind != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
 	{
-		ternary_77512 = QSTR(71881, ", near");
+		ternary_77512 = qstr::near_.id ();
 	}
 	else
 	{
-		ternary_77512 = QSTR(53425, "");
+		ternary_77512 = qstr::empty.id ();
 	}
-	what = bi::sprintf (QSTRS(71880, "%s on its %s%s (%s)"), t1, ternary, ternary_77512, E(p)->netname.bits ()).id ();
+	what = bi::sprintf (qstr::s_on_its_s_s_s, t1, ternary, ternary_77512, E(p)->netname.bits ()).id ();
 	// if(vr_dv_on)
 	if (G->vr_dv_on != 0.0f)
 	{
 		// VR_DV_Mark(p, at, VR_DV_SHOT, sprintf("%s: %.1f", what, amount));
-		bi::sprintf (QSTRS(71882, "%s: %.1f"), what, amount);
+		bi::sprintf (qstr::s_1f, what, amount);
 		qc::VR_DV_Mark(p, at, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QI(F(OFS_RETURN))));
 	}
 	// if(!VR_Disarm_Add(p, amount, dir))
@@ -740,7 +770,7 @@ void VR_AGS_Add (Ent p, float amount, glm::vec3 dir, float part, glm::vec3 at, f
 	if (!QI(t0))
 	{
 		// VR_AGS_Log(sprintf("%s: %.1f, cooling down (%.2f s)", what, amount, p.vr_ags_cool - time));
-		qc::VR_AGS_Log(game::Str (QI(bi::sprintf (QSTRS(71883, "%s: %.1f, cooling down (%.2f s)"), what, amount, E(p)->vr_ags_cool - G->time).bits ())));
+		qc::VR_AGS_Log(game::Str (QI(bi::sprintf (qstr::s_1f_cooling_down_2f_s, what, amount, E(p)->vr_ags_cool - G->time).bits ())));
 		// return;
 		return;
 	}
@@ -762,7 +792,7 @@ void VR_AGS_Add (Ent p, float amount, glm::vec3 dir, float part, glm::vec3 at, f
 	// max(0.01, cvar_hget(cvarh_vr_agrunt_shotdisarm_damage)), time - p.vr_ags_start));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_damage);
 	F(OFS_RETURN) = qbi::max_(0.00999999978f, F(OFS_RETURN));
-	qc::VR_AGS_Log(game::Str (QI(bi::sprintf (QSTRS(71884, "%s: %.1f, %.1f of %g in %.2f s"), what, amount, E(p)->vr_ags_acc, F(OFS_RETURN), G->time - E(p)->vr_ags_start).bits ())));
+	qc::VR_AGS_Log(game::Str (QI(bi::sprintf (qstr::s_1f_1f_of_g_in, what, amount, E(p)->vr_ags_acc, F(OFS_RETURN), G->time - E(p)->vr_ags_start).bits ())));
 	// };
 }
 
@@ -871,25 +901,25 @@ void VR_AGS_Stopped (Ent p, glm::vec3 at, float kind)
 		// sound(p, CHAN_AUTO, kind == QVR_AGS_NAIL ? "weapons/tink1.wav" : sprintf("weapons/ric%g.wav", 1 + min(2,
 		if (kind == G->TRUE_)
 		{
-			ternary = QSTR(54603, "weapons/tink1.wav");
+			ternary = qstr::weapons_tink1_wav.id ();
 			// floor(random() * 3))), 1, ATTN_NORM);
 		}
 		else
 		{
 			t0 = 1.0f + qbi::min_(2.0f, qbi::floor(qbi::random() * 3.0f));
-			ternary = bi::sprintf (QSTRS(71885, "weapons/ric%g.wav"), t0).id ();
+			ternary = bi::sprintf (qstr::weapons_ric_g_wav, t0).id ();
 		}
 		qc::sound(p, G->cVR_OffHand, game::Str (ternary), 1.0f, G->TRUE_);
 	}
 	// VR_AGS_Log(sprintf("%s stopped on its weapon (%s): no damage to it", VR_AGS_KindName(kind), p.netname));
 	I(OFS_RETURN) = qc::VR_AGS_KindName(kind).id ();
-	qc::VR_AGS_Log(game::Str (QI(bi::sprintf (QSTRS(71886, "%s stopped on its weapon (%s): no damage to it"), F(OFS_RETURN), E(p)->netname.bits ()).bits ())));
+	qc::VR_AGS_Log(game::Str (QI(bi::sprintf (qstr::s_stopped_on_its_weapon_s, F(OFS_RETURN), E(p)->netname.bits ()).bits ())));
 	// if(vr_dv_on)
 	if (G->vr_dv_on != 0.0f)
 	{
 		// VR_DV_Mark(p, at, VR_DV_BLOCKED, sprintf("%s stopped on its weapon", VR_AGS_KindName(kind)));
 		I(OFS_RETURN) = qc::VR_AGS_KindName(kind).id ();
-		bi::sprintf (QSTRS(71887, "%s stopped on its weapon"), F(OFS_RETURN));
+		bi::sprintf (qstr::s_stopped_on_its_weapon, F(OFS_RETURN));
 		qc::VR_DV_Mark(p, at, G->AID_LAVA_NAILS_, game::Str (QI(F(OFS_RETURN))));
 	}
 	// };
@@ -988,7 +1018,7 @@ float VR_AGS_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float 
 		{
 			// VR_AGS_Log(sprintf("%s on its body", VR_AGS_KindName(xKind)));
 			I(OFS_RETURN) = qc::VR_AGS_KindName(xKind).id ();
-			qc::VR_AGS_Log(game::Str (QI(bi::sprintf (QSTRS(71888, "%s on its body"), F(OFS_RETURN)).bits ())));
+			qc::VR_AGS_Log(game::Str (QI(bi::sprintf (qstr::s_on_its_body, F(OFS_RETURN)).bits ())));
 		}
 		// if(stopped)
 	}
@@ -1292,34 +1322,34 @@ void VR_AGS_ProjRoll (Ent g_, Ent p, Ent e, float kind, glm::vec3 a, glm::vec3 b
 	t1 = qc::VR_AGS_KindName(kind).bits ();
 	if (part == 1.0f)
 	{
-		ternary_77526 = QSTR(54574, "weapon");
+		ternary_77526 = qstr::weapon.id ();
 	}
 	else
 	{
-		ternary_77526 = QSTR(57368, "hand");
+		ternary_77526 = qstr::hand.id ();
 	}
 	if (best < 1.0f)
 	{
-		ternary_77527 = QSTR(71881, ", near");
+		ternary_77527 = qstr::near_.id ();
 	}
 	else
 	{
-		ternary_77527 = QSTR(53425, "");
+		ternary_77527 = qstr::empty.id ();
 		// p.netname);
 	}
-	what = bi::sprintf (QSTRS(71880, "%s on its %s%s (%s)"), t1, ternary_77526, ternary_77527, E(p)->netname.bits ()).id ();
+	what = bi::sprintf (qstr::s_on_its_s_s_s, t1, ternary_77526, ternary_77527, E(p)->netname.bits ()).id ();
 	// if(r >= chance)
 	if (r >= chance)
 	{
 		// VR_AGS_Log(sprintf("%s: %.0f damage, chance %.2f, rolled %.2f: holds on", what, dmg, chance, r));
-		qc::VR_AGS_Log(game::Str (QI(bi::sprintf (QSTRS(71889, "%s: %.0f damage, chance %.2f, rolled %.2f: holds on"), what, dmg, chance, r).bits ())));
+		qc::VR_AGS_Log(game::Str (QI(bi::sprintf (qstr::s_0f_damage_chance_2f_rolled, what, dmg, chance, r).bits ())));
 		// VR_AG_DisarmTry(g, e.owner, VR_AG_TRY_HELD);
 		qc::VR_AG_DisarmTry(g_, E(e)->owner, qk::VR_AG_TRY_HELD);
 		// return;
 		return;
 	}
 	// VR_AGS_Log(sprintf("%s: %.0f damage, chance %.2f, rolled %.2f: shot out of its hand", what, dmg, chance, r));
-	qc::VR_AGS_Log(game::Str (QI(bi::sprintf (QSTRS(71890, "%s: %.0f damage, chance %.2f, rolled %.2f: shot out of its h..."), what, dmg, chance, r).bits ())));
+	qc::VR_AGS_Log(game::Str (QI(bi::sprintf (qstr::s_0f_damage_chance_2f_rolled_2, what, dmg, chance, r).bits ())));
 	// vr_ags_proj_won = TRUE;
 	G->vr_ags_proj_won = G->TRUE_;
 	// vr_ags_proj_dir = e.velocity;
@@ -1554,7 +1584,7 @@ void VR_AGS_ShotOut (Ent g_, Ent p)
 	// sound(g, CHAN_AUTO, sprintf("weapons/ric%g.wav", 1 + min(2, floor(random() * 3))), 1, ATTN_NORM);
 	F(OFS_RETURN) = qbi::floor(qbi::random() * 3.0f);
 	t0 = 1.0f + qbi::min_(2.0f, F(OFS_RETURN));
-	bi::sprintf (QSTRS(71885, "weapons/ric%g.wav"), t0);
+	bi::sprintf (qstr::weapons_ric_g_wav, t0);
 	qc::sound(g_, G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	// vr_ags_disarms = vr_ags_disarms + 1;
 	G->vr_ags_disarms = G->vr_ags_disarms + 1.0f;
@@ -1618,7 +1648,7 @@ float VR_AGS_Frame (Ent g_, Ent p)
 		// VR_AG_DisarmBy(g, vr_ags_proj_by, vr_ags_proj_dir, 150 + min(150, vr_ags_proj_dmg * 3), sprintf("shot out of its hand by a projectile, %.0f damage",
 		t0 = 150.0f + qbi::min_(150.0f, G->vr_ags_proj_dmg * 3.0f);
 		// vr_ags_proj_dmg));
-		bi::sprintf (QSTRS(71891, "shot out of its hand by a projectile, %.0f damage"), G->vr_ags_proj_dmg);
+		bi::sprintf (qstr::shot_out_of_its_hand_by, G->vr_ags_proj_dmg);
 		qc::VR_AG_DisarmBy(g_, G->vr_ags_proj_by, G->vr_ags_proj_dir, t0, game::Str (QI(F(OFS_RETURN))));
 		// return TRUE;
 		return G->TRUE_;
@@ -1649,19 +1679,19 @@ float VR_AGS_Frame (Ent g_, Ent p)
 	if (!QI(won))
 	{
 		// VR_AGS_Log(sprintf("roll on %s: %.1f damage, chance %.2f, rolled %.2f: holds on", p.netname, acc, chance, r));
-		qc::VR_AGS_Log(game::Str (QI(bi::sprintf (QSTRS(71892, "roll on %s: %.1f damage, chance %.2f, rolled %.2f: holds on"), E(p)->netname.bits (), acc, chance, r).bits ())));
+		qc::VR_AGS_Log(game::Str (QI(bi::sprintf (qstr::roll_on_s_1f_damage_chance, E(p)->netname.bits (), acc, chance, r).bits ())));
 		// VR_AG_DisarmTry(g, p.vr_ags_shooter, VR_AG_TRY_HELD);
 		qc::VR_AG_DisarmTry(g_, E(p)->vr_ags_shooter, qk::VR_AG_TRY_HELD);
 		// return FALSE;
 		return 0.0f;
 	}
 	// VR_AGS_Log(sprintf("roll on %s: %.1f damage, chance %.2f, rolled %.2f: shot out of its hand", p.netname, acc, chance, r));
-	qc::VR_AGS_Log(game::Str (QI(bi::sprintf (QSTRS(71893, "roll on %s: %.1f damage, chance %.2f, rolled %.2f: shot out ..."), E(p)->netname.bits (), acc, chance, r).bits ())));
+	qc::VR_AGS_Log(game::Str (QI(bi::sprintf (qstr::roll_on_s_1f_damage_chance_2, E(p)->netname.bits (), acc, chance, r).bits ())));
 	// VR_AGS_ShotOut(g, p);
 	qc::VR_AGS_ShotOut(g_, p);
 	// VR_AG_DisarmBy(g, p.vr_ags_shooter, dir, 150 + min(150, acc * 3), sprintf("shot out of its hand, %.1f damage", acc));
 	t0 = 150.0f + qbi::min_(150.0f, acc * 3.0f);
-	bi::sprintf (QSTRS(71894, "shot out of its hand, %.1f damage"), acc);
+	bi::sprintf (qstr::shot_out_of_its_hand_1f, acc);
 	qc::VR_AG_DisarmBy(g_, E(p)->vr_ags_shooter, dir, t0, game::Str (QI(F(OFS_RETURN))));
 	// return TRUE;
 	return G->TRUE_;

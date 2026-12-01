@@ -33,6 +33,11 @@ constexpr int VR_PP_Shed = 3500;
 constexpr int VR_PP_Frame = 3501;
 constexpr int VR_PP_Precache = 3502;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm progs_vrbody_mdl {57956}; // "progs/vrbody.mdl"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -393,7 +398,7 @@ void VR_PP_Shed (Ent p, float i, float tier, float crack)
 		// out_z = 0;
 		out.z = 0.0f;
 		// VR_AgArmor_DebrisBroken(p, VR_AgArmor_ModelOf("progs/vrbody.mdl", i), tier, i, at, limbpiece(p, i, 11),
-		t0 = qc::VR_AgArmor_ModelOf(QSTRS(57956, "progs/vrbody.mdl"), i).bits ();
+		t0 = qc::VR_AgArmor_ModelOf(qstr::progs_vrbody_mdl, i).bits ();
 		bi::limbpiece (p, i, 11.0f);
 		// p.velocity + normalize(out) * (60 + 40 * random()) + '0 0 90');
 		v0 = E(p)->velocity;
@@ -506,7 +511,7 @@ void VR_PP_Precache ()
 	if (t0)
 	{
 		// VR_AgArmor_PrecacheOf("progs/vrbody.mdl");
-		qc::VR_AgArmor_PrecacheOf(QSTRS(57956, "progs/vrbody.mdl"));
+		qc::VR_AgArmor_PrecacheOf(qstr::progs_vrbody_mdl);
 	}
 	// };
 }

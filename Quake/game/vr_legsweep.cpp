@@ -23,6 +23,13 @@ namespace fnum
 {
 constexpr int VR_LegSweep_Down = 9418;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm legsweep_s_knocked_down_to_fall {63934}; // "legsweep: %s knocked down, to fall towards yaw %.0f, %.0f..."
+constexpr game::StrImm legsweep_s_swept_while_staggering_2f {63933}; // "legsweep: %s swept while staggering (%.2f s in)\n"
+constexpr game::StrImm swept {63932}; // "swept"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -43,7 +50,7 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	if (QI(t0))
 	{
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "swept", '0.4 1 0.4', 0.6);
-		bi::floattext (E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), QSTRS(63932, "swept"), glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
+		bi::floattext (E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), qstr::swept, glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
 		// return 2;
 		return 2.0f;
 	}
@@ -62,7 +69,7 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 		if (QI(t0))
 		{
 			// dprint(sprintf("legsweep: %s swept while staggering (%.2f s in)\n", m.classname, time - m.vr_kd_since));
-			bi::dprint (bi::sprintf (QSTRS(63933, "legsweep: %s swept while staggering (%.2f s in)\n"), E(m)->classname.bits (), G->time - E(m)->vr_kd_since));
+			bi::dprint (bi::sprintf (qstr::legsweep_s_swept_while_staggering_2f, E(m)->classname.bits (), G->time - E(m)->vr_kd_since));
 		}
 		// else if((m.flags & (FL_FLY | FL_SWIM)) || m.vr_knockdown || !m.vr_kd_chance_h || !canragdoll(m) || !VR_Knockdown_MakeRoom(m))
 	}
@@ -106,7 +113,7 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	// m.vr_rag_letgo_time = time;
 	m.set (&qfields::vr_rag_letgo_time, G->time);
 	// dprint(sprintf("legsweep: %s knocked down, to fall towards yaw %.0f, %.0f damage\n", m.classname, xYaw, xDamage));
-	bi::dprint (bi::sprintf (QSTRS(63934, "legsweep: %s knocked down, to fall towards yaw %.0f, %.0f da..."), E(m)->classname.bits (), xYaw, xDamage));
+	bi::dprint (bi::sprintf (qstr::legsweep_s_knocked_down_to_fall, E(m)->classname.bits (), xYaw, xDamage));
 	// if(xDamage > 0)
 	if (xDamage > 0.0f)
 	{

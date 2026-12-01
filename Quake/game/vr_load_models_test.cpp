@@ -40,6 +40,21 @@ constexpr int VR_LMTest_CheckBatch = 19730;
 constexpr int VR_LMTest_Start = 19731;
 constexpr int VR_LMTest_Frame = 19732;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm batch_g_slot_g_weapon_s {70878}; // "batch %g slot %g: weapon %s, model %s after the load (got..."
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm fewer_weapons_than_slots {70881}; // "fewer weapons than slots"
+constexpr game::StrImm g {54991}; // "%g"
+constexpr game::StrImm loadmodels {70879}; // "loadmodels"
+constexpr game::StrImm loadmodels_g_weapons_id_ad_melee {70880}; // "loadmodels: %g weapons (id/AD melee kind/AD upgrade):%s\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm s_kind_g {70876}; // "%s/kind %g"
+constexpr game::StrImm s_s {56300}; // "%s %s"
+constexpr game::StrImm s_upgrade_g {70877}; // "%s/upgrade %g"
+constexpr game::StrImm save_qvr_loadmodels_nl_load_qvr {70882}; // "save qvr_loadmodels\nload qvr_loadmodels\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -57,7 +72,7 @@ float VR_LMTest_Installed (Str m)
 	float n, i;
 	bool t0;
 	// if(m == "")
-	if (QCPP_SEQ(m, QSTR(53425, "")))
+	if (QCPP_SEQ(m, qstr::empty))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -215,17 +230,17 @@ Str VR_LMTest_ItemName ()
 	const FnFrame frame (fnum::VR_LMTest_ItemName);
 	int s;
 	// string s = sprintf("%g", vr_lm_wid);
-	s = bi::sprintf (QSTRS(54991, "%g"), G->vr_lm_wid).id ();
+	s = bi::sprintf (qstr::g, G->vr_lm_wid).id ();
 	// if(vr_lm_flags) s = sprintf("%s/kind %g", s, VR_ADMelee_Kind(vr_lm_flags));
 	if (G->vr_lm_flags != 0.0f)
 	{
 		F(OFS_RETURN) = qc::VR_ADMelee_Kind(G->vr_lm_flags);
-		s = bi::sprintf (QSTRS(70876, "%s/kind %g"), s, F(OFS_RETURN)).id ();
+		s = bi::sprintf (qstr::s_kind_g, s, F(OFS_RETURN)).id ();
 	}
 	// if(vr_lm_up) s = sprintf("%s/upgrade %g", s, vr_lm_up);
 	if (G->vr_lm_up != 0.0f)
 	{
-		s = bi::sprintf (QSTRS(70877, "%s/upgrade %g"), s, G->vr_lm_up).id ();
+		s = bi::sprintf (qstr::s_upgrade_g, s, G->vr_lm_up).id ();
 	}
 	// return s;
 	return Str (s);
@@ -461,7 +476,7 @@ void VR_LMTest_CheckBatch (Ent p, float b)
 		{
 			// b, s, VR_LMTest_ItemName(), want, vr_lm_got_wid, vr_lm_got_model));
 			I(OFS_RETURN) = qc::VR_LMTest_ItemName().id ();
-			bi::sprintf (QSTRS(70878, "batch %g slot %g: weapon %s, model %s after the load (got we..."), b, s, F(OFS_RETURN), want, G->vr_lm_got_wid, G->vr_lm_got_model);
+			bi::sprintf (qstr::batch_g_slot_g_weapon_s, b, s, F(OFS_RETURN), want, G->vr_lm_got_wid, G->vr_lm_got_model);
 			qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 			// else
 			// vr_test_pass++;
@@ -484,11 +499,11 @@ void VR_LMTest_Start ()
 	float i;
 	int names;
 	// VR_Test_BeginFlags("loadmodels", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTRS(70879, "loadmodels"), G->TRUE_);
+	qc::VR_Test_BeginFlags(qstr::loadmodels, G->TRUE_);
 	// vr_lm_n = VR_LMTest_Count();
 	G->vr_lm_n = qc::VR_LMTest_Count();
 	// string names = "";
-	names = QSTR(53425, "");
+	names = qstr::empty.id ();
 	// for(float i = 0; i < vr_lm_n; i++)
 	i = 0.0f;
 	for (;;)
@@ -499,17 +514,17 @@ void VR_LMTest_Start ()
 		qc::VR_LMTest_Item(i);
 		// names = sprintf("%s %s", names, VR_LMTest_ItemName());
 		I(OFS_RETURN) = qc::VR_LMTest_ItemName().id ();
-		names = bi::sprintf (QSTRS(56300, "%s %s"), names, F(OFS_RETURN)).id ();
+		names = bi::sprintf (qstr::s_s, names, F(OFS_RETURN)).id ();
 		// }
 		i = i + 1.0f;
 	}
 	// VR_Test_Print(sprintf("loadmodels: %g weapons (id/AD melee kind/AD upgrade):%s\n", vr_lm_n, names));
-	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(70880, "loadmodels: %g weapons (id/AD melee kind/AD upgrade):%s\n"), G->vr_lm_n, names).bits ())));
+	qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::loadmodels_g_weapons_id_ad_melee, G->vr_lm_n, names).bits ())));
 	// if(vr_lm_n < VR_LM_SLOTS)
 	if (G->vr_lm_n < 8.0f)
 	{
 		// VR_Test_Check(FALSE, "fewer weapons than slots");
-		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(70881, "fewer weapons than slots"));
+		qc::VR_Test_Check(G->cVR_OffHand, qstr::fewer_weapons_than_slots);
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
@@ -539,7 +554,7 @@ void VR_LMTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -579,7 +594,7 @@ void VR_LMTest_Frame ()
 	// vr_lm_wait = TRUE;
 	G->vr_lm_wait = G->TRUE_;
 	// localcmd("save qvr_loadmodels\nload qvr_loadmodels\n");
-	bi::localcmd (QSTRS(70882, "save qvr_loadmodels\nload qvr_loadmodels\n"));
+	bi::localcmd (qstr::save_qvr_loadmodels_nl_load_qvr);
 	// };
 }
 } // namespace qc

@@ -38,6 +38,19 @@ constexpr int VR_Attr_UiCount = 19878;
 constexpr int VR_Attr_UiName = 19879;
 constexpr int VR_Attr_Cmd = 19880;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm elite {61605}; // "elite"
+constexpr game::StrImm elite_s_rolled_elite_skill_g {71477}; // "elite: %s rolled elite (skill %g)\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm infected {71476}; // "infected"
+constexpr game::StrImm no_longer {71481}; // "no longer"
+constexpr game::StrImm now {71480}; // "now"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm vr_attr_set_no_monster_there {71478}; // "vr_attr_set: no monster there\n"
+constexpr game::StrImm vr_attr_set_s_s_s {71479}; // "vr_attr_set: %s %s %s: attributes %g, look %g, health %g\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -54,15 +67,15 @@ game::Str VR_Attr_Name (float bit)
 	// if(bit == VR_ATTR_INFECTED) { return "infected"; }
 	if (bit == G->TRUE_)
 	{
-		return game::Str (QSTR(71476, "infected"));
+		return qstr::infected;
 	}
 	// if(bit == VR_ATTR_ELITE) { return "elite"; }
 	if (bit == G->VR_ATT_DAGGER_)
 	{
-		return game::Str (QSTR(61605, "elite"));
+		return qstr::elite;
 	}
 	// return "";
-	return game::Str (QSTR(53425, ""));
+	return qstr::empty;
 }
 
 // vr_attrs.qc:27
@@ -458,7 +471,7 @@ void VR_Attr_Spawned (Ent e)
 		// VR_Attr_Set(e, VR_ATTR_ELITE, TRUE);
 		qc::VR_Attr_Set(e, G->VR_ATT_DAGGER_, G->TRUE_);
 		// dprint(sprintf("elite: %s rolled elite (skill %g)\n", e.classname, skill));
-		bi::dprint (bi::sprintf (QSTRS(71477, "elite: %s rolled elite (skill %g)\n"), E(e)->classname.bits (), G->skill));
+		bi::dprint (bi::sprintf (qstr::elite_s_rolled_elite_skill_g, E(e)->classname.bits (), G->skill));
 	}
 	// };
 }
@@ -504,7 +517,7 @@ void VR_Attr_Cmd (float bit, float on, Ent m)
 	if (!m)
 	{
 		// entity p = VR_Player();
-		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// float best = 999999;
 		best = 999999.0f;
 		// for(e = nextent(world); e; e = nextent(e))
@@ -540,7 +553,7 @@ void VR_Attr_Cmd (float bit, float on, Ent m)
 	if (QCPP_ENOT(m) || !(float)((int)E(m)->flags & (int)G->FL_MONSTER_))
 	{
 		// bprint("vr_attr_set: no monster there\n");
-		bi::bprint (QSTRS(71478, "vr_attr_set: no monster there\n"));
+		bi::bprint (qstr::vr_attr_set_no_monster_there);
 		// return;
 		return;
 	}
@@ -549,16 +562,16 @@ void VR_Attr_Cmd (float bit, float on, Ent m)
 	// bprint(sprintf("vr_attr_set: %s %s %s: attributes %g, look %g, health %g\n", m.classname, on ? "now" : "no longer",
 	if (on != 0.0f)
 	{
-		ternary = QSTR(71480, "now");
+		ternary = qstr::now.id ();
 	}
 	else
 	{
-		ternary = QSTR(71481, "no longer");
+		ternary = qstr::no_longer.id ();
 		// VR_Attr_Name(bit), VR_Attrs(m), m.vr_hum_look, m.health));
 	}
 	t0 = qc::VR_Attr_Name(bit).bits ();
 	F(OFS_RETURN) = qc::VR_Attrs(m);
-	bi::bprint (bi::sprintf (QSTRS(71479, "vr_attr_set: %s %s %s: attributes %g, look %g, health %g\n"), E(m)->classname.bits (), ternary, t0, F(OFS_RETURN), E(m)->vr_hum_look, E(m)->health));
+	bi::bprint (bi::sprintf (qstr::vr_attr_set_s_s_s, E(m)->classname.bits (), ternary, t0, F(OFS_RETURN), E(m)->vr_hum_look, E(m)->health));
 	// };
 }
 } // namespace qc

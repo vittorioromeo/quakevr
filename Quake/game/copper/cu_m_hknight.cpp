@@ -202,6 +202,28 @@ constexpr int cu_monster_hell_knight_spawn = 24114;
 constexpr int cu_monster_hell_knight_spawner = 24115;
 constexpr int cu_monster_hell_knight = 24116;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm brigade {76092}; // "brigade"
+constexpr game::StrImm hknight_attack1_wav {55561}; // "hknight/attack1.wav"
+constexpr game::StrImm hknight_death1_wav {55562}; // "hknight/death1.wav"
+constexpr game::StrImm hknight_grunt_wav {55567}; // "hknight/grunt.wav"
+constexpr game::StrImm hknight_hit_wav {55564}; // "hknight/hit.wav"
+constexpr game::StrImm hknight_idle_wav {55566}; // "hknight/idle.wav"
+constexpr game::StrImm hknight_pain1_wav {55563}; // "hknight/pain1.wav"
+constexpr game::StrImm hknight_sight1_wav {53639}; // "hknight/sight1.wav"
+constexpr game::StrImm hknight_slash1_wav {55565}; // "hknight/slash1.wav"
+constexpr game::StrImm knight_sword1_wav {54513}; // "knight/sword1.wav"
+constexpr game::StrImm knight_sword2_wav {54237}; // "knight/sword2.wav"
+constexpr game::StrImm knightspike {55222}; // "knightspike"
+constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
+constexpr game::StrImm progs_h_hellkn_mdl {53710}; // "progs/h_hellkn.mdl"
+constexpr game::StrImm progs_hknight_mdl {55472}; // "progs/hknight.mdl"
+constexpr game::StrImm progs_k_spike2_mdl {76083}; // "progs/k_spike2.mdl"
+constexpr game::StrImm progs_k_spike_mdl {55560}; // "progs/k_spike.mdl"
+constexpr game::StrImm was_slain_by_a_death_knight {76093}; // "was slain by a Death Knight"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -286,12 +308,12 @@ float cu_hkCheckContinueCharge ()
 	if (QI(t0))
 	{
 		// sound (self, cu_CHAN_WEAPON, "knight/sword2.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTRS(54237, "knight/sword2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, qstr::knight_sword2_wav, 1.0f, G->TRUE_);
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
 	// sound (self, cu_CHAN_WEAPON, "knight/sword1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::knight_sword1_wav, 1.0f, G->TRUE_);
 	// return cu_TRUE;
 	return G->TRUE_;
 }
@@ -687,7 +709,7 @@ void cu_hknight_pain1 (Ent self)
 	const FnFrame frame (fnum::cu_hknight_pain1);
 	// void() cu_hknight_pain1 =[ $pain1,  cu_hknight_pain2 ] { sound (self, cu_CHAN_VOICE, "hknight/pain1.wav", 1, cu_ATTN_NORM);}
 	QCPP_STATE(37.0f, G->cu_hknight_pain2);
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55563, "hknight/pain1.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::hknight_pain1_wav, 1.0f, G->TRUE_);
 }
 
 // copper/cu_m_hknight.qc:145
@@ -952,12 +974,12 @@ void cu_hknight_die (Ent self)
 	if (self->health < -40.0f)
 	{
 		// cu_Gib ("progs/h_hellkn.mdl", self.health);
-		qc::cu_Gib(self, QSTRS(53710, "progs/h_hellkn.mdl"), self->health);
+		qc::cu_Gib(self, qstr::progs_h_hellkn_mdl, self->health);
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "hknight/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55562, "hknight/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::hknight_death1_wav, 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -985,9 +1007,9 @@ void cu_hknight_bolt (Ent self, glm::vec3 cu_dir, glm::vec3 cu_org)
 	{
 		// cu_spike = cu_launch_projectile(self.origin + cu_org + cu_dir * 20, cu_dir * 600, "knightspike"); // FLYMISSILE
 		v0 = (self->origin + cu_org) + (cu_dir * 20.0f);
-		cu_spike = qc::cu_launch_projectile(self, v0, cu_dir * 600.0f, QSTRS(55222, "knightspike")).ofs ();
+		cu_spike = qc::cu_launch_projectile(self, v0, cu_dir * 600.0f, qstr::knightspike).ofs ();
 		// cu_SUB_ChangeModel (cu_spike, VR_ModelOr("progs/k_spike2.mdl", "progs/k_spike.mdl"));
-		qc::cu_SUB_ChangeModel(Ent (cu_spike), Str (QI(qc::VR_ModelOr(QSTRS(76083, "progs/k_spike2.mdl"), QSTRS(55560, "progs/k_spike.mdl")).bits ())));
+		qc::cu_SUB_ChangeModel(Ent (cu_spike), Str (QI(qc::VR_ModelOr(qstr::progs_k_spike2_mdl, qstr::progs_k_spike_mdl).bits ())));
 		// cu_spike.dmg = 16 + 8 * random();
 		t0 = 8.0f * qbi::random();
 		Ent (cu_spike).set (&qfields::dmg, 16.0f + t0);
@@ -997,16 +1019,16 @@ void cu_hknight_bolt (Ent self, glm::vec3 cu_dir, glm::vec3 cu_org)
 	else
 	{
 		v0 = (self->origin + cu_org) + (cu_dir * 20.0f);
-		cu_spike = qc::cu_launch_projectile(self, v0, cu_dir * 400.0f, QSTRS(55222, "knightspike")).ofs ();
+		cu_spike = qc::cu_launch_projectile(self, v0, cu_dir * 400.0f, qstr::knightspike).ofs ();
 		// cu_SUB_ChangeModel (cu_spike, "progs/k_spike.mdl");
-		qc::cu_SUB_ChangeModel(Ent (cu_spike), QSTRS(55560, "progs/k_spike.mdl"));
+		qc::cu_SUB_ChangeModel(Ent (cu_spike), qstr::progs_k_spike_mdl);
 		// cu_spike.dmg = 8;
 		Ent (cu_spike).set (&qfields::dmg, 8.0f);
 		// cu_spike.touch = cu_spike_touch;
 	}
 	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
 	// sound (self, cu_CHAN_WEAPON, "hknight/attack1.wav", 1, cu_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(55561, "hknight/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::hknight_attack1_wav, 1.0f, G->TRUE_);
 	// }
 }
 
@@ -2159,7 +2181,7 @@ void cu_hk_idle_sound (Ent self)
 	if (qbi::random() < 0.200000003f && G->time > self->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "hknight/idle.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55566, "hknight/idle.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::hknight_idle_wav, 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -2216,7 +2238,7 @@ void cu_hknight_melee ()
 	// cu_hknight_type = cu_hknight_type + 1;
 	G->cu_hknight_type = G->cu_hknight_type + 1.0f;
 	// sound (self, cu_CHAN_WEAPON, "hknight/slash1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(55565, "hknight/slash1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::hknight_slash1_wav, 1.0f, G->TRUE_);
 	// if (cu_hknight_type == 1)
 	if (G->cu_hknight_type == 1.0f)
 	{
@@ -2268,11 +2290,11 @@ void cu_monster_hell_knight_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_hell_knight_spawn);
 	// self.classname = "monster_hell_knight";
-	game::self ().set (&qfields::classname, QSTRS(53638, "monster_hell_knight"));
+	game::self ().set (&qfields::classname, qstr::monster_hell_knight);
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/hknight.mdl");
-	bi::setmodel (G->self, QSTRS(55472, "progs/hknight.mdl"));
+	bi::setmodel (G->self, qstr::progs_hknight_mdl);
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.cu_th_stand = cu_hknight_stand1;
@@ -2292,12 +2314,12 @@ void cu_monster_hell_knight_spawn ()
 	// self.cu_th_checkattack = cu_CheckAttack;
 	game::self ().set (&qfields::cu_th_checkattack, G->cu_CheckAttack);
 	// self.cu_type = "brigade"; // no infighting amongst the hell death brigade legion squad
-	game::self ().set (&qfields::cu_type, QSTRS(76092, "brigade"));
+	game::self ().set (&qfields::cu_type, qstr::brigade);
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was slain by a Death Knight";
-		game::self ().set (&qfields::deathtype, QSTRS(76093, "was slain by a Death Knight"));
+		game::self ().set (&qfields::deathtype, qstr::was_slain_by_a_death_knight);
 	}
 	// cu_walkmonster_start ();
 	qc::cu_walkmonster_start();
@@ -2355,33 +2377,33 @@ void cu_monster_hell_knight ()
 		return;
 	}
 	// precache_model2 ("progs/hknight.mdl");
-	bi::precache_model2 (QSTRS(55472, "progs/hknight.mdl"));
+	bi::precache_model2 (qstr::progs_hknight_mdl);
 	// precache_model2 ("progs/k_spike.mdl");
-	bi::precache_model2 (QSTRS(55560, "progs/k_spike.mdl"));
+	bi::precache_model2 (qstr::progs_k_spike_mdl);
 	// precache_model2 (VR_ModelOr("progs/k_spike2.mdl", "progs/k_spike.mdl"));
-	bi::precache_model2 (Str (QI (qc::VR_ModelOr(QSTRS(76083, "progs/k_spike2.mdl"), QSTRS(55560, "progs/k_spike.mdl")).bits ())));
+	bi::precache_model2 (Str (QI (qc::VR_ModelOr(qstr::progs_k_spike2_mdl, qstr::progs_k_spike_mdl).bits ())));
 	// precache_model2 ("progs/h_hellkn.mdl");
-	bi::precache_model2 (QSTRS(53710, "progs/h_hellkn.mdl"));
+	bi::precache_model2 (qstr::progs_h_hellkn_mdl);
 	// precache_sound2 ("hknight/attack1.wav");
-	bi::precache_sound2 (QSTRS(55561, "hknight/attack1.wav"));
+	bi::precache_sound2 (qstr::hknight_attack1_wav);
 	// precache_sound2 ("hknight/death1.wav");
-	bi::precache_sound2 (QSTRS(55562, "hknight/death1.wav"));
+	bi::precache_sound2 (qstr::hknight_death1_wav);
 	// precache_sound2 ("hknight/pain1.wav");
-	bi::precache_sound2 (QSTRS(55563, "hknight/pain1.wav"));
+	bi::precache_sound2 (qstr::hknight_pain1_wav);
 	// precache_sound2 ("hknight/sight1.wav");
-	bi::precache_sound2 (QSTRS(53639, "hknight/sight1.wav"));
+	bi::precache_sound2 (qstr::hknight_sight1_wav);
 	// precache_sound ("hknight/hit.wav");  // used by C code, so don't sound2
-	bi::precache_sound (QSTRS(55564, "hknight/hit.wav"));
+	bi::precache_sound (qstr::hknight_hit_wav);
 	// precache_sound2 ("hknight/slash1.wav");
-	bi::precache_sound2 (QSTRS(55565, "hknight/slash1.wav"));
+	bi::precache_sound2 (qstr::hknight_slash1_wav);
 	// precache_sound2 ("hknight/idle.wav");
-	bi::precache_sound2 (QSTRS(55566, "hknight/idle.wav"));
+	bi::precache_sound2 (qstr::hknight_idle_wav);
 	// precache_sound2 ("hknight/grunt.wav");
-	bi::precache_sound2 (QSTRS(55567, "hknight/grunt.wav"));
+	bi::precache_sound2 (qstr::hknight_grunt_wav);
 	// precache_sound ("knight/sword1.wav");
-	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
+	bi::precache_sound (qstr::knight_sword1_wav);
 	// precache_sound ("knight/sword2.wav");
-	bi::precache_sound (QSTRS(54237, "knight/sword2.wav"));
+	bi::precache_sound (qstr::knight_sword2_wav);
 	// self.health = 250;
 	game::self ().set (&qfields::health, 250.0f);
 	// setsize (self, '-16 -16 -24', '16 16 40');

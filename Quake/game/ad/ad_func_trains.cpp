@@ -55,6 +55,22 @@ constexpr int ad_func_train_setup = 11119;
 constexpr int ad_func_train = 11120;
 constexpr int ad_train_wait = 11121;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm cannot_be_bmodel_and_model_nl {68424}; // "............ Cannot be bmodel AND model!\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm going_nowhere_without_target_nl {68428}; // "............ going nowhere without target!\n"
+constexpr game::StrImm maps_e2m7_bsp {68425}; // "maps/e2m7.bsp"
+constexpr game::StrImm maps_e3m3_bsp {68426}; // "maps/e3m3.bsp"
+constexpr game::StrImm plats_medplat1_wav {56763}; // "plats/medplat1.wav"
+constexpr game::StrImm plats_medplat2_wav {56764}; // "plats/medplat2.wav"
+constexpr game::StrImm plats_plat1_wav {56761}; // "plats/plat1.wav"
+constexpr game::StrImm plats_plat2_wav {56762}; // "plats/plat2.wav"
+constexpr game::StrImm plats_train1_wav {56768}; // "plats/train1.wav"
+constexpr game::StrImm plats_train2_wav {56767}; // "plats/train2.wav"
+constexpr game::StrImm start_on_off_both_active_nl {68427}; // "............ Start on + off both active!\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -74,7 +90,7 @@ void ad_func_train_stop (Ent self)
 	t0 = self->sounds > 0.0f;
 	if (QI(t0))
 	{
-		t1 = QI(QCPP_SNE(self->noise, QSTR(53425, "")));
+		t1 = QI(QCPP_SNE(self->noise, qstr::empty));
 	}
 	if (t0 && QF(t1))
 	{
@@ -392,7 +408,7 @@ s524758:
 	t0 = E(G->self)->sounds > 0.0f;
 	if (QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, "")));
+		t1 = QI(QCPP_SNE(E(G->self)->noise1, qstr::empty));
 	}
 	if (t0 && QF(t1))
 	{
@@ -838,7 +854,7 @@ void ad_func_train_off (Ent self)
 	// self.solid = ad_SOLID_NOT;    // No world interaction
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");    // Remove any bmodel/model
-	bi::setmodel (self, QSTRS(53425, ""));
+	bi::setmodel (self, qstr::empty);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM); // Stop any sound
 	qc::sound(self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// setorigin(self, self.ad_finaldest); // Instantly move to final destionation
@@ -939,7 +955,7 @@ void ad_func_train_setup ()
 	if (self->ad_movestart)
 	{
 		// if (self.targetname == "" || self.spawnflags & ad_TRAIN_STARTON) {
-		if (QCPP_SEQ(self->targetname, QSTR(53425, "")) || (float)((int)self->spawnflags & (int)G->TRUE_))
+		if (QCPP_SEQ(self->targetname, qstr::empty) || (float)((int)self->spawnflags & (int)G->TRUE_))
 		{
 			// self.nextthink = self.ltime + 0.1;
 			self.set (&qfields::nextthink, self->ltime + 0.100000001f);
@@ -968,33 +984,33 @@ void ad_func_train ()
 		break;
 	case 1:
 		// self.noise = ("plats/train2.wav");
-		game::self ().set (&qfields::noise, QSTRS(56767, "plats/train2.wav"));
+		game::self ().set (&qfields::noise, qstr::plats_train2_wav);
 		// self.noise1 = ("plats/train1.wav");
-		game::self ().set (&qfields::noise1, QSTRS(56768, "plats/train1.wav"));
+		game::self ().set (&qfields::noise1, qstr::plats_train1_wav);
 		// else if (self.sounds == 11) {
 		break;
 	case 11:
 		// self.noise = "plats/plat2.wav";
-		game::self ().set (&qfields::noise, QSTRS(56762, "plats/plat2.wav"));
+		game::self ().set (&qfields::noise, qstr::plats_plat2_wav);
 		// self.noise1 = "plats/plat1.wav";
-		game::self ().set (&qfields::noise1, QSTRS(56761, "plats/plat1.wav"));
+		game::self ().set (&qfields::noise1, qstr::plats_plat1_wav);
 		// else if (self.sounds == 12) {
 		break;
 	case 12:
 		// self.noise = "plats/medplat2.wav";
-		game::self ().set (&qfields::noise, QSTRS(56764, "plats/medplat2.wav"));
+		game::self ().set (&qfields::noise, qstr::plats_medplat2_wav);
 		// self.noise1 = "plats/medplat1.wav";
-		game::self ().set (&qfields::noise1, QSTRS(56763, "plats/medplat1.wav"));
+		game::self ().set (&qfields::noise1, qstr::plats_medplat1_wav);
 		// else {
 		// if (self.noise == "") self.noise = ad_SOUND_EMPTY;
 		break;
 	default:
-		if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->noise, qstr::empty))
 		{
 			game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
-		if (QCPP_SEQ(E(G->self)->noise1, QSTR(53425, "")))
+		if (QCPP_SEQ(E(G->self)->noise1, qstr::empty))
 		{
 			game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 		}
@@ -1034,7 +1050,7 @@ void ad_func_train ()
 	if (t0 && t1)
 	{
 		// dprint("\b[FUNC_TRAIN]\b Cannot be bmodel AND model!\n");
-		bi::dprint (QSTRS(68424, "............ Cannot be bmodel AND model!\n"));
+		bi::dprint (qstr::cannot_be_bmodel_and_model_nl);
 		// self.spawnflags = self.spawnflags - ad_TRAIN_MODEL;
 		game::self ().set (&qfields::spawnflags, E(G->self)->spawnflags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
@@ -1049,7 +1065,7 @@ void ad_func_train ()
 		// self.ad_finaldest = self.ad_dest0;   // Save reset location
 		game::self ().set (&qfields::ad_finaldest, E(G->self)->ad_dest0);
 		// setmodel(self, "");      // no longer need bmodel
-		bi::setmodel (G->self, QSTRS(53425, ""));
+		bi::setmodel (G->self, qstr::empty);
 		// setorigin(self, self.ad_finaldest);  // Move entity to world origin
 		bi::setorigin (G->self, E(G->self)->ad_finaldest);
 		// if (self.mdl) precache_model(self.mdl); // Any custom model defined?
@@ -1086,12 +1102,12 @@ void ad_func_train ()
 		game::self ().set (&qfields::ad_faceangle, 0.0f);
 		// if (world.model == "maps/e2m7.bsp") self.spawnflags = 0;
 	}
-	if (QCPP_SEQ(E(G->world)->model, QSTR(68425, "maps/e2m7.bsp")))
+	if (QCPP_SEQ(E(G->world)->model, qstr::maps_e2m7_bsp))
 	{
 		game::self ().set (&qfields::spawnflags, 0.0f);
 		// else if (world.model == "maps/e3m3.bsp") self.spawnflags = 0;
 	}
-	else if (QCPP_SEQ(E(G->world)->model, QSTR(68426, "maps/e3m3.bsp")))
+	else if (QCPP_SEQ(E(G->world)->model, qstr::maps_e3m3_bsp))
 	{
 		game::self ().set (&qfields::spawnflags, 0.0f);
 	}
@@ -1105,7 +1121,7 @@ void ad_func_train ()
 	if (t0 && t1)
 	{
 		// dprint("\b[FUNC_TRAIN]\b Start on + off both active!\n");
-		bi::dprint (QSTRS(68427, "............ Start on + off both active!\n"));
+		bi::dprint (qstr::start_on_off_both_active_nl);
 	}
 	// if (self.spawnflags & ad_TRAIN_REVERSE) self.ad_direction = 1;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
@@ -1118,7 +1134,7 @@ void ad_func_train ()
 		game::self ().set (&qfields::ad_direction, 0.0f);
 		// if (self.targetname != "") self.use = ad_entity_state_use;
 	}
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -1131,10 +1147,10 @@ void ad_func_train ()
 	// self.ad_estate_disable = ad_func_train_disable;
 	game::self ().set (&qfields::ad_estate_disable, G->ad_func_train_disable);
 	// if (self.target == "") {
-	if (QCPP_SEQ(E(G->self)->target, QSTR(53425, "")))
+	if (QCPP_SEQ(E(G->self)->target, qstr::empty))
 	{
 		// dprint("\b[FUNC_TRAIN]\b going nowhere without target!\n");
-		bi::dprint (QSTRS(68428, "............ going nowhere without target!\n"));
+		bi::dprint (qstr::going_nowhere_without_target_nl);
 		// self.ad_estate_on();
 		QCALLD(E(G->self)->ad_estate_on);
 		// return;

@@ -44,6 +44,26 @@ constexpr int RuneApplyElder = 8011;
 constexpr int RuneHasElder = 8012;
 constexpr int RunePrecache = 8013;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm black_magic_nl_nl_strength {62646}; // "Black Magic\n\nSTRENGTH"
+constexpr game::StrImm earth_magic_nl_nl_resistance {62645}; // "Earth Magic\n\nRESISTANCE"
+constexpr game::StrImm edler_magic_nl_nl_regeneration {62648}; // "Edler Magic\n\nRegeneration"
+constexpr game::StrImm hell_magic_nl_nl_haste {62647}; // "Hell Magic\n\nHASTE"
+constexpr game::StrImm info_player_deathmatch {56544}; // "info_player_deathmatch"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_end1_mdl {53990}; // "progs/end1.mdl"
+constexpr game::StrImm progs_end2_mdl {53991}; // "progs/end2.mdl"
+constexpr game::StrImm progs_end3_mdl {53992}; // "progs/end3.mdl"
+constexpr game::StrImm progs_end4_mdl {53993}; // "progs/end4.mdl"
+constexpr game::StrImm runes_end1_wav {62325}; // "runes/end1.wav"
+constexpr game::StrImm runes_end2_wav {62649}; // "runes/end2.wav"
+constexpr game::StrImm runes_end3_wav {62650}; // "runes/end3.wav"
+constexpr game::StrImm runes_end4_wav {62651}; // "runes/end4.wav"
+constexpr game::StrImm weapons_pkup_wav {53931}; // "weapons/pkup.wav"
+constexpr game::StrImm you_already_have_a_rune_nl {62644}; // "You already have a rune\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -60,7 +80,7 @@ void RuneTouch (Ent self)
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname != "player" || other.health <= 0)
-	t0 = QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player")));
+	t0 = QI(QCPP_SNE(E(G->other)->classname, qstr::player));
 	if (!t0)
 	{
 		t1 = E(G->other)->health <= 0.0f;
@@ -77,7 +97,7 @@ void RuneTouch (Ent self)
 		if (E(G->other)->runetime < G->time)
 		{
 			// centerprint(other, "You already have a rune\n");
-			qc::centerprint(G->other, QSTRS(62644, "You already have a rune\n"));
+			qc::centerprint(G->other, qstr::you_already_have_a_rune_nl);
 		}
 		// other.runetime = time + 5;
 		G->other.set (&qfields::runetime, G->time + 5.0f);
@@ -88,30 +108,30 @@ void RuneTouch (Ent self)
 	t0 = QI((float)((int)E(G->other)->rune | (int)self->rune));
 	G->other.set (&qfields::rune, QF(t0));
 	// VR_SoundVaried(other, CHAN_ITEM, "weapons/pkup.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(53931, "weapons/pkup.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_pkup_wav, 1.0f, G->TRUE_);
 	// if(self.rune & ITEM_RUNE1)
 	if ((float)((int)self->rune & (int)G->TRUE_) != 0.0f)
 	{
 		// centerprint(other, "Earth Magic\n\nRESISTANCE");
-		qc::centerprint(G->other, QSTRS(62645, "Earth Magic\n\nRESISTANCE"));
+		qc::centerprint(G->other, qstr::earth_magic_nl_nl_resistance);
 		// else if(self.rune & ITEM_RUNE2)
 	}
 	else if ((float)((int)self->rune & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// centerprint(other, "Black Magic\n\nSTRENGTH");
-		qc::centerprint(G->other, QSTRS(62646, "Black Magic\n\nSTRENGTH"));
+		qc::centerprint(G->other, qstr::black_magic_nl_nl_strength);
 		// else if(self.rune & ITEM_RUNE3)
 	}
 	else if ((float)((int)self->rune & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// centerprint(other, "Hell Magic\n\nHASTE");
-		qc::centerprint(G->other, QSTRS(62647, "Hell Magic\n\nHASTE"));
+		qc::centerprint(G->other, qstr::hell_magic_nl_nl_haste);
 		// else if(self.rune & ITEM_RUNE4)
 	}
 	else if ((float)((int)self->rune & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// centerprint(other, "Edler Magic\n\nRegeneration");
-		qc::centerprint(G->other, QSTRS(62648, "Edler Magic\n\nRegeneration"));
+		qc::centerprint(G->other, qstr::edler_magic_nl_nl_regeneration);
 	}
 	// remove(self);
 	bi::remove (self);
@@ -126,7 +146,7 @@ Ent RuneSpawnPoint ()
 	// "info_player_deathmatch");
 s389329:
 	frame.loop ();
-	G->rune_spawn_spot = Ent (bi::find (G->rune_spawn_spot, fld::classname, QSTRS(56544, "info_player_deathmatch")).ofs ());
+	G->rune_spawn_spot = Ent (bi::find (G->rune_spawn_spot, fld::classname, qstr::info_player_deathmatch).ofs ());
 	// if(rune_spawn_spot != world)
 	if (!(G->rune_spawn_spot != G->world)) goto s389329;
 	// return rune_spawn_spot;
@@ -193,25 +213,25 @@ void SpawnRune (float r, Ent spot)
 	if ((float)((int)r & (int)G->TRUE_) != 0.0f)
 	{
 		// setmodel(item, "progs/end1.mdl");
-		bi::setmodel (Ent (item), QSTRS(53990, "progs/end1.mdl"));
+		bi::setmodel (Ent (item), qstr::progs_end1_mdl);
 		// else if(r & ITEM_RUNE2)
 	}
 	else if ((float)((int)r & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setmodel(item, "progs/end2.mdl");
-		bi::setmodel (Ent (item), QSTRS(53991, "progs/end2.mdl"));
+		bi::setmodel (Ent (item), qstr::progs_end2_mdl);
 		// else if(r & ITEM_RUNE3)
 	}
 	else if ((float)((int)r & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// setmodel(item, "progs/end3.mdl");
-		bi::setmodel (Ent (item), QSTRS(53992, "progs/end3.mdl"));
+		bi::setmodel (Ent (item), qstr::progs_end3_mdl);
 		// else if(r & ITEM_RUNE4)
 	}
 	else if ((float)((int)r & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// setmodel(item, "progs/end4.mdl");
-		bi::setmodel (Ent (item), QSTRS(53993, "progs/end4.mdl"));
+		bi::setmodel (Ent (item), qstr::progs_end4_mdl);
 	}
 	// setsize(item, '-16 -16 0', '16 16 56');
 	bi::setsize (Ent (item), glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
@@ -318,7 +338,7 @@ float RuneApplyEarth (float damage, Ent who)
 		if (E(who)->rune1_last_noise_time < G->time)
 		{
 			// sound(who, CHAN_ITEM, "runes/end1.wav", 1, ATTN_NORM);
-			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(62325, "runes/end1.wav"), 1.0f, G->TRUE_);
+			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::runes_end1_wav, 1.0f, G->TRUE_);
 			// who.rune1_last_noise_time = time + 1.0;
 			who.set (&qfields::rune1_last_noise_time, G->time + 1.0f);
 		}
@@ -341,7 +361,7 @@ void RuneApplyBlackNoise (Ent who)
 		if (E(who)->rune2_last_noise_time < G->time)
 		{
 			// sound(who, CHAN_ITEM, "runes/end2.wav", 1, ATTN_NORM);
-			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(62649, "runes/end2.wav"), 1.0f, G->TRUE_);
+			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::runes_end2_wav, 1.0f, G->TRUE_);
 			// who.rune2_last_noise_time = time + 1.0;
 			who.set (&qfields::rune2_last_noise_time, G->time + 1.0f);
 		}
@@ -381,7 +401,7 @@ float RuneApplyHell (float tvalue, Ent who)
 		if (E(who)->rune3_last_noise_time < G->time)
 		{
 			// sound(who, CHAN_ITEM, "runes/end3.wav", 1, ATTN_NORM);
-			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(62650, "runes/end3.wav"), 1.0f, G->TRUE_);
+			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::runes_end3_wav, 1.0f, G->TRUE_);
 			// who.rune3_last_noise_time = time + 1.0;
 			who.set (&qfields::rune3_last_noise_time, G->time + 1.0f);
 		}
@@ -463,7 +483,7 @@ void RuneApplyElder (Ent who)
 		if (E(who)->rune4_last_regen_time < G->time && E(who)->health < 100.0f)
 		{
 			// sound(who, CHAN_ITEM, "runes/end4.wav", 1, ATTN_NORM);
-			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(62651, "runes/end4.wav"), 1.0f, G->TRUE_);
+			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::runes_end4_wav, 1.0f, G->TRUE_);
 			// who.health = who.health + 5;
 			who.set (&qfields::health, E(who)->health + 5.0f);
 			// if(who.health > 100)
@@ -508,21 +528,21 @@ void RunePrecache ()
 		if ((float)((int)qbi::cvar_hget(G->cvarh_gamecfg) & (int)G->TRUE_) != 0.0f)
 		{
 			// precache_model("progs/end1.mdl");
-			bi::precache_model (QSTRS(53990, "progs/end1.mdl"));
+			bi::precache_model (qstr::progs_end1_mdl);
 			// precache_model("progs/end2.mdl");
-			bi::precache_model (QSTRS(53991, "progs/end2.mdl"));
+			bi::precache_model (qstr::progs_end2_mdl);
 			// precache_model("progs/end3.mdl");
-			bi::precache_model (QSTRS(53992, "progs/end3.mdl"));
+			bi::precache_model (qstr::progs_end3_mdl);
 			// precache_model("progs/end4.mdl");
-			bi::precache_model (QSTRS(53993, "progs/end4.mdl"));
+			bi::precache_model (qstr::progs_end4_mdl);
 			// precache_sound("runes/end1.wav");
-			bi::precache_sound (QSTRS(62325, "runes/end1.wav"));
+			bi::precache_sound (qstr::runes_end1_wav);
 			// precache_sound("runes/end2.wav");
-			bi::precache_sound (QSTRS(62649, "runes/end2.wav"));
+			bi::precache_sound (qstr::runes_end2_wav);
 			// precache_sound("runes/end3.wav");
-			bi::precache_sound (QSTRS(62650, "runes/end3.wav"));
+			bi::precache_sound (qstr::runes_end3_wav);
 			// precache_sound("runes/end4.wav");
-			bi::precache_sound (QSTRS(62651, "runes/end4.wav"));
+			bi::precache_sound (qstr::runes_end4_wav);
 		}
 		// };
 	}

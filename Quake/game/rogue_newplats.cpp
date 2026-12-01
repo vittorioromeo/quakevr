@@ -53,6 +53,23 @@ constexpr int plat2_center_touch = 7962;
 constexpr int plat2_crush = 7963;
 constexpr int func_new_plat = 7964;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm plat {56292}; // "plat"
+constexpr game::StrImm plat2_crush_bad_self_state_nl {62445}; // "plat2_crush: bad self.state\n"
+constexpr game::StrImm plat_new_crush_bad_self_state {62444}; // "plat_new_crush: bad self.state\n"
+constexpr game::StrImm plats_medplat1_wav {56763}; // "plats/medplat1.wav"
+constexpr game::StrImm plats_medplat2_wav {56764}; // "plats/medplat2.wav"
+constexpr game::StrImm plats_plat1_wav {56761}; // "plats/plat1.wav"
+constexpr game::StrImm plats_plat2_wav {56762}; // "plats/plat2.wav"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm rogue {62305}; // "Rogue"
+constexpr game::StrImm sound_plats_medplat1_wav {62446}; // "sound/plats/medplat1.wav"
+constexpr game::StrImm sound_plats_medplat2_wav {62447}; // "sound/plats/medplat2.wav"
+constexpr game::StrImm sound_plats_plat1_wav {62448}; // "sound/plats/plat1.wav"
+constexpr game::StrImm sound_plats_plat2_wav {62449}; // "sound/plats/plat2.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -145,7 +162,7 @@ void dn_and_wait_crush ()
 		return;
 	}
 	// objerror ("plat_new_crush: bad self.state\n");
-	bi::objerror (QSTRS(62444, "plat_new_crush: bad self.state\n"));
+	bi::objerror (qstr::plat_new_crush_bad_self_state);
 	// };
 }
 
@@ -243,7 +260,7 @@ void toggle_crush ()
 		return;
 	}
 	// objerror ("plat_new_crush: bad self.state\n");
-	bi::objerror (QSTRS(62444, "plat_new_crush: bad self.state\n"));
+	bi::objerror (qstr::plat_new_crush_bad_self_state);
 	// };
 }
 
@@ -584,7 +601,7 @@ void plat2_center_touch ()
 	float otherState;
 	glm::vec3 platPosition;
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -724,7 +741,7 @@ void plat2_crush ()
 		return;
 	}
 	// objerror ("plat2_crush: bad self.state\n");
-	bi::objerror (QSTRS(62445, "plat2_crush: bad self.state\n"));
+	bi::objerror (qstr::plat2_crush_bad_self_state_nl);
 	// };
 }
 
@@ -772,7 +789,7 @@ void func_new_plat (Ent self)
 	const FnFrame frame (fnum::func_new_plat);
 	float negativeHeight, t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/plats/medplat1.wav", "sound/plats/medplat2.wav", "sound/plats/plat1.wav", "sound/plats/plat2.wav"), "Rogue")) { return; 
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62446, "sound/plats/medplat1.wav"), QSTRS(62447, "sound/plats/medplat2.wav"), QSTRS(62448, "sound/plats/plat1.wav"), QSTRS(62449, "sound/plats/plat2.wav")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::sound_plats_medplat1_wav, qstr::sound_plats_medplat2_wav, qstr::sound_plats_plat1_wav, qstr::sound_plats_plat2_wav), qstr::rogue);
 	if (!QI(t0))
 	{
 		return;
@@ -801,32 +818,32 @@ void func_new_plat (Ent self)
 	if (self->sounds == 1.0f)
 	{
 		// precache_sound("plats/plat1.wav");
-		bi::precache_sound (QSTRS(56761, "plats/plat1.wav"));
+		bi::precache_sound (qstr::plats_plat1_wav);
 		// precache_sound("plats/plat2.wav");
-		bi::precache_sound (QSTRS(56762, "plats/plat2.wav"));
+		bi::precache_sound (qstr::plats_plat2_wav);
 		// self.noise = "plats/plat1.wav";
-		self.set (&qfields::noise, QSTRS(56761, "plats/plat1.wav"));
+		self.set (&qfields::noise, qstr::plats_plat1_wav);
 		// self.noise1 = "plats/plat2.wav";
-		self.set (&qfields::noise1, QSTRS(56762, "plats/plat2.wav"));
+		self.set (&qfields::noise1, qstr::plats_plat2_wav);
 	}
 	// if(self.sounds == 2)
 	if (self->sounds == 2.0f)
 	{
 		// precache_sound("plats/medplat1.wav");
-		bi::precache_sound (QSTRS(56763, "plats/medplat1.wav"));
+		bi::precache_sound (qstr::plats_medplat1_wav);
 		// precache_sound("plats/medplat2.wav");
-		bi::precache_sound (QSTRS(56764, "plats/medplat2.wav"));
+		bi::precache_sound (qstr::plats_medplat2_wav);
 		// self.noise = "plats/medplat1.wav";
-		self.set (&qfields::noise, QSTRS(56763, "plats/medplat1.wav"));
+		self.set (&qfields::noise, qstr::plats_medplat1_wav);
 		// self.noise1 = "plats/medplat2.wav";
-		self.set (&qfields::noise1, QSTRS(56764, "plats/medplat2.wav"));
+		self.set (&qfields::noise1, qstr::plats_medplat2_wav);
 	}
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "plat";
-	self.set (&qfields::classname, QSTRS(56292, "plat"));
+	self.set (&qfields::classname, qstr::plat);
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;

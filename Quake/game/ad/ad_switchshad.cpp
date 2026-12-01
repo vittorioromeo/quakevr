@@ -32,6 +32,23 @@ constexpr int ad_func_shadow_on = 10021;
 constexpr int ad_func_shadow_off = 10022;
 constexpr int ad_func_shadow = 10023;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a {55407}; // "a"
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm c {55409}; // "c"
+constexpr game::StrImm d {55410}; // "d"
+constexpr game::StrImm e {55411}; // "e"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm f {55412}; // "f"
+constexpr game::StrImm h {55414}; // "h"
+constexpr game::StrImm i {55415}; // "i"
+constexpr game::StrImm j {55416}; // "j"
+constexpr game::StrImm k {55417}; // "k"
+constexpr game::StrImm m {55419}; // "m"
+constexpr game::StrImm missing_switchableshadow_entity_key_nl {67448}; // "............. Missing _switchableshadow entity key!!!\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -99,7 +116,7 @@ void ArrayGet_ad_shad_str (float __indexg)
 			QCPP_RETURNG(g::ad_shad_str + 9); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 10.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 10.0f));
 	QCPP_RETURNG(g::ad_shad_str + 9); return;
 }
 
@@ -110,20 +127,20 @@ void ad_switch_shadow_setuparray ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_switch_shadow_setuparray);
 	// ad_shad_str[0] = "a";  ad_shad_str[1] = "c"; // Missing B
-	G->ad_shad_str[0] = QSTR(55407, "a");
-	G->ad_shad_str[1] = QSTR(55409, "c");
+	G->ad_shad_str[0] = qstr::a.id ();
+	G->ad_shad_str[1] = qstr::c.id ();
 	// ad_shad_str[2] = "d";  ad_shad_str[3] = "e";
-	G->ad_shad_str[2] = QSTR(55410, "d");
-	G->ad_shad_str[3] = QSTR(55411, "e");
+	G->ad_shad_str[2] = qstr::d.id ();
+	G->ad_shad_str[3] = qstr::e.id ();
 	// ad_shad_str[4] = "f";  ad_shad_str[5] = "h"; // Missing G
-	G->ad_shad_str[4] = QSTR(55412, "f");
-	G->ad_shad_str[5] = QSTR(55414, "h");
+	G->ad_shad_str[4] = qstr::f.id ();
+	G->ad_shad_str[5] = qstr::h.id ();
 	// ad_shad_str[6] = "i";  ad_shad_str[7] = "j";
-	G->ad_shad_str[6] = QSTR(55415, "i");
-	G->ad_shad_str[7] = QSTR(55416, "j");
+	G->ad_shad_str[6] = qstr::i.id ();
+	G->ad_shad_str[7] = qstr::j.id ();
 	// ad_shad_str[8] = "k";  ad_shad_str[9] = "m"; // Missing L
-	G->ad_shad_str[8] = QSTR(55417, "k");
-	G->ad_shad_str[9] = QSTR(55419, "m");
+	G->ad_shad_str[8] = qstr::k.id ();
+	G->ad_shad_str[9] = qstr::m.id ();
 	// };
 }
 
@@ -297,11 +314,11 @@ void ad_func_shadow ()
 	if (E(G->self)->ad_switchshadstyle == 0.0f)
 	{
 		// dprint("\b[FUNC_SHADOW]\b Missing _switchableshadow entity key!!!\n");
-		bi::dprint (QSTRS(67448, "............. Missing _switchableshadow entity key!!!\n"));
+		bi::dprint (qstr::missing_switchableshadow_entity_key_nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// setmodel (self, "");
-		bi::setmodel (G->self, QSTRS(53425, ""));
+		bi::setmodel (G->self, qstr::empty);
 		// return;
 		return;
 	}
@@ -310,7 +327,7 @@ void ad_func_shadow ()
 	// self.solid = ad_SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	bi::setmodel (G->self, QSTRS(53425, ""));
+	bi::setmodel (G->self, qstr::empty);
 	// if (self.spawnflags & ad_FUNC_SHADOW_FADING) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -328,7 +345,7 @@ void ad_func_shadow ()
 		game::self ().set (&qfields::speed, 0.0f);
 		// if (self.targetname != "") self.use = ad_entity_state_use;
 	}
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}

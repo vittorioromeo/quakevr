@@ -35,6 +35,30 @@ constexpr int VR_Deflect_Bat = 1294;
 constexpr int VR_Deflect = 1295;
 constexpr int VR_Heartbeat = 1296;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm batted_back_by_a_s {54601}; // "batted back by a %s"
+constexpr game::StrImm deflect {54604}; // "deflect"
+constexpr game::StrImm deflect_accepted_s_of_s_0f {54620}; // "deflect: accepted %s of %s, %.0f units from the swing's l..."
+constexpr game::StrImm deflect_aim_assist_towards_s_1f {54600}; // "deflect: aim assist towards %s, %.1f deg off, %.1f after\n"
+constexpr game::StrImm deflect_its_face_v_off_it {54612}; // "deflect: its face %v; off it at %.0f u/s, sent at %.0f\n"
+constexpr game::StrImm deflect_rejected_s_of_s_passing {54618}; // "deflect: rejected %s of %s, passing hand %g's weapon: %s%s\n"
+constexpr game::StrImm deflect_s_by_a_s_in {54602}; // "deflect: %s by a %s, in %v (%.0f u/s), out %v (%.0f u/s)\n"
+constexpr game::StrImm deflect_the_weapon_at_v_along {54611}; // "deflect: the weapon at %v along %v, moving %v (%.0f u/s)\n"
+constexpr game::StrImm drawn_back {54598}; // "drawn back"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm from_too_near_2f_m_of {54595}; // "from too near, %.2f m of %.2f"
+constexpr game::StrImm its_far_end_too_slow_1f {54593}; // "its far end too slow, %.1f m/s of %.1f"
+constexpr game::StrImm its_last_batting_swing_2f_s {54619}; // "; its last batting swing %.2f s ago (the window %.2f s)"
+constexpr game::StrImm no_swing {54599}; // "no swing"
+constexpr game::StrImm player_axhit2_wav {53747}; // "player/axhit2.wav"
+constexpr game::StrImm swing {54501}; // "swing"
+constexpr game::StrImm taken_down_to_reload {54597}; // "taken down to reload"
+constexpr game::StrImm the_hand_itself_too_slow_a {54594}; // "the hand itself too slow (a turn of the wrist), %.1f m/s ..."
+constexpr game::StrImm waved_back_and_forth {54596}; // "waved back and forth"
+constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -223,35 +247,35 @@ game::Str VR_Deflect_WhyName (Ent b)
 	// if(w == VR_BAT_WHY_SPEED)  { return sprintf("its far end too slow, %.1f m/s of %.1f", b.bat_why_v, b.bat_why_need); }
 	if (w == G->TRUE_)
 	{
-		return bi::sprintf (QSTRS(54593, "its far end too slow, %.1f m/s of %.1f"), E(b)->bat_why_v, E(b)->bat_why_need);
+		return bi::sprintf (qstr::its_far_end_too_slow_1f, E(b)->bat_why_v, E(b)->bat_why_need);
 	}
 	// if(w == VR_BAT_WHY_WRIST)  { return sprintf("the hand itself too slow (a turn of the wrist), %.1f m/s of %.1f", b.bat_why_v, b.bat_why_need); }
 	if (w == G->VR_ATT_DAGGER_)
 	{
-		return bi::sprintf (QSTRS(54594, "the hand itself too slow (a turn of the wrist), %.1f m/s of ..."), E(b)->bat_why_v, E(b)->bat_why_need);
+		return bi::sprintf (qstr::the_hand_itself_too_slow_a, E(b)->bat_why_v, E(b)->bat_why_need);
 	}
 	// if(w == VR_BAT_WHY_RUN)    { return sprintf("from too near, %.2f m of %.2f", b.bat_why_v, b.bat_why_need); }
 	if (w == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return bi::sprintf (QSTRS(54595, "from too near, %.2f m of %.2f"), E(b)->bat_why_v, E(b)->bat_why_need);
+		return bi::sprintf (qstr::from_too_near_2f_m_of, E(b)->bat_why_v, E(b)->bat_why_need);
 	}
 	// if(w == VR_BAT_WHY_WIGGLE) { return "waved back and forth"; }
 	if (w == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(54596, "waved back and forth"));
+		return qstr::waved_back_and_forth;
 	}
 	// if(w == VR_BAT_WHY_RELOAD) { return "taken down to reload"; }
 	if (w == G->AID_LAVA_NAILS_)
 	{
-		return game::Str (QSTR(54597, "taken down to reload"));
+		return qstr::taken_down_to_reload;
 	}
 	// if(w == VR_BAT_WHY_BACK)   { return "drawn back"; }
 	if (w == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return game::Str (QSTR(54598, "drawn back"));
+		return qstr::drawn_back;
 	}
 	// return "no swing";
-	return game::Str (QSTR(54599, "no swing"));
+	return qstr::no_swing;
 }
 
 // vr_juice.qc:144
@@ -405,7 +429,7 @@ glm::vec3 VR_Deflect_Assist (Ent e, glm::vec3 xDir, float xSpeed, Ent xThrower)
 	// VRAngleBetween(xDir, bestDir), VRAngleBetween(d, bestDir)));
 	t0 = qc::VRAngleBetween(xDir, bestDir);
 	F(OFS_RETURN) = qc::VRAngleBetween(d, bestDir);
-	bi::dprint (bi::sprintf (QSTRS(54600, "deflect: aim assist towards %s, %.1f deg off, %.1f after\n"), E(best)->classname.bits (), t0, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::deflect_aim_assist_towards_s_1f, E(best)->classname.bits (), t0, F(OFS_RETURN)));
 	// return d;
 	return d;
 }
@@ -440,12 +464,12 @@ void VR_Deflect_Send (Ent self, Ent e, glm::vec3 xVel, float xHand, game::Str xH
 	t0 = QI(E(e)->flags - (float)((int)E(e)->flags & (int)G->FL_ONGROUND_));
 	e.set (&qfields::flags, QF(t0));
 	// VR_Grenade_Return(e, sprintf("batted back by a %s", xHow)); // (an ogre's: it goes off as your launcher's)
-	bi::sprintf (QSTRS(54601, "batted back by a %s"), xHow);
+	bi::sprintf (qstr::batted_back_by_a_s, xHow);
 	qc::VR_Grenade_Return(e, game::Str (QI(F(OFS_RETURN))));
 	// string what = e.classname;
 	what = E(e)->classname.id ();
 	// if(what == "")
-	if (QCPP_SEQ(what, QSTR(53425, "")))
+	if (QCPP_SEQ(what, qstr::empty))
 	{
 		// what = e.model; // (a vore's ball has no name)
 		what = E(e)->model.id ();
@@ -453,15 +477,15 @@ void VR_Deflect_Send (Ent self, Ent e, glm::vec3 xVel, float xHand, game::Str xH
 	// dprint(sprintf("deflect: %s by a %s, in %v (%.0f u/s), out %v (%.0f u/s)\n", what, xHow, vin, vlen(vin),
 	F(OFS_RETURN) = qbi::vlen(vin);
 	// e.velocity, speed));
-	bi::dprint (bi::sprintf (QSTRS(54602, "deflect: %s by a %s, in %v (%.0f u/s), out %v (%.0f u/s)\n"), what, xHow, vin, F(OFS_RETURN), E(e)->velocity, speed));
+	bi::dprint (bi::sprintf (qstr::deflect_s_by_a_s_in, what, xHow, vin, F(OFS_RETURN), E(e)->velocity, speed));
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "weapons/tink1.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54603, "weapons/tink1.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), qstr::weapons_tink1_wav, 1.0f, G->TRUE_);
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 0.6, ATTN_NORM);
-	qc::VR_SoundVaried(self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(53747, "player/axhit2.wav"), 0.600000024f, G->TRUE_);
+	qc::VR_SoundVaried(self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), qstr::player_axhit2_wav, 0.600000024f, G->TRUE_);
 	// particle2(e.origin, dir * 120, QVR_PARTICLE_PRESET_SPARKS, 20);
 	bi::particle2 (E(e)->origin, dir * 120.0f, G->AID_LAVA_NAILS_, 20.0f);
 	// VR_Motion_Event("deflect", what, xHand, 0, e.origin, oldOwner, xHow);
-	qc::VR_Motion_Event(QSTRS(54604, "deflect"), game::Str (what), xHand, 0.0f, E(e)->origin, Ent (oldOwner), xHow);
+	qc::VR_Motion_Event(qstr::deflect, game::Str (what), xHand, 0.0f, E(e)->origin, Ent (oldOwner), xHow);
 	// if(xHand != cVR_OffHand)
 	if (xHand != G->cVR_OffHand)
 	{
@@ -624,11 +648,11 @@ void VR_Deflect_Bat ()
 	want = want * qc::VR_Deflect_Pay(game::self (), xHand, Ent (b));
 	// dprint(sprintf("deflect: the weapon at %v along %v, moving %v (%.0f u/s)\n", c, axis, vbat, vlen(vbat)));
 	F(OFS_RETURN) = qbi::vlen(vbat);
-	bi::dprint (bi::sprintf (QSTRS(54611, "deflect: the weapon at %v along %v, moving %v (%.0f u/s)\n"), c, axis, vbat, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::deflect_the_weapon_at_v_along, c, axis, vbat, F(OFS_RETURN)));
 	// dprint(sprintf("deflect: its face %v; off it at %.0f u/s, sent at %.0f\n", n, speed, want));
-	bi::dprint (bi::sprintf (QSTRS(54612, "deflect: its face %v; off it at %.0f u/s, sent at %.0f\n"), n, speed, want));
+	bi::dprint (bi::sprintf (qstr::deflect_its_face_v_off_it, n, speed, want));
 	// VR_Deflect_Send(e, v * (want / speed), xHand, "swing");
-	qc::VR_Deflect_Send(game::self (), Ent (e), v * (want / speed), xHand, QSTRS(54501, "swing"));
+	qc::VR_Deflect_Send(game::self (), Ent (e), v * (want / speed), xHand, qstr::swing);
 	// };
 	QCPP_DONE(); return;
 }
@@ -856,14 +880,14 @@ void VR_Deflect (float xHand, Ent b)
 					if (QI(t9))
 					{
 						// sprintf("; its last batting swing %.2f s ago (the window %.2f s)", time - b.bat_newest, window) : ""));
-						t9 = bi::sprintf (QSTRS(54619, "; its last batting swing %.2f s ago (the window %.2f s)"), G->time - E(b)->bat_newest, window).bits ();
+						t9 = bi::sprintf (qstr::its_last_batting_swing_2f_s, G->time - E(b)->bat_newest, window).bits ();
 						ternary = QI(t9);
 					}
 					else
 					{
-						ternary = QSTR(53425, "");
+						ternary = qstr::empty.id ();
 					}
-					bi::dprint (bi::sprintf (QSTRS(54618, "deflect: rejected %s of %s, passing hand %g's weapon: %s%s\n"), E(e)->classname.bits (), E(QI(t1))->classname.bits (), xHand, t2, ternary));
+					bi::dprint (bi::sprintf (qstr::deflect_rejected_s_of_s_passing, E(e)->classname.bits (), E(QI(t1))->classname.bits (), xHand, t2, ternary));
 				}
 				// float near = 9999;
 			}
@@ -925,7 +949,7 @@ void VR_Deflect (float xHand, Ent b)
 			if (near_ < (radius + E(e)->maxs.x))
 			{
 				// "from %.2f m)\n", e.classname, e.owner.classname, near, when, b.bat_wrist, b.bat_run));
-				bi::dprint (bi::sprintf (QSTRS(54620, "deflect: accepted %s of %s, %.0f units from the swing's line..."), E(e)->classname.bits (), E(E(e)->owner)->classname.bits (), near_, when, E(b)->bat_wrist, E(b)->bat_run));
+				bi::dprint (bi::sprintf (qstr::deflect_accepted_s_of_s_0f, E(e)->classname.bits (), E(E(e)->owner)->classname.bits (), near_, when, E(b)->bat_wrist, E(b)->bat_run));
 				// VR_Deflect_Bat(e, b.bat_a[nearK], b.bat_b[nearK], b.bat_va[nearK], b.bat_vb[nearK], from, to, nearS,
 				t1 = nearK * 3.0f;
 				v3.x = (qc::ArrayGet_bat_a(t1), F(OFS_RETURN));

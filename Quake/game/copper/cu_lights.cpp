@@ -58,6 +58,44 @@ constexpr int cu_target_lightstyle_go = 22589;
 constexpr int cu_target_lightstyle_use = 22590;
 constexpr int cu_target_lightstyle = 22591;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a {55407}; // "a"
+constexpr game::StrImm ambience_buzz1_wav {56717}; // "ambience/buzz1.wav"
+constexpr game::StrImm ambience_fire1_wav {55271}; // "ambience/fire1.wav"
+constexpr game::StrImm ambience_fl_hum1_wav {56716}; // "ambience/fl_hum1.wav"
+constexpr game::StrImm azam {76001}; // "azam"
+constexpr game::StrImm b {55408}; // "b"
+constexpr game::StrImm but_no_style_set_nl {75992}; // " but no style # set\n"
+constexpr game::StrImm c {55409}; // "c"
+constexpr game::StrImm d {55410}; // "d"
+constexpr game::StrImm e {55411}; // "e"
+constexpr game::StrImm f {55412}; // "f"
+constexpr game::StrImm g {55413}; // "g"
+constexpr game::StrImm h {55414}; // "h"
+constexpr game::StrImm i {55415}; // "i"
+constexpr game::StrImm j {55416}; // "j"
+constexpr game::StrImm k {55417}; // "k"
+constexpr game::StrImm l {55418}; // "l"
+constexpr game::StrImm light_at {75990}; // "........ light at "
+constexpr game::StrImm light_candle {75993}; // "light_candle"
+constexpr game::StrImm m {55419}; // "m"
+constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm progs_candle1_mdl {75994}; // "progs/candle1.mdl"
+constexpr game::StrImm progs_candle2_mdl {75995}; // "progs/candle2.mdl"
+constexpr game::StrImm progs_candle3_mdl {75996}; // "progs/candle3.mdl"
+constexpr game::StrImm progs_flame2_mdl {55323}; // "progs/flame2.mdl"
+constexpr game::StrImm progs_flame_mdl {56719}; // "progs/flame.mdl"
+constexpr game::StrImm progs_s_light_spr {56718}; // "progs/s_light.spr"
+constexpr game::StrImm target_lightstyle_couldn_t_find_target {75997}; // "target_lightstyle couldn't find target "
+constexpr game::StrImm target_lightstyle_couldn_t_find_target2 {75998}; // "target_lightstyle couldn't find target2 "
+constexpr game::StrImm target_lightstyle_couldn_t_find_target3 {75999}; // "target_lightstyle couldn't find target3 "
+constexpr game::StrImm target_lightstyle_couldn_t_find_target4 {76000}; // "target_lightstyle couldn't find target4 "
+constexpr game::StrImm with_message {75991}; // " with message "
+constexpr game::StrImm z {55421}; // "z"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -131,7 +169,7 @@ Str cu_GetLightStyle (float cu_st)
 	if (G->cu_icantsee != 0.0f)
 	{
 		// return "z";
-		return Str (QSTR(55421, "z"));
+		return qstr::z;
 	}
 	// return cu_light0;
 	return Str (G->cu_light0);
@@ -267,70 +305,70 @@ Str cu_light_str (float cu_f)
 	// if (cu_bright <= 0 ) return "a";
 	if (cu_bright <= 0.0f)
 	{
-		return Str (QSTR(55407, "a"));
+		return qstr::a;
 	}
 	// if (cu_bright >= 12) return "m";
 	if (cu_bright >= 12.0f)
 	{
-		return Str (QSTR(55419, "m"));
+		return qstr::m;
 	}
 	// if (cu_bright == 1 ) return "b";
 	if (cu_bright == 1.0f)
 	{
-		return Str (QSTR(55408, "b"));
+		return qstr::b;
 	}
 	// if (cu_bright == 2 ) return "c";
 	if (cu_bright == 2.0f)
 	{
-		return Str (QSTR(55409, "c"));
+		return qstr::c;
 	}
 	// if (cu_bright == 3 ) return "d";
 	if (cu_bright == 3.0f)
 	{
-		return Str (QSTR(55410, "d"));
+		return qstr::d;
 	}
 	// if (cu_bright == 4 ) return "e";
 	if (cu_bright == 4.0f)
 	{
-		return Str (QSTR(55411, "e"));
+		return qstr::e;
 	}
 	// if (cu_bright == 5 ) return "f";
 	if (cu_bright == 5.0f)
 	{
-		return Str (QSTR(55412, "f"));
+		return qstr::f;
 	}
 	// if (cu_bright == 6 ) return "g";
 	if (cu_bright == 6.0f)
 	{
-		return Str (QSTR(55413, "g"));
+		return qstr::g;
 	}
 	// if (cu_bright == 7 ) return "h";
 	if (cu_bright == 7.0f)
 	{
-		return Str (QSTR(55414, "h"));
+		return qstr::h;
 	}
 	// if (cu_bright == 8 ) return "i";
 	if (cu_bright == 8.0f)
 	{
-		return Str (QSTR(55415, "i"));
+		return qstr::i;
 	}
 	// if (cu_bright == 9 ) return "j";
 	if (cu_bright == 9.0f)
 	{
-		return Str (QSTR(55416, "j"));
+		return qstr::j;
 	}
 	// if (cu_bright == 10) return "k";
 	if (cu_bright == 10.0f)
 	{
-		return Str (QSTR(55417, "k"));
+		return qstr::k;
 	}
 	// if (cu_bright == 11) return "l";
 	if (cu_bright == 11.0f)
 	{
-		return Str (QSTR(55418, "l"));
+		return qstr::l;
 	}
 	// return "a";
-	return Str (QSTR(55407, "a"));
+	return qstr::a;
 }
 
 // copper/cu_lights.qc:226
@@ -391,7 +429,7 @@ void cu_light_message (Ent self)
 			return;
 		}
 		// cu_dprint5("\bwarning:\b light at ", vtos(self.origin), " with message ", self.message, " but no style # set\n");
-		qc::cu_dprint5(QSTRS(75990, "........ light at "), Str (QI(bi::vtos (self->origin).bits ())), QSTRS(75991, " with message "), self->message, QSTRS(75992, " but no style # set\n"));
+		qc::cu_dprint5(qstr::light_at, Str (QI(bi::vtos (self->origin).bits ())), qstr::with_message, self->message, qstr::but_no_style_set_nl);
 	}
 	// }
 }
@@ -558,19 +596,19 @@ void cu_light_fluoro (Ent self)
 		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			// lightstyle(self.style, "a");
-			bi::lightstyle (self->style, QSTRS(55407, "a"));
+			bi::lightstyle (self->style, qstr::a);
 			// else
 			// lightstyle(self.style, "m");
 		}
 		else
 		{
-			bi::lightstyle (self->style, QSTRS(55419, "m"));
+			bi::lightstyle (self->style, qstr::m);
 			// precache_sound ("ambience/fl_hum1.wav");
 		}
 	}
-	bi::precache_sound (QSTRS(56716, "ambience/fl_hum1.wav"));
+	bi::precache_sound (qstr::ambience_fl_hum1_wav);
 	// ambientsound (self.origin, "ambience/fl_hum1.wav", 0.5, cu_ATTN_STATIC);
-	bi::ambientsound (self->origin, QSTRS(56716, "ambience/fl_hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_fl_hum1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 }
 
@@ -619,9 +657,9 @@ void cu_light_fluorospark (Ent self)
 		self.set (&qfields::style, 10.0f);
 	}
 	// precache_sound ("ambience/buzz1.wav");
-	bi::precache_sound (QSTRS(56717, "ambience/buzz1.wav"));
+	bi::precache_sound (qstr::ambience_buzz1_wav);
 	// ambientsound (self.origin, "ambience/buzz1.wav", 0.5, cu_ATTN_STATIC);
-	bi::ambientsound (self->origin, QSTRS(56717, "ambience/buzz1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_buzz1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 }
 
@@ -664,9 +702,9 @@ void cu_light_globe (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_globe);
 	// precache_model ("progs/s_light.spr");
-	bi::precache_model (QSTRS(56718, "progs/s_light.spr"));
+	bi::precache_model (qstr::progs_s_light_spr);
 	// setmodel (self, "progs/s_light.spr");
-	bi::setmodel (self, QSTRS(56718, "progs/s_light.spr"));
+	bi::setmodel (self, qstr::progs_s_light_spr);
 	// makestatic (self);
 	bi::makestatic (self);
 	// }
@@ -683,9 +721,9 @@ void cu_FireAmbient (Ent self)
 		return;
 	}
 	// precache_sound ("ambience/fire1.wav");
-	bi::precache_sound (QSTRS(55271, "ambience/fire1.wav"));
+	bi::precache_sound (qstr::ambience_fire1_wav);
 	// ambientsound (self.origin, "ambience/fire1.wav", 0.5, cu_ATTN_STATIC);
-	bi::ambientsound (self->origin, QSTRS(55271, "ambience/fire1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, qstr::ambience_fire1_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 }
 
@@ -736,11 +774,11 @@ void cu_light_torch_small_walltorch (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_torch_small_walltorch);
 	// precache_model ("progs/flame.mdl");
-	I(OFS_PARM0) = QSTR(56719, "progs/flame.mdl");
+	I(OFS_PARM0) = qstr::progs_flame_mdl.id ();
 	QCPP_BUILTIN(807872, 1, 19); // precache_model
 	// setmodel (self, "progs/flame.mdl");
 	I(OFS_PARM0) = self.ofs ();
-	I(OFS_PARM1) = QSTR(56719, "progs/flame.mdl");
+	I(OFS_PARM1) = qstr::progs_flame_mdl.id ();
 	QCPP_BUILTIN(807875, 2, 4); // setmodel
 	// cu_FireAmbient ();
 	QCPP_CALL(807876, 0, qct::cu_FireAmbient);
@@ -797,9 +835,9 @@ void cu_light_flame_large_yellow (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_flame_large_yellow);
 	// precache_model ("progs/flame2.mdl");
-	bi::precache_model (QSTRS(55323, "progs/flame2.mdl"));
+	bi::precache_model (qstr::progs_flame2_mdl);
 	// setmodel (self, "progs/flame2.mdl");
-	bi::setmodel (self, QSTRS(55323, "progs/flame2.mdl"));
+	bi::setmodel (self, qstr::progs_flame2_mdl);
 	// self.frame = 1;
 	self.set (&qfields::frame, 1.0f);
 	// cu_FireAmbient ();
@@ -856,11 +894,11 @@ void cu_light_flame_small_yellow (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_flame_small_yellow);
 	// precache_model ("progs/flame2.mdl");
-	I(OFS_PARM0) = QSTR(55323, "progs/flame2.mdl");
+	I(OFS_PARM0) = qstr::progs_flame2_mdl.id ();
 	QCPP_BUILTIN(807892, 1, 19); // precache_model
 	// setmodel (self, "progs/flame2.mdl");
 	I(OFS_PARM0) = self.ofs ();
-	I(OFS_PARM1) = QSTR(55323, "progs/flame2.mdl");
+	I(OFS_PARM1) = qstr::progs_flame2_mdl.id ();
 	QCPP_BUILTIN(807895, 2, 4); // setmodel
 	// cu_FireAmbient ();
 	QCPP_CALL(807896, 0, qct::cu_FireAmbient);
@@ -916,9 +954,9 @@ float cu_light_candle_check_bob (Ent self)
 	F(OFS_RETURN) = qbi::random();
 	self.set (&qfields::delay, F(OFS_RETURN));
 	// self.noise = ("misc/null.wav");
-	self.set (&qfields::noise, QSTRS(54326, "misc/null.wav"));
+	self.set (&qfields::noise, qstr::misc_null_wav);
 	// self.noise1 = ("misc/null.wav");
-	self.set (&qfields::noise1, QSTRS(54326, "misc/null.wav"));
+	self.set (&qfields::noise1, qstr::misc_null_wav);
 	// if (!self.distance)
 	if (!QI(self->distance))
 	{
@@ -1051,7 +1089,7 @@ s808046:
 		frame.loop ();
 		cu_c = bi::find (Ent (cu_c), fld::targetname, Str (cu_oh)).ofs ();
 		// if (cu_c.classname == "light_candle")
-		if (QCPP_SEQ(E(cu_c)->classname, QSTR(75993, "light_candle")))
+		if (QCPP_SEQ(E(cu_c)->classname, qstr::light_candle))
 		{
 			// cu_clast.cu_buddy = cu_c;
 			Ent (cu_clast).set (&qfields::cu_buddy, Ent (cu_c));
@@ -1129,17 +1167,17 @@ void cu_light_candle (Ent self)
 	{
 	case 1:
 		// self.model = "progs/candle1.mdl";
-		self.set (&qfields::model, QSTRS(75994, "progs/candle1.mdl"));
+		self.set (&qfields::model, qstr::progs_candle1_mdl);
 		// else if (self.height == 2)
 		break;
 	case 2:
 		// self.model = "progs/candle2.mdl";
-		self.set (&qfields::model, QSTRS(75995, "progs/candle2.mdl"));
+		self.set (&qfields::model, qstr::progs_candle2_mdl);
 		// else if (self.height == 3)
 		break;
 	case 3:
 		// self.model = "progs/candle3.mdl";
-		self.set (&qfields::model, QSTRS(75996, "progs/candle3.mdl"));
+		self.set (&qfields::model, qstr::progs_candle3_mdl);
 		break;
 	}
 	// precache_model2(self.model);
@@ -1379,7 +1417,7 @@ s808316:
 			// if (cu_l == world)
 			if (!(cu_l == G->world.ofs ())) goto s808316;
 			// cu_dprint3("target_lightstyle couldn't find target ", self.target, "\n");
-			qc::cu_dprint3(QSTRS(75997, "target_lightstyle couldn't find target "), self->target, QSTRS(53510, "\n"));
+			qc::cu_dprint3(qstr::target_lightstyle_couldn_t_find_target, self->target, qstr::nl);
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
@@ -1408,7 +1446,7 @@ s808344:
 			// if (cu_l == world)
 			if (!(cu_l == G->world.ofs ())) goto s808344;
 			// cu_dprint3("target_lightstyle couldn't find target2 ", self.target, "\n");
-			qc::cu_dprint3(QSTRS(75998, "target_lightstyle couldn't find target2 "), self->target, QSTRS(53510, "\n"));
+			qc::cu_dprint3(qstr::target_lightstyle_couldn_t_find_target2, self->target, qstr::nl);
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
@@ -1437,7 +1475,7 @@ s808372:
 			// if (cu_l == world)
 			if (!(cu_l == G->world.ofs ())) goto s808372;
 			// cu_dprint3("target_lightstyle couldn't find target3 ", self.target, "\n");
-			qc::cu_dprint3(QSTRS(75999, "target_lightstyle couldn't find target3 "), self->target, QSTRS(53510, "\n"));
+			qc::cu_dprint3(qstr::target_lightstyle_couldn_t_find_target3, self->target, qstr::nl);
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
@@ -1466,7 +1504,7 @@ s808400:
 			// if (cu_l == world)
 			if (!(cu_l == G->world.ofs ())) goto s808400;
 			// cu_dprint3("target_lightstyle couldn't find target4 ", self.target, "\n");
-			qc::cu_dprint3(QSTRS(76000, "target_lightstyle couldn't find target4 "), self->target, QSTRS(53510, "\n"));
+			qc::cu_dprint3(qstr::target_lightstyle_couldn_t_find_target4, self->target, qstr::nl);
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
@@ -1552,7 +1590,7 @@ void cu_target_lightstyle (Ent self)
 	if (QCPP_SEQ(self->message, G->cu_string_null))
 	{
 		// self.message = "azam"; // suitably garish accidental default
-		self.set (&qfields::message, QSTRS(76001, "azam"));
+		self.set (&qfields::message, qstr::azam);
 	}
 	// self.use = cu_target_lightstyle_use;
 	self.set (&qfields::use, G->cu_target_lightstyle_use);

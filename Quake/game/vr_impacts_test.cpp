@@ -42,6 +42,30 @@ namespace fnum
 constexpr int VR_ImpTest_Target = 4688;
 constexpr int VR_ImpTest_One = 4689;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
+constexpr game::StrImm fisthit_wav {53746}; // "fisthit.wav"
+constexpr game::StrImm imptest_ladder_g_on_s_nl {61288}; // "imptest: ladder %g on %s\n"
+constexpr game::StrImm imptest_melee_sound_blade_s_blunt {61291}; // "imptest: melee sound blade %s, blunt %s\n"
+constexpr game::StrImm imptest_nonflesh_g_nl {61290}; // "imptest: nonflesh %g\n"
+constexpr game::StrImm light_torch_small_walltorch {55270}; // "light_torch_small_walltorch"
+constexpr game::StrImm misc_explobox {55114}; // "misc_explobox"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
+constexpr game::StrImm n0 {45497}; // "0"
+constexpr game::StrImm n1 {45459}; // "1"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm player_axhit1_wav {61173}; // "player/axhit1.wav"
+constexpr game::StrImm vr_crate_piece {55119}; // "vr_crate_piece"
+constexpr game::StrImm vr_debug_impacts {51815}; // "vr_debug_impacts"
+constexpr game::StrImm vr_impact_qc_test {52464}; // "vr_impact_qc_test"
+constexpr game::StrImm vr_imptest_flesh {61286}; // "vr_imptest_flesh"
+constexpr game::StrImm vr_imptest_grenade {61287}; // "vr_imptest_grenade"
+constexpr game::StrImm vr_imptest_nail {61289}; // "vr_imptest_nail"
+constexpr game::StrImm world {58106}; // "world"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -100,7 +124,7 @@ void ArraySet_spots (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -144,7 +168,7 @@ void ArrayGet_spots (float __indexg)
 			QCPP_RETURNG(l_spots + 18); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 7.0f));
 	QCPP_RETURNG(l_spots + 18); return;
 }
 
@@ -198,7 +222,7 @@ void ArraySet_targets (float indexs___, int value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -242,7 +266,7 @@ void ArrayGet_targets (float __indexg)
 			QCPP_RETURNG(l_targets + 6); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 7.0f));
 	QCPP_RETURNG(l_targets + 6); return;
 }
 
@@ -286,7 +310,7 @@ void ArrayGet_spots_24933 (float __indexg)
 			QCPP_RETURNG(l_spots + 18); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 7.0f));
 	QCPP_RETURNG(l_spots + 18); return;
 }
 
@@ -330,7 +354,7 @@ void ArrayGet_targets_24934 (float __indexg)
 			QCPP_RETURNG(l_targets + 6); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 7.0f));
 	QCPP_RETURNG(l_targets + 6); return;
 }
 
@@ -352,36 +376,36 @@ Ent VR_ImpTest_Target (float i, glm::vec3 xAt)
 	// e.classname = i == 1 ? "vr_crate_piece" : (i == 2 ? "misc_explobox" : (i == 3 ? "vr_imptest_flesh" :
 	if (i == 1.0f)
 	{
-		ternary = QSTR(55119, "vr_crate_piece");
+		ternary = qstr::vr_crate_piece.id ();
 	}
 	else
 	{
 		if (i == 2.0f)
 		{
-			ternary_77505 = QSTR(55114, "misc_explobox");
+			ternary_77505 = qstr::misc_explobox.id ();
 		}
 		else
 		{
 			if (i == 3.0f)
 			{
-				ternary_77506 = QSTR(61286, "vr_imptest_flesh");
+				ternary_77506 = qstr::vr_imptest_flesh.id ();
 				// (i == 4 ? "monster_knight" : (i == 5 ? "light_torch_small_walltorch" : "vr_imptest_grenade"))));
 			}
 			else
 			{
 				if (i == 4.0f)
 				{
-					ternary_77507 = QSTR(53524, "monster_knight");
+					ternary_77507 = qstr::monster_knight.id ();
 				}
 				else
 				{
 					if (i == 5.0f)
 					{
-						ternary_77508 = QSTR(55270, "light_torch_small_walltorch");
+						ternary_77508 = qstr::light_torch_small_walltorch.id ();
 					}
 					else
 					{
-						ternary_77508 = QSTR(61287, "vr_imptest_grenade");
+						ternary_77508 = qstr::vr_imptest_grenade.id ();
 					}
 					ternary_77507 = ternary_77508;
 				}
@@ -421,13 +445,13 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	// bprint(sprintf("imptest: ladder %g on %s\n", k, t == world ? "world" : t.classname));
 	if (t == G->world)
 	{
-		ternary = QSTR(58106, "world");
+		ternary = qstr::world.id ();
 	}
 	else
 	{
 		ternary = E(t)->classname.id ();
 	}
-	bi::bprint (bi::sprintf (QSTRS(61288, "imptest: ladder %g on %s\n"), k, ternary));
+	bi::bprint (bi::sprintf (qstr::imptest_ladder_g_on_s_nl, k, ternary));
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// if(k == 1)
@@ -454,7 +478,7 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 		// entity m = spawn();
 		m = bi::spawn ().ofs ();
 		// m.classname = "vr_imptest_nail";
-		Ent (m).set (&qfields::classname, QSTRS(61289, "vr_imptest_nail"));
+		Ent (m).set (&qfields::classname, qstr::vr_imptest_nail);
 		// setorigin(m, at - dir * 4);
 		bi::setorigin (Ent (m), at - (dir * 4.0f));
 		// m.velocity = dir * 1000;
@@ -488,7 +512,7 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 		// float fl = VR_HitNonFlesh(t, at, dir, 15);
 		fl = qc::VR_HitNonFlesh(t, at, dir, 15.0f);
 		// bprint(sprintf("imptest: nonflesh %g\n", fl));
-		bi::bprint (bi::sprintf (QSTRS(61290, "imptest: nonflesh %g\n"), fl));
+		bi::bprint (bi::sprintf (qstr::imptest_nonflesh_g_nl, fl));
 		// };
 		return;
 	}
@@ -513,8 +537,8 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	{
 		// bprint(sprintf("imptest: melee sound blade %s, blunt %s\n", VR_Melee_HitSoundOn(t, "player/axhit1.wav", TRUE),
 		// VR_Melee_HitSoundOn(t, "fisthit.wav", FALSE)));
-		t0 = qc::VR_Melee_HitSoundOn(game::self (), t, QSTRS(61173, "player/axhit1.wav"), G->TRUE_).bits ();
-		bi::bprint (bi::sprintf (QSTRS(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, qc::VR_Melee_HitSoundOn(game::self (), t, QSTRS(53746, "fisthit.wav"), G->cVR_OffHand).bits ()));
+		t0 = qc::VR_Melee_HitSoundOn(game::self (), t, qstr::player_axhit1_wav, G->TRUE_).bits ();
+		bi::bprint (bi::sprintf (qstr::imptest_melee_sound_blade_s_blunt, t0, qc::VR_Melee_HitSoundOn(game::self (), t, qstr::fisthit_wav, G->cVR_OffHand).bits ()));
 		// };
 		return;
 	}
@@ -554,13 +578,13 @@ void VR_ImpTest_Frame ()
 		QCPP_RETURN(0, 342887); return;
 	}
 	// cvar_set("vr_impact_qc_test", "0");
-	I(g::parm0) = QSTR(52464, "vr_impact_qc_test");
-	I(g::parm1) = QSTR(45497, "0");
+	I(g::parm0) = qstr::vr_impact_qc_test.id ();
+	I(g::parm1) = qstr::n0.id ();
 	QCPP_BUILTIN(342890, 2, 49); // cvar_set
 	// entity p = VR_Player();
 	I(g::parm0) = I(g::world);
 	I(g::parm1) = I(g::classname);
-	I(g::parm2) = QSTR(53483, "player");
+	I(g::parm2) = qstr::player.id ();
 	QCPP_BUILTIN(342894, 3, 17); // find
 	I(l_p) = I(l_return);
 	// if(p == world)
@@ -575,8 +599,8 @@ void VR_ImpTest_Frame ()
 	QCPP_BUILTIN(342900, 1, 241); // cvar_hget
 	I(l_dbg) = I(l_return);
 	// cvar_set("vr_debug_impacts", "1");
-	I(g::parm0) = QSTR(51815, "vr_debug_impacts");
-	I(g::parm1) = QSTR(45459, "1");
+	I(g::parm0) = qstr::vr_debug_impacts.id ();
+	I(g::parm1) = qstr::n1.id ();
 	QCPP_BUILTIN(342904, 2, 49); // cvar_set
 	// makevectors('0 1 0' * p.angles_y);
 	I(l_locked_8383) = QCPP_LOAD(I(l_p), fld::angles_y);
@@ -679,7 +703,7 @@ void VR_ImpTest_Frame ()
 	// cvar_set("vr_debug_impacts", ftos(dbg));
 	I(g::parm0) = I(l_dbg);
 	QCPP_BUILTIN(342976, 1, 23); // ftos
-	I(g::parm0) = QSTR(51815, "vr_debug_impacts");
+	I(g::parm0) = qstr::vr_debug_impacts.id ();
 	I(g::parm1) = I(l_return);
 	QCPP_BUILTIN(342979, 2, 49); // cvar_set
 	// bprint(sprintf("imptest: %g calls\n", vr_imptest_calls));

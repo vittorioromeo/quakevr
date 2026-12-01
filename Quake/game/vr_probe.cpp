@@ -26,6 +26,37 @@ constexpr int VR_Probe_ClassKind = 9659;
 constexpr int VR_Probe_Make = 9660;
 constexpr int VR_Probe_Kinds = 9661;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm func_enemy_dispenser {66908}; // "func_enemy_dispenser"
+constexpr game::StrImm func_vr_spawner {66909}; // "func_vr_spawner"
+constexpr game::StrImm monster {57159}; // "monster_"
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
+constexpr game::StrImm monster_dog {53519}; // "monster_dog"
+constexpr game::StrImm monster_dragon {53660}; // "monster_dragon"
+constexpr game::StrImm monster_eel {53522}; // "monster_eel"
+constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
+constexpr game::StrImm monster_fish {53523}; // "monster_fish"
+constexpr game::StrImm monster_gremlin {53518}; // "monster_gremlin"
+constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
+constexpr game::StrImm monster_morph {53776}; // "monster_morph"
+constexpr game::StrImm monster_mummy {53721}; // "monster_mummy"
+constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
+constexpr game::StrImm monster_ogre_marksman {53665}; // "monster_ogre_marksman"
+constexpr game::StrImm monster_scourge {53656}; // "monster_scourge"
+constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
+constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
+constexpr game::StrImm monster_super_wrath {53774}; // "monster_super_wrath"
+constexpr game::StrImm monster_sword {53775}; // "monster_sword"
+constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
+constexpr game::StrImm monster_wizard {53633}; // "monster_wizard"
+constexpr game::StrImm monster_wrath {53644}; // "monster_wrath"
+constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
+constexpr game::StrImm probes_kinds_ready_g_bits_monsters {66910}; // "probes: kinds ready %g (bits), monsters counted %g before..."
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
@@ -154,117 +185,117 @@ float VR_Probe_ClassKind (Str c)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Probe_ClassKind);
 	// if(c == "monster_army") { return 0; }
-	if (QCPP_SEQ(c, QSTR(53651, "monster_army")))
+	if (QCPP_SEQ(c, qstr::monster_army))
 	{
 		return 0.0f;
 	}
 	// if(c == "monster_enforcer") { return 1; }
-	if (QCPP_SEQ(c, QSTR(53646, "monster_enforcer")))
+	if (QCPP_SEQ(c, qstr::monster_enforcer))
 	{
 		return 1.0f;
 	}
 	// if(c == "monster_knight") { return 2; }
-	if (QCPP_SEQ(c, QSTR(53524, "monster_knight")))
+	if (QCPP_SEQ(c, qstr::monster_knight))
 	{
 		return 2.0f;
 	}
 	// if(c == "monster_hell_knight") { return 3; }
-	if (QCPP_SEQ(c, QSTR(53638, "monster_hell_knight")))
+	if (QCPP_SEQ(c, qstr::monster_hell_knight))
 	{
 		return 3.0f;
 	}
 	// if(c == "monster_ogre") { return 4; }
-	if (QCPP_SEQ(c, QSTR(53624, "monster_ogre")))
+	if (QCPP_SEQ(c, qstr::monster_ogre))
 	{
 		return 4.0f;
 	}
 	// if(c == "monster_demon1") { return 5; }
-	if (QCPP_SEQ(c, QSTR(53520, "monster_demon1")))
+	if (QCPP_SEQ(c, qstr::monster_demon1))
 	{
 		return 5.0f;
 	}
 	// if(c == "monster_shambler") { return 6; }
-	if (QCPP_SEQ(c, QSTR(53630, "monster_shambler")))
+	if (QCPP_SEQ(c, qstr::monster_shambler))
 	{
 		return 6.0f;
 	}
 	// if(c == "monster_zombie") { return 7; }
-	if (QCPP_SEQ(c, QSTR(53635, "monster_zombie")))
+	if (QCPP_SEQ(c, qstr::monster_zombie))
 	{
 		return 7.0f;
 	}
 	// if(c == "monster_shalrath") { return 8; }
-	if (QCPP_SEQ(c, QSTR(53653, "monster_shalrath")))
+	if (QCPP_SEQ(c, qstr::monster_shalrath))
 	{
 		return 8.0f;
 	}
 	// if(c == "monster_wizard") { return 9; }
-	if (QCPP_SEQ(c, QSTR(53633, "monster_wizard")))
+	if (QCPP_SEQ(c, qstr::monster_wizard))
 	{
 		return 9.0f;
 	}
 	// if(c == "monster_dog") { return 10; }
-	if (QCPP_SEQ(c, QSTR(53519, "monster_dog")))
+	if (QCPP_SEQ(c, qstr::monster_dog))
 	{
 		return 10.0f;
 	}
 	// if(c == "monster_tarbaby") { return 11; }
-	if (QCPP_SEQ(c, QSTR(53521, "monster_tarbaby")))
+	if (QCPP_SEQ(c, qstr::monster_tarbaby))
 	{
 		return 11.0f;
 	}
 	// if(c == "monster_fish") { return 12; }
-	if (QCPP_SEQ(c, QSTR(53523, "monster_fish")))
+	if (QCPP_SEQ(c, qstr::monster_fish))
 	{
 		return 12.0f;
 	}
 	// if(c == "monster_gremlin") { return 13; }
-	if (QCPP_SEQ(c, QSTR(53518, "monster_gremlin")))
+	if (QCPP_SEQ(c, qstr::monster_gremlin))
 	{
 		return 13.0f;
 	}
 	// if(c == "monster_scourge") { return 14; }
-	if (QCPP_SEQ(c, QSTR(53656, "monster_scourge")))
+	if (QCPP_SEQ(c, qstr::monster_scourge))
 	{
 		return 14.0f;
 	}
 	// if(c == "monster_mummy") { return 15; }
-	if (QCPP_SEQ(c, QSTR(53721, "monster_mummy")))
+	if (QCPP_SEQ(c, qstr::monster_mummy))
 	{
 		return 15.0f;
 	}
 	// if(c == "monster_wrath") { return 16; }
-	if (QCPP_SEQ(c, QSTR(53644, "monster_wrath")))
+	if (QCPP_SEQ(c, qstr::monster_wrath))
 	{
 		return 16.0f;
 	}
 	// if(c == "monster_super_wrath") { return 17; }
-	if (QCPP_SEQ(c, QSTR(53774, "monster_super_wrath")))
+	if (QCPP_SEQ(c, qstr::monster_super_wrath))
 	{
 		return 17.0f;
 	}
 	// if(c == "monster_eel") { return 18; }
-	if (QCPP_SEQ(c, QSTR(53522, "monster_eel")))
+	if (QCPP_SEQ(c, qstr::monster_eel))
 	{
 		return 18.0f;
 	}
 	// if(c == "monster_sword") { return 19; }
-	if (QCPP_SEQ(c, QSTR(53775, "monster_sword")))
+	if (QCPP_SEQ(c, qstr::monster_sword))
 	{
 		return 19.0f;
 	}
 	// if(c == "monster_morph") { return 20; }
-	if (QCPP_SEQ(c, QSTR(53776, "monster_morph")))
+	if (QCPP_SEQ(c, qstr::monster_morph))
 	{
 		return 20.0f;
 	}
 	// if(c == "monster_dragon") { return 21; }
-	if (QCPP_SEQ(c, QSTR(53660, "monster_dragon")))
+	if (QCPP_SEQ(c, qstr::monster_dragon))
 	{
 		return 21.0f;
 	}
 	// if(c == "monster_ogre_marksman") { return 22; }
-	if (QCPP_SEQ(c, QSTR(53665, "monster_ogre_marksman")))
+	if (QCPP_SEQ(c, qstr::monster_ogre_marksman))
 	{
 		return 22.0f;
 	}
@@ -448,10 +479,10 @@ void VR_Probe_Kinds (float pass)
 		t0 = pass == 2.0f;
 		if (QI(t0))
 		{
-			t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(66908, "func_enemy_dispenser")));
+			t1 = QI(QCPP_SEQ(E(e)->classname, qstr::func_enemy_dispenser));
 			if (!t1)
 			{
-				t2 = QI(QCPP_SEQ(E(e)->classname, QSTR(66909, "func_vr_spawner")));
+				t2 = QI(QCPP_SEQ(E(e)->classname, qstr::func_vr_spawner));
 			}
 			t1 = QI(QF(t1) || QF(t2));
 		}
@@ -485,7 +516,7 @@ void VR_Probe_Kinds (float pass)
 				t0 = t0 && QF(t1);
 				if (QI(t0))
 				{
-					t1 = QI(QCPP_SEQ(bi::substring (E(e)->classname, 0.0f, 8.0f).id (), QSTR(57159, "monster_")));
+					t1 = QI(QCPP_SEQ(bi::substring (E(e)->classname, 0.0f, 8.0f).id (), qstr::monster));
 				}
 				if (t0 && QF(t1))
 				{
@@ -550,7 +581,7 @@ void VR_Probe_Kinds (float pass)
 	}
 	// vr_probe_counted, total_monsters));
 s443755:
-	bi::dprint (bi::sprintf (QSTRS(66910, "probes: kinds ready %g (bits), monsters counted %g before, %..."), G->vr_probe_ready, G->vr_probe_counted, G->total_monsters));
+	bi::dprint (bi::sprintf (qstr::probes_kinds_ready_g_bits_monsters, G->vr_probe_ready, G->vr_probe_counted, G->total_monsters));
 	// };
 }
 } // namespace qc

@@ -39,6 +39,21 @@ constexpr int VR_Run_EnemiesChains = 2952;
 constexpr int VR_Run_HubAsks = 2953;
 constexpr int VR_Run_TestCheck = 2954;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm start {54065}; // "start"
+constexpr game::StrImm vr_run_check_a_10_hit {57075}; // "vr_run_check: a 10 hit does %g, glass cannon %g\n"
+constexpr game::StrImm vr_run_check_guns_refused_g {57076}; // "vr_run_check: guns refused %g, melee only %g\n"
+constexpr game::StrImm vr_run_check_loadout_not_start {57074}; // "vr_run_check: loadout not start gun/melee %g (items %g, h..."
+constexpr game::StrImm vr_run_check_no_player_nl {57073}; // "vr_run_check: no player\n"
+constexpr game::StrImm vr_run_hubgo {53058}; // "vr_run_hubgo"
+constexpr game::StrImm vr_runsetup_hub_nl {57072}; // "vr_runsetup hub\n"
+constexpr game::StrImm vrstart {56533}; // "vrstart"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -164,7 +179,7 @@ float VR_Run_MonsterCopy (Ent self, float k)
 	// entity orig = other;
 	orig = G->other.ofs ();
 	// if(orig.vr_run_kind == "") return FALSE; // (gone: its edict another's now)
-	if (QCPP_SEQ(E(orig)->vr_run_kind, QSTR(53425, "")))
+	if (QCPP_SEQ(E(orig)->vr_run_kind, qstr::empty))
 	{
 		return 0.0f;
 	}
@@ -211,10 +226,10 @@ float VR_Run_HubAsks (Ent trig)
 	float inside, t0;
 	int t1 = I(81444); // (read before written on a path: the VM's slot)
 	// if(mapname != "vrstart" || trig.map != "start" || deathmatch || coop) return FALSE;
-	t0 = QCPP_SNE(G->mapname, QSTR(56533, "vrstart"));
+	t0 = QCPP_SNE(G->mapname, qstr::vrstart);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(trig)->map, QSTR(54065, "start")));
+		t1 = QI(QCPP_SNE(E(trig)->map, qstr::start));
 	}
 	if (((t0 || QF(t1)) || G->deathmatch) || G->coop)
 	{
@@ -225,7 +240,7 @@ float VR_Run_HubAsks (Ent trig)
 	if (QI(t0))
 	{
 		// cvar_set("vr_run_hubgo", "0");
-		bi::cvar_set (QSTRS(53058, "vr_run_hubgo"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_run_hubgo, qstr::n0);
 		// return FALSE;
 		return 0.0f;
 	}
@@ -242,7 +257,7 @@ float VR_Run_HubAsks (Ent trig)
 	// if(!inside) localcmd("vr_runsetup hub\n");
 	if (!QI(inside))
 	{
-		bi::localcmd (QSTRS(57072, "vr_runsetup hub\n"));
+		bi::localcmd (qstr::vr_runsetup_hub_nl);
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -257,11 +272,11 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	float ok, sg, sm, load, noShotgun, noAxe, gunHolster, meleeHolster, ternary, t0;
 	int p;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!p) { dprint("vr_run_check: no player\n"); return FALSE; }
 	if (!p)
 	{
-		bi::dprint (QSTRS(57073, "vr_run_check: no player\n"));
+		bi::dprint (qstr::vr_run_check_no_player_nl);
 		return 0.0f;
 	}
 	// float ok = TRUE;
@@ -377,7 +392,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	if (!QI(load))
 	{
 		ok = G->cVR_OffHand;
-		bi::bprint (bi::sprintf (QSTRS(57074, "vr_run_check: loadout not start gun/melee %g (items %g, hols..."), w, E(p)->items, E(p)->holsterweapon2, E(p)->holsterweapon3));
+		bi::bprint (bi::sprintf (qstr::vr_run_check_loadout_not_start, w, E(p)->items, E(p)->holsterweapon2, E(p)->holsterweapon3));
 	}
 	// if((VR_Run_Damage(p, world, 10) != (g ? 20 : 10)) || (VR_Run_Damage(world, p, 10) != 10))
 	t1 = qc::VR_Run_Damage(Ent (p), G->world, 10.0f);
@@ -393,14 +408,14 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	{
 		// { ok = FALSE; bprint(sprintf("vr_run_check: a 10 hit does %g, glass cannon %g\n", VR_Run_Damage(p, world, 10), g)); }
 		ok = G->cVR_OffHand;
-		bi::bprint (bi::sprintf (QSTRS(57075, "vr_run_check: a 10 hit does %g, glass cannon %g\n"), qc::VR_Run_Damage(Ent (p), G->world, 10.0f), g_));
+		bi::bprint (bi::sprintf (qstr::vr_run_check_a_10_hit, qc::VR_Run_Damage(Ent (p), G->world, 10.0f), g_));
 	}
 	// if((VR_Run_RefusesFire(WID_SHOTGUN) != m) || (VR_Run_RefusesPickup(WID_REVOLVER) != m) || VR_Run_RefusesFire(WID_AXE))
 	if ((qc::VR_Run_RefusesFire(4.0f) != m || qc::VR_Run_RefusesPickup(31.0f) != m) || qc::VR_Run_RefusesFire(2.0f))
 	{
 		// { ok = FALSE; bprint(sprintf("vr_run_check: guns refused %g, melee only %g\n", VR_Run_RefusesFire(WID_SHOTGUN), m)); }
 		ok = G->cVR_OffHand;
-		bi::bprint (bi::sprintf (QSTRS(57076, "vr_run_check: guns refused %g, melee only %g\n"), qc::VR_Run_RefusesFire(4.0f), m));
+		bi::bprint (bi::sprintf (qstr::vr_run_check_guns_refused_g, qc::VR_Run_RefusesFire(4.0f), m));
 	}
 	// return ok;
 	return ok;

@@ -27,6 +27,12 @@ constexpr int VR_RunMeleeOnly_IsGun = 2958;
 constexpr int VR_RunMeleeOnly_Refuses = 2959;
 constexpr int VR_RunMeleeOnly_RefusesEnt = 2960;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+constexpr game::StrImm vr_ag_weapon {54163}; // "vr_ag_weapon"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -85,10 +91,10 @@ float VR_RunMeleeOnly_RefusesEnt (game::Ent e)
 		return 0.0f;
 	}
 	// if(e.classname == "thrown_weapon" || e.classname == "vr_ag_weapon" || e.handtouch == weapon_touch ||
-	t0 = QCPP_SEQ(E(e)->classname, QSTR(53762, "thrown_weapon"));
+	t0 = QCPP_SEQ(E(e)->classname, qstr::thrown_weapon);
 	if (!QI(t0))
 	{
-		t1 = QCPP_SEQ(E(e)->classname, QSTR(54163, "vr_ag_weapon"));
+		t1 = QCPP_SEQ(E(e)->classname, qstr::vr_ag_weapon);
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))

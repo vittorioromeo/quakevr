@@ -32,6 +32,11 @@ constexpr int VR_MeleeArc_ShowSwing = 20435;
 constexpr int VR_MeleeArc_ShowSwings = 20436;
 constexpr int VR_MeleeArc_ShowLanded = 20437;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm monster_dragon {53660}; // "monster_dragon"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
@@ -48,7 +53,7 @@ float VR_MeleeRule_Of (Ent m)
 	int t1 = I(87638); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(m.classname == "monster_dragon")
-	if (QCPP_SEQ(E(m)->classname, QSTR(53660, "monster_dragon")))
+	if (QCPP_SEQ(E(m)->classname, qstr::monster_dragon))
 	{
 		// return VR_MELEE_RULE_ROUND; // (its tail all round it: rogue_dragon.qc dragon_tail, dragon_tail_touch)
 		return G->VR_ATT_DAGGER_;
@@ -132,7 +137,7 @@ float VR_MeleeRule_Reach (Ent m)
 	int t1 = I(87638); // (read before written on a path: the VM's slot)
 	int os, t0;
 	// if(m.classname == "monster_dragon")
-	if (QCPP_SEQ(E(m)->classname, QSTR(53660, "monster_dragon")))
+	if (QCPP_SEQ(E(m)->classname, qstr::monster_dragon))
 	{
 		// return 250;
 		return 250.0f;

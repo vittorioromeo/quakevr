@@ -39,6 +39,19 @@ constexpr int ad_BurnDeBuff = 10355;
 constexpr int ad_PoisonDeBuff = 10356;
 constexpr int ad_ApplyFireDmg = 10357;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm player_pain1_wav {56805}; // "player/pain1.wav"
+constexpr game::StrImm player_pain2_wav {56806}; // "player/pain2.wav"
+constexpr game::StrImm player_pain3_wav {56807}; // "player/pain3.wav"
+constexpr game::StrImm player_pain4_wav {56808}; // "player/pain4.wav"
+constexpr game::StrImm player_pain5_wav {56809}; // "player/pain5.wav"
+constexpr game::StrImm player_pain6_wav {56810}; // "player/pain6.wav"
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm v_cshift {67775}; // "v_cshift "
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -388,12 +401,12 @@ void ad_ClientDeBuff ()
 				t0 = qbi::random() < 0.5f;
 				if (QI(t0))
 				{
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56806, "player/pain2.wav"), 1.0f, G->VR_ATT_DAGGER_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_pain2_wav, 1.0f, G->VR_ATT_DAGGER_);
 					// else sound (self, ad_CHAN_VOICE, "player/pain3.wav", 1, ad_ATTN_IDLE);
 				}
 				else
 				{
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56807, "player/pain3.wav"), 1.0f, G->VR_ATT_DAGGER_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_pain3_wav, 1.0f, G->VR_ATT_DAGGER_);
 					// else if (self.ad_burning) {
 				}
 			}
@@ -403,12 +416,12 @@ void ad_ClientDeBuff ()
 				t0 = qbi::random() < 0.5f;
 				if (QI(t0))
 				{
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56805, "player/pain1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_pain1_wav, 1.0f, G->VR_ATT_DAGGER_);
 					// else sound (self, ad_CHAN_VOICE, "player/pain4.wav", 1, ad_ATTN_IDLE);
 				}
 				else
 				{
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56808, "player/pain4.wav"), 1.0f, G->VR_ATT_DAGGER_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_pain4_wav, 1.0f, G->VR_ATT_DAGGER_);
 					// if (self.ad_cshift_time < time) {
 				}
 			}
@@ -453,23 +466,23 @@ void ad_ClientDeBuff ()
 			return;
 		}
 		// stuffcmd(self, "v_cshift ");
-		qc::stuffcmd(G->self, QSTRS(67775, "v_cshift "));
+		qc::stuffcmd(G->self, qstr::v_cshift);
 		// stuffcmd(self, ftos(rint(self.ad_cshift_col_x)));
 		qc::stuffcmd(G->self, game::Str (QI(bi::ftos (qbi::rint(E(G->self)->ad_cshift_col.x)).bits ())));
 		// stuffcmd(self, " ");
-		qc::stuffcmd(G->self, QSTRS(53739, " "));
+		qc::stuffcmd(G->self, qstr::space);
 		// stuffcmd(self, ftos(rint(self.ad_cshift_col_y)));
 		qc::stuffcmd(G->self, game::Str (QI(bi::ftos (qbi::rint(E(G->self)->ad_cshift_col.y)).bits ())));
 		// stuffcmd(self, " ");
-		qc::stuffcmd(G->self, QSTRS(53739, " "));
+		qc::stuffcmd(G->self, qstr::space);
 		// stuffcmd(self, ftos(rint(self.ad_cshift_col_z)));
 		qc::stuffcmd(G->self, game::Str (QI(bi::ftos (qbi::rint(E(G->self)->ad_cshift_col.z)).bits ())));
 		// stuffcmd(self, " ");
-		qc::stuffcmd(G->self, QSTRS(53739, " "));
+		qc::stuffcmd(G->self, qstr::space);
 		// stuffcmd(self, ftos(rint(self.ad_cshift_den)));
 		qc::stuffcmd(G->self, game::Str (QI(bi::ftos (qbi::rint(E(G->self)->ad_cshift_den)).bits ())));
 		// stuffcmd(self, "\n");
-		qc::stuffcmd(G->self, QSTRS(53510, "\n"));
+		qc::stuffcmd(G->self, qstr::nl);
 		// };
 		return;
 	}
@@ -523,17 +536,17 @@ void ad_BleedDeBuff (Ent ad_targ)
 	// if (ad_pain_type < 1) sound (ad_targ, ad_CHAN_VOICE, "player/pain4.wav", 1, ad_ATTN_NORM);
 	if (ad_pain_type < 1.0f)
 	{
-		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QSTRS(56808, "player/pain4.wav"), 1.0f, G->TRUE_);
+		qc::sound(ad_targ, G->VR_ATT_DAGGER_, qstr::player_pain4_wav, 1.0f, G->TRUE_);
 		// else if (ad_pain_type < 2) sound (ad_targ, ad_CHAN_VOICE, "player/pain5.wav", 1, ad_ATTN_NORM);
 	}
 	else if (ad_pain_type < 2.0f)
 	{
-		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QSTRS(56809, "player/pain5.wav"), 1.0f, G->TRUE_);
+		qc::sound(ad_targ, G->VR_ATT_DAGGER_, qstr::player_pain5_wav, 1.0f, G->TRUE_);
 		// else sound (ad_targ, ad_CHAN_VOICE, "player/pain6.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QSTRS(56810, "player/pain6.wav"), 1.0f, G->TRUE_);
+		qc::sound(ad_targ, G->VR_ATT_DAGGER_, qstr::player_pain6_wav, 1.0f, G->TRUE_);
 		// ad_targ.ad_bleeding_qty = ad_targ.health;
 	}
 	ad_targ.set (&qfields::ad_bleeding_qty, E(ad_targ)->health);

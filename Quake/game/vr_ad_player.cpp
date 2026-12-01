@@ -45,6 +45,39 @@ constexpr int AD_EvilFrame = 19528;
 constexpr int VR_AD_SetSkill = 19529;
 constexpr int VR_AD_LadderManual = 19530;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ad_resistance_s_takes_g_of {70415}; // "AD resistance: %s takes %g of %g (ammo %g, resists %g)\n"
+constexpr game::StrImm burning_ad_s_burning_on_s {70414}; // "burning: AD's burning on %s: our fire for %g s (AD's dama..."
+constexpr game::StrImm enforcer_laser {61957}; // "enforcer_laser"
+constexpr game::StrImm grenade {53559}; // "grenade"
+constexpr game::StrImm hiplaser {55221}; // "hiplaser"
+constexpr game::StrImm knightspike {55222}; // "knightspike"
+constexpr game::StrImm laser {55220}; // "laser"
+constexpr game::StrImm lava_spike {55219}; // "lava_spike"
+constexpr game::StrImm minigrenade {55217}; // "MiniGrenade"
+constexpr game::StrImm missile {55215}; // "missile"
+constexpr game::StrImm mjolnir_s_lightning {56966}; // "Mjolnir's lightning"
+constexpr game::StrImm multigrenade {54666}; // "MultiGrenade"
+constexpr game::StrImm multirocket {55216}; // "MultiRocket"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm off {53501}; // "off"
+constexpr game::StrImm ogre_grenade {56879}; // "ogre_grenade"
+constexpr game::StrImm ogre_missile {63000}; // "ogre_missile"
+constexpr game::StrImm on {58909}; // "on"
+constexpr game::StrImm plasma {53560}; // "plasma"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm proximity_grenade {54665}; // "proximity_grenade"
+constexpr game::StrImm rifle_laser {58107}; // "rifle_laser"
+constexpr game::StrImm scratch4 {51106}; // "scratch4"
+constexpr game::StrImm skill {51107}; // "skill"
+constexpr game::StrImm spike {55218}; // "spike"
+constexpr game::StrImm vr_ad_evil {51126}; // "vr_ad_evil"
+constexpr game::StrImm vr_arcane_dimensions_evil_skill_s {70416}; // "VR: Arcane Dimensions' Evil skill %s (skill %g)\n"
+constexpr game::StrImm wizspike {55223}; // "wizspike"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -192,7 +225,7 @@ float VR_AD_BurnDebuff (Ent self, Ent targ)
 		E(targ)->burn_fire.set (&qfields::vr_ad_burnnext, G->time);
 	}
 	// dprint(sprintf("burning: AD's burning on %s: our fire for %g s (AD's damage)\n", targ.classname, len));
-	bi::dprint (bi::sprintf (QSTRS(70414, "burning: AD's burning on %s: our fire for %g s (AD's damage)..."), E(targ)->classname.bits (), len));
+	bi::dprint (bi::sprintf (qstr::burning_ad_s_burning_on_s, E(targ)->classname.bits (), len));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -260,7 +293,7 @@ float AD_AmmoOf (Ent inflictor, Ent, float isVRMelee)
 		return 0.0f;
 	}
 	// if(discharged || hit_weapon == "Mjolnir's lightning")
-	if (G->discharged || QCPP_SEQ(G->hit_weapon, QSTR(56966, "Mjolnir's lightning")))
+	if (G->discharged || QCPP_SEQ(G->hit_weapon, qstr::mjolnir_s_lightning))
 	{
 		// return AD_AMMO_CELLS;
 		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -280,31 +313,31 @@ float AD_AmmoOf (Ent inflictor, Ent, float isVRMelee)
 	// string c = inflictor.classname;
 	c = E(inflictor)->classname.id ();
 	// if(c == "spike" || c == "lava_spike" || c == "knightspike" || c == "wizspike")
-	t0 = QCPP_SEQ(c, QSTR(55218, "spike")) || QCPP_SEQ(c, QSTR(55219, "lava_spike"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(55222, "knightspike"));
-	if (t0 || QCPP_SEQ(c, QSTR(55223, "wizspike")))
+	t0 = QCPP_SEQ(c, qstr::spike) || QCPP_SEQ(c, qstr::lava_spike);
+	t0 = t0 || QCPP_SEQ(c, qstr::knightspike);
+	if (t0 || QCPP_SEQ(c, qstr::wizspike))
 	{
 		// return AD_AMMO_NAILS;
 		return G->VR_ATT_DAGGER_;
 	}
 	// if(c == "missile" || c == "grenade" || c == "MultiGrenade" || c == "MiniGrenade" || c == "MultiRocket" ||
-	t0 = QCPP_SEQ(c, QSTR(55215, "missile")) || QCPP_SEQ(c, QSTR(53559, "grenade"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(54666, "MultiGrenade"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(55217, "MiniGrenade"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(55216, "MultiRocket"));
+	t0 = QCPP_SEQ(c, qstr::missile) || QCPP_SEQ(c, qstr::grenade);
+	t0 = t0 || QCPP_SEQ(c, qstr::multigrenade);
+	t0 = t0 || QCPP_SEQ(c, qstr::minigrenade);
+	t0 = t0 || QCPP_SEQ(c, qstr::multirocket);
 	// c == "proximity_grenade" || c == "ogre_grenade" || c == "ogre_missile")
-	t0 = t0 || QCPP_SEQ(c, QSTR(54665, "proximity_grenade"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(56879, "ogre_grenade"));
-	if (t0 || QCPP_SEQ(c, QSTR(63000, "ogre_missile")))
+	t0 = t0 || QCPP_SEQ(c, qstr::proximity_grenade);
+	t0 = t0 || QCPP_SEQ(c, qstr::ogre_grenade);
+	if (t0 || QCPP_SEQ(c, qstr::ogre_missile))
 	{
 		// return AD_AMMO_ROCKETS;
 		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// if(c == "plasma" || c == "laser" || c == "hiplaser" || c == "rifle_laser" || c == "enforcer_laser")
-	t0 = QCPP_SEQ(c, QSTR(53560, "plasma")) || QCPP_SEQ(c, QSTR(55220, "laser"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(55221, "hiplaser"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(58107, "rifle_laser"));
-	if (t0 || QCPP_SEQ(c, QSTR(61957, "enforcer_laser")))
+	t0 = QCPP_SEQ(c, qstr::plasma) || QCPP_SEQ(c, qstr::laser);
+	t0 = t0 || QCPP_SEQ(c, qstr::hiplaser);
+	t0 = t0 || QCPP_SEQ(c, qstr::rifle_laser);
+	if (t0 || QCPP_SEQ(c, qstr::enforcer_laser))
 	{
 		// return AD_AMMO_CELLS;
 		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -490,7 +523,7 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 	if (QI(t0))
 	{
 		// dprint(sprintf("AD resistance: %s takes %g of %g (ammo %g, resists %g)\n", targ.classname, left, damage, ammo, r));
-		bi::dprint (bi::sprintf (QSTRS(70415, "AD resistance: %s takes %g of %g (ammo %g, resists %g)\n"), E(targ)->classname.bits (), left, damage, ammo, r));
+		bi::dprint (bi::sprintf (qstr::ad_resistance_s_takes_g_of, E(targ)->classname.bits (), left, damage, ammo, r));
 	}
 	// return left;
 	return left;
@@ -535,13 +568,13 @@ void AD_EvilStart ()
 	// cvar_set("scratch4", vr_ad_evil_on ? "1" : "0");
 	if (G->vr_ad_evil_on != 0.0f)
 	{
-		ternary = QSTR(54853, "1");
+		ternary = qstr::n1.id ();
 	}
 	else
 	{
-		ternary = QSTR(53525, "0");
+		ternary = qstr::n0.id ();
 	}
-	bi::cvar_set (QSTRS(51106, "scratch4"), Str (ternary));
+	bi::cvar_set (qstr::scratch4, Str (ternary));
 	// };
 }
 
@@ -552,7 +585,7 @@ void AD_EvilHealth ()
 	const FnFrame frame (fnum::AD_EvilHealth);
 	int p;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -566,7 +599,7 @@ void AD_EvilHealth ()
 			Ent (p).set (&qfields::health, E(p)->max_health);
 		}
 		// }
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// };
 }
@@ -580,25 +613,25 @@ void AD_LoadedGame ()
 	// cvar_set("vr_ad_evil", vr_ad_evil_on ? "1" : "0");
 	if (G->vr_ad_evil_on != 0.0f)
 	{
-		ternary = QSTR(54853, "1");
+		ternary = qstr::n1.id ();
 	}
 	else
 	{
-		ternary = QSTR(53525, "0");
+		ternary = qstr::n0.id ();
 	}
-	bi::cvar_set (QSTRS(51126, "vr_ad_evil"), Str (ternary));
+	bi::cvar_set (qstr::vr_ad_evil, Str (ternary));
 	// cvar_set("scratch4", vr_ad_evil_on ? "1" : "0");
 	if (G->vr_ad_evil_on != 0.0f)
 	{
-		ternary_77500 = QSTR(54853, "1");
+		ternary_77500 = qstr::n1.id ();
 	}
 	else
 	{
-		ternary_77500 = QSTR(53525, "0");
+		ternary_77500 = qstr::n0.id ();
 	}
-	bi::cvar_set (QSTRS(51106, "scratch4"), Str (ternary_77500));
+	bi::cvar_set (qstr::scratch4, Str (ternary_77500));
 	// for(entity lp = VR_Player(); lp; lp = VR_NextPlayer(lp))
-	lp = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	lp = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -606,7 +639,7 @@ void AD_LoadedGame ()
 		// AD_UpgradesToWeapons(lp);
 		qc::AD_UpgradesToWeapons(Ent (lp));
 		// }
-		lp = bi::find (Ent (lp), fld::classname, QSTRS(53483, "player")).ofs ();
+		lp = bi::find (Ent (lp), fld::classname, qstr::player).ofs ();
 	}
 	// };
 }
@@ -629,25 +662,25 @@ void AD_EvilFrame ()
 		// cvar_set("scratch4", chosen ? "1" : "0");
 		if (chosen != 0.0f)
 		{
-			ternary = QSTR(54853, "1");
+			ternary = qstr::n1.id ();
 		}
 		else
 		{
-			ternary = QSTR(53525, "0");
+			ternary = qstr::n0.id ();
 		}
-		bi::cvar_set (QSTRS(51106, "scratch4"), Str (ternary));
+		bi::cvar_set (qstr::scratch4, Str (ternary));
 		// AD_EvilHealth();
 		qc::AD_EvilHealth();
 		// dprint(sprintf("VR: Arcane Dimensions' Evil skill %s (skill %g)\n", chosen ? "on" : "off", skill));
 		if (chosen != 0.0f)
 		{
-			ternary_77501 = QSTR(58909, "on");
+			ternary_77501 = qstr::on.id ();
 		}
 		else
 		{
-			ternary_77501 = QSTR(53501, "off");
+			ternary_77501 = qstr::off.id ();
 		}
-		bi::dprint (bi::sprintf (QSTRS(70416, "VR: Arcane Dimensions' Evil skill %s (skill %g)\n"), ternary_77501, G->skill));
+		bi::dprint (bi::sprintf (qstr::vr_arcane_dimensions_evil_skill_s, ternary_77501, G->skill));
 	}
 	// if(AD_Evil())
 	t0 = qc::AD_Evil() != 0.0f;
@@ -669,27 +702,27 @@ void VR_AD_SetSkill (float s)
 	s = qbi::rint(s);
 	// cvar_set("skill", ftos(max(0, min(s, 3))));
 	F(OFS_RETURN) = qbi::min_(s, 3.0f);
-	bi::cvar_set (QSTRS(51107, "skill"), Str (QI (bi::ftos (qbi::max_(0.0f, F(OFS_RETURN))).bits ())));
+	bi::cvar_set (qstr::skill, Str (QI (bi::ftos (qbi::max_(0.0f, F(OFS_RETURN))).bits ())));
 	// cvar_set("vr_ad_evil", s >= ad_SKILL_EVIL ? "1" : "0");
 	if (s >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		ternary = QSTR(54853, "1");
+		ternary = qstr::n1.id ();
 	}
 	else
 	{
-		ternary = QSTR(53525, "0");
+		ternary = qstr::n0.id ();
 	}
-	bi::cvar_set (QSTRS(51126, "vr_ad_evil"), Str (ternary));
+	bi::cvar_set (qstr::vr_ad_evil, Str (ternary));
 	// cvar_set("scratch4", s >= ad_SKILL_EVIL ? "1" : "0");
 	if (s >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		ternary_77501 = QSTR(54853, "1");
+		ternary_77501 = qstr::n1.id ();
 	}
 	else
 	{
-		ternary_77501 = QSTR(53525, "0");
+		ternary_77501 = qstr::n0.id ();
 	}
-	bi::cvar_set (QSTRS(51106, "scratch4"), Str (ternary_77501));
+	bi::cvar_set (qstr::scratch4, Str (ternary_77501));
 	// };
 }
 

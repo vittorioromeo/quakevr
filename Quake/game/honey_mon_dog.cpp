@@ -24,6 +24,12 @@ namespace fnum
 {
 constexpr int dog_start = 8385;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm monster_dog {53519}; // "monster_dog"
+constexpr game::StrImm progs_dog_mdl {55469}; // "progs/dog.mdl"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -57,7 +63,7 @@ void dog_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_dog";
-		Ent (n).set (&qfields::classname, QSTRS(53519, "monster_dog"));
+		Ent (n).set (&qfields::classname, qstr::monster_dog);
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;
@@ -104,7 +110,7 @@ void dog_start ()
 	// n.movetype = MOVETYPE_STEP;
 	Ent (n).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/dog.mdl");
-	bi::setmodel (Ent (n), QSTRS(55469, "progs/dog.mdl"));
+	bi::setmodel (Ent (n), qstr::progs_dog_mdl);
 	// setsize(n, '-32 -32 -24', '32 32 40');
 	bi::setsize (Ent (n), glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 40.0f));
 	// self = n;

@@ -34,6 +34,19 @@ constexpr int rubble_generator = 7937;
 constexpr int trigEx_die = 7938;
 constexpr int trigger_explosion = 7939;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_candle_mdl {58131}; // "progs/candle.mdl"
+constexpr game::StrImm progs_lantern_mdl {58132}; // "progs/lantern.mdl"
+constexpr game::StrImm progs_rubble_mdl {62442}; // "progs/rubble.mdl"
+constexpr game::StrImm progs_vr_rock4_mdl {55056}; // "progs/vr_rock4.mdl"
+constexpr game::StrImm rogue {62305}; // "Rogue"
+constexpr game::StrImm rubble {62283}; // "rubble"
+constexpr game::StrImm rubble_generator_has_no_target {62443}; // "rubble_generator has no target!"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -55,15 +68,15 @@ void light_lantern (Ent self)
 	const FnFrame frame (fnum::light_lantern);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/lantern.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(58132, "progs/lantern.mdl"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_lantern_mdl, qstr::empty, qstr::empty, qstr::empty), qstr::rogue);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// precache_model("progs/lantern.mdl");
-	bi::precache_model (QSTRS(58132, "progs/lantern.mdl"));
+	bi::precache_model (qstr::progs_lantern_mdl);
 	// setmodel(self, "progs/lantern.mdl");
-	bi::setmodel (self, QSTRS(58132, "progs/lantern.mdl"));
+	bi::setmodel (self, qstr::progs_lantern_mdl);
 	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
@@ -89,15 +102,15 @@ void light_candle (Ent self)
 	const FnFrame frame (fnum::light_candle);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/candle.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(58131, "progs/candle.mdl"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_candle_mdl, qstr::empty, qstr::empty, qstr::empty), qstr::rogue);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// precache_model("progs/candle.mdl");
-	bi::precache_model (QSTRS(58131, "progs/candle.mdl"));
+	bi::precache_model (qstr::progs_candle_mdl);
 	// setmodel(self, "progs/candle.mdl");
-	bi::setmodel (self, QSTRS(58131, "progs/candle.mdl"));
+	bi::setmodel (self, qstr::progs_candle_mdl);
 	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
@@ -121,7 +134,7 @@ void rubble_touch ()
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname == "player" || other.flags & FL_MONSTER)
-	t0 = QI(QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")));
+	t0 = QI(QCPP_SEQ(E(G->other)->classname, qstr::player));
 	if (!t0)
 	{
 		t1 = (float)((int)E(G->other)->flags & (int)G->FL_MONSTER_);
@@ -165,7 +178,7 @@ void rubble_throw (Ent self)
 	// rubble.owner = self;
 	Ent (rubble).set (&qfields::owner, self);
 	// rubble.classname = "rubble";
-	Ent (rubble).set (&qfields::classname, QSTRS(62283, "rubble"));
+	Ent (rubble).set (&qfields::classname, qstr::rubble);
 	// rubble.movetype = MOVETYPE_BOUNCE;
 	Ent (rubble).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// rubble.solid = SOLID_BBOX;
@@ -173,7 +186,7 @@ void rubble_throw (Ent self)
 	// rubble.velocity = throw * 300;
 	Ent (rubble).set (&qfields::velocity, throw_ * 300.0f);
 	// setmodel(rubble, VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
-	bi::setmodel (Ent (rubble), Str (QI (qc::VR_ModelOr(QSTRS(62442, "progs/rubble.mdl"), QSTRS(55056, "progs/vr_rock4.mdl")).bits ())));
+	bi::setmodel (Ent (rubble), Str (QI (qc::VR_ModelOr(qstr::progs_rubble_mdl, qstr::progs_vr_rock4_mdl).bits ())));
 	// setsize(rubble, '-16 -16 -16', '16 16 16');
 	bi::setsize (Ent (rubble), glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// setorigin(rubble, self.origin);
@@ -241,12 +254,12 @@ void rubble_generator (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::rubble_generator);
 	// precache_model(VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
-	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(62442, "progs/rubble.mdl"), QSTRS(55056, "progs/vr_rock4.mdl")).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_rubble_mdl, qstr::progs_vr_rock4_mdl).bits ())));
 	// if(!self.target)
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("rubble_generator has no target!");
-		bi::objerror (QSTRS(62443, "rubble_generator has no target!"));
+		bi::objerror (qstr::rubble_generator_has_no_target);
 	}
 	// if(!self.delay)
 	if (!QI(self->delay))

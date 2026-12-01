@@ -150,6 +150,26 @@ constexpr int ad_teleporttrain_target = 18645;
 constexpr int ad_teleporttrain_next = 18646;
 constexpr int ad_misc_teleporttrain = 18647;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm chthon_attack1_wav {69985}; // "chthon/attack1.wav"
+constexpr game::StrImm chthon_death1_wav {69990}; // "chthon/death1.wav"
+constexpr game::StrImm chthon_lavasplash_wav {69986}; // "chthon/lavasplash.wav"
+constexpr game::StrImm chthon_pain1_wav {69989}; // "chthon/pain1.wav"
+constexpr game::StrImm chthon_sight1_wav {69991}; // "chthon/sight1.wav"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm lightning {55236}; // "lightning"
+constexpr game::StrImm misc_power_wav {55499}; // "misc/power.wav"
+constexpr game::StrImm missing_lightning_targets_nl {69987}; // "........ missing lightning targets\n"
+constexpr game::StrImm monster_boss {53517}; // "monster_boss"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_mon_bosschthon_mdl {69988}; // "progs/mon_bosschthon.mdl"
+constexpr game::StrImm progs_teleport_mdl {56773}; // "progs/teleport.mdl"
+constexpr game::StrImm tr_bosschthon {69998}; // "TR_BOSSCHTHON"
+constexpr game::StrImm was_blown_apart_by_chthon_nl {69999}; // " was blown apart by Chthon\n"
+constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -168,7 +188,7 @@ void ad_idchthon_tracking ()
 	if (!E(G->self)->enemy)
 	{
 		// self.enemy = find(world, classname, "player");
-		game::self ().set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
+		game::self ().set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 		// if (!self.enemy) self.enemy = world;
 		if (!E(G->self)->enemy)
 		{
@@ -517,7 +537,7 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(69985, "chthon/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::chthon_attack1_wav, 1.0f, G->TRUE_);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
 	ad_offang = bi::vectoangles (E(E(G->self)->enemy)->origin - E(G->self)->origin);
 	// makevectors (ad_offang);
@@ -563,7 +583,7 @@ void ad_idchthon_face (Ent self)
 	if (!self->enemy)
 	{
 		// self.enemy = find(world, classname, "player");
-		self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
+		self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 		// if (!self.enemy) self.enemy = world;
 		if (!self->enemy)
 		{
@@ -1045,7 +1065,7 @@ void ad_idchthon_awake (Ent self)
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord(G->cVR_OffHand, self->origin.z);
 	// sound (self, ad_CHAN_WEAPON, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(69986, "chthon/lavasplash.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
 	// ad_idchthon_rise1 ();
 	qc::ad_idchthon_rise1();
 	// };
@@ -1390,15 +1410,15 @@ void ad_lightning_use ()
 		return;
 	}
 	// ad_le1 = find( world, target, "lightning");
-	G->ad_le1 = Ent (bi::find (G->world, fld::target, QSTRS(55236, "lightning")).ofs ());
+	G->ad_le1 = Ent (bi::find (G->world, fld::target, qstr::lightning).ofs ());
 	// ad_le2 = find( ad_le1, target, "lightning");
-	G->ad_le2 = Ent (bi::find (G->ad_le1, fld::target, QSTRS(55236, "lightning")).ofs ());
+	G->ad_le2 = Ent (bi::find (G->ad_le1, fld::target, qstr::lightning).ofs ());
 	// if (!ad_le1 || !ad_le2) {
 	t1 = QCPP_ENOT(G->ad_le2);
 	if (QCPP_ENOT(G->ad_le1) || t1)
 	{
 		// dprint ("\b[CHTHON]\b missing lightning targets\n");
-		bi::dprint (QSTRS(69987, "........ missing lightning targets\n"));
+		bi::dprint (qstr::missing_lightning_targets_nl);
 		// return;
 		return;
 	}
@@ -1432,11 +1452,11 @@ void ad_lightning_use ()
 	// ad_lightning_end = time + 1;
 	G->ad_lightning_end = G->time + 1.0f;
 	// sound (self, ad_CHAN_VOICE, "misc/power.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55499, "misc/power.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::misc_power_wav, 1.0f, G->TRUE_);
 	// ad_lightning_fire ();
 	qc::ad_lightning_fire();
 	// self = find (world, classname, "monster_boss");
-	G->self = Ent (bi::find (G->world, fld::classname, QSTRS(53517, "monster_boss")).ofs ());
+	G->self = Ent (bi::find (G->world, fld::classname, qstr::monster_boss).ofs ());
 	// if (!self) return;
 	if (!G->self)
 	{
@@ -1561,7 +1581,7 @@ void ad_idchthon_death9 (Ent self)
 	// void() ad_idchthon_death9 = [$death9, ad_idchthon_death10] {
 	QCPP_STATE(56.0f, G->ad_idchthon_death10);
 	// sound (self, ad_CHAN_BODY, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69986, "chthon/lavasplash.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
@@ -1611,31 +1631,31 @@ void ad_monster_boss (Ent self)
 		return;
 	}
 	// self.mdl = "progs/mon_bosschthon.mdl";
-	self.set (&qfields::mdl, QSTRS(69988, "progs/mon_bosschthon.mdl"));
+	self.set (&qfields::mdl, qstr::progs_mon_bosschthon_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (ad_MODEL_PROJ_LAVA);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_LAVA));
 	// precache_sound ("chthon/attack1.wav");
-	bi::precache_sound (QSTRS(69985, "chthon/attack1.wav"));
+	bi::precache_sound (qstr::chthon_attack1_wav);
 	// precache_sound ("weapons/rocket1i.wav");
-	bi::precache_sound (QSTRS(56741, "weapons/rocket1i.wav"));
+	bi::precache_sound (qstr::weapons_rocket1i_wav);
 	// precache_sound ("misc/power.wav");
-	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
+	bi::precache_sound (qstr::misc_power_wav);
 	// self.ad_pain_sound = "chthon/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTRS(69989, "chthon/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, qstr::chthon_pain1_wav);
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_death_sound = "chthon/death1.wav";
-	self.set (&qfields::ad_death_sound, QSTRS(69990, "chthon/death1.wav"));
+	self.set (&qfields::ad_death_sound, qstr::chthon_death1_wav);
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
 	// self.ad_sight_sound = "chthon/sight1.wav";
-	self.set (&qfields::ad_sight_sound, QSTRS(69991, "chthon/sight1.wav"));
+	self.set (&qfields::ad_sight_sound, qstr::chthon_sight1_wav);
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound ("chthon/lavasplash.wav");
-	bi::precache_sound (QSTRS(69986, "chthon/lavasplash.wav"));
+	bi::precache_sound (qstr::chthon_lavasplash_wav);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
@@ -1659,11 +1679,11 @@ void ad_monster_boss (Ent self)
 	// self.ad_bouncegrenade = ad_TRUE;  // Grenades bounce off!
 	self.set (&qfields::ad_bouncegrenade, G->TRUE_);
 	// self.ad_dpp_name = "TR_BOSSCHTHON";// Lava smoke and sparks
-	self.set (&qfields::ad_dpp_name, QSTRS(69998, "TR_BOSSCHTHON"));
+	self.set (&qfields::ad_dpp_name, qstr::tr_bosschthon);
 	// self.yaw_speed = 20;   // Fast turner
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.ad_deathstring = " was blown apart by Chthon\n";
-	self.set (&qfields::ad_deathstring, QSTRS(69999, " was blown apart by Chthon\n"));
+	self.set (&qfields::ad_deathstring, qstr::was_blown_apart_by_chthon_nl);
 	// self.ad_lastorigin = self.origin; // Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// ad_setup_passivestate_boss(self);
@@ -1710,7 +1730,7 @@ void ad_teleporttrain_target (Ent self)
 	const FnFrame frame (fnum::ad_teleporttrain_target);
 	glm::vec3 ad_dir, v0;
 	// if (self.target != "") {
-	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->target, qstr::empty)))
 	{
 		// self.enemy = find (world, targetname, self.target);
 		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
@@ -1773,7 +1793,7 @@ void ad_misc_teleporttrain (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_teleporttrain);
 	// self.mdl = "progs/teleport.mdl";
-	self.set (&qfields::mdl, QSTRS(56773, "progs/teleport.mdl"));
+	self.set (&qfields::mdl, qstr::progs_teleport_mdl);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// self.solid = ad_SOLID_TRIGGER;
@@ -1794,7 +1814,7 @@ void ad_misc_teleporttrain (Ent self)
 		self.set (&qfields::speed, 100.0f);
 	}
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);

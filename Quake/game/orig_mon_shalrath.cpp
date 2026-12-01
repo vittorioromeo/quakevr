@@ -90,6 +90,27 @@ constexpr int ShalHome = 5884;
 constexpr int ShalMissileTouch = 5885;
 constexpr int monster_shalrath = 5886;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
+constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
+constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
+constexpr game::StrImm progs_h_shal_mdl {53715}; // "progs/h_shal.mdl"
+constexpr game::StrImm progs_s_explod_spr {57005}; // "progs/s_explod.spr"
+constexpr game::StrImm progs_shalrath_mdl {55477}; // "progs/shalrath.mdl"
+constexpr game::StrImm progs_v_spike_mdl {55604}; // "progs/v_spike.mdl"
+constexpr game::StrImm shal_missile {62028}; // "shal_missile"
+constexpr game::StrImm shalrath_attack2_wav {55606}; // "shalrath/attack2.wav"
+constexpr game::StrImm shalrath_attack_wav {55605}; // "shalrath/attack.wav"
+constexpr game::StrImm shalrath_death_wav {55607}; // "shalrath/death.wav"
+constexpr game::StrImm shalrath_idle_wav {55608}; // "shalrath/idle.wav"
+constexpr game::StrImm shalrath_pain_wav {55609}; // "shalrath/pain.wav"
+constexpr game::StrImm shalrath_sight_wav {53654}; // "shalrath/sight.wav"
+constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -121,7 +142,7 @@ void shal_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "shalrath/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55608, "shalrath/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::shalrath_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_walk(6);};
 	qc::ai_walk(6.0f);
@@ -250,7 +271,7 @@ void shal_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "shalrath/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55608, "shalrath/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::shalrath_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_run(6);};
 	qc::ai_run(6.0f);
@@ -374,7 +395,7 @@ void shal_attack1 (Ent self)
 	// void() shal_attack1     =[      $attack1,       shal_attack2    ] {
 	QCPP_STATE(0.0f, G->shal_attack2);
 	// sound(self, CHAN_VOICE, "shalrath/attack.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55605, "shalrath/attack.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::shalrath_attack_wav, 1.0f, G->TRUE_);
 	// ai_face();
 	qc::ai_face (self);
 	// };
@@ -487,7 +508,7 @@ void shal_shove1 (Ent self)
 	// void() shal_shove1      =[      $shove1,        shal_shove2     ] {
 	QCPP_STATE(36.0f, G->shal_shove2);
 	// sound(self, CHAN_VOICE, "shalrath/attack.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55605, "shalrath/attack.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::shalrath_attack_wav, 1.0f, G->TRUE_);
 	// ai_face();
 	qc::ai_face (self);
 	// };
@@ -672,7 +693,7 @@ void shalrath_pain (Ent self, Ent, float)
 		return;
 	}
 	// sound(self, CHAN_VOICE, "shalrath/pain.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55609, "shalrath/pain.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::shalrath_pain_wav, 1.0f, G->TRUE_);
 	// shal_pain1();
 	qc::shal_pain1();
 	// self.pain_finished = time + 3;
@@ -689,20 +710,20 @@ void shalrath_die (Ent self)
 	if (self->health < -90.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_shal.mdl", self.health);
-		qc::ThrowHead(self, QSTRS(53715, "progs/h_shal.mdl"), self->health);
+		qc::ThrowHead(self, qstr::progs_h_shal_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib2_mdl, self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib3_mdl, self->health);
 		// return;
 		return;
 	}
 	// sound(self, CHAN_VOICE, "shalrath/death.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55607, "shalrath/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::shalrath_death_wav, 1.0f, G->TRUE_);
 	// shal_death1();
 	qc::shal_death1();
 	// self.solid = SOLID_NOT;
@@ -741,7 +762,7 @@ void ShalMissile (Ent self)
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "shalrath/attack2.wav", 1, ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(55606, "shalrath/attack2.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::shalrath_attack2_wav, 1.0f, G->TRUE_);
 	// missile = spawn();
 	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
@@ -753,7 +774,7 @@ void ShalMissile (Ent self)
 	// missile.movetype = MOVETYPE_FLYMISSILE;
 	Ent (missile).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// setmodel(missile, "progs/v_spike.mdl");
-	bi::setmodel (Ent (missile), QSTRS(55604, "progs/v_spike.mdl"));
+	bi::setmodel (Ent (missile), qstr::progs_v_spike_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// missile.origin = self.origin + '0 0 10';
@@ -771,7 +792,7 @@ void ShalMissile (Ent self)
 	if (QI(t0))
 	{
 		// missile.classname = "shal_missile"; // (Dawn of the Machine's balls keep apart: MG3_ShalSteer)
-		Ent (missile).set (&qfields::classname, QSTRS(62028, "shal_missile"));
+		Ent (missile).set (&qfields::classname, qstr::shal_missile);
 	}
 	// missile.enemy = self.enemy;
 	Ent (missile).set (&qfields::enemy, self->enemy);
@@ -839,7 +860,7 @@ void ShalMissileTouch ()
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 	qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// if(other.classname == "monster_zombie")
-	if (QCPP_SEQ(E(G->other)->classname, QSTR(53635, "monster_zombie")))
+	if (QCPP_SEQ(E(G->other)->classname, qstr::monster_zombie))
 	{
 		// T_Damage(other, self, self, 110);
 		qc::T_Damage(G->other, G->self, G->self, 110.0f);
@@ -847,7 +868,7 @@ void ShalMissileTouch ()
 	// T_RadiusDamage(self, self.owner, 40, world);
 	qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), 40.0f, G->world);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -859,7 +880,7 @@ void ShalMissileTouch ()
 	// self.touch = SUB_Null;
 	game::self ().set (&qfields::touch, G->SUB_Null);
 	// setmodel(self, "progs/s_explod.spr");
-	bi::setmodel (G->self, QSTRS(57005, "progs/s_explod.spr"));
+	bi::setmodel (G->self, qstr::progs_s_explod_spr);
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
@@ -891,23 +912,23 @@ void monster_shalrath (Ent self)
 		return;
 	}
 	// precache_model2("progs/shalrath.mdl");
-	bi::precache_model2 (QSTRS(55477, "progs/shalrath.mdl"));
+	bi::precache_model2 (qstr::progs_shalrath_mdl);
 	// precache_model2("progs/h_shal.mdl");
-	bi::precache_model2 (QSTRS(53715, "progs/h_shal.mdl"));
+	bi::precache_model2 (qstr::progs_h_shal_mdl);
 	// precache_model2("progs/v_spike.mdl");
-	bi::precache_model2 (QSTRS(55604, "progs/v_spike.mdl"));
+	bi::precache_model2 (qstr::progs_v_spike_mdl);
 	// precache_sound2("shalrath/attack.wav");
-	bi::precache_sound2 (QSTRS(55605, "shalrath/attack.wav"));
+	bi::precache_sound2 (qstr::shalrath_attack_wav);
 	// precache_sound2("shalrath/attack2.wav");
-	bi::precache_sound2 (QSTRS(55606, "shalrath/attack2.wav"));
+	bi::precache_sound2 (qstr::shalrath_attack2_wav);
 	// precache_sound2("shalrath/death.wav");
-	bi::precache_sound2 (QSTRS(55607, "shalrath/death.wav"));
+	bi::precache_sound2 (qstr::shalrath_death_wav);
 	// precache_sound2("shalrath/idle.wav");
-	bi::precache_sound2 (QSTRS(55608, "shalrath/idle.wav"));
+	bi::precache_sound2 (qstr::shalrath_idle_wav);
 	// precache_sound2("shalrath/pain.wav");
-	bi::precache_sound2 (QSTRS(55609, "shalrath/pain.wav"));
+	bi::precache_sound2 (qstr::shalrath_pain_wav);
 	// precache_sound2("shalrath/sight.wav");
-	bi::precache_sound2 (QSTRS(53654, "shalrath/sight.wav"));
+	bi::precache_sound2 (qstr::shalrath_sight_wav);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -950,7 +971,7 @@ void monster_shalrath (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/shalrath.mdl");
-	bi::setmodel (self, QSTRS(55477, "progs/shalrath.mdl"));
+	bi::setmodel (self, qstr::progs_shalrath_mdl);
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	bi::setsize (self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// walkmonster_start();

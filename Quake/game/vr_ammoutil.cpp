@@ -35,6 +35,24 @@ constexpr int VR_BaseHealth = 904;
 constexpr int VR_MaxHealth = 905;
 constexpr int VR_MegaHealthCap = 906;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm assertion_failure_nl_vr_ammoutil {54051}; // "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemId' at 18\nE..."
+constexpr game::StrImm assertion_failure_nl_vr_ammoutil_2 {54052}; // "Assertion failure!\n'VR_AmmoUtil_GetAmmoCountByAmmoId' at..."
+constexpr game::StrImm assertion_failure_nl_vr_ammoutil_3 {54053}; // "Assertion failure!\n'VR_AmmoUtil_SetAmmoCountByAmmoId' at..."
+constexpr game::StrImm assertion_failure_nl_vr_ammoutil_4 {54054}; // "Assertion failure!\n'VR_AmmoUtil_AddAmmoCountByAmmoId' at..."
+constexpr game::StrImm assertion_failure_nl_vr_ammoutil_5 {54055}; // "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemName' at 78\..."
+constexpr game::StrImm assertion_failure_nl_vr_ammoutil_6 {54062}; // "Assertion failure!\n'VR_AmmoUtil_AmmoIdToNetname' at 92\n..."
+constexpr game::StrImm cells {54059}; // "cells"
+constexpr game::StrImm error_ammo_count_less_than_zero {54063}; // "ERROR: ammo count less than zero!\n"
+constexpr game::StrImm lava_nails {54060}; // "lava nails"
+constexpr game::StrImm multi_rockets {54061}; // "multi rockets"
+constexpr game::StrImm nails {54057}; // "nails"
+constexpr game::StrImm plasma {53560}; // "plasma"
+constexpr game::StrImm rockets {54058}; // "rockets"
+constexpr game::StrImm shells {54056}; // "shells"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -84,7 +102,7 @@ float VR_AmmoUtil_AmmoIdToItemId (float xAid)
 		return G->IID_PLASMA_AMMO_;
 	}
 	// ASSERT(FALSE);
-	bi::bprint (QSTRS(54051, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemId' at 18\nExpres..."));
+	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil);
 	// return 0;
 	return 0.0f;
 }
@@ -137,7 +155,7 @@ float VR_AmmoUtil_GetAmmoCountByAmmoId (Ent xEnt, float xAid)
 		return E(xEnt)->ammo_plasma;
 	}
 	// ASSERT(FALSE);
-	bi::bprint (QSTRS(54052, "Assertion failure!\n'VR_AmmoUtil_GetAmmoCountByAmmoId' at 34\n..."));
+	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil_2);
 	// return 0;
 	return 0.0f;
 }
@@ -197,7 +215,7 @@ void VR_AmmoUtil_SetAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 		return;
 	}
 	// ASSERT(FALSE);
-	bi::bprint (QSTRS(54053, "Assertion failure!\n'VR_AmmoUtil_SetAmmoCountByAmmoId' at 50\n..."));
+	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil_3);
 	// }
 }
 
@@ -256,7 +274,7 @@ void VR_AmmoUtil_AddAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 		return;
 	}
 	// ASSERT(FALSE);
-	bi::bprint (QSTRS(54054, "Assertion failure!\n'VR_AmmoUtil_AddAmmoCountByAmmoId' at 65\n..."));
+	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil_4);
 	// }
 }
 
@@ -301,7 +319,7 @@ game::Str VR_AmmoUtil_AmmoIdToItemName (float xAid)
 		return game::Str (G->ITEM_NAME_PLASMA_);
 	}
 	// ASSERT(FALSE);
-	bi::bprint (QSTRS(54055, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemName' at 78\nExpr..."));
+	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil_5);
 	// return NULLSTR;
 	return game::Str (I(616));
 }
@@ -314,40 +332,40 @@ game::Str VR_AmmoUtil_AmmoIdToNetname (float xAid)
 	// if(xAid == AID_SHELLS)        { return "shells"; }
 	if (xAid == G->TRUE_)
 	{
-		return game::Str (QSTR(54056, "shells"));
+		return qstr::shells;
 	}
 	// if(xAid == AID_NAILS)         { return "nails"; }
 	if (xAid == G->VR_ATT_DAGGER_)
 	{
-		return game::Str (QSTR(54057, "nails"));
+		return qstr::nails;
 	}
 	// if(xAid == AID_ROCKETS)       { return "rockets"; }
 	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(54058, "rockets"));
+		return qstr::rockets;
 	}
 	// if(xAid == AID_CELLS)         { return "cells"; }
 	if (xAid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(54059, "cells"));
+		return qstr::cells;
 	}
 	// if(xAid == AID_LAVA_NAILS)    { return "lava nails"; }
 	if (xAid == G->AID_LAVA_NAILS_)
 	{
-		return game::Str (QSTR(54060, "lava nails"));
+		return qstr::lava_nails;
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { return "multi rockets"; }
 	if (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return game::Str (QSTR(54061, "multi rockets"));
+		return qstr::multi_rockets;
 	}
 	// if(xAid == AID_PLASMA)        { return "plasma"; }
 	if (xAid == G->AID_PLASMA_)
 	{
-		return game::Str (QSTR(53560, "plasma"));
+		return qstr::plasma;
 	}
 	// ASSERT(FALSE);
-	bi::bprint (QSTRS(54062, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToNetname' at 92\nExpre..."));
+	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil_6);
 	// return NULLSTR;
 	return game::Str (I(616));
 }
@@ -365,7 +383,7 @@ void VR_AmmoUtil_DelAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 	if (QI(t0))
 	{
 		// bprint("ERROR: ammo count less than zero!\n");
-		bi::bprint (QSTRS(54063, "ERROR: ammo count less than zero!\n"));
+		bi::bprint (qstr::error_ammo_count_less_than_zero);
 	}
 	// }
 }

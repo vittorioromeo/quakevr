@@ -18,6 +18,11 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+} // namespace qstr
 namespace bi = game::bi;
 } // namespace
 
@@ -59,7 +64,7 @@ void ArrayGet_holsterhover (float __indexg)
 			QCPP_RETURNG(g::holsterhover + 5); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
 	QCPP_RETURNG(g::holsterhover + 5); return;
 }
 
@@ -99,7 +104,7 @@ void ArrayGet_holsterprevhover (float __indexg)
 			QCPP_RETURNG(g::holsterprevhover + 5); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
 	QCPP_RETURNG(g::holsterprevhover + 5); return;
 }
 } // namespace qc

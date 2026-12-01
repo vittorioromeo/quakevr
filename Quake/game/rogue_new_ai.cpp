@@ -29,6 +29,13 @@ constexpr int AccelerateGib = 7926;
 constexpr int ViolentDeath = 7927;
 constexpr int StartGib = 7928;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
+constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -210,11 +217,11 @@ void ViolentDeath (Ent self, float gibCount)
 		frame.loop ();
 		if (!(gibCount > 0.0f)) break;
 		// AccelerateGib ("progs/gib1.mdl", (-4 * gibCount));
-		qc::AccelerateGib(self, QSTRS(53702, "progs/gib1.mdl"), -4.0f * gibCount);
+		qc::AccelerateGib(self, qstr::progs_gib1_mdl, -4.0f * gibCount);
 		// AccelerateGib ("progs/gib2.mdl", (-6 * gibCount));
-		qc::AccelerateGib(self, QSTRS(53703, "progs/gib2.mdl"), -6.0f * gibCount);
+		qc::AccelerateGib(self, qstr::progs_gib2_mdl, -6.0f * gibCount);
 		// AccelerateGib ("progs/gib3.mdl", (-8 * gibCount));
-		qc::AccelerateGib(self, QSTRS(53704, "progs/gib3.mdl"), -8.0f * gibCount);
+		qc::AccelerateGib(self, qstr::progs_gib3_mdl, -8.0f * gibCount);
 		// gibCount = gibCount - 3;
 		gibCount = gibCount - 3.0f;
 	}

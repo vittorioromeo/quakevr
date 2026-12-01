@@ -38,6 +38,12 @@ constexpr int ad_trigger_entitystate_disable = 9796;
 constexpr int ad_trigger_entitystate_reset = 9797;
 constexpr int ad_trigger_entitystate_aframe = 9798;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm missing_target_nl {66939}; // ".......... Missing target!\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -252,18 +258,18 @@ void ad_trigger_entitystate_fire ()
 	const FnFrame frame (fnum::ad_trigger_entitystate_fire);
 	const Ent self = game::self ();
 	// if (self.noise != "")
-	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->noise, qstr::empty)))
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 	}
 	// if (self.target != "") ad_trigger_entitystate_target(self.target);
-	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->target, qstr::empty)))
 	{
 		qc::ad_trigger_entitystate_target(self->target);
 	}
 	// if (self.ad_target2 != "") ad_trigger_entitystate_target(self.ad_target2);
-	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_target2, qstr::empty)))
 	{
 		qc::ad_trigger_entitystate_target(self->ad_target2);
 	}
@@ -320,12 +326,12 @@ void ad_trigger_entitystate_off (Ent self)
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds(self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
-		bi::dprint (QSTRS(66939, ".......... Missing target!\n"));
+		bi::dprint (qstr::missing_target_nl);
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
@@ -344,12 +350,12 @@ void ad_trigger_entitystate_on (Ent self)
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds(self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
-		bi::dprint (QSTRS(66939, ".......... Missing target!\n"));
+		bi::dprint (qstr::missing_target_nl);
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
@@ -368,12 +374,12 @@ void ad_trigger_entitystate_disable (Ent self)
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds(self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
-		bi::dprint (QSTRS(66939, ".......... Missing target!\n"));
+		bi::dprint (qstr::missing_target_nl);
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
@@ -392,12 +398,12 @@ void ad_trigger_entitystate_reset (Ent self)
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds(self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
-		bi::dprint (QSTRS(66939, ".......... Missing target!\n"));
+		bi::dprint (qstr::missing_target_nl);
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
@@ -416,12 +422,12 @@ void ad_trigger_entitystate_aframe (Ent self)
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds(self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
-	if (QCPP_SEQ(self->target, QSTR(53425, "")))
+	if (QCPP_SEQ(self->target, qstr::empty))
 	{
-		bi::dprint (QSTRS(66939, ".......... Missing target!\n"));
+		bi::dprint (qstr::missing_target_nl);
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
-	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}

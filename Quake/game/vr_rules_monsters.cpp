@@ -28,6 +28,16 @@ constexpr int VR_Rules_MonsterThCheck = 19481;
 constexpr int VR_Rules_PathCornerTouch = 19482;
 constexpr int VR_SF_MonsterPrepare = 19483;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm th_die {70395}; // " th_die"
+constexpr game::StrImm th_run {70394}; // " th_run"
+constexpr game::StrImm th_stand {70392}; // " th_stand"
+constexpr game::StrImm th_walk {70393}; // " th_walk"
+constexpr game::StrImm vr_rules_qc_error_s_at {70396}; // "VR_Rules: QC error: %s at %v has no%s (its spawn function..."
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -113,35 +123,35 @@ float VR_Rules_MonsterThCheck (Ent e)
 	const FnFrame frame (fnum::VR_Rules_MonsterThCheck);
 	int missing;
 	// string missing = "";
-	missing = QSTR(53425, "");
+	missing = qstr::empty.id ();
 	// if(!e.th_stand) missing = strcat(missing, " th_stand");
 	if (!E(e)->th_stand)
 	{
-		missing = bi::strcat (Str (missing), QSTRS(70392, " th_stand")).id ();
+		missing = bi::strcat (Str (missing), qstr::th_stand).id ();
 	}
 	// if(!e.th_walk) missing = strcat(missing, " th_walk");
 	if (!E(e)->th_walk)
 	{
-		missing = bi::strcat (Str (missing), QSTRS(70393, " th_walk")).id ();
+		missing = bi::strcat (Str (missing), qstr::th_walk).id ();
 	}
 	// if(!e.th_run) missing = strcat(missing, " th_run");
 	if (!E(e)->th_run)
 	{
-		missing = bi::strcat (Str (missing), QSTRS(70394, " th_run")).id ();
+		missing = bi::strcat (Str (missing), qstr::th_run).id ();
 	}
 	// if(!e.th_die) missing = strcat(missing, " th_die");
 	if (!E(e)->th_die)
 	{
-		missing = bi::strcat (Str (missing), QSTRS(70395, " th_die")).id ();
+		missing = bi::strcat (Str (missing), qstr::th_die).id ();
 	}
 	// if(missing == "")
-	if (QCPP_SEQ(missing, QSTR(53425, "")))
+	if (QCPP_SEQ(missing, qstr::empty))
 	{
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// e.classname, e.origin, missing));
-	bi::bprint (bi::sprintf (QSTRS(70396, "VR_Rules: QC error: %s at %v has no%s (its spawn function or..."), E(e)->classname.bits (), E(e)->origin, missing));
+	bi::bprint (bi::sprintf (qstr::vr_rules_qc_error_s_at, E(e)->classname.bits (), E(e)->origin, missing));
 	// return FALSE;
 	return 0.0f;
 }
@@ -232,7 +242,7 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_MONSTER_);
 	self.set (&qfields::flags, t0);
 	// setmodel(self, "");
-	bi::setmodel (self, QSTRS(53425, ""));
+	bi::setmodel (self, qstr::empty);
 	// return TRUE;
 	return G->TRUE_;
 }

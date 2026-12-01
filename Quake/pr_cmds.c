@@ -87,40 +87,51 @@ int PR_MakeTempString (const char *val)
 ===============================================================================
 */
 
-static const char* PF_GetStringArg(int idx, void* userdata)
+/* QVR (qcidiom13): PF_VarString's work on n texts read through get (each read when PF_VarString read it), so the game's
+   typed prints (PFC_dprint / PFC_bprint: game_ent.h's game::dprint / bprint) build the same text from C strings */
+typedef const char *(*pr_vartext_t) (int idx, void *userdata);
+typedef struct
 {
-	if (userdata)
-		idx += *(int*)userdata;
-	if (idx < 0 || idx >= qcvm->argc)
+	pr_vartext_t get;
+	void *userdata;
+	int first, n;
+} pr_varargs_t;
+static char pr_varstring_out[1024]; // seat-shared: the server's builtins' scratch text (was PF_VarString's static)
+
+static const char *PR_GetVarArg (int idx, void *userdata)
+{
+	const pr_varargs_t *v = (const pr_varargs_t *) userdata;
+	idx += v->first;
+	if (idx < 0 || idx >= v->n)
 		return "";
-	return LOC_GetString(G_STRING(OFS_PARM0 + idx * 3));
+	return LOC_GetString (v->get (idx, v->userdata));
 }
 
-static char *PF_VarString (int	first)
+static char *PR_VarStrings (pr_vartext_t get, void *userdata, int n)
 {
 	int		i;
-	static char out[1024];
+	char *out = pr_varstring_out;
 	const char *format;
 	size_t s;
 
 	out[0] = 0;
 	s = 0;
 
-	if (first >= qcvm->argc)
+	if (n <= 0)
 		return out;
 
-	format = LOC_GetString(G_STRING((OFS_PARM0 + first * 3)));
+	format = LOC_GetString(get (0, userdata));
 	if (LOC_HasPlaceholders(format))
 	{
-		int offset = first + 1;
-		s = LOC_Format(format, PF_GetStringArg, &offset, out, sizeof(out));
+		pr_varargs_t v = {get, userdata, 1, n};
+		s = LOC_Format(format, PR_GetVarArg, &v, out, sizeof(pr_varstring_out));
 	}
 	else
 	{
-		for (i = first; i < qcvm->argc; i++)
+		for (i = 0; i < n; i++)
 		{
-			s = q_strlcat(out, LOC_GetString(G_STRING(OFS_PARM0+i*3)), sizeof(out));
-			if (s >= sizeof(out))
+			s = q_strlcat(out, LOC_GetString(get (i, userdata)), sizeof(pr_varstring_out));
+			if (s >= sizeof(pr_varstring_out))
 			{
 				Con_Warning("PF_VarString: overflow (string truncated)\n");
 				return out;
@@ -132,11 +143,36 @@ static char *PF_VarString (int	first)
 		if (!dev_overflows.varstring || dev_overflows.varstring + CONSOLE_RESPAM_TIME < realtime)
 		{
 			Con_DWarning("PF_VarString: %i characters exceeds standard limit of 255 (max = %d).\n",
-								(int) s, (int)(sizeof(out) - 1));
+								(int) s, (int)(sizeof(pr_varstring_out) - 1));
 			dev_overflows.varstring = realtime;
 		}
 	}
 	return out;
+}
+
+static const char *PF_GetParmText (int idx, void *userdata)
+{
+	return G_STRING (OFS_PARM0 + (idx + *(const int *) userdata) * 3);
+}
+
+static char *PF_VarString (int	first)
+{
+	return PR_VarStrings (PF_GetParmText, &first, qcvm->argc - first);
+}
+
+static const char *PR_GetArrayText (int idx, void *userdata)
+{
+	return ((const char *const *) userdata)[idx];
+}
+
+void PFC_dprint (const char *const *texts, int n)
+{
+	Con_DPrintf ("%s", PR_VarStrings (PR_GetArrayText, (void *) texts, n));
+}
+
+void PFC_bprint (const char *const *texts, int n)
+{
+	SV_BroadcastPrintf ("%s", PR_VarStrings (PR_GetArrayText, (void *) texts, n));
 }
 
 
@@ -1078,15 +1114,29 @@ static void PF_dprint (void)
 	Con_DPrintf ("%s",PF_VarString(0));
 }
 
+/* QVR (qcidiom13): ftos's and vtos's text into the caller's buffer (PFC_TEXT_LENGTH: game::dprint's pieces) */
+void PFC_ftostext (float v, char *s)
+{
+	if (v == (int)v)
+		sprintf (s, "%d",(int)v);
+	else
+		sprintf (s, "%5.1f",v);
+}
+
+void PFC_vtostext (const float *v, char *s)
+{
+	vec3_t	c;
+
+	VectorCopy (v, c);
+	sprintf (s, "'%5.1f %5.1f %5.1f'", c[0], c[1], c[2]);
+}
+
 int PFC_ftos (float v)
 {
 	char	*s;
 
 	s = PR_GetTempString();
-	if (v == (int)v)
-		sprintf (s, "%d",(int)v);
-	else
-		sprintf (s, "%5.1f",v);
+	PFC_ftostext (v, s);
 	return PR_SetEngineString(s);
 }
 static void PF_ftos (void)
@@ -1108,7 +1158,7 @@ int PFC_vtos (const float *v)
 
 	VectorCopy (v, c);
 	s = PR_GetTempString();
-	sprintf (s, "'%5.1f %5.1f %5.1f'", c[0], c[1], c[2]);
+	PFC_vtostext (c, s);
 	return PR_SetEngineString(s);
 }
 static void PF_vtos (void)

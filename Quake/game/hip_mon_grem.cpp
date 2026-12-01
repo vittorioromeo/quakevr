@@ -294,6 +294,79 @@ constexpr int Gremlin_Gorge = 6950;
 constexpr int Gremlin_JumpTouch = 6951;
 constexpr int Gremlin_FlipTouch = 6952;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm demon_dhit2_wav {55573}; // "demon/dhit2.wav"
+constexpr game::StrImm demon_djump_wav {55574}; // "demon/djump.wav"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm grem_attack_wav {62214}; // "grem/attack.wav"
+constexpr game::StrImm grem_death_wav {62194}; // "grem/death.wav"
+constexpr game::StrImm grem_idle_wav {55944}; // "grem/idle.wav"
+constexpr game::StrImm grem_pain1_wav {62191}; // "grem/pain1.wav"
+constexpr game::StrImm grem_pain2_wav {62192}; // "grem/pain2.wav"
+constexpr game::StrImm grem_pain3_wav {62193}; // "grem/pain3.wav"
+constexpr game::StrImm grem_sight1_wav {53655}; // "grem/sight1.wav"
+constexpr game::StrImm gremlin_meleeing_with_stolen_weapon {62204}; // "gremlin meleeing with stolen weapon"
+constexpr game::StrImm gremlin_stole_your {62183}; // "Gremlin stole your "
+constexpr game::StrImm hipnotic {62108}; // "Hipnotic"
+constexpr game::StrImm items_protect3_wav {53769}; // "items/protect3.wav"
+constexpr game::StrImm knight_sword2_wav {54237}; // "knight/sword2.wav"
+constexpr game::StrImm missile {55215}; // "missile"
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
+constexpr game::StrImm monster_dog {53519}; // "monster_dog"
+constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
+constexpr game::StrImm monster_fish {53523}; // "monster_fish"
+constexpr game::StrImm monster_gremlin {53518}; // "monster_gremlin"
+constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
+constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
+constexpr game::StrImm monster_scourge {53656}; // "monster_scourge"
+constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
+constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
+constexpr game::StrImm monster_wizard {53633}; // "monster_wizard"
+constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
+constexpr game::StrImm nl {62184}; // "!\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
+constexpr game::StrImm progs_backpack_mdl {54033}; // "progs/backpack.mdl"
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm progs_grem_mdl {56451}; // "progs/grem.mdl"
+constexpr game::StrImm progs_h_demon_mdl {53708}; // "progs/h_demon.mdl"
+constexpr game::StrImm progs_h_dog_mdl {53707}; // "progs/h_dog.mdl"
+constexpr game::StrImm progs_h_grem_mdl {53718}; // "progs/h_grem.mdl"
+constexpr game::StrImm progs_h_guard_mdl {53705}; // "progs/h_guard.mdl"
+constexpr game::StrImm progs_h_hellkn_mdl {53710}; // "progs/h_hellkn.mdl"
+constexpr game::StrImm progs_h_knight_mdl {53711}; // "progs/h_knight.mdl"
+constexpr game::StrImm progs_h_mega_mdl {53706}; // "progs/h_mega.mdl"
+constexpr game::StrImm progs_h_ogre_mdl {53709}; // "progs/h_ogre.mdl"
+constexpr game::StrImm progs_h_player_mdl {53722}; // "progs/h_player.mdl"
+constexpr game::StrImm progs_h_scourg_mdl {53719}; // "progs/h_scourg.mdl"
+constexpr game::StrImm progs_h_shal_mdl {53715}; // "progs/h_shal.mdl"
+constexpr game::StrImm progs_h_shams_mdl {53716}; // "progs/h_shams.mdl"
+constexpr game::StrImm progs_h_wizard_mdl {53717}; // "progs/h_wizard.mdl"
+constexpr game::StrImm progs_h_zombie_mdl {53720}; // "progs/h_zombie.mdl"
+constexpr game::StrImm progs_missile_mdl {56739}; // "progs/missile.mdl"
+constexpr game::StrImm progs_proxbomb_mdl {54216}; // "progs/proxbomb.mdl"
+constexpr game::StrImm proximity_grenade {54665}; // "proximity_grenade"
+constexpr game::StrImm sound_demon_dhit2_wav {62205}; // "sound/demon/dhit2.wav"
+constexpr game::StrImm sound_demon_djump_wav {62206}; // "sound/demon/djump.wav"
+constexpr game::StrImm sound_grem_attack_wav {62207}; // "sound/grem/attack.wav"
+constexpr game::StrImm sound_grem_death_wav {62208}; // "sound/grem/death.wav"
+constexpr game::StrImm sound_grem_idle_wav {62209}; // "sound/grem/idle.wav"
+constexpr game::StrImm sound_grem_pain1_wav {62210}; // "sound/grem/pain1.wav"
+constexpr game::StrImm sound_grem_pain2_wav {62211}; // "sound/grem/pain2.wav"
+constexpr game::StrImm sound_grem_pain3_wav {62212}; // "sound/grem/pain3.wav"
+constexpr game::StrImm sound_grem_sight1_wav {62213}; // "sound/grem/sight1.wav"
+constexpr game::StrImm weapons_grenade_wav {56878}; // "weapons/grenade.wav"
+constexpr game::StrImm weapons_guncock_wav {56970}; // "weapons/guncock.wav"
+constexpr game::StrImm weapons_lstart_wav {57019}; // "weapons/lstart.wav"
+constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
+constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
+constexpr game::StrImm weapons_shotgn2_wav {56974}; // "weapons/shotgn2.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -347,7 +420,7 @@ void ArrayGet_victimWeapons (float __indexg)
 			QCPP_RETURNG(l_victimWeapons + 7); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
 	QCPP_RETURNG(l_victimWeapons + 7); return;
 }
 
@@ -374,11 +447,11 @@ void GremlinDoAmmoAndWeaponSteal (Ent xEntVictim, Ent xEntGremlin, float xWeapon
 	// xEntGremlin.currentammo = VR_AmmoUtil_GetAmmoCountByAmmoId(xEntGremlin, xAmmoId);
 	xEntGremlin.set (&qfields::currentammo, qc::VR_AmmoUtil_GetAmmoCountByAmmoId(xEntGremlin, xAmmoId));
 	// sprint(xEntVictim, "Gremlin stole your ");
-	qc::sprint(xEntVictim, QSTRS(62183, "Gremlin stole your "));
+	qc::sprint(xEntVictim, qstr::gremlin_stole_your);
 	// sprint(xEntVictim, WeaponIdToWeaponName(xWeaponId));
 	qc::sprint(xEntVictim, game::Str (QI(qc::WeaponIdToWeaponName(xWeaponId).bits ())));
 	// sprint(xEntVictim, "!\n");
-	qc::sprint(xEntVictim, QSTRS(62184, "!\n"));
+	qc::sprint(xEntVictim, qstr::nl);
 	// }
 }
 
@@ -645,7 +718,7 @@ float GremlinAttemptWeaponSteal ()
 	}
 	I(g::parm0) = I(l_victim);
 	I(g::parm1) = I(g::QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	I(g::parm2) = QSTR(54237, "knight/sword2.wav");
+	I(g::parm2) = qstr::knight_sword2_wav.id ();
 	F(g::parm3) = 0.699999988f;
 	I(g::parm4) = I(g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
 	QCPP_CALL(371119, 5, qct::VR_SoundVaried);
@@ -678,7 +751,7 @@ float GremlinAttemptWeaponSteal ()
 	{
 		// sprint(victim, "Gremlin stole your ");
 		I(g::parm0) = I(l_victim);
-		I(g::parm1) = QSTR(62183, "Gremlin stole your ");
+		I(g::parm1) = qstr::gremlin_stole_your.id ();
 		QCPP_CALL(371141, 2, qct::sprint);
 		// sprint(victim, WeaponIdToWeaponName(best));
 		I(g::parm0) = I(l_best);
@@ -688,7 +761,7 @@ float GremlinAttemptWeaponSteal ()
 		QCPP_CALL(371146, 2, qct::sprint);
 		// sprint(victim, "!\n");
 		I(g::parm0) = I(l_victim);
-		I(g::parm1) = QSTR(62184, "!\n");
+		I(g::parm1) = qstr::nl.id ();
 		QCPP_CALL(371149, 2, qct::sprint);
 		// else if(best == WID_SHOTGUN)
 	}
@@ -1136,7 +1209,7 @@ void gremlin_run (float dist)
 		t1 = E(E(G->self)->enemy)->health < 0.0f;
 		if (QI(t1))
 		{
-			t2 = QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53483, "player"));
+			t2 = QCPP_SEQ(E(E(G->self)->enemy)->classname, qstr::player);
 		}
 		if (t1 && t2)
 		{
@@ -1465,7 +1538,7 @@ void gremlin_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "grem/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55944, "grem/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::grem_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// gremlin_walk(8);};
 	qc::gremlin_walk(8.0f);
@@ -1594,7 +1667,7 @@ void gremlin_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "grem/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55944, "grem/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::grem_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// gremlin_run(0);};
 	qc::gremlin_run(0.0f);
@@ -3046,19 +3119,19 @@ void gremlin_pain (Ent self, Ent attacker, float)
 	if (r < 0.330000013f)
 	{
 		// sound(self, CHAN_VOICE, "grem/pain1.wav", 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62191, "grem/pain1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::grem_pain1_wav, 1.0f, G->TRUE_);
 		// else if(r<0.66)
 	}
 	else if (r < 0.660000026f)
 	{
 		// sound(self, CHAN_VOICE, "grem/pain2.wav", 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62192, "grem/pain2.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::grem_pain2_wav, 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, "grem/pain3.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62193, "grem/pain3.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::grem_pain3_wav, 1.0f, G->TRUE_);
 		// if(self.stoleweapon && self.weapon != WID_AXE)
 	}
 	t0 = self->stoleweapon;
@@ -3152,7 +3225,7 @@ void gremlin_die1 (Ent self)
 	// void()   gremlin_die1    =[ $death1.asc,    gremlin_die2 ] {
 	QCPP_STATE(104.0f, G->gremlin_die2);
 	// sound(self, CHAN_VOICE, "grem/death.wav", 1, ATTN_NORM);};
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(62194, "grem/death.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::grem_death_wav, 1.0f, G->TRUE_);
 }
 
 // hip_mon_grem.qc:915
@@ -3271,15 +3344,15 @@ void gremlin_gib (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gib);
 	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
 	// ThrowHead ("progs/h_grem.mdl", -35);
-	qc::ThrowHead (self, QSTRS(53718, "progs/h_grem.mdl"), -35.0f);
+	qc::ThrowHead (self, qstr::progs_h_grem_mdl, -35.0f);
 	// ThrowGib("progs/gib1.mdl", -35);
-	qc::ThrowGib (self, QSTRS(53702, "progs/gib1.mdl"), -35.0f);
+	qc::ThrowGib (self, qstr::progs_gib1_mdl, -35.0f);
 	// ThrowGib("progs/gib1.mdl", -35);
-	qc::ThrowGib (self, QSTRS(53702, "progs/gib1.mdl"), -35.0f);
+	qc::ThrowGib (self, qstr::progs_gib1_mdl, -35.0f);
 	// ThrowGib("progs/gib1.mdl", -35);
-	qc::ThrowGib (self, QSTRS(53702, "progs/gib1.mdl"), -35.0f);
+	qc::ThrowGib (self, qstr::progs_gib1_mdl, -35.0f);
 	// };
 }
 
@@ -3305,7 +3378,7 @@ void gremlin_flip1 (Ent self)
 		self.set (&qfields::flags, self->flags - G->FL_ONGROUND_);
 	}
 	// sound(self, CHAN_VOICE, "grem/death.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62194, "grem/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::grem_death_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -3466,7 +3539,7 @@ void GremlinDropBackpack (Ent self)
 	// item.movetype = MOVETYPE_TOSS;
 	Ent (item).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setmodel(item, "progs/backpack.mdl");
-	bi::setmodel (Ent (item), QSTRS(54033, "progs/backpack.mdl"));
+	bi::setmodel (Ent (item), qstr::progs_backpack_mdl);
 	// setsize(item, '-8 -8 0', '8 8 24');
 	bi::setsize (Ent (item), glm::vec3(-8.0f, -8.0f, 0.0f), glm::vec3(8.0f, 8.0f, 24.0f));
 	// item.touch = BackpackTouch;
@@ -3507,15 +3580,15 @@ void gremlin_die ()
 	if (self->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
 		// ThrowHead("progs/h_grem.mdl", self.health);
-		qc::ThrowHead(self, QSTRS(53718, "progs/h_grem.mdl"), self->health);
+		qc::ThrowHead(self, qstr::progs_h_grem_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 		// return;
 		return;
 	}
@@ -3559,7 +3632,7 @@ void Gremlin_MeleeAttack (Ent self)
 		if (self->weapon != 2.0f)
 		{
 			// objerror("gremlin meleeing with stolen weapon");
-			bi::objerror (QSTRS(62204, "gremlin meleeing with stolen weapon"));
+			bi::objerror (qstr::gremlin_meleeing_with_stolen_weapon);
 		}
 		// else if((self.enemy.flags & FL_CLIENT) && random() < 0.4)
 	}
@@ -3736,7 +3809,7 @@ void Gremlin_FireRocket (Ent self)
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::weapons_sgun1_wav, 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(self, fld::punchangle_x, 372798, -2.0f);
 	// missile = spawn();
@@ -3750,7 +3823,7 @@ void Gremlin_FireRocket (Ent self)
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "missile";
-	Ent (missile).set (&qfields::classname, QSTRS(55215, "missile"));
+	Ent (missile).set (&qfields::classname, qstr::missile);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 	dir = qbi::normalize(QV(OFS_RETURN) - self->origin);
@@ -3776,7 +3849,7 @@ void Gremlin_FireRocket (Ent self)
 	// missile.think = SUB_Remove;
 	Ent (missile).set (&qfields::think, G->SUB_Remove);
 	// setmodel(missile, "progs/missile.mdl");
-	bi::setmodel (Ent (missile), QSTRS(56739, "progs/missile.mdl"));
+	bi::setmodel (Ent (missile), qstr::progs_missile_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin + v_forward*8 + '0 0 16');
@@ -3805,7 +3878,7 @@ void Gremlin_FireNailGun (float)
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::weapons_rocket1i_wav, 1.0f, G->TRUE_);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 	dir = qbi::normalize(QV(OFS_RETURN) - self->origin);
@@ -3845,7 +3918,7 @@ void Gremlin_FireLaserGun (Ent self, float)
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::weapons_rocket1i_wav, 1.0f, G->TRUE_);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 	dir = qbi::normalize(QV(OFS_RETURN) - self->origin);
@@ -3885,7 +3958,7 @@ void Gremlin_FireShotGun ()
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/guncock.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(56970, "weapons/guncock.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::weapons_guncock_wav, 1.0f, G->TRUE_);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
@@ -3929,7 +4002,7 @@ void Gremlin_FireSuperShotGun ()
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self ,CHAN_WEAPON, "weapons/shotgn2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(56974, "weapons/shotgn2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::weapons_shotgn2_wav, 1.0f, G->TRUE_);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 	dir = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
@@ -4038,7 +4111,7 @@ void GremlinFireProximityGrenade (Ent self)
 	self.set (&qfields::ammo_rockets, t0);
 	self.set (&qfields::currentammo, t0);
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::weapons_grenade_wav, 1.0f, G->TRUE_);
 	// missile = spawn();
 	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
@@ -4052,7 +4125,7 @@ void GremlinFireProximityGrenade (Ent self)
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "proximity_grenade";
-	Ent (missile).set (&qfields::classname, QSTRS(54665, "proximity_grenade"));
+	Ent (missile).set (&qfields::classname, qstr::proximity_grenade);
 	// missile.takedamage = DAMAGE_NO;
 	Ent (missile).set (&qfields::takedamage, 0.0f);
 	// missile.health = 5;
@@ -4097,7 +4170,7 @@ void GremlinFireProximityGrenade (Ent self)
 	// missile.th_die = ProximityGrenadeExplode;
 	Ent (missile).set (&qfields::th_die, G->ProximityGrenadeExplode);
 	// setmodel(missile, "progs/proxbomb.mdl");
-	bi::setmodel (Ent (missile), QSTRS(54216, "progs/proxbomb.mdl"));
+	bi::setmodel (Ent (missile), qstr::progs_proxbomb_mdl);
 	// setorigin(missile, self.origin);
 	bi::setorigin (Ent (missile), self->origin);
 	// setsize(missile, '-1 -1 -1', '1 1 1');
@@ -4200,7 +4273,7 @@ float GremlinWeaponAttack ()
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished(game::self (), 1.0f);
 		// sound(self, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, QSTRS(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, qstr::weapons_lstart_wav, 1.0f, G->TRUE_);
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -4278,17 +4351,17 @@ void monster_gremlin (Ent self)
 	const FnFrame frame (fnum::monster_gremlin);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/grem.mdl", "progs/h_grem.mdl", "sound/demon/dhit2.wav", "sound/demon/djump.wav") && VR_Has4("sound/grem/attack.wav", "so
-	t0 = qc::VR_Has4(QSTRS(56451, "progs/grem.mdl"), QSTRS(53718, "progs/h_grem.mdl"), QSTRS(62205, "sound/demon/dhit2.wav"), QSTRS(62206, "sound/demon/djump.wav"));
+	t0 = qc::VR_Has4(qstr::progs_grem_mdl, qstr::progs_h_grem_mdl, qstr::sound_demon_dhit2_wav, qstr::sound_demon_djump_wav);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62207, "sound/grem/attack.wav"), QSTRS(62208, "sound/grem/death.wav"), QSTRS(62209, "sound/grem/idle.wav"), QSTRS(62210, "sound/grem/pain1.wav"));
+		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_grem_attack_wav, qstr::sound_grem_death_wav, qstr::sound_grem_idle_wav, qstr::sound_grem_pain1_wav);
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62211, "sound/grem/pain2.wav"), QSTRS(62212, "sound/grem/pain3.wav"), QSTRS(62213, "sound/grem/sight1.wav"), QSTRS(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_grem_pain2_wav, qstr::sound_grem_pain3_wav, qstr::sound_grem_sight1_wav, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), qstr::hipnotic);
 	if (!QI(t0))
 	{
 		return;
@@ -4306,27 +4379,27 @@ void monster_gremlin (Ent self)
 	// NumGremlins = NumGremlins + 1;
 	G->NumGremlins = G->NumGremlins + 1.0f;
 	// precache_model("progs/grem.mdl");
-	bi::precache_model (QSTRS(56451, "progs/grem.mdl"));
+	bi::precache_model (qstr::progs_grem_mdl);
 	// precache_model("progs/h_grem.mdl");
-	bi::precache_model (QSTRS(53718, "progs/h_grem.mdl"));
+	bi::precache_model (qstr::progs_h_grem_mdl);
 	// precache_sound("grem/death.wav");
-	bi::precache_sound (QSTRS(62194, "grem/death.wav"));
+	bi::precache_sound (qstr::grem_death_wav);
 	// precache_sound("grem/attack.wav");
-	bi::precache_sound (QSTRS(62214, "grem/attack.wav"));
+	bi::precache_sound (qstr::grem_attack_wav);
 	// precache_sound("demon/djump.wav");
-	bi::precache_sound (QSTRS(55574, "demon/djump.wav"));
+	bi::precache_sound (qstr::demon_djump_wav);
 	// precache_sound("demon/dhit2.wav");
-	bi::precache_sound (QSTRS(55573, "demon/dhit2.wav"));
+	bi::precache_sound (qstr::demon_dhit2_wav);
 	// precache_sound("grem/pain1.wav");
-	bi::precache_sound (QSTRS(62191, "grem/pain1.wav"));
+	bi::precache_sound (qstr::grem_pain1_wav);
 	// precache_sound("grem/pain2.wav");
-	bi::precache_sound (QSTRS(62192, "grem/pain2.wav"));
+	bi::precache_sound (qstr::grem_pain2_wav);
 	// precache_sound("grem/pain3.wav");
-	bi::precache_sound (QSTRS(62193, "grem/pain3.wav"));
+	bi::precache_sound (qstr::grem_pain3_wav);
 	// precache_sound("grem/idle.wav");
-	bi::precache_sound (QSTRS(55944, "grem/idle.wav"));
+	bi::precache_sound (qstr::grem_idle_wav);
 	// precache_sound("grem/sight1.wav");
-	bi::precache_sound (QSTRS(53655, "grem/sight1.wav"));
+	bi::precache_sound (qstr::grem_sight1_wav);
 	// monster_add_to_counter();
 	qc::monster_add_to_counter(self);
 	// self.solid = SOLID_SLIDEBOX;
@@ -4334,7 +4407,7 @@ void monster_gremlin (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/grem.mdl");
-	bi::setmodel (self, QSTRS(56451, "progs/grem.mdl"));
+	bi::setmodel (self, qstr::progs_grem_mdl);
 	// setsize(self, '-12 -12 -18', '12 12 18');
 	bi::setsize (self, glm::vec3(-12.0f, -12.0f, -18.0f), glm::vec3(12.0f, 12.0f, 18.0f));
 	// self.health = 100;
@@ -4438,7 +4511,7 @@ void Gremlin_Melee (float side)
 		return;
 	}
 	// sound(self, CHAN_WEAPON, "grem/attack.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(62214, "grem/attack.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::grem_attack_wav, 1.0f, G->TRUE_);
 	// ldmg = 10 + 5*random();
 	t0 = QI(5.0f * qbi::random());
 	ldmg = 10.0f + QF(t0);
@@ -4459,94 +4532,94 @@ void Gremlin_ThrowHead (Ent self, float dm)
 	const FnFrame frame (fnum::Gremlin_ThrowHead);
 	int gibname;
 	// if(self.classname == "monster_ogre")
-	if (QCPP_SEQ(self->classname, QSTR(53624, "monster_ogre")))
+	if (QCPP_SEQ(self->classname, qstr::monster_ogre))
 	{
 		// gibname = "progs/h_ogre.mdl";
-		gibname = QSTR(53709, "progs/h_ogre.mdl");
+		gibname = qstr::progs_h_ogre_mdl.id ();
 		// else if(self.classname == "monster_knight")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53524, "monster_knight")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_knight))
 	{
 		// gibname = "progs/h_knight.mdl";
-		gibname = QSTR(53711, "progs/h_knight.mdl");
+		gibname = qstr::progs_h_knight_mdl.id ();
 		// else if(self.classname == "monster_shambler")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53630, "monster_shambler")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_shambler))
 	{
 		// gibname = "progs/h_shams.mdl";
-		gibname = QSTR(53716, "progs/h_shams.mdl");
+		gibname = qstr::progs_h_shams_mdl.id ();
 		// else if(self.classname == "monster_demon1")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53520, "monster_demon1")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_demon1))
 	{
 		// gibname = "progs/h_demon.mdl";
-		gibname = QSTR(53708, "progs/h_demon.mdl");
+		gibname = qstr::progs_h_demon_mdl.id ();
 		// else if(self.classname == "monster_wizard")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53633, "monster_wizard")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_wizard))
 	{
 		// gibname = "progs/h_wizard.mdl";
-		gibname = QSTR(53717, "progs/h_wizard.mdl");
+		gibname = qstr::progs_h_wizard_mdl.id ();
 		// else if(self.classname == "monster_zombie")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53635, "monster_zombie")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_zombie))
 	{
 		// gibname = "progs/h_zombie.mdl";
-		gibname = QSTR(53720, "progs/h_zombie.mdl");
+		gibname = qstr::progs_h_zombie_mdl.id ();
 		// else if(self.classname == "monster_dog")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53519, "monster_dog")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_dog))
 	{
 		// gibname = "progs/h_dog.mdl";
-		gibname = QSTR(53707, "progs/h_dog.mdl");
+		gibname = qstr::progs_h_dog_mdl.id ();
 		// else if(self.classname == "monster_hell_knight")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53638, "monster_hell_knight")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_hell_knight))
 	{
 		// gibname = "progs/h_hellkn.mdl";
-		gibname = QSTR(53710, "progs/h_hellkn.mdl");
+		gibname = qstr::progs_h_hellkn_mdl.id ();
 		// else if(self.classname == "monster_enforcer")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53646, "monster_enforcer")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_enforcer))
 	{
 		// gibname = "progs/h_mega.mdl";
-		gibname = QSTR(53706, "progs/h_mega.mdl");
+		gibname = qstr::progs_h_mega_mdl.id ();
 		// else if(self.classname == "monster_army")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53651, "monster_army")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_army))
 	{
 		// gibname = "progs/h_guard.mdl";
-		gibname = QSTR(53705, "progs/h_guard.mdl");
+		gibname = qstr::progs_h_guard_mdl.id ();
 		// else if(self.classname == "monster_shalrath")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53653, "monster_shalrath")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_shalrath))
 	{
 		// gibname = "progs/h_shal.mdl";
-		gibname = QSTR(53715, "progs/h_shal.mdl");
+		gibname = qstr::progs_h_shal_mdl.id ();
 		// else if(self.classname == "monster_gremlin")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53518, "monster_gremlin")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_gremlin))
 	{
 		// gibname = "progs/h_grem.mdl";
-		gibname = QSTR(53718, "progs/h_grem.mdl");
+		gibname = qstr::progs_h_grem_mdl.id ();
 		// else if(self.classname == "monster_scourge")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53656, "monster_scourge")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_scourge))
 	{
 		// gibname = "progs/h_scourg.mdl";
-		gibname = QSTR(53719, "progs/h_scourg.mdl");
+		gibname = qstr::progs_h_scourg_mdl.id ();
 		// else if(self.classname == "monster_fish")
 	}
-	else if (QCPP_SEQ(self->classname, QSTR(53523, "monster_fish")))
+	else if (QCPP_SEQ(self->classname, qstr::monster_fish))
 	{
 		// gibname = "progs/gib1.mdl";
-		gibname = QSTR(53702, "progs/gib1.mdl");
+		gibname = qstr::progs_gib1_mdl.id ();
 		// else
 		// gibname = "progs/h_player.mdl";
 	}
 	else
 	{
-		gibname = QSTR(53722, "progs/h_player.mdl");
+		gibname = qstr::progs_h_player_mdl.id ();
 		// ThrowHead(gibname, dm);
 	}
 	qc::ThrowHead(self, game::Str (gibname), dm);
@@ -4573,7 +4646,7 @@ void Gremlin_Damage (Ent self, Ent targ, Ent, Ent attacker, float damage)
 		if (self->invincible_sound < G->time)
 		{
 			// sound(targ, CHAN_ITEM, "items/protect3.wav", 1, ATTN_NORM);
-			qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(53769, "items/protect3.wav"), 1.0f, G->TRUE_);
+			qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_protect3_wav, 1.0f, G->TRUE_);
 			// self.invincible_sound = time + 2;
 			self.set (&qfields::invincible_sound, G->time + 2.0f);
 		}
@@ -4712,7 +4785,7 @@ s373661:
 	// grem.movetype = MOVETYPE_STEP;
 	Ent (grem).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(grem, "progs/grem.mdl");
-	bi::setmodel (Ent (grem), QSTRS(56451, "progs/grem.mdl"));
+	bi::setmodel (Ent (grem), qstr::progs_grem_mdl);
 	// setsize(grem, '-12 -12 -18', '12 12 18');
 	bi::setsize (Ent (grem), glm::vec3(-12.0f, -12.0f, -18.0f), glm::vec3(12.0f, 12.0f, 18.0f));
 	// if(self.health < 100)
@@ -4764,7 +4837,7 @@ void Gremlin_Gorge (float side)
 	// delta = self.enemy.origin - self.origin;
 	delta = E(E(G->self)->enemy)->origin - E(G->self)->origin;
 	// sound(self, CHAN_WEAPON, "demon/dhit2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(55573, "demon/dhit2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::demon_dhit2_wav, 1.0f, G->TRUE_);
 	// ldmg = 7+5*random();
 	t1 = QI(5.0f * qbi::random());
 	ldmg = 7.0f + QF(t1);
@@ -4784,7 +4857,7 @@ void Gremlin_Gorge (float side)
 			// self.enemy.gorging = TRUE;
 			Ent (E(G->self)->enemy).set (&qfields::gorging, G->TRUE_);
 			// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
 			// temp = self;
 			// self = self.enemy;
 			{

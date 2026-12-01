@@ -31,6 +31,15 @@ constexpr int VR_RN_KeyCount = 788;
 constexpr int VR_RN_MonsterNumbers = 789;
 constexpr int VR_RN_LaserDamage = 790;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm monster_dog {53519}; // "monster_dog"
+constexpr game::StrImm monster_fish {53523}; // "monster_fish"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -284,7 +293,7 @@ void ArrayGet_VR_RN (float __indexg)
 			QCPP_RETURNG(g::VR_RN_ + 47); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 48.0f));
 	QCPP_RETURNG(g::VR_RN_ + 47); return;
 }
 
@@ -613,28 +622,28 @@ void VR_RN_MonsterNumbers (Ent e)
 	v6 = v10;
 	v7 = v11;
 	// if(e.classname == "monster_army" && e.health == q.hpArmy) e.health = n.hpArmy;
-	if (QCPP_SEQ(E(e)->classname, QSTR(53651, "monster_army")) && E(e)->health == v2.y)
+	if (QCPP_SEQ(E(e)->classname, qstr::monster_army) && E(e)->health == v2.y)
 	{
 		e.set (&qfields::health, v6.y);
 		// };
 		return;
 	}
 	// else if(e.classname == "monster_dog" && e.health == q.hpDog) e.health = n.hpDog;
-	if (QCPP_SEQ(E(e)->classname, QSTR(53519, "monster_dog")) && E(e)->health == v2.z)
+	if (QCPP_SEQ(E(e)->classname, qstr::monster_dog) && E(e)->health == v2.z)
 	{
 		e.set (&qfields::health, v6.z);
 		// };
 		return;
 	}
 	// else if(e.classname == "monster_fish" && e.health == q.hpFish) e.health = n.hpFish;
-	if (QCPP_SEQ(E(e)->classname, QSTR(53523, "monster_fish")) && E(e)->health == v3.x)
+	if (QCPP_SEQ(E(e)->classname, qstr::monster_fish) && E(e)->health == v3.x)
 	{
 		e.set (&qfields::health, v7.x);
 		// };
 		return;
 	}
 	// else if(e.classname == "monster_knight" && e.health == q.hpKnight) e.health = n.hpKnight;
-	if (QCPP_SEQ(E(e)->classname, QSTR(53524, "monster_knight")) && E(e)->health == v3.y)
+	if (QCPP_SEQ(E(e)->classname, qstr::monster_knight) && E(e)->health == v3.y)
 	{
 		e.set (&qfields::health, v7.y);
 	}

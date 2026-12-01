@@ -33,6 +33,26 @@ constexpr int VR_FGT_End = 4490;
 constexpr int VR_FGT_Walk = 4491;
 constexpr int VR_FlatGateTest_Frame = 4492;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_level_change_the_view_is {60676}; // "a level change: the view is the level's start (pitch %.2f)"
+constexpr game::StrImm case_g_he_walks_on_the {60671}; // "case %g: he walks on the way he looks (speed %.0f, off by..."
+constexpr game::StrImm case_g_the_body_follows_body {60672}; // "case %g: the body follows (body %.1f, view %.1f)"
+constexpr game::StrImm case_g_the_hand_s_aim {60673}; // "case %g: the hand's aim follows (off by %.1f)"
+constexpr game::StrImm case_g_the_pitch_stays_through {60669}; // "case %g: the pitch stays through the gate (%.2f, was %.2f)"
+constexpr game::StrImm case_g_the_yaw_turns_by {60670}; // "case %g: the yaw turns by the gate's %g alone (by %.2f)"
+constexpr game::StrImm flatgate {60674}; // "flatgate"
+constexpr game::StrImm flatgate_flat_play_off_run_with {60675}; // "flatgate: flat play off: run with -flatscreenmode\n"
+constexpr game::StrImm forward_nl {60536}; // "-forward\n"
+constexpr game::StrImm forward_nl_2 {59728}; // "+forward\n"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm plain_teleporter_vr_portals_walk_0 {60668}; // "plain teleporter (vr_portals_walk 0): the view is set, le..."
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm setpos_g_g_g_g_g {60667}; // "setpos %g %g %g %g %g 0; noclip\n"
+constexpr game::StrImm timed_out_test_g_case_g {60644}; // "timed out: test %g, case %g, state %g"
+constexpr game::StrImm vr_flatgate_test {52279}; // "vr_flatgate_test"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -115,13 +135,13 @@ void VR_FGT_End ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FGT_End);
 	// localcmd("-forward\n");
-	bi::localcmd (QSTRS(60536, "-forward\n"));
+	bi::localcmd (qstr::forward_nl);
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict ();
 	// vr_fgt_on = 0;
 	G->vr_fgt_on = 0.0f;
 	// cvar_set("vr_flatgate_test", "0");
-	bi::cvar_set (QSTRS(52279, "vr_flatgate_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_flatgate_test, qstr::n0);
 	// };
 }
 
@@ -157,7 +177,7 @@ void VR_FGT_Walk (game::Ent p)
 		// vector look = VR_FGT_Look(vr_fgt_case);
 		look = qc::VR_FGT_Look(G->vr_fgt_case);
 		// localcmd(sprintf("setpos %g %g %g %g %g 0; noclip\n", at_x, at_y, at_z, look_x, look_y));
-		bi::localcmd (bi::sprintf (QSTRS(60667, "setpos %g %g %g %g %g 0; noclip\n"), at.x, at.y, at.z, look.x, look.y));
+		bi::localcmd (bi::sprintf (qstr::setpos_g_g_g_g_g, at.x, at.y, at.z, look.x, look.y));
 		// VR_FGT_To(1, 70); // (the hands settled, the lag gone: counted)
 		qc::VR_FGT_To(1.0f, 70.0f);
 		// return;
@@ -189,7 +209,7 @@ void VR_FGT_Walk (game::Ent p)
 		// vr_fgt_look = p.v_angle;
 		G->vr_fgt_look = E(p)->v_angle;
 		// localcmd("+forward\n");
-		bi::localcmd (QSTRS(59728, "+forward\n"));
+		bi::localcmd (qstr::forward_nl_2);
 		// VR_FGT_To(2, 0);
 		qc::VR_FGT_To(2.0f, 0.0f);
 		// return;
@@ -218,7 +238,7 @@ void VR_FGT_Walk (game::Ent p)
 	if (G->vr_fgt_s == 3.0f)
 	{
 		// localcmd("-forward\n");
-		bi::localcmd (QSTRS(60536, "-forward\n"));
+		bi::localcmd (qstr::forward_nl);
 		// vector want = VR_FGT_Look(vr_fgt_case);
 		want = qc::VR_FGT_Look(G->vr_fgt_case);
 		// if(vr_fgt_on == 2)
@@ -226,7 +246,7 @@ void VR_FGT_Walk (game::Ent p)
 		{
 			// VR_Test_Check(fabs(p.v_angle_x) < 1, sprintf("plain teleporter (vr_portals_walk 0): the view is set, level (pitch %.2f, was %.2f)", p.v_angle_x, vr_fgt_look_x))
 			t0 = qbi::fabs(E(p)->v_angle.x) < 1.0f;
-			bi::sprintf (QSTRS(60668, "plain teleporter (vr_portals_walk 0): the view is set, level..."), E(p)->v_angle.x, G->vr_fgt_look.x);
+			bi::sprintf (qstr::plain_teleporter_vr_portals_walk_0, E(p)->v_angle.x, G->vr_fgt_look.x);
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// else
 			// float yawOff = VR_FGT_AngleOff(p.v_angle_y, vr_fgt_look_y);
@@ -236,11 +256,11 @@ void VR_FGT_Walk (game::Ent p)
 			yawOff = qc::VR_FGT_AngleOff(E(p)->v_angle.y, G->vr_fgt_look.y);
 			// VR_Test_Check(fabs(p.v_angle_x - vr_fgt_look_x) < 0.5, sprintf("case %g: the pitch stays through the gate (%.2f, was %.2f)", vr_fgt_case, p.v_angle_x, vr_fgt_lo
 			t0 = qbi::fabs(E(p)->v_angle.x - G->vr_fgt_look.x) < 0.5f;
-			bi::sprintf (QSTRS(60669, "case %g: the pitch stays through the gate (%.2f, was %.2f)"), G->vr_fgt_case, E(p)->v_angle.x, G->vr_fgt_look.x);
+			bi::sprintf (qstr::case_g_the_pitch_stays_through, G->vr_fgt_case, E(p)->v_angle.x, G->vr_fgt_look.x);
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(fabs(yawOff - want_z) < 0.5, sprintf("case %g: the yaw turns by the gate's %g alone (by %.2f)", vr_fgt_case, want_z, yawOff));
 			t0 = qbi::fabs(yawOff - want.z) < 0.5f;
-			bi::sprintf (QSTRS(60670, "case %g: the yaw turns by the gate's %g alone (by %.2f)"), G->vr_fgt_case, want.z, yawOff);
+			bi::sprintf (qstr::case_g_the_yaw_turns_by, G->vr_fgt_case, want.z, yawOff);
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// vector flat = p.velocity;
 			flat = E(p)->velocity;
@@ -252,11 +272,11 @@ void VR_FGT_Walk (game::Ent p)
 			t0 = qbi::vlen(flat) > 100.0f;
 			t0 = t0 && (headingOff < 5.0f);
 			F(OFS_RETURN) = qbi::vlen(flat);
-			bi::sprintf (QSTRS(60671, "case %g: he walks on the way he looks (speed %.0f, off by %...."), G->vr_fgt_case, F(OFS_RETURN), headingOff);
+			bi::sprintf (qstr::case_g_he_walks_on_the, G->vr_fgt_case, F(OFS_RETURN), headingOff);
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(VR_FGT_AngleOff(p.angles_y, p.v_angle_y) < 25, sprintf("case %g: the body follows (body %.1f, view %.1f)", vr_fgt_case, p.angles_y, p.v_angle_y));
 			t0 = qc::VR_FGT_AngleOff(E(p)->angles.y, E(p)->v_angle.y) < 25.0f;
-			bi::sprintf (QSTRS(60672, "case %g: the body follows (body %.1f, view %.1f)"), G->vr_fgt_case, E(p)->angles.y, E(p)->v_angle.y);
+			bi::sprintf (qstr::case_g_the_body_follows_body, G->vr_fgt_case, E(p)->angles.y, E(p)->v_angle.y);
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// makevectors(VRGetEntHandRot(p, cVR_MainHand));
 			bi::makevectors ((E(p)->handrot * 1.0f) + (E(p)->offhandrot * 0.0f));
@@ -264,7 +284,7 @@ void VR_FGT_Walk (game::Ent p)
 			aimOff = qc::VR_FGT_AngleOff(bi::vectoyaw (G->v_forward), E(p)->v_angle.y);
 			// VR_Test_Check(aimOff < 12, sprintf("case %g: the hand's aim follows (off by %.1f)", vr_fgt_case, aimOff));
 			t0 = aimOff < 12.0f;
-			bi::sprintf (QSTRS(60673, "case %g: the hand's aim follows (off by %.1f)"), G->vr_fgt_case, aimOff);
+			bi::sprintf (qstr::case_g_the_hand_s_aim, G->vr_fgt_case, aimOff);
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// vr_fgt_case = vr_fgt_case + 1;
 		}
@@ -293,7 +313,7 @@ void VR_FlatGateTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -304,7 +324,7 @@ void VR_FlatGateTest_Frame ()
 	if (G->vr_fgt_on != ask)
 	{
 		// VR_Test_Begin("flatgate");
-		qc::VR_Test_Begin(QSTRS(60674, "flatgate"));
+		qc::VR_Test_Begin(qstr::flatgate);
 		// vr_fgt_on = ask;
 		G->vr_fgt_on = ask;
 		// vr_fgt_case = 0;
@@ -316,7 +336,7 @@ void VR_FlatGateTest_Frame ()
 		if (!QI(t0))
 		{
 			// bprint("flatgate: flat play off: run with -flatscreenmode\n");
-			bi::bprint (QSTRS(60675, "flatgate: flat play off: run with -flatscreenmode\n"));
+			bi::bprint (qstr::flatgate_flat_play_off_run_with);
 		}
 		// if(vr_fgt_wait > 0)
 	}
@@ -332,7 +352,7 @@ void VR_FlatGateTest_Frame ()
 	{
 		// VR_Test_Check(fabs(p.v_angle_x) < 1, sprintf("a level change: the view is the level's start (pitch %.2f)", p.v_angle_x));
 		t0 = qbi::fabs(E(p)->v_angle.x) < 1.0f;
-		bi::sprintf (QSTRS(60676, "a level change: the view is the level's start (pitch %.2f)"), E(p)->v_angle.x);
+		bi::sprintf (qstr::a_level_change_the_view_is, E(p)->v_angle.x);
 		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// VR_FGT_End();
 		qc::VR_FGT_End();
@@ -343,7 +363,7 @@ void VR_FlatGateTest_Frame ()
 	if ((G->time - G->vr_fgt_t0) > G->FL_CLIENT_)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: test %g, case %g, state %g", ask, vr_fgt_case, vr_fgt_s));
-		bi::sprintf (QSTRS(60644, "timed out: test %g, case %g, state %g"), ask, G->vr_fgt_case, G->vr_fgt_s);
+		bi::sprintf (qstr::timed_out_test_g_case_g, ask, G->vr_fgt_case, G->vr_fgt_s);
 		qc::VR_Test_Check(G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))));
 		// VR_FGT_End();
 		qc::VR_FGT_End();

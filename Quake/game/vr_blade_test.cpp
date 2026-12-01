@@ -27,6 +27,14 @@ namespace fnum
 constexpr int VR_BladeDump_Local = 4629;
 constexpr int VR_BladeDump = 4630;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bladedump_s_head_v_v_radius {61123}; // "bladedump: %s head %v .. %v radius %.3f\n"
+constexpr game::StrImm bladedump_s_no_line_thing_g {61120}; // "bladedump: %s: no line (thing %g)\n"
+constexpr game::StrImm bladedump_s_pt_g_f_2f {61122}; // "bladedump: %s pt %g f %.2f %v\n"
+constexpr game::StrImm bladedump_s_thing_g_bend_g {61121}; // "bladedump: %s thing %g bend %g len %.4f near %v far %v\n"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -81,7 +89,7 @@ void VR_BladeDump (game::Ent p)
 	if (!QI(t0))
 	{
 		// bprint(sprintf("bladedump: %s: no line (thing %g)\n", p.weaponmodel, thing));
-		bi::bprint (bi::sprintf (QSTRS(61120, "bladedump: %s: no line (thing %g)\n"), E(p)->weaponmodel.bits (), thing));
+		bi::bprint (bi::sprintf (qstr::bladedump_s_no_line_thing_g, E(p)->weaponmodel.bits (), thing));
 		// self = was;
 		G->self = game::Ent (was);
 		// return;
@@ -106,7 +114,7 @@ void VR_BladeDump (game::Ent p)
 	QSETV(OFS_RETURN, qc::VR_BladeDump_Local(p, nearEnd));
 	v0 = QV(OFS_RETURN);
 	QSETV(OFS_RETURN, qc::VR_BladeDump_Local(p, farEnd));
-	bi::bprint (bi::sprintf (QSTRS(61121, "bladedump: %s thing %g bend %g len %.4f near %v far %v\n"), E(p)->weaponmodel.bits (), thing, t0, t1, v0, QV(OFS_RETURN)));
+	bi::bprint (bi::sprintf (qstr::bladedump_s_thing_g_bend_g, E(p)->weaponmodel.bits (), thing, t0, t1, v0, QV(OFS_RETURN)));
 	// for(i = 0; i < vr_mpt_n; ++i)
 	i = 0.0f;
 	for (;;)
@@ -119,7 +127,7 @@ void VR_BladeDump (game::Ent p)
 		t0 = F(OFS_RETURN);
 		QSETV(OFS_RETURN, qc::VR_Melee_At((qc::ArrayGet_vr_mpt_f(i), F(OFS_RETURN))));
 		QSETV(OFS_RETURN, qc::VR_BladeDump_Local(p, QV(OFS_RETURN)));
-		bi::bprint (bi::sprintf (QSTRS(61122, "bladedump: %s pt %g f %.2f %v\n"), E(p)->weaponmodel.bits (), i, t0, QV(OFS_RETURN)));
+		bi::bprint (bi::sprintf (qstr::bladedump_s_pt_g_f_2f, E(p)->weaponmodel.bits (), i, t0, QV(OFS_RETURN)));
 		// }
 		i = i + 1.0f;
 	}
@@ -129,7 +137,7 @@ void VR_BladeDump (game::Ent p)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_melee_range_multiplier);
 	r = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_(0.25f, F(OFS_RETURN));
 	// bprint(sprintf("bladedump: %s head %v .. %v radius %.3f\n", p.weaponmodel, b.mh_hd_lo, b.mh_hd_hi, r));
-	bi::bprint (bi::sprintf (QSTRS(61123, "bladedump: %s head %v .. %v radius %.3f\n"), E(p)->weaponmodel.bits (), E(b)->mh_hd_lo, E(b)->mh_hd_hi, r));
+	bi::bprint (bi::sprintf (qstr::bladedump_s_head_v_v_radius, E(p)->weaponmodel.bits (), E(b)->mh_hd_lo, E(b)->mh_hd_hi, r));
 	// self = was;
 	G->self = game::Ent (was);
 	// };

@@ -43,6 +43,24 @@ constexpr int VR_Liquid_Monster = 3862;
 constexpr int VR_Liquids_Frame = 3863;
 constexpr int VR_AirSupply = 3864;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm lava {55304}; // "lava"
+constexpr game::StrImm liquid_s_drowned_for_g_health {58487}; // "liquid: %s drowned for %g, health %g\n"
+constexpr game::StrImm liquid_s_in_s_level_g {58488}; // "liquid: %s in %s (level %g) not burnt (vr_enemy_liquid_da..."
+constexpr game::StrImm liquid_s_in_s_level_g_2 {58490}; // "liquid: %s in %s (level %g) burnt for %g at %g s, health ..."
+constexpr game::StrImm monster_armagon {53658}; // "monster_armagon"
+constexpr game::StrImm monster_boss {53517}; // "monster_boss"
+constexpr game::StrImm monster_dragon {53660}; // "monster_dragon"
+constexpr game::StrImm monster_lava_man {53859}; // "monster_lava_man"
+constexpr game::StrImm monster_oldone {53858}; // "monster_oldone"
+constexpr game::StrImm monster_oldone_new {53860}; // "monster_oldone_new"
+constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
+constexpr game::StrImm player_inlava_wav {56565}; // "player/inlava.wav"
+constexpr game::StrImm player_slimbrn2_wav {56567}; // "player/slimbrn2.wav"
+constexpr game::StrImm slime {58489}; // "slime"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -271,31 +289,31 @@ float VR_Liquid_Immune (Ent e)
 		return G->TRUE_;
 	}
 	// if(e.classname == "monster_boss" || e.classname == "monster_oldone" || e.classname == "monster_oldone_new" || e.classname == "monster_armagon" ||
-	t0 = QCPP_SEQ(E(e)->classname, QSTR(53517, "monster_boss"));
+	t0 = QCPP_SEQ(E(e)->classname, qstr::monster_boss);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53858, "monster_oldone")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::monster_oldone));
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53860, "monster_oldone_new")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::monster_oldone_new));
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53658, "monster_armagon")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::monster_armagon));
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
 	{
 		// e.classname == "monster_dragon" || e.classname == "monster_lava_man" || VR_IsDummy(e))
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53660, "monster_dragon")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::monster_dragon));
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53859, "monster_lava_man")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::monster_lava_man));
 	}
 	if ((t0 || QF(t1)) || qc::VR_IsDummy(e))
 	{
@@ -419,7 +437,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 			// e.vr_liquid_dmg = min(15, e.vr_liquid_dmg + 2);
 			e.set (&qfields::vr_liquid_dmg, qbi::min_(15.0f, E(e)->vr_liquid_dmg + 2.0f));
 			// float drownDamage = e.classname == "monster_zombie" ? e.health + 40 : e.vr_liquid_dmg;
-			if (QCPP_SEQ(E(e)->classname, QSTR(53635, "monster_zombie")))
+			if (QCPP_SEQ(E(e)->classname, qstr::monster_zombie))
 			{
 				ternary = E(e)->health + 40.0f;
 			}
@@ -431,7 +449,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 			// T_Damage(e, world, world, drownDamage);
 			qc::T_Damage(e, G->world, G->world, drownDamage);
 			// dprint(sprintf("liquid: %s drowned for %g, health %g\n", e.classname, e.vr_liquid_dmg, e.health));
-			bi::dprint (bi::sprintf (QSTRS(58487, "liquid: %s drowned for %g, health %g\n"), E(e)->classname.bits (), E(e)->vr_liquid_dmg, E(e)->health));
+			bi::dprint (bi::sprintf (qstr::liquid_s_drowned_for_g_health, E(e)->classname.bits (), E(e)->vr_liquid_dmg, E(e)->health));
 		}
 		// e.vr_liquid_in = kind;
 		e.set (&qfields::vr_liquid_in, kind);
@@ -460,13 +478,13 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		// e.classname, kind == CONTENT_LAVA ? "lava" : "slime", level, time, e.health));
 		if (kind == G->CONTENT_LAVA_)
 		{
-			ternary_77505 = QSTR(55304, "lava");
+			ternary_77505 = qstr::lava.id ();
 		}
 		else
 		{
-			ternary_77505 = QSTR(58489, "slime");
+			ternary_77505 = qstr::slime.id ();
 		}
-		bi::dprint (bi::sprintf (QSTRS(58488, "liquid: %s in %s (level %g) not burnt (vr_enemy_liquid_damag..."), E(e)->classname.bits (), ternary_77505, level, G->time, E(e)->health));
+		bi::dprint (bi::sprintf (qstr::liquid_s_in_s_level_g, E(e)->classname.bits (), ternary_77505, level, G->time, E(e)->health));
 		// return;
 		return;
 	}
@@ -479,13 +497,13 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		if (kind == G->CONTENT_LAVA_)
 		{
 			// sound(e, CHAN_BODY, "player/inlava.wav", 1, ATTN_NORM);
-			qc::sound(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56565, "player/inlava.wav"), 1.0f, G->TRUE_);
+			qc::sound(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_inlava_wav, 1.0f, G->TRUE_);
 			// else
 			// sound(e, CHAN_BODY, "player/slimbrn2.wav", 1, ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56567, "player/slimbrn2.wav"), 1.0f, G->TRUE_);
+			qc::sound(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_slimbrn2_wav, 1.0f, G->TRUE_);
 			// if(kind == CONTENT_LAVA)
 		}
 	}
@@ -501,7 +519,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		t0 = E(e)->health > 0.0f;
 		if (QI(t0))
 		{
-			t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53635, "monster_zombie")));
+			t1 = QI(QCPP_SEQ(E(e)->classname, qstr::monster_zombie));
 		}
 		if (t0 && QF(t1))
 		{
@@ -529,13 +547,13 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		// kind == CONTENT_LAVA ? "lava" : "slime", level, dmg, time, e.health));
 		if (kind == G->CONTENT_LAVA_)
 		{
-			ternary_77507 = QSTR(55304, "lava");
+			ternary_77507 = qstr::lava.id ();
 		}
 		else
 		{
-			ternary_77507 = QSTR(58489, "slime");
+			ternary_77507 = qstr::slime.id ();
 		}
-		bi::dprint (bi::sprintf (QSTRS(58490, "liquid: %s in %s (level %g) burnt for %g at %g s, health %g\n"), E(e)->classname.bits (), ternary_77507, level, dmg, G->time, E(e)->health));
+		bi::dprint (bi::sprintf (qstr::liquid_s_in_s_level_g_2, E(e)->classname.bits (), ternary_77507, level, dmg, G->time, E(e)->health));
 	}
 	// };
 }

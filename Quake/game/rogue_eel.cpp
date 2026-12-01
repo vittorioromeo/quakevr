@@ -86,6 +86,25 @@ constexpr int eel_pain6 = 7308;
 constexpr int eel_pain7 = 7309;
 constexpr int monster_eel = 7310;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm eel_eactive1_wav {62365}; // "eel/eactive1.wav"
+constexpr game::StrImm eel_eatt1_wav {62366}; // "eel/eatt1.wav"
+constexpr game::StrImm eel_edie3r_wav {62367}; // "eel/edie3r.wav"
+constexpr game::StrImm eel_eelc5_wav {53643}; // "eel/eelc5.wav"
+constexpr game::StrImm eel_epain3_wav {62368}; // "eel/epain3.wav"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm progs_eel2_mdl {57105}; // "progs/eel2.mdl"
+constexpr game::StrImm progs_eelgib_mdl {53723}; // "progs/eelgib.mdl"
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm rogue {62305}; // "Rogue"
+constexpr game::StrImm sound_eel_eactive1_wav {62369}; // "sound/eel/eactive1.wav"
+constexpr game::StrImm sound_eel_eatt1_wav {62370}; // "sound/eel/eatt1.wav"
+constexpr game::StrImm sound_eel_edie3r_wav {62371}; // "sound/eel/edie3r.wav"
+constexpr game::StrImm sound_eel_eelc5_wav {62372}; // "sound/eel/eelc5.wav"
+constexpr game::StrImm sound_eel_epain3_wav {62373}; // "sound/eel/epain3.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -223,7 +242,7 @@ void eel_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "eel/eactive1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62365, "eel/eactive1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::eel_eactive1_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_walk(6);
 	qc::ai_walk(6.0f);
@@ -300,7 +319,7 @@ void eel_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "eel/eactive1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62365, "eel/eactive1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::eel_eactive1_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_run(10);
 	qc::ai_run(10.0f);
@@ -499,7 +518,7 @@ void eel_attack8 ()
 	// eel_pitch_change();
 	qc::eel_pitch_change();
 	// sound(self, CHAN_WEAPON, "eel/eatt1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(62366, "eel/eatt1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::eel_eatt1_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -567,7 +586,7 @@ void eel_death1 (Ent self)
 	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
 	// sound(self, CHAN_VOICE, "eel/edie3r.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62367, "eel/edie3r.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::eel_edie3r_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -726,13 +745,13 @@ void eel_death (Ent self)
 		// self.effects = 0;
 		self.set (&qfields::effects, 0.0f);
 		// ThrowHead ("progs/eelgib.mdl", self.health);
-		qc::ThrowHead(self, QSTRS(53723, "progs/eelgib.mdl"), self->health);
+		qc::ThrowHead(self, qstr::progs_eelgib_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 		// return;
 		return;
 	}
@@ -766,7 +785,7 @@ void eel_pain1 (Ent self)
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "eel/epain3.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62368, "eel/epain3.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::eel_epain3_wav, 1.0f, G->TRUE_);
 	// self.skin=0;
 	self.set (&qfields::skin, 0.0f);
 	// };
@@ -835,12 +854,12 @@ void monster_eel (Ent self)
 	const FnFrame frame (fnum::monster_eel);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/eel2.mdl", "progs/eelgib.mdl", "sound/eel/eactive1.wav", "sound/eel/eatt1.wav") && VR_Has4("sound/eel/edie3r.wav", "soun
-	t0 = qc::VR_Has4(QSTRS(57105, "progs/eel2.mdl"), QSTRS(53723, "progs/eelgib.mdl"), QSTRS(62369, "sound/eel/eactive1.wav"), QSTRS(62370, "sound/eel/eatt1.wav"));
+	t0 = qc::VR_Has4(qstr::progs_eel2_mdl, qstr::progs_eelgib_mdl, qstr::sound_eel_eactive1_wav, qstr::sound_eel_eatt1_wav);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62371, "sound/eel/edie3r.wav"), QSTRS(62372, "sound/eel/eelc5.wav"), QSTRS(62373, "sound/eel/epain3.wav"), QSTRS(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_eel_edie3r_wav, qstr::sound_eel_eelc5_wav, qstr::sound_eel_epain3_wav, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), qstr::rogue);
 	if (!QI(t0))
 	{
 		return;
@@ -854,21 +873,21 @@ void monster_eel (Ent self)
 		return;
 	}
 	// precache_model("progs/eel2.mdl");
-	bi::precache_model (QSTRS(57105, "progs/eel2.mdl"));
+	bi::precache_model (qstr::progs_eel2_mdl);
 	// precache_model("progs/eelgib.mdl");
-	bi::precache_model (QSTRS(53723, "progs/eelgib.mdl"));
+	bi::precache_model (qstr::progs_eelgib_mdl);
 	// precache_model("progs/gib1.mdl");
-	bi::precache_model (QSTRS(53702, "progs/gib1.mdl"));
+	bi::precache_model (qstr::progs_gib1_mdl);
 	// precache_sound("eel/edie3r.wav");
-	bi::precache_sound (QSTRS(62367, "eel/edie3r.wav"));
+	bi::precache_sound (qstr::eel_edie3r_wav);
 	// precache_sound("eel/epain3.wav");
-	bi::precache_sound (QSTRS(62368, "eel/epain3.wav"));
+	bi::precache_sound (qstr::eel_epain3_wav);
 	// precache_sound("eel/eactive1.wav");
-	bi::precache_sound (QSTRS(62365, "eel/eactive1.wav"));
+	bi::precache_sound (qstr::eel_eactive1_wav);
 	// precache_sound("eel/eatt1.wav");
-	bi::precache_sound (QSTRS(62366, "eel/eatt1.wav"));
+	bi::precache_sound (qstr::eel_eatt1_wav);
 	// precache_sound("eel/eelc5.wav");
-	bi::precache_sound (QSTRS(53643, "eel/eelc5.wav"));
+	bi::precache_sound (qstr::eel_eelc5_wav);
 	// monster_add_to_counter();
 	qc::monster_add_to_counter(self);
 	// self.solid = SOLID_SLIDEBOX;
@@ -876,7 +895,7 @@ void monster_eel (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/eel2.mdl");
-	bi::setmodel (self, QSTRS(57105, "progs/eel2.mdl"));
+	bi::setmodel (self, qstr::progs_eel2_mdl);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.health = 60;

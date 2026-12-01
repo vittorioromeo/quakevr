@@ -27,6 +27,13 @@ constexpr int VR_FoeGrab_Strength = 2240;
 constexpr int VR_FoeGrab_Taken = 2241;
 constexpr int VR_FoeGrab_Released = 2242;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
+constexpr game::StrImm monster_super_wrath {53774}; // "monster_super_wrath"
+constexpr game::StrImm touched_held {56401}; // "touched (held)"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
@@ -45,7 +52,7 @@ float VR_FoeGrab_Size (Ent m)
 	// string c = m.classname;
 	c = E(m)->classname.id ();
 	// if(c == "monster_shalrath" || c == "monster_super_wrath")
-	if (QCPP_SEQ(c, QSTR(53653, "monster_shalrath")) || QCPP_SEQ(c, QSTR(53774, "monster_super_wrath")))
+	if (QCPP_SEQ(c, qstr::monster_shalrath) || QCPP_SEQ(c, qstr::monster_super_wrath))
 	{
 		// return 2; // (a vore stands as tall as an ogre, and roots itself)
 		return 2.0f;
@@ -161,7 +168,7 @@ float VR_FoeGrab_Taken (Ent m, float xHand, float)
 		if (t0)
 		{
 			// VR_Stealth_Log(m, "touched (held)");
-			qc::VR_Stealth_Log(m, QSTRS(56401, "touched (held)"));
+			qc::VR_Stealth_Log(m, qstr::touched_held);
 		}
 		// VR_Stealth_Spot(m, self);
 		qc::VR_Stealth_Spot(m, G->self);

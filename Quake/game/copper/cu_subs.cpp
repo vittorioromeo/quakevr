@@ -30,6 +30,16 @@ constexpr int cu_SUB_CallAsSelf = 21832;
 constexpr int cu_SUB_ChangeModel = 21833;
 constexpr int cu_SUB_ShouldSpawn = 21834;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm cooponly_and_notincoop_flags_both_set {75657}; // "........ cooponly and notincoop flags both set on the sam..."
+constexpr game::StrImm dot_dot_dot_dot_dot_dot {75659}; // "........ "
+constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
+constexpr game::StrImm not_in_the_triggerable_range_20 {75661}; // "not in the triggerable range (20-39)\n"
+constexpr game::StrImm tg_imp {75658}; // "tg_imp"
+constexpr game::StrImm with_impulse {75660}; // " with impulse "
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -111,7 +121,7 @@ void cu_RemoveTarget (Ent self, Ent cu_victim)
 		bi::remove (E(cu_victim)->cu_trigger_field);
 	}
 	// sound(cu_victim, cu_CHAN_VOICE, "misc/null.wav", 1, 1);
-	qc::sound(cu_victim, G->VR_ATT_DAGGER_, QSTRS(54326, "misc/null.wav"), 1.0f, 1.0f);
+	qc::sound(cu_victim, G->VR_ATT_DAGGER_, qstr::misc_null_wav, 1.0f, 1.0f);
 	// remove (cu_victim);
 	bi::remove (cu_victim);
 	// }
@@ -189,7 +199,7 @@ float cu_SUB_ShouldSpawn (Ent self)
 	if (t0 && t1)
 	{
 		// dprint("\bwarning:\b cooponly and notincoop flags both set on the same entity");
-		bi::dprint (QSTRS(75657, "........ cooponly and notincoop flags both set on the same e..."));
+		bi::dprint (qstr::cooponly_and_notincoop_flags_both_set);
 	}
 	// if ( ((self.spawnflags & cu_SPAWN_NOTCOOP) && coop) || ((self.spawnflags & cu_SPAWN_COOPONLY) && !(coop)) )
 	t0 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
@@ -220,7 +230,7 @@ float cu_SUB_ShouldSpawn (Ent self)
 			// cu_t.impulse = self.impulse;
 			Ent (cu_t).set (&qfields::impulse, self->impulse);
 			// cu_t.classname = "tg_imp";
-			Ent (cu_t).set (&qfields::classname, QSTRS(75658, "tg_imp"));
+			Ent (cu_t).set (&qfields::classname, qstr::tg_imp);
 			// self.impulse = 0;
 			self.set (&qfields::impulse, 0.0f);
 			// return cu_TRUE;
@@ -228,7 +238,7 @@ float cu_SUB_ShouldSpawn (Ent self)
 		}
 		// else cu_dprint5("\bwarning:\b ", self.classname," with impulse ", ftos(self.impulse), "not in the triggerable range (20-39)\n");
 		bi::ftos (self->impulse);
-		qc::cu_dprint5(QSTRS(75659, "........ "), self->classname, QSTRS(75660, " with impulse "), Str (QI(F(OFS_RETURN))), QSTRS(75661, "not in the triggerable range (20-39)\n"));
+		qc::cu_dprint5(qstr::dot_dot_dot_dot_dot_dot, self->classname, qstr::with_impulse, Str (QI(F(OFS_RETURN))), qstr::not_in_the_triggerable_range_20);
 	}
 	// return cu_TRUE;
 	return G->TRUE_;

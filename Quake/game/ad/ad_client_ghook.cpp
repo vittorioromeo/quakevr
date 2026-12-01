@@ -58,6 +58,53 @@ constexpr int ad_func_ghook_on = 10394;
 constexpr int ad_func_ghook_off = 10395;
 constexpr int ad_func_grapplehook = 10396;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm boost {67791}; // "BOOST"
+constexpr game::StrImm d_boost_chain {67820}; // "D Boost chain   "
+constexpr game::StrImm d_early_pull {67795}; // "D Early Pull    "
+constexpr game::StrImm d_hook_speed {67799}; // "D Hook Speed    "
+constexpr game::StrImm d_jump_chain {67818}; // "D Jump chain    "
+constexpr game::StrImm d_linear_chain {67816}; // "D Linear chain  "
+constexpr game::StrImm d_max_distance {67797}; // "D Max Distance  "
+constexpr game::StrImm d_min_beam {67805}; // "D Min Beam      "
+constexpr game::StrImm d_min_distance {67803}; // "D Min Distance  "
+constexpr game::StrImm d_monster_dmg {67809}; // "D Monster Dmg   "
+constexpr game::StrImm d_move_monster {67822}; // "D Move monster  "
+constexpr game::StrImm d_move_style {67788}; // "D Move Style    "
+constexpr game::StrImm d_player_dmg {67807}; // "D Player Dmg    "
+constexpr game::StrImm d_pull_speed {67801}; // "D Pull Speed    "
+constexpr game::StrImm d_world_dmg {67811}; // "D World Dmg     "
+constexpr game::StrImm debug_markers {67815}; // "- Debug Markers "
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm func_hooks {67813}; // "- Func Hooks    "
+constexpr game::StrImm ghookproj {67824}; // "ghookproj"
+constexpr game::StrImm line {67790}; // " LINE"
+constexpr game::StrImm line_nl {67793}; // "  LINE\n"
+constexpr game::StrImm nl {67149}; // "-----------------------------------\n"
+constexpr game::StrImm nl_2 {67787}; // ".................................\n"
+constexpr game::StrImm nl_3 {53510}; // "\n"
+constexpr game::StrImm nl_4 {67814}; // "     -\n"
+constexpr game::StrImm nl_nl {67786}; // "\n.................................\n"
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm trick {67792}; // "TRICK"
+constexpr game::StrImm w_boost_chain {67821}; // "W Boost chain   "
+constexpr game::StrImm w_early_pull {67796}; // "W Early Pull    "
+constexpr game::StrImm w_func_gh_only_yes_nl {67794}; // "W Func GH Only    YES    --\n"
+constexpr game::StrImm w_hook_speed {67800}; // "W Hook Speed    "
+constexpr game::StrImm w_jump_chain {67819}; // "W Jump chain    "
+constexpr game::StrImm w_linear_chain {67817}; // "W Linear chain  "
+constexpr game::StrImm w_max_distance {67798}; // "W Max Distance  "
+constexpr game::StrImm w_min_beam {67806}; // "W Min Beam      "
+constexpr game::StrImm w_min_distance {67804}; // "W Min Distance  "
+constexpr game::StrImm w_monster_dmg {67810}; // "W Monster Dmg   "
+constexpr game::StrImm w_move_monster {67823}; // "W Move monster  "
+constexpr game::StrImm w_move_style {67789}; // "W Move Style    "
+constexpr game::StrImm w_player_dmg {67808}; // "W Player Dmg    "
+constexpr game::StrImm w_pull_speed {67802}; // "W Pull Speed    "
+constexpr game::StrImm w_world_dmg {67812}; // "W World Dmg     "
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -150,7 +197,7 @@ void ad_GrappleHook_Reset (Ent ad_targ)
 	// ad_targ.owner.ad_gh_debugafter = ad_GHC_DEBUGAFTER;
 	E(ad_targ)->owner.set (&qfields::ad_gh_debugafter, G->FL_CLIENT_);
 	// setmodel(ad_targ, "");
-	bi::setmodel (ad_targ, QSTRS(53425, ""));
+	bi::setmodel (ad_targ, qstr::empty);
 	// setsize(ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (ad_targ, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin(ad_targ, ad_targ.owner.origin);
@@ -328,258 +375,249 @@ void ad_GrappleHook_Display (Ent self)
 		return;
 	}
 	// dprint("\n\b  [-- Grapple Hook Statistics --]\b\n");
-	bi::dprint (QSTRS(67786, "\n.................................\n"));
 	// dprint(    "-----------------------------------\n");
-	bi::dprint (QSTRS(67149, "-----------------------------------\n"));
 	// dprint(  "\bT Description   Value   Def  Time\b\n");
-	bi::dprint (QSTRS(67787, ".................................\n"));
+	game::dprint (qstr::nl_nl, qstr::nl, qstr::nl_2);
 	// if (self.ad_gh_hookstyle == ad_GHC_HOOKSTYLE) dprint("D Move Style    ");
 	if (self->ad_gh_hookstyle == G->cVR_OffHand)
 	{
-		bi::dprint (QSTRS(67788, "D Move Style    "));
+		bi::dprint (qstr::d_move_style);
 		// else dprint("W Move Style    ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67789, "W Move Style    "));
+		bi::dprint (qstr::w_move_style);
 		// if (self.ad_gh_hookstyle == ad_GNC_HOOKLINE) dprint(" LINE");
 	}
 	if (self->ad_gh_hookstyle == G->cVR_OffHand)
 	{
-		bi::dprint (QSTRS(67790, " LINE"));
+		bi::dprint (qstr::line);
 		// else if (self.ad_gh_hookstyle == ad_GNC_HOOKBOOST) dprint("BOOST");
 	}
 	else if (self->ad_gh_hookstyle == G->TRUE_)
 	{
-		bi::dprint (QSTRS(67791, "BOOST"));
+		bi::dprint (qstr::boost);
 		// else if (self.ad_gh_hookstyle == ad_GNC_HOOKTRICK) dprint("TRICK");
 	}
 	else if (self->ad_gh_hookstyle == G->VR_ATT_DAGGER_)
 	{
-		bi::dprint (QSTRS(67792, "TRICK"));
+		bi::dprint (qstr::trick);
 	}
 	// if (ad_GHC_HOOKSTYLE == ad_GNC_HOOKLINE) dprint("  LINE\n");
-	bi::dprint (QSTRS(67793, "  LINE\n"));
+	bi::dprint (qstr::line_nl);
 	// if (self.ad_gh_funchookonly == ad_TRUE) dprint("W Func GH Only    YES    --\n");
 	if (self->ad_gh_funchookonly == G->TRUE_)
 	{
-		bi::dprint (QSTRS(67794, "W Func GH Only    YES    --\n"));
+		bi::dprint (qstr::w_func_gh_only_yes_nl);
 	}
 	// if (self.ad_gh_hookearly == ad_GHC_HOOKEARLY) dprint("D Early Pull    ");
 	if (self->ad_gh_hookearly == G->cVR_OffHand)
 	{
-		bi::dprint (QSTRS(67795, "D Early Pull    "));
+		bi::dprint (qstr::d_early_pull);
 		// else dprint("W Early Pull    ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67796, "W Early Pull    "));
+		bi::dprint (qstr::w_early_pull);
 		// ad_lftos(self, self.ad_gh_hookearly, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(self, self->ad_gh_hookearly, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// ad_lftos(self, ad_GHC_HOOKEARLY, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(self, G->cVR_OffHand, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53510, "\n"));
+	bi::dprint (qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_maxdist == ad_GHC_MAXDIST) dprint("D Max Distance  ");
 	if (E(self->ad_hookent)->ad_gh_maxdist == G->VR_ESHOVE_DECEL_)
 	{
-		bi::dprint (QSTRS(67797, "D Max Distance  "));
+		bi::dprint (qstr::d_max_distance);
 		// else dprint("W Max Distance  ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67798, "W Max Distance  "));
+		bi::dprint (qstr::w_max_distance);
 		// ad_lftos(self, self.ad_hookent.ad_gh_maxdist, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(self, E(self->ad_hookent)->ad_gh_maxdist, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// ad_lftos(self, ad_GHC_MAXDIST, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(self, G->VR_ESHOVE_DECEL_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53510, "\n"));
+	bi::dprint (qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_hookspeed == ad_GHC_HOOKSPEED) dprint("D Hook Speed    ");
 	if (E(self->ad_hookent)->ad_gh_hookspeed == G->VR_LEAN_RANGE_)
 	{
-		bi::dprint (QSTRS(67799, "D Hook Speed    "));
+		bi::dprint (qstr::d_hook_speed);
 		// else dprint("W Hook Speed    ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67800, "W Hook Speed    "));
+		bi::dprint (qstr::w_hook_speed);
 		// ad_lftos(self, self.ad_hookent.ad_gh_hookspeed, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(self, E(self->ad_hookent)->ad_gh_hookspeed, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// ad_lftos(self, ad_GHC_HOOKSPEED, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	qc::ad_lftos(self, G->VR_LEAN_RANGE_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// self.ad_hookent.ad_gh_timetravel = self.ad_hookent.ad_gh_maxdist / self.ad_hookent.ad_gh_hookspeed;
 	t1 = QI(E(self->ad_hookent)->ad_gh_maxdist / E(self->ad_hookent)->ad_gh_hookspeed);
 	self->ad_hookent.set (&qfields::ad_gh_timetravel, QF(t1));
 	// ad_lftos(self, self.ad_hookent.ad_gh_timetravel, 2, 2, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(self, E(self->ad_hookent)->ad_gh_timetravel, 2.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53510, "\n"));
+	bi::dprint (qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_pullspeed == ad_GHC_PULLSPEED) dprint("D Pull Speed    ");
 	if (E(self->ad_hookent)->ad_gh_pullspeed == G->VR_TRAILER_CLEAN_RADIUS_)
 	{
-		bi::dprint (QSTRS(67801, "D Pull Speed    "));
+		bi::dprint (qstr::d_pull_speed);
 		// else dprint("W Pull Speed    ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67802, "W Pull Speed    "));
+		bi::dprint (qstr::w_pull_speed);
 		// ad_lftos(self, self.ad_hookent.ad_gh_pullspeed, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(self, E(self->ad_hookent)->ad_gh_pullspeed, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// ad_lftos(self, ad_GHC_PULLSPEED, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(self, G->VR_TRAILER_CLEAN_RADIUS_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53510, "\n"));
+	bi::dprint (qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_mindist == ad_GHC_MINDIST) dprint("D Min Distance  ");
 	if (E(self->ad_hookent)->ad_gh_mindist == G->VR_SHOVE_MINSPEED_)
 	{
-		bi::dprint (QSTRS(67803, "D Min Distance  "));
+		bi::dprint (qstr::d_min_distance);
 		// else dprint("W Min Distance  ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67804, "W Min Distance  "));
+		bi::dprint (qstr::w_min_distance);
 		// ad_lftos(self, self.ad_hookent.ad_gh_mindist, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(self, E(self->ad_hookent)->ad_gh_mindist, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// ad_lftos(self, ad_GHC_MINDIST, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(self, G->VR_SHOVE_MINSPEED_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53510, "\n"));
+	bi::dprint (qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_minbeam == ad_GHC_MINBEAM) dprint("D Min Beam      ");
 	if (E(self->ad_hookent)->ad_gh_minbeam == G->MG3_BASE_HEALTH_)
 	{
-		bi::dprint (QSTRS(67805, "D Min Beam      "));
+		bi::dprint (qstr::d_min_beam);
 		// else dprint("W Min Beam      ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67806, "W Min Beam      "));
+		bi::dprint (qstr::w_min_beam);
 		// ad_lftos(self, self.ad_hookent.ad_gh_minbeam, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(self, E(self->ad_hookent)->ad_gh_minbeam, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// ad_lftos(self, ad_GHC_MINBEAM, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(self, G->MG3_BASE_HEALTH_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53510, "\n"));
+	bi::dprint (qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_dmg_x == ad_GHC_DMGPLAYER) dprint("D Player Dmg    ");
 	if (E(self->ad_hookent)->ad_gh_dmg.x == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		bi::dprint (QSTRS(67807, "D Player Dmg    "));
+		bi::dprint (qstr::d_player_dmg);
 		// else dprint("W Player Dmg    ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67808, "W Player Dmg    "));
+		bi::dprint (qstr::w_player_dmg);
 		// ad_lftos(self, self.ad_hookent.ad_gh_dmg_x, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(self, E(self->ad_hookent)->ad_gh_dmg.x, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// ad_lftos(self, ad_GHC_DMGPLAYER, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53510, "\n"));
+	bi::dprint (qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_dmg_y == ad_GHC_DMGMONSTER) dprint("D Monster Dmg   ");
 	if (E(self->ad_hookent)->ad_gh_dmg.y == G->FL_CLIENT_)
 	{
-		bi::dprint (QSTRS(67809, "D Monster Dmg   "));
+		bi::dprint (qstr::d_monster_dmg);
 		// else dprint("W Monster Dmg   ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67810, "W Monster Dmg   "));
+		bi::dprint (qstr::w_monster_dmg);
 		// ad_lftos(self, self.ad_hookent.ad_gh_dmg_y, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(self, E(self->ad_hookent)->ad_gh_dmg.y, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// ad_lftos(self, ad_GHC_DMGMONSTER, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(self, G->FL_CLIENT_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53510, "\n"));
+	bi::dprint (qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_dmg_z == ad_GHC_DMGWORLD) dprint("D World Dmg     ");
 	if (E(self->ad_hookent)->ad_gh_dmg.z == G->FL_CLIENT_)
 	{
-		bi::dprint (QSTRS(67811, "D World Dmg     "));
+		bi::dprint (qstr::d_world_dmg);
 		// else dprint("W World Dmg     ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67812, "W World Dmg     "));
+		bi::dprint (qstr::w_world_dmg);
 		// ad_lftos(self, self.ad_hookent.ad_gh_dmg_z, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(self, E(self->ad_hookent)->ad_gh_dmg.z, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	// ad_lftos(self, ad_GHC_DMGWORLD, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(self, G->FL_CLIENT_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(53510, "\n"));
 	// dprint("- Func Hooks    "); ad_trigtotal = ad_func_ghook_count();
-	bi::dprint (QSTRS(67813, "- Func Hooks    "));
+	game::dprint (qstr::nl_3, qstr::func_hooks);
 	ad_trigtotal = qc::ad_func_ghook_count();
 	// ad_lftos(self, ad_trigtotal, 5, 0, ad_BUFFER_DPRINT); dprint("     -\n");
 	qc::ad_lftos(self, ad_trigtotal, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(67814, "     -\n"));
 	// dprint("- Debug Markers ");
-	bi::dprint (QSTRS(67815, "- Debug Markers "));
+	game::dprint (qstr::nl_4, qstr::debug_markers);
 	// ad_lftos(self, self.ad_gh_debugmove, 5, 0, ad_BUFFER_DPRINT); dprint("     -\n");
 	qc::ad_lftos(self, self->ad_gh_debugmove, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (QSTRS(67814, "     -\n"));
+	bi::dprint (qstr::nl_4);
 	// if (self.ad_hookent.ad_gh_linechain == ad_GHC_LINECHAIN) dprint("D Linear chain  ");
 	if (qveq(E(self->ad_hookent)->ad_gh_linechain, G->ad_GHC_LINECHAIN))
 	{
-		bi::dprint (QSTRS(67816, "D Linear chain  "));
+		bi::dprint (qstr::d_linear_chain);
 		// else dprint("W Linear chain  ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67817, "W Linear chain  "));
+		bi::dprint (qstr::w_linear_chain);
 		// dprint(vtos(self.ad_hookent.ad_gh_linechain));dprint("\n");
 	}
-	bi::dprint (bi::vtos (E(self->ad_hookent)->ad_gh_linechain));
-	bi::dprint (QSTRS(53510, "\n"));
+	game::dprint (E(self->ad_hookent)->ad_gh_linechain, qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_jumpchain == ad_GHC_JUMPCHAIN) dprint("D Jump chain    ");
 	if (qveq(E(self->ad_hookent)->ad_gh_jumpchain, G->ad_GHC_JUMPCHAIN))
 	{
-		bi::dprint (QSTRS(67818, "D Jump chain    "));
+		bi::dprint (qstr::d_jump_chain);
 		// else dprint("W Jump chain    ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67819, "W Jump chain    "));
+		bi::dprint (qstr::w_jump_chain);
 		// dprint(vtos(self.ad_hookent.ad_gh_jumpchain)); dprint("\n");
 	}
-	bi::dprint (bi::vtos (E(self->ad_hookent)->ad_gh_jumpchain));
-	bi::dprint (QSTRS(53510, "\n"));
+	game::dprint (E(self->ad_hookent)->ad_gh_jumpchain, qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_boostchain == ad_GHC_BOOSTCHAIN) dprint("D Boost chain   ");
 	if (qveq(E(self->ad_hookent)->ad_gh_boostchain, G->ad_GHC_BOOSTCHAIN))
 	{
-		bi::dprint (QSTRS(67820, "D Boost chain   "));
+		bi::dprint (qstr::d_boost_chain);
 		// else dprint("W Boost chain   ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67821, "W Boost chain   "));
+		bi::dprint (qstr::w_boost_chain);
 		// dprint(vtos(self.ad_hookent.ad_gh_boostchain)); dprint("\n");
 	}
-	bi::dprint (bi::vtos (E(self->ad_hookent)->ad_gh_boostchain));
-	bi::dprint (QSTRS(53510, "\n"));
+	game::dprint (E(self->ad_hookent)->ad_gh_boostchain, qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_movemonster == ad_GNC_MOVEMONS) dprint("D Move monster  ");
 	if (qveq(E(self->ad_hookent)->ad_gh_movemonster, G->ad_GNC_MOVEMONS))
 	{
-		bi::dprint (QSTRS(67822, "D Move monster  "));
+		bi::dprint (qstr::d_move_monster);
 		// else dprint("W Move monster  ");
 	}
 	else
 	{
-		bi::dprint (QSTRS(67823, "W Move monster  "));
+		bi::dprint (qstr::w_move_monster);
 		// dprint(vtos(self.ad_hookent.ad_gh_movemonster)); dprint("\n");
 	}
-	bi::dprint (bi::vtos (E(self->ad_hookent)->ad_gh_movemonster));
-	bi::dprint (QSTRS(53510, "\n"));
 	// dprint("-----------------------------------\n");
-	bi::dprint (QSTRS(67149, "-----------------------------------\n"));
+	game::dprint (E(self->ad_hookent)->ad_gh_movemonster, qstr::nl_3, qstr::nl);
 	// };
 }
 
@@ -595,7 +633,7 @@ void ad_GrappleHook_Setup (Ent self)
 	// self.ad_hookent.owner = self;
 	self->ad_hookent.set (&qfields::owner, self);
 	// self.ad_hookent.classname = "ghookproj";
-	self->ad_hookent.set (&qfields::classname, QSTRS(67824, "ghookproj"));
+	self->ad_hookent.set (&qfields::classname, qstr::ghookproj);
 	// self.ad_hookent.ad_classtype = ad_CT_GHOOKPROJ;
 	self->ad_hookent.set (&qfields::ad_classtype, G->ad_MONAI_CHARGEDGARDQ2);
 	// self.ad_hookent.mdl = ad_MODEL_PROJ_GHOOK;
@@ -1736,13 +1774,13 @@ void ad_func_ghook_trigger (Ent ad_targ, Ent ad_cltarg, float ad_trigtype)
 	if (ad_trigtype == G->VR_ATT_DAGGER_)
 	{
 		// if (ad_targ.noise != "" && ad_targ.ad_sound_emitter)
-		if (QCPP_SNE(E(ad_targ)->noise, QSTR(53425, "")) && E(ad_targ)->ad_sound_emitter.bits ())
+		if (QCPP_SNE(E(ad_targ)->noise, qstr::empty) && E(ad_targ)->ad_sound_emitter.bits ())
 		{
 			// sound(ad_targ.ad_sound_emitter, ad_CHAN_VOICE, ad_targ.noise, ad_targ.volume, ad_ATTN_NORM);
 			qc::sound(E(ad_targ)->ad_sound_emitter, G->VR_ATT_DAGGER_, E(ad_targ)->noise, E(ad_targ)->volume, G->TRUE_);
 		}
 		// if (ad_targ.message != "") ad_centerprint(ad_cltarg, ad_targ.message);
-		if (QI(QCPP_SNE(E(ad_targ)->message, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(E(ad_targ)->message, qstr::empty)))
 		{
 			qc::ad_centerprint(ad_cltarg, E(ad_targ)->message);
 		}
@@ -1751,13 +1789,13 @@ void ad_func_ghook_trigger (Ent ad_targ, Ent ad_cltarg, float ad_trigtype)
 	else if (ad_trigtype == G->TRUE_)
 	{
 		// if (ad_targ.noise2 != "" && ad_targ.ad_sound_emitter)
-		if (QCPP_SNE(E(ad_targ)->noise2, QSTR(53425, "")) && E(ad_targ)->ad_sound_emitter.bits ())
+		if (QCPP_SNE(E(ad_targ)->noise2, qstr::empty) && E(ad_targ)->ad_sound_emitter.bits ())
 		{
 			// sound(ad_targ.ad_sound_emitter, ad_CHAN_VOICE, ad_targ.noise2, ad_targ.volume, ad_ATTN_NORM);
 			qc::sound(E(ad_targ)->ad_sound_emitter, G->VR_ATT_DAGGER_, E(ad_targ)->noise2, E(ad_targ)->volume, G->TRUE_);
 		}
 		// if (ad_targ.ad_message2 != "") ad_centerprint(ad_cltarg, ad_targ.ad_message2);
-		if (QI(QCPP_SNE(E(ad_targ)->ad_message2, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(E(ad_targ)->ad_message2, qstr::empty)))
 		{
 			qc::ad_centerprint(ad_cltarg, E(ad_targ)->ad_message2);
 		}
@@ -1800,7 +1838,7 @@ void ad_func_ghook_touch ()
 	if (E(G->self)->ad_pain_finished < G->time)
 	{
 		// if (self.noise1 != "" && self.ad_invincible_finished < time && self.ad_sound_emitter) {
-		t0 = QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""));
+		t0 = QCPP_SNE(E(G->self)->noise1, qstr::empty);
 		if (QI(t0))
 		{
 			t1 = E(G->self)->ad_invincible_finished < G->time;
@@ -1869,7 +1907,7 @@ void ad_func_ghook_setup (Ent self)
 		return;
 	}
 	// if (self.ad_target2 != "")
-	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(self->ad_target2, qstr::empty)))
 	{
 		// self.ad_movetarget = find(world, targetname, self.ad_target2);
 		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->ad_target2));
@@ -1970,7 +2008,7 @@ void ad_func_ghook_off (Ent self)
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	bi::setmodel (self, QSTRS(53425, ""));
+	bi::setmodel (self, qstr::empty);
 	// };
 }
 
@@ -2009,7 +2047,7 @@ void ad_func_grapplehook ()
 	// self.modelindex = 0;
 	game::self ().set (&qfields::modelindex, 0.0f);
 	// self.model = "";   // hide bmodel surface
-	game::self ().set (&qfields::model, QSTRS(53425, ""));
+	game::self ().set (&qfields::model, qstr::empty);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	// self.oldorigin = ad_bmodel_origin(self);
@@ -2032,30 +2070,30 @@ void ad_func_grapplehook ()
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume(game::self (), 1.0f);
 	// if (self.noise != "") precache_sound(self.noise);
-	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise, qstr::empty)))
 	{
 		bi::precache_sound (E(G->self)->noise);
 	}
 	// if (self.noise1 != "") precache_sound(self.noise1);
-	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise1, qstr::empty)))
 	{
 		bi::precache_sound (E(G->self)->noise1);
 	}
 	// if (self.noise2 != "") precache_sound(self.noise2);
-	if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->noise2, qstr::empty)))
 	{
 		bi::precache_sound (E(G->self)->noise2);
 	}
 	// if (self.noise != "" || self.noise1 != "" || self.noise2 != "") {
-	t0 = QCPP_SNE(E(G->self)->noise, QSTR(53425, ""));
+	t0 = QCPP_SNE(E(G->self)->noise, qstr::empty);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, "")));
+		t1 = QI(QCPP_SNE(E(G->self)->noise1, qstr::empty));
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, "")));
+		t1 = QI(QCPP_SNE(E(G->self)->noise2, qstr::empty));
 	}
 	if (t0 || QF(t1))
 	{
@@ -2088,7 +2126,7 @@ void ad_func_grapplehook ()
 		game::self ().set (&qfields::spawnflags, (float)((int)E(G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
-	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}

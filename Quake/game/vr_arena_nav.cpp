@@ -29,6 +29,12 @@ constexpr int VR_ARENA_NavPick = 2141;
 constexpr int VR_ARENA_NavOn = 2142;
 constexpr int VR_ARENA_NavStep = 2143;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm info_arena_nav {55987}; // "info_arena_nav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -58,14 +64,14 @@ void VR_ARENA_NavScan ()
 	// ar_nav_scanned = 1;
 	G->ar_nav_scanned = 1.0f;
 	// entity e = find(world, classname, "info_arena_nav");
-	e = bi::find (G->world, fld::classname, QSTRS(55987, "info_arena_nav")).ofs ();
+	e = bi::find (G->world, fld::classname, qstr::info_arena_nav).ofs ();
 	// while(e)
 	for (;;)
 	{
 		frame.loop ();
 		if (!e) break;
 		// if(e.target != "")
-		if (QI(QCPP_SNE(E(e)->target, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(E(e)->target, qstr::empty)))
 		{
 			// entity top = find(world, targetname, e.target);
 			top = bi::find (G->world, fld::targetname, E(e)->target).ofs ();
@@ -83,7 +89,7 @@ void VR_ARENA_NavScan ()
 		// ar_nav_first = e;
 		G->ar_nav_first = Ent (e);
 		// e = find(e, classname, "info_arena_nav");
-		e = bi::find (Ent (e), fld::classname, QSTRS(55987, "info_arena_nav")).ofs ();
+		e = bi::find (Ent (e), fld::classname, qstr::info_arena_nav).ofs ();
 	}
 	// }
 	// }

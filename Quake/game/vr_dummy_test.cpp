@@ -29,6 +29,23 @@ namespace fnum
 constexpr int VR_Dummy_TestZone = 4685;
 constexpr int VR_Dummy_TestFrame = 4687;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm dummytest_health_g_g_1f_s {61284}; // "dummytest: health %g/%g (%.1f s since its last hit)\n"
+constexpr game::StrImm dummytest_hit_for_g_health_g {61281}; // "dummytest: hit for %g: health %g/%g, %s\n"
+constexpr game::StrImm dummytest_no_training_dummy_nl {61277}; // "dummytest: no training dummy\n"
+constexpr game::StrImm dummytest_own_health_g_health_g {61279}; // "dummytest: own health %g, health %g/%g\n"
+constexpr game::StrImm dummytest_recovery_down_g_dummy_think {61285}; // "dummytest: recovery down %g, dummy think %g, frame %g, ho..."
+constexpr game::StrImm dummytest_s_s_model_s_box {61278}; // "dummytest: %s (%s) model %s box %v .. %v\n"
+constexpr game::StrImm dummytest_shoved_anchored_g_knocked_down {61283}; // "dummytest: shoved (anchored %g): knocked down %g, sliding..."
+constexpr game::StrImm dummytest_zones_head_g_body_g {61280}; // "dummytest: zones head %g body %g legs %g (1 head, 0 body,..."
+constexpr game::StrImm killed_s_health_g {61282}; // "killed (%s, health %g)"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm standing {58499}; // "standing"
+constexpr game::StrImm vr_dummy_test {51958}; // "vr_dummy_test"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -88,7 +105,7 @@ void VR_Dummy_Test (float xTest)
 	if (d == G->world.ofs ())
 	{
 		// bprint("dummytest: no training dummy\n");
-		bi::bprint (QSTRS(61277, "dummytest: no training dummy\n"));
+		bi::bprint (qstr::dummytest_no_training_dummy_nl);
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -100,9 +117,9 @@ void VR_Dummy_Test (float xTest)
 		// bprint(sprintf("dummytest: %s (%s) model %s box %v .. %v\n", VR_Dummy_Name(d), d.classname, d.model, d.mins,
 		I(OFS_RETURN) = qc::VR_Dummy_Name(game::Ent (d)).id ();
 		// d.maxs));
-		bi::bprint (bi::sprintf (QSTRS(61278, "dummytest: %s (%s) model %s box %v .. %v\n"), F(OFS_RETURN), E(d)->classname.bits (), E(d)->model.bits (), E(d)->mins, E(d)->maxs));
+		bi::bprint (bi::sprintf (qstr::dummytest_s_s_model_s_box, F(OFS_RETURN), E(d)->classname.bits (), E(d)->model.bits (), E(d)->mins, E(d)->maxs));
 		// bprint(sprintf("dummytest: own health %g, health %g/%g\n", d.vr_dummy_own_health, d.vr_dummy_hp, d.vr_dummy_hpmax));
-		bi::bprint (bi::sprintf (QSTRS(61279, "dummytest: own health %g, health %g/%g\n"), E(d)->vr_dummy_own_health, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax));
+		bi::bprint (bi::sprintf (qstr::dummytest_own_health_g_health_g, E(d)->vr_dummy_own_health, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax));
 		// VR_Dummy_TestZone(d, d.maxs_z), VR_Dummy_TestZone(d, d.maxs_z * 0.3), VR_Dummy_TestZone(d, d.mins_z * 0.5)));
 		F(OFS_RETURN) = qc::VR_Dummy_TestZone(game::self (), game::Ent (d), E(d)->maxs.z);
 		I(OFS_PARM0) = d;
@@ -113,7 +130,7 @@ void VR_Dummy_Test (float xTest)
 		F(OFS_PARM1) = E(d)->mins.z * 0.5f;
 		t1 = F(OFS_RETURN);
 		QCPP_CALL(342595, 2, qct::VR_Dummy_TestZone);
-		bi::bprint (bi::sprintf (QSTRS(61280, "dummytest: zones head %g body %g legs %g (1 head, 0 body, 2 ..."), t0, t1, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (qstr::dummytest_zones_head_g_body_g, t0, t1, F(OFS_RETURN)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -136,13 +153,13 @@ void VR_Dummy_Test (float xTest)
 		t0 = qc::VR_IsDummy(game::Ent (d)) != 0.0f;
 		if (QI(t0))
 		{
-			ternary_77503 = QSTR(58499, "standing");
+			ternary_77503 = qstr::standing.id ();
 		}
 		else
 		{
-			ternary_77503 = bi::sprintf (QSTRS(61282, "killed (%s, health %g)"), E(d)->classname.bits (), E(d)->health).id ();
+			ternary_77503 = bi::sprintf (qstr::killed_s_health_g, E(d)->classname.bits (), E(d)->health).id ();
 		}
-		bi::bprint (bi::sprintf (QSTRS(61281, "dummytest: hit for %g: health %g/%g, %s\n"), hurt, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, ternary_77503));
+		bi::bprint (bi::sprintf (qstr::dummytest_hit_for_g_health_g, hurt, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, ternary_77503));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -160,15 +177,15 @@ void VR_Dummy_Test (float xTest)
 		// bprint(sprintf("dummytest: shoved (anchored %g): knocked down %g, sliding %g\n", cvar_hget(cvarh_vr_dummy_anchored),
 		// down || d.vr_knockdown, d.vr_shove != world));
 		t0 = qbi::cvar_hget(G->cvarh_vr_dummy_anchored);
-		bi::bprint (bi::sprintf (QSTRS(61283, "dummytest: shoved (anchored %g): knocked down %g, sliding %g..."), t0, float(down || E(d)->vr_knockdown), float(E(d)->vr_shove != G->world)));
+		bi::bprint (bi::sprintf (qstr::dummytest_shoved_anchored_g_knocked_down, t0, float(down || E(d)->vr_knockdown), float(E(d)->vr_shove != G->world)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// time - d.vr_dummy_hit_time));
-	bi::bprint (bi::sprintf (QSTRS(61284, "dummytest: health %g/%g (%.1f s since its last hit)\n"), E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, G->time - E(d)->vr_dummy_hit_time));
+	bi::bprint (bi::sprintf (qstr::dummytest_health_g_g_1f_s, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, G->time - E(d)->vr_dummy_hit_time));
 	// d.vr_knockdown, d.think == vr_dummy_think, d.frame, vlen(d.origin - d.vr_dummy_home), d.movetype));
 	t0 = E(d)->think == G->vr_dummy_think;
-	bi::bprint (bi::sprintf (QSTRS(61285, "dummytest: recovery down %g, dummy think %g, frame %g, home ..."), E(d)->vr_knockdown, t0, E(d)->frame, qbi::vlen(E(d)->origin - E(d)->vr_dummy_home), E(d)->movetype));
+	bi::bprint (bi::sprintf (qstr::dummytest_recovery_down_g_dummy_think, E(d)->vr_knockdown, t0, E(d)->frame, qbi::vlen(E(d)->origin - E(d)->vr_dummy_home), E(d)->movetype));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -189,9 +206,9 @@ void VR_Dummy_TestFrame ()
 		return;
 	}
 	// cvar_set("vr_dummy_test", "0");
-	bi::cvar_set (QSTRS(51958, "vr_dummy_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_dummy_test, qstr::n0);
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
