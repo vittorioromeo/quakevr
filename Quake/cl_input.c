@@ -24,6 +24,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // Quake is a trademark of Id Software, Inc., (c) 1996 Id Software, Inc. All
 // rights reserved.
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_defs.h"
 #include <stdlib.h>
 #include <math.h>
@@ -41,6 +42,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_phys.h"
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"
+// QVR END
 
 extern cvar_t cl_maxpitch; //johnfitz -- variable pitch clamping
 extern cvar_t cl_minpitch; //johnfitz -- variable pitch clamping
@@ -144,14 +146,15 @@ void IN_AccumMWheelPitch (float amt)
 	}
 }
 
-void IN_KLookDown (void) {KeyDown(&CL_SeatInput()->klook);}
+void IN_KLookDown (void) {KeyDown(&CL_SeatInput()->klook);} // QVR: splitscreen: the seat's buttons (CL_SeatInput)
 void IN_KLookUp (void) {KeyUp(&CL_SeatInput()->klook);}
 void IN_MLookDown (void) {KeyDown(&CL_SeatInput()->mlook);}
 void IN_MLookUp (void) {
-	KeyUp(&CL_SeatInput()->mlook);
+	KeyUp(&CL_SeatInput()->mlook); // QVR: splitscreen: the seat's buttons
 	if ( !((CL_SeatInput()->mlook.state & 1) || freelook.value) && lookspring.value)
 		V_StartPitchDrift();
 }
+// QVR BEGIN: splitscreen: the button commands drive the seat's input (CL_SeatInput); was the in_* globals
 void IN_UpDown(void) {KeyDown(&CL_SeatInput()->up);}
 void IN_UpUp(void) {KeyUp(&CL_SeatInput()->up);}
 void IN_DownDown(void) {KeyDown(&CL_SeatInput()->down);}
@@ -193,6 +196,7 @@ void IN_JumpDown (void) {KeyDown(&CL_SeatInput()->jump);}
 void IN_JumpUp (void) {KeyUp(&CL_SeatInput()->jump);}
 
 void IN_Impulse (void) {CL_SeatInput()->impulse=Q_atoi(Cmd_Argv(1));}
+// QVR END
 
 /*
 ===============
@@ -284,7 +288,7 @@ Moves the local angle positions
 */
 void CL_AdjustAngles (void)
 {
-	seatinput_t	*in = CL_SeatInput ();
+	seatinput_t	*in = CL_SeatInput (); // QVR: splitscreen: the seat's buttons
 	float	speed;
 	float	up, down;
 
@@ -299,20 +303,20 @@ void CL_AdjustAngles (void)
 	else
 		speed = host_frametime;
 
-	if (!(in->strafe.state & 1))
+	if (!(in->strafe.state & 1)) // QVR: splitscreen: the seat's buttons
 	{
-		cl.viewangles[YAW] -= speed*cl_yawspeed.value*CL_KeyState (&in->right);
+		cl.viewangles[YAW] -= speed*cl_yawspeed.value*CL_KeyState (&in->right); // QVR: splitscreen: the seat's buttons
 		cl.viewangles[YAW] += speed*cl_yawspeed.value*CL_KeyState (&in->left);
 		cl.viewangles[YAW] -= floor (cl.viewangles[YAW]/360.0) * 360.0;
 	}
-	if (in->klook.state & 1)
+	if (in->klook.state & 1) // QVR: splitscreen: the seat's buttons
 	{
 		V_StopPitchDrift ();
-		cl.viewangles[PITCH] -= speed*cl_pitchspeed.value * CL_KeyState (&in->forward);
+		cl.viewangles[PITCH] -= speed*cl_pitchspeed.value * CL_KeyState (&in->forward); // QVR: splitscreen: the seat's buttons
 		cl.viewangles[PITCH] += speed*cl_pitchspeed.value * CL_KeyState (&in->back);
 	}
 
-	up = CL_KeyState (&in->lookup);
+	up = CL_KeyState (&in->lookup); // QVR: splitscreen: the seat's buttons
 	down = CL_KeyState(&in->lookdown);
 
 	cl.viewangles[PITCH] -= speed*cl_pitchspeed.value * up;
@@ -360,28 +364,28 @@ Send the intended movement message to the server
 */
 void CL_BaseMove (usercmd_t *cmd)
 {
-	seatinput_t	*in = CL_SeatInput ();
+	seatinput_t	*in = CL_SeatInput (); // QVR: splitscreen: the seat's buttons
 
 	if (cls.signon != SIGNONS)
 		return;
 
 	Q_memset (cmd, 0, sizeof(*cmd));
 
-	if (in->strafe.state & 1)
+	if (in->strafe.state & 1) // QVR: splitscreen: the seat's buttons
 	{
-		cmd->sidemove += cl_sidespeed.value * CL_KeyState (&in->right);
+		cmd->sidemove += cl_sidespeed.value * CL_KeyState (&in->right); // QVR: splitscreen: the seat's buttons
 		cmd->sidemove -= cl_sidespeed.value * CL_KeyState (&in->left);
 	}
 
-	cmd->sidemove += cl_sidespeed.value * CL_KeyState (&in->moveright);
+	cmd->sidemove += cl_sidespeed.value * CL_KeyState (&in->moveright); // QVR: splitscreen: the seat's buttons
 	cmd->sidemove -= cl_sidespeed.value * CL_KeyState (&in->moveleft);
 
 	cmd->upmove += cl_upspeed.value * CL_KeyState (&in->up);
 	cmd->upmove -= cl_upspeed.value * q_max (CL_KeyState (&in->down), VR_FlatCrouchSwim ()); // QVR: flat play's crouch keys swim down too
 
-	if (! (in->klook.state & 1) )
+	if (! (in->klook.state & 1) ) // QVR: splitscreen: the seat's buttons
 	{
-		cmd->forwardmove += cl_forwardspeed.value * CL_KeyState (&in->forward);
+		cmd->forwardmove += cl_forwardspeed.value * CL_KeyState (&in->forward); // QVR: splitscreen: the seat's buttons
 		cmd->forwardmove -= cl_backspeed.value * CL_KeyState (&in->back);
 	}
 
@@ -405,7 +409,7 @@ CL_SendMove
 */
 void CL_SendMove (const usercmd_t *cmd)
 {
-	seatinput_t	*in = CL_SeatInput ();
+	seatinput_t	*in = CL_SeatInput (); // QVR: splitscreen: the seat's buttons
 	int		i;
 	int		bits;
 	sizebuf_t	buf;
@@ -447,10 +451,11 @@ void CL_SendMove (const usercmd_t *cmd)
 
 		if ( VR_MoveMainFire ((in->attack.state & 3) != 0) ) // QVR: flatscreen play routes the mouse's buttons by what the hands hold
 			bits |= 1;
-		in->attack.state &= ~2;
+		in->attack.state &= ~2; // QVR: splitscreen: the seat's buttons
 
 		if (VR_MoveJump (in->jump.state)) // QVR: flatscreen play, lying down: the jump press stands him up instead
 			bits |= 2;
+		// QVR BEGIN: splitscreen: the seat's buttons; the flatscreen fly camera owns the keys
 		in->jump.state &= ~2;
 
 		if (VR_FlatFlycamOwnsInput ()) // QVR: the flatscreen fly camera has the keys (Space flies it up): no fire, no jump, no impulse reaches him
@@ -458,14 +463,17 @@ void CL_SendMove (const usercmd_t *cmd)
 			bits = 0;
 			in->impulse = 0;
 		}
+		// QVR END
 
 		MSG_WriteByte (&buf, bits);
 
+		// QVR BEGIN: splitscreen: the seat's impulse; the VR move extras (vr/vr_netmove.cpp)
 		MSG_WriteByte (&buf, in->impulse);
 
 		// QVR: the VR block; a remote client's whole move instead as quantized deltas with repeats (vr/vr_netmove.cpp)
 		VR_WriteMoveExtras (&buf, cmd->forwardmove, cmd->sidemove, cmd->upmove, bits, in->impulse);
 		in->impulse = 0;
+		// QVR END
 	}
 
 	buf.maxsize = q_max (buf.cursize, 1024); // QVR: (mpoverflow) the voice's room as before the larger buffer
@@ -491,49 +499,7 @@ void CL_SendMove (const usercmd_t *cmd)
 	}
 }
 
-/*
-============
-CL_ReleaseMoveButtons
-
-QVR: a menu opened over a running game (live preview; VR_AdjustMove): the movement buttons let go -- forward, back,
-the strafes, turning, up and down (swim, crouch), jump, run -- held by a key or typed at the console alike, so the
-player stops and nothing resumes on the menu's close until pressed again (a key still held: its later key up finds
-no down, harmless).
-============
-*/
-static const size_t move_buttons[] = { // offsets into seatinput_t: the current seat's buttons
-	offsetof (seatinput_t, forward), offsetof (seatinput_t, back), offsetof (seatinput_t, moveleft),
-	offsetof (seatinput_t, moveright), offsetof (seatinput_t, left), offsetof (seatinput_t, right),
-	offsetof (seatinput_t, lookup), offsetof (seatinput_t, lookdown), offsetof (seatinput_t, up),
-	offsetof (seatinput_t, down), offsetof (seatinput_t, jump), offsetof (seatinput_t, speed),
-	offsetof (seatinput_t, strafe),
-};
-
-static kbutton_t *CL_MoveButton (size_t i)
-{
-	return (kbutton_t *)((byte *)CL_SeatInput () + move_buttons[i]);
-}
-
-void CL_ReleaseMoveButtons (void)
-{
-	size_t i;
-	for (i = 0; i < countof (move_buttons); i++)
-	{
-		kbutton_t *b = CL_MoveButton (i);
-		b->down[0] = b->down[1] = 0;
-		b->state = 0;
-	}
-}
-
-int CL_MoveButtonsHeld (void)
-{
-	size_t i;
-	int held = 0;
-	for (i = 0; i < countof (move_buttons); i++)
-		held += (CL_MoveButton (i)->state & 1) != 0;
-	return held;
-}
-
+#include "vr/iw/cl_input_releasebuttons.c" // QVR: the movement buttons let go when a menu opens over a running game (CL_ReleaseMoveButtons) (moved out as it was)
 /*
 ============
 CL_InitInput

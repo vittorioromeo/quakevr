@@ -11,9 +11,9 @@ upstream).
 
 ## Summary
 
-- **Vendored commit:** `2f8a1ca5b147019a9587e342107da167e48637ed` (branch `zancle-concurrency-fixes`, 2026-10-07,
-  off `rebrand_to_zancle`'s `7bd385db`, to be merged there: B9-B13): 188 files, about 1.5 MB
-  (`external/zancle/README.md`; before it, `304ea6c3`, `534219bf`, 186 files, and `4ed9c3cc`, 178). It was first vendored at `6b8c6106` (2026-09-28), the concurrency module
+- **Vendored commit:** `826841b20e5162c257ff7b1eb8eabac1beb28081` (branch `master`, 2026-12-01: the merge of
+  vittorioromeo/zancle#28; `master` is the branch to use): 206 files, about
+  1.5 MB (`external/zancle/README.md`; before it, `2f8a1ca5` with QVR's local edits, 188 files, then `304ea6c3`, `534219bf`, 186 files, and `4ed9c3cc`, 178). It was first vendored at `6b8c6106` (2026-09-28), the concurrency module
   only (ROUND21, "Zancle, vendored"). `zancle_vendor.py` copies the include closure of what `Quake/vr` uses. It keeps
   files that are already there unless run with `--update`, which takes every file upstream changed.
 - **Local changes: none since 534219bf** (none at 304ea6c3 either). The three kept at 4ed9c3cc went upstream at `fad225a4`: `Base/InitializerList.hpp`
@@ -28,7 +28,7 @@ upstream).
   `subspanByPosLen`, as `StringView`'s), `304ea6c3b` (part of A9: `getOptimalWorkerCount` /
   `getOptimalThreadCount`, `Thread::usableHardwareConcurrency`). Open: M9 (a node-stable map), M12 (an ordered map),
   M16/M17 (async, a re-postable task), A1, the rest of A9 (worker names, a cap), P2-P13 but P8.
-- **On `zancle-concurrency-fixes` since 304ea6c3** (`7bd385db` is a format pass outside `Concurrency`): the five
+- **Merged into `master` since 304ea6c3** (first made on a side branch) (`7bd385db` is a format pass outside `Concurrency`): the five
   defects of `archive/ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md`, one commit each: `0e23061a5` (B9), `edf931db7` (B10),
   `95b4fe0e3` (B11), `1f86cc4c2` (B12), `2f8a1ca5b` (B13). Re-vendored: 5 files changed, none added.
 - **Scale** (ROUND21, "Zancle migration"): `std::` uses in `Quake/vr` went from 7454 to 60, and standard headers from
@@ -167,8 +167,8 @@ upstream).
   notification bumps (notifications are size-specific now). The same commit makes `AtomicMutex` spin with backoff
   before it sleeps.
 
-B9-B13 come from `archive/ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md` (its findings 1-5). All five are **fixed on the branch
-`zancle-concurrency-fixes`** (one commit each, with a regression test each where one fits; QVR vendors its head).
+B9-B13 come from `archive/ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md` (its findings 1-5). All five are **fixed upstream, in
+`master`** (one commit each, with a regression test each where one fits).
 
 **B9. A task the pool fails to queue is lost silently in Release** (Concurrency; review finding 1, P2 for QVR)
 - **What:** `post`, `postBulk`, `postCopies` and the destructor checked the queue's allocation result only with
@@ -449,8 +449,8 @@ The numbering below is from ROUND21's second proposal list, "Zancle proposals...
 Done upstream by 534219bf (were items 1-3, 5, 7, the ergonomics but A1, and the dense-map and sort docs): B1, B2, B3,
 B5, B6, A10 (`fad225a4`); the cheap gaps, A2, A3, A6 (`8bb74612`); N3, N4 (`00019de8`); M4 (`dbd1cfa4`); A8
 (`8c3ac3b2`); M7, M10, M13, M14 (`534219bf`). Done by 304ea6c3 (was item 1's first half and item 3's docs): B4
-(`bef08e826`, `d434aaac5`), B8 (`b95575f0f`), A4's and A7's docs (`76cb40ad4`), part of A9 (`304ea6c3b`). Done on
-`zancle-concurrency-fixes` (vendored; to merge into `rebrand_to_zancle`): B9-B13 (`0e23061a5`..`2f8a1ca5b`). QVR's
+(`bef08e826`, `d434aaac5`), B8 (`b95575f0f`), A4's and A7's docs (`76cb40ad4`), part of A9 (`304ea6c3b`). Done in
+`master` (vendored): B9-B13 (`0e23061a5`..`2f8a1ca5b`). QVR's
 vendored tree has no local changes. Still open:
 
 1. **The maps:** an ordered flat map and a node-stable map (M12, M9). The last `std::` in QVR's code outside the

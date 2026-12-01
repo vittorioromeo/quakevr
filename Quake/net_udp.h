@@ -22,10 +22,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __net_udp_h
 #define __net_udp_h
 
+// QVR BEGIN: includes (the includes rounds: the header self-contained)
 #include "q_defs.h"
 #include "net_defs.h"
-
 #include "net_sys.h"
+// QVR END
 
 sys_socket_t  UDP_Init (void);
 void UDP_Shutdown (void);

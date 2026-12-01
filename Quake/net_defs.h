@@ -24,6 +24,7 @@
 #ifndef __NET_DEFS_H
 #define __NET_DEFS_H
 
+// QVR BEGIN: (bs3headers): only sys_socket_t here, without net_sys.h's Winsock (<windows.h>)
 #include "net.h"
 
 #include "q_defs.h"
@@ -42,6 +43,7 @@ typedef unsigned int sys_socket_t;
 #else
 #include "net_sys.h"
 #endif
+// QVR END
 
 struct qsockaddr
 {
@@ -145,6 +147,7 @@ CCREP_RULE_INFO
 #define CCREP_SERVER_INFO	0x83
 #define CCREP_PLAYER_INFO	0x84
 #define CCREP_RULE_INFO		0x85
+// QVR BEGIN: (mpfix A1, network version 40) long cookie: send CCREQ_CONNECT again with it
 #define CCREP_CHALLENGE		0x86 // QVR: (mpfix A1, network version 40) long cookie: send CCREQ_CONNECT again with it
 					// after the rest (the server gives a slot only to a request whose cookie it made for that
 					// address: the address takes replies)
@@ -162,6 +165,7 @@ typedef struct
 	struct dgrmpacket_s	*last;
 	int		count;
 } dgrmqueue_t;
+// QVR END
 
 typedef struct qsocket_s
 {
@@ -181,6 +185,7 @@ typedef struct qsocket_s
 
 	unsigned int	ackSequence;
 	unsigned int	sendSequence;
+	// QVR BEGIN: (B12b, B13) the reliable window's chunks and acks
 	unsigned int	sendChunkBase;	// QVR: the sequence of the reliable message's first chunk (net_dgrm.c)
 	// QVR: the reliable window's resends (net_dgrm.c, MP_PLAN.md B12b): each chunk in flight's last send (by its sequence
 	// modulo the window) and whether it was a resend; the chunks' smoothed round trip (0: none measured yet); the acks of
@@ -215,6 +220,7 @@ typedef struct qsocket_s
 					// replies; until then one chunk in flight, and NET_GetMessage drops it after QVR_UNHEARD_TIMEOUT)
 	qboolean	qvrClosing;	// QVR: (mpfix A2) closed by the driver (that player back from a crash): NET_GetMessage
 					// gives -1 and its owner frees it (never handed out again while a client slot still holds it)
+	// QVR END
 	unsigned int	unreliableSendSequence;
 	int		sendMessageLength;
 	byte		sendMessage [NET_MAXMESSAGE];
@@ -223,11 +229,12 @@ typedef struct qsocket_s
 	unsigned int	unreliableReceiveSequence;
 	int		receiveMessageLength;
 	byte		receiveMessage [NET_MAXMESSAGE];
-	// QVR: (B13) the chunks after the next one in order that came first, held until it comes (by their sequence modulo
+	// QVR BEGIN: (B13) the chunks after the next one in order that came first, held until it comes (by their sequence modulo
 	// the window; length 0: none held): a Quake VR peer's window survives reordering (net_dgrm.c)
 	int		heldLength[NET_RELIABLE_WINDOW];
 	qboolean	heldEom[NET_RELIABLE_WINDOW];
 	byte		held[NET_RELIABLE_WINDOW][NET_RELIABLE_CHUNK];
+	// QVR END
 
 	struct qsockaddr	addr;
 	char		address[NET_NAMELEN];
@@ -312,11 +319,13 @@ typedef struct
 	char	cname[64]; // QVR: 32 before: a favourite's address as he wrote it (a host name and port)
 	int		users;
 	int		maxusers;
+	// QVR BEGIN: (B13) the reply's round trip in ms (the server browser's)
 	int		ping;	// QVR: (B13) the reply's round trip in ms (the server browser's)
 	int		version;	// QVR: (B13) its NetQuake protocol version (NET_PROTOCOL_VERSION: joinable)
 	int		qvrNetVersion;	// QVR: (netmismatch) the Quake VR network version it takes (0: not said: a server before
 							// this field, or one that takes any client)
 	char	qvrRelease[24];	// QVR: (netmismatch) its Quake VR release ("1.2.0-beta7"; "": not said)
+	// QVR END
 	int		driver;
 	int		ldriver;
 	struct qsockaddr addr;
@@ -339,9 +348,10 @@ typedef struct _PollProcedure
 
 void SchedulePollProcedure(PollProcedure *pp, double timeOffset);
 
-// QVR: (B24, tests) -loopbackonly's fence in the IPv4 drivers' Write and GetAddrFromName (net_main.c)
+// QVR BEGIN: (B24, tests) -loopbackonly's fence in the IPv4 drivers' Write and GetAddrFromName (net_main.c)
 qboolean NET_LoopbackRefusesTo (const struct qsockaddr *addr);
 qboolean NET_LoopbackRefusesName (const char *name, const struct qsockaddr *parsed);
+// QVR END
 
 #endif	/* __NET_DEFS_H */
 
