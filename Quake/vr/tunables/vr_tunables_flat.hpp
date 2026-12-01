@@ -236,7 +236,7 @@ inline constexpr Tunable vr_flat_kick_jump_stamina{"vr_flat_kick_jump_stamina", 
 inline constexpr Tunable vr_flat_kick_jump_push{"vr_flat_kick_jump_push", "1.2", tunableValue("1.2")};
 inline constexpr Tunable vr_flat_kick_jump_damage{"vr_flat_kick_jump_damage", "1.2", tunableValue("1.2")};
 inline constexpr Tunable vr_flat_kick_stomp_pitch{"vr_flat_kick_stomp_pitch", "60", tunableValue("60")};
-inline constexpr Tunable vr_flat_kick_stomp_ahead{"vr_flat_kick_stomp_ahead", "14", tunableValue("14")};
+inline constexpr Tunable vr_flat_kick_stomp_ahead{"vr_flat_kick_stomp_ahead", "8", tunableValue("8")};
 inline constexpr Tunable vr_flat_kick_stomp_radius{"vr_flat_kick_stomp_radius", "20", tunableValue("20")};
 inline constexpr Tunable vr_flat_kick_stomp_damage{"vr_flat_kick_stomp_damage", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_kick_stomp_stamina{"vr_flat_kick_stomp_stamina", "0.5", tunableValue("0.5")};
