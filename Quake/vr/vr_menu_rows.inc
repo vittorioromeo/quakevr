@@ -7357,6 +7357,12 @@ QVR_CYCLE(vr_flat_reload_pose, "Flatscreen: Hold Gun At Hip",
     {-1.f, "Off"}, {0.5f, "Half Way"}, {1.f, "At The Hip"})
 QVR_TOGGLE(vr_flatplay_debug, "Flatscreen Play Print",
     "Prints each E and V press, and where the flatscreen hands are, to the console.")
+QVR_TOGGLE(vr_flat_kick_debug, "Show Front Kick Spot",
+    "vr_flat_kick_debug: flatscreen play draws where the kick key pressed now would land, as the game's blow decides it: a "
+    "ball the foot's size there (green a body the kick's sweep meets, yellow a wall or a prop, red nothing: the foot's full "
+    "extension; looking down past Stomp: Look Down From, the stomp's spot, cyan on a body), the sweep's hull (white), the "
+    "foot's path from the hip (blue) and the torso aim's height on its target (a white cross). Each kick prints its spot "
+    "(\"flatkick spot: ...\"). Tune it with Debug > Tunables > Front Kick: Aim and Game rows (FLATPLAY.md, \"Kick tuning\").")
 QVR_TOGGLE(vr_ao_cache, "Keep AO Bakes on Disk",
     "vr_ao_cache: the models' occlusion bakes kept on disk, so a later session's loads bake nothing (off: baked at every first load; 2 in the console: baked anyway and compared with the file).")
 QVR_TOGGLE(vr_menu_link_dryrun, "Menu Links: Print, Do Not Open",

@@ -127,6 +127,7 @@
 #include "vr_holsterzones.hpp"
 #include "vr_dirparryviz.hpp"
 #include "vr_disarmviz.hpp"
+#include "vr_flatkick.hpp"
 #include "vr_ledgeshow.hpp"
 #include "vr_nav.hpp"
 #include "vr_navfollow.hpp"
@@ -6791,6 +6792,7 @@ extern "C" void VR_SetupViewEntities()
         bodycontact::meleeArcDraw(s.head); // vr_enemy_melee_arc_show
         bodycontact::aimConeDraw(s.head);  // vr_enemy_aim_show
         meleeshow::draw(s.head);           // vr_debug_melee_blades
+        flatkick::spotDraw();              // vr_flat_kick_debug (kickspot)
         if(vr_debug_hand_bones.value)
         {
             drawHandBones();
