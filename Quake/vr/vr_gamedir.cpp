@@ -1039,6 +1039,7 @@ extern "C" char* VR_LoadOwnedLocalization(const char* name)
         used += markerLength;
         ZA_MEMCPY(result + used, buffer, static_cast<za::SizeT>(length));
         used += static_cast<za::SizeT>(length);
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): result was grown by the marker, the file and 2
         result[used++] = '\n';
         result[used]   = 0;
         VR_HeapFree(buffer);

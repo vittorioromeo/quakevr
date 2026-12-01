@@ -15303,7 +15303,8 @@ findings (1,105 -> 512 file/check pairs).
 ## clang-tidy: the ArrayBound findings reviewed, the core NOLINTs re-checked (branch agent/tidyfix2, 2026-12-01)
 
 His words: "Keep the real-problem ones, drop the style ones". tidyfix left clang-analyzer-security.ArrayBound (95 baseline
-findings) unreviewed; each is now a fix or a NOLINT with its reason. Baseline 1,055 -> 963 findings.
+findings) unreviewed; each is now a fix or a NOLINT with its reason. Baseline 1,055 -> 960 rows' findings (no
+ArrayBound row left).
 - Real fixes (what could go wrong):
   - vr_dlssfg.cpp (the availability check): NGX's MultiFrameCountMax, the driver's number, is clamped to kMaxGenerated
     (3). A driver allowing 4+ generated frames would have made and written generated[3+] (makeShared, the evaluate loop):
@@ -15314,9 +15315,12 @@ findings) unreviewed; each is now a fix or a NOLINT with its reason. Baseline 1,
     litNotes has one more, never-lit slot (it reads "not drawn").
   - vr_weaponwheel.cpp (the flat test): UNLOAD/DROP/FLIP GRIP missing from the wheel (choiceOfKey -1) with the cursor
     outside read choices[-1]; now a plain FAIL (as the headset test's checks already did).
+  - vr_gamedir.cpp (the language tables joined): the marker's length was q_snprintf's count, the untruncated one: a
+    source path over MAX_OSPATH + 8 copied past `marker`. Now its strlen (a long path cut, not read past).
 - Hardened (false positives, but a one-line guard was clearer than a NOLINT): bullettime stickPress (hand 0..1),
   rigstudio mockDrag (axis 0..2 or 20..22, else false: its documented contract), slide inputHeld (num < 0: not held).
-- NOLINTed (64 lines + one NOLINTBEGIN/END over vr_menu.cpp's items(page): 20 refresh checks on done[page]): vec3 x-field
+- NOLINTed (69 lines; NOLINTBEGIN/END over vr_menu.cpp's items(page), its 20 checks on done[page], and vr_geom.hpp's
+  vec/store): vec3 x-field
   pointers (glm .x as float*), Quake's contiguous parm1..16, counts the analyzer cannot bound (a loaded table's >= 1,
   a clamp's top), indices a caller's guard keeps in range (tips' t < tipTotal, the wrap loops' n <= strlen).
 - The core NOLINTs' second look: the 43 not about [&] captures re-read along their paths (out-parameters, a loop that
@@ -15324,5 +15328,5 @@ findings) unreviewed; each is now a fix or a NOLINT with its reason. Baseline 1,
   a fix.
 - Tools (scratch, round25): tidyfix2_scan.py (one check over the baseline's TUs, findings with their path notes),
   tidyfix2_nolint.py (NOLINTNEXTLINE/BEGIN from file|line|reason, refusing a comment over 120 columns).
-- Tests: tidy --all clean (963), Release 0 warnings, flatslide_test.sh 30/0, weaponwheel_test.sh flat 21/0, smoke e1m1,
+- Tests: tidy --all clean, Release 0 warnings, flatslide_test.sh 30/0, weaponwheel_test.sh flat 21/0, smoke e1m1,
   Android build_native.
