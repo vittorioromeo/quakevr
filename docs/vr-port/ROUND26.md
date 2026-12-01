@@ -14762,3 +14762,6 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
 - Tests: con_view test 31/0, targeted baseline (settings_page, changelevel_signon, xr_runtime) green, smoke e1m1.
   vr_seat_test 68/2 ("seat 3 has none of flat play's / the hands' parts made"): the code is identical to origin/next,
   so not this branch's; ROUND26 last recorded 70/0.
+
+## vrstartonly (round25)
+- vrstart's four world menu panels showed in Dimension of the Past's start (and any map loaded after vrstart): vr_worldui.cpp readMap() skipped re-reading when cl.worldmodel's pointer matched, but the next map's model reuses the slot. Now keyed on the model pointer, entity text pointer and file name. Checked headless (-game dopa): vrstart 4, e5start 0, start 0, vrstart 4, vrtutorial 5 (its own tutorial panels).
