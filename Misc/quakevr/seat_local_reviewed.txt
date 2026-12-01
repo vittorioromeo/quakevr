@@ -60,4 +60,4 @@ Quake/vr/vr_wounds.cpp|playerHealth  seat 1's only: your own wounds' healing and
 Quake/vr/vr_wounds_internal.hpp|lastPaintMs  a profile number
 Quake/vr/vr_wounds_internal.hpp|paintsTotal  a debug tally
 Quake/vr/vr_wounds_internal.hpp|playerWounds  seat 1's only: your own wounds' log for healing and re-opening (the same)
-Quake/zone.c|mem_guard  the allocator's
+Quake/vr/iw/zone_heap.c|mem_guard  the allocator's
