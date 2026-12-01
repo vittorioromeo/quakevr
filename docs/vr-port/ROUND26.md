@@ -13625,3 +13625,12 @@ lower if nothing is hit." / "Leg sweep also needs some camera movement in the sa
 
 ## cltidy5 (2026-12-01)
 - Checklist tidy before his test: no ticked line to retire (8 kept by voice notes), [New] (83 lines) sorted into sections 1-3, 5, 6, 8, 10, 11 and new sub-headings (Flat-screen kicks, Tutorial and VR hub, Movement and body, Lifts and hearing), merged: kicks, world panels, tutorial polish/panels, vrstart panels, permanent/ladders/two-point ropes, DLSS installer, revolver, bayonets, prone/crouch, mantling, lifts, AI hearing, flat-seat coop; each sub-heading ordered Flat-screen, Flat-screen or VR, VR. 237 item lines down to 200. Merged lines keep one {test:} of their group, so a few scenes lose their button.
+
+## dlss5research: which DLSS 5 injector or route fits the flat path (branch agent/dlss5research, 2026-12-01)
+- Research and design only (TEMPORAL.md 9c, with sources; nothing downloaded). DLSS 5 is a generative stage after super
+  resolution; officially RTX 50 only (RTX 40 promised, no date); its SDK is not public (NVIDIA, Nov 2026: partners only);
+  the community injectors drive a leaked runtime (`nvngx_dlssnr.dll`, not in the driver; the 4090 needs a patched copy).
+- Recommendation: no injector's DLSS 5 code in our build; the target is Streamline `sl.dlss_nr` in qvr_dlss.dll when
+  NVIDIA publishes it (likely on 9b's D3D12 bridge); meanwhile bring-your-own OptiScaler_DLSSNR (the only one taking a
+  D3D11 DLSS call), RenoDX's ReShade add-on after the D3D12 move. Options designed for Scaling under DLSS Mode (On,
+  Structure/Tone Intensity, Model, Keep Natural masks, placement, status line, fallbacks). Not built.
