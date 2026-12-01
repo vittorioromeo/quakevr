@@ -20,8 +20,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _JSON_H_
 #define _JSON_H_
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 
+// QVR END
 typedef enum jsontype_t
 {
 	JSON_INVALID,

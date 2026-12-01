@@ -14695,3 +14695,23 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
 
 - `Misc/quakevr/iw_diff.py` (0.4 s): per Ironwail file lines, hunks, marked hunks, hunk classes a/b/c/d; `--batches`, `--md N`, `--check [--strict]` (off by default). Plan, one marker convention (`// QVR: why`, `// QVR BEGIN: why` / `// QVR END`) and the 9 batches: `IRONWAIL_ISOLATION.md`.
 - Totals vs base `1eabd0df`: 151 of 179 files touched, +28277/-7107, 4235 hunks, 58% marked (70% of lines), 1757 unmarked (123 include-only); the includes rounds split quakedef.h into 25 new headers and rewrote 54 files' include lists. No source edits.
+
+## iwmove6: batch B6 (core + includes) isolated and marked (branch agent/iwmove6, 2026-12-01)
+
+- Batch B6 of `iw_diff.py --batches` (zone, common, cmd, cvar, quakedef.h, q_stdinc.h, q_sound.h, sys.h, mathlib, crc, wad,
+  bspfile.h, cfgfile.c, json, default_cfg.h, quakedef.c; 24 files): 43% marked -> 100%, `--check --strict` silent for them;
+  +2176/-1566 -> +1531/-1642 vs upstream. No behaviour change: whole definitions moved as they were, the rest is comments.
+- zone.c (+629/-682 -> +245/-758): its -682 is not reordered upstream text. The kept upstream functions are in upstream order
+  (checked definition by definition); the removed lines are Ironwail's allocators themselves (Z_TagMalloc, Z_Realloc, the
+  hunk's segments, the cache's LRU, Cache_TryAlloc, Memory_InitZone), replaced by ours over the heap ("nozone", "nohunk").
+  Our new definitions moved to `Quake/vr/iw/zone_{heap,hunk,usage,temp,cache,tracy}.c`; the upstream functions we rewrote in
+  place (Z_Free, Z_Malloc, Hunk_Check/Print/AllocInternal/FreeToLowMark, Cache_Flush/Print/Free/Check/Alloc, Memory_Init)
+  stay bracketed `QVR BEGIN/END`; removed ones get `// QVR: was ...`. Upstream-identical functions stay where they were.
+- Other moves: `vr/iw/common_parmimplied.c` (COM_CheckParmImplied), `common_packhash.c` (COM_PackHash, the probes),
+  `cmd_cbuf.c` (Cbuf_Reserve, the seat markers), `cmd_pending.c` (Cbuf_Pending, Cbuf_TailToFront), `cvar_reserve.c`
+  (Cvar_Reserve, Cvar_EnsureSorted), `mathlib_anglemod.c` (AngleMod360). seat_state_allowlist.txt / seat_local_reviewed.txt
+  follow the zone statics to their iw files.
+- Includes ("Keep the split", his decision 2026-12-01): the split q_*.h headers stay, quakedef.h is the umbrella over them;
+  each rewritten include list carries one `// QVR BEGIN: includes ...` / `// QVR END` pair. quakedef.h's empty
+  `extern "C" {}` pair (nothing inside) removed; whitespace-only edits reverted (common.c x3, q_stdinc.h).
+- Tools used (scratch only, not committed): a line-op applier (tag / was / block / move) driven by iw_diff's hunks.

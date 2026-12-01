@@ -48,8 +48,6 @@ Quake/common.c|com_searchpaths
 Quake/common.c|com_token
 Quake/common.c|com_userprefdir
 Quake/common.c|file_from_pak
-Quake/common.c|implied_parm_count
-Quake/common.c|implied_parms
 Quake/common.c|largv
 Quake/common.c|localization
 Quake/common.c|mg3
@@ -815,6 +813,8 @@ Quake/vr/doom/qvr_doom_dll.c|soundPrefix
 Quake/vr/doom/qvr_doom_dll.c|soundsStarted
 Quake/vr/doom/qvr_doom_dll.c|stopped
 Quake/vr/doom/qvr_doom_dll.c|use_libsamplerate
+Quake/vr/iw/common_parmimplied.c|implied_parm_count
+Quake/vr/iw/common_parmimplied.c|implied_parms
 Quake/vr/iw/gl_rmain_zoned.c|modelfragments
 Quake/vr/iw/gl_rmain_zoned.c|r_first_alias
 Quake/vr/iw/gl_rmain_zoned.c|r_rest_alias

@@ -25,6 +25,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __QUAKE_SOUND__
 #define __QUAKE_SOUND__
 
+// QVR BEGIN: includes (the includes rounds); C++ linkage (the whole header)
 #include "q_limits.h"
 #include "zone.h"
 #include "cvar.h"
@@ -33,6 +34,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 extern "C" {
 #endif
 
+// QVR END
 /* !!! if this is changed, it must be changed in asm_i386.h too !!! */
 typedef struct portable_samplepair_t // QVR (includes12): tagged for forward typedefs (vr_api.h)
 {
@@ -58,12 +60,14 @@ typedef struct
 	byte	data[1];	/* variable sized	*/
 } sfxcache_t;
 
+// QVR BEGIN: the sound as it is without Quake's sample-and-hold resampling (vr_snd_fullband), or NULL...
 /* QVR: the sound as it is without Quake's sample-and-hold resampling (vr_snd_fullband), or NULL when data is that.
    It holds the sound at 1/S_FULLBAND_SCALE (room for the band-limiting's overshoot of a sound clipped at full scale,
    id's explosions: clipped again, that came out as hiss): its samples times S_FULLBAND_SCALE are data's. */
 #define S_FullBandData(sc)	((sc)->fullband ? (const short *)((sc)->data + (sc)->fullband) : NULL)
 #define S_FULLBAND_SCALE	2
 
+// QVR END
 typedef struct
 {
 	int	channels;
@@ -90,6 +94,7 @@ typedef struct channel_t // QVR (includes12): tagged for forward typedefs (vr_ap
 	vec3_t	origin;			/* origin of sound effect			*/
 	vec_t	dist_mult;		/* distance multiplier (attenuation/clipK)	*/
 	int	master_vol;		/* 0-255 master volume				*/
+	// QVR BEGIN: slow motion: the fraction of a sample past pos (snd_mix.c, SND_PaintChannelRate)
 	float	frac;			/* QVR: slow motion: the fraction of a sample past pos (snd_mix.c, SND_PaintChannelRate) */
 	int	resampled;		/* QVR: ... and end counts output samples at that rate */
 	float	pitch;			/* QVR: its playback rate (protocol.h SND_PITCH; 0 or 1 as recorded): S_CHANPITCH */
@@ -97,6 +102,7 @@ typedef struct channel_t // QVR (includes12): tagged for forward typedefs (vr_ap
 	int	seat;			/* QVR: seatlocal: the seat hearing it best (its own player's sound: his; -1: one listener) */
 	int	deskleft;		/* QVR: mixedseats: its volumes from the desk player's listener (snd_deskmode; shared: what */
 	int	deskright;		/* the headset's listener does not already hear, at vr_coop_flatseat_audio_level) */
+	// QVR END
 } channel_t;
 
 /* QVR: a channel's playback rate (1 as recorded) */
@@ -131,6 +137,7 @@ int S_SeatListeners (void);	/* QVR: splitscreen: the drawn seats' listeners this
 int S_SeatWater (int listener);	/* QVR: splitscreen phase 8: that listener under water (its channels muffled alone) */
 int S_SeatsUnderwater (void);	/* QVR: ... any of them (snd_mix.c paints their channels apart) */
 void S_ExtraUpdate (void);
+// QVR BEGIN: the mix on the thread pool (snd_mixasync), before the screen update (host.c) and in...
 void S_MixKick (qboolean extra);	/* QVR: the mix on the thread pool (snd_mixasync), before the screen update (host.c) and in R_RenderScene; without the pool, extra: S_ExtraUpdate */
 void S_MixJoinAt (const char *file, int line);	/* QVR: the pool's mix done (every sound entry point, the cache's frees and moves); a no-op off the main thread */
 #define S_MixJoin() S_MixJoinAt (__FILE__, __LINE__)	/* (snd_mixstats lists the joins by where) */
@@ -153,17 +160,20 @@ typedef struct
 	int	mainpeak, deskpeak;
 } snd_outputstats_t;
 void S_OutputStats (snd_outputstats_t *out, qboolean reset);	/* QVR: the outputs' levels and the mix's cost since the last reset */
+// QVR END
 
 void S_BlockSound (void);
 void S_UnblockSound (void);
 int S_SoundBlocked (void); // QVR
 
 sfx_t *S_PrecacheSound (const char *sample);
+// QVR BEGIN: a map's sound, nobody keeps the pointer: forgotten at a game switch
 sfx_t *S_PrecacheGameSound (const char *sample); /* QVR: a map's sound, nobody keeps the pointer: forgotten at a game switch */
 int S_ForgetGameSounds (void); /* QVR: a game switch: S_PrecacheGameSound's sounds no channel plays forgotten (their slots reused) */
 void S_RebaseSoundTime (int delta); /* QVR: the sample counter, every channel's end and the raw samples' moved back by delta */
 void S_SoundTimeJump (int buffers); /* QVR: vr_snd_wrap_test: the counter forward by whole DMA buffers */
 int S_SoundTimeWraps (void); /* QVR: the sample counter's wraps so far */
+// QVR END
 void S_TouchSound (const char *sample);
 void S_ClearPrecache (void);
 void S_BeginPrecaching (void);
@@ -230,6 +240,7 @@ extern	int		soundtime;
 extern	int		paintedtime;
 extern	int		s_rawend;
 
+// QVR BEGIN: development builds (all but a release, QVR_RELEASE): the VR module's C++ reads the...
 /* QVR: development builds (all but a release, QVR_RELEASE): the VR module's C++ reads the channels and the mix's clock
  * through S_MixCheckAt: on the main thread only with no mix on the pool (S_MixKick .. S_MixJoin), else the game ends
  * with the crash report naming the reader's file and line (vr/vr_audio.cpp VR_SndMixRace); off the main thread, the
@@ -242,6 +253,7 @@ void S_MixCheckAt (const char *file, int line);
 #define soundtime	(S_MixCheckAt (__FILE__, __LINE__), soundtime)
 #endif
 
+// QVR END
 extern	vec3_t		listener_origin;
 extern	vec3_t		listener_forward;
 extern	vec3_t		listener_right;
@@ -266,7 +278,7 @@ wavinfo_t GetWavinfo (const char *name, byte *wav, int wavlength);
 void SND_InitScaletable (void);
 
 #ifdef __cplusplus
-}
+} // QVR: C++ linkage (the whole header)
 #endif
 #endif	/* __QUAKE_SOUND__ */
 
