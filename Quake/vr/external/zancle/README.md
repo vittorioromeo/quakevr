@@ -4,30 +4,15 @@ Vittorio Romeo's C++23 library (a fork of SFML grown into a general toolkit). zl
 and the author's own (`license.md`); moodycamel's queue is under the simplified BSD licence (the header of
 `extlibs/moodycamel/concurrentqueue.h`), its semaphore under zlib (`lightweightsemaphore.h`).
 
-- Upstream: https://github.com/vittorioromeo/zancle, branch `rebrand_to_zancle`
-- Commit: `2f8a1ca5b147019a9587e342107da167e48637ed` (2026-10-07, branch `zancle-concurrency-fixes` off `7bd385db`:
-  the five concurrency fixes of `docs/vr-port/archive/ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md`, for `rebrand_to_zancle`);
-  with the local changes listed under "Local changes" below (not upstream yet: an update must keep them).
-- Plus three commits on branch `qvr/zancle3` (off `2f8a1ca5`; made by the zancle3 job, 2026-11-23, not yet upstream):
-  `db1a6af6` `Base/FwdStdNew.hpp` (`std::nothrow_t`/`nothrow` and the nothrow allocation functions without `<new>`;
-  `za::AlignValT`, `za::NothrowT`), `99163ba2` `Clock::nowUnixNanoseconds` (the wall clock since the Unix epoch:
-  `Chrono/Clock.hpp`, `src/Zancle/Chrono/Clock.cpp`), `e1737e7a` (tests only: the math and algorithms against the
-  standard library's, which replaced Quake VR's `vr_zancle_math_test`). The vendored files match `e1737e7a`.
-- Added from `e1737e7a` (zanclelib, 2026-11-30, `zancle_vendor.py <checkout> <headers>`): `Base/FloatTypes.hpp`,
-  `Base/Strncpy.hpp`, `Math/Cosh.hpp`, `Math/Frexp.hpp`, `Math/Ldexp.hpp`, `Math/Nextafter.hpp`, `Math/Rint.hpp` (the
-  libc builtin macros the engine's C++ now calls instead of `<math.h>`/`<string.h>`).
-- New, written for Quake VR (his ask 2026-12-01; the same files in his SFML checkout, not committed upstream yet):
-  `Base/Strchr.hpp`, `Strrchr.hpp`, `Strcspn.hpp`, `Strspn.hpp`, `Strcpy.hpp` (`ZA_STRCHR` ..: `Strncpy.hpp`'s
-  pattern), `Math/Tanh.hpp` (`ZA_MATH_TANH`/`F`/`L`: `Cosh.hpp`'s), `Base/IsFiniteBits.hpp` (`ZA_ISFINITE_BITS(x)`, a
-  float or a double: the exponent bits, so right under `-ffast-math` too, unlike `ZA_ISFINITE`), and
-  `Math/Constants.hpp`'s `za::piDouble` (`M_PI`'s value). Then (zanclelib2): `Base/Wcsncmp.hpp`, `Strpbrk.hpp`,
-  `Strdup.hpp` (`ZA_WCSNCMP` ..: builtins), `Strnlen.hpp` (`ZA_STRNLEN`: a loop where there is no builtin) and
-  `Stricmp.hpp` (`ZA_STRICMP` / `ZA_STRNICMP`: ASCII case-insensitive, no locale).
+- Upstream: https://github.com/vittorioromeo/zancle, branch `master` (the one to use: his word,
+  2026-12-01).
+- Commit: `826841b20e5162c257ff7b1eb8eabac1beb28081` (2026-12-01, `master`: the merge of vittorioromeo/zancle#28,
+  which took Quake VR's local edits upstream). The vendored files are upstream's, unchanged: no local changes.
 
 The Quake VR code is written on Zancle instead of the C++ standard library (`docs/vr-port/archive/ROUND21.md`, "Zancle
 migration"; `docs/vr-port/CODE_STYLE.md`, "Zancle, not the standard library"). Vendored: the headers the VR code
 includes and every header they reach, each reached header's source file, and moodycamel's three headers (upstream's
-`extlibs/headers/moodycamel/`, here `extlibs/moodycamel/`): 202 files, about 1.5 MB.
+`extlibs/headers/moodycamel/`, here `extlibs/moodycamel/`): 206 files, about 1.5 MB.
 
 - `include/Zancle/`: `Algorithm` (Sort, StableSort, NthElement, Find, AnyOf, Count, Copy, Erase, Remove, Rotate,
   Unique, MaxElement, Fill, Iota, Replace, LowerBound, UpperBound, StablePartition), `Base` (the builtin macros:
@@ -50,12 +35,12 @@ as C) by GCC or Clang, on Windows by clang-cl (Zancle is written against the GCC
 
 Build (every build file compiles the same set):
 
-- Zancle's own sources: a static library, C++23, `ZA_STATIC`: `Windows/VisualStudio/zancle.vcxproj` (the ClangCL
-  toolset, as the engine; the same runtime library as ironwail per configuration; ThinLTO in Release, as the engine),
-  which `quakevr.props` references; CMake's `qvr_zancle`; the Makefiles' `ZANCLE_CXXFLAGS`. Links `synchronization.lib`
+- Zancle's own sources: a static library, C++23, `ZA_STATIC`: CMake's `qvr_zancle` (clang-cl,
+  as the engine; the same runtime library as ironwail per preset; ThinLTO with QVR_LTO, as the engine),
+  linked into the engine; the Makefiles' `ZANCLE_CXXFLAGS`. Links `synchronization.lib`
   (WaitOnAddress).
   - Release: optimised, `NDEBUG` (Zancle's asserts off).
-  - Debug, by the switch `QVR_ZANCLE_DEBUG` (MSBuild property, CMake option, Makefile variable; `docs/BUILDING.md`):
+  - Debug, by the switch `QVR_ZANCLE_DEBUG` (CMake option, Makefile variable; `docs/BUILDING.md`):
     on (the default while the migration settles), built as the engine's Debug (unoptimised, Zancle's asserts on; the
     engine gets the define `QVR_ZANCLE_DEBUG`); off, optimised with its asserts off, as in Release.
 - In the engine's own files Zancle's headers follow the engine's settings: its asserts follow the engine's `NDEBUG`
@@ -67,26 +52,14 @@ Build (every build file compiles the same set):
 - CMake (`Quake/vr/vr.cmake`): on Windows configure with `-T ClangCL` (plain MSVC stops with a message). The Makefiles:
   `-pthread` or `-lsynchronization`; the engine's C++ files are `-std=c++23 -DZA_STATIC` with Zancle's `include`.
 
-Local changes (not upstream yet: `zancle_vendor.py --update` overwrites them; re-apply, or upstream them first):
-
-- `Concurrency/ThreadPool.hpp` and `src/Zancle/Concurrency/ThreadPool.cpp`: `ThreadPool::setIdleHook` (a worker's
-  timed wait; the hook runs once a worker has had no job that long): idle job workers give back their heap pages
-  (`vr_jobs.cpp`, `vr_crtheap_info.c`; 6e5fc7980). Without it `vr_jobs.cpp` doesn't build.
-- `Concurrency/ParallelFor.hpp`: a call made while every gate is in use (or the helper budget is used up) tries again
-  after each of its chunks and posts its helpers once one frees, instead of running every chunk alone (gridstall: the
-  light grid's probes ran 46-58 s on the main thread while the hull's nested calls held all 64 gates; ROUND26.md);
-  `ParallelForSlots::getOutstandingHelpers` and `getSlotsInUse` (snapshots for `vr_jobs_info` and the stall line).
-- `Base/InterferenceSize.hpp`: the cache line size for GCC/clang targets too (`__aarch64__`, `__x86_64__`,
-  `__i386__`, `__arm__`), not only MSVC's macros (96f3490af: the Quest and Linux builds).
-- `Trait/ReferenceConvertsFromTemporary.hpp`: older clang (the Android NDK's clang 18, whose libc++ lacks the trait):
-  `__reference_binds_to_temporary` (96f3490af).
-- `src/Zancle/String/String.cpp`: its `-Wclass-memaccess` pragmas for GCC only (clang has no such warning; 96f3490af).
-
-Before those: none since 534219bf (and none at 304ea6c3 or 2f8a1ca5). The last ones went upstream at `fad225a4`: `MaxAlignT.hpp`'s `__float128` guard
-(`__SIZEOF_FLOAT128__`, for 32-bit clang-cl), `InitializerList.hpp`'s real `<initializer_list>` under `_MSC_VER` (two
-layouts of one type had corrupted memory: archive/ROUND21.md, "Zancle update to 4ed9c3cc"), and the assert hook
-(`za::setAssertHandler`, in place of QVR's edit to `Assert.cpp`). `Config.hpp`'s clang-cl C++23 check went upstream at
-4ed9c3cc.
+Local changes: none. The last ones went upstream with vittorioromeo/zancle#28 (merged at `826841b2`):
+`ThreadPool::setIdleHook` (idle job workers give back their heap pages: `vr_jobs.cpp`), `ParallelFor`'s retry when
+every gate is in use and its `getOutstandingHelpers`/`getSlotsInUse` snapshots (gridstall), `InterferenceSize.hpp`
+for GCC/clang targets, `ReferenceConvertsFromTemporary.hpp` for the NDK's clang 18, `String.cpp`'s GCC-only
+pragmas, `Base/FwdStdNew.hpp`, `Clock::nowUnixNanoseconds`, and the libc builtin headers written for Quake VR
+(`Base/Str*.hpp`, `Wcsncmp`, `Stricmp`, `IsFiniteBits`, `Math/Tanh`, `za::piDouble`). Earlier ones went upstream at
+`fad225a4` and `4ed9c3cc` (archive/ROUND21.md). A new edit to a vendored file goes upstream first (a pull request to
+`master`), then comes back with `--update`.
 
 To update: `python Misc/quakevr/zancle_vendor.py --update <upstream checkout>` copies every vendored file upstream
 changed and adds what the VR code's includes now reach (without `--update`, only what is missing; with named headers,

@@ -1,0 +1,16 @@
+# The fake OpenXR runtime (fakexr.cpp) on Windows: built by build.sh (CMake + Ninja, the game's clang-cl toolchain,
+# Windows/cmake/clangcl-toolchain.cmake), fakexr.dll written to QVR_FAKEXR_OUT (build.sh: <worktree>/scratch/fakexr).
+cmake_minimum_required(VERSION 3.21)
+project(fakexr CXX)
+if (NOT CMAKE_BUILD_TYPE)
+	set(CMAKE_BUILD_TYPE Release)
+endif()
+add_library(fakexr SHARED fakexr.cpp)
+target_include_directories(fakexr PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../Windows/OpenXR/include")
+target_compile_definitions(fakexr PRIVATE _CRT_SECURE_NO_WARNINGS _MBCS)
+target_compile_options(fakexr PRIVATE /W4)
+set_target_properties(fakexr PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreaded)
+if (QVR_FAKEXR_OUT)
+	set_target_properties(fakexr PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${QVR_FAKEXR_OUT}")
+endif()
+target_link_libraries(fakexr PRIVATE opengl32)

@@ -1258,8 +1258,8 @@ void beastTestFrame()
         float lo[3], hi[3];
         (void)beastarmour::pieceExtent(dog, agarmor::PauldronL, lo, hi);
         const float size = (hi[0] - lo[0]) / za::max(bt.hi[0] - bt.lo[0], 1e-3f);
-        Con_Printf("%s: scale back to 1: %.3fx, drawn as %s (the table's bits 0x%x: scale %g, scale_x %g, standoff %g, tapers %g %g)\n", beastTestName,
-            static_cast<double>(size), beastarmour::drawnModel(dog, agarmor::PauldronR), o ? o->has : 0u, o ? static_cast<double>(o->v[Scale]) : 0.0,
+        Con_Printf("%s: scale back to 1: %.3fx, drawn as %s (the table's bits 0x%llx: scale %g, scale_x %g, standoff %g, tapers %g %g)\n", beastTestName,
+            static_cast<double>(size), beastarmour::drawnModel(dog, agarmor::PauldronR), static_cast<unsigned long long>(o ? o->has : 0u),o ? static_cast<double>(o->v[Scale]) : 0.0,
             o ? static_cast<double>(o->v[ScaleX]) : 0.0, o ? static_cast<double>(o->v[Standoff]) : 0.0, o ? static_cast<double>(o->v[TaperStart]) : 0.0,
             o ? static_cast<double>(o->v[TaperEnd]) : 0.0);
         // (its own .mdl again unless another shape tweak keeps it made: his rottweiler's shoulders' taper_end 0.5 does)

@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // cl_tent.c -- client side temporary entities
 
+// QVR BEGIN: includes (the includes rounds); the seats' temp entities (client.h), the sounds shared
 #include "q_defs.h"
 #include <stdlib.h>
 #include <string.h>
@@ -55,6 +56,7 @@ sfx_t			*cl_sfx_ric2;
 sfx_t			*cl_sfx_ric3;
 // seat-shared: the sounds' buffers
 sfx_t			*cl_sfx_r_exp3;
+// QVR END
 
 /*
 =================
@@ -133,7 +135,7 @@ void CL_ParseBeam (qmodel_t *m)
 	//johnfitz
 }
 
-// QVR: splitscreen: a temporary entity's shared marks fed once (seats in tiles: the first seat this frame to read it; its
+// QVR BEGIN: splitscreen: a temporary entity's shared marks fed once (seats in tiles: the first seat this frame to read it; its
 // particles: CL_SeatFxEnd's): the decal, the impact's (by the surface's material) and the heat haze. One seat: always.
 static void CL_SeatDecalTE (int type, vec3_t pos)
 {
@@ -152,6 +154,7 @@ static void CL_SeatHazeTE (vec3_t pos, float strength)
 	if (CL_SeatEffectFirst (SEATFX_VR, 0x7300 + (int) (strength * 100.f), pos))
 		VR_HazeExplosion (pos, strength);
 }
+// QVR END
 
 /*
 =================
@@ -384,6 +387,7 @@ void CL_UpdateTEnts (void)
 		{
 			VectorCopy (cl_entities[cl.viewentity].origin, b->start);
 		}
+		// QVR BEGIN: its gun has left the hand (thrown, dropped, holstered): no beam from the empty hand
 		if (VR_BeamGone (b->entity)) // QVR: its gun has left the hand (thrown, dropped, holstered): no beam from the empty hand
 		{
 			b->model = NULL;
@@ -401,6 +405,7 @@ void CL_UpdateTEnts (void)
 		}
 		if (VR_DrawRope (b->entity, b->model, bstart, bend)) // QVR: a grappling hook's rope, drawn in one piece (vr/vr_rope.cpp)
 			continue;
+		// QVR END
 
 	// calculate pitch and yaw
 		VectorSubtract (bend, bstart, dist); // QVR: the ends as drawn

@@ -1,15 +1,14 @@
 # qvr_checks: the build's source checks
 
-One C++23 tool (Zancle, as the engine: `docs/vr-port/ZANCLE.md`; its few sources compiled in) for the checks the kit's `build.sh`, the Visual Studio build
-and the release script run. It replaced the Python scripts (`check_statics.py`,
+One C++23 tool (Zancle, as the engine: `docs/vr-port/ZANCLE.md`; its few sources compiled in) for the checks the kit's `build.sh` and the release script run. It replaced the Python scripts (`check_statics.py`,
 `check_test_numbers.py`, `check_builtins.py`, `gen_vr_cvars_qc.py`, `check_canonical.py`, `check_release_qc.py`,
 `check_qc_precedence.py`, `check_progs_format.py`) with the same rules, verdicts and messages; each file's header
 comment says what it checks. The QuakeC-only checks (`builtins`, `cvars_qc`, `release_qc`, `qc_precedence`,
 `progs_format`) retired with the QuakeC at the source switch (2026-11-29, docs/vr-port/QC_TO_CPP.md section 10).
 
-Build: `MSBuild Tools/qvr_checks/qvr_checks.vcxproj -p:Configuration=Release -p:Platform=x64` (clang-cl, not in the
-solution): `build/qvr_checks/qvr_checks.exe`. `Windows/VisualStudio/ironwail.vcxproj` builds it before its compile
-(`qvr_checks.targets`, only when a source is newer than the exe); the kit's build.sh the same way.
+Build: `python Misc/quakevr/qvr_paths.py checks --build` (its own CMake project, `CMakeLists.txt` here: clang-cl,
+Ninja, Release): `build/qvr_checks/qvr_checks.exe`, only what changed rebuilt; the kit's build.sh and
+Misc/release/make_release.ps1 build it the same way.
 
 ```
 qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, default the current folder)
@@ -25,7 +24,7 @@ qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, defaul
   game_types                     game_fields.h/game_globals.h's Str/Ent/Fn members as the tables type them (Misc/quakevr/game_types.py --check, Python)
   game_bi                        Quake/game/game_bi.h as game_bi.py --gen writes it from game_bi.txt (--check, Python)
   game_gview                     Quake/game/gview/ (each game file's view of qglobals) as game_gview.py writes it (--check, Python)
-  game_unity                     the game unity groups average 4+ files at QvrGameUnity=8 (game_unity.py --check, Python)
+  game_unity                     the game unity groups average 4+ files at QVR_GAME_UNITY=8 (game_unity.py --check, Python)
   cvar_areas                     Quake/vr/cvars/ matches vr_cvars.inc (Misc/quakevr/includes/gen_cvar_areas.py --check, Python)
   tunable_areas                  Quake/vr/tunables/ matches vr_tunables.inc (Misc/quakevr/includes/gen_tunable_areas.py --check, Python)
   gl_api                         Quake/q_glapi.h matches the GL names used (Misc/quakevr/includes/gen_q_glapi.py --check, Python)
@@ -38,4 +37,4 @@ qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, defaul
 Not Windows: the tool uses Win32 for processes and file mapping.
 
 Adding a check: a function `int checkX(const Ctx&, const Args&, Out&)` in its own file (common.hpp declares it),
-a row in main.cpp's `checks` and `allEntries`, the file in qvr_checks.vcxproj.
+a row in main.cpp's `checks` and `allEntries`, the file in CMakeLists.txt.

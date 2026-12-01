@@ -14688,6 +14688,32 @@ front kick. Make this tunable."
 - Tests: vr_flat_kick_tilt_test 12/0, vr_flat_kick_test 14/0, vr_flat_kick_aim_test 4/0, vr_flat_kick_jump_test 8/0,
   vr_flat_kick_hit_test 17/0, vr_flat_kick_disarm_test 40/0, tunables_test 13/0. Scene `flatkick_tilt`.
 
+## MSBuild retired: release, Tracy, checks and tools on CMake + Ninja (branch agent/msbuildout, 2026-12-01)
+
+His ask: "Port the release script, Tracy and checks to CMake + Ninja. Let's try to remove dependency on MSBuild
+everywhere." The Visual Studio projects (Windows/VisualStudio *.vcxproj, .filters, .sln, the .props), Tools/qvr_checks'
+and fakexr's projects, gen_vcxproj_items.py and build_sync_check.py (vr.cmake's sync check) are gone; Visual Studio 2026
+opens the repository folder directly (the presets in its toolbar; ironwail.natvis moved to Windows/). Details and the
+tool-by-tool table: BUILD_SPEED.md, "MSBuild retired".
+- Misc/quakevr/qvr_paths.py: the one place that knows the build folders (build/win-<preset>), finds CMake, builds a
+  preset, builds qvr_checks (`checks --build`, Tools/qvr_checks/CMakeLists.txt).
+- New presets: release-dist (release-lto + QVR_RELEASE + QVR_NO_TESTS: make_release.ps1, package-quakevr.ps1) and
+  compdb (configure only, for compile_commands.json); every preset exports compile_commands.json.
+- CMakeLists.txt: Quake/ironwail.pak copied beside the exe (the package needs it; the projects did it); QVR_CCACHE
+  (ccache as CMake's compiler launcher, for the kit).
+- game_unity.py's items are relative to the repository root (the same 91 groups).
+- Checks: the package's file list is the MSBuild package's line for line (4549 paths); make_release.ps1 -Local (no
+  publish, no tag, no push, no signing) built release-dist, packaged and passed its checks; qvr_checks all green; the
+  kit build.sh replacement built this tree with ccache and the pool; a smoke run and an MP case from build/win-release.
+- The kit (build.sh, run.ps1/run.sh, bench.sh, ship scripts, run_baseline.py) is switched by the coordinator:
+  scratch/msbuildout_kit.md and scratch/msbuildout_build.sh in this worktree.
+- clangd (his VS Code errors): compile_commands.json at the repository root, from the preset compdb (one entry per real
+  source, Quake/game files included; no PCH), written by compile_db.py and by qvr.ps1 (`qvr compdb [config]`, and after
+  configure/build/rebuild). clangd --check-locations=false: vr_hands.cpp 21 -> 0 errors, combat.cpp 21 -> 0,
+  vr_hands.hpp 21 -> 0, sv_phys.c 0 -> 0 (BUILD_SPEED.md, "clangd and compile_commands.json").
+- DLSS for `qvr run`: CMakeLists.txt copies the DLSS SDK's nvngx_dlss/dlssd/dlssg.dll beside the exe in every Windows
+  preset (QVR_DLSS_SDK, default C:/OHWorkspace/tools/DLSS); packages still leave nvngx_* out. dlss_test.sh 4/0 on the
+  CMake exe. nvngx_dlssnr.dll / nvngx.dll_dlssnr.dll were a third-party DLSS mod's, not ours.
 ## cltidy6 (2026-12-01)
 
 Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 1-11, stereo x3 and split DLSS/FSR merged, new "Building" sub-heading in section 11, tags fixed, sub-headings ordered Flat-screen / Flat-screen or VR / VR. 273 -> 271 lines. checklist_fold_check 41/0; checklist_tests_check fails only on scenes of new lines not yet shipped (pre-existing).
@@ -14696,6 +14722,53 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
 - `Misc/quakevr/iw_diff.py` (0.4 s): per Ironwail file lines, hunks, marked hunks, hunk classes a/b/c/d; `--batches`, `--md N`, `--check [--strict]` (off by default). Plan, one marker convention (`// QVR: why`, `// QVR BEGIN: why` / `// QVR END`) and the 9 batches: `IRONWAIL_ISOLATION.md`.
 - Totals vs base `1eabd0df`: 151 of 179 files touched, +28277/-7107, 4235 hunks, 58% marked (70% of lines), 1757 unmarked (123 include-only); the includes rounds split quakedef.h into 25 new headers and rewrote 54 files' include lists. No source edits.
 
+## Zancle vendored from upstream master (branch agent/zanclemaster, 2026-12-01)
+
+- Upstream branch is now `master` (his word, 2026-12-01). Vendored `826841b2` (the merge of vittorioromeo/zancle#28, which
+  took our local edits upstream); was `2f8a1ca5` plus the zancle3 commits and local edits. `zancle_vendor.py --update`
+  changed 2 files (#28's review tweaks: `ParallelFor.hpp` uses `ZA_POPCOUNTLL`; `ThreadPool.cpp` keeps the idle hook in
+  `za::Atomic` and uses `I64`) and added none; every other vendored file already matched. No local changes remain.
+- `--list-unused`: 9 headers nothing includes went (`Base/FloatTypes`, `Geometry/Priv/Vec2Base`, `Math/ClampMacro`,
+  `Cosh`, `Frexp`, `Ldexp`, `Nextafter`, `Rint`, `Trunc`); 206 files remain. `zancle.vcxproj` regenerated.
+- `external/zancle/README.md` and ZANCLE_REPORT.md name `master`; archive/ is history and keeps the old branch names.
+- Checks: Windows Release and Android builds clean, 0 warnings; `vr_jobs_test` 15/0 and an e1m1 smoke.
+## iwmove1: menu.c and menu.h isolated and marked, batch B1 (branch agent/iwmove1, 2026-12-01)
+
+- B1 of `IRONWAIL_ISOLATION.md`: `menu.c` +2010/-1432, 46% marked -> +1136/-1493, 100%; `menu.h` +56/-6, 64% -> +68/-6, 100%;
+  `iw_diff.py --check --strict` has no line for either. No behaviour change: only moves, comments and restored declarations.
+- Moved out as they were (`git diff --color-moved` clean; every block found verbatim in the old menu.c), each included at
+  its old place: `Quake/vr/iw/menu_textedit.c` (text fields), `menu_confirm.c` (M_Confirm's dialog), `menu_options_capture.c`
+  and `menu_options_rows.c` (menumerge's Ironwail rows), `menu_keys.c` (the Controls' flat keys, rows by name, EachAction),
+  `menu_slist.c` (the B13 browser and its search), `menu_credits.c`, `menu_content.c` (M_ContentLeft...),
+  `menu_scrolllist.c` (M_ScrollList, M_ListPosition). Ironwail's M_FindKeysForCommand and M_UnbindCommand went back to
+  their place after M_Menu_Keys_f. The seat_state allowlist names the 5 moved statics' new files.
+- Class d reverted: 14 whitespace-only lines, a stray blank line in UI_Mouse_f, and the forward declarations of the cut
+  Net, Search and Mods pages (harmless prototypes, upstream's text again). Kept and marked: the `keydown` extern and
+  IPX macros (`// QVR: was ...`), the include list (one `QVR BEGIN/END: includes` pair), the enum's cut states.
+- Everything else marked: `// QVR: ...` on changed lines, `// QVR: was ...` where upstream lines went (in the options'
+  X-macro list as `/* QVR: was ... */ \`), `QVR BEGIN/END` round every 4+ line block that stays inline.
+- `iw_diff.py` now diffs with `--minimal`: git's default diff gives up on big edits (menu.c's 720 cut lines of the Mods
+  and server list menus) and paired untouched upstream code (UI_Mouse_f) with deleted code, reporting ~40 spurious
+  hunks; `--minimal` is as fast (3.3 s for Quake/) and every batch's numbers get more exact (fewer, true hunks).
+- Tests: the tests_for.py list for menu.c/menu.h (bindpanel, flatkeybind, menu_backloop, menu_wheel, menu_flat_panel,
+  update_notice, mp_browser) and a menu smoke run.
+## iwmove3: batch B3 (net/client) isolated and marked (branch agent/iwmove3, 2026-12-01)
+
+- Batch B3 of `iw_diff.py --batches` (23 files: net_*, host_cmd.c, cl_main/parse/demo/tent.c, client.h, protocol.h): 64% -> 100% of
+  hunks marked, `--check --strict` silent for them; +3770/-524 -> +2630/-534 vs upstream. No behaviour change.
+- Moved as they were (IRONWAIL_ISOLATION.md step 2) into `Quake/vr/iw/`: `net_dgrm_rooms.c` (random source, shared server socket
+  and queues, room service, NAT simulator; 850 lines), `net_dgrm_chunks.c` (received reliable chunks, acks), `net_dgrm_control.c`
+  (client keys, accepts, SipHash cookies, control-reply budget, challenges), `host_cmd_downloadfence.c` (download fences),
+  `host_cmd_heldcmds.c` (SV_HeldUntilSpawned), `host_cmd_signonstale.c` (SV_SignonReplyStale), `cl_main_seats.c` (seats 1-3 join
+  and leave). Two function-local statics became file-scope ones there (`dgrmRandomCount`, `download_ipv4mapped`: the statics
+  check covers Quake/vr); the seat_state allowlist follows the moved variables' paths.
+- Kept inline, bracketed `// QVR BEGIN: why` .. `// QVR END`: the rewritten reliable path in net_dgrm.c (SendMessage .. the chunk
+  window, Datagram_GetMessage, _Datagram_ControlRequest, the search and connect), the seat rework of net_loop.c, and every
+  4+ line block; include lists got one `QVR BEGIN: includes` pair (or a one-line marker when 3 lines or fewer).
+  `VR_Heap*` swaps carry `// QVR: was malloc/free (counted)`; removed upstream lines carry `// QVR: was ...`; whitespace-only
+  edits reverted.
+- Tests: build 0 warnings; mp suite --only mp_nat, mp_roomnonce, mp_version, mp_browser, mp_lookup, mp_coopbots (+ mp_netsafe)
+  all passed; seat_opts_test.sh 39/0; smoke e1m1 with save and load.
 ## iwmove2: batch B2 (console/input/view) isolated and marked (branch agent/iwmove2, 2026-12-01)
 
 - IRONWAIL_ISOLATION.md's five steps on B2 (console.c/h, keys.c/h, in_sdl.c, input.h, sbar.c/h, view.c/h, cl_input.c,
@@ -14737,3 +14810,5 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
   xr_runtime failed once ("vr_xr_unfocused_pause 0: the game runs on": a console line not seen) and passed on the rerun
   (106/0): a flake, not GL glue. Smoke e1m1 with vr_shader_reload (the moved reload and queue code): shaders compiled
   again, no errors.
+## vrstartonly (round25)
+- vrstart's four world menu panels showed in Dimension of the Past's start (and any map loaded after vrstart): vr_worldui.cpp readMap() skipped re-reading when cl.worldmodel's pointer matched, but the next map's model reuses the slot. Now keyed on the model pointer, entity text pointer and file name. Checked headless (-game dopa): vrstart 4, e5start 0, start 0, vrstart 4, vrtutorial 5 (its own tutorial panels).

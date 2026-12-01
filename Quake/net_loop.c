@@ -19,6 +19,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split)
 #include "sys.h"
 #include "common.h"
 #include "net.h"
@@ -29,8 +30,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <string.h>
 #include "net_defs.h"
 #include "net_loop.h"
+// QVR END
 
-// QVR: splitscreen (docs/vr-port/SPLITSCREEN.md, phase 6): a loopback pair a seat (clientseat_t's loopclient,
+// QVR BEGIN: splitscreen (docs/vr-port/SPLITSCREEN.md, phase 6): a loopback pair a seat (clientseat_t's loopclient,
 // loopserver, loopconnect), so up to four local players each have a connection of their own into the server, as
 // network players do. Loop_Connect makes the current seat's; the server's side takes them in seat order. Seat 0's
 // server side is "LOCAL" as before, seat n's "LOCAL <n+1>" (NET_QSocketIsLocal: any of them; NET_QSocketLocalSeat).
@@ -49,6 +51,7 @@ static int Loop_SeatOf (const qsocket_t *sock)
 	}
 	return -1;
 }
+// QVR END
 
 int Loop_Init (void)
 {
@@ -88,6 +91,7 @@ void Loop_SearchForHosts (qboolean xmit)
 }
 
 
+// QVR BEGIN: splitscreen: the current seat's loopback pair (was loop_client, loop_server, localconnectpending)
 qsocket_t *Loop_Connect (const char *host)
 {
 	clientseat_t *net = cl_seat; // QVR: the current seat's pair
@@ -139,8 +143,10 @@ qsocket_t *Loop_Connect (const char *host)
 
 	return net->loopclient;
 }
+// QVR END
 
 
+// QVR BEGIN: splitscreen: each seat's connect waiting, in seat order; a socket's seat
 qsocket_t *Loop_CheckNewConnections (void)
 {
 	int s;
@@ -171,6 +177,7 @@ int Loop_SocketSeat (const qsocket_t *sock)
 
 	return net && net->loopserver == sock ? s : -1;
 }
+// QVR END
 
 
 static int IntAlign(int value)
@@ -286,6 +293,7 @@ qboolean Loop_CanSendUnreliableMessage (qsocket_t *sock)
 }
 
 
+// QVR BEGIN: splitscreen: the seat's pair (was loop_client, loop_server)
 void Loop_Close (qsocket_t *sock)
 {
 	const int s = Loop_SeatOf (sock);
@@ -303,4 +311,5 @@ void Loop_Close (qsocket_t *sock)
 	else
 		net->loopserver = NULL;
 }
+// QVR END
 

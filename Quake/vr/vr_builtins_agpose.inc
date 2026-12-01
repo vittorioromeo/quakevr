@@ -7,7 +7,7 @@
 // (vr_agrunt_debug 2), the Pose Studio's holds and Live mode, the Grip Editor's freeze, test 90's hold, a pole weapon
 // (the spear's two-handed hold and thrust: VR_AGP_Pole), a bayonet's thrust (VR_AGP_THRUST).
 
-// QuakeC's float arithmetic (pr_exec.c's ops, pr_cmds.c's builtins): float steps, -ffp-contract=off (quakevr.props).
+// QuakeC's float arithmetic (pr_exec.c's ops, pr_cmds.c's builtins): float steps, -ffp-contract=off (vr.cmake).
 struct AgV
 {
     float x, y, z;

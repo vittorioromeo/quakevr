@@ -185,8 +185,8 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
 ## 7. Checks the build runs (the kit's build.sh)
 
 The source checks are one C++ tool, `Tools/qvr_checks` (`build/qvr_checks/qvr_checks.exe <check>`; its README):
-`qvr_checks all` runs every one at once, and the kit's build.sh runs that alongside MSBuild. The Visual Studio build
-builds the tool before its compile.
+`qvr_checks all` runs every one at once, and the kit's build.sh runs that alongside the compile (CMake + Ninja); the
+tool is its own small CMake project (`python Misc/quakevr/qvr_paths.py checks --build`).
 
 | check | fails on |
 |---|---|
@@ -194,7 +194,7 @@ builds the tool before its compile.
 | `qvr_checks statics` | a mutable function-local static in Quake/vr |
 | `qvr_checks test_numbers` | a test number claimed or dispatched twice, or not registered |
 | `qvr_checks canonical` | a NEW copy of a canonical helper (families: `geom-vec`, `geom-math`, `rnd-wrapper`, `strings-copy`, `haptic-direct`, `qcvm-push`, `player-edict`, `cvar-by-name`, `field-by-name`, `qc-find-player`, `qc-math-copy`, `qc-test-check`, `gl-program-no-twin`, ...): a file holding more sites than `Misc/quakevr/canonical_allowlist.txt` allows. `--list <family>` shows the sites; after migrating some, `--tighten` lowers the allowlist; a meant new site is a hand-written allowlist line with its reason |
-| MSBuild | errors; warnings are listed (keep 0) |
+| the compile (CMake + Ninja) | errors; warnings are listed (keep 0) |
 
 ## 8. Tests and benches
 

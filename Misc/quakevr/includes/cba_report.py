@@ -68,7 +68,7 @@ def main():
             break
     out = ["# Build report %s" % s["run"], ""]
     if s["args"]:
-        out += ["Configuration and MSBuild arguments: `%s`" % s["args"], ""]
+        out += ["Preset and CMake options: `%s`" % s["args"], ""]
     out += ["## Headline", "", "| | this run | previous (%s) | delta |" % (prev["run"] if prev else "none"),
             "|---|---|---|---|"]
     for key, label in (("wall", "wall time (s)"), ("cpu", "compile CPU-s"), ("frontend", "frontend (parsing) s"),

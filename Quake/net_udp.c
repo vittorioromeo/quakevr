@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_stdinc.h"
 #include "arch_def.h"
 #include "net_sys.h"
+// QVR BEGIN: includes (the includes rounds: quakedef.h split)
 #include "sys.h"
 #include "common.h"
 #include "cvar.h"
@@ -30,6 +31,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "console.h"
 #include "keys.h"
 #include "filelist.h"
+// QVR END
 #include "net_defs.h"
 
 static sys_socket_t net_acceptsocket = INVALID_SOCKET;	// socket for fielding new connections
@@ -149,11 +151,12 @@ void UDP_Listen (qboolean state)
 			return;
 		if ((net_acceptsocket = UDP_OpenSocket (net_hostport)) == INVALID_SOCKET)
 			Sys_Error ("UDP_Listen: Unable to open accept socket");
-		// QVR: (B23) every client's datagrams come to this socket now (net_dgrm.c): room for a few frames of 16 clients'
+		// QVR BEGIN: (B23) every client's datagrams come to this socket now (net_dgrm.c): room for a few frames of 16 clients'
 		{
 			int	size = 1 << 20;
 			setsockopt (net_acceptsocket, SOL_SOCKET, SO_RCVBUF, (const char *) &size, sizeof (size));
 		}
+		// QVR END
 		return;
 	}
 
@@ -281,6 +284,7 @@ sys_socket_t UDP_CheckNewConnections (void)
 
 int UDP_Read (sys_socket_t socketid, byte *buf, int len, struct qsockaddr *addr)
 {
+	// QVR BEGIN: (MP review finding 5) an empty datagram skipped, not returned; was addrlen = sizeof(struct qsockaddr) here
 	socklen_t addrlen;
 	int ret;
 	int empty = 0;
@@ -293,6 +297,7 @@ int UDP_Read (sys_socket_t socketid, byte *buf, int len, struct qsockaddr *addr)
 		ret = recvfrom (socketid, buf, len, 0, (struct sockaddr *)addr, &addrlen);
 	}
 	while (ret == 0 && ++empty < NET_EMPTY_READS);
+	// QVR END
 	if (ret == SOCKET_ERROR)
 	{
 		int err = SOCKETERRNO;
@@ -436,6 +441,7 @@ int UDP_GetAddrFromName (const char *name, struct qsockaddr *addr)
 	struct hostent *hostentry;
 
 	if (name[0] >= '0' && name[0] <= '9')
+	// QVR BEGIN: (B24, tests) -loopbackonly
 	{
 		if (PartialIPAddress (name, addr) == -1)
 			return -1;
@@ -444,6 +450,7 @@ int UDP_GetAddrFromName (const char *name, struct qsockaddr *addr)
 
 	if (NET_LoopbackRefusesName (name, NULL)) // QVR: (B24, tests) never looked up
 		return -1;
+	// QVR END
 
 	hostentry = gethostbyname (name);
 	if (!hostentry)

@@ -10,8 +10,8 @@
 #pragma once
 
 // QVR_TESTS: the tests (the *_test.cpp files, the test impulses, the Debug menu rows' game side) are built in; a
-// release build defines QVR_NO_TESTS and leaves them out (the vcxproj's /p:QvrQcNoTests=1 or a release version, CMake's
-// -DQVR_NO_TESTS=ON), as QuakeC's -DQVR_NO_TESTS did. Game code that calls into a test wraps the call in #ifdef QVR_TESTS.
+// release build defines QVR_NO_TESTS and leaves them out (CMake's -DQVR_NO_TESTS=ON: the preset
+// release-dist), as QuakeC's -DQVR_NO_TESTS did. Game code that calls into a test wraps the call in #ifdef QVR_TESTS.
 #ifndef QVR_NO_TESTS
 #define QVR_TESTS
 #endif

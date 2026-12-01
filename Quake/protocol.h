@@ -23,7 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_PROTOCOL_H
 #define _QUAKE_PROTOCOL_H
 
-#include "q_defs.h"
+#include "q_defs.h" // QVR: (includes rounds) the header self-contained
 #include "mathlib.h" // Q_rint, CLAMP (ENTALPHA_ENCODE)
 
 // protocol.h -- communications protocols
@@ -124,7 +124,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define	SND_LARGESOUND	(1<<4)	// a short soundindex (instead of a byte)
 //johnfitz
 
-// QVR: the hands' sound channels (QC CHAN_HAND, CHAN_HAND2: VRGetHandChannel): any free channel of the player's, as
+// QVR BEGIN: the hands' sound channels (QC CHAN_HAND, CHAN_HAND2: VRGetHandChannel): any free channel of the player's, as
 // channel 0 (never cutting a sound off), played from the main or the off hand (vr/vr_audio.cpp handOf). Sent with
 // SND_LARGEENTITY (its channel a byte); NetQuake's protocol has 3 bits for it, so there they go as channel 0.
 #define	SND_CHAN_HAND		8
@@ -140,6 +140,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // QC vr_melee.qc VR_Swish): its volume a short, not a byte (with SND_VOLUME). Clamped to 255 in NetQuake's protocol.
 #define	SND_LOUD		(1<<6)
 #define	SND_VOLUME_MAX		1020
+// QVR END
 
 //johnfitz -- PROTOCOL_FITZQUAKE -- flags for entity baseline messages
 #define B_LARGEMODEL	(1<<0)	// modelindex is short instead of byte
@@ -272,8 +273,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // PGM 01/21/97
 #define TE_BEAM				13
-
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: C++ callers
 extern "C" {
 #endif
 // PGM 01/21/97
@@ -301,7 +301,7 @@ typedef struct
 	float	upmove;
 } usercmd_t;
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: C++ callers
 }
 #endif
 #endif	/* _QUAKE_PROTOCOL_H */

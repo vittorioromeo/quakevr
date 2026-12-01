@@ -4,7 +4,7 @@
 #
 #   Windows\write-package-manifest.ps1 -Dir <package folder> [-Version <text>]
 #
-# -Version defaults to a dev build's own form (quakevr.props): the repository's VERSION with "-dev", then the last
+# -Version defaults to a dev build's own form (qvr_buildinfo.cmake): the repository's VERSION with "-dev", then the last
 # commit's date and short hash, "-dirty" when tracked files differ from it ("1.0.0-dev (2026-10-07 afd53921)").
 
 param(

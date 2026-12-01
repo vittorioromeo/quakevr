@@ -2,11 +2,11 @@
 
 // vr_pch.hpp -- the VR module's precompiled header: the libraries and the engine headers nearly every Quake/vr file
 // includes, parsed once per build instead of in each of them (most of a file's parsing was these: glm and the
-// standard headers under it, the Windows SDK's intrin.h under <cwchar>, quakedef.h). Windows: quakevr.props (created by
+// standard headers under it, the Windows SDK's intrin.h under <cwchar>, quakedef.h). Windows and Linux: vr.cmake (was quakevr.props, created by
 // vr_pch.cpp, forced into every Quake/vr .cpp); Linux: vr.cmake (target_precompile_headers).
 //
 // Forced in, it would hide a missing include: every file still includes what it uses, and the build without it checks
-// that (Misc/quakevr/check_nopch.sh: MSBuild -p:QvrNoPch=1, CMake -DQVR_PCH=OFF).
+// that (Misc/quakevr/check_nopch.sh: CMake -DQVR_PCH=OFF).
 //
 // Only headers that rarely change belong here: a change to any of them rebuilds every VR file (the module's own
 // headers, vr_cvars.hpp and its list among them, stay out). In the order vr_engine.hpp needs: the C++ libraries before
