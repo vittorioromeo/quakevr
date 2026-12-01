@@ -252,7 +252,7 @@ void Laser_Touch ()
 }
 
 // orig_mon_enforcer.qc:89
-int LaunchLaser (glm::vec3 org, glm::vec3 vec)
+Ent LaunchLaser (glm::vec3 org, glm::vec3 vec)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::LaunchLaser);
@@ -311,7 +311,7 @@ int LaunchLaser (glm::vec3 org, glm::vec3 vec)
 	// VR_ShotPush_Launch(newmis, QVR_SHOTPUSH_NAIL); // VR: pushes the prop it hits or flies through
 	qc::VR_ShotPush_Launch(Ent (newmis), G->VR_ATT_DAGGER_);
 	// return newmis;
-	return newmis;
+	return Ent (newmis);
 }
 
 // orig_mon_enforcer.qc:132
@@ -1292,7 +1292,7 @@ void EnforcerDrop ()
 	const Ent self = game::self ();
 	int entPlayer, t0;
 	// entPlayer = FindEntPlayerForDrop();
-	entPlayer = qc::FindEntPlayerForDrop();
+	entPlayer = qc::FindEntPlayerForDrop().ofs ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(VR_AG_SoldierDrop())
@@ -1760,7 +1760,7 @@ void Laser_Touch ()
 void LaunchLaser ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::LaunchLaser (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::LaunchLaser (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void enforcer_fire ()
 {

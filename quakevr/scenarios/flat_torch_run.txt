@@ -1,0 +1,9 @@
+# flat_torch_run: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode): your torch lit on your head and a wall torch to take, run about with both (flatfix 2026-12-01: the beam's bob, vr_flat_flashlight_bob; the held flame on the drawn torch, vr_walltorch_flame_follow).
+title Flat-screen: your head torch lit and a wall torch to take, room to run
+hint Play with -flatscreenmode. Run up and down the hall: the beam of your head torch barely bobs against the view (Tunables > Flatscreen: Torch Beam Bob, 0.02; 1 is the old bob). Take the wall torch ahead (walk up to it, E or the hand's button) and run and strafe with it: its flame stays on the torch's head through the walk's bob and the turn's lag (Tunables: Flame Follows Drawn Torch; Off shows the old lag). Debug > Reports: Flashlight Bob Trace and Wall Torch Flame Trace print them.
+map vrtesthall
+god
+notarget
+spawn "Wall Torch" 96 0 40
+cmd vr_flashlight 1
+cmd vr_flashlight_toggle

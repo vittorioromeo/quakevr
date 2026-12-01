@@ -52,6 +52,7 @@ constexpr int VR_STT2_Frame = 2173;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -117,23 +118,23 @@ void VR_STT2_End ()
 }
 
 // vr_stealth_test2.qc:68
-int VR_STT2_Spawn (glm::vec3 at, float yaw, float xKind)
+Ent VR_STT2_Spawn (glm::vec3 at, float yaw, float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT2_Spawn);
 	int e;
 	// entity e = VR_Test_Spawn(world, xKind, at, -1);
-	e = qc::VR_Test_Spawn(G->world, xKind, at, -1.0f);
+	e = qc::VR_Test_Spawn(G->world, xKind, at, -1.0f).ofs ();
 	// if(!e)
 	if (!e)
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// e.angles_y = yaw;
 	QSETF(e, fld::angles_y, 168001, yaw);
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_stealth_test2.qc:80
@@ -141,7 +142,6 @@ void VR_STT2_Calm (Ent m, float yaw)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT2_Calm);
-	int os;
 	// if(m == world)
 	if (m == G->world)
 	{
@@ -182,15 +182,13 @@ void VR_STT2_Calm (Ent m, float yaw)
 	// m.pain_finished = 0;
 	m.set (&qfields::pain_finished, 0.0f);
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = m;
-	G->self = m;
+	const SelfScope selfScope (m);
 	// self.pausetime = 99999999;
 	game::self ().set (&qfields::pausetime, 100000000.0f);
 	// self.th_stand();
 	QCALLD(E(G->self)->th_stand);
 	// self = os;
-	G->self = Ent (os);
 	// };
 }
 
@@ -815,9 +813,9 @@ void VR_STT2_Frame ()
 			// float yaw = vectoyaw(-stt2_dir);
 			yaw = bi::vectoyaw (glm::vec3(0.0f, 0.0f, 0.0f) - G->stt2_dir);
 			// stt2_m1 = VR_STT2_Spawn(p.origin + stt2_dir * 0.8 * stt2_r + '0 0 8', yaw, 0);
-			G->stt2_m1 = Ent (qc::VR_STT2_Spawn((E(p)->origin + ((G->stt2_dir * 0.800000012f) * G->stt2_r)) + glm::vec3(0.0f, 0.0f, 8.0f), yaw, 0.0f));
+			G->stt2_m1 = qc::VR_STT2_Spawn((E(p)->origin + ((G->stt2_dir * 0.800000012f) * G->stt2_r)) + glm::vec3(0.0f, 0.0f, 8.0f), yaw, 0.0f);
 			// stt2_m2 = VR_STT2_Spawn(p.origin + stt2_dir * 1.2 * stt2_r + '0 0 8', yaw, 0);
-			G->stt2_m2 = Ent (qc::VR_STT2_Spawn((E(p)->origin + ((G->stt2_dir * 1.20000005f) * G->stt2_r)) + glm::vec3(0.0f, 0.0f, 8.0f), yaw, 0.0f));
+			G->stt2_m2 = qc::VR_STT2_Spawn((E(p)->origin + ((G->stt2_dir * 1.20000005f) * G->stt2_r)) + glm::vec3(0.0f, 0.0f, 8.0f), yaw, 0.0f);
 			// stt2_m3 = world;
 			G->stt2_m3 = G->world;
 			// if(VR_STT2_Walled(p.origin, 0.8 * stt2_r))
@@ -825,7 +823,7 @@ void VR_STT2_Frame ()
 			if (QI(t0))
 			{
 				// stt2_m3 = VR_STT2_Spawn(stt2_at + '0 0 8', yaw, 0);
-				G->stt2_m3 = Ent (qc::VR_STT2_Spawn(G->stt2_at + glm::vec3(0.0f, 0.0f, 8.0f), yaw, 0.0f));
+				G->stt2_m3 = qc::VR_STT2_Spawn(G->stt2_at + glm::vec3(0.0f, 0.0f, 8.0f), yaw, 0.0f);
 			}
 			// stt2_w = p.stl_shot_time;
 			G->stt2_w = E(p)->stl_shot_time;
@@ -967,9 +965,9 @@ void VR_STT2_Frame ()
 			// float yaw1 = vectoyaw(-stt2_dir);
 			yaw1 = bi::vectoyaw (glm::vec3(0.0f, 0.0f, 0.0f) - G->stt2_dir);
 			// stt2_m1 = VR_STT2_Spawn(stt2_at + stt2_dir * 0.8 * stt2_r + '0 0 8', yaw1, 0);
-			G->stt2_m1 = Ent (qc::VR_STT2_Spawn((G->stt2_at + ((G->stt2_dir * 0.800000012f) * G->stt2_r)) + glm::vec3(0.0f, 0.0f, 8.0f), yaw1, 0.0f));
+			G->stt2_m1 = qc::VR_STT2_Spawn((G->stt2_at + ((G->stt2_dir * 0.800000012f) * G->stt2_r)) + glm::vec3(0.0f, 0.0f, 8.0f), yaw1, 0.0f);
 			// stt2_m2 = VR_STT2_Spawn(stt2_at + stt2_dir * 1.2 * stt2_r + '0 0 8', yaw1, 0);
-			G->stt2_m2 = Ent (qc::VR_STT2_Spawn((G->stt2_at + ((G->stt2_dir * 1.20000005f) * G->stt2_r)) + glm::vec3(0.0f, 0.0f, 8.0f), yaw1, 0.0f));
+			G->stt2_m2 = qc::VR_STT2_Spawn((G->stt2_at + ((G->stt2_dir * 1.20000005f) * G->stt2_r)) + glm::vec3(0.0f, 0.0f, 8.0f), yaw1, 0.0f);
 			// stt2_m3 = world;
 			G->stt2_m3 = G->world;
 			// vector blastAt = stt2_at;
@@ -979,7 +977,7 @@ void VR_STT2_Frame ()
 			if (QI(t0))
 			{
 				// stt2_m3 = VR_STT2_Spawn(stt2_at + '0 0 8', yaw1, 0);
-				G->stt2_m3 = Ent (qc::VR_STT2_Spawn(G->stt2_at + glm::vec3(0.0f, 0.0f, 8.0f), yaw1, 0.0f));
+				G->stt2_m3 = qc::VR_STT2_Spawn(G->stt2_at + glm::vec3(0.0f, 0.0f, 8.0f), yaw1, 0.0f);
 			}
 			// stt2_at = blastAt;
 			G->stt2_at = blastAt;
@@ -1136,7 +1134,7 @@ void VR_STT2_Frame ()
 			v0 = E(p)->origin;
 			G->stt2_mhome = (v0 + (G->stt2_dir * qbi::min_(220.0f, room2 - 40.0f))) + glm::vec3(0.0f, 0.0f, 8.0f);
 			// stt2_m1 = VR_STT2_Spawn(stt2_mhome, vectoyaw(-stt2_dir), 0);
-			G->stt2_m1 = Ent (qc::VR_STT2_Spawn(G->stt2_mhome, bi::vectoyaw (glm::vec3(0.0f, 0.0f, 0.0f) - G->stt2_dir), 0.0f));
+			G->stt2_m1 = qc::VR_STT2_Spawn(G->stt2_mhome, bi::vectoyaw (glm::vec3(0.0f, 0.0f, 0.0f) - G->stt2_dir), 0.0f);
 			// stt2_at = stt2_dir;
 			G->stt2_at = G->stt2_dir;
 			// stuffcmd(p2, "echo MARK lamp toggled by the server;vr_flashlight_toggle\n");
@@ -1463,7 +1461,7 @@ void VR_STT2_Frame ()
 						}
 						else
 						{
-							g_ = qc::VR_STT2_Spawn(at2, a2 + 180.0f, 0.0f);
+							g_ = qc::VR_STT2_Spawn(at2, a2 + 180.0f, 0.0f).ofs ();
 							// if(g)
 							if (g_)
 							{
@@ -1616,7 +1614,7 @@ void VR_STT2_Frame ()
 			// makevectors('0 1 0' * p.v_viewangle_y);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 			// stt2_m1 = VR_STT2_Spawn(p.origin + v_forward * 150 + '0 0 8', p.v_viewangle_y + 180, 0);
-			G->stt2_m1 = Ent (qc::VR_STT2_Spawn((E(p)->origin + (G->v_forward * 150.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), E(p)->v_viewangle.y + 180.0f, 0.0f));
+			G->stt2_m1 = qc::VR_STT2_Spawn((E(p)->origin + (G->v_forward * 150.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), E(p)->v_viewangle.y + 180.0f, 0.0f);
 			// cvar_set("vr_stealth_light_force", "0");
 			bi::cvar_set (QSTRS(53221, "vr_stealth_light_force"), QSTRS(53525, "0"));
 			// VR_STT2_Stage(1);
@@ -1779,7 +1777,7 @@ void VR_STT2_Frame ()
 			// p.velocity = '0 0 0';
 			Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// stt2_m1 = VR_STT2_Spawn(stt2_phome + v_forward * 200 + '0 0 16', p.v_viewangle_y + 180, kind);
-			G->stt2_m1 = Ent (qc::VR_STT2_Spawn((G->stt2_phome + (G->v_forward * 200.0f)) + glm::vec3(0.0f, 0.0f, 16.0f), E(p)->v_viewangle.y + 180.0f, kind));
+			G->stt2_m1 = qc::VR_STT2_Spawn((G->stt2_phome + (G->v_forward * 200.0f)) + glm::vec3(0.0f, 0.0f, 16.0f), E(p)->v_viewangle.y + 180.0f, kind);
 			// if(stt2_m1 == world)
 			if (G->stt2_m1 == G->world)
 			{
@@ -1968,13 +1966,13 @@ void VR_STT2_Frame ()
 			// makevectors('0 1 0' * p.v_viewangle_y);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 			// stt2_m1 = VR_STT2_Spawn(p.origin + v_forward * 220 + '0 0 8', p.v_viewangle_y + 180, 0);
-			G->stt2_m1 = Ent (qc::VR_STT2_Spawn((E(p)->origin + (G->v_forward * 220.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), E(p)->v_viewangle.y + 180.0f, 0.0f));
+			G->stt2_m1 = qc::VR_STT2_Spawn((E(p)->origin + (G->v_forward * 220.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), E(p)->v_viewangle.y + 180.0f, 0.0f);
 			// stt2_m2 = VR_STT2_Spawn(p.origin + v_forward * 220 + v_right * 96 + '0 0 8', p.v_viewangle_y + 180, 0);
 			v0 = E(p)->origin + (G->v_forward * 220.0f);
-			G->stt2_m2 = Ent (qc::VR_STT2_Spawn((v0 + (G->v_right * 96.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), E(p)->v_viewangle.y + 180.0f, 0.0f));
+			G->stt2_m2 = qc::VR_STT2_Spawn((v0 + (G->v_right * 96.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), E(p)->v_viewangle.y + 180.0f, 0.0f);
 			// stt2_m3 = VR_STT2_Spawn(p.origin + v_forward * 220 - v_right * 96 + '0 0 8', p.v_viewangle_y + 180, 0);
 			v0 = E(p)->origin + (G->v_forward * 220.0f);
-			G->stt2_m3 = Ent (qc::VR_STT2_Spawn((v0 - (G->v_right * 96.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), E(p)->v_viewangle.y + 180.0f, 0.0f));
+			G->stt2_m3 = qc::VR_STT2_Spawn((v0 - (G->v_right * 96.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), E(p)->v_viewangle.y + 180.0f, 0.0f);
 			// cvar_set("vr_stealth_light_force", "0");
 			bi::cvar_set (QSTRS(53221, "vr_stealth_light_force"), QSTRS(53525, "0"));
 			// VR_STT2_Stage(1);
@@ -2202,7 +2200,7 @@ void VR_STT2_Frame ()
 						// stt2_dir = floor + '0 0 30';
 						G->stt2_dir = floor + glm::vec3(0.0f, 0.0f, 30.0f);
 						// stt2_m1 = VR_STT2_Spawn(back, a3 + 180, 0);
-						G->stt2_m1 = Ent (qc::VR_STT2_Spawn(back, a3 + 180.0f, 0.0f));
+						G->stt2_m1 = qc::VR_STT2_Spawn(back, a3 + 180.0f, 0.0f);
 						// stt2_at = pool - v_forward * 96;
 						G->stt2_at = pool - (G->v_forward * 96.0f);
 						// stt2_at_z = floor_z + 24;
@@ -2324,7 +2322,7 @@ void VR_STT2_End ()
 void VR_STT2_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_STT2_Spawn (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_STT2_Spawn (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 void VR_STT2_Calm ()
 {

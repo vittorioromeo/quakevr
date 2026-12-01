@@ -3380,7 +3380,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			G->ad_newmis.set (&qfields::ad_attack_steering, G->VR_SLAP_RADIAL_);
 		}
 		// ad_newmis.enemy = ad_SUB_entEnemyTarget();
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 		G->ad_newmis.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// ad_newmis.ad_attack_origin = ad_newmis.enemy.origin;
 		v0 = E(E(G->ad_newmis)->enemy)->origin;
@@ -3823,7 +3823,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// ad_newmis.ad_classgroup = ad_CG_MINIONEGG;  // Proper group type
 		G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_MINIONEGG);
 		// ad_newmis.enemy = ad_SUB_entEnemyTarget(); // Make sure got right enemy
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 		G->ad_newmis.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// ad_newmis.ad_bbmins = ad_VEC_HULLE_MIN;   // Small egg size
 		G->ad_newmis.set (&qfields::ad_bbmins, G->ad_VEC_HULLE_MIN);

@@ -44,6 +44,7 @@ constexpr int VR_Rag1108_TestFrame = 20864;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -107,7 +108,7 @@ float VR_R18_Left (Ent g_)
 }
 
 // vr_rag1108_test.qc:45
-int VR_R18_Tank (Ent g_)
+Ent VR_R18_Tank (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_Tank);
@@ -121,13 +122,13 @@ int VR_R18_Tank (Ent g_)
 		// if(t.owner == g) { return t; }
 		if (E(t)->owner == g_)
 		{
-			return t;
+			return Ent (t);
 		}
 		// }
 		t = bi::find (Ent (t), fld::classname, QSTRS(55117, "vr_fueltank_worn")).ofs ();
 	}
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_rag1108_test.qc:54
@@ -138,11 +139,11 @@ void VR_R18_RemoveBegin (Ent p)
 	// VR_Test_Begin("rag1108rm");
 	qc::VR_Test_Begin(QSTRS(72587, "rag1108rm"));
 	// vr_r18_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADPYRO, -50, 140, TRUE);
-	G->vr_r18_a = Ent (qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 26.0f, -50.0f, 140.0f, G->TRUE_));
+	G->vr_r18_a = qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 26.0f, -50.0f, 140.0f, G->TRUE_);
 	// vr_r18_b = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_SHOTGUN, 50, 140, TRUE);
-	G->vr_r18_b = Ent (qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 4.0f, 50.0f, 140.0f, G->TRUE_));
+	G->vr_r18_b = qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 4.0f, 50.0f, 140.0f, G->TRUE_);
 	// vr_r18_c = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADPYRO, 0, 220, TRUE);
-	G->vr_r18_c = Ent (qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 26.0f, 0.0f, 220.0f, G->TRUE_));
+	G->vr_r18_c = qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 26.0f, 0.0f, 220.0f, G->TRUE_);
 	// vr_r18_state = 10;
 	G->vr_r18_state = 10.0f;
 	// vr_r18_frames = 0;
@@ -347,15 +348,15 @@ void VR_R18_TankBegin (Ent p)
 	// VR_Test_Begin("rag1108tank");
 	qc::VR_Test_Begin(QSTRS(72597, "rag1108tank"));
 	// vr_r18_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADPYRO, -100, 150, TRUE);
-	G->vr_r18_a = Ent (qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 26.0f, -100.0f, 150.0f, G->TRUE_));
+	G->vr_r18_a = qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 26.0f, -100.0f, 150.0f, G->TRUE_);
 	// vr_r18_b = VR_WPT_SpawnKind(p, VR_AM_KNIGHT, WID_ADPYRO, -50, 150, TRUE);
-	G->vr_r18_b = Ent (qc::VR_WPT_SpawnKind(p, G->VR_ATT_DAGGER_, 26.0f, -50.0f, 150.0f, G->TRUE_));
+	G->vr_r18_b = qc::VR_WPT_SpawnKind(p, G->VR_ATT_DAGGER_, 26.0f, -50.0f, 150.0f, G->TRUE_);
 	// vr_r18_c = VR_WPT_SpawnKind(p, VR_AM_DKNIGHT, WID_ADPYRO, 0, 150, TRUE);
-	G->vr_r18_c = Ent (qc::VR_WPT_SpawnKind(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 26.0f, 0.0f, 150.0f, G->TRUE_));
+	G->vr_r18_c = qc::VR_WPT_SpawnKind(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 26.0f, 0.0f, 150.0f, G->TRUE_);
 	// vr_r18_d = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_ADPYRO, 50, 150, TRUE);
-	G->vr_r18_d = Ent (qc::VR_WPT_SpawnKind(p, G->TRUE_, 26.0f, 50.0f, 150.0f, G->TRUE_));
+	G->vr_r18_d = qc::VR_WPT_SpawnKind(p, G->TRUE_, 26.0f, 50.0f, 150.0f, G->TRUE_);
 	// vr_r18_e = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADFUMIGATOR, 100, 150, TRUE);
-	G->vr_r18_e = Ent (qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 27.0f, 100.0f, 150.0f, G->TRUE_));
+	G->vr_r18_e = qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 27.0f, 100.0f, 150.0f, G->TRUE_);
 	// vr_r18_state = 20;
 	G->vr_r18_state = 20.0f;
 	// vr_r18_frames = 0;
@@ -372,7 +373,7 @@ void VR_R18_TankCheck (Ent g_, Str what)
 	int t1 = I(87690); // (read before written on a path: the VM's slot)
 	int t;
 	// entity t = VR_R18_Tank(g);
-	t = qc::VR_R18_Tank(g_);
+	t = qc::VR_R18_Tank(g_).ofs ();
 	// if(!t)
 	if (!t)
 	{
@@ -420,26 +421,26 @@ void VR_R18_TankFrame (Ent)
 	if (G->vr_r18_state == 20.0f)
 	{
 		// float all = (VR_R18_Tank(vr_r18_a) && VR_R18_Tank(vr_r18_b) && VR_R18_Tank(vr_r18_c) && VR_R18_Tank(vr_r18_d) &&
-		t0 = QF(qc::VR_R18_Tank(G->vr_r18_a));
+		t0 = qc::VR_R18_Tank(G->vr_r18_a).bits ();
 		if (QI(t0))
 		{
-			I(OFS_RETURN) = qc::VR_R18_Tank(G->vr_r18_b);
+			I(OFS_RETURN) = qc::VR_R18_Tank(G->vr_r18_b).ofs ();
 		}
 		t0 = t0 && F(OFS_RETURN);
 		if (QI(t0))
 		{
-			I(OFS_RETURN) = qc::VR_R18_Tank(G->vr_r18_c);
+			I(OFS_RETURN) = qc::VR_R18_Tank(G->vr_r18_c).ofs ();
 		}
 		t0 = t0 && F(OFS_RETURN);
 		if (QI(t0))
 		{
-			I(OFS_RETURN) = qc::VR_R18_Tank(G->vr_r18_d);
+			I(OFS_RETURN) = qc::VR_R18_Tank(G->vr_r18_d).ofs ();
 		}
 		t0 = t0 && F(OFS_RETURN);
 		if (QI(t0))
 		{
 			// VR_R18_Tank(vr_r18_e));
-			I(OFS_RETURN) = qc::VR_R18_Tank(G->vr_r18_e);
+			I(OFS_RETURN) = qc::VR_R18_Tank(G->vr_r18_e).ofs ();
 		}
 		all = t0 && F(OFS_RETURN);
 		// if(!all && vr_r18_frames <= 144)
@@ -485,7 +486,7 @@ void VR_R18_TankFrame (Ent)
 }
 
 // vr_rag1108_test.qc:215
-int VR_R18_Corpse (Ent p, float side)
+Ent VR_R18_Corpse (Ent p, float side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_Corpse);
@@ -528,11 +529,11 @@ void VR_R18_GibBegin (Ent p)
 	// cvar_set("vr_corpse_gib_hit_min", "35");
 	bi::cvar_set (QSTRS(51749, "vr_corpse_gib_hit_min"), QSTRS(72607, "35"));
 	// vr_r18_a = VR_R18_Corpse(p, -60);
-	G->vr_r18_a = Ent (qc::VR_R18_Corpse(p, -60.0f));
+	G->vr_r18_a = qc::VR_R18_Corpse(p, -60.0f);
 	// vr_r18_b = VR_R18_Corpse(p, 0);
-	G->vr_r18_b = Ent (qc::VR_R18_Corpse(p, 0.0f));
+	G->vr_r18_b = qc::VR_R18_Corpse(p, 0.0f);
 	// vr_r18_c = VR_R18_Corpse(p, 60);
-	G->vr_r18_c = Ent (qc::VR_R18_Corpse(p, 60.0f));
+	G->vr_r18_c = qc::VR_R18_Corpse(p, 60.0f);
 	// vr_r18_state = 30;
 	G->vr_r18_state = 30.0f;
 	// vr_r18_frames = 0;
@@ -697,17 +698,14 @@ void VR_R18_Shove (Ent p, Ent g_, float hand, float push)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_Shove);
-	int oldSelf;
 	// makevectors([0, p.angles_y, 0]);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// VR_Bash_Hit(g, g.origin + '0 0 16', v_forward, QVR_HITKIND_SHOVE, hand, 0, push);
 	qc::VR_Bash_Hit(g_, E(g_)->origin + glm::vec3(0.0f, 0.0f, 16.0f), G->v_forward, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, hand, 0.0f, push);
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -723,7 +721,7 @@ void VR_R18_ShoveBegin (Ent p)
 	// cvar_set("vr_ragdoll_active_getup", "1");
 	bi::cvar_set (QSTRS(52846, "vr_ragdoll_active_getup"), QSTRS(54853, "1"));
 	// vr_r18_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_SHOTGUN, 0, 110, FALSE);
-	G->vr_r18_a = Ent (qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 4.0f, 0.0f, 110.0f, G->cVR_OffHand));
+	G->vr_r18_a = qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 4.0f, 0.0f, 110.0f, G->cVR_OffHand);
 	// vr_r18_state = 40;
 	G->vr_r18_state = 40.0f;
 	// vr_r18_frames = 0;
@@ -894,7 +892,7 @@ void VR_R18_ShoveFrame (Ent p)
 		// cvar_set("vr_ragdoll_active_getup", "0");
 		bi::cvar_set (QSTRS(52846, "vr_ragdoll_active_getup"), QSTRS(53525, "0"));
 		// vr_r18_b = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_SHOTGUN, 60, 110, FALSE);
-		G->vr_r18_b = Ent (qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 4.0f, 60.0f, 110.0f, G->cVR_OffHand));
+		G->vr_r18_b = qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 4.0f, 60.0f, 110.0f, G->cVR_OffHand);
 		// vr_r18_state = 45;
 		G->vr_r18_state = 45.0f;
 		// vr_r18_frames = 0;
@@ -1062,7 +1060,7 @@ void VR_R18_Left ()
 void VR_R18_Tank ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_R18_Tank (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_R18_Tank (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_R18_RemoveBegin ()
 {
@@ -1097,7 +1095,7 @@ void VR_R18_TankFrame ()
 void VR_R18_Corpse ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_R18_Corpse (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_R18_Corpse (Ent (I(OFS_PARM0)), F(OFS_PARM1)).ofs ();
 }
 void VR_R18_Hit ()
 {

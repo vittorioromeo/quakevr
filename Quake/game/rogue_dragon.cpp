@@ -956,7 +956,7 @@ void FireballTouch ()
 }
 
 // rogue_dragon.qc:391
-int launch_fireball (glm::vec3 org, glm::vec3 dir)
+Ent launch_fireball (glm::vec3 org, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::launch_fireball);
@@ -1001,7 +1001,7 @@ int launch_fireball (glm::vec3 org, glm::vec3 dir)
 	// fireball.think = SUB_Remove;
 	Ent (fireball).set (&qfields::think, G->SUB_Remove);
 	// return fireball;
-	return fireball;
+	return Ent (fireball);
 }
 
 // rogue_dragon.qc:423
@@ -2425,7 +2425,7 @@ void FireballTouch ()
 void launch_fireball ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::launch_fireball (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::launch_fireball (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void dragon_fireball ()
 {

@@ -40,7 +40,7 @@ inline constexpr Tunable vr_reload_mag_seat_time{"vr_reload_mag_seat_time", "0.0
 inline constexpr Tunable vr_reload_mag_seat_travel{"vr_reload_mag_seat_travel", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_reload_speed{"vr_reload_speed", "1", tunableValue("1")};
 #else
-extern Tunable tunables[2908]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2910]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_reload_haptics = tunables[601];
 inline constexpr Tunable& vr_reload_volume = tunables[602];
 inline constexpr Tunable& vr_reload_loose_max = tunables[603];
@@ -68,9 +68,9 @@ inline constexpr Tunable& vr_reload_ssg_hit_close_angle = tunables[655];
 inline constexpr Tunable& vr_reload_pouch_sshot_contact = tunables[656];
 inline constexpr Tunable& vr_reload_pouch_sshot_angle = tunables[657];
 inline constexpr Tunable& vr_reload_battery_smoke_alpha = tunables[658];
-inline constexpr Tunable& vr_reload_mag_seat_time = tunables[1388];
-inline constexpr Tunable& vr_reload_mag_seat_travel = tunables[1389];
-inline constexpr Tunable& vr_reload_speed = tunables[1764];
+inline constexpr Tunable& vr_reload_mag_seat_time = tunables[1389];
+inline constexpr Tunable& vr_reload_mag_seat_travel = tunables[1390];
+inline constexpr Tunable& vr_reload_speed = tunables[1765];
 #endif
 
 } // namespace qvr

@@ -1428,16 +1428,16 @@ float VR_PPT_Halves (Ent p, Str base, float back)
 }
 
 // vr_playerplates_test.qc:540
-int VR_PPT_LookWearer (Ent p, float kind, float type, float side, float ahead)
+Ent VR_PPT_LookWearer (Ent p, float kind, float type, float side, float ahead)
 {
 	const FnFrame frame (fnum::VR_PPT_LookWearer);
 	int g_;
 	// entity g = VR_ART_SpawnKind(p, side, kind, ahead);
-	g_ = qc::VR_ART_SpawnKind(p, side, kind, ahead);
+	g_ = qc::VR_ART_SpawnKind(p, side, kind, ahead).ofs ();
 	// VR_AgArmor_Give(g, type, 1023);
 	qc::VR_AgArmor_Give(Ent (g_), type, 1023.0f);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_playerplates_test.qc:547
@@ -1565,17 +1565,17 @@ void VR_PPT_Look (Ent p)
 			if ((k >= 3.0f) && (k < 6.0f))
 			{
 				// vr_ppt_g0 = VR_PPT_LookWearer(p, 0, k - 2, 0, 100);
-				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, k - 2.0f, 0.0f, 100.0f));
+				G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, 0.0f, k - 2.0f, 0.0f, 100.0f);
 			}
 			// if(k == 6)
 			if (k == 6.0f)
 			{
 				// vr_ppt_g0 = VR_PPT_LookWearer(p, 0, 1, -60, 262);
-				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 1.0f, -60.0f, 262.0f));
+				G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, 0.0f, 1.0f, -60.0f, 262.0f);
 				// vr_ppt_g1 = VR_PPT_LookWearer(p, 0, 2, 0, 262);
-				G->vr_ppt_g1 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, 0.0f, 262.0f));
+				G->vr_ppt_g1 = qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, 0.0f, 262.0f);
 				// vr_ppt_g2 = VR_PPT_LookWearer(p, 0, 3, 60, 262);
-				G->vr_ppt_g2 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 3.0f, 60.0f, 262.0f));
+				G->vr_ppt_g2 = qc::VR_PPT_LookWearer(p, 0.0f, 3.0f, 60.0f, 262.0f);
 			}
 			// else if(vr_ppt_on == 12)
 			break;
@@ -1630,7 +1630,7 @@ void VR_PPT_Look (Ent p)
 			if (k >= 2.0f)
 			{
 				// vr_ppt_g0 = VR_PPT_LookWearer(p, 0, 2, 0, 100);
-				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, 0.0f, 100.0f));
+				G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, 0.0f, 100.0f);
 			}
 			// else if(vr_ppt_on == 13)
 			break;
@@ -1710,7 +1710,7 @@ void VR_PPT_Look (Ent p)
 					mask = 768.0f;
 				}
 				// vr_ppt_g0 = VR_ART_SpawnKind(p, 0, 0, 100);
-				G->vr_ppt_g0 = Ent (qc::VR_ART_SpawnKind(p, 0.0f, 0.0f, 100.0f));
+				G->vr_ppt_g0 = qc::VR_ART_SpawnKind(p, 0.0f, 0.0f, 100.0f);
 				// VR_AgArmor_Give(vr_ppt_g0, 1, mask);
 				qc::VR_AgArmor_Give(G->vr_ppt_g0, 1.0f, mask);
 				// if(k == 1)
@@ -1767,7 +1767,7 @@ void VR_PPT_Look (Ent p)
 				if (k > 0.0f)
 				{
 					// vr_ppt_g0 = VR_PPT_LookWearer(p, 0, 2, 0, 100);
-					G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, 0.0f, 100.0f));
+					G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, 0.0f, 100.0f);
 				}
 				// vr_ppt_at0 = vr_ppt_g0.origin;
 				G->vr_ppt_at0 = E(G->vr_ppt_g0)->origin;
@@ -1832,9 +1832,9 @@ void VR_PPT_Look (Ent p)
 				}
 				bi::localcmd (Str (ternary_77527));
 				// vr_ppt_g0 = VR_PPT_LookWearer(p, 0, 2, -40, 80);
-				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, -40.0f, 80.0f));
+				G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, 0.0f, 2.0f, -40.0f, 80.0f);
 				// vr_ppt_g1 = VR_PPT_LookWearer(p, 1, 2, 40, 80);
-				G->vr_ppt_g1 = Ent (qc::VR_PPT_LookWearer(p, 1.0f, 2.0f, 40.0f, 80.0f));
+				G->vr_ppt_g1 = qc::VR_PPT_LookWearer(p, 1.0f, 2.0f, 40.0f, 80.0f);
 				// vr_ppt_at0 = vr_ppt_g0.origin;
 				G->vr_ppt_at0 = E(G->vr_ppt_g0)->origin;
 				// vr_ppt_at1 = vr_ppt_g1.origin;
@@ -1900,7 +1900,7 @@ void VR_PPT_Look (Ent p)
 					bi::localcmd (Str (ternary_77532));
 					// vr_ppt_g0 = VR_PPT_LookWearer(p, kind, 2, 0, 100);
 				}
-				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, kind, 2.0f, 0.0f, 100.0f));
+				G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, kind, 2.0f, 0.0f, 100.0f);
 				// if(k % 2 && k < 8)
 				t0 = qc::mod(k, 2.0f);
 				if (t0 && (k < 8.0f))
@@ -1929,7 +1929,7 @@ void VR_PPT_Look (Ent p)
 				// localcmd("vr_mock_camera 0 0.95 -0.9 0 0\n");
 				bi::localcmd (QSTRS(59574, "vr_mock_camera 0 0.95 -0.9 0 0\n"));
 				// vr_ppt_g0 = VR_PPT_LookWearer(p, floor(k / 2), 3, 0, 100);
-				G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, qbi::floor(k / 2.0f), 3.0f, 0.0f, 100.0f));
+				G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, qbi::floor(k / 2.0f), 3.0f, 0.0f, 100.0f);
 				// if(k % 2)
 				t0 = qc::mod(k, 2.0f) != 0.0f;
 				if (QI(t0))
@@ -2205,11 +2205,11 @@ void VR_PPT_Live (Ent p)
 	if (G->vr_ppt_s == 0.0f)
 	{
 		// vr_ppt_g0 = VR_PPT_LookWearer(p, 0, 1, -80, 200);
-		G->vr_ppt_g0 = Ent (qc::VR_PPT_LookWearer(p, 0.0f, 1.0f, -80.0f, 200.0f));
+		G->vr_ppt_g0 = qc::VR_PPT_LookWearer(p, 0.0f, 1.0f, -80.0f, 200.0f);
 		// vr_ppt_g1 = VR_PPT_LookWearer(p, 1, 1, 0, 200);
-		G->vr_ppt_g1 = Ent (qc::VR_PPT_LookWearer(p, 1.0f, 1.0f, 0.0f, 200.0f));
+		G->vr_ppt_g1 = qc::VR_PPT_LookWearer(p, 1.0f, 1.0f, 0.0f, 200.0f);
 		// vr_ppt_g2 = VR_PPT_LookWearer(p, 3, 1, 80, 200);
-		G->vr_ppt_g2 = Ent (qc::VR_PPT_LookWearer(p, 3.0f, 1.0f, 80.0f, 200.0f));
+		G->vr_ppt_g2 = qc::VR_PPT_LookWearer(p, 3.0f, 1.0f, 80.0f, 200.0f);
 		// vr_ppt_at0 = vr_ppt_g0.origin;
 		G->vr_ppt_at0 = E(G->vr_ppt_g0)->origin;
 		// vr_ppt_at1 = vr_ppt_g1.origin;
@@ -2624,7 +2624,7 @@ void VR_PPT_Halves ()
 void VR_PPT_LookWearer ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_PPT_LookWearer (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	I(OFS_RETURN) = qc::VR_PPT_LookWearer (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4)).ofs ();
 }
 void VR_PPT_Look ()
 {

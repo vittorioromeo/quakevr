@@ -9,7 +9,7 @@ namespace qc
 {
 float cu_WizardCheckAttack ();
 void cu_WizardAttackFinished ();
-int cu_launch_wizspike (glm::vec3, glm::vec3);
+game::Ent cu_launch_wizspike (glm::vec3, glm::vec3);
 void cu_Wiz_FastFire ();
 void cu_Wiz_Shot (float, float);
 void cu_Wiz_StartFast ();

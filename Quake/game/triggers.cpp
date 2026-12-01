@@ -498,7 +498,7 @@ void trigger_secret ()
 		// o = (self.mins + self.maxs) * 0.5;
 		o = (self->mins + self->maxs) * 0.5f;
 		// secamb = ambient_secret_spawn(o);
-		secamb = qc::ambient_secret_spawn(o);
+		secamb = qc::ambient_secret_spawn(o).ofs ();
 		// self.oldenemy = secamb;
 		self.set (&qfields::oldenemy, Ent (secamb));
 	}

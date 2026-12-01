@@ -686,7 +686,7 @@ void ad_misc_targetnumber_use ()
 }
 
 // ad/ad_misc_targetdummy.qc:364
-int ad_misc_targetnumber_spawn (float ad_offset, float ad_startno)
+Ent ad_misc_targetnumber_spawn (float ad_offset, float ad_startno)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_targetnumber_spawn);
@@ -713,7 +713,7 @@ int ad_misc_targetnumber_spawn (float ad_offset, float ad_startno)
 	// ad_tnoent.angles = self.angles;
 	Ent (ad_tnoent).set (&qfields::angles, self->angles);
 	// return ad_tnoent;
-	return ad_tnoent;
+	return Ent (ad_tnoent);
 }
 
 // ad/ad_misc_targetdummy.qc:381
@@ -768,15 +768,15 @@ void ad_misc_targetnumber ()
 		if (self->pos1.y == 1.0f)
 		{
 			// self.ad_tno1 = ad_misc_targetnumber_spawn(0, 0);
-			self.set (&qfields::ad_tno1, game::Ent (qc::ad_misc_targetnumber_spawn(0.0f, 0.0f)));
+			self.set (&qfields::ad_tno1, qc::ad_misc_targetnumber_spawn(0.0f, 0.0f));
 			// else if (self.pos1_y == 2) {
 		}
 		else if (self->pos1.y == 2.0f)
 		{
 			// self.ad_tno1 = ad_misc_targetnumber_spawn(0, 0);
-			self.set (&qfields::ad_tno1, game::Ent (qc::ad_misc_targetnumber_spawn(0.0f, 0.0f)));
+			self.set (&qfields::ad_tno1, qc::ad_misc_targetnumber_spawn(0.0f, 0.0f));
 			// self.ad_tno2 = ad_misc_targetnumber_spawn(1, 0);
-			self.set (&qfields::ad_tno2, game::Ent (qc::ad_misc_targetnumber_spawn(1.0f, 0.0f)));
+			self.set (&qfields::ad_tno2, qc::ad_misc_targetnumber_spawn(1.0f, 0.0f));
 			// else {
 			// self.pos1_y = 3;
 		}
@@ -784,14 +784,14 @@ void ad_misc_targetnumber ()
 		{
 			QSETF(G->self, fld::pos1_y, 534260, 3.0f);
 			// self.ad_tno1 = ad_misc_targetnumber_spawn(0, 0);
-			self.set (&qfields::ad_tno1, game::Ent (qc::ad_misc_targetnumber_spawn(0.0f, 0.0f)));
+			self.set (&qfields::ad_tno1, qc::ad_misc_targetnumber_spawn(0.0f, 0.0f));
 			// self.ad_tno2 = ad_misc_targetnumber_spawn(1, 0);
-			self.set (&qfields::ad_tno2, game::Ent (qc::ad_misc_targetnumber_spawn(1.0f, 0.0f)));
+			self.set (&qfields::ad_tno2, qc::ad_misc_targetnumber_spawn(1.0f, 0.0f));
 			// self.ad_tno3 = ad_misc_targetnumber_spawn(2, 0);
-			self.set (&qfields::ad_tno3, game::Ent (qc::ad_misc_targetnumber_spawn(2.0f, 0.0f)));
+			self.set (&qfields::ad_tno3, qc::ad_misc_targetnumber_spawn(2.0f, 0.0f));
 			// self.ad_tno4 = ad_misc_targetnumber_spawn(self.pos1_y, 10);
 		}
-		self.set (&qfields::ad_tno4, game::Ent (qc::ad_misc_targetnumber_spawn(self->pos1.y, 10.0f)));
+		self.set (&qfields::ad_tno4, qc::ad_misc_targetnumber_spawn(self->pos1.y, 10.0f));
 		// self.pos1_z = self.pos1_y +1;
 		QSETF(G->self, fld::pos1_z, 534284, self->pos1.y + 1.0f);
 		// else self.pos1_z = 0;
@@ -810,36 +810,36 @@ void ad_misc_targetnumber ()
 	{
 	case 1:
 		// self.ad_tno5 = ad_misc_targetnumber_spawn(self.pos1_z, 0);
-		self.set (&qfields::ad_tno5, game::Ent (qc::ad_misc_targetnumber_spawn(self->pos1.z, 0.0f)));
+		self.set (&qfields::ad_tno5, qc::ad_misc_targetnumber_spawn(self->pos1.z, 0.0f));
 		// else if (self.pos1_x == 2) {
 		break;
 	case 2:
 		// self.ad_tno5 = ad_misc_targetnumber_spawn(self.pos1_z, 0);
-		self.set (&qfields::ad_tno5, game::Ent (qc::ad_misc_targetnumber_spawn(self->pos1.z, 0.0f)));
+		self.set (&qfields::ad_tno5, qc::ad_misc_targetnumber_spawn(self->pos1.z, 0.0f));
 		// self.ad_tno6 = ad_misc_targetnumber_spawn(self.pos1_z+1, 0);
-		self.set (&qfields::ad_tno6, game::Ent (qc::ad_misc_targetnumber_spawn(self->pos1.z + 1.0f, 0.0f)));
+		self.set (&qfields::ad_tno6, qc::ad_misc_targetnumber_spawn(self->pos1.z + 1.0f, 0.0f));
 		// else if (self.pos1_x == 3) {
 		break;
 	case 3:
 		// self.ad_tno5 = ad_misc_targetnumber_spawn(self.pos1_z, 0);
-		self.set (&qfields::ad_tno5, game::Ent (qc::ad_misc_targetnumber_spawn(self->pos1.z, 0.0f)));
+		self.set (&qfields::ad_tno5, qc::ad_misc_targetnumber_spawn(self->pos1.z, 0.0f));
 		// self.ad_tno6 = ad_misc_targetnumber_spawn(self.pos1_z+1, 0);
-		self.set (&qfields::ad_tno6, game::Ent (qc::ad_misc_targetnumber_spawn(self->pos1.z + 1.0f, 0.0f)));
+		self.set (&qfields::ad_tno6, qc::ad_misc_targetnumber_spawn(self->pos1.z + 1.0f, 0.0f));
 		// self.ad_tno7 = ad_misc_targetnumber_spawn(self.pos1_z+2, 0);
-		self.set (&qfields::ad_tno7, game::Ent (qc::ad_misc_targetnumber_spawn(self->pos1.z + 2.0f, 0.0f)));
+		self.set (&qfields::ad_tno7, qc::ad_misc_targetnumber_spawn(self->pos1.z + 2.0f, 0.0f));
 		// else {
 		// self.pos1_x = 4;
 		break;
 	default:
 		QSETF(G->self, fld::pos1, 534339, 4.0f);
 		// self.ad_tno5 = ad_misc_targetnumber_spawn(self.pos1_z, 0);
-		self.set (&qfields::ad_tno5, game::Ent (qc::ad_misc_targetnumber_spawn(self->pos1.z, 0.0f)));
+		self.set (&qfields::ad_tno5, qc::ad_misc_targetnumber_spawn(self->pos1.z, 0.0f));
 		// self.ad_tno6 = ad_misc_targetnumber_spawn(self.pos1_z+1, 0);
-		self.set (&qfields::ad_tno6, game::Ent (qc::ad_misc_targetnumber_spawn(self->pos1.z + 1.0f, 0.0f)));
+		self.set (&qfields::ad_tno6, qc::ad_misc_targetnumber_spawn(self->pos1.z + 1.0f, 0.0f));
 		// self.ad_tno7 = ad_misc_targetnumber_spawn(self.pos1_z+2, 0);
-		self.set (&qfields::ad_tno7, game::Ent (qc::ad_misc_targetnumber_spawn(self->pos1.z + 2.0f, 0.0f)));
+		self.set (&qfields::ad_tno7, qc::ad_misc_targetnumber_spawn(self->pos1.z + 2.0f, 0.0f));
 		// self.ad_tno8 = ad_misc_targetnumber_spawn(self.pos1_z+3, 0);
-		self.set (&qfields::ad_tno8, game::Ent (qc::ad_misc_targetnumber_spawn(self->pos1.z + 3.0f, 0.0f)));
+		self.set (&qfields::ad_tno8, qc::ad_misc_targetnumber_spawn(self->pos1.z + 3.0f, 0.0f));
 		// if (self.targetname != "") self.use = ad_misc_targetnumber_use;
 		break;
 	}
@@ -898,7 +898,7 @@ void ad_misc_targetnumber_use ()
 void ad_misc_targetnumber_spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_misc_targetnumber_spawn (F(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::ad_misc_targetnumber_spawn (F(OFS_PARM0), F(OFS_PARM1)).ofs ();
 }
 void ad_misc_targetnumber ()
 {

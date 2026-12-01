@@ -184,7 +184,7 @@ float VR_Knockdown_Held (Ent m)
 		frame.loop ();
 		if (!(p != G->world.ofs ())) break;
 		// if(VR_Carry_Held(p, cVR_MainHand) == m || VR_Carry_Held(p, cVR_OffHand) == m)
-		if (qc::VR_Carry_Held(Ent (p), G->TRUE_) == m.ofs () || qc::VR_Carry_Held(Ent (p), G->cVR_OffHand) == m.ofs ())
+		if (qc::VR_Carry_Held(Ent (p), G->TRUE_) == m || qc::VR_Carry_Held(Ent (p), G->cVR_OffHand) == m)
 		{
 			// return TRUE;
 			return G->TRUE_;

@@ -108,7 +108,7 @@ void VR_EQ_Crate ()
 			// localcmd("vr_mock_hand_to_absolute 1\n"); // (as test 30 puts the hand)
 			bi::localcmd (QSTRS(59510, "vr_mock_hand_to_absolute 1\n"));
 			// vr_ee_target = VR_EP_Crate(1, 50);
-			G->vr_ee_target = Ent (qc::VR_EP_Crate(1.0f, 50.0f));
+			G->vr_ee_target = qc::VR_EP_Crate(1.0f, 50.0f);
 		}
 		// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
 		t0 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
@@ -123,7 +123,7 @@ void VR_EQ_Crate ()
 	// entity c = vr_et_m;
 	c = G->vr_et_m.ofs ();
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade();
+	w = qc::VR_EH_Blade().ofs ();
 	// if(vr_et_s == 10)
 	if (G->vr_et_s == 10.0f)
 	{
@@ -270,7 +270,7 @@ void VR_EQ_Crate ()
 	if ((G->vr_et_s == 13.0f) && t2)
 	{
 		// VR_Test_Check(VR_EH_Blade() == world && vr_et_w.vr_stick_kind == AXESTICK_PROP && vr_et_w.vr_stick_ent == c, sprintf("let go of: it stays in the crate (kind %g)
-		I(OFS_RETURN) = qc::VR_EH_Blade();
+		I(OFS_RETURN) = qc::VR_EH_Blade().ofs ();
 		t0 = I(OFS_RETURN) == G->world.ofs ();
 		if (QI(t0))
 		{
@@ -374,7 +374,7 @@ void VR_EQ_Gib ()
 		// VR_EH_Give(WID_SWORD, 0);
 		qc::VR_EH_Give(13.0f, 0.0f);
 		// VR_Blow(cVR_MainHand).mh_far = '0 0 0';
-		I(OFS_RETURN) = qc::VR_Blow(G->TRUE_);
+		I(OFS_RETURN) = qc::VR_Blow(G->TRUE_).ofs ();
 		Ent (I(OFS_RETURN)).set (&qfields::mh_far, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_ET_To(1); // (its line, from the next frame's melee)
 		qc::VR_ET_To(1.0f);
@@ -394,7 +394,7 @@ void VR_EQ_Gib ()
 		bi::makevectors (E(p)->v_angle);
 		// vr_ets_g[0] = VR_ETS_Gib(p, VR_ETS_OnLine(0));
 		QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
-		G->vr_ets_g[0] = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN));
+		G->vr_ets_g[0] = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN)).ofs ();
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };

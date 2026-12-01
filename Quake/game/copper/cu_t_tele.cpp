@@ -707,7 +707,7 @@ void cu_tdeath_touch ()
 }
 
 // copper/cu_t_tele.qc:413
-int cu_spawn_tdeath (glm::vec3 cu_org, Ent cu_death_owner)
+Ent cu_spawn_tdeath (glm::vec3 cu_org, Ent cu_death_owner)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_spawn_tdeath);
@@ -737,7 +737,7 @@ int cu_spawn_tdeath (glm::vec3 cu_org, Ent cu_death_owner)
 	// force_retouch = 2;  // make sure even still objects get hit
 	G->force_retouch = 2.0f;
 	// return cu_death;
-	return cu_death;
+	return Ent (cu_death);
 }
 
 // copper/cu_t_tele.qc:436
@@ -804,7 +804,7 @@ void cu_teleport_touch ()
 			}
 		}
 	}
-	cu_t = qc::cu_findunlockedtarget(G->self, G->world);
+	cu_t = qc::cu_findunlockedtarget(G->self, G->world).ofs ();
 	// if (!cu_t)
 	if (!cu_t)
 	{
@@ -1418,7 +1418,7 @@ void cu_tdeath_touch ()
 void cu_spawn_tdeath ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_spawn_tdeath (QV(OFS_PARM0), Ent (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::cu_spawn_tdeath (QV(OFS_PARM0), Ent (I(OFS_PARM1))).ofs ();
 }
 void cu_teleport_touch ()
 {

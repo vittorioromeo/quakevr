@@ -73,6 +73,7 @@ extern "C" byte* VR_AdArmedModelFile(const char* name, unsigned int* path_id); /
 #include "Zancle/Base/Strcmp.hpp"
 #include "vr_api_fs.h"
 #include "vr_api_proto.h"
+#include "cmd.h"
 
 
 using namespace qvr;
@@ -154,6 +155,43 @@ struct Stretch
     glm::vec3 k;
 };
 za::Vector<Stretch> stretches; // this frame's flames' own scales (walltorch::stretch)
+
+// A taken torch's flame made this frame (VR_WallTorchFlames, on its stick where the game put it): carried onto the stick as
+// finally drawn (walltorch::followDrawn), its fire's particles let out there.
+struct Anchor
+{
+    entity_t* flame;   // this frame's temp entity
+    int stick;         // the stick's client entity
+    glm::vec3 foot;    // the stick's head as the flame was made: its foot
+    glm::vec3 sparks;  // where its fire's particles go out, then
+    float size;        // its fire's
+    bool done;
+};
+za::Vector<Anchor> anchors; // seat-shared: the frame's flames, as `stretches` and `taken` (every seat's view draws them)
+
+// vr_walltorch_flametrace's run (walltorch::flameTrace).
+struct FlameTraceState
+{
+    int left{0};
+    int frames{0};
+    int heldFrames{0};
+    float gap{0.f};      // the most a held torch's flame was drawn off its drawn stick's head
+    float drawnOff{0.f}; // the most a held stick's head was drawn off where the game put it
+};
+FlameTraceState flameTraceState; // seat-shared: a test's (the local player's torch)
+
+// The particles of last frame's flames the view never carried (no view set up): where they were made.
+void flushAnchors()
+{
+    for(const Anchor& a : anchors)
+    {
+        if(!a.done)
+        {
+            fireparticles::emitTorch(a.stick, a.sparks, a.size);
+        }
+    }
+    anchors.clear();
+}
 ankerl::unordered_dense::map<int, float> staticSmoke; // id's static wall torches' (vr_walltorch 0) smoke due
 double lastFrame = -1.0;
 int smokePuffs = 0; // vr_walltorch_debug: the puffs made since the last print
@@ -633,6 +671,7 @@ extern "C" const char* VR_ModelSkinName(const char* name)
 extern "C" void VR_WallTorchFlames(void)
 {
     QVR_PROFILE("wall torches");
+    flushAnchors(); // (last frame's, if the view never carried them: their particles where they were made)
     if(cls.state != ca_connected || !cl.worldmodel)
     {
         return;
@@ -819,7 +858,16 @@ extern "C" void VR_WallTorchFlames(void)
             ent->origin[2] = o.z;
             held::anglesFromAxes(f.m, ent->angles, false);
             ent->model = model;
-            fireparticles::emitTorch(i, f.foot + f.up * (f.height * za::clamp(vr_fire_particles_origin.value, 0.f, 1.f)), f.s);
+            const glm::vec3 sparks = f.foot + f.up * (f.height * za::clamp(vr_fire_particles_origin.value, 0.f, 1.f));
+            if(hung)
+            {
+                fireparticles::emitTorch(i, sparks, f.s);
+            }
+            else
+            {
+                // (Taken: carried onto the stick as drawn, its particles let out there: walltorch::followDrawn.)
+                anchors.pushBack({ent, i, f.foot, sparks, f.s, false});
+            }
             // Its own scale (flattened, stretched back) in VR_AliasPreTransform (walltorch::stretch); Ironwail's, which
             // its culling box reads, covers it.
             const float most = za::max(f.k.x, za::max(f.k.y, f.k.z));
@@ -851,6 +899,60 @@ extern "C" void VR_WallTorchFlames(void)
     {
         crackles();
     }
+}
+
+void walltorch::followDrawn()
+{
+    const bool follow = vr_walltorch_flame_follow.value != 0.f;
+    const int heldBy[2] = {held::heldEntity(0), held::heldEntity(1)};
+    bool sawHeld = false;
+    for(Anchor& a : anchors)
+    {
+        if(a.done)
+        {
+            continue; // (a frame drawn twice: carried once)
+        }
+        a.done = true;
+        glm::vec3 shift{0.f};
+        if(a.stick > 0 && a.stick < cl.num_entities)
+        {
+            const entity_t& e = cl_entities[a.stick];
+            const glm::vec3 tip = geom::vec(e.origin) + held::axesFromAngles(e.angles, false)[0] * stickHeadX;
+            shift = follow ? tip - a.foot : glm::vec3{0.f};
+            if(flameTraceState.left > 0 && (a.stick == heldBy[0] || a.stick == heldBy[1]))
+            {
+                sawHeld = true;
+                flameTraceState.gap = za::max(flameTraceState.gap, glm::distance(a.foot + shift, tip));
+                flameTraceState.drawnOff = za::max(flameTraceState.drawnOff, glm::distance(a.foot, tip));
+            }
+        }
+        // (Moved, not turned: it rises from the head as ever, leaning from the head's own motion.)
+        for(int k = 0; k < 3; k++)
+        {
+            a.flame->origin[k] += shift[k];
+        }
+        fireparticles::emitTorch(a.stick, a.sparks + shift, a.size);
+    }
+    FlameTraceState& t = flameTraceState;
+    if(t.left <= 0)
+    {
+        return;
+    }
+    t.frames++;
+    t.heldFrames += sawHeld ? 1 : 0;
+    if(--t.left > 0)
+    {
+        return;
+    }
+    // (Short: the console wraps a long line. gap: the flame off the drawn head; drawn: the drawn head off the game's.)
+    Con_Printf("walltorch flametrace: follow %g frames %d held %d gap %.3f drawn %.3f\n", vr_walltorch_flame_follow.value,
+        t.frames, t.heldFrames, t.gap, t.drawnOff);
+}
+
+void walltorch::flameTrace()
+{
+    flameTraceState = FlameTraceState{};
+    flameTraceState.left = Cmd_Argc() > 1 ? za::max(1, Q_atoi(Cmd_Argv(1))) : 144;
 }
 
 bool walltorch::fire(int ent, glm::vec3& at, float& level)

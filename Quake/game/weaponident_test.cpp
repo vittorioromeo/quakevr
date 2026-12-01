@@ -131,7 +131,7 @@ void addWeapon (qcvm_t *vm, QG_VIEW *G, int p, int wid, float dwvar, float adup)
 	w.adup = adup;
 	// (short names: a console line holds a check's whole message)
 	if (dwvar != 0.0f)
-		snprintf (w.name, sizeof (w.name), "w%d+%s", wid, PR_GetString (qc::DW_VariantName (dwvar)));
+		snprintf (w.name, sizeof (w.name), "w%d+%s", wid, qc::DW_VariantName (dwvar).c_str ());
 	else if (adup != 0.0f)
 		snprintf (w.name, sizeof (w.name), "w%d+AD", wid);
 	else
@@ -225,7 +225,7 @@ bool take (qcvm_t *vm, QG_VIEW *G, int p, float hand, const Weapon &w, int k)
 
 int handIdent (int p, float hand)
 {
-	return qc::WeaponInst_Ident (qc::VRGetEntWeapon (Ent (p), hand), qc::VRGetEntWeaponInst (Ent (p), hand));
+	return qc::WeaponInst_Ident (qc::VRGetEntWeapon (Ent (p), hand), qc::VRGetEntWeaponInst (Ent (p), hand).ofs ());
 }
 
 void checkHand (int p, float hand, int want, const char *what)
@@ -240,14 +240,14 @@ void holsterAndDraw (QG_VIEW *G, int p, float hand, float hs, int want, const ch
 	const game::Ent os = G->self;
 	G->self = game::Ent (p);
 	const float wid = qc::VRGetEntWeapon (Ent (p), hand);
-	const int rec = qc::VRGetEntWeaponInst (Ent (p), hand);
+	const game::Ent rec = qc::VRGetEntWeaponInst (Ent (p), hand);
 	qc::setHolsterWeapon (hs, wid);
 	qc::setHolsterWeaponFlags (hs, 0.0f);
-	qc::setHolsterWeaponModel (hs, game::Str (qc::WeaponIdToModel (wid, 0.0f)));
+	qc::setHolsterWeaponModel (hs, qc::WeaponIdToModel (wid, 0.0f));
 	qc::VRSetEntHolsterWeaponInst (Ent (p), hs, Ent (rec));
 	qc::VRSetEntWeaponInst (Ent (p), hand, G->world);
 	qc::VRGiveEntWeapon (Ent (p), hand, 0.0f, 0.0f, 0.0f);
-	const int got = qc::WeaponInst_Ident (wid, qc::VRGetEntHolsterWeaponInst (Ent (p), hs));
+	const int got = qc::WeaponInst_Ident (wid, qc::VRGetEntHolsterWeaponInst (Ent (p), hs).ofs ());
 	check (got == want, "%s: holster holds %s (got %s)", what, identName (want), identName (got));
 	qc::VRDrawHolsterWeapon (Ent (p), hand, hs);
 	G->self = os;
@@ -274,7 +274,7 @@ void expectHands (int p, const char *what)
 	for (int h = 0; h < 2; ++h)
 	{
 		const float hand = h == 0 ? 1.0f : 0.0f;
-		st.expectRec[h] = qc::VRGetEntWeaponInst (Ent (p), hand);
+		st.expectRec[h] = qc::VRGetEntWeaponInst (Ent (p), hand).ofs ();
 		st.expectUid[h] = st.expectRec[h] ? E(st.expectRec[h])->wi_uid : 0.0f;
 		st.expectIdent[h] = handIdent (p, hand);
 	}
@@ -291,8 +291,8 @@ void checkPending (int p)
 	for (int h = 0; h < 2; ++h)
 	{
 		const float hand = h == 0 ? 1.0f : 0.0f;
-		const int rec = qc::VRGetEntWeaponInst (Ent (p), hand);
-		check (rec == st.expectRec[h] && rec && E(rec)->wi_uid == st.expectUid[h], "%s: %s hand's record the same (#%g, now #%g)",
+		const game::Ent rec = qc::VRGetEntWeaponInst (Ent (p), hand);
+		check (rec.ofs () == st.expectRec[h] && rec && E(rec)->wi_uid == st.expectUid[h], "%s: %s hand's record the same (#%g, now #%g)",
 			   st.pendingWhat, h == 0 ? "main" : "off", st.expectUid[h], rec ? E(rec)->wi_uid : -1.0f);
 		checkHand (p, hand, st.expectIdent[h], st.pendingWhat);
 	}
@@ -356,8 +356,8 @@ void runFinalSet (qcvm_t *vm, QG_VIEW *G, int p, int phase)
 		const float hs = holsterIds[slot - 2];
 		qc::setHolsterWeapon (hs, (float)w.wid);
 		qc::setHolsterWeaponFlags (hs, 0.0f);
-		qc::setHolsterWeaponModel (hs, game::Str (game::Str (qc::WeaponIdToModel ((float)w.wid, 0.0f))));
-		qc::VRSetEntHolsterWeaponInst (Ent (p), hs, Ent (Ent (qc::VRGetEntWeaponInst (Ent (p), 1.0f))));
+		qc::setHolsterWeaponModel (hs, game::Str (qc::WeaponIdToModel ((float)w.wid, 0.0f)));
+		qc::VRSetEntHolsterWeaponInst (Ent (p), hs, Ent (qc::VRGetEntWeaponInst (Ent (p), 1.0f)));
 		qc::VRSetEntWeaponInst (Ent (p), 1.0f, G->world);
 		qc::VRGiveEntWeapon (Ent (p), 1.0f, 0.0f, 0.0f, 0.0f);
 		G->self = os;

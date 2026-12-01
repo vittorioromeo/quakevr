@@ -304,7 +304,7 @@ void rknight_shot (float xOffset, float xVariant)
 	// vec = VR_AimCone_Bend(vec, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	vec = qc::VR_AimCone_Bend(vec, G->VR_ATT_DAGGER_);
 	// entity newmis = launch_spike(org, vec);
-	newmis = qc::launch_spike(org, vec);
+	newmis = qc::launch_spike(org, vec).ofs ();
 	// newmis.classname = "knightspike";
 	Ent (newmis).set (&qfields::classname, QSTRS(55222, "knightspike"));
 	// setmodel(newmis, MG3_DIAMOND_MDL);
@@ -363,7 +363,7 @@ void rk_idle_sound ()
 }
 
 // vr_mg3_rknight.qc:169
-int MG3_RKnight_SightSound ()
+Str MG3_RKnight_SightSound ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RKnight_SightSound);
@@ -374,10 +374,10 @@ int MG3_RKnight_SightSound ()
 	if (t0)
 	{
 		ternary = QSTR(63006, "owned/mg3/rknight/sight_01.wav");
-		return ternary;
+		return Str (ternary);
 	}
 	ternary = QSTR(63007, "owned/mg3/rknight/sight_03.wav");
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_mg3_rknight.qc:175
@@ -1923,7 +1923,7 @@ void rk_idle_sound ()
 void MG3_RKnight_SightSound ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_RKnight_SightSound ();
+	I(OFS_RETURN) = qc::MG3_RKnight_SightSound ().id ();
 }
 void rknight_stand1 ()
 {

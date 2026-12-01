@@ -105,6 +105,21 @@ inline Ent other ()
 	return glob<SelfOther> ().other;
 }
 
+// QuakeC's `oself = self; self = e; ...; self = oself;` as a scope (GAME_CPP_IDIOMS.md step 7): self is e until the
+// scope ends, then what it was. (game_self.py converts a swap only where the restore ends the swap's block and nothing
+// between leaves it early: the same writes at the same points.)
+class SelfScope
+{
+public:
+	explicit SelfScope (Ent e) : old_ (glob<SelfOther> ().self) { glob<SelfOther> ().self = e; }
+	~SelfScope () { glob<SelfOther> ().self = old_; }
+	SelfScope (const SelfScope &) = delete;
+	SelfScope &operator= (const SelfScope &) = delete;
+
+private:
+	Ent old_{};
+};
+
 // A call through a function reference (QCALLD: a think, touch or use; the interpreter's dynamic call, which checks the
 // number and runs a builtin or the C++).
 inline void call (Fn f)

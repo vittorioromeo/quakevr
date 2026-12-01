@@ -389,14 +389,14 @@ float VR_FoeGrab_BreakFree (Ent m, float xDist, float xSound)
 	const FnFrame frame (fnum::VR_FoeGrab_BreakFree);
 	float t0;
 	// if(VR_Carry_Held(self, cVR_OffHand) == m)
-	t0 = qc::VR_Carry_Held(G->self, G->cVR_OffHand) == m.ofs ();
+	t0 = qc::VR_Carry_Held(G->self, G->cVR_OffHand) == m;
 	if (QI(t0))
 	{
 		// VR_Hand_Release(self, cVR_OffHand, "throw");
 		qc::VR_Hand_Release(G->self, G->cVR_OffHand, QSTRS(54258, "throw"));
 	}
 	// if(VR_Carry_Held(self, cVR_MainHand) == m)
-	t0 = qc::VR_Carry_Held(G->self, G->TRUE_) == m.ofs ();
+	t0 = qc::VR_Carry_Held(G->self, G->TRUE_) == m;
 	if (QI(t0))
 	{
 		// VR_Hand_Release(self, cVR_MainHand, "throw");

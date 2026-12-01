@@ -46,14 +46,14 @@ namespace qc
 {
 
 // vr_stalepose_test.qc:33
-int VR_SPT_Name (float k)
+Str VR_SPT_Name (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SPT_Name);
 	// VR_AM_Row(k);
 	qc::VR_AM_Row(k);
 	// return vr_am_name;
-	return G->vr_am_name.id ();
+	return G->vr_am_name;
 }
 
 // vr_stalepose_test.qc:40
@@ -150,7 +150,7 @@ float VR_SPT_Arm (Ent g_, Str what)
 	glm::vec3 f, m, fw, a, b, at, rst, ternary_77528, up, lf, v0;
 	bool t7;
 	// string wn = sprintf("stalepose %s %s", VR_SPT_Name(vr_spt_k), what);
-	I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_spt_k);
+	I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_spt_k).id ();
 	wn = bi::sprintf (QSTRS(73898, "stalepose %s %s"), F(OFS_RETURN), what).id ();
 	// vector f = weapondrawnpose(g, 0, 37);
 	f = bi::weapondrawnpose (g_, 0.0f, 37.0f);
@@ -337,7 +337,7 @@ void VR_SPT_Frame ()
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
 		G->vr_agk_test_hold = 2.0f;
 		// vr_agt_grunt = g = VR_AGT_Spawn(-1, 60);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(-1.0f, 60.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(-1.0f, 60.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = game::Ent (I(OFS_RETURN));
 		// vr_spt_still = 0;
@@ -382,7 +382,7 @@ void VR_SPT_Frame ()
 			if (t > 10.0f)
 			{
 				// VR_AGT_Check(sprintf("stalepose %s guard: timed out (its drawn forearm never still)", VR_SPT_Name(vr_spt_k)),
-				I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_spt_k);
+				I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_spt_k).id ();
 				// FALSE);
 				F(OFS_PARM0) = bi::sprintf (QSTRS(73908, "stalepose %s guard: timed out (its drawn forearm never still..."), F(OFS_RETURN)).bits ();
 				F(OFS_PARM1) = G->cVR_OffHand;
@@ -405,7 +405,7 @@ s744183:
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove(Ent (g_));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SWORD, 60);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 60.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 60.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = game::Ent (I(OFS_RETURN));
 		// vr_spt_done = FALSE;
@@ -445,7 +445,7 @@ s744183:
 			if (t > 10.0f)
 			{
 				// VR_AGT_Check(sprintf("stalepose %s swing: timed out (its sword never drawn)", VR_SPT_Name(vr_spt_k)), FALSE);
-				I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_spt_k);
+				I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_spt_k).id ();
 				F(OFS_PARM0) = bi::sprintf (QSTRS(73909, "stalepose %s swing: timed out (its sword never drawn)"), F(OFS_RETURN)).bits ();
 				F(OFS_PARM1) = G->cVR_OffHand;
 				QCPP_CALL(744227, 2, qct::VR_AGT_Check);
@@ -482,7 +482,7 @@ s744183:
 	if (G->vr_agt_step == 4.0f)
 	{
 		// string wn = sprintf("stalepose %s swing", VR_SPT_Name(vr_spt_k));
-		I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_spt_k);
+		I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_spt_k).id ();
 		wn = bi::sprintf (QSTRS(73910, "stalepose %s swing"), F(OFS_RETURN)).id ();
 		// if(!vr_spt_armdone && vlen(weapondrawnpose(g, 0, 37) - weapondrawnpose(g, 0, 38)) >= VR_SPT_ARM_APART)
 		t0 = !G->vr_spt_armdone;
@@ -623,7 +623,7 @@ namespace qct
 void VR_SPT_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_SPT_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_SPT_Name (F(OFS_PARM0)).id ();
 }
 void VR_SPT_Blow ()
 {

@@ -325,7 +325,7 @@ void VR_AGDD_Phase (Str what, float ok)
 	int head, ternary;
 	// string head = sprintf("dualdisarm %g (kind %g, %s) %s", vr_agdd_case, VR_AGDD_Kind(vr_agdd_case), VR_AGT_Name(VR_AGDD_Wid(vr_agdd_case)), what);
 	t0 = qc::VR_AGDD_Kind(G->vr_agdd_case);
-	I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGDD_Wid(G->vr_agdd_case));
+	I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGDD_Wid(G->vr_agdd_case)).id ();
 	head = bi::sprintf (QSTRS(73676, "dualdisarm %g (kind %g, %s) %s"), G->vr_agdd_case, t0, F(OFS_RETURN), what).id ();
 	// vr_agdd_bad ? sprintf(" (%s)", vr_agdd_badwhy) : ""), ok && vr_agdd_gap <= VR_AGDD_GAP && vr_agdd_bad == 0 && vr_agdd_undrawn < 15);
 	if (G->vr_agdd_bad != 0.0f)
@@ -460,7 +460,7 @@ void VR_AGDD_Frame ()
 		{
 			ternary = 200.0f;
 		}
-		G->vr_agt_grunt = Ent (qc::VR_AGT_SpawnPair(t0, QF(t1), ternary));
+		G->vr_agt_grunt = qc::VR_AGT_SpawnPair(t0, QF(t1), ternary);
 		// vr_agaw_home = vr_agt_grunt.origin;
 		G->vr_agaw_home = E(G->vr_agt_grunt)->origin;
 		// vr_agdd_frames = 0;
@@ -514,7 +514,7 @@ void VR_AGDD_Frame ()
 			// VR_AGPT_EmptyHand(pl);
 			qc::VR_AGPT_EmptyHand(Ent (pl));
 			// pl.weaponmodel = WeaponIdToModel(WID_FIST, 0);
-			I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f);
+			I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f).id ();
 			Ent (pl).set (&qfields::weaponmodel, game::Str (I(OFS_RETURN)));
 			// localcmd("-grabmain\n");
 			bi::localcmd (QSTRS(59186, "-grabmain\n"));
@@ -695,7 +695,7 @@ void VR_AGDD_Frame ()
 		// vr_ag_tug_test_force = 0;
 		G->vr_ag_tug_test_force = 0.0f;
 		// VR_AGT_Print(sprintf("dualdisarm %g: tug over (%s): yours %s, it holds %s", c, vr_ag_tug_why, VR_AGT_Name(pl.weapon),
-		I(OFS_RETURN) = qc::VR_AGT_Name(E(pl)->weapon);
+		I(OFS_RETURN) = qc::VR_AGT_Name(E(pl)->weapon).id ();
 		// g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing"));
 		t1 = QI(F(OFS_RETURN));
 		if (E(g_)->vr_ag_prop)
@@ -779,11 +779,11 @@ void VR_AGDD_Frame ()
 				// pl.angles_y = pl.angles_y + 35;
 				QSETF(pl, fld::angles_y, 736708, E(pl)->angles.y + 35.0f);
 				// entity src = VR_AGT_Spawn(VR_AGDD_Wid(c), 60);
-				src = qc::VR_AGT_Spawn(qc::VR_AGDD_Wid(c), 60.0f);
+				src = qc::VR_AGT_Spawn(qc::VR_AGDD_Wid(c), 60.0f).ofs ();
 				// pl.angles_y = pl.angles_y - 35;
 				QSETF(pl, fld::angles_y, 736718, E(pl)->angles.y - 35.0f);
 				// vr_agdd_spare = VR_AG_DropHeld(src, '0 0 0');
-				G->vr_agdd_spare = Ent (qc::VR_AG_DropHeld(Ent (src), glm::vec3(0.0f, 0.0f, 0.0f)));
+				G->vr_agdd_spare = qc::VR_AG_DropHeld(Ent (src), glm::vec3(0.0f, 0.0f, 0.0f));
 				// VR_AGT_Remove(src);
 				qc::VR_AGT_Remove(Ent (src));
 			}

@@ -213,7 +213,7 @@ float VR_Deflect_SwingWhy (Ent b)
 }
 
 // vr_juice.qc:131
-int VR_Deflect_WhyName (Ent b)
+game::Str VR_Deflect_WhyName (Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Deflect_WhyName);
@@ -223,35 +223,35 @@ int VR_Deflect_WhyName (Ent b)
 	// if(w == VR_BAT_WHY_SPEED)  { return sprintf("its far end too slow, %.1f m/s of %.1f", b.bat_why_v, b.bat_why_need); }
 	if (w == G->TRUE_)
 	{
-		return bi::sprintf (QSTRS(54593, "its far end too slow, %.1f m/s of %.1f"), E(b)->bat_why_v, E(b)->bat_why_need).id ();
+		return bi::sprintf (QSTRS(54593, "its far end too slow, %.1f m/s of %.1f"), E(b)->bat_why_v, E(b)->bat_why_need);
 	}
 	// if(w == VR_BAT_WHY_WRIST)  { return sprintf("the hand itself too slow (a turn of the wrist), %.1f m/s of %.1f", b.bat_why_v, b.bat_why_need); }
 	if (w == G->VR_ATT_DAGGER_)
 	{
-		return bi::sprintf (QSTRS(54594, "the hand itself too slow (a turn of the wrist), %.1f m/s of ..."), E(b)->bat_why_v, E(b)->bat_why_need).id ();
+		return bi::sprintf (QSTRS(54594, "the hand itself too slow (a turn of the wrist), %.1f m/s of ..."), E(b)->bat_why_v, E(b)->bat_why_need);
 	}
 	// if(w == VR_BAT_WHY_RUN)    { return sprintf("from too near, %.2f m of %.2f", b.bat_why_v, b.bat_why_need); }
 	if (w == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return bi::sprintf (QSTRS(54595, "from too near, %.2f m of %.2f"), E(b)->bat_why_v, E(b)->bat_why_need).id ();
+		return bi::sprintf (QSTRS(54595, "from too near, %.2f m of %.2f"), E(b)->bat_why_v, E(b)->bat_why_need);
 	}
 	// if(w == VR_BAT_WHY_WIGGLE) { return "waved back and forth"; }
 	if (w == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QSTR(54596, "waved back and forth");
+		return game::Str (QSTR(54596, "waved back and forth"));
 	}
 	// if(w == VR_BAT_WHY_RELOAD) { return "taken down to reload"; }
 	if (w == G->AID_LAVA_NAILS_)
 	{
-		return QSTR(54597, "taken down to reload");
+		return game::Str (QSTR(54597, "taken down to reload"));
 	}
 	// if(w == VR_BAT_WHY_BACK)   { return "drawn back"; }
 	if (w == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return QSTR(54598, "drawn back");
+		return game::Str (QSTR(54598, "drawn back"));
 	}
 	// return "no swing";
-	return QSTR(54599, "no swing");
+	return game::Str (QSTR(54599, "no swing"));
 }
 
 // vr_juice.qc:144
@@ -851,7 +851,7 @@ void VR_Deflect (float xHand, Ent b)
 					Ent (e).set (&qfields::vr_deflect_rejected, G->time);
 					// e.owner.classname, xHand, VR_Deflect_WhyName(b), b.bat_newest > 0 ?
 					t1 = E(e)->owner.bits ();
-					I(OFS_RETURN) = qc::VR_Deflect_WhyName(b);
+					I(OFS_RETURN) = qc::VR_Deflect_WhyName(b).id ();
 					t9 = E(b)->bat_newest > 0.0f;
 					t2 = F(OFS_RETURN);
 					if (QI(t9))
@@ -1030,7 +1030,7 @@ void VR_Deflect_SwingWhy ()
 void VR_Deflect_WhyName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Deflect_WhyName (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_Deflect_WhyName (Ent (I(OFS_PARM0))).id ();
 }
 void VR_Deflect_Gravity ()
 {

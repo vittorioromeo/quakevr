@@ -557,7 +557,7 @@ void VR_Test_Missiles (float xRockets)
 		at = c + ((glm::vec3(0.0f, 0.0f, 1.0f) * halfh) * 0.349999994f);
 	}
 	// entity m = launch_spike(at - dir * 64, dir); // (in front of the player's hands, which it would meet)
-	m = qc::launch_spike(at - (dir * 64.0f), dir);
+	m = qc::launch_spike(at - (dir * 64.0f), dir).ofs ();
 	// if(xRockets == 2)
 	if (xRockets == 2.0f)
 	{
@@ -621,7 +621,7 @@ void VR_Test_MissilesReport ()
 }
 
 // weapons_test.qc:229
-int VR_Test_Fire (float xKind, glm::vec3 xAt)
+Ent VR_Test_Fire (float xKind, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Fire);
@@ -635,7 +635,7 @@ int VR_Test_Fire (float xKind, glm::vec3 xAt)
 }
 
 // weapons_test.qc:237
-int VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
+Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_FireFrom);
@@ -681,7 +681,7 @@ int VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		// FireBulletsImpl(1, dir, '0 0 0', from, 2048, FALSE); // (and the shot itself)
 		qc::FireBulletsImpl(1.0f, dir, glm::vec3(0.0f, 0.0f, 0.0f), from, 2048.0f, G->cVR_OffHand);
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// if(xKind == 2)
 	if (xKind == 2.0f)
@@ -717,7 +717,7 @@ int VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 	else if (xKind == 4.0f)
 	{
 		// m = LaunchLaser(from, dir);
-		m = qc::LaunchLaser(from, dir);
+		m = qc::LaunchLaser(from, dir).ofs ();
 		// else if(xKind >= 5)
 	}
 	else
@@ -725,14 +725,14 @@ int VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		if (xKind >= 5.0f)
 		{
 			// m = VR_ProjTest_Launch(xKind, from, dir); // (the other games' projectiles: vr_projhit_test.qc)
-			m = qc::VR_ProjTest_Launch(xKind, from, dir);
+			m = qc::VR_ProjTest_Launch(xKind, from, dir).ofs ();
 			// if(m == world)
 			if (!(m == G->world.ofs ())) goto s224802;
 			// return world;
-			return G->world.ofs ();
+			return G->world;
 		}
 		// m = launch_spike(from, dir);
-		m = qc::launch_spike(from, dir);
+		m = qc::launch_spike(from, dir).ofs ();
 		// if(xKind == 0)
 		if (xKind == 0.0f)
 		{
@@ -764,7 +764,7 @@ int VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 s224802:
 	Ent (m).set (&qfields::angles, bi::vectoangles (E(m)->velocity));
 	// return m;
-	return m;
+	return Ent (m);
 }
 
 // weapons_test.qc:310
@@ -1009,7 +1009,7 @@ void VR_GrenShot_TestDud ()
 	t0 = !qc::VRIsHandEmpty(G->self, G->cVR_OffHand);
 	if (!QI(t0))
 	{
-		I(OFS_RETURN) = qc::VR_Carry_Held(G->self, G->cVR_OffHand);
+		I(OFS_RETURN) = qc::VR_Carry_Held(G->self, G->cVR_OffHand).ofs ();
 		t1 = I(OFS_RETURN) != G->world.ofs ();
 	}
 	if (t0 || t1)
@@ -1028,7 +1028,7 @@ void VR_GrenShot_TestDud ()
 	// VR_HandGrenade_Take(cVR_OffHand);
 	qc::VR_HandGrenade_Take(G->cVR_OffHand);
 	// entity g = VR_Carry_Held(self, cVR_OffHand);
-	g_ = qc::VR_Carry_Held(G->self, G->cVR_OffHand);
+	g_ = qc::VR_Carry_Held(G->self, G->cVR_OffHand).ofs ();
 	// if(g == world || !g.vr_hgren)
 	if (g_ == G->world.ofs () || !E(g_)->vr_hgren)
 	{
@@ -1093,7 +1093,7 @@ void VR_Test_CrateCover ()
 	// traceline(at + '0 0 8', at - '0 0 256', TRUE, player); // (on the floor)
 	bi::traceline (at + glm::vec3(0.0f, 0.0f, 8.0f), at - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, Ent (player));
 	// entity cover = VR_Crate_TestSpawn(trace_endpos, 2, yaw, FALSE);
-	cover = qc::VR_Crate_TestSpawn(G->trace_endpos, 2.0f, yaw, G->cVR_OffHand);
+	cover = qc::VR_Crate_TestSpawn(G->trace_endpos, 2.0f, yaw, G->cVR_OffHand).ofs ();
 	// at = player.origin + right * 48 + fwd * 8;
 	v0 = E(player)->origin + (right * 48.0f);
 	at = v0 + (fwd * 8.0f);
@@ -1108,7 +1108,7 @@ void VR_Test_CrateCover ()
 	// at = trace_endpos - fwd * 32 - '0 0 16';
 	at = (G->trace_endpos - (fwd * 32.0f)) - glm::vec3(0.0f, 0.0f, 16.0f);
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
-	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f);
+	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f).ofs ();
 	// self = player;
 	G->self = Ent (player);
 	// if(!grunt)
@@ -1629,12 +1629,12 @@ void VR_Test_MissilesReport ()
 void VR_Test_Fire ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Test_Fire (F(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_Test_Fire (F(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void VR_Test_FireFrom ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Test_FireFrom (F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_Test_FireFrom (F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2)).ofs ();
 }
 void VR_GrenShot_TestShoot ()
 {

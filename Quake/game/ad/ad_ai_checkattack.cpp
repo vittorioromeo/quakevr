@@ -1485,7 +1485,7 @@ void ad_WizardCheckAttack ()
 	t0 = G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::ad_visblocked(Ent (QI(QF(qc::ad_SUB_entEnemyTarget()))));
+		F(OFS_RETURN) = qc::ad_visblocked(Ent (QI(qc::ad_SUB_entEnemyTarget().bits ())));
 	}
 	if (t0 || F(OFS_RETURN))
 	{
@@ -1673,7 +1673,7 @@ void ad_LostCheckAttack ()
 	if (G->time > E(G->self)->ad_attack_finished)
 	{
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.view_ofs, '0 0 24')) {
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 		t0 = QI(qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), E(G->self)->view_ofs, glm::vec3(0.0f, 0.0f, 24.0f)));
 		if (!t0)
 		{
@@ -1719,7 +1719,7 @@ void ad_JimCheckAttack ()
 			return;
 		}
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 		t0 = qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
@@ -1775,7 +1775,7 @@ void ad_JimCheckAttack ()
 		if (F(OFS_RETURN) < self->ad_attack_chance)
 		{
 			// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
-			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 			t0 = qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 			if (!QI(t0))
 			{
@@ -1836,7 +1836,7 @@ void ad_SweeperCheckAttack ()
 			return;
 		}
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 		t0 = qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
@@ -1949,7 +1949,7 @@ void ad_SentinelCheckAttack ()
 	if (G->time > self->ad_attack_finished)
 	{
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 		t0 = QI(qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)));
 		if (!t0)
 		{
@@ -2027,7 +2027,7 @@ void ad_CenturionCheckAttack ()
 			return;
 		}
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 		t0 = qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
@@ -2083,7 +2083,7 @@ void ad_CenturionCheckAttack ()
 		if (F(OFS_RETURN) < self->ad_attack_chance)
 		{
 			// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
-			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 			t0 = qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 			if (!QI(t0))
 			{
@@ -2139,7 +2139,7 @@ void ad_GargoyleCheckAttack ()
 			return;
 		}
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 		t0 = qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
@@ -2195,7 +2195,7 @@ void ad_GargoyleCheckAttack ()
 		if (F(OFS_RETURN) < self->ad_attack_chance)
 		{
 			// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
-			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 			t0 = qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 			if (!QI(t0))
 			{
@@ -2251,7 +2251,7 @@ void ad_GauntCheckAttack ()
 			return;
 		}
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 		t0 = qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
@@ -2307,7 +2307,7 @@ void ad_GauntCheckAttack ()
 		if (F(OFS_RETURN) < self->ad_attack_chance)
 		{
 			// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
-			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 			t0 = qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 			if (!QI(t0))
 			{
@@ -2427,7 +2427,7 @@ void ad_WraithCheckAttack ()
 			return;
 		}
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 		t0 = qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
@@ -2459,7 +2459,7 @@ void ad_WraithCheckAttack ()
 	if (G->time > self->ad_attack_finished)
 	{
 		// if (!ad_visblocked_wide(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 0')) {
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 		t0 = qc::ad_visblocked_wide(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{

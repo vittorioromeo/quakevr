@@ -1043,7 +1043,7 @@ void tbaby_mitosis (Ent, float)
 		// newSpawn.nextthink = time + 0.5;
 		Ent (newSpawn).set (&qfields::nextthink, G->time + 0.5f);
 		// sound(newSpawn, CHAN_VOICE, VR_SoundOr("blob/mytosis.wav", "blob/sight1.wav", "sound/blob/mytosis.wav"), 1, ATTN_NORM);
-		I(OFS_RETURN) = qc::VR_SoundOr(QSTRS(62051, "blob/mytosis.wav"), QSTRS(53641, "blob/sight1.wav"), QSTRS(62052, "sound/blob/mytosis.wav"));
+		I(OFS_RETURN) = qc::VR_SoundOr(QSTRS(62051, "blob/mytosis.wav"), QSTRS(53641, "blob/sight1.wav"), QSTRS(62052, "sound/blob/mytosis.wav")).id ();
 		qc::sound(Ent (newSpawn), G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	}
 	// };
@@ -1088,7 +1088,7 @@ void monster_tarbaby ()
 	// precache_sound2("blob/sight1.wav");
 	bi::precache_sound2 (QSTRS(53641, "blob/sight1.wav"));
 	// precache_sound2(VR_SoundOr("blob/mytosis.wav", "blob/sight1.wav", "sound/blob/mytosis.wav")); // (Rogue's, else the spawn's own)
-	bi::precache_sound2 (Str (QI (QF(qc::VR_SoundOr(QSTRS(62051, "blob/mytosis.wav"), QSTRS(53641, "blob/sight1.wav"), QSTRS(62052, "sound/blob/mytosis.wav"))))));
+	bi::precache_sound2 (Str (QI (qc::VR_SoundOr(QSTRS(62051, "blob/mytosis.wav"), QSTRS(53641, "blob/sight1.wav"), QSTRS(62052, "sound/blob/mytosis.wav")).bits ())));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))

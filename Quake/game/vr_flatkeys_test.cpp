@@ -102,9 +102,9 @@ void VR_FlatKeysTest_Frame ()
 	if (mode == 4.0f)
 	{
 		// entity hMain = VR_FlatGrab_Held(player, cVR_MainHand); // (a big prop dragged too)
-		hMain = qc::VR_FlatGrab_Held(Ent (player), G->TRUE_);
+		hMain = qc::VR_FlatGrab_Held(Ent (player), G->TRUE_).ofs ();
 		// entity hOff = VR_FlatGrab_Held(player, cVR_OffHand);
-		hOff = qc::VR_FlatGrab_Held(Ent (player), G->cVR_OffHand);
+		hOff = qc::VR_FlatGrab_Held(Ent (player), G->cVR_OffHand).ofs ();
 		// bprint(sprintf("flatkeys: held main %s %.0f %.0f %.0f ", hMain == world ? "-" : hMain.classname,
 		if (hMain == G->world.ofs ())
 		{
@@ -221,7 +221,7 @@ void VR_FlatKeysTest_Frame ()
 			return;
 		}
 		// entity left = VR_Carry_Held(player, cVR_MainHand);
-		left = qc::VR_Carry_Held(Ent (player), G->TRUE_);
+		left = qc::VR_Carry_Held(Ent (player), G->TRUE_).ofs ();
 		// VRIsHandWeaponless(player, cVR_MainHand) ? 1 : 0, left == world ? "empty" : left.classname));
 		t10 = E(player)->weapon;
 		if (((t10 + (E(player)->weapon2 * 0.0f)) == 0.0f) != 0.0f)
@@ -266,9 +266,9 @@ void VR_FlatKeysTest_Frame ()
 	t14 = qbi::floor(state / 16.0f) * 8.0f;
 	worn = t12 - t14;
 	// entity cMain = VR_Carry_Held(player, cVR_MainHand);
-	cMain = qc::VR_Carry_Held(Ent (player), G->TRUE_);
+	cMain = qc::VR_Carry_Held(Ent (player), G->TRUE_).ofs ();
 	// entity cOff = VR_Carry_Held(player, cVR_OffHand);
-	cOff = qc::VR_Carry_Held(Ent (player), G->cVR_OffHand);
+	cOff = qc::VR_Carry_Held(Ent (player), G->cVR_OffHand).ofs ();
 	// VRHasBit(player.vrbits0, QVR_VRBITS0_CROUCHED) ? 1 : 0, player.vr_stand, eye, player.origin_z,
 	if (!((!(float)((int)E(player)->vrbits0 & (int)8388608.0f)) != 0.0f))
 	{

@@ -77,7 +77,7 @@ void MG_T_Sink ()
 }
 
 // vr_mg_trigger_test.qc:15
-int MG_T_NewSink (Str name)
+Ent MG_T_NewSink (Str name)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_T_NewSink);
@@ -86,11 +86,11 @@ int MG_T_NewSink (Str name)
 	e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::targetname, name);
 	Ent (e).set (&qfields::use, G->MG_T_Sink);
-	return e;
+	return Ent (e);
 }
 
 // vr_mg_trigger_test.qc:18
-int MG_T_NewRelay (Str name)
+Ent MG_T_NewRelay (Str name)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_T_NewRelay);
@@ -99,7 +99,7 @@ int MG_T_NewRelay (Str name)
 	e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::target, name);
 	Ent (e).set (&qfields::use, G->SUB_UseTargets);
-	return e;
+	return Ent (e);
 }
 
 // vr_mg_trigger_test.qc:21
@@ -111,7 +111,7 @@ void MG_T_Fire (Str name, Ent actor)
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// entity r = MG_T_NewRelay(name); self = r; activator = actor; SUB_UseTargets(); remove(r); self = oldself;
-	r = qc::MG_T_NewRelay(name);
+	r = qc::MG_T_NewRelay(name).ofs ();
 	G->self = Ent (r);
 	G->activator = actor;
 	qc::SUB_UseTargets();
@@ -478,7 +478,7 @@ void MG_T_Start ()
 	qc::MG_T_NewSink(QSTRS(61385, "mgtt_delayed_sink"));
 	qc::MG_T_NewSink(QSTRS(61387, "mgtt_other_sink"));
 	// entity source = MG_T_NewRelay("mgtt_delayed_sink"); self = source;
-	source = qc::MG_T_NewRelay(QSTRS(61385, "mgtt_delayed_sink"));
+	source = qc::MG_T_NewRelay(QSTRS(61385, "mgtt_delayed_sink")).ofs ();
 	G->self = Ent (source);
 	// source.targetname = "mgtt_cancel"; source.delay = 0.1; activator = p;
 	Ent (source).set (&qfields::targetname, QSTRS(61423, "mgtt_cancel"));
@@ -499,7 +499,7 @@ void MG_T_Start ()
 	qc::VR_Test_Check(float(QCPP_ENOT(bi::find (G->world, fld::targetname, QSTRS(61423, "mgtt_cancel")).ofs ())), QSTRS(61425, "killtarget cancels source plus every pending use"));
 	bi::remove (Ent (killer));
 	// source = MG_T_NewRelay("mgtt_other_sink"); self = source; source.delay = 0.1; SUB_UseTargets();
-	source = qc::MG_T_NewRelay(QSTRS(61387, "mgtt_other_sink"));
+	source = qc::MG_T_NewRelay(QSTRS(61387, "mgtt_other_sink")).ofs ();
 	G->self = Ent (source);
 	Ent (source).set (&qfields::delay, 0.100000001f);
 	qc::SUB_UseTargets();
@@ -530,7 +530,7 @@ void MG_T_Start ()
 	Ent (loop).set (&qfields::spawnflags, 3.0f);
 	Ent (loop).set (&qfields::target, QSTRS(61427, "mgtt_loop_sink"));
 	// entity loopsink = MG_T_NewSink(loop.target); trigger_counter(); MG_counter_use(); MG_counter_use();
-	loopsink = qc::MG_T_NewSink(E(loop)->target);
+	loopsink = qc::MG_T_NewSink(E(loop)->target).ofs ();
 	qc::trigger_counter();
 	qc::MG_counter_use();
 	qc::MG_counter_use();
@@ -629,7 +629,7 @@ void MG_T_Start ()
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTRS(61436, "quake feedback never forces head angles or tracked position"));
 	// entity light_sink = MG_T_NewSink("mgtt_light_sink");
-	light_sink = qc::MG_T_NewSink(QSTRS(61393, "mgtt_light_sink"));
+	light_sink = qc::MG_T_NewSink(QSTRS(61393, "mgtt_light_sink")).ofs ();
 	// entity endpoint = spawn(); endpoint.targetname = "mgtt_light_end"; endpoint.target = light_sink.targetname;
 	endpoint = bi::spawn ().ofs ();
 	Ent (endpoint).set (&qfields::targetname, QSTRS(61437, "mgtt_light_end"));
@@ -1107,12 +1107,12 @@ void MG_T_Sink ()
 void MG_T_NewSink ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG_T_NewSink (Str (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::MG_T_NewSink (Str (I(OFS_PARM0))).ofs ();
 }
 void MG_T_NewRelay ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG_T_NewRelay (Str (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::MG_T_NewRelay (Str (I(OFS_PARM0))).ofs ();
 }
 void MG_T_Fire ()
 {

@@ -35,6 +35,7 @@ constexpr int VR_DropCapTest_Frame = 4071;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -93,7 +94,7 @@ void VR_DropCapTest_Think ()
 	const FnFrame frame (fnum::VR_DropCapTest_Think);
 	float k, others, held, most, t0, t3, t5, t9, t10;
 	int t11 = I(84051); // (read before written on a path: the VM's slot)
-	int p, m, w, runner, g_, runner2, ternary, t1, t6;
+	int p, m, w, g_, ternary, t1, t6;
 	glm::vec3 at, v0;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
@@ -181,13 +182,13 @@ void VR_DropCapTest_Think ()
 			if (t0 && QF(t1))
 			{
 				// entity runner = self;
-				runner = G->self.ofs ();
 				// self = p;
-				G->self = Ent (p);
-				// VR_EnemyGuns_TakeNearest();
-				qc::VR_EnemyGuns_TakeNearest();
-				// self = runner;
-				G->self = Ent (runner);
+				{
+					const SelfScope selfScope{Ent (p)};
+					// VR_EnemyGuns_TakeNearest();
+					qc::VR_EnemyGuns_TakeNearest();
+					// self = runner;
+				}
 				// vr_dct_tookone = 1;
 				G->vr_dct_tookone = 1.0f;
 				// dprint(sprintf("dctest: took one: hands %g %g\n", VRGetEntWeapon(p, cVR_MainHand), VRGetEntWeapon(p, cVR_OffHand)));
@@ -222,13 +223,13 @@ void VR_DropCapTest_Think ()
 		// g.angles_y = p.v_viewangle_y + 180;
 		QSETF(g_, fld::angles_y, 277785, E(p)->v_viewangle.y + 180.0f);
 		// entity runner2 = self;
-		runner2 = G->self.ofs ();
 		// self = g;
-		G->self = Ent (g_);
-		// VR_EnemyDispenser_Spawn(0);
-		qc::VR_EnemyDispenser_Spawn(0.0f);
-		// self = runner2;
-		G->self = Ent (runner2);
+		{
+			const SelfScope selfScope2{Ent (g_)};
+			// VR_EnemyDispenser_Spawn(0);
+			qc::VR_EnemyDispenser_Spawn(0.0f);
+			// self = runner2;
+		}
 		// vr_dct_made = vr_dct_made + 1;
 		G->vr_dct_made = G->vr_dct_made + 1.0f;
 		// return;
@@ -330,28 +331,28 @@ void VR_DropCapTest_Frame ()
 	// vector ahead = p.origin + v_forward * 100;
 	ahead = E(p)->origin + (G->v_forward * 100.0f);
 	// vr_dct_other1 = CreateThrownWeapon(p, WID_SHOTGUN, 0, WeaponInst_New(0), ahead + v_right * 30, '0 0 0', '0 0 0',
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 	// '0 0 0', FALSE, FALSE, 0);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = 0.0f;
 	G->vr_dct_other1 = Ent (QCALLI(qc::CreateThrownWeapon, p, 4.0f, 0.0f, F(OFS_RETURN), ahead + (G->v_right * 30.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 	// vr_dct_other2 = CreateThrownWeapon(p, WID_NAILGUN, 0, WeaponInst_New(0), ahead, '0 0 0', '0 0 0', '0 0 0', FALSE,
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 	// FALSE, 0);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = 0.0f;
 	G->vr_dct_other2 = Ent (QCALLI(qc::CreateThrownWeapon, p, 6.0f, 0.0f, F(OFS_RETURN), ahead, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 	// vr_dct_other3 = CreateThrownWeapon(p, WID_LASER_CANNON, 0, WeaponInst_New(0), ahead - v_right * 30, '0 0 0', '0 0 0',
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 	// '0 0 0', FALSE, FALSE, 0);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = 0.0f;
 	G->vr_dct_other3 = Ent (QCALLI(qc::CreateThrownWeapon, p, 12.0f, 0.0f, F(OFS_RETURN), ahead - (G->v_right * 30.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 	// vr_dct_flyer = CreateThrownWeapon(p, WID_CHAINSAW, 0, WeaponInst_New(50), ahead + '0 0 40', '0 0 0', '0 0 900',
-	I(OFS_RETURN) = qc::WeaponInst_New(50.0f);
+	I(OFS_RETURN) = qc::WeaponInst_New(50.0f).ofs ();
 	// '0 0 0', FALSE, FALSE, 0);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;

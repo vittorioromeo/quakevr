@@ -329,7 +329,7 @@ void VR_AGAP_Frame ()
 		// vr_agt_weapon2 = vr_agap_w2;
 		G->vr_agt_weapon2 = G->vr_agap_w2;
 		// vr_agt_grunt = VR_AGT_Spawn(w1, 160);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(w1, 160.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(w1, 160.0f);
 		// vr_agt_weapon2 = 0;
 		G->vr_agt_weapon2 = 0.0f;
 		// vr_agap_key = 0;
@@ -439,7 +439,7 @@ void VR_AGAP_Frame ()
 			// string what = sprintf("tag %g: row %g %s class %g pose %g phase %g", tag, vr_agap_first + vr_agap_row,
 			t0 = G->vr_agap_first + G->vr_agap_row;
 			// VR_AGT_Name(VR_AGAP_Set(vr_agap_set)), cls, vr_agap_pose, vr_agap_phase);
-			I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGAP_Set(G->vr_agap_set));
+			I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGAP_Set(G->vr_agap_set)).id ();
 			what = bi::sprintf (QSTRS(75274, "tag %g: row %g %s class %g pose %g phase %g"), tag, t0, F(OFS_RETURN), cls_, G->vr_agap_pose, G->vr_agap_phase).id ();
 			// VR_Test_Check(ok, sprintf("%s: reach short right %.2f left %.2f, off its second grip %.2f", what, m_x, m_y, m_z));
 			bi::sprintf (QSTRS(75275, "%s: reach short right %.2f left %.2f, off its second grip %...."), what, m.x, m.y, m.z);

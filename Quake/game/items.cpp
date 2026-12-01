@@ -139,6 +139,7 @@ constexpr int Backpack_Setup = 878;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -2327,7 +2328,7 @@ void VR_WeaponPickup_SetModel (Str xClassic, float xWeaponId)
 	int prop, ternary_77512, t0;
 	glm::vec3 clo, chi;
 	// string prop = WeaponIdToModel(xWeaponId, 0);
-	prop = qc::WeaponIdToModel(xWeaponId, 0.0f);
+	prop = qc::WeaponIdToModel(xWeaponId, 0.0f).id ();
 	// float hasProp = fileexists(prop);
 	hasProp = bi::fileexists (Str (prop));
 	// float hasClassic = fileexists(xClassic);
@@ -2426,7 +2427,7 @@ void impl_weapon_item (Str xModelName, float xWeaponId)
 	// self.vr_itemId = WeaponIdToItemId(self.weapon);
 	self.set (&qfields::vr_itemId, qc::WeaponIdToItemId(self->weapon));
 	// self.netname = WeaponIdToWeaponName(self.weapon);
-	self.set (&qfields::netname, game::Str (qc::WeaponIdToWeaponName(self->weapon)));
+	self.set (&qfields::netname, qc::WeaponIdToWeaponName(self->weapon));
 	// self.handtouch = weapon_touch;
 	self.set (&qfields::handtouch, G->weapon_touch);
 	// self.think2 = weapon_item_think;
@@ -2537,7 +2538,7 @@ void ammo_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ammo_touch);
 	float t1 = F(78229); // (read before written on a path: the VM's slot)
-	int stemp, t0;
+	int t0;
 	// if (self.model == string_null || self.solid == SOLID_NOT)
 	t0 = QI(QCPP_SEQ(E(G->self)->model, G->string_null));
 	if (!t0)
@@ -2670,13 +2671,13 @@ void ammo_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
 	// stemp = self;
-	stemp = G->self.ofs ();
 	// self = other;
-	G->self = G->other;
-	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo();
-	// self = stemp;
-	G->self = Ent (stemp);
+	{
+		const SelfScope selfScope (G->other);
+		// W_SetCurrentAmmo();
+		qc::W_SetCurrentAmmo();
+		// self = stemp;
+	}
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// self.solid = SOLID_NOT;
@@ -2957,9 +2958,9 @@ void impl_item_ammo_pickup (Str xModelNameSmall, Str xModelNameBig, float xAmmoC
 	float t1 = F(78229); // (read before written on a path: the VM's slot)
 	float t0;
 	// xModelNameSmall = AD_AmmoModel(xAmmoId, FALSE, xModelNameSmall); // AD support: appearance only, VR pickup remains owner
-	xModelNameSmall = Str (qc::AD_AmmoModel(xAmmoId, G->cVR_OffHand, xModelNameSmall));
+	xModelNameSmall = qc::AD_AmmoModel(xAmmoId, G->cVR_OffHand, xModelNameSmall);
 	// xModelNameBig = AD_AmmoModel(xAmmoId, TRUE, xModelNameBig); // AD support
-	xModelNameBig = Str (qc::AD_AmmoModel(xAmmoId, G->TRUE_, xModelNameBig));
+	xModelNameBig = qc::AD_AmmoModel(xAmmoId, G->TRUE_, xModelNameBig);
 	// if(!VR_Pack_AmmoAvailable(xAmmoId) || !fileexists(xModelNameSmall) || !fileexists(xModelNameBig))
 	t0 = !qc::VR_Pack_AmmoAvailable(xAmmoId);
 	if (!QI(t0))
@@ -2998,9 +2999,9 @@ void impl_item_ammo_pickup (Str xModelNameSmall, Str xModelNameBig, float xAmmoC
 	}
 	self.set (&qfields::weapon, xAmmoId);
 	// self.netname = VR_AmmoUtil_AmmoIdToNetname(xAmmoId);
-	self.set (&qfields::netname, game::Str (qc::VR_AmmoUtil_AmmoIdToNetname(xAmmoId)));
+	self.set (&qfields::netname, qc::VR_AmmoUtil_AmmoIdToNetname(xAmmoId));
 	// self.classname = VR_AmmoUtil_AmmoIdToItemName(xAmmoId);
-	self.set (&qfields::classname, game::Str (qc::VR_AmmoUtil_AmmoIdToItemName(xAmmoId)));
+	self.set (&qfields::classname, qc::VR_AmmoUtil_AmmoIdToItemName(xAmmoId));
 	// setsize(self, '0 0 0', xSize);
 	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), xSize);
 	// AD_AmmoBoxFit(xSize); // AD support: an AD ammo model's bounds and frame (vr_ad_bridge.qc)

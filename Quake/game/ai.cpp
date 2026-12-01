@@ -743,7 +743,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53624, "monster_ogre")))
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_SIGHT, "ogre/ogwake.wav"), 1, ATTN_NORM); // (QVR: MG3's rocket ogre's)
-		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(53628, "ogre/ogwake.wav"));
+		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(53628, "ogre/ogwake.wav")).id ();
 		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// };
 		return;
@@ -812,7 +812,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53640, "monster_ranged_knight")))
 	{
 		// sound(self, CHAN_VOICE, MG3_RKnight_SightSound(), 1, ATTN_NORM);
-		I(OFS_RETURN) = qc::MG3_RKnight_SightSound();
+		I(OFS_RETURN) = qc::MG3_RKnight_SightSound().id ();
 		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// };
 		return;

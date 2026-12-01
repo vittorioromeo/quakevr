@@ -54,6 +54,7 @@ constexpr int cu_target_playercount = 22514;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -190,7 +191,7 @@ void cu_trigger_relay_use ()
 		}
 		else
 		{
-			cu_dly = qc::cu_SUB_UseTargets();
+			cu_dly = qc::cu_SUB_UseTargets().ofs ();
 			// if (cu_dly)
 			if (cu_dly)
 			{
@@ -466,7 +467,7 @@ void cu_target_lock_do (Str cu_tname, float cu_locking)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_lock_do);
-	int cu_t, cu_oself;
+	int cu_t;
 	// if (cu_tname == cu_string_null) return;
 	if (QCPP_SEQ(cu_tname, G->cu_string_null))
 	{
@@ -488,13 +489,11 @@ s805235:
 	if (E(cu_t)->cu_lock)
 	{
 		// cu_oself = self;
-		cu_oself = G->self.ofs ();
 		// self = cu_t;
-		G->self = Ent (cu_t);
+		const SelfScope selfScope{Ent (cu_t)};
 		// self.cu_lock(!cu_locking);
 		QCALLD(E(G->self)->cu_lock, float(!cu_locking));
 		// self = cu_oself;
-		G->self = Ent (cu_oself);
 		// else
 		// if (cu_locking)
 	}
@@ -707,7 +706,7 @@ void cu_counter_use ()
 		return;
 	}
 	// self.enemy = cu_SUB_PlayerizeActivator();
-	self.set (&qfields::enemy, game::Ent (qc::cu_SUB_PlayerizeActivator()));
+	self.set (&qfields::enemy, qc::cu_SUB_PlayerizeActivator());
 	// if (self.spawnflags & 4)
 	if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 	{

@@ -261,95 +261,95 @@ void VR_AmmoUtil_AddAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 }
 
 // vr_ammoutil.qc:69
-int VR_AmmoUtil_AmmoIdToItemName (float xAid)
+game::Str VR_AmmoUtil_AmmoIdToItemName (float xAid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToItemName);
 	// if(xAid == AID_SHELLS)        { return ITEM_NAME_SHELLS; }
 	if (xAid == G->TRUE_)
 	{
-		return G->ITEM_NAME_SHELLS_;
+		return game::Str (G->ITEM_NAME_SHELLS_);
 	}
 	// if(xAid == AID_NAILS)         { return ITEM_NAME_SPIKES; }
 	if (xAid == G->VR_ATT_DAGGER_)
 	{
-		return G->ITEM_NAME_SPIKES_;
+		return game::Str (G->ITEM_NAME_SPIKES_);
 	}
 	// if(xAid == AID_ROCKETS)       { return ITEM_NAME_ROCKETS; }
 	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return G->ITEM_NAME_ROCKETS_;
+		return game::Str (G->ITEM_NAME_ROCKETS_);
 	}
 	// if(xAid == AID_CELLS)         { return ITEM_NAME_CELLS; }
 	if (xAid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return G->ITEM_NAME_CELLS_;
+		return game::Str (G->ITEM_NAME_CELLS_);
 	}
 	// if(xAid == AID_LAVA_NAILS)    { return ITEM_NAME_LAVA_SPIKES; }
 	if (xAid == G->AID_LAVA_NAILS_)
 	{
-		return G->ITEM_NAME_LAVA_SPIKES_;
+		return game::Str (G->ITEM_NAME_LAVA_SPIKES_);
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { return ITEM_NAME_MULTI_ROCKETS; }
 	if (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return G->ITEM_NAME_MULTI_ROCKETS_;
+		return game::Str (G->ITEM_NAME_MULTI_ROCKETS_);
 	}
 	// if(xAid == AID_PLASMA)        { return ITEM_NAME_PLASMA; }
 	if (xAid == G->AID_PLASMA_)
 	{
-		return G->ITEM_NAME_PLASMA_;
+		return game::Str (G->ITEM_NAME_PLASMA_);
 	}
 	// ASSERT(FALSE);
 	bi::bprint (QSTRS(54055, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemName' at 78\nExpr..."));
 	// return NULLSTR;
-	return I(616);
+	return game::Str (I(616));
 }
 
 // vr_ammoutil.qc:83
-int VR_AmmoUtil_AmmoIdToNetname (float xAid)
+game::Str VR_AmmoUtil_AmmoIdToNetname (float xAid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToNetname);
 	// if(xAid == AID_SHELLS)        { return "shells"; }
 	if (xAid == G->TRUE_)
 	{
-		return QSTR(54056, "shells");
+		return game::Str (QSTR(54056, "shells"));
 	}
 	// if(xAid == AID_NAILS)         { return "nails"; }
 	if (xAid == G->VR_ATT_DAGGER_)
 	{
-		return QSTR(54057, "nails");
+		return game::Str (QSTR(54057, "nails"));
 	}
 	// if(xAid == AID_ROCKETS)       { return "rockets"; }
 	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QSTR(54058, "rockets");
+		return game::Str (QSTR(54058, "rockets"));
 	}
 	// if(xAid == AID_CELLS)         { return "cells"; }
 	if (xAid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QSTR(54059, "cells");
+		return game::Str (QSTR(54059, "cells"));
 	}
 	// if(xAid == AID_LAVA_NAILS)    { return "lava nails"; }
 	if (xAid == G->AID_LAVA_NAILS_)
 	{
-		return QSTR(54060, "lava nails");
+		return game::Str (QSTR(54060, "lava nails"));
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { return "multi rockets"; }
 	if (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return QSTR(54061, "multi rockets");
+		return game::Str (QSTR(54061, "multi rockets"));
 	}
 	// if(xAid == AID_PLASMA)        { return "plasma"; }
 	if (xAid == G->AID_PLASMA_)
 	{
-		return QSTR(53560, "plasma");
+		return game::Str (QSTR(53560, "plasma"));
 	}
 	// ASSERT(FALSE);
 	bi::bprint (QSTRS(54062, "Assertion failure!\n'VR_AmmoUtil_AmmoIdToNetname' at 92\nExpre..."));
 	// return NULLSTR;
-	return I(616);
+	return game::Str (I(616));
 }
 
 // vr_ammoutil.qc:97
@@ -501,12 +501,12 @@ void VR_AmmoUtil_AddAmmoCountByAmmoId ()
 void VR_AmmoUtil_AmmoIdToItemName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AmmoUtil_AmmoIdToItemName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AmmoUtil_AmmoIdToItemName (F(OFS_PARM0)).id ();
 }
 void VR_AmmoUtil_AmmoIdToNetname ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AmmoUtil_AmmoIdToNetname (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AmmoUtil_AmmoIdToNetname (F(OFS_PARM0)).id ();
 }
 void VR_AmmoUtil_DelAmmoCountByAmmoId ()
 {

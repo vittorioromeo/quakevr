@@ -7,6 +7,7 @@
 #include "q_defs.h"
 #include "cvar.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
@@ -47,6 +48,12 @@ void worldDraw(int panel, int page, float (&transform)[4], bool held = false);
 // What worldDraw's page drew (its rows: label to value, menu coordinates x0 y0 x1 y1), of the rows between `top` and
 // `bottom` (top >= bottom: all of them). False: no rows.
 [[nodiscard]] bool worldContent(float top, float bottom, float (&box)[4]);
+// Whether a world panel shows `page` in this mode: a row of this mode's on it (tutfix3: vrtutorial's Swimming Style has
+// none on a flat screen, so its panel is not there at all, rather than greyed rows).
+[[nodiscard]] bool worldPageShown(int page);
+// (Tests) Each value `page`'s rows can show, one setting and value a pair: a cycle's choices, a slider's ends, an
+// Ironwail row's steps (taken by stepping it, put back). The panel's layout must hold through them all (tutfix3).
+void worldPageValues(int page, za::Vector<cvar_t*>& settings, za::Vector<za::String>& values);
 void worldMouse(int panel, int page, float x, float y, bool held);
 void worldClick(int panel, int page, bool down);
 // The part of its page panel `panel` shows (menu coordinates x0 y0 x1 y1): a drop-down opened on it stays inside.

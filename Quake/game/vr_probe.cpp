@@ -338,7 +338,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 		break;
 	}
 	// string mdl = VR_EnemyDispenser_Model(choice);
-	mdl = qc::VR_EnemyDispenser_Model(choice);
+	mdl = qc::VR_EnemyDispenser_Model(choice).id ();
 	// if(mdl != NULLSTR && !fileexists(mdl))
 	t0 = QCPP_SNE(mdl, I(616));
 	if (QI(t0))

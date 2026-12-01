@@ -37,6 +37,7 @@ constexpr int AD_PelletMatTest = 19763;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -401,12 +402,11 @@ void AD_ShotsTest (float request, Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ShotsTest);
 	float ad, corpse, ternary_77512, ternary_77514, playerSpeed, enemySpeed, pmul, emul, pok, eok, bat, t0;
-	int os, g_, ternary_77511, r, shooter, ternary_77522, shooter_77523, g__77524, rocket;
+	int g_, ternary_77511, r, shooter, ternary_77522, shooter_77523, g__77524, rocket;
 	glm::vec3 at, ternary, v0;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// if(request <= 57)
 	if (request <= 57.0f)
 	{
@@ -438,7 +438,7 @@ void AD_ShotsTest (float request, Ent p)
 		{
 			ternary_77511 = G->monster_army.num ();
 		}
-		g_ = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), game::Fn (ternary_77511), at);
+		g_ = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), game::Fn (ternary_77511), at).ofs ();
 		// if(g.mdl != "") setmodel(g, g.mdl);
 		if (QI(QCPP_SNE(E(g_)->mdl, QSTR(53425, ""))))
 		{
@@ -621,7 +621,6 @@ void AD_ShotsTest (float request, Ent p)
 		Ent (shooter_77523).set (&qfields::nextthink, G->time + 5.0f);
 		// self = os;
 	}
-	G->self = Ent (os);
 	// };
 }
 
@@ -631,7 +630,7 @@ void AD_PelletMat_Step ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_PelletMat_Step);
 	float k, metal, wood, blood, elsewhere, ok, spread, t0;
-	int p, what, ternary, ternary_77507, ternary_77509, ternary_77510, ternary_77511, t, ternary_77513, ternary_77514, os;
+	int p, what, ternary, ternary_77507, ternary_77509, ternary_77510, ternary_77511, t, ternary_77513, ternary_77514;
 	glm::vec3 eye, at, dir;
 	// entity p = self.owner;
 	p = E(G->self)->owner.ofs ();
@@ -718,7 +717,7 @@ void AD_PelletMat_Step ()
 	// entity t = k == 0 ? VR_FuelTank_TestWorn(p) : (k == 1 ? adpellets_crate : adpellets_grunt);
 	if (k == 0.0f)
 	{
-		t0 = QF(qc::VR_FuelTank_TestWorn(Ent (p)));
+		t0 = qc::VR_FuelTank_TestWorn(Ent (p)).bits ();
 		ternary_77513 = QI(t0);
 	}
 	else
@@ -759,31 +758,31 @@ void AD_PelletMat_Step ()
 	// vr_ad_blood_watched = 0;
 	G->vr_ad_blood_watched = 0.0f;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
-	// vector eye = p.origin + p.view_ofs;
-	eye = E(p)->origin + E(p)->view_ofs;
-	// vector at = (t.absmin + t.absmax) * 0.5;
-	at = (E(t)->absmin + E(t)->absmax) * 0.5f;
-	// vector dir = normalize(at - eye);
-	dir = qbi::normalize(at - eye);
-	// float spread = cvar_hget(cvarh_vr_ad_pellet_spread);
-	spread = qbi::cvar_hget(G->cvarh_vr_ad_pellet_spread);
-	// cvar_set("vr_ad_pellet_spread", "0");
-	bi::cvar_set (QSTRS(51132, "vr_ad_pellet_spread"), QSTRS(53525, "0"));
-	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 6);
-	qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 4.0f, 0.0f, 6.0f);
-	// AD_FirePellets(cVR_MainHand, 1, dir, '0 0 0', eye);
-	qc::AD_FirePellets(G->TRUE_, 1.0f, dir, glm::vec3(0.0f, 0.0f, 0.0f), eye);
-	// VRGiveEntWeapon(p, cVR_MainHand, WID_SUPER_SHOTGUN, 0, 6);
-	qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 5.0f, 0.0f, 6.0f);
-	// AD_FirePellets(cVR_MainHand, 7, dir, '0 0 0', eye);
-	qc::AD_FirePellets(G->TRUE_, 7.0f, dir, glm::vec3(0.0f, 0.0f, 0.0f), eye);
-	// cvar_set("vr_ad_pellet_spread", ftos(spread));
-	bi::cvar_set (QSTRS(51132, "vr_ad_pellet_spread"), Str (QI (bi::ftos (spread).bits ())));
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope{Ent (p)};
+		// vector eye = p.origin + p.view_ofs;
+		eye = E(p)->origin + E(p)->view_ofs;
+		// vector at = (t.absmin + t.absmax) * 0.5;
+		at = (E(t)->absmin + E(t)->absmax) * 0.5f;
+		// vector dir = normalize(at - eye);
+		dir = qbi::normalize(at - eye);
+		// float spread = cvar_hget(cvarh_vr_ad_pellet_spread);
+		spread = qbi::cvar_hget(G->cvarh_vr_ad_pellet_spread);
+		// cvar_set("vr_ad_pellet_spread", "0");
+		bi::cvar_set (QSTRS(51132, "vr_ad_pellet_spread"), QSTRS(53525, "0"));
+		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 6);
+		qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 4.0f, 0.0f, 6.0f);
+		// AD_FirePellets(cVR_MainHand, 1, dir, '0 0 0', eye);
+		qc::AD_FirePellets(G->TRUE_, 1.0f, dir, glm::vec3(0.0f, 0.0f, 0.0f), eye);
+		// VRGiveEntWeapon(p, cVR_MainHand, WID_SUPER_SHOTGUN, 0, 6);
+		qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 5.0f, 0.0f, 6.0f);
+		// AD_FirePellets(cVR_MainHand, 7, dir, '0 0 0', eye);
+		qc::AD_FirePellets(G->TRUE_, 7.0f, dir, glm::vec3(0.0f, 0.0f, 0.0f), eye);
+		// cvar_set("vr_ad_pellet_spread", ftos(spread));
+		bi::cvar_set (QSTRS(51132, "vr_ad_pellet_spread"), Str (QI (bi::ftos (spread).bits ())));
+		// self = os;
+	}
 	// self.cnt = 1;
 	game::self ().set (&qfields::cnt, 1.0f);
 	// self.nextthink = time + 0.4;
@@ -809,10 +808,10 @@ void AD_PelletMatTest (Ent p)
 	qc::VR_FuelTank_TestWearer(p, 26.0f, 160.0f);
 	// adpellets_crate = AD_TestSpawn("vr_crate", vr_crate, p.origin + fw * 110 - rt * 70 + '0 0 -8');
 	v0 = E(p)->origin + (fw * 110.0f);
-	G->adpellets_crate = Ent (qc::AD_TestSpawn(QSTRS(55168, "vr_crate"), G->vr_crate, (v0 - (rt * 70.0f)) + glm::vec3(0.0f, 0.0f, -8.0f)));
+	G->adpellets_crate = qc::AD_TestSpawn(QSTRS(55168, "vr_crate"), G->vr_crate, (v0 - (rt * 70.0f)) + glm::vec3(0.0f, 0.0f, -8.0f));
 	// adpellets_grunt = AD_TestSpawn("monster_army", monster_army, p.origin + fw * 130 + rt * 80);
 	v0 = E(p)->origin + (fw * 130.0f);
-	G->adpellets_grunt = Ent (qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, v0 + (rt * 80.0f)));
+	G->adpellets_grunt = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, v0 + (rt * 80.0f));
 	// setsize(adpellets_grunt, '-16 -16 -24', '16 16 32');
 	bi::setsize (G->adpellets_grunt, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// adpellets_grunt.flags = adpellets_grunt.flags | FL_MONSTER | FL_ONGROUND;

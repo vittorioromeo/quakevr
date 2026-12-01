@@ -305,7 +305,7 @@ void VR_WallTorch_TestShot ()
 		return;
 	}
 	// vr_wt_test_missile = VR_Test_Fire(kind, mid);
-	G->vr_wt_test_missile = Ent (qc::VR_Test_Fire(kind, mid));
+	G->vr_wt_test_missile = qc::VR_Test_Fire(kind, mid);
 	// if(kind == 2 && vr_wt_test_missile != world)
 	if ((kind == 2.0f) && (G->vr_wt_test_missile != G->world))
 	{

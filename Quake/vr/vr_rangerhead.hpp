@@ -31,6 +31,7 @@ namespace qvr::rangerhead
 
 void init();   // the vr_body_head_* callbacks
 void info_f(); // vr_body_head_info: the option, the meshes placed, where his head and the neck's top are
+void skinMaskCheck_f(); // vr_body_skin_mask_check [skin]: the skin colour's mask on the neck, his face and his helmet (a test)
 // Whether the model named so has the detailed head's mesh after its own (vr_wounds.cpp: its masks still the first's; his
 // texture coordinates in the body's head block, his wounds painted there: VR_RangerHeadPaints).
 [[nodiscard]] bool hasOwnMesh(const char* modelName);
