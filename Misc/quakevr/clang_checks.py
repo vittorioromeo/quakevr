@@ -97,7 +97,8 @@ def pick_files(opts, rules):
     if opts["files"]:
         out = []
         for f in opts["files"]:
-            rel = os.path.relpath(os.path.abspath(f), REPO).replace("\\", "/")
+            p = f if os.path.isabs(f) or not os.path.exists(os.path.join(REPO, f)) else os.path.join(REPO, f)
+            rel = os.path.relpath(os.path.abspath(p), REPO).replace("\\", "/")
             if in_scope(rel, rules):
                 out.append(rel)
             else:
@@ -151,8 +152,16 @@ def cmd_format(opts):
     if opts["fix"]:
         for e in errors[:20]:
             print(e)
+        if errors:
+            return 1
+        # clang-format is not always idempotent (an alignment settles on the second pass): again until it is.
+        for _ in range(3):
+            again = dict(opts, fix=False, files=files, all=False)
+            if cmd_format_quiet(again) == 0:
+                break
+            run_pool(one, chunks, opts["jobs"])
         print("format: %d files formatted (%s)" % (len(files), what))
-        return 1 if errors else 0
+        return 0
     for b in sorted(bad):
         print("  not formatted: %s" % b)
     if bad:
@@ -161,6 +170,14 @@ def cmd_format(opts):
         return 1
     print("format: %d files clang-formatted (%s)" % (len(files), what))
     return 0
+
+
+def cmd_format_quiet(opts):
+    """cmd_format's check, its output swallowed: 0 when every file is formatted."""
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        return cmd_format(opts)
 
 
 # -- tidy -----------------------------------------------------------------------------------------------------------

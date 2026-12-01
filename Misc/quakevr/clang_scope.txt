@@ -11,8 +11,14 @@
 # The VR module.
 + Quake/vr/vr_*
 
-# The game code (QuakeC turned C++), but not its generated views, declarations and tables.
-+ Quake/game/**
+# The game code (QuakeC turned C++): NOT YET. Its text is a format tools read with whitespace-exact regexes (Tools/qvr_checks
+# test_numbers' dispatchers `name (args)`, statics/game_fnum's `constexpr int x = N;`, Misc/quakevr/game_frames.py's
+# QCPP_ENTERF(N) / QCPP_STATE( / `\tint x;` members, game_types.py, Misc/trenchbroom/fgdgen.py's spawn functions): a
+# trial reformat broke four of them. Make those tolerant of clang-format's spacing and alignment first, then turn the +
+# line on (with Quake/game/.clang-format: UseTab ForIndentation, SpaceBeforeParens Always, its own conventions) and
+# gate game_globals.h / game_fields.h (one tab-indented member a line, read by game_types.py and game_frames.py).
+# Its generated views, declarations and tables stay out either way.
+# + Quake/game/**
 - Quake/game/gview/**
 - Quake/game/decls/**
 - Quake/game/game_bi.h

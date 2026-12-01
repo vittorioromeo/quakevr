@@ -601,8 +601,9 @@ Scan scan(const fs::path& path)
                     beforeInit &= toks[k].t != "=" && toks[k].t != "[" && toks[k].t != "{";
                     d.nameLine = beforeInit ? toks[k].line : d.nameLine; // the name's line: before its initialiser
                 }
-                // `seat-shared: <why>` on the declaration's first line, the name's, or the line above the first
-                for(const int ln : {d.firstLine - 1, d.firstLine, d.nameLine})
+                // `seat-shared: <why>` on the declaration's first line, the name's, the line above the first, or its
+                // last (clang-format leaves a wrapped declaration's trailing comment on its last line)
+                for(const int ln : {d.firstLine - 1, d.firstLine, d.nameLine, toks[i].line})
                 {
                     d.marked |= ln >= 1 && static_cast<za::SizeT>(ln) <= lines.size() &&
                                 lines[static_cast<za::SizeT>(ln) - 1].find("seat-shared") != npos;
