@@ -217,6 +217,13 @@ float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm:
 // (mantleholster) That lean as the body was last posed with it (no easing): what carries the gear on the body with it
 // (avatar::Follower: the holsters and pouches).
 [[nodiscard]] glm::vec3 mantleLeanPosed();
+// (mantle4, his flat note 2026-12-01: "the camera doesn't follow the eyes anymore and I can see the back of my head and
+// torso during the mantle") The first-person view's shift for the eye at `eye` (view.c's VR_FlatViewLean, once a frame,
+// before the body is posed): the body's lean (mantleLean, stepped here) with the mantle's body animation drawn in first
+// person (vr_flat_mantle_fp), so the view stays at the drawn head's eyes; short of a wall in the way. Else none.
+[[nodiscard]] glm::vec3 mantleViewShift(const glm::vec3& eye);
+// and that shift as this frame's view had it (flatplay::bodyRide, viewMove: the body leans by itself, in pose()).
+[[nodiscard]] glm::vec3 mantleViewShifted();
 // and the lean's share of its most (0..1): the trunk's bend forward over the ledge (vr_flat_mantle_pitch, vr_avatar_pitch.cpp).
 [[nodiscard]] float mantleLeanShare();
 // Client: where drawnHand last put the drawn `hand`'s palm middle on its hold (world) -> true; false: not on one.

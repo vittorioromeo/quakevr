@@ -418,6 +418,8 @@ QVR_CVAR(vr_coop_flatseat_audio, "", CVAR_ARCHIVE | QVR_OWN) // Desk Player Audi
 QVR_CVAR(vr_coop_flatseat_audio_level, "0.5", CVAR_ARCHIVE | QVR_OWN) // Desk Player Volume, shared: the flat-screen player's listener's share in the one output (0 not heard; 1 as loud as yours); what you already hear is not added again
 QVR_CVAR(vr_menu_desk_audio, "0", CVAR_NONE)      // Sound page's Desk Player Audio Output: the output device's index in its list (0 Default (system)); a menu wrapper for vr_coop_flatseat_audio, never saved
 QVR_CVAR(vr_coop_markers_hidden, "1", CVAR_ARCHIVE | QVR_OWN) // ... a player in the view's field but behind a wall: 1 his marker dimmed where he is; 0 an arrow at the edge, as one out of view
+QVR_CVAR(vr_coop_markers_icons, "1", CVAR_ARCHIVE | QVR_OWN) // nameicons: 1 each marker's name with a small icon of his control scheme (a headset, keyboard and mouse, a gamepad: vr_playerscheme.cpp); 0 none
+QVR_CVAR(vr_coop_markers_scheme, "0", CVAR_NONE) // nameicons, Debug: the control scheme this game's players say they use (their marker's icon on every screen): 0 the real one; 1 headset, 2 keyboard and mouse, 3 gamepad
 QVR_CVAR(vr_voicechat_test_tone, "0", CVAR_NONE)  // test: a tone of this many Hz in place of the microphone (0: the microphone; the multiplayer harness's mp_voice; -1: twelve tones 100 Hz-16 kHz at once, the frequency response's, voicemic2)
 QVR_CVAR(vr_voicechat_test_level, "0.25", CVAR_NONE) // test: vr_voicechat_test_tone's amplitude (0..1; 0 silence)
 QVR_CVAR(vr_voicechat_mic_test, "0", CVAR_NONE)   // Voice Chat page's Test Microphone (voicemic): 1 the microphone open, its level metered and played back to you; off when that page is not shown, never saved

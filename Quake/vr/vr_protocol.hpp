@@ -163,14 +163,15 @@ enum SvcQuakeVr : int
                                // svc_serverinfo, to each remote client (vr_mpdownload.cpp: a client makes it its active
     // one, in place or leaving and joining again, or is refused when it lacks its data; its own
     // campaign back after it left); read whatever protocol the last server had, reliable
-    QVR_SVC_MELEEARC = 59, // [byte count] x ([short weapon entity][byte what | 128 fast][coord3 a], what 0: [coord3
-                           // b]): Show Melee Arcs' armed humanoids' swings this server frame (QC meleeshowfoe's what 0
-                           // the grip a, the tip b; 1 the butt a; 6 its blow landed at a), to the remote clients
-                           // drawing them (their vr_enemy_melee_arc_show on: the "vr_meleearcs_want 1" client command;
-                           // vr_meleeshow.cpp serverWrite), unreliable, mparcs
-    QVR_SVC_PLAYERPOS = 60, // [byte count] x ([byte client slot][coord3 origin][byte hue / 2, 255 none]): the other players'
-                            // places, for the player markers of those out of sight (vr_coopmarkers.cpp VR_WritePlayerPositions:
-                            // never in deathmatch, vr_coop_markers_sendhz a second), unreliable
+    QVR_SVC_MELEEARC = 59,  // [byte count] x ([short weapon entity][byte what | 128 fast][coord3 a], what 0: [coord3
+                            // b]): Show Melee Arcs' armed humanoids' swings this server frame (QC meleeshowfoe's what 0
+                            // the grip a, the tip b; 1 the butt a; 6 its blow landed at a), to the remote clients
+                            // drawing them (their vr_enemy_melee_arc_show on: the "vr_meleearcs_want 1" client command;
+                            // vr_meleeshow.cpp serverWrite), unreliable, mparcs
+    QVR_SVC_PLAYERPOS = 60, // [byte count] x ([byte client slot][coord3 origin][byte hue / 2, 255 none][byte control
+                            // scheme, 0 none: vr_playerscheme.hpp, nameicons]): the other players' places, for the
+                            // player markers of those out of sight (vr_coopmarkers.cpp VR_WritePlayerPositions: never
+                            // in deathmatch, vr_coop_markers_sendhz a second), unreliable
     QVR_SVC_MAPCHECK = 61, // [string map][long x2 its .bsp's hash, low half first][long x2 its permanent entities' companion
                            // file's, 0 none]: the server's map files, answering a joining client's "vr_mapcheck_ask" (sent
                            // only when asked: an older client never gets it; vr_mapcheck.cpp compares them with its own, mapcheck), reliable

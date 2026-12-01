@@ -124,7 +124,8 @@ constexpr Def defs[] = {
     {"translucent", Render, "translucent"},
     {"env cubes", Render, "env cube|env cube build"},
     {"post-process", Render, "postprocess|bloom|upscale|resolve/warp|refraction resolve"},
-    {"ui/hud/menu", Render, "ui|hud panel|2D|gadget hologram|gadget fps|gadget screen|lines|vr opaque (text3d)"},
+    {"ui/hud/menu", Render, "ui|hud panel|2D|gadget hologram|gadget fps|gadget screen|lines|vr opaque (text3d)|seat hud"},
+    {"sight colours", Render, "sight colours"}, // splitprof: a splitscreen seat's iron sights' colour given to the sighted skins (vr_sights.cpp)
     {"wound paint", Render, "wounds"},
     {"flashlight cord", Render, "flashlight cord|flashlight cord draw"},
     {"grapple rope", Render, "grapple rope|grapple rope upload|grapple rope draw"}, // vr_rope.cpp: its curve (made with the temp entities), its links bent on the GPU
@@ -163,16 +164,21 @@ constexpr int Other    = sysIndex("other");
 static_assert(FrameCap >= 0 && Profiler >= 0 && Other >= 0);
 
 // The views: each scope's time is also one view's (the eyes' scopes, the window's; the rest is shared: the simulation,
-// the shadow maps drawn in the left eye's setup are the left eye's).
+// the shadow maps drawn in the left eye's setup are the left eye's). Splitscreen's seats each a view (splitprof: their
+// passes' scopes "seat 1".."seat 4", gl_screen_drawsbar.c).
 enum View
 {
     Shared,
     EyeL,
     EyeR,
     Window,
+    Seat1,
+    Seat2,
+    Seat3,
+    Seat4,
     ViewCount
 };
-constexpr const char* viewNames[ViewCount] = {"shared", "eye L", "eye R", "window"};
+constexpr const char* viewNames[ViewCount] = {"shared", "eye L", "eye R", "window", "seat 1", "seat 2", "seat 3", "seat 4"};
 
 // Counts a frame.
 enum Count
@@ -734,9 +740,14 @@ void report_f()
                period,
                s.busySum / frames,
                s.busyMax);
-    Con_Printf("views (the rest is shared):");
-    for (int v = EyeL; v < ViewCount; v++)
+    // (splitprof: the views drawn, the shared rest; the eyes and the window always, as before)
+    Con_Printf("views:");
+    for (int v = 0; v < ViewCount; v++)
     {
+        if (v >= Seat1 && s.viewSum[v] <= 0.0 && s.gpuViewSum[v] <= 0.0)
+        {
+            continue;
+        }
         Con_Printf("  %s %.3f (gpu %.3f)", viewNames[v], s.viewSum[v] / frames, s.gpuViewSum[v] / gpuFrames);
     }
     Con_Printf("\ncounts a frame (avg/max):");
@@ -909,6 +920,16 @@ void classify(const char* name, int parentSystem, int parentView, int& system, i
     else if (inList("mirror|spectator|window view", name))
     {
         view = Window;
+    }
+    else
+    {
+        for (int v = Seat1; v <= Seat4; v++)
+        {
+            if (ZA_STRCMP(name, viewNames[v]) == 0)
+            {
+                view = v;
+            }
+        }
     }
 }
 

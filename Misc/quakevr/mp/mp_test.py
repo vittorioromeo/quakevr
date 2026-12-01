@@ -48,6 +48,9 @@ Tests:
              screenshot pair (B facing A); A's Height raised: B's copy grows by as much (its scale and shoulders), as A's own.
     prefs    per-player preferences (vr_clientprefs.cpp): A on the Sticky weapon grip, B on Hold (the server's own):
              each given a shotgun with his grips let go, A keeps it and B's falls; then the other way round.
+    schemes  (nameicons) each player's control scheme for his marker's icon (vr_playerscheme.cpp): VR A and flat B each
+             have the other's (headset, keyboard and mouse); B's pad stick moved: A has his gamepad, live; the pad gone:
+             keyboard and mouse again; A says a gamepad (vr_coop_markers_scheme 3): B has it; back to his headset.
     grab     the rig up: the server has each player's fists as his client poses them; B's shotgun falls from his
              open hand and he closes it on it: taken, judged by his own fist on the dedicated server.
     guard    (review 2026-11-18 finding 1) a remote player's own values held to a body's bounds (vr_moveguard.hpp): A,
@@ -3489,6 +3492,42 @@ def prefs(s):
             got.get(eb, {}).get("vr_weapon_grip_mode") == 1.0, "server: %s" % got)
     b.cmd(give)
     weapons_held(s, srv, ea, eb, eb, ea, "A Hold, B Sticky")
+
+
+def schemes_of(inst):
+    """vr_coop_markers_report on a client -> {slot (1-based, the entity): scheme name} (its "seat 1 schemes:" line)."""
+    since = inst.mark()
+    inst.cmd("vr_coop_markers_report; echo mp_schemes_done")
+    n, _ = inst.wait(r"mp_schemes_done", 10, since, "%s's schemes" % inst.name)
+    for l in inst.lines[since:n]:
+        if l.startswith("coopmarkers: seat 1 schemes:"):
+            return {int(k): v for k, v in re.findall(r"(\d+)=(\w+)", l.split(":", 2)[2])}
+    return {}
+
+
+def schemes(s):
+    """(nameicons) Each player's control scheme (vr_playerscheme.cpp: the "vr_scheme" client command, a byte in
+    QVR_SVC_PLAYERPOS's records) reaches the other client, live as it changes: VR A (the mock headset) and flat B."""
+    srv, a, b, ea, eb = join(s, flat="B")
+
+    def until(inst, ent, want, what):
+        got = {}
+        for _ in range(100):  # (each a report round trip: the scheme up and back takes a few)
+            got = schemes_of(inst)
+            if got.get(ent) == want:
+                break
+        s.check(what, got.get(ent) == want, "%s has %s" % (inst.name, got))
+
+    until(a, eb, "kbm", "A has flat B's scheme: keyboard and mouse")
+    until(b, ea, "headset", "B has VR A's scheme: the headset")
+    b.cmd("seat_mockpad 0 1; seat_mockpad 0 1 0 -0.6 0 0")  # (his spare pad on, its stick pushed: a gamepad now)
+    until(a, eb, "gamepad", "B moves his pad's stick: A has his gamepad, live")
+    b.cmd("seat_mockpad 0 1 0 0 0 0; seat_mockpad 0 0")
+    until(a, eb, "kbm", "B's pad gone: A has his keyboard and mouse again")
+    a.cmd("vr_coop_markers_scheme 3")
+    until(b, ea, "gamepad", "A says a gamepad (vr_coop_markers_scheme 3): B has it")
+    a.cmd("vr_coop_markers_scheme 0")
+    until(b, ea, "headset", "A back to his real scheme: B has his headset again")
 
 
 def own_prefs(inst):
@@ -11758,6 +11797,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             body(s)
         elif test == "mp_prefs":
             prefs(s)
+        elif test == "mp_schemes":
+            schemes(s)
         elif test == "mp_guard":
             guard(s)
         elif test == "mp_cmdguard":
@@ -11964,6 +12005,7 @@ SUITE = [
     ("mp_monkey", ()),
     ("mp_body", ()),
     ("mp_prefs", ()),
+    ("mp_schemes", ()),
     ("mp_grab", ()),
     ("mp_guard", ()),
     ("mp_teleport", ()),
@@ -12047,7 +12089,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"])
+    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -12115,7 +12157,7 @@ def main_run(args):
                 sys.exit(2)
     if args.test == "coop":
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
-    elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "grab", "guard", "teleport", "held", "ground",
+    elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground",
                        "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":

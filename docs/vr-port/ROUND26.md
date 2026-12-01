@@ -15477,7 +15477,57 @@ His start-up log (12.7 s to vrstart, flat, DLSS chosen) traced with his saves co
 - pole elbows: stale limit, not a pose fault: the approved ropeclimb3c pose reads 1.6 cm out of the shoulders on average (one frame 1.9 inside the line); limit now average >= 1 cm and least > -3 (was 3 and > 0). Look untouched.
 - chain clinks: the grip sound pushed the next clink 0.15 s off, and a climbed chain is knocked by the very regrabs (every 0.16 s), so none ever played. The push is gone; a ridden chain counts its hands-taking-holds knock as its speed (vr_physsound_chain_speed 60 kept). Held still stays quiet.
 - thumbs 59 vs 60: a limit question: flatThumbLeast 60 -> 45 (chain reads 59, ropejump 1.5 rope 50). Modes green: rope 12/0, pole 11/0, chain 7/0, climb3, strung, strungpole, wall, ropejump, polejump. slantjump fails 6/1 (jumped off the pole: -200 away from the pole, needs 170), not touched here, unexplained.
+## Splitscreen performance: sight colours swapped, per-seat visor layer, per-seat profiler views (branch agent/splitprof, 2026-12-01)
+His report: 360 fps single player, ~120 (his capture: 60) with two flat seats, DLSS off. His capture (e1m6 coop, 3440x1441) and
+his Tracy trace (F:/qvr_trace_splitscreen.tracy, 4545 frames) agree: per frame 60 "Texture upload"s, 28 "File open"s
+(3.3 ms CPU) + "File system probe" (2.1 ms), 4 "disk cache read"s, "visor layer" 2.23 ms CPU (2 a frame); GPU "3D" 19.8 ms
+of which ~11 ms outside every named zone (the uploads), visor 2.69 + visor panels 2.41, scene 2.46 (both seats).
+- Cause 1 (~13 ms): each seat has its own iron sights' colour (vr_player_hue), so VR_SightsApply at every seat's pass
+  re-uploaded every sighted weapon skin (palette, edge fill, normal maps read from the disk cache, mips): ~44 textures a
+  pass. Now TexMgr_SwapImagesNamed (gl_texmgr.c; Quake/vr/iw/gl_texmgr_variants.c) keeps each texture's image for the
+  colour it leaves (keyed by hue/saturation/front shift) and swaps the wanted one back in: an upload only the first time
+  a colour is seen. At most 3 kept per texture (pool 256); dropped on any other reload, filter change, free or vid_restart.
+  The textures named are found again only when textures come or go. A colour change from the menus still reloads.
+- Cause 2 (~1 ms CPU a seat): the flat visor's cached panel atlas (vr_visor.cpp LayerPass) was one for all seats, so
+  every seat's pass rebuilt it; now one per seat (layerPasses[seat], the program shared).
+- Profiler: each seat's pass is a view ("seat 1".."seat 4": vr_profile_report's views line shows shared + each seat,
+  CPU and GPU; CSV gains view_seat_N columns); scopes "sight colours" (its own system) and "seat hud" (ui/hud/menu).
+- Measured (flat, e1m6 coop, 3440x1440 hidden window, uncapped, fast-mode off, Release no-LTO, a busy machine: best of 3):
+  before 1 seat 349 fps (2.87 ms, GPU 1.40), 2 seats 54.1 fps (18.47 ms, GPU 15.1, CPU busy 18.4; "3D" self 11.6 CPU /
+  10.3 GPU, visor layer 2.08); after 1 seat 347 fps (2.88 ms, GPU 1.41), 2 seats 275 fps (3.64 ms, GPU 1.95, CPU busy
+  2.53): 79% of single player (target 50%). After, nothing large is left unattributed: top 2-seat GPU world+brush 0.64,
+  sky 0.33, visor 0.22, visor panels 0.19; CPU swap (waiting on the GPU) 1.6, shadow alias draw 0.33.
+- Pixdiff (deterministic 2-seat e1m1 shot, 960x540): 46 of 518400 pixels differ by at most 2/255, all at seat 2's visor
+  frame corners (its atlas now drawn incrementally as single player's is, not rebuilt every pass).
+- Tests: seat_opts_test.sh 45/0 (new checks: 2/3/4 seats each swap, 14 skins keyed, uploads once per colour),
+  split_upscale_test.sh 94/0, visor_test.sh 37/0, vr_sight_front_test 10/0.
+- Bench scripts (not committed): scratch/splitprof_bench.sh (note `vid_unlock` before vid_width in a run script: the
+  autoexec's waits run before the engine's own vid_unlock, so a vid_restart there is ignored).
 
+
+## Flat mantle sequencing and first-person view, mantle4 (branch agent/mantle4, 2026-12-01)
+His flat notes 2026-12-01 items 2 and 3: elbows/wrists bent unnaturally; in first person the camera stayed behind the
+leant body (the back of the head and torso seen).
+- Catch, rise, let go: a jump's flat mantle waits `vr_flat_mantle_catch` (0.15 s, on top of `vr_flat_mantle_duration`;
+  all of it for a top 12+ units over the shoulders, scaled down to none at shoulder height: vr_climb.cpp flatMantleCatch)
+  where the hands caught the lip, then rises eased in (`vr_flat_mantle_rise_ease` 0.35 of the rest: pmove::Mantle
+  hold/easeIn, networked in vr_predict.cpp). The hands let go once the shoulders are `vr_flat_mantle_release_rise` (1)
+  upper arms over the top (the torso at the ledge), easing back over `vr_flat_mantle_release_time` (0.2 s; was 0.12).
+  The ladder top's mantle eases in but has no catch wait. Tunables page rows: Mantle Catch Wait, Rise Ease In, Let Go
+  Height, Let Go Time.
+- Arm shape: the causes were the body's lean (mantleLean) moving the shoulders up to 23 units past the hands' own place
+  (drawnHand now moves the own place with the lean), the shoulders leant to 2 units off the lip while still under it
+  (now 11 under the top, in to 2 as they reach vr_flat_mantle_elbow_rise), and the palm laid flat on the top with the arm
+  hanging under it (an empty hand now grips the lip along the arm and turns flat as the shoulder rises from one upper arm
+  under the top to it: mantlePlant's flat).
+- First person: the view goes in with the lean (climb::mantleViewShift from VR_FlatViewLean, which now steps the lean
+  before the body is posed; short of a wall by 6 units); flatplay::bodyRide/viewMove leave that shift out (the body
+  rode the view and leant again: twice). A lean under 0.01 counts as none (a NaN trace along a vanishing one hung runs).
+- Test: vr_flatmantle_test (no number) gains per-frame joint checks (elbow fold >= 40 deg, wrist bend <= 100: the
+  palm flat under an upright forearm is 90) and, first person, the view at the drawn eyes (within 4.5 of standing:
+  3.5 left is the standing ride, 3.9 behind the eye then, 0.4 mantling). Before: elbows 11..21, wrists 125..147, the
+  view 19.5 off; after: elbows 42..52, wrists <= 95, the view 3.5. Avatar Skeleton gains handAxis.
+- Open: the armed hand (fist level along the ledge) keeps its old turn; its wrist not measured separately.
 ## flatanimsync (2026-12-01): kick, stomp, sweep seen by the other players
 
 His words: "Kick, leg sweep, and stomp do not seem to be synchronized in splitscreen, they are not seen from the other
@@ -15621,6 +15671,67 @@ never ran for him; the test placed a headset player, so it passed. Reproduced he
   stage's 18th (forward and back): the wrists at least the tunable less 2 in front and at most 24 (9/0 each; strungside 8/0).
   mp_monkey_flat 9/0, tunables_test 13/0. `rope` 11/1: wrists off the axis 7.0 (8 frames past 7) at the climb's start: his
   promoted vr_flat_rope_palm_turn -15 (with 45 it passes that check), not this branch.
+
+## Mixed seats: the headset's controllers drive the VR player only (branch agent/flatseatleak, 2026-12-01)
+His words (2026-12-01, `vr_coop_flatseat`): the VR player's thumbstick moved the flat-screen player too, and his hands'
+motion seemed to move the flat-screen player's arms. Every path from the headset's controllers or pose to a player was
+audited (SPLITSCREEN.md section 44, "Input routing"); each now reads the current seat's source.
+- **Leaks found and fixed** (all in code that runs once per seat, in that seat's scope):
+  1. `VR_AdjustMove` (vr_input.cpp) added the headset's moving stick (`moveAxes`) to every seat's move: the desk seat
+     walked with the VR stick (the report's item 1). The desk seat (`seat::currentIsDesk()`) now takes only its own keys
+     and pads: no stick, double tap, arm-swing sprint, walk-into-run, Weapon Studio / fly camera pause; its menu stops it,
+     noclip flies its keys where its view looks.
+  2. The sprint toggle (`vr_sprint_toggle`) was one for the process: either player's speed key switched both. Each seat's
+     own now (`sprintToggles[seat]`).
+  3. The menu-opened edge (`menuWasOver`) was one: with the desk player's menu open it fired every frame, letting go of
+     buttons and ending the headset player's sprint toggle and double tap. Each seat's own.
+  4. The face buttons held (A/X, B/Y: `QVR_BUTTON_*PRIMARY/SECONDARY`, the grapple's reel) were read straight from the
+     controllers in every seat's move: the desk player sent the VR player's. `input::primaryHeld / secondaryHeld /
+     secondaryPressed` answer false for the desk seat.
+  5. `hull::localEyeCap / localProne / localRiseFits / localHold / playerBoxFits` (vr_hull.cpp) asked client 1's box
+     (seat 1's): the VR player's jump (its crouched box in the air) dropped the desk player's view, head, hands and body
+     by 2 units, and his crouch would have held the desk player's view under its top -- the arm/IK symptom of item 2 with
+     the stick walk. They ask the current seat's own client now (`localNum()`: `progs::hostSlot() + 1`; 1 as before for
+     seat 0 or a dedicated server). Splitscreen seats 2-4 get their own boxes from this too.
+  6. The comfort vignette (the headset's own motion) darkened the desk player's view: none for the desk seat.
+  7. Swap Face Buttons (`input::mirroredKey`) would swap the desk pad's A and X: not for the desk seat.
+- **Checked clean:** snap/smooth turn (`hands::stickTurn`, seat 0's rig in the VR frame), teleport aim, weapon wheel,
+  toolgun, roomscale jump (the command buffer's seat markers), grips / reloads / off-hand fire (`Part::ClientButtons`),
+  haptics (`Part::Haptics`), head and hand poses (`tracking()` is the standing pose for the desk seat; `placeFlat`), the
+  bodies' IK (per-seat `AvatarSelf` / `AvatarOthers`): with the fixes the VR hand raised moves the desk player's arms
+  0.14 units at most (seat 1's own wrist 15.6).
+- **Test:** `Misc/quakevr/seat_mixed_test.sh` (vr_seat_mixed_test) gains the VR-input steps after the view step: the VR
+  moving stick walks seat 1 (180.8 units), seat 2 stands (0.0) and its move has none of it; the VR main hand raised
+  moves seat 1's wrist, seat 2's arms kept (its own view's body and seat 1's view of it, under 0.5 units); seat 2's
+  usercmd and VR move as the server has them (39 fields) stay within their idle range under each VR input alone (moving
+  stick, turning stick, main hand, grips, A, X, B and Y, a stick click) and all at once; the desktop's key then walks
+  seat 2 only (the walk step). Red before the fixes (7 failed: the stick walk 180.8 units, its move 200, the arms 0.73 /
+  0.84 units, A/X's buttons, A's 2-unit drop), 93 passed, 0 failed after. lowceil_test 16/0, prone_test 26/6 (the same 6
+  as origin/next, BACKLOG), vr_doubletap_test 10/0, noclip fly 7/0, button swap 16/1 (the same 1 on origin/next's
+  vr_input.cpp: "off: A sends ABUTTON (jumps)").
+## Control scheme icons on the player markers (branch agent/nameicons, 2026-12-01)
+
+His words (words_1201flatseat.md item 4): each player's floating name gets a small icon of his control scheme (a VR
+headset, keyboard and mouse, a gamepad), in splitscreen and multiplayer too.
+- Each seat's client works its scheme out every move (`playerscheme::current()`, vr_playerscheme.cpp): the headset in
+  seat 1 while its VR session runs; a gamepad for a pad's seat, or for the desk seat (the keyboard player's; the mixed
+  desk seat beside a headset) when its own pad was the device it last used; keyboard and mouse otherwise. in_sdl.c keeps
+  each seat's last device (`IN_NoteActive`: a pad's use in the pad's seat, the keyboard, mouse buttons and mouse look in
+  the desk seat; the menus' global glyph device unchanged) and answers `IN_SeatUsesGamepad(seat)`.
+- Sent to the server when it changes ("vr_scheme <n>", whitelisted in sv_user.c), kept by slot, and passed on with the
+  other players' places: one byte more in QVR_SVC_PLAYERPOS's records (QVR_NET_VERSION 55); clients keep
+  `cl.qvr_playerscheme`. Live: a pad picked up or put down shows on the others' screens within a place message (10 Hz).
+- Icons: a few flat four-cornered shapes each in a 24 x 16 box (`playerscheme::icon`), in the marker's colour with dark
+  cut-outs (lenses; keys; d-pad and buttons): crisp at any size, no texture. Flat: left of the name and distance inside
+  the label's backing (Draw_FillQuad); headset: left of the overlay text on a backing of its own (queueOverlayShape).
+- Settings: Options > HUD, Haptics and Sound > Control Scheme Icons (`vr_coop_markers_icons`, default 1, per seat).
+  Debug > Reports > Player Markers: Say Scheme (`vr_coop_markers_scheme`: 0 real, 1-3 force) for checking each icon.
+  `vr_coop_markers_report` prints each seat's known schemes and each marker's icon.
+- Tests: coopmarkers_test.sh flat 36/0 (seat 2 gamepad icon; seat 1 kbm; seat 1 picks up a spare mock pad: gamepad live,
+  pad gone: kbm again; icons off), vr 21/0 (seat 1 headset, a pad seat gamepad); seat_mixed_test 78/0 (headset seat and
+  kbm desk seat, at the server too); `mp_test.py schemes` 12/0 (VR A and flat B; B's pad live; A forced gamepad and back;
+  in the suite).
+- Open: the icons' look is his to judge (scratch/coopmarkers_flat.png, coopmarkers_vr.png from the tests).
 ## Faster hub start, part 2: shared plate skins, cheap board menu paths (branch agent/startupfast2, 2026-12-01)
 
 Follow-up to startupfast (his "anything we can optimize or cache?"). Measured as startupfast did (hidden mock,
