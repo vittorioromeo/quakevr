@@ -78,8 +78,8 @@ constexpr game::StrImm vr_ad_evil {51126}; // "vr_ad_evil"
 constexpr game::StrImm vr_arcane_dimensions_evil_skill_s {70416}; // "VR: Arcane Dimensions' Evil skill %s (skill %g)\n"
 constexpr game::StrImm wizspike {55223}; // "wizspike"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -105,20 +105,20 @@ float VR_AD_Tint (Ent targ, glm::vec3 colour, float density, float fade)
 	const FnFrame frame (fnum::VR_AD_Tint);
 	float r, g_, b, ternary, t0, t1;
 	// if(!(targ.flags & FL_CLIENT))
-	if (!QI((float)((int)E(targ)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (targ)->flags & (int)G->FL_CLIENT_)))
 	{
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// float r = rint(min(255, max(0, colour_x))), g = rint(min(255, max(0, colour_y))), b = rint(min(255, max(0, colour_z)));
-	r = qbi::rint(qbi::min_(255.0f, qbi::max_(0.0f, colour.x)));
-	g_ = qbi::rint(qbi::min_(255.0f, qbi::max_(0.0f, colour.y)));
-	b = qbi::rint(qbi::min_(255.0f, qbi::max_(0.0f, colour.z)));
+	r = qbi::rint (qbi::min_ (255.0f, qbi::max_ (0.0f, colour.x)));
+	g_ = qbi::rint (qbi::min_ (255.0f, qbi::max_ (0.0f, colour.y)));
+	b = qbi::rint (qbi::min_ (255.0f, qbi::max_ (0.0f, colour.z)));
 	// targ.vr_ad_tint = r * 65536 + g * 256 + b;
 	t0 = ((r * 65536.0f) + (g_ * 256.0f)) + b;
 	targ.set (&qfields::vr_ad_tint, t0);
 	// targ.vr_ad_tintden = rint(min(255, max(0, density))) + (fade ? 256 : 0);
-	t1 = qbi::rint(qbi::min_(255.0f, qbi::max_(0.0f, density)));
+	t1 = qbi::rint (qbi::min_ (255.0f, qbi::max_ (0.0f, density)));
 	if (fade != 0.0f)
 	{
 		ternary = 256.0f;
@@ -138,31 +138,31 @@ float VR_AD_BurnDebuff (Ent self, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_BurnDebuff);
-	float t4 = F(86613); // (read before written on a path: the VM's slot)
+	float t4 = F (86613); // (read before written on a path: the VM's slot)
 	float left, ternary, len, a, t3;
 	glm::vec3 out, at;
 	// if(!(targ.flags & FL_CLIENT))
-	if (!QI((float)((int)E(targ)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (targ)->flags & (int)G->FL_CLIENT_)))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(targ.waterlevel >= 3 || (targ.items & (IT_INVULNERABILITY | IT_SUIT)) || targ.health <= 0)
-	t3 = E(targ)->waterlevel >= 3.0f;
-	if (!QI(t3))
+	t3 = E (targ)->waterlevel >= 3.0f;
+	if (!QI (t3))
 	{
-		t4 = (float)((int)E(targ)->items & (int)3145728.0f);
+		t4 = (float)((int)E (targ)->items & (int)3145728.0f);
 	}
-	if ((t3 || t4) || E(targ)->health <= 0.0f)
+	if ((t3 || t4) || E (targ)->health <= 0.0f)
 	{
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// float left = AD_Burning(targ) ? max(0, targ.burn_fire.burn_end - time) : 0;
-	t3 = qc::AD_Burning(targ) != 0.0f;
-	if (QI(t3))
+	t3 = qc::AD_Burning (targ) != 0.0f;
+	if (QI (t3))
 	{
-		t3 = qbi::max_(0.0f, E(E(targ)->burn_fire)->burn_end - G->time);
+		t3 = qbi::max_ (0.0f, E (E (targ)->burn_fire)->burn_end - G->time);
 		ternary = t3;
 	}
 	else
@@ -178,22 +178,22 @@ float VR_AD_BurnDebuff (Ent self, Ent targ)
 	}
 	// float len = min(ad_DEBUFF_BURN_MAX, left + rint(5 * ad_skill + 3 + 2 * random()));
 	t3 = (5.0f * G->ad_skill) + 3.0f;
-	t4 = 2.0f * qbi::random();
-	t3 = left + qbi::rint(t3 + t4);
-	len = qbi::min_(G->MOVETYPE_BOUNCE_, t3);
+	t4 = 2.0f * qbi::random ();
+	t3 = left + qbi::rint (t3 + t4);
+	len = qbi::min_ (G->MOVETYPE_BOUNCE_, t3);
 	// float a = random() * 360;
-	a = qbi::random() * 360.0f;
+	a = qbi::random () * 360.0f;
 	// vector out = '0 0 0';
-	out = glm::vec3(0.0f, 0.0f, 0.0f);
+	out = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// out_x = cos(a * (3.14159265 / 180));
-	out.x = qbi::cos(a * 0.0174532924f);
+	out.x = qbi::cos (a * 0.0174532924f);
 	// out_y = sin(a * (3.14159265 / 180));
-	out.y = qbi::sin(a * 0.0174532924f);
+	out.y = qbi::sin (a * 0.0174532924f);
 	// vector at = targ.origin + out * 8;
-	at = E(targ)->origin + (out * 8.0f);
+	at = E (targ)->origin + (out * 8.0f);
 	// at_z = targ.origin_z + random() * 16 - 8;
-	t3 = E(targ)->origin.z;
-	t4 = qbi::random() * 16.0f;
+	t3 = E (targ)->origin.z;
+	t4 = qbi::random () * 16.0f;
 	at.z = (t3 + t4) - 8.0f;
 	// vr_burn_part = 0;
 	G->vr_burn_part = 0.0f;
@@ -202,30 +202,30 @@ float VR_AD_BurnDebuff (Ent self, Ent targ)
 	// vr_burn_len = len;
 	G->vr_burn_len = len;
 	// VR_Burn_Ignite(targ, self, at, out * -1, VR_BURN_TOUCH);
-	qc::VR_Burn_Ignite(targ, self, at, out * -1.0f, G->TRUE_);
+	qc::VR_Burn_Ignite (targ, self, at, out * -1.0f, G->TRUE_);
 	// vr_burn_len = 0;
 	G->vr_burn_len = 0.0f;
 	// vr_burn_part = 0;
 	G->vr_burn_part = 0.0f;
 	// vr_burn_out = '0 0 0';
-	G->vr_burn_out = glm::vec3(0.0f, 0.0f, 0.0f);
+	G->vr_burn_out = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if(!AD_Burning(targ))
-	t3 = qc::AD_Burning(targ);
-	if (!QI(t3))
+	t3 = qc::AD_Burning (targ);
+	if (!QI (t3))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(!targ.burn_fire.vr_ad_burn)
-	if (!QI(E(E(targ)->burn_fire)->vr_ad_burn))
+	if (!QI (E (E (targ)->burn_fire)->vr_ad_burn))
 	{
 		// targ.burn_fire.vr_ad_burn = TRUE;
-		E(targ)->burn_fire.set (&qfields::vr_ad_burn, G->TRUE_);
+		E (targ)->burn_fire.set (&qfields::vr_ad_burn, G->TRUE_);
 		// targ.burn_fire.vr_ad_burnnext = time;
-		E(targ)->burn_fire.set (&qfields::vr_ad_burnnext, G->time);
+		E (targ)->burn_fire.set (&qfields::vr_ad_burnnext, G->time);
 	}
 	// dprint(sprintf("burning: AD's burning on %s: our fire for %g s (AD's damage)\n", targ.classname, len));
-	bi::dprint (bi::sprintf (qstr::burning_ad_s_burning_on_s, E(targ)->classname.bits (), len));
+	bi::dprint (bi::sprintf (qstr::burning_ad_s_burning_on_s, E (targ)->classname.bits (), len));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -237,29 +237,29 @@ float AD_BurnHurt (Ent xFire, Ent xVictim)
 	const FnFrame frame (fnum::AD_BurnHurt);
 	float type, t1;
 	// if(!xFire.vr_ad_burn)
-	if (!QI(E(xFire)->vr_ad_burn))
+	if (!QI (E (xFire)->vr_ad_burn))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(time >= xFire.vr_ad_burnnext && xVictim.takedamage && xVictim.health > 0)
-	t1 = E(xVictim)->takedamage;
-	if (((G->time >= E(xFire)->vr_ad_burnnext) && t1) && E(xVictim)->health > 0.0f)
+	t1 = E (xVictim)->takedamage;
+	if (((G->time >= E (xFire)->vr_ad_burnnext) && t1) && E (xVictim)->health > 0.0f)
 	{
 		// xFire.vr_ad_burnnext = time + 1;
 		xFire.set (&qfields::vr_ad_burnnext, G->time + 1.0f);
 		// float type = xVictim.armortype;
-		type = E(xVictim)->armortype;
+		type = E (xVictim)->armortype;
 		// xVictim.armortype = 0;
 		xVictim.set (&qfields::armortype, 0.0f);
 		// VR_Hit_BeginBloodless(xFire.burn_flames.origin, '0 0 -1'); // (fire: no blood)
-		qc::VR_Hit_BeginBloodless(E(E(xFire)->burn_flames)->origin, glm::vec3(0.0f, 0.0f, -1.0f));
+		qc::VR_Hit_BeginBloodless (E (E (xFire)->burn_flames)->origin, glm::vec3 (0.0f, 0.0f, -1.0f));
 		// T_Damage(xVictim, xFire, xFire.owner, ad_DEBUFF_BURN_DMG);
-		qc::T_Damage(xVictim, xFire, E(xFire)->owner, G->TRUE_);
+		qc::T_Damage (xVictim, xFire, E (xFire)->owner, G->TRUE_);
 		// VR_Hit_End();
-		qc::VR_Hit_End();
+		qc::VR_Hit_End ();
 		// if(xVictim.armortype == 0)
-		if (E(xVictim)->armortype == 0.0f)
+		if (E (xVictim)->armortype == 0.0f)
 		{
 			// xVictim.armortype = type;
 			xVictim.set (&qfields::armortype, type);
@@ -293,7 +293,7 @@ float AD_AmmoOf (Ent inflictor, Ent, float isVRMelee)
 		return 0.0f;
 	}
 	// if(discharged || hit_weapon == "Mjolnir's lightning")
-	if (G->discharged || QCPP_SEQ(G->hit_weapon, qstr::mjolnir_s_lightning))
+	if (G->discharged || QCPP_SEQ (G->hit_weapon, qstr::mjolnir_s_lightning))
 	{
 		// return AD_AMMO_CELLS;
 		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -311,33 +311,33 @@ float AD_AmmoOf (Ent inflictor, Ent, float isVRMelee)
 		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// string c = inflictor.classname;
-	c = E(inflictor)->classname.id ();
+	c = E (inflictor)->classname.id ();
 	// if(c == "spike" || c == "lava_spike" || c == "knightspike" || c == "wizspike")
-	t0 = QCPP_SEQ(c, qstr::spike) || QCPP_SEQ(c, qstr::lava_spike);
-	t0 = t0 || QCPP_SEQ(c, qstr::knightspike);
-	if (t0 || QCPP_SEQ(c, qstr::wizspike))
+	t0 = QCPP_SEQ (c, qstr::spike) || QCPP_SEQ (c, qstr::lava_spike);
+	t0 = t0 || QCPP_SEQ (c, qstr::knightspike);
+	if (t0 || QCPP_SEQ (c, qstr::wizspike))
 	{
 		// return AD_AMMO_NAILS;
 		return G->VR_ATT_DAGGER_;
 	}
 	// if(c == "missile" || c == "grenade" || c == "MultiGrenade" || c == "MiniGrenade" || c == "MultiRocket" ||
-	t0 = QCPP_SEQ(c, qstr::missile) || QCPP_SEQ(c, qstr::grenade);
-	t0 = t0 || QCPP_SEQ(c, qstr::multigrenade);
-	t0 = t0 || QCPP_SEQ(c, qstr::minigrenade);
-	t0 = t0 || QCPP_SEQ(c, qstr::multirocket);
+	t0 = QCPP_SEQ (c, qstr::missile) || QCPP_SEQ (c, qstr::grenade);
+	t0 = t0 || QCPP_SEQ (c, qstr::multigrenade);
+	t0 = t0 || QCPP_SEQ (c, qstr::minigrenade);
+	t0 = t0 || QCPP_SEQ (c, qstr::multirocket);
 	// c == "proximity_grenade" || c == "ogre_grenade" || c == "ogre_missile")
-	t0 = t0 || QCPP_SEQ(c, qstr::proximity_grenade);
-	t0 = t0 || QCPP_SEQ(c, qstr::ogre_grenade);
-	if (t0 || QCPP_SEQ(c, qstr::ogre_missile))
+	t0 = t0 || QCPP_SEQ (c, qstr::proximity_grenade);
+	t0 = t0 || QCPP_SEQ (c, qstr::ogre_grenade);
+	if (t0 || QCPP_SEQ (c, qstr::ogre_missile))
 	{
 		// return AD_AMMO_ROCKETS;
 		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// if(c == "plasma" || c == "laser" || c == "hiplaser" || c == "rifle_laser" || c == "enforcer_laser")
-	t0 = QCPP_SEQ(c, qstr::plasma) || QCPP_SEQ(c, qstr::laser);
-	t0 = t0 || QCPP_SEQ(c, qstr::hiplaser);
-	t0 = t0 || QCPP_SEQ(c, qstr::rifle_laser);
-	if (t0 || QCPP_SEQ(c, qstr::enforcer_laser))
+	t0 = QCPP_SEQ (c, qstr::plasma) || QCPP_SEQ (c, qstr::laser);
+	t0 = t0 || QCPP_SEQ (c, qstr::hiplaser);
+	t0 = t0 || QCPP_SEQ (c, qstr::rifle_laser);
+	if (t0 || QCPP_SEQ (c, qstr::enforcer_laser))
 	{
 		// return AD_AMMO_CELLS;
 		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -351,37 +351,37 @@ float AD_Resists (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Resists);
-	float t1 = F(86613); // (read before written on a path: the VM's slot)
+	float t1 = F (86613); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!VR_AD_FeatureScope(cvar_hget(cvarh_vr_ad_resistance))) return FALSE;
-	t0 = qc::VR_AD_FeatureScope(qbi::cvar_hget(G->cvarh_vr_ad_resistance));
-	if (!QI(t0))
+	t0 = qc::VR_AD_FeatureScope (qbi::cvar_hget (G->cvarh_vr_ad_resistance));
+	if (!QI (t0))
 	{
 		return 0.0f;
 	}
 	// if(!targ.ad_resist_shells && !targ.ad_resist_nails && !targ.ad_resist_rockets && !targ.ad_resist_cells)
-	t0 = !E(targ)->ad_resist_shells;
-	if (QI(t0))
+	t0 = !E (targ)->ad_resist_shells;
+	if (QI (t0))
 	{
-		t1 = !E(targ)->ad_resist_nails;
+		t1 = !E (targ)->ad_resist_nails;
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = !E(targ)->ad_resist_rockets;
+		t1 = !E (targ)->ad_resist_rockets;
 	}
-	if ((t0 && t1) && !E(targ)->ad_resist_cells)
+	if ((t0 && t1) && !E (targ)->ad_resist_cells)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// return AD_Rules() || AD_Run(targ);
-	t0 = qc::AD_Rules();
+	t0 = qc::AD_Rules ();
 	if (!(t0 != 0.0f))
 	{
-		F(OFS_RETURN) = qc::AD_Run(targ);
+		F (OFS_RETURN) = qc::AD_Run (targ);
 	}
-	return t0 || F(OFS_RETURN);
+	return t0 || F (OFS_RETURN);
 }
 
 // vr_ad_player.qc:186
@@ -411,9 +411,9 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 	glm::vec3 at, ternary_77514, ternary_77517;
 	// if(vr_ad_ourdamage || !AD_Resists(targ))
 	t0 = G->vr_ad_ourdamage != 0.0f;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t0 = !qc::AD_Resists(targ);
+		t0 = !qc::AD_Resists (targ);
 	}
 	if (G->vr_ad_ourdamage || t0)
 	{
@@ -421,30 +421,30 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 		return damage;
 	}
 	// float ammo = AD_AmmoOf(inflictor, attacker, isVRMelee);
-	ammo = qc::AD_AmmoOf(inflictor, attacker, isVRMelee);
+	ammo = qc::AD_AmmoOf (inflictor, attacker, isVRMelee);
 	// float r = ammo == AD_AMMO_SHELLS ? targ.ad_resist_shells : ammo == AD_AMMO_NAILS ? targ.ad_resist_nails :
 	if (ammo == G->TRUE_)
 	{
-		ternary = E(targ)->ad_resist_shells;
+		ternary = E (targ)->ad_resist_shells;
 	}
 	else
 	{
 		if (ammo == G->VR_ATT_DAGGER_)
 		{
-			ternary_77507 = E(targ)->ad_resist_nails;
+			ternary_77507 = E (targ)->ad_resist_nails;
 			// ammo == AD_AMMO_ROCKETS ? targ.ad_resist_rockets : ammo == AD_AMMO_CELLS ? targ.ad_resist_cells : 0;
 		}
 		else
 		{
 			if (ammo == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 			{
-				ternary_77508 = E(targ)->ad_resist_rockets;
+				ternary_77508 = E (targ)->ad_resist_rockets;
 			}
 			else
 			{
 				if (ammo == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 				{
-					ternary_77509 = E(targ)->ad_resist_cells;
+					ternary_77509 = E (targ)->ad_resist_cells;
 				}
 				else
 				{
@@ -469,14 +469,14 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 	if (r > 0.0f)
 	{
 		// if(!AD_Rules())
-		t0 = qc::AD_Rules();
-		if (!QI(t0))
+		t0 = qc::AD_Rules ();
+		if (!QI (t0))
 		{
 			// AD_ResistTellsPrecache();
-			qc::AD_ResistTellsPrecache();
+			qc::AD_ResistTellsPrecache ();
 		}
 		// vector at = hit_pos != '0 0 0' ? hit_pos : inflictor != attacker ? inflictor.origin : (targ.absmin + targ.absmax) * 0.5;
-		if (qvne(G->hit_pos, glm::vec3(0.0f, 0.0f, 0.0f)))
+		if (qvne (G->hit_pos, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
 			ternary_77514 = G->hit_pos;
 		}
@@ -484,11 +484,11 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 		{
 			if (inflictor != attacker)
 			{
-				ternary_77517 = E(inflictor)->origin;
+				ternary_77517 = E (inflictor)->origin;
 			}
 			else
 			{
-				ternary_77517 = (E(targ)->absmin + E(targ)->absmax) * 0.5f;
+				ternary_77517 = (E (targ)->absmin + E (targ)->absmax) * 0.5f;
 			}
 			ternary_77514 = ternary_77517;
 		}
@@ -499,31 +499,31 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 		// if(ammo == AD_AMMO_SHELLS) ad_Resist_Shells(targ, at, hit_dir * 300, left);
 		if (ammo == G->TRUE_)
 		{
-			qc::ad_Resist_Shells(targ, at, G->hit_dir * 300.0f, left);
+			qc::ad_Resist_Shells (targ, at, G->hit_dir * 300.0f, left);
 			// else if(ammo == AD_AMMO_NAILS) ad_Resist_Nails(targ, at);
 		}
 		else if (ammo == G->VR_ATT_DAGGER_)
 		{
-			qc::ad_Resist_Nails(targ, at);
+			qc::ad_Resist_Nails (targ, at);
 			// else if(ammo == AD_AMMO_ROCKETS) ad_Resist_Rockets(targ, at);
 		}
 		else if (ammo == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
-			qc::ad_Resist_Rockets(targ, at);
+			qc::ad_Resist_Rockets (targ, at);
 			// else ad_Resist_Lightning(targ, at);
 		}
 		else
 		{
-			qc::ad_Resist_Lightning(game::self (), targ, at);
+			qc::ad_Resist_Lightning (game::self (), targ, at);
 			// self = oself;
 		}
 	}
 	// if(cvar_hget(cvarh_developer))
-	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
-	if (QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
+	if (QI (t0))
 	{
 		// dprint(sprintf("AD resistance: %s takes %g of %g (ammo %g, resists %g)\n", targ.classname, left, damage, ammo, r));
-		bi::dprint (bi::sprintf (qstr::ad_resistance_s_takes_g_of, E(targ)->classname.bits (), left, damage, ammo, r));
+		bi::dprint (bi::sprintf (qstr::ad_resistance_s_takes_g_of, E (targ)->classname.bits (), left, damage, ammo, r));
 	}
 	// return left;
 	return left;
@@ -543,7 +543,7 @@ glm::vec3 VR_AD_ViewOfs (Ent e)
 {
 	const FnFrame frame (fnum::VR_AD_ViewOfs);
 	// return VR_SightOfs(e);
-	return qc::VR_SightOfs(e);
+	return qc::VR_SightOfs (e);
 }
 
 // vr_ad_player.qc:273
@@ -564,7 +564,7 @@ void AD_EvilStart ()
 	const FnFrame frame (fnum::AD_EvilStart);
 	int ternary;
 	// vr_ad_evil_on = cvar_hget(cvarh_vr_ad_evil) != 0;
-	G->vr_ad_evil_on = qbi::cvar_hget(G->cvarh_vr_ad_evil) != 0.0f;
+	G->vr_ad_evil_on = qbi::cvar_hget (G->cvarh_vr_ad_evil) != 0.0f;
 	// cvar_set("scratch4", vr_ad_evil_on ? "1" : "0");
 	if (G->vr_ad_evil_on != 0.0f)
 	{
@@ -589,14 +589,15 @@ void AD_EvilHealth ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!p) break;
+		if (!p)
+			break;
 		// p.max_health = VR_MaxHealth(p);
-		Ent (p).set (&qfields::max_health, qc::VR_MaxHealth(Ent (p)));
+		Ent (p).set (&qfields::max_health, qc::VR_MaxHealth (Ent (p)));
 		// if(p.health > p.max_health)
-		if (E(p)->health > E(p)->max_health)
+		if (E (p)->health > E (p)->max_health)
 		{
 			// p.health = p.max_health;
-			Ent (p).set (&qfields::health, E(p)->max_health);
+			Ent (p).set (&qfields::health, E (p)->max_health);
 		}
 		// }
 		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
@@ -635,9 +636,10 @@ void AD_LoadedGame ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!lp) break;
+		if (!lp)
+			break;
 		// AD_UpgradesToWeapons(lp);
-		qc::AD_UpgradesToWeapons(Ent (lp));
+		qc::AD_UpgradesToWeapons (Ent (lp));
 		// }
 		lp = bi::find (Ent (lp), fld::classname, qstr::player).ofs ();
 	}
@@ -653,7 +655,7 @@ void AD_EvilFrame ()
 	int ternary, ternary_77501;
 	bool t0;
 	// float chosen = cvar_hget(cvarh_vr_ad_evil) != 0;
-	chosen = qbi::cvar_hget(G->cvarh_vr_ad_evil) != 0.0f;
+	chosen = qbi::cvar_hget (G->cvarh_vr_ad_evil) != 0.0f;
 	// if(chosen != vr_ad_evil_on)
 	if (chosen != G->vr_ad_evil_on)
 	{
@@ -670,7 +672,7 @@ void AD_EvilFrame ()
 		}
 		bi::cvar_set (qstr::scratch4, Str (ternary));
 		// AD_EvilHealth();
-		qc::AD_EvilHealth();
+		qc::AD_EvilHealth ();
 		// dprint(sprintf("VR: Arcane Dimensions' Evil skill %s (skill %g)\n", chosen ? "on" : "off", skill));
 		if (chosen != 0.0f)
 		{
@@ -683,7 +685,7 @@ void AD_EvilFrame ()
 		bi::dprint (bi::sprintf (qstr::vr_arcane_dimensions_evil_skill_s, ternary_77501, G->skill));
 	}
 	// if(AD_Evil())
-	t0 = qc::AD_Evil() != 0.0f;
+	t0 = qc::AD_Evil () != 0.0f;
 	if (t0)
 	{
 		// ad_skill = ad_SKILL_EVIL;
@@ -699,10 +701,10 @@ void VR_AD_SetSkill (float s)
 	const FnFrame frame (fnum::VR_AD_SetSkill);
 	int ternary, ternary_77501;
 	// s = rint(s);
-	s = qbi::rint(s);
+	s = qbi::rint (s);
 	// cvar_set("skill", ftos(max(0, min(s, 3))));
-	F(OFS_RETURN) = qbi::min_(s, 3.0f);
-	bi::cvar_set (qstr::skill, Str (QI (bi::ftos (qbi::max_(0.0f, F(OFS_RETURN))).bits ())));
+	F (OFS_RETURN) = qbi::min_ (s, 3.0f);
+	bi::cvar_set (qstr::skill, Str (QI (bi::ftos (qbi::max_ (0.0f, F (OFS_RETURN))).bits ())));
 	// cvar_set("vr_ad_evil", s >= ad_SKILL_EVIL ? "1" : "0");
 	if (s >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -733,24 +735,24 @@ float VR_AD_LadderManual (Ent p)
 	const FnFrame frame (fnum::VR_AD_LadderManual);
 	float t0, t3;
 	// if(VR_FlatPlay(p))
-	t0 = qc::VR_FlatPlay(p) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_FlatPlay (p) != 0.0f;
+	if (QI (t0))
 	{
 		// return cvar_hget(cvarh_vr_climb_ladders) && cvar_hget(cvarh_vr_flat_ladder); (climbing always on: tutpanels)
-		t0 = qbi::cvar_hget(G->cvarh_vr_climb_ladders);
-		if (QI(t0))
+		t0 = qbi::cvar_hget (G->cvarh_vr_climb_ladders);
+		if (QI (t0))
 		{
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flat_ladder);
+			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_flat_ladder);
 		}
-		return t0 && F(OFS_RETURN);
+		return t0 && F (OFS_RETURN);
 	}
 	// return VRHandsTracked(p) && cvar_hget(cvarh_vr_climb_ladders);
-	t3 = !(!(float)((int)E(p)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
-	if (QI(t3))
+	t3 = !(!(float)((int)E (p)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
+	if (QI (t3))
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_climb_ladders);
+		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_climb_ladders);
 	}
-	return t3 && F(OFS_RETURN);
+	return t3 && F (OFS_RETURN);
 }
 } // namespace qc
 
@@ -759,96 +761,96 @@ namespace qct
 {
 void AD_DebuffsTick ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::AD_DebuffsTick ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_AD_Tint ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_Tint (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_AD_Tint (Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
 }
 void VR_AD_BurnDebuff ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_BurnDebuff (game::self (), Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_AD_BurnDebuff (game::self (), Ent (I (OFS_PARM0)));
 }
 void AD_BurnHurt ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_BurnHurt (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::AD_BurnHurt (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
 }
 void AD_AmmoOf ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_AmmoOf (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::AD_AmmoOf (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
 }
 void AD_Resists ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_Resists (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::AD_Resists (Ent (I (OFS_PARM0)));
 }
 void AD_ResistTellsPrecache ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::AD_ResistTellsPrecache ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void AD_Resist ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_Resist (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3), F(OFS_PARM4));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::AD_Resist (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), Ent (I (OFS_PARM2)), F (OFS_PARM3), F (OFS_PARM4));
 }
 void VR_AD_LadderSpawned ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_AD_LadderSpawned (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_AD_ViewOfs ()
 {
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AD_ViewOfs (Ent (I(OFS_PARM0)));
-	QSETV(OFS_RETURN, r);
+	float* const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_AD_ViewOfs (Ent (I (OFS_PARM0)));
+	QSETV (OFS_RETURN, r);
 }
 void AD_Evil ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_Evil ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::AD_Evil ();
 }
 void AD_EvilStart ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::AD_EvilStart ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void AD_EvilHealth ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::AD_EvilHealth ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void AD_LoadedGame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::AD_LoadedGame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void AD_EvilFrame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::AD_EvilFrame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_AD_SetSkill ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_AD_SetSkill (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_AD_SetSkill (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_AD_LadderManual ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_LadderManual (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_AD_LadderManual (Ent (I (OFS_PARM0)));
 }
 } // namespace qct

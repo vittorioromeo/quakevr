@@ -39,8 +39,8 @@ namespace qstr
 {
 constexpr game::StrImm abc {55054}; // "abc"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -68,7 +68,8 @@ float qcconv_bench_empty (float n)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < n)) break;
+		if (!(i < n))
+			break;
 		// x = x + 1;
 		x = x + 1.0f;
 		// i = i + 1;
@@ -94,9 +95,10 @@ float qcconv_bench_builtin (float n)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < n)) break;
+		if (!(i < n))
+			break;
 		// x = fabs(x) + 1;
-		x = qbi::fabs(x) + 1.0f;
+		x = qbi::fabs (x) + 1.0f;
 		// i = i + 1;
 		i = i + 1.0f;
 	}
@@ -118,14 +120,15 @@ float qcconv_bench_vbuiltin (float n)
 	i = 0.0f;
 	x = 1.0f;
 	// local vector v = '1 2 3';
-	v = glm::vec3(1.0f, 2.0f, 3.0f);
+	v = glm::vec3 (1.0f, 2.0f, 3.0f);
 	// while(i < n)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < n)) break;
+		if (!(i < n))
+			break;
 		// x = vlen(v) + 1;
-		x = qbi::vlen(v) + 1.0f;
+		x = qbi::vlen (v) + 1.0f;
 		// i = i + 1;
 		i = i + 1.0f;
 	}
@@ -149,9 +152,10 @@ float qcconv_bench_qccall (float n)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < n)) break;
+		if (!(i < n))
+			break;
 		// x = qcconv_bench_id(x) + 1;
-		x = qc::qcconv_bench_id(x) + 1.0f;
+		x = qc::qcconv_bench_id (x) + 1.0f;
 		// i = i + 1;
 		i = i + 1.0f;
 	}
@@ -175,9 +179,10 @@ float qcconv_bench_field (float n)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < n)) break;
+		if (!(i < n))
+			break;
 		// x = world.frags + 1;
-		x = E(G->world)->frags + 1.0f;
+		x = E (G->world)->frags + 1.0f;
 		// i = i + 1;
 		i = i + 1.0f;
 	}
@@ -222,7 +227,7 @@ float qcconv_fuse_check (float n)
 	i = 0.0f;
 	h = 7.0f;
 	// local vector v = '0 0 0';
-	v = glm::vec3(0.0f, 0.0f, 0.0f);
+	v = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if(!qcconv_bench_ent)
 	if (!G->qcconv_bench_ent)
 	{
@@ -237,7 +242,8 @@ float qcconv_fuse_check (float n)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < n)) break;
+		if (!(i < n))
+			break;
 		// x = i * 0.5;
 		x = i * 0.5f;
 		// y = n - i;
@@ -247,7 +253,7 @@ float qcconv_fuse_check (float n)
 		// e.oldorigin = v;
 		Ent (e).set (&qfields::oldorigin, v);
 		// v = e.oldorigin + '1 0 0';
-		v = E(e)->oldorigin + glm::vec3(1.0f, 0.0f, 0.0f);
+		v = E (e)->oldorigin + glm::vec3 (1.0f, 0.0f, 0.0f);
 		// if(x > 3 && y < 40)
 		if ((x > 3.0f) && (y < 40.0f))
 		{
@@ -255,20 +261,20 @@ float qcconv_fuse_check (float n)
 			h = h + 1.0f;
 		}
 		// if(x == 2 || y == 5 || x == y)
-		t0 = QI((x == 2.0f) || (y == 5.0f));
+		t0 = QI ((x == 2.0f) || (y == 5.0f));
 		t1 = x == y;
-		if (QF(t0) || t1)
+		if (QF (t0) || t1)
 		{
 			// h = h * 2;
 			h = h * 2.0f;
 		}
 		// if(x != y && !(h > 1000))
-		t0 = QI(x != y);
+		t0 = QI (x != y);
 		if (t0)
 		{
 			t1 = !(h > 1000.0f);
 		}
-		if (QF(t0) && t1)
+		if (QF (t0) && t1)
 		{
 			// h = h + 3;
 			h = h + 3.0f;
@@ -286,53 +292,53 @@ float qcconv_fuse_check (float n)
 			h = h + 5.0f;
 		}
 		// if(e.frags != x)
-		if (E(e)->frags != x)
+		if (E (e)->frags != x)
 		{
 			// h = h + 100;
 			h = h + 100.0f;
 		}
 		// if(e.frags == x && e != world)
 		t1 = e != G->world.ofs ();
-		if ((E(e)->frags == x) && t1)
+		if ((E (e)->frags == x) && t1)
 		{
 			// h = h + 2;
 			h = h + 2.0f;
 		}
 		// if(e.netname == "abc")
-		if (QCPP_SEQ(E(e)->netname, qstr::abc))
+		if (QCPP_SEQ (E (e)->netname, qstr::abc))
 		{
 			// h = h + 1;
 			h = h + 1.0f;
 		}
 		// if(!e.frags)
-		if (!QI(E(e)->frags))
+		if (!QI (E (e)->frags))
 		{
 			// h = h + 9;
 			h = h + 9.0f;
 		}
 		// if(e.frags < 4 || e.frags > 90)
-		t0 = QI(E(e)->frags < 4.0f);
+		t0 = QI (E (e)->frags < 4.0f);
 		if (!t0)
 		{
-			t1 = E(e)->frags > 90.0f;
+			t1 = E (e)->frags > 90.0f;
 		}
-		if (QF(t0) || t1)
+		if (QF (t0) || t1)
 		{
 			// h = h + 4;
 			h = h + 4.0f;
 		}
 		// if(e.frags <= 10)
-		if (E(e)->frags <= 10.0f)
+		if (E (e)->frags <= 10.0f)
 		{
 			// h = h + 6;
 			h = h + 6.0f;
 		}
 		// h = qcconv_bench_add2(h, x);
-		h = qc::qcconv_bench_add2(h, x);
+		h = qc::qcconv_bench_add2 (h, x);
 		// h = qcconv_bench_add3(h, y, x);
-		h = qc::qcconv_bench_add3(h, y, x);
+		h = qc::qcconv_bench_add3 (h, y, x);
 		// h = fabs(h);
-		h = qbi::fabs(h);
+		h = qbi::fabs (h);
 		// if(h > 100000)
 		if (h > 100000.0f)
 		{
@@ -344,8 +350,8 @@ float qcconv_fuse_check (float n)
 	}
 	// }
 	// return h + vlen(v);
-	t0 = QI(h + qbi::vlen(v));
-	return QF(t0);
+	t0 = QI (h + qbi::vlen (v));
+	return QF (t0);
 }
 
 // qcconv_test.qc:144
@@ -367,7 +373,7 @@ void qcconv_bench_keep ()
 	// f = qcconv_fuse_check;
 	f = G->qcconv_fuse_check.num ();
 	// qcconv_bench_sink = (f != world.think);
-	G->qcconv_bench_sink = f != E(G->world)->think.num ();
+	G->qcconv_bench_sink = f != E (G->world)->think.num ();
 	// };
 }
 } // namespace qc
@@ -377,54 +383,54 @@ namespace qct
 {
 void qcconv_bench_id ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::qcconv_bench_id (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::qcconv_bench_id (F (OFS_PARM0));
 }
 void qcconv_bench_empty ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::qcconv_bench_empty (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::qcconv_bench_empty (F (OFS_PARM0));
 }
 void qcconv_bench_builtin ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::qcconv_bench_builtin (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::qcconv_bench_builtin (F (OFS_PARM0));
 }
 void qcconv_bench_vbuiltin ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::qcconv_bench_vbuiltin (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::qcconv_bench_vbuiltin (F (OFS_PARM0));
 }
 void qcconv_bench_qccall ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::qcconv_bench_qccall (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::qcconv_bench_qccall (F (OFS_PARM0));
 }
 void qcconv_bench_field ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::qcconv_bench_field (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::qcconv_bench_field (F (OFS_PARM0));
 }
 void qcconv_bench_add2 ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::qcconv_bench_add2 (F(OFS_PARM0), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::qcconv_bench_add2 (F (OFS_PARM0), F (OFS_PARM1));
 }
 void qcconv_bench_add3 ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::qcconv_bench_add3 (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::qcconv_bench_add3 (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
 }
 void qcconv_fuse_check ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::qcconv_fuse_check (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::qcconv_fuse_check (F (OFS_PARM0));
 }
 void qcconv_bench_keep ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::qcconv_bench_keep ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

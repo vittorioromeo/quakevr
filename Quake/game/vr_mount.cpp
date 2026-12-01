@@ -38,8 +38,8 @@ constexpr game::StrImm mount_s_struck_off_by_s {55266}; // "mount: %s struck off
 constexpr game::StrImm mount_s_struck_off_by_s_2 {55269}; // "mount: %s struck off by %s's body at %g u/s (%.1f kg)\n"
 constexpr game::StrImm thrown {55267}; // ", thrown"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -65,7 +65,7 @@ void VR_Mount_Detach (int e, int xBy, glm::vec3 xDir)
 	const FnFrame frame (fnum::VR_Mount_Detach);
 	float t0;
 	// if(!e.vr_mount)
-	if (!QI(E(e)->vr_mount))
+	if (!QI (E (e)->vr_mount))
 	{
 		// return;
 		return;
@@ -75,18 +75,19 @@ void VR_Mount_Detach (int e, int xBy, glm::vec3 xDir)
 	// vr_mount_last_by = xBy;
 	G->vr_mount_last_by = Ent (xBy);
 	// if(cvar_hget(cvarh_developer)) dprint(sprintf("mount: %s (%s) off by %s (%s)\n", e.classname, vtos(e.origin), xBy.classname, vtos(xBy.origin)));
-	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
-	if (QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
+	if (QI (t0))
 	{
-		t0 = bi::vtos (E(e)->origin).bits ();
-		bi::vtos (E(xBy)->origin);
-		bi::dprint (bi::sprintf (qstr::mount_s_s_off_by_s, E(e)->classname.bits (), t0, E(xBy)->classname.bits (), F(OFS_RETURN)));
+		t0 = bi::vtos (E (e)->origin).bits ();
+		bi::vtos (E (xBy)->origin);
+		bi::dprint (
+		    bi::sprintf (qstr::mount_s_s_off_by_s, E (e)->classname.bits (), t0, E (xBy)->classname.bits (), F (OFS_RETURN)));
 	}
 	// entity oself = self;
 	// self = e;
-	const SelfScope selfScope{Ent (e)};
+	const SelfScope selfScope {Ent (e)};
 	// self.vr_mount_detach(xBy, xDir);
-	QCALLD(E(G->self)->vr_mount_detach, xBy, xDir);
+	QCALLD (E (G->self)->vr_mount_detach, xBy, xDir);
 	// self = oself;
 	// };
 }
@@ -104,7 +105,7 @@ float VR_Mount_Strong (float xMass, float xSpeed, float xNeed)
 		xNeed = bi::throwweight (1.0f, xMass, 1.0f);
 	}
 	// return xMass >= cvar_hget(cvarh_vr_prop_impact_min_mass) && xSpeed >= xNeed;
-	t0 = xMass >= qbi::cvar_hget(G->cvarh_vr_prop_impact_min_mass);
+	t0 = xMass >= qbi::cvar_hget (G->cvarh_vr_prop_impact_min_mass);
 	return t0 && (xSpeed >= xNeed);
 }
 
@@ -117,19 +118,19 @@ float VR_Mount_Touch (Ent m, Ent xThing)
 	int ternary, ternary_77505;
 	// if(!m.vr_mount || xThing == world || (xThing.flags & FL_CLIENT) || ((xThing.flags & FL_MONSTER) && xThing.health > 0))
 	t1 = xThing == G->world;
-	t0 = (!E(m)->vr_mount) || t1;
-	if (!QI(t0))
+	t0 = (!E (m)->vr_mount) || t1;
+	if (!QI (t0))
 	{
-		t1 = (float)((int)E(xThing)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (xThing)->flags & (int)G->FL_CLIENT_);
 	}
 	t0 = t0 || t1;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = (float)((int)E(xThing)->flags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (xThing)->flags & (int)G->FL_MONSTER_);
 		t2 = t1 != 0.0f;
-		if (QI(t2))
+		if (QI (t2))
 		{
-			t2 = E(xThing)->health > 0.0f;
+			t2 = E (xThing)->health > 0.0f;
 		}
 		t1 = t1 && t2;
 	}
@@ -139,37 +140,42 @@ float VR_Mount_Touch (Ent m, Ent xThing)
 		return 0.0f;
 	}
 	// float near = VR_Prop_Approach(xThing, m, xThing.velocity);
-	near_ = qc::VR_Prop_Approach(xThing, m, E(xThing)->velocity);
+	near_ = qc::VR_Prop_Approach (xThing, m, E (xThing)->velocity);
 	// float mass = VR_Thrown_Mass(xThing);
-	mass = qc::VR_Thrown_Mass(xThing);
+	mass = qc::VR_Thrown_Mass (xThing);
 	// float thrown = xThing.throwhit == QVR_THROWHIT_NEVER_HIT;
-	thrown = E(xThing)->throwhit == G->cVR_OffHand;
+	thrown = E (xThing)->throwhit == G->cVR_OffHand;
 	// if(thrown ? near < VR_Thrown_HitSpeed(xThing) : !VR_Mount_Strong(mass, near, VR_Thrown_HitSpeed(xThing)))
 	if (thrown != 0.0f)
 	{
-		ternary = QI(near_ < qc::VR_Thrown_HitSpeed(xThing));
+		ternary = QI (near_ < qc::VR_Thrown_HitSpeed (xThing));
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::VR_Thrown_HitSpeed(xThing);
-		ternary = QI(!qc::VR_Mount_Strong(mass, near_, F(OFS_RETURN)));
+		F (OFS_RETURN) = qc::VR_Thrown_HitSpeed (xThing);
+		ternary = QI (!qc::VR_Mount_Strong (mass, near_, F (OFS_RETURN)));
 	}
 	if (ternary)
 	{
 		// if(cvar_hget(cvarh_developer)) dprint(sprintf("mount: %s past %s at %g u/s (%.1f kg; a throw of it from %g)\n",
-		t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
-		if (QI(t0))
+		t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
+		if (QI (t0))
 		{
 			// xThing.classname, m.classname, near, mass, VR_Thrown_HitSpeed(xThing)));
-			F(OFS_RETURN) = qc::VR_Thrown_HitSpeed(xThing);
-			bi::dprint (bi::sprintf (qstr::mount_s_past_s_at_g, E(xThing)->classname.bits (), E(m)->classname.bits (), near_, mass, F(OFS_RETURN)));
+			F (OFS_RETURN) = qc::VR_Thrown_HitSpeed (xThing);
+			bi::dprint (bi::sprintf (qstr::mount_s_past_s_at_g,
+			                         E (xThing)->classname.bits (),
+			                         E (m)->classname.bits (),
+			                         near_,
+			                         mass,
+			                         F (OFS_RETURN)));
 		}
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(cvar_hget(cvarh_developer)) dprint(sprintf("mount: %s struck off by %s at %g u/s (%.1f kg)%s\n", m.classname,
-	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
-	if (QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
+	if (QI (t0))
 	{
 		// xThing.classname, near, mass, thrown ? ", thrown" : ""));
 		if (thrown != 0.0f)
@@ -180,10 +186,15 @@ float VR_Mount_Touch (Ent m, Ent xThing)
 		{
 			ternary_77505 = qstr::empty.id ();
 		}
-		bi::dprint (bi::sprintf (qstr::mount_s_struck_off_by_s, E(m)->classname.bits (), E(xThing)->classname.bits (), near_, mass, ternary_77505));
+		bi::dprint (bi::sprintf (qstr::mount_s_struck_off_by_s,
+		                         E (m)->classname.bits (),
+		                         E (xThing)->classname.bits (),
+		                         near_,
+		                         mass,
+		                         ternary_77505));
 	}
 	// VR_Mount_Detach(m, xThing, normalize(xThing.velocity));
-	qc::VR_Mount_Detach(m.ofs (), xThing.ofs (), qbi::normalize(E(xThing)->velocity));
+	qc::VR_Mount_Detach (m.ofs (), xThing.ofs (), qbi::normalize (E (xThing)->velocity));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -196,37 +207,39 @@ float VR_Mount_BodyHit (Ent m, Ent xBody, float xMass, glm::vec3 xVel)
 	float near_, t0;
 	glm::vec3 mid, to;
 	// vector mid = (m.absmin + m.absmax) * 0.5;
-	mid = (E(m)->absmin + E(m)->absmax) * 0.5f;
+	mid = (E (m)->absmin + E (m)->absmax) * 0.5f;
 	// vector to = normalize(mid - (xBody.absmin + xBody.absmax) * 0.5);
-	to = qbi::normalize(mid - ((E(xBody)->absmin + E(xBody)->absmax) * 0.5f));
+	to = qbi::normalize (mid - ((E (xBody)->absmin + E (xBody)->absmax) * 0.5f));
 	// float near = max(0, xVel * to);
-	near_ = qbi::max_(0.0f, qdot(xVel, to));
+	near_ = qbi::max_ (0.0f, qdot (xVel, to));
 	// near = max(near, vlen(xVel) * 0.5); // (a body's box is large: a glancing strike at its edge still meets it)
-	t0 = qbi::vlen(xVel) * 0.5f;
-	near_ = qbi::max_(near_, t0);
+	t0 = qbi::vlen (xVel) * 0.5f;
+	near_ = qbi::max_ (near_, t0);
 	// if(!VR_Mount_Strong(xMass, near, 0))
-	t0 = qc::VR_Mount_Strong(xMass, near_, 0.0f);
-	if (!QI(t0))
+	t0 = qc::VR_Mount_Strong (xMass, near_, 0.0f);
+	if (!QI (t0))
 	{
 		// if(cvar_hget(cvarh_developer)) dprint(sprintf("mount: %s's body past %s at %g u/s (%.1f kg)\n", xBody.classname,
-		t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
-		if (QI(t0))
+		t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
+		if (QI (t0))
 		{
 			// m.classname, near, xMass));
-			bi::dprint (bi::sprintf (qstr::mount_s_s_body_past_s, E(xBody)->classname.bits (), E(m)->classname.bits (), near_, xMass));
+			bi::dprint (
+			    bi::sprintf (qstr::mount_s_s_body_past_s, E (xBody)->classname.bits (), E (m)->classname.bits (), near_, xMass));
 		}
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(cvar_hget(cvarh_developer)) dprint(sprintf("mount: %s struck off by %s's body at %g u/s (%.1f kg)\n", m.classname,
-	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
-	if (QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
+	if (QI (t0))
 	{
 		// xBody.classname, near, xMass));
-		bi::dprint (bi::sprintf (qstr::mount_s_struck_off_by_s_2, E(m)->classname.bits (), E(xBody)->classname.bits (), near_, xMass));
+		bi::dprint (
+		    bi::sprintf (qstr::mount_s_struck_off_by_s_2, E (m)->classname.bits (), E (xBody)->classname.bits (), near_, xMass));
 	}
 	// VR_Mount_Detach(m, xBody, normalize(xVel));
-	qc::VR_Mount_Detach(m.ofs (), xBody.ofs (), qbi::normalize(xVel));
+	qc::VR_Mount_Detach (m.ofs (), xBody.ofs (), qbi::normalize (xVel));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -237,29 +250,29 @@ namespace qct
 {
 void VR_Mount_Attach ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Mount_Attach (Ent (I(OFS_PARM0)), game::Fn (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Mount_Attach (Ent (I (OFS_PARM0)), game::Fn (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 void VR_Mount_Detach ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_Mount_Detach (I(OFS_PARM0), I(OFS_PARM1), QV(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_Mount_Detach (I (OFS_PARM0), I (OFS_PARM1), QV (OFS_PARM2));
+	QCPP_DONEG ();
 }
 void VR_Mount_Strong ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Mount_Strong (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Mount_Strong (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
 }
 void VR_Mount_Touch ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Mount_Touch (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Mount_Touch (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
 }
 void VR_Mount_BodyHit ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Mount_BodyHit (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), QV(OFS_PARM3));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Mount_BodyHit (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), QV (OFS_PARM3));
 }
 } // namespace qct

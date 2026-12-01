@@ -88,8 +88,8 @@ constexpr game::StrImm vr_test_humlook_dye {53308}; // "vr_test_humlook_dye"
 constexpr game::StrImm vr_test_humlook_glow {53309}; // "vr_test_humlook_glow"
 constexpr game::StrImm vr_test_humlook_glow_share {53310}; // "vr_test_humlook_glow_share"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
@@ -101,7 +101,7 @@ namespace qc
 // vr_attrs_test.qc:28
 void ArraySet_vr_atl_ents (float indexs___, int value___)
 {
-	QCPP_ENTERF(25073);
+	QCPP_ENTERF (25073);
 	// entity vr_atl_ents[8];
 	if (!(indexs___ < 0.0f))
 	{
@@ -112,54 +112,63 @@ void ArraySet_vr_atl_ents (float indexs___, int value___)
 				if (indexs___ < 1.0f)
 				{
 					G->vr_atl_ents[0] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 				if (indexs___ < 2.0f)
 				{
 					G->vr_atl_ents[1] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 				if (indexs___ < 3.0f)
 				{
 					G->vr_atl_ents[2] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 				if (indexs___ < 4.0f)
 				{
 					G->vr_atl_ents[3] = value___;
-					QCPP_LEAVE(); return;
+					QCPP_LEAVE ();
+					return;
 				}
 			}
 			if (indexs___ < 5.0f)
 			{
 				G->vr_atl_ents[4] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 6.0f)
 			{
 				G->vr_atl_ents[5] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 7.0f)
 			{
 				G->vr_atl_ents[6] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 			if (indexs___ < 8.0f)
 			{
 				G->vr_atl_ents[7] = value___;
-				QCPP_LEAVE(); return;
+				QCPP_LEAVE ();
+				return;
 			}
 		}
 	}
 	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE(); return;
+	QCPP_LEAVE ();
+	return;
 }
 
 // vr_attrs_test.qc:28
 void ArrayGet_vr_atl_ents (float __indexg)
 {
-	QCPP_ENTERF(25074);
+	QCPP_ENTERF (25074);
 	// entity vr_atl_ents[8];
 	if (!(__indexg < 0.0f))
 	{
@@ -167,40 +176,49 @@ void ArrayGet_vr_atl_ents (float __indexg)
 		{
 			if (__indexg < 1.0f)
 			{
-				QCPP_RETURNG(g::vr_atl_ents); return;
+				QCPP_RETURNG (g::vr_atl_ents);
+				return;
 			}
 			if (__indexg < 2.0f)
 			{
-				QCPP_RETURNG(g::vr_atl_ents + 1); return;
+				QCPP_RETURNG (g::vr_atl_ents + 1);
+				return;
 			}
 			if (__indexg < 3.0f)
 			{
-				QCPP_RETURNG(g::vr_atl_ents + 2); return;
+				QCPP_RETURNG (g::vr_atl_ents + 2);
+				return;
 			}
 			if (__indexg < 4.0f)
 			{
-				QCPP_RETURNG(g::vr_atl_ents + 3); return;
+				QCPP_RETURNG (g::vr_atl_ents + 3);
+				return;
 			}
 		}
 		if (__indexg < 5.0f)
 		{
-			QCPP_RETURNG(g::vr_atl_ents + 4); return;
+			QCPP_RETURNG (g::vr_atl_ents + 4);
+			return;
 		}
 		if (__indexg < 6.0f)
 		{
-			QCPP_RETURNG(g::vr_atl_ents + 5); return;
+			QCPP_RETURNG (g::vr_atl_ents + 5);
+			return;
 		}
 		if (__indexg < 7.0f)
 		{
-			QCPP_RETURNG(g::vr_atl_ents + 6); return;
+			QCPP_RETURNG (g::vr_atl_ents + 6);
+			return;
 		}
 		if (__indexg < 8.0f)
 		{
-			QCPP_RETURNG(g::vr_atl_ents + 7); return;
+			QCPP_RETURNG (g::vr_atl_ents + 7);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG(g::vr_atl_ents + 7); return;
+	QCPP_RETURNG (g::vr_atl_ents + 7);
+	return;
 }
 
 
@@ -210,8 +228,8 @@ float VR_ATT_Near (float a, float b)
 	const FnFrame frame (fnum::VR_ATT_Near);
 	float t0, t1;
 	// float(float a, float b) VR_ATT_Near = { return fabs(a - b) <= 0.001 * max(1, fabs(b)); };
-	t0 = qbi::fabs(a - b);
-	t1 = 0.00100000005f * qbi::max_(1.0f, qbi::fabs(b));
+	t0 = qbi::fabs (a - b);
+	t1 = 0.00100000005f * qbi::max_ (1.0f, qbi::fabs (b));
 	return t0 <= t1;
 }
 
@@ -229,27 +247,27 @@ float VR_ATT_Knob (Ent g_, float which)
 	// if(which == 0) { v = VR_AGAI_FireRate(); }
 	if (which == 0.0f)
 	{
-		v = qc::VR_AGAI_FireRate(game::self ());
+		v = qc::VR_AGAI_FireRate (game::self ());
 	}
 	// if(which == 1) { v = VR_AGAI_Reaction(); }
 	if (which == 1.0f)
 	{
-		v = qc::VR_AGAI_Reaction(game::self ());
+		v = qc::VR_AGAI_Reaction (game::self ());
 	}
 	// if(which == 2) { v = VR_AGAI_Accuracy(); }
 	if (which == 2.0f)
 	{
-		v = qc::VR_AGAI_Accuracy(game::self ());
+		v = qc::VR_AGAI_Accuracy (game::self ());
 	}
 	// if(which == 3) { v = VR_AGAI_Aggression(); }
 	if (which == 3.0f)
 	{
-		v = qc::VR_AGAI_Aggression(game::self ());
+		v = qc::VR_AGAI_Aggression (game::self ());
 	}
 	// if(which == 4) { v = VR_AG_Speed(); }
 	if (which == 4.0f)
 	{
-		v = qc::VR_AG_Speed(game::self ());
+		v = qc::VR_AG_Speed (game::self ());
 	}
 	// self = oldself;
 	// return v;
@@ -304,25 +322,25 @@ float VR_ATT_Tunable (float which)
 	// if(which == 0) { return cvar_hget(cvarh_vr_elite_firerate); }
 	if (which == 0.0f)
 	{
-		return qbi::cvar_hget(G->cvarh_vr_elite_firerate);
+		return qbi::cvar_hget (G->cvarh_vr_elite_firerate);
 	}
 	// if(which == 1) { return cvar_hget(cvarh_vr_elite_reaction); }
 	if (which == 1.0f)
 	{
-		return qbi::cvar_hget(G->cvarh_vr_elite_reaction);
+		return qbi::cvar_hget (G->cvarh_vr_elite_reaction);
 	}
 	// if(which == 2) { return cvar_hget(cvarh_vr_elite_accuracy); }
 	if (which == 2.0f)
 	{
-		return qbi::cvar_hget(G->cvarh_vr_elite_accuracy);
+		return qbi::cvar_hget (G->cvarh_vr_elite_accuracy);
 	}
 	// if(which == 3) { return cvar_hget(cvarh_vr_elite_aggression); }
 	if (which == 3.0f)
 	{
-		return qbi::cvar_hget(G->cvarh_vr_elite_aggression);
+		return qbi::cvar_hget (G->cvarh_vr_elite_aggression);
 	}
 	// return cvar_hget(cvarh_vr_elite_speed);
-	return qbi::cvar_hget(G->cvarh_vr_elite_speed);
+	return qbi::cvar_hget (G->cvarh_vr_elite_speed);
 }
 
 // vr_attrs_test.qc:64
@@ -335,13 +353,13 @@ float VR_ATT_SwingLength (Ent g_)
 	// g.vr_ag_act = VR_AGP_SWING;
 	g_.set (&qfields::vr_ag_act, G->VR_ATT_DAGGER_);
 	// g.vr_ag_act_speed = min(1, max(0.1, cvar_hget(cvarh_vr_agrunt_melee_speed))) * VR_Attr_Mult(g, VR_ATTR_ST_MELEE);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_melee_speed);
-	F(OFS_RETURN) = qbi::max_(0.100000001f, F(OFS_RETURN));
-	t0 = QI(qbi::min_(1.0f, F(OFS_RETURN)));
-	t0 = QI(QF(t0) * qc::VR_Attr_Mult(g_, G->AID_LAVA_NAILS_));
-	g_.set (&qfields::vr_ag_act_speed, QF(t0));
+	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_melee_speed);
+	F (OFS_RETURN) = qbi::max_ (0.100000001f, F (OFS_RETURN));
+	t0 = QI (qbi::min_ (1.0f, F (OFS_RETURN)));
+	t0 = QI (QF (t0) * qc::VR_Attr_Mult (g_, G->AID_LAVA_NAILS_));
+	g_.set (&qfields::vr_ag_act_speed, QF (t0));
 	// float len = VR_AGP_Length(g);
-	len = qc::VR_AGP_Length(g_);
+	len = qc::VR_AGP_Length (g_);
 	// g.vr_ag_act = 0;
 	g_.set (&qfields::vr_ag_act, 0.0f);
 	// g.vr_ag_act_speed = 1;
@@ -361,9 +379,9 @@ Ent VR_ATT_Spawn (float kind, float wid, float side, float keyed)
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// makevectors('0 1 0' * p.angles_y);
-	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
+	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	// vector at = p.origin + v_forward * (vr_att_dist ? vr_att_dist : 160) + v_right * side;
-	v0 = E(p)->origin;
+	v0 = E (p)->origin;
 	if (G->vr_att_dist != 0.0f)
 	{
 		ternary = G->vr_att_dist;
@@ -381,14 +399,14 @@ Ent VR_ATT_Spawn (float kind, float wid, float side, float keyed)
 	// setorigin(self, at);
 	bi::setorigin (G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
-	bi::vectoyaw (E(p)->origin - at);
-	QSETF(G->self, fld::angles_y, 723501, F(OFS_RETURN));
+	bi::vectoyaw (E (p)->origin - at);
+	QSETF (G->self, fld::angles_y, 723501, F (OFS_RETURN));
 	// self.weapon = wid;
 	game::self ().set (&qfields::weapon, wid);
 	// self.vr_attrs = keyed;
 	game::self ().set (&qfields::vr_attrs, keyed);
 	// VR_AM_Spawn(kind);
-	qc::VR_AM_Spawn(kind);
+	qc::VR_AM_Spawn (kind);
 	// entity g = self;
 	g_ = G->self.ofs ();
 	// self = oldself;
@@ -402,7 +420,8 @@ void VR_ATT_Kind (float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ATT_Kind);
-	float wid, ternary_77505, h0, y0, ternary_77510, k, elite0, a, b, ternary_77515, hk, body, ternary_77518, ls, ln, i, shrugs, nshrugs, want, t0, t1, t2;
+	float wid, ternary_77505, h0, y0, ternary_77510, k, elite0, a, b, ternary_77515, hk, body, ternary_77518, ls, ln, i,
+	    shrugs, nshrugs, want, t0, t1, t2;
 	int kn, ternary, ternary_77502, ternary_77503, n, e;
 	// string kn = kind == 0 ? "grunt" : kind == 1 ? "enforcer" : kind == 2 ? "knight" : "death knight";
 	if (kind == 0.0f)
@@ -441,15 +460,15 @@ void VR_ATT_Kind (float kind)
 	}
 	wid = ternary_77505;
 	// entity n = VR_ATT_Spawn(kind, wid, -50, 0);
-	n = qc::VR_ATT_Spawn(kind, wid, -50.0f, 0.0f).ofs ();
+	n = qc::VR_ATT_Spawn (kind, wid, -50.0f, 0.0f).ofs ();
 	// entity e = VR_ATT_Spawn(kind, wid, 50, 0);
-	e = qc::VR_ATT_Spawn(kind, wid, 50.0f, 0.0f).ofs ();
+	e = qc::VR_ATT_Spawn (kind, wid, 50.0f, 0.0f).ofs ();
 	// float h0 = e.health;
-	h0 = E(e)->health;
+	h0 = E (e)->health;
 	// float y0 = e.yaw_speed ? e.yaw_speed : 20;
-	if (E(e)->yaw_speed != 0.0f)
+	if (E (e)->yaw_speed != 0.0f)
 	{
-		ternary_77510 = E(e)->yaw_speed;
+		ternary_77510 = E (e)->yaw_speed;
 	}
 	else
 	{
@@ -457,22 +476,23 @@ void VR_ATT_Kind (float kind)
 	}
 	y0 = ternary_77510;
 	// VR_Attr_Set(e, VR_ATTR_ELITE, TRUE);
-	qc::VR_Attr_Set(Ent (e), G->VR_ATT_DAGGER_, G->TRUE_);
+	qc::VR_Attr_Set (Ent (e), G->VR_ATT_DAGGER_, G->TRUE_);
 	// float elite0 = VR_ATT_Knob(e, 0);
-	elite0 = qc::VR_ATT_Knob(Ent (e), 0.0f);
+	elite0 = qc::VR_ATT_Knob (Ent (e), 0.0f);
 	// for(k = 0; k < 5; k++)
 	k = 0.0f;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(k < 5.0f)) break;
+		if (!(k < 5.0f))
+			break;
 		// float a = VR_ATT_Knob(n, k);
-		a = qc::VR_ATT_Knob(Ent (n), k);
+		a = qc::VR_ATT_Knob (Ent (n), k);
 		// float b = VR_ATT_Knob(e, k);
-		b = qc::VR_ATT_Knob(Ent (e), k);
+		b = qc::VR_ATT_Knob (Ent (e), k);
 		// VR_AGT_Check(sprintf("elite: %s: %s %.3f, ordinary %.3f: x%.3f (the tunable's %g)", kn, VR_ATT_KnobName(k), b, a,
 		// a ? b / a : 0, VR_ATT_Tunable(k)), a > 0 && VR_ATT_Near(b, a * VR_ATT_Tunable(k)));
-		t1 = qc::VR_ATT_KnobName(k).bits ();
+		t1 = qc::VR_ATT_KnobName (k).bits ();
 		if (a != 0.0f)
 		{
 			ternary_77515 = b / a;
@@ -481,48 +501,48 @@ void VR_ATT_Kind (float kind)
 		{
 			ternary_77515 = 0.0f;
 		}
-		F(OFS_RETURN) = qc::VR_ATT_Tunable(k);
-		bi::sprintf (qstr::elite_s_s_3f_ordinary_3f, kn, t1, b, a, ternary_77515, F(OFS_RETURN));
+		F (OFS_RETURN) = qc::VR_ATT_Tunable (k);
+		bi::sprintf (qstr::elite_s_s_3f_ordinary_3f, kn, t1, b, a, ternary_77515, F (OFS_RETURN));
 		t0 = a > 0.0f;
-		t1 = F(OFS_RETURN);
-		if (QI(t0))
+		t1 = F (OFS_RETURN);
+		if (QI (t0))
 		{
-			t2 = a * qc::VR_ATT_Tunable(k);
-			F(OFS_RETURN) = qc::VR_ATT_Near(b, t2);
+			t2 = a * qc::VR_ATT_Tunable (k);
+			F (OFS_RETURN) = qc::VR_ATT_Near (b, t2);
 		}
-		qc::VR_AGT_Check(Str (QI(t1)), float(t0 && F(OFS_RETURN)));
+		qc::VR_AGT_Check (Str (QI (t1)), float (t0 && F (OFS_RETURN)));
 		// }
 		k = k + 1.0f;
 	}
 	// VR_AGT_Check(sprintf("elite: %s: its steps exactly 1.25x (%.4f)", kn, VR_ATT_Knob(e, 4) / VR_ATT_Knob(n, 4)),
-	F(OFS_RETURN) = qc::VR_ATT_Knob(Ent (e), 4.0f);
-	t0 = F(OFS_RETURN);
-	t0 = t0 / qc::VR_ATT_Knob(Ent (n), 4.0f);
+	F (OFS_RETURN) = qc::VR_ATT_Knob (Ent (e), 4.0f);
+	t0 = F (OFS_RETURN);
+	t0 = t0 / qc::VR_ATT_Knob (Ent (n), 4.0f);
 	bi::sprintf (qstr::elite_s_its_steps_exactly_1, kn, t0);
 	// VR_ATT_Near(VR_ATT_Knob(e, 4), VR_ATT_Knob(n, 4) * 1.25));
-	t0 = F(OFS_RETURN);
-	t1 = qc::VR_ATT_Knob(Ent (e), 4.0f);
-	t2 = qc::VR_ATT_Knob(Ent (n), 4.0f) * 1.25f;
-	F(OFS_RETURN) = qc::VR_ATT_Near(t1, t2);
-	qc::VR_AGT_Check(Str (QI(t0)), F(OFS_RETURN));
+	t0 = F (OFS_RETURN);
+	t1 = qc::VR_ATT_Knob (Ent (e), 4.0f);
+	t2 = qc::VR_ATT_Knob (Ent (n), 4.0f) * 1.25f;
+	F (OFS_RETURN) = qc::VR_ATT_Near (t1, t2);
+	qc::VR_AGT_Check (Str (QI (t0)), F (OFS_RETURN));
 	// float hk = cvar_hget(cvarh_vr_elite_health);
-	hk = qbi::cvar_hget(G->cvarh_vr_elite_health);
+	hk = qbi::cvar_hget (G->cvarh_vr_elite_health);
 	// VR_AGT_Check(sprintf("elite: %s: health %g from %g (x%g), turning %g from %g", kn, e.health, h0, hk, e.yaw_speed, y0),
-	bi::sprintf (qstr::elite_s_health_g_from_g, kn, E(e)->health, h0, hk, E(e)->yaw_speed, y0);
+	bi::sprintf (qstr::elite_s_health_g_from_g, kn, E (e)->health, h0, hk, E (e)->yaw_speed, y0);
 	// e.health == ceil(h0 * hk) && VR_ATT_Near(e.yaw_speed, y0 * cvar_hget(cvarh_vr_elite_turn)));
-	t0 = E(e)->health;
-	t1 = F(OFS_RETURN);
-	t0 = t0 == qbi::ceil(h0 * hk);
-	if (QI(t0))
+	t0 = E (e)->health;
+	t1 = F (OFS_RETURN);
+	t0 = t0 == qbi::ceil (h0 * hk);
+	if (QI (t0))
 	{
-		t2 = y0 * qbi::cvar_hget(G->cvarh_vr_elite_turn);
-		F(OFS_RETURN) = qc::VR_ATT_Near(E(e)->yaw_speed, t2);
+		t2 = y0 * qbi::cvar_hget (G->cvarh_vr_elite_turn);
+		F (OFS_RETURN) = qc::VR_ATT_Near (E (e)->yaw_speed, t2);
 	}
-	qc::VR_AGT_Check(Str (QI(t1)), float(t0 && F(OFS_RETURN)));
+	qc::VR_AGT_Check (Str (QI (t1)), float (t0 && F (OFS_RETURN)));
 	// float body = n.vr_hum_look ? n.vr_hum_look : kind * 16;
-	if (E(n)->vr_hum_look != 0.0f)
+	if (E (n)->vr_hum_look != 0.0f)
 	{
-		ternary_77518 = E(n)->vr_hum_look;
+		ternary_77518 = E (n)->vr_hum_look;
 	}
 	else
 	{
@@ -530,36 +550,36 @@ void VR_ATT_Kind (float kind)
 	}
 	body = ternary_77518;
 	// e.vr_hum_look, n.vr_hum_look), (e.vr_hum_look & VR_HUM_LOOK_ELITE) && (e.vr_hum_look & 4095) == body &&
-	bi::sprintf (qstr::elite_s_its_look_g_the, kn, E(e)->vr_hum_look, E(n)->vr_hum_look);
-	t0 = (float)((int)E(e)->vr_hum_look & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
-	t1 = F(OFS_RETURN);
+	bi::sprintf (qstr::elite_s_its_look_g_the, kn, E (e)->vr_hum_look, E (n)->vr_hum_look);
+	t0 = (float)((int)E (e)->vr_hum_look & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+	t1 = F (OFS_RETURN);
 	t2 = t0 != 0.0f;
-	if (QI(t2))
+	if (QI (t2))
 	{
-		t2 = (float)((int)E(e)->vr_hum_look & (int)4095.0f) == body;
+		t2 = (float)((int)E (e)->vr_hum_look & (int)4095.0f) == body;
 	}
 	t0 = t0 && t2;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// !(n.vr_hum_look & VR_HUM_LOOK_ELITE));
-		t2 = !(float)((int)E(n)->vr_hum_look & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		t2 = !(float)((int)E (n)->vr_hum_look & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	}
-	qc::VR_AGT_Check(Str (QI(t1)), float(t0 && t2));
+	qc::VR_AGT_Check (Str (QI (t1)), float (t0 && t2));
 	// float ls = VR_ATT_SwingLength(e);
-	ls = qc::VR_ATT_SwingLength(Ent (e));
+	ls = qc::VR_ATT_SwingLength (Ent (e));
 	// float ln = VR_ATT_SwingLength(n);
-	ln = qc::VR_ATT_SwingLength(Ent (n));
+	ln = qc::VR_ATT_SwingLength (Ent (n));
 	// VR_AGT_Check(sprintf("elite: %s: its swing %.3f s, ordinary %.3f s (x%g quicker)", kn, ls, ln, cvar_hget(cvarh_vr_elite_melee)),
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_elite_melee);
-	bi::sprintf (qstr::elite_s_its_swing_3f_s, kn, ls, ln, F(OFS_RETURN));
+	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_elite_melee);
+	bi::sprintf (qstr::elite_s_its_swing_3f_s, kn, ls, ln, F (OFS_RETURN));
 	// ln > 0 && VR_ATT_Near(ls * cvar_hget(cvarh_vr_elite_melee), ln));
 	t0 = ln > 0.0f;
-	t1 = F(OFS_RETURN);
-	if (QI(t0))
+	t1 = F (OFS_RETURN);
+	if (QI (t0))
 	{
-		F(OFS_RETURN) = qc::VR_ATT_Near(ls * qbi::cvar_hget(G->cvarh_vr_elite_melee), ln);
+		F (OFS_RETURN) = qc::VR_ATT_Near (ls * qbi::cvar_hget (G->cvarh_vr_elite_melee), ln);
 	}
-	qc::VR_AGT_Check(Str (QI(t1)), float(t0 && F(OFS_RETURN)));
+	qc::VR_AGT_Check (Str (QI (t1)), float (t0 && F (OFS_RETURN)));
 	// float shrugs = 0;
 	shrugs = 0.0f;
 	// float nshrugs = 0;
@@ -569,94 +589,102 @@ void VR_ATT_Kind (float kind)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < 400.0f)) break;
+		if (!(i < 400.0f))
+			break;
 		// shrugs = shrugs + VR_Attr_ShrugsPain(e);
-		shrugs = shrugs + qc::VR_Attr_ShrugsPain(Ent (e));
+		shrugs = shrugs + qc::VR_Attr_ShrugsPain (Ent (e));
 		// nshrugs = nshrugs + VR_Attr_ShrugsPain(n);
-		nshrugs = nshrugs + qc::VR_Attr_ShrugsPain(Ent (n));
+		nshrugs = nshrugs + qc::VR_Attr_ShrugsPain (Ent (n));
 		// }
 		i = i + 1.0f;
 	}
 	// float want = 1 - cvar_hget(cvarh_vr_elite_pain);
-	want = 1.0f - qbi::cvar_hget(G->cvarh_vr_elite_pain);
+	want = 1.0f - qbi::cvar_hget (G->cvarh_vr_elite_pain);
 	// VR_AGT_Check(sprintf("elite: %s: pains shrugged %.2f (want %.2f), the ordinary %g", kn, shrugs / 400, want, nshrugs),
 	bi::sprintf (qstr::elite_s_pains_shrugged_2f_want, kn, shrugs / 400.0f, want, nshrugs);
 	// fabs(shrugs / 400 - want) < 0.08 && nshrugs == 0);
-	F(OFS_PARM0) = (shrugs / 400.0f) - want;
-	t0 = F(OFS_RETURN);
-	QCPP_BUILTIN(723741, 1, 37); // fabs
+	F (OFS_PARM0) = (shrugs / 400.0f) - want;
+	t0 = F (OFS_RETURN);
+	QCPP_BUILTIN (723741, 1, 37); // fabs
 	t2 = nshrugs == 0.0f;
-	qc::VR_AGT_Check(Str (QI(t0)), float((F(OFS_RETURN) < 0.0799999982f) && t2));
+	qc::VR_AGT_Check (Str (QI (t0)), float ((F (OFS_RETURN) < 0.0799999982f) && t2));
 	// VR_Attr_Set(e, VR_ATTR_INFECTED, TRUE);
-	qc::VR_Attr_Set(Ent (e), G->TRUE_, G->TRUE_);
+	qc::VR_Attr_Set (Ent (e), G->TRUE_, G->TRUE_);
 	// VR_AGT_Check(sprintf("elite: %s: infected too: attributes %g, row %g, fire rate %.3f, look %g", kn, VR_Attrs(e),
 	// e.vr_mg3_infected, VR_ATT_Knob(e, 0), e.vr_hum_look), VR_Attrs(e) == (VR_ATTR_INFECTED | VR_ATTR_ELITE) &&
-	t0 = qc::VR_Attrs(Ent (e));
-	F(OFS_RETURN) = qc::VR_ATT_Knob(Ent (e), 0.0f);
-	bi::sprintf (qstr::elite_s_infected_too_attributes_g, kn, t0, E(e)->vr_mg3_infected, F(OFS_RETURN), E(e)->vr_hum_look);
-	t0 = F(OFS_RETURN);
-	t1 = qc::VR_Attrs(Ent (e)) == 3.0f;
-	if (QI(t1))
+	t0 = qc::VR_Attrs (Ent (e));
+	F (OFS_RETURN) = qc::VR_ATT_Knob (Ent (e), 0.0f);
+	bi::sprintf (qstr::elite_s_infected_too_attributes_g, kn, t0, E (e)->vr_mg3_infected, F (OFS_RETURN), E (e)->vr_hum_look);
+	t0 = F (OFS_RETURN);
+	t1 = qc::VR_Attrs (Ent (e)) == 3.0f;
+	if (QI (t1))
 	{
 		// e.vr_mg3_infected == MG3_INFECTED_ZOMBIE && VR_ATT_Near(VR_ATT_Knob(e, 0), elite0) &&
-		t2 = E(e)->vr_mg3_infected == G->TRUE_;
+		t2 = E (e)->vr_mg3_infected == G->TRUE_;
 	}
-	t1 = (t1 && t2) && qc::VR_ATT_Near(qc::VR_ATT_Knob(Ent (e), 0.0f), elite0);
-	if (QI(t1))
+	t1 = (t1 && t2) && qc::VR_ATT_Near (qc::VR_ATT_Knob (Ent (e), 0.0f), elite0);
+	if (QI (t1))
 	{
 		// (e.vr_hum_look & VR_HUM_LOOK_ELITE));
-		t2 = (float)((int)E(e)->vr_hum_look & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		t2 = (float)((int)E (e)->vr_hum_look & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	}
-	qc::VR_AGT_Check(Str (QI(t0)), float(t1 && t2));
+	qc::VR_AGT_Check (Str (QI (t0)), float (t1 && t2));
 	// VR_Attr_Set(e, VR_ATTR_ELITE, FALSE);
-	qc::VR_Attr_Set(Ent (e), G->VR_ATT_DAGGER_, G->cVR_OffHand);
+	qc::VR_Attr_Set (Ent (e), G->VR_ATT_DAGGER_, G->cVR_OffHand);
 	// e.health, h0, VR_ATT_Knob(e, 0), VR_ATT_Knob(e, 4), e.vr_hum_look, e.vr_mg3_infected),
-	t0 = qc::VR_ATT_Knob(Ent (e), 0.0f);
-	F(OFS_RETURN) = qc::VR_ATT_Knob(Ent (e), 4.0f);
-	bi::sprintf (qstr::elite_s_no_longer_elite_health, kn, E(e)->health, h0, t0, F(OFS_RETURN), E(e)->vr_hum_look, E(e)->vr_mg3_infected);
+	t0 = qc::VR_ATT_Knob (Ent (e), 0.0f);
+	F (OFS_RETURN) = qc::VR_ATT_Knob (Ent (e), 4.0f);
+	bi::sprintf (qstr::elite_s_no_longer_elite_health,
+	             kn,
+	             E (e)->health,
+	             h0,
+	             t0,
+	             F (OFS_RETURN),
+	             E (e)->vr_hum_look,
+	             E (e)->vr_mg3_infected);
 	// fabs(e.health - h0) <= 1 && VR_ATT_Near(VR_ATT_Knob(e, 0), VR_ATT_Knob(n, 0)) &&
-	F(OFS_PARM0) = E(e)->health - h0;
-	t0 = F(OFS_RETURN);
-	QCPP_BUILTIN(723811, 1, 37); // fabs
-	t1 = F(OFS_RETURN) <= 1.0f;
-	if (QI(t1))
+	F (OFS_PARM0) = E (e)->health - h0;
+	t0 = F (OFS_RETURN);
+	QCPP_BUILTIN (723811, 1, 37); // fabs
+	t1 = F (OFS_RETURN) <= 1.0f;
+	if (QI (t1))
 	{
-		F(OFS_RETURN) = qc::VR_ATT_Knob(Ent (e), 0.0f);
-		t2 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_ATT_Knob(Ent (n), 0.0f);
-		F(OFS_RETURN) = qc::VR_ATT_Near(t2, F(OFS_RETURN));
+		F (OFS_RETURN) = qc::VR_ATT_Knob (Ent (e), 0.0f);
+		t2 = F (OFS_RETURN);
+		F (OFS_RETURN) = qc::VR_ATT_Knob (Ent (n), 0.0f);
+		F (OFS_RETURN) = qc::VR_ATT_Near (t2, F (OFS_RETURN));
 	}
-	t1 = t1 && F(OFS_RETURN);
-	if (QI(t1))
+	t1 = t1 && F (OFS_RETURN);
+	if (QI (t1))
 	{
 		// VR_ATT_Near(VR_ATT_Knob(e, 4), VR_ATT_Knob(n, 4)) && e.vr_hum_look == n.vr_hum_look &&
-		F(OFS_RETURN) = qc::VR_ATT_Knob(Ent (e), 4.0f);
-		t2 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_ATT_Knob(Ent (n), 4.0f);
-		F(OFS_RETURN) = qc::VR_ATT_Near(t2, F(OFS_RETURN));
+		F (OFS_RETURN) = qc::VR_ATT_Knob (Ent (e), 4.0f);
+		t2 = F (OFS_RETURN);
+		F (OFS_RETURN) = qc::VR_ATT_Knob (Ent (n), 4.0f);
+		F (OFS_RETURN) = qc::VR_ATT_Near (t2, F (OFS_RETURN));
 	}
-	t1 = t1 && F(OFS_RETURN);
-	if (QI(t1))
+	t1 = t1 && F (OFS_RETURN);
+	if (QI (t1))
 	{
-		t2 = E(e)->vr_hum_look == E(n)->vr_hum_look;
+		t2 = E (e)->vr_hum_look == E (n)->vr_hum_look;
 	}
 	t1 = t1 && t2;
-	if (QI(t1))
+	if (QI (t1))
 	{
 		// e.vr_mg3_infected == MG3_INFECTED_ZOMBIE && VR_Attrs(e) == VR_ATTR_INFECTED);
-		t2 = E(e)->vr_mg3_infected == G->TRUE_;
+		t2 = E (e)->vr_mg3_infected == G->TRUE_;
 	}
 	t1 = t1 && t2;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		F(OFS_RETURN) = qc::VR_Attrs(Ent (e));
-		t2 = F(OFS_RETURN) == G->TRUE_;
+		F (OFS_RETURN) = qc::VR_Attrs (Ent (e));
+		t2 = F (OFS_RETURN) == G->TRUE_;
 	}
-	qc::VR_AGT_Check(Str (QI(t0)), float(t1 && t2));
+	qc::VR_AGT_Check (Str (QI (t0)), float (t1 && t2));
 	// VR_AGT_Remove(n);
-	qc::VR_AGT_Remove(Ent (n));
+	qc::VR_AGT_Remove (Ent (n));
 	// VR_AGT_Remove(e);
-	qc::VR_AGT_Remove(Ent (e));
+	qc::VR_AGT_Remove (Ent (e));
 	// };
 }
 
@@ -665,13 +693,13 @@ void VR_ATT_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ATT_Frame);
-	float t2 = F(77519); // (read before written on a path: the VM's slot)
+	float t2 = F (77519); // (read before written on a path: the VM's slot)
 	float skill0, spawn0, kind, hard, nm, normal, held, none, off, i, early, sure, never, share, same, a, t0, t1, t3;
 	int n, e;
 	// float skill0 = skill;
 	skill0 = G->skill;
 	// float spawn0 = cvar_hget(cvarh_vr_elite_spawn);
-	spawn0 = qbi::cvar_hget(G->cvarh_vr_elite_spawn);
+	spawn0 = qbi::cvar_hget (G->cvarh_vr_elite_spawn);
 	// skill = 1;
 	G->skill = 1.0f;
 	// for(kind = 0; kind < 4; kind++)
@@ -679,85 +707,86 @@ void VR_ATT_Frame ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(kind < 4.0f)) break;
+		if (!(kind < 4.0f))
+			break;
 		// VR_ATT_Kind(kind);
-		qc::VR_ATT_Kind(kind);
+		qc::VR_ATT_Kind (kind);
 		// }
 		kind = kind + 1.0f;
 	}
 	// entity n = VR_ATT_Spawn(0, WID_SHOTGUN, -50, 0);
-	n = qc::VR_ATT_Spawn(0.0f, 4.0f, -50.0f, 0.0f).ofs ();
+	n = qc::VR_ATT_Spawn (0.0f, 4.0f, -50.0f, 0.0f).ofs ();
 	// entity e = VR_ATT_Spawn(0, WID_SHOTGUN, 50, VR_ATTR_ELITE);
-	e = qc::VR_ATT_Spawn(0.0f, 4.0f, 50.0f, G->VR_ATT_DAGGER_).ofs ();
+	e = qc::VR_ATT_Spawn (0.0f, 4.0f, 50.0f, G->VR_ATT_DAGGER_).ofs ();
 	// VR_AGT_Check(sprintf("elite: a map's vr_attrs 2: attributes %g, health %g (ordinary %g), look %g", VR_Attrs(e), e.health,
-	F(OFS_RETURN) = qc::VR_Attrs(Ent (e));
+	F (OFS_RETURN) = qc::VR_Attrs (Ent (e));
 	// n.health, e.vr_hum_look), VR_Attrs(e) == VR_ATTR_ELITE && e.health == ceil(n.health * cvar_hget(cvarh_vr_elite_health)) &&
-	bi::sprintf (qstr::elite_a_map_s_vr_attrs, F(OFS_RETURN), E(e)->health, E(n)->health, E(e)->vr_hum_look);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Attrs(Ent (e));
-	t1 = F(OFS_RETURN) == G->VR_ATT_DAGGER_;
-	if (QI(t1))
+	bi::sprintf (qstr::elite_a_map_s_vr_attrs, F (OFS_RETURN), E (e)->health, E (n)->health, E (e)->vr_hum_look);
+	t0 = F (OFS_RETURN);
+	F (OFS_RETURN) = qc::VR_Attrs (Ent (e));
+	t1 = F (OFS_RETURN) == G->VR_ATT_DAGGER_;
+	if (QI (t1))
 	{
-		t2 = E(e)->health;
-		t3 = E(n)->health;
-		t2 = t2 == qbi::ceil(t3 * qbi::cvar_hget(G->cvarh_vr_elite_health));
+		t2 = E (e)->health;
+		t3 = E (n)->health;
+		t2 = t2 == qbi::ceil (t3 * qbi::cvar_hget (G->cvarh_vr_elite_health));
 	}
 	t1 = t1 && t2;
-	if (QI(t1))
+	if (QI (t1))
 	{
 		// (e.vr_hum_look & VR_HUM_LOOK_ELITE));
-		t2 = (float)((int)E(e)->vr_hum_look & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		t2 = (float)((int)E (e)->vr_hum_look & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	}
-	qc::VR_AGT_Check(Str (QI(t0)), float(t1 && t2));
+	qc::VR_AGT_Check (Str (QI (t0)), float (t1 && t2));
 	// VR_AGT_Check(sprintf("elite: the ordinary one spawned with vr_elite_spawn %g: attributes %g", spawn0, VR_Attrs(n)),
-	F(OFS_RETURN) = qc::VR_Attrs(Ent (n));
-	bi::sprintf (qstr::elite_the_ordinary_one_spawned_with, spawn0, F(OFS_RETURN));
+	F (OFS_RETURN) = qc::VR_Attrs (Ent (n));
+	bi::sprintf (qstr::elite_the_ordinary_one_spawned_with, spawn0, F (OFS_RETURN));
 	// VR_Attrs(n) == 0);
-	t0 = F(OFS_RETURN);
-	t1 = qc::VR_Attrs(Ent (n)) == 0.0f;
-	qc::VR_AGT_Check(Str (QI(t0)), t1);
+	t0 = F (OFS_RETURN);
+	t1 = qc::VR_Attrs (Ent (n)) == 0.0f;
+	qc::VR_AGT_Check (Str (QI (t0)), t1);
 	// cvar_set("vr_elite_spawn", "1");
 	bi::cvar_set (qstr::vr_elite_spawn, qstr::n1);
 	// skill = 2;
 	G->skill = 2.0f;
 	// float hard = VR_Elite_Rolls(n, 1);
-	hard = qc::VR_Elite_Rolls(Ent (n), 1.0f);
+	hard = qc::VR_Elite_Rolls (Ent (n), 1.0f);
 	// skill = 3;
 	G->skill = 3.0f;
 	// float nm = VR_Elite_Rolls(n, 1);
-	nm = qc::VR_Elite_Rolls(Ent (n), 1.0f);
+	nm = qc::VR_Elite_Rolls (Ent (n), 1.0f);
 	// skill = 1;
 	G->skill = 1.0f;
 	// float normal = VR_Elite_Rolls(n, 1);
-	normal = qc::VR_Elite_Rolls(Ent (n), 1.0f);
+	normal = qc::VR_Elite_Rolls (Ent (n), 1.0f);
 	// skill = 2;
 	G->skill = 2.0f;
 	// vr_agr_hold = vr_agr_hold + 1;
 	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
 	// float held = VR_Elite_Rolls(n, 1);
-	held = qc::VR_Elite_Rolls(Ent (n), 1.0f);
+	held = qc::VR_Elite_Rolls (Ent (n), 1.0f);
 	// vr_agr_hold = vr_agr_hold - 1;
 	G->vr_agr_hold = G->vr_agr_hold - 1.0f;
 	// float none = VR_Elite_Rolls(n, 0);
-	none = qc::VR_Elite_Rolls(Ent (n), 0.0f);
+	none = qc::VR_Elite_Rolls (Ent (n), 0.0f);
 	// cvar_set("vr_elite_spawn", "0");
 	bi::cvar_set (qstr::vr_elite_spawn, qstr::n0);
 	// float off = VR_Elite_Rolls(n, 1);
-	off = qc::VR_Elite_Rolls(Ent (n), 1.0f);
+	off = qc::VR_Elite_Rolls (Ent (n), 1.0f);
 	// hard, nm, normal, held, none, off), hard && nm && !normal && !held && !none && !off);
 	t0 = bi::sprintf (qstr::elite_the_skill_s_roll_hard, hard, nm, normal, held, none, off).bits ();
 	t1 = (hard && nm) && (!normal);
 	t1 = t1 && (!held);
 	t1 = t1 && (!none);
-	qc::VR_AGT_Check(Str (QI(t0)), float(t1 && (!off)));
+	qc::VR_AGT_Check (Str (QI (t0)), float (t1 && (!off)));
 	// cvar_set("vr_elite_spawn", ftos(spawn0));
 	bi::cvar_set (qstr::vr_elite_spawn, Str (QI (bi::ftos (spawn0).bits ())));
 	// skill = skill0;
 	G->skill = skill0;
 	// VR_AGT_Remove(n);
-	qc::VR_AGT_Remove(Ent (n));
+	qc::VR_AGT_Remove (Ent (n));
 	// VR_AGT_Remove(e);
-	qc::VR_AGT_Remove(Ent (e));
+	qc::VR_AGT_Remove (Ent (e));
 	// float early = 0, sure = 0, never = 0, share = 0, same = 1;
 	early = 0.0f;
 	sure = 0.0f;
@@ -769,21 +798,22 @@ void VR_ATT_Frame ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < 500.0f)) break;
+		if (!(i < 500.0f))
+			break;
 		// early = early + VR_ARENA_EliteAt(3, i, 1, 4);
-		early = early + qc::VR_ARENA_EliteAt(3.0f, i, 1.0f, 4.0f);
+		early = early + qc::VR_ARENA_EliteAt (3.0f, i, 1.0f, 4.0f);
 		// sure = sure + VR_ARENA_EliteAt(4, i, 1, 4);
-		sure = sure + qc::VR_ARENA_EliteAt(4.0f, i, 1.0f, 4.0f);
+		sure = sure + qc::VR_ARENA_EliteAt (4.0f, i, 1.0f, 4.0f);
 		// never = never + VR_ARENA_EliteAt(9, i, 0.2, 0) + VR_ARENA_EliteAt(9, i, 0, 4);
-		t0 = never + qc::VR_ARENA_EliteAt(9.0f, i, 0.200000003f, 0.0f);
-		never = t0 + qc::VR_ARENA_EliteAt(9.0f, i, 0.0f, 4.0f);
+		t0 = never + qc::VR_ARENA_EliteAt (9.0f, i, 0.200000003f, 0.0f);
+		never = t0 + qc::VR_ARENA_EliteAt (9.0f, i, 0.0f, 4.0f);
 		// float a = VR_ARENA_EliteAt(6, i, 0.2, 4);
-		a = qc::VR_ARENA_EliteAt(6.0f, i, 0.200000003f, 4.0f);
+		a = qc::VR_ARENA_EliteAt (6.0f, i, 0.200000003f, 4.0f);
 		// share = share + a;
 		share = share + a;
 		// if(a != VR_ARENA_EliteAt(6, i, 0.2, 4)) { same = 0; }
-		t0 = a != qc::VR_ARENA_EliteAt(6.0f, i, 0.200000003f, 4.0f);
-		if (QI(t0))
+		t0 = a != qc::VR_ARENA_EliteAt (6.0f, i, 0.200000003f, 4.0f);
+		if (QI (t0))
 		{
 			same = 0.0f;
 		}
@@ -792,15 +822,15 @@ void VR_ATT_Frame ()
 	}
 	// early, sure, never, share / 500, same), early == 0 && sure == 500 && never == 0 && fabs(share / 500 - 0.2) < 0.06 && same);
 	bi::sprintf (qstr::elite_the_arena_s_rule_before, early, sure, never, share / 500.0f, same);
-	t1 = F(OFS_RETURN);
+	t1 = F (OFS_RETURN);
 	t0 = (early == 0.0f) && (sure == 500.0f);
 	t2 = never == 0.0f;
 	t0 = t0 && t2;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t2 = qbi::fabs((share / 500.0f) - 0.200000003f) < 0.0599999987f;
+		t2 = qbi::fabs ((share / 500.0f) - 0.200000003f) < 0.0599999987f;
 	}
-	qc::VR_AGT_Check(Str (QI(t1)), float((t0 && t2) && same));
+	qc::VR_AGT_Check (Str (QI (t1)), float ((t0 && t2) && same));
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	// };
@@ -811,10 +841,10 @@ void VR_ATL_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ATL_Frame);
-	float t1 = F(77514); // (read before written on a path: the VM's slot)
-	float t3 = F(87719); // (read before written on a path: the VM's slot)
+	float t1 = F (77514); // (read before written on a path: the VM's slot)
+	float t3 = F (87719); // (read before written on a path: the VM's slot)
 	float i, kind, wid, ternary, ternary_77503, ternary_77504, glowFails, made, bare, dyeFails, dim, adapt, least, t0, t2;
-	int ternary_77512 = I(77512); // (read before written on a path: the VM's slot)
+	int ternary_77512 = I (77512); // (read before written on a path: the VM's slot)
 	// if(vr_atl_frames == 0)
 	if (G->vr_atl_frames == 0.0f)
 	{
@@ -825,9 +855,10 @@ void VR_ATL_Frame ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(i < G->FL_CLIENT_)) break;
+			if (!(i < G->FL_CLIENT_))
+				break;
 			// float kind = floor(i / 2);
-			kind = qbi::floor(i / 2.0f);
+			kind = qbi::floor (i / 2.0f);
 			// float wid = kind == 0 ? WID_ROCKET_LAUNCHER : kind == 1 ? WID_LIGHTNING : WID_SWORD;
 			if (kind == 0.0f)
 			{
@@ -849,7 +880,7 @@ void VR_ATL_Frame ()
 			// vr_atl_ents[i] = VR_ATT_Spawn(kind, wid, -55 + i * 36, (i & 1) ? VR_ATTR_ELITE : 0);
 			t0 = -55.0f + (i * 36.0f);
 			t1 = (float)((int)i & (int)1.0f) != 0.0f;
-			if (QI(t1))
+			if (QI (t1))
 			{
 				ternary_77504 = G->VR_ATT_DAGGER_;
 			}
@@ -857,17 +888,17 @@ void VR_ATL_Frame ()
 			{
 				ternary_77504 = 0.0f;
 			}
-			I(OFS_RETURN) = qc::VR_ATT_Spawn(kind, wid, t0, ternary_77504).ofs ();
-			qc::ArraySet_vr_atl_ents(i, QI(F(OFS_RETURN)));
+			I (OFS_RETURN) = qc::VR_ATT_Spawn (kind, wid, t0, ternary_77504).ofs ();
+			qc::ArraySet_vr_atl_ents (i, QI (F (OFS_RETURN)));
 			// VR_AgArmor_Give(vr_atl_ents[i], 0, 0);
-			qc::VR_AgArmor_Give(Ent (QI((qc::ArrayGet_vr_atl_ents(i), F(OFS_RETURN)))), 0.0f, 0.0f);
+			qc::VR_AgArmor_Give (Ent (QI ((qc::ArrayGet_vr_atl_ents (i), F (OFS_RETURN)))), 0.0f, 0.0f);
 			// }
 			i = i + 1.0f;
 		}
 		// vr_att_dist = 0;
 		G->vr_att_dist = 0.0f;
 		// VR_AGT_Print("elite lineup: ordinary and elite grunt (rockets), enforcer (lightning), knight and death knight (sword), left to right");
-		qc::VR_AGT_Print(qstr::elite_lineup_ordinary_and_elite_grunt);
+		qc::VR_AGT_Print (qstr::elite_lineup_ordinary_and_elite_grunt);
 	}
 	// vr_atl_frames = vr_atl_frames + 1;
 	G->vr_atl_frames = G->vr_atl_frames + 1.0f;
@@ -897,22 +928,24 @@ void VR_ATL_Frame ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(i < G->FL_CLIENT_)) break;
+			if (!(i < G->FL_CLIENT_))
+				break;
 			// made = made + (vr_atl_ents[i] != world && ((vr_atl_ents[i].vr_hum_look & VR_HUM_LOOK_ELITE) != 0) == (i & 1));
-			qc::ArrayGet_vr_atl_ents(i);
-			t0 = I(OFS_RETURN) != G->world.ofs ();
-			if (QI(t0))
+			qc::ArrayGet_vr_atl_ents (i);
+			t0 = I (OFS_RETURN) != G->world.ofs ();
+			if (QI (t0))
 			{
-				t1 = E((qc::ArrayGet_vr_atl_ents(i), I(OFS_RETURN)))->vr_hum_look;
-				t1 = ((float)((int)t1 & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f) == (float)((int)i & (int)1.0f);
+				t1 = E ((qc::ArrayGet_vr_atl_ents (i), I (OFS_RETURN)))->vr_hum_look;
+				t1 = ((float)((int)t1 & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f) ==
+				     (float)((int)i & (int)1.0f);
 			}
 			made = made + (t0 && t1);
 			// bare = bare + (vr_atl_ents[i] != world && vr_atl_ents[i].vr_ar_mask == 0);
-			qc::ArrayGet_vr_atl_ents(i);
-			t0 = I(OFS_RETURN) != G->world.ofs ();
-			if (QI(t0))
+			qc::ArrayGet_vr_atl_ents (i);
+			t0 = I (OFS_RETURN) != G->world.ofs ();
+			if (QI (t0))
 			{
-				t1 = E((qc::ArrayGet_vr_atl_ents(i), I(OFS_RETURN)))->vr_ar_mask;
+				t1 = E ((qc::ArrayGet_vr_atl_ents (i), I (OFS_RETURN)))->vr_ar_mask;
 				t1 = t1 == 0.0f;
 			}
 			bare = bare + (t0 && t1);
@@ -921,32 +954,33 @@ void VR_ATL_Frame ()
 		}
 		// made, VR_ATL_COUNT, bare), made == VR_ATL_COUNT && bare == VR_ATL_COUNT);
 		bi::sprintf (qstr::elite_lineup_g_of_g_as, made, G->FL_CLIENT_, bare);
-		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float((made == G->FL_CLIENT_) && (bare == G->FL_CLIENT_)));
+		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((made == G->FL_CLIENT_) && (bare == G->FL_CLIENT_)));
 		// float dyeFails = cvar_hget(cvarh_vr_test_humlook_dye);
-		dyeFails = qbi::cvar_hget(G->cvarh_vr_test_humlook_dye);
+		dyeFails = qbi::cvar_hget (G->cvarh_vr_test_humlook_dye);
 		// VR_AGT_Check(sprintf("elite lineup: every elite's clothes drawn gold (vr_humlook_dyetest: %g failed; -1 not run)", dyeFails),
 		bi::sprintf (qstr::elite_lineup_every_elite_s_clothes, dyeFails);
 		// dyeFails == 0);
-		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(dyeFails == 0.0f));
+		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (dyeFails == 0.0f));
 		// glowFails = cvar_hget(cvarh_vr_test_humlook_glow);
-		glowFails = qbi::cvar_hget(G->cvarh_vr_test_humlook_glow);
+		glowFails = qbi::cvar_hget (G->cvarh_vr_test_humlook_glow);
 		// glowFails), glowFails == 0);
 		bi::sprintf (qstr::elite_lineup_the_marker_on_every, glowFails);
-		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(glowFails == 0.0f));
+		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (glowFails == 0.0f));
 		// vr_atl_lit_share = cvar_hget(cvarh_vr_test_humlook_glow_share); // (elite3: its strength by the hall's light, lit)
-		G->vr_atl_lit_share = qbi::cvar_hget(G->cvarh_vr_test_humlook_glow_share);
+		G->vr_atl_lit_share = qbi::cvar_hget (G->cvarh_vr_test_humlook_glow_share);
 		// for(i = 0; i < VR_ATL_COUNT; i++)
 		i = 0.0f;
 		for (;;)
 		{
 			frame.loop ();
-			if (!(i < G->FL_CLIENT_)) break;
+			if (!(i < G->FL_CLIENT_))
+				break;
 			// VR_AgArmor_Give(vr_atl_ents[i], 1 + (floor(i / 2) - 3 * floor(floor(i / 2) / 3)), 1023);
-			qc::ArrayGet_vr_atl_ents(i);
-			t0 = F(OFS_RETURN);
-			t1 = qbi::floor(i / 2.0f);
-			t2 = 3.0f * qbi::floor(qbi::floor(i / 2.0f) / 3.0f);
-			qc::VR_AgArmor_Give(Ent (QI(t0)), 1.0f + (t1 - t2), 1023.0f);
+			qc::ArrayGet_vr_atl_ents (i);
+			t0 = F (OFS_RETURN);
+			t1 = qbi::floor (i / 2.0f);
+			t2 = 3.0f * qbi::floor (qbi::floor (i / 2.0f) / 3.0f);
+			qc::VR_AgArmor_Give (Ent (QI (t0)), 1.0f + (t1 - t2), 1023.0f);
 			// }
 			i = i + 1.0f;
 		}
@@ -965,10 +999,10 @@ void VR_ATL_Frame ()
 	if (G->vr_atl_frames == 74.0f)
 	{
 		// glowFails = cvar_hget(cvarh_vr_test_humlook_glow);
-		glowFails = qbi::cvar_hget(G->cvarh_vr_test_humlook_glow);
+		glowFails = qbi::cvar_hget (G->cvarh_vr_test_humlook_glow);
 		// glowFails), glowFails == 0);
 		bi::sprintf (qstr::elite_lineup_armoured_the_marker_on, glowFails);
-		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(glowFails == 0.0f));
+		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (glowFails == 0.0f));
 		// lightstyle(0, "b"); // (dim light: the hall's lights nearly out)
 		bi::lightstyle (0.0f, qstr::b);
 	}
@@ -988,38 +1022,38 @@ void VR_ATL_Frame ()
 	if (G->vr_atl_frames == 104.0f)
 	{
 		// glowFails = cvar_hget(cvarh_vr_test_humlook_glow);
-		glowFails = qbi::cvar_hget(G->cvarh_vr_test_humlook_glow);
+		glowFails = qbi::cvar_hget (G->cvarh_vr_test_humlook_glow);
 		// float dim = cvar_hget(cvarh_vr_test_humlook_glow_share);
-		dim = qbi::cvar_hget(G->cvarh_vr_test_humlook_glow_share);
+		dim = qbi::cvar_hget (G->cvarh_vr_test_humlook_glow_share);
 		// float adapt = cvar_hget(cvarh_vr_elite_glow_light_adapt);
-		adapt = qbi::cvar_hget(G->cvarh_vr_elite_glow_light_adapt);
+		adapt = qbi::cvar_hget (G->cvarh_vr_elite_glow_light_adapt);
 		// float least = min(1, max(0, cvar_hget(cvarh_vr_elite_glow_light_floor)));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_elite_glow_light_floor);
-		least = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_elite_glow_light_floor);
+		least = qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN)));
 		// "lit (adapt %g, floor %g)", glowFails, dim, vr_atl_lit_share, adapt, least), glowFails == 0 && dim > 0 &&
 		bi::sprintf (qstr::elite_lineup_dim_the_marker_still, glowFails, dim, G->vr_atl_lit_share, adapt, least);
-		t1 = F(OFS_RETURN);
+		t1 = F (OFS_RETURN);
 		t0 = (glowFails == 0.0f) && (dim > 0.0f);
 		// vr_atl_lit_share > 0 && (adapt > 0 ? dim < vr_atl_lit_share - 0.05 && dim >= least - 0.01 :
 		t0 = t0 && (G->vr_atl_lit_share > 0.0f);
-		if (QI(t0))
+		if (QI (t0))
 		{
 			if (adapt > 0.0f)
 			{
 				t2 = dim < (G->vr_atl_lit_share - 0.0500000007f);
-				if (QI(t2))
+				if (QI (t2))
 				{
 					t3 = dim >= (least - 0.00999999978f);
 				}
-				ternary_77512 = QI(t2 && t3);
+				ternary_77512 = QI (t2 && t3);
 				// dim == 1 && vr_atl_lit_share == 1));
 			}
 			else
 			{
-				ternary_77512 = QI((dim == 1.0f) && (G->vr_atl_lit_share == 1.0f));
+				ternary_77512 = QI ((dim == 1.0f) && (G->vr_atl_lit_share == 1.0f));
 			}
 		}
-		qc::VR_AGT_Check(Str (QI(t1)), float(t0 && QF(ternary_77512)));
+		qc::VR_AGT_Check (Str (QI (t1)), float (t0 && QF (ternary_77512)));
 	}
 	// if(vr_atl_frames >= VR_ATL_SHOT + VR_ATL_ARMOUR * 2 + 6)
 	if (G->vr_atl_frames >= 106.0f)
@@ -1031,11 +1065,12 @@ void VR_ATL_Frame ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(i < G->FL_CLIENT_)) break;
+			if (!(i < G->FL_CLIENT_))
+				break;
 			// VR_AGT_Remove(vr_atl_ents[i]);
-			qc::VR_AGT_Remove(Ent (QI((qc::ArrayGet_vr_atl_ents(i), F(OFS_RETURN)))));
+			qc::VR_AGT_Remove (Ent (QI ((qc::ArrayGet_vr_atl_ents (i), F (OFS_RETURN)))));
 			// vr_atl_ents[i] = world;
-			qc::ArraySet_vr_atl_ents(i, G->world.ofs ());
+			qc::ArraySet_vr_atl_ents (i, G->world.ofs ());
 			// }
 			i = i + 1.0f;
 		}
@@ -1054,54 +1089,59 @@ float VR_Attr_TestOne (Ent e, float xElite, float xRow)
 	const FnFrame frame (fnum::VR_Attr_TestOne);
 	float speed, dyed, ok, ternary, t0, t1;
 	// float speed = VR_Attr_Mult(e, VR_ATTR_ST_SPEED);
-	speed = qc::VR_Attr_Mult(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	speed = qc::VR_Attr_Mult (e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// float dyed = (e.vr_hum_look & VR_HUM_LOOK_ELITE) != 0;
-	dyed = (float)((int)E(e)->vr_hum_look & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f;
+	dyed = (float)((int)E (e)->vr_hum_look & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f;
 	// float ok = ((VR_Attrs(e) & VR_ATTR_ELITE) != 0) == (xElite != 0) && e.vr_mg3_infected == xRow &&
-	F(OFS_RETURN) = qc::VR_Attrs(e);
+	F (OFS_RETURN) = qc::VR_Attrs (e);
 	t1 = xElite != 0.0f;
-	t0 = ((float)((int)F(OFS_RETURN) & (int)G->VR_ATT_DAGGER_) != 0.0f) == t1;
-	if (QI(t0))
+	t0 = ((float)((int)F (OFS_RETURN) & (int)G->VR_ATT_DAGGER_) != 0.0f) == t1;
+	if (QI (t0))
 	{
-		t1 = E(e)->vr_mg3_infected == xRow;
+		t1 = E (e)->vr_mg3_infected == xRow;
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// dyed == (xElite && e.vr_ag_kind < VR_AM_DGUARD) &&
 		t1 = xElite != 0.0f;
-		if (QI(t1))
+		if (QI (t1))
 		{
-			t1 = E(e)->vr_ag_kind < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			t1 = E (e)->vr_ag_kind < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 		}
 		t1 = dyed == (xElite && t1);
 	}
 	t0 = t0 && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// VR_ATT_Near(speed, xElite ? cvar_hget(cvarh_vr_elite_speed) : 1);
 		if (xElite != 0.0f)
 		{
-			t1 = qbi::cvar_hget(G->cvarh_vr_elite_speed);
+			t1 = qbi::cvar_hget (G->cvarh_vr_elite_speed);
 			ternary = t1;
 		}
 		else
 		{
 			ternary = 1.0f;
 		}
-		F(OFS_RETURN) = qc::VR_ATT_Near(speed, ternary);
+		F (OFS_RETURN) = qc::VR_ATT_Near (speed, ternary);
 	}
-	ok = t0 && F(OFS_RETURN);
+	ok = t0 && F (OFS_RETURN);
 	// if(!ok)
-	if (!QI(ok))
+	if (!QI (ok))
 	{
 		// dprint(sprintf("elite test: %s: attributes %g, row %g, look %g, speed x%g\n", e.classname, VR_Attrs(e), e.vr_mg3_infected,
-		F(OFS_RETURN) = qc::VR_Attrs(e);
+		F (OFS_RETURN) = qc::VR_Attrs (e);
 		// e.vr_hum_look, speed));
-		bi::dprint (bi::sprintf (qstr::elite_test_s_attributes_g_row, E(e)->classname.bits (), F(OFS_RETURN), E(e)->vr_mg3_infected, E(e)->vr_hum_look, speed));
+		bi::dprint (bi::sprintf (qstr::elite_test_s_attributes_g_row,
+		                         E (e)->classname.bits (),
+		                         F (OFS_RETURN),
+		                         E (e)->vr_mg3_infected,
+		                         E (e)->vr_hum_look,
+		                         speed));
 	}
 	// VR_AGT_Remove(e);
-	qc::VR_AGT_Remove(e);
+	qc::VR_AGT_Remove (e);
 	// return ok;
 	return ok;
 }
@@ -1112,67 +1152,67 @@ namespace qct
 {
 void ArraySet_vr_atl_ents ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArraySet_vr_atl_ents (F(OFS_PARM0), I(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ArraySet_vr_atl_ents (F (OFS_PARM0), I (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void ArrayGet_vr_atl_ents ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_vr_atl_ents (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_vr_atl_ents (F (OFS_PARM0));
 }
 void VR_ATT_Near ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ATT_Near (F(OFS_PARM0), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ATT_Near (F (OFS_PARM0), F (OFS_PARM1));
 }
 void VR_ATT_Knob ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ATT_Knob (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ATT_Knob (Ent (I (OFS_PARM0)), F (OFS_PARM1));
 }
 void VR_ATT_KnobName ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ATT_KnobName (F(OFS_PARM0)).id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_ATT_KnobName (F (OFS_PARM0)).id ();
 }
 void VR_ATT_Tunable ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ATT_Tunable (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ATT_Tunable (F (OFS_PARM0));
 }
 void VR_ATT_SwingLength ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ATT_SwingLength (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_ATT_SwingLength (Ent (I (OFS_PARM0)));
 }
 void VR_ATT_Spawn ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ATT_Spawn (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_ATT_Spawn (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3)).ofs ();
 }
 void VR_ATT_Kind ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_ATT_Kind (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_ATT_Kind (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_ATT_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_ATT_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_ATL_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_ATL_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_Attr_TestOne ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Attr_TestOne (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Attr_TestOne (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 } // namespace qct
 

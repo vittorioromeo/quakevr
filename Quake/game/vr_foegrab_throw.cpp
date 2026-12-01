@@ -63,8 +63,8 @@ constexpr game::StrImm thrown {55241}; // "thrown"
 constexpr game::StrImm vr_necksnap_wav {61159}; // "vr/necksnap.wav"
 constexpr game::StrImm vr_shove_wav {54567}; // "vr/shove.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -81,28 +81,28 @@ float VR_FoeGrab_ThrowMassTier (Ent m)
 	int c;
 	bool t0;
 	// string c = m.classname;
-	c = E(m)->classname.id ();
+	c = E (m)->classname.id ();
 	// if(c == "monster_shalrath" || c == "monster_super_wrath" || c == "monster_tarbaby" || c == "monster_slime" ||
-	t0 = QCPP_SEQ(c, qstr::monster_shalrath) || QCPP_SEQ(c, qstr::monster_super_wrath);
-	t0 = t0 || QCPP_SEQ(c, qstr::monster_tarbaby);
-	t0 = t0 || QCPP_SEQ(c, qstr::monster_slime);
+	t0 = QCPP_SEQ (c, qstr::monster_shalrath) || QCPP_SEQ (c, qstr::monster_super_wrath);
+	t0 = t0 || QCPP_SEQ (c, qstr::monster_tarbaby);
+	t0 = t0 || QCPP_SEQ (c, qstr::monster_slime);
 	// c == "monster_scourge")
-	if (t0 || QCPP_SEQ(c, qstr::monster_scourge))
+	if (t0 || QCPP_SEQ (c, qstr::monster_scourge))
 	{
 		// return 2;
 		return 2.0f;
 	}
 	// float mass = VR_Grapple_MonsterMass(m);
-	mass = qc::VR_Grapple_MonsterMass(m);
+	mass = qc::VR_Grapple_MonsterMass (m);
 	// if(mass <= cvar_hget(cvarh_vr_foegrab_throw_mass_always))
-	t0 = mass <= qbi::cvar_hget(G->cvarh_vr_foegrab_throw_mass_always);
+	t0 = mass <= qbi::cvar_hget (G->cvarh_vr_foegrab_throw_mass_always);
 	if (t0)
 	{
 		// return 0;
 		return 0.0f;
 	}
 	// if(mass <= cvar_hget(cvarh_vr_foegrab_throw_mass_hurt))
-	t0 = mass <= qbi::cvar_hget(G->cvarh_vr_foegrab_throw_mass_hurt);
+	t0 = mass <= qbi::cvar_hget (G->cvarh_vr_foegrab_throw_mass_hurt);
 	if (t0)
 	{
 		// return 1;
@@ -117,13 +117,14 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_Throw);
-	float t1 = F(86398); // (read before written on a path: the VM's slot)
-	float tier, ternary, dummy, full, ternary_77506, ternary_77507, left, ternary_77509, share, ternary_77511, result, ternary_77516, t0;
+	float t1 = F (86398); // (read before written on a path: the VM's slot)
+	float tier, ternary, dummy, full, ternary_77506, ternary_77507, left, ternary_77509, share, ternary_77511, result,
+	    ternary_77516, t0;
 	glm::vec3 was, at, v0, v1;
 	// float tier = xTier < 0 ? VR_FoeGrab_ThrowMassTier(m) : xTier;
 	if (xTier < 0.0f)
 	{
-		t0 = qc::VR_FoeGrab_ThrowMassTier(m);
+		t0 = qc::VR_FoeGrab_ThrowMassTier (m);
 		ternary = t0;
 	}
 	else
@@ -132,21 +133,21 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier)
 	}
 	tier = ternary;
 	// float dummy = VR_IsDummy(m);
-	dummy = qc::VR_IsDummy(m);
+	dummy = qc::VR_IsDummy (m);
 	// float full = dummy ? m.vr_dummy_hpmax : (m.max_health > 0 ? m.max_health : m.health);
 	if (dummy != 0.0f)
 	{
-		ternary_77506 = E(m)->vr_dummy_hpmax;
+		ternary_77506 = E (m)->vr_dummy_hpmax;
 	}
 	else
 	{
-		if (E(m)->max_health > 0.0f)
+		if (E (m)->max_health > 0.0f)
 		{
-			ternary_77507 = E(m)->max_health;
+			ternary_77507 = E (m)->max_health;
 		}
 		else
 		{
-			ternary_77507 = E(m)->health;
+			ternary_77507 = E (m)->health;
 		}
 		ternary_77506 = ternary_77507;
 	}
@@ -154,11 +155,11 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier)
 	// float left = dummy ? m.vr_dummy_hp : m.health;
 	if (dummy != 0.0f)
 	{
-		ternary_77509 = E(m)->vr_dummy_hp;
+		ternary_77509 = E (m)->vr_dummy_hp;
 	}
 	else
 	{
-		ternary_77509 = E(m)->health;
+		ternary_77509 = E (m)->health;
 	}
 	left = ternary_77509;
 	// float share = full > 0 ? left / full : 1;
@@ -173,9 +174,9 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier)
 	share = ternary_77511;
 	// if(tier >= 2 || (m.flags & (FL_FLY | FL_SWIM)))
 	t0 = tier >= 2.0f;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = (float)((int)E(m)->flags & (int)3.0f);
+		t1 = (float)((int)E (m)->flags & (int)3.0f);
 	}
 	if (t0 || t1)
 	{
@@ -186,9 +187,9 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier)
 	else
 	{
 		t0 = tier == 1.0f;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t1 = share >= qbi::cvar_hget(G->cvarh_vr_foegrab_throw_hurt);
+			t1 = share >= qbi::cvar_hget (G->cvarh_vr_foegrab_throw_hurt);
 		}
 		if (t0 && t1)
 		{
@@ -204,21 +205,21 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier)
 		}
 		else
 		{
-			t0 = E(m)->vr_knockdown;
+			t0 = E (m)->vr_knockdown;
 			t1 = t0 != 0.0f;
-			if (!QI(t1))
+			if (!QI (t1))
 			{
-				t1 = !E(m)->vr_kd_chance_h;
+				t1 = !E (m)->vr_kd_chance_h;
 			}
 			t0 = t0 || t1;
-			if (!QI(t0))
+			if (!QI (t0))
 			{
 				t1 = !bi::canragdoll (m);
 			}
 			t0 = t0 || t1;
-			if (!QI(t0))
+			if (!QI (t0))
 			{
-				t1 = !qc::VR_Knockdown_MakeRoom(m);
+				t1 = !qc::VR_Knockdown_MakeRoom (m);
 			}
 			if (t0 || t1)
 			{
@@ -229,17 +230,17 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier)
 			}
 			else
 			{
-				bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * xYaw);
+				bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * xYaw);
 				// vector was = m.velocity;
-				was = E(m)->velocity;
+				was = E (m)->velocity;
 				// m.velocity = v_forward * max(0, cvar_hget(cvarh_vr_foegrab_throw_push)) +
-				v0 = G->v_forward * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_foegrab_throw_push));
+				v0 = G->v_forward * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_throw_push));
 				// '0 0 1' * max(0, cvar_hget(cvarh_vr_foegrab_throw_lift));
-				v1 = glm::vec3(0.0f, 0.0f, 1.0f) * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_foegrab_throw_lift));
+				v1 = glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_throw_lift));
 				m.set (&qfields::velocity, v0 + v1);
 				// result = VR_Knockdown_Start(m) ? 1 : -2;
-				t0 = qc::VR_Knockdown_Start(m) != 0.0f;
-				if (QI(t0))
+				t0 = qc::VR_Knockdown_Start (m) != 0.0f;
+				if (QI (t0))
 				{
 					ternary_77516 = 1.0f;
 				}
@@ -271,18 +272,18 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier)
 	if (result < 1.0f)
 	{
 		// VR_Haptic_Both(VR_Haptic_FoeHolds);
-		qc::VR_Haptic_Both(G->VR_Haptic_FoeHolds);
+		qc::VR_Haptic_Both (G->VR_Haptic_FoeHolds);
 	}
 	// if(dummy)
 	if (dummy != 0.0f)
 	{
 		// vector at = m.origin + '0 0 1' * (m.maxs_z + 8);
-		at = E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f));
+		at = E (m)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (m)->maxs.z + 8.0f));
 		// if(result == 2)
 		if (result == 2.0f)
 		{
 			// floattext(at, "thrown", '0.4 1 0.4', 0.6);
-			bi::floattext (at, qstr::thrown, glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
+			bi::floattext (at, qstr::thrown, glm::vec3 (0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
 			// return result;
 			return result;
 		}
@@ -290,14 +291,14 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier)
 		if (result == -1.0f)
 		{
 			// floattext(at, sprintf("hurt it below %g%%", rint(cvar_hget(cvarh_vr_foegrab_throw_hurt) * 100)), '1 0.8 0.2', 0.6);
-			F(OFS_RETURN) = qbi::rint(qbi::cvar_hget(G->cvarh_vr_foegrab_throw_hurt) * 100.0f);
-			bi::sprintf (qstr::hurt_it_below_g, F(OFS_RETURN));
-			bi::floattext (at, Str (QI (F(OFS_RETURN))), glm::vec3(1.0f, 0.800000012f, 0.200000003f), 0.600000024f);
+			F (OFS_RETURN) = qbi::rint (qbi::cvar_hget (G->cvarh_vr_foegrab_throw_hurt) * 100.0f);
+			bi::sprintf (qstr::hurt_it_below_g, F (OFS_RETURN));
+			bi::floattext (at, Str (QI (F (OFS_RETURN))), glm::vec3 (1.0f, 0.800000012f, 0.200000003f), 0.600000024f);
 			// return result;
 			return result;
 		}
 		// floattext(at, "never thrown", '1 0.3 0.2', 0.6);
-		bi::floattext (at, qstr::never_thrown, glm::vec3(1.0f, 0.300000012f, 0.200000003f), 0.600000024f);
+		bi::floattext (at, qstr::never_thrown, glm::vec3 (1.0f, 0.300000012f, 0.200000003f), 0.600000024f);
 	}
 	// return result;
 	return result;
@@ -309,13 +310,13 @@ float VR_FoeGrab_HandOver (Ent self, Ent m, float xHand, float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_HandOver);
 	// if(!VR_Hand_Free(self, xHand, VR_HANDFREE_FOE) || !isragdoll(m))
-	if (!qc::VR_Hand_Free(self, xHand, G->VR_ATT_DAGGER_) || !bi::isragdoll (m))
+	if (!qc::VR_Hand_Free (self, xHand, G->VR_ATT_DAGGER_) || !bi::isragdoll (m))
 	{
 		// return 0;
 		return 0.0f;
 	}
 	// VR_Hand_Take(self, xHand, m);
-	qc::VR_Hand_Take(self, xHand, m);
+	qc::VR_Hand_Take (self, xHand, m);
 	// return 1;
 	return 1.0f;
 }
@@ -328,7 +329,7 @@ float VR_FoeGrab_Lift (Ent m, float xUp, float xHold)
 	float dummy, result, ternary, t0, t1;
 	glm::vec3 was, v0;
 	// float dummy = VR_IsDummy(m);
-	dummy = qc::VR_IsDummy(m);
+	dummy = qc::VR_IsDummy (m);
 	// if(dummy)
 	if (dummy != 0.0f)
 	{
@@ -338,22 +339,22 @@ float VR_FoeGrab_Lift (Ent m, float xUp, float xHold)
 	}
 	else
 	{
-		t0 = (float)((int)E(m)->flags & (int)3.0f);
-		t1 = E(m)->vr_knockdown;
+		t0 = (float)((int)E (m)->flags & (int)3.0f);
+		t1 = E (m)->vr_knockdown;
 		t0 = t0 || t1;
-		if (!QI(t0))
+		if (!QI (t0))
 		{
-			t1 = !E(m)->vr_kd_chance_h;
+			t1 = !E (m)->vr_kd_chance_h;
 		}
 		t0 = t0 || t1;
-		if (!QI(t0))
+		if (!QI (t0))
 		{
 			t1 = !bi::canragdoll (m);
 		}
 		t0 = t0 || t1;
-		if (!QI(t0))
+		if (!QI (t0))
 		{
-			t1 = !qc::VR_Knockdown_MakeRoom(m);
+			t1 = !qc::VR_Knockdown_MakeRoom (m);
 		}
 		if (t0 || t1)
 		{
@@ -364,13 +365,13 @@ float VR_FoeGrab_Lift (Ent m, float xUp, float xHold)
 		}
 		else
 		{
-			was = E(m)->velocity;
+			was = E (m)->velocity;
 			// m.velocity = '0 0 1' * max(0, xUp);
-			v0 = glm::vec3(0.0f, 0.0f, 1.0f) * qbi::max_(0.0f, xUp);
+			v0 = glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::max_ (0.0f, xUp);
 			m.set (&qfields::velocity, v0);
 			// result = VR_Knockdown_Start(m) ? 1 : -2;
-			t0 = qc::VR_Knockdown_Start(m) != 0.0f;
-			if (QI(t0))
+			t0 = qc::VR_Knockdown_Start (m) != 0.0f;
+			if (QI (t0))
 			{
 				ternary = 1.0f;
 			}
@@ -383,8 +384,8 @@ float VR_FoeGrab_Lift (Ent m, float xUp, float xHold)
 			if (result == 1.0f)
 			{
 				// m.vr_kd_until = max(m.vr_kd_until, time + xHold * VR_KD_DownScale(m));
-				t0 = xHold * qc::VR_KD_DownScale(m);
-				m.set (&qfields::vr_kd_until, qbi::max_(E(m)->vr_kd_until, G->time + t0));
+				t0 = xHold * qc::VR_KD_DownScale (m);
+				m.set (&qfields::vr_kd_until, qbi::max_ (E (m)->vr_kd_until, G->time + t0));
 				// else
 				// m.velocity = was; // (not knocked down: it stands, no hop)
 			}
@@ -398,13 +399,16 @@ float VR_FoeGrab_Lift (Ent m, float xUp, float xHold)
 	if (result < 1.0f)
 	{
 		// VR_Haptic_Both(VR_Haptic_FoeHolds); // (it holds its ground)
-		qc::VR_Haptic_Both(G->VR_Haptic_FoeHolds);
+		qc::VR_Haptic_Both (G->VR_Haptic_FoeHolds);
 	}
 	// if(dummy)
 	if (dummy != 0.0f)
 	{
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "lifted", '0.4 1 0.4', 0.6);
-		bi::floattext (E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), qstr::lifted, glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
+		bi::floattext (E (m)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (m)->maxs.z + 8.0f)),
+		               qstr::lifted,
+		               glm::vec3 (0.400000006f, 1.0f, 0.400000006f),
+		               0.600000024f);
 	}
 	// return result;
 	return result;
@@ -417,33 +421,33 @@ float VR_FoeGrab_BreakFree (Ent m, float xDist, float xSound)
 	const FnFrame frame (fnum::VR_FoeGrab_BreakFree);
 	float t0;
 	// if(VR_Carry_Held(self, cVR_OffHand) == m)
-	t0 = qc::VR_Carry_Held(G->self, G->cVR_OffHand) == m;
-	if (QI(t0))
+	t0 = qc::VR_Carry_Held (G->self, G->cVR_OffHand) == m;
+	if (QI (t0))
 	{
 		// VR_Hand_Release(self, cVR_OffHand, "throw");
-		qc::VR_Hand_Release(G->self, G->cVR_OffHand, qstr::throw_);
+		qc::VR_Hand_Release (G->self, G->cVR_OffHand, qstr::throw_);
 	}
 	// if(VR_Carry_Held(self, cVR_MainHand) == m)
-	t0 = qc::VR_Carry_Held(G->self, G->TRUE_) == m;
-	if (QI(t0))
+	t0 = qc::VR_Carry_Held (G->self, G->TRUE_) == m;
+	if (QI (t0))
 	{
 		// VR_Hand_Release(self, cVR_MainHand, "throw");
-		qc::VR_Hand_Release(G->self, G->TRUE_, qstr::throw_);
+		qc::VR_Hand_Release (G->self, G->TRUE_, qstr::throw_);
 	}
 	// VR_EnemyShove_Push(self, self.origin - m.origin, xDist);
-	qc::VR_EnemyShove_Push(G->self, E(G->self)->origin - E(m)->origin, xDist);
+	qc::VR_EnemyShove_Push (G->self, E (G->self)->origin - E (m)->origin, xDist);
 	// if(xSound)
 	if (xSound != 0.0f)
 	{
 		// sound(self, CHAN_AUTO, "vr/shove.wav", 1, ATTN_NORM); // (the shove's)
-		qc::sound(G->self, G->cVR_OffHand, qstr::vr_shove_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->cVR_OffHand, qstr::vr_shove_wav, 1.0f, G->TRUE_);
 		// dprint("foegrab: break free plays vr/shove.wav\n");
 		bi::dprint (qstr::foegrab_break_free_plays_vr_shove);
 	}
 	// m.vr_kd_until = time;
 	m.set (&qfields::vr_kd_until, G->time);
 	// VR_Haptic_Both(VR_Haptic_FoeBreakFree);
-	qc::VR_Haptic_Both(G->VR_Haptic_FoeBreakFree);
+	qc::VR_Haptic_Both (G->VR_Haptic_FoeBreakFree);
 	// return 1;
 	return 1.0f;
 }
@@ -456,11 +460,11 @@ glm::vec3 VR_FoeGrab_HeadZone (Ent m)
 	float t3;
 	glm::vec3 r;
 	// if(!VR_Decap_HeadZone(m))
-	t3 = qc::VR_Decap_HeadZone(m);
-	if (!QI(t3))
+	t3 = qc::VR_Decap_HeadZone (m);
+	if (!QI (t3))
 	{
 		// return '0 0 0';
-		return glm::vec3(0.0f, 0.0f, 0.0f);
+		return glm::vec3 (0.0f, 0.0f, 0.0f);
 	}
 	// r_x = xHeadForward;
 	r.x = G->xHeadForward;
@@ -480,7 +484,7 @@ float VR_FoeGrab_HeadLeft (Ent m)
 	float ternary;
 	bool t0;
 	// return VR_Decap_HeadZone(m) ? xHeadLeft : 0;
-	t0 = qc::VR_Decap_HeadZone(m) != 0.0f;
+	t0 = qc::VR_Decap_HeadZone (m) != 0.0f;
 	if (t0)
 	{
 		ternary = G->xHeadLeft;
@@ -503,16 +507,16 @@ void VR_FoeGrab_Crack (Ent self, Ent m, float xVolume)
 		return;
 	}
 	// float hands = min(1, 0.7 * xVolume);
-	hands = qbi::min_(1.0f, 0.699999988f * xVolume);
+	hands = qbi::min_ (1.0f, 0.699999988f * xVolume);
 	// sound(self, VRGetHandChannel(cVR_OffHand), "vr/necksnap.wav", hands, ATTN_NORM);
-	qc::sound(self, 9.0f, qstr::vr_necksnap_wav, hands, G->TRUE_);
+	qc::sound (self, 9.0f, qstr::vr_necksnap_wav, hands, G->TRUE_);
 	// sound(self, VRGetHandChannel(cVR_MainHand), "vr/necksnap.wav", hands, ATTN_NORM);
-	qc::sound(self, 8.0f, qstr::vr_necksnap_wav, hands, G->TRUE_);
+	qc::sound (self, 8.0f, qstr::vr_necksnap_wav, hands, G->TRUE_);
 	// if(m != world)
 	if (m != G->world)
 	{
 		// sound(m, CHAN_VOICE, "vr/necksnap.wav", min(1, xVolume), ATTN_NORM);
-		qc::sound(m, G->VR_ATT_DAGGER_, qstr::vr_necksnap_wav, qbi::min_(1.0f, xVolume), G->TRUE_);
+		qc::sound (m, G->VR_ATT_DAGGER_, qstr::vr_necksnap_wav, qbi::min_ (1.0f, xVolume), G->TRUE_);
 	}
 	// };
 }
@@ -522,67 +526,73 @@ float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_NeckSnap);
-	float t1 = F(86398); // (read before written on a path: the VM's slot)
+	float t1 = F (86398); // (read before written on a path: the VM's slot)
 	float full, ternary, dmg, down, ternary_77511, t0;
 	int was, ternary_77506, ternary_77507, ternary_77509, ternary_77510;
 	// if(VR_IsDummy(m))
-	t0 = qc::VR_IsDummy(m) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_IsDummy (m) != 0.0f;
+	if (QI (t0))
 	{
 		// VR_FoeGrab_Crack(m, xVolume);
-		qc::VR_FoeGrab_Crack(game::self (), m, xVolume);
+		qc::VR_FoeGrab_Crack (game::self (), m, xVolume);
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "neck snapped", '0.4 1 0.4', 0.6);
-		bi::floattext (E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), qstr::neck_snapped, glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
+		bi::floattext (E (m)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (m)->maxs.z + 8.0f)),
+		               qstr::neck_snapped,
+		               glm::vec3 (0.400000006f, 1.0f, 0.400000006f),
+		               0.600000024f);
 		// VR_Haptic_Both(VR_Haptic_NeckSnap);
-		qc::VR_Haptic_Both(G->VR_Haptic_NeckSnap);
+		qc::VR_Haptic_Both (G->VR_Haptic_NeckSnap);
 		// return 2;
 		return 2.0f;
 	}
 	// if(m.health <= 0 || !(m.flags & FL_MONSTER) || m.takedamage == DAMAGE_NO)
-	t0 = E(m)->health <= 0.0f;
-	if (!QI(t0))
+	t0 = E (m)->health <= 0.0f;
+	if (!QI (t0))
 	{
-		t1 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (m)->flags & (int)G->FL_MONSTER_);
 	}
-	if ((t0 || t1) || E(m)->takedamage == G->cVR_OffHand)
+	if ((t0 || t1) || E (m)->takedamage == G->cVR_OffHand)
 	{
 		// return 0;
 		return 0.0f;
 	}
 	// if(!monstergroupget(m, MGP_SNAPKILLS))
 	t0 = bi::monstergroupget (m, G->IID_CELLS_);
-	if (!QI(t0))
+	if (!QI (t0))
 	{
 		// float full = m.max_health > 0 ? m.max_health : m.health;
-		if (E(m)->max_health > 0.0f)
+		if (E (m)->max_health > 0.0f)
 		{
-			ternary = E(m)->max_health;
+			ternary = E (m)->max_health;
 		}
 		else
 		{
-			ternary = E(m)->health;
+			ternary = E (m)->health;
 		}
 		full = ternary;
 		// float dmg = max(1, rint(full * max(0, cvar_hget(cvarh_vr_foegrab_necksnap_tough))));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_foegrab_necksnap_tough);
-		dmg = qbi::max_(1.0f, qbi::rint(full * qbi::max_(0.0f, F(OFS_RETURN))));
+		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_foegrab_necksnap_tough);
+		dmg = qbi::max_ (1.0f, qbi::rint (full * qbi::max_ (0.0f, F (OFS_RETURN))));
 		// VR_FoeGrab_Crack(m, xVolume * 0.6);
-		qc::VR_FoeGrab_Crack(game::self (), m, xVolume * 0.600000024f);
+		qc::VR_FoeGrab_Crack (game::self (), m, xVolume * 0.600000024f);
 		// VR_Haptic_Both(VR_Haptic_NeckCrack);
-		qc::VR_Haptic_Both(G->VR_Haptic_NeckCrack);
+		qc::VR_Haptic_Both (G->VR_Haptic_NeckCrack);
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "its neck holds", '1 0.7 0.3', 0.6);
-		bi::floattext (E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), qstr::its_neck_holds, glm::vec3(1.0f, 0.699999988f, 0.300000012f), 0.600000024f);
+		bi::floattext (E (m)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (m)->maxs.z + 8.0f)),
+		               qstr::its_neck_holds,
+		               glm::vec3 (1.0f, 0.699999988f, 0.300000012f),
+		               0.600000024f);
 		// m.classname, dmg, m.health, full));
-		bi::dprint (bi::sprintf (qstr::necksnap_s_s_neck_holds_its, E(m)->classname.bits (), dmg, E(m)->health, full));
+		bi::dprint (bi::sprintf (qstr::necksnap_s_s_neck_holds_its, E (m)->classname.bits (), dmg, E (m)->health, full));
 		// T_Damage(m, self, self, dmg);
-		qc::T_Damage(m, G->self, G->self, dmg);
+		qc::T_Damage (m, G->self, G->self, dmg);
 		// return 2;
 		return 2.0f;
 	}
 	// string was = m.vr_knockdown == 1 ? (m.vr_kd_stagger ? "staggering" : "knocked down") : "standing";
-	if (E(m)->vr_knockdown == 1.0f)
+	if (E (m)->vr_knockdown == 1.0f)
 	{
-		if (E(m)->vr_kd_stagger != 0.0f)
+		if (E (m)->vr_kd_stagger != 0.0f)
 		{
 			ternary_77506 = qstr::staggering.id ();
 		}
@@ -598,59 +608,59 @@ float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 	}
 	was = ternary_77507;
 	// float down = m.vr_knockdown == 1 && isragdoll(m);
-	t0 = E(m)->vr_knockdown == 1.0f;
-	if (QI(t0))
+	t0 = E (m)->vr_knockdown == 1.0f;
+	if (QI (t0))
 	{
 		bi::isragdoll (m);
 	}
-	down = t0 && F(OFS_RETURN);
+	down = t0 && F (OFS_RETURN);
 	// if(!down && !m.vr_knockdown && m.vr_kd_chance_h && !(m.flags & (FL_FLY | FL_SWIM)) && canragdoll(m) &&
-	t0 = !down && !E(m)->vr_knockdown;
-	t1 = E(m)->vr_kd_chance_h;
-	t0 = (t0 && t1) && !(float)((int)E(m)->flags & (int)3.0f);
-	if (QI(t0))
+	t0 = !down && !E (m)->vr_knockdown;
+	t1 = E (m)->vr_kd_chance_h;
+	t0 = (t0 && t1) && !(float)((int)E (m)->flags & (int)3.0f);
+	if (QI (t0))
 	{
 		bi::canragdoll (m);
 	}
-	t0 = t0 && F(OFS_RETURN);
-	if (QI(t0))
+	t0 = t0 && F (OFS_RETURN);
+	if (QI (t0))
 	{
 		// VR_Knockdown_MakeRoom(m))
-		F(OFS_RETURN) = qc::VR_Knockdown_MakeRoom(m);
+		F (OFS_RETURN) = qc::VR_Knockdown_MakeRoom (m);
 	}
-	if (t0 && F(OFS_RETURN))
+	if (t0 && F (OFS_RETURN))
 	{
 		// m.velocity = '0 0 0';
-		m.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// down = VR_Knockdown_Start(m);
-		down = qc::VR_Knockdown_Start(m);
+		down = qc::VR_Knockdown_Start (m);
 	}
 	// m.vr_death_hit = 1;
 	m.set (&qfields::vr_death_hit, 1.0f);
 	// m.vr_death_hitpos = '0 0 0';
-	m.set (&qfields::vr_death_hitpos, glm::vec3(0.0f, 0.0f, 0.0f));
+	m.set (&qfields::vr_death_hitpos, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// m.health = -1;
 	m.set (&qfields::health, -1.0f);
 	// if(!VR_AD_NeckSnapKilled(m, self)) // AD support: an AD monster dies by AD's Killed (vr_ad_monsters.qc)
-	t0 = qc::VR_AD_NeckSnapKilled(m, G->self);
-	if (!QI(t0))
+	t0 = qc::VR_AD_NeckSnapKilled (m, G->self);
+	if (!QI (t0))
 	{
 		// if(VR_Limb_IsZombie(m))
-		t0 = qc::VR_Limb_IsZombie(m) != 0.0f;
-		if (QI(t0))
+		t0 = qc::VR_Limb_IsZombie (m) != 0.0f;
+		if (QI (t0))
 		{
 			// m.th_die = VR_Decap_ZombieDie; // (its death code gibs it)
 			m.set (&qfields::th_die, G->VR_Decap_ZombieDie);
 		}
 		// Killed(m, self);
-		qc::Killed(m, G->self);
+		qc::Killed (m, G->self);
 	}
 	// m.vr_death_hit = 1; // (its ragdoll, made later standing, collapses)
 	m.set (&qfields::vr_death_hit, 1.0f);
 	// VR_FoeGrab_Crack(m, xVolume);
-	qc::VR_FoeGrab_Crack(game::self (), m, xVolume);
+	qc::VR_FoeGrab_Crack (game::self (), m, xVolume);
 	// VR_Haptic_Both(VR_Haptic_NeckBreak);
-	qc::VR_Haptic_Both(G->VR_Haptic_NeckBreak);
+	qc::VR_Haptic_Both (G->VR_Haptic_NeckBreak);
 	// xRagdoll ? "a ragdoll" : "held standing", down ? "its ragdoll held" : "no ragdoll", killed_monsters));
 	if (xRagdoll != 0.0f)
 	{
@@ -668,7 +678,8 @@ float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 	{
 		ternary_77510 = qstr::no_ragdoll.id ();
 	}
-	bi::dprint (bi::sprintf (qstr::necksnap_s_s_neck_snapped_s, E(m)->classname.bits (), was, ternary_77509, ternary_77510, G->killed_monsters));
+	bi::dprint (
+	    bi::sprintf (qstr::necksnap_s_s_neck_snapped_s, E (m)->classname.bits (), was, ternary_77509, ternary_77510, G->killed_monsters));
 	// return down ? 1 : 3;
 	if (down != 0.0f)
 	{
@@ -685,49 +696,49 @@ namespace qct
 {
 void VR_FoeGrab_ThrowMassTier ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_ThrowMassTier (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_ThrowMassTier (Ent (I (OFS_PARM0)));
 }
 void VR_FoeGrab_Throw ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_Throw (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_Throw (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 void VR_FoeGrab_HandOver ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_HandOver (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_HandOver (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 void VR_FoeGrab_Lift ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_Lift (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_Lift (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 void VR_FoeGrab_BreakFree ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_BreakFree (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_BreakFree (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 void VR_FoeGrab_HeadZone ()
 {
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_FoeGrab_HeadZone (Ent (I(OFS_PARM0)));
-	QSETV(OFS_RETURN, r);
+	float* const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_FoeGrab_HeadZone (Ent (I (OFS_PARM0)));
+	QSETV (OFS_RETURN, r);
 }
 void VR_FoeGrab_HeadLeft ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_HeadLeft (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_HeadLeft (Ent (I (OFS_PARM0)));
 }
 void VR_FoeGrab_Crack ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_FoeGrab_Crack (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_FoeGrab_Crack (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void VR_FoeGrab_NeckSnap ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_NeckSnap (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_NeckSnap (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 } // namespace qct

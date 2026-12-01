@@ -224,8 +224,8 @@ constexpr game::StrImm progs_k_spike2_mdl {76083}; // "progs/k_spike2.mdl"
 constexpr game::StrImm progs_k_spike_mdl {55560}; // "progs/k_spike.mdl"
 constexpr game::StrImm was_slain_by_a_death_knight {76093}; // "was slain by a Death Knight"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -238,51 +238,51 @@ float cu_hkCheckCharge ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hkCheckCharge);
-	float t2 = F(87873); // (read before written on a path: the VM's slot)
+	float t2 = F (87873); // (read before written on a path: the VM's slot)
 	float cu_dist, t0;
 	int t1;
 	// if (!cu_enemy_vis)
-	if (!QI(G->cu_enemy_vis))
+	if (!QI (G->cu_enemy_vis))
 	{
 		// return cu_FALSE;
 		return 0.0f;
 	}
 	// if (time < self.cu_attack_finished)
-	if (G->time < E(G->self)->cu_attack_finished)
+	if (G->time < E (G->self)->cu_attack_finished)
 	{
 		// return cu_FALSE;
 		return 0.0f;
 	}
 	// if ( fabs(self.origin_z - self.enemy.origin_z) > 32)
-	t1 = QI(E(E(G->self)->enemy)->origin.z);
-	t0 = qbi::fabs(E(G->self)->origin.z - QF(t1)) > 32.0f;
-	if (QI(t0))
+	t1 = QI (E (E (G->self)->enemy)->origin.z);
+	t0 = qbi::fabs (E (G->self)->origin.z - QF (t1)) > 32.0f;
+	if (QI (t0))
 	{
 		// return cu_FALSE;  // too much height change
 		return 0.0f;
 	}
 	// cu_dist = vlen (self.origin - self.enemy.origin);
-	cu_dist = qbi::vlen(E(G->self)->origin - E(E(G->self)->enemy)->origin);
+	cu_dist = qbi::vlen (E (G->self)->origin - E (E (G->self)->enemy)->origin);
 	// if ( cu_dist < 80 || (cu_dist > 320 && random() < 0.5))
 	t0 = cu_dist < 80.0f;
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = QI(cu_dist > 320.0f);
+		t1 = QI (cu_dist > 320.0f);
 		if (t1)
 		{
-			t2 = qbi::random() < 0.5f;
+			t2 = qbi::random () < 0.5f;
 		}
-		t1 = QI(QF(t1) && t2);
+		t1 = QI (QF (t1) && t2);
 	}
-	if (t0 || QF(t1))
+	if (t0 || QF (t1))
 	{
 		// return cu_FALSE;  // use regular attack
 		return 0.0f;
 	}
 	// cu_ai_attack_finished (2);
-	qc::cu_ai_attack_finished(game::self (), 2.0f);
+	qc::cu_ai_attack_finished (game::self (), 2.0f);
 	// cu_hknight_char_a1 ();
-	qc::cu_hknight_char_a1();
+	qc::cu_hknight_char_a1 ();
 	// return cu_TRUE;
 	return G->TRUE_;
 }
@@ -294,26 +294,26 @@ float cu_hkCheckContinueCharge ()
 	const FnFrame frame (fnum::cu_hkCheckContinueCharge);
 	float t0;
 	// if (time > self.cu_attack_finished)
-	if (G->time > E(G->self)->cu_attack_finished)
+	if (G->time > E (G->self)->cu_attack_finished)
 	{
 		// cu_ai_attack_finished (3);
-		qc::cu_ai_attack_finished(game::self (), 3.0f);
+		qc::cu_ai_attack_finished (game::self (), 3.0f);
 		// cu_hknight_run1 ();
-		qc::cu_hknight_run1();
+		qc::cu_hknight_run1 ();
 		// return cu_FALSE;  // done charging
 		return 0.0f;
 	}
 	// if (random() > 0.5)
-	t0 = qbi::random() > 0.5f;
-	if (QI(t0))
+	t0 = qbi::random () > 0.5f;
+	if (QI (t0))
 	{
 		// sound (self, cu_CHAN_WEAPON, "knight/sword2.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, qstr::knight_sword2_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->TRUE_, qstr::knight_sword2_wav, 1.0f, G->TRUE_);
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
 	// sound (self, cu_CHAN_WEAPON, "knight/sword1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, qstr::knight_sword1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, qstr::knight_sword1_wav, 1.0f, G->TRUE_);
 	// return cu_TRUE;
 	return G->TRUE_;
 }
@@ -620,15 +620,15 @@ void cu_hknight_run1 ()
 	// void() cu_hknight_run1 =[ $run1,  cu_hknight_run2 ] {
 	game::self ().state (29.0f, G->cu_hknight_run2);
 	// if (!cu_hkCheckCharge()) return;
-	t0 = qc::cu_hkCheckCharge();
-	if (!QI(t0))
+	t0 = qc::cu_hkCheckCharge ();
+	if (!QI (t0))
 	{
 		return;
 	}
 	// cu_hk_idle_sound();
-	qc::cu_hk_idle_sound(game::self ());
+	qc::cu_hk_idle_sound (game::self ());
 	// cu_ai_run (20);
-	qc::cu_ai_run(20.0f);
+	qc::cu_ai_run (20.0f);
 	// }
 }
 
@@ -795,7 +795,7 @@ void cu_hknight_die3 (Ent self)
 	self.state (44.0f, G->cu_hknight_die4);
 	// {self.solid = cu_SOLID_NOT; cu_ai_forward(7);}
 	self.set (&qfields::solid, 0.0f);
-	qc::cu_ai_forward(self, 7.0f);
+	qc::cu_ai_forward (self, 7.0f);
 }
 
 // copper/cu_m_hknight.qc:158
@@ -974,23 +974,23 @@ void cu_hknight_die (Ent self)
 	if (self->health < -40.0f)
 	{
 		// cu_Gib ("progs/h_hellkn.mdl", self.health);
-		qc::cu_Gib(self, qstr::progs_h_hellkn_mdl, self->health);
+		qc::cu_Gib (self, qstr::progs_h_hellkn_mdl, self->health);
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "hknight/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, qstr::hknight_death1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::hknight_death1_wav, 1.0f, G->TRUE_);
 	// if (random() > 0.5)
-	t0 = qbi::random() > 0.5f;
-	if (QI(t0))
+	t0 = qbi::random () > 0.5f;
+	if (QI (t0))
 	{
 		// cu_hknight_die1 ();
-		qc::cu_hknight_die1(self);
+		qc::cu_hknight_die1 (self);
 		// }
 		return;
 	}
 	// cu_hknight_dieb1 ();
-	qc::cu_hknight_dieb1();
+	qc::cu_hknight_dieb1 ();
 	// }
 }
 
@@ -1007,11 +1007,12 @@ void cu_hknight_bolt (Ent self, glm::vec3 cu_dir, glm::vec3 cu_org)
 	{
 		// cu_spike = cu_launch_projectile(self.origin + cu_org + cu_dir * 20, cu_dir * 600, "knightspike"); // FLYMISSILE
 		v0 = (self->origin + cu_org) + (cu_dir * 20.0f);
-		cu_spike = qc::cu_launch_projectile(self, v0, cu_dir * 600.0f, qstr::knightspike).ofs ();
+		cu_spike = qc::cu_launch_projectile (self, v0, cu_dir * 600.0f, qstr::knightspike).ofs ();
 		// cu_SUB_ChangeModel (cu_spike, VR_ModelOr("progs/k_spike2.mdl", "progs/k_spike.mdl"));
-		qc::cu_SUB_ChangeModel(Ent (cu_spike), Str (QI(qc::VR_ModelOr(qstr::progs_k_spike2_mdl, qstr::progs_k_spike_mdl).bits ())));
+		qc::cu_SUB_ChangeModel (Ent (cu_spike),
+		                        Str (QI (qc::VR_ModelOr (qstr::progs_k_spike2_mdl, qstr::progs_k_spike_mdl).bits ())));
 		// cu_spike.dmg = 16 + 8 * random();
-		t0 = 8.0f * qbi::random();
+		t0 = 8.0f * qbi::random ();
 		Ent (cu_spike).set (&qfields::dmg, 16.0f + t0);
 		// else
 		// cu_spike = cu_launch_projectile(self.origin + cu_org + cu_dir * 20, cu_dir * 400, "knightspike"); // FLYMISSILE
@@ -1019,16 +1020,16 @@ void cu_hknight_bolt (Ent self, glm::vec3 cu_dir, glm::vec3 cu_org)
 	else
 	{
 		v0 = (self->origin + cu_org) + (cu_dir * 20.0f);
-		cu_spike = qc::cu_launch_projectile(self, v0, cu_dir * 400.0f, qstr::knightspike).ofs ();
+		cu_spike = qc::cu_launch_projectile (self, v0, cu_dir * 400.0f, qstr::knightspike).ofs ();
 		// cu_SUB_ChangeModel (cu_spike, "progs/k_spike.mdl");
-		qc::cu_SUB_ChangeModel(Ent (cu_spike), qstr::progs_k_spike_mdl);
+		qc::cu_SUB_ChangeModel (Ent (cu_spike), qstr::progs_k_spike_mdl);
 		// cu_spike.dmg = 8;
 		Ent (cu_spike).set (&qfields::dmg, 8.0f);
 		// cu_spike.touch = cu_spike_touch;
 	}
 	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
 	// sound (self, cu_CHAN_WEAPON, "hknight/attack1.wav", 1, cu_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::hknight_attack1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::hknight_attack1_wav, 1.0f, G->TRUE_);
 	// }
 }
 
@@ -1040,10 +1041,10 @@ void cu_hknight_shot (Ent self, float cu_h_offset, float cu_v_offset)
 	float cu_badaim;
 	glm::vec3 cu_offang, cu_vec;
 	// cu_vec = cu_enemy_vispos() - self.origin;
-	QSETV(OFS_RETURN, qc::cu_enemy_vispos(self));
-	cu_vec = QV(OFS_RETURN) - self->origin;
+	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
+	cu_vec = QV (OFS_RETURN) - self->origin;
 	// cu_vec += cu_enemy_aim_vertical();
-	cu_vec = cu_vec + qc::cu_enemy_aim_vertical(self);
+	cu_vec = cu_vec + qc::cu_enemy_aim_vertical (self);
 	// cu_offang = vectoangles(cu_vec);
 	cu_offang = bi::vectoangles (cu_vec);
 	// cu_offang_y = cu_offang_y + cu_h_offset * 6;
@@ -1051,19 +1052,19 @@ void cu_hknight_shot (Ent self, float cu_h_offset, float cu_v_offset)
 	// cu_offang_x = -cu_offang_x;
 	cu_offang.x = 0.0f - cu_offang.x;
 	// cu_badaim = cu_angledif(vectoyaw(cu_vec), cu_offang_y) - 45;
-	cu_badaim = qc::cu_angledif(bi::vectoyaw (cu_vec), cu_offang.y) - 45.0f;
+	cu_badaim = qc::cu_angledif (bi::vectoyaw (cu_vec), cu_offang.y) - 45.0f;
 	// cu_badaim = cu_max(0, cu_badaim);
-	cu_badaim = qc::cu_max(0.0f, cu_badaim);
+	cu_badaim = qc::cu_max (0.0f, cu_badaim);
 	// cu_badaim = cu_badaim / 135;
 	cu_badaim = cu_badaim / 135.0f;
 	// cu_vec = cu_lerpVector(cu_offang, self.angles + '0 6 0' * cu_h_offset, cu_badaim);
-	cu_vec = qc::cu_lerpVector(cu_offang, self->angles + (glm::vec3(0.0f, 6.0f, 0.0f) * cu_h_offset), cu_badaim);
+	cu_vec = qc::cu_lerpVector (cu_offang, self->angles + (glm::vec3 (0.0f, 6.0f, 0.0f) * cu_h_offset), cu_badaim);
 	// makevectors(cu_vec);
 	bi::makevectors (cu_vec);
 	// cu_vec = normalize(v_forward) + '0 0 0.05' * cu_v_offset;
-	cu_vec = qbi::normalize(G->v_forward) + (glm::vec3(0.0f, 0.0f, 0.0500000007f) * cu_v_offset);
+	cu_vec = qbi::normalize (G->v_forward) + (glm::vec3 (0.0f, 0.0f, 0.0500000007f) * cu_v_offset);
 	// cu_hknight_bolt(cu_vec, '0 0 8');
-	qc::cu_hknight_bolt(self, cu_vec, glm::vec3(0.0f, 0.0f, 8.0f));
+	qc::cu_hknight_bolt (self, cu_vec, glm::vec3 (0.0f, 0.0f, 8.0f));
 	// }
 }
 
@@ -1074,14 +1075,14 @@ void cu_hknight_shot2 (Ent self, float cu_v_offset)
 	const FnFrame frame (fnum::cu_hknight_shot2);
 	glm::vec3 cu_vec;
 	// cu_vec = cu_enemy_vispos() - self.origin;
-	QSETV(OFS_RETURN, qc::cu_enemy_vispos(self));
-	cu_vec = QV(OFS_RETURN) - self->origin;
+	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
+	cu_vec = QV (OFS_RETURN) - self->origin;
 	// cu_vec += cu_enemy_aim_vertical();
-	cu_vec = cu_vec + qc::cu_enemy_aim_vertical(self);
+	cu_vec = cu_vec + qc::cu_enemy_aim_vertical (self);
 	// cu_vec = normalize(cu_vec) + '0 0 0.02' * cu_v_offset;
-	cu_vec = qbi::normalize(cu_vec) + (glm::vec3(0.0f, 0.0f, 0.0199999996f) * cu_v_offset);
+	cu_vec = qbi::normalize (cu_vec) + (glm::vec3 (0.0f, 0.0f, 0.0199999996f) * cu_v_offset);
 	// cu_hknight_bolt(cu_vec, '0 0 22');
-	qc::cu_hknight_bolt(self, cu_vec, glm::vec3(0.0f, 0.0f, 22.0f));
+	qc::cu_hknight_bolt (self, cu_vec, glm::vec3 (0.0f, 0.0f, 22.0f));
 	// }
 }
 
@@ -1316,8 +1317,8 @@ void cu_hknight_magicc5 (Ent self)
 	const FnFrame frame (fnum::cu_hknight_magicc5);
 	// void() cu_hknight_magicc5 =[ $magicc5, cu_hknight_magicc6 ] {cu_nmfast(); cu_ai_face();
 	self.state (159.0f, G->cu_hknight_magicc6);
-	qc::cu_nmfast(self);
-	qc::cu_ai_face(self);
+	qc::cu_nmfast (self);
+	qc::cu_ai_face (self);
 	// if (cu_skill == 3)
 	if (G->cu_skill == 3.0f)
 	{
@@ -1657,15 +1658,15 @@ void cu_hknight_char_b1 ()
 	// void() cu_hknight_char_b1 =[ $char_b1, cu_hknight_char_b2 ] {
 	game::self ().state (106.0f, G->cu_hknight_char_b2);
 	// if (cu_hkCheckContinueCharge()) return;
-	t0 = qc::cu_hkCheckContinueCharge() != 0.0f;
+	t0 = qc::cu_hkCheckContinueCharge () != 0.0f;
 	if (t0)
 	{
 		return;
 	}
 	// cu_ai_rush(23);
-	qc::cu_ai_rush(23.0f);
+	qc::cu_ai_rush (23.0f);
 	// cu_ai_melee();
-	qc::cu_ai_melee();
+	qc::cu_ai_melee ();
 	// }
 }
 
@@ -2178,10 +2179,10 @@ void cu_hk_idle_sound (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hk_idle_sound);
 	// if (random() < 0.2 && time > self.cu_show_hostile)
-	if (qbi::random() < 0.200000003f && G->time > self->cu_show_hostile)
+	if (qbi::random () < 0.200000003f && G->time > self->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "hknight/idle.wav", 1, cu_ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, qstr::hknight_idle_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, qstr::hknight_idle_wav, 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -2214,19 +2215,19 @@ void cu_hknight_pain (Ent self, Ent, float cu_damage)
 	if (G->cu_skill < 3.0f && (G->time - self->cu_pain_finished) > 5.0f)
 	{
 		// cu_hknight_pain_go();
-		qc::cu_hknight_pain_go(self);
+		qc::cu_hknight_pain_go (self);
 		// return;
 		return;
 	}
 	// if ( ( random()*30 > cu_damage ) )
-	t0 = qbi::random() * 30.0f;
+	t0 = qbi::random () * 30.0f;
 	if (t0 > cu_damage)
 	{
 		// return;  // didn't flinch
 		return;
 	}
 	// cu_hknight_pain_go();
-	qc::cu_hknight_pain_go(self);
+	qc::cu_hknight_pain_go (self);
 	// }
 }
 
@@ -2238,12 +2239,12 @@ void cu_hknight_melee ()
 	// cu_hknight_type = cu_hknight_type + 1;
 	G->cu_hknight_type = G->cu_hknight_type + 1.0f;
 	// sound (self, cu_CHAN_WEAPON, "hknight/slash1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, qstr::hknight_slash1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, qstr::hknight_slash1_wav, 1.0f, G->TRUE_);
 	// if (cu_hknight_type == 1)
 	if (G->cu_hknight_type == 1.0f)
 	{
 		// cu_hknight_slice1 ();
-		qc::cu_hknight_slice1();
+		qc::cu_hknight_slice1 ();
 		// }
 		return;
 	}
@@ -2251,7 +2252,7 @@ void cu_hknight_melee ()
 	if (G->cu_hknight_type == 2.0f)
 	{
 		// cu_hknight_smash1 ();
-		qc::cu_hknight_smash1();
+		qc::cu_hknight_smash1 ();
 		// }
 		return;
 	}
@@ -2259,7 +2260,7 @@ void cu_hknight_melee ()
 	if (G->cu_hknight_type == 3.0f)
 	{
 		// cu_hknight_watk1 ();
-		qc::cu_hknight_watk1();
+		qc::cu_hknight_watk1 ();
 		// cu_hknight_type = 0;
 		G->cu_hknight_type = 0.0f;
 	}
@@ -2272,15 +2273,15 @@ void cu_hknight_ranged ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_ranged);
 	// if (cu_skill == 3 && random() < 0.5)
-	if (G->cu_skill == 3.0f && qbi::random() < 0.5f)
+	if (G->cu_skill == 3.0f && qbi::random () < 0.5f)
 	{
 		// cu_hknight_magicnm1();
-		qc::cu_hknight_magicnm1(game::self ());
+		qc::cu_hknight_magicnm1 (game::self ());
 		// }
 		return;
 	}
 	// cu_hknight_magicc1();
-	qc::cu_hknight_magicc1(game::self ());
+	qc::cu_hknight_magicc1 (game::self ());
 	// }
 }
 
@@ -2296,7 +2297,7 @@ void cu_monster_hell_knight_spawn ()
 	// setmodel (self, "progs/hknight.mdl");
 	bi::setmodel (G->self, qstr::progs_hknight_mdl);
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	// self.cu_th_stand = cu_hknight_stand1;
 	game::self ().set (&qfields::cu_th_stand, G->cu_hknight_stand1);
 	// self.cu_th_walk = cu_hknight_walk1;
@@ -2316,13 +2317,13 @@ void cu_monster_hell_knight_spawn ()
 	// self.cu_type = "brigade"; // no infighting amongst the hell death brigade legion squad
 	game::self ().set (&qfields::cu_type, qstr::brigade);
 	// if (self.deathtype == cu_string_null)
-	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was slain by a Death Knight";
 		game::self ().set (&qfields::deathtype, qstr::was_slain_by_a_death_knight);
 	}
 	// cu_walkmonster_start ();
-	qc::cu_walkmonster_start();
+	qc::cu_walkmonster_start ();
 	// }
 }
 
@@ -2357,14 +2358,14 @@ void cu_monster_hell_knight ()
 	const FnFrame frame (fnum::cu_monster_hell_knight);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn(game::self ());
-	if (!QI(t0))
+	t0 = qc::cu_SUB_ShouldSpawn (game::self ());
+	if (!QI (t0))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster(game::self ()) != 0.0f;
-	if (QI(t0))
+	t0 = qc::cu_nomonster (game::self ()) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -2381,7 +2382,7 @@ void cu_monster_hell_knight ()
 	// precache_model2 ("progs/k_spike.mdl");
 	bi::precache_model2 (qstr::progs_k_spike_mdl);
 	// precache_model2 (VR_ModelOr("progs/k_spike2.mdl", "progs/k_spike.mdl"));
-	bi::precache_model2 (Str (QI (qc::VR_ModelOr(qstr::progs_k_spike2_mdl, qstr::progs_k_spike_mdl).bits ())));
+	bi::precache_model2 (Str (QI (qc::VR_ModelOr (qstr::progs_k_spike2_mdl, qstr::progs_k_spike_mdl).bits ())));
 	// precache_model2 ("progs/h_hellkn.mdl");
 	bi::precache_model2 (qstr::progs_h_hellkn_mdl);
 	// precache_sound2 ("hknight/attack1.wav");
@@ -2407,17 +2408,17 @@ void cu_monster_hell_knight ()
 	// self.health = 250;
 	game::self ().set (&qfields::health, 250.0f);
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_hell_knight_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(game::self (), G->cu_monster_hell_knight_spawner) != 0.0f;
-	if (QI(t0))
+	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_hell_knight_spawner) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// cu_addmonster(1);
-	qc::cu_addmonster(game::self (), 1.0f);
+	qc::cu_addmonster (game::self (), 1.0f);
 	// cu_monster_hell_knight_spawn();
-	qc::cu_monster_hell_knight_spawn();
+	qc::cu_monster_hell_knight_spawn ();
 	// }
 }
 } // namespace qc
@@ -2427,1068 +2428,1068 @@ namespace qct
 {
 void cu_hkCheckCharge ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_hkCheckCharge ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_hkCheckCharge ();
 }
 void cu_hkCheckContinueCharge ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_hkCheckContinueCharge ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_hkCheckContinueCharge ();
 }
 void cu_hknight_stand1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_stand1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_stand2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_stand2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_stand3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_stand3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_stand4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_stand4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_stand5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_stand5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_stand6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_stand6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_stand7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_stand7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_stand8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_stand8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_stand9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_stand9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_walk20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_walk20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_run1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_run1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_run2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_run2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_run3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_run3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_run4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_run4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_run5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_run5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_run6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_run6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_run7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_run7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_run8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_run8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_pain1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_pain1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_pain2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_pain2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_pain3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_pain3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_pain4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_pain4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_pain5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_pain5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_pain6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_pain6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_pain7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_pain7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_dieb1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_dieb1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_dieb2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_dieb2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_dieb3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_dieb3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_dieb4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_dieb4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_dieb5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_dieb5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_dieb6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_dieb6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_dieb7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_dieb7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_dieb8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_dieb8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_dieb9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_dieb9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_die (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_bolt ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_hknight_bolt (game::self (), QV(OFS_PARM0), QV(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_hknight_bolt (game::self (), QV (OFS_PARM0), QV (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void cu_hknight_shot ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_hknight_shot (game::self (), F(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_hknight_shot (game::self (), F (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void cu_hknight_shot2 ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_hknight_shot2 (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_hknight_shot2 (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm16 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicnm17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicnm17 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc6nm ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc6nm (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc7nm ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc7nm (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc8nm ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc8nm (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc9nm ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc9nm (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc10nm ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc10nm (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_magicc11nm ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_magicc11nm (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_a16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_a16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_b1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_b1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_b2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_b2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_b3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_b3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_b4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_b4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_b5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_b5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_char_b6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_char_b6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_slice1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_slice1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_slice2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_slice2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_slice3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_slice3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_slice4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_slice4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_slice5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_slice5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_slice6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_slice6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_slice7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_slice7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_slice8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_slice8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_slice9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_slice9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_slice10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_slice10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_smash1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_smash1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_smash2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_smash2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_smash3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_smash3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_smash4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_smash4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_smash5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_smash5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_smash6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_smash6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_smash7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_smash7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_smash8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_smash8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_smash9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_smash9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_smash10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_smash10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_smash11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_smash11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk21 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_watk22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_watk22 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hk_idle_sound ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hk_idle_sound (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_pain_go ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_pain_go (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_hknight_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_hknight_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void cu_hknight_melee ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_melee ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_hknight_ranged ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_hknight_ranged ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_monster_hell_knight_spawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_monster_hell_knight_spawn ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_monster_hell_knight_spawner ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_monster_hell_knight_spawner ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_monster_hell_knight ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_monster_hell_knight ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

@@ -51,8 +51,8 @@ constexpr game::StrImm vr_mock_hand_glide_0_nl_2 {59421}; // "vr_mock_hand_glide
 constexpr game::StrImm vr_mock_hand_glide_0_nl_3 {59417}; // "vr_mock_hand_glide 0\n"
 constexpr game::StrImm vr_mock_hand_glide_g_nl {59144}; // "vr_mock_hand_glide %g\nvr_mock_hand_to main %v\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -98,17 +98,17 @@ Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 	// setmodel(g, "progs/gib1.mdl");
 	bi::setmodel (Ent (g_), qstr::progs_gib1_mdl);
 	// setsize(g, '0 0 0', '0 0 0');
-	bi::setsize (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (g_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// g.think = SUB_Remove;
 	Ent (g_).set (&qfields::think, G->SUB_Remove);
 	// g.nextthink = time + 10;
 	Ent (g_).set (&qfields::nextthink, G->time + 10.0f);
 	// VR_MakeGibGrabbable(g);
-	qc::VR_MakeGibGrabbable(Ent (g_));
+	qc::VR_MakeGibGrabbable (Ent (g_));
 	// VR_Gib_MakeDestroyable(g, 1);
-	qc::VR_Gib_MakeDestroyable(Ent (g_), 1.0f);
+	qc::VR_Gib_MakeDestroyable (Ent (g_), 1.0f);
 	// setorigin(g, xAt - (g.mins + g.maxs) * 0.5);
-	bi::setorigin (Ent (g_), xAt - ((E(g_)->mins + E(g_)->maxs) * 0.5f));
+	bi::setorigin (Ent (g_), xAt - ((E (g_)->mins + E (g_)->maxs) * 0.5f));
 	// g.movetype = MOVETYPE_NONE;
 	Ent (g_).set (&qfields::movetype, 0.0f);
 	// if(xThrown)
@@ -117,16 +117,16 @@ Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 		// g.carry_player = p;
 		Ent (g_).set (&qfields::carry_player, p);
 		// VR_Carry_Loose(g);
-		qc::VR_Carry_Loose(Ent (g_));
+		qc::VR_Carry_Loose (Ent (g_));
 		// VR_Carry_Throw(g, '0 0 1' * (VR_AS_THROW * VRMetersToUnits()));
-		F(OFS_RETURN) = qc::VRMetersToUnits();
-		qc::VR_Carry_Throw(self, Ent (g_), glm::vec3(0.0f, 0.0f, 1.0f) * (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * F(OFS_RETURN)));
+		F (OFS_RETURN) = qc::VRMetersToUnits ();
+		qc::VR_Carry_Throw (self, Ent (g_), glm::vec3 (0.0f, 0.0f, 1.0f) * (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * F (OFS_RETURN)));
 		// VR_Gib_Released(g, vlen(g.velocity), cVR_OffHand);
-		qc::VR_Gib_Released(Ent (g_), qbi::vlen(E(g_)->velocity), G->cVR_OffHand);
+		qc::VR_Gib_Released (Ent (g_), qbi::vlen (E (g_)->velocity), G->cVR_OffHand);
 		// float gs = (g.gravity > 0) ? g.gravity : 1;
-		if (E(g_)->gravity > 0.0f)
+		if (E (g_)->gravity > 0.0f)
 		{
-			ternary = E(g_)->gravity;
+			ternary = E (g_)->gravity;
 		}
 		else
 		{
@@ -134,13 +134,13 @@ Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 		}
 		gs = ternary;
 		// setorigin(g, g.origin - '0 0 1' * VR_AS_RISE);
-		bi::setorigin (Ent (g_), E(g_)->origin - glm::vec3(0.0f, 0.0f, 20.0f));
+		bi::setorigin (Ent (g_), E (g_)->origin - glm::vec3 (0.0f, 0.0f, 20.0f));
 		// g.velocity = '0 0 1' * sqrt(2 * cvar_hget(cvarh_sv_gravity) * gs * VR_AS_RISE);
-		t0 = QI(2.0f * qbi::cvar_hget(G->cvarh_sv_gravity));
-		v0 = glm::vec3(0.0f, 0.0f, 1.0f) * qbi::sqrt((QF(t0) * gs) * G->VR_MELEE_JUMP_);
+		t0 = QI (2.0f * qbi::cvar_hget (G->cvarh_sv_gravity));
+		v0 = glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::sqrt ((QF (t0) * gs) * G->VR_MELEE_JUMP_);
 		Ent (g_).set (&qfields::velocity, v0);
 		// vr_as_owned = (g.owner == p);
-		G->vr_as_owned = E(g_)->owner == p;
+		G->vr_as_owned = E (g_)->owner == p;
 	}
 	// return g;
 	return Ent (g_);
@@ -151,9 +151,9 @@ void VR_AS_Frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AS_Frame);
-	float t2 = F(85778); // (read before written on a path: the VM's slot)
-	float t3 = F(85779); // (read before written on a path: the VM's slot)
-	float t10 = F(85795); // (read before written on a path: the VM's slot)
+	float t2 = F (85778); // (read before written on a path: the VM's slot)
+	float t3 = F (85779); // (read before written on a path: the VM's slot)
+	float t10 = F (85795); // (read before written on a path: the VM's slot)
 	float t, cm, speed, ternary_77516, on, want, ternary_77525, t0, t1, t4;
 	int p, b, g_, what, ternary_77521, ternary_77522, ternary_77523, ternary_77524;
 	glm::vec3 at, ternary, mid, move, v3;
@@ -162,26 +162,26 @@ void VR_AS_Frame (Ent self)
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(self, G->TRUE_).ofs ();
+	b = qc::VR_Blow (self, G->TRUE_).ofs ();
 	// float cm = VRMetersToUnits();
-	cm = qc::VRMetersToUnits();
+	cm = qc::VRMetersToUnits ();
 	// if(vr_et_s == 0 && VR_HandGrabUtil_IsHandGrabbing(p, cVR_MainHand))
 	t0 = G->vr_et_s == 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t2 = (float)((int)E(p)->vrbits0 & (int)G->FL_CLIENT_);
+		t2 = (float)((int)E (p)->vrbits0 & (int)G->FL_CLIENT_);
 		t3 = !t2;
 		t4 = !t3;
-		t10 = t4 + ((!(!(float)((int)E(p)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * 0.0f);
+		t10 = t4 + ((!(!(float)((int)E (p)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * 0.0f);
 	}
 	if (t0 && t10)
 	{
 		// VR_EH_Give(WID_SWORD, 0);
-		qc::VR_EH_Give(self, 13.0f, 0.0f);
+		qc::VR_EH_Give (self, 13.0f, 0.0f);
 		// vr_as_rest = VRGetHandPos(cVR_MainHand);
 		G->vr_as_rest = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
 		// VR_ET_To(1);
-		qc::VR_ET_To(1.0f);
+		qc::VR_ET_To (1.0f);
 		// };
 		return;
 	}
@@ -191,30 +191,30 @@ void VR_AS_Frame (Ent self)
 		// localcmd(sprintf("vr_mock_hand_glide 0\nvr_mock_hand_to main %v\n", vr_as_rest));
 		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_0_nl_2, G->vr_as_rest));
 		// b.mh_far = '0 0 0';
-		Ent (b).set (&qfields::mh_far, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (b).set (&qfields::mh_far, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// VR_ET_To(2);
-		qc::VR_ET_To(2.0f);
+		qc::VR_ET_To (2.0f);
 		// };
 		return;
 	}
 	// else if(vr_et_s == 2 && t > 0.3 && b.mh_far != '0 0 0') // (settled: its line from this frame's melee)
 	t1 = t > 0.300000012f;
 	t0 = (G->vr_et_s == 2.0f) && t1;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = qvne(E(b)->mh_far, glm::vec3(0.0f, 0.0f, 0.0f));
+		t1 = qvne (E (b)->mh_far, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	if (t0 && t1)
 	{
 		// vr_as_way = normalize(b.mh_far - b.mh_grip);
-		G->vr_as_way = qbi::normalize(E(b)->mh_far - E(b)->mh_grip);
+		G->vr_as_way = qbi::normalize (E (b)->mh_far - E (b)->mh_grip);
 		// vr_as_side = normalize([vr_as_way_y, -vr_as_way_x, 0]);
 		v3.x = G->vr_as_way.y;
 		v3.y = 0.0f - G->vr_as_way.x;
 		v3.z = 0.0f;
-		G->vr_as_side = qbi::normalize(v3);
+		G->vr_as_side = qbi::normalize (v3);
 		// vr_as_tip = b.mh_far;
-		G->vr_as_tip = E(b)->mh_far;
+		G->vr_as_tip = E (b)->mh_far;
 		// vector at = vr_as_tip + vr_as_way * 14 + ((vr_as_case == 2) ? vr_as_side * 18 : '0 0 0');
 		v3 = G->vr_as_tip + (G->vr_as_way * 14.0f);
 		if (G->vr_as_case == 2.0f)
@@ -223,25 +223,25 @@ void VR_AS_Frame (Ent self)
 		}
 		else
 		{
-			ternary = glm::vec3(0.0f, 0.0f, 0.0f);
+			ternary = glm::vec3 (0.0f, 0.0f, 0.0f);
 		}
 		at = v3 + ternary;
 		// vr_as_g = VR_AS_Gib(p, at, vr_as_case != 3);
-		G->vr_as_g = qc::VR_AS_Gib(self, Ent (p), at, float(G->vr_as_case != 3.0f));
+		G->vr_as_g = qc::VR_AS_Gib (self, Ent (p), at, float (G->vr_as_case != 3.0f));
 		// VR_ET_To(3);
-		qc::VR_ET_To(3.0f);
+		qc::VR_ET_To (3.0f);
 		// };
 		return;
 	}
 	// else if(vr_et_s == 3 && ((vr_as_g.takedamage && (vr_as_case == 3 || vr_as_g.velocity_z <= 0)) || t > 1))
 	t0 = G->vr_et_s == 3.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = E(G->vr_as_g)->takedamage;
+		t1 = E (G->vr_as_g)->takedamage;
 		t2 = t1 != 0.0f;
-		if (QI(t2))
+		if (QI (t2))
 		{
-			t2 = G->vr_as_case == 3.0f || E(G->vr_as_g)->velocity.z <= 0.0f;
+			t2 = G->vr_as_case == 3.0f || E (G->vr_as_g)->velocity.z <= 0.0f;
 		}
 		t1 = t1 && t2;
 		t2 = t > 1.0f;
@@ -250,7 +250,7 @@ void VR_AS_Frame (Ent self)
 	if (t0 && t1)
 	{
 		// vector mid = vr_as_g.origin + (vr_as_g.mins + vr_as_g.maxs) * 0.5;
-		mid = E(G->vr_as_g)->origin + ((E(G->vr_as_g)->mins + E(G->vr_as_g)->maxs) * 0.5f);
+		mid = E (G->vr_as_g)->origin + ((E (G->vr_as_g)->mins + E (G->vr_as_g)->maxs) * 0.5f);
 		// float speed = 5;
 		speed = 5.0f;
 		// if(vr_as_case == 2)
@@ -276,27 +276,29 @@ void VR_AS_Frame (Ent self)
 			speed = ternary_77516;
 			// vr_as_glide = vlen(move) / (speed * cm);
 		}
-		G->vr_as_glide = qbi::vlen(move) / (speed * cm);
+		G->vr_as_glide = qbi::vlen (move) / (speed * cm);
 		// localcmd(sprintf("vr_mock_hand_glide %g\nvr_mock_hand_to main %v\n", vr_as_glide, VRGetHandPos(cVR_MainHand) + move));
-		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_g_nl, G->vr_as_glide, ((self->handpos * 1.0f) + (self->offhandpos * 0.0f)) + move));
+		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_g_nl,
+		                           G->vr_as_glide,
+		                           ((self->handpos * 1.0f) + (self->offhandpos * 0.0f)) + move));
 		// VR_ET_To(4);
-		qc::VR_ET_To(4.0f);
+		qc::VR_ET_To (4.0f);
 		// };
 		return;
 	}
 	// else if(vr_et_s == 4 && (vr_as_g.vr_skewer_p == p || t > vr_as_glide + 0.3))
 	t0 = G->vr_et_s == 4.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
-		t1 = E(G->vr_as_g)->vr_skewer_p.ofs () == p || t > (G->vr_as_glide + 0.300000012f);
+		t1 = E (G->vr_as_g)->vr_skewer_p.ofs () == p || t > (G->vr_as_glide + 0.300000012f);
 	}
 	if (t0 && t1)
 	{
 		// entity g = vr_as_g;
 		g_ = G->vr_as_g.ofs ();
 		// float on = (g.vr_skewer_p == p) && g.vr_gib && g.model != string_null;
-		t1 = E(g_)->vr_gib;
-		on = ((E(g_)->vr_skewer_p.ofs () == p) && t1) && QCPP_SNE(E(g_)->model, G->string_null);
+		t1 = E (g_)->vr_gib;
+		on = ((E (g_)->vr_skewer_p.ofs () == p) && t1) && QCPP_SNE (E (g_)->model, G->string_null);
 		// float want = (vr_as_case == 0) || (vr_as_case == 3);
 		t1 = G->vr_as_case == 3.0f;
 		want = (G->vr_as_case == 0.0f) || t1;
@@ -339,17 +341,17 @@ void VR_AS_Frame (Ent self)
 			ternary_77524 = qstr::not_on_it.id ();
 		}
 		bi::sprintf (qstr::case_g_s_2f_s_his, G->vr_as_case, what, G->vr_as_glide, G->vr_as_owned, ternary_77524);
-		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
+		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 		// vr_as_owned = 0;
 		G->vr_as_owned = 0.0f;
 		// if(g.vr_skewer_p != world)
-		if (E(g_)->vr_skewer_p != G->world)
+		if (E (g_)->vr_skewer_p != G->world)
 		{
 			// VR_Skewer_Off(g);
-			qc::VR_Skewer_Off(Ent (g_));
+			qc::VR_Skewer_Off (Ent (g_));
 		}
 		// if(g.model != string_null || g.vr_gib)
-		if (QCPP_SNE(E(g_)->model, G->string_null) || E(g_)->vr_gib)
+		if (QCPP_SNE (E (g_)->model, G->string_null) || E (g_)->vr_gib)
 		{
 			// remove(g);
 			bi::remove (Ent (g_));
@@ -367,7 +369,7 @@ void VR_AS_Frame (Ent self)
 		{
 			ternary_77525 = 1.0f;
 		}
-		qc::VR_ET_To(ternary_77525);
+		qc::VR_ET_To (ternary_77525);
 		// };
 		return;
 	}
@@ -377,7 +379,7 @@ void VR_AS_Frame (Ent self)
 		// localcmd("vr_mock_hand_glide 0\n");
 		bi::localcmd (qstr::vr_mock_hand_glide_0_nl_3);
 		// VR_Test_Verdict();
-		qc::VR_Test_Verdict();
+		qc::VR_Test_Verdict ();
 		// vr_et_on = 0;
 		G->vr_et_on = 0.0f;
 	}
@@ -390,20 +392,20 @@ namespace qct
 {
 void VR_AS_Begin ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_AS_Begin ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_AS_Gib ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AS_Gib (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_AS_Gib (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2)).ofs ();
 }
 void VR_AS_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_AS_Frame (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

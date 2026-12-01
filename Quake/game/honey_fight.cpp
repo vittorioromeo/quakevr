@@ -25,8 +25,8 @@ namespace fnum
 {
 constexpr int OgreMarksmanCheckAttack = 8318;
 } // namespace fnum
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -45,8 +45,8 @@ float OgreMarksmanCheckAttack (Ent self)
 	if (G->enemy_range == G->cVR_OffHand)
 	{
 		// if(CanDamage(self.enemy, self))
-		t0 = qc::CanDamage(self, self->enemy, self) != 0.0f;
-		if (QI(t0))
+		t0 = qc::CanDamage (self, self->enemy, self) != 0.0f;
+		if (QI (t0))
 		{
 			// self.attack_state = AS_MELEE;
 			self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -61,7 +61,7 @@ float OgreMarksmanCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if(!enemy_vis)
-	if (!QI(G->enemy_vis))
+	if (!QI (G->enemy_vis))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -71,7 +71,7 @@ float OgreMarksmanCheckAttack (Ent self)
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
 	// spot2 = targ.origin + targ.view_ofs;
-	spot2 = E(targ)->origin + E(targ)->view_ofs;
+	spot2 = E (targ)->origin + E (targ)->view_ofs;
 	// traceline (spot1, spot2, FALSE, self);
 	bi::traceline (spot1, spot2, G->cVR_OffHand, self);
 	// if(trace_inopen && trace_inwater)
@@ -81,7 +81,7 @@ float OgreMarksmanCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
-	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(self, Ent (targ)))
+	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear (self, Ent (targ)))
 	{
 		// return FALSE;    // don't have a clear shot
 		return 0.0f;
@@ -95,8 +95,8 @@ float OgreMarksmanCheckAttack (Ent self)
 	// self.attack_state = AS_MISSILE;
 	self.set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// SUB_AttackFinished (2 + 2*random());
-	t0 = 2.0f * qbi::random();
-	qc::SUB_AttackFinished(self, 2.0f + t0);
+	t0 = 2.0f * qbi::random ();
+	qc::SUB_AttackFinished (self, 2.0f + t0);
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -107,7 +107,7 @@ namespace qct
 {
 void OgreMarksmanCheckAttack ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::OgreMarksmanCheckAttack (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::OgreMarksmanCheckAttack (game::self ());
 }
 } // namespace qct

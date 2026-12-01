@@ -45,8 +45,8 @@ constexpr game::StrImm progs_vr_rock2_mdl {53713}; // "progs/vr_rock2.mdl"
 constexpr game::StrImm progs_vr_rock3_mdl {53714}; // "progs/vr_rock3.mdl"
 constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -67,11 +67,11 @@ void damagethreshold_killed ()
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, G->TRUE_);
 	// if(!(self.spawnflags & MULTI_USE))
-	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
+	if (!QI ((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -110,7 +110,7 @@ void trigger_damagethreshold (Ent self)
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
-	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.classname = "damagethreshold";
 	self.set (&qfields::classname, qstr::damagethreshold);
 	// self.solid = SOLID_BSP;
@@ -130,7 +130,7 @@ void trigger_damagethreshold (Ent self)
 		self.set (&qfields::model, G->string_null);
 	}
 	// if(!self.health)
-	if (!QI(self->health))
+	if (!QI (self->health))
 	{
 		// self.health = 60;
 		self.set (&qfields::health, 60.0f);
@@ -159,7 +159,7 @@ void func_breakawaywall (Ent self)
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
-	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.classname = "breakaway";
 	self.set (&qfields::classname, qstr::breakaway);
 	// self.solid = SOLID_BSP;
@@ -186,11 +186,11 @@ void breakablewallwithrubble_killed ()
 	// activator = damage_attacker;
 	G->activator = G->damage_attacker;
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// self.origin = realorigin(self);
-	self.set (&qfields::origin, qc::realorigin(G->self));
+	self.set (&qfields::origin, qc::realorigin (G->self));
 	// hip_rubble_use();
-	qc::hip_rubble_use(self);
+	qc::hip_rubble_use (self);
 	// remove(self);
 	bi::remove (G->self);
 	// };
@@ -209,17 +209,17 @@ void func_breakablewallwithrubble (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_breakablewallwithrubble);
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
-	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
 	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
-	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
+	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
 	// precache_sound("zombie/z_hit.wav");
 	bi::precache_sound (qstr::zombie_z_hit_wav);
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
-	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.classname = "breakablewallwithrubble";
 	self.set (&qfields::classname, qstr::breakablewallwithrubble);
 	// self.solid = SOLID_BSP;
@@ -233,7 +233,7 @@ void func_breakablewallwithrubble (Ent self)
 	// setsize(self, self.mins, self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
 	// if(!self.health)
-	if (!QI(self->health))
+	if (!QI (self->health))
 	{
 		// self.health = 10;
 		self.set (&qfields::health, 10.0f);
@@ -257,44 +257,44 @@ namespace qct
 {
 void damagethreshold_killed ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::damagethreshold_killed ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void damagethreshold_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::damagethreshold_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::damagethreshold_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void trigger_damagethreshold ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_damagethreshold (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_breakawaywall ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_breakawaywall (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void breakablewallwithrubble_killed ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::breakablewallwithrubble_killed ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_breakablewallwithrubble_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_breakablewallwithrubble_think ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_breakablewallwithrubble ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_breakablewallwithrubble (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

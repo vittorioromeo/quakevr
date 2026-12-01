@@ -29,27 +29,36 @@ constexpr float pkOldContactCm = 6.0f; // vr_reload_pouch_mag_contact's default 
 constexpr float pkOldAngleDeg = 45.0f; // vr_reload_pouch_mag_angle's default before
 constexpr float pkEdgeCm = 0.5f;       // past the old tolerance by this much (and 2 deg)
 
-void pkCheck (bool ok, const char *what)
+void pkCheck (bool ok, const char* what)
 {
 	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str (Str::engine (what)));
 }
 
-void pkPouch (const Ent &p, float nails, float lava)
+void pkPouch (const Ent& p, float nails, float lava)
 {
 	QCPP_VM ();
 	p.set (&qfields::ammo_nails, nails);
 	p.set (&qfields::ammo_lava_nails, lava);
 	qc::VR_Reload_PlayerFrame ();
-	Con_Printf ("pouchkinds: %g nails, %g lava: pouch kind %g (%g), left half %g (%g)\n", nails, lava,
-				p->vr_pouch_kind, p->vr_pouch_count, p->vr_pouch_kind2, p->vr_pouch_count2);
+	Con_Printf ("pouchkinds: %g nails, %g lava: pouch kind %g (%g), left half %g (%g)\n",
+	            nails,
+	            lava,
+	            p->vr_pouch_kind,
+	            p->vr_pouch_count,
+	            p->vr_pouch_kind2,
+	            p->vr_pouch_count2);
 }
 
 // The well's load point `upCm` above the pouch's first drawn magazine's top, its axis `deg` off the magazines' way;
 // then one pouch frame. Whether the gun took a magazine.
-bool pkTouch (const Ent &p, float upCm, float deg)
+bool pkTouch (const Ent& p, float upCm, float deg)
 {
 	QCPP_VM ();
-	const float n = qc::VR_Reload_PouchMagCount (pkWidNailgun, qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (p), qc::VR_Reload_KindAid (Ent (p), pkHandMain, 0.0f)));
+	const float n = qc::VR_Reload_PouchMagCount (pkWidNailgun,
+	                                             qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (p),
+	                                                                                   qc::VR_Reload_KindAid (Ent (p),
+	                                                                                                          pkHandMain,
+	                                                                                                          0.0f)));
 	const glm::vec3 up = qbi::normalize (p->ammopouchz);
 	const glm::vec3 side = qbi::normalize (p->ammopouchy);
 	const glm::vec3 top = qc::VR_Reload_PouchMagTop (Ent (p), pkWidNailgun, 0.0f, n);
@@ -89,28 +98,28 @@ void VR_PouchKinds_Test ()
 
 	pkPouch (p, 50.0f, 0.0f);
 	pkCheck (p->vr_pouch_kind == 2.0f && p->vr_pouch_kind2 == 0.0f && p->vr_pouch_count == 50.0f,
-			 "plain nails only: the pouch whole, nailgun magazines (no left half)");
+	         "plain nails only: the pouch whole, nailgun magazines (no left half)");
 	pkCheck (VR_Reload_PouchMagDist (p, pkHandMain, p->ammopouchpos) >= 0.0f,
-			 "plain nails only: its magazines drawn in their slots");
+	         "plain nails only: its magazines drawn in their slots");
 
 	pkPouch (p, 50.0f, 30.0f);
 	pkCheck (p->vr_pouch_kind == 2.0f && p->vr_pouch_kind2 == 10.0f && p->vr_pouch_count2 == 30.0f,
-			 "lava nails too: the pouch in halves (lava left)");
+	         "lava nails too: the pouch in halves (lava left)");
 	pkCheck (VR_Reload_PouchMagDist (p, pkHandMain, p->ammopouchpos) < 0.0f, "in halves: no slots");
 
 	pkPouch (p, 0.0f, 30.0f);
 	pkCheck (p->vr_pouch_kind == 10.0f && p->vr_pouch_kind2 == 0.0f && p->vr_pouch_count == 30.0f,
-			 "lava nails only: the pouch whole, lava magazines");
-	pkCheck (VR_Reload_PouchKind (0.0f) == VR_Reload_KindAid (p, pkHandMain, 1.0f), "lava nails only: the off hand takes a lava magazine");
+	         "lava nails only: the pouch whole, lava magazines");
+	pkCheck (VR_Reload_PouchKind (0.0f) == VR_Reload_KindAid (p, pkHandMain, 1.0f),
+	         "lava nails only: the off hand takes a lava magazine");
 
 	pkPouch (p, 50.0f, 0.0f);
 	const float contact = qbi::cvar_hget (G->cvarh_vr_reload_pouch_mag_contact);
 	const float angle = qbi::cvar_hget (G->cvarh_vr_reload_pouch_mag_angle);
-	Con_Printf ("pouchkinds: magazine contact %g cm (was %g), angle %g deg (was %g)\n", contact, pkOldContactCm, angle,
-				pkOldAngleDeg);
+	Con_Printf ("pouchkinds: magazine contact %g cm (was %g), angle %g deg (was %g)\n", contact, pkOldContactCm, angle, pkOldAngleDeg);
 	pkCheck (!pkTouch (p, contact + 1.0f, 0.0f), "past the contact: no reload (not too lenient)");
 	pkCheck (pkTouch (p, pkOldContactCm + pkEdgeCm, pkOldAngleDeg + 2.0f),
-			 "just past the old tolerance (6.5 cm, 47 deg): the magazine seated straight from the pouch");
+	         "just past the old tolerance (6.5 cm, 47 deg): the magazine seated straight from the pouch");
 	pkCheck (VRGetEntWeaponClip (p, pkHandMain) > 0.0f && p->ammo_nails < 50.0f, "its nails came out of the pouch");
 
 	VRGiveEntWeapon (p, pkHandMain, 0.0f, 0.0f, 0.0f);

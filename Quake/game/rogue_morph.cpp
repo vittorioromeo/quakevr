@@ -204,8 +204,8 @@ constexpr game::StrImm sound_guard_death_wav {62414}; // "sound/guard/death.wav"
 constexpr game::StrImm sound_guard_pain1_wav {62415}; // "sound/guard/pain1.wav"
 constexpr game::StrImm sound_guard_see1_wav {62416}; // "sound/guard/see1.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -470,7 +470,7 @@ void morph_mface (Ent self)
 	// self.vr_melee_time = time;
 	self.set (&qfields::vr_melee_time, G->time);
 	// VR_MeleeArc_Face();
-	qc::VR_MeleeArc_Face(self);
+	qc::VR_MeleeArc_Face (self);
 	// };
 }
 
@@ -483,73 +483,73 @@ void morph_stab2 ()
 	int t0;
 	glm::vec3 org, dir, v0;
 	// if(!self.enemy)
-	if (!E(G->self)->enemy)
+	if (!E (G->self)->enemy)
 	{
 		// return;
 		return;
 	}
 	// if(!CanDamage(self.enemy, self))
-	t0 = QI(qc::CanDamage(game::self (), Ent (QI(E(G->self)->enemy.bits ())), G->self));
+	t0 = QI (qc::CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->self));
 	if (!t0)
 	{
 		// return;
 		return;
 	}
 	// morph_mface(); // QVR: (melee arc)
-	qc::morph_mface(game::self ());
+	qc::morph_mface (game::self ());
 	// dir = self.enemy.origin - self.origin + self.enemy.view_ofs;
-	v0 = E(E(G->self)->enemy)->origin - E(G->self)->origin;
-	dir = v0 + E(E(G->self)->enemy)->view_ofs;
+	v0 = E (E (G->self)->enemy)->origin - E (G->self)->origin;
+	dir = v0 + E (E (G->self)->enemy)->view_ofs;
 	// dist = vlen(dir);
-	dist = qbi::vlen(dir);
+	dist = qbi::vlen (dir);
 	// dir = normalize(dir);
-	dir = qbi::normalize(dir);
+	dir = qbi::normalize (dir);
 	// makevectors(self.angles);
-	bi::makevectors (E(G->self)->angles);
+	bi::makevectors (E (G->self)->angles);
 	// if(dist <= VR_MeleeReach(90))
-	t0 = QI(dist <= qc::VR_MeleeReach(game::self (), 90.0f));
+	t0 = QI (dist <= qc::VR_MeleeReach (game::self (), 90.0f));
 	if (t0)
 	{
 		// if(!VR_MeleeBlow(TRUE, FALSE, FALSE))
-		t0 = QI(qc::VR_MeleeBlow(game::self (), G->TRUE_, G->cVR_OffHand, G->cVR_OffHand));
+		t0 = QI (qc::VR_MeleeBlow (game::self (), G->TRUE_, G->cVR_OffHand, G->cVR_OffHand));
 		if (!t0)
 		{
 			// return; // QVR: (melee arc: the stab misses beside or behind it; no lasers point-blank either)
 			return;
 		}
 		// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
-		qc::sound(G->self, G->TRUE_, qstr::enforcer_enfstop_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (G->self, G->TRUE_, qstr::enforcer_enfstop_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// attackDamage = (random() * 10) + 20;
-		t0 = QI(qbi::random() * 10.0f);
-		attackDamage = QF(t0) + 20.0f;
+		t0 = QI (qbi::random () * 10.0f);
+		attackDamage = QF (t0) + 20.0f;
 		// T_Damage(self.enemy, self, self, attackDamage);
-		qc::T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, attackDamage);
+		qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, attackDamage);
 		// SpawnBlood (self.enemy.origin, v_forward * 150, 14);
-		qc::SpawnBlood(E(E(G->self)->enemy)->origin, G->v_forward * 150.0f, 14.0f);
+		qc::SpawnBlood (E (E (G->self)->enemy)->origin, G->v_forward * 150.0f, 14.0f);
 		// };
 		return;
 	}
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// org = self.origin + v_forward * 80 + v_right * 4 + '0 0 4';
-	v0 = E(G->self)->origin + (G->v_forward * 80.0f);
-	org = (v0 + (G->v_right * 4.0f)) + glm::vec3(0.0f, 0.0f, 4.0f);
+	v0 = E (G->self)->origin + (G->v_forward * 80.0f);
+	org = (v0 + (G->v_right * 4.0f)) + glm::vec3 (0.0f, 0.0f, 4.0f);
 	// LaunchLaser(org, dir);
-	qc::LaunchLaser(game::self (), org, dir);
+	qc::LaunchLaser (game::self (), org, dir);
 	// if(dist)
 	if (dist != 0.0f)
 	{
 		// LaunchLaser(org, (dir + v_right * 0.04));
-		qc::LaunchLaser(game::self (), org, dir + (G->v_right * 0.0399999991f));
+		qc::LaunchLaser (game::self (), org, dir + (G->v_right * 0.0399999991f));
 		// LaunchLaser(org, (dir - v_right * 0.04));
-		qc::LaunchLaser(game::self (), org, dir - (G->v_right * 0.0399999991f));
+		qc::LaunchLaser (game::self (), org, dir - (G->v_right * 0.0399999991f));
 		// };
 		return;
 	}
 	// LaunchLaser(org, (dir + v_right * 0.10));
-	qc::LaunchLaser(game::self (), org, dir + (G->v_right * 0.100000001f));
+	qc::LaunchLaser (game::self (), org, dir + (G->v_right * 0.100000001f));
 	// LaunchLaser(org, (dir - v_right * 0.10));
-	qc::LaunchLaser(game::self (), org, dir - (G->v_right * 0.100000001f));
+	qc::LaunchLaser (game::self (), org, dir - (G->v_right * 0.100000001f));
 	// };
 }
 
@@ -852,38 +852,38 @@ void morph_smack ()
 	int t0;
 	[[maybe_unused]] glm::vec3 delta;
 	// if(!self.enemy)
-	if (!E(G->self)->enemy)
+	if (!E (G->self)->enemy)
 	{
 		// return;
 		return;
 	}
 	// if(!CanDamage(self.enemy, self))
-	t0 = QI(qc::CanDamage(game::self (), Ent (QI(E(G->self)->enemy.bits ())), G->self));
+	t0 = QI (qc::CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->self));
 	if (!t0)
 	{
 		// return;
 		return;
 	}
 	// morph_mface(); // QVR: (melee arc)
-	qc::morph_mface(game::self ());
+	qc::morph_mface (game::self ());
 	// delta = self.enemy.origin - self.origin;
-	delta = E(E(G->self)->enemy)->origin - E(G->self)->origin;
+	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, FALSE))
-	t0 = QI(qc::VR_MeleeBlow_Near(game::self (), 100.0f, G->cVR_OffHand, G->cVR_OffHand));
+	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, G->cVR_OffHand, G->cVR_OffHand));
 	if (!t0)
 	{
 		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
 		return;
 	}
 	// ldmg = (random() * 10) + 10;
-	t0 = QI(qbi::random() * 10.0f);
-	ldmg = QF(t0) + 10.0f;
+	t0 = QI (qbi::random () * 10.0f);
+	ldmg = QF (t0) + 10.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
-	qc::T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ldmg);
+	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// makevectors(self.angles);
-	bi::makevectors (E(G->self)->angles);
+	bi::makevectors (E (G->self)->angles);
 	// self.enemy.velocity = v_forward * 100 + '0 0 100';
-	Ent (E(G->self)->enemy).set (&qfields::velocity, (G->v_forward * 100.0f) + glm::vec3(0.0f, 0.0f, 100.0f));
+	Ent (E (G->self)->enemy).set (&qfields::velocity, (G->v_forward * 100.0f) + glm::vec3 (0.0f, 0.0f, 100.0f));
 	// };
 }
 
@@ -1013,12 +1013,12 @@ void morph_attack ()
 	const FnFrame frame (fnum::morph_attack);
 	float attackChoice;
 	// attackChoice = random();
-	attackChoice = qbi::random();
+	attackChoice = qbi::random ();
 	// if(attackChoice < 0.50)
 	if (attackChoice < 0.5f)
 	{
 		// morph_bigattack01();
-		qc::morph_bigattack01(game::self ());
+		qc::morph_bigattack01 (game::self ());
 		// };
 		return;
 	}
@@ -1026,12 +1026,12 @@ void morph_attack ()
 	if (attackChoice < 0.75f)
 	{
 		// morph_attack01();
-		qc::morph_attack01(game::self ());
+		qc::morph_attack01 (game::self ());
 		// };
 		return;
 	}
 	// morph_knockback01();
-	qc::morph_knockback01(game::self ());
+	qc::morph_knockback01 (game::self ());
 	// };
 }
 
@@ -1043,47 +1043,47 @@ void morph_fire (Ent self)
 	float t0;
 	glm::vec3 org, dir, v0;
 	// if(VR_AimCone_Wait(morph_fire, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(self, G->morph_fire, G->TRUE_) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_AimCone_Wait (self, G->morph_fire, G->TRUE_) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// ai_face();
-	qc::ai_face(self);
+	qc::ai_face (self);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// org = self.origin + v_forward * 30 + v_right * 8.5 + '0 0 16';
 	v0 = self->origin + (G->v_forward * 30.0f);
-	org = (v0 + (G->v_right * 8.5f)) + glm::vec3(0.0f, 0.0f, 16.0f);
+	org = (v0 + (G->v_right * 8.5f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// if(!VR_AI_ShotReady(org)) { return; }
-	t0 = qc::VR_AI_ShotReady(self, org);
-	if (!QI(t0))
+	t0 = qc::VR_AI_ShotReady (self, org);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin) ;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
-	dir = qbi::normalize(QV(OFS_RETURN) - self->origin);
+	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
+	dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
 	// LaunchLaser(org, dir);
-	qc::LaunchLaser(self, org, dir);
+	qc::LaunchLaser (self, org, dir);
 	// if(vlen(VR_AI_Origin(self.enemy) - self.origin) > 400)
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
-	t0 = qbi::vlen(QV(OFS_RETURN) - self->origin) > 400.0f;
-	if (QI(t0))
+	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
+	t0 = qbi::vlen (QV (OFS_RETURN) - self->origin) > 400.0f;
+	if (QI (t0))
 	{
 		// LaunchLaser(org, (dir + v_right * 0.04));
-		qc::LaunchLaser(self, org, dir + (G->v_right * 0.0399999991f));
+		qc::LaunchLaser (self, org, dir + (G->v_right * 0.0399999991f));
 		// LaunchLaser(org, (dir - v_right * 0.04));
-		qc::LaunchLaser(self, org, dir - (G->v_right * 0.0399999991f));
+		qc::LaunchLaser (self, org, dir - (G->v_right * 0.0399999991f));
 		// };
 		return;
 	}
 	// LaunchLaser(org, (dir + v_right * 0.10));
-	qc::LaunchLaser(self, org, dir + (G->v_right * 0.100000001f));
+	qc::LaunchLaser (self, org, dir + (G->v_right * 0.100000001f));
 	// LaunchLaser(org, (dir - v_right * 0.10));
-	qc::LaunchLaser(self, org, dir - (G->v_right * 0.100000001f));
+	qc::LaunchLaser (self, org, dir - (G->v_right * 0.100000001f));
 	// };
 }
 
@@ -1342,11 +1342,11 @@ void morph_pain (Ent self, Ent, float)
 	if (G->skill == 3.0f)
 	{
 		// if(random() > 0.5)
-		t0 = qbi::random() > 0.5f;
-		if (QI(t0))
+		t0 = qbi::random () > 0.5f;
+		if (QI (t0))
 		{
 			// morph_teleport();
-			qc::morph_teleport(self);
+			qc::morph_teleport (self);
 		}
 		// return;
 		return;
@@ -1358,18 +1358,18 @@ void morph_pain (Ent self, Ent, float)
 		return;
 	}
 	// if(random() > 0.25)
-	t0 = qbi::random() > 0.25f;
-	if (QI(t0))
+	t0 = qbi::random () > 0.25f;
+	if (QI (t0))
 	{
 		// return;
 		return;
 	}
 	// painChoice = random();
-	painChoice = qbi::random();
+	painChoice = qbi::random ();
 	// self.pain_finished = time + 2;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// sound(self, CHAN_VOICE, "guard/pain1.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, qstr::guard_pain1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::guard_pain1_wav, 1.0f, G->TRUE_);
 	// if(painChoice > 0.6)
 	if (painChoice > 0.600000024f)
 	{
@@ -1586,7 +1586,7 @@ void morph_die (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_die);
 	// sound(self, CHAN_VOICE, "guard/death.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, qstr::guard_death_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::guard_death_wav, 1.0f, G->TRUE_);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.think = morph_die1;
@@ -1604,20 +1604,20 @@ void morph_wake1 (Ent self)
 	// void() morph_wake1 = [ $start01, morph_wake2 ]
 	self.state (1.0f, G->morph_wake2);
 	// sound(self, CHAN_VOICE, "guard/see1.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, qstr::guard_see1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::guard_see1_wav, 1.0f, G->TRUE_);
 	// if(self.owner)
 	if (self->owner)
 	{
 		// total_monsters = total_monsters + 1;
 		G->total_monsters = G->total_monsters + 1.0f;
 		// self.owner.childrenSpawned = self.owner.childrenSpawned + 1;
-		self->owner.set (&qfields::childrenSpawned, E(self->owner)->childrenSpawned + 1.0f);
+		self->owner.set (&qfields::childrenSpawned, E (self->owner)->childrenSpawned + 1.0f);
 		// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
-		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
-		qc::WriteByte(G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+		qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
 		// WriteLong (MSG_BROADCAST, total_monsters);
-		qc::WriteLong(G->cVR_OffHand, G->total_monsters);
+		qc::WriteLong (G->cVR_OffHand, G->total_monsters);
 	}
 	// };
 }
@@ -1912,21 +1912,21 @@ void morph_setup (Ent theMorph)
 	// theMorph.takedamage = DAMAGE_NO;
 	theMorph.set (&qfields::takedamage, 0.0f);
 	// theMorph.flags = theMorph.flags | FL_MONSTER;
-	theMorph.set (&qfields::flags, (float)((int)E(theMorph)->flags | (int)G->FL_MONSTER_));
+	theMorph.set (&qfields::flags, (float)((int)E (theMorph)->flags | (int)G->FL_MONSTER_));
 	// theMorph.ideal_yaw = theMorph.angles * '0 1 0';
-	theMorph.set (&qfields::ideal_yaw, qdot(E(theMorph)->angles, glm::vec3(0.0f, 1.0f, 0.0f)));
+	theMorph.set (&qfields::ideal_yaw, qdot (E (theMorph)->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
 	// if(!theMorph.yaw_speed)
-	if (!QI(E(theMorph)->yaw_speed))
+	if (!QI (E (theMorph)->yaw_speed))
 	{
 		// theMorph.yaw_speed = 20;
 		theMorph.set (&qfields::yaw_speed, 20.0f);
 	}
 	// theMorph.view_ofs = '0 0 25';
-	theMorph.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 25.0f));
+	theMorph.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// theMorph.frame = $start01;
 	theMorph.set (&qfields::frame, 1.0f);
 	// setmodel(theMorph, theMorph.model);
-	bi::setmodel (theMorph, E(theMorph)->model);
+	bi::setmodel (theMorph, E (theMorph)->model);
 	// setsize(theMorph, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (theMorph, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// theMorph.th_stand = morph_stand1;
@@ -1944,20 +1944,20 @@ void morph_setup (Ent theMorph)
 	// theMorph.th_die = morph_die;
 	theMorph.set (&qfields::th_die, G->morph_die);
 	// if(theMorph.owner)
-	if (E(theMorph)->owner)
+	if (E (theMorph)->owner)
 	{
 		// theMorph.effects = 0;
 		theMorph.set (&qfields::effects, 0.0f);
 		// theMorph.health = 200;
 		theMorph.set (&qfields::health, 200.0f);
 		// theMorph.spawnflags = theMorph.owner.spawnflags;
-		theMorph.set (&qfields::spawnflags, E(E(theMorph)->owner)->spawnflags);
+		theMorph.set (&qfields::spawnflags, E (E (theMorph)->owner)->spawnflags);
 		// else
 		// theMorph.effects = theMorph.effects | EF_DIMLIGHT;
 	}
 	else
 	{
-		theMorph.set (&qfields::effects, (float)((int)E(theMorph)->effects | (int)G->FL_CLIENT_));
+		theMorph.set (&qfields::effects, (float)((int)E (theMorph)->effects | (int)G->FL_CLIENT_));
 		// theMorph.health = 2000;
 		theMorph.set (&qfields::health, 2000.0f);
 		// theMorph.skin = 2;
@@ -1973,11 +1973,11 @@ void morph_wake (Ent self)
 	const FnFrame frame (fnum::morph_wake);
 	float t0;
 	// if(isSpawnPointEmpty(self))
-	t0 = qc::isSpawnPointEmpty(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::isSpawnPointEmpty (self) != 0.0f;
+	if (QI (t0))
 	{
 		// morph_setup(self);
-		qc::morph_setup(self);
+		qc::morph_setup (self);
 		// self.think = morph_wake1;
 		self.set (&qfields::think, G->morph_wake1);
 		// else
@@ -2033,7 +2033,7 @@ void morph_teleport (Ent self)
 		return;
 	}
 	// theDest = overlord_find_dest3();
-	theDest = qc::overlord_find_dest3().ofs ();
+	theDest = qc::overlord_find_dest3 ().ofs ();
 	// if(theDest == world)
 	if (theDest == G->world.ofs ())
 	{
@@ -2045,7 +2045,7 @@ void morph_teleport (Ent self)
 	// theChild.model = self.model;
 	Ent (theChild).set (&qfields::model, self->model);
 	// theChild.angles = theDest.mangle;
-	Ent (theChild).set (&qfields::angles, E(theDest)->mangle);
+	Ent (theChild).set (&qfields::angles, E (theDest)->mangle);
 	// theChild.owner = self;
 	Ent (theChild).set (&qfields::owner, self);
 	// theChild.enemy = self.enemy;
@@ -2055,13 +2055,13 @@ void morph_teleport (Ent self)
 	// theChild.goalentity = self.goalentity;
 	Ent (theChild).set (&qfields::goalentity, self->goalentity);
 	// theChild.mangle = theDest.mangle;
-	Ent (theChild).set (&qfields::mangle, E(theDest)->mangle);
+	Ent (theChild).set (&qfields::mangle, E (theDest)->mangle);
 	// theChild.classname = "monster_morph";
 	Ent (theChild).set (&qfields::classname, qstr::monster_morph);
 	// morph_setup (theChild);
-	qc::morph_setup(Ent (theChild));
+	qc::morph_setup (Ent (theChild));
 	// setorigin(theChild, theDest.origin);
-	bi::setorigin (Ent (theChild), E(theDest)->origin);
+	bi::setorigin (Ent (theChild), E (theDest)->origin);
 	// droptofloor();
 	bi::droptofloor ();
 	// theChild.think = morph_wake1;
@@ -2084,13 +2084,16 @@ void monster_morph (Ent self)
 	const FnFrame frame (fnum::monster_morph);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/laser.mdl", "progs/morph_az.mdl", "progs/morph_eg.mdl", "progs/morph_gr.mdl") && VR_Has4("sound/enforcer/enfire.wav", "s
-	t0 = qc::VR_Has4(qstr::progs_laser_mdl, qstr::progs_morph_az_mdl, qstr::progs_morph_eg_mdl, qstr::progs_morph_gr_mdl);
+	t0 = qc::VR_Has4 (qstr::progs_laser_mdl, qstr::progs_morph_az_mdl, qstr::progs_morph_eg_mdl, qstr::progs_morph_gr_mdl);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_enforcer_enfire_wav, qstr::sound_guard_death_wav, qstr::sound_guard_pain1_wav, qstr::sound_guard_see1_wav);
+		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_enforcer_enfire_wav,
+		                              qstr::sound_guard_death_wav,
+		                              qstr::sound_guard_pain1_wav,
+		                              qstr::sound_guard_see1_wav);
 	}
-	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), qstr::rogue);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -2143,9 +2146,9 @@ void monster_morph (Ent self)
 	// precache_sound2("guard/see1.wav");
 	bi::precache_sound2 (qstr::guard_see1_wav);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter(self);
+	qc::monster_add_to_counter (self);
 	// if(self.targetname != NULLSTR)
-	if (QI(QCPP_SNE(self->targetname, I(616))))
+	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{
 		// self.use = morph_use;
 		self.set (&qfields::use, G->morph_use);
@@ -2153,7 +2156,7 @@ void monster_morph (Ent self)
 		return;
 	}
 	// morph_wake ();
-	qc::morph_wake(self);
+	qc::morph_wake (self);
 	// };
 }
 } // namespace qc
@@ -2163,932 +2166,932 @@ namespace qct
 {
 void morph_stand1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_stand1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_walk13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_walk13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_run1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_run1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_run2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_run2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_run3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_run3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_run4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_run4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_run5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_run5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_run6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_run6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_run7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_run7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_run8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_run8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_run9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_run9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_run10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_run10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_run11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_run11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_mface ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_mface (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_stab2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_stab2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack01 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack01 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack02 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack02 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack03 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack03 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack04 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack04 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack05 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack05 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack06 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack06 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack07 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack07 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack08 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack08 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack09 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack09 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack01 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack01 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack02 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack02 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack03 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack03 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack04 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack04 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack05 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack05 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack06 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack06 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack07 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack07 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack08 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack08 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack09 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack09 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack16 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_bigattack17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_bigattack17 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_smack ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_smack ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_knockback01 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_knockback01 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_knockback02 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_knockback02 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_knockback03 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_knockback03 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_knockback04 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_knockback04 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_knockback05 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_knockback05 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_knockback06 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_knockback06 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_knockback07 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_knockback07 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_knockback08 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_knockback08 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_knockback09 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_knockback09 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_knockback10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_knockback10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_knockback11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_knockback11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_knockback12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_knockback12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_attack ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_attack ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_fire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_fire (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_fire1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_fire1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_fire2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_fire2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_fire3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_fire3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_fire4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_fire4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_fire5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_fire5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_fire6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_fire6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_fire7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_fire7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_fire8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_fire8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_fire9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_fire9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painA1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painA1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painA2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painA2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painA3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painA3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painA4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painA4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painA5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painA5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painA6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painA6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painA7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painA7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painA8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painA8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painA9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painA9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painA10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painA10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painB1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painB1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painB2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painB2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painB3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painB3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painB4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painB4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painB5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painB5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painB6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painB6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_painB7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_painB7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::morph_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::morph_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void morph_die1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die21 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_die (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake21 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake22 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake23 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake23 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake24 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake24 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake25 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake25 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake26 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake26 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake27 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake27 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake28 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake28 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake29 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake29 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake30 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake30 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_wake31 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake31 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_setup ()
 {
-	float *const qg = qcvm->globals;
-	qc::morph_setup (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::morph_setup (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void morph_wake ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_wake (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void morph_teleport ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::morph_teleport (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void monster_morph ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_morph (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

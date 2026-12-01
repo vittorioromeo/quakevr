@@ -32,7 +32,7 @@ namespace qc
 // vr_fields.qc:218
 void ArrayGet_holsterhover (float __indexg)
 {
-	QCPP_ENTERF(24840);
+	QCPP_ENTERF (24840);
 	// .float holsterhover[6];
 	if (!(__indexg < 0.0f))
 	{
@@ -40,39 +40,46 @@ void ArrayGet_holsterhover (float __indexg)
 		{
 			if (__indexg < 1.0f)
 			{
-				QCPP_RETURNG(g::holsterhover); return;
+				QCPP_RETURNG (g::holsterhover);
+				return;
 			}
 			if (__indexg < 2.0f)
 			{
-				QCPP_RETURNG(g::holsterhover + 1); return;
+				QCPP_RETURNG (g::holsterhover + 1);
+				return;
 			}
 			if (__indexg < 3.0f)
 			{
-				QCPP_RETURNG(g::holsterhover + 2); return;
+				QCPP_RETURNG (g::holsterhover + 2);
+				return;
 			}
 		}
 		if (__indexg < 4.0f)
 		{
-			QCPP_RETURNG(g::holsterhover + 3); return;
+			QCPP_RETURNG (g::holsterhover + 3);
+			return;
 		}
 		if (__indexg < 5.0f)
 		{
-			QCPP_RETURNG(g::holsterhover + 4); return;
+			QCPP_RETURNG (g::holsterhover + 4);
+			return;
 		}
 		if (__indexg < 6.0f)
 		{
-			QCPP_RETURNG(g::holsterhover + 5); return;
+			QCPP_RETURNG (g::holsterhover + 5);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
-	QCPP_RETURNG(g::holsterhover + 5); return;
+	QCPP_RETURNG (g::holsterhover + 5);
+	return;
 }
 
 
 // vr_fields.qc:219
 void ArrayGet_holsterprevhover (float __indexg)
 {
-	QCPP_ENTERF(24866);
+	QCPP_ENTERF (24866);
 	// .float holsterprevhover[6];
 	if (!(__indexg < 0.0f))
 	{
@@ -80,32 +87,39 @@ void ArrayGet_holsterprevhover (float __indexg)
 		{
 			if (__indexg < 1.0f)
 			{
-				QCPP_RETURNG(g::holsterprevhover); return;
+				QCPP_RETURNG (g::holsterprevhover);
+				return;
 			}
 			if (__indexg < 2.0f)
 			{
-				QCPP_RETURNG(g::holsterprevhover + 1); return;
+				QCPP_RETURNG (g::holsterprevhover + 1);
+				return;
 			}
 			if (__indexg < 3.0f)
 			{
-				QCPP_RETURNG(g::holsterprevhover + 2); return;
+				QCPP_RETURNG (g::holsterprevhover + 2);
+				return;
 			}
 		}
 		if (__indexg < 4.0f)
 		{
-			QCPP_RETURNG(g::holsterprevhover + 3); return;
+			QCPP_RETURNG (g::holsterprevhover + 3);
+			return;
 		}
 		if (__indexg < 5.0f)
 		{
-			QCPP_RETURNG(g::holsterprevhover + 4); return;
+			QCPP_RETURNG (g::holsterprevhover + 4);
+			return;
 		}
 		if (__indexg < 6.0f)
 		{
-			QCPP_RETURNG(g::holsterprevhover + 5); return;
+			QCPP_RETURNG (g::holsterprevhover + 5);
+			return;
 		}
 	}
 	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
-	QCPP_RETURNG(g::holsterprevhover + 5); return;
+	QCPP_RETURNG (g::holsterprevhover + 5);
+	return;
 }
 } // namespace qc
 
@@ -114,12 +128,12 @@ namespace qct
 {
 void ArrayGet_holsterhover ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_holsterhover (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_holsterhover (F (OFS_PARM0));
 }
 void ArrayGet_holsterprevhover ()
 {
-	float *const qg = qcvm->globals;
-	qc::ArrayGet_holsterprevhover (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	qc::ArrayGet_holsterprevhover (F (OFS_PARM0));
 }
 } // namespace qct

@@ -259,8 +259,8 @@ constexpr game::StrImm weapons_lhit_wav {57012}; // "weapons/lhit.wav"
 constexpr game::StrImm weapons_lstart_wav {57019}; // "weapons/lstart.wav"
 constexpr game::StrImm weapons_spike2_wav {56731}; // "weapons/spike2.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -279,29 +279,29 @@ float MG3_Shub_Available ()
 	{
 		bi::fileexists (qstr::owned_mg3_progs_teleporter_eye_mdl);
 	}
-	t0 = t0 && F(OFS_RETURN);
-	if (QI(t0))
+	t0 = t0 && F (OFS_RETURN);
+	if (QI (t0))
 	{
 		// fileexists("owned/mg3/progs/rogue/sphere.mdl") && fileexists("owned/mg3/progs/rogue/plasma.mdl") &&
 		bi::fileexists (qstr::owned_mg3_progs_rogue_sphere_mdl);
 	}
-	t0 = t0 && F(OFS_RETURN);
-	if (QI(t0))
+	t0 = t0 && F (OFS_RETURN);
+	if (QI (t0))
 	{
 		bi::fileexists (qstr::owned_mg3_progs_rogue_plasma_mdl);
 	}
-	t0 = t0 && F(OFS_RETURN);
-	if (QI(t0))
+	t0 = t0 && F (OFS_RETURN);
+	if (QI (t0))
 	{
 		// fileexists("owned/mg3/progs/diamond.mdl") && fileexists("owned/mg3/maps/bmodel/b_splash.bsp");
 		bi::fileexists (qstr::owned_mg3_progs_diamond_mdl);
 	}
-	t0 = t0 && F(OFS_RETURN);
-	if (QI(t0))
+	t0 = t0 && F (OFS_RETURN);
+	if (QI (t0))
 	{
 		bi::fileexists (qstr::owned_mg3_maps_bmodel_b_splash);
 	}
-	return t0 && F(OFS_RETURN);
+	return t0 && F (OFS_RETURN);
 }
 
 // vr_mg3_shub.qc:69
@@ -310,7 +310,7 @@ float MG3_Shub_Is (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Shub_Is);
 	// float(entity e) MG3_Shub_Is = { return e.classname == "monster_oldone_new"; };
-	return QCPP_SEQ(E(e)->classname, qstr::monster_oldone_new);
+	return QCPP_SEQ (E (e)->classname, qstr::monster_oldone_new);
 }
 
 // vr_mg3_shub.qc:70
@@ -318,15 +318,15 @@ float MG3_Shub_IsChild (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Shub_IsChild);
-	int t1 = I(86387); // (read before written on a path: the VM's slot)
+	int t1 = I (86387); // (read before written on a path: the VM's slot)
 	int t0;
 	// float(entity e) MG3_Shub_IsChild = { return (e.classname == "oldnew_child") || (e.classname == "oldnew_eye"); };
-	t0 = QI(QCPP_SEQ(E(e)->classname, qstr::oldnew_child));
+	t0 = QI (QCPP_SEQ (E (e)->classname, qstr::oldnew_child));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::oldnew_eye));
+		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::oldnew_eye));
 	}
-	return QF(t0) || QF(t1);
+	return QF (t0) || QF (t1);
 }
 
 // vr_mg3_shub.qc:85
@@ -336,11 +336,11 @@ float MG3_SZombie_Is (Ent e)
 	const FnFrame frame (fnum::MG3_SZombie_Is);
 	float t0, t1;
 	// float(entity e) MG3_SZombie_Is = { return (e.mg3_szombie && (e.health > 0)); };
-	t0 = E(e)->mg3_szombie;
+	t0 = E (e)->mg3_szombie;
 	t1 = t0 != 0.0f;
-	if (QI(t1))
+	if (QI (t1))
 	{
-		t1 = E(e)->health > 0.0f;
+		t1 = E (e)->health > 0.0f;
 	}
 	return t0 && t1;
 }
@@ -357,8 +357,8 @@ float MG3_FlatDot (glm::vec3 a, glm::vec3 b)
 	// b_z = 0;
 	b.z = 0.0f;
 	// return normalize(a) * normalize(b);
-	v0 = qbi::normalize(a);
-	t0 = qdot(v0, qbi::normalize(b));
+	v0 = qbi::normalize (a);
+	t0 = qdot (v0, qbi::normalize (b));
 	return t0;
 }
 
@@ -368,13 +368,13 @@ void MG3_Shub_Beam (Ent self, float te, float id, glm::vec3 from, glm::vec3 to)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Shub_Beam);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, te);
-	qc::WriteByte(G->cVR_OffHand, te);
+	qc::WriteByte (G->cVR_OffHand, te);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity(G->cVR_OffHand, self);
+	qc::WriteEntity (G->cVR_OffHand, self);
 	// WriteByte(MSG_BROADCAST, id); // (Quake VR's beam id: VR_ParseBeamEntity)
-	qc::WriteByte(G->cVR_OffHand, id);
+	qc::WriteByte (G->cVR_OffHand, id);
 	// WriteVec3(MSG_BROADCAST, from);
 	bi::WriteVec3 (G->cVR_OffHand, from);
 	// WriteVec3(MSG_BROADCAST, to);
@@ -388,15 +388,15 @@ void MG3_Shub_Blast (glm::vec3 org)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Shub_Blast);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte(G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, org);
 	bi::WriteVec3 (G->cVR_OffHand, org);
 	// WriteByte(MSG_BROADCAST, 244);
-	qc::WriteByte(G->cVR_OffHand, 244.0f);
+	qc::WriteByte (G->cVR_OffHand, 244.0f);
 	// WriteByte(MSG_BROADCAST, 3);
-	qc::WriteByte(G->cVR_OffHand, 3.0f);
+	qc::WriteByte (G->cVR_OffHand, 3.0f);
 	// };
 }
 
@@ -883,7 +883,7 @@ void oldnew_walk1 (Ent self)
 	const FnFrame frame (fnum::oldnew_walk1);
 	// void() oldnew_walk1        =[      $old1,  oldnew_walk2       ] {ai_face(); self.mg3_shub_immune = 0;};
 	self.state (0.0f, G->oldnew_walk2);
-	qc::ai_face(self);
+	qc::ai_face (self);
 	self.set (&qfields::mg3_shub_immune, 0.0f);
 }
 
@@ -1365,27 +1365,27 @@ void oldnew_attack (Ent self)
 		return;
 	}
 	// if(self.cnt % 3 != 0)
-	t0 = qc::mod(self->cnt, 3.0f) != 0.0f;
-	if (QI(t0))
+	t0 = qc::mod (self->cnt, 3.0f) != 0.0f;
+	if (QI (t0))
 	{
 		// if(self.mg3_shub_phase <= 3)
 		if (self->mg3_shub_phase <= 3.0f)
 		{
 			// spawn_sphere_chunk_manager(1);
-			qc::spawn_sphere_chunk_manager(self, 1.0f);
+			qc::spawn_sphere_chunk_manager (self, 1.0f);
 			// else
 			// spawn_sphere_chunk_manager(2);
 		}
 		else
 		{
-			qc::spawn_sphere_chunk_manager(self, 2.0f);
+			qc::spawn_sphere_chunk_manager (self, 2.0f);
 			// else if(self.mg3_shub_phase == 0) // the prelude
 		}
 	}
 	else if (self->mg3_shub_phase == 0.0f)
 	{
 		// spawn_sphere_chunk_manager(1);
-		qc::spawn_sphere_chunk_manager(self, 1.0f);
+		qc::spawn_sphere_chunk_manager (self, 1.0f);
 		// else if(self.mg3_shub_phase == 1)
 	}
 	else if (self->mg3_shub_phase == 1.0f)
@@ -1394,13 +1394,13 @@ void oldnew_attack (Ent self)
 		if (self->count == 0.0f)
 		{
 			// spawn_spammer();
-			qc::spawn_spammer(self);
+			qc::spawn_spammer (self);
 			// else
 			// spawn_swiper();
 		}
 		else
 		{
-			qc::spawn_swiper(self);
+			qc::spawn_swiper (self);
 			// self.count = self.count + 1;
 		}
 		self.set (&qfields::count, self->count + 1.0f);
@@ -1418,19 +1418,19 @@ void oldnew_attack (Ent self)
 		if (self->count == 0.0f)
 		{
 			// spawn_vortex();
-			qc::spawn_vortex(self);
+			qc::spawn_vortex (self);
 			// else if(self.count == 1)
 		}
 		else if (self->count == 1.0f)
 		{
 			// spawn_swiper();
-			qc::spawn_swiper(self);
+			qc::spawn_swiper (self);
 			// else
 			// spawn_spammer();
 		}
 		else
 		{
-			qc::spawn_spammer(self);
+			qc::spawn_spammer (self);
 			// self.count = self.count + 1;
 		}
 		self.set (&qfields::count, self->count + 1.0f);
@@ -1448,13 +1448,13 @@ void oldnew_attack (Ent self)
 		if (self->count == 0.0f)
 		{
 			// spawn_blaster();
-			qc::spawn_blaster(self);
+			qc::spawn_blaster (self);
 			// else
 			// spawn_swiper(); // (upstream: the seeker was once the second)
 		}
 		else
 		{
-			qc::spawn_swiper(self);
+			qc::spawn_swiper (self);
 			// self.count = self.count + 1;
 		}
 		self.set (&qfields::count, self->count + 1.0f);
@@ -1469,28 +1469,28 @@ void oldnew_attack (Ent self)
 	}
 	else
 	{
-		switch (qcpp_case(self->count))
+		switch (qcpp_case (self->count))
 		{
-		case 0:
-			// spawn_spammer();
-			qc::spawn_spammer(self);
-			// else if(self.count == 1)
-			break;
-		case 1:
-			// spawn_eye();
-			qc::spawn_eye(self);
-			// else if(self.count == 2)
-			break;
-		case 2:
-			// spawn_swiper();
-			qc::spawn_swiper(self);
-			// else
-			// spawn_blaster();
-			break;
-		default:
-			qc::spawn_blaster(self);
-			// self.count = self.count + 1;
-			break;
+			case 0:
+				// spawn_spammer();
+				qc::spawn_spammer (self);
+				// else if(self.count == 1)
+				break;
+			case 1:
+				// spawn_eye();
+				qc::spawn_eye (self);
+				// else if(self.count == 2)
+				break;
+			case 2:
+				// spawn_swiper();
+				qc::spawn_swiper (self);
+				// else
+				// spawn_blaster();
+				break;
+			default:
+				qc::spawn_blaster (self);
+				// self.count = self.count + 1;
+				break;
 		}
 		self.set (&qfields::count, self->count + 1.0f);
 		// if(self.count > 3)
@@ -1539,7 +1539,7 @@ void oldnew_thrash4 (Ent self)
 	const FnFrame frame (fnum::oldnew_thrash4);
 	// void() oldnew_thrash4        =[ $shake4,  oldnew_thrash5       ] {MG3_PainLightning('0 0 100');};
 	self.state (49.0f, G->oldnew_thrash5);
-	qc::MG3_PainLightning (self, glm::vec3(0.0f, 0.0f, 100.0f));
+	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:299
@@ -1567,7 +1567,7 @@ void oldnew_thrash7 (Ent self)
 	const FnFrame frame (fnum::oldnew_thrash7);
 	// void() oldnew_thrash7        =[ $shake7,  oldnew_thrash8       ] {MG3_PainLightning('0 0 100');};
 	self.state (52.0f, G->oldnew_thrash8);
-	qc::MG3_PainLightning (self, glm::vec3(0.0f, 0.0f, 100.0f));
+	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:302
@@ -1604,7 +1604,7 @@ void oldnew_thrash11 (Ent self)
 	const FnFrame frame (fnum::oldnew_thrash11);
 	// void() oldnew_thrash11       =[ $shake11, oldnew_thrash12      ] {MG3_PainLightning('0 0 100');};
 	self.state (56.0f, G->oldnew_thrash12);
-	qc::MG3_PainLightning (self, glm::vec3(0.0f, 0.0f, 100.0f));
+	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:306
@@ -1638,12 +1638,12 @@ void oldnew_thrash14 (Ent self)
 	if (G->skill > 2.0f)
 	{
 		// spawn_sphere_manager(self.mg3_shub_phase);
-		qc::spawn_sphere_manager(self, self->mg3_shub_phase);
+		qc::spawn_sphere_manager (self, self->mg3_shub_phase);
 		// };
 		return;
 	}
 	// spawn_sphere_manager(1);
-	qc::spawn_sphere_manager(self, 1.0f);
+	qc::spawn_sphere_manager (self, 1.0f);
 	// };
 }
 
@@ -1692,7 +1692,7 @@ void oldnew_death4 (Ent self)
 	const FnFrame frame (fnum::oldnew_death4);
 	// void() oldnew_death4        =[ $shake4,  oldnew_death5       ] {MG3_PainLightning('0 0 100');};
 	self.state (49.0f, G->oldnew_death5);
-	qc::MG3_PainLightning (self, glm::vec3(0.0f, 0.0f, 100.0f));
+	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:325
@@ -1720,7 +1720,7 @@ void oldnew_death7 (Ent self)
 	const FnFrame frame (fnum::oldnew_death7);
 	// void() oldnew_death7        =[ $shake7,  oldnew_death8       ] {MG3_PainLightning('0 0 100');};
 	self.state (52.0f, G->oldnew_death8);
-	qc::MG3_PainLightning (self, glm::vec3(0.0f, 0.0f, 100.0f));
+	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:328
@@ -1748,7 +1748,7 @@ void oldnew_death10 (Ent self)
 	const FnFrame frame (fnum::oldnew_death10);
 	// void() oldnew_death10       =[ $shake10, oldnew_death11      ] {MG3_PainLightning('0 0 100');};
 	self.state (55.0f, G->oldnew_death11);
-	qc::MG3_PainLightning (self, glm::vec3(0.0f, 0.0f, 100.0f));
+	qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:331
@@ -1867,19 +1867,19 @@ void oldnew_finale_1 (Ent self)
 	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
 	// oldnew_death1();
-	qc::oldnew_death1(self);
+	qc::oldnew_death1 (self);
 	// oldnew_cleanup();
-	qc::oldnew_cleanup();
+	qc::oldnew_cleanup ();
 	// if(skill > 2)
 	if (G->skill > 2.0f)
 	{
 		// spawn_sphere_manager(self.mg3_shub_phase);
-		qc::spawn_sphere_manager(self, self->mg3_shub_phase);
+		qc::spawn_sphere_manager (self, self->mg3_shub_phase);
 		// };
 		return;
 	}
 	// spawn_sphere_manager(1);
-	qc::spawn_sphere_manager(self, 1.0f);
+	qc::spawn_sphere_manager (self, 1.0f);
 	// };
 }
 
@@ -1896,7 +1896,7 @@ void MG3_Shub_ThrowGibVec (glm::vec3 org, glm::vec3 vec)
 	// g.origin = org;
 	Ent (g_).set (&qfields::origin, org);
 	// float r = random();
-	r = qbi::random();
+	r = qbi::random ();
 	// if(r < 0.3)
 	if (r < 0.300000012f)
 	{
@@ -1916,33 +1916,33 @@ void MG3_Shub_ThrowGibVec (glm::vec3 org, glm::vec3 vec)
 		bi::setmodel (Ent (g_), qstr::progs_gib3_mdl);
 		// setsize(g, '0 0 0', '0 0 0');
 	}
-	bi::setsize (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (g_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// g.velocity = vec * (800 + crandom() * 200);
-	t0 = QI(qc::crandom() * 200.0f);
-	v0 = vec * (800.0f + QF(t0));
+	t0 = QI (qc::crandom () * 200.0f);
+	v0 = vec * (800.0f + QF (t0));
 	Ent (g_).set (&qfields::velocity, v0);
 	// g.movetype = MOVETYPE_BOUNCE;
 	Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// g.solid = SOLID_NOT;
 	Ent (g_).set (&qfields::solid, 0.0f);
 	// g.avelocity_x = random() * 600;
-	t0 = QI(qbi::random() * 600.0f);
-	QSETF(g_, fld::avelocity_x, 409564, QF(t0));
+	t0 = QI (qbi::random () * 600.0f);
+	QSETF (g_, fld::avelocity_x, 409564, QF (t0));
 	// g.avelocity_y = random() * 600;
-	t0 = QI(qbi::random() * 600.0f);
-	QSETF(g_, fld::avelocity_y, 409568, QF(t0));
+	t0 = QI (qbi::random () * 600.0f);
+	QSETF (g_, fld::avelocity_y, 409568, QF (t0));
 	// g.avelocity_z = random() * 600;
-	t0 = QI(qbi::random() * 600.0f);
-	QSETF(g_, fld::avelocity_z, 409572, QF(t0));
+	t0 = QI (qbi::random () * 600.0f);
+	QSETF (g_, fld::avelocity_z, 409572, QF (t0));
 	// g.think = SUB_Remove;
 	Ent (g_).set (&qfields::think, G->SUB_Remove);
 	// g.ltime = time;
 	Ent (g_).set (&qfields::ltime, G->time);
 	// g.nextthink = time + 10 + random() * 10;
-	t0 = QI(G->time + 10.0f);
-	t1 = QI(qbi::random() * 10.0f);
-	t0 = QI(QF(t0) + QF(t1));
-	Ent (g_).set (&qfields::nextthink, QF(t0));
+	t0 = QI (G->time + 10.0f);
+	t1 = QI (qbi::random () * 10.0f);
+	t0 = QI (QF (t0) + QF (t1));
+	Ent (g_).set (&qfields::nextthink, QF (t0));
 	// g.frame = 0;
 	Ent (g_).set (&qfields::frame, 0.0f);
 	// g.flags = 0;
@@ -1961,19 +1961,19 @@ void oldnew_finale_4 ()
 	int p;
 	glm::vec3 vec;
 	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::boss2_pop2_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::boss2_pop2_wav, 1.0f, G->TRUE_);
 	// if(!coop)
-	if (!QI(G->coop))
+	if (!QI (G->coop))
 	{
 		// entity p = VR_Player();
 		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// if(p.health <= 0)
-		if (E(p)->health <= 0.0f)
+		if (E (p)->health <= 0.0f)
 		{
 			// dprint("MG3 Shub: the player is dead, no completion\n");
 			bi::dprint (qstr::mg3_shub_the_player_is_dead);
 			// oldnew_idle1();
-			qc::oldnew_idle1();
+			qc::oldnew_idle1 ();
 			// return;
 			return;
 		}
@@ -1984,21 +1984,22 @@ void oldnew_finale_4 ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < 100.0f)) break;
+		if (!(i < 100.0f))
+			break;
 		// vector vec = MG3_Shub_SphereDir(i);
-		vec = qc::MG3_Shub_SphereDir(i);
+		vec = qc::MG3_Shub_SphereDir (i);
 		// if(vec_z > 0)
 		if (vec.z > 0.0f)
 		{
 			// MG3_Shub_ThrowGibVec(self.origin + vec * 64 + '0 0 48', vec);
-			qc::MG3_Shub_ThrowGibVec((E(G->self)->origin + (vec * 64.0f)) + glm::vec3(0.0f, 0.0f, 48.0f), vec);
+			qc::MG3_Shub_ThrowGibVec ((E (G->self)->origin + (vec * 64.0f)) + glm::vec3 (0.0f, 0.0f, 48.0f), vec);
 		}
 		// i++;
 		i = i + 1.0f;
 	}
 	// }
 	// float free = self.mg3_shub_free;
-	free = E(G->self)->mg3_shub_free;
+	free = E (G->self)->mg3_shub_free;
 	// remove(self);
 	bi::remove (G->self);
 	// lightstyle(0, "m");
@@ -2010,13 +2011,13 @@ void oldnew_finale_4 ()
 		return;
 	}
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
-	qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
 	// WriteByte(MSG_ALL, 3);
-	qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
+	qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
 	// WriteByte(MSG_ALL, 3);
-	qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
+	qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
 	// MG3_ShubEnding();
-	qc::MG3_ShubEnding();
+	qc::MG3_ShubEnding ();
 	// };
 }
 
@@ -2026,10 +2027,10 @@ void oldnew_cleanup_think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_cleanup_think);
 	// if(self.takedamage)
-	if (E(G->self)->takedamage != 0.0f)
+	if (E (G->self)->takedamage != 0.0f)
 	{
 		// T_Damage(self, self, self, 5000);
-		qc::T_Damage(G->self, G->self, G->self, 5000.0f);
+		qc::T_Damage (G->self, G->self, G->self, 5000.0f);
 		// };
 		return;
 	}
@@ -2043,7 +2044,7 @@ void oldnew_cleanup_zombies ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_cleanup_zombies);
-	float t0 = F(86366); // (read before written on a path: the VM's slot)
+	float t0 = F (86366); // (read before written on a path: the VM's slot)
 	float t1;
 	int f;
 	// entity f = find(world, classname, "monster_zombie");
@@ -2054,10 +2055,11 @@ void oldnew_cleanup_zombies ()
 		frame.loop ();
 		if (f)
 		{
-			t0 = !qc::MG3_SZombie_Is(Ent (f));
+			t0 = !qc::MG3_SZombie_Is (Ent (f));
 		}
-		t0 = QF(f) && t0;
-		if (!QI(t0)) break;
+		t0 = QF (f) && t0;
+		if (!QI (t0))
+			break;
 		// f = find(f, classname, "monster_zombie");
 		f = bi::find (Ent (f), fld::classname, qstr::monster_zombie).ofs ();
 	}
@@ -2065,10 +2067,10 @@ void oldnew_cleanup_zombies ()
 	if (f)
 	{
 		// T_Damage(f, world, world, 500);
-		qc::T_Damage(Ent (f), G->world, G->world, 500.0f);
+		qc::T_Damage (Ent (f), G->world, G->world, 500.0f);
 		// self.nextthink = time + 0.2 + random() * 0.5;
 		t0 = G->time + 0.200000003f;
-		t1 = qbi::random() * 0.5f;
+		t1 = qbi::random () * 0.5f;
 		t0 = t0 + t1;
 		game::self ().set (&qfields::nextthink, t0);
 		// };
@@ -2091,7 +2093,8 @@ void oldnew_cleanup ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!f) break;
+		if (!f)
+			break;
 		// f.nextthink = time + 0.1;
 		Ent (f).set (&qfields::nextthink, G->time + 0.100000001f);
 		// f.think = oldnew_cleanup_think;
@@ -2106,7 +2109,8 @@ void oldnew_cleanup ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!f) break;
+		if (!f)
+			break;
 		// f.think = oldnew_cleanup_think;
 		Ent (f).set (&qfields::think, G->oldnew_cleanup_think);
 		// f.nextthink = time + 0.1;
@@ -2134,7 +2138,7 @@ void MG3_Shub_Wave (game::Str wave)
 	const Ent self = game::self ();
 	int otarget;
 	// if(wave == "")
-	if (QCPP_SEQ(wave, qstr::empty))
+	if (QCPP_SEQ (wave, qstr::empty))
 	{
 		// return;
 		return;
@@ -2144,7 +2148,7 @@ void MG3_Shub_Wave (game::Str wave)
 	// self.target = wave;
 	self.set (&qfields::target, wave);
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// self.target = otarget;
 	self.set (&qfields::target, game::Str (otarget));
 	// mg3_shub_waves = mg3_shub_waves + 1;
@@ -2183,9 +2187,9 @@ void oldnew_pain (Ent, float)
 		// self.mg3_shub_phase = 2;
 		self.set (&qfields::mg3_shub_phase, 2.0f);
 		// spawn_eye();
-		qc::spawn_eye(self);
+		qc::spawn_eye (self);
 		// MG3_Shub_Wave(self.wave1);
-		qc::MG3_Shub_Wave(self->wave1);
+		qc::MG3_Shub_Wave (self->wave1);
 	}
 	// if(self.mg3_shub_phase == 2 && self.health < self.max_health * 0.5)
 	if (self->mg3_shub_phase == 2.0f && self->health < (self->max_health * 0.5f))
@@ -2195,7 +2199,7 @@ void oldnew_pain (Ent, float)
 		// self.mg3_shub_phase = 3;
 		self.set (&qfields::mg3_shub_phase, 3.0f);
 		// MG3_Shub_Wave(self.wave2);
-		qc::MG3_Shub_Wave(self->wave2);
+		qc::MG3_Shub_Wave (self->wave2);
 	}
 	// if(self.mg3_shub_phase == 3 && self.health < self.max_health * 0.25)
 	if (self->mg3_shub_phase == 3.0f && self->health < (self->max_health * 0.25f))
@@ -2205,7 +2209,7 @@ void oldnew_pain (Ent, float)
 		// self.mg3_shub_phase = 4;
 		self.set (&qfields::mg3_shub_phase, 4.0f);
 		// MG3_Shub_Wave(self.wave2);
-		qc::MG3_Shub_Wave(self->wave2);
+		qc::MG3_Shub_Wave (self->wave2);
 	}
 	// if(change)
 	if (change != 0.0f)
@@ -2213,11 +2217,11 @@ void oldnew_pain (Ent, float)
 		// self.mg3_shub_immune = 1;
 		self.set (&qfields::mg3_shub_immune, 1.0f);
 		// sound(self, CHAN_VOICE, "owned/mg3/orb/orb_pain.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::owned_mg3_orb_orb_pain_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::owned_mg3_orb_orb_pain_wav, 1.0f, G->TRUE_);
 		// self.pain_finished = time + 2.1;
 		self.set (&qfields::pain_finished, G->time + 2.0999999f);
 		// oldnew_thrash1();
-		qc::oldnew_thrash1();
+		qc::oldnew_thrash1 ();
 	}
 	// };
 }
@@ -2274,8 +2278,8 @@ void monster_oldone_new (Ent self)
 	const FnFrame frame (fnum::monster_oldone_new);
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -2288,13 +2292,13 @@ void monster_oldone_new (Ent self)
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Shub_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_Shub_Available(), qstr::dawn_of_the_machine);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self, qc::MG3_Shub_Available (), qstr::dawn_of_the_machine);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// monster_oldone_new_precache();
-	qc::monster_oldone_new_precache();
+	qc::monster_oldone_new_precache ();
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
@@ -2305,13 +2309,13 @@ void monster_oldone_new (Ent self)
 	if ((float)((int)self->spawnflags & (int)128.0f) != 0.0f)
 	{
 		// setsize(self, '1 1 -24', '1 1 0');
-		bi::setsize (self, glm::vec3(1.0f, 1.0f, -24.0f), glm::vec3(1.0f, 1.0f, 0.0f));
+		bi::setsize (self, glm::vec3 (1.0f, 1.0f, -24.0f), glm::vec3 (1.0f, 1.0f, 0.0f));
 		// else
 		// setsize(self, '-128 -128 -24', '128 128 256');
 	}
 	else
 	{
-		bi::setsize (self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
+		bi::setsize (self, glm::vec3 (-128.0f, -128.0f, -24.0f), glm::vec3 (128.0f, 128.0f, 256.0f));
 		// self.health = 12000;
 	}
 	self.set (&qfields::health, 12000.0f);
@@ -2326,7 +2330,7 @@ void monster_oldone_new (Ent self)
 	// self.flags = FL_MONSTER;
 	self.set (&qfields::flags, G->FL_MONSTER_);
 	// self.view_ofs = '0 0 24';
-	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 24.0f));
+	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 24.0f));
 	// self.th_pain = oldnew_pain;
 	self.set (&qfields::th_pain, G->oldnew_pain);
 	// self.th_die = oldnew_finale_1;
@@ -2340,9 +2344,9 @@ void monster_oldone_new (Ent self)
 	// self.yaw_speed = 10;
 	self.set (&qfields::yaw_speed, 10.0f);
 	// self.ideal_yaw = self.angles * '0 1 0';
-	self.set (&qfields::ideal_yaw, qdot(self->angles, glm::vec3(0.0f, 1.0f, 0.0f)));
+	self.set (&qfields::ideal_yaw, qdot (self->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
 	// monster_add_to_counter();
-	qc::monster_add_to_counter(self);
+	qc::monster_add_to_counter (self);
 	// };
 }
 
@@ -2352,7 +2356,7 @@ void oldnew_spam_think2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_spam_think2);
 	// MG3_Shub_Blast(self.origin);
-	qc::MG3_Shub_Blast (E(G->self)->origin);
+	qc::MG3_Shub_Blast (E (G->self)->origin);
 	// T_RadiusDamage(self, self, 100, world);
 	qc::T_RadiusDamage (G->self, G->self, 100.0f, G->world);
 	// mg3_shub_spamblasts = mg3_shub_spamblasts + 1;
@@ -2368,7 +2372,7 @@ void oldnew_spam_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_spam_think);
 	// MG3_Shub_Beam(TE_LIGHTNING1, 0, self.origin, self.origin + '0 0 500');
-	qc::MG3_Shub_Beam(self, G->AID_LAVA_NAILS_, 0.0f, self->origin, self->origin + glm::vec3(0.0f, 0.0f, 500.0f));
+	qc::MG3_Shub_Beam (self, G->AID_LAVA_NAILS_, 0.0f, self->origin, self->origin + glm::vec3 (0.0f, 0.0f, 500.0f));
 	// self.think = oldnew_spam_think2;
 	self.set (&qfields::think, G->oldnew_spam_think2);
 	// self.nextthink = time + 0.1;
@@ -2383,7 +2387,7 @@ void oldnew_spam_touch ()
 	const FnFrame frame (fnum::oldnew_spam_touch);
 	glm::vec3 v0;
 	// if(other == self.owner)
-	if (G->other == E(G->self)->owner)
+	if (G->other == E (G->self)->owner)
 	{
 		// return;
 		return;
@@ -2392,9 +2396,9 @@ void oldnew_spam_touch ()
 	if (G->other == G->world)
 	{
 		// self.velocity = '0 0 0';
-		game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.angles = '0 1 0' * 360 * random();
-		v0 = glm::vec3(0.0f, 360.0f, 0.0f) * qbi::random();
+		v0 = glm::vec3 (0.0f, 360.0f, 0.0f) * qbi::random ();
 		game::self ().set (&qfields::angles, v0);
 		// self.movetype = MOVETYPE_NONE;
 		game::self ().set (&qfields::movetype, 0.0f);
@@ -2412,12 +2416,12 @@ void oldnew_spam_touch ()
 		return;
 	}
 	// else if(other.health)
-	if (E(G->other)->health != 0.0f)
+	if (E (G->other)->health != 0.0f)
 	{
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+		qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// T_Damage(other, self.owner, self, 10);
-		qc::T_Damage(G->other, Ent (QI(E(G->self)->owner.bits ())), G->self, 10.0f);
+		qc::T_Damage (G->other, Ent (QI (E (G->self)->owner.bits ())), G->self, 10.0f);
 		// mg3_shub_spamhits = mg3_shub_spamhits + 1;
 		G->mg3_shub_spamhits = G->mg3_shub_spamhits + 1.0f;
 		// remove(self);
@@ -2447,23 +2451,23 @@ void oldnew_spam_shot (Ent self, glm::vec3 offset)
 	// m.classname = "spam";
 	Ent (m).set (&qfields::classname, qstr::spam);
 	// VR_AI_Tag(m);
-	qc::VR_AI_Tag(self, Ent (m));
+	qc::VR_AI_Tag (self, Ent (m));
 	// setmodel(m, "owned/mg3/progs/rogue/plasma.mdl");
 	bi::setmodel (Ent (m), qstr::owned_mg3_progs_rogue_plasma_mdl);
 	// setorigin(m, self.origin + '0 0 50' + v_forward * 48);
-	bi::setorigin (Ent (m), (self->origin + glm::vec3(0.0f, 0.0f, 50.0f)) + (G->v_forward * 48.0f));
+	bi::setorigin (Ent (m), (self->origin + glm::vec3 (0.0f, 0.0f, 50.0f)) + (G->v_forward * 48.0f));
 	// setsize(m, '0 0 0', '0 0 0');
-	bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (m), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// m.touch = oldnew_spam_touch;
 	Ent (m).set (&qfields::touch, G->oldnew_spam_touch);
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::weapons_grenade_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::weapons_grenade_wav, 1.0f, G->TRUE_);
 	// m.solid = SOLID_BBOX;
 	Ent (m).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// m.movetype = MOVETYPE_TOSS;
 	Ent (m).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// float oomph = vlen(self.enemy.origin - self.origin) * 0.8;
-	oomph = qbi::vlen(E(self->enemy)->origin - self->origin) * 0.800000012f;
+	oomph = qbi::vlen (E (self->enemy)->origin - self->origin) * 0.800000012f;
 	// if(oomph < 200)
 	if (oomph < 200.0f)
 	{
@@ -2474,7 +2478,7 @@ void oldnew_spam_shot (Ent self, glm::vec3 offset)
 	v0 = G->v_forward * (oomph + (25.0f * self->count));
 	Ent (m).set (&qfields::velocity, v0);
 	// m.velocity_z = 200;
-	QSETF(m, fld::velocity_z, 410041, 200.0f);
+	QSETF (m, fld::velocity_z, 410041, 200.0f);
 	// self.count = self.count + 1;
 	self.set (&qfields::count, self->count + 1.0f);
 	// mg3_shub_spam = mg3_shub_spam + 1;
@@ -2560,7 +2564,7 @@ void spammer_think (Ent self)
 	if (self->owner)
 	{
 		// self.angles = self.owner.angles;
-		v0 = E(self->owner)->angles;
+		v0 = E (self->owner)->angles;
 		self.set (&qfields::angles, v0);
 	}
 	// if(self.count > 12)
@@ -2572,7 +2576,7 @@ void spammer_think (Ent self)
 		return;
 	}
 	// oldnew_spam_shot('0 1 0' * MG3_Shub_SpamStep(self.count));
-	qc::oldnew_spam_shot(self, glm::vec3(0.0f, 1.0f, 0.0f) * qc::MG3_Shub_SpamStep(self->count));
+	qc::oldnew_spam_shot (self, glm::vec3 (0.0f, 1.0f, 0.0f) * qc::MG3_Shub_SpamStep (self->count));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -2621,11 +2625,11 @@ void oldnew_swipe ()
 	float a, t1;
 	glm::vec3 ang, org;
 	// float a = self.count / 50;
-	a = E(G->self)->count / 50.0f;
+	a = E (G->self)->count / 50.0f;
 	// a = a * a;
 	a = a * a;
 	// if(!self.aflag)
-	if (!QI(E(G->self)->aflag))
+	if (!QI (E (G->self)->aflag))
 	{
 		// a = -60 + a * 180;
 		t1 = a * 180.0f;
@@ -2639,55 +2643,55 @@ void oldnew_swipe ()
 		a = 60.0f - t1;
 		// vector ang = self.angles;
 	}
-	ang = E(G->self)->angles;
+	ang = E (G->self)->angles;
 	// ang_y = ang_y + a;
 	ang.y = ang.y + a;
 	// makevectors(ang);
 	bi::makevectors (ang);
 	// vector org = self.origin + v_forward * 130;
-	org = E(G->self)->origin + (G->v_forward * 130.0f);
+	org = E (G->self)->origin + (G->v_forward * 130.0f);
 	// traceline(org, self.origin + v_forward * 1000, FALSE, self);
-	bi::traceline (org, E(G->self)->origin + (G->v_forward * 1000.0f), G->cVR_OffHand, G->self);
+	bi::traceline (org, E (G->self)->origin + (G->v_forward * 1000.0f), G->cVR_OffHand, G->self);
 	// if(trace_ent && (trace_ent.health != 0))
 	if (G->trace_ent)
 	{
-		t1 = E(G->trace_ent)->health != 0.0f;
+		t1 = E (G->trace_ent)->health != 0.0f;
 	}
 	if (G->trace_ent.bits () && t1)
 	{
 		// if(MG3_SZombie_Is(trace_ent))
-		t1 = qc::MG3_SZombie_Is(G->trace_ent) != 0.0f;
-		if (QI(t1))
+		t1 = qc::MG3_SZombie_Is (G->trace_ent) != 0.0f;
+		if (QI (t1))
 		{
 			// T_Damage(trace_ent, self.owner, self.owner, 100);
-			qc::T_Damage(G->trace_ent, Ent (QI(E(G->self)->owner.bits ())), Ent (QI(E(G->self)->owner.bits ())), 100.0f);
+			qc::T_Damage (G->trace_ent, Ent (QI (E (G->self)->owner.bits ())), Ent (QI (E (G->self)->owner.bits ())), 100.0f);
 			// else
 			// T_Damage(trace_ent, self.owner, self.owner, 25);
 		}
 		else
 		{
-			qc::T_Damage(G->trace_ent, Ent (QI(E(G->self)->owner.bits ())), Ent (QI(E(G->self)->owner.bits ())), 25.0f);
+			qc::T_Damage (G->trace_ent, Ent (QI (E (G->self)->owner.bits ())), Ent (QI (E (G->self)->owner.bits ())), 25.0f);
 			// if(self.count % 2 == 0)
 		}
 	}
-	t1 = qc::mod(E(G->self)->count, 2.0f) == 0.0f;
-	if (QI(t1))
+	t1 = qc::mod (E (G->self)->count, 2.0f) == 0.0f;
+	if (QI (t1))
 	{
 		// MG3_Shub_Beam(TE_LIGHTNING3, 0, org, trace_endpos);
-		qc::MG3_Shub_Beam(game::self (), G->QVR_HS_RIGHT_UPPER_HOLSTER_, 0.0f, org, G->trace_endpos);
+		qc::MG3_Shub_Beam (game::self (), G->QVR_HS_RIGHT_UPPER_HOLSTER_, 0.0f, org, G->trace_endpos);
 	}
 	// if(self.t_width < time)
-	if (E(G->self)->t_width < G->time)
+	if (E (G->self)->t_width < G->time)
 	{
 		// sound(self, CHAN_WEAPON, "weapons/lhit.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, qstr::weapons_lhit_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->TRUE_, qstr::weapons_lhit_wav, 1.0f, G->TRUE_);
 		// self.t_width = time + 0.6;
 		game::self ().set (&qfields::t_width, G->time + 0.600000024f);
 	}
 	// self.count = self.count + 1;
-	game::self ().set (&qfields::count, E(G->self)->count + 1.0f);
+	game::self ().set (&qfields::count, E (G->self)->count + 1.0f);
 	// if(self.count > 50)
-	if (E(G->self)->count > 50.0f)
+	if (E (G->self)->count > 50.0f)
 	{
 		// self.think = SUB_Remove;
 		game::self ().set (&qfields::think, G->SUB_Remove);
@@ -2720,7 +2724,7 @@ void spawn_swiper (Ent self)
 	// s.owner = self;
 	Ent (s).set (&qfields::owner, self);
 	// sound(self, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NORM);
-	qc::sound(self, G->cVR_OffHand, qstr::weapons_lstart_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->cVR_OffHand, qstr::weapons_lstart_wav, 1.0f, G->TRUE_);
 	// s.aflag = self.aflag;
 	Ent (s).set (&qfields::aflag, self->aflag);
 	// self.aflag = !self.aflag;
@@ -2745,20 +2749,20 @@ void blast_touch ()
 		return;
 	}
 	// if(other.classname == "sphere")
-	if (QCPP_SEQ(E(G->other)->classname, qstr::sphere))
+	if (QCPP_SEQ (E (G->other)->classname, qstr::sphere))
 	{
 		// return;
 		return;
 	}
 	// if(other == self.owner)
-	if (G->other == E(G->self)->owner)
+	if (G->other == E (G->self)->owner)
 	{
 		// return;
 		return;
 	}
 	// if(MG3_Shub_Is(other))
-	t0 = qc::MG3_Shub_Is(G->other) != 0.0f;
-	if (QI(t0))
+	t0 = qc::MG3_Shub_Is (G->other) != 0.0f;
+	if (QI (t0))
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -2766,18 +2770,18 @@ void blast_touch ()
 		return;
 	}
 	// if(other.solid == SOLID_TRIGGER)
-	if (E(G->other)->solid == G->TRUE_)
+	if (E (G->other)->solid == G->TRUE_)
 	{
 		// return; // trigger field, do nothing
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// if(other.health)
-	if (E(G->other)->health != 0.0f)
+	if (E (G->other)->health != 0.0f)
 	{
 		// T_Damage(other, self, self.owner, 15);
-		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), 15.0f);
+		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), 15.0f);
 	}
 	// remove(self);
 	bi::remove (G->self);
@@ -2790,39 +2794,39 @@ void blast ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::blast);
 	float t0;
-	int t1 = I(86387); // (read before written on a path: the VM's slot)
+	int t1 = I (86387); // (read before written on a path: the VM's slot)
 	int m;
 	glm::vec3 vec, cross, v0;
 	// if(MG3_Shub_Is(self.enemy))
-	t0 = qc::MG3_Shub_Is(Ent (QI(E(G->self)->enemy.bits ()))) != 0.0f;
-	if (QI(t0))
+	t0 = qc::MG3_Shub_Is (Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f;
+	if (QI (t0))
 	{
 		// self.enemy = world; // (upstream: "accidentally set itself as its enemy")
 		game::self ().set (&qfields::enemy, G->world);
 	}
 	// if((!self.enemy) || (self.enemy.classname != "player"))
-	t0 = QCPP_ENOT(E(G->self)->enemy);
-	if (!QI(t0))
+	t0 = QCPP_ENOT (E (G->self)->enemy);
+	if (!QI (t0))
 	{
-		t1 = QI(QCPP_SNE(E(E(G->self)->enemy)->classname, qstr::player));
+		t1 = QI (QCPP_SNE (E (E (G->self)->enemy)->classname, qstr::player));
 	}
-	if (t0 || QF(t1))
+	if (t0 || QF (t1))
 	{
 		// self.enemy = VR_Player();
 		game::self ().set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 	}
 	// vector vec = normalize(self.enemy.origin - self.origin);
-	vec = qbi::normalize(E(E(G->self)->enemy)->origin - E(G->self)->origin);
+	vec = qbi::normalize (E (E (G->self)->enemy)->origin - E (G->self)->origin);
 	// vector cross = VR_Cross(vec, '0 0 1');
-	cross = qc::VR_Cross(vec, glm::vec3(0.0f, 0.0f, 1.0f));
+	cross = qc::VR_Cross (vec, glm::vec3 (0.0f, 0.0f, 1.0f));
 	// vec = normalize(vec + cos(self.count * 15) * 0.5 * self.aflag * cross);
-	t0 = qbi::cos(E(G->self)->count * 15.0f) * 0.5f;
-	vec = qbi::normalize(vec + ((t0 * E(G->self)->aflag) * cross));
+	t0 = qbi::cos (E (G->self)->count * 15.0f) * 0.5f;
+	vec = qbi::normalize (vec + ((t0 * E (G->self)->aflag) * cross));
 	// self.angles = vectoangles(vec);
 	bi::vectoangles (vec);
-	QSETV3(G->self, fld::angles, 410328, QV(OFS_RETURN));
+	QSETV3 (G->self, fld::angles, 410328, QV (OFS_RETURN));
 	// entity m = launch_spike(self.origin + vec * 8, vec);
-	m = qc::launch_spike(E(G->self)->origin + (vec * 8.0f), vec).ofs ();
+	m = qc::launch_spike (E (G->self)->origin + (vec * 8.0f), vec).ofs ();
 	// m.touch = blast_touch;
 	Ent (m).set (&qfields::touch, G->blast_touch);
 	// m.owner = self;
@@ -2830,25 +2834,25 @@ void blast ()
 	// setmodel(m, "owned/mg3/progs/rogue/sphere.mdl");
 	bi::setmodel (Ent (m), qstr::owned_mg3_progs_rogue_sphere_mdl);
 	// sound(self, CHAN_WEAPON, "weapons/spike2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, qstr::weapons_spike2_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, qstr::weapons_spike2_wav, 1.0f, G->TRUE_);
 	// setsize(m, '0 0 0', '0 0 0');
-	bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (m), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// m.velocity = vec * 500;
 	Ent (m).set (&qfields::velocity, vec * 500.0f);
 	// m.avelocity = '300 300 300' * crandom();
-	v0 = glm::vec3(300.0f, 300.0f, 300.0f) * qc::crandom();
-	QSETV3(m, fld::avelocity_x, 410358, v0);
+	v0 = glm::vec3 (300.0f, 300.0f, 300.0f) * qc::crandom ();
+	QSETV3 (m, fld::avelocity_x, 410358, v0);
 	// mg3_shub_blasts = mg3_shub_blasts + 1;
 	G->mg3_shub_blasts = G->mg3_shub_blasts + 1.0f;
 	// self.nextthink = time + 0.2;
 	game::self ().set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.count = self.count + 1;
-	game::self ().set (&qfields::count, E(G->self)->count + 1.0f);
+	game::self ().set (&qfields::count, E (G->self)->count + 1.0f);
 	// if(self.count > 72)
-	if (E(G->self)->count > 72.0f)
+	if (E (G->self)->count > 72.0f)
 	{
 		// T_Damage(self, world, world, 500);
-		qc::T_Damage(G->self, G->world, G->world, 500.0f);
+		qc::T_Damage (G->self, G->world, G->world, 500.0f);
 	}
 	// };
 }
@@ -2872,39 +2876,39 @@ void tdeath_boss_touch ()
 	const FnFrame frame (fnum::tdeath_boss_touch);
 	int t0;
 	// if(other == self.owner)
-	if (G->other == E(G->self)->owner)
+	if (G->other == E (G->self)->owner)
 	{
 		// return;
 		return;
 	}
 	// if((other.classname == "player") || MG3_Shub_Is(other))
-	t0 = QI(QCPP_SEQ(E(G->other)->classname, qstr::player));
+	t0 = QI (QCPP_SEQ (E (G->other)->classname, qstr::player));
 	if (!t0)
 	{
-		F(OFS_RETURN) = qc::MG3_Shub_Is(G->other);
+		F (OFS_RETURN) = qc::MG3_Shub_Is (G->other);
 	}
-	if (QF(t0) || F(OFS_RETURN))
+	if (QF (t0) || F (OFS_RETURN))
 	{
 		// if(other.invincible_finished > time)
-		if (E(G->other)->invincible_finished > G->time)
+		if (E (G->other)->invincible_finished > G->time)
 		{
 			// self.classname = "teledeath2";
 			game::self ().set (&qfields::classname, qstr::teledeath2);
 		}
 		// if(self.owner.classname != "player")
-		if (QI(QCPP_SNE(E(E(G->self)->owner)->classname, qstr::player)))
+		if (QI (QCPP_SNE (E (E (G->self)->owner)->classname, qstr::player)))
 		{
 			// T_Damage(self.owner, self, self, 50000);
-			qc::T_Damage(Ent (QI(E(G->self)->owner.bits ())), G->self, G->self, 50000.0f);
+			qc::T_Damage (Ent (QI (E (G->self)->owner.bits ())), G->self, G->self, 50000.0f);
 			// return;
 			return;
 		}
 		// if(other.health)
 	}
-	if (E(G->other)->health != 0.0f)
+	if (E (G->other)->health != 0.0f)
 	{
 		// T_Damage(other, self, self, 50000);
-		qc::T_Damage(G->other, G->self, G->self, 50000.0f);
+		qc::T_Damage (G->other, G->self, G->self, 50000.0f);
 	}
 	// };
 }
@@ -2924,9 +2928,11 @@ void spawn_boss_tdeath (glm::vec3 org, Ent death_owner)
 	// death.solid = SOLID_TRIGGER;
 	Ent (death).set (&qfields::solid, G->TRUE_);
 	// death.angles = '0 0 0';
-	Ent (death).set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
+	Ent (death).set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setsize(death, death_owner.mins - '1 1 1', death_owner.maxs + '1 1 1');
-	bi::setsize (Ent (death), E(death_owner)->mins - glm::vec3(1.0f, 1.0f, 1.0f), E(death_owner)->maxs + glm::vec3(1.0f, 1.0f, 1.0f));
+	bi::setsize (Ent (death),
+	             E (death_owner)->mins - glm::vec3 (1.0f, 1.0f, 1.0f),
+	             E (death_owner)->maxs + glm::vec3 (1.0f, 1.0f, 1.0f));
 	// setorigin(death, org);
 	bi::setorigin (Ent (death), org);
 	// death.touch = tdeath_boss_touch;
@@ -2969,7 +2975,7 @@ Ent MG3_Shub_TurretEye (Ent self, glm::vec3 org, float side)
 	// setsize(e, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	bi::setsize (Ent (e), G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// spawn_boss_tdeath(org, e);
-	qc::spawn_boss_tdeath(org, Ent (e));
+	qc::spawn_boss_tdeath (org, Ent (e));
 	// e.health = 120;
 	Ent (e).set (&qfields::health, 120.0f);
 	// e.max_health = 120;
@@ -2977,13 +2983,13 @@ Ent MG3_Shub_TurretEye (Ent self, glm::vec3 org, float side)
 	// e.takedamage = DAMAGE_AIM;
 	Ent (e).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// MG3_Shub_CountMonster();
-	qc::MG3_Shub_CountMonster();
+	qc::MG3_Shub_CountMonster ();
 	// e.owner = self;
 	Ent (e).set (&qfields::owner, self);
 	// e.angles = self.angles;
 	Ent (e).set (&qfields::angles, self->angles);
 	// spawn_tfog(org);
-	qc::spawn_tfog(org);
+	qc::spawn_tfog (org);
 	// e.aflag = side;
 	Ent (e).set (&qfields::aflag, side);
 	// e.count = 0;
@@ -3007,11 +3013,11 @@ void spawn_blaster (Ent self)
 	// MG3_Shub_TurretEye(self.origin + v_right * 300 + v_up * 80 + v_forward * 200, 1);
 	v0 = self->origin + (G->v_right * 300.0f);
 	v0 = v0 + (G->v_up * 80.0f);
-	qc::MG3_Shub_TurretEye(self, v0 + (G->v_forward * 200.0f), 1.0f);
+	qc::MG3_Shub_TurretEye (self, v0 + (G->v_forward * 200.0f), 1.0f);
 	// MG3_Shub_TurretEye(self.origin - v_right * 300 + v_up * 80 + v_forward * 200, -1);
 	v0 = self->origin - (G->v_right * 300.0f);
 	v0 = v0 + (G->v_up * 80.0f);
-	qc::MG3_Shub_TurretEye(self, v0 + (G->v_forward * 200.0f), -1.0f);
+	qc::MG3_Shub_TurretEye (self, v0 + (G->v_forward * 200.0f), -1.0f);
 	// mg3_shub_blasters = mg3_shub_blasters + 1;
 	G->mg3_shub_blasters = G->mg3_shub_blasters + 1.0f;
 	// };
@@ -3040,7 +3046,7 @@ void spawn_vortex (Ent self)
 	// entity v = MG3_Shub_TurretEye(self.origin + v_right * side * 300 + v_up * 80 + v_forward * 200, side);
 	v0 = self->origin + ((G->v_right * side) * 300.0f);
 	v0 = v0 + (G->v_up * 80.0f);
-	v = qc::MG3_Shub_TurretEye(self, v0 + (G->v_forward * 200.0f), side).ofs ();
+	v = qc::MG3_Shub_TurretEye (self, v0 + (G->v_forward * 200.0f), side).ofs ();
 	// v.enemy = self.enemy;
 	Ent (v).set (&qfields::enemy, self->enemy);
 	// self.ammo_cells = 1 - self.ammo_cells;
@@ -3058,7 +3064,7 @@ void eye_chase (Ent self)
 	int t0;
 	glm::vec3 v, v0, v1;
 	// self.speed = vlen(self.velocity);
-	self.set (&qfields::speed, qbi::vlen(self->velocity));
+	self.set (&qfields::speed, qbi::vlen (self->velocity));
 	// if(self.speed < 300)
 	if (self->speed < 300.0f)
 	{
@@ -3066,18 +3072,18 @@ void eye_chase (Ent self)
 		self.set (&qfields::speed, self->speed + 10.0f);
 	}
 	// vector v = normalize(self.enemy.origin - self.origin);
-	v = qbi::normalize(E(self->enemy)->origin - self->origin);
+	v = qbi::normalize (E (self->enemy)->origin - self->origin);
 	// self.velocity = v * 0.3 + normalize(self.velocity) * 0.7;
 	v0 = v * 0.300000012f;
-	v1 = qbi::normalize(self->velocity) * 0.699999988f;
+	v1 = qbi::normalize (self->velocity) * 0.699999988f;
 	self.set (&qfields::velocity, v0 + v1);
 	// if(self.origin_z < self.enemy.origin_z + 32)
-	if (self->origin.z < (E(self->enemy)->origin.z + 32.0f))
+	if (self->origin.z < (E (self->enemy)->origin.z + 32.0f))
 	{
 		// self.velocity_z = 0;
-		QSETF(self, fld::velocity_z, 410581, 0.0f);
+		QSETF (self, fld::velocity_z, 410581, 0.0f);
 		// self.velocity = normalize(self.velocity);
-		self.set (&qfields::velocity, qbi::normalize(self->velocity));
+		self.set (&qfields::velocity, qbi::normalize (self->velocity));
 	}
 	// self.angles = vectoangles(self.velocity);
 	self.set (&qfields::angles, bi::vectoangles (self->velocity));
@@ -3087,13 +3093,13 @@ void eye_chase (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if(self.count % 2 == 0)
-	t0 = QI(qc::mod(self->count, 2.0f) == 0.0f);
+	t0 = QI (qc::mod (self->count, 2.0f) == 0.0f);
 	if (t0)
 	{
 		// self.effects = self.effects | EF_MUZZLEFLASH;
 		self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 		// sound(self, CHAN_VOICE, "misc/power.wav", 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, qstr::misc_power_wav, 1.0f, G->TRUE_);
+		qc::sound (self, G->VR_ATT_DAGGER_, qstr::misc_power_wav, 1.0f, G->TRUE_);
 	}
 	// self.count = self.count + 1;
 	self.set (&qfields::count, self->count + 1.0f);
@@ -3106,12 +3112,12 @@ void eye_pain (Ent self, Ent attacker, float take)
 	const FnFrame frame (fnum::eye_pain);
 	glm::vec3 v, v0;
 	// vector v = self.origin - attacker.origin;
-	v = self->origin - E(attacker)->origin;
+	v = self->origin - E (attacker)->origin;
 	// v_z = 0;
 	v.z = 0.0f;
 	// v = normalize(v) * 0.8 + '0 0 0.2';
-	v0 = qbi::normalize(v) * 0.800000012f;
-	v = v0 + glm::vec3(0.0f, 0.0f, 0.200000003f);
+	v0 = qbi::normalize (v) * 0.800000012f;
+	v = v0 + glm::vec3 (0.0f, 0.0f, 0.200000003f);
 	// self.velocity = self.velocity + v * take * 10;
 	self.set (&qfields::velocity, self->velocity + ((v * take) * 10.0f));
 	// };
@@ -3129,21 +3135,21 @@ void eye_touch ()
 		return;
 	}
 	// if(other == self.owner)
-	if (G->other == E(G->self)->owner)
+	if (G->other == E (G->self)->owner)
 	{
 		// return;
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BOLT, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin(game::self (), G->TRUE_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), G->TRUE_, 0.0f);
 	// if(other.health)
-	if (E(G->other)->health != 0.0f)
+	if (E (G->other)->health != 0.0f)
 	{
 		// T_Damage(other, self, self.owner, 500);
-		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), 500.0f);
+		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), 500.0f);
 	}
 	// VR_Proj_End();
-	qc::VR_Proj_End();
+	qc::VR_Proj_End ();
 	// };
 }
 
@@ -3158,7 +3164,7 @@ Ent MG3_Shub_SeekerEye (Ent self, glm::vec3 org)
 	// e.classname = "oldnew_eye";
 	Ent (e).set (&qfields::classname, qstr::oldnew_eye);
 	// spawn_tfog(org);
-	qc::spawn_tfog(org);
+	qc::spawn_tfog (org);
 	// setorigin(e, org);
 	bi::setorigin (Ent (e), org);
 	// setmodel(e, "owned/mg3/progs/teleporter_eye.mdl");
@@ -3170,7 +3176,7 @@ Ent MG3_Shub_SeekerEye (Ent self, glm::vec3 org)
 	// e.movetype = MOVETYPE_FLY;
 	Ent (e).set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// VR_Proj_Mark(e); // (a projectile: it meets corpses, gibs, knocked-down bodies: weapons.qc)
-	qc::VR_Proj_Mark(Ent (e));
+	qc::VR_Proj_Mark (Ent (e));
 	// e.takedamage = DAMAGE_AIM;
 	Ent (e).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// e.think = eye_chase;
@@ -3205,7 +3211,7 @@ void spawn_eye (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_eye);
 	// MG3_Shub_SeekerEye(self.origin + '0 0 300');
-	qc::MG3_Shub_SeekerEye(self, self->origin + glm::vec3(0.0f, 0.0f, 300.0f));
+	qc::MG3_Shub_SeekerEye (self, self->origin + glm::vec3 (0.0f, 0.0f, 300.0f));
 	// mg3_shub_eyes = mg3_shub_eyes + 1;
 	G->mg3_shub_eyes = G->mg3_shub_eyes + 1.0f;
 	// };
@@ -3218,18 +3224,18 @@ void sphere_mis_touch ()
 	const FnFrame frame (fnum::sphere_mis_touch);
 	int t0;
 	// if(other == self.owner)
-	if (G->other == E(G->self)->owner)
+	if (G->other == E (G->self)->owner)
 	{
 		// return;
 		return;
 	}
 	// if(MG3_Shub_IsChild(other) || MG3_SZombie_Is(other))
-	t0 = QI(qc::MG3_Shub_IsChild(G->other));
-	if (!(QF(t0) != 0.0f))
+	t0 = QI (qc::MG3_Shub_IsChild (G->other));
+	if (!(QF (t0) != 0.0f))
 	{
-		F(OFS_RETURN) = qc::MG3_SZombie_Is(G->other);
+		F (OFS_RETURN) = qc::MG3_SZombie_Is (G->other);
 	}
-	if (QF(t0) || F(OFS_RETURN))
+	if (QF (t0) || F (OFS_RETURN))
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -3237,13 +3243,13 @@ void sphere_mis_touch ()
 		return;
 	}
 	// if(other.solid == SOLID_TRIGGER)
-	if (E(G->other)->solid == G->TRUE_)
+	if (E (G->other)->solid == G->TRUE_)
 	{
 		// return; // trigger field, do nothing
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E (G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -3251,12 +3257,12 @@ void sphere_mis_touch ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// if(other.takedamage)
-	if (E(G->other)->takedamage != 0.0f)
+	if (E (G->other)->takedamage != 0.0f)
 	{
 		// T_Damage(other, self, self.owner, 18);
-		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), 18.0f);
+		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), 18.0f);
 	}
 	// remove(self);
 	bi::remove (G->self);
@@ -3288,15 +3294,16 @@ void actual_sphere ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < 100.0f)) break;
+		if (!(i < 100.0f))
+			break;
 		// vector org = MG3_Shub_SphereDir(i);
-		org = qc::MG3_Shub_SphereDir(i);
+		org = qc::MG3_Shub_SphereDir (i);
 		// vector vec2 = vec * 0.65 + normalize(org) * 0.35;
 		v0 = vec * 0.649999976f;
-		v1 = qbi::normalize(org) * 0.349999994f;
+		v1 = qbi::normalize (org) * 0.349999994f;
 		vec2 = v0 + v1;
 		// entity m = launch_spike(self.origin + '0 0 32' + org * 32, vec2);
-		m = qc::launch_spike((self->origin + glm::vec3(0.0f, 0.0f, 32.0f)) + (org * 32.0f), vec2).ofs ();
+		m = qc::launch_spike ((self->origin + glm::vec3 (0.0f, 0.0f, 32.0f)) + (org * 32.0f), vec2).ofs ();
 		// m.owner = self.owner;
 		Ent (m).set (&qfields::owner, self->owner);
 		// m.touch = sphere_mis_touch;
@@ -3308,7 +3315,7 @@ void actual_sphere ()
 		// setmodel(m, "owned/mg3/progs/rogue/sphere.mdl");
 		bi::setmodel (Ent (m), qstr::owned_mg3_progs_rogue_sphere_mdl);
 		// setsize(m, '0 0 0', '0 0 0');
-		bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+		bi::setsize (Ent (m), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 		// i++;
 		i = i + 1.0f;
 	}
@@ -3326,12 +3333,12 @@ void actual_sphere ()
 		if (self->aflag != 0.0f)
 		{
 			// self.angles = self.angles + '0 20 0';
-			self.set (&qfields::angles, self->angles + glm::vec3(0.0f, 20.0f, 0.0f));
+			self.set (&qfields::angles, self->angles + glm::vec3 (0.0f, 20.0f, 0.0f));
 			// else
 			return;
 		}
 		// self.angles = self.angles - '0 20 0';
-		self.set (&qfields::angles, self->angles - glm::vec3(0.0f, 20.0f, 0.0f));
+		self.set (&qfields::angles, self->angles - glm::vec3 (0.0f, 20.0f, 0.0f));
 		// };
 		return;
 	}
@@ -3362,17 +3369,17 @@ void spawn_sphere_manager (Ent self, float max_)
 		self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 	}
 	// vector vec = self.enemy.origin - self.origin;
-	vec = E(self->enemy)->origin - self->origin;
+	vec = E (self->enemy)->origin - self->origin;
 	// vec_z = 0;
 	vec.z = 0.0f;
 	// vec = normalize(vec);
-	vec = qbi::normalize(vec);
+	vec = qbi::normalize (vec);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// m.aflag = (MG3_FlatDot(v_right, VR_Cross(vec, '0 0 1')) > 1);
-	QSETV(OFS_RETURN, qc::VR_Cross(vec, glm::vec3(0.0f, 0.0f, 1.0f)));
-	t1 = QI(qc::MG3_FlatDot(G->v_right, QV(OFS_RETURN)) > 1.0f);
-	Ent (m).set (&qfields::aflag, QF(t1));
+	QSETV (OFS_RETURN, qc::VR_Cross (vec, glm::vec3 (0.0f, 0.0f, 1.0f)));
+	t1 = QI (qc::MG3_FlatDot (G->v_right, QV (OFS_RETURN)) > 1.0f);
+	Ent (m).set (&qfields::aflag, QF (t1));
 	// m.angles = vectoangles(vec);
 	Ent (m).set (&qfields::angles, bi::vectoangles (vec));
 	// m.count = max;
@@ -3390,85 +3397,87 @@ void sphere_chunk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_chunk);
 	const Ent self = game::self ();
-	float t1 = F(77512); // (read before written on a path: the VM's slot)
-	float t3 = F(86388); // (read before written on a path: the VM's slot)
+	float t1 = F (77512); // (read before written on a path: the VM's slot)
+	float t3 = F (86388); // (read before written on a path: the VM's slot)
 	float y, x;
 	int m, t0;
 	glm::vec3 attack, exclude1, exclude2, v0;
 	// vector attack = self.enemy.origin - self.origin;
-	attack = E(self->enemy)->origin - self->origin;
+	attack = E (self->enemy)->origin - self->origin;
 	// attack_z = 0;
 	attack.z = 0.0f;
 	// attack = normalize(attack);
-	attack = qbi::normalize(attack);
+	attack = qbi::normalize (attack);
 	// self.angles = vectoangles(attack);
 	self.set (&qfields::angles, bi::vectoangles (attack));
 	// makevectors(self.angles + '0 22.5 0');
-	bi::makevectors (self->angles + glm::vec3(0.0f, 22.5f, 0.0f));
+	bi::makevectors (self->angles + glm::vec3 (0.0f, 22.5f, 0.0f));
 	// vector exclude1 = v_forward;
 	exclude1 = G->v_forward;
 	// makevectors(self.angles - '0 22.5 0');
-	bi::makevectors (self->angles - glm::vec3(0.0f, 22.5f, 0.0f));
+	bi::makevectors (self->angles - glm::vec3 (0.0f, 22.5f, 0.0f));
 	// vector exclude2 = v_forward;
 	exclude2 = G->v_forward;
 	// sound(self, CHAN_WEAPON, "weapons/spike2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, qstr::weapons_spike2_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, qstr::weapons_spike2_wav, 1.0f, G->TRUE_);
 	// float y = -1;
 	y = -1.0f;
 	// while(y < 1)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(y < 1.0f)) break;
+		if (!(y < 1.0f))
+			break;
 		// float x = 0;
 		x = 0.0f;
 		// while(x < 45)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(x < 45.0f)) break;
+			if (!(x < 45.0f))
+				break;
 			// makevectors(self.angles + '0 1 0' * x * 8);
-			bi::makevectors (self->angles + ((glm::vec3(0.0f, 1.0f, 0.0f) * x) * 8.0f));
+			bi::makevectors (self->angles + ((glm::vec3 (0.0f, 1.0f, 0.0f) * x) * 8.0f));
 			// if((MG3_FlatDot(v_forward, attack) > 0.5) &&
-			t0 = QI(qc::MG3_FlatDot(G->v_forward, attack) > 0.5f);
+			t0 = QI (qc::MG3_FlatDot (G->v_forward, attack) > 0.5f);
 			if (t0)
 			{
 				// !((MG3_FlatDot(v_forward, exclude1) > 0.985) || (MG3_FlatDot(v_forward, exclude2) > 0.985)))
-				t1 = qc::MG3_FlatDot(G->v_forward, exclude1) > 0.985000014f;
-				if (!QI(t1))
+				t1 = qc::MG3_FlatDot (G->v_forward, exclude1) > 0.985000014f;
+				if (!QI (t1))
 				{
-					t3 = qc::MG3_FlatDot(G->v_forward, exclude2) > 0.985000014f;
+					t3 = qc::MG3_FlatDot (G->v_forward, exclude2) > 0.985000014f;
 				}
 				t1 = !(t1 || t3);
 			}
-			if (QF(t0) && t1)
+			if (QF (t0) && t1)
 			{
 				// entity m = launch_spike(self.origin + v_forward * 64 + v_up * y * 16 + '0 0 8', v_forward * 200);
 				v0 = self->origin + (G->v_forward * 64.0f);
-				v0 = (v0 + ((G->v_up * y) * 16.0f)) + glm::vec3(0.0f, 0.0f, 8.0f);
-				m = qc::launch_spike(v0, G->v_forward * 200.0f).ofs ();
+				v0 = (v0 + ((G->v_up * y) * 16.0f)) + glm::vec3 (0.0f, 0.0f, 8.0f);
+				m = qc::launch_spike (v0, G->v_forward * 200.0f).ofs ();
 				// m.owner = self.owner;
-				t1 = QF(QCPP_ADDRESS(m, fld::owner, 410943));
-				QCPP_STOREP(QI(t1), self->owner);
+				t1 = QF (QCPP_ADDRESS (m, fld::owner, 410943));
+				QCPP_STOREP (QI (t1), self->owner);
 				// m.touch = sphere_mis_touch;
 				Ent (m).set (&qfields::touch, G->sphere_mis_touch);
 				// setmodel(m, "owned/mg3/progs/diamond.mdl");
 				bi::setmodel (Ent (m), qstr::owned_mg3_progs_diamond_mdl);
 				// setsize(m, '0 0 0', '0 0 0');
-				bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+				bi::setsize (Ent (m), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 				// m.velocity = normalize(m.velocity) * 400;
-				v0 = qbi::normalize(E(m)->velocity) * 400.0f;
+				v0 = qbi::normalize (E (m)->velocity) * 400.0f;
 				Ent (m).set (&qfields::velocity, v0);
 				// m.avelocity = '0 0 -100';
-				QSETV3(m, fld::avelocity_x, 410959, glm::vec3(0.0f, 0.0f, -100.0f));
+				QSETV3 (m, fld::avelocity_x, 410959, glm::vec3 (0.0f, 0.0f, -100.0f));
 			}
 			// x++;
 			x = x + 1.0f;
 		}
 		// }
 		// self.angles_y = self.angles_y + 4;
-		t1 = QF(QCPP_ADDRESS(G->self, fld::angles_y, 410965));
-		QCPP_STOREP(QI(t1), QI(self->angles.y + 4.0f));
+		t1 = QF (QCPP_ADDRESS (G->self, fld::angles_y, 410965));
+		QCPP_STOREP (QI (t1), QI (self->angles.y + 4.0f));
 		// y++;
 		y = y + 1.0f;
 	}
@@ -3542,17 +3551,17 @@ void auto_gun (glm::vec3 org, float a)
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// vector vec = normalize(p.origin - org);
-	vec = qbi::normalize(E(p)->origin - org);
+	vec = qbi::normalize (E (p)->origin - org);
 	// if(a != 0)
 	if (a != 0.0f)
 	{
 		// vec = VR_Cross(vec, '0 0 1') * a + vec * (1 - fabs(a));
-		v0 = qc::VR_Cross(vec, glm::vec3(0.0f, 0.0f, 1.0f)) * a;
-		t0 = 1.0f - qbi::fabs(a);
+		v0 = qc::VR_Cross (vec, glm::vec3 (0.0f, 0.0f, 1.0f)) * a;
+		t0 = 1.0f - qbi::fabs (a);
 		vec = v0 + (vec * t0);
 	}
 	// entity m = launch_spike(org, vec);
-	m = qc::launch_spike(org, vec).ofs ();
+	m = qc::launch_spike (org, vec).ofs ();
 	// m.owner = self;
 	Ent (m).set (&qfields::owner, G->self);
 	// m.touch = sphere_mis_touch;
@@ -3572,7 +3581,7 @@ void auto_gun (glm::vec3 org, float a)
 	}
 	bi::setmodel (Ent (m), qstr::owned_mg3_progs_rogue_sphere_mdl);
 	// setsize(m, '0 0 0', '0 0 0');
-	bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (m), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// mg3_shub_autogun = mg3_shub_autogun + 1;
 	G->mg3_shub_autogun = G->mg3_shub_autogun + 1.0f;
 	// };
@@ -3611,9 +3620,9 @@ void oldnew_autogun_check (float b, float a, float c)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// sound(self, CHAN_WEAPON, "weapons/spike2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, qstr::weapons_spike2_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, qstr::weapons_spike2_wav, 1.0f, G->TRUE_);
 	// auto_gun(self.origin + '0 0 80' + v_right * b * 64, a);
-	qc::auto_gun((self->origin + glm::vec3(0.0f, 0.0f, 80.0f)) + ((G->v_right * b) * 64.0f), a);
+	qc::auto_gun ((self->origin + glm::vec3 (0.0f, 0.0f, 80.0f)) + ((G->v_right * b) * 64.0f), a);
 	// };
 }
 
@@ -3624,19 +3633,19 @@ void MG3_Shub_GrenadeHit ()
 	const FnFrame frame (fnum::MG3_Shub_GrenadeHit);
 	float dmg;
 	// float dmg = VR_WpnDmg(self.owner, cvarh_vr_dmg_grenade, 120);
-	dmg = qc::VR_WpnDmg(Ent (QI(E(G->self)->owner.bits ())), G->cvarh_vr_dmg_grenade, 120.0f);
+	dmg = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_grenade, 120.0f);
 	// T_Damage(other, self, self.owner, dmg);
-	qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), dmg);
+	qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), dmg);
 	// T_RadiusDamage(self, self.owner, dmg, other);
-	qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), dmg, G->other);
+	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), dmg, G->other);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
 	// BecomeExplosion();
-	qc::BecomeExplosion(game::self ());
+	qc::BecomeExplosion (game::self ());
 	// };
 }
 
@@ -3651,8 +3660,8 @@ void monster_shub_eye (Ent self)
 	float t0;
 	int e;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -3665,13 +3674,13 @@ void monster_shub_eye (Ent self)
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Shub_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_Shub_Available(), qstr::dawn_of_the_machine);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self, qc::MG3_Shub_Available (), qstr::dawn_of_the_machine);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// monster_oldone_new_precache();
-	qc::monster_oldone_new_precache();
+	qc::monster_oldone_new_precache ();
 	// entity e = self;
 	e = self.ofs ();
 	// e.classname = "oldnew_child";
@@ -3705,7 +3714,7 @@ void monster_shub_eye (Ent self)
 	// e.nextthink = time + 2;
 	Ent (e).set (&qfields::nextthink, G->time + 2.0f);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter(self);
+	qc::monster_add_to_counter (self);
 	// };
 }
 
@@ -3728,13 +3737,13 @@ void monster_shub_seeker (Ent self)
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Shub_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_Shub_Available(), qstr::dawn_of_the_machine);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self, qc::MG3_Shub_Available (), qstr::dawn_of_the_machine);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// monster_oldone_new_precache();
-	qc::monster_oldone_new_precache();
+	qc::monster_oldone_new_precache ();
 	// entity e = self;
 	e = self.ofs ();
 	// e.classname = "oldnew_eye";
@@ -3779,309 +3788,309 @@ glm::vec3 MG3_Shub_SphereDir (float index)
 	// switch(index)
 	switch (qcpp_case (index))
 	{
-		// case 0: return '0.056 0.13 -0.99';
-	case 0:
-		return glm::vec3(0.0560000017f, 0.129999995f, -0.99000001f);
-		// case 1: return '0.141 0.0 0.99';
-	case 1:
-		return glm::vec3(0.141000003f, 0.0f, 0.99000001f);
-		// case 2: return '-0.179 -0.164 0.97';
-	case 2:
-		return glm::vec3(-0.179000005f, -0.164000005f, 0.970000029f);
-		// case 3: return '0.027 0.311 0.95';
-	case 3:
-		return glm::vec3(0.0270000007f, 0.31099999f, 0.949999988f);
-		// case 4: return '0.224 -0.292 0.93';
-	case 4:
-		return glm::vec3(0.224000007f, -0.291999996f, 0.930000007f);
-		// case 5: return '-0.408 0.072 0.91';
-	case 5:
-		return glm::vec3(-0.407999992f, 0.0719999969f, 0.910000026f);
-		// case 6: return '0.385 0.245 0.89';
-	case 6:
-		return glm::vec3(0.38499999f, 0.245000005f, 0.889999986f);
-		// case 7: return '-0.128 -0.476 0.87';
-	case 7:
-		return glm::vec3(-0.128000006f, -0.476000011f, 0.870000005f);
-		// case 8: return '-0.243 0.467 0.85';
-	case 8:
-		return glm::vec3(-0.243000001f, 0.467000008f, 0.850000024f);
-		// case 9: return '0.524 -0.191 0.83';
-	case 9:
-		return glm::vec3(0.523999989f, -0.191f, 0.829999983f);
-		// case 10: return '-0.542 -0.224 0.81';
-	case 10:
-		return glm::vec3(-0.541999996f, -0.224000007f, 0.810000002f);
-		// case 11: return '0.26 0.555 0.79';
-	case 11:
-		return glm::vec3(0.25999999f, 0.555000007f, 0.790000021f);
-		// case 12: return '0.191 -0.609 0.77';
-	case 12:
-		return glm::vec3(0.191f, -0.609000027f, 0.769999981f);
-		// case 13: return '-0.572 0.332 0.75';
-	case 13:
-		return glm::vec3(-0.572000027f, 0.331999987f, 0.75f);
-		// case 14: return '0.668 0.147 0.73';
-	case 14:
-		return glm::vec3(0.667999983f, 0.147f, 0.730000019f);
-		// case 15: return '-0.405 -0.576 0.71';
-	case 15:
-		return glm::vec3(-0.405000001f, -0.575999975f, 0.709999979f);
-		// case 16: return '-0.093 0.718 0.69';
-	case 16:
-		return glm::vec3(-0.0930000022f, 0.717999995f, 0.689999998f);
-		// case 17: return '0.568 -0.478 0.67';
-	case 17:
-		return glm::vec3(0.568000019f, -0.477999985f, 0.670000017f);
-		// case 18: return '-0.759 -0.031 0.65';
-	case 18:
-		return glm::vec3(-0.759000003f, -0.0309999995f, 0.649999976f);
-		// case 19: return '-0.222 -0.1 -0.97'; // (upstream's "oops")
-	case 19:
-		return glm::vec3(-0.222000003f, -0.100000001f, -0.970000029f);
-		// case 20: return '0.55 0.548 0.63';
-	case 20:
-		return glm::vec3(0.550000012f, 0.547999978f, 0.629999995f);
-		// case 21: return '-0.037 -0.791 0.61';
-	case 21:
-		return glm::vec3(-0.0370000005f, -0.791000009f, 0.610000014f);
-		// case 22: return '-0.517 0.62 0.59';
-	case 22:
-		return glm::vec3(-0.51700002f, 0.620000005f, 0.589999974f);
-		// case 23: return '0.814 -0.11 0.57';
-	case 23:
-		return glm::vec3(0.81400001f, -0.109999999f, 0.569999993f);
-		// case 24: return '-0.686 -0.477 0.55';
-	case 24:
-		return glm::vec3(-0.68599999f, -0.476999998f, 0.550000012f);
-		// case 25: return '0.186 0.827 0.53';
-	case 25:
-		return glm::vec3(0.186000004f, 0.827000022f, 0.529999971f);
-		// case 26: return '0.428 -0.746 0.51';
-	case 26:
-		return glm::vec3(0.428000003f, -0.745999992f, 0.50999999f);
-		// case 27: return '-0.83 0.265 0.49';
-	case 27:
-		return glm::vec3(-0.829999983f, 0.264999986f, 0.49000001f);
-		// case 28: return '0.801 0.37 0.47';
-	case 28:
-		return glm::vec3(0.800999999f, 0.370000005f, 0.469999999f);
-		// case 29: return '-0.345 -0.824 0.45';
-	case 29:
-		return glm::vec3(-0.344999999f, -0.824000001f, 0.449999988f);
-		// case 30: return '-0.306 0.85 0.43';
-	case 30:
-		return glm::vec3(-0.305999994f, 0.850000024f, 0.430000007f);
-		// case 31: return '0.807 -0.424 0.41';
-	case 31:
-		return glm::vec3(0.806999981f, -0.423999995f, 0.409999996f);
-		// case 32: return '-0.89 -0.235 0.39';
-	case 32:
-		return glm::vec3(-0.889999986f, -0.234999999f, 0.389999986f);
-		// case 33: return '0.502 0.781 0.37';
-	case 33:
-		return glm::vec3(0.501999974f, 0.781000018f, 0.370000005f);
-		// case 34: return '0.159 -0.923 0.35';
-	case 34:
-		return glm::vec3(0.158999994f, -0.922999978f, 0.349999994f);
-		// case 35: return '-0.746 0.578 0.33';
-	case 35:
-		return glm::vec3(-0.745999992f, 0.578000009f, 0.330000013f);
-		// case 36: return '0.947 0.078 0.31';
-	case 36:
-		return glm::vec3(0.947000027f, 0.0780000016f, 0.310000002f);
-		// case 37: return '-0.65 -0.703 0.29';
-	case 37:
-		return glm::vec3(-0.649999976f, -0.703000009f, 0.289999992f);
-		// case 38: return '0.005 0.963 0.27';
-	case 38:
-		return glm::vec3(0.00499999989f, 0.963f, 0.270000011f);
-		// case 39: return '0.651 -0.717 0.25';
-	case 39:
-		return glm::vec3(0.651000023f, -0.717000008f, 0.25f);
-		// case 40: return '-0.969 0.09 0.23';
-	case 40:
-		return glm::vec3(-0.968999982f, 0.0900000036f, 0.230000004f);
-		// case 41: return '0.779 0.591 0.21';
-	case 41:
-		return glm::vec3(0.778999984f, 0.591000021f, 0.209999993f);
-		// case 42: return '-0.176 -0.966 0.19';
-	case 42:
-		return glm::vec3(-0.175999999f, -0.966000021f, 0.189999998f);
-		// case 43: return '-0.525 0.834 0.17';
-	case 43:
-		return glm::vec3(-0.524999976f, 0.833999991f, 0.170000002f);
-		// case 44: return '0.954 -0.26 0.15';
-	case 44:
-		return glm::vec3(0.953999996f, -0.25999999f, 0.150000006f);
-		// case 45: return '-0.882 -0.453 0.13';
-	case 45:
-		return glm::vec3(-0.882000029f, -0.453000009f, 0.129999995f);
-		// case 46: return '0.346 0.932 0.11';
-	case 46:
-		return glm::vec3(0.345999986f, 0.931999981f, 0.109999999f);
-		// case 47: return '0.376 -0.922 0.09';
-	case 47:
-		return glm::vec3(0.375999987f, -0.921999991f, 0.0900000036f);
-		// case 48: return '-0.901 0.427 0.07';
-	case 48:
-		return glm::vec3(-0.901000023f, 0.426999986f, 0.0700000003f);
-		// case 49: return '0.954 0.294 0.05';
-	case 49:
-		return glm::vec3(0.953999996f, 0.294f, 0.0500000007f);
-		// case 50: return '-0.505 -0.862 0.03';
-	case 50:
-		return glm::vec3(-0.504999995f, -0.861999989f, 0.0299999993f);
-		// case 51: return '-0.21 0.978 0.01';
-	case 51:
-		return glm::vec3(-0.209999993f, 0.977999985f, 0.00999999978f);
-		// case 52: return '0.815 -0.579 -0.01';
-	case 52:
-		return glm::vec3(0.814999998f, -0.578999996f, -0.00999999978f);
-		// case 53: return '-0.992 -0.124 -0.03';
-	case 53:
-		return glm::vec3(-0.991999984f, -0.123999998f, -0.0299999993f);
-		// case 54: return '0.647 0.761 -0.05';
-	case 54:
-		return glm::vec3(0.647000015f, 0.760999978f, -0.0500000007f);
-		// case 55: return '0.036 -0.997 -0.07';
-	case 55:
-		return glm::vec3(0.0359999985f, -0.996999979f, -0.0700000003f);
-		// case 56: return '-0.699 0.709 -0.09';
-	case 56:
-		return glm::vec3(-0.699000001f, 0.708999991f, -0.0900000036f);
-		// case 57: return '0.993 -0.051 -0.11';
-	case 57:
-		return glm::vec3(0.992999971f, -0.050999999f, -0.109999999f);
-		// case 58: return '-0.764 -0.632 -0.13';
-	case 58:
-		return glm::vec3(-0.763999999f, -0.632000029f, -0.129999995f);
-		// case 59: return '0.137 0.979 -0.15';
-	case 59:
-		return glm::vec3(0.136999995f, 0.978999972f, -0.150000006f);
-		// case 60: return '0.559 -0.812 -0.17';
-	case 60:
-		return glm::vec3(0.559000015f, -0.811999977f, -0.170000002f);
-		// case 61: return '-0.957 0.22 -0.19';
-	case 61:
-		return glm::vec3(-0.957000017f, 0.219999999f, -0.189999998f);
-		// case 62: return '0.851 0.482 -0.21';
-	case 62:
-		return glm::vec3(0.851000011f, 0.481999993f, -0.209999993f);
-		// case 63: return '-0.3 -0.926 -0.23';
-	case 63:
-		return glm::vec3(-0.300000012f, -0.925999999f, -0.230000004f);
-		// case 64: return '-0.402 0.881 -0.25';
-	case 64:
-		return glm::vec3(-0.40200001f, 0.880999982f, -0.25f);
-		// case 65: return '0.886 -0.376 -0.27';
-	case 65:
-		return glm::vec3(0.885999978f, -0.375999987f, -0.270000011f);
-		// case 66: return '-0.902 -0.32 -0.29';
-	case 66:
-		return glm::vec3(-0.90200001f, -0.319999993f, -0.289999992f);
-		// case 67: return '0.446 0.839 -0.31';
-	case 67:
-		return glm::vec3(0.44600001f, 0.838999987f, -0.310000002f);
-		// case 68: return '0.236 -0.914 -0.33';
-	case 68:
-		return glm::vec3(0.236000001f, -0.913999975f, -0.330000013f);
-		// case 69: return '-0.785 0.51 -0.35';
-	case 69:
-		return glm::vec3(-0.785000026f, 0.50999999f, -0.349999994f);
-		// case 70: return '0.916 0.153 -0.37';
-	case 70:
-		return glm::vec3(0.916000009f, 0.152999997f, -0.370000005f);
-		// case 71: return '-0.567 -0.725 -0.39';
-	case 71:
-		return glm::vec3(-0.566999972f, -0.725000024f, -0.389999986f);
-		// case 72: return '-0.071 0.909 -0.41';
-	case 72:
-		return glm::vec3(-0.0710000023f, 0.908999979f, -0.409999996f);
-		// case 73: return '0.66 -0.616 -0.43';
-	case 73:
-		return glm::vec3(0.660000026f, -0.615999997f, -0.430000007f);
-		// case 74: return '-0.893 0.009 -0.45';
-	case 74:
-		return glm::vec3(-0.893000007f, 0.00899999961f, -0.449999988f);
-		// case 75: return '0.657 0.599 -0.47';
-	case 75:
-		return glm::vec3(0.657000005f, 0.598999977f, -0.469999999f);
-		// case 76: return '-0.085 -0.868 -0.49';
-	case 76:
-		return glm::vec3(-0.0850000009f, -0.867999971f, -0.49000001f);
-		// case 77: return '-0.517 0.688 -0.51';
-	case 77:
-		return glm::vec3(-0.51700002f, 0.688000023f, -0.50999999f);
-		// case 78: return '0.834 -0.156 -0.53';
-	case 78:
-		return glm::vec3(0.833999991f, -0.156000003f, -0.529999971f);
-		// case 79: return '-0.709 -0.441 -0.55';
-	case 79:
-		return glm::vec3(-0.708999991f, -0.441000015f, -0.550000012f);
-		// case 80: return '0.221 0.791 -0.57';
-	case 80:
-		return glm::vec3(0.221000001f, 0.791000009f, -0.569999993f);
-		// case 81: return '0.365 -0.72 -0.59';
-	case 81:
-		return glm::vec3(0.36500001f, -0.720000029f, -0.589999974f);
-		// case 82: return '-0.742 0.279 -0.61';
-	case 82:
-		return glm::vec3(-0.741999984f, 0.279000014f, -0.610000014f);
-		// case 83: return '0.721 0.289 -0.63';
-	case 83:
-		return glm::vec3(0.721000016f, 0.289000005f, -0.629999995f);
-		// case 84: return '-0.329 -0.685 -0.65';
-	case 84:
-		return glm::vec3(-0.328999996f, -0.685000002f, -0.649999976f);
-		// case 85: return '-0.215 0.71 -0.67';
-	case 85:
-		return glm::vec3(-0.215000004f, 0.709999979f, -0.670000017f);
-		// case 86: return '0.623 -0.369 -0.69';
-	case 86:
-		return glm::vec3(0.623000026f, -0.368999988f, -0.689999998f);
-		// case 87: return '-0.689 -0.144 -0.71';
-	case 87:
-		return glm::vec3(-0.68900001f, -0.143999994f, -0.709999979f);
-		// case 88: return '0.399 0.555 -0.73';
-	case 88:
-		return glm::vec3(0.398999989f, 0.555000007f, -0.730000019f);
-		// case 89: return '0.079 -0.657 -0.75';
-	case 89:
-		return glm::vec3(0.0790000036f, -0.657000005f, -0.75f);
-		// case 90: return '-0.484 0.416 -0.77';
-	case 90:
-		return glm::vec3(-0.483999997f, 0.416000009f, -0.769999981f);
-		// case 91: return '0.613 0.019 -0.79';
-	case 91:
-		return glm::vec3(0.612999976f, 0.0189999994f, -0.790000021f);
-		// case 92: return '-0.42 -0.41 -0.81';
-	case 92:
-		return glm::vec3(-0.419999987f, -0.409999996f, -0.810000002f);
-		// case 93: return '0.031 0.557 -0.83';
-	case 93:
-		return glm::vec3(0.0309999995f, 0.556999981f, -0.829999983f);
-		// case 94: return '0.334 -0.408 -0.85';
-	case 94:
-		return glm::vec3(0.333999991f, -0.407999992f, -0.850000024f);
-		// case 95: return '-0.488 0.071 -0.87';
-	case 95:
-		return glm::vec3(-0.488000005f, 0.0710000023f, -0.870000005f);
-		// case 96: return '0.377 0.257 -0.89';
-	case 96:
-		return glm::vec3(0.377000004f, 0.256999999f, -0.889999986f);
-		// case 97: return '-0.095 -0.404 -0.91';
-	case 97:
-		return glm::vec3(-0.0949999988f, -0.404000014f, -0.910000026f);
-		// case 98: return '-0.18 0.321 -0.93';
-	case 98:
-		return glm::vec3(-0.180000007f, 0.32100001f, -0.930000007f);
-		// case 99: return '0.297 -0.098 -0.95';
-	case 99:
-		return glm::vec3(0.296999991f, -0.0979999974f, -0.949999988f);
-		// switch(index)
+			// case 0: return '0.056 0.13 -0.99';
+		case 0:
+			return glm::vec3 (0.0560000017f, 0.129999995f, -0.99000001f);
+			// case 1: return '0.141 0.0 0.99';
+		case 1:
+			return glm::vec3 (0.141000003f, 0.0f, 0.99000001f);
+			// case 2: return '-0.179 -0.164 0.97';
+		case 2:
+			return glm::vec3 (-0.179000005f, -0.164000005f, 0.970000029f);
+			// case 3: return '0.027 0.311 0.95';
+		case 3:
+			return glm::vec3 (0.0270000007f, 0.31099999f, 0.949999988f);
+			// case 4: return '0.224 -0.292 0.93';
+		case 4:
+			return glm::vec3 (0.224000007f, -0.291999996f, 0.930000007f);
+			// case 5: return '-0.408 0.072 0.91';
+		case 5:
+			return glm::vec3 (-0.407999992f, 0.0719999969f, 0.910000026f);
+			// case 6: return '0.385 0.245 0.89';
+		case 6:
+			return glm::vec3 (0.38499999f, 0.245000005f, 0.889999986f);
+			// case 7: return '-0.128 -0.476 0.87';
+		case 7:
+			return glm::vec3 (-0.128000006f, -0.476000011f, 0.870000005f);
+			// case 8: return '-0.243 0.467 0.85';
+		case 8:
+			return glm::vec3 (-0.243000001f, 0.467000008f, 0.850000024f);
+			// case 9: return '0.524 -0.191 0.83';
+		case 9:
+			return glm::vec3 (0.523999989f, -0.191f, 0.829999983f);
+			// case 10: return '-0.542 -0.224 0.81';
+		case 10:
+			return glm::vec3 (-0.541999996f, -0.224000007f, 0.810000002f);
+			// case 11: return '0.26 0.555 0.79';
+		case 11:
+			return glm::vec3 (0.25999999f, 0.555000007f, 0.790000021f);
+			// case 12: return '0.191 -0.609 0.77';
+		case 12:
+			return glm::vec3 (0.191f, -0.609000027f, 0.769999981f);
+			// case 13: return '-0.572 0.332 0.75';
+		case 13:
+			return glm::vec3 (-0.572000027f, 0.331999987f, 0.75f);
+			// case 14: return '0.668 0.147 0.73';
+		case 14:
+			return glm::vec3 (0.667999983f, 0.147f, 0.730000019f);
+			// case 15: return '-0.405 -0.576 0.71';
+		case 15:
+			return glm::vec3 (-0.405000001f, -0.575999975f, 0.709999979f);
+			// case 16: return '-0.093 0.718 0.69';
+		case 16:
+			return glm::vec3 (-0.0930000022f, 0.717999995f, 0.689999998f);
+			// case 17: return '0.568 -0.478 0.67';
+		case 17:
+			return glm::vec3 (0.568000019f, -0.477999985f, 0.670000017f);
+			// case 18: return '-0.759 -0.031 0.65';
+		case 18:
+			return glm::vec3 (-0.759000003f, -0.0309999995f, 0.649999976f);
+			// case 19: return '-0.222 -0.1 -0.97'; // (upstream's "oops")
+		case 19:
+			return glm::vec3 (-0.222000003f, -0.100000001f, -0.970000029f);
+			// case 20: return '0.55 0.548 0.63';
+		case 20:
+			return glm::vec3 (0.550000012f, 0.547999978f, 0.629999995f);
+			// case 21: return '-0.037 -0.791 0.61';
+		case 21:
+			return glm::vec3 (-0.0370000005f, -0.791000009f, 0.610000014f);
+			// case 22: return '-0.517 0.62 0.59';
+		case 22:
+			return glm::vec3 (-0.51700002f, 0.620000005f, 0.589999974f);
+			// case 23: return '0.814 -0.11 0.57';
+		case 23:
+			return glm::vec3 (0.81400001f, -0.109999999f, 0.569999993f);
+			// case 24: return '-0.686 -0.477 0.55';
+		case 24:
+			return glm::vec3 (-0.68599999f, -0.476999998f, 0.550000012f);
+			// case 25: return '0.186 0.827 0.53';
+		case 25:
+			return glm::vec3 (0.186000004f, 0.827000022f, 0.529999971f);
+			// case 26: return '0.428 -0.746 0.51';
+		case 26:
+			return glm::vec3 (0.428000003f, -0.745999992f, 0.50999999f);
+			// case 27: return '-0.83 0.265 0.49';
+		case 27:
+			return glm::vec3 (-0.829999983f, 0.264999986f, 0.49000001f);
+			// case 28: return '0.801 0.37 0.47';
+		case 28:
+			return glm::vec3 (0.800999999f, 0.370000005f, 0.469999999f);
+			// case 29: return '-0.345 -0.824 0.45';
+		case 29:
+			return glm::vec3 (-0.344999999f, -0.824000001f, 0.449999988f);
+			// case 30: return '-0.306 0.85 0.43';
+		case 30:
+			return glm::vec3 (-0.305999994f, 0.850000024f, 0.430000007f);
+			// case 31: return '0.807 -0.424 0.41';
+		case 31:
+			return glm::vec3 (0.806999981f, -0.423999995f, 0.409999996f);
+			// case 32: return '-0.89 -0.235 0.39';
+		case 32:
+			return glm::vec3 (-0.889999986f, -0.234999999f, 0.389999986f);
+			// case 33: return '0.502 0.781 0.37';
+		case 33:
+			return glm::vec3 (0.501999974f, 0.781000018f, 0.370000005f);
+			// case 34: return '0.159 -0.923 0.35';
+		case 34:
+			return glm::vec3 (0.158999994f, -0.922999978f, 0.349999994f);
+			// case 35: return '-0.746 0.578 0.33';
+		case 35:
+			return glm::vec3 (-0.745999992f, 0.578000009f, 0.330000013f);
+			// case 36: return '0.947 0.078 0.31';
+		case 36:
+			return glm::vec3 (0.947000027f, 0.0780000016f, 0.310000002f);
+			// case 37: return '-0.65 -0.703 0.29';
+		case 37:
+			return glm::vec3 (-0.649999976f, -0.703000009f, 0.289999992f);
+			// case 38: return '0.005 0.963 0.27';
+		case 38:
+			return glm::vec3 (0.00499999989f, 0.963f, 0.270000011f);
+			// case 39: return '0.651 -0.717 0.25';
+		case 39:
+			return glm::vec3 (0.651000023f, -0.717000008f, 0.25f);
+			// case 40: return '-0.969 0.09 0.23';
+		case 40:
+			return glm::vec3 (-0.968999982f, 0.0900000036f, 0.230000004f);
+			// case 41: return '0.779 0.591 0.21';
+		case 41:
+			return glm::vec3 (0.778999984f, 0.591000021f, 0.209999993f);
+			// case 42: return '-0.176 -0.966 0.19';
+		case 42:
+			return glm::vec3 (-0.175999999f, -0.966000021f, 0.189999998f);
+			// case 43: return '-0.525 0.834 0.17';
+		case 43:
+			return glm::vec3 (-0.524999976f, 0.833999991f, 0.170000002f);
+			// case 44: return '0.954 -0.26 0.15';
+		case 44:
+			return glm::vec3 (0.953999996f, -0.25999999f, 0.150000006f);
+			// case 45: return '-0.882 -0.453 0.13';
+		case 45:
+			return glm::vec3 (-0.882000029f, -0.453000009f, 0.129999995f);
+			// case 46: return '0.346 0.932 0.11';
+		case 46:
+			return glm::vec3 (0.345999986f, 0.931999981f, 0.109999999f);
+			// case 47: return '0.376 -0.922 0.09';
+		case 47:
+			return glm::vec3 (0.375999987f, -0.921999991f, 0.0900000036f);
+			// case 48: return '-0.901 0.427 0.07';
+		case 48:
+			return glm::vec3 (-0.901000023f, 0.426999986f, 0.0700000003f);
+			// case 49: return '0.954 0.294 0.05';
+		case 49:
+			return glm::vec3 (0.953999996f, 0.294f, 0.0500000007f);
+			// case 50: return '-0.505 -0.862 0.03';
+		case 50:
+			return glm::vec3 (-0.504999995f, -0.861999989f, 0.0299999993f);
+			// case 51: return '-0.21 0.978 0.01';
+		case 51:
+			return glm::vec3 (-0.209999993f, 0.977999985f, 0.00999999978f);
+			// case 52: return '0.815 -0.579 -0.01';
+		case 52:
+			return glm::vec3 (0.814999998f, -0.578999996f, -0.00999999978f);
+			// case 53: return '-0.992 -0.124 -0.03';
+		case 53:
+			return glm::vec3 (-0.991999984f, -0.123999998f, -0.0299999993f);
+			// case 54: return '0.647 0.761 -0.05';
+		case 54:
+			return glm::vec3 (0.647000015f, 0.760999978f, -0.0500000007f);
+			// case 55: return '0.036 -0.997 -0.07';
+		case 55:
+			return glm::vec3 (0.0359999985f, -0.996999979f, -0.0700000003f);
+			// case 56: return '-0.699 0.709 -0.09';
+		case 56:
+			return glm::vec3 (-0.699000001f, 0.708999991f, -0.0900000036f);
+			// case 57: return '0.993 -0.051 -0.11';
+		case 57:
+			return glm::vec3 (0.992999971f, -0.050999999f, -0.109999999f);
+			// case 58: return '-0.764 -0.632 -0.13';
+		case 58:
+			return glm::vec3 (-0.763999999f, -0.632000029f, -0.129999995f);
+			// case 59: return '0.137 0.979 -0.15';
+		case 59:
+			return glm::vec3 (0.136999995f, 0.978999972f, -0.150000006f);
+			// case 60: return '0.559 -0.812 -0.17';
+		case 60:
+			return glm::vec3 (0.559000015f, -0.811999977f, -0.170000002f);
+			// case 61: return '-0.957 0.22 -0.19';
+		case 61:
+			return glm::vec3 (-0.957000017f, 0.219999999f, -0.189999998f);
+			// case 62: return '0.851 0.482 -0.21';
+		case 62:
+			return glm::vec3 (0.851000011f, 0.481999993f, -0.209999993f);
+			// case 63: return '-0.3 -0.926 -0.23';
+		case 63:
+			return glm::vec3 (-0.300000012f, -0.925999999f, -0.230000004f);
+			// case 64: return '-0.402 0.881 -0.25';
+		case 64:
+			return glm::vec3 (-0.40200001f, 0.880999982f, -0.25f);
+			// case 65: return '0.886 -0.376 -0.27';
+		case 65:
+			return glm::vec3 (0.885999978f, -0.375999987f, -0.270000011f);
+			// case 66: return '-0.902 -0.32 -0.29';
+		case 66:
+			return glm::vec3 (-0.90200001f, -0.319999993f, -0.289999992f);
+			// case 67: return '0.446 0.839 -0.31';
+		case 67:
+			return glm::vec3 (0.44600001f, 0.838999987f, -0.310000002f);
+			// case 68: return '0.236 -0.914 -0.33';
+		case 68:
+			return glm::vec3 (0.236000001f, -0.913999975f, -0.330000013f);
+			// case 69: return '-0.785 0.51 -0.35';
+		case 69:
+			return glm::vec3 (-0.785000026f, 0.50999999f, -0.349999994f);
+			// case 70: return '0.916 0.153 -0.37';
+		case 70:
+			return glm::vec3 (0.916000009f, 0.152999997f, -0.370000005f);
+			// case 71: return '-0.567 -0.725 -0.39';
+		case 71:
+			return glm::vec3 (-0.566999972f, -0.725000024f, -0.389999986f);
+			// case 72: return '-0.071 0.909 -0.41';
+		case 72:
+			return glm::vec3 (-0.0710000023f, 0.908999979f, -0.409999996f);
+			// case 73: return '0.66 -0.616 -0.43';
+		case 73:
+			return glm::vec3 (0.660000026f, -0.615999997f, -0.430000007f);
+			// case 74: return '-0.893 0.009 -0.45';
+		case 74:
+			return glm::vec3 (-0.893000007f, 0.00899999961f, -0.449999988f);
+			// case 75: return '0.657 0.599 -0.47';
+		case 75:
+			return glm::vec3 (0.657000005f, 0.598999977f, -0.469999999f);
+			// case 76: return '-0.085 -0.868 -0.49';
+		case 76:
+			return glm::vec3 (-0.0850000009f, -0.867999971f, -0.49000001f);
+			// case 77: return '-0.517 0.688 -0.51';
+		case 77:
+			return glm::vec3 (-0.51700002f, 0.688000023f, -0.50999999f);
+			// case 78: return '0.834 -0.156 -0.53';
+		case 78:
+			return glm::vec3 (0.833999991f, -0.156000003f, -0.529999971f);
+			// case 79: return '-0.709 -0.441 -0.55';
+		case 79:
+			return glm::vec3 (-0.708999991f, -0.441000015f, -0.550000012f);
+			// case 80: return '0.221 0.791 -0.57';
+		case 80:
+			return glm::vec3 (0.221000001f, 0.791000009f, -0.569999993f);
+			// case 81: return '0.365 -0.72 -0.59';
+		case 81:
+			return glm::vec3 (0.36500001f, -0.720000029f, -0.589999974f);
+			// case 82: return '-0.742 0.279 -0.61';
+		case 82:
+			return glm::vec3 (-0.741999984f, 0.279000014f, -0.610000014f);
+			// case 83: return '0.721 0.289 -0.63';
+		case 83:
+			return glm::vec3 (0.721000016f, 0.289000005f, -0.629999995f);
+			// case 84: return '-0.329 -0.685 -0.65';
+		case 84:
+			return glm::vec3 (-0.328999996f, -0.685000002f, -0.649999976f);
+			// case 85: return '-0.215 0.71 -0.67';
+		case 85:
+			return glm::vec3 (-0.215000004f, 0.709999979f, -0.670000017f);
+			// case 86: return '0.623 -0.369 -0.69';
+		case 86:
+			return glm::vec3 (0.623000026f, -0.368999988f, -0.689999998f);
+			// case 87: return '-0.689 -0.144 -0.71';
+		case 87:
+			return glm::vec3 (-0.68900001f, -0.143999994f, -0.709999979f);
+			// case 88: return '0.399 0.555 -0.73';
+		case 88:
+			return glm::vec3 (0.398999989f, 0.555000007f, -0.730000019f);
+			// case 89: return '0.079 -0.657 -0.75';
+		case 89:
+			return glm::vec3 (0.0790000036f, -0.657000005f, -0.75f);
+			// case 90: return '-0.484 0.416 -0.77';
+		case 90:
+			return glm::vec3 (-0.483999997f, 0.416000009f, -0.769999981f);
+			// case 91: return '0.613 0.019 -0.79';
+		case 91:
+			return glm::vec3 (0.612999976f, 0.0189999994f, -0.790000021f);
+			// case 92: return '-0.42 -0.41 -0.81';
+		case 92:
+			return glm::vec3 (-0.419999987f, -0.409999996f, -0.810000002f);
+			// case 93: return '0.031 0.557 -0.83';
+		case 93:
+			return glm::vec3 (0.0309999995f, 0.556999981f, -0.829999983f);
+			// case 94: return '0.334 -0.408 -0.85';
+		case 94:
+			return glm::vec3 (0.333999991f, -0.407999992f, -0.850000024f);
+			// case 95: return '-0.488 0.071 -0.87';
+		case 95:
+			return glm::vec3 (-0.488000005f, 0.0710000023f, -0.870000005f);
+			// case 96: return '0.377 0.257 -0.89';
+		case 96:
+			return glm::vec3 (0.377000004f, 0.256999999f, -0.889999986f);
+			// case 97: return '-0.095 -0.404 -0.91';
+		case 97:
+			return glm::vec3 (-0.0949999988f, -0.404000014f, -0.910000026f);
+			// case 98: return '-0.18 0.321 -0.93';
+		case 98:
+			return glm::vec3 (-0.180000007f, 0.32100001f, -0.930000007f);
+			// case 99: return '0.297 -0.098 -0.95';
+		case 99:
+			return glm::vec3 (0.296999991f, -0.0979999974f, -0.949999988f);
+			// switch(index)
 	}
-	return glm::vec3(0.0f, 0.0f, 0.0f);
+	return glm::vec3 (0.0f, 0.0f, 0.0f);
 }
 } // namespace qc
 
@@ -4090,1068 +4099,1068 @@ namespace qct
 {
 void MG3_Shub_Available ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_Shub_Available ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG3_Shub_Available ();
 }
 void MG3_Shub_Is ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_Shub_Is (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG3_Shub_Is (Ent (I (OFS_PARM0)));
 }
 void MG3_Shub_IsChild ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_Shub_IsChild (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG3_Shub_IsChild (Ent (I (OFS_PARM0)));
 }
 void MG3_SZombie_Is ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_SZombie_Is (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG3_SZombie_Is (Ent (I (OFS_PARM0)));
 }
 void MG3_FlatDot ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_FlatDot (QV(OFS_PARM0), QV(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG3_FlatDot (QV (OFS_PARM0), QV (OFS_PARM1));
 }
 void MG3_Shub_Beam ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG3_Shub_Beam (game::self (), F(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG3_Shub_Beam (game::self (), F (OFS_PARM0), F (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3));
+	QCPP_DONEG ();
 }
 void MG3_Shub_Blast ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG3_Shub_Blast (QV(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG3_Shub_Blast (QV (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void MG3_Shub_CountMonster ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG3_Shub_CountMonster ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle21 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle22 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle23 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle23 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle24 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle24 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle25 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle25 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle26 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle26 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle27 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle27 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle28 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle28 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle29 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle29 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle30 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle30 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle31 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle31 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle32 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle32 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle33 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle33 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle34 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle34 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle35 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle35 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle36 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle36 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle37 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle37 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle38 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle38 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle39 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle39 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle40 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle40 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle41 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle41 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle42 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle42 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle43 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle43 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle44 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle44 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle45 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle45 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_idle46 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_idle46 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk16 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk17 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk18 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk19 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk20 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk21 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk22 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk23 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk23 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk24 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk24 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk25 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk25 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk26 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk26 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk27 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk27 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk28 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk28 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk29 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk29 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk30 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk30 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk31 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk31 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk32 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk32 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk33 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk33 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk34 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk34 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk35 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk35 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk36 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk36 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk37 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk37 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk38 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk38 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk39 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk39 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk40 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk40 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk41 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk41 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk42 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk42 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk43 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk43 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk44 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk44 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk45 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk45 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_walk46 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_walk46 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_attack ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_attack (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_thrash15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_thrash15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_death20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_death20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_finale_1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_finale_1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG3_Shub_ThrowGibVec ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG3_Shub_ThrowGibVec (QV(OFS_PARM0), QV(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG3_Shub_ThrowGibVec (QV (OFS_PARM0), QV (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void oldnew_finale_4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_finale_4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_cleanup_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_cleanup_think ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_cleanup_zombies ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_cleanup_zombies ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_cleanup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_cleanup ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG3_Shub_Wave ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG3_Shub_Wave (game::Str (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG3_Shub_Wave (game::Str (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void oldnew_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::oldnew_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::oldnew_pain (Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void monster_oldone_new_precache ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_oldone_new_precache ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void monster_oldone_new ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_oldone_new (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_spam_think2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_spam_think2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_spam_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_spam_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_spam_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_spam_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_spam_shot ()
 {
-	float *const qg = qcvm->globals;
-	qc::oldnew_spam_shot (game::self (), QV(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::oldnew_spam_shot (game::self (), QV (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void MG3_Shub_SpamStep ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_Shub_SpamStep (F(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::MG3_Shub_SpamStep (F (OFS_PARM0));
 }
 void spammer_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::spammer_think (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void spawn_spammer ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::spawn_spammer (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oldnew_swipe ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oldnew_swipe ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void spawn_swiper ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::spawn_swiper (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void blast_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::blast_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void blast ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::blast ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void eye_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::eye_die (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void tdeath_boss_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::tdeath_boss_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void spawn_boss_tdeath ()
 {
-	float *const qg = qcvm->globals;
-	qc::spawn_boss_tdeath (QV(OFS_PARM0), Ent (I(OFS_PARM1)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::spawn_boss_tdeath (QV (OFS_PARM0), Ent (I (OFS_PARM1)));
+	QCPP_DONEG ();
 }
 void MG3_Shub_TurretEye ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_Shub_TurretEye (game::self (), QV(OFS_PARM0), F(OFS_PARM1)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::MG3_Shub_TurretEye (game::self (), QV (OFS_PARM0), F (OFS_PARM1)).ofs ();
 }
 void spawn_blaster ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::spawn_blaster (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void spawn_vortex ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::spawn_vortex (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void eye_chase ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::eye_chase (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void eye_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::eye_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::eye_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void eye_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::eye_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG3_Shub_SeekerEye ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_Shub_SeekerEye (game::self (), QV(OFS_PARM0)).ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::MG3_Shub_SeekerEye (game::self (), QV (OFS_PARM0)).ofs ();
 }
 void spawn_eye ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::spawn_eye (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void sphere_mis_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::sphere_mis_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void actual_sphere ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::actual_sphere ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void spawn_sphere_manager ()
 {
-	float *const qg = qcvm->globals;
-	qc::spawn_sphere_manager (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::spawn_sphere_manager (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void sphere_chunk ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::sphere_chunk ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void spawn_sphere_chunk_manager ()
 {
-	float *const qg = qcvm->globals;
-	qc::spawn_sphere_chunk_manager (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::spawn_sphere_chunk_manager (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void auto_gun ()
 {
-	float *const qg = qcvm->globals;
-	qc::auto_gun (QV(OFS_PARM0), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::auto_gun (QV (OFS_PARM0), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void oldnew_autogun_check ()
 {
-	float *const qg = qcvm->globals;
-	qc::oldnew_autogun_check (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::oldnew_autogun_check (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 void MG3_Shub_GrenadeHit ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG3_Shub_GrenadeHit ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void monster_shub_eye ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_shub_eye (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void monster_shub_seeker ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_shub_seeker (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG3_Shub_SphereDir ()
 {
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::MG3_Shub_SphereDir (F(OFS_PARM0));
-	QSETV(OFS_RETURN, r);
+	float* const qg = qcvm->globals;
+	const glm::vec3 r = qc::MG3_Shub_SphereDir (F (OFS_PARM0));
+	QSETV (OFS_RETURN, r);
 }
 } // namespace qct

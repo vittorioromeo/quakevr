@@ -44,8 +44,8 @@ constexpr game::StrImm sound_demon_dpain1_wav {62247}; // "sound/demon/dpain1.wa
 constexpr game::StrImm sound_demon_idle1_wav {62248}; // "sound/demon/idle1.wav"
 constexpr game::StrImm sound_demon_sight2_wav {62249}; // "sound/demon/sight2.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -59,13 +59,16 @@ void monster_spikemine (Ent self)
 	const FnFrame frame (fnum::monster_spikemine);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/demon/ddeath.wav", "sound/demon/dhit2.wav", "sound/demon/djump.wav", "sound/demon/dpain1.wav") && VR_Has4("sound/demon/i
-	t0 = qc::VR_Has4(qstr::sound_demon_ddeath_wav, qstr::sound_demon_dhit2_wav, qstr::sound_demon_djump_wav, qstr::sound_demon_dpain1_wav);
+	t0 = qc::VR_Has4 (qstr::sound_demon_ddeath_wav,
+	                  qstr::sound_demon_dhit2_wav,
+	                  qstr::sound_demon_djump_wav,
+	                  qstr::sound_demon_dpain1_wav);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_demon_idle1_wav, qstr::sound_demon_sight2_wav, qstr::empty, qstr::empty);
+		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_demon_idle1_wav, qstr::sound_demon_sight2_wav, qstr::empty, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), qstr::hipnotic);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::hipnotic);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -94,7 +97,7 @@ void monster_spikemine (Ent self)
 	// precache_sound("demon/sight2.wav");
 	bi::precache_sound (qstr::demon_sight2_wav);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter(self);
+	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
@@ -112,8 +115,8 @@ namespace qct
 {
 void monster_spikemine ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::monster_spikemine (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

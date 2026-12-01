@@ -29,8 +29,8 @@ constexpr int MG_rotate_object_tween_tick = 1744;
 constexpr int MG_rotate_object_continuously_use = 1745;
 constexpr int rotate_object_continuously = 1746;
 } // namespace fnum
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -45,42 +45,48 @@ glm::vec3 MG_ModAngles (glm::vec3 a)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(a.x > 360.0f)) break;
+		if (!(a.x > 360.0f))
+			break;
 		a.x = a.x - 360.0f;
 	}
 	// while(a_x < 0)   a_x += 360;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(a.x < 0.0f)) break;
+		if (!(a.x < 0.0f))
+			break;
 		a.x = a.x + 360.0f;
 	}
 	// while(a_y > 360) a_y -= 360;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(a.y > 360.0f)) break;
+		if (!(a.y > 360.0f))
+			break;
 		a.y = a.y - 360.0f;
 	}
 	// while(a_y < 0)   a_y += 360;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(a.y < 0.0f)) break;
+		if (!(a.y < 0.0f))
+			break;
 		a.y = a.y + 360.0f;
 	}
 	// while(a_z > 360) a_z -= 360;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(a.z > 360.0f)) break;
+		if (!(a.z > 360.0f))
+			break;
 		a.z = a.z - 360.0f;
 	}
 	// while(a_z < 0)   a_z += 360;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(a.z < 0.0f)) break;
+		if (!(a.z < 0.0f))
+			break;
 		a.z = a.z + 360.0f;
 	}
 	// return a;
@@ -94,8 +100,8 @@ void info_rotate_axis (Ent self)
 	const FnFrame frame (fnum::info_rotate_axis);
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard(self);
-	if (!QI(t0))
+	t0 = qc::MG_WorldGuard (self);
+	if (!QI (t0))
 	{
 		return;
 	}
@@ -110,7 +116,7 @@ void MG_rotate_object_continuously_tick (Ent self, float DeltaTime)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_rotate_object_continuously_tick);
 	// self.angles = MG_ModAngles(self.angles + self.avelocity * DeltaTime);
-	self.set (&qfields::angles, qc::MG_ModAngles(self->angles + (self->avelocity * DeltaTime)));
+	self.set (&qfields::angles, qc::MG_ModAngles (self->angles + (self->avelocity * DeltaTime)));
 	// }
 }
 
@@ -121,36 +127,37 @@ void MG_rotate_object_tween_tick (float DeltaTime)
 	const FnFrame frame (fnum::MG_rotate_object_tween_tick);
 	float t0;
 	// self.speed += self.distance * DeltaTime;
-	t0 = E(G->self)->speed + (E(G->self)->distance * DeltaTime);
+	t0 = E (G->self)->speed + (E (G->self)->distance * DeltaTime);
 	game::self ().set (&qfields::speed, t0);
 	// self.speed = clamp(self.speed, 0, 1);
-	F(OFS_RETURN) = qc::clamp(E(G->self)->speed, 0.0f, 1.0f);
-	game::self ().set (&qfields::speed, F(OFS_RETURN));
+	F (OFS_RETURN) = qc::clamp (E (G->self)->speed, 0.0f, 1.0f);
+	game::self ().set (&qfields::speed, F (OFS_RETURN));
 	// if(self.speed == 0)
-	if (E(G->self)->speed == 0.0f)
+	if (E (G->self)->speed == 0.0f)
 	{
 		// self.state = RotateStateOff;
 		game::self ().set (&qfields::state, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(G->self);
+		qc::MG_RemoveFrameTickEntity (G->self);
 		// return;
 		return;
 	}
 	// if(self.speed == 1)
-	if (E(G->self)->speed == 1.0f)
+	if (E (G->self)->speed == 1.0f)
 	{
 		// self.state = RotateStateOn;
 		game::self ().set (&qfields::state, 2.0f);
 		// self.MG_tick = MG_rotate_object_continuously_tick;
 		game::self ().set (&qfields::MG_tick, G->MG_rotate_object_continuously_tick);
 		// self.MG_tick(DeltaTime);
-		QCALLD(E(G->self)->MG_tick, DeltaTime);
+		QCALLD (E (G->self)->MG_tick, DeltaTime);
 		// return;
 		return;
 	}
 	// self.angles = MG_ModAngles(self.angles + self.avelocity * DeltaTime * self.speed);
-	QSETV(OFS_RETURN, qc::MG_ModAngles(E(G->self)->angles + ((E(G->self)->avelocity * DeltaTime) * E(G->self)->speed)));
-	QSETV3(G->self, fld::angles, 149182, QV(OFS_RETURN));
+	QSETV (OFS_RETURN,
+	       qc::MG_ModAngles (E (G->self)->angles + ((E (G->self)->avelocity * DeltaTime) * E (G->self)->speed)));
+	QSETV3 (G->self, fld::angles, 149182, QV (OFS_RETURN));
 	// }
 }
 
@@ -169,14 +176,14 @@ void MG_rotate_object_continuously_use (Ent self)
 			// self.state = RotateStateOn;
 			self.set (&qfields::state, 2.0f);
 			// MG_RegisterFrameTickEntity(self);
-			qc::MG_RegisterFrameTickEntity(self);
+			qc::MG_RegisterFrameTickEntity (self);
 			// return;
 			return;
 		}
 		// self.state = RotateStateOff;
 		self.set (&qfields::state, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(self);
+		qc::MG_RemoveFrameTickEntity (self);
 		// return;
 		return;
 	}
@@ -185,46 +192,46 @@ void MG_rotate_object_continuously_use (Ent self)
 	switch (qcpp_case (t0))
 	{
 		// self.state = RotateStateAccelUp;
-	case 0:
-		self.set (&qfields::state, 1.0f);
-		// self.MG_tick = MG_rotate_object_tween_tick;
-		self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
-		// self.distance = fabs(self.distance);
-		self.set (&qfields::distance, qbi::fabs(self->distance));
-		// MG_RegisterFrameTickEntity(self);
-		qc::MG_RegisterFrameTickEntity(self);
-		// return;
-		return;
+		case 0:
+			self.set (&qfields::state, 1.0f);
+        // self.MG_tick = MG_rotate_object_tween_tick;
+			self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
+        // self.distance = fabs(self.distance);
+			self.set (&qfields::distance, qbi::fabs (self->distance));
+        // MG_RegisterFrameTickEntity(self);
+			qc::MG_RegisterFrameTickEntity (self);
+        // return;
+			return;
 		// self.state = RotateStateDecelDown;
-	case 1:
-		self.set (&qfields::state, 3.0f);
-		// self.MG_tick = MG_rotate_object_tween_tick;
-		self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
-		// self.distance = -fabs(self.distance);
-		t0 = 0.0f - qbi::fabs(self->distance);
-		self.set (&qfields::distance, t0);
-		// return;
-		return;
+		case 1:
+			self.set (&qfields::state, 3.0f);
+        // self.MG_tick = MG_rotate_object_tween_tick;
+			self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
+        // self.distance = -fabs(self.distance);
+			t0 = 0.0f - qbi::fabs (self->distance);
+			self.set (&qfields::distance, t0);
+        // return;
+			return;
 		// self.state = RotateStateDecelDown;
-	case 2:
-		self.set (&qfields::state, 3.0f);
-		// self.MG_tick = MG_rotate_object_tween_tick;
-		self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
-		// self.distance = -fabs(self.distance);
-		t0 = 0.0f - qbi::fabs(self->distance);
-		self.set (&qfields::distance, t0);
-		// return;
-		return;
+		case 2:
+			self.set (&qfields::state, 3.0f);
+        // self.MG_tick = MG_rotate_object_tween_tick;
+			self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
+        // self.distance = -fabs(self.distance);
+			t0 = 0.0f - qbi::fabs (self->distance);
+			self.set (&qfields::distance, t0);
+        // return;
+			return;
 		// self.state = RotateStateAccelUp;
-	case 3:
-		self.set (&qfields::state, 1.0f);
-		// self.MG_tick = MG_rotate_object_tween_tick;
-		self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
-		// self.distance = fabs(self.distance);
-		self.set (&qfields::distance, qbi::fabs(self->distance));
-		// return;
-		return;
-		// switch(self.state)
+		case 3:
+			self.set (&qfields::state, 1.0f);
+        // self.MG_tick = MG_rotate_object_tween_tick;
+			self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
+        // self.distance = fabs(self.distance);
+			self.set (&qfields::distance, qbi::fabs (self->distance));
+        // return;
+			return;
+        // switch(self.state)
 	}
 }
 
@@ -239,16 +246,16 @@ void rotate_object_continuously (Ent self)
 	const FnFrame frame (fnum::rotate_object_continuously);
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard(self);
-	if (!QI(t0))
+	t0 = qc::MG_WorldGuard (self);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// if(!self.avelocity)
-	if (qvnot(self->avelocity))
+	if (qvnot (self->avelocity))
 	{
 		// self.avelocity = '0 30 0';
-		self.set (&qfields::avelocity, glm::vec3(0.0f, 30.0f, 0.0f));
+		self.set (&qfields::avelocity, glm::vec3 (0.0f, 30.0f, 0.0f));
 	}
 	// if(self.delay > 0)
 	if (self->delay > 0.0f)
@@ -273,9 +280,9 @@ void rotate_object_continuously (Ent self)
 		self.set (&qfields::solid, 0.0f);
 		// self.angles = '0 0 0';
 	}
-	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// if(self.pos2)
-	if (!qvnot(self->pos2))
+	if (!qvnot (self->pos2))
 	{
 		// self.origin = self.pos2;
 		self.set (&qfields::origin, self->pos2);
@@ -301,7 +308,7 @@ void rotate_object_continuously (Ent self)
 	// self.speed = 1;
 	self.set (&qfields::speed, 1.0f);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(self);
+	qc::MG_RegisterFrameTickEntity (self);
 	// }
 }
 } // namespace qc
@@ -311,38 +318,38 @@ namespace qct
 {
 void MG_ModAngles ()
 {
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::MG_ModAngles (QV(OFS_PARM0));
-	QSETV(OFS_RETURN, r);
+	float* const qg = qcvm->globals;
+	const glm::vec3 r = qc::MG_ModAngles (QV (OFS_PARM0));
+	QSETV (OFS_RETURN, r);
 }
 void info_rotate_axis ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::info_rotate_axis (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void MG_rotate_object_continuously_tick ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG_rotate_object_continuously_tick (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG_rotate_object_continuously_tick (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void MG_rotate_object_tween_tick ()
 {
-	float *const qg = qcvm->globals;
-	qc::MG_rotate_object_tween_tick (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::MG_rotate_object_tween_tick (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void MG_rotate_object_continuously_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::MG_rotate_object_continuously_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void rotate_object_continuously ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::rotate_object_continuously (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

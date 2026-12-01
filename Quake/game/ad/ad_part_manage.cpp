@@ -34,8 +34,10 @@ namespace qstr
 constexpr game::StrImm create_particle {67453}; // "CREATE Particle ("
 constexpr game::StrImm creating_controller_nl {67465}; // "........ Creating controller\n"
 constexpr game::StrImm ctype {67460}; // ") Ctype ("
-constexpr game::StrImm current_free_particle_is_wrong_classtype {67450}; // "................. Current free particle is wrong classtyp..."
-constexpr game::StrImm current_free_particle_is_wrong_classtype_2 {67457}; // "................ Current free particle is wrong classtype..."
+constexpr game::StrImm current_free_particle_is_wrong_classtype {
+    67450}; // "................. Current free particle is wrong classtyp..."
+constexpr game::StrImm current_free_particle_is_wrong_classtype_2 {
+    67457}; // "................ Current free particle is wrong classtype..."
 constexpr game::StrImm current_limit {67455}; // ".......... current limit ("
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm fetch_free {67461}; // "Fetch Free ("
@@ -53,8 +55,8 @@ constexpr game::StrImm space_slash_space {66996}; // " / "
 constexpr game::StrImm this_is_not_a_particle_nl {67449}; // "................. This is not a particle!?!\n"
 constexpr game::StrImm too_low_nl {67456}; // ") too low!\n"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -75,10 +77,10 @@ void ad_finish_particle (Ent self)
 		return;
 	}
 	// if (self.owner.ad_pemit_tcount > 0)
-	if (E(self->owner)->ad_pemit_tcount > 0.0f)
+	if (E (self->owner)->ad_pemit_tcount > 0.0f)
 	{
 		// self.owner.ad_pemit_tcount = self.owner.ad_pemit_tcount - 1;
-		self->owner.set (&qfields::ad_pemit_tcount, E(self->owner)->ad_pemit_tcount - 1.0f);
+		self->owner.set (&qfields::ad_pemit_tcount, E (self->owner)->ad_pemit_tcount - 1.0f);
 	}
 	// self.velocity = ad_VEC_ORIGIN;  // no more movement
 	self.set (&qfields::velocity, G->VEC_ORIGIN_);
@@ -104,7 +106,7 @@ void ad_finish_particle (Ent self)
 		G->ad_part_total = G->ad_part_total - 1.0f;
 	}
 	// if (ad_part_free.ad_classtype != ad_CT_PARTICLE) {
-	if (E(G->ad_part_free)->ad_classtype != G->GH_HOLD_SPEED_)
+	if (E (G->ad_part_free)->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_RETURN]\b Current free particle is wrong classtype!!\n");
 		bi::dprint (qstr::current_free_particle_is_wrong_classtype);
@@ -112,7 +114,7 @@ void ad_finish_particle (Ent self)
 		return;
 	}
 	// self.ad_entchain = ad_part_free.ad_entchain;  // link new particle forward in chain
-	self.set (&qfields::ad_entchain, E(G->ad_part_free)->ad_entchain);
+	self.set (&qfields::ad_entchain, E (G->ad_part_free)->ad_entchain);
 	// ad_part_free.ad_entchain = self;    // link free particle to new particle
 	G->ad_part_free.set (&qfields::ad_entchain, self);
 	// if (ad_part_debug == 2) {
@@ -121,7 +123,11 @@ void ad_finish_particle (Ent self)
 		// dprint("Return Free ("); dprint(ftos(ad_part_free.cnt));
 		// dprint(") Next ("); dprint(ftos(ad_part_free.ad_entchain.cnt));
 		// dprint(")\n");
-		game::dprint (qstr::return_free, E(G->ad_part_free)->cnt, qstr::next, E(E(G->ad_part_free)->ad_entchain)->cnt, qstr::nl);
+		game::dprint (qstr::return_free,
+		              E (G->ad_part_free)->cnt,
+		              qstr::next,
+		              E (E (G->ad_part_free)->ad_entchain)->cnt,
+		              qstr::nl);
 	}
 	// };
 }
@@ -135,7 +141,7 @@ Ent ad_fetch_particle ()
 	// ad_tpart_ret = world;  // Default - no particle returned
 	ad_tpart_ret = G->world.ofs ();
 	// if (ad_part_control.count < ad_PARTICLE_BUFFER) return ad_tpart_ret;
-	if (E(G->ad_part_control)->count < G->VR_HANDGUARD_MAIN_)
+	if (E (G->ad_part_control)->count < G->VR_HANDGUARD_MAIN_)
 	{
 		return Ent (ad_tpart_ret);
 	}
@@ -143,13 +149,13 @@ Ent ad_fetch_particle ()
 	if (G->ad_part_debug == 1.0f)
 	{
 		// sprint(ad_client_ent, "CREATE Particle ("); sprint(ad_client_ent, ftos(ad_part_total));
-		qc::sprint(G->ad_client_ent, qstr::create_particle);
-		qc::sprint(G->ad_client_ent, game::Str (QI(bi::ftos (G->ad_part_total).bits ())));
+		qc::sprint (G->ad_client_ent, qstr::create_particle);
+		qc::sprint (G->ad_client_ent, game::Str (QI (bi::ftos (G->ad_part_total).bits ())));
 		// sprint(ad_client_ent, "/"); sprint(ad_client_ent, ftos(ad_part_max));
-		qc::sprint(G->ad_client_ent, qstr::slash);
-		qc::sprint(G->ad_client_ent, game::Str (QI(bi::ftos (G->ad_part_max).bits ())));
+		qc::sprint (G->ad_client_ent, qstr::slash);
+		qc::sprint (G->ad_client_ent, game::Str (QI (bi::ftos (G->ad_part_max).bits ())));
 		// sprint(ad_client_ent, ")\n");
-		qc::sprint(G->ad_client_ent, qstr::nl);
+		qc::sprint (G->ad_client_ent, qstr::nl);
 	}
 	// if (ad_part_total >= ad_part_max - 1) {
 	if (G->ad_part_total >= (G->ad_part_max - 1.0f))
@@ -168,7 +174,7 @@ Ent ad_fetch_particle ()
 		return Ent (ad_tpart_ret);
 	}
 	// if (ad_part_free.ad_classtype != ad_CT_PARTICLE) {
-	if (E(G->ad_part_free)->ad_classtype != G->GH_HOLD_SPEED_)
+	if (E (G->ad_part_free)->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_FETCH]\b Current free particle is wrong classtype!!\n");
 		bi::dprint (qstr::current_free_particle_is_wrong_classtype_2);
@@ -176,7 +182,7 @@ Ent ad_fetch_particle ()
 		return Ent (ad_tpart_ret);
 	}
 	// else if (ad_part_free.ad_entchain.ad_classtype != ad_CT_PARTICLE) {
-	if (E(E(G->ad_part_free)->ad_entchain)->ad_classtype != G->GH_HOLD_SPEED_)
+	if (E (E (G->ad_part_free)->ad_entchain)->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_FETCH]\b Next free particle is wrong classtype!!\n");
 		// dprint("Free ("); dprint(ftos(ad_part_free.cnt));
@@ -184,14 +190,23 @@ Ent ad_fetch_particle ()
 		// dprint(") Next ("); dprint(ftos(ad_part_free.ad_entchain.cnt));
 		// dprint(") Ctype ("); dprint(ftos(ad_part_free.ad_entchain.ad_classtype));
 		// dprint(")\n");
-		game::dprint (qstr::next_free_particle_is_wrong_classtype, qstr::free, E(G->ad_part_free)->cnt, qstr::ctype, E(G->ad_part_free)->ad_classtype, qstr::next, E(E(G->ad_part_free)->ad_entchain)->cnt, qstr::ctype, E(E(G->ad_part_free)->ad_entchain)->ad_classtype, qstr::nl);
+		game::dprint (qstr::next_free_particle_is_wrong_classtype,
+		              qstr::free,
+		              E (G->ad_part_free)->cnt,
+		              qstr::ctype,
+		              E (G->ad_part_free)->ad_classtype,
+		              qstr::next,
+		              E (E (G->ad_part_free)->ad_entchain)->cnt,
+		              qstr::ctype,
+		              E (E (G->ad_part_free)->ad_entchain)->ad_classtype,
+		              qstr::nl);
 		// return (ad_tpart_ret);
 		return Ent (ad_tpart_ret);
 	}
 	// ad_tpart_ret = ad_part_free.ad_entchain;    // return next free particle
-	ad_tpart_ret = E(G->ad_part_free)->ad_entchain.ofs ();
+	ad_tpart_ret = E (G->ad_part_free)->ad_entchain.ofs ();
 	// ad_part_free.ad_entchain = ad_tpart_ret.ad_entchain; // Skip forward in the chain
-	G->ad_part_free.set (&qfields::ad_entchain, E(ad_tpart_ret)->ad_entchain);
+	G->ad_part_free.set (&qfields::ad_entchain, E (ad_tpart_ret)->ad_entchain);
 	// ad_part_total = ad_part_total + 1;
 	G->ad_part_total = G->ad_part_total + 1.0f;
 	// ad_tpart_ret.ad_part_active = ad_TRUE;
@@ -202,7 +217,7 @@ Ent ad_fetch_particle ()
 		// dprint("Fetch Free ("); dprint(ftos(ad_part_free.cnt));
 		// dprint(") return ("); dprint(ftos(ad_tpart_ret.cnt));
 		// dprint(")\n");
-		game::dprint (qstr::fetch_free, E(G->ad_part_free)->cnt, qstr::return_, E(ad_tpart_ret)->cnt, qstr::nl);
+		game::dprint (qstr::fetch_free, E (G->ad_part_free)->cnt, qstr::return_, E (ad_tpart_ret)->cnt, qstr::nl);
 	}
 	// return (ad_tpart_ret);
 	return Ent (ad_tpart_ret);
@@ -232,7 +247,8 @@ void ad_generate_particlechain (Ent self)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(ad_pcount < G->QVR_VRBITS0_OFFHAND_RELOADING_)) break;
+			if (!(ad_pcount < G->QVR_VRBITS0_OFFHAND_RELOADING_))
+				break;
 			// ad_part = spawn();
 			G->ad_part = Ent (bi::spawn ().ofs ());
 			// ad_part.solid = ad_SOLID_NOT;
@@ -248,14 +264,14 @@ void ad_generate_particlechain (Ent self)
 			// if (ad_engine == ad_ENG_DPEXT) ad_part.effects = ad_part.effects + ad_EF_NOSHADOW;
 			if (G->ad_engine == G->VR_ATT_DAGGER_)
 			{
-				G->ad_part.set (&qfields::effects, E(G->ad_part)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+				G->ad_part.set (&qfields::effects, E (G->ad_part)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 			}
 			// ad_part.cnt = self.count + ad_pcount;
 			G->ad_part.set (&qfields::cnt, self->count + ad_pcount);
 			// ad_pcount = ad_pcount + 1;  // Increase loop
 			ad_pcount = ad_pcount + 1.0f;
 			// if (ad_part_prev.ad_classtype != ad_CT_PARTICLE)
-			if (E(ad_part_prev)->ad_classtype != G->GH_HOLD_SPEED_)
+			if (E (ad_part_prev)->ad_classtype != G->GH_HOLD_SPEED_)
 			{
 				// ad_part_first = ad_part;   // NEW CHAIN - setup all entity pointers
 				ad_part_first = G->ad_part.ofs ();
@@ -272,13 +288,13 @@ void ad_generate_particlechain (Ent self)
 		// self.count = self.count + ad_PARTICLE_BANK;
 		self.set (&qfields::count, self->count + G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// if (ad_part_start.ad_classtype != ad_CT_PARTICLE) {
-		if (E(G->ad_part_start)->ad_classtype != G->GH_HOLD_SPEED_)
+		if (E (G->ad_part_start)->ad_classtype != G->GH_HOLD_SPEED_)
 		{
 			// ad_part_start = ad_part.ad_entchain = ad_part_first;
 			G->ad_part.set (&qfields::ad_entchain, Ent (ad_part_first));
 			G->ad_part_start = Ent (ad_part_first);
 			// ad_part_free = ad_part_first.ad_entchain;  // Move forward 1
-			G->ad_part_free = E(ad_part_first)->ad_entchain;
+			G->ad_part_free = E (ad_part_first)->ad_entchain;
 			// ad_part_end = ad_part;
 			G->ad_part_end = G->ad_part;
 			// else {
@@ -314,9 +330,9 @@ void ad_setup_particlechain ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_particlechain);
 	// ad_setup_particleprecache();
-	qc::ad_setup_particleprecache();
+	qc::ad_setup_particleprecache ();
 	// if (ad_part_control.ad_classtype != ad_CT_PARTICLECONT) {
-	if (E(G->ad_part_control)->ad_classtype != G->ad_CG_TEMPENT)
+	if (E (G->ad_part_control)->ad_classtype != G->ad_CG_TEMPENT)
 	{
 		// ad_part_control = spawn();
 		G->ad_part_control = Ent (bi::spawn ().ofs ());
@@ -348,14 +364,14 @@ void ad_extend_particlechain ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_extend_particlechain);
-	float ad_new_part_max = F(77155); // (read before written on a path: the VM's slot)
+	float ad_new_part_max = F (77155); // (read before written on a path: the VM's slot)
 	// if (ad_part_control.ad_classtype != ad_CT_PARTICLECONT) return;
-	if (E(G->ad_part_control)->ad_classtype != G->ad_CG_TEMPENT)
+	if (E (G->ad_part_control)->ad_classtype != G->ad_CG_TEMPENT)
 	{
 		return;
 	}
 	// if (ad_part_control.waitmin) return;
-	if (E(G->ad_part_control)->waitmin != 0.0f)
+	if (E (G->ad_part_control)->waitmin != 0.0f)
 	{
 		return;
 	}
@@ -365,13 +381,13 @@ void ad_extend_particlechain ()
 		ad_new_part_max = G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_;
 	}
 	// if (world.ad_particlemax > 0) {
-	if (E(G->world)->ad_particlemax > 0.0f)
+	if (E (G->world)->ad_particlemax > 0.0f)
 	{
 		// if (ad_new_part_max < world.ad_particlemax)
-		if (ad_new_part_max < E(G->world)->ad_particlemax)
+		if (ad_new_part_max < E (G->world)->ad_particlemax)
 		{
 			// ad_new_part_max = world.ad_particlemax;
-			ad_new_part_max = E(G->world)->ad_particlemax;
+			ad_new_part_max = E (G->world)->ad_particlemax;
 		}
 		// if (ad_part_max > ad_new_part_max) return;
 	}
@@ -461,37 +477,37 @@ namespace qct
 {
 void ad_finish_particle ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_finish_particle (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_fetch_particle ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_fetch_particle ().ofs ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::ad_fetch_particle ().ofs ();
 }
 void ad_generate_particlechain ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_generate_particlechain (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_setup_particlechain ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_setup_particlechain ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_extend_particlechain ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_extend_particlechain ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_setup_particleprecache ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_setup_particleprecache ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

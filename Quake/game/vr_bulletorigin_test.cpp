@@ -21,7 +21,7 @@
 
 #ifdef QVR_TESTS
 
-#include <stdio.h>
+	#include <stdio.h>
 
 namespace
 {
@@ -31,17 +31,17 @@ namespace qb
 namespace bi = game::bi;
 using game::Str;
 
-constexpr int boArmed = 3;			// the armed cases: a native grunt, a native enforcer, a picked-up shotgun
-constexpr int boDrawFrames = 10;	// frames held before the shots: their arms drawn (weapondrawnpose 21/22 known)
-constexpr int boGiveUp = 300;		// frames: a safety net (a gun never drawn)
+constexpr int boArmed = 3; // the armed cases: a native grunt, a native enforcer, a picked-up shotgun
+constexpr int boDrawFrames = 10; // frames held before the shots: their arms drawn (weapondrawnpose 21/22 known)
+constexpr int boGiveUp = 300; // frames: a safety net (a gun never drawn)
 constexpr float boMuzzleTol = 1.0f; // units
-constexpr float boSrcTol = 0.05f;	// units: the vanilla src is plain arithmetic
+constexpr float boSrcTol = 0.05f; // units: the vanilla src is plain arithmetic
 constexpr int boMsgs = 8;
 constexpr float boFlNotarget = 64.0f, boFlGodmode = 128.0f;
 
 struct BulletOrigin
 {
-	game::Ent g[boArmed]{};
+	game::Ent g[boArmed] {};
 	int frames;
 	float flags0; // the player's flags as they were
 	char msgs[boMsgs][240];
@@ -49,24 +49,26 @@ struct BulletOrigin
 };
 BulletOrigin bo;
 
-const char *const boNames[boArmed] = {"a replaced grunt's own gun", "a replaced enforcer's own rifle", "a grunt's picked-up shotgun"};
+const char* const boNames[boArmed] = {"a replaced grunt's own gun",
+                                      "a replaced enforcer's own rifle",
+                                      "a grunt's picked-up shotgun"};
 
-char *boMsg ()
+char* boMsg ()
 {
 	return bo.msgs[bo.msg++ % boMsgs]; // (PR_SetEngineString keeps the pointer: a ring of buffers)
 }
 
-void boCheck (bool ok, const char *what)
+void boCheck (bool ok, const char* what)
 {
 	qc::VR_AGT_Check (Str (Str (PR_SetEngineString (what))), ok ? 1.0f : 0.0f);
 }
 
-void boSetCvar (qcvm_t *vm, const char *name, const char *val)
+void boSetCvar (qcvm_t* vm, const char* name, const char* val)
 {
 	bi::cvar_set (Str (PR_SetEngineString (name)), Str (PR_SetEngineString (val)));
 }
 
-glm::vec3 boAhead (const game::Ent &p, float fw, float side)
+glm::vec3 boAhead (const game::Ent& p, float fw, float side)
 {
 	const float yaw = E (p)->angles.y * 0.0174533f;
 	const glm::vec3 f (qbi::cos (yaw), qbi::sin (yaw), 0.0f);
@@ -75,7 +77,7 @@ glm::vec3 boAhead (const game::Ent &p, float fw, float side)
 }
 
 // 1. A vanilla grunt's EnemyFireBullets from 10 units along its own facing, whatever v_forward was.
-void boVanilla (qcvm_t *vm, QG_VIEW *G, const game::Ent &p)
+void boVanilla (qcvm_t* vm, QG_VIEW* G, const game::Ent& p)
 {
 	const game::Ent g = qc::VR_AGRT_Make (0.0f, boAhead (p, 200.0f, 0.0f), 0.0f);
 	const game::Ent oldself = G->self;
@@ -94,11 +96,22 @@ void boVanilla (qcvm_t *vm, QG_VIEW *G, const game::Ent &p)
 	const glm::vec3 src = G->vr_tracer_from;
 	const float staleOff = qbi::vlen (stale - want);
 	G->self = oldself;
-	Con_Printf ("bulletorigin: vanilla grunt at %.1f %.1f %.1f: src %.2f %.2f %.2f, want %.2f %.2f %.2f\n", E (g)->origin.x,
-				E (g)->origin.y, E (g)->origin.z, src.x, src.y, src.z, want.x, want.y, want.z);
+	Con_Printf ("bulletorigin: vanilla grunt at %.1f %.1f %.1f: src %.2f %.2f %.2f, want %.2f %.2f %.2f\n",
+	            E (g)->origin.x,
+	            E (g)->origin.y,
+	            E (g)->origin.z,
+	            src.x,
+	            src.y,
+	            src.z,
+	            want.x,
+	            want.y,
+	            want.z);
 	const float off = qveq (src, none) ? 999.0f : qbi::vlen (src - want);
-	char *s = boMsg ();
-	snprintf (s, sizeof bo.msgs[0], "a vanilla grunt fires from 10 units along its own facing at 0.7 of its height (%.2f off; a stale v_forward 90 deg away)", off);
+	char* s = boMsg ();
+	snprintf (s,
+	          sizeof bo.msgs[0],
+	          "a vanilla grunt fires from 10 units along its own facing at 0.7 of its height (%.2f off; a stale v_forward 90 deg away)",
+	          off);
 	boCheck (off <= boSrcTol, s);
 	s = boMsg ();
 	snprintf (s, sizeof bo.msgs[0], "the stale v_forward's spot is not the right one (%.1f off: the case can tell)", staleOff);
@@ -112,9 +125,9 @@ namespace qc
 
 void VR_BulletOrigin_Frame ()
 {
-	qcvm_t *const vm = qcvm;
-	float *const qg = vm->globals;
-	QG_VIEW *const G = (QG_VIEW *)qg;
+	qcvm_t* const vm = qcvm;
+	float* const qg = vm->globals;
+	QG_VIEW* const G = (QG_VIEW*)qg;
 	const game::Ent p = G->vr_agt_player;
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -147,7 +160,7 @@ void VR_BulletOrigin_Frame ()
 	{
 		const game::Ent g = bo.g[i];
 		const game::Ent pr = E (g)->vr_ag_prop;
-		char *s = boMsg ();
+		char* s = boMsg ();
 		if (!pr)
 		{
 			snprintf (s, sizeof bo.msgs[0], "%s: no drawn gun", boNames[i]);
@@ -161,10 +174,24 @@ void VR_BulletOrigin_Frame ()
 		const bool fired = !qveq (o, glm::vec3 (0.0f, 0.0f, -99999.0f));
 		const float off = fired ? qbi::vlen (o - m) : 999.0f;
 		const float body = fired ? qbi::vlen (o - E (g)->origin) : 0.0f;
-		Con_Printf ("bulletorigin: %s (native %g, two guns %d): shot from %.1f %.1f %.1f, muzzle %.1f %.1f %.1f\n", boNames[i],
-					native, E (g)->vr_ag_prop2 ? 1 : 0, o.x, o.y, o.z, m.x, m.y, m.z);
-		snprintf (s, sizeof bo.msgs[0], "%s: its shot from its drawn muzzle (%.2f off, %.1f from its origin; its own gun %g)%s",
-				  boNames[i], off, body, native, fired ? "" : ": no shot");
+		Con_Printf ("bulletorigin: %s (native %g, two guns %d): shot from %.1f %.1f %.1f, muzzle %.1f %.1f %.1f\n",
+		            boNames[i],
+		            native,
+		            E (g)->vr_ag_prop2 ? 1 : 0,
+		            o.x,
+		            o.y,
+		            o.z,
+		            m.x,
+		            m.y,
+		            m.z);
+		snprintf (s,
+		          sizeof bo.msgs[0],
+		          "%s: its shot from its drawn muzzle (%.2f off, %.1f from its origin; its own gun %g)%s",
+		          boNames[i],
+		          off,
+		          body,
+		          native,
+		          fired ? "" : ": no shot");
 		boCheck (fired && off <= boMuzzleTol && (i == 2 || native != 0.0f), s);
 	}
 	for (int i = 0; i < boArmed; i++)

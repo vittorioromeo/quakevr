@@ -170,8 +170,8 @@ constexpr game::StrImm tr_bosschthon {69998}; // "TR_BOSSCHTHON"
 constexpr game::StrImm was_blown_apart_by_chthon_nl {69999}; // " was blown apart by Chthon\n"
 constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -185,23 +185,23 @@ void ad_idchthon_tracking ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_idchthon_tracking);
 	// if (!self.enemy) {
-	if (!E(G->self)->enemy)
+	if (!E (G->self)->enemy)
 	{
 		// self.enemy = find(world, classname, "player");
 		game::self ().set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 		// if (!self.enemy) self.enemy = world;
-		if (!E(G->self)->enemy)
+		if (!E (G->self)->enemy)
 		{
 			game::self ().set (&qfields::enemy, G->world);
 		}
 		// if (self.enemy.flags & ad_FL_NOTARGET) self.enemy = world;
 	}
-	if ((float)((int)E(E(G->self)->enemy)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)E (E (G->self)->enemy)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 	{
 		game::self ().set (&qfields::enemy, G->world);
 		// else if (self.enemy.items & ad_IT_INVISIBILITY) self.enemy = world;
 	}
-	else if ((float)((int)E(E(G->self)->enemy)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
+	else if ((float)((int)E (E (G->self)->enemy)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
 	{
 		game::self ().set (&qfields::enemy, G->world);
 		// else if (ad_intermission_running > 0) self.enemy = world;
@@ -216,14 +216,14 @@ void ad_idchthon_tracking ()
 		game::self ().set (&qfields::enemy, G->world);
 		// else if (self.enemy.health < 1) self.enemy = world;
 	}
-	else if (E(E(G->self)->enemy)->health < 1.0f)
+	else if (E (E (G->self)->enemy)->health < 1.0f)
 	{
 		game::self ().set (&qfields::enemy, G->world);
 	}
 	// if (self.enemy) self.ad_th_missile();
-	if (E(G->self)->enemy)
+	if (E (G->self)->enemy)
 	{
-		QCALLD(E(G->self)->ad_th_missile);
+		QCALLD (E (G->self)->ad_th_missile);
 	}
 	// };
 }
@@ -517,60 +517,60 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_idchthon_missile);
 	float ad_projlen;
-	int t2 = I(86474); // (read before written on a path: the VM's slot)
+	int t2 = I (86474); // (read before written on a path: the VM's slot)
 	int t1;
 	glm::vec3 ad_offang, ad_org, ad_vec, ad_dir, ad_mdest, ad_avel, v0;
 	// if (!self.enemy || self.enemy.health < 1 ||
-	t1 = QI(QCPP_ENOT(E(G->self)->enemy));
+	t1 = QI (QCPP_ENOT (E (G->self)->enemy));
 	if (!t1)
 	{
-		t2 = QI(E(E(G->self)->enemy)->health < 1.0f);
+		t2 = QI (E (E (G->self)->enemy)->health < 1.0f);
 	}
-	t1 = QI(QF(t1) || QF(t2));
+	t1 = QI (QF (t1) || QF (t2));
 	// ad_intermission_running > 0 || ad_cinematic_running > 0) {
-	t1 = QI(QF(t1) || (G->ad_intermission_running > 0.0f));
-	if (QF(t1) || (G->ad_cinematic_running > 0.0f))
+	t1 = QI (QF (t1) || (G->ad_intermission_running > 0.0f));
+	if (QF (t1) || (G->ad_cinematic_running > 0.0f))
 	{
 		// self.ad_th_stand();
-		QCALLD(E(G->self)->ad_th_stand);
+		QCALLD (E (G->self)->ad_th_stand);
 		// return;
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, qstr::chthon_attack1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, qstr::chthon_attack1_wav, 1.0f, G->TRUE_);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
-	ad_offang = bi::vectoangles (E(E(G->self)->enemy)->origin - E(G->self)->origin);
+	ad_offang = bi::vectoangles (E (E (G->self)->enemy)->origin - E (G->self)->origin);
 	// makevectors (ad_offang);
 	bi::makevectors (ad_offang);
 	// ad_org = self.origin + ad_orgofs_x*v_forward + ad_orgofs_y*v_right + ad_orgofs_z*'0 0 1';
-	v0 = E(G->self)->origin + (ad_orgofs.x * G->v_forward);
+	v0 = E (G->self)->origin + (ad_orgofs.x * G->v_forward);
 	v0 = v0 + (ad_orgofs.y * G->v_right);
-	ad_org = v0 + (ad_orgofs.z * glm::vec3(0.0f, 0.0f, 1.0f));
+	ad_org = v0 + (ad_orgofs.z * glm::vec3 (0.0f, 0.0f, 1.0f));
 	// self.ad_attack_speed = 300;
 	game::self ().set (&qfields::ad_attack_speed, 300.0f);
 	// if (ad_skill > ad_SKILL_NORMAL) {
 	if (G->ad_skill > G->TRUE_)
 	{
 		// ad_projlen = vlen(self.enemy.origin - ad_org) / self.ad_attack_speed;
-		ad_projlen = qbi::vlen(E(E(G->self)->enemy)->origin - ad_org) / E(G->self)->ad_attack_speed;
+		ad_projlen = qbi::vlen (E (E (G->self)->enemy)->origin - ad_org) / E (G->self)->ad_attack_speed;
 		// ad_vec = self.enemy.velocity;
-		ad_vec = E(E(G->self)->enemy)->velocity;
+		ad_vec = E (E (G->self)->enemy)->velocity;
 		// ad_vec_z = 0;
 		ad_vec.z = 0.0f;
 		// ad_mdest = self.enemy.origin + ad_projlen * ad_vec;
-		ad_mdest = E(E(G->self)->enemy)->origin + (ad_projlen * ad_vec);
+		ad_mdest = E (E (G->self)->enemy)->origin + (ad_projlen * ad_vec);
 		// else ad_mdest = self.enemy.origin;
 	}
 	else
 	{
-		ad_mdest = E(E(G->self)->enemy)->origin;
+		ad_mdest = E (E (G->self)->enemy)->origin;
 		// ad_dir = normalize (ad_mdest - ad_org);
 	}
-	ad_dir = qbi::normalize(ad_mdest - ad_org);
+	ad_dir = qbi::normalize (ad_mdest - ad_org);
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand);
+	ad_avel = qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand);
 	// ad_Launch_Missile (ad_org, ad_dir, ad_avel, ad_CT_PROJ_LAVA, self.ad_attack_speed);
-	qc::ad_Launch_Missile(game::self (), ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_LAVA, E(G->self)->ad_attack_speed);
+	qc::ad_Launch_Missile (game::self (), ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_LAVA, E (G->self)->ad_attack_speed);
 	// };
 }
 
@@ -591,12 +591,12 @@ void ad_idchthon_face (Ent self)
 		}
 		// if (self.enemy.flags & ad_FL_NOTARGET) self.enemy = world;
 	}
-	if ((float)((int)E(self->enemy)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)E (self->enemy)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 	{
 		self.set (&qfields::enemy, G->world);
 		// else if (self.enemy.items & ad_IT_INVISIBILITY) self.enemy = world;
 	}
-	else if ((float)((int)E(self->enemy)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
+	else if ((float)((int)E (self->enemy)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
 	{
 		self.set (&qfields::enemy, G->world);
 		// else if (ad_intermission_running > 0) self.enemy = world;
@@ -611,14 +611,14 @@ void ad_idchthon_face (Ent self)
 		self.set (&qfields::enemy, G->world);
 		// else if (self.enemy.health < 1) self.enemy = world;
 	}
-	else if (E(self->enemy)->health < 1.0f)
+	else if (E (self->enemy)->health < 1.0f)
 	{
 		self.set (&qfields::enemy, G->world);
 	}
 	// if (self.enemy) ad_ai_face();
 	if (self->enemy)
 	{
-		qc::ad_ai_face(self);
+		qc::ad_ai_face (self);
 	}
 	// };
 }
@@ -710,7 +710,7 @@ void ad_idchthon_missile9 ()
 	const FnFrame frame (fnum::ad_idchthon_missile9);
 	// void() ad_idchthon_missile9 =[ $attack9, ad_idchthon_missile10 ] {ad_idchthon_missile('100 100 200');};
 	game::self ().state (65.0f, G->ad_idchthon_missile10);
-	qc::ad_idchthon_missile (glm::vec3(100.0f, 100.0f, 200.0f));
+	qc::ad_idchthon_missile (glm::vec3 (100.0f, 100.0f, 200.0f));
 }
 
 // ad/ad_mon_bossidchthon.qc:156
@@ -820,7 +820,7 @@ void ad_idchthon_missile20 ()
 	const FnFrame frame (fnum::ad_idchthon_missile20);
 	// void() ad_idchthon_missile20 =[ $attack20, ad_idchthon_missile21 ] {ad_idchthon_missile('100 -100 200');};
 	game::self ().state (76.0f, G->ad_idchthon_missile21);
-	qc::ad_idchthon_missile (glm::vec3(100.0f, -100.0f, 200.0f));
+	qc::ad_idchthon_missile (glm::vec3 (100.0f, -100.0f, 200.0f));
 }
 
 // ad/ad_mon_bossidchthon.qc:167
@@ -870,12 +870,12 @@ void ad_idchthon_rise2 (Ent self)
 	// void() ad_idchthon_rise2 =[ $rise2, ad_idchthon_rise3 ] {
 	self.state (1.0f, G->ad_idchthon_rise3);
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_NORM);};
-	F(OFS_PARM2) = self->ad_sight_sound.bits ();
-	I(OFS_PARM0) = self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(600736, 5, qct::sound);
+	F (OFS_PARM2) = self->ad_sight_sound.bits ();
+	I (OFS_PARM0) = self.ofs ();
+	F (OFS_PARM1) = G->VR_ATT_DAGGER_;
+	F (OFS_PARM3) = 1.0f;
+	F (OFS_PARM4) = G->TRUE_;
+	QCPP_CALL (600736, 5, qct::sound);
 }
 
 // ad/ad_mon_bossidchthon.qc:175
@@ -1032,7 +1032,7 @@ void ad_idchthon_awake (Ent self)
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.velocity = '0 0 0';
-	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setmodel(self, self.mdl);     // Setup model
 	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
@@ -1055,19 +1055,19 @@ void ad_idchthon_awake (Ent self)
 		self.set (&qfields::ad_traileffectnum, bi::particleeffectnum (self->ad_dpp_name));
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
-	qc::WriteByte(G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord(G->cVR_OffHand, self->origin.x);
+	qc::WriteCoord (G->cVR_OffHand, self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord(G->cVR_OffHand, self->origin.y);
+	qc::WriteCoord (G->cVR_OffHand, self->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord(G->cVR_OffHand, self->origin.z);
+	qc::WriteCoord (G->cVR_OffHand, self->origin.z);
 	// sound (self, ad_CHAN_WEAPON, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	qc::sound(self, G->TRUE_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->TRUE_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
 	// ad_idchthon_rise1 ();
-	qc::ad_idchthon_rise1();
+	qc::ad_idchthon_rise1 ();
 	// };
 }
 
@@ -1353,48 +1353,48 @@ void ad_lightning_fire ()
 		// self = ad_le1;
 		G->self = G->ad_le1;
 		// ad_func_door_go_down ();
-		qc::ad_func_door_go_down(game::self ());
+		qc::ad_func_door_go_down (game::self ());
 		// self = ad_le2;
 		G->self = G->ad_le2;
 		// ad_func_door_go_down ();
-		qc::ad_func_door_go_down(game::self ());
+		qc::ad_func_door_go_down (game::self ());
 		// return;
 		return;
 	}
 	// ad_p1 = (ad_le1.mins + ad_le1.maxs) * 0.5;
-	ad_p1 = (E(G->ad_le1)->mins + E(G->ad_le1)->maxs) * 0.5f;
+	ad_p1 = (E (G->ad_le1)->mins + E (G->ad_le1)->maxs) * 0.5f;
 	// ad_p1_z = ad_le1.absmin_z - 16;
-	ad_p1.z = E(G->ad_le1)->absmin.z - 16.0f;
+	ad_p1.z = E (G->ad_le1)->absmin.z - 16.0f;
 	// ad_p2 = (ad_le2.mins + ad_le2.maxs) * 0.5;
-	ad_p2 = (E(G->ad_le2)->mins + E(G->ad_le2)->maxs) * 0.5f;
+	ad_p2 = (E (G->ad_le2)->mins + E (G->ad_le2)->maxs) * 0.5f;
 	// ad_p2_z = ad_le2.absmin_z - 16;
-	ad_p2.z = E(G->ad_le2)->absmin.z - 16.0f;
+	ad_p2.z = E (G->ad_le2)->absmin.z - 16.0f;
 	// ad_p2 = ad_p2 - normalize(ad_p2-ad_p1)*100;
-	v0 = qbi::normalize(ad_p2 - ad_p1) * 100.0f;
+	v0 = qbi::normalize (ad_p2 - ad_p1) * 100.0f;
 	ad_p2 = ad_p2 - v0;
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_lightning_fire;
 	game::self ().set (&qfields::think, G->ad_lightning_fire);
 	// WriteByte (ad_MSG_ALL, ad_SVC_TEMPENTITY);
-	qc::WriteByte(G->VR_ATT_DAGGER_, G->SVC_TEMPENTITY_);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_ALL, ad_TE_LIGHTNING3);
-	qc::WriteByte(G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity (ad_MSG_ALL, world); WriteByte (ad_MSG_ALL, 0);
-	qc::WriteEntity(G->VR_ATT_DAGGER_, G->world);
-	qc::WriteByte(G->VR_ATT_DAGGER_, 0.0f);
+	qc::WriteEntity (G->VR_ATT_DAGGER_, G->world);
+	qc::WriteByte (G->VR_ATT_DAGGER_, 0.0f);
 	// WriteCoord (ad_MSG_ALL, ad_p1_x);
-	qc::WriteCoord(G->VR_ATT_DAGGER_, ad_p1.x);
+	qc::WriteCoord (G->VR_ATT_DAGGER_, ad_p1.x);
 	// WriteCoord (ad_MSG_ALL, ad_p1_y);
-	qc::WriteCoord(G->VR_ATT_DAGGER_, ad_p1.y);
+	qc::WriteCoord (G->VR_ATT_DAGGER_, ad_p1.y);
 	// WriteCoord (ad_MSG_ALL, ad_p1_z);
-	qc::WriteCoord(G->VR_ATT_DAGGER_, ad_p1.z);
+	qc::WriteCoord (G->VR_ATT_DAGGER_, ad_p1.z);
 	// WriteCoord (ad_MSG_ALL, ad_p2_x);
-	qc::WriteCoord(G->VR_ATT_DAGGER_, ad_p2.x);
+	qc::WriteCoord (G->VR_ATT_DAGGER_, ad_p2.x);
 	// WriteCoord (ad_MSG_ALL, ad_p2_y);
-	qc::WriteCoord(G->VR_ATT_DAGGER_, ad_p2.y);
+	qc::WriteCoord (G->VR_ATT_DAGGER_, ad_p2.y);
 	// WriteCoord (ad_MSG_ALL, ad_p2_z);
-	qc::WriteCoord(G->VR_ATT_DAGGER_, ad_p2.z);
+	qc::WriteCoord (G->VR_ATT_DAGGER_, ad_p2.z);
 	// };
 }
 
@@ -1414,8 +1414,8 @@ void ad_lightning_use ()
 	// ad_le2 = find( ad_le1, target, "lightning");
 	G->ad_le2 = Ent (bi::find (G->ad_le1, fld::target, qstr::lightning).ofs ());
 	// if (!ad_le1 || !ad_le2) {
-	t1 = QCPP_ENOT(G->ad_le2);
-	if (QCPP_ENOT(G->ad_le1) || t1)
+	t1 = QCPP_ENOT (G->ad_le2);
+	if (QCPP_ENOT (G->ad_le1) || t1)
 	{
 		// dprint ("\b[CHTHON]\b missing lightning targets\n");
 		bi::dprint (qstr::missing_lightning_targets_nl);
@@ -1423,22 +1423,22 @@ void ad_lightning_use ()
 		return;
 	}
 	// (ad_le1.state != ad_STATE_TOP && ad_le1.state != ad_STATE_BOTTOM)
-	t0 = E(G->ad_le1)->state != G->cVR_OffHand;
-	if (QI(t0))
+	t0 = E (G->ad_le1)->state != G->cVR_OffHand;
+	if (QI (t0))
 	{
-		t1 = E(G->ad_le1)->state != G->TRUE_;
+		t1 = E (G->ad_le1)->state != G->TRUE_;
 	}
 	t0 = t0 && t1;
 	// || (ad_le2.state != ad_STATE_TOP && ad_le2.state != ad_STATE_BOTTOM)
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = E(G->ad_le2)->state != G->cVR_OffHand && E(G->ad_le2)->state != G->TRUE_;
+		t1 = E (G->ad_le2)->state != G->cVR_OffHand && E (G->ad_le2)->state != G->TRUE_;
 	}
 	t0 = t0 || t1;
 	// || (ad_le1.state != ad_le2.state) )
-	if (!QI(t0))
+	if (!QI (t0))
 	{
-		t1 = E(G->ad_le1)->state != E(G->ad_le2)->state;
+		t1 = E (G->ad_le1)->state != E (G->ad_le2)->state;
 	}
 	if (t0 || t1)
 	{
@@ -1452,9 +1452,9 @@ void ad_lightning_use ()
 	// ad_lightning_end = time + 1;
 	G->ad_lightning_end = G->time + 1.0f;
 	// sound (self, ad_CHAN_VOICE, "misc/power.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::misc_power_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::misc_power_wav, 1.0f, G->TRUE_);
 	// ad_lightning_fire ();
-	qc::ad_lightning_fire();
+	qc::ad_lightning_fire ();
 	// self = find (world, classname, "monster_boss");
 	G->self = Ent (bi::find (G->world, fld::classname, qstr::monster_boss).ofs ());
 	// if (!self) return;
@@ -1465,30 +1465,30 @@ void ad_lightning_use ()
 	// self.enemy = ad_activator;
 	game::self ().set (&qfields::enemy, G->ad_activator);
 	// if (ad_le1.state == ad_STATE_TOP && self.health > 0) {
-	if (E(G->ad_le1)->state == G->cVR_OffHand && E(G->self)->health > 0.0f)
+	if (E (G->ad_le1)->state == G->cVR_OffHand && E (G->self)->health > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_pain_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_pain_sound.bits ())), 1.0f, G->TRUE_);
 		// self.health = self.health - 1;
-		game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
+		game::self ().set (&qfields::health, E (G->self)->health - 1.0f);
 		// if (self.health >= 2) ad_idchthon_shocka1();
-		if (E(G->self)->health >= 2.0f)
+		if (E (G->self)->health >= 2.0f)
 		{
-			qc::ad_idchthon_shocka1();
+			qc::ad_idchthon_shocka1 ();
 			// };
 			return;
 		}
 		// else if (self.health == 1) ad_idchthon_shockb1();
-		if (E(G->self)->health == 1.0f)
+		if (E (G->self)->health == 1.0f)
 		{
-			qc::ad_idchthon_shockb1();
+			qc::ad_idchthon_shockb1 ();
 			// };
 			return;
 		}
 		// else if (self.health == 0) ad_idchthon_shockc1();
-		if (E(G->self)->health == 0.0f)
+		if (E (G->self)->health == 0.0f)
 		{
-			qc::ad_idchthon_shockc1();
+			qc::ad_idchthon_shockc1 ();
 		}
 		// };
 	}
@@ -1502,12 +1502,12 @@ void ad_idchthon_death1 (Ent self)
 	// void() ad_idchthon_death1 = [$death1, ad_idchthon_death2] {
 	self.state (48.0f, G->ad_idchthon_death2);
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);};
-	F(OFS_PARM2) = self->ad_death_sound.bits ();
-	I(OFS_PARM0) = self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(601048, 5, qct::sound);
+	F (OFS_PARM2) = self->ad_death_sound.bits ();
+	I (OFS_PARM0) = self.ofs ();
+	F (OFS_PARM1) = G->VR_ATT_DAGGER_;
+	F (OFS_PARM3) = 1.0f;
+	F (OFS_PARM4) = G->TRUE_;
+	QCPP_CALL (601048, 5, qct::sound);
 }
 
 // ad/ad_mon_bossidchthon.qc:336
@@ -1587,17 +1587,17 @@ void ad_idchthon_death9 (Ent self)
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
 	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	F(OFS_PARM1) = self->origin.x;
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(601079, 2, qct::WriteCoord);
+	F (OFS_PARM1) = self->origin.x;
+	F (OFS_PARM0) = G->cVR_OffHand;
+	QCPP_CALL (601079, 2, qct::WriteCoord);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	F(OFS_PARM1) = self->origin.y;
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(601082, 2, qct::WriteCoord);
+	F (OFS_PARM1) = self->origin.y;
+	F (OFS_PARM0) = G->cVR_OffHand;
+	QCPP_CALL (601082, 2, qct::WriteCoord);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	F(OFS_PARM1) = self->origin.z;
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(601085, 2, qct::WriteCoord);
+	F (OFS_PARM1) = self->origin.z;
+	F (OFS_PARM0) = G->cVR_OffHand;
+	QCPP_CALL (601085, 2, qct::WriteCoord);
 	// };
 }
 
@@ -1625,8 +1625,8 @@ void ad_monster_boss (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_boss);
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
-	if (F(OFS_RETURN) == G->TRUE_)
+	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
+	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -1661,9 +1661,9 @@ void ad_monster_boss (Ent self)
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
 	self.set (&qfields::movetype, 0.0f);
 	// self.ad_bbmins = '-80 -80 -24'; // has own entity setup
-	self.set (&qfields::ad_bbmins, glm::vec3(-80.0f, -80.0f, -24.0f));
+	self.set (&qfields::ad_bbmins, glm::vec3 (-80.0f, -80.0f, -24.0f));
 	// self.ad_bbmaxs = '80 80 256';
-	self.set (&qfields::ad_bbmaxs, glm::vec3(80.0f, 80.0f, 256.0f));
+	self.set (&qfields::ad_bbmaxs, glm::vec3 (80.0f, 80.0f, 256.0f));
 	// self.ad_bboxtype = ad_BBOX_CUSTOM;
 	self.set (&qfields::ad_bboxtype, G->ad_BBOX_CUSTOM);
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
@@ -1687,7 +1687,7 @@ void ad_monster_boss (Ent self)
 	// self.ad_lastorigin = self.origin; // Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// ad_setup_passivestate_boss(self);
-	qc::ad_setup_passivestate_boss(self);
+	qc::ad_setup_passivestate_boss (self);
 	// self.ad_resist_shells = self.ad_resist_nails = 1;
 	self.set (&qfields::ad_resist_nails, 1.0f);
 	self.set (&qfields::ad_resist_shells, 1.0f);
@@ -1730,7 +1730,7 @@ void ad_teleporttrain_target (Ent self)
 	const FnFrame frame (fnum::ad_teleporttrain_target);
 	glm::vec3 ad_dir, v0;
 	// if (self.target != "") {
-	if (QI(QCPP_SNE(self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, qstr::empty)))
 	{
 		// self.enemy = find (world, targetname, self.target);
 		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
@@ -1738,14 +1738,14 @@ void ad_teleporttrain_target (Ent self)
 		if (self->enemy)
 		{
 			// ad_dir = normalize(self.enemy.origin - self.origin);
-			ad_dir = qbi::normalize(E(self->enemy)->origin - self->origin);
+			ad_dir = qbi::normalize (E (self->enemy)->origin - self->origin);
 			// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-			self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
+			self.set (&qfields::ideal_yaw, bi::vectoyaw (E (self->enemy)->origin - self->origin));
 			// self.velocity = ad_dir * self.speed;
 			v0 = ad_dir * self->speed;
 			self.set (&qfields::velocity, v0);
 			// self.target = self.enemy.target;
-			self.set (&qfields::target, E(self->enemy)->target);
+			self.set (&qfields::target, E (self->enemy)->target);
 			// self.nextthink = time + 0.1;
 			self.set (&qfields::nextthink, G->time + 0.100000001f);
 			// self.think = ad_teleporttrain_next;
@@ -1755,7 +1755,7 @@ void ad_teleporttrain_target (Ent self)
 		}
 		// self.velocity = '0 0 0';
 	}
-	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.enemy = world;
 	self.set (&qfields::enemy, G->world);
 	// };
@@ -1772,11 +1772,11 @@ void ad_teleporttrain_next (Ent self)
 		return;
 	}
 	// self.t_length = vlen(self.enemy.origin - self.origin);
-	self.set (&qfields::t_length, qbi::vlen(E(self->enemy)->origin - self->origin));
+	self.set (&qfields::t_length, qbi::vlen (E (self->enemy)->origin - self->origin));
 	// if (self.t_length < 64) ad_teleporttrain_target();
 	if (self->t_length < 64.0f)
 	{
-		qc::ad_teleporttrain_target(self);
+		qc::ad_teleporttrain_target (self);
 		// };
 		return;
 	}
@@ -1803,21 +1803,21 @@ void ad_misc_teleporttrain (Ent self)
 	// self.use = ad_teleporttrain_target;
 	self.set (&qfields::use, G->ad_teleporttrain_target);
 	// self.avelocity = ad_vecrand(50,250,ad_FALSE);
-	self.set (&qfields::avelocity, qc::ad_vecrand(50.0f, 250.0f, G->cVR_OffHand));
+	self.set (&qfields::avelocity, qc::ad_vecrand (50.0f, 250.0f, G->cVR_OffHand));
 	// setmodel (self, self.mdl);
 	bi::setmodel (self, self->mdl);
 	// setsize (self, ad_VEC_ORIGIN , ad_VEC_ORIGIN);
 	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// if (!self.speed) self.speed = 100;
-	if (!QI(self->speed))
+	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 100.0f);
 	}
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, qstr::empty))
+	if (QCPP_SEQ (self->target, qstr::empty))
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
 		// remove(self);
 		bi::remove (self);
 	}
@@ -1830,734 +1830,734 @@ namespace qct
 {
 void ad_idchthon_tracking ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_tracking ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle21 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle22 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle23 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle23 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle24 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle24 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle25 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle25 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle26 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle26 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle27 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle27 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle28 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle28 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle29 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle29 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle30 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle30 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_idle31 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_idle31 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_idchthon_missile (QV(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_idchthon_missile (QV (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_idchthon_face ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_face (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile13 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile15 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile16 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile17 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile18 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile19 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile21 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile21 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile22 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile22 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_missile23 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_missile23 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise14 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise16 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_rise17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_rise17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_awake ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_awake (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shocka1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shocka1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shocka2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shocka2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shocka3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shocka3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shocka4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shocka4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shocka5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shocka5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shocka6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shocka6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shocka7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shocka7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shocka8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shocka8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shocka9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shocka9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shocka10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shocka10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockb1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockb1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockb2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockb2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockb3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockb3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockb4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockb4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockb5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockb5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockb6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockb6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockb7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockb7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockb8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockb8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockb9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockb9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockb10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockb10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockc1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockc1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockc2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockc2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockc3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockc3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockc4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockc4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockc5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockc5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockc6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockc6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockc7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockc7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockc8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockc8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockc9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockc9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_shockc10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_shockc10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_lightning_fire ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_lightning_fire ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_lightning_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_lightning_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_death1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_death1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_death2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_death2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_death3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_death3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_death4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_death4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_death5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_death5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_death6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_death6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_death7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_death7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_death8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_death8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_death9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_death9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_idchthon_death10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_idchthon_death10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_monster_boss ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_monster_boss (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_event_lightning ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_event_lightning (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_teleporttrain_target ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_teleporttrain_target (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_teleporttrain_next ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_teleporttrain_next (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_teleporttrain ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_teleporttrain (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

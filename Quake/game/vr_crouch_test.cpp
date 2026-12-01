@@ -62,8 +62,8 @@ constexpr game::StrImm vr_mock_hand_head_0_1 {60492}; // "vr_mock_hand head 0 1.
 constexpr game::StrImm vr_mock_hand_head_0_3 {60498}; // "vr_mock_hand head 0.3 1.6 0\n"
 constexpr game::StrImm vr_sphit_test {53201}; // "vr_sphit_test"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -80,7 +80,7 @@ void VR_CrouchTest_Run ()
 	int player, oldself, grunt;
 	glm::vec3 fwd, from, at, dir, src, d, flat, to;
 	// float n = cvar_hget(cvarh_vr_crouch_test);
-	n = qbi::cvar_hget(G->cvarh_vr_crouch_test);
+	n = qbi::cvar_hget (G->cvarh_vr_crouch_test);
 	// entity player = VR_Player();
 	player = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(player == world)
@@ -90,21 +90,21 @@ void VR_CrouchTest_Run ()
 		return;
 	}
 	// float yaw = player.v_viewangle_y;
-	yaw = E(player)->v_viewangle.y;
+	yaw = E (player)->v_viewangle.y;
 	// makevectors('0 1 0' * yaw);
-	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
+	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * yaw);
 	// vector fwd = v_forward;
 	fwd = G->v_forward;
 	// vector from = player.origin + '0 0 16';
-	from = E(player)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
+	from = E (player)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// traceline(from, from + fwd * 280, TRUE, player);
 	bi::traceline (from, from + (fwd * 280.0f), G->TRUE_, Ent (player));
 	// vector at = trace_endpos - fwd * 32 - '0 0 16';
-	at = (G->trace_endpos - (fwd * 32.0f)) - glm::vec3(0.0f, 0.0f, 16.0f);
+	at = (G->trace_endpos - (fwd * 32.0f)) - glm::vec3 (0.0f, 0.0f, 16.0f);
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
-	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f).ofs ();
+	grunt = qc::VR_Test_Spawn (Ent (player), 0.0f, at, -1.0f).ofs ();
 	// self = oldself;
 	G->self = Ent (oldself);
 	// if(!grunt)
@@ -116,10 +116,10 @@ void VR_CrouchTest_Run ()
 		return;
 	}
 	// grunt.angles_y = yaw + 180;
-	QSETF(grunt, fld::angles_y, 323372, yaw + 180.0f);
+	QSETF (grunt, fld::angles_y, 323372, yaw + 180.0f);
 	// float health0 = player.health, armor0 = player.armorvalue;
-	health0 = E(player)->health;
-	armor0 = E(player)->armorvalue;
+	health0 = E (player)->health;
+	armor0 = E (player)->armorvalue;
 	// player.health = 10000;
 	Ent (player).set (&qfields::health, 10000.0f);
 	// player.armorvalue = 0;
@@ -135,38 +135,39 @@ void VR_CrouchTest_Run ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < n)) break;
+		if (!(i < n))
+			break;
 		// makevectors(self.angles);
-		bi::makevectors (E(G->self)->angles);
+		bi::makevectors (E (G->self)->angles);
 		// vector dir = normalize(player.origin - self.origin); // army_fire's aim (without its lead)
-		dir = qbi::normalize(E(player)->origin - E(G->self)->origin);
+		dir = qbi::normalize (E (player)->origin - E (G->self)->origin);
 		// vector src = self.origin + v_forward * 10;
-		src = E(G->self)->origin + (G->v_forward * 10.0f);
+		src = E (G->self)->origin + (G->v_forward * 10.0f);
 		// src_z = self.absmin_z + self.size_z * 0.7;
-		src.z = E(G->self)->absmin.z + (E(G->self)->size.z * 0.699999988f);
+		src.z = E (G->self)->absmin.z + (E (G->self)->size.z * 0.699999988f);
 		// vector d = VR_Crate_ShotAim(src, dir, player);
-		d = qc::VR_Crate_ShotAim(src, dir, Ent (player));
+		d = qc::VR_Crate_ShotAim (src, dir, Ent (player));
 		// vector flat = d;
 		flat = d;
 		// flat_z = 0;
 		flat.z = 0.0f;
 		// vector to = player.origin - src;
-		to = E(player)->origin - src;
+		to = E (player)->origin - src;
 		// to_z = 0;
 		to.z = 0.0f;
 		// aim = src_z + d_z * vlen(to) / max(0.001, vlen(flat)) - player.absmin_z;
-		t0 = d.z * qbi::vlen(to);
-		t0 = t0 / qbi::max_(0.00100000005f, qbi::vlen(flat));
-		aim = (src.z + t0) - E(player)->absmin.z;
+		t0 = d.z * qbi::vlen (to);
+		t0 = t0 / qbi::max_ (0.00100000005f, qbi::vlen (flat));
+		aim = (src.z + t0) - E (player)->absmin.z;
 		// EnemyFireBullets(1, dir, '0 0 0');
-		qc::EnemyFireBullets(1.0f, dir, glm::vec3(0.0f, 0.0f, 0.0f));
+		qc::EnemyFireBullets (1.0f, dir, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// }
 		i = i + 1.0f;
 	}
 	// self = oldself;
 	G->self = Ent (oldself);
 	// float took = 10000 - player.health;
-	took = 10000.0f - E(player)->health;
+	took = 10000.0f - E (player)->health;
 	// player.health = health0;
 	Ent (player).set (&qfields::health, health0);
 	// player.armorvalue = armor0;
@@ -174,17 +175,17 @@ void VR_CrouchTest_Run ()
 	// remove(grunt);
 	bi::remove (Ent (grunt));
 	// float eye = player.headpos == '0 0 0' ? 0 : player.headpos_z - player.absmin_z;
-	if (qveq(E(player)->headpos, glm::vec3(0.0f, 0.0f, 0.0f)))
+	if (qveq (E (player)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		ternary = 0.0f;
 	}
 	else
 	{
-		ternary = E(player)->headpos.z - E(player)->absmin.z;
+		ternary = E (player)->headpos.z - E (player)->absmin.z;
 	}
 	eye = ternary;
 	// VRHasBit(player.vrbits0, QVR_VRBITS0_CROUCHED) ? 1 : 0, eye, aim, took, n));
-	if (!((!(float)((int)E(player)->vrbits0 & (int)8388608.0f)) != 0.0f))
+	if (!((!(float)((int)E (player)->vrbits0 & (int)8388608.0f)) != 0.0f))
 	{
 		ternary_77535 = 1.0f;
 	}
@@ -203,14 +204,14 @@ void VR_CrouchTest_Frame ()
 	const FnFrame frame (fnum::VR_CrouchTest_Frame);
 	float t0;
 	// if(!cvar_hget(cvarh_vr_crouch_test))
-	t0 = qbi::cvar_hget(G->cvarh_vr_crouch_test);
-	if (!QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_vr_crouch_test);
+	if (!QI (t0))
 	{
 		// return;
 		return;
 	}
 	// VR_CrouchTest_Run();
-	qc::VR_CrouchTest_Run();
+	qc::VR_CrouchTest_Run ();
 	// cvar_set("vr_crouch_test", "0");
 	bi::cvar_set (qstr::vr_crouch_test, qstr::n0);
 	// };
@@ -233,21 +234,21 @@ void VR_SphitTest_Run ()
 		return;
 	}
 	// float yaw = player.v_viewangle_y;
-	yaw = E(player)->v_viewangle.y;
+	yaw = E (player)->v_viewangle.y;
 	// makevectors('0 1 0' * yaw);
-	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
+	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * yaw);
 	// vector fwd = v_forward;
 	fwd = G->v_forward;
 	// vector from = player.origin + '0 0 16';
-	from = E(player)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
+	from = E (player)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// traceline(from, from + fwd * 280, TRUE, player);
 	bi::traceline (from, from + (fwd * 280.0f), G->TRUE_, Ent (player));
 	// vector at = trace_endpos - fwd * 32 - '0 0 16';
-	at = (G->trace_endpos - (fwd * 32.0f)) - glm::vec3(0.0f, 0.0f, 16.0f);
+	at = (G->trace_endpos - (fwd * 32.0f)) - glm::vec3 (0.0f, 0.0f, 16.0f);
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
-	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f).ofs ();
+	grunt = qc::VR_Test_Spawn (Ent (player), 0.0f, at, -1.0f).ofs ();
 	// self = oldself;
 	G->self = Ent (oldself);
 	// if(!grunt)
@@ -259,10 +260,10 @@ void VR_SphitTest_Run ()
 		return;
 	}
 	// grunt.angles_y = yaw + 180;
-	QSETF(grunt, fld::angles_y, 323512, yaw + 180.0f);
+	QSETF (grunt, fld::angles_y, 323512, yaw + 180.0f);
 	// float health0 = player.health, armor0 = player.armorvalue;
-	health0 = E(player)->health;
-	armor0 = E(player)->armorvalue;
+	health0 = E (player)->health;
+	armor0 = E (player)->armorvalue;
 	// float hits = 0, shots = 0;
 	hits = 0.0f;
 	shots = 0.0f;
@@ -271,7 +272,7 @@ void VR_SphitTest_Run ()
 	// self.enemy = player;
 	game::self ().set (&qfields::enemy, Ent (player));
 	// makevectors(self.angles);
-	bi::makevectors (E(G->self)->angles);
+	bi::makevectors (E (G->self)->angles);
 	// vector side = v_right;
 	side = G->v_right;
 	// for(float dy = -24; dy <= 24; dy = dy + 3)
@@ -279,31 +280,33 @@ void VR_SphitTest_Run ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(dy <= 24.0f)) break;
+		if (!(dy <= 24.0f))
+			break;
 		// for(float dz = -24; dz <= 40; dz = dz + 4)
 		dz = -24.0f;
 		for (;;)
 		{
 			frame.loop ();
-			if (!(dz <= 40.0f)) break;
+			if (!(dz <= 40.0f))
+				break;
 			// player.health = 10000;
 			Ent (player).set (&qfields::health, 10000.0f);
 			// player.armorvalue = 0;
 			Ent (player).set (&qfields::armorvalue, 0.0f);
 			// makevectors(self.angles);
-			bi::makevectors (E(G->self)->angles);
+			bi::makevectors (E (G->self)->angles);
 			// vector src = self.origin + v_forward * 10;
-			src = E(G->self)->origin + (G->v_forward * 10.0f);
+			src = E (G->self)->origin + (G->v_forward * 10.0f);
 			// src_z = self.absmin_z + self.size_z * 0.7;
-			src.z = E(G->self)->absmin.z + (E(G->self)->size.z * 0.699999988f);
+			src.z = E (G->self)->absmin.z + (E (G->self)->size.z * 0.699999988f);
 			// vector aimat = player.origin + side * dy;
-			aimat = E(player)->origin + (side * dy);
+			aimat = E (player)->origin + (side * dy);
 			// aimat_z = aimat_z + dz;
 			aimat.z = aimat.z + dz;
 			// EnemyFireBullets(1, normalize(aimat - src), '0 0 0');
-			qc::EnemyFireBullets(1.0f, qbi::normalize(aimat - src), glm::vec3(0.0f, 0.0f, 0.0f));
+			qc::EnemyFireBullets (1.0f, qbi::normalize (aimat - src), glm::vec3 (0.0f, 0.0f, 0.0f));
 			// if(player.health < 10000)
-			if (E(player)->health < 10000.0f)
+			if (E (player)->health < 10000.0f)
 			{
 				// hits = hits + 1;
 				hits = hits + 1.0f;
@@ -340,7 +343,8 @@ void VR_SphitTest_RemoveWall ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!w) break;
+		if (!w)
+			break;
 		// remove(w);
 		bi::remove (Ent (w));
 		// }
@@ -370,7 +374,8 @@ void VR_SphitTest_Lean (float edge)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(k < 6.0f)) break;
+		if (!(k < 6.0f))
+			break;
 		// entity wall = spawn();
 		wall = bi::spawn ().ofs ();
 		// wall.classname = "sphitwall";
@@ -382,50 +387,50 @@ void VR_SphitTest_Lean (float edge)
 		// wall.movetype = MOVETYPE_PUSH;
 		Ent (wall).set (&qfields::movetype, G->AID_PLASMA_);
 		// vector o = player.origin;
-		o = E(player)->origin;
+		o = E (player)->origin;
 		// o_x = player.origin_x + edge - wall.maxs_x - 48 * k;
-		t6 = (E(player)->origin.x + edge) - E(wall)->maxs.x;
+		t6 = (E (player)->origin.x + edge) - E (wall)->maxs.x;
 		o.x = t6 - (48.0f * k);
 		// o_y = player.origin_y + 60 - wall.mins_y;
-		o.y = (E(player)->origin.y + 60.0f) - E(wall)->mins.y;
+		o.y = (E (player)->origin.y + 60.0f) - E (wall)->mins.y;
 		// o_z = player.origin_z - 24 - wall.mins_z;
-		o.z = (E(player)->origin.z - 24.0f) - E(wall)->mins.z;
+		o.z = (E (player)->origin.z - 24.0f) - E (wall)->mins.z;
 		// setorigin(wall, o);
 		bi::setorigin (Ent (wall), o);
 		// }
 		k = k + 1.0f;
 	}
 	// vector at = player.origin + '0 280 0';
-	at = E(player)->origin + glm::vec3(0.0f, 280.0f, 0.0f);
+	at = E (player)->origin + glm::vec3 (0.0f, 280.0f, 0.0f);
 	// at_z = player.origin_z - 24;
-	at.z = E(player)->origin.z - 24.0f;
+	at.z = E (player)->origin.z - 24.0f;
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
-	grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, at, -1.0f).ofs ();
+	grunt = qc::VR_Test_Spawn (Ent (player), 0.0f, at, -1.0f).ofs ();
 	// self = oldself;
 	G->self = Ent (oldself);
 	// if(!grunt)
 	if (!grunt)
 	{
 		// VR_SphitTest_RemoveWall();
-		qc::VR_SphitTest_RemoveWall();
+		qc::VR_SphitTest_RemoveWall ();
 		// bprint("sphitlean: no grunt\n");
 		bi::bprint (qstr::sphitlean_no_grunt_nl);
 		// return;
 		return;
 	}
 	// grunt.angles_y = 270;
-	QSETF(grunt, fld::angles_y, 323650, 270.0f);
+	QSETF (grunt, fld::angles_y, 323650, 270.0f);
 	// self = grunt;
 	G->self = Ent (grunt);
 	// self.enemy = player;
 	game::self ().set (&qfields::enemy, Ent (player));
 	// float sees = visible(player);
-	sees = qc::visible(game::self (), Ent (player));
+	sees = qc::visible (game::self (), Ent (player));
 	// float health0 = player.health, armor0 = player.armorvalue;
-	health0 = E(player)->health;
-	armor0 = E(player)->armorvalue;
+	health0 = E (player)->health;
+	armor0 = E (player)->armorvalue;
 	// float hits = 0, shots = 0;
 	hits = 0.0f;
 	shots = 0.0f;
@@ -434,29 +439,31 @@ void VR_SphitTest_Lean (float edge)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(dx <= 24.0f)) break;
+		if (!(dx <= 24.0f))
+			break;
 		// for(float dz = -24; dz <= 40; dz = dz + 4)
 		dz = -24.0f;
 		for (;;)
 		{
 			frame.loop ();
-			if (!(dz <= 40.0f)) break;
+			if (!(dz <= 40.0f))
+				break;
 			// player.health = 10000;
 			Ent (player).set (&qfields::health, 10000.0f);
 			// player.armorvalue = 0;
 			Ent (player).set (&qfields::armorvalue, 0.0f);
 			// vector src = self.origin + '0 -10 0';
-			src = E(G->self)->origin + glm::vec3(0.0f, -10.0f, 0.0f);
+			src = E (G->self)->origin + glm::vec3 (0.0f, -10.0f, 0.0f);
 			// src_z = self.absmin_z + self.size_z * 0.7;
-			src.z = E(G->self)->absmin.z + (E(G->self)->size.z * 0.699999988f);
+			src.z = E (G->self)->absmin.z + (E (G->self)->size.z * 0.699999988f);
 			// vector aimat = player.origin + '1 0 0' * dx;
-			aimat = E(player)->origin + (glm::vec3(1.0f, 0.0f, 0.0f) * dx);
+			aimat = E (player)->origin + (glm::vec3 (1.0f, 0.0f, 0.0f) * dx);
 			// aimat_z = aimat_z + dz;
 			aimat.z = aimat.z + dz;
 			// EnemyFireBullets(1, normalize(aimat - src), '0 0 0');
-			qc::EnemyFireBullets(1.0f, qbi::normalize(aimat - src), glm::vec3(0.0f, 0.0f, 0.0f));
+			qc::EnemyFireBullets (1.0f, qbi::normalize (aimat - src), glm::vec3 (0.0f, 0.0f, 0.0f));
 			// if(player.health < 10000)
-			if (E(player)->health < 10000.0f)
+			if (E (player)->health < 10000.0f)
 			{
 				// hits = hits + 1;
 				hits = hits + 1.0f;
@@ -478,10 +485,11 @@ void VR_SphitTest_Lean (float edge)
 	// remove(grunt);
 	bi::remove (Ent (grunt));
 	// VR_SphitTest_RemoveWall();
-	qc::VR_SphitTest_RemoveWall();
+	qc::VR_SphitTest_RemoveWall ();
 	// player.headpos_x - player.origin_x, player.headpos_z - player.origin_z, sees));
-	t6 = E(player)->headpos.x - E(player)->origin.x;
-	bi::bprint (bi::sprintf (qstr::sphitlean_edge_g_hits_g_of, edge, hits, shots, t6, E(player)->headpos.z - E(player)->origin.z, sees));
+	t6 = E (player)->headpos.x - E (player)->origin.x;
+	bi::bprint (
+	    bi::sprintf (qstr::sphitlean_edge_g_hits_g_of, edge, hits, shots, t6, E (player)->headpos.z - E (player)->origin.z, sees));
 	// };
 }
 
@@ -498,7 +506,8 @@ void VR_SphitTest_Wall (Ent player, float edge, float ahead)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(k < 6.0f)) break;
+		if (!(k < 6.0f))
+			break;
 		// entity wall = spawn();
 		wall = bi::spawn ().ofs ();
 		// wall.classname = "sphitwall";
@@ -510,14 +519,14 @@ void VR_SphitTest_Wall (Ent player, float edge, float ahead)
 		// wall.movetype = MOVETYPE_PUSH;
 		Ent (wall).set (&qfields::movetype, G->AID_PLASMA_);
 		// vector o = player.origin;
-		o = E(player)->origin;
+		o = E (player)->origin;
 		// o_x = player.origin_x + edge - wall.maxs_x - 48 * k;
-		t3 = (E(player)->origin.x + edge) - E(wall)->maxs.x;
+		t3 = (E (player)->origin.x + edge) - E (wall)->maxs.x;
 		o.x = t3 - (48.0f * k);
 		// o_y = player.origin_y + ahead - wall.mins_y;
-		o.y = (E(player)->origin.y + ahead) - E(wall)->mins.y;
+		o.y = (E (player)->origin.y + ahead) - E (wall)->mins.y;
 		// o_z = player.origin_z - 24 - wall.mins_z;
-		o.z = (E(player)->origin.z - 24.0f) - E(wall)->mins.z;
+		o.z = (E (player)->origin.z - 24.0f) - E (wall)->mins.z;
 		// setorigin(wall, o);
 		bi::setorigin (Ent (wall), o);
 		// }
@@ -541,11 +550,16 @@ void VR_SphitDps_End (Ent)
 		G->vr_sphitdps_grunt = G->world;
 	}
 	// VR_SphitTest_RemoveWall();
-	qc::VR_SphitTest_RemoveWall();
+	qc::VR_SphitTest_RemoveWall ();
 	// float dps = vr_sphitdps_dmg / VR_SPHITDPS_SECS;
 	dps = G->vr_sphitdps_dmg / G->VR_GREN_BOUNCE_;
 	// vr_sphitdps_dmg, VR_SPHITDPS_SECS, vr_lean_reaims - vr_sphitdps_reaims0));
-	bi::bprint (bi::sprintf (qstr::sphitlean_case_g_dps_2f_damage, G->vr_sphitdps_case, dps, G->vr_sphitdps_dmg, G->VR_GREN_BOUNCE_, G->vr_lean_reaims - G->vr_sphitdps_reaims0));
+	bi::bprint (bi::sprintf (qstr::sphitlean_case_g_dps_2f_damage,
+	                         G->vr_sphitdps_case,
+	                         dps,
+	                         G->vr_sphitdps_dmg,
+	                         G->VR_GREN_BOUNCE_,
+	                         G->vr_lean_reaims - G->vr_sphitdps_reaims0));
 	// if(vr_sphitdps_case == 1) { vr_sphitdps_open = dps; }
 	if (G->vr_sphitdps_case == 1.0f)
 	{
@@ -584,17 +598,18 @@ void VR_SphitDps_End (Ent)
 	{
 		ternary = 0.0f;
 	}
-	bi::bprint (bi::sprintf (qstr::sphitlean_dps_open_2f_lean_2f, G->vr_sphitdps_open, G->vr_sphitdps_lean, G->vr_sphitdps_hidden, ternary));
+	bi::bprint (
+	    bi::sprintf (qstr::sphitlean_dps_open_2f_lean_2f, G->vr_sphitdps_open, G->vr_sphitdps_lean, G->vr_sphitdps_hidden, ternary));
 	// VR_Test_BeginFlags("sphitlean", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(qstr::sphitlean, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::sphitlean, G->TRUE_);
 	// VR_Test_Check(vr_sphitdps_open > vr_sphitdps_lean, "leaning from cover takes less than standing in the open");
-	qc::VR_Test_Check(float(G->vr_sphitdps_open > G->vr_sphitdps_lean), qstr::leaning_from_cover_takes_less_than);
+	qc::VR_Test_Check (float (G->vr_sphitdps_open > G->vr_sphitdps_lean), qstr::leaning_from_cover_takes_less_than);
 	// VR_Test_Check(vr_sphitdps_lean > 0, "leaning from cover is shot at");
-	qc::VR_Test_Check(float(G->vr_sphitdps_lean > 0.0f), qstr::leaning_from_cover_is_shot_at);
+	qc::VR_Test_Check (float (G->vr_sphitdps_lean > 0.0f), qstr::leaning_from_cover_is_shot_at);
 	// VR_Test_Check(vr_sphitdps_hidden == 0, "hidden behind the wall takes nothing");
-	qc::VR_Test_Check(float(G->vr_sphitdps_hidden == 0.0f), qstr::hidden_behind_the_wall_takes_nothing);
+	qc::VR_Test_Check (float (G->vr_sphitdps_hidden == 0.0f), qstr::hidden_behind_the_wall_takes_nothing);
 	// VR_Test_Verdict();
-	qc::VR_Test_Verdict();
+	qc::VR_Test_Verdict ();
 	// };
 }
 
@@ -644,16 +659,16 @@ void VR_SphitDps_Frame ()
 		if (G->vr_sphitdps_case >= 2.0f)
 		{
 			// VR_SphitTest_Wall(player, VR_SPHITDPS_EDGE, 20);
-			qc::VR_SphitTest_Wall(Ent (player), G->QVR_HS_RIGHT_UPPER_HOLSTER_, 20.0f);
+			qc::VR_SphitTest_Wall (Ent (player), G->QVR_HS_RIGHT_UPPER_HOLSTER_, 20.0f);
 		}
 		// vr_sphitdps_spot = player.origin + '0 280 0';
-		G->vr_sphitdps_spot = E(player)->origin + glm::vec3(0.0f, 280.0f, 0.0f);
+		G->vr_sphitdps_spot = E (player)->origin + glm::vec3 (0.0f, 280.0f, 0.0f);
 		// vr_sphitdps_spot_z = player.origin_z - 24;
-		G->vr_sphitdps_spot.z = E(player)->origin.z - 24.0f;
+		G->vr_sphitdps_spot.z = E (player)->origin.z - 24.0f;
 		// entity oldself = self;
 		oldself = G->self.ofs ();
 		// vr_sphitdps_grunt = VR_Test_Spawn(player, 0, vr_sphitdps_spot, 270);
-		G->vr_sphitdps_grunt = qc::VR_Test_Spawn(Ent (player), 0.0f, G->vr_sphitdps_spot, 270.0f);
+		G->vr_sphitdps_grunt = qc::VR_Test_Spawn (Ent (player), 0.0f, G->vr_sphitdps_spot, 270.0f);
 		// self = oldself;
 		G->self = Ent (oldself);
 		// if(!vr_sphitdps_grunt)
@@ -664,18 +679,18 @@ void VR_SphitDps_Frame ()
 			// vr_sphitdps_case = 3;
 			G->vr_sphitdps_case = 3.0f;
 			// VR_SphitDps_End(player);
-			qc::VR_SphitDps_End(Ent (player));
+			qc::VR_SphitDps_End (Ent (player));
 			// return;
 			return;
 		}
 		// vr_sphitdps_spot = vr_sphitdps_grunt.origin;
-		G->vr_sphitdps_spot = E(G->vr_sphitdps_grunt)->origin;
+		G->vr_sphitdps_spot = E (G->vr_sphitdps_grunt)->origin;
 		// self = vr_sphitdps_grunt;
 		G->self = G->vr_sphitdps_grunt;
 		// self.enemy = player;
 		game::self ().set (&qfields::enemy, Ent (player));
 		// FoundTarget();
-		qc::FoundTarget(game::self ());
+		qc::FoundTarget (game::self ());
 		// self = oldself;
 		G->self = Ent (oldself);
 		// player.health = 1000;
@@ -690,9 +705,11 @@ void VR_SphitDps_Frame ()
 		G->vr_sphitdps_grunt.set (&qfields::vr_lean_seen, -10.0f);
 		// (playerbodypoint(player, 0) - player.origin) * '1 0 0', 7 * VR_Lean_Scan(vr_sphitdps_grunt, player,
 		bi::playerbodypoint (Ent (player), 0.0f);
-		t0 = qdot(QV(OFS_RETURN) - E(player)->origin, glm::vec3(1.0f, 0.0f, 0.0f));
+		t0 = qdot (QV (OFS_RETURN) - E (player)->origin, glm::vec3 (1.0f, 0.0f, 0.0f));
 		// vr_sphitdps_grunt.origin + vr_sphitdps_grunt.view_ofs)));
-		t1 = 7.0f * qc::VR_Lean_Scan(G->vr_sphitdps_grunt, Ent (player), E(G->vr_sphitdps_grunt)->origin + E(G->vr_sphitdps_grunt)->view_ofs);
+		t1 = 7.0f * qc::VR_Lean_Scan (G->vr_sphitdps_grunt,
+		                              Ent (player),
+		                              E (G->vr_sphitdps_grunt)->origin + E (G->vr_sphitdps_grunt)->view_ofs);
 		bi::bprint (bi::sprintf (qstr::sphitlean_case_g_head_1f_right, G->vr_sphitdps_case, t0, t1));
 		// return;
 		return;
@@ -703,22 +720,22 @@ void VR_SphitDps_Frame ()
 		// setorigin(vr_sphitdps_grunt, vr_sphitdps_spot);
 		bi::setorigin (G->vr_sphitdps_grunt, G->vr_sphitdps_spot);
 		// vr_sphitdps_grunt.velocity = '0 0 0';
-		G->vr_sphitdps_grunt.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		G->vr_sphitdps_grunt.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	// if(player.health < 1000)
-	if (E(player)->health < 1000.0f)
+	if (E (player)->health < 1000.0f)
 	{
 		// vr_sphitdps_dmg = vr_sphitdps_dmg + 1000 - player.health;
-		G->vr_sphitdps_dmg = (G->vr_sphitdps_dmg + 1000.0f) - E(player)->health;
+		G->vr_sphitdps_dmg = (G->vr_sphitdps_dmg + 1000.0f) - E (player)->health;
 		// player.health = 1000;
 		Ent (player).set (&qfields::health, 1000.0f);
 	}
 	// if(time - vr_sphitdps_t0 >= VR_SPHITDPS_SECS ||!vr_sphitdps_grunt || vr_sphitdps_grunt.health <= 0)
-	t1 = QCPP_ENOT(G->vr_sphitdps_grunt);
-	if ((((G->time - G->vr_sphitdps_t0) >= G->VR_GREN_BOUNCE_) || t1) || E(G->vr_sphitdps_grunt)->health <= 0.0f)
+	t1 = QCPP_ENOT (G->vr_sphitdps_grunt);
+	if ((((G->time - G->vr_sphitdps_t0) >= G->VR_GREN_BOUNCE_) || t1) || E (G->vr_sphitdps_grunt)->health <= 0.0f)
 	{
 		// VR_SphitDps_End(player);
-		qc::VR_SphitDps_End(Ent (player));
+		qc::VR_SphitDps_End (Ent (player));
 	}
 	// };
 }
@@ -730,26 +747,27 @@ void VR_SphitTest_Frame ()
 	const FnFrame frame (fnum::VR_SphitTest_Frame);
 	float e, t0;
 	// VR_SphitDps_Frame();
-	qc::VR_SphitDps_Frame();
+	qc::VR_SphitDps_Frame ();
 	// if(!cvar_hget(cvarh_vr_sphit_test))
-	t0 = qbi::cvar_hget(G->cvarh_vr_sphit_test);
-	if (!QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_vr_sphit_test);
+	if (!QI (t0))
 	{
 		// return;
 		return;
 	}
 	// if(cvar_hget(cvarh_vr_sphit_test) == 2)
-	t0 = qbi::cvar_hget(G->cvarh_vr_sphit_test) == 2.0f;
-	if (QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_vr_sphit_test) == 2.0f;
+	if (QI (t0))
 	{
 		// for(float e = -16; e <= 16; e = e + 8)
 		e = -16.0f;
 		for (;;)
 		{
 			frame.loop ();
-			if (!(e <= 16.0f)) break;
+			if (!(e <= 16.0f))
+				break;
 			// VR_SphitTest_Lean(e);
-			qc::VR_SphitTest_Lean(e);
+			qc::VR_SphitTest_Lean (e);
 			// }
 			e = e + 8.0f;
 		}
@@ -763,7 +781,7 @@ void VR_SphitTest_Frame ()
 		return;
 	}
 	// VR_SphitTest_Run();
-	qc::VR_SphitTest_Run();
+	qc::VR_SphitTest_Run ();
 	// cvar_set("vr_sphit_test", "0");
 	bi::cvar_set (qstr::vr_sphit_test, qstr::n0);
 	// };
@@ -775,57 +793,57 @@ namespace qct
 {
 void VR_CrouchTest_Run ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_CrouchTest_Run ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_CrouchTest_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_CrouchTest_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_SphitTest_Run ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_SphitTest_Run ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_SphitTest_RemoveWall ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_SphitTest_RemoveWall ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_SphitTest_Lean ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_SphitTest_Lean (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_SphitTest_Lean (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void VR_SphitTest_Wall ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_SphitTest_Wall (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_SphitTest_Wall (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 void VR_SphitDps_End ()
 {
-	float *const qg = qcvm->globals;
-	qc::VR_SphitDps_End (Ent (I(OFS_PARM0)));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::VR_SphitDps_End (Ent (I (OFS_PARM0)));
+	QCPP_DONEG ();
 }
 void VR_SphitDps_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_SphitDps_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_SphitTest_Frame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_SphitTest_Frame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

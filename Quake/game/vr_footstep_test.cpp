@@ -56,8 +56,8 @@ constexpr game::StrImm vr_footstep_info_nl_vr_footstep {73848}; // "vr_footstep_
 constexpr game::StrImm vr_fst_goal {73845}; // "vr_fst_goal"
 constexpr game::StrImm vr_fst_prey {73846}; // "vr_fst_prey"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -75,7 +75,7 @@ glm::vec3 VR_FST_Way ()
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// vector best = '1 0 0';
-	best = glm::vec3(1.0f, 0.0f, 0.0f);
+	best = glm::vec3 (1.0f, 0.0f, 0.0f);
 	// float most = 0;
 	most = 0.0f;
 	// for(float a = 0; a < 360; a = a + 45)
@@ -83,17 +83,18 @@ glm::vec3 VR_FST_Way ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(a < 360.0f)) break;
+		if (!(a < 360.0f))
+			break;
 		// vector d = '0 0 0';
-		d = glm::vec3(0.0f, 0.0f, 0.0f);
+		d = glm::vec3 (0.0f, 0.0f, 0.0f);
 		// d_x = cos(a);
-		d.x = qbi::cos(a);
+		d.x = qbi::cos (a);
 		// d_y = sin(a);
-		d.y = qbi::sin(a);
+		d.y = qbi::sin (a);
 		// traceline(p.origin, p.origin + d * 4000, TRUE, p);
-		bi::traceline (E(p)->origin, E(p)->origin + (d * 4000.0f), G->TRUE_, Ent (p));
+		bi::traceline (E (p)->origin, E (p)->origin + (d * 4000.0f), G->TRUE_, Ent (p));
 		// float len = vlen(trace_endpos - p.origin);
-		len = qbi::vlen(G->trace_endpos - E(p)->origin);
+		len = qbi::vlen (G->trace_endpos - E (p)->origin);
 		// if(len > most)
 		if (len > most)
 		{
@@ -117,56 +118,56 @@ float VR_FST_Spawn ()
 	// if(vr_fst_case == 1) { monster_army(); }
 	if (G->vr_fst_case == 1.0f)
 	{
-		qc::monster_army();
+		qc::monster_army ();
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// else if(vr_fst_case == 2) { monster_enforcer(); }
 	if (G->vr_fst_case == 2.0f)
 	{
-		qc::monster_enforcer();
+		qc::monster_enforcer ();
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// else if(vr_fst_case == 3) { monster_knight(); }
 	if (G->vr_fst_case == 3.0f)
 	{
-		qc::monster_knight();
+		qc::monster_knight ();
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// else if(vr_fst_case == 4) { monster_hell_knight(); }
 	if (G->vr_fst_case == 4.0f)
 	{
-		qc::monster_hell_knight();
+		qc::monster_hell_knight ();
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// else if(vr_fst_case == 5) { monster_zombie(); }
 	if (G->vr_fst_case == 5.0f)
 	{
-		qc::monster_zombie();
+		qc::monster_zombie ();
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// else if(vr_fst_case == 6) { monster_ogre(); }
 	if (G->vr_fst_case == 6.0f)
 	{
-		qc::monster_ogre(game::self ());
+		qc::monster_ogre (game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// else if(vr_fst_case == 7) { monster_demon1(); }
 	if (G->vr_fst_case == 7.0f)
 	{
-		qc::monster_demon1(game::self ());
+		qc::monster_demon1 (game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// else if(vr_fst_case == 8) { monster_shambler(); }
 	if (G->vr_fst_case == 8.0f)
 	{
-		qc::monster_shambler(game::self ());
+		qc::monster_shambler (game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -239,7 +240,7 @@ void VR_FST_Next ()
 	// vr_fst_case = vr_fst_case + 1;
 	G->vr_fst_case = G->vr_fst_case + 1.0f;
 	// if(cvar_hget(cvarh_vr_footstep_test) >= 100 && vr_fst_case == 2)
-	t0 = qbi::cvar_hget(G->cvarh_vr_footstep_test) >= 100.0f;
+	t0 = qbi::cvar_hget (G->cvarh_vr_footstep_test) >= 100.0f;
 	if (t0 && (G->vr_fst_case == 2.0f))
 	{
 		// vr_fst_case = 6; // (the lone runs: the grunt to compare with, then the heavy ones)
@@ -252,17 +253,17 @@ void VR_FST_Next ()
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// self.classname = VR_FST_Class();
-	I(OFS_RETURN) = qc::VR_FST_Class().id ();
-	game::self ().set (&qfields::classname, game::Str (I(OFS_RETURN)));
+	I (OFS_RETURN) = qc::VR_FST_Class ().id ();
+	game::self ().set (&qfields::classname, game::Str (I (OFS_RETURN)));
 	// setorigin(self, VR_FST_At(120));
-	QSETV(OFS_RETURN, qc::VR_FST_At(120.0f));
-	bi::setorigin (G->self, QV(OFS_RETURN));
+	QSETV (OFS_RETURN, qc::VR_FST_At (120.0f));
+	bi::setorigin (G->self, QV (OFS_RETURN));
 	// self.angles_y = vectoyaw(vr_fst_way);
 	bi::vectoyaw (G->vr_fst_way);
-	QSETF(G->self, fld::angles_y, 741924, F(OFS_RETURN));
+	QSETF (G->self, fld::angles_y, 741924, F (OFS_RETURN));
 	// if(!VR_FST_Spawn())
-	t0 = qc::VR_FST_Spawn();
-	if (!QI(t0))
+	t0 = qc::VR_FST_Spawn ();
+	if (!QI (t0))
 	{
 		// vr_fst_mon = world;
 		G->vr_fst_mon = G->world;
@@ -291,7 +292,7 @@ void VR_Footstep_TestFrame ()
 	int p, oself, oldself;
 	glm::vec3 v0;
 	// float req = rint(cvar_hget(cvarh_vr_footstep_test));
-	req = qbi::rint(qbi::cvar_hget(G->cvarh_vr_footstep_test));
+	req = qbi::rint (qbi::cvar_hget (G->cvarh_vr_footstep_test));
 	// if(req <= 0)
 	if (req <= 0.0f)
 	{
@@ -310,11 +311,13 @@ void VR_Footstep_TestFrame ()
 	if (!G->vr_fst_goal)
 	{
 		// p.flags = p.flags | FL_NOTARGET | FL_GODMODE;
-		Ent (p).set (&qfields::flags, (float)((int)(float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		Ent (p).set (&qfields::flags,
+		             (float)((int)(float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_) |
+		                     (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 		// vr_fst_home = p.origin;
-		G->vr_fst_home = E(p)->origin;
+		G->vr_fst_home = E (p)->origin;
 		// vr_fst_way = VR_FST_Way();
-		G->vr_fst_way = qc::VR_FST_Way();
+		G->vr_fst_way = qc::VR_FST_Way ();
 		// vr_fst_goal = spawn();
 		G->vr_fst_goal = Ent (bi::spawn ().ofs ());
 		// vr_fst_goal.classname = "vr_fst_goal";
@@ -335,14 +338,15 @@ void VR_Footstep_TestFrame ()
 		if (req == 2.0f)
 		{
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (p).set (&qfields::flags, t0);
 			// for(float i = 0; i < 32; i = i + 1)
 			i = 0.0f;
 			for (;;)
 			{
 				frame.loop ();
-				if (!(i < 32.0f)) break;
+				if (!(i < 32.0f))
+					break;
 				// entity oself = self;
 				oself = G->self.ofs ();
 				// self = spawn();
@@ -350,12 +354,12 @@ void VR_Footstep_TestFrame ()
 				// self.classname = "monster_army";
 				game::self ().set (&qfields::classname, qstr::monster_army);
 				// setorigin(self, VR_FST_At(200 + floor(i / 6) * 48) + '0 1 0' * ((i - floor(i / 6) * 6) * 40 - 100));
-				t0 = qbi::floor(i / 6.0f) * 48.0f;
-				v0 = qc::VR_FST_At(200.0f + t0);
-				t0 = qbi::floor(i / 6.0f) * 6.0f;
-				bi::setorigin (G->self, v0 + (glm::vec3(0.0f, 1.0f, 0.0f) * (((i - t0) * 40.0f) - 100.0f)));
+				t0 = qbi::floor (i / 6.0f) * 48.0f;
+				v0 = qc::VR_FST_At (200.0f + t0);
+				t0 = qbi::floor (i / 6.0f) * 6.0f;
+				bi::setorigin (G->self, v0 + (glm::vec3 (0.0f, 1.0f, 0.0f) * (((i - t0) * 40.0f) - 100.0f)));
 				// monster_army();
-				qc::monster_army();
+				qc::monster_army ();
 				// self = oself;
 				G->self = Ent (oself);
 				// }
@@ -369,7 +373,7 @@ void VR_Footstep_TestFrame ()
 			return;
 		}
 		// VR_FST_Next();
-		qc::VR_FST_Next();
+		qc::VR_FST_Next ();
 		// return;
 		return;
 	}
@@ -380,7 +384,7 @@ void VR_Footstep_TestFrame ()
 		if (G->time >= G->vr_fst_until)
 		{
 			// VR_MonstersTest_Run(2); // (each hunts you)
-			qc::VR_MonstersTest_Run(2.0f);
+			qc::VR_MonstersTest_Run (2.0f);
 			// vr_fst_case = 1000;
 			G->vr_fst_case = 1000.0f;
 			// vr_fst_until = time + 8;
@@ -409,9 +413,9 @@ void VR_Footstep_TestFrame ()
 		// p.movetype = MOVETYPE_NOCLIP; // (held there through whatever is in the way)
 		Ent (p).set (&qfields::movetype, G->FL_CLIENT_);
 		// p.velocity = '0 0 0';
-		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// setorigin(p, vr_fst_mon.origin - vr_fst_way * req);
-		bi::setorigin (Ent (p), E(G->vr_fst_mon)->origin - (G->vr_fst_way * req));
+		bi::setorigin (Ent (p), E (G->vr_fst_mon)->origin - (G->vr_fst_way * req));
 	}
 	// if(!vr_fst_mon)
 	if (!G->vr_fst_mon)
@@ -439,8 +443,8 @@ void VR_Footstep_TestFrame ()
 	if (G->vr_fst_phase == 0.0f)
 	{
 		// setorigin(vr_fst_goal, VR_FST_At(2000));
-		QSETV(OFS_RETURN, qc::VR_FST_At(2000.0f));
-		bi::setorigin (G->vr_fst_goal, QV(OFS_RETURN));
+		QSETV (OFS_RETURN, qc::VR_FST_At (2000.0f));
+		bi::setorigin (G->vr_fst_goal, QV (OFS_RETURN));
 		// vr_fst_goal.solid = SOLID_NOT;
 		G->vr_fst_goal.set (&qfields::solid, 0.0f);
 		// self = vr_fst_mon;
@@ -454,7 +458,7 @@ void VR_Footstep_TestFrame ()
 		// self.pausetime = 0;
 		game::self ().set (&qfields::pausetime, 0.0f);
 		// self.th_walk();
-		QCALLD(E(G->self)->th_walk);
+		QCALLD (E (G->self)->th_walk);
 		// self = oldself;
 		G->self = Ent (oldself);
 		// vr_fst_phase = 1;
@@ -468,7 +472,7 @@ void VR_Footstep_TestFrame ()
 	if (G->vr_fst_phase == 1.0f)
 	{
 		// setorigin(vr_fst_prey, vr_fst_home - vr_fst_way * 3000 - '0 0 4000');
-		bi::setorigin (G->vr_fst_prey, (G->vr_fst_home - (G->vr_fst_way * 3000.0f)) - glm::vec3(0.0f, 0.0f, 4000.0f));
+		bi::setorigin (G->vr_fst_prey, (G->vr_fst_home - (G->vr_fst_way * 3000.0f)) - glm::vec3 (0.0f, 0.0f, 4000.0f));
 		// self = vr_fst_mon;
 		G->self = G->vr_fst_mon;
 		// self.enemy = vr_fst_prey;
@@ -478,7 +482,7 @@ void VR_Footstep_TestFrame ()
 		// self.show_hostile = 0;
 		game::self ().set (&qfields::show_hostile, 0.0f);
 		// self.th_run();
-		QCALLD(E(G->self)->th_run);
+		QCALLD (E (G->self)->th_run);
 		// self = oldself;
 		G->self = Ent (oldself);
 		// vr_fst_phase = 2;
@@ -491,7 +495,7 @@ void VR_Footstep_TestFrame ()
 	// remove(vr_fst_mon);
 	bi::remove (G->vr_fst_mon);
 	// VR_FST_Next();
-	qc::VR_FST_Next();
+	qc::VR_FST_Next ();
 	// };
 }
 } // namespace qc
@@ -501,37 +505,37 @@ namespace qct
 {
 void VR_FST_Way ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	const glm::vec3 r = qc::VR_FST_Way ();
-	QSETV(OFS_RETURN, r);
+	QSETV (OFS_RETURN, r);
 }
 void VR_FST_Spawn ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FST_Spawn ();
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FST_Spawn ();
 }
 void VR_FST_Class ()
 {
-	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_FST_Class ().id ();
+	float* const qg = qcvm->globals;
+	I (OFS_RETURN) = qc::VR_FST_Class ().id ();
 }
 void VR_FST_At ()
 {
-	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_FST_At (F(OFS_PARM0));
-	QSETV(OFS_RETURN, r);
+	float* const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_FST_At (F (OFS_PARM0));
+	QSETV (OFS_RETURN, r);
 }
 void VR_FST_Next ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_FST_Next ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void VR_Footstep_TestFrame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_Footstep_TestFrame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 
@@ -558,9 +562,9 @@ namespace qct
 {
 void VR_Footstep_TestFrame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_Footstep_TestFrame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

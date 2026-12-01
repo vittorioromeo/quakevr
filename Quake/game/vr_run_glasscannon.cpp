@@ -36,13 +36,13 @@ float VR_RunGlassCannon_Damage (game::Ent targ, float damage)
 	const FnFrame frame (fnum::VR_RunGlassCannon_Damage);
 	float t0;
 	// if(!cvar_hget(cvarh_vr_run_glasscannon)) return damage;
-	t0 = qbi::cvar_hget(G->cvarh_vr_run_glasscannon);
-	if (!QI(t0))
+	t0 = qbi::cvar_hget (G->cvarh_vr_run_glasscannon);
+	if (!QI (t0))
 	{
 		return damage;
 	}
 	// if(!(targ.flags & (FL_CLIENT | FL_MONSTER))) return damage;
-	if (!QI((float)((int)E(targ)->flags & (int)40.0f)))
+	if (!QI ((float)((int)E (targ)->flags & (int)40.0f)))
 	{
 		return damage;
 	}
@@ -56,7 +56,7 @@ namespace qct
 {
 void VR_RunGlassCannon_Damage ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RunGlassCannon_Damage (game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_RunGlassCannon_Damage (game::Ent (I (OFS_PARM0)), F (OFS_PARM1));
 }
 } // namespace qct

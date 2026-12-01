@@ -40,24 +40,25 @@ void T_EELZap (game::Ent inflictor, game::Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::T_EELZap);
-	float t1 = F(86279); // (read before written on a path: the VM's slot)
+	float t1 = F (86279); // (read before written on a path: the VM's slot)
 	float points, t0;
 	int head;
 	glm::vec3 org;
 	// head = findradius(inflictor.origin, damage+40);
-	head = bi::findradius (E(inflictor)->origin, damage + 40.0f).ofs ();
+	head = bi::findradius (E (inflictor)->origin, damage + 40.0f).ofs ();
 	// while (head)
 	for (;;)
 	{
 		frame.loop ();
-		if (!head) break;
+		if (!head)
+			break;
 		// if(head.takedamage)
-		if (E(head)->takedamage != 0.0f)
+		if (E (head)->takedamage != 0.0f)
 		{
 			// org = head.origin + (head.mins + head.maxs)*0.5;
-			org = E(head)->origin + ((E(head)->mins + E(head)->maxs) * 0.5f);
+			org = E (head)->origin + ((E (head)->mins + E (head)->maxs) * 0.5f);
 			// points = 0.5*vlen(inflictor.origin - org);
-			points = 0.5f * qbi::vlen(E(inflictor)->origin - org);
+			points = 0.5f * qbi::vlen (E (inflictor)->origin - org);
 			// if(points < 0)
 			if (points < 0.0f)
 			{
@@ -76,26 +77,26 @@ void T_EELZap (game::Ent inflictor, game::Ent attacker, float damage)
 			if (points > 0.0f)
 			{
 				// if(CanDamage(head, inflictor))
-				t0 = qc::CanDamage(game::self (), game::Ent (head), inflictor) != 0.0f;
-				if (QI(t0))
+				t0 = qc::CanDamage (game::self (), game::Ent (head), inflictor) != 0.0f;
+				if (QI (t0))
 				{
 					// if(head.classname != "monster_eel" &&
-					t0 = QCPP_SNE(E(head)->classname, qstr::monster_eel);
-					if (QI(t0))
+					t0 = QCPP_SNE (E (head)->classname, qstr::monster_eel);
+					if (QI (t0))
 					{
 						// (head.flags & FL_INWATER))
-						t1 = (float)((int)E(head)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+						t1 = (float)((int)E (head)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 					}
 					if (t0 && t1)
 					{
 						// T_Damage(head, inflictor, attacker, points);
-						qc::T_Damage(game::Ent (head), inflictor, attacker, points);
+						qc::T_Damage (game::Ent (head), inflictor, attacker, points);
 					}
 					// head = head.chain;
 				}
 			}
 		}
-		head = E(head)->chain.ofs ();
+		head = E (head)->chain.ofs ();
 	}
 	// }
 	// };
@@ -107,8 +108,8 @@ namespace qct
 {
 void T_EELZap ()
 {
-	float *const qg = qcvm->globals;
-	qc::T_EELZap (game::Ent (I(OFS_PARM0)), game::Ent (I(OFS_PARM1)), F(OFS_PARM2));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::T_EELZap (game::Ent (I (OFS_PARM0)), game::Ent (I (OFS_PARM1)), F (OFS_PARM2));
+	QCPP_DONEG ();
 }
 } // namespace qct

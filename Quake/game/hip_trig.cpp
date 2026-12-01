@@ -66,8 +66,8 @@ constexpr game::StrImm you_need_the_silver_key {56693}; // "You need the silver 
 constexpr game::StrImm you_need_the_silver_keycard {56691}; // "You need the silver keycard"
 constexpr game::StrImm you_need_the_silver_runekey {56692}; // "You need the silver runekey"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -82,7 +82,7 @@ void keytrigger_use ()
 	const Ent self = game::self ();
 	int t0;
 	// if(activator.classname != "player")
-	if (QI(QCPP_SNE(E(G->activator)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->activator)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -96,67 +96,67 @@ void keytrigger_use ()
 	// self.attack_finished = time + 2;
 	self.set (&qfields::attack_finished, G->time + 2.0f);
 	// if(!VR_ItemUtil_EntHasItem(activator, self.vr_itemId))
-	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->activator, self->vr_itemId));
+	t0 = QI (qc::VR_ItemUtil_EntHasItem (G->activator, self->vr_itemId));
 	if (!t0)
 	{
 		// if(self.message != "")
-		if (QI(QCPP_SNE(self->message, qstr::empty)))
+		if (QI (QCPP_SNE (self->message, qstr::empty)))
 		{
 			// centerprint(activator, self.message);
-			qc::centerprint(G->activator, self->message);
+			qc::centerprint (G->activator, self->message);
 			// else
 			// if(self.owner.vr_itemId == IID_KEY1)
 		}
-		else if (E(self->owner)->vr_itemId == G->AID_LAVA_NAILS_)
+		else if (E (self->owner)->vr_itemId == G->AID_LAVA_NAILS_)
 		{
 			// if(world.worldtype == 2)
-			switch (qcpp_case(E(G->world)->worldtype))
+			switch (qcpp_case (E (G->world)->worldtype))
 			{
-			case 2:
-				// centerprint(activator, "You need the silver keycard");
-				qc::centerprint(G->activator, qstr::you_need_the_silver_keycard);
-				// else if(world.worldtype == 1)
-				break;
-			case 1:
-				// centerprint(activator, "You need the silver runekey");
-				qc::centerprint(G->activator, qstr::you_need_the_silver_runekey);
-				// else if(world.worldtype == 0)
-				break;
-			case 0:
-				// centerprint(activator, "You need the silver key");
-				qc::centerprint(G->activator, qstr::you_need_the_silver_key);
-				break;
+				case 2:
+                // centerprint(activator, "You need the silver keycard");
+					qc::centerprint (G->activator, qstr::you_need_the_silver_keycard);
+                // else if(world.worldtype == 1)
+					break;
+				case 1:
+                // centerprint(activator, "You need the silver runekey");
+					qc::centerprint (G->activator, qstr::you_need_the_silver_runekey);
+                // else if(world.worldtype == 0)
+					break;
+				case 0:
+                // centerprint(activator, "You need the silver key");
+					qc::centerprint (G->activator, qstr::you_need_the_silver_key);
+					break;
 			}
 			// else
 			// if(world.worldtype == 2)
 		}
 		else
 		{
-			switch (qcpp_case (E(G->world)->worldtype))
+			switch (qcpp_case (E (G->world)->worldtype))
 			{
-			case 2:
-				// centerprint(activator, "You need the gold keycard");
-				qc::centerprint(G->activator, qstr::you_need_the_gold_keycard);
-				// else if(world.worldtype == 1)
-				break;
-			case 1:
-				// centerprint(activator, "You need the gold runekey");
-				qc::centerprint(G->activator, qstr::you_need_the_gold_runekey);
-				// else if(world.worldtype == 0)
-				break;
-			case 0:
-				// centerprint(activator, "You need the gold key");
-				qc::centerprint(G->activator, qstr::you_need_the_gold_key);
-				break;
+				case 2:
+                // centerprint(activator, "You need the gold keycard");
+					qc::centerprint (G->activator, qstr::you_need_the_gold_keycard);
+                // else if(world.worldtype == 1)
+					break;
+				case 1:
+                // centerprint(activator, "You need the gold runekey");
+					qc::centerprint (G->activator, qstr::you_need_the_gold_runekey);
+                // else if(world.worldtype == 0)
+					break;
+				case 0:
+                // centerprint(activator, "You need the gold key");
+					qc::centerprint (G->activator, qstr::you_need_the_gold_key);
+					break;
 			}
 		}
 		// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
 		// return;
 		return;
 	}
 	// VR_ItemUtil_EntDelItem(activator, self.vr_itemId);
-	qc::VR_ItemUtil_EntDelItem(G->activator, self->vr_itemId);
+	qc::VR_ItemUtil_EntDelItem (G->activator, self->vr_itemId);
 	// self.touch = SUB_Null;
 	self.set (&qfields::touch, G->SUB_Null);
 	// self.use = SUB_Null;
@@ -168,9 +168,9 @@ void keytrigger_use ()
 	// self.message = "";
 	self.set (&qfields::message, qstr::empty);
 	// sound(self, CHAN_VOICE, self.noise4, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise4, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise4, 1.0f, G->TRUE_);
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// };
 }
 
@@ -198,57 +198,60 @@ void trigger_usekey (Ent self)
 	const FnFrame frame (fnum::trigger_usekey);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/basetry.wav", "sound/doors/baseuse.wav", "sound/doors/medtry.wav", "sound/doors/meduse.wav") && VR_Has4("sound/doo
-	t0 = qc::VR_Has4(qstr::sound_doors_basetry_wav, qstr::sound_doors_baseuse_wav, qstr::sound_doors_medtry_wav, qstr::sound_doors_meduse_wav);
+	t0 = qc::VR_Has4 (qstr::sound_doors_basetry_wav,
+	                  qstr::sound_doors_baseuse_wav,
+	                  qstr::sound_doors_medtry_wav,
+	                  qstr::sound_doors_meduse_wav);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_doors_runetry_wav, qstr::sound_doors_runeuse_wav, qstr::empty, qstr::empty);
+		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_doors_runetry_wav, qstr::sound_doors_runeuse_wav, qstr::empty, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), qstr::hipnotic);
-	if (!QI(t0))
+	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::hipnotic);
+	if (!QI (t0))
 	{
 		return;
 	}
 	// if(world.worldtype == 0)
-	switch (qcpp_case(E(G->world)->worldtype))
+	switch (qcpp_case (E (G->world)->worldtype))
 	{
-	case 0:
-		// precache_sound("doors/medtry.wav");
-		bi::precache_sound (qstr::doors_medtry_wav);
-		// precache_sound("doors/meduse.wav");
-		bi::precache_sound (qstr::doors_meduse_wav);
-		// self.noise3 = "doors/medtry.wav";
-		self.set (&qfields::noise3, qstr::doors_medtry_wav);
-		// self.noise4 = "doors/meduse.wav";
-		self.set (&qfields::noise4, qstr::doors_meduse_wav);
-		// else if(world.worldtype == 1)
-		break;
-	case 1:
-		// precache_sound("doors/runetry.wav");
-		bi::precache_sound (qstr::doors_runetry_wav);
-		// precache_sound("doors/runeuse.wav");
-		bi::precache_sound (qstr::doors_runeuse_wav);
-		// self.noise3 = "doors/runetry.wav";
-		self.set (&qfields::noise3, qstr::doors_runetry_wav);
-		// self.noise4 = "doors/runeuse.wav";
-		self.set (&qfields::noise4, qstr::doors_runeuse_wav);
-		// else if(world.worldtype == 2)
-		break;
-	case 2:
-		// precache_sound("doors/basetry.wav");
-		bi::precache_sound (qstr::doors_basetry_wav);
-		// precache_sound("doors/baseuse.wav");
-		bi::precache_sound (qstr::doors_baseuse_wav);
-		// self.noise3 = "doors/basetry.wav";
-		self.set (&qfields::noise3, qstr::doors_basetry_wav);
-		// self.noise4 = "doors/baseuse.wav";
-		self.set (&qfields::noise4, qstr::doors_baseuse_wav);
-		// else
-		// dprint("no worldtype set!\n");
-		break;
-	default:
-		bi::dprint (qstr::no_worldtype_set_nl);
-		// if(self.spawnflags & USE_GOLD_KEY)
-		break;
+		case 0:
+			// precache_sound("doors/medtry.wav");
+			bi::precache_sound (qstr::doors_medtry_wav);
+			// precache_sound("doors/meduse.wav");
+			bi::precache_sound (qstr::doors_meduse_wav);
+			// self.noise3 = "doors/medtry.wav";
+			self.set (&qfields::noise3, qstr::doors_medtry_wav);
+			// self.noise4 = "doors/meduse.wav";
+			self.set (&qfields::noise4, qstr::doors_meduse_wav);
+			// else if(world.worldtype == 1)
+			break;
+		case 1:
+			// precache_sound("doors/runetry.wav");
+			bi::precache_sound (qstr::doors_runetry_wav);
+			// precache_sound("doors/runeuse.wav");
+			bi::precache_sound (qstr::doors_runeuse_wav);
+			// self.noise3 = "doors/runetry.wav";
+			self.set (&qfields::noise3, qstr::doors_runetry_wav);
+			// self.noise4 = "doors/runeuse.wav";
+			self.set (&qfields::noise4, qstr::doors_runeuse_wav);
+			// else if(world.worldtype == 2)
+			break;
+		case 2:
+			// precache_sound("doors/basetry.wav");
+			bi::precache_sound (qstr::doors_basetry_wav);
+			// precache_sound("doors/baseuse.wav");
+			bi::precache_sound (qstr::doors_baseuse_wav);
+			// self.noise3 = "doors/basetry.wav";
+			self.set (&qfields::noise3, qstr::doors_basetry_wav);
+			// self.noise4 = "doors/baseuse.wav";
+			self.set (&qfields::noise4, qstr::doors_baseuse_wav);
+			// else
+			// dprint("no worldtype set!\n");
+			break;
+		default:
+			bi::dprint (qstr::no_worldtype_set_nl);
+			// if(self.spawnflags & USE_GOLD_KEY)
+			break;
 	}
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -266,7 +269,7 @@ void trigger_usekey (Ent self)
 	// self.touch = keytrigger_touch;
 	self.set (&qfields::touch, G->keytrigger_touch);
 	// InitTrigger();
-	qc::InitTrigger(self);
+	qc::InitTrigger (self);
 	// };
 }
 
@@ -276,7 +279,7 @@ void remove_touch (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::remove_touch);
 	// if(other.flags & self.cnt)
-	if ((float)((int)E(G->other)->flags & (int)self->cnt) != 0.0f)
+	if ((float)((int)E (G->other)->flags & (int)self->cnt) != 0.0f)
 	{
 		// return;
 		return;
@@ -315,7 +318,7 @@ void trigger_remove (Ent self)
 		self.set (&qfields::cnt, self->cnt - G->FL_CLIENT_);
 	}
 	// InitTrigger();
-	qc::InitTrigger(self);
+	qc::InitTrigger (self);
 	// self.touch = remove_touch;
 	self.set (&qfields::touch, G->remove_touch);
 	// };
@@ -327,7 +330,7 @@ void trigger_gravity_touch (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_gravity_touch);
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
+	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -363,11 +366,11 @@ void trigger_setgravity (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_setgravity);
 	// InitTrigger();
-	qc::InitTrigger(self);
+	qc::InitTrigger (self);
 	// self.touch = trigger_gravity_touch;
 	self.set (&qfields::touch, G->trigger_gravity_touch);
 	// if(!self.gravity)
-	if (!QI(self->gravity))
+	if (!QI (self->gravity))
 	{
 		// self.gravity = -1;
 		self.set (&qfields::gravity, -1.0f);
@@ -385,7 +388,7 @@ void trigger_command_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_command_use);
 	// if(self.message != NULLSTR)
-	if (QI(QCPP_SNE(self->message, I(616))))
+	if (QI (QCPP_SNE (self->message, I (616))))
 	{
 		// localcmd(self.message);
 		bi::localcmd (self->message);
@@ -418,7 +421,7 @@ void trigger_decoy_touch ()
 	const FnFrame frame (fnum::trigger_decoy_touch);
 	const Ent self = game::self ();
 	// if(other.classname != "monster_decoy")
-	if (QI(QCPP_SNE(E(G->other)->classname, qstr::monster_decoy)))
+	if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_decoy)))
 	{
 		// return;
 		return;
@@ -430,7 +433,7 @@ void trigger_decoy_touch ()
 	// self.think = SUB_Remove;
 	self.set (&qfields::think, G->SUB_Remove);
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// };
 }
 
@@ -452,7 +455,7 @@ void trigger_decoy_use (Ent self)
 		return;
 	}
 	// InitTrigger();
-	qc::InitTrigger(self);
+	qc::InitTrigger (self);
 	// self.touch = trigger_decoy_touch;
 	self.set (&qfields::touch, G->trigger_decoy_touch);
 	// };
@@ -465,25 +468,25 @@ void trigger_waterfall_touch (Ent self)
 	const FnFrame frame (fnum::trigger_waterfall_touch);
 	float t0, t1, t2;
 	// if(!(other.flags & FL_CLIENT))
-	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_)))
 	{
 		// return;
 		return;
 	}
 	// other.velocity = other.velocity + self.movedir;
-	G->other.set (&qfields::velocity, E(G->other)->velocity + self->movedir);
+	G->other.set (&qfields::velocity, E (G->other)->velocity + self->movedir);
 	// other.velocity_x = other.velocity_x + self.count * (random() - 0.5);
-	t0 = E(G->other)->velocity.x;
+	t0 = E (G->other)->velocity.x;
 	t1 = self->count;
-	t2 = qbi::random() - 0.5f;
+	t2 = qbi::random () - 0.5f;
 	t0 = t0 + (t1 * t2);
-	QSETF(G->other, fld::velocity, 378461, t0);
+	QSETF (G->other, fld::velocity, 378461, t0);
 	// other.velocity_y = other.velocity_y + self.count * (random() - 0.5);
-	t0 = E(G->other)->velocity.y;
+	t0 = E (G->other)->velocity.y;
 	t1 = self->count;
-	t2 = qbi::random() - 0.5f;
+	t2 = qbi::random () - 0.5f;
 	t0 = t0 + (t1 * t2);
-	QSETF(G->other, fld::velocity_y, 378469, t0);
+	QSETF (G->other, fld::velocity_y, 378469, t0);
 	// };
 }
 
@@ -500,7 +503,7 @@ void trigger_waterfall (Ent self)
 	const FnFrame frame (fnum::trigger_waterfall);
 	glm::vec3 v0;
 	// InitTrigger();
-	qc::InitTrigger(self);
+	qc::InitTrigger (self);
 	// self.touch = trigger_waterfall_touch;
 	self.set (&qfields::touch, G->trigger_waterfall_touch);
 	// if(self.count == 0)
@@ -529,80 +532,80 @@ namespace qct
 {
 void keytrigger_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::keytrigger_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void keytrigger_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::keytrigger_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_usekey ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_usekey (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void remove_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::remove_touch (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_remove ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_remove (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_gravity_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_gravity_touch (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_setgravity ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_setgravity (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_command_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_command_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_command ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_command (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_decoy_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_decoy_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_decoy_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_decoy_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_waterfall_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_waterfall_touch (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void trigger_waterfall ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::trigger_waterfall (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

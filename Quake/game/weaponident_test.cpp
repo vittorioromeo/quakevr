@@ -31,8 +31,8 @@
 
 #include "Zancle/Base/Strcmp.hpp"
 #ifdef QVR_TESTS
-#include <cstdarg>
-#include <cstdio>
+	#include <cstdarg>
+	#include <cstdio>
 
 namespace
 {
@@ -50,7 +50,7 @@ struct Weapon
 {
 	int wid;
 	float dwvar; // Dwell's variant (0: none)
-	float adup;	 // AD's upgrade bit (0: none)
+	float adup; // AD's upgrade bit (0: none)
 	char name[48];
 };
 
@@ -69,9 +69,9 @@ struct State
 	int count;
 	int pairs[kMaxWeapons * kMaxWeapons][2]; // (a, b) in the order taken
 	int rounds;
-	int round;	   // the next round to run
-	int otherWid;  // a weapon id with no variant: the weapon key's "away"
-	int changes0;  // the guard's count at the start
+	int round; // the next round to run
+	int otherWid; // a weapon id with no variant: the weapon key's "away"
+	int changes0; // the guard's count at the start
 	int expectRec[2];
 	float expectUid[2];
 	int expectIdent[2];
@@ -86,7 +86,7 @@ State st;
 
 float holsterIds[6];
 
-void fillHolsterIds (QG_VIEW *G)
+void fillHolsterIds (QG_VIEW* G)
 {
 	holsterIds[0] = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	holsterIds[1] = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -96,7 +96,7 @@ void fillHolsterIds (QG_VIEW *G)
 	holsterIds[5] = G->QVR_HS_RIGHT_UPPER_HOLSTER_;
 }
 
-void check (bool ok, const char *fmt, ...)
+void check (bool ok, const char* fmt, ...)
 {
 	va_list ap;
 	va_start (ap, fmt);
@@ -105,12 +105,12 @@ void check (bool ok, const char *fmt, ...)
 	qc::VR_Test_Check (ok ? 1.0f : 0.0f, game::Str (PR_SetEngineString (st.msg)));
 }
 
-int identOf (const Weapon &w)
+int identOf (const Weapon& w)
 {
 	return w.wid * 8 + (w.dwvar != 0.0f ? (int)w.dwvar * 2 : 0) + (w.adup != 0.0f ? 1 : 0);
 }
 
-const char *identName (int ident)
+const char* identName (int ident)
 {
 	for (int i = 0; i < st.count; ++i)
 		if (identOf (st.weapons[i]) == ident)
@@ -118,14 +118,14 @@ const char *identName (int ident)
 	return ident / 8 == 0 ? "no weapon" : ident % 8 ? "another variant" : "another plain weapon";
 }
 
-int makeProp (qcvm_t *vm, QG_VIEW *G, int p, const Weapon &w, int k);
+int makeProp (qcvm_t* vm, QG_VIEW* G, int p, const Weapon& w, int k);
 
 // one weapon of a shared id, kept when the toolgun can lay it here (its pack's data: Dwell's, AD's)
-void addWeapon (qcvm_t *vm, QG_VIEW *G, int p, int wid, float dwvar, float adup)
+void addWeapon (qcvm_t* vm, QG_VIEW* G, int p, int wid, float dwvar, float adup)
 {
 	if (st.count >= kMaxWeapons)
 		return;
-	Weapon &w = st.weapons[st.count];
+	Weapon& w = st.weapons[st.count];
 	w.wid = wid;
 	w.dwvar = dwvar;
 	w.adup = adup;
@@ -148,7 +148,7 @@ void addWeapon (qcvm_t *vm, QG_VIEW *G, int p, int wid, float dwvar, float adup)
 }
 
 // the weapons sharing a weapon id: from the game's tables (every id's Dwell variant and AD upgrade)
-void buildWeapons (qcvm_t *vm, QG_VIEW *G, int p)
+void buildWeapons (qcvm_t* vm, QG_VIEW* G, int p)
 {
 	st.count = 0;
 	st.otherWid = 0;
@@ -176,12 +176,13 @@ void buildWeapons (qcvm_t *vm, QG_VIEW *G, int p)
 }
 
 // a weapon laid as the toolgun lays it; world when its pack is not here (the prop removed itself)
-int makeProp (qcvm_t *vm, QG_VIEW *G, int p, const Weapon &w, int k)
+int makeProp (qcvm_t* vm, QG_VIEW* G, int p, const Weapon& w, int k)
 {
 	const game::Ent os = G->self;
 	const int e = bi::spawn ().ofs ();
 	G->self = game::Ent (e);
-	bi::setorigin (Ent (e), E(p)->origin + glm::vec3 (48.0f + 24.0f * (float)(k % 4), 32.0f * (float)(k / 4) - 48.0f, 16.0f));
+	bi::setorigin (Ent (e),
+	               E (p)->origin + glm::vec3 (48.0f + 24.0f * (float)(k % 4), 32.0f * (float)(k / 4) - 48.0f, 16.0f));
 	G->vr_grab_made = G->world;
 	if (w.adup != 0.0f)
 		qc::AD_UpgradeProp (G->self, (float)w.wid);
@@ -189,8 +190,8 @@ int makeProp (qcvm_t *vm, QG_VIEW *G, int p, const Weapon &w, int k)
 		qc::DW_WeaponProp (G->self, (float)w.wid, w.dwvar);
 	else
 	{
-		E(e)->classname = game::Str (PR_SetEngineString ("func_weapon_grabbable"));
-		E(e)->weapon = (float)w.wid;
+		E (e)->classname = game::Str (PR_SetEngineString ("func_weapon_grabbable"));
+		E (e)->weapon = (float)w.wid;
 		qc::func_weapon_grabbable (G->self);
 	}
 	const game::Ent made = G->vr_grab_made;
@@ -198,7 +199,7 @@ int makeProp (qcvm_t *vm, QG_VIEW *G, int p, const Weapon &w, int k)
 	return made.ofs ();
 }
 
-void emptyHand (QG_VIEW *G, int p, float hand)
+void emptyHand (QG_VIEW* G, int p, float hand)
 {
 	const game::Ent os = G->self;
 	G->self = game::Ent (p);
@@ -207,7 +208,7 @@ void emptyHand (QG_VIEW *G, int p, float hand)
 }
 
 // the prop taken by the hand (wpnthrow_handtouch_impl: a grab)
-bool take (qcvm_t *vm, QG_VIEW *G, int p, float hand, const Weapon &w, int k)
+bool take (qcvm_t* vm, QG_VIEW* G, int p, float hand, const Weapon& w, int k)
 {
 	emptyHand (G, p, hand);
 	const int prop = makeProp (vm, G, p, w, k);
@@ -228,14 +229,19 @@ int handIdent (int p, float hand)
 	return qc::WeaponInst_Ident (qc::VRGetEntWeapon (Ent (p), hand), qc::VRGetEntWeaponInst (Ent (p), hand).ofs ());
 }
 
-void checkHand (int p, float hand, int want, const char *what)
+void checkHand (int p, float hand, int want, const char* what)
 {
 	const int got = handIdent (p, hand);
-	check (got == want, "%s: %s hand holds %s (got %s, %d)", what, hand == 1.0f ? "main" : "off", identName (want),
-		   identName (got), got);
+	check (got == want,
+	       "%s: %s hand holds %s (got %s, %d)",
+	       what,
+	       hand == 1.0f ? "main" : "off",
+	       identName (want),
+	       identName (got),
+	       got);
 }
 
-void holsterAndDraw (QG_VIEW *G, int p, float hand, float hs, int want, const char *what)
+void holsterAndDraw (QG_VIEW* G, int p, float hand, float hs, int want, const char* what)
 {
 	const game::Ent os = G->self;
 	G->self = game::Ent (p);
@@ -255,27 +261,27 @@ void holsterAndDraw (QG_VIEW *G, int p, float hand, float hs, int want, const ch
 }
 
 // a weapon key away from the kind and back (W_ChangeWeapon's VRCycleEntWeaponInst): a new record, the last of the kind
-void keyAwayAndBack (QG_VIEW *G, int p, float hand, int wid, int want, const char *what)
+void keyAwayAndBack (QG_VIEW* G, int p, float hand, int wid, int want, const char* what)
 {
 	if (!st.otherWid)
 		return;
 	const game::Ent os = G->self;
 	G->self = game::Ent (p);
-	E(p)->weapon = (float)st.otherWid;
+	E (p)->weapon = (float)st.otherWid;
 	qc::VRCycleEntWeaponInst (Ent (p), hand, (float)st.otherWid);
-	E(p)->weapon = (float)wid;
+	E (p)->weapon = (float)wid;
 	qc::VRCycleEntWeaponInst (Ent (p), hand, (float)wid);
 	G->self = os;
 	checkHand (p, hand, want, what);
 }
 
-void expectHands (int p, const char *what)
+void expectHands (int p, const char* what)
 {
 	for (int h = 0; h < 2; ++h)
 	{
 		const float hand = h == 0 ? 1.0f : 0.0f;
 		st.expectRec[h] = qc::VRGetEntWeaponInst (Ent (p), hand).ofs ();
-		st.expectUid[h] = st.expectRec[h] ? E(st.expectRec[h])->wi_uid : 0.0f;
+		st.expectUid[h] = st.expectRec[h] ? E (st.expectRec[h])->wi_uid : 0.0f;
 		st.expectIdent[h] = handIdent (p, hand);
 	}
 	snprintf (st.pendingWhat, sizeof (st.pendingWhat), "%s +4 frames", what);
@@ -292,24 +298,30 @@ void checkPending (int p)
 	{
 		const float hand = h == 0 ? 1.0f : 0.0f;
 		const game::Ent rec = qc::VRGetEntWeaponInst (Ent (p), hand);
-		check (rec.ofs () == st.expectRec[h] && rec && E(rec)->wi_uid == st.expectUid[h], "%s: %s hand's record the same (#%g, now #%g)",
-			   st.pendingWhat, h == 0 ? "main" : "off", st.expectUid[h], rec ? E(rec)->wi_uid : -1.0f);
+		check (rec.ofs () == st.expectRec[h] && rec && E (rec)->wi_uid == st.expectUid[h],
+		       "%s: %s hand's record the same (#%g, now #%g)",
+		       st.pendingWhat,
+		       h == 0 ? "main" : "off",
+		       st.expectUid[h],
+		       rec ? E (rec)->wi_uid : -1.0f);
 		checkHand (p, hand, st.expectIdent[h], st.pendingWhat);
 	}
 	if (st.expectIdent[0] != st.expectIdent[1])
 	{
-		const char *m0 = E(p)->weaponmodel.c_str ();
-		const char *m1 = E(p)->weaponmodel2.c_str ();
+		const char* m0 = E (p)->weaponmodel.c_str ();
+		const char* m1 = E (p)->weaponmodel2.c_str ();
 		check (ZA_STRCMP (m0, m1) != 0, "%s: drawn as two (%s, %s)", st.pendingWhat, m0, m1);
 	}
-	check (qc::WeaponInst_IdentChanges () == st.changes0, "%s: guard count 0 (%d)", st.pendingWhat,
-		   qc::WeaponInst_IdentChanges () - st.changes0);
+	check (qc::WeaponInst_IdentChanges () == st.changes0,
+	       "%s: guard count 0 (%d)",
+	       st.pendingWhat,
+	       qc::WeaponInst_IdentChanges () - st.changes0);
 }
 
-void runRound (qcvm_t *vm, QG_VIEW *G, int p, int r)
+void runRound (qcvm_t* vm, QG_VIEW* G, int p, int r)
 {
-	const Weapon &a = st.weapons[st.pairs[r][0]];
-	const Weapon &b = st.weapons[st.pairs[r][1]];
+	const Weapon& a = st.weapons[st.pairs[r][0]];
+	const Weapon& b = st.weapons[st.pairs[r][1]];
 	char what[96];
 	snprintf (what, sizeof (what), "%s,%s", a.name, b.name);
 	// the main hand takes a, the off hand b
@@ -331,7 +343,7 @@ void runRound (qcvm_t *vm, QG_VIEW *G, int p, int r)
 	expectHands (p, what);
 }
 
-void finish (QG_VIEW *G)
+void finish (QG_VIEW* G)
 {
 	st.running = false;
 	Cvar_SetValue ("vr_holster_mode", st.holsterMode);
@@ -341,14 +353,14 @@ void finish (QG_VIEW *G)
 
 // six weapons of the set at once in the six holsters (the first six, then the last six), the hands empty, saved and
 // loaded. (The holsters: a load gives the mock's hands back their weapons only once they grip again.)
-void runFinalSet (qcvm_t *vm, QG_VIEW *G, int p, int phase)
+void runFinalSet (qcvm_t* vm, QG_VIEW* G, int p, int phase)
 {
 	for (int i = 0; i < kSlots; ++i)
 		st.finalIdent[i] = -1;
 	const int first = phase == 0 ? 0 : (st.count > 6 ? st.count - 6 : 0);
 	for (int i = first, slot = 2; i < st.count && slot < kSlots; ++i, ++slot)
 	{
-		const Weapon &w = st.weapons[i];
+		const Weapon& w = st.weapons[i];
 		if (!take (vm, G, p, 1.0f, w, i))
 			continue;
 		const game::Ent os = G->self;
@@ -366,36 +378,43 @@ void runFinalSet (qcvm_t *vm, QG_VIEW *G, int p, int phase)
 	emptyHand (G, p, 0.0f);
 }
 
-void checkFinalSet (int p, const char *what)
+void checkFinalSet (int p, const char* what)
 {
 	float wids[kSlots];
 	int insts[kSlots];
-	wids[0] = E(p)->weapon;
-	wids[1] = E(p)->weapon2;
-	wids[2] = E(p)->holsterweapon0;
-	wids[3] = E(p)->holsterweapon1;
-	wids[4] = E(p)->holsterweapon2;
-	wids[5] = E(p)->holsterweapon3;
-	wids[6] = E(p)->holsterweapon4;
-	wids[7] = E(p)->holsterweapon5;
-	insts[0] = E(p)->weaponinst.ofs ();
-	insts[1] = E(p)->weaponinst2.ofs ();
-	insts[2] = E(p)->holsterweaponinst0.ofs ();
-	insts[3] = E(p)->holsterweaponinst1.ofs ();
-	insts[4] = E(p)->holsterweaponinst2.ofs ();
-	insts[5] = E(p)->holsterweaponinst3.ofs ();
-	insts[6] = E(p)->holsterweaponinst4.ofs ();
-	insts[7] = E(p)->holsterweaponinst5.ofs ();
+	wids[0] = E (p)->weapon;
+	wids[1] = E (p)->weapon2;
+	wids[2] = E (p)->holsterweapon0;
+	wids[3] = E (p)->holsterweapon1;
+	wids[4] = E (p)->holsterweapon2;
+	wids[5] = E (p)->holsterweapon3;
+	wids[6] = E (p)->holsterweapon4;
+	wids[7] = E (p)->holsterweapon5;
+	insts[0] = E (p)->weaponinst.ofs ();
+	insts[1] = E (p)->weaponinst2.ofs ();
+	insts[2] = E (p)->holsterweaponinst0.ofs ();
+	insts[3] = E (p)->holsterweaponinst1.ofs ();
+	insts[4] = E (p)->holsterweaponinst2.ofs ();
+	insts[5] = E (p)->holsterweaponinst3.ofs ();
+	insts[6] = E (p)->holsterweaponinst4.ofs ();
+	insts[7] = E (p)->holsterweaponinst5.ofs ();
 	for (int i = 0; i < kSlots; ++i)
 	{
 		if (st.finalIdent[i] < 0)
 			continue;
 		const int got = qc::WeaponInst_Ident (wids[i], insts[i]);
-		check (got == st.finalIdent[i], "%s: slot %d holds %s (got %s, %d)", what, i, identName (st.finalIdent[i]),
-			   identName (got), got);
+		check (got == st.finalIdent[i],
+		       "%s: slot %d holds %s (got %s, %d)",
+		       what,
+		       i,
+		       identName (st.finalIdent[i]),
+		       identName (got),
+		       got);
 	}
-	check (qc::WeaponInst_IdentChanges () == st.changes0, "%s: guard count 0 (%d)", what,
-		   qc::WeaponInst_IdentChanges () - st.changes0);
+	check (qc::WeaponInst_IdentChanges () == st.changes0,
+	       "%s: guard count 0 (%d)",
+	       what,
+	       qc::WeaponInst_IdentChanges () - st.changes0);
 }
 } // namespace
 
@@ -404,8 +423,8 @@ namespace qc
 // vr_ad_test 236 (a test aid, Debug > Tests): every weapon sharing a weapon id laid in front of him, as the toolgun lays it
 void WeaponIdentLay (int p)
 {
-	qcvm_t *const vm = qcvm;
-	QG_VIEW *const G = (QG_VIEW *)vm->globals;
+	qcvm_t* const vm = qcvm;
+	QG_VIEW* const G = (QG_VIEW*)vm->globals;
 	if (st.running)
 		return;
 	st = {};
@@ -418,8 +437,8 @@ void WeaponIdentLay (int p)
 // vr_ad_test 235
 void WeaponIdentTest (int p)
 {
-	qcvm_t *const vm = qcvm;
-	QG_VIEW *const G = (QG_VIEW *)vm->globals;
+	qcvm_t* const vm = qcvm;
+	QG_VIEW* const G = (QG_VIEW*)vm->globals;
 	fillHolsterIds (G);
 	if (!st.running)
 	{
@@ -440,11 +459,13 @@ void WeaponIdentTest (int p)
 					++st.rounds;
 				}
 		Con_Printf ("weaponident: %d weapons sharing a weapon id, %d ordered pairs, the weapon key's other weapon %d\n",
-					st.count, st.rounds, st.otherWid);
+		            st.count,
+		            st.rounds,
+		            st.otherWid);
 		for (int i = 0; i < st.count; ++i)
 			VR_WeaponUtil_EntAddWeapon (Ent (p), (float)st.weapons[i].wid);
-		E(p)->ammo_shells = 100.0f;
-		E(p)->ammo_cells = 100.0f;
+		E (p)->ammo_shells = 100.0f;
+		E (p)->ammo_cells = 100.0f;
 		st.changes0 = qc::WeaponInst_IdentChanges ();
 		st.round = 0;
 	}

@@ -132,8 +132,8 @@ constexpr game::StrImm progs_demon_mdl {55468}; // "progs/demon.mdl"
 constexpr game::StrImm progs_h_demon_mdl {53708}; // "progs/h_demon.mdl"
 constexpr game::StrImm was_eviscerated_by_a_fiend {76052}; // "was eviscerated by a Fiend"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -279,14 +279,14 @@ void cu_demon1_walk1 ()
 	// void() cu_demon1_walk1 =[ $walk1,  cu_demon1_walk2 ] {
 	game::self ().state (13.0f, G->cu_demon1_walk2);
 	// if (random() < 0.2)
-	t0 = qbi::random() < 0.200000003f;
+	t0 = qbi::random () < 0.200000003f;
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "demon/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::demon_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::demon_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(8);
-	qc::cu_ai_walk(8.0f);
+	qc::cu_ai_walk (8.0f);
 	// }
 }
 
@@ -424,13 +424,13 @@ void cu_demon1_run6 ()
 	const FnFrame frame (fnum::cu_demon1_run6);
 	// void() cu_demon1_run6 = [ $run6, cu_demon1_run1 ] { cu_nmfast(); cu_ai_run(36);
 	game::self ().state (26.0f, G->cu_demon1_run1);
-	qc::cu_nmfast(game::self ());
-	qc::cu_ai_run(36.0f);
+	qc::cu_nmfast (game::self ());
+	qc::cu_ai_run (36.0f);
 	// if (random() < 0.2 && time > self.cu_show_hostile)
-	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
+	if (qbi::random () < 0.200000003f && G->time > E (G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "demon/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::demon_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::demon_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -586,18 +586,18 @@ void cu_demon1_pain (Ent self, Ent, float cu_damage)
 		return;
 	}
 	// if (random()*200 > cu_damage)
-	t0 = QI(qbi::random() * 200.0f);
-	if (QF(t0) > cu_damage)
+	t0 = QI (qbi::random () * 200.0f);
+	if (QF (t0) > cu_damage)
 	{
 		// return;  // didn't flinch
 		return;
 	}
 	// cu_PainFinished(1);
-	qc::cu_PainFinished(self, 1.0f);
+	qc::cu_PainFinished (self, 1.0f);
 	// sound (self, cu_CHAN_VOICE, "demon/dpain1.wav", 1, cu_ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, qstr::demon_dpain1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::demon_dpain1_wav, 1.0f, G->TRUE_);
 	// cu_demon1_pain1 ();
-	qc::cu_demon1_pain1(self);
+	qc::cu_demon1_pain1 (self);
 	// }
 }
 
@@ -694,12 +694,12 @@ void cu_demon_die (Ent self)
 	if (self->health < -80.0f)
 	{
 		// cu_Gib ("progs/h_demon.mdl", self.health);
-		qc::cu_Gib(self, qstr::progs_h_demon_mdl, self->health);
+		qc::cu_Gib (self, qstr::progs_h_demon_mdl, self->health);
 		// return;
 		return;
 	}
 	// cu_demon1_die1 ();
-	qc::cu_demon1_die1(self);
+	qc::cu_demon1_die1 (self);
 	// }
 }
 
@@ -720,21 +720,21 @@ void cu_demon1_jump1 ()
 	// void() cu_demon1_jump1 =[ $leap1,  cu_demon1_jump2 ]
 	game::self ().state (27.0f, G->cu_demon1_jump2);
 	// cu_ai_face();
-	qc::cu_ai_face(game::self ());
+	qc::cu_ai_face (game::self ());
 	// if (!self.height) {
-	if (!QI(E(G->self)->height))
+	if (!QI (E (G->self)->height))
 	{
 		// cu_demon1_run1();
-		qc::cu_demon1_run1();
+		qc::cu_demon1_run1 ();
 		// return;
 		return;
 	}
 	// cu_ai_attack_finished(0.5);
-	qc::cu_ai_attack_finished(game::self (), 0.5f);
+	qc::cu_ai_attack_finished (game::self (), 0.5f);
 	// sound (self, cu_CHAN_VOICE, "demon/djump.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::demon_djump_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::demon_djump_wav, 1.0f, G->TRUE_);
 	// cu_nmfast();
-	qc::cu_nmfast(game::self ());
+	qc::cu_nmfast (game::self ());
 	// }
 }
 
@@ -833,7 +833,7 @@ void cu_demon1_jump10 (Ent self)
 	const FnFrame frame (fnum::cu_demon1_jump10);
 	// void() cu_demon1_jump10 =[  $leap10, cu_demon1_airthink ] {cu_nmfast();
 	self.state (36.0f, G->cu_demon1_airthink);
-	qc::cu_nmfast(self);
+	qc::cu_nmfast (self);
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// self.cu_lifetime_finished = time + 3;
@@ -871,31 +871,31 @@ void cu_demon1_airthink ()
 	// self.think = cu_demon1_airthink;
 	game::self ().set (&qfields::think, G->cu_demon1_airthink);
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 816462);
-	QCPP_STOREP(t1, QI(G->time + 0.100000001f));
+	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 816462);
+	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// if (time >= self.cu_lifetime_finished)
-	if (G->time >= E(G->self)->cu_lifetime_finished)
+	if (G->time >= E (G->self)->cu_lifetime_finished)
 	{
 		// cu_demon1_jump1();
-		qc::cu_demon1_jump1();
+		qc::cu_demon1_jump1 ();
 		// return;
 		return;
 	}
 	// if (self.origin == self.oldorigin && self.flags & cu_FL_ONGROUND)
-	t0 = QI(qveq(E(G->self)->origin, E(G->self)->oldorigin));
+	t0 = QI (qveq (E (G->self)->origin, E (G->self)->oldorigin));
 	if (t0)
 	{
-		t1 = QI((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_));
+		t1 = QI ((float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_));
 	}
-	if (QF(t0) && QF(t1))
+	if (QF (t0) && QF (t1))
 	{
 		// cu_demon1_jump11();
-		qc::cu_demon1_jump11(game::self ());
+		qc::cu_demon1_jump11 (game::self ());
 		// return;
 		return;
 	}
 	// self.oldorigin = self.origin;
-	game::self ().set (&qfields::oldorigin, E(G->self)->origin);
+	game::self ().set (&qfields::oldorigin, E (G->self)->origin);
 	// }
 }
 
@@ -906,7 +906,7 @@ void cu_Demon_JumpTouchGround (Ent self)
 	const FnFrame frame (fnum::cu_Demon_JumpTouchGround);
 	float t0;
 	// if (!(self.flags & cu_FL_ONGROUND)) return;
-	if (!QI((float)((int)self->flags & (int)G->FL_ONGROUND_)))
+	if (!QI ((float)((int)self->flags & (int)G->FL_ONGROUND_)))
 	{
 		return;
 	}
@@ -914,16 +914,16 @@ void cu_Demon_JumpTouchGround (Ent self)
 	self.set (&qfields::touch, G->cu_SUB_Null);
 	// if (checkbottom(self))  // safely on ground
 	t0 = bi::checkbottom (self) != 0.0f;
-	if (QI(t0))
+	if (QI (t0))
 	{
 		// if (time < self.cu_attack_finished)
 		if (G->time < self->cu_attack_finished)
 		{
 			// cu_ai_attack_finished(1); // so don't keep doing it
-			qc::cu_ai_attack_finished(self, 1.0f);
+			qc::cu_ai_attack_finished (self, 1.0f);
 		}
 		// cu_demon1_jump11();
-		qc::cu_demon1_jump11(self);
+		qc::cu_demon1_jump11 (self);
 		// return;
 		return;
 	}
@@ -939,47 +939,47 @@ void cu_Demon_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Demon_JumpTouch);
-	float t1 = F(87872); // (read before written on a path: the VM's slot)
+	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float cu_ldmg, t0;
 	// if (self.health <= 0)
-	if (E(G->self)->health <= 0.0f)
+	if (E (G->self)->health <= 0.0f)
 	{
 		// return;
 		return;
 	}
 	// if (other.takedamage)
-	if (E(G->other)->takedamage != 0.0f)
+	if (E (G->other)->takedamage != 0.0f)
 	{
 		// if ( vlen(self.velocity) > 300 )
-		t0 = qbi::vlen(E(G->self)->velocity) > 300.0f;
-		if (QI(t0))
+		t0 = qbi::vlen (E (G->self)->velocity) > 300.0f;
+		if (QI (t0))
 		{
 			// if (other.classname != "player" || time > self.cu_touch_time) // fix for landing on the player's head
-			t0 = QCPP_SNE(E(G->other)->classname, qstr::player);
-			if (!QI(t0))
+			t0 = QCPP_SNE (E (G->other)->classname, qstr::player);
+			if (!QI (t0))
 			{
-				t1 = G->time > E(G->self)->cu_touch_time;
+				t1 = G->time > E (G->self)->cu_touch_time;
 			}
 			if (t0 || t1)
 			{
 				// if (other.classname == "player")
-				if (QCPP_SEQ(E(G->other)->classname, qstr::player))
+				if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 				{
 					// self.cu_touch_time = time + 0.2;
 					game::self ().set (&qfields::cu_touch_time, G->time + 0.200000003f);
 				}
 				// cu_ldmg = 40 + 10 * random();
-				t0 = 10.0f * qbi::random();
+				t0 = 10.0f * qbi::random ();
 				cu_ldmg = 40.0f + t0;
 				// cu_T_Damage(other, self, self, cu_ldmg); // fiend leap counts as a ranged attack
-				qc::cu_T_Damage(G->other, G->self, G->self, cu_ldmg, 0.0f);
+				qc::cu_T_Damage (G->other, G->self, G->self, cu_ldmg, 0.0f);
 				// cu_ai_attack_finished(0); // free to keep going ham
-				qc::cu_ai_attack_finished(game::self (), 0.0f);
+				qc::cu_ai_attack_finished (game::self (), 0.0f);
 			}
 			// cu_Demon_JumpTouchGround();
 		}
 	}
-	qc::cu_Demon_JumpTouchGround(game::self ());
+	qc::cu_Demon_JumpTouchGround (game::self ());
 	// }
 }
 
@@ -990,25 +990,25 @@ void cu_Demon_Jump (Ent self)
 	const FnFrame frame (fnum::cu_Demon_Jump);
 	glm::vec3 cu_leap, v0;
 	// if (!self.speed) self.speed = cu_DEMON_LEAP_VEL;
-	if (!QI(self->speed))
+	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, G->ad_CG_OGRE);
 	}
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// cu_leap = cu_SinCos(self.height);
-	cu_leap = qc::cu_SinCos(self->height);
+	cu_leap = qc::cu_SinCos (self->height);
 	// self.velocity = v_forward * cu_leap_y;
 	self.set (&qfields::velocity, G->v_forward * cu_leap.y);
 	// self.velocity_z = cu_leap_x;
-	QSETF(self, fld::velocity_z, 816555, cu_leap.x);
+	QSETF (self, fld::velocity_z, 816555, cu_leap.x);
 	// self.velocity *= self.speed;
 	v0 = self->velocity * self->speed;
 	self.set (&qfields::velocity, v0);
 	// self.touch = cu_Demon_JumpTouch;
 	self.set (&qfields::touch, G->cu_Demon_JumpTouch);
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
+	self.set (&qfields::flags, qc::cu_not (self->flags, G->FL_ONGROUND_));
 	// self.height = 0;
 	self.set (&qfields::height, 0.0f);
 	// }
@@ -1019,14 +1019,14 @@ float cu_Demon_JumpSweep (Ent self, glm::vec3 cu_attack, float cu_ang)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Demon_JumpSweep);
-	float cu_headfails = F(77484); // (read before written on a path: the VM's slot)
-	float cu_stepfails = F(77485); // (read before written on a path: the VM's slot)
+	float cu_headfails = F (77484); // (read before written on a path: the VM's slot)
+	float cu_stepfails = F (77485); // (read before written on a path: the VM's slot)
 	float cu_sweepdist, x, y, z;
 	glm::vec3 cu_corner, cu_wmins, cu_dir, cu_arc, cu_hullsize;
 	// float cu_sweepdist = 160;
 	cu_sweepdist = 160.0f;
 	// cu_arc = cu_SinCos(cu_ang - 1); // vert, horz
-	cu_arc = qc::cu_SinCos(cu_ang - 1.0f);
+	cu_arc = qc::cu_SinCos (cu_ang - 1.0f);
 	// cu_dir = cu_attack * cu_arc_y;
 	cu_dir = cu_attack * cu_arc.y;
 	// cu_dir_z = cu_arc_x;
@@ -1042,28 +1042,31 @@ float cu_Demon_JumpSweep (Ent self, glm::vec3 cu_attack, float cu_ang)
 		return 0.0f;
 	}
 	// cu_wmins = self.origin + self.mins + '0 0 0.1'; // just off the ground
-	cu_wmins = (self->origin + self->mins) + glm::vec3(0.0f, 0.0f, 0.100000001f);
+	cu_wmins = (self->origin + self->mins) + glm::vec3 (0.0f, 0.0f, 0.100000001f);
 	// cu_hullsize = cu_VEC_HULL2_MAX - cu_VEC_HULL2_MIN;
-	cu_hullsize = glm::vec3(64.0f, 64.0f, 88.0f);
+	cu_hullsize = glm::vec3 (64.0f, 64.0f, 88.0f);
 	// for (x=0; x<=1; x+=1) for (y=0; y<=1; y+=1) for (z=0; z<=1; z+=1)
 	x = 0.0f;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(x <= 1.0f)) break;
+		if (!(x <= 1.0f))
+			break;
 		y = 0.0f;
 		for (;;)
 		{
 			frame.loop ();
-			if (!(y <= 1.0f)) break;
+			if (!(y <= 1.0f))
+				break;
 			z = 0.0f;
 			for (;;)
 			{
 				frame.loop ();
-				if (!(z <= 1.0f)) break;
+				if (!(z <= 1.0f))
+					break;
 				// cu_corner = cu_wmins + cu_vec_scale(cu_hullsize, cu_Vector(x, y, z));
-				QSETV(OFS_RETURN, qc::cu_Vector(x, y, z));
-				cu_corner = cu_wmins + qc::cu_vec_scale(cu_hullsize, QV(OFS_RETURN));
+				QSETV (OFS_RETURN, qc::cu_Vector (x, y, z));
+				cu_corner = cu_wmins + qc::cu_vec_scale (cu_hullsize, QV (OFS_RETURN));
 				// traceline(cu_corner, cu_corner+cu_dir, cu_TRUE, self);
 				bi::traceline (cu_corner, cu_corner + cu_dir, G->TRUE_, self);
 				// if (trace_fraction < 1 || trace_startsolid || trace_allsolid )
@@ -1115,9 +1118,9 @@ float cu_CheckDemonJumpClearance (Ent self, glm::vec3 cu_attack)
 	// cu_attack_z = 0;
 	cu_attack.z = 0.0f;
 	// cu_attack = normalize(cu_attack);
-	cu_attack = qbi::normalize(cu_attack);
+	cu_attack = qbi::normalize (cu_attack);
 	// cu_try = cu_Demon_JumpSweep(cu_attack, self.height);
-	cu_try = qc::cu_Demon_JumpSweep(self, cu_attack, self->height);
+	cu_try = qc::cu_Demon_JumpSweep (self, cu_attack, self->height);
 	// cu_last = cu_try;
 	cu_last = cu_try;
 	// while (cu_try < 0 && cu_try == cu_last)
@@ -1125,10 +1128,11 @@ float cu_CheckDemonJumpClearance (Ent self, glm::vec3 cu_attack)
 	{
 		frame.loop ();
 		t1 = cu_try == cu_last;
-		if (!((cu_try < 0.0f) && t1)) break;
+		if (!((cu_try < 0.0f) && t1))
+			break;
 		// if (cu_try == cu_DEMON_BLOCKED_HEAD && self.height >= 15)
 		t0 = cu_try == G->MGH_HORDE_SQUAD_CAT_ERROR_;
-		if (QI(t0))
+		if (QI (t0))
 		{
 			t1 = self->height >= 15.0f;
 		}
@@ -1139,22 +1143,23 @@ float cu_CheckDemonJumpClearance (Ent self, glm::vec3 cu_attack)
 			// self.height -= 10;
 			self.set (&qfields::height, self->height - 10.0f);
 			// cu_try = cu_Demon_JumpSweep(cu_attack, self.height);
-			cu_try = qc::cu_Demon_JumpSweep(self, cu_attack, self->height);
+			cu_try = qc::cu_Demon_JumpSweep (self, cu_attack, self->height);
 			// else if (cu_try == cu_DEMON_BLOCKED_TOE && self.height <= 35)
 			continue;
 		}
 		t0 = cu_try == G->CONTENT_SOLID_;
-		if (QI(t0))
+		if (QI (t0))
 		{
 			t1 = self->height <= 35.0f;
 		}
-		if (!(t0 && t1)) break;
+		if (!(t0 && t1))
+			break;
 		// self.height += 10;
 		self.set (&qfields::height, self->height + 10.0f);
 		// self.speed -= 25;
 		self.set (&qfields::speed, self->speed - 25.0f);
 		// cu_try = cu_Demon_JumpSweep(cu_attack, self.height);
-		cu_try = qc::cu_Demon_JumpSweep(self, cu_attack, self->height);
+		cu_try = qc::cu_Demon_JumpSweep (self, cu_attack, self->height);
 	}
 	// else break;
 	// if (cu_try > 0)
@@ -1174,21 +1179,21 @@ float cu_CheckDemonJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CheckDemonJump);
-	float t5 = F(87872); // (read before written on a path: the VM's slot)
+	float t5 = F (87872); // (read before written on a path: the VM's slot)
 	float cu_d, cu_ang, t4;
 	glm::vec3 cu_org, cu_dir, cu_tgt, angles;
 	// if (!(self.flags & cu_FL_ONGROUND))
-	if (!QI((float)((int)self->flags & (int)G->FL_ONGROUND_)))
+	if (!QI ((float)((int)self->flags & (int)G->FL_ONGROUND_)))
 	{
 		// return cu_FALSE;
 		return 0.0f;
 	}
 	// cu_dir = self.enemy.origin - self.origin;
-	cu_dir = E(self->enemy)->origin - self->origin;
+	cu_dir = E (self->enemy)->origin - self->origin;
 	// cu_dir_z = cu_max(0, cu_dir_z * 2);
-	cu_dir.z = qc::cu_max(0.0f, cu_dir.z * 2.0f);
+	cu_dir.z = qc::cu_max (0.0f, cu_dir.z * 2.0f);
 	// cu_d = vlen(cu_dir);
-	cu_d = qbi::vlen(cu_dir);
+	cu_d = qbi::vlen (cu_dir);
 	// if (cu_d < 120) {//bprint("too close\n");
 	if (cu_d < 120.0f)
 	{
@@ -1197,9 +1202,9 @@ float cu_CheckDemonJump (Ent self)
 	}
 	// if (cu_d > 360 && random() < 0.9) {//bprint("too far-ish\n");
 	t4 = cu_d > 360.0f;
-	if (QI(t4))
+	if (QI (t4))
 	{
-		t5 = qbi::random() < 0.899999976f;
+		t5 = qbi::random () < 0.899999976f;
 	}
 	if (t4 && t5)
 	{
@@ -1209,17 +1214,17 @@ float cu_CheckDemonJump (Ent self)
 	// cu_org = self.origin;
 	cu_org = self->origin;
 	// cu_tgt = self.enemy.origin;
-	cu_tgt = E(self->enemy)->origin;
+	cu_tgt = E (self->enemy)->origin;
 	// if (!(self.enemy.flags & (cu_FL_ONGROUND|cu_FL_FLY)))
-	if (!QI((float)((int)E(self->enemy)->flags & (int)513.0f)))
+	if (!QI ((float)((int)E (self->enemy)->flags & (int)513.0f)))
 	{
 		// if (self.enemy.velocity_z > 0) return cu_FALSE;
-		if (E(self->enemy)->velocity.z > 0.0f)
+		if (E (self->enemy)->velocity.z > 0.0f)
 		{
 			return 0.0f;
 		}
 		// traceline(cu_tgt,cu_tgt-'0 0 96',cu_TRUE,self.enemy);
-		bi::traceline (cu_tgt, cu_tgt - glm::vec3(0.0f, 0.0f, 96.0f), G->TRUE_, self->enemy);
+		bi::traceline (cu_tgt, cu_tgt - glm::vec3 (0.0f, 0.0f, 96.0f), G->TRUE_, self->enemy);
 		// if (trace_fraction == 1.0) return cu_FALSE;
 		if (G->trace_fraction == 1.0f)
 		{
@@ -1229,20 +1234,20 @@ float cu_CheckDemonJump (Ent self)
 		cu_tgt = (cu_tgt + G->trace_endpos) * 0.5f;
 	}
 	// if (self.enemy.origin_z < self.origin_z - 16)
-	if (E(self->enemy)->origin.z < (self->origin.z - 16.0f))
+	if (E (self->enemy)->origin.z < (self->origin.z - 16.0f))
 	{
 		// cu_org_z += self.maxs_z;
 		cu_org.z = cu_org.z + self->maxs.z;
 		// cu_tgt_z += self.enemy.mins_z;
-		cu_tgt.z = cu_tgt.z + E(self->enemy)->mins.z;
+		cu_tgt.z = cu_tgt.z + E (self->enemy)->mins.z;
 		// else if (self.enemy.origin_z > self.origin_z + 16)
 	}
-	else if (E(self->enemy)->origin.z > (self->origin.z + 16.0f))
+	else if (E (self->enemy)->origin.z > (self->origin.z + 16.0f))
 	{
 		// cu_org_z += self.mins_z;
 		cu_org.z = cu_org.z + self->mins.z;
 		// cu_tgt_z += self.enemy.maxs_z;
-		cu_tgt.z = cu_tgt.z + E(self->enemy)->maxs.z;
+		cu_tgt.z = cu_tgt.z + E (self->enemy)->maxs.z;
 	}
 	// traceline(cu_org,cu_tgt,cu_TRUE,self);
 	bi::traceline (cu_org, cu_tgt, G->TRUE_, self);
@@ -1255,11 +1260,11 @@ float cu_CheckDemonJump (Ent self)
 	// cu_org = self.origin;
 	cu_org = self->origin;
 	// cu_d = cu_hdist(cu_tgt,cu_org);
-	cu_d = qc::cu_hdist(cu_tgt, cu_org);
+	cu_d = qc::cu_hdist (cu_tgt, cu_org);
 	// cu_tgt_z += cu_DEMON_LEAP_VVEL * (cu_d / cu_DEMON_LEAP_HVEL);
 	cu_tgt.z = cu_tgt.z + (G->VR_THROW_MISSILE_SPEED_ * (cu_d / G->VR_TRAILER_CLEAN_RADIUS_));
 	// cu_dir = normalize(cu_tgt - cu_org);
-	cu_dir = qbi::normalize(cu_tgt - cu_org);
+	cu_dir = qbi::normalize (cu_tgt - cu_org);
 	// angles = vectoangles(cu_dir);
 	angles = bi::vectoangles (cu_dir);
 	// cu_ang = angles_x;
@@ -1289,7 +1294,7 @@ float cu_CheckDemonJump (Ent self)
 	// self.height = cu_ang;
 	self.set (&qfields::height, cu_ang);
 	// return cu_CheckDemonJumpClearance(cu_dir);
-	return qc::cu_CheckDemonJumpClearance(self, cu_dir);
+	return qc::cu_CheckDemonJumpClearance (self, cu_dir);
 }
 
 // copper/cu_m_demon.qc:477
@@ -1455,13 +1460,13 @@ void cu_demon1_atta15 ()
 	float t0;
 	// void() cu_demon1_atta15 = [ $attacka15, cu_demon1_run1  ] {cu_nmfast(); cu_ai_charge(4);
 	game::self ().state (68.0f, G->cu_demon1_run1);
-	qc::cu_nmfast(game::self ());
-	qc::cu_ai_charge(4.0f);
+	qc::cu_nmfast (game::self ());
+	qc::cu_ai_charge (4.0f);
 	// cu_enemy_range = cu_range(self.enemy);
-	G->cu_enemy_range = qc::cu_range(game::self (), Ent (QI(E(G->self)->enemy.bits ())));
+	G->cu_enemy_range = qc::cu_range (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
 	// if (cu_CheckDemonMelee()) self.think = cu_demon1_atta1; // skip the one flash of run1, it makes the feet jump
-	t0 = qc::cu_CheckDemonMelee(game::self ()) != 0.0f;
-	if (QI(t0))
+	t0 = qc::cu_CheckDemonMelee (game::self ()) != 0.0f;
+	if (QI (t0))
 	{
 		game::self ().set (&qfields::think, G->cu_demon1_atta1);
 	}
@@ -1475,20 +1480,20 @@ float cu_CheckDemonMelee (Ent self)
 	const FnFrame frame (fnum::cu_CheckDemonMelee);
 	bool t0, t1;
 	// if ( !cu_alive(self.enemy) ||      // is dead
-	t0 = !qc::cu_alive(self->enemy);
+	t0 = !qc::cu_alive (self->enemy);
 	// cu_enemy_range > cu_RANGE_MELEE ||   // can't reach
 	t1 = G->cu_enemy_range > G->cVR_OffHand;
 	t0 = t0 || t1;
 	if (!t0)
 	{
 		// !cu_z_overlap(self.enemy) ||    // too high or low
-		t1 = !qc::cu_z_overlap(self, self->enemy);
+		t1 = !qc::cu_z_overlap (self, self->enemy);
 	}
 	t0 = t0 || t1;
 	if (!t0)
 	{
 		// !cu_CanDamage(self.enemy, self.origin) )  // can't hit
-		t1 = !qc::cu_CanDamage(self, self->enemy, self->origin);
+		t1 = !qc::cu_CanDamage (self, self->enemy, self->origin);
 	}
 	if (t0 || t1)
 	{
@@ -1508,37 +1513,37 @@ void cu_Demon_Melee (float cu_side)
 	int t0;
 	glm::vec3 cu_delta, v0;
 	// cu_ai_face ();
-	qc::cu_ai_face(game::self ());
+	qc::cu_ai_face (game::self ());
 	// walkmove (self.ideal_yaw, 12); // allow a little closing
-	bi::walkmove (E(G->self)->ideal_yaw, 12.0f);
+	bi::walkmove (E (G->self)->ideal_yaw, 12.0f);
 	// cu_delta = self.enemy.origin - self.origin;
-	cu_delta = E(E(G->self)->enemy)->origin - E(G->self)->origin;
+	cu_delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if (vlen(cu_delta) > 100)
-	t0 = QI(qbi::vlen(cu_delta) > 100.0f);
+	t0 = QI (qbi::vlen (cu_delta) > 100.0f);
 	if (t0)
 	{
 		// return;
 		return;
 	}
 	// if (!cu_CanDamage (self.enemy, self.origin))
-	t0 = QI(qc::cu_CanDamage(game::self (), Ent (QI(E(G->self)->enemy.bits ())), E(G->self)->origin));
+	t0 = QI (qc::cu_CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), E (G->self)->origin));
 	if (!t0)
 	{
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_WEAPON, "demon/dhit2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, qstr::demon_dhit2_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, qstr::demon_dhit2_wav, 1.0f, G->TRUE_);
 	// cu_ldmg = 10 + 5*random();
-	t0 = QI(5.0f * qbi::random());
-	cu_ldmg = 10.0f + QF(t0);
+	t0 = QI (5.0f * qbi::random ());
+	cu_ldmg = 10.0f + QF (t0);
 	// cu_T_Damage (self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
-	qc::cu_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, G->FL_CLIENT_);
+	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, G->FL_CLIENT_);
 	// makevectors (self.angles);
-	bi::makevectors (E(G->self)->angles);
+	bi::makevectors (E (G->self)->angles);
 	// cu_SpawnMeatSpray (self.origin + v_forward*16, cu_side * v_right);
-	v0 = E(G->self)->origin + (G->v_forward * 16.0f);
-	qc::cu_SpawnMeatSpray(v0, cu_side * G->v_right);
+	v0 = E (G->self)->origin + (G->v_forward * 16.0f);
+	qc::cu_SpawnMeatSpray (v0, cu_side * G->v_right);
 	// }
 }
 
@@ -1554,15 +1559,15 @@ float cu_DemonCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if (!cu_CheckClearAttack())
-	t0 = qc::cu_CheckClearAttack(self);
-	if (!QI(t0))
+	t0 = qc::cu_CheckClearAttack (self);
+	if (!QI (t0))
 	{
 		// return cu_FALSE;
 		return 0.0f;
 	}
 	// if (cu_CheckDemonMelee())
-	t0 = qc::cu_CheckDemonMelee(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::cu_CheckDemonMelee (self) != 0.0f;
+	if (QI (t0))
 	{
 		// self.cu_attack_state = cu_AS_MELEE;
 		self.set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1570,8 +1575,8 @@ float cu_DemonCheckAttack (Ent self)
 		return G->TRUE_;
 	}
 	// if (cu_CheckDemonJump())
-	t0 = qc::cu_CheckDemonJump(self) != 0.0f;
-	if (QI(t0))
+	t0 = qc::cu_CheckDemonJump (self) != 0.0f;
+	if (QI (t0))
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
 		self.set (&qfields::cu_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -1598,13 +1603,14 @@ void cu_monster_demon_spawn ()
 	// setmodel (self, "progs/demon.mdl");
 	bi::setmodel (G->self, qstr::progs_demon_mdl);
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
-	bi::setsize (G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, glm::vec3 (32.0f, 32.0f, 40.0f));
 	// self.health = 300;
 	game::self ().set (&qfields::health, 300.0f);
 	// self.yaw_speed = 30;
 	game::self ().set (&qfields::yaw_speed, 30.0f);
 	// self.cu_customflags |= cu_CFL_MELEEONLY;
-	game::self ().set (&qfields::cu_customflags, (float)((int)E(G->self)->cu_customflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+	game::self ().set (&qfields::cu_customflags,
+	                   (float)((int)E (G->self)->cu_customflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 	// self.cu_th_stand = cu_demon1_stand1;
 	game::self ().set (&qfields::cu_th_stand, G->cu_demon1_stand1);
 	// self.cu_th_walk = cu_demon1_walk1;
@@ -1622,13 +1628,13 @@ void cu_monster_demon_spawn ()
 	// self.cu_th_checkattack = cu_DemonCheckAttack;
 	game::self ().set (&qfields::cu_th_checkattack, G->cu_DemonCheckAttack);
 	// if (self.deathtype == cu_string_null)
-	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was eviscerated by a Fiend";
 		game::self ().set (&qfields::deathtype, qstr::was_eviscerated_by_a_fiend);
 	}
 	// cu_walkmonster_start();
-	qc::cu_walkmonster_start();
+	qc::cu_walkmonster_start ();
 	// }
 }
 
@@ -1663,14 +1669,14 @@ void cu_monster_demon1 ()
 	const FnFrame frame (fnum::cu_monster_demon1);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn(game::self ());
-	if (!QI(t0))
+	t0 = qc::cu_SUB_ShouldSpawn (game::self ());
+	if (!QI (t0))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster(game::self ()) != 0.0f;
-	if (QI(t0))
+	t0 = qc::cu_nomonster (game::self ()) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
@@ -1703,17 +1709,17 @@ void cu_monster_demon1 ()
 	// self.health = 300;
 	game::self ().set (&qfields::health, 300.0f);
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
-	bi::setsize (G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, glm::vec3 (32.0f, 32.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_demon_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(game::self (), G->cu_monster_demon_spawner) != 0.0f;
-	if (QI(t0))
+	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_demon_spawner) != 0.0f;
+	if (QI (t0))
 	{
 		return;
 	}
 	// cu_addmonster(1);
-	qc::cu_addmonster(game::self (), 1.0f);
+	qc::cu_addmonster (game::self (), 1.0f);
 	// cu_monster_demon_spawn();
-	qc::cu_monster_demon_spawn();
+	qc::cu_monster_demon_spawn ();
 	// }
 }
 } // namespace qc
@@ -1723,543 +1729,543 @@ namespace qct
 {
 void cu_demon1_stand1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_stand2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_stand3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_stand4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_stand5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_stand6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_stand7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_stand8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_stand9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_stand10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_stand11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_stand12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_stand13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_stand13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_walk1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_walk1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_walk2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_walk2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_walk3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_walk3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_walk4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_walk4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_walk5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_walk5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_walk6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_walk6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_walk7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_walk7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_walk8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_walk8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_run1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_run1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_run2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_run2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_run3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_run3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_run4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_run4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_run5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_run5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_run6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_run6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_charge1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_charge1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_charge2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_charge2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_charge3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_charge3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_charge4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_charge4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_charge5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_charge5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_charge6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_charge6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_pain1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_pain1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_pain2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_pain2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_pain3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_pain3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_pain4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_pain4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_pain5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_pain5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_pain6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_pain6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_pain ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_demon1_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_demon1_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
+	QCPP_DONEG ();
 }
 void cu_demon1_die1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_die1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_die2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_die2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_die3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_die3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_die4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_die4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_die5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_die5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_die6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_die6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_die7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_die7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_die8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_die8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_die9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_die9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon_die ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon_die (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jumpabort ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jumpabort ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jump1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jump1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jump2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jump2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jump3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jump3 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jump4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jump4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jump5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jump5 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jump6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jump6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jump7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jump7 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jump8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jump8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jump9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jump9 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jump10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jump10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jump11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jump11 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_jump12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_jump12 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_airthink ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_airthink ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_Demon_JumpTouchGround ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_Demon_JumpTouchGround (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_Demon_JumpTouch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_Demon_JumpTouch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_Demon_Jump ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_Demon_Jump (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_Demon_JumpSweep ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_Demon_JumpSweep (game::self (), QV(OFS_PARM0), F(OFS_PARM1));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_Demon_JumpSweep (game::self (), QV (OFS_PARM0), F (OFS_PARM1));
 }
 void cu_CheckDemonJumpClearance ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_CheckDemonJumpClearance (game::self (), QV(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_CheckDemonJumpClearance (game::self (), QV (OFS_PARM0));
 }
 void cu_CheckDemonJump ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_CheckDemonJump (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_CheckDemonJump (game::self ());
 }
 void cu_demon1_atta1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_demon1_atta15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_demon1_atta15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_CheckDemonMelee ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_CheckDemonMelee (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_CheckDemonMelee (game::self ());
 }
 void cu_Demon_Melee ()
 {
-	float *const qg = qcvm->globals;
-	qc::cu_Demon_Melee (F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::cu_Demon_Melee (F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void cu_DemonCheckAttack ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_DemonCheckAttack (game::self ());
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::cu_DemonCheckAttack (game::self ());
 }
 void cu_monster_demon_spawn ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_monster_demon_spawn ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_monster_demon_spawner ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_monster_demon_spawner ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void cu_monster_demon1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::cu_monster_demon1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

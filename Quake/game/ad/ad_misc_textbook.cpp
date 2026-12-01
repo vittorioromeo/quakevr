@@ -154,8 +154,8 @@ constexpr game::StrImm story_controller_broken_nl_nl {68540}; // "Story controll
 constexpr game::StrImm v_cshift_0_0_0 {68539}; // "v_cshift 0 0 0 "
 constexpr game::StrImm waiting_for_story {68547}; // "Waiting for story!"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -527,35 +527,35 @@ void ad_book_closed1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_closed1);
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// void() ad_book_closed1 = [$closed1, ad_book_closed2 ] {self.state = ad_MISCBOOK_CLOSED;
 	game::self ().state (0.0f, G->ad_book_closed2);
 	self.set (&qfields::state, G->TRUE_);
 	// if (random() < 0.1 && self.ad_search_time < time) {
-	t0 = QI(qbi::random() < 0.100000001f);
+	t0 = QI (qbi::random () < 0.100000001f);
 	if (t0)
 	{
 		t1 = self->ad_search_time < G->time;
 	}
-	if (QF(t0) && t1)
+	if (QF (t0) && t1)
 	{
 		// self.ad_search_time = time + 2 + (random()*5);
-		t0 = QI(G->time + 2.0f);
-		t1 = qbi::random() * 5.0f;
-		t0 = QI(QF(t0) + t1);
-		self.set (&qfields::ad_search_time, QF(t0));
+		t0 = QI (G->time + 2.0f);
+		t1 = qbi::random () * 5.0f;
+		t0 = QI (QF (t0) + t1);
+		self.set (&qfields::ad_search_time, QF (t0));
 		// self.lefty = 1 - self.lefty;
 		self.set (&qfields::lefty, 1.0f - self->lefty);
 		// if (self.lefty > 0) ad_book_idleb1(); // Turn left and right
 		if (self->lefty > 0.0f)
 		{
-			qc::ad_book_idleb1();
+			qc::ad_book_idleb1 ();
 			// };
 			return;
 		}
 		// else ad_book_idlec1();     // spin around
-		qc::ad_book_idlec1();
+		qc::ad_book_idlec1 ();
 	}
 	// };
 }
@@ -653,10 +653,10 @@ void ad_book_closing1 (Ent self)
 	// self.state = ad_MISCBOOK_CLOSING;
 	self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.ad_search_time = time + 2 + (random()*5);
-	t0 = QI(G->time + 2.0f);
-	t1 = qbi::random() * 5.0f;
-	t0 = QI(QF(t0) + t1);
-	self.set (&qfields::ad_search_time, QF(t0));
+	t0 = QI (G->time + 2.0f);
+	t1 = qbi::random () * 5.0f;
+	t0 = QI (QF (t0) + t1);
+	self.set (&qfields::ad_search_time, QF (t0));
 	// };
 }
 
@@ -838,24 +838,24 @@ void ad_book_finish (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_finish);
 	// ad_info_book_fadesetup(-1);
-	qc::ad_info_book_fadesetup(self, -1.0f);
+	qc::ad_info_book_fadesetup (self, -1.0f);
 	// if (self.enemy.flags & ad_FL_CLIENT) {
-	if ((float)((int)E(self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// self.enemy.ad_suppressCenterPrint = ad_FALSE;
 		self->enemy.set (&qfields::ad_suppressCenterPrint, 0.0f);
 		// ad_centerprint(self.enemy, "");
-		qc::ad_centerprint(self->enemy, qstr::empty);
+		qc::ad_centerprint (self->enemy, qstr::empty);
 	}
 	// if (self.ad_pain_finished > 0) ad_book_stayopen1();
 	if (self->ad_pain_finished > 0.0f)
 	{
-		qc::ad_book_stayopen1(self);
+		qc::ad_book_stayopen1 (self);
 		// };
 		return;
 	}
 	// else ad_book_closing1();
-	qc::ad_book_closing1(self);
+	qc::ad_book_closing1 (self);
 	// };
 }
 
@@ -878,7 +878,7 @@ void ad_book_open2 (Ent self)
 	self.state (61.0f, G->ad_book_open3);
 	if (self->wait < G->time)
 	{
-		qc::ad_book_finish(self);
+		qc::ad_book_finish (self);
 	}
 }
 
@@ -900,7 +900,7 @@ void ad_book_open4 (Ent self)
 	self.state (63.0f, G->ad_book_open5);
 	if (self->wait < G->time)
 	{
-		qc::ad_book_finish(self);
+		qc::ad_book_finish (self);
 	}
 }
 
@@ -922,7 +922,7 @@ void ad_book_open6 (Ent self)
 	self.state (65.0f, G->ad_book_open7);
 	if (self->wait < G->time)
 	{
-		qc::ad_book_finish(self);
+		qc::ad_book_finish (self);
 	}
 }
 
@@ -944,7 +944,7 @@ void ad_book_open8 (Ent self)
 	self.state (67.0f, G->ad_book_open9);
 	if (self->wait < G->time)
 	{
-		qc::ad_book_finish(self);
+		qc::ad_book_finish (self);
 	}
 }
 
@@ -966,7 +966,7 @@ void ad_book_open10 (Ent self)
 	self.state (69.0f, G->ad_book_open1);
 	if (self->wait < G->time)
 	{
-		qc::ad_book_finish(self);
+		qc::ad_book_finish (self);
 	}
 }
 
@@ -1074,8 +1074,8 @@ void ad_info_book_fade (Ent self)
 	}
 	// self.lip = self.lip + (self.height * 4);
 	t0 = self->lip + (self->height * 4.0f);
-	t1 = QF(QCPP_ADDRESS(self, fld::lip, 532689));
-	QCPP_STOREP(QI(t1), QI(t0));
+	t1 = QF (QCPP_ADDRESS (self, fld::lip, 532689));
+	QCPP_STOREP (QI (t1), QI (t0));
 	// if (self.lip <= 0) self.lip = 0;
 	if (self->lip <= 0.0f)
 	{
@@ -1089,29 +1089,29 @@ void ad_info_book_fade (Ent self)
 	}
 	else
 	{
-		t1 = QF(QCPP_ADDRESS(self, fld::nextthink, 532704));
-		QCPP_STOREP(QI(t1), QI(G->time + G->ad_FADEMODEL_TIME));
+		t1 = QF (QCPP_ADDRESS (self, fld::nextthink, 532704));
+		QCPP_STOREP (QI (t1), QI (G->time + G->ad_FADEMODEL_TIME));
 		// if ((!self.enemy.ad_cshift_upd) && ((self.enemy.items & ad_ALL_ITARTIFACTS) == 0)) {
 	}
-	t0 = !E(self->enemy)->ad_cshift_upd;
-	if (QI(t0))
+	t0 = !E (self->enemy)->ad_cshift_upd;
+	if (QI (t0))
 	{
-		t1 = (float)((int)E(self->enemy)->items & (int)G->ad_ALL_ITARTIFACTS) == 0.0f;
+		t1 = (float)((int)E (self->enemy)->items & (int)G->ad_ALL_ITARTIFACTS) == 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (VR_AD_Tint(self.enemy, '0 0 0', self.lip, 0)) return;
-		t0 = qc::VR_AD_Tint(self->enemy, glm::vec3(0.0f, 0.0f, 0.0f), self->lip, 0.0f) != 0.0f;
-		if (QI(t0))
+		t0 = qc::VR_AD_Tint (self->enemy, glm::vec3 (0.0f, 0.0f, 0.0f), self->lip, 0.0f) != 0.0f;
+		if (QI (t0))
 		{
 			return;
 		}
 		// stuffcmd(self.enemy, "v_cshift 0 0 0 ");
-		qc::stuffcmd(self->enemy, qstr::v_cshift_0_0_0);
+		qc::stuffcmd (self->enemy, qstr::v_cshift_0_0_0);
 		// stuffcmd(self.enemy, ftos(self.lip));
-		qc::stuffcmd(self->enemy, game::Str (QI(bi::ftos (self->lip).bits ())));
+		qc::stuffcmd (self->enemy, game::Str (QI (bi::ftos (self->lip).bits ())));
 		// stuffcmd(self.enemy, "\n");
-		qc::stuffcmd(self->enemy, qstr::nl);
+		qc::stuffcmd (self->enemy, qstr::nl);
 	}
 	// };
 }
@@ -1122,7 +1122,7 @@ void ad_info_book_fadesetup (Ent self, float ad_fadedir)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_fadesetup);
 	float t0;
-	int t1 = I(86474); // (read before written on a path: the VM's slot)
+	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
@@ -1133,21 +1133,21 @@ void ad_info_book_fadesetup (Ent self, float ad_fadedir)
 	{
 		// if (ad_fadedir > 0 && self.ad_attachment.lip == ad_MISCBOOK_FADEOUT) return;
 		t0 = ad_fadedir > 0.0f;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t1 = QI(E(self->ad_attachment)->lip == G->QVR_WPNFLAG_SSG_SPENT_);
+			t1 = QI (E (self->ad_attachment)->lip == G->QVR_WPNFLAG_SSG_SPENT_);
 		}
-		if (t0 && QF(t1))
+		if (t0 && QF (t1))
 		{
 			return;
 		}
 		// if (ad_fadedir < 0 && self.ad_attachment.lip == 0) return;
 		t0 = ad_fadedir < 0.0f;
-		if (QI(t0))
+		if (QI (t0))
 		{
-			t1 = QI(E(self->ad_attachment)->lip == 0.0f);
+			t1 = QI (E (self->ad_attachment)->lip == 0.0f);
 		}
-		if (t0 && QF(t1))
+		if (t0 && QF (t1))
 		{
 			return;
 		}
@@ -1160,7 +1160,7 @@ void ad_info_book_fadesetup (Ent self, float ad_fadedir)
 		// self.ad_attachment.nextthink = time + ad_MISCBOOK_LOOPADVANCE;
 		self->ad_attachment.set (&qfields::nextthink, G->time + G->ad_FADEMODEL_TIME);
 		// self.ad_attachment.ltime = self.ad_attachment.nextthink;
-		self->ad_attachment.set (&qfields::ltime, E(self->ad_attachment)->nextthink);
+		self->ad_attachment.set (&qfields::ltime, E (self->ad_attachment)->nextthink);
 	}
 	// };
 }
@@ -1177,10 +1177,10 @@ void ad_info_book_displaystory ()
 	{
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MISCBOOK_STORY);
 		t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->FL_CLIENT_);
-		t1 = QF(QCPP_ADDRESS(G->self, fld::spawnflags, 532787));
-		QCPP_STOREP(QI(t1), QI(t0));
+		t1 = QF (QCPP_ADDRESS (G->self, fld::spawnflags, 532787));
+		QCPP_STOREP (QI (t1), QI (t0));
 		// if (self.ad_attachment.ad_estate == ad_ESTATE_OFF) {
-		if (E(self->ad_attachment)->ad_estate == G->VR_ATT_DAGGER_)
+		if (E (self->ad_attachment)->ad_estate == G->VR_ATT_DAGGER_)
 		{
 			// self.message = "Story controller broken!\n\n";
 			self.set (&qfields::message, qstr::story_controller_broken_nl_nl);
@@ -1189,27 +1189,27 @@ void ad_info_book_displaystory ()
 		}
 		else
 		{
-			self.set (&qfields::message, E(E(self->ad_attachment)->ad_oldenemy)->message);
+			self.set (&qfields::message, E (E (self->ad_attachment)->ad_oldenemy)->message);
 			// self.ad_message2 = self.ad_attachment.ad_oldenemy.ad_message2;
-			self.set (&qfields::ad_message2, E(E(self->ad_attachment)->ad_oldenemy)->ad_message2);
+			self.set (&qfields::ad_message2, E (E (self->ad_attachment)->ad_oldenemy)->ad_message2);
 			// self.ad_message3 = self.ad_attachment.ad_oldenemy.ad_message3;
-			self.set (&qfields::ad_message3, E(E(self->ad_attachment)->ad_oldenemy)->ad_message3);
+			self.set (&qfields::ad_message3, E (E (self->ad_attachment)->ad_oldenemy)->ad_message3);
 			// self.ad_message4 = self.ad_attachment.ad_oldenemy.ad_message4;
-			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_message4, 532814));
-			QCPP_STOREP(QI(t1), E(E(self->ad_attachment)->ad_oldenemy)->ad_message4);
+			t1 = QF (QCPP_ADDRESS (G->self, fld::ad_message4, 532814));
+			QCPP_STOREP (QI (t1), E (E (self->ad_attachment)->ad_oldenemy)->ad_message4);
 			// if (self.ad_message3 != "" && self.ad_message4 != "") self.cnt = 2;
 		}
-		t0 = QCPP_SNE(self->ad_message3, qstr::empty);
-		if (QI(t0))
+		t0 = QCPP_SNE (self->ad_message3, qstr::empty);
+		if (QI (t0))
 		{
-			t1 = QCPP_SNE(self->ad_message4, qstr::empty);
+			t1 = QCPP_SNE (self->ad_message4, qstr::empty);
 		}
 		if (t0 && t1)
 		{
 			self.set (&qfields::cnt, 2.0f);
 			// else if (self.ad_message3 != "") self.cnt = 1;
 		}
-		else if (QI(QCPP_SNE(self->ad_message3, qstr::empty)))
+		else if (QI (QCPP_SNE (self->ad_message3, qstr::empty)))
 		{
 			self.set (&qfields::cnt, 1.0f);
 			// else self.cnt = 0;
@@ -1219,12 +1219,12 @@ void ad_info_book_displaystory ()
 			self.set (&qfields::cnt, 0.0f);
 			// if (self.ad_attachment.height < self.ad_attachment.count) {
 		}
-		if (E(self->ad_attachment)->height < E(self->ad_attachment)->count)
+		if (E (self->ad_attachment)->height < E (self->ad_attachment)->count)
 		{
 			// self.ad_attachment.count = self.ad_attachment.count + 1;
-			self->ad_attachment.set (&qfields::count, E(self->ad_attachment)->count + 1.0f);
+			self->ad_attachment.set (&qfields::count, E (self->ad_attachment)->count + 1.0f);
 			// self.ad_attachment.ad_oldenemy = self.ad_attachment.ad_oldenemy.ad_oldenemy;
-			self->ad_attachment.set (&qfields::ad_oldenemy, E(E(self->ad_attachment)->ad_oldenemy)->ad_oldenemy);
+			self->ad_attachment.set (&qfields::ad_oldenemy, E (E (self->ad_attachment)->ad_oldenemy)->ad_oldenemy);
 		}
 		// self.enemy.ad_suppressCenterPrint = ad_TRUE;
 	}
@@ -1237,7 +1237,11 @@ void ad_info_book_displaystory ()
 	}
 	else if (self->cnt == 2.0f)
 	{
-		bi::ad_centerprint_msg4 (self->enemy.bits (), self->message.bits (), self->ad_message2.bits (), self->ad_message3.bits (), self->ad_message4.bits ());
+		bi::ad_centerprint_msg4 (self->enemy.bits (),
+		                         self->message.bits (),
+		                         self->ad_message2.bits (),
+		                         self->ad_message3.bits (),
+		                         self->ad_message4.bits ());
 		// else ad_centerprint_msg(self.enemy, self.message, self.ad_message2);
 	}
 	else
@@ -1245,10 +1249,10 @@ void ad_info_book_displaystory ()
 		bi::ad_centerprint_msg (self->enemy.bits (), self->message.bits (), self->ad_message2.bits ());
 		// if (self.target != "") {
 	}
-	if (QI(QCPP_SNE(self->target, qstr::empty)))
+	if (QI (QCPP_SNE (self->target, qstr::empty)))
 	{
 		// ad_trigger_strs(self.target, self.enemy);
-		qc::ad_trigger_strs(self->target, self->enemy);
+		qc::ad_trigger_strs (self->target, self->enemy);
 		// self.target = "";
 		self.set (&qfields::target, qstr::empty);
 	}
@@ -1261,7 +1265,7 @@ void ad_info_book_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_touch);
 	const Ent self = game::self ();
-	float t1 = F(86474); // (read before written on a path: the VM's slot)
+	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float ad_book_yaw, ad_book_angle1, ad_book_angle2, ad_play_yaw, ad_play_angle;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1279,17 +1283,17 @@ void ad_info_book_touch ()
 		return;
 	}
 	// if ( !(other.flags & ad_FL_CLIENT) ) return;
-	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_)))
 	{
 		return;
 	}
 	// if (other.health < 1) return;
-	if (E(G->other)->health < 1.0f)
+	if (E (G->other)->health < 1.0f)
 	{
 		return;
 	}
 	// if (other.flags & ad_FL_NOTARGET) return;
-	if ((float)((int)E(G->other)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)E (G->other)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 	{
 		return;
 	}
@@ -1299,13 +1303,13 @@ void ad_info_book_touch ()
 	if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// ad_play_angle = ad_anglemod(self.enemy.v_angle_y+360);
-		ad_play_angle = qc::ad_anglemod(E(self->enemy)->v_angle.y + 360.0f);
+		ad_play_angle = qc::ad_anglemod (E (self->enemy)->v_angle.y + 360.0f);
 		// ad_book_yaw = fabs(self.v_angle_y - self.v_angle_x);
-		ad_book_yaw = qbi::fabs(self->v_angle.y - self->v_angle.x);
+		ad_book_yaw = qbi::fabs (self->v_angle.y - self->v_angle.x);
 		// ad_book_angle1 = ad_anglemod(self.angles_y + 180 + (360-ad_book_yaw));
-		ad_book_angle1 = qc::ad_anglemod((self->angles.y + 180.0f) + (360.0f - ad_book_yaw));
+		ad_book_angle1 = qc::ad_anglemod ((self->angles.y + 180.0f) + (360.0f - ad_book_yaw));
 		// ad_book_angle2 = ad_anglemod(self.angles_y + 180 + ad_book_yaw);
-		ad_book_angle2 = qc::ad_anglemod((self->angles.y + 180.0f) + ad_book_yaw);
+		ad_book_angle2 = qc::ad_anglemod ((self->angles.y + 180.0f) + ad_book_yaw);
 		// if (ad_play_angle < ad_book_angle1 || ad_play_angle > ad_book_angle2) return;
 		t1 = ad_play_angle > ad_book_angle2;
 		if ((ad_play_angle < ad_book_angle1) || t1)
@@ -1314,9 +1318,9 @@ void ad_info_book_touch ()
 		}
 		// ad_play_yaw = vectoyaw(self.origin - self.enemy.origin);
 	}
-	ad_play_yaw = bi::vectoyaw (self->origin - E(self->enemy)->origin);
+	ad_play_yaw = bi::vectoyaw (self->origin - E (self->enemy)->origin);
 	// ad_play_angle = ad_anglemod((self.enemy.v_angle_y - ad_play_yaw) + 45);
-	ad_play_angle = qc::ad_anglemod((E(self->enemy)->v_angle.y - ad_play_yaw) + 45.0f);
+	ad_play_angle = qc::ad_anglemod ((E (self->enemy)->v_angle.y - ad_play_yaw) + 45.0f);
 	// if (ad_play_angle > self.v_angle_x && ad_play_angle < self.v_angle_y) {
 	if (ad_play_angle > self->v_angle.x && ad_play_angle < self->v_angle.y)
 	{
@@ -1326,7 +1330,7 @@ void ad_info_book_touch ()
 			// self.wait = time + 1.3;
 			self.set (&qfields::wait, G->time + 1.29999995f);
 			// ad_book_opening1();
-			qc::ad_book_opening1(self);
+			qc::ad_book_opening1 (self);
 			// };
 			return;
 		}
@@ -1334,13 +1338,13 @@ void ad_info_book_touch ()
 		if (self->state == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 		{
 			// ad_info_book_fadesetup(1);
-			qc::ad_info_book_fadesetup(self, 1.0f);
+			qc::ad_info_book_fadesetup (self, 1.0f);
 			// self.wait = time + 0.3;
 			self.set (&qfields::wait, G->time + 0.300000012f);
 			// self.ad_attack_finished = time + 0.2;
 			self.set (&qfields::ad_attack_finished, G->time + 0.200000003f);
 			// ad_book_open1();
-			qc::ad_book_open1(self);
+			qc::ad_book_open1 (self);
 			// };
 			return;
 		}
@@ -1350,7 +1354,7 @@ void ad_info_book_touch ()
 			// self.ad_pain_finished = ad_TRUE;
 			self.set (&qfields::ad_pain_finished, G->TRUE_);
 			// ad_info_book_fadesetup(1);
-			qc::ad_info_book_fadesetup(self, 1.0f);
+			qc::ad_info_book_fadesetup (self, 1.0f);
 			// self.wait = time + 0.3;
 			self.set (&qfields::wait, G->time + 0.300000012f);
 			// self.ad_attack_finished = time + 0.2;
@@ -1358,10 +1362,10 @@ void ad_info_book_touch ()
 			// if (self.ad_part_emitter) ad_misc_particle_update(self.ad_part_emitter, ad_PARTICLE_STYLE_OPENBOOK);
 			if (self->ad_part_emitter)
 			{
-				qc::ad_misc_particle_update(self->ad_part_emitter, G->ad_BMODTYPE_BRICK6);
+				qc::ad_misc_particle_update (self->ad_part_emitter, G->ad_BMODTYPE_BRICK6);
 			}
 			// ad_info_book_displaystory();
-			qc::ad_info_book_displaystory();
+			qc::ad_info_book_displaystory ();
 			// };
 			return;
 		}
@@ -1369,7 +1373,7 @@ void ad_info_book_touch ()
 		if (self->state == G->FL_CLIENT_)
 		{
 			// ad_info_book_fadesetup(1);
-			qc::ad_info_book_fadesetup(self, 1.0f);
+			qc::ad_info_book_fadesetup (self, 1.0f);
 			// self.wait = time + 0.3;
 			self.set (&qfields::wait, G->time + 0.300000012f);
 			// if (self.ad_attack_finished < time) {
@@ -1378,7 +1382,7 @@ void ad_info_book_touch ()
 				// self.ad_attack_finished = time + 0.2;
 				self.set (&qfields::ad_attack_finished, G->time + 0.200000003f);
 				// ad_info_book_displaystory();
-				qc::ad_info_book_displaystory();
+				qc::ad_info_book_displaystory ();
 			}
 			// };
 		}
@@ -1398,7 +1402,7 @@ void ad_info_book_on (Ent self)
 	// self.solid = ad_SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
 	// if ( !(self.spawnflags & ad_MISCBOOK_NOMODEL) ) {
-	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
+	if (!QI ((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
 		// setmodel (self, self.mdl);
 		bi::setmodel (self, self->mdl);
@@ -1408,14 +1412,14 @@ void ad_info_book_on (Ent self)
 	// if (self.ad_part_emitter) ad_misc_particle_on(self.ad_part_emitter);
 	if (self->ad_part_emitter)
 	{
-		qc::ad_misc_particle_on(self->ad_part_emitter);
+		qc::ad_misc_particle_on (self->ad_part_emitter);
 	}
 	// self.touch = ad_info_book_touch;
 	self.set (&qfields::touch, G->ad_info_book_touch);
 	// setsize (self, self.pos1, self.pos2);
 	bi::setsize (self, self->pos1, self->pos2);
 	// if ( !(self.spawnflags & ad_MISCBOOK_NOMODEL) ) {
-	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
+	if (!QI ((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
 		// if (self.ad_attachment2) {
 		if (self->ad_attachment2)
@@ -1434,19 +1438,19 @@ void ad_info_book_on (Ent self)
 			bi::setmodel (self->ad_attachment2, self->noise1);
 		}
 		// self.ad_search_time = time + 5 + (random()*5); // delay idle animation
-		t0 = QI(G->time + 5.0f);
-		t1 = QI(qbi::random() * 5.0f);
-		t0 = QI(QF(t0) + QF(t1));
-		self.set (&qfields::ad_search_time, QF(t0));
+		t0 = QI (G->time + 5.0f);
+		t1 = QI (qbi::random () * 5.0f);
+		t0 = QI (QF (t0) + QF (t1));
+		self.set (&qfields::ad_search_time, QF (t0));
 		// if (self.state == ad_MISCBOOK_CLOSED) ad_book_closed1();
 		if (self->state == G->TRUE_)
 		{
-			qc::ad_book_closed1(self);
+			qc::ad_book_closed1 (self);
 			// };
 			return;
 		}
 		// else ad_book_stayopen1();
-		qc::ad_book_stayopen1(self);
+		qc::ad_book_stayopen1 (self);
 	}
 	// };
 }
@@ -1470,21 +1474,21 @@ void ad_info_book_off (Ent self)
 	if (self->ad_attachment)
 	{
 		// if (self.ad_attachment.lip != 0) {
-		if (E(self->ad_attachment)->lip != 0.0f)
+		if (E (self->ad_attachment)->lip != 0.0f)
 		{
 			// self.ad_attachment.lip = 0;
-			t1 = QCPP_ADDRESS(self->ad_attachment, fld::lip, 533098);
-			QCPP_STOREP(t1, I(616));
+			t1 = QCPP_ADDRESS (self->ad_attachment, fld::lip, 533098);
+			QCPP_STOREP (t1, I (616));
 			// if ((!self.enemy.ad_cshift_upd) && ((self.enemy.items & ad_ALL_ITARTIFACTS) == 0)) {
-			t0 = QI(!E(self->enemy)->ad_cshift_upd);
+			t0 = QI (!E (self->enemy)->ad_cshift_upd);
 			if (t0)
 			{
-				t1 = QI((float)((int)E(self->enemy)->items & (int)G->ad_ALL_ITARTIFACTS) == 0.0f);
+				t1 = QI ((float)((int)E (self->enemy)->items & (int)G->ad_ALL_ITARTIFACTS) == 0.0f);
 			}
-			if (QF(t0) && QF(t1))
+			if (QF (t0) && QF (t1))
 			{
 				// VR_AD_Tint(self.enemy, '0 0 0', 0, 0);
-				qc::VR_AD_Tint(self->enemy, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f, 0.0f);
+				qc::VR_AD_Tint (self->enemy, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f, 0.0f);
 			}
 			// if (self.ad_attachment2) {
 		}
@@ -1508,67 +1512,67 @@ void ad_info_book_setup ()
 	// self.ad_attachment = spawn();
 	game::self ().set (&qfields::ad_attachment, bi::spawn ());
 	// self.ad_attachment.owner = self;
-	Ent (E(G->self)->ad_attachment).set (&qfields::owner, G->self);
+	Ent (E (G->self)->ad_attachment).set (&qfields::owner, G->self);
 	// self.ad_attachment.ad_classtype = ad_CT_CONTROL;
-	Ent (E(G->self)->ad_attachment).set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
+	Ent (E (G->self)->ad_attachment).set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-	t1 = QCPP_ADDRESS(E(G->self)->ad_attachment, fld::movetype, 533134);
-	QCPP_STOREP(t1, I(616));
+	t1 = QCPP_ADDRESS (E (G->self)->ad_attachment, fld::movetype, 533134);
+	QCPP_STOREP (t1, I (616));
 	// setorigin(self.ad_attachment,self.origin + '0 0 32');
-	bi::setorigin (E(G->self)->ad_attachment, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 32.0f));
+	bi::setorigin (E (G->self)->ad_attachment, E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 32.0f));
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (E(G->self)->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (E (G->self)->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// if (self.mdl != "" && self.noise1 != "") {
-	t0 = QI(QCPP_SNE(E(G->self)->mdl, qstr::empty));
+	t0 = QI (QCPP_SNE (E (G->self)->mdl, qstr::empty));
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(G->self)->noise1, qstr::empty));
+		t1 = QI (QCPP_SNE (E (G->self)->noise1, qstr::empty));
 	}
-	if (QF(t0) && QF(t1))
+	if (QF (t0) && QF (t1))
 	{
 		// self.ad_attachment2 = spawn();
 		game::self ().set (&qfields::ad_attachment2, bi::spawn ());
 		// self.ad_attachment2.owner = self;
-		Ent (E(G->self)->ad_attachment2).set (&qfields::owner, G->self);
+		Ent (E (G->self)->ad_attachment2).set (&qfields::owner, G->self);
 		// self.ad_attachment2.ad_classtype = ad_CT_MISCMODEL;
-		Ent (E(G->self)->ad_attachment2).set (&qfields::ad_classtype, G->ad_CT_MISCMODEL);
+		Ent (E (G->self)->ad_attachment2).set (&qfields::ad_classtype, G->ad_CT_MISCMODEL);
 		// self.ad_attachment2.movetype = ad_MOVETYPE_NONE;
-		Ent (E(G->self)->ad_attachment2).set (&qfields::movetype, 0.0f);
+		Ent (E (G->self)->ad_attachment2).set (&qfields::movetype, 0.0f);
 		// traceline (self.origin, self.origin + '0 0 -512', ad_TRUE, self);
-		bi::traceline (E(G->self)->origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, -512.0f), G->TRUE_, G->self);
+		bi::traceline (E (G->self)->origin, E (G->self)->origin + glm::vec3 (0.0f, 0.0f, -512.0f), G->TRUE_, G->self);
 		// self.origin = trace_endpos + '0 0 32';
-		game::self ().set (&qfields::origin, G->trace_endpos + glm::vec3(0.0f, 0.0f, 32.0f));
+		game::self ().set (&qfields::origin, G->trace_endpos + glm::vec3 (0.0f, 0.0f, 32.0f));
 		// setorigin(self.ad_attachment2, self.origin);
-		bi::setorigin (E(G->self)->ad_attachment2, E(G->self)->origin);
+		bi::setorigin (E (G->self)->ad_attachment2, E (G->self)->origin);
 		// self.ad_attachment2.angles = self.angles;
-		t1 = QCPP_ADDRESS(E(G->self)->ad_attachment2, fld::angles, 533179);
-		QCPP_STOREPV3(t1, E(G->self)->angles);
+		t1 = QCPP_ADDRESS (E (G->self)->ad_attachment2, fld::angles, 533179);
+		QCPP_STOREPV3 (t1, E (G->self)->angles);
 		// if (self.spawnflags & ad_MISCBOOK_PLINTH2) self.origin = self.origin + '0 0 4';
-		if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
-			game::self ().set (&qfields::origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 4.0f));
+			game::self ().set (&qfields::origin, E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 4.0f));
 		}
 		// if (self.ad_randomskin > 1)
 	}
-	if (E(G->self)->ad_randomskin > 1.0f)
+	if (E (G->self)->ad_randomskin > 1.0f)
 	{
 		// self.ad_exactskin = rint(random()*(self.ad_randomskin-1));
-		F(OFS_RETURN) = qbi::random();
-		F(OFS_RETURN) = qbi::rint(F(OFS_RETURN) * (E(G->self)->ad_randomskin + -1.0f));
-		game::self ().set (&qfields::ad_exactskin, F(OFS_RETURN));
+		F (OFS_RETURN) = qbi::random ();
+		F (OFS_RETURN) = qbi::rint (F (OFS_RETURN) * (E (G->self)->ad_randomskin + -1.0f));
+		game::self ().set (&qfields::ad_exactskin, F (OFS_RETURN));
 	}
 	// if (self.ad_exactskin < 1) self.ad_exactskin = 0;
-	if (E(G->self)->ad_exactskin < 1.0f)
+	if (E (G->self)->ad_exactskin < 1.0f)
 	{
 		game::self ().set (&qfields::ad_exactskin, 0.0f);
 	}
 	// if (self.ad_exactskin >= 6) self.style = ad_MISCBOOK_RED;
-	if (E(G->self)->ad_exactskin >= 6.0f)
+	if (E (G->self)->ad_exactskin >= 6.0f)
 	{
 		game::self ().set (&qfields::style, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// else if (self.ad_exactskin >= 4) self.style = ad_MISCBOOK_BLUE;
 	}
-	else if (E(G->self)->ad_exactskin >= 4.0f)
+	else if (E (G->self)->ad_exactskin >= 4.0f)
 	{
 		game::self ().set (&qfields::style, G->VR_ATT_DAGGER_);
 		// else self.style = ad_MISCBOOK_GREEN;
@@ -1578,18 +1582,18 @@ void ad_info_book_setup ()
 		game::self ().set (&qfields::style, G->TRUE_);
 		// if (ad_CheckZeroVector(self.v_angle)) self.v_angle = '30 60 0';
 	}
-	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->v_angle) != 0.0f);
+	t0 = QI (qc::ad_CheckZeroVector (E (G->self)->v_angle) != 0.0f);
 	if (t0)
 	{
-		game::self ().set (&qfields::v_angle, glm::vec3(30.0f, 60.0f, 0.0f));
+		game::self ().set (&qfields::v_angle, glm::vec3 (30.0f, 60.0f, 0.0f));
 	}
 	// if (self.angles_y == 0) self.angles_y = 360;
-	if (E(G->self)->angles.y == 0.0f)
+	if (E (G->self)->angles.y == 0.0f)
 	{
-		QSETF(G->self, fld::angles_y, 533227, 360.0f);
+		QSETF (G->self, fld::angles_y, 533227, 360.0f);
 	}
 	// if (self.spawnflags & ad_MISCBOOK_STORY) {
-	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// self.message = "Waiting for story!";
 		game::self ().set (&qfields::message, qstr::waiting_for_story);
@@ -1601,45 +1605,46 @@ void ad_info_book_setup ()
 		// self.cnt = 0;
 		game::self ().set (&qfields::cnt, 0.0f);
 		// self.ad_attachment = find(world, targetname, self.ad_target2);
-		game::self ().set (&qfields::ad_attachment, bi::find (G->world, fld::targetname, E(G->self)->ad_target2));
+		game::self ().set (&qfields::ad_attachment, bi::find (G->world, fld::targetname, E (G->self)->ad_target2));
 		// if (!self.ad_attachment || self.ad_attachment.ad_classtype != ad_CT_STORYCONTROL)
-		t0 = QI(QCPP_ENOT(E(G->self)->ad_attachment));
+		t0 = QI (QCPP_ENOT (E (G->self)->ad_attachment));
 		if (!t0)
 		{
-			t1 = QI(E(E(G->self)->ad_attachment)->ad_classtype != G->VR_TRAILER_CLEAN_RADIUS_);
+			t1 = QI (E (E (G->self)->ad_attachment)->ad_classtype != G->VR_TRAILER_CLEAN_RADIUS_);
 		}
-		if (!(QF(t0) || QF(t1))) goto s533294;
+		if (!(QF (t0) || QF (t1)))
+			goto s533294;
 		// dprint("\b[STORYBOOK]\b Missing controller!\n");
 		bi::dprint (qstr::missing_controller_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide (G->self);
 		// return;
 		return;
 	}
 	// if (self.message == "") self.message = "\b--[ Dark Elder Magic ]--\b\n\n";
-	if (QCPP_SEQ(E(G->self)->message, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->message, qstr::empty))
 	{
 		game::self ().set (&qfields::message, qstr::nl_nl);
 	}
 	// if (self.ad_message2 == "") self.ad_message2 = "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types o
-	if (QCPP_SEQ(E(G->self)->ad_message2, qstr::empty))
+	if (QCPP_SEQ (E (G->self)->ad_message2, qstr::empty))
 	{
 		game::self ().set (&qfields::ad_message2, qstr::despite_the_awful_might_of_the);
 	}
 	// if (self.ad_message3 != "" && self.ad_message4 != "") self.cnt = 2;
-	t0 = QI(QCPP_SNE(E(G->self)->ad_message3, qstr::empty));
+	t0 = QI (QCPP_SNE (E (G->self)->ad_message3, qstr::empty));
 	if (t0)
 	{
-		t1 = QI(QCPP_SNE(E(G->self)->ad_message4, qstr::empty));
+		t1 = QI (QCPP_SNE (E (G->self)->ad_message4, qstr::empty));
 	}
-	if (QF(t0) && QF(t1))
+	if (QF (t0) && QF (t1))
 	{
 		game::self ().set (&qfields::cnt, 2.0f);
 		// else if (self.ad_message3 != "") self.cnt = 1;
 	}
-	else if (QI(QCPP_SNE(E(G->self)->ad_message3, qstr::empty)))
+	else if (QI (QCPP_SNE (E (G->self)->ad_message3, qstr::empty)))
 	{
 		game::self ().set (&qfields::cnt, 1.0f);
 		// else self.cnt = 0;
@@ -1650,12 +1655,12 @@ void ad_info_book_setup ()
 		// if ( !(self.spawnflags & ad_MISCBOOK_NOMODEL) ) {
 	}
 s533294:
-	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->TRUE_)))
+	if (!QI ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_)))
 	{
 		// self.ad_part_active = ad_PARTICLE_STYLE_BOOK;
 		game::self ().set (&qfields::ad_part_active, G->MG3_BASE_HEALTH_);
 		// if (self.spawnflags & ad_ENT_STARTOFF) self.count = ad_PARTICLE_START_OFF;
-		if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 		{
 			game::self ().set (&qfields::count, G->TRUE_);
 			// else self.count = ad_PARTICLE_START_ON;
@@ -1665,25 +1670,26 @@ s533294:
 			game::self ().set (&qfields::count, G->VR_ATT_DAGGER_);
 			// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES) {
 		}
-		F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-		if (F(OFS_RETURN) == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+		F (OFS_RETURN) = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+		if (F (OFS_RETURN) == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
 		{
 			// if (!(self.spawnflags & ad_MISCBOOK_NOEFFECTS) && self.ad_part_active > 0)
-			t0 = QI(!(float)((int)E(G->self)->spawnflags & (int)G->VR_HANDGUARD_MAIN_));
+			t0 = QI (!(float)((int)E (G->self)->spawnflags & (int)G->VR_HANDGUARD_MAIN_));
 			if (t0)
 			{
-				t1 = QI(E(G->self)->ad_part_active > 0.0f);
+				t1 = QI (E (G->self)->ad_part_active > 0.0f);
 			}
-			if (QF(t0) && QF(t1))
+			if (QF (t0) && QF (t1))
 			{
 				// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, self.count);
-				I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, E(G->self)->count).ofs ();
-				game::self ().set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
+				I (OFS_RETURN) = qc::ad_spawn_pemitter (G->self, G->self, E (G->self)->ad_part_active, E (G->self)->count)
+				                     .ofs ();
+				game::self ().set (&qfields::ad_part_emitter, Ent (I (OFS_RETURN)));
 			}
 			// if (self.targetname != "") self.use = ad_entity_state_use;
 		}
 	}
-	if (QI(QCPP_SNE(E(G->self)->targetname, qstr::empty)))
+	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 	}
@@ -1692,14 +1698,14 @@ s533294:
 	// self.ad_estate_off = ad_info_book_off;
 	game::self ().set (&qfields::ad_estate_off, G->ad_info_book_off);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
-	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
-		QCALLD(E(G->self)->ad_estate_off);
+		QCALLD (E (G->self)->ad_estate_off);
 		// };
 		return;
 	}
 	// else self.ad_estate_on();
-	QCALLD(E(G->self)->ad_estate_on);
+	QCALLD (E (G->self)->ad_estate_on);
 	// };
 }
 
@@ -1717,16 +1723,16 @@ void ad_misc_textbook (Ent self)
 	// self.ad_classtype = ad_CT_STORYBOOK;
 	self.set (&qfields::ad_classtype, G->ad_CT_STORYBOOK);
 	// if (ad_CheckZeroVector(self.pos1)) self.pos1 = '-48 -48 -32';
-	t0 = QI(qc::ad_CheckZeroVector(self->pos1) != 0.0f);
+	t0 = QI (qc::ad_CheckZeroVector (self->pos1) != 0.0f);
 	if (t0)
 	{
-		self.set (&qfields::pos1, glm::vec3(-48.0f, -48.0f, -32.0f));
+		self.set (&qfields::pos1, glm::vec3 (-48.0f, -48.0f, -32.0f));
 	}
 	// if (ad_CheckZeroVector(self.pos2)) self.pos2 = '48 48 32';
-	t0 = QI(qc::ad_CheckZeroVector(self->pos2) != 0.0f);
+	t0 = QI (qc::ad_CheckZeroVector (self->pos2) != 0.0f);
 	if (t0)
 	{
-		self.set (&qfields::pos2, glm::vec3(48.0f, 48.0f, 32.0f));
+		self.set (&qfields::pos2, glm::vec3 (48.0f, 48.0f, 32.0f));
 	}
 	// self.takedamage = ad_DAMAGE_NO; // No damage from anything
 	self.set (&qfields::takedamage, 0.0f);
@@ -1771,10 +1777,10 @@ void ad_misc_textbook (Ent self)
 		}
 		// self.nextthink = time + 0.1 + random()*0.4;
 	}
-	t0 = QI(G->time + 0.100000001f);
-	t1 = qbi::random() * 0.400000006f;
-	t0 = QI(QF(t0) + t1);
-	self.set (&qfields::nextthink, QF(t0));
+	t0 = QI (G->time + 0.100000001f);
+	t1 = qbi::random () * 0.400000006f;
+	t0 = QI (QF (t0) + t1);
+	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_info_book_setup;
 	self.set (&qfields::think, G->ad_info_book_setup);
 	// };
@@ -1794,17 +1800,17 @@ void ad_info_bookcont_setup (Ent self)
 		// dprint("\b[STORYCTRL]\b Missing start chapter!\n");
 		bi::dprint (qstr::missing_start_chapter_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
 		// return;
 		return;
 	}
 	// if (ad_storychap.ad_classtype != ad_CT_STORYCHAPTER) {
-	if (E(ad_storychap)->ad_classtype != G->ad_CG_DCAPTAIN)
+	if (E (ad_storychap)->ad_classtype != G->ad_CG_DCAPTAIN)
 	{
 		// dprint("\b[STORYCTRL]\b First chapter wrong entity!\n");
 		bi::dprint (qstr::first_chapter_wrong_entity_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
 		// return;
 		return;
 	}
@@ -1818,9 +1824,10 @@ void ad_info_bookcont_setup (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!ad_storychap) break;
+		if (!ad_storychap)
+			break;
 		// ad_spawn_marker(ad_storychap.origin, ad_SPNMARK_BLUE);
-		qc::ad_spawn_marker(E(ad_storychap)->origin, G->TRUE_);
+		qc::ad_spawn_marker (E (ad_storychap)->origin, G->TRUE_);
 		// ad_prevchap.ad_oldenemy = ad_storychap;
 		Ent (ad_prevchap).set (&qfields::ad_oldenemy, Ent (ad_storychap));
 		// ad_prevchap = ad_storychap;
@@ -1828,13 +1835,13 @@ void ad_info_bookcont_setup (Ent self)
 		// self.count = self.count + 1;
 		self.set (&qfields::count, self->count + 1.0f);
 		// if (ad_prevchap.target == "") ad_storychap = world;
-		if (QCPP_SEQ(E(ad_prevchap)->target, qstr::empty))
+		if (QCPP_SEQ (E (ad_prevchap)->target, qstr::empty))
 		{
 			ad_storychap = G->world.ofs ();
 			// else ad_storychap = find(world, targetname, ad_prevchap.target);
 			continue;
 		}
-		ad_storychap = bi::find (G->world, fld::targetname, E(ad_prevchap)->target).ofs ();
+		ad_storychap = bi::find (G->world, fld::targetname, E (ad_prevchap)->target).ofs ();
 	}
 	// }
 	// ad_prevchap.ad_oldenemy = ad_prevchap;
@@ -1842,7 +1849,7 @@ void ad_info_bookcont_setup (Ent self)
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// ad_spawn_marker(self.origin, ad_SPNMARK_GREEN);
-	qc::ad_spawn_marker(self->origin, G->VR_ATT_DAGGER_);
+	qc::ad_spawn_marker (self->origin, G->VR_ATT_DAGGER_);
 	// dprint("\b[STORYCTRL]\b Chapters found (");
 	// dprint(ftos(self.count));
 	// dprint(")\n");
@@ -1865,19 +1872,19 @@ void ad_misc_textstoryctrl (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// if (self.target == "") {
-	if (QCPP_SEQ(self->target, qstr::empty))
+	if (QCPP_SEQ (self->target, qstr::empty))
 	{
 		// dprint("\b[STORYCTRL]\b Missing story start!\n");
 		bi::dprint (qstr::missing_story_start_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
 		// return;
 		return;
 	}
 	// self.nextthink = time + 1 + random();
-	t0 = QI(G->time + 1.0f);
-	t0 = QI(QF(t0) + qbi::random());
-	self.set (&qfields::nextthink, QF(t0));
+	t0 = QI (G->time + 1.0f);
+	t0 = QI (QF (t0) + qbi::random ());
+	self.set (&qfields::nextthink, QF (t0));
 	// self.think = ad_info_bookcont_setup;
 	self.set (&qfields::think, G->ad_info_bookcont_setup);
 	// };
@@ -1903,614 +1910,614 @@ namespace qct
 {
 void ad_book_idleb1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idleb20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idleb20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec1 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec11 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec11 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec12 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec12 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec13 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec13 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec14 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec14 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec15 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec15 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec16 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec16 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec17 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec17 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec18 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec18 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec19 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec19 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_idlec20 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_idlec20 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closed1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closed1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closed2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closed2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closed3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closed3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closed4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closed4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closed5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closed5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closed6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closed6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closed7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closed7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closed8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closed8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closed9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closed9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closed10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closed10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closing1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closing1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closing2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closing2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closing3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closing3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closing4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closing4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closing5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closing5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closing6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closing6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closing7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closing7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closing8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closing8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closing9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closing9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_closing10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_closing10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_stayopen1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_stayopen1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_stayopen2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_stayopen2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_stayopen3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_stayopen3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_stayopen4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_stayopen4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_stayopen5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_stayopen5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_stayopen6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_stayopen6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_stayopen7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_stayopen7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_stayopen8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_stayopen8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_stayopen9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_stayopen9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_stayopen10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_stayopen10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_finish ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_finish (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_open1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_open1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_open2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_open2 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_open3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_open3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_open4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_open4 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_open5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_open5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_open6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_open6 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_open7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_open7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_open8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_open8 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_open9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_open9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_open10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_open10 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_opening1 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_opening1 (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_opening2 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_opening2 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_opening3 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_opening3 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_opening4 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_opening4 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_opening5 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_opening5 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_opening6 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_opening6 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_opening7 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_opening7 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_opening8 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_opening8 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_opening9 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_opening9 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_book_opening10 ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_book_opening10 ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_info_book_fade ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_info_book_fade (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_info_book_fadesetup ()
 {
-	float *const qg = qcvm->globals;
-	qc::ad_info_book_fadesetup (game::self (), F(OFS_PARM0));
-	QCPP_DONEG();
+	float* const qg = qcvm->globals;
+	qc::ad_info_book_fadesetup (game::self (), F (OFS_PARM0));
+	QCPP_DONEG ();
 }
 void ad_info_book_displaystory ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_info_book_displaystory ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_info_book_touch ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_info_book_touch ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_info_book_on ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_info_book_on (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_info_book_off ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_info_book_off (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_info_book_setup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_info_book_setup ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_textbook ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_textbook (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_info_bookcont_setup ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_info_bookcont_setup (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_textstoryctrl ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_textstoryctrl (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void ad_misc_textstory ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::ad_misc_textstory (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

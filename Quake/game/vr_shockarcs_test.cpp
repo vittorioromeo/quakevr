@@ -45,8 +45,8 @@ constexpr game::StrImm shockarcs_g_crouched_g_pitch_g {58729}; // "shockarcs: %g
 constexpr game::StrImm tune_vr_flat_crouch_drop_8 {58725}; // "tune vr_flat_crouch_drop 8\n+flatcrouch\n"
 constexpr game::StrImm vr_shockarcs_test {53088}; // "vr_shockarcs_test"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
@@ -70,9 +70,10 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(yaw < 360.0f)) break;
+		if (!(yaw < 360.0f))
+			break;
 		// vector dir = VR_WZ_Dir(yaw);
-		dir = qc::VR_WZ_Dir(yaw);
+		dir = qc::VR_WZ_Dir (yaw);
 		// traceline(xEye, xEye - dir * VR_SA_BEHIND, TRUE, world);
 		bi::traceline (xEye, xEye - (dir * G->VR_SA_BEHIND_), G->TRUE_, G->world);
 		// if(trace_fraction != 1)
@@ -109,7 +110,7 @@ void VR_ShockArcs_TestFrame ()
 	int who, p, t1;
 	glm::vec3 look, v0;
 	// float ask = cvar_hget(cvarh_vr_shockarcs_test);
-	ask = qbi::cvar_hget(G->cvarh_vr_shockarcs_test);
+	ask = qbi::cvar_hget (G->cvarh_vr_shockarcs_test);
 	// if(ask)
 	if (ask != 0.0f)
 	{
@@ -158,14 +159,14 @@ void VR_ShockArcs_TestFrame ()
 		}
 		else
 		{
-			ternary = qc::VR_SA_FindYaw(E(who)->origin + E(who)->view_ofs);
+			ternary = qc::VR_SA_FindYaw (E (who)->origin + E (who)->view_ofs);
 		}
 		G->vr_sa_yaw = ternary;
 		// bprint(sprintf("shockarcs: case %g: looking along yaw %g, %g down\n", ask, vr_sa_yaw, vr_sa_pitch));
 		bi::bprint (bi::sprintf (qstr::shockarcs_case_g_looking_along_yaw, ask, G->vr_sa_yaw, G->vr_sa_pitch));
 	}
 	// if(!vr_sa_case)
-	if (!QI(G->vr_sa_case))
+	if (!QI (G->vr_sa_case))
 	{
 		// return;
 		return;
@@ -183,9 +184,9 @@ void VR_ShockArcs_TestFrame ()
 	// float since = vr_sa_frame - VR_SA_FRAME_FIRE; // (frames from the first bolt)
 	since = G->vr_sa_frame - G->IID_ANTIGRAV_;
 	// p.flags = p.flags | FL_GODMODE;
-	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// vector look = '0 0 0';
-	look = glm::vec3(0.0f, 0.0f, 0.0f);
+	look = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// look_x = vr_sa_pitch + vr_sa_swing * (since > 0 ? since : 0);
 	if (since > 0.0f)
 	{
@@ -217,13 +218,13 @@ void VR_ShockArcs_TestFrame ()
 		bi::localcmd (qstr::impulse_161_nl);
 	}
 	// if(since >= 0 && since < VR_SA_BOLTS * VR_SA_BOLT_EVERY && since == floor(since / VR_SA_BOLT_EVERY) * VR_SA_BOLT_EVERY)
-	t1 = QI(since < 21.0f);
-	t0 = (since >= 0.0f) && QF(t1);
-	if (QI(t0))
+	t1 = QI (since < 21.0f);
+	t0 = (since >= 0.0f) && QF (t1);
+	if (QI (t0))
 	{
-		t1 = QI(since == (qbi::floor(since / G->AID_PLASMA_) * G->AID_PLASMA_));
+		t1 = QI (since == (qbi::floor (since / G->AID_PLASMA_) * G->AID_PLASMA_));
 	}
-	if (t0 && QF(t1))
+	if (t0 && QF (t1))
 	{
 		// if(vr_sa_caster == world)
 		if (G->vr_sa_caster == G->world)
@@ -237,37 +238,38 @@ void VR_ShockArcs_TestFrame ()
 			// vr_sa_caster.takedamage = DAMAGE_NO;
 			G->vr_sa_caster.set (&qfields::takedamage, 0.0f);
 			// setorigin(vr_sa_caster, p.origin - VR_WZ_Dir(vr_sa_yaw) * VR_SA_BEHIND);
-			v0 = E(p)->origin;
-			QSETV(OFS_RETURN, qc::VR_WZ_Dir(G->vr_sa_yaw));
-			bi::setorigin (G->vr_sa_caster, v0 - (QV(OFS_RETURN) * G->VR_SA_BEHIND_));
+			v0 = E (p)->origin;
+			QSETV (OFS_RETURN, qc::VR_WZ_Dir (G->vr_sa_yaw));
+			bi::setorigin (G->vr_sa_caster, v0 - (QV (OFS_RETURN) * G->VR_SA_BEHIND_));
 			// vr_sa_caster.enemy = p;
 			G->vr_sa_caster.set (&qfields::enemy, Ent (p));
 		}
 		// vr_sa_caster.angles_y = vectoyaw(p.origin - vr_sa_caster.origin);
-		bi::vectoyaw (E(p)->origin - E(G->vr_sa_caster)->origin);
-		QSETF(G->vr_sa_caster, fld::angles_y, 272803, F(OFS_RETURN));
+		bi::vectoyaw (E (p)->origin - E (G->vr_sa_caster)->origin);
+		QSETF (G->vr_sa_caster, fld::angles_y, 272803, F (OFS_RETURN));
 		// vr_sa_caster.ideal_yaw = vr_sa_caster.angles_y;
-		G->vr_sa_caster.set (&qfields::ideal_yaw, E(G->vr_sa_caster)->angles.y);
+		G->vr_sa_caster.set (&qfields::ideal_yaw, E (G->vr_sa_caster)->angles.y);
 		// vr_sa_caster.yaw_speed = 360;
 		G->vr_sa_caster.set (&qfields::yaw_speed, 360.0f);
 		// entity oself = self;
 		// self = vr_sa_caster;
 		const SelfScope selfScope (G->vr_sa_caster);
 		// CastLightning();
-		qc::CastLightning();
+		qc::CastLightning ();
 		// self = oself;
 	}
 	// float lastShot = VR_SA_FRAME_SHOT + (VR_SA_SHOTS - 1) * VR_SA_SHOT_EVERY;
 	lastShot = 46.0f;
 	// if(since >= VR_SA_FRAME_SHOT && since <= lastShot && (since - VR_SA_FRAME_SHOT) == floor((since - VR_SA_FRAME_SHOT) / VR_SA_SHOT_EVERY) * VR_SA_SHOT_EVERY)
-	t1 = QI(since <= lastShot);
-	t0 = (since >= G->IID_PLASMA_GUN_) && QF(t1);
-	if (QI(t0))
+	t1 = QI (since <= lastShot);
+	t0 = (since >= G->IID_PLASMA_GUN_) && QF (t1);
+	if (QI (t0))
 	{
-		t1 = QI(since - G->IID_PLASMA_GUN_);
-		t1 = QI(QF(t1) == (qbi::floor((since - G->IID_PLASMA_GUN_) / G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+		t1 = QI (since - G->IID_PLASMA_GUN_);
+		t1 = QI (QF (t1) == (qbi::floor ((since - G->IID_PLASMA_GUN_) / G->QVR_HS_LEFT_SHOULDER_HOLSTER_) *
+		                     G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
 	}
-	if (t0 && QF(t1))
+	if (t0 && QF (t1))
 	{
 		// localcmd("screenshot\nvr_shock_self_info\n");
 		bi::localcmd (qstr::screenshot_nl_vr_shock_self_info);
@@ -280,8 +282,8 @@ void VR_ShockArcs_TestFrame ()
 		// localcmd("-flatcrouch\n");
 		bi::localcmd (qstr::flatcrouch_nl);
 		// bprint(sprintf("shockarcs: %g: crouched %g, pitch %g: the screenshot's taken\n", vr_sa_case, VR_Stealth_CrouchShare(p), look_x));
-		F(OFS_RETURN) = qc::VR_Stealth_CrouchShare(Ent (p));
-		bi::bprint (bi::sprintf (qstr::shockarcs_g_crouched_g_pitch_g, G->vr_sa_case, F(OFS_RETURN), look.x));
+		F (OFS_RETURN) = qc::VR_Stealth_CrouchShare (Ent (p));
+		bi::bprint (bi::sprintf (qstr::shockarcs_g_crouched_g_pitch_g, G->vr_sa_case, F (OFS_RETURN), look.x));
 		// vr_sa_case = 0;
 		G->vr_sa_case = 0.0f;
 		// if(vr_sa_caster != world)
@@ -302,14 +304,14 @@ namespace qct
 {
 void VR_SA_FindYaw ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SA_FindYaw (QV(OFS_PARM0));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_SA_FindYaw (QV (OFS_PARM0));
 }
 void VR_ShockArcs_TestFrame ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_ShockArcs_TestFrame ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct
 

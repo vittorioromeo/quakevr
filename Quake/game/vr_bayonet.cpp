@@ -32,8 +32,8 @@ constexpr game::StrImm progs_bayonet_mdl {55076}; // "progs/bayonet.mdl"
 constexpr game::StrImm progs_bayonet_mount_mdl {55077}; // "progs/bayonet_mount.mdl"
 constexpr game::StrImm vr_bayonet {55084}; // "vr_bayonet"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -65,14 +65,14 @@ void vr_bayonet (Ent self)
 	// setmodel(self, "progs/bayonet.mdl");
 	bi::setmodel (self, qstr::progs_bayonet_mdl);
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
-	bi::traceline (self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, self);
+	bi::traceline (self->origin + glm::vec3 (0.0f, 0.0f, 1.0f), self->origin - glm::vec3 (0.0f, 0.0f, 128.0f), G->TRUE_, self);
 	// setorigin(self, trace_endpos + '0 0 0.5');
-	bi::setorigin (self, G->trace_endpos + glm::vec3(0.0f, 0.0f, 0.5f));
+	bi::setorigin (self, G->trace_endpos + glm::vec3 (0.0f, 0.0f, 0.5f));
 	// self.angles = '0 0 90' + self.angles_y * '0 1 0'; // on its side: the blade flat
-	v0 = glm::vec3(0.0f, 0.0f, 90.0f) + (self->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
+	v0 = glm::vec3 (0.0f, 0.0f, 90.0f) + (self->angles.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	self.set (&qfields::angles, v0);
 	// setsize(self, '-1 -1 -0.5', '6.5 1 0.5');
-	bi::setsize (self, glm::vec3(-1.0f, -1.0f, -0.5f), glm::vec3(6.5f, 1.0f, 0.5f));
+	bi::setsize (self, glm::vec3 (-1.0f, -1.0f, -0.5f), glm::vec3 (6.5f, 1.0f, 0.5f));
 	// self.classname = "vr_bayonet";
 	self.set (&qfields::classname, qstr::vr_bayonet);
 	// self.movetype = MOVETYPE_TOSS;
@@ -80,7 +80,9 @@ void vr_bayonet (Ent self)
 	// self.solid = SOLID_NOT_BUT_TOUCHABLE;
 	self.set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// self.flags = self.flags | FL_FORCEGRABBABLE | FL_EASYHANDTOUCH;
-	self.set (&qfields::flags, (float)((int)(float)((int)self->flags | (int)G->FL_FORCEGRABBABLE_) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+	self.set (&qfields::flags,
+	          (float)((int)(float)((int)self->flags | (int)G->FL_FORCEGRABBABLE_) |
+	                  (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
 	// self.touch = forcegrabbable_touch; // thrown hard, it hurts what it hits as a thrown prop does
 	self.set (&qfields::touch, G->forcegrabbable_touch);
 	// self.handtouch = SUB_Null;         // nothing to take (VR_Carry_Setup keeps it as carry_use)
@@ -90,11 +92,11 @@ void vr_bayonet (Ent self)
 	// self.owner = world;
 	self.set (&qfields::owner, G->world);
 	// SetThrownWeaponDealDamage(self, FALSE);
-	qc::SetThrownWeaponDealDamage(self, G->cVR_OffHand);
+	qc::SetThrownWeaponDealDamage (self, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(self, FALSE);
-	qc::SetThrownWeaponDisappearOnHit(self, G->cVR_OffHand);
+	qc::SetThrownWeaponDisappearOnHit (self, G->cVR_OffHand);
 	// VR_Carry_Setup(self); // carried, nudged, thrown; a rigid body (vr_rigid 1)
-	qc::VR_Carry_Setup(self);
+	qc::VR_Carry_Setup (self);
 	// };
 }
 } // namespace qc
@@ -104,14 +106,14 @@ namespace qct
 {
 void VR_Bayonet_Precache ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::VR_Bayonet_Precache ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void vr_bayonet ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::vr_bayonet (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

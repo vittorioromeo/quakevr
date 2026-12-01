@@ -35,8 +35,8 @@ namespace qstr
 constexpr game::StrImm counter {61321}; // "counter"
 constexpr game::StrImm oncount {62096}; // "oncount"
 } // namespace qstr
-using game::FnFrame;
 using game::Ent;
+using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
 
@@ -57,10 +57,10 @@ void counter_think ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// self.state = random() * self.count;
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::state, F(OFS_RETURN) * self->count);
+		F (OFS_RETURN) = qbi::random ();
+		self.set (&qfields::state, F (OFS_RETURN) * self->count);
 		// self.state = floor(self.state) + 1;
-		t0 = qbi::floor(self->state) + 1.0f;
+		t0 = qbi::floor (self->state) + 1.0f;
 		self.set (&qfields::state, t0);
 		// else
 		// self.state = self.cnt;
@@ -72,14 +72,14 @@ void counter_think ()
 	}
 	G->activator = G->other;
 	// SUB_UseTargets();
-	qc::SUB_UseTargets();
+	qc::SUB_UseTargets ();
 	// self.nextthink = time + self.wait;
 	self.set (&qfields::nextthink, G->time + self->wait);
 	// if(self.spawnflags & COUNTER_STEP)
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// counter_on_use();
-		qc::counter_on_use(self);
+		qc::counter_on_use (self);
 	}
 	// if(self.cnt >= self.count)
 	if (self->cnt >= self->count)
@@ -88,18 +88,18 @@ void counter_think ()
 		self.set (&qfields::cnt, 0.0f);
 		// if((self.aflag) || !(self.spawnflags & COUNTER_LOOP))
 		t0 = self->aflag;
-		t1 = QI(t0 != 0.0f);
+		t1 = QI (t0 != 0.0f);
 		if (!t1)
 		{
-			t1 = QI(!(float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_));
+			t1 = QI (!(float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_));
 		}
-		if (t0 || QF(t1))
+		if (t0 || QF (t1))
 		{
 			// if(self.spawnflags & COUNTER_TOGGLE)
 			if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 			{
 				// counter_on_use();
-				qc::counter_on_use(self);
+				qc::counter_on_use (self);
 				// };
 				return;
 			}
@@ -171,7 +171,7 @@ void counter_off_use ()
 		return;
 	}
 	// counter_think();
-	qc::counter_think();
+	qc::counter_think ();
 	// };
 }
 
@@ -181,10 +181,10 @@ float counter_GetCount (Ent counter)
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_GetCount);
 	// if(counter.classname == "counter")
-	if (QCPP_SEQ(E(counter)->classname, qstr::counter))
+	if (QCPP_SEQ (E (counter)->classname, qstr::counter))
 	{
 		// return counter.state;
-		return E(counter)->state;
+		return E (counter)->state;
 	}
 	// return 0;
 	return 0.0f;
@@ -223,13 +223,13 @@ void func_counter (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_counter);
 	// if(!self.wait)
-	if (!QI(self->wait))
+	if (!QI (self->wait))
 	{
 		// self.wait = 1;
 		self.set (&qfields::wait, 1.0f);
 	}
 	// self.count = floor(self.count);
-	self.set (&qfields::count, qbi::floor(self->count));
+	self.set (&qfields::count, qbi::floor (self->count));
 	// if(self.count <= 0)
 	if (self->count <= 0.0f)
 	{
@@ -264,13 +264,13 @@ void oncount_use ()
 	const FnFrame frame (fnum::oncount_use);
 	const Ent self = game::self ();
 	// if(counter_GetCount(other) == self.count)
-	F(OFS_RETURN) = qc::counter_GetCount(G->other);
-	if (F(OFS_RETURN) == self->count)
+	F (OFS_RETURN) = qc::counter_GetCount (G->other);
+	if (F (OFS_RETURN) == self->count)
 	{
 		// activator = other;
 		G->activator = G->other;
 		// SUB_UseTargets();
-		qc::SUB_UseTargets();
+		qc::SUB_UseTargets ();
 	}
 	// };
 }
@@ -289,7 +289,7 @@ void func_oncount (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_oncount);
 	// self.count = floor(self.count);
-	self.set (&qfields::count, qbi::floor(self->count));
+	self.set (&qfields::count, qbi::floor (self->count));
 	// if(self.count <= 0)
 	if (self->count <= 0.0f)
 	{
@@ -311,43 +311,43 @@ namespace qct
 {
 void counter_think ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::counter_think ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void counter_on_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::counter_on_use (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void counter_off_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::counter_off_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void counter_GetCount ()
 {
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::counter_GetCount (Ent (I(OFS_PARM0)));
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::counter_GetCount (Ent (I (OFS_PARM0)));
 }
 void func_counter ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_counter (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void oncount_use ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::oncount_use ();
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 void func_oncount ()
 {
-	float *const qg = qcvm->globals;
+	float* const qg = qcvm->globals;
 	qc::func_oncount (game::self ());
-	QCPP_DONEG();
+	QCPP_DONEG ();
 }
 } // namespace qct

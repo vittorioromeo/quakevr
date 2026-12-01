@@ -34,19 +34,19 @@ namespace bi = game::bi;
 using game::Ent;
 using game::Str;
 
-constexpr float giveUp = 6.0f;      // s of game time a gun's case may take
-constexpr float stabSpeed = 6.0f;   // m/s: the mock hand's stab (test 77's)
-constexpr float handMain = 1.0f;    // QC cVR_MainHand
-constexpr float attBayonet = 1.0f;  // QC VR_ATT_BAYONET
-constexpr float widSsg = 5.0f;      // QC WID_SUPER_SHOTGUN
+constexpr float giveUp = 6.0f; // s of game time a gun's case may take
+constexpr float stabSpeed = 6.0f; // m/s: the mock hand's stab (test 77's)
+constexpr float handMain = 1.0f; // QC cVR_MainHand
+constexpr float attBayonet = 1.0f; // QC VR_ATT_BAYONET
+constexpr float widSsg = 5.0f; // QC WID_SUPER_SHOTGUN
 constexpr float widRevolver = 31.0f; // QC WID_REVOLVER
-constexpr int ssgOpenFlag = 32;     // QC QVR_WPNFLAG_SSG_OPEN
+constexpr int ssgOpenFlag = 32; // QC QVR_WPNFLAG_SSG_OPEN
 constexpr int flGodNotarget = 64 | 128; // FL_GODMODE | FL_NOTARGET
-constexpr float swungOut = 45.0f;   // degrees: the revolver's crane drawn at least this far out (rvSwingOut 95 when there)
-constexpr int pressFrames = 6;      // frames the eject button is held (the mock's press seen by the reload frame)
-constexpr int drawnFrames = 8;      // frames for the view to draw what the server has (a frame or two in a listen game)
-constexpr int swingFrames = 72;     // frames the crane may take to swing out (1 s at 72 fps: it swings out in ~0.3 s)
-constexpr int letGoFrames = 72;     // frames the hand may take to let go
+constexpr float swungOut = 45.0f; // degrees: the revolver's crane drawn at least this far out (rvSwingOut 95 when there)
+constexpr int pressFrames = 6; // frames the eject button is held (the mock's press seen by the reload frame)
+constexpr int drawnFrames = 8; // frames for the view to draw what the server has (a frame or two in a listen game)
+constexpr int swingFrames = 72; // frames the crane may take to swing out (1 s at 72 fps: it swings out in ~0.3 s)
+constexpr int letGoFrames = 72; // frames the hand may take to let go
 // test 97's guns (VR_AER_Wid): 0 shotgun, 1 super shotgun, 2 nailgun, 3.. 7 thunderbolt .. revolver (4 the AD Plasma
 // Gun: skipped, the thunderbolt with an upgrade), 8.. 10 the grenade launcher, proximity gun, rocket launcher
 constexpr int guns[] = {0, 1, 2, 3, 5, 6, 7, 8, 9, 10};
@@ -56,10 +56,10 @@ enum class Step
 {
 	Idle,
 	Waiting, // asked: until your client is in the game (its verdict lines are broadcast)
-	Stab,    // the mock hand's stab (VR_EH_Blow's states)
-	Press,   // the eject button held
-	Settle,  // let up: until the view draws what it did
-	LetGo,   // the grip let go: until the hand is off it
+	Stab, // the mock hand's stab (VR_EH_Blow's states)
+	Press, // the eject button held
+	Settle, // let up: until the view draws what it did
+	LetGo, // the grip let go: until the hand is off it
 };
 
 // the case running (not saved: a test's own)
@@ -72,7 +72,7 @@ struct EmbedGhostTest
 };
 EmbedGhostTest eg;
 
-void check (bool ok, const char *what)
+void check (bool ok, const char* what)
 {
 	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
 }
@@ -100,7 +100,7 @@ void finish ()
 	if (G->vr_et_m != G->world)
 		game::bi::remove (G->vr_et_m);
 	G->vr_et_m = G->world;
-	eg = EmbedGhostTest{};
+	eg = EmbedGhostTest {};
 	qc::VR_Test_Verdict ();
 }
 
@@ -124,7 +124,7 @@ void startGun (int i)
 	eg.step = Step::Stab;
 }
 
-const char *gunName ()
+const char* gunName ()
 {
 	return qc::WeaponIdToWeaponName (eg.wid).c_str ();
 }
@@ -137,11 +137,20 @@ void handChecks (bool letGo)
 	const glm::vec3 pr = probe ();
 	const Str model = p->weaponmodel;
 	Con_Printf ("embedghost: %s %s (press %d): hand weapon %g, model %s (was %s), drawn: revolver swing %.1f for entity %g, a gun in the hand %g\n",
-				gunName (), letGo ? "let go" : "eject pressed", eg.presses, p->weapon, model.c_str (), Str (eg.model0).c_str (), pr.x, pr.y,
-				pr.z);
+	            gunName (),
+	            letGo ? "let go" : "eject pressed",
+	            eg.presses,
+	            p->weapon,
+	            model.c_str (),
+	            Str (eg.model0).c_str (),
+	            pr.x,
+	            pr.y,
+	            pr.z);
 	check (p->weapon == 0.0f && model.id () == eg.model0,
-		   letGo ? "let go: the hand is empty, its own model (no ghost gun)" : "eject pressed: the hand holds no second gun");
-	check (pr.z == 0.0f, letGo ? "let go: the view draws no gun in the hand" : "eject pressed: the view draws no gun in the hand");
+	       letGo ? "let go: the hand is empty, its own model (no ghost gun)"
+	             : "eject pressed: the hand holds no second gun");
+	check (pr.z == 0.0f,
+	       letGo ? "let go: the view draws no gun in the hand" : "eject pressed: the view draws no gun in the hand");
 }
 
 void stabFrame ()
@@ -162,7 +171,8 @@ void stabFrame ()
 		return;
 	const game::Ent w = qc::VR_EH_Blade (game::self ());
 	Con_Printf ("embedghost: %s stabbed: %s\n", gunName (), w ? "stuck, held" : "not stuck");
-	check (w.ofs () != 0 && qc::VR_PropFire_Held (p, handMain) == w, "the gun with its bayonet stabbed in sticks, the hand drives it");
+	check (w.ofs () != 0 && qc::VR_PropFire_Held (p, handMain) == w,
+	       "the gun with its bayonet stabbed in sticks, the hand drives it");
 	if (!w)
 	{
 		startGun (eg.gun + 1);
@@ -194,7 +204,7 @@ void settleFrame ()
 			const Ent rec = w.ent (&qfields::weaponinst);
 			check (rec && rec->wi_rv_open != 0.0f, "the heavy revolver stuck: its cylinder swings out on the first press");
 			check (pr.y == (float)NUM_FOR_EDICT (w.ed ()) && pr.x >= swungOut,
-				   "the heavy revolver stuck: drawn swung out where it is stuck");
+			       "the heavy revolver stuck: drawn swung out where it is stuck");
 		}
 		// the second press (his: the revolver's, where the ghost showed): the same hand checks after it
 		Cbuf_AddText ("vr_mock_button main secondary 1\n");
@@ -259,7 +269,7 @@ namespace qc
 {
 void VR_EmbedGhostTest_Start ()
 {
-	eg = EmbedGhostTest{};
+	eg = EmbedGhostTest {};
 	eg.started = game::glob<QG_VIEW> ().time;
 	eg.step = Step::Waiting;
 }
@@ -280,7 +290,7 @@ void VR_EmbedGhostTest_Frame ()
 		}
 		else if (G->time > eg.started + giveUp)
 		{
-			eg = EmbedGhostTest{};
+			eg = EmbedGhostTest {};
 			Con_Printf ("embedghost: 0 passed, 1 failed (timed out: no player in the game)\n");
 		}
 		return;

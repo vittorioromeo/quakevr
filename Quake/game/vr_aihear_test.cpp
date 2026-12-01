@@ -48,32 +48,32 @@ namespace bi = game::bi;
 using game::Ent;
 using game::Str;
 
-constexpr int flMonster = 32;          // QC FL_MONSTER
-constexpr int flFlySwim = 1 | 2;       // FL_FLY | FL_SWIM
-constexpr int flGod = 64;              // FL_GODMODE
-constexpr int flNotarget = 128;        // FL_NOTARGET
-constexpr int flOnGround = 512;        // FL_ONGROUND
-constexpr float widShotgun = 4.0f;     // QC WID_SHOTGUN
-constexpr float stlAlert = 1.0f;       // QC STL_ALERT
-constexpr int spotCap = 24;            // spots measured on a map (spread over its monsters)
-constexpr int settleFrames = 6;        // frames after you are put at a spot before the shot (notarget meanwhile)
-constexpr int heardFrames = 36;        // frames after the shot or a cue: the noise's think, the shares, FoundTarget's
-constexpr int spawnFrames = 20;        // frames for a spawned grunt to start (walkmonster_start's delay)
-constexpr int loadFrames = 72 * 20;    // frames a restart may take before the survey gives up
-constexpr float lineNear = 800.0f;     // units: in line (the same room) within this (times its hearing): must react
-constexpr float cornerNear = 500.0f;   // round a corner within this (times its hearing): must react
-constexpr float surveyFar = 1200.0f;   // units: monsters farther than this from the shot are not counted
-constexpr float allyAhead = 500.0f;    // the allies scene: V this far ahead of you
-constexpr float allySide = 350.0f;     // B this far to V's side (beyond vr_stealth_share_near 256, within view / 2)
+constexpr int flMonster = 32; // QC FL_MONSTER
+constexpr int flFlySwim = 1 | 2; // FL_FLY | FL_SWIM
+constexpr int flGod = 64; // FL_GODMODE
+constexpr int flNotarget = 128; // FL_NOTARGET
+constexpr int flOnGround = 512; // FL_ONGROUND
+constexpr float widShotgun = 4.0f; // QC WID_SHOTGUN
+constexpr float stlAlert = 1.0f; // QC STL_ALERT
+constexpr int spotCap = 24; // spots measured on a map (spread over its monsters)
+constexpr int settleFrames = 6; // frames after you are put at a spot before the shot (notarget meanwhile)
+constexpr int heardFrames = 36; // frames after the shot or a cue: the noise's think, the shares, FoundTarget's
+constexpr int spawnFrames = 20; // frames for a spawned grunt to start (walkmonster_start's delay)
+constexpr int loadFrames = 72 * 20; // frames a restart may take before the survey gives up
+constexpr float lineNear = 800.0f; // units: in line (the same room) within this (times its hearing): must react
+constexpr float cornerNear = 500.0f; // round a corner within this (times its hearing): must react
+constexpr float surveyFar = 1200.0f; // units: monsters farther than this from the shot are not counted
+constexpr float allyAhead = 500.0f; // the allies scene: V this far ahead of you
+constexpr float allySide = 350.0f; // B this far to V's side (beyond vr_stealth_share_near 256, within view / 2)
 
 // ---- 31: the survey -------------------------------------------------------------------------------------------------
 
 enum class SurveyStep
 {
 	Idle,
-	Load,   // restarted: until your client is in the game
+	Load, // restarted: until your client is in the game
 	Settle, // put at the spot (notarget)
-	Heard,  // shot: until heardFrames
+	Heard, // shot: until heardFrames
 };
 
 // a class of monsters' tally: how many were there, how many reacted
@@ -93,8 +93,8 @@ enum Where
 	Solid,
 	WhereCount
 };
-constexpr const char *whereNames[WhereCount] = {"in line (same room), near", "in line (same room), far",
-												"round a corner, near", "round a corner, far", "through solid walls"};
+constexpr const char* whereNames[WhereCount] =
+    {"in line (same room), near", "in line (same room), far", "round a corner, near", "round a corner, far", "through solid walls"};
 
 constexpr int maxEdicts = 8192;
 
@@ -105,7 +105,7 @@ struct Survey
 	int spots[spotCap] = {};
 	int spotCount = 0, spot = 0, frames = 0, pass = 0, fail = 0;
 	float light0 = -1.0f;
-	glm::vec3 at{};
+	glm::vec3 at {};
 	bool idle[maxEdicts] = {};
 	Tally plain[WhereCount], ambush[WhereCount], quakes[WhereCount]; // stealth not in ambush / in ambush / Quake's AI
 };
@@ -127,14 +127,19 @@ bool liveMonster (int i)
 void surveyFinish ()
 {
 	Cvar_SetValue ("vr_stealth_light_force", sv_.light0);
-	Con_Printf ("aihear_survey: totals over %d spots (reacted / idle monsters there; Hostile at you or Alert):\n", sv_.spotCount);
-	const char *const groups[3] = {"stealth AI", "stealth AI, placed in ambush", "Quake's AI (flyers, swimmers, bosses)"};
-	const Tally *const tallies[3] = {sv_.plain, sv_.ambush, sv_.quakes};
+	Con_Printf ("aihear_survey: totals over %d spots (reacted / idle monsters there; Hostile at you or Alert):\n",
+	            sv_.spotCount);
+	const char* const groups[3] = {"stealth AI", "stealth AI, placed in ambush", "Quake's AI (flyers, swimmers, bosses)"};
+	const Tally* const tallies[3] = {sv_.plain, sv_.ambush, sv_.quakes};
 	for (int g = 0; g < 3; g++)
 		for (int w = 0; w < WhereCount; w++)
 			if (tallies[g][w].n)
-				Con_Printf ("aihear_survey:   %s, %s: %d / %d (%.0f%%)\n", groups[g], whereNames[w], tallies[g][w].reacted,
-							tallies[g][w].n, 100.0f * tallies[g][w].reacted / tallies[g][w].n);
+				Con_Printf ("aihear_survey:   %s, %s: %d / %d (%.0f%%)\n",
+				            groups[g],
+				            whereNames[w],
+				            tallies[g][w].reacted,
+				            tallies[g][w].n,
+				            100.0f * tallies[g][w].reacted / tallies[g][w].n);
 	Con_Printf ("aihear_survey: %d passed, %d failed\n", sv_.pass, sv_.fail);
 	sv_.step = SurveyStep::Idle;
 }
@@ -223,7 +228,7 @@ void surveyCount ()
 			w = d <= lineNear * hear ? LineNear : LineFar;
 		else if (corner)
 			w = d <= cornerNear * hear ? CornerNear : CornerFar;
-		Tally &t = !applies ? sv_.quakes[w] : amb ? sv_.ambush[w] : sv_.plain[w];
+		Tally& t = !applies ? sv_.quakes[w] : amb ? sv_.ambush[w] : sv_.plain[w];
 		t.n++;
 		t.reacted += reacted;
 		here++;
@@ -234,17 +239,32 @@ void surveyCount ()
 			should = w == LineNear || w == CornerNear;
 		else if (applies && amb)
 			should = inLine && d <= ambushHear;
-		const char *const how = hostile ? "Hostile" : alert ? "Alert" : "Idle";
+		const char* const how = hostile ? "Hostile" : alert ? "Alert" : "Idle";
 		const bool bad = should && !reacted;
-		Con_Printf ("aihear_survey: spot %d: %s%s #%d %.0f units %s%s: %s%s%s\n", sv_.spot, e->classname.c_str (),
-					amb ? " (ambush)" : "", i, d, inLine ? "in line" : corner ? "round a corner" : "solid",
-					applies ? "" : " (Quake's AI)", how, e->stl_heard > 0.0f ? ", heard it" : "",
-					bad ? " -- FAIL: should react" : "");
+		Con_Printf ("aihear_survey: spot %d: %s%s #%d %.0f units %s%s: %s%s%s\n",
+		            sv_.spot,
+		            e->classname.c_str (),
+		            amb ? " (ambush)" : "",
+		            i,
+		            d,
+		            inLine   ? "in line"
+		            : corner ? "round a corner"
+		                     : "solid",
+		            applies ? "" : " (Quake's AI)",
+		            how,
+		            e->stl_heard > 0.0f ? ", heard it" : "",
+		            bad ? " -- FAIL: should react" : "");
 		if (should)
 			(reacted ? sv_.pass : sv_.fail)++;
 	}
-	Con_Printf ("aihear_survey: spot %d at %.0f %.0f %.0f: %d of %d idle monsters within %.0f reacted\n", sv_.spot, org.x,
-				org.y, org.z, woke, here, surveyFar);
+	Con_Printf ("aihear_survey: spot %d at %.0f %.0f %.0f: %d of %d idle monsters within %.0f reacted\n",
+	            sv_.spot,
+	            org.x,
+	            org.y,
+	            org.z,
+	            woke,
+	            here,
+	            surveyFar);
 	if (++sv_.spot >= sv_.spotCount)
 		surveyFinish ();
 	else
@@ -254,7 +274,7 @@ void surveyCount ()
 void surveyBegin ()
 {
 	QCPP_VM ();
-	sv_ = Survey{};
+	sv_ = Survey {};
 	sv_.light0 = Cvar_VariableValue ("vr_stealth_light_force");
 	Cvar_Set ("vr_stealth_light_force", "0");
 	int cands[maxEdicts];
@@ -274,10 +294,14 @@ void surveyBegin ()
 		if (n > spotCap && sv_.spotCount >= spotCap)
 			break;
 	}
-	Con_Printf ("aihear_survey: %d grounded monsters, %d spots; a shotgun's shot (vr_stealth_noise_guns %g, "
-				"vr_stealth_ambush_deaf %g, vr_stealth_ambush_hear %g)\n",
-				n, sv_.spotCount, Cvar_VariableValue ("vr_stealth_noise_guns"), Cvar_VariableValue ("vr_stealth_ambush_deaf"),
-				Cvar_VariableValue ("vr_stealth_ambush_hear"));
+	Con_Printf (
+	    "aihear_survey: %d grounded monsters, %d spots; a shotgun's shot (vr_stealth_noise_guns %g, "
+	    "vr_stealth_ambush_deaf %g, vr_stealth_ambush_hear %g)\n",
+	    n,
+	    sv_.spotCount,
+	    Cvar_VariableValue ("vr_stealth_noise_guns"),
+	    Cvar_VariableValue ("vr_stealth_ambush_deaf"),
+	    Cvar_VariableValue ("vr_stealth_ambush_hear"));
 	if (!sv_.spotCount)
 	{
 		Con_Printf ("aihear_survey: 0 passed, 1 failed (no grounded monster on the map)\n");
@@ -313,8 +337,8 @@ enum class AllyStep
 {
 	Idle,
 	Spawned, // V and B placed: until they stand
-	Before,  // case 3's first half: V fighting you, B looking away
-	Cue,     // the cue given: until heardFrames
+	Before, // case 3's first half: V fighting you, B looking away
+	Cue, // the cue given: until heardFrames
 };
 
 enum AllyCase
@@ -326,20 +350,22 @@ enum AllyCase
 	AllyAmbush,
 	AllyCaseCount
 };
-constexpr const char *allyNames[AllyCaseCount] = {"V hit by you", "V seeing you", "V turned Alert",
-												  "V hit again while fighting you (B turned to it after)",
-												  "V hit, B in ambush"};
+constexpr const char* allyNames[AllyCaseCount] = {"V hit by you",
+                                                  "V seeing you",
+                                                  "V turned Alert",
+                                                  "V hit again while fighting you (B turned to it after)",
+                                                  "V hit, B in ambush"};
 
 struct Allies
 {
 	AllyStep step = AllyStep::Idle;
 	int which = 0, frames = 0, v = 0, b = 0, player = 0;
 	float light0 = -1.0f, flags0 = 0.0f;
-	glm::vec3 home{}, fwd{}, side{};
+	glm::vec3 home {}, fwd {}, side {};
 };
 Allies al_;
 
-void check (bool ok, const char *what)
+void check (bool ok, const char* what)
 {
 	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
 }
@@ -358,7 +384,7 @@ void face (Ent m, float yaw)
 	m.set (&qfields::ideal_yaw, yaw);
 }
 
-void allyRemove (int &m)
+void allyRemove (int& m)
 {
 	if (m && !Ent (m).ed ()->free)
 	{
@@ -382,7 +408,7 @@ void allyFinish ()
 	const Ent p (al_.player);
 	if (p)
 		p.set (&qfields::flags, al_.flags0);
-	al_ = Allies{};
+	al_ = Allies {};
 	qc::VR_Test_Verdict ();
 }
 
@@ -417,7 +443,7 @@ void allyStart (int which)
 	al_.step = AllyStep::Spawned;
 }
 
-const char *stateOf (Ent m)
+const char* stateOf (Ent m)
 {
 	if (m->enemy != game::glob<QG_VIEW> ().world)
 		return "Hostile";
@@ -443,7 +469,7 @@ void allyJudge ()
 {
 	QCPP_VM ();
 	const Ent v (al_.v), b (al_.b), p (al_.player);
-	const char *const name = allyNames[al_.which];
+	const char* const name = allyNames[al_.which];
 	Con_Printf ("aihear_allies: %s: V %s, B %s\n", name, stateOf (v), stateOf (b));
 	if (al_.which == AllyAlerted)
 	{
@@ -458,8 +484,9 @@ void allyJudge ()
 	else
 	{
 		check (v->enemy == p, "V Hostile at you");
-		check (b->enemy == p, al_.which == AllyHitFighting ? "B, turned to V as it is hit again, Hostile at you"
-														  : "B, facing V, Hostile at you with it");
+		check (b->enemy == p,
+		       al_.which == AllyHitFighting ? "B, turned to V as it is hit again, Hostile at you"
+		                                    : "B, facing V, Hostile at you with it");
 	}
 	allyStart (al_.which + 1);
 }
@@ -483,7 +510,7 @@ void allyFrame ()
 	if (al_.step == AllyStep::Spawned && al_.frames >= spawnFrames)
 	{
 		check (v->enemy == G->world && b->enemy == G->world && v->stl_state == 0.0f && b->stl_state == 0.0f,
-			   "V and B stand Idle (you dark: unseen)");
+		       "V and B stand Idle (you dark: unseen)");
 		if (al_.which == AllyHitFighting)
 		{
 			qc::VR_Stealth_Spot (v, p);
