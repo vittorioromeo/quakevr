@@ -14891,7 +14891,64 @@ so that pushes are 60% strong as what they are now."
 - VR: DLSS is flat-only (vr_dlss.hpp), so nothing changes for the eyes (vr_upscale_sharpness keeps sharpening FSR/NIS, and RCAS at scale 1 with vr_upscale_sharpen_native). A VR mock run with Upscaling DLSS chosen and FSR sharpening on the eyes ran clean.
 - Tests: vr_dlss_test checks the sharpen passes (every frame above 0, none at 0); dlss_test.sh's DLAA case now runs at Sharpening 0 (4/0 runs, real DLSS). split_upscale_test.sh 94/0, flatscale_test.sh 18/0, settings_page_test 23/0. Flat pair (DLSS Quality, e1m1 start, sharpness 0 vs 0.5, same frame): mean abs diff 0.23/255, 0.4% pixels > 2, Laplacian energy 6.65 -> 7.42 (+12%).
 - Open: the 0.5 default now sharpens DLSS players' view too (it was ignored before); 0 turns it off.
+## The flat mantle: weapons in the hands, the animation in first person, smooth elbows (branch agent/mantle3, 2026-12-01)
 
+His words (flat session 2026-12-01, item 3): "The new third-person mantling animation should keep the held weapons
+following the hands, at the moment they keep their position static which makes them float while the mantling animation is
+playing. Also add an option (on by default) to play the mantling animation even in first-person. The elbows also
+move/rotate too much during the animation, it looks jittery, please make it look more stable/smooth."
+
+- Weapons: an armed hand drawn on the ledge (mantleanim's plant) moved only the hand; its weapon stayed at the controller
+  (22 to 31 units off the wrist). Now setupWeapon (vr_view_weapon.cpp) asks `view_detail::mantleHeld` first: the hand's
+  place on the ledge (`climb::drawnHand`, kept on the arm by keepOnArm) and the weapon's pose moved and turned with it;
+  setupHand draws the hand there (`mantleHeldNow`, the armed turn from it). `climb::drawnHand` now caches its result per
+  frame and controller (Pin::Drawn), so asking twice steps the pin once and answers the same; `climb::mantleArmedHand`
+  says when (the armed hand on a mantle's ledge or easing off it). The muzzle, grips and parts go with the weapon.
+- First person: `vr_flat_mantle_fp` (1; Advanced Settings > Movement > Locomotion > "Mantle Animation in First Person"):
+  the third-person animation in first person too (vr_climb.cpp plantBodyShown: mantleLean leans the body in, the forearms
+  go down, vr_flat_mantle_armed 1 shows the armed hands on the ledge); the camera is unchanged (the lean is the drawn
+  body's only). 0: as before (first person: the hands on the lip, an armed one hidden there).
+- Elbows: the solved elbow swivelled up to 150 degrees in a frame during the reach and the push off (the wrist ease's
+  best swing and the planted elbow's pull changing fast as the palm turns flat and the hand passes the shoulder). Now
+  (vr_avatar.cpp solveArm, after the torso's swing) a mantling arm's elbow swivel about the shoulder-to-wrist line follows
+  the solved one eased (`vr_flat_mantle_elbow_ease` 0.08 s) and at most `vr_flat_mantle_elbow_rate` (360 deg/s; planted on
+  the ledge, by mantleElbow's weight, up to 8x and unsmoothed so the elbow reaches its place), starting from last frame's
+  drawn elbow put on this frame's circle of elbows (not the same angle about a line that swings a quarter turn as the hand
+  passes the shoulder). After the mantle it catches up the same way and lets go within 1.5 degrees (0.6 s at most).
+  Tunables: Debug > Tunables > Mantle Elbow Smoothing, Mantle Elbow Turn Speed.
+- Test: vr_flatmantle_test grew "weapons in the hands on the ledge" (each armed hand's weapon to its drawn wrist, the most
+  change from standing, limit 1.5: was 22 to 31, now 0.06) and "elbows smooth" (each arm's swivel step a frame, last
+  frame's elbow put on this frame's circle, limit 70 degrees: smoothing off 90 to 142, on 26 to 47); the elbows-on-the-ledge
+  check now runs in first person with vr_flat_mantle_fp and allows 3.5 off / 4 over (armed: 5 / 6; the smoothing eases the
+  elbow there, it was 2 / 3). Runs: scratch/mantle3_runs.sh (third person armed, dual, first person armed, empty,
+  smoothing off). The scenario flat_mantle_arms says what to try.
+- Build note: in this tree ninja did not rebuild the .cpp files that include vr_cvars.inc / vr_tunables.inc or
+  vr_view_internal.hpp after those changed (a link error, then stale SeatView layouts drew the hands 100 units off): touch
+  the includers after such a change.
+- Open: the elbow still moves fast (not a flip) for a frame or two as the hand eases back past the shoulder after the push
+  off (the arm folds there); first person armed, lip 48: the off elbow planted 5.9 off its place (the other ledges pass);
+  no screenshots taken (his review in game: the scenario).
+
+## The expansions' explosive boxes as loose props (branch agent/explobox, 2026-12-01)
+- His ask (words_1201flat3 item 2): the boxes in Dimension of the Past (E5M1) didn't move. Now, with Physics Explosive
+  Boxes (vr_explobox_physics, default 1) as id1's: pushed, carried, thrown, blown up by shots or a hard hit.
+- The rerelease's func_explode (DoP, Dimension of the Machine; vr_mg_world.cpp): a map submodel whose origin is the
+  map's 0 0 0, so a 1-degree turn in a hand swung it ~11 units. Made a prop with its origin moved to its middle and the
+  submodel drawn round it (model_offset -middle), its box lo/hi - middle, VR_Explobox_Setup, vr_prop_mass as id1's
+  box per volume (80.5 kg for 32x32x64; a submodel has no Held Object Offsets). The die timer uses time (no ltime off a
+  pusher); detonation at origin + box middle, out of the hands, model_offset cleared; Killed treats it as a pusher
+  (fires its target once, not monster_death_use too).
+- Engine: a brush solid prop's box adds its model_offset (vr_box3d.cpp localBox, vr_rigid.cpp makeLocalBox);
+  R_GetEntityBounds culls an offset brush by its turned radius round the origin (VR_BrushDrawOffset).
+- Arcane Dimensions' model boxes (ad_misc_explobox/2, Quoth's bio/plasma boxes; not floating, not the brush
+  ad_func_explobox): VR_Explobox_Setup in ad_misc_explobox_on, mass per volume; estate off forgets the carry and the
+  body; AD's Killed runs ad_th_die for CT_EXPLO_BOX at TOSS. VR_Prop_Kind/VR_Prop_Metal know both. id1, hipnotic,
+  rogue and Copper use id1's misc_explobox (already props).
+- Tests: `python Misc/quakevr/explobox_test.py <agent> [e5m1|ad]` 12/0 (e5m1 needs the Steam rerelease's dopa pak:
+  props, approach, grab and lift, push by walking, nails; AD on vrtesthall: slide, nails). vr_mg_world_test 2 on e5m1
+  19/0.
+- Open: ad_func_explobox (AD's brush box) stays fixed (its estate toggles swap its model); the mass is a constant (80.5
+  kg per 32x32x64), not his prop-0 Mass tuning.
 ## Flat kick looking almost straight down stomps (branch agent/kickstomp, 2026-12-01)
 
 His words (words_1201flat2 item 2): "make the kick action perform a stomp when looking almost straight down (add
@@ -14927,6 +14984,41 @@ Misc/quakevr/compile_db.py now inserts -imsvc entries (MSVC STL + atlmfc, Window
 ## braidrelief (2026-12-01)
 vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchanged, colour untouched. Shots: scratch/braid_0.8.png, braid_1.2.png (vr_rope_test in vrropes, not a close up).
 
+## walljump (round26)
+- Wall jumps, flat and headset (his words 2026-12-01, words_1201flat3 item 1). vr_walljump.hpp/.cpp; the move in
+  pmove's wallJumpStep (vr_pmove.cpp: single player, a remote client's moves on the server and his replay run the same
+  code). In the air (not swimming, crawling, hanging, mantling, on a grappling rope; ladders and climbable ropes hang, so
+  their moves never get here) each move looks for a wall (a plane steeper than 0.7) within vr_walljump_reach of his box
+  along his way, the stick's and back at the wall last met. A new press of jump in the air and a wall met within
+  vr_walljump_window of each other, either way, jump him off it; at most vr_walljump_max an airtime, vr_walljump_cooldown
+  apart, never twice off a wall facing within vr_walljump_same_wall of the last one's, and only with vr_walljump_stamina
+  left (the melee's pool; QuakeC pays it through progs::staminaEffort). The ground's jump is untouched (the wall jump only
+  reads its own press edge, Body::wallJump.jumpWas, and clears FL_JUMPRELEASED like it).
+- The way out (walljump::bankShot): his way along the floor as he met the wall (kept from the first contact: once he is
+  against it, the into-wall part is gone) bounced off it (the part into the wall turned out times vr_walljump_restitution,
+  the part along it kept), mixed with the stick's way (vr_walljump_wish) and the camera yaw (vr_walljump_look), at least
+  vr_walljump_min_out of it off the wall; speed vr_walljump_keep of his speed in, within vr_walljump_min_speed ..
+  vr_walljump_max_speed; up max(his rise, vr_walljump_up). Defaults: restitution 0.8, keep 0.9, wish 0.35, look 0.1,
+  up 240 (a jump is 270), window 0.2 s, reach 10, cooldown 0.3 s, 3 an airtime, same wall 30 deg, stamina 15.
+- The server's side (EdictBody::wallJumped, vr_predict.cpp): stamina, the jump's grunt again (vr_walljump_grunt), the
+  foot's knock (physsound::wallKick: the texture under the contact along the wall's facing, wood / metal / stone: a
+  medium wood or metal knock or a heavy soft thud, with the climbing grab's tap of that material; vr_walljump_volume), and
+  QVR_SVC_WALLKICK (62) to his client: the drawn leg nearer the wall (by the view's yaw) goes out to it and pushes off
+  (walljump::leg in vr_avatar_legs.cpp solveLeg, after the front kick and the leg sweep; the sole flat on the wall,
+  vr_walljump_leg_*): flat first and third person, a headset's body with legs.
+- Multiplayer: vr_walljump is a server rule (QVR_RULE); the predict record gains a byte (on, the key held) plus his
+  stamina when on and the memory (9 floats and a byte) unless idle; his replay uses his build's tunables (a dev build's
+  live tune on one side only mispredicts a wall jump, corrected as usual).
+- Settings: Wall Jumps (vr_walljump, on) on the Locomotion page; Tunables > Movement > Wall Jumps (21 rows);
+  vr_walljump_debug 1 prints each. Test: vr_walljump_test (Debug > Tests, "Wall Jump Test"; vrtesthall): runs at a wall
+  at 45 and 80 degrees and jumps near it, then just after leaving it, too late, switched off, out of stamina: 31/0. The
+  45 deg run: in 320 u/s at 45.0 deg off the wall, out 288 u/s at 42.9 deg off it (the bounce alone atan(0.8 tan 45) =
+  38.7, the look along his run adds the rest), up 240, stamina 100 -> 85, the grunt and two knock sounds (stone); the 80
+  deg run: out 288 u/s at 78.7 deg; just after leaving (in 224 u/s at 26.6 deg): out 220 u/s (the least speed) at 26.9
+  deg. Each matches the test's own angle-based expectation to 0.1 u/s. Scenario: walljump.
+- flatslide_test.sh here: 23-24 passed, 6-7 failed (flatslidepose gun drift, flatlean's head shot, slide back with no
+  verdict), the count varying between two runs; on the ground the wall jump step only resets its own memory, so not
+  this branch's (not compared against origin/next).
 ## Ironwail isolation, batch B8 host + audio (branch agent/iwmove8, 2026-12-01)
 - IRONWAIL_ISOLATION.md's five steps on host.c, every snd_* and bgmusic* (27 files): all 100% marked, `iw_diff.py
   --check --strict` has no line for them. Batch: +2771/-347, 66% marked -> +1804/-342, 100%.

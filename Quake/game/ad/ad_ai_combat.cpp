@@ -154,6 +154,8 @@ void ad_Killed (Ent ad_targ, Ent ad_attacker)
 	{
 		// self.ad_classtype == ad_CT_FUNCPUSHABLE) {
 		t1 = E(G->self)->ad_classtype == G->ad_CT_FUNCPUSHABLE;
+		// VR: or an explosive box, a loose prop (MOVETYPE_TOSS: ad_misc_explobox_on, vr_explobox_physics)
+		t1 = t1 || E(G->self)->ad_classtype == G->ad_CT_EXPLO_BOX;
 	}
 	if (QF(t0) || t1)
 	{

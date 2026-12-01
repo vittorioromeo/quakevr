@@ -1796,6 +1796,12 @@ void setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool flo
     twohand::HeldAs held{s.pos[hand], s.visualRot[hand], hand == HAND_OFF};
     const bool carried = !floating && own && twohand::carriedWeapon(s, hand, held);
     weaponCarried()[hand] = carried;
+    // (mantle3, his flat note 2026-12-01: the weapons "float while the mantling animation is playing") In a hand drawn on
+    // a flat mantle's ledge: placed in it there, turned with it (its muzzle, grips and parts with it).
+    if(!floating && own && !carried && slot >= 0 && slot != weapons::fistSlot() && !isHandModel(model))
+    {
+        (void)mantleHeld(s, hand, held.pos, held.rot);
+    }
     const bool mirrored = held.mirrored;
     drawnAs()[hand] = held; // what the weapon's attachments (its button) follow
 

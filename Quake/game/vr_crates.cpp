@@ -283,6 +283,12 @@ float VR_Prop_Metal (Ent e)
 	const FnFrame frame (fnum::VR_Prop_Metal);
 	int t1 = I(80421); // (read before written on a path: the VM's slot)
 	int t0;
+	// The expansions' explosive boxes: the rerelease's brush box (func_explode: Dimensions of the Past, Dimension of the
+	// Machine) and Arcane Dimensions' (ad_misc_explobox*: its explobox class).
+	if (E(e)->th_die == G->MG_func_explode_die || (G->ad_CT_EXPLO_BOX != 0.0f && E(e)->ad_classtype == G->ad_CT_EXPLO_BOX))
+	{
+		return 1.0f;
+	}
 	// return e.th_die == barrel_explode || e.classname == "explo_box" || e.classname == "misc_explobox" ||
 	t0 = QI(E(e)->th_die == G->barrel_explode);
 	if (!t0)
