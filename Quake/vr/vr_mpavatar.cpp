@@ -2837,6 +2837,11 @@ bool drawnSkeleton(int ent, avatar::Skeleton& out)
     return true;
 }
 
+bodyaction::State heardActionOf(int ent)
+{
+    return ent >= 1 && ent <= MAX_SCOREBOARD ? heardAction[ent] : bodyaction::State{};
+}
+
 bool drawnBodyAnySeat(int ent, avatar::Skeleton& out, glm::vec3& placedAt)
 {
     if (ent <= 0 || ent > MAX_SCOREBOARD)

@@ -134,6 +134,9 @@ void addEntities();
 [[nodiscard]] bool drawnNow(int ent);
 // (hitzones) His body as drawn now (its size: m2w; its joints). False: his body not posed (none drawn, or id's ranger).
 [[nodiscard]] bool drawnSkeleton(int ent, avatar::Skeleton& out);
+// (mpbodysync) Player `ent`'s body action (his kick, stomp, sweep, wall kick) as this client last heard it (seat 0's: a
+// remote player's; none for this client's own seats' players). vr_mp_legtrace.
+[[nodiscard]] bodyaction::State heardActionOf(int ent);
 // (playerhitpose) The same from any seat's view (this seat's first; a splitscreen seat's player is drawn by the
 // others), with where his entity was placed when it was posed (the skeleton's joints are world points from there). The
 // server's hit shape (vr_playerhit.cpp) reads it: what is drawn of him is what shots meet.
