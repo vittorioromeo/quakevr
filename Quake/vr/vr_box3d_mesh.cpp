@@ -435,7 +435,7 @@ namespace
 {
 [[nodiscard]] bool sameMap(const MeshCache& c, const qmodel_t* map)
 {
-    if (ZA_STRCMP(c.name, map->name) || c.vertexes != map->numvertexes || c.surfaces != map->numsurfaces)
+    if (ZA_STRCMP(c.name, map->name) != 0 || c.vertexes != map->numvertexes || c.surfaces != map->numsurfaces)
     {
         return false;
     }
@@ -710,7 +710,7 @@ void solidLeaves(const hull_t& hull, int num, za::Vector<HalfSpace>& path, float
     if (hulls.empty()) // nothing solid found: its bounds
     {
         const glm::vec3      lo = vec(model->mins), hi = vec(model->maxs);
-        za::Array<b3Vec3, 8> points;
+        za::Array<b3Vec3, 8> points{};
         for (int i = 0; i < 8; i++)
         {
             points[i] = world->toM(glm::vec3{(i & 1) ? hi.x : lo.x, (i & 2) ? hi.y : lo.y, (i & 4) ? hi.z : lo.z});

@@ -878,7 +878,7 @@ void bindCheckStage()
             int n       = 0;
             for (int k = 0; k < MAX_KEYS; k++)
             {
-                if (isPadKey(k) && ZA_STRCMP(bindOf(1, k), bindOf(2, k)))
+                if (isPadKey(k) && ZA_STRCMP(bindOf(1, k), bindOf(2, k)) != 0)
                 {
                     diff[za::min(n, 2)] = k;
                     n++;

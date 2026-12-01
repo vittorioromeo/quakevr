@@ -2684,7 +2684,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             k.steps[side]    = footSteps[side];
         }
         // Body tracking's debug skeleton and error log (vr_bodytrack.cpp).
-        bodytrack::Posed bt;
+        bodytrack::Posed bt{};
         bt.pelvis  = b.bones[Pelvis].pos;
         bt.top     = b.bones[Head].pos;
         bt.neutral = safeNormalize(UP * (glm::distance(bind().pos[Pelvis], bind().pos[Head]) * b.m2w) +

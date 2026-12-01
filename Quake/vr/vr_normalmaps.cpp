@@ -1311,7 +1311,7 @@ extern "C" int VR_MakeNormalMap(gltexture_t* glt, byte* data, int kind, int worl
                 ZA_MEMCPY(data, cached, n);
             else
             {
-                SkinNormalStats st;
+                SkinNormalStats st{};
                 TexMgr_EnsureHeightMask();
                 TexMgr_SkinToNormals(TexMgr_CurrentMask(),
                                      data,

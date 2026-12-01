@@ -180,6 +180,7 @@ void hash_f()
         }
         const glm::vec3 v[4]  = {vec(e->v.origin), vec(e->v.angles), vec(e->v.velocity), fieldVec(e, fields().vr_spin)};
         const auto*     bytes = reinterpret_cast<const unsigned char*>(v);
+        // NOLINTNEXTLINE(bugprone-sizeof-expression): hashes the array's bytes
         for (za::SizeT i = 0; i < sizeof(v); i++)
         {
             h = (h ^ bytes[i]) * 1099511628211ull;
@@ -285,7 +286,7 @@ void list_f()
 // inside them (the most negative plane distance: > 0 inside; < 0 outside, roughly how far).
 bool hullExtents(b3BodyId body, glm::vec3& lo, glm::vec3& hi, const glm::vec3* point, float* depth)
 {
-    za::Array<b3ShapeId, maxBodyShapes> shapes;
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
     const int                           count = b3Body_GetShapes(body, shapes.data(), static_cast<int>(shapes.size()));
     const b3WorldTransform              xf    = b3Body_GetTransform(body);
     const glm::vec3                     at    = world->toU(xf.p);
@@ -539,6 +540,7 @@ void spawn_f()
         const glm::vec3 from = hs.head;
         const glm::vec3 lo = vec(player->v.absmin) - glm::vec3{8.f}, hi = vec(player->v.absmax) + glm::vec3{8.f};
         float           ahead = 0.45f * m2u;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
         for (; ahead < 1.f * m2u; ahead += 1.f)
         {
             const glm::vec3 p = from + f * ahead - r * left;

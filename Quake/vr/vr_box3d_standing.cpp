@@ -385,7 +385,7 @@ void unstickProps()
         }
         const glm::vec3      lo = geom::vec(mins) + glm::vec3{1.f}, hi = geom::vec(maxs) - glm::vec3{1.f};
         const glm::vec3      origin = vec(player->v.origin);
-        za::Array<b3Vec3, 8> corners;
+        za::Array<b3Vec3, 8> corners{};
         for (int k = 0; k < 8; k++)
         {
             corners[static_cast<za::SizeT>(k)] = world->toM(

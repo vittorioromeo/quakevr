@@ -84,7 +84,7 @@ struct Pose
     const float     a = glm::radians(roll), t = glm::radians(bend);
     const glm::vec3 belly = -up * za::cos(a) - r0 * za::sin(a);
     const glm::vec3 right = r0 * za::cos(a) - up * za::sin(a);
-    Pose            p;
+    Pose            p{};
     p.right = right;
     p.fwd   = belly * za::cos(t) + len * za::sin(t);
     p.up    = len * za::cos(t) - belly * za::sin(t);

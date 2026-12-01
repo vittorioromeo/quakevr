@@ -1463,7 +1463,7 @@ constexpr float physgunHertzMost = 30.f; // (Box3D's substeps at 288 Hz: well un
         {
             continue;
         }
-        za::Array<b3ShapeId, maxBodyShapes> shapes;
+        za::Array<b3ShapeId, maxBodyShapes> shapes{};
         const int n = b3Body_GetShapes(r.body[static_cast<za::SizeT>(b)], shapes.data(), static_cast<int>(shapes.size()));
         for (int i = 0; i < n; i++)
         {

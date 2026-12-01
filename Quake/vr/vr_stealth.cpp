@@ -166,6 +166,7 @@ ProfileScope profileScope;
     if (brush)
     {
         hull_t* hull = const_cast<hull_t*>(&m->hulls[0]);
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
         for (float step = 1.f; step <= 64.f; step += 1.f)
         {
             const glm::vec3 p = local + dir * step;

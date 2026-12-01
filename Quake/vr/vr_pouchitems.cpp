@@ -205,10 +205,10 @@ void addScaled(Ctl& a, const Ctl& b, float f)
 constexpr float rimZ = 1.6f; // (make_ammo_pouch.py Z_TOP 1.5 and its roll)
 struct Pair
 {
-    int   i, j;
-    float g, inv;
+    int   i{}, j{};
+    float g{}, inv{};
     Ctl   gi, gj; // (magazines; two lying ones or two standing capsules are kept apart where they are: no slopes)
-    bool  lying, standing;
+    bool  lying{}, standing{};
 };
 struct WallPoint
 {
@@ -226,12 +226,12 @@ struct Rest
     Item      items[most];
     Pair      pairs[pairsMost];
     int       pairCount{0};
-    WallPoint walls[most][4];
-    int       wallCount[most];
-    glm::vec3 ends[most][2]; // a capsule's p0, p1 at rest
-    float     lean[most][2]; // and a standing one's: their heights' shares of its top's
-    glm::vec3 lines[ring];   // (inward x, y; offset: inside by x * px + y * py - z)
-    float     margin{0.f};   // kept this clear (wobbleGap, more as they sway further: the guesses err more)
+    WallPoint walls[most][4]{};
+    int       wallCount[most]{};
+    glm::vec3 ends[most][2]{}; // a capsule's p0, p1 at rest
+    float     lean[most][2]{}; // and a standing one's: their heights' shares of its top's
+    glm::vec3 lines[ring]{};   // (inward x, y; offset: inside by x * px + y * py - z)
+    float     margin{0.f};     // kept this clear (wobbleGap, more as they sway further: the guesses err more)
 };
 Rest restCache;
 

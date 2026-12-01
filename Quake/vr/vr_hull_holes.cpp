@@ -307,7 +307,7 @@ void cells(PairWork& w, double u0, double u1, double v0, double v1)
     {
         if (farStart - nearEnd > minThick && widest >= w.low)
         {
-            HoleBox   box;
+            HoleBox   box{};
             const int a = w.mode == Mode::Tilt ? 0 : w.a, u = w.mode == Mode::Tilt ? 1 : w.u;
             const int v = w.mode == Mode::Tilt ? 2 : w.v;
             box.lo[a]   = nearEnd;
@@ -931,6 +931,7 @@ bool overFall(const hull_t& h0, int head, const HoleBox& box)
     const double ys[5] = {(box.lo.y + box.hi.y) * 0.5, y0, y0, y1, y1};
     for (int k = 0; k < 5; ++k)
     {
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
         for (double d = 4.0; d <= fallDepth; d += 20.0)
         {
             if (pointContents(h0, head, glm::dvec3{xs[k], ys[k], box.lo.z - d}) != CONTENTS_EMPTY)
@@ -947,6 +948,7 @@ bool overFall(const hull_t& h0, int head, const HoleBox& box)
 bool openAbove(const hull_t& h0, int head, const HoleBox& box)
 {
     const glm::dvec3 c{(box.lo.x + box.hi.x) * 0.5, (box.lo.y + box.hi.y) * 0.5, box.hi.z};
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
     for (double d = 2.0; d <= quakeHeight + 10.0; d += 8.0)
     {
         const int contents = pointContents(h0, head, c + glm::dvec3{0.0, 0.0, d});
@@ -2043,7 +2045,7 @@ void holeTest_f()
         holeTestDwellStart(player);
         return;
     }
-    if (!player || !sv.worldmodel || ZA_STRCMP(sv.worldmodel->name, "maps/vrbrushholes.bsp"))
+    if (!player || !sv.worldmodel || ZA_STRCMP(sv.worldmodel->name, "maps/vrbrushholes.bsp") != 0)
     {
         t.check(false, name, "needs maps/vrbrushholes.bsp");
         t.verdict(name);

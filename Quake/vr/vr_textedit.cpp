@@ -50,9 +50,9 @@ struct Snapshot
 struct History
 {
     const void* owner{nullptr};
-    Snapshot    undo[undoDepth];
+    Snapshot    undo[undoDepth]{};
     int         undoCount{0};
-    Snapshot    redo[undoDepth];
+    Snapshot    redo[undoDepth]{};
     int         redoCount{0};
     EditKind    lastKind{EditKind::Other};
     int         lastCaret{-1};

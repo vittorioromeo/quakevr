@@ -314,6 +314,7 @@ namespace
 // Weapons (thrown, dropped, or a map's weapon pickup) and keys: hard, detailed shapes.
 [[nodiscard]] bool isWeaponLike(edict_t* ent)
 {
+    // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): callers pass a live edict
     const char* name = PR_GetString(ent->v.classname);
     return !ZA_STRCMP(name, "thrown_weapon") || !ZA_STRNCMP(name, "weapon_", 7) || !ZA_STRNCMP(name, "item_key", 8);
 }
@@ -591,7 +592,7 @@ void updateSettings()
     {
         b3Shape_SetFriction(world->worldShape, friction);
     }
-    za::Array<b3ShapeId, 64> shapes;
+    za::Array<b3ShapeId, 64> shapes{};
     for (Slot& s : world->slots)
     {
         if (s.kind == Kind::None || s.kind == Kind::Corpse) // (a corpse's friction is its own: vr_corpse_collide_friction)
@@ -873,7 +874,7 @@ void syncPropRopes()
         }
         const char* klass = PR_GetString(t->v.classname);
         const bool  tank  = !ZA_STRCMP(klass, "vr_fueltank");
-        if (!tank && ZA_STRCMP(klass, "vr_flailhead"))
+        if (!tank && ZA_STRCMP(klass, "vr_flailhead") != 0)
         {
             continue;
         }
@@ -881,8 +882,8 @@ void syncPropRopes()
         edict_t*              g    = PROG_TO_EDICT(fieldInt(t, link));
         const int             gn   = NUM_FOR_EDICT(g);
         if (gn <= svs.maxclients || g->free || fieldInt(g, link) != EDICT_TO_PROG(t) ||
-            ZA_STRCMP(PR_GetString(g->v.classname), "thrown_weapon") ||
-            (!tank && ZA_STRCMP(PR_GetString(g->v.model), qvr::admelee::flailModel)))
+            ZA_STRCMP(PR_GetString(g->v.classname), "thrown_weapon") != 0 ||
+            (!tank && ZA_STRCMP(PR_GetString(g->v.model), qvr::admelee::flailModel) != 0))
         {
             continue;
         }

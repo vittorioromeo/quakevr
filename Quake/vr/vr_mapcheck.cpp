@@ -170,7 +170,7 @@ struct Hashes
 // 16 hex digits, or "none".
 struct Hex
 {
-    char text[20];
+    char text[20]{};
     explicit Hex(za::U64 h)
     {
         if (h == none)

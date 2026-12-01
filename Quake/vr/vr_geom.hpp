@@ -25,6 +25,7 @@ inline constexpr glm::vec3 up{0.f, 0.f, 1.f};
 // A Quake vec3_t / float[3] as a glm::vec3, and back.
 [[nodiscard]] inline glm::vec3 vec(const float* v)
 {
+    // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): callers pass a vec3_t
     return {v[0], v[1], v[2]};
 }
 

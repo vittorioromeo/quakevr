@@ -362,12 +362,12 @@ namespace
 
 struct MapFace
 {
-    glm::vec3 normal;
-    float     dist;
+    glm::vec3 normal{};
+    float     dist{};
     za::SmallVector<glm::vec3, 8> pts; // (a face's edges: 4-8 typical, kept inline: 65 K allocations a big map's load otherwise)
-    Material         material;
-    const texture_t* texture;
-    int              surf; // its msurface_t in the world model
+    Material         material{};
+    const texture_t* texture{};
+    int              surf{}; // its msurface_t in the world model
 };
 
 // The map's static entities (makestatic: wall torches, flames), which leave no entity to keep clear of (VR_OnMakeStatic).
@@ -734,7 +734,7 @@ constexpr const char* reasonNames[RCount] =
 
 struct Planner
 {
-    Rng                  rng;
+    Rng                  rng{};
     za::Vector<MapFace>  faces;
     FloorGrid            floors;
     za::Vector<Obstacle> obstacles;
@@ -1313,6 +1313,7 @@ int plan()
             const glm::vec3 edge  = b - a;
             const float     len   = glm::length(edge);
             const glm::vec2 along = glm::normalize(glm::vec2{edge});
+            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
             for (float t = 6.f; t < len - 2.f; t += 16.f)
             {
                 const glm::vec3 at = a + edge * (t / len);
@@ -1330,7 +1331,7 @@ int plan()
                                                            : Material::Other;
                 const float    floorRock  = floorMat == Material::Natural ? 1.f : 0.f;
                 const float    floorBrick = floorMat == Material::Brick ? 0.25f : 0.f;
-                Spot           s;
+                Spot           s{};
                 s.at          = vec(down.endpos);
                 s.out         = out;
                 s.along       = along;
@@ -1404,7 +1405,7 @@ int plan()
         za::Vector<za::Pair<glm::vec3, float>> cluster;
         for (int piece = 0; piece < n && static_cast<int>(placements.size()) < most; piece++)
         {
-            Placement p;
+            Placement p{};
             p.model = pl.pickModel(kind);
             if (p.model < 0)
             {

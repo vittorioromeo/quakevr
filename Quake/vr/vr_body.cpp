@@ -246,9 +246,9 @@ namespace
 // (still 3.7 cm clear of them), so his hip zones fit every build.
 struct TorsoShape
 {
-    float m2w;
-    float torsoScale;
-    float axis; // the rings' centre, forward from the eyes
+    float m2w{};
+    float torsoScale{};
+    float axis{}; // the rings' centre, forward from the eyes
     float chestWide{1.f};
 };
 

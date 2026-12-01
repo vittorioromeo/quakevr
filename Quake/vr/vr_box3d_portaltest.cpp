@@ -91,7 +91,7 @@ void portalFinish()
 {
     struct Query
     {
-        b3BodyId copy;
+        b3BodyId copy{};
         bool     found{false};
     } q{copy};
     b3AABB box;

@@ -1036,6 +1036,7 @@ void placePlayer(edict_t* player)
         vec3_t o{p.x, p.y, p.z};
         return !SV_Move(o, player->v.mins, player->v.maxs, o, MOVE_NORMAL, player).startsolid;
     };
+    // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
     for (float up = 0.f; up <= 18.f && !free; up += 0.25f)
     {
         if (fits(placeOrigin + glm::vec3{0.f, 0.f, up}))
@@ -1057,8 +1058,10 @@ void placePlayer(edict_t* player)
                                 : glm::vec3{EDICT_NUM(targetEnt)->v.origin[0], EDICT_NUM(targetEnt)->v.origin[1], 0.f};
         glm::vec3       away{placeOrigin.x - t.x, placeOrigin.y - t.y, 0.f};
         away = glm::length(away) > 0.01f ? glm::normalize(away) : glm::vec3{1.f, 0.f, 0.f};
+        // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
         for (float back = 0.5f; back <= 32.f && !free; back += 0.5f)
         {
+            // NOLINTNEXTLINE(bugprone-float-loop-counter): exact: k/16 start and step, no drift
             for (float up = 0.f; up <= 2.f && !free; up += 0.25f)
             {
                 const glm::vec3 p = placeOrigin + away * back + glm::vec3{0.f, 0.f, up};

@@ -112,7 +112,7 @@ int append(za::Vector<gfx::Vertex>& out, const View& view, za::Span<const Point>
         for (int j = (i == 0 ? 0 : 1); j <= k; j++)
         {
             const float t = static_cast<float>(j) / static_cast<float>(k);
-            Sample      s;
+            Sample      s{};
             s.pos       = k > 1 ? catmullRom(a, p.pos, q.pos, d, t) : glm::mix(p.pos, q.pos, t);
             s.halfWidth = p.halfWidth + (q.halfWidth - p.halfWidth) * t;
             s.color     = glm::mix(p.color, q.color, t);

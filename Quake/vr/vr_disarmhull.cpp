@@ -713,7 +713,7 @@ float boxGap(const Placed& p, const glm::vec3& lo, const glm::vec3& hi, float gr
         return ZA_FLOAT_MAX;
     }
     const Hull&          h = *p.hull;
-    za::Array<b3Vec3, 8> corners;
+    za::Array<b3Vec3, 8> corners{};
     for (int k = 0; k < 8; k++)
     {
         const glm::vec3 c{(k & 1) ? hi.x : lo.x, (k & 2) ? hi.y : lo.y, (k & 4) ? hi.z : lo.z};
@@ -761,7 +761,7 @@ void draw(const Placed& p, float grow, const glm::vec4& colour, float width)
         return;
     }
     const Hull&               h = *p.hull;
-    za::Array<glm::vec3, 160> at;
+    za::Array<glm::vec3, 160> at{};
     const za::SizeT           n = za::min<za::SizeT>(h.corners.size(), at.size());
     for (za::SizeT i = 0; i < n; i++)
     {

@@ -682,6 +682,7 @@ void paintModel(entity_t* e, int n, const float* splats, int side)
 [[nodiscard]] bool readsAsGun(const entity_t* part, const entity_t* gun)
 {
     const int w = skinCols(gun->model);
+    // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): callers pass live entities
     return w > 0 && skinCols(part->model) == w && skinRows(part->model) >= skinRows(gun->model);
 }
 
@@ -1270,6 +1271,7 @@ bool strikeCapsules(za::Span<const Capsule> caps,
                     float                   step = 0.4f,
                     int*                    part = nullptr)
 {
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float s = from; s <= to; s += step)
     {
         const glm::vec3 p = org + dir * s;
@@ -1511,6 +1513,7 @@ void wound(const Target& t, const Event& ev)
         }
         if (vr_wounds_debug.value)
         {
+            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: an out-parameter the code fills (it does not follow it)
             Con_Printf("wounds: kind %d on %s (layer %d): %s at %.1f %.1f %.1f r %.1f\n",
                        kind,
                        t.ent->model->name,
@@ -2117,6 +2120,7 @@ bool waterSurface(const glm::vec3& p, float reach, float& surface)
     constexpr float step = 3.f;
     float           top  = 0.f;
     bool            any  = false;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float z = -reach; z <= reach; z += step)
     {
         if (inWater(p + glm::vec3{0.f, 0.f, z}))
@@ -4150,6 +4154,7 @@ void payOwedBlood()
             }
             const float strength = za::clamp(0.3f + 0.25f * o.k, 0.3f, 1.f);
             int         painted  = 0;
+            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
             for (float s = 0.f; s <= owedDepth; s += owedStep)
             {
                 painted += paintPalm(&e, o.weapon, o.at + o.dir * s, owedRadius, strength) ? 1 : 0;

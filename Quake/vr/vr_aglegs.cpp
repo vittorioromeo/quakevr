@@ -579,6 +579,7 @@ void pose(const Model& m, Ent& st, const aglegs::Take& take, float dt, const glm
         float best         = 1e9f;
         want               = 0.f;
         const glm::quat tq = turnQuat(take.torso);
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
         for (float e = 0.f; e <= reachMost + 0.01f; e += 2.f)
         {
             const rigpose::Rigid p  = bent(st.pelvis, e);

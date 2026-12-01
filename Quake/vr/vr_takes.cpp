@@ -193,7 +193,7 @@ za::Vector<gfx::Vertex> discVerts;         // the light
 // A take number in a file's name: <prefix><NN>_..., else 0.
 [[nodiscard]] int numberIn(const char* name, const za::String& prefix)
 {
-    if (ZA_STRNCMP(name, prefix.cStr(), prefix.size()))
+    if (ZA_STRNCMP(name, prefix.cStr(), prefix.size()) != 0)
     {
         return 0;
     }
@@ -515,7 +515,7 @@ void message(const za::String& text)
                 session.replaySince = realtime;
             }
             session.replayActive = !ZA_STRCMP(state, "OBS_WEBSOCKET_OUTPUT_STARTED") ||
-                                   (session.replayActive && ZA_STRCMP(state, "OBS_WEBSOCKET_OUTPUT_STOPPED"));
+                                   (session.replayActive && ZA_STRCMP(state, "OBS_WEBSOCKET_OUTPUT_STOPPED") != 0);
         }
         else if (type && data && !ZA_STRCMP(type, "ReplayBufferSaved"))
         {

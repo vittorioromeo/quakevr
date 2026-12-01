@@ -890,6 +890,10 @@ void missStep(SweepTest& t, const edict_t* p)
 // stands ("swept", the game's 2), hurt all the same (its flinch, its hit sound). vr_dummy_anchored is put back after.
 void dummyStep(SweepTest& t, const edict_t* p)
 {
+    if (!p) // (no local player: the map changed under the test)
+    {
+        return;
+    }
     const edict_t* m    = t.dummy > 0 && t.dummy < qcvm->num_edicts ? EDICT_NUM(t.dummy) : nullptr;
     const int      pass = t.dummyStep >= 5 ? 1 : 0;
     const auto     next = [&t](int step)

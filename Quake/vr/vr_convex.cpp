@@ -69,7 +69,7 @@ void voxelise(const za::Vector<glm::vec3>& corners, Grid& g)
         // Half a cell apart: the cells marked are 26-connected, which no 6-connected flood passes.
         const int              steps = CLAMP(1, static_cast<int>(ZA_MATH_CEILF(longest / (g.cell * 0.5f))), 1024);
         const glm::vec3        ba = b - a, ca = c - a;
-        za::Array<float, 1025> fractions;
+        za::Array<float, 1025> fractions{};
         for (int i = 0; i <= steps; i++)
         {
             fractions[static_cast<za::SizeT>(i)] = static_cast<float>(i) / steps;
@@ -152,7 +152,7 @@ void voxelise(const za::Vector<glm::vec3>& corners, Grid& g)
     // clang-format on
     const auto pass = [&](int dir)
     {
-        za::Array<int, 13> offsets;
+        za::Array<int, 13> offsets{};
         for (za::SizeT i = 0; i < offsets.size(); i++)
         {
             const Neighbour& n = neighbours[i];
@@ -209,7 +209,7 @@ struct Region
 // The triangle a, b, c clipped to the region's box: its corners added to `out`.
 void clipTriangle(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const Region& r, za::Vector<b3Vec3>& out)
 {
-    za::Array<glm::vec3, 16> poly, next;
+    za::Array<glm::vec3, 16> poly{}, next{};
     int                      count = 3;
     poly[0]                        = a;
     poly[1]                        = b;
@@ -401,7 +401,7 @@ constexpr int maxBudget = 44; // (a hull of triangles of more has more than Box3
     const b3HullHalfEdge*    edges  = b3GetHullEdges(hull);
     const b3HullFace*        faces  = b3GetHullFaces(hull);
     float                    most   = 0.f;
-    za::Array<glm::vec3, 64> poly;
+    za::Array<glm::vec3, 64> poly{};
     for (int f = 0; f < hull->faceCount; f++)
     {
         int       count = 0;

@@ -557,7 +557,7 @@ void exhaustOf(const Muzzle& m, glm::vec3& where, glm::vec3& dir, bool& onGun)
     dir                   = -m.fwd;
     onGun                 = false;
     const qmodel_t* model = gunModel(m);
-    GunFrame        f;
+    GunFrame        f{};
     if (!model || !gunFrame(m, f))
     {
         return;
@@ -729,7 +729,7 @@ void backblast(const Muzzle& m, const glm::vec3& right, const glm::vec3& up, flo
                    m.at.z);
     }
     smokeCone(rear, out, right, up, m.drift, scaled(16, budget), 1.5f, 240.f, 0.85f, 0.6f, 0.3f, blast, c.back);
-    GunFrame gf;
+    GunFrame gf{};
     if (const ModelVents* v = ventsOf(m, gf))
     {
         c.vent += rocketVentSmoke(gf, *v, m.drift, scaled(7, budget), 1.f); // (the vents facing you; your hand's go on: afterSmoke)
@@ -922,7 +922,7 @@ Counts emit(int wid, const Muzzle& gunMuzzle, int shooter, bool adBurst, bool po
                   tune.smokeDirection);
         flashGlow(m, look, c);
         // The nail pistol's side vents: its heat out of them (your hand's go on a moment: handFrame).
-        GunFrame f;
+        GunFrame f{};
         if (wid == WID_NAILPISTOL && vr_nailpistol_smoke.value > 0.f && gunFrame(m, f))
         {
             c.vent = ventSmoke(f, m.drift, scaled(6, budget * za::min(vr_nailpistol_smoke.value, 3.f)), 1.f);
@@ -1059,7 +1059,7 @@ void afterSmoke(HandState& h, const Muzzle& m, int wid, float dt)
     if (h.vent > 0.f && wid == WID_NAILPISTOL)
     {
         h.ventOwed += 22.f * dt * za::min(h.vent * 2.f, 1.f) * intensity * za::clamp(vr_nailpistol_smoke.value, 0.f, 3.f);
-        GunFrame f;
+        GunFrame f{};
         if (h.ventOwed >= 1.f && gunFrame(m, f))
         {
             const int n = static_cast<int>(h.ventOwed);
@@ -1083,7 +1083,7 @@ void afterSmoke(HandState& h, const Muzzle& m, int wid, float dt)
             exhaustOf(m, where, dir, onGun);
             const int made = exhaustSmoke(where, dir, m.drift, n, za::min(h.exhaust * 1.5f, 1.f), false);
             // The vents facing you smoke on too (one puff in two, lighter).
-            GunFrame          f;
+            GunFrame          f{};
             const ModelVents* v = ventsOf(m, f);
             const int vents     = v ? rocketVentSmoke(f, *v, m.drift, (n + 1) / 2, za::min(h.exhaust * 1.2f, 0.8f)) : 0;
             if (vr_debug_gunfx.value >= 2.f)
@@ -1147,7 +1147,7 @@ constexpr ModelBarrels barrelEnds[] = {
     g.at[0] = g.at[1] = m.at;
     if (look.barrels > 1)
     {
-        GunFrame            f;
+        GunFrame            f{};
         const qmodel_t*     model = gunModel(m);
         const ModelBarrels* e     = nullptr;
         if (model && gunFrame(m, f))
@@ -1202,7 +1202,7 @@ constexpr ModelBarrels barrelEnds[] = {
 // heat stay at their ends (his words 2026-11-11: the wisps came out "at the wrong spot").
 void openBarrels(Muzzle& m, float deg, int hand)
 {
-    GunFrame f;
+    GunFrame f{};
     if (deg <= 0.f || !gunFrame(m, f))
     {
         return;

@@ -689,7 +689,7 @@ void tunablesLoad()
     int         set  = 0;
     while ((data = COM_Parse(data)) != nullptr)
     {
-        if (ZA_STRCMP(com_token, "tune"))
+        if (ZA_STRCMP(com_token, "tune") != 0)
         {
             continue;
         }

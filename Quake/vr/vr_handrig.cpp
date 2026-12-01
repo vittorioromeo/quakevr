@@ -519,7 +519,7 @@ bool parseMesh(const char* text, Md5Mesh& m, za::String& error)
     {
         r.expect("tri");
         (void)r.integer();
-        za::Array<int, 3> tri;
+        za::Array<int, 3> tri{};
         for (int& i : tri)
         {
             i = static_cast<int>(r.integer());

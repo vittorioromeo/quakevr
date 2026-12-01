@@ -585,6 +585,7 @@ void drawIkGhost(ImDrawList* dl)
             dl->AddQuad(ImVec2{a.x, a.y - 7.f}, ImVec2{a.x + 7.f, a.y}, ImVec2{a.x, a.y + 7.f}, ImVec2{a.x - 7.f, a.y}, cc, 2.f);
             const glm::vec2 d   = a - b;
             const float     len = glm::length(d);
+            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
             for (float u = 0.f; u < len; u += 8.f)
             {
                 dl->AddLine(iv(b + d * (u / za::max(len, 1e-3f))),

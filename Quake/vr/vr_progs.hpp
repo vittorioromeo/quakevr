@@ -235,6 +235,7 @@ struct ToolSpawn
 // the engine needs; fall back gracefully for optional ones).
 [[nodiscard]] inline float* fieldPtr(edict_t* ent, int ofs)
 {
+    // NOLINTNEXTLINE(clang-analyzer-core.NullPointerArithm): callers pass a live edict
     return reinterpret_cast<float*>(&ent->v) + ofs;
 }
 

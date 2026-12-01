@@ -76,11 +76,11 @@ struct Preset
 
 struct Option
 {
-    const char* key;   // vr_setup_option <key>
-    const char* label; // in the message
-    const char* cvar;
-    Preset      presets[4];
-    int         count;
+    const char* key{};   // vr_setup_option <key>
+    const char* label{}; // in the message
+    const char* cvar{};
+    Preset      presets[4]{};
+    int         count{};
     // The headset's only (the controllers' turning, sticks and grip, the wrist gadget, the worn flashlight's side, the
     // standing or seated body, the world's scale): nothing on the flat screen reads it. In flatscreen play its button
     // changes nothing and its screen says "VR only", greyed (option_f, drawOptionScreens; his ask 2026-11-25).

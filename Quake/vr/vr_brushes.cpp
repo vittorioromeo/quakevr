@@ -378,7 +378,8 @@ bool placeEntity(Entry& e)
     VR_EdictIndex_FieldStored(ed, static_cast<int>(offsetof(entvars_t, modelindex) / 4)); // (the edict index)
     for (int i = 0; i < 3; i++)
     {
-        ed->v.origin[i]   = e.built->origin[i];
+        ed->v.origin[i] = e.built->origin[i];
+        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): mod: the brush's model, loaded before it spawns
         ed->v.mins[i]     = mod->clipmins[i];
         ed->v.maxs[i]     = mod->clipmaxs[i];
         ed->v.size[i]     = mod->clipmaxs[i] - mod->clipmins[i];
@@ -1578,8 +1579,10 @@ namespace
         const mplane_t& p    = w->planes[i];
         const float     v[4] = {p.normal[0], p.normal[1], p.normal[2], p.dist};
         bytes                = reinterpret_cast<const unsigned char*>(v);
+        // NOLINTNEXTLINE(bugprone-sizeof-expression): hashes the array's bytes
         for (za::SizeT k = 0; k < sizeof(v); k++)
         {
+            // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): hashes bytes the caller filled
             h = (h ^ bytes[k]) * 16777619u;
         }
     }

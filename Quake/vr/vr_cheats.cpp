@@ -253,7 +253,7 @@ void gotoExit_f()
     for (int i = svs.maxclients + 1; i < qcvm->num_edicts && !exit; i++)
     {
         edict_t* e = EDICT_NUM(i);
-        if (e->free || ZA_STRCMP(PR_GetString(e->v.classname), "trigger_changelevel"))
+        if (e->free || ZA_STRCMP(PR_GetString(e->v.classname), "trigger_changelevel") != 0)
         {
             continue;
         }

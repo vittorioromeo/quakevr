@@ -575,6 +575,7 @@ void toText(const Brush& b, za::String& out)
             out += "( ";
             for (int k = 0; k < 3; k++)
             {
+                // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: an out-parameter the code fills (it does not follow it)
                 appendNumber(out, q[k]);
                 out += ' ';
             }
@@ -647,7 +648,7 @@ bool fromText(za::StringView text, Brush& out, za::String& error)
         {
             break;
         }
-        if (ZA_STRCMP(t.token, "("))
+        if (ZA_STRCMP(t.token, "(") != 0)
         {
             error = va("a face starts with %s, not (", t.token);
             return false;

@@ -179,8 +179,8 @@ struct Frame
     glm::vec3 U{0.f}, V{0.f};
     float     hu = 0.f, hv = 0.f;
     glm::vec3 lo{0.f}, hi{0.f};
-    glm::vec3 sideNormal[4];
-    float     sideDist[4];
+    glm::vec3 sideNormal[4]{};
+    float     sideDist[4]{};
 };
 
 [[nodiscard]] bool frameOf(const Stamp& s, Frame& f)
@@ -710,7 +710,7 @@ void encode(const Stamp& s, za::U8* p)
 
 [[nodiscard]] Stamp decode(const za::U8* p)
 {
-    Stamp s;
+    Stamp s{};
     for (int k = 0; k < 3; k++)
     {
         s.centre[k] = static_cast<float>(getInt(p, 4)) / 8.f;

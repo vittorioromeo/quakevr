@@ -174,9 +174,9 @@ mem::Scratch<DecalScratch> scratch{"decals"};
 
 struct Decal
 {
-    glm::vec3          centre, u, v; // u, v: half extents on the surface (at its full size)
-    int                cell;
-    double             born;              // when it shows (a delayed one later than it was placed)
+    glm::vec3          centre{}, u{}, v{}; // u, v: half extents on the surface (at its full size)
+    int                cell{};
+    double             born{};            // when it shows (a delayed one later than it was placed)
     float              grow      = 0.f;   // seconds it takes to spread to its full size (0: at once),
     float              growFrom  = 1.f;   // from this part of it
     bool               fromStart = false; // spreading from its -u end (a run down a wall), not its middle
@@ -2281,7 +2281,7 @@ void worldReachMark(const WorldDecal& w, za::Vector<za::U32>& out)
 {
     out.clear();
     constexpr float shift = worldReach + 4.f; // the parallax's shift along the face (the grid's reach, and more)
-    ReachQuery      q;
+    ReachQuery      q{};
     q.out    = &out;
     q.c      = glm::vec3{w.centre};
     q.u      = glm::vec3{w.u};
@@ -2386,7 +2386,7 @@ void buildWorld()
         {
             const Decal& d  = decals[k];
             const float  hu = glm::length(d.u), hv = glm::length(d.v);
-            WorldDecal   w;
+            WorldDecal   w{};
             w.centre = {d.centre, static_cast<float>(d.cell)};
             w.u      = {hu > 0.f ? d.u / hu : glm::vec3{0.f}, za::max(hu, 1e-3f)};
             w.v      = {hv > 0.f ? d.v / hv : glm::vec3{0.f}, za::max(hv, 1e-3f)};

@@ -81,7 +81,7 @@ struct Trace
     Phase                phase        = Phase::Off;
     double               processStart = 0.0;
     za::ThreadId         mainThread;
-    OpenStep             stack[maxDepth];
+    OpenStep             stack[maxDepth]{};
     int                  depth    = 0;
     int                  lost     = 0; // steps begun past maxDepth (not traced)
     bool                 loadOpen = false;

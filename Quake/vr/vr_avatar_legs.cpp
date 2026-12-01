@@ -172,6 +172,7 @@ namespace
     const glm::vec3& p       = b.bones[Pelvis].pos;
     float            surface = 0.f;
     bool             wet     = false;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float h = 0.05f; h < top + 0.3f; h += STEP)
     {
         vec3_t    v{p.x, p.y, b.floorZ + h * b.m2w};
@@ -432,7 +433,7 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
     }
     stance.lastYaw = bodyYaw;
 
-    za::Array<glm::vec2, 2> home;
+    za::Array<glm::vec2, 2> home{};
     for (int side = 0; side < 2; side++)
     {
         home[side] = homeOf(b, stand, side);
@@ -518,7 +519,7 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
         return;
     }
 
-    za::Array<float, 2> turned, moved;
+    za::Array<float, 2> turned{}, moved{};
     for (int side = 0; side < 2; side++)
     {
         turned[side] = yawDelta(bodyYaw, stance.feet[side].yaw);

@@ -1654,7 +1654,7 @@ void testFrame()
 
 void restartTest_f()
 {
-    if (!vr_backend.string[0] || ZA_STRCMP(vr_backend.string, "mock"))
+    if (!vr_backend.string[0] || ZA_STRCMP(vr_backend.string, "mock") != 0)
     {
         Con_Printf("vr_bodytrack_restart_test: the mock headset only (vr_backend mock)\n");
         return;
