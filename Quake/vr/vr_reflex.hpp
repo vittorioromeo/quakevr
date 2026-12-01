@@ -1,7 +1,7 @@
 #pragma once
 
 // NVIDIA Reflex in flat-screen play (vr_flat_reflex: Off, On, On + Boost; docs/vr-port/TEMPORAL.md 9a.2): NVAPI's low
-// latency sleep mode, its sleep at the top of each frame and the latency markers, on the D3D11 bridge's device
+// latency sleep mode, its sleep at the top of each frame and the latency markers, on the D3D12 bridge's device
 // (vr_d3dbridge.cpp: the window presents through its DXGI swapchain while Reflex runs). Reflex's own frame limit
 // replaces host_maxfps's sleep while on. Not in VR (the runtime paces the frames). The frame loop's hooks are
 // vr_api_host.h's VR_Reflex* (host.c, gl_vidsdl.c).

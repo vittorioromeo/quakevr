@@ -13602,3 +13602,15 @@ lower if nothing is hit." / "Leg sweep also needs some camera movement in the sa
   ON/OFF twice each); `--from arena` alone: cleared, out of the exit door, hub loaded. No engine change.
 - Not done: qvr_checks `setpos_walk` reads one line at a time in Misc/quakevr/*.{sh,py} (not maps/): the playtest's
   setpos and its walks are separate calls, out of its reach.
+
+## DLSS Frame Generation in flat-screen play, on a D3D12 bridge (branch agent/dlssfg, 2026-12-01)
+
+His ask: "Can we also add DLSS Frame Generation?", then "Yes, build it". Options > Display and Graphics > Scaling >
+**Frame Generation** (`vr_flat_dlss_fg`: Off, 2x, 3x, 4x; default Off), under DLSS Mode: NGX's DLSS-G makes a frame
+between each pair of drawn ones while Upscaling is DLSS; Reflex is forced on with it. The D3D12 bridge
+(`vr_d3dbridge.cpp`, GL_EXT_memory_object_win32 + GL_EXT_semaphore_win32) replaced the D3D11 one for Reflex and DLSS
+too. The HUD stays crisp on generated frames (the real frame's HUD pixels laid over them). Setup's NVIDIA DLSS
+component also fetches `nvngx_dlssg.dll` (pinned, signed). Files: vr_d3dbridge.cpp/.hpp (rewritten), vr_dlssfg.cpp/.hpp
+(new), vr_dlss.cpp, vr_reflex.cpp, dlss/qvr_dlss_module.cpp + qvr_dlss_abi.h (ABI 2), gl_screen.c (the HUD-less hook),
+Installer NvidiaDlss.cs. Tests: `Misc/quakevr/dlssfg_test.sh` 4/0, `dlss_test.sh` 4/0, `reflex_test.sh` 3/0, the
+installer self-test (dlss) 1/1. Details, numbers and open points: TEMPORAL.md 9b.4.

@@ -854,7 +854,7 @@ Otherwise grey out / disable incompatible options."
 His words (2026-12-01, item 2): "Can we also add DLSS Frame Generation?"
 
 **Answer: possible, but not on the D3D11 bridge; it needs a D3D12 (or Vulkan) bridge and a paced present. About 2.5-3
-rounds. Not started.**
+rounds. Built 2026-12-01: 9b.4.**
 
 ### 9b.1 What the API needs (checked 2026-12-01 against the SDK on the machine)
 
@@ -913,6 +913,59 @@ rounds. Not started.**
 - **VR**: not applicable (the runtime has its own reprojection/motion smoothing).
 - Vulkan instead of D3D12 (section 9's helper, `VK_NV_low_latency2` for Reflex, the VK helpers): the same work plus a
   Vulkan SDK in the build; D3D12 is closer to the existing D3D11 code and needs only the Windows SDK.
+
+### 9b.4 As built (2026-12-01, branch agent/dlssfg)
+
+His words (2026-12-01): "Yes, build it". Status: **built and tested headless on the 4090** (2x; 3x/4x are offered and
+run as 2x on cards whose NGX reports no multi-frame).
+
+- **The D3D12 bridge replaced the D3D11 one for everything** (Reflex, DLSS and frame generation: one device, one NGX,
+  one interop path; reflex_test.sh 3/0 and dlss_test.sh 4/0 unchanged on it). `vr_d3dbridge.cpp`: a D3D12 device on
+  GL's adapter (`GL_DEVICE_LUID_EXT`, else the first NVIDIA one), one direct queue, a 3-buffer `FLIP_DISCARD` swapchain.
+  Textures are committed resources made shared (`D3D12_HEAP_FLAG_SHARED`, `ALLOW_SIMULTANEOUS_ACCESS`), imported by GL
+  with `glImportMemoryWin32HandleEXT` (dedicated) + `glTexStorageMem2DEXT`; one shared fence imported as a GL semaphore
+  orders the hand-overs (`lockForGL`: the queue signals, GL waits; `unlockForD3D`: GL signals and flushes, the queue
+  waits; no CPU wait). **Pitfall found**: the NT handles must stay open while GL uses the memory (NVIDIA's GL imports on
+  its driver thread, later than the call): closing them at once crashed the process (0xC0000409) at the next GL sync.
+  The rows' reason "no WGL_NV_DX_interop2" became "no GL_EXT_memory_object_win32 / GL_EXT_semaphore_win32" (forced 2).
+- **Module** (`qvr_dlss.dll`, ABI 2): NGX on D3D12 (`NVSDK_NGX_D3D12_*`, `NGX_D3D12_CREATE/EVALUATE_DLSS_EXT` on the
+  bridge's command list, barriers COMMON <-> NON_PIXEL_SHADER_RESOURCE / UNORDERED_ACCESS around NGX), plus
+  `fgAvailable` (`FrameGeneration.Available`, `DLSSG.MultiFrameCountMax`) and `fgEvaluate` (`NGX_D3D12_CREATE_DLSSG` /
+  `NGX_D3D12_EVALUATE_DLSSG`; the feature remade on a size change). An old ABI-1 module reads as "not installed".
+- **Frame generation** (`vr_dlssfg.cpp`, `vr_flat_dlss_fg`: Off, 2x, 3x, 4x, default Off; Options > Display and Graphics
+  > Scaling > **Frame Generation**, under DLSS Mode): needs Upscaling DLSS (any mode; DLAA keeps the full resolution),
+  `nvngx_dlssg.dll` beside the exe and NGX's yes; dimmed with the reason otherwise (`vr_nvidia_force_unavailable` 7: no
+  DLL, 8: not RTX 40+). Not in VR (flat-screen rows). Each frame of play:
+  - `VR_FrameGenHudless` (gl_screen.c, after the 3D view, before the 2D pass) copies the window into the HUD-less texture;
+  - at the present (`VR_ReflexPresent` -> `dlssfg::present`): GL copies the finished frame (GL's rows: depth and motion
+    are DLSS's own shared textures in the same rows) and its upright copy; `NGX_D3D12_EVALUATE_DLSSG` makes the
+    generated frame(s); the camera is passed in D3D clip terms (y negated for GL's rows, z to 0..1 without clip
+    control), GL's column-major matrices as NGX's row-major row-vector ones; jitter and MV scale as DLSS's;
+  - a GL compute pass turns each generated frame upright and **puts the real frame's HUD over it** (every pixel where
+    the frame differs from the HUD-less copy): NGX's interpolation smeared the status bar and crosshair (43% of the HUD
+    pixels moved while turning); with it, 0;
+  - the bridge's **present thread** presents the generated frame(s) then the real one on an even beat (`spacing` = the
+    real frames' smoothed interval / the multiplier; each present at the previous one + spacing, or on arrival when the
+    frame came late). Two sets of images alternate; a set is written again only once its job is presented.
+  - Paused (the real frame alone, through the same thread) while a menu, the console or a loading screen shows, or DLSS
+    didn't draw; the next generated frame resets NGX's history.
+- **Reflex** is forced on while frame generation runs (its row says why), and its frame cap becomes the presents' one:
+  the sleep mode's minimum interval is the cap x the multiplier. Debug > Profiling shows the Reflex line ("..., Frame
+  Generation 2x") and `dlssfg::statusLine` (frames, paused, present gap and spread); `vr_dlssfg_stats`.
+- **Packaging**: Setup's optional NVIDIA DLSS component now also fetches `nvngx_dlssg.dll` from the same tag on NVIDIA's
+  GitHub (pinned 7,506,544 bytes, SHA-256 8d59d49b...50c7, NVIDIA's signature; `NvidiaDlss.FrameGeneration`, recorded in
+  install.json under component `dlss`); `package-quakevr.ps1` already never zips it. Self-test: the pin against the
+  SDK's copy and its signature.
+- **Tests**: `Misc/quakevr/dlssfg_test.sh` (4 runs, each ending on `dlssfg_test: N passed, M failed`; the on cases start
+  counting at the first generated frame): forced 7 (and 8, 5 read back), Upscaling not DLSS, 2x while turning (every
+  frame of play generated, 1 generated : 1 real present, Reflex on with latency reports, HUD smeared 0 of ~38,600 HUD
+  pixels), and 2x on the real clock with `host_maxfps 120` (`-RealTime`: gaps generated->real 12.34 ms vs real->generated
+  12.38, spread 0.34 ms, in a low-impact run). Review shots: `vr_dlssfg_shot` writes dlssfg_real/hudless/generated
+  (raw)/shown.png; a set from e1m1 while turning is in qvr-agents/qtune/scratch/dlssfg_review/.
+- Open: `NvAPI_D3D12_SetAsyncFrameMarker` for the generated presents is not used (its interface ID unchecked; markers
+  stay the real frame's); judder can only be judged on a real display; 3x/4x untested (no RTX 50 here); the HUD
+  overlay takes the real frame's HUD (a change appears half a frame early); frame generation needs DLSS's inputs, so
+  Upscaling must be DLSS.
 
 ## 10. Staged plan and effort
 

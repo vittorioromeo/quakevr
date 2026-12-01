@@ -2,7 +2,7 @@
 
 // NVIDIA DLSS in flat-screen play (vr_flat_upscale 4 "DLSS", vr_flat_dlss_mode; docs/vr-port/TEMPORAL.md 9a.7): flat TAA's
 // inputs (the scene at the render size, its depth, the motion vectors, the Halton jitter, the reactive mask) handed to
-// NGX on the D3D11 bridge's device (vr_d3dbridge.cpp: shared textures over WGL_NV_DX_interop2), the result written back
+// NGX on the D3D12 bridge's device (vr_d3dbridge.cpp: shared textures over GL_EXT_memory_object_win32), the result written back
 // into the scene target at the window's view size, where the warp, bloom and tone curve take it as a native view. DLSS
 // takes TAA's place (the resolve) and the upscaler's (no resample after it). The NVIDIA code lives in the optional
 // module qvr_dlss.dll (vr/dlss/qvr_dlss_abi.h); NVIDIA's nvngx_dlss.dll is loaded from next to the exe, never shipped.

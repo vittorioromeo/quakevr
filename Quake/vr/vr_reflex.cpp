@@ -426,7 +426,7 @@ extern "C" void VR_ReflexMark(int marker)
     reflex::mark(marker);
 }
 
-// GL_EndRendering, VID_LoadingSwap: the window's present through the D3D11 bridge (started the first time Reflex is
+// GL_EndRendering, VID_LoadingSwap: the window's present through the D3D12 bridge (started the first time Reflex is
 // wanted; once started it presents to the session's end). 0: not presented (GL's own present then).
 extern "C" int VR_ReflexPresent(int interval)
 {
