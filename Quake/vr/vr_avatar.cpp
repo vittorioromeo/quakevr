@@ -801,7 +801,9 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // other, a sway and a bob), not the reference poses; less lying down, sliding, on a rope, swimming, climbing, sighted.
     if(crouchPose)
     {
-        gaitTrunk(b, top, (1.f - lying) * (1.f - onRope) * (1.f - detail::water.swim) * leanKeep * (1.f - ads.w), flatBody);
+        // (Gone within the first fifth of a slide's ease: its pelvis on the floor bobbed 1.8 units with it, vr_body_lie_test.)
+        const float unslid = za::max(0.f, 1.f - 5.f * bodyPitch.sliding);
+        gaitTrunk(b, top, (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) * leanKeep * (1.f - ads.w), flatBody);
     }
 
     // The body's pitch (vr_avatar_pitch.cpp; swimming under water: vr_body_swim_tilt): the trunk turned forward about the

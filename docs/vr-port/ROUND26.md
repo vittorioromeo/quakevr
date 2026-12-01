@@ -13734,3 +13734,52 @@ QUEST_OPTIMISATIONS.md "Scenario survey on beta7". GPU: the world shader is the 
 server, alias submission in every scene, and (new) the spatial audio mix at 4.2-5.2 ms a frame in ad_tears. No code
 changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
 Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.
+
+## Third-person body: the trunk with the walk, the free arm relaxed and swinging, crawling lying down (branch agent/tpbody, 2026-12-01)
+
+His words (2026-12-01, flat-screen feedback): 3. "While looking at the third person camera view, I noticed that the player's
+torso is almost completely still while walking/running, which looks unnatural." 4. "when holding a weapon with one hand only,
+the other arm is very stretched in an unnatural pose (see attachment 1). Please fix it, and leave the other hand in a
+realistic relaxed pose. The arm that doesn't hold anything should also realistically swing a bit as the player is moving."
+7. "While lying down, legs and arms should crawl while the player is moving, at the moment everything is completely static."
+
+- **The stretched arm (cause):** the relaxed empty hand (vr_flat_empty_hand_pose 2 with a weapon in the other hand, or 0)
+  was placed at shares of `armSpan()`, the arm *stretched* to vr_body_arm_stretch 1.5 plus the shoulder's reach: 0.94 of it
+  hung the hand 1.4 arm lengths below the shoulder and the solver stretched the arm to it. Now its shares are of the
+  unstretched arm (vr_flatplay.cpp `armNatural`), the guard's still of armSpan. Defaults retuned against the drawn arm
+  (the drawn wrist sits off the hand's pose by the fist's offsets): vr_flat_relaxed_fwd 0.06 -> 0.2, _down 0.94 -> 0.96:
+  standing, the elbow bent 39 degrees, no stretch. (Note: vr_flat_relaxed_pitch's 80 is read through poseNum, which clamps
+  to 30; left as is.)
+- **The arm's swing** (vr_flatplay.cpp `armSwing`): the relaxed arm turns forward and back about its shoulder opposite its
+  own leg, on the legs' own gait (avatar::ownGait: the left foot ahead at the phase's 0), scaled by the walk's way along the
+  facing (backwards reverses it, sideways none) and none in the guard, lying, sliding, swimming or climbing. The back of the
+  swing is 0.6 of its front (`armSwingBack`); the elbow bends at the front (half at the back). Tunables (Flatscreen > Free
+  Hands): vr_flat_arm_swing 12 deg at a walk, vr_flat_arm_swing_run 24 at a full run, vr_flat_arm_swing_phase 0,
+  vr_flat_arm_swing_bend 0.08. The local player's hands only (a bot's are posed on the server; another flat player's come
+  with his own swing on his own gait, so they may be out of step with the legs we draw for him).
+- **The trunk** (vr_avatar_legs.cpp `gaitTrunk`, from solveTorso before the body's pitch): the hips turn the leg ahead's hip
+  forward, the chest turns back the other way (half of each in the spine), the trunk sways over the standing foot about the
+  neck's top and bobs (lowest as a foot lands). Shares: the gait's amount, less lying down, sliding (gone within a fifth of
+  its ease), a rope, swimming, climbing and the sights. vr_flat_gait_trunk 1 (0 off, 1 flat-screen players' bodies: yours
+  and others', 2 every body, a headset's too), vr_flat_gait_hip_yaw 4, _chest_yaw 3.5, _sway 1.5 deg, _bob 0.01 m,
+  vr_flat_gait_run 1.3 (times at a full run). The rest shoulders (avatar::restShoulders) carry it, so the relaxed hand moves
+  with its shoulder.
+- **Crawling** (Gait::crawl, crawlPhase: lying down, on the ground and moving, vr_flat_crawl_stride 0.5 m a stroke of both
+  sides): solveLeg's lying legs draw up in turn (the foot towards the hip by vr_flat_crawl_knee 0.35 of the leg, out by
+  vr_flat_crawl_knee_out 0.2, the knee bent out along the floor); the relaxed hands (`crawlPose`) rest on the floor ahead of
+  the shoulders lying still and, moving, reach (vr_flat_crawl_reach 1) and pull back (vr_flat_crawl_pull 0.35) in turn, the
+  left hand reaching as the right leg draws up, lifted on the way forward (vr_flat_crawl_lift 0.12; _out 0.3, _down 0.25,
+  _pitch 10, _roll -60). A hand in the guard (both hands empty) crawls only while moving. vr_flat_crawl 1 (0, 1 flat bodies,
+  2 every body). A gun hand keeps its aim.
+- **Test:** `vr_flattpbody_test` (vr_avatar_gaittest.cpp; Debug > Tests; scene `flat_tp_body`: an axe in the right hand,
+  vr_flat_1h_axe keeps it one-handed): standing, walking forwards, running backwards, stopping, lying still, crawling,
+  stopped: the free arm never stretched (1.02; moving 1.05), elbow natural, swinging opposite its leg (r -0.98), the chest
+  turning against the hips with the steps (r 0.98), sway, bob, the legs crawling in turn (r -0.99), the hand with the other
+  side's leg, all still when stopped. 30/0. Run: `run.sh <tree> -ExtraArgs -flatscreenmode -QuitOn "^flattpbody: [0-9]+
+  passed" -Script "vr_scenario flat_tp_body; wait90; god; vr_stamina_speed 0; vr_flattpbody_test; wait30000; toggleconsole;
+  quit"`.
+- **Open:** at a full run the free arm still stretches up to 4% mid-swing, the same with the trunk's motion and the view's
+  bob off: likely the drawn body and the hands' pose a frame's travel apart (5.5 units at 400 u/s); not chased.
+  vr_body_lie_test's "slide: no bob" fails here (pelvis 2.69..4.50) with vr_flat_gait_trunk 0 and vr_flat_crawl 0 as well:
+  not from this change. With the Dagger the free hand takes its cup grip (vr_flat_melee_two_hand), with the Heavy Revolver
+  the view's free grip draws it on the gun: neither is the relaxed pose.
