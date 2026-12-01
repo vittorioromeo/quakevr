@@ -14914,12 +14914,12 @@ stamina cost than a front kick."
   (stompAim, the report, the test), vr_melee_bash.cpp, weapons.cpp (impulse 114), decls/vr_melee.h.
 - **Test** `vr_flat_kick_stomp_test` (Debug > Tests > Front Kick Stomp Test; -flatscreenmode, vrtesthall): threshold
   logic; a downed grunt stomped (11 asked = a punch's, 11 lost, stamina 15 < kick 30, no front kick); a standing grunt
-  4 u ahead not stomped (health kept, 3 paid); a corpse stomped; 5 deg under the threshold a front kick. 12/0 (the last 4 runs
-  in a row; two runs before them ended exit=1 with no output, cause not seen). Scene `flatkick_stomp`. vr_flat_kick_tilt_test's steep kick now looks min(80, threshold - 2) down (past
+  4 u ahead not stomped (health kept, 3 paid); a corpse stomped; 5 deg under the threshold a front kick. 12/0 (3 runs in a row; the test waits for each
+  fresh grunt to start, takedamage on, before knocking it down: one knocked down before its start never takes damage). Scene `flatkick_stomp`. vr_flat_kick_tilt_test's steep kick now looks min(80, threshold - 2) down (past
   the threshold it would stomp): 12/0.
 - **Open:** a stomp on a corpse is a melee hit (sound, blood) but its health does not drop (T_Damage_VRMelee on a
   corpse). A stomp that meets nothing plays no floor thud. Two early runs of the stomp test timed out with the game's
-  stomp never counted (impulse not seen); not reproduced in 6 later runs. vr_flat_kick_test fails 1 check (knockdown
+  stomp never counted (no flatstomp line); not reproduced in the 9 runs since. vr_flat_kick_test fails 1 check (knockdown
   chance kick 0.388 vs want 0.413) with the stomp off too: not this branch (since kickpush3 or later).
 ## compdbmsvc: compile_commands.json works with MSYS2 clangd
 

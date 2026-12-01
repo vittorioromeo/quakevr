@@ -275,7 +275,9 @@ void finish()
                 t.spawned = true;
                 Cbuf_AddText("vr_test_spawn 0; vr_test_spawn_dist 44; impulse 241\n");
             }
-            else if(t.spawned && p && (t.grunt = nearGrunt(p)) > 0)
+            // (Started first: a fresh monster takes no damage until its start, a few frames after its spawn; one knocked
+            // down before it never starts and would never take the stomp.)
+            else if(t.spawned && p && (t.grunt = nearGrunt(p)) > 0 && EDICT_NUM(t.grunt)->v.takedamage != 0.f)
             {
                 if(kind == Kind::Down)
                 {
