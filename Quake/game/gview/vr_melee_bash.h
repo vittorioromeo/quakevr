@@ -135,7 +135,9 @@ struct qgv_vr_melee_bash
 	float VR_CARRY_GRIP_WINDOW_; // 4238
 	int _4239[287];
 	float vr_dv_on; // 4526
-	int _4527[1843];
+	int _4527[14];
+	float vr_agpar_now; // 4541
+	int _4542[1828];
 	float VR_RAGDOLL_LETGO_SPARE_; // 6370
 	int _6371[100];
 	float VR_BLADE_FROM_AXE_; // 6471

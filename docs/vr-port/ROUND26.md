@@ -13983,6 +13983,52 @@ default."
 - Open: the dead camera's arm is the live one (56 behind at the look's pitch); a lying body can fill the view until the
   mouse looks down; a death-specific distance or pitch could follow if he wants one.
 
+## kickmelee: the front kick and the jump-kick strike an armed enemy's weapon as a punch does (branch agent/kickmelee, 2026-12-01)
+
+His words (words_1201v.md, "important"): "can you make the kick and jump-kick disarm enemies if the kick hits their weapon?
+In general, they should share the same code paths and interactions as other melee attacks such as punches, but with the
+added effect of shoving enemies as they do now. The shove and leg sweep are more "special", as they are not really normal
+melee attacks."
+
+- One shared function: the punch's strike test, `VR_AG_BlowOnWeapon` (vr_armedgrunt_parry.cpp), now takes the kick's foot
+  as its blow when asked for hand -1 while `qvr::flatkick::FootBlow` holds it (vr_flatkick.hpp): `VR_AG_StrikeMeets` sweeps
+  the foot (a ball of `vr_flat_kick_foot_radius` from the hip to full extension, the game's footPath) against the weapon's
+  and the gun hand's volumes as it sweeps a fist (with a carried thing's radius); `VR_AG_StrikeSpeed` (vr_armedgrunt_play.cpp)
+  reads the foot's speed against the same need (`vr_agrunt_disarm_swing`, the lower need on a knocked-down one). The game's
+  kick (VR_FlatShove, kick only) calls `VR_FlatKick_Weapons` (vr_melee_bash.cpp) with the foot's path before the shove
+  lands: each armed enemy near it asked; disarmed as a punch disarms (`VR_AG_DisarmBy`, the gun flung along the foot's
+  way at 100 + 15 x speed), or parried as a punch is (`VR_AGPar_Parried`). Then the kick's shove on the body as before
+  (VR_Bash_Land: push, knockdown, stagger, ragdoll speed, damage, all unchanged). A kick that strikes only a weapon is a
+  landed blow (no 0.2x miss stamina).
+- Strength: tunable `vr_flat_kick_strike_speed` (Front Kick: Strike Speed, 7 m/s; a fist needs 4.5 to disarm), a jumping
+  kick's times `vr_flat_kick_jump_push` (1.2: 8.4 m/s). It sets the disarm (over the need) and how often a raised parry is
+  beaten (`vr_agrunt_strike_beat` x min(2, speed / need)).
+- Kicks gained (the punch's): the weapon and gun-hand strike volumes (`vr_agrunt_vol_strike`, Strike Broad's box test);
+  the strike's need; the raised-parry roll (strike_beat, precise x strike_precise_mult) and the parry's reaction (its
+  sound and sparks, you pushed back, its parry stamina, which can itself disarm it when spent; it turns on you); the disarm
+  (the gun thrown, its disarm stagger, Show Disarm Volumes' mark, the strike's log). Already the kick's (kickhit): walls,
+  brushes, props and breakables struck as melee hits (sound, dent, damage), props pushed.
+- Kept off kicks (hand-only), deliberately: the blade contact (a sword's edge holding a hand on it, its cut): a boot on a
+  blade strikes its weapon instead; the hand's 0.3 s strike wait and its haptics; the open-hand/jolt "deliberate" test (a
+  kick is always one); the parry's hand haptics (Parried with hand -1). The body hit keeps the shove's hit kind (SHOVE, not
+  MELEE): the melee kind's body effects (hit zones, decapitation, limbs, teeth, two-fisted, the held prop's impact rule,
+  the per-hand damage cap) read the hand's weapon, so a kick with a sword in the off hand would decapitate; routing the
+  body hit through them needs a "foot" hand in those paths first (left open). The damage-time parry check (VR_AGPar_Blow)
+  is for MELEE hits; the kick's weapon strike above stands in for it.
+- Shove and leg sweep unchanged: the flat shove does not ask the weapons (kick only); the sweep is its own path (impulse 113).
+- Test `vr_flat_kick_disarm_test [runs]` (Debug > Tests > Front Kick Disarm Test; -flatscreenmode vrtesthall, god,
+  notarget; vr_flatkick_disarm.cpp): an armed grunt (vr_physics_spawn monster_army: a map's, armed), idle (its parry not
+  raised); a first kick learns the foot's path off him, then `runs` (3) kicks each at a fresh grunt moved so its gun's grip
+  is 0.85 along that path, held there till the blow; the same for jumping kicks (aim cone 0 for them: the foot at his own
+  height, the grunt held up at it, as one on a ledge: a jump kick from the ground goes over a standing grunt's gun).
+  Seeded. 18/0 before the merge of origin/next, 17/1 and 16/2 after it (FLAKY, open: the fresh grunt's gun grip at settle
+  varies 36-67 units ahead between spawns, its idle turn, so a placed kick now and then misses the gun or the grunt;
+  fix: hold the grunt still from its spawn, or place it by the game's weapon line, VR_AG_WeaponLine). Ground 3/3 and
+  jumping 3/3 disarmed in the clean run, each still shoved (62-95 units; held jumping grunts ~250), strike 7.0 /
+  8.4 m/s. Also: vr_flat_kick_hit_test 17/0 (the body kick's stagger carry 197.5 / 192.9, travel 108.3 / 113.5, props
+  84/68, 96/71: as before), vr_flat_kick_test 14/0, agrunt 19, 60, 94 PASS (the punch's strike, parry, tug punch).
+  vr_flat_kick_jump_test 6/2 and vr_flat_legsweep_test 22/1 fail the same on origin/next (a14518395: leg-pose checks), not
+  this change. Scene `flatkick_disarm`.
 ## dlssgpl: qvr_dlss.dll without NVIDIA's NGX library (branch agent/dlssgpl, 2026-12-01)
 
 - His "Try 2 if possible": done. `qvr_dlss.dll` no longer links `nvsdk_ngx_d.lib` nor needs the SDK's headers: it

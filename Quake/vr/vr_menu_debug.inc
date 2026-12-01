@@ -1274,6 +1274,10 @@ za::Vector<Item> pageDebugReports()
                   "(off its hip) the same through both, and the jumping kick's stamina, push and damage its Jumping multipliers "
                   "(1.2) times the ground one's. \"shots\": the jumping kick from your side and in your eyes. Ends "
                   "\"flat_kick_jump_test: N passed, M failed\"."),
+        command("Front Kick Disarm Test", "map vrtesthall; god; notarget; vr_flat_kick_disarm_test")
+            .help("vr_flat_kick_disarm_test [runs]: flat-screen, an armed grunt kicked on its weapon (moved onto the foot's "
+                  "path), on the ground and in a jump, `runs` times each (3): each kick disarms it as a punch would and still "
+                  "shoves it. Ends \"flat_kick_disarm_test: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),

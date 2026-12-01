@@ -13,6 +13,7 @@
 #include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
 #include "gview/vr_armedgrunt_parry.h"
+#include "../vr/vr_flatkick.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
 
@@ -786,6 +787,22 @@ float VR_AG_StrikeMeets (Ent g_, Ent p, Ent pl, float h)
 	G->vr_ag_strike_g = g_;
 	// vr_ag_strike_p = p;
 	G->vr_ag_strike_p = p;
+	const qvr::flatkick::FootBlow& foot = qvr::flatkick::gameFoot ();
+	if (foot.on)
+	{
+		// kickmelee: the kick's foot (FootBlow): a ball of its radius from the hip to full extension, swept as a carried
+		// thing's is (cr), its end the hand's point and muzzle.
+		G->vr_ag_sw_a0 = foot.from;
+		G->vr_ag_sw_a1 = foot.from;
+		G->vr_ag_sw_b0 = foot.to;
+		G->vr_ag_sw_b1 = foot.to;
+		hp = foot.to;
+		mz = foot.to;
+		cr = foot.radius;
+		c0 = foot.from;
+		c1 = foot.to;
+		goto sweep;
+	}
 	// entity was = self;
 	// self = pl;
 	{
@@ -899,6 +916,7 @@ float VR_AG_StrikeMeets (Ent g_, Ent p, Ent pl, float h)
 		// mz = hp;
 		mz = hp;
 	}
+sweep:
 	// float broad = cvar_hget(cvarh_vr_agrunt_strike_broad);
 	broad = qbi::cvar_hget(G->cvarh_vr_agrunt_strike_broad);
 	// float clear = FALSE;
@@ -1309,7 +1327,9 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 		return -1.0f;
 	}
 	// if(VR_AG_SwingSpeed(pl, h) < min(cvar_hget(cvarh_vr_agrunt_disarm_swing), VR_AG_DOWN_SWING))
-	t0 = qc::VR_AG_SwingSpeed(pl, h);
+	// (kickmelee: the kick's foot, hand -1, its own speed: FootBlow)
+	const qvr::flatkick::FootBlow& foot = qvr::flatkick::gameFoot ();
+	t0 = foot.on ? foot.speed : qc::VR_AG_SwingSpeed(pl, h);
 	F(OFS_PARM0) = qbi::cvar_hget(G->cvarh_vr_agrunt_disarm_swing);
 	F(OFS_PARM1) = G->VR_MELEE_RELOAD_DOWN_;
 	QCPP_BUILTIN(672718, 2, 57); // min
@@ -1411,7 +1431,8 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 		return -1.0f;
 	}
 	// if(part == 1 && VR_AG_Class(p.weapon) == VR_AG_CLASS_MELEE)
-	t0 = part == 1.0f;
+	// (kickmelee: not the kick's foot: a blade's contact holds a hand on its edge; a boot on it strikes its weapon)
+	t0 = part == 1.0f && !foot.on;
 	if (QI(t0))
 	{
 		t1 = QI(qc::VR_AG_Class(E(p)->weapon) == 1.0f);
@@ -1547,7 +1568,10 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 		why = bi::sprintf (QSTRS(71934, "beat its raised parry: chance %.2f, rolled %.2f"), chance, roll).id ();
 		// VR_AG_StrikeKnock(pl, h);
 	}
-	qc::VR_AG_StrikeKnock(pl, h);
+	if (!foot.on) // (a hand's: its next strike's wait, its haptics)
+	{
+		qc::VR_AG_StrikeKnock(pl, h);
+	}
 	// if(p == g.vr_ag_prop2)
 	if (p == E(g_)->vr_ag_prop2.ofs ())
 	{
@@ -1570,7 +1594,7 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 		qc::VR_DV_Mark(E(g_)->vr_ag_prop, x, G->VR_ATT_DAGGER_, game::Str (QI(F(OFS_RETURN))));
 	}
 	// VR_AG_DisarmBy(g, pl, VRGetEntHandVelU(pl, h), 100 + sp * 15, vr_ag_strike_why);
-	QSETV(OFS_RETURN, qc::VRGetEntHandVelU(pl, h));
+	QSETV(OFS_RETURN, foot.on ? foot.vel : qc::VRGetEntHandVelU(pl, h));
 	qc::VR_AG_DisarmBy(g_, pl, QV(OFS_RETURN), 100.0f + (sp * 15.0f), G->vr_ag_strike_why);
 	// return VR_AG_STRIKE_DISARM;
 	return qk::VR_AG_STRIKE_DISARM;

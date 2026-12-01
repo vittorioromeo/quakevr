@@ -34,6 +34,8 @@ Flat-screen: the same mantle in third person holding a gun in one hand, then two
 Flat-screen: DLSS Quality and Frame Generation 2x still work with the new qvr_dlss.dll (no NVIDIA library inside); the console shows no NGX error {tags:flatscreen} {test:dlss}
 Flat-screen: Upscaling DLSS, Frame Generation 2x with an FPS limit of 120: the FPS counter shows about 240 (twice Off's) and motion is smoother, never lower than Off; the DLSS 5 row is gone {tags:flatscreen} {test:flat_dlss_aa}
 Flat-screen or VR: co-op on vrtesthall (one start): a second local seat and a remote client spawn beside the start, the host not telefragged {tags:multiplayer,splitscreen,vr,flatscreen} {test:coop_spawn}
+Flat-screen: kick (middle mouse button) an armed grunt's gun: it flies out of its hands as when you punch it, and the grunt is still shoved back; a jumping kick on the gun does the same (a little harder). {tags:flatscreen,enemies} {test:flatkick_disarm}
+Flat-screen: kick an aware armed grunt (notarget off) at its gun while its guard is up: sometimes it parries the kick as it parries punches (sparks, you are pushed back) instead of losing the gun. {tags:flatscreen,enemies} {test:flatkick_disarm}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
