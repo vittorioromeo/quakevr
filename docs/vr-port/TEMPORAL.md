@@ -1019,6 +1019,48 @@ run as 2x on cards whose NGX reports no multi-frame).
   stay the real frame's); judder can only be judged on a real display; 3x/4x untested (no RTX 50 here); the HUD
   overlay takes the real frame's HUD (a change appears half a frame early); frame generation needs DLSS's inputs, so
   Upscaling must be DLSS.
+### 9b.5 Frame rates: why 2x made the FPS worse, and the fix (2026-12-01, fgperf)
+
+His words (2026-12-01): "Frame generation seems to make the FPS worse, please look into it." Measured with
+`vr_dlssfg_bench <frames>` (new: real and presented FPS on the clock, the main thread's time in the present call and
+in Reflex's sleep, the D3D side's GPU time from Reflex's reports, and the present thread's gaps and Present time) in
+a visible 1920x1080 window (`-RealTime -Visible`), flat, e1m1 turning, Upscaling DLSS Quality, vsync off, Reflex on in
+both columns; RTX 4090, a 3440x1440 359 Hz monitor (a windowed swapchain is composed: presents top out at ~360/s).
+
+| cap | FG Off real = shown | 2x before: real / shown | 2x after: real / shown | present gaps after (gen->real / real->gen) |
+|---|---|---|---|---|
+| none | 288-360 | 9.3 / 18.6 | 180 / 360 | 2.84 / 2.71 ms |
+| 120 | 108-120 | 9.5 / 19.0 | 119.9 / 239.8 | 4.21 / 4.13 ms |
+| 200 | 140-199 | 9.3 / 18.6 | 178.7 / 357 | 2.85 / 2.71 ms |
+
+Causes and fixes (`vr_d3dbridge.cpp`, `vr_dlssfg.cpp`, `vr_reflex.cpp`):
+1. **A ratchet in the present thread's beat** (the big one): each job's first image waited for the last present +
+   spacing, so a job lasted the smoothed real-frame interval; the main thread (2 image sets) then waited on the thread,
+   its interval became the jobs' length and fed the spacing back: any slow frame or late wake raised it for good, to
+   ~10 real frames a second (the smoothing's 0.1 s ceiling). Now the first (generated) image goes on arrival (not
+   sooner than half a spacing after the last present) and the real one a spacing later: a job takes count / (count + 1)
+   of the interval and the thread waits out the rest for the next; it never holds the main thread back.
+2. **Reflex's limit counted the generated presents**: the driver's minimum interval was the cap x the multiplier
+   (real = cap / multiplier, and the driver held the present thread unevenly: 25 real at 120 with only fix 1; the cap /
+   the multiplier gave 180 at 120 and 99 at 200). With frame generation Reflex sets no limit; the main loop's own wait
+   caps the real frames (`VR_ReflexPaces` 0), so **the FPS limit is the real frames'** and 2x shows twice it.
+3. **Two queues**: the swapchain's copies and presents are on their own D3D12 queue (waiting on a `ready` fence the
+   work queue signals after GL's hand-over), so a present no longer queues behind the work queue's wait for GL's whole
+   next frame; GL waits for the present queue's submitted copies before it rewrites their sources.
+4. **The present thread's waits** are on its own high-resolution waitable timer (Sleep woke on 15.6 ms ticks while
+   Windows 11 ignores the 1 ms timer resolution of a covered window: longer than a 2-4 ms beat).
+5. The HUD-less copy has no hand-over of its own (GL is already after the last NGX pass; present()'s covers it).
+6. **The FPS counter** (`scr_showfps`) counts the frames on the screen (x the multiplier while it generates): it
+   counted the drawn frames, half of the screen's at 2x, which read as frame generation lowering the FPS.
+
+What it can't do: where FG Off already reaches the display's refresh (uncapped e1m1 on the 4090: 360), 2x halves the
+drawn frames for the same shown ones; it pays off when the drawn frames are under half the refresh (heavy maps, high
+resolutions, a cap). Not measured here: a GPU-bound scene (e1m1 at 2560x1440 DLAA still reached 360; one run under
+another worker's GPU load gave Off 195, 2x 124 / 248, ~2.9 ms a frame for FG's GL<->D3D passes; the HUD pass on
+D3D12 would let GL go on during NGX), exclusive fullscreen (independent flip, presents above the refresh with
+tearing), vsync on (2x then halves the drawn frames at the refresh, as NVIDIA's own).
+Test: `dlssfg_test.sh` case 4 now checks presented >= 1.8 x real and real >= 80% of the cap (118 / 236 at 120).
+
 ## 9c. DLSS 5 (3D-Guided Neural Rendering) in flat-screen play: which route (2026-12-01, research only)
 
 His words (2026-12-01): "I have used many third-party DLSS5 injectors like Reshade, Optiscaler, ShortFuse, Streamline,
@@ -1031,6 +1073,11 @@ with OptiScaler_DLSSNR is the one that can take our current D3D11 DLSS call; Ren
 to D3D12. Our part now is small: keep the NGX calls conventional, detect an injector and say so in the menu, an On/Off
 row (about 0.3 round). The full options (9c.5) land with the official SDK (about 0.5 round, after 9b's D3D12 bridge).
 Nothing downloaded.**
+
+**Superseded (2026-12-01, fgperf): players use RenoDX + ReShade (DX12 install), tested by him 2026-12-01; no in-game
+options.** His words: "I've tested it with RenoDX + Reshade and it works perfectly, no need for in-game options." The
+DLSS 5 row, its status line, the Debug command, `vr_dlssnr.cpp/.hpp`, `vr_flat_dlss_nr(_dir)` and `dlss_nr_test.sh` were
+removed; 9c stays as documentation (9c.8 describes what was built and then removed).
 
 ### 9c.1 What DLSS 5 is (checked 2026-12-01)
 
@@ -1170,6 +1217,9 @@ Desktop Screen). All flat-screen only, hidden in VR.
 - RenoDX's add-on (RenoDX Discord, #dlss5): https://www.nexusmods.com/site/mods/2228 , https://github.com/clshortfuse/renodx
 
 ### 9c.8 As built: the DLSS 5 row (2026-12-01, dlss5opt) and the player's instructions (unsupported)
+
+**Removed the same day (fgperf): players use RenoDX + ReShade (DX12 install), tested by him 2026-12-01; no in-game
+options.** What follows is the record of what was built.
 
 Route (a) of 9c.4, nothing else: no injector code, no NVIDIA DLL, nothing downloaded; Quake VR never loads or calls them.
 
