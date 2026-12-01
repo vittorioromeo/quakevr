@@ -11043,6 +11043,12 @@ QVR_CYCLE(vr_coop_markers_hidden,
           "as for a player out of view.",
           {1.f, "Dimmed Marker"},
           {0.f, "Edge Arrow"})
+QVR_CYCLE(vr_coop_markers_icons,
+          "Control Scheme Icons",
+          "A small icon by each player's name on his marker: a headset for a VR player, a keyboard and mouse, or a "
+          "gamepad, as he plays now.",
+          {1.f, "On"},
+          {0.f, "Off"})
 
 // vr_menu_settings.inc: pageVrsSound
 QVR_SLIDER_BYNAME(volume, "Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "The game's sounds.")

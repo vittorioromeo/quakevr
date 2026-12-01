@@ -2062,7 +2062,9 @@ The desktop's keyboard and mouse and every pad no seat joined with drive the des
 while it plays with a headset up, else seat 0, as ever): `IN_SendKeyEvents` makes it current for the SDL events (its
 keys, its binds; cmd.c's seat markers run them as it), the mouse's motion goes to its accumulator, `IN_PadSeat` gives
 it the spare pads. Its bindings at the join are the keyboard player's (seat 1's, the config's) with the pads' layout
-where they leave a button free (`Key_SeatCopyBindings`). The headset player keeps no desktop device.
+where they leave a button free (`Key_SeatCopyBindings`). The headset player keeps no desktop device, and the desk seat
+nothing of the controllers: its move (`VR_AdjustMove`), its face buttons' bits, its comfort vignette and its local box
+(`hull::localNum`) are its own (flatseatleak, ROUND26.md).
 
 **Renderer (phase 2).** Seat 1's eyes as now. The desktop window, which shows the mirror or the spectator camera
 (vr_window.cpp, its own SceneTargets), shows the desk seat's flat view instead: its own `SceneTargets` (the spectator's
