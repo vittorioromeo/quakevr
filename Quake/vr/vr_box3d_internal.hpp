@@ -317,14 +317,11 @@ struct RagdollBodies
     // An armed humanoid's held weapons, knocked down or staggering (vr_knockdown_gun_collide; vr_box3d_gunbody.cpp): a
     // box shape each on the hand that holds it (side 0 its main weapon, 1 its left one), its place in that part's body
     // and its half sizes (metres), until it is dropped, taken, or the body dies.
-    za::Array<b3ShapeId, 2>   gun{b3_nullShapeId, b3_nullShapeId};
-    za::Array<int, 2>         gunPart{-1, -1};
-    za::Array<b3Transform, 2> gunLocal{};
-    za::Array<glm::vec3, 2>   gunHalf{glm::vec3{0.f}, glm::vec3{0.f}};
-    za::Array<int, 2>         gunProp{0, 0}; // (the weapon's edict)
-    // ... and its hand's part welded to that part while it holds it (the drawn hand's vertices blend the two: a loose
-    // wrist swung the drawn weapon about its box)
-    za::Array<b3JointId, 2>                 gunWeld{b3_nullJointId, b3_nullJointId};
+    za::Array<b3ShapeId, 2>                 gun{b3_nullShapeId, b3_nullShapeId};
+    za::Array<int, 2>                       gunPart{-1, -1};
+    za::Array<b3Transform, 2>               gunLocal{};
+    za::Array<glm::vec3, 2>                 gunHalf{glm::vec3{0.f}, glm::vec3{0.f}};
+    za::Array<int, 2>                       gunProp{0, 0}; // (the weapon's edict)
     za::Array<glm::quat, ragdoll::maxBones> struggleRest{};
     bool                                    struggleReady{false};
     // Concussed stirring (vr_knockdown_stir; vr_box3d_ragdoll.cpp stirFrame): lying down alive, from as it lands, slow

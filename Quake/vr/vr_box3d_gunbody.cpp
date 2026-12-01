@@ -135,57 +135,6 @@ void weaponBox(const qmodel_t* m, glm::vec3& mid, glm::vec3& half)
     return b3CreateHullShape(body, &sd, &box.base);
 }
 
-// Ragdoll `r`'s hand `side` (model `model`) welded where it is now to part `part` (the one its weapon's shape is on): its
-// child part the hand's drawn vertices weigh most (the grunt's hand_r on forearm_r). Null: none (a rig with no such part).
-[[nodiscard]] b3JointId weldHand(const RagdollBodies& r, const qmodel_t* model, int side, int part)
-{
-    const za::Vector<int>*       verts = nullptr;
-    const za::Vector<glm::vec3>* rest  = nullptr;
-    rigpose::Rigid               grip;
-    if (!r.rig->authored || !qvr::agarms::handSkin(model, side, verts, rest, grip))
-    {
-        return b3_nullJointId;
-    }
-    za::Array<float, ragdoll::maxBones> weight{};
-    for (const int v : *verts)
-    {
-        if (v < 0 || v >= static_cast<int>(r.rig->weights.size()))
-        {
-            continue;
-        }
-        const ragdoll::VertWeights& w = r.rig->weights[static_cast<za::SizeT>(v)];
-        for (int k = 0; k < w.n; k++)
-        {
-            weight[w.bone[k]] += w.w[k];
-        }
-    }
-    int child = -1;
-    for (int b = 0; b < r.count; b++)
-    {
-        if (r.rig->bones[b].parent == part && !partCut(r, b) && r.rig->bones[b].joint != ragdoll::Joint::Loose &&
-            weight[static_cast<za::SizeT>(b)] > 0.f &&
-            (child < 0 || weight[static_cast<za::SizeT>(b)] > weight[static_cast<za::SizeT>(child)]))
-        {
-            child = b;
-        }
-    }
-    if (child < 0)
-    {
-        return b3_nullJointId;
-    }
-    const b3BodyId         a = r.body[static_cast<za::SizeT>(part)], c = r.body[static_cast<za::SizeT>(child)];
-    const b3WorldTransform xa = b3Body_GetTransform(a), xc = b3Body_GetTransform(c);
-    const glm::quat        qa = fromB3(xa.q), qc = fromB3(xc.q);
-    b3WeldJointDef         jd = b3DefaultWeldJointDef();
-    jd.base.bodyIdA           = a;
-    jd.base.bodyIdB           = c;
-    jd.base.localFrameA       = b3Transform{b3v(glm::inverse(qa) * (glmv(xc.p) - glmv(xa.p))),
-                                            toB3(glm::normalize(glm::inverse(qa) * qc))};
-    jd.base.localFrameB       = b3Transform{b3Vec3_zero, b3Quat_identity};
-    jd.base.collideConnected  = false;
-    return b3CreateWeldJoint(world->id, &jd);
-}
-
 // The farthest two placings `a` and `b` (in one body: metres) of a box (half sizes `h`, metres) put any of its corners
 // apart (units).
 [[nodiscard]] float boxDrift(const b3Transform& a, const b3Transform& b, const glm::vec3& h)
@@ -297,7 +246,6 @@ void createRagdollGuns(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
         r.gun[static_cast<za::SizeT>(side)]     = b3_nullShapeId;
         r.gunPart[static_cast<za::SizeT>(side)] = -1;
         r.gunProp[static_cast<za::SizeT>(side)] = 0;
-        r.gunWeld[static_cast<za::SizeT>(side)] = b3_nullJointId;
     }
     const qmodel_t* model = modelOf(ent);
     if (!r.knocked || vr_knockdown_gun_collide.value == 0.f || ent->v.health <= 0.f || !r.rig || !model)
@@ -336,18 +284,16 @@ void createRagdollGuns(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
         r.gunLocal[i]        = xf;
         r.gunHalf[i]         = h;
         r.gunProp[i]         = NUM_FOR_EDICT(p);
-        r.gunWeld[i]         = weldHand(r, model, side, hand);
         if (vr_knockdown_debug.value >= 2.f)
         {
-            Con_Printf("gunbody: %d's weapon %d (side %d) a %.0f x %.0f x %.0f box on its %s%s\n",
+            Con_Printf("gunbody: %d's weapon %d (side %d) a %.0f x %.0f x %.0f box on its %s\n",
                        num,
                        r.gunProp[i],
                        side,
                        half.x * 2.f,
                        half.y * 2.f,
                        half.z * 2.f,
-                       r.rig->bones[hand].name,
-                       B3_IS_NON_NULL(r.gunWeld[i]) ? ", its hand welded to it" : "");
+                       r.rig->bones[hand].name);
         }
     }
 }
@@ -376,11 +322,6 @@ void updateRagdollGuns(RagdollBodies& r, edict_t* ent)
         {
             b3DestroyShape(r.gun[i], true);
         }
-        if (B3_IS_NON_NULL(r.gunWeld[i]) && b3Joint_IsValid(r.gunWeld[i]))
-        {
-            b3DestroyJoint(r.gunWeld[i], true); // (its wrist loose again)
-        }
-        r.gunWeld[i] = b3_nullJointId;
         if (vr_knockdown_debug.value >= 2.f)
         {
             Con_Printf("gunbody: %d's weapon %d box off (%s)\n",
@@ -409,24 +350,6 @@ void fitRagdollGuns(RagdollBodies& r, edict_t* ent, const Slot& s)
         }
         // (Remade only past the tolerance: a new shape's contacts begin again, without their last step's push.)
         const float drift = boxDrift(xf, r.gunLocal[i], r.gunHalf[i]);
-        if (vr_knockdown_debug.value >= 4.f && B3_IS_NON_NULL(r.gunWeld[i]))
-        {
-            const glm::quat rel = glm::inverse(fromB3(b3Body_GetRotation(b3Joint_GetBodyA(r.gunWeld[i])))) *
-                                  fromB3(b3Body_GetRotation(b3Joint_GetBodyB(r.gunWeld[i])));
-            const glm::quat fit = fromB3(xf.q);
-            Con_Printf("gunfit: rel %.3f %.3f %.3f %.3f fit %.3f %.3f %.3f %.3f p %.1f %.1f %.1f\n",
-                       rel.w,
-                       rel.x,
-                       rel.y,
-                       rel.z,
-                       fit.w,
-                       fit.x,
-                       fit.y,
-                       fit.z,
-                       xf.p.x * world->m2u,
-                       xf.p.y * world->m2u,
-                       xf.p.z * world->m2u);
-        }
         if (drift <= gunRefit)
         {
             continue;
