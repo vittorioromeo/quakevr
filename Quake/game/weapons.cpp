@@ -4818,7 +4818,7 @@ void s_explode1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::s_explode1);
 	// void() s_explode1 = [0, s_explode2] { }
-	QCPP_STATE(0.0f, G->s_explode2);
+	game::self ().state (0.0f, G->s_explode2);
 }
 
 // weapons.qc:2653
@@ -4827,7 +4827,7 @@ void s_explode2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::s_explode2);
 	// void() s_explode2 = [1, s_explode3] { }
-	QCPP_STATE(1.0f, G->s_explode3);
+	game::self ().state (1.0f, G->s_explode3);
 }
 
 // weapons.qc:2654
@@ -4836,7 +4836,7 @@ void s_explode3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::s_explode3);
 	// void() s_explode3 = [2, s_explode4] { }
-	QCPP_STATE(2.0f, G->s_explode4);
+	game::self ().state (2.0f, G->s_explode4);
 }
 
 // weapons.qc:2655
@@ -4845,7 +4845,7 @@ void s_explode4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::s_explode4);
 	// void() s_explode4 = [3, s_explode5] { }
-	QCPP_STATE(3.0f, G->s_explode5);
+	game::self ().state (3.0f, G->s_explode5);
 }
 
 // weapons.qc:2656
@@ -4854,7 +4854,7 @@ void s_explode5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::s_explode5);
 	// void() s_explode5 = [4, s_explode6] { }
-	QCPP_STATE(4.0f, G->s_explode6);
+	game::self ().state (4.0f, G->s_explode6);
 }
 
 // weapons.qc:2657
@@ -4863,7 +4863,7 @@ void s_explode6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::s_explode6);
 	// void() s_explode6 = [5, SUB_Remove] { }
-	QCPP_STATE(5.0f, G->SUB_Remove);
+	game::self ().state (5.0f, G->SUB_Remove);
 }
 
 // weapons.qc:2660

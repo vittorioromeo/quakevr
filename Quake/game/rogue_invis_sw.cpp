@@ -97,7 +97,7 @@ void sword_stand1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_stand1);
 	// void()    sword_stand1    =[    $stand1,    sword_stand1    ] {ai_stand();};
-	QCPP_STATE(0.0f, G->sword_stand1);
+	game::self ().state (0.0f, G->sword_stand1);
 	qc::ai_stand ();
 }
 
@@ -107,7 +107,7 @@ void sword_run1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_run1);
 	// void()    sword_run1    =[    $runb1,        sword_run2    ]
-	QCPP_STATE(1.0f, G->sword_run2);
+	game::self ().state (1.0f, G->sword_run2);
 	// {self.effects = EF_DIMLIGHT; ai_run(14);};
 	game::self ().set (&qfields::effects, G->FL_CLIENT_);
 	qc::ai_run(14.0f);
@@ -119,7 +119,7 @@ void sword_run2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_run2);
 	// void()  sword_run2  =[  $runb2,     sword_run3  ] {ai_run(14);};
-	QCPP_STATE(2.0f, G->sword_run3);
+	game::self ().state (2.0f, G->sword_run3);
 	qc::ai_run (14.0f);
 }
 
@@ -129,7 +129,7 @@ void sword_run3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_run3);
 	// void()  sword_run3  =[  $runb3,     sword_run4  ] {ai_run(14);};
-	QCPP_STATE(3.0f, G->sword_run4);
+	game::self ().state (3.0f, G->sword_run4);
 	qc::ai_run (14.0f);
 }
 
@@ -139,7 +139,7 @@ void sword_run4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_run4);
 	// void()  sword_run4  =[  $runb4,     sword_run5  ] {ai_run(14);};
-	QCPP_STATE(4.0f, G->sword_run5);
+	game::self ().state (4.0f, G->sword_run5);
 	qc::ai_run (14.0f);
 }
 
@@ -149,7 +149,7 @@ void sword_run5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_run5);
 	// void()  sword_run5  =[  $runb5,     sword_run6  ] {ai_run(14);};
-	QCPP_STATE(5.0f, G->sword_run6);
+	game::self ().state (5.0f, G->sword_run6);
 	qc::ai_run (14.0f);
 }
 
@@ -159,7 +159,7 @@ void sword_run6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_run6);
 	// void()  sword_run6  =[  $runb6,     sword_run7  ] {ai_run(14);};
-	QCPP_STATE(6.0f, G->sword_run7);
+	game::self ().state (6.0f, G->sword_run7);
 	qc::ai_run (14.0f);
 }
 
@@ -169,7 +169,7 @@ void sword_run7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_run7);
 	// void()  sword_run7  =[  $runb7,     sword_run8  ] {ai_run(14);};
-	QCPP_STATE(7.0f, G->sword_run8);
+	game::self ().state (7.0f, G->sword_run8);
 	qc::ai_run (14.0f);
 }
 
@@ -179,7 +179,7 @@ void sword_run8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_run8);
 	// void()  sword_run8  =[  $runb8,     sword_run1  ] {ai_run(14);};
-	QCPP_STATE(8.0f, G->sword_run1);
+	game::self ().state (8.0f, G->sword_run1);
 	qc::ai_run (14.0f);
 }
 
@@ -189,7 +189,7 @@ void sword_atk1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk1);
 	// void()    sword_atk1    =[    $attackb1,        sword_atk2    ]
-	QCPP_STATE(9.0f, G->sword_atk2);
+	self.state (9.0f, G->sword_atk2);
 	// {sound(self,0,"knight/sword1.wav", 1, 1);ai_charge(14);};
 	qc::sound (self, 0.0f, qstr::knight_sword1_wav, 1.0f, 1.0f);
 	qc::ai_charge (self, 14.0f);
@@ -201,7 +201,7 @@ void sword_atk2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk2);
 	// void()  sword_atk2  =[  $attackb2,      sword_atk3  ] {ai_charge(14);};
-	QCPP_STATE(10.0f, G->sword_atk3);
+	self.state (10.0f, G->sword_atk3);
 	qc::ai_charge (self, 14.0f);
 }
 
@@ -211,7 +211,7 @@ void sword_atk3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk3);
 	// void()  sword_atk3  =[  $attackb3,      sword_atk4  ] {ai_charge(14);};
-	QCPP_STATE(11.0f, G->sword_atk4);
+	self.state (11.0f, G->sword_atk4);
 	qc::ai_charge (self, 14.0f);
 }
 
@@ -221,7 +221,7 @@ void sword_atk4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk4);
 	// void()  sword_atk4  =[  $attackb4,      sword_atk5  ] {ai_charge(14);};
-	QCPP_STATE(12.0f, G->sword_atk5);
+	self.state (12.0f, G->sword_atk5);
 	qc::ai_charge (self, 14.0f);
 }
 
@@ -231,7 +231,7 @@ void sword_atk5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk5);
 	// void()    sword_atk5    =[    $attackb5,        sword_atk6    ] {ai_melee();};
-	QCPP_STATE(13.0f, G->sword_atk6);
+	game::self ().state (13.0f, G->sword_atk6);
 	qc::ai_melee ();
 }
 
@@ -241,7 +241,7 @@ void sword_atk6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk6);
 	// void()    sword_atk6    =[    $attackb6,        sword_atk7    ] {ai_melee();};
-	QCPP_STATE(14.0f, G->sword_atk7);
+	game::self ().state (14.0f, G->sword_atk7);
 	qc::ai_melee ();
 }
 
@@ -251,7 +251,7 @@ void sword_atk7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk7);
 	// void()    sword_atk7    =[    $attackb7,        sword_atk8    ] {ai_melee();};
-	QCPP_STATE(15.0f, G->sword_atk8);
+	game::self ().state (15.0f, G->sword_atk8);
 	qc::ai_melee ();
 }
 
@@ -261,7 +261,7 @@ void sword_atk8 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk8);
 	// void()  sword_atk8  =[  $attackb8,      sword_atk9  ] {ai_charge(14);};
-	QCPP_STATE(16.0f, G->sword_atk9);
+	self.state (16.0f, G->sword_atk9);
 	qc::ai_charge (self, 14.0f);
 }
 
@@ -271,7 +271,7 @@ void sword_atk9 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk9);
 	// void()  sword_atk9  =[  $attackb9,      sword_atk10] {ai_charge(14);};
-	QCPP_STATE(17.0f, G->sword_atk10);
+	self.state (17.0f, G->sword_atk10);
 	qc::ai_charge (self, 14.0f);
 }
 
@@ -281,7 +281,7 @@ void sword_atk10 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk10);
 	// void()  sword_atk10=[   $attackb10,     sword_run1  ] {ai_charge(14);};
-	QCPP_STATE(18.0f, G->sword_run1);
+	self.state (18.0f, G->sword_run1);
 	qc::ai_charge (self, 14.0f);
 }
 
@@ -291,7 +291,7 @@ void sword_die1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_die1);
 	// void()    sword_die1    =[    $death1,    sword_die2    ] {};
-	QCPP_STATE(19.0f, G->sword_die2);
+	game::self ().state (19.0f, G->sword_die2);
 }
 
 // rogue_invis_sw.qc:92
@@ -300,7 +300,7 @@ void sword_die2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_die2);
 	// void()    sword_die2    =[    $death2,    sword_die3    ] {};
-	QCPP_STATE(20.0f, G->sword_die3);
+	game::self ().state (20.0f, G->sword_die3);
 }
 
 // rogue_invis_sw.qc:93
@@ -309,7 +309,7 @@ void sword_die3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_die3);
 	// void()  sword_die3  =[  $death3,    sword_die4  ]
-	QCPP_STATE(21.0f, G->sword_die4);
+	self.state (21.0f, G->sword_die4);
 	// {self.solid = SOLID_NOT;};
 	self.set (&qfields::solid, 0.0f);
 }
@@ -320,7 +320,7 @@ void sword_die4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_die4);
 	// void()    sword_die4    =[    $death4,    sword_die5    ] {};
-	QCPP_STATE(22.0f, G->sword_die5);
+	game::self ().state (22.0f, G->sword_die5);
 }
 
 // rogue_invis_sw.qc:96
@@ -329,7 +329,7 @@ void sword_die5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_die5);
 	// void()    sword_die5    =[    $death5,    sword_die6    ] {};
-	QCPP_STATE(23.0f, G->sword_die6);
+	game::self ().state (23.0f, G->sword_die6);
 }
 
 // rogue_invis_sw.qc:97
@@ -338,7 +338,7 @@ void sword_die6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_die6);
 	// void()    sword_die6    =[    $death6,    sword_die7    ] {};
-	QCPP_STATE(24.0f, G->sword_die7);
+	game::self ().state (24.0f, G->sword_die7);
 }
 
 // rogue_invis_sw.qc:98
@@ -347,7 +347,7 @@ void sword_die7 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_die7);
 	// void()    sword_die7    =[    $death7,    sword_die8    ]
-	QCPP_STATE(25.0f, G->sword_die8);
+	self.state (25.0f, G->sword_die8);
 	// { sound(self, 1, "player/axhit2.wav", 0.5, ATTN_NORM);};
 	qc::sound (self, 1.0f, qstr::player_axhit2_wav, 0.5f, G->TRUE_);
 }
@@ -358,7 +358,7 @@ void sword_die8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_die8);
 	// void()    sword_die8    =[    $death8,    sword_die9    ] {};
-	QCPP_STATE(26.0f, G->sword_die9);
+	game::self ().state (26.0f, G->sword_die9);
 }
 
 // rogue_invis_sw.qc:101
@@ -367,7 +367,7 @@ void sword_die9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_die9);
 	// void()    sword_die9    =[    $death9,    sword_die10] {};
-	QCPP_STATE(27.0f, G->sword_die10);
+	game::self ().state (27.0f, G->sword_die10);
 }
 
 // rogue_invis_sw.qc:102
@@ -376,7 +376,7 @@ void sword_die10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_die10);
 	// void()  sword_die10=[   $death10,   sword_die10] {};
-	QCPP_STATE(28.0f, G->sword_die10);
+	game::self ().state (28.0f, G->sword_die10);
 }
 
 // rogue_invis_sw.qc:104
@@ -385,7 +385,7 @@ void sword_dieb1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_dieb1);
 	// void()    sword_dieb1    =[    $deathb1,    sword_dieb2    ] {};
-	QCPP_STATE(29.0f, G->sword_dieb2);
+	game::self ().state (29.0f, G->sword_dieb2);
 }
 
 // rogue_invis_sw.qc:105
@@ -394,7 +394,7 @@ void sword_dieb2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_dieb2);
 	// void()    sword_dieb2    =[    $deathb2,    sword_dieb3    ] {};
-	QCPP_STATE(30.0f, G->sword_dieb3);
+	game::self ().state (30.0f, G->sword_dieb3);
 }
 
 // rogue_invis_sw.qc:106
@@ -403,7 +403,7 @@ void sword_dieb3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_dieb3);
 	// void()  sword_dieb3 =[  $deathb3,   sword_dieb4 ]
-	QCPP_STATE(31.0f, G->sword_dieb4);
+	self.state (31.0f, G->sword_dieb4);
 	// {self.solid = SOLID_NOT;};
 	self.set (&qfields::solid, 0.0f);
 }
@@ -414,7 +414,7 @@ void sword_dieb4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_dieb4);
 	// void()    sword_dieb4    =[    $deathb4,    sword_dieb5    ] {};
-	QCPP_STATE(32.0f, G->sword_dieb5);
+	game::self ().state (32.0f, G->sword_dieb5);
 }
 
 // rogue_invis_sw.qc:109
@@ -423,7 +423,7 @@ void sword_dieb5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_dieb5);
 	// void()    sword_dieb5    =[    $deathb5,    sword_dieb6    ] {};
-	QCPP_STATE(33.0f, G->sword_dieb6);
+	game::self ().state (33.0f, G->sword_dieb6);
 }
 
 // rogue_invis_sw.qc:110
@@ -432,7 +432,7 @@ void sword_dieb6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_dieb6);
 	// void()    sword_dieb6    =[    $deathb6,    sword_dieb7    ] {};
-	QCPP_STATE(34.0f, G->sword_dieb7);
+	game::self ().state (34.0f, G->sword_dieb7);
 }
 
 // rogue_invis_sw.qc:111
@@ -441,7 +441,7 @@ void sword_dieb7 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_dieb7);
 	// void()    sword_dieb7    =[    $deathb7,    sword_dieb8    ]
-	QCPP_STATE(35.0f, G->sword_dieb8);
+	self.state (35.0f, G->sword_dieb8);
 	// { sound(self, 1, "player/axhit2.wav", 0.5, ATTN_NORM); };
 	qc::sound (self, 1.0f, qstr::player_axhit2_wav, 0.5f, G->TRUE_);
 }
@@ -452,7 +452,7 @@ void sword_dieb8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_dieb8);
 	// void()    sword_dieb8    =[    $deathb8,    sword_dieb9    ] {};
-	QCPP_STATE(36.0f, G->sword_dieb9);
+	game::self ().state (36.0f, G->sword_dieb9);
 }
 
 // rogue_invis_sw.qc:114
@@ -461,7 +461,7 @@ void sword_dieb9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_dieb9);
 	// void()    sword_dieb9    =[    $deathb9,    sword_dieb10] {};
-	QCPP_STATE(37.0f, G->sword_dieb10);
+	game::self ().state (37.0f, G->sword_dieb10);
 }
 
 // rogue_invis_sw.qc:115
@@ -470,7 +470,7 @@ void sword_dieb10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_dieb10);
 	// void()    sword_dieb10 = [ $deathb10,    sword_dieb11] {};
-	QCPP_STATE(38.0f, G->sword_dieb11);
+	game::self ().state (38.0f, G->sword_dieb11);
 }
 
 // rogue_invis_sw.qc:116
@@ -479,7 +479,7 @@ void sword_dieb11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_dieb11);
 	// void()    sword_dieb11 = [ $deathb11,    sword_dieb11] {};
-	QCPP_STATE(39.0f, G->sword_dieb11);
+	game::self ().state (39.0f, G->sword_dieb11);
 }
 
 // rogue_invis_sw.qc:119

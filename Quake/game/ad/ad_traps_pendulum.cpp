@@ -1011,7 +1011,7 @@ void ad_pend_idle1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_idle1);
 	// void() ad_pend_idle1 =[ $pend_frame1, ad_pend_idle1 ] {};
-	QCPP_STATE(0.0f, G->ad_pend_idle1);
+	game::self ().state (0.0f, G->ad_pend_idle1);
 }
 
 // ad/ad_traps_pendulum.qc:123
@@ -1020,7 +1020,7 @@ void ad_pend_idle21 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_idle21);
 	// void() ad_pend_idle21 =[ $pend_frame13, ad_pend_idle21 ] {};
-	QCPP_STATE(12.0f, G->ad_pend_idle21);
+	game::self ().state (12.0f, G->ad_pend_idle21);
 }
 
 // ad/ad_traps_pendulum.qc:128
@@ -1031,7 +1031,7 @@ void ad_pend_swing1 (Ent self)
 	float t0;
 	int t1;
 	// void() ad_pend_swing1 =[ $pend_frame1, ad_pend_swing2 ] {
-	QCPP_STATE(0.0f, G->ad_pend_swing2);
+	self.state (0.0f, G->ad_pend_swing2);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.think = ad_pend_idle1;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
@@ -1077,7 +1077,7 @@ void ad_pend_swing2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing2);
 	// void() ad_pend_swing2 =[ $pend_frame2, ad_pend_swing3 ] { ad_trap_pendsize(1);};
-	QCPP_STATE(1.0f, G->ad_pend_swing3);
+	self.state (1.0f, G->ad_pend_swing3);
 	qc::ad_trap_pendsize (self, 1.0f);
 }
 
@@ -1087,7 +1087,7 @@ void ad_pend_swing3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing3);
 	// void() ad_pend_swing3 =[ $pend_frame3, ad_pend_swing4 ] { ad_trap_pendsize(2);};
-	QCPP_STATE(2.0f, G->ad_pend_swing4);
+	self.state (2.0f, G->ad_pend_swing4);
 	qc::ad_trap_pendsize (self, 2.0f);
 }
 
@@ -1097,7 +1097,7 @@ void ad_pend_swing4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing4);
 	// void() ad_pend_swing4 =[ $pend_frame4, ad_pend_swing5 ] { ad_trap_pendsize(3);
-	QCPP_STATE(3.0f, G->ad_pend_swing5);
+	self.state (3.0f, G->ad_pend_swing5);
 	qc::ad_trap_pendsize (self, 3.0f);
 	// sound ( self, ad_CHAN_VOICE, self.noise1, 0.5, ad_ATTN_NORM);};
 	F(OFS_PARM2) = self->noise1.bits ();
@@ -1114,7 +1114,7 @@ void ad_pend_swing5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing5);
 	// void() ad_pend_swing5 =[ $pend_frame5,  ad_pend_swing6 ] {ad_trap_pendsize(4);};
-	QCPP_STATE(4.0f, G->ad_pend_swing6);
+	self.state (4.0f, G->ad_pend_swing6);
 	qc::ad_trap_pendsize (self, 4.0f);
 }
 
@@ -1124,7 +1124,7 @@ void ad_pend_swing6 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing6);
 	// void() ad_pend_swing6 =[ $pend_frame6,  ad_pend_swing7 ] {ad_trap_pendsize(5);};
-	QCPP_STATE(5.0f, G->ad_pend_swing7);
+	self.state (5.0f, G->ad_pend_swing7);
 	qc::ad_trap_pendsize (self, 5.0f);
 }
 
@@ -1134,7 +1134,7 @@ void ad_pend_swing7 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing7);
 	// void() ad_pend_swing7 =[ $pend_frame7,  ad_pend_swing8 ] {ad_trap_pendsize(6);};
-	QCPP_STATE(6.0f, G->ad_pend_swing8);
+	self.state (6.0f, G->ad_pend_swing8);
 	qc::ad_trap_pendsize (self, 6.0f);
 }
 
@@ -1144,7 +1144,7 @@ void ad_pend_swing8 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing8);
 	// void() ad_pend_swing8 =[ $pend_frame8,  ad_pend_swing9 ] {ad_trap_pendsize(7);};
-	QCPP_STATE(7.0f, G->ad_pend_swing9);
+	self.state (7.0f, G->ad_pend_swing9);
 	qc::ad_trap_pendsize (self, 7.0f);
 }
 
@@ -1154,7 +1154,7 @@ void ad_pend_swing9 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing9);
 	// void() ad_pend_swing9 =[ $pend_frame9,  ad_pend_swing10 ] {ad_trap_pendsize(8);};
-	QCPP_STATE(8.0f, G->ad_pend_swing10);
+	self.state (8.0f, G->ad_pend_swing10);
 	qc::ad_trap_pendsize (self, 8.0f);
 }
 
@@ -1164,7 +1164,7 @@ void ad_pend_swing10 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing10);
 	// void() ad_pend_swing10 =[ $pend_frame10, ad_pend_swing11 ] {ad_trap_pendsize(9);};
-	QCPP_STATE(9.0f, G->ad_pend_swing11);
+	self.state (9.0f, G->ad_pend_swing11);
 	qc::ad_trap_pendsize (self, 9.0f);
 }
 
@@ -1174,7 +1174,7 @@ void ad_pend_swing11 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing11);
 	// void() ad_pend_swing11 =[ $pend_frame11, ad_pend_swing12 ] {ad_trap_pendsize(10);};
-	QCPP_STATE(10.0f, G->ad_pend_swing12);
+	self.state (10.0f, G->ad_pend_swing12);
 	qc::ad_trap_pendsize (self, 10.0f);
 }
 
@@ -1184,7 +1184,7 @@ void ad_pend_swing12 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing12);
 	// void() ad_pend_swing12 =[ $pend_frame12, ad_pend_swing13 ] {ad_trap_pendsize(11);};
-	QCPP_STATE(11.0f, G->ad_pend_swing13);
+	self.state (11.0f, G->ad_pend_swing13);
 	qc::ad_trap_pendsize (self, 11.0f);
 }
 
@@ -1194,7 +1194,7 @@ void ad_pend_swing13 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing13);
 	// void() ad_pend_swing13 =[ $pend_frame13, ad_pend_swing21 ] {ad_trap_pendsize(12);};
-	QCPP_STATE(12.0f, G->ad_pend_swing21);
+	self.state (12.0f, G->ad_pend_swing21);
 	qc::ad_trap_pendsize (self, 12.0f);
 }
 
@@ -1206,7 +1206,7 @@ void ad_pend_swing21 (Ent self)
 	float t0;
 	int t1;
 	// void() ad_pend_swing21 =[ $pend_frame13, ad_pend_swing22 ] {
-	QCPP_STATE(12.0f, G->ad_pend_swing22);
+	self.state (12.0f, G->ad_pend_swing22);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.think = ad_pend_idle21;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
@@ -1252,7 +1252,7 @@ void ad_pend_swing22 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing22);
 	// void() ad_pend_swing22 =[ $pend_frame12, ad_pend_swing23 ] {ad_trap_pendsize(11);};
-	QCPP_STATE(11.0f, G->ad_pend_swing23);
+	self.state (11.0f, G->ad_pend_swing23);
 	qc::ad_trap_pendsize (self, 11.0f);
 }
 
@@ -1262,7 +1262,7 @@ void ad_pend_swing23 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing23);
 	// void() ad_pend_swing23 =[ $pend_frame11, ad_pend_swing24 ] {ad_trap_pendsize(10);};
-	QCPP_STATE(10.0f, G->ad_pend_swing24);
+	self.state (10.0f, G->ad_pend_swing24);
 	qc::ad_trap_pendsize (self, 10.0f);
 }
 
@@ -1272,7 +1272,7 @@ void ad_pend_swing24 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing24);
 	// void() ad_pend_swing24 =[ $pend_frame10, ad_pend_swing25 ] {ad_trap_pendsize(9);
-	QCPP_STATE(9.0f, G->ad_pend_swing25);
+	self.state (9.0f, G->ad_pend_swing25);
 	qc::ad_trap_pendsize (self, 9.0f);
 	// sound ( self, ad_CHAN_VOICE, self.noise1, 0.5, ad_ATTN_NORM);};
 	F(OFS_PARM2) = self->noise1.bits ();
@@ -1289,7 +1289,7 @@ void ad_pend_swing25 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing25);
 	// void() ad_pend_swing25 =[ $pend_frame9, ad_pend_swing26 ] {ad_trap_pendsize(8);};
-	QCPP_STATE(8.0f, G->ad_pend_swing26);
+	self.state (8.0f, G->ad_pend_swing26);
 	qc::ad_trap_pendsize (self, 8.0f);
 }
 
@@ -1299,7 +1299,7 @@ void ad_pend_swing26 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing26);
 	// void() ad_pend_swing26 =[ $pend_frame8, ad_pend_swing27 ] {ad_trap_pendsize(7);};
-	QCPP_STATE(7.0f, G->ad_pend_swing27);
+	self.state (7.0f, G->ad_pend_swing27);
 	qc::ad_trap_pendsize (self, 7.0f);
 }
 
@@ -1309,7 +1309,7 @@ void ad_pend_swing27 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing27);
 	// void() ad_pend_swing27 =[ $pend_frame7, ad_pend_swing28 ] {ad_trap_pendsize(6);};
-	QCPP_STATE(6.0f, G->ad_pend_swing28);
+	self.state (6.0f, G->ad_pend_swing28);
 	qc::ad_trap_pendsize (self, 6.0f);
 }
 
@@ -1319,7 +1319,7 @@ void ad_pend_swing28 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing28);
 	// void() ad_pend_swing28 =[ $pend_frame6, ad_pend_swing29 ] {ad_trap_pendsize(5);};
-	QCPP_STATE(5.0f, G->ad_pend_swing29);
+	self.state (5.0f, G->ad_pend_swing29);
 	qc::ad_trap_pendsize (self, 5.0f);
 }
 
@@ -1329,7 +1329,7 @@ void ad_pend_swing29 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing29);
 	// void() ad_pend_swing29 =[ $pend_frame5, ad_pend_swing30 ] {ad_trap_pendsize(4);};
-	QCPP_STATE(4.0f, G->ad_pend_swing30);
+	self.state (4.0f, G->ad_pend_swing30);
 	qc::ad_trap_pendsize (self, 4.0f);
 }
 
@@ -1339,7 +1339,7 @@ void ad_pend_swing30 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing30);
 	// void() ad_pend_swing30 =[ $pend_frame4, ad_pend_swing31 ] {ad_trap_pendsize(3);};
-	QCPP_STATE(3.0f, G->ad_pend_swing31);
+	self.state (3.0f, G->ad_pend_swing31);
 	qc::ad_trap_pendsize (self, 3.0f);
 }
 
@@ -1349,7 +1349,7 @@ void ad_pend_swing31 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing31);
 	// void() ad_pend_swing31 =[ $pend_frame3, ad_pend_swing32 ] {ad_trap_pendsize(2);};
-	QCPP_STATE(2.0f, G->ad_pend_swing32);
+	self.state (2.0f, G->ad_pend_swing32);
 	qc::ad_trap_pendsize (self, 2.0f);
 }
 
@@ -1359,7 +1359,7 @@ void ad_pend_swing32 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing32);
 	// void() ad_pend_swing32 =[ $pend_frame2, ad_pend_swing33 ] {ad_trap_pendsize(1);};
-	QCPP_STATE(1.0f, G->ad_pend_swing33);
+	self.state (1.0f, G->ad_pend_swing33);
 	qc::ad_trap_pendsize (self, 1.0f);
 }
 
@@ -1369,7 +1369,7 @@ void ad_pend_swing33 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing33);
 	// void() ad_pend_swing33 =[ $pend_frame1, ad_pend_swing1 ] {ad_trap_pendsize(0);};
-	QCPP_STATE(0.0f, G->ad_pend_swing1);
+	self.state (0.0f, G->ad_pend_swing1);
 	qc::ad_trap_pendsize (self, 0.0f);
 }
 

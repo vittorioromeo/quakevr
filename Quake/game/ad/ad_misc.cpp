@@ -220,7 +220,7 @@ void ad_misc_ebox_0 (Ent self)
 	const FnFrame frame (fnum::ad_misc_ebox_0);
 	float t0;
 	// void() ad_misc_ebox_0 = [0, ad_misc_ebox_0] {
-	QCPP_STATE(0.0f, G->ad_misc_ebox_0);
+	self.state (0.0f, G->ad_misc_ebox_0);
 	// if (self.ad_attack_finished < time) {
 	if (self->ad_attack_finished < G->time)
 	{
@@ -1531,7 +1531,7 @@ void ad_s_splash1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_splash1);
 	// void() ad_s_splash1 = [0, ad_s_splash2] {self.nextthink = time+0.05;};
-	QCPP_STATE(0.0f, G->ad_s_splash2);
+	self.state (0.0f, G->ad_s_splash2);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
@@ -1541,7 +1541,7 @@ void ad_s_splash2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_splash2);
 	// void() ad_s_splash2 = [1, ad_s_splash3] {self.nextthink = time+0.05;};
-	QCPP_STATE(1.0f, G->ad_s_splash3);
+	self.state (1.0f, G->ad_s_splash3);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
@@ -1551,7 +1551,7 @@ void ad_s_splash3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_splash3);
 	// void() ad_s_splash3 = [2, ad_s_splash4] {self.nextthink = time+0.05;};
-	QCPP_STATE(2.0f, G->ad_s_splash4);
+	self.state (2.0f, G->ad_s_splash4);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
@@ -1561,7 +1561,7 @@ void ad_s_splash4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_splash4);
 	// void() ad_s_splash4 = [3, ad_s_splash5] {self.nextthink = time+0.05;};
-	QCPP_STATE(3.0f, G->ad_s_splash5);
+	self.state (3.0f, G->ad_s_splash5);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
@@ -1571,7 +1571,7 @@ void ad_s_splash5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_splash5);
 	// void() ad_s_splash5 = [4, ad_s_splash6] {self.nextthink = time+0.05;};
-	QCPP_STATE(4.0f, G->ad_s_splash6);
+	self.state (4.0f, G->ad_s_splash6);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
@@ -1581,7 +1581,7 @@ void ad_s_splash6 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_splash6);
 	// void() ad_s_splash6 = [5, ad_misc_drip_reset] {self.nextthink = time+0.05;};
-	QCPP_STATE(5.0f, G->ad_misc_drip_reset);
+	self.state (5.0f, G->ad_misc_drip_reset);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
@@ -2182,7 +2182,7 @@ void ad_misc_sparks_fade1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_sparks_fade1);
 	// void() ad_misc_sparks_fade1 = [0, ad_misc_sparks_fade2] {self.alpha = 0.8; self.nextthink = time + 0.05;};
-	QCPP_STATE(0.0f, G->ad_misc_sparks_fade2);
+	self.state (0.0f, G->ad_misc_sparks_fade2);
 	self.set (&qfields::alpha, 0.800000012f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
@@ -2193,7 +2193,7 @@ void ad_misc_sparks_fade2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_sparks_fade2);
 	// void() ad_misc_sparks_fade2 = [0, ad_misc_sparks_fade3] {self.alpha = 0.6; self.nextthink = time + 0.05;};
-	QCPP_STATE(0.0f, G->ad_misc_sparks_fade3);
+	self.state (0.0f, G->ad_misc_sparks_fade3);
 	self.set (&qfields::alpha, 0.600000024f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
@@ -2204,7 +2204,7 @@ void ad_misc_sparks_fade3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_sparks_fade3);
 	// void() ad_misc_sparks_fade3 = [0, ad_misc_sparks_fade4] {self.alpha = 0.4; self.nextthink = time + 0.05;};
-	QCPP_STATE(0.0f, G->ad_misc_sparks_fade4);
+	self.state (0.0f, G->ad_misc_sparks_fade4);
 	self.set (&qfields::alpha, 0.400000006f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
@@ -2215,7 +2215,7 @@ void ad_misc_sparks_fade4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_sparks_fade4);
 	// void() ad_misc_sparks_fade4 = [0, ad_SUB_Remove] {self.alpha = 0.2; self.nextthink = time + 0.05;};
-	QCPP_STATE(0.0f, G->ad_SUB_Remove);
+	self.state (0.0f, G->ad_SUB_Remove);
 	self.set (&qfields::alpha, 0.200000003f);
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }

@@ -313,7 +313,7 @@ void orb_stand1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_stand1);
 	// void() orb_stand1 = [$hover1, orb_stand1] {ai_stand();};
-	QCPP_STATE(0.0f, G->orb_stand1);
+	game::self ().state (0.0f, G->orb_stand1);
 	qc::ai_stand ();
 }
 
@@ -323,7 +323,7 @@ void orb_walk1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_walk1);
 	// void() orb_walk1 = [$hover1, orb_walk1] {ai_walk(8); Orb_idlesound();};
-	QCPP_STATE(0.0f, G->orb_walk1);
+	game::self ().state (0.0f, G->orb_walk1);
 	qc::ai_walk (8.0f);
 	qc::Orb_idlesound (game::self ());
 }
@@ -334,7 +334,7 @@ void orb_side1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_side1);
 	// void() orb_side1 = [$hover1, orb_side1] {ai_face(); ai_run(16); Orb_idlesound();};
-	QCPP_STATE(0.0f, G->orb_side1);
+	game::self ().state (0.0f, G->orb_side1);
 	qc::ai_face (game::self ());
 	qc::ai_run (16.0f);
 	qc::Orb_idlesound (game::self ());
@@ -346,7 +346,7 @@ void orb_run1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_run1);
 	// void() orb_run1 = [$hover1, orb_run1] {ai_run(16); Orb_idlesound();};
-	QCPP_STATE(0.0f, G->orb_run1);
+	game::self ().state (0.0f, G->orb_run1);
 	qc::ai_run (16.0f);
 	qc::Orb_idlesound (game::self ());
 }
@@ -358,7 +358,7 @@ void orb_fast1 (Ent self)
 	const FnFrame frame (fnum::orb_fast1);
 	float t0;
 	// void() orb_fast1 = [$hover1, orb_fast2] {self.ammo_nails = 1 + floor(random() * 3 + 0.5); ai_face();};
-	QCPP_STATE(0.0f, G->orb_fast2);
+	self.state (0.0f, G->orb_fast2);
 	t0 = qbi::random() * 3.0f;
 	t0 = 1.0f + qbi::floor(t0 + 0.5f);
 	self.set (&qfields::ammo_nails, t0);
@@ -371,7 +371,7 @@ void orb_fast2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_fast2);
 	// void() orb_fast2 = [$blink1, orb_fast3] {};
-	QCPP_STATE(1.0f, G->orb_fast3);
+	game::self ().state (1.0f, G->orb_fast3);
 }
 
 // vr_mg3_orb.qc:171
@@ -380,7 +380,7 @@ void orb_fast3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_fast3);
 	// void() orb_fast3 = [$blink2, orb_fast4] {self.nextthink = time + 0.3; ai_face();};
-	QCPP_STATE(2.0f, G->orb_fast4);
+	self.state (2.0f, G->orb_fast4);
 	self.set (&qfields::nextthink, G->time + 0.300000012f);
 	qc::ai_face(self);
 }
@@ -393,7 +393,7 @@ void orb_fast4 ()
 	const Ent self = game::self ();
 	float t0;
 	// void() orb_fast4 = [$hover1, orb_fast5]
-	QCPP_STATE(0.0f, G->orb_fast5);
+	self.state (0.0f, G->orb_fast5);
 	// if(VR_AimCone_Wait(orb_fast4, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
 	t0 = qc::VR_AimCone_Wait(self, G->orb_fast4, G->TRUE_) != 0.0f;
 	if (QI(t0))
@@ -423,7 +423,7 @@ void orb_fast5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_fast5);
 	// void() orb_fast5 = [$blink2, orb_run1] {ai_face(); SUB_AttackFinished(2); OrbAttackFinished();};
-	QCPP_STATE(2.0f, G->orb_run1);
+	self.state (2.0f, G->orb_run1);
 	qc::ai_face (self);
 	qc::SUB_AttackFinished (self, 2.0f);
 	qc::OrbAttackFinished (self);
@@ -435,7 +435,7 @@ void orb_pain1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_pain1);
 	// void() orb_pain1 = [$blink2, orb_pain2] {self.ammo_shells = 3; self.nextthink = time + 0.2;};
-	QCPP_STATE(2.0f, G->orb_pain2);
+	self.state (2.0f, G->orb_pain2);
 	self.set (&qfields::ammo_shells, 3.0f);
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 }
@@ -446,7 +446,7 @@ void orb_pain2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_pain2);
 	// void() orb_pain2 = [$blink2, orb_pain3]
-	QCPP_STATE(2.0f, G->orb_pain3);
+	self.state (2.0f, G->orb_pain3);
 	// MG3_PainLightning('0 0 0');
 	qc::MG3_PainLightning(self, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = time + 0.3;
@@ -468,7 +468,7 @@ void orb_pain3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_pain3);
 	// void() orb_pain3 = [$blink2, orb_pain4] {};
-	QCPP_STATE(2.0f, G->orb_pain4);
+	game::self ().state (2.0f, G->orb_pain4);
 }
 
 // vr_mg3_orb.qc:196
@@ -477,7 +477,7 @@ void orb_pain4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_pain4);
 	// void() orb_pain4 = [$hover1, orb_run1] {};
-	QCPP_STATE(0.0f, G->orb_run1);
+	game::self ().state (0.0f, G->orb_run1);
 }
 
 // vr_mg3_orb.qc:200
@@ -487,7 +487,7 @@ void orb_death1 (Ent self)
 	const FnFrame frame (fnum::orb_death1);
 	float t0;
 	// void() orb_death1 = [$blink1, orb_death2]
-	QCPP_STATE(1.0f, G->orb_death2);
+	self.state (1.0f, G->orb_death2);
 	// self.velocity_x = -200 + 400 * random();
 	t0 = 400.0f * qbi::random();
 	QSETF(self, fld::velocity_x, 404287, -200.0f + t0);
@@ -515,7 +515,7 @@ void orb_death2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_death2);
 	// void() orb_death2 = [$blink2, orb_death3] {};
-	QCPP_STATE(2.0f, G->orb_death3);
+	game::self ().state (2.0f, G->orb_death3);
 }
 
 // vr_mg3_orb.qc:211
@@ -524,7 +524,7 @@ void orb_death3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_death3);
 	// void() orb_death3 = [$blink2, orb_death4] {self.touch = orb_death_touch;};
-	QCPP_STATE(2.0f, G->orb_death4);
+	self.state (2.0f, G->orb_death4);
 	self.set (&qfields::touch, G->orb_death_touch);
 }
 
@@ -535,7 +535,7 @@ void orb_death4 ()
 	const FnFrame frame (fnum::orb_death4);
 	float t0, t1;
 	// void() orb_death4 = [$blink2, orb_death4]
-	QCPP_STATE(2.0f, G->orb_death4);
+	game::self ().state (2.0f, G->orb_death4);
 	// traceline(self.origin, self.origin - '0 0 2', TRUE, self);
 	bi::traceline (E(G->self)->origin, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 2.0f), G->TRUE_, G->self);
 	// if((self.flags & FL_ONGROUND) || trace_fraction < 1 || vlen(self.velocity) < 1)

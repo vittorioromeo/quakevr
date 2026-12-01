@@ -88,6 +88,18 @@ inline void Ent::set (Fn qfields::*m, Fn v) const
 	qcpp_seti (qcvm, ofs_, index (m), 0, v.num ());
 }
 
+// QuakeC's `void() f = [frame, think] {...}` prefix (OP_STATE, QCPP_STATE) on this entity: nextthink = time + 0.1 (the
+// sum in double, as the VM's), frame, think, then the edict index's think hook; straight to entvars like the opcode (no
+// world check). game_flow.py --state writes `self.state (frame, G->next)` where self is the global.
+inline void Ent::state (float frame, Fn think) const
+{
+	edict_t *const ed = PROG_TO_EDICT (ofs_);
+	ed->v.nextthink = pr_global_struct->time + 0.1;
+	ed->v.frame = frame;
+	ed->v.think = think.num ();
+	VR_EdictIndex_Thinks (ed);
+}
+
 // QuakeC's `self` and `other`, as entities: qglobals' first named members, read through a view of just them
 // (game_gview_check.cpp asserts their offsets and types against qglobals)
 struct SelfOther

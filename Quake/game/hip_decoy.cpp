@@ -63,7 +63,7 @@ void decoy_stand1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::decoy_stand1);
 	// void()   decoy_stand1 =[  $axstnd1,   decoy_stand1  ]
-	QCPP_STATE(17.0f, G->decoy_stand1);
+	game::self ().state (17.0f, G->decoy_stand1);
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// if(self.walkframe >= 5)
@@ -103,7 +103,7 @@ void decoy_walk1 (Ent self)
 	float r;
 	int t0;
 	// void()   decoy_walk1 =[  $rockrun1,  decoy_walk1  ]
-	QCPP_STATE(6.0f, G->decoy_walk1);
+	game::self ().state (6.0f, G->decoy_walk1);
 	// movetogoal (12);
 	bi::movetogoal (12.0f);
 	// self.weaponframe=0;

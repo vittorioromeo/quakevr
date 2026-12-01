@@ -189,7 +189,7 @@ void ad_wraith_stand1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_stand1);
 	// void() ad_wraith_stand1 =[ $stand4, ad_wraith_stand2 ] { ad_monster_idle_sound();ad_ai_stand();};
-	QCPP_STATE(4.0f, G->ad_wraith_stand2);
+	game::self ().state (4.0f, G->ad_wraith_stand2);
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_stand ();
 }
@@ -200,7 +200,7 @@ void ad_wraith_stand2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_stand2);
 	// void() ad_wraith_stand2 =[ $stand5, ad_wraith_stand3 ] { ad_ai_stand();};
-	QCPP_STATE(5.0f, G->ad_wraith_stand3);
+	game::self ().state (5.0f, G->ad_wraith_stand3);
 	qc::ad_ai_stand ();
 }
 
@@ -210,7 +210,7 @@ void ad_wraith_stand3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_stand3);
 	// void() ad_wraith_stand3 =[ $stand6, ad_wraith_stand4 ] { ad_ai_stand();};
-	QCPP_STATE(6.0f, G->ad_wraith_stand4);
+	game::self ().state (6.0f, G->ad_wraith_stand4);
 	qc::ad_ai_stand ();
 }
 
@@ -220,7 +220,7 @@ void ad_wraith_stand4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_stand4);
 	// void() ad_wraith_stand4 =[ $stand7, ad_wraith_stand5 ] { ad_ai_stand();};
-	QCPP_STATE(7.0f, G->ad_wraith_stand5);
+	game::self ().state (7.0f, G->ad_wraith_stand5);
 	qc::ad_ai_stand ();
 }
 
@@ -230,7 +230,7 @@ void ad_wraith_stand5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_stand5);
 	// void() ad_wraith_stand5 =[ $stand8, ad_wraith_stand6 ] { ad_ai_stand();};
-	QCPP_STATE(8.0f, G->ad_wraith_stand6);
+	game::self ().state (8.0f, G->ad_wraith_stand6);
 	qc::ad_ai_stand ();
 }
 
@@ -240,7 +240,7 @@ void ad_wraith_stand6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_stand6);
 	// void() ad_wraith_stand6 =[ $stand9, ad_wraith_stand7 ] { ad_ai_stand();};
-	QCPP_STATE(9.0f, G->ad_wraith_stand7);
+	game::self ().state (9.0f, G->ad_wraith_stand7);
 	qc::ad_ai_stand ();
 }
 
@@ -250,7 +250,7 @@ void ad_wraith_stand7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_stand7);
 	// void() ad_wraith_stand7 =[ $stand9, ad_wraith_stand8 ] { ad_ai_stand();};
-	QCPP_STATE(9.0f, G->ad_wraith_stand8);
+	game::self ().state (9.0f, G->ad_wraith_stand8);
 	qc::ad_ai_stand ();
 }
 
@@ -260,7 +260,7 @@ void ad_wraith_stand8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_stand8);
 	// void() ad_wraith_stand8 =[ $stand8, ad_wraith_stand9 ] { ad_ai_stand();};
-	QCPP_STATE(8.0f, G->ad_wraith_stand9);
+	game::self ().state (8.0f, G->ad_wraith_stand9);
 	qc::ad_ai_stand ();
 }
 
@@ -270,7 +270,7 @@ void ad_wraith_stand9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_stand9);
 	// void() ad_wraith_stand9 =[ $stand7, ad_wraith_stand10 ] { ad_ai_stand();};
-	QCPP_STATE(7.0f, G->ad_wraith_stand10);
+	game::self ().state (7.0f, G->ad_wraith_stand10);
 	qc::ad_ai_stand ();
 }
 
@@ -280,7 +280,7 @@ void ad_wraith_stand10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_stand10);
 	// void() ad_wraith_stand10 =[ $stand6, ad_wraith_stand11 ] { ad_ai_stand();};
-	QCPP_STATE(6.0f, G->ad_wraith_stand11);
+	game::self ().state (6.0f, G->ad_wraith_stand11);
 	qc::ad_ai_stand ();
 }
 
@@ -290,7 +290,7 @@ void ad_wraith_stand11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_stand11);
 	// void() ad_wraith_stand11 =[ $stand5, ad_wraith_stand12 ] { ad_ai_stand();};
-	QCPP_STATE(5.0f, G->ad_wraith_stand12);
+	game::self ().state (5.0f, G->ad_wraith_stand12);
 	qc::ad_ai_stand ();
 }
 
@@ -300,7 +300,7 @@ void ad_wraith_stand12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_stand12);
 	// void() ad_wraith_stand12 =[ $stand4, ad_wraith_stand1 ] { ad_ai_stand();};
-	QCPP_STATE(4.0f, G->ad_wraith_stand1);
+	game::self ().state (4.0f, G->ad_wraith_stand1);
 	qc::ad_ai_stand ();
 }
 
@@ -310,7 +310,7 @@ void ad_wraith_walk1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_walk1);
 	// void() ad_wraith_walk1 =[ $stand3, ad_wraith_walk2 ] { ad_monster_idle_sound();ad_ai_walk(8);};
-	QCPP_STATE(3.0f, G->ad_wraith_walk2);
+	game::self ().state (3.0f, G->ad_wraith_walk2);
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_walk (8.0f);
 }
@@ -321,7 +321,7 @@ void ad_wraith_walk2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_walk2);
 	// void() ad_wraith_walk2 =[ $stand4, ad_wraith_walk3 ] { ad_ai_walk(7);};
-	QCPP_STATE(4.0f, G->ad_wraith_walk3);
+	game::self ().state (4.0f, G->ad_wraith_walk3);
 	qc::ad_ai_walk (7.0f);
 }
 
@@ -331,7 +331,7 @@ void ad_wraith_walk3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_walk3);
 	// void() ad_wraith_walk3 =[ $stand5, ad_wraith_walk4 ] { ad_ai_walk(7);};
-	QCPP_STATE(5.0f, G->ad_wraith_walk4);
+	game::self ().state (5.0f, G->ad_wraith_walk4);
 	qc::ad_ai_walk (7.0f);
 }
 
@@ -341,7 +341,7 @@ void ad_wraith_walk4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_walk4);
 	// void() ad_wraith_walk4 =[ $stand6, ad_wraith_walk5 ] { ad_ai_walk(6);};
-	QCPP_STATE(6.0f, G->ad_wraith_walk5);
+	game::self ().state (6.0f, G->ad_wraith_walk5);
 	qc::ad_ai_walk (6.0f);
 }
 
@@ -351,7 +351,7 @@ void ad_wraith_walk5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_walk5);
 	// void() ad_wraith_walk5 =[ $stand7, ad_wraith_walk6 ] { ad_ai_walk(6);};
-	QCPP_STATE(7.0f, G->ad_wraith_walk6);
+	game::self ().state (7.0f, G->ad_wraith_walk6);
 	qc::ad_ai_walk (6.0f);
 }
 
@@ -361,7 +361,7 @@ void ad_wraith_walk6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_walk6);
 	// void() ad_wraith_walk6 =[ $stand8, ad_wraith_walk7 ] { ad_ai_walk(5);};
-	QCPP_STATE(8.0f, G->ad_wraith_walk7);
+	game::self ().state (8.0f, G->ad_wraith_walk7);
 	qc::ad_ai_walk (5.0f);
 }
 
@@ -371,7 +371,7 @@ void ad_wraith_walk7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_walk7);
 	// void() ad_wraith_walk7 =[ $stand9, ad_wraith_walk8 ] { ad_ai_walk(5);};
-	QCPP_STATE(9.0f, G->ad_wraith_walk8);
+	game::self ().state (9.0f, G->ad_wraith_walk8);
 	qc::ad_ai_walk (5.0f);
 }
 
@@ -381,7 +381,7 @@ void ad_wraith_walk8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_walk8);
 	// void() ad_wraith_walk8 =[ $stand10, ad_wraith_walk9 ] { ad_ai_walk(4);};
-	QCPP_STATE(10.0f, G->ad_wraith_walk9);
+	game::self ().state (10.0f, G->ad_wraith_walk9);
 	qc::ad_ai_walk (4.0f);
 }
 
@@ -391,7 +391,7 @@ void ad_wraith_walk9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_walk9);
 	// void() ad_wraith_walk9 =[ $stand11, ad_wraith_walk10 ] { ad_ai_walk(8);};
-	QCPP_STATE(11.0f, G->ad_wraith_walk10);
+	game::self ().state (11.0f, G->ad_wraith_walk10);
 	qc::ad_ai_walk (8.0f);
 }
 
@@ -401,7 +401,7 @@ void ad_wraith_walk10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_walk10);
 	// void() ad_wraith_walk10 =[ $stand12, ad_wraith_walk1 ] { ad_ai_walk(8);};
-	QCPP_STATE(12.0f, G->ad_wraith_walk1);
+	game::self ().state (12.0f, G->ad_wraith_walk1);
 	qc::ad_ai_walk (8.0f);
 }
 
@@ -412,7 +412,7 @@ void ad_wraith_run1 ()
 	const FnFrame frame (fnum::ad_wraith_run1);
 	float t0, t1, t2;
 	// void() ad_wraith_run1 =[ $stand3, ad_wraith_run2 ] {ad_monster_idle_sound();
-	QCPP_STATE(3.0f, G->ad_wraith_run2);
+	game::self ().state (3.0f, G->ad_wraith_run2);
 	qc::ad_monster_idle_sound(game::self ());
 	// if (self.ad_meleeattack < time) {
 	if (E(G->self)->ad_meleeattack < G->time)
@@ -438,7 +438,7 @@ void ad_wraith_run2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_run2);
 	// void() ad_wraith_run2 =[ $stand4, ad_wraith_run3 ] {ad_ai_run(7);};
-	QCPP_STATE(4.0f, G->ad_wraith_run3);
+	game::self ().state (4.0f, G->ad_wraith_run3);
 	qc::ad_ai_run (7.0f);
 }
 
@@ -448,7 +448,7 @@ void ad_wraith_run3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_run3);
 	// void() ad_wraith_run3 =[ $stand5, ad_wraith_run3 ] {ad_ai_run(7);};
-	QCPP_STATE(5.0f, G->ad_wraith_run3);
+	game::self ().state (5.0f, G->ad_wraith_run3);
 	qc::ad_ai_run (7.0f);
 }
 
@@ -458,7 +458,7 @@ void ad_wraith_run4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_run4);
 	// void() ad_wraith_run4 =[ $stand6, ad_wraith_run3 ] {ad_ai_run(6);};
-	QCPP_STATE(6.0f, G->ad_wraith_run3);
+	game::self ().state (6.0f, G->ad_wraith_run3);
 	qc::ad_ai_run (6.0f);
 }
 
@@ -468,7 +468,7 @@ void ad_wraith_run5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_run5);
 	// void() ad_wraith_run5 =[ $stand7, ad_wraith_run3 ] {ad_ai_run(6);};
-	QCPP_STATE(7.0f, G->ad_wraith_run3);
+	game::self ().state (7.0f, G->ad_wraith_run3);
 	qc::ad_ai_run (6.0f);
 }
 
@@ -478,7 +478,7 @@ void ad_wraith_run6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_run6);
 	// void() ad_wraith_run6 =[ $stand8, ad_wraith_run3 ] {ad_ai_run(5);};
-	QCPP_STATE(8.0f, G->ad_wraith_run3);
+	game::self ().state (8.0f, G->ad_wraith_run3);
 	qc::ad_ai_run (5.0f);
 }
 
@@ -488,7 +488,7 @@ void ad_wraith_run7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_run7);
 	// void() ad_wraith_run7 =[ $stand9, ad_wraith_run3 ] {ad_ai_run(5);};
-	QCPP_STATE(9.0f, G->ad_wraith_run3);
+	game::self ().state (9.0f, G->ad_wraith_run3);
 	qc::ad_ai_run (5.0f);
 }
 
@@ -498,7 +498,7 @@ void ad_wraith_run8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_run8);
 	// void() ad_wraith_run8 =[ $stand10, ad_wraith_run3 ] {ad_ai_run(4);};
-	QCPP_STATE(10.0f, G->ad_wraith_run3);
+	game::self ().state (10.0f, G->ad_wraith_run3);
 	qc::ad_ai_run (4.0f);
 }
 
@@ -508,7 +508,7 @@ void ad_wraith_run9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_run9);
 	// void() ad_wraith_run9 =[ $stand11, ad_wraith_run3 ] {ad_ai_run(8);};
-	QCPP_STATE(11.0f, G->ad_wraith_run3);
+	game::self ().state (11.0f, G->ad_wraith_run3);
 	qc::ad_ai_run (8.0f);
 }
 
@@ -518,7 +518,7 @@ void ad_wraith_run10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_run10);
 	// void() ad_wraith_run10 =[ $stand12, ad_wraith_run3 ] {ad_ai_run(8);};
-	QCPP_STATE(12.0f, G->ad_wraith_run3);
+	game::self ().state (12.0f, G->ad_wraith_run3);
 	qc::ad_ai_run (8.0f);
 }
 
@@ -1094,7 +1094,7 @@ void ad_wraith_debuff1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_debuff1);
 	// void() ad_wraith_debuff1 =[ $magicA1, ad_wraith_magicA2 ] {ad_ai_face();};
-	QCPP_STATE(13.0f, G->ad_wraith_magicA2);
+	self.state (13.0f, G->ad_wraith_magicA2);
 	qc::ad_ai_face (self);
 }
 
@@ -1104,7 +1104,7 @@ void ad_wraith_magicA2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA2);
 	// void() ad_wraith_magicA2 =[ $magicA2, ad_wraith_magicA3 ] {ad_ai_face();};
-	QCPP_STATE(14.0f, G->ad_wraith_magicA3);
+	self.state (14.0f, G->ad_wraith_magicA3);
 	qc::ad_ai_face (self);
 }
 
@@ -1114,7 +1114,7 @@ void ad_wraith_magicA3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA3);
 	// void() ad_wraith_magicA3 =[ $magicA3, ad_wraith_magicA4 ] {ad_wraith_debuff('30 32 8',0);};
-	QCPP_STATE(15.0f, G->ad_wraith_magicA4);
+	self.state (15.0f, G->ad_wraith_magicA4);
 	qc::ad_wraith_debuff (self, glm::vec3(30.0f, 32.0f, 8.0f), 0.0f);
 }
 
@@ -1124,7 +1124,7 @@ void ad_wraith_magicA4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA4);
 	// void() ad_wraith_magicA4 =[ $magicA4, ad_wraith_magicA5 ] {ad_wraith_debuff('14 46 20',1);};
-	QCPP_STATE(16.0f, G->ad_wraith_magicA5);
+	self.state (16.0f, G->ad_wraith_magicA5);
 	qc::ad_wraith_debuff (self, glm::vec3(14.0f, 46.0f, 20.0f), 1.0f);
 }
 
@@ -1134,7 +1134,7 @@ void ad_wraith_magicA5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA5);
 	// void() ad_wraith_magicA5 =[ $magicA5, ad_wraith_magicA6 ] {ad_wraith_debuff('-6 46 28',2);};
-	QCPP_STATE(17.0f, G->ad_wraith_magicA6);
+	self.state (17.0f, G->ad_wraith_magicA6);
 	qc::ad_wraith_debuff (self, glm::vec3(-6.0f, 46.0f, 28.0f), 2.0f);
 }
 
@@ -1144,7 +1144,7 @@ void ad_wraith_magicA6 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA6);
 	// void() ad_wraith_magicA6 =[ $magicA6, ad_wraith_magicA7 ] {ad_wraith_debuff('-12 40 28',3);};
-	QCPP_STATE(18.0f, G->ad_wraith_magicA7);
+	self.state (18.0f, G->ad_wraith_magicA7);
 	qc::ad_wraith_debuff (self, glm::vec3(-12.0f, 40.0f, 28.0f), 3.0f);
 }
 
@@ -1154,7 +1154,7 @@ void ad_wraith_magicA7 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA7);
 	// void() ad_wraith_magicA7 =[ $magicA7, ad_wraith_magicA8 ] {ad_wraith_debuff('0 46 30',3);};
-	QCPP_STATE(19.0f, G->ad_wraith_magicA8);
+	self.state (19.0f, G->ad_wraith_magicA8);
 	qc::ad_wraith_debuff (self, glm::vec3(0.0f, 46.0f, 30.0f), 3.0f);
 }
 
@@ -1164,7 +1164,7 @@ void ad_wraith_magicA8 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA8);
 	// void() ad_wraith_magicA8 =[ $magicA8, ad_wraith_magicA9 ] {ad_wraith_debuff('16 42 24',4);};
-	QCPP_STATE(20.0f, G->ad_wraith_magicA9);
+	self.state (20.0f, G->ad_wraith_magicA9);
 	qc::ad_wraith_debuff (self, glm::vec3(16.0f, 42.0f, 24.0f), 4.0f);
 }
 
@@ -1174,7 +1174,7 @@ void ad_wraith_magicA9 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA9);
 	// void() ad_wraith_magicA9 =[ $magicA9, ad_wraith_magicA10 ] {ad_wraith_debuff('32 38 20',4);};
-	QCPP_STATE(21.0f, G->ad_wraith_magicA10);
+	self.state (21.0f, G->ad_wraith_magicA10);
 	qc::ad_wraith_debuff (self, glm::vec3(32.0f, 38.0f, 20.0f), 4.0f);
 }
 
@@ -1184,7 +1184,7 @@ void ad_wraith_magicA10 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA10);
 	// void() ad_wraith_magicA10 =[ $magicA10, ad_wraith_magicA11 ] {ad_wraith_debuff('48 26 10',5);};
-	QCPP_STATE(22.0f, G->ad_wraith_magicA11);
+	self.state (22.0f, G->ad_wraith_magicA11);
 	qc::ad_wraith_debuff (self, glm::vec3(48.0f, 26.0f, 10.0f), 5.0f);
 }
 
@@ -1194,7 +1194,7 @@ void ad_wraith_magicA11 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA11);
 	// void() ad_wraith_magicA11 =[ $magicA11, ad_wraith_magicA12 ] {ad_wraith_debuff('52 14 6',5);};
-	QCPP_STATE(23.0f, G->ad_wraith_magicA12);
+	self.state (23.0f, G->ad_wraith_magicA12);
 	qc::ad_wraith_debuff (self, glm::vec3(52.0f, 14.0f, 6.0f), 5.0f);
 }
 
@@ -1204,7 +1204,7 @@ void ad_wraith_magicA12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA12);
 	// void() ad_wraith_magicA12 =[ $magicA12, ad_wraith_magicA13 ] {
-	QCPP_STATE(24.0f, G->ad_wraith_magicA13);
+	game::self ().state (24.0f, G->ad_wraith_magicA13);
 	// ad_wraith_debuff('52 4 6',6);
 	qc::ad_wraith_debuff(game::self (), glm::vec3(52.0f, 4.0f, 6.0f), 6.0f);
 	// ad_wraith_debuff_trail();
@@ -1222,7 +1222,7 @@ void ad_wraith_magicA13 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA13);
 	// void() ad_wraith_magicA13 =[ $magicA13, ad_wraith_magicA14 ] {ad_wraith_finish_attachment();};
-	QCPP_STATE(25.0f, G->ad_wraith_magicA14);
+	self.state (25.0f, G->ad_wraith_magicA14);
 	qc::ad_wraith_finish_attachment (self);
 }
 
@@ -1232,7 +1232,7 @@ void ad_wraith_magicA14 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicA14);
 	// void() ad_wraith_magicA14 =[ $magicA14, ad_wraith_run1 ] {};
-	QCPP_STATE(26.0f, G->ad_wraith_run1);
+	game::self ().state (26.0f, G->ad_wraith_run1);
 }
 
 // ad/ad_mon_wraith.qc:481
@@ -1360,7 +1360,7 @@ void ad_wraith_nails1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_nails1);
 	// void() ad_wraith_nails1 =[ $magicC1, ad_wraith_magicC2 ] {ad_ai_face();
-	QCPP_STATE(40.0f, G->ad_wraith_magicC2);
+	self.state (40.0f, G->ad_wraith_magicC2);
 	qc::ad_ai_face (self);
 	// ad_SUB_AttackFinished(1 + random()); // Fire more frequent
 	QCPP_BUILTIN(588937, 0, 7); // random
@@ -1374,7 +1374,7 @@ void ad_wraith_magicC2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC2);
 	// void() ad_wraith_magicC2 =[ $magicC2, ad_wraith_magicC3 ] {ad_ai_face();};
-	QCPP_STATE(41.0f, G->ad_wraith_magicC3);
+	self.state (41.0f, G->ad_wraith_magicC3);
 	qc::ad_ai_face (self);
 }
 
@@ -1384,7 +1384,7 @@ void ad_wraith_magicC3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC3);
 	// void() ad_wraith_magicC3 =[ $magicC3, ad_wraith_magicC4 ] {ad_wraith_nailball('15 33 16',0);};
-	QCPP_STATE(42.0f, G->ad_wraith_magicC4);
+	self.state (42.0f, G->ad_wraith_magicC4);
 	qc::ad_wraith_nailball (self, glm::vec3(15.0f, 33.0f, 16.0f), 0.0f);
 }
 
@@ -1394,7 +1394,7 @@ void ad_wraith_magicC4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC4);
 	// void() ad_wraith_magicC4 =[ $magicC4, ad_wraith_magicC5 ] {ad_wraith_nailball('4 28 24',1);};
-	QCPP_STATE(43.0f, G->ad_wraith_magicC5);
+	self.state (43.0f, G->ad_wraith_magicC5);
 	qc::ad_wraith_nailball (self, glm::vec3(4.0f, 28.0f, 24.0f), 1.0f);
 }
 
@@ -1404,7 +1404,7 @@ void ad_wraith_magicC5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC5);
 	// void() ad_wraith_magicC5 =[ $magicC5, ad_wraith_magicC6 ] {ad_wraith_nailball('-6 20 24',2);};
-	QCPP_STATE(44.0f, G->ad_wraith_magicC6);
+	self.state (44.0f, G->ad_wraith_magicC6);
 	qc::ad_wraith_nailball (self, glm::vec3(-6.0f, 20.0f, 24.0f), 2.0f);
 }
 
@@ -1414,7 +1414,7 @@ void ad_wraith_magicC6 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC6);
 	// void() ad_wraith_magicC6 =[ $magicC6, ad_wraith_magicC7 ] {ad_wraith_nailball('-10 16 20',3);};
-	QCPP_STATE(45.0f, G->ad_wraith_magicC7);
+	self.state (45.0f, G->ad_wraith_magicC7);
 	qc::ad_wraith_nailball (self, glm::vec3(-10.0f, 16.0f, 20.0f), 3.0f);
 }
 
@@ -1424,7 +1424,7 @@ void ad_wraith_magicC7 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC7);
 	// void() ad_wraith_magicC7 =[ $magicC7, ad_wraith_magicC8 ] {ad_wraith_nailball('6 16 14',4);};
-	QCPP_STATE(46.0f, G->ad_wraith_magicC8);
+	self.state (46.0f, G->ad_wraith_magicC8);
 	qc::ad_wraith_nailball (self, glm::vec3(6.0f, 16.0f, 14.0f), 4.0f);
 }
 
@@ -1434,7 +1434,7 @@ void ad_wraith_magicC8 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC8);
 	// void() ad_wraith_magicC8 =[ $magicC8, ad_wraith_magicC9 ] {ad_wraith_nailball('14 16 10',5);};
-	QCPP_STATE(47.0f, G->ad_wraith_magicC9);
+	self.state (47.0f, G->ad_wraith_magicC9);
 	qc::ad_wraith_nailball (self, glm::vec3(14.0f, 16.0f, 10.0f), 5.0f);
 }
 
@@ -1444,7 +1444,7 @@ void ad_wraith_magicC9 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC9);
 	// void() ad_wraith_magicC9 =[ $magicC9, ad_wraith_magicC10 ] {ad_wraith_nailball('54 5 6',6);};
-	QCPP_STATE(48.0f, G->ad_wraith_magicC10);
+	self.state (48.0f, G->ad_wraith_magicC10);
 	qc::ad_wraith_nailball (self, glm::vec3(54.0f, 5.0f, 6.0f), 6.0f);
 }
 
@@ -1454,7 +1454,7 @@ void ad_wraith_magicC10 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC10);
 	// void() ad_wraith_magicC10 =[ $magicC10, ad_wraith_magicC11 ] {
-	QCPP_STATE(49.0f, G->ad_wraith_magicC11);
+	self.state (49.0f, G->ad_wraith_magicC11);
 	// ad_wraith_finish_attachment();
 	qc::ad_wraith_finish_attachment (self);
 	// ad_wraith_firenails('60 4 14');
@@ -1468,7 +1468,7 @@ void ad_wraith_magicC11 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC11);
 	// void() ad_wraith_magicC11 =[ $magicC11, ad_wraith_magicC12 ] {ad_monster_idle_sound();};
-	QCPP_STATE(50.0f, G->ad_wraith_magicC12);
+	self.state (50.0f, G->ad_wraith_magicC12);
 	qc::ad_monster_idle_sound (self);
 }
 
@@ -1478,7 +1478,7 @@ void ad_wraith_magicC12 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC12);
 	// void() ad_wraith_magicC12 =[ $magicC12, ad_wraith_magicC13 ] {};
-	QCPP_STATE(51.0f, G->ad_wraith_magicC13);
+	game::self ().state (51.0f, G->ad_wraith_magicC13);
 }
 
 // ad/ad_mon_wraith.qc:559
@@ -1487,7 +1487,7 @@ void ad_wraith_magicC13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC13);
 	// void() ad_wraith_magicC13 =[ $magicC13, ad_wraith_magicC14 ] {};
-	QCPP_STATE(52.0f, G->ad_wraith_magicC14);
+	game::self ().state (52.0f, G->ad_wraith_magicC14);
 }
 
 // ad/ad_mon_wraith.qc:560
@@ -1496,7 +1496,7 @@ void ad_wraith_magicC14 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC14);
 	// void() ad_wraith_magicC14 =[ $magicC14, ad_wraith_magicC15 ] {ad_ai_face();};
-	QCPP_STATE(53.0f, G->ad_wraith_magicC15);
+	self.state (53.0f, G->ad_wraith_magicC15);
 	qc::ad_ai_face (self);
 }
 
@@ -1506,7 +1506,7 @@ void ad_wraith_magicC15 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicC15);
 	// void() ad_wraith_magicC15 =[ $magicC15, ad_wraith_run1 ] {ad_ai_face();};
-	QCPP_STATE(54.0f, G->ad_wraith_run1);
+	self.state (54.0f, G->ad_wraith_run1);
 	qc::ad_ai_face (self);
 }
 
@@ -1569,7 +1569,7 @@ void ad_wraith_minion1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_minion1);
 	// void() ad_wraith_minion1 =[ $magicB1, ad_wraith_magicB2 ] {ad_ai_face();};
-	QCPP_STATE(27.0f, G->ad_wraith_magicB2);
+	self.state (27.0f, G->ad_wraith_magicB2);
 	qc::ad_ai_face (self);
 }
 
@@ -1579,7 +1579,7 @@ void ad_wraith_magicB2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB2);
 	// void() ad_wraith_magicB2 =[ $magicB2, ad_wraith_magicB3 ] {ad_Setup_WraithEgg('20 2 12',0);};
-	QCPP_STATE(28.0f, G->ad_wraith_magicB3);
+	self.state (28.0f, G->ad_wraith_magicB3);
 	qc::ad_Setup_WraithEgg (self, glm::vec3(20.0f, 2.0f, 12.0f), 0.0f);
 }
 
@@ -1589,7 +1589,7 @@ void ad_wraith_magicB3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB3);
 	// void() ad_wraith_magicB3 =[ $magicB3, ad_wraith_magicB4 ] {ad_Setup_WraithEgg('18 2 12',1);};
-	QCPP_STATE(29.0f, G->ad_wraith_magicB4);
+	self.state (29.0f, G->ad_wraith_magicB4);
 	qc::ad_Setup_WraithEgg (self, glm::vec3(18.0f, 2.0f, 12.0f), 1.0f);
 }
 
@@ -1599,7 +1599,7 @@ void ad_wraith_magicB4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB4);
 	// void() ad_wraith_magicB4 =[ $magicB4, ad_wraith_magicB5 ] {ad_Setup_WraithEgg('20 2 12',2);};
-	QCPP_STATE(30.0f, G->ad_wraith_magicB5);
+	self.state (30.0f, G->ad_wraith_magicB5);
 	qc::ad_Setup_WraithEgg (self, glm::vec3(20.0f, 2.0f, 12.0f), 2.0f);
 }
 
@@ -1609,7 +1609,7 @@ void ad_wraith_magicB5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB5);
 	// void() ad_wraith_magicB5 =[ $magicB5, ad_wraith_magicB6 ] {ad_Setup_WraithEgg('18 2 12',3);};
-	QCPP_STATE(31.0f, G->ad_wraith_magicB6);
+	self.state (31.0f, G->ad_wraith_magicB6);
 	qc::ad_Setup_WraithEgg (self, glm::vec3(18.0f, 2.0f, 12.0f), 3.0f);
 }
 
@@ -1619,7 +1619,7 @@ void ad_wraith_magicB6 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB6);
 	// void() ad_wraith_magicB6 =[ $magicB6, ad_wraith_magicB7 ] {ad_Setup_WraithEgg('20 2 12',4);};
-	QCPP_STATE(32.0f, G->ad_wraith_magicB7);
+	self.state (32.0f, G->ad_wraith_magicB7);
 	qc::ad_Setup_WraithEgg (self, glm::vec3(20.0f, 2.0f, 12.0f), 4.0f);
 }
 
@@ -1629,7 +1629,7 @@ void ad_wraith_magicB7 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB7);
 	// void() ad_wraith_magicB7 =[ $magicB7, ad_wraith_magicB8 ] {ad_Setup_WraithEgg('18 2 12',5);};
-	QCPP_STATE(33.0f, G->ad_wraith_magicB8);
+	self.state (33.0f, G->ad_wraith_magicB8);
 	qc::ad_Setup_WraithEgg (self, glm::vec3(18.0f, 2.0f, 12.0f), 5.0f);
 }
 
@@ -1639,7 +1639,7 @@ void ad_wraith_magicB8 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB8);
 	// void() ad_wraith_magicB8 =[ $magicB8, ad_wraith_magicB9 ] {ad_Setup_WraithEgg('20 2 12',6);};
-	QCPP_STATE(34.0f, G->ad_wraith_magicB9);
+	self.state (34.0f, G->ad_wraith_magicB9);
 	qc::ad_Setup_WraithEgg (self, glm::vec3(20.0f, 2.0f, 12.0f), 6.0f);
 }
 
@@ -1649,7 +1649,7 @@ void ad_wraith_magicB9 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB9);
 	// void() ad_wraith_magicB9 =[ $magicB9, ad_wraith_magicB10 ] {
-	QCPP_STATE(35.0f, G->ad_wraith_magicB10);
+	self.state (35.0f, G->ad_wraith_magicB10);
 	// self.skin = self.ad_exactskin; // Not glowing anymore
 	self.set (&qfields::skin, self->ad_exactskin);
 	// self.alpha = ad_WRAITH_ALPHA; // Fade out
@@ -1669,7 +1669,7 @@ void ad_wraith_magicB10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB10);
 	// void() ad_wraith_magicB10 =[ $magicB10, ad_wraith_magicB11 ] {};
-	QCPP_STATE(36.0f, G->ad_wraith_magicB11);
+	game::self ().state (36.0f, G->ad_wraith_magicB11);
 }
 
 // ad/ad_mon_wraith.qc:626
@@ -1678,7 +1678,7 @@ void ad_wraith_magicB11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB11);
 	// void() ad_wraith_magicB11 =[ $magicB11, ad_wraith_magicB12 ] {};
-	QCPP_STATE(37.0f, G->ad_wraith_magicB12);
+	game::self ().state (37.0f, G->ad_wraith_magicB12);
 }
 
 // ad/ad_mon_wraith.qc:627
@@ -1687,7 +1687,7 @@ void ad_wraith_magicB12 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB12);
 	// void() ad_wraith_magicB12 =[ $magicB12, ad_wraith_magicB13 ] {ad_ai_face();};
-	QCPP_STATE(38.0f, G->ad_wraith_magicB13);
+	self.state (38.0f, G->ad_wraith_magicB13);
 	qc::ad_ai_face (self);
 }
 
@@ -1697,7 +1697,7 @@ void ad_wraith_magicB13 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB13);
 	// void() ad_wraith_magicB13 =[ $magicB13, ad_wraith_run1 ] {ad_ai_face();};
-	QCPP_STATE(39.0f, G->ad_wraith_run1);
+	self.state (39.0f, G->ad_wraith_run1);
 	qc::ad_ai_face (self);
 }
 
@@ -1840,7 +1840,7 @@ void ad_wraith_painA1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painA1);
 	// void() ad_wraith_painA1 = [ $painA1, ad_wraith_painA2 ] {};
-	QCPP_STATE(55.0f, G->ad_wraith_painA2);
+	game::self ().state (55.0f, G->ad_wraith_painA2);
 }
 
 // ad/ad_mon_wraith.qc:692
@@ -1849,7 +1849,7 @@ void ad_wraith_painA2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painA2);
 	// void() ad_wraith_painA2 = [ $painA2, ad_wraith_painA3 ] {};
-	QCPP_STATE(56.0f, G->ad_wraith_painA3);
+	game::self ().state (56.0f, G->ad_wraith_painA3);
 }
 
 // ad/ad_mon_wraith.qc:693
@@ -1858,7 +1858,7 @@ void ad_wraith_painA3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painA3);
 	// void() ad_wraith_painA3 = [ $painA3, ad_wraith_painA4 ] {};
-	QCPP_STATE(57.0f, G->ad_wraith_painA4);
+	game::self ().state (57.0f, G->ad_wraith_painA4);
 }
 
 // ad/ad_mon_wraith.qc:694
@@ -1867,7 +1867,7 @@ void ad_wraith_painA4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painA4);
 	// void() ad_wraith_painA4 = [ $painA4, ad_wraith_painA5 ] {};
-	QCPP_STATE(58.0f, G->ad_wraith_painA5);
+	game::self ().state (58.0f, G->ad_wraith_painA5);
 }
 
 // ad/ad_mon_wraith.qc:695
@@ -1876,7 +1876,7 @@ void ad_wraith_painA5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painA5);
 	// void() ad_wraith_painA5 = [ $painA5, ad_wraith_painA6 ] {};
-	QCPP_STATE(59.0f, G->ad_wraith_painA6);
+	game::self ().state (59.0f, G->ad_wraith_painA6);
 }
 
 // ad/ad_mon_wraith.qc:696
@@ -1885,7 +1885,7 @@ void ad_wraith_painA6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painA6);
 	// void() ad_wraith_painA6 = [ $painA6, ad_wraith_run1 ] {};
-	QCPP_STATE(60.0f, G->ad_wraith_run1);
+	game::self ().state (60.0f, G->ad_wraith_run1);
 }
 
 // ad/ad_mon_wraith.qc:700
@@ -1894,7 +1894,7 @@ void ad_wraith_painB1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painB1);
 	// void() ad_wraith_painB1 = [ $painB1, ad_wraith_painB2 ] {};
-	QCPP_STATE(61.0f, G->ad_wraith_painB2);
+	game::self ().state (61.0f, G->ad_wraith_painB2);
 }
 
 // ad/ad_mon_wraith.qc:701
@@ -1903,7 +1903,7 @@ void ad_wraith_painB2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painB2);
 	// void() ad_wraith_painB2 = [ $painB2, ad_wraith_painB3 ] {};
-	QCPP_STATE(62.0f, G->ad_wraith_painB3);
+	game::self ().state (62.0f, G->ad_wraith_painB3);
 }
 
 // ad/ad_mon_wraith.qc:702
@@ -1912,7 +1912,7 @@ void ad_wraith_painB3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painB3);
 	// void() ad_wraith_painB3 = [ $painB3, ad_wraith_painB4 ] {};
-	QCPP_STATE(63.0f, G->ad_wraith_painB4);
+	game::self ().state (63.0f, G->ad_wraith_painB4);
 }
 
 // ad/ad_mon_wraith.qc:703
@@ -1921,7 +1921,7 @@ void ad_wraith_painB4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painB4);
 	// void() ad_wraith_painB4 = [ $painB4, ad_wraith_painB5 ] {};
-	QCPP_STATE(64.0f, G->ad_wraith_painB5);
+	game::self ().state (64.0f, G->ad_wraith_painB5);
 }
 
 // ad/ad_mon_wraith.qc:704
@@ -1930,7 +1930,7 @@ void ad_wraith_painB5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painB5);
 	// void() ad_wraith_painB5 = [ $painB5, ad_wraith_painB6 ] {};
-	QCPP_STATE(65.0f, G->ad_wraith_painB6);
+	game::self ().state (65.0f, G->ad_wraith_painB6);
 }
 
 // ad/ad_mon_wraith.qc:705
@@ -1939,7 +1939,7 @@ void ad_wraith_painB6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painB6);
 	// void() ad_wraith_painB6 = [ $painB6, ad_wraith_painB7 ] {};
-	QCPP_STATE(66.0f, G->ad_wraith_painB7);
+	game::self ().state (66.0f, G->ad_wraith_painB7);
 }
 
 // ad/ad_mon_wraith.qc:706
@@ -1948,7 +1948,7 @@ void ad_wraith_painB7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painB7);
 	// void() ad_wraith_painB7 = [ $painB7, ad_wraith_painB8 ] {};
-	QCPP_STATE(67.0f, G->ad_wraith_painB8);
+	game::self ().state (67.0f, G->ad_wraith_painB8);
 }
 
 // ad/ad_mon_wraith.qc:707
@@ -1957,7 +1957,7 @@ void ad_wraith_painB8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painB8);
 	// void() ad_wraith_painB8 = [ $painB8, ad_wraith_painB9 ] {};
-	QCPP_STATE(68.0f, G->ad_wraith_painB9);
+	game::self ().state (68.0f, G->ad_wraith_painB9);
 }
 
 // ad/ad_mon_wraith.qc:708
@@ -1966,7 +1966,7 @@ void ad_wraith_painB9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painB9);
 	// void() ad_wraith_painB9 = [ $painB9, ad_wraith_painB10 ] {};
-	QCPP_STATE(69.0f, G->ad_wraith_painB10);
+	game::self ().state (69.0f, G->ad_wraith_painB10);
 }
 
 // ad/ad_mon_wraith.qc:709
@@ -1975,7 +1975,7 @@ void ad_wraith_painB10 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painB10);
 	// void() ad_wraith_painB10 = [ $painB10, ad_wraith_painB11 ] {};
-	QCPP_STATE(70.0f, G->ad_wraith_painB11);
+	game::self ().state (70.0f, G->ad_wraith_painB11);
 }
 
 // ad/ad_mon_wraith.qc:710
@@ -1984,7 +1984,7 @@ void ad_wraith_painB11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_painB11);
 	// void() ad_wraith_painB11 = [ $painB11, ad_wraith_run1 ] {};
-	QCPP_STATE(71.0f, G->ad_wraith_run1);
+	game::self ().state (71.0f, G->ad_wraith_run1);
 }
 
 // ad/ad_mon_wraith.qc:714
@@ -2044,7 +2044,7 @@ void ad_wraith_death2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_death2);
 	// void() ad_wraith_death2 =[ $death2, ad_wraith_death3] {};
-	QCPP_STATE(73.0f, G->ad_wraith_death3);
+	game::self ().state (73.0f, G->ad_wraith_death3);
 }
 
 // ad/ad_mon_wraith.qc:747
@@ -2053,7 +2053,7 @@ void ad_wraith_death3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_death3);
 	// void() ad_wraith_death3 =[ $death3, ad_wraith_death4] {};
-	QCPP_STATE(74.0f, G->ad_wraith_death4);
+	game::self ().state (74.0f, G->ad_wraith_death4);
 }
 
 // ad/ad_mon_wraith.qc:748
@@ -2062,7 +2062,7 @@ void ad_wraith_death4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_death4);
 	// void() ad_wraith_death4 =[ $death4, ad_wraith_death5] {};
-	QCPP_STATE(75.0f, G->ad_wraith_death5);
+	game::self ().state (75.0f, G->ad_wraith_death5);
 }
 
 // ad/ad_mon_wraith.qc:749
@@ -2071,7 +2071,7 @@ void ad_wraith_death5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_death5);
 	// void() ad_wraith_death5 =[ $death5, ad_wraith_death7] {};
-	QCPP_STATE(76.0f, G->ad_wraith_death7);
+	game::self ().state (76.0f, G->ad_wraith_death7);
 }
 
 // ad/ad_mon_wraith.qc:750
@@ -2080,7 +2080,7 @@ void ad_wraith_death7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_death7);
 	// void() ad_wraith_death7 =[ $death7, ad_wraith_death9] {};
-	QCPP_STATE(78.0f, G->ad_wraith_death9);
+	game::self ().state (78.0f, G->ad_wraith_death9);
 }
 
 // ad/ad_mon_wraith.qc:751
@@ -2089,7 +2089,7 @@ void ad_wraith_death9 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_death9);
 	// void() ad_wraith_death9 =[ $death9, ad_wraith_death11] {};
-	QCPP_STATE(80.0f, G->ad_wraith_death11);
+	game::self ().state (80.0f, G->ad_wraith_death11);
 }
 
 // ad/ad_mon_wraith.qc:752
@@ -2098,7 +2098,7 @@ void ad_wraith_death11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_death11);
 	// void() ad_wraith_death11 =[ $death11, ad_wraith_death13] {};
-	QCPP_STATE(82.0f, G->ad_wraith_death13);
+	game::self ().state (82.0f, G->ad_wraith_death13);
 }
 
 // ad/ad_mon_wraith.qc:753
@@ -2107,7 +2107,7 @@ void ad_wraith_death13 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_death13);
 	// void() ad_wraith_death13 =[ $death13, ad_wraith_death15] {};
-	QCPP_STATE(84.0f, G->ad_wraith_death15);
+	game::self ().state (84.0f, G->ad_wraith_death15);
 }
 
 // ad/ad_mon_wraith.qc:754
@@ -2116,7 +2116,7 @@ void ad_wraith_death15 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_death15);
 	// void() ad_wraith_death15 =[ $death15, ad_wraith_death15]
-	QCPP_STATE(86.0f, G->ad_wraith_death15);
+	game::self ().state (86.0f, G->ad_wraith_death15);
 	// self.max_health = ad_MON_XYGIBVELOCITY;
 	game::self ().set (&qfields::max_health, G->CONTENT_SOLID_);
 	// ad_monster_ThrowGib();

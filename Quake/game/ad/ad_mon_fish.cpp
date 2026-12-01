@@ -138,7 +138,7 @@ void ad_f_stand1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_stand1);
 	// void() ad_f_stand1 = [ $swim1, ad_f_swim ] { ad_ai_stand();};
-	QCPP_STATE(39.0f, G->ad_f_swim);
+	game::self ().state (39.0f, G->ad_f_swim);
 	qc::ad_ai_stand ();
 }
 
@@ -148,7 +148,7 @@ void ad_f_standS1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_standS1);
 	// void() ad_f_standS1 = [ $swimS1, ad_f_swim ] { ad_ai_stand(); };
-	QCPP_STATE(105.0f, G->ad_f_swim);
+	game::self ().state (105.0f, G->ad_f_swim);
 	qc::ad_ai_stand ();
 }
 
@@ -178,7 +178,7 @@ void ad_f_walk1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_walk1);
 	// void() ad_f_walk1 = [ $swim1, ad_f_swim ] { ad_ai_walk(self.ad_move_state_y);};
-	QCPP_STATE(39.0f, G->ad_f_swim);
+	game::self ().state (39.0f, G->ad_f_swim);
 	qc::ad_ai_walk (E(G->self)->ad_move_state.y);
 }
 
@@ -188,7 +188,7 @@ void ad_f_walkS1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_walkS1);
 	// void() ad_f_walkS1 = [ $swimS1, ad_f_swim ] { ad_ai_walk(self.ad_move_state_y);};
-	QCPP_STATE(105.0f, G->ad_f_swim);
+	game::self ().state (105.0f, G->ad_f_swim);
 	qc::ad_ai_walk (E(G->self)->ad_move_state.y);
 }
 
@@ -218,7 +218,7 @@ void ad_f_run1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_run1);
 	// void() ad_f_run1 = [ $swim1, ad_f_swim ] { ad_ai_run(self.ad_move_state_z);};
-	QCPP_STATE(39.0f, G->ad_f_swim);
+	game::self ().state (39.0f, G->ad_f_swim);
 	qc::ad_ai_run (E(G->self)->ad_move_state.z);
 }
 
@@ -228,7 +228,7 @@ void ad_f_runS1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_runS1);
 	// void() ad_f_runS1 = [ $swimS1, ad_f_swim ] { ad_ai_run(self.ad_move_state_z);};
-	QCPP_STATE(105.0f, G->ad_f_swim);
+	game::self ().state (105.0f, G->ad_f_swim);
 	qc::ad_ai_run (E(G->self)->ad_move_state.z);
 }
 
@@ -363,7 +363,7 @@ void ad_f_attack1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_attack1);
 	// void() ad_f_attack1 = [ $attack1, ad_f_attack2 ] {};
-	QCPP_STATE(0.0f, G->ad_f_attack2);
+	game::self ().state (0.0f, G->ad_f_attack2);
 }
 
 // ad/ad_mon_fish.qc:138
@@ -372,7 +372,7 @@ void ad_f_attackS1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_attackS1);
 	// void() ad_f_attackS1 = [ $attackS1, ad_f_attack2 ] {};
-	QCPP_STATE(66.0f, G->ad_f_attack2);
+	game::self ().state (66.0f, G->ad_f_attack2);
 }
 
 // ad/ad_mon_fish.qc:140
@@ -435,7 +435,7 @@ void ad_f_pain1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_pain1);
 	// void() ad_f_pain1 = [ $pain1, ad_f_pain2 ] {};
-	QCPP_STATE(57.0f, G->ad_f_pain2);
+	game::self ().state (57.0f, G->ad_f_pain2);
 }
 
 // ad/ad_mon_fish.qc:162
@@ -444,7 +444,7 @@ void ad_f_painS1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_painS1);
 	// void() ad_f_painS1 = [ $painS1, ad_f_pain2 ] {};
-	QCPP_STATE(123.0f, G->ad_f_pain2);
+	game::self ().state (123.0f, G->ad_f_pain2);
 }
 
 // ad/ad_mon_fish.qc:166
@@ -529,7 +529,7 @@ void ad_f_death1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_death1);
 	// void() ad_f_death1 = [ $death1, ad_f_death2 ] {};
-	QCPP_STATE(18.0f, G->ad_f_death2);
+	game::self ().state (18.0f, G->ad_f_death2);
 }
 
 // ad/ad_mon_fish.qc:194
@@ -538,7 +538,7 @@ void ad_f_deathS1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_deathS1);
 	// void() ad_f_deathS1 = [ $deathS1, ad_f_death2 ] {};
-	QCPP_STATE(84.0f, G->ad_f_death2);
+	game::self ().state (84.0f, G->ad_f_death2);
 }
 
 // ad/ad_mon_fish.qc:198

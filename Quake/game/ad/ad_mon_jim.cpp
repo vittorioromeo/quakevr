@@ -425,7 +425,7 @@ void ad_jim_stand1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_stand1);
 	// void() ad_jim_stand1 =[ $idle1, ad_jim_stand1 ] {
-	QCPP_STATE(0.0f, G->ad_jim_stand1);
+	game::self ().state (0.0f, G->ad_jim_stand1);
 	// self.solid = ad_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_FLY;
@@ -442,7 +442,7 @@ void ad_jim_walk1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_walk1);
 	// void() ad_jim_walk1 =[ $idle1, ad_jim_walk1 ] {
-	QCPP_STATE(0.0f, G->ad_jim_walk1);
+	game::self ().state (0.0f, G->ad_jim_walk1);
 	// self.solid = ad_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_STEP;
@@ -461,7 +461,7 @@ void ad_jim_run1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_run1);
 	// void() ad_jim_run1 =[ $idle1, ad_jim_run1 ] {
-	QCPP_STATE(0.0f, G->ad_jim_run1);
+	game::self ().state (0.0f, G->ad_jim_run1);
 	// self.solid = ad_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_STEP;
@@ -637,7 +637,7 @@ void ad_jim_fire1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_fire1);
 	// void() ad_jim_fire1 =[ $idle1, ad_jim_fire2 ] {ad_jim_update(ad_JS_IDLE);
-	QCPP_STATE(0.0f, G->ad_jim_fire2);
+	self.state (0.0f, G->ad_jim_fire2);
 	qc::ad_jim_update(self, G->cVR_OffHand);
 	// if (self.ad_classtype == ad_CT_MONJIM)
 	if (self->ad_classtype == G->ad_CT_MONJIM)
@@ -658,7 +658,7 @@ void ad_jim_fire2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_fire2);
 	// void() ad_jim_fire2 =[ $idle1, ad_jim_fire3 ] {ad_jim_update(ad_JS_IDLE);ad_jim_attack();
-	QCPP_STATE(0.0f, G->ad_jim_fire3);
+	self.state (0.0f, G->ad_jim_fire3);
 	qc::ad_jim_update(self, G->cVR_OffHand);
 	qc::ad_jim_attack(self);
 	// if (ad_skill < ad_SKILL_HARD) ad_jim_vel(0.4);
@@ -679,7 +679,7 @@ void ad_jim_fire3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_fire3);
 	// void() ad_jim_fire3 =[ $idle1, ad_jim_fire4 ] {
-	QCPP_STATE(0.0f, G->ad_jim_fire4);
+	self.state (0.0f, G->ad_jim_fire4);
 	// ad_jim_update(ad_JS_IDLE); if (ad_skill < ad_SKILL_HARD) ad_jim_vel(0.6);};
 	qc::ad_jim_update(self, G->cVR_OffHand);
 	if (G->ad_skill < G->VR_ATT_DAGGER_)
@@ -694,7 +694,7 @@ void ad_jim_fire4 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_fire4);
 	// void() ad_jim_fire4 =[ $idle1, ad_jim_fire5 ] { ad_jim_update(ad_JS_IDLE);
-	QCPP_STATE(0.0f, G->ad_jim_fire5);
+	self.state (0.0f, G->ad_jim_fire5);
 	qc::ad_jim_update(self, G->cVR_OffHand);
 	// if (ad_skill < ad_SKILL_HARD) ad_jim_vel(0.8);};
 	if (G->ad_skill < G->VR_ATT_DAGGER_)
@@ -709,7 +709,7 @@ void ad_jim_fire5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_fire5);
 	// void() ad_jim_fire5 =[ $idle1, ad_jim_fire6 ] {ad_jim_update(ad_JS_IDLE);ad_jim_vel(1.0);};
-	QCPP_STATE(0.0f, G->ad_jim_fire6);
+	self.state (0.0f, G->ad_jim_fire6);
 	qc::ad_jim_update (self, G->cVR_OffHand);
 	qc::ad_jim_vel (self, 1.0f);
 }
@@ -720,7 +720,7 @@ void ad_jim_fire6 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_fire6);
 	// void() ad_jim_fire6 =[ $idle1, ad_jim_fire7 ] {
-	QCPP_STATE(0.0f, G->ad_jim_fire7);
+	self.state (0.0f, G->ad_jim_fire7);
 	// ad_jim_update(ad_JS_IDLE); if (ad_skill < ad_SKILL_HARD) ad_jim_vel(1.2);
 	qc::ad_jim_update(self, G->cVR_OffHand);
 	if (G->ad_skill < G->VR_ATT_DAGGER_)
@@ -745,7 +745,7 @@ void ad_jim_fire7 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_fire7);
 	// void() ad_jim_fire7 =[ $idle1, ad_jim_fire8 ] {ad_jim_update(ad_JS_IDLE);
-	QCPP_STATE(0.0f, G->ad_jim_fire8);
+	self.state (0.0f, G->ad_jim_fire8);
 	qc::ad_jim_update(self, G->cVR_OffHand);
 	// if (ad_skill < ad_SKILL_HARD) ad_jim_vel(1.4);
 	if (G->ad_skill < G->VR_ATT_DAGGER_)
@@ -766,7 +766,7 @@ void ad_jim_fire8 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_fire8);
 	// void() ad_jim_fire8 =[ $idle1, ad_jim_fire9 ] {ad_jim_update(ad_JS_IDLE);
-	QCPP_STATE(0.0f, G->ad_jim_fire9);
+	self.state (0.0f, G->ad_jim_fire9);
 	qc::ad_jim_update(self, G->cVR_OffHand);
 	// if (ad_skill < ad_SKILL_HARD) ad_jim_vel(1.3);
 	if (G->ad_skill < G->VR_ATT_DAGGER_)
@@ -787,7 +787,7 @@ void ad_jim_fire9 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_fire9);
 	// void() ad_jim_fire9 =[ $idle1, ad_jim_fire10] {ad_jim_update(ad_JS_IDLE);
-	QCPP_STATE(0.0f, G->ad_jim_fire10);
+	self.state (0.0f, G->ad_jim_fire10);
 	qc::ad_jim_update(self, G->cVR_OffHand);
 	// if (ad_skill < ad_SKILL_HARD) ad_jim_vel(1.1);
 	if (G->ad_skill < G->VR_ATT_DAGGER_)
@@ -808,7 +808,7 @@ void ad_jim_fire10 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_fire10);
 	// void() ad_jim_fire10 =[ $idle1, ad_jim_fire11]{ad_jim_update(ad_JS_IDLE);ad_jim_vel(0.5);};
-	QCPP_STATE(0.0f, G->ad_jim_fire11);
+	self.state (0.0f, G->ad_jim_fire11);
 	qc::ad_jim_update (self, G->cVR_OffHand);
 	qc::ad_jim_vel (self, 0.5f);
 }
@@ -820,7 +820,7 @@ void ad_jim_fire11 (Ent self)
 	const FnFrame frame (fnum::ad_jim_fire11);
 	float t0;
 	// void() ad_jim_fire11 =[ $idle1, ad_jim_run1 ] {ad_jim_update(ad_JS_IDLE);
-	QCPP_STATE(0.0f, G->ad_jim_run1);
+	self.state (0.0f, G->ad_jim_run1);
 	qc::ad_jim_update(self, G->cVR_OffHand);
 	// if (random() < 0.8) ad_SUB_AttackFinished( 1 + random() );
 	t0 = qbi::random() < 0.800000012f;

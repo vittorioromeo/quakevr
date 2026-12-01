@@ -110,7 +110,7 @@ void ad_raind_idlefeet1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_idlefeet1);
 	// void() ad_raind_idlefeet1 = [ $idlefeet1, ad_raind_idlefeet2 ] {ad_monster_footstep(ad_FALSE);ad_ai_stand();};
-	QCPP_STATE(4.0f, G->ad_raind_idlefeet2);
+	game::self ().state (4.0f, G->ad_raind_idlefeet2);
 	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
 	qc::ad_ai_stand ();
 }
@@ -121,7 +121,7 @@ void ad_raind_idlefeet2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_idlefeet2);
 	// void() ad_raind_idlefeet2 = [ $idlefeet2, ad_raind_idlefeet3 ] {ad_ai_stand();};
-	QCPP_STATE(5.0f, G->ad_raind_idlefeet3);
+	game::self ().state (5.0f, G->ad_raind_idlefeet3);
 	qc::ad_ai_stand ();
 }
 
@@ -131,7 +131,7 @@ void ad_raind_idlefeet3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_idlefeet3);
 	// void() ad_raind_idlefeet3 = [ $idlefeet3, ad_raind_idlefeet4 ] {ad_monster_footstep(ad_FALSE);ad_ai_stand();};
-	QCPP_STATE(6.0f, G->ad_raind_idlefeet4);
+	game::self ().state (6.0f, G->ad_raind_idlefeet4);
 	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
 	qc::ad_ai_stand ();
 }
@@ -142,7 +142,7 @@ void ad_raind_idlefeet4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_idlefeet4);
 	// void() ad_raind_idlefeet4 = [ $idlefeet4, ad_raind_idlefeet5 ] {ad_ai_stand();};
-	QCPP_STATE(7.0f, G->ad_raind_idlefeet5);
+	game::self ().state (7.0f, G->ad_raind_idlefeet5);
 	qc::ad_ai_stand ();
 }
 
@@ -152,7 +152,7 @@ void ad_raind_idlefeet5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_idlefeet5);
 	// void() ad_raind_idlefeet5 = [ $idlefeet5, ad_raind_idlefeet6 ] {ad_ai_stand();};
-	QCPP_STATE(8.0f, G->ad_raind_idlefeet6);
+	game::self ().state (8.0f, G->ad_raind_idlefeet6);
 	qc::ad_ai_stand ();
 }
 
@@ -162,7 +162,7 @@ void ad_raind_idlefeet6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_idlefeet6);
 	// void() ad_raind_idlefeet6 = [ $idlefeet6, ad_raind_idlefeet7 ] {ad_ai_stand();};
-	QCPP_STATE(9.0f, G->ad_raind_idlefeet7);
+	game::self ().state (9.0f, G->ad_raind_idlefeet7);
 	qc::ad_ai_stand ();
 }
 
@@ -172,7 +172,7 @@ void ad_raind_idlefeet7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_idlefeet7);
 	// void() ad_raind_idlefeet7 = [ $idlefeet7, ad_raind_stand1 ] {ad_ai_stand();};
-	QCPP_STATE(10.0f, G->ad_raind_stand1);
+	game::self ().state (10.0f, G->ad_raind_stand1);
 	qc::ad_ai_stand ();
 }
 
@@ -182,7 +182,7 @@ void ad_raind_stand1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_stand1);
 	// void() ad_raind_stand1 = [ $stand1, ad_raind_stand2 ] { ad_monster_idle_sound();ad_ai_stand();};
-	QCPP_STATE(11.0f, G->ad_raind_stand2);
+	game::self ().state (11.0f, G->ad_raind_stand2);
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_stand ();
 }
@@ -193,7 +193,7 @@ void ad_raind_stand2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_stand2);
 	// void() ad_raind_stand2 = [ $stand1, ad_raind_stand3 ] {ad_ai_stand();};
-	QCPP_STATE(11.0f, G->ad_raind_stand3);
+	game::self ().state (11.0f, G->ad_raind_stand3);
 	qc::ad_ai_stand ();
 }
 
@@ -203,7 +203,7 @@ void ad_raind_stand3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_stand3);
 	// void() ad_raind_stand3 = [ $stand2, ad_raind_stand4 ] {ad_ai_stand();};
-	QCPP_STATE(12.0f, G->ad_raind_stand4);
+	game::self ().state (12.0f, G->ad_raind_stand4);
 	qc::ad_ai_stand ();
 }
 
@@ -213,7 +213,7 @@ void ad_raind_stand4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_stand4);
 	// void() ad_raind_stand4 = [ $stand2, ad_raind_stand5 ] {ad_ai_stand();};
-	QCPP_STATE(12.0f, G->ad_raind_stand5);
+	game::self ().state (12.0f, G->ad_raind_stand5);
 	qc::ad_ai_stand ();
 }
 
@@ -223,7 +223,7 @@ void ad_raind_stand5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_stand5);
 	// void() ad_raind_stand5 = [ $stand3, ad_raind_stand6 ] {ad_ai_stand();};
-	QCPP_STATE(13.0f, G->ad_raind_stand6);
+	game::self ().state (13.0f, G->ad_raind_stand6);
 	qc::ad_ai_stand ();
 }
 
@@ -233,7 +233,7 @@ void ad_raind_stand6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_stand6);
 	// void() ad_raind_stand6 = [ $stand3, ad_raind_stand7 ] {ad_ai_stand();};
-	QCPP_STATE(13.0f, G->ad_raind_stand7);
+	game::self ().state (13.0f, G->ad_raind_stand7);
 	qc::ad_ai_stand ();
 }
 
@@ -243,7 +243,7 @@ void ad_raind_stand7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_stand7);
 	// void() ad_raind_stand7 = [ $stand4, ad_raind_stand8 ] {ad_ai_stand();};
-	QCPP_STATE(14.0f, G->ad_raind_stand8);
+	game::self ().state (14.0f, G->ad_raind_stand8);
 	qc::ad_ai_stand ();
 }
 
@@ -253,7 +253,7 @@ void ad_raind_stand8 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_stand8);
 	// void() ad_raind_stand8 = [ $stand4, ad_raind_stand1 ] {
-	QCPP_STATE(14.0f, G->ad_raind_stand1);
+	self.state (14.0f, G->ad_raind_stand1);
 	// self.ad_idlebusy = ad_FALSE;
 	self.set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION) self.think = ad_raind_idlefeet1;
@@ -271,7 +271,7 @@ void ad_raind_walk1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_walk1);
 	// void() ad_raind_walk1 = [ $run5, ad_raind_walk2 ] {ad_monster_idle_sound();ad_ai_walk(8);};
-	QCPP_STATE(19.0f, G->ad_raind_walk2);
+	game::self ().state (19.0f, G->ad_raind_walk2);
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_walk (8.0f);
 }
@@ -282,7 +282,7 @@ void ad_raind_walk2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_walk2);
 	// void() ad_raind_walk2 = [ $run6, ad_raind_walk3 ] {ad_ai_walk(5);};
-	QCPP_STATE(20.0f, G->ad_raind_walk3);
+	game::self ().state (20.0f, G->ad_raind_walk3);
 	qc::ad_ai_walk (5.0f);
 }
 
@@ -292,7 +292,7 @@ void ad_raind_walk3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_walk3);
 	// void() ad_raind_walk3 = [ $run7, ad_raind_walk4 ] {ad_ai_walk(10);};
-	QCPP_STATE(21.0f, G->ad_raind_walk4);
+	game::self ().state (21.0f, G->ad_raind_walk4);
 	qc::ad_ai_walk (10.0f);
 }
 
@@ -302,7 +302,7 @@ void ad_raind_walk4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_walk4);
 	// void() ad_raind_walk4 = [ $run8, ad_raind_walk5 ] {ad_monster_footstep(ad_FALSE);ad_ai_walk(5);};
-	QCPP_STATE(22.0f, G->ad_raind_walk5);
+	game::self ().state (22.0f, G->ad_raind_walk5);
 	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
 	qc::ad_ai_walk (5.0f);
 }
@@ -313,7 +313,7 @@ void ad_raind_walk5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_walk5);
 	// void() ad_raind_walk5 = [ $run1, ad_raind_walk6 ] {ad_ai_walk(8);};
-	QCPP_STATE(15.0f, G->ad_raind_walk6);
+	game::self ().state (15.0f, G->ad_raind_walk6);
 	qc::ad_ai_walk (8.0f);
 }
 
@@ -323,7 +323,7 @@ void ad_raind_walk6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_walk6);
 	// void() ad_raind_walk6 = [ $run2, ad_raind_walk7 ] {ad_ai_walk(13);};
-	QCPP_STATE(16.0f, G->ad_raind_walk7);
+	game::self ().state (16.0f, G->ad_raind_walk7);
 	qc::ad_ai_walk (13.0f);
 }
 
@@ -333,7 +333,7 @@ void ad_raind_walk7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_walk7);
 	// void() ad_raind_walk7 = [ $run3, ad_raind_walk8 ] {ad_ai_walk(5);};
-	QCPP_STATE(17.0f, G->ad_raind_walk8);
+	game::self ().state (17.0f, G->ad_raind_walk8);
 	qc::ad_ai_walk (5.0f);
 }
 
@@ -343,7 +343,7 @@ void ad_raind_walk8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_walk8);
 	// void() ad_raind_walk8 = [ $run4, ad_raind_walk1 ] {ad_monster_footstep(ad_FALSE);ad_ai_walk(8);};
-	QCPP_STATE(18.0f, G->ad_raind_walk1);
+	game::self ().state (18.0f, G->ad_raind_walk1);
 	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
 	qc::ad_ai_walk (8.0f);
 }
@@ -354,7 +354,7 @@ void ad_raind_run1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_run1);
 	// void() ad_raind_run1 = [ $run5, ad_raind_run2 ] {ad_monster_idle_sound();ad_ai_run(15);};
-	QCPP_STATE(19.0f, G->ad_raind_run2);
+	game::self ().state (19.0f, G->ad_raind_run2);
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_run (15.0f);
 }
@@ -365,7 +365,7 @@ void ad_raind_run2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_run2);
 	// void() ad_raind_run2 = [ $run6, ad_raind_run3 ] {ad_ai_run(10);};
-	QCPP_STATE(20.0f, G->ad_raind_run3);
+	game::self ().state (20.0f, G->ad_raind_run3);
 	qc::ad_ai_run (10.0f);
 }
 
@@ -375,7 +375,7 @@ void ad_raind_run3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_run3);
 	// void() ad_raind_run3 = [ $run7, ad_raind_run4 ] {ad_ai_run(20);};
-	QCPP_STATE(21.0f, G->ad_raind_run4);
+	game::self ().state (21.0f, G->ad_raind_run4);
 	qc::ad_ai_run (20.0f);
 }
 
@@ -385,7 +385,7 @@ void ad_raind_run4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_run4);
 	// void() ad_raind_run4 = [ $run8, ad_raind_run5 ] {ad_monster_footstep(ad_FALSE);ad_ai_run(10);};
-	QCPP_STATE(22.0f, G->ad_raind_run5);
+	game::self ().state (22.0f, G->ad_raind_run5);
 	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
 	qc::ad_ai_run (10.0f);
 }
@@ -396,7 +396,7 @@ void ad_raind_run5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_run5);
 	// void() ad_raind_run5 = [ $run1, ad_raind_run6 ] {ad_ai_run(15);};
-	QCPP_STATE(15.0f, G->ad_raind_run6);
+	game::self ().state (15.0f, G->ad_raind_run6);
 	qc::ad_ai_run (15.0f);
 }
 
@@ -406,7 +406,7 @@ void ad_raind_run6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_run6);
 	// void() ad_raind_run6 = [ $run2, ad_raind_run7 ] {ad_ai_run(25);};
-	QCPP_STATE(16.0f, G->ad_raind_run7);
+	game::self ().state (16.0f, G->ad_raind_run7);
 	qc::ad_ai_run (25.0f);
 }
 
@@ -416,7 +416,7 @@ void ad_raind_run7 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_run7);
 	// void() ad_raind_run7 = [ $run3, ad_raind_run8 ] {ad_ai_run(10);};
-	QCPP_STATE(17.0f, G->ad_raind_run8);
+	game::self ().state (17.0f, G->ad_raind_run8);
 	qc::ad_ai_run (10.0f);
 }
 
@@ -426,7 +426,7 @@ void ad_raind_run8 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_run8);
 	// void() ad_raind_run8 = [ $run4, ad_raind_run1 ] {ad_monster_footstep(ad_FALSE);ad_ai_run(15);};
-	QCPP_STATE(18.0f, G->ad_raind_run1);
+	game::self ().state (18.0f, G->ad_raind_run1);
 	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
 	qc::ad_ai_run (15.0f);
 }
@@ -491,7 +491,7 @@ void ad_raind_ram1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_ram1);
 	// void() ad_raind_ram1 = [ $rattack1, ad_raind_ram2 ] {ad_ai_charge(10);};
-	QCPP_STATE(0.0f, G->ad_raind_ram2);
+	self.state (0.0f, G->ad_raind_ram2);
 	qc::ad_ai_charge (self, 10.0f);
 }
 
@@ -501,7 +501,7 @@ void ad_raind_ram2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_ram2);
 	// void() ad_raind_ram2 = [ $rattack2, ad_raind_ram3 ] {ad_raind_melee();};
-	QCPP_STATE(1.0f, G->ad_raind_ram3);
+	game::self ().state (1.0f, G->ad_raind_ram3);
 	qc::ad_raind_melee ();
 }
 
@@ -511,7 +511,7 @@ void ad_raind_ram3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_ram3);
 	// void() ad_raind_ram3 = [ $rattack3, ad_raind_ram4 ] {ad_ai_charge(5);};
-	QCPP_STATE(2.0f, G->ad_raind_ram4);
+	self.state (2.0f, G->ad_raind_ram4);
 	qc::ad_ai_charge (self, 5.0f);
 }
 
@@ -522,7 +522,7 @@ void ad_raind_ram4 (Ent self)
 	const FnFrame frame (fnum::ad_raind_ram4);
 	float t0, t1;
 	// void() ad_raind_ram4 = [ $rattack4, ad_raind_run1 ] {
-	QCPP_STATE(3.0f, G->ad_raind_run1);
+	self.state (3.0f, G->ad_raind_run1);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEERAINDEER,ad_FALSE) && self.enemy.health > 0) {
 	t0 = qc::ad_ai_checkmelee(self, G->VR_TD_FROM_, G->cVR_OffHand);
 	t1 = t0 != 0.0f;
@@ -599,7 +599,7 @@ void ad_raind_shoot1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_shoot1);
 	// void() ad_raind_shoot1 = [ $rattack1, ad_raind_shoot2 ] {ad_ai_face();};
-	QCPP_STATE(0.0f, G->ad_raind_shoot2);
+	self.state (0.0f, G->ad_raind_shoot2);
 	qc::ad_ai_face (self);
 }
 
@@ -609,7 +609,7 @@ void ad_raind_shoot2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_shoot2);
 	// void() ad_raind_shoot2 = [ $rattack2, ad_raind_shoot3 ] {};
-	QCPP_STATE(1.0f, G->ad_raind_shoot3);
+	game::self ().state (1.0f, G->ad_raind_shoot3);
 }
 
 // ad/ad_mon_xmas_raindeer.qc:142
@@ -618,7 +618,7 @@ void ad_raind_shoot3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_shoot3);
 	// void() ad_raind_shoot3 = [ $rattack3, ad_raind_shoot4 ] {ad_ai_face();};
-	QCPP_STATE(2.0f, G->ad_raind_shoot4);
+	self.state (2.0f, G->ad_raind_shoot4);
 	qc::ad_ai_face (self);
 }
 
@@ -629,7 +629,7 @@ void ad_raind_shoot4 (Ent self)
 	const FnFrame frame (fnum::ad_raind_shoot4);
 	float t0;
 	// void() ad_raind_shoot4 = [ $rattack4, ad_raind_shoot5 ] {
-	QCPP_STATE(3.0f, G->ad_raind_shoot5);
+	self.state (3.0f, G->ad_raind_shoot5);
 	// if (ad_skill < ad_SKILL_HARD) {
 	if (G->ad_skill < G->VR_ATT_DAGGER_)
 	{
@@ -658,7 +658,7 @@ void ad_raind_shoot5 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_shoot5);
 	// void() ad_raind_shoot5 = [ $rattack1, ad_raind_shoot6 ] {ad_ai_face();};
-	QCPP_STATE(0.0f, G->ad_raind_shoot6);
+	self.state (0.0f, G->ad_raind_shoot6);
 	qc::ad_ai_face (self);
 }
 
@@ -668,7 +668,7 @@ void ad_raind_shoot6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_shoot6);
 	// void() ad_raind_shoot6 = [ $rattack2, ad_raind_shoot7 ] {};
-	QCPP_STATE(1.0f, G->ad_raind_shoot7);
+	game::self ().state (1.0f, G->ad_raind_shoot7);
 }
 
 // ad/ad_mon_xmas_raindeer.qc:155
@@ -677,7 +677,7 @@ void ad_raind_shoot7 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_shoot7);
 	// void() ad_raind_shoot7 = [ $rattack3, ad_raind_shoot8 ] {ad_ai_face();};
-	QCPP_STATE(2.0f, G->ad_raind_shoot8);
+	self.state (2.0f, G->ad_raind_shoot8);
 	qc::ad_ai_face (self);
 }
 
@@ -687,7 +687,7 @@ void ad_raind_shoot8 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_shoot8);
 	// void() ad_raind_shoot8 = [ $rattack4, ad_raind_run1 ] {
-	QCPP_STATE(3.0f, G->ad_raind_run1);
+	self.state (3.0f, G->ad_raind_run1);
 	// ad_raind_attack('-2 12 12');
 	qc::ad_raind_attack (self, glm::vec3(-2.0f, 12.0f, 12.0f));
 	// };
@@ -699,7 +699,7 @@ void ad_raind_pain1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_pain1);
 	// void() ad_raind_pain1 = [ $rattack1, ad_raind_pain2 ] {};
-	QCPP_STATE(0.0f, G->ad_raind_pain2);
+	game::self ().state (0.0f, G->ad_raind_pain2);
 }
 
 // ad/ad_mon_xmas_raindeer.qc:164
@@ -708,7 +708,7 @@ void ad_raind_pain2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_pain2);
 	// void() ad_raind_pain2 = [ $rattack2, ad_raind_pain3 ] {ad_ai_pain(4);};
-	QCPP_STATE(1.0f, G->ad_raind_pain3);
+	game::self ().state (1.0f, G->ad_raind_pain3);
 	qc::ad_ai_pain (game::self (), 4.0f);
 }
 
@@ -718,7 +718,7 @@ void ad_raind_pain3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_pain3);
 	// void() ad_raind_pain3 = [ $rattack3, ad_raind_pain4 ] {};
-	QCPP_STATE(2.0f, G->ad_raind_pain4);
+	game::self ().state (2.0f, G->ad_raind_pain4);
 }
 
 // ad/ad_mon_xmas_raindeer.qc:166
@@ -727,7 +727,7 @@ void ad_raind_pain4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_pain4);
 	// void() ad_raind_pain4 = [ $rattack4, ad_raind_run1 ] {};
-	QCPP_STATE(3.0f, G->ad_raind_run1);
+	game::self ().state (3.0f, G->ad_raind_run1);
 }
 
 // ad/ad_mon_xmas_raindeer.qc:170

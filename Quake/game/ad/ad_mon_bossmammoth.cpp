@@ -3464,7 +3464,7 @@ void ad_mammoth_locked1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_locked1);
 	// void() ad_mammoth_locked1 = [ $wake1, ad_mammoth_locked1 ] {};
-	QCPP_STATE(1.0f, G->ad_mammoth_locked1);
+	game::self ().state (1.0f, G->ad_mammoth_locked1);
 }
 
 // ad/ad_mon_bossmammoth.qc:1986

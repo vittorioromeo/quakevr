@@ -6863,7 +6863,7 @@ void vr_agp_act ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_agp_act);
 	// void() vr_agp_act = [0, vr_agp_act] { VR_AGP_Frame(); };
-	QCPP_STATE(0.0f, G->vr_agp_act);
+	game::self ().state (0.0f, G->vr_agp_act);
 	qc::VR_AGP_Frame ();
 }
 

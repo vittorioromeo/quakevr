@@ -63,7 +63,7 @@ void ad_s_explode1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_explode1);
 	// void() ad_s_explode1 = [0, ad_s_explode2] {};
-	QCPP_STATE(0.0f, G->ad_s_explode2);
+	game::self ().state (0.0f, G->ad_s_explode2);
 }
 
 // ad/ad_ai_explosion.qc:12
@@ -72,7 +72,7 @@ void ad_s_explode2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_explode2);
 	// void() ad_s_explode2 = [1, ad_s_explode3] {};
-	QCPP_STATE(1.0f, G->ad_s_explode3);
+	game::self ().state (1.0f, G->ad_s_explode3);
 }
 
 // ad/ad_ai_explosion.qc:13
@@ -81,7 +81,7 @@ void ad_s_explode3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_explode3);
 	// void() ad_s_explode3 = [2, ad_s_explode4] {};
-	QCPP_STATE(2.0f, G->ad_s_explode4);
+	game::self ().state (2.0f, G->ad_s_explode4);
 }
 
 // ad/ad_ai_explosion.qc:14
@@ -90,7 +90,7 @@ void ad_s_explode4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_explode4);
 	// void() ad_s_explode4 = [3, ad_s_explode5] {};
-	QCPP_STATE(3.0f, G->ad_s_explode5);
+	game::self ().state (3.0f, G->ad_s_explode5);
 }
 
 // ad/ad_ai_explosion.qc:15
@@ -99,7 +99,7 @@ void ad_s_explode5 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_explode5);
 	// void() ad_s_explode5 = [4, ad_s_explode6] {};
-	QCPP_STATE(4.0f, G->ad_s_explode6);
+	game::self ().state (4.0f, G->ad_s_explode6);
 }
 
 // ad/ad_ai_explosion.qc:16
@@ -108,7 +108,7 @@ void ad_s_explode6 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_s_explode6);
 	// void() ad_s_explode6 = [5, ad_SUB_Remove] {};
-	QCPP_STATE(5.0f, G->ad_SUB_Remove);
+	game::self ().state (5.0f, G->ad_SUB_Remove);
 }
 
 // ad/ad_ai_explosion.qc:23
