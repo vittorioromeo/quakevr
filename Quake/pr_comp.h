@@ -22,11 +22,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __PR_COMP_H
 #define __PR_COMP_H
 
+// QVR BEGIN: includes and C linkage (the quakedef.h split; C++ includers)
 #include "q_defs.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 // this file is shared by quake and qcc
 
@@ -145,19 +147,19 @@ typedef enum opcode_t
 // It is also the layout of the 32-bit file format.
 typedef struct statement_s
 {
-	unsigned int	op;
-	unsigned int	a, b, c;
+	unsigned int	op;	// QVR: was unsigned short (32-bit in memory, above)
+	unsigned int	a, b, c;	// QVR: was short
 } dstatement_t;
 
 typedef struct
 {
-	unsigned int	type;	// if DEF_SAVEGLOBAL bit is set
+	unsigned int	type;	// if DEF_SAVEGLOBAL bit is set (QVR: was unsigned short)
 				// the variable needs to be saved in savegames
-	unsigned int	ofs;
+	unsigned int	ofs;	// QVR: was unsigned short
 	int		s_name;
 } ddef_t;
 
-// On disk: id's version 6 (and FTE's 16-bit extended) format; PR_LoadProgs widens it.
+// QVR BEGIN: on disk: id's version 6 (and FTE's 16-bit extended) format; PR_LoadProgs widens it.
 typedef struct
 {
 	unsigned short	op;
@@ -170,6 +172,7 @@ typedef struct
 	unsigned short	ofs;
 	int		s_name;
 } ddef16_t;
+// QVR END
 
 #define	DEF_SAVEGLOBAL	(1<<15)
 
@@ -218,7 +221,7 @@ typedef struct
 	int		entityfields;
 } dprograms_t;
 
-// FTE's extended progs (FTEQCC's fte/qss targets, its overflow fallback, or our -Ffte32): version 7, the version 6
+// QVR BEGIN: FTE's extended progs (FTEQCC's fte/qss targets, its overflow fallback, or our -Ffte32): version 7, the version 6
 // header followed by these. PR_LoadProgs reads the uncompressed 16- and 32-bit kinds (32-bit: dstatement_t and
 // ddef_t as they are in memory).
 #define	PROG_EXTENDEDVERSION	7
@@ -235,8 +238,9 @@ typedef struct
 	int		blockscompressed;
 	int		secondaryversion;
 } dprograms_ext_t;
+// QVR END
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: closes the C linkage above
 }
 #endif
 #endif	/* __PR_COMP_H */

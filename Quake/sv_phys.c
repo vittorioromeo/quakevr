@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sv_phys.c
 
+// QVR BEGIN: includes (the quakedef.h split: this file's own)
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "cmd.h" // (vr/iw/*.c, included below)
 #include <math.h>
@@ -47,6 +48,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_phys.h"
 #include "cvar_type.h"
+// QVR END
 
 // QVR: `call` in a profiling zone of its own (Release-Tracy; nothing in other builds): the player's physics, a few a tick
 #define SV_ZONE(name, call) do { VR_TRACY_SCOPE (name); call; } while (0)
@@ -131,17 +133,19 @@ void SV_CheckVelocity (edict_t *ent)
 			Con_Printf ("Got a NaN origin on %s\n", PR_GetString(ent->v.classname));
 			ent->v.origin[i] = 0;
 		}
-		// QVR: a missile (MOVETYPE_FLYMISSILE: a nail, a bolt) is bounded below, its direction kept: clamped an axis at a
+		// QVR BEGIN: a missile (MOVETYPE_FLYMISSILE: a nail, a bolt) is bounded below, its direction kept: clamped an axis at a
 		// time, one flying faster than sv_maxvelocity along an axis was turned off its aim (the nail pistol's 2600 u/s
 		// nails, aimed along a world axis, went up to 3.9 degrees off the sights: docs/vr-port/archive/ROUND22.md, "Nail pistol
 		// shot angle").
 		if ((int)ent->v.movetype == MOVETYPE_FLYMISSILE)
 			continue;
+		// QVR END
 		if (ent->v.velocity[i] > sv_maxvelocity.value)
 			ent->v.velocity[i] = sv_maxvelocity.value;
 		else if (ent->v.velocity[i] < -sv_maxvelocity.value)
 			ent->v.velocity[i] = -sv_maxvelocity.value;
 	}
+	// QVR BEGIN: a missile's speed bounded as a whole, its direction kept (above)
 	if ((int)ent->v.movetype == MOVETYPE_FLYMISSILE)
 	{
 		// No faster than the axis-at-a-time bound ever let anything go (sv_maxvelocity along all three axes at once).
@@ -151,6 +155,7 @@ void SV_CheckVelocity (edict_t *ent)
 		if (speed > top && top > 0.f)
 			VectorScale (ent->v.velocity, top / speed, ent->v.velocity);
 	}
+	// QVR END
 }
 
 /*
@@ -312,14 +317,16 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 		for (i=0 ; i<3 ; i++)
 			end[i] = ent->v.origin[i] + time_left * ent->v.velocity[i];
 
+		// QVR BEGIN: a player's move traces, zoned (the C6 hitches: archive/ROUND22.md)
 #ifdef QVR_TRACY
-		if (NUM_FOR_EDICT (ent) <= svs.maxclients) // QVR: a player's move traces, zoned (the C6 hitches: archive/ROUND22.md)
+		if (NUM_FOR_EDICT (ent) <= svs.maxclients)
 		{
 			VR_TRACY_SCOPE ("SV client move trace");
 			trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, false, ent);
 		}
 		else
 #endif
+		// QVR END
 		trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, false, ent);
 		VR_WalkMoveDebug (ent, "  bump", &trace); // QVR: vr_debug_walkmove
 
@@ -365,14 +372,16 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 //
 // run the impact function
 //
+		// QVR BEGIN: a player's impacts, zoned (QC and the VR hooks round it)
 #ifdef QVR_TRACY
-		if (NUM_FOR_EDICT (ent) <= svs.maxclients) // QVR: a player's impacts, zoned (QC and the VR hooks round it)
+		if (NUM_FOR_EDICT (ent) <= svs.maxclients)
 		{
 			VR_TRACY_SCOPE ("SV client impact");
 			SV_Impact (ent, trace.ent);
 		}
 		else
 #endif
+		// QVR END
 		SV_Impact (ent, trace.ent);
 		if (ent->free)
 			break;		// removed by the impact function
@@ -380,7 +389,7 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 
 		time_left -= time_left * trace.fraction;
 
-	// QVR: the same plane again, not moved since: as Quake 3's slide move, nudge the velocity out of it (1 unit a second)
+	// QVR BEGIN: the same plane again, not moved since: as Quake 3's slide move, nudge the velocity out of it (1 unit a second)
 	// and go on; with itself as a crease it stopped dead. Only a solid prop's trace (Quake 3's brush trace,
 	// vr_box3d_player_shape) does this: sliding along its face from DIST_EPSILON off it, ClipVelocity's STOP_EPSILON
 	// leaves the velocity a hair into it, which its trace meets at once (a player sliding down a steep box was stopped
@@ -394,6 +403,7 @@ int SV_FlyMove (edict_t *ent, float time, trace_t *steptrace)
 			VR_FindRadius_MayMove (ent); // QVR (questopt5-19): findradiusmoving's movers
 			continue;
 		}
+	// QVR END
 
 	// cliped to another plane
 		if (numplanes >= MAX_CLIP_PLANES)
@@ -511,13 +521,14 @@ trace_t SV_PushEntity (edict_t *ent, vec3_t push)
 	VectorCopy (trace.endpos, ent->v.origin);
 	SV_LinkEdict (ent, true);
 
-	// QVR: SV_LinkEdict (true) runs the triggers' touches, which can free ent or trace.ent: no impact then (after vkQuake
+	// QVR BEGIN: SV_LinkEdict (true) runs the triggers' touches, which can free ent or trace.ent: no impact then (after vkQuake
 	// 5dfca693, 96dae868)
 	if (trace.ent && !ent->free && !trace.ent->free)
 	{
 		VR_MissileHitDebug (ent, trace.ent, &trace); // QVR: vr_debug_missiles
 		SV_Impact (ent, trace.ent);
 	}
+	// QVR END
 
 	return trace;
 }
@@ -577,7 +588,7 @@ void SV_PushMove (edict_t *pusher, float movetime)
 
 // see if any solid entities are inside the final position
 	num_moved = 0;
-	// QVR: from the second pusher moving this tick, the grid's candidates near the sweep (see above)
+	// QVR BEGIN: from the second pusher moving this tick, the grid's candidates near the sweep (see above)
 	fast = false;
 	ci = 0;
 	if (sv_fastpushmove.value && qcvm == &sv.qcvm)
@@ -664,6 +675,7 @@ void SV_PushMove (edict_t *pusher, float movetime)
 			if (!SV_TestEntityPosition (check))
 				continue;
 		}
+		// QVR END
 
 	// remove the onground flag for non-players
 		if (check->v.movetype != MOVETYPE_WALK)
@@ -847,9 +859,11 @@ void SV_CheckStuck (edict_t *ent)
 		return;
 	}
 
-	VectorCopy (org, ent->v.origin);	// QVR
-	if (VR_Unstick (ent))			// QVR: to the nearest free spot (vr_unstick)
-		return;						// QVR
+	// QVR BEGIN: to the nearest free spot (vr_unstick)
+	VectorCopy (org, ent->v.origin);
+	if (VR_Unstick (ent))
+		return;
+	// QVR END
 
 	for (z=0 ; z< 18 ; z++)
 		for (i=-1 ; i <= 1 ; i++)
@@ -1141,14 +1155,16 @@ void SV_Physics_Client (edict_t	*ent, int num)
 //
 // decide which move function to call
 //
-	SV_ZONE ("SV client special move", special = VR_ClientSpecialMove (ent)); // QVR
-	switch (special) // QVR: a teleport, hanging from a ledge, mantling
-	{								// QVR
-	case -1:						// QVR
-		return;						// QVR
-	case 1:							// QVR
-		goto postthink;				// QVR
-	}								// QVR
+	// QVR BEGIN: a teleport, hanging from a ledge, mantling
+	SV_ZONE ("SV client special move", special = VR_ClientSpecialMove (ent));
+	switch (special)
+	{
+	case -1:
+		return;
+	case 1:
+		goto postthink;
+	}
+	// QVR END
 
 	switch ((int)ent->v.movetype)
 	{
@@ -1160,20 +1176,24 @@ void SV_Physics_Client (edict_t	*ent, int num)
 	case MOVETYPE_WALK:
 		if (!SV_RunThink (ent))
 			return;
+		// QVR BEGIN: a remote client's moves one by one, each for its own frame (vr/vr_predict.cpp, B8)
 		if (VR_PredictWalks (ent)) // QVR: a remote client's moves one by one, each for its own frame (vr/vr_predict.cpp, B8)
 		{
 			SV_ZONE ("SV client predicted walk", VR_PredictPhysics (ent));
 			break;
 		}
+		// QVR END
 		if (!SV_CheckWater (ent) && ! ((int)ent->v.flags & FL_WATERJUMP) )
 		{
 			vec3_t nogravity; // QVR
 			VectorCopy (ent->v.velocity, nogravity); // QVR
 			SV_AddGravity (ent);
+			// QVR BEGIN: on a walkable slope, only its part into it (vr_slope_walk)
 			VR_GroundGravity (ent, nogravity); // QVR: on a walkable slope, only its part into it (vr_slope_walk)
 		}
 		SV_ZONE ("SV client check stuck", SV_CheckStuck (ent)); // QVR: (zones)
 		SV_ZONE ("SV client walk move", SV_WalkMove (ent));
+			// QVR END
 		break;
 
 	case MOVETYPE_TOSS:
@@ -1406,7 +1426,7 @@ void SV_Physics_Step (edict_t *ent)
 
 		SV_AddGravity (ent);
 		SV_CheckVelocity (ent);
-		fall = -ent->v.velocity[2];
+		fall = -ent->v.velocity[2]; // QVR: (above)
 		SV_FlyMove (ent, host_frametime, NULL);
 		if (ent->free)
 			return; // QVR: removed by an impact (after vkQuake 43d02d34)
@@ -1426,10 +1446,12 @@ void SV_Physics_Step (edict_t *ent)
 // regular thinking
 	SV_RunThink (ent);
 
+	// QVR BEGIN: walked (or leapt) through a paired teleporter (vr/vr_portals.cpp)
 	if (!ent->free)
 		VR_PortalMonsterCross (ent); // QVR: walked (or leapt) through a paired teleporter (vr/vr_portals.cpp)
 	if (!ent->free)
 		VR_UnstickMonster (ent); // QVR: inside the map and not moving for a while: to the nearest free spot (vr_unstick_monsters)
+	// QVR END
 
 	SV_CheckWaterTransition (ent);
 }
@@ -1443,17 +1465,18 @@ SV_Physics
 
 ================
 */
-// QVR: `call` in a profiling zone of its own (Release-Tracy; nothing in other builds), with vr_tracy_physics_detail 1
+// QVR BEGIN: `call` in a profiling zone of its own (Release-Tracy; nothing in other builds), with vr_tracy_physics_detail 1
 // only: two or three zones per edict a tick inflate "Server physics" by about 0.1 ms. The player's is always zoned.
 #ifdef QVR_TRACY
 #define SV_PHYS_ZONE(name, call) do { if (vr_tracy_physics_zones) { VR_TRACY_SCOPE (name); call; } else { call; } } while (0)
 #else
 #define SV_PHYS_ZONE(name, call) do { call; } while (0)
 #endif
+// QVR END
 
 void SV_Physics (void)
 {
-	VR_TRACY_SCOPE("Server physics");
+	VR_TRACY_SCOPE("Server physics"); // QVR: profiling builds' zone
 	int	i;
 	int	entity_cap; // For sv_freezenonclients 
 	edict_t	*ent;
@@ -1464,10 +1487,12 @@ void SV_Physics (void)
 	pr_global_struct->self = EDICT_TO_PROG(qcvm->edicts);
 	pr_global_struct->other = EDICT_TO_PROG(qcvm->edicts);
 	pr_global_struct->time = qcvm->time;
+	// QVR BEGIN: no grid until a second pusher moves (a Host_Error mid-tick left none behind either)
 	PushGrid_EndTick (); // QVR: no grid until a second pusher moves (a Host_Error mid-tick left none behind either)
 	// QVR: "Server physics" split into its three parts (profiling builds), so that its own time is only the few
 	// statements between them (Tracy qvr_gpu1: 0.27 ms a frame of self time was unattributed)
 	SV_ZONE ("SV StartFrame", PR_ExecuteProgram (pr_global_struct->StartFrame));
+	// QVR END
 
 //SV_CheckAllEnts ();
 
@@ -1481,6 +1506,7 @@ void SV_Physics (void)
 	else
 	  entity_cap = qcvm->num_edicts;
 
+	// QVR BEGIN: the edicts' loop in a zone of its own: its own time is the loop's (reading every edict,...
 	{ // QVR: the edicts' loop in a zone of its own: its own time is the loop's (reading every edict, the sendinterval) and,
 	  // with vr_tracy_physics_detail 1, the per-edict zones' own cost
 	VR_TRACY_SCOPE ("SV edicts");
@@ -1546,6 +1572,7 @@ void SV_Physics (void)
 			Sys_Error ("SV_Physics: bad movetype %i", (int)ent->v.movetype);
 		if (vrworld > 0.0)
 			SV_PHYS_ZONE ("SV edict VR end", VR_PhysicsEntityEnd (ent, i, vrworld)); // QVR
+		// QVR END
 
 	//johnfitz -- PROTOCOL_FITZQUAKE
 	//capture interval to nextthink here and send it to client for better
@@ -1561,7 +1588,8 @@ void SV_Physics (void)
 		if (awakeonly && i > svs.maxclients)
 			VR_EdictIndex_PhysicsVisited (i); // QVR: asleep again if its visit left nothing to do
 	}
-	} // QVR: ("SV edicts")
+	// QVR BEGIN: the edicts' loop's zone closed; the frame's VR work (monster health, footsteps, rigid bodies)
+	} // ("SV edicts")
 
 	VR_MonsterHealth_Frame (); // QVR: Combat > Monster Health's cut on the monsters seen for the first time
 	if (!sv_freezenonclients.value)
@@ -1569,6 +1597,7 @@ void SV_Physics (void)
 
 	if (!sv_freezenonclients.value)
 		SV_ZONE ("SV physics frame end", VR_PhysicsFrameEnd ()); // QVR: the rigid bodies' world steps (Box3D)
+	// QVR END
 
 	if (pr_global_struct->force_retouch)
 		pr_global_struct->force_retouch--;

@@ -14722,6 +14722,21 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
 - `Misc/quakevr/iw_diff.py` (0.4 s): per Ironwail file lines, hunks, marked hunks, hunk classes a/b/c/d; `--batches`, `--md N`, `--check [--strict]` (off by default). Plan, one marker convention (`// QVR: why`, `// QVR BEGIN: why` / `// QVR END`) and the 9 batches: `IRONWAIL_ISOLATION.md`.
 - Totals vs base `1eabd0df`: 151 of 179 files touched, +28277/-7107, 4235 hunks, 58% marked (70% of lines), 1757 unmarked (123 include-only); the includes rounds split quakedef.h into 25 new headers and rewrote 54 files' include lists. No source edits.
 
+## iwmove7: batch B7 (server/QuakeC) isolated and marked (2026-12-01)
+
+- Files: world.c/h, sv_main/phys/user/move.c, server.h, pr_cmds/edict/exec.c, pr_comp.h, progs.h, progdefs.h. `iw_diff.py`:
+  B7 61% -> 100% marked, +3111/-1018 -> +2727/-1034; `--check --strict` has no line for them. No behaviour change.
+- Moved as they were (verbatim, one translation unit: `Quake/vr/iw/`): `pr_exec_run.c` (PR_ExecuteProgram's C++ run, its
+  calls and returns), `world_areaarray.c`, `world_areaedicts.c`, `world_ftehull.c`, `world_clipqvr.c`,
+  `pr_edict_svglobals.c`, `pr_edict_secondname.c`. The seat_state allowlist key of `sv_areaarrays` follows its move.
+- Marked: include lists get one `QVR BEGIN: includes` pair (the split headers' extern "C" opening inside it); each builtin
+  split into a `PFC_` value core plus its `PF_` wrapper is one `QVR BEGIN (qcidiom8/9)` block; restructured stretches
+  (SV_WriteSound/SV_StartSoundPitch, the pusher's candidate loop, SV_Physics' edict loop, SV_ReadClientMove, PR_LoadProgs'
+  FTE kinds and widening) one block each; replaced upstream lines carry `// QVR: was ...`.
+- Reverted: progdefs.h's empty extern "C" block, a stray blank line in world.c and progs.h, the braces added round
+  sv_main.c's U_LERPFINISH write.
+- Helpers used (scratch, not committed): auto-bracketing a weak hunk from its leading `// QVR:` comment; a PFC-split
+  bracketer. Worth folding into iw_diff.py if the other batches want them.
 ## iwmove6: batch B6 (core + includes) isolated and marked (branch agent/iwmove6, 2026-12-01)
 
 - Batch B6 of `iw_diff.py --batches` (zone, common, cmd, cvar, quakedef.h, q_stdinc.h, q_sound.h, sys.h, mathlib, crc, wad,

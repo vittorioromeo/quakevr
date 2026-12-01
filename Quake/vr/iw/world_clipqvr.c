@@ -1,0 +1,126 @@
+// QVR: the bodies' and corpses' clip boxes and the hit boxes (SV_ClipMoveToEntityQVR...).
+// Moved as it was out of world.c, which includes this file at the same place (one translation unit: the
+// same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
+
+/*
+==================
+SV_ClipMoveToEntityQVR
+
+QVR: SV_ClipMoveToEntity, but a BSP model met by the move's narrower box (vr_hull_width; vr/vr_hull.cpp) is
+traced against the brushes rebuilt from its hull 0.
+==================
+*/
+static trace_t SV_ClipMoveToEntityQVR (edict_t *ent, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, const moveclip_t *clip)
+{
+	trace_t		trace;
+
+	if (clip->portalplane && VR_HullClipPortal (ent, start, clip->bspmins, clip->bspmaxs,
+		end, clip->portalplane, clip->portalturned, &trace))
+		return trace;
+	if (clip->bspbox && ent->v.solid == SOLID_BSP)
+	{
+		memset (&trace, 0, sizeof(trace_t));
+		if (VR_HullClipBSP (ent, start, clip->bspmins, clip->bspmaxs, end, &trace))
+		{
+			if (trace.fraction < 1 || trace.startsolid)
+				trace.ent = ent;
+			return trace;
+		}
+	}
+	return SV_ClipMoveToEntity (ent, start, mins, maxs, end);
+}
+
+/*
+==================
+SV_ClipMoveToBoxEntityQVR
+
+QVR: SV_ClipMoveToEntity for an entity's box (not SOLID_BSP), with the players' narrower boxes (vr_hull_ent_width;
+vr/vr_hull.cpp): the moving player's own box when it narrows against this entity, and the entity's when it is a
+player that a body moves into (or its hit box, vr_hull_hit_width, when a shot or missile does).
+==================
+*/
+static trace_t SV_ClipMoveToBoxEntityQVR (edict_t *touch, vec3_t mins, vec3_t maxs, const moveclip_t *clip)
+{
+	trace_t		trace;
+	vec3_t		tmins, tmaxs, hullmins, hullmaxs;
+	const float	*m = mins, *M = maxs;
+	hull_t		*hull;
+	vec3_t		start_l, end_l;
+	qboolean	narrowtouch;
+	qboolean	pair; // a player's and a monster's bodies (vr_body_monster_inset; VR_BodyContactHull)
+
+	pair = clip->bodymove && VR_BodyContactHull (clip->passedict, touch, mins, maxs, hullmins, hullmaxs);
+	if (!pair)
+	{
+		if (clip->entbox)
+		{
+			m = clip->entmins;
+			M = clip->entmaxs;
+		}
+		narrowtouch = clip->bodymove ? VR_HullTouchBox (touch, clip->passedict, tmins, tmaxs)
+			: VR_HullHitBox (touch, tmins, tmaxs, clip->hitmodel >= 0 || clip->hitgibs || clip->type == MOVE_MISSILE); // a shot or missile: the player's hit box (vr_hull_hit_width, vr_hull_hit_head)
+		if (m == mins && !narrowtouch)
+			return SV_ClipMoveToEntity (touch, clip->start, mins, maxs, clip->end);
+
+		// SV_HullForEntity's box, with the narrower boxes
+		VectorSubtract (narrowtouch ? tmins : touch->v.mins, M, hullmins);
+		VectorSubtract (narrowtouch ? tmaxs : touch->v.maxs, m, hullmaxs);
+	}
+	hull = SV_HullForBox (hullmins, hullmaxs);
+
+	memset (&trace, 0, sizeof(trace_t));
+	trace.fraction = 1;
+	trace.allsolid = true;
+	VectorCopy (clip->end, trace.endpos);
+	VectorSubtract (clip->start, touch->v.origin, start_l);
+	VectorSubtract (clip->end, touch->v.origin, end_l);
+	++vr_profcounts.hullchecks;
+	SV_RecursiveHullCheck (hull, hull->firstclipnode, 0, 1, start_l, end_l, &trace);
+	// a player and a monster already in each other: a move that goes no deeper passes (they never stick)
+	if (pair && trace.startsolid && VR_BodyContactLetsOut (clip->passedict, touch, hullmins, hullmaxs, start_l, end_l))
+	{
+		memset (&trace, 0, sizeof(trace_t));
+		trace.fraction = 1;
+		VectorCopy (clip->end, trace.endpos);
+		return trace;
+	}
+	if (trace.fraction != 1)
+		VectorAdd (trace.endpos, touch->v.origin, trace.endpos);
+	if (trace.fraction < 1 || trace.startsolid)
+		trace.ent = touch;
+	return trace;
+}
+
+/*
+==================
+SV_ClipMoveToCorpseQVR
+
+QVR: a body's move against a corpse in its way (VR_CorpseBox): its box `cmins`, `cmaxs` (from its origin), met by the
+move's box (`narrow`: the player's narrower one, as SV_ClipMoveToBoxEntityQVR).
+==================
+*/
+static trace_t SV_ClipMoveToCorpseQVR (edict_t *touch, const vec3_t cmins, const vec3_t cmaxs, qboolean narrow, const moveclip_t *clip)
+{
+	trace_t		trace;
+	vec3_t		hullmins, hullmaxs, start_l, end_l;
+	const float	*m = narrow ? clip->entmins : clip->mins, *M = narrow ? clip->entmaxs : clip->maxs;
+	hull_t		*hull;
+
+	VectorSubtract (cmins, M, hullmins);
+	VectorSubtract (cmaxs, m, hullmaxs);
+	hull = SV_HullForBox (hullmins, hullmaxs);
+
+	memset (&trace, 0, sizeof(trace_t));
+	trace.fraction = 1;
+	trace.allsolid = true;
+	VectorCopy (clip->end, trace.endpos);
+	VectorSubtract (clip->start, touch->v.origin, start_l);
+	VectorSubtract (clip->end, touch->v.origin, end_l);
+	++vr_profcounts.hullchecks;
+	SV_RecursiveHullCheck (hull, hull->firstclipnode, 0, 1, start_l, end_l, &trace);
+	if (trace.fraction != 1)
+		VectorAdd (trace.endpos, touch->v.origin, trace.endpos);
+	if (trace.fraction < 1 || trace.startsolid)
+		trace.ent = touch;
+	return trace;
+}
