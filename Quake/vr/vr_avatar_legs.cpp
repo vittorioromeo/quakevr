@@ -22,6 +22,7 @@
 #include "vr_bodytrack.hpp"
 #include "vr_flatkick.hpp"
 #include "vr_flatlegsweep.hpp"
+#include "vr_walljump.hpp"
 #include "vr_climb.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"
@@ -747,7 +748,10 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     float kickStretch = 1.f;
     // (sweepkick: crouched, the leg sweep's instead: the leg out on its arc near the floor, the other foot back and out.)
     const bool sweeping = !posingOther() && flatlegsweep::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch);
-    const bool kicking = sweeping || (!posingOther() && flatkick::leg(side, t.pos, a, l, target, kneeDir, kickStretch));
+    bool kicking = sweeping || (!posingOther() && flatkick::leg(side, t.pos, a, l, target, kneeDir, kickStretch));
+    // (walljump: a wall jump's foot out to the wall and pushing off it, flat and headset alike; his own body only)
+    const bool wallKick = !kicking && !posingOther() && walljump::leg(side, t.pos, a, l, target, kneeDir, kickStretch);
+    kicking = kicking || wallKick;
     const float thighNow = a * kickStretch;
     const float shinNow = l * kickStretch;
 
@@ -771,7 +775,7 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         {
             flatlegsweep::legPosed(side, t.pos, knee, f.pos, a, l);
         }
-        else
+        else if(!wallKick)
         {
             flatkick::legPosed(side, t.pos, knee, f.pos, a, l);
         }
@@ -809,7 +813,10 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         f.rot = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(climbRot), climbW));
     }
     glm::vec3 kickToes;
-    if(const float kickShare = sweeping ? flatlegsweep::footToes(side, shinDir, kickToes) : kicking ? flatkick::footToes(side, shinDir, kickToes) : 0.f;
+    if(const float kickShare = sweeping ? flatlegsweep::footToes(side, shinDir, kickToes)
+                               : wallKick ? walljump::footToes(side, kickToes)
+                               : kicking  ? flatkick::footToes(side, shinDir, kickToes)
+                                          : 0.f;
         kickShare > 0.f)
     {
         // The kicking foot: the sole to the target, the toes up.

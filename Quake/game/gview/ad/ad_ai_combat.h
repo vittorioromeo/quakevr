@@ -86,7 +86,9 @@ struct qgv_ad_ad_ai_combat
 	float ad_CT_PROJ_SSG; // 25202
 	int _25203[15];
 	float ad_CT_PROJ_PLASMA; // 25218
-	int _25219[126];
+	int _25219[79];
+	float ad_CT_EXPLO_BOX; // 25298
+	int _25299[46];
 	float ad_CT_FUNCPUSHABLE; // 25345
 };
 

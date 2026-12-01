@@ -504,6 +504,13 @@ void place(view::ViewEntity& ve, qmodel_t* model, const glm::vec3& origin, const
 // to the weapon (the ammo screen, the button) is placed from it, never from the hand.
 inline bool (&weaponCarried())[2];
 inline twohand::HeldAs (&drawnAs())[2];
+// (mantle3, his flat note 2026-12-01: the held weapons "keep their position static which makes them float while the
+// mantling animation is playing") Your armed `hand` drawn on a flat mantle's ledge this frame (climb::mantleArmedHand):
+// `pos` and `rot`, a weapon's holding pose from its controller (s.pos, the weapon's own angles `rot`), moved and turned
+// as the hand is (climb::drawnHand, kept on the arm) -> true; setupHand draws the hand there (mantleHeldNow).
+bool mantleHeld(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot);
+// and where that put the hand's controller this frame -> true; false: not on a mantle's ledge.
+[[nodiscard]] bool mantleHeldNow(int hand, glm::vec3& pos, glm::vec3& rot);
 // setupWeapon and setupHand placing another player's hands (view::solveHands: a bot's, MP_PLAN.md B11 part 3): his own
 // drawing state swapped in (his jointed hands, his weapons' and hands' entities, his curls), and what only the local
 // player has left out (the hand-off's carry, the reverse grip, a blade in a body, held props and limbs, the torch, the
@@ -1102,8 +1109,16 @@ int posePouchItemsIn(const view::ViewEntity& pouch, bool placed, int kind, int c
 // shared set had each seat's pass draw over the other's (seat 2's view entities sent as seat 1's hands: seat 1's
 // avatar held seat 2's gun in seat 2's view; the ammo screens queued once a frame by whichever seat came first).
 // Reached through the accessors (the current seat's); one seat: seat 0's, as before.
+// (mantle3) An armed hand drawn on a flat mantle's ledge this frame (mantleHeld): the controller's place and angles it
+// is drawn at, its weapon placed in it there (setupWeapon) and the hand on the weapon (setupHand).
+struct MantleHeld
+{
+    int frame{-1};
+    glm::vec3 pos{0.f}, rot{0.f};
+};
 struct SeatView
 {
+    MantleHeld mantleHeld[2];
     float fingerFrames[2][FingerCount]{};
     float fingerBias[2][FingerCount]{};
     MagSlide magSlides[2];

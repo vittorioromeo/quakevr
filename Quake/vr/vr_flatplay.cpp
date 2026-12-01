@@ -103,6 +103,7 @@
 #include "vr_flatswap.hpp"
 #include "vr_flatkick.hpp"
 #include "vr_flatlegsweep.hpp"
+#include "vr_walljump.hpp"
 #include "vr_flatswim.hpp"
 #include "vr_climb.hpp"
 #include "vr_flycam.hpp"
@@ -4416,6 +4417,7 @@ void init()
     flatswap::init(); // vr_flatswap_report (vr_flatswap.cpp)
     flatkick::init(); // vr_flat_kick_now, _report, _test (vr_flatkick.cpp)
     flatlegsweep::init(); // vr_flat_legsweep_now, _report, _test (vr_flatlegsweep.cpp)
+    walljump::init(); // vr_walljump_test (vr_walljump.cpp)
     flatswim::init(); // vr_flatswim_report, vr_flatswim_probe (vr_flatswim.cpp)
     flathit::init();   // vr_flat_hit_probe, vr_flat_hit_test (vr_flathit.cpp)
     flatxhair::init(); // vr_flat_xhair_probe (vr_flatxhair.cpp)
@@ -4438,6 +4440,7 @@ void frame()
     flatsweep::frame(); // vr_flat_sweep's next step, when one runs: before the pose reads the look
     flickTestFrame();   // vr_flat_flick_test's next flick, when one runs: likewise
     flataimsens::frame(); // vr_flat_aim_sens_test's next step, when one runs
+    walljump::testFrame(); // vr_walljump_test's next step, when one runs (flat or headset: vr_walljump.cpp)
     flattp::frame(on); // the third-person camera's field of view, its test (vr_flat_tp; vr_flattp.cpp): while the fly camera
                        // flies too, its view's field of view back to 1 (flattp::on is false then)
     if(!frozen)

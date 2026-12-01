@@ -18,7 +18,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
-#include "q_defs.h"
+#include "q_defs.h" // QVR: the includes rounds (the header split)
 
 #if defined(USE_CODEC_MIKMOD)
 #include "snd_codec.h"

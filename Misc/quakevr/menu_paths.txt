@@ -42,6 +42,7 @@ vr_ammo_pouch_mags_max|0|Options - Body and Equipment|Magazines Shown in the Pou
 |0|Options - Body and Equipment|Reset This Page|Options > Body and Equipment > Reset This Page
 @page|0|Holster Calibration||Options > Holster Calibration
 |0|Holster Calibration|Holster Setup (drag and drop)|Options > Holster Calibration > Holster Setup (drag and drop)
+vr_gear_anchor|0|Holster Calibration|Equipment Anchor|Options > Holster Calibration > Equipment Anchor
 vr_menu_holster_hip_x|0|Holster Calibration|Hip Holsters Forward|Options > Holster Calibration > Hip Holsters Forward
 vr_menu_holster_hip_y|0|Holster Calibration|Hip Holsters Inward|Options > Holster Calibration > Hip Holsters Inward
 vr_menu_holster_hip_z|0|Holster Calibration|Hip Holsters Up|Options > Holster Calibration > Hip Holsters Up
@@ -1494,6 +1495,7 @@ vr_slide_body|1|Locomotion|Slide Body Pose|Advanced Settings > Movement > Locomo
 vr_slide_legs|1|Locomotion|Slide Legs Follow Slide|Advanced Settings > Movement > Locomotion > Slide Legs Follow Slide
 vr_slide_camera|1|Locomotion|Slide View|Advanced Settings > Movement > Locomotion > Slide View
 vr_slide_camera_time|1|Locomotion|Slide View Time|Advanced Settings > Movement > Locomotion > Slide View Time
+vr_walljump|1|Locomotion|Wall Jumps|Advanced Settings > Movement > Locomotion > Wall Jumps
 |1|Locomotion|Flat Keys (Options > Controls)|Advanced Settings > Movement > Locomotion > Flat Keys (Options > Controls)
 |1|Locomotion|Reset Flat Keys|Advanced Settings > Movement > Locomotion > Reset Flat Keys
 freelook|1|Locomotion|Mouse Look|Advanced Settings > Movement > Locomotion > Mouse Look
@@ -1577,6 +1579,7 @@ vr_flat_mantle_look|1|Locomotion|Mantle Look Up|Advanced Settings > Movement > L
 vr_flat_mantle_look_max|1|Locomotion|Mantle Look Up Most|Advanced Settings > Movement > Locomotion > Mantle Look Up Most
 vr_flat_mantle_time|1|Locomotion|Mantle Window|Advanced Settings > Movement > Locomotion > Mantle Window
 vr_flat_mantle_grunt_delay|1|Locomotion|Mantle Grunt Delay|Advanced Settings > Movement > Locomotion > Mantle Grunt Delay
+vr_flat_mantle_fp|1|Locomotion|Mantle Animation in First Person|Advanced Settings > Movement > Locomotion > Mantle Animation in First Person
 vr_flat_ladder|1|Locomotion|Ladders|Advanced Settings > Movement > Locomotion > Ladders
 vr_flat_rope|1|Locomotion|Ropes|Advanced Settings > Movement > Locomotion > Ropes
 vr_flat_slide|1|Locomotion|Slide|Advanced Settings > Movement > Locomotion > Slide
@@ -2275,6 +2278,7 @@ vr_reload_contact|1|Reloading|Load Loose Rounds|Advanced Settings > Weapons > Re
 vr_reload_contact_leniency|1|Reloading|Loose Leniency|Advanced Settings > Weapons > Reloading > Loose Leniency
 vr_reload_eject_cooldown|1|Reloading|Ejected Stays Out|Advanced Settings > Weapons > Reloading > Ejected Stays Out
 vr_reload_eject_button|1|Reloading|Eject Button|Advanced Settings > Weapons > Reloading > Eject Button
+vr_pouch_grab_button|1|Reloading|Pouch Grab Button|Advanced Settings > Weapons > Reloading > Pouch Grab Button
 vr_reload_pouch_shot|1|Reloading|Shotgun|Advanced Settings > Weapons > Reloading > Shotgun
 vr_reload_pouch_sshot|1|Reloading|Super Shotgun|Advanced Settings > Weapons > Reloading > Super Shotgun
 vr_reload_pouch_nail|1|Reloading|Nailgun|Advanced Settings > Weapons > Reloading > Nailgun
@@ -2959,6 +2963,8 @@ vr_torso_head_lag|2|Tunables|Head History Span|Advanced Settings > Debug > Tunab
 vr_torso_side_angle|2|Tunables|Side Reach|Advanced Settings > Debug > Tunables > Side Reach
 vr_torso_deadzone|2|Tunables|Turn Deadzone|Advanced Settings > Debug > Tunables > Turn Deadzone
 vr_torso_speed|2|Tunables|Turn Speed|Advanced Settings > Debug > Tunables > Turn Speed
+vr_gear_anchor_deadzone|2|Tunables|Headset Gear Deadzone|Advanced Settings > Debug > Tunables > Headset Gear Deadzone
+vr_gear_anchor_speed|2|Tunables|Headset Gear Follow Speed|Advanced Settings > Debug > Tunables > Headset Gear Follow Speed
 vr_torso_neck_max|2|Tunables|Neck Turn|Advanced Settings > Debug > Tunables > Neck Turn
 vr_body_arm_soft|2|Tunables|Arm Soft Reach|Advanced Settings > Debug > Tunables > Arm Soft Reach
 vr_bodytrack_torso|2|Tunables|Torso|Advanced Settings > Debug > Tunables > Torso
@@ -4673,6 +4679,10 @@ vr_flat_kick_sweep_width|2|Tunables|Front Kick: Game: Width|Advanced Settings > 
 vr_flat_kick_aim_cone|2|Tunables|Front Kick: Aim: Cone|Advanced Settings > Debug > Tunables > Front Kick: Aim: Cone
 vr_flat_kick_aim_range|2|Tunables|Front Kick: Aim: Range|Advanced Settings > Debug > Tunables > Front Kick: Aim: Range
 vr_flat_kick_aim_torso|2|Tunables|Front Kick: Aim: Torso Height|Advanced Settings > Debug > Tunables > Front Kick: Aim: Torso Height
+vr_flat_kick_tilt_share|2|Tunables|Front Kick: Aim: Camera Share|Advanced Settings > Debug > Tunables > Front Kick: Aim: Camera Share
+vr_flat_kick_tilt_down|2|Tunables|Front Kick: Aim: Camera Down Cap|Advanced Settings > Debug > Tunables > Front Kick: Aim: Camera Down Cap
+vr_flat_kick_tilt_up|2|Tunables|Front Kick: Aim: Camera Up Cap|Advanced Settings > Debug > Tunables > Front Kick: Aim: Camera Up Cap
+vr_flat_kick_tilt_yaw|2|Tunables|Front Kick: Aim: Camera Side Cap|Advanced Settings > Debug > Tunables > Front Kick: Aim: Camera Side Cap
 vr_flat_kick_ragdoll_speed|2|Tunables|Front Kick: Ragdoll Speed|Advanced Settings > Debug > Tunables > Front Kick: Ragdoll Speed
 vr_flat_kick_foot_radius|2|Tunables|Front Kick: Foot Radius|Advanced Settings > Debug > Tunables > Front Kick: Foot Radius
 vr_flat_kick_strike_speed|2|Tunables|Front Kick: Strike Speed|Advanced Settings > Debug > Tunables > Front Kick: Strike Speed
@@ -4701,6 +4711,13 @@ vr_flat_kick_jump_foot_roll|2|Tunables|Front Kick: Jumping Foot Roll (Heel In)|A
 vr_flat_kick_jump_stamina|2|Tunables|Front Kick: Jumping Stamina|Advanced Settings > Debug > Tunables > Front Kick: Jumping Stamina
 vr_flat_kick_jump_push|2|Tunables|Front Kick: Jumping Push|Advanced Settings > Debug > Tunables > Front Kick: Jumping Push
 vr_flat_kick_jump_damage|2|Tunables|Front Kick: Jumping Damage|Advanced Settings > Debug > Tunables > Front Kick: Jumping Damage
+vr_flat_kick_stomp_pitch|2|Tunables|Front Kick: Stomp: Look Down From|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Look Down From
+vr_flat_kick_stomp_ahead|2|Tunables|Front Kick: Stomp: Ahead|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Ahead
+vr_flat_kick_stomp_radius|2|Tunables|Front Kick: Stomp: Reach|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Reach
+vr_flat_kick_stomp_damage|2|Tunables|Front Kick: Stomp: Damage|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Damage
+vr_flat_kick_stomp_stamina|2|Tunables|Front Kick: Stomp: Stamina|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Stamina
+vr_flat_kick_stomp_foot_up|2|Tunables|Front Kick: Stomp: Foot Height|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Height
+vr_flat_kick_stomp_body|2|Tunables|Front Kick: Stomp: Body Share|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Body Share
 vr_flat_swap_in|2|Tunables|Swap: Meet Time|Advanced Settings > Debug > Tunables > Swap: Meet Time
 vr_flat_swap_out|2|Tunables|Swap: Back Time|Advanced Settings > Debug > Tunables > Swap: Back Time
 vr_flat_swap_gap|2|Tunables|Swap: Hands Apart|Advanced Settings > Debug > Tunables > Swap: Hands Apart
@@ -4929,6 +4946,8 @@ vr_flat_mantle_arm_stretch|2|Tunables|Mantle Arm Stretch|Advanced Settings > Deb
 vr_flat_mantle_lean|2|Tunables|Mantle Body Lean In|Advanced Settings > Debug > Tunables > Mantle Body Lean In
 vr_flat_mantle_pitch|2|Tunables|Mantle Trunk Forward|Advanced Settings > Debug > Tunables > Mantle Trunk Forward
 vr_flat_mantle_release|2|Tunables|Mantle Push Off At|Advanced Settings > Debug > Tunables > Mantle Push Off At
+vr_flat_mantle_elbow_ease|2|Tunables|Mantle Elbow Smoothing|Advanced Settings > Debug > Tunables > Mantle Elbow Smoothing
+vr_flat_mantle_elbow_rate|2|Tunables|Mantle Elbow Turn Speed|Advanced Settings > Debug > Tunables > Mantle Elbow Turn Speed
 vr_flat_ladder_speed|2|Tunables|Ladder Climb Speed|Advanced Settings > Debug > Tunables > Ladder Climb Speed
 vr_flat_ladder_look_down|2|Tunables|Ladder Look Down|Advanced Settings > Debug > Tunables > Ladder Look Down
 vr_flat_ladder_push|2|Tunables|Ladder Push Off|Advanced Settings > Debug > Tunables > Ladder Push Off
@@ -4937,10 +4956,12 @@ vr_flat_rope_keys|2|Tunables|Rope Keys By Look|Advanced Settings > Debug > Tunab
 vr_flat_rope_climb_pitch|2|Tunables|Rope Climb Pitch|Advanced Settings > Debug > Tunables > Rope Climb Pitch
 vr_flat_rope_retake|2|Tunables|Rope Retake Time|Advanced Settings > Debug > Tunables > Rope Retake Time
 vr_flat_rope_slide_speed|2|Tunables|Rope Slide Speed|Advanced Settings > Debug > Tunables > Rope Slide Speed
-vr_flat_rope_hand_yaw|2|Tunables|Rope Grip: Turn by Side|Advanced Settings > Debug > Tunables > Rope Grip: Turn by Side
-vr_flat_rope_hand_pitch|2|Tunables|Rope Grip: Knuckles Up|Advanced Settings > Debug > Tunables > Rope Grip: Knuckles Up
-vr_flat_rope_hand_roll|2|Tunables|Rope Grip: Wrist Roll|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Roll
-vr_flat_rope_climb_step|2|Tunables|Rope Climb Hand Step|Advanced Settings > Debug > Tunables > Rope Climb Hand Step
+vr_flat_rope_hand_gap|2|Tunables|Rope Climb: Hand Gap|Advanced Settings > Debug > Tunables > Rope Climb: Hand Gap
+vr_flat_rope_climb_speed|2|Tunables|Rope Climb: Speed|Advanced Settings > Debug > Tunables > Rope Climb: Speed
+vr_flat_rope_reach_time|2|Tunables|Rope Climb: Reach Time|Advanced Settings > Debug > Tunables > Rope Climb: Reach Time
+vr_flat_rope_wrist_slant|2|Tunables|Rope Grip: Wrist Slant|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Slant
+vr_flat_rope_wrist_yaw|2|Tunables|Rope Grip: Turn to Side|Advanced Settings > Debug > Tunables > Rope Grip: Turn to Side
+vr_flat_rope_wrist_roll|2|Tunables|Rope Grip: Wrist Roll|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Roll
 vr_flat_rope_slide_hands_in|2|Tunables|Rope Slide: Hands In|Advanced Settings > Debug > Tunables > Rope Slide: Hands In
 vr_flat_ladder_reach|2|Tunables|Ladder Reach|Advanced Settings > Debug > Tunables > Ladder Reach
 vr_flat_swing_wind_strikes|2|Tunables|Swing Windup Strikes|Advanced Settings > Debug > Tunables > Swing Windup Strikes
@@ -5748,6 +5769,27 @@ vr_armrun_swings|2|Tunables|Pumps to Start|Advanced Settings > Debug > Tunables 
 vr_armrun_grace|2|Tunables|Grace Time|Advanced Settings > Debug > Tunables > Grace Time
 vr_stealth_ambush_hear|2|Tunables|Ambushers Hear Your Shots Within|Advanced Settings > Debug > Tunables > Ambushers Hear Your Shots Within
 vr_stealth_share_fight|2|Tunables|Join an Ally Seen Fighting|Advanced Settings > Debug > Tunables > Join an Ally Seen Fighting
+vr_walljump_window|2|Tunables|Wall Jump Window|Advanced Settings > Debug > Tunables > Wall Jump Window
+vr_walljump_reach|2|Tunables|Wall Jump Reach|Advanced Settings > Debug > Tunables > Wall Jump Reach
+vr_walljump_cooldown|2|Tunables|Wall Jump Cooldown|Advanced Settings > Debug > Tunables > Wall Jump Cooldown
+vr_walljump_max|2|Tunables|Wall Jumps Per Jump|Advanced Settings > Debug > Tunables > Wall Jumps Per Jump
+vr_walljump_same_wall|2|Tunables|Same Wall Angle|Advanced Settings > Debug > Tunables > Same Wall Angle
+vr_walljump_restitution|2|Tunables|Bounce|Advanced Settings > Debug > Tunables > Bounce
+vr_walljump_keep|2|Tunables|Speed Kept|Advanced Settings > Debug > Tunables > Speed Kept
+vr_walljump_min_speed|2|Tunables|Least Speed Out|Advanced Settings > Debug > Tunables > Least Speed Out
+vr_walljump_max_speed|2|Tunables|Most Speed Out|Advanced Settings > Debug > Tunables > Most Speed Out
+vr_walljump_bank|2|Tunables|Bounce Weight|Advanced Settings > Debug > Tunables > Bounce Weight
+vr_walljump_wish|2|Tunables|Move Weight|Advanced Settings > Debug > Tunables > Move Weight
+vr_walljump_look|2|Tunables|View Weight|Advanced Settings > Debug > Tunables > View Weight
+vr_walljump_min_out|2|Tunables|Least Out From Wall|Advanced Settings > Debug > Tunables > Least Out From Wall
+vr_walljump_up|2|Tunables|Lift|Advanced Settings > Debug > Tunables > Lift
+vr_walljump_stamina|2|Tunables|Stamina Cost|Advanced Settings > Debug > Tunables > Stamina Cost
+vr_walljump_grunt|2|Tunables|Grunt Volume|Advanced Settings > Debug > Tunables > Grunt Volume
+vr_walljump_volume|2|Tunables|Kick Sound Volume|Advanced Settings > Debug > Tunables > Kick Sound Volume
+vr_walljump_leg_time|2|Tunables|Leg Kick Time|Advanced Settings > Debug > Tunables > Leg Kick Time
+vr_walljump_leg_out|2|Tunables|Leg Out Share|Advanced Settings > Debug > Tunables > Leg Out Share
+vr_walljump_leg_height|2|Tunables|Foot Height On Wall|Advanced Settings > Debug > Tunables > Foot Height On Wall
+vr_walljump_leg_reach|2|Tunables|Leg Reach|Advanced Settings > Debug > Tunables > Leg Reach
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -5812,6 +5854,7 @@ vr_debug_physics_shapes|2|Debug - Views|Show Physics Shapes|Advanced Settings > 
 vr_holster_zones_show|2|Debug - Views|Show Holster Zones|Advanced Settings > Debug > Views > Show Holster Zones
 vr_holster_zones_show_items|2|Debug - Views|Show Holster Item Boxes|Advanced Settings > Debug > Views > Show Holster Item Boxes
 |2|Debug - Views|Print Holster Zones|Advanced Settings > Debug > Views > Print Holster Zones
+|2|Debug - Views|Check Equipment Anchor Headset|Advanced Settings > Debug > Views > Check Equipment Anchor Headset
 |2|Debug - Views|Print Holster Setup|Advanced Settings > Debug > Views > Print Holster Setup
 vr_debug_hitzones|2|Debug - Views|Show Hit Zones|Advanced Settings > Debug > Views > Show Hit Zones
 vr_debug_disarm|2|Debug - Views|Show Disarm Volumes|Advanced Settings > Debug > Views > Show Disarm Volumes
@@ -6269,8 +6312,11 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Aim Test|Advanced Settings > Debug > Reports > Front Kick Aim Test
 |2|Debug - Reports|Front Kick Hit Test|Advanced Settings > Debug > Reports > Front Kick Hit Test
 |2|Debug - Reports|Front Kick Jump Test|Advanced Settings > Debug > Reports > Front Kick Jump Test
+|2|Debug - Reports|Wall Jump Test|Advanced Settings > Debug > Reports > Wall Jump Test
 |2|Debug - Reports|Front Kick Disarm Test|Advanced Settings > Debug > Reports > Front Kick Disarm Test
 |2|Debug - Reports|Front Kick Disarm Sweep|Advanced Settings > Debug > Reports > Front Kick Disarm Sweep
+|2|Debug - Reports|Front Kick Camera Tilt Test|Advanced Settings > Debug > Reports > Front Kick Camera Tilt Test
+|2|Debug - Reports|Front Kick Stomp Test|Advanced Settings > Debug > Reports > Front Kick Stomp Test
 |2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report
 |2|Debug - Reports|Leg Sweep Test|Advanced Settings > Debug > Reports > Leg Sweep Test
 |2|Debug - Reports|Leg Sweep Report|Advanced Settings > Debug > Reports > Leg Sweep Report

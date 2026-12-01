@@ -246,4 +246,42 @@ struct FootBlow
 // The kick's foot speed on what it strikes (vr_flat_kick_strike_speed; a jumping kick's times vr_flat_kick_jump_push).
 [[nodiscard]] float gameStrikeSpeed();
 
+// kickstomp (his words 2026-12-01, words_1201flat2 item 2: "make the kick action perform a stomp when looking almost
+// straight down (add tolerance), so that I can stomp enemies on the ground? Should deal roughly the same damage as a punch
+// and have a lower stamina cost than a front kick"; vr_flatkick_stomp.cpp). On the ground with the camera
+// vr_flat_kick_stomp_pitch or more down, the kick key stomps: the same chamber (the knee up), then the foot down onto the
+// spot vr_flat_kick_stomp_ahead ahead (impulse 114, the game's VR_FlatStomp, instead of the kick's 19: no torso aim, no
+// camera tilt). Whether a kick pressed now with the camera at `pitch` (degrees, down +; 0..360 read as -180..180) stomps.
+[[nodiscard]] bool stompWanted(float pitch);
+// Whether the running kick is a stomp.
+[[nodiscard]] bool stomping();
+// What a stomp of `player` facing `yaw` comes down on: the nearest knocked-down enemy (vr_knockdown) or corpse (health 0 or
+// under) that takes damage, lying on his floor within vr_flat_kick_stomp_radius of the spot vr_flat_kick_stomp_ahead ahead
+// of him. A standing enemy is never stomped. On the server's VM.
+struct Stomp
+{
+    bool found{false};
+    int target{0};         // its edict number (0: none)
+    glm::vec3 spot{0.f};   // the spot on his floor (his box bottom) the foot comes down on
+    glm::vec3 at{0.f};     // where it meets the target (the spot within its box, at its top), else the spot
+};
+[[nodiscard]] Stomp stompAim(const edict_s* player, float yaw);
+// The game's stomps (VR_FlatStomp; the tests read it).
+struct StompReport
+{
+    int stomps{0};          // VR_FlatStomp calls
+    int hits{0};            // ... that met a body
+    int missed{0};          // ... that met nothing
+    int target{0};          // the last one's target (0: none)
+    float asked{0.f};       // ... the damage it dealt (before the hit zone and armour)
+    float damage{0.f};      // ... the health the target lost
+    float stamina{0.f};     // ... the stamina asked (a miss: the miss share)
+    float punch{0.f};       // ... a punch's damage then (Fist Damage times the melee multiplier and quad's)
+    float quad{1.f};        // ... quadkick: the kick key's quad extra then (vr_flat_kick_quad_damage with the quad, else 1)
+};
+[[nodiscard]] StompReport& stompReport();
+// vr_flat_kick_stomp_test (vr_flatkick_stomp.cpp): its command; its step once a frame (from frame()).
+void stompTestInit();
+void stompTestFrame();
+
 } // namespace qvr::flatkick

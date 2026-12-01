@@ -5829,7 +5829,9 @@ float VR_Prop_Kind (Ent e)
 		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// if(e.th_die == barrel_explode || e.classname == "func_explode")
-	if (E(e)->th_die == G->barrel_explode || QCPP_SEQ(E(e)->classname, qstr::func_explode))
+	// (or Arcane Dimensions' explosive box, ad_misc_explobox*: its explobox class)
+	if (E(e)->th_die == G->barrel_explode || QCPP_SEQ(E(e)->classname, qstr::func_explode) ||
+		(G->ad_CT_EXPLO_BOX != 0.0f && E(e)->ad_classtype == G->ad_CT_EXPLO_BOX))
 	{
 		// return VR_PROPK_EXPLOSIVE;
 		return G->AID_PLASMA_;

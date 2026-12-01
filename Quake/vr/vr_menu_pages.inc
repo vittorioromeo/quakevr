@@ -413,6 +413,7 @@
         row(opt::vr_slide_legs),
         row(opt::vr_slide_camera),
         row(opt::vr_slide_camera_time),
+        row(opt::vr_walljump),
         header("Desktop Screen Play"),
         action("Flat Keys (Options > Controls)", []() { M_Menu_Keys_At("vr_flat_key_lean_left"); })
             .help("The keys flat play reads itself (leans, swap, grab, shove, punch, reload, drop, grenade, bullet time, flashlight, holster menu...) "
@@ -504,6 +505,7 @@
         row(opt::vr_flat_mantle_look_max),
         row(opt::vr_flat_mantle_time),
         row(opt::vr_flat_mantle_grunt_delay),
+        row(opt::vr_flat_mantle_fp),
         row(opt::vr_flat_ladder),
         row(opt::vr_flat_rope),
         row(opt::vr_flat_slide),

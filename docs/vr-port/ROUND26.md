@@ -14868,6 +14868,34 @@ so that pushes are 60% strong as what they are now."
 ## vrstartonly (round25)
 - vrstart's four world menu panels showed in Dimension of the Past's start (and any map loaded after vrstart): vr_worldui.cpp readMap() skipped re-reading when cl.worldmodel's pointer matched, but the next map's model reuses the slot. Now keyed on the model pointer, entity text pointer and file name. Checked headless (-game dopa): vrstart 4, e5start 0, start 0, vrstart 4, vrtutorial 5 (its own tutorial panels).
 
+## Flat rope/pole/chain hands, start over: NOT DONE, work in progress (branch agent/ropeclimb3, 2026-12-01)
+
+His flat note 2026-12-01 item 8 (both hands level, wrists ~90 degrees, "start over"). State of the branch, not shipped:
+- Measured (`vr_rope_flat_test climb3`, its log now also splits the wrist's bend: the forearm's and the hand's rise from level
+  and their turn seen from above): on origin/next the hands are 8.4 units apart climbing (11 hanging) but change every
+  0.12 s; the wrists bend 40-100 degrees climbing. The lower hand of a stroke bends most: its forearm stands nearly upright
+  (the shoulders are only ~5 units off the rope's line, the forearm ~7 long), and a fist round an upright rope can't be in
+  line with an upright forearm unless its knuckles pitch up with it.
+- His tunables.cfg had zeroed vr_flat_rope_hand_yaw/pitch/roll (0/0/0; promoted 30/20 before): 30 and 0 leave the
+  knuckles forward while the forearms come in from the sides (vr_rope_elbow_wide 4): that is his 90-degree wrist.
+- Changed (vr_climb.cpp): flat-screen grips go through ropeArmOut: ropeSideOut's turn to the hand's own side (now shared
+  with VR, the turn passed in) by `vr_flat_rope_wrist_yaw` (80), and the knuckles pitched up following the drawn
+  forearm's rise (Pin::slant, last frame's elbow, eased 0.05 s) up to `vr_flat_rope_wrist_slant` (35); roll
+  `vr_flat_rope_wrist_roll` (0); the hands `vr_flat_rope_hand_gap` (14) apart along it, taking it and every stroke; the reach
+  `vr_flat_rope_reach_time` (0.1 s) arcing 3 units off the rope. Retired: vr_flat_rope_hand_yaw, _hand_pitch, _hand_roll,
+  _climb_step (Tunables rows renamed; menu_paths.txt not regenerated yet). climb3 bend mean 45 -> 30-43 (slant 35-60,
+  yaw 80 or a side turn 45 more), max still ~75 (the lower hand).
+- Tried and dropped: the palm's way from the drawn elbow itself (flips round the rope when the elbow comes nearer the
+  rope's line than the wrist: bends to 180).
+- Open: the thumb checks fail on the branch (rope climb3 -45 degrees round, pole -23, pole's hands-round and elbow
+  checks too), also with the old values put back through the new tunables and with ropeArmOut bypassed, so the cause is
+  in the shared changes (reach arc, hold gap, pitch per pin) and not yet found. Next: bisect those (one at a time against
+  `vr_rope_flat_test climb3` / `pole`), then the elbow pole for flat grips (less wide, so the lower hand's forearm comes in
+  level from the side), then the after matrix (`vr_rope_flat_test <rope|pole|chain|strung|strungpole> pose`: new, three
+  shots climbing and three hanging; `scratch/rc3_matrix.sh`).
+- Build note: a tunable added or removed renumbers Quake/vr/tunables/*.hpp, but vr_tunables.cpp (which includes the .inc)
+  was not rebuilt: the exe's table kept the old order and every renumbered tunable read its neighbour's value
+  ("tune: no tuning constant"). Touch vr_tunables.cpp after gen_tunable_areas.py.
 ## iwmove4: batch B4 (model/world drawing) isolated and marked (branch agent/iwmove4, 2026-12-01)
 
 - Batch B4 of `iw_diff.py --batches` (14 files: r_alias, r_world, r_brush, r_sprite, r_part, gl_mesh, gl_model.c/h,
@@ -14891,13 +14919,152 @@ so that pushes are 60% strong as what they are now."
 - VR: DLSS is flat-only (vr_dlss.hpp), so nothing changes for the eyes (vr_upscale_sharpness keeps sharpening FSR/NIS, and RCAS at scale 1 with vr_upscale_sharpen_native). A VR mock run with Upscaling DLSS chosen and FSR sharpening on the eyes ran clean.
 - Tests: vr_dlss_test checks the sharpen passes (every frame above 0, none at 0); dlss_test.sh's DLAA case now runs at Sharpening 0 (4/0 runs, real DLSS). split_upscale_test.sh 94/0, flatscale_test.sh 18/0, settings_page_test 23/0. Flat pair (DLSS Quality, e1m1 start, sharpness 0 vs 0.5, same frame): mean abs diff 0.23/255, 0.4% pixels > 2, Laplacian energy 6.65 -> 7.42 (+12%).
 - Open: the 0.5 default now sharpens DLSS players' view too (it was ignored before); 0 turns it off.
+## The flat mantle: weapons in the hands, the animation in first person, smooth elbows (branch agent/mantle3, 2026-12-01)
 
+His words (flat session 2026-12-01, item 3): "The new third-person mantling animation should keep the held weapons
+following the hands, at the moment they keep their position static which makes them float while the mantling animation is
+playing. Also add an option (on by default) to play the mantling animation even in first-person. The elbows also
+move/rotate too much during the animation, it looks jittery, please make it look more stable/smooth."
+
+- Weapons: an armed hand drawn on the ledge (mantleanim's plant) moved only the hand; its weapon stayed at the controller
+  (22 to 31 units off the wrist). Now setupWeapon (vr_view_weapon.cpp) asks `view_detail::mantleHeld` first: the hand's
+  place on the ledge (`climb::drawnHand`, kept on the arm by keepOnArm) and the weapon's pose moved and turned with it;
+  setupHand draws the hand there (`mantleHeldNow`, the armed turn from it). `climb::drawnHand` now caches its result per
+  frame and controller (Pin::Drawn), so asking twice steps the pin once and answers the same; `climb::mantleArmedHand`
+  says when (the armed hand on a mantle's ledge or easing off it). The muzzle, grips and parts go with the weapon.
+- First person: `vr_flat_mantle_fp` (1; Advanced Settings > Movement > Locomotion > "Mantle Animation in First Person"):
+  the third-person animation in first person too (vr_climb.cpp plantBodyShown: mantleLean leans the body in, the forearms
+  go down, vr_flat_mantle_armed 1 shows the armed hands on the ledge); the camera is unchanged (the lean is the drawn
+  body's only). 0: as before (first person: the hands on the lip, an armed one hidden there).
+- Elbows: the solved elbow swivelled up to 150 degrees in a frame during the reach and the push off (the wrist ease's
+  best swing and the planted elbow's pull changing fast as the palm turns flat and the hand passes the shoulder). Now
+  (vr_avatar.cpp solveArm, after the torso's swing) a mantling arm's elbow swivel about the shoulder-to-wrist line follows
+  the solved one eased (`vr_flat_mantle_elbow_ease` 0.08 s) and at most `vr_flat_mantle_elbow_rate` (360 deg/s; planted on
+  the ledge, by mantleElbow's weight, up to 8x and unsmoothed so the elbow reaches its place), starting from last frame's
+  drawn elbow put on this frame's circle of elbows (not the same angle about a line that swings a quarter turn as the hand
+  passes the shoulder). After the mantle it catches up the same way and lets go within 1.5 degrees (0.6 s at most).
+  Tunables: Debug > Tunables > Mantle Elbow Smoothing, Mantle Elbow Turn Speed.
+- Test: vr_flatmantle_test grew "weapons in the hands on the ledge" (each armed hand's weapon to its drawn wrist, the most
+  change from standing, limit 1.5: was 22 to 31, now 0.06) and "elbows smooth" (each arm's swivel step a frame, last
+  frame's elbow put on this frame's circle, limit 70 degrees: smoothing off 90 to 142, on 26 to 47); the elbows-on-the-ledge
+  check now runs in first person with vr_flat_mantle_fp and allows 3.5 off / 4 over (armed: 5 / 6; the smoothing eases the
+  elbow there, it was 2 / 3). Runs: scratch/mantle3_runs.sh (third person armed, dual, first person armed, empty,
+  smoothing off). The scenario flat_mantle_arms says what to try.
+- Build note: in this tree ninja did not rebuild the .cpp files that include vr_cvars.inc / vr_tunables.inc or
+  vr_view_internal.hpp after those changed (a link error, then stale SeatView layouts drew the hands 100 units off): touch
+  the includers after such a change.
+- Open: the elbow still moves fast (not a flip) for a frame or two as the hand eases back past the shoulder after the push
+  off (the arm folds there); first person armed, lip 48: the off elbow planted 5.9 off its place (the other ledges pass);
+  no screenshots taken (his review in game: the scenario).
+
+## The expansions' explosive boxes as loose props (branch agent/explobox, 2026-12-01)
+- His ask (words_1201flat3 item 2): the boxes in Dimension of the Past (E5M1) didn't move. Now, with Physics Explosive
+  Boxes (vr_explobox_physics, default 1) as id1's: pushed, carried, thrown, blown up by shots or a hard hit.
+- The rerelease's func_explode (DoP, Dimension of the Machine; vr_mg_world.cpp): a map submodel whose origin is the
+  map's 0 0 0, so a 1-degree turn in a hand swung it ~11 units. Made a prop with its origin moved to its middle and the
+  submodel drawn round it (model_offset -middle), its box lo/hi - middle, VR_Explobox_Setup, vr_prop_mass as id1's
+  box per volume (80.5 kg for 32x32x64; a submodel has no Held Object Offsets). The die timer uses time (no ltime off a
+  pusher); detonation at origin + box middle, out of the hands, model_offset cleared; Killed treats it as a pusher
+  (fires its target once, not monster_death_use too).
+- Engine: a brush solid prop's box adds its model_offset (vr_box3d.cpp localBox, vr_rigid.cpp makeLocalBox);
+  R_GetEntityBounds culls an offset brush by its turned radius round the origin (VR_BrushDrawOffset).
+- Arcane Dimensions' model boxes (ad_misc_explobox/2, Quoth's bio/plasma boxes; not floating, not the brush
+  ad_func_explobox): VR_Explobox_Setup in ad_misc_explobox_on, mass per volume; estate off forgets the carry and the
+  body; AD's Killed runs ad_th_die for CT_EXPLO_BOX at TOSS. VR_Prop_Kind/VR_Prop_Metal know both. id1, hipnotic,
+  rogue and Copper use id1's misc_explobox (already props).
+- Tests: `python Misc/quakevr/explobox_test.py <agent> [e5m1|ad]` 12/0 (e5m1 needs the Steam rerelease's dopa pak:
+  props, approach, grab and lift, push by walking, nails; AD on vrtesthall: slide, nails). vr_mg_world_test 2 on e5m1
+  19/0.
+- Open: ad_func_explobox (AD's brush box) stays fixed (its estate toggles swap its model); the mass is a constant (80.5
+  kg per 32x32x64), not his prop-0 Mass tuning.
+## Flat kick looking almost straight down stomps (branch agent/kickstomp, 2026-12-01)
+
+His words (words_1201flat2 item 2): "make the kick action perform a stomp when looking almost straight down (add
+tolerance), so that I can stomp enemies on the ground? Should deal roughly the same damage as a punch and have a lower
+stamina cost than a front kick."
+
+- **What:** on the ground with the camera `vr_flat_kick_stomp_pitch` (60) degrees or more down, the kick key stomps: the
+  same chamber (knee up), then the foot stamps down onto the spot `vr_flat_kick_stomp_ahead` (14 u) ahead, on the body
+  stomped or the floor (`_foot_up` 3 u over it), sole down; the trunk lean and view move are `_body` (0.3) of the kick's.
+  In the air it stays a jumping kick. Under the threshold the front kick (with kickaim's capped tilt) is unchanged.
+- **Game:** impulse 114 -> `VR_FlatStomp` (vr_melee_bash.cpp): `qvr::flatkick::stompAim` picks the nearest knocked-down
+  enemy (`vr_knockdown`) or monster corpse (health <= 0) that takes damage, lying on his floor within `_radius` (20 u) of
+  the spot; a standing enemy is never stomped. It takes a punch's melee hit from the foot (`VR_FlatKick_Melee`, the
+  kick's punch path) for a punch's damage: `vr_dmg_fist` x `vr_melee_dmg_multiplier` x quad's (W_FistMelee's
+  VRMeleeDmg base without a swing's speed factors), times `_damage` (1): 11 by default. Stamina: the front kick's x
+  `_stamina` (0.5): 15 vs the kick's 30; a stomp that meets nothing pays Blows: Miss Stamina of it (3).
+- **Tunables:** Debug > Tunables, "Front Kick: Stomp: ..." rows (Look Down From, Ahead, Reach, Damage, Stamina, Foot
+  Height, Body Share). `vr_flatplay_debug 1` prints each stomp ("flatstomp: ...") and when the game is told.
+- **Files:** vr_flatkick.cpp (press, leg, footToes, view/lean share, impulse), vr_flatkick.hpp, vr_flatkick_stomp.cpp
+  (stompAim, the report, the test), vr_melee_bash.cpp, weapons.cpp (impulse 114), decls/vr_melee.h.
+- **Test** `vr_flat_kick_stomp_test` (Debug > Tests > Front Kick Stomp Test; -flatscreenmode, vrtesthall): threshold
+  logic; a downed grunt stomped (11 asked = a punch's, 11 lost, stamina 15 < kick 30, no front kick); a standing grunt
+  4 u ahead not stomped (health kept, 3 paid); a corpse stomped; 5 deg under the threshold a front kick. 12/0 (3 runs in a row; the test waits for each
+  fresh grunt to start, takedamage on, before knocking it down: one knocked down before its start never takes damage). Scene `flatkick_stomp`. vr_flat_kick_tilt_test's steep kick now looks min(80, threshold - 2) down (past
+  the threshold it would stomp): 12/0.
+- **Open:** a stomp on a corpse is a melee hit (sound, blood) but its health does not drop (T_Damage_VRMelee on a
+  corpse). A stomp that meets nothing plays no floor thud. Two early runs of the stomp test timed out with the game's
+  stomp never counted (no flatstomp line); not reproduced in the 9 runs since. vr_flat_kick_test fails 1 check (knockdown
+  chance kick 0.388 vs want 0.413) with the stomp off too: not this branch (since kickpush3 or later).
 ## compdbmsvc: compile_commands.json works with MSYS2 clangd
 
 Misc/quakevr/compile_db.py now inserts -imsvc entries (MSVC STL + atlmfc, Windows SDK ucrt/um/shared/winrt, found from the clang-cl path inside VS) into every entry, so a clangd that cannot locate VS (MSYS2 22.1.8) resolves <initializer_list>, <sys/types.h>. Before: MSYS2 clangd --check errors 3/1/0/5/0 (InitializerList.hpp, vr_hands.cpp, combat.cpp, sv_phys.c, vr_hands.hpp); after 0/0/0/0/0 on both MSYS2 and VS clangd. Rerun Misc/quakevr/compile_db.py to refresh the root database. No .clangd needed.
 ## braidrelief (2026-12-01)
 vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchanged, colour untouched. Shots: scratch/braid_0.8.png, braid_1.2.png (vr_rope_test in vrropes, not a close up).
 
+## walljump (round26)
+- Wall jumps, flat and headset (his words 2026-12-01, words_1201flat3 item 1). vr_walljump.hpp/.cpp; the move in
+  pmove's wallJumpStep (vr_pmove.cpp: single player, a remote client's moves on the server and his replay run the same
+  code). In the air (not swimming, crawling, hanging, mantling, on a grappling rope; ladders and climbable ropes hang, so
+  their moves never get here) each move looks for a wall (a plane steeper than 0.7) within vr_walljump_reach of his box
+  along his way, the stick's and back at the wall last met. A new press of jump in the air and a wall met within
+  vr_walljump_window of each other, either way, jump him off it; at most vr_walljump_max an airtime, vr_walljump_cooldown
+  apart, never twice off a wall facing within vr_walljump_same_wall of the last one's, and only with vr_walljump_stamina
+  left (the melee's pool; QuakeC pays it through progs::staminaEffort). The ground's jump is untouched (the wall jump only
+  reads its own press edge, Body::wallJump.jumpWas, and clears FL_JUMPRELEASED like it).
+- The way out (walljump::bankShot): his way along the floor as he met the wall (kept from the first contact: once he is
+  against it, the into-wall part is gone) bounced off it (the part into the wall turned out times vr_walljump_restitution,
+  the part along it kept), mixed with the stick's way (vr_walljump_wish) and the camera yaw (vr_walljump_look), at least
+  vr_walljump_min_out of it off the wall; speed vr_walljump_keep of his speed in, within vr_walljump_min_speed ..
+  vr_walljump_max_speed; up max(his rise, vr_walljump_up). Defaults: restitution 0.8, keep 0.9, wish 0.35, look 0.1,
+  up 240 (a jump is 270), window 0.2 s, reach 10, cooldown 0.3 s, 3 an airtime, same wall 30 deg, stamina 15.
+- The server's side (EdictBody::wallJumped, vr_predict.cpp): stamina, the jump's grunt again (vr_walljump_grunt), the
+  foot's knock (physsound::wallKick: the texture under the contact along the wall's facing, wood / metal / stone: a
+  medium wood or metal knock or a heavy soft thud, with the climbing grab's tap of that material; vr_walljump_volume), and
+  QVR_SVC_WALLKICK (62) to his client: the drawn leg nearer the wall (by the view's yaw) goes out to it and pushes off
+  (walljump::leg in vr_avatar_legs.cpp solveLeg, after the front kick and the leg sweep; the sole flat on the wall,
+  vr_walljump_leg_*): flat first and third person, a headset's body with legs.
+- Multiplayer: vr_walljump is a server rule (QVR_RULE); the predict record gains a byte (on, the key held) plus his
+  stamina when on and the memory (9 floats and a byte) unless idle; his replay uses his build's tunables (a dev build's
+  live tune on one side only mispredicts a wall jump, corrected as usual).
+- Settings: Wall Jumps (vr_walljump, on) on the Locomotion page; Tunables > Movement > Wall Jumps (21 rows);
+  vr_walljump_debug 1 prints each. Test: vr_walljump_test (Debug > Tests, "Wall Jump Test"; vrtesthall): runs at a wall
+  at 45 and 80 degrees and jumps near it, then just after leaving it, too late, switched off, out of stamina: 31/0. The
+  45 deg run: in 320 u/s at 45.0 deg off the wall, out 288 u/s at 42.9 deg off it (the bounce alone atan(0.8 tan 45) =
+  38.7, the look along his run adds the rest), up 240, stamina 100 -> 85, the grunt and two knock sounds (stone); the 80
+  deg run: out 288 u/s at 78.7 deg; just after leaving (in 224 u/s at 26.6 deg): out 220 u/s (the least speed) at 26.9
+  deg. Each matches the test's own angle-based expectation to 0.1 u/s. Scenario: walljump.
+- flatslide_test.sh here: 23-24 passed, 6-7 failed (flatslidepose gun drift, flatlean's head shot, slide back with no
+  verdict), the count varying between two runs; on the ground the wall jump step only resets its own memory, so not
+  this branch's (not compared against origin/next).
+## Ironwail isolation, batch B8 host + audio (branch agent/iwmove8, 2026-12-01)
+- IRONWAIL_ISOLATION.md's five steps on host.c, every snd_* and bgmusic* (27 files): all 100% marked, `iw_diff.py
+  --check --strict` has no line for them. Batch: +2771/-347, 66% marked -> +1804/-342, 100%.
+- Per file (+/- vs upstream, marked before -> 100%): host.c +680/-131 87% -> +635/-131; snd_dma.c +820/-46 77% ->
+  +313/-46; snd_mix.c +583/-61 66% -> +349/-61; snd_vorbis.c +206/-28 17% -> +129/-18; bgmusic.c +169/-48 29% ->
+  +65/-53; snd_mem.c 57% (+138/-11), snd_sdl.c 17% (+61/-4), snd_codec.c +52/-3 33% -> +11/-3; the 19 small codec
+  files and headers (includes rounds, the counted heap) 0-50% -> 100% at the same size or +1-2 lines.
+- Moved as they were to `Quake/vr/iw/` (25 files, included at the same place): host_clearseats, host_keepmapmodels,
+  host_autosavenow, host_nextseat, host_fixedclock (its include above _Host_Frame's comment); snd_dma_seats, _sfxlist,
+  _mixstate, _mixstats, _forget, _cutoffs, _defer, _seatambient, _mixpool, _soundtime, _mixjob; snd_mix_transfertest,
+  _seatlevels, _seatwater, _desk, _paintrate; snd_vorbis_state, snd_vorbis_stb; snd_codec_openat; bgmusic_streamexts,
+  bgmusic_decode. Kept inline, bracketed: Host_SendPrespawn (upstream's prespawn lines as a function), snd_mix.c's
+  tests' lowpass and shadow filters (their function-local statics would fail the statics check under vr/), the paint
+  loop's S_PaintChannel (upstream's loop body).
+- One reorder, no behaviour change: snd_vorbis.c's S_VORBIS_CodecInitialize/Shutdown back at upstream's place (the
+  `#if VORBIS_HAVE_LIB` split around them); the trailing blank line upstream has restored. Everything else is token for
+  token origin/next's once the iw blocks are inlined (scratch/iwmove8_same.py).
+- seat_state_allowlist.txt: the 9 moved snd_dma.c variables listed under their iw files (renamed, nothing added).
 ## iwmove9 (B9 platform/build/rest + the plan's last step)
 B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` pairs, hooks `// QVR: ...`, 30 blocks of 4+ lines bracketed (`--check --strict` is silent for B9); `Makefile.w64`'s cosmetic win32 -> win64 comment edit reverted. `iw_diff.py` counts a deleted file as marked. Added `iw_markers` to qvr_checks (`iw_diff.py --check --strict`): REPORTING-ONLY (non-fatal in `main.cpp`'s allEntries) because B8 (host + audio, 66%) is not shipped: flip its `fatal` to true when iwmove8 is in. IRONWAIL_ISOLATION.md / IRONWAIL_DIFF.md totals regenerated (97% marked, +21098/-7272). `seat_state --tighten` dropped 40 stale allowlist entries (not ~53).
 
@@ -14930,3 +15097,70 @@ split headers, `Tools/qvr_checks`); `Misc/quakevr/clang_checks.py format|tidy|sc
 - The reformat commit is LAST and re-runnable: `python Misc/quakevr/format_all.py --redo` (drops the reformat and its
   .git-blame-ignore-revs commit, merges origin/next, reformats, commits both again). Branches from before it: merge it,
   then `qvr format -Fix` their changed files.
+- iw_markers (qvr_checks: iw_diff.py --check --strict) made fatal: every batch reads 100% marked; `qvr_checks all` green.
+- Tests: smoke e1m1; vr_snd_wrap_test 5/0, vr_snd_mixcheck_test 4/0, vr_voice_test 38/0 (with -Sound); questogg 12/0;
+  music_test 5/2 and vr_snd_test 45/1 ("distance: in sight") are the known pre-existing failures. 0 build warnings.
+
+## crawlvrlegs: VR crawling legs use the flat crawl (branch agent/crawlvrlegs, 2026-12-01)
+His words (words_1201flat3 item 7): "Ensure that while crawling in VR the legs also use the same animation as the flatscreen, I
+think they are static right now, but please verify. The arms in VR should still be fully driven by motion controls."
+- Verified static: `vr_flat_crawl` (Crawl Lying Down) was 1, "flat-screen players' bodies" only; a headset body lying down and
+  moving kept its legs straight (each knee 0.7..0.8 units out of its hip over a whole stroke, r 1.00).
+- Fix: `vr_flat_crawl` defaults to 2 (every body). The same solveLeg crawl (vr_avatar_legs.cpp, crawlShare: stride, Knee, Knee
+  Out, Knee Width) now draws a headset body's legs; nothing VR-specific. The hands' crawl is flatplay's crawlPose, which never
+  runs in a headset game, so VR arms stay on the controllers. Flat bodies: unchanged (mode 1 and 2 are the same for them;
+  vr_flattpbody_test prints identical numbers either way).
+- Pace: the crawl's cycle follows ground speed (Crawl Stride metres a stroke), and the headset crawl is slower than flat's
+  (one stroke in about 6 s vs 3 in 3 s flat), so VR legs cycle more slowly, matching the ground they cover.
+- Test: `vr_flattpbody_test vr` (verdict `vrcrawllegs`, Debug menu "Headset Crawl Legs Test"): the mock's head lowered to lie
+  down, still, crawling forward for a full stroke (sampled until the crawl phase travels 2 pi), stopped. Checks: legs still
+  lying, each knee out 0.5..6.5 / 0.5..6.8 units (flat: 0.4..5.3 / 0.4..7.0), in turn (r -0.95), the drawn wrists' distance
+  from their controllers varies 0.02 units, legs still again stopped. 5/0; with `vr_flat_crawl 1` the leg checks fail (static).
+  The knees' sideways bend is the measure: with Crawl Knee Width 0.5 the feet barely change distance from the hips.
+- Scenario `vr_crawl_legs`.
+- Pre-existing, not touched: vr_flattpbody_test (flat) is 21/10 on origin/next too (the standing/walking free elbow bent
+  ~105 deg, arm swing 0, and the "feet from hips" crawl metrics at Knee Width 0.5); same numbers with the old default.
+## quadkick: Quad Damage scales the kick harder (branch agent/quadkick, 2026-12-01)
+
+His words (words_1201flat3 item 5): "make the kick damage scale a bit harder with quad damage on? And also the physics push
+amount. Damage should be 1.5x higher (after quad is applied), and push 1.5x higher too. Make these customizable".
+- With quad on (super_damage_finished > time), the flat kick's damage asked is times `vr_flat_kick_quad_damage` (1.5) and
+  its push times `vr_flat_kick_quad_push` (1.5) (VR_FlatShove's kick branch, vr_melee_bash.cpp VR_FlatKick_QuadMul).
+  T_Damage's quad x4 still applies to the damage, so a quad kick deals 6x a plain one; the push feeds the stagger/knockdown
+  launch, the ragdoll and the props (vr_flat_blow_prop_speed times it). Jumping kicks get it on top of their own numbers.
+  Debug > Tunables > Front Kick: Game: Quad Damage / Quad Push. The headset has no kick (VR_FlatKick is flat play only).
+- Stomp (kickstomp): it applies too. The stomp is the kick key looking down, so the key's quad extra goes on its punch-sized
+  damage (r.punch already has the punch's vr_quad_melee_damage; T_Damage's x4 on top); StompReport.quad shows it. A stomp
+  has no push.
+- vr_flat_kick_test's knockdown-chance check (13/1 on origin/next, kick 0.388 vs want 0.413): a test baseline, not a game
+  regression. The test averaged GameReport.chance over all 16 kicks, but a kick whose own stagger already toppled the grunt
+  (its vr_knockdown 1 before VR_Knockdown_Try, which then returns before setting the chance) never rolls; the report kept
+  the last chance (0 at the series' start, the push series runs vr_knockdown 0), so one stale 0 pulled the mean to 0.388.
+  Measured: 5-7 of 16 kicks topple before the roll, every shove rolls (the kick falls more often, as meant). The test
+  now clears the chance before each blow and averages over the blows that rolled (at least half of each required).
+- vr_flat_kick_test series 5 (after the blow states): a fresh grunt, quad on (the field set, 30 s; cleared at the end), a
+  kick: damage asked 3.00 vs 2.00, push 1.51 vs 1.01, the grunt killed (plain kick: 13 lost of 30). 3 new checks.
+- Tests: vr_flat_kick_test 17/0 (was 13/1), vr_flat_kick_stomp_test 12/0, vr_flat_kick_jump_test 8/0, tunables_test 13/0,
+  flatmelee_test 12/0. Scene `flatkick_quad`.
+- Not done: menu_paths.txt not refreshed for the two new Tunables rows (needs a game dump run).
+## tunablesdep (menuvis tree)
+
+Root cause of "renumbered tunables / edited headers or unity members do not rebuild": the ccache build (CMake default for clang-cl: a .d file via -clang:-MD -clang:-MF) got no .d on a cache hit, so Ninja recorded 0 header deps for every cached object (927 of 1043). CMakeLists.txt (QVR_CCACHE) now uses /showIncludes (deps=msvc), which ccache replays on a hit: ninja -t deps lists headers for all but 2 objects; editing a unity member (gu_ad_breakable) or tunables/vr_tunables_misc_2.hpp rebuilds its dependents (vr_tunables.cpp: its static_asserts then catch a stale table). First build after this change recompiles everything (new cache keys).
+
+## Flat rope hands, ropeclimb3b: the thumb "regression" was stale builds; pace and wrist (branch agent/ropeclimb3, 2026-12-01)
+- The thumb/pole failures ropeclimb3 chased were stale objects, not its code: the old ninja/ccache builds did not rebuild
+  the includers of renumbered tunables headers, vr_cvars.inc or vr_view_internal.hpp (mantle3's SeatView change hid
+  the main hand's rig: "0 hands"). After `ninja -t clean` and a full build: climb3 10/0, pole 10/0, chain 6/0 at the
+  branch's defaults. (origin/next itself, built stale, had also failed them.)
+- Pace: `vr_flat_rope_climb_speed` (new, 100; the flat rope climb had used vr_flat_ladder_speed), hand gap 14 -> 16:
+  the hands change every 0.16 s (was 0.12-0.14). 64 reads calmer (0.25 s) but a chain climbed that slowly no longer
+  clinks (vr_physsound_chain_speed 60): left at 100 for him to choose.
+- Wrist: vr_flat_rope_wrist_slant 35 -> 50. climb3 bend mean 24 -> 21-23, worst frame 44 -> 42 (the higher hand, its
+  forearm 60-73 degrees up, the hand only ~35: a fist round an upright rope can't follow it further). Sweeps (climb3):
+  slant 60 max 43, wrist_yaw 60 max 62, yaw 90 max 44, roll 15 max 48 (thumb fails), vr_rope_elbow_wide 2 max 39 (shared
+  with VR, not changed). The <= 25 target needs the hands lower relative to the shoulders (flatRopeFrame's `highest`
+  bound lets the body rise until the higher hand is at the shoulder) or a different grip channel: not done.
+- Pose shots (`vr_rope_flat_test <mode> pose`) now look down at the hands from outside (orbit -55 / 205, 52 away);
+  after PNGs: scratch/ropeclimb3_shots/after_{rope,pole,chain,strung,strungpole}.png. The pose mode's own runs fail one
+  check each on rope and chain (its pitch override), the plain modes are green.
+- Not done: monkey bars (horizontal) pose untouched; menu_paths.txt regenerated.

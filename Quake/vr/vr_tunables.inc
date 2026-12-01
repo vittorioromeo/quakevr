@@ -2180,6 +2180,8 @@ QVR_TUNABLE(vr_flat_kick_stamina, "1.5") // The kick's stamina, times the two-ha
 QVR_TUNABLE(vr_flat_kick_push, "1.5") // How hard the kick throws what it reaches back, times the two-handed shove's.
 QVR_TUNABLE(vr_flat_kick_knockdown, "1.75") // The kicked monster's chance to fall down, times the two-handed shove's.
 QVR_TUNABLE(vr_flat_kick_damage, "2") // The kick's damage, times the two-handed shove's.
+QVR_TUNABLE(vr_flat_kick_quad_damage, "1.5") // With Quad Damage on: the kick's (and the stomp's) damage times this on top of quad's own (his words: 1.5x).
+QVR_TUNABLE(vr_flat_kick_quad_push, "1.5") // With Quad Damage on: how hard the kick throws what it reaches back, times this (his words: 1.5x).
 QVR_TUNABLE(vr_flat_kick_sweep_reach, "1.3") // How far the kick reaches, times the headset shove's (the flat shove's is Shove Reach).
 QVR_TUNABLE(vr_flat_kick_sweep_width, "1.15") // How wide the kick's sweep is round its line, times the headset shove's.
 QVR_TUNABLE(vr_flat_kick_aim_cone, "25") // The torso aim's cone: what is within this many degrees of the look (level) is aimed at.
@@ -2220,6 +2222,13 @@ QVR_TUNABLE(vr_flat_kick_jump_foot_roll, "-50") // Jumping kick: degrees the kic
 QVR_TUNABLE(vr_flat_kick_jump_stamina, "1.2") // Jumping kick: its stamina, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_push, "1.2") // Jumping kick: its push, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_damage, "1.2") // Jumping kick: its damage, times the ground kick's.
+QVR_TUNABLE(vr_flat_kick_stomp_pitch, "60") // Stomp (kickstomp): the camera's pitch (degrees down) from which the kick key stomps instead of kicking (on the ground; 90: never).
+QVR_TUNABLE(vr_flat_kick_stomp_ahead, "14") // Stomp: units ahead of the player's middle where the foot comes down.
+QVR_TUNABLE(vr_flat_kick_stomp_radius, "20") // Stomp: units around that spot a knocked-down enemy or a corpse must lie within to be stomped.
+QVR_TUNABLE(vr_flat_kick_stomp_damage, "1") // Stomp: its damage, times a punch's (Melee: Fist Damage times the melee multiplier and quad's).
+QVR_TUNABLE(vr_flat_kick_stomp_stamina, "0.5") // Stomp: its stamina, times the front kick's (a miss pays Blows: Miss Stamina of it).
+QVR_TUNABLE(vr_flat_kick_stomp_foot_up, "3") // Stomp: units the drawn foot comes down over the floor or the body stomped.
+QVR_TUNABLE(vr_flat_kick_stomp_body, "0.3") // Stomp: the share of the kick's trunk lean and view move (back, down, roll) a stomp makes.
 
 // Flatscreen > Hand Swap (vr_flatswap.cpp; vr_flat_swap_anim)
 QVR_TUNABLE(vr_flat_swap_in, "0.15") // seconds the hands take to meet (the swap is sent as they do)
@@ -2402,7 +2411,7 @@ QVR_TUNABLE(vr_flat_arm_swing, "12") // tpbody: a relaxed empty hand's arm swing
 QVR_TUNABLE(vr_flat_arm_swing_run, "24") // and at a full run (degrees, -45..45)
 QVR_TUNABLE(vr_flat_arm_swing_phase, "0") // and its timing: degrees of the gait's cycle after exactly opposite the legs (-180..180)
 QVR_TUNABLE(vr_flat_arm_swing_bend, "0.08") // and the elbow's bend at the front of the swing: the hand this share of its distance nearer the shoulder (0..0.3)
-QVR_TUNABLE(vr_flat_crawl, "1") // tpbody: lying down and moving, the legs crawl (each drawn up in turn) and the relaxed hands with them: 0 never, 1 flat-screen players' bodies, 2 every body (a headset's too)
+QVR_TUNABLE(vr_flat_crawl, "2") // tpbody: lying down and moving, the legs crawl (each drawn up in turn) and the relaxed hands with them: 0 never, 1 flat-screen players' bodies, 2 every body (a headset's too: its legs only, its arms stay the controllers'; crawlvrlegs: the default, his words 2026-12-01 "while crawling in VR the legs also use the same animation as the flatscreen")
 QVR_TUNABLE(vr_flat_crawl_stride, "3") // the crawl: metres of ground a full stroke (both sides) covers: its pace (0.1..6; crawl2: he was at the old cap 2)
 QVR_TUNABLE(vr_flat_crawl_reach, "1") // lying down, a relaxed hand crawls while he moves: how far ahead of its shoulder it reaches, a share of the arm (-0.5..1)
 QVR_TUNABLE(vr_flat_crawl_pull, "0.35") // and how far ahead it pulls back to along the floor (-0.5..1; lying still, both hands midway)
@@ -2471,6 +2480,8 @@ QVR_TUNABLE(vr_flat_mantle_arm_stretch, "1.04") // mantleanim: the most the arms
 QVR_TUNABLE(vr_flat_mantle_lean, "24") // mantleanim: in third person the drawn body leans in over the ledge by up to this (units, 0..32): the shoulders near its lip as it rises (the box's middle is 16 off its face), going over with the body (display only)
 QVR_TUNABLE(vr_flat_mantle_pitch, "30") // mantleanim: and its trunk forward by this (degrees, 0..60) about the neck, the chest over the top, the hips back off the face
 QVR_TUNABLE(vr_flat_mantle_release, "1.04") // mantleanim: the planted hands push off once the shoulder is this share of the arm's full length from the wrist (0.7..1.2; 1.04: straightened to vr_flat_mantle_arm_stretch)
+QVR_TUNABLE(vr_flat_mantle_elbow_ease, "0.08") // mantle3: on a flat mantle (the hand on the ledge or easing off it) each elbow's swivel about its shoulder-to-wrist line follows the solved one eased by this time constant (seconds; 0 off: as solved)
+QVR_TUNABLE(vr_flat_mantle_elbow_rate, "360") // mantle3: and turns at most this fast (degrees a second): no flip in a frame
 QVR_TUNABLE(vr_flat_ladder_speed, "100") // flatscreen ledge ladder (vr_flat_ladder): how fast he climbs up or down it (units/s, 20..400)
 QVR_TUNABLE(vr_flat_ladder_look_down, "35") // flatscreen ledge ladder: looking down further than this (degrees, 0..90), forward climbs down
 QVR_TUNABLE(vr_flat_ladder_push, "120") // flatscreen ledge ladder: jump pushes off it at this speed away from it (units/s, 0..600; and half that up)
@@ -2479,10 +2490,12 @@ QVR_TUNABLE(vr_flat_rope_keys, "0") // flatscreen ropes and poles (ropes9, his n
 QVR_TUNABLE(vr_flat_rope_climb_pitch, "30") // flatscreen ropes (vr_flat_rope_keys 0, ropes9): looking up or down further than this (degrees, 5..85) forward / back climb the rope; nearer level they pump its swing (eased over 5 degrees each side)
 QVR_TUNABLE(vr_flat_rope_retake, "0.3") // flatscreen ropes and poles (ropes11, his note 2026-11-23: grab the same pole again after jumping off it): the rope or pole let go of (a jump, a drop) is not taken again for this long (seconds, 0..2: so the jump itself is not taken back), nor (ropes13, his note 2026-11-23: jumping off was hard) before he has been out of its reach or on the ground once since; after both, met in the air or walked into, it is taken as any other (ropes10 had kept it until he stood on the ground)
 QVR_TUNABLE(vr_flat_rope_slide_speed, "350") // flatscreen ropes and poles (ropes13, his note 2026-11-23): holding crouch on an upright (or slanted) one slides down it this fast (units/s, 20..800; the climb is vr_flat_ladder_speed), the hands sliding with him, its material's scrape playing
-QVR_TUNABLE(vr_flat_rope_hand_yaw, "0") // flatscreen ropes, poles and chains (ropewrist, his note 2026-12-01): vr_rope_hand_yaw's turn round an upright one in flat-screen play (degrees, 0..90; its arms come in wider from the sides: vr_rope_hands_test's wrists 30-35 degrees bent hanging, were 105)
-QVR_TUNABLE(vr_flat_rope_hand_pitch, "0") // flatscreen ropes, poles and chains (ropewrist, his note 2026-12-01: "the hands should also point a bit upwards"): vr_rope_hand_pitch's knuckles up in flat-screen play (degrees, 0..45; drawn again since ropewrist: laying the fist along the rope had undone it; 20 bent the wrists less hanging, 22 against 26 degrees, but shook them, 1.0 a frame against 0.2)
-QVR_TUNABLE(vr_flat_rope_hand_roll, "-0") // flatscreen ropes, poles and chains (ropeclimb2, his note 2026-12-01: "what I really wanted was a roll variable so that the wrist is more relaxed"): vr_rope_hand_roll in flat-screen play (degrees, -60..60)
-QVR_TUNABLE(vr_flat_rope_climb_step, "12") // flatscreen ropes and poles (ropeclimb2, his note 2026-12-01: "one hand above and below and alternating them to climb"): climbing up or down an upright one, the moving hand takes it this far past the other (units, 8..32; bigger: slower, wider strokes; 16 drew them 12 apart on average against 8, but its slide began with a wrist a hair off its arm for 2 frames: rope_flat_test slide)
+QVR_TUNABLE(vr_flat_rope_hand_gap, "16") // flatscreen ropes, poles and chains (ropeclimb3, his flat note 2026-12-01: "one being significantly above or below"): on an upright one the two hands hold it this far apart along it, hanging still and hand over hand climbing (each new hold this far past the other: one stroke; units, 8..24; was vr_flat_rope_climb_step 12, his yaw/pitch/roll tunables retired with it)
+QVR_TUNABLE(vr_flat_rope_climb_speed, "100") // flatscreen ropes, poles and chains (ropeclimb3b, his flat note 2026-12-01: "look good and natural"): climbing an upright one hand over hand, units a second up or down (20..400; was vr_flat_ladder_speed's 100: with a stroke of vr_flat_rope_hand_gap the hands changed every 0.12-0.14 s, too fast to read; a gap of 16: every 0.16 s; 64: every 0.25 s, calmer, but a chain climbed that slowly no longer clinks, vr_physsound_chain_speed 60)
+QVR_TUNABLE(vr_flat_rope_reach_time, "0.1") // flatscreen ropes, poles and chains (ropeclimb3): climbing hand over hand, the moving hand reaches its next hold in this long, arcing off the rope (seconds, 0.03..0.3; was 0.08, not tunable)
+QVR_TUNABLE(vr_flat_rope_wrist_slant, "50") // flatscreen ropes, poles and chains (ropeclimb3, his flat note 2026-12-01: "the wrist angle is almost 90 degrees"): a gripping hand's knuckles follow its forearm's rise up to this much, the rope slanting through the fist (degrees, 0..60; the hand already faces along the forearm round the rope: vr_climb.cpp ropeArmOut)
+QVR_TUNABLE(vr_flat_rope_wrist_yaw, "80") // flatscreen ropes, poles and chains (ropeclimb3; was vr_flat_rope_hand_yaw, his 30 then 0 left the knuckles forward, the wrist bent ~90): a hand gripping an upright one sits turned round it this far towards its own shoulder's side, the palm on that side and the knuckles across, in line with the forearm coming in from the side (degrees, 0..90)
+QVR_TUNABLE(vr_flat_rope_wrist_roll, "0") // flatscreen ropes, poles and chains (ropeclimb3): the gripping hand rolled this much about its knuckles' way (the forearm's twist), > 0 the thumb's side out to its own side (degrees, -45..45; was vr_flat_rope_hand_roll -15)
 QVR_TUNABLE(vr_flat_rope_slide_hands_in, "10") // flatscreen ropes and poles (climbfix, his note 2026-11-25: the hand came off the wrist in a quick slide): while sliding the locked hands come this much lower on the rope or pole, nearer the shoulders the crouch lowers (units, 0..24, eased in), and on as far as keeps each wrist on its arm (vr_climb.cpp, the slide lock)
 QVR_TUNABLE(vr_flat_ladder_reach, "16") // flatscreen ledge ladder: how far ahead of his box's front its rungs are looked for (units, 4..48)
 QVR_TUNABLE(vr_flat_swing_wind_strikes, "0") // 1: the overhead swing's windup (the raise) may land a blow on what it passes (it knocked a near knight out of the strike's way); 0: only from its top on
@@ -3359,3 +3372,25 @@ QVR_TUNABLE(vr_armrun_grace, "0.5") // seconds after the last good pump that the
 QVR_TUNABLE(vr_stealth_ambush_hear, "600") // units: a shot of yours in line with a monster placed in ambush (the same room, clear air) and within this turns it to look (Alert at you: it turns, never leaves its post, and wakes only on seeing you, Quake's ambush); within 120 (Quake's near range) and in sight it wakes at once, as in Quake. Round a corner or farther: deaf. 0: ambushers deaf to every noise
 QVR_TUNABLE(vr_stealth_share_fight, "1") // an Idle or Alert monster that sees an ally fighting you (Hostile at a player: hit, shooting, chasing) within vr_stealth_share_view, in front of it and in line, joins it (Hostile at you), not only at the moment the ally turned; ambushers excepted (0: only that moment)
 // clang-format on
+// Movement > Wall Jumps (vr_walljump; his ask 2026-12-01, words_1201flat3 item 1; vr_walljump.hpp)
+QVR_TUNABLE(vr_walljump_window, "0.2") // seconds: a jump pressed in the air and a wall met at most this far apart, either way (pressed just before he reaches it, or just after he left it)
+QVR_TUNABLE(vr_walljump_reach, "10") // units: a wall this near his box (along his way, the stick's, or back at the wall just met) counts as met
+QVR_TUNABLE(vr_walljump_cooldown, "0.3") // seconds after a wall jump before the next can go
+QVR_TUNABLE(vr_walljump_max, "3") // wall jumps in one airtime at most (the ground gives them back)
+QVR_TUNABLE(vr_walljump_same_wall, "30") // degrees: a wall facing within this of the last one jumped off is the same wall, and gives no second jump that airtime (0: no such rule)
+QVR_TUNABLE(vr_walljump_restitution, "0.8") // the bounce: his way into the wall turned out times this (1: the angle out is the angle in, a mirror's; less: out flatter along the wall)
+QVR_TUNABLE(vr_walljump_keep, "0.9") // the share of his speed along the floor the wall jump keeps
+QVR_TUNABLE(vr_walljump_min_speed, "220") // units/s along the floor after a wall jump at least (a jump off a wall from a standstill)
+QVR_TUNABLE(vr_walljump_max_speed, "450") // units/s along the floor after a wall jump at most
+QVR_TUNABLE(vr_walljump_bank, "1") // the bounce's weight in the way out (the stick's and the view's are added to it)
+QVR_TUNABLE(vr_walljump_wish, "0.35") // the stick's way's weight in the way out
+QVR_TUNABLE(vr_walljump_look, "0.1") // the camera yaw's weight in the way out (a very little)
+QVR_TUNABLE(vr_walljump_min_out, "0.35") // the way out's share off the wall at least (0: may run along it, 1: straight out)
+QVR_TUNABLE(vr_walljump_up, "240") // units/s up a wall jump gives (or what he rises at already, if faster); a jump off the ground is 270
+QVR_TUNABLE(vr_walljump_stamina, "15") // stamina a wall jump costs (the melee's pool; a one-handed shove's 15); short of it, no wall jump
+QVR_TUNABLE(vr_walljump_grunt, "1") // the jump's grunt again, this loud (0: none)
+QVR_TUNABLE(vr_walljump_volume, "0.8") // the foot's knock on the wall (by what it is made of), this loud (0: none)
+QVR_TUNABLE(vr_walljump_leg_time, "0.4") // seconds: the drawn foot's kick off the wall, out to it and back
+QVR_TUNABLE(vr_walljump_leg_out, "0.3") // the share of that time the foot takes out to the wall (the rest: back down)
+QVR_TUNABLE(vr_walljump_leg_height, "0.45") // where the foot meets the wall: this share of the leg's length under the hip
+QVR_TUNABLE(vr_walljump_leg_reach, "0.95") // the leg's reach to the wall at most, a share of its length (the foot stops short of a farther wall)
