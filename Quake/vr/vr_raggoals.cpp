@@ -568,7 +568,8 @@ void aimGoals(State& s, const Parts& p, const Context& c)
     {
         const int u = s.chain[static_cast<za::SizeT>(a.arm)][0];
         const glm::vec3 shoulder = worldPoint(p, u, p.rig->bones[u].pivot);
-        const glm::vec3 way = unitOr(a.target - shoulder, up);
+        // (The arm turned by the gun's angle in its hand: its line meets the target, the wrist turns only the rest.)
+        const glm::vec3 way = aimArmWay(s, p, a.arm, shoulder, unitOr(a.target - shoulder, up));
         Goal g;
         g.what = a.hand >= 0 && glm::length(a.local) > 0.5f ? Effector::Gun : Effector::Hand;
         g.arm = a.arm;

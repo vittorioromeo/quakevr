@@ -10,7 +10,7 @@ namespace glm {
 	namespace neon {
 		static inline float32x4_t dupq_lane(float32x4_t vsrc, int lane) {
 			switch(lane) {
-				default: assert(false); //Unreachable code executed!
+				default: GLM_QVR_ASSERT(false); //Unreachable code executed!
 #if GLM_ARCH & GLM_ARCH_ARMV8_BIT
 				case 0: return vdupq_laneq_f32(vsrc, 0);
 				case 1: return vdupq_laneq_f32(vsrc, 1);
@@ -28,7 +28,7 @@ namespace glm {
 
 		static inline float32x2_t dup_lane(float32x4_t vsrc, int lane) {
 			switch(lane) {
-				default: assert(false); //Unreachable code executed!
+				default: GLM_QVR_ASSERT(false); //Unreachable code executed!
 #if GLM_ARCH & GLM_ARCH_ARMV8_BIT
 				case 0: return vdup_laneq_f32(vsrc, 0);
 				case 1: return vdup_laneq_f32(vsrc, 1);
@@ -50,7 +50,7 @@ namespace glm {
 				default:
 				case 0:
 					switch(slane) {
-						default: assert(false); //Unreachable code executed!
+						default: GLM_QVR_ASSERT(false); //Unreachable code executed!
 						case 0: return vcopyq_laneq_f32(vdst, 0, vsrc, 0);
 						case 1: return vcopyq_laneq_f32(vdst, 0, vsrc, 1);
 						case 2: return vcopyq_laneq_f32(vdst, 0, vsrc, 2);
@@ -59,7 +59,7 @@ namespace glm {
 					break;
 				case 1:
 					switch(slane) {
-						default: assert(false); //Unreachable code executed!
+						default: GLM_QVR_ASSERT(false); //Unreachable code executed!
 						case 0: return vcopyq_laneq_f32(vdst, 1, vsrc, 0);
 						case 1: return vcopyq_laneq_f32(vdst, 1, vsrc, 1);
 						case 2: return vcopyq_laneq_f32(vdst, 1, vsrc, 2);
@@ -68,7 +68,7 @@ namespace glm {
 					break;
 				case 2:
 					switch(slane) {
-						default: assert(false); //Unreachable code executed!
+						default: GLM_QVR_ASSERT(false); //Unreachable code executed!
 						case 0: return vcopyq_laneq_f32(vdst, 2, vsrc, 0);
 						case 1: return vcopyq_laneq_f32(vdst, 2, vsrc, 1);
 						case 2: return vcopyq_laneq_f32(vdst, 2, vsrc, 2);
@@ -77,7 +77,7 @@ namespace glm {
 					break;
 				case 3:
 					switch(slane) {
-						default: assert(false); //Unreachable code executed!
+						default: GLM_QVR_ASSERT(false); //Unreachable code executed!
 						case 0: return vcopyq_laneq_f32(vdst, 3, vsrc, 0);
 						case 1: return vcopyq_laneq_f32(vdst, 3, vsrc, 1);
 						case 2: return vcopyq_laneq_f32(vdst, 3, vsrc, 2);
@@ -89,14 +89,14 @@ namespace glm {
 
 			float l;
 			switch(slane) {
-				default: assert(false); //Unreachable code executed!
+				default: GLM_QVR_ASSERT(false); //Unreachable code executed!
 				case 0: l = vgetq_lane_f32(vsrc, 0); break;
 				case 1: l = vgetq_lane_f32(vsrc, 1); break;
 				case 2: l = vgetq_lane_f32(vsrc, 2); break;
 				case 3: l = vgetq_lane_f32(vsrc, 3); break;
 			}
 			switch(dlane) {
-				default: assert(false); //Unreachable code executed!
+				default: GLM_QVR_ASSERT(false); //Unreachable code executed!
 				case 0: return vsetq_lane_f32(l, vdst, 0);
 				case 1: return vsetq_lane_f32(l, vdst, 1);
 				case 2: return vsetq_lane_f32(l, vdst, 2);
@@ -109,7 +109,7 @@ namespace glm {
 		static inline float32x4_t mul_lane(float32x4_t v, float32x4_t vlane, int lane) {
 #if GLM_ARCH & GLM_ARCH_ARMV8_BIT
 			switch(lane) {
-				default: assert(false); return vdupq_n_f32(0.0f); //Unreachable code executed!
+				default: GLM_QVR_ASSERT(false); return vdupq_n_f32(0.0f); //Unreachable code executed!
 				case 0: return vmulq_laneq_f32(v, vlane, 0); break;
 				case 1: return vmulq_laneq_f32(v, vlane, 1); break;
 				case 2: return vmulq_laneq_f32(v, vlane, 2); break;
@@ -142,7 +142,7 @@ namespace glm {
 					FMADD_LANE(acc, v, vlane, 3);
 					return acc;
 				default: 
-					assert(false); //Unreachable code executed!
+					GLM_QVR_ASSERT(false); //Unreachable code executed!
 			}
 			return vdupq_n_f32(0.0f);
 #	undef FMADD_LANE

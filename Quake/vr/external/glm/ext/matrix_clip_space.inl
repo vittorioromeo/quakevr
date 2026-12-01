@@ -232,7 +232,7 @@ namespace glm
 	template<typename T>
 	GLM_FUNC_QUALIFIER mat<4, 4, T, defaultp> perspectiveRH_ZO(T fovy, T aspect, T zNear, T zFar)
 	{
-		assert(abs(aspect - glm::qstd::numeric_limits<T>::epsilon()) > static_cast<T>(0));
+		GLM_QVR_ASSERT(abs(aspect - glm::qstd::numeric_limits<T>::epsilon()) > static_cast<T>(0));
 
 		T const tanHalfFovy = tan(fovy / static_cast<T>(2));
 
@@ -248,7 +248,7 @@ namespace glm
 	template<typename T>
 	GLM_FUNC_QUALIFIER mat<4, 4, T, defaultp> perspectiveRH_NO(T fovy, T aspect, T zNear, T zFar)
 	{
-		assert(abs(aspect - glm::qstd::numeric_limits<T>::epsilon()) > static_cast<T>(0));
+		GLM_QVR_ASSERT(abs(aspect - glm::qstd::numeric_limits<T>::epsilon()) > static_cast<T>(0));
 
 		T const tanHalfFovy = tan(fovy / static_cast<T>(2));
 
@@ -264,7 +264,7 @@ namespace glm
 	template<typename T>
 	GLM_FUNC_QUALIFIER mat<4, 4, T, defaultp> perspectiveLH_ZO(T fovy, T aspect, T zNear, T zFar)
 	{
-		assert(abs(aspect - glm::qstd::numeric_limits<T>::epsilon()) > static_cast<T>(0));
+		GLM_QVR_ASSERT(abs(aspect - glm::qstd::numeric_limits<T>::epsilon()) > static_cast<T>(0));
 
 		T const tanHalfFovy = tan(fovy / static_cast<T>(2));
 
@@ -280,7 +280,7 @@ namespace glm
 	template<typename T>
 	GLM_FUNC_QUALIFIER mat<4, 4, T, defaultp> perspectiveLH_NO(T fovy, T aspect, T zNear, T zFar)
 	{
-		assert(abs(aspect - glm::qstd::numeric_limits<T>::epsilon()) > static_cast<T>(0));
+		GLM_QVR_ASSERT(abs(aspect - glm::qstd::numeric_limits<T>::epsilon()) > static_cast<T>(0));
 
 		T const tanHalfFovy = tan(fovy / static_cast<T>(2));
 
@@ -351,9 +351,9 @@ namespace glm
 	template<typename T>
 	GLM_FUNC_QUALIFIER mat<4, 4, T, defaultp> perspectiveFovRH_ZO(T fov, T width, T height, T zNear, T zFar)
 	{
-		assert(width > static_cast<T>(0));
-		assert(height > static_cast<T>(0));
-		assert(fov > static_cast<T>(0));
+		GLM_QVR_ASSERT(width > static_cast<T>(0));
+		GLM_QVR_ASSERT(height > static_cast<T>(0));
+		GLM_QVR_ASSERT(fov > static_cast<T>(0));
 
 		T const rad = fov;
 		T const h = glm::cos(static_cast<T>(0.5) * rad) / glm::sin(static_cast<T>(0.5) * rad);
@@ -371,9 +371,9 @@ namespace glm
 	template<typename T>
 	GLM_FUNC_QUALIFIER mat<4, 4, T, defaultp> perspectiveFovRH_NO(T fov, T width, T height, T zNear, T zFar)
 	{
-		assert(width > static_cast<T>(0));
-		assert(height > static_cast<T>(0));
-		assert(fov > static_cast<T>(0));
+		GLM_QVR_ASSERT(width > static_cast<T>(0));
+		GLM_QVR_ASSERT(height > static_cast<T>(0));
+		GLM_QVR_ASSERT(fov > static_cast<T>(0));
 
 		T const rad = fov;
 		T const h = glm::cos(static_cast<T>(0.5) * rad) / glm::sin(static_cast<T>(0.5) * rad);
@@ -391,9 +391,9 @@ namespace glm
 	template<typename T>
 	GLM_FUNC_QUALIFIER mat<4, 4, T, defaultp> perspectiveFovLH_ZO(T fov, T width, T height, T zNear, T zFar)
 	{
-		assert(width > static_cast<T>(0));
-		assert(height > static_cast<T>(0));
-		assert(fov > static_cast<T>(0));
+		GLM_QVR_ASSERT(width > static_cast<T>(0));
+		GLM_QVR_ASSERT(height > static_cast<T>(0));
+		GLM_QVR_ASSERT(fov > static_cast<T>(0));
 
 		T const rad = fov;
 		T const h = glm::cos(static_cast<T>(0.5) * rad) / glm::sin(static_cast<T>(0.5) * rad);
@@ -411,9 +411,9 @@ namespace glm
 	template<typename T>
 	GLM_FUNC_QUALIFIER mat<4, 4, T, defaultp> perspectiveFovLH_NO(T fov, T width, T height, T zNear, T zFar)
 	{
-		assert(width > static_cast<T>(0));
-		assert(height > static_cast<T>(0));
-		assert(fov > static_cast<T>(0));
+		GLM_QVR_ASSERT(width > static_cast<T>(0));
+		GLM_QVR_ASSERT(height > static_cast<T>(0));
+		GLM_QVR_ASSERT(fov > static_cast<T>(0));
 
 		T const rad = fov;
 		T const h = glm::cos(static_cast<T>(0.5) * rad) / glm::sin(static_cast<T>(0.5) * rad);

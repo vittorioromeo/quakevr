@@ -4936,6 +4936,15 @@ void ropeGrip(int hand, bool mirrored, glm::vec3& pos, glm::vec3& handRot)
     float radius = 0.f;
     if(grasp::gripChannel(rigHands()[hand].pose, cp, cd, radius))
     {
+        // (ropewrist, his note 2026-12-01: "the hands should also point a bit upwards") Laid along the rope, the fist lost
+        // its knuckles' pitch (vr_rope_hand_pitch; the hold's turn has it): turned up by it again about the fist's middle on
+        // the rope (the rope through it a little slanted, as a real grip's), the wrist less bent.
+        if(glm::mat3 pitch; climb::ropePitch(hand, pitch))
+        {
+            const glm::vec3 c0{rigPlacement(hand, p, r, mirrored, nullptr) * glm::vec4{cp, 1.f}};
+            r = basisAngles(pitch * anglesBasis(r));
+            p = c0 + pitch * (p - c0);
+        }
         // Out along the palm's normal (the rig's y: the grasp's flush move's way), towards the palm's side.
         const glm::mat4 m = rigPlacement(hand, p, r, mirrored, nullptr);
         const glm::vec3 c{m * glm::vec4{cp, 1.f}};

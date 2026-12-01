@@ -84,6 +84,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -2265,6 +2266,7 @@ void climbTest_f()
 
 void handSamplerStart();                                                              // (below: the hands' sampler)
 bool climbHandsReport(const char* name, float jitMost, float gapMost, const char*& line); // (ropejitter)
+bool wristBendReport(const char* what, float meanMost, float maxMost, const char*& line); // (ropewrist)
 
 void climbCheck_f()
 {
@@ -2326,6 +2328,12 @@ void climbCheck_f()
     else if(!ZA_STRCMP(what, "handsmark"))
     {
         handSamplerStart(); // (ropejitter: the drawn hands sampled from here)
+    }
+    else if(!ZA_STRCMP(what, "wrist"))
+    {
+        const char* line = "";
+        const bool ok = wristBendReport(climbTestKinds[t.kind], n, static_cast<float>(Q_atof(Cmd_Argv(3))), line);
+        check(ok, line); // ("wrist <mean> <most>": ropewrist, the drawn wrists' bend since handsmark; before "hands", which stops it)
     }
     else if(!ZA_STRCMP(what, "hands"))
     {
@@ -2406,8 +2414,10 @@ void climbCheck_f()
                 worst = za::min(worst, glm::dot(back, right) * (h == 1 ? 1.f : -1.f));
             }
         }
-        check(on >= static_cast<int>(n) && worst >= 0.7f,
-            va("%d hands drawn gripping it (%d), the knuckles outwards (worst %.2f of 1)", static_cast<int>(n), on, worst));
+        // (ropewrist: each hand turned round the rope towards its side by vr_rope_hand_yaw, its back as much less to its side)
+        const float turned = za::cos(glm::radians(za::clamp(vr_rope_hand_yaw.value, 0.f, 90.f)));
+        check(on >= static_cast<int>(n) && worst >= turned - 0.3f,
+            va("%d hands drawn gripping it (%d), the knuckles outwards (worst %.2f of %.2f)", static_cast<int>(n), on, worst, turned));
     }
     else if(!ZA_STRCMP(what, "legjerk"))
     {
@@ -3102,11 +3112,12 @@ void flatTestFrame()
             // (vr_rope_elbow_out at least a half: neither bowed in off its arm's line, towards the view).
             float knuckles = 0.f, elbowOut = 0.f;
             const int on = ropeArms(knuckles, elbowOut);
-            const bool pitched = on == 2 && za::abs(knuckles - za::clamp(vr_rope_hand_pitch.value, 0.f, 45.f)) <= 4.f;
+            // (ropewrist: flat-screen play's own, vr_flat_rope_hand_pitch)
+            const bool pitched = on == 2 && za::abs(knuckles - climb::ropeHandPitch()) <= 4.f;
             const bool out = vr_rope_elbow_out.value < 0.5f || elbowOut >= 0.f;
-            const char* what = va("the arms on the pole: %d hands on it, the knuckles pitched up %.1f degrees (vr_rope_hand_pitch "
+            const char* what = va("the arms on the pole: %d hands on it, the knuckles pitched up %.1f degrees (the rope pitch "
                                   "%.0f), the elbows bowed out %.1f cm off the arms' lines at the least (vr_rope_elbow_out %.2f)",
-                on, knuckles, vr_rope_hand_pitch.value, elbowOut, vr_rope_elbow_out.value);
+                on, knuckles, climb::ropeHandPitch(), elbowOut, vr_rope_elbow_out.value);
             t.tally.check(pitched && out, flatTestName, what);
             if(pitched && out)
             {
@@ -4108,6 +4119,15 @@ struct HandStat
     float shakeMax{0.f};            // the tired arms' shake in the drawn hand (vr_fatigue; units)
     float elbowSum{0.f}, elbowMax{0.f}; // (ropejitter) the posed elbow's (less the shoulder) second difference
     float wristGapMax{0.f};             // (ropejitter) the drawn wrist off its arm's end at most (the arm short of the hand)
+    // (ropewrist) the wrist's bend as posed: the hand bone's way to the fingers off the forearm's (degrees), all of it and
+    // the part of it about the rope's axis (the hand turned round the rope against the forearm's way in)
+    int bendN{0};
+    float bendSum{0.f}, bendMax{0.f};
+    float yawSum{0.f}, yawMax{0.f};
+    int handN[2]{0, 0};
+    float yawSigned[2]{0.f, 0.f}, pitchSigned[2]{0.f, 0.f}; // each hand's (off, main) signed sums (wristBendReport)
+    int bendJitN{0};
+    float bendJitSum{0.f}, bendJitMax{0.f}; // the bend's second difference a frame (degrees)
 };
 struct HandSampler
 {
@@ -4118,6 +4138,8 @@ struct HandSampler
     glm::vec3 arm[2][2]{};
     glm::vec3 elbow[2][2]{}; // (ropejitter) and elbow (from the shoulder)
     int have[2]{0, 0};
+    float bendLast[2][2]{}; // (ropewrist) each hand's last two frames' wrist bend
+    int bendHave[2]{0, 0};
 };
 HandSampler handSampler; // seat-shared: a test's state
 
@@ -4142,6 +4164,12 @@ constexpr float handsGapMost = 1.f;     // units: the palm's middle off the draw
 // chain while pumped jumps (its maxima reported, not checked: ROPES.md "Known limits").
 constexpr float handsSwingJitterMean = 0.3f;
 constexpr float handsSwingGapMean = 0.5f;
+// (ropewrist) degrees: a drawn hand's wrist bend on a rope or a chain (a fist in line with its forearm 0; a wrist's natural
+// reach is about 70 flexed, 70 extended, 20-30 to either side): hanging its mean and most at most these (were 105 and 120),
+// pumped its mean (were 100; its most, moments of the swing, reported)
+constexpr float handsBendMean = 45.f;
+constexpr float handsBendMost = 60.f;
+constexpr float handsSwingBendMean = 60.f;
 
 void handSamplerStart()
 {
@@ -4167,10 +4195,46 @@ void handSamplerFrame()
         if(climb::drawnShare(h) < 0.999f || !climb::drawnPalm(h, palm) || !avatar::shoulder(h, sh))
         {
             s.have[h] = 0;
+            s.bendHave[h] = 0;
             continue;
         }
         const glm::vec3 elbow = posed ? k.elbow[h] - k.shoulder[h] : glm::vec3{0.f};
         s.stat.wristGapMax = za::max(s.stat.wristGapMax, avatar::armWristGap(h));
+        glm::vec3 ropeAt, ropeUp;
+        float ropeThick = 0.f, ropeWeight = 0.f;
+        if(avatar::ForearmFrame ff; avatar::forearmFrame(h, 1.f, ff) && climb::gripLine(h, ropeAt, ropeUp, ropeThick, ropeWeight))
+        {
+            const auto deg = [](const glm::vec3& a, const glm::vec3& b) {
+                return glm::degrees(za::acos(za::clamp(glm::dot(a, b), -1.f, 1.f)));
+            };
+            const glm::vec3 arm = glm::normalize(ff.axes[0]), fingers = glm::normalize(ff.hand[0]);
+            const float bend = deg(arm, fingers);
+            // (about the rope: both ways square to it, the angle between them)
+            const glm::vec3 a = arm - ropeUp * glm::dot(arm, ropeUp), f = fingers - ropeUp * glm::dot(fingers, ropeUp);
+            const float yaw = glm::length(a) > 1e-3f && glm::length(f) > 1e-3f ? deg(glm::normalize(a), glm::normalize(f)) : 0.f;
+            // (signed, the fingers turned anticlockwise about the rope's way up from the forearm's +; and the pitch: the
+            // fingers' rise along the rope less the forearm's, degrees)
+            s.stat.yawSigned[h] += glm::dot(glm::cross(a, f), ropeUp) >= 0.f ? yaw : -yaw;
+            s.stat.pitchSigned[h] += glm::degrees(za::asin(za::clamp(glm::dot(fingers, ropeUp), -1.f, 1.f))) -
+                                     glm::degrees(za::asin(za::clamp(glm::dot(arm, ropeUp), -1.f, 1.f)));
+            s.stat.handN[h]++;
+            // (the bend's own jitter: its second difference frame to frame, degrees)
+            if(s.bendHave[h] >= 2)
+            {
+                const float j = za::abs(bend - 2.f * s.bendLast[h][0] + s.bendLast[h][1]);
+                s.stat.bendJitSum += j;
+                s.stat.bendJitMax = za::max(s.stat.bendJitMax, j);
+                s.stat.bendJitN++;
+            }
+            s.bendLast[h][1] = s.bendLast[h][0];
+            s.bendLast[h][0] = bend;
+            s.bendHave[h] = za::min(s.bendHave[h] + 1, 2);
+            s.stat.bendN++;
+            s.stat.bendSum += bend;
+            s.stat.bendMax = za::max(s.stat.bendMax, bend);
+            s.stat.yawSum += yaw;
+            s.stat.yawMax = za::max(s.stat.yawMax, yaw);
+        }
         glm::vec3 shakePos{0.f}, shakeAngles{0.f};
         fatigue::shake(h, shakePos, shakeAngles);
         palm += shakePos; // (as drawn: vr_view_hands.cpp's placeController)
@@ -4217,9 +4281,36 @@ void handSamplerFrame()
     }
 }
 
+// (ropewrist, his note 2026-12-01: the wrists bent "at very extreme angles" on ropes, poles and chains) The sampler's wrist
+// bends since handSamplerStart: their mean at most `meanMost` degrees, the most at most `maxMost` (<= 0: reported only; a
+// pumped swing's moments). The line: the bend's mean/most, the part of it about the rope's, each hand's mean turn about
+// the rope (signed) and pitch (the fingers' rise along it less the forearm's). The sampler left running.
+bool wristBendReport(const char* what, float meanMost, float maxMost, const char*& line)
+{
+    const HandStat& st = handSampler.stat;
+    const float n = static_cast<float>(za::max(st.bendN, 1));
+    const float n0 = static_cast<float>(za::max(st.handN[0], 1)), n1 = static_cast<float>(za::max(st.handN[1], 1));
+    const float nj = static_cast<float>(za::max(st.bendJitN, 1));
+    // (compact, its numbers first: the kit's run filter keeps about a line's first 120 characters)
+    line = va("wrist %s bend %.0f/%.0f (%.0f/%.0f) jit %.2f/%.2f yaw %.0f/%.0f off %+.0f %+.0f main %+.0f %+.0f n%d", what,
+        st.bendSum / n, st.bendMax, meanMost, maxMost, st.bendJitSum / nj, st.bendJitMax, st.yawSum / n, st.yawMax,
+        st.yawSigned[0] / n0, st.pitchSigned[0] / n0, st.yawSigned[1] / n1, st.pitchSigned[1] / n1, st.bendN);
+    return st.bendN >= 72 && st.bendSum / n <= meanMost && (maxMost <= 0.f || st.bendMax <= maxMost);
+}
+
 // The sampler's numbers since handSamplerStart checked: `what` (rope, chain), `how` (hanging, swinging).
 void handsTestReport(HandsTest& t, const char* what, const char* how, bool swinging)
 {
+    {
+        const char* bendLine = "";
+        const bool bendOk = wristBendReport(va("%s %s", what, swinging ? "swinging" : "hanging"),
+            swinging ? handsSwingBendMean : handsBendMean, swinging ? 0.f : handsBendMost, bendLine);
+        t.tally.check(bendOk, handsTestName, bendLine);
+        if(bendOk)
+        {
+            Con_Printf("%s: PASS %s\n", handsTestName, bendLine);
+        }
+    }
     const HandStat& st = handSampler.stat;
     handSampler.on = false;
     const float n = static_cast<float>(za::max(st.n, 1));

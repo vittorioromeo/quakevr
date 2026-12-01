@@ -21,8 +21,8 @@ namespace detail
 	GLM_FUNC_QUALIFIER std::string format(const char* message, ...) {
 		glm::qstd::size_t const STRING_BUFFER(4096);
 
-		assert(message != NULL);
-		assert(strlen(message) < STRING_BUFFER);
+		GLM_QVR_ASSERT(message != NULL);
+		GLM_QVR_ASSERT(strlen(message) < STRING_BUFFER);
 
 		char buffer[STRING_BUFFER];
 		va_list list;
