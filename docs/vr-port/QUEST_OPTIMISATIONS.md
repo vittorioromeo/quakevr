@@ -3328,3 +3328,49 @@ foveated images), `post` = two-pass through the post-process (`vr_eye_direct 0`,
   path call for call; the hub's blocks swing by about 1 ms with their order (questopt6c's own hub base read 8.14-10.19).
 - Headset afterwards: beta7 reinstalled (`install -r`, md5 4e82b178...), his 461 files (39 saves) md5-equal; the launches'
   3 new files and 6 eyeshots moved to `/data/local/tmp/q6_parked/`; no headset setting changed.
+
+## Single-pass stereo straight into a two-layer swapchain (questopt6e, 2026-12-01)
+
+**What changed** (`vr_xr_eye_array`, default 1, Debug > Profiling and Memory > Single-Pass Into One Swapchain): on the
+Quest with `vr_stereo_single 1` the eyes are one swapchain of two-layer images (`vr_backend_openxr_frame.cpp`:
+`arraySize` 2, the projection views' `imageArrayIndex`, acquired once a frame, released with the right eye's; new
+swapchains whenever it or `vr_stereo_single` changes), foveated by the runtime as the two-image swapchains are (the log:
+foveation bits 3 on the array images). Each image gets framebuffers of its own (`vr_stereo.cpp` `directImage`, layered): a
+multiview one (both layers, a two-layer depth/stencil texture: multiview takes no renderbuffer) the pass draws into, and
+each eye's layer, which the eye draws on into exactly as two-pass direct does (in-tile grade, UI); no post-process pass. A
+frame that cannot run single-pass (twins compiling, a teleporter's view) draws two-pass into the layers. The pass now
+clears both layers at once in the multiview framebuffer (no per-layer pass first; the lenses' hidden areas are not drawn
+in it); `vr_stereo_single_passes` +4 brings back questopt6d's per-layer clears for A/Bs. `vr_xr_eye_array 0`: questopt6d's
+path (single-pass through the post-process).
+
+**Measured** (measurement APK, his config, unworn, scale pinned 0.7, one launch a scene, 216-frame blocks interleaved
+two/sdir/sdir/two..., a 72-frame settle after each switch; `scratch/q6e/mk.py`, not committed). `two` = shipped (two-pass,
+eyes straight into the foveated images), `sdir` = `vr_stereo_single 1` into the two-layer image. Medians over blocks, ms:
+
+| scene | path | blocks | GPU | busy | period | late | draws |
+|---|---|---|---|---|---|---|---|
+| vrstart hub (launch 1) | two | 3 | **10.27** | 7.36 | 13.87 | 0% | 198 |
+| | sdir | 3 | 11.43 | 7.27 | 13.92 | 0% | 182 |
+| vrstart hub (launch 2) | two | 3 | **8.96** | 7.40 | 13.91 | 0% | 192 |
+| | sdir | 3 | 11.25 | 7.19 | 13.91 | 0% | 176 |
+| ad_magna, all woken | two | 3 | 16.20 | 11.65 | 18.15 | 8.4% | 253 |
+| | sdir | 3 | **15.46** | **10.27** | **17.36** | **0.9%** | 177 |
+| ad_tears (start) | two | 2 | 12.62 | 17.94 | 18.93 | 30.4% | 228 |
+| | sdir | 2 | **11.61** | **16.68** | **17.63** | **16.7%** | 164 |
+
+- Against questopt6d's single-pass (through the post-process) the hub's loss halves or better (+1.2-2.3 ms GPU against
+  +2.0) and single-pass now **wins where geometry is the cost**: ad_magna -0.7 ms GPU, -1.4 ms CPU, late 8.4% -> 0.9%;
+  ad_tears -1.0 ms GPU, -1.3 ms CPU, late 30% -> 17%. The hub (fill-bound, already 0% late) still loses: each eye's own
+  passes after the multiview pass load its layer's colour and depth back (a third and fourth render pass on a tiler).
+- **Pixels: not correct yet.** The Adreno's left-eye black silhouettes stay (paused hub shots, the left eye only: a near
+  cliff at its outer edge solid black, depth written, the sky not drawn over it). Narrowed on the device: it is the
+  **world/brush part of the pass** (`vr_stereo_single_passes 1` shows it, 2 does not); **not** the per-layer clears (the
+  multiview clear shows it too, as do +4's), **not** the world's depth pre-pass (`vr_world_prepass 0` shows it too), and
+  **not** `gl_ViewID_OVR` in the fragment shaders (the view passed from the vertex shader as a flat input showed it too;
+  that change was reverted). Next to try: the GPU cull's lit/unlit split and lightmap uploads for surfaces only the left
+  eye sees (the shape is the left-eye-only part of the view; the PC's ES test scene, the paused gib fight, may simply have
+  none: try `stereo_single_es_test.sh` in the hub, facing that cliff).
+- **Decision: left off** (`vr_stereo_single` stays 0 in every preset: a clear win only where geometry dominates, a loss in
+  the hub, and the left-eye silhouettes). `vr_xr_eye_array` stays 1 so that single-pass, when turned on, takes this path.
+- Headset afterwards: beta7 reinstalled (`install -r`, md5 4e82b178...), his 461 files (39 saves) md5-equal; the launches'
+  autosaves/cfg and eyeshots moved to `/data/local/tmp/q6_parked/`; no headset setting changed.

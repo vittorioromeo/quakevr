@@ -14318,3 +14318,16 @@ punches, but with the added effect of shoving enemies as they do now." (kickmele
   away". Tried: RagProp's undrawn bone from weapondrawnpose 36 instead of the nearest bone: no change (reverted). Lead for a
   fix: a downed tug whose body is dragged (stretch ~0, the joint well over its still pull) should count the drag, and the
   forearm's blow-up under a tug hold wants a speed cap; or judge case 6 drawn only.
+
+## Quest single-pass stereo straight into a two-layer swapchain (branch agent/questopt6e, 2026-12-01)
+
+`vr_xr_eye_array` (default 1; Debug > Profiling and Memory > Single-Pass Into One Swapchain): on the Quest with
+`vr_stereo_single 1` both eyes are one swapchain of two-layer images, and the multiview pass draws straight into it
+(foveated, no post-process); each eye then draws on into its layer as two-pass direct does. The pass clears both layers at
+once in the multiview framebuffer (`vr_stereo_single_passes` +4: questopt6d's per-layer clears). Files:
+`vr_backend_openxr_frame.cpp` (array swapchain, `imageArrayIndex`, one acquire/release a frame), `vr_backend.hpp`
+(`eyeImageLayers`), `vr_stereo.cpp` (`directImage` layered: layer framebuffers, a two-layer depth texture, the multiview
+framebuffer; the image acquired before the pass), `vr_stereo_single.cpp` (`setDirect`). Measured and decided in
+QUEST_OPTIMISATIONS.md "Single-pass stereo straight into a two-layer swapchain": wins in ad_magna/ad_tears (-0.7/-1.0 ms
+GPU, -1.4/-1.3 ms CPU), loses in the hub; the Adreno's left-eye silhouettes remain (narrowed to the pass's world/brush
+draws), so `vr_stereo_single` stays off. Tests: stereo_single_es_test 5/0, stereo_targets 12/0, selfchecks 5/0 (PC).
