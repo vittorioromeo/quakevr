@@ -13742,6 +13742,37 @@ server, alias submission in every scene, and (new) the spatial audio mix at 4.2-
 changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
 Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.
 
+## Flat: torch beam bob, held wall torch flame, reload interrupts (branch agent/flatfix, 2026-12-01)
+
+His words (words_1201t.md): 13 "The newly added flashlight beam annoyingly bobs up and down extremely in flatscreen
+first-person when the player is running ... make it tweakable/tunable. By default it should be 2% of what it is now." 17 "The
+3d model flame on held walltorches seems to lag behind a little bit too much when moving in flatscreen, it also doesn't seem to
+respect the camera/viewmodel bobbing." 19 "pressing the RMB button while the reload is underway causes both the hand to punch
+and enter ADS at the same time. The punch should not happen, we should just enter ADS and interrupt the reload. Please also
+review all other edge cases regarding actions that can interrupt reloads".
+
+- Beam bob (vr_flashlight.cpp headPose, flatplay::viewMove): the flat torch sat on the pose's still eye while the drawn view
+  bobbed past it (5.8 units up and down against the view at a run). It now rides the drawn view's own move and turn (bob, step
+  easing, roll, kick) but `vr_flat_flashlight_bob` of it (Tunables > Flatscreen, "Torch Beam Bob", default 0.02; 1 = old).
+  Measured: 5.804 -> 0.116 units (2.0%). `vr_flashlight_bobtrace N` (Debug > Reports).
+- Held wall torch flame (vr_walltorch.cpp followDrawn, called at the end of VR_SetupViewEntities): the flame was made in
+  CL_ReadFromServer on the stick where the game put it, before the view moved the held stick onto the drawn hand (bob, sway,
+  turn lag): up to 5.7 units behind. Now moved onto the drawn stick's head each frame (orientation kept: it still rises and
+  leans from the head's motion), its fire particles let out there. VR's drawn held props get the same. `vr_walltorch_flame_follow`
+  (default 1; 0 = old), `vr_walltorch_flametrace N`. Measured: gap 5.707 -> 0.000.
+- Reload interrupts (procedural reload, the shotgun two-handed): RMB routed the round in the free hand as a prop, so the off
+  hand punched (the punch cancelled the reload) and then the held button aimed. Now the reload's round is no prop
+  (flatplay routeButtons): RMB is the ironsight's, and the ironsight asked for (held, toggled, vr_flat_aim) cancels the trip
+  (flatsight::adsWanted). The hands' own keys (swap, throw/drop, quick grenade, holster/drop keys, force grab, attach) did nothing
+  or worse (B dropped the carried round): now flatplay::keyHeld asks flatprocreload::holdsBack, which cancels the trip (impulse
+  106, the round back in the pouch) and holds the key back until the server's reload stops (2-4 frames), then the press goes
+  through. Matrix (each pressed 20 frames into a trip; Misc/quakevr/flatinterrupt_test.sh):
+  fire: cancels, fires | RMB held / toggle: cancels, ADS, no punch | V punch, shove, kick: cancel, strike | swap (3): cancels,
+  swaps | quick grenade (G), throw/drop (B), holster (5), force grab, attach: cancel, then act | wheel (1/2), toolgun: cancel
+  (the server: hand / weapon changed) | sprint, jump, crouch, E use: the reload goes on.
+- Tests: flatbeambob_test.sh (6/0), flatflame_test.sh (6/0), flatinterrupt_test.sh (18 cases, 53/0). Scene flat_torch_run.
+- Open: a tap of a hands' key shorter than the cancel (2-4 frames) only cancels. Kick cancels the reload (the server treats it as
+  a shove: kept, consistent with the quick melee). The timed (dual) reload's interrupts were not reviewed here.
 
 ## modellight: the skin colour on the neck, not the helmet; body parts' light in darkness (branch agent/modellight, 2026-12-01)
 
