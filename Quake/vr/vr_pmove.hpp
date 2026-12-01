@@ -113,6 +113,10 @@ struct Mantle
     // (mantleanim) A stretch of its way (units along it from its start, zoneFrom .. zoneTo) that takes zoneShare of its
     // time: a flatscreen mantle's push up on the ledge, the shoulders over its top (vr_flat_mantle_push_share). 0: even.
     float zoneFrom{0.f}, zoneTo{0.f}, zoneShare{0.f};
+    // (mantle4, his flat note 2026-12-01: "the torso should first wait for the arms to be almost fully upright after
+    // catching the ledge, then gradually go up") Seconds at its start the body waits where it caught the ledge (of its
+    // time), and the share of the rest it takes to come up to speed (eased in from still). 0 0: off, as before.
+    float hold{0.f}, easeIn{0.f};
 };
 // One step of `dt` along it: its place at its new time (`out`) -- true when it reached its end.
 bool mantleStep(Mantle& m, float dt, float* out);
@@ -358,6 +362,10 @@ struct MoveNotes
 // One move of a walking or swimming player (SV_ClientThink's walk, swim or water jump, QC PlayerPreThink's water drag
 // and jump, gravity, SV_WalkMove, the room-scale walk), for in.dt.
 void playerMove(Body& b, const Input& in, const Rules& r, MoveNotes* notes = nullptr);
+
+// The wall jump's step alone (vr_walljump.hpp; playerMove runs it after the jump): for the walk sv_phys.c runs (a
+// flatscreen player, vr_pmove_own 0), once a frame after SV_ClientThink's air move. `onground`: at the frame's start.
+void wallJump(Body& b, const Input& in, const Rules& r, bool onground, MoveNotes* notes = nullptr);
 
 // SV_CheckWater's level (0-3) and type at the body's origin, as each move finds them (b.waterLevel, b.waterType: before
 // its gravity and walk).

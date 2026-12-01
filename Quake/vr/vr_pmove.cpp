@@ -1462,10 +1462,22 @@ bool mantleStep(Mantle& m, float dt, float* out)
     vec3_t d0, d1;
     VectorSubtract(m.mid, m.from, d0);
     VectorSubtract(m.to, m.mid, d1);
-    const float up    = VectorLength(d0);
-    const float over  = VectorLength(d1);
-    const float t     = m.time > 0.f ? CLAMP(0.f, m.at / m.time, 1.f) : 1.f;
-    float       along = t * (up + over);
+    const float up   = VectorLength(d0);
+    const float over = VectorLength(d1);
+    const bool  done = m.time <= 0.f || m.at >= m.time;
+    float       t    = m.time > 0.f ? CLAMP(0.f, m.at / m.time, 1.f) : 1.f;
+    // (mantle4) The wait where it caught the ledge, then the rest of the time eased in: the speed rising evenly from
+    // still over its first easeIn share, steady after it (the same way in the same time).
+    if (const float hold = CLAMP(0.f, m.hold, 0.9f * m.time); hold > 0.f)
+    {
+        t = CLAMP(0.f, (m.at - hold) / (m.time - hold), 1.f);
+    }
+    if (const float r = CLAMP(0.f, m.easeIn, 0.9f); r > 0.f)
+    {
+        const float v = 1.f / (1.f - 0.5f * r); // (the steady speed: the way covered at t = 1 is all of it)
+        t             = CLAMP(0.f, t < r ? v * t * t / (2.f * r) : v * (t - 0.5f * r), 1.f);
+    }
+    float along = t * (up + over);
     // (mantleanim) Its zone takes zoneShare of the time, the rest of the way the rest, evenly (the time warped piecewise).
     const float length = up + over;
     const float z0 = CLAMP(0.f, m.zoneFrom, length), z1 = CLAMP(z0, m.zoneTo, length);
@@ -1484,7 +1496,7 @@ bool mantleStep(Mantle& m, float dt, float* out)
     {
         out[i] = a[i] + (z[i] - a[i]) * f; // (glm::mix's)
     }
-    return t >= 1.f;
+    return done;
 }
 
 namespace
@@ -1798,6 +1810,11 @@ void playerMove(Body& b, const Input& in, const Rules& r, MoveNotes* notes)
 {
     playerMoveOne(b, in, r, notes);
     b.slideClock += in.dt; // (the slide's clock: every move, hanging and mantling too)
+}
+
+void wallJump(Body& b, const Input& in, const Rules& r, bool onground, MoveNotes* notes)
+{
+    wallJumpStep(b, in, r, onground, notes);
 }
 
 } // namespace qvr::pmove

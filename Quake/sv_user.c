@@ -492,6 +492,7 @@ void SV_ClientThink (void)
 		cmd.forwardmove *= scale; cmd.sidemove *= scale; cmd.upmove *= scale; // QVR
 		SV_AirMove ();
 		VR_AfterCrawlMove (sv_player, cmd.forwardmove, cmd.sidemove); // QVR: lying down, the arms' crawl
+		VR_ClassicWallJump (sv_player, onground != 0); // QVR: a wall jump (vr/vr_walljump.hpp; his moves run theirs)
 	} // QVR
 	//johnfitz
 }
@@ -715,6 +716,8 @@ nextmsg:
 					ret = 1; // QVR: the voices he muted and his voice chat off: the relay skips them for him (vr_voicerelay.cpp)
 				else if (q_strncasecmp(s, "vr_hue ", 7) == 0)
 					ret = 1; // QVR: splitmenu2: the player's Player Effects Hue, sent on with his place (vr_playercolour.cpp)
+				else if (q_strncasecmp(s, "vr_scheme ", 10) == 0)
+					ret = 1; // QVR: nameicons: the player's control scheme, sent on with his place (vr_playerscheme.cpp)
 				else if (q_strncasecmp(s, "vr_prefs ", 9) == 0)
 					ret = 1; // QVR: the player's per-player preferences, kept for his slot (vr_clientprefs.cpp)
 				else if (q_strncasecmp(s, "vr_rig ", 7) == 0)

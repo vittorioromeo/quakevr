@@ -70,6 +70,8 @@ extern "C"
         struct client_s* client); // SV_RunClients, before his message: the last frame's queued moves dropped (vr_predict.cpp, B8)
     int VR_PredictThink(
         struct edict_s* ent); // SV_ClientThink, alive: 1 if this frame's walk runs his moves one by one (no SV_AirMove)
+    void VR_ClassicWallJump(struct edict_s* ent,
+                            int onground); // SV_ClientThink, after SV_AirMove: a wall jump for sv_phys.c's walk (flatscreen)
     int  VR_PredictWalks(struct edict_s* ent);   // SV_Physics_Client: this frame's walk runs his moves one by one
     void VR_PredictPhysics(struct edict_s* ent); // SV_Physics_Client, walking: his queued moves through vr_pmove.cpp
                                                  // (gravity, the walk, the room-scale walk)
@@ -279,7 +281,9 @@ extern "C"
                                     unsigned int* path_id); // a model's file as Mod_LoadModel reads it: made (VR_DerivedModelFile),
                                                             // else the game's (relit maps); VR_HeapFree it; NULL: none
     const char* VR_ModelSkinName(const char* name); // Mod_LoadAllSkins: the model name its external skins are found by
-    void        VR_TorchLights(
+    struct qmodel_s* VR_SharedSkinsSource(
+        const char* name); // Mod_LoadModel, a derived model: the model whose skins it shares (loaded now), or NULL
+    void VR_TorchLights(
         void); // CL_ReadFromServer, after the temp entities: torches and flames flicker a small light onto the room (vr_torch_lights)
     void VR_FlameLights(void); // CL_ReadFromServer, after VR_TorchLights: the flamethrowers' streams light the room, a
                                // few smoothed lights from their flames (vr_flame_lights)

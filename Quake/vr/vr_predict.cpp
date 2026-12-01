@@ -42,6 +42,7 @@
 #include "cvars/vr_cvars_hull.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "cvars/vr_cvars_mp.hpp"
 #include "cvars/vr_cvars_net.hpp"
 #include "cvars/vr_cvars_prone.hpp"
@@ -1511,6 +1512,8 @@ void parseState()
         mantle.zoneFrom  = MSG_ReadFloat(); // (mantleanim: its push up's zone)
         mantle.zoneTo    = MSG_ReadFloat();
         mantle.zoneShare = MSG_ReadFloat();
+        mantle.hold      = MSG_ReadFloat(); // (mantle4: the catch's wait, the rise eased in)
+        mantle.easeIn    = MSG_ReadFloat();
     }
     pmove::Hang hang;
     if (bits & bitHang)
@@ -2022,6 +2025,79 @@ extern "C" int VR_PredictThink(edict_t* ent)
         progs::fieldInt(ent, progs::fields().vr_movegrapple) = 0; // (VR_Grapple_ServiceAnchor sets it again)
     }
     return s->plain ? 1 : 0;
+}
+
+// The walk sv_phys.c runs (a flatscreen player: hull::isFlat; vr_pmove_own 0; not his moves one by one): the wall
+// jump's step once a frame, after SV_AirMove (walljump2: his moves were the only ones that ran it, so a flatscreen
+// player never wall jumped). His jump key the frame's (.button2, his clc_move's: +jump), the stick and the steer
+// SV_AirMove's, the memory his slot's.
+extern "C" void VR_ClassicWallJump(edict_t* ent, int onground)
+{
+    ServerSlot* s = slotOfEdict(ent);
+    if (!s || s->plain || static_cast<int>(ent->v.movetype) != MOVETYPE_WALK || ent->v.health <= 0.f)
+    {
+        return;
+    }
+    pmove::Rules r;
+    r.wallJump = walljump::tuning();
+    if (!r.wallJump.on)
+    {
+        s->wallJump = walljump::State{}; // (off: nothing pending)
+        return;
+    }
+    r.jumpSpeed = jumpSpeed; // (QuakeC's jump: any; the step's "no jumps" gate is the moves' own)
+    r.crawl     = physics::crawlState(ent) != nullptr || hull::isProne(ent);
+    pmove::Mantle mantle;
+    pmove::Hang   hang;
+    EdictBody     b{ent};
+    b.waterLevel = b.thinkLevel = static_cast<int>(ent->v.waterlevel);
+    b.waterType                 = static_cast<int>(ent->v.watertype);
+    b.grapple.on                = moveGrappleHook(ent) != nullptr;
+    b.wallJump                  = s->wallJump;
+    if (climb::mantlePath(ent, mantle) || climb::hangPath(ent, hang))
+    {
+        b.wallJump.used     = 0; // (on a ledge or a hold: not in the air; a new airtime after)
+        b.wallJump.pressAgo = b.wallJump.wallAgo = walljump::never;
+        b.wallJump.jumpWas                       = ent->v.button2 != 0.f;
+        s->wallJump                              = b.wallJump;
+        return;
+    }
+    if (r.wallJump.on && r.wallJump.stamina > 0.f)
+    {
+        b.staminaLeft = progs::staminaOn() ? progs::staminaLeft(ent) : 1e9f; // (a wall jump's cost: the melee's pool)
+    }
+    const usercmd_t& cmd = svs.clients[NUM_FOR_EDICT(ent) - 1].cmd;
+    pmove::Input     in;
+    in.dt              = host_frametime;
+    in.forward         = cmd.forwardmove;
+    in.side            = cmd.sidemove;
+    in.up              = cmd.upmove;
+    const float* steer = VR_MoveAngles(ent, ent->v.angles);
+    for (int i = 0; i < 3; i++)
+    {
+        in.steer[i] = steer[i];
+        in.view[i]  = ent->v.v_angle[i];
+    }
+    in.jump = ent->v.button2 != 0.f;
+    pmove::wallJump(b, in, r, onground != 0);
+    if (vr_walljump_debug.value >= 2.f)
+    {
+        Con_Printf("walljump: classic t=%.3f at %.1f %.1f %.1f vel %.0f %.0f %.0f%s%s press %.2f wall %.2f used %d\n",
+                   qcvm->time,
+                   b.origin[0],
+                   b.origin[1],
+                   b.origin[2],
+                   b.velocity[0],
+                   b.velocity[1],
+                   b.velocity[2],
+                   onground ? " ground" : "",
+                   in.jump ? " jump" : "",
+                   b.wallJump.pressAgo,
+                   b.wallJump.wallAgo,
+                   b.wallJump.used);
+    }
+    b.store();
+    s->wallJump = b.wallJump;
 }
 
 extern "C" int VR_PredictWalks(edict_t* ent)
@@ -2569,6 +2645,8 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
         MSG_WriteFloat(msg, mantle.zoneFrom); // (mantleanim)
         MSG_WriteFloat(msg, mantle.zoneTo);
         MSG_WriteFloat(msg, mantle.zoneShare);
+        MSG_WriteFloat(msg, mantle.hold); // (mantle4)
+        MSG_WriteFloat(msg, mantle.easeIn);
     }
     if (hanging)
     {

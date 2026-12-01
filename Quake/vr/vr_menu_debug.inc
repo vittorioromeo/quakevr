@@ -1884,6 +1884,11 @@ za::Vector<Item> pageDebugReports()
         command("Player Markers Report", "vr_coop_markers_report")
             .help("vr_coop_markers_report: each view's player markers as last drawn (seen, behind a wall, or an edge "
                   "arrow; where on screen; the distance) and the places the server sent (QVR_SVC_PLAYERPOS)."),
+        cycle("Player Markers: Say Scheme",
+              vr_coop_markers_scheme,
+              {{0.f, "Real"}, {1.f, "Headset"}, {2.f, "Keyboard+Mouse"}, {3.f, "Gamepad"}})
+            .help("vr_coop_markers_scheme: the control scheme this game's players tell the server (the icon by their "
+                  "name on the other players' markers, nameicons): Real is the one each plays with now."),
         slider("Network: Voice Budget", vr_net_voice_bytes, 0.f, 16000.f, 500.f, "%.0f B/s")
             .help("vr_net_voice_bytes: hosting, each player's voice chat bytes a second at most (at most half his rate cap); "
                   "frames waiting over 0.3 s are dropped. 0: no voice relayed."),
