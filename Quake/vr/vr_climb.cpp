@@ -7239,9 +7239,12 @@ glm::vec3 qvr::climb::mantleLean(const glm::vec3& head)
         // (the shoulders, as last posed less the lean they had, out from the lip: to leanShoulders out of it, near
         // enough for the elbows to go down on the top, the trunk bent forward over it (vr_flat_mantle_pitch) and the
         // hips back off the face; going over, less and less. The head's place before the body was first posed.)
+        // (mantleelbow: last frame's shoulders -- called from pose(), after this frame's hide(), avatar::shoulder had
+        // none and the head stood in for them always: in first person the body is drawn 5 units behind the eye, the
+        // shoulders stayed 7 out of the lip and the planted elbows 4 over their place on the top, out of reach)
         constexpr float leanShoulders = 2.f;
         glm::vec3       from          = head;
-        if (avatar::Shoulder s0, s1; avatar::shoulder(0, s0) && avatar::shoulder(1, s1))
+        if (avatar::Shoulder s0, s1; avatar::shoulderLastPosed(0, s0) && avatar::shoulderLastPosed(1, s1))
         {
             from = (s0.joint + s1.joint) * 0.5f - all.lean;
         }
