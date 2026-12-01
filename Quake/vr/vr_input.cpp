@@ -994,8 +994,23 @@ void doubleTapTest_f()
 // Bump when quakevr/vr_bindings.cfg changes in a way existing configs should pick up.
 constexpr int bindingsVersion = 3;
 
+// F10 was "quit" in the shipped default.cfg until the third-person toggle took it (tpcam): a saved config that still has
+// the old default there gets vr_flat_tp_toggle (a player's own F10 bind is left alone).
+extern "C" int Key_StringToKeynum(const char* str); // keys.c
+
+void migrateF10()
+{
+    const int n = Key_StringToKeynum("F10");
+    const char* b = n >= 0 ? Key_Seat()->bindings[n] : nullptr;
+    if(b && !q_strcasecmp(b, "quit"))
+    {
+        Key_SetBinding(n, "vr_flat_tp_toggle");
+    }
+}
+
 void checkBindings_f()
 {
+    migrateF10();
     takes::defaultKeys(); // the keyboard's take keys, once, where unbound (vr_takes_keys)
     flatplay::fillPadDefaults(); // a flat-screen gamepad's buttons, once, where the config has none (padflat)
     if(vr_bindings_version.value >= bindingsVersion)

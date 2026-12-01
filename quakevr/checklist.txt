@@ -24,6 +24,8 @@ VR: A revolver grunt knocked onto its back swings its gun round and shoots at yo
 VR: Quest, Debug > Profiling and Memory > Single-Pass Stereo on: ad_magna fights feel smoother; the left eye's outer edge may show black rock (known) {tags:quest,vr} {test:stereo_single_es}
 VR: Quest, single-pass stereo on (Debug > Profiling and Memory), hub start: the left eye's far left (the cliff, the pier's post) looks the same as with it off {tags:quest,vr} {test:stereo_single_es}
 Build: Visual Studio Release build after pulling: the output says "game_unity: 720 files in about 90 groups" (not 701) and the build is clearly faster {tags:build} {test:game_unity_check}
+Flat-screen: after resetting the binds to defaults, F10 toggles third person {tags:flat} {test:f10_default_bind}
+Flat-screen: in third person (F10), mantle onto a block: the hip holsters and the belt pouches stay on the hips as the body leans over the ledge, not sliding back off it {tags:flatscreen} {test:flat_mantle_arms}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

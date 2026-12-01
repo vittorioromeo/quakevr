@@ -14083,6 +14083,15 @@ past them at 250 u/s left them hanging down at full stretch.
 - Open: the frame strip (`vr_flatmantle_test 1 4` with -Out) gave "no screenshots" in the headless run: not looked into;
   an armed hand's wrist leaves its arm by up to 2.3 units for a few frames as it goes back to its weapon pose after the
   push off with the body still leant in; VR's body is unchanged (its hands are the controllers; not checked).
+- (mantleholster, his flat note 2026-12-01: holsters and pouches "move backwards significantly and detach from the body")
+  The gear's carrier, `avatar::Follower` (vr_avatar.cpp: every holster, both pouches, chestAnchor), now poses its trunk
+  from the same leant-in state as pose() (`drawnLean`: `climb::mantleLeanPosed()`, the lean as last posed, your own flat
+  body only); its upright reference unchanged. VR has no lean (mantleLean is flat third person only), so nothing to fix
+  there. The frame strip's "no screenshots": its `screenshot` was added after the script's waits and quit (now
+  `Cbuf_InsertText`). Test: vr_flatmantle_test in third person checks the hips' holsters and both pouches in the drawn
+  pelvis's frame against where they sat standing: 18.7 units off before, 1.7 at most after (limit 3); flatslide_test runs
+  it (31/0). Review strip: qvr-kit/review/1201flat/mantleholster_midmantle.png. flatslidepose's 3 vrtesthall failures
+  (15:15 p-20 "drawn off pose") are on next already (the same with the change off).
 ## DLSS, flat TAA and FSR in each splitscreen tile (branch agent/splitdlss, 2026-12-01)
 
 His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly applied in splitscreen mode."
@@ -14496,3 +14505,5 @@ His words (flat session 12-01, item 2): slower ("the stride cvar range should be
   slides L 4 R 3 over 6.09 pushes, at most 5.2 deg late; VR (mock head at 0.28 m) 6 s: 0/0/0, slides L 1 R 1 over 1.96
   pushes, 0.8 deg late. 2/0. prone_test.py 26/6 (the known flat 6), flat_feet_test 14/0.
 - **Review:** qvr-kit/review/1201flat/crawl2_knee_width.png (top-down, width 1 vs 0.8, the same frame).
+## f10bind (2026-12-01)
+F10 = vr_flat_tp_toggle was already in quakevr/default.cfg and Quake/default_cfg.h (so fresh configs and Reset to defaults, which exec default.cfg, bind it; no other default claims F10). Saved configs from before still had the old default F10 quit: vr_checkbindings (vr_input.cpp migrateF10) now swaps exactly that for vr_flat_tp_toggle; a player own F10 bind is kept. Test: Misc/quakevr/f10bind_test.sh (3/0).
