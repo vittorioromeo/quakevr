@@ -30,15 +30,19 @@ constexpr int kCases = 4;
 constexpr int kMsgs = 8;
 constexpr float kWatch = 3.0f; // s: the fall and lying watched after the shove
 constexpr float kSettle = 0.25f; // s: measured from then (the weapon as made, against the chest, pushed out)
-constexpr float kTol = 1.0f; // units: deepest allowed (the contacts' slop)
+constexpr float kLie = 1.5f; // s: lying from then (the fall before)
+constexpr float kTolFall = 1.5f; // units: deepest allowed as it falls (gunbody3's target)
+constexpr float kTol = 1.0f; // units: deepest allowed lying (the contacts' slop)
 constexpr float kDrift = 0.5f; // units: the shape's farthest allowed off the drawn weapon (its refit's tolerance 0.25)
 
 struct GunBody
 {
 	int cases; // the case running
 	float t0; // when this step began
-	float deepest; // the weapon's deepest in the torso and legs so far (units)
+	float deepest; // the weapon's deepest in the torso and legs so far, lying (units)
 	float deepAt; // when (s after the shove)
+	float fall; // ... and as it fell (kSettle to kLie)
+	float fallAt;
 	float drawn; // the server's weapon entity's deepest (units: a frame behind the drawn weapon; the off case's measure)
 	float drift; // the gun shape's farthest off the weapon as drawn on its hand (units; -1 once not known)
 	int guns; // the most gun shapes seen
@@ -104,6 +108,8 @@ void VR_AGGB_Frame ()
 		gb.t0 = G->time;
 		gb.deepest = 0.0f;
 		gb.deepAt = 0.0f;
+		gb.fall = 0.0f;
+		gb.fallAt = 0.0f;
 		gb.drawn = 0.0f;
 		gb.drift = 0.0f;
 		gb.guns = 0;
@@ -133,25 +139,30 @@ void VR_AGGB_Frame ()
 		gb.guns = guns > gb.guns ? guns : gb.guns;
 		gb.drawn = drawn > gb.drawn ? drawn : gb.drawn;
 		gb.drift = gb.drift < 0.0f || drift < 0.0f ? -1.0f : (drift > gb.drift ? drift : gb.drift);
-		if (d > gb.deepest)
+		const bool lying = G->time >= gb.t0 + kLie;
+		float& most = lying ? gb.deepest : gb.fall;
+		if (d > most)
 		{
-			gb.deepest = d;
-			gb.deepAt = G->time - gb.t0;
+			most = d;
+			(lying ? gb.deepAt : gb.fallAt) = G->time - gb.t0;
 		}
 	}
 	if (G->time < gb.t0 + kWatch)
 		return;
 
 	const bool off = gb.cases == 3;
-	const bool ok = gb.frames > 0 &&
-	                (off ? gb.guns == 0 : gb.guns >= 1 && gb.deepest <= kTol && gb.drift >= 0.0f && gb.drift <= kDrift);
+	const bool ok = gb.frames > 0 && (off ? gb.guns == 0
+	                                      : gb.guns >= 1 && gb.fall <= kTolFall && gb.deepest <= kTol &&
+	                                            gb.drift >= 0.0f && gb.drift <= kDrift);
 	char* const what = gb.msgs[gb.msg++ % kMsgs];
 	snprintf (what,
 	          sizeof gb.msgs[0],
-	          "gunbody: %s: %d frames, %d gun shapes, deepest in torso or legs %.2f u (%.2f s), weapon entity %.2f u, off the drawn weapon %.2f u",
+	          "gunbody: %s: %d frames, %d gun shapes, deepest in torso or legs falling %.2f u (%.2f s), lying %.2f u (%.2f s), weapon entity %.2f u, off the drawn weapon %.2f u",
 	          names[gb.cases],
 	          gb.frames,
 	          gb.guns,
+	          gb.fall,
+	          gb.fallAt,
 	          gb.deepest,
 	          gb.deepAt,
 	          gb.drawn,
