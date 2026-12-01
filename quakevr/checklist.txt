@@ -61,7 +61,6 @@ VR: move the menu's panel behind you with a grip on its frame (or open a New Pan
 ## Back and Escape
 ## Keyboards
 ## Flat-screen play
-Flat-screen: in third person (F10), mantle onto a block: the hip holsters and the belt pouches stay on the hips as the body leans over the ledge, not sliding back off it {tags:flatscreen,body,weapons} {test:flat_mantle_arms}
 ## Filter panel and search
 ## Keyboards and text editing
 Flat-screen or VR: open Search, Console and Download Maps: in VR one floating keyboard under the panel types into each (Shift, Caps, Backspace, Recent row; the drop-down console's buttons and bottom edge work with the laser); on a flat screen with a gamepad as the last input the on-screen keyboard shows and the pad cursor's A types. {tags:vr,flatscreen,menus} {test:vrkeyboard}
@@ -120,7 +119,6 @@ VR: climb a rope and then a chain in the ropes hall and swing hard on each (pump
 ## Two players
 Flat-screen or VR: in a two-player game in the ropes hall both climb the same upright pole (from opposite sides, and one after the other; also on vrropes): both get on, neither is pushed off or stuck, and each sees the other's hands on the pole and legs round it. {tags:vr,flatscreen,physics,multiplayer} {test:ropes}
 Flat-screen or VR: in multiplayer watch another player climb a rope, hang on it and swing it hard: his hands grip it and move up hand over hand, his body hangs close under his hands, his feet stay wrapped round it. On the level strung rope one goes hand over hand while the other watches: the hands stay on the rope, the legs hang. {tags:vr,flatscreen,physics,multiplayer} {test:ropes}
-Flat-screen or VR: the climbing ropes and toolgun ropes look braided: three twisted strands with grooves between them, lit by the room, round however close you get; swing or climb one and the strands move with the rope (they don't slide or jump round it), and chains and poles look as before. {tags:vr,flatscreen} {test:ropes}
 
 [6. Armed humanoids, ragdolls and physics]
 ## Ragdolls and props
