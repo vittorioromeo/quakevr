@@ -161,7 +161,7 @@ check $(grep -q "off its point 0\.0[0-9]* deg" <<<"$aim" && echo 1 || echo 0) "s
 
 KEY() { echo "vr_mock_key $1 down; wait${2:-3}; vr_mock_key $1 up; wait10"; }
 K="$H; impulse 154; wait10; bind e \"echo BOUND_E\"; bind 3 \"echo BOUND_3\"; vr_flatplay_debug 1; vr_flat_reload_debug 1"
-out=$(tb_run_sh "${N[@]}" -Timeout 120 -Filter "^flatmove: lean|^BOUND_|^flatplay: [3r]:|^flatplay: mouse4:|^flatreload: r:|^KEYS_" \
+out=$(tb_run_sh "${N[@]}" -Timeout 120 -Filter "^flatmove: lean|^BOUND_|^flatplay: [3r][ A-Z_]*:|^flatplay: mouse4[ A-Z_]*:|^flatreload: r[ A-Z_]*:|^KEYS_" \
     -Script "$K; vr_mock_key e down; wait30; vr_flatmove_status; vr_mock_key e up; wait30; vr_mock_key q down; wait30; vr_flatmove_status; vr_mock_key q up; wait30; $(KEY 3); echo KEYS_R; $(KEY r); echo KEYS_M4; $(KEY mouse4); echo OWN_OFF; $(KEY e); $(KEY 3); bind e +moveup; bind 3 \"impulse 3\"; toggleconsole; quit" 2>&1)
 check $(echo "$out" | grep -qa "^flatmove: lean 1\.00" && echo 1 || echo 0) "keys: E held leans right"
 check $(echo "$out" | grep -qa "^flatmove: lean -1\.00" && echo 1 || echo 0) "keys: Q held leans left"
