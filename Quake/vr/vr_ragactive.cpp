@@ -2469,7 +2469,9 @@ constexpr float bendSoft = 0.3f;
 // promoted grips, 985374ebe, turn the grunt's gun 88 degrees and the enforcer's 57 across the hand; an arm reaching along
 // the way to its target left its wrist's 30 degrees short and it never fired again, test 246). The wrist (aimWrist, the
 // goals' Gun) turns only what is left. An arm with no gun's line (or its limb folded on its shoulder): `want`. (A fixed
-// point: the arm turned so, the gun at the wrist's middle meets `want` and the way stays.)
+// point: the arm swung there, the gun at the wrist's middle meets `want` and the way stays.)
+constexpr int armWaySteps = 16;           // aimArmWay's steps at most
+constexpr float armWayClose = 0.99985f;   // ... done when the gun is within a degree of `want` (its cosine)
 glm::vec3 aimArmWay(const State& s, const Parts& p, int arm, const glm::vec3& shoulder, const glm::vec3& want)
 {
     const Aim& a = s.aim;
@@ -2486,16 +2488,37 @@ glm::vec3 aimArmWay(const State& s, const Parts& p, int arm, const glm::vec3& sh
     const ragdoll::Bone& wrist = p.rig->bones[a.hand];
     const glm::quat middle = glm::normalize(ragpose::jointFrameA(wrist) * glm::inverse(ragpose::jointFrameB(wrist)));
     const glm::vec3 gun = glm::normalize(bodyRot(p, lo) * (middle * a.local));
-    const glm::vec3 full = glm::normalize(ragpose::between(gun, want) * glm::normalize(limb));
+    const glm::vec3 now = glm::normalize(limb);
+    // (The arm's reach swings its upper bone the least way from where it is, reachTargets: the gun goes with it. Where
+    // the gun would point with the arm reaching along `w`.)
+    const auto gunAlong = [&](const glm::vec3& w) { return ragpose::between(now, w) * gun; };
     // (The wrist keeps half its cone of it: a gun near the forearm's line leaves the arm on the target's way, as before.)
-    const float across = za::acos(za::clamp(glm::dot(want, full), -1.f, 1.f)); // (the gun's angle off the limb)
+    const float off = za::acos(za::clamp(glm::dot(glm::normalize(gunAlong(want)), want), -1.f, 1.f));
     const float keep = 0.5f * za::max(s.lower[static_cast<za::SizeT>(a.hand)], 0.f);
-    if(across <= keep)
+    if(off <= keep)
     {
         return want;
     }
-    const glm::quat turn = ragpose::between(want, full);
-    return glm::normalize(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, turn, (across - keep) / across) * want);
+    // The way whose swing carries the gun onto `want` (agrunt239, 2026-12-01: the gun's turn onto `want` put on the limb
+    // instead, its swing carried the gun elsewhere: on its back with the revolver the arm reached into the floor, its gun
+    // 55 degrees off, and it never fired). Each step turns the way by what the gun still misses (a few steps: within a
+    // degree).
+    glm::vec3 w = now;
+    for(int i = 0; i < armWaySteps; i++)
+    {
+        const glm::vec3 g = glm::normalize(gunAlong(w));
+        if(glm::dot(g, want) > armWayClose)
+        {
+            break;
+        }
+        w = glm::normalize(ragpose::between(g, want) * w);
+    }
+    const float across = za::acos(za::clamp(glm::dot(want, w), -1.f, 1.f));
+    if(across < 1e-4f)
+    {
+        return want;
+    }
+    return glm::normalize(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, ragpose::between(want, w), (off - keep) / off) * want);
 }
 
 } // namespace detail
