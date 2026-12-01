@@ -380,103 +380,103 @@ void tbaby_walk25 ()
 }
 
 // orig_mon_tarbaby.qc:62
-void tbaby_run1 ()
+void tbaby_run1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_run1);
 	// void()    tbaby_run1    =[    $run1,        tbaby_run2    ] {ai_face();};
 	QCPP_STATE(25.0f, G->tbaby_run2);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:63
-void tbaby_run2 ()
+void tbaby_run2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_run2);
 	// void()    tbaby_run2    =[    $run2,        tbaby_run3    ] {ai_face();};
 	QCPP_STATE(26.0f, G->tbaby_run3);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:64
-void tbaby_run3 ()
+void tbaby_run3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_run3);
 	// void()    tbaby_run3    =[    $run3,        tbaby_run4    ] {ai_face();};
 	QCPP_STATE(27.0f, G->tbaby_run4);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:65
-void tbaby_run4 ()
+void tbaby_run4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_run4);
 	// void()    tbaby_run4    =[    $run4,        tbaby_run5    ] {ai_face();};
 	QCPP_STATE(28.0f, G->tbaby_run5);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:66
-void tbaby_run5 ()
+void tbaby_run5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_run5);
 	// void()    tbaby_run5    =[    $run5,        tbaby_run6    ] {ai_face();};
 	QCPP_STATE(29.0f, G->tbaby_run6);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:67
-void tbaby_run6 ()
+void tbaby_run6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_run6);
 	// void()    tbaby_run6    =[    $run6,        tbaby_run7    ] {ai_face();};
 	QCPP_STATE(30.0f, G->tbaby_run7);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:68
-void tbaby_run7 ()
+void tbaby_run7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_run7);
 	// void()    tbaby_run7    =[    $run7,        tbaby_run8    ] {ai_face();};
 	QCPP_STATE(31.0f, G->tbaby_run8);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:69
-void tbaby_run8 ()
+void tbaby_run8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_run8);
 	// void()    tbaby_run8    =[    $run8,        tbaby_run9    ] {ai_face();};
 	QCPP_STATE(32.0f, G->tbaby_run9);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:70
-void tbaby_run9 ()
+void tbaby_run9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_run9);
 	// void()    tbaby_run9    =[    $run9,        tbaby_run10    ] {ai_face();};
 	QCPP_STATE(33.0f, G->tbaby_run10);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:71
-void tbaby_run10 ()
+void tbaby_run10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_run10);
 	// void()    tbaby_run10    =[    $run10,        tbaby_run11    ] {ai_face();};
 	QCPP_STATE(34.0f, G->tbaby_run11);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:72
@@ -652,11 +652,11 @@ void Tar_JumpTouch ()
 			t0 = 10.0f * qbi::random();
 			ldmg = 10.0f + t0;
 			// VR_MeleeBlow_Leap(); // QVR: (printed: vr_enemy_melee_arc_debug)
-			qc::VR_MeleeBlow_Leap();
+			qc::VR_MeleeBlow_Leap(game::self ());
 			// T_Damage(other, self, self, ldmg);
 			qc::T_Damage(G->other, G->self, G->self, ldmg);
 			// if(VR_Leap_BlowEnded())
-			t0 = qc::VR_Leap_BlowEnded() != 0.0f;
+			t0 = qc::VR_Leap_BlowEnded(game::self ()) != 0.0f;
 			if (QI(t0))
 			{
 				// return; // a parry owns the recovery think, its death its dying (VR_Leap_BlowEnded)
@@ -728,11 +728,10 @@ void tbaby_fly3 ()
 }
 
 // orig_mon_tarbaby.qc:139
-void tbaby_fly4 ()
+void tbaby_fly4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_fly4);
-	const Ent self = game::self ();
 	// void()    tbaby_fly4        =[    $fly4,    tbaby_fly1    ] {
 	QCPP_STATE(59.0f, G->tbaby_fly1);
 	// self.cnt = self.cnt + 1;
@@ -741,57 +740,56 @@ void tbaby_fly4 ()
 	if (self->cnt == 4.0f)
 	{
 		// tbaby_jump5();
-		qc::tbaby_jump5();
+		qc::tbaby_jump5(self);
 	}
 	// };
 }
 
 // orig_mon_tarbaby.qc:148
-void tbaby_jump1 ()
+void tbaby_jump1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_jump1);
 	// void()    tbaby_jump1        =[    $jump1,    tbaby_jump2        ] {ai_face();};
 	QCPP_STATE(50.0f, G->tbaby_jump2);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:149
-void tbaby_jump2 ()
+void tbaby_jump2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_jump2);
 	// void()    tbaby_jump2        =[    $jump2,    tbaby_jump3        ] {ai_face();};
 	QCPP_STATE(51.0f, G->tbaby_jump3);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:150
-void tbaby_jump3 ()
+void tbaby_jump3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_jump3);
 	// void()    tbaby_jump3        =[    $jump3,    tbaby_jump4        ] {ai_face();};
 	QCPP_STATE(52.0f, G->tbaby_jump4);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:151
-void tbaby_jump4 ()
+void tbaby_jump4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_jump4);
 	// void()    tbaby_jump4        =[    $jump4,    tbaby_jump5        ] {ai_face();};
 	QCPP_STATE(53.0f, G->tbaby_jump5);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // orig_mon_tarbaby.qc:152
-void tbaby_jump5 ()
+void tbaby_jump5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_jump5);
-	const Ent self = game::self ();
 	float t2 = F(86279); // (read before written on a path: the VM's slot)
 	float t1;
 	glm::vec3 power;
@@ -812,7 +810,7 @@ void tbaby_jump5 ()
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
-	t2 = QF(QCPP_ADDRESS(G->self, fld::origin_z, 363628));
+	t2 = QF(QCPP_ADDRESS(self, fld::origin_z, 363628));
 	QCPP_STOREP(QI(t2), QI(self->origin.z + 1.0f));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TBABY_HIPHOP))){// Makes it start off by jumping really high the first time
 	t1 = !qc::VR_OtherFlags();
@@ -840,7 +838,7 @@ void tbaby_jump5 ()
 		t1 = self->velocity.z;
 		t2 = qbi::random() * 150.0f;
 		t1 = t1 + t2;
-		QSETF(G->self, fld::velocity_z, 363656, t1);
+		QSETF(self, fld::velocity_z, 363656, t1);
 		// self.distance = 200;
 		self.set (&qfields::distance, 200.0f);
 		// self.velocity_z = self.velocity_z + random()*150;
@@ -848,7 +846,7 @@ void tbaby_jump5 ()
 	t1 = self->velocity.z;
 	t2 = qbi::random() * 150.0f;
 	t1 = t1 + t2;
-	QSETF(G->self, fld::velocity_z, 363664, t1);
+	QSETF(self, fld::velocity_z, 363664, t1);
 	// if(self.flags & FL_ONGROUND)
 	if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
 	{
@@ -870,11 +868,10 @@ void tbaby_jump6 ()
 }
 
 // orig_mon_tarbaby.qc:189
-void tbaby_die1 ()
+void tbaby_die1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_die1);
-	const Ent self = game::self ();
 	// void()    tbaby_die1    =[    $exp,        tbaby_die2    ] {
 	QCPP_STATE(60.0f, G->tbaby_die2);
 	// self.takedamage = DAMAGE_NO;
@@ -905,9 +902,9 @@ void tbaby_die2 ()
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// MG3_Slime_Split(); // QVR: Dawn of the Machine's slime throws its next generation (vr_mg3_slime.qc)
-	qc::MG3_Slime_Split();
+	qc::MG3_Slime_Split(game::self ());
 	// BecomeExplosion();
-	qc::BecomeExplosion();
+	qc::BecomeExplosion(game::self ());
 	// };
 }
 
@@ -993,11 +990,10 @@ void tbaby_checknew ()
 }
 
 // orig_mon_tarbaby.qc:254
-void tbaby_mitosis (Ent, float)
+void tbaby_mitosis (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_mitosis);
-	const Ent self = game::self ();
 	float t0;
 	int newSpawn;
 	// if(random() < 0.35)
@@ -1027,7 +1023,7 @@ void tbaby_mitosis (Ent, float)
 			Ent (newSpawn).set (&qfields::health, 100.0f);
 		}
 		// newSpawn.owner = self;
-		Ent (newSpawn).set (&qfields::owner, G->self);
+		Ent (newSpawn).set (&qfields::owner, self);
 		// self.th_pain = SUB_NullPain;
 		self.set (&qfields::th_pain, G->SUB_NullPain);
 		// setmodel(newSpawn, "progs/tarbaby.mdl");
@@ -1056,15 +1052,14 @@ The spawn type is random by default.
 If you want a specific type, select "Blue", "Green", or "Spots".
 */
 // orig_mon_tarbaby.qc:291
-void monster_tarbaby ()
+void monster_tarbaby (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_tarbaby);
-	const Ent self = game::self ();
 	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float myRand, skillLevel, t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1073,7 +1068,7 @@ void monster_tarbaby ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -1227,7 +1222,7 @@ void monster_tarbaby ()
 			}
 		}
 	}
-	qc::monster_add_to_counter();
+	qc::monster_add_to_counter(self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags() && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
 	{
@@ -1241,11 +1236,11 @@ void monster_tarbaby ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/tarbaby.mdl");
-	bi::setmodel (G->self, QSTRS(56450, "progs/tarbaby.mdl"));
+	bi::setmodel (self, QSTRS(56450, "progs/tarbaby.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 24');
-	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
+	bi::setsize (self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
 	// walkmonster_start();
-	qc::walkmonster_start();
+	qc::walkmonster_start(self);
 	// };
 }
 } // namespace qc
@@ -1418,61 +1413,61 @@ void tbaby_walk25 ()
 void tbaby_run1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_run1 ();
+	qc::tbaby_run1 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_run2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_run2 ();
+	qc::tbaby_run2 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_run3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_run3 ();
+	qc::tbaby_run3 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_run4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_run4 ();
+	qc::tbaby_run4 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_run5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_run5 ();
+	qc::tbaby_run5 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_run6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_run6 ();
+	qc::tbaby_run6 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_run7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_run7 ();
+	qc::tbaby_run7 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_run8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_run8 ();
+	qc::tbaby_run8 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_run9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_run9 ();
+	qc::tbaby_run9 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_run10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_run10 ();
+	qc::tbaby_run10 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_run11 ()
@@ -1592,37 +1587,37 @@ void tbaby_fly3 ()
 void tbaby_fly4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_fly4 ();
+	qc::tbaby_fly4 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_jump1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_jump1 ();
+	qc::tbaby_jump1 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_jump2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_jump2 ();
+	qc::tbaby_jump2 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_jump3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_jump3 ();
+	qc::tbaby_jump3 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_jump4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_jump4 ();
+	qc::tbaby_jump4 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_jump5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_jump5 ();
+	qc::tbaby_jump5 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_jump6 ()
@@ -1634,7 +1629,7 @@ void tbaby_jump6 ()
 void tbaby_die1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_die1 ();
+	qc::tbaby_die1 (game::self ());
 	QCPP_DONEG();
 }
 void tbaby_die2 ()
@@ -1652,13 +1647,13 @@ void tbaby_checknew ()
 void tbaby_mitosis ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_mitosis (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::tbaby_mitosis (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void monster_tarbaby ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_tarbaby ();
+	qc::monster_tarbaby (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

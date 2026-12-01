@@ -251,7 +251,7 @@ void VR_Knockdown_Test (float xMode)
 				v0 = E(sh)->origin + (G->v_forward * 30.0f);
 				lorg2 = (v0 + (G->v_right * 8.5f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 				// LaunchLaser(lorg2, aimAt.origin - lorg2);
-				qc::LaunchLaser(lorg2, E(aimAt)->origin - lorg2);
+				qc::LaunchLaser(game::self (), lorg2, E(aimAt)->origin - lorg2);
 				// self = was2;
 			}
 			G->self = Ent (was2);
@@ -276,8 +276,8 @@ void VR_Knockdown_Test (float xMode)
 				v0 = E(sh)->origin + (G->v_forward * 30.0f);
 				lorg = (v0 + (G->v_right * 8.5f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 				// LaunchLaser(lorg, VR_AI_Origin(sh.enemy) - sh.origin);
-				QSETV(OFS_RETURN, qc::VR_AI_Origin(E(sh)->enemy));
-				qc::LaunchLaser(lorg, QV(OFS_RETURN) - E(sh)->origin);
+				QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), E(sh)->enemy));
+				qc::LaunchLaser(game::self (), lorg, QV(OFS_RETURN) - E(sh)->origin);
 				// self = was;
 			}
 		}
@@ -289,7 +289,7 @@ void VR_Knockdown_Test (float xMode)
 	if ((xMode >= 6.0f) && t4)
 	{
 		// entity m = VR_Decap_TestTarget(TRUE);
-		m = qc::VR_Decap_TestTarget(G->TRUE_).ofs ();
+		m = qc::VR_Decap_TestTarget(game::self (), G->TRUE_).ofs ();
 		// if(xMode == 7)
 		if (xMode == 7.0f)
 		{
@@ -507,7 +507,7 @@ void VR_Knockdown_Test (float xMode)
 			return;
 		}
 		// VR_Knockdown_WhyNot(near);
-		qc::VR_Knockdown_WhyNot(Ent (near_));
+		qc::VR_Knockdown_WhyNot(game::self (), Ent (near_));
 		// return;
 		return;
 	}

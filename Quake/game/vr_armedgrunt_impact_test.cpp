@@ -503,11 +503,11 @@ void VR_AGIT_HeadCheck (Ent p, Ent g_)
 		over = E(g_)->origin + glm::vec3(13.0f, 5.0f, 28.0f);
 		// entity far = VR_Headbutt_Target(over, normalize(g.origin - over));
 		QSETV(OFS_RETURN, qbi::normalize(E(g_)->origin - over));
-		far_ = qc::VR_Headbutt_Target(over, QV(OFS_RETURN)).ofs ();
+		far_ = qc::VR_Headbutt_Target(game::self (), over, QV(OFS_RETURN)).ofs ();
 		// vector in = g.origin + '0 0 12';
 		in = E(g_)->origin + glm::vec3(0.0f, 0.0f, 12.0f);
 		// entity near = VR_Headbutt_Target(in, '0 0 -1');
-		near_ = qc::VR_Headbutt_Target(in, glm::vec3(0.0f, 0.0f, -1.0f)).ofs ();
+		near_ = qc::VR_Headbutt_Target(game::self (), in, glm::vec3(0.0f, 0.0f, -1.0f)).ofs ();
 		// self = oldself;
 	}
 	// near.classname), far != g && near == g);

@@ -106,17 +106,16 @@ void ad_s_explode6 ()
 }
 
 // ad/ad_ai_explosion.qc:23
-void ad_SpawnExplosion_think ()
+void ad_SpawnExplosion_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SpawnExplosion_think);
-	const Ent self = game::self ();
 	// self.frame = self.frame + 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
 	// if (self.frame > self.count) ad_SUB_Remove();
 	if (self->frame > self->count)
 	{
-		qc::ad_SUB_Remove();
+		qc::ad_SUB_Remove(self);
 		// };
 		return;
 	}
@@ -825,7 +824,7 @@ void ad_s_explode6 ()
 void ad_SpawnExplosion_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_SpawnExplosion_think ();
+	qc::ad_SpawnExplosion_think (game::self ());
 	QCPP_DONEG();
 }
 void ad_SpawnExplosion ()

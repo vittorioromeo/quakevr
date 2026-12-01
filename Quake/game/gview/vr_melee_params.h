@@ -7,9 +7,7 @@
 
 struct qgv_vr_melee_params
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[1];
+	int _0[30];
 	game::Ent world; // 30
 	int _31[28];
 	glm::vec3 v_forward; // 59

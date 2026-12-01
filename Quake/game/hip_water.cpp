@@ -33,11 +33,10 @@ namespace qc
 {
 
 // hip_water.qc:9
-void bobbingwater_think ()
+void bobbingwater_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bobbingwater_think);
-	const Ent self = game::self ();
 	float t3;
 	glm::vec3 ang;
 	// self.count = self.count + self.speed * (time - self.ltime);
@@ -58,9 +57,9 @@ void bobbingwater_think ()
 	// makevectors(ang);
 	bi::makevectors (ang);
 	// self.origin_z = v_forward_z * self.cnt;
-	QSETF(G->self, fld::origin_z, 378516, G->v_forward.z * self->cnt);
+	QSETF(self, fld::origin_z, 378516, G->v_forward.z * self->cnt);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
 	// self.nextthink = time + 0.02;
@@ -76,11 +75,10 @@ is the depth of the brush.
 "speed" is how long in seconds it takes the brush to do one full bob.
 */
 // hip_water.qc:35
-void func_bobbingwater ()
+void func_bobbingwater (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_bobbingwater);
-	const Ent self = game::self ();
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_STEP;
@@ -88,7 +86,7 @@ void func_bobbingwater ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self,self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// self.think = bobbingwater_think;
 	self.set (&qfields::think, G->bobbingwater_think);
 	// self.count = 0;
@@ -117,13 +115,13 @@ namespace qct
 void bobbingwater_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::bobbingwater_think ();
+	qc::bobbingwater_think (game::self ());
 	QCPP_DONEG();
 }
 void func_bobbingwater ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_bobbingwater ();
+	qc::func_bobbingwater (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

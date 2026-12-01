@@ -137,14 +137,13 @@ the player. It finds the map's oblivious monster ("vr_oblivious" "1") and its AS
 puts them back as they were for each retake. Recording mode on (no map tips, no wrist messages) unless NO_RECORDING.
 */
 // vr_trailer.qc:72
-void info_vr_trailer ()
+void info_vr_trailer (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_vr_trailer);
-	const Ent self = game::self ();
 	int ternary;
 	// vr_trailer = self;
-	G->vr_trailer = G->self;
+	G->vr_trailer = self;
 	// vr_trailer_ready = FALSE;
 	G->vr_trailer_ready = G->cVR_OffHand;
 	// cvar_set("vr_recording_clean_map", (self.spawnflags & VR_TRAILER_NO_RECORDING) ? "0" : "1");
@@ -658,7 +657,7 @@ void VR_Trailer_StripParms ()
 void info_vr_trailer ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_vr_trailer ();
+	qc::info_vr_trailer (game::self ());
 	QCPP_DONEG();
 }
 void VR_Trailer_Setup ()

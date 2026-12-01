@@ -77,7 +77,7 @@ void ad_trap_shooter_fire ()
 	// if (self.spawnflags & ad_TRAP_TRACKING) ad_TargetMovedir(self, ad_TRUE);
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 	{
-		qc::ad_TargetMovedir(G->self, G->TRUE_);
+		qc::ad_TargetMovedir(game::self (), G->self, G->TRUE_);
 	}
 	// if (self.ad_classtype == ad_CT_LIGHTSHOOTER) {
 	if (E(G->self)->ad_classtype == G->ad_CT_LIGHTSHOOTER)
@@ -102,7 +102,7 @@ void ad_trap_shooter_fire ()
 	if (E(G->self)->ad_classtype == G->ad_CT_SPIKESHOOTER)
 	{
 		// ad_launch_projectile (self.origin, self.movedir, self.ad_classproj ,self.speed);
-		qc::ad_launch_projectile(E(G->self)->origin, E(G->self)->movedir, E(G->self)->ad_classproj, E(G->self)->speed);
+		qc::ad_launch_projectile(game::self (), E(G->self)->origin, E(G->self)->movedir, E(G->self)->ad_classproj, E(G->self)->speed);
 		// else if (self.ad_classtype == ad_CT_GRENADESHOOTER) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_GRENADESHOOTER)
@@ -116,7 +116,7 @@ void ad_trap_shooter_fire ()
 		QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
 		QSETV3(G->self, fld::finalangle, 534439, QV(OFS_RETURN));
 		// ad_Launch_Grenade(self.origin, self.ad_finaldest, self.finalangle, self.ad_classproj);
-		qc::ad_Launch_Grenade(E(G->self)->origin, E(G->self)->ad_finaldest, E(G->self)->finalangle, E(G->self)->ad_classproj);
+		qc::ad_Launch_Grenade(game::self (), E(G->self)->origin, E(G->self)->ad_finaldest, E(G->self)->finalangle, E(G->self)->ad_classproj);
 		// else if (self.ad_classtype == ad_CT_ROCKETSHOOTER) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_ROCKETSHOOTER)
@@ -133,7 +133,7 @@ void ad_trap_shooter_fire ()
 			game::self ().set (&qfields::finalangle, glm::vec3(0.0f, 0.0f, 0.0f));
 			// ad_Launch_Missile (self.origin, self.movedir, self.finalangle, self.ad_classproj, self.speed);
 		}
-		qc::ad_Launch_Missile(E(G->self)->origin, E(G->self)->movedir, E(G->self)->finalangle, E(G->self)->ad_classproj, E(G->self)->speed);
+		qc::ad_Launch_Missile(game::self (), E(G->self)->origin, E(G->self)->movedir, E(G->self)->finalangle, E(G->self)->ad_classproj, E(G->self)->speed);
 		// else if (self.ad_classtype == ad_CT_LIGHTSHOOTER) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_LIGHTSHOOTER)
@@ -234,7 +234,7 @@ void ad_trap_shooter_fire ()
 		{
 			// ad_particle_explode(trace_endpos, 5+random()*5, 1, ad_PARTICLE_BURST_BLUE, ad_PARTICLE_BURST_LOSTUP);
 			t0 = qbi::random() * 5.0f;
-			qc::ad_particle_explode(G->trace_endpos, 5.0f + t0, 1.0f, G->FL_CLIENT_, G->QVR_VRBITS0_HANDSTRACKED_);
+			qc::ad_particle_explode(game::self (), G->trace_endpos, 5.0f + t0, 1.0f, G->FL_CLIENT_, G->QVR_VRBITS0_HANDSTRACKED_);
 		}
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -302,13 +302,13 @@ void ad_trap_shooter_use ()
 		return;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_nightmare();
+	F(OFS_RETURN) = qc::ad_check_nightmare(game::self ());
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_coop();
+	F(OFS_RETURN) = qc::ad_check_coop(game::self ());
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -347,11 +347,10 @@ void ad_spikeshooter_use ()
 }
 
 // ad/ad_traps.qc:198
-void ad_trap_shooter_reset ()
+void ad_trap_shooter_reset (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_shooter_reset);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// self.state = ad_STATE_OFF;
@@ -360,11 +359,10 @@ void ad_trap_shooter_reset ()
 }
 
 // ad/ad_traps.qc:205
-void ad_trap_spikeshooter ()
+void ad_trap_spikeshooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_spikeshooter);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.spawnflags & ad_TRAP_SNGSPIKE) {
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -471,7 +469,7 @@ void ad_trap_spikeshooter ()
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// ad_SetMovedir ();
-	qc::ad_SetMovedir();
+	qc::ad_SetMovedir(self);
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
@@ -501,11 +499,10 @@ void ad_trap_spikeshooter ()
 }
 
 // ad/ad_traps.qc:285
-void ad_trap_grenadeshooter ()
+void ad_trap_grenadeshooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_grenadeshooter);
-	const Ent self = game::self ();
 	int t0;
 	// self.mdl = ad_MODEL_PROJ_GRENADE;
 	self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GRENADE));
@@ -557,7 +554,7 @@ void ad_trap_grenadeshooter ()
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// ad_SetMovedir ();
-	qc::ad_SetMovedir();
+	qc::ad_SetMovedir(self);
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
@@ -587,11 +584,10 @@ void ad_trap_grenadeshooter ()
 }
 
 // ad/ad_traps.qc:344
-void ad_trap_rocketshooter ()
+void ad_trap_rocketshooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_rocketshooter);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.spawnflags & ad_TRAP_LAVAROCKET) {
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -691,7 +687,7 @@ void ad_trap_rocketshooter ()
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// ad_SetMovedir ();
-	qc::ad_SetMovedir();
+	qc::ad_SetMovedir(self);
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
@@ -721,11 +717,10 @@ void ad_trap_rocketshooter ()
 }
 
 // ad/ad_traps.qc:429
-void ad_trap_lightningshooter ()
+void ad_trap_lightningshooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_lightningshooter);
-	const Ent self = game::self ();
 	int t0;
 	// self.noise = "weapons/lhit.wav";
 	self.set (&qfields::noise, QSTRS(57012, "weapons/lhit.wav"));
@@ -779,7 +774,7 @@ void ad_trap_lightningshooter ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -881,11 +876,10 @@ void ad_trap_gasshooter_touch ()
 }
 
 // ad/ad_traps.qc:522
-void ad_trap_gasshooter_think ()
+void ad_trap_gasshooter_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_gasshooter_think);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	// self.cnt = self.cnt + 1;
@@ -893,7 +887,7 @@ void ad_trap_gasshooter_think ()
 	// if (self.cnt > 6) remove(self);
 	if (self->cnt > 6.0f)
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		// };
 		return;
 	}
@@ -908,11 +902,10 @@ void ad_trap_gasshooter_think ()
 }
 
 // ad/ad_traps.qc:533
-void ad_trap_gasshooter_spawn ()
+void ad_trap_gasshooter_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_gasshooter_spawn);
-	const Ent self = game::self ();
 	float t0;
 	int ad_partemit, t1;
 	glm::vec3 v0;
@@ -929,14 +922,14 @@ void ad_trap_gasshooter_spawn ()
 	// if (self.spawnflags & ad_TRAP_TRACKING) ad_TargetMovedir(self, ad_FALSE);
 	if ((float)((int)self->spawnflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 	{
-		qc::ad_TargetMovedir(G->self, G->cVR_OffHand);
+		qc::ad_TargetMovedir(self, self, G->cVR_OffHand);
 	}
 	// ad_partemit = spawn();
 	ad_partemit = bi::spawn ().ofs ();
 	// ad_partemit.ad_classtype = ad_CT_TEMPSTREAM;
 	Ent (ad_partemit).set (&qfields::ad_classtype, G->ad_CT_TEMPSTREAM);
 	// ad_partemit.owner = self;
-	Ent (ad_partemit).set (&qfields::owner, G->self);
+	Ent (ad_partemit).set (&qfields::owner, self);
 	// ad_partemit.frame = ad_partemit.cnt = 0;
 	Ent (ad_partemit).set (&qfields::cnt, 0.0f);
 	Ent (ad_partemit).set (&qfields::frame, 0.0f);
@@ -991,28 +984,27 @@ void ad_trap_gasshooter_spawn ()
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// sound (self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
 	// };
 }
 
 // ad/ad_traps.qc:579
-void ad_trap_gasshooter_off ()
+void ad_trap_gasshooter_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_gasshooter_off);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// if (self.state == ad_STATE_ON)
 	if (self->state == G->TRUE_)
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 		// self.state = ad_STATE_OFF;
 	}
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -1020,58 +1012,55 @@ void ad_trap_gasshooter_off ()
 }
 
 // ad/ad_traps.qc:590
-void ad_trap_gasshooter_reset ()
+void ad_trap_gasshooter_reset (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_gasshooter_reset);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// };
 }
 
 // ad/ad_traps.qc:599
-void ad_trap_gasshooter_on ()
+void ad_trap_gasshooter_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_gasshooter_on);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// self.state = ad_STATE_ON;
 	self.set (&qfields::state, G->TRUE_);
 	// sound (self, ad_CHAN_VOICE, self.noise1, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// self.ad_waitmin2 = time + self.waitmin;
 	self.set (&qfields::ad_waitmin2, G->time + self->waitmin);
 	// ad_trap_gasshooter_spawn();
-	qc::ad_trap_gasshooter_spawn();
+	qc::ad_trap_gasshooter_spawn(self);
 	// };
 }
 
 // ad/ad_traps.qc:609
-void ad_trap_gasshooter_use ()
+void ad_trap_gasshooter_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_gasshooter_use);
-	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
 		return;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_nightmare();
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_coop();
+	F(OFS_RETURN) = qc::ad_check_coop(self);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -1082,21 +1071,20 @@ void ad_trap_gasshooter_use ()
 		// self.state = ad_STATE_OFF;
 		self.set (&qfields::state, G->VR_ATT_DAGGER_);
 		// sound (self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else ad_trap_gasshooter_on();
-	qc::ad_trap_gasshooter_on();
+	qc::ad_trap_gasshooter_on(self);
 	// };
 }
 
 // ad/ad_traps.qc:627
-void ad_trap_gasshooter ()
+void ad_trap_gasshooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_gasshooter);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.spawnflags & ad_TRAP_GASFIRE) {
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -1178,12 +1166,12 @@ void ad_trap_gasshooter ()
 	// if (self.angles_y == 0) self.angles_y = 360;
 	if (self->angles.y == 0.0f)
 	{
-		QSETF(G->self, fld::angles_y, 535443, 360.0f);
+		QSETF(self, fld::angles_y, 535443, 360.0f);
 	}
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// ad_SetMovedir();
-	qc::ad_SetMovedir();
+	qc::ad_SetMovedir(self);
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
@@ -1241,31 +1229,31 @@ void ad_spikeshooter_use ()
 void ad_trap_shooter_reset ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_shooter_reset ();
+	qc::ad_trap_shooter_reset (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_spikeshooter ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_spikeshooter ();
+	qc::ad_trap_spikeshooter (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_grenadeshooter ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_grenadeshooter ();
+	qc::ad_trap_grenadeshooter (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_rocketshooter ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_rocketshooter ();
+	qc::ad_trap_rocketshooter (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_lightningshooter ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_lightningshooter ();
+	qc::ad_trap_lightningshooter (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_gasshooter_touch ()
@@ -1277,43 +1265,43 @@ void ad_trap_gasshooter_touch ()
 void ad_trap_gasshooter_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_gasshooter_think ();
+	qc::ad_trap_gasshooter_think (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_gasshooter_spawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_gasshooter_spawn ();
+	qc::ad_trap_gasshooter_spawn (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_gasshooter_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_gasshooter_off ();
+	qc::ad_trap_gasshooter_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_gasshooter_reset ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_gasshooter_reset ();
+	qc::ad_trap_gasshooter_reset (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_gasshooter_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_gasshooter_on ();
+	qc::ad_trap_gasshooter_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_gasshooter_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_gasshooter_use ();
+	qc::ad_trap_gasshooter_use (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_gasshooter ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_gasshooter ();
+	qc::ad_trap_gasshooter (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

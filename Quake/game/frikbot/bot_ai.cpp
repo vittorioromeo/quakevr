@@ -53,11 +53,10 @@ namespace qc
 {
 
 // frikbot/bot_ai.qc:56
-float target_onstack (Ent scot)
+float target_onstack (Ent self, Ent scot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_onstack);
-	const Ent self = game::self ();
 	// if(scot == world)
 	if (scot == G->world)
 	{
@@ -93,11 +92,10 @@ float target_onstack (Ent scot)
 }
 
 // frikbot/bot_ai.qc:97
-void target_add (Ent ent)
+void target_add (Ent self, Ent ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_add);
-	const Ent self = game::self ();
 	float t0;
 	// if(ent == world)
 	if (ent == G->world)
@@ -106,7 +104,7 @@ void target_add (Ent ent)
 		return;
 	}
 	// if(target_onstack(ent))
-	t0 = qc::target_onstack(ent) != 0.0f;
+	t0 = qc::target_onstack(self, ent) != 0.0f;
 	if (QI(t0))
 	{
 		// return;
@@ -126,14 +124,13 @@ void target_add (Ent ent)
 }
 
 // frikbot/bot_ai.qc:131
-void target_drop (Ent ent)
+void target_drop (Ent self, Ent ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_drop);
-	const Ent self = game::self ();
 	float tg;
 	// tg = target_onstack(ent);
-	tg = qc::target_onstack(ent);
+	tg = qc::target_onstack(self, ent);
 	// if(tg == 1)
 	switch (qcpp_case(tg))
 	{
@@ -190,11 +187,10 @@ void target_drop (Ent ent)
 }
 
 // frikbot/bot_ai.qc:179
-void bot_lost (Ent targ, float success)
+void bot_lost (Ent self, Ent targ, float success)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_lost);
-	const Ent self = game::self ();
 	float t1;
 	int t0;
 	// if(!targ)
@@ -204,7 +200,7 @@ void bot_lost (Ent targ, float success)
 		return;
 	}
 	// target_drop(targ);
-	qc::target_drop(targ);
+	qc::target_drop(self, targ);
 	// if(targ.classname == "waypoint")
 	if (QCPP_SEQ(E(targ)->classname, QSTR(64006, "waypoint")))
 	{
@@ -224,9 +220,9 @@ void bot_lost (Ent targ, float success)
 		self.set (&qfields::target2, G->world);
 		self.set (&qfields::target1, G->world);
 		// self.last_way = FindWayPoint(self.current_way);
-		self.set (&qfields::last_way, qc::FindWayPoint(self->current_way));
+		self.set (&qfields::last_way, qc::FindWayPoint(self, self->current_way));
 		// ClearMyRoute();
-		qc::ClearMyRoute();
+		qc::ClearMyRoute(self);
 		// self.b_aiflags = 0;
 		self.set (&qfields::b_aiflags, 0.0f);
 		// else
@@ -240,7 +236,7 @@ void bot_lost (Ent targ, float success)
 			if ((float)((int)self->items & (int)524288.0f) != 0.0f)
 			{
 				// bot_start_topic(3);
-				qc::bot_start_topic(3.0f);
+				qc::bot_start_topic(self, 3.0f);
 			}
 			// if(targ.flags & FL_ITEM)
 		}
@@ -256,7 +252,7 @@ void bot_lost (Ent targ, float success)
 			}
 			else
 			{
-				targ.set (&qfields::_last, G->self);
+				targ.set (&qfields::_last, self);
 				// if(targ.classname != "player")
 			}
 		}
@@ -270,11 +266,10 @@ void bot_lost (Ent targ, float success)
 }
 
 // frikbot/bot_ai.qc:230
-void bot_check_lost (Ent targ)
+void bot_check_lost (Ent self, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_check_lost);
-	const Ent self = game::self ();
 	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float t1;
 	glm::vec3 dist;
@@ -297,13 +292,13 @@ void bot_check_lost (Ent targ)
 		if (QI(t1))
 		{
 			// bot_lost(targ, TRUE);
-			qc::bot_lost(targ, G->TRUE_);
+			qc::bot_lost(self, targ, G->TRUE_);
 			// else if(targ.model == string_null)
 		}
 		else if (QCPP_SEQ(E(targ)->model, G->string_null))
 		{
 			// bot_lost(targ, TRUE);
-			qc::bot_lost(targ, G->TRUE_);
+			qc::bot_lost(self, targ, G->TRUE_);
 		}
 		// else if(targ.classname == "waypoint")
 	}
@@ -320,7 +315,7 @@ void bot_check_lost (Ent targ)
 				if (QI(t1))
 				{
 					// bot_lost(targ, TRUE);
-					qc::bot_lost(targ, G->TRUE_);
+					qc::bot_lost(self, targ, G->TRUE_);
 				}
 				// else if(self.b_aiflags & AI_PRECISION)
 			}
@@ -331,7 +326,7 @@ void bot_check_lost (Ent targ)
 				if (QI(t1))
 				{
 					// bot_lost(targ, TRUE);
-					qc::bot_lost(targ, G->TRUE_);
+					qc::bot_lost(self, targ, G->TRUE_);
 				}
 				// else if(vlen(targ.origin - self.origin) < 32)
 			}
@@ -341,7 +336,7 @@ void bot_check_lost (Ent targ)
 				if (QI(t1))
 				{
 					// bot_lost(targ, TRUE);
-					qc::bot_lost(targ, G->TRUE_);
+					qc::bot_lost(self, targ, G->TRUE_);
 				}
 				// else if(targ.classname == "temp_waypoint")
 			}
@@ -354,7 +349,7 @@ void bot_check_lost (Ent targ)
 		if (QI(t1))
 		{
 			// bot_lost(targ, TRUE);
-			qc::bot_lost(targ, G->TRUE_);
+			qc::bot_lost(self, targ, G->TRUE_);
 		}
 		// else if(targ.classname == "player")
 	}
@@ -364,7 +359,7 @@ void bot_check_lost (Ent targ)
 		if (E(targ)->health <= 0.0f)
 		{
 			// bot_lost(targ, TRUE);
-			qc::bot_lost(targ, G->TRUE_);
+			qc::bot_lost(self, targ, G->TRUE_);
 			// else if((coop) || (teamplay && targ.team == self.team))
 		}
 		else
@@ -388,7 +383,7 @@ void bot_check_lost (Ent targ)
 					if (!QI(E(E(targ)->target1)->ishuman))
 					{
 						// bot_lost(targ, TRUE);
-						qc::bot_lost(targ, G->TRUE_);
+						qc::bot_lost(self, targ, G->TRUE_);
 					}
 					// else if(targ.teleport_time > time)
 				}
@@ -408,7 +403,7 @@ void bot_check_lost (Ent targ)
 						if (QI(t1))
 						{
 							// frik_walkmove(self.origin - targ.origin);
-							qc::frik_walkmove(self->origin - E(targ)->origin);
+							qc::frik_walkmove(self, self->origin - E(targ)->origin);
 							// else
 							// self.keys = self.keys & 960;
 						}
@@ -416,7 +411,7 @@ void bot_check_lost (Ent targ)
 						{
 							self.set (&qfields::keys, (float)((int)self->keys & (int)960.0f));
 							// bot_start_topic(4);
-							qc::bot_start_topic(4.0f);
+							qc::bot_start_topic(self, 4.0f);
 							// self.search_time = time + 5; // never time out
 						}
 						self.set (&qfields::search_time, G->time + 5.0f);
@@ -424,11 +419,11 @@ void bot_check_lost (Ent targ)
 					}
 					else
 					{
-						t1 = qc::fisible(targ);
+						t1 = qc::fisible(self, targ);
 						if (!QI(t1))
 						{
 							// bot_lost(targ, FALSE);
-							qc::bot_lost(targ, G->cVR_OffHand);
+							qc::bot_lost(self, targ, G->cVR_OffHand);
 						}
 						// else if(waypoint_mode > WM_LOADED)
 					}
@@ -441,7 +436,7 @@ void bot_check_lost (Ent targ)
 				if (QI(t1))
 				{
 					// bot_lost(targ, TRUE);
-					qc::bot_lost(targ, G->TRUE_);
+					qc::bot_lost(self, targ, G->TRUE_);
 				}
 				// else if(targ.classname == "func_button")
 			}
@@ -453,7 +448,7 @@ void bot_check_lost (Ent targ)
 		if (E(targ)->frame != 0.0f)
 		{
 			// bot_lost(targ, TRUE);
-			qc::bot_lost(targ, G->TRUE_);
+			qc::bot_lost(self, targ, G->TRUE_);
 			// if(self.enemy == targ)
 			if (self->enemy == targ)
 			{
@@ -476,7 +471,7 @@ void bot_check_lost (Ent targ)
 			if (E(targ)->nextthink >= G->time)
 			{
 				// bot_lost(targ, TRUE);
-				qc::bot_lost(targ, G->TRUE_);
+				qc::bot_lost(self, targ, G->TRUE_);
 			}
 			// if((targ.origin_z - self.origin_z) > 64)
 		}
@@ -495,11 +490,11 @@ void bot_check_lost (Ent targ)
 			if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
 			{
 				// if(!frik_recognize_plat(FALSE))
-				t1 = qc::frik_recognize_plat(G->cVR_OffHand);
+				t1 = qc::frik_recognize_plat(self, G->cVR_OffHand);
 				if (!QI(t1))
 				{
 					// bot_lost(targ, FALSE);
-					qc::bot_lost(targ, G->cVR_OffHand);
+					qc::bot_lost(self, targ, G->cVR_OffHand);
 				}
 				// else if(targ.classname == "train")
 			}
@@ -508,18 +503,18 @@ void bot_check_lost (Ent targ)
 	else if (QCPP_SEQ(E(targ)->classname, QSTR(56769, "train")))
 	{
 		// if(frik_recognize_plat(FALSE))
-		t1 = qc::frik_recognize_plat(G->cVR_OffHand) != 0.0f;
+		t1 = qc::frik_recognize_plat(self, G->cVR_OffHand) != 0.0f;
 		if (QI(t1))
 		{
 			// bot_lost(targ, TRUE);
-			qc::bot_lost(targ, G->TRUE_);
+			qc::bot_lost(self, targ, G->TRUE_);
 		}
 		// if(time > self.search_time)
 	}
 	if (G->time > self->search_time)
 	{
 		// bot_lost(targ, FALSE);
-		qc::bot_lost(targ, G->cVR_OffHand);
+		qc::bot_lost(self, targ, G->cVR_OffHand);
 	}
 	// };
 }
@@ -546,11 +541,11 @@ void bot_handle_ai ()
 		// self = self.last_way;
 		G->self = E(G->self)->last_way;
 		// if(!frik_recognize_plat(FALSE)) // if there is nothing there now
-		t1 = qc::frik_recognize_plat(G->cVR_OffHand);
+		t1 = qc::frik_recognize_plat(game::self (), G->cVR_OffHand);
 		if (!QI(t1))
 		{
 			// newt = FindThing("door"); // this is likely the door responsible (crossfingers)
-			newt = qc::FindThing(QSTRS(55536, "door")).ofs ();
+			newt = qc::FindThing(game::self (), QSTRS(55536, "door")).ofs ();
 			// self = b_temp3;
 			G->self = G->b_temp3;
 			// if(self.b_aiflags & AI_DOOR_NO_OPEN)
@@ -566,7 +561,7 @@ void bot_handle_ai ()
 				}
 				else
 				{
-					qc::bot_lost(Ent (QI(E(G->self)->last_way.bits ())), G->cVR_OffHand);
+					qc::bot_lost(game::self (), Ent (QI(E(G->self)->last_way.bits ())), G->cVR_OffHand);
 					// else
 					// if(newt.targetname != NULLSTR)
 				}
@@ -583,13 +578,13 @@ void bot_handle_ai ()
 						// self.enemy = newt;
 						game::self ().set (&qfields::enemy, Ent (newt));
 						// bot_weapon_switch(1);
-						qc::bot_weapon_switch(1.0f);
+						qc::bot_weapon_switch(game::self (), 1.0f);
 						// else
 						// target_add(newt);
 					}
 					else
 					{
-						qc::target_add(Ent (newt));
+						qc::target_add(game::self (), Ent (newt));
 						// self.b_aiflags = self.b_aiflags - AI_DOORFLAG;
 					}
 				}
@@ -610,7 +605,7 @@ void bot_handle_ai ()
 		if ((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 		{
 			// bot_jump();
-			qc::bot_jump();
+			qc::bot_jump(game::self ());
 			// self.b_aiflags = self.b_aiflags - AI_JUMP;
 			game::self ().set (&qfields::b_aiflags, E(G->self)->b_aiflags - G->QVR_VRBITS0_MAINHAND_RELOADING_);
 		}
@@ -634,7 +629,7 @@ void bot_handle_ai ()
 			if (QI(t1))
 			{
 				// bot_jump();
-				qc::bot_jump();
+				qc::bot_jump(game::self ());
 				// self.v_angle_x = self.b_angle_x = 80;
 				QSETF(G->self, fld::b_angle_x, 432977, 80.0f);
 				QSETF(G->self, fld::v_angle_x, 432979, 80.0f);
@@ -645,7 +640,7 @@ void bot_handle_ai ()
 			}
 			else
 			{
-				qc::bot_lost(Ent (QI(E(G->self)->target1.bits ())), G->cVR_OffHand);
+				qc::bot_lost(game::self (), Ent (QI(E(G->self)->target1.bits ())), G->cVR_OffHand);
 				// if(self.b_aiflags & AI_SURFACE)
 			}
 		}
@@ -675,7 +670,7 @@ void bot_handle_ai ()
 		// self = self.last_way;
 		G->self = E(G->self)->last_way;
 		// if(!frik_recognize_plat(FALSE)) // if there is nothing there now
-		t1 = qc::frik_recognize_plat(G->cVR_OffHand);
+		t1 = qc::frik_recognize_plat(game::self (), G->cVR_OffHand);
 		if (!QI(t1))
 		{
 			// self = b_temp3;
@@ -689,7 +684,7 @@ void bot_handle_ai ()
 		{
 			G->self = G->b_temp3;
 			// if(frik_recognize_plat(FALSE))
-			t1 = qc::frik_recognize_plat(G->cVR_OffHand) != 0.0f;
+			t1 = qc::frik_recognize_plat(game::self (), G->cVR_OffHand) != 0.0f;
 			if (QI(t1))
 			{
 				// v = realorigin(trace_ent) + trace_ent.origin - self.origin;
@@ -710,7 +705,7 @@ void bot_handle_ai ()
 				{
 					game::self ().set (&qfields::b_aiflags, (float)((int)E(G->self)->b_aiflags | (int)G->FL_MONSTER_));
 					// self.keys = frik_KeysForDir(v);
-					F(OFS_RETURN) = qc::frik_KeysForDir(v);
+					F(OFS_RETURN) = qc::frik_KeysForDir(game::self (), v);
 					game::self ().set (&qfields::keys, F(OFS_RETURN));
 					// if(self.b_aiflags & AI_PLAT_BOTTOM)
 				}
@@ -720,7 +715,7 @@ void bot_handle_ai ()
 	if ((float)((int)E(G->self)->b_aiflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_) != 0.0f)
 	{
 		// newt = FindThing("plat");
-		newt = qc::FindThing(QSTRS(56292, "plat")).ofs ();
+		newt = qc::FindThing(game::self (), QSTRS(56292, "plat")).ofs ();
 		// if(newt.state != 1)
 		if (E(newt)->state != 1.0f)
 		{
@@ -740,7 +735,7 @@ void bot_handle_ai ()
 			}
 			else
 			{
-				qc::frik_walkmove(v);
+				qc::frik_walkmove(game::self (), v);
 				// else
 				// self.b_aiflags = self.b_aiflags - AI_PLAT_BOTTOM;
 			}
@@ -759,7 +754,7 @@ void bot_handle_ai ()
 			// self.b_aiflags = self.b_aiflags - AI_DIRECTIONAL;
 			game::self ().set (&qfields::b_aiflags, E(G->self)->b_aiflags - G->FL_ONGROUND_);
 			// bot_lost(self.target1, TRUE);
-			qc::bot_lost(Ent (QI(E(G->self)->target1.bits ())), G->TRUE_);
+			qc::bot_lost(game::self (), Ent (QI(E(G->self)->target1.bits ())), G->TRUE_);
 		}
 		// if(self.b_aiflags & AI_SNIPER)
 	}
@@ -778,14 +773,13 @@ void bot_handle_ai ()
 }
 
 // frikbot/bot_ai.qc:538
-void bot_path ()
+void bot_path (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_path);
-	const Ent self = game::self ();
 	int jj, tele, t0, t1;
 	// bot_check_lost(self.target1);
-	qc::bot_check_lost(self->target1);
+	qc::bot_check_lost(self, self->target1);
 	// if(!self.target1)
 	if (!self->target1)
 	{
@@ -795,14 +789,14 @@ void bot_path ()
 		return;
 	}
 	// if(target_onstack(self.last_way))
-	t0 = QI(qc::target_onstack(self->last_way) != 0.0f);
+	t0 = QI(qc::target_onstack(self, self->last_way) != 0.0f);
 	if (t0)
 	{
 		// return; // old waypoint still being hunted
 		return;
 	}
 	// jj = FindRoute(self.last_way);
-	jj = qc::FindRoute(self->last_way).ofs ();
+	jj = qc::FindRoute(self, self->last_way).ofs ();
 	// if(!jj)
 	if (!jj)
 	{
@@ -820,12 +814,12 @@ void bot_path ()
 					t0 = QI(QCPP_SEQ(E(self->target1)->classname, QSTR(64006, "waypoint")));
 					if (!t0)
 					{
-						t1 = QI(!qc::BotNav_Take(self->target1, 2.0f, 0.0f));
+						t1 = QI(!qc::BotNav_Take(self, self->target1, 2.0f, 0.0f));
 					}
 					if (QF(t0) || QF(t1))
 					{
 						// bot_lost(self.target1, FALSE);
-						qc::bot_lost(self->target1, G->cVR_OffHand);
+						qc::bot_lost(self, self->target1, G->cVR_OffHand);
 					}
 					// return;
 				}
@@ -835,10 +829,10 @@ void bot_path ()
 	}
 	// self.b_aiflags = (jj.b_aiflags & AI_READAHEAD_TYPES) | (self.last_way.b_aiflags & AI_POINT_TYPES);
 	t0 = QI((float)((int)(float)((int)E(jj)->b_aiflags & (int)G->AI_READAHEAD_TYPES_) | (int)(float)((int)E(self->last_way)->b_aiflags & (int)G->AI_POINT_TYPES_)));
-	t1 = QCPP_ADDRESS(G->self, fld::b_aiflags, 433169);
+	t1 = QCPP_ADDRESS(self, fld::b_aiflags, 433169);
 	QCPP_STOREP(t1, t0);
 	// target_add(jj);
-	qc::target_add(Ent (jj));
+	qc::target_add(self, Ent (jj));
 	// if(self.last_way)
 	if (self->last_way)
 	{
@@ -847,12 +841,12 @@ void bot_path ()
 		if (t0)
 		{
 			// tele = FindThing("trigger_teleport"); // this is probbly the teleport responsible
-			tele = qc::FindThing(QSTRS(53551, "trigger_teleport")).ofs ();
+			tele = qc::FindThing(self, QSTRS(53551, "trigger_teleport")).ofs ();
 			// target_add(tele);
-			qc::target_add(Ent (tele));
+			qc::target_add(self, Ent (tele));
 		}
 		// traceline(self.last_way.origin, jj.origin, FALSE, self); // check for blockage
-		bi::traceline (E(self->last_way)->origin, E(jj)->origin, G->cVR_OffHand, G->self);
+		bi::traceline (E(self->last_way)->origin, E(jj)->origin, G->cVR_OffHand, self);
 		// if(trace_fraction != 1)
 		if (G->trace_fraction != 1.0f)
 		{
@@ -881,7 +875,7 @@ void bot_path ()
 					// self.enemy = trace_ent;
 					self.set (&qfields::enemy, G->trace_ent);
 					// bot_weapon_switch(1);
-					qc::bot_weapon_switch(1.0f);
+					qc::bot_weapon_switch(self, 1.0f);
 					// self.b_aiflags = self.b_aiflags | AI_BLIND; // nick knack paddy hack
 					self.set (&qfields::b_aiflags, (float)((int)self->b_aiflags | (int)G->VR_HANDGUARD_MAIN_));
 					// else if(trace_ent.targetname != NULLSTR)
@@ -896,12 +890,12 @@ void bot_path ()
 					// self.enemy = tele;
 					self.set (&qfields::enemy, Ent (tele));
 					// bot_weapon_switch(1);
-					qc::bot_weapon_switch(1.0f);
+					qc::bot_weapon_switch(self, 1.0f);
 					// else
 					goto s433251;
 				}
 				// target_add(tele);
-				qc::target_add(Ent (tele));
+				qc::target_add(self, Ent (tele));
 				// self.b_aiflags = self.b_aiflags | AI_BLIND; // give a bot a bone
 				self.set (&qfields::b_aiflags, (float)((int)self->b_aiflags | (int)G->VR_HANDGUARD_MAIN_));
 				// return;
@@ -911,7 +905,7 @@ void bot_path ()
 			if (QCPP_SEQ(E(G->trace_ent)->classname, QSTR(64033, "func_wall")))
 			{
 				// bot_lost(self.target1, FALSE);
-				qc::bot_lost(self->target1, G->cVR_OffHand);
+				qc::bot_lost(self, self->target1, G->cVR_OffHand);
 				// return;
 				return;
 			}
@@ -1362,7 +1356,7 @@ void bot_look_for_crap (float scope)
 		if (thatp && (!scope))
 		{
 			// if(!sisible(foe))
-			t0 = qc::sisible(Ent (foe));
+			t0 = qc::sisible(game::self (), Ent (foe));
 			if (!QI(t0))
 			{
 				// thatp = 0;
@@ -1397,11 +1391,11 @@ void bot_look_for_crap (float scope)
 		return;
 	}
 	// if(!target_onstack(best))
-	t0 = qc::target_onstack(Ent (best));
+	t0 = qc::target_onstack(game::self (), Ent (best));
 	if (!QI(t0))
 	{
 		// target_add(best);
-		qc::target_add(Ent (best));
+		qc::target_add(game::self (), Ent (best));
 		// if(cvar_hget(cvarh_vr_verbosebots))
 		t0 = qbi::cvar_hget(G->cvarh_vr_verbosebots) != 0.0f;
 		if (QI(t0))
@@ -1426,11 +1420,10 @@ void bot_look_for_crap (float scope)
 }
 
 // frikbot/bot_ai.qc:922
-void bot_angle_set ()
+void bot_angle_set (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_angle_set);
-	const Ent self = game::self ();
 	float levels, h;
 	int t3 = I(86474); // (read before written on a path: the VM's slot)
 	int t2;
@@ -1492,7 +1485,7 @@ void bot_angle_set ()
 				}
 				view = E(self->enemy)->origin + view;
 				// traceline(self.enemy.origin, view, FALSE, self);
-				bi::traceline (E(self->enemy)->origin, view, G->cVR_OffHand, G->self);
+				bi::traceline (E(self->enemy)->origin, view, G->cVR_OffHand, self);
 				// view = trace_endpos;
 				view = G->trace_endpos;
 				// levels = levels - 1;
@@ -1507,7 +1500,7 @@ void bot_angle_set ()
 		// view_x = view_x * -1;
 		view.x = view.x * -1.0f;
 		// self.b_angle = view;
-		QSETV3(G->self, fld::b_angle_x, 433739, view);
+		QSETV3(self, fld::b_angle_x, 433739, view);
 		// else if(self.target1)
 	}
 	else if (self->target1)
@@ -1527,13 +1520,13 @@ void bot_angle_set ()
 		// view_x = view_x * -1;
 		view_77504.x = view_77504.x * -1.0f;
 		// self.b_angle = view;
-		QSETV3(G->self, fld::b_angle_x, 433761, view_77504);
+		QSETV3(self, fld::b_angle_x, 433761, view_77504);
 		// else
 		// self.b_angle_x = 0;
 	}
 	else
 	{
-		QSETF(G->self, fld::b_angle_x, 433764, 0.0f);
+		QSETF(self, fld::b_angle_x, 433764, 0.0f);
 		// if(self.b_skill == 3)
 	}
 	if (self->b_skill == 3.0f)
@@ -1541,14 +1534,14 @@ void bot_angle_set ()
 		// self.keys = self.keys & 63;
 		self.set (&qfields::keys, (float)((int)self->keys & (int)63.0f));
 		// self.v_angle = self.b_angle;
-		QSETV3(G->self, fld::v_angle_x, 433774, self->b_angle);
+		QSETV3(self, fld::v_angle_x, 433774, self->b_angle);
 		// while (self.v_angle_x < -180)
 		for (;;)
 		{
 			frame.loop ();
 			if (!(self->v_angle.x < -180.0f)) break;
 			// self.v_angle_x = self.v_angle_x + 360;
-			QSETF(G->self, fld::v_angle_x, 433781, self->v_angle.x + 360.0f);
+			QSETF(self, fld::v_angle_x, 433781, self->v_angle.x + 360.0f);
 		}
 		// while (self.v_angle_x > 180)
 		for (;;)
@@ -1556,7 +1549,7 @@ void bot_angle_set ()
 			frame.loop ();
 			if (!(self->v_angle.x > 180.0f)) goto s433882;
 			// self.v_angle_x = self.v_angle_x - 360;
-			QSETF(G->self, fld::v_angle_x, 433789, self->v_angle.x - 360.0f);
+			QSETF(self, fld::v_angle_x, 433789, self->v_angle.x - 360.0f);
 		}
 	}
 	// else if((self.enemy == world || self.enemy.movetype == MOVETYPE_PUSH) && self.target1.classname != "player")
@@ -1575,14 +1568,14 @@ void bot_angle_set ()
 		// self.keys = self.keys & 63;
 		self.set (&qfields::keys, (float)((int)self->keys & (int)63.0f));
 		// self.v_angle = self.b_angle;
-		QSETV3(G->self, fld::v_angle_x, 433811, self->b_angle);
+		QSETV3(self, fld::v_angle_x, 433811, self->b_angle);
 		// while (self.v_angle_x < -180)
 		for (;;)
 		{
 			frame.loop ();
 			if (!(self->v_angle.x < -180.0f)) break;
 			// self.v_angle_x = self.v_angle_x + 360;
-			QSETF(G->self, fld::v_angle_x, 433818, self->v_angle.x + 360.0f);
+			QSETF(self, fld::v_angle_x, 433818, self->v_angle.x + 360.0f);
 		}
 		// while (self.v_angle_x > 180)
 		for (;;)
@@ -1590,7 +1583,7 @@ void bot_angle_set ()
 			frame.loop ();
 			if (!(self->v_angle.x > 180.0f)) goto s433882;
 			// self.v_angle_x = self.v_angle_x - 360;
-			QSETF(G->self, fld::v_angle_x, 433826, self->v_angle.x - 360.0f);
+			QSETF(self, fld::v_angle_x, 433826, self->v_angle.x - 360.0f);
 		}
 	}
 	// else if(self.b_skill < 2) // skill 2 handled in bot_phys
@@ -1600,7 +1593,7 @@ void bot_angle_set ()
 		if (self->b_angle.x > 180.0f)
 		{
 			// self.b_angle_x = self.b_angle_x - 360;
-			QSETF(G->self, fld::b_angle_x, 433838, self->b_angle.x - 360.0f);
+			QSETF(self, fld::b_angle_x, 433838, self->b_angle.x - 360.0f);
 		}
 		// self.keys = self.keys & 63;
 		self.set (&qfields::keys, (float)((int)self->keys & (int)63.0f));
@@ -1662,7 +1655,7 @@ void BotAI ()
 		// self.b_aiflags = 0;
 		game::self ().set (&qfields::b_aiflags, 0.0f);
 		// ClearMyRoute();
-		qc::ClearMyRoute();
+		qc::ClearMyRoute(game::self ());
 		// self.target1 = self.target2 = self.target3 = self.target4 = self.enemy = world;
 		game::self ().set (&qfields::enemy, G->world);
 		game::self ().set (&qfields::target4, G->world);
@@ -1696,7 +1689,7 @@ void BotAI ()
 		if (E(G->self)->ai_time > G->time)
 		{
 			// BotShaft(); // QVR: each frame, not only each AI frame: its keys stay on between (vr_shaft, bot_nav.qc)
-			qc::BotShaft();
+			qc::BotShaft(game::self ());
 			// return;
 			return;
 		}
@@ -1726,7 +1719,7 @@ void BotAI ()
 	if (qveq(E(G->self)->view_ofs, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// bot_start_topic(7);
-		qc::bot_start_topic(7.0f);
+		qc::bot_start_topic(game::self (), 7.0f);
 	}
 	// stagger_think = time;
 	G->stagger_think = G->time;
@@ -1737,9 +1730,9 @@ void BotAI ()
 	// self.button3 = 0; // QVR: its off hand's trigger (bot_shoot: a gun its off hand took)
 	game::self ().set (&qfields::button3, 0.0f);
 	// bot_clips_to_ammo(); // QVR: a loaded gun it took fires its rounds (a bot never reloads)
-	qc::bot_clips_to_ammo();
+	qc::bot_clips_to_ammo(game::self ());
 	// if(!W_CheckNoAmmo(cVR_MainHand) && random() > 0.3)
-	t0 = !qc::W_CheckNoAmmo(G->TRUE_);
+	t0 = !qc::W_CheckNoAmmo(game::self (), G->TRUE_);
 	if (QI(t0))
 	{
 		t1 = QI(qbi::random() > 0.300000012f);
@@ -1747,10 +1740,10 @@ void BotAI ()
 	if (t0 && QF(t1))
 	{
 		// bot_weapon_switch(1);
-		qc::bot_weapon_switch(1.0f);
+		qc::bot_weapon_switch(game::self (), 1.0f);
 	}
 	// BotNav_Note(); // QVR: the player in sight noted (vr_bot_navmesh, bot_nav.qc)
-	qc::BotNav_Note();
+	qc::BotNav_Note(game::self ());
 	// if(route_table == self)
 	if (G->route_table == G->self)
 	{
@@ -1772,7 +1765,7 @@ void BotAI ()
 	}
 	else
 	{
-		t0 = qc::BotNav_Step() != 0.0f;
+		t0 = qc::BotNav_Step(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			// else if(self.target1)
@@ -1780,9 +1773,9 @@ void BotAI ()
 		else if (E(G->self)->target1)
 		{
 			// frik_movetogoal();
-			qc::frik_movetogoal();
+			qc::frik_movetogoal(game::self ());
 			// bot_path();
-			qc::bot_path();
+			qc::bot_path(game::self ());
 			// else
 			// if(waypoint_mode < WM_EDITOR)
 		}
@@ -1795,7 +1788,7 @@ void BotAI ()
 				if (G->waypoint_mode == G->TRUE_)
 				{
 					// frik_bot_roam();
-					qc::frik_bot_roam();
+					qc::frik_bot_roam(game::self ());
 					// else
 					// self.keys = 0;
 				}
@@ -1809,7 +1802,7 @@ void BotAI ()
 			}
 			else
 			{
-				t0 = qc::begin_route();
+				t0 = qc::begin_route(game::self ());
 				if (!QI(t0))
 				{
 					// if(!BotNav_Look()) // QVR: no waypoint near: a goal the navmesh reaches (vr_bot_navmesh)
@@ -1834,12 +1827,12 @@ void BotAI ()
 			// bot_angle_set();
 		}
 	}
-	qc::bot_angle_set();
+	qc::bot_angle_set(game::self ());
 	// if(self.weapon == WID_FIST)
 	if (E(G->self)->weapon == 0.0f)
 	{
 		// bot_weapon_switch(-1);
-		qc::bot_weapon_switch(-1.0f);
+		qc::bot_weapon_switch(game::self (), -1.0f);
 	}
 	// if(self.enemy)
 	if (E(G->self)->enemy)
@@ -1858,12 +1851,12 @@ void BotAI ()
 			if (QI(t0))
 			{
 				// bot_weapon_switch(-1);
-				qc::bot_weapon_switch(-1.0f);
+				qc::bot_weapon_switch(game::self (), -1.0f);
 			}
 			// bot_dodge_stuff();
 		}
 	}
-	qc::bot_dodge_stuff();
+	qc::bot_dodge_stuff(game::self ());
 	// bot_offhand_ai(); // QVR: its off hand punches, takes what lies near, a player's weapon (bot_fight.qc, MP B11 part 4)
 	qc::bot_offhand_ai();
 	// if(self.waterlevel > 2)
@@ -1896,10 +1889,10 @@ void BotAI ()
 	}
 	else
 	{
-		qc::bot_chat();
+		qc::bot_chat(game::self ());
 		// BotShaft(); // QVR: out of a raised lift's shaft, or waiting at its edge (vr_shaft, bot_nav.qc)
 	}
-	qc::BotShaft();
+	qc::BotShaft(game::self ());
 	// };
 }
 } // namespace qc
@@ -1910,30 +1903,30 @@ namespace qct
 void target_onstack ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::target_onstack (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::target_onstack (game::self (), Ent (I(OFS_PARM0)));
 }
 void target_add ()
 {
 	float *const qg = qcvm->globals;
-	qc::target_add (Ent (I(OFS_PARM0)));
+	qc::target_add (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void target_drop ()
 {
 	float *const qg = qcvm->globals;
-	qc::target_drop (Ent (I(OFS_PARM0)));
+	qc::target_drop (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void bot_lost ()
 {
 	float *const qg = qcvm->globals;
-	qc::bot_lost (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::bot_lost (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void bot_check_lost ()
 {
 	float *const qg = qcvm->globals;
-	qc::bot_check_lost (Ent (I(OFS_PARM0)));
+	qc::bot_check_lost (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void bot_handle_ai ()
@@ -1945,7 +1938,7 @@ void bot_handle_ai ()
 void bot_path ()
 {
 	float *const qg = qcvm->globals;
-	qc::bot_path ();
+	qc::bot_path (game::self ());
 	QCPP_DONEG();
 }
 void get_weapon_priority ()
@@ -1967,7 +1960,7 @@ void bot_look_for_crap ()
 void bot_angle_set ()
 {
 	float *const qg = qcvm->globals;
-	qc::bot_angle_set ();
+	qc::bot_angle_set (game::self ());
 	QCPP_DONEG();
 }
 void BotAI ()

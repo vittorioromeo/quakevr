@@ -109,11 +109,10 @@ void ad_trap_sawblade_touch ()
 }
 
 // ad/ad_traps_sawblade.qc:73
-void ad_trap_sawblade_stopthink ()
+void ad_trap_sawblade_stopthink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_sawblade_stopthink);
-	const Ent self = game::self ();
 	float ad_remaining, t0, t1;
 	glm::vec3 v0;
 	// if (self.ad_pain_finished <= time) {
@@ -139,7 +138,7 @@ void ad_trap_sawblade_stopthink ()
 		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// setorigin(self, self.ad_finaldest);
-		bi::setorigin (G->self, self->ad_finaldest);
+		bi::setorigin (self, self->ad_finaldest);
 		// self.ad_rad_time = 0;
 		self.set (&qfields::ad_rad_time, 0.0f);
 	}
@@ -258,11 +257,10 @@ void ad_trap_sawblade_setup ()
 }
 
 // ad/ad_traps_sawblade.qc:179
-void ad_trap_sawblade_on ()
+void ad_trap_sawblade_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_sawblade_on);
-	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_ON) return;
 	if (self->ad_estate == G->TRUE_)
 	{
@@ -275,11 +273,11 @@ void ad_trap_sawblade_on ()
 	// self.movetype = ad_MOVETYPE_NOCLIP;  // Free movement
 	self.set (&qfields::movetype, G->FL_CLIENT_);
 	// setmodel (self, self.mdl);    // Show bmodel/model
-	bi::setmodel (G->self, self->mdl);
+	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins , self.ad_bbmaxs); // Use pre-defined size
-	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// self.velocity = self.avelocity = '0 0 0'; // reset velocity/rotation
 	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -500,7 +498,7 @@ void ad_trap_sawblade_touch ()
 void ad_trap_sawblade_stopthink ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_sawblade_stopthink ();
+	qc::ad_trap_sawblade_stopthink (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_sawblade_stop ()
@@ -524,7 +522,7 @@ void ad_trap_sawblade_setup ()
 void ad_trap_sawblade_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_sawblade_on ();
+	qc::ad_trap_sawblade_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_sawbladey ()

@@ -162,11 +162,10 @@ Variable sized single use trigger that requires a key to trigger targets.  Must 
 "message" is printed when the trigger is touched without having the right key.
 */
 // hip_trig.qc:92
-void trigger_usekey ()
+void trigger_usekey (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_usekey);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/basetry.wav", "sound/doors/baseuse.wav", "sound/doors/medtry.wav", "sound/doors/meduse.wav") && VR_Has4("sound/doo
 	t0 = qc::VR_Has4(QSTRS(62290, "sound/doors/basetry.wav"), QSTRS(62291, "sound/doors/baseuse.wav"), QSTRS(62292, "sound/doors/medtry.wav"), QSTRS(62293, "sound/doors/meduse.wav"));
@@ -174,7 +173,7 @@ void trigger_usekey ()
 	{
 		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62294, "sound/doors/runetry.wav"), QSTRS(62295, "sound/doors/runeuse.wav"), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -237,16 +236,15 @@ void trigger_usekey ()
 	// self.touch = keytrigger_touch;
 	self.set (&qfields::touch, G->keytrigger_touch);
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// };
 }
 
 // hip_trig.qc:137
-void remove_touch ()
+void remove_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::remove_touch);
-	const Ent self = game::self ();
 	// if(other.flags & self.cnt)
 	if ((float)((int)E(G->other)->flags & (int)self->cnt) != 0.0f)
 	{
@@ -258,7 +256,7 @@ void remove_touch ()
 	// other.model = "";
 	G->other.set (&qfields::model, QSTRS(53425, ""));
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -268,11 +266,10 @@ that touches it.  Does not affect monsters or
 players.
 */
 // hip_trig.qc:153
-void trigger_remove ()
+void trigger_remove (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_remove);
-	const Ent self = game::self ();
 	// self.cnt = FL_CLIENT|FL_MONSTER;
 	self.set (&qfields::cnt, 40.0f);
 	// if(self.spawnflags & 1)
@@ -288,18 +285,17 @@ void trigger_remove ()
 		self.set (&qfields::cnt, self->cnt - G->FL_CLIENT_);
 	}
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = remove_touch;
 	self.set (&qfields::touch, G->remove_touch);
 	// };
 }
 
 // hip_trig.qc:172
-void trigger_gravity_touch ()
+void trigger_gravity_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_gravity_touch);
-	const Ent self = game::self ();
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
@@ -332,13 +328,12 @@ set the gravity of a player
  - 1000 very high gravity
 */
 // hip_trig.qc:194
-void trigger_setgravity ()
+void trigger_setgravity (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_setgravity);
-	const Ent self = game::self ();
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = trigger_gravity_touch;
 	self.set (&qfields::touch, G->trigger_gravity_touch);
 	// if(!self.gravity)
@@ -355,11 +350,10 @@ void trigger_setgravity ()
 }
 
 // hip_trig.qc:209
-void trigger_command_use ()
+void trigger_command_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_command_use);
-	const Ent self = game::self ();
 	// if(self.message != NULLSTR)
 	if (QI(QCPP_SNE(self->message, I(616))))
 	{
@@ -376,11 +370,10 @@ void trigger_command_use ()
  "message" is the command to send to the console.
 */
 // hip_trig.qc:222
-void trigger_command ()
+void trigger_command (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_command);
-	const Ent self = game::self ();
 	// self.use = oncount_use;
 	self.set (&qfields::use, G->oncount_use);
 	// self.think = SUB_Null;
@@ -416,32 +409,30 @@ void trigger_decoy_touch ()
  once triggers, all targets are used
 */
 // hip_trig.qc:244
-void trigger_decoy_use ()
+void trigger_decoy_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_decoy_use);
-	const Ent self = game::self ();
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = trigger_decoy_touch;
 	self.set (&qfields::touch, G->trigger_decoy_touch);
 	// };
 }
 
 // hip_trig.qc:256
-void trigger_waterfall_touch ()
+void trigger_waterfall_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_waterfall_touch);
-	const Ent self = game::self ();
 	float t0, t1, t2;
 	// if(!(other.flags & FL_CLIENT))
 	if (!QI((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_)))
@@ -473,14 +464,13 @@ void trigger_waterfall_touch ()
  "count" amount of random xy movement to add to velocity (default 100).
 */
 // hip_trig.qc:276
-void trigger_waterfall ()
+void trigger_waterfall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_waterfall);
-	const Ent self = game::self ();
 	glm::vec3 v0;
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = trigger_waterfall_touch;
 	self.set (&qfields::touch, G->trigger_waterfall_touch);
 	// if(self.count == 0)
@@ -522,43 +512,43 @@ void keytrigger_touch ()
 void trigger_usekey ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_usekey ();
+	qc::trigger_usekey (game::self ());
 	QCPP_DONEG();
 }
 void remove_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::remove_touch ();
+	qc::remove_touch (game::self ());
 	QCPP_DONEG();
 }
 void trigger_remove ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_remove ();
+	qc::trigger_remove (game::self ());
 	QCPP_DONEG();
 }
 void trigger_gravity_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_gravity_touch ();
+	qc::trigger_gravity_touch (game::self ());
 	QCPP_DONEG();
 }
 void trigger_setgravity ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_setgravity ();
+	qc::trigger_setgravity (game::self ());
 	QCPP_DONEG();
 }
 void trigger_command_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_command_use ();
+	qc::trigger_command_use (game::self ());
 	QCPP_DONEG();
 }
 void trigger_command ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_command ();
+	qc::trigger_command (game::self ());
 	QCPP_DONEG();
 }
 void trigger_decoy_touch ()
@@ -570,19 +560,19 @@ void trigger_decoy_touch ()
 void trigger_decoy_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_decoy_use ();
+	qc::trigger_decoy_use (game::self ());
 	QCPP_DONEG();
 }
 void trigger_waterfall_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_waterfall_touch ();
+	qc::trigger_waterfall_touch (game::self ());
 	QCPP_DONEG();
 }
 void trigger_waterfall ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_waterfall ();
+	qc::trigger_waterfall (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

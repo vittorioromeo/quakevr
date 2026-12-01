@@ -35,11 +35,10 @@ namespace qc
 {
 
 // vr_ropes.qc:6
-void VR_Rope_Setup (float chain)
+void VR_Rope_Setup (Ent self, float chain)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Rope_Setup);
-	const Ent self = game::self ();
 	// if(chain)
 	if (chain != 0.0f)
 	{
@@ -61,7 +60,7 @@ void VR_Rope_Setup (float chain)
 	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, G->TRUE_);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// };
 }
 
@@ -77,12 +76,12 @@ ends (0.1: 10% longer; unset with no rope_length: taut). Strung level or slanted
 it is traversed hanging under it, hand over hand (a monkey traverse).
 */
 // vr_ropes.qc:38
-void vr_rope ()
+void vr_rope (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_rope);
 	// VR_Rope_Setup(0);
-	qc::VR_Rope_Setup (0.0f);
+	qc::VR_Rope_Setup (self, 0.0f);
 	// };
 }
 
@@ -91,12 +90,12 @@ Quake VR: a climbable chain, hanging from its origin: a vr_rope drawn as a chain
 with the same keys and the same behaviour.
 */
 // vr_ropes.qc:47
-void vr_chain ()
+void vr_chain (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_chain);
 	// VR_Rope_Setup(1);
-	qc::VR_Rope_Setup (1.0f);
+	qc::VR_Rope_Setup (self, 1.0f);
 	// };
 }
 
@@ -107,21 +106,20 @@ it is traversed hanging under it). It never moves (but with a mover), climbed as
 round it. "rope_thickness": units across (3); "rope_style": 1 metal (else wood: its look, sounds and haptics).
 */
 // vr_ropes.qc:58
-void vr_pole ()
+void vr_pole (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_pole);
 	// VR_Rope_Setup(0);
-	qc::VR_Rope_Setup (0.0f);
+	qc::VR_Rope_Setup (self, 0.0f);
 	// };
 }
 
 // vr_ropes.qc:68
-void vr_pole_solid ()
+void vr_pole_solid (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_pole_solid);
-	const Ent self = game::self ();
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// self.movetype = MOVETYPE_NONE;
@@ -131,7 +129,7 @@ void vr_pole_solid ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// };
 }
 } // namespace qc
@@ -142,31 +140,31 @@ namespace qct
 void VR_Rope_Setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Rope_Setup (F(OFS_PARM0));
+	qc::VR_Rope_Setup (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void vr_rope ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_rope ();
+	qc::vr_rope (game::self ());
 	QCPP_DONEG();
 }
 void vr_chain ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_chain ();
+	qc::vr_chain (game::self ());
 	QCPP_DONEG();
 }
 void vr_pole ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_pole ();
+	qc::vr_pole (game::self ());
 	QCPP_DONEG();
 }
 void vr_pole_solid ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_pole_solid ();
+	qc::vr_pole_solid (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

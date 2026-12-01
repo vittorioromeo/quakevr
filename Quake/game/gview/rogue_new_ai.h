@@ -7,9 +7,7 @@
 
 struct qgv_rogue_new_ai
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[1];
+	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
 	int _32[30];

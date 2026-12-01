@@ -327,7 +327,7 @@ void AD_ShadowAxeBlow (Ent p, Ent e)
 	// self = p;
 	G->self = p;
 	// entity b = VR_Blow(cVR_MainHand); // (p's)
-	b = qc::VR_Blow(G->TRUE_).ofs ();
+	b = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 	// self = os;
 	G->self = Ent (os);
 	// vector at = (e.absmin + e.absmax) * 0.5;
@@ -347,7 +347,7 @@ void AD_ShadowAxeBlow (Ent p, Ent e)
 	// self = p;
 	G->self = p;
 	// VRSetMeleeHitSoundPlayed(cVR_MainHand, FALSE);
-	qc::VRSetMeleeHitSoundPlayed(G->TRUE_, G->cVR_OffHand);
+	qc::VRSetMeleeHitSoundPlayed(game::self (), G->TRUE_, G->cVR_OffHand);
 	// if(cvar_hget(cvarh_developer))
 	t0 = QI(qbi::cvar_hget(G->cvarh_developer) != 0.0f);
 	if (t0)
@@ -355,7 +355,7 @@ void AD_ShadowAxeBlow (Ent p, Ent e)
 		// bprint(sprintf("adshadowaxe: blow on %s: tracked %g human %g contact %g inpain %g\n", e.classname, VRHandsTracked(p),
 		t3 = !(!(float)((int)E(p)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
 		// p.ishuman, VR_Blow_Contact(cVR_MainHand), e.ad_inpain));
-		F(OFS_RETURN) = qc::VR_Blow_Contact(G->TRUE_);
+		F(OFS_RETURN) = qc::VR_Blow_Contact(game::self (), G->TRUE_);
 		bi::bprint (bi::sprintf (QSTRS(70989, "adshadowaxe: blow on %s: tracked %g human %g contact %g inpa..."), E(e)->classname.bits (), t3, E(p)->ishuman, F(OFS_RETURN), E(e)->ad_inpain));
 	}
 	// W_FireAxe(cVR_MainHand);
@@ -1051,7 +1051,7 @@ void AD_WidowFireRun ()
 		if (G->time < G->vr_adwm_rest)
 		{
 			// AD_WidowmakerSpinFrame(cVR_OffHand, FALSE);
-			qc::AD_WidowmakerSpinFrame(G->cVR_OffHand, G->cVR_OffHand);
+			qc::AD_WidowmakerSpinFrame(game::self (), G->cVR_OffHand, G->cVR_OffHand);
 			// else
 			// if(vr_adwm_t0 < 0)
 		}
@@ -1065,7 +1065,7 @@ void AD_WidowFireRun ()
 				G->vr_adwm_clip = qc::VRGetEntWeaponClip(Ent (p), G->cVR_OffHand);
 			}
 			// AD_WidowmakerSpinFrame(cVR_OffHand, TRUE);
-			qc::AD_WidowmakerSpinFrame(G->cVR_OffHand, G->TRUE_);
+			qc::AD_WidowmakerSpinFrame(game::self (), G->cVR_OffHand, G->TRUE_);
 			// if(time >= p.offhand_attack_finished)
 			if (G->time >= E(p)->offhand_attack_finished)
 			{
@@ -1103,7 +1103,7 @@ void AD_WidowFireRun ()
 		// self = p;
 		G->self = Ent (p);
 		// AD_WidowmakerSpinFrame(cVR_OffHand, TRUE);
-		qc::AD_WidowmakerSpinFrame(G->cVR_OffHand, G->TRUE_);
+		qc::AD_WidowmakerSpinFrame(game::self (), G->cVR_OffHand, G->TRUE_);
 		// if(time >= p.offhand_attack_finished)
 		if (G->time >= E(p)->offhand_attack_finished)
 		{
@@ -1202,7 +1202,7 @@ s642417:
 	// float tube = rint(cvar_hget(cvarh_vr_ad_widowmaker_tube));
 	tube = qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_tube));
 	// float got = AD_WidowmakerIn(p, cVR_MainHand) ? VRGetEntWeaponClip(p, cVR_MainHand) : -1;
-	t0 = qc::AD_WidowmakerIn(Ent (p), G->TRUE_) != 0.0f;
+	t0 = qc::AD_WidowmakerIn(game::self (), Ent (p), G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		t0 = qc::VRGetEntWeaponClip(Ent (p), G->TRUE_);
@@ -1400,7 +1400,7 @@ void AD_PlasmaHitRun ()
 			v0 = (E(p)->origin + (G->v_forward * 72.0f)) + glm::vec3(0.0f, 0.0f, 24.0f);
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_plasmagun_speed);
 			F(OFS_RETURN) = qbi::max_(100.0f, F(OFS_RETURN));
-			qc::ad_launch_plasma(v0, glm::vec3(0.0f, 0.0f, -1.0f), G->AID_PLASMA_, F(OFS_RETURN));
+			qc::ad_launch_plasma(game::self (), v0, glm::vec3(0.0f, 0.0f, -1.0f), G->AID_PLASMA_, F(OFS_RETURN));
 			// vr_adph_ball = ad_newmis;
 			G->vr_adph_ball = G->ad_newmis;
 			// self = os;
@@ -1586,7 +1586,7 @@ void AD_UpgradesTest (float request, Ent p)
 		// vector at4 = self.origin;
 		at4 = E(G->self)->origin;
 		// toolgun_upgrade_lg();
-		qc::toolgun_upgrade_lg();
+		qc::toolgun_upgrade_lg(game::self ());
 		// self = os4;
 		G->self = Ent (os4);
 		// entity w4 = world;
@@ -1658,7 +1658,7 @@ void AD_UpgradesTest (float request, Ent p)
 		// vector at = self.origin;
 		at = E(G->self)->origin;
 		// toolgun_upgrade_ssg();
-		qc::toolgun_upgrade_ssg();
+		qc::toolgun_upgrade_ssg(game::self ());
 		// self = os3;
 		G->self = Ent (os3);
 		// entity w = world; // (the weapon laid there: the newest with an upgraded record near it)
@@ -1707,7 +1707,7 @@ void AD_UpgradesTest (float request, Ent p)
 		t2_77533 = w != G->world.ofs ();
 		if (QI(t2_77533))
 		{
-			F(OFS_RETURN) = qc::AD_Widowmaker(E(w)->weaponinst);
+			F(OFS_RETURN) = qc::AD_Widowmaker(game::self (), E(w)->weaponinst);
 		}
 		ok = (t2_77533 && F(OFS_RETURN)) && (got == tube);
 		// AD_WidowCheck("the toolgun's Widowmaker comes loaded", ok, sprintf("%g of %g", got, tube));

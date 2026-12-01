@@ -55,7 +55,7 @@ float VR_MeleeArcTest_Off (Ent m, Ent p)
 	// self.enemy = p;
 	game::self ().set (&qfields::enemy, p);
 	// float off = VR_MeleeArc_Off();
-	off = qc::VR_MeleeArc_Off();
+	off = qc::VR_MeleeArc_Off(game::self ());
 	// self.enemy = oenemy;
 	game::self ().set (&qfields::enemy, Ent (oenemy));
 	// self = oself;
@@ -184,13 +184,13 @@ void VR_MeleeArcTest_Start (Ent p, float request)
 	{
 		const SelfScope selfScope{Ent (best)};
 		// if(!AD_TestWake(p)) // AD support: AD's monsters by AD's AI
-		t0 = qc::AD_TestWake(p);
+		t0 = qc::AD_TestWake(game::self (), p);
 		if (!QI(t0))
 		{
 			// self.enemy = p;
 			game::self ().set (&qfields::enemy, p);
 			// FoundTarget();
-			qc::FoundTarget();
+			qc::FoundTarget(game::self ());
 		}
 		// self = oself;
 	}

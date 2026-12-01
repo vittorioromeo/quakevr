@@ -482,7 +482,7 @@ void VR_ImpactFx (float m, float xKind, Ent xTarg, glm::vec3 org, glm::vec3 dir,
 }
 
 // vr_crates.qc:204
-Str VR_Melee_HitSoundOn (Ent xTarg, Str xSound, float xBlade)
+Str VR_Melee_HitSoundOn (Ent self, Ent xTarg, Str xSound, float xBlade)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_HitSoundOn);
@@ -504,7 +504,7 @@ Str VR_Melee_HitSoundOn (Ent xTarg, Str xSound, float xBlade)
 		{
 			ternary = 9.0f;
 		}
-		F(OFS_RETURN) = qc::VR_Hit_BlowKind(G->self, G->self, ternary);
+		F(OFS_RETURN) = qc::VR_Hit_BlowKind(self, self, ternary);
 		s = bi::impactsound (3.0f, F(OFS_RETURN), 0.0f).id ();
 		// dprint(sprintf("melee sound: %s on metal (%s)\n", s, xTarg.classname));
 		bi::dprint (bi::sprintf (QSTRS(55129, "melee sound: %s on metal (%s)\n"), s, E(xTarg)->classname.bits ()));
@@ -855,7 +855,7 @@ void VR_SolidProp_Impact (float xSpeed)
 				}
 				else
 				{
-					qc::spawn_touchblood(dmg);
+					qc::spawn_touchblood(game::self (), dmg);
 					// float pop = VR_Dismember_ThrownArm(other, self, thrower, dmg); // VR: a heavy blunt thing at the head pops it if it kills (vr_decap.qc)
 				}
 				pop = qc::VR_Dismember_ThrownArm(G->other, G->self, Ent (thrower), dmg);
@@ -1022,7 +1022,7 @@ void VR_Crate_SlamFrame (Ent xBox)
 			// VR_Blunt_HitLayer(crate, CHAN_AUTO, struck);
 			qc::VR_Blunt_HitLayer(Ent (crate), G->cVR_OffHand, Ent (struck));
 			// spawn_touchblood(dmg);
-			qc::spawn_touchblood(dmg);
+			qc::spawn_touchblood(game::self (), dmg);
 		}
 		// T_Damage(struck, crate, self, dmg);
 		qc::T_Damage(Ent (struck), Ent (crate), G->self, dmg);
@@ -1187,11 +1187,10 @@ float VR_Crate_Volume (float xBase, float xTimes)
 }
 
 // vr_crates.qc:537
-void VR_Crate_Pain (Ent attacker, float damage)
+void VR_Crate_Pain (Ent self, Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crate_Pain);
-	const Ent self = game::self ();
 	float k, v, t0;
 	int s, ternary, ternary_77504;
 	// dprint(sprintf("crate at %v: hit by %s for %.1f, %.1f left\n", self.origin, attacker.classname, damage, self.health));
@@ -1228,7 +1227,7 @@ void VR_Crate_Pain (Ent attacker, float damage)
 	t0 = qbi::min_(1.0f, 0.550000012f + (damage * 0.0299999993f));
 	v = qc::VR_Crate_Volume(t0, qbi::cvar_hget(G->cvarh_vr_crate_hit_volume));
 	// VR_SoundVaried(self, CHAN_AUTO, s, v, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, G->cVR_OffHand, Str (s), v, G->TRUE_);
+	qc::VR_SoundVaried(self, G->cVR_OffHand, Str (s), v, G->TRUE_);
 	// dprint(sprintf("crate: knock %s volume %.2f\n", s, v));
 	bi::dprint (bi::sprintf (QSTRS(55142, "crate: knock %s volume %.2f\n"), s, v));
 	// };
@@ -1597,12 +1596,12 @@ float VR_CratePiece_Damage (Ent targ, Ent inflictor, Ent, float damage)
 }
 
 // vr_crates.qc:734
-void VR_CratePiece_Die ()
+void VR_CratePiece_Die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CratePiece_Die);
 	// VR_CratePiece_Burst(self, '0 0 0');
-	qc::VR_CratePiece_Burst (G->self, glm::vec3(0.0f, 0.0f, 0.0f));
+	qc::VR_CratePiece_Burst (self, glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
 }
 
@@ -1725,11 +1724,10 @@ void VR_CratePiece_Impact (float xSpeed)
 }
 
 // vr_crates.qc:778
-void VR_CratePiece_Think ()
+void VR_CratePiece_Think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CratePiece_Think);
-	const Ent self = game::self ();
 	float t1 = F(80424); // (read before written on a path: the VM's slot)
 	float life;
 	// if(!self.takedamage && self.vr_cratekind == 3)
@@ -1763,9 +1761,9 @@ void VR_CratePiece_Think ()
 	if (self->alpha <= 0.0500000007f)
 	{
 		// VR_Carry_Forget(self);
-		qc::VR_Carry_Forget(G->self);
+		qc::VR_Carry_Forget(self);
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -2044,28 +2042,28 @@ void VR_Crate_Item (glm::vec3 at, float kind, glm::vec3 mid, glm::vec3 dir)
 	{
 	case 0:
 		game::self ().set (&qfields::classname, QSTRS(51081, "item_shells"));
-		qc::item_shells();
+		qc::item_shells(game::self ());
 		// else if(kind == 1) { self.classname = "item_spikes"; item_spikes(); }
 		break;
 	case 1:
 		game::self ().set (&qfields::classname, QSTRS(51082, "item_spikes"));
-		qc::item_spikes();
+		qc::item_spikes(game::self ());
 		// else if(kind == 2) { self.classname = "item_rockets"; item_rockets(); }
 		break;
 	case 2:
 		game::self ().set (&qfields::classname, QSTRS(51083, "item_rockets"));
-		qc::item_rockets();
+		qc::item_rockets(game::self ());
 		// else if(kind == 3) { self.classname = "item_cells"; item_cells(); }
 		break;
 	case 3:
 		game::self ().set (&qfields::classname, QSTRS(51087, "item_cells"));
-		qc::item_cells();
+		qc::item_cells(game::self ());
 		// else               { self.classname = "item_health"; self.spawnflags = 1; item_health(); } // H_ROTTEN: the small one (15)
 		break;
 	default:
 		game::self ().set (&qfields::classname, QSTRS(54263, "item_health"));
 		game::self ().set (&qfields::spawnflags, 1.0f);
-		qc::item_health();
+		qc::item_health(game::self ());
 		// dprint(sprintf("crate: holds %s\n", self.classname));
 		break;
 	}
@@ -2491,42 +2489,41 @@ across, 32 high; its origin is its middle. "angle": its yaw; "skin": 0 pine, 1 b
 (along its yaw's left). It rests on whatever is below its origin (within 128 units). Placed whatever Crates' options are.
 */
 // vr_crates.qc:1106
-void vr_barrel ()
+void vr_barrel (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_barrel);
-	const Ent self = game::self ();
 	glm::vec3 half;
 	// setmodel(self, "progs/vr_barrel.mdl"); // (precached: VR_Crates_Precache)
-	bi::setmodel (G->self, QSTRS(55092, "progs/vr_barrel.mdl"));
+	bi::setmodel (self, QSTRS(55092, "progs/vr_barrel.mdl"));
 	// vector half = '11.5 11.5 16';
 	half = glm::vec3(11.5f, 11.5f, 16.0f);
 	// if(self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.angles_z = 90;
-		QSETF(G->self, fld::angles_z, 142680, 90.0f);
+		QSETF(self, fld::angles_z, 142680, 90.0f);
 		// half = '16 16 11.5'; // (any yaw: the lying barrel's box round it, the physics' shape is the model's)
 		half = glm::vec3(16.0f, 16.0f, 11.5f);
 	}
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self); // (nomonsters)
-	bi::traceline (self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, G->self);
+	bi::traceline (self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, self);
 	// if(trace_fraction < 1 && !trace_startsolid)
 	if ((G->trace_fraction < 1.0f) && (!G->trace_startsolid))
 	{
 		// self.origin_z = trace_endpos_z + half_z + 0.02;
-		QSETF(G->self, fld::origin_z, 142698, (G->trace_endpos.z + half.z) + 0.0199999996f);
+		QSETF(self, fld::origin_z, 142698, (G->trace_endpos.z + half.z) + 0.0199999996f);
 	}
 	// setsize(self, -1 * half, half);
-	bi::setsize (G->self, -1.0f * half, half);
+	bi::setsize (self, -1.0f * half, half);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.flags = self.flags | FL_ONGROUND;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_ONGROUND_));
 	// self.groundentity = world;
 	self.set (&qfields::groundentity, G->world);
 	// VR_Crate_Setup(self, 1); // (a small crate's health, pieces and sounds)
-	qc::VR_Crate_Setup(G->self, 1.0f);
+	qc::VR_Crate_Setup(self, 1.0f);
 	// };
 }
 
@@ -2647,7 +2644,7 @@ void VR_ImpactFx ()
 void VR_Melee_HitSoundOn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Melee_HitSoundOn (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)), F(OFS_PARM2)).id ();
+	I(OFS_RETURN) = qc::VR_Melee_HitSoundOn (game::self (), Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)), F(OFS_PARM2)).id ();
 }
 void VR_Blunt_HitLayer ()
 {
@@ -2709,7 +2706,7 @@ void VR_Crate_Volume ()
 void VR_Crate_Pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Crate_Pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::VR_Crate_Pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_Crate_ShieldShot ()
@@ -2756,7 +2753,7 @@ void VR_CratePiece_Damage ()
 void VR_CratePiece_Die ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_CratePiece_Die ();
+	qc::VR_CratePiece_Die (game::self ());
 	QCPP_DONEG();
 }
 void VR_CratePiece_Struck ()
@@ -2774,7 +2771,7 @@ void VR_CratePiece_Impact ()
 void VR_CratePiece_Think ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_CratePiece_Think ();
+	qc::VR_CratePiece_Think (game::self ());
 	QCPP_DONEG();
 }
 void VR_CratePiece_Touch ()
@@ -2839,7 +2836,7 @@ void vr_crate ()
 void vr_barrel ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_barrel ();
+	qc::vr_barrel (game::self ());
 	QCPP_DONEG();
 }
 void VR_Crates_Frame ()

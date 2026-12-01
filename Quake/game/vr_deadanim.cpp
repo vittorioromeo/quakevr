@@ -270,11 +270,10 @@ void VR_DeadAnim_Frame ()
 }
 
 // vr_deadanim.qc:122
-Ent VR_DeadAnim_Nearest (float xLive)
+Ent VR_DeadAnim_Nearest (Ent self, float xLive)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_Nearest);
-	const Ent self = game::self ();
 	float bestDist, t0, t1;
 	int ternary = I(77503); // (read before written on a path: the VM's slot)
 	int best, m;
@@ -380,7 +379,7 @@ void VR_DeadAnim_Test (float xMode)
 		QCPP_LEAVE(); return;
 	}
 	// entity m = VR_DeadAnim_Nearest(xMode != 5 && xMode != 7);
-	m = qc::VR_DeadAnim_Nearest(float(float(xMode != 5.0f) && float(xMode != 7.0f))).ofs ();
+	m = qc::VR_DeadAnim_Nearest(game::self (), float(float(xMode != 5.0f) && float(xMode != 7.0f))).ofs ();
 	// if(m == world)
 	if (m == G->world.ofs ())
 	{
@@ -428,7 +427,7 @@ void VR_DeadAnim_Test (float xMode)
 		if (E(m)->ad_classtype == G->ad_CT_MONZOMBIEK)
 		{
 			// ad_zombiek_knockdown();
-			qc::ad_zombiek_knockdown();
+			qc::ad_zombiek_knockdown(game::self ());
 			// r = 1;
 			r = 1.0f;
 			// else if(m.ad_classtype == ad_CT_MONZOMBIE || m.ad_classtype == ad_CT_MONMUMMY)
@@ -438,7 +437,7 @@ void VR_DeadAnim_Test (float xMode)
 			if (E(m)->ad_classtype == G->ad_CT_MONZOMBIE || E(m)->ad_classtype == G->ad_CT_MONMUMMY)
 			{
 				// ad_zombie_paine1();
-				qc::ad_zombie_paine1();
+				qc::ad_zombie_paine1(game::self ());
 				// r = 1;
 				r = 1.0f;
 				// else if(m.classname == "monster_zombie")
@@ -446,7 +445,7 @@ void VR_DeadAnim_Test (float xMode)
 			else if (QCPP_SEQ(E(m)->classname, QSTR(53635, "monster_zombie")))
 			{
 				// zombie_paine1();
-				qc::zombie_paine1();
+				qc::zombie_paine1(game::self ());
 				// r = 1;
 				r = 1.0f;
 			}
@@ -491,7 +490,7 @@ void VR_DeadAnim_Test (float xMode)
 		if (E(m)->ad_classtype == G->ad_CT_MONZOMBIEK)
 		{
 			// ad_zombiek_onground(ad_MONAI_ZOMBIEFLR);
-			qc::ad_zombiek_onground(G->TRUE_);
+			qc::ad_zombiek_onground(game::self (), G->TRUE_);
 			// r = 1;
 			r = 1.0f;
 			// else if(m.ad_classtype == ad_CT_MONZOMBIE || m.ad_classtype == ad_CT_MONMUMMY)
@@ -501,7 +500,7 @@ void VR_DeadAnim_Test (float xMode)
 			if (E(m)->ad_classtype == G->ad_CT_MONZOMBIE || E(m)->ad_classtype == G->ad_CT_MONMUMMY)
 			{
 				// ad_zombie_onground(ad_MONAI_ZOMBIEFLR);
-				qc::ad_zombie_onground(G->TRUE_);
+				qc::ad_zombie_onground(game::self (), G->TRUE_);
 				// r = 1;
 				r = 1.0f;
 			}
@@ -606,7 +605,7 @@ void VR_DeadAnim_Frame ()
 void VR_DeadAnim_Nearest ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DeadAnim_Nearest (F(OFS_PARM0)).ofs ();
+	I(OFS_RETURN) = qc::VR_DeadAnim_Nearest (game::self (), F(OFS_PARM0)).ofs ();
 }
 void VR_DeadAnim_Test ()
 {

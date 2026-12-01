@@ -35,11 +35,10 @@ namespace qc
 {
 
 // honey_weapons.qc:2
-void splashy ()
+void splashy (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::splashy);
-	const Ent self = game::self ();
 	// spawn_tfog(self.origin);
 	qc::spawn_tfog(self->origin);
 	// self.think = splashy;
@@ -86,7 +85,7 @@ namespace qct
 void splashy ()
 {
 	float *const qg = qcvm->globals;
-	qc::splashy ();
+	qc::splashy (game::self ());
 	QCPP_DONEG();
 }
 void poopy ()

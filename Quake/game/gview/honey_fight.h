@@ -7,9 +7,7 @@
 
 struct qgv_honey_fight
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[2];
+	int _0[31];
 	float time; // 31
 	int _32[46];
 	game::Ent trace_ent; // 78

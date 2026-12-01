@@ -46,14 +46,13 @@ namespace qc
 {
 
 // copper/cu_explobox.qc:22
-void cu_explobox_respawn ()
+void cu_explobox_respawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_respawn);
-	const Ent self = game::self ();
 	int cu_who;
 	// entity cu_who = cu_find_touching(cu_FALSE);
-	cu_who = qc::cu_find_touching(G->cVR_OffHand).ofs ();
+	cu_who = qc::cu_find_touching(self, G->cVR_OffHand).ofs ();
 	// if (cu_who) // solid, can't respawn if blocked
 	if (cu_who)
 	{
@@ -81,25 +80,24 @@ void cu_explobox_respawn ()
 	// self.alpha = 1;
 	self.set (&qfields::alpha, 1.0f);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// cu_bmodel_lightstyle(self, 1);
-	qc::cu_bmodel_lightstyle(G->self, 1.0f);
+	qc::cu_bmodel_lightstyle(self, 1.0f);
 	// cu_ItemPiff();
-	qc::cu_ItemPiff();
+	qc::cu_ItemPiff(self);
 	// }
 }
 
 // copper/cu_explobox.qc:45
-void cu_explobox_flicker ()
+void cu_explobox_flicker (Ent self)
 {
 	const FnFrame frame (fnum::cu_explobox_flicker);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.ltime >= self.cu_attack_finished)
 	if (self->ltime >= self->cu_attack_finished)
 	{
 		// cu_explobox_respawn();
-		qc::cu_explobox_respawn();
+		qc::cu_explobox_respawn(self);
 		// return;
 		return;
 	}
@@ -114,21 +112,20 @@ void cu_explobox_flicker ()
 }
 
 // copper/cu_explobox.qc:58
-void cu_explobox_prespawn ()
+void cu_explobox_prespawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_prespawn);
-	const Ent self = game::self ();
 	// self.model = self.wad;  // restore original model
 	self.set (&qfields::model, self->wad);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.enemy = world;
 	self.set (&qfields::enemy, G->world);
 	// self.think = cu_explobox_flicker;
 	self.set (&qfields::think, G->cu_explobox_flicker);
 	// cu_explobox_flicker();
-	qc::cu_explobox_flicker();
+	qc::cu_explobox_flicker(self);
 	// }
 }
 
@@ -196,7 +193,7 @@ void cu_explobox_explode_go ()
 		// cu_SUB_UseTargets();
 		qc::cu_SUB_UseTargets();
 		// cu_SUB_Remove();
-		qc::cu_SUB_Remove();
+		qc::cu_SUB_Remove(game::self ());
 	}
 	// self.wad = self.model;
 	game::self ().set (&qfields::wad, E(G->self)->model);
@@ -213,7 +210,7 @@ void cu_explobox_explode_go ()
 	F(OFS_RETURN) = qc::cu_max(E(G->self)->ltime + 0.0500000007f, E(G->self)->cu_attack_finished - 3.5f);
 	game::self ().set (&qfields::nextthink, F(OFS_RETURN));
 	// cu_playercount_convert(count);
-	qc::cu_playercount_convert(fld::count);
+	qc::cu_playercount_convert(game::self (), fld::count);
 	// if (self.count > 0)  // only respawn 'count' more times
 	if (E(G->self)->count > 0.0f)
 	{
@@ -231,18 +228,17 @@ void cu_explobox_explode_go ()
 			// cu_SUB_UseTargets();
 			qc::cu_SUB_UseTargets();
 			// cu_SUB_Remove();
-			qc::cu_SUB_Remove();
+			qc::cu_SUB_Remove(game::self ());
 		}
 		// }
 	}
 }
 
 // copper/cu_explobox.qc:128
-void cu_explobox_explode ()
+void cu_explobox_explode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_explode);
-	const Ent self = game::self ();
 	// if (self.think == cu_explobox_explode_go)
 	if (self->think == G->cu_explobox_explode_go)
 	{
@@ -281,11 +277,10 @@ void cu_barrel_explode ()
 }
 
 // copper/cu_explobox.qc:151
-void cu_explobox_appear ()
+void cu_explobox_appear (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_appear);
-	const Ent self = game::self ();
 	// if (self.solid != -1)
 	if (self->solid != -1.0f)
 	{
@@ -295,22 +290,21 @@ void cu_explobox_appear ()
 		self.set (&qfields::movetype, G->AID_PLASMA_);
 	}
 	// setorigin (self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// setmodel (self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// cu_bmodel_lightstyle(self, 1);
-	qc::cu_bmodel_lightstyle(G->self, 1.0f);
+	qc::cu_bmodel_lightstyle(self, 1.0f);
 	// self.use = cu_explobox_use;
 	self.set (&qfields::use, G->cu_explobox_use);
 	// }
 }
 
 // copper/cu_explobox.qc:165
-void cu_explobox_start_invis ()
+void cu_explobox_start_invis (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_start_invis);
-	const Ent self = game::self ();
 	// self.use = cu_explobox_appear;
 	self.set (&qfields::use, G->cu_explobox_appear);
 	// self.solid = cu_SOLID_NOT;
@@ -320,16 +314,15 @@ void cu_explobox_start_invis ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// cu_bmodel_lightstyle(self, 0);
-	qc::cu_bmodel_lightstyle(G->self, 0.0f);
+	qc::cu_bmodel_lightstyle(self, 0.0f);
 	// }
 }
 
 // copper/cu_explobox.qc:175
-void cu_explobox_setup ()
+void cu_explobox_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_setup);
-	const Ent self = game::self ();
 	// cu_precache_sound_safe ("weapons/r_exp3.wav");
 	qc::cu_precache_sound_safe(QSTRS(55486, "weapons/r_exp3.wav"));
 	// if (self.spawnflags & 1)
@@ -376,7 +369,7 @@ void cu_explobox_setup ()
 	if ((float)((int)self->spawnflags & (int)128.0f) != 0.0f)
 	{
 		// cu_explobox_start_invis();
-		qc::cu_explobox_start_invis();
+		qc::cu_explobox_start_invis(self);
 		// return;
 		return;
 	}
@@ -396,18 +389,17 @@ void cu_explobox_setup ()
 }
 
 // copper/cu_explobox.qc:214
-void cu_explobox_drop ()
+void cu_explobox_drop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_drop);
-	const Ent self = game::self ();
 	glm::vec3 cu_bottom;
 	// vector cu_bottom = self.origin + (self.mins + self.maxs) / 2;
 	cu_bottom = self->origin + ((self->mins + self->maxs) * 0.5f);
 	// cu_bottom_z = self.origin_z;
 	cu_bottom.z = self->origin.z;
 	// traceline(cu_bottom, cu_bottom + '0 0 -512', cu_TRUE, self);
-	bi::traceline (cu_bottom, cu_bottom + glm::vec3(0.0f, 0.0f, -512.0f), G->TRUE_, G->self);
+	bi::traceline (cu_bottom, cu_bottom + glm::vec3(0.0f, 0.0f, -512.0f), G->TRUE_, self);
 	// if (trace_allsolid || trace_fraction == 1.0 || trace_fraction == 0.0)
 	if ((G->trace_allsolid || (G->trace_fraction == 1.0f)) || (G->trace_fraction == 0.0f))
 	{
@@ -419,7 +411,7 @@ void cu_explobox_drop ()
 	// cu_bottom_z = trace_endpos_z;
 	cu_bottom.z = G->trace_endpos.z;
 	// setorigin(self, cu_bottom);
-	bi::setorigin (G->self, cu_bottom);
+	bi::setorigin (self, cu_bottom);
 	// self.movetype = cu_MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// }
@@ -436,14 +428,13 @@ will do enough damage to set off other barrels at up to ~172u distance (center t
 "count"		will only respawn 'count' times
 */
 // copper/cu_explobox.qc:258
-void cu_misc_explobox ()
+void cu_misc_explobox (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_explobox);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -451,13 +442,13 @@ void cu_misc_explobox ()
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// cu_precache_model_safe ("maps/b_explob.bsp");
-	qc::cu_precache_model_safe(QSTRS(56726, "maps/b_explob.bsp"));
+	qc::cu_precache_model_safe(self, QSTRS(56726, "maps/b_explob.bsp"));
 	// setmodel (self, "maps/b_explob.bsp");
-	bi::setmodel (G->self, QSTRS(56726, "maps/b_explob.bsp"));
+	bi::setmodel (self, QSTRS(56726, "maps/b_explob.bsp"));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,150);
 	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 150.0f));
 	// cu_explobox_setup();
-	qc::cu_explobox_setup();
+	qc::cu_explobox_setup(self);
 	// }
 }
 
@@ -472,14 +463,13 @@ will do enough damage to set off other barrels at up to ~128u distance (center t
 "count"		will only respawn 'count' times
 */
 // copper/cu_explobox.qc:286
-void cu_misc_explobox2 ()
+void cu_misc_explobox2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_explobox2);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -487,13 +477,13 @@ void cu_misc_explobox2 ()
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// cu_precache_model2_safe ("maps/b_exbox2.bsp");
-	qc::cu_precache_model2_safe(QSTRS(56728, "maps/b_exbox2.bsp"));
+	qc::cu_precache_model2_safe(self, QSTRS(56728, "maps/b_exbox2.bsp"));
 	// setmodel (self, "maps/b_exbox2.bsp");
-	bi::setmodel (G->self, QSTRS(56728, "maps/b_exbox2.bsp"));
+	bi::setmodel (self, QSTRS(56728, "maps/b_exbox2.bsp"));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,100);
 	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 100.0f));
 	// cu_explobox_setup();
-	qc::cu_explobox_setup();
+	qc::cu_explobox_setup(self);
 	// }
 }
 
@@ -509,14 +499,13 @@ Keyvalues:
 "count"		will only respawn 'count' times
 */
 // copper/cu_explobox.qc:316
-void cu_func_explobox ()
+void cu_func_explobox (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_explobox);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -524,13 +513,13 @@ void cu_func_explobox ()
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self,self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// self.dmg = cu_zeroconvertdefault(self.dmg,150);
 	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 150.0f));
 	// cu_bmodel_lightstyle(self, 1);
-	qc::cu_bmodel_lightstyle(G->self, 1.0f);
+	qc::cu_bmodel_lightstyle(self, 1.0f);
 	// cu_explobox_setup();
-	qc::cu_explobox_setup();
+	qc::cu_explobox_setup(self);
 	// }
 }
 } // namespace qc
@@ -541,19 +530,19 @@ namespace qct
 void cu_explobox_respawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_explobox_respawn ();
+	qc::cu_explobox_respawn (game::self ());
 	QCPP_DONEG();
 }
 void cu_explobox_flicker ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_explobox_flicker ();
+	qc::cu_explobox_flicker (game::self ());
 	QCPP_DONEG();
 }
 void cu_explobox_prespawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_explobox_prespawn ();
+	qc::cu_explobox_prespawn (game::self ());
 	QCPP_DONEG();
 }
 void cu_explobox_explode_go ()
@@ -565,7 +554,7 @@ void cu_explobox_explode_go ()
 void cu_explobox_explode ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_explobox_explode ();
+	qc::cu_explobox_explode (game::self ());
 	QCPP_DONEG();
 }
 void cu_explobox_use ()
@@ -583,43 +572,43 @@ void cu_barrel_explode ()
 void cu_explobox_appear ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_explobox_appear ();
+	qc::cu_explobox_appear (game::self ());
 	QCPP_DONEG();
 }
 void cu_explobox_start_invis ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_explobox_start_invis ();
+	qc::cu_explobox_start_invis (game::self ());
 	QCPP_DONEG();
 }
 void cu_explobox_setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_explobox_setup ();
+	qc::cu_explobox_setup (game::self ());
 	QCPP_DONEG();
 }
 void cu_explobox_drop ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_explobox_drop ();
+	qc::cu_explobox_drop (game::self ());
 	QCPP_DONEG();
 }
 void cu_misc_explobox ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_misc_explobox ();
+	qc::cu_misc_explobox (game::self ());
 	QCPP_DONEG();
 }
 void cu_misc_explobox2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_misc_explobox2 ();
+	qc::cu_misc_explobox2 (game::self ());
 	QCPP_DONEG();
 }
 void cu_func_explobox ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_func_explobox ();
+	qc::cu_func_explobox (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -45,11 +45,10 @@ namespace qc
 {
 
 // honey_misc.qc:2
-void light_fade_in ()
+void light_fade_in (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_fade_in);
-	const Ent self = game::self ();
 	// if(self.cnt == 0)   lightstyle(self.style, "b");
 	switch (qcpp_case(self->cnt))
 	{
@@ -111,11 +110,10 @@ void light_fade_in ()
 }
 
 // honey_misc.qc:22
-void light_fade_out ()
+void light_fade_out (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_fade_out);
-	const Ent self = game::self ();
 	// if(self.cnt == 11)  lightstyle(self.style, "l");
 	switch (qcpp_case(self->cnt))
 	{
@@ -177,11 +175,10 @@ void light_fade_out ()
 }
 
 // honey_misc.qc:42
-void model_candle_think ()
+void model_candle_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::model_candle_think);
-	const Ent self = game::self ();
 	// self.frame = self.frame + 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
 	// if(self.frame > 3)
@@ -196,7 +193,7 @@ void model_candle_think ()
 }
 
 // honey_misc.qc:50
-void model_candle ()
+void model_candle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::model_candle);
@@ -205,28 +202,27 @@ void model_candle ()
 	t0 = bi::fileexists (QSTRS(58131, "progs/candle.mdl"));
 	if (!QI(t0))
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// precache_model("progs/candle.mdl");
 	bi::precache_model (QSTRS(58131, "progs/candle.mdl"));
 	// setmodel(self, "progs/candle.mdl");
-	bi::setmodel (G->self, QSTRS(58131, "progs/candle.mdl"));
+	bi::setmodel (self, QSTRS(58131, "progs/candle.mdl"));
 	// };
 }
 
 // honey_misc.qc:62
-void air_bubbles_use ()
+void air_bubbles_use (Ent self)
 {
 	const FnFrame frame (fnum::air_bubbles_use);
-	const Ent self = game::self ();
 	// self.state = 1 - self.state;
 	self.set (&qfields::state, 1.0f - self->state);
 	// if(self.state){ //switch them on
 	if (self->state != 0.0f)
 	{
 		// make_bubbles();
-		qc::make_bubbles();
+		qc::make_bubbles(self);
 		// }
 		return;
 	}
@@ -236,39 +232,36 @@ void air_bubbles_use ()
 }
 
 // honey_misc.qc:73
-void wow_whoa_plopp ()
+void wow_whoa_plopp (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wow_whoa_plopp);
-	const Ent self = game::self ();
 	// precache_sound("honey/blaahd.wav");
 	bi::precache_sound (QSTRS(62822, "honey/blaahd.wav"));
 	// ambientsound(self.origin, "honey/blaahd.wav", 1, ATTN_STATIC);
 	bi::ambientsound (self->origin, QSTRS(62822, "honey/blaahd.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_Remove();
-	qc::SUB_Remove ();
+	qc::SUB_Remove (self);
 	// }
 }
 
 // honey_misc.qc:90
-void ambient_use ()
+void ambient_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_use);
-	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, self.volume, self.delay);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, self->delay);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise, self->volume, self->delay);
 	// self.use = SUB_Null;
 	self.set (&qfields::use, G->SUB_Null);
 	// }
 }
 
 // honey_misc.qc:96
-void ambient_machine ()
+void ambient_machine (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_machine);
-	const Ent self = game::self ();
 	// self.noise = "honey/machine.wav";
 	self.set (&qfields::noise, QSTRS(62823, "honey/machine.wav"));
 	// if(!self.volume) self.volume = 0.7;
@@ -289,26 +282,24 @@ void ambient_machine ()
 }
 
 // honey_misc.qc:105
-void ambient_teleport ()
+void ambient_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_teleport);
-	const Ent self = game::self ();
 	// precache_sound("ambience/hum1.wav");
 	bi::precache_sound (QSTRS(56864, "ambience/hum1.wav"));
 	// ambientsound(self.origin, "ambience/hum1.wav",0.5 , ATTN_STATIC);
 	bi::ambientsound (self->origin, QSTRS(56864, "ambience/hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_Remove();
-	qc::SUB_Remove ();
+	qc::SUB_Remove (self);
 	// }
 }
 
 // honey_misc.qc:113
-void ambient_secret_think ()
+void ambient_secret_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_secret_think);
-	const Ent self = game::self ();
 	float rnd, rnd2, t0;
 	// rnd = random();
 	rnd = qbi::random();
@@ -323,25 +314,25 @@ void ambient_secret_think ()
 		if (rnd < 0.25f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting1.wav",rnd2 , 1.2);
-			qc::sound(G->self, G->cVR_OffHand, QSTRS(61169, "honey/ting1.wav"), rnd2, 1.20000005f);
+			qc::sound(self, G->cVR_OffHand, QSTRS(61169, "honey/ting1.wav"), rnd2, 1.20000005f);
 			// else if(rnd < 0.5)
 		}
 		else if (rnd < 0.5f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting2.wav",rnd2 , 1.2);
-			qc::sound(G->self, G->cVR_OffHand, QSTRS(61170, "honey/ting2.wav"), rnd2, 1.20000005f);
+			qc::sound(self, G->cVR_OffHand, QSTRS(61170, "honey/ting2.wav"), rnd2, 1.20000005f);
 			// else if(rnd < 0.75)
 		}
 		else if (rnd < 0.75f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting3.wav",rnd2 , 1.2);
-			qc::sound(G->self, G->cVR_OffHand, QSTRS(61171, "honey/ting3.wav"), rnd2, 1.20000005f);
+			qc::sound(self, G->cVR_OffHand, QSTRS(61171, "honey/ting3.wav"), rnd2, 1.20000005f);
 			// else
 			// sound(self, CHAN_AUTO, "honey/ting4.wav",rnd2 , 1.2);
 		}
 		else
 		{
-			qc::sound(G->self, G->cVR_OffHand, QSTRS(61172, "honey/ting4.wav"), rnd2, 1.20000005f);
+			qc::sound(self, G->cVR_OffHand, QSTRS(61172, "honey/ting4.wav"), rnd2, 1.20000005f);
 			// rnd = 0.2 + 3 * random();
 		}
 	}
@@ -369,7 +360,7 @@ Ent ambient_secret_spawn (glm::vec3 org)
 	{
 		const SelfScope selfScope{Ent (ambi)};
 		// ambient_secret_think();
-		qc::ambient_secret_think();
+		qc::ambient_secret_think(game::self ());
 		// self = oself;
 	}
 	// return ambi;
@@ -383,61 +374,61 @@ namespace qct
 void light_fade_in ()
 {
 	float *const qg = qcvm->globals;
-	qc::light_fade_in ();
+	qc::light_fade_in (game::self ());
 	QCPP_DONEG();
 }
 void light_fade_out ()
 {
 	float *const qg = qcvm->globals;
-	qc::light_fade_out ();
+	qc::light_fade_out (game::self ());
 	QCPP_DONEG();
 }
 void model_candle_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::model_candle_think ();
+	qc::model_candle_think (game::self ());
 	QCPP_DONEG();
 }
 void model_candle ()
 {
 	float *const qg = qcvm->globals;
-	qc::model_candle ();
+	qc::model_candle (game::self ());
 	QCPP_DONEG();
 }
 void air_bubbles_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::air_bubbles_use ();
+	qc::air_bubbles_use (game::self ());
 	QCPP_DONEG();
 }
 void wow_whoa_plopp ()
 {
 	float *const qg = qcvm->globals;
-	qc::wow_whoa_plopp ();
+	qc::wow_whoa_plopp (game::self ());
 	QCPP_DONEG();
 }
 void ambient_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::ambient_use ();
+	qc::ambient_use (game::self ());
 	QCPP_DONEG();
 }
 void ambient_machine ()
 {
 	float *const qg = qcvm->globals;
-	qc::ambient_machine ();
+	qc::ambient_machine (game::self ());
 	QCPP_DONEG();
 }
 void ambient_teleport ()
 {
 	float *const qg = qcvm->globals;
-	qc::ambient_teleport ();
+	qc::ambient_teleport (game::self ());
 	QCPP_DONEG();
 }
 void ambient_secret_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::ambient_secret_think ();
+	qc::ambient_secret_think (game::self ());
 	QCPP_DONEG();
 }
 void ambient_secret_spawn ()

@@ -586,11 +586,10 @@ void dprint_str_v_str (Str s1, glm::vec3 v, Str s2)
 }
 
 // honey_subs2.qc:376
-void SUB_CalcMoveRotate (glm::vec3 tdest, float tspeed, glm::vec3 tangle, game::Fn func)
+void SUB_CalcMoveRotate (Ent self, glm::vec3 tdest, float tspeed, glm::vec3 tangle, game::Fn func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMoveRotate);
-	const Ent self = game::self ();
 	float len, traveltime;
 	glm::vec3 vdestdelta, adestdelta, v0;
 	// if(!tspeed)
@@ -681,11 +680,10 @@ void SUB_CalcMoveRotate (glm::vec3 tdest, float tspeed, glm::vec3 tangle, game::
 }
 
 // honey_subs2.qc:441
-void SUB_CalcMoveRotateTime (glm::vec3 tdest, float ttime, glm::vec3 tangle, game::Fn func)
+void SUB_CalcMoveRotateTime (Ent self, glm::vec3 tdest, float ttime, glm::vec3 tangle, game::Fn func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMoveRotateTime);
-	const Ent self = game::self ();
 	[[maybe_unused]] float travelspeed;
 	float len;
 	glm::vec3 vdestdelta, adestdelta, v0;
@@ -791,11 +789,10 @@ void SUB_CalcMoveRotateDone ()
 }
 
 // honey_subs2.qc:576
-void SUB_CalcMoveSpline (glm::vec3 tdest, glm::vec3 tangle, float ttime, float cpOffset, glm::vec3 aOffset, game::Fn func)
+void SUB_CalcMoveSpline (Ent self, glm::vec3 tdest, glm::vec3 tangle, float ttime, float cpOffset, glm::vec3 aOffset, game::Fn func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMoveSpline);
-	const Ent self = game::self ();
 	glm::vec3 a;
 	// if(!cpOffset) cpOffset = 128;
 	if (!QI(cpOffset))
@@ -843,16 +840,15 @@ void SUB_CalcMoveSpline (glm::vec3 tdest, glm::vec3 tangle, float ttime, float c
 	// self.think = SUB_CalcMoveSplineTick;
 	self.set (&qfields::think, G->SUB_CalcMoveSplineTick);
 	// SUB_CalcMoveSplineTick();
-	qc::SUB_CalcMoveSplineTick();
+	qc::SUB_CalcMoveSplineTick(self);
 	// }
 }
 
 // honey_subs2.qc:620
-void SUB_CalcMoveSpline_norotate (glm::vec3 tdest, glm::vec3 tangle, float ttime, float cpOffset, game::Fn func)
+void SUB_CalcMoveSpline_norotate (Ent self, glm::vec3 tdest, glm::vec3 tangle, float ttime, float cpOffset, game::Fn func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMoveSpline_norotate);
-	const Ent self = game::self ();
 	glm::vec3 a;
 	// if(!cpOffset) cpOffset = 128;
 	if (!QI(cpOffset))
@@ -898,16 +894,15 @@ void SUB_CalcMoveSpline_norotate (glm::vec3 tdest, glm::vec3 tangle, float ttime
 	// self.think = SUB_CalcMoveSplineTick_norotate;
 	self.set (&qfields::think, G->SUB_CalcMoveSplineTick_norotate);
 	// SUB_CalcMoveSplineTick_norotate();
-	qc::SUB_CalcMoveSplineTick_norotate();
+	qc::SUB_CalcMoveSplineTick_norotate(self);
 	// }
 }
 
 // honey_subs2.qc:669
-void SUB_CalcMoveSplineTick ()
+void SUB_CalcMoveSplineTick (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMoveSplineTick);
-	const Ent self = game::self ();
 	glm::vec3 nextOrigin, nextAngle;
 	// self.currentTick = self.currentTick + 1;
 	self.set (&qfields::currentTick, self->currentTick + 1.0f);
@@ -915,11 +910,11 @@ void SUB_CalcMoveSplineTick ()
 	if (self->currentTick < self->numTicks)
 	{
 		// nextOrigin = InterpolatePoint();
-		nextOrigin = qc::InterpolatePoint();
+		nextOrigin = qc::InterpolatePoint(self);
 		// nextAngle = InterpolateAngle();
-		nextAngle = qc::InterpolateAngle();
+		nextAngle = qc::InterpolateAngle(self);
 		// SUB_CalcMoveRotateTime(nextOrigin, 0.1, nextAngle, SUB_CalcMoveSplineTick);
-		qc::SUB_CalcMoveRotateTime(nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineTick);
+		qc::SUB_CalcMoveRotateTime(self, nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineTick);
 		// }
 		return;
 	}
@@ -928,16 +923,15 @@ void SUB_CalcMoveSplineTick ()
 	// nextAngle = self.s_finalangle;
 	nextAngle = self->s_finalangle;
 	// SUB_CalcMoveRotateTime(nextOrigin, 0.1, nextAngle, SUB_CalcMoveSplineDone);
-	qc::SUB_CalcMoveRotateTime(nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineDone);
+	qc::SUB_CalcMoveRotateTime(self, nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineDone);
 	// }
 }
 
 // honey_subs2.qc:690
-void SUB_CalcMoveSplineTick_norotate ()
+void SUB_CalcMoveSplineTick_norotate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMoveSplineTick_norotate);
-	const Ent self = game::self ();
 	glm::vec3 nextOrigin;
 	// self.currentTick = self.currentTick + 1;
 	self.set (&qfields::currentTick, self->currentTick + 1.0f);
@@ -945,16 +939,16 @@ void SUB_CalcMoveSplineTick_norotate ()
 	if (self->currentTick < self->numTicks)
 	{
 		// nextOrigin = InterpolatePoint();
-		nextOrigin = qc::InterpolatePoint();
+		nextOrigin = qc::InterpolatePoint(self);
 		// SUB_CalcMove_time(nextOrigin, 0.1, SUB_CalcMoveSplineTick_norotate);
-		qc::SUB_CalcMove_time(nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineTick_norotate);
+		qc::SUB_CalcMove_time(self, nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineTick_norotate);
 		// }
 		return;
 	}
 	// nextOrigin = self.s_p3;
 	nextOrigin = self->s_p3;
 	// SUB_CalcMove_time(nextOrigin, 0.1, SUB_CalcMoveSplineDone_norotate);
-	qc::SUB_CalcMove_time(nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineDone_norotate);
+	qc::SUB_CalcMove_time(self, nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineDone_norotate);
 	// }
 }
 
@@ -1051,10 +1045,9 @@ float B4_ (float t)
 }
 
 // honey_subs2.qc:749
-glm::vec3 InterpolatePoint ()
+glm::vec3 InterpolatePoint (Ent self)
 {
 	const FnFrame frame (fnum::InterpolatePoint);
-	const Ent self = game::self ();
 	float t;
 	glm::vec3 ret, v0;
 	// t = 1 - (self.currentTick / self.numTicks);
@@ -1079,11 +1072,10 @@ glm::vec3 InterpolatePoint ()
 }
 
 // honey_subs2.qc:766
-glm::vec3 InterpolateAngle ()
+glm::vec3 InterpolateAngle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::InterpolateAngle);
-	const Ent self = game::self ();
 	float t;
 	glm::vec3 A_, B_, C_, AB_, BC_, DE_;
 	// t = self.currentTick / self.numTicks;
@@ -1131,7 +1123,7 @@ void SUB_DoLater_think ()
 	// activator = oactivator;
 	G->activator = Ent (oactivator);
 	// SUB_Remove();
-	qc::SUB_Remove();
+	qc::SUB_Remove(game::self ());
 	// }
 }
 
@@ -1461,13 +1453,13 @@ void dprint_str_v_str ()
 void SUB_CalcMoveRotate ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CalcMoveRotate (QV(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), game::Fn (I(OFS_PARM3)));
+	qc::SUB_CalcMoveRotate (game::self (), QV(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), game::Fn (I(OFS_PARM3)));
 	QCPP_DONEG();
 }
 void SUB_CalcMoveRotateTime ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CalcMoveRotateTime (QV(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), game::Fn (I(OFS_PARM3)));
+	qc::SUB_CalcMoveRotateTime (game::self (), QV(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), game::Fn (I(OFS_PARM3)));
 	QCPP_DONEG();
 }
 void SUB_CalcMoveRotateDone ()
@@ -1479,25 +1471,25 @@ void SUB_CalcMoveRotateDone ()
 void SUB_CalcMoveSpline ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CalcMoveSpline (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), QV(OFS_PARM4), game::Fn (I(OFS_PARM5)));
+	qc::SUB_CalcMoveSpline (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), QV(OFS_PARM4), game::Fn (I(OFS_PARM5)));
 	QCPP_DONEG();
 }
 void SUB_CalcMoveSpline_norotate ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CalcMoveSpline_norotate (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), game::Fn (I(OFS_PARM4)));
+	qc::SUB_CalcMoveSpline_norotate (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), game::Fn (I(OFS_PARM4)));
 	QCPP_DONEG();
 }
 void SUB_CalcMoveSplineTick ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CalcMoveSplineTick ();
+	qc::SUB_CalcMoveSplineTick (game::self ());
 	QCPP_DONEG();
 }
 void SUB_CalcMoveSplineTick_norotate ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CalcMoveSplineTick_norotate ();
+	qc::SUB_CalcMoveSplineTick_norotate (game::self ());
 	QCPP_DONEG();
 }
 void SUB_CalcMoveSplineDone ()
@@ -1535,13 +1527,13 @@ void B4_ ()
 void InterpolatePoint ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::InterpolatePoint ();
+	const glm::vec3 r = qc::InterpolatePoint (game::self ());
 	QSETV(OFS_RETURN, r);
 }
 void InterpolateAngle ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::InterpolateAngle ();
+	const glm::vec3 r = qc::InterpolateAngle (game::self ());
 	QSETV(OFS_RETURN, r);
 }
 void SUB_DoLater_think ()

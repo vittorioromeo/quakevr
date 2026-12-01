@@ -7,9 +7,7 @@
 
 struct qgv_hip_mon_spike
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[6];
+	int _0[35];
 	float deathmatch; // 35
 	int _36[583];
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619

@@ -138,11 +138,10 @@ float VR_Debris_Is (Ent e)
 }
 
 // vr_debris.qc:57
-void VR_Debris_Impact (float xSpeed)
+void VR_Debris_Impact (Ent self, float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Debris_Impact);
-	const Ent self = game::self ();
 	float t0;
 	// if(xSpeed < 1.5 || time < self.vr_debris_sound + 0.1)
 	if (xSpeed < 1.5f || G->time < (self->vr_debris_sound + 0.100000001f))
@@ -222,11 +221,10 @@ first rock if not given. "angle": its yaw; "skin": which of its skins. Its size 
 rests on whatever is below its origin (within 128 units). Placed whatever Rocks and Bricks' options are.
 */
 // vr_debris.qc:98
-void vr_debris_piece ()
+void vr_debris_piece (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_debris_piece);
-	const Ent self = game::self ();
 	float kind;
 	// if(self.model == "")
 	if (QCPP_SEQ(self->model, QSTR(53425, "")))
@@ -235,25 +233,25 @@ void vr_debris_piece ()
 		self.set (&qfields::model, QSTRS(53712, "progs/vr_rock1.mdl"));
 	}
 	// setmodel(self, self.model); // (precached: VR_Debris_Precache)
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
-	bi::traceline (self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, G->self);
+	bi::traceline (self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, self);
 	// setorigin(self, trace_endpos);
-	bi::setorigin (G->self, G->trace_endpos);
+	bi::setorigin (self, G->trace_endpos);
 	// float kind = debrisplace(self);
-	kind = bi::debrisplace (G->self);
+	kind = bi::debrisplace (self);
 	// if(!kind)
 	if (!QI(kind))
 	{
 		// dprint(sprintf("vr_debris_piece at %v: %s is not a rock or a brick\n", self.origin, self.model));
 		bi::dprint (bi::sprintf (QSTRS(55075, "vr_debris_piece at %v: %s is not a rock or a brick\n"), self->origin, self->model.bits ()));
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// VR_Debris_Setup(self, kind);
-	qc::VR_Debris_Setup(G->self, kind);
+	qc::VR_Debris_Setup(self, kind);
 	// };
 }
 
@@ -334,7 +332,7 @@ void VR_Debris_Is ()
 void VR_Debris_Impact ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Debris_Impact (F(OFS_PARM0));
+	qc::VR_Debris_Impact (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void VR_Debris_Touch ()
@@ -352,7 +350,7 @@ void VR_Debris_Setup ()
 void vr_debris_piece ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_debris_piece ();
+	qc::vr_debris_piece (game::self ());
 	QCPP_DONEG();
 }
 void VR_Debris_Frame ()

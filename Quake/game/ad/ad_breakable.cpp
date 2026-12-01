@@ -90,11 +90,10 @@ namespace qc
 {
 
 // ad/ad_breakable.qc:376
-void ad_breakable_remove ()
+void ad_breakable_remove (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_remove);
-	const Ent self = game::self ();
 	// self.think = ad_model_fade;
 	self.set (&qfields::think, G->ad_model_fade);
 	// self.nextthink = time + 0.1;
@@ -105,16 +104,15 @@ void ad_breakable_remove ()
 }
 
 // ad/ad_breakable.qc:384
-void ad_breakable_checkfloor ()
+void ad_breakable_checkfloor (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_checkfloor);
-	const Ent self = game::self ();
 	// if (self.ad_pain_finished > time) {
 	if (self->ad_pain_finished > G->time)
 	{
 		// ad_ent_floorcheck(self, ad_FLOOR_TRACE_BREAK);
-		qc::ad_ent_floorcheck(G->self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		qc::ad_ent_floorcheck(self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		// self.think = ad_breakable_checkfloor;
 		self.set (&qfields::think, G->ad_breakable_checkfloor);
 		// self.nextthink = time + 0.1;
@@ -123,16 +121,15 @@ void ad_breakable_checkfloor ()
 		return;
 	}
 	// else ad_breakable_remove();
-	qc::ad_breakable_remove();
+	qc::ad_breakable_remove(self);
 	// };
 }
 
 // ad/ad_breakable.qc:400
-void ad_breakable_particle ()
+void ad_breakable_particle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_particle);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.wait) {
 	if (self->wait != 0.0f)
@@ -190,7 +187,7 @@ void ad_breakable_touch ()
 		return;
 	}
 	// if (ad_check_skycontent(self.origin)) {ad_entity_remove(self, 0.1); return;}
-	t0 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
+	t0 = qc::ad_check_skycontent(game::self (), E(G->self)->origin) != 0.0f;
 	if (QI(t0))
 	{
 		qc::ad_entity_remove(G->self, 0.100000001f);
@@ -774,11 +771,10 @@ void ad_funcbreakable_touch ()
 }
 
 // ad/ad_breakable.qc:726
-void ad_funcbreakable_pain (Ent ad_inflictor, Ent ad_attacker, float ad_damage)
+void ad_funcbreakable_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_funcbreakable_pain);
-	const Ent self = game::self ();
 	float ad_loop_count = F(77136); // (read before written on a path: the VM's slot)
 	float t0, t1;
 	glm::vec3 ad_vel, v0;
@@ -864,11 +860,10 @@ void ad_funcbreakable_death ()
 }
 
 // ad/ad_breakable.qc:761
-void ad_breakable_cache ()
+void ad_breakable_cache (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_cache);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.style > 0 && self.style < ad_BTYPE_CUSTOM) {
@@ -882,19 +877,19 @@ void ad_breakable_cache ()
 		// if (!self.ad_brksound) self.ad_brksound = self.style;
 		if (!QI(self->ad_brksound))
 		{
-			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_brksound, 455842));
+			t1 = QF(QCPP_ADDRESS(self, fld::ad_brksound, 455842));
 			QCPP_STOREP(QI(t1), QI(self->style));
 		}
 		// if (!self.ad_brkimpsound) self.ad_brkimpsound = self.style;
 		if (!QI(self->ad_brkimpsound))
 		{
-			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_brkimpsound, 455847));
+			t1 = QF(QCPP_ADDRESS(self, fld::ad_brkimpsound, 455847));
 			QCPP_STOREP(QI(t1), QI(self->style));
 		}
 		// if (!self.ad_brkobjects) self.ad_brkobjects = self.style*10;
 		if (!QI(self->ad_brkobjects))
 		{
-			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_brkobjects, 455853));
+			t1 = QF(QCPP_ADDRESS(self, fld::ad_brkobjects, 455853));
 			QCPP_STOREP(QI(t1), QI(self->style * 10.0f));
 		}
 		// else return;
@@ -2301,11 +2296,10 @@ void ad_breakable_cache ()
 }
 
 // ad/ad_breakable.qc:1166
-void ad_breakable_defaults ()
+void ad_breakable_defaults (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_defaults);
-	const Ent self = game::self ();
 	int t0, t1;
 	// self.waitmin = self.ad_waitmin2 = ad_FALSE;
 	self.set (&qfields::ad_waitmin2, 0.0f);
@@ -2334,7 +2328,7 @@ void ad_breakable_defaults ()
 		self.set (&qfields::height, QF(t0));
 		// self.count = self.height;
 	}
-	t1 = QCPP_ADDRESS(G->self, fld::count, 457341);
+	t1 = QCPP_ADDRESS(self, fld::count, 457341);
 	QCPP_STOREP(t1, QI(self->height));
 	// if (self.ad_brktrigjump != 0 || self.ad_brktrigmissile != 0 || self.health < 0)
 	t0 = QI(self->ad_brktrigjump != 0.0f);
@@ -2405,7 +2399,7 @@ void ad_breakable_defaults ()
 	if (QF(t0) && QF(t1))
 	{
 		// self.movedir_y = self.angles_y;
-		QSETF(G->self, fld::movedir_y, 457410, self->angles.y);
+		QSETF(self, fld::movedir_y, 457410, self->angles.y);
 		// self.spawnflags = self.spawnflags | ad_BREAK_MOVEDIR;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
 	}
@@ -2414,18 +2408,17 @@ void ad_breakable_defaults ()
 	self.set (&qfields::mangle, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.velocity = self.avelocity = '0 0 0';
 	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
-	QSETV3(G->self, fld::velocity_x, 457422, glm::vec3(0.0f, 0.0f, 0.0f));
+	QSETV3(self, fld::velocity_x, 457422, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.delay = 0;
 	self.set (&qfields::delay, 0.0f);
 	// };
 }
 
 // ad/ad_breakable.qc:1220
-void ad_funcbreakable_damageon ()
+void ad_funcbreakable_damageon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_funcbreakable_damageon);
-	const Ent self = game::self ();
 	// self.takedamage = ad_DAMAGE_YES;
 	self.set (&qfields::takedamage, G->TRUE_);
 	// self.ad_th_pain = ad_funcbreakable_pain;
@@ -2472,11 +2465,10 @@ void ad_breakable_trigger_field (Ent ad_targ)
 }
 
 // ad/ad_breakable.qc:1245
-void ad_breakable_on ()
+void ad_breakable_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_on);
-	const Ent self = game::self ();
 	int t0;
 	// self.use = ad_SUB_Null;
 	self.set (&qfields::use, G->ad_SUB_Null);
@@ -2488,16 +2480,16 @@ void ad_breakable_on ()
 		// self.movetype = ad_MOVETYPE_PUSH;
 		self.set (&qfields::movetype, G->AID_PLASMA_);
 		// setmodel (self, self.model);
-		bi::setmodel (G->self, self->model);
+		bi::setmodel (self, self->model);
 		// setorigin (self, self.origin);
-		bi::setorigin (G->self, self->origin);
+		bi::setorigin (self, self->origin);
 		// setsize (self, self.mins , self.maxs);
-		bi::setsize (G->self, self->mins, self->maxs);
+		bi::setsize (self, self->mins, self->maxs);
 		// self.ad_attachment = spawn();
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.origin = ad_bmodel_origin(self);
 		t0 = self->ad_attachment.ofs ();
-		Ent (t0).set (&qfields::origin, qc::ad_bmodel_origin(G->self));
+		Ent (t0).set (&qfields::origin, qc::ad_bmodel_origin(self));
 		// setorigin(self.ad_attachment, self.ad_attachment.origin);
 		bi::setorigin (self->ad_attachment, E(self->ad_attachment)->origin);
 		// else {
@@ -2509,11 +2501,11 @@ void ad_breakable_on ()
 		// self.movetype = ad_MOVETYPE_NONE;
 		self.set (&qfields::movetype, 0.0f);
 		// setmodel (self, self.mdl);
-		bi::setmodel (G->self, self->mdl);
+		bi::setmodel (self, self->mdl);
 		// setorigin (self, self.origin);
-		bi::setorigin (G->self, self->origin);
+		bi::setorigin (self, self->origin);
 		// setsize (self, self.ad_bbmins , self.ad_bbmaxs);
-		bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
+		bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 		// self.angles = self.pos2;
 		self.set (&qfields::angles, self->pos2);
 		// self.skin = self.ad_exactskin;
@@ -2529,7 +2521,7 @@ void ad_breakable_on ()
 			self.set (&qfields::frame, 0.0f);
 			// self.ad_attachment = self;
 		}
-		self.set (&qfields::ad_attachment, G->self);
+		self.set (&qfields::ad_attachment, self);
 		// if (self.spawnflags & ad_BREAK_NOSHOOT) {
 	}
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -2575,7 +2567,7 @@ void ad_breakable_on ()
 		// if (self.ad_bsporigin) self.oldorigin = ad_bmodel_origin(self);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self));
+			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(self));
 			// else self.oldorigin = self.origin;
 		}
 		else
@@ -2594,14 +2586,13 @@ void ad_breakable_on ()
 }
 
 // ad/ad_breakable.qc:1321
-void ad_func_breakable ()
+void ad_func_breakable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_breakable);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys() != 0.0f;
+	t0 = qc::ad_check_bmodel_keys(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2612,9 +2603,9 @@ void ad_func_breakable ()
 		self.set (&qfields::style, G->TRUE_);
 	}
 	// ad_breakable_cache();
-	qc::ad_breakable_cache();
+	qc::ad_breakable_cache(self);
 	// ad_breakable_defaults();
-	qc::ad_breakable_defaults();
+	qc::ad_breakable_defaults(self);
 	// if (self.targetname == "" && self.spawnflags & ad_BREAK_NOSHOOT) {
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")) && (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_))
 	{
@@ -2630,13 +2621,13 @@ void ad_func_breakable ()
 		{
 			bi::dprint (QSTRS(67385, "........ Cannot be triggered or shoot, removed\n"));
 			// setmodel (self, self.model); // set size and link into world
-			bi::setmodel (G->self, self->model);
+			bi::setmodel (self, self->model);
 			// setorigin (self, self.origin);
-			bi::setorigin (G->self, self->origin);
+			bi::setorigin (self, self->origin);
 			// setsize (self, self.mins , self.maxs);
-			bi::setsize (G->self, self->mins, self->maxs);
+			bi::setsize (self, self->mins, self->maxs);
 			// self.oldorigin = ad_bmodel_origin(self);
-			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self));
+			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(self));
 			// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 			// dprint("\b[BRKMDL]\b Origin - ");
@@ -2646,7 +2637,7 @@ void ad_func_breakable ()
 			// dprint("\n");
 			bi::dprint (QSTRS(53510, "\n"));
 			// remove(self);
-			bi::remove (G->self);
+			bi::remove (self);
 			// return;
 			return;
 			// self.ad_classtype = ad_CT_FUNCBREAK;
@@ -2667,16 +2658,15 @@ void ad_func_breakable ()
 		return;
 	}
 	// else ad_breakable_on();
-	qc::ad_breakable_on();
+	qc::ad_breakable_on(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1366
-void ad_func_breakable_spawner ()
+void ad_func_breakable_spawner (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_breakable_spawner);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.targetname == "") {
@@ -2687,7 +2677,7 @@ void ad_func_breakable_spawner ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -2702,9 +2692,9 @@ void ad_func_breakable_spawner ()
 		self.set (&qfields::style, G->TRUE_);
 	}
 	// ad_breakable_cache();
-	qc::ad_breakable_cache();
+	qc::ad_breakable_cache(self);
 	// ad_breakable_defaults();
-	qc::ad_breakable_defaults();
+	qc::ad_breakable_defaults(self);
 	// self.ad_classtype = ad_CT_FUNCBREAKSPN;
 	self.set (&qfields::ad_classtype, G->ad_CT_FUNCBREAKSPN);
 	// self.ad_classgroup = ad_CG_BREAKABLE;
@@ -2716,34 +2706,33 @@ void ad_func_breakable_spawner ()
 	// if (self.ad_brkvol_x < 8) self.ad_brkvol_x = 8;
 	if (self->ad_brkvol.x < 8.0f)
 	{
-		QSETF(G->self, fld::ad_brkvol_x, 457699, 8.0f);
+		QSETF(self, fld::ad_brkvol_x, 457699, 8.0f);
 	}
 	// if (self.ad_brkvol_y < 8) self.ad_brkvol_y = 8;
 	if (self->ad_brkvol.y < 8.0f)
 	{
-		QSETF(G->self, fld::ad_brkvol_y, 457704, 8.0f);
+		QSETF(self, fld::ad_brkvol_y, 457704, 8.0f);
 	}
 	// if (self.ad_brkvol_z < 8) self.ad_brkvol_z = 8;
 	if (self->ad_brkvol.z < 8.0f)
 	{
-		QSETF(G->self, fld::ad_brkvol_z, 457709, 8.0f);
+		QSETF(self, fld::ad_brkvol_z, 457709, 8.0f);
 	}
 	// self.ad_exactskin = self.ad_brkmdltype = 0;
 	self.set (&qfields::ad_brkmdltype, 0.0f);
 	self.set (&qfields::ad_exactskin, 0.0f);
 	// self.ad_attachment = self;
-	self.set (&qfields::ad_attachment, G->self);
+	self.set (&qfields::ad_attachment, self);
 	// self.use = ad_funcbreakable_use;
 	self.set (&qfields::use, G->ad_funcbreakable_use);
 	// };
 }
 
 // ad/ad_breakable.qc:1415
-void ad_breakable_wall_state ()
+void ad_breakable_wall_state (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_wall_state);
-	const Ent self = game::self ();
 	// if (self.state == ad_STATE_ENABLED) {
 	if (self->state == G->AID_LAVA_NAILS_)
 	{
@@ -2764,7 +2753,7 @@ void ad_breakable_wall_state ()
 			self.set (&qfields::movetype, 0.0f);
 			// setmodel (self, self.mdl);
 		}
-		bi::setmodel (G->self, self->mdl);
+		bi::setmodel (self, self->mdl);
 		// };
 		return;
 	}
@@ -2780,11 +2769,10 @@ void ad_breakable_wall_state ()
 }
 
 // ad/ad_breakable.qc:1442
-void ad_breakable_wall_use ()
+void ad_breakable_wall_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_wall_use);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -2812,7 +2800,7 @@ void ad_breakable_wall_use ()
 		self.set (&qfields::state, G->AID_LAVA_NAILS_);
 		// ad_breakable_wall_state();
 	}
-	qc::ad_breakable_wall_state();
+	qc::ad_breakable_wall_state(self);
 	// if (self.spawnflags & ad_BREAKWALL_FADEOUT && self.state == ad_STATE_ENABLED) {
 	t0 = (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	t1 = t0 != 0.0f;
@@ -2838,14 +2826,13 @@ void ad_breakable_wall_use ()
 }
 
 // ad/ad_breakable.qc:1469
-void ad_func_breakable_wall ()
+void ad_func_breakable_wall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_breakable_wall);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys() != 0.0f;
+	t0 = qc::ad_check_bmodel_keys(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2861,7 +2848,7 @@ void ad_func_breakable_wall ()
 	// self.mdl = self.model;  // Save for later
 	self.set (&qfields::mdl, self->model);
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys() != 0.0f;
+	t0 = qc::ad_check_bmodel_keys(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2871,7 +2858,7 @@ void ad_func_breakable_wall ()
 	// self.movetype = ad_MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel (self, self.mdl);
-	bi::setmodel (G->self, self->mdl);
+	bi::setmodel (self, self->mdl);
 	// if (self.spawnflags & ad_BREAKWALL_FADEOUT) self.wait = -1;
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -2902,7 +2889,7 @@ void ad_func_breakable_wall ()
 		self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// ad_breakable_wall_state();
 	}
-	qc::ad_breakable_wall_state();
+	qc::ad_breakable_wall_state(self);
 	// };
 }
 
@@ -2979,11 +2966,10 @@ void ad_trig_monbreak_use ()
 }
 
 // ad/ad_breakable.qc:1561
-void ad_trigger_monsterbreak ()
+void ad_trigger_monsterbreak (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterbreak);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_TRIGMONBREAK;
 	self.set (&qfields::ad_classtype, G->ad_CT_TRIGMONBREAK);
 	// self.ad_classgroup = ad_CG_BREAKABLE;
@@ -3006,11 +2992,10 @@ void ad_trigger_monsterbreak ()
 }
 
 // ad/ad_breakable.qc:1614
-void ad_func_breakable_ceramic_model ()
+void ad_func_breakable_ceramic_model (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_breakable_ceramic_model);
-	const Ent self = game::self ();
 	int t0;
 	// self.ad_classtype = ad_CT_FUNCBREAKMDL;
 	self.set (&qfields::ad_classtype, G->ad_CT_FUNCBREAKMDL);
@@ -3037,7 +3022,7 @@ void ad_func_breakable_ceramic_model ()
 	if (self->angles.y <= 0.0f)
 	{
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
-		QSETF(G->self, fld::angles_y, 457966, F(OFS_RETURN));
+		QSETF(self, fld::angles_y, 457966, F(OFS_RETURN));
 	}
 	// self.pos2 = self.angles; // Save for later
 	self.set (&qfields::pos2, self->angles);
@@ -3054,9 +3039,9 @@ void ad_func_breakable_ceramic_model ()
 		self.set (&qfields::ad_brkpuff, 1.0f);
 		// ad_breakable_cache();
 	}
-	qc::ad_breakable_cache();
+	qc::ad_breakable_cache(self);
 	// ad_breakable_defaults();
-	qc::ad_breakable_defaults();
+	qc::ad_breakable_defaults(self);
 	// if (self.spawnflags & ad_BREAK_STARTOFF) self.use = ad_breakable_on;
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -3065,16 +3050,15 @@ void ad_func_breakable_ceramic_model ()
 		return;
 	}
 	// else ad_breakable_on();
-	qc::ad_breakable_on();
+	qc::ad_breakable_on(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1646
-void ad_misc_breakable_vase1 ()
+void ad_misc_breakable_vase1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_breakable_vase1);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.mdl == "") self.mdl = "progs/brk_vase1.mdl";
@@ -3122,7 +3106,7 @@ void ad_misc_breakable_vase1 ()
 		// self.ad_bbmaxs = '16 16 24';
 		self.set (&qfields::ad_bbmaxs, glm::vec3(16.0f, 16.0f, 24.0f));
 		// self.ad_brkvol = '32 32 40';
-		QSETV3(G->self, fld::ad_brkvol_x, 458035, glm::vec3(32.0f, 32.0f, 40.0f));
+		QSETV3(self, fld::ad_brkvol_x, 458035, glm::vec3(32.0f, 32.0f, 40.0f));
 		// else {
 		// if (ad_CheckZeroVector(self.ad_bbmins)) self.ad_bbmins = '-8 -8 -16';
 	}
@@ -3143,29 +3127,28 @@ void ad_misc_breakable_vase1 ()
 		t0 = QI(qc::ad_CheckZeroVector(self->ad_brkvol) != 0.0f);
 		if (t0)
 		{
-			QSETV3(G->self, fld::ad_brkvol_x, 458054, glm::vec3(16.0f, 16.0f, 32.0f));
+			QSETV3(self, fld::ad_brkvol_x, 458054, glm::vec3(16.0f, 16.0f, 32.0f));
 		}
 		// ad_func_breakable_ceramic_model();
 	}
-	qc::ad_func_breakable_ceramic_model();
+	qc::ad_func_breakable_ceramic_model(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1676
-void ad_func_breakable_vase ()
+void ad_func_breakable_vase (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_breakable_vase);
 	// void() ad_func_breakable_vase = { ad_misc_breakable_vase1(); };
-	qc::ad_misc_breakable_vase1 ();
+	qc::ad_misc_breakable_vase1 (self);
 }
 
 // ad/ad_breakable.qc:1680
-void ad_misc_breakable_pot_setup ()
+void ad_misc_breakable_pot_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_breakable_pot_setup);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.ad_brkmdltype == -1) self.ad_brkmdltype = rint(11+(random()*3.5));
@@ -3272,7 +3255,7 @@ void ad_misc_breakable_pot_setup ()
 		t0 = qc::ad_CheckZeroVector(self->ad_brkvol) != 0.0f;
 		if (QI(t0))
 		{
-			QSETV3(G->self, fld::ad_brkvol_x, 458183, glm::vec3(32.0f, 32.0f, 48.0f));
+			QSETV3(self, fld::ad_brkvol_x, 458183, glm::vec3(32.0f, 32.0f, 48.0f));
 		}
 		// else if (self.ad_brkmdltype == 12 || self.ad_brkmdltype == 22) {
 	}
@@ -3301,7 +3284,7 @@ void ad_misc_breakable_pot_setup ()
 			t0 = qc::ad_CheckZeroVector(self->ad_brkvol) != 0.0f;
 			if (QI(t0))
 			{
-				QSETV3(G->self, fld::ad_brkvol_x, 458209, glm::vec3(20.0f, 20.0f, 32.0f));
+				QSETV3(self, fld::ad_brkvol_x, 458209, glm::vec3(20.0f, 20.0f, 32.0f));
 			}
 			// else if (self.ad_brkmdltype == 13 || self.ad_brkmdltype == 23) {
 		}
@@ -3330,7 +3313,7 @@ void ad_misc_breakable_pot_setup ()
 				t0 = qc::ad_CheckZeroVector(self->ad_brkvol) != 0.0f;
 				if (QI(t0))
 				{
-					QSETV3(G->self, fld::ad_brkvol_x, 458235, glm::vec3(32.0f, 32.0f, 48.0f));
+					QSETV3(self, fld::ad_brkvol_x, 458235, glm::vec3(32.0f, 32.0f, 48.0f));
 				}
 				// else if (self.ad_brkmdltype == 14 || self.ad_brkmdltype == 24) {
 			}
@@ -3359,7 +3342,7 @@ void ad_misc_breakable_pot_setup ()
 					t0 = qc::ad_CheckZeroVector(self->ad_brkvol) != 0.0f;
 					if (QI(t0))
 					{
-						QSETV3(G->self, fld::ad_brkvol_x, 458261, glm::vec3(24.0f, 24.0f, 48.0f));
+						QSETV3(self, fld::ad_brkvol_x, 458261, glm::vec3(24.0f, 24.0f, 48.0f));
 					}
 					// else if (self.ad_brkmdltype == 15 || self.ad_brkmdltype == 25) {
 				}
@@ -3371,39 +3354,39 @@ void ad_misc_breakable_pot_setup ()
 						if (self->angles.y <= 0.0f)
 						{
 							F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
-							QSETF(G->self, fld::angles_y, 458277, F(OFS_RETURN));
+							QSETF(self, fld::angles_y, 458277, F(OFS_RETURN));
 						}
 						// self.ad_bbmins = ad_mathlib_vectorotateZ('-20 -12 -16', self.angles_y);
 						self.set (&qfields::ad_bbmins, qc::ad_mathlib_vectorotateZ(glm::vec3(-20.0f, -12.0f, -16.0f), self->angles.y));
 						// if (self.ad_bbmins_x > -16) self.ad_bbmins_x = -16;
 						if (self->ad_bbmins.x > -16.0f)
 						{
-							QSETF(G->self, fld::ad_bbmins, 458287, -16.0f);
+							QSETF(self, fld::ad_bbmins, 458287, -16.0f);
 						}
 						// if (self.ad_bbmins_y > -16) self.ad_bbmins_y = -16;
 						if (self->ad_bbmins.y > -16.0f)
 						{
-							QSETF(G->self, fld::ad_bbmins_y, 458292, -16.0f);
+							QSETF(self, fld::ad_bbmins_y, 458292, -16.0f);
 						}
 						// self.ad_bbmaxs = ad_mathlib_vectorotateZ('20 12 12', self.angles_y);
 						self.set (&qfields::ad_bbmaxs, qc::ad_mathlib_vectorotateZ(glm::vec3(20.0f, 12.0f, 12.0f), self->angles.y));
 						// if (self.ad_bbmaxs_x < 16) self.ad_bbmaxs_x = 16;
 						if (self->ad_bbmaxs.x < 16.0f)
 						{
-							QSETF(G->self, fld::ad_bbmaxs, 458302, 16.0f);
+							QSETF(self, fld::ad_bbmaxs, 458302, 16.0f);
 						}
 						// if (self.ad_bbmaxs_y < 16) self.ad_bbmaxs_y = 16;
 						if (self->ad_bbmaxs.y < 16.0f)
 						{
-							QSETF(G->self, fld::ad_bbmaxs_y, 458307, 16.0f);
+							QSETF(self, fld::ad_bbmaxs_y, 458307, 16.0f);
 						}
 						// if (self.ad_brkmdltype == 25) self.ad_bbmaxs_z = 8;
 						if (self->ad_brkmdltype == 25.0f)
 						{
-							QSETF(G->self, fld::ad_bbmaxs_z, 458312, 8.0f);
+							QSETF(self, fld::ad_bbmaxs_z, 458312, 8.0f);
 						}
 						// self.ad_brkvol = '32 32 32';
-						QSETV3(G->self, fld::ad_brkvol_x, 458314, glm::vec3(32.0f, 32.0f, 32.0f));
+						QSETV3(self, fld::ad_brkvol_x, 458314, glm::vec3(32.0f, 32.0f, 32.0f));
 					}
 					// if (self.ad_brkmdltype >= 11 && self.ad_brkmdltype <= 15) {
 				}
@@ -3437,15 +3420,14 @@ void ad_misc_breakable_pot_setup ()
 		}
 		// ad_func_breakable_ceramic_model();
 	}
-	qc::ad_func_breakable_ceramic_model();
+	qc::ad_func_breakable_ceramic_model(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1763
-void ad_misc_breakable_pot1a ()
+void ad_misc_breakable_pot1a (Ent self)
 {
 	const FnFrame frame (fnum::ad_misc_breakable_pot1a);
-	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -1;
 	if (self->ad_brkmdltype < 0.0f)
 	{
@@ -3457,15 +3439,14 @@ void ad_misc_breakable_pot1a ()
 		self.set (&qfields::ad_brkmdltype, 11.0f);
 		// ad_misc_breakable_pot_setup();
 	}
-	qc::ad_misc_breakable_pot_setup();
+	qc::ad_misc_breakable_pot_setup(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1768
-void ad_misc_breakable_pot1b ()
+void ad_misc_breakable_pot1b (Ent self)
 {
 	const FnFrame frame (fnum::ad_misc_breakable_pot1b);
-	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -1;
 	if (self->ad_brkmdltype < 0.0f)
 	{
@@ -3477,15 +3458,14 @@ void ad_misc_breakable_pot1b ()
 		self.set (&qfields::ad_brkmdltype, 12.0f);
 		// ad_misc_breakable_pot_setup();
 	}
-	qc::ad_misc_breakable_pot_setup();
+	qc::ad_misc_breakable_pot_setup(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1773
-void ad_misc_breakable_pot1c ()
+void ad_misc_breakable_pot1c (Ent self)
 {
 	const FnFrame frame (fnum::ad_misc_breakable_pot1c);
-	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -1;
 	if (self->ad_brkmdltype < 0.0f)
 	{
@@ -3497,15 +3477,14 @@ void ad_misc_breakable_pot1c ()
 		self.set (&qfields::ad_brkmdltype, 13.0f);
 		// ad_misc_breakable_pot_setup();
 	}
-	qc::ad_misc_breakable_pot_setup();
+	qc::ad_misc_breakable_pot_setup(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1778
-void ad_misc_breakable_pot1d ()
+void ad_misc_breakable_pot1d (Ent self)
 {
 	const FnFrame frame (fnum::ad_misc_breakable_pot1d);
-	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -1;
 	if (self->ad_brkmdltype < 0.0f)
 	{
@@ -3517,27 +3496,25 @@ void ad_misc_breakable_pot1d ()
 		self.set (&qfields::ad_brkmdltype, 14.0f);
 		// ad_misc_breakable_pot_setup();
 	}
-	qc::ad_misc_breakable_pot_setup();
+	qc::ad_misc_breakable_pot_setup(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1783
-void ad_misc_breakable_pot1aflr ()
+void ad_misc_breakable_pot1aflr (Ent self)
 {
 	const FnFrame frame (fnum::ad_misc_breakable_pot1aflr);
-	const Ent self = game::self ();
 	// self.ad_brkmdltype = 15;
 	self.set (&qfields::ad_brkmdltype, 15.0f);
 	// ad_misc_breakable_pot_setup();
-	qc::ad_misc_breakable_pot_setup();
+	qc::ad_misc_breakable_pot_setup(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1788
-void ad_misc_breakable_pot2a ()
+void ad_misc_breakable_pot2a (Ent self)
 {
 	const FnFrame frame (fnum::ad_misc_breakable_pot2a);
-	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -2;
 	if (self->ad_brkmdltype < 0.0f)
 	{
@@ -3549,15 +3526,14 @@ void ad_misc_breakable_pot2a ()
 		self.set (&qfields::ad_brkmdltype, 21.0f);
 		// ad_misc_breakable_pot_setup();
 	}
-	qc::ad_misc_breakable_pot_setup();
+	qc::ad_misc_breakable_pot_setup(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1793
-void ad_misc_breakable_pot2b ()
+void ad_misc_breakable_pot2b (Ent self)
 {
 	const FnFrame frame (fnum::ad_misc_breakable_pot2b);
-	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -2;
 	if (self->ad_brkmdltype < 0.0f)
 	{
@@ -3569,15 +3545,14 @@ void ad_misc_breakable_pot2b ()
 		self.set (&qfields::ad_brkmdltype, 22.0f);
 		// ad_misc_breakable_pot_setup();
 	}
-	qc::ad_misc_breakable_pot_setup();
+	qc::ad_misc_breakable_pot_setup(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1798
-void ad_misc_breakable_pot2c ()
+void ad_misc_breakable_pot2c (Ent self)
 {
 	const FnFrame frame (fnum::ad_misc_breakable_pot2c);
-	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -2;
 	if (self->ad_brkmdltype < 0.0f)
 	{
@@ -3589,15 +3564,14 @@ void ad_misc_breakable_pot2c ()
 		self.set (&qfields::ad_brkmdltype, 23.0f);
 		// ad_misc_breakable_pot_setup();
 	}
-	qc::ad_misc_breakable_pot_setup();
+	qc::ad_misc_breakable_pot_setup(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1803
-void ad_misc_breakable_pot2d ()
+void ad_misc_breakable_pot2d (Ent self)
 {
 	const FnFrame frame (fnum::ad_misc_breakable_pot2d);
-	const Ent self = game::self ();
 	// if (self.ad_brkmdltype < 0) self.ad_brkmdltype = -2;
 	if (self->ad_brkmdltype < 0.0f)
 	{
@@ -3609,19 +3583,18 @@ void ad_misc_breakable_pot2d ()
 		self.set (&qfields::ad_brkmdltype, 24.0f);
 		// ad_misc_breakable_pot_setup();
 	}
-	qc::ad_misc_breakable_pot_setup();
+	qc::ad_misc_breakable_pot_setup(self);
 	// };
 }
 
 // ad/ad_breakable.qc:1808
-void ad_misc_breakable_pot2aflr ()
+void ad_misc_breakable_pot2aflr (Ent self)
 {
 	const FnFrame frame (fnum::ad_misc_breakable_pot2aflr);
-	const Ent self = game::self ();
 	// self.ad_brkmdltype = 25;
 	self.set (&qfields::ad_brkmdltype, 25.0f);
 	// ad_misc_breakable_pot_setup();
-	qc::ad_misc_breakable_pot_setup();
+	qc::ad_misc_breakable_pot_setup(self);
 	// };
 }
 } // namespace qc
@@ -3632,19 +3605,19 @@ namespace qct
 void ad_breakable_remove ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_breakable_remove ();
+	qc::ad_breakable_remove (game::self ());
 	QCPP_DONEG();
 }
 void ad_breakable_checkfloor ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_breakable_checkfloor ();
+	qc::ad_breakable_checkfloor (game::self ());
 	QCPP_DONEG();
 }
 void ad_breakable_particle ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_breakable_particle ();
+	qc::ad_breakable_particle (game::self ());
 	QCPP_DONEG();
 }
 void ad_breakable_touch ()
@@ -3674,7 +3647,7 @@ void ad_funcbreakable_touch ()
 void ad_funcbreakable_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_funcbreakable_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::ad_funcbreakable_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_funcbreakable_death ()
@@ -3686,19 +3659,19 @@ void ad_funcbreakable_death ()
 void ad_breakable_cache ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_breakable_cache ();
+	qc::ad_breakable_cache (game::self ());
 	QCPP_DONEG();
 }
 void ad_breakable_defaults ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_breakable_defaults ();
+	qc::ad_breakable_defaults (game::self ());
 	QCPP_DONEG();
 }
 void ad_funcbreakable_damageon ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_funcbreakable_damageon ();
+	qc::ad_funcbreakable_damageon (game::self ());
 	QCPP_DONEG();
 }
 void ad_breakable_trigger_touch ()
@@ -3716,37 +3689,37 @@ void ad_breakable_trigger_field ()
 void ad_breakable_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_breakable_on ();
+	qc::ad_breakable_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_breakable ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_breakable ();
+	qc::ad_func_breakable (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_breakable_spawner ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_breakable_spawner ();
+	qc::ad_func_breakable_spawner (game::self ());
 	QCPP_DONEG();
 }
 void ad_breakable_wall_state ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_breakable_wall_state ();
+	qc::ad_breakable_wall_state (game::self ());
 	QCPP_DONEG();
 }
 void ad_breakable_wall_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_breakable_wall_use ();
+	qc::ad_breakable_wall_use (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_breakable_wall ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_breakable_wall ();
+	qc::ad_func_breakable_wall (game::self ());
 	QCPP_DONEG();
 }
 void ad_trig_monbreak_delay ()
@@ -3764,91 +3737,91 @@ void ad_trig_monbreak_use ()
 void ad_trigger_monsterbreak ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_monsterbreak ();
+	qc::ad_trigger_monsterbreak (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_breakable_ceramic_model ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_breakable_ceramic_model ();
+	qc::ad_func_breakable_ceramic_model (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_vase1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_breakable_vase1 ();
+	qc::ad_misc_breakable_vase1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_breakable_vase ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_breakable_vase ();
+	qc::ad_func_breakable_vase (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_pot_setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_breakable_pot_setup ();
+	qc::ad_misc_breakable_pot_setup (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_pot1a ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_breakable_pot1a ();
+	qc::ad_misc_breakable_pot1a (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_pot1b ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_breakable_pot1b ();
+	qc::ad_misc_breakable_pot1b (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_pot1c ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_breakable_pot1c ();
+	qc::ad_misc_breakable_pot1c (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_pot1d ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_breakable_pot1d ();
+	qc::ad_misc_breakable_pot1d (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_pot1aflr ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_breakable_pot1aflr ();
+	qc::ad_misc_breakable_pot1aflr (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_pot2a ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_breakable_pot2a ();
+	qc::ad_misc_breakable_pot2a (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_pot2b ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_breakable_pot2b ();
+	qc::ad_misc_breakable_pot2b (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_pot2c ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_breakable_pot2c ();
+	qc::ad_misc_breakable_pot2c (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_pot2d ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_breakable_pot2d ();
+	qc::ad_misc_breakable_pot2d (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_pot2aflr ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_breakable_pot2aflr ();
+	qc::ad_misc_breakable_pot2aflr (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

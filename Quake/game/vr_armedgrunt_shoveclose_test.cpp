@@ -205,7 +205,7 @@ void VR_AGSC_Frame ()
 		// float close = cvar_hget(cvarh_vr_agrunt_shove_close);
 		close = qbi::cvar_hget(G->cvarh_vr_agrunt_shove_close);
 		// VR_AG_Ranges(g);
-		qc::VR_AG_Ranges(Ent (g_));
+		qc::VR_AG_Ranges(game::self (), Ent (g_));
 		// float d = 420;
 		d = 420.0f;
 		// if(vr_agsc_band == 0) { d = reach - 10; }

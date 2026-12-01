@@ -114,26 +114,24 @@ void AD_TestPelletPain (Ent, Ent, float)
 }
 
 // vr_ad_test.qc:48
-void AD_TestPelletReport ()
+void AD_TestPelletReport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_TestPelletReport);
-	const Ent self = game::self ();
 	// 10000 - self.enemy.health, self.enemy.model));
 	bi::bprint (bi::sprintf (QSTRS(70449, "adhits: wid %g distance %g damage %g model %s\n"), self->weapon, self->speed, 10000.0f - E(self->enemy)->health, E(self->enemy)->model.bits ()));
 	// remove(self.enemy);
 	bi::remove (self->enemy);
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
 // vr_ad_test.qc:57
-void AD_MenuAmmoReport ()
+void AD_MenuAmmoReport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_MenuAmmoReport);
-	const Ent self = game::self ();
 	int box;
 	// entity box = self.enemy;
 	box = self->enemy.ofs ();
@@ -144,7 +142,7 @@ void AD_MenuAmmoReport ()
 	// remove(box);
 	bi::remove (Ent (box));
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -218,11 +216,11 @@ void AD_HealthItemsTest (float request, Ent p)
 		// if(k == 0) item_healthvial(); else item_healthgem();
 		if (k == 0.0f)
 		{
-			qc::item_healthvial();
+			qc::item_healthvial(game::self ());
 		}
 		else
 		{
-			qc::item_healthgem();
+			qc::item_healthgem(game::self ());
 			// VRPlaceItemNow();
 		}
 		qc::VRPlaceItemNow();
@@ -291,7 +289,7 @@ void AD_HealthItemsTest (float request, Ent p)
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(4.0f);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, F(OFS_RETURN));
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor(G->TRUE_);
+	qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 	// vr_ad_test_clip = VRGetEntWeaponClip(p, cVR_MainHand);
 	G->vr_ad_test_clip = qc::VRGetEntWeaponClip(p, G->TRUE_);
 	// vr_ad_test_z = p.origin_z;
@@ -834,19 +832,19 @@ void AD_RulesTest (float request, Ent p)
 				switch (qcpp_case(kind))
 				{
 				case 0:
-					qc::item_shells();
+					qc::item_shells(game::self ());
 					// else if(kind == 1) item_spikes();
 					break;
 				case 1:
-					qc::item_spikes();
+					qc::item_spikes(game::self ());
 					// else if(kind == 2) item_rockets();
 					break;
 				case 2:
-					qc::item_rockets();
+					qc::item_rockets(game::self ());
 					// else item_cells();
 					break;
 				default:
-					qc::item_cells();
+					qc::item_cells(game::self ());
 					// entity report = spawn();
 					break;
 				}
@@ -918,7 +916,7 @@ void AD_RulesTest (float request, Ent p)
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(wid);
 		qc::VRGiveEntWeapon(p, G->TRUE_, wid, 0.0f, F(OFS_RETURN));
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 		// vector dir = v_forward;
 		dir = G->v_forward;
 		// dir_z = 0;
@@ -1018,7 +1016,7 @@ void AD_RulesTest (float request, Ent p)
 		{
 			ternary_77528 = glm::vec3(0.00999999978f, 0.00999999978f, 0.0f);
 		}
-		qc::AD_FirePellets(G->TRUE_, ternary_77526, dir, ternary_77528, muzzle);
+		qc::AD_FirePellets(game::self (), G->TRUE_, ternary_77526, dir, ternary_77528, muzzle);
 		// vr_pellet_damage = 0;
 		G->vr_pellet_damage = 0.0f;
 		// self = os;
@@ -1096,11 +1094,11 @@ void AD_RulesTest (float request, Ent p)
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 6);
 		qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, 6.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 		// VRGiveEntWeapon(p, cVR_OffHand, WID_SUPER_SHOTGUN, 0, 2);
 		qc::VRGiveEntWeapon(p, G->cVR_OffHand, 5.0f, 0.0f, 2.0f);
 		// W_SetCurrentAmmoFor(cVR_OffHand);
-		qc::W_SetCurrentAmmoFor(G->cVR_OffHand);
+		qc::W_SetCurrentAmmoFor(game::self (), G->cVR_OffHand);
 		// string offModel = p.weaponmodel2;
 		offModel = E(p)->weaponmodel2.id ();
 		// string model = p.weaponmodel;
@@ -1134,7 +1132,7 @@ void AD_RulesTest (float request, Ent p)
 		// self = p;
 		G->self = p;
 		// AD_ArtifactsTick();
-		qc::AD_ArtifactsTick();
+		qc::AD_ArtifactsTick(game::self ());
 		// self = os;
 		G->self = Ent (os);
 		// p.ad_moditems & (ad_IT_ARTLAVASHIELD | ad_IT_ARTAIRTANK | ad_IT_ARTBLASTBELT | ad_IT_ARTJUMPBOOTS | ad_IT_ARTSHARP | ad_IT_ARTPIERCE),
@@ -1150,9 +1148,9 @@ void AD_RulesTest (float request, Ent p)
 		// self = p;
 		G->self = p;
 		// vector sg = AD_SharpSpread('0.04 0.04 0');
-		sg = qc::AD_SharpSpread(glm::vec3(0.0399999991f, 0.0399999991f, 0.0f));
+		sg = qc::AD_SharpSpread(game::self (), glm::vec3(0.0399999991f, 0.0399999991f, 0.0f));
 		// vector ssg = AD_SharpSpread('0.14 0.08 0');
-		ssg = qc::AD_SharpSpread(glm::vec3(0.140000001f, 0.0799999982f, 0.0f));
+		ssg = qc::AD_SharpSpread(game::self (), glm::vec3(0.140000001f, 0.0799999982f, 0.0f));
 		// self = os;
 		G->self = Ent (os);
 		// entity boom = spawn();
@@ -1185,7 +1183,7 @@ void AD_RulesTest (float request, Ent p)
 		// self = p;
 		G->self = p;
 		// AD_ArtifactsTick();
-		qc::AD_ArtifactsTick();
+		qc::AD_ArtifactsTick(game::self ());
 		// float air = p.air_finished - time;
 		air = E(p)->air_finished - G->time;
 		// p.flags = (p.flags - (p.flags & FL_ONGROUND)) | FL_JUMPRELEASED;
@@ -1194,7 +1192,7 @@ void AD_RulesTest (float request, Ent p)
 		// p.velocity = '0 0 0';
 		p.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// AD_JumpBoots();
-		qc::AD_JumpBoots();
+		qc::AD_JumpBoots(game::self ());
 		// float jump1 = p.velocity_z;
 		jump1 = E(p)->velocity.z;
 		// p.flags = p.flags | FL_JUMPRELEASED;
@@ -1202,7 +1200,7 @@ void AD_RulesTest (float request, Ent p)
 		// p.velocity = '0 0 0';
 		p.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// AD_JumpBoots();
-		qc::AD_JumpBoots();
+		qc::AD_JumpBoots(game::self ());
 		// float jump2 = p.velocity_z;
 		jump2 = E(p)->velocity.z;
 		// self = os;
@@ -1293,7 +1291,7 @@ void AD_RulesTest (float request, Ent p)
 		// self = p;
 		G->self = p;
 		// AD_ArtifactsTick();
-		qc::AD_ArtifactsTick();
+		qc::AD_ArtifactsTick(game::self ());
 		// self = os;
 		G->self = Ent (os);
 		// bprint(sprintf("adrules: custom key %g name %s hud %g keys %g\n", (p.ad_moditems & ad_IT_CKEY1) != 0,
@@ -1312,7 +1310,7 @@ void AD_RulesTest (float request, Ent p)
 		// self = pyro;
 		G->self = Ent (pyro);
 		// ad_BurnDeBuff(p);
-		qc::ad_BurnDeBuff(p);
+		qc::ad_BurnDeBuff(game::self (), p);
 		// self = os;
 		G->self = Ent (os);
 		// remove(pyro);
@@ -1648,13 +1646,13 @@ void AD_TestPelletPain ()
 void AD_TestPelletReport ()
 {
 	float *const qg = qcvm->globals;
-	qc::AD_TestPelletReport ();
+	qc::AD_TestPelletReport (game::self ());
 	QCPP_DONEG();
 }
 void AD_MenuAmmoReport ()
 {
 	float *const qg = qcvm->globals;
-	qc::AD_MenuAmmoReport ();
+	qc::AD_MenuAmmoReport (game::self ());
 	QCPP_DONEG();
 }
 void AD_HealthItemsTest ()

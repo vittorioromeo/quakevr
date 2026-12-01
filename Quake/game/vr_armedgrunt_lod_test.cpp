@@ -289,7 +289,7 @@ float VR_AGLOD_State (Ent g_)
 		{
 			const SelfScope selfScope (g_);
 			// float sees = visible(g.enemy);
-			sees = qc::visible(E(g_)->enemy);
+			sees = qc::visible(game::self (), E(g_)->enemy);
 			// self = keep;
 		}
 		// return sees ? 3 : 2;
@@ -407,7 +407,7 @@ void VR_AGLOD_Frame (float t)
 					// g.enemy = p;
 					QSETI(g_, fld::enemy, 735243, p);
 					// FoundTarget();
-					qc::FoundTarget();
+					qc::FoundTarget(game::self ());
 				}
 				// g = nextent(g);
 				g_ = bi::nextent (Ent (g_)).ofs ();

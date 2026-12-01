@@ -124,7 +124,7 @@ void VR_BladeDump (game::Ent p)
 		i = i + 1.0f;
 	}
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_).ofs ();
+	b = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 	// float r = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_melee_range_multiplier);
 	r = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_(0.25f, F(OFS_RETURN));

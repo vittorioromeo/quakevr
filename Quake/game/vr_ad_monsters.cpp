@@ -172,11 +172,10 @@ Str VR_PainCrySound (Ent m)
 }
 
 // vr_ad_monsters.qc:41
-void VR_AD_Mon (float xBits, float xForward, float xUp, float xRadius, float xCorpseH)
+void VR_AD_Mon (Ent self, float xBits, float xForward, float xUp, float xRadius, float xCorpseH)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Mon);
-	const Ent self = game::self ();
 	// self.vr_ad_mon = VR_ADM_ON | xBits;
 	self.set (&qfields::vr_ad_mon, (float)((int)G->TRUE_ | (int)xBits));
 	// self.vr_ad_headf = xForward;
@@ -210,9 +209,9 @@ void VR_AD_MonKd ()
 	xLastB = F(54559);
 	xFirstB = F(54562);
 	// VR_AD_Mon(xBits, xForward, xUp, xRadius, xCorpseH);
-	qc::VR_AD_Mon(xBits, xForward, xUp, xRadius, xCorpseH);
+	qc::VR_AD_Mon(game::self (), xBits, xForward, xUp, xRadius, xCorpseH);
 	// VR_Knockdown_SetupReverse(xKdH, xLastA, xFirstA, xLastB, xFirstB);
-	qc::VR_Knockdown_SetupReverse(xKdH, xLastA, xFirstA, xLastB, xFirstB);
+	qc::VR_Knockdown_SetupReverse(game::self (), xKdH, xLastA, xFirstA, xLastB, xFirstB);
 	// };
 	QCPP_DONE(); return;
 }
@@ -496,11 +495,11 @@ void VR_AD_MonsterSetup ()
 	if (t == G->ad_CT_MONZOMBIEK)
 	{
 		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ARMOUR | VR_ADM_ZOMBIE, 3, 21.5, 7, cvarh_vr_corpse_health_zombie);
-		qc::VR_AD_Mon(14.0f, 3.0f, 21.5f, 7.0f, G->cvarh_vr_corpse_health_zombie);
+		qc::VR_AD_Mon(self, 14.0f, 3.0f, 21.5f, 7.0f, G->cvarh_vr_corpse_health_zombie);
 		// self.vr_ad_headl = 3;
 		self.set (&qfields::vr_ad_headl, 3.0f);
 		// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, 132, ad_zombiek_paine13);
-		qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_zombie, 132.0f, G->ad_zombiek_paine13);
+		qc::VR_Knockdown_SetupOwn(self, G->cvarh_vr_knockdown_chance_zombie, 132.0f, G->ad_zombiek_paine13);
 		// if(self.ad_th_pain == ad_zombiek_pain)
 		if (!(self->ad_th_pain == G->ad_zombiek_pain)) goto s624802;
 		// self.ad_th_pain = VR_AD_ZombiePain; // (its fall a ragdoll's)
@@ -562,9 +561,9 @@ void VR_AD_MonsterSetup ()
 	if (t == G->ad_CT_MONSKULLW)
 	{
 		// VR_AD_Mon(VR_ADM_NOHEAD, 5, 25, 7, cvarh_vr_corpse_health_grunt); // (its death throws its skull: never beheaded)
-		qc::VR_AD_Mon(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 5.0f, 25.0f, 7.0f, G->cvarh_vr_corpse_health_grunt);
+		qc::VR_AD_Mon(self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 5.0f, 25.0f, 7.0f, G->cvarh_vr_corpse_health_grunt);
 		// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_army, 14, 0, -1, -1);
-		qc::VR_Knockdown_SetupReverse(G->cvarh_vr_knockdown_chance_army, 14.0f, 0.0f, -1.0f, -1.0f);
+		qc::VR_Knockdown_SetupReverse(self, G->cvarh_vr_knockdown_chance_army, 14.0f, 0.0f, -1.0f, -1.0f);
 		// };
 		return;
 	}
@@ -613,7 +612,7 @@ void VR_AD_MonsterSetup ()
 	if ((t == G->ad_CT_MONGARGOYLE) || (t == G->ad_CT_MINIONGARGOYLE))
 	{
 		// VR_AD_Mon(VR_ADM_MELEE, 10, 21, 8, cvarh_vr_corpse_health_scrag);
-		qc::VR_AD_Mon(G->VR_ATT_DAGGER_, 10.0f, 21.0f, 8.0f, G->cvarh_vr_corpse_health_scrag);
+		qc::VR_AD_Mon(self, G->VR_ATT_DAGGER_, 10.0f, 21.0f, 8.0f, G->cvarh_vr_corpse_health_scrag);
 		// };
 		return;
 	}
@@ -621,7 +620,7 @@ void VR_AD_MonsterSetup ()
 	if ((t == G->ad_CT_MONGAUNT) || (t == G->ad_CT_MINIONGAUNT))
 	{
 		// VR_AD_Mon(0, 8, 3, 6, cvarh_vr_corpse_health_scrag);
-		qc::VR_AD_Mon(0.0f, 8.0f, 3.0f, 6.0f, G->cvarh_vr_corpse_health_scrag);
+		qc::VR_AD_Mon(self, 0.0f, 8.0f, 3.0f, 6.0f, G->cvarh_vr_corpse_health_scrag);
 		// };
 		return;
 	}
@@ -640,7 +639,7 @@ void VR_AD_MonsterSetup ()
 	if (t == G->ad_CT_MONCENTURION)
 	{
 		// VR_AD_Mon(VR_ADM_ARMOUR, 0, 36.5, 5.5, cvarh_vr_corpse_health_enforcer);
-		qc::VR_AD_Mon(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 0.0f, 36.5f, 5.5f, G->cvarh_vr_corpse_health_enforcer);
+		qc::VR_AD_Mon(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 0.0f, 36.5f, 5.5f, G->cvarh_vr_corpse_health_enforcer);
 		// };
 		return;
 	}
@@ -738,7 +737,7 @@ void VR_AD_MonsterSetup ()
 	if (t == G->ad_CT_MONEEL)
 	{
 		// VR_AD_Mon(VR_ADM_MELEE, 18, 0, 4.5, cvarh_vr_corpse_health_eel);
-		qc::VR_AD_Mon(G->VR_ATT_DAGGER_, 18.0f, 0.0f, 4.5f, G->cvarh_vr_corpse_health_eel);
+		qc::VR_AD_Mon(self, G->VR_ATT_DAGGER_, 18.0f, 0.0f, 4.5f, G->cvarh_vr_corpse_health_eel);
 		// };
 		return;
 	}
@@ -787,7 +786,7 @@ void VR_AD_MonsterSetup ()
 	if (t == G->ad_CT_MONWRAITH)
 	{
 		// VR_AD_Mon(0, -1, 36, 6, 0);
-		qc::VR_AD_Mon(0.0f, -1.0f, 36.0f, 6.0f, 0.0f);
+		qc::VR_AD_Mon(self, 0.0f, -1.0f, 36.0f, 6.0f, 0.0f);
 		// };
 		return;
 	}
@@ -795,7 +794,7 @@ void VR_AD_MonsterSetup ()
 	if (t == G->ad_CT_MONOGREFISH)
 	{
 		// VR_AD_Mon(VR_ADM_NOHEAD, -8.5, 29, 7, 0);
-		qc::VR_AD_Mon(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, -8.5f, 29.0f, 7.0f, 0.0f);
+		qc::VR_AD_Mon(self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, -8.5f, 29.0f, 7.0f, 0.0f);
 		// };
 		return;
 	}
@@ -803,7 +802,7 @@ void VR_AD_MonsterSetup ()
 	if ((t == G->ad_CT_MONLOSTSOUL) || (t == G->ad_CT_MINIONLOSTSOUL))
 	{
 		// VR_AD_Mon(VR_ADM_MELEE, 0, 0, 0, 0); // (its bite: parried)
-		qc::VR_AD_Mon(G->VR_ATT_DAGGER_, 0.0f, 0.0f, 0.0f, 0.0f);
+		qc::VR_AD_Mon(self, G->VR_ATT_DAGGER_, 0.0f, 0.0f, 0.0f, 0.0f);
 		// };
 		return;
 	}
@@ -812,7 +811,7 @@ void VR_AD_MonsterSetup ()
 	if (QF(t0) || (t == G->ad_CT_MONJIMROCKET))
 	{
 		// VR_AD_Mon(0, 0, 0, 0, 0);
-		qc::VR_AD_Mon(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+		qc::VR_AD_Mon(self, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 		// };
 		return;
 	}
@@ -830,7 +829,7 @@ void VR_AD_MonsterSetup ()
 	if (t == G->ad_CT_MONJUDGE)
 	{
 		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ARMOUR, 4, 63.5, 9, 0);
-		qc::VR_AD_Mon(6.0f, 4.0f, 63.5f, 9.0f, 0.0f);
+		qc::VR_AD_Mon(self, 6.0f, 4.0f, 63.5f, 9.0f, 0.0f);
 		// };
 		return;
 	}
@@ -838,7 +837,7 @@ void VR_AD_MonsterSetup ()
 	if ((t == G->ad_CT_MONICEGOLEM) || (t == G->ad_CT_MONICEGOLEMWAVE))
 	{
 		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ARMOUR, 8, 74, 10, 0);
-		qc::VR_AD_Mon(6.0f, 8.0f, 74.0f, 10.0f, 0.0f);
+		qc::VR_AD_Mon(self, 6.0f, 8.0f, 74.0f, 10.0f, 0.0f);
 		// };
 		return;
 	}
@@ -846,7 +845,7 @@ void VR_AD_MonsterSetup ()
 	if (t == G->ad_CT_MONNOUR)
 	{
 		// VR_AD_Mon(0, 8, 30, 8, 0);
-		qc::VR_AD_Mon(0.0f, 8.0f, 30.0f, 8.0f, 0.0f);
+		qc::VR_AD_Mon(self, 0.0f, 8.0f, 30.0f, 8.0f, 0.0f);
 		// };
 		return;
 	}
@@ -854,7 +853,7 @@ void VR_AD_MonsterSetup ()
 	if ((t == G->ad_CT_MONWIZARD) || (t == G->ad_CT_MINIONWIZARD))
 	{
 		// VR_AD_Mon(0, 7, 25, 6, cvarh_vr_corpse_health_scrag);
-		qc::VR_AD_Mon(0.0f, 7.0f, 25.0f, 6.0f, G->cvarh_vr_corpse_health_scrag);
+		qc::VR_AD_Mon(self, 0.0f, 7.0f, 25.0f, 6.0f, G->cvarh_vr_corpse_health_scrag);
 		// };
 		return;
 	}
@@ -872,9 +871,9 @@ void VR_AD_MonsterSetup ()
 	if ((t == G->ad_CT_MONZOMBIE) || (t == G->ad_CT_MONMUMMY))
 	{
 		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ZOMBIE, 0, 21.5, 5.5, cvarh_vr_corpse_health_zombie);
-		qc::VR_AD_Mon(10.0f, 0.0f, 21.5f, 5.5f, G->cvarh_vr_corpse_health_zombie);
+		qc::VR_AD_Mon(self, 10.0f, 0.0f, 21.5f, 5.5f, G->cvarh_vr_corpse_health_zombie);
 		// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, 173, ad_zombie_paine13);
-		qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_zombie, 173.0f, G->ad_zombie_paine13);
+		qc::VR_Knockdown_SetupOwn(self, G->cvarh_vr_knockdown_chance_zombie, 173.0f, G->ad_zombie_paine13);
 		// if(self.ad_th_pain == ad_zombie_pain)
 		if (self->ad_th_pain == G->ad_zombie_pain)
 		{
@@ -1070,11 +1069,10 @@ float VR_AD_IsRunning (Ent e)
 }
 
 // vr_ad_monsters.qc:577
-void VR_AD_RunNow ()
+void VR_AD_RunNow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_RunNow);
-	const Ent self = game::self ();
 	// self.think = self.ad_th_run;
 	self.set (&qfields::think, self->ad_th_run);
 	// self.nextthink = time + 0.1;
@@ -1158,11 +1156,10 @@ float VR_AD_PainDown (Ent targ)
 }
 
 // vr_ad_monsters.qc:645
-void VR_AD_DropChainsaw ()
+void VR_AD_DropChainsaw (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_DropChainsaw);
-	const Ent self = game::self ();
 	// if(self.ad_classtype != ad_CT_MONOGRE && self.ad_classtype != ad_CT_MONHOGRE)
 	if (self->ad_classtype != G->ad_CT_MONOGRE && self->ad_classtype != G->ad_CT_MONHOGRE)
 	{
@@ -1170,7 +1167,7 @@ void VR_AD_DropChainsaw ()
 		return;
 	}
 	// VR_DropOgreChainsaw();
-	qc::VR_DropOgreChainsaw();
+	qc::VR_DropOgreChainsaw(self);
 	// if(self.ad_gib1mdl == "progs/w_chainsaw.mdl")
 	if (QCPP_SEQ(self->ad_gib1mdl, QSTR(68741, "progs/w_chainsaw.mdl")))
 	{
@@ -1193,9 +1190,9 @@ void VR_AD_Dying (Ent attacker)
 	// vr_ad_hl_score = 0;
 	G->vr_ad_hl_score = 0.0f;
 	// VR_ADMelee_Drop(); // its own weapons, a melee monster's (vr_ad_melee.qc; Quoth's too, not set up as ours)
-	qc::VR_ADMelee_Drop();
+	qc::VR_ADMelee_Drop(game::self ());
 	// VR_AD_DropChainsaw(); // an ogre's chainsaw
-	qc::VR_AD_DropChainsaw();
+	qc::VR_AD_DropChainsaw(game::self ());
 	// if(!self.vr_ad_mon)
 	if (!QI(E(G->self)->vr_ad_mon))
 	{
@@ -1209,7 +1206,7 @@ void VR_AD_Dying (Ent attacker)
 	// VR_Stealth_Died(self);
 	qc::VR_Stealth_Died(G->self);
 	// VR_ADGun_Drop(); // its own gun, an armed soldier's (vr_ad_enemyguns.qc)
-	qc::VR_ADGun_Drop();
+	qc::VR_ADGun_Drop(game::self ());
 	// self.vr_ai_gate = 0;
 	game::self ().set (&qfields::vr_ai_gate, 0.0f);
 	// VR_Parry_Unsway(self);
@@ -1288,11 +1285,10 @@ void VR_AD_Died ()
 }
 
 // vr_ad_monsters.qc:714
-void VR_AD_BodySolid ()
+void VR_AD_BodySolid (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_BodySolid);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if(self.vr_ad_mon && !self.ad_gibbed)
 	t0 = self->vr_ad_mon;
@@ -1309,7 +1305,7 @@ void VR_AD_BodySolid ()
 		if (self->vr_corpse == 1.0f && qbi::cvar_hget(G->cvarh_vr_corpse_dying))
 		{
 			// VR_Corpse_ArmDying(self); // (not solid now: as Quake VR's when its death code makes it so, VR_Corpse_Think2)
-			qc::VR_Corpse_ArmDying(G->self);
+			qc::VR_Corpse_ArmDying(self);
 		}
 		// };
 	}
@@ -1359,15 +1355,14 @@ float VR_AD_FleshGibs (Ent m)
 }
 
 // vr_ad_monsters.qc:749
-void VR_AD_Gibbed ()
+void VR_AD_Gibbed (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Gibbed);
-	const Ent self = game::self ();
 	// VR_ADGun_FreddieGibbed(); // (his super nailgun, whoever's gibs: vr_ad_enemyguns.qc)
-	qc::VR_ADGun_FreddieGibbed();
+	qc::VR_ADGun_FreddieGibbed(self);
 	// if(!VR_AD_GibsOurs(self) || !VR_AD_FleshGibs(self))
-	if (!qc::VR_AD_GibsOurs(G->self) || !qc::VR_AD_FleshGibs(G->self))
+	if (!qc::VR_AD_GibsOurs(self) || !qc::VR_AD_FleshGibs(self))
 	{
 		// return;
 		return;
@@ -1375,27 +1370,26 @@ void VR_AD_Gibbed ()
 	// dprint(sprintf("gibbed: %s (AD's)\n", self.classname));
 	bi::dprint (bi::sprintf (QSTRS(70580, "gibbed: %s (AD's)\n"), self->classname.bits ()));
 	// VR_Gore_Gibbed();
-	qc::VR_Gore_Gibbed();
+	qc::VR_Gore_Gibbed(self);
 	// VR_SmallGib_Gibbed(self.health);
-	qc::VR_SmallGib_Gibbed(self->health);
+	qc::VR_SmallGib_Gibbed(self, self->health);
 	// VR_Limb_GibAll(self.health);
-	qc::VR_Limb_GibAll(self->health);
+	qc::VR_Limb_GibAll(self, self->health);
 	// };
 }
 
 // vr_ad_monsters.qc:762
-void VR_AD_GibThrown (Ent g_, float xNo)
+void VR_AD_GibThrown (Ent self, Ent g_, float xNo)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_GibThrown);
-	const Ent self = game::self ();
 	float t1 = F(86632); // (read before written on a path: the VM's slot)
 	float t2 = F(86633); // (read before written on a path: the VM's slot)
 	float t3 = F(86634); // (read before written on a path: the VM's slot)
 	float head, t0;
 	int t4 = I(86635); // (read before written on a path: the VM's slot)
 	// if(!VR_AD_GibsOurs(self) || g.ad_gib1dmg > 0 || !VR_AD_FleshGibs(self))
-	t0 = !qc::VR_AD_GibsOurs(G->self);
+	t0 = !qc::VR_AD_GibsOurs(self);
 	if (!QI(t0))
 	{
 		t1 = E(g_)->ad_gib1dmg > 0.0f;
@@ -1403,7 +1397,7 @@ void VR_AD_GibThrown (Ent g_, float xNo)
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
-		t1 = !qc::VR_AD_FleshGibs(G->self);
+		t1 = !qc::VR_AD_FleshGibs(self);
 	}
 	if (t0 || t1)
 	{
@@ -1438,7 +1432,7 @@ void VR_AD_GibThrown (Ent g_, float xNo)
 		return;
 	}
 	// if(xNo < 10 && !VR_Limb_GibsWanted())
-	if (xNo < 10.0f && !qc::VR_Limb_GibsWanted())
+	if (xNo < 10.0f && !qc::VR_Limb_GibsWanted(self))
 	{
 		// setmodel(g, ""); // (its limbs instead of the meat gibs: vr_gib_limbs 2, as ThrowGib)
 		bi::setmodel (g_, QSTRS(53425, ""));
@@ -1487,7 +1481,7 @@ void VR_AD_GibThrown (Ent g_, float xNo)
 		// VR_Gib_MakeDestroyable(g, 1.5);
 		qc::VR_Gib_MakeDestroyable(g_, 1.5f);
 		// VR_Limb_SetMass(g, self, -1); // (its share of its ragdoll's mass, as a head cut off; no rig: its hull's)
-		qc::VR_Limb_SetMass(g_, G->self, -1.0f);
+		qc::VR_Limb_SetMass(g_, self, -1.0f);
 		// else
 		// g.think = SUB_Remove; // (VR_MakeGibGrabbable: they lie about longer, to be played with)
 	}
@@ -1500,7 +1494,7 @@ void VR_AD_GibThrown (Ent g_, float xNo)
 		qc::VR_Gib_MakeDestroyable(g_, 1.0f);
 		// VR_SmallGib_CarryMults(self, g); // (it carries this monster's small gib and brain counts: vr_smallgibs.qc)
 	}
-	qc::VR_SmallGib_CarryMults(G->self, g_);
+	qc::VR_SmallGib_CarryMults(self, g_);
 	// VR_Gore_WatchFling(g); // (it may stick to a ceiling or a wall: vr_gore_stick)
 	qc::VR_Gore_WatchFling(g_);
 	// };
@@ -2315,7 +2309,7 @@ float VR_AD_DispenserSpawn (float choice)
 	if (choice == 239.0f)
 	{
 		game::self ().set (&qfields::classname, QSTRS(57117, "monster_icegolem"));
-		qc::ad_monster_icegolem();
+		qc::ad_monster_icegolem(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2331,7 +2325,7 @@ float VR_AD_DispenserSpawn (float choice)
 	if (choice == 242.0f)
 	{
 		game::self ().set (&qfields::classname, QSTRS(57118, "monster_judicator"));
-		qc::ad_monster_judicator();
+		qc::ad_monster_judicator(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2499,7 +2493,7 @@ float VR_AD_DispenserSpawn (float choice)
 	if (choice == 307.0f)
 	{
 		game::self ().set (&qfields::classname, QSTRS(70455, "item_healthvial"));
-		qc::item_healthvial();
+		qc::item_healthvial(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2507,28 +2501,28 @@ float VR_AD_DispenserSpawn (float choice)
 	if (choice == 308.0f)
 	{
 		game::self ().set (&qfields::classname, QSTRS(70456, "item_healthgem"));
-		qc::item_healthgem();
+		qc::item_healthgem(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// else if(choice == 309) { AD_UpgradeProp(WID_AXE); }
 	if (choice == 309.0f)
 	{
-		qc::AD_UpgradeProp(2.0f);
+		qc::AD_UpgradeProp(game::self (), 2.0f);
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// else if(choice == 310) { AD_UpgradeProp(WID_SUPER_SHOTGUN); }
 	if (choice == 310.0f)
 	{
-		qc::AD_UpgradeProp(5.0f);
+		qc::AD_UpgradeProp(game::self (), 5.0f);
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// else if(choice == 311) { AD_UpgradeProp(WID_LIGHTNING); }
 	if (choice == 311.0f)
 	{
-		qc::AD_UpgradeProp(11.0f);
+		qc::AD_UpgradeProp(game::self (), 11.0f);
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2537,7 +2531,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(68207, "item_backpack"));
 		game::self ().set (&qfields::spawnflags, 15.0f);
-		qc::ad_item_backpack();
+		qc::ad_item_backpack(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2546,7 +2540,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(67011, "item_backpack_armour"));
 		game::self ().set (&qfields::spawnflags, 0.0f);
-		qc::ad_item_backpack_armour();
+		qc::ad_item_backpack_armour(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2555,7 +2549,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(67011, "item_backpack_armour"));
 		game::self ().set (&qfields::spawnflags, 1.0f);
-		qc::ad_item_backpack_armour();
+		qc::ad_item_backpack_armour(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2564,7 +2558,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(67011, "item_backpack_armour"));
 		game::self ().set (&qfields::spawnflags, 2.0f);
-		qc::ad_item_backpack_armour();
+		qc::ad_item_backpack_armour(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2573,7 +2567,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(67011, "item_backpack_armour"));
 		game::self ().set (&qfields::spawnflags, 4.0f);
-		qc::ad_item_backpack_armour();
+		qc::ad_item_backpack_armour(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2582,7 +2576,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 20.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2591,7 +2585,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 21.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2600,7 +2594,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 22.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2609,7 +2603,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 23.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2618,7 +2612,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 25.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2627,7 +2621,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 26.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2636,7 +2630,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 27.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2645,7 +2639,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 28.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2655,7 +2649,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 13.0f);
 		game::self ().set (&qfields::weaponflags, 256.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2665,7 +2659,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 13.0f);
 		game::self ().set (&qfields::weaponflags, 512.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2675,7 +2669,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 13.0f);
 		game::self ().set (&qfields::weaponflags, 768.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2685,7 +2679,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 13.0f);
 		game::self ().set (&qfields::weaponflags, 1024.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2695,7 +2689,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 13.0f);
 		game::self ().set (&qfields::weaponflags, 1280.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2705,7 +2699,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 13.0f);
 		game::self ().set (&qfields::weaponflags, 1536.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2715,7 +2709,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 		game::self ().set (&qfields::weapon, 13.0f);
 		game::self ().set (&qfields::weaponflags, 2816.0f);
-		qc::func_weapon_grabbable();
+		qc::func_weapon_grabbable(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2728,11 +2722,10 @@ float VR_AD_DispenserSpawn (float choice)
 }
 
 // vr_ad_monsters.qc:1030
-void VR_AD_DispenserBossPrepare (float choice)
+void VR_AD_DispenserBossPrepare (Ent self, float choice)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_DispenserBossPrepare);
-	const Ent self = game::self ();
 	float t1;
 	// if((choice == 239 || choice == 242) && self.targetname == "")
 	t1 = choice == 242.0f;
@@ -2817,7 +2810,7 @@ void VR_AD_LiveBossStart ()
 		// self.targetname = "vr_test_boss";
 		game::self ().set (&qfields::targetname, QSTRS(70612, "vr_test_boss"));
 		// ad_monster_judicator();
-		qc::ad_monster_judicator();
+		qc::ad_monster_judicator(game::self ());
 		// else if(self.ad_classtype == ad_CT_MONICEGOLEM)
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONICEGOLEM)
@@ -2825,7 +2818,7 @@ void VR_AD_LiveBossStart ()
 		// self.targetname = "vr_test_boss";
 		game::self ().set (&qfields::targetname, QSTRS(70612, "vr_test_boss"));
 		// ad_monster_icegolem();
-		qc::ad_monster_icegolem();
+		qc::ad_monster_icegolem(game::self ());
 		// else
 		// return;
 	}
@@ -2850,7 +2843,7 @@ void VR_PainCrySound ()
 void VR_AD_Mon ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AD_Mon (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	qc::VR_AD_Mon (game::self (), F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
 	QCPP_DONEG();
 }
 void VR_AD_ZombiePain ()
@@ -2917,7 +2910,7 @@ void VR_AD_IsRunning ()
 void VR_AD_RunNow ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AD_RunNow ();
+	qc::VR_AD_RunNow (game::self ());
 	QCPP_DONEG();
 }
 void VR_AD_KdSave ()
@@ -2934,7 +2927,7 @@ void VR_AD_PainDown ()
 void VR_AD_DropChainsaw ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AD_DropChainsaw ();
+	qc::VR_AD_DropChainsaw (game::self ());
 	QCPP_DONEG();
 }
 void VR_AD_Dying ()
@@ -2952,7 +2945,7 @@ void VR_AD_Died ()
 void VR_AD_BodySolid ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AD_BodySolid ();
+	qc::VR_AD_BodySolid (game::self ());
 	QCPP_DONEG();
 }
 void VR_AD_GibsOurs ()
@@ -2968,13 +2961,13 @@ void VR_AD_FleshGibs ()
 void VR_AD_Gibbed ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AD_Gibbed ();
+	qc::VR_AD_Gibbed (game::self ());
 	QCPP_DONEG();
 }
 void VR_AD_GibThrown ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AD_GibThrown (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::VR_AD_GibThrown (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_AD_DispenserModel ()
@@ -2990,7 +2983,7 @@ void VR_AD_DispenserSpawn ()
 void VR_AD_DispenserBossPrepare ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AD_DispenserBossPrepare (F(OFS_PARM0));
+	qc::VR_AD_DispenserBossPrepare (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void VR_AD_DispenserBossWake ()

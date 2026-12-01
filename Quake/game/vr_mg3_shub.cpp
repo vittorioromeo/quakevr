@@ -320,7 +320,7 @@ float MG3_FlatDot (glm::vec3 a, glm::vec3 b)
 }
 
 // vr_mg3_shub.qc:99
-void MG3_Shub_Beam (float te, float id, glm::vec3 from, glm::vec3 to)
+void MG3_Shub_Beam (Ent self, float te, float id, glm::vec3 from, glm::vec3 to)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Shub_Beam);
@@ -329,7 +329,7 @@ void MG3_Shub_Beam (float te, float id, glm::vec3 from, glm::vec3 to)
 	// WriteByte(MSG_BROADCAST, te);
 	qc::WriteByte(G->cVR_OffHand, te);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity(G->cVR_OffHand, G->self);
+	qc::WriteEntity(G->cVR_OffHand, self);
 	// WriteByte(MSG_BROADCAST, id); // (Quake VR's beam id: VR_ParseBeamEntity)
 	qc::WriteByte(G->cVR_OffHand, id);
 	// WriteVec3(MSG_BROADCAST, from);
@@ -834,206 +834,205 @@ void oldnew_idle46 ()
 }
 
 // vr_mg3_shub.qc:178
-void oldnew_walk1 ()
+void oldnew_walk1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk1);
-	const Ent self = game::self ();
 	// void() oldnew_walk1        =[      $old1,  oldnew_walk2       ] {ai_face(); self.mg3_shub_immune = 0;};
 	QCPP_STATE(0.0f, G->oldnew_walk2);
-	qc::ai_face();
+	qc::ai_face(self);
 	self.set (&qfields::mg3_shub_immune, 0.0f);
 }
 
 // vr_mg3_shub.qc:179
-void oldnew_walk2 ()
+void oldnew_walk2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk2);
 	// void() oldnew_walk2        =[      $old2,  oldnew_walk3       ] {ai_face();};
 	QCPP_STATE(1.0f, G->oldnew_walk3);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:180
-void oldnew_walk3 ()
+void oldnew_walk3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk3);
 	// void() oldnew_walk3        =[      $old3,  oldnew_walk4       ] {ai_face();};
 	QCPP_STATE(2.0f, G->oldnew_walk4);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:181
-void oldnew_walk4 ()
+void oldnew_walk4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk4);
 	// void() oldnew_walk4        =[      $old4,  oldnew_walk5       ] {ai_face();};
 	QCPP_STATE(3.0f, G->oldnew_walk5);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:182
-void oldnew_walk5 ()
+void oldnew_walk5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk5);
 	// void() oldnew_walk5        =[      $old5,  oldnew_walk6       ] {ai_face();};
 	QCPP_STATE(4.0f, G->oldnew_walk6);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:183
-void oldnew_walk6 ()
+void oldnew_walk6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk6);
 	// void() oldnew_walk6        =[      $old6,  oldnew_walk7       ] {ai_face();};
 	QCPP_STATE(5.0f, G->oldnew_walk7);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:184
-void oldnew_walk7 ()
+void oldnew_walk7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk7);
 	// void() oldnew_walk7        =[      $old7,  oldnew_walk8       ] {ai_face();};
 	QCPP_STATE(6.0f, G->oldnew_walk8);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:185
-void oldnew_walk8 ()
+void oldnew_walk8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk8);
 	// void() oldnew_walk8        =[      $old8,  oldnew_walk9       ] {ai_face();};
 	QCPP_STATE(7.0f, G->oldnew_walk9);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:186
-void oldnew_walk9 ()
+void oldnew_walk9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk9);
 	// void() oldnew_walk9        =[      $old9,  oldnew_walk10      ] {ai_face();};
 	QCPP_STATE(8.0f, G->oldnew_walk10);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:187
-void oldnew_walk10 ()
+void oldnew_walk10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk10);
 	// void() oldnew_walk10       =[      $old10, oldnew_walk11      ] {ai_face();};
 	QCPP_STATE(9.0f, G->oldnew_walk11);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:188
-void oldnew_walk11 ()
+void oldnew_walk11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk11);
 	// void() oldnew_walk11       =[      $old11, oldnew_walk12      ] {ai_face();};
 	QCPP_STATE(10.0f, G->oldnew_walk12);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:189
-void oldnew_walk12 ()
+void oldnew_walk12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk12);
 	// void() oldnew_walk12       =[      $old12, oldnew_walk13      ] {ai_face();};
 	QCPP_STATE(11.0f, G->oldnew_walk13);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:190
-void oldnew_walk13 ()
+void oldnew_walk13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk13);
 	// void() oldnew_walk13       =[      $old13, oldnew_walk14      ] {ai_face();};
 	QCPP_STATE(12.0f, G->oldnew_walk14);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:191
-void oldnew_walk14 ()
+void oldnew_walk14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk14);
 	// void() oldnew_walk14       =[      $old14, oldnew_walk15      ] {ai_face(); oldnew_attack();};
 	QCPP_STATE(13.0f, G->oldnew_walk15);
-	qc::ai_face ();
-	qc::oldnew_attack ();
+	qc::ai_face (self);
+	qc::oldnew_attack (self);
 }
 
 // vr_mg3_shub.qc:192
-void oldnew_walk15 ()
+void oldnew_walk15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk15);
 	// void() oldnew_walk15       =[      $old15, oldnew_walk16      ] {ai_face();};
 	QCPP_STATE(14.0f, G->oldnew_walk16);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:193
-void oldnew_walk16 ()
+void oldnew_walk16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk16);
 	// void() oldnew_walk16       =[      $old16, oldnew_walk17      ] {ai_face();};
 	QCPP_STATE(15.0f, G->oldnew_walk17);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:194
-void oldnew_walk17 ()
+void oldnew_walk17 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk17);
 	// void() oldnew_walk17       =[      $old17, oldnew_walk18      ] {ai_face();};
 	QCPP_STATE(16.0f, G->oldnew_walk18);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:195
-void oldnew_walk18 ()
+void oldnew_walk18 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk18);
 	// void() oldnew_walk18       =[      $old18, oldnew_walk19      ] {ai_face();};
 	QCPP_STATE(17.0f, G->oldnew_walk19);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:196
-void oldnew_walk19 ()
+void oldnew_walk19 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk19);
 	// void() oldnew_walk19       =[      $old19, oldnew_walk20      ] {ai_face();};
 	QCPP_STATE(18.0f, G->oldnew_walk20);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:197
-void oldnew_walk20 ()
+void oldnew_walk20 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk20);
 	// void() oldnew_walk20       =[      $old20, oldnew_walk21      ] {ai_face();};
 	QCPP_STATE(19.0f, G->oldnew_walk21);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:198
@@ -1043,7 +1042,7 @@ void oldnew_walk21 ()
 	const FnFrame frame (fnum::oldnew_walk21);
 	// void() oldnew_walk21       =[      $old21, oldnew_walk22      ] {ai_face(); oldnew_autogun_check(1, 0.05, 1);};
 	QCPP_STATE(20.0f, G->oldnew_walk22);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::oldnew_autogun_check (1.0f, 0.0500000007f, 1.0f);
 }
 
@@ -1054,7 +1053,7 @@ void oldnew_walk22 ()
 	const FnFrame frame (fnum::oldnew_walk22);
 	// void() oldnew_walk22       =[      $old22, oldnew_walk23      ] {ai_face(); oldnew_autogun_check(1, 0, 2);};
 	QCPP_STATE(21.0f, G->oldnew_walk23);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::oldnew_autogun_check (1.0f, 0.0f, 2.0f);
 }
 
@@ -1065,7 +1064,7 @@ void oldnew_walk23 ()
 	const FnFrame frame (fnum::oldnew_walk23);
 	// void() oldnew_walk23       =[      $old23, oldnew_walk24      ] {ai_face(); MG3_SZombie_Raise(); oldnew_autogun_check(1, -0.05, 3);};
 	QCPP_STATE(22.0f, G->oldnew_walk24);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::MG3_SZombie_Raise ();
 	qc::oldnew_autogun_check (1.0f, -0.0500000007f, 3.0f);
 }
@@ -1077,7 +1076,7 @@ void oldnew_walk24 ()
 	const FnFrame frame (fnum::oldnew_walk24);
 	// void() oldnew_walk24       =[      $old24, oldnew_walk25      ] {ai_face(); oldnew_autogun_check(1, -0.1, 4);};
 	QCPP_STATE(23.0f, G->oldnew_walk25);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::oldnew_autogun_check (1.0f, -0.100000001f, 4.0f);
 }
 
@@ -1088,109 +1087,109 @@ void oldnew_walk25 ()
 	const FnFrame frame (fnum::oldnew_walk25);
 	// void() oldnew_walk25       =[      $old25, oldnew_walk26      ] {ai_face(); oldnew_autogun_check(1, -0.15, 5);};
 	QCPP_STATE(24.0f, G->oldnew_walk26);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::oldnew_autogun_check (1.0f, -0.150000006f, 5.0f);
 }
 
 // vr_mg3_shub.qc:203
-void oldnew_walk26 ()
+void oldnew_walk26 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk26);
 	// void() oldnew_walk26       =[      $old26, oldnew_walk27      ] {ai_face();};
 	QCPP_STATE(25.0f, G->oldnew_walk27);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:204
-void oldnew_walk27 ()
+void oldnew_walk27 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk27);
 	// void() oldnew_walk27       =[      $old27, oldnew_walk28      ] {ai_face();};
 	QCPP_STATE(26.0f, G->oldnew_walk28);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:205
-void oldnew_walk28 ()
+void oldnew_walk28 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk28);
 	// void() oldnew_walk28       =[      $old28, oldnew_walk29      ] {ai_face();};
 	QCPP_STATE(27.0f, G->oldnew_walk29);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:206
-void oldnew_walk29 ()
+void oldnew_walk29 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk29);
 	// void() oldnew_walk29       =[      $old29, oldnew_walk30      ] {ai_face(); oldnew_attack();};
 	QCPP_STATE(28.0f, G->oldnew_walk30);
-	qc::ai_face ();
-	qc::oldnew_attack ();
+	qc::ai_face (self);
+	qc::oldnew_attack (self);
 }
 
 // vr_mg3_shub.qc:207
-void oldnew_walk30 ()
+void oldnew_walk30 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk30);
 	// void() oldnew_walk30       =[      $old30, oldnew_walk31      ] {ai_face();};
 	QCPP_STATE(29.0f, G->oldnew_walk31);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:208
-void oldnew_walk31 ()
+void oldnew_walk31 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk31);
 	// void() oldnew_walk31       =[      $old31, oldnew_walk32      ] {ai_face();};
 	QCPP_STATE(30.0f, G->oldnew_walk32);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:209
-void oldnew_walk32 ()
+void oldnew_walk32 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk32);
 	// void() oldnew_walk32       =[      $old32, oldnew_walk33      ] {ai_face();};
 	QCPP_STATE(31.0f, G->oldnew_walk33);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:210
-void oldnew_walk33 ()
+void oldnew_walk33 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk33);
 	// void() oldnew_walk33       =[      $old33, oldnew_walk34      ] {ai_face();};
 	QCPP_STATE(32.0f, G->oldnew_walk34);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:211
-void oldnew_walk34 ()
+void oldnew_walk34 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk34);
 	// void() oldnew_walk34       =[      $old34, oldnew_walk35      ] {ai_face();};
 	QCPP_STATE(33.0f, G->oldnew_walk35);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:212
-void oldnew_walk35 ()
+void oldnew_walk35 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk35);
 	// void() oldnew_walk35       =[      $old35, oldnew_walk36      ] {ai_face();};
 	QCPP_STATE(34.0f, G->oldnew_walk36);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:213
@@ -1200,7 +1199,7 @@ void oldnew_walk36 ()
 	const FnFrame frame (fnum::oldnew_walk36);
 	// void() oldnew_walk36       =[      $old36, oldnew_walk37      ] {ai_face(); oldnew_autogun_check(-1, -0.05, 1);};
 	QCPP_STATE(35.0f, G->oldnew_walk37);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::oldnew_autogun_check (-1.0f, -0.0500000007f, 1.0f);
 }
 
@@ -1211,7 +1210,7 @@ void oldnew_walk37 ()
 	const FnFrame frame (fnum::oldnew_walk37);
 	// void() oldnew_walk37       =[      $old37, oldnew_walk38      ] {ai_face(); oldnew_autogun_check(-1, 0, 2);};
 	QCPP_STATE(36.0f, G->oldnew_walk38);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::oldnew_autogun_check (-1.0f, 0.0f, 2.0f);
 }
 
@@ -1222,7 +1221,7 @@ void oldnew_walk38 ()
 	const FnFrame frame (fnum::oldnew_walk38);
 	// void() oldnew_walk38       =[      $old38, oldnew_walk39      ] {ai_face(); oldnew_autogun_check(-1, 0.05, 3);};
 	QCPP_STATE(37.0f, G->oldnew_walk39);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::oldnew_autogun_check (-1.0f, 0.0500000007f, 3.0f);
 }
 
@@ -1233,7 +1232,7 @@ void oldnew_walk39 ()
 	const FnFrame frame (fnum::oldnew_walk39);
 	// void() oldnew_walk39       =[      $old39, oldnew_walk40      ] {ai_face(); oldnew_autogun_check(-1, 0.1, 4);};
 	QCPP_STATE(38.0f, G->oldnew_walk40);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::oldnew_autogun_check (-1.0f, 0.100000001f, 4.0f);
 }
 
@@ -1244,49 +1243,49 @@ void oldnew_walk40 ()
 	const FnFrame frame (fnum::oldnew_walk40);
 	// void() oldnew_walk40       =[      $old40, oldnew_walk41      ] {ai_face(); oldnew_autogun_check(-1, 0.15, 5);};
 	QCPP_STATE(39.0f, G->oldnew_walk41);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::oldnew_autogun_check (-1.0f, 0.150000006f, 5.0f);
 }
 
 // vr_mg3_shub.qc:218
-void oldnew_walk41 ()
+void oldnew_walk41 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk41);
 	// void() oldnew_walk41       =[      $old41, oldnew_walk42      ] {ai_face();};
 	QCPP_STATE(40.0f, G->oldnew_walk42);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:219
-void oldnew_walk42 ()
+void oldnew_walk42 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk42);
 	// void() oldnew_walk42       =[      $old42, oldnew_walk43      ] {ai_face();};
 	QCPP_STATE(41.0f, G->oldnew_walk43);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:220
-void oldnew_walk43 ()
+void oldnew_walk43 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk43);
 	// void() oldnew_walk43       =[      $old43, oldnew_walk44      ] {ai_face();};
 	QCPP_STATE(42.0f, G->oldnew_walk44);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:221
-void oldnew_walk44 ()
+void oldnew_walk44 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk44);
 	// void() oldnew_walk44       =[      $old44, oldnew_walk45      ] {ai_face(); oldnew_attack();};
 	QCPP_STATE(43.0f, G->oldnew_walk45);
-	qc::ai_face ();
-	qc::oldnew_attack ();
+	qc::ai_face (self);
+	qc::oldnew_attack (self);
 }
 
 // vr_mg3_shub.qc:222
@@ -1296,26 +1295,25 @@ void oldnew_walk45 ()
 	const FnFrame frame (fnum::oldnew_walk45);
 	// void() oldnew_walk45       =[      $old45, oldnew_walk46      ] {ai_face(); MG3_SZombie_Raise();};
 	QCPP_STATE(44.0f, G->oldnew_walk46);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::MG3_SZombie_Raise ();
 }
 
 // vr_mg3_shub.qc:223
-void oldnew_walk46 ()
+void oldnew_walk46 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_walk46);
 	// void() oldnew_walk46       =[      $old46, oldnew_walk1       ] {ai_face();};
 	QCPP_STATE(45.0f, G->oldnew_walk1);
-	qc::ai_face ();
+	qc::ai_face (self);
 }
 
 // vr_mg3_shub.qc:229
-void oldnew_attack ()
+void oldnew_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_attack);
-	const Ent self = game::self ();
 	float t0;
 	// if(self.mg3_shub_immune)
 	if (self->mg3_shub_immune != 0.0f)
@@ -1331,20 +1329,20 @@ void oldnew_attack ()
 		if (self->mg3_shub_phase <= 3.0f)
 		{
 			// spawn_sphere_chunk_manager(1);
-			qc::spawn_sphere_chunk_manager(1.0f);
+			qc::spawn_sphere_chunk_manager(self, 1.0f);
 			// else
 			// spawn_sphere_chunk_manager(2);
 		}
 		else
 		{
-			qc::spawn_sphere_chunk_manager(2.0f);
+			qc::spawn_sphere_chunk_manager(self, 2.0f);
 			// else if(self.mg3_shub_phase == 0) // the prelude
 		}
 	}
 	else if (self->mg3_shub_phase == 0.0f)
 	{
 		// spawn_sphere_chunk_manager(1);
-		qc::spawn_sphere_chunk_manager(1.0f);
+		qc::spawn_sphere_chunk_manager(self, 1.0f);
 		// else if(self.mg3_shub_phase == 1)
 	}
 	else if (self->mg3_shub_phase == 1.0f)
@@ -1353,13 +1351,13 @@ void oldnew_attack ()
 		if (self->count == 0.0f)
 		{
 			// spawn_spammer();
-			qc::spawn_spammer();
+			qc::spawn_spammer(self);
 			// else
 			// spawn_swiper();
 		}
 		else
 		{
-			qc::spawn_swiper();
+			qc::spawn_swiper(self);
 			// self.count = self.count + 1;
 		}
 		self.set (&qfields::count, self->count + 1.0f);
@@ -1377,19 +1375,19 @@ void oldnew_attack ()
 		if (self->count == 0.0f)
 		{
 			// spawn_vortex();
-			qc::spawn_vortex();
+			qc::spawn_vortex(self);
 			// else if(self.count == 1)
 		}
 		else if (self->count == 1.0f)
 		{
 			// spawn_swiper();
-			qc::spawn_swiper();
+			qc::spawn_swiper(self);
 			// else
 			// spawn_spammer();
 		}
 		else
 		{
-			qc::spawn_spammer();
+			qc::spawn_spammer(self);
 			// self.count = self.count + 1;
 		}
 		self.set (&qfields::count, self->count + 1.0f);
@@ -1407,13 +1405,13 @@ void oldnew_attack ()
 		if (self->count == 0.0f)
 		{
 			// spawn_blaster();
-			qc::spawn_blaster();
+			qc::spawn_blaster(self);
 			// else
 			// spawn_swiper(); // (upstream: the seeker was once the second)
 		}
 		else
 		{
-			qc::spawn_swiper();
+			qc::spawn_swiper(self);
 			// self.count = self.count + 1;
 		}
 		self.set (&qfields::count, self->count + 1.0f);
@@ -1432,22 +1430,22 @@ void oldnew_attack ()
 		{
 		case 0:
 			// spawn_spammer();
-			qc::spawn_spammer();
+			qc::spawn_spammer(self);
 			// else if(self.count == 1)
 			break;
 		case 1:
 			// spawn_eye();
-			qc::spawn_eye();
+			qc::spawn_eye(self);
 			// else if(self.count == 2)
 			break;
 		case 2:
 			// spawn_swiper();
-			qc::spawn_swiper();
+			qc::spawn_swiper(self);
 			// else
 			// spawn_blaster();
 			break;
 		default:
-			qc::spawn_blaster();
+			qc::spawn_blaster(self);
 			// self.count = self.count + 1;
 			break;
 		}
@@ -1492,13 +1490,13 @@ void oldnew_thrash3 ()
 }
 
 // vr_mg3_shub.qc:298
-void oldnew_thrash4 ()
+void oldnew_thrash4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_thrash4);
 	// void() oldnew_thrash4        =[ $shake4,  oldnew_thrash5       ] {MG3_PainLightning('0 0 100');};
 	QCPP_STATE(49.0f, G->oldnew_thrash5);
-	qc::MG3_PainLightning (glm::vec3(0.0f, 0.0f, 100.0f));
+	qc::MG3_PainLightning (self, glm::vec3(0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:299
@@ -1520,13 +1518,13 @@ void oldnew_thrash6 ()
 }
 
 // vr_mg3_shub.qc:301
-void oldnew_thrash7 ()
+void oldnew_thrash7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_thrash7);
 	// void() oldnew_thrash7        =[ $shake7,  oldnew_thrash8       ] {MG3_PainLightning('0 0 100');};
 	QCPP_STATE(52.0f, G->oldnew_thrash8);
-	qc::MG3_PainLightning (glm::vec3(0.0f, 0.0f, 100.0f));
+	qc::MG3_PainLightning (self, glm::vec3(0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:302
@@ -1557,13 +1555,13 @@ void oldnew_thrash10 ()
 }
 
 // vr_mg3_shub.qc:305
-void oldnew_thrash11 ()
+void oldnew_thrash11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_thrash11);
 	// void() oldnew_thrash11       =[ $shake11, oldnew_thrash12      ] {MG3_PainLightning('0 0 100');};
 	QCPP_STATE(56.0f, G->oldnew_thrash12);
-	qc::MG3_PainLightning (glm::vec3(0.0f, 0.0f, 100.0f));
+	qc::MG3_PainLightning (self, glm::vec3(0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:306
@@ -1585,11 +1583,10 @@ void oldnew_thrash13 ()
 }
 
 // vr_mg3_shub.qc:308
-void oldnew_thrash14 ()
+void oldnew_thrash14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_thrash14);
-	const Ent self = game::self ();
 	// void() oldnew_thrash14       =[ $shake14, oldnew_thrash15      ]
 	QCPP_STATE(59.0f, G->oldnew_thrash15);
 	// self.mg3_shub_immune = 1;
@@ -1598,34 +1595,33 @@ void oldnew_thrash14 ()
 	if (G->skill > 2.0f)
 	{
 		// spawn_sphere_manager(self.mg3_shub_phase);
-		qc::spawn_sphere_manager(self->mg3_shub_phase);
+		qc::spawn_sphere_manager(self, self->mg3_shub_phase);
 		// };
 		return;
 	}
 	// spawn_sphere_manager(1);
-	qc::spawn_sphere_manager(1.0f);
+	qc::spawn_sphere_manager(self, 1.0f);
 	// };
 }
 
 // vr_mg3_shub.qc:316
-void oldnew_thrash15 ()
+void oldnew_thrash15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_thrash15);
-	const Ent self = game::self ();
 	// void() oldnew_thrash15       =[ $shake15, oldnew_walk1         ] {self.mg3_shub_immune = 0;};
 	QCPP_STATE(60.0f, G->oldnew_walk1);
 	self.set (&qfields::mg3_shub_immune, 0.0f);
 }
 
 // vr_mg3_shub.qc:321
-void oldnew_death1 ()
+void oldnew_death1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_death1);
 	// void() oldnew_death1        =[ $shake1,  oldnew_death2       ] {sound(self, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);};
 	QCPP_STATE(46.0f, G->oldnew_death2);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(62008, "boss2/death.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(62008, "boss2/death.wav"), 1.0f, G->TRUE_);
 }
 
 // vr_mg3_shub.qc:322
@@ -1647,13 +1643,13 @@ void oldnew_death3 ()
 }
 
 // vr_mg3_shub.qc:324
-void oldnew_death4 ()
+void oldnew_death4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_death4);
 	// void() oldnew_death4        =[ $shake4,  oldnew_death5       ] {MG3_PainLightning('0 0 100');};
 	QCPP_STATE(49.0f, G->oldnew_death5);
-	qc::MG3_PainLightning (glm::vec3(0.0f, 0.0f, 100.0f));
+	qc::MG3_PainLightning (self, glm::vec3(0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:325
@@ -1675,13 +1671,13 @@ void oldnew_death6 ()
 }
 
 // vr_mg3_shub.qc:327
-void oldnew_death7 ()
+void oldnew_death7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_death7);
 	// void() oldnew_death7        =[ $shake7,  oldnew_death8       ] {MG3_PainLightning('0 0 100');};
 	QCPP_STATE(52.0f, G->oldnew_death8);
-	qc::MG3_PainLightning (glm::vec3(0.0f, 0.0f, 100.0f));
+	qc::MG3_PainLightning (self, glm::vec3(0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:328
@@ -1703,13 +1699,13 @@ void oldnew_death9 ()
 }
 
 // vr_mg3_shub.qc:330
-void oldnew_death10 ()
+void oldnew_death10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_death10);
 	// void() oldnew_death10       =[ $shake10, oldnew_death11      ] {MG3_PainLightning('0 0 100');};
 	QCPP_STATE(55.0f, G->oldnew_death11);
-	qc::MG3_PainLightning (glm::vec3(0.0f, 0.0f, 100.0f));
+	qc::MG3_PainLightning (self, glm::vec3(0.0f, 0.0f, 100.0f));
 }
 
 // vr_mg3_shub.qc:331
@@ -1749,11 +1745,10 @@ void oldnew_death14 ()
 }
 
 // vr_mg3_shub.qc:335
-void oldnew_death15 ()
+void oldnew_death15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_death15);
-	const Ent self = game::self ();
 	// void() oldnew_death15       =[ $shake15, oldnew_death16      ]
 	QCPP_STATE(60.0f, G->oldnew_death16);
 	// self.cnt = self.cnt + 1;
@@ -1818,11 +1813,10 @@ void oldnew_death20 ()
 }
 
 // vr_mg3_shub.qc:349
-void oldnew_finale_1 ()
+void oldnew_finale_1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_finale_1);
-	const Ent self = game::self ();
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.mg3_shub_immune = 1;
@@ -1830,19 +1824,19 @@ void oldnew_finale_1 ()
 	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
 	// oldnew_death1();
-	qc::oldnew_death1();
+	qc::oldnew_death1(self);
 	// oldnew_cleanup();
 	qc::oldnew_cleanup();
 	// if(skill > 2)
 	if (G->skill > 2.0f)
 	{
 		// spawn_sphere_manager(self.mg3_shub_phase);
-		qc::spawn_sphere_manager(self->mg3_shub_phase);
+		qc::spawn_sphere_manager(self, self->mg3_shub_phase);
 		// };
 		return;
 	}
 	// spawn_sphere_manager(1);
-	qc::spawn_sphere_manager(1.0f);
+	qc::spawn_sphere_manager(self, 1.0f);
 	// };
 }
 
@@ -2146,7 +2140,7 @@ void oldnew_pain (Ent, float)
 		// self.mg3_shub_phase = 2;
 		self.set (&qfields::mg3_shub_phase, 2.0f);
 		// spawn_eye();
-		qc::spawn_eye();
+		qc::spawn_eye(self);
 		// MG3_Shub_Wave(self.wave1);
 		qc::MG3_Shub_Wave(self->wave1);
 	}
@@ -2231,14 +2225,13 @@ void monster_oldone_new_precache ()
 Dawn of the Machine's Shub-Niggurath (needs the owned Dawn of the Machine data, else nothing spawns): 12000 health, killable. She faces you, firing volleys of diamonds, autoguns and, by her phase (her first wound, then under 3/4, 1/2 and 1/4 of her health), lobbed plasma, a sweeping lightning beam, eyes that spiral spheres at you and a seeker eye; she raises shub zombies at the map's info_szombie_spawn. Killed: the final text, then the credits. 'wave1': fired at phase 2; 'wave2': at phases 3 and 4.
 */
 // vr_mg3_shub.qc:555
-void monster_oldone_new ()
+void monster_oldone_new (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_oldone_new);
-	const Ent self = game::self ();
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2247,12 +2240,12 @@ void monster_oldone_new ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Shub_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Shub_Available(), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_Shub_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		return;
@@ -2264,18 +2257,18 @@ void monster_oldone_new ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/oldone.mdl");
-	bi::setmodel (G->self, QSTRS(62020, "progs/oldone.mdl"));
+	bi::setmodel (self, QSTRS(62020, "progs/oldone.mdl"));
 	// if(self.spawnflags & 128)
 	if ((float)((int)self->spawnflags & (int)128.0f) != 0.0f)
 	{
 		// setsize(self, '1 1 -24', '1 1 0');
-		bi::setsize (G->self, glm::vec3(1.0f, 1.0f, -24.0f), glm::vec3(1.0f, 1.0f, 0.0f));
+		bi::setsize (self, glm::vec3(1.0f, 1.0f, -24.0f), glm::vec3(1.0f, 1.0f, 0.0f));
 		// else
 		// setsize(self, '-128 -128 -24', '128 128 256');
 	}
 	else
 	{
-		bi::setsize (G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
+		bi::setsize (self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
 		// self.health = 12000;
 	}
 	self.set (&qfields::health, 12000.0f);
@@ -2306,7 +2299,7 @@ void monster_oldone_new ()
 	// self.ideal_yaw = self.angles * '0 1 0';
 	self.set (&qfields::ideal_yaw, qdot(self->angles, glm::vec3(0.0f, 1.0f, 0.0f)));
 	// monster_add_to_counter();
-	qc::monster_add_to_counter();
+	qc::monster_add_to_counter(self);
 	// };
 }
 
@@ -2327,13 +2320,12 @@ void oldnew_spam_think2 ()
 }
 
 // vr_mg3_shub.qc:606
-void oldnew_spam_think ()
+void oldnew_spam_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_spam_think);
-	const Ent self = game::self ();
 	// MG3_Shub_Beam(TE_LIGHTNING1, 0, self.origin, self.origin + '0 0 500');
-	qc::MG3_Shub_Beam(G->AID_LAVA_NAILS_, 0.0f, self->origin, self->origin + glm::vec3(0.0f, 0.0f, 500.0f));
+	qc::MG3_Shub_Beam(self, G->AID_LAVA_NAILS_, 0.0f, self->origin, self->origin + glm::vec3(0.0f, 0.0f, 500.0f));
 	// self.think = oldnew_spam_think2;
 	self.set (&qfields::think, G->oldnew_spam_think2);
 	// self.nextthink = time + 0.1;
@@ -2380,7 +2372,7 @@ void oldnew_spam_touch ()
 	if (E(G->other)->health != 0.0f)
 	{
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+		qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// T_Damage(other, self.owner, self, 10);
 		qc::T_Damage(G->other, Ent (QI(E(G->self)->owner.bits ())), G->self, 10.0f);
 		// mg3_shub_spamhits = mg3_shub_spamhits + 1;
@@ -2392,11 +2384,10 @@ void oldnew_spam_touch ()
 }
 
 // vr_mg3_shub.qc:637
-void oldnew_spam_shot (glm::vec3 offset)
+void oldnew_spam_shot (Ent self, glm::vec3 offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_spam_shot);
-	const Ent self = game::self ();
 	float oomph;
 	int m;
 	glm::vec3 vec, v0;
@@ -2413,7 +2404,7 @@ void oldnew_spam_shot (glm::vec3 offset)
 	// m.classname = "spam";
 	Ent (m).set (&qfields::classname, QSTRS(63144, "spam"));
 	// VR_AI_Tag(m);
-	qc::VR_AI_Tag(Ent (m));
+	qc::VR_AI_Tag(self, Ent (m));
 	// setmodel(m, "owned/mg3/progs/rogue/plasma.mdl");
 	bi::setmodel (Ent (m), QSTRS(63097, "owned/mg3/progs/rogue/plasma.mdl"));
 	// setorigin(m, self.origin + '0 0 50' + v_forward * 48);
@@ -2423,7 +2414,7 @@ void oldnew_spam_shot (glm::vec3 offset)
 	// m.touch = oldnew_spam_touch;
 	Ent (m).set (&qfields::touch, G->oldnew_spam_touch);
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// m.solid = SOLID_BBOX;
 	Ent (m).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// m.movetype = MOVETYPE_TOSS;
@@ -2517,11 +2508,10 @@ float MG3_Shub_SpamStep (float n)
 }
 
 // vr_mg3_shub.qc:682
-void spammer_think ()
+void spammer_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spammer_think);
-	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if(self.owner)
 	if (self->owner)
@@ -2534,23 +2524,22 @@ void spammer_think ()
 	if (self->count > 12.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// oldnew_spam_shot('0 1 0' * MG3_Shub_SpamStep(self.count));
-	qc::oldnew_spam_shot(glm::vec3(0.0f, 1.0f, 0.0f) * qc::MG3_Shub_SpamStep(self->count));
+	qc::oldnew_spam_shot(self, glm::vec3(0.0f, 1.0f, 0.0f) * qc::MG3_Shub_SpamStep(self->count));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
 }
 
 // vr_mg3_shub.qc:695
-void spawn_spammer ()
+void spawn_spammer (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_spammer);
-	const Ent self = game::self ();
 	int s;
 	// entity s = spawn();
 	s = bi::spawn ().ofs ();
@@ -2561,7 +2550,7 @@ void spawn_spammer ()
 	// s.think = spammer_think;
 	Ent (s).set (&qfields::think, G->spammer_think);
 	// s.owner = self;
-	Ent (s).set (&qfields::owner, G->self);
+	Ent (s).set (&qfields::owner, self);
 	// if(self.enemy)
 	if (self->enemy)
 	{
@@ -2642,7 +2631,7 @@ void oldnew_swipe ()
 	if (QI(t1))
 	{
 		// MG3_Shub_Beam(TE_LIGHTNING3, 0, org, trace_endpos);
-		qc::MG3_Shub_Beam(G->QVR_HS_RIGHT_UPPER_HOLSTER_, 0.0f, org, G->trace_endpos);
+		qc::MG3_Shub_Beam(game::self (), G->QVR_HS_RIGHT_UPPER_HOLSTER_, 0.0f, org, G->trace_endpos);
 	}
 	// if(self.t_width < time)
 	if (E(G->self)->t_width < G->time)
@@ -2666,11 +2655,10 @@ void oldnew_swipe ()
 }
 
 // vr_mg3_shub.qc:752
-void spawn_swiper ()
+void spawn_swiper (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_swiper);
-	const Ent self = game::self ();
 	int s;
 	// entity s = spawn();
 	s = bi::spawn ().ofs ();
@@ -2687,9 +2675,9 @@ void spawn_swiper ()
 	// s.angles = self.angles;
 	Ent (s).set (&qfields::angles, self->angles);
 	// s.owner = self;
-	Ent (s).set (&qfields::owner, G->self);
+	Ent (s).set (&qfields::owner, self);
 	// sound(self, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, QSTRS(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->cVR_OffHand, QSTRS(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
 	// s.aflag = self.aflag;
 	Ent (s).set (&qfields::aflag, self->aflag);
 	// self.aflag = !self.aflag;
@@ -2741,7 +2729,7 @@ void blast_touch ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// if(other.health)
 	if (E(G->other)->health != 0.0f)
 	{
@@ -2823,15 +2811,14 @@ void blast ()
 }
 
 // vr_mg3_shub.qc:824
-void eye_die ()
+void eye_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::eye_die);
-	const Ent self = game::self ();
 	// MG3_Shub_Blast(self.origin);
 	qc::MG3_Shub_Blast (self->origin);
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -2913,11 +2900,10 @@ void spawn_boss_tdeath (glm::vec3 org, Ent death_owner)
 }
 
 // vr_mg3_shub.qc:867
-Ent MG3_Shub_TurretEye (glm::vec3 org, float side)
+Ent MG3_Shub_TurretEye (Ent self, glm::vec3 org, float side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Shub_TurretEye);
-	const Ent self = game::self ();
 	int e;
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
@@ -2950,7 +2936,7 @@ Ent MG3_Shub_TurretEye (glm::vec3 org, float side)
 	// MG3_Shub_CountMonster();
 	qc::MG3_Shub_CountMonster();
 	// e.owner = self;
-	Ent (e).set (&qfields::owner, G->self);
+	Ent (e).set (&qfields::owner, self);
 	// e.angles = self.angles;
 	Ent (e).set (&qfields::angles, self->angles);
 	// spawn_tfog(org);
@@ -2968,33 +2954,31 @@ Ent MG3_Shub_TurretEye (glm::vec3 org, float side)
 }
 
 // vr_mg3_shub.qc:894
-void spawn_blaster ()
+void spawn_blaster (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_blaster);
-	const Ent self = game::self ();
 	glm::vec3 v0;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// MG3_Shub_TurretEye(self.origin + v_right * 300 + v_up * 80 + v_forward * 200, 1);
 	v0 = self->origin + (G->v_right * 300.0f);
 	v0 = v0 + (G->v_up * 80.0f);
-	qc::MG3_Shub_TurretEye(v0 + (G->v_forward * 200.0f), 1.0f);
+	qc::MG3_Shub_TurretEye(self, v0 + (G->v_forward * 200.0f), 1.0f);
 	// MG3_Shub_TurretEye(self.origin - v_right * 300 + v_up * 80 + v_forward * 200, -1);
 	v0 = self->origin - (G->v_right * 300.0f);
 	v0 = v0 + (G->v_up * 80.0f);
-	qc::MG3_Shub_TurretEye(v0 + (G->v_forward * 200.0f), -1.0f);
+	qc::MG3_Shub_TurretEye(self, v0 + (G->v_forward * 200.0f), -1.0f);
 	// mg3_shub_blasters = mg3_shub_blasters + 1;
 	G->mg3_shub_blasters = G->mg3_shub_blasters + 1.0f;
 	// };
 }
 
 // vr_mg3_shub.qc:902
-void spawn_vortex ()
+void spawn_vortex (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_vortex);
-	const Ent self = game::self ();
 	float side, ternary;
 	int v;
 	glm::vec3 v0;
@@ -3013,7 +2997,7 @@ void spawn_vortex ()
 	// entity v = MG3_Shub_TurretEye(self.origin + v_right * side * 300 + v_up * 80 + v_forward * 200, side);
 	v0 = self->origin + ((G->v_right * side) * 300.0f);
 	v0 = v0 + (G->v_up * 80.0f);
-	v = qc::MG3_Shub_TurretEye(v0 + (G->v_forward * 200.0f), side).ofs ();
+	v = qc::MG3_Shub_TurretEye(self, v0 + (G->v_forward * 200.0f), side).ofs ();
 	// v.enemy = self.enemy;
 	Ent (v).set (&qfields::enemy, self->enemy);
 	// self.ammo_cells = 1 - self.ammo_cells;
@@ -3024,11 +3008,10 @@ void spawn_vortex ()
 }
 
 // vr_mg3_shub.qc:916
-void eye_chase ()
+void eye_chase (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::eye_chase);
-	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v, v0, v1;
 	// self.speed = vlen(self.velocity);
@@ -3049,7 +3032,7 @@ void eye_chase ()
 	if (self->origin.z < (E(self->enemy)->origin.z + 32.0f))
 	{
 		// self.velocity_z = 0;
-		QSETF(G->self, fld::velocity_z, 410581, 0.0f);
+		QSETF(self, fld::velocity_z, 410581, 0.0f);
 		// self.velocity = normalize(self.velocity);
 		self.set (&qfields::velocity, qbi::normalize(self->velocity));
 	}
@@ -3067,7 +3050,7 @@ void eye_chase ()
 		// self.effects = self.effects | EF_MUZZLEFLASH;
 		self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 		// sound(self, CHAN_VOICE, "misc/power.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55499, "misc/power.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55499, "misc/power.wav"), 1.0f, G->TRUE_);
 	}
 	// self.count = self.count + 1;
 	self.set (&qfields::count, self->count + 1.0f);
@@ -3075,10 +3058,9 @@ void eye_chase ()
 }
 
 // vr_mg3_shub.qc:941
-void eye_pain (Ent attacker, float take)
+void eye_pain (Ent self, Ent attacker, float take)
 {
 	const FnFrame frame (fnum::eye_pain);
-	const Ent self = game::self ();
 	glm::vec3 v, v0;
 	// vector v = self.origin - attacker.origin;
 	v = self->origin - E(attacker)->origin;
@@ -3110,7 +3092,7 @@ void eye_touch ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BOLT, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin(G->TRUE_, 0.0f);
+	qc::VR_Proj_Begin(game::self (), G->TRUE_, 0.0f);
 	// if(other.health)
 	if (E(G->other)->health != 0.0f)
 	{
@@ -3123,7 +3105,7 @@ void eye_touch ()
 }
 
 // vr_mg3_shub.qc:961
-Ent MG3_Shub_SeekerEye (glm::vec3 org)
+Ent MG3_Shub_SeekerEye (Ent self, glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Shub_SeekerEye);
@@ -3157,7 +3139,7 @@ Ent MG3_Shub_SeekerEye (glm::vec3 org)
 	// e.th_pain = eye_pain;
 	Ent (e).set (&qfields::th_pain, G->eye_pain);
 	// e.owner = self;
-	Ent (e).set (&qfields::owner, G->self);
+	Ent (e).set (&qfields::owner, self);
 	// e.speed = 100;
 	Ent (e).set (&qfields::speed, 100.0f);
 	// e.health = 300;
@@ -3175,13 +3157,12 @@ Ent MG3_Shub_SeekerEye (glm::vec3 org)
 }
 
 // vr_mg3_shub.qc:987
-void spawn_eye ()
+void spawn_eye (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_eye);
-	const Ent self = game::self ();
 	// MG3_Shub_SeekerEye(self.origin + '0 0 300');
-	qc::MG3_Shub_SeekerEye(self->origin + glm::vec3(0.0f, 0.0f, 300.0f));
+	qc::MG3_Shub_SeekerEye(self, self->origin + glm::vec3(0.0f, 0.0f, 300.0f));
 	// mg3_shub_eyes = mg3_shub_eyes + 1;
 	G->mg3_shub_eyes = G->mg3_shub_eyes + 1.0f;
 	// };
@@ -3227,7 +3208,7 @@ void sphere_mis_touch ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// if(other.takedamage)
 	if (E(G->other)->takedamage != 0.0f)
 	{
@@ -3318,11 +3299,10 @@ s410826:
 }
 
 // vr_mg3_shub.qc:1054
-void spawn_sphere_manager (float max_)
+void spawn_sphere_manager (Ent self, float max_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_sphere_manager);
-	const Ent self = game::self ();
 	int m, t1;
 	glm::vec3 vec;
 	// entity m = spawn();
@@ -3332,7 +3312,7 @@ void spawn_sphere_manager (float max_)
 	// setorigin(m, self.origin);
 	bi::setorigin (Ent (m), self->origin);
 	// m.owner = self;
-	Ent (m).set (&qfields::owner, G->self);
+	Ent (m).set (&qfields::owner, self);
 	// if(!self.enemy)
 	if (!self->enemy)
 	{
@@ -3465,11 +3445,10 @@ void sphere_chunk ()
 }
 
 // vr_mg3_shub.qc:1118
-void spawn_sphere_chunk_manager (float max_)
+void spawn_sphere_chunk_manager (Ent self, float max_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_sphere_chunk_manager);
-	const Ent self = game::self ();
 	int m;
 	// entity m = spawn();
 	m = bi::spawn ().ofs ();
@@ -3480,7 +3459,7 @@ void spawn_sphere_chunk_manager (float max_)
 	// m.aflag = 1;
 	Ent (m).set (&qfields::aflag, 1.0f);
 	// m.owner = self;
-	Ent (m).set (&qfields::owner, G->self);
+	Ent (m).set (&qfields::owner, self);
 	// m.wait = 22.5;
 	Ent (m).set (&qfields::wait, 22.5f);
 	// m.delay = 0.8;
@@ -3615,7 +3594,7 @@ void MG3_Shub_GrenadeHit ()
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// BecomeExplosion();
-	qc::BecomeExplosion();
+	qc::BecomeExplosion(game::self ());
 	// };
 }
 
@@ -3623,14 +3602,14 @@ void MG3_Shub_GrenadeHit ()
 One of Dawn of the Machine's Shub's eyes (needs the owned Dawn of the Machine data, else nothing spawns): it hangs where it is and after 2 s spirals 72 spheres at you (15 each), then bursts. 120 health.
 */
 // vr_mg3_shub.qc:1195
-void monster_shub_eye ()
+void monster_shub_eye (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_shub_eye);
 	float t0;
 	int e;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3639,12 +3618,12 @@ void monster_shub_eye ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Shub_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Shub_Available(), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_Shub_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		return;
@@ -3652,7 +3631,7 @@ void monster_shub_eye ()
 	// monster_oldone_new_precache();
 	qc::monster_oldone_new_precache();
 	// entity e = self;
-	e = G->self.ofs ();
+	e = self.ofs ();
 	// e.classname = "oldnew_child";
 	Ent (e).set (&qfields::classname, QSTRS(62059, "oldnew_child"));
 	// setmodel(e, "owned/mg3/progs/teleporter_eye.mdl");
@@ -3684,7 +3663,7 @@ void monster_shub_eye ()
 	// e.nextthink = time + 2;
 	Ent (e).set (&qfields::nextthink, G->time + 2.0f);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter();
+	qc::monster_add_to_counter(self);
 	// };
 }
 
@@ -3692,7 +3671,7 @@ void monster_shub_eye ()
 Dawn of the Machine's Shub's seeker eye (needs the owned Dawn of the Machine data, else nothing spawns): it chases you, faster and faster (up to 300), and its touch does 500. 300 health; not counted.
 */
 // vr_mg3_shub.qc:1228
-void monster_shub_seeker ()
+void monster_shub_seeker (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_shub_seeker);
@@ -3702,12 +3681,12 @@ void monster_shub_seeker ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Shub_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Shub_Available(), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_Shub_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		return;
@@ -3715,7 +3694,7 @@ void monster_shub_seeker ()
 	// monster_oldone_new_precache();
 	qc::monster_oldone_new_precache();
 	// entity e = self;
-	e = G->self.ofs ();
+	e = self.ofs ();
 	// e.classname = "oldnew_eye";
 	Ent (e).set (&qfields::classname, QSTRS(63134, "oldnew_eye"));
 	// setmodel(e, "owned/mg3/progs/teleporter_eye.mdl");
@@ -4295,7 +4274,7 @@ void MG3_FlatDot ()
 void MG3_Shub_Beam ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_Shub_Beam (F(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
+	qc::MG3_Shub_Beam (game::self (), F(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
 	QCPP_DONEG();
 }
 void MG3_Shub_Blast ()
@@ -4589,121 +4568,121 @@ void oldnew_idle46 ()
 void oldnew_walk1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk1 ();
+	qc::oldnew_walk1 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk2 ();
+	qc::oldnew_walk2 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk3 ();
+	qc::oldnew_walk3 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk4 ();
+	qc::oldnew_walk4 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk5 ();
+	qc::oldnew_walk5 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk6 ();
+	qc::oldnew_walk6 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk7 ();
+	qc::oldnew_walk7 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk8 ();
+	qc::oldnew_walk8 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk9 ();
+	qc::oldnew_walk9 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk10 ();
+	qc::oldnew_walk10 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk11 ();
+	qc::oldnew_walk11 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk12 ();
+	qc::oldnew_walk12 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk13 ();
+	qc::oldnew_walk13 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk14 ();
+	qc::oldnew_walk14 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk15 ();
+	qc::oldnew_walk15 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk16 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk16 ();
+	qc::oldnew_walk16 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk17 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk17 ();
+	qc::oldnew_walk17 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk18 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk18 ();
+	qc::oldnew_walk18 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk19 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk19 ();
+	qc::oldnew_walk19 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk20 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk20 ();
+	qc::oldnew_walk20 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk21 ()
@@ -4739,61 +4718,61 @@ void oldnew_walk25 ()
 void oldnew_walk26 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk26 ();
+	qc::oldnew_walk26 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk27 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk27 ();
+	qc::oldnew_walk27 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk28 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk28 ();
+	qc::oldnew_walk28 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk29 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk29 ();
+	qc::oldnew_walk29 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk30 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk30 ();
+	qc::oldnew_walk30 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk31 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk31 ();
+	qc::oldnew_walk31 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk32 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk32 ();
+	qc::oldnew_walk32 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk33 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk33 ();
+	qc::oldnew_walk33 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk34 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk34 ();
+	qc::oldnew_walk34 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk35 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk35 ();
+	qc::oldnew_walk35 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk36 ()
@@ -4829,25 +4808,25 @@ void oldnew_walk40 ()
 void oldnew_walk41 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk41 ();
+	qc::oldnew_walk41 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk42 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk42 ();
+	qc::oldnew_walk42 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk43 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk43 ();
+	qc::oldnew_walk43 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk44 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk44 ();
+	qc::oldnew_walk44 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_walk45 ()
@@ -4859,13 +4838,13 @@ void oldnew_walk45 ()
 void oldnew_walk46 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_walk46 ();
+	qc::oldnew_walk46 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_attack ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_attack ();
+	qc::oldnew_attack (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_thrash1 ()
@@ -4889,7 +4868,7 @@ void oldnew_thrash3 ()
 void oldnew_thrash4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_thrash4 ();
+	qc::oldnew_thrash4 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_thrash5 ()
@@ -4907,7 +4886,7 @@ void oldnew_thrash6 ()
 void oldnew_thrash7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_thrash7 ();
+	qc::oldnew_thrash7 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_thrash8 ()
@@ -4931,7 +4910,7 @@ void oldnew_thrash10 ()
 void oldnew_thrash11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_thrash11 ();
+	qc::oldnew_thrash11 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_thrash12 ()
@@ -4949,19 +4928,19 @@ void oldnew_thrash13 ()
 void oldnew_thrash14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_thrash14 ();
+	qc::oldnew_thrash14 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_thrash15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_thrash15 ();
+	qc::oldnew_thrash15 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_death1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_death1 ();
+	qc::oldnew_death1 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_death2 ()
@@ -4979,7 +4958,7 @@ void oldnew_death3 ()
 void oldnew_death4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_death4 ();
+	qc::oldnew_death4 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_death5 ()
@@ -4997,7 +4976,7 @@ void oldnew_death6 ()
 void oldnew_death7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_death7 ();
+	qc::oldnew_death7 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_death8 ()
@@ -5015,7 +4994,7 @@ void oldnew_death9 ()
 void oldnew_death10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_death10 ();
+	qc::oldnew_death10 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_death11 ()
@@ -5045,7 +5024,7 @@ void oldnew_death14 ()
 void oldnew_death15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_death15 ();
+	qc::oldnew_death15 (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_death16 ()
@@ -5081,7 +5060,7 @@ void oldnew_death20 ()
 void oldnew_finale_1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_finale_1 ();
+	qc::oldnew_finale_1 (game::self ());
 	QCPP_DONEG();
 }
 void MG3_Shub_ThrowGibVec ()
@@ -5135,7 +5114,7 @@ void monster_oldone_new_precache ()
 void monster_oldone_new ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_oldone_new ();
+	qc::monster_oldone_new (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_spam_think2 ()
@@ -5147,7 +5126,7 @@ void oldnew_spam_think2 ()
 void oldnew_spam_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_spam_think ();
+	qc::oldnew_spam_think (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_spam_touch ()
@@ -5159,7 +5138,7 @@ void oldnew_spam_touch ()
 void oldnew_spam_shot ()
 {
 	float *const qg = qcvm->globals;
-	qc::oldnew_spam_shot (QV(OFS_PARM0));
+	qc::oldnew_spam_shot (game::self (), QV(OFS_PARM0));
 	QCPP_DONEG();
 }
 void MG3_Shub_SpamStep ()
@@ -5170,13 +5149,13 @@ void MG3_Shub_SpamStep ()
 void spammer_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::spammer_think ();
+	qc::spammer_think (game::self ());
 	QCPP_DONEG();
 }
 void spawn_spammer ()
 {
 	float *const qg = qcvm->globals;
-	qc::spawn_spammer ();
+	qc::spawn_spammer (game::self ());
 	QCPP_DONEG();
 }
 void oldnew_swipe ()
@@ -5188,7 +5167,7 @@ void oldnew_swipe ()
 void spawn_swiper ()
 {
 	float *const qg = qcvm->globals;
-	qc::spawn_swiper ();
+	qc::spawn_swiper (game::self ());
 	QCPP_DONEG();
 }
 void blast_touch ()
@@ -5206,7 +5185,7 @@ void blast ()
 void eye_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::eye_die ();
+	qc::eye_die (game::self ());
 	QCPP_DONEG();
 }
 void tdeath_boss_touch ()
@@ -5224,30 +5203,30 @@ void spawn_boss_tdeath ()
 void MG3_Shub_TurretEye ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_Shub_TurretEye (QV(OFS_PARM0), F(OFS_PARM1)).ofs ();
+	I(OFS_RETURN) = qc::MG3_Shub_TurretEye (game::self (), QV(OFS_PARM0), F(OFS_PARM1)).ofs ();
 }
 void spawn_blaster ()
 {
 	float *const qg = qcvm->globals;
-	qc::spawn_blaster ();
+	qc::spawn_blaster (game::self ());
 	QCPP_DONEG();
 }
 void spawn_vortex ()
 {
 	float *const qg = qcvm->globals;
-	qc::spawn_vortex ();
+	qc::spawn_vortex (game::self ());
 	QCPP_DONEG();
 }
 void eye_chase ()
 {
 	float *const qg = qcvm->globals;
-	qc::eye_chase ();
+	qc::eye_chase (game::self ());
 	QCPP_DONEG();
 }
 void eye_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::eye_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::eye_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void eye_touch ()
@@ -5259,12 +5238,12 @@ void eye_touch ()
 void MG3_Shub_SeekerEye ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_Shub_SeekerEye (QV(OFS_PARM0)).ofs ();
+	I(OFS_RETURN) = qc::MG3_Shub_SeekerEye (game::self (), QV(OFS_PARM0)).ofs ();
 }
 void spawn_eye ()
 {
 	float *const qg = qcvm->globals;
-	qc::spawn_eye ();
+	qc::spawn_eye (game::self ());
 	QCPP_DONEG();
 }
 void sphere_mis_touch ()
@@ -5282,7 +5261,7 @@ void actual_sphere ()
 void spawn_sphere_manager ()
 {
 	float *const qg = qcvm->globals;
-	qc::spawn_sphere_manager (F(OFS_PARM0));
+	qc::spawn_sphere_manager (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void sphere_chunk ()
@@ -5294,7 +5273,7 @@ void sphere_chunk ()
 void spawn_sphere_chunk_manager ()
 {
 	float *const qg = qcvm->globals;
-	qc::spawn_sphere_chunk_manager (F(OFS_PARM0));
+	qc::spawn_sphere_chunk_manager (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void auto_gun ()
@@ -5318,13 +5297,13 @@ void MG3_Shub_GrenadeHit ()
 void monster_shub_eye ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_shub_eye ();
+	qc::monster_shub_eye (game::self ());
 	QCPP_DONEG();
 }
 void monster_shub_seeker ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_shub_seeker ();
+	qc::monster_shub_seeker (game::self ());
 	QCPP_DONEG();
 }
 void MG3_Shub_SphereDir ()

@@ -34,11 +34,10 @@ namespace qc
 {
 
 // vr_mg_rope.qc:25
-float MG_misc_rope_spawn_models (float cnt)
+float MG_misc_rope_spawn_models (Ent self, float cnt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_misc_rope_spawn_models);
-	const Ent self = game::self ();
 	int e;
 	// if(cnt < 0) cnt = 0;
 	if (cnt < 0.0f)
@@ -110,20 +109,19 @@ float MG_misc_rope_spawn_models (float cnt)
 }
 
 // vr_mg_rope.qc:60
-void MG_misc_rope_tick (float)
+void MG_misc_rope_tick (Ent self, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_misc_rope_tick);
-	const Ent self = game::self ();
 	float dist, num_segments, num_models;
 	int e;
 	glm::vec3 top_pos, sz;
 	// traceline(self.oldorigin, self.oldorigin + tdist, TRUE, self);
-	bi::traceline (self->oldorigin, self->oldorigin + G->tdist, G->TRUE_, G->self);
+	bi::traceline (self->oldorigin, self->oldorigin + G->tdist, G->TRUE_, self);
 	// top_pos = trace_endpos;
 	top_pos = G->trace_endpos;
 	// traceline(self.oldorigin, self.oldorigin - tdist, TRUE, self);
-	bi::traceline (self->oldorigin, self->oldorigin - G->tdist, G->TRUE_, G->self);
+	bi::traceline (self->oldorigin, self->oldorigin - G->tdist, G->TRUE_, self);
 	// float dist = vlen(trace_endpos - top_pos);
 	dist = qbi::vlen(G->trace_endpos - top_pos);
 	// float num_segments = floor(dist / 32);
@@ -131,7 +129,7 @@ void MG_misc_rope_tick (float)
 	// float num_models = floor(num_segments / 4);
 	num_models = qbi::floor(num_segments / 4.0f);
 	// num_models = MG_misc_rope_spawn_models(num_models);
-	num_models = qc::MG_misc_rope_spawn_models(num_models);
+	num_models = qc::MG_misc_rope_spawn_models(self, num_models);
 	// e = self.chain;
 	e = self->chain.ofs ();
 	// while(num_models > 0)
@@ -152,7 +150,7 @@ void MG_misc_rope_tick (float)
 	}
 	// }
 	// setorigin(self, trace_endpos);
-	bi::setorigin (G->self, G->trace_endpos);
+	bi::setorigin (self, G->trace_endpos);
 	// self.frame = num_segments;
 	self.set (&qfields::frame, num_segments);
 	// vector sz = '4 4 32';
@@ -160,19 +158,18 @@ void MG_misc_rope_tick (float)
 	// sz_z = 32 * (num_segments + 1);
 	sz.z = 32.0f * (num_segments + 1.0f);
 	// setsize(self, '-4 -4 0', sz);
-	bi::setsize (G->self, glm::vec3(-4.0f, -4.0f, 0.0f), sz);
+	bi::setsize (self, glm::vec3(-4.0f, -4.0f, 0.0f), sz);
 	// }
 }
 
 // vr_mg_rope.qc:91
-void misc_rope ()
+void misc_rope (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_rope);
-	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard();
+	t0 = qc::MG_WorldGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -180,7 +177,7 @@ void misc_rope ()
 	// precache_model(misc_rope_mdl);
 	bi::precache_model (Str (G->misc_rope_mdl));
 	// setmodel(self, misc_rope_mdl);
-	bi::setmodel (G->self, Str (G->misc_rope_mdl));
+	bi::setmodel (self, Str (G->misc_rope_mdl));
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// self.count = 0;
@@ -192,11 +189,11 @@ void misc_rope ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setsize(self, '-4 -4 0', '4 4 32');
-	bi::setsize (G->self, glm::vec3(-4.0f, -4.0f, 0.0f), glm::vec3(4.0f, 4.0f, 32.0f));
+	bi::setsize (self, glm::vec3(-4.0f, -4.0f, 0.0f), glm::vec3(4.0f, 4.0f, 32.0f));
 	// self.MG_tick = MG_misc_rope_tick;
 	self.set (&qfields::MG_tick, G->MG_misc_rope_tick);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self);
+	qc::MG_RegisterFrameTickEntity(self);
 	// }
 }
 } // namespace qc
@@ -207,18 +204,18 @@ namespace qct
 void MG_misc_rope_spawn_models ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG_misc_rope_spawn_models (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::MG_misc_rope_spawn_models (game::self (), F(OFS_PARM0));
 }
 void MG_misc_rope_tick ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_misc_rope_tick (F(OFS_PARM0));
+	qc::MG_misc_rope_tick (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void misc_rope ()
 {
 	float *const qg = qcvm->globals;
-	qc::misc_rope ();
+	qc::misc_rope (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

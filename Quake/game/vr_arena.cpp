@@ -11158,23 +11158,22 @@ Ent VR_ARENA_SpawnMonster (float xKind, float xGun, float xTier, float xBoss, fl
 }
 
 // vr_arena.qc:1950
-void VR_ARENA_PlainShard ()
+void VR_ARENA_PlainShard (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_PlainShard);
-	const Ent self = game::self ();
 	// setmodel(self, "progs/armor.mdl");
-	bi::setmodel (G->self, QSTRS(53922, "progs/armor.mdl"));
+	bi::setmodel (self, QSTRS(53922, "progs/armor.mdl"));
 	// self.skin = 0;
 	self.set (&qfields::skin, 0.0f);
 	// self.handtouch = MG3_armor_shard_touch;
 	self.set (&qfields::handtouch, G->MG3_armor_shard_touch);
 	// setsize(self, '-16 -16 0', '16 16 56');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// StartItem();
-	qc::StartItem();
+	qc::StartItem(self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_ARMOUR);
-	qc::VR_PickupObj_Mark(G->TRUE_);
+	qc::VR_PickupObj_Mark(self, G->TRUE_);
 	// }
 }
 
@@ -11218,7 +11217,7 @@ Ent VR_ARENA_SpawnDrop (float xWhat, glm::vec3 xAt)
 		// setorigin(it, xAt + '-16 -16 8'); // (its box's corner is its origin: centred on the place)
 		bi::setorigin (Ent (it), xAt + glm::vec3(-16.0f, -16.0f, 8.0f));
 		// item_health();
-		qc::item_health();
+		qc::item_health(game::self ());
 		// else if(xWhat >= 8)
 	}
 	else if (xWhat >= 8.0f)
@@ -11230,22 +11229,22 @@ Ent VR_ARENA_SpawnDrop (float xWhat, glm::vec3 xAt)
 		{
 		case 8:
 			Ent (it).set (&qfields::classname, QSTRS(51081, "item_shells"));
-			qc::item_shells();
+			qc::item_shells(game::self ());
 			// else if(xWhat == 9) { it.classname = "item_artifact_super_damage"; item_artifact_super_damage(); }
 			break;
 		case 9:
 			Ent (it).set (&qfields::classname, QSTRS(54001, "item_artifact_super_damage"));
-			qc::item_artifact_super_damage();
+			qc::item_artifact_super_damage(game::self ());
 			// else if(xWhat == 10) { it.classname = "item_artifact_invisibility"; item_artifact_invisibility(); }
 			break;
 		case 10:
 			Ent (it).set (&qfields::classname, QSTRS(53998, "item_artifact_invisibility"));
-			qc::item_artifact_invisibility();
+			qc::item_artifact_invisibility(game::self ());
 			// else { it.classname = "item_artifact_invulnerability"; item_artifact_invulnerability(); }
 			break;
 		default:
 			Ent (it).set (&qfields::classname, QSTRS(53997, "item_artifact_invulnerability"));
-			qc::item_artifact_invulnerability();
+			qc::item_artifact_invulnerability(game::self ());
 			// else if(xWhat == 7)
 			break;
 		}
@@ -11257,7 +11256,7 @@ Ent VR_ARENA_SpawnDrop (float xWhat, glm::vec3 xAt)
 		// setorigin(it, xAt + '0 0 8');
 		bi::setorigin (Ent (it), xAt + glm::vec3(0.0f, 0.0f, 8.0f));
 		// item_armorInv();
-		qc::item_armorInv();
+		qc::item_armorInv(game::self ());
 		// self.armortype = 0.8;
 		game::self ().set (&qfields::armortype, 0.800000012f);
 		// self.armorvalue = 200;
@@ -11273,11 +11272,11 @@ Ent VR_ARENA_SpawnDrop (float xWhat, glm::vec3 xAt)
 		// if(ar_shard_mg3) { item_armor_shard(); } else { VR_ARENA_PlainShard(); }
 		if (G->ar_shard_mg3 != 0.0f)
 		{
-			qc::item_armor_shard();
+			qc::item_armor_shard(game::self ());
 		}
 		else
 		{
-			qc::VR_ARENA_PlainShard();
+			qc::VR_ARENA_PlainShard(game::self ());
 			// else
 			// if(xWhat == 3) { it.classname = "item_armor2"; }
 		}
@@ -11298,11 +11297,11 @@ Ent VR_ARENA_SpawnDrop (float xWhat, glm::vec3 xAt)
 		// if(xWhat == 3) { item_armor2(); } else { item_armor1(); }
 		if (xWhat == 3.0f)
 		{
-			qc::item_armor2();
+			qc::item_armor2(game::self ());
 		}
 		else
 		{
-			qc::item_armor1();
+			qc::item_armor1(game::self ());
 			// self.armortype  = xWhat == 3 ? 0.6 : 0.3; // (its touch's own values: the map's keys, for a made item)
 		}
 		if (xWhat == 3.0f)
@@ -11592,11 +11591,10 @@ void VR_ARENA_HuntPlayer ()
 }
 
 // vr_arena.qc:2123
-void VR_ARENA_MonsterDie ()
+void VR_ARENA_MonsterDie (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_MonsterDie);
-	const Ent self = game::self ();
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float worth, t0;
 	// if(!ar_mgr) { return; }
@@ -11624,7 +11622,7 @@ void VR_ARENA_MonsterDie ()
 	}
 	if (t0 && t1)
 	{
-		worth = qc::VR_ARENA_DirWorth(G->self);
+		worth = qc::VR_ARENA_DirWorth(self);
 		// else
 		// worth = VR_ARENA_KillScore(VR_ARENA_TierOf(self.ar_tier), self.ar_tier >= AR_BOSS_MARK);
 	}
@@ -11641,7 +11639,7 @@ void VR_ARENA_MonsterDie ()
 	}
 	G->ar_score = G->ar_score + worth;
 	// VR_ARENA_BodyDown(self); // (its body's time: the cleanup)
-	qc::VR_ARENA_BodyDown(G->self);
+	qc::VR_ARENA_BodyDown(self);
 	// if(ar_mgr.think == VR_ARENA_ManagerThink && ar_mgr.nextthink > time + 0.05) { ar_mgr.nextthink = time + 0.05; }
 	if (E(G->ar_mgr)->think == G->VR_ARENA_ManagerThink && E(G->ar_mgr)->nextthink > (G->time + 0.0500000007f))
 	{
@@ -12281,11 +12279,10 @@ float VR_ARENA_NextDue ()
 }
 
 // vr_arena.qc:2403
-void VR_ARENA_WaveStart ()
+void VR_ARENA_WaveStart (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_WaveStart);
-	const Ent self = game::self ();
 	float presetPool, armoured, i, t0;
 	int foes, head, ternary, theme;
 	// ar_wave = ar_wave + 1;
@@ -12420,11 +12417,10 @@ float VR_ARENA_RestTime ()
 }
 
 // vr_arena.qc:2458
-void VR_ARENA_RestBegin (float xRest)
+void VR_ARENA_RestBegin (Ent self, float xRest)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_RestBegin);
-	const Ent self = game::self ();
 	// ar_rest_at = time;
 	G->ar_rest_at = G->time;
 	// ar_count_at = 0;
@@ -12474,7 +12470,7 @@ void VR_ARENA_WaveClear ()
 	// ar_drop_health, ar_drop_armour, ar_drop_shards, ar_score));
 	bi::dprint (bi::sprintf (QSTRS(72324, "arena: wave %g clear kills %g medkits %g armour %g shards %g..."), w, G->ar_wave_kills, G->ar_drop_health, G->ar_drop_armour, G->ar_drop_shards, G->ar_score));
 	// VR_ARENA_RestBegin(rest);
-	qc::VR_ARENA_RestBegin(rest);
+	qc::VR_ARENA_RestBegin(game::self (), rest);
 	// VR_ARK_WaveDone(w);
 	qc::VR_ARK_WaveDone(w);
 	// ar_supply_say = supplies != "" ? 2 : 0; // (2: to look whether the cards came up over it)
@@ -12607,11 +12603,10 @@ Str VR_ARENA_BossName (float xWave)
 }
 
 // vr_arena.qc:2534
-void VR_ARENA_CountThink ()
+void VR_ARENA_CountThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_CountThink);
-	const Ent self = game::self ();
 	float w, t0;
 	int boss, theme;
 	// if(ar_count <= 0)
@@ -12624,7 +12619,7 @@ void VR_ARENA_CountThink ()
 			qc::VR_ARENA_CountSound(0.0f);
 		}
 		// VR_ARENA_WaveStart();
-		qc::VR_ARENA_WaveStart();
+		qc::VR_ARENA_WaveStart(self);
 		// return;
 		return;
 	}
@@ -12692,11 +12687,10 @@ float VR_ARENA_Between ()
 }
 
 // vr_arena.qc:2566
-void VR_ARENA_CountStart ()
+void VR_ARENA_CountStart (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_CountStart);
-	const Ent self = game::self ();
 	float t0;
 	// if(ar_preset_n > 0 && ar_preset_after == AR_AFTER_END && ar_wave >= ar_preset_n)
 	t0 = (G->ar_preset_n > 0.0f) && (G->ar_preset_after == G->cVR_OffHand);
@@ -12724,7 +12718,7 @@ void VR_ARENA_CountStart ()
 	// dprint(sprintf("arena: rest over wave %g after %g\n", ar_wave + 1, time - ar_rest_at));
 	bi::dprint (bi::sprintf (QSTRS(72338, "arena: rest over wave %g after %g\n"), G->ar_wave + 1.0f, G->time - G->ar_rest_at));
 	// VR_ARENA_CountThink();
-	qc::VR_ARENA_CountThink();
+	qc::VR_ARENA_CountThink(self);
 	// }
 }
 
@@ -13138,7 +13132,7 @@ void VR_ARENA_WorldSpawn ()
 	{
 		const SelfScope selfScope (G->ar_mgr);
 		// VR_ARENA_RestBegin(max(1, VR_ARENA_RestTime()));
-		qc::VR_ARENA_RestBegin(qbi::max_(1.0f, qc::VR_ARENA_RestTime()));
+		qc::VR_ARENA_RestBegin(game::self (), qbi::max_(1.0f, qc::VR_ARENA_RestTime()));
 		// self = oself;
 	}
 	// VR_ARENA_SkillLevel(), VR_ARENA_SkillName(VR_ARENA_SkillLevel()), cvar_hget(cvarh_vr_arena_skill_impact),
@@ -13251,11 +13245,10 @@ come in above the floor there. The waves use these round robin; a point used twi
 With none in the map, its foes come in a ring 400 units off the player instead.
 */
 // vr_arena.qc:2842
-void info_arena_spawn ()
+void info_arena_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_arena_spawn);
-	const Ent self = game::self ();
 	// if(!self.kind) { self.kind = 1; }
 	if (!QI(self->kind))
 	{
@@ -14034,7 +14027,7 @@ void VR_ARENA_SpawnMonster ()
 void VR_ARENA_PlainShard ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ARENA_PlainShard ();
+	qc::VR_ARENA_PlainShard (game::self ());
 	QCPP_DONEG();
 }
 void VR_ARENA_SpawnDrop ()
@@ -14068,7 +14061,7 @@ void VR_ARENA_HuntPlayer ()
 void VR_ARENA_MonsterDie ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ARENA_MonsterDie ();
+	qc::VR_ARENA_MonsterDie (game::self ());
 	QCPP_DONEG();
 }
 void VR_ARENA_ClearField ()
@@ -14156,7 +14149,7 @@ void VR_ARENA_NextDue ()
 void VR_ARENA_WaveStart ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ARENA_WaveStart ();
+	qc::VR_ARENA_WaveStart (game::self ());
 	QCPP_DONEG();
 }
 void VR_ARENA_RestTime ()
@@ -14167,7 +14160,7 @@ void VR_ARENA_RestTime ()
 void VR_ARENA_RestBegin ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ARENA_RestBegin (F(OFS_PARM0));
+	qc::VR_ARENA_RestBegin (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void VR_ARENA_WaveClear ()
@@ -14190,7 +14183,7 @@ void VR_ARENA_BossName ()
 void VR_ARENA_CountThink ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ARENA_CountThink ();
+	qc::VR_ARENA_CountThink (game::self ());
 	QCPP_DONEG();
 }
 void VR_ARENA_Between ()
@@ -14201,7 +14194,7 @@ void VR_ARENA_Between ()
 void VR_ARENA_CountStart ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ARENA_CountStart ();
+	qc::VR_ARENA_CountStart (game::self ());
 	QCPP_DONEG();
 }
 void VR_ARENA_ManagerThink ()
@@ -14243,7 +14236,7 @@ void VR_ARENA_FastForward ()
 void info_arena_spawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_arena_spawn ();
+	qc::info_arena_spawn (game::self ());
 	QCPP_DONEG();
 }
 void info_arena_item ()

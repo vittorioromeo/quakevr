@@ -39,13 +39,12 @@ namespace qc
 {
 
 // honey_monsters.qc:2
-void teleport_glitter ()
+void teleport_glitter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::teleport_glitter);
-	const Ent self = game::self ();
 	// spawn_tdeath(self.origin, self);
-	qc::spawn_tdeath(self->origin, G->self);
+	qc::spawn_tdeath(self->origin, self);
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_TFOG)
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
 	{
@@ -56,11 +55,10 @@ void teleport_glitter ()
 }
 
 // honey_monsters.qc:11
-void monster_add_to_counter ()
+void monster_add_to_counter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_add_to_counter);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if(MG_WorldCampaign() && self.classname == "monster_zombie" && (self.spawnflags & 1)) return;
 	t0 = qc::MG_WorldCampaign();
@@ -104,14 +102,14 @@ s398570:
 }
 
 // honey_monsters.qc:33
-void monster_SPAWNFLAG_REMOVE_CORPSE ()
+void monster_SPAWNFLAG_REMOVE_CORPSE (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_SPAWNFLAG_REMOVE_CORPSE);
 	// VR_Head_StopFlies(self); // QVR: a head's flies would loop on where it lay
-	qc::VR_Head_StopFlies (G->self);
+	qc::VR_Head_StopFlies (self);
 	// SUB_Remove();
-	qc::SUB_Remove ();
+	qc::SUB_Remove (self);
 	// }
 }
 
@@ -157,7 +155,7 @@ void monster_check_remove_corpse ()
 	}
 	// }
 	// monster_SPAWNFLAG_REMOVE_CORPSE();
-	qc::monster_SPAWNFLAG_REMOVE_CORPSE();
+	qc::monster_SPAWNFLAG_REMOVE_CORPSE(self);
 	// }
 }
 } // namespace qc
@@ -168,19 +166,19 @@ namespace qct
 void teleport_glitter ()
 {
 	float *const qg = qcvm->globals;
-	qc::teleport_glitter ();
+	qc::teleport_glitter (game::self ());
 	QCPP_DONEG();
 }
 void monster_add_to_counter ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_add_to_counter ();
+	qc::monster_add_to_counter (game::self ());
 	QCPP_DONEG();
 }
 void monster_SPAWNFLAG_REMOVE_CORPSE ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_SPAWNFLAG_REMOVE_CORPSE ();
+	qc::monster_SPAWNFLAG_REMOVE_CORPSE (game::self ());
 	QCPP_DONEG();
 }
 void monster_check_remove_corpse ()

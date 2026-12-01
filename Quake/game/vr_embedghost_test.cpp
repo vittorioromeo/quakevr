@@ -156,11 +156,11 @@ void stabFrame ()
 		const Ent rec (qc::VRGetEntWeaponInst (p, handMain));
 		rec.set (&qfields::wi_attach, attBayonet);
 		p.set (&qfields::weaponmodel, qc::VR_Attach_HandModel (p, handMain));
-		qc::W_SetCurrentAmmoFor (handMain);
+		qc::W_SetCurrentAmmoFor (game::self (), handMain);
 	}
 	if (done == 0.0f)
 		return;
-	const game::Ent w = qc::VR_EH_Blade ();
+	const game::Ent w = qc::VR_EH_Blade (game::self ());
 	Con_Printf ("embedghost: %s stabbed: %s\n", gunName (), w ? "stuck, held" : "not stuck");
 	check (w.ofs () != 0 && qc::VR_PropFire_Held (p, handMain) == w, "the gun with its bayonet stabbed in sticks, the hand drives it");
 	if (!w)
@@ -211,7 +211,7 @@ void settleFrame ()
 void letGoFrame ()
 {
 	QCPP_VM ();
-	const bool off = qc::VR_EH_Blade ().ofs () == 0;
+	const bool off = qc::VR_EH_Blade (game::self ()).ofs () == 0;
 	if (!off && eg.frames < letGoFrames)
 		return;
 	if (off && eg.frames < drawnFrames)

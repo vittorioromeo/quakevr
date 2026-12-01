@@ -43,11 +43,10 @@ namespace qc
 {
 
 // hip_part.qc:12
-void particlefield_XZ ()
+void particlefield_XZ (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_XZ);
-	const Ent self = game::self ();
 	float t0, t9;
 	glm::vec3 pos, start, end;
 	// vector pos = '0 0 0';
@@ -72,7 +71,7 @@ void particlefield_XZ ()
 	if (QI(QCPP_SNE(self->noise, I(616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if(!checkclient())
 	t0 = bi::checkclient ().bits ();
@@ -115,11 +114,10 @@ void particlefield_XZ ()
 }
 
 // hip_part.qc:52
-void particlefield_YZ ()
+void particlefield_YZ (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_YZ);
-	const Ent self = game::self ();
 	float t0, t9;
 	glm::vec3 pos, start, end;
 	// vector pos = '0 0 0';
@@ -144,7 +142,7 @@ void particlefield_YZ ()
 	if (QI(QCPP_SNE(self->noise, I(616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if(!checkclient())
 	t0 = bi::checkclient ().bits ();
@@ -187,11 +185,10 @@ void particlefield_YZ ()
 }
 
 // hip_part.qc:96
-void particlefield_XY ()
+void particlefield_XY (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_XY);
-	const Ent self = game::self ();
 	float t0, t9;
 	glm::vec3 pos, start, end;
 	// vector pos = '0 0 0';
@@ -216,7 +213,7 @@ void particlefield_XY ()
 	if (QI(QCPP_SNE(self->noise, I(616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if(!checkclient())
 	t0 = bi::checkclient ().bits ();
@@ -303,11 +300,10 @@ USE_COUNT when the activator is a func_counter, the field will only
 "dmg" is the amount of damage to cause when touched.
 */
 // hip_part.qc:166
-void func_particlefield ()
+void func_particlefield (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_particlefield);
-	const Ent self = game::self ();
 	float t0;
 	// if(!self.color)
 	if (!QI(self->color))
@@ -328,13 +324,13 @@ void func_particlefield ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
 	// self.origin = (self.mins + self.maxs) * 0.5;
 	self.set (&qfields::origin, (self->mins + self->maxs) * 0.5f);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.dest = self.maxs - self.mins - '16 16 16';
 	self.set (&qfields::dest, (self->maxs - self->mins) - glm::vec3(16.0f, 16.0f, 16.0f));
 	// self.dest1 = self.mins + '8 8 8' - self.origin;
@@ -342,7 +338,7 @@ void func_particlefield ()
 	// self.dest2 = self.maxs + '7.9 7.9 7.9' - self.origin;
 	self.set (&qfields::dest2, (self->maxs + glm::vec3(7.9000001f, 7.9000001f, 7.9000001f)) - self->origin);
 	// setsize(self, self.mins, self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// self.touch = particlefield_touch;
 	self.set (&qfields::touch, G->particlefield_touch);
 	// if(self.dest_x > self.dest_z)
@@ -355,7 +351,7 @@ void func_particlefield ()
 			self.set (&qfields::use, G->particlefield_XY);
 			// self.dest1_z = (self.dest1_z + self.dest2_z) / 2;
 			t0 = (self->dest1.z + self->dest2.z) / 2.0f;
-			QSETF(G->self, fld::dest1_z, 375060, t0);
+			QSETF(self, fld::dest1_z, 375060, t0);
 			// else
 			// self.use = particlefield_XZ;
 		}
@@ -364,7 +360,7 @@ void func_particlefield ()
 			self.set (&qfields::use, G->particlefield_XZ);
 			// self.dest1_y = (self.dest1_y + self.dest2_y) / 2;
 			t0 = (self->dest1.y + self->dest2.y) / 2.0f;
-			QSETF(G->self, fld::dest1_y, 375069, t0);
+			QSETF(self, fld::dest1_y, 375069, t0);
 			// else
 			// if(self.dest_y > self.dest_x)
 		}
@@ -375,7 +371,7 @@ void func_particlefield ()
 		self.set (&qfields::use, G->particlefield_YZ);
 		// self.dest1_x = (self.dest1_x + self.dest2_x) / 2;
 		t0 = (self->dest1.x + self->dest2.x) / 2.0f;
-		QSETF(G->self, fld::dest1, 375082, t0);
+		QSETF(self, fld::dest1, 375082, t0);
 		// else
 		// self.use = particlefield_XZ;
 	}
@@ -384,7 +380,7 @@ void func_particlefield ()
 		self.set (&qfields::use, G->particlefield_XZ);
 		// self.dest1_y = (self.dest1_y + self.dest2_y) / 2;
 		t0 = (self->dest1.y + self->dest2.y) / 2.0f;
-		QSETF(G->self, fld::dest1_y, 375091, t0);
+		QSETF(self, fld::dest1_y, 375091, t0);
 		// if(self.noise != NULLSTR)
 	}
 	if (QI(QCPP_SNE(self->noise, I(616))))
@@ -422,29 +418,28 @@ void blocker_touch ()
 }
 
 // hip_part.qc:249
-void blocker_use ()
+void blocker_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::blocker_use);
-	const Ent self = game::self ();
 	// if(!self.state)
 	if (!QI(self->state))
 	{
 		// self.state = 1;
 		self.set (&qfields::state, 1.0f);
 		// setorigin(self, self.origin - '8000 8000 8000');
-		bi::setorigin (G->self, self->origin - glm::vec3(8000.0f, 8000.0f, 8000.0f));
+		bi::setorigin (self, self->origin - glm::vec3(8000.0f, 8000.0f, 8000.0f));
 		// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
 	// setorigin(self, self.origin + '8000 8000 8000');
-	bi::setorigin (G->self, self->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
+	bi::setorigin (self, self->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -458,11 +453,10 @@ START_OFF wall doesn't block until triggered.
 "dmg" is the amount of damage to cause when touched.
 */
 // hip_part.qc:275
-void func_togglewall ()
+void func_togglewall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_togglewall);
-	const Ent self = game::self ();
 	// self.classname = "togglewall";
 	self.set (&qfields::classname, QSTRS(62257, "togglewall"));
 	// self.movetype = MOVETYPE_PUSH;
@@ -470,11 +464,11 @@ void func_togglewall ()
 	// self.mdl = self.model;
 	self.set (&qfields::mdl, self->model);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setsize(self, self.mins, self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.touch = blocker_touch;
 	self.set (&qfields::touch, G->blocker_touch);
 	// self.use = blocker_use;
@@ -507,14 +501,14 @@ void func_togglewall ()
 		// self.state = 0;
 		self.set (&qfields::state, 0.0f);
 		// setorigin(self, self.origin + '8000 8000 8000');
-		bi::setorigin (G->self, self->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
+		bi::setorigin (self, self->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
 		// };
 		return;
 	}
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// };
 }
 } // namespace qc
@@ -525,19 +519,19 @@ namespace qct
 void particlefield_XZ ()
 {
 	float *const qg = qcvm->globals;
-	qc::particlefield_XZ ();
+	qc::particlefield_XZ (game::self ());
 	QCPP_DONEG();
 }
 void particlefield_YZ ()
 {
 	float *const qg = qcvm->globals;
-	qc::particlefield_YZ ();
+	qc::particlefield_YZ (game::self ());
 	QCPP_DONEG();
 }
 void particlefield_XY ()
 {
 	float *const qg = qcvm->globals;
-	qc::particlefield_XY ();
+	qc::particlefield_XY (game::self ());
 	QCPP_DONEG();
 }
 void particlefield_touch ()
@@ -549,7 +543,7 @@ void particlefield_touch ()
 void func_particlefield ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_particlefield ();
+	qc::func_particlefield (game::self ());
 	QCPP_DONEG();
 }
 void blocker_touch ()
@@ -561,13 +555,13 @@ void blocker_touch ()
 void blocker_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::blocker_use ();
+	qc::blocker_use (game::self ());
 	QCPP_DONEG();
 }
 void func_togglewall ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_togglewall ();
+	qc::func_togglewall (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

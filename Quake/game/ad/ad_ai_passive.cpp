@@ -351,11 +351,10 @@ void ad_trigger_monsterpassivestate_use ()
 }
 
 // ad/ad_ai_passive.qc:204
-void ad_trigger_monsterpassivestate ()
+void ad_trigger_monsterpassivestate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterpassivestate);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGMONATTACK;
@@ -366,7 +365,7 @@ void ad_trigger_monsterpassivestate ()
 		// dprint("\b[MON_PASSIVESTATE]\b No target set, removing\n");
 		bi::dprint (QSTRS(67578, ".................. No target set, removing\n"));
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 	}
 	// if (self.state < -1 || self.state > 1) self.state = 0;
 	t0 = QI(self->state < -1.0f);
@@ -379,13 +378,13 @@ void ad_trigger_monsterpassivestate ()
 		self.set (&qfields::state, 0.0f);
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_nightmare();
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_check_coop();
+	F(OFS_RETURN) = qc::ad_check_coop(self);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -454,7 +453,7 @@ void ad_trigger_monsterpassivestate_use ()
 void ad_trigger_monsterpassivestate ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_monsterpassivestate ();
+	qc::ad_trigger_monsterpassivestate (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -989,11 +989,10 @@ Str cu_precache_sound2_safe (Str cu_s)
 }
 
 // copper/cu_utility.qc:409
-void cu_precache_model_safe (Str cu_s)
+void cu_precache_model_safe (Ent self, Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_model_safe);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (cu_framecount) return;
@@ -1016,11 +1015,10 @@ void cu_precache_model_safe (Str cu_s)
 }
 
 // copper/cu_utility.qc:415
-void cu_precache_model2_safe (Str cu_s)
+void cu_precache_model2_safe (Ent self, Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_model2_safe);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (cu_framecount) return;
@@ -1043,11 +1041,11 @@ void cu_precache_model2_safe (Str cu_s)
 }
 
 // copper/cu_utility.qc:427
-void cu_precache_model3 (Str cu_s)
+void cu_precache_model3 (Ent self, Str cu_s)
 {
 	const FnFrame frame (fnum::cu_precache_model3);
 	// void(string cu_s) cu_precache_model3 = { cu_precache_model2_safe(cu_s); }
-	qc::cu_precache_model2_safe(cu_s);
+	qc::cu_precache_model2_safe(self, cu_s);
 }
 
 // copper/cu_utility.qc:428
@@ -1118,12 +1116,12 @@ float cu_zeroconvertdefault_saturate (float cu_in, float cu_def)
 }
 
 // copper/cu_utility.qc:461
-void cu_playercount_convert (int cu_fld)
+void cu_playercount_convert (Ent self, int cu_fld)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_playercount_convert);
 	// if (self.cu_fld != -4) return;
-	if (QCPP_LOADF(G->self, cu_fld) != -4.0f)
+	if (QCPP_LOADF(self, cu_fld) != -4.0f)
 	{
 		return;
 	}
@@ -1131,7 +1129,7 @@ void cu_playercount_convert (int cu_fld)
 	if (!QI(G->coop))
 	{
 		// self.cu_fld = 1;
-		QSETF(G->self, cu_fld, 783117, 1.0f);
+		QSETF(self, cu_fld, 783117, 1.0f);
 		// }
 		return;
 	}
@@ -1139,7 +1137,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients <= 4.0f)
 	{
 		// self.cu_fld = cu_clients;
-		QSETF(G->self, cu_fld, 783122, G->cu_clients);
+		QSETF(self, cu_fld, 783122, G->cu_clients);
 		// }
 		return;
 	}
@@ -1147,7 +1145,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients >= 20.0f)
 	{
 		// self.cu_fld = 10; // hard cap of 10 @ 20 players
-		QSETF(G->self, cu_fld, 783127, 10.0f);
+		QSETF(self, cu_fld, 783127, 10.0f);
 		// }
 		return;
 	}
@@ -1155,7 +1153,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients >= 16.0f)
 	{
 		// self.cu_fld = 9;
-		QSETF(G->self, cu_fld, 783132, 9.0f);
+		QSETF(self, cu_fld, 783132, 9.0f);
 		// }
 		return;
 	}
@@ -1163,7 +1161,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients >= 12.0f)
 	{
 		// self.cu_fld = 8;
-		QSETF(G->self, cu_fld, 783137, 8.0f);
+		QSETF(self, cu_fld, 783137, 8.0f);
 		// }
 		return;
 	}
@@ -1171,7 +1169,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients >= 10.0f)
 	{
 		// self.cu_fld = 7;
-		QSETF(G->self, cu_fld, 783142, 7.0f);
+		QSETF(self, cu_fld, 783142, 7.0f);
 		// }
 		return;
 	}
@@ -1179,7 +1177,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients >= 8.0f)
 	{
 		// self.cu_fld = 6;
-		QSETF(G->self, cu_fld, 783147, 6.0f);
+		QSETF(self, cu_fld, 783147, 6.0f);
 		// }
 		return;
 	}
@@ -1187,7 +1185,7 @@ void cu_playercount_convert (int cu_fld)
 	if (G->cu_clients >= 6.0f)
 	{
 		// self.cu_fld = 5;
-		QSETF(G->self, cu_fld, 783152, 5.0f);
+		QSETF(self, cu_fld, 783152, 5.0f);
 	}
 	// }
 }
@@ -1899,19 +1897,19 @@ void cu_precache_sound2_safe ()
 void cu_precache_model_safe ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_precache_model_safe (Str (I(OFS_PARM0)));
+	qc::cu_precache_model_safe (game::self (), Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_precache_model2_safe ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_precache_model2_safe (Str (I(OFS_PARM0)));
+	qc::cu_precache_model2_safe (game::self (), Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_precache_model3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_precache_model3 (Str (I(OFS_PARM0)));
+	qc::cu_precache_model3 (game::self (), Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_precache_sound3 ()
@@ -1943,7 +1941,7 @@ void cu_zeroconvertdefault_saturate ()
 void cu_playercount_convert ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_playercount_convert (I(OFS_PARM0));
+	qc::cu_playercount_convert (game::self (), I(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_BoundsCenter ()

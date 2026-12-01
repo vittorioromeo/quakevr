@@ -196,11 +196,10 @@ Ent VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
 }
 
 // vr_armourstudio.qc:105
-void VR_AS_BeastHold ()
+void VR_AS_BeastHold (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AS_BeastHold);
-	const Ent self = game::self ();
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.velocity = '0 0 0';
@@ -264,31 +263,31 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	if (QCPP_SEQ(mdl, QSTR(55469, "progs/dog.mdl")))
 	{
 		game::self ().set (&qfields::classname, QSTRS(53519, "monster_dog"));
-		qc::monster_dog();
+		qc::monster_dog(game::self ());
 		// else if(mdl == "progs/ogre.mdl") { self.classname = "monster_ogre"; monster_ogre(); }
 	}
 	else if (QCPP_SEQ(mdl, QSTR(55360, "progs/ogre.mdl")))
 	{
 		game::self ().set (&qfields::classname, QSTRS(53624, "monster_ogre"));
-		qc::monster_ogre();
+		qc::monster_ogre(game::self ());
 		// else if(mdl == "progs/wizard.mdl") { self.classname = "monster_wizard"; monster_wizard(); }
 	}
 	else if (QCPP_SEQ(mdl, QSTR(55481, "progs/wizard.mdl")))
 	{
 		game::self ().set (&qfields::classname, QSTRS(53633, "monster_wizard"));
-		qc::monster_wizard();
+		qc::monster_wizard(game::self ());
 		// else if(mdl == "progs/demon.mdl") { self.classname = "monster_demon1"; monster_demon1(); }
 	}
 	else if (QCPP_SEQ(mdl, QSTR(55468, "progs/demon.mdl")))
 	{
 		game::self ().set (&qfields::classname, QSTRS(53520, "monster_demon1"));
-		qc::monster_demon1();
+		qc::monster_demon1(game::self ());
 		// else if(mdl == "progs/shambler.mdl") { self.classname = "monster_shambler"; monster_shambler(); }
 	}
 	else if (QCPP_SEQ(mdl, QSTR(55478, "progs/shambler.mdl")))
 	{
 		game::self ().set (&qfields::classname, QSTRS(53630, "monster_shambler"));
-		qc::monster_shambler();
+		qc::monster_shambler(game::self ());
 		// else { remove(self); self = p; vr_ar_hold_roll = 0; return world; }
 	}
 	else
@@ -361,7 +360,7 @@ void VR_DazzleStudio_Spawn ()
 void VR_AS_BeastHold ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AS_BeastHold ();
+	qc::VR_AS_BeastHold (game::self ());
 	QCPP_DONEG();
 }
 void VR_ArmourStudio_SpawnBeast ()

@@ -338,7 +338,7 @@ void VR_TD_Frame ()
 		}
 		G->vr_et_flags = ternary;
 		// vr_et_w = VR_ET_ThrowSword(WID_SWORD, at - go * VR_TD_FROM, go, line, TRUE);
-		G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, at - (go * G->VR_TD_FROM_), go, line, G->TRUE_);
+		G->vr_et_w = qc::VR_ET_ThrowSword(game::self (), 13.0f, at - (go * G->VR_TD_FROM_), go, line, G->TRUE_);
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vr_et_w.velocity = go * (vr_td_speed * VRMetersToUnits());

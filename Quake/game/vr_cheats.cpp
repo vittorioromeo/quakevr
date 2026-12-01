@@ -46,7 +46,7 @@ namespace qc
 {
 
 // vr_cheats.qc:9
-void VR_Cheat_TogglePowerup (int xFinished, int xTime, float xIid, game::Str xName)
+void VR_Cheat_TogglePowerup (Ent self, int xFinished, int xTime, float xIid, game::Str xName)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Cheat_TogglePowerup);
@@ -57,38 +57,37 @@ void VR_Cheat_TogglePowerup (int xFinished, int xTime, float xIid, game::Str xNa
 		return;
 	}
 	// if(self.xFinished > time)
-	if (QCPP_LOADF(G->self, xFinished) > G->time)
+	if (QCPP_LOADF(self, xFinished) > G->time)
 	{
 		// self.xFinished = time - 0.1;
-		QSETF(G->self, xFinished, 273373, G->time - 0.100000001f);
+		QSETF(self, xFinished, 273373, G->time - 0.100000001f);
 		// self.xTime = time + 10;
-		QSETF(G->self, xTime, 273376, G->time + 10.0f);
+		QSETF(self, xTime, 273376, G->time + 10.0f);
 		// sprint(self, xName);
-		qc::sprint(G->self, xName);
+		qc::sprint(self, xName);
 		// sprint(self, " OFF\n");
-		qc::sprint(G->self, QSTRS(58768, " OFF\n"));
+		qc::sprint(self, QSTRS(58768, " OFF\n"));
 		// return;
 		return;
 	}
 	// self.xTime = 1;
-	QSETF(G->self, xTime, 273385, 1.0f);
+	QSETF(self, xTime, 273385, 1.0f);
 	// self.xFinished = time + 3600;
-	QSETF(G->self, xFinished, 273388, G->time + 3600.0f);
+	QSETF(self, xFinished, 273388, G->time + 3600.0f);
 	// VR_ItemUtil_EntAddItem(self, xIid);
-	qc::VR_ItemUtil_EntAddItem(G->self, xIid);
+	qc::VR_ItemUtil_EntAddItem(self, xIid);
 	// sprint(self, xName);
-	qc::sprint(G->self, xName);
+	qc::sprint(self, xName);
 	// sprint(self, " ON\n");
-	qc::sprint(G->self, QSTRS(58770, " ON\n"));
+	qc::sprint(self, QSTRS(58770, " ON\n"));
 	// };
 }
 
 // vr_cheats.qc:31
-void VR_Cheat_HealthArmor ()
+void VR_Cheat_HealthArmor (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Cheat_HealthArmor);
-	const Ent self = game::self ();
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -102,13 +101,13 @@ void VR_Cheat_HealthArmor ()
 	// self.armorvalue = 200;
 	self.set (&qfields::armorvalue, 200.0f);
 	// VR_ItemUtil_EntDelItem(self, IID_ARMOR1);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->TRUE_);
+	qc::VR_ItemUtil_EntDelItem(self, G->TRUE_);
 	// VR_ItemUtil_EntDelItem(self, IID_ARMOR2);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->VR_ATT_DAGGER_);
+	qc::VR_ItemUtil_EntDelItem(self, G->VR_ATT_DAGGER_);
 	// VR_ItemUtil_EntAddItem(self, IID_ARMOR3);
-	qc::VR_ItemUtil_EntAddItem(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntAddItem(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sprint(self, "Full health and red armour\n");
-	qc::sprint(G->self, QSTRS(58771, "Full health and red armour\n"));
+	qc::sprint(self, QSTRS(58771, "Full health and red armour\n"));
 	// };
 }
 
@@ -170,34 +169,33 @@ void VR_Cheat_Die (float xHow)
 }
 
 // vr_cheats.qc:75
-void VR_Cheat_FillClip (float xHand)
+void VR_Cheat_FillClip (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Cheat_FillClip);
 	float size;
 	// if(!VRIsWeaponReloadingEnabledFor(self, xHand) || VRIsAmmolessWeapon(xHand))
-	if (!qc::VRIsWeaponReloadingEnabledFor(G->self, xHand) || qc::VRIsAmmolessWeapon(xHand))
+	if (!qc::VRIsWeaponReloadingEnabledFor(self, self, xHand) || qc::VRIsAmmolessWeapon(self, xHand))
 	{
 		// return;
 		return;
 	}
 	// float size = VR_ClipSizeIn(self, xHand); // (AD support: the Widowmaker's tube)
-	size = qc::VR_ClipSizeIn(G->self, xHand);
+	size = qc::VR_ClipSizeIn(self, xHand);
 	// if(size > 0 && VRGetWeaponClip(xHand) < size)
-	if (size > 0.0f && qc::VRGetWeaponClip(xHand) < size)
+	if (size > 0.0f && qc::VRGetWeaponClip(self, xHand) < size)
 	{
 		// VRSetWeaponClip(xHand, size);
-		qc::VRSetWeaponClip(xHand, size);
+		qc::VRSetWeaponClip(self, xHand, size);
 	}
 	// };
 }
 
 // vr_cheats.qc:88
-void VR_Cheat_AmmoFrame ()
+void VR_Cheat_AmmoFrame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Cheat_AmmoFrame);
-	const Ent self = game::self ();
 	float before, t0;
 	// if(deathmatch || !cvar_hget(cvarh_vr_cheat_ammo))
 	t0 = G->deathmatch != 0.0f;
@@ -237,16 +235,16 @@ void VR_Cheat_AmmoFrame ()
 		self.set (&qfields::ammo_plasma, qbi::max_(self->ammo_plasma, 100.0f));
 	}
 	// VR_Cheat_FillClip(cVR_MainHand);
-	qc::VR_Cheat_FillClip(G->TRUE_);
+	qc::VR_Cheat_FillClip(self, G->TRUE_);
 	// VR_Cheat_FillClip(cVR_OffHand);
-	qc::VR_Cheat_FillClip(G->cVR_OffHand);
+	qc::VR_Cheat_FillClip(self, G->cVR_OffHand);
 	// if(self.ammo_shells + self.ammo_nails + self.ammo_rockets + self.ammo_cells != before)
 	t0 = self->ammo_shells + self->ammo_nails;
 	t0 = t0 + self->ammo_rockets;
 	if ((t0 + self->ammo_cells) != before)
 	{
 		// updateAmmoCounters();
-		qc::updateAmmoCounters();
+		qc::updateAmmoCounters(self);
 	}
 	// };
 }
@@ -496,7 +494,7 @@ void VR_Scene_Remove (Ent e)
 }
 
 // vr_cheats.qc:227
-void VR_Scene_Clean (float xWhat, float xCountOnly)
+void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Scene_Clean);
@@ -630,10 +628,10 @@ void VR_Scene_Clean (float xWhat, float xCountOnly)
 		// gibs, heads, limbs, sgibs, brains));
 	}
 	bi::sprintf (QSTRS(58774, "scene%s: gibs %g (heads %g), limbs %g, small gibs %g (brains..."), ternary, gibs, heads, limbs, sgibs, brains);
-	qc::sprint(G->self, game::Str (QI(F(OFS_RETURN))));
+	qc::sprint(self, game::Str (QI(F(OFS_RETURN))));
 	// props, fires));
 	bi::sprintf (QSTRS(58776, "fountains %g, corpses %g, props made since the map loaded %g..."), fountains, corpses, props, fires);
-	qc::sprint(G->self, game::Str (QI(F(OFS_RETURN))));
+	qc::sprint(self, game::Str (QI(F(OFS_RETURN))));
 	// if(!xCountOnly)
 	if (!QI(xCountOnly))
 	{
@@ -648,7 +646,7 @@ void VR_Scene_Clean (float xWhat, float xCountOnly)
 			ternary_77515 = QSTR(53425, "");
 		}
 		bi::sprintf (QSTRS(58777, "scene: %g removed%s\n"), removed, ternary_77515);
-		qc::sprint(G->self, game::Str (QI(F(OFS_RETURN))));
+		qc::sprint(self, game::Str (QI(F(OFS_RETURN))));
 	}
 	// };
 }
@@ -660,13 +658,13 @@ namespace qct
 void VR_Cheat_TogglePowerup ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Cheat_TogglePowerup (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), game::Str (I(OFS_PARM3)));
+	qc::VR_Cheat_TogglePowerup (game::self (), I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), game::Str (I(OFS_PARM3)));
 	QCPP_DONEG();
 }
 void VR_Cheat_HealthArmor ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Cheat_HealthArmor ();
+	qc::VR_Cheat_HealthArmor (game::self ());
 	QCPP_DONEG();
 }
 void VR_Cheat_Die ()
@@ -678,13 +676,13 @@ void VR_Cheat_Die ()
 void VR_Cheat_FillClip ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Cheat_FillClip (F(OFS_PARM0));
+	qc::VR_Cheat_FillClip (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void VR_Cheat_AmmoFrame ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Cheat_AmmoFrame ();
+	qc::VR_Cheat_AmmoFrame (game::self ());
 	QCPP_DONEG();
 }
 void VR_Scene_IsRuntimeProp ()
@@ -706,7 +704,7 @@ void VR_Scene_Remove ()
 void VR_Scene_Clean ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Scene_Clean (F(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_Scene_Clean (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 } // namespace qct

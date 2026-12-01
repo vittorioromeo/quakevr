@@ -152,7 +152,7 @@ Ent VR_MOT_Make (Ent pl, float k)
 	if (k == 1.0f)
 	{
 		// VR_PickupTest_SpawnFunc(WID_SHOTGUN);
-		qc::VR_PickupTest_SpawnFunc(4.0f);
+		qc::VR_PickupTest_SpawnFunc(game::self (), 4.0f);
 		// else
 		// w.classname = "item_shells";
 	}
@@ -160,7 +160,7 @@ Ent VR_MOT_Make (Ent pl, float k)
 	{
 		Ent (w).set (&qfields::classname, QSTRS(51081, "item_shells"));
 		// item_shells();
-		qc::item_shells();
+		qc::item_shells(game::self ());
 		// if(w.think == PlaceItem)
 	}
 	if (E(w)->think == G->PlaceItem)
@@ -328,7 +328,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 		// self = pl;
 		G->self = pl;
 		// W_SetCurrentAmmo();
-		qc::W_SetCurrentAmmo();
+		qc::W_SetCurrentAmmo(game::self ());
 		// self = oself;
 		G->self = Ent (oself);
 	}

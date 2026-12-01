@@ -36,11 +36,10 @@ namespace qc
 {
 
 // ad/ad_ai_tether.qc:32
-void ad_display_tethersystem (Ent ad_targ)
+void ad_display_tethersystem (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_tethersystem);
-	const Ent self = game::self ();
 	glm::vec3 ad_org;
 	// if (ad_targ.ad_tethertarg) {
 	if (E(ad_targ)->ad_tethertarg)
@@ -118,11 +117,10 @@ void ad_display_tethersystem (Ent ad_targ)
 }
 
 // ad/ad_ai_tether.qc:69
-void ad_setup_tethersystem ()
+void ad_setup_tethersystem (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_tethersystem);
-	const Ent self = game::self ();
 	// if (self.ad_tethertarget != "") {
 	if (QI(QCPP_SNE(self->ad_tethertarget, QSTR(53425, ""))))
 	{
@@ -177,11 +175,10 @@ void ad_setup_tethersystem ()
 }
 
 // ad/ad_ai_tether.qc:109
-float ad_check_tethersystem ()
+float ad_check_tethersystem (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_tethersystem);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org;
 	// if (self.ad_tethered == ad_FALSE) return ad_FALSE;
@@ -221,10 +218,10 @@ float ad_check_tethersystem ()
 		return 0.0f;
 	}
 	// if (ad_infront(self.ad_tethertarg) && ad_infront(self.enemy))
-	t0 = qc::ad_infront(self->ad_tethertarg);
+	t0 = qc::ad_infront(self, self->ad_tethertarg);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::ad_infront(self->enemy);
+		F(OFS_RETURN) = qc::ad_infront(self, self->enemy);
 	}
 	if (t0 && F(OFS_RETURN))
 	{
@@ -271,11 +268,10 @@ float ad_check_tethersystem ()
 }
 
 // ad/ad_ai_tether.qc:166
-void ad_check_tethertimer ()
+void ad_check_tethertimer (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_tethertimer);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_tethered == ad_FALSE) return;  // System active?
 	if (self->ad_tethered == G->cVR_OffHand)
@@ -327,24 +323,24 @@ namespace qct
 void ad_display_tethersystem ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_display_tethersystem (Ent (I(OFS_PARM0)));
+	qc::ad_display_tethersystem (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_setup_tethersystem ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_setup_tethersystem ();
+	qc::ad_setup_tethersystem (game::self ());
 	QCPP_DONEG();
 }
 void ad_check_tethersystem ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_check_tethersystem ();
+	F(OFS_RETURN) = qc::ad_check_tethersystem (game::self ());
 }
 void ad_check_tethertimer ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_check_tethertimer ();
+	qc::ad_check_tethertimer (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

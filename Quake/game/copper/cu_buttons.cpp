@@ -124,7 +124,7 @@ void cu_button_return ()
 	// self.state = cu_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_SUB_CalcMove (self.pos1, self.speed, cu_button_done);
-	qc::cu_SUB_CalcMove(self->pos1, self->speed, G->cu_button_done);
+	qc::cu_SUB_CalcMove(self, self->pos1, self->speed, G->cu_button_done);
 	// self.frame = 0;   // use normal textures
 	self.set (&qfields::frame, 0.0f);
 	// if (self.health)
@@ -173,7 +173,7 @@ void cu_button_fire ()
 	// cu_SUB_UseTargetsAlt(target);
 	qc::cu_SUB_UseTargetsAlt(fld::target);
 	// cu_SUB_CalcMove (self.pos2, self.speed, cu_button_wait);
-	qc::cu_SUB_CalcMove(self->pos2, self->speed, G->cu_button_wait);
+	qc::cu_SUB_CalcMove(self, self->pos2, self->speed, G->cu_button_wait);
 	// }
 }
 
@@ -246,11 +246,10 @@ void cu_button_done_unlock ()
 }
 
 // copper/cu_buttons.qc:95
-void cu_button_lock (float cu_unlock)
+void cu_button_lock (Ent self, float cu_unlock)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_button_lock);
-	const Ent self = game::self ();
 	// if (cu_unlock)
 	if (cu_unlock != 0.0f)
 	{
@@ -267,7 +266,7 @@ void cu_button_lock (float cu_unlock)
 		// self.state = cu_STATE_DOWN;
 		self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// cu_SUB_CalcMove (self.pos1, self.speed, cu_button_done_unlock);
-		qc::cu_SUB_CalcMove(self->pos1, self->speed, G->cu_button_done_unlock);
+		qc::cu_SUB_CalcMove(self, self->pos1, self->speed, G->cu_button_done_unlock);
 		// }
 		return;
 	}
@@ -282,7 +281,7 @@ void cu_button_lock (float cu_unlock)
 	// self.state = cu_STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// cu_SUB_CalcMove (self.pos2, self.speed, cu_button_wait);
-	qc::cu_SUB_CalcMove(self->pos2, self->speed, G->cu_button_wait);
+	qc::cu_SUB_CalcMove(self, self->pos2, self->speed, G->cu_button_wait);
 	// }
 }
 
@@ -321,11 +320,10 @@ void cu_button_force (Ent cu_b)
 }
 
 // copper/cu_buttons.qc:164
-void cu_button_sounds ()
+void cu_button_sounds (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_button_sounds);
-	const Ent self = game::self ();
 	// if (self.sounds == 0)
 	switch (qcpp_case(self->sounds))
 	{
@@ -379,22 +377,21 @@ Acts as if touched when triggered. Will depress itself when locked by a target_l
 Alt Target Pattern: 'target' when touched, 'target2' when fully depressed, 'target3' when returning, 'target4' when fully out.
 */
 // copper/cu_buttons.qc:233
-void cu_func_button ()
+void cu_func_button (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_button);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_button_sounds();
-	qc::cu_button_sounds();
+	qc::cu_button_sounds(self);
 	// cu_SetMovedir ();
-	qc::cu_SetMovedir();
+	qc::cu_SetMovedir(self);
 	// if (!self.speed)
 	if (!QI(self->speed))
 	{
@@ -424,23 +421,22 @@ void cu_func_button ()
 		return;
 	}
 	// cu_func_button_spawn();
-	qc::cu_func_button_spawn();
+	qc::cu_func_button_spawn(self);
 	// }
 }
 
 // copper/cu_buttons.qc:254
-void cu_func_button_spawn ()
+void cu_func_button_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_button_spawn);
-	const Ent self = game::self ();
 	glm::vec3 v0;
 	// self.movetype = cu_MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// fabs(self.movedir*self.size) - self.lip);
 	F(OFS_RETURN) = qbi::fabs(qdot(self->movedir, self->size));
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->distance, F(OFS_RETURN) - self->lip);
@@ -476,7 +472,7 @@ void cu_func_button_spawn ()
 	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// cu_button_lock(cu_FALSE);
-		qc::cu_button_lock(G->cVR_OffHand);
+		qc::cu_button_lock(self, G->cVR_OffHand);
 	}
 	// }
 }
@@ -522,7 +518,7 @@ void cu_skillbutton_go_up ()
 		cu_spd = self->speed;
 		// cu_SUB_CalcMoveLight(self.pos1, self.pos2, cu_spd, cu_skillbutton_hit_top, cu_FALSE);
 	}
-	qc::cu_SUB_CalcMoveLight(self->pos1, self->pos2, cu_spd, G->cu_skillbutton_hit_top, G->cVR_OffHand);
+	qc::cu_SUB_CalcMoveLight(self, self->pos1, self->pos2, cu_spd, G->cu_skillbutton_hit_top, G->cVR_OffHand);
 	// cu_SUB_UseTargetsAlt(target);
 	qc::cu_SUB_UseTargetsAlt(fld::target);
 	// }
@@ -592,7 +588,7 @@ void cu_skillbutton_go_down ()
 		cu_spd = self->speed2;
 		// cu_SUB_CalcMoveLight(self.pos2, self.pos1, cu_spd, cu_skillbutton_hit_bottom, cu_TRUE);
 	}
-	qc::cu_SUB_CalcMoveLight(self->pos2, self->pos1, cu_spd, G->cu_skillbutton_hit_bottom, G->TRUE_);
+	qc::cu_SUB_CalcMoveLight(self, self->pos2, self->pos1, cu_spd, G->cu_skillbutton_hit_bottom, G->TRUE_);
 	// cu_SUB_UseTargetsAlt(cu_target3);
 	qc::cu_SUB_UseTargetsAlt(fld::cu_target3);
 	// }
@@ -665,11 +661,10 @@ void cu_skillbutton_activate ()
 }
 
 // copper/cu_buttons.qc:388
-void cu_skillbutton_touch ()
+void cu_skillbutton_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_skillbutton_touch);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_CheckValidTouch()) return;
 	t0 = qc::cu_CheckValidTouch();
@@ -690,11 +685,10 @@ void cu_skillbutton_touch ()
 }
 
 // copper/cu_buttons.qc:396
-void cu_skillbutton_use ()
+void cu_skillbutton_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_skillbutton_use);
-	const Ent self = game::self ();
 	// self.enemy = cu_activator;
 	self.set (&qfields::enemy, G->cu_activator);
 	// cu_skill_set(self.netname);
@@ -703,11 +697,10 @@ void cu_skillbutton_use ()
 }
 
 // copper/cu_buttons.qc:401
-void cu_skillbutton_die ()
+void cu_skillbutton_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_skillbutton_die);
-	const Ent self = game::self ();
 	// self.enemy = cu_damage_attacker;
 	self.set (&qfields::enemy, G->cu_damage_attacker);
 	// cu_skill_set(self.netname);
@@ -735,23 +728,22 @@ Special button for selecting skill level. Will always be pressed when the skill 
 Alt Target Pattern: 'target' when touched, 'target2' when fully depressed, 'target3' when returning, 'target4' when fully out.
 */
 // copper/cu_buttons.qc:456
-void cu_func_button_skill ()
+void cu_func_button_skill (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_button_skill);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_button_sounds();
-	qc::cu_button_sounds();
+	qc::cu_button_sounds(self);
 	// cu_SetMovedir ();
-	qc::cu_SetMovedir();
+	qc::cu_SetMovedir(self);
 	// if (!self.speed)
 	if (!QI(self->speed))
 	{
@@ -777,7 +769,7 @@ void cu_func_button_skill ()
 		self.set (&qfields::owner, G->cu_skill_head);
 	}
 	// cu_skill_head = self;
-	G->cu_skill_head = G->self;
+	G->cu_skill_head = self;
 	// if (self.style || self.cu_switchshadstyle)
 	t0 = self->style;
 	if (t0 || self->cu_switchshadstyle)
@@ -791,7 +783,7 @@ void cu_func_button_skill ()
 			self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)G->TRUE_));
 		}
 		// cu_bmodel_lightstyle(self, 1);
-		qc::cu_bmodel_lightstyle(G->self, 1.0f);
+		qc::cu_bmodel_lightstyle(self, 1.0f);
 	}
 	// self.state = cu_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
@@ -800,7 +792,7 @@ void cu_func_button_skill ()
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// fabs(self.movedir*self.size) - self.lip);
 	F(OFS_RETURN) = qbi::fabs(qdot(self->movedir, self->size));
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->distance, F(OFS_RETURN) - self->lip);
@@ -958,7 +950,7 @@ void cu_button_done_unlock ()
 void cu_button_lock ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_button_lock (F(OFS_PARM0));
+	qc::cu_button_lock (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_button_killed ()
@@ -976,19 +968,19 @@ void cu_button_force ()
 void cu_button_sounds ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_button_sounds ();
+	qc::cu_button_sounds (game::self ());
 	QCPP_DONEG();
 }
 void cu_func_button ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_func_button ();
+	qc::cu_func_button (game::self ());
 	QCPP_DONEG();
 }
 void cu_func_button_spawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_func_button_spawn ();
+	qc::cu_func_button_spawn (game::self ());
 	QCPP_DONEG();
 }
 void cu_skillbutton_go_up ()
@@ -1024,25 +1016,25 @@ void cu_skillbutton_activate ()
 void cu_skillbutton_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_skillbutton_touch ();
+	qc::cu_skillbutton_touch (game::self ());
 	QCPP_DONEG();
 }
 void cu_skillbutton_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_skillbutton_use ();
+	qc::cu_skillbutton_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_skillbutton_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_skillbutton_die ();
+	qc::cu_skillbutton_die (game::self ());
 	QCPP_DONEG();
 }
 void cu_func_button_skill ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_func_button_skill ();
+	qc::cu_func_button_skill (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

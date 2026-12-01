@@ -48,11 +48,10 @@ namespace qc
 {
 
 // copper/cu_shooters.qc:35
-void cu_spikeshooter_fire ()
+void cu_spikeshooter_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_spikeshooter_fire);
-	const Ent self = game::self ();
 	float t0;
 	int cu_e = I(77432); // (read before written on a path: the VM's slot)
 	glm::vec3 cu_dir;
@@ -100,12 +99,12 @@ void cu_spikeshooter_fire ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/enfire.wav", self.volume, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55589, "enforcer/enfire.wav"), self->volume, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55589, "enforcer/enfire.wav"), self->volume, G->TRUE_);
 		// cu_dprint5("shot from ", vtos(self.origin), " at ",vtos(cu_dir), "\n");
 		t0 = bi::vtos (self->origin).bits ();
 		qc::cu_dprint5(QSTRS(76009, "shot from "), game::Str (QI(t0)), QSTRS(53810, " at "), game::Str (QI(bi::vtos (cu_dir).bits ())), QSTRS(53510, "\n"));
 		// cu_launch_laser (self.origin, cu_dir*600);
-		qc::cu_launch_laser(self->origin, cu_dir * 600.0f);
+		qc::cu_launch_laser(self, self->origin, cu_dir * 600.0f);
 		// }
 		return;
 	}
@@ -113,7 +112,7 @@ void cu_spikeshooter_fire ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// sound (self, cu_CHAN_VOICE, "weapons/grenade.wav", self.volume, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56878, "weapons/grenade.wav"), self->volume, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(56878, "weapons/grenade.wav"), self->volume, G->TRUE_);
 		// cu_e = cu_launch_grenade(self.origin, cu_dir * self.speed);
 		cu_e = qc::cu_launch_grenade(self->origin, cu_dir * self->speed).ofs ();
 		// cu_e.touch = cu_OgreGrenadeTouch;
@@ -127,16 +126,16 @@ void cu_spikeshooter_fire ()
 	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// sound (self, cu_CHAN_VOICE, "weapons/sgun1.wav", self.volume, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56737, "weapons/sgun1.wav"), self->volume, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(56737, "weapons/sgun1.wav"), self->volume, G->TRUE_);
 		// cu_e = cu_launch_rocket(self.origin, cu_dir * 1000);
-		cu_e = qc::cu_launch_rocket(self->origin, cu_dir * 1000.0f).ofs ();
+		cu_e = qc::cu_launch_rocket(self, self->origin, cu_dir * 1000.0f).ofs ();
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "weapons/spike2.wav", self.volume, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56731, "weapons/spike2.wav"), self->volume, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(56731, "weapons/spike2.wav"), self->volume, G->TRUE_);
 	// cu_e = cu_launch_nail (self.origin, cu_dir * 500);
-	cu_e = qc::cu_launch_nail(self->origin, cu_dir * 500.0f).ofs ();
+	cu_e = qc::cu_launch_nail(self, self->origin, cu_dir * 500.0f).ofs ();
 	// if (self.spawnflags & cu_SF_SHOOT_SUPERSPIKE)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -166,11 +165,10 @@ void cu_shooter_proxy_think ()
 }
 
 // copper/cu_shooters.qc:97
-void cu_shooter_once_think ()
+void cu_shooter_once_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shooter_once_think);
-	const Ent self = game::self ();
 	int cu_shooty;
 	// if (self.nextthink)
 	if (self->nextthink != 0.0f)
@@ -178,7 +176,7 @@ void cu_shooter_once_think ()
 		// entity cu_shooty = spawn();
 		cu_shooty = bi::spawn ().ofs ();
 		// cu_shooty.cu_buddy = self;
-		Ent (cu_shooty).set (&qfields::cu_buddy, G->self);
+		Ent (cu_shooty).set (&qfields::cu_buddy, self);
 		// cu_shooty.enemy = cu_activator;
 		Ent (cu_shooty).set (&qfields::enemy, G->cu_activator);
 		// cu_shooty.think = cu_shooter_proxy_think;
@@ -198,14 +196,13 @@ void cu_shooter_once_think ()
 }
 
 // copper/cu_shooters.qc:117
-void cu_shooter_think ()
+void cu_shooter_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shooter_think);
-	const Ent self = game::self ();
 	float t0, t1;
 	// cu_spikeshooter_fire ();
-	qc::cu_spikeshooter_fire();
+	qc::cu_spikeshooter_fire(self);
 	// self.nextthink = time + self.wait + self.cu_rand * random();
 	t0 = G->time + self->wait;
 	t1 = self->healamount;
@@ -216,20 +213,19 @@ void cu_shooter_think ()
 }
 
 // copper/cu_shooters.qc:122
-void cu_spikeshooter_use ()
+void cu_spikeshooter_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_spikeshooter_use);
 	// void() cu_spikeshooter_use = {cu_spikeshooter_fire();} // for id1 hacks
-	qc::cu_spikeshooter_fire ();
+	qc::cu_spikeshooter_fire (self);
 }
 
 // copper/cu_shooters.qc:124
-void cu_shooter_use ()
+void cu_shooter_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shooter_use);
-	const Ent self = game::self ();
 	// self.state = !(self.state);
 	self.set (&qfields::state, !self->state);
 	// if (self.state) return;
@@ -254,20 +250,19 @@ When triggered, fires a spike in the direction set by "angle".
 "speed" override launch velocity for grenades only (laser and nail speed is standardized for the player's sake)
 */
 // copper/cu_shooters.qc:146
-void cu_trap_spikeshooter ()
+void cu_trap_spikeshooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trap_spikeshooter);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_SetMovedir ();
-	qc::cu_SetMovedir();
+	qc::cu_SetMovedir(self);
 	// self.volume = cu_zeroconvertdefault_saturate(self.volume, 1);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault_saturate(self->volume, 1.0f);
 	self.set (&qfields::volume, F(OFS_RETURN));
@@ -324,20 +319,19 @@ Laser is only for REGISTERED. YOU PAY FOR LASER
 "speed" override launch velocity for grenades only (laser and nail speed is standardized for the player's sake)
 */
 // copper/cu_shooters.qc:193
-void cu_trap_shooter ()
+void cu_trap_shooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trap_shooter);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_trap_spikeshooter ();
-	qc::cu_trap_spikeshooter();
+	qc::cu_trap_spikeshooter(self);
 	// if (self.targetname != cu_string_null) // start off if something targets us
 	if (QI(QCPP_SNE(self->targetname, G->cu_string_null)))
 	{
@@ -363,11 +357,10 @@ void cu_trap_shooter ()
 }
 
 // copper/cu_shooters.qc:215
-void cu_trap_lightning_effect (glm::vec3 cu_tgt)
+void cu_trap_lightning_effect (Ent self, glm::vec3 cu_tgt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trap_lightning_effect);
-	const Ent self = game::self ();
 	// WriteByte (cu_MSG_ALL, cu_SVC_TEMPENTITY);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->SVC_TEMPENTITY_);
 	// if (self.cu_strength == 3)
@@ -389,7 +382,7 @@ void cu_trap_lightning_effect (glm::vec3 cu_tgt)
 		qc::WriteByte(G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity (cu_MSG_ALL, self); WriteByte (cu_MSG_ALL, 0);
 	}
-	qc::WriteEntity(G->VR_ATT_DAGGER_, G->self);
+	qc::WriteEntity(G->VR_ATT_DAGGER_, self);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 0.0f);
 	// WriteCoord (cu_MSG_ALL, self.origin_x);
 	qc::WriteCoord(G->VR_ATT_DAGGER_, self->origin.x);
@@ -647,7 +640,7 @@ s810311:
 					// self.health = self.health - 1;
 					game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
 					// cu_boss_pain(cu_activator, 1);
-					qc::cu_boss_pain(G->cu_activator, 1.0f);
+					qc::cu_boss_pain(game::self (), G->cu_activator, 1.0f);
 					// self = cu_oself;
 				}
 				// } while (cu_i < 8 && trace_ent != world);
@@ -663,7 +656,7 @@ s810311:
 		cu_tgt = cu_tgt - (cu_nudge * 12.0f);
 	}
 	// cu_trap_lightning_effect(cu_tgt);
-	qc::cu_trap_lightning_effect(cu_tgt);
+	qc::cu_trap_lightning_effect(game::self (), cu_tgt);
 	// if (self.spawnflags & cu_SF_LSHOOT_ONESHOT)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -801,21 +794,20 @@ AT_ACTIVATOR	Ignore target and fire at whatever activated it if LOS is not broke
 	3 - fat anti-Chthon beam, death to touch, can hurt Chthons and Shubs
 */
 // copper/cu_shooters.qc:471
-void cu_trap_lightning ()
+void cu_trap_lightning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trap_lightning);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_SetMovedir();
-	qc::cu_SetMovedir();
+	qc::cu_SetMovedir(self);
 	// if (vlen(self.movedir) < 32)
 	t0 = qbi::vlen(self->movedir) < 32.0f;
 	if (QI(t0))
@@ -859,7 +851,7 @@ namespace qct
 void cu_spikeshooter_fire ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_spikeshooter_fire ();
+	qc::cu_spikeshooter_fire (game::self ());
 	QCPP_DONEG();
 }
 void cu_shooter_proxy_think ()
@@ -871,43 +863,43 @@ void cu_shooter_proxy_think ()
 void cu_shooter_once_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shooter_once_think ();
+	qc::cu_shooter_once_think (game::self ());
 	QCPP_DONEG();
 }
 void cu_shooter_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shooter_think ();
+	qc::cu_shooter_think (game::self ());
 	QCPP_DONEG();
 }
 void cu_spikeshooter_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_spikeshooter_use ();
+	qc::cu_spikeshooter_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_shooter_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shooter_use ();
+	qc::cu_shooter_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_trap_spikeshooter ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_trap_spikeshooter ();
+	qc::cu_trap_spikeshooter (game::self ());
 	QCPP_DONEG();
 }
 void cu_trap_shooter ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_trap_shooter ();
+	qc::cu_trap_shooter (game::self ());
 	QCPP_DONEG();
 }
 void cu_trap_lightning_effect ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_trap_lightning_effect (QV(OFS_PARM0));
+	qc::cu_trap_lightning_effect (game::self (), QV(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_trap_lightning_fire ()
@@ -931,7 +923,7 @@ void cu_trap_lightning_use ()
 void cu_trap_lightning ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_trap_lightning ();
+	qc::cu_trap_lightning (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

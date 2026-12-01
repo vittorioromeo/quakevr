@@ -383,11 +383,10 @@ float VR_Pack_KeepBit (float bits, float bit, float iid)
 }
 
 // vr_packutil.qc:132
-float VR_Pack_RequireSpawn (float available, Str pack)
+float VR_Pack_RequireSpawn (Ent self, float available, Str pack)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_RequireSpawn);
-	const Ent self = game::self ();
 	// if(available) { return TRUE; }
 	if (available != 0.0f)
 	{
@@ -396,7 +395,7 @@ float VR_Pack_RequireSpawn (float available, Str pack)
 	// dprint(sprintf("VR: unavailable %s entity %s skipped\n", pack, self.classname));
 	bi::dprint (bi::sprintf (QSTRS(53466, "VR: unavailable %s entity %s skipped\n"), pack, self->classname.bits ()));
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// return FALSE;
 	return 0.0f;
 }
@@ -479,6 +478,6 @@ void VR_Pack_KeepBit ()
 void VR_Pack_RequireSpawn ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Pack_RequireSpawn (F(OFS_PARM0), Str (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_Pack_RequireSpawn (game::self (), F(OFS_PARM0), Str (I(OFS_PARM1)));
 }
 } // namespace qct

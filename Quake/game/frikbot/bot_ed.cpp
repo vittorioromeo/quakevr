@@ -776,7 +776,7 @@ void bot_menu_display ()
 					if (!QI(E(G->self)->ishuman))
 					{
 						// target_add(b_temp3);
-						qc::target_add(G->b_temp3);
+						qc::target_add(game::self (), G->b_temp3);
 						// bot_get_path(b_temp3, TRUE);
 						qc::bot_get_path(G->b_temp3, G->TRUE_);
 						// self = world;
@@ -903,12 +903,12 @@ void bot_menu_display ()
 				{
 				case 0:
 					// DumpWaypoints();
-					qc::DumpWaypoints();
+					qc::DumpWaypoints(game::self ());
 					// else if(dump_mode == 1)
 					break;
 				case 1:
 					// QCDumpWaypoints();
-					qc::QCDumpWaypoints();
+					qc::QCDumpWaypoints(game::self ());
 					// else if(dump_mode == 2)
 					break;
 				case 2:
@@ -1263,7 +1263,7 @@ void bot_menu_display ()
 			if (E(G->self)->impulse == 1.0f)
 			{
 				// delete_waypoint(self.last_way);
-				qc::delete_waypoint(Ent (QI(E(G->self)->last_way.bits ())));
+				qc::delete_waypoint(game::self (), Ent (QI(E(G->self)->last_way.bits ())));
 				// self.b_menu = MENU_WAYPOINTS;
 				game::self ().set (&qfields::b_menu, G->VR_ATT_DAGGER_);
 				// self.b_menu_time = time;
@@ -1819,11 +1819,10 @@ s438906:
 }
 
 // frikbot/bot_ed.qc:1119
-void PrintWaypoint ()
+void PrintWaypoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PrintWaypoint);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float needcolon;
 	int t, h, t0;
@@ -1863,7 +1862,7 @@ void PrintWaypoint ()
 	if (t == G->world.ofs ())
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// fixer = world;
 		G->fixer = G->world;
 		// bprint("saved4 3\n// end waypoint dump\n");
@@ -2137,11 +2136,10 @@ void PrintWaypoint ()
 }
 
 // frikbot/bot_ed.qc:1272
-void DumpWaypoints ()
+void DumpWaypoints (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DumpWaypoints);
-	const Ent self = game::self ();
 	// bytecounter = 50;
 	G->bytecounter = 50.0f;
 	// filecount = 1;
@@ -2178,11 +2176,10 @@ void DumpWaypoints ()
 }
 
 // frikbot/bot_ed.qc:1294
-void PrintQCWaypoint ()
+void PrintQCWaypoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PrintQCWaypoint);
-	const Ent self = game::self ();
 	int t, h;
 	// if(self.enemy == world)
 	if (self->enemy == G->world)
@@ -2200,7 +2197,7 @@ void PrintQCWaypoint ()
 	if (t == G->world.ofs ())
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// fixer = world;
 		G->fixer = G->world;
 		// bprint("};\n// End dump\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
@@ -2263,11 +2260,10 @@ void PrintQCWaypoint ()
 }
 
 // frikbot/bot_ed.qc:1340
-void QCDumpWaypoints ()
+void QCDumpWaypoints (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::QCDumpWaypoints);
-	const Ent self = game::self ();
 	// bprint("/* QC Waypoint Dump - src/frikbot/map_");
 	bi::bprint (QSTRS(64234, "/* QC Waypoint Dump - src/frikbot/map_"));
 	// bprint(mapname);
@@ -2302,11 +2298,10 @@ void QCDumpWaypoints ()
 }
 
 // frikbot/bot_ed.qc:1363
-void PrintBSPWaypoint ()
+void PrintBSPWaypoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PrintBSPWaypoint);
-	const Ent self = game::self ();
 	int t, h;
 	// if(self.enemy == world)
 	if (self->enemy == G->world)
@@ -2326,7 +2321,7 @@ void PrintBSPWaypoint ()
 		// bprint("// End dump\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
 		bi::bprint (QSTRS(64238, "// End dump\n"));
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// fixer = world;
 		G->fixer = G->world;
 		// return;
@@ -2445,11 +2440,10 @@ void BSPDumpWaypoints ()
 }
 
 // frikbot/bot_ed.qc:1456
-void SaveWaypoint ()
+void SaveWaypoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SaveWaypoint);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float needcolon;
 	int t, h, j, k, l, t0;
@@ -2502,7 +2496,7 @@ void SaveWaypoint ()
 		if (G->file == -1.0f)
 		{
 			// remove(self);
-			bi::remove (G->self);
+			bi::remove (self);
 			// fixer = world;
 			G->fixer = G->world;
 			// bprint("Error: failed to save file\n");
@@ -2517,7 +2511,7 @@ void SaveWaypoint ()
 	if (t == G->world.ofs ())
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// fixer = world;
 		G->fixer = G->world;
 		// write(file, "saved4 3\n");
@@ -2814,31 +2808,31 @@ void bot_way_edit ()
 void PrintWaypoint ()
 {
 	float *const qg = qcvm->globals;
-	qc::PrintWaypoint ();
+	qc::PrintWaypoint (game::self ());
 	QCPP_DONEG();
 }
 void DumpWaypoints ()
 {
 	float *const qg = qcvm->globals;
-	qc::DumpWaypoints ();
+	qc::DumpWaypoints (game::self ());
 	QCPP_DONEG();
 }
 void PrintQCWaypoint ()
 {
 	float *const qg = qcvm->globals;
-	qc::PrintQCWaypoint ();
+	qc::PrintQCWaypoint (game::self ());
 	QCPP_DONEG();
 }
 void QCDumpWaypoints ()
 {
 	float *const qg = qcvm->globals;
-	qc::QCDumpWaypoints ();
+	qc::QCDumpWaypoints (game::self ());
 	QCPP_DONEG();
 }
 void PrintBSPWaypoint ()
 {
 	float *const qg = qcvm->globals;
-	qc::PrintBSPWaypoint ();
+	qc::PrintBSPWaypoint (game::self ());
 	QCPP_DONEG();
 }
 void BSPDumpWaypoints ()
@@ -2850,7 +2844,7 @@ void BSPDumpWaypoints ()
 void SaveWaypoint ()
 {
 	float *const qg = qcvm->globals;
-	qc::SaveWaypoint ();
+	qc::SaveWaypoint (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

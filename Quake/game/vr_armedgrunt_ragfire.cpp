@@ -91,7 +91,7 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 	rate = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_agrunt_ragfire_rate));
 	if (first == 0.0f && qc::VR_AG_Class(E(p)->weapon) == 4.0f && (int)(E(g_)->vr_ag_rf_shots + 1.0f) % 5 != 0)
 	{
-		iv = qc::VR_AG_FireInterval(Ent (p));
+		iv = qc::VR_AG_FireInterval(game::self (), Ent (p));
 		if (iv <= 0.0f)
 		{
 			iv = 0.100000001f;
@@ -100,7 +100,7 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 	}
 	{
 		const SelfScope selfScope{Ent (g_)};
-		fr = qc::VR_AGAI_FireRate();
+		fr = qc::VR_AGAI_FireRate(game::self ());
 	}
 	return (1.0f + qbi::random()) / fr / rate;
 }
@@ -200,7 +200,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	// self = g;
 	G->self = g_;
 	// vector at = VR_AG_AimPoint(); // (its target's chest, as its standing shots')
-	at = qc::VR_AG_AimPoint();
+	at = qc::VR_AG_AimPoint(game::self ());
 	// self = oldself;
 	G->self = Ent (oldself);
 	// VR_AG_DrawnFrame(p); // (its gun as drawn on the ragdoll's hand: vr_ag_df_fw)

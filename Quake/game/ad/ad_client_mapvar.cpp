@@ -595,11 +595,10 @@ void ad_mapvar_range (glm::vec3 ad_mapv_range)
 }
 
 // ad/ad_client_mapvar.qc:183
-void ad_display_mapvar ()
+void ad_display_mapvar (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_mapvar);
-	const Ent self = game::self ();
 	float ad_loopbank, ad_loopcell, ad_loopspace, ad_loopval;
 	// if ( !(self.flags & ad_FL_CLIENT) ) return;
 	if (!QI((float)((int)self->flags & (int)G->FL_CLIENT_)))
@@ -610,7 +609,7 @@ void ad_display_mapvar ()
 	if (G->ad_developer == 0.0f)
 	{
 		// sprint(self,"\b[IMPULSE]\b Only works in developer mode!\n");
-		qc::sprint(G->self, QSTRS(67769, "......... Only works in developer mode!\n"));
+		qc::sprint(self, QSTRS(67769, "......... Only works in developer mode!\n"));
 		// return;
 		return;
 	}
@@ -618,7 +617,7 @@ void ad_display_mapvar ()
 	if (!QI(G->ad_mapvar_cvar))
 	{
 		// sprint(self,"\b[MAPVAR]\b System has not been setup yet!\n");
-		qc::sprint(G->self, QSTRS(67770, "........ System has not been setup yet!\n"));
+		qc::sprint(self, QSTRS(67770, "........ System has not been setup yet!\n"));
 		// return;
 		return;
 	}
@@ -765,11 +764,10 @@ void ad_trigger_mapvar_base_use ()
 }
 
 // ad/ad_client_mapvar.qc:275
-void ad_trigger_mapvar_base ()
+void ad_trigger_mapvar_base (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_base);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.targetname == "") dprint("\b[MAPVAR]\b Missing targetname!\n");
@@ -808,47 +806,44 @@ void ad_trigger_mapvar_base ()
 }
 
 // ad/ad_client_mapvar.qc:296
-void ad_trigger_mapvar_query ()
+void ad_trigger_mapvar_query (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_query);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_MAPVAR;
 	self.set (&qfields::ad_classtype, G->VR_BUZZ_FLING_);
 	// self.style = ad_MAPV_QUERY;
 	self.set (&qfields::style, G->TRUE_);
 	// ad_trigger_mapvar_base();
-	qc::ad_trigger_mapvar_base();
+	qc::ad_trigger_mapvar_base(self);
 	// };
 }
 
 // ad/ad_client_mapvar.qc:304
-void ad_trigger_mapvar_update ()
+void ad_trigger_mapvar_update (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_update);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_MAPVAR;
 	self.set (&qfields::ad_classtype, G->VR_BUZZ_FLING_);
 	// self.style = ad_MAPV_UPDATE;
 	self.set (&qfields::style, G->VR_ATT_DAGGER_);
 	// ad_trigger_mapvar_base();
-	qc::ad_trigger_mapvar_base();
+	qc::ad_trigger_mapvar_base(self);
 	// };
 }
 
 // ad/ad_client_mapvar.qc:312
-void ad_trigger_mapvar_toggle ()
+void ad_trigger_mapvar_toggle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_toggle);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_MAPVAR;
 	self.set (&qfields::ad_classtype, G->VR_BUZZ_FLING_);
 	// self.style = ad_MAPV_TOGGLE;
 	self.set (&qfields::style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_trigger_mapvar_base();
-	qc::ad_trigger_mapvar_base();
+	qc::ad_trigger_mapvar_base(self);
 	// };
 }
 
@@ -916,7 +911,7 @@ void ad_trigger_mapvar_multiple ()
 	const FnFrame frame (fnum::ad_trigger_mapvar_multiple);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys() != 0.0f;
+	t0 = qc::ad_check_bmodel_keys(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -944,11 +939,11 @@ void ad_trigger_mapvar_multiple ()
 		game::self ().set (&qfields::count, 131.0f);
 	}
 	// ad_trigger_bmodel_sounds();
-	qc::ad_trigger_bmodel_sounds();
+	qc::ad_trigger_bmodel_sounds(game::self ());
 	// self.ad_classtype = ad_CT_MAPVAR;
 	game::self ().set (&qfields::ad_classtype, G->VR_BUZZ_FLING_);
 	// ad_InitTrigger ();
-	qc::ad_InitTrigger();
+	qc::ad_InitTrigger(game::self ());
 	// if (!self.wait) self.wait = 0.2;
 	if (!QI(E(G->self)->wait))
 	{
@@ -1033,7 +1028,7 @@ void ad_mapvar_range ()
 void ad_display_mapvar ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_display_mapvar ();
+	qc::ad_display_mapvar (game::self ());
 	QCPP_DONEG();
 }
 void ad_trigger_mapvar_base_use ()
@@ -1045,25 +1040,25 @@ void ad_trigger_mapvar_base_use ()
 void ad_trigger_mapvar_base ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_mapvar_base ();
+	qc::ad_trigger_mapvar_base (game::self ());
 	QCPP_DONEG();
 }
 void ad_trigger_mapvar_query ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_mapvar_query ();
+	qc::ad_trigger_mapvar_query (game::self ());
 	QCPP_DONEG();
 }
 void ad_trigger_mapvar_update ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_mapvar_update ();
+	qc::ad_trigger_mapvar_update (game::self ());
 	QCPP_DONEG();
 }
 void ad_trigger_mapvar_toggle ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_mapvar_toggle ();
+	qc::ad_trigger_mapvar_toggle (game::self ());
 	QCPP_DONEG();
 }
 void ad_trigger_mapvar_multiple_fire ()

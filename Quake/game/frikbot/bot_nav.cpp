@@ -41,11 +41,10 @@ namespace qc
 {
 
 // frikbot/bot_nav.qc:12
-Ent BotNav_StackGoal ()
+Ent BotNav_StackGoal (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotNav_StackGoal);
-	const Ent self = game::self ();
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(self.target1 && self.target1.classname != "waypoint" && self.target1.classname != "temp_waypoint") { return self.target1; }
@@ -132,11 +131,10 @@ game::Str BotNav_Why (float why)
 }
 
 // frikbot/bot_nav.qc:29
-void BotNav_NoteSeen ()
+void BotNav_NoteSeen (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotNav_NoteSeen);
-	const Ent self = game::self ();
 	int p, g_, t0;
 	// entity p = world;
 	p = G->world.ofs ();
@@ -151,12 +149,12 @@ void BotNav_NoteSeen ()
 	}
 	else
 	{
-		g_ = qc::BotNav_StackGoal().ofs ();
+		g_ = qc::BotNav_StackGoal(self).ofs ();
 		// if(g.classname == "player" && fisible(g))
 		t0 = QI(QCPP_SEQ(E(g_)->classname, QSTR(53483, "player")));
 		if (t0)
 		{
-			F(OFS_RETURN) = qc::fisible(Ent (g_));
+			F(OFS_RETURN) = qc::fisible(self, Ent (g_));
 		}
 		t0 = QI(QF(t0) && F(OFS_RETURN));
 		if (t0)
@@ -181,7 +179,7 @@ void BotNav_NoteSeen ()
 }
 
 // frikbot/bot_nav.qc:52
-void BotNav_Note ()
+void BotNav_Note (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotNav_Note);
@@ -191,20 +189,19 @@ void BotNav_Note ()
 	if (t0)
 	{
 		// BotNav_NoteSeen();
-		qc::BotNav_NoteSeen();
+		qc::BotNav_NoteSeen(self);
 	}
 	// };
 }
 
 // frikbot/bot_nav.qc:61
-float BotNav_FoeOk (Ent p)
+float BotNav_FoeOk (Ent self, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotNav_FoeOk);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if(!p || p == self || p.classname != "player" || p.health <= 0 || !p.modelindex)
-	t1 = p == G->self;
+	t1 = p == self;
 	t0 = QCPP_ENOT(p) || t1;
 	if (!QI(t0))
 	{
@@ -235,11 +232,10 @@ float BotNav_FoeOk (Ent p)
 }
 
 // frikbot/bot_nav.qc:75
-float BotNav_Needs (Ent g_)
+float BotNav_Needs (Ent self, Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotNav_Needs);
-	const Ent self = game::self ();
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!(g.flags & FL_ITEM))
@@ -265,11 +261,10 @@ float BotNav_Needs (Ent g_)
 }
 
 // frikbot/bot_nav.qc:89
-void BotNav_Stop (game::Str why)
+void BotNav_Stop (Ent self, game::Str why)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotNav_Stop);
-	const Ent self = game::self ();
 	// if(!self.vr_botnav)
 	if (!self->vr_botnav)
 	{
@@ -279,24 +274,23 @@ void BotNav_Stop (game::Str why)
 	// dprint(sprintf("botnav: %s waypoints (%s)\n", self.netname, why));
 	bi::dprint (bi::sprintf (QSTRS(64126, "botnav: %s waypoints (%s)\n"), self->netname.bits (), why));
 	// navbot(self, world, 2);
-	bi::navbot (G->self, G->world, 2.0f);
+	bi::navbot (self, G->world, 2.0f);
 	// self.vr_botnav = world;
 	self.set (&qfields::vr_botnav, G->world);
 	// self.vr_botnav_why = 0;
 	self.set (&qfields::vr_botnav_why, 0.0f);
 	// ClearMyRoute();
-	qc::ClearMyRoute();
+	qc::ClearMyRoute(self);
 	// self.last_way = FindWayPoint(self.current_way);
-	self.set (&qfields::last_way, qc::FindWayPoint(self->current_way));
+	self.set (&qfields::last_way, qc::FindWayPoint(self, self->current_way));
 	// };
 }
 
 // frikbot/bot_nav.qc:105
-float BotNav_Take (Ent g_, float why, float route)
+float BotNav_Take (Ent self, Ent g_, float why, float route)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotNav_Take);
-	const Ent self = game::self ();
 	float t0, t3;
 	glm::vec3 pr;
 	// if(!cvar_hget(cvarh_vr_bot_navmesh) || !g || self.waterlevel >= 2)
@@ -313,7 +307,7 @@ float BotNav_Take (Ent g_, float why, float route)
 		return 0.0f;
 	}
 	// vector pr = navbot(self, g, 3);
-	pr = bi::navbot (G->self, g_, 3.0f);
+	pr = bi::navbot (self, g_, 3.0f);
 	// if(pr_x != 1)
 	if (pr.x != 1.0f)
 	{
@@ -333,11 +327,11 @@ float BotNav_Take (Ent g_, float why, float route)
 		return 0.0f;
 	}
 	// if(!target_onstack(g))
-	t0 = qc::target_onstack(g_);
+	t0 = qc::target_onstack(self, g_);
 	if (!QI(t0))
 	{
 		// target_add(g);
-		qc::target_add(g_);
+		qc::target_add(self, g_);
 	}
 	// if(self.vr_botnav != g)
 	if (self->vr_botnav != g_)
@@ -347,7 +341,7 @@ float BotNav_Take (Ent g_, float why, float route)
 		bi::dprint (bi::sprintf (QSTRS(64127, "botnav: %s navmesh to %s (%s: path %.0f, route %.0f)\n"), self->netname.bits (), E(g_)->classname.bits (), F(OFS_RETURN), pr.y, route));
 	}
 	// navbot(self, world, 2);
-	bi::navbot (G->self, G->world, 2.0f);
+	bi::navbot (self, G->world, 2.0f);
 	// self.vr_botnav = g;
 	self.set (&qfields::vr_botnav, g_);
 	// self.vr_botnav_why = why;
@@ -392,7 +386,7 @@ float BotNav_Look ()
 		t0 = QCPP_SEQ(E(e)->classname, QSTR(53483, "player"));
 		if (QI(t0))
 		{
-			t1 = !qc::fisible(Ent (e));
+			t1 = !qc::fisible(game::self (), Ent (e));
 		}
 		if (t0 && t1)
 		{
@@ -421,7 +415,7 @@ float BotNav_Look ()
 		return 0.0f;
 	}
 	// if(BotNav_Take(best, 2, 0))
-	t0 = qc::BotNav_Take(Ent (best), 2.0f, 0.0f) != 0.0f;
+	t0 = qc::BotNav_Take(game::self (), Ent (best), 2.0f, 0.0f) != 0.0f;
 	if (QI(t0))
 	{
 		// return TRUE;
@@ -438,11 +432,10 @@ float BotNav_Look ()
 }
 
 // frikbot/bot_nav.qc:176
-float BotNav_Step ()
+float BotNav_Step (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotNav_Step);
-	const Ent self = game::self ();
 	float why, t0, t5;
 	int g_, goal, ternary, ternary_77503;
 	glm::vec3 c, st, way;
@@ -454,7 +447,7 @@ float BotNav_Step ()
 		if (self->vr_botnav)
 		{
 			// navbot(self, world, 2);
-			bi::navbot (G->self, G->world, 2.0f);
+			bi::navbot (self, G->world, 2.0f);
 			// self.vr_botnav = world;
 			self.set (&qfields::vr_botnav, G->world);
 		}
@@ -462,17 +455,17 @@ float BotNav_Step ()
 		return 0.0f;
 	}
 	// entity g = BotNav_StackGoal();
-	g_ = qc::BotNav_StackGoal().ofs ();
+	g_ = qc::BotNav_StackGoal(self).ofs ();
 	// entity goal = world;
 	goal = G->world.ofs ();
 	// float why = 0;
 	why = 0.0f;
 	// if(BotNav_FoeOk(self.vr_botnav_foe) && !BotNav_Needs(g))
-	t0 = qc::BotNav_FoeOk(self->vr_botnav_foe);
+	t0 = qc::BotNav_FoeOk(self, self->vr_botnav_foe);
 	t5 = t0 != 0.0f;
 	if (QI(t5))
 	{
-		t5 = !qc::BotNav_Needs(Ent (g_));
+		t5 = !qc::BotNav_Needs(self, Ent (g_));
 	}
 	if (t0 && t5)
 	{
@@ -488,7 +481,7 @@ float BotNav_Step ()
 		else if (self->vr_botnav_why == 1.0f)
 		{
 			// BotNav_Stop("the player in sight");
-			qc::BotNav_Stop(QSTRS(64128, "the player in sight"));
+			qc::BotNav_Stop(self, QSTRS(64128, "the player in sight"));
 			// return FALSE;
 			return 0.0f;
 		}
@@ -516,7 +509,7 @@ float BotNav_Step ()
 	if (QF(goal) && t0)
 	{
 		// BotNav_Stop("water or a waypoint's way");
-		qc::BotNav_Stop(QSTRS(64130, "water or a waypoint's way"));
+		qc::BotNav_Stop(self, QSTRS(64130, "water or a waypoint's way"));
 		// return FALSE;
 		return 0.0f;
 	}
@@ -532,7 +525,7 @@ float BotNav_Step ()
 		{
 			ternary = QSTR(64132, "its goal reached or dropped");
 		}
-		qc::BotNav_Stop(game::Str (ternary));
+		qc::BotNav_Stop(self, game::Str (ternary));
 		// return FALSE;
 		return 0.0f;
 	}
@@ -552,7 +545,7 @@ float BotNav_Step ()
 		I(OFS_RETURN) = qc::BotNav_Why(why).id ();
 		bi::dprint (bi::sprintf (QSTRS(64133, "botnav: %s navmesh to %s (%s)\n"), self->netname.bits (), ternary_77503, F(OFS_RETURN)));
 		// navbot(self, world, 2);
-		bi::navbot (G->self, G->world, 2.0f);
+		bi::navbot (self, G->world, 2.0f);
 		// self.vr_botnav = goal;
 		self.set (&qfields::vr_botnav, Ent (goal));
 		// self.vr_botnav_why = why;
@@ -561,9 +554,9 @@ float BotNav_Step ()
 		self.set (&qfields::vr_botnav_left, 100000.0f);
 	}
 	// vector c = navbot(self, goal, 0);
-	c = bi::navbot (G->self, Ent (goal), 0.0f);
+	c = bi::navbot (self, Ent (goal), 0.0f);
 	// vector st = navbot(self, goal, 1);
-	st = bi::navbot (G->self, Ent (goal), 1.0f);
+	st = bi::navbot (self, Ent (goal), 1.0f);
 	// if(st_x == 2)
 	if (st.x == 2.0f)
 	{
@@ -574,7 +567,7 @@ float BotNav_Step ()
 	if (st.x != 1.0f)
 	{
 		// BotNav_Stop("no navmesh path");
-		qc::BotNav_Stop(QSTRS(64134, "no navmesh path"));
+		qc::BotNav_Stop(self, QSTRS(64134, "no navmesh path"));
 		// if(why == 1)
 		if (why == 1.0f)
 		{
@@ -584,7 +577,7 @@ float BotNav_Step ()
 			return 0.0f;
 		}
 		// bot_lost(goal, FALSE);
-		qc::bot_lost(Ent (goal), G->cVR_OffHand);
+		qc::bot_lost(self, Ent (goal), G->cVR_OffHand);
 		// return FALSE;
 		return 0.0f;
 	}
@@ -605,7 +598,7 @@ float BotNav_Step ()
 		way.z = 0.0f;
 		// self.keys = (self.keys & 960) + frik_KeysForDir(way);
 		t0 = (float)((int)self->keys & (int)960.0f);
-		t0 = t0 + qc::frik_KeysForDir(way);
+		t0 = t0 + qc::frik_KeysForDir(self, way);
 		self.set (&qfields::keys, t0);
 		// if((st_y & 2) && (self.flags & FL_ONGROUND))
 	}
@@ -618,7 +611,7 @@ float BotNav_Step ()
 	if (t0 && t5)
 	{
 		// bot_jump();
-		qc::bot_jump();
+		qc::bot_jump(self);
 	}
 	// if(st_z < self.vr_botnav_left - 8)
 	if (st.z < (self->vr_botnav_left - 8.0f))
@@ -632,18 +625,17 @@ float BotNav_Step ()
 	if (why != 1.0f)
 	{
 		// bot_check_lost(goal); // (an item reached or taken; FrikBot's other rules)
-		qc::bot_check_lost(Ent (goal));
+		qc::bot_check_lost(self, Ent (goal));
 	}
 	// return TRUE;
 	return G->TRUE_;
 }
 
 // frikbot/bot_nav.qc:280
-void BotShaft ()
+void BotShaft (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotShaft);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float r, t0;
 	int g_;
@@ -697,7 +689,7 @@ void BotShaft ()
 		wish = wish - G->v_right;
 	}
 	// float r = navshaftbot(self, g, wish, time < self.vr_shaft_flee);
-	r = bi::navshaftbot (G->self, Ent (g_), wish, float(G->time < self->vr_shaft_flee));
+	r = bi::navshaftbot (self, Ent (g_), wish, float(G->time < self->vr_shaft_flee));
 	// if(r == -2)
 	if (r == -2.0f)
 	{
@@ -713,7 +705,7 @@ void BotShaft ()
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * r);
 		// self.keys = (self.keys & 960) + frik_KeysForDir(v_forward);
 		t0 = (float)((int)self->keys & (int)960.0f);
-		t0 = t0 + qc::frik_KeysForDir(G->v_forward);
+		t0 = t0 + qc::frik_KeysForDir(self, G->v_forward);
 		self.set (&qfields::keys, t0);
 	}
 	// };
@@ -726,7 +718,7 @@ namespace qct
 void BotNav_StackGoal ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::BotNav_StackGoal ().ofs ();
+	I(OFS_RETURN) = qc::BotNav_StackGoal (game::self ()).ofs ();
 }
 void BotNav_Why ()
 {
@@ -736,35 +728,35 @@ void BotNav_Why ()
 void BotNav_NoteSeen ()
 {
 	float *const qg = qcvm->globals;
-	qc::BotNav_NoteSeen ();
+	qc::BotNav_NoteSeen (game::self ());
 	QCPP_DONEG();
 }
 void BotNav_Note ()
 {
 	float *const qg = qcvm->globals;
-	qc::BotNav_Note ();
+	qc::BotNav_Note (game::self ());
 	QCPP_DONEG();
 }
 void BotNav_FoeOk ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::BotNav_FoeOk (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::BotNav_FoeOk (game::self (), Ent (I(OFS_PARM0)));
 }
 void BotNav_Needs ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::BotNav_Needs (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::BotNav_Needs (game::self (), Ent (I(OFS_PARM0)));
 }
 void BotNav_Stop ()
 {
 	float *const qg = qcvm->globals;
-	qc::BotNav_Stop (game::Str (I(OFS_PARM0)));
+	qc::BotNav_Stop (game::self (), game::Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void BotNav_Take ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::BotNav_Take (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::BotNav_Take (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void BotNav_Look ()
 {
@@ -774,12 +766,12 @@ void BotNav_Look ()
 void BotNav_Step ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::BotNav_Step ();
+	F(OFS_RETURN) = qc::BotNav_Step (game::self ());
 }
 void BotShaft ()
 {
 	float *const qg = qcvm->globals;
-	qc::BotShaft ();
+	qc::BotShaft (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

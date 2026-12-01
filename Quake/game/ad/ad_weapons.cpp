@@ -419,7 +419,7 @@ void ad_TraceAttack (float ad_damage, glm::vec3 ad_dir)
 	// ad_org = trace_endpos - ad_dir*4;
 	ad_org = G->trace_endpos - (ad_dir * 4.0f);
 	// if (!ad_check_skycontent(ad_org)) {
-	t3 = qc::ad_check_skycontent(ad_org);
+	t3 = qc::ad_check_skycontent(game::self (), ad_org);
 	if (!QI(t3))
 	{
 		// if (trace_ent.takedamage) {
@@ -517,7 +517,7 @@ void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 			ad_dir = qbi::normalize(ad_dir - ad_src);
 			// ad_dir = VR_AimCone_Bend(ad_dir, VR_AIM_NARROW); // AD support: aim cone: bent to the shooter's facing (vr_aimcone.qc)
 		}
-		ad_dir = qc::VR_AimCone_Bend(ad_dir, G->TRUE_);
+		ad_dir = qc::VR_AimCone_Bend(game::self (), ad_dir, G->TRUE_);
 		// ad_ClearMultiDamage ();
 	}
 	qc::ad_ClearMultiDamage();
@@ -585,7 +585,7 @@ void ad_W_FireShotgun ()
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 505560, -2.0f);
 	// ad_player_sgreset();   // reset weaponframe
-	qc::ad_player_sgreset();
+	qc::ad_player_sgreset(game::self ());
 	// self.currentammo = self.ammo_shells = self.ammo_shells - 1;
 	t0 = E(G->self)->ammo_shells - 1.0f;
 	game::self ().set (&qfields::ammo_shells, t0);
@@ -607,14 +607,14 @@ void ad_W_FireShotgun ()
 		// ad_FireBullets (ad_QUANTITY_SG, ad_spread_pat);
 		qc::ad_FireBullets(G->QVR_HS_RIGHT_HIP_HOLSTER_, ad_spread_pat);
 		// ad_Launch_ShellCasing(1); // Shell casings
-		qc::ad_Launch_ShellCasing(1.0f);
+		qc::ad_Launch_ShellCasing(game::self (), 1.0f);
 		// };
 		return;
 	}
 	// ad_Launch_Shells(ad_QUANTITY_SG, ad_spread_pat, ad_CT_PROJ_SG);
-	qc::ad_Launch_Shells(G->QVR_HS_RIGHT_HIP_HOLSTER_, ad_spread_pat, G->ad_CT_PROJ_SG);
+	qc::ad_Launch_Shells(game::self (), G->QVR_HS_RIGHT_HIP_HOLSTER_, ad_spread_pat, G->ad_CT_PROJ_SG);
 	// ad_Launch_ShellCasing(1); // Shell casings
-	qc::ad_Launch_ShellCasing(1.0f);
+	qc::ad_Launch_ShellCasing(game::self (), 1.0f);
 	// };
 }
 
@@ -669,7 +669,7 @@ void ad_W_FireSuperShotgun ()
 	// self.punchangle_x = -4;
 	QSETF(G->self, fld::punchangle_x, 505642, -4.0f);
 	// ad_player_ssgreset();   // reset weaponframe
-	qc::ad_player_ssgreset();
+	qc::ad_player_ssgreset(game::self ());
 	// ad_shell_qty = 2;    // Standard shell casings quantity
 	ad_shell_qty = 2.0f;
 	// if (self.ad_moditems & ad_IT_UPGRADE_SSG) {
@@ -721,14 +721,14 @@ void ad_W_FireSuperShotgun ()
 		// ad_FireBullets (ad_ssg_qty, ad_spread_pat); // Hit-scan
 		qc::ad_FireBullets(ad_ssg_qty, ad_spread_pat);
 		// ad_Launch_ShellCasing(ad_shell_qty);
-		qc::ad_Launch_ShellCasing(ad_shell_qty);
+		qc::ad_Launch_ShellCasing(game::self (), ad_shell_qty);
 		// };
 		return;
 	}
 	// ad_Launch_Shells(ad_ssg_qty, ad_spread_pat, ad_CT_PROJ_SSG);
-	qc::ad_Launch_Shells(ad_ssg_qty, ad_spread_pat, G->ad_CT_PROJ_SSG);
+	qc::ad_Launch_Shells(game::self (), ad_ssg_qty, ad_spread_pat, G->ad_CT_PROJ_SSG);
 	// ad_Launch_ShellCasing(ad_shell_qty);
-	qc::ad_Launch_ShellCasing(ad_shell_qty);
+	qc::ad_Launch_ShellCasing(game::self (), ad_shell_qty);
 	// };
 }
 
@@ -783,7 +783,7 @@ void ad_W_FireSpikes (float, float ad_ox)
 		// ad_org = self.origin + '0 0 16' + v_right*ad_ox;
 		ad_org = (self->origin + glm::vec3(0.0f, 0.0f, 16.0f)) + (G->v_right * ad_ox);
 		// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_SNG, ad_SPEED_PLAYSPIKE);
-		qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_SNG, G->VR_DUMMY_HEALTH_);
+		qc::ad_launch_projectile(self, ad_org, ad_dir, G->ad_CT_PROJ_SNG, G->VR_DUMMY_HEALTH_);
 		// };
 		return;
 	}
@@ -796,7 +796,7 @@ void ad_W_FireSpikes (float, float ad_ox)
 	// ad_org = self.origin + '0 0 16' + v_right*ad_ox;
 	ad_org = (self->origin + glm::vec3(0.0f, 0.0f, 16.0f)) + (G->v_right * ad_ox);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_NG, ad_SPEED_PLAYSPIKE);
-	qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_NG, G->VR_DUMMY_HEALTH_);
+	qc::ad_launch_projectile(self, ad_org, ad_dir, G->ad_CT_PROJ_NG, G->VR_DUMMY_HEALTH_);
 	// };
 }
 
@@ -832,7 +832,7 @@ void ad_W_FireGrenade ()
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 505803, -2.0f);
 	// ad_player_grenreset();   // reset weaponframe
-	qc::ad_player_grenreset();
+	qc::ad_player_grenreset(self);
 	// makevectors (self.v_angle);
 	bi::makevectors (self->v_angle);
 	// if (self.v_angle_x) {
@@ -866,7 +866,7 @@ void ad_W_FireGrenade ()
 	}
 	ad_avel = qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand);
 	// ad_Launch_Grenade(self.origin, ad_dir, ad_avel, ad_CT_PROJ_GL);
-	qc::ad_Launch_Grenade(self->origin, ad_dir, ad_avel, G->VR_EF_HEALTH_);
+	qc::ad_Launch_Grenade(self, self->origin, ad_dir, ad_avel, G->VR_EF_HEALTH_);
 	// };
 }
 
@@ -902,7 +902,7 @@ void ad_W_FireRocket ()
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 505875, -2.0f);
 	// ad_player_rockreset();   // reset weaponframe
-	qc::ad_player_rockreset();
+	qc::ad_player_rockreset(self);
 	// makevectors (self.v_angle);
 	bi::makevectors (self->v_angle);
 	// ad_org = self.origin + v_forward * 8 + '0 0 16';
@@ -918,7 +918,7 @@ void ad_W_FireRocket ()
 		ad_dir = qbi::normalize(G->v_forward * G->VR_DUMMY_HEALTH_);
 		// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_ROCKET, ad_SPEED_RLPLAYER);
 	}
-	qc::ad_Launch_Missile(ad_org, ad_dir, glm::vec3(0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_ROCKET, G->VR_DUMMY_HEALTH_);
+	qc::ad_Launch_Missile(self, ad_org, ad_dir, glm::vec3(0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_ROCKET, G->VR_DUMMY_HEALTH_);
 	// };
 }
 
@@ -995,7 +995,7 @@ void ad_W_FirePlasma ()
 	// ad_org = self.origin + v_forward*8 + '0 0 16';
 	ad_org = (E(G->self)->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 	// ad_launch_plasma (ad_org, ad_dir, ad_CT_PLAYER, ad_SPEED_PLAYPLASMA);
-	qc::ad_launch_plasma(ad_org, ad_dir, G->AID_PLASMA_, G->VR_SLT_GIVEUP_);
+	qc::ad_launch_plasma(game::self (), ad_org, ad_dir, G->AID_PLASMA_, G->VR_SLT_GIVEUP_);
 	// };
 }
 
@@ -1013,7 +1013,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, Ent ad_lsour
 	// VR_LGWater_Zap(ad_lstart, ad_lfinish); // QVR: a bolt into water electrifies its surface (weapons.qc)
 	qc::VR_LGWater_Zap(ad_lstart, ad_lfinish);
 	// VR_Lightning_Burn(ad_lstart, ad_lfinish); // QVR: and on a surface leaves a lasting burn
-	qc::VR_Lightning_Burn(ad_lstart, ad_lfinish);
+	qc::VR_Lightning_Burn(game::self (), ad_lstart, ad_lfinish);
 	// traceline (ad_lstart, ad_lfinish, ad_FALSE, ad_lsource);
 	bi::traceline (ad_lstart, ad_lfinish, G->cVR_OffHand, ad_lsource);
 	// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
@@ -1109,7 +1109,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, Ent ad_lsour
 			// ad_ldamage = ad_Resist_Damage(trace_ent, ad_IT_CELLS, ad_ldamage);
 			ad_ldamage = qc::ad_Resist_Damage(G->trace_ent, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, ad_ldamage);
 			// ad_Resist_Lightning(trace_ent, trace_endpos);
-			qc::ad_Resist_Lightning(G->trace_ent, G->trace_endpos);
+			qc::ad_Resist_Lightning(game::self (), G->trace_ent, G->trace_endpos);
 			// if (ad_ldamage > 0)
 			if (ad_ldamage > 0.0f)
 			{
@@ -1153,7 +1153,7 @@ void ad_LightningReflection (glm::vec3 ad_lstart, Ent ad_lsource, float ad_ldama
 		// ad_dir = normalize(trace_endpos - ad_lstart);
 		ad_dir = qbi::normalize(G->trace_endpos - ad_lstart);
 		// ad_launch_plasma(ad_lstart, ad_dir, ad_CT_REFLECTLIGHT, ad_SPEED_REFLECTION);
-		qc::ad_launch_plasma(ad_lstart, ad_dir, G->ad_CT_REFLECTLIGHT, G->VR_TRAILER_CLEAN_RADIUS_);
+		qc::ad_launch_plasma(game::self (), ad_lstart, ad_dir, G->ad_CT_REFLECTLIGHT, G->VR_TRAILER_CLEAN_RADIUS_);
 		// };
 		return;
 	}
@@ -1261,7 +1261,7 @@ void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, Ent ad_from, fl
 			// ad_damage = ad_Resist_Damage(trace_ent, ad_IT_CELLS, ad_damage);
 			ad_damage = qc::ad_Resist_Damage(G->trace_ent, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, ad_damage);
 			// ad_Resist_Lightning(trace_ent, trace_endpos);
-			qc::ad_Resist_Lightning(G->trace_ent, G->trace_endpos);
+			qc::ad_Resist_Lightning(game::self (), G->trace_ent, G->trace_endpos);
 			// if (ad_damage > 0) {
 			if (ad_damage > 0.0f)
 			{
@@ -1668,7 +1668,7 @@ void ad_W_Attack ()
 		// if (self.ad_moditems & ad_IT_UPGRADE_GHOOK) ad_player_grapple1();
 		if ((float)((int)E(G->self)->ad_moditems & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 		{
-			qc::ad_player_grapple1();
+			qc::ad_player_grapple1(game::self ());
 			// else {
 			goto s506782;
 		}
@@ -1701,23 +1701,23 @@ void ad_W_Attack ()
 		switch (qcpp_case(E(G->self)->ad_meleeattack))
 		{
 		case 0:
-			qc::ad_player_axe1();
+			qc::ad_player_axe1(game::self ());
 			// else if (self.ad_meleeattack == 1) ad_player_axeb1();
 			break;
 		case 1:
-			qc::ad_player_axeb1();
+			qc::ad_player_axeb1(game::self ());
 			// else if (self.ad_meleeattack == 2) ad_player_axec1();
 			break;
 		case 2:
-			qc::ad_player_axec1();
+			qc::ad_player_axec1(game::self ());
 			// else if (self.ad_meleeattack == 3) ad_player_axed1();
 			break;
 		case 3:
-			qc::ad_player_axed1();
+			qc::ad_player_axed1(game::self ());
 			// else ad_player_axee1();
 			break;
 		default:
-			qc::ad_player_axee1();
+			qc::ad_player_axee1(game::self ());
 			// self.ad_attack_finished = time + 0.5;
 			break;
 		}

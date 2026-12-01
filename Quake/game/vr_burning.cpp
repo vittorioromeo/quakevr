@@ -2491,11 +2491,10 @@ float VR_Burn_PieceStruck (Ent xPlayer, float xHand, Ent xPiece)
 }
 
 // vr_burning.qc:1125
-void VR_Burn_LavaNail ()
+void VR_Burn_LavaNail (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Burn_LavaNail);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if(cvar_hget(cvarh_vr_burn_lava_nails) && (self.owner.flags & (FL_CLIENT | FL_MONSTER)))
 	t0 = qbi::cvar_hget(G->cvarh_vr_burn_lava_nails);
@@ -4880,7 +4879,7 @@ void VR_Burn_PieceStruck ()
 void VR_Burn_LavaNail ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Burn_LavaNail ();
+	qc::VR_Burn_LavaNail (game::self ());
 	QCPP_DONEG();
 }
 void VR_Burn_Touches ()

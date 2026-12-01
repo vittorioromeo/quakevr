@@ -171,11 +171,10 @@ float VR_DeathDoll_InUse (Ent b)
 }
 
 // vr_deathdoll.qc:75
-void VR_DeathDoll_Anim ()
+void VR_DeathDoll_Anim (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeathDoll_Anim);
-	const Ent self = game::self ();
 	// self.frame = self.vr_deathdoll_next;
 	self.set (&qfields::frame, self->vr_deathdoll_next);
 	// if(self.vr_deathdoll_next >= self.vr_deathdoll_last)
@@ -371,7 +370,7 @@ void VR_DeathDoll_InUse ()
 void VR_DeathDoll_Anim ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DeathDoll_Anim ();
+	qc::VR_DeathDoll_Anim (game::self ());
 	QCPP_DONEG();
 }
 void VR_DeathDoll_Make ()

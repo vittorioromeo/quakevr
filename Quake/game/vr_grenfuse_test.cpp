@@ -215,7 +215,7 @@ Ent VR_GFT_Launch (Ent p)
 	{
 		const SelfScope selfScope (G->vr_gft_shooter);
 		// OgreFireGrenade();
-		qc::OgreFireGrenade();
+		qc::OgreFireGrenade(game::self ());
 		// self = oldSelf;
 	}
 	// for(entity e = nextent(world); e; e = nextent(e))

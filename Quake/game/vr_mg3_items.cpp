@@ -127,11 +127,10 @@ void MG3_armor_shard_touch ()
 5 armour (green when none is worn), up to 200 (Dawn of the Machine; needs its model).
 */
 // vr_mg3_items.qc:47
-void item_armor_shard ()
+void item_armor_shard (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_armor_shard);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has("progs/armorshard.mdl") || VR_Has("owned/mg3/progs/armorshard.mdl"), "Dawn of the Machine")) return;
 	t0 = qc::VR_Has(QSTRS(56926, "progs/armorshard.mdl"));
@@ -139,7 +138,7 @@ void item_armor_shard ()
 	{
 		F(OFS_RETURN) = qc::VR_Has(QSTRS(56927, "owned/mg3/progs/armorshard.mdl"));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 || F(OFS_RETURN)), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 || F(OFS_RETURN)), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		return;
@@ -153,7 +152,7 @@ void item_armor_shard ()
 		// precache_model("progs/armorshard.mdl");
 		bi::precache_model (QSTRS(56926, "progs/armorshard.mdl"));
 		// setmodel(self, "progs/armorshard.mdl");
-		bi::setmodel (G->self, QSTRS(56926, "progs/armorshard.mdl"));
+		bi::setmodel (self, QSTRS(56926, "progs/armorshard.mdl"));
 		// else
 		// precache_model("owned/mg3/progs/armorshard.mdl");
 	}
@@ -161,16 +160,16 @@ void item_armor_shard ()
 	{
 		bi::precache_model (QSTRS(56927, "owned/mg3/progs/armorshard.mdl"));
 		// setmodel(self, "owned/mg3/progs/armorshard.mdl");
-		bi::setmodel (G->self, QSTRS(56927, "owned/mg3/progs/armorshard.mdl"));
+		bi::setmodel (self, QSTRS(56927, "owned/mg3/progs/armorshard.mdl"));
 		// self.handtouch = MG3_armor_shard_touch;
 	}
 	self.set (&qfields::handtouch, G->MG3_armor_shard_touch);
 	// setsize(self, '-16 -16 0', '16 16 56');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// StartItem();
-	qc::StartItem();
+	qc::StartItem(self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_ARMOUR); // VR: an object as armour is: worn at the torso, or put in a holster or a pouch (items.qc)
-	qc::VR_PickupObj_Mark(G->TRUE_);
+	qc::VR_PickupObj_Mark(self, G->TRUE_);
 	// };
 }
 
@@ -251,7 +250,7 @@ void MG3_draught_fx ()
 	// self.distance = 48;
 	game::self ().set (&qfields::distance, 48.0f);
 	// particle_tele();
-	qc::particle_tele();
+	qc::particle_tele(game::self ());
 	// self = oself;
 	G->self = Ent (oself);
 	// };
@@ -265,7 +264,7 @@ void MG3_DraughtSpawn (Str mdl, Str name, float defheight)
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has(mdl), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has(mdl), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has(mdl), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		return;
@@ -295,7 +294,7 @@ void MG3_DraughtSpawn (Str mdl, Str name, float defheight)
 		qc::MG3_draught_fx();
 	}
 	// StartItem();
-	qc::StartItem();
+	qc::StartItem(self);
 	// };
 }
 
@@ -330,11 +329,10 @@ The player takes no damage from lava or slime for 30 seconds (Dawn of the Machin
 data).
 */
 // vr_mg3_items.qc:129
-void item_artifact_lavasuit ()
+void item_artifact_lavasuit (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_artifact_lavasuit);
-	const Ent self = game::self ();
 	int mdl;
 	// string mdl = VR_ModelOr("progs/lavasuit.mdl", VR_ModelOr("owned/mg3/progs/lavasuit.mdl", "progs/suit.mdl"));
 	mdl = qc::VR_ModelOr(QSTRS(56938, "progs/lavasuit.mdl"), Str (QI(qc::VR_ModelOr(QSTRS(56939, "owned/mg3/progs/lavasuit.mdl"), QSTRS(54006, "progs/suit.mdl")).bits ()))).id ();
@@ -349,17 +347,17 @@ void item_artifact_lavasuit ()
 	// self.noise = "items/suit.wav";
 	self.set (&qfields::noise, QSTRS(54007, "items/suit.wav"));
 	// setmodel(self, mdl);
-	bi::setmodel (G->self, Str (mdl));
+	bi::setmodel (self, Str (mdl));
 	// self.netname = "Lavasuit";
 	self.set (&qfields::netname, QSTRS(56940, "Lavasuit"));
 	// self.vr_itemId = IID_SUIT;
 	self.set (&qfields::vr_itemId, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
-	qc::StartItem();
+	qc::StartItem(self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -459,11 +457,10 @@ The hell knight's head: taking it starts Bloody Nightmare (skill 3, harder monst
 (Dawn of the Machine).
 */
 // vr_mg3_items.qc:178
-void item_head_hellknight ()
+void item_head_hellknight (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_head_hellknight);
-	const Ent self = game::self ();
 	float t0, t1;
 	int mdl;
 	glm::vec3 v0;
@@ -487,7 +484,7 @@ void item_head_hellknight ()
 			// precache_model("progs/g_bunny.mdl");
 			bi::precache_model (QSTRS(56942, "progs/g_bunny.mdl"));
 			// setmodel(self, "progs/g_bunny.mdl");
-			bi::setmodel (G->self, QSTRS(56942, "progs/g_bunny.mdl"));
+			bi::setmodel (self, QSTRS(56942, "progs/g_bunny.mdl"));
 			// self.handtouch = MG3_tette_touch;
 			self.set (&qfields::handtouch, G->MG3_tette_touch);
 			// self.netname = "$mg3_qc_newgameplus_item";
@@ -503,9 +500,9 @@ void item_head_hellknight ()
 		bi::makevectors (self->angles);
 		// setorigin(self, self.origin + v_right * 16 + v_forward * -16);
 		v0 = self->origin + (G->v_right * 16.0f);
-		bi::setorigin (G->self, v0 + (G->v_forward * -16.0f));
+		bi::setorigin (self, v0 + (G->v_forward * -16.0f));
 		// item_health();
-		qc::item_health();
+		qc::item_health(self);
 		// return;
 		return;
 	}
@@ -516,43 +513,42 @@ void item_head_hellknight ()
 	// precache_sound("player/tornoff2.wav");
 	bi::precache_sound (QSTRS(55763, "player/tornoff2.wav"));
 	// setmodel(self, mdl);
-	bi::setmodel (G->self, Str (mdl));
+	bi::setmodel (self, Str (mdl));
 	// self.netname = "the Hell Knight's head";
 	self.set (&qfields::netname, QSTRS(56946, "the Hell Knight's head"));
 	// self.handtouch = MG3_hellknight_head_touch;
 	self.set (&qfields::handtouch, G->MG3_hellknight_head_touch);
 	// setsize(self, '-16 -16 -16', '16 16 40');
 s193410:
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// StartItem();
-	qc::StartItem();
+	qc::StartItem(self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
 // vr_mg3_items.qc:211
-void MG3_ItemSpawn ()
+void MG3_ItemSpawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ItemSpawn);
 	// item_spawn();
-	qc::item_spawn ();
+	qc::item_spawn (self);
 	// sound(self, CHAN_VOICE, "items/itembk2.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(53877, "items/itembk2.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(53877, "items/itembk2.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
 // vr_mg3_items.qc:215
-void MG3_ItemUnspawn ()
+void MG3_ItemUnspawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ItemUnspawn);
-	const Ent self = game::self ();
 	// precache_sound("items/itembk2.wav");
 	bi::precache_sound (QSTRS(53877, "items/itembk2.wav"));
 	// item_unspawn();
-	qc::item_unspawn();
+	qc::item_unspawn(self);
 	// self.use = MG3_ItemSpawn;
 	self.set (&qfields::use, G->MG3_ItemSpawn);
 	// };
@@ -600,11 +596,10 @@ void MG3_sigil_touch ()
 }
 
 // vr_mg3_items.qc:236
-void MG3_item_sigil ()
+void MG3_item_sigil (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_item_sigil);
-	const Ent self = game::self ();
 	float hidden;
 	int mdl;
 	// float hidden = self.spawnflags & 128;
@@ -651,15 +646,15 @@ void MG3_item_sigil ()
 	// precache_model(mdl);
 	bi::precache_model (Str (mdl));
 	// setmodel(self, mdl);
-	bi::setmodel (G->self, Str (mdl));
+	bi::setmodel (self, Str (mdl));
 	// self.handtouch = MG3_sigil_touch;
 	self.set (&qfields::handtouch, G->MG3_sigil_touch);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
-	qc::StartItem();
+	qc::StartItem(self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 } // namespace qc
@@ -676,7 +671,7 @@ void MG3_armor_shard_touch ()
 void item_armor_shard ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_armor_shard ();
+	qc::item_armor_shard (game::self ());
 	QCPP_DONEG();
 }
 void MG3_ring_touch ()
@@ -712,7 +707,7 @@ void item_draught_stupor ()
 void item_artifact_lavasuit ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_artifact_lavasuit ();
+	qc::item_artifact_lavasuit (game::self ());
 	QCPP_DONEG();
 }
 void MG3_hellknight_head_touch ()
@@ -730,19 +725,19 @@ void MG3_tette_touch ()
 void item_head_hellknight ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_head_hellknight ();
+	qc::item_head_hellknight (game::self ());
 	QCPP_DONEG();
 }
 void MG3_ItemSpawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_ItemSpawn ();
+	qc::MG3_ItemSpawn (game::self ());
 	QCPP_DONEG();
 }
 void MG3_ItemUnspawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_ItemUnspawn ();
+	qc::MG3_ItemUnspawn (game::self ());
 	QCPP_DONEG();
 }
 void MG3_sigil_touch ()
@@ -754,7 +749,7 @@ void MG3_sigil_touch ()
 void MG3_item_sigil ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_item_sigil ();
+	qc::MG3_item_sigil (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -43,20 +43,19 @@ namespace qc
 {
 
 // vr_portal_ai.qc:6
-float VR_AI_PortalEligible ()
+float VR_AI_PortalEligible (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_PortalEligible);
-	const Ent self = game::self ();
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(self.vr_ag) { return VR_WP_CarriesRanged(self) || VR_AM_HasSpell(self); }
 	if (self->vr_ag != 0.0f)
 	{
-		t0 = qc::VR_WP_CarriesRanged(G->self);
+		t0 = qc::VR_WP_CarriesRanged(self);
 		if (!(t0 != 0.0f))
 		{
-			F(OFS_RETURN) = qc::VR_AM_HasSpell(G->self);
+			F(OFS_RETURN) = qc::VR_AM_HasSpell(self);
 		}
 		return t0 || F(OFS_RETURN);
 	}
@@ -135,11 +134,10 @@ glm::vec3 VR_AI_AimOrigin (Ent targ)
 }
 
 // vr_portal_ai.qc:33
-glm::vec3 VR_AI_Origin (Ent targ)
+glm::vec3 VR_AI_Origin (Ent self, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_Origin);
-	const Ent self = game::self ();
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(targ == self.vr_ai_target && self.vr_ai_gate > 0)
@@ -159,31 +157,28 @@ glm::vec3 VR_AI_Origin (Ent targ)
 }
 
 // vr_portal_ai.qc:38
-glm::vec3 VR_AI_Point (glm::vec3 point)
+glm::vec3 VR_AI_Point (Ent self, glm::vec3 point)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_Point);
-	const Ent self = game::self ();
 	// vector(vector point) VR_AI_Point = { return portal_ai_map(self.vr_ai_gate, point, FALSE); };
 	return bi::portal_ai_map (self->vr_ai_gate, point, G->cVR_OffHand);
 }
 
 // vr_portal_ai.qc:39
-glm::vec3 VR_AI_Vector (glm::vec3 velocity)
+glm::vec3 VR_AI_Vector (Ent self, glm::vec3 velocity)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_Vector);
-	const Ent self = game::self ();
 	// vector(vector velocity) VR_AI_Vector = { return portal_ai_map(self.vr_ai_gate, velocity, TRUE); };
 	return bi::portal_ai_map (self->vr_ai_gate, velocity, G->TRUE_);
 }
 
 // vr_portal_ai.qc:44
-float VR_AI_ShotReady (glm::vec3 from)
+float VR_AI_ShotReady (Ent self, glm::vec3 from)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_ShotReady);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	glm::vec3 v0;
@@ -205,12 +200,12 @@ float VR_AI_ShotReady (glm::vec3 from)
 	}
 	// return portal_ai_sight(self, self.enemy, from, self.enemy.origin + self.enemy.view_ofs, self.vr_ai_gate) > 0;
 	v0 = E(self->enemy)->origin;
-	t0 = bi::portal_ai_sight (G->self, self->enemy, from, v0 + E(self->enemy)->view_ofs, self->vr_ai_gate) > 0.0f;
+	t0 = bi::portal_ai_sight (self, self->enemy, from, v0 + E(self->enemy)->view_ofs, self->vr_ai_gate) > 0.0f;
 	return t0;
 }
 
 // vr_portal_ai.qc:51
-void VR_AI_Beam (float type, glm::vec3 from, glm::vec3 to, float part)
+void VR_AI_Beam (Ent self, float type, glm::vec3 from, glm::vec3 to, float part)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_Beam);
@@ -219,7 +214,7 @@ void VR_AI_Beam (float type, glm::vec3 from, glm::vec3 to, float part)
 	// WriteByte(MSG_BROADCAST, type);
 	qc::WriteByte(G->cVR_OffHand, type);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity(G->cVR_OffHand, G->self);
+	qc::WriteEntity(G->cVR_OffHand, self);
 	// WriteByte(MSG_BROADCAST, part);
 	qc::WriteByte(G->cVR_OffHand, part);
 	// WriteVec3(MSG_BROADCAST, from);
@@ -237,7 +232,7 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 	float ternary_77514, t0;
 	glm::vec3 end, ternary, finish, entry, exit, turned, ternary_77527, v0, v1;
 	// if(!VR_AI_ShotReady(from)) { return; }
-	t0 = qc::VR_AI_ShotReady(from);
+	t0 = qc::VR_AI_ShotReady(game::self (), from);
 	if (!QI(t0))
 	{
 		return;
@@ -278,9 +273,9 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 		// vector turned = portal_turn(normalize(dir));
 		turned = bi::portal_turn (qbi::normalize(dir));
 		// VR_AI_Beam(type, from, entry, 0);
-		qc::VR_AI_Beam(type, from, entry, 0.0f);
+		qc::VR_AI_Beam(game::self (), type, from, entry, 0.0f);
 		// VR_AI_Beam(type, exit, finish, 1);
-		qc::VR_AI_Beam(type, exit, finish, 1.0f);
+		qc::VR_AI_Beam(game::self (), type, exit, finish, 1.0f);
 		// LightningDamage(from, entry, self, damage);
 		qc::LightningDamage(from, entry, G->self, damage);
 		// LightningDamage(exit, finish + turned * 4, self, damage);
@@ -289,7 +284,7 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 		return;
 	}
 	// VR_AI_Beam(type, from, finish, 0);
-	qc::VR_AI_Beam(type, from, finish, 0.0f);
+	qc::VR_AI_Beam(game::self (), type, from, finish, 0.0f);
 	// LightningDamage(from, finish + (type == TE_LIGHTNING2 ? normalize(dir) * 4 : VEC_ORIGIN), self, damage);
 	if (type == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
@@ -306,30 +301,28 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 }
 
 // vr_portal_ai.qc:86
-glm::vec3 VR_AI_HomePoint (glm::vec3 point)
+glm::vec3 VR_AI_HomePoint (Ent self, glm::vec3 point)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_HomePoint);
-	const Ent self = game::self ();
 	int t0;
 	// self.vr_ai_gate = 0;
 	self.set (&qfields::vr_ai_gate, 0.0f);
 	// if(!point_visible(self.origin, point))
-	t0 = QI(qc::point_visible(self->origin, point));
+	t0 = QI(qc::point_visible(self, self->origin, point));
 	if (!t0)
 	{
 		// self.vr_ai_gate = portal_ai_sight(self, self.enemy, self.origin, point, 0);
-		self.set (&qfields::vr_ai_gate, bi::portal_ai_sight (G->self, self->enemy, self->origin, point, 0.0f));
+		self.set (&qfields::vr_ai_gate, bi::portal_ai_sight (self, self->enemy, self->origin, point, 0.0f));
 	}
 	// return portal_ai_map(self.vr_ai_gate, point, FALSE);
 	return bi::portal_ai_map (self->vr_ai_gate, point, G->cVR_OffHand);
 }
 
 // vr_portal_ai.qc:94
-void VR_AI_Tag (Ent projectile)
+void VR_AI_Tag (Ent self, Ent projectile)
 {
 	const FnFrame frame (fnum::VR_AI_Tag);
-	const Ent self = game::self ();
 	// projectile.vr_ai_target = self.enemy;
 	projectile.set (&qfields::vr_ai_target, self->enemy);
 	// projectile.vr_ai_gate = self.vr_ai_gate;
@@ -344,7 +337,7 @@ namespace qct
 void VR_AI_PortalEligible ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AI_PortalEligible ();
+	F(OFS_RETURN) = qc::VR_AI_PortalEligible (game::self ());
 }
 void VR_AI_AimOrigin ()
 {
@@ -355,30 +348,30 @@ void VR_AI_AimOrigin ()
 void VR_AI_Origin ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AI_Origin (Ent (I(OFS_PARM0)));
+	const glm::vec3 r = qc::VR_AI_Origin (game::self (), Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AI_Point ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AI_Point (QV(OFS_PARM0));
+	const glm::vec3 r = qc::VR_AI_Point (game::self (), QV(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AI_Vector ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AI_Vector (QV(OFS_PARM0));
+	const glm::vec3 r = qc::VR_AI_Vector (game::self (), QV(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AI_ShotReady ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AI_ShotReady (QV(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AI_ShotReady (game::self (), QV(OFS_PARM0));
 }
 void VR_AI_Beam ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AI_Beam (F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	qc::VR_AI_Beam (game::self (), F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_AI_Lightning ()
@@ -390,13 +383,13 @@ void VR_AI_Lightning ()
 void VR_AI_HomePoint ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AI_HomePoint (QV(OFS_PARM0));
+	const glm::vec3 r = qc::VR_AI_HomePoint (game::self (), QV(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AI_Tag ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AI_Tag (Ent (I(OFS_PARM0)));
+	qc::VR_AI_Tag (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

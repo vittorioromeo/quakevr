@@ -106,7 +106,7 @@ void MG_MonsterRunStart ()
 	t0 = QI(qc::MGH_Active() != 0.0f);
 	if (t0)
 	{
-		qc::MGH_MarkMonster();
+		qc::MGH_MarkMonster(game::self ());
 	}
 	// if((self.spawnflags & 4) && (self.spawnflags & 8)) monster_use();
 	t0 = QI((float)((int)E(G->self)->spawnflags & (int)4.0f));
@@ -117,7 +117,7 @@ void MG_MonsterRunStart ()
 	}
 	if (QF(t0) && t1)
 	{
-		qc::monster_use();
+		qc::monster_use(game::self ());
 	}
 	// activator = oldact;
 	G->activator = Ent (oldact);
@@ -125,11 +125,10 @@ void MG_MonsterRunStart ()
 }
 
 // vr_mg_activation.qc:52
-void MG_MonsterActivate ()
+void MG_MonsterActivate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterActivate);
-	const Ent self = game::self ();
 	// if(!self.MG_deferred) return;
 	if (!QI(self->MG_deferred))
 	{
@@ -142,15 +141,15 @@ void MG_MonsterActivate ()
 	// self.movetype = self.MG_monster_move;
 	self.set (&qfields::movetype, self->MG_monster_move);
 	// setmodel(self, self.MG_monster_model);
-	bi::setmodel (G->self, self->MG_monster_model);
+	bi::setmodel (self, self->MG_monster_model);
 	// setsize(self, self.MG_monster_mins, self.MG_monster_maxs);
-	bi::setsize (G->self, self->MG_monster_mins, self->MG_monster_maxs);
+	bi::setsize (self, self->MG_monster_mins, self->MG_monster_maxs);
 	// self.flags = self.flags | FL_MONSTER;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
 	// self.MG_monster_activator = activator;
 	self.set (&qfields::MG_monster_activator, G->activator);
 	// spawn_tdeath(self.origin, self);
-	qc::spawn_tdeath(self->origin, G->self);
+	qc::spawn_tdeath(self->origin, self);
 	// if(self.spawnflags & 16) spawn_tfog(self.origin);
 	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
 	{
@@ -164,14 +163,13 @@ void MG_MonsterActivate ()
 }
 
 // vr_mg_activation.qc:67
-float MG_MonsterPrepare (game::Fn start)
+float MG_MonsterPrepare (Ent self, game::Fn start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterPrepare);
-	const Ent self = game::self ();
 	float t0;
 	// if(MG3_RuneRemoved()) return TRUE; // Dawn of the Machine: not with this many runes (every monster's start)
-	t0 = qc::MG3_RuneRemoved() != 0.0f;
+	t0 = qc::MG3_RuneRemoved(self) != 0.0f;
 	if (QI(t0))
 	{
 		return G->TRUE_;
@@ -211,7 +209,7 @@ float MG_MonsterPrepare (game::Fn start)
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_MONSTER_);
 	self.set (&qfields::flags, t0);
 	// setmodel(self, "");
-	bi::setmodel (G->self, QSTRS(53425, ""));
+	bi::setmodel (self, QSTRS(53425, ""));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -269,11 +267,10 @@ void MG_MonsterKillDeferred (Ent m, Ent)
 }
 
 // vr_mg_activation.qc:102
-void MG_CoopActivate ()
+void MG_CoopActivate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_CoopActivate);
-	const Ent self = game::self ();
 	float ternary;
 	int s;
 	// entity s = find(world, classname, "info_player_coop");
@@ -301,14 +298,13 @@ void MG_CoopActivate ()
 Activates the named cooperative checkpoint spawnpoints and disables the previous set.
 */
 // vr_mg_activation.qc:109
-void trigger_activate_coop_spawns ()
+void trigger_activate_coop_spawns (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_activate_coop_spawns);
-	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard();
+	t0 = qc::MG_WorldGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -316,7 +312,7 @@ void trigger_activate_coop_spawns ()
 	// if(!coop) { remove(self); return; }
 	if (!QI(G->coop))
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// self.use = MG_CoopActivate;
@@ -348,13 +344,13 @@ void MG_MonsterRunStart ()
 void MG_MonsterActivate ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_MonsterActivate ();
+	qc::MG_MonsterActivate (game::self ());
 	QCPP_DONEG();
 }
 void MG_MonsterPrepare ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG_MonsterPrepare (game::Fn (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::MG_MonsterPrepare (game::self (), game::Fn (I(OFS_PARM0)));
 }
 void MG_KillTarget ()
 {
@@ -371,13 +367,13 @@ void MG_MonsterKillDeferred ()
 void MG_CoopActivate ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_CoopActivate ();
+	qc::MG_CoopActivate (game::self ());
 	QCPP_DONEG();
 }
 void trigger_activate_coop_spawns ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_activate_coop_spawns ();
+	qc::trigger_activate_coop_spawns (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

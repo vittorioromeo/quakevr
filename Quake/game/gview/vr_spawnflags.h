@@ -7,9 +7,7 @@
 
 struct qgv_vr_spawnflags
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[7];
+	int _0[36];
 	float coop; // 36
 	int _37[579];
 	float cVR_OffHand; // 616

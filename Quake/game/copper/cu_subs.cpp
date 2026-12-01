@@ -48,20 +48,19 @@ void cu_SUB_Null ()
 }
 
 // copper/cu_subs.qc:22
-void cu_SUB_Remove ()
+void cu_SUB_Remove (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_Remove);
 	// void() cu_SUB_Remove = { remove(self); }
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // copper/cu_subs.qc:24
-void cu_SUB_RemoveSoon ()
+void cu_SUB_RemoveSoon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_RemoveSoon);
-	const Ent self = game::self ();
 	// self.model = cu_string_null;
 	self.set (&qfields::model, G->cu_string_null);
 	// self.solid = cu_SOLID_NOT;
@@ -78,7 +77,7 @@ void cu_SUB_RemoveSoon ()
 }
 
 // copper/cu_subs.qc:44
-void cu_RemoveTarget (Ent cu_victim)
+void cu_RemoveTarget (Ent self, Ent cu_victim)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_RemoveTarget);
@@ -93,7 +92,7 @@ void cu_RemoveTarget (Ent cu_victim)
 	if (t0 && t1)
 	{
 		// cu_addmonster(-1);
-		qc::cu_addmonster(-1.0f);
+		qc::cu_addmonster(self, -1.0f);
 		// else if (cu_victim.cu_customflags & cu_CFL_SPAWNER)
 	}
 	else if ((float)((int)E(cu_victim)->cu_customflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
@@ -102,7 +101,7 @@ void cu_RemoveTarget (Ent cu_victim)
 		if (E(cu_victim)->count > 0.0f)
 		{
 			// cu_addmonster(-1 * cu_victim.count);
-			qc::cu_addmonster(-1.0f * E(cu_victim)->count);
+			qc::cu_addmonster(self, -1.0f * E(cu_victim)->count);
 		}
 		// else if (cu_victim.cu_trigger_field != world)
 	}
@@ -160,11 +159,10 @@ void cu_SUB_ChangeModel (Ent cu_ent, Str cu_mdl)
 }
 
 // copper/cu_subs.qc:122
-float cu_SUB_ShouldSpawn ()
+float cu_SUB_ShouldSpawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_ShouldSpawn);
-	const Ent self = game::self ();
 	float t0, t1;
 	int cu_t;
 	// if (self.cu_version && self.cu_version <= cu_version_f)
@@ -177,7 +175,7 @@ float cu_SUB_ShouldSpawn ()
 	if (t0 && t1)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return cu_FALSE;
 		return 0.0f;
 	}
@@ -205,7 +203,7 @@ float cu_SUB_ShouldSpawn ()
 	if (t0 || t1)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return cu_FALSE;
 		return 0.0f;
 	}
@@ -218,7 +216,7 @@ float cu_SUB_ShouldSpawn ()
 			// entity cu_t = spawn();
 			cu_t = bi::spawn ().ofs ();
 			// cu_t.owner = self;
-			Ent (cu_t).set (&qfields::owner, G->self);
+			Ent (cu_t).set (&qfields::owner, self);
 			// cu_t.impulse = self.impulse;
 			Ent (cu_t).set (&qfields::impulse, self->impulse);
 			// cu_t.classname = "tg_imp";
@@ -249,19 +247,19 @@ void cu_SUB_Null ()
 void cu_SUB_Remove ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_SUB_Remove ();
+	qc::cu_SUB_Remove (game::self ());
 	QCPP_DONEG();
 }
 void cu_SUB_RemoveSoon ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_SUB_RemoveSoon ();
+	qc::cu_SUB_RemoveSoon (game::self ());
 	QCPP_DONEG();
 }
 void cu_RemoveTarget ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_RemoveTarget (Ent (I(OFS_PARM0)));
+	qc::cu_RemoveTarget (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_SUB_CallAsSelf ()
@@ -279,6 +277,6 @@ void cu_SUB_ChangeModel ()
 void cu_SUB_ShouldSpawn ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_SUB_ShouldSpawn ();
+	F(OFS_RETURN) = qc::cu_SUB_ShouldSpawn (game::self ());
 }
 } // namespace qct

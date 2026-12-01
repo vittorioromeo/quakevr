@@ -104,11 +104,10 @@ float cu_HasBeenShotToDeath (Ent cu_t)
 }
 
 // copper/cu_w_shotguns.qc:65
-void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
+void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_FireBullets);
-	const Ent self = game::self ();
 	float cu_s, cu_lim, t0, t2, t3;
 	int cu_ig;
 	glm::vec3 cu_src, cu_direction;
@@ -144,7 +143,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 		// cu_lim = 0;
 		cu_lim = 0.0f;
 		// for (cu_ig = self; cu_ig != world; cu_lim++) // ig == world if we hit a wall or hit nothing
-		cu_ig = G->self.ofs ();
+		cu_ig = self.ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -152,7 +151,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 			// cu_traceline2(cu_src, cu_src + cu_direction*2048, cu_ig, 0);
 			qc::cu_traceline2(cu_src, cu_src + (cu_direction * 2048.0f), Ent (cu_ig), 0.0f);
 			// if (trace_ent == self)
-			if (G->trace_ent == G->self)
+			if (G->trace_ent == self)
 			{
 				// return; // some notrace shit happened
 				return;
@@ -253,7 +252,7 @@ void cu_W_FireShotgun ()
 	// cu_ClearMultiDamage ();
 	qc::cu_ClearMultiDamage();
 	// cu_FireBullets (6, cu_dir, '0.04 0.04 0');
-	qc::cu_FireBullets(6.0f, cu_dir, glm::vec3(0.0399999991f, 0.0399999991f, 0.0f));
+	qc::cu_FireBullets(game::self (), 6.0f, cu_dir, glm::vec3(0.0399999991f, 0.0399999991f, 0.0f));
 	// self.cu_attack_finished = time + 0.5;
 	game::self ().set (&qfields::cu_attack_finished, G->time + 0.5f);
 	// cu_ApplyMultiDamage ();
@@ -293,7 +292,7 @@ void cu_W_FireSuperShotgun ()
 	// cu_ClearMultiDamage ();
 	qc::cu_ClearMultiDamage();
 	// cu_FireBullets (14, cu_dir, '0.14 0.08 0');
-	qc::cu_FireBullets(14.0f, cu_dir, glm::vec3(0.140000001f, 0.0799999982f, 0.0f));
+	qc::cu_FireBullets(game::self (), 14.0f, cu_dir, glm::vec3(0.140000001f, 0.0799999982f, 0.0f));
 	// self.cu_attack_finished = time + 0.7;
 	game::self ().set (&qfields::cu_attack_finished, G->time + 0.699999988f);
 	// cu_ApplyMultiDamage ();
@@ -325,7 +324,7 @@ void cu_HasBeenShotToDeath ()
 void cu_FireBullets ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_FireBullets (F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2));
+	qc::cu_FireBullets (game::self (), F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2));
 	QCPP_DONEG();
 }
 void cu_W_FireShotgun ()

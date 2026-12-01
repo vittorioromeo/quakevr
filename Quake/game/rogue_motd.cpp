@@ -34,11 +34,10 @@ namespace qc
 {
 
 // rogue_motd.qc:9
-void MOTD_ ()
+void MOTD_ (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MOTD);
-	const Ent self = game::self ();
 	int tp;
 	// if(self.motd_count < 5) {
 	if (self->motd_count < 5.0f)
@@ -49,11 +48,11 @@ void MOTD_ ()
 			// tp = ftos(teamplay);
 			tp = bi::ftos (G->teamplay).id ();
 			// stuffcmd(self, "teamplay ");
-			qc::stuffcmd(G->self, QSTRS(62418, "teamplay "));
+			qc::stuffcmd(self, QSTRS(62418, "teamplay "));
 			// stuffcmd(self, tp);
-			qc::stuffcmd(G->self, game::Str (tp));
+			qc::stuffcmd(self, game::Str (tp));
 			// stuffcmd(self, "\n");
-			qc::stuffcmd(G->self, QSTRS(53510, "\n"));
+			qc::stuffcmd(self, QSTRS(53510, "\n"));
 		}
 		// self.motd_time = time + 1;
 		self.set (&qfields::motd_time, G->time + 1.0f);
@@ -63,7 +62,7 @@ void MOTD_ ()
 		if (G->teamplay == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nDeathmatch Tag!\n");
-			qc::centerprint(G->self, QSTRS(62419, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
+			qc::centerprint(self, QSTRS(62419, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
 			// return;
 			return;
 		}
@@ -74,12 +73,12 @@ void MOTD_ ()
 			if (self->steam == G->AID_LAVA_NAILS_)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n\nYou are ......... team!\n");
-				qc::centerprint(G->self, QSTRS(62420, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
+				qc::centerprint(self, QSTRS(62420, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
 				// else
 				goto s384984;
 			}
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n\nYou are ............ team!\n");
-			qc::centerprint(G->self, QSTRS(62421, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
+			qc::centerprint(self, QSTRS(62421, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
 			// return;
 			return;
 		}
@@ -90,12 +89,12 @@ void MOTD_ ()
 			if (self->steam == G->AID_LAVA_NAILS_)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(One Flag Mode)\n\nYou are ......... team!\n");
-				qc::centerprint(G->self, QSTRS(62422, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
+				qc::centerprint(self, QSTRS(62422, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
 				// else
 				goto s384984;
 			}
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(One Flag Mode)\n\nYou are ............ team!\n");
-			qc::centerprint(G->self, QSTRS(62423, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
+			qc::centerprint(self, QSTRS(62423, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
 			// return;
 			return;
 		}
@@ -106,7 +105,7 @@ void MOTD_ ()
 			if (self->steam == G->AID_LAVA_NAILS_)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are ......... team!\n");
-				qc::centerprint(G->self, QSTRS(62424, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
+				qc::centerprint(self, QSTRS(62424, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
 				// return;
 				return;
 			}
@@ -114,12 +113,12 @@ void MOTD_ ()
 			if (self->steam == G->VR_GRAB_GRENADE_POUCH_)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are ............ team!\n");
-				qc::centerprint(G->self, QSTRS(62425, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
+				qc::centerprint(self, QSTRS(62425, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
 				// return;
 				return;
 			}
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are ............ team!\n");
-			qc::centerprint(G->self, QSTRS(62425, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
+			qc::centerprint(self, QSTRS(62425, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainme..."));
 		}
 		// return;
 s384984:
@@ -131,11 +130,10 @@ s384984:
 }
 
 // rogue_motd.qc:53
-void CheckMOTD ()
+void CheckMOTD (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckMOTD);
-	const Ent self = game::self ();
 	// if(self.motd_time)
 	if (self->motd_time != 0.0f)
 	{
@@ -143,18 +141,17 @@ void CheckMOTD ()
 		if (self->motd_time < G->time)
 		{
 			// MOTD();
-			qc::MOTD_();
+			qc::MOTD_(self);
 		}
 		// };
 	}
 }
 
 // rogue_motd.qc:63
-void SetMOTD ()
+void SetMOTD (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SetMOTD);
-	const Ent self = game::self ();
 	// self.motd_time = time + 3;
 	self.set (&qfields::motd_time, G->time + 3.0f);
 	// if(teamplay == 3)
@@ -177,19 +174,19 @@ namespace qct
 void MOTD_ ()
 {
 	float *const qg = qcvm->globals;
-	qc::MOTD_ ();
+	qc::MOTD_ (game::self ());
 	QCPP_DONEG();
 }
 void CheckMOTD ()
 {
 	float *const qg = qcvm->globals;
-	qc::CheckMOTD ();
+	qc::CheckMOTD (game::self ());
 	QCPP_DONEG();
 }
 void SetMOTD ()
 {
 	float *const qg = qcvm->globals;
-	qc::SetMOTD ();
+	qc::SetMOTD (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

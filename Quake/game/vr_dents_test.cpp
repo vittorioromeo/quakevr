@@ -111,7 +111,7 @@ float VR_DentsTest_Find (Ent p)
 }
 
 // vr_dents_test.qc:49
-void VR_DentsTest_SwordLine (glm::vec3 xFrom, float xByBlade)
+void VR_DentsTest_SwordLine (Ent self, glm::vec3 xFrom, float xByBlade)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DentsTest_SwordLine);
@@ -120,7 +120,7 @@ void VR_DentsTest_SwordLine (glm::vec3 xFrom, float xByBlade)
 	// vector u = normalize(xFrom - vr_dtest_at);
 	u = qbi::normalize(xFrom - G->vr_dtest_at);
 	// traceline(vr_dtest_at + u * 80, vr_dtest_at, MOVE_HITGIBS | MOVE_HITMODEL_MELEE, self);
-	bi::traceline (G->vr_dtest_at + (u * 80.0f), G->vr_dtest_at, 2816.0f, G->self);
+	bi::traceline (G->vr_dtest_at + (u * 80.0f), G->vr_dtest_at, 2816.0f, self);
 	// if(trace_ent == vr_dtest_target)
 	if (G->trace_ent == G->vr_dtest_target)
 	{
@@ -244,7 +244,7 @@ void VR_DentsTest_Frame ()
 		// VR_Debris_Setup(b, 2);
 		qc::VR_Debris_Setup(Ent (b), 2.0f);
 		// VR_Carry_Throw(b, vr_dtest_dir * 700);
-		qc::VR_Carry_Throw(Ent (b), G->vr_dtest_dir * 700.0f);
+		qc::VR_Carry_Throw(game::self (), Ent (b), G->vr_dtest_dir * 700.0f);
 		// self = b;
 		G->self = Ent (b);
 		// other = m;
@@ -330,7 +330,7 @@ void VR_DentsTest_Frame ()
 			}
 			what = ternary_77518;
 			// VR_DentsTest_SwordLine(p.origin + p.view_ofs, n == 4);
-			qc::VR_DentsTest_SwordLine(E(p)->origin + E(p)->view_ofs, float(n == 4.0f));
+			qc::VR_DentsTest_SwordLine(game::self (), E(p)->origin + E(p)->view_ofs, float(n == 4.0f));
 			// entity c = VR_Corpse_StrikeAlong(p, VR_MTHING_SWORD, vr_dtest_dir);
 			c = qc::VR_Corpse_StrikeAlong(Ent (p), G->TRUE_, G->vr_dtest_dir).ofs ();
 			// if(c == world)
@@ -458,7 +458,7 @@ void VR_DentsTest_Find ()
 void VR_DentsTest_SwordLine ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DentsTest_SwordLine (QV(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_DentsTest_SwordLine (game::self (), QV(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_DentsTest_Frame ()

@@ -141,11 +141,10 @@ void itemTouch ()
 }
 
 // honey_items.qc:61
-void item_spawn ()
+void item_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_spawn);
-	const Ent self = game::self ();
 	float ternary;
 	glm::vec3 lo, hi;
 	// self.use = SUB_Null;
@@ -166,11 +165,11 @@ void item_spawn ()
 	lo = self->mins;
 	hi = self->maxs;
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setsize(self, lo, hi); // (setmodel takes a brush model's own box: a box object's is its shrunk one)
-	bi::setsize (G->self, lo, hi);
+	bi::setsize (self, lo, hi);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.handtouch = fromPainToTouchFn(self.th_pain);
 	self.set (&qfields::handtouch, game::Fn (qc::fromPainToTouchFn(QI(self->th_pain.bits ()))));
 	// force_retouch = 2;
@@ -187,11 +186,10 @@ void item_spawn ()
 }
 
 // honey_items.qc:82
-void item_unspawn ()
+void item_unspawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_unspawn);
-	const Ent self = game::self ();
 	// self.mdl = self.model;        // so it can be restored on respawn
 	self.set (&qfields::mdl, self->model);
 	// self.th_pain = asPainFn(self.handtouch);
@@ -205,7 +203,7 @@ void item_unspawn ()
 	// self.modelindex = 0; // VR: no physics body (Box3D) nor anything else for an item not there yet
 	self.set (&qfields::modelindex, 0.0f);
 	// setorigin(self, self.origin); // out of the server's lists until it comes
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.use = item_spawn;
 	self.set (&qfields::use, G->item_spawn);
 	// }
@@ -224,13 +222,13 @@ void itemTouch ()
 void item_spawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_spawn ();
+	qc::item_spawn (game::self ());
 	QCPP_DONEG();
 }
 void item_unspawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_unspawn ();
+	qc::item_unspawn (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -165,7 +165,7 @@ void VR_SpawnLive_Finish ()
 	if (E(G->self)->think == G->MG3_UpgradeStart)
 	{
 		// MG3_UpgradeStart();
-		qc::MG3_UpgradeStart();
+		qc::MG3_UpgradeStart(game::self ());
 	}
 	// AD_SpawnLive_Finish(); // (AD's items: their delayed start)
 	qc::AD_SpawnLive_Finish();
@@ -186,7 +186,7 @@ void VR_SpawnLive_Finish ()
 	if (E(G->self)->think2 == G->VR_PickupObj_Place)
 	{
 		// VR_PickupObj_Place();
-		qc::VR_PickupObj_Place();
+		qc::VR_PickupObj_Place(game::self ());
 		// if(self.think2 == VR_PickupObj_Place)
 		if (E(G->self)->think2 == G->VR_PickupObj_Place)
 		{
@@ -233,11 +233,10 @@ void weapon_toolgun ()
 }
 
 // vr_toolgun.qc:114
-void VR_Toolgun_SpawnInHolster ()
+void VR_Toolgun_SpawnInHolster (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Toolgun_SpawnInHolster);
-	const Ent self = game::self ();
 	float t1 = F(82973); // (read before written on a path: the VM's slot)
 	float order0, order1, order2, order3, order4, order5, empty, i, hs, ternary, ternary_77509, ternary_77510, ternary_77511, ternary_77512, w, t0;
 	// if(!cvar_hget(cvarh_vr_debug_spawn_toolgun) || getWeaponMode() != QVR_WEAPONMODE_IMMERSIVE)
@@ -322,7 +321,7 @@ void VR_Toolgun_SpawnInHolster ()
 		}
 		hs = ternary;
 		// float w = getHolsterWeapon(hs);
-		w = qc::getHolsterWeapon(hs);
+		w = qc::getHolsterWeapon(self, hs);
 		// if(w == WID_TOOLGUN)
 		if (w == 19.0f)
 		{
@@ -347,14 +346,14 @@ void VR_Toolgun_SpawnInHolster ()
 		return;
 	}
 	// setHolsterWeapon(empty, WID_TOOLGUN);
-	qc::setHolsterWeapon(empty, 19.0f);
+	qc::setHolsterWeapon(self, empty, 19.0f);
 	// setHolsterWeaponModel(empty, WeaponIdToModel(WID_TOOLGUN, 0));
-	qc::setHolsterWeaponModel(empty, game::Str (QI(qc::WeaponIdToModel(19.0f, 0.0f).bits ())));
+	qc::setHolsterWeaponModel(self, empty, game::Str (QI(qc::WeaponIdToModel(19.0f, 0.0f).bits ())));
 	// setHolsterWeaponFlags(empty, 0);
-	qc::setHolsterWeaponFlags(empty, 0.0f);
+	qc::setHolsterWeaponFlags(self, empty, 0.0f);
 	// VRSetEntHolsterWeaponInst(self, empty, WeaponInst_New(0));
 	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
-	qc::VRSetEntHolsterWeaponInst(G->self, empty, Ent (QI(F(OFS_RETURN))));
+	qc::VRSetEntHolsterWeaponInst(self, empty, Ent (QI(F(OFS_RETURN))));
 	// dprint(sprintf("toolgun: put in holster %g (vr_debug_spawn_toolgun)\n", empty));
 	bi::dprint (bi::sprintf (QSTRS(58136, "toolgun: put in holster %g (vr_debug_spawn_toolgun)\n"), empty));
 	// };
@@ -401,7 +400,7 @@ void weapon_toolgun ()
 void VR_Toolgun_SpawnInHolster ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Toolgun_SpawnInHolster ();
+	qc::VR_Toolgun_SpawnInHolster (game::self ());
 	QCPP_DONEG();
 }
 void VR_Toolgun_Remove ()

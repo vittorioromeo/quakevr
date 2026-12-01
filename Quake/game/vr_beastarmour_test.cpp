@@ -1509,27 +1509,27 @@ Ent VR_BAT_Spawn (Ent p, float kind, float side, float ahead, float turn)
 	{
 	case 0:
 		game::self ().set (&qfields::classname, QSTRS(53519, "monster_dog"));
-		qc::monster_dog();
+		qc::monster_dog(game::self ());
 		// else if(kind == 1) { self.classname = "monster_ogre"; monster_ogre(); }
 		break;
 	case 1:
 		game::self ().set (&qfields::classname, QSTRS(53624, "monster_ogre"));
-		qc::monster_ogre();
+		qc::monster_ogre(game::self ());
 		// else if(kind == 2) { self.classname = "monster_wizard"; monster_wizard(); }
 		break;
 	case 2:
 		game::self ().set (&qfields::classname, QSTRS(53633, "monster_wizard"));
-		qc::monster_wizard();
+		qc::monster_wizard(game::self ());
 		// else if(kind == 4) { self.classname = "monster_shambler"; monster_shambler(); } // (no armour: the drawn-shape check's)
 		break;
 	case 4:
 		game::self ().set (&qfields::classname, QSTRS(53630, "monster_shambler"));
-		qc::monster_shambler();
+		qc::monster_shambler(game::self ());
 		// else { self.classname = "monster_demon1"; monster_demon1(); }
 		break;
 	default:
 		game::self ().set (&qfields::classname, QSTRS(53520, "monster_demon1"));
-		qc::monster_demon1();
+		qc::monster_demon1(game::self ());
 		// entity g = self;
 		break;
 	}
@@ -3122,7 +3122,7 @@ void VR_DLT_Move (Ent p, float c)
 	{
 	case 0:
 		// dog_leap1();
-		qc::dog_leap1();
+		qc::dog_leap1(game::self ());
 		// else if(k == 1)
 		break;
 	case 1:
@@ -3151,7 +3151,7 @@ void VR_DLT_Move (Ent p, float c)
 		break;
 	case 5:
 		// ogre_swing1(); // (its chainsaw's frames: the player out of its reach)
-		qc::ogre_swing1();
+		qc::ogre_swing1(game::self ());
 		// else
 		// sham_run1();
 		break;

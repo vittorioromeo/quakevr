@@ -69,21 +69,21 @@ void cu_old_thrash14 ();
 void cu_old_thrash15 ();
 void cu_old_thrash16 ();
 void cu_old_thrash17 ();
-void cu_old_thrash18 ();
+void cu_old_thrash18 (game::Ent);
 void cu_old_thrash19 ();
 void cu_old_thrash20 ();
-void cu_shub_set_viewpoints ();
-void cu_shub_dudecycle ();
-void cu_shub_finale_1 ();
-void cu_shub_finale_2 ();
-void cu_shub_finale_3 ();
+void cu_shub_set_viewpoints (game::Ent);
+void cu_shub_dudecycle (game::Ent);
+void cu_shub_finale_1 (game::Ent);
+void cu_shub_finale_2 (game::Ent);
+void cu_shub_finale_3 (game::Ent);
 void cu_shub_finale_4 ();
 void cu_shub_axefinale_1 ();
 void cu_shub_gibnearby ();
 void cu_shub_die ();
 void cu_shub_use ();
 void cu_shub_pain (game::Ent, float);
-void cu_monster_oldone ();
+void cu_monster_oldone (game::Ent);
 } // namespace qc
 namespace qct
 {

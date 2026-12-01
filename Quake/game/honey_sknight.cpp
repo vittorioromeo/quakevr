@@ -146,11 +146,10 @@ void sknight_spears_do_if_not (game::Fn conditional, game::Fn call)
 }
 
 // honey_sknight.qc:82
-float IS_PARENTED_ ()
+float IS_PARENTED_ (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::IS_PARENTED);
-	const Ent self = game::self ();
 	int t0;
 	// return (self.classname == "spear") && (self.flags = SPEAR_STATE_PARENTED);
 	t0 = QI(QCPP_SEQ(self->classname, QSTR(59881, "spear")));
@@ -178,32 +177,30 @@ glm::vec3 getSpearOffset (glm::vec3 o, glm::vec3 a, float d)
 }
 
 // honey_sknight.qc:107
-void sknight_reset_spears_think2 ()
+void sknight_reset_spears_think2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sknight_reset_spears_think2);
-	const Ent self = game::self ();
 	glm::vec3 d;
 	// d = self.owner.origin + self.pos1;
 	d = E(self->owner)->origin + self->pos1;
 	// SUB_CalcMoveRotateTime(d, SKNIGHT_MOVETIME / 4 , self.pos2, SUB_Null);
-	qc::SUB_CalcMoveRotateTime(d, G->SKNIGHT_MOVETIME_ / 4.0f, self->pos2, G->SUB_Null);
+	qc::SUB_CalcMoveRotateTime(self, d, G->SKNIGHT_MOVETIME_ / 4.0f, self->pos2, G->SUB_Null);
 	// }
 }
 
 // honey_sknight.qc:116
-void sknight_reset_spears_think ()
+void sknight_reset_spears_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sknight_reset_spears_think);
-	const Ent self = game::self ();
 	glm::vec3 d;
 	// d = self.owner.origin + self.pos1;
 	d = E(self->owner)->origin + self->pos1;
 	// d = getSpearOffset(d, self.pos2, -192);
 	d = qc::getSpearOffset(d, self->pos2, -192.0f);
 	// SUB_CalcMoveSpline(d, self.pos2, 3 * SKNIGHT_MOVETIME / 4, 192, '0 0 0', sknight_reset_spears_think2);
-	qc::SUB_CalcMoveSpline(d, self->pos2, (3.0f * G->SKNIGHT_MOVETIME_) / 4.0f, 192.0f, glm::vec3(0.0f, 0.0f, 0.0f), G->sknight_reset_spears_think2);
+	qc::SUB_CalcMoveSpline(self, d, self->pos2, (3.0f * G->SKNIGHT_MOVETIME_) / 4.0f, 192.0f, glm::vec3(0.0f, 0.0f, 0.0f), G->sknight_reset_spears_think2);
 	// }
 }
 
@@ -220,16 +217,15 @@ void sknight_reset_spears (float t)
 }
 
 // honey_sknight.qc:139
-void sknight_move_spears_think ()
+void sknight_move_spears_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sknight_move_spears_think);
-	const Ent self = game::self ();
 	glm::vec3 d;
 	// d = self.origin + self.owner.dest;
 	d = self->origin + E(self->owner)->dest;
 	// SUB_CalcMoveRotate(d, SKNIGHT_SPEED, self.angles, SUB_Null);
-	qc::SUB_CalcMoveRotate(d, G->VR_THROW_MISSILE_SPEED_, self->angles, G->SUB_Null);
+	qc::SUB_CalcMoveRotate(self, d, G->VR_THROW_MISSILE_SPEED_, self->angles, G->SUB_Null);
 	// }
 }
 
@@ -267,11 +263,10 @@ glm::vec3 sknight_getNextSpearPos (glm::vec3 center, glm::vec3 ang)
 }
 
 // honey_sknight.qc:171
-void sknight_spears_orbit ()
+void sknight_spears_orbit (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sknight_spears_orbit);
-	const Ent self = game::self ();
 	glm::vec3 center, ang, nOrg;
 	// ang = '0 0 0';
 	ang = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -286,16 +281,15 @@ void sknight_spears_orbit ()
 	// ang_z = 90;
 	ang.z = 90.0f;
 	// SUB_CalcMoveRotateTime(nOrg, 0.1, ang, sknight_spears_orbit);
-	qc::SUB_CalcMoveRotateTime(nOrg, 0.100000001f, ang, G->sknight_spears_orbit);
+	qc::SUB_CalcMoveRotateTime(self, nOrg, 0.100000001f, ang, G->sknight_spears_orbit);
 	// }
 }
 
 // honey_sknight.qc:188
-void sknight_star_attack_end_think ()
+void sknight_star_attack_end_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sknight_star_attack_end_think);
-	const Ent self = game::self ();
 	[[maybe_unused]] glm::vec3 ang;
 	glm::vec3 dir;
 	// ang = self.angles;
@@ -309,7 +303,7 @@ void sknight_star_attack_end_think ()
 	// dir = dir + self.owner.origin;
 	dir = dir + E(self->owner)->origin;
 	// SUB_CalcMoveRotate(dir, SKNIGHT_SPEED, self.angles, SUB_Null);
-	qc::SUB_CalcMoveRotate(dir, G->VR_THROW_MISSILE_SPEED_, self->angles, G->SUB_Null);
+	qc::SUB_CalcMoveRotate(self, dir, G->VR_THROW_MISSILE_SPEED_, self->angles, G->SUB_Null);
 	// }
 }
 
@@ -327,11 +321,10 @@ void sknight_star_attack_end ()
 }
 
 // honey_sknight.qc:209
-void sknight_star_attack_begin_think ()
+void sknight_star_attack_begin_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sknight_star_attack_begin_think);
-	const Ent self = game::self ();
 	glm::vec3 center, ang, nOrg;
 	// ang = '0 0 0';
 	ang = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -346,7 +339,7 @@ void sknight_star_attack_begin_think ()
 	// ang_z = 90;
 	ang.z = 90.0f;
 	// SUB_CalcMoveRotateTime(nOrg, 1, ang, sknight_spears_orbit);
-	qc::SUB_CalcMoveRotateTime(nOrg, 1.0f, ang, G->sknight_spears_orbit);
+	qc::SUB_CalcMoveRotateTime(self, nOrg, 1.0f, ang, G->sknight_spears_orbit);
 	// }
 }
 
@@ -410,30 +403,29 @@ void sknight_setup_spears (Ent sknight)
 }
 
 // honey_sknight.qc:266
-void sknight_die ()
+void sknight_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sknight_die);
-	const Ent self = game::self ();
 	// if(self.health < -40)
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_hellkn.mdl", self.health);
-		qc::ThrowHead(QSTRS(53710, "progs/h_hellkn.mdl"), self->health);
+		qc::ThrowHead(self, QSTRS(53710, "progs/h_hellkn.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), self->health);
 		// }else{
 		// sound(self, CHAN_VOICE, "hknight/death1.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55562, "hknight/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55562, "hknight/death1.wav"), 1.0f, G->TRUE_);
 		// self.think = SUB_Null;
 	}
 	self.set (&qfields::think, G->SUB_Null);
@@ -540,7 +532,7 @@ void monster_sknight ()
 	}
 	else
 	{
-		qc::flymonster_start();
+		qc::flymonster_start(self);
 		// setmodel(self, "progs/hknight.mdl");
 	}
 	bi::setmodel (G->self, QSTRS(55472, "progs/hknight.mdl"));
@@ -574,7 +566,7 @@ void sknight_spears_do_if_not ()
 void IS_PARENTED_ ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::IS_PARENTED_ ();
+	F(OFS_RETURN) = qc::IS_PARENTED_ (game::self ());
 }
 void getSpearOffset ()
 {
@@ -585,13 +577,13 @@ void getSpearOffset ()
 void sknight_reset_spears_think2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::sknight_reset_spears_think2 ();
+	qc::sknight_reset_spears_think2 (game::self ());
 	QCPP_DONEG();
 }
 void sknight_reset_spears_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::sknight_reset_spears_think ();
+	qc::sknight_reset_spears_think (game::self ());
 	QCPP_DONEG();
 }
 void sknight_reset_spears ()
@@ -603,7 +595,7 @@ void sknight_reset_spears ()
 void sknight_move_spears_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::sknight_move_spears_think ();
+	qc::sknight_move_spears_think (game::self ());
 	QCPP_DONEG();
 }
 void sknight_move_spears ()
@@ -621,13 +613,13 @@ void sknight_getNextSpearPos ()
 void sknight_spears_orbit ()
 {
 	float *const qg = qcvm->globals;
-	qc::sknight_spears_orbit ();
+	qc::sknight_spears_orbit (game::self ());
 	QCPP_DONEG();
 }
 void sknight_star_attack_end_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::sknight_star_attack_end_think ();
+	qc::sknight_star_attack_end_think (game::self ());
 	QCPP_DONEG();
 }
 void sknight_star_attack_end ()
@@ -639,7 +631,7 @@ void sknight_star_attack_end ()
 void sknight_star_attack_begin_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::sknight_star_attack_begin_think ();
+	qc::sknight_star_attack_begin_think (game::self ());
 	QCPP_DONEG();
 }
 void sknight_star_attack_begin ()
@@ -657,7 +649,7 @@ void sknight_setup_spears ()
 void sknight_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::sknight_die ();
+	qc::sknight_die (game::self ());
 	QCPP_DONEG();
 }
 void monster_sknight ()

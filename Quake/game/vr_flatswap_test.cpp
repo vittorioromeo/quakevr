@@ -295,7 +295,7 @@ Ent VR_FSW_Brick (Ent p, float xHand)
 	// self = b;
 	G->self = Ent (b);
 	// vr_debris_piece();
-	qc::vr_debris_piece();
+	qc::vr_debris_piece(game::self ());
 	// self = p;
 	G->self = p;
 	// VR_Carry_Start(p, xHand, b);
@@ -326,7 +326,7 @@ void VR_FSW_Give (Ent p, float xHand, float xWid)
 	}
 	qc::VRGiveEntWeapon(p, xHand, xWid, 0.0f, ternary);
 	// W_SetCurrentAmmoFor(xHand);
-	qc::W_SetCurrentAmmoFor(xHand);
+	qc::W_SetCurrentAmmoFor(game::self (), xHand);
 	// self = oldself;
 	// };
 }
@@ -1268,7 +1268,7 @@ float VR_FSW_ClipStep (Ent p, float c, float k)
 				frame.loop ();
 				if (!((i < 6.0f) && (G->vr_fsw_hs < 0.0f))) break;
 				// if(getHolsterWeapon(VR_FlatHolster_Hotspot(i)) == WID_FIST) { vr_fsw_hs = i; }
-				t0 = qc::getHolsterWeapon(qc::VR_FlatHolster_Hotspot(i)) == 0.0f;
+				t0 = qc::getHolsterWeapon(game::self (), qc::VR_FlatHolster_Hotspot(i)) == 0.0f;
 				if (QI(t0))
 				{
 					G->vr_fsw_hs = i;
@@ -1400,11 +1400,11 @@ void VR_FSW_Clip (Ent p)
 			// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 0);
 			qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, 0.0f);
 			// W_SetCurrentAmmoFor(cVR_MainHand);
-			qc::W_SetCurrentAmmoFor(G->TRUE_);
+			qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 			// VRGiveEntWeapon(p, cVR_OffHand, WID_FLAREGUN, 0, 0);
 			qc::VRGiveEntWeapon(p, G->cVR_OffHand, 30.0f, 0.0f, 0.0f);
 			// W_SetCurrentAmmoFor(cVR_OffHand);
-			qc::W_SetCurrentAmmoFor(G->cVR_OffHand);
+			qc::W_SetCurrentAmmoFor(game::self (), G->cVR_OffHand);
 			// self = oself;
 		}
 		// p.ammo_shells = 20;
@@ -1614,7 +1614,7 @@ float VR_FNK_Hol (Ent p, float i)
 	// self = p;
 	const SelfScope selfScope (p);
 	// float w = getHolsterWeapon(VR_FlatHolster_Hotspot(i));
-	w = qc::getHolsterWeapon(qc::VR_FlatHolster_Hotspot(i));
+	w = qc::getHolsterWeapon(game::self (), qc::VR_FlatHolster_Hotspot(i));
 	// self = os;
 	// return w;
 	return w;
@@ -1640,7 +1640,7 @@ void VR_FNK_SetOne (Ent p, float i, float wid)
 		inst = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(wid)).ofs ();
 	}
 	// VR_FlatHolster_Set(VR_FlatHolster_Hotspot(i), wid, 0, inst);
-	qc::VR_FlatHolster_Set(qc::VR_FlatHolster_Hotspot(i), wid, 0.0f, Ent (inst));
+	qc::VR_FlatHolster_Set(game::self (), qc::VR_FlatHolster_Hotspot(i), wid, 0.0f, Ent (inst));
 	// self = os;
 	// };
 }

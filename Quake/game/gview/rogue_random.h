@@ -7,9 +7,7 @@
 
 struct qgv_rogue_random
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[6];
+	int _0[35];
 	float deathmatch; // 35
 	int _36[584];
 	float FL_CLIENT_; // 620

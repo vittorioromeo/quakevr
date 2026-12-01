@@ -34,11 +34,10 @@ namespace qc
 {
 
 // rogue_shield.qc:8
-void shield_think ()
+void shield_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shield_think);
-	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if(self.owner.shield_death_time < time)
 	if (E(self->owner)->shield_death_time < G->time)
@@ -46,7 +45,7 @@ void shield_think ()
 		// self.owner.shield_entity = world;
 		self->owner.set (&qfields::shield_entity, G->world);
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -60,7 +59,7 @@ void shield_think ()
 	}
 	else
 	{
-		bi::setorigin (G->self, E(self->owner)->origin);
+		bi::setorigin (self, E(self->owner)->origin);
 		// self.v_angle = self.owner.v_angle;
 		v0 = E(self->owner)->v_angle;
 		self.set (&qfields::v_angle, v0);
@@ -178,7 +177,7 @@ namespace qct
 void shield_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::shield_think ();
+	qc::shield_think (game::self ());
 	QCPP_DONEG();
 }
 void shield_spawn ()

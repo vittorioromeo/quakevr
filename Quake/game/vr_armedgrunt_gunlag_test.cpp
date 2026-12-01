@@ -106,20 +106,19 @@ glm::vec3 VR_AGL_Way (float xPhase)
 }
 
 // vr_armedgrunt_gunlag_test.qc:53
-void VR_AGL_Step ()
+void VR_AGL_Step (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGL_Step);
-	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// VR_AM_Anim(VR_AM_A_RUN, vr_agl_i, VR_AGL_Step);
-	qc::VR_AM_Anim(G->cVR_OffHand, G->vr_agl_i, G->VR_AGL_Step);
+	qc::VR_AM_Anim(self, G->cVR_OffHand, G->vr_agl_i, G->VR_AGL_Step);
 	// vr_agl_i = (vr_agl_i + 1) % 8;
 	G->vr_agl_i = qc::mod(G->vr_agl_i + 1.0f, 8.0f);
 	// setorigin(self, self.origin + VR_AGL_Way(vr_agl_phase) * (VR_AGL_SPEED * 0.1));
 	v0 = self->origin;
 	v1 = qc::VR_AGL_Way(G->vr_agl_phase) * 12.0f;
-	bi::setorigin (G->self, v0 + v1);
+	bi::setorigin (self, v0 + v1);
 	// self.flags = self.flags | FL_ONGROUND;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_ONGROUND_));
 	// self.velocity = '0 0 0';
@@ -424,7 +423,7 @@ void VR_AGL_Way ()
 void VR_AGL_Step ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGL_Step ();
+	qc::VR_AGL_Step (game::self ());
 	QCPP_DONEG();
 }
 void VR_AGL_Spawn ()

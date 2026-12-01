@@ -88,28 +88,27 @@ glm::vec3 MG_ModAngles (glm::vec3 a)
 }
 
 // vr_mg_rotate.qc:39
-void info_rotate_axis ()
+void info_rotate_axis (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_rotate_axis);
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard();
+	t0 = qc::MG_WorldGuard(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// }
 }
 
 // vr_mg_rotate.qc:63
-void MG_rotate_object_continuously_tick (float DeltaTime)
+void MG_rotate_object_continuously_tick (Ent self, float DeltaTime)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_rotate_object_continuously_tick);
-	const Ent self = game::self ();
 	// self.angles = MG_ModAngles(self.angles + self.avelocity * DeltaTime);
 	self.set (&qfields::angles, qc::MG_ModAngles(self->angles + (self->avelocity * DeltaTime)));
 	// }
@@ -156,11 +155,10 @@ void MG_rotate_object_tween_tick (float DeltaTime)
 }
 
 // vr_mg_rotate.qc:87
-void MG_rotate_object_continuously_use ()
+void MG_rotate_object_continuously_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_rotate_object_continuously_use);
-	const Ent self = game::self ();
 	float t0;
 	// if(self.delay <= 0)
 	if (self->delay <= 0.0f)
@@ -171,14 +169,14 @@ void MG_rotate_object_continuously_use ()
 			// self.state = RotateStateOn;
 			self.set (&qfields::state, 2.0f);
 			// MG_RegisterFrameTickEntity(self);
-			qc::MG_RegisterFrameTickEntity(G->self);
+			qc::MG_RegisterFrameTickEntity(self);
 			// return;
 			return;
 		}
 		// self.state = RotateStateOff;
 		self.set (&qfields::state, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(G->self);
+		qc::MG_RemoveFrameTickEntity(self);
 		// return;
 		return;
 	}
@@ -194,7 +192,7 @@ s149203:
 	// self.distance = fabs(self.distance);
 	self.set (&qfields::distance, qbi::fabs(self->distance));
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self);
+	qc::MG_RegisterFrameTickEntity(self);
 	// return;
 	return;
 	// self.state = RotateStateDecelDown;
@@ -243,14 +241,13 @@ Non-solid object that rotates continuously.
 Trigger to turn on and off.
 */
 // vr_mg_rotate.qc:137
-void rotate_object_continuously ()
+void rotate_object_continuously (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_object_continuously);
-	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard();
+	t0 = qc::MG_WorldGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -291,10 +288,10 @@ void rotate_object_continuously ()
 		// self.origin = self.pos2;
 		self.set (&qfields::origin, self->pos2);
 		// setorigin(self, self.origin);
-		bi::setorigin (G->self, self->origin);
+		bi::setorigin (self, self->origin);
 	}
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// self.use = MG_rotate_object_continuously_use;
 	self.set (&qfields::use, G->MG_rotate_object_continuously_use);
 	// self.MG_tick = MG_rotate_object_continuously_tick;
@@ -312,7 +309,7 @@ void rotate_object_continuously ()
 	// self.speed = 1;
 	self.set (&qfields::speed, 1.0f);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self);
+	qc::MG_RegisterFrameTickEntity(self);
 	// }
 }
 } // namespace qc
@@ -329,13 +326,13 @@ void MG_ModAngles ()
 void info_rotate_axis ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_rotate_axis ();
+	qc::info_rotate_axis (game::self ());
 	QCPP_DONEG();
 }
 void MG_rotate_object_continuously_tick ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_rotate_object_continuously_tick (F(OFS_PARM0));
+	qc::MG_rotate_object_continuously_tick (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void MG_rotate_object_tween_tick ()
@@ -347,13 +344,13 @@ void MG_rotate_object_tween_tick ()
 void MG_rotate_object_continuously_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_rotate_object_continuously_use ();
+	qc::MG_rotate_object_continuously_use (game::self ());
 	QCPP_DONEG();
 }
 void rotate_object_continuously ()
 {
 	float *const qg = qcvm->globals;
-	qc::rotate_object_continuously ();
+	qc::rotate_object_continuously (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

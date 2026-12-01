@@ -7,8 +7,7 @@
 
 struct qgv_copper_cu_item_health_armor
 {
-	int _0[28];
-	game::Ent self; // 28
+	int _0[29];
 	game::Ent other; // 29
 	int _30[5];
 	float deathmatch; // 35

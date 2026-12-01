@@ -66,23 +66,22 @@ void SUB_NullPain (Ent, float)
 }
 
 // subs.qc:6
-void SUB_Remove ()
+void SUB_Remove (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_Remove);
 	// void() SUB_Remove = {remove(self);};
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // subs.qc:14
-void SetMovedir ()
+void SetMovedir (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SetMovedir);
-	const Ent self = game::self ();
 	float t0;
 	// if(MG_ExplicitMoveDir()) { self.angles = '0 0 0'; return; }
-	t0 = qc::MG_ExplicitMoveDir() != 0.0f;
+	t0 = qc::MG_ExplicitMoveDir(self) != 0.0f;
 	if (QI(t0))
 	{
 		self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -114,21 +113,20 @@ void SetMovedir ()
 }
 
 // subs.qc:35
-void InitTrigger ()
+void InitTrigger (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::InitTrigger);
-	const Ent self = game::self ();
 	// if(self.angles != '0 0 0')
 	if (qvne(self->angles, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// SetMovedir();
-		qc::SetMovedir();
+		qc::SetMovedir(self);
 	}
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
 	// setmodel(self, self.model);    // set size and link into world
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.modelindex = 0;
@@ -139,11 +137,10 @@ void InitTrigger ()
 }
 
 // subs.qc:66
-void SUB_CalcMove (glm::vec3 tdest, float tspeed, game::Fn func)
+void SUB_CalcMove (Ent self, glm::vec3 tdest, float tspeed, game::Fn func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMove);
-	const Ent self = game::self ();
 	float len, traveltime;
 	glm::vec3 vdestdelta, v0;
 	// if(!tspeed)
@@ -209,11 +206,10 @@ void SUB_CalcMoveDone ()
 }
 
 // subs.qc:143
-void SUB_CalcAngleMove (glm::vec3 destangle, float tspeed, game::Fn func)
+void SUB_CalcAngleMove (Ent self, glm::vec3 destangle, float tspeed, game::Fn func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcAngleMove);
-	const Ent self = game::self ();
 	float len, traveltime;
 	glm::vec3 destdelta, v0;
 	// if(!tspeed)
@@ -511,11 +507,10 @@ void SUB_UseTargets ()
 }
 
 // subs.qc:350
-void SUB_AttackFinished (float normal)
+void SUB_AttackFinished (Ent self, float normal)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_AttackFinished);
-	const Ent self = game::self ();
 	// self.cnt = 0;        // refire count for nightmare
 	self.set (&qfields::cnt, 0.0f);
 	// if(skill != 3)
@@ -528,11 +523,10 @@ void SUB_AttackFinished (float normal)
 }
 
 // subs.qc:359
-void SUB_CheckRefire (game::Fn thinkst)
+void SUB_CheckRefire (Ent self, game::Fn thinkst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CheckRefire);
-	const Ent self = game::self ();
 	float t0;
 	// if(skill != 3)
 	if (G->skill != 3.0f)
@@ -547,7 +541,7 @@ void SUB_CheckRefire (game::Fn thinkst)
 		return;
 	}
 	// if(!visible (self.enemy))
-	t0 = qc::visible(self->enemy);
+	t0 = qc::visible(self, self->enemy);
 	if (!QI(t0))
 	{
 		// return;
@@ -579,25 +573,25 @@ void SUB_NullPain ()
 void SUB_Remove ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_Remove ();
+	qc::SUB_Remove (game::self ());
 	QCPP_DONEG();
 }
 void SetMovedir ()
 {
 	float *const qg = qcvm->globals;
-	qc::SetMovedir ();
+	qc::SetMovedir (game::self ());
 	QCPP_DONEG();
 }
 void InitTrigger ()
 {
 	float *const qg = qcvm->globals;
-	qc::InitTrigger ();
+	qc::InitTrigger (game::self ());
 	QCPP_DONEG();
 }
 void SUB_CalcMove ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CalcMove (QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
+	qc::SUB_CalcMove (game::self (), QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void SUB_CalcMoveDone ()
@@ -609,7 +603,7 @@ void SUB_CalcMoveDone ()
 void SUB_CalcAngleMove ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CalcAngleMove (QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
+	qc::SUB_CalcAngleMove (game::self (), QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void SUB_CalcAngleMoveDone ()
@@ -645,13 +639,13 @@ void SUB_UseTargets ()
 void SUB_AttackFinished ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_AttackFinished (F(OFS_PARM0));
+	qc::SUB_AttackFinished (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void SUB_CheckRefire ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CheckRefire (game::Fn (I(OFS_PARM0)));
+	qc::SUB_CheckRefire (game::self (), game::Fn (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

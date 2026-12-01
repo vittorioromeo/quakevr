@@ -42,13 +42,13 @@ float VR_Grab_Query (float xHand, float xUpTo)
 	// vr_grab_dist = 0;
 	G->vr_grab_dist = 0.0f;
 	// if(xUpTo >= VR_GRAB_TORCH && VR_WallTorch_GrabCandidate(xHand))
-	if (xUpTo >= G->IID_HORN_OF_CONJURING_ && qc::VR_WallTorch_GrabCandidate(xHand))
+	if (xUpTo >= G->IID_HORN_OF_CONJURING_ && qc::VR_WallTorch_GrabCandidate(game::self (), xHand))
 	{
 		// return VR_GRAB_TORCH;
 		return G->IID_HORN_OF_CONJURING_;
 	}
 	// if(xUpTo >= VR_GRAB_GRENADE_POUCH && VR_HandGrenade_GrabCandidate(xHand))
-	if (xUpTo >= G->VR_GRAB_GRENADE_POUCH_ && qc::VR_HandGrenade_GrabCandidate(xHand))
+	if (xUpTo >= G->VR_GRAB_GRENADE_POUCH_ && qc::VR_HandGrenade_GrabCandidate(game::self (), xHand))
 	{
 		// return VR_GRAB_GRENADE_POUCH;
 		return G->VR_GRAB_GRENADE_POUCH_;

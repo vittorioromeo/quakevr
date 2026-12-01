@@ -101,7 +101,7 @@ float VR_AD_Tint (Ent targ, glm::vec3 colour, float density, float fade)
 }
 
 // vr_ad_player.qc:55
-float VR_AD_BurnDebuff (Ent targ)
+float VR_AD_BurnDebuff (Ent self, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_BurnDebuff);
@@ -169,7 +169,7 @@ float VR_AD_BurnDebuff (Ent targ)
 	// vr_burn_len = len;
 	G->vr_burn_len = len;
 	// VR_Burn_Ignite(targ, self, at, out * -1, VR_BURN_TOUCH);
-	qc::VR_Burn_Ignite(targ, G->self, at, out * -1.0f, G->TRUE_);
+	qc::VR_Burn_Ignite(targ, self, at, out * -1.0f, G->TRUE_);
 	// vr_burn_len = 0;
 	G->vr_burn_len = 0.0f;
 	// vr_burn_part = 0;
@@ -481,7 +481,7 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 		}
 		else
 		{
-			qc::ad_Resist_Lightning(targ, at);
+			qc::ad_Resist_Lightning(game::self (), targ, at);
 			// self = oself;
 		}
 	}
@@ -497,10 +497,9 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 }
 
 // vr_ad_player.qc:241
-void VR_AD_LadderSpawned ()
+void VR_AD_LadderSpawned (Ent self)
 {
 	const FnFrame frame (fnum::VR_AD_LadderSpawned);
-	const Ent self = game::self ();
 	// self.vr_climb_ladder = 1;
 	self.set (&qfields::vr_climb_ladder, 1.0f);
 	// };
@@ -739,7 +738,7 @@ void VR_AD_Tint ()
 void VR_AD_BurnDebuff ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_BurnDebuff (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::VR_AD_BurnDebuff (game::self (), Ent (I(OFS_PARM0)));
 }
 void AD_BurnHurt ()
 {
@@ -770,7 +769,7 @@ void AD_Resist ()
 void VR_AD_LadderSpawned ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AD_LadderSpawned ();
+	qc::VR_AD_LadderSpawned (game::self ());
 	QCPP_DONEG();
 }
 void VR_AD_ViewOfs ()

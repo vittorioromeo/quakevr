@@ -93,10 +93,9 @@ void ad_camera_controller_cshift (Ent ad_targ, glm::vec3 ad_cs_col, float ad_cs_
 }
 
 // ad/ad_misc_camera.qc:76
-void ad_camera_tracking_finish ()
+void ad_camera_tracking_finish (Ent self)
 {
 	const FnFrame frame (fnum::ad_camera_tracking_finish);
-	const Ent self = game::self ();
 	// self.ad_attack_finished = 0;
 	self.set (&qfields::ad_attack_finished, 0.0f);
 	// self.velocity = '0 0 0';
@@ -232,11 +231,10 @@ glm::vec3 ad_bezier_curve (glm::vec3 ad_bez_start, glm::vec3 ad_bez_control, glm
 }
 
 // ad/ad_misc_camera.qc:177
-void ad_misc_camera_bezier_debug ()
+void ad_misc_camera_bezier_debug (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_camera_bezier_debug);
-	const Ent self = game::self ();
 	// if (self.ad_nodebuginfo == ad_TRUE) return;
 	if (self->ad_nodebuginfo == G->TRUE_)
 	{
@@ -851,7 +849,7 @@ void ad_camera_controller_think ()
 				if (QI(QCPP_SNE(E(G->ad_cam_focus)->ad_angletarget, QSTR(53425, ""))))
 				{
 					// ad_TargetMovedir(ad_cam_focus, ad_TRUE);
-					qc::ad_TargetMovedir(G->ad_cam_focus, G->TRUE_);
+					qc::ad_TargetMovedir(self, G->ad_cam_focus, G->TRUE_);
 					// if (self.ad_movetarget) {
 					if (self->ad_movetarget)
 					{
@@ -1090,11 +1088,10 @@ void ad_camera_controller_think ()
 }
 
 // ad/ad_misc_camera.qc:774
-void ad_camera_player_animate ()
+void ad_camera_player_animate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_camera_player_animate);
-	const Ent self = game::self ();
 	// if (!self.state) return;
 	if (!QI(self->state))
 	{
@@ -1117,7 +1114,7 @@ void ad_camera_player_animate ()
 }
 
 // ad/ad_misc_camera.qc:788
-void ad_camera_controller_setup ()
+void ad_camera_controller_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_camera_controller_setup);
@@ -1129,7 +1126,7 @@ void ad_camera_controller_setup ()
 		// ad_cam_control = spawn();     // Create an entity
 		G->ad_cam_control = Ent (bi::spawn ().ofs ());
 		// ad_cam_control.owner = self;    // Link back to client
-		G->ad_cam_control.set (&qfields::owner, G->self);
+		G->ad_cam_control.set (&qfields::owner, self);
 		// ad_cam_control.ad_classtype = ad_CT_CONTROL;
 		G->ad_cam_control.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 		// ad_cam_control.solid = ad_SOLID_NOT;   // No world interaction
@@ -1189,11 +1186,10 @@ void ad_camera_controller_setup ()
 }
 
 // ad/ad_misc_camera.qc:890
-void ad_misc_camera_use ()
+void ad_misc_camera_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_camera_use);
-	const Ent self = game::self ();
 	// if (ad_intermission_running > 0) return;
 	if (G->ad_intermission_running > 0.0f)
 	{
@@ -1237,7 +1233,7 @@ void ad_misc_camera_use ()
 		return;
 	}
 	// ad_cam_focus = self;
-	G->ad_cam_focus = G->self;
+	G->ad_cam_focus = self;
 	// ad_cam_client = self.enemy;
 	G->ad_cam_client = self->enemy;
 	// ad_cam_active = ad_CINECAM_SETUP;
@@ -1278,17 +1274,16 @@ void ad_misc_camera_colcheck (glm::vec3 ad_cc_check)
 }
 
 // ad/ad_misc_camera.qc:941
-void ad_misc_camera ()
+void ad_misc_camera (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_camera);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// self.ad_classtype = ad_CT_MISCCAM;
@@ -1296,22 +1291,22 @@ void ad_misc_camera ()
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self, ad_MODEL_EMPTY);
-	bi::setmodel (G->self, Str (G->ad_MODEL_EMPTY));
+	bi::setmodel (self, Str (G->ad_MODEL_EMPTY));
 	// self.owner = self;
-	self.set (&qfields::owner, G->self);
+	self.set (&qfields::owner, self);
 	// if (self.sounds < 1) self.sounds = 2; // DEF=talktalk
 	if (self->sounds < 1.0f)
 	{
 		self.set (&qfields::sounds, 2.0f);
 	}
 	// ad_trigger_bmodel_sounds();
-	qc::ad_trigger_bmodel_sounds();
+	qc::ad_trigger_bmodel_sounds(self);
 	// if (self.waitmin < 0.1) self.waitmin = 1;
 	if (self->waitmin < 0.100000001f)
 	{
@@ -1365,7 +1360,7 @@ void ad_misc_camera ()
 	// self.use = ad_misc_camera_use;
 	self.set (&qfields::use, G->ad_misc_camera_use);
 	// ad_camera_controller_setup();
-	qc::ad_camera_controller_setup();
+	qc::ad_camera_controller_setup(self);
 	// if (self.ad_controltarget != "" && !self.ad_nodebuginfo) {
 	t0 = QCPP_SNE(self->ad_controltarget, QSTR(53425, ""));
 	if (QI(t0))
@@ -1594,7 +1589,7 @@ void ad_camera_controller_cshift ()
 void ad_camera_tracking_finish ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_camera_tracking_finish ();
+	qc::ad_camera_tracking_finish (game::self ());
 	QCPP_DONEG();
 }
 void ad_camera_reset_buttons ()
@@ -1633,7 +1628,7 @@ void ad_bezier_curve ()
 void ad_misc_camera_bezier_debug ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_camera_bezier_debug ();
+	qc::ad_misc_camera_bezier_debug (game::self ());
 	QCPP_DONEG();
 }
 void ad_camera_controller_think ()
@@ -1645,19 +1640,19 @@ void ad_camera_controller_think ()
 void ad_camera_player_animate ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_camera_player_animate ();
+	qc::ad_camera_player_animate (game::self ());
 	QCPP_DONEG();
 }
 void ad_camera_controller_setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_camera_controller_setup ();
+	qc::ad_camera_controller_setup (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_camera_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_camera_use ();
+	qc::ad_misc_camera_use (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_camera_colrange ()
@@ -1674,7 +1669,7 @@ void ad_misc_camera_colcheck ()
 void ad_misc_camera ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_camera ();
+	qc::ad_misc_camera (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_camera_str ()

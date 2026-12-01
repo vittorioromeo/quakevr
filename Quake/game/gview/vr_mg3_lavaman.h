@@ -7,9 +7,7 @@
 
 struct qgv_vr_mg3_lavaman
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[6];
+	int _0[35];
 	float deathmatch; // 35
 	int _36[6];
 	float killed_monsters; // 42

@@ -59,7 +59,7 @@ float VR_FT_DropCase ()
 }
 
 // vr_flatthrust_test.qc:30
-void VR_FT_Next ()
+void VR_FT_Next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FT_Next);
@@ -72,7 +72,7 @@ void VR_FT_Next ()
 		return;
 	}
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase();
+	qc::VR_EH_NextCase(self);
 	// };
 }
 
@@ -216,7 +216,7 @@ void VR_FT_Frame ()
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade().ofs ();
+	w = qc::VR_EH_Blade(game::self ()).ofs ();
 	// if(!VR_FlatPlay(p))
 	t0 = qc::VR_FlatPlay(Ent (p));
 	if (!QI(t0))
@@ -237,7 +237,7 @@ void VR_FT_Frame ()
 		bi::sprintf (QSTRS(59886, "timed out: case %s state %g"), G->vr_ft_name, G->vr_et_s);
 		qc::VR_Test_Check(G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))));
 		// VR_FT_Next();
-		qc::VR_FT_Next();
+		qc::VR_FT_Next(game::self ());
 		// return;
 		return;
 	}
@@ -301,7 +301,7 @@ void VR_FT_Frame ()
 		if (G->vr_ft_wid != 0.0f)
 		{
 			// VR_EH_Give(vr_ft_wid, vr_ft_flags);
-			qc::VR_EH_Give(G->vr_ft_wid, G->vr_ft_flags);
+			qc::VR_EH_Give(game::self (), G->vr_ft_wid, G->vr_ft_flags);
 		}
 		// vr_et_m = VR_ET_Grunt(vr_ft_ahead);
 		G->vr_et_m = qc::VR_ET_Grunt(G->vr_ft_ahead);
@@ -363,7 +363,7 @@ void VR_FT_Frame ()
 			// dprint(sprintf("flatthrust: the axe's V did %g damage\n", dmg));
 			bi::dprint (bi::sprintf (QSTRS(59890, "flatthrust: the axe's V did %g damage\n"), dmg));
 			// VR_FT_Next();
-			qc::VR_FT_Next();
+			qc::VR_FT_Next(game::self ());
 			// return;
 			return;
 		}
@@ -445,7 +445,7 @@ void VR_FT_Frame ()
 		// vr_ft_held = world;
 		G->vr_ft_held = G->world;
 		// VR_FT_Next();
-		qc::VR_FT_Next();
+		qc::VR_FT_Next(game::self ());
 		// };
 		return;
 	}
@@ -488,7 +488,7 @@ void VR_FT_Frame ()
 			qc::VR_Test_Check(t7, game::Str (QI(F(OFS_RETURN))));
 		}
 		// VR_FT_Next();
-		qc::VR_FT_Next();
+		qc::VR_FT_Next(game::self ());
 	}
 	// };
 }
@@ -666,7 +666,7 @@ void VR_FM5_Frame ()
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade().ofs ();
+	w = qc::VR_EH_Blade(game::self ()).ofs ();
 	// if(!VR_FlatPlay(p))
 	t0 = qc::VR_FlatPlay(Ent (p));
 	if (!QI(t0))
@@ -687,7 +687,7 @@ void VR_FM5_Frame ()
 		bi::sprintf (QSTRS(59886, "timed out: case %s state %g"), G->vr_ft_name, G->vr_et_s);
 		qc::VR_Test_Check(G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))));
 		// VR_EH_NextCase();
-		qc::VR_EH_NextCase();
+		qc::VR_EH_NextCase(game::self ());
 		// return;
 		return;
 	}
@@ -716,7 +716,7 @@ void VR_FM5_Frame ()
 	if ((t0 && t1) && E(G->vr_et_m)->health < G->vr_ft_hp)
 	{
 		// entity bh = VR_Blow(h);
-		bh = qc::VR_Blow(h).ofs ();
+		bh = qc::VR_Blow(game::self (), h).ofs ();
 		// vr_fm5_kind = bh.mh_kind;
 		G->vr_fm5_kind = E(bh)->mh_kind;
 		// vr_fm5_cf = bh.mh_c_f;
@@ -736,9 +736,9 @@ void VR_FM5_Frame ()
 		// VRSetHandEmpty(p, cVR_OffHand);
 		qc::VRSetHandEmpty(Ent (p), G->cVR_OffHand);
 		// W_SetCurrentAmmoFor(cVR_OffHand);
-		qc::W_SetCurrentAmmoFor(G->cVR_OffHand);
+		qc::W_SetCurrentAmmoFor(game::self (), G->cVR_OffHand);
 		// VR_EH_Give(vr_ft_wid, vr_ft_flags);
-		qc::VR_EH_Give(G->vr_ft_wid, G->vr_ft_flags);
+		qc::VR_EH_Give(game::self (), G->vr_ft_wid, G->vr_ft_flags);
 		// vr_fm5_hit = FALSE;
 		G->vr_fm5_hit = G->cVR_OffHand;
 		// vr_fm5_kind = -1;
@@ -782,7 +782,7 @@ void VR_FM5_Frame ()
 			qc::VR_Test_Check(is2h, game::Str (QI(F(OFS_RETURN))));
 			// VR_EH_NextCase();
 		}
-		qc::VR_EH_NextCase();
+		qc::VR_EH_NextCase(game::self ());
 		// };
 		return;
 	}
@@ -852,7 +852,7 @@ void VR_FM5_Frame ()
 			G->vr_flatthrow_last = G->world;
 		}
 		// VR_EH_NextCase();
-		qc::VR_EH_NextCase();
+		qc::VR_EH_NextCase(game::self ());
 		// };
 		return;
 	}
@@ -945,7 +945,7 @@ void VR_FM5_Frame ()
 			qc::VR_Test_Check(t3, game::Str (QI(F(OFS_RETURN))));
 		}
 		// VR_EH_NextCase();
-		qc::VR_EH_NextCase();
+		qc::VR_EH_NextCase(game::self ());
 	}
 	// };
 }
@@ -962,7 +962,7 @@ void VR_FT_DropCase ()
 void VR_FT_Next ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FT_Next ();
+	qc::VR_FT_Next (game::self ());
 	QCPP_DONEG();
 }
 void VR_FT_Case ()

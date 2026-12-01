@@ -264,13 +264,13 @@ void VR_DDT_Arm (Ent p)
 		}
 		r = qc::WeaponInst_New(ternary).ofs ();
 		// setHolsterWeapon(hs, wid);
-		qc::setHolsterWeapon(hs, wid);
+		qc::setHolsterWeapon(game::self (), hs, wid);
 		// setHolsterWeaponFlags(hs, VR_DDT_Flags(s));
-		qc::setHolsterWeaponFlags(hs, qc::VR_DDT_Flags(s));
+		qc::setHolsterWeaponFlags(game::self (), hs, qc::VR_DDT_Flags(s));
 		// setHolsterWeaponModel(hs, WeaponIdToModel(wid, VR_DDT_Flags(s)));
 		F(OFS_RETURN) = qc::VR_DDT_Flags(s);
 		I(OFS_RETURN) = qc::WeaponIdToModel(wid, F(OFS_RETURN)).id ();
-		qc::setHolsterWeaponModel(hs, game::Str (QI(F(OFS_RETURN))));
+		qc::setHolsterWeaponModel(game::self (), hs, game::Str (QI(F(OFS_RETURN))));
 		// VRSetEntHolsterWeaponInst(p, hs, r);
 		qc::VRSetEntHolsterWeaponInst(p, hs, Ent (r));
 		// vr_ddt_uid[s] = r.wi_uid;

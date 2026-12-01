@@ -7,9 +7,7 @@
 
 struct qgv_rogue_invis_sw
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[2];
+	int _0[31];
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35

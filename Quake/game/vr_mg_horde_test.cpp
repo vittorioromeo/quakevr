@@ -100,7 +100,7 @@ void MGH_Unit ()
 	G->self = Ent (point);
 	Ent (point).set (&qfields::classname, QSTRS(55692, "info_monster_start"));
 	bi::setorigin (Ent (point), E(p)->origin);
-	qc::info_monster_start();
+	qc::info_monster_start(game::self ());
 	// VR_Test_Check(MGH_CheckBlockedSpawn(point),"living player blocks overlapping normal spawn");
 	qc::VR_Test_Check(qc::MGH_CheckBlockedSpawn(Ent (point)), QSTRS(61566, "living player blocks overlapping normal spawn"));
 	// setorigin(point,p.origin+'0 0 1024'); VR_Test_Check(!MGH_CheckBlockedSpawn(point),"vertical separation permits spawn");
@@ -112,9 +112,9 @@ void MGH_Unit ()
 	qc::VR_Test_Check(float(!qc::MGH_CheckBlockedSpawn(Ent (point))), QSTRS(61571, "authored bypass permits occupied spawn"));
 	// point.spawnflags=0; MGH_monster_start_use(); VR_Test_Check(point.spawnflags & 1,"target toggles spawn disabled"); MGH_monster_start_use(); VR_Test_Check(!(point
 	Ent (point).set (&qfields::spawnflags, 0.0f);
-	qc::MGH_monster_start_use();
+	qc::MGH_monster_start_use(game::self ());
 	qc::VR_Test_Check((float)((int)E(point)->spawnflags & (int)1.0f), QSTRS(61572, "target toggles spawn disabled"));
-	qc::MGH_monster_start_use();
+	qc::MGH_monster_start_use(game::self ());
 	qc::VR_Test_Check(float(!(float)((int)E(point)->spawnflags & (int)1.0f)), QSTRS(61573, "target toggles spawn enabled"));
 	bi::remove (Ent (point));
 	// float before=total_monsters;
@@ -401,7 +401,7 @@ void MGH_Unit ()
 	G->serverflags = savedflags - (float)((int)savedflags & (int)2.0f);
 	Ent (p).set (&qfields::MGH_hunger_time, 0.0f);
 	// MGH_RuneHunger(); VR_Test_Check(p.MGH_hunger_time==time+10,"first Hunger rune sets timer before server rune bit is recorded"); remove(runetest);
-	qc::MGH_RuneHunger();
+	qc::MGH_RuneHunger(game::self ());
 	qc::VR_Test_Check(float(E(p)->MGH_hunger_time == (G->time + 10.0f)), QSTRS(61598, "first Hunger rune sets timer before server rune bit is recor..."));
 	bi::remove (Ent (runetest));
 	// serverflags=serverflags|2; p.health=40; other=p;
@@ -622,7 +622,7 @@ void MGH_TestFrame ()
 				{
 					G->self = Ent (key);
 					G->other = Ent (p);
-					qc::MGH_horde_key_touch();
+					qc::MGH_horde_key_touch(game::self ());
 					break;
 				}
 				key = bi::nextent (Ent (key)).ofs ();
@@ -820,7 +820,7 @@ void MGH_TestFrame ()
 						// self=m; activator=p; MG_MonsterActivate(); MG_MonsterRunStart();
 						G->self = Ent (m);
 						G->activator = Ent (p_77521);
-						qc::MG_MonsterActivate();
+						qc::MG_MonsterActivate(game::self ());
 						qc::MG_MonsterRunStart();
 						// VR_Test_Check(m.MGH_category==MGH_CATEGORY_MONSTER && m.health>0,"authored deferred arena monster joins live wave accounting");
 						t0 = QCPP_SEQ(E(m)->MGH_category, G->MGH_CATEGORY_MONSTER_);

@@ -184,14 +184,14 @@ int makeProp (qcvm_t *vm, QG_VIEW *G, int p, const Weapon &w, int k)
 	bi::setorigin (Ent (e), E(p)->origin + glm::vec3 (48.0f + 24.0f * (float)(k % 4), 32.0f * (float)(k / 4) - 48.0f, 16.0f));
 	G->vr_grab_made = G->world;
 	if (w.adup != 0.0f)
-		qc::AD_UpgradeProp ((float)w.wid);
+		qc::AD_UpgradeProp (G->self, (float)w.wid);
 	else if (w.dwvar != 0.0f)
-		qc::DW_WeaponProp ((float)w.wid, w.dwvar);
+		qc::DW_WeaponProp (G->self, (float)w.wid, w.dwvar);
 	else
 	{
 		E(e)->classname = game::Str (PR_SetEngineString ("func_weapon_grabbable"));
 		E(e)->weapon = (float)w.wid;
-		qc::func_weapon_grabbable ();
+		qc::func_weapon_grabbable (G->self);
 	}
 	const game::Ent made = G->vr_grab_made;
 	G->self = os;
@@ -241,15 +241,15 @@ void holsterAndDraw (QG_VIEW *G, int p, float hand, float hs, int want, const ch
 	G->self = game::Ent (p);
 	const float wid = qc::VRGetEntWeapon (Ent (p), hand);
 	const game::Ent rec = qc::VRGetEntWeaponInst (Ent (p), hand);
-	qc::setHolsterWeapon (hs, wid);
-	qc::setHolsterWeaponFlags (hs, 0.0f);
-	qc::setHolsterWeaponModel (hs, qc::WeaponIdToModel (wid, 0.0f));
+	qc::setHolsterWeapon (G->self, hs, wid);
+	qc::setHolsterWeaponFlags (G->self, hs, 0.0f);
+	qc::setHolsterWeaponModel (G->self, hs, qc::WeaponIdToModel (wid, 0.0f));
 	qc::VRSetEntHolsterWeaponInst (Ent (p), hs, Ent (rec));
 	qc::VRSetEntWeaponInst (Ent (p), hand, G->world);
 	qc::VRGiveEntWeapon (Ent (p), hand, 0.0f, 0.0f, 0.0f);
 	const int got = qc::WeaponInst_Ident (wid, qc::VRGetEntHolsterWeaponInst (Ent (p), hs).ofs ());
 	check (got == want, "%s: holster holds %s (got %s)", what, identName (want), identName (got));
-	qc::VRDrawHolsterWeapon (Ent (p), hand, hs);
+	qc::VRDrawHolsterWeapon (G->self, Ent (p), hand, hs);
 	G->self = os;
 	checkHand (p, hand, want, what);
 }
@@ -354,9 +354,9 @@ void runFinalSet (qcvm_t *vm, QG_VIEW *G, int p, int phase)
 		const game::Ent os = G->self;
 		G->self = game::Ent (p);
 		const float hs = holsterIds[slot - 2];
-		qc::setHolsterWeapon (hs, (float)w.wid);
-		qc::setHolsterWeaponFlags (hs, 0.0f);
-		qc::setHolsterWeaponModel (hs, game::Str (qc::WeaponIdToModel ((float)w.wid, 0.0f)));
+		qc::setHolsterWeapon (G->self, hs, (float)w.wid);
+		qc::setHolsterWeaponFlags (G->self, hs, 0.0f);
+		qc::setHolsterWeaponModel (G->self, hs, game::Str (qc::WeaponIdToModel ((float)w.wid, 0.0f)));
 		qc::VRSetEntHolsterWeaponInst (Ent (p), hs, Ent (qc::VRGetEntWeaponInst (Ent (p), 1.0f)));
 		qc::VRSetEntWeaponInst (Ent (p), 1.0f, G->world);
 		qc::VRGiveEntWeapon (Ent (p), 1.0f, 0.0f, 0.0f, 0.0f);

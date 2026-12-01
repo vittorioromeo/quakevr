@@ -94,7 +94,7 @@ float VR_TestImpulse ()
 		// self.origin = playerOrigin + v_forward * 64 + '0 0 16';
 		game::self ().set (&qfields::origin, (playerOrigin + (G->v_forward * 64.0f)) + glm::vec3(0.0f, 0.0f, 16.0f));
 		// DropBackpack();
-		qc::DropBackpack();
+		qc::DropBackpack(game::self ());
 		// self.origin = playerOrigin;
 		game::self ().set (&qfields::origin, playerOrigin);
 	}
@@ -141,7 +141,7 @@ float VR_TestImpulse ()
 	if (E(G->self)->impulse == 238.0f)
 	{
 		// VR_Test_Hits();
-		qc::VR_Test_Hits();
+		qc::VR_Test_Hits(game::self ());
 	}
 	// if(self.impulse == 237) // QVR: and with nails (VR_Test_Missiles),
 	if (E(G->self)->impulse == 237.0f)
@@ -171,7 +171,7 @@ float VR_TestImpulse ()
 	if (E(G->self)->impulse == 227.0f)
 	{
 		// VR_Chainsaw_Impulse(TRUE);
-		qc::VR_Chainsaw_Impulse(G->TRUE_);
+		qc::VR_Chainsaw_Impulse(game::self (), G->TRUE_);
 	}
 	// if(self.impulse == 229) // QVR test: the chainsaw lying nearest you into an empty hand
 	if (E(G->self)->impulse == 229.0f)
@@ -192,7 +192,7 @@ float VR_TestImpulse ()
 		// vector eye = self.origin + self.view_ofs;
 		eye = E(G->self)->origin + E(G->self)->view_ofs;
 		// entity b = VR_Blow(cVR_MainHand);
-		b = qc::VR_Blow(G->TRUE_).ofs ();
+		b = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 		// b.mh_thing = self.impulse == 126 ? VR_MTHING_SWORD : VR_MTHING_CROWBAR;
 		if (E(G->self)->impulse == 126.0f)
 		{
@@ -214,9 +214,9 @@ float VR_TestImpulse ()
 		// v_forward = across;
 		G->v_forward = across;
 		// VRSetMeleeHitSoundPlayed(cVR_MainHand, FALSE);
-		qc::VRSetMeleeHitSoundPlayed(G->TRUE_, G->cVR_OffHand);
+		qc::VRSetMeleeHitSoundPlayed(game::self (), G->TRUE_, G->cVR_OffHand);
 		// VR_Melee_WallMark(cVR_MainHand, 20, FALSE);
-		qc::VR_Melee_WallMark(G->TRUE_, 20.0f, G->cVR_OffHand);
+		qc::VR_Melee_WallMark(game::self (), G->TRUE_, 20.0f, G->cVR_OffHand);
 		// bprint(sprintf("melee mark test: the main hand's thing %g struck %v (normal %v)\n", b.mh_thing, trace_endpos, trace_plane_normal));
 		bi::bprint (bi::sprintf (QSTRS(57579, "melee mark test: the main hand's thing %g struck %v (normal ..."), E(b)->mh_thing, G->trace_endpos, G->trace_plane_normal));
 	}
@@ -230,7 +230,7 @@ float VR_TestImpulse ()
 	if (E(G->self)->impulse == 217.0f)
 	{
 		// VR_Crowbar_SpawnAhead();
-		qc::VR_Crowbar_SpawnAhead();
+		qc::VR_Crowbar_SpawnAhead(game::self ());
 	}
 	// if(self.impulse == 212) // QVR test: the enemy gun lying nearest you into an empty hand
 	if (E(G->self)->impulse == 212.0f)
@@ -242,7 +242,7 @@ float VR_TestImpulse ()
 	if (E(G->self)->impulse == 214.0f)
 	{
 		// VR_EnemyGuns_Impulse(TRUE);
-		qc::VR_EnemyGuns_Impulse(G->TRUE_);
+		qc::VR_EnemyGuns_Impulse(game::self (), G->TRUE_);
 	}
 	// if(self.impulse == 215) // QVR test: Mjolnir in the main hand strikes its lightning now
 	if (E(G->self)->impulse == 215.0f)
@@ -273,31 +273,31 @@ float VR_TestImpulse ()
 	if (E(G->self)->impulse == 220.0f)
 	{
 		// VR_Chainsaw_DropAll();
-		qc::VR_Chainsaw_DropAll();
+		qc::VR_Chainsaw_DropAll(game::self ());
 	}
 	// if(self.impulse == 230) // QVR test: the chainsaws in your hands started (no cord pulled)
 	if (E(G->self)->impulse == 230.0f)
 	{
 		// VR_Chainsaw_StartAll();
-		qc::VR_Chainsaw_StartAll();
+		qc::VR_Chainsaw_StartAll(game::self ());
 	}
 	// if(self.impulse == 232) // QVR test: the nearest prop flung at a monster or you (VR_Test_Fling)
 	if (E(G->self)->impulse == 232.0f)
 	{
 		// VR_Test_Fling();
-		qc::VR_Test_Fling();
+		qc::VR_Test_Fling(game::self ());
 	}
 	// if(self.impulse == 204) // QVR test: a two-handed throw's sparing of blows (VR_Throw_Test2H)
 	if (E(G->self)->impulse == 204.0f)
 	{
 		// VR_Throw_Test2H();
-		qc::VR_Throw_Test2H();
+		qc::VR_Throw_Test2H(game::self ());
 	}
 	// if(self.impulse == 222) // QVR test: the nearest prop thrown up as yours (VR_Throw_TestUp)
 	if (E(G->self)->impulse == 222.0f)
 	{
 		// VR_Throw_TestUp();
-		qc::VR_Throw_TestUp();
+		qc::VR_Throw_TestUp(game::self ());
 	}
 	// if(self.impulse == 231) // QVR test: an empty hand takes the nearest grappling gun lying about
 	if (E(G->self)->impulse == 231.0f)
@@ -321,7 +321,7 @@ float VR_TestImpulse ()
 	if (E(G->self)->impulse == 207.0f)
 	{
 		// VR_AxeStick_TestReach();
-		qc::VR_AxeStick_TestReach();
+		qc::VR_AxeStick_TestReach(game::self ());
 	}
 	// if(self.impulse == 223) // QVR test: crate cover (a crate to crouch behind, a grunt beyond)
 	if (E(G->self)->impulse == 223.0f)
@@ -389,7 +389,7 @@ float VR_TestImpulse ()
 			// setorigin(self, spawnAt + '0 0 1');
 			bi::setorigin (G->self, spawnAt + glm::vec3(0.0f, 0.0f, 1.0f));
 			// ThrowGib("progs/gib1.mdl", -10);
-			qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -10.0f);
+			qc::ThrowGib(game::self (), QSTRS(53702, "progs/gib1.mdl"), -10.0f);
 			// entity lying = find(world, classname, "");
 			lying = bi::find (G->world, fld::classname, QSTRS(53425, "")).ofs ();
 			// while(lying)
@@ -479,7 +479,7 @@ float VR_TestImpulse ()
 			// setorigin(self, trace_endpos + '0 0 20');
 			bi::setorigin (G->self, G->trace_endpos + glm::vec3(0.0f, 0.0f, 20.0f));
 			// vr_barrel();
-			qc::vr_barrel();
+			qc::vr_barrel(game::self ());
 			// spawned = self;
 			spawned = G->self.ofs ();
 			// self = spawnPlayer;
@@ -506,7 +506,7 @@ float VR_TestImpulse ()
 			{
 				game::self ().set (&qfields::model, QSTRS(55058, "progs/vr_brick1.mdl"));
 				// vr_debris_piece();
-				qc::vr_debris_piece();
+				qc::vr_debris_piece(game::self ());
 				// spawned = self;
 			}
 			spawned = G->self.ofs ();
@@ -526,7 +526,7 @@ float VR_TestImpulse ()
 			v3 = glm::vec3(0.0f, 1.0f, 0.0f) * (E(spawnPlayer)->v_viewangle.y + 90.0f);
 			game::self ().set (&qfields::angles, v3);
 			// VR_PickupTest_SpawnFunc(WID_SUPER_SHOTGUN);
-			qc::VR_PickupTest_SpawnFunc(5.0f);
+			qc::VR_PickupTest_SpawnFunc(game::self (), 5.0f);
 			// dprint(sprintf("test spawn: %s at %v\n", self.classname, self.origin));
 			bi::dprint (bi::sprintf (QSTRS(57594, "test spawn: %s at %v\n"), E(G->self)->classname.bits (), E(G->self)->origin));
 			// spawned = self;
@@ -594,7 +594,7 @@ float VR_TestImpulse ()
 				// setorigin(self, spawnAt + v_right * pieceCol * 12 + v_forward * pieceRow * 14 + '0 0 8');
 				bi::setorigin (G->self, ((spawnAt + ((G->v_right * pieceCol) * 12.0f)) + ((G->v_forward * pieceRow) * 14.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
 				// vr_debris_piece();
-				qc::vr_debris_piece();
+				qc::vr_debris_piece(game::self ());
 				// }
 				pieceIndex = pieceIndex + 1.0f;
 			}
@@ -612,29 +612,29 @@ float VR_TestImpulse ()
 			switch (qcpp_case(spawnKind))
 			{
 			case 100:
-				qc::item_health();
+				qc::item_health(game::self ());
 				// else if(spawnKind == 102) { misc_explobox(); }  // 40 kg (grappling hook tests)
 				break;
 			case 102:
-				qc::misc_explobox();
+				qc::misc_explobox(game::self ());
 				// else if(spawnKind == 103) { misc_explobox2(); } // 25 kg
 				break;
 			case 103:
-				qc::misc_explobox2();
+				qc::misc_explobox2(game::self ());
 				// else if(spawnKind == 104) { misc_explobox(); self.takedamage = DAMAGE_NO; } // one that never blows up (shot pushes)
 				break;
 			case 104:
-				qc::misc_explobox();
+				qc::misc_explobox(game::self ());
 				game::self ().set (&qfields::takedamage, 0.0f);
 				// else if(spawnKind == 113) { self.classname = "item_key1"; item_key1(); } // the silver key (taken at a holster: vr_collect_fx tests)
 				break;
 			case 113:
 				game::self ().set (&qfields::classname, QSTRS(56869, "item_key1"));
-				qc::item_key1();
+				qc::item_key1(game::self ());
 				// else                      { item_shells(); }
 				break;
 			default:
-				qc::item_shells();
+				qc::item_shells(game::self ());
 				// if((spawnKind == 100 || spawnKind == 101 || spawnKind == 113) && !VRPlaceItemNow()) // (its final size from the first frame)
 				break;
 			}
@@ -816,7 +816,7 @@ float VR_TestImpulse ()
 	if (E(G->self)->impulse == 245.0f)
 	{
 		// ThrowGib("progs/gib1.mdl", -10);
-		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -10.0f);
+		qc::ThrowGib(game::self (), QSTRS(53702, "progs/gib1.mdl"), -10.0f);
 		// entity gib = find(world, classname, "");
 		gib = bi::find (G->world, fld::classname, QSTRS(53425, "")).ofs ();
 		// entity newest = world;
@@ -1050,7 +1050,7 @@ float VR_TestImpulse ()
 		{
 		case 1:
 			// shot = LaunchLaser(shooter.origin, dir);
-			shot = qc::LaunchLaser(E(shooter)->origin, dir).ofs ();
+			shot = qc::LaunchLaser(game::self (), E(shooter)->origin, dir).ofs ();
 			// else if(kind == 2)
 			break;
 		case 2:
@@ -1070,7 +1070,7 @@ float VR_TestImpulse ()
 			// setorigin(shooter, shooter.origin - '0 0 10'); // (it fires from 10 units above itself)
 			bi::setorigin (Ent (shooter), E(shooter)->origin - glm::vec3(0.0f, 0.0f, 10.0f));
 			// ShalMissile();
-			qc::ShalMissile();
+			qc::ShalMissile(game::self ());
 			// else if(kind == 4 || kind == 5)
 			break;
 		default:
@@ -1080,7 +1080,7 @@ float VR_TestImpulse ()
 				if (kind == 4.0f)
 				{
 					// OgreFireGrenade();
-					qc::OgreFireGrenade();
+					qc::OgreFireGrenade(game::self ());
 					// else
 					// makevectors(shooter.angles);
 				}
@@ -1088,7 +1088,7 @@ float VR_TestImpulse ()
 				{
 					bi::makevectors (E(shooter)->angles);
 					// ZombieFireGrenade('0 0 24'); // (from its origin)
-					qc::ZombieFireGrenade(glm::vec3(0.0f, 0.0f, 24.0f));
+					qc::ZombieFireGrenade(game::self (), glm::vec3(0.0f, 0.0f, 24.0f));
 					// for(shot = nextent(world); shot; shot = nextent(shot))
 				}
 				shot = bi::nextent (G->world).ofs ();
@@ -1211,7 +1211,7 @@ s223760:
 			if (QCPP_SEQ(E(G->self)->classname, QSTR(53635, "monster_zombie")))
 			{
 				// ZombieFireGrenade('-10 -22 30');
-				qc::ZombieFireGrenade(glm::vec3(-10.0f, -22.0f, 30.0f));
+				qc::ZombieFireGrenade(game::self (), glm::vec3(-10.0f, -22.0f, 30.0f));
 				// else
 				// float lobFlags = self.spawnflags;
 			}
@@ -1226,7 +1226,7 @@ s223760:
 					game::self ().set (&qfields::spawnflags, (float)((int)E(G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
 				}
 				// OgreFireGrenade();
-				qc::OgreFireGrenade();
+				qc::OgreFireGrenade(game::self ());
 				// self.spawnflags = lobFlags;
 				game::self ().set (&qfields::spawnflags, lobFlags);
 				// self = lobPlayer;
@@ -1282,13 +1282,13 @@ s223760:
 	if (E(G->self)->impulse == 221.0f)
 	{
 		// VR_Climb_TestBlast();
-		qc::VR_Climb_TestBlast();
+		qc::VR_Climb_TestBlast(game::self ());
 	}
 	// if(self.impulse == 249) // QVR: does the pose parry a blow from ahead? (developer 1)
 	if (E(G->self)->impulse == 249.0f)
 	{
 		// VR_Parry_Probe();
-		qc::VR_Parry_Probe();
+		qc::VR_Parry_Probe(game::self ());
 	}
 	// if(self.impulse == 250) // QVR: an armour 24 units ahead: green, yellow, red in turn (wearable armour tests)
 	if (E(G->self)->impulse == 250.0f)
@@ -1323,7 +1323,7 @@ s223760:
 			// self.classname = ITEM_NAME_ARMOR1;
 			game::self ().set (&qfields::classname, game::Str (G->ITEM_NAME_ARMOR1_));
 			// item_armor1();
-			qc::item_armor1();
+			qc::item_armor1(game::self ());
 			// else if(armorKind == 1)
 		}
 		else if (armorKind == 1.0f)
@@ -1331,7 +1331,7 @@ s223760:
 			// self.classname = ITEM_NAME_ARMOR2;
 			game::self ().set (&qfields::classname, game::Str (G->ITEM_NAME_ARMOR2_));
 			// item_armor2();
-			qc::item_armor2();
+			qc::item_armor2(game::self ());
 			// else
 			// self.classname = ITEM_NAME_ARMORINV;
 		}
@@ -1339,7 +1339,7 @@ s223760:
 		{
 			game::self ().set (&qfields::classname, game::Str (G->ITEM_NAME_ARMORINV_));
 			// item_armorInv();
-			qc::item_armorInv();
+			qc::item_armorInv(game::self ());
 			// dprint("test: "); dprint(self.classname); dprint(" at "); dprint(vtos(armorAt)); dprint(", head ");
 		}
 		bi::dprint (QSTRS(57601, "test: "));

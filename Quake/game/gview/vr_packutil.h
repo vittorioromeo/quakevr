@@ -7,9 +7,7 @@
 
 struct qgv_vr_packutil
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[588];
+	int _0[617];
 	float TRUE_; // 617
 	int _618[16];
 	float AID_LAVA_NAILS_; // 634

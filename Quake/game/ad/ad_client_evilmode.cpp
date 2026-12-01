@@ -316,7 +316,7 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 }
 
 // ad/ad_client_evilmode.qc:157
-void ad_Client_DispEvilmsg ()
+void ad_Client_DispEvilmsg (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_DispEvilmsg);
@@ -324,61 +324,61 @@ void ad_Client_DispEvilmsg ()
 	// ad_rndmsg = floor(random()*10);
 	ad_rndmsg = qbi::floor(qbi::random() * 10.0f);
 	// sprint(self,"\<\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\>\n");
-	qc::sprint(G->self, QSTRS(67831, "........................................\n"));
+	qc::sprint(self, QSTRS(67831, "........................................\n"));
 	// if (ad_rndmsg < 1) sprint(self, "  -- Could you be \bEVIL\b incarnate? --");
 	if (ad_rndmsg < 1.0f)
 	{
-		qc::sprint(G->self, QSTRS(67832, "  -- Could you be .... incarnate? --"));
+		qc::sprint(self, QSTRS(67832, "  -- Could you be .... incarnate? --"));
 		// else if (ad_rndmsg < 2) sprint(self, " -- Hear \bEVIL\b, speak \bEVIL\b, do \bEVIL\b! --");
 	}
 	else if (ad_rndmsg < 2.0f)
 	{
-		qc::sprint(G->self, QSTRS(67833, " -- Hear ...., speak ...., do ....! --"));
+		qc::sprint(self, QSTRS(67833, " -- Hear ...., speak ...., do ....! --"));
 		// else if (ad_rndmsg < 3) sprint(self, " - What is your bidding \bEVIL\b Acolyte? -");
 	}
 	else if (ad_rndmsg < 3.0f)
 	{
-		qc::sprint(G->self, QSTRS(67834, " - What is your bidding .... Acolyte? -"));
+		qc::sprint(self, QSTRS(67834, " - What is your bidding .... Acolyte? -"));
 		// else if (ad_rndmsg < 4) sprint(self, "  -- Embrace the \bEVIL\b within you! --");
 	}
 	else if (ad_rndmsg < 4.0f)
 	{
-		qc::sprint(G->self, QSTRS(67835, "  -- Embrace the .... within you! --"));
+		qc::sprint(self, QSTRS(67835, "  -- Embrace the .... within you! --"));
 		// else if (ad_rndmsg < 5) sprint(self, " -- Cut them down with \bEVIL\b intent! --");
 	}
 	else if (ad_rndmsg < 5.0f)
 	{
-		qc::sprint(G->self, QSTRS(67836, " -- Cut them down with .... intent! --"));
+		qc::sprint(self, QSTRS(67836, " -- Cut them down with .... intent! --"));
 		// else if (ad_rndmsg < 6) sprint(self, " -- \bChaos\b and \bEVIL\b are just divine! --");
 	}
 	else if (ad_rndmsg < 6.0f)
 	{
-		qc::sprint(G->self, QSTRS(67837, " -- ..... and .... are just divine! --"));
+		qc::sprint(self, QSTRS(67837, " -- ..... and .... are just divine! --"));
 		// else if (ad_rndmsg < 7) sprint(self, "-- Have you become an \bEVIL\b Believer? --");
 	}
 	else if (ad_rndmsg < 7.0f)
 	{
-		qc::sprint(G->self, QSTRS(67838, "-- Have you become an .... Believer? --"));
+		qc::sprint(self, QSTRS(67838, "-- Have you become an .... Believer? --"));
 		// else if (ad_rndmsg < 8) sprint(self, " -- \bEVIL\b deeds create great needs! --");
 	}
 	else if (ad_rndmsg < 8.0f)
 	{
-		qc::sprint(G->self, QSTRS(67839, " -- .... deeds create great needs! --"));
+		qc::sprint(self, QSTRS(67839, " -- .... deeds create great needs! --"));
 		// else if (ad_rndmsg < 9) sprint(self, " - After eons of time \bEVIL\b is alive! -");
 	}
 	else if (ad_rndmsg < 9.0f)
 	{
-		qc::sprint(G->self, QSTRS(67840, " - After eons of time .... is alive! -"));
+		qc::sprint(self, QSTRS(67840, " - After eons of time .... is alive! -"));
 		// else sprint(self, "- \bEVIL\b hands find righteous purpose! -");
 	}
 	else
 	{
-		qc::sprint(G->self, QSTRS(67841, "- .... hands find righteous purpose! -"));
+		qc::sprint(self, QSTRS(67841, "- .... hands find righteous purpose! -"));
 		// sprint(self,"\n\n");
 	}
-	qc::sprint(G->self, QSTRS(55727, "\n\n"));
+	qc::sprint(self, QSTRS(55727, "\n\n"));
 	// stuffcmd(self, "bf\n");
-	qc::stuffcmd(G->self, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(self, QSTRS(53897, "bf\n"));
 	// };
 }
 } // namespace qc
@@ -453,7 +453,7 @@ void ad_Client_ResetEvilmode ()
 void ad_Client_DispEvilmsg ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Client_DispEvilmsg ();
+	qc::ad_Client_DispEvilmsg (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct
