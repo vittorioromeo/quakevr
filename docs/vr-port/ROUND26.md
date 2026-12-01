@@ -14687,3 +14687,23 @@ front kick. Make this tunable."
   orbit camera) is never met low (the test keeps his eyes on it till the kick).
 - Tests: vr_flat_kick_tilt_test 12/0, vr_flat_kick_test 14/0, vr_flat_kick_aim_test 4/0, vr_flat_kick_jump_test 8/0,
   vr_flat_kick_hit_test 17/0, vr_flat_kick_disarm_test 40/0, tunables_test 13/0. Scene `flatkick_tilt`.
+
+## MSBuild retired: release, Tracy, checks and tools on CMake + Ninja (branch agent/msbuildout, 2026-12-01)
+
+His ask: "Port the release script, Tracy and checks to CMake + Ninja. Let's try to remove dependency on MSBuild
+everywhere." The Visual Studio projects (Windows/VisualStudio *.vcxproj, .filters, .sln, the .props), Tools/qvr_checks'
+and fakexr's projects, gen_vcxproj_items.py and build_sync_check.py (vr.cmake's sync check) are gone; Visual Studio 2026
+opens the repository folder directly (the presets in its toolbar; ironwail.natvis moved to Windows/). Details and the
+tool-by-tool table: BUILD_SPEED.md, "MSBuild retired".
+- Misc/quakevr/qvr_paths.py: the one place that knows the build folders (build/win-<preset>), finds CMake, builds a
+  preset, builds qvr_checks (`checks --build`, Tools/qvr_checks/CMakeLists.txt).
+- New presets: release-dist (release-lto + QVR_RELEASE + QVR_NO_TESTS: make_release.ps1, package-quakevr.ps1) and
+  compdb (configure only, for compile_commands.json); every preset exports compile_commands.json.
+- CMakeLists.txt: Quake/ironwail.pak copied beside the exe (the package needs it; the projects did it); QVR_CCACHE
+  (ccache as CMake's compiler launcher, for the kit).
+- game_unity.py's items are relative to the repository root (the same 91 groups).
+- Checks: the package's file list is the MSBuild package's line for line (4549 paths); make_release.ps1 -Local (no
+  publish, no tag, no push, no signing) built release-dist, packaged and passed its checks; qvr_checks all green; the
+  kit build.sh replacement built this tree with ccache and the pool; a smoke run and an MP case from build/win-release.
+- The kit (build.sh, run.ps1/run.sh, bench.sh, ship scripts, run_baseline.py) is switched by the coordinator:
+  scratch/msbuildout_kit.md and scratch/msbuildout_build.sh in this worktree.
