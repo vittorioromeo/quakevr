@@ -14484,6 +14484,15 @@ and never drawn from are now dropped (single-pass eyes no longer dispatch stale 
 - Tests: game_idiom_hash.sh's 5 scenes identical to qcidiom14's; saveload_test 30/0. Details and the remaining top
   build costs: BUILD_SPEED.md, "unityfix".
 
+## Windows build with CMake + Ninja + clang-cl (cmakeninja, 2026-12-01)
+
+`cmake --preset release && cmake --build --preset release` builds the whole Windows x64 game without MSBuild
+(build/win-release: ironwail.exe, qvr_dlss.dll, qvr_doom.dll, the DLLs); presets debug and release-lto too; Visual
+Studio opens the folder. Same compiler, settings, unity groups (91, member for member) and files as the projects;
+Misc/quakevr/build_sync_check.py (run by every Windows configure; --selftest) stops the two builds drifting. Checked: the
+5 game_idiom_hash scenes identical to the MSBuild exe's, saveload 30/0, the e1m1 smoke. Timings (clean 38 s vs 95 s,
+no-op 0.7 s vs 4-7 s, one game file 5.9 vs 12.8 s, one VR file 3.2 vs 5.6 s), what make_release.ps1 would need, and the
+recommendation (retire the .vcxproj after a round side by side): BUILD_SPEED.md, "Building with CMake on Windows".
 ## crawl2: a slower, narrower crawl that slides instead of stepping (branch agent/crawl2, 2026-12-01)
 
 His words (flat session 12-01, item 2): slower ("the stride cvar range should be higher"), the legs less out to the sides
