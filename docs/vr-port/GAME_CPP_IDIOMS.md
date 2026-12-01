@@ -304,14 +304,16 @@ qcidiom12 (2026-12-01), batches each proven by the 5 hashes identical to the bas
 | 2 | step 7 over the tree (+ `game_self_unqual.py`: 4 hand-written unqualified calls; 3 by hand) | 4,421 functions, 18,250 calls |
 | 3 | step 7 round 2: the callers that only passed self on | 3,441 functions, 4,693 calls |
 | 4 | `--tidy` (a later round's `game::self ()` in a self-taking function reads the parameter); the copper hell knight's 13 stale `F(OFS_RETURN)` reads (`cu_hknight_shot (self, x, qc::cu_crandom ())`: a behaviour fix, off the hash scenes) | 363 reads |
-| 5 | step 9: the OFS_RETURN temporaries to a local (`game_rettemp.py`) | 423 functions |
+| 5 | step 9: the OFS_RETURN temporaries to a local (`game_rettemp.py`): **reverted** (hashes identical, but the agrunt batch lost the blade contacts: 77, 19, 29, 82, 91-98, 200-203) | (423 functions) |
 
 Step 7: 7,862 functions take `Ent self`; the thunks pass `game::self ()` (the entry reads the global), a caller passes
 its own `self` where it is the global's. Refused: overloads, a function taken by address (the table's `&qc::f`), one
 naming another `self`, none for argument effects. fgdgen reads `(Ent self)` as a spawn function's `()`. Left: a third
 round (fewer each time), the functions that write self (SelfScope users, SUB_UseTargets...: by hand), the hoisted
 `const Ent self = game::self ();` in impure functions.
-Step 9 (OFS_RETURN): a first run without the callee check changed every hash (callees read the slot their caller left:
+Step 9 (OFS_RETURN), reverted: the tool stays for the next pass, which must first find what the agrunt cases read (a
+callee reached through a builtin, a touch the engine runs inside `bi::` before the wrapper writes the slot, is not in
+its call graph; bisected: agrunt 77 12/0 before it, 6 fails after). A first run without the callee check changed every hash (callees read the slot their caller left:
 a QuakeC `&&` temporary written only on one branch); with it, 423 functions. Refused: 698 two views (F and I of the
 slot), 515 an implicit writer (a `bi::` wrapper...) reaches a read, 466 a loop with one, 377 a callee reads the caller's
 slot, 300 a read before any write, 186 an implicit writer on the read line. A scan for reads after a direct typed call

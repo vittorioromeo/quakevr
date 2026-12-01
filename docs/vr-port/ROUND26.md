@@ -14105,7 +14105,7 @@ His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly
 ## Game C++ idioms: self as a parameter, OFS_RETURN temporaries (qcidiom12, 2026-12-01)
 
 GAME_CPP_IDIOMS.md step 7 proper: 7,862 game functions take `Ent self` (game_self.py --apply, two rounds, --tidy);
-step 9 in part: 423 functions keep their OFS_RETURN temporary in a local (game_rettemp.py). Each batch: the 5 state
+step 9 (OFS_RETURN temporaries to locals, game_rettemp.py) tried and reverted (the agrunt blade cases). Each batch: the 5 state
 hashes identical, saveload 30/0. Fix: the copper hell knight's magic spread read a stale OFS_RETURN (13 calls of
 cu_crandom whose value was dropped since the typed calls): it now gets its random offset. Details: GAME_CPP_IDIOMS.md
 "qcidiom12".

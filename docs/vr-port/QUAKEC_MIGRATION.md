@@ -395,7 +395,8 @@ Each pass is idempotent, rewrites only what it proves, and leaves a file with no
    `Ent self` (callers pass their own `self` where it is the global's, else `game::self ()`); run it again until it
    converts few (each round reaches the callers that only passed self on), then `game_self_unqual.py` (hand-written
    unqualified calls), `game_self.py --tidy Quake/game`, `game_gview.py`.
-   Step 9's OFS_RETURN temporaries (qcidiom12): `python Misc/quakevr/game_rettemp.py <files|dirs>` gives a function a
+   Step 9's OFS_RETURN temporaries (qcidiom12; its run was reverted: the agrunt blade cases failed, GAME_CPP_IDIOMS.md
+   "qcidiom12"; don't run it until that is understood): `python Misc/quakevr/game_rettemp.py <files|dirs>` gives a function a
    local (`retF` / `retI` / `retV`) for the return slot it used as a temporary, where every read's reaching writes are
    explicit and no callee reads the slot its caller left; new code never uses OFS_RETURN (a `qc::f` call returns its
    value; a typed function never writes the slot, so a read after one is stale: the copper hell knight's spread read
