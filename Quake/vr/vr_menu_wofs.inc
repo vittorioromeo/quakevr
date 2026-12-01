@@ -17,7 +17,7 @@ void weaponOffsetsOtherHand()
 }
 
 int wofsAttachKind = 1;          // seat-shared: the Weapon Offsets editor's (one at a time); Weapon Offsets > Attachments: the attachment kind edited (vr_attach.hpp: 1 the bayonet)
-int weaponOffsetsHeldSlot = -1; // the weapon in the hand (weaponOffsetsSlot: the one edited: what it inherits from)
+int weaponOffsetsHeldSlot = -1; // seat-shared: as wofsAttachKind; the weapon in the hand (weaponOffsetsSlot: the one edited: what it inherits from)
 int weaponOffsetsInherit = -1;
 
 void weaponOffsetsStopInheriting()
