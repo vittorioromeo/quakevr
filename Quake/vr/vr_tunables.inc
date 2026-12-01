@@ -2409,7 +2409,7 @@ QVR_TUNABLE(vr_flat_arm_swing, "12") // tpbody: a relaxed empty hand's arm swing
 QVR_TUNABLE(vr_flat_arm_swing_run, "24") // and at a full run (degrees, -45..45)
 QVR_TUNABLE(vr_flat_arm_swing_phase, "0") // and its timing: degrees of the gait's cycle after exactly opposite the legs (-180..180)
 QVR_TUNABLE(vr_flat_arm_swing_bend, "0.08") // and the elbow's bend at the front of the swing: the hand this share of its distance nearer the shoulder (0..0.3)
-QVR_TUNABLE(vr_flat_crawl, "1") // tpbody: lying down and moving, the legs crawl (each drawn up in turn) and the relaxed hands with them: 0 never, 1 flat-screen players' bodies, 2 every body (a headset's too)
+QVR_TUNABLE(vr_flat_crawl, "2") // tpbody: lying down and moving, the legs crawl (each drawn up in turn) and the relaxed hands with them: 0 never, 1 flat-screen players' bodies, 2 every body (a headset's too: its legs only, its arms stay the controllers'; crawlvrlegs: the default, his words 2026-12-01 "while crawling in VR the legs also use the same animation as the flatscreen")
 QVR_TUNABLE(vr_flat_crawl_stride, "3") // the crawl: metres of ground a full stroke (both sides) covers: its pace (0.1..6; crawl2: he was at the old cap 2)
 QVR_TUNABLE(vr_flat_crawl_reach, "1") // lying down, a relaxed hand crawls while he moves: how far ahead of its shoulder it reaches, a share of the arm (-0.5..1)
 QVR_TUNABLE(vr_flat_crawl_pull, "0.35") // and how far ahead it pulls back to along the floor (-0.5..1; lying still, both hands midway)

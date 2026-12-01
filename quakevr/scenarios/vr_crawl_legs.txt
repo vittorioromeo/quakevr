@@ -1,0 +1,7 @@
+# vr_crawl_legs: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Headset game: lying down and
+# crawling, the body's legs crawl as the flat-screen body's (vr_flat_crawl 2, crawlvrlegs; vr_flattpbody_test vr), the arms
+# stay on the controllers. Open floor ahead in vrtesthall.
+title VR: crawling legs
+map vrtesthall
+notarget
+hint Lie down on the floor (or toggle prone) and look down at your body, then move forward with the stick: the legs draw up in turn, the knees bending out to the sides, as the flat-screen crawl does; stop: they rest straight. Your arms keep following the controllers the whole time. Tunables: Debug > Tunables > Flatscreen > Free Hands (Crawl Lying Down 2 = every body; Crawl Stride, Crawl Knee ...).

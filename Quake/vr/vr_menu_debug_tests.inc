@@ -935,6 +935,10 @@ za::Vector<Item> pageDebugTests()
                   "standing, walking, running, stopping, then lying down and crawling: the free arm relaxed (elbow bent, never "
                   "stretched) and swinging opposite its leg, the trunk's turn, sway and bob with the walk, the legs and hands "
                   "crawling in turn only while moving (vr_flat_arm_swing*, vr_flat_gait_*, vr_flat_crawl*). Verdict flattpbody."),
+        command("Headset Crawl Legs Test", "vr_flattpbody_test vr")
+            .help("vr_flattpbody_test vr (a headset game, open floor ahead): the mock's head lowered to lie down, then crawling "
+                  "forward: the legs draw up in turn as the flat-screen crawl's (vr_flat_crawl 2), the arms stay on the "
+                  "controllers; still again when stopped. Verdict vrcrawllegs."),
         command("Headset Crouch and Floor Test", "vr_body_crouch_test")
             .help("vr_body_crouch_test [<standing> <crouched> <floor> m] | watch (a headset game, the mock's head): standing, a "
                   "deep crouch held 2 s (never lying down, the ammo pouch still, on the belt, in reach; the feet under the hips; "
