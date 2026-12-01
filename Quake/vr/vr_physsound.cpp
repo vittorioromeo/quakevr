@@ -1016,7 +1016,8 @@ void ropeGrab(edict_t* player, const glm::vec3& at, int rope, RopeMaterial mater
     if (made)
     {
         b.ropeGrabNext = qcvm->time + ropeGap;
-        b.ropeNext     = za::max(b.ropeNext, qcvm->time + ropeGap); // (no clink over the grip)
+        // (ropeleft: no push on ropeNext, as there was over the grip: a chain climbed is knocked by the very regrabs that
+        // sound, every 0.16 s, so a clink held off 0.15 s after each never played. Held still: no regrab, no clink.)
     }
     if (debug())
     {

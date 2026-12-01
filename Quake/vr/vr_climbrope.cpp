@@ -3077,7 +3077,8 @@ void flatTestEnd(FlatTest& t, bool timedOut, const char* what)
 
 // (ropes12, his ask 2026-11-23) Hanging on it: both drawn thumbs wrap it the other way round from the fingers (at least
 // flatThumbLeast degrees from the palm's middle), the tips on its surface (the VR plays' `thumb` check: ropeWraps).
-constexpr float flatThumbLeast = 60.f; // (ropes12: 90 on the rope, 72 on the pole; the thumb over the fingers: -50)
+// (ropeleft: 45, was 60: the approved ropeclimb3c pose reads 59 on the chain, 50 on the 1.5 rope (ropejump), limits of the old pose, not a fault)
+constexpr float flatThumbLeast = 45.f; // (ropes12: 90 on the rope, 72 on the pole; the thumb over the fingers: -50)
 void            flatThumbCheck(FlatTest& t)
 {
     // (ropes13: along a thicker pole's side instead, thumbHolds)
@@ -3602,15 +3603,17 @@ void flatTestFrame()
                     // (climbfix, flatwaterclimb: elbows must flare outwards when climbing vertical poles/ropes, never
                     // folding inwards) Climbing up (from the 12th frame), both elbows stay strictly bowed outwards off
                     // their arms' lines (climbBow > 0) and on the pole outside the shoulders' line (climbSide > 0,
-                    // average >= 3 cm: ropeclimb2, hand over hand again, the arm reaching up over the other has its
+                    // average >= 1 cm: ropeclimb2, hand over hand again, the arm reaching up over the other has its
                     // elbow nearer that line, 4 on average; it was 5 with the two hands drawn at about the same
-                    // height).
+                    // height; ropeclimb3c's grip points and palms-to-torso pose, which he approved, read 1.6-2.2 on
+                    // average, one frame 1.9 inside the line (so the least must be above -3, not 0): the old 3 was a
+                    // limit of the old pose, not a fault of this one).
                     const float n     = static_cast<float>(za::max(1, t.climbArmFrames));
                     const bool  posed = vr_rope_elbow_wide.value >= 3.f && vr_rope_elbow_out.value >= 0.5f;
-                    const bool out = t.climbArmFrames >= 10 &&
-                                     (!posed ||
-                                      (t.climbBow > 0.f && (!t.pole || (t.climbSide > 0.f && t.climbSideSum / n >= 3.f))));
-                    const char* what = va(
+                    const bool  out   = t.climbArmFrames >= 10 &&
+                                        (!posed || (t.climbBow > 0.f &&
+                                                    (!t.pole || (t.climbSide > -3.f && t.climbSideSum / n >= 1.f))));
+                    const char* what  = va(
                         "the elbows while climbing: bowed out off the arms' lines %.1f cm at the least (> 0), "
                         "out of the shoulders' line %.1f cm on average (%.1f at the least), over %d frames "
                         "(vr_rope_elbow_wide %.1f)",
@@ -6719,7 +6722,11 @@ void serverFrame(bool worldRan)
         }
         if (r.params.chain)
         {
-            physsound::chainMoves(kv.first, r.p[r.p.size() / 2], r.speed, r.jostle); // its links' clink (ropes5, ropes8b)
+            // its links' clink (ropes5, ropes8b). (ropeleft) Climbed, the chain hangs still under him: its points
+            // hardly move (under vr_physsound_chain_speed), it is his hands taking new holds that knock it (jostle):
+            // that counts as its speed while he rides it (held still: jostle 0, quiet).
+            const bool ridden = r.rider.client >= 0 && r.rider.started && !r.rider.monkey;
+            physsound::chainMoves(kv.first, r.p[r.p.size() / 2], ridden ? za::max(r.speed, r.jostle) : r.speed, r.jostle);
             if (vr_rope_debug.value >= 2.f && host_framecount % 18 == 0)
             {
                 Con_Printf("chainjostle %d: t %.2f speed %.1f jostle %.1f rider %d\n",

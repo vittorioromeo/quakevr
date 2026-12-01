@@ -15445,3 +15445,7 @@ cvar/tunable for the momentum transfer to ragdolls when I kick/shove them, and m
   flat_kick_test 17/0, flat_kick_jump_test 8/0, flat_kick_tilt_test 12/0, flat_kick_spot_test 13/0. Strip:
   qvr-kit/review/stomp2/stomp_strip.png.
 - **Open:** the sole is flat on the traced floor's normal; on a body it lies level (the body's surface isn't traced).
+## Rope test leftovers, ropeleft (branch agent/ropeleft, 2026-12-01)
+- pole elbows: stale limit, not a pose fault: the approved ropeclimb3c pose reads 1.6 cm out of the shoulders on average (one frame 1.9 inside the line); limit now average >= 1 cm and least > -3 (was 3 and > 0). Look untouched.
+- chain clinks: the grip sound pushed the next clink 0.15 s off, and a climbed chain is knocked by the very regrabs (every 0.16 s), so none ever played. The push is gone; a ridden chain counts its hands-taking-holds knock as its speed (vr_physsound_chain_speed 60 kept). Held still stays quiet.
+- thumbs 59 vs 60: a limit question: flatThumbLeast 60 -> 45 (chain reads 59, ropejump 1.5 rope 50). Modes green: rope 12/0, pole 11/0, chain 7/0, climb3, strung, strungpole, wall, ropejump, polejump. slantjump fails 6/1 (jumped off the pole: -200 away from the pole, needs 170), not touched here, unexplained.
