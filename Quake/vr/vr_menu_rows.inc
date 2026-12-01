@@ -7133,8 +7133,8 @@ QVR_TOGGLE(vr_flat_shove, "Shove Key (Mouse 5)",
 QVR_SLIDER(vr_flat_shove_cooldown, "Shove Cooldown", 0.f, 3.f, 0.1f, "%.1f s", noExt,
     "Playing on the desktop screen: seconds after a shove before the key shoves again (vr_flat_shove_cooldown).")
 QVR_SLIDER(vr_flat_shove_push, "Shove Strength", 0.f, 3.f, 0.05f, "x%.2f", noExt,
-    "Playing on the desktop screen: how far a shove throws what it reaches, times the headset's one-hand shove "
-    "(vr_flat_shove_push).")
+    "Playing on the desktop screen: how far a shove (and the front kick, times its own Push) throws what it reaches, "
+    "times the headset's one-hand shove (vr_flat_shove_push).")
 QVR_SLIDER(vr_flat_shove_reach, "Shove Reach", 0.5f, 3.f, 0.05f, "x%.2f", noExt,
     "Playing on the desktop screen: how far ahead a shove reaches, times the headset's shove (vr_flat_shove_reach).")
 QVR_SLIDER(vr_flat_shove_damage, "Shove Damage", 0.f, 3.f, 0.05f, "x%.2f", noExt,

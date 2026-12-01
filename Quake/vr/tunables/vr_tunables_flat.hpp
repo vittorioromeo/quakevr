@@ -209,7 +209,7 @@ inline constexpr Tunable vr_flat_kick_disarm_exact{"vr_flat_kick_disarm_exact", 
 inline constexpr Tunable vr_flat_kick_disarm_margin{"vr_flat_kick_disarm_margin", "2", tunableValue("2")};
 inline constexpr Tunable vr_flat_kick_disarm_torso{"vr_flat_kick_disarm_torso", "8", tunableValue("8")};
 inline constexpr Tunable vr_flat_kick_disarm_front{"vr_flat_kick_disarm_front", "22", tunableValue("22")};
-inline constexpr Tunable vr_flat_blow_prop_speed{"vr_flat_blow_prop_speed", "160", tunableValue("160")};
+inline constexpr Tunable vr_flat_blow_prop_speed{"vr_flat_blow_prop_speed", "267", tunableValue("267")};
 inline constexpr Tunable vr_flat_blow_prop_mass{"vr_flat_blow_prop_mass", "40", tunableValue("40")};
 inline constexpr Tunable vr_flat_blow_prop_least{"vr_flat_blow_prop_least", "40", tunableValue("40")};
 inline constexpr Tunable vr_flat_blow_miss_stamina{"vr_flat_blow_miss_stamina", "0.2", tunableValue("0.2")};
