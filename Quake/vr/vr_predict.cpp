@@ -156,6 +156,7 @@ struct ServerSlot
     double slideClock{0.0};   // the slide's clock after his last frame's moves (his state's times are against it)
     float staminaLeft{0.f};   // ... his stamina then (a slide's start in his replay: too tired for its first part)
     bool heldNow{false};      // a move of his last frame held to the server's clock (his state's bit: B14)
+    walljump::State wallJump; // wall jumps' memory after his last frame's moves (vr_walljump.hpp)
     // The water's level and type his last move found (the next move's walk or swim goes by them: B11b part 2); not
     // walked last frame: the edict's (the last frame's SV_CheckWater).
     int waterLevel{0}, waterType{CONTENTS_EMPTY};
@@ -353,6 +354,13 @@ struct EdictBody final : pmove::Body
         staminaLeft = progs::staminaLeft(ent);
         return share;
     }
+    void wallJumped(const walljump::Kick& k) override
+    {
+        store();
+        (void)walljump::serverKicked(ent, k); // (the stamina, the grunt, the foot's knock, his client's kick)
+        after();
+        staminaLeft = progs::staminaOn() ? progs::staminaLeft(ent) : 1e9f;
+    }
     bool metBsp(const trace_t& tr) override { return tr.ent && static_cast<int>(tr.ent->v.solid) == SOLID_BSP; }
     bool overDropoff(const float* vel, float speed) override
     {
@@ -464,6 +472,7 @@ void computeRules(edict_t* ent, pmove::Rules& r)
     // A headset player's slide (vr_slide, B14): in his moves on the server's numbers (a flatscreen player's is SV_AirMove's).
     r.slide = !hull::isFlat(ent) && !hull::isProne(ent);
     r.slideTuning = slide::tuning();
+    r.wallJump = walljump::tuning(); // (wall jumps: vr_walljump, a server rule; his replay reads the same)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -509,6 +518,7 @@ struct ClientPredict
     slide::Slide slide;         // a headset's slide at the state (B14: the times against the replay's clock, 0 there)
     int slideBits{0};           // ... its record's bits (a snapshot's same record)
     float staminaLeft{1e9f};    // ... his stamina at the state
+    walljump::State wallJump;   // wall jumps' memory at the state (vr_walljump.hpp)
     float walkLeft{-1.f};       // his room-scale budget at the state (vr_moveguard.hpp; -1 full: review B6)
     pmove::Mantle mantle;      // mantling: its way and time at the state (B8h)
     pmove::Hang hang;           // hanging: the holds, the hands' last places, the owed at the state (B8i)
@@ -912,6 +922,7 @@ bool replay(vec3_t out, vec3_t before)
     b.slide = seatPredict().cp.slide; // (his moves slide as on the server: B14)
     b.slideClock = 0.0;
     b.staminaLeft = seatPredict().cp.staminaLeft;
+    b.wallJump = seatPredict().cp.wallJump; // (wall jumps: his moves jump off walls as on the server)
     b.mantle = seatPredict().cp.mantle;
     b.hang = seatPredict().cp.hang;
     b.grapple = seatPredict().cp.grapple; // (the grapple's rope holds and reels him as on the server: B8j part 4)
@@ -1323,6 +1334,20 @@ void parseState()
         sl.cooldownUntil = MSG_ReadFloat(); // (his replay's slide clock starts at 0 at the state)
         sl.startedAt = -MSG_ReadFloat();
     }
+    // Wall jumps (vr_walljump.hpp; VR_WritePredict's).
+    const int wjBits = MSG_ReadByte();
+    walljump::State wj;
+    wj.jumpWas = (wjBits & 2) != 0;
+    const float wjStamina = (wjBits & 1) ? MSG_ReadFloat() : staminaLeft;
+    if(wjBits & 4)
+    {
+        for(float* f : {&wj.pressAgo, &wj.wallAgo, &wj.cooldown, &wj.normal[0], &wj.normal[1], &wj.inVel[0], &wj.inVel[1],
+                &wj.lastNormal[0], &wj.lastNormal[1]})
+        {
+            *f = MSG_ReadFloat();
+        }
+        wj.used = MSG_ReadByte();
+    }
     pmove::Mantle mantle;
     if(bits & bitMantle)
     {
@@ -1467,9 +1492,12 @@ void parseState()
     r.crawl = (bits & bitCrawl) != 0;
     r.slide = (slideBits & 16) != 0; // (a headset's slide in his moves: B14)
     r.slideTuning = slideTuning;
+    r.wallJump = walljump::tuning();
+    r.wallJump.on = (wjBits & 1) != 0; // (the server's rule)
+    seatPredict().cp.wallJump = wj;
     seatPredict().cp.slide = sl;
     seatPredict().cp.slideBits = slideBits;
-    seatPredict().cp.staminaLeft = staminaLeft;
+    seatPredict().cp.staminaLeft = wjStamina;
     seatPredict().cp.walkLeft = walkLeft;
     seatPredict().cp.slideN += sl.on ? 1 : 0;
     r.waterClimb = (climbBits & 1) != 0;
@@ -1872,6 +1900,11 @@ extern "C" void VR_PredictPhysics(edict_t* ent)
         b.slideClock = qcvm->time;
         b.staminaLeft = r.slideTuning.staminaPart > 0.f ? progs::staminaLeft(ent) : 0.f;
     }
+    b.wallJump = s->wallJump;
+    if(r.wallJump.on && r.wallJump.stamina > 0.f)
+    {
+        b.staminaLeft = progs::staminaOn() ? progs::staminaLeft(ent) : 1e9f; // (a wall jump's cost: the melee's pool)
+    }
     s->credit = q_min(s->credit + static_cast<float>(host_frametime) * creditRate, creditMost);
     const int slot = static_cast<int>(s - serverSlots);
     pmove::Input newest;
@@ -1994,6 +2027,11 @@ extern "C" void VR_PredictPhysics(edict_t* ent)
             // (QC's word of the slide on the ground, as VR_SlideMove's: its charge into a monster)
             progs::setFieldFloat(ent, progs::fields().vr_sliding, slid->on && !slid->airborne ? 1.f : 0.f);
         }
+    }
+    s->wallJump = b.wallJump;
+    if(r.wallJump.on && r.wallJump.stamina > 0.f)
+    {
+        s->staminaLeft = b.staminaLeft; // (his state's: a wall jump in his replay needs it too)
     }
     s->crawl[0] = crawl ? crawl[0] : 0.f;
     s->crawl[1] = crawl ? crawl[1] : 0.f;
@@ -2206,6 +2244,24 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
         MSG_WriteByte(msg, sl.partsPaid);
         MSG_WriteFloat(msg, static_cast<float>(sl.cooldownUntil - clock));
         MSG_WriteFloat(msg, static_cast<float>(clock - sl.startedAt));
+    }
+    // Wall jumps (vr_walljump.hpp): on (the server rule; his replay's numbers are his build's own tunables), his stamina,
+    // and the memory after his moves unless idle (an idle record stays the same).
+    const walljump::State& wj = s.wallJump;
+    const bool wjState = r.wallJump.on && !wj.idle();
+    MSG_WriteByte(msg, (r.wallJump.on ? 1 : 0) | (wj.jumpWas ? 2 : 0) | (wjState ? 4 : 0));
+    if(r.wallJump.on)
+    {
+        MSG_WriteFloat(msg, s.staminaLeft);
+    }
+    if(wjState)
+    {
+        for(const float f : {wj.pressAgo, wj.wallAgo, wj.cooldown, wj.normal[0], wj.normal[1], wj.inVel[0], wj.inVel[1],
+                wj.lastNormal[0], wj.lastNormal[1]})
+        {
+            MSG_WriteFloat(msg, f);
+        }
+        MSG_WriteByte(msg, za::clamp(wj.used, 0, 255));
     }
     if(mantling)
     {

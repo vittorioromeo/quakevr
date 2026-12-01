@@ -66,5 +66,7 @@ extern cvar_t vr_weaponwheel_timescale;
 extern cvar_t vr_weaponwheel_size;
 extern cvar_t vr_weaponwheel_distance;
 extern cvar_t vr_wheel_bind_panel;
+extern cvar_t vr_walljump;
+extern cvar_t vr_walljump_debug;
 
 } // namespace qvr

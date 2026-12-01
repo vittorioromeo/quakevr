@@ -3356,3 +3356,25 @@ QVR_TUNABLE(vr_armrun_grace, "0.5") // seconds after the last good pump that the
 // aihear (his VR notes 2026-11-30: enemies not reacting to gunfire in their room, nor to allies seen hit or alerted; STEALTH.md).
 QVR_TUNABLE(vr_stealth_ambush_hear, "600") // units: a shot of yours in line with a monster placed in ambush (the same room, clear air) and within this turns it to look (Alert at you: it turns, never leaves its post, and wakes only on seeing you, Quake's ambush); within 120 (Quake's near range) and in sight it wakes at once, as in Quake. Round a corner or farther: deaf. 0: ambushers deaf to every noise
 QVR_TUNABLE(vr_stealth_share_fight, "1") // an Idle or Alert monster that sees an ally fighting you (Hostile at a player: hit, shooting, chasing) within vr_stealth_share_view, in front of it and in line, joins it (Hostile at you), not only at the moment the ally turned; ambushers excepted (0: only that moment)
+// Movement > Wall Jumps (vr_walljump; his ask 2026-12-01, words_1201flat3 item 1; vr_walljump.hpp)
+QVR_TUNABLE(vr_walljump_window, "0.2") // seconds: a jump pressed in the air and a wall met at most this far apart, either way (pressed just before he reaches it, or just after he left it)
+QVR_TUNABLE(vr_walljump_reach, "10") // units: a wall this near his box (along his way, the stick's, or back at the wall just met) counts as met
+QVR_TUNABLE(vr_walljump_cooldown, "0.3") // seconds after a wall jump before the next can go
+QVR_TUNABLE(vr_walljump_max, "3") // wall jumps in one airtime at most (the ground gives them back)
+QVR_TUNABLE(vr_walljump_same_wall, "30") // degrees: a wall facing within this of the last one jumped off is the same wall, and gives no second jump that airtime (0: no such rule)
+QVR_TUNABLE(vr_walljump_restitution, "0.8") // the bounce: his way into the wall turned out times this (1: the angle out is the angle in, a mirror's; less: out flatter along the wall)
+QVR_TUNABLE(vr_walljump_keep, "0.9") // the share of his speed along the floor the wall jump keeps
+QVR_TUNABLE(vr_walljump_min_speed, "220") // units/s along the floor after a wall jump at least (a jump off a wall from a standstill)
+QVR_TUNABLE(vr_walljump_max_speed, "450") // units/s along the floor after a wall jump at most
+QVR_TUNABLE(vr_walljump_bank, "1") // the bounce's weight in the way out (the stick's and the view's are added to it)
+QVR_TUNABLE(vr_walljump_wish, "0.35") // the stick's way's weight in the way out
+QVR_TUNABLE(vr_walljump_look, "0.1") // the camera yaw's weight in the way out (a very little)
+QVR_TUNABLE(vr_walljump_min_out, "0.35") // the way out's share off the wall at least (0: may run along it, 1: straight out)
+QVR_TUNABLE(vr_walljump_up, "240") // units/s up a wall jump gives (or what he rises at already, if faster); a jump off the ground is 270
+QVR_TUNABLE(vr_walljump_stamina, "15") // stamina a wall jump costs (the melee's pool; a one-handed shove's 15); short of it, no wall jump
+QVR_TUNABLE(vr_walljump_grunt, "1") // the jump's grunt again, this loud (0: none)
+QVR_TUNABLE(vr_walljump_volume, "0.8") // the foot's knock on the wall (by what it is made of), this loud (0: none)
+QVR_TUNABLE(vr_walljump_leg_time, "0.4") // seconds: the drawn foot's kick off the wall, out to it and back
+QVR_TUNABLE(vr_walljump_leg_out, "0.3") // the share of that time the foot takes out to the wall (the rest: back down)
+QVR_TUNABLE(vr_walljump_leg_height, "0.45") // where the foot meets the wall: this share of the leg's length under the hip
+QVR_TUNABLE(vr_walljump_leg_reach, "0.95") // the leg's reach to the wall at most, a share of its length (the foot stops short of a farther wall)

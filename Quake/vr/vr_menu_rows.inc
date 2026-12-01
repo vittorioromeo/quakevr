@@ -2658,6 +2658,11 @@ QVR_TOGGLE(vr_slide_camera, "Slide View",
 QVR_SLIDER(vr_slide_camera_time, "Slide View Time", 0.05f, 0.5f, 0.01f, "%.2f s", noExt,
     "Sliding (VR): how long the view takes down into the slide and back up after it, eased without overshoot "
     "(vr_slide_camera_time).")
+QVR_TOGGLE(vr_walljump, "Wall Jumps",
+    "Press jump in the air by a wall (just before you reach it or just after you leave it) to kick off it: you bounce off "
+    "like a ball off a cushion, a little higher, keeping most of your speed, steered a little by your move and your view. "
+    "Costs stamina; a few in one jump, never twice off the same wall. On the desktop screen and in a headset alike; in "
+    "multiplayer the host's setting counts. Every number: Tunables > Movement > Wall Jumps (vr_walljump).")
 QVR_CYCLE(vr_snap_turn, "Turning",
     "Smooth: the turning stick turns you steadily (Turn Speed). Snap: each push turns you at once by the angle.",
     {0.f, "Smooth"}, {30.f, "Snap 30"}, {45.f, "Snap 45"}, {90.f, "Snap 90"})

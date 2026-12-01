@@ -5020,6 +5020,8 @@ QVR_CVAR(vr_slide_body, "1", CVAR_ARCHIVE)              // vr_slide: the drawn b
 QVR_CVAR(vr_slide_legs, "1", CVAR_ARCHIVE)              // vr_slide_body: the hips and legs point the slide's way, the chest turned back to the tracked body's, as the flat slide's (vr_flat_slide_legs and its tunables; slide::legsTurnStep; his ask, 2026-11-21); 0 the legs face the tracked body
 QVR_CVAR(vr_slide_camera, "1", CVAR_ARCHIVE)            // vr_slide: the view (the head, eyes, hands and body with it) eases down to the flat slide's eye height while sliding and back up after, on top of the tracked head (vr_slide.cpp viewDrop); 0 the view stays at the real head
 QVR_CVAR(vr_slide_camera_time, "0.15", CVAR_ARCHIVE)    // vr_slide_camera: seconds (0.05..0.5) the view takes down and back up (95% of the way; critically damped, no overshoot)
+QVR_CVAR(vr_walljump, "1", CVAR_ARCHIVE | QVR_RULE)     // wall jumps, flatscreen and headset (his ask 2026-12-01): jump pressed in the air by a wall bounces him off it (vr_walljump_*; vr_walljump.cpp); 0 off
+QVR_CVAR(vr_walljump_debug, "0", 0)                     // prints each wall jump (its way in and out, the wall, the stamina, the sounds; vr_walljump.cpp)
 QVR_CVAR(vr_flat_speed_fov, "1", CVAR_ARCHIVE | QVR_OWN)          // flatscreen play: faster than the run along the floor (a slide, a bunny hop chain) the view widens, eased (vr_flat_speed_fov_*; vr_flatspeedfov.cpp); 0 off
 QVR_CVAR(vr_flat_speed_fov_max, "1.2", CVAR_ARCHIVE | QVR_OWN)    // the speed FOV: the field of view times this at vr_flat_speed_fov_top and faster (1..1.5)
 QVR_CVAR(vr_flat_speed_fov_from, "350", CVAR_ARCHIVE)   // the speed FOV: none up to this speed along the floor (units/s; 320: the run, sv_maxspeed)

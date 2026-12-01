@@ -30,7 +30,7 @@ inline constexpr Tunable vr_drips_blood_ragdoll{"vr_drips_blood_ragdoll", "20", 
 inline constexpr Tunable vr_drips_blood_hit{"vr_drips_blood_hit", "1", tunableValue("1")};
 inline constexpr Tunable vr_drips_blood_marks{"vr_drips_blood_marks", "0.25", tunableValue("0.25")};
 #else
-extern Tunable tunables[2965]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2986]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_drips_rate = tunables[2692];
 inline constexpr Tunable& vr_drips_curve = tunables[2693];
 inline constexpr Tunable& vr_drips_dry_motion = tunables[2694];
