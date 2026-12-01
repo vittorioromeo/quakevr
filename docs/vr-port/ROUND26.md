@@ -15074,3 +15074,21 @@ B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` p
 ## tunablesdep (menuvis tree)
 
 Root cause of "renumbered tunables / edited headers or unity members do not rebuild": the ccache build (CMake default for clang-cl: a .d file via -clang:-MD -clang:-MF) got no .d on a cache hit, so Ninja recorded 0 header deps for every cached object (927 of 1043). CMakeLists.txt (QVR_CCACHE) now uses /showIncludes (deps=msvc), which ccache replays on a hit: ninja -t deps lists headers for all but 2 objects; editing a unity member (gu_ad_breakable) or tunables/vr_tunables_misc_2.hpp rebuilds its dependents (vr_tunables.cpp: its static_asserts then catch a stale table). First build after this change recompiles everything (new cache keys).
+
+## Flat rope hands, ropeclimb3b: the thumb "regression" was stale builds; pace and wrist (branch agent/ropeclimb3, 2026-12-01)
+- The thumb/pole failures ropeclimb3 chased were stale objects, not its code: the old ninja/ccache builds did not rebuild
+  the includers of renumbered tunables headers, vr_cvars.inc or vr_view_internal.hpp (mantle3's SeatView change hid
+  the main hand's rig: "0 hands"). After `ninja -t clean` and a full build: climb3 10/0, pole 10/0, chain 6/0 at the
+  branch's defaults. (origin/next itself, built stale, had also failed them.)
+- Pace: `vr_flat_rope_climb_speed` (new, 100; the flat rope climb had used vr_flat_ladder_speed), hand gap 14 -> 16:
+  the hands change every 0.16 s (was 0.12-0.14). 64 reads calmer (0.25 s) but a chain climbed that slowly no longer
+  clinks (vr_physsound_chain_speed 60): left at 100 for him to choose.
+- Wrist: vr_flat_rope_wrist_slant 35 -> 50. climb3 bend mean 24 -> 21-23, worst frame 44 -> 42 (the higher hand, its
+  forearm 60-73 degrees up, the hand only ~35: a fist round an upright rope can't follow it further). Sweeps (climb3):
+  slant 60 max 43, wrist_yaw 60 max 62, yaw 90 max 44, roll 15 max 48 (thumb fails), vr_rope_elbow_wide 2 max 39 (shared
+  with VR, not changed). The <= 25 target needs the hands lower relative to the shoulders (flatRopeFrame's `highest`
+  bound lets the body rise until the higher hand is at the shoulder) or a different grip channel: not done.
+- Pose shots (`vr_rope_flat_test <mode> pose`) now look down at the hands from outside (orbit -55 / 205, 52 away);
+  after PNGs: scratch/ropeclimb3_shots/after_{rope,pole,chain,strung,strungpole}.png. The pose mode's own runs fail one
+  check each on rope and chain (its pitch override), the plain modes are green.
+- Not done: monkey bars (horizontal) pose untouched; menu_paths.txt regenerated.
