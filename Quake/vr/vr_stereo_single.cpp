@@ -635,6 +635,10 @@ void endEye()
 
 void endFrame()
 {
+    if((vr_stereo_single_ran.value != 0.f) != state.active)
+    {
+        Cvar_SetROM(vr_stereo_single_ran.name, state.active ? "1" : "0"); // (read-only to the console)
+    }
     state.active = false;
     state.captured = false;
     state.viewReady = false;
