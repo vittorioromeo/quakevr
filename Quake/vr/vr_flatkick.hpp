@@ -158,7 +158,12 @@ struct GameReport
     float missPaid{0.f};     // ... the last one's stamina asked
     float staggerCarry{0.f}; // the last flat blow's stagger's planned carry (units: ragdollStagger)
     int   tiredStaggers{0};  // flat blows out of stamina that staggered a monster all the same (VR_Knockdown_Try)
-    float tiltPitch{0.f};    // kickaim: the last kick's camera tilt (Aim's)
+    // stagger2: flat blows on a monster already staggering (VR_Knockdown_Restagger), those that toppled it, the last
+    // one's topple chance.
+    int   restaggers{0};
+    int   restaggerTopples{0};
+    float restaggerChance{0.f};
+    float tiltPitch{0.f}; // kickaim: the last kick's camera tilt (Aim's)
     float tiltYaw{0.f};
     float viewPitch{0.f}; // ... the player's view pitch it was made from (the server's, degrees down +)
     bool  jump{false};    // jumpkick: the last kick was a jumping one (its Jumping multipliers)
@@ -431,5 +436,8 @@ void spotPrint(const char* from);
 // vr_flat_kick_spot_test (vr_flatkick_spot.cpp): its command; its step once a frame (from frame()).
 void spotTestInit();
 void spotTestFrame();
+// vr_flat_restagger_test (vr_flatkick_restagger.cpp; stagger2): its command; its step once a frame (from frame()).
+void restaggerTestInit();
+void restaggerTestFrame();
 
 } // namespace qvr::flatkick

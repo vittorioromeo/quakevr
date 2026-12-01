@@ -1323,6 +1323,10 @@ za::Vector<Item> pageDebugReports()
                   "the torso aim's range but past the sweep's reach (missed, as foretold), one close (hit, as foretold, at the "
                   "aim's height); looking down, the stomp's spot; nothing ahead, no body; the marker drawn. Ends "
                   "\"flat_kick_spot_test: N passed, M failed\"."),
+        command("Shove Again Test", "map vrtesthall; god; notarget; vr_flat_restagger_test")
+            .help("vr_flat_restagger_test: flat-screen, a grunt shoved, then shoved again while it staggers: it goes farther "
+                  "than shoved once, and at the game's knockdown chance it mostly topples at once (Shove Again rows). Ends "
+                  "\"flat_restagger_test: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),
