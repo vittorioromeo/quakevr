@@ -858,6 +858,11 @@ QVR_CVAR(vr_stereo_single, "0", CVAR_ARCHIVE)
 // Debug > Profiling and Memory > Single-Pass Stereo's Passes: what the multiview pass draws (the rest per eye), bits:
 // 1 the opaque world and brush models, 2 the alias models (not the view entities); 3 both
 QVR_CVAR(vr_stereo_single_passes, "3", CVAR_NONE)
+// Debug > Profiling and Memory > Eyes Straight Into Images (questopt6d): 0 the eyes never drawn straight into the headset's
+// images (vr_stereo.cpp: through the post-process, as single-pass stereo and bloom take them): the A/B of what drawing
+// straight in saves against the same path two-pass; 1 (default) whenever it can (the Quest with its foveation on)
+QVR_CVAR(vr_eye_direct, "1", CVAR_NONE)
+QVR_CVAR(vr_stereo_single_ran, "0", CVAR_ROM) // (read-only: 1 when the last frame's eyes were single-pass; tests wait on it: stereo_single_es_test.sh)
 // 1: a line a second in qvr_openxr.txt while VR runs: the frames (rendered, the last one shown again, without layers),
 // the display periods missed, and each OpenXR call's time (average and worst), the session's state; 0 none.
 QVR_CVAR(vr_xr_log_timing, "0", CVAR_NONE) // (1 before vr_cfg_version 202)

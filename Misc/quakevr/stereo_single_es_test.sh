@@ -1,0 +1,46 @@
+#!/bin/bash
+# stereo_single_es_test.sh <agent> -- single-pass stereo (vr_stereo_single) under the Quest's OpenGL ES profile
+# (QUEST_OPTIMISATIONS.md, questopt6d): -glescompat with clip control and texture views kept (QVR_GLES_DEBUG=keep:views:
+# the Quest's Adreno has GL_OES_texture_view; the PC's driver lists no ES one), the Quest preset at a fixed size. e1m1,
+# four grunts and the limb test's gore, the game paused and the particles frozen; both eyes saved two-pass, then
+# single-pass (its programs' twins compiled meanwhile) of the same still scene.
+# Checks: the shot frames single-pass and no program drawn in the pass without its twin (the world's array twins and
+# the alias forms the ES profile draws with: drawn without one they filled both layers from the first view); each eye
+# identical to two-pass (0 pixels differ); every ES program's multiview twin builds (vr_multiview_check).
+# Prints PASS/FAIL lines and `stereo_single_es: N passed, M failed`; exits 1 on a failure.
+AGENT=${1:-quest}
+source "$(dirname "$0")/qvrtest.sh"
+S=$TREE/scratch/stereo_single_es; mkdir -p "$S"
+GAME=$KIT/bases/$AGENT/qbase/quakevr
+SHOT="vr_eyeshot 1; wait3"
+GRUNTS="vr_physics_spawn monster_army 56 -30;vr_physics_spawn monster_army 56 30;vr_physics_spawn monster_army 64 0;vr_physics_spawn monster_army 80 -55"
+# (600 paused frames: what the pause still changes settled; then single-pass on, its twins compiled in the driver's
+# background: vr_stereo_single_ran says when a frame ran single-pass)
+SCRIPT="vr_standalone_preset 0; vr_dynres 0; sv_random_seed 7; vr_particle_seed 7; map e1m1; wait120; god 1; notarget"
+SCRIPT="$SCRIPT; setpos 1312 1150 -240 0 270 0; wait60; $GRUNTS; wait30; vr_limb_test 10; wait150; pause; vr_particle_freeze 1"
+SCRIPT="$SCRIPT; wait600; $SHOT; vr_stereo_single 1; vr_waituntil vr_stereo_single_ran == 1 20000; vr_stereo_single_info; $SHOT; vr_stereo_single_info"
+SCRIPT="$SCRIPT; vr_multiview_check; toggleconsole; quit"
+started="$S/started"
+touch "$started"
+QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1 QVR_GLES_DEBUG=keep:views bash $KIT/run.sh $AGENT -Timeout 600 \
+    -Filter "vr_stereo_single [01]|programs drawn|not ported|twin failed|vr_multiview_check|rror" \
+    -QuitOn "^vr_multiview_check: [0-9]+ passed" -Script "$SCRIPT" > "$S/run.log" 2>&1
+n=0
+for f in $(ls -tr "$GAME"/eyeshots/*_L.png 2>/dev/null); do
+    if [ "$f" -nt "$started" ]; then n=$((n + 1)); cp "$f" "$S/shot$n.L.png"; cp "${f%_L.png}_R.png" "$S/shot$n.R.png"; fi
+done
+# (the info line after the shot: the frames since the one before it, the shot's among them)
+info=$(grep -a -A1 "vr_stereo_single 1:" "$S/run.log" | tr '\n' ' ')
+check $(grep -qE "multiview available; 3 of 3 frames single-pass" <<<"$info" && echo 1 || echo 0) "the shot frames single-pass"
+check $(grep -qE " 0 programs drawn in the pass without one" <<<"$info" && ! grep -qaE "not ported|twin failed" "$S/run.log" && echo 1 || echo 0) \
+    "no program drawn in the multiview pass without its twin"
+for eye in L R; do
+    if [ "$n" -ge 2 ]; then
+        d=$(python -c "import sys; sys.path.insert(0, sys.argv[1]); from pixdiff_ab import read_png; a, b = read_png(sys.argv[2])[2], read_png(sys.argv[3])[2]; print(-1 if len(a) != len(b) else sum(a[i:i + 3] != b[i:i + 3] for i in range(0, len(a), 3)))" \
+            "$TREE/Misc/quakevr" "$S/shot1.$eye.png" "$S/shot2.$eye.png" 2>/dev/null)
+    fi
+    check $([ "$n" -ge 2 ] && [ "$d" = "0" ] && echo 1 || echo 0) "eye $eye single-pass identical to two-pass (${d:-no shots}: pixels differing)"
+done
+expect_verdict "$(cat "$S/run.log")" "vr_multiview_check" "every ES program's multiview twin builds"
+verdict
+exit $fail

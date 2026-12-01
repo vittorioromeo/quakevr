@@ -378,14 +378,46 @@ static GLuint GL_CreateProgramFromSources (int count, const GLchar **sources, co
 			q_strlcpy (src->macros, macros, sizeof (src->macros));
 			q_strlcpy (src->name, name, sizeof (src->name));
 			// the ported passes' (STEREO.md): the world's solid and fence surfaces and its depth pre-pass, the alias models
+			// (and their forms, which the ES profile draws them with: questopt6d; the body's is a view entity's, per eye)
 			src->ported = !strncmp (name, "world|", 6) || !strncmp (name, "world pdo|", 10) || !strncmp (name, "world depth", 11) ||
-				!strncmp (name, "world decal retro|", 18) || !strncmp (name, "world pdo decal retro|", 22) || !strncmp (name, "alias|", 6);
+				!strncmp (name, "world decal retro|", 18) || !strncmp (name, "world pdo decal retro|", 22) || !strncmp (name, "alias|", 6) ||
+				!strncmp (name, "alias opaque|", 13) || !strncmp (name, "alias plain|", 12) || !strncmp (name, "alias gore|", 11) ||
+				!strncmp (name, "alias skin|", 11) || !strncmp (name, "alias lean|", 11);
 			gl_multiview_unprepared = gl_multiview_unprepared || src->ported;
 		}
 		else if (count == 2 && !gl_multiview_compile)
 			gl_progsources_dropped++;
 		return program;
 	}
+}
+
+/*
+====================
+GL_WorldArraysRegister -- QVR
+
+An array twin (`twin`, made from `src` with `macros`) among the programs with sources, as a ported pass's own, so that
+the multiview pass draws its multiview twin (QVR_WORLD_ARRAYS and QVR_MULTIVIEW: GL_MultiviewProgram, made ahead by
+GL_MultiviewPrepare, checked by GL_MultiviewCheck). Without it the pass drew the array twin itself: the driver drew the
+first view into both layers (the right eye's world seen from the left eye under the ES profile; questopt6d). False:
+no room for it (the sources' list full, or its macros too long): the caller keeps the bound path.
+====================
+*/
+static qboolean GL_WorldArraysRegister (const glprogsource_t *src, GLuint twin, const char *macros)
+{
+	glprogsource_t *entry;
+	if (gl_num_progsources >= (int) countof (gl_progsources) || strlen (macros) >= sizeof (entry->macros))
+		return false;
+	entry = &gl_progsources[gl_num_progsources++];
+	memset (entry, 0, sizeof (*entry));
+	entry->program = twin;
+	entry->sources[0] = src->sources[0];
+	entry->sources[1] = src->sources[1];
+	q_strlcpy (entry->macros, macros, sizeof (entry->macros));
+	q_strlcpy (entry->name, src->name, sizeof (entry->name));
+	entry->ported = true;
+	entry->arraytried = true; // (an array twin has none of its own)
+	gl_multiview_unprepared = true;
+	return true;
 }
 
 /*
@@ -429,6 +461,8 @@ GLuint GL_WorldArraysProgram (GLuint program, qboolean *depthonly)
 		if (key && (src->arraytwin = GL_ProgramFromCache (key, src->name)) != 0) // (the program cache)
 		{
 			gl_arrays_compile = 0;
+			if (!GL_WorldArraysRegister (src, src->arraytwin, macros))
+				src->arraytwin = 0;
 			return src->arraytwin;
 		}
 		gl_progcache_key = key; // (its binary kept once linked: GL_CreateProgramFromShaders)
@@ -447,6 +481,8 @@ GLuint GL_WorldArraysProgram (GLuint program, qboolean *depthonly)
 	if (gl_arrays_compile != 1)
 		src->arraytwin = 0;
 	gl_arrays_compile = 0;
+	if (src->arraytwin && !GL_WorldArraysRegister (src, src->arraytwin, macros))
+		src->arraytwin = 0; // (its program stays among gl_programs: freed with them)
 	return src->arraytwin;
 }
 
@@ -542,8 +578,12 @@ static GLuint GL_MultiviewProgram (GLuint program)
 		glprogsource_t *src = &gl_progsources[i];
 		if (src->program != program)
 			continue;
-		if (!src->ported)
+		if (!src->ported) // (a pass drawn there that is not ported: its draws would fill both layers from the first view)
+		{
+			gl_multiview_missing++;
+			src->missing++;
 			break;
+		}
 		if (!src->tried)
 			GL_MultiviewMake (src, false);
 		if (src->twin && !src->pending)
@@ -642,7 +682,8 @@ void GL_MultiviewStats (int *twins, int *missing)
 		if (gl_progsources[i].twin)
 			++*twins;
 		if (gl_progsources[i].missing)
-			Con_Printf ("  %s: its twin failed, %d uses\n", gl_progsources[i].name, gl_progsources[i].missing);
+			Con_Printf ("  %s: %s, %d uses\n", gl_progsources[i].name, gl_progsources[i].ported ? "its twin failed" : "not ported",
+				gl_progsources[i].missing);
 		gl_progsources[i].missing = 0;
 	}
 	*missing = gl_multiview_missing;

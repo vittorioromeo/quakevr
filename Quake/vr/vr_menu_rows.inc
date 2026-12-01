@@ -6565,6 +6565,10 @@ QVR_TOGGLE(vr_stereo_single, "Single-Pass Stereo (Experimental)",
     "vr_stereo_single: the opaque world, brush models and the models away from the eyes drawn once for both "
     "eyes (GL_OVR_multiview2) instead of once per eye; the rest is still drawn per eye. Less CPU per frame, "
     "the same images (docs/vr-port/STEREO.md). Off with MSAA, or when the driver lacks multiview.")
+QVR_TOGGLE(vr_eye_direct, "Eyes Straight Into Images",
+    "vr_eye_direct: on the Quest with its foveation, each eye's scene drawn straight into the headset's image (no "
+    "post-process pass, the runtime's foveation on the scene). Off: through the post-process as on the PC (the A/B "
+    "against single-pass stereo, which always goes that way).")
 QVR_TOGGLE(vr_cache_shipped, "Read the Shipped Cache",
     "On: the derived data shipped for Quake VR's own maps (the hub's collision trees and light grid, made at "
     "release time: quakevr/cache_shipped) is read where your own cache has no file. Off: made as if it weren't "
