@@ -43,28 +43,30 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    54 // (54: each player's control scheme: the "vr_scheme" client command, a scheme byte in QVR_SVC_PLAYERPOS's
-       // records, nameicons; 53: vr_pouch_grab_button a per-player preference, vr_prefs's 36 values, pouchtrigger; 52:
-       // splitmenu2, each player's Player Effects Hue: the "vr_hue" client command, a hue byte in QVR_SVC_PLAYERPOS's
-       // records; 51: 51: vr_player_plates a per-player preference, each player's armour look his own, vr_prefs's 35
-       // values, splitmenu; QVR_SVC_PLAYERPOS 60, the other players' places for their markers, coopmarkers; 50: the
-       // avatar's ammo pouch's left half (kind, count) and the gun look's ammo-follows-its-rounds bit, ammomags; 49:
-       // Show Melee Arcs' armed humanoids' swings to the remote clients drawing them, QVR_SVC_MELEEARC 59 and the
-       // "vr_meleearcs_want" client command, mparcs; 48: weapon attachments: QVR_SVC_WEAPONATTACH 58, an attachment
-       // byte in each gun look and holstered gun of the avatar, attach1; 47: the move's .handsynth a short, 256 the
-       // flat two-fisted blow, flatmelee6; 46: each player's holsters' places in his avatar calibration, vr_avatarcal 5
-       // and QVR_SVC_AVATARCAL's 84 fields, holstersync; 45: QVR_SVC_CAMPAIGN 57, the server's campaign to a joining client,
-       // mpcampaign; 44: the room-scale budget left in QVR_SVC_PREDICT, onecopy (review B6); 43: QVR_SVC_BOTPATH 53,
-       // flakehunt; QVR_SVC_HUMLOOK 54, humrepl; and 42 was two wires: syncfix4 coarsened the worn gear in the move and
-       // added QVR_SVC_EJECTOTHER 52 after ragsync had shipped 42, mpopen; 42: the ragdolls' parts in the snapshot,
-       // QVR_SVC_RAGPOSE, ragsync; a bot's weapons placed by the server in its avatar, bots3; the players' worn gear in
-       // the move and the avatar, their power-ups in its gear byte, a bot's holstered weapons, syncfix; 41: the
-       // players' guns' looks and torches in the avatar, their torch in the move, wpnsync; 40: a connect request gets a
-       // slot only with the server's cookie for its address, CCREP_CHALLENGE, mpfix A1; 39: the channels' first
-       // sequences drawn at random by each side, in the connect request and the accept, review 2026-11-18 finding 2;
-       // 38: what a remote client's hands hold, and where (QVR_SVC_HELDPLACE), B27; 37: the movers' exact places and
-       // the server's tick in the predict state, B24; 36: one server socket for every client, B23; 35: bots' hands
-       // solved by the clients, B11 part 3; 34: B13's selective acks, the version in the accept reply)
+    55 // (55: each player's control scheme: the "vr_scheme" client command, a scheme byte in QVR_SVC_PLAYERPOS's
+       // records, nameicons; 54: each player's body action -- the kick, stomp, leg sweep, wall kick -- in his body
+       // pose, the move's and the avatar's: flatanimsync; 53: vr_pouch_grab_button a per-player preference, vr_prefs's
+       // 36 values, pouchtrigger; 52: splitmenu2, each player's Player Effects Hue: the "vr_hue" client command, a hue
+       // byte in QVR_SVC_PLAYERPOS's records; 51: 51: vr_player_plates a per-player preference, each player's armour
+       // look his own, vr_prefs's 35 values, splitmenu; QVR_SVC_PLAYERPOS 60, the other players' places for their
+       // markers, coopmarkers; 50: the avatar's ammo pouch's left half (kind, count) and the gun look's
+       // ammo-follows-its-rounds bit, ammomags; 49: Show Melee Arcs' armed humanoids' swings to the remote clients
+       // drawing them, QVR_SVC_MELEEARC 59 and the "vr_meleearcs_want" client command, mparcs; 48: weapon attachments:
+       // QVR_SVC_WEAPONATTACH 58, an attachment byte in each gun look and holstered gun of the avatar, attach1; 47: the
+       // move's .handsynth a short, 256 the flat two-fisted blow, flatmelee6; 46: each player's holsters' places in his
+       // avatar calibration, vr_avatarcal 5 and QVR_SVC_AVATARCAL's 84 fields, holstersync; 45: QVR_SVC_CAMPAIGN 57,
+       // the server's campaign to a joining client, mpcampaign; 44: the room-scale budget left in QVR_SVC_PREDICT,
+       // onecopy (review B6); 43: QVR_SVC_BOTPATH 53, flakehunt; QVR_SVC_HUMLOOK 54, humrepl; and 42 was two wires:
+       // syncfix4 coarsened the worn gear in the move and added QVR_SVC_EJECTOTHER 52 after ragsync had shipped 42,
+       // mpopen; 42: the ragdolls' parts in the snapshot, QVR_SVC_RAGPOSE, ragsync; a bot's weapons placed by the
+       // server in its avatar, bots3; the players' worn gear in the move and the avatar, their power-ups in its gear
+       // byte, a bot's holstered weapons, syncfix; 41: the players' guns' looks and torches in the avatar, their torch
+       // in the move, wpnsync; 40: a connect request gets a slot only with the server's cookie for its address,
+       // CCREP_CHALLENGE, mpfix A1; 39: the channels' first sequences drawn at random by each side, in the connect
+       // request and the accept, review 2026-11-18 finding 2; 38: what a remote client's hands hold, and where
+       // (QVR_SVC_HELDPLACE), B27; 37: the movers' exact places and the server's tick in the predict state, B24; 36:
+       // one server socket for every client, B23; 35: bots' hands solved by the clients, B11 part 3; 34: B13's
+       // selective acks, the version in the accept reply)
 // A remote client's moves (vr/vr_netmove.hpp: quantized deltas with repeats; the loopback's stay clc_move; MP_PLAN.md, B7).
 #define QVR_CLC_MOVES 16
 // A client's voice frames (vr/vr_voicechat.hpp: Opus, 20 ms each; MP_PLAN.md, B10v), after his move.

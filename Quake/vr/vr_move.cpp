@@ -388,6 +388,7 @@ void writeBodyPose(sizebuf_t* buf, const VrBodyPose& p)
         MSG_WriteShort(buf, za::clamp(static_cast<int>(za::round(p.headHeight * 1000.f)), -32767, 32767));
         MSG_WriteShort(buf, za::clamp(static_cast<int>(za::round(p.standingHeight * 1000.f)), -32767, 32767));
         MSG_WriteByte(buf, za::clamp(static_cast<int>(za::round(p.leanHold * 255.f)), 0, 255));
+        bodyaction::write(buf, p.action); // (flatanimsync)
     }
 }
 
@@ -401,6 +402,7 @@ VrBodyPose readBodyPose()
         p.headHeight     = static_cast<float>(MSG_ReadShort()) / 1000.f;
         p.standingHeight = static_cast<float>(MSG_ReadShort()) / 1000.f;
         p.leanHold       = static_cast<float>(MSG_ReadByte()) / 255.f;
+        p.action         = bodyaction::read(); // (flatanimsync)
     }
     return p;
 }

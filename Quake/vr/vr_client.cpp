@@ -667,9 +667,10 @@ void poseMove(VrMove& move)
         move.body.headHeight     = hs.headHeight;
         move.body.standingHeight = hs.standingHeight;
         move.body.leanHold       = hs.leanHold;
-        view::netHolsters(move.holsters); // (and his holsters: B6b)
-        flashlight::netLamp(move.lamp);   // (and his torch: wpnsync)
-        view::netGear(move.gear);         // (and his worn gear: syncfix)
+        move.body.action         = bodyaction::local(); // (flatanimsync: his kick, stomp, sweep, wall kick)
+        view::netHolsters(move.holsters);               // (and his holsters: B6b)
+        flashlight::netLamp(move.lamp);                 // (and his torch: wpnsync)
+        view::netGear(move.gear);                       // (and his worn gear: syncfix)
     }
 
     move.headVel = hs.headVel;

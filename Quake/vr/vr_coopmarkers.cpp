@@ -626,7 +626,7 @@ void qvr::coopmarkers::parse()
             o[k] = MSG_ReadCoord(cl.protocolflags);
         }
         const int hue    = MSG_ReadByte(); // (splitmenu2: his hue, QVR_NET_VERSION 52)
-        const int scheme = MSG_ReadByte(); // (nameicons: his control scheme, QVR_NET_VERSION 54)
+        const int scheme = MSG_ReadByte(); // (nameicons: his control scheme, QVR_NET_VERSION 55)
         if (slot >= 0 && slot < MAX_SCOREBOARD)
         {
             VectorCopy(o, cl.qvr_playerpos[slot]);

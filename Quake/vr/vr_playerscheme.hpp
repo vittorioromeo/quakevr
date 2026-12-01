@@ -9,7 +9,7 @@
 //     IN_SeatUsesGamepad; else keyboard and mouse) and sends it to its server when it changes ("vr_scheme <n>": live as
 //     the player picks up the pad or touches the keyboard);
 //   - the server keeps it by slot and sends it on with the other players' places (a byte in QVR_SVC_PLAYERPOS's records,
-//     beside the hue: QVR_NET_VERSION 54); each client keeps them in cl.qvr_playerscheme. Splitscreen seats, the mixed
+//     beside the hue: QVR_NET_VERSION 55); each client keeps them in cl.qvr_playerscheme. Splitscreen seats, the mixed
 //     desk seat and online players all take that one path.
 //   - the icons are a few flat four-cornered shapes in a 24 x 16 box (icon()): crisp at any size, drawn in the marker's
 //     colour with dark cut-outs, on the flat screen (Draw_FillQuad) and in a headset (text3d::queueOverlayShape).

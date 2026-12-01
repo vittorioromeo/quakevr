@@ -1155,11 +1155,13 @@ extern "C" int VR_SkinNormalsPost(gltexture_t* glt, const byte* data, int kind, 
         return 0;
     // the oldest ones done already, while they are: committed now, in the order posted (no waiting; their texels not
     // held until the first frame: a map's first load posts 550 of them)
+    // (each taken out of the list before its commit: a print there may redraw the screen, whose join empties the list)
     while (!pendingSkinNormals.empty() && pendingSkinNormals.front().done.ready())
     {
         QVR_TRACY_SCOPE(tracyCommit, "skin normal map committed (done)"); // (Tracy builds only)
-        TexMgr_SkinNormalsCommit(pendingSkinNormals.front());
+        PendingSkinNormal done = ZA_MOVE(pendingSkinNormals.front());
         pendingSkinNormals.erase(pendingSkinNormals.begin());
+        TexMgr_SkinNormalsCommit(done);
     }
     QVR_TRACY_SCOPE(tracyPost, "skin normal map posted");
     auto             job = za::makeUnique<SkinNormalJob>();

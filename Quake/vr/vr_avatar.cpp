@@ -856,13 +856,16 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
             bone->rot = b.lieRoll * bone->rot;
         }
     }
-    // The front kick's lean back (flat-screen play, vr_flatkick.cpp; his own body only): the trunk about the neck's top
-    // as the pitch's, so the head stays at the eyes and the hips come forward under the kick.
-    if (crouchPose && !posingOther())
+    // The front kick's lean back (flat-screen play, vr_flatkick.cpp; every body's, from its player's body action:
+    // flatanimsync): the trunk about the neck's top as the pitch's, so the head stays at the eyes and the hips come
+    // forward under the kick.
+    if (crouchPose)
     {
-        if (const float lean = flatkick::torsoLean(); lean != 0.f)
+        // (stomp3: a stomp's twist to the left about the up axis, on top.)
+        if (const float lean = flatkick::torsoLean(), twist = flatkick::torsoTwist(); lean != 0.f || twist != 0.f)
         {
-            const glm::mat3 kickTurn = glm::mat3_cast(glm::angleAxis(glm::radians(lean), b.left));
+            const glm::mat3 kickTurn = glm::mat3_cast(glm::angleAxis(glm::radians(twist), glm::vec3{0.f, 0.f, 1.f}) *
+                                                      glm::angleAxis(glm::radians(lean), b.left));
             for (Bone* bone : {&p, &sp, &c})
             {
                 bone->pos = top + kickTurn * (bone->pos - top);
@@ -2845,9 +2848,13 @@ glm::vec3 poseOther(int                 player,
         o = Other{}; // (out of sight a while, or another player in the slot: his feet placed afresh)
     }
     swapOther(o);
-    subject                = &who;
+    subject = &who;
+    // (flatanimsync: his body action posed by the actions' own code, from his avatar: what they read of a body his)
+    const bodyaction::Actor actor{who.action, s.headAngles[YAW], who.onGround, s.playerOrigin, who.player};
+    bodyaction::setPosingOther(&actor);
     const glm::vec3 origin = pose(s, model, ent, handPoses, true); // (seen from outside: always with legs)
-    subject                = nullptr;
+    bodyaction::setPosingOther(nullptr);
+    subject = nullptr;
     swapOther(o);
     o.frame   = host_framecount;
     o.posedAt = realtime;
