@@ -133,6 +133,11 @@ struct GameReport
     float strikeSpeed{0.f}; // the last kick's foot speed on a weapon (m/s: gameStrikeSpeed)
     glm::vec3 footFrom{0.f}; // the last kick's foot path (footPath: the hip to full extension)
     glm::vec3 footTo{0.f};
+    // kickmelee2: the foot's melee hits (VR_FlatKick_Melee: a body or a damageable thing struck as a punch strikes), all kicks.
+    int footMelee{0};
+    int footLanded{0};       // ... that T_Damage_VRMelee counted as a melee blow landed on it (vr_melee_blows)
+    float footZone{-1.f};    // the last one's hit zone (hit_zone: -1 none read)
+    float footDamage{0.f};   // ... the health it took
 };
 [[nodiscard]] GameReport& gameReport();
 

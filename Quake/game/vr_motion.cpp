@@ -77,6 +77,10 @@ Str VR_Motion_HandSub (float xHand)
 	{
 		return Str (QSTR(53501, "off"));
 	}
+	if (xHand == qc::VR_HAND_FOOT)
+	{
+		return Str (PR_SetEngineString ("foot")); // (kickmelee2: the kick's foot)
+	}
 	// return "both";
 	return Str (QSTR(60186, "both"));
 }

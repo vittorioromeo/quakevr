@@ -154,7 +154,7 @@ namespace glm
 	GLM_FUNC_QUALIFIER int iround(genType const& x)
 	{
 		GLM_STATIC_ASSERT(glm::qstd::numeric_limits<genType>::is_iec559 || GLM_CONFIG_UNRESTRICTED_FLOAT, "'iround' only accept floating-point inputs");
-		assert(static_cast<genType>(0.0) <= x);
+		GLM_QVR_ASSERT(static_cast<genType>(0.0) <= x);
 
 		return static_cast<int>(x + static_cast<genType>(0.5));
 	}
@@ -163,7 +163,7 @@ namespace glm
 	GLM_FUNC_QUALIFIER uint uround(genType const& x)
 	{
 		GLM_STATIC_ASSERT(glm::qstd::numeric_limits<genType>::is_iec559 || GLM_CONFIG_UNRESTRICTED_FLOAT, "'uround' only accept floating-point inputs");
-		assert(static_cast<genType>(0.0) <= x);
+		GLM_QVR_ASSERT(static_cast<genType>(0.0) <= x);
 
 		return static_cast<uint>(x + static_cast<genType>(0.5));
 	}

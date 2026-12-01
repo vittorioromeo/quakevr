@@ -9,14 +9,14 @@ namespace glm
 	template<typename T, qualifier Q>
 	GLM_FUNC_QUALIFIER typename tdualquat<T, Q>::part_type & tdualquat<T, Q>::operator[](typename tdualquat<T, Q>::length_type i)
 	{
-		assert(i >= 0 && i < this->length());
+		GLM_QVR_ASSERT(i >= 0 && i < this->length());
 		return (&real)[i];
 	}
 
 	template<typename T, qualifier Q>
 	GLM_FUNC_QUALIFIER typename tdualquat<T, Q>::part_type const& tdualquat<T, Q>::operator[](typename tdualquat<T, Q>::length_type i) const
 	{
-		assert(i >= 0 && i < this->length());
+		GLM_QVR_ASSERT(i >= 0 && i < this->length());
 		return (&real)[i];
 	}
 
@@ -233,8 +233,8 @@ namespace glm
 	{
 		// Dual Quaternion Linear blend aka DLB:
 		// Lerp is only defined in [0, 1]
-		assert(a >= static_cast<T>(0));
-		assert(a <= static_cast<T>(1));
+		GLM_QVR_ASSERT(a >= static_cast<T>(0));
+		GLM_QVR_ASSERT(a <= static_cast<T>(1));
 		T const k = dot(x.real,y.real) < static_cast<T>(0) ? -a : a;
 		T const one(1);
 		return tdualquat<T, Q>(x * (one - a) + y * k);

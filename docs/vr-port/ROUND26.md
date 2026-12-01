@@ -14101,6 +14101,22 @@ His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly
   480x270 per tile at 4 seats, 640x180 -> 960x270 at 2; FSR 360x202 -> 480x270). Shots for review:
   `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
 - Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").
+
+## includes14: q_defs.h, q_filefwd.h and GLM without the C runtime's base (branch agent/includes14, 2026-12-01)
+
+Build speed only, no behaviour change (brief includes14; build only, his rule for include work). q_defs.h's stdio/stdlib/
+string/ctype/time were already gone (includes-6); on clang-cl its `<stdint.h>` / `<limits.h>` / `<float.h>` still brought
+the UCRT's base (vcruntime.h, sal.h, corecrt.h). Now `Quake/q_cbase.h` gives the same types and macros from compiler
+builtins (real headers on Android / other compilers), q_filefwd.h declares FILE and time_t without `<sys/types.h>`, and
+the GLM fork's asserts are `GLM_QVR_ASSERT` (`<assert.h>` only without NDEBUG). TUs that reach no runtime header: 8 -> 750
+of 1409 (719 of the 723 game TUs). ~6-7 ms a TU (no PCH): game_rt.h 37.2 -> 29.9 ms, q_defs.h 17.9 -> 12.0, a whole game
+TU (world.cpp) 103 -> 98; full rebuild (Release, PCH, busy machine) 670 -> 600 compile CPU-s, frontend 231 -> 208.
+Tables, census and next steps: BUILD_SPEED.md "includes14".
+
+Checks: syntax-only compile of all 1409 TUs (0 failed), kit build, obj_compare.py --old-tree over all 1409 TUs: 1393
+identical, 0 differ, 16 old-side harness failures (openxr include path, vr_crash.cpp, box3d's C files: as includes13);
+Android build_native.sh (1356/1356). game_idiom_hash not run: every game object identical. Files: Quake/q_cbase.h (new), q_defs.h, q_endian.h, q_filefwd.h, the GLM fork (setup.hpp and 18
+files' assert calls). Scripts (scratch, not committed): census of the first runtime header per TU, interleaved A/B.
 ## Quest round 3: the world's GPU split, the room's simulation capped, co-op measured (branch agent/questopt6c, 2026-12-01)
 
 Tables and readings: QUEST_OPTIMISATIONS.md "The world's GPU is its geometry; the room's simulation capped; co-op measured".
@@ -14244,3 +14260,61 @@ correctly work in those situations, or only enable the dazzle pose when the huma
 - Measured on the headset (QUEST_OPTIMISATIONS.md "Single-pass stereo on the Quest"): -0.7 ms GPU and -1.2 ms CPU in
   ad_magna, +2 ms GPU in the hub and +1.4 in ad_tears against the shipped direct, foveated path; a black silhouette in
   the hub's left eye on the device only. Left off. Next: multiview straight into an array swapchain with its foveation.
+## kickmelee2: a kick's body hit is a punch's melee hit; the kick tests made stable (branch agent/kickmelee2, 2026-12-01)
+
+His words (words_1201v.md): kicks "should share the same code paths and interactions as other melee attacks such as
+punches, but with the added effect of shoving enemies as they do now." (kickmelee's Open: the body hit was still a shove.)
+
+- **The foot as a blow's hand:** `VR_HAND_FOOT` (-2, decls/vr_melee.h). `VR_Blow(VR_HAND_FOOT)` is the player's own foot blow
+  (new field `vr_blow_foot`, 4389); `VR_BlowHandVel(hand)` is VRGetHandVel for a blow's hand (the foot: its blow's way times
+  its speed). `VR_FlatKick_Melee` (vr_melee_bash.cpp) sets the foot blow as an unarmed blunt punch (mh_kind punch, mh_thing
+  fist, WID_FIST, mh_speed the kick's strike speed: vr_flat_kick_strike_speed, x vr_flat_kick_jump_push jumping; mh_c_pos
+  the contact, mh_way "kick"), hit kind MELEE with the foot's hand, vr_melee_blunt on, then a punch's hit (W_FistMelee's):
+  the fist's sound on what it met, the blunt hit layer, the blood, T_Damage_VRMelee. VR_Bash_Hit calls it for the kick in
+  place of the shove's T_Damage; the shove's push, pain, stagger and knockdown roll after it unchanged. VR_FlatKick_Strike
+  (a crate, an explosive box) goes through it too.
+- What it gains through T_Damage_VRMelee: the hit zone's damage (VR_Melee_Positional), teeth (VR_Teeth_Blow), the face
+  blow's choke, a blunt head pop or limb by the fist's blunt class (VR_Decap_HeadBlow, VR_Limb_Blow; the foot's velocity),
+  the melee stagger (VR_HitStagger_Melee), blunt gore, the melee knockdown trigger's blunt kind, Damage Numbers/dummy
+  ("foot"), motion events ("foot"), the melee blow counters. Those three gates (teeth, decap, limbs, `hit_hand < 0`) let the
+  foot through; every other path that reads a hand's weapon still skips hands under 0, so no held weapon's effects (a blade's
+  cut, decapitation, a two-fisted push, a held prop's impact rule, the strength cap, the hot blade, the damage-time parry:
+  the kick's weapon strike stands in, kickmelee). The melee push is skipped for the foot (its shove pushes).
+- **vr_flat_kick_jump_test 6/2 -> 8/0, stale test:** his promoted Jumping rows (vr_flat_kick_jump_target_up -10,
+  _foot_roll -50, "tunables: promote his values") move the jumping kick's leg off the ground kick's on purpose; the pose
+  comparison now runs with the eleven Jumping Target/Foot rows at 0 (restored for the `shots` kicks and at the end).
+- **vr_flat_legsweep_test 22/1 -> 23/0, stale test:** his promoted Camera: Follow 0.25 (was 1) pitches and drops the view
+  less, so halfway through the sweep the foot sits just under the screen's edge (y -1.33, view pitch 2.5, fov_y 73.7, eye
+  21.9 over the foot: now printed). The check keeps "ahead and low"; "on screen" only with Follow 1 or more.
+- **vr_flat_kick_disarm_test made deterministic:** each grunt is held still from the frame it is found (its yaw kept, its
+  think put off: no idle turn, no frames) till the blow; placed once its drawn gun is still (under 0.25 units a frame: its
+  idle sway is ~0.08) and placed again from where the drawn gun comes to rest until it is within 2 units (the drawn gun
+  follows a move several frames late; up to 6 placings); a disarm is judged on the gun it held at the blow (a disarmed
+  grunt picks a gun up off the floor once its think is back: "still armed" was that). New check per kick: the foot on its
+  body is a melee hit (GameReport footMelee, footLanded: T_Damage_VRMelee's vr_melee_blows on it, footZone, footDamage).
+- Tests (after merging origin/next): vr_flat_kick_jump_test 8/0, vr_flat_legsweep_test 23/0, vr_flat_kick_test 14/0, agrunt 19 5/0, 60 6/0, 94 15/0; vr_flat_kick_hit_test 16/1 ("the kick on the wall is a melee hit": the wall path is untouched here, not looked into); vr_flat_kick_disarm_test 23/1 or 22/2 in most runs, NOT yet 10 green in a row: the placing now lands the gun within 2 units at the blow, the remaining misses are a disarm counted (r.disarms +1) while the grunt reads as armed, mostly jumping kick 6 (open). The foot body check passes; one jumping kick read 0 damage (landed, zone 2) once.
+
+## A downed grunt aims its gun, not its forearm (branch agent/agrunt3fix2, 2026-12-01)
+
+- **246 fixed (the aim, not his grips).** A ragdoll's aimed arm (`vr_ragactive.cpp` aimFrame's reach without goals, and
+  raggoals' `aimGoals` Gun goal) reached along shoulder-to-target, leaving the gun's angle in the hand to the wrist; his
+  promoted grips (985374ebe) put the grunt's gun ~70 degrees off the limb (at the wrist's cone middle), past its 30-degree
+  wrist. New `detail::aimArmWay` (vr_ragactive.cpp, shared by both): the target's way turned by the gun's angle off the
+  limb (the gun's line `Aim::local` at the wrist joint's middle, `jointFrameA * inverse(jointFrameB)`, on the forearm as
+  it is now), less half the wrist's cone, which the wrist keeps (a gun near the forearm's line: the old way). A fixed
+  point: once the gun meets the target the way stays. `vr_debug_ragdoll 2`'s `ragaim:` line adds "N for its gun" (the
+  turn). Standing grunts need nothing: their gun is placed by the pose and the hand IK follows its grip.
+  246: 2/0 x4 drawn, 2/0 undrawn; agrunt batch (run_baseline `--groups agrunt`): 231 PASS, 3 FAIL: 92 (below), 231 (its
+  usual 2-4 adpose reach rows), 74 (downtug 16/21: its known ~1-in-4 flake; alone 22/22 undrawn, 21/22 drawn).
+- **92 not fixed: what differs undrawn.** Drawn and undrawn runs part from case 0 on (the first ragdoll's mesh-to-ragdoll
+  rms 5.81 vs 5.75 units): `vr_mock_hand_to ... agweapon` (vr_backend_mock.cpp weaponPoint) puts the hand where the
+  weapon is drawn (`disarmhull::weapon`: `hitreact::drawnWeapon`), else at its server place, and QC VR_AG_RagProp /
+  VR_AG_DrawnFrame (agdrawnframe) place a ragdoll's prop on its drawn frame. Both by design (the hand goes where you see
+  it), so every case's physics differs slightly; case 6 (a downed grunt's sword, pulled at 0.6 m/s) is marginal. The
+  baseline history: 92 undrawn passed 13 runs, failed 6 (11-28 23:30, 11-30 22:16, 12-01 01:16...), so not a new break.
+  In the failing history the body is dragged along with the sword: a downed tug counts only the stretch (`VR_AG_TugPull`:
+  m = 1 while the hand-to-pelvis stretch is under 5 cm), the stretch stays 0 (0 N at 1.0 and 1.5 s, the joint 224-268 N),
+  then `forearm_r at 8038 u/s (spin 538 rad/s): unstable?`, the hold is "left behind" (73 units) and the tug ends "torn
+  away". Tried: RagProp's undrawn bone from weapondrawnpose 36 instead of the nearest bone: no change (reverted). Lead for a
+  fix: a downed tug whose body is dragged (stretch ~0, the joint well over its still pull) should count the drag, and the
+  forearm's blow-up under a tug hold wants a speed cap; or judge case 6 drawn only.
