@@ -699,6 +699,11 @@ extern "C" const char* VR_ModelSkinName(const char* name)
     return modelmeta::identifyPath(name) == modelmeta::Id::VrtorchFire ? wallModelName : name;
 }
 
+extern "C" qmodel_t* VR_SharedSkinsSource(const char* name)
+{
+    return agarmor::skinSource(name); // (an armed humanoid's plate: vragarmor.mdl's skins, vr_agarmor.cpp)
+}
+
 // Each client frame, after the temp entities (CL_ReadFromServer, before VR_TorchLights): the taken torches' flames,
 // their crackles.
 extern "C" void VR_WallTorchFlames(void)

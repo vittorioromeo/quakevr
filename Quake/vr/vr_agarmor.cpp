@@ -6408,6 +6408,20 @@ bool playerSlots(const qmodel_t* body, int& numSlots, const int*& slotBone, cons
     return numSlots > 0;
 }
 
+// startupfast2: the 140 plates the hub precaches each uploaded vragarmor.mdl's skins and made their normal maps again
+// (7 ms a plate, about 1 s of vrstart's worldspawn); they now share vragarmor.mdl's (the worn suit's: makeModel).
+qmodel_t* skinSource(const char* name)
+{
+    const char* hash = ZA_STRSTR(name, "#plate");
+    if (!hash)
+    {
+        return nullptr;
+    }
+    char base[MAX_QPATH];
+    q_strlcpy(base, name, za::min(sizeof(base), static_cast<za::SizeT>(hash - name) + 1));
+    return isWearer(base) ? Mod_ForName(skinModelName, false) : nullptr;
+}
+
 unsigned char* derivedFile(const char* name, unsigned int* path_id)
 {
     const char* hash = ZA_STRSTR(name, "#plate");
