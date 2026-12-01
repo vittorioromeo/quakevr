@@ -36,6 +36,7 @@
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_modelmetadata.hpp"
+#include "vr_box3d.hpp"
 #include "vr_geom.hpp"
 #include "vr_physsound.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -960,6 +961,43 @@ const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& norm
                    played);
     }
     return name;
+}
+
+const char* stomp(edict_t* player, const glm::vec3& at, edict_t* target, edict_t* floorEnt, float volume, int& played)
+{
+    played = 0;
+    if (!target)
+    {
+        // (The floor: the boot's knock of the texture under the foot, wall jump's lookup with the floor's normal up.)
+        return wallKick(player, at, glm::vec3{0.f, 0.f, 1.f}, floorEnt, volume, played);
+    }
+    volume *= master();
+    if (volume <= 0.f || !sv.active)
+    {
+        return "";
+    }
+    // A body (a monster, a corpse, a ragdoll): flesh, heavy; a loose prop: its own material, heavy (a stomp is no tap).
+    const int       index = static_cast<int>(target->v.modelindex);
+    const qmodel_t* m     = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    const Material  mat   = box3d::isBox3DProp(NUM_FOR_EDICT(target)) ? materialOf(target, m) : Material::Flesh;
+    const int       k     = static_cast<int>(mat);
+    if (mat == Material::None)
+    {
+        return "";
+    }
+    played += emit(0, 0, pick(impactSets[k][2], state.impacts[k][2]), volume, 1.f, at, jitter()) ? 1 : 0;
+    if (debug())
+    {
+        Con_Printf("physsound: %.2f %d stomps on %d (%s): %s, volume %.2f, %d sounds\n",
+                   qcvm->time,
+                   player ? NUM_FOR_EDICT(player) : 0,
+                   NUM_FOR_EDICT(target),
+                   PR_GetString(target->v.classname),
+                   materialName(mat),
+                   volume,
+                   played);
+    }
+    return materialName(mat);
 }
 
 namespace

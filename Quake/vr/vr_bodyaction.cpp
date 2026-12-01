@@ -56,6 +56,7 @@ void write(sizebuf_s* buf, const State& s)
     {
         MSG_WriteChar(buf, quant(s.normal[k], 127.f, -127, 127));
     }
+    MSG_WriteShort(buf, quant(s.ahead, 8.f, -32767, 32767));
 }
 
 State read()
@@ -74,6 +75,7 @@ State read()
     {
         s.normal[k] = static_cast<float>(MSG_ReadChar()) / 127.f;
     }
+    s.ahead  = static_cast<float>(MSG_ReadShort()) / 8.f;
     s.normal = glm::length(s.normal) > 1e-3f ? glm::normalize(s.normal) : glm::vec3{0.f, 0.f, 1.f};
     return s;
 }

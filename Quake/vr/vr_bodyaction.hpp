@@ -26,10 +26,11 @@ enum Kind : za::U8
     WallKick = 3, // walljump: the foot out to the wall
     KindCount
 };
-inline constexpr za::U8 flagRight = 1; // the right leg (else the left)
-inline constexpr za::U8 flagJump  = 2; // a kick pressed in the air
-inline constexpr za::U8 flagStomp = 4; // a kick looking down: the stomp
-inline constexpr za::U8 flagAim   = 8; // a kick's aim found (aimRel: the torso height off his origin, a stomp's spot)
+inline constexpr za::U8 flagRight = 1;  // the right leg (else the left)
+inline constexpr za::U8 flagJump  = 2;  // a kick pressed in the air
+inline constexpr za::U8 flagStomp = 4;  // a kick looking down: the stomp
+inline constexpr za::U8 flagBody  = 16; // a stomp on a body (stomp3: pushed into it)
+inline constexpr za::U8 flagAim   = 8;  // a kick's aim found (aimRel: the torso height off his origin, a stomp's spot)
 
 struct State
 {
@@ -39,6 +40,7 @@ struct State
     float             speed{1.f};            // a kick's animation speed (low stamina's)
     float             aimRel{0.f};           // a kick's aim height off his origin (flagAim; a stomp's spot always)
     glm::vec3         normal{0.f, 0.f, 1.f}; // a stomp's ground normal; a wall kick's wall facing
+    float             ahead{0.f};            // a stomp's spot ahead of him (stomp3: the crosshair's share in)
     [[nodiscard]] int side() const
     {
         return (flags & flagRight) ? 1 : 0;
@@ -75,7 +77,10 @@ void                write(sizebuf_s* buf, const State& s);
 namespace qvr::flatkick
 {
 [[nodiscard]] bool action(bodyaction::State& out);
-}
+// The sounds of player `ent`'s action his own client plays alone (a stomp's swooshes), from his body at `at`, as his
+// action went from `was` to `now` here (vr_mpavatar.cpp: another player's, seat 0's pass, never a local seat's player).
+void otherSounds(int ent, const glm::vec3& at, const bodyaction::State& was, const bodyaction::State& now);
+} // namespace qvr::flatkick
 namespace qvr::flatlegsweep
 {
 [[nodiscard]] bool action(bodyaction::State& out);

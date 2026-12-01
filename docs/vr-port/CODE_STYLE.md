@@ -595,6 +595,9 @@ other body's state filled from his action; his view yaw, ground and origin from 
   footTurn / footPosed / torso / torsoLean` call in `vr_avatar*.cpp` whose namespace is not a wired body action (listed in
   Tools/qvr_checks/pose_sync.cpp and taken by vr_bodyaction.cpp's `local()`) or a reviewed local-only source (body
   tracking).
+- Its sounds too: a sound tied to a body action is heard by every player, positional from the actor. One the game plays
+  (SV_StartSound) already is; one his own client plays (a stomp's swooshes) is played by the other clients from his
+  replicated action (`flatkick::otherSounds` from vr_mpavatar.cpp: seat 0's pass, never a local seat's own player).
 - A new action: give its module a seat part, an `action(bodyaction::State&)`, a kind in `bodyaction::Kind`, read the
   posed body through `bodyaction::posingOther()`, add it to pose_sync's list, and add a row to `vr_seat_sync_test
   flatlegs` (Quake/vr/vr_seatsync.cpp `legsActions`: the other seat's copy follows the actor's own body frame by frame).

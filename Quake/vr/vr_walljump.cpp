@@ -126,14 +126,20 @@ LegKick seenKick; // seat-shared: filled afresh from each other body's action as
 //   3) just after leaving it: against the wall, pushed off it (away), jump pressed 0.12 s after: a wall jump;
 //   4) too late: the same, pressed 0.5 s after: none;
 //   5) vr_walljump 0: case 1's run: none;
-//   6) out of stamina (vr_stamina_set 0, when the pool is on): case 1's run: none.
+//   6) out of stamina (vr_stamina_set 0, when the pool is on): case 1's run: none;
+//   7) like a player (walljump2: his flatscreen game never wall jumped, the test's placed flights did): on the floor,
+//      facing the wall at 45 degrees, +forward runs him at it, +jump jumps him off the floor (the game's own jump),
+//      -jump, and +jump again just before he meets the wall (-forward then, his way kept): a wall jump.
+//      Flatscreen (-flatscreenmode: sv_phys.c's walk, VR_ClassicWallJump) and headset (his moves) alike.
 // Each wait is a condition (on the ground, the wall jump counted, landed or the case's frames out); a wait past giveUp
 // frames is a FAIL "timed out". Ends "walljump_test: N passed, M failed".
 
 constexpr int   giveUp       = 600; // frames any one wait may take
 constexpr int   settleFrames = 8;   // on the ground this long before a case
 constexpr float runSpeed     = 320.f;
-constexpr float startAway    = 90.f; // units along his way from the start to the wall
+constexpr float startAway    = 90.f;  // units along his way from the start to the wall
+constexpr float playerAway   = 170.f; // (Player) his run's start this far from the wall (along it, 45 degrees)
+constexpr float playerJumpAt = 120.f; // (Player) his own jump off the floor this near the wall (along his run)
 
 enum class Stage
 {
@@ -151,6 +157,7 @@ enum class Case
     Late,
     Off,
     Tired,
+    Player,
     Count
 };
 
@@ -165,6 +172,8 @@ struct Test
     glm::vec3      contact{0.f}; // his box's origin touching the wall (the floor's height)
     glm::vec3      n{0.f};       // the wall's facing
     glm::vec3      t{0.f};       // along it
+    glm::vec3      spawn{0.f};   // (Player) his run's start (on the floor)
+    glm::vec3      run{0.f};     // (Player) his run from there to the wall (unit, level: 45 degrees to it)
     int            kicksWas{0};
     int            clientKicksWas{0};
     int            pushFrame{-1}; // (After, Late) the frame he is pushed off the wall
@@ -172,6 +181,9 @@ struct Test
     float          wallWas{1.f}; // vr_walljump before the test
     bool           tired{false};
     bool           kicked{false};
+    int            phase{0};      // (Player) 0 running, 1 jump held, 2 in the air, 3 pressed again, 4 waiting
+    int            phaseFrame{0}; // (Player) the frame the phase began
+    bool           jumped{false}; // (Player) off the floor by his own jump
 };
 Test test; // seat-shared: vr_walljump_test's state (one test, the host's player)
 
@@ -215,6 +227,27 @@ bool check(bool ok, const char* what)
     return progs::localPlayer();
 }
 
+// A brush entity (a button, a door) within `radius` of `at` along the floor: a wall spot to keep away from
+// (flatscreen's body presses a button it touches: vrtesthall's change the map).
+[[nodiscard]] bool brushNear(const glm::vec3& at, float radius)
+{
+    for (int i = 1; i < qcvm->num_edicts; i++)
+    {
+        const edict_t* e = EDICT_NUM(i);
+        if (e->free || static_cast<int>(e->v.solid) != SOLID_BSP)
+        {
+            continue;
+        }
+        const float dx = za::max(0.f, za::max(e->v.absmin[0] - at.x, at.x - e->v.absmax[0]));
+        const float dy = za::max(0.f, za::max(e->v.absmin[1] - at.y, at.y - e->v.absmax[1]));
+        if (dx * dx + dy * dy < radius * radius)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 // The nearest upright wall round `p` (16 ways at his waist) with room for a run at it: false if none.
 [[nodiscard]] bool findWall(edict_t* p)
 {
@@ -231,7 +264,15 @@ bool check(bool ok, const char* what)
             continue;
         }
         const float dist = tr.fraction * 1200.f;
-        if (dist < 140.f || dist > best)
+        // Tall: the same wall where the cases fly (a riser or a ledge is no wall to run at).
+        vec3_t        high{start[0], start[1], start[2] + 64.f};
+        vec3_t        highEnd{end[0], end[1], end[2] + 64.f};
+        const trace_t up = SV_Move(high, p->v.mins, p->v.maxs, highEnd, MOVE_NOMONSTERS, p);
+        if (up.startsolid || za::fabs(up.fraction * 1200.f - dist) > 2.f)
+        {
+            continue;
+        }
+        if (dist < 140.f || dist > best || brushNear(glm::vec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]}, 160.f))
         {
             continue;
         }
@@ -254,12 +295,31 @@ bool check(bool ok, const char* what)
                 const trace_t   room = SV_Move(from, p->v.mins, p->v.maxs, to, MOVE_NOMONSTERS, p);
                 clear                = clear && !room.startsolid && room.fraction >= 1.f;
             }
+            const glm::vec3 run = -n * za::sin(glm::radians(45.f)) + t * za::cos(glm::radians(45.f));
+            {
+                // ... for his own run (Player): on the floor, from playerAway out to the wall
+                vec3_t        from{at.x + n.x * 1.f, at.y + n.y * 1.f, at.z + 24.f};
+                vec3_t        to{from[0] - run.x * playerAway, from[1] - run.y * playerAway, from[2]};
+                const trace_t room = SV_Move(from, p->v.mins, p->v.maxs, to, MOVE_NOMONSTERS, p);
+                vec3_t        low{to[0], to[1], at.z};
+                const trace_t floor = SV_Move(to, p->v.mins, p->v.maxs, low, MOVE_NOMONSTERS, p);
+                clear = clear && !room.startsolid && room.fraction >= 1.f && !floor.startsolid && floor.fraction >= 1.f;
+            }
+            {
+                // ... and for the pushes off it (along it and away: half a second's way, no corner met)
+                vec3_t        from{at.x + n.x * 2.f, at.y + n.y * 2.f, at.z + 24.f};
+                vec3_t        to{from[0] + n.x * 80.f + t.x * 130.f, from[1] + n.y * 80.f + t.y * 130.f, from[2]};
+                const trace_t room = SV_Move(from, p->v.mins, p->v.maxs, to, MOVE_NOMONSTERS, p);
+                clear              = clear && !room.startsolid && room.fraction >= 1.f;
+            }
             if (clear)
             {
                 best         = dist;
                 test.contact = at;
                 test.n       = n;
                 test.t       = t;
+                test.run     = run;
+                test.spawn   = at + n * 1.f - run * playerAway;
                 break;
             }
         }
@@ -274,7 +334,13 @@ void place(edict_t* p, Case c)
     const float deg    = c == Case::Angle80 ? 80.f : 45.f;
     const float r      = glm::radians(deg);
     glm::vec3   org, vel;
-    if (pushed)
+    if (c == Case::Player)
+    {
+        // On the floor (findWall's room for it), playerAway from the wall along his run, still.
+        org = test.spawn;
+        vel = glm::vec3{0.f};
+    }
+    else if (pushed)
     {
         // Against the wall, running into it a little (the contact taken), then pushed off it (pushFrame).
         org = test.contact + test.n * 2.f + glm::vec3{0.f, 0.f, 24.f};
@@ -293,19 +359,48 @@ void place(edict_t* p, Case c)
     }
     p->v.flags        = static_cast<float>(static_cast<int>(p->v.flags) & ~FL_ONGROUND);
     p->v.groundentity = 0;
+    VectorCopy(p->v.origin, p->v.oldorigin); // (SV_CheckStuck's way back: here, not where he was)
+    if (c == Case::Player)
+    {
+        // Facing his run (as a teleporter turns him: flatscreen's view, a headset's turn).
+        p->v.angles[PITCH] = p->v.angles[ROLL] = 0.f;
+        p->v.angles[YAW]                       = glm::degrees(za::atan2(test.run.y, test.run.x));
+        p->v.fixangle                          = 1.f;
+    }
     SV_LinkEdict(p, false);
+    if (vr_walljump_debug.value != 0.f)
+    {
+        edict_t* stuck = SV_TestEntityPosition(p);
+        Con_Printf("walljump_test: case %d: placed at %.1f %.1f %.1f (box %.0f %.0f %.0f .. %.0f %.0f %.0f; %s)\n",
+                   static_cast<int>(c) + 1,
+                   p->v.origin[0],
+                   p->v.origin[1],
+                   p->v.origin[2],
+                   p->v.mins[0],
+                   p->v.mins[1],
+                   p->v.mins[2],
+                   p->v.maxs[0],
+                   p->v.maxs[1],
+                   p->v.maxs[2],
+                   stuck ? PR_GetString(stuck->v.classname) : "clear");
+    }
 }
 
 [[nodiscard]] const char* caseName(int c)
 {
-    constexpr const char* names[] = {"45 deg", "80 deg", "just after leaving", "too late", "wall jumps off", "out of stamina"};
+    constexpr const char* names[] =
+        {"45 deg", "80 deg", "just after leaving", "too late", "wall jumps off", "out of stamina", "like a player"};
     return names[za::clamp(c, 0, static_cast<int>(Case::Count) - 1)];
 }
 
 // The case's verdicts, once it ended (`kicked`: a wall jump was counted).
 void judge(edict_t* p, Case c, bool kicked)
 {
-    const bool wanted = c == Case::Angle45 || c == Case::Angle80 || c == Case::After;
+    const bool wanted = c == Case::Angle45 || c == Case::Angle80 || c == Case::After || c == Case::Player;
+    if (c == Case::Player)
+    {
+        check(test.jumped, "like a player: off the floor by his own jump (+jump)");
+    }
     if (!wanted)
     {
         check(!kicked, va("%s: no wall jump", caseName(static_cast<int>(c))));
@@ -354,8 +449,9 @@ void judge(edict_t* p, Case c, bool kicked)
     {
         check(glm::dot(n, glm::vec2{test.n.x, test.n.y}) > 0.99f,
               va("%s: the wall met is the wall run at", caseName(static_cast<int>(c))));
-        const float deg = c == Case::Angle80 ? 80.f : 45.f;
-        check(za::fabs(inAngle - deg) < 2.f,
+        const float runIn = glm::degrees(za::asin(za::clamp(-glm::dot(test.run, test.n), 0.f, 1.f))); // (Player's)
+        const float deg   = c == Case::Player ? runIn : c == Case::Angle80 ? 80.f : 45.f;
+        check(za::fabs(inAngle - deg) < (c == Case::Player ? 10.f : 2.f), // (his own run: the air control's turn)
               va("%s: his way in is the run's (%.1f deg)", caseName(static_cast<int>(c)), inAngle));
     }
     check(glm::length(got - want) < 1.f, va("%s: the way out is the bank shot's", caseName(static_cast<int>(c))));
@@ -377,9 +473,91 @@ void judge(edict_t* p, Case c, bool kicked)
 
 void finish()
 {
-    Cbuf_AddText(va("-jump\nvr_walljump %g\nvr_stamina_set 1\n", test.wallWas));
+    Cbuf_AddText(va("-jump\n-forward\nvr_walljump %g\nvr_stamina_set 1\n", test.wallWas));
     test.tally.verdict("walljump_test");
     test.on = false;
+}
+
+// (Player) One frame of the run like a player's: his keys through the console (+forward, +jump), his view at the run;
+// true: the case ended (a wall jump and his client's kick, or landed without one).
+[[nodiscard]] bool playerFly(edict_t* p)
+{
+    Test&           t   = test;
+    const glm::vec3 way = t.run; // (he faces it: place's fixangle)
+    const glm::vec3 org{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
+    const float     off    = glm::dot(org - t.contact, t.n); // (his box's origin off the wall's contact)
+    const bool      ground = (static_cast<int>(p->v.flags) & FL_ONGROUND) != 0;
+    const int       since  = t.frames - t.phaseFrame;
+    t.kicked               = t.kicked || report.kicks != t.kicksWas;
+    if (vr_walljump_debug.value != 0.f)
+    {
+        Con_Printf("walljump_test: like a player: frame %d phase %d at %.1f %.1f %.1f (%.1f off) vel %.0f %.0f %.0f%s%s\n",
+                   t.frames,
+                   t.phase,
+                   org.x,
+                   org.y,
+                   org.z,
+                   off,
+                   p->v.velocity[0],
+                   p->v.velocity[1],
+                   p->v.velocity[2],
+                   ground ? " ground" : "",
+                   p->v.button2 != 0.f ? " jump" : "");
+    }
+    switch (t.phase)
+    {
+        case 0: // running at it; his jump off the floor near enough
+            if (t.frames == 1)
+            {
+                Cbuf_AddText("+forward\n");
+            }
+            if (ground && glm::dot(t.contact - org, way) <= playerJumpAt && t.frames > settleFrames)
+            {
+                Cbuf_AddText("+jump\n");
+                t.phase      = 1;
+                t.phaseFrame = t.frames;
+            }
+            break;
+        case 1: // the jump key held a little, then let go
+            t.jumped = t.jumped || !ground;
+            if (since >= 4)
+            {
+                Cbuf_AddText("-jump\n");
+                t.phase      = 2;
+                t.phaseFrame = t.frames;
+            }
+            break;
+        case 2: // in the air: pressed again just before he meets the wall
+            t.jumped = t.jumped || !ground;
+            if (!ground && off <= tuning().reach + 6.f)
+            {
+                Cbuf_AddText("+jump\n-forward\n");
+                t.phase      = 3;
+                t.phaseFrame = t.frames;
+            }
+            else if (ground && t.jumped && since > 4)
+            {
+                Cbuf_AddText("-forward\n");
+                Con_Printf("walljump_test: like a player: landed %.1f off the wall before pressing again\n", off);
+                return true;
+            }
+            break;
+        case 3:
+            if (since >= 4)
+            {
+                Cbuf_AddText("-jump\n");
+                t.phase      = 4;
+                t.phaseFrame = t.frames;
+            }
+            break;
+        default:
+            if (t.kicked ? report.clientKicks != t.clientKicksWas : ground)
+            {
+                return true;
+            }
+            break;
+    }
+    return false;
 }
 
 // One frame of the test; true: done.
@@ -400,12 +578,15 @@ void finish()
                 check(false, "a wall with room to run at it near the start");
                 return true;
             }
-            Con_Printf("walljump_test: the wall at %.1f %.1f %.1f facing %.3f %.3f\n",
+            Con_Printf("walljump_test: the wall at %.1f %.1f %.1f facing %.3f %.3f (from %.1f %.1f %.1f)\n",
                        t.contact.x,
                        t.contact.y,
                        t.contact.z,
                        t.n.x,
-                       t.n.y);
+                       t.n.y,
+                       t.spawn.x,
+                       t.spawn.y,
+                       t.spawn.z);
             t.stage  = Stage::Settle;
             t.frames = 0;
             break;
@@ -437,11 +618,31 @@ void finish()
                 const float meet = (startAway - tuning().reach) / runSpeed;
                 t.pressFrame = pushed ? t.pushFrame + (c == Case::After ? 9 : 36) : static_cast<int>((meet - 0.11f) * 72.f);
                 t.kicked = false;
+                t.phase  = 0;
+                t.jumped = false;
+                if (c == Case::Player)
+                {
+                    t.pressFrame = t.pushFrame = -1000; // (his own keys: playerFly's)
+                }
                 t.stage  = Stage::Fly;
                 t.frames = 0;
             }
             break;
         case Stage::Fly:
+            if (c == Case::Player)
+            {
+                if (playerFly(p))
+                {
+                    judge(p, c, t.kicked);
+                    if (++t.caseNum >= static_cast<int>(Case::Count))
+                    {
+                        return true;
+                    }
+                    t.stage  = Stage::Settle;
+                    t.frames = 0;
+                }
+                break;
+            }
             if (t.frames == t.pushFrame)
             {
                 // Pushed off the wall (away from it, along it), still rising.

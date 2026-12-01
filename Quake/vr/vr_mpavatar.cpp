@@ -295,6 +295,9 @@ void printCurls(const char* name, const VrDrawnHand& h)
 
 // A posed body's joints (the harness's mp_body): its scale (world units a metre), the head it was posed under and its
 // head bone, the pelvis, the wrists (per hand), the ankles (per side). No newline.
+// flatanimsync: each other player's body action as seat 0 last heard it (flatkick::otherSounds: his action's sounds once each).
+bodyaction::State heardAction[MAX_SCOREBOARD + 1]; // seat-shared: seat 0's pass alone keeps it
+
 void printSkeleton(const char* what, int e, const char* model, const avatar::Skeleton& k)
 {
     Con_Printf("%s: ent=%d model=%s m2w=%.3f", what, e, model, k.m2w);
@@ -1930,6 +1933,13 @@ void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const 
     who.waterlevel = (a.moves >> avatarWaterShift) & 3;
     // (flatanimsync: his kick, stomp, leg sweep, wall kick, as his client poses them; none on a dead body)
     who.action = doll ? bodyaction::State{} : a.body.action;
+    // (and its sounds his own client alone plays -- a stomp's swooshes -- from his body: seat 0's pass alone, never a
+    // local seat's own player, whose client played them in the one mix)
+    if (seat::current().index == 0 && e > 0 && e <= MAX_SCOREBOARD && seat::seatOfPlayer(e) < 0)
+    {
+        flatkick::otherSounds(e, origin, heardAction[e], who.action);
+        heardAction[e] = who.action;
+    }
     // (B5c: his holds, the server's -- his climbing trunk and feet)
     for (int h = 0; h < 2; h++)
     {

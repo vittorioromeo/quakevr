@@ -28,6 +28,7 @@
 #include "world.h"
 #include "console.h"
 #include "client.h"
+#include "q_sound.h"
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_bodyaction.hpp"
@@ -244,6 +245,8 @@ Kick seenKick; // seat-shared: filled afresh from each other body's action as it
     k.aimFound                 = (a.flags & bodyaction::flagAim) != 0;
     k.aimRel                   = a.aimRel;
     k.groundN                  = a.normal;
+    k.foot.ahead0              = a.ahead;
+    k.foot.body                = (a.flags & bodyaction::flagBody) != 0;
     return k;
 }
 
@@ -276,15 +279,15 @@ Kick seenKick; // seat-shared: filled afresh from each other body's action as it
     const Times w = times();
     const float t = static_cast<float>(vr_gametime - k.at);
     // The chamber's share (`ease` into it): up over the chamber, held through the extension, down over the recovery.
-    const auto chambered = [&w, t](float ease)
+    // (stomp3: a stomp's recovery on its own curve, Stomp: Recover Ease.)
+    const float recoverEase = k.stomp ? vr_flat_kick_stomp_recover_ease.value : vr_flat_kick_recover_ease.value;
+    const auto  chambered   = [&w, t, recoverEase](float ease)
     {
         if (t < w.chamber)
         {
             return easeOut(t / w.chamber, ease);
         }
-        return t < w.recoverStart()
-                   ? 1.f
-                   : 1.f - easeInOut((t - w.recoverStart()) / w.recover, vr_flat_kick_recover_ease.value);
+        return t < w.recoverStart() ? 1.f : 1.f - easeInOut((t - w.recoverStart()) / w.recover, recoverEase);
     };
     // The extension's: out from its start (the hand-off), held, back over the retraction.
     const auto extended = [&w, t](float ease)
@@ -309,9 +312,20 @@ Kick seenKick; // seat-shared: filled afresh from each other body's action as it
         p.c  = chambered(vr_flat_kick_stomp_raise_ease.value);
         p.e  = t < w.extendStart() ? 0.f : easeIn((t - w.extendStart()) / w.extend, vr_flat_kick_stomp_accel.value);
         p.bc = p.c;
-        p.be = p.e;
+        // stomp3 (his words 2026-12-01: "the recovery animation is very abrupt, especially for the hands (which seem to
+        // jump back to the previous place without any smooth transition)"): the body's stomp share eased back with the
+        // recovery (the chamber's share, 1 until then), not held to the end and dropped.
+        p.be              = p.e * p.c;
         const float after = t - w.impact();
-        if (w.hold > 1e-4f && after >= 0.f && after < w.hold)
+        if (k.foot.body && after >= 0.f)
+        {
+            // stomp3 ("I would prefer the foot to sort of push the ragdoll downwards ... instead of stopping early as
+            // if it hit a rock"): on a body the foot follows it down over the settle's first half and stays there into
+            // the recovery (Push Depth).
+            const float x = w.hold > 1e-4f ? after / w.hold : 1.f;
+            p.o           = x < 0.5f ? za::sin(glm::half_pi<float>() * x / 0.5f) : 1.f;
+        }
+        else if (w.hold > 1e-4f && after >= 0.f && after < w.hold)
         {
             const float x = after / w.hold;
             p.o           = x < 0.3f ? za::sin(glm::half_pi<float>() * x / 0.3f)
@@ -353,9 +367,10 @@ Kick seenKick; // seat-shared: filled afresh from each other body's action as it
 // server draws the kick at vr_flat_kick_height.
 void aimAtPress(Kick& k)
 {
-    k.aimFound = false;
-    k.aimRel   = k.stomp ? -24.f : 0.f; // (kickstomp, a client of another server: the standing hull's bottom)
-    k.groundN  = kickUp;
+    k.aimFound    = false;
+    k.aimRel      = k.stomp ? -24.f : 0.f; // (kickstomp, a client of another server: the standing hull's bottom)
+    k.groundN     = kickUp;
+    k.foot.ahead0 = za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f); // (stomp3: no server here: Ahead alone)
     if (!sv.active)
     {
         return;
@@ -364,7 +379,9 @@ void aimAtPress(Kick& k)
     if (const edict_t* p = progs::localPlayer(); p && k.stomp)
     {
         // (kickstomp: the foot comes down on the body stomped, else on his floor.)
-        const Stomp s = stompAim(p, viewYaw());
+        const Stomp s = stompAim(p, viewYaw(), cl.viewangles[PITCH]);
+        k.foot.ahead0 = stompAhead(p, cl.viewangles[PITCH]); // (stomp3: the crosshair's share in)
+        k.foot.body   = s.found;
         k.aimFound    = s.found;
         k.aimZ        = s.at.z;
         k.aimRel      = s.at.z - p->v.origin[2];
@@ -391,6 +408,25 @@ void aimAtPress(Kick& k)
 [[nodiscard]] float bodyShare()
 {
     return st().stomp ? za::clamp(vr_flat_kick_stomp_body.value, 0.f, 1.f) : 1.f;
+}
+
+// stomp3: a stomp's swoosh (the leg sweep's, the shove's sound) from player `ent`'s body at `at`, `volume` loud (0:
+// none). His own client's (the stomp's parts are drawn there, the game told only at the contact); the other clients
+// play his from his body action (otherSounds: flatanimsync).
+void swooshAt(int ent, vec3_t at, float volume)
+{
+    if (volume <= 0.f || ent <= 0)
+    {
+        return;
+    }
+    if (sfx_t* sfx = S_PrecacheSound("vr/shove.wav"))
+    {
+        S_StartSound(ent, 0, sfx, at, volume, 1.f); // (any channel, ATTN_NORM)
+    }
+}
+void swoosh(float volume)
+{
+    swooshAt(cl.viewentity, cl_entities[cl.viewentity].origin, volume);
 }
 
 // The kick at or past its full extension (its impact's time).
@@ -2073,6 +2109,20 @@ void frame(bool on)
     }
     const Times w = times();
     const float t = static_cast<float>(vr_gametime - k.at);
+    // stomp3 (his words 2026-12-01: "Both phases of the animation should make a "swoosh" sound, with the "knee up"
+    // phase being much less loud"): the knee up's as it starts, the stomp's as the foot starts down.
+    if (k.stomp && k.foot.swooshUpFrame < 0)
+    {
+        k.foot.swooshUpFrame  = host_framecount;
+        k.foot.swooshUpVolume = za::clamp(vr_flat_kick_stomp_swoosh_up.value, 0.f, 1.f);
+        swoosh(k.foot.swooshUpVolume);
+    }
+    if (k.stomp && k.foot.swooshDownFrame < 0 && t >= w.extendStart())
+    {
+        k.foot.swooshDownFrame  = host_framecount;
+        k.foot.swooshDownVolume = za::clamp(vr_flat_kick_stomp_swoosh_down.value, 0.f, 1.f);
+        swoosh(k.foot.swooshDownVolume);
+    }
     if (!k.sent && t >= w.impact())
     {
         k.sent           = true;
@@ -2095,6 +2145,25 @@ bool busy()
     return st().running;
 }
 
+void otherSounds(int ent, const glm::vec3& at, const bodyaction::State& was, const bodyaction::State& now)
+{
+    if (now.kind != bodyaction::Kick || !(now.flags & bodyaction::flagStomp))
+    {
+        return;
+    }
+    const bool  same = was.kind == now.kind && was.flags == now.flags && was.since <= now.since;
+    const float down = times(now.speed > 0.05f ? now.speed : 1.f, true).extendStart();
+    vec3_t      from = {at.x, at.y, at.z};
+    if (!same)
+    {
+        swooshAt(ent, from, za::clamp(vr_flat_kick_stomp_swoosh_up.value, 0.f, 1.f)); // (the knee up's)
+    }
+    if ((!same || was.since < down) && now.since >= down)
+    {
+        swooshAt(ent, from, za::clamp(vr_flat_kick_stomp_swoosh_down.value, 0.f, 1.f)); // (the foot down's)
+    }
+}
+
 bool action(bodyaction::State& out)
 {
     const Kick& k = seatKick();
@@ -2104,20 +2173,22 @@ bool action(bodyaction::State& out)
     }
     out.kind   = bodyaction::Kick;
     out.flags  = static_cast<za::U8>((k.side ? bodyaction::flagRight : 0) | (k.jump ? bodyaction::flagJump : 0) |
-                                     (k.stomp ? bodyaction::flagStomp : 0) | (k.aimFound ? bodyaction::flagAim : 0));
+                                     (k.stomp ? bodyaction::flagStomp : 0) | (k.aimFound ? bodyaction::flagAim : 0) |
+                                     (k.foot.body ? bodyaction::flagBody : 0));
     out.since  = static_cast<float>(vr_gametime - k.at);
     out.speed  = k.speed;
     out.aimRel = k.aimRel;
     out.normal = k.groundN;
+    out.ahead  = k.foot.ahead0;
     return true;
 }
 
-void apply(hands::State& s)
+glm::vec3 handsShift(int hand)
 {
     const Phase p = phase();
     if (p.bc <= 0.f && p.be <= 0.f)
     {
-        return;
+        return glm::vec3{0.f};
     }
     const glm::vec3 fwd = levelFwdOf(viewYaw());
     const glm::vec3 right{fwd.y, -fwd.x, 0.f};
@@ -2127,10 +2198,28 @@ void apply(hands::State& s)
     const float down  = p.body(za::clamp(vr_flat_kick_hands_down_chamber.value, -24.f, 24.f),
                                za::clamp(vr_flat_kick_hands_down.value, -24.f, 24.f));
     const float apart = p.bc * za::clamp(vr_flat_kick_hands_apart.value, -12.f, 12.f);
+    return -fwd * back - kickUp * down + right * (hand == HAND_MAIN ? apart : -apart);
+}
+
+void apply(hands::State& s)
+{
     for (int h = 0; h < HAND_COUNT; h++)
     {
-        s.pos[h] += -fwd * back - kickUp * down + right * (h == HAND_MAIN ? apart : -apart);
+        s.pos[h] += handsShift(h);
     }
+}
+
+float torsoTwist()
+{
+    const Kick& k = st();
+    if (!k.running || !k.stomp)
+    {
+        return 0.f;
+    }
+    // stomp3 (his words 2026-12-01: "There should also be a slight torsion of the torso towards the left"): up with the
+    // raise, held through the stomp, eased back with the recovery (the body's curves).
+    const float twist = za::clamp(vr_flat_kick_stomp_twist.value, -45.f, 45.f);
+    return phase().body(twist, twist);
 }
 
 bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& target, glm::vec3& kneeDir, float& stretch)
@@ -2184,16 +2273,17 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
         // Forward/Side; the foot driven Overshoot past it as it settles.
         const glm::vec3 base = drawnOrigin();
         const glm::vec3 spot{base.x, base.y, base.z + k.aimRel + za::clamp(vr_flat_kick_stomp_foot_up.value, -8.f, 32.f)};
-        const glm::vec3 down   = spot +
-                                 fwd * (za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f) +
-                                        za::clamp(vr_flat_kick_stomp_foot_fwd.value, -24.f, 24.f)) +
-                                 outDir * za::clamp(vr_flat_kick_stomp_foot_side.value, -24.f, 24.f) + out;
+        const glm::vec3 down = spot + fwd * (k.foot.ahead0 + za::clamp(vr_flat_kick_stomp_foot_fwd.value, -24.f, 24.f)) +
+                               outDir * za::clamp(vr_flat_kick_stomp_foot_side.value, -24.f, 24.f) + out;
         const float     sRise  = glm::radians(za::clamp(vr_flat_kick_stomp_knee.value, -30.f, 85.f));
         const float     sShin  = sRise - glm::radians(za::clamp(vr_flat_kick_stomp_fold.value, 30.f, 170.f));
         const glm::vec3 sThigh = fwd * za::cos(sRise) + kickUp * za::sin(sRise);
         const glm::vec3 top    = hip + sThigh * thigh + (fwd * za::cos(sShin) + kickUp * za::sin(sShin)) * shin + out +
                                  fwd * za::clamp(vr_flat_kick_stomp_raise_fwd.value, -16.f, 16.f);
-        const glm::vec3 driven = down - k.groundN * (za::clamp(vr_flat_kick_stomp_overshoot.value, 0.f, 12.f) * p.o);
+        // (stomp3: on a body the foot follows it down Push Depth, held into the recovery: phase()'s o.)
+        const float     sink   = k.foot.body ? za::clamp(vr_flat_kick_stomp_push_depth.value, 0.f, 24.f)
+                                             : za::clamp(vr_flat_kick_stomp_overshoot.value, 0.f, 12.f);
+        const glm::vec3 driven = down - k.groundN * (sink * p.o);
         target                 = glm::mix(target, glm::mix(top, driven, p.e), p.c);
         kneeDir                = glm::normalize(glm::mix(kneeDir, glm::normalize(glm::mix(sThigh, fwd, p.e)), p.c));
         stretch                = za::clamp(glm::length(target - hip) / (length * straightShare), 1.f, most);
