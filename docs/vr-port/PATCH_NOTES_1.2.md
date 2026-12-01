@@ -66,7 +66,7 @@ bodies and voices. It is a **beta**: tested on every build, but with little play
 The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - **Coop and deathmatch, up to 16 players**, from Multiplayer > Host Game; everyone needs this version (network
-  version 50).
+  version 52).
 - **Join by room code**: the host's Host Game page shows a 6-letter code; the others type it at Join Game > Join by room
   code (or `connect @CODE`). The room service only introduces the two games (UDP hole punching): no port forwarding
   through most home routers. Behind a router that doesn't allow it you are told so, and the host forwards UDP 26000.
@@ -90,8 +90,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Proximity voice chat** (Opus, RNNoise noise suppression): push-to-talk or voice activation, heard at the talker's
   head; per-player mute and volume (Options > Voice Chat).
 - **Server Browser** with favourites, recent and LAN servers (maps, players, pings); a server whose version differs shows
-  "v50" instead of a ping and refuses cleanly. Map Library maps you lack install on joining; a joining player switches to
-  the server's campaign (or is told why not).
+  "v52" instead of a ping and refuses cleanly, naming the release to install. Map Library maps you lack install on
+  joining; a joining player switches to the server's campaign (or is told why not), and his map file (with its
+  permanent entities) is checked against the server's.
 - **Coming and going**: friends join a coop game in progress; a player who leaves or crashes and comes back by the same
   name gets his slot and things back. A vanished server is reported after 3 seconds and ends after 30.
 - **Bots with hands** (FrikBot, `impulse 100`; Play > Add Co-op Bot): dual wield, swing melee overhead, parry by skill,
@@ -130,6 +131,12 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Ammo Pouch Forward, Right and Up** sliders in Holster Calibration; the pouches sit on your belt with Body Type Only
   Hands.
 - **Ropes and poles**: see Movement and physics. **Eye-tracked foveation** by default with an eye-tracking headset.
+- **World-space menu panels**: vrtutorial's and vrstart's settings are panels on the walls you point at; the laser
+  leaves your index fingertip; the console sits inside the menu's area; the end-of-level stats appear in front of you.
+- **Lying down** on your belly, a side or your back: the body rolls with you and the ammo pouch follows; a deep crouch
+  no longer lies you down. **Arm-swing sprint** (opt-in): swing your arms to run faster.
+- Mantling is easier standing flush against a crate or ledge; hands stay steady on fast-swinging ropes and chains; a
+  bayonet gun stabs in and sticks wherever you hold it, and leaves no ghost gun in your hand.
 - **Steam Frame controllers** are supported (thanks to Kasper Olesen).
 - **Taking the headset off pauses** a single player game.
 
@@ -148,6 +155,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   thrusts the Lance and spear; V with both hands empty is a two-fisted overhead blow; **empty hands jab in turn** along
   the crosshair's ray and cross arms to guard; daggers and axes one-handed (options). Blades **stick** in enemies, the
   hand stays on its arm; fire or the ammo key pulls out, H lets go.
+- **Kicks**: a front kick on the middle mouse button, a jump kick in the air and a leg sweep while crouched; kicks and
+  shoves push props and stop at walls. A torch held at a nail weapon's muzzle makes lava nails. A **static crosshair**
+  option, hidden under a world panel's cursor.
 - **Throwing** (B): tap to toss, hold to wind up, cancel with the hand's attack button; the **crosshair shows where a
   throw or a quick grenade lands** and where every melee weapon's blow lands, in both grips.
 - **Grab, hold and push** (H): props, ragdolls and gibs with every free hand; big props are dragged or pushed by their
@@ -213,6 +223,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   them; a monster shoved into a wall slumps; a shove never makes an enemy bleed from every limb.
 - **The alarm spreads**: a monster you hurt or kill unseen cries out; those within earshot come to look (Stealth AI >
   Cries Heard). Monsters in ambush keep Quake's meaning.
+- **They hear the fight**: enemies react to your shots in their room and join an ally they see fighting; they step off
+  lifts at the bottom; their bullets leave their muzzles. The start map's crucified zombies fall off their walls when
+  shot or hit.
 - **Lighter chasers**: monsters chasing an unreachable foe share one path search.
 - **Monsters keep clear of raised lift shafts and hurting fields**; no longer stuck at low doorways; armed humanoids'
   guns aim at a leaning player's visible parts (a cover advantage); monster fire meets your drawn body in single player.
@@ -260,7 +273,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **PC frame times** were checked against the 11-27 baseline after the new features: no regression beyond noise
   (the dazzle costs about 0.03 ms, 32 lying guns' mounts 0.055 ms).
 - **Quest 3** (Standalone, 72 Hz): the hub holds a steady 72 with 0 to 4 of 216 frames missed; e1m1, the arena and the
-  other start maps are paced by the runtime; the largest hip1m1 fights still miss refreshes (about 4% of frames).
+  other start maps are paced by the runtime; the largest hip1m1 fights still miss refreshes (about 4% of frames). Big
+  Arcane Dimensions fights run about twice as fast as in beta 6 (the server updates only what moves or thinks, cheaper
+  decals, shared model buffers, at most 2 catch-up ticks a frame); close-up gore no longer stutters on a sound start.
   **SpaceWarp** (Options > Scaling, off by default, Quest) lets the runtime halve the rate and fill in frames.
 
 ## Quest standalone (experimental)
@@ -303,10 +318,17 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Tutorial**: three new lessons (12 Blades, 13 Bash and Bat, 14 Ropes); the arena is lesson 15 with a checkpoint at
   its door; tips on disarming and bullet time.
 - **Run Setup**: the melee row offers Axe, Dagger, Spear or Nothing; the All Elites mutator joins the list.
-- **Toolgun**: Armed Humanoid page has Elite, AD kinds with pictures, beasts dressed in armour, ropes and poles.
+- **Toolgun**: Armed Humanoid page has Elite, AD kinds with pictures, beasts dressed in armour, ropes and poles (also
+  between two points), ladders, a Crucified Zombie, a 5x3 panel; **Permanent** entities are saved with the map; Arcane
+  Dimensions' fires in any game.
+- **One Options menu** (VR settings and Ironwail's options merged, the other mode's rows hidden), a filter box on every
+  settings page, one floating keyboard for every text field, a drop-down console with buttons. The tutorial always
+  plays on Easy with the basic run setup.
 
 ## Mod and tool support
 
+- **The game code is built into the engine** (C++): Quake VR no longer has a QuakeC interpreter, so a mod with its own
+  progs.dat stops with a message. Arcane Dimensions, Quoth and Dwell are unaffected.
 - **Dwell (experimental)**: Select Campaign > Dwell and Copper maps from the Map Library (such as Underdark Overbright);
   its monsters, weapons, powerups and music; Haste, Berserk and Wetsuit timers on the wrist and tinted screen.
 - **Quoth (experimental)**: Quoth 2.2's maps and Quoth custom maps under AD's rules (needs AD); kellbase's energy field

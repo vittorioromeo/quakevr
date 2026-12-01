@@ -13377,6 +13377,37 @@ then cba_report.ps1 before/after on the whole tree (2026-11-30_204907 -> 2026-11
   Quake/thirdparty/imgui/imconfig.h, Quake/vr/external/nis/NIS_Config.h, Quake/vr/vr_testkit.hpp,
   Quake/vr/vr_agarmor_check.cpp, Quake/vr/vr_agarmor_bridge.cpp, Quake/vr/vr_progs.cpp.
 
+## beta7: 1.2.0-beta7 prepared, stopped before publishing (branch agent/beta7, 2026-11-30)
+
+- **Notes:** RELEASE_NOTES_1.2.md "New in beta 7" (intro for beta 7, the full-notes link now PATCH_NOTES_1.2.md; beta 6's section now
+  "Beta 6 (2026-11-27)"): Quest (big AD fights ~2x, gore spikes, SpaceWarp, overflow), splitscreen, flat (kicks, procedural reloads,
+  fists, TAB menu, lava nails, static crosshair), VR (world panels, prone roll, arm-swing sprint, fingertip laser, console, mantle,
+  ropes, bayonet fixes), weapons, enemies/AI (armoured beasts, elites, dazzle, hearing shots, allies, lifts, muzzles, crucified
+  zombies), toolgun, menus (one Options), tutorial (always Easy), mods (no QuakeC interpreter: a mod's own progs.dat stops), network
+  version 52 (48 at beta6: everyone updates; the version-mismatch message and mapcheck are new). PATCH_NOTES_1.2.md: the newest items
+  added by area; network version 50 -> 52.
+- **VERSION** 1.2.0-beta7 ("Version 1.2.0-beta7"). **Release APK** (release_apk.sh build on 5e188dcc9): 1.2.0-beta7, version code
+  1020007, check_apk 31/0, apksigner CN=Quake VR, SHA-256 504ff939...9119c0 = Android/release-cert.sha256 (= the Quest's installed
+  beta6). Kept: scratch/beta7_QuakeVR.apk.
+- **Release blockers fixed on the way** (each stopped a step):
+  - The release flavour (QVR_NO_TESTS) did not compile: vr_footstep_test.cpp / vr_deadleap_test.cpp's release stubs used the
+    tests' fnum/FnFrame (inside QVR_TESTS); each stub block has its own now.
+  - check_apk.sh and make_release.ps1's no-live-tuning check matched a bare "tune_reset": since vmimage the game's string table
+    keeps the tests' localcmd strings ("tune_reset vr_...") in every build. Both look for live tuning's own message now
+    ("tune_reset: no tuning constant"; a dev build has it, a release none) or tunables.cfg.
+  - Scenes: climb_prop_mantle and e1m1_flush_mantle set the retired vr_climb (tutpanels: an unknown command); climb_prop_mantle's
+    test-spawn settings are cvar lines now (they leaked once the scene ran); dwell_monsters notarget (its Kamikaze charged and
+    blew up within the 3 s check).
+- **make_release** (beta6's flags without -Publish: -Version 1.2.0-beta7 -NoDraft -NoBranchPush -RunTests -AllowFlaky
+  -SkipOnlineInstall -Notes RELEASE_NOTES_1.2.md -Apk <apk> -MSBuild F:\VS2026\...): run 3 on e6b01d780 passed the beta profile
+  12/0 (scenario_check 303 run, 0 failed, the 3 Map Library scenes skipped) and stopped at the live-tuning check above; run 4 on
+  af242fa08: **scenario_check FAIL (TIMEOUT after 900 s)**: 163 scenes run, then the run hung right after **mp_coop_flatseat**
+  ended (cvar vr_coop_flatseat 1, the mixed VR + flat seat; the next scene, mp_coop_guns, never started). Run 1 had the same scene
+  "abandoned: start loaded instead (a Host_Error in the load?)". Alone (mp_coop_flatseat, mp_coop_guns, mp_coop_markers in a row)
+  it passes, twice: intermittent in the suite's lane, not investigated. Brief rule: stopped, nothing built, tagged or published.
+- **Headset** (lock taken and released): beta6 installed (1.2.0-beta6, code 1020006, same release cert); his 460 saves/configs
+  (39 saves) backed up md5-equal to scratch/beta7_saves_backup; installed APK pulled (scratch/beta7_installed_before.apk). Nothing
+  installed or changed on the headset.
 ## Game C++ idioms step 5: builtins as typed calls, 13 on engine value cores; bringing in new QuakeC (branch agent/qcidiom8, 2026-12-01)
 
 His words (2026-12-01): "Yes, please start the next idiom steps. Ensure that the QuakeC migration document also covers
@@ -13514,6 +13545,29 @@ Misc/quakevr/includes/gen_q_glapi.py, Tools/qvr_checks (gl_api).
   gl_rmain.c (`R_SceneDrawnSize`). Details and measurements: TEMPORAL.md 9a.7.
 - Tests: `Misc/quakevr/dlss_test.sh` 4/4 on the 4090 (forced reasons + fallback; DLAA, Quality, Ultra Performance);
   flatscale 18/0, taaparticles 2/0 (flat TAA unchanged with DLSS off). Review shots: qvr-agents/qtune/scratch/dlss_review/.
+- **Follow-up (coordinator): the scenario_check hang after mp_coop_flatseat, found and fixed.** Cause: vrtesthall has one
+  info_player_start and no info_player_coop; the desk seat (vr_coop_flatseat 1) spawned onto the headset player there and
+  both were telefragged every run ("player was telefragged by player 2" / "player 2 was telefragged by player"), 72 units
+  from the hall's live wall buttons (START CALIBRATION = `vr_setup here`, POSITION, NEW GAME = `campaign 1; map start`).
+  Sometimes the deaths pressed one ("Position: Seated", "VR Calibration: starting", then vrstart or start loading): another
+  map mid-scene. A placed scene ended that way (runsetup's endBeforeRun, or worldReset) never got a verdict, so runall
+  waited for the 900 s timeout (run 4); during the load it was "abandoned: start loaded instead" (run 1). Reproduced with
+  the six neighbouring mp_coop scenes in 3 lanes at once: 2 of 6 lane runs hung.
+  - Fix (8ac55e6ad): mp_coop_flatseat on E1M1 (coop starts: no telefrag); vr_scenario runall fails a scene ended under it
+    (`SCNRUN|<id>|FAIL|ended by ...`) and goes on (the `interrupted` record, handled in frame()), never a timeout.
+  - Checks: the neighbours in 3 lanes, 2 rounds: 6/6 pass, no telefrag; scenario_check 5 runs in a row: 5/5 PASS (303
+    run, 0 failed, the 3 Map Library scenes skipped).
+  - Open: the coop spawn's "beside" logic (VR_CoopSpawnPoint, VR_DMPlaceBlocked) did not keep the desk seat off the start
+    on vrtesthall (no "coop spawn: every start taken" print with developer 1; not findradius's grid or mover list either):
+    a coop map with a single start may telefrag a joining local player. Not investigated further.
+  - Also fixed on the way (adf2e9b60): vmremove dropped VR_QCCpp_Init's call, so the linker stripped the game code's
+    flavour string and package-quakevr.ps1 refused the exe ("ironwail.exe has no game code built in"); vr_qc_cpp_info is
+    registered again from vr_main.cpp.
+  - **Full make_release without -Publish** on adf2e9b60 (-Apk build): beta profile 12/0 (the run before had
+    scenario_check's known flake mp_dm_hostile, ROUND26 "qcconv3v"; rerun clean), ThinLTO exe 0 warnings, installer
+    self-tests, shipped cache 29 files, release APK (1.2.0-beta7, check_apk 31/0, cert 504ff939...9119c0 =
+    release-cert.sha256), zip allowlist, latest.json, Setup's offline install, smoke launch: "built, nothing published".
+    Assets: QuakeVR.zip 446 MB, QuakeVR-Setup.exe 68 MB, QuakeVR.apk 36 MB, latest.json, SHA256SUMS.txt.
 
 ## Game C++ idioms step 6: the statement calls as typed direct calls; 5 more builtin cores (branch agent/qcidiom9, 2026-12-01)
 
