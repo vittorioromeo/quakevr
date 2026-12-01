@@ -15007,3 +15007,23 @@ B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` p
 - iw_markers (qvr_checks: iw_diff.py --check --strict) made fatal: every batch reads 100% marked; `qvr_checks all` green.
 - Tests: smoke e1m1; vr_snd_wrap_test 5/0, vr_snd_mixcheck_test 4/0, vr_voice_test 38/0 (with -Sound); questogg 12/0;
   music_test 5/2 and vr_snd_test 45/1 ("distance: in sight") are the known pre-existing failures. 0 build warnings.
+
+## crawlvrlegs: VR crawling legs use the flat crawl (branch agent/crawlvrlegs, 2026-12-01)
+His words (words_1201flat3 item 7): "Ensure that while crawling in VR the legs also use the same animation as the flatscreen, I
+think they are static right now, but please verify. The arms in VR should still be fully driven by motion controls."
+- Verified static: `vr_flat_crawl` (Crawl Lying Down) was 1, "flat-screen players' bodies" only; a headset body lying down and
+  moving kept its legs straight (each knee 0.7..0.8 units out of its hip over a whole stroke, r 1.00).
+- Fix: `vr_flat_crawl` defaults to 2 (every body). The same solveLeg crawl (vr_avatar_legs.cpp, crawlShare: stride, Knee, Knee
+  Out, Knee Width) now draws a headset body's legs; nothing VR-specific. The hands' crawl is flatplay's crawlPose, which never
+  runs in a headset game, so VR arms stay on the controllers. Flat bodies: unchanged (mode 1 and 2 are the same for them;
+  vr_flattpbody_test prints identical numbers either way).
+- Pace: the crawl's cycle follows ground speed (Crawl Stride metres a stroke), and the headset crawl is slower than flat's
+  (one stroke in about 6 s vs 3 in 3 s flat), so VR legs cycle more slowly, matching the ground they cover.
+- Test: `vr_flattpbody_test vr` (verdict `vrcrawllegs`, Debug menu "Headset Crawl Legs Test"): the mock's head lowered to lie
+  down, still, crawling forward for a full stroke (sampled until the crawl phase travels 2 pi), stopped. Checks: legs still
+  lying, each knee out 0.5..6.5 / 0.5..6.8 units (flat: 0.4..5.3 / 0.4..7.0), in turn (r -0.95), the drawn wrists' distance
+  from their controllers varies 0.02 units, legs still again stopped. 5/0; with `vr_flat_crawl 1` the leg checks fail (static).
+  The knees' sideways bend is the measure: with Crawl Knee Width 0.5 the feet barely change distance from the hips.
+- Scenario `vr_crawl_legs`.
+- Pre-existing, not touched: vr_flattpbody_test (flat) is 21/10 on origin/next too (the standing/walking free elbow bent
+  ~105 deg, arm swing 0, and the "feet from hips" crawl metrics at Knee Width 0.5); same numbers with the old default.

@@ -396,7 +396,7 @@ inline constexpr Tunable vr_flat_arm_swing{"vr_flat_arm_swing", "12", tunableVal
 inline constexpr Tunable vr_flat_arm_swing_run{"vr_flat_arm_swing_run", "24", tunableValue("24")};
 inline constexpr Tunable vr_flat_arm_swing_phase{"vr_flat_arm_swing_phase", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_arm_swing_bend{"vr_flat_arm_swing_bend", "0.08", tunableValue("0.08")};
-inline constexpr Tunable vr_flat_crawl{"vr_flat_crawl", "1", tunableValue("1")};
+inline constexpr Tunable vr_flat_crawl{"vr_flat_crawl", "2", tunableValue("2")};
 inline constexpr Tunable vr_flat_crawl_stride{"vr_flat_crawl_stride", "3", tunableValue("3")};
 inline constexpr Tunable vr_flat_crawl_reach{"vr_flat_crawl_reach", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_crawl_pull{"vr_flat_crawl_pull", "0.35", tunableValue("0.35")};

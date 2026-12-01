@@ -3,6 +3,8 @@
 // opposite its leg (vr_flatplay.cpp armSwing); the trunk's turn, sway and bob with the walk (vr_avatar_legs.cpp
 // gaitTrunk); lying down, the legs and the relaxed hands crawling in turn only while he moves (solveLeg, crawlPose).
 // Measured on the posed local body (gaitTestFrame, from pose()), a phase at a time, each ended by its own condition.
+// `vr_flattpbody_test vr` (crawlvrlegs, a headset game): lying down and crawling only, the legs crawling as flat's (vr_flat_crawl
+// 2, the default) and the arms the controllers'. Verdict vrcrawllegs.
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include "common.h"
@@ -19,12 +21,14 @@
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
+#include <glm/gtc/constants.hpp>
 
 #include <cstdarg>
 
@@ -78,6 +82,9 @@ struct Samples
     Corr handLeg;     // crawling: the left hand ahead vs the right foot's distance from its hip
     Range armFwd, twist, sway, bob, footL, footR, handZ;
     Range kneeOut, footOut, kneeZ, hipZ; // crawl2: each knee and foot out to its own side of its hip; the knees', hips' height
+    Range gripL, gripR; // crawlvrlegs: each drawn wrist's distance from its controller (the arms the controllers', not the crawl's)
+    Range kneeL, kneeR; // crawlvrlegs: each knee out to its own side of its hip (drawn up, it bends out: with Crawl Knee Width
+    Corr knees;         // the feet stay near their reach, so the knees show the strokes), and the two's r
     float stretchMost{0.f}, bendLo{180.f}, bendHi{0.f};
     float stretchAt{0.f}; // the arm ahead where it was most stretched
 };
@@ -118,10 +125,18 @@ struct GaitTest
     float stillArmFwd{0.f};
     float walkSwing{0.f};
     float kneeOut{0.f};   // crawling at vr_flat_crawl_knee_width: the knees' farthest out
+    float cycle{0.f};     // crawlvrlegs: the crawl's phase travelled while sampling (radians; vr: a full stroke, 2 pi)
+    float lastPhase{0.f}; // ... and its phase the frame before
     char width[32]{};     // ... that width, put back after the wide crawl
+    bool vr{false};       // crawlvrlegs: `vr_flattpbody_test vr`, a headset game: lying (the mock's head lowered) and crawling only
     testkit::Tally tally;
 };
 GaitTest gt; // seat-shared: a test's own (one at a time, the local body)
+
+[[nodiscard]] const char* gtName()
+{
+    return gt.vr ? "vrcrawllegs" : "flattpbody";
+}
 
 void gtCheck(bool ok, const char* fmt, ...)
 {
@@ -132,9 +147,9 @@ void gtCheck(bool ok, const char* fmt, ...)
     va_end(args);
     if(ok)
     {
-        Con_Printf("flattpbody: PASS %s\n", line);
+        Con_Printf("%s: PASS %s\n", gtName(), line);
     }
-    gt.tally.check(ok, "flattpbody", line);
+    gt.tally.check(ok, gtName(), line);
 }
 
 void gtNext(int phase)
@@ -179,6 +194,15 @@ void sample(const Body& b, const hands::State& st)
     s.legs.add(distL, distR);
     s.handLeg.add(armFwd, distR);
     s.handZ.add(wr.z - b.footFloorZ);
+    {
+        const float kl = glm::dot(b.bones[ThighL + 1].pos - b.bones[ThighL].pos, b.left);
+        const float kr = glm::dot(b.bones[ThighR + 1].pos - b.bones[ThighR].pos, -b.left);
+        s.kneeL.add(kl);
+        s.kneeR.add(kr);
+        s.knees.add(kl, kr);
+    }
+    s.gripL.add(glm::distance(wr, st.pos[HAND_OFF]));
+    s.gripR.add(glm::distance(b.bones[HandR].pos, st.pos[HAND_MAIN]));
     for(int side = 0; side < 2; side++)
     {
         const int thigh = side == 0 ? ThighL : ThighR;
@@ -201,13 +225,18 @@ void sample(const Body& b, const hands::State& st)
 void report(const char* name)
 {
     const Samples& s = gt.s;
-    Con_Printf("flattpbody: %s: %d frames: arm ahead %.1f..%.1f (r with its foot %.2f), elbow %.0f..%.0f deg, stretch %.3f (at %.1f ahead); "
+    Con_Printf("%s: %s: %d frames: arm ahead %.1f..%.1f (r with its foot %.2f), elbow %.0f..%.0f deg, stretch %.3f (at %.1f ahead); "
                "twist %.1f deg (r %.2f), sway %.2f, bob %.2f; feet from hips %.1f %.1f (r %.2f), hand to right leg r %.2f, "
                "hand over floor %.1f..%.1f\n",
-        name, s.n, s.armFwd.lo, s.armFwd.hi, s.armFoot.r(), s.bendLo, s.bendHi, s.stretchMost, s.stretchAt, s.twist.span(), s.twistFoot.r(),
-        s.sway.span(), s.bob.span(), s.footL.span(), s.footR.span(), s.legs.r(), s.handLeg.r(), s.handZ.lo, s.handZ.hi);
-    Con_Printf("flattpbody: %s: knees out %.1f..%.1f, feet out %.1f..%.1f, knees over the floor %.1f..%.1f, hips %.1f..%.1f\n", name,
+        gtName(), name, s.n, s.armFwd.lo, s.armFwd.hi, s.armFoot.r(), s.bendLo, s.bendHi, s.stretchMost, s.stretchAt, s.twist.span(),
+        s.twistFoot.r(), s.sway.span(), s.bob.span(), s.footL.span(), s.footR.span(), s.legs.r(), s.handLeg.r(), s.handZ.lo, s.handZ.hi);
+    Con_Printf("%s: %s: knees out %.1f..%.1f, feet out %.1f..%.1f, knees over the floor %.1f..%.1f, hips %.1f..%.1f\n", gtName(), name,
         s.kneeOut.lo, s.kneeOut.hi, s.footOut.lo, s.footOut.hi, s.kneeZ.lo, s.kneeZ.hi, s.hipZ.lo, s.hipZ.hi);
+    if(gt.vr)
+    {
+        Con_Printf("%s: %s: the drawn wrists from their controllers %.2f..%.2f (left), %.2f..%.2f (right) units\n", gtName(), name,
+            s.gripL.lo, s.gripL.hi, s.gripR.lo, s.gripR.hi);
+    }
 }
 
 // The free arm relaxed: never stretched, the elbow bent naturally (none straight, none folded).
@@ -242,9 +271,9 @@ void gtFrame(const Body& b, const hands::State& st)
     {
         return;
     }
-    if(gt.phase != Done && !flatplay::active())
+    if(gt.phase != Done && flatplay::active() == gt.vr)
     {
-        gtCheck(false, "a flat-screen game is needed (-flatscreenmode)");
+        gtCheck(false, gt.vr ? "a headset game is needed (vr: not -flatscreenmode)" : "a flat-screen game is needed (-flatscreenmode)");
         gtNext(Done);
     }
     if(gt.phase != Done && vr_gametime - gt.phaseAt > phaseTimeout)
@@ -332,11 +361,20 @@ void gtFrame(const Body& b, const hands::State& st)
             {
                 const char* name = gt.phase == Lie ? "lying still" : "lying, stopped";
                 report(name);
-                gtCheck(gt.s.footL.span() < 0.05f && gt.s.footR.span() < 0.05f && gt.s.armFwd.span() < 0.05f,
-                    "%s: the legs and the free hand still (%.2f %.2f, %.2f units)", name, gt.s.footL.span(), gt.s.footR.span(),
-                    gt.s.armFwd.span());
-                gtCheck(gt.s.stretchMost <= stretchLimit, "%s: the free arm never stretched (at most x%.3f)", name, gt.s.stretchMost);
-                Cbuf_InsertText(gt.phase == Lie ? "+forward\n" : "vr_prone_toggle\n");
+                if(gt.vr)
+                {
+                    // (the mock's controllers still: the drawn arms too, whatever the crawl)
+                    gtCheck(gt.s.footL.span() < 0.05f && gt.s.footR.span() < 0.05f, "%s: the legs still (%.2f %.2f units)", name,
+                        gt.s.footL.span(), gt.s.footR.span());
+                }
+                else
+                {
+                    gtCheck(gt.s.footL.span() < 0.05f && gt.s.footR.span() < 0.05f && gt.s.armFwd.span() < 0.05f,
+                        "%s: the legs and the free hand still (%.2f %.2f, %.2f units)", name, gt.s.footL.span(), gt.s.footR.span(),
+                        gt.s.armFwd.span());
+                    gtCheck(gt.s.stretchMost <= stretchLimit, "%s: the free arm never stretched (at most x%.3f)", name, gt.s.stretchMost);
+                }
+                Cbuf_InsertText(gt.phase == Lie ? "+forward\n" : gt.vr ? "vr_mock_hand head\n" : "vr_prone_toggle\n");
                 gtNext(gt.phase == Lie ? Crawl : Done);
             }
             break;
@@ -364,15 +402,39 @@ void gtFrame(const Body& b, const hands::State& st)
             if(gt.settle < 10)
             {
                 gt.settle = gait.crawl > 0.95f ? gt.settle + 1 : 0;
+                gt.lastPhase = gait.crawlPhase;
                 break;
             }
             sample(b, st);
-            if(gt.s.n >= crawlFrames)
+            gt.cycle += za::fmod(gait.crawlPhase - gt.lastPhase + glm::two_pi<float>(), glm::two_pi<float>());
+            gt.lastPhase = gait.crawlPhase;
+            // (vr: a whole stroke of each leg, however fast the headset's crawl; flat: its 3 s, as before)
+            if(gt.vr ? gt.cycle >= glm::two_pi<float>() && gt.s.n >= crawlFrames : gt.s.n >= crawlFrames)
             {
                 const Samples& s = gt.s;
                 report("crawling");
+                Con_Printf("%s: crawling: %.2f strokes; each knee out from its hip %.1f..%.1f (left), %.1f..%.1f (right), r %.2f\n",
+                    gtName(), gt.cycle / glm::two_pi<float>(), s.kneeL.lo, s.kneeL.hi, s.kneeR.lo, s.kneeR.hi, s.knees.r());
                 gt.kneeOut = s.kneeOut.hi;
                 q_snprintf(gt.width, sizeof(gt.width), "%s", vr_flat_crawl_knee_width.string);
+                if(gt.vr)
+                {
+                    // crawlvrlegs: the legs crawl as flat's (solveLeg's crawl): each knee drawn up ahead of its hip and
+                    // back, the two in turn.
+                    gtCheck(s.kneeL.span() > 0.06f * k && s.kneeR.span() > 0.06f * k,
+                        "crawling: both legs draw up and push back (the knees %.1f %.1f units, at least %.1f)", s.kneeL.span(),
+                        s.kneeR.span(), 0.06f * k);
+                    gtCheck(s.knees.r() < -0.6f, "crawling: the legs in turn (the knees' r %.2f, under -0.6)", s.knees.r());
+                    // crawlvrlegs: the arms stay the controllers' (the flat crawl's hands are flatplay's, never a headset's):
+                    // each drawn wrist keeps its distance from its controller while the legs crawl.
+                    const float most = 0.02f * k;
+                    gtCheck(s.gripL.span() < most && s.gripR.span() < most,
+                        "crawling: the arms follow the controllers (the wrists' distance from them varies %.2f %.2f units, under %.2f)",
+                        s.gripL.span(), s.gripR.span(), most);
+                    Cbuf_InsertText("-forward\n");
+                    gtNext(CrawlStop);
+                    break;
+                }
                 gtCheck(s.footL.span() > 0.06f * k && s.footR.span() > 0.06f * k,
                     "crawling: both legs draw up and push back (%.1f %.1f units, at least %.1f)", s.footL.span(), s.footR.span(),
                     0.06f * k);
@@ -388,8 +450,8 @@ void gtFrame(const Body& b, const hands::State& st)
             }
             break;
         case Done:
-            Cbuf_InsertText("-forward\n-back\n");
-            gt.tally.verdict("flattpbody");
+            Cbuf_InsertText(gt.vr ? "-forward\n-back\nvr_mock_hand head\n" : "-forward\n-back\n");
+            gt.tally.verdict(gtName());
             gt = GaitTest{};
             break;
         default:
@@ -400,6 +462,15 @@ void gtFrame(const Body& b, const hands::State& st)
 void test_f()
 {
     gt = GaitTest{};
+    gt.vr = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "vr");
+    if(gt.vr)
+    {
+        // crawlvrlegs (his words 2026-12-01, item 7: "while crawling in VR the legs also use the same animation as the
+        // flatscreen"): lying down in a headset (the mock's head on the floor, as vr_body_lie_test vr), then crawling.
+        Cbuf_InsertText("-forward\n-back\nvr_mock_hand head 0 0.28 0 0 0 0\n");
+        gtNext(Lie);
+        return;
+    }
     Cbuf_InsertText("-forward\n-back\n");
     gtNext(Still);
 }
