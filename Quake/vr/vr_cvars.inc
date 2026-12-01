@@ -461,6 +461,7 @@ QVR_CVAR(vr_snd_reverb, "0.5", CVAR_ARCHIVE)          // the room's reverb, simu
 QVR_CVAR(vr_snd_reverb_own, "0.25", CVAR_ARCHIVE)     // your own gun's and hands' sounds (from the hand) in the room's reverb: a share of any other sound's (1 the same; 0.25: a shot's crack over the room's wash, not buried in it, as with a gun in your hand; ROUND26.md "muffled")
 QVR_CVAR(vr_snd_reverb_quality, "1", CVAR_ARCHIVE)    // 0 parametric (cheapest), 1 convolution (2 s of the simulated response), 2 convolution (3 s, more rays)
 QVR_CVAR(vr_snd_reverb_interval, "0.25", CVAR_ARCHIVE) // s between the room's simulations (a pool task)
+QVR_CVAR(vr_snd_reverb_half, "1", CVAR_NONE)          // the room's reverb simulated and convolved at half the mix's rate (22 kHz), its input and output resampled: about half its cost, the same sound, as it is low-passed to 5.5 kHz afterwards anyway (Quake's 11 kHz sound: sndspeed 11025); 0 at the full rate (questopt6-2)
 QVR_CVAR(vr_snd_pitch_jitter, "10", CVAR_ARCHIVE)     // percent: the most frequent sounds (blows, swings, squishes, knocks, casings, footsteps) each played up to this much higher or lower at random (0 off)
 // Punchier gunfire (vr_gunsfx.cpp; archive/ROUND23.md, "Punchier gunfire"; Sound > Gunfire).
 QVR_CVAR(vr_gunsfx, "1", CVAR_ARCHIVE)               // the gunfire's extras below (0: every gun as before)
