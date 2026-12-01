@@ -230,7 +230,6 @@ float VR_Lean_Clear (Ent self, Ent targ)
 float VR_Lean_Spread (Ent m)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Lean_Spread);
 	// if(!cvar_hget(cvarh_vr_monster_lean) || time - m.vr_lean_seen > VR_LEAN_GAP)
 	if (!qbi::cvar_hget(G->cvarh_vr_monster_lean) || (G->time - E(m)->vr_lean_seen) > G->TRUE_)
@@ -239,9 +238,9 @@ float VR_Lean_Spread (Ent m)
 		return 0.0f;
 	}
 	// return max(0, cvar_hget(cvarh_vr_monster_lean_spread)) * (1 - 0.5 * m.vr_lean_expo);
-	retF = qbi::cvar_hget(G->cvarh_vr_monster_lean_spread);
-	retF = qbi::max_(0.0f, retF);
-	return retF * (1.0f - (0.5f * E(m)->vr_lean_expo));
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_monster_lean_spread);
+	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
+	return F(OFS_RETURN) * (1.0f - (0.5f * E(m)->vr_lean_expo));
 }
 
 // vr_leanaim.qc:120

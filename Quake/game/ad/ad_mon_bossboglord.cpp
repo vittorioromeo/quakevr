@@ -639,7 +639,6 @@ void ad_bogl_throwslime (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_sbframe, float ad_chfeet)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_bogl_slimeball);
 	float t0;
 	glm::vec3 ad_org, v0;
@@ -706,8 +705,8 @@ void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, f
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles_y = rint(random()*359);
 	t0 = self->ad_attachment.bits ();
-	retF = qbi::rint(qbi::random() * 359.0f);
-	QSETF(QI(t0), fld::angles_y, 604216, retF);
+	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+	QSETF(QI(t0), fld::angles_y, 604216, F(OFS_RETURN));
 	// self.ad_attachment.frame = ad_sbframe;
 	self->ad_attachment.set (&qfields::frame, ad_sbframe);
 	// ad_org = self.origin + ad_attack_vector(ad_rightofs);
@@ -717,8 +716,8 @@ void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, f
 	bi::setorigin (self->ad_attachment2, ad_org);
 	// self.ad_attachment2.angles_y = rint(random()*359);
 	t0 = self->ad_attachment2.bits ();
-	retF = qbi::rint(qbi::random() * 359.0f);
-	QSETF(QI(t0), fld::angles_y, 604232, retF);
+	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+	QSETF(QI(t0), fld::angles_y, 604232, F(OFS_RETURN));
 	// self.ad_attachment2.frame = ad_sbframe;
 	self->ad_attachment2.set (&qfields::frame, ad_sbframe);
 	// };
@@ -931,7 +930,6 @@ void ad_bogl_lightning (Ent self)
 void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_sbframe)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_bogl_casting);
 	float ad_midpoint, t0;
 	glm::vec3 ad_dir, ad_tang, v0;
@@ -1042,8 +1040,8 @@ void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 	bi::setorigin (self->ad_attachment3, self->ad_pos3);
 	// self.ad_attachment3.angles_y = rint(random()*359);
 	t0 = self->ad_attachment3.bits ();
-	retF = qbi::rint(qbi::random() * 359.0f);
-	QSETF(QI(t0), fld::angles_y, 604560, retF);
+	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+	QSETF(QI(t0), fld::angles_y, 604560, F(OFS_RETURN));
 	// self.ad_attachment3.frame = ad_sbframe+8;
 	self->ad_attachment3.set (&qfields::frame, ad_sbframe + 8.0f);
 	// ad_particle_explode(self.pos1, 5+random()*5, 1, self.ad_part_style, ad_PARTICLE_BURST_LOSTUP);

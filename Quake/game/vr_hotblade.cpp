@@ -109,7 +109,6 @@ float VR_HotBlade_IsHot (Ent r)
 float VR_HotBlade_Glow (Ent r)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_HotBlade_Glow);
 	float left, fade, ternary;
 	// if(r == world || !cvar_hget(cvarh_vr_hotblade))
@@ -135,8 +134,8 @@ float VR_HotBlade_Glow (Ent r)
 		return ternary;
 	}
 	// return VR_HOT_BUILD_GLOW * VR_HotBlade_BuildUp(r);
-	retF = qc::VR_HotBlade_BuildUp(r);
-	return G->VR_MELEE_POMMEL_SWORD_ * retF;
+	F(OFS_RETURN) = qc::VR_HotBlade_BuildUp(r);
+	return G->VR_MELEE_POMMEL_SWORD_ * F(OFS_RETURN);
 }
 
 // vr_hotblade.qc:73
@@ -163,11 +162,10 @@ Ent VR_HotBlade_HotIn (Ent p, float xHand)
 float VR_HotBlade_Extra (Ent p, float xHand)
 {
 	QCPP_VM ();
-	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_HotBlade_Extra);
 	// if(VR_HotBlade_HotIn(p, xHand) == world)
-	retI = qc::VR_HotBlade_HotIn(p, xHand).ofs ();
-	if (retI == G->world.ofs ())
+	I(OFS_RETURN) = qc::VR_HotBlade_HotIn(p, xHand).ofs ();
+	if (I(OFS_RETURN) == G->world.ofs ())
 	{
 		// return 0;
 		return 0.0f;
@@ -341,12 +339,11 @@ game::Str VR_HotBlade_FireAt (glm::vec3 p)
 void VR_HotBlade_Heat (Ent r)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_HotBlade_Heat);
 	// r.wi_hot_end = time + max(0.1, cvar_hget(cvarh_vr_hotblade_time));
-	retF = qbi::cvar_hget(G->cvarh_vr_hotblade_time);
-	retF = qbi::max_(0.100000001f, retF);
-	r.set (&qfields::wi_hot_end, G->time + retF);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_hotblade_time);
+	F(OFS_RETURN) = qbi::max_(0.100000001f, F(OFS_RETURN));
+	r.set (&qfields::wi_hot_end, G->time + F(OFS_RETURN));
 	// r.wi_heat = 0;
 	r.set (&qfields::wi_heat, 0.0f);
 	// vr_hot_any_until = max(vr_hot_any_until, r.wi_hot_end);
@@ -694,12 +691,11 @@ void VR_HotBlade_HandTick (Ent self, float xHand, float dt)
 float VR_HotBlade_Level (Ent r, float xLevels)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_HotBlade_Level);
 	// return rint(xLevels * min(1, max(0, VR_HotBlade_Glow(r))));
-	retF = qc::VR_HotBlade_Glow(r);
-	retF = qbi::max_(0.0f, retF);
-	return qbi::rint(xLevels * qbi::min_(1.0f, retF));
+	F(OFS_RETURN) = qc::VR_HotBlade_Glow(r);
+	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
+	return qbi::rint(xLevels * qbi::min_(1.0f, F(OFS_RETURN)));
 }
 
 // vr_hotblade.qc:338

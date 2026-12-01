@@ -1024,7 +1024,6 @@ void ad_knight_stand8 ()
 void ad_knight_stand9 (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_knight_stand9);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1033,8 +1032,8 @@ void ad_knight_stand9 (Ent self)
 	// self.ad_idlebusy = ad_KNIGHT_STANDING;
 	self.set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION && self.ad_weaponswitch < time) {
-	retF = qbi::random();
-	t0 = QI(retF < G->VR_CARRY_GRIP_WINDOW_);
+	F(OFS_RETURN) = qbi::random();
+	t0 = QI(F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_);
 	if (t0)
 	{
 		t1 = self->ad_weaponswitch < G->time;
@@ -2003,7 +2002,6 @@ void ad_knight_wakeup (Ent self)
 void ad_knight_statue (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_knight_statue);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_targ_angle, ad_new_frame, t0;
@@ -2013,8 +2011,8 @@ void ad_knight_statue (Ent self)
 		return;
 	}
 	// if (random() < ad_MON_IDLE_SOUND && self.pos1_z > 1) {
-	retF = qbi::random();
-	t0 = retF < G->VR_CARRY_GRIP_WINDOW_;
+	F(OFS_RETURN) = qbi::random();
+	t0 = F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_;
 	if (QI(t0))
 	{
 		t1 = self->pos1.z > 1.0f;
@@ -2038,8 +2036,8 @@ void ad_knight_statue (Ent self)
 			// self.lip = self.pos1_x + rint(random()*self.pos1_z);
 		}
 		t0 = self->pos1.x;
-		retF = qbi::random();
-		t0 = t0 + qbi::rint(retF * self->pos1.z);
+		F(OFS_RETURN) = qbi::random();
+		t0 = t0 + qbi::rint(F(OFS_RETURN) * self->pos1.z);
 		self.set (&qfields::lip, t0);
 		// if (ad_new_frame) {
 		if (ad_new_frame != 0.0f)

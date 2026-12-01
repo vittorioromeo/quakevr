@@ -352,7 +352,6 @@ void ad_steelc_walk8 ()
 void ad_steelc_runpause ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_steelc_runpause);
 	// if (!self.enemy) return;
 	if (!E(G->self)->enemy)
@@ -370,8 +369,8 @@ void ad_steelc_runpause ()
 		QCALLD(E(G->self)->ad_th_run);
 	}
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	retF = qc::ad_range_distance(game::self (), Ent (QI(E(G->self)->enemy.bits ())), G->cVR_OffHand);
-	game::self ().set (&qfields::ad_enemydist, retF);
+	F(OFS_RETURN) = qc::ad_range_distance(game::self (), Ent (QI(E(G->self)->enemy.bits ())), G->cVR_OffHand);
+	game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) self.ad_th_run();
 	if (E(G->self)->ad_enemydist < G->VR_HANDGUARD_MAIN_)
 	{
@@ -973,7 +972,6 @@ void ad_steelc_leap2 (Ent self)
 void ad_steelc_leap3 (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_steelc_leap3);
 	float t0;
 	glm::vec3 v0;
@@ -982,8 +980,8 @@ void ad_steelc_leap3 (Ent self)
 	qc::ad_ai_face(self);
 	// self.ad_attack_speed = self.ad_jumpdist_x + (random()*self.ad_jumpdist_z);
 	t0 = self->ad_jumpdist.x;
-	retF = qbi::random();
-	t0 = t0 + (retF * self->ad_jumpdist.z);
+	F(OFS_RETURN) = qbi::random();
+	t0 = t0 + (F(OFS_RETURN) * self->ad_jumpdist.z);
 	self.set (&qfields::ad_attack_speed, t0);
 	// self.pos2 = self.enemy.origin + '0 0 24';
 	v0 = E(self->enemy)->origin + glm::vec3(0.0f, 0.0f, 24.0f);

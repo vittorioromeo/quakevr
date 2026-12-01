@@ -1271,11 +1271,10 @@ void VR_Hand_Frame (Ent xPlayer)
 float VR_Carry_IsHolding (Ent xPlayer, float xHand)
 {
 	QCPP_VM ();
-	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Carry_IsHolding);
 	// return VR_Carry_Held(xPlayer, xHand) != world;
-	retI = qc::VR_Carry_Held(xPlayer, xHand).ofs ();
-	return retI != G->world.ofs ();
+	I(OFS_RETURN) = qc::VR_Carry_Held(xPlayer, xHand).ofs ();
+	return I(OFS_RETURN) != G->world.ofs ();
 }
 
 // vr_carry.qc:497
@@ -1360,12 +1359,11 @@ void VR_Carry_Forget (Ent xBox)
 float VR_Carry_PunchMult (Ent xPlayer, float xHand)
 {
 	QCPP_VM ();
-	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Carry_PunchMult);
 	float ternary;
 	// return VR_Carry_Held(xPlayer, xHand) == world ? 1 : cvar_hget(cvarh_vr_carry_melee_mult);
-	retI = qc::VR_Carry_Held(xPlayer, xHand).ofs ();
-	if (retI == G->world.ofs ())
+	I(OFS_RETURN) = qc::VR_Carry_Held(xPlayer, xHand).ofs ();
+	if (I(OFS_RETURN) == G->world.ofs ())
 	{
 		ternary = 1.0f;
 		return ternary;
@@ -2328,14 +2326,13 @@ glm::vec3 VR_Throw_Spin (glm::vec3 xAVel, float xMass, float xHands)
 void VR_Throw_TwoHanded (Ent p, Ent xThing)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Throw_TwoHanded);
 	float ternary_77502, t1;
 	int ternary, t0;
 	// p.vr_2h_nomelee = time + max(0, cvar_hget(cvarh_vr_throw_2h_nomelee));
-	retF = qbi::cvar_hget(G->cvarh_vr_throw_2h_nomelee);
-	retF = qbi::max_(0.0f, retF);
-	p.set (&qfields::vr_2h_nomelee, G->time + retF);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_throw_2h_nomelee);
+	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
+	p.set (&qfields::vr_2h_nomelee, G->time + F(OFS_RETURN));
 	// p.vr_2h_letgo_hand = 0;
 	p.set (&qfields::vr_2h_letgo_hand, 0.0f);
 	// if(xThing != world)
@@ -2355,10 +2352,10 @@ void VR_Throw_TwoHanded (Ent p, Ent xThing)
 	{
 		ternary = QSTR(54244, "a weapon");
 	}
-	retF = qbi::cvar_hget(G->cvarh_vr_throw_2h_nomelee);
-	retF = qbi::max_(0.0f, retF);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_throw_2h_nomelee);
+	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
 	// xThing != world ? max(0, cvar_hget(cvarh_vr_throw_2h_melee_immune)) : 0));
-	t0 = QI(retF);
+	t0 = QI(F(OFS_RETURN));
 	if (xThing != G->world)
 	{
 		t1 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_throw_2h_melee_immune));
@@ -2535,7 +2532,6 @@ float VR_Throw_SparedBlows (Ent e, Ent p)
 void VR_Throw_SelfStart (Ent e, Ent xThrower)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Throw_SelfStart);
 	// e.vr_throw_self = 0;
 	e.set (&qfields::vr_throw_self, 0.0f);
@@ -2548,9 +2544,9 @@ void VR_Throw_SelfStart (Ent e, Ent xThrower)
 	// e.vr_throw_self = 1;
 	e.set (&qfields::vr_throw_self, 1.0f);
 	// e.vr_throw_self_at = time + max(0, cvar_hget(cvarh_vr_throw_self_grace));
-	retF = qbi::cvar_hget(G->cvarh_vr_throw_self_grace);
-	retF = qbi::max_(0.0f, retF);
-	e.set (&qfields::vr_throw_self_at, G->time + retF);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_throw_self_grace);
+	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
+	e.set (&qfields::vr_throw_self_at, G->time + F(OFS_RETURN));
 	// e.carry_letgo = xThrower;
 	e.set (&qfields::carry_letgo, xThrower);
 	// e.carry_letgo_time = time;
@@ -2729,7 +2725,6 @@ float VR_Prop_Approach (Ent xProp, Ent xOther, glm::vec3 xVel)
 float VR_Prop_ImpactWeight (float xMass)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Prop_ImpactWeight);
 	float k, ref, t0;
 	// float k = max(0, cvar_hget(cvarh_vr_prop_impact_weight_curve));
@@ -2744,9 +2739,9 @@ float VR_Prop_ImpactWeight (float xMass)
 	ref = qbi::max_(0.00999999978f, qbi::cvar_hget(G->cvarh_vr_prop_impact_weight_ref));
 	// return min(pow(xMass / ref, k), max(0.01, cvar_hget(cvarh_vr_prop_impact_weight_max)));
 	t0 = bi::pow (xMass / ref, k);
-	retF = qbi::cvar_hget(G->cvarh_vr_prop_impact_weight_max);
-	retF = qbi::max_(0.00999999978f, retF);
-	return qbi::min_(t0, retF);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_prop_impact_weight_max);
+	F(OFS_RETURN) = qbi::max_(0.00999999978f, F(OFS_RETURN));
+	return qbi::min_(t0, F(OFS_RETURN));
 }
 
 // vr_carry.qc:1292
@@ -3206,7 +3201,6 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 void VR_Carry_Throw (Ent self, Ent xBox, glm::vec3 v)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Carry_Throw);
 	float t1 = F(78626); // (read before written on a path: the VM's slot)
 	float ternary;
@@ -3237,8 +3231,8 @@ void VR_Carry_Throw (Ent self, Ent xBox, glm::vec3 v)
 	}
 	// if(vlen(v) > VR_THROW_MISSILE_SPEED * VR_Thrown_Lenient(xBox))
 	t0 = QI(qbi::vlen(v));
-	retF = qc::VR_Thrown_Lenient(xBox);
-	if (QF(t0) > (G->VR_THROW_MISSILE_SPEED_ * retF))
+	F(OFS_RETURN) = qc::VR_Thrown_Lenient(xBox);
+	if (QF(t0) > (G->VR_THROW_MISSILE_SPEED_ * F(OFS_RETURN)))
 	{
 		// xBox.throwhit = QVR_THROWHIT_NEVER_HIT;
 		xBox.set (&qfields::throwhit, 0.0f);
@@ -5775,7 +5769,6 @@ float VR_Prop_Full (Ent e)
 float VR_Prop_BreakSpeed (Ent e, float xKind)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Prop_BreakSpeed);
 	float mult, scale, t0;
 	// if(xKind == VR_PROPK_GIB)
@@ -5817,9 +5810,9 @@ float VR_Prop_BreakSpeed (Ent e, float xKind)
 		mult = qbi::cvar_hget(G->cvarh_vr_prop_break_explosive);
 	}
 	// float scale = min(2.5, max(0.5, sqrt(VR_Prop_Full(e) / VR_PROP_BREAK_HEALTH)));
-	retF = qc::VR_Prop_Full(e);
-	retF = qbi::sqrt(retF / G->VR_PROP_BREAK_HEALTH_);
-	scale = qbi::min_(2.5f, qbi::max_(0.5f, retF));
+	F(OFS_RETURN) = qc::VR_Prop_Full(e);
+	F(OFS_RETURN) = qbi::sqrt(F(OFS_RETURN) / G->VR_PROP_BREAK_HEALTH_);
+	scale = qbi::min_(2.5f, qbi::max_(0.5f, F(OFS_RETURN)));
 	// return max(0.1, cvar_hget(cvarh_vr_prop_break_speed) * max(0.01, mult) * scale);
 	t0 = qbi::cvar_hget(G->cvarh_vr_prop_break_speed);
 	t0 = t0 * qbi::max_(0.00999999978f, mult);
@@ -5830,7 +5823,6 @@ float VR_Prop_BreakSpeed (Ent e, float xKind)
 float VR_Prop_HandWearFrom (float xKind)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Prop_HandWearFrom);
 	// if(xKind == VR_PROPK_PIECE || xKind == VR_PROPK_GIB)
 	if ((xKind == G->VR_ATT_DAGGER_) || (xKind == G->TRUE_))
@@ -5839,9 +5831,9 @@ float VR_Prop_HandWearFrom (float xKind)
 		return 0.5f;
 	}
 	// return min(0.95, max(0.05, cvar_hget(cvarh_vr_prop_blow_wear)));
-	retF = qbi::cvar_hget(G->cvarh_vr_prop_blow_wear);
-	retF = qbi::max_(0.0500000007f, retF);
-	return qbi::min_(0.949999988f, retF);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_prop_blow_wear);
+	F(OFS_RETURN) = qbi::max_(0.0500000007f, F(OFS_RETURN));
+	return qbi::min_(0.949999988f, F(OFS_RETURN));
 }
 
 // vr_carry.qc:2914

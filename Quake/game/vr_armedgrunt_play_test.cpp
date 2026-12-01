@@ -1983,11 +1983,10 @@ glm::vec3 VR_AGPT_KindLine (float k)
 void VR_AGPT_KindKeep (float k, glm::vec3 v)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AGPT_KindKeep);
 	// vr_agpt_kmask = vr_agpt_kmask | VR_AGPT_KindBit(k);
-	retF = qc::VR_AGPT_KindBit(k);
-	G->vr_agpt_kmask = (float)((int)G->vr_agpt_kmask | (int)retF);
+	F(OFS_RETURN) = qc::VR_AGPT_KindBit(k);
+	G->vr_agpt_kmask = (float)((int)G->vr_agpt_kmask | (int)F(OFS_RETURN));
 	// if(k == 0) { vr_agpt_kl0 = v; }
 	if (k == 0.0f)
 	{

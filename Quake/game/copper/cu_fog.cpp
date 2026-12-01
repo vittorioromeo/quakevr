@@ -277,7 +277,6 @@ void cu_fog_setFromEnt (Ent cu_client, Ent cu_fogger)
 void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_sky)
 {
 	QCPP_VM ();
-	[[maybe_unused]] int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::cu_fog_set);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_skyz;
@@ -304,7 +303,7 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 		if (QF(t0) && t1)
 		{
 			// return cu_FALSE;
-			retI = I(616); return;
+			I(OFS_RETURN) = I(616); return;
 		}
 		// if (cu_noTint && (cu_client.cu_customflags & cu_CFL_PLUNGE)) // don't interfere with no-tint void fog
 	}

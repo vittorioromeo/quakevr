@@ -3535,7 +3535,6 @@ void VR_Burn_FireVolume (float xKind)
 float VR_Burn_NailInFire (float xKind, glm::vec3 o, glm::vec3 a, glm::vec3 b, glm::vec3 mid, float half)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Burn_NailInFire);
 	float cull;
 	glm::vec3 d;
@@ -3552,8 +3551,8 @@ float VR_Burn_NailInFire (float xKind, glm::vec3 o, glm::vec3 a, glm::vec3 b, gl
 	// VR_Burn_FireVolume(xKind);
 	qc::VR_Burn_FireVolume(xKind);
 	// return VR_SegmentDistanceEps(a, b, o + vr_fv_lo, o + vr_fv_hi, 0.0001, 0) <= vr_fv_r;
-	retF = qc::VR_SegmentDistanceEps(a, b, o + G->vr_fv_lo, o + G->vr_fv_hi, 9.99999975e-05f, 0.0f);
-	return retF <= G->vr_fv_r;
+	F(OFS_RETURN) = qc::VR_SegmentDistanceEps(a, b, o + G->vr_fv_lo, o + G->vr_fv_hi, 9.99999975e-05f, 0.0f);
+	return F(OFS_RETURN) <= G->vr_fv_r;
 }
 
 // vr_burning.qc:1564

@@ -3374,7 +3374,6 @@ void VR_Melee_HeadOf (Ent p, float xHand, float xThing)
 float VR_Melee_FreeLine (Ent p, float xHand, float xThing, glm::vec3 xHandPos)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Melee_FreeLine);
 	float len, l2, t0, t1;
 	glm::vec3 lg, lt, g_, t, e1, ax, v3;
@@ -3441,8 +3440,8 @@ float VR_Melee_FreeLine (Ent p, float xHand, float xThing, glm::vec3 xHandPos)
 		G->vr_mline_near = t;
 		// vr_mline_gw = VR_MELEE_FREE_GRIP * VRMetersToUnits() / sqrt(l2);
 	}
-	retF = qc::VRMetersToUnits();
-	t1 = G->VR_MELEE_FREE_GRIP_ * retF;
+	F(OFS_RETURN) = qc::VRMetersToUnits();
+	t1 = G->VR_MELEE_FREE_GRIP_ * F(OFS_RETURN);
 	G->vr_mline_gw = t1 / qbi::sqrt(l2);
 	// vr_mline_free = TRUE;
 	G->vr_mline_free = G->TRUE_;

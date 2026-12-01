@@ -1708,7 +1708,6 @@ float VR_Revolver_SwingGuard (Ent h, float xShare, float xBlowAgo)
 float VR_Revolver_Flick (Ent self, Ent h, float xHand)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Revolver_Flick);
 	float roll, lever, span, keep, ternary_77517, t0, t1, t2, t3;
 	glm::vec3 up, side, ternary, hv;
@@ -1816,8 +1815,8 @@ float VR_Revolver_Flick (Ent self, Ent h, float xHand)
 	t2 = t2 + ((t3 * lever) * G->frametime);
 	h.set (&qfields::rvh_wrist, t2);
 	// return VR_Revolver_FlickRate(h, VR_Revolver_FlickForce(vr_rv_rollrate, hv * side), frametime);
-	retF = qc::VR_Revolver_FlickForce(G->vr_rv_rollrate, qdot(hv, side));
-	return qc::VR_Revolver_FlickRate(h, retF, G->frametime);
+	F(OFS_RETURN) = qc::VR_Revolver_FlickForce(G->vr_rv_rollrate, qdot(hv, side));
+	return qc::VR_Revolver_FlickRate(h, F(OFS_RETURN), G->frametime);
 }
 
 // vr_revolver.qc:869

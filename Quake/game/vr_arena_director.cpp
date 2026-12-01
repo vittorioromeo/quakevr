@@ -709,13 +709,12 @@ float VR_ARENA_DirCadence (float xAlive)
 float VR_ARENA_DirWorth (Ent xFoe)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_ARENA_DirWorth);
 	float t1 = F(77503); // (read before written on a path: the VM's slot)
 	float worth, more, t0;
 	// float worth = VR_ARENA_SkillWorth(VR_ARENA_Opt_ScoreKill() * xFoe.ar_cost / 8);
-	retF = qc::VR_ARENA_Opt_ScoreKill();
-	worth = qc::VR_ARENA_SkillWorth((retF * E(xFoe)->ar_cost) / 8.0f);
+	F(OFS_RETURN) = qc::VR_ARENA_Opt_ScoreKill();
+	worth = qc::VR_ARENA_SkillWorth((F(OFS_RETURN) * E(xFoe)->ar_cost) / 8.0f);
 	// if(cvar_hget(cvarh_vr_arena_quick_kill) != 0 && time - xFoe.ar_born <= arenadirget(1, 0, AR_DW_QTIME))
 	t0 = qbi::cvar_hget(G->cvarh_vr_arena_quick_kill) != 0.0f;
 	if (QI(t0))

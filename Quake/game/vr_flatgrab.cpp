@@ -874,15 +874,14 @@ float VR_FlatGrab_Drags (Ent e)
 float VR_FlatGrab_DragHold (Ent self, Ent e, float xHand, glm::vec3 xTarget)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_FlatGrab_DragHold);
 	float t0, t1, t2, t3;
 	// return propdrag(e, self, xHand, xTarget, max(0, cvar_hget(cvarh_vr_flat_grab_drag_force)), max(0, cvar_hget(cvarh_vr_flat_grab_drag_lift)),
 	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_flat_grab_drag_force));
-	retF = qbi::cvar_hget(G->cvarh_vr_flat_grab_drag_lift);
-	retF = qbi::max_(0.0f, retF);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flat_grab_drag_lift);
+	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
 	// cvar_hget(cvarh_vr_flat_grab_drag_hertz), max(0.1, cvar_hget(cvarh_vr_flat_grab_drag_letgo)) * VRMetersToUnits()) >= 0;
-	t1 = retF;
+	t1 = F(OFS_RETURN);
 	t2 = qbi::cvar_hget(G->cvarh_vr_flat_grab_drag_hertz);
 	t3 = qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_flat_grab_drag_letgo));
 	t3 = t3 * qc::VRMetersToUnits();

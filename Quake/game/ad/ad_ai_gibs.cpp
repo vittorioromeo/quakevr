@@ -357,7 +357,6 @@ void ad_RemoveGib (Ent self)
 void ad_CheckFloorGib (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_CheckFloorGib);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -369,14 +368,14 @@ void ad_CheckFloorGib (Ent self)
 		if (self->ad_gibpartstyle > 0.0f)
 		{
 			// if (random() < self.ad_gibpartchance) {
-			retF = qbi::random();
-			if (retF < self->ad_gibpartchance)
+			F(OFS_RETURN) = qbi::random();
+			if (F(OFS_RETURN) < self->ad_gibpartchance)
 			{
 				// ad_particle_explode(self.origin+self.ad_gibpartoffset, self.ad_gibpartbase+random()*self.ad_gibpartrnd, self.ad_gibpartlife+random(), self.ad_gibpartstyle, 0);
 				v0 = self->origin + self->ad_gibpartoffset;
 				t0 = self->ad_gibpartbase;
-				retF = qbi::random();
-				t0 = t0 + (retF * self->ad_gibpartrnd);
+				F(OFS_RETURN) = qbi::random();
+				t0 = t0 + (F(OFS_RETURN) * self->ad_gibpartrnd);
 				t1 = self->ad_gibpartlife;
 				t1 = t1 + qbi::random();
 				qc::ad_particle_explode(self, v0, t0, t1, self->ad_gibpartstyle, 0.0f);

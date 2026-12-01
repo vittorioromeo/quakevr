@@ -178,7 +178,6 @@ void ad_misc_model_findtarget (Ent self)
 void ad_misc_model_movetarget ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_model_movetarget);
 	const Ent self = game::self ();
 	float t0;
@@ -225,11 +224,11 @@ void ad_misc_model_movetarget ()
 	if (self->ad_faceangle > 0.0f)
 	{
 		// self.angles_y = ad_misc_model_turning(self.angles_y, self.finalangle_y, self.yaw_speed);
-		retF = qc::ad_misc_model_turning(self->angles.y, self->finalangle.y, self->yaw_speed);
-		QSETF(G->self, fld::angles_y, 529698, retF);
+		F(OFS_RETURN) = qc::ad_misc_model_turning(self->angles.y, self->finalangle.y, self->yaw_speed);
+		QSETF(G->self, fld::angles_y, 529698, F(OFS_RETURN));
 		// self.angles_x = ad_misc_model_turning(self.angles_x, self.finalangle_x, self.yaw_speed);
-		retF = qc::ad_misc_model_turning(self->angles.x, self->finalangle.x, self->yaw_speed);
-		QSETF(G->self, fld::angles_x, 529704, retF);
+		F(OFS_RETURN) = qc::ad_misc_model_turning(self->angles.x, self->finalangle.x, self->yaw_speed);
+		QSETF(G->self, fld::angles_x, 529704, F(OFS_RETURN));
 	}
 	// };
 }
@@ -238,7 +237,6 @@ void ad_misc_model_movetarget ()
 void ad_misc_model_loop ()
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_model_loop);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
@@ -345,8 +343,8 @@ void ad_misc_model_loop ()
 		// self.angles = self.angles + self.ad_rotateangles;
 		QSETV3(G->self, fld::angles_x, 529823, self->angles + self->ad_rotateangles);
 		// self.angles = ad_vectormod(self.angles);
-		retV = qc::ad_vectormod(self->angles);
-		QSETV3(G->self, fld::angles_x, 529827, retV);
+		QSETV(OFS_RETURN, qc::ad_vectormod(self->angles));
+		QSETV3(G->self, fld::angles_x, 529827, QV(OFS_RETURN));
 	}
 	// if (self.waitmin > 0) self.waitmin = self.waitmin - 1;
 	if (self->waitmin > 0.0f)

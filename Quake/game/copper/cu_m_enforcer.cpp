@@ -149,12 +149,11 @@ namespace qc
 glm::vec3 cu_enforcer_muzzle_org (Ent self)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::cu_enforcer_muzzle_org);
 	glm::vec3 cu_vec, cu_right, v0;
 	// cu_vec = normalize(cu_enemy_vispos() - self.origin);
-	retV = qc::cu_enemy_vispos(self);
-	cu_vec = qbi::normalize(retV - self->origin);
+	QSETV(OFS_RETURN, qc::cu_enemy_vispos(self));
+	cu_vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// cu_right = cu_CrossProduct(cu_vec, '0 0 1');
 	cu_right = qc::cu_CrossProduct(cu_vec, glm::vec3(0.0f, 0.0f, 1.0f));
 	// return (self.origin + cu_vec * 24 + cu_right * 6 + '0 0 16');
@@ -166,7 +165,6 @@ glm::vec3 cu_enforcer_muzzle_org (Ent self)
 float cu_enforcer_clear_attack (Ent self)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::cu_enforcer_clear_attack);
 	float t0;
 	glm::vec3 cu_spot1, cu_spot2;
@@ -179,8 +177,8 @@ float cu_enforcer_clear_attack (Ent self)
 	// cu_spot1 = cu_enforcer_muzzle_org();
 	cu_spot1 = qc::cu_enforcer_muzzle_org(self);
 	// cu_spot2 = cu_enemy_vispos() + self.enemy.view_ofs;
-	retV = qc::cu_enemy_vispos(self);
-	cu_spot2 = retV + E(self->enemy)->view_ofs;
+	QSETV(OFS_RETURN, qc::cu_enemy_vispos(self));
+	cu_spot2 = QV(OFS_RETURN) + E(self->enemy)->view_ofs;
 	// cu_traceline2(cu_spot1, cu_spot2, self, cu_TRACE_WATER);
 	qc::cu_traceline2(cu_spot1, cu_spot2, self, G->VR_ATT_DAGGER_);
 	// if (trace_inopen && trace_inwater) return cu_FALSE; // sight line crossed contents

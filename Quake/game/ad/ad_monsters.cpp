@@ -283,7 +283,6 @@ void ad_monster_liquid_check ()
 void ad_monster_idle_sound (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_monster_idle_sound);
 	float t0, t1;
 	// if ( !(self.flags & ad_FL_MONSTER) ) return;
@@ -316,8 +315,8 @@ void ad_monster_idle_sound (Ent self)
 	t0 = !self->ad_idlemoreoften;
 	if (QI(t0))
 	{
-		retF = qbi::random();
-		t1 = retF > G->VR_CARRY_GRIP_WINDOW_;
+		F(OFS_RETURN) = qbi::random();
+		t1 = F(OFS_RETURN) > G->VR_CARRY_GRIP_WINDOW_;
 	}
 	if (t0 && t1)
 	{
@@ -2199,7 +2198,6 @@ void ad_monster_bbox (Ent self)
 float ad_monster_checkspawn (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_monster_checkspawn);
 	bool t0;
 	// if (deathmatch) { remove(self); return ad_TRUE; }
@@ -2216,14 +2214,14 @@ float ad_monster_checkspawn (Ent self)
 		return G->TRUE_;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return ad_TRUE;
-	retF = qc::ad_check_nightmare(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return G->TRUE_;
 	}
 	// if (ad_check_coop() == ad_TRUE) return ad_TRUE;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return G->TRUE_;
 	}

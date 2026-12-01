@@ -1105,11 +1105,10 @@ float VR_TP_Angle (glm::vec3 a, glm::vec3 b)
 glm::vec3 VR_TP_Line (Ent w)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_TP_Line);
 	// return normalize(weaponmuzzle(w) - w.origin);
-	retV = qc::weaponmuzzle(w);
-	return qbi::normalize(retV - E(w)->origin);
+	QSETV(OFS_RETURN, qc::weaponmuzzle(w));
+	return qbi::normalize(QV(OFS_RETURN) - E(w)->origin);
 }
 
 // vr_throwpoint_test.qc:158

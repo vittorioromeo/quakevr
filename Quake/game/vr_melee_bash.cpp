@@ -140,12 +140,11 @@ float VR_Swish_Share (float xHand, Ent b)
 float VR_Swish_Mean (float xHand, Ent b)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Swish_Mean);
 	float t0;
 	// return (VR_Swish_Share(xHand, b) + b.mh_sw_h1 + b.mh_sw_h2 + b.mh_sw_h3) * 0.25;
-	retF = qc::VR_Swish_Share(xHand, b);
-	t0 = (retF + E(b)->mh_sw_h1) + E(b)->mh_sw_h2;
+	F(OFS_RETURN) = qc::VR_Swish_Share(xHand, b);
+	t0 = (F(OFS_RETURN) + E(b)->mh_sw_h1) + E(b)->mh_sw_h2;
 	return (t0 + E(b)->mh_sw_h3) * 0.25f;
 }
 
@@ -209,7 +208,6 @@ Str VR_Swish_Sample (float xHand, Ent b, float slap)
 void VR_Swish_Play (Ent self, Str s, float chan, float vol, float more)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Swish_Play);
 	float j, t0, t1, t2;
 	// if(vol == 1 && more == 0)
@@ -223,9 +221,9 @@ void VR_Swish_Play (Ent self, Str s, float chan, float vol, float more)
 	// float j = clamp(cvar_hget(cvarh_vr_snd_pitch_jitter), 0, 25);
 	j = qc::clamp(qbi::cvar_hget(G->cvarh_vr_snd_pitch_jitter), 0.0f, 25.0f);
 	// sound_pitch(self, chan, s, clamp(vol, 0, 4), ATTN_NORM, 100 + more + crandom() * j);
-	retF = qc::clamp(vol, 0.0f, 4.0f);
+	F(OFS_RETURN) = qc::clamp(vol, 0.0f, 4.0f);
 	t0 = 100.0f + more;
-	t1 = retF;
+	t1 = F(OFS_RETURN);
 	t2 = qc::crandom() * j;
 	qc::sound_pitch(self, chan, s, t1, G->TRUE_, t0 + t2);
 	// };
@@ -235,7 +233,6 @@ void VR_Swish_Play (Ent self, Str s, float chan, float vol, float more)
 void VR_Swish_Blow (Ent self, float xHand, Ent b, Str s)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Swish_Blow);
 	float t1 = F(79197); // (read before written on a path: the VM's slot)
 	float x, u, vol, t0;
@@ -250,8 +247,8 @@ void VR_Swish_Blow (Ent self, float xHand, Ent b, Str s)
 		return;
 	}
 	// float x = max(VR_Swish_Share(xHand, b), b.mh_sw_h1); // (this pose's or the last: VR_Swish_Mean lags a blow)
-	retF = qc::VR_Swish_Share(xHand, b);
-	x = qbi::max_(retF, E(b)->mh_sw_h1);
+	F(OFS_RETURN) = qc::VR_Swish_Share(xHand, b);
+	x = qbi::max_(F(OFS_RETURN), E(b)->mh_sw_h1);
 	// float u = VR_Swish_Ease((x - 1) / (max(1.05, cvar_hget(cvarh_vr_melee_swish_full)) - 1));
 	t0 = x - 1.0f;
 	t1 = qbi::max_(1.04999995f, qbi::cvar_hget(G->cvarh_vr_melee_swish_full)) - 1.0f;

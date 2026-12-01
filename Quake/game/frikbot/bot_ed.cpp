@@ -1822,7 +1822,6 @@ s438906:
 void PrintWaypoint (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::PrintWaypoint);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float needcolon;
@@ -1874,14 +1873,14 @@ void PrintWaypoint (Ent self)
 		return;
 	}
 	// t.origin_x = rint(t.origin_x);
-	retF = qbi::rint(E(t)->origin.x);
-	QSETF(t, fld::origin_x, 438942, retF);
+	F(OFS_RETURN) = qbi::rint(E(t)->origin.x);
+	QSETF(t, fld::origin_x, 438942, F(OFS_RETURN));
 	// t.origin_y = rint(t.origin_y);
-	retF = qbi::rint(E(t)->origin.y);
-	QSETF(t, fld::origin_y, 438946, retF);
+	F(OFS_RETURN) = qbi::rint(E(t)->origin.y);
+	QSETF(t, fld::origin_y, 438946, F(OFS_RETURN));
 	// t.origin_z = rint(t.origin_z);
-	retF = qbi::rint(E(t)->origin.z);
-	QSETF(t, fld::origin_z, 438950, retF);
+	F(OFS_RETURN) = qbi::rint(E(t)->origin.z);
+	QSETF(t, fld::origin_z, 438950, F(OFS_RETURN));
 	// float needcolon = FALSE;
 	needcolon = 0.0f;
 	// if((t.origin_x != saved1) || (t.count == 1))
@@ -2180,7 +2179,6 @@ void DumpWaypoints (Ent self)
 void PrintQCWaypoint (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::PrintQCWaypoint);
 	int t, h;
 	// if(self.enemy == world)
@@ -2210,14 +2208,14 @@ void PrintQCWaypoint (Ent self)
 	// bprint("    make_way(");
 	bi::bprint (QSTRS(64230, "    make_way("));
 	// t.origin_x = rint(t.origin_x);
-	retF = qbi::rint(E(t)->origin.x);
-	QSETF(t, fld::origin_x, 439200, retF);
+	F(OFS_RETURN) = qbi::rint(E(t)->origin.x);
+	QSETF(t, fld::origin_x, 439200, F(OFS_RETURN));
 	// t.origin_y = rint(t.origin_y);
-	retF = qbi::rint(E(t)->origin.y);
-	QSETF(t, fld::origin_y, 439204, retF);
+	F(OFS_RETURN) = qbi::rint(E(t)->origin.y);
+	QSETF(t, fld::origin_y, 439204, F(OFS_RETURN));
 	// t.origin_z = rint(t.origin_z);
-	retF = qbi::rint(E(t)->origin.z);
-	QSETF(t, fld::origin_z, 439208, retF);
+	F(OFS_RETURN) = qbi::rint(E(t)->origin.z);
+	QSETF(t, fld::origin_z, 439208, F(OFS_RETURN));
 	// h = vtos(t.origin);
 	h = bi::vtos (E(t)->origin).id ();
 	// bprint(h);
@@ -2303,7 +2301,6 @@ void QCDumpWaypoints (Ent self)
 void PrintBSPWaypoint (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::PrintBSPWaypoint);
 	int t, h;
 	// if(self.enemy == world)
@@ -2333,14 +2330,14 @@ void PrintBSPWaypoint (Ent self)
 	// bprint("{\n\"classname\" \"waypoint\"\n\"origin\" \"");
 	bi::bprint (QSTRS(64239, "{\n\"classname\" \"waypoint\"\n\"origin\" \""));
 	// t.origin_x = rint(t.origin_x);
-	retF = qbi::rint(E(t)->origin.x);
-	QSETF(t, fld::origin_x, 439310, retF);
+	F(OFS_RETURN) = qbi::rint(E(t)->origin.x);
+	QSETF(t, fld::origin_x, 439310, F(OFS_RETURN));
 	// t.origin_y = rint(t.origin_y);
-	retF = qbi::rint(E(t)->origin.y);
-	QSETF(t, fld::origin_y, 439314, retF);
+	F(OFS_RETURN) = qbi::rint(E(t)->origin.y);
+	QSETF(t, fld::origin_y, 439314, F(OFS_RETURN));
 	// t.origin_z = rint(t.origin_z);
-	retF = qbi::rint(E(t)->origin.z);
-	QSETF(t, fld::origin_z, 439318, retF);
+	F(OFS_RETURN) = qbi::rint(E(t)->origin.z);
+	QSETF(t, fld::origin_z, 439318, F(OFS_RETURN));
 	// h = ftos(t.origin_x);
 	h = bi::ftos (E(t)->origin.x).id ();
 	// bprint(h);

@@ -585,7 +585,6 @@ void VR_PD_Jolt (Ent pl, float h, float n, glm::vec3 dir, game::Str why)
 void VR_PD_ShotAdd (Ent pl, float h, float amount, glm::vec3 dir, glm::vec3 at, game::Str what)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_PD_ShotAdd);
 	float t1 = F(77514); // (read before written on a path: the VM's slot)
 	float need, before, n, t0;
@@ -627,10 +626,10 @@ void VR_PD_ShotAdd (Ent pl, float h, float amount, glm::vec3 dir, glm::vec3 at, 
 	// VR_PD_Log(sprintf("%s: %.1f, %.1f of %g a jolt", what, amount, st.vr_pd_sum, need));
 	qc::VR_PD_Log(game::Str (QI(bi::sprintf (QSTRS(71990, "%s: %.1f, %.1f of %g a jolt"), what, amount, E(st)->vr_pd_sum, need).bits ())));
 	// VR_PD_Jolt(pl, h, min(n, max(1, cvar_hget(cvarh_vr_player_disarm_jolts))), dir, what);
-	retF = qbi::cvar_hget(G->cvarh_vr_player_disarm_jolts);
-	retF = qbi::max_(1.0f, retF);
-	retF = qbi::min_(n, retF);
-	qc::VR_PD_Jolt(pl, h, retF, dir, what);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_player_disarm_jolts);
+	F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
+	F(OFS_RETURN) = qbi::min_(n, F(OFS_RETURN));
+	qc::VR_PD_Jolt(pl, h, F(OFS_RETURN), dir, what);
 	// };
 }
 

@@ -610,7 +610,6 @@ void ad_trigger_once ()
 void ad_trigger_secret ()
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trigger_secret);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -641,8 +640,8 @@ void ad_trigger_secret ()
 	// self.wait = -1;       // Trigger ONCE
 	game::self ().set (&qfields::wait, -1.0f);
 	// self.oldorigin = ad_bmodel_origin(self); // Save XYZ location
-	retV = qc::ad_bmodel_origin(G->self);
-	QSETV3(G->self, fld::oldorigin, 510814, retV);
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+	QSETV3(G->self, fld::oldorigin, 510814, QV(OFS_RETURN));
 	// self.count = 1;  // Add 1 secret
 	game::self ().set (&qfields::count, 1.0f);
 	// total_secrets = total_secrets + self.count;
@@ -1297,7 +1296,6 @@ void ad_trigger_teleport_setup (Ent self)
 void ad_trigger_teleport ()
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trigger_teleport);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -1313,8 +1311,8 @@ void ad_trigger_teleport ()
 	// ad_InitTrigger ();
 	qc::ad_InitTrigger(game::self ());
 	// self.oldorigin = ad_bmodel_origin(self);
-	retV = qc::ad_bmodel_origin(G->self);
-	QSETV3(G->self, fld::oldorigin, 511530, retV);
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+	QSETV3(G->self, fld::oldorigin, 511530, QV(OFS_RETURN));
 	// if (self.noise == "") self.noise = "ambience/hum1.wav";
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
@@ -1726,7 +1724,6 @@ void ad_trigger_setskill ()
 void ad_trigger_rune_fire ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trigger_rune_fire);
 	const Ent self = game::self ();
 	float t0;
@@ -1743,8 +1740,8 @@ void ad_trigger_rune_fire ()
 	if (self->target.id ())
 	{
 		// if ((ad_query_configflag(ad_SVR_RUNE_ALL) & self.ad_customkey) == self.ad_customkey) {
-		retF = qc::ad_query_configflag(G->VR_GRAB_AMMO_POUCH_);
-		if ((float)((int)retF & (int)self->ad_customkey) == self->ad_customkey)
+		F(OFS_RETURN) = qc::ad_query_configflag(G->VR_GRAB_AMMO_POUCH_);
+		if ((float)((int)F(OFS_RETURN) & (int)self->ad_customkey) == self->ad_customkey)
 		{
 			// ad_trigger_strs(self.target, self.ad_bmodel_act);
 			qc::ad_trigger_strs(self->target, self->ad_bmodel_act);
@@ -1759,8 +1756,8 @@ void ad_trigger_rune_fire ()
 	}
 	else
 	{
-		retF = qc::ad_query_configflag((float)((int)self->ad_customkey & (int)G->TRUE_));
-		t0 = retF == G->TRUE_;
+		F(OFS_RETURN) = qc::ad_query_configflag((float)((int)self->ad_customkey & (int)G->TRUE_));
+		t0 = F(OFS_RETURN) == G->TRUE_;
 		if (QI(t0))
 		{
 			t1 = QI(QCPP_SNE(self->noise1, QSTR(53425, "")));
@@ -1776,8 +1773,8 @@ void ad_trigger_rune_fire ()
 			}
 			// if (ad_query_configflag(self.ad_customkey & ad_SVR_RUNE_KEY2) == ad_SVR_RUNE_KEY2 && self.noise2 != "") {
 		}
-		retF = qc::ad_query_configflag((float)((int)self->ad_customkey & (int)G->VR_ATT_DAGGER_));
-		t0 = retF == G->VR_ATT_DAGGER_;
+		F(OFS_RETURN) = qc::ad_query_configflag((float)((int)self->ad_customkey & (int)G->VR_ATT_DAGGER_));
+		t0 = F(OFS_RETURN) == G->VR_ATT_DAGGER_;
 		if (QI(t0))
 		{
 			t1 = QI(QCPP_SNE(self->noise2, QSTR(53425, "")));
@@ -1793,8 +1790,8 @@ void ad_trigger_rune_fire ()
 			}
 			// if (ad_query_configflag(self.ad_customkey & ad_SVR_RUNE_KEY3) == ad_SVR_RUNE_KEY3 && self.noise3 != "") {
 		}
-		retF = qc::ad_query_configflag((float)((int)self->ad_customkey & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
-		t0 = retF == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		F(OFS_RETURN) = qc::ad_query_configflag((float)((int)self->ad_customkey & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		t0 = F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 		if (QI(t0))
 		{
 			t1 = QI(QCPP_SNE(self->noise3, QSTR(53425, "")));
@@ -1810,8 +1807,8 @@ void ad_trigger_rune_fire ()
 			}
 			// if (ad_query_configflag(self.ad_customkey & ad_SVR_RUNE_KEY4) == ad_SVR_RUNE_KEY4 && self.noise4 != "") {
 		}
-		retF = qc::ad_query_configflag((float)((int)self->ad_customkey & (int)G->FL_CLIENT_));
-		t0 = retF == G->FL_CLIENT_;
+		F(OFS_RETURN) = qc::ad_query_configflag((float)((int)self->ad_customkey & (int)G->FL_CLIENT_));
+		t0 = F(OFS_RETURN) == G->FL_CLIENT_;
 		if (QI(t0))
 		{
 			t1 = QI(QCPP_SNE(self->noise4, QSTR(53425, "")));
@@ -1839,7 +1836,6 @@ void ad_trigger_rune_fire ()
 void ad_trigger_rune ()
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trigger_rune);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -1872,8 +1868,8 @@ void ad_trigger_rune ()
 		// dprint("\b[TRIG_RUNE]\b No runes setup!\n");
 		bi::dprint (QSTRS(68298, "........... No runes setup!\n"));
 		// self.oldorigin = ad_bmodel_origin(self);
-		retV = qc::ad_bmodel_origin(G->self);
-		QSETV3(G->self, fld::oldorigin, 512056, retV);
+		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+		QSETV3(G->self, fld::oldorigin, 512056, QV(OFS_RETURN));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// remove(self);
@@ -3153,7 +3149,6 @@ void ad_trigger_gravity ()
 void ad_trigger_velocity_fire ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trigger_velocity_fire);
 	const Ent self = game::self ();
 	float t0, t1;
@@ -3270,8 +3265,8 @@ void ad_trigger_velocity_fire ()
 	}
 	qc::ad_TargetMovedir(self, G->self, G->cVR_OffHand);
 	// if (ad_CheckZeroVector(self.movedir) == ad_FALSE) {
-	retF = qc::ad_CheckZeroVector(self->movedir);
-	if (retF == G->cVR_OffHand)
+	F(OFS_RETURN) = qc::ad_CheckZeroVector(self->movedir);
+	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
 		// self.ad_pos4 = vectoangles(self.ad_bmodel_act.velocity);
 		self.set (&qfields::ad_pos4, bi::vectoangles (E(self->ad_bmodel_act)->velocity));
@@ -3824,7 +3819,6 @@ void ad_trigger_giveitems ()
 void ad_trigger_fog_fire ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trigger_fog_fire);
 	const Ent self = game::self ();
 	float t0;
@@ -3867,14 +3861,14 @@ void ad_trigger_fog_fire ()
 			self.set (&qfields::fog_density, qbi::random());
 			// self.ad_fog_colour_x = random();
 		}
-		retF = qbi::random();
-		QSETF(G->self, fld::ad_fog_colour_x, 513926, retF);
+		F(OFS_RETURN) = qbi::random();
+		QSETF(G->self, fld::ad_fog_colour_x, 513926, F(OFS_RETURN));
 		// self.ad_fog_colour_y = random();
-		retF = qbi::random();
-		QSETF(G->self, fld::ad_fog_colour_y, 513929, retF);
+		F(OFS_RETURN) = qbi::random();
+		QSETF(G->self, fld::ad_fog_colour_y, 513929, F(OFS_RETURN));
 		// self.ad_fog_colour_z = random();
-		retF = qbi::random();
-		QSETF(G->self, fld::ad_fog_colour_z, 513932, retF);
+		F(OFS_RETURN) = qbi::random();
+		QSETF(G->self, fld::ad_fog_colour_z, 513932, F(OFS_RETURN));
 		// self.speed = 1 + random()*4;
 		t0 = qbi::random() * 4.0f;
 		self.set (&qfields::speed, 1.0f + t0);
@@ -4385,21 +4379,20 @@ void ad_trigger_monsterdrop_use ()
 void ad_trigger_monsterdrop (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trigger_monsterdrop);
 	// self.ad_classtype = ad_CT_TRIGMONDROP;
 	self.set (&qfields::ad_classtype, G->ad_CT_TRIGMONDROP);
 	// self.ad_classgroup = ad_CG_TARGETS;
 	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}

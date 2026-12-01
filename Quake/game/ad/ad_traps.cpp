@@ -1047,7 +1047,6 @@ void ad_trap_gasshooter_on (Ent self)
 void ad_trap_gasshooter_use (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trap_gasshooter_use);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1055,14 +1054,14 @@ void ad_trap_gasshooter_use (Ent self)
 		return;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}

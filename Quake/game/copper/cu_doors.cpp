@@ -1414,7 +1414,6 @@ void cu_func_door ()
 void cu_func_door_spawn ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_func_door_spawn);
 	const Ent self = game::self ();
 	int t0;
@@ -1428,9 +1427,9 @@ void cu_func_door_spawn ()
 	// setmodel (self, self.model);
 	bi::setmodel (G->self, self->model);
 	// cu_BoundsAngleSize( self.movedir, self.size ) - self.lip);
-	retF = qc::cu_BoundsAngleSize(self->movedir, self->size);
-	retF = qc::cu_zeroconvertdefault(self->distance, retF - self->lip);
-	self.set (&qfields::distance, retF);
+	F(OFS_RETURN) = qc::cu_BoundsAngleSize(self->movedir, self->size);
+	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->distance, F(OFS_RETURN) - self->lip);
+	self.set (&qfields::distance, F(OFS_RETURN));
 	// if (self.pos1 && self.pos2)
 	v0 = self->pos1;
 	t0 = QI(qdot(v0, v0));
@@ -1578,7 +1577,6 @@ void cu_secretdoor_pain (Ent cu_attacker, float)
 void cu_secret_shadowmonitor_go (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_secret_shadowmonitor_go);
 	float cu_done = F(77383); // (read before written on a path: the VM's slot)
 	float cu_opac, t0, t1;
@@ -1587,9 +1585,9 @@ void cu_secret_shadowmonitor_go (Ent self)
 	// entity cu_o = self.owner;
 	cu_o = self->owner.ofs ();
 	// self.nextthink = time + cu_min(0.05, (cu_o.nextthink - cu_o.ltime));
-	retF = qc::cu_min(0.0500000007f, E(cu_o)->nextthink - E(cu_o)->ltime);
+	F(OFS_RETURN) = qc::cu_min(0.0500000007f, E(cu_o)->nextthink - E(cu_o)->ltime);
 	t1 = QF(QCPP_ADDRESS(self, fld::nextthink, 801149));
-	QCPP_STOREP(QI(t1), QI(G->time + retF));
+	QCPP_STOREP(QI(t1), QI(G->time + F(OFS_RETURN)));
 	// if (cu_o.think == cu_secretdoor_move2 || cu_o.think == cu_secretdoor_move6)
 	t0 = E(cu_o)->think == G->cu_secretdoor_move2;
 	if (!QI(t0))
@@ -1886,7 +1884,6 @@ void cu_secret_touch (Ent self)
 void cu_secret_door_moves (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_secret_door_moves);
 	glm::vec3 cu_firstmove, cu_secondmove, v0;
 	// if (!self.dest1 && !self.cu_dest2)
@@ -1927,15 +1924,15 @@ void cu_secret_door_moves (Ent self)
 	if (!QI(self->cu_width))
 	{
 		// self.cu_t_width = cu_BoundsAngleSize(cu_firstmove, self.size);
-		retF = qc::cu_BoundsAngleSize(cu_firstmove, self->size);
-		QSETF(self, fld::cu_t_width, 801443, retF);
+		F(OFS_RETURN) = qc::cu_BoundsAngleSize(cu_firstmove, self->size);
+		QSETF(self, fld::cu_t_width, 801443, F(OFS_RETURN));
 	}
 	// if (!self.cu_t_length)
 	if (!QI(self->cu_length))
 	{
 		// self.cu_t_length = cu_BoundsAngleSize(cu_secondmove, self.size);
-		retF = qc::cu_BoundsAngleSize(cu_secondmove, self->size);
-		QSETF(self, fld::cu_t_length, 801450, retF);
+		F(OFS_RETURN) = qc::cu_BoundsAngleSize(cu_secondmove, self->size);
+		QSETF(self, fld::cu_t_length, 801450, F(OFS_RETURN));
 	}
 	// self.dest1 = self.origin + cu_firstmove * self.cu_t_width;
 	v0 = self->origin + (cu_firstmove * self->cu_width);

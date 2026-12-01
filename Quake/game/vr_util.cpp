@@ -908,7 +908,6 @@ float VR_FlatFistGuard (Ent p)
 float VRIsWeaponReloadingEnabled (Ent ent)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VRIsWeaponReloadingEnabled);
 	float t1 = F(77909); // (read before written on a path: the VM's slot)
 	float t0;
@@ -921,19 +920,19 @@ float VRIsWeaponReloadingEnabled (Ent ent)
 		t1 = t0 != 0.0f;
 		if (QI(t1))
 		{
-			retF = qc::getWeaponMode();
-			t1 = retF == G->cVR_OffHand;
+			F(OFS_RETURN) = qc::getWeaponMode();
+			t1 = F(OFS_RETURN) == G->cVR_OffHand;
 		}
 		return t0 && t1;
 	}
 	// return (VR_Reload_BestMode() != QVR_RELOADMODE_NONE) &&
-	retF = qc::VR_Reload_BestMode();
-	t0 = retF != G->cVR_OffHand;
+	F(OFS_RETURN) = qc::VR_Reload_BestMode();
+	t0 = F(OFS_RETURN) != G->cVR_OffHand;
 	if (QI(t0))
 	{
 		// (getWeaponMode() == QVR_WEAPONMODE_IMMERSIVE);
-		retF = qc::getWeaponMode();
-		t1 = retF == G->cVR_OffHand;
+		F(OFS_RETURN) = qc::getWeaponMode();
+		t1 = F(OFS_RETURN) == G->cVR_OffHand;
 	}
 	return t0 && t1;
 }

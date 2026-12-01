@@ -698,11 +698,10 @@ float VR_Grapple_HookHome ()
 float VR_Grapple_HookShortest ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Grapple_HookShortest);
 	// return max(0, VR_Grapple_HookHome() - GH_HOME);
-	retF = qc::VR_Grapple_HookHome();
-	return qbi::max_(0.0f, retF - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	F(OFS_RETURN) = qc::VR_Grapple_HookHome();
+	return qbi::max_(0.0f, F(OFS_RETURN) - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 }
 
 // vr_grapple.qc:408
@@ -893,7 +892,6 @@ Ent VR_Grapple_HookOf (float xTag)
 float VR_Grapple_NewTag ()
 {
 	QCPP_VM ();
-	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Grapple_NewTag);
 	float n;
 	// float n = 0;
@@ -912,8 +910,8 @@ float VR_Grapple_NewTag ()
 			G->gh_nexttag = 1.0f;
 		}
 		// if(VR_Grapple_HookOf(gh_nexttag) == world)
-		retI = qc::VR_Grapple_HookOf(G->gh_nexttag).ofs ();
-		if (retI == G->world.ofs ())
+		I(OFS_RETURN) = qc::VR_Grapple_HookOf(G->gh_nexttag).ofs ();
+		if (I(OFS_RETURN) == G->world.ofs ())
 		{
 			// return gh_nexttag;
 			return G->gh_nexttag;
@@ -1445,11 +1443,10 @@ Ent getHook (Ent self, float xHand)
 float getHookOut (Ent self, float xHand)
 {
 	QCPP_VM ();
-	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::getHookOut);
 	// return getHook(xHand) != world;
-	retI = qc::getHook(self, xHand).ofs ();
-	return retI != G->world.ofs ();
+	I(OFS_RETURN) = qc::getHook(self, xHand).ofs ();
+	return I(OFS_RETURN) != G->world.ofs ();
 }
 
 // vr_grapple.qc:748
@@ -3091,13 +3088,12 @@ float VR_Grapple_TargetGone (Ent h)
 void VR_Grapple_AutoPull (Ent self, Ent h, float)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Grapple_AutoPull);
 	float v, dot, t0;
 	glm::vec3 vel;
 	// vector vel = VR_Grapple_HookPoint(h) - gg_at;
-	retV = qc::VR_Grapple_HookPoint(h);
-	vel = retV - G->gg_at;
+	QSETV(OFS_RETURN, qc::VR_Grapple_HookPoint(h));
+	vel = QV(OFS_RETURN) - G->gg_at;
 	// float v = vlen(vel);
 	v = qbi::vlen(vel);
 	// if(v >= 350)
@@ -3328,7 +3324,6 @@ float VR_Grapple_UnreelButton (Ent self, Ent h, float xHand, float xHeld, float 
 void VR_Grapple_Payout (Ent h, float xUnreeling, float xReeling)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Grapple_Payout);
 	float full, t0;
 	// float full = max(0, cvar_hget(cvarh_vr_grapple_unreel_speed));
@@ -3346,9 +3341,9 @@ void VR_Grapple_Payout (Ent h, float xUnreeling, float xReeling)
 	{
 		// h.gh_payout = max(0.2 * full, min(full, h.gh_payout + 0.8 * full / GH_RAMP * frametime));
 		t0 = 0.200000003f * full;
-		retF = qbi::min_(full, E(h)->gh_payout + (((0.800000012f * full) / G->VR_PARRY_ROCK_) * G->frametime));
-		retF = qbi::max_(t0, retF);
-		h.set (&qfields::gh_payout, retF);
+		F(OFS_RETURN) = qbi::min_(full, E(h)->gh_payout + (((0.800000012f * full) / G->VR_PARRY_ROCK_) * G->frametime));
+		F(OFS_RETURN) = qbi::max_(t0, F(OFS_RETURN));
+		h.set (&qfields::gh_payout, F(OFS_RETURN));
 		// };
 		return;
 	}
@@ -3399,7 +3394,6 @@ float VR_Grapple_LoadRests (Ent self, Ent h)
 void VR_Grapple_Unwind (Ent self, Ent h, float xHand, float xUnreeling)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Grapple_Unwind);
 	float d, speed, was, room, len, rate, moving, load, t0, t3, t4;
 	// float d = gr_path;
@@ -3421,10 +3415,10 @@ void VR_Grapple_Unwind (Ent self, Ent h, float xHand, float xUnreeling)
 	t0 = E(h)->gh_len + (speed * G->frametime);
 	len = qbi::min_(t0, qbi::max_(E(h)->gh_len, d + room));
 	// h.gh_len = max(h.gh_len, min(len, VR_Grapple_MaxLen()));
-	retF = qc::VR_Grapple_MaxLen();
-	retF = qbi::min_(len, retF);
-	retF = qbi::max_(E(h)->gh_len, retF);
-	h.set (&qfields::gh_len, retF);
+	F(OFS_RETURN) = qc::VR_Grapple_MaxLen();
+	F(OFS_RETURN) = qbi::min_(len, F(OFS_RETURN));
+	F(OFS_RETURN) = qbi::max_(E(h)->gh_len, F(OFS_RETURN));
+	h.set (&qfields::gh_len, F(OFS_RETURN));
 	// float rate = (h.gh_len - was) / max(0.001, frametime); // paid out now (units/s)
 	t0 = E(h)->gh_len - was;
 	rate = t0 / qbi::max_(0.00100000005f, G->frametime);

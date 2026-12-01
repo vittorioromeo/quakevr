@@ -917,7 +917,6 @@ float VR_AgArmor_Full (float type, float i)
 float VR_AgArmor_ShareOf (Ent e, float i)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AgArmor_ShareOf);
 	float slots, owner, ternary, t0;
 	glm::vec3 v0;
@@ -945,11 +944,11 @@ float VR_AgArmor_ShareOf (Ent e, float i)
 	}
 	owner = ternary;
 	// return VR_AgArmor_Share(owner) / max(1, ragdollbone(e, [5, i, 0], QVR_ARMOR_BEAST));
-	retF = qc::VR_AgArmor_Share(owner);
+	F(OFS_RETURN) = qc::VR_AgArmor_Share(owner);
 	v0.x = 5.0f;
 	v0.y = i;
 	v0.z = 0.0f;
-	t0 = retF;
+	t0 = F(OFS_RETURN);
 	t0 = t0 / qbi::max_(1.0f, bi::ragdollbone (e, v0, G->QVR_ARMOR_BEAST_));
 	return t0;
 }
@@ -1176,7 +1175,6 @@ void VR_AgArmor_Give (Ent e, float type, float mask)
 float VR_AgArmor_SetCmd (Ent e, float type, float pieces)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AgArmor_SetCmd);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float ternary, t0;
@@ -1202,9 +1200,9 @@ float VR_AgArmor_SetCmd (Ent e, float type, float pieces)
 	}
 	G->vr_ar_give_exact = ternary;
 	// VR_AgArmor_Give(e, max(0, min(3, type)), pieces - (pieces & VR_AR_EXACT));
-	retF = qbi::min_(3.0f, type);
-	retF = qbi::max_(0.0f, retF);
-	qc::VR_AgArmor_Give(e, retF, pieces - (float)((int)pieces & (int)G->FL_FORCEGRABBABLE_));
+	F(OFS_RETURN) = qbi::min_(3.0f, type);
+	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
+	qc::VR_AgArmor_Give(e, F(OFS_RETURN), pieces - (float)((int)pieces & (int)G->FL_FORCEGRABBABLE_));
 	// vr_ar_give_exact = 0;
 	G->vr_ar_give_exact = 0.0f;
 	// dprint(sprintf("agarmor: %s (kind %g) wears type %g, pieces %g\n", e.classname, e.vr_ag_kind, e.vr_ar_type, e.vr_ar_mask));
@@ -1360,7 +1358,6 @@ float VR_AgArmor_SkillValue (float sk, float what)
 void VR_AgArmor_Roll (float sk, glm::vec3 at)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AgArmor_Roll);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float chance, boost, best, n, ternary, left, k, i, tries, t0;
@@ -1402,8 +1399,8 @@ void VR_AgArmor_Roll (float sk, glm::vec3 at)
 	t0 = best - 1.0f;
 	G->vr_ar_roll_type = 1.0f + qbi::min_(t0, qbi::floor(qc::VR_AgArmor_Rand(1.0f, at) * best));
 	// float n = max(1, min(VR_AR_PIECES, floor(VR_AgArmor_SkillValue(sk, 2))));
-	retF = qbi::floor(qc::VR_AgArmor_SkillValue(sk, 2.0f));
-	n = qbi::max_(1.0f, qbi::min_(G->MOVETYPE_BOUNCE_, retF));
+	F(OFS_RETURN) = qbi::floor(qc::VR_AgArmor_SkillValue(sk, 2.0f));
+	n = qbi::max_(1.0f, qbi::min_(G->MOVETYPE_BOUNCE_, F(OFS_RETURN)));
 	// vr_ar_roll_mask = n >= 2 ? 3 : 1;
 	if (n >= 2.0f)
 	{
@@ -1432,8 +1429,8 @@ void VR_AgArmor_Roll (float sk, glm::vec3 at)
 		// while(vr_ar_roll_mask & VR_AgArmor_Bit(i))
 s235841:
 		frame.loop ();
-		retF = qc::VR_AgArmor_Bit(i);
-		if ((float)((int)G->vr_ar_roll_mask & (int)retF) != 0.0f)
+		F(OFS_RETURN) = qc::VR_AgArmor_Bit(i);
+		if ((float)((int)G->vr_ar_roll_mask & (int)F(OFS_RETURN)) != 0.0f)
 		{
 			// i = 2 + (i - 1) - 8 * floor((i - 1) / 8); // (the next one round: 2..9)
 			t0 = 2.0f + (i - 1.0f);
@@ -1445,8 +1442,8 @@ s235841:
 			if (!(tries > 8.0f)) goto s235841;
 		}
 		// vr_ar_roll_mask = vr_ar_roll_mask | VR_AgArmor_Bit(i);
-		retF = qc::VR_AgArmor_Bit(i);
-		G->vr_ar_roll_mask = (float)((int)G->vr_ar_roll_mask | (int)retF);
+		F(OFS_RETURN) = qc::VR_AgArmor_Bit(i);
+		G->vr_ar_roll_mask = (float)((int)G->vr_ar_roll_mask | (int)F(OFS_RETURN));
 		// left = left - 1;
 		left = left - 1.0f;
 	}
@@ -2162,7 +2159,6 @@ float VR_AgArmor_DebrisTime ()
 void VR_AgArmor_DebrisFade (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AgArmor_DebrisFade);
 	float a;
 	// if(self.carry_player != world)
@@ -2173,8 +2169,8 @@ void VR_AgArmor_DebrisFade (Ent self)
 		// self.alpha = 1;
 		self.set (&qfields::alpha, 1.0f);
 		// self.nextthink = time + VR_AgArmor_DebrisTime();
-		retF = qc::VR_AgArmor_DebrisTime();
-		self.set (&qfields::nextthink, G->time + retF);
+		F(OFS_RETURN) = qc::VR_AgArmor_DebrisTime();
+		self.set (&qfields::nextthink, G->time + F(OFS_RETURN));
 		// return;
 		return;
 	}
@@ -2205,7 +2201,6 @@ void VR_AgArmor_DebrisFade (Ent self)
 void VR_AgArmor_DebrisGrabbed (Ent h)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AgArmor_DebrisGrabbed);
 	// if(h.classname != "vr_ar_debris")
 	if (QI(QCPP_SNE(E(h)->classname, QSTR(57979, "vr_ar_debris"))))
@@ -2220,8 +2215,8 @@ void VR_AgArmor_DebrisGrabbed (Ent h)
 	// h.think = VR_AgArmor_DebrisFade;
 	h.set (&qfields::think, G->VR_AgArmor_DebrisFade);
 	// h.nextthink = time + VR_AgArmor_DebrisTime();
-	retF = qc::VR_AgArmor_DebrisTime();
-	h.set (&qfields::nextthink, G->time + retF);
+	F(OFS_RETURN) = qc::VR_AgArmor_DebrisTime();
+	h.set (&qfields::nextthink, G->time + F(OFS_RETURN));
 	// vr_ar_debris_grabs = vr_ar_debris_grabs + 1;
 	G->vr_ar_debris_grabs = G->vr_ar_debris_grabs + 1.0f;
 	// };
@@ -2231,7 +2226,6 @@ void VR_AgArmor_DebrisGrabbed (Ent h)
 Ent VR_AgArmor_DebrisOf (Str m, float type, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 vel)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AgArmor_DebrisOf);
 	float ternary, t0, t1, t2;
 	int h;
@@ -2305,8 +2299,8 @@ Ent VR_AgArmor_DebrisOf (Str m, float type, float i, glm::vec3 at, glm::vec3 ang
 	// h.think = VR_AgArmor_DebrisFade;
 	Ent (h).set (&qfields::think, G->VR_AgArmor_DebrisFade);
 	// h.nextthink = time + VR_AgArmor_DebrisTime();
-	retF = qc::VR_AgArmor_DebrisTime();
-	Ent (h).set (&qfields::nextthink, G->time + retF);
+	F(OFS_RETURN) = qc::VR_AgArmor_DebrisTime();
+	Ent (h).set (&qfields::nextthink, G->time + F(OFS_RETURN));
 	// vr_ar_debris_made = vr_ar_debris_made + 1;
 	G->vr_ar_debris_made = G->vr_ar_debris_made + 1.0f;
 	// return h;

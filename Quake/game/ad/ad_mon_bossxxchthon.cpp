@@ -259,7 +259,6 @@ void ad_xxchthon_WaveTrigger ()
 void ad_xxchthon_idleframe ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_xxchthon_idleframe);
 	float t0;
 	int t1;
@@ -287,8 +286,8 @@ void ad_xxchthon_idleframe ()
 	// self.frame = $walk1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, 17.0f + E(G->self)->ad_walkframe);
 	// if (ad_xxchthon_WaveCheck() == ad_TRUE) self.ad_th_jump();
-	retF = qc::ad_xxchthon_WaveCheck();
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_xxchthon_WaveCheck();
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		QCALLD(E(G->self)->ad_th_jump);
 		// else if (ad_xxchthon_FindTarget()) self.ad_th_missile();
@@ -310,8 +309,8 @@ void ad_xxchthon_idleframe ()
 		// self.ideal_yaw = ad_anglemod(self.angles_y + 45 + (random()*90));
 		t0 = E(G->self)->angles.y + 45.0f;
 		t1 = QI(qbi::random() * 90.0f);
-		retF = qc::ad_anglemod(t0 + QF(t1));
-		game::self ().set (&qfields::ideal_yaw, retF);
+		F(OFS_RETURN) = qc::ad_anglemod(t0 + QF(t1));
+		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 		// ChangeYaw ();
 		bi::ChangeYaw ();
 	}
@@ -574,12 +573,11 @@ void ad_xxchthon_shake (Ent self)
 void ad_xxchthon_pain (Ent ad_inflictor, Ent, float ad_damage)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_xxchthon_pain);
 	float t0, t1;
 	// if (ad_xxchthon_WaveCheck() == ad_TRUE) {self.ad_th_jump(); return;}
-	retF = qc::ad_xxchthon_WaveCheck();
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_xxchthon_WaveCheck();
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		QCALLD(E(G->self)->ad_th_jump);
 		return;
@@ -1093,13 +1091,12 @@ void ad_xxchthon_awake (Ent self)
 void ad_monster_chthon (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_monster_chthon);
 	float t0;
 	int t1;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	retF = qc::ad_monster_checkspawn(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}

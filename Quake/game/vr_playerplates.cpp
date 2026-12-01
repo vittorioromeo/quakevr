@@ -273,7 +273,6 @@ glm::vec3 VR_PP_Where (Ent p, float i)
 float VR_PP_NextOff (Ent p)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_PP_NextOff);
 	float t1 = F(82832); // (read before written on a path: the VM's slot)
 	float best, bestDist, hit, k, i, d, ternary, t0;
@@ -308,8 +307,8 @@ float VR_PP_NextOff (Ent p)
 				return i;
 			}
 			// float d = vlen(VR_PP_Where(p, i) - p.vr_pp_hit);
-			retV = qc::VR_PP_Where(p, i);
-			d = qbi::vlen(retV - E(p)->vr_pp_hit);
+			QSETV(OFS_RETURN, qc::VR_PP_Where(p, i));
+			d = qbi::vlen(QV(OFS_RETURN) - E(p)->vr_pp_hit);
 			// if(d < bestDist)
 			if (d < bestDist)
 			{

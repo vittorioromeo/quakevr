@@ -1145,7 +1145,6 @@ void ClearMyRoute (Ent self)
 void mark_path (Ent this_)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::mark_path);
 	float flag;
 	int t, t0;
@@ -1184,8 +1183,8 @@ void mark_path (Ent this_)
 	}
 	// if(BotNav_Take(this, 3, t.items + vlen(realorigin(this) - t.origin)))
 	t0 = QI(E(t)->items);
-	retV = qc::realorigin(this_);
-	t0 = QI(QF(t0) + qbi::vlen(retV - E(t)->origin));
+	QSETV(OFS_RETURN, qc::realorigin(this_));
+	t0 = QI(QF(t0) + qbi::vlen(QV(OFS_RETURN) - E(t)->origin));
 	t0 = QI(qc::BotNav_Take(game::self (), this_, 3.0f, QF(t0)) != 0.0f);
 	if (t0)
 	{
@@ -1398,7 +1397,6 @@ void WaypointThink ()
 float begin_route (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::begin_route);
 	float t0;
 	// if(busy_waypoints > 0)
@@ -1432,8 +1430,8 @@ float begin_route (Ent self)
 	{
 		// self.last_way.items = vlen(self.last_way.origin - self.origin);
 		t0 = self->last_way.bits ();
-		retF = qbi::vlen(E(self->last_way)->origin - self->origin);
-		Ent (QI(t0)).set (&qfields::items, retF);
+		F(OFS_RETURN) = qbi::vlen(E(self->last_way)->origin - self->origin);
+		Ent (QI(t0)).set (&qfields::items, F(OFS_RETURN));
 		// self.last_way.nextthink = time;
 		self->last_way.set (&qfields::nextthink, G->time);
 		// self.last_way.think = WaypointThink;

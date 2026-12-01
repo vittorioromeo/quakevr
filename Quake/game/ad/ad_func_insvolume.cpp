@@ -46,7 +46,6 @@ namespace qc
 float ad_func_insvolume_check (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_insvolume_check);
 	int t0, t7;
 	glm::vec3 ad_targ_mins, ad_targ_maxs;
@@ -89,9 +88,9 @@ float ad_func_insvolume_check (Ent self, Ent ad_targ)
 	{
 		// self.owner.ad_pos3 = ad_bmodel_origin(ad_targ);
 		t0 = self->owner.ofs ();
-		retV = qc::ad_bmodel_origin(ad_targ);
+		QSETV(OFS_RETURN, qc::ad_bmodel_origin(ad_targ));
 		t7 = QCPP_ADDRESS(t0, fld::ad_pos3, 523415);
-		QCPP_STOREPV3(t7, retV);
+		QCPP_STOREPV3(t7, QV(OFS_RETURN));
 		// ad_targ_mins = self.owner.ad_pos3 - (ad_targ.size*0.5);
 		ad_targ_mins = E(self->owner)->ad_pos3 - (E(ad_targ)->size * 0.5f);
 		// ad_targ_maxs = self.owner.ad_pos3 + (ad_targ.size*0.5);
@@ -408,7 +407,6 @@ void ad_func_insvolume_off (Ent self)
 void ad_func_insvolume_controller_think ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_insvolume_controller_think);
 	const Ent self = game::self ();
 	int t0, t1;
@@ -450,32 +448,32 @@ void ad_func_insvolume_controller_think ()
 	if (QF(t0) || QF(t1))
 	{
 		// if (ad_func_insvolume_check(self.owner.ad_tno1) == ad_TRUE) self.owner.ad_tno1 = world;
-		retF = qc::ad_func_insvolume_check(self, Ent (QI(E(self->owner)->ad_tno1.bits ())));
-		if (retF == G->TRUE_)
+		F(OFS_RETURN) = qc::ad_func_insvolume_check(self, Ent (QI(E(self->owner)->ad_tno1.bits ())));
+		if (F(OFS_RETURN) == G->TRUE_)
 		{
 			self->owner.set (&qfields::ad_tno1, G->world);
 		}
 		// if (ad_func_insvolume_check(self.owner.ad_tno2) == ad_TRUE) self.owner.ad_tno2 = world;
-		retF = qc::ad_func_insvolume_check(self, Ent (QI(E(self->owner)->ad_tno2.bits ())));
-		if (retF == G->TRUE_)
+		F(OFS_RETURN) = qc::ad_func_insvolume_check(self, Ent (QI(E(self->owner)->ad_tno2.bits ())));
+		if (F(OFS_RETURN) == G->TRUE_)
 		{
 			self->owner.set (&qfields::ad_tno2, G->world);
 		}
 		// if (ad_func_insvolume_check(self.owner.ad_tno3) == ad_TRUE) self.owner.ad_tno3 = world;
-		retF = qc::ad_func_insvolume_check(self, Ent (QI(E(self->owner)->ad_tno3.bits ())));
-		if (retF == G->TRUE_)
+		F(OFS_RETURN) = qc::ad_func_insvolume_check(self, Ent (QI(E(self->owner)->ad_tno3.bits ())));
+		if (F(OFS_RETURN) == G->TRUE_)
 		{
 			self->owner.set (&qfields::ad_tno3, G->world);
 		}
 		// if (ad_func_insvolume_check(self.owner.ad_tno4) == ad_TRUE) self.owner.ad_tno4 = world;
-		retF = qc::ad_func_insvolume_check(self, Ent (QI(E(self->owner)->ad_tno4.bits ())));
-		if (retF == G->TRUE_)
+		F(OFS_RETURN) = qc::ad_func_insvolume_check(self, Ent (QI(E(self->owner)->ad_tno4.bits ())));
+		if (F(OFS_RETURN) == G->TRUE_)
 		{
 			self->owner.set (&qfields::ad_tno4, G->world);
 		}
 		// if (ad_func_insvolume_check(self.owner.ad_tno5) == ad_TRUE) self.owner.ad_tno5 = world;
-		retF = qc::ad_func_insvolume_check(self, Ent (QI(E(self->owner)->ad_tno5.bits ())));
-		if (retF == G->TRUE_)
+		F(OFS_RETURN) = qc::ad_func_insvolume_check(self, Ent (QI(E(self->owner)->ad_tno5.bits ())));
+		if (F(OFS_RETURN) == G->TRUE_)
 		{
 			self->owner.set (&qfields::ad_tno5, G->world);
 		}

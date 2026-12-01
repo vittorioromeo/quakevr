@@ -224,12 +224,11 @@ float VR_ADGun_ClipSize (float wid)
 float VR_SwordKind_DamageMult (float xFlags)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_SwordKind_DamageMult);
 	float ternary, t0;
 	// return VR_ADMelee_Kind(xFlags) == VR_SWORDKIND_DAGGER ? cvar_hget(cvarh_vr_dagger_damage) : 1;
-	retF = qc::VR_ADMelee_Kind(xFlags);
-	if (retF == G->IID_EMPATHY_SHIELDS_)
+	F(OFS_RETURN) = qc::VR_ADMelee_Kind(xFlags);
+	if (F(OFS_RETURN) == G->IID_EMPATHY_SHIELDS_)
 	{
 		t0 = qbi::cvar_hget(G->cvarh_vr_dagger_damage);
 		ternary = t0;

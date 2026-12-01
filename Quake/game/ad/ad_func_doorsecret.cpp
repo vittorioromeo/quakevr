@@ -432,7 +432,6 @@ void ad_func_door_secret_blocked ()
 void ad_func_door_secret ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_door_secret);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -611,14 +610,14 @@ void ad_func_door_secret ()
 	// setsize (self, self.mins , self.maxs);
 	bi::setsize (G->self, E(G->self)->mins, E(G->self)->maxs);
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(game::self ());
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(game::self ());
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(game::self ());
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(game::self ());
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}

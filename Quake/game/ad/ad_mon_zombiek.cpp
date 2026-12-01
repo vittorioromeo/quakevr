@@ -3576,7 +3576,6 @@ s590883:
 void ad_zombiek_onground (Ent self, float ad_frameno)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_zombiek_onground);
 	float t0;
 	int t1;
@@ -3637,8 +3636,8 @@ void ad_zombiek_onground (Ent self, float ad_frameno)
 		}
 		if (self->angles.y < 1.0f)
 		{
-			retF = qbi::rint(qbi::random() * 359.0f);
-			QSETF(self, fld::angles_y, 590935, retF);
+			F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+			QSETF(self, fld::angles_y, 590935, F(OFS_RETURN));
 		}
 		// self.use = self.ad_th_wakeup;
 		self.set (&qfields::use, self->ad_th_wakeup);

@@ -243,12 +243,11 @@ void VR_RVT_Next ()
 void VR_RVT_HandMove (glm::vec3 xMs)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_RVT_HandMove);
 	glm::vec3 d;
 	// vector d = xMs * (VRMetersToUnits() * frametime);
-	retF = qc::VRMetersToUnits();
-	d = xMs * (retF * G->frametime);
+	F(OFS_RETURN) = qc::VRMetersToUnits();
+	d = xMs * (F(OFS_RETURN) * G->frametime);
 	// localcmd(sprintf("vr_mock_hand_to main by %.4f %.4f %.4f\n", d_x, d_y, d_z));
 	bi::localcmd (bi::sprintf (QSTRS(75522, "vr_mock_hand_to main by %.4f %.4f %.4f\n"), d.x, d.y, d.z));
 	// };

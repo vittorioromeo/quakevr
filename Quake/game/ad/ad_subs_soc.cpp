@@ -449,7 +449,6 @@ s445533:
 float ad_check_skyvector (Ent self, glm::vec3 ad_bborg, float ad_bbx, float ad_bby, float ad_bbz)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_check_skyvector);
 	glm::vec3 ad_skyorg;
 	// ad_skyorg_x = ad_bborg_x + ad_bbx;
@@ -459,8 +458,8 @@ float ad_check_skyvector (Ent self, glm::vec3 ad_bborg, float ad_bbx, float ad_b
 	// ad_skyorg_z = ad_bborg_z + ad_bbz;
 	ad_skyorg.z = ad_bborg.z + ad_bbz;
 	// if (ad_check_skycontent(ad_skyorg) == ad_TRUE) return ad_TRUE;
-	retF = qc::ad_check_skycontent(self, ad_skyorg);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_skycontent(self, ad_skyorg);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return G->TRUE_;
 	}

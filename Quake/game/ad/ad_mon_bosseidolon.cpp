@@ -284,13 +284,12 @@ float ad_eidolon_WaveCheck ()
 void ad_EidolonCheckAttack ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_EidolonCheckAttack);
 	float ad_currentdist, t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// if (ad_eidolon_WaveCheck() == ad_TRUE) return;
-	retF = qc::ad_eidolon_WaveCheck();
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_eidolon_WaveCheck();
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -1787,11 +1786,10 @@ void ad_eidolon_start (Ent self)
 void ad_monster_eidolon (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_monster_eidolon);
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	retF = qc::ad_monster_checkspawn(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}

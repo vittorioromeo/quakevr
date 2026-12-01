@@ -950,12 +950,11 @@ void ad_gargoyle_wakeup (Ent self)
 void ad_gargoyle_statue (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_gargoyle_statue);
 	float t0, t1;
 	// if (random() < ad_MON_IDLE_SOUND) sound (self, ad_CHAN_VOICE, self.ad_idle_sound, 1, ad_ATTN_NORM);
-	retF = qbi::random();
-	if (retF < G->VR_CARRY_GRIP_WINDOW_)
+	F(OFS_RETURN) = qbi::random();
+	if (F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_)
 	{
 		qc::sound(self, G->VR_ATT_DAGGER_, self->ad_idle_sound, 1.0f, G->TRUE_);
 	}

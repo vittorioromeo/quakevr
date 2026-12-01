@@ -206,7 +206,6 @@ float ad_xxshub_WaveCheck ()
 void ad_xxshub_idleframe ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_xxshub_idleframe);
 	// if (self.health < 1) return;
 	if (E(G->self)->health < 1.0f)
@@ -246,8 +245,8 @@ void ad_xxshub_idleframe ()
 	// self.frame = $idle1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, E(G->self)->ad_walkframe);
 	// if (ad_xxshub_WaveCheck() == ad_TRUE) self.ad_th_missile();
-	retF = qc::ad_xxshub_WaveCheck();
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_xxshub_WaveCheck();
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		QCALLD(E(G->self)->ad_th_missile);
 	}
@@ -747,12 +746,11 @@ void ad_xxshub_start ()
 void ad_monster_shub (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_monster_shub);
 	float t0, t1;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	retF = qc::ad_monster_checkspawn(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -919,7 +917,6 @@ void ad_monster_shub (Ent self)
 void ad_monster_shubupsd (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_monster_shubupsd);
 	float t0;
 	// if (deathmatch) { remove(self); return; }
@@ -937,8 +934,8 @@ void ad_monster_shubupsd (Ent self)
 	// self.angles_x = 180;
 	QSETF(self, fld::angles_x, 603842, 180.0f);
 	// self.angles_y = ad_anglemod(self.angles_y + 180);
-	retF = qc::ad_anglemod(self->angles.y + 180.0f);
-	QSETF(self, fld::angles_y, 603847, retF);
+	F(OFS_RETURN) = qc::ad_anglemod(self->angles.y + 180.0f);
+	QSETF(self, fld::angles_y, 603847, F(OFS_RETURN));
 	// self.spawnflags = self.spawnflags | ad_MON_SHUB_UPSIDE;
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// ad_monster_shub();

@@ -272,7 +272,6 @@ void ad_func_shadow_off (Ent self)
 void ad_func_shadow ()
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_shadow);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -292,8 +291,8 @@ void ad_func_shadow ()
 	// setmodel (self, self.mdl);
 	bi::setmodel (G->self, E(G->self)->mdl);
 	// self.oldorigin = ad_bmodel_origin(self);
-	retV = qc::ad_bmodel_origin(G->self);
-	QSETV3(G->self, fld::oldorigin, 459410, retV);
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+	QSETV3(G->self, fld::oldorigin, 459410, QV(OFS_RETURN));
 	// if (self.ad_switchshadstyle == 0) {
 	if (E(G->self)->ad_switchshadstyle == 0.0f)
 	{

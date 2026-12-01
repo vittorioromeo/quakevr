@@ -283,7 +283,6 @@ Ent cu_launch_wizspike (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel)
 void cu_Wiz_FastFire (Ent self)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::cu_Wiz_FastFire);
 	int cu_wsp, t0;
 	glm::vec3 cu_vec, cu_dst;
@@ -293,8 +292,8 @@ void cu_Wiz_FastFire (Ent self)
 		// self.owner.effects = self.owner.effects | cu_EF_MUZZLEFLASH;
 		self->owner.set (&qfields::effects, (float)((int)E(self->owner)->effects | (int)G->VR_ATT_DAGGER_));
 		// cu_dst = cu_enemy_vispos() - self.movedir;
-		retV = qc::cu_enemy_vispos(self);
-		cu_dst = retV - self->movedir;
+		QSETV(OFS_RETURN, qc::cu_enemy_vispos(self));
+		cu_dst = QV(OFS_RETURN) - self->movedir;
 		// cu_vec = normalize(cu_dst - self.origin);
 		cu_vec = qbi::normalize(cu_dst - self->origin);
 		// sound (self, cu_CHAN_WEAPON, "wizard/wattack.wav", 1, cu_ATTN_NORM);
@@ -1302,7 +1301,6 @@ void cu_Wiz_Pain (Ent self, Ent, float cu_damage)
 void cu_monster_wizard_spawn ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_monster_wizard_spawn);
 	// self.classname = "monster_wizard";
 	game::self ().set (&qfields::classname, QSTRS(53633, "monster_wizard"));
@@ -1335,8 +1333,8 @@ void cu_monster_wizard_spawn ()
 		game::self ().set (&qfields::deathtype, QSTRS(76059, "was scragged by a Scrag"));
 	}
 	// self.height = cu_zeroconvertdefault(self.height, 35);
-	retF = qc::cu_zeroconvertdefault(E(G->self)->height, 35.0f);
-	game::self ().set (&qfields::height, retF);
+	F(OFS_RETURN) = qc::cu_zeroconvertdefault(E(G->self)->height, 35.0f);
+	game::self ().set (&qfields::height, F(OFS_RETURN));
 	// self.cu_jump_flag = self.height; // remember original value for short term nav tweaking
 	game::self ().set (&qfields::cu_jump_flag, E(G->self)->height);
 	// cu_flymonster_start();

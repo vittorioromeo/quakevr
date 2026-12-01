@@ -347,7 +347,6 @@ void ad_misc_explobox_off (Ent self)
 void ad_misc_explobox_setup ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_explobox_setup);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -425,8 +424,8 @@ void ad_misc_explobox_setup ()
 		// if (self.angles_y <= 0) self.angles_y = rint(random()*359);
 		if (E(G->self)->angles.y <= 0.0f)
 		{
-			retF = qbi::rint(qbi::random() * 359.0f);
-			QSETF(G->self, fld::angles_y, 525763, retF);
+			F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+			QSETF(G->self, fld::angles_y, 525763, F(OFS_RETURN));
 		}
 		// if( !(self.spawnflags & ad_ITEM_FLOATING) ) {
 		if (!QI((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_)))
@@ -576,7 +575,6 @@ void ad_barrel_explode (Ent self)
 void ad_misc_lavaball_reset (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_lavaball_reset);
 	int t0;
 	// self.touch = ad_SUB_Null;
@@ -598,8 +596,8 @@ void ad_misc_lavaball_reset (Ent self)
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = time + self.delay + (random() * self.wait);
 	t0 = QI(G->time + self->delay);
-	retF = qbi::random();
-	t0 = QI(QF(t0) + (retF * self->wait));
+	F(OFS_RETURN) = qbi::random();
+	t0 = QI(QF(t0) + (F(OFS_RETURN) * self->wait));
 	self.set (&qfields::nextthink, QF(t0));
 	// self.think = ad_misc_lavaball_fly;
 	self.set (&qfields::think, G->ad_misc_lavaball_fly);
@@ -711,15 +709,14 @@ void ad_misc_lavaball_fly (Ent self)
 void ad_misc_lavaball_on (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_lavaball_on);
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// self.nextthink = time + self.delay + (random() * self.wait);
 	t0 = QI(G->time + self->delay);
-	retF = qbi::random();
-	t0 = QI(QF(t0) + (retF * self->wait));
+	F(OFS_RETURN) = qbi::random();
+	t0 = QI(QF(t0) + (F(OFS_RETURN) * self->wait));
 	self.set (&qfields::nextthink, QF(t0));
 	// self.think = ad_misc_lavaball_fly;
 	self.set (&qfields::think, G->ad_misc_lavaball_fly);
@@ -1327,7 +1324,6 @@ void ad_misc_bubble_bob (Ent self)
 void ad_misc_bubble_spawn (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_bubble_spawn);
 	int ad_bubble;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -1367,8 +1363,8 @@ void ad_misc_bubble_spawn (Ent self)
 	// setsize (ad_bubble, '-8 -8 -8', '8 8 8');
 	bi::setsize (Ent (ad_bubble), glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// self.nextthink = time + random() + 0.5;
-	retF = qbi::random();
-	self.set (&qfields::nextthink, (G->time + retF) + 0.5f);
+	F(OFS_RETURN) = qbi::random();
+	self.set (&qfields::nextthink, (G->time + F(OFS_RETURN)) + 0.5f);
 	// self.think = ad_misc_bubble_spawn;
 	self.set (&qfields::think, G->ad_misc_bubble_spawn);
 	// };
@@ -1446,7 +1442,6 @@ void ad_air_bubbles ()
 void ad_misc_drip_reset (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_drip_reset);
 	int t0;
 	// self.touch = ad_SUB_Null;
@@ -1466,8 +1461,8 @@ void ad_misc_drip_reset (Ent self)
 	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = time + random() + self.wait;
-	retF = qbi::random();
-	t0 = QI((G->time + retF) + self->wait);
+	F(OFS_RETURN) = qbi::random();
+	t0 = QI((G->time + F(OFS_RETURN)) + self->wait);
 	self.set (&qfields::nextthink, QF(t0));
 	// self.think = ad_misc_drip_spawn;
 	self.set (&qfields::think, G->ad_misc_drip_spawn);
@@ -1614,7 +1609,6 @@ void ad_misc_drip_water (Ent self)
 void ad_misc_drip_spawn (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_drip_spawn);
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -1638,12 +1632,12 @@ void ad_misc_drip_spawn (Ent self)
 		return;
 	}
 	// if (ad_range_distance(self.enemy, ad_TRUE) > self.ad_wakeup_dist) {
-	retF = qc::ad_range_distance(self, self->enemy, G->TRUE_);
-	if (retF > self->ad_wakeup_dist)
+	F(OFS_RETURN) = qc::ad_range_distance(self, self->enemy, G->TRUE_);
+	if (F(OFS_RETURN) > self->ad_wakeup_dist)
 	{
 		// self.nextthink = time + random() + self.wait;
-		retF = qbi::random();
-		t0 = (G->time + retF) + self->wait;
+		F(OFS_RETURN) = qbi::random();
+		t0 = (G->time + F(OFS_RETURN)) + self->wait;
 		self.set (&qfields::nextthink, t0);
 		// self.think = ad_misc_drip_spawn;
 		self.set (&qfields::think, G->ad_misc_drip_spawn);
@@ -1693,14 +1687,13 @@ void ad_misc_drip_spawn (Ent self)
 void ad_misc_drip_on (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_drip_on);
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// self.nextthink = time + random() + self.wait;
-	retF = qbi::random();
-	t0 = QI((G->time + retF) + self->wait);
+	F(OFS_RETURN) = qbi::random();
+	t0 = QI((G->time + F(OFS_RETURN)) + self->wait);
 	self.set (&qfields::nextthink, QF(t0));
 	// self.think = ad_misc_drip_spawn;
 	self.set (&qfields::think, G->ad_misc_drip_spawn);
@@ -2020,7 +2013,6 @@ void ad_misc_smoke_setup ()
 void ad_misc_smoke (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_smoke);
 	int t0, t1;
 	// self.mdl = "progs/misc_smoke.mdl";
@@ -2077,8 +2069,8 @@ void ad_misc_smoke (Ent self)
 	t0 = QI(qc::ad_CheckZeroVector(self->angles) != 0.0f);
 	if (t0)
 	{
-		retF = qbi::rint(qbi::random() * 360.0f);
-		QSETF(self, fld::angles_y, 527251, retF);
+		F(OFS_RETURN) = qbi::rint(qbi::random() * 360.0f);
+		QSETF(self, fld::angles_y, 527251, F(OFS_RETURN));
 	}
 	// if (ad_ext_dppart) {
 	if (G->ad_ext_dppart != 0.0f)
@@ -2176,7 +2168,6 @@ void ad_misc_sparks_fade4 (Ent self)
 void ad_misc_spark_switchoff ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_spark_switchoff);
 	const Ent self = game::self ();
 	float t0;
@@ -2194,8 +2185,8 @@ void ad_misc_spark_switchoff ()
 		self.set (&qfields::think, G->ad_misc_spark_spawn);
 		// self.nextthink = time + self.wait + (random()*self.wait);
 		t0 = G->time + self->wait;
-		retF = qbi::random();
-		t0 = t0 + (retF * self->wait);
+		F(OFS_RETURN) = qbi::random();
+		t0 = t0 + (F(OFS_RETURN) * self->wait);
 		self.set (&qfields::nextthink, t0);
 	}
 	// }
@@ -3181,7 +3172,6 @@ void ad_misc_deadbody_off (Ent self)
 void ad_misc_deadbody_setup ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_deadbody_setup);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -3211,8 +3201,8 @@ void ad_misc_deadbody_setup ()
 	if (QF(t0) || t1)
 	{
 		// self.angles_y = rint(random()*360);
-		retF = qbi::rint(qbi::random() * 360.0f);
-		QSETF(G->self, fld::angles_y, 528370, retF);
+		F(OFS_RETURN) = qbi::rint(qbi::random() * 360.0f);
+		QSETF(G->self, fld::angles_y, 528370, F(OFS_RETURN));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
@@ -3531,7 +3521,6 @@ void ad_misc_dknight ()
 void ad_misc_builtineffects_fire (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_builtineffects_fire);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -3701,8 +3690,8 @@ void ad_misc_builtineffects_fire (Ent self)
 		self.set (&qfields::think, G->ad_misc_builtineffects_fire);
 		// self.nextthink = time + self.wait + random()*self.delay;
 		t0 = G->time + self->wait;
-		retF = qbi::random();
-		t0 = t0 + (retF * self->delay);
+		F(OFS_RETURN) = qbi::random();
+		t0 = t0 + (F(OFS_RETURN) * self->delay);
 		self.set (&qfields::nextthink, t0);
 		// };
 		return;
@@ -3957,7 +3946,6 @@ void ad_misc_corpse_off (Ent self)
 void ad_misc_corpse_setup ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_corpse_setup);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -4015,8 +4003,8 @@ void ad_misc_corpse_setup ()
 	if (QF(t0) || t1)
 	{
 		// self.angles_y = rint(random()*360);
-		retF = qbi::rint(qbi::random() * 360.0f);
-		QSETF(G->self, fld::angles_y, 529128, retF);
+		F(OFS_RETURN) = qbi::rint(qbi::random() * 360.0f);
+		QSETF(G->self, fld::angles_y, 529128, F(OFS_RETURN));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))

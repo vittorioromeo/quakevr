@@ -2046,13 +2046,12 @@ void ad_misc_particle_off (Ent self, Ent ad_pe_ent)
 void ad_misc_particle_use (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_particle_use);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_query_configflag(ad_SVR_PARTICLES) != ad_SVR_PARTICLES) return;
-	retF = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (retF != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	if (F(OFS_RETURN) != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
 	{
 		return;
 	}
@@ -2087,8 +2086,8 @@ void ad_misc_particle_use (Ent self)
 		t0 = G->ad_ext_dppart || self->ad_dpp_only;
 		if (QI(t0))
 		{
-			retF = qc::ad_query_configflag(G->FL_ONGROUND_);
-			t1 = retF == G->cVR_OffHand;
+			F(OFS_RETURN) = qc::ad_query_configflag(G->FL_ONGROUND_);
+			t1 = F(OFS_RETURN) == G->cVR_OffHand;
 		}
 		t0 = t0 && t1;
 		// && world.ad_sprite_particles == ad_FALSE) {
@@ -2175,7 +2174,6 @@ void ad_misc_particle_on (Ent ad_pe_ent)
 void ad_misc_particle_update (Ent ad_pe_ent, float ad_partemit_style)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_particle_update);
 	// if (ad_pe_ent.ad_classtype != ad_CT_PARTICLEEMIT) return;
 	if (E(ad_pe_ent)->ad_classtype != G->ad_CT_PARTICLEEMIT)
@@ -2195,8 +2193,8 @@ void ad_misc_particle_update (Ent ad_pe_ent, float ad_partemit_style)
 	// ad_pe_ent.ad_part_style = ad_partemit_style;
 	ad_pe_ent.set (&qfields::ad_part_style, ad_partemit_style);
 	// if (ad_misc_particle_style(ad_pe_ent) == ad_FALSE)
-	retF = qc::ad_misc_particle_style(ad_pe_ent);
-	if (retF == G->cVR_OffHand)
+	F(OFS_RETURN) = qc::ad_misc_particle_style(ad_pe_ent);
+	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
 		// dprint("\b[MISC_PARTICLE]\b Error updating emitter!");
 		bi::dprint (QSTRS(67527, "............... Error updating emitter!"));
@@ -2580,11 +2578,10 @@ void ad_misc_particle_copytemplate (Ent self)
 void ad_misc_particle_setup (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_particle_setup);
 	// if (ad_misc_particle_style(self) != ad_PARTICLE_STYLE_EMPTY)
-	retF = qc::ad_misc_particle_style(self);
-	if (retF != G->cVR_OffHand)
+	F(OFS_RETURN) = qc::ad_misc_particle_style(self);
+	if (F(OFS_RETURN) != G->cVR_OffHand)
 	{
 		// ad_misc_particle_delay();
 		qc::ad_misc_particle_delay(self);
@@ -3003,7 +3000,6 @@ void ad_misc_particle_burst (Ent self)
 void ad_misc_weather (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_misc_weather);
 	float t0;
 	// if (self.spawnflags & ad_ENT_STARTOFF)
@@ -3052,8 +3048,8 @@ void ad_misc_weather (Ent self)
 	}
 	// self.ad_attack_speed = time + self.speed + (random()*self.speed);
 	t0 = G->time + self->speed;
-	retF = qbi::random();
-	t0 = t0 + (retF * self->speed);
+	F(OFS_RETURN) = qbi::random();
+	t0 = t0 + (F(OFS_RETURN) * self->speed);
 	self.set (&qfields::ad_attack_speed, t0);
 	// if (self.spawnflags & ad_PARTICLE_WEATHER_SNOW) {
 	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
@@ -3098,19 +3094,19 @@ void ad_misc_weather (Ent self)
 		QSETF(self, fld::pos1_y, 465005, self->pos1.z);
 	}
 	// self.pos1_z = rint(self.pos1_y - self.pos1_x);
-	retF = qbi::rint(self->pos1.y - self->pos1.x);
-	QSETF(self, fld::pos1_z, 465011, retF);
+	F(OFS_RETURN) = qbi::rint(self->pos1.y - self->pos1.x);
+	QSETF(self, fld::pos1_z, 465011, F(OFS_RETURN));
 	// if (self.pos1_z < 1) self.pos1_z = 1;
 	if (self->pos1.z < 1.0f)
 	{
 		QSETF(self, fld::pos1_z, 465016, 1.0f);
 	}
 	// self.ad_pos3_x = ad_crandom() * self.pos2_x;
-	retF = qc::ad_crandom();
-	QSETF(self, fld::ad_pos3_x, 465021, retF * self->pos2.x);
+	F(OFS_RETURN) = qc::ad_crandom();
+	QSETF(self, fld::ad_pos3_x, 465021, F(OFS_RETURN) * self->pos2.x);
 	// self.ad_pos3_y = ad_crandom() * self.pos2_y;
-	retF = qc::ad_crandom();
-	QSETF(self, fld::ad_pos3_y, 465026, retF * self->pos2.y);
+	F(OFS_RETURN) = qc::ad_crandom();
+	QSETF(self, fld::ad_pos3_y, 465026, F(OFS_RETURN) * self->pos2.y);
 	// self.ad_pos3_z = self.pos2_z;
 	QSETF(self, fld::ad_pos3_z, 465029, self->pos2.z);
 	// self.nextthink = time + 0.1 + random();
@@ -3295,7 +3291,6 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 void ad_Custom_ParticleTrail ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_Custom_ParticleTrail);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
@@ -3407,14 +3402,14 @@ void ad_Custom_ParticleTrail ()
 		return;
 	}
 	// if (random() < self.ad_part_chance)
-	retF = qbi::random();
-	if (retF < self->ad_part_chance)
+	F(OFS_RETURN) = qbi::random();
+	if (F(OFS_RETURN) < self->ad_part_chance)
 	{
 		// ad_particle_explode(self.origin+self.ad_part_ofs, self.ad_part_base+random()*self.ad_part_rand, self.ad_part_life+random(), self.ad_part_style, 0);
 		v0 = self->origin + self->ad_part_ofs;
 		t0 = self->ad_part_base;
-		retF = qbi::random();
-		t0 = t0 + (retF * self->ad_part_rand);
+		F(OFS_RETURN) = qbi::random();
+		t0 = t0 + (F(OFS_RETURN) * self->ad_part_rand);
 		t1 = self->ad_part_life;
 		t1 = t1 + qbi::random();
 		qc::ad_particle_explode(self, v0, t0, t1, self->ad_part_style, 0.0f);

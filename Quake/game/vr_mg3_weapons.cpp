@@ -680,11 +680,10 @@ float MG3_LaserScale (float xLit)
 float MG3_BloodyShotgunRefire (float xNormal)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::MG3_BloodyShotgunRefire);
 	// if(MG3_BloodyBits() & MG3_BLOODY_SG)
-	retF = qc::MG3_BloodyBits();
-	if ((float)((int)retF & (int)G->TRUE_) != 0.0f)
+	F(OFS_RETURN) = qc::MG3_BloodyBits();
+	if ((float)((int)F(OFS_RETURN) & (int)G->TRUE_) != 0.0f)
 	{
 		// return xNormal * 0.28 / 0.5;
 		return (xNormal * 0.280000001f) / 0.5f;

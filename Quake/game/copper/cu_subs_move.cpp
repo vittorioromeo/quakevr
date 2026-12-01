@@ -176,7 +176,6 @@ void cu_SUB_CalcMove (Ent self, glm::vec3 cu_tdest, float cu_tspeed, game::Fn cu
 void cu_shadowmonitor_think (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_shadowmonitor_think);
 	float cu_frac, t0;
 	int cu_o, t1;
@@ -196,16 +195,16 @@ void cu_shadowmonitor_think (Ent self)
 	// self.nextthink = time + cu_min(0.05, (cu_o.nextthink - cu_localtime(cu_o)));
 	t0 = E(cu_o)->nextthink;
 	t0 = t0 - qc::cu_localtime(Ent (cu_o));
-	retF = qc::cu_min(0.0500000007f, t0);
+	F(OFS_RETURN) = qc::cu_min(0.0500000007f, t0);
 	t1 = QCPP_ADDRESS(self, fld::nextthink, 783968);
-	QCPP_STOREP(t1, QI(G->time + retF));
+	QCPP_STOREP(t1, QI(G->time + F(OFS_RETURN)));
 	// if (self.nextthink <= time ||
 	t0 = self->nextthink <= G->time;
 	if (!QI(t0))
 	{
 		// cu_localtime(cu_o) > self.cu_lifetime_finished ||
-		retF = qc::cu_localtime(Ent (cu_o));
-		t1 = QI(retF > self->cu_lifetime_finished);
+		F(OFS_RETURN) = qc::cu_localtime(Ent (cu_o));
+		t1 = QI(F(OFS_RETURN) > self->cu_lifetime_finished);
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
@@ -269,7 +268,6 @@ void cu_SUB_CalcMoveLight (Ent self, glm::vec3 cu_tstart, glm::vec3 cu_tdest, fl
 void cu_SUB_CalcMoveCurveSeg ()
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::cu_SUB_CalcMoveCurveSeg);
 	float cu_chron, cu_t, cu_wishspeed, cu_traveltime;
 	glm::vec3 cu_destdelta, v0;
@@ -290,8 +288,8 @@ void cu_SUB_CalcMoveCurveSeg ()
 	// float cu_t = self.cu_cnt / self.count;
 	cu_t = E(G->self)->cu_cnt / E(G->self)->count;
 	// vector cu_destdelta = cu_bez(self.pos1, self.pos2, self.cu_finaldest, cu_t) - self.origin;
-	retV = qc::cu_bez(E(G->self)->pos1, E(G->self)->pos2, E(G->self)->cu_finaldest, cu_t);
-	cu_destdelta = retV - E(G->self)->origin;
+	QSETV(OFS_RETURN, qc::cu_bez(E(G->self)->pos1, E(G->self)->pos2, E(G->self)->cu_finaldest, cu_t));
+	cu_destdelta = QV(OFS_RETURN) - E(G->self)->origin;
 	// float cu_wishspeed = cu_lerp(self.speed, self.speed2, cu_t);
 	cu_wishspeed = qc::cu_lerp(E(G->self)->speed, E(G->self)->speed2, cu_t);
 	// float cu_traveltime = vlen(cu_destdelta) / cu_wishspeed;

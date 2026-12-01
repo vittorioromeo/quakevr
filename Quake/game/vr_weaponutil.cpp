@@ -2238,11 +2238,10 @@ void VR_WeaponUtil_EntDelWeapon (game::Ent xEnt, float xWeaponId)
 game::Ent FindEntPlayerForDrop ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::FindEntPlayerForDrop);
 	// if(VR_WeaponUtil_Impl_GetEnemyDrops() == QVR_ENEMYDROPS_DISABLE)
-	retF = qc::VR_WeaponUtil_Impl_GetEnemyDrops();
-	if (retF == G->VR_ATT_DAGGER_)
+	F(OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetEnemyDrops();
+	if (F(OFS_RETURN) == G->VR_ATT_DAGGER_)
 	{
 		// return world;
 		return G->world;

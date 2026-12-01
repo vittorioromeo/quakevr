@@ -1004,7 +1004,6 @@ void ad_setup_quoth_nostatic (Ent self)
 void ad_setup_light_particle (Ent self, float ad_pe_style)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_setup_light_particle);
 	// if (self.spawnflags & ad_LIGHT_NOEFFECTS) return;
 	if ((float)((int)self->spawnflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
@@ -1012,8 +1011,8 @@ void ad_setup_light_particle (Ent self, float ad_pe_style)
 		return;
 	}
 	// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES ) {
-	retF = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (retF == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	if (F(OFS_RETURN) == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
 	{
 		// self.ad_part_active = ad_pe_style;
 		self.set (&qfields::ad_part_active, ad_pe_style);
@@ -1465,7 +1464,6 @@ void ad_light_torch_off (Ent self)
 void ad_light_torch_small_walltorch ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_light_torch_small_walltorch);
 	// if (self.mdl == "") self.mdl = "progs/flame.mdl";
 	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
@@ -1493,8 +1491,8 @@ void ad_light_torch_small_walltorch ()
 	// if (self.angles_y < 0) self.angles_y = rint(random()*359);
 	if (E(G->self)->angles.y < 0.0f)
 	{
-		retF = qbi::rint(qbi::random() * 359.0f);
-		QSETF(G->self, fld::angles_y, 509311, retF);
+		F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+		QSETF(G->self, fld::angles_y, 509311, F(OFS_RETURN));
 	}
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
 	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
@@ -1519,7 +1517,6 @@ void ad_light_torch_small_walltorch ()
 void ad_light_flame_large_yellow ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_light_flame_large_yellow);
 	// if (self.mdl == "") self.mdl = "progs/flame2.mdl";
 	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
@@ -1559,8 +1556,8 @@ void ad_light_flame_large_yellow ()
 	// if (self.angles_y <= 0) self.angles_y = rint(random()*359);
 	if (E(G->self)->angles.y <= 0.0f)
 	{
-		retF = qbi::rint(qbi::random() * 359.0f);
-		QSETF(G->self, fld::angles_y, 509370, retF);
+		F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+		QSETF(G->self, fld::angles_y, 509370, F(OFS_RETURN));
 	}
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
 	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
@@ -1581,7 +1578,6 @@ void ad_light_flame_large_yellow ()
 void ad_light_flame_small_yellow ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_light_flame_small_yellow);
 	// if (self.mdl == "") self.mdl = "progs/flame2.mdl";
 	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
@@ -1619,8 +1615,8 @@ void ad_light_flame_small_yellow ()
 	// if (self.angles_y <= 0) self.angles_y = rint(random()*359);
 	if (E(G->self)->angles.y <= 0.0f)
 	{
-		retF = qbi::rint(qbi::random() * 359.0f);
-		QSETF(G->self, fld::angles_y, 509423, retF);
+		F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+		QSETF(G->self, fld::angles_y, 509423, F(OFS_RETURN));
 	}
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
 	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
@@ -1848,7 +1844,6 @@ void ad_light_candle_off (Ent self)
 void ad_light_candle_setup ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_light_candle_setup);
 	// setmodel (self, self.mdl);
 	bi::setmodel (G->self, E(G->self)->mdl);
@@ -1863,8 +1858,8 @@ void ad_light_candle_setup ()
 	// if (self.angles_y <= 0) self.angles_y = rint(random()*359);
 	if (E(G->self)->angles.y <= 0.0f)
 	{
-		retF = qbi::rint(qbi::random() * 359.0f);
-		QSETF(G->self, fld::angles_y, 509582, retF);
+		F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+		QSETF(G->self, fld::angles_y, 509582, F(OFS_RETURN));
 	}
 	// if (self.spawnflags & ad_LIGHT_FLAMEOFF) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)

@@ -3780,7 +3780,6 @@ void VR_ADGun_FlameScorch (Ent flame)
 void VR_ADGun_FlameThink (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_ADGun_FlameThink);
 	float t0;
 	int t1;
@@ -3810,9 +3809,9 @@ void VR_ADGun_FlameThink (Ent self)
 		return;
 	}
 	// self.frame = min(6, floor(self.cnt / 2));
-	retF = qbi::floor(self->cnt / 2.0f);
-	retF = qbi::min_(6.0f, retF);
-	self.set (&qfields::frame, retF);
+	F(OFS_RETURN) = qbi::floor(self->cnt / 2.0f);
+	F(OFS_RETURN) = qbi::min_(6.0f, F(OFS_RETURN));
+	self.set (&qfields::frame, F(OFS_RETURN));
 	// self.velocity_z = self.velocity_z + 5 + random() * 10;
 	t0 = self->velocity.z + 5.0f;
 	t1 = QI(qbi::random() * 10.0f);

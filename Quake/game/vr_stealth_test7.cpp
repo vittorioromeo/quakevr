@@ -324,7 +324,6 @@ Ent VR_STT7_Bot ()
 void VR_STT7_Next ()
 {
 	QCPP_VM ();
-	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::VR_STT7_Next);
 	float t0;
 	int t1;
@@ -351,8 +350,8 @@ void VR_STT7_Next ()
 	t0 = (G->stt7_case > G->stt7_last) && QF(t1);
 	if (QI(t0))
 	{
-		retI = qc::VR_STT7_Shaft(G->stt7_lift + 1.0f).ofs ();
-		t1 = QI(retI != G->world.ofs ());
+		I(OFS_RETURN) = qc::VR_STT7_Shaft(G->stt7_lift + 1.0f).ofs ();
+		t1 = QI(I(OFS_RETURN) != G->world.ofs ());
 	}
 	if (t0 && QF(t1))
 	{

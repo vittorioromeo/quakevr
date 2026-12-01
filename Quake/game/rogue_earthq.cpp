@@ -73,7 +73,6 @@ void earthquake_rumble (Ent self)
 void start_earthquake (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::start_earthquake);
 	// earthquake_active = 1;
 	G->earthquake_active = 1.0f;
@@ -81,8 +80,8 @@ void start_earthquake (Ent self)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.attack_finished = time + random() * self.delay;
-		retF = qbi::random();
-		self.set (&qfields::attack_finished, G->time + (retF * self->delay));
+		F(OFS_RETURN) = qbi::random();
+		self.set (&qfields::attack_finished, G->time + (F(OFS_RETURN) * self->delay));
 		// else
 		// self.attack_finished = time + self.delay;
 	}
@@ -99,7 +98,6 @@ void start_earthquake (Ent self)
 void stop_earthquake (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::stop_earthquake);
 	// earthquake_active = 0;
 	G->earthquake_active = 0.0f;
@@ -109,8 +107,8 @@ void stop_earthquake (Ent self)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.nextthink = time + random() * self.wait;
-		retF = qbi::random();
-		self.set (&qfields::nextthink, G->time + (retF * self->wait));
+		F(OFS_RETURN) = qbi::random();
+		self.set (&qfields::nextthink, G->time + (F(OFS_RETURN) * self->wait));
 		// };
 		return;
 	}

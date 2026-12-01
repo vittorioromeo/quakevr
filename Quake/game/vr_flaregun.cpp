@@ -216,7 +216,6 @@ void VR_Flare_Hiss (Ent f)
 void VR_Flare_Stick (Ent f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Flare_Stick);
 	int ternary;
 	glm::vec3 a;
@@ -258,9 +257,9 @@ void VR_Flare_Stick (Ent f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 	if (!QI(xKeepEnd))
 	{
 		// f.vr_flare_end = time + max(0.5, cvar_hget(cvarh_vr_flare_stick_time));
-		retF = qbi::cvar_hget(G->cvarh_vr_flare_stick_time);
-		retF = qbi::max_(0.5f, retF);
-		f.set (&qfields::vr_flare_end, G->time + retF);
+		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flare_stick_time);
+		F(OFS_RETURN) = qbi::max_(0.5f, F(OFS_RETURN));
+		f.set (&qfields::vr_flare_end, G->time + F(OFS_RETURN));
 	}
 	// VR_Flare_Hiss(f);
 	qc::VR_Flare_Hiss(f);
@@ -281,7 +280,6 @@ void VR_Flare_Stick (Ent f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 void VR_Flare_Drop (Ent f, Ent xFrom)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Flare_Drop);
 	glm::vec3 v;
 	// f.vr_flare_state = VR_FLARE_FALLING;
@@ -304,9 +302,9 @@ void VR_Flare_Drop (Ent f, Ent xFrom)
 	if (E(f)->vr_flare_end < (G->time + 1.0f))
 	{
 		// f.vr_flare_end = time + max(0.5, cvar_hget(cvarh_vr_flare_stick_time));
-		retF = qbi::cvar_hget(G->cvarh_vr_flare_stick_time);
-		retF = qbi::max_(0.5f, retF);
-		f.set (&qfields::vr_flare_end, G->time + retF);
+		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flare_stick_time);
+		F(OFS_RETURN) = qbi::max_(0.5f, F(OFS_RETURN));
+		f.set (&qfields::vr_flare_end, G->time + F(OFS_RETURN));
 	}
 	// };
 }
@@ -539,7 +537,6 @@ void VR_Flare_Touch ()
 void VR_Flare_Drift (Ent f)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Flare_Drift);
 	int t1;
 	glm::vec3 v;
@@ -561,9 +558,9 @@ void VR_Flare_Drift (Ent f)
 	t1 = QI(qbi::random() * 360.0f);
 	QSETF(f, fld::angles_y, 269549, QF(t1));
 	// f.vr_flare_end = time + max(0.5, cvar_hget(cvarh_vr_flare_air_time));
-	retF = qbi::cvar_hget(G->cvarh_vr_flare_air_time);
-	retF = qbi::max_(0.5f, retF);
-	f.set (&qfields::vr_flare_end, G->time + retF);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flare_air_time);
+	F(OFS_RETURN) = qbi::max_(0.5f, F(OFS_RETURN));
+	f.set (&qfields::vr_flare_end, G->time + F(OFS_RETURN));
 	// VR_Flare_Hiss(f);
 	qc::VR_Flare_Hiss(f);
 	// VR_Flare_Log(f, "drifts down");
@@ -761,7 +758,6 @@ s269743:
 Ent VR_Flare_Launch (Ent self, glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, glm::vec3 xCarried)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Flare_Launch);
 	int f, t0;
 	// entity f = spawn();
@@ -775,9 +771,9 @@ Ent VR_Flare_Launch (Ent self, glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, gl
 	// f.solid = SOLID_BBOX;
 	Ent (f).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// f.gravity = max(0.01, cvar_hget(cvarh_vr_flaregun_gravity));
-	retF = qbi::cvar_hget(G->cvarh_vr_flaregun_gravity);
-	retF = qbi::max_(0.00999999978f, retF);
-	Ent (f).set (&qfields::gravity, retF);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flaregun_gravity);
+	F(OFS_RETURN) = qbi::max_(0.00999999978f, F(OFS_RETURN));
+	Ent (f).set (&qfields::gravity, F(OFS_RETURN));
 	// setmodel(f, "progs/vr_flare.mdl");
 	bi::setmodel (Ent (f), QSTRS(58634, "progs/vr_flare.mdl"));
 	// setsize(f, '0 0 0', '0 0 0');

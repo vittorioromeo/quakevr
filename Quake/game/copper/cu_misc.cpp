@@ -1148,7 +1148,6 @@ Keys:
 void cu_target_autosave (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_target_autosave);
 	float t0;
 	// if (deathmatch)
@@ -1160,8 +1159,8 @@ void cu_target_autosave (Ent self)
 		return;
 	}
 	// self.spawnflags = cu_not(self.spawnflags, cu_SPAWN_COOPONLY) | cu_SPAWN_NOTCOOP;
-	retF = qc::cu_not(self->spawnflags, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
-	self.set (&qfields::spawnflags, (float)((int)retF | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+	F(OFS_RETURN) = qc::cu_not(self->spawnflags, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+	self.set (&qfields::spawnflags, (float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
 	// if (!cu_SUB_ShouldSpawn()) return;
 	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
@@ -1211,21 +1210,20 @@ void cu_lavaball_touch ()
 void cu_lavaball_fly (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_lavaball_fly);
 	int cu_fireball;
 	glm::vec3 cu_vel;
 	// cu_vel = self.movedir * self.speed;
 	cu_vel = self->movedir * self->speed;
 	// cu_vel_x += cu_crandom() * self.mangle_x;
-	retF = qc::cu_crandom();
-	cu_vel.x = cu_vel.x + (retF * self->mangle.x);
+	F(OFS_RETURN) = qc::cu_crandom();
+	cu_vel.x = cu_vel.x + (F(OFS_RETURN) * self->mangle.x);
 	// cu_vel_y += cu_crandom() * self.mangle_y;
-	retF = qc::cu_crandom();
-	cu_vel.y = cu_vel.y + (retF * self->mangle.y);
+	F(OFS_RETURN) = qc::cu_crandom();
+	cu_vel.y = cu_vel.y + (F(OFS_RETURN) * self->mangle.y);
 	// cu_vel_z += cu_crandom() * self.mangle_z;
-	retF = qc::cu_crandom();
-	cu_vel.z = cu_vel.z + (retF * self->mangle.z);
+	F(OFS_RETURN) = qc::cu_crandom();
+	cu_vel.z = cu_vel.z + (F(OFS_RETURN) * self->mangle.z);
 	// cu_fireball = cu_launch_lavamissile(self.origin, cu_vel);
 	cu_fireball = qc::cu_launch_lavamissile(self->origin, cu_vel).ofs ();
 	// cu_fireball.movetype = cu_MOVETYPE_TOSS;
@@ -1247,7 +1245,6 @@ void cu_lavaball_fly (Ent self)
 void cu_lavaball_toggle (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_lavaball_toggle);
 	float t0;
 	// self.state = !self.state;
@@ -1264,8 +1261,8 @@ void cu_lavaball_toggle (Ent self)
 	self.set (&qfields::think, G->cu_lavaball_idle);
 	// self.nextthink = time + self.delay + random() * self.cu_rand;
 	t0 = G->time + self->delay;
-	retF = qbi::random();
-	t0 = t0 + (retF * self->healamount);
+	F(OFS_RETURN) = qbi::random();
+	t0 = t0 + (F(OFS_RETURN) * self->healamount);
 	self.set (&qfields::nextthink, t0);
 	// }
 }
@@ -1274,13 +1271,12 @@ void cu_lavaball_toggle (Ent self)
 void cu_lavaball_use (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_lavaball_use);
 	float t0;
 	// self.nextthink = time + self.delay + random() * self.cu_rand;
 	t0 = G->time + self->delay;
-	retF = qbi::random();
-	t0 = t0 + (retF * self->healamount);
+	F(OFS_RETURN) = qbi::random();
+	t0 = t0 + (F(OFS_RETURN) * self->healamount);
 	self.set (&qfields::nextthink, t0);
 	// self.think = cu_lavaball_fly;
 	self.set (&qfields::think, G->cu_lavaball_fly);
@@ -1291,15 +1287,14 @@ void cu_lavaball_use (Ent self)
 void cu_lavaball_idle (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_lavaball_idle);
 	float t0;
 	// cu_lavaball_fly();
 	qc::cu_lavaball_fly(self);
 	// self.nextthink = time + self.wait + random() * self.cu_rand;
 	t0 = G->time + self->wait;
-	retF = qbi::random();
-	t0 = t0 + (retF * self->healamount);
+	F(OFS_RETURN) = qbi::random();
+	t0 = t0 + (F(OFS_RETURN) * self->healamount);
 	self.set (&qfields::nextthink, t0);
 	// }
 }
@@ -1324,7 +1319,6 @@ EXPLODE blow up on contact, does 'dmg' damage (default 20)
 void cu_misc_fireball (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_misc_fireball);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -1350,8 +1344,8 @@ void cu_misc_fireball (Ent self)
 		self.set (&qfields::think, G->cu_lavaball_idle);
 		// self.nextthink = time + self.delay + (random() * self.cu_rand);
 		t0 = G->time + self->delay;
-		retF = qbi::random();
-		t0 = t0 + (retF * self->healamount);
+		F(OFS_RETURN) = qbi::random();
+		t0 = t0 + (F(OFS_RETURN) * self->healamount);
 		self.set (&qfields::nextthink, t0);
 		// else // targeted
 		// if (self.spawnflags & 2) // fire on trigger

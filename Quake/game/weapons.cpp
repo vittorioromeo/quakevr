@@ -1112,11 +1112,10 @@ glm::vec3 VR_HeadCentre (Ent e)
 float VR_HeadHolds (Ent e, glm::vec3 rest)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_HeadHolds);
 	// return vlen(rest - VR_HeadCentre(e)) < xHeadRadius + VR_HEAD_MARGIN;
-	retF = qbi::vlen(rest - qc::VR_HeadCentre(e));
-	return retF < (G->xHeadRadius + G->VR_HEAD_MARGIN_);
+	F(OFS_RETURN) = qbi::vlen(rest - qc::VR_HeadCentre(e));
+	return F(OFS_RETURN) < (G->xHeadRadius + G->VR_HEAD_MARGIN_);
 }
 
 // weapons.qc:441
@@ -4836,7 +4835,6 @@ Ent VR_LaunchRocket (Ent shooter, glm::vec3 org, glm::vec3 dir)
 Ent VR_FireRocketMissile (float xHand)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_FireRocketMissile);
 	const Ent self = game::self ();
 	int missile;
@@ -4859,8 +4857,8 @@ Ent VR_FireRocketMissile (float xHand)
 	// missile.touch = T_MissileTouch;
 	Ent (missile).set (&qfields::touch, G->T_MissileTouch);
 	// missile.velocity += vrProjectileVelocity(xHand, VR_PROJK_ROCKET);
-	retV = qc::vrProjectileVelocity(self, xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	Ent (missile).set (&qfields::velocity, E(missile)->velocity + retV);
+	QSETV(OFS_RETURN, qc::vrProjectileVelocity(self, xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+	Ent (missile).set (&qfields::velocity, E(missile)->velocity + QV(OFS_RETURN));
 	// missile.nextthink = time + 5;
 	Ent (missile).set (&qfields::nextthink, G->time + 5.0f);
 	// missile.think = SUB_Remove;
@@ -6619,7 +6617,6 @@ float W_CheckNoAmmo (Ent self, float xHand)
 void W_Fire_Melee (Ent self, float xHand, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::W_Fire_Melee);
 	float t6 = F(77508); // (read before written on a path: the VM's slot)
 	float r, t1, t5;
@@ -6682,8 +6679,8 @@ void W_Fire_Melee (Ent self, float xHand, int xOutAttackFinished)
 			qc::player_axed1(self, xHand);
 			// *xOutAttackFinished = time + RuneApplyHell(0.5, self);
 		}
-		retF = qc::RuneApplyHell(0.5f, self);
-		QCPP_STOREP(xOutAttackFinished, QI(G->time + retF));
+		F(OFS_RETURN) = qc::RuneApplyHell(0.5f, self);
+		QCPP_STOREP(xOutAttackFinished, QI(G->time + F(OFS_RETURN)));
 	}
 	// };
 }
@@ -6878,7 +6875,6 @@ void W_Fire_Lightning (float xHand, float xWeaponFlags, int xOutAttackFinished)
 void W_Fire_Mjolnir (Ent self, float xHand, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::W_Fire_Mjolnir);
 	float t4 = F(81291); // (read before written on a path: the VM's slot)
 	float t3;
@@ -6904,8 +6900,8 @@ void W_Fire_Mjolnir (Ent self, float xHand, int xOutAttackFinished)
 			qc::player_mjolnir1(self, xHand);
 			// *xOutAttackFinished = time + RuneApplyHell(0.8, self);
 		}
-		retF = qc::RuneApplyHell(0.800000012f, self);
-		QCPP_STOREP(xOutAttackFinished, QI(G->time + retF));
+		F(OFS_RETURN) = qc::RuneApplyHell(0.800000012f, self);
+		QCPP_STOREP(xOutAttackFinished, QI(G->time + F(OFS_RETURN)));
 	}
 	// };
 }

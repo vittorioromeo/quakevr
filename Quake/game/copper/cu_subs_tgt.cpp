@@ -607,7 +607,6 @@ Ent cu_SUB_UseCheck (Ent self, float cu_hush)
 void cu_SUB_UseTargetsGo ()
 {
 	QCPP_VM ();
-	[[maybe_unused]] int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::cu_SUB_UseTargetsGo);
 	const Ent self = game::self ();
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
@@ -640,7 +639,7 @@ void cu_SUB_UseTargetsGo ()
 	if (QF(t0) && QF(t1))
 	{
 		// return cu_FALSE;
-		retI = I(616); return;
+		I(OFS_RETURN) = I(616); return;
 	}
 	// if (self.killtarget != cu_string_null)
 	if (QI(QCPP_SNE(self->killtarget, G->cu_string_null)))

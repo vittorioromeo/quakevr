@@ -971,7 +971,6 @@ void ad_wraith_debuff_trail ()
 void ad_wraith_debuffball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, glm::vec3 ad_orgside, float ad_dbframe)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_wraith_debuffball);
 	glm::vec3 ad_org, v0;
 	// if (ad_dbframe == 0) {
@@ -999,8 +998,8 @@ void ad_wraith_debuffball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, glm::v
 	// setorigin(ad_handent, ad_org);
 	bi::setorigin (ad_handent, ad_org);
 	// ad_handent.angles_y = rint(random()*359);
-	retF = qbi::rint(qbi::random() * 359.0f);
-	QSETF(ad_handent, fld::angles_y, 588645, retF);
+	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+	QSETF(ad_handent, fld::angles_y, 588645, F(OFS_RETURN));
 	// ad_handent.frame = ad_dbframe;
 	ad_handent.set (&qfields::frame, ad_dbframe);
 	// };
@@ -1214,7 +1213,6 @@ void ad_wraith_magicA14 ()
 void ad_wraith_nailball (Ent self, glm::vec3 ad_orgofs, float ad_nbframe)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_wraith_nailball);
 	float t0;
 	glm::vec3 ad_org, v0;
@@ -1264,8 +1262,8 @@ void ad_wraith_nailball (Ent self, glm::vec3 ad_orgofs, float ad_nbframe)
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles_y = rint(random()*359);
 	t0 = self->ad_attachment.bits ();
-	retF = qbi::rint(qbi::random() * 359.0f);
-	QSETF(QI(t0), fld::angles_y, 588854, retF);
+	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+	QSETF(QI(t0), fld::angles_y, 588854, F(OFS_RETURN));
 	// self.ad_attachment.frame = ad_nbframe;
 	self->ad_attachment.set (&qfields::frame, ad_nbframe);
 	// };
@@ -1681,7 +1679,6 @@ void ad_wraith_magicB13 (Ent self)
 void ad_wraith_magic (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_wraith_magic);
 	float t0, t1;
 	int ad_truetarg, ad_miniondef;
@@ -1764,8 +1761,8 @@ void ad_wraith_magic (Ent self)
 			}
 			else
 			{
-				retF = qc::ad_query_minionactive(self);
-				if (retF == G->TRUE_)
+				F(OFS_RETURN) = qc::ad_query_minionactive(self);
+				if (F(OFS_RETURN) == G->TRUE_)
 				{
 					qc::ad_wraith_minion1(self);
 					// else ad_wraith_nails1();

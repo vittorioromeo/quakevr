@@ -1092,11 +1092,10 @@ void ad_ftop_wakeup (Ent self)
 void ad_monster_firetopboss (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_monster_firetopboss);
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	retF = qc::ad_monster_checkspawn(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}

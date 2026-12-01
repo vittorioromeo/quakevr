@@ -3967,7 +3967,6 @@ void ArrayGet_vr_rib_wat (float __indexg)
 glm::vec3 VR_Melee_Wrist (Ent p, float xHand)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Melee_Wrist);
 	float t5 = F(77546); // (read before written on a path: the VM's slot)
 	float ownOff, pitch, ternary, yaw, ternary_77508, d, cy;
@@ -4017,8 +4016,8 @@ glm::vec3 VR_Melee_Wrist (Ent p, float xHand)
 	// makevectors(VRGetEntHandRot(p, xHand));
 	bi::makevectors ((E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
 	// float d = VR_MELEE_WRIST_BACK * VRMetersToUnits();
-	retF = qc::VRMetersToUnits();
-	d = G->VR_CARRY_GRIP_WINDOW_ * retF;
+	F(OFS_RETURN) = qc::VRMetersToUnits();
+	d = G->VR_CARRY_GRIP_WINDOW_ * F(OFS_RETURN);
 	// float cy = cos(yaw);
 	cy = qbi::cos(yaw);
 	// vector w = h - v_right * (d * sin(yaw)) - v_up * (d * cy * sin(pitch)) - v_forward * (d * cy * cos(pitch));
@@ -6093,7 +6092,6 @@ float VR_Melee_WallArmed (Ent self, float xHand, Ent b)
 void VR_Melee_Rearm (Ent self, float xHand, Ent b)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Melee_Rearm);
 	float rearm, t4, t5;
 	glm::vec3 v;
@@ -6102,8 +6100,8 @@ void VR_Melee_Rearm (Ent self, float xHand, Ent b)
 	t4 = !((self->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + t5);
 	if (!QI(t4))
 	{
-		retF = qc::VR_PlayerTime();
-		t5 = retF < (E(b)->mh_hit_time + 0.100000001f);
+		F(OFS_RETURN) = qc::VR_PlayerTime();
+		t5 = F(OFS_RETURN) < (E(b)->mh_hit_time + 0.100000001f);
 	}
 	if (t4 || t5)
 	{
@@ -6112,21 +6110,21 @@ void VR_Melee_Rearm (Ent self, float xHand, Ent b)
 	}
 	// float rearm = b.mh_fast < VR_Melee_MinSpeedOf(b) * VR_MELEE_REARM_SLOW;
 	t4 = E(b)->mh_fast;
-	retF = qc::VR_Melee_MinSpeedOf(b);
-	t5 = retF * G->cVR_Forcegrab_AfterFoe;
+	F(OFS_RETURN) = qc::VR_Melee_MinSpeedOf(b);
+	t5 = F(OFS_RETURN) * G->cVR_Forcegrab_AfterFoe;
 	rearm = t4 < t5;
 	// if(!rearm && VR_PlayerTime() - b.mh_hit_touch > VR_MELEE_REARM_OUT)
 	t4 = !rearm;
 	if (QI(t4))
 	{
-		retF = qc::VR_PlayerTime();
-		t5 = (retF - E(b)->mh_hit_touch) > G->VR_MELEE_RELOAD_FROM_;
+		F(OFS_RETURN) = qc::VR_PlayerTime();
+		t5 = (F(OFS_RETURN) - E(b)->mh_hit_touch) > G->VR_MELEE_RELOAD_FROM_;
 	}
 	if (t4 && t5)
 	{
 		// if(VR_PlayerTime() - b.mh_hit_time > VR_MELEE_REARM_TIME)
-		retF = qc::VR_PlayerTime();
-		if ((retF - E(b)->mh_hit_time) > G->VR_MELEE_POMMEL_SWORD_)
+		F(OFS_RETURN) = qc::VR_PlayerTime();
+		if ((F(OFS_RETURN) - E(b)->mh_hit_time) > G->VR_MELEE_POMMEL_SWORD_)
 		{
 			// rearm = TRUE;
 			rearm = G->TRUE_;
@@ -6165,7 +6163,6 @@ void VR_Melee_Rearm (Ent self, float xHand, Ent b)
 float VR_Melee_WallTaken (Ent self, glm::vec3 xP0, glm::vec3 xP1, glm::vec3 xNormal, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Melee_WallTaken);
 	float taken, t0;
 	int ternary;
@@ -6193,8 +6190,8 @@ float VR_Melee_WallTaken (Ent self, glm::vec3 xP0, glm::vec3 xP1, glm::vec3 xNor
 		off.z = 0.0f;
 		// taken = off * VRForwardOf('0 1 0' * self.v_viewangle_y) >= VR_MELEE_FLOOR_AHEAD * VRMetersToUnits();
 		t0 = qdot(off, qc::VRForwardOf(glm::vec3(0.0f, 1.0f, 0.0f) * self->v_viewangle.y));
-		retF = qc::VRMetersToUnits();
-		taken = t0 >= (G->VR_MELEE_POMMEL_RUN_ * retF);
+		F(OFS_RETURN) = qc::VRMetersToUnits();
+		taken = t0 >= (G->VR_MELEE_POMMEL_RUN_ * F(OFS_RETURN));
 		// else
 		// taken = d * xNormal <= -VR_MELEE_WALL_INTO;
 	}
@@ -6477,7 +6474,6 @@ float VR_Melee_WallHeld (Ent self, Ent b, float xI, glm::vec3 xP0, glm::vec3 xP1
 void VR_Melee_WallLeft (Ent b)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Melee_WallLeft);
 	float off, t0;
 	// if(!b.mh_wall_on)
@@ -6490,8 +6486,8 @@ void VR_Melee_WallLeft (Ent b)
 	t0 = qdot(E(b)->mh_near, E(b)->mh_wall_bn);
 	off = qbi::min_(qbi::min_(t0, qdot(E(b)->mh_grip, E(b)->mh_wall_bn)), qdot(E(b)->mh_far, E(b)->mh_wall_bn)) - E(b)->mh_wall_bd;
 	// if(off >= VR_MELEE_WALL_OFF * VRMetersToUnits())
-	retF = qc::VRMetersToUnits();
-	if (off >= (G->VR_CARRY_GRIP_WINDOW_ * retF))
+	F(OFS_RETURN) = qc::VRMetersToUnits();
+	if (off >= (G->VR_CARRY_GRIP_WINDOW_ * F(OFS_RETURN)))
 	{
 		// b.mh_wall_on = FALSE;
 		b.set (&qfields::mh_wall_on, 0.0f);

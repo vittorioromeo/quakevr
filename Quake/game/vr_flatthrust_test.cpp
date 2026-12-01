@@ -80,7 +80,6 @@ void VR_FT_Next (Ent self)
 void VR_FT_Case ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_FT_Case);
 	float c;
 	int ternary;
@@ -134,8 +133,8 @@ void VR_FT_Case ()
 	if (c == 3.0f)
 	{
 		// vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP;
-		retF = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
-		G->vr_ft_flags = (float)((int)retF | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
+		G->vr_ft_flags = (float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 		// vr_ft_ahead = 30;
 		G->vr_ft_ahead = 30.0f;
 		// vr_ft_name = "dagger flipped";
@@ -520,7 +519,6 @@ void VR_FM5_Begin ()
 void VR_FM5_Case ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_FM5_Case);
 	float c;
 	// float c = vr_et_case;
@@ -575,8 +573,8 @@ void VR_FM5_Case ()
 	// if(c == 6) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; vr_ft_name = "rev throw dagger"; return; }
 	if (c == 6.0f)
 	{
-		retF = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
-		G->vr_ft_flags = (float)((int)retF | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
+		G->vr_ft_flags = (float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 		G->vr_ft_name = QSTRS(59905, "rev throw dagger");
 		return;
 	}
@@ -590,16 +588,16 @@ void VR_FM5_Case ()
 	// if(c == 8) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR) | QVR_WPNFLAG_REVGRIP; vr_ft_name = "rev throw spear"; return; }
 	if (c == 8.0f)
 	{
-		retF = qc::VR_ADMelee_Flags(G->IID_HORN_OF_CONJURING_);
-		G->vr_ft_flags = (float)((int)retF | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_HORN_OF_CONJURING_);
+		G->vr_ft_flags = (float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 		G->vr_ft_name = QSTRS(59907, "rev throw spear");
 		return;
 	}
 	// if(c == 9) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 30; vr_ft_name = "rev swing dagger"; return; }
 	if (c == 9.0f)
 	{
-		retF = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
-		G->vr_ft_flags = (float)((int)retF | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
+		G->vr_ft_flags = (float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 		G->vr_ft_ahead = 30.0f;
 		G->vr_ft_name = QSTRS(59908, "rev swing dagger");
 		return;
@@ -623,8 +621,8 @@ void VR_FM5_Case ()
 	// if(c == 12) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR) | QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 40; vr_ft_name = "rev thrust spear"; return; }
 	if (c == 12.0f)
 	{
-		retF = qc::VR_ADMelee_Flags(G->IID_HORN_OF_CONJURING_);
-		G->vr_ft_flags = (float)((int)retF | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_HORN_OF_CONJURING_);
+		G->vr_ft_flags = (float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 		G->vr_ft_ahead = 40.0f;
 		G->vr_ft_name = QSTRS(59911, "rev thrust spear");
 		return;

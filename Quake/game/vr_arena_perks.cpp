@@ -868,7 +868,6 @@ void VR_ARK_CloseOffer ()
 void VR_ARK_Hold ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_ARK_Hold);
 	int t0;
 	// if(!ar_mgr) { return; }
@@ -890,8 +889,8 @@ void VR_ARK_Hold ()
 	// ar_mgr.ark_resume = ar_mgr.think;
 	G->ar_mgr.set (&qfields::ark_resume, E(G->ar_mgr)->think);
 	// ar_mgr.ark_resume_left = max(0, ar_mgr.nextthink - time);
-	retF = qbi::max_(0.0f, E(G->ar_mgr)->nextthink - G->time);
-	G->ar_mgr.set (&qfields::ark_resume_left, retF);
+	F(OFS_RETURN) = qbi::max_(0.0f, E(G->ar_mgr)->nextthink - G->time);
+	G->ar_mgr.set (&qfields::ark_resume_left, F(OFS_RETURN));
 	// ar_mgr.think = VR_ARK_HoldThink;
 	G->ar_mgr.set (&qfields::think, G->VR_ARK_HoldThink);
 	// ar_mgr.nextthink = time + AR_TICK;

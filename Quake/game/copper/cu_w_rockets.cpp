@@ -257,7 +257,6 @@ void cu_GrenadeTouch ()
 void cu_W_FireGrenade (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_W_FireGrenade);
 	float cu_base, t1;
 	int cu_g;
@@ -279,10 +278,10 @@ void cu_W_FireGrenade (Ent self)
 	{
 		// cu_gvel = v_forward * cu_base * 3 + v_up * cu_base + cu_crandom() * v_right * 10 + cu_crandom() * v_up * 10;
 		v0 = ((G->v_forward * cu_base) * 3.0f) + (G->v_up * cu_base);
-		retF = qc::cu_crandom();
-		v0 = v0 + ((retF * G->v_right) * 10.0f);
-		retF = qc::cu_crandom();
-		cu_gvel = v0 + ((retF * G->v_up) * 10.0f);
+		F(OFS_RETURN) = qc::cu_crandom();
+		v0 = v0 + ((F(OFS_RETURN) * G->v_right) * 10.0f);
+		F(OFS_RETURN) = qc::cu_crandom();
+		cu_gvel = v0 + ((F(OFS_RETURN) * G->v_up) * 10.0f);
 		// else
 		// cu_gvel = aim(self, cu_AUTOAIM_DIST);
 	}

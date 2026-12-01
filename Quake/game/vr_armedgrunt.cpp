@@ -1085,7 +1085,6 @@ float VR_AG_RangeStep (Ent self, float yaw, float d)
 float VR_AG_MeleeLen (Ent p)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AG_MeleeLen);
 	float len, m, ternary;
 	glm::vec3 size, hi;
@@ -1102,8 +1101,8 @@ float VR_AG_MeleeLen (Ent p)
 		len = qbi::max_(0.0f, hi.x);
 	}
 	// float m = vlen(weaponmuzzle(p) - p.origin);
-	retV = qc::weaponmuzzle(p);
-	m = qbi::vlen(retV - E(p)->origin);
+	QSETV(OFS_RETURN, qc::weaponmuzzle(p));
+	m = qbi::vlen(QV(OFS_RETURN) - E(p)->origin);
 	// if(m >= 4 && m <= 80)
 	if ((m >= 4.0f) && (m <= 80.0f))
 	{
@@ -4055,7 +4054,6 @@ float VR_AG_Expose (Ent self, float force)
 glm::vec3 VR_AG_AimPoint (Ent self)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_AG_AimPoint);
 	float t1;
 	int t;
@@ -4063,9 +4061,9 @@ glm::vec3 VR_AG_AimPoint (Ent self)
 	// entity t = self.enemy;
 	t = self->enemy.ofs ();
 	// vector at = VR_AI_Origin(t) - t.velocity * (0.15 * VR_Attr_Mult(self, VR_ATTR_ST_AIMLAG)); // (an elite's: none, vr_elite_aimlag)
-	retV = qc::VR_AI_Origin(self, Ent (t));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, Ent (t)));
 	v0 = E(t)->velocity;
-	v1 = retV;
+	v1 = QV(OFS_RETURN);
 	t1 = 0.150000006f * qc::VR_Attr_Mult(self, G->AID_PLASMA_);
 	at = v1 - (v0 * t1);
 	// if(t.flags & FL_CLIENT)

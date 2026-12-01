@@ -710,7 +710,6 @@ void ad_boil_checktarget ()
 void ad_boil_squirtblood (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_boil_squirtblood);
 	float t0;
 	// if (self.waitmin < time) {
@@ -718,8 +717,8 @@ void ad_boil_squirtblood (Ent self)
 	{
 		// self.waitmin = time + self.wait + random() * self.wait;
 		t0 = G->time + self->wait;
-		retF = qbi::random();
-		t0 = t0 + (retF * self->wait);
+		F(OFS_RETURN) = qbi::random();
+		t0 = t0 + (F(OFS_RETURN) * self->wait);
 		self.set (&qfields::waitmin, t0);
 		// sound (self, ad_CHAN_WEAPON, "zombie/boil_squirt.wav", 1, ad_ATTN_IDLE);
 		qc::sound(self, G->TRUE_, QSTRS(68866, "zombie/boil_squirt.wav"), 1.0f, G->VR_ATT_DAGGER_);

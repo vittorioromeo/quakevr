@@ -391,12 +391,11 @@ float ad_iceg_WaveCheck ()
 float ad_iceg_CheckTether (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_iceg_CheckTether);
 	int t0;
 	// self.t_length = vlen(self.origin - self.ad_movelast.origin);
-	retF = qbi::vlen(self->origin - E(self->ad_movelast)->origin);
-	self.set (&qfields::t_length, retF);
+	F(OFS_RETURN) = qbi::vlen(self->origin - E(self->ad_movelast)->origin);
+	self.set (&qfields::t_length, F(OFS_RETURN));
 	// if (self.t_length < self.ad_tetherrange) return ad_FALSE;
 	if (self->t_length < self->ad_tetherrange)
 	{
@@ -406,9 +405,9 @@ float ad_iceg_CheckTether (Ent self)
 	t0 = QI(qc::ad_infront(self, self->ad_movelast));
 	if (QF(t0) != 0.0f)
 	{
-		retF = qc::ad_infront(self, self->enemy);
+		F(OFS_RETURN) = qc::ad_infront(self, self->enemy);
 	}
-	if (QF(t0) && retF)
+	if (QF(t0) && F(OFS_RETURN))
 	{
 		// return ad_FALSE;
 		return 0.0f;
@@ -3302,12 +3301,11 @@ void ad_iceg_setup ()
 void ad_monster_icegolem (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_monster_icegolem);
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	retF = qc::ad_monster_checkspawn(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}

@@ -1703,7 +1703,6 @@ void ad_trigger_doorstate_setup (Ent self)
 void ad_trigger_doorstate (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trigger_doorstate);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1740,14 +1739,14 @@ void ad_trigger_doorstate (Ent self)
 		return;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}

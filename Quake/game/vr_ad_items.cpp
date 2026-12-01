@@ -890,7 +890,6 @@ void AD_HudUpdate (Ent p)
 void AD_ArtifactsTick (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::AD_ArtifactsTick);
 	float t0, t1;
 	// vr_ad_soonest = 0;
@@ -916,8 +915,8 @@ void AD_ArtifactsTick (Ent self)
 		if (t0 || t1)
 		{
 			// self.air_finished = time + VR_AirSupply(); // (no drowning)
-			retF = qc::VR_AirSupply();
-			self.set (&qfields::air_finished, G->time + retF);
+			F(OFS_RETURN) = qc::VR_AirSupply();
+			self.set (&qfields::air_finished, G->time + F(OFS_RETURN));
 			// if(self.ad_airtank_level != self.waterlevel)
 			t1 = self->waterlevel;
 			if (self->ad_airtank_level != t1)

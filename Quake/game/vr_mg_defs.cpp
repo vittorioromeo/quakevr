@@ -54,11 +54,10 @@ float Dopa_Campaign ()
 float MG_WorldCampaign ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::MG_WorldCampaign);
 	// float() MG_WorldCampaign = { return VR_Ruleset() == VR_RULES_MG; }; // (MG's campaigns: their ruleset, vr_rules.cpp)
-	retF = qc::VR_Ruleset();
-	return retF == G->TRUE_;
+	F(OFS_RETURN) = qc::VR_Ruleset();
+	return F(OFS_RETURN) == G->TRUE_;
 }
 
 // vr_mg_defs.qc:33

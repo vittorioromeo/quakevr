@@ -127,7 +127,6 @@ namespace qc
 float ScourgeCheckAttack (Ent self)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ScourgeCheckAttack);
 	float t3 = F(86279); // (read before written on a path: the VM's slot)
 	float chance, ternary, t0;
@@ -138,8 +137,8 @@ float ScourgeCheckAttack (Ent self)
 	// vector spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
 	// vector spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	retV = qc::VR_AI_Origin(self, Ent (targ));
-	spot2 = retV + E(targ)->view_ofs;
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, Ent (targ)));
+	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
 	// if(self.vr_ai_gate <= 0 && vlen(spot1 - spot2) <= 100)
 	t0 = self->vr_ai_gate <= 0.0f;
 	if (QI(t0))

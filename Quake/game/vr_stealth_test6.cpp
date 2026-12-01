@@ -288,15 +288,14 @@ void VR_STT6_Fail (game::Str xWhy)
 void VR_STT6_NextLift ()
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_STT6_NextLift);
 	// VR_STT2_Remove(stt6_m);
 	qc::VR_STT2_Remove(G->stt6_m);
 	// stt6_m = world;
 	G->stt6_m = G->world;
 	// VR_STT6_Put(stt2_p, VR_STT6_Beside(stt6_lift));
-	retV = qc::VR_STT6_Beside(G->stt6_lift);
-	qc::VR_STT6_Put(G->stt2_p, retV);
+	QSETV(OFS_RETURN, qc::VR_STT6_Beside(G->stt6_lift));
+	qc::VR_STT6_Put(G->stt2_p, QV(OFS_RETURN));
 	// stt6_lift = stt6_lift + 1;
 	G->stt6_lift = G->stt6_lift + 1.0f;
 	// if(stt6_lift > 1)

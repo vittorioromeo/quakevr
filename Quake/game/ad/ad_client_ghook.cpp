@@ -1854,18 +1854,17 @@ void ad_func_ghook_think (Ent self)
 void ad_func_ghook_setup (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_ghook_setup);
 	glm::vec3 v0;
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -1979,7 +1978,6 @@ void ad_func_ghook_off (Ent self)
 void ad_func_grapplehook ()
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_grapplehook);
 	float t0;
 	int t1;
@@ -2015,8 +2013,8 @@ void ad_func_grapplehook ()
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	// self.oldorigin = ad_bmodel_origin(self);
-	retV = qc::ad_bmodel_origin(G->self);
-	QSETV3(G->self, fld::oldorigin, 488029, retV);
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+	QSETV3(G->self, fld::oldorigin, 488029, QV(OFS_RETURN));
 	// self.takedamage = ad_DAMAGE_NO;
 	game::self ().set (&qfields::takedamage, 0.0f);
 	// if (self.wait == 0) self.wait = 1;

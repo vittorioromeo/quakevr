@@ -279,7 +279,6 @@ void ad_trigger_entitystate_fire ()
 void ad_trigger_entitystate_use ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_trigger_entitystate_use);
 	const Ent self = game::self ();
 	float t0;
@@ -300,8 +299,8 @@ void ad_trigger_entitystate_use ()
 		}
 		// self.nextthink = time + self.delay + (random() * self.cnt);
 		t0 = G->time + self->delay;
-		retF = qbi::random();
-		t0 = t0 + (retF * self->cnt);
+		F(OFS_RETURN) = qbi::random();
+		t0 = t0 + (F(OFS_RETURN) * self->cnt);
 		self.set (&qfields::nextthink, t0);
 		// };
 		return;

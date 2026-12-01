@@ -5574,7 +5574,6 @@ glm::vec3 VR_WallTorch_Head (Ent t)
 void VR_WallTorch_Show (Ent t)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_WallTorch_Show);
 	// if(t.wt_state == 0)
 	if (E(t)->wt_state == 0.0f)
@@ -5590,10 +5589,10 @@ void VR_WallTorch_Show (Ent t)
 	if (E(t)->wt_fire > 0.0f)
 	{
 		// t.frame = max(1, min(WT_LEVELS, ceil(t.wt_fire * WT_LEVELS)));
-		retF = qbi::ceil(E(t)->wt_fire * G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-		retF = qbi::min_(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, retF);
-		retF = qbi::max_(1.0f, retF);
-		t.set (&qfields::frame, retF);
+		F(OFS_RETURN) = qbi::ceil(E(t)->wt_fire * G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		F(OFS_RETURN) = qbi::min_(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, F(OFS_RETURN));
+		F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
+		t.set (&qfields::frame, F(OFS_RETURN));
 		// t.skin = 0;
 		t.set (&qfields::skin, 0.0f);
 		// };

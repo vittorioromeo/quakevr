@@ -2921,7 +2921,6 @@ void VR_Decap_HeadPellet (Ent e, float xDamage, glm::vec3 xAt, glm::vec3 xDir)
 float VR_Decap_HeadBlastArm (Ent self, Ent targ)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Decap_HeadBlastArm);
 	float share, least, t0, t1;
 	glm::vec3 at;
@@ -2983,10 +2982,10 @@ float VR_Decap_HeadBlastArm (Ent self, Ent targ)
 		return 0.0f;
 	}
 	// vr_decap_chance = VR_Decap_PopChance(vr_decap_weapon, vlen(at - vr_decap_src),
-	retF = qbi::vlen(at - G->vr_decap_src);
+	F(OFS_RETURN) = qbi::vlen(at - G->vr_decap_src);
 	// targ.vr_decap_bn / max(1, vr_decap_pellets));
 	t0 = E(targ)->vr_decap_bn;
-	t1 = retF;
+	t1 = F(OFS_RETURN);
 	t0 = t0 / qbi::max_(1.0f, G->vr_decap_pellets);
 	G->vr_decap_chance = qc::VR_Decap_PopChance(G->vr_decap_weapon, t1, t0);
 	// vr_decap_why = sprintf("%g of %g pellets at the head", targ.vr_decap_bn, vr_decap_pellets);

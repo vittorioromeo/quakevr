@@ -599,7 +599,6 @@ void cu_target_items_setweapon (Ent cu_e)
 void cu_target_items_giveinv_min (Ent self, Ent cu_e)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_target_items_giveinv_min);
 	float cu_arm, t0, t1;
 	// if (self.health && self.health > cu_e.health)
@@ -625,30 +624,30 @@ void cu_target_items_giveinv_min (Ent self, Ent cu_e)
 	// if (self.ammo_shells) cu_e.ammo_shells = cu_max(cu_e.ammo_shells, cu_zeroconvert(self.ammo_shells));
 	if (self->ammo_shells != 0.0f)
 	{
-		retF = qc::cu_zeroconvert(self->ammo_shells);
-		retF = qc::cu_max(E(cu_e)->ammo_shells, retF);
-		cu_e.set (&qfields::ammo_shells, retF);
+		F(OFS_RETURN) = qc::cu_zeroconvert(self->ammo_shells);
+		F(OFS_RETURN) = qc::cu_max(E(cu_e)->ammo_shells, F(OFS_RETURN));
+		cu_e.set (&qfields::ammo_shells, F(OFS_RETURN));
 	}
 	// if (self.ammo_nails) cu_e.ammo_nails =  cu_max(cu_e.ammo_nails, cu_zeroconvert(self.ammo_nails));
 	if (self->ammo_nails != 0.0f)
 	{
-		retF = qc::cu_zeroconvert(self->ammo_nails);
-		retF = qc::cu_max(E(cu_e)->ammo_nails, retF);
-		cu_e.set (&qfields::ammo_nails, retF);
+		F(OFS_RETURN) = qc::cu_zeroconvert(self->ammo_nails);
+		F(OFS_RETURN) = qc::cu_max(E(cu_e)->ammo_nails, F(OFS_RETURN));
+		cu_e.set (&qfields::ammo_nails, F(OFS_RETURN));
 	}
 	// if (self.ammo_rockets) cu_e.ammo_rockets = cu_max(cu_e.ammo_rockets, cu_zeroconvert(self.ammo_rockets));
 	if (self->ammo_rockets != 0.0f)
 	{
-		retF = qc::cu_zeroconvert(self->ammo_rockets);
-		retF = qc::cu_max(E(cu_e)->ammo_rockets, retF);
-		cu_e.set (&qfields::ammo_rockets, retF);
+		F(OFS_RETURN) = qc::cu_zeroconvert(self->ammo_rockets);
+		F(OFS_RETURN) = qc::cu_max(E(cu_e)->ammo_rockets, F(OFS_RETURN));
+		cu_e.set (&qfields::ammo_rockets, F(OFS_RETURN));
 	}
 	// if (self.ammo_cells) cu_e.ammo_cells =  cu_max(cu_e.ammo_cells, cu_zeroconvert(self.ammo_cells));
 	if (self->ammo_cells != 0.0f)
 	{
-		retF = qc::cu_zeroconvert(self->ammo_cells);
-		retF = qc::cu_max(E(cu_e)->ammo_cells, retF);
-		cu_e.set (&qfields::ammo_cells, retF);
+		F(OFS_RETURN) = qc::cu_zeroconvert(self->ammo_cells);
+		F(OFS_RETURN) = qc::cu_max(E(cu_e)->ammo_cells, F(OFS_RETURN));
+		cu_e.set (&qfields::ammo_cells, F(OFS_RETURN));
 	}
 	// }
 }
@@ -1364,7 +1363,6 @@ Item Bitmask Reference:
 void cu_target_items (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_target_items);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -1391,8 +1389,8 @@ void cu_target_items (Ent self)
 	if (self->items > 0.0f)
 	{
 		// cu_IT_ARMOR1 | cu_IT_ARMOR2 | cu_IT_ARMOR3 );
-		retF = qc::cu_not(self->items, 61184.0f);
-		self.set (&qfields::items, retF);
+		F(OFS_RETURN) = qc::cu_not(self->items, 61184.0f);
+		self.set (&qfields::items, F(OFS_RETURN));
 	}
 	// if (self.armortype >= cu_ARMORTYPE_RED)
 	if (self->armortype >= G->VR_SLAP_RADIAL_)

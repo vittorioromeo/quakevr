@@ -457,7 +457,6 @@ void SpawnAmmoBoxWeapons (Ent ent)
 void VRScalePickup (Ent self)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VRScalePickup);
 	float s, r, t0, t1;
 	glm::vec3 lo, hi;
@@ -479,8 +478,8 @@ void VRScalePickup (Ent self)
 		return;
 	}
 	// VR_ScaleUtil_SetScale(self, VR_ScaleUtil_GetUniformScaleVector(s));
-	retV = qc::VR_ScaleUtil_GetUniformScaleVector(s);
-	qc::VR_ScaleUtil_SetScale(self, retV);
+	QSETV(OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector(s));
+	qc::VR_ScaleUtil_SetScale(self, QV(OFS_RETURN));
 	// vector lo = modelbounds(self, 0) * s;
 	lo = bi::modelbounds (self, 0.0f) * s;
 	// vector hi = modelbounds(self, 1) * s;
@@ -1759,7 +1758,6 @@ void VR_PickupObj_Mark (Ent self, float xKind)
 void VR_PickupObj_Place (Ent self)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::VR_PickupObj_Place);
 	float s, ternary, floorZ, h, ternary_77512;
 	int t4 = I(78225); // (read before written on a path: the VM's slot)
@@ -1806,8 +1804,8 @@ void VR_PickupObj_Place (Ent self)
 	// float floorZ = self.origin_z + self.mins_z; // PlaceItem dropped its box onto the floor
 	floorZ = self->origin.z + self->mins.z;
 	// VR_ScaleUtil_SetScale(self, VR_ScaleUtil_GetUniformScaleVector(s));
-	retV = qc::VR_ScaleUtil_GetUniformScaleVector(s);
-	qc::VR_ScaleUtil_SetScale(self, retV);
+	QSETV(OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector(s));
+	qc::VR_ScaleUtil_SetScale(self, QV(OFS_RETURN));
 	// self.model_scale_origin = '0 0 0';
 	self.set (&qfields::model_scale_origin, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.model_offset = '0 0 0';
@@ -1985,36 +1983,35 @@ void item_armorinv ()
 void bound_other_ammo ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::bound_other_ammo);
 	// other.ammo_shells = min(other.ammo_shells, VR_MaxAmmo(other, AID_SHELLS));
-	retF = qc::VR_MaxAmmo(G->other, G->TRUE_);
-	retF = qbi::min_(E(G->other)->ammo_shells, retF);
-	G->other.set (&qfields::ammo_shells, retF);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->TRUE_);
+	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_shells, F(OFS_RETURN));
+	G->other.set (&qfields::ammo_shells, F(OFS_RETURN));
 	// other.ammo_nails = min(other.ammo_nails, VR_MaxAmmo(other, AID_NAILS));
-	retF = qc::VR_MaxAmmo(G->other, G->VR_ATT_DAGGER_);
-	retF = qbi::min_(E(G->other)->ammo_nails, retF);
-	G->other.set (&qfields::ammo_nails, retF);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->VR_ATT_DAGGER_);
+	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_nails, F(OFS_RETURN));
+	G->other.set (&qfields::ammo_nails, F(OFS_RETURN));
 	// other.ammo_rockets = min(other.ammo_rockets, VR_MaxAmmo(other, AID_ROCKETS));
-	retF = qc::VR_MaxAmmo(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	retF = qbi::min_(E(G->other)->ammo_rockets, retF);
-	G->other.set (&qfields::ammo_rockets, retF);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_rockets, F(OFS_RETURN));
+	G->other.set (&qfields::ammo_rockets, F(OFS_RETURN));
 	// other.ammo_cells = min(other.ammo_cells, VR_MaxAmmo(other, AID_CELLS));
-	retF = qc::VR_MaxAmmo(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	retF = qbi::min_(E(G->other)->ammo_cells, retF);
-	G->other.set (&qfields::ammo_cells, retF);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_cells, F(OFS_RETURN));
+	G->other.set (&qfields::ammo_cells, F(OFS_RETURN));
 	// other.ammo_lava_nails = min(other.ammo_lava_nails, VR_MaxAmmo(other, AID_LAVA_NAILS));
-	retF = qc::VR_MaxAmmo(G->other, G->AID_LAVA_NAILS_);
-	retF = qbi::min_(E(G->other)->ammo_lava_nails, retF);
-	G->other.set (&qfields::ammo_lava_nails, retF);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->AID_LAVA_NAILS_);
+	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_lava_nails, F(OFS_RETURN));
+	G->other.set (&qfields::ammo_lava_nails, F(OFS_RETURN));
 	// other.ammo_multi_rockets = min(other.ammo_multi_rockets, VR_MaxAmmo(other, AID_MULTI_ROCKETS));
-	retF = qc::VR_MaxAmmo(G->other, G->QVR_HS_RIGHT_HIP_HOLSTER_);
-	retF = qbi::min_(E(G->other)->ammo_multi_rockets, retF);
-	G->other.set (&qfields::ammo_multi_rockets, retF);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_multi_rockets, F(OFS_RETURN));
+	G->other.set (&qfields::ammo_multi_rockets, F(OFS_RETURN));
 	// other.ammo_plasma = min(other.ammo_plasma, VR_MaxAmmo(other, AID_PLASMA));
-	retF = qc::VR_MaxAmmo(G->other, G->AID_PLASMA_);
-	retF = qbi::min_(E(G->other)->ammo_plasma, retF);
-	G->other.set (&qfields::ammo_plasma, retF);
+	F(OFS_RETURN) = qc::VR_MaxAmmo(G->other, G->AID_PLASMA_);
+	F(OFS_RETURN) = qbi::min_(E(G->other)->ammo_plasma, F(OFS_RETURN));
+	G->other.set (&qfields::ammo_plasma, F(OFS_RETURN));
 	// };
 }
 
@@ -2832,7 +2829,6 @@ void forcegrabbable_item_think (Ent self)
 void MakeItemGrabbable (Ent self)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::MakeItemGrabbable);
 	float scaleFactor;
 	glm::vec3 lo, hi, centre, half, o;
@@ -2859,8 +2855,8 @@ void MakeItemGrabbable (Ent self)
 	// vector half = (hi - lo) * (0.5 * scaleFactor);
 	half = (hi - lo) * (0.5f * scaleFactor);
 	// VR_ScaleUtil_SetScale(self, VR_ScaleUtil_GetUniformScaleVector(scaleFactor));
-	retV = qc::VR_ScaleUtil_GetUniformScaleVector(scaleFactor);
-	qc::VR_ScaleUtil_SetScale(self, retV);
+	QSETV(OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector(scaleFactor));
+	qc::VR_ScaleUtil_SetScale(self, QV(OFS_RETURN));
 	// self.model_scale_origin = '0 0 0';
 	self.set (&qfields::model_scale_origin, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.model_offset = -centre; // model units, before the scale

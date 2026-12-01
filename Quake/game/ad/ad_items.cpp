@@ -427,7 +427,6 @@ void ad_SUB_regen ()
 void ad_alphafade_item_respawn ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_alphafade_item_respawn);
 	float t0;
 	// if (self.waitmin > time) {
@@ -445,8 +444,8 @@ void ad_alphafade_item_respawn ()
 		{
 			// self.ad_respawn_part.ad_part_limit = rint(ad_RESPAWN_PARTICLES * self.speed);
 			t0 = E(G->self)->ad_respawn_part.bits ();
-			retF = qbi::rint(G->FL_MONSTER_ * E(G->self)->speed);
-			Ent (QI(t0)).set (&qfields::ad_part_limit, retF);
+			F(OFS_RETURN) = qbi::rint(G->FL_MONSTER_ * E(G->self)->speed);
+			Ent (QI(t0)).set (&qfields::ad_part_limit, F(OFS_RETURN));
 		}
 		// self.think = ad_alphafade_item_respawn;
 		game::self ().set (&qfields::think, G->ad_alphafade_item_respawn);
@@ -464,7 +463,6 @@ void ad_alphafade_item_respawn ()
 void ad_start_item_respawn ()
 {
 	QCPP_VM ();
-	int retI = I(OFS_RETURN);
 	const FnFrame frame (fnum::ad_start_item_respawn);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -549,8 +547,8 @@ void ad_start_item_respawn ()
 				}
 				else
 				{
-					retI = qc::ad_spawn_pemitter(G->self, G->self, G->VR_SHOVE_MINSPEED_, G->VR_ATT_DAGGER_).ofs ();
-					game::self ().set (&qfields::ad_respawn_part, Ent (retI));
+					I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, G->VR_SHOVE_MINSPEED_, G->VR_ATT_DAGGER_).ofs ();
+					game::self ().set (&qfields::ad_respawn_part, Ent (I(OFS_RETURN)));
 					// ad_alphafade_item_respawn();
 				}
 			}
@@ -665,7 +663,6 @@ void ad_item_touch ()
 void ad_item_restore ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_item_restore);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
@@ -704,8 +701,8 @@ void ad_item_restore ()
 			{
 				t0 = self->ad_attachment.bits ();
 				t1 = qbi::random() * 6.0f;
-				retF = qbi::rint(1.0f + t1);
-				Ent (QI(t0)).set (&qfields::frame, retF);
+				F(OFS_RETURN) = qbi::rint(1.0f + t1);
+				Ent (QI(t0)).set (&qfields::frame, F(OFS_RETURN));
 				// else if (self.ad_frame_box > 7) self.ad_frame_box = 1;
 			}
 			else if (self->ad_frame_box > 7.0f)
@@ -1041,7 +1038,6 @@ void ad_item_estate_setup (Ent self)
 void ad_item_start ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_item_start);
 	const Ent self = game::self ();
 	int t0, t1;
@@ -1096,14 +1092,14 @@ void ad_item_start ()
 		return;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -3101,7 +3097,6 @@ void ad_ammo_touch ()
 void ad_item_ammo_setup ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_item_ammo_setup);
 	const Ent self = game::self ();
 	float t1;
@@ -3157,8 +3152,8 @@ void ad_item_ammo_setup ()
 	// if (self.angles_y <= 0) self.angles_y = rint(random()*359);
 	if (self->angles.y <= 0.0f)
 	{
-		retF = qbi::rint(qbi::random() * 359.0f);
-		QSETF(G->self, fld::angles_y, 500285, retF);
+		F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+		QSETF(G->self, fld::angles_y, 500285, F(OFS_RETURN));
 	}
 	// if (self.spawnflags & ad_A_LID) {
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -4170,7 +4165,6 @@ void ad_item_custom_touch ()
 void ad_item_custom ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_item_custom);
 	const Ent self = game::self ();
 	int t0;
@@ -4212,8 +4206,8 @@ void ad_item_custom ()
 	// if (self.angles_y <= 0) self.angles_y = rint(random()*359);
 	if (self->angles.y <= 0.0f)
 	{
-		retF = qbi::rint(qbi::random() * 359.0f);
-		QSETF(G->self, fld::angles_y, 501205, retF);
+		F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+		QSETF(G->self, fld::angles_y, 501205, F(OFS_RETURN));
 	}
 	// if (self.ad_exactskin > 0) self.skin = self.ad_exactskin;
 	if (self->ad_exactskin > 0.0f)
@@ -4223,9 +4217,9 @@ void ad_item_custom ()
 	}
 	else if (self->ad_randomskin > 1.0f)
 	{
-		retF = qbi::random();
-		retF = qbi::rint(retF * (self->ad_randomskin + -1.0f));
-		self.set (&qfields::skin, retF);
+		F(OFS_RETURN) = qbi::random();
+		F(OFS_RETURN) = qbi::rint(F(OFS_RETURN) * (self->ad_randomskin + -1.0f));
+		self.set (&qfields::skin, F(OFS_RETURN));
 	}
 	// if (self.skin < 0) self.skin = 0; // Double check no negatives
 	if (self->skin < 0.0f)
@@ -6217,7 +6211,6 @@ void ad_BackpackTouch ()
 void ad_DropBackpack ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_DropBackpack);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
@@ -6257,9 +6250,9 @@ void ad_DropBackpack ()
 	if (t0 || t1)
 	{
 		// ad_item.armorvalue = floor(1 + (random() * self.ammo_shells));
-		retF = qbi::random();
-		retF = qbi::floor(1.0f + (retF * self->ammo_shells));
-		Ent (ad_item).set (&qfields::armorvalue, retF);
+		F(OFS_RETURN) = qbi::random();
+		F(OFS_RETURN) = qbi::floor(1.0f + (F(OFS_RETURN) * self->ammo_shells));
+		Ent (ad_item).set (&qfields::armorvalue, F(OFS_RETURN));
 		// else {
 		// ad_item.ammo_shells = self.ammo_shells;
 	}
@@ -6836,7 +6829,6 @@ void ad_item_backpack_armour (Ent self)
 void ad_DropHealthpack (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_DropHealthpack);
 	float t0;
 	int ad_item;
@@ -6861,14 +6853,14 @@ void ad_DropHealthpack (Ent self)
 		// ad_item.ad_classtype = ad_CT_HEALNORM;
 		Ent (ad_item).set (&qfields::ad_classtype, G->ad_CT_HEALNORM);
 		// ad_item.healamount = floor((ad_HEAL_NORM/2) + (random()* ad_HEAL_NORM/2));
-		retF = qbi::random();
-		retF = qbi::floor(12.5f + ((retF * G->IID_ROCKETS_) / 2.0f));
-		Ent (ad_item).set (&qfields::healamount, retF);
+		F(OFS_RETURN) = qbi::random();
+		F(OFS_RETURN) = qbi::floor(12.5f + ((F(OFS_RETURN) * G->IID_ROCKETS_) / 2.0f));
+		Ent (ad_item).set (&qfields::healamount, F(OFS_RETURN));
 		// ad_item.noise = ad_SOUND_HEAL25;
 		Ent (ad_item).set (&qfields::noise, game::Str (G->ad_SOUND_HEAL25));
 		// if (ad_item_skintype(ad_item) == ad_SKIN_MEDIEVAL)
-		retF = qc::ad_item_skintype(Ent (ad_item));
-		if (retF == G->TRUE_)
+		F(OFS_RETURN) = qc::ad_item_skintype(Ent (ad_item));
+		if (F(OFS_RETURN) == G->TRUE_)
 		{
 			// ad_item.mdl = "progs/health_25.mdl";
 			Ent (ad_item).set (&qfields::mdl, QSTRS(66918, "progs/health_25.mdl"));
@@ -6885,14 +6877,14 @@ void ad_DropHealthpack (Ent self)
 	{
 		Ent (ad_item).set (&qfields::ad_classtype, G->ad_CT_HEALROT);
 		// ad_item.healamount = floor((ad_HEAL_ROT/2) + (random()* ad_HEAL_ROT/2));
-		retF = qbi::random();
-		retF = qbi::floor(7.5f + ((retF * G->VR_GRAB_AMMO_POUCH_) / 2.0f));
-		Ent (ad_item).set (&qfields::healamount, retF);
+		F(OFS_RETURN) = qbi::random();
+		F(OFS_RETURN) = qbi::floor(7.5f + ((F(OFS_RETURN) * G->VR_GRAB_AMMO_POUCH_) / 2.0f));
+		Ent (ad_item).set (&qfields::healamount, F(OFS_RETURN));
 		// ad_item.noise = ad_SOUND_HEAL15;
 		Ent (ad_item).set (&qfields::noise, game::Str (G->ad_SOUND_HEAL15));
 		// if (ad_item_skintype(ad_item) == ad_SKIN_MEDIEVAL)
-		retF = qc::ad_item_skintype(Ent (ad_item));
-		if (retF == G->TRUE_)
+		F(OFS_RETURN) = qc::ad_item_skintype(Ent (ad_item));
+		if (F(OFS_RETURN) == G->TRUE_)
 		{
 			// ad_item.mdl = "progs/health_15.mdl";
 			Ent (ad_item).set (&qfields::mdl, QSTRS(66916, "progs/health_15.mdl"));
@@ -6932,8 +6924,8 @@ void ad_DropHealthpack (Ent self)
 	// ad_item.ad_respawn_time = 0;
 	Ent (ad_item).set (&qfields::ad_respawn_time, 0.0f);
 	// ad_item.angles_y = rint(random()*359);
-	retF = qbi::rint(qbi::random() * 359.0f);
-	QSETF(ad_item, fld::angles_y, 504015, retF);
+	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+	QSETF(ad_item, fld::angles_y, 504015, F(OFS_RETURN));
 	// if (coop == 0) ad_item.ad_item_expired = time + 120;
 	if (G->coop == 0.0f)
 	{

@@ -2064,7 +2064,6 @@ void cu_zombie_paind13 ()
 float cu_zombie_forget (game::Fn cu_lay, game::Fn cu_getup)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_zombie_forget);
 	// if (self.enemy.classname != "player")
 	if (QI(QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53483, "player"))))
@@ -2077,8 +2076,8 @@ float cu_zombie_forget (game::Fn cu_lay, game::Fn cu_getup)
 			// self.goalentity = self.enemy;
 			game::self ().set (&qfields::goalentity, E(G->self)->enemy);
 			// self.ideal_yaw = cu_enemy_yaw();
-			retF = qc::cu_enemy_yaw(game::self ());
-			game::self ().set (&qfields::ideal_yaw, retF);
+			F(OFS_RETURN) = qc::cu_enemy_yaw(game::self ());
+			game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 			// else
 			// self.enemy = world;
 		}
@@ -2516,7 +2515,6 @@ void cu_zombie_getupw (Ent self)
 void cu_zombie_knockdown (Ent cu_zom)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_zombie_knockdown);
 	int cu_oself;
 	// cu_oself = self;
@@ -2530,8 +2528,8 @@ void cu_zombie_knockdown (Ent cu_zom)
 		game::self ().set (&qfields::cu_pain_finished, G->time + 0.100000001f);
 	}
 	// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_INPAIN);
-	retF = qc::cu_not(E(G->self)->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-	game::self ().set (&qfields::cu_customflags, retF);
+	F(OFS_RETURN) = qc::cu_not(E(G->self)->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+	game::self ().set (&qfields::cu_customflags, F(OFS_RETURN));
 	// self.cu_th_pain(cu_oself, 50);
 	QCALLD(E(G->self)->cu_th_pain, cu_oself, 50.0f);
 	// self = cu_oself;

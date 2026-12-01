@@ -307,7 +307,6 @@ void ad_func_wall_use ()
 void ad_func_wall_on (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_wall_on);
 	float t0, t1;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
@@ -315,14 +314,14 @@ void ad_func_wall_on (Ent self)
 	t1 = QF(QCPP_ADDRESS(self, fld::spawnflags, 518433));
 	QCPP_STOREP(QI(t1), QI(t0));
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -459,21 +458,20 @@ void ad_func_wall ()
 void ad_func_illusionary_on (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_illusionary_on);
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
 	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	self.set (&qfields::spawnflags, t0);
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -842,7 +840,6 @@ void vr_twall_fx (Ent w)
 void ad_func_togglewall ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_togglewall);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -912,14 +909,14 @@ void ad_func_togglewall ()
 		game::self ().set (&qfields::spawnflags, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(game::self ());
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(game::self ());
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(game::self ());
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(game::self ());
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -992,11 +989,10 @@ void ad_func_episodegate_touch (Ent self)
 void ad_func_episodegate_use ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_episodegate_use);
 	// if (ad_query_configflag(self.ad_customkey) == self.ad_customkey) {
-	retF = qc::ad_query_configflag(E(G->self)->ad_customkey);
-	if (retF == E(G->self)->ad_customkey)
+	F(OFS_RETURN) = qc::ad_query_configflag(E(G->self)->ad_customkey);
+	if (F(OFS_RETURN) == E(G->self)->ad_customkey)
 	{
 		// self.ad_estate_on();
 		QCALLD(E(G->self)->ad_estate_on);
@@ -1021,7 +1017,6 @@ void ad_func_episodegate_aframe ()
 void ad_func_episodegate ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_episodegate);
 	const Ent self = game::self ();
 	float t0;
@@ -1047,14 +1042,14 @@ void ad_func_episodegate ()
 	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -1091,11 +1086,10 @@ void ad_func_episodegate ()
 void ad_func_bossgate_use ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_bossgate_use);
 	// if (ad_query_configflag(ad_SVR_RUNE_ALL) == ad_SVR_RUNE_ALL) self.ad_estate_off();
-	retF = qc::ad_query_configflag(G->VR_GRAB_AMMO_POUCH_);
-	if (retF == G->VR_GRAB_AMMO_POUCH_)
+	F(OFS_RETURN) = qc::ad_query_configflag(G->VR_GRAB_AMMO_POUCH_);
+	if (F(OFS_RETURN) == G->VR_GRAB_AMMO_POUCH_)
 	{
 		QCALLD(E(G->self)->ad_estate_off);
 		// };
@@ -1117,7 +1111,6 @@ void ad_func_bossgate_aframe ()
 void ad_func_bossgate ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_bossgate);
 	const Ent self = game::self ();
 	float t0;
@@ -1136,14 +1129,14 @@ void ad_func_bossgate ()
 	// self.mdl = self.model;
 	self.set (&qfields::mdl, self->model);
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -1238,7 +1231,6 @@ void ad_func_laser_think (Ent self)
 void ad_func_laser_on (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_laser_on);
 	float t0, t1;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
@@ -1305,14 +1297,14 @@ void ad_func_laser_on (Ent self)
 	}
 	bi::setmodel (self, self->mdl);
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -1948,7 +1940,6 @@ void ad_func_skill_off (Ent self)
 void ad_func_skill (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_skill);
 	float t0;
 	int t1;
@@ -2077,8 +2068,8 @@ void ad_func_skill (Ent self)
 	v0 = v0 + (v1 * (qbi::fabs(qdot(self->movedir, self->size)) - self->lip));
 	self.set (&qfields::pos2, v0);
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -2280,7 +2271,6 @@ void ad_func_bob_timer (Ent self)
 void ad_func_bob_on (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_bob_on);
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
@@ -2331,14 +2321,14 @@ void ad_func_bob_on (Ent self)
 	// setsize (self, self.mins , self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	retF = qc::ad_check_nightmare(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_nightmare(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	retF = qc::ad_check_coop(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_check_coop(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}
@@ -2367,7 +2357,6 @@ void ad_func_bob_off (Ent self)
 void ad_func_bob ()
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_func_bob);
 	int t0;
 	// self.ad_classtype = ad_CT_FUNCBOB;
@@ -2393,8 +2382,8 @@ void ad_func_bob ()
 	}
 	qc::ad_SetMovedir(game::self ());
 	// self.movedir = normalize(self.movedir);
-	retV = qbi::normalize(E(G->self)->movedir);
-	QSETV3(G->self, fld::movedir, 520240, retV);
+	QSETV(OFS_RETURN, qbi::normalize(E(G->self)->movedir));
+	QSETV3(G->self, fld::movedir, 520240, QV(OFS_RETURN));
 	// if (self.height <=0) self.height = 8; // Direction intensity
 	if (E(G->self)->height <= 0.0f)
 	{

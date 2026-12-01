@@ -817,7 +817,6 @@ void ad_jim_fire11 (Ent self)
 void ad_jim_inpain (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_jim_inpain);
 	int t0;
 	// self.think = ad_jim_inpain;
@@ -833,8 +832,8 @@ void ad_jim_inpain (Ent self)
 		// self.pos1 = '0 0 0';
 		self.set (&qfields::pos1, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.pos1_x = random() * self.lefty; // Pitch away from dmg
-		retF = qbi::random();
-		QSETF(self, fld::pos1, 574852, retF * self->lefty);
+		F(OFS_RETURN) = qbi::random();
+		QSETF(self, fld::pos1, 574852, F(OFS_RETURN) * self->lefty);
 		// self.pos1_z = ad_crandom() * -10;   // Roll left / right
 		t0 = QI(qc::ad_crandom() * -10.0f);
 		QSETF(self, fld::pos1_z, 574856, QF(t0));

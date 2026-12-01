@@ -32,11 +32,10 @@ namespace qc
 float CU_Rules ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::CU_Rules);
 	// return VR_Ruleset() == VR_RULES_COPPER;
-	retF = qc::VR_Ruleset();
-	return retF == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	F(OFS_RETURN) = qc::VR_Ruleset();
+	return F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 }
 } // namespace qc
 

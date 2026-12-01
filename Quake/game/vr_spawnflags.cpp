@@ -208,11 +208,10 @@ float VR_SF_Has (Ent e, float m)
 float VR_OtherFlags ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_OtherFlags);
 	// return VR_Ruleset() != VR_RULES_ID;
-	retF = qc::VR_Ruleset();
-	return retF != G->cVR_OffHand;
+	F(OFS_RETURN) = qc::VR_Ruleset();
+	return F(OFS_RETURN) != G->cVR_OffHand;
 }
 } // namespace qc
 

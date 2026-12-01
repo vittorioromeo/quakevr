@@ -618,11 +618,10 @@ void ad_mammoth_smoke_think (Ent self)
 void ad_mammoth_spritesmoke (glm::vec3 ad_smorg, glm::vec3 ad_smdir)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_mammoth_spritesmoke);
 	// if (ad_query_configflag(ad_SVR_PARTICLES) != ad_SVR_PARTICLES) return;
-	retF = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (retF != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	if (F(OFS_RETURN) != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
 	{
 		return;
 	}
@@ -921,13 +920,12 @@ s597443:
 void ad_mammoth_tiltbody (Ent self, float ad_startblock, float ad_endblock)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_mammoth_tiltbody);
 	float ad_bodytilt, ad_startperc, ad_endperc;
 	glm::vec3 ad_idealvec, ad_idealang;
 	// ad_idealvec = ad_SUB_orgEnemyTarget() - self.origin;
-	retV = qc::ad_SUB_orgEnemyTarget(self);
-	ad_idealvec = retV - self->origin;
+	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget(self));
+	ad_idealvec = QV(OFS_RETURN) - self->origin;
 	// ad_idealang = vectoangles(ad_idealvec);
 	ad_idealang = bi::vectoangles (ad_idealvec);
 	// ad_idealang_z = 0;
@@ -3551,12 +3549,11 @@ void ad_mammoth_start (Ent self)
 void ad_monster_mammoth (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_monster_mammoth);
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	retF = qc::ad_monster_checkspawn(self);
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
 	}

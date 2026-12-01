@@ -355,12 +355,11 @@ float VR_DCTest_Expect (float i)
 float VR_DCTest_Last (float i)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_DCTest_Last);
 	float ternary;
 	// float(float i) VR_DCTest_Last = { return VR_DCTest_Expect(i) == IT_AXE ? IT_SHOTGUN : IT_AXE; };
-	retF = qc::VR_DCTest_Expect(i);
-	if (retF == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+	F(OFS_RETURN) = qc::VR_DCTest_Expect(i);
+	if (F(OFS_RETURN) == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		ternary = G->TRUE_;
 		return ternary;

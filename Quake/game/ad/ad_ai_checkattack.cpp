@@ -89,7 +89,6 @@ namespace qc
 void ad_CheckAttack ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_CheckAttack);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
@@ -185,8 +184,8 @@ void ad_CheckAttack ()
 		game::self ().set (&qfields::ad_attack_chance, 0.0f);
 		// if (random () < self.ad_attack_chance) {
 	}
-	retF = qbi::random();
-	if (retF < E(G->self)->ad_attack_chance)
+	F(OFS_RETURN) = qbi::random();
+	if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
 	{
 		// ad_SUB_AttackFinished (2*random());
 		qc::ad_SUB_AttackFinished(game::self (), 2.0f * qbi::random());
@@ -200,7 +199,6 @@ void ad_CheckAttack ()
 void ad_SoldierCheckAttack ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_SoldierCheckAttack);
 	float t0;
 	// if (self.ad_movespeed < 0) {
@@ -305,8 +303,8 @@ void ad_SoldierCheckAttack ()
 		game::self ().set (&qfields::ad_attack_chance, 0.0f);
 		// if (random () < self.ad_attack_chance) {
 	}
-	retF = qbi::random();
-	if (retF < E(G->self)->ad_attack_chance)
+	F(OFS_RETURN) = qbi::random();
+	if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
 	{
 		// self.ad_attack_state = ad_AS_MISSILE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -823,7 +821,6 @@ void ad_GolemCheckAttack ()
 void ad_ShalCheckAttack (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_ShalCheckAttack);
 	float t0, t1;
 	// if (self.ad_movespeed < 0) {
@@ -932,8 +929,8 @@ void ad_ShalCheckAttack (Ent self)
 		self.set (&qfields::ad_attack_chance, 0.0f);
 		// if (random () < self.ad_attack_chance) {
 	}
-	retF = qbi::random();
-	if (retF < self->ad_attack_chance)
+	F(OFS_RETURN) = qbi::random();
+	if (F(OFS_RETURN) < self->ad_attack_chance)
 	{
 		// if (self.spawnflags & ad_MON_SHALRATH_MINIONS) ad_SUB_AttackFinished (1 + 2*random());
 		if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -3214,7 +3211,6 @@ void ad_DPrinceCheckAttack ()
 void ad_DFuryCheckAttack ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_DFuryCheckAttack);
 	float t0, t1;
 	// if (ad_visblocked(self.enemy)) return;
@@ -3351,8 +3347,8 @@ void ad_DFuryCheckAttack ()
 			// if (random () < self.ad_attack_chance) self.ad_attack_state = ad_AS_MISSILE;
 		}
 	}
-	retF = qbi::random();
-	if (retF < E(G->self)->ad_attack_chance)
+	F(OFS_RETURN) = qbi::random();
+	if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
 	{
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
@@ -3564,7 +3560,6 @@ s481791:
 void ad_ZombiekCheckAttack (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_ZombiekCheckAttack);
 	float t0;
 	int t1;
@@ -3586,8 +3581,8 @@ void ad_ZombiekCheckAttack (Ent self)
 	if (self->ad_movespeed < 0.0f)
 	{
 		// if (random() < ad_MONAI_TURRETMODE) return;
-		retF = qbi::random();
-		if (retF < G->VR_BLADE_FROM_CLUB_)
+		F(OFS_RETURN) = qbi::random();
+		if (F(OFS_RETURN) < G->VR_BLADE_FROM_CLUB_)
 		{
 			return;
 		}
@@ -3604,8 +3599,8 @@ void ad_ZombiekCheckAttack (Ent self)
 	// self.ad_attack_chance = 0.3 + ad_skill*0.1;
 	self.set (&qfields::ad_attack_chance, 0.300000012f + (G->ad_skill * 0.100000001f));
 	// if (random() < self.ad_attack_chance) {
-	retF = qbi::random();
-	if (retF < self->ad_attack_chance)
+	F(OFS_RETURN) = qbi::random();
+	if (F(OFS_RETURN) < self->ad_attack_chance)
 	{
 		// if (self.ad_enemydist > self.ad_jumprange_x && self.ad_enemydist < self.ad_jumprange_y) {
 		t1 = QI(self->ad_jumprange.x);
@@ -3652,7 +3647,6 @@ void ad_BoilCheckAttack (Ent self)
 void ad_SpawnCheckAttack ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_SpawnCheckAttack);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
@@ -3680,8 +3674,8 @@ void ad_SpawnCheckAttack ()
 	if (E(G->self)->ad_movespeed < 0.0f)
 	{
 		// if (random() < ad_MONAI_TURRETMODE) return;
-		retF = qbi::random();
-		if (retF < G->VR_BLADE_FROM_CLUB_)
+		F(OFS_RETURN) = qbi::random();
+		if (F(OFS_RETURN) < G->VR_BLADE_FROM_CLUB_)
 		{
 			return;
 		}
@@ -3719,8 +3713,8 @@ void ad_SpawnCheckAttack ()
 		game::self ().set (&qfields::ad_attack_chance, 0.0f);
 		// if (random () < self.ad_attack_chance) {
 	}
-	retF = qbi::random();
-	if (retF < E(G->self)->ad_attack_chance)
+	F(OFS_RETURN) = qbi::random();
+	if (F(OFS_RETURN) < E(G->self)->ad_attack_chance)
 	{
 		// ad_SUB_AttackFinished (2*random());
 		qc::ad_SUB_AttackFinished(game::self (), 2.0f * qbi::random());
@@ -3738,7 +3732,6 @@ void ad_SpawnCheckAttack ()
 void ad_DemonCheckAttack (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_DemonCheckAttack);
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEDEMON,ad_FALSE)) {
@@ -3754,8 +3747,8 @@ void ad_DemonCheckAttack (Ent self)
 	if (self->ad_movespeed < 0.0f)
 	{
 		// if (random() < ad_MONAI_TURRETMODE) return;
-		retF = qbi::random();
-		if (retF < G->VR_BLADE_FROM_CLUB_)
+		F(OFS_RETURN) = qbi::random();
+		if (F(OFS_RETURN) < G->VR_BLADE_FROM_CLUB_)
 		{
 			return;
 		}
@@ -3941,7 +3934,6 @@ s482121:
 void ad_DogCheckAttack (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_DogCheckAttack);
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEDOG,ad_FALSE)) {
@@ -3957,8 +3949,8 @@ void ad_DogCheckAttack (Ent self)
 	if (self->ad_movespeed < 0.0f)
 	{
 		// if (random() < ad_MONAI_TURRETMODE) return;
-		retF = qbi::random();
-		if (retF < G->VR_BLADE_FROM_CLUB_)
+		F(OFS_RETURN) = qbi::random();
+		if (F(OFS_RETURN) < G->VR_BLADE_FROM_CLUB_)
 		{
 			return;
 		}
@@ -4163,7 +4155,6 @@ s482338:
 void ad_SteelclawCheckAttack (Ent self)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_SteelclawCheckAttack);
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESTEELCLAW,ad_FALSE) && random() < 0.5) {
@@ -4181,8 +4172,8 @@ void ad_SteelclawCheckAttack (Ent self)
 		return;
 	}
 	// if (!ad_visblocked_wide(self, self.ad_attack_offset, VR_AD_ViewOfs(self.enemy))) return;
-	retV = qc::VR_AD_ViewOfs(self->enemy);
-	t0 = qc::ad_visblocked_wide(self, self, self->ad_attack_offset, retV);
+	QSETV(OFS_RETURN, qc::VR_AD_ViewOfs(self->enemy));
+	t0 = qc::ad_visblocked_wide(self, self, self->ad_attack_offset, QV(OFS_RETURN));
 	if (!QI(t0))
 	{
 		return;

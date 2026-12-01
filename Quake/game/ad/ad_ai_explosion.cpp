@@ -437,7 +437,6 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase, float ad_uprnd)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_SpawnProjectileSmoke);
 	int t0, t1;
 	// ad_newmis = spawn();
@@ -457,8 +456,8 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 	// if (ad_velrnd > 0) ad_newmis.velocity = ad_vecrand(0,ad_velrnd,ad_TRUE);
 	if (ad_velrnd > 0.0f)
 	{
-		retV = qc::ad_vecrand(0.0f, ad_velrnd, G->TRUE_);
-		QSETV3(G->ad_newmis, fld::velocity, 469222, retV);
+		QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, ad_velrnd, G->TRUE_));
+		QSETV3(G->ad_newmis, fld::velocity, 469222, QV(OFS_RETURN));
 		// else ad_newmis.velocity = '0 0 0';
 	}
 	else
@@ -558,7 +557,6 @@ void ad_ProjectileType (Ent ad_source, Ent ad_targ)
 void ad_SpawnProjectileMeat (Ent ad_source, glm::vec3 ad_org, float ad_velrnd, float ad_upbase, float ad_uprnd)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_SpawnProjectileMeat);
 	float t1;
 	int t0;
@@ -579,14 +577,14 @@ void ad_SpawnProjectileMeat (Ent ad_source, glm::vec3 ad_org, float ad_velrnd, f
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_newmis.velocity = ad_vecrand(0,ad_velrnd,ad_TRUE);
-	retV = qc::ad_vecrand(0.0f, ad_velrnd, G->TRUE_);
-	QSETV3(G->ad_newmis, fld::velocity, 469330, retV);
+	QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, ad_velrnd, G->TRUE_));
+	QSETV3(G->ad_newmis, fld::velocity, 469330, QV(OFS_RETURN));
 	// ad_newmis.velocity_z = ad_upbase, random()*ad_uprnd;
 	QSETF(G->ad_newmis, fld::velocity_z, 469332, ad_upbase);
 	t0 = QI(qbi::random() * ad_uprnd);
 	// ad_newmis.avelocity = ad_vecrand(100,ad_velrnd,ad_FALSE);
-	retV = qc::ad_vecrand(100.0f, ad_velrnd, G->cVR_OffHand);
-	QSETV3(G->ad_newmis, fld::avelocity, 469340, retV);
+	QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, ad_velrnd, G->cVR_OffHand));
+	QSETV3(G->ad_newmis, fld::avelocity, 469340, QV(OFS_RETURN));
 	// ad_newmis.nextthink = time + 1 + random()*3;
 	t0 = QI(G->time + 1.0f);
 	t1 = qbi::random() * 3.0f;
@@ -718,7 +716,6 @@ void ad_spawn_touchblood (Ent ad_source, Ent ad_targ, float ad_damage)
 void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::ad_SpawnMeatSpray);
 	float t0, t1;
 	glm::vec3 ad_org, v0;
@@ -772,8 +769,8 @@ void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 	t0 = t0 + t1;
 	QSETF(G->ad_newmis, fld::velocity_z, 469515, t0);
 	// ad_newmis.avelocity = ad_vecrand(100,200,ad_FALSE);
-	retV = qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand);
-	QSETV3(G->ad_newmis, fld::avelocity, 469521, retV);
+	QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
+	QSETV3(G->ad_newmis, fld::avelocity, 469521, QV(OFS_RETURN));
 	// ad_newmis.nextthink = time + 1 + random()*3;
 	t0 = G->time + 1.0f;
 	t1 = qbi::random() * 3.0f;

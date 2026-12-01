@@ -130,11 +130,10 @@ void VR_NailPistol_Rack (Ent e, float xHand)
 void VR_NailPistol_PropShot (Ent p)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_NailPistol_PropShot);
 	// p.vr_np_slide = time + VR_NailPistol_SlideBack();
-	retF = qc::VR_NailPistol_SlideBack();
-	p.set (&qfields::vr_np_slide, G->time + retF);
+	F(OFS_RETURN) = qc::VR_NailPistol_SlideBack();
+	p.set (&qfields::vr_np_slide, G->time + F(OFS_RETURN));
 	// p.frame = 1;
 	p.set (&qfields::frame, 1.0f);
 	// };

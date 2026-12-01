@@ -1398,7 +1398,6 @@ void ad_minotaur_remove_attachment (Ent self)
 void ad_minotaur_handball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, float ad_dbframe)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_minotaur_handball);
 	glm::vec3 ad_org, v0;
 	// if (ad_dbframe == 0) {
@@ -1427,8 +1426,8 @@ void ad_minotaur_handball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, float 
 	// setorigin(ad_handent, ad_org);
 	bi::setorigin (ad_handent, ad_org);
 	// ad_handent.angles_y = rint(random()*359);
-	retF = qbi::rint(qbi::random() * 359.0f);
-	QSETF(ad_handent, fld::angles_y, 577067, retF);
+	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+	QSETF(ad_handent, fld::angles_y, 577067, F(OFS_RETURN));
 	// ad_handent.frame = ad_dbframe;
 	ad_handent.set (&qfields::frame, ad_dbframe);
 	// };
@@ -1731,7 +1730,6 @@ void ad_mino_sumeffect (Ent self)
 void ad_mino_sumball (Ent self, float ad_dbframe)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_mino_sumball);
 	float t0;
 	// if (self.aflag == ad_FALSE) return;
@@ -1756,13 +1754,13 @@ void ad_mino_sumball (Ent self, float ad_dbframe)
 		self->ad_attachment.set (&qfields::solid, 0.0f);
 		// self.ad_attachment.skin = ad_minotaur_skin_type(self);
 		t0 = self->ad_attachment.bits ();
-		retF = qc::ad_minotaur_skin_type(self);
-		Ent (QI(t0)).set (&qfields::skin, retF);
+		F(OFS_RETURN) = qc::ad_minotaur_skin_type(self);
+		Ent (QI(t0)).set (&qfields::skin, F(OFS_RETURN));
 	}
 	// self.ad_attachment.angles_y = rint(random()*359);
 	t0 = self->ad_attachment.bits ();
-	retF = qbi::rint(qbi::random() * 359.0f);
-	QSETF(QI(t0), fld::angles_y, 577341, retF);
+	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+	QSETF(QI(t0), fld::angles_y, 577341, F(OFS_RETURN));
 	// self.ad_attachment.frame = ad_dbframe;
 	self->ad_attachment.set (&qfields::frame, ad_dbframe);
 	// self.ad_attachment.lip = 0.3 + ((7-ad_dbframe) * 0.1);

@@ -377,13 +377,12 @@ glm::vec3 cu_LeadTarget (Ent self, glm::vec3 cu_source, float cu_misvel, float c
 float cu_enemy_priority (Ent self, Ent cu_targ)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_enemy_priority);
 	float cu_r, cu_d, cu_p, t1;
 	glm::vec3 cu_vec;
 	// cu_r = cu_RANGE_TOOFAR - cu_range(cu_targ); // melee = 4, near = 3 ...
-	retF = qc::cu_range(self, cu_targ);
-	cu_r = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ - retF;
+	F(OFS_RETURN) = qc::cu_range(self, cu_targ);
+	cu_r = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ - F(OFS_RETURN);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// cu_vec = cu_targ.origin - self.origin;
@@ -498,7 +497,6 @@ float cu_ReprioritizeEnemy (Ent self)
 float cu_CheckClearAttack (Ent self)
 {
 	QCPP_VM ();
-	glm::vec3 retV = QV(OFS_RETURN);
 	const FnFrame frame (fnum::cu_CheckClearAttack);
 	float t1;
 	int t0;
@@ -525,8 +523,8 @@ float cu_CheckClearAttack (Ent self)
 	// cu_spot1 = self.origin + self.view_ofs;
 	cu_spot1 = self->origin + self->view_ofs;
 	// cu_spot2 = cu_enemy_vispos() + self.enemy.view_ofs;
-	retV = qc::cu_enemy_vispos(self);
-	cu_spot2 = retV + E(self->enemy)->view_ofs;
+	QSETV(OFS_RETURN, qc::cu_enemy_vispos(self));
+	cu_spot2 = QV(OFS_RETURN) + E(self->enemy)->view_ofs;
 	// cu_traceline2(cu_spot1, cu_spot2, self, cu_TRACE_WATER);
 	qc::cu_traceline2(cu_spot1, cu_spot2, self, G->VR_ATT_DAGGER_);
 	// if (trace_inopen && trace_inwater)
@@ -565,7 +563,6 @@ void cu_ai_attack_finished (Ent self, float cu_t)
 void cu_ai_check_refire (Ent self, game::Fn cu_th)
 {
 	QCPP_VM ();
-	[[maybe_unused]] float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_ai_check_refire);
 	float cu_r, t0;
 	// if (cu_skill != 3)
@@ -589,7 +586,7 @@ void cu_ai_check_refire (Ent self, game::Fn cu_th)
 		return;
 	}
 	// cu_enemy_range == cu_range(self.enemy);
-	retF = qc::cu_range(self, self->enemy);
+	F(OFS_RETURN) = qc::cu_range(self, self->enemy);
 	// if (cu_enemy_range == cu_RANGE_MELEE)
 	if (G->cu_enemy_range == G->cVR_OffHand)
 	{
@@ -1030,7 +1027,6 @@ s785589:
 float cu_FilterTarget (Ent self, Ent cu_client)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_FilterTarget);
 	float t0, t1;
 	// if (cu_client.flags & cu_FL_NOTARGET || cu_client.movetype == cu_MOVETYPE_NOCLIP)
@@ -1058,8 +1054,8 @@ float cu_FilterTarget (Ent self, Ent cu_client)
 		return 0.0f;
 	}
 	// if (cu_range(cu_client) == cu_RANGE_TOOFAR)
-	retF = qc::cu_range(self, cu_client);
-	if (retF == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	F(OFS_RETURN) = qc::cu_range(self, cu_client);
+	if (F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -1792,7 +1788,6 @@ float cu_ai_floatmove_vertical_nav (Ent self)
 void cu_ai_floatmove_finish (Ent self, float cu_dist)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_ai_floatmove_finish);
 	float cu_interv, cu_delta, cu_amt, cu_engine_rise_to, cu_engine_sink_to, cu_desired_h, t2;
 	int t3;
@@ -1855,15 +1850,15 @@ void cu_ai_floatmove_finish (Ent self, float cu_dist)
 			if (self->height > self->cu_jump_flag)
 			{
 				// self.height -= cu_min(4, self.height - self.cu_jump_flag);
-				retF = qc::cu_min(4.0f, self->height - self->cu_jump_flag);
-				self.set (&qfields::height, self->height - retF);
+				F(OFS_RETURN) = qc::cu_min(4.0f, self->height - self->cu_jump_flag);
+				self.set (&qfields::height, self->height - F(OFS_RETURN));
 				// else
 				// self.height += cu_min(4, self.cu_jump_flag - self.height);
 			}
 			else
 			{
-				retF = qc::cu_min(4.0f, self->cu_jump_flag - self->height);
-				self.set (&qfields::height, self->height + retF);
+				F(OFS_RETURN) = qc::cu_min(4.0f, self->cu_jump_flag - self->height);
+				self.set (&qfields::height, self->height + F(OFS_RETURN));
 				// float cu_engine_rise_to = self.enemy.origin_z + 30;
 			}
 		}
@@ -2316,12 +2311,11 @@ void cu_ai_turn ()
 void cu_ai_run_melee ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_ai_run_melee);
 	int t0;
 	// self.ideal_yaw = cu_enemy_yaw();
-	retF = qc::cu_enemy_yaw(game::self ());
-	game::self ().set (&qfields::ideal_yaw, retF);
+	F(OFS_RETURN) = qc::cu_enemy_yaw(game::self ());
+	game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// ChangeYaw ();
 	bi::ChangeYaw ();
 	// if (cu_FacingIdeal())
@@ -2340,12 +2334,11 @@ void cu_ai_run_melee ()
 void cu_ai_run_missile ()
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::cu_ai_run_missile);
 	int t0;
 	// self.ideal_yaw = cu_enemy_yaw();
-	retF = qc::cu_enemy_yaw(game::self ());
-	game::self ().set (&qfields::ideal_yaw, retF);
+	F(OFS_RETURN) = qc::cu_enemy_yaw(game::self ());
+	game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// ChangeYaw ();
 	bi::ChangeYaw ();
 	// if (cu_FacingIdeal())

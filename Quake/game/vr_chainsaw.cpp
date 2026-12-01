@@ -173,11 +173,10 @@ void VR_Saw_SoundsLive ()
 void VR_Saw_Silence (Ent self, float xHand)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Saw_Silence);
 	// if(VR_Saw_Loop(xHand) != VR_SAW_LOOP_NONE)
-	retF = qc::VR_Saw_Loop(self, xHand);
-	if (retF != G->cVR_OffHand)
+	F(OFS_RETURN) = qc::VR_Saw_Loop(self, xHand);
+	if (F(OFS_RETURN) != G->cVR_OffHand)
 	{
 		// sound(self, VRGetGunChannel(xHand), "misc/null.wav", 1, ATTN_NORM);
 		qc::sound(self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(54326, "misc/null.wav"), 1.0f, G->TRUE_);
@@ -544,7 +543,6 @@ void VR_DropOgreChainsaw (Ent self)
 void VR_Saw_HitFx (Ent e, float m, glm::vec3 at, float dmg, float bleed)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::VR_Saw_HitFx);
 	glm::vec3 spray;
 	// if(bleed <= 0)
@@ -554,8 +552,8 @@ void VR_Saw_HitFx (Ent e, float m, glm::vec3 at, float dmg, float bleed)
 		return;
 	}
 	// vector spray = crandom() * v_right + v_up; // (metal's row ignores it)
-	retF = qc::crandom();
-	spray = (retF * G->v_right) + G->v_up;
+	F(OFS_RETURN) = qc::crandom();
+	spray = (F(OFS_RETURN) * G->v_right) + G->v_up;
 	// VR_ImpactFx(m, VR_HIT_SAW, e, at, spray, dmg * 2 * bleed);
 	qc::VR_ImpactFx(m, 8.0f, e, at, spray, (dmg * 2.0f) * bleed);
 	// };

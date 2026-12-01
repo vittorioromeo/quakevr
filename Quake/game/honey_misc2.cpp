@@ -1440,7 +1440,6 @@ void ghost_touch ()
 void ghost (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ghost);
 	int t0;
 	// if(!ghost_boss.think){
@@ -1480,8 +1479,8 @@ void ghost (Ent self)
 	// if(!self.delay) self.delay = 1 + random() * self.speed;
 	if (!QI(self->delay))
 	{
-		retF = qbi::random();
-		self.set (&qfields::delay, 1.0f + (retF * self->speed));
+		F(OFS_RETURN) = qbi::random();
+		self.set (&qfields::delay, 1.0f + (F(OFS_RETURN) * self->speed));
 	}
 	// self.dmg = 8;
 	self.set (&qfields::dmg, 8.0f);

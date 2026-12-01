@@ -2451,7 +2451,6 @@ s549650:
 void ad_zombie_onground (Ent self, float ad_frameno)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_zombie_onground);
 	float t0;
 	int t1;
@@ -2512,8 +2511,8 @@ void ad_zombie_onground (Ent self, float ad_frameno)
 		}
 		if (self->angles.y < 1.0f)
 		{
-			retF = qbi::rint(qbi::random() * 359.0f);
-			QSETF(self, fld::angles_y, 549702, retF);
+			F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
+			QSETF(self, fld::angles_y, 549702, F(OFS_RETURN));
 		}
 		// self.use = self.ad_th_wakeup;
 		self.set (&qfields::use, self->ad_th_wakeup);
@@ -2770,7 +2769,6 @@ void ad_zombie_cruc_pain (Ent self, Ent, Ent, float)
 void ad_zombie_cruc_spawn (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_zombie_cruc_spawn);
 	// self.use = ad_SUB_Null;    // No more triggers
 	self.set (&qfields::use, G->ad_SUB_Null);
@@ -2792,9 +2790,9 @@ void ad_zombie_cruc_spawn (Ent self)
 	}
 	else
 	{
-		retF = qbi::random();
-		retF = qbi::rint(retF * (self->ad_randomskin + -1.0f));
-		self.set (&qfields::skin, retF);
+		F(OFS_RETURN) = qbi::random();
+		F(OFS_RETURN) = qbi::rint(F(OFS_RETURN) * (self->ad_randomskin + -1.0f));
+		self.set (&qfields::skin, F(OFS_RETURN));
 		// if (self.skin < 0) self.skin = 0; // Double check no negatives
 	}
 	if (self->skin < 0.0f)

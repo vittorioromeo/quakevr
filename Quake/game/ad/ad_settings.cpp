@@ -1226,7 +1226,6 @@ void ad_sync_configflag ()
 void ad_display_configflag (Ent self)
 {
 	QCPP_VM ();
-	float retF = F(OFS_RETURN);
 	const FnFrame frame (fnum::ad_display_configflag);
 	float t0, t1;
 	// if (ad_developer == ad_FALSE) return;
@@ -1282,8 +1281,8 @@ void ad_display_configflag (Ent self)
 		bi::dprint (QSTRS(67156, "* Sprite/Dot particles ONLY\n"));
 	}
 	// if (ad_query_weathersystem() == ad_TRUE) dprint("+ Weather System enabled\n");
-	retF = qc::ad_query_weathersystem();
-	if (retF == G->TRUE_)
+	F(OFS_RETURN) = qc::ad_query_weathersystem();
+	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		bi::dprint (QSTRS(67157, "+ Weather System enabled\n"));
 		// else dprint("- Weather System disabled\n");
