@@ -2415,6 +2415,7 @@ QVR_TUNABLE_SLIDER(vr_flat_crawl_pull, "Crawl Hand Pull", -0.5f, 1.f, 0.02f, "%.
 QVR_TUNABLE_SLIDER(vr_flat_crawl_out, "Crawl Hand Out", -0.5f, 1.f, 0.02f, "%.2f", -0.5f, 1.f, "Lying down, how far out at its side a relaxed hand rests and crawls, a share of the arm (vr_flat_crawl_out).")
 QVR_TUNABLE_SLIDER(vr_flat_crawl_down, "Crawl Hand Down", -0.5f, 1.f, 0.02f, "%.2f", -0.5f, 1.f, "Lying down, how far below its shoulder a relaxed hand rests and crawls, a share of the arm (vr_flat_crawl_down).")
 QVR_TUNABLE_SLIDER(vr_flat_crawl_lift, "Crawl Hand Lift", 0.f, 0.5f, 0.01f, "%.2f", 0.f, 0.5f, "Crawling, how high a hand lifts reaching forward, a share of the arm (vr_flat_crawl_lift).")
+QVR_TUNABLE_SLIDER(vr_flat_crawl_gun_share, "Crawl: Held Weapon Motion", 0.f, 1.f, 0.05f, "%.2f", 0.f, 1.f, "Crawling, a hand holding a weapon in one hand moves with this share of its side's crawl stroke; its aim stays on the crosshair (vr_flat_crawl_gun_share).")
 QVR_TUNABLE_SLIDER(vr_flat_crawl_pitch, "Crawl Hand Pitch", -90.f, 90.f, 5.f, "%.0f deg", -90.f, 90.f, "Lying down, a relaxed hand's fingers this far below level (vr_flat_crawl_pitch).")
 QVR_TUNABLE_SLIDER(vr_flat_crawl_roll, "Crawl Hand Roll", -180.f, 180.f, 5.f, "%.0f deg", -180.f, 180.f, "Lying down, a relaxed hand rolled this far (mirrored for the left hand) (vr_flat_crawl_roll).")
 QVR_TUNABLE_SLIDER(vr_flat_crawl_knee, "Crawl Knee Draw", 0.f, 0.7f, 0.02f, "%.2f", 0.f, 0.7f, "Crawling, how far a drawn-up leg's foot comes towards its hip, a share of the leg (vr_flat_crawl_knee).")

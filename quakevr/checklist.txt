@@ -24,6 +24,7 @@ Flat-screen or VR: in a co-op game with a second player (a pad seat, the desk se
 Flat-screen: two-player splitscreen runs near single-player fps (sights keep each player's colour) {tags:flatscreen,splitscreen} {test:split_perf}
 Local co-op with the flat-screen player (Debug > Reports, Local Co-op: Flat-Screen Player): walk and turn with the thumbsticks, jump, crouch and wave your hands; the flat-screen player must not move, crouch or change his arms; then he walks with W and you stay put. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
 Flat-screen: The flat camera now sits at your body's own eye height (about 3 units higher than Quake's) and the body's legs are full length; in a VR + desk seat game, do the two players now look the same height? Settings > Flatscreen "Eyes At Body Height" off brings back the old view to compare {tags:flatscreen,splitscreen} {test:flat_eye}
+Flat-screen: in third person (F10) with a one-handed weapon (the axe), lie down (X) and crawl forward: the weapon hand moves with the crawl, reaching and pulling with its side, less than the free hand, its aim staying on the crosshair; lying still it stays put (Crawl: Held Weapon Motion tunes it). {tags:flatscreen,weapons} {test:flat_tp_body}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

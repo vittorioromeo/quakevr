@@ -4924,6 +4924,7 @@ vr_flat_crawl_pull|2|Tunables|Crawl Hand Pull|Advanced Settings > Debug > Tunabl
 vr_flat_crawl_out|2|Tunables|Crawl Hand Out|Advanced Settings > Debug > Tunables > Crawl Hand Out
 vr_flat_crawl_down|2|Tunables|Crawl Hand Down|Advanced Settings > Debug > Tunables > Crawl Hand Down
 vr_flat_crawl_lift|2|Tunables|Crawl Hand Lift|Advanced Settings > Debug > Tunables > Crawl Hand Lift
+vr_flat_crawl_gun_share|2|Tunables|Crawl: Held Weapon Motion|Advanced Settings > Debug > Tunables > Crawl: Held Weapon Motion
 vr_flat_crawl_pitch|2|Tunables|Crawl Hand Pitch|Advanced Settings > Debug > Tunables > Crawl Hand Pitch
 vr_flat_crawl_roll|2|Tunables|Crawl Hand Roll|Advanced Settings > Debug > Tunables > Crawl Hand Roll
 vr_flat_crawl_knee|2|Tunables|Crawl Knee Draw|Advanced Settings > Debug > Tunables > Crawl Knee Draw
