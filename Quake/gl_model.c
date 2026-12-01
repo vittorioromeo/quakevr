@@ -67,7 +67,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // QVR END
 static qmodel_t*	loadmodel;
 static char	loadname[32];	// for hunk tags
-static qmodel_t*	loadskinsource; // QVR: the model whose skins the one loading shares (VR_SharedSkinsSource: Mod_SharedSkins)
+static qmodel_t*	loadskinsource; // QVR: the model whose skins the one loading shares (VR_SharedSkinsSource: Mod_SharedSkins) // seat-shared: the model table's load, one for every seat
 
 static void Mod_LoadSpriteModel (qmodel_t *mod, void *buffer);
 static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer);
@@ -3199,6 +3199,7 @@ static void Mod_FloodFillSkin( byte *skin, int skinwidth, int skinheight )
 Mod_LoadAllSkins
 ===============
 */
+// QVR BEGIN: Mod_SharedSkins (startupfast2)
 /*
 =================
 Mod_SharedSkins -- QVR: the loaded model whose skins are the loading one's, byte for byte (VR_SharedSkinsSource: an
@@ -3223,6 +3224,7 @@ static const aliashdr_t *Mod_SharedSkins (int numskins)
 			return NULL;
 	return src;
 }
+// QVR END
 
 static void *Mod_LoadAllSkins (int numskins, daliasskintype_t *pskintype)
 {

@@ -2472,6 +2472,7 @@ int builds[pageCount]{}; // how many times each page's list was built (its rows 
 // While resolvePath looks for a page (a board's {menu:...}, as the map spawns): the pages built without their rows'
 // modes (stampMode's contentMode builds every page under each link: 0.6-1 s of vrstart's spawn, startupfast2), each
 // built again, stamped, when next used.
+// seat-shared: a path resolved inside one call (the pages are every seat's)
 bool       pathsOnly = false;
 za::String positionsParsed; // vr_menu_positions as last read (loadPositions)
 bool       positionsLoaded = false;
