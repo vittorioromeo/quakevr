@@ -2414,8 +2414,10 @@ void climbCheck_f()
                 worst = za::min(worst, glm::dot(back, right) * (h == 1 ? 1.f : -1.f));
             }
         }
-        check(on >= static_cast<int>(n) && worst >= 0.7f,
-            va("%d hands drawn gripping it (%d), the knuckles outwards (worst %.2f of 1)", static_cast<int>(n), on, worst));
+        // (ropewrist: each hand turned round the rope towards its side by vr_rope_hand_yaw, its back as much less to its side)
+        const float turned = za::cos(glm::radians(za::clamp(vr_rope_hand_yaw.value, 0.f, 90.f)));
+        check(on >= static_cast<int>(n) && worst >= turned - 0.3f,
+            va("%d hands drawn gripping it (%d), the knuckles outwards (worst %.2f of %.2f)", static_cast<int>(n), on, worst, turned));
     }
     else if(!ZA_STRCMP(what, "legjerk"))
     {
@@ -4289,9 +4291,10 @@ bool wristBendReport(const char* what, float meanMost, float maxMost, const char
     const float n = static_cast<float>(za::max(st.bendN, 1));
     const float n0 = static_cast<float>(za::max(st.handN[0], 1)), n1 = static_cast<float>(za::max(st.handN[1], 1));
     const float nj = static_cast<float>(za::max(st.bendJitN, 1));
-    line = va("wrist %s n%d bend %.1f/%.1f yaw %.1f/%.1f (off %+.0f %+.0f main %+.0f %+.0f) jit %.2f/%.2f deg (%.0f/%.0f)", what,
-        st.bendN, st.bendSum / n, st.bendMax, st.yawSum / n, st.yawMax, st.yawSigned[0] / n0, st.pitchSigned[0] / n0,
-        st.yawSigned[1] / n1, st.pitchSigned[1] / n1, st.bendJitSum / nj, st.bendJitMax, meanMost, maxMost);
+    // (compact, its numbers first: the kit's run filter keeps about a line's first 120 characters)
+    line = va("wrist %s bend %.0f/%.0f (%.0f/%.0f) jit %.2f/%.2f yaw %.0f/%.0f off %+.0f %+.0f main %+.0f %+.0f n%d", what,
+        st.bendSum / n, st.bendMax, meanMost, maxMost, st.bendJitSum / nj, st.bendJitMax, st.yawSum / n, st.yawMax,
+        st.yawSigned[0] / n0, st.pitchSigned[0] / n0, st.yawSigned[1] / n1, st.pitchSigned[1] / n1, st.bendN);
     return st.bendN >= 72 && st.bendSum / n <= meanMost && (maxMost <= 0.f || st.bendMax <= maxMost);
 }
 
@@ -4300,8 +4303,8 @@ void handsTestReport(HandsTest& t, const char* what, const char* how, bool swing
 {
     {
         const char* bendLine = "";
-        const bool bendOk = wristBendReport(va("%s %s", what, how), swinging ? handsSwingBendMean : handsBendMean,
-            swinging ? 0.f : handsBendMost, bendLine);
+        const bool bendOk = wristBendReport(va("%s %s", what, swinging ? "swinging" : "hanging"),
+            swinging ? handsSwingBendMean : handsBendMean, swinging ? 0.f : handsBendMost, bendLine);
         t.tally.check(bendOk, handsTestName, bendLine);
         if(bendOk)
         {

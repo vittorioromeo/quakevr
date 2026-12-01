@@ -14027,3 +14027,38 @@ His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly
   480x270 per tile at 4 seats, 640x180 -> 960x270 at 2; FSR 360x202 -> 480x270). Shots for review:
   `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
 - Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").
+
+## Rope, pole and chain hands: turned round it by their side, pitched up (branch agent/ropewrist, 2026-12-01)
+
+His words (words_1201t item 15): "the wrist is bent at very extreme angles because the hand angles holding the rope are
+completely fixed and overly strict. The hands always point exactly forward, but they should actually be rotated a bit
+depending on what side of the rope/pole/chain they sit to relax the wrist angle. The pitch of the hands is also completely
+straight, the hands should also point a bit upwards as that's more natural. Please make these tweakable and see if VR also
+needs these tweaks."
+
+- Measured first (new: the hands sampler, `vr_climbrope.cpp` handSamplerFrame, takes each drawn hand's wrist bend: the
+  hand bone's way to the fingers off the forearm's, avatar::forearmFrame): flat hanging 104-107 degrees mean, 118-120 at
+  most; VR (mock) 74-79, at most 86-108. Nearly all of it about the rope's axis: the forearms come in from the sides (the
+  elbows out, vr_rope_elbow_out) while the knuckles pointed straight ahead. His "a bit" took a lot: 25 degrees left 80.
+- The turn (vr_climb.cpp ropeSideOut, in drawnHand's upright-rope hold): each hand's hold goes round the rope towards the
+  side its shoulder is on (avatar::restShoulders: from the head alone, no loop through the arm), the knuckles across towards
+  the other side; a shoulder within 3 units of the rope's line turns it less (no flip). `vr_rope_hand_yaw` 60 (VR),
+  `vr_flat_rope_hand_yaw` 80 (flat: its arms come in wider). Monkey traverses and round rungs keep their grips.
+- The pitch: vr_rope_hand_pitch (10) was there since ropes10, but ropeGrip (vr_view_hands.cpp) lays the fist along the rope
+  by the least turn afterwards, which undid it exactly. It is now turned up again about the fist's middle on the rope
+  (climb::ropePitch, the same ropePitchTurn as the hold's). Flat has its own `vr_flat_rope_hand_pitch` (10: 20 bent the
+  wrists a little less, 22 against 26, but made the wrist shake, its bend's second difference 1.0 a frame against 0.2).
+  The ropes10 knuckles check (rope_flat_test pole) reads climb::ropeHandPitch. Tunables > Rope Grip Turn by Side (VR),
+  Rope Grip: Turn by Side / Knuckles Up (flat).
+- After: flat hanging 25-27 mean, 28-29 at most (rope, chain, heavy chain); pumped 39-49 mean (moments of the swing 90,
+  reported). VR rope/chain pumped 32 / 59; pole hanging 29 / 42.
+- Jitter (the sampler, before -> after): palm/arm/elbow unchanged (flat hanging palm 0.064/0.25, VR 0.11/0.57). The wrist
+  bend's own jitter, flat hanging 0.36/1.47 -> 0.23/1.05 degrees a frame; pumped 0.68/3.72 -> 0.90/6.14 (a little more);
+  VR 0.42/3.15 -> 0.44/2.82.
+- Tests: `vr_rope_hands_test` checks the wrists (hanging mean <= 45, most <= 60; pumped mean <= 60): 12 passed (was 6
+  checks). rope_climb_test.sh: `wrist <mean> <most>` in rope_hands / chain_hands (45 75), new `pole_hands` (up a wooden pole,
+  both hands on it 2 s; 45 60); rope_climb's `grip` check allows the turn (the back of each hand cos(yaw) to its side).
+  rope_hands 8/0, chain_hands 8/0, pole_hands 7/0, rope_climb 12/0, pole_wood 13/0, monkey_drop 7/0; rope_flat_test pole
+  9/0, slide 9/0.
+- Open: the swing's moments still bend the wrist to ~90 (the body swings under the held hands); other players' copies (vr_mpavatar,
+  mp_test.py ropeclimb) not checked.
