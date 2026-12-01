@@ -74,7 +74,7 @@ EmbedGhostTest eg;
 
 void check (bool ok, const char *what)
 {
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what).id ());
+	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
 }
 
 glm::vec3 probe ()
@@ -153,16 +153,16 @@ void stabFrame ()
 	if (was == 1.0f && G->vr_et_s == 2.0f)
 	{
 		// given (VR_EH_Give): its bayonet on, as test 97's VR_AER_Frame puts it
-		const Ent rec (qc::VRGetEntWeaponInst (p.ofs (), handMain));
+		const Ent rec (qc::VRGetEntWeaponInst (p, handMain));
 		rec.set (&qfields::wi_attach, attBayonet);
-		p.set (&qfields::weaponmodel, Str (qc::VR_Attach_HandModel (p.ofs (), handMain)));
+		p.set (&qfields::weaponmodel, Str (qc::VR_Attach_HandModel (p, handMain)));
 		qc::W_SetCurrentAmmoFor (handMain);
 	}
 	if (done == 0.0f)
 		return;
 	const int w = qc::VR_EH_Blade ();
 	Con_Printf ("embedghost: %s stabbed: %s\n", gunName (), w ? "stuck, held" : "not stuck");
-	check (w != 0 && qc::VR_PropFire_Held (p.ofs (), handMain) == w, "the gun with its bayonet stabbed in sticks, the hand drives it");
+	check (w != 0 && qc::VR_PropFire_Held (p, handMain) == w, "the gun with its bayonet stabbed in sticks, the hand drives it");
 	if (!w)
 	{
 		startGun (eg.gun + 1);
@@ -219,7 +219,7 @@ void letGoFrame ()
 	check (off, "the grip let go: the hand is off the stuck gun");
 	handChecks (true);
 	const Ent w (eg.held);
-	check (!w.ed ()->free && qc::VR_AxeStick_IsStuck (w.ofs ()) != 0.0f, "let go: the gun stays stuck");
+	check (!w.ed ()->free && qc::VR_AxeStick_IsStuck (w) != 0.0f, "let go: the gun stays stuck");
 	if (!w.ed ()->free)
 		game::bi::remove (w);
 	startGun (eg.gun + 1);
@@ -228,7 +228,7 @@ void letGoFrame ()
 void begin ()
 {
 	QCPP_VM ();
-	qc::VR_Test_BeginFlags (Str::engine ("embedghost").id (), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
+	qc::VR_Test_BeginFlags (Str::engine ("embedghost"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
 	eg.player = Ent (EDICT_TO_PROG (EDICT_NUM (1))).ofs ();
 	const Ent p (eg.player);
 	eg.flat0 = p->vr_flatscreen;

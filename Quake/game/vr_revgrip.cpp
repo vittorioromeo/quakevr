@@ -37,7 +37,7 @@ namespace qc
 {
 
 // vr_revgrip.qc:32
-float VR_RevGrip_OnTake (int ent, int p, float xHand, float xFlags, float xUpright)
+float VR_RevGrip_OnTake (Ent ent, Ent p, float xHand, float xFlags, float xUpright)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RevGrip_OnTake);
@@ -66,7 +66,7 @@ float VR_RevGrip_OnTake (int ent, int p, float xHand, float xFlags, float xUprig
 		return (float)((int)flags | (int)own);
 	}
 	// vector c = weapondrawnpose(ent, xHand, 43, p); // (p's own hand and vr_revgrip: MP_PLAN.md B3f)
-	c = bi::weapondrawnpose (Ent (ent), xHand, 43.0f, Ent (p));
+	c = bi::weapondrawnpose (ent, xHand, 43.0f, p);
 	// if(cvar_hget(cvarh_developer) && c_y)
 	t3 = qbi::cvar_hget(G->cvarh_developer);
 	if (t3 && c.y)
@@ -93,7 +93,7 @@ float VR_RevGrip_OnTake (int ent, int p, float xHand, float xFlags, float xUprig
 }
 
 // vr_revgrip.qc:54
-void VR_RevGrip_Embed (int e, int p, float xHand)
+void VR_RevGrip_Embed (Ent e, Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RevGrip_Embed);
@@ -104,12 +104,12 @@ void VR_RevGrip_Embed (int e, int p, float xHand)
 		return;
 	}
 	// e.weaponflags = VR_RevGrip_OnTake(e, p, xHand, e.weaponflags, FALSE);
-	Ent (e).set (&qfields::weaponflags, qc::VR_RevGrip_OnTake(e, p, xHand, E(e)->weaponflags, G->cVR_OffHand));
+	e.set (&qfields::weaponflags, qc::VR_RevGrip_OnTake(e, p, xHand, E(e)->weaponflags, G->cVR_OffHand));
 	// };
 }
 
 // vr_revgrip.qc:66
-float VR_RevGrip_TakeCarried (int p, float xHand, float xFlags)
+float VR_RevGrip_TakeCarried (Ent p, float xHand, float xFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RevGrip_TakeCarried);
@@ -117,7 +117,7 @@ float VR_RevGrip_TakeCarried (int p, float xHand, float xFlags)
 	int ternary;
 	glm::vec3 c;
 	// vector c = weapondrawnpose(p, xHand, 47);
-	c = bi::weapondrawnpose (Ent (p), xHand, 47.0f);
+	c = bi::weapondrawnpose (p, xHand, 47.0f);
 	// if(!c_y)
 	if (!QI(c.y))
 	{
@@ -182,7 +182,7 @@ void VR_RevGrip_HandFrame (float xHand)
 		self.set (&qfields::vr_revgrip_sec, (float)((int)self->vr_revgrip_sec | (int)bit));
 	}
 	// if(!sec || secWas || VR_FlatPlay(self))
-	if (((!sec) || secWas) || qc::VR_FlatPlay(G->self.ofs ()))
+	if (((!sec) || secWas) || qc::VR_FlatPlay(G->self))
 	{
 		// return;
 		return;
@@ -259,7 +259,7 @@ void VR_RevGrip_Flip (float xHand)
 	}
 	flags = ternary;
 	// VRSetEntWeaponFlags(self, xHand, flags);
-	qc::VRSetEntWeaponFlags(G->self.ofs (), xHand, flags);
+	qc::VRSetEntWeaponFlags(G->self, xHand, flags);
 	// vr_revgrip_flips = vr_revgrip_flips + 1;
 	G->vr_revgrip_flips = G->vr_revgrip_flips + 1.0f;
 	// float vol = cvar_hget(cvarh_vr_revgrip_volume);
@@ -288,7 +288,7 @@ void VR_RevGrip_Flip (float xHand)
 			}
 			ternary_77508 = ternary_77509;
 		}
-		qc::VR_SoundVaried(G->self.ofs (), t11, ternary_77508, qbi::min_(1.0f, vol), G->TRUE_);
+		qc::VR_SoundVaried(G->self, t11, game::Str (ternary_77508), qbi::min_(1.0f, vol), G->TRUE_);
 	}
 	// haptic(xHand, 0, 0.06, 80, 0.5);
 	bi::haptic (xHand, 0.0f, 0.0599999987f, 80.0f, 0.5f);
@@ -317,18 +317,18 @@ namespace qct
 void VR_RevGrip_OnTake ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RevGrip_OnTake (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	F(OFS_RETURN) = qc::VR_RevGrip_OnTake (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
 }
 void VR_RevGrip_Embed ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RevGrip_Embed (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_RevGrip_Embed (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_RevGrip_TakeCarried ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RevGrip_TakeCarried (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_RevGrip_TakeCarried (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_RevGrip_HandFrame ()
 {

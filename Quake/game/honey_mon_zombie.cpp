@@ -57,7 +57,7 @@ void zombie_start2 ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_zombie";
-		Ent (n).set (&qfields::classname, game::Str (QSTR(53635, "monster_zombie")));
+		Ent (n).set (&qfields::classname, QSTRS(53635, "monster_zombie"));
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;

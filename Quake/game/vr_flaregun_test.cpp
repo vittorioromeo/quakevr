@@ -8190,7 +8190,7 @@ void ArrayGet_vr_flc_z (float __indexg)
 
 
 // vr_flaregun_test.qc:40
-void VR_FLT_Check (float ok, int what)
+void VR_FLT_Check (float ok, Str what)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FLT_Check);
@@ -8280,7 +8280,7 @@ void VR_FLT_ClearFlares ()
 		// entity nx = find(f, classname, "vr_flare");
 		nx = bi::find (Ent (f), fld::classname, QSTRS(58510, "vr_flare")).ofs ();
 		// sound(f, CHAN_BODY, "misc/null.wav", 1, ATTN_IDLE);
-		qc::sound(f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(54326, "misc/null.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(Ent (f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(54326, "misc/null.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		// remove(f);
 		bi::remove (Ent (f));
 		// f = nx;
@@ -8318,7 +8318,7 @@ void VR_FLT_End ()
 	if (!QI(G->vr_flt_notarget))
 	{
 		t0 = E(G->vr_flt_player)->flags - (float)((int)E(G->vr_flt_player)->flags & (int)G->VR_HANDGUARD_MAIN_);
-		Ent (G->vr_flt_player).set (&qfields::flags, t0);
+		G->vr_flt_player.set (&qfields::flags, t0);
 	}
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
@@ -8400,7 +8400,7 @@ void VR_FLT_Give (float req)
 	{
 		// VRGiveEntWeapon(self, cVR_MainHand, WID_FLAREGUN, 0, VR_FlareGun_Barrels());
 		F(OFS_RETURN) = qc::VR_FlareGun_Barrels();
-		qc::VRGiveEntWeapon(G->self.ofs (), G->TRUE_, 30.0f, 0.0f, F(OFS_RETURN));
+		qc::VRGiveEntWeapon(G->self, G->TRUE_, 30.0f, 0.0f, F(OFS_RETURN));
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor(G->TRUE_);
 		// if(req == 3)
@@ -8408,7 +8408,7 @@ void VR_FLT_Give (float req)
 		{
 			// VRGiveEntWeapon(self, cVR_OffHand, WID_FLAREGUN, 0, VR_FlareGun_Barrels());
 			F(OFS_RETURN) = qc::VR_FlareGun_Barrels();
-			qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 30.0f, 0.0f, F(OFS_RETURN));
+			qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 30.0f, 0.0f, F(OFS_RETURN));
 			// W_SetCurrentAmmoFor(cVR_OffHand);
 			qc::W_SetCurrentAmmoFor(G->cVR_OffHand);
 		}
@@ -8489,7 +8489,7 @@ void VR_FLT_Scene ()
 	v0 = E(p)->origin + (G->v_forward * 160.0f);
 	a = qc::VR_Flare_Launch((v0 + (G->v_right * 48.0f)) + glm::vec3(0.0f, 0.0f, 90.0f), glm::vec3(0.0f, 0.0f, 1.0f), 10.0f, glm::vec3(0.0f, 0.0f, 0.0f));
 	// VR_Flare_Drift(a);                                                                           // drifting above
-	qc::VR_Flare_Drift(a);
+	qc::VR_Flare_Drift(Ent (a));
 	// self = os;
 	G->self = Ent (os);
 	// dprint("flaretest: the flares' scene: one into the wall ahead, one on the floor, one drifting\n");
@@ -8498,7 +8498,7 @@ void VR_FLT_Scene ()
 }
 
 // vr_flaregun_test.qc:176
-void VR_FLC_List (int xWhen)
+void VR_FLC_List (Str xWhen)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FLC_List);
@@ -8542,7 +8542,7 @@ void VR_FLC_List (int xWhen)
 				// d_z = 0;
 				d.z = 0.0f;
 				// if(VR_Crate_Is(c) && c.origin_z < e.origin_z && vlen(d) < 48) { near = TRUE; }
-				t0 = qc::VR_Crate_Is(c);
+				t0 = qc::VR_Crate_Is(Ent (c));
 				t2 = t0 != 0.0f;
 				if (QI(t2))
 				{
@@ -8579,7 +8579,7 @@ void VR_FLC_List (int xWhen)
 }
 
 // vr_flaregun_test.qc:214
-int VR_FLC_CrateUnder (int e)
+int VR_FLC_CrateUnder (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FLC_CrateUnder);
@@ -8596,7 +8596,7 @@ int VR_FLC_CrateUnder (int e)
 		// vector d = e.origin - c.origin;
 		d = E(e)->origin - E(c)->origin;
 		// if(VR_Crate_Is(c) && fabs(d_x) <= c.maxs_x + 1 && fabs(d_y) <= c.maxs_y + 1 && d_z >= c.maxs_z - 1 && d_z <= c.maxs_z + 16)
-		t0 = qc::VR_Crate_Is(c);
+		t0 = qc::VR_Crate_Is(Ent (c));
 		t4 = t0 != 0.0f;
 		if (QI(t4))
 		{
@@ -8661,7 +8661,7 @@ void VR_FLC_Tops (float xSettled)
 		if (t0 || t1)
 		{
 			// entity c = VR_FLC_CrateUnder(e);
-			c = qc::VR_FLC_CrateUnder(e);
+			c = qc::VR_FLC_CrateUnder(Ent (e));
 			// if(e.weapon == WID_CROWBAR)
 			t0 = E(e)->weapon == 17.0f;
 			if (QI(t0))
@@ -8748,23 +8748,23 @@ void VR_FLC_Tops (float xSettled)
 		return;
 	}
 	// VR_Test_Begin("flaretops");
-	qc::VR_Test_Begin(QSTR(75464, "flaretops"));
+	qc::VR_Test_Begin(QSTRS(75464, "flaretops"));
 	// VR_Test_Check(guns > 0 && bars > 0, sprintf("settled: %g flare guns, %g crowbars", guns, bars));
 	t0 = (guns > 0.0f) && (bars > 0.0f);
 	bi::sprintf (QSTRS(75465, "settled: %g flare guns, %g crowbars"), guns, bars);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(barrelGuns > 0, sprintf("%g flare guns on barrels", barrelGuns));
 	t0 = barrelGuns > 0.0f;
 	bi::sprintf (QSTRS(75466, "%g flare guns on barrels"), barrelGuns);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(!off, sprintf("%g on no top", off));
 	t0 = !off;
 	bi::sprintf (QSTRS(75467, "%g on no top"), off);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(!moved, sprintf("%g moved", moved));
 	t0 = !moved;
 	bi::sprintf (QSTRS(75468, "%g moved"), moved);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
@@ -8813,7 +8813,7 @@ void VR_FLC_Frame ()
 	if (req == 7.0f)
 	{
 		// VR_FLC_List("first plan");
-		qc::VR_FLC_List(QSTR(75469, "first plan"));
+		qc::VR_FLC_List(QSTRS(75469, "first plan"));
 		// cvar_set("temp1", ftos(vr_flc_hash));
 		bi::cvar_set (QSTRS(51115, "temp1"), Str (QI (bi::ftos (G->vr_flc_hash).bits ())));
 		// cvar_set("vr_flare_test", "8");
@@ -8826,7 +8826,7 @@ void VR_FLC_Frame ()
 	// float first = cvar_hget(cvarh_temp1);
 	first = qbi::cvar_hget(G->cvarh_temp1);
 	// VR_FLC_List("planned again");
-	qc::VR_FLC_List(QSTR(75470, "planned again"));
+	qc::VR_FLC_List(QSTRS(75470, "planned again"));
 	// float ok = first == vr_flc_hash && vr_flc_n > 0 && vr_flc_far == 0;
 	t0 = (first == G->vr_flc_hash) && (G->vr_flc_n > 0.0f);
 	ok = t0 && (G->vr_flc_far == 0.0f);
@@ -8886,7 +8886,7 @@ void VR_FLM_Frame ()
 	{
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_FLAREGUN, 0, VR_FlareGun_Barrels());
 		F(OFS_RETURN) = qc::VR_FlareGun_Barrels();
-		qc::VRGiveEntWeapon(p, G->TRUE_, 30.0f, 0.0f, F(OFS_RETURN));
+		qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 30.0f, 0.0f, F(OFS_RETURN));
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor(G->TRUE_);
 		// VRSetAttackFinished(cVR_MainHand, 0);
@@ -8930,13 +8930,13 @@ void VR_FLM_Frame ()
 			// vlen(vr_flt_from0 - m)));
 			F(OFS_RETURN) = qbi::vlen(G->vr_flt_from0 - m);
 			bi::sprintf (QSTRS(75474, "the first flare from the top barrel's muzzle: barrel %g, %.3..."), G->vr_flt_barrel0, F(OFS_RETURN));
-			qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 			// float off = VR_DegreesBetween(vr_fg_lastflare.velocity, vr_flt_fwd0);
 			off = qc::VR_DegreesBetween(E(G->vr_fg_lastflare)->velocity, G->vr_flt_fwd0);
 			// VR_FLT_Check(off < 0.5, sprintf("the first flare along the shot line: %.3f degrees off", off));
 			t0 = off < 0.5f;
 			bi::sprintf (QSTRS(75475, "the first flare along the shot line: %.3f degrees off"), off);
-			qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 		}
 		// if(vr_fg_shots == 2 && vr_flt_barrel1 < 0)
 		t1 = G->vr_flt_barrel1 < 0.0f;
@@ -8960,14 +8960,14 @@ void VR_FLM_Frame ()
 			t0 = t0 && (across < 0.0500000007f);
 			// "(want %.3f), %.3f off it", vr_flt_barrel1, along, want, across));
 			bi::sprintf (QSTRS(75476, "the second from the bottom barrel's: barrel %g, %.3f units u..."), G->vr_flt_barrel1, along, want, across);
-			qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 			// float off1 = VR_DegreesBetween(vr_fg_lastflare.velocity, VRGetWeaponFireRotFwd(cVR_MainHand));
 			QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(G->TRUE_));
 			off1 = qc::VR_DegreesBetween(E(G->vr_fg_lastflare)->velocity, QV(OFS_RETURN));
 			// VR_FLT_Check(off1 < 0.5, sprintf("the second along the shot line: %.3f degrees off", off1));
 			t0 = off1 < 0.5f;
 			bi::sprintf (QSTRS(75477, "the second along the shot line: %.3f degrees off"), off1);
-			qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 		}
 		// if(vr_flt_frames == 60)
 		if (G->vr_flt_frames == 60.0f)
@@ -8975,7 +8975,7 @@ void VR_FLM_Frame ()
 			// VR_FLT_Check(vr_fg_shots == 2, sprintf("two flares fired (%g)", vr_fg_shots));
 			t0 = G->vr_fg_shots == 2.0f;
 			bi::sprintf (QSTRS(75478, "two flares fired (%g)"), G->vr_fg_shots);
-			qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_FLT_End();
 			qc::VR_FLT_End();
 		}
@@ -9025,7 +9025,7 @@ void VR_FLT_Frame ()
 			QCPP_STOREP(QI(t1), QI((float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
 			// VRGiveEntWeapon(p, cVR_MainHand, WID_FLAREGUN, 0, VR_FlareGun_Barrels());
 			F(OFS_RETURN) = qc::VR_FlareGun_Barrels();
-			qc::VRGiveEntWeapon(p, G->TRUE_, 30.0f, 0.0f, F(OFS_RETURN));
+			qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 30.0f, 0.0f, F(OFS_RETURN));
 			// W_SetCurrentAmmoFor(cVR_MainHand);
 			qc::W_SetCurrentAmmoFor(G->TRUE_);
 			// updateAmmoCounters();
@@ -9048,7 +9048,7 @@ void VR_FLT_Frame ()
 			t1 = F(OFS_RETURN);
 			F(OFS_RETURN) = qc::VR_FlareGun_Skin(qc::VRGetWeaponClip(G->TRUE_));
 			bi::sprintf (QSTRS(75479, "loaded: clip %g, its counter %g, skin %g"), t1, E(p)->ammocounter, F(OFS_RETURN));
-			qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_FLT_Next();
 			qc::VR_FLT_Next();
 			// else if(s == 2)
@@ -9093,7 +9093,7 @@ void VR_FLT_Frame ()
 				// vr_flt_barrel0, VR_FlareGun_Skin(VRGetWeaponClip(cVR_MainHand))));
 				F(OFS_RETURN) = qc::VR_FlareGun_Skin(qc::VRGetWeaponClip(G->TRUE_));
 				bi::sprintf (QSTRS(75480, "the trigger held 0.4 s: %g flare (want 1), from barrel %g (t..."), G->vr_fg_shots, G->vr_flt_barrel0, F(OFS_RETURN));
-				qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 			}
 			// if(vr_flt_frames == 110)
 			if (G->vr_flt_frames == 110.0f)
@@ -9104,7 +9104,7 @@ void VR_FLT_Frame ()
 				t0 = t0 && t1;
 				// "clicks (want 1)", vr_fg_shots, vr_flt_barrel1, vr_fg_dry));
 				bi::sprintf (QSTRS(75481, "pulled again: %g flares (want 2), the second from barrel %g ..."), G->vr_fg_shots, G->vr_flt_barrel1, G->vr_fg_dry);
-				qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				// VR_FLT_Check(VRGetWeaponClip(cVR_MainHand) == 0 && p.ammocounter == 0 &&
 				t0 = qc::VRGetWeaponClip(G->TRUE_) == 0.0f;
 				if (QI(t0))
@@ -9123,22 +9123,22 @@ void VR_FLT_Frame ()
 				t1 = F(OFS_RETURN);
 				F(OFS_RETURN) = qc::VR_FlareGun_Skin(qc::VRGetWeaponClip(G->TRUE_));
 				bi::sprintf (QSTRS(75482, "spent: clip %g, counter %g, skin %g (want 2)"), t1, E(p)->ammocounter, F(OFS_RETURN));
-				qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				// entity w = VR_FlareGun_Spawn(world, p.origin + '0 0 48', '0 0 0', '0 0 0', 0);
-				w = qc::VR_FlareGun_Spawn(G->world.ofs (), E(p)->origin + glm::vec3(0.0f, 0.0f, 48.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+				w = qc::VR_FlareGun_Spawn(G->world, E(p)->origin + glm::vec3(0.0f, 0.0f, 48.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 				// VR_FLT_Check(w && w.vr_depleted && w.skin == 2 && VR_EnemyGun_DepletedSkipped(w),
 				t0 = QF(w) && E(w)->vr_depleted;
 				if (QI(t0))
 				{
 					t1 = E(w)->skin == 2.0f;
 				}
-				t0 = (t0 && t1) && qc::VR_EnemyGun_DepletedSkipped(w);
+				t0 = (t0 && t1) && qc::VR_EnemyGun_DepletedSkipped(Ent (w));
 				// VR_EnemyGun_DepletedSkipped(w), w.skin));
-				F(OFS_RETURN) = qc::VR_EnemyGun_DepletedSkipped(w);
+				F(OFS_RETURN) = qc::VR_EnemyGun_DepletedSkipped(Ent (w));
 				bi::sprintf (QSTRS(75483, "a spent one lying about: depleted %g (no loot beam, no force..."), E(w)->vr_depleted, F(OFS_RETURN), E(w)->skin);
-				qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				// entity w1 = VR_FlareGun_Spawn(world, p.origin + '0 0 48', '0 0 0', '0 0 0', 1);
-				w1 = qc::VR_FlareGun_Spawn(G->world.ofs (), E(p)->origin + glm::vec3(0.0f, 0.0f, 48.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
+				w1 = qc::VR_FlareGun_Spawn(G->world, E(p)->origin + glm::vec3(0.0f, 0.0f, 48.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 				// VR_FLT_Check(w1 && !w1.vr_depleted && w1.skin == 1, sprintf("one with a flare left: depleted %g, skin %g",
 				if (w1)
 				{
@@ -9152,7 +9152,7 @@ void VR_FLT_Frame ()
 				t0 = t0 && t1;
 				// w1.vr_depleted, w1.skin));
 				bi::sprintf (QSTRS(75484, "one with a flare left: depleted %g, skin %g"), E(w1)->vr_depleted, E(w1)->skin);
-				qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				// if(w) { remove(w); }
 				if (w)
 				{
@@ -9210,7 +9210,7 @@ void VR_FLT_Frame ()
 				t0 = t0 && (G->vr_fg_ignited == 1.0f);
 				// sprintf("a grunt struck (%g hits): health %g of 30, on fire %g", vr_fg_hits, g.health, g.burn_fire != world));
 				bi::sprintf (QSTRS(75486, "a grunt struck (%g hits): health %g of 30, on fire %g"), G->vr_fg_hits, E(g_)->health, float(E(g_)->burn_fire != G->world));
-				qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				// if(g.burn_fire) { remove(g.burn_fire); g.burn_fire = world; }
 				if (E(g_)->burn_fire)
 				{
@@ -9218,7 +9218,7 @@ void VR_FLT_Frame ()
 					Ent (g_).set (&qfields::burn_fire, G->world);
 				}
 				// VR_AGT_Remove(g);
-				qc::VR_AGT_Remove(g_);
+				qc::VR_AGT_Remove(Ent (g_));
 				// VR_FLT_ClearFlares();
 				qc::VR_FLT_ClearFlares();
 				// vector at3 = VR_FLT_Ahead(140);
@@ -9266,7 +9266,7 @@ void VR_FLT_Frame ()
 				t0 = t0 && t1;
 				// c.burn_fire != world));
 				bi::sprintf (QSTRS(75487, "a crate struck (%g hits): on fire %g"), G->vr_fg_hits, float(E(c)->burn_fire != G->world));
-				qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				// if(c.burn_fire) { remove(c.burn_fire); c.burn_fire = world; }
 				if (E(c)->burn_fire)
 				{
@@ -9327,7 +9327,7 @@ void VR_FLT_Frame ()
 				t0 = t0 && t1;
 				// b.health));
 				bi::sprintf (QSTRS(75488, "an explosive box struck (%g hits): set off %g (%s, health %g..."), G->vr_fg_hits, G->vr_fg_booms, E(b)->classname.bits (), E(b)->health);
-				qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				// VR_FLT_ClearFlares();
 				qc::VR_FLT_ClearFlares();
 				// cvar_set("vr_flare_stick_time", "2");
@@ -9421,7 +9421,7 @@ void VR_FLT_Frame ()
 					t0 = (t0 && t1) && qveq(E(f)->velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 					// sprintf("stuck in the wall: skin %g, still %g", f.skin, f.movetype == MOVETYPE_NONE));
 					bi::sprintf (QSTRS(75490, "stuck in the wall: skin %g, still %g"), E(f)->skin, float(E(f)->movetype == G->cVR_OffHand));
-					qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+					qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				}
 				// if(vr_flt_t0 > 0 && vr_fg_out != f && time - vr_flt_t0 > 1.0 && time - vr_flt_t0 < 1.02)
 				t1 = G->vr_fg_out.ofs () != f;
@@ -9445,7 +9445,7 @@ void VR_FLT_Frame ()
 					}
 					t0 = t0 && t1;
 					bi::sprintf (QSTRS(75491, "burning out over its last 1.5 s: alpha %.2f at 1.0 s"), E(f)->alpha);
-					qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+					qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				}
 				// if(vr_flt_t0 > 0 && (vr_fg_out == f || f.vr_flare_state != VR_FLARE_STUCK))
 				t0 = G->vr_flt_t0 > 0.0f;
@@ -9465,7 +9465,7 @@ void VR_FLT_Frame ()
 					// VR_FLT_Check(fabs(lasted - 2) < 0.08, sprintf("out after %.2f s stuck (vr_flare_stick_time 2)", lasted));
 					t0 = qbi::fabs(lasted - 2.0f) < 0.0799999982f;
 					bi::sprintf (QSTRS(75492, "out after %.2f s stuck (vr_flare_stick_time 2)"), lasted);
-					qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+					qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 					// traceline(p.origin, p.origin + '0 0 400', TRUE, p);
 					bi::traceline (E(p)->origin, E(p)->origin + glm::vec3(0.0f, 0.0f, 400.0f), G->TRUE_, Ent (p));
 					// float room = vlen(trace_endpos - p.origin);
@@ -9499,7 +9499,7 @@ void VR_FLT_Frame ()
 				}
 				if (!(G->vr_flt_frames == 432.0f)) goto s777039;
 				// VR_FLT_Check(FALSE, "the wall's flare: never stuck or never out");
-				qc::VR_FLT_Check(G->cVR_OffHand, QSTR(75497, "the wall's flare: never stuck or never out"));
+				qc::VR_FLT_Check(G->cVR_OffHand, QSTRS(75497, "the wall's flare: never stuck or never out"));
 				// VR_FLT_End();
 				qc::VR_FLT_End();
 				// return;
@@ -9530,7 +9530,7 @@ void VR_FLT_Frame ()
 					// VR_FLT_Check(a.skin == 2 && a.movetype == MOVETYPE_FLY, sprintf("at the top of its climb, drifting: skin %g", a.skin));
 					t0 = E(a)->skin == 2.0f && E(a)->movetype == G->AID_LAVA_NAILS_;
 					bi::sprintf (QSTRS(75498, "at the top of its climb, drifting: skin %g"), E(a)->skin);
-					qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+					qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				}
 				// if(vr_flt_t0 > 0 && vr_fg_out != a && time - vr_flt_t0 >= 1 && time - vr_flt_t0 < 1.012)
 				t1 = G->vr_fg_out.ofs () != a;
@@ -9551,7 +9551,7 @@ void VR_FLT_Frame ()
 					// VR_FLT_Check(fabs(sank - 20) < 2, sprintf("sinking: %.1f units in its first second (want 20)", sank));
 					t0 = qbi::fabs(sank - 20.0f) < 2.0f;
 					bi::sprintf (QSTRS(75500, "sinking: %.1f units in its first second (want 20)"), sank);
-					qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+					qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				}
 				// if(vr_flt_t0 > 0 && (vr_fg_out == a || a.vr_flare_state != VR_FLARE_AIR))
 				t0 = G->vr_flt_t0 > 0.0f;
@@ -9574,7 +9574,7 @@ void VR_FLT_Frame ()
 					// sprintf("out after %.2f s drifting (vr_flare_air_time 3; landed first: %g)", lasted7, vr_fg_out != a));
 					t1 = G->vr_fg_out.ofs () != a;
 					bi::sprintf (QSTRS(75501, "out after %.2f s drifting (vr_flare_air_time 3; landed first..."), lasted7, t1);
-					qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+					qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 					// VR_FLT_ClearFlares();
 					qc::VR_FLT_ClearFlares();
 					// cvar_set("vr_agrunt_flaregun", "1");
@@ -9609,9 +9609,9 @@ void VR_FLT_Frame ()
 					}
 					I(OFS_RETURN) = qc::WeaponIdToWeaponName(E(pooled)->vr_ag_main_wid);
 					bi::sprintf (QSTRS(75502, "one from the pool: %s first, its %s stowed"), ternary_77533, F(OFS_RETURN));
-					qc::VR_FLT_Check(QF(ternary), QI(F(OFS_RETURN)));
+					qc::VR_FLT_Check(QF(ternary), Str (QI(F(OFS_RETURN))));
 					// VR_AGT_Remove(pooled);
-					qc::VR_AGT_Remove(pooled);
+					qc::VR_AGT_Remove(Ent (pooled));
 					// vr_flt_e = VR_NPT_Grunt(300, cvar_hget(cvarh_temp1) > 0 ? cvar_hget(cvarh_temp1) : WID_SHOTGUN, 0);
 					t0 = qbi::cvar_hget(G->cvarh_temp1) > 0.0f;
 					if (QI(t0))
@@ -9625,7 +9625,7 @@ void VR_FLT_Frame ()
 					}
 					G->vr_flt_e = Ent (qc::VR_NPT_Grunt(300.0f, ternary_77534, 0.0f));
 					// VR_AG_MaybeFlareGun(vr_flt_e, 0);
-					qc::VR_AG_MaybeFlareGun(G->vr_flt_e.ofs (), 0.0f);
+					qc::VR_AG_MaybeFlareGun(G->vr_flt_e, 0.0f);
 					// VR_FLT_Next();
 					qc::VR_FLT_Next();
 					// else if(vr_flt_frames == 72 * 8)
@@ -9634,7 +9634,7 @@ void VR_FLT_Frame ()
 				if (!(G->vr_flt_frames == 576.0f)) goto s777039;
 				// VR_FLT_Check(FALSE, sprintf("the air flare: never drifted or never out (state %g)", a.vr_flare_state));
 				bi::sprintf (QSTRS(75503, "the air flare: never drifted or never out (state %g)"), E(a)->vr_flare_state);
-				qc::VR_FLT_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 				// VR_FLT_End();
 				qc::VR_FLT_End();
 				// return;
@@ -9678,7 +9678,7 @@ void VR_FLT_Frame ()
 					ternary_77538 = QSTR(54842, "nothing");
 				}
 				bi::sprintf (QSTRS(75504, "an armed grunt with a flare gun first (%s), its %s stowed"), ternary_77537, ternary_77538);
-				qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				// entity os8 = self;
 				os8 = G->self.ofs ();
 				// self = ag;
@@ -9707,7 +9707,7 @@ void VR_FLT_Frame ()
 				// if(ag.vr_ag_prop) { VR_AG_ShootProp(ag.vr_ag_prop); sk1 = ag.vr_ag_prop.skin; }
 				if (E(ag)->vr_ag_prop)
 				{
-					qc::VR_AG_ShootProp(QI(E(ag)->vr_ag_prop.bits ()));
+					qc::VR_AG_ShootProp(E(ag)->vr_ag_prop);
 					sk1 = E(E(ag)->vr_ag_prop)->skin;
 				}
 				// fl = find(world, classname, "vr_flare");
@@ -9726,7 +9726,7 @@ void VR_FLT_Frame ()
 				// if(ag.vr_ag_prop) { VR_AG_ShootProp(ag.vr_ag_prop); sk2 = ag.vr_ag_prop.skin; }
 				if (E(ag)->vr_ag_prop)
 				{
-					qc::VR_AG_ShootProp(QI(E(ag)->vr_ag_prop.bits ()));
+					qc::VR_AG_ShootProp(E(ag)->vr_ag_prop);
 					sk2 = E(E(ag)->vr_ag_prop)->skin;
 				}
 				// fl = find(world, classname, "vr_flare");
@@ -9755,7 +9755,7 @@ void VR_FLT_Frame ()
 				// sprintf("its two flares: %g then %g fired, skins %g then %g", n1 - n0, n2 - n1, sk1, sk2));
 				t1 = n1 - n0;
 				bi::sprintf (QSTRS(75505, "its two flares: %g then %g fired, skins %g then %g"), t1, n2 - n1, sk1, sk2);
-				qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				// entity thrown = world;
 				thrown = G->world.ofs ();
 				// entity tw = find(world, classname, "thrown_weapon");
@@ -9782,7 +9782,7 @@ void VR_FLT_Frame ()
 				// sprintf("the spent flare gun thrown away: %g (depleted %g, skin %g)", thrown != world, thrown.vr_depleted, thrown.skin));
 				t1 = thrown != G->world.ofs ();
 				bi::sprintf (QSTRS(75506, "the spent flare gun thrown away: %g (depleted %g, skin %g)"), t1, E(thrown)->vr_depleted, E(thrown)->skin);
-				qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				// VR_FLT_Check(ag.vr_ag_prop && ag.vr_ag_prop.weapon == main && ag.vr_ag_main_wid == 0 && vr_ag_flare_draws == draws + 1,
 				t0 = E(ag)->vr_ag_prop.bits ();
 				if (QI(t0))
@@ -9810,14 +9810,14 @@ void VR_FLT_Frame ()
 					ternary_77549 = QSTR(53498, "none");
 				}
 				bi::sprintf (QSTRS(75507, "then its own: %s in its hand"), ternary_77549);
-				qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 				// if(thrown) { remove(thrown); }
 				if (thrown)
 				{
 					bi::remove (Ent (thrown));
 				}
 				// VR_AGT_Remove(ag);
-				qc::VR_AGT_Remove(ag);
+				qc::VR_AGT_Remove(Ent (ag));
 				// VR_FLT_ClearFlares();
 				qc::VR_FLT_ClearFlares();
 				// vr_flt_e = VR_NPT_Grunt(140, -1, 0);
@@ -9842,7 +9842,7 @@ void VR_FLT_Frame ()
 				if (t0 && t1)
 				{
 					// T_Damage(cg, p, p, cg.health + 20);
-					qc::T_Damage(cg, p, p, E(cg)->health + 20.0f);
+					qc::T_Damage(Ent (cg), Ent (p), Ent (p), E(cg)->health + 20.0f);
 				}
 				// float dead = cg.health <= 0 && isragdoll(cg) && (cg.frame == 17 || cg.frame == 28);
 				t0 = E(cg)->health <= 0.0f;
@@ -9879,7 +9879,7 @@ void VR_FLT_Frame ()
 					G->vr_flt_t0 = G->time;
 					// isragdoll(cg), cg.vr_corpse, cg.vr_corpse_dying, VR_Burn_Can(cg), cg.takedamage, cg.solid, (cg.absmin + cg.absmax) * 0.5));
 					t0 = bi::isragdoll (Ent (cg));
-					F(OFS_RETURN) = qc::VR_Burn_Can(cg);
+					F(OFS_RETURN) = qc::VR_Burn_Can(Ent (cg));
 					bi::dprint (bi::sprintf (QSTRS(75508, "flaretest: a flare at the corpse (ragdoll %g, corpse %g, dyi..."), t0, E(cg)->vr_corpse, E(cg)->vr_corpse_dying, F(OFS_RETURN), E(cg)->takedamage, E(cg)->solid, (E(cg)->absmin + E(cg)->absmax) * 0.5f));
 				}
 				// if(vr_flt_t0 > 0 && (cg.burn_fire != world || time > vr_flt_t0 + 1))
@@ -9900,7 +9900,7 @@ void VR_FLT_Frame ()
 					// "(%g hits) after %.2f s", isragdoll(cg), cg.burn_fire != world, vr_fg_hits, time - vr_flt_t0));
 					bi::isragdoll (Ent (cg));
 					bi::sprintf (QSTRS(75509, "a flare into a corpse (ragdoll %g): on fire %g (%g hits) aft..."), F(OFS_RETURN), float(E(cg)->burn_fire != G->world), G->vr_fg_hits, G->time - G->vr_flt_t0);
-					qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+					qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 					// if(cg.burn_fire) { remove(cg.burn_fire); cg.burn_fire = world; }
 					if (E(cg)->burn_fire)
 					{
@@ -9922,7 +9922,7 @@ void VR_FLT_Frame ()
 					// self = os9;
 					G->self = Ent (os9);
 					// VR_Flare_Stick(lf, '0 0 1', '1 0 0', FALSE);
-					qc::VR_Flare_Stick(lf, glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(1.0f, 0.0f, 0.0f), G->cVR_OffHand);
+					qc::VR_Flare_Stick(Ent (lf), glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(1.0f, 0.0f, 0.0f), G->cVR_OffHand);
 					// vr_flt_t0 = time;
 					G->vr_flt_t0 = G->time;
 					// dprint(sprintf("flaretest: a flare lying burning at %v, the corpse's middle %v\n", lf.origin, mid));
@@ -9948,7 +9948,7 @@ void VR_FLT_Frame ()
 					t0 = E(cg2)->burn_fire != G->world;
 					// cg2.burn_fire != world, time - vr_flt_t0));
 					bi::sprintf (QSTRS(75511, "a corpse on a flare lying burning: on fire %g after %.2f s"), float(E(cg2)->burn_fire != G->world), G->time - G->vr_flt_t0);
-					qc::VR_FLT_Check(t0, QI(F(OFS_RETURN)));
+					qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 					// if(cg2.burn_fire) { remove(cg2.burn_fire); cg2.burn_fire = world; }
 					if (E(cg2)->burn_fire)
 					{
@@ -9956,7 +9956,7 @@ void VR_FLT_Frame ()
 						Ent (cg2).set (&qfields::burn_fire, G->world);
 					}
 					// VR_AGT_Remove(cg2);
-					qc::VR_AGT_Remove(cg2);
+					qc::VR_AGT_Remove(Ent (cg2));
 					// VR_FLT_End();
 					qc::VR_FLT_End();
 					// return;
@@ -9971,7 +9971,7 @@ s777039:
 	{
 		// VR_FLT_Check(FALSE, sprintf("step %g timed out", vr_flt_step));
 		bi::sprintf (QSTRS(60943, "step %g timed out"), G->vr_flt_step);
-		qc::VR_FLT_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+		qc::VR_FLT_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_FLT_End();
 		qc::VR_FLT_End();
 	}
@@ -10044,7 +10044,7 @@ void VR_FlareGun_TestFrame ()
 		{
 			ternary = QSTR(75448, "flaretest");
 		}
-		qc::VR_Test_Begin(ternary);
+		qc::VR_Test_Begin(Str (ternary));
 		// vr_flt_mode = req;
 		G->vr_flt_mode = req;
 		// vr_flt_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
@@ -10064,7 +10064,7 @@ void VR_FlareGun_TestFrame ()
 		// vr_flt_notarget = (vr_flt_player.flags & FL_NOTARGET) != 0;
 		G->vr_flt_notarget = (float)((int)E(G->vr_flt_player)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f;
 		// vr_flt_player.flags = vr_flt_player.flags | FL_NOTARGET;
-		Ent (G->vr_flt_player).set (&qfields::flags, (float)((int)E(G->vr_flt_player)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		G->vr_flt_player.set (&qfields::flags, (float)((int)E(G->vr_flt_player)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// VR_NPT_Freeze(TRUE);
 		qc::VR_NPT_Freeze(G->TRUE_);
 		// vr_flt_barrel0 = vr_flt_barrel1 = -1;
@@ -10140,7 +10140,7 @@ void ArrayGet_vr_flc_z ()
 void VR_FLT_Check ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FLT_Check (F(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_FLT_Check (F(OFS_PARM0), Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_FLT_Next ()
@@ -10193,13 +10193,13 @@ void VR_FLT_Scene ()
 void VR_FLC_List ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FLC_List (I(OFS_PARM0));
+	qc::VR_FLC_List (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_FLC_CrateUnder ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_FLC_CrateUnder (I(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_FLC_CrateUnder (Ent (I(OFS_PARM0)));
 }
 void VR_FLC_Tops ()
 {

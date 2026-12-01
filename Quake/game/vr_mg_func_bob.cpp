@@ -76,7 +76,7 @@ void MG_func_bob_blocked ()
 		return;
 	}
 	// T_Damage(other, self, self, self.dmg);
-	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg);
+	qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
 	// self.attack_finished = time + 0.5;
 	game::self ().set (&qfields::attack_finished, G->time + 0.5f);
 	// }
@@ -135,7 +135,7 @@ void MG_func_bob_use ()
 		}
 		else
 		{
-			qc::MG_RemoveFrameTickEntity(G->self.ofs ());
+			qc::MG_RemoveFrameTickEntity(G->self);
 			// else
 			// if(self.solid)
 		}
@@ -149,7 +149,7 @@ void MG_func_bob_use ()
 	}
 	else
 	{
-		qc::MG_RegisterFrameTickEntity(G->self.ofs ());
+		qc::MG_RegisterFrameTickEntity(G->self);
 		// self.state = 1 - self.state;
 	}
 	self.set (&qfields::state, 1.0f - self->state);

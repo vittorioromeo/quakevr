@@ -46,7 +46,7 @@ float OgreMarksmanCheckAttack ()
 	if (G->enemy_range == G->cVR_OffHand)
 	{
 		// if(CanDamage(self.enemy, self))
-		t0 = qc::CanDamage(QI(self->enemy.bits ()), G->self.ofs ()) != 0.0f;
+		t0 = qc::CanDamage(self->enemy, G->self) != 0.0f;
 		if (QI(t0))
 		{
 			// self.attack_state = AS_MELEE;
@@ -82,7 +82,7 @@ float OgreMarksmanCheckAttack ()
 		return 0.0f;
 	}
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
-	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(targ))
+	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(Ent (targ)))
 	{
 		// return FALSE;    // don't have a clear shot
 		return 0.0f;

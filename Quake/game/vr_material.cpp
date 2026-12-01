@@ -88,7 +88,7 @@ float VR_Mat_Is (float m, float xBit)
 }
 
 // vr_material.qc:29
-float VR_Mat_Has (int e, float xBit)
+float VR_Mat_Has (game::Ent e, float xBit)
 {
 	const FnFrame frame (fnum::VR_Mat_Has);
 	// float(entity e, float xBit) VR_Mat_Has = { return VR_Mat_Is(VR_MaterialOf(e), xBit); };
@@ -113,6 +113,6 @@ void VR_Mat_Is ()
 void VR_Mat_Has ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Mat_Has (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_Mat_Has (game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 } // namespace qct

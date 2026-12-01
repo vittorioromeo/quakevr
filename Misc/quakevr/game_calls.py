@@ -56,7 +56,8 @@ TH_BODY = [
     (re.compile(r"^\tfloat \*const qg = qcvm->globals;\n\tI\(OFS_RETURN\) = qc::(\w+) \((.*)\);\n$"), "I"),
     (re.compile(r"^\tfloat \*const qg = qcvm->globals;\n\tconst glm::vec3 r = qc::(\w+) \((.*)\);\n\tQSETV\(OFS_RETURN, r\);\n$"), "V"),
 ]
-TH_ARG = re.compile(r"^(F|I|QV)\(OFS_PARM(\d)\)$")
+# a thunk's argument: F/I/QV(OFS_PARMn), or a typed parameter's `Ent (I(OFS_PARMn))` (game_params.py, step 6)
+TH_ARG = re.compile(r"^(?:(F|I|QV)\(OFS_PARM(\d)\)|(?:game::)?(Ent|Str|Fn) \(I\(OFS_PARM(\d)\)\))$")
 
 
 def load_thunks():
@@ -80,10 +81,11 @@ def load_thunks():
                         args = [a.strip() for a in b.group(2).split(",")] if b.group(2).strip() else []
                         for k, a in enumerate(args):
                             am = TH_ARG.match(a)
-                            if not am or int(am.group(2)) != k:
+                            if not am or int(am.group(2) or am.group(4)) != k:
                                 ok = False
                                 break
-                            kinds.append({"F": "F", "I": "I", "QV": "V"}[am.group(1)])
+                            kinds.append({"F": "F", "I": "I", "QV": "V"}[am.group(1)] if am.group(1)
+                                         else "T" + am.group(3))
                         if ok:
                             th[name] = (kinds, ret)
                         break
@@ -97,6 +99,82 @@ def load_bi():
     for m in re.finditer(r"^inline ([\w:]+) (\w+) \(", t, re.M):
         r[m.group(2)] = m.group(1)
     return r
+
+
+def load_bi_table():
+    """game_bi.txt by progs function number: (name, [param types], optional count, variadic)"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import game_bi
+    out = {}
+    for num, s in game_bi.load_table().items():
+        out[num] = (s.name, [p[0] for p in s.params], sum(1 for p in s.params if p[2]), s.varargs)
+    return out
+
+
+BI_TABLE = {}  # --builtins: game_bi.txt by function number (rule 4)
+BUILTIN = re.compile(r"^QCPP_BUILTIN\((\d+), (\d+), (\d+)\);$")
+BI_KIND = {"float": "F", "vec3": "V", "int": "I", "Ent": "TEnt", "Str": "TStr", "Fn": "TFn"}
+ACCS = {"TEnt": ".ofs ()", "TStr": ".id ()", "TFn": ".num ()"}
+
+
+def typed_of(e):
+    """the type of a typed member read (`G->self`, `E(x)->enemy`, `self->target`): TEnt / TStr / TFn, or None"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import game_types_explicit as gte
+    if not re.match(r"^(?:G|E\(\w+\)|\w+)->\w+$", e):
+        return None
+    t = gte.lhs_type(e)
+    return {"game::Ent": "TEnt", "game::Str": "TStr", "game::Fn": "TFn"}.get(t)
+
+
+def bi_arg(store_kind, param_kind, e):
+    """a builtin's argument in its wrapper parameter's type, from the store that wrote its slot (bit-preserving)"""
+    if param_kind in ("F", "V", "I"):
+        if store_kind == "I" and typed_of(e):
+            return None  # (a typed value stored through I: its own kind decides; left)
+        return arg_expr(store_kind, param_kind, e)
+    # a typed parameter
+    short = param_kind[1:]
+    if store_kind == "I":
+        if typed_of(e) == param_kind:
+            return e
+        if e.endswith(ACCS[param_kind]) and typed_of(e[: -len(ACCS[param_kind])].rstrip()) == param_kind:
+            return e[: -len(ACCS[param_kind])].rstrip()
+        if typed_of(e):
+            return None
+        return "%s (%s)" % (short, e)
+    if store_kind == "F":
+        if e.endswith(".bits ()") and typed_of(e[: -len(".bits ()")]) == param_kind:
+            return e[: -len(".bits ()")]
+        return "%s (QI (%s))" % (short, e)
+    return None
+
+
+def take_stores(out, n):
+    """the n parameter stores just before the call in out (comments between them allowed): (args, taken) or None"""
+    args = [None] * n
+    k = len(out) - 1
+    taken = 0
+    want = n - 1
+    while want >= 0 and k >= 0:
+        p = out[k]
+        if p.kind == "comment" and p.text.startswith("//"):
+            k -= 1
+            continue
+        sm = STORE.match(p.text) if p.kind == "code" else None
+        vm = STOREV.match(p.text) if p.kind == "code" and not sm else None
+        if sm and int(sm.group(2)) == want:
+            args[want] = (sm.group(1), sm.group(3))
+        elif vm and int(vm.group(1)) == want:
+            args[want] = ("V", vm.group(2))
+        else:
+            break
+        taken = len(out) - k
+        want -= 1
+        k -= 1
+    if want >= 0:
+        return None
+    return args, taken
 
 
 # ---- statements ----
@@ -289,6 +367,8 @@ def ret_expr(call, ret, rk):
 
 
 def arg_expr(store_kind, param_kind, e):
+    if param_kind in ("TEnt", "TStr", "TFn"):
+        return bi_arg(store_kind, param_kind, e)
     if store_kind == param_kind:
         return e
     if store_kind == "I" and param_kind == "F":
@@ -435,6 +515,48 @@ def convert_body(body, th, bi, banned, stats, do_calls, do_bi, do_temps=True):
             stats["ret_temp_kept"] += 1
         elif r:
             stats["ret_temp_kept"] += 1
+        q = BUILTIN.match(s.text) if s.kind == "code" and BI_TABLE and not m and not b and not r else None
+        if q:
+            # 4. a builtin's statement call: its stores and QCPP_BUILTIN -> `bi::name (args);` (the wrapper stores the
+            # same bits in the same slots, sets argc and calls the same function: OFS_RETURN is still written, so the
+            # reader rule is 2.'s, nothing for check_function)
+            n, num = int(q.group(2)), int(q.group(3))
+            sig = BI_TABLE.get(num)
+            got = take_stores(out, n) if sig else None
+            ae = None
+            if got:
+                name, ptypes, nopt, varargs = sig
+                if (n <= len(ptypes) and n >= len(ptypes) - nopt) or (varargs and n >= len(ptypes)):
+                    ae = []
+                    for kk in range(n):
+                        sk, e = got[0][kk]
+                        pk = BI_KIND.get(ptypes[kk]) if kk < len(ptypes) else sk
+                        a = bi_arg(sk, pk, e) if pk else None
+                        if a is None or not bal_ok(a):
+                            ae = None
+                            break
+                        ae.append(a)
+            if ae is not None:
+                imp = [impure(a) for a in ae]
+                if sum(imp) > 1 or (sum(imp) == 1 and any(STATE.search(a) for a, x in zip(ae, imp) if not x)):
+                    ae = None
+                    stats["builtin_arg_order"] += 1
+            if ae is None:
+                stats["builtin_kept"] += 1
+                out.append(s)
+                i += 1
+                continue
+            first = len(out) - got[1]
+            kept = [p for p in out[first:] if p.kind == "comment"]
+            del out[first:]
+            out.extend(kept)
+            # the call's own trailing comment (`// precache_model`) names the builtin: the call says it now
+            ns = Stmt(None, "bi::%s (%s);" % (sig[0], ", ".join(ae)), s.indent, "code")
+            ns.conv = "bi"
+            out.append(ns)
+            stats["builtin"] += 1
+            i += 1
+            continue
         if m:
             key = id(s)
             name, n = m.group(3), int(m.group(2))
@@ -624,6 +746,8 @@ def main():
             files.append(a)
     th = load_thunks()
     bi = load_bi()
+    if "--builtins" in args:
+        BI_TABLE.update(load_bi_table())
     stats = Counter()
     nch = 0
     for f in sorted(files):

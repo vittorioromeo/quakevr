@@ -147,18 +147,18 @@ void ad_func_pushable_movement ()
 		if (self->ad_meleeattack == 1.0f)
 		{
 			// sound (self, ad_CHAN_AUTO, self.noise1, 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->cVR_OffHand, self->noise1, 1.0f, G->TRUE_);
 			// else if (self.ad_meleeattack == 2)
 		}
 		else if (self->ad_meleeattack == 2.0f)
 		{
 			// sound (self, ad_CHAN_AUTO, self.noise2, 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QI(self->noise2.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->cVR_OffHand, self->noise2, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_AUTO, self.noise3, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QI(self->noise3.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->cVR_OffHand, self->noise3, 1.0f, G->TRUE_);
 			// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 		}
 	}
@@ -257,11 +257,11 @@ void ad_func_pushable_touch ()
 			QCPP_STOREP(QI(t1), QI(G->time + self->wait));
 		}
 		// ad_centerprint(other, self.ad_message2);
-		qc::ad_centerprint(G->other.ofs (), QI(self->ad_message2.bits ()));
+		qc::ad_centerprint(G->other, self->ad_message2);
 		// if (self.wait < 0) self.ad_message2 = "";
 		if (self->wait < 0.0f)
 		{
-			self.set (&qfields::ad_message2, game::Str (QSTR(53425, "")));
+			self.set (&qfields::ad_message2, QSTRS(53425, ""));
 		}
 		// if (self.ad_oldenemy != other || self.ad_meleetimer < time) {
 	}
@@ -306,7 +306,7 @@ void ad_func_pushable_touch ()
 }
 
 // ad/ad_pushable.qc:249
-void ad_func_pushable_pain (int ad_inflictor, int, float ad_damage)
+void ad_func_pushable_pain (Ent ad_inflictor, Ent, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pushable_pain);
@@ -365,7 +365,7 @@ void ad_func_pushable_death ()
 		return;
 	}
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
 	QSETV3(G->self, fld::oldorigin, 458750, QV(OFS_RETURN));
 	// if (self.ad_target2 != "") {
 	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
@@ -382,7 +382,7 @@ void ad_func_pushable_death ()
 			// self.enemy.ad_brkvol = self.size;
 			Ent (E(G->self)->enemy).set (&qfields::ad_brkvol, E(G->self)->size);
 			// ad_trigger_ent(self.enemy, self.ad_activate);
-			qc::ad_trigger_ent(QI(E(G->self)->enemy.bits ()), QI(E(G->self)->ad_activate.bits ()));
+			qc::ad_trigger_ent(Ent (QI(E(G->self)->enemy.bits ())), Ent (QI(E(G->self)->ad_activate.bits ())));
 		}
 		// if (self.ad_death_dmg > 0) {
 	}
@@ -399,19 +399,19 @@ void ad_func_pushable_death ()
 		// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_z);
 		qc::WriteCoord(G->cVR_OffHand, E(G->self)->oldorigin.z);
 		// ad_SpawnExplosion(ad_EXPLODE_SMALL, self.oldorigin, ad_SOUND_REXP3);
-		qc::ad_SpawnExplosion(G->TRUE_, E(G->self)->oldorigin, G->ad_SOUND_REXP3);
+		qc::ad_SpawnExplosion(G->TRUE_, E(G->self)->oldorigin, game::Str (G->ad_SOUND_REXP3));
 		// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-		qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->ad_death_dmg, G->world.ofs (), G->FL_CLIENT_);
+		qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
 	}
 	// if (self.ad_deathtarget != "") ad_trigger_strs(self.ad_deathtarget, self.ad_activate);
 	if (QI(QCPP_SNE(E(G->self)->ad_deathtarget, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(E(G->self)->ad_deathtarget.bits ()), QI(E(G->self)->ad_activate.bits ()));
+		qc::ad_trigger_strs(game::Str (QI(E(G->self)->ad_deathtarget.bits ())), Ent (QI(E(G->self)->ad_activate.bits ())));
 	}
 	// if (self.target != "") ad_trigger_strs(self.target, self.ad_activate);
 	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(E(G->self)->target.bits ()), QI(E(G->self)->ad_activate.bits ()));
+		qc::ad_trigger_strs(game::Str (QI(E(G->self)->target.bits ())), Ent (QI(E(G->self)->ad_activate.bits ())));
 	}
 	// if (self.ad_activate.flags & ad_FL_CLIENT && self.message != "")
 	t0 = (float)((int)E(E(G->self)->ad_activate)->flags & (int)G->FL_CLIENT_);
@@ -423,18 +423,18 @@ void ad_func_pushable_death ()
 	if (t0 && QF(t1))
 	{
 		// ad_centerprint (self.ad_activate, self.message);
-		qc::ad_centerprint(QI(E(G->self)->ad_activate.bits ()), QI(E(G->self)->message.bits ()));
+		qc::ad_centerprint(Ent (QI(E(G->self)->ad_activate.bits ())), game::Str (QI(E(G->self)->message.bits ())));
 	}
 	// if (self.wait < 0) {
 	if (E(G->self)->wait < 0.0f)
 	{
 		// self.target = self.ad_deathtarget = self.message = "";
-		game::self ().set (&qfields::message, game::Str (QSTR(53425, "")));
-		game::self ().set (&qfields::ad_deathtarget, game::Str (QSTR(53425, "")));
-		game::self ().set (&qfields::target, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::message, QSTRS(53425, ""));
+		game::self ().set (&qfields::ad_deathtarget, QSTRS(53425, ""));
+		game::self ().set (&qfields::target, QSTRS(53425, ""));
 	}
 	// self.ad_move_state = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
 	QSETV3(G->self, fld::ad_move_state, 458843, QV(OFS_RETURN));
 	// traceline(self.ad_move_state, self.ad_move_state + '0 0 1024', ad_FALSE, self);
 	bi::traceline (E(G->self)->ad_move_state, E(G->self)->ad_move_state + glm::vec3(0.0f, 0.0f, 1024.0f), G->cVR_OffHand, G->self);
@@ -447,7 +447,7 @@ void ad_func_pushable_death ()
 	if (t0 && QF(t1))
 	{
 		// ad_trigger_ent(trace_ent, self);
-		qc::ad_trigger_ent(G->trace_ent.ofs (), G->self.ofs ());
+		qc::ad_trigger_ent(G->trace_ent, G->self);
 	}
 	// self.ad_estate_off();
 	QCALLD(E(G->self)->ad_estate_off);
@@ -482,7 +482,7 @@ void ad_pushable_controller_think ()
 		// if (self.owner.alpha > self.owner.ad_waitmin2) {
 		if (!(E(self->owner)->alpha > E(self->owner)->ad_waitmin2)) goto s458913;
 		// self.owner.alpha = self.owner.alpha - 0.01;
-		Ent (self->owner).set (&qfields::alpha, E(self->owner)->alpha - 0.00999999978f);
+		self->owner.set (&qfields::alpha, E(self->owner)->alpha - 0.00999999978f);
 		// self.nextthink = time + ad_FADEMODEL_TIME;
 		self.set (&qfields::nextthink, G->time + G->ad_FADEMODEL_TIME);
 		// };
@@ -492,7 +492,7 @@ void ad_pushable_controller_think ()
 	if (E(self->owner)->alpha < 1.0f)
 	{
 		// self.owner.alpha = self.owner.alpha + 0.01;
-		Ent (self->owner).set (&qfields::alpha, E(self->owner)->alpha + 0.00999999978f);
+		self->owner.set (&qfields::alpha, E(self->owner)->alpha + 0.00999999978f);
 		// self.nextthink = time + ad_FADEMODEL_TIME;
 		self.set (&qfields::nextthink, G->time + G->ad_FADEMODEL_TIME);
 	}
@@ -513,24 +513,24 @@ void ad_func_pushable_controller_setup ()
 		self.set (&qfields::ad_attachment, bi::spawn ());
 	}
 	// self.ad_attachment.owner = self;
-	Ent (self->ad_attachment).set (&qfields::owner, G->self);
+	self->ad_attachment.set (&qfields::owner, G->self);
 	// self.ad_attachment.ad_classtype = ad_CT_CONTROL;
-	Ent (self->ad_attachment).set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
+	self->ad_attachment.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-	Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
+	self->ad_attachment.set (&qfields::movetype, 0.0f);
 	// self.ad_attachment.solid = ad_SOLID_NOT;
-	Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
+	self->ad_attachment.set (&qfields::solid, 0.0f);
 	// self.ad_attachment.origin = ad_bmodel_origin(self);
 	t0 = self->ad_attachment.ofs ();
-	Ent (t0).set (&qfields::origin, qc::ad_bmodel_origin(G->self.ofs ()));
+	Ent (t0).set (&qfields::origin, qc::ad_bmodel_origin(G->self));
 	// setorigin(self.ad_attachment, self.ad_attachment.origin);
 	bi::setorigin (self->ad_attachment, E(self->ad_attachment)->origin);
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_attachment.think = ad_pushable_controller_think;
-	Ent (self->ad_attachment).set (&qfields::think, G->ad_pushable_controller_think);
+	self->ad_attachment.set (&qfields::think, G->ad_pushable_controller_think);
 	// self.ad_attachment.nextthink = time + 0.1;
-	Ent (self->ad_attachment).set (&qfields::nextthink, G->time + 0.100000001f);
+	self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
 }
 
@@ -907,7 +907,7 @@ void ad_func_pushable_touch ()
 void ad_func_pushable_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_pushable_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_func_pushable_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_func_pushable_death ()

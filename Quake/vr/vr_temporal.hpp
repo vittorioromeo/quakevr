@@ -50,4 +50,8 @@ void endOwnMotion();
 // the motion target detached from the eyes' framebuffers (made again: attached again next frame).
 void releaseTargets();
 
+// 4x4 column-major matrices (GL's): out = a * b; the inverse (false: singular).
+void mul4(const float* a, const float* b, float* out);
+[[nodiscard]] bool invert4(const float* m, float* out);
+
 } // namespace qvr::temporal

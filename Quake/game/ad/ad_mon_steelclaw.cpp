@@ -369,7 +369,7 @@ void ad_steelc_runpause ()
 		QCALLD(E(G->self)->ad_th_run);
 	}
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F(OFS_RETURN) = qc::ad_range_distance(QI(E(G->self)->enemy.bits ()), G->cVR_OffHand);
+	F(OFS_RETURN) = qc::ad_range_distance(Ent (QI(E(G->self)->enemy.bits ())), G->cVR_OffHand);
 	game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) self.ad_th_run();
 	if (E(G->self)->ad_enemydist < G->VR_HANDGUARD_MAIN_)
@@ -756,12 +756,12 @@ void ad_steelc_melee ()
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69565, "steelclaw/attackmunch.wav"), G->TRUE_, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(69565, "steelclaw/attackmunch.wav"), G->TRUE_, G->TRUE_);
 		// else sound(self, ad_CHAN_WEAPON, "steelclaw/attacktear.wav", ad_TRUE, ad_TRUE);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69566, "steelclaw/attacktear.wav"), G->TRUE_, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(69566, "steelclaw/attacktear.wav"), G->TRUE_, G->TRUE_);
 		// ad_ldmg = (random() + random() + random()) * 3;
 	}
 	t0 = QI(qbi::random());
@@ -774,9 +774,9 @@ void ad_steelc_melee ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
 	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-	qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
+	qc::ad_spawn_touchblood(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 	// };
 }
 
@@ -900,11 +900,11 @@ void ad_steelc_JumpTouch ()
 	if (t0 && E(G->other)->takedamage)
 	{
 		// sound (self, ad_CHAN_VOICE, "steelclaw/jumphit.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69567, "steelclaw/jumphit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69567, "steelclaw/jumphit.wav"), 1.0f, G->TRUE_);
 		// ad_BleedDeBuff(other);
-		qc::ad_BleedDeBuff(G->other.ofs ());
+		qc::ad_BleedDeBuff(G->other);
 		// ad_spawn_touchblood (self, self.enemy, 100);
-		qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), 100.0f);
+		qc::ad_spawn_touchblood(G->self, Ent (QI(E(G->self)->enemy.bits ())), 100.0f);
 	}
 	// if (!checkbottom(self)) {
 	t0 = bi::checkbottom (G->self);
@@ -947,12 +947,12 @@ void ad_steelc_leap1 ()
 		// if (self.lefty < 1) sound (self, ad_CHAN_VOICE, "steelclaw/jumpattack1.wav", self.volume, ad_ATTN_NORM);
 		if (self->lefty < 1.0f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69568, "steelclaw/jumpattack1.wav"), self->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69568, "steelclaw/jumpattack1.wav"), self->volume, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, "steelclaw/jumpattack2.wav", self.volume, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69569, "steelclaw/jumpattack2.wav"), self->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69569, "steelclaw/jumpattack2.wav"), self->volume, G->TRUE_);
 			// self.lefty = 1 - self.lefty;
 		}
 		self.set (&qfields::lefty, 1.0f - self->lefty);
@@ -1180,7 +1180,7 @@ void ad_steelc_painu4 ()
 }
 
 // ad/ad_mon_steelclaw.qc:274
-void ad_steelc_pain (int, int ad_attacker, float ad_damage)
+void ad_steelc_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_steelc_pain);
@@ -1196,12 +1196,12 @@ void ad_steelc_pain (int, int ad_attacker, float ad_damage)
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 			// self.ad_pain_finished = time + 1;
 		}
 		t1 = QCPP_ADDRESS(G->self, fld::ad_pain_finished, 585449);
@@ -1351,7 +1351,7 @@ void ad_steelc_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 		// ad_steelc_die1();
 		qc::ad_steelc_die1();
 	}
@@ -1372,13 +1372,13 @@ void ad_monster_steelclaw ()
 		return;
 	}
 	// self.mdl = "progs/mon_steelclaw.mdl";
-	self.set (&qfields::mdl, game::Str (QSTR(69570, "progs/mon_steelclaw.mdl")));
+	self.set (&qfields::mdl, QSTRS(69570, "progs/mon_steelclaw.mdl"));
 	// self.ad_headmdl = "progs/h_steelclaw.mdl";  // Front Jaws
-	self.set (&qfields::ad_headmdl, game::Str (QSTR(69571, "progs/h_steelclaw.mdl")));
+	self.set (&qfields::ad_headmdl, QSTRS(69571, "progs/h_steelclaw.mdl"));
 	// self.ad_gib1mdl = "progs/gib_steelleg.mdl"; // Single Leg
-	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69572, "progs/gib_steelleg.mdl")));
+	self.set (&qfields::ad_gib1mdl, QSTRS(69572, "progs/gib_steelleg.mdl"));
 	// self.ad_gib2mdl = "progs/gib_steelbody.mdl"; // Back Body
-	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69573, "progs/gib_steelbody.mdl")));
+	self.set (&qfields::ad_gib2mdl, QSTRS(69573, "progs/gib_steelbody.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
@@ -1390,23 +1390,23 @@ void ad_monster_steelclaw ()
 	// self.ad_gib1frame = 9;
 	self.set (&qfields::ad_gib1frame, 9.0f);
 	// self.ad_idle_sound = "steelclaw/idle1.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69574, "steelclaw/idle1.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(69574, "steelclaw/idle1.wav"));
 	// self.ad_idle_sound2 = "steelclaw/idle2.wav";
-	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69575, "steelclaw/idle2.wav")));
+	self.set (&qfields::ad_idle_sound2, QSTRS(69575, "steelclaw/idle2.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
 	bi::precache_sound (self->ad_idle_sound2);
 	// self.ad_pain_sound = "steelclaw/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69576, "steelclaw/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(69576, "steelclaw/pain1.wav"));
 	// self.ad_pain_sound2 = "steelclaw/pain2.wav";
-	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69577, "steelclaw/pain2.wav")));
+	self.set (&qfields::ad_pain_sound2, QSTRS(69577, "steelclaw/pain2.wav"));
 	// precache_sound(self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound(self.ad_pain_sound2);
 	bi::precache_sound (self->ad_pain_sound2);
 	// self.ad_death_sound = "steelclaw/death1.wav";
-	self.set (&qfields::ad_death_sound, game::Str (QSTR(69578, "steelclaw/death1.wav")));
+	self.set (&qfields::ad_death_sound, QSTRS(69578, "steelclaw/death1.wav"));
 	// precache_sound(self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
 	// precache_sound("steelclaw/attackmunch.wav");
@@ -1422,7 +1422,7 @@ void ad_monster_steelclaw ()
 	// precache_sound("steelclaw/jumpland.wav");
 	bi::precache_sound (QSTRS(69579, "steelclaw/jumpland.wav"));
 	// self.ad_sight_sound = "steelclaw/sight1.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69580, "steelclaw/sight1.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(69580, "steelclaw/sight1.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
@@ -1460,7 +1460,7 @@ void ad_monster_steelclaw ()
 	// self.ad_movespeed = 1;     // Can never be a turret
 	self.set (&qfields::ad_movespeed, 1.0f);
 	// self.ad_deathstring = " was bled out by a Steelclaw\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(69581, " was bled out by a Steelclaw\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(69581, " was bled out by a Steelclaw\n"));
 	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '650 0 50';
 	t0 = qc::ad_CheckZeroVector(self->ad_jumpdist) != 0.0f;
 	if (QI(t0))
@@ -2013,7 +2013,7 @@ void ad_steelc_painu4 ()
 void ad_steelc_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_steelc_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_steelc_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_steelc_die1 ()

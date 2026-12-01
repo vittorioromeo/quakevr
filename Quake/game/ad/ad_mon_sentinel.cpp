@@ -134,7 +134,7 @@ void ad_sent_update ()
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// if (ad_visible(self.enemy)) {
-		t0 = qc::ad_visible(QI(E(G->self)->enemy.bits ())) != 0.0f;
+		t0 = qc::ad_visible(Ent (QI(E(G->self)->enemy.bits ()))) != 0.0f;
 		if (QI(t0))
 		{
 			// self.ad_movespeed = -1;
@@ -204,7 +204,7 @@ void ad_sent_attack ()
 	{
 		// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 12', ad_FALSE) ) return;
 		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-		t0 = QI(qc::ad_visxray(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 12.0f), G->cVR_OffHand));
+		t0 = QI(qc::ad_visxray(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 12.0f), G->cVR_OffHand));
 		if (!t0)
 		{
 			return;
@@ -229,12 +229,12 @@ void ad_sent_attack ()
 			t0 = QI(qbi::random() < 0.200000003f);
 			if (t0)
 			{
-				qc::sound(G->self.ofs (), G->TRUE_, QSTR(69477, "sentinel/nail.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(69477, "sentinel/nail.wav"), 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_WEAPON, "weapons/rocket1i.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(G->self.ofs (), G->TRUE_, QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 				// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_MONNG, self.ad_attack_speed);
 			}
 			qc::ad_launch_projectile(ad_org, ad_vec, G->ad_CT_PROJ_MONNG, self->ad_attack_speed);
@@ -245,12 +245,12 @@ void ad_sent_attack ()
 		t0 = QI(qbi::random() < 0.200000003f);
 		if (t0)
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, QSTR(69478, "sentinel/laser.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, QSTRS(69478, "sentinel/laser.wav"), 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_FIRE, 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
 			// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_LASER, self.ad_attack_speed);
 		}
 		qc::ad_launch_projectile(ad_org, ad_vec, G->ad_CT_PROJ_LASER, self->ad_attack_speed);
@@ -292,7 +292,7 @@ void ad_sent_inpain ()
 }
 
 // ad/ad_mon_sentinel.qc:178
-void ad_sent_pain (int, int ad_attacker, float ad_damage)
+void ad_sent_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_pain);
@@ -306,7 +306,7 @@ void ad_sent_pain (int, int ad_attacker, float ad_damage)
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 	// self.ad_inpain = 0;
 	self.set (&qfields::ad_inpain, 0.0f);
 	// ad_sent_inpain();
@@ -330,9 +330,9 @@ void ad_sent_die ()
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound);
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, QI(E(G->self)->ad_death_sound.bits ()));
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, Str (QI(E(G->self)->ad_death_sound.bits ())));
 	// ad_entity_hide (self);
-	qc::ad_entity_hide(G->self.ofs ());
+	qc::ad_entity_hide(G->self);
 	// self.max_health = ad_MON_GIBFOUNTAIN;
 	game::self ().set (&qfields::max_health, G->CONTENT_WATER_);
 	// self.health = -100;
@@ -366,11 +366,11 @@ void ad_monster_sentinel ()
 		return;
 	}
 	// self.mdl = "progs/mon_sentinel.mdl";  // AD naming
-	self.set (&qfields::mdl, game::Str (QSTR(69479, "progs/mon_sentinel.mdl")));
+	self.set (&qfields::mdl, QSTRS(69479, "progs/mon_sentinel.mdl"));
 	// self.ad_gib1mdl = "progs/gib_metal1.mdl";  // Breakable metal
-	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69037, "progs/gib_metal1.mdl")));
+	self.set (&qfields::ad_gib1mdl, QSTRS(69037, "progs/gib_metal1.mdl"));
 	// self.ad_gib2mdl = "progs/gib_metal3.mdl";  // Breakable metal
-	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69038, "progs/gib_metal3.mdl")));
+	self.set (&qfields::ad_gib2mdl, QSTRS(69038, "progs/gib_metal3.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_gib1mdl);    // Generic metal1_2
@@ -378,9 +378,9 @@ void ad_monster_sentinel ()
 	// precache_model (self.ad_gib2mdl);    // Generic metal1_2
 	bi::precache_model (self->ad_gib2mdl);
 	// self.ad_idle_sound = "sentinel/widle1.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69480, "sentinel/widle1.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(69480, "sentinel/widle1.wav"));
 	// self.ad_idle_sound2 = "sentinel/widle2.wav";
-	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69481, "sentinel/widle2.wav")));
+	self.set (&qfields::ad_idle_sound2, QSTRS(69481, "sentinel/widle2.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
@@ -406,15 +406,15 @@ void ad_monster_sentinel ()
 		bi::precache_sound (QSTRS(69477, "sentinel/nail.wav"));
 	}
 	// self.ad_pain_sound = "sentinel/wpain.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69482, "sentinel/wpain.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(69482, "sentinel/wpain.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_death_sound = "jim/explode_major.wav";
-	self.set (&qfields::ad_death_sound, game::Str (QSTR(69240, "jim/explode_major.wav")));
+	self.set (&qfields::ad_death_sound, QSTRS(69240, "jim/explode_major.wav"));
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
 	// self.ad_sight_sound = "sentinel/wsight.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69483, "sentinel/wsight.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(69483, "sentinel/wsight.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
@@ -459,7 +459,7 @@ void ad_monster_sentinel ()
 	// self.ad_sight_nofront = ad_TRUE;   // Has no front facing
 	self.set (&qfields::ad_sight_nofront, G->TRUE_);
 	// self.ad_deathstring = " was scorched by a Sentinel\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(69484, " was scorched by a Sentinel\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(69484, " was scorched by a Sentinel\n"));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
@@ -534,7 +534,7 @@ void ad_sent_inpain ()
 void ad_sent_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_sent_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_sent_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_sent_die ()

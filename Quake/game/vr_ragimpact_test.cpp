@@ -733,7 +733,7 @@ void VR_RagImpact_Test (float xMode)
 	if (xMode == 65.0f)
 	{
 		// T_Damage(best, self, self, 1);
-		qc::T_Damage(best, G->self.ofs (), G->self.ofs (), 1.0f);
+		qc::T_Damage(Ent (best), G->self, G->self, 1.0f);
 		// best.health, time - best.vr_kd_since, best.vr_kd_until - best.vr_kd_since));
 		bi::dprint (bi::sprintf (QSTRS(63984, "ragimpact test: %s hit for 1 (health %g), %.2f s down, up at..."), E(best)->classname.bits (), E(best)->health, G->time - E(best)->vr_kd_since, E(best)->vr_kd_until - E(best)->vr_kd_since));
 		// return;
@@ -743,7 +743,7 @@ void VR_RagImpact_Test (float xMode)
 	if (xMode == 62.0f)
 	{
 		// T_Damage(best, world, self, best.health + 1);
-		qc::T_Damage(best, G->world.ofs (), G->self.ofs (), E(best)->health + 1.0f);
+		qc::T_Damage(Ent (best), G->world, G->self, E(best)->health + 1.0f);
 		// dprint(sprintf("ragimpact test: %s killed, ragdoll %g\n", best.classname, isragdoll(best)));
 		bi::isragdoll (Ent (best));
 		bi::dprint (bi::sprintf (QSTRS(63985, "ragimpact test: %s killed, ragdoll %g\n"), E(best)->classname.bits (), F(OFS_RETURN)));
@@ -818,7 +818,7 @@ void VR_RagImpact_Test (float xMode)
 	if (xMode == 54.0f)
 	{
 		// VR_Manhandle_Shaken(best);
-		qc::VR_Manhandle_Shaken(best);
+		qc::VR_Manhandle_Shaken(Ent (best));
 		// dprint(sprintf("ragimpact test: %s staggered now\n", best.classname));
 		bi::dprint (bi::sprintf (QSTRS(63989, "ragimpact test: %s staggered now\n"), E(best)->classname.bits ()));
 		// return;

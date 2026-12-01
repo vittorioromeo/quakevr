@@ -389,7 +389,7 @@ s149426:
 		// self.state = LightRampStateOn;
 		self.set (&qfields::state, 2.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(G->self.ofs ());
+		qc::MG_RemoveFrameTickEntity(G->self);
 	}
 	// if(self.cnt <= 0)
 	if (self->cnt <= 0.0f)
@@ -399,7 +399,7 @@ s149426:
 		// self.state = LightRampStateOff;
 		self.set (&qfields::state, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(G->self.ofs ());
+		qc::MG_RemoveFrameTickEntity(G->self);
 	}
 	// }
 }
@@ -425,7 +425,7 @@ s149454:
 	frame.loop ();
 	self.set (&qfields::state, 1.0f);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
+	qc::MG_RegisterFrameTickEntity(G->self);
 	// return;
 	return;
 	// self.state = LightRampStateFadeDown;
@@ -433,7 +433,7 @@ s149459:
 	frame.loop ();
 	self.set (&qfields::state, 3.0f);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
+	qc::MG_RegisterFrameTickEntity(G->self);
 	// return;
 	return;
 	// self.state = LightRampStateFadeDown;

@@ -241,14 +241,9 @@ void wow_whoa_plopp ()
 	const FnFrame frame (fnum::wow_whoa_plopp);
 	const Ent self = game::self ();
 	// precache_sound("honey/blaahd.wav");
-	I(OFS_PARM0) = QSTR(62822, "honey/blaahd.wav");
-	QCPP_BUILTIN(396048, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(62822, "honey/blaahd.wav"));
 	// ambientsound(self.origin, "honey/blaahd.wav", 1, ATTN_STATIC);
-	QSETV(OFS_PARM0, self->origin);
-	I(OFS_PARM1) = QSTR(62822, "honey/blaahd.wav");
-	F(OFS_PARM2) = 1.0f;
-	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	QCPP_BUILTIN(396053, 4, 50); // ambientsound
+	bi::ambientsound (self->origin, QSTRS(62822, "honey/blaahd.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_Remove();
 	qc::SUB_Remove ();
 	// }
@@ -261,7 +256,7 @@ void ambient_use ()
 	const FnFrame frame (fnum::ambient_use);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, self.volume, self.delay);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, self->delay);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, self->delay);
 	// self.use = SUB_Null;
 	self.set (&qfields::use, G->SUB_Null);
 	// }
@@ -274,7 +269,7 @@ void ambient_machine ()
 	const FnFrame frame (fnum::ambient_machine);
 	const Ent self = game::self ();
 	// self.noise = "honey/machine.wav";
-	self.set (&qfields::noise, game::Str (QSTR(62823, "honey/machine.wav")));
+	self.set (&qfields::noise, QSTRS(62823, "honey/machine.wav"));
 	// if(!self.volume) self.volume = 0.7;
 	if (!QI(self->volume))
 	{
@@ -299,14 +294,9 @@ void ambient_teleport ()
 	const FnFrame frame (fnum::ambient_teleport);
 	const Ent self = game::self ();
 	// precache_sound("ambience/hum1.wav");
-	I(OFS_PARM0) = QSTR(56864, "ambience/hum1.wav");
-	QCPP_BUILTIN(396081, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(56864, "ambience/hum1.wav"));
 	// ambientsound(self.origin, "ambience/hum1.wav",0.5 , ATTN_STATIC);
-	QSETV(OFS_PARM0, self->origin);
-	I(OFS_PARM1) = QSTR(56864, "ambience/hum1.wav");
-	F(OFS_PARM2) = 0.5f;
-	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	QCPP_BUILTIN(396086, 4, 50); // ambientsound
+	bi::ambientsound (self->origin, QSTRS(56864, "ambience/hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_Remove();
 	qc::SUB_Remove ();
 	// }
@@ -332,25 +322,25 @@ void ambient_secret_think ()
 		if (rnd < 0.25f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting1.wav",rnd2 , 1.2);
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61169, "honey/ting1.wav"), rnd2, 1.20000005f);
+			qc::sound(G->self, G->cVR_OffHand, QSTRS(61169, "honey/ting1.wav"), rnd2, 1.20000005f);
 			// else if(rnd < 0.5)
 		}
 		else if (rnd < 0.5f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting2.wav",rnd2 , 1.2);
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61170, "honey/ting2.wav"), rnd2, 1.20000005f);
+			qc::sound(G->self, G->cVR_OffHand, QSTRS(61170, "honey/ting2.wav"), rnd2, 1.20000005f);
 			// else if(rnd < 0.75)
 		}
 		else if (rnd < 0.75f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting3.wav",rnd2 , 1.2);
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61171, "honey/ting3.wav"), rnd2, 1.20000005f);
+			qc::sound(G->self, G->cVR_OffHand, QSTRS(61171, "honey/ting3.wav"), rnd2, 1.20000005f);
 			// else
 			// sound(self, CHAN_AUTO, "honey/ting4.wav",rnd2 , 1.2);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61172, "honey/ting4.wav"), rnd2, 1.20000005f);
+			qc::sound(G->self, G->cVR_OffHand, QSTRS(61172, "honey/ting4.wav"), rnd2, 1.20000005f);
 			// rnd = 0.2 + 3 * random();
 		}
 	}

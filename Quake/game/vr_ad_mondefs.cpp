@@ -29,7 +29,7 @@ namespace qc
 {
 
 // vr_ad_mondefs.qc:24
-float VR_AD_Code (int e)
+float VR_AD_Code (game::Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Code);
@@ -51,6 +51,6 @@ namespace qct
 void VR_AD_Code ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_Code (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AD_Code (game::Ent (I(OFS_PARM0)));
 }
 } // namespace qct

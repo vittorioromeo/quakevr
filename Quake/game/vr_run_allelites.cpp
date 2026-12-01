@@ -30,7 +30,7 @@ namespace qc
 {
 
 // vr_run_allelites.qc:13
-float VR_RunAllElites_Forces (int e)
+float VR_RunAllElites_Forces (game::Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunAllElites_Forces);
@@ -58,6 +58,6 @@ namespace qct
 void VR_RunAllElites_Forces ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RunAllElites_Forces (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_RunAllElites_Forces (game::Ent (I(OFS_PARM0)));
 }
 } // namespace qct

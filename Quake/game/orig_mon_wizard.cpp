@@ -149,7 +149,7 @@ float WizardCheckAttack ()
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = E(G->self)->origin + E(G->self)->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(targ));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (targ)));
 	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E(G->self)->vr_ai_gate > 0.0f)
@@ -162,7 +162,7 @@ float WizardCheckAttack ()
 	}
 	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
-	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(targ))
+	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(Ent (targ)))
 	{
 		// if(self.attack_state != AS_STRAIGHT)
 		if (E(G->self)->attack_state != G->TRUE_)
@@ -266,7 +266,7 @@ void Wiz_FastFire ()
 	int newmis;
 	glm::vec3 vec, dst, v0;
 	// if(VR_AimCone_Wait(Wiz_FastFire, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->Wiz_FastFire.num (), G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->Wiz_FastFire, G->VR_ATT_DAGGER_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -282,16 +282,16 @@ void Wiz_FastFire ()
 	if (E(self->owner)->health > 0.0f)
 	{
 		// self.owner.effects = self.owner.effects | EF_MUZZLEFLASH;
-		Ent (self->owner).set (&qfields::effects, (float)((int)E(self->owner)->effects | (int)G->VR_ATT_DAGGER_));
+		self->owner.set (&qfields::effects, (float)((int)E(self->owner)->effects | (int)G->VR_ATT_DAGGER_));
 		// makevectors(self.enemy.angles);
 		bi::makevectors (E(self->enemy)->angles);
 		// dst = VR_AI_Origin(self.enemy) - 13*self.movedir;
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
 		dst = QV(OFS_RETURN) - (13.0f * self->movedir);
 		// vec = VR_AimCone_Bend(normalize(dst - self.origin), VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 		vec = qc::VR_AimCone_Bend (qbi::normalize(dst - self->origin), G->VR_ATT_DAGGER_);
 		// sound(self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
 		// newmis = launch_spike (self.origin, vec);
 		newmis = qc::launch_spike(self->origin, vec);
 		// newmis.velocity = vec*AD_MonsterSpeed(600, AD_PROJ_WIZARD); // AD support: AD's speed for the skill by the Projectile Rules (vr_ad_bridge.qc)
@@ -300,7 +300,7 @@ void Wiz_FastFire ()
 		// newmis.owner = self.owner;
 		Ent (newmis).set (&qfields::owner, self->owner);
 		// newmis.classname = "wizspike";
-		Ent (newmis).set (&qfields::classname, game::Str (QSTR(55223, "wizspike")));
+		Ent (newmis).set (&qfields::classname, QSTRS(55223, "wizspike"));
 		// setmodel(newmis, "progs/w_spike.mdl");
 		bi::setmodel (Ent (newmis), QSTRS(53531, "progs/w_spike.mdl"));
 		// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
@@ -322,7 +322,7 @@ void Wiz_StartFast ()
 	int missile;
 	glm::vec3 v0;
 	// sound(self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// makevectors(self.angles);
@@ -394,13 +394,13 @@ void Wiz_idlesound ()
 		if (wr > 4.5f)
 		{
 			// sound(self, CHAN_VOICE, "wizard/widle1.wav", 1,  ATTN_IDLE);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55612, "wizard/widle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55612, "wizard/widle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// if(wr < 1.5)
 		if (wr < 1.5f)
 		{
 			// sound(self, CHAN_VOICE, "wizard/widle2.wav", 1, ATTN_IDLE);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55613, "wizard/widle2.wav"), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55613, "wizard/widle2.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// return;
 	}
@@ -954,7 +954,7 @@ void wiz_death1 ()
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
 	self.set (&qfields::flags, t0);
 	// sound(self, CHAN_VOICE, "wizard/wdeath.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55611, "wizard/wdeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55611, "wizard/wdeath.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1021,7 +1021,7 @@ void wiz_death8 ()
 	const FnFrame frame (fnum::wiz_death8);
 	// void()    wiz_death8    =[    $death8,        wiz_death8    ] {SUB_DoLaterSelf(monster_check_remove_corpse, 5);};
 	QCPP_STATE(53.0f, G->wiz_death8);
-	qc::SUB_DoLaterSelf (G->monster_check_remove_corpse.num (), 5.0f);
+	qc::SUB_DoLaterSelf (G->monster_check_remove_corpse, 5.0f);
 }
 
 // orig_mon_wizard.qc:348
@@ -1034,15 +1034,15 @@ void wiz_die ()
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_wizard.mdl", self.health);
-		qc::ThrowHead(QSTR(53717, "progs/h_wizard.mdl"), self->health);
+		qc::ThrowHead(QSTRS(53717, "progs/h_wizard.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
 		// return;
 		return;
 	}
@@ -1052,13 +1052,13 @@ void wiz_die ()
 }
 
 // orig_mon_wizard.qc:365
-void Wiz_Pain (int, float damage)
+void Wiz_Pain (Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Wiz_Pain);
 	float t0;
 	// sound(self, CHAN_VOICE, "wizard/wpain.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55614, "wizard/wpain.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55614, "wizard/wpain.wav"), 1.0f, G->TRUE_);
 	// if(random()*70 > damage)
 	t0 = qbi::random() * 70.0f;
 	if (t0 > damage)
@@ -1087,35 +1087,25 @@ void monster_wizard_precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_wizard_precache);
 	// precache_model("progs/wizard.mdl");
-	I(OFS_PARM0) = QSTR(55481, "progs/wizard.mdl");
-	QCPP_BUILTIN(364624, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55481, "progs/wizard.mdl"));
 	// precache_model("progs/h_wizard.mdl");
-	I(OFS_PARM0) = QSTR(53717, "progs/h_wizard.mdl");
-	QCPP_BUILTIN(364626, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53717, "progs/h_wizard.mdl"));
 	// precache_model("progs/w_spike.mdl");
-	I(OFS_PARM0) = QSTR(53531, "progs/w_spike.mdl");
-	QCPP_BUILTIN(364628, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53531, "progs/w_spike.mdl"));
 	// precache_sound("wizard/hit.wav");        // used by c code
-	I(OFS_PARM0) = QSTR(55610, "wizard/hit.wav");
-	QCPP_BUILTIN(364630, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55610, "wizard/hit.wav"));
 	// precache_sound("wizard/wattack.wav");
-	I(OFS_PARM0) = QSTR(53532, "wizard/wattack.wav");
-	QCPP_BUILTIN(364632, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53532, "wizard/wattack.wav"));
 	// precache_sound("wizard/wdeath.wav");
-	I(OFS_PARM0) = QSTR(55611, "wizard/wdeath.wav");
-	QCPP_BUILTIN(364634, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55611, "wizard/wdeath.wav"));
 	// precache_sound("wizard/widle1.wav");
-	I(OFS_PARM0) = QSTR(55612, "wizard/widle1.wav");
-	QCPP_BUILTIN(364636, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55612, "wizard/widle1.wav"));
 	// precache_sound("wizard/widle2.wav");
-	I(OFS_PARM0) = QSTR(55613, "wizard/widle2.wav");
-	QCPP_BUILTIN(364638, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55613, "wizard/widle2.wav"));
 	// precache_sound("wizard/wpain.wav");
-	I(OFS_PARM0) = QSTR(55614, "wizard/wpain.wav");
-	QCPP_BUILTIN(364640, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55614, "wizard/wpain.wav"));
 	// precache_sound("wizard/wsight.wav");
-	I(OFS_PARM0) = QSTR(53634, "wizard/wsight.wav");
-	QCPP_BUILTIN(364642, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53634, "wizard/wsight.wav"));
 	// MG3_WizardPrecache();
 	qc::MG3_WizardPrecache ();
 	// }
@@ -1597,7 +1587,7 @@ void wiz_die ()
 void Wiz_Pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::Wiz_Pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::Wiz_Pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void Wiz_Missile ()

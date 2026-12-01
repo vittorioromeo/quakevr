@@ -4900,6 +4900,13 @@ QVR_CYCLE(vr_flat_dlss_mode, "DLSS Mode",
     "With Upscaling DLSS: the resolution the view is drawn at before DLSS enlarges it (it replaces Render Scale). "
     "DLAA: full resolution, only the antialiasing. Quality, Balanced, Performance, Ultra Performance: lower, faster.",
     {0.f, "DLAA"}, {1.f, "Quality"}, {2.f, "Balanced"}, {3.f, "Performance"}, {4.f, "Ultra Performance"})
+QVR_CYCLE(vr_flat_dlss_fg, "Frame Generation",
+    "With Upscaling DLSS: NVIDIA DLSS Frame Generation makes extra frames between the drawn ones, for smoother motion "
+    "(2x: one between each pair; 3x and 4x need an RTX 50 card, else 2x). It turns NVIDIA Reflex on, and the FPS "
+    "limit then caps the frames shown. It adds a little delay: best above 60 FPS before it. Paused while a menu or "
+    "the console is open. RTX 40-series cards or newer; needs NVIDIA's nvngx_dlssg.dll (Setup's NVIDIA DLSS "
+    "component downloads it).",
+    {0.f, "Off"}, {1.f, "2x"}, {2.f, "3x"}, {3.f, "4x"})
 QVR_CYCLE(vr_flat_dlss_nr, "DLSS 5 Neural Rendering",
     "NVIDIA's generative DLSS 5 filter on the DLSS image: a photoreal relighting, heavy on the card. Quake VR ships none: "
     "this switches a third-party OptiScaler_DLSSNR you installed next to the game (its OptiScaler.ini, [DlssNr] Enabled; "

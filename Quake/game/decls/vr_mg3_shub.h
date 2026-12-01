@@ -2,14 +2,15 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
 {
 float MG3_Shub_Available ();
-float MG3_Shub_Is (int);
-float MG3_Shub_IsChild (int);
-float MG3_SZombie_Is (int);
+float MG3_Shub_Is (game::Ent);
+float MG3_Shub_IsChild (game::Ent);
+float MG3_SZombie_Is (game::Ent);
 float MG3_FlatDot (glm::vec3, glm::vec3);
 void MG3_Shub_Beam (float, float, glm::vec3, glm::vec3);
 void MG3_Shub_Blast (glm::vec3);
@@ -148,8 +149,8 @@ void oldnew_finale_4 ();
 void oldnew_cleanup_think ();
 void oldnew_cleanup_zombies ();
 void oldnew_cleanup ();
-void MG3_Shub_Wave (int);
-void oldnew_pain (int, float);
+void MG3_Shub_Wave (game::Str);
+void oldnew_pain (game::Ent, float);
 void monster_oldone_new_precache ();
 void monster_oldone_new ();
 void oldnew_spam_think2 ();
@@ -165,12 +166,12 @@ void blast_touch ();
 void blast ();
 void eye_die ();
 void tdeath_boss_touch ();
-void spawn_boss_tdeath (glm::vec3, int);
+void spawn_boss_tdeath (glm::vec3, game::Ent);
 int MG3_Shub_TurretEye (glm::vec3, float);
 void spawn_blaster ();
 void spawn_vortex ();
 void eye_chase ();
-void eye_pain (int, float);
+void eye_pain (game::Ent, float);
 void eye_touch ();
 int MG3_Shub_SeekerEye (glm::vec3);
 void spawn_eye ();
@@ -191,15 +192,15 @@ void MG3_SZombie_Setup (glm::vec3);
 void MG3_SZombie_Raise ();
 void monster_szombie ();
 void breakable_stop ();
-void breakable_pain (int, float);
+void breakable_pain (game::Ent, float);
 void func_breakable ();
 void MG3_ST_Total ();
 void MG3_ST_TargetUse ();
-float MG3_ST_Count (int);
+float MG3_ST_Count (game::Str);
 void MG3_ST_Report ();
-int MG3_ST_Shub (int);
-void MG3_ST_Wake (int, int);
-float MG3_ST_KillChildren (int, float);
+int MG3_ST_Shub (game::Ent);
+void MG3_ST_Wake (game::Ent, game::Ent);
+float MG3_ST_KillChildren (game::Ent, float);
 void MG3_ST_Attacks (float, float);
 void MG3_ST_Mark ();
 float MG3_ST_Made (float, float, float, float, float);

@@ -245,7 +245,7 @@ void ArrayGet_holstered_25006 (float __indexg)
 
 
 // vr_ad_upgrades_test.qc:17
-void AD_ShadowAxeCheck (int xWhat, float xOk, int xGot)
+void AD_ShadowAxeCheck (game::Str xWhat, float xOk, game::Str xGot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ShadowAxeCheck);
@@ -266,7 +266,7 @@ void AD_ShadowAxeCheck (int xWhat, float xOk, int xGot)
 }
 
 // vr_ad_upgrades_test.qc:23
-void AD_PlasmaCheck (int xWhat, float xOk, int xGot)
+void AD_PlasmaCheck (game::Str xWhat, float xOk, game::Str xGot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_PlasmaCheck);
@@ -287,7 +287,7 @@ void AD_PlasmaCheck (int xWhat, float xOk, int xGot)
 }
 
 // vr_ad_upgrades_test.qc:30
-void AD_ShadowAxeGive (int p, float xShadow)
+void AD_ShadowAxeGive (Ent p, float xShadow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ShadowAxeGive);
@@ -314,7 +314,7 @@ void AD_ShadowAxeGive (int p, float xShadow)
 }
 
 // vr_ad_upgrades_test.qc:40
-void AD_ShadowAxeBlow (int p, int e)
+void AD_ShadowAxeBlow (Ent p, Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ShadowAxeBlow);
@@ -324,7 +324,7 @@ void AD_ShadowAxeBlow (int p, int e)
 	// entity os = self;
 	os = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	G->self = p;
 	// entity b = VR_Blow(cVR_MainHand); // (p's)
 	b = qc::VR_Blow(G->TRUE_);
 	// self = os;
@@ -334,7 +334,7 @@ void AD_ShadowAxeBlow (int p, int e)
 	// vector dir = normalize(at - (p.origin + p.view_ofs));
 	dir = qbi::normalize(at - (E(p)->origin + E(p)->view_ofs));
 	// b.mh_c_ent = e;
-	Ent (b).set (&qfields::mh_c_ent, Ent (e));
+	Ent (b).set (&qfields::mh_c_ent, e);
 	// b.mh_c_pos = at - dir * 4;
 	Ent (b).set (&qfields::mh_c_pos, at - (dir * 4.0f));
 	// b.mh_c_dir = dir;
@@ -344,7 +344,7 @@ void AD_ShadowAxeBlow (int p, int e)
 	// b.mh_strength = 1;
 	Ent (b).set (&qfields::mh_strength, 1.0f);
 	// self = p;
-	G->self = Ent (p);
+	G->self = p;
 	// VRSetMeleeHitSoundPlayed(cVR_MainHand, FALSE);
 	qc::VRSetMeleeHitSoundPlayed(G->TRUE_, G->cVR_OffHand);
 	// if(cvar_hget(cvarh_developer))
@@ -376,7 +376,7 @@ void AD_ShadowAxeBlow (int p, int e)
 }
 
 // vr_ad_upgrades_test.qc:70
-float AD_ShadowAxeGone (int e)
+float AD_ShadowAxeGone (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ShadowAxeGone);
@@ -815,7 +815,7 @@ void AD_PlasmaBoltTestRun ()
 		if (G->vr_adpb_waited > 360.0f)
 		{
 			// AD_PlasmaCheck("the trigger held", FALSE, "timed out: never held");
-			qc::AD_PlasmaCheck(QSTR(71010, "the trigger held"), G->cVR_OffHand, QSTR(71011, "timed out: never held"));
+			qc::AD_PlasmaCheck(QSTRS(71010, "the trigger held"), G->cVR_OffHand, QSTRS(71011, "timed out: never held"));
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict();
 			// remove(self);
@@ -841,20 +841,20 @@ void AD_PlasmaBoltTestRun ()
 		// AD_PlasmaCheck("the Plasma Gun held firing draws no lightning stream", draws == 0, sprintf("%g drawn", draws));
 		t2 = draws == 0.0f;
 		bi::sprintf (QSTRS(71013, "%g drawn"), draws);
-		qc::AD_PlasmaCheck(QSTR(71012, "the Plasma Gun held firing draws no lightning stream"), t2, QI(F(OFS_RETURN)));
+		qc::AD_PlasmaCheck(QSTRS(71012, "the Plasma Gun held firing draws no lightning stream"), t2, game::Str (QI(F(OFS_RETURN))));
 		// AD_PlasmaCheck("it fires its plasma bolts", shots >= 3, sprintf("%g bolts in 72 frames", shots));
 		t2 = shots >= 3.0f;
 		bi::sprintf (QSTRS(71015, "%g bolts in 72 frames"), shots);
-		qc::AD_PlasmaCheck(QSTR(71014, "it fires its plasma bolts"), t2, QI(F(OFS_RETURN)));
+		qc::AD_PlasmaCheck(QSTRS(71014, "it fires its plasma bolts"), t2, game::Str (QI(F(OFS_RETURN))));
 		// p.weaponinst.wi_adup = 0; // (the same record, a plain lightning gun)
-		Ent (E(p)->weaponinst).set (&qfields::wi_adup, 0.0f);
+		E(p)->weaponinst.set (&qfields::wi_adup, 0.0f);
 		// p.weaponmodel = WeaponIdToModel(WID_LIGHTNING, 0);
 		I(OFS_RETURN) = qc::WeaponIdToModel(11.0f, 0.0f);
 		Ent (p).set (&qfields::weaponmodel, game::Str (I(OFS_RETURN)));
 		// p.ammo_cells = 100;
 		Ent (p).set (&qfields::ammo_cells, 100.0f);
 		// AD_SyncWeaponModels(p);
-		qc::AD_SyncWeaponModels(p);
+		qc::AD_SyncWeaponModels(Ent (p));
 		// vr_adpb_phase = 1;
 		G->vr_adpb_phase = 1.0f;
 		// vr_adpb_frames = 0;
@@ -869,11 +869,11 @@ void AD_PlasmaBoltTestRun ()
 	// AD_PlasmaCheck("the lightning gun held firing draws its stream", draws >= 60, sprintf("%g drawn in 72 frames", draws));
 	t2 = draws >= 60.0f;
 	bi::sprintf (QSTRS(71017, "%g drawn in 72 frames"), draws);
-	qc::AD_PlasmaCheck(QSTR(71016, "the lightning gun held firing draws its stream"), t2, QI(F(OFS_RETURN)));
+	qc::AD_PlasmaCheck(QSTRS(71016, "the lightning gun held firing draws its stream"), t2, game::Str (QI(F(OFS_RETURN))));
 	// AD_PlasmaCheck("it fires no plasma bolts", shots == 0, sprintf("%g bolts", shots));
 	t2 = shots == 0.0f;
 	bi::sprintf (QSTRS(71019, "%g bolts"), shots);
-	qc::AD_PlasmaCheck(QSTR(71018, "it fires no plasma bolts"), t2, QI(F(OFS_RETURN)));
+	qc::AD_PlasmaCheck(QSTRS(71018, "it fires no plasma bolts"), t2, game::Str (QI(F(OFS_RETURN))));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(self);
@@ -899,9 +899,9 @@ void AD_PlasmaCellTestRun ()
 	// float h = cVR_OffHand;
 	h = 0.0f;
 	// VR_Test_BeginFlags("adplasma", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(71020, "adplasma"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(71020, "adplasma"), G->TRUE_);
 	// float found = p.offloadportpos != '0 0 0' && VR_Reload_HasMagBox(p, h);
-	found = qvne(E(p)->offloadportpos, glm::vec3(0.0f, 0.0f, 0.0f)) && qc::VR_Reload_HasMagBox(p, h);
+	found = qvne(E(p)->offloadportpos, glm::vec3(0.0f, 0.0f, 0.0f)) && qc::VR_Reload_HasMagBox(Ent (p), h);
 	// AD_PlasmaCheck("its cell's well is found", found && p.weaponmodel2 == "progs/v_plasma.mdl#vr",
 	t0 = found != 0.0f;
 	if (QI(t0))
@@ -910,11 +910,11 @@ void AD_PlasmaCellTestRun ()
 	}
 	t0 = found && t0;
 	// sprintf("load point %v, box %g, model %s", p.offloadportpos, VR_Reload_HasMagBox(p, h), p.weaponmodel2));
-	F(OFS_RETURN) = qc::VR_Reload_HasMagBox(p, h);
+	F(OFS_RETURN) = qc::VR_Reload_HasMagBox(Ent (p), h);
 	bi::sprintf (QSTRS(71022, "load point %v, box %g, model %s"), E(p)->offloadportpos, F(OFS_RETURN), E(p)->weaponmodel2.bits ());
-	qc::AD_PlasmaCheck(QSTR(71021, "its cell's well is found"), t0, QI(F(OFS_RETURN)));
+	qc::AD_PlasmaCheck(QSTRS(71021, "its cell's well is found"), t0, game::Str (QI(F(OFS_RETURN))));
 	// vector out = VR_Reload_MagOutWay(p, h);
-	out = qc::VR_Reload_MagOutWay(p, h);
+	out = qc::VR_Reload_MagOutWay(Ent (p), h);
 	// makevectors(VRGetEntHandRot(p, h));
 	bi::makevectors ((E(p)->handrot * float(h != G->cVR_OffHand)) + (E(p)->offhandrot * float(h == G->cVR_OffHand)));
 	// float side = out * v_right, down = out * v_up * -1, ahead = out * v_forward;
@@ -925,78 +925,78 @@ void AD_PlasmaCellTestRun ()
 	t1 = side > 0.800000012f;
 	// sprintf("right %.2f, down %.2f, ahead %.2f", side, down, ahead));
 	bi::sprintf (QSTRS(71024, "right %.2f, down %.2f, ahead %.2f"), side, down, ahead);
-	qc::AD_PlasmaCheck(QSTR(71023, "the cell leaves out of its inner side"), t1, QI(F(OFS_RETURN)));
+	qc::AD_PlasmaCheck(QSTRS(71023, "the cell leaves out of its inner side"), t1, game::Str (QI(F(OFS_RETURN))));
 	// float was = VR_Reload_MagIn(p, h);
-	was = qc::VR_Reload_MagIn(p, h);
+	was = qc::VR_Reload_MagIn(Ent (p), h);
 	// entity cell = world;
 	cell = G->world.ofs ();
 	// if(was)
 	if (was != 0.0f)
 	{
 		// cell = VR_Reload_Eject(p, h, out * 40, -1, "test 141");
-		cell = qc::VR_Reload_Eject(p, h, out * 40.0f, -1.0f, QSTR(71025, "test 141"));
+		cell = qc::VR_Reload_Eject(Ent (p), h, out * 40.0f, -1.0f, QSTRS(71025, "test 141"));
 	}
 	// AD_PlasmaCheck("the cell ejected", was && !VR_Reload_MagIn(p, h) && cell != world, sprintf("was in %g", was));
 	t1 = was != 0.0f;
 	if (QI(t1))
 	{
-		t1 = !qc::VR_Reload_MagIn(p, h);
+		t1 = !qc::VR_Reload_MagIn(Ent (p), h);
 	}
 	t1 = (was && t1) && (cell != G->world.ofs ());
 	bi::sprintf (QSTRS(71027, "was in %g"), was);
-	qc::AD_PlasmaCheck(QSTR(71026, "the cell ejected"), t1, QI(F(OFS_RETURN)));
+	qc::AD_PlasmaCheck(QSTRS(71026, "the cell ejected"), t1, game::Str (QI(F(OFS_RETURN))));
 	// VR_Reload_PlayerFrame();
 	qc::VR_Reload_PlayerFrame();
 	// VR_Reload_Take(cVR_MainHand);
 	qc::VR_Reload_Take(G->TRUE_);
 	// entity r = VR_Carry_Held(p, cVR_MainHand);
-	r = qc::VR_Carry_Held(p, G->TRUE_);
+	r = qc::VR_Carry_Held(Ent (p), G->TRUE_);
 	// if(r != world)
 	if (r != G->world.ofs ())
 	{
 		// setorigin(r, r.origin + p.offloadportpos - VR_Reload_RoundRef(r));
 		v3 = E(r)->origin + E(p)->offloadportpos;
-		v3 = v3 - qc::VR_Reload_RoundRef(r);
+		v3 = v3 - qc::VR_Reload_RoundRef(Ent (r));
 		bi::setorigin (Ent (r), v3);
 		// r.vr_ammo_fresh = FALSE;
 		Ent (r).set (&qfields::vr_ammo_fresh, 0.0f);
 		// VR_Reload_HeldFrame(cVR_MainHand, r);
-		qc::VR_Reload_HeldFrame(G->TRUE_, r);
+		qc::VR_Reload_HeldFrame(G->TRUE_, Ent (r));
 	}
 	// AD_PlasmaCheck("a cell brought to its load point goes in", r != world && VR_Reload_MagIn(p, h),
-	t1 = r != G->world.ofs () && qc::VR_Reload_MagIn(p, h);
+	t1 = r != G->world.ofs () && qc::VR_Reload_MagIn(Ent (p), h);
 	// sprintf("taken %g", r != world));
 	t2 = r != G->world.ofs ();
 	bi::sprintf (QSTRS(71029, "taken %g"), t2);
-	qc::AD_PlasmaCheck(QSTR(71028, "a cell brought to its load point goes in"), t1, QI(F(OFS_RETURN)));
+	qc::AD_PlasmaCheck(QSTRS(71028, "a cell brought to its load point goes in"), t1, game::Str (QI(F(OFS_RETURN))));
 	// float size = rint(cvar_hget(cvarh_vr_ad_plasmagun_cell));
 	size = qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_plasmagun_cell));
 	// AD_PlasmaCheck("a cell from the pouch holds its size", VR_ClipSizeIn(p, h) == size && VRGetEntWeaponClip(p, h) == size,
-	t1 = qc::VR_ClipSizeIn(p, h) == size && qc::VRGetEntWeaponClip(p, h) == size;
+	t1 = qc::VR_ClipSizeIn(Ent (p), h) == size && qc::VRGetEntWeaponClip(Ent (p), h) == size;
 	// sprintf("size %g, it holds %g, want %g", VR_ClipSizeIn(p, h), VRGetEntWeaponClip(p, h), size));
-	t2 = qc::VR_ClipSizeIn(p, h);
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, h);
+	t2 = qc::VR_ClipSizeIn(Ent (p), h);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(Ent (p), h);
 	bi::sprintf (QSTRS(71031, "size %g, it holds %g, want %g"), t2, F(OFS_RETURN), size);
-	qc::AD_PlasmaCheck(QSTR(71030, "a cell from the pouch holds its size"), t1, QI(F(OFS_RETURN)));
+	qc::AD_PlasmaCheck(QSTRS(71030, "a cell from the pouch holds its size"), t1, game::Str (QI(F(OFS_RETURN))));
 	// entity spent = VR_Reload_Eject(p, h, out * 40, -1, "test 141");
-	spent = qc::VR_Reload_Eject(p, h, out * 40.0f, -1.0f, QSTR(71025, "test 141"));
+	spent = qc::VR_Reload_Eject(Ent (p), h, out * 40.0f, -1.0f, QSTRS(71025, "test 141"));
 	// float before = p.ammo_cells;
 	before = E(p)->ammo_cells;
 	// entity full = VR_Reload_MakeRound(WID_LIGHTNING, AID_CELLS, 36, p.offloadportpos, VRGetEntHandRot(p, h));
 	full = qc::VR_Reload_MakeRound(11.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 36.0f, E(p)->offloadportpos, (E(p)->handrot * float(h != G->cVR_OffHand)) + (E(p)->offhandrot * float(h == G->cVR_OffHand)));
 	// VR_Reload_SeatMagInto(h, full, FALSE);
-	qc::VR_Reload_SeatMagInto(h, full, G->cVR_OffHand);
+	qc::VR_Reload_SeatMagInto(h, Ent (full), G->cVR_OffHand);
 	// spent != world && VRGetEntWeaponClip(p, h) == size && p.ammo_cells == before + 36 - size,
 	t2 = spent != G->world.ofs ();
 	if (QI(t2))
 	{
-		t3 = qc::VRGetEntWeaponClip(p, h) == size;
+		t3 = qc::VRGetEntWeaponClip(Ent (p), h) == size;
 	}
 	t2 = (t2 && t3) && E(p)->ammo_cells == ((before + 36.0f) - size);
 	// sprintf("it holds %g, the reserve %g (was %g)", VRGetEntWeaponClip(p, h), p.ammo_cells, before));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, h);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(Ent (p), h);
 	bi::sprintf (QSTRS(71033, "it holds %g, the reserve %g (was %g)"), F(OFS_RETURN), E(p)->ammo_cells, before);
-	qc::AD_PlasmaCheck(QSTR(71032, "a thunderbolt's full cell gives it its size, the rest back"), t2, QI(F(OFS_RETURN)));
+	qc::AD_PlasmaCheck(QSTRS(71032, "a thunderbolt's full cell gives it its size, the rest back"), t2, game::Str (QI(F(OFS_RETURN))));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// self = os;
@@ -1007,7 +1007,7 @@ void AD_PlasmaCellTestRun ()
 }
 
 // vr_ad_upgrades_test.qc:286
-void AD_WidowCheck (int xWhat, float xOk, int xGot)
+void AD_WidowCheck (game::Str xWhat, float xOk, game::Str xGot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_WidowCheck);
@@ -1061,7 +1061,7 @@ void AD_WidowFireRun ()
 				// vr_adwm_t0 = time;
 				G->vr_adwm_t0 = G->time;
 				// vr_adwm_clip = VRGetEntWeaponClip(p, cVR_OffHand);
-				G->vr_adwm_clip = qc::VRGetEntWeaponClip(p, G->cVR_OffHand);
+				G->vr_adwm_clip = qc::VRGetEntWeaponClip(Ent (p), G->cVR_OffHand);
 			}
 			// AD_WidowmakerSpinFrame(cVR_OffHand, TRUE);
 			qc::AD_WidowmakerSpinFrame(G->cVR_OffHand, G->TRUE_);
@@ -1072,7 +1072,7 @@ void AD_WidowFireRun ()
 				qc::W_OffHandAttack();
 			}
 			// if(VRGetEntWeaponClip(p, cVR_OffHand) < vr_adwm_clip)
-			F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->cVR_OffHand);
+			F(OFS_RETURN) = qc::VRGetEntWeaponClip(Ent (p), G->cVR_OffHand);
 			if (F(OFS_RETURN) < G->vr_adwm_clip)
 			{
 				// float d = time - vr_adwm_t0;
@@ -1081,7 +1081,7 @@ void AD_WidowFireRun ()
 				t0 = d > 0.0199999996f && d < (spinup * 0.699999988f);
 				// sprintf("first shot %g s after the press; from rest %g s (spin-up %g)", d, vr_adwm_first, spinup));
 				bi::sprintf (QSTRS(71036, "first shot %g s after the press; from rest %g s (spin-up %g)"), d, G->vr_adwm_first, spinup);
-				qc::AD_WidowCheck(QSTR(71035, "pressed again while still spinning, it fires sooner"), t0, QI(F(OFS_RETURN)));
+				qc::AD_WidowCheck(QSTRS(71035, "pressed again while still spinning, it fires sooner"), t0, game::Str (QI(F(OFS_RETURN))));
 				// vr_adwm_phase = 2;
 				G->vr_adwm_phase = 2.0f;
 			}
@@ -1113,7 +1113,7 @@ void AD_WidowFireRun ()
 		t0 = G->vr_adwm_first < 0.0f;
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->cVR_OffHand);
+			F(OFS_RETURN) = qc::VRGetEntWeaponClip(Ent (p), G->cVR_OffHand);
 			t1 = F(OFS_RETURN) < G->vr_adwm_tube;
 		}
 		if (t0 && t1)
@@ -1133,7 +1133,7 @@ s642417:
 	if (G->vr_adwm_phase == 0.0f)
 	{
 		// float shots = vr_adwm_tube - VRGetEntWeaponClip(p, cVR_OffHand);
-		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->cVR_OffHand);
+		F(OFS_RETURN) = qc::VRGetEntWeaponClip(Ent (p), G->cVR_OffHand);
 		shots = G->vr_adwm_tube - F(OFS_RETURN);
 		// float rate = max(0.02, cvar_hget(cvarh_vr_ad_widowmaker_refire));
 		rate = qbi::max_(0.0199999996f, qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_refire));
@@ -1143,13 +1143,13 @@ s642417:
 		t0 = G->vr_adwm_first >= (spinup - 0.0500000007f) && G->vr_adwm_first <= (spinup + 0.100000001f);
 		// sprintf("%g s after the press, spin-up %g", vr_adwm_first, spinup));
 		bi::sprintf (QSTRS(71038, "%g s after the press, spin-up %g"), G->vr_adwm_first, spinup);
-		qc::AD_WidowCheck(QSTR(71037, "first shot waits for the barrels: from rest about the spin-u..."), t0, QI(F(OFS_RETURN)));
+		qc::AD_WidowCheck(QSTRS(71037, "first shot waits for the barrels: from rest about the spin-u..."), t0, game::Str (QI(F(OFS_RETURN))));
 		// AD_WidowCheck("full auto: the trigger held 2 s fires a shell each refire after the spin-up", shots >= expect - 1 && shots <= expect + 1,
 		t0 = shots >= (expect - 1.0f) && shots <= (expect + 1.0f);
 		// sprintf("%g shots, %g expected at %g s; %g left in the tube", shots, expect, rate, VRGetEntWeaponClip(p, cVR_OffHand)));
-		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->cVR_OffHand);
+		F(OFS_RETURN) = qc::VRGetEntWeaponClip(Ent (p), G->cVR_OffHand);
 		bi::sprintf (QSTRS(71040, "%g shots, %g expected at %g s; %g left in the tube"), shots, expect, rate, F(OFS_RETURN));
-		qc::AD_WidowCheck(QSTR(71039, "full auto: the trigger held 2 s fires a shell each refire af..."), t0, QI(F(OFS_RETURN)));
+		qc::AD_WidowCheck(QSTRS(71039, "full auto: the trigger held 2 s fires a shell each refire af..."), t0, game::Str (QI(F(OFS_RETURN))));
 		// vr_adwm_phase = 1;
 		G->vr_adwm_phase = 1.0f;
 		// vr_adwm_t0 = -1;
@@ -1165,21 +1165,21 @@ s642417:
 	t0 = E(p)->ammo_shells == G->vr_adwm_reserve;
 	// sprintf("reserve %g, was %g", p.ammo_shells, vr_adwm_reserve));
 	bi::sprintf (QSTRS(71042, "reserve %g, was %g"), E(p)->ammo_shells, G->vr_adwm_reserve);
-	qc::AD_WidowCheck(QSTR(71041, "its shots come from the tube, not the reserve"), t0, QI(F(OFS_RETURN)));
+	qc::AD_WidowCheck(QSTRS(71041, "its shots come from the tube, not the reserve"), t0, game::Str (QI(F(OFS_RETURN))));
 	// self = p;
 	G->self = Ent (p);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
-	qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
-	qc::VRGiveEntWeapon(p, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(Ent (p), G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// p.ammo_shells = 20;
 	Ent (p).set (&qfields::ammo_shells, 20.0f);
 	// entity pk = spawn();
 	pk = bi::spawn ().ofs ();
 	// pk.classname = "weapon_supershotgun";
-	Ent (pk).set (&qfields::classname, game::Str (QSTR(54096, "weapon_supershotgun")));
+	Ent (pk).set (&qfields::classname, QSTRS(54096, "weapon_supershotgun"));
 	// pk.netname = "Widowmaker";
-	Ent (pk).set (&qfields::netname, game::Str (QSTR(70372, "Widowmaker")));
+	Ent (pk).set (&qfields::netname, QSTRS(70372, "Widowmaker"));
 	// pk.vr_ad_upgrade = ad_IT_UPGRADE_SSG;
 	Ent (pk).set (&qfields::vr_ad_upgrade, G->VR_ATT_DAGGER_);
 	// float touching = p.touchinghand;
@@ -1201,10 +1201,10 @@ s642417:
 	// float tube = rint(cvar_hget(cvarh_vr_ad_widowmaker_tube));
 	tube = qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_tube));
 	// float got = AD_WidowmakerIn(p, cVR_MainHand) ? VRGetEntWeaponClip(p, cVR_MainHand) : -1;
-	t0 = qc::AD_WidowmakerIn(p, G->TRUE_) != 0.0f;
+	t0 = qc::AD_WidowmakerIn(Ent (p), G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
-		t0 = qc::VRGetEntWeaponClip(p, G->TRUE_);
+		t0 = qc::VRGetEntWeaponClip(Ent (p), G->TRUE_);
 		ternary = t0;
 	}
 	else
@@ -1216,7 +1216,7 @@ s642417:
 	t0 = got == tube;
 	// sprintf("%g in its tube of %g (-1: no Widowmaker in hand); the reserve 20 -> %g", got, tube, p.ammo_shells));
 	bi::sprintf (QSTRS(71044, "%g in its tube of %g (-1: no Widowmaker in hand); the reserv..."), got, tube, E(p)->ammo_shells);
-	qc::AD_WidowCheck(QSTR(71043, "a pickup comes with its tube full"), t0, QI(F(OFS_RETURN)));
+	qc::AD_WidowCheck(QSTRS(71043, "a pickup comes with its tube full"), t0, game::Str (QI(F(OFS_RETURN))));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// vr_ad_wspin_test = FALSE;
@@ -1244,7 +1244,7 @@ void AD_WidowTubeTestRun ()
 	// float h = cVR_OffHand;
 	h = 0.0f;
 	// VR_Test_BeginFlags("adwidow", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(71045, "adwidow"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(71045, "adwidow"), G->TRUE_);
 	// AD_WidowCheck("its shell port is found", p.offloadportpos != '0 0 0' && p.weaponmodel2 == "progs/v_shot3.mdl#vr",
 	t0 = qvne(E(p)->offloadportpos, glm::vec3(0.0f, 0.0f, 0.0f));
 	if (QI(t0))
@@ -1254,25 +1254,25 @@ void AD_WidowTubeTestRun ()
 	t0 = t0 && QF(t1);
 	// sprintf("load point %v, model %s", p.offloadportpos, p.weaponmodel2));
 	bi::sprintf (QSTRS(71047, "load point %v, model %s"), E(p)->offloadportpos, E(p)->weaponmodel2.bits ());
-	qc::AD_WidowCheck(QSTR(71046, "its shell port is found"), t0, QI(F(OFS_RETURN)));
+	qc::AD_WidowCheck(QSTRS(71046, "its shell port is found"), t0, game::Str (QI(F(OFS_RETURN))));
 	// AD_WidowCheck("it loads by hand (never broken open)", VR_Reload_ManualInHand(p, h) && !VR_Reload_SsgBreaks(p, h),
-	t0 = qc::VR_Reload_ManualInHand(p, h);
+	t0 = qc::VR_Reload_ManualInHand(Ent (p), h);
 	t1 = QI(t0 != 0.0f);
 	if (t1)
 	{
-		t1 = QI(!qc::VR_Reload_SsgBreaks(p, h));
+		t1 = QI(!qc::VR_Reload_SsgBreaks(Ent (p), h));
 	}
 	t0 = t0 && QF(t1);
 	// sprintf("manual %g", VR_Reload_ManualInHand(p, h)));
-	F(OFS_RETURN) = qc::VR_Reload_ManualInHand(p, h);
+	F(OFS_RETURN) = qc::VR_Reload_ManualInHand(Ent (p), h);
 	bi::sprintf (QSTRS(71049, "manual %g"), F(OFS_RETURN));
-	qc::AD_WidowCheck(QSTR(71048, "it loads by hand (never broken open)"), t0, QI(F(OFS_RETURN)));
+	qc::AD_WidowCheck(QSTRS(71048, "it loads by hand (never broken open)"), t0, game::Str (QI(F(OFS_RETURN))));
 	// vr_adwm_tube = VR_ClipSizeIn(p, h);
-	G->vr_adwm_tube = qc::VR_ClipSizeIn(p, h);
+	G->vr_adwm_tube = qc::VR_ClipSizeIn(Ent (p), h);
 	// AD_WidowCheck("its tube's size", vr_adwm_tube == rint(cvar_hget(cvarh_vr_ad_widowmaker_tube)), sprintf("%g", vr_adwm_tube));
 	t0 = G->vr_adwm_tube == qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_tube));
 	bi::sprintf (QSTRS(54991, "%g"), G->vr_adwm_tube);
-	qc::AD_WidowCheck(QSTR(71050, "its tube's size"), t0, QI(F(OFS_RETURN)));
+	qc::AD_WidowCheck(QSTRS(71050, "its tube's size"), t0, game::Str (QI(F(OFS_RETURN))));
 	// float handful = rint(cvar_hget(cvarh_vr_ad_widowmaker_handful));
 	handful = qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_handful));
 	// float loads = 0, first = -1, lastClip = 0, steps = 0;
@@ -1288,7 +1288,7 @@ void AD_WidowTubeTestRun ()
 		t0 = i < 12.0f;
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, h);
+			F(OFS_RETURN) = qc::VRGetEntWeaponClip(Ent (p), h);
 			t1 = QI(F(OFS_RETURN) < G->vr_adwm_tube);
 		}
 		if (!(t0 && QF(t1))) break;
@@ -1297,7 +1297,7 @@ void AD_WidowTubeTestRun ()
 		// VR_Reload_Take(cVR_MainHand);
 		qc::VR_Reload_Take(G->TRUE_);
 		// entity r = VR_Carry_Held(p, cVR_MainHand);
-		r = qc::VR_Carry_Held(p, G->TRUE_);
+		r = qc::VR_Carry_Held(Ent (p), G->TRUE_);
 		// if(r == world)
 		if (r == G->world.ofs ())
 		{
@@ -1312,37 +1312,37 @@ void AD_WidowTubeTestRun ()
 		}
 		// setorigin(r, r.origin + p.offloadportpos - VR_Reload_RoundRef(r));
 		v0 = E(r)->origin + E(p)->offloadportpos;
-		v0 = v0 - qc::VR_Reload_RoundRef(r);
+		v0 = v0 - qc::VR_Reload_RoundRef(Ent (r));
 		bi::setorigin (Ent (r), v0);
 		// r.vr_ammo_fresh = FALSE;
 		Ent (r).set (&qfields::vr_ammo_fresh, 0.0f);
 		// float was = VRGetEntWeaponClip(p, h);
-		was = qc::VRGetEntWeaponClip(p, h);
+		was = qc::VRGetEntWeaponClip(Ent (p), h);
 		// VR_Reload_HeldFrame(cVR_MainHand, r);
-		qc::VR_Reload_HeldFrame(G->TRUE_, r);
+		qc::VR_Reload_HeldFrame(G->TRUE_, Ent (r));
 		// if(VRGetEntWeaponClip(p, h) > was)
-		t0 = qc::VRGetEntWeaponClip(p, h) > was;
+		t0 = qc::VRGetEntWeaponClip(Ent (p), h) > was;
 		if (QI(t0))
 		{
 			// loads = loads + 1;
 			loads = loads + 1.0f;
 			// steps = max(steps, VRGetEntWeaponClip(p, h) - was);
-			t0 = qc::VRGetEntWeaponClip(p, h) - was;
+			t0 = qc::VRGetEntWeaponClip(Ent (p), h) - was;
 			steps = qbi::max_(steps, t0);
 		}
 		// lastClip = VRGetEntWeaponClip(p, h);
-		lastClip = qc::VRGetEntWeaponClip(p, h);
+		lastClip = qc::VRGetEntWeaponClip(Ent (p), h);
 		// }
 		i = i + 1.0f;
 	}
 	// AD_WidowCheck("the pouch gives a handful for it", first == handful, sprintf("%g shells, a handful %g", first, handful));
 	t0 = first == handful;
 	bi::sprintf (QSTRS(71052, "%g shells, a handful %g"), first, handful);
-	qc::AD_WidowCheck(QSTR(71051, "the pouch gives a handful for it"), t0, QI(F(OFS_RETURN)));
+	qc::AD_WidowCheck(QSTRS(71051, "the pouch gives a handful for it"), t0, game::Str (QI(F(OFS_RETURN))));
 	// AD_WidowCheck("a handful at its port goes in at once", steps == handful, sprintf("most in one insert %g", steps));
 	t0 = steps == handful;
 	bi::sprintf (QSTRS(71054, "most in one insert %g"), steps);
-	qc::AD_WidowCheck(QSTR(71053, "a handful at its port goes in at once"), t0, QI(F(OFS_RETURN)));
+	qc::AD_WidowCheck(QSTRS(71053, "a handful at its port goes in at once"), t0, game::Str (QI(F(OFS_RETURN))));
 	// AD_WidowCheck("its tube fills", lastClip == vr_adwm_tube && loads == ceil(vr_adwm_tube / handful),
 	t0 = lastClip == G->vr_adwm_tube;
 	if (QI(t0))
@@ -1352,9 +1352,9 @@ void AD_WidowTubeTestRun ()
 	t0 = t0 && QF(t1);
 	// sprintf("%g of %g after %g inserts", lastClip, vr_adwm_tube, loads));
 	bi::sprintf (QSTRS(71056, "%g of %g after %g inserts"), lastClip, G->vr_adwm_tube, loads);
-	qc::AD_WidowCheck(QSTR(71055, "its tube fills"), t0, QI(F(OFS_RETURN)));
+	qc::AD_WidowCheck(QSTRS(71055, "its tube fills"), t0, game::Str (QI(F(OFS_RETURN))));
 	// vr_adwm_tube = VRGetEntWeaponClip(p, h);
-	G->vr_adwm_tube = qc::VRGetEntWeaponClip(p, h);
+	G->vr_adwm_tube = qc::VRGetEntWeaponClip(Ent (p), h);
 	// vr_adwm_reserve = p.ammo_shells;
 	G->vr_adwm_reserve = E(p)->ammo_shells;
 	// self = os;
@@ -1421,7 +1421,7 @@ void AD_PlasmaHitRun ()
 	}
 	// VR_Test_Check(gone, sprintf("the ball hit the floor (%g frames)", vr_adph_frames));
 	bi::sprintf (QSTRS(71058, "the ball hit the floor (%g frames)"), G->vr_adph_frames);
-	qc::VR_Test_Check(gone, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(gone, game::Str (QI(F(OFS_RETURN))));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(self);
@@ -1430,7 +1430,7 @@ void AD_PlasmaHitRun ()
 }
 
 // vr_ad_upgrades_test.qc:482
-void AD_PlasmaHitStart (int p, float xDelay)
+void AD_PlasmaHitStart (Ent p, float xDelay)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_PlasmaHitStart);
@@ -1440,9 +1440,9 @@ void AD_PlasmaHitStart (int p, float xDelay)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "vr_adsa_timer";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(71059, "vr_adsa_timer")));
+	Ent (t).set (&qfields::classname, QSTRS(71059, "vr_adsa_timer"));
 	// t.owner = p;
-	Ent (t).set (&qfields::owner, Ent (p));
+	Ent (t).set (&qfields::owner, p);
 	// t.think = AD_PlasmaHitRun;
 	Ent (t).set (&qfields::think, G->AD_PlasmaHitRun);
 	// t.nextthink = time + xDelay;
@@ -1451,7 +1451,7 @@ void AD_PlasmaHitStart (int p, float xDelay)
 }
 
 // vr_ad_upgrades_test.qc:492
-void AD_UpgradesTest (float request, int p)
+void AD_UpgradesTest (float request, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_UpgradesTest);
@@ -1465,19 +1465,19 @@ void AD_UpgradesTest (float request, int p)
 		// entity os5 = self;
 		os5 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
+		G->self = p;
 		// VR_WeaponUtil_EntAddWeapon(p, WID_LIGHTNING);
 		qc::VR_WeaponUtil_EntAddWeapon(p, 11.0f);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_LIGHTNING, 0, WeaponIdToBaseClipSize(WID_LIGHTNING));
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(11.0f);
 		qc::VRGiveEntWeapon(p, G->TRUE_, 11.0f, 0.0f, F(OFS_RETURN));
 		// p.weaponinst.wi_adup = ad_IT_UPGRADE_LG;
-		Ent (E(p)->weaponinst).set (&qfields::wi_adup, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		E(p)->weaponinst.set (&qfields::wi_adup, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// p.weaponmodel = WeaponIdToModel(WID_LIGHTNING, 0); // (AD_SyncWeaponModels: the upgraded one)
 		I(OFS_RETURN) = qc::WeaponIdToModel(11.0f, 0.0f);
-		Ent (p).set (&qfields::weaponmodel, game::Str (I(OFS_RETURN)));
+		p.set (&qfields::weaponmodel, game::Str (I(OFS_RETURN)));
 		// p.ammo_cells = 100;
-		Ent (p).set (&qfields::ammo_cells, 100.0f);
+		p.set (&qfields::ammo_cells, 100.0f);
 		// AD_SyncWeaponModels(p);
 		qc::AD_SyncWeaponModels(p);
 		// self = os5;
@@ -1493,19 +1493,19 @@ void AD_UpgradesTest (float request, int p)
 		// entity os6 = self;
 		os6 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
+		G->self = p;
 		// VR_WeaponUtil_EntAddWeapon(p, WID_LIGHTNING);
 		qc::VR_WeaponUtil_EntAddWeapon(p, 11.0f);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_LIGHTNING, 0, WeaponIdToBaseClipSize(WID_LIGHTNING));
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(11.0f);
 		qc::VRGiveEntWeapon(p, G->TRUE_, 11.0f, 0.0f, F(OFS_RETURN));
 		// p.weaponinst.wi_adup = ad_IT_UPGRADE_LG;
-		Ent (E(p)->weaponinst).set (&qfields::wi_adup, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		E(p)->weaponinst.set (&qfields::wi_adup, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// p.weaponmodel = WeaponIdToModel(WID_LIGHTNING, 0); // (AD_SyncWeaponModels: the upgraded one)
 		I(OFS_RETURN) = qc::WeaponIdToModel(11.0f, 0.0f);
-		Ent (p).set (&qfields::weaponmodel, game::Str (I(OFS_RETURN)));
+		p.set (&qfields::weaponmodel, game::Str (I(OFS_RETURN)));
 		// p.ammo_cells = 100;
-		Ent (p).set (&qfields::ammo_cells, 100.0f);
+		p.set (&qfields::ammo_cells, 100.0f);
 		// AD_SyncWeaponModels(p);
 		qc::AD_SyncWeaponModels(p);
 		// VR_Scene_HoldGiven(p, cVR_MainHand);
@@ -1513,7 +1513,7 @@ void AD_UpgradesTest (float request, int p)
 		// self = os6;
 		G->self = Ent (os6);
 		// VR_Test_BeginFlags("adplasmabolt", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTR(71061, "adplasmabolt"), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(71061, "adplasmabolt"), G->TRUE_);
 		// vr_adpb_phase = 0;
 		G->vr_adpb_phase = 0.0f;
 		// vr_adpb_frames = 0;
@@ -1527,9 +1527,9 @@ void AD_UpgradesTest (float request, int p)
 		// entity t6 = spawn();
 		t6 = bi::spawn ().ofs ();
 		// t6.classname = "vr_adsa_timer";
-		Ent (t6).set (&qfields::classname, game::Str (QSTR(71059, "vr_adsa_timer")));
+		Ent (t6).set (&qfields::classname, QSTRS(71059, "vr_adsa_timer"));
 		// t6.owner = p;
-		Ent (t6).set (&qfields::owner, Ent (p));
+		Ent (t6).set (&qfields::owner, p);
 		// t6.think = AD_PlasmaBoltTestRun;
 		Ent (t6).set (&qfields::think, G->AD_PlasmaBoltTestRun);
 		// t6.nextthink = time + 0.001;
@@ -1543,7 +1543,7 @@ void AD_UpgradesTest (float request, int p)
 	if (request == 105.0f)
 	{
 		// VR_Test_BeginFlags("adplasmahit", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTR(71063, "adplasmahit"), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(71063, "adplasmahit"), G->TRUE_);
 		// VR_Test_Check(VRGetEntWeapon(p, cVR_MainHand) == WID_LIGHTNING && (p.weaponinst.wi_adup & ad_IT_UPGRADE_LG) &&
 		t0 = E(p)->weapon;
 		t3 = t0 + (E(p)->weapon2 * 0.0f);
@@ -1562,7 +1562,7 @@ void AD_UpgradesTest (float request, int p)
 		// VRGetEntWeapon(p, cVR_MainHand), p.weaponmodel));
 		t3 = E(p)->weapon;
 		bi::sprintf (QSTRS(71064, "the Plasma Gun still in the main hand (weapon %g, model %s)"), t3 + (E(p)->weapon2 * 0.0f), E(p)->weaponmodel.bits ());
-		qc::VR_Test_Check(t2_77533, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t2_77533, game::Str (QI(F(OFS_RETURN))));
 		// AD_PlasmaHitStart(p, 0);
 		qc::AD_PlasmaHitStart(p, 0.0f);
 		// return;
@@ -1572,7 +1572,7 @@ void AD_UpgradesTest (float request, int p)
 	if (request == 103.0f)
 	{
 		// VR_Test_BeginFlags("adplasmahit", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTR(71063, "adplasmahit"), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(71063, "adplasmahit"), G->TRUE_);
 		// makevectors('0 1 0' * p.angles_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 		// entity os4 = self;
@@ -1597,7 +1597,7 @@ void AD_UpgradesTest (float request, int p)
 			frame.loop ();
 			if (!e4) break;
 			// if(e4 != p && e4.weaponinst != world && e4.weaponinst.wi_adup && vlen(e4.origin - at4) < 64)
-			t2_77533 = e4 != p;
+			t2_77533 = e4 != p.ofs ();
 			if (QI(t2_77533))
 			{
 				t5 = E(e4)->weaponinst != G->world;
@@ -1637,7 +1637,7 @@ void AD_UpgradesTest (float request, int p)
 			ternary = QSTR(71066, "(none)");
 		}
 		bi::sprintf (QSTRS(71065, "the toolgun's Plasma Gun laid, model %s"), ternary);
-		qc::VR_Test_Check(t2_77533, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t2_77533, game::Str (QI(F(OFS_RETURN))));
 		// AD_PlasmaHitStart(p, 0.05);
 		qc::AD_PlasmaHitStart(p, 0.0500000007f);
 		// return;
@@ -1669,7 +1669,7 @@ void AD_UpgradesTest (float request, int p)
 			frame.loop ();
 			if (!e) break;
 			// if(e != p && e.weaponinst != world && e.weaponinst.wi_adup && vlen(e.origin - at) < 64)
-			t2_77533 = e != p;
+			t2_77533 = e != p.ofs ();
 			if (QI(t2_77533))
 			{
 				t5 = E(e)->weaponinst != G->world;
@@ -1706,12 +1706,12 @@ void AD_UpgradesTest (float request, int p)
 		t2_77533 = w != G->world.ofs ();
 		if (QI(t2_77533))
 		{
-			F(OFS_RETURN) = qc::AD_Widowmaker(QI(E(w)->weaponinst.bits ()));
+			F(OFS_RETURN) = qc::AD_Widowmaker(E(w)->weaponinst);
 		}
 		ok = (t2_77533 && F(OFS_RETURN)) && (got == tube);
 		// AD_WidowCheck("the toolgun's Widowmaker comes loaded", ok, sprintf("%g of %g", got, tube));
 		bi::sprintf (QSTRS(71068, "%g of %g"), got, tube);
-		qc::AD_WidowCheck(QSTR(71067, "the toolgun's Widowmaker comes loaded"), ok, QI(F(OFS_RETURN)));
+		qc::AD_WidowCheck(QSTRS(71067, "the toolgun's Widowmaker comes loaded"), ok, game::Str (QI(F(OFS_RETURN))));
 		// return;
 		return;
 	}
@@ -1721,19 +1721,19 @@ void AD_UpgradesTest (float request, int p)
 		// entity os2 = self;
 		os2 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
+		G->self = p;
 		// VR_WeaponUtil_EntAddWeapon(p, WID_SUPER_SHOTGUN);
 		qc::VR_WeaponUtil_EntAddWeapon(p, 5.0f);
 		// VRGiveEntWeapon(p, cVR_OffHand, WID_SUPER_SHOTGUN, 0, 0);
 		qc::VRGiveEntWeapon(p, G->cVR_OffHand, 5.0f, 0.0f, 0.0f);
 		// p.weaponinst2.wi_adup = ad_IT_UPGRADE_SSG;
-		Ent (E(p)->weaponinst2).set (&qfields::wi_adup, G->VR_ATT_DAGGER_);
+		E(p)->weaponinst2.set (&qfields::wi_adup, G->VR_ATT_DAGGER_);
 		// p.weaponmodel2 = WeaponIdToModel(WID_SUPER_SHOTGUN, 0);
-		Ent (p).set (&qfields::weaponmodel2, game::Str (qc::WeaponIdToModel(5.0f, 0.0f)));
+		p.set (&qfields::weaponmodel2, game::Str (qc::WeaponIdToModel(5.0f, 0.0f)));
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 		// p.ammo_shells = 100;
-		Ent (p).set (&qfields::ammo_shells, 100.0f);
+		p.set (&qfields::ammo_shells, 100.0f);
 		// AD_SyncWeaponModels(p);
 		qc::AD_SyncWeaponModels(p);
 		// VR_Scene_HoldGiven(p, cVR_OffHand); // (held, the mock's grip unpressed: else let go its first frame, grip mode 0)
@@ -1743,9 +1743,9 @@ void AD_UpgradesTest (float request, int p)
 		// entity t2 = spawn();
 		t2 = bi::spawn ().ofs ();
 		// t2.classname = "vr_adsa_timer";
-		Ent (t2).set (&qfields::classname, game::Str (QSTR(71059, "vr_adsa_timer")));
+		Ent (t2).set (&qfields::classname, QSTRS(71059, "vr_adsa_timer"));
 		// t2.owner = p;
-		Ent (t2).set (&qfields::owner, Ent (p));
+		Ent (t2).set (&qfields::owner, p);
 		// t2.think = AD_WidowTubeTestRun;
 		Ent (t2).set (&qfields::think, G->AD_WidowTubeTestRun);
 		// t2.nextthink = time + 0.5;
@@ -1761,20 +1761,20 @@ void AD_UpgradesTest (float request, int p)
 		// entity os = self;
 		os = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
+		G->self = p;
 		// VR_WeaponUtil_EntAddWeapon(p, WID_LIGHTNING);
 		qc::VR_WeaponUtil_EntAddWeapon(p, 11.0f);
 		// VRGiveEntWeapon(p, cVR_OffHand, WID_LIGHTNING, 0, WeaponIdToBaseClipSize(WID_LIGHTNING));
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(11.0f);
 		qc::VRGiveEntWeapon(p, G->cVR_OffHand, 11.0f, 0.0f, F(OFS_RETURN));
 		// p.weaponinst2.wi_adup = ad_IT_UPGRADE_LG;
-		Ent (E(p)->weaponinst2).set (&qfields::wi_adup, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		E(p)->weaponinst2.set (&qfields::wi_adup, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// p.weaponmodel2 = WeaponIdToModel(WID_LIGHTNING, 0); // (AD_SyncWeaponModels: the upgraded one)
-		Ent (p).set (&qfields::weaponmodel2, game::Str (qc::WeaponIdToModel(11.0f, 0.0f)));
+		p.set (&qfields::weaponmodel2, game::Str (qc::WeaponIdToModel(11.0f, 0.0f)));
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 		// p.ammo_cells = 100;
-		Ent (p).set (&qfields::ammo_cells, 100.0f);
+		p.set (&qfields::ammo_cells, 100.0f);
 		// AD_SyncWeaponModels(p);
 		qc::AD_SyncWeaponModels(p);
 		// VR_Scene_HoldGiven(p, cVR_OffHand); // (held, the mock's grip unpressed: else let go its first frame, grip mode 0)
@@ -1784,9 +1784,9 @@ void AD_UpgradesTest (float request, int p)
 		// entity t = spawn();
 		t = bi::spawn ().ofs ();
 		// t.classname = "vr_adsa_timer";
-		Ent (t).set (&qfields::classname, game::Str (QSTR(71059, "vr_adsa_timer")));
+		Ent (t).set (&qfields::classname, QSTRS(71059, "vr_adsa_timer"));
 		// t.owner = p;
-		Ent (t).set (&qfields::owner, Ent (p));
+		Ent (t).set (&qfields::owner, p);
 		// t.think = AD_PlasmaCellTestRun;
 		Ent (t).set (&qfields::think, G->AD_PlasmaCellTestRun);
 		// t.nextthink = time + 0.5;
@@ -1810,20 +1810,20 @@ void AD_UpgradesTest (float request, int p)
 	side = G->v_right;
 	// vr_adsa_z1 = AD_TestSpawn("monster_zombie", ad_monster_zombie, p.origin + flat * 96 - side * 48);
 	v0 = E(p)->origin + (flat * 96.0f);
-	G->vr_adsa_z1 = Ent (qc::AD_TestSpawn(QSTR(53635, "monster_zombie"), G->ad_monster_zombie.num (), v0 - (side * 48.0f)));
+	G->vr_adsa_z1 = Ent (qc::AD_TestSpawn(QSTRS(53635, "monster_zombie"), G->ad_monster_zombie, v0 - (side * 48.0f)));
 	// vr_adsa_z2 = AD_TestSpawn("monster_zombie", ad_monster_zombie, p.origin + flat * 96 + side * 48);
 	v0 = E(p)->origin + (flat * 96.0f);
-	G->vr_adsa_z2 = Ent (qc::AD_TestSpawn(QSTR(53635, "monster_zombie"), G->ad_monster_zombie.num (), v0 + (side * 48.0f)));
+	G->vr_adsa_z2 = Ent (qc::AD_TestSpawn(QSTRS(53635, "monster_zombie"), G->ad_monster_zombie, v0 + (side * 48.0f)));
 	// vr_adsa_z3 = AD_TestSpawn("monster_zombie", ad_monster_zombie, p.origin + flat * 160);
-	G->vr_adsa_z3 = Ent (qc::AD_TestSpawn(QSTR(53635, "monster_zombie"), G->ad_monster_zombie.num (), E(p)->origin + (flat * 160.0f)));
+	G->vr_adsa_z3 = Ent (qc::AD_TestSpawn(QSTRS(53635, "monster_zombie"), G->ad_monster_zombie, E(p)->origin + (flat * 160.0f)));
 	// vr_adsa_k = AD_TestSpawn("monster_knight", ad_monster_knight, p.origin + flat * 224);
-	G->vr_adsa_k = Ent (qc::AD_TestSpawn(QSTR(53524, "monster_knight"), G->ad_monster_knight.num (), E(p)->origin + (flat * 224.0f)));
+	G->vr_adsa_k = Ent (qc::AD_TestSpawn(QSTRS(53524, "monster_knight"), G->ad_monster_knight, E(p)->origin + (flat * 224.0f)));
 	// entity t = spawn();
 	t_77530 = bi::spawn ().ofs ();
 	// t.classname = "vr_adsa_timer";
-	Ent (t_77530).set (&qfields::classname, game::Str (QSTR(71059, "vr_adsa_timer")));
+	Ent (t_77530).set (&qfields::classname, QSTRS(71059, "vr_adsa_timer"));
 	// t.owner = p;
-	Ent (t_77530).set (&qfields::owner, Ent (p));
+	Ent (t_77530).set (&qfields::owner, p);
 	// t.think = AD_ShadowAxeTestRun;
 	Ent (t_77530).set (&qfields::think, G->AD_ShadowAxeTestRun);
 	// t.nextthink = time + 2;
@@ -1856,31 +1856,31 @@ void ArrayGet_holstered_25006 ()
 void AD_ShadowAxeCheck ()
 {
 	float *const qg = qcvm->globals;
-	qc::AD_ShadowAxeCheck (I(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::AD_ShadowAxeCheck (game::Str (I(OFS_PARM0)), F(OFS_PARM1), game::Str (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void AD_PlasmaCheck ()
 {
 	float *const qg = qcvm->globals;
-	qc::AD_PlasmaCheck (I(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::AD_PlasmaCheck (game::Str (I(OFS_PARM0)), F(OFS_PARM1), game::Str (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void AD_ShadowAxeGive ()
 {
 	float *const qg = qcvm->globals;
-	qc::AD_ShadowAxeGive (I(OFS_PARM0), F(OFS_PARM1));
+	qc::AD_ShadowAxeGive (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void AD_ShadowAxeBlow ()
 {
 	float *const qg = qcvm->globals;
-	qc::AD_ShadowAxeBlow (I(OFS_PARM0), I(OFS_PARM1));
+	qc::AD_ShadowAxeBlow (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void AD_ShadowAxeGone ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_ShadowAxeGone (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::AD_ShadowAxeGone (Ent (I(OFS_PARM0)));
 }
 void AD_ShadowAxeTestRun ()
 {
@@ -1903,7 +1903,7 @@ void AD_PlasmaCellTestRun ()
 void AD_WidowCheck ()
 {
 	float *const qg = qcvm->globals;
-	qc::AD_WidowCheck (I(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::AD_WidowCheck (game::Str (I(OFS_PARM0)), F(OFS_PARM1), game::Str (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void AD_WidowFireRun ()
@@ -1927,13 +1927,13 @@ void AD_PlasmaHitRun ()
 void AD_PlasmaHitStart ()
 {
 	float *const qg = qcvm->globals;
-	qc::AD_PlasmaHitStart (I(OFS_PARM0), F(OFS_PARM1));
+	qc::AD_PlasmaHitStart (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void AD_UpgradesTest ()
 {
 	float *const qg = qcvm->globals;
-	qc::AD_UpgradesTest (F(OFS_PARM0), I(OFS_PARM1));
+	qc::AD_UpgradesTest (F(OFS_PARM0), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 } // namespace qct

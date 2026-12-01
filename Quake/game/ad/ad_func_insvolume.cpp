@@ -43,7 +43,7 @@ namespace qc
 {
 
 // ad/ad_func_insvolume.qc:35
-float ad_func_insvolume_check (int ad_targ)
+float ad_func_insvolume_check (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_insvolume_check);
@@ -64,7 +64,7 @@ float ad_func_insvolume_check (int ad_targ)
 	// if (ad_targ.ad_estate & ad_ESTATE_BLOCK) { ad_targ.ad_touching = world; return ad_TRUE; }
 	if ((float)((int)E(ad_targ)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
-		Ent (ad_targ).set (&qfields::ad_touching, G->world);
+		ad_targ.set (&qfields::ad_touching, G->world);
 		return G->TRUE_;
 	}
 	// if (ad_targ.flags & ad_FL_MONSTER) {
@@ -79,7 +79,7 @@ float ad_func_insvolume_check (int ad_targ)
 		if (QF(t0) && QF(t7))
 		{
 			// ad_targ.ad_touching = world;
-			Ent (ad_targ).set (&qfields::ad_touching, G->world);
+			ad_targ.set (&qfields::ad_touching, G->world);
 			// return ad_TRUE;
 			return G->TRUE_;
 		}
@@ -123,9 +123,9 @@ float ad_func_insvolume_check (int ad_targ)
 	if (QF(t0) || QF(t7))
 	{
 		// ad_targ.ad_touching = world;
-		Ent (ad_targ).set (&qfields::ad_touching, G->world);
+		ad_targ.set (&qfields::ad_touching, G->world);
 		// self.owner.ad_targetnumber = ad_NEGATIVE;
-		Ent (self->owner).set (&qfields::ad_targetnumber, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+		self->owner.set (&qfields::ad_targetnumber, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -144,9 +144,9 @@ float ad_func_insvolume_check (int ad_targ)
 	if (QF(t0) || QF(t7))
 	{
 		// ad_targ.ad_touching = world;
-		Ent (ad_targ).set (&qfields::ad_touching, G->world);
+		ad_targ.set (&qfields::ad_touching, G->world);
 		// self.owner.ad_targetnumber = ad_NEGATIVE;
-		Ent (self->owner).set (&qfields::ad_targetnumber, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+		self->owner.set (&qfields::ad_targetnumber, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -181,13 +181,13 @@ float ad_func_insvolume_check (int ad_targ)
 		return 0.0f;
 	}
 	// self.owner.ad_targetnumber = ad_TRUE;
-	Ent (self->owner).set (&qfields::ad_targetnumber, G->TRUE_);
+	self->owner.set (&qfields::ad_targetnumber, G->TRUE_);
 	// return ad_FALSE;
 	return 0.0f;
 }
 
 // ad/ad_func_insvolume.qc:106
-void ad_func_insvolume_add (int ad_targ)
+void ad_func_insvolume_add (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_insvolume_add);
@@ -195,40 +195,40 @@ void ad_func_insvolume_add (int ad_targ)
 	// if (self.ad_tno1 == world) { self.ad_tno1 = ad_targ; ad_targ.ad_touching = self; }
 	if (self->ad_tno1 == G->world)
 	{
-		self.set (&qfields::ad_tno1, Ent (ad_targ));
-		Ent (ad_targ).set (&qfields::ad_touching, G->self);
+		self.set (&qfields::ad_tno1, ad_targ);
+		ad_targ.set (&qfields::ad_touching, G->self);
 		// };
 		return;
 	}
 	// else if (self.ad_tno2 == world) { self.ad_tno2 = ad_targ; ad_targ.ad_touching = self; }
 	if (self->ad_tno2 == G->world)
 	{
-		self.set (&qfields::ad_tno2, Ent (ad_targ));
-		Ent (ad_targ).set (&qfields::ad_touching, G->self);
+		self.set (&qfields::ad_tno2, ad_targ);
+		ad_targ.set (&qfields::ad_touching, G->self);
 		// };
 		return;
 	}
 	// else if (self.ad_tno3 == world) { self.ad_tno3 = ad_targ; ad_targ.ad_touching = self; }
 	if (self->ad_tno3 == G->world)
 	{
-		self.set (&qfields::ad_tno3, Ent (ad_targ));
-		Ent (ad_targ).set (&qfields::ad_touching, G->self);
+		self.set (&qfields::ad_tno3, ad_targ);
+		ad_targ.set (&qfields::ad_touching, G->self);
 		// };
 		return;
 	}
 	// else if (self.ad_tno4 == world) { self.ad_tno4 = ad_targ; ad_targ.ad_touching = self; }
 	if (self->ad_tno4 == G->world)
 	{
-		self.set (&qfields::ad_tno4, Ent (ad_targ));
-		Ent (ad_targ).set (&qfields::ad_touching, G->self);
+		self.set (&qfields::ad_tno4, ad_targ);
+		ad_targ.set (&qfields::ad_touching, G->self);
 		// };
 		return;
 	}
 	// else if (self.ad_tno5 == world) { self.ad_tno5 = ad_targ; ad_targ.ad_touching = self; }
 	if (self->ad_tno5 == G->world)
 	{
-		self.set (&qfields::ad_tno5, Ent (ad_targ));
-		Ent (ad_targ).set (&qfields::ad_touching, G->self);
+		self.set (&qfields::ad_tno5, ad_targ);
+		ad_targ.set (&qfields::ad_touching, G->self);
 		// };
 		return;
 	}
@@ -355,7 +355,7 @@ void ad_func_insvolume_touch ()
 	if (E(G->other)->ad_touching == G->world)
 	{
 		// ad_func_insvolume_add(other);
-		qc::ad_func_insvolume_add(G->other.ofs ());
+		qc::ad_func_insvolume_add(G->other);
 	}
 	// };
 }
@@ -453,34 +453,34 @@ void ad_func_insvolume_controller_think ()
 	if (QF(t0) || QF(t1))
 	{
 		// if (ad_func_insvolume_check(self.owner.ad_tno1) == ad_TRUE) self.owner.ad_tno1 = world;
-		F(OFS_RETURN) = qc::ad_func_insvolume_check(QI(E(self->owner)->ad_tno1.bits ()));
+		F(OFS_RETURN) = qc::ad_func_insvolume_check(Ent (QI(E(self->owner)->ad_tno1.bits ())));
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
-			Ent (self->owner).set (&qfields::ad_tno1, G->world);
+			self->owner.set (&qfields::ad_tno1, G->world);
 		}
 		// if (ad_func_insvolume_check(self.owner.ad_tno2) == ad_TRUE) self.owner.ad_tno2 = world;
-		F(OFS_RETURN) = qc::ad_func_insvolume_check(QI(E(self->owner)->ad_tno2.bits ()));
+		F(OFS_RETURN) = qc::ad_func_insvolume_check(Ent (QI(E(self->owner)->ad_tno2.bits ())));
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
-			Ent (self->owner).set (&qfields::ad_tno2, G->world);
+			self->owner.set (&qfields::ad_tno2, G->world);
 		}
 		// if (ad_func_insvolume_check(self.owner.ad_tno3) == ad_TRUE) self.owner.ad_tno3 = world;
-		F(OFS_RETURN) = qc::ad_func_insvolume_check(QI(E(self->owner)->ad_tno3.bits ()));
+		F(OFS_RETURN) = qc::ad_func_insvolume_check(Ent (QI(E(self->owner)->ad_tno3.bits ())));
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
-			Ent (self->owner).set (&qfields::ad_tno3, G->world);
+			self->owner.set (&qfields::ad_tno3, G->world);
 		}
 		// if (ad_func_insvolume_check(self.owner.ad_tno4) == ad_TRUE) self.owner.ad_tno4 = world;
-		F(OFS_RETURN) = qc::ad_func_insvolume_check(QI(E(self->owner)->ad_tno4.bits ()));
+		F(OFS_RETURN) = qc::ad_func_insvolume_check(Ent (QI(E(self->owner)->ad_tno4.bits ())));
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
-			Ent (self->owner).set (&qfields::ad_tno4, G->world);
+			self->owner.set (&qfields::ad_tno4, G->world);
 		}
 		// if (ad_func_insvolume_check(self.owner.ad_tno5) == ad_TRUE) self.owner.ad_tno5 = world;
-		F(OFS_RETURN) = qc::ad_func_insvolume_check(QI(E(self->owner)->ad_tno5.bits ()));
+		F(OFS_RETURN) = qc::ad_func_insvolume_check(Ent (QI(E(self->owner)->ad_tno5.bits ())));
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
-			Ent (self->owner).set (&qfields::ad_tno5, G->world);
+			self->owner.set (&qfields::ad_tno5, G->world);
 		}
 		// if (self.owner.ad_targetnumber == ad_TRUE) {
 		if (E(self->owner)->ad_targetnumber == G->TRUE_)
@@ -488,10 +488,10 @@ void ad_func_insvolume_controller_think ()
 			// if (self.owner.target != "") {
 			if (!QI(QCPP_SNE(E(self->owner)->target, QSTR(53425, "")))) goto s523810;
 			// ad_trigger_strs(self.owner.target, self.owner);
-			qc::ad_trigger_strs(QI(E(self->owner)->target.bits ()), QI(self->owner.bits ()));
+			qc::ad_trigger_strs(game::Str (QI(E(self->owner)->target.bits ())), self->owner);
 			// if (self.owner.wait < 0) self.owner.target = "";
 			if (!(E(self->owner)->wait < 0.0f)) goto s523810;
-			Ent (self->owner).set (&qfields::target, game::Str (QSTR(53425, "")));
+			self->owner.set (&qfields::target, QSTRS(53425, ""));
 			// };
 			return;
 		}
@@ -501,10 +501,10 @@ void ad_func_insvolume_controller_think ()
 			// if (self.owner.message != "") {
 			if (!QI(QCPP_SNE(E(self->owner)->message, QSTR(53425, "")))) goto s523810;
 			// ad_trigger_strs(self.owner.message, self.owner);
-			qc::ad_trigger_strs(QI(E(self->owner)->message.bits ()), QI(self->owner.bits ()));
+			qc::ad_trigger_strs(game::Str (QI(E(self->owner)->message.bits ())), self->owner);
 			// if (self.owner.wait < 0) self.owner.message = "";
 			if (!(E(self->owner)->wait < 0.0f)) goto s523810;
-			Ent (self->owner).set (&qfields::message, game::Str (QSTR(53425, "")));
+			self->owner.set (&qfields::message, QSTRS(53425, ""));
 			// };
 			return;
 		}
@@ -512,7 +512,7 @@ void ad_func_insvolume_controller_think ()
 		if (QI(QCPP_SNE(E(self->owner)->ad_target2, QSTR(53425, ""))))
 		{
 			// ad_trigger_strs(self.owner.ad_target2, self.owner);
-			qc::ad_trigger_strs(QI(E(self->owner)->ad_target2.bits ()), QI(self->owner.bits ()));
+			qc::ad_trigger_strs(game::Str (QI(E(self->owner)->ad_target2.bits ())), self->owner);
 		}
 		// };
 	}
@@ -532,24 +532,24 @@ void ad_func_insvolume_controller_setup ()
 		self.set (&qfields::ad_attachment, bi::spawn ());
 	}
 	// self.ad_attachment.owner = self;
-	Ent (self->ad_attachment).set (&qfields::owner, G->self);
+	self->ad_attachment.set (&qfields::owner, G->self);
 	// self.ad_attachment.ad_classtype = ad_CT_CONTROL;
-	Ent (self->ad_attachment).set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
+	self->ad_attachment.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-	Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
+	self->ad_attachment.set (&qfields::movetype, 0.0f);
 	// self.ad_attachment.solid = ad_SOLID_NOT;
-	Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
+	self->ad_attachment.set (&qfields::solid, 0.0f);
 	// self.oldorigin = ad_bmodel_origin(self);
-	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self));
 	// setorigin(self.ad_attachment, self.oldorigin + '0 0 32');
 	bi::setorigin (self->ad_attachment, self->oldorigin + glm::vec3(0.0f, 0.0f, 32.0f));
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_attachment.think = ad_func_insvolume_controller_think;
-	Ent (self->ad_attachment).set (&qfields::think, G->ad_func_insvolume_controller_think);
+	self->ad_attachment.set (&qfields::think, G->ad_func_insvolume_controller_think);
 	// self.ad_attachment.nextthink = time + 0.1 + self.delay;
 	t1 = QI((G->time + 0.100000001f) + self->delay);
-	Ent (self->ad_attachment).set (&qfields::nextthink, QF(t1));
+	self->ad_attachment.set (&qfields::nextthink, QF(t1));
 	// };
 }
 
@@ -579,7 +579,7 @@ void ad_func_insidevolume ()
 	// self.pos1 = self.size * 0.5;
 	game::self ().set (&qfields::pos1, E(G->self)->size * 0.5f);
 	// self.pos2 = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
 	QSETV3(G->self, fld::pos2, 523874, QV(OFS_RETURN));
 	// self.dest1 = self.pos2 - self.pos1;
 	game::self ().set (&qfields::dest1, E(G->self)->pos2 - E(G->self)->pos1);
@@ -648,12 +648,12 @@ namespace qct
 void ad_func_insvolume_check ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_func_insvolume_check (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::ad_func_insvolume_check (Ent (I(OFS_PARM0)));
 }
 void ad_func_insvolume_add ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_insvolume_add (I(OFS_PARM0));
+	qc::ad_func_insvolume_add (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_func_insvolume_touch ()

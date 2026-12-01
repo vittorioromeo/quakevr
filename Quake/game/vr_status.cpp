@@ -35,7 +35,7 @@ namespace qc
 {
 
 // vr_status.qc:24
-void VR_Status_Soak (int e, float xLevel)
+void VR_Status_Soak (Ent e, float xLevel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Status_Soak);
@@ -43,15 +43,15 @@ void VR_Status_Soak (int e, float xLevel)
 	if (xLevel >= 1.0f)
 	{
 		// e.st_wet_t = time;
-		Ent (e).set (&qfields::st_wet_t, G->time);
+		e.set (&qfields::st_wet_t, G->time);
 		// e.st_wet_level = xLevel;
-		Ent (e).set (&qfields::st_wet_level, xLevel);
+		e.set (&qfields::st_wet_level, xLevel);
 	}
 	// };
 }
 
 // vr_status.qc:34
-float VR_Status_Wet (int e)
+float VR_Status_Wet (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Status_Wet);
@@ -104,7 +104,7 @@ float VR_Status_Wet (int e)
 }
 
 // vr_status.qc:55
-float VR_Status (int e)
+float VR_Status (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Status);
@@ -148,7 +148,7 @@ float VR_Status (int e)
 }
 
 // vr_status.qc:78
-void VR_Status_Ignite (int e, int xBy)
+void VR_Status_Ignite (Ent e, Ent xBy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Status_Ignite);
@@ -161,7 +161,7 @@ void VR_Status_Ignite (int e, int xBy)
 }
 
 // vr_status.qc:84
-void VR_Status_Douse (int e, int xWhy)
+void VR_Status_Douse (Ent e, game::Str xWhy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Status_Douse);
@@ -169,7 +169,7 @@ void VR_Status_Douse (int e, int xWhy)
 	if (E(e)->burn_fire != G->world)
 	{
 		// VR_Burn_Out(e.burn_fire, xWhy);
-		qc::VR_Burn_Out(QI(E(e)->burn_fire.bits ()), xWhy);
+		qc::VR_Burn_Out(E(e)->burn_fire, xWhy);
 	}
 	// };
 }
@@ -181,29 +181,29 @@ namespace qct
 void VR_Status_Soak ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Status_Soak (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_Status_Soak (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_Status_Wet ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Status_Wet (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Status_Wet (Ent (I(OFS_PARM0)));
 }
 void VR_Status ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Status (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Status (Ent (I(OFS_PARM0)));
 }
 void VR_Status_Ignite ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Status_Ignite (I(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_Status_Ignite (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_Status_Douse ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Status_Douse (I(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_Status_Douse (Ent (I(OFS_PARM0)), game::Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 } // namespace qct

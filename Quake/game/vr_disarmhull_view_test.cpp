@@ -161,7 +161,7 @@ void VR_DHV_Frame ()
 		// localcmd("screenshot\n");
 		bi::localcmd (QSTRS(58264, "screenshot\n"));
 		// VR_AGT_Print(sprintf("disarmhullview: %s", wn));
-		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73870, "disarmhullview: %s"), wn).bits ()));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73870, "disarmhullview: %s"), wn).bits ())));
 		// vr_dhv_t0 = time;
 		G->vr_dhv_t0 = G->time;
 		// vr_agt_step = 3;
@@ -191,7 +191,7 @@ void VR_DHV_Frame ()
 		// vr_agk_test_hold = 0;
 		G->vr_agk_test_hold = 0.0f;
 		// VR_AGT_Remove(g);
-		qc::VR_AGT_Remove(g_);
+		qc::VR_AGT_Remove(Ent (g_));
 		// vr_agt_grunt = world;
 		G->vr_agt_grunt = G->world;
 		// vr_dhv_w = vr_dhv_w + 1;

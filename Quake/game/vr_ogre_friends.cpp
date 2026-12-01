@@ -48,7 +48,7 @@ int VR_Ogre_FriendOnLob (float deg)
 	// entity probe = spawn();
 	probe = bi::spawn ().ofs ();
 	// OgreGrenadeAim(probe);
-	qc::OgreGrenadeAim(probe);
+	qc::OgreGrenadeAim(Ent (probe));
 	// vector vel = probe.velocity;
 	vel = E(probe)->velocity;
 	// remove(probe);
@@ -86,7 +86,7 @@ int VR_Ogre_FriendOnLob (float deg)
 		}
 		qc::VR_AG_ArcBurst(self->origin, ternary_77506, G->cVR_OffHand);
 		// if(VR_AI_IsFriend(vr_ag_arc_hit))
-		t0 = qc::VR_AI_IsFriend(G->vr_ag_arc_hit.ofs ()) != 0.0f;
+		t0 = qc::VR_AI_IsFriend(G->vr_ag_arc_hit) != 0.0f;
 		if (t0)
 		{
 			// return vr_ag_arc_hit;
@@ -165,7 +165,7 @@ float VR_Ogre_FriendHold ()
 	// if(!VR_AI_FriendCare(VR_Ogre_FriendInWay(), care, giveup, cvar_hget(cvarh_vr_ogre_friendly_step), max(2, giveup)))
 	t0 = QF (qc::VR_Ogre_FriendInWay());
 	t1 = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_step);
-	t0 = qc::VR_AI_FriendCare(QI(t0), care, giveup, t1, qbi::max_(2.0f, giveup));
+	t0 = qc::VR_AI_FriendCare(Ent (QI(t0)), care, giveup, t1, qbi::max_(2.0f, giveup));
 	if (!QI(t0))
 	{
 		// vr_ogre_ff_shots = vr_ogre_ff_shots + 1;

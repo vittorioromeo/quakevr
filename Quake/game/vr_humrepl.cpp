@@ -323,7 +323,7 @@ float VR_HUM_Replace (float v)
 }
 
 // vr_humrepl.qc:140
-float VR_HUM_Category (int e, float wid, float fl)
+float VR_HUM_Category (Ent e, float wid, float fl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Category);
@@ -411,7 +411,7 @@ float VR_HUM_Category (int e, float wid, float fl)
 }
 
 // vr_humrepl.qc:184
-void VR_HUM_Look (int e)
+void VR_HUM_Look (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Look);
@@ -468,7 +468,7 @@ void VR_HUM_Look (int e)
 	{
 		ternary_77505 = 0.0f;
 	}
-	Ent (e).set (&qfields::vr_hum_look, ternary_77505);
+	e.set (&qfields::vr_hum_look, ternary_77505);
 	// VR_Attr_Look(e); // (an elite's bit kept: vr_attrs.qc)
 	qc::VR_Attr_Look(e);
 	// };
@@ -511,12 +511,12 @@ void VR_HUM_Replace ()
 void VR_HUM_Category ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_HUM_Category (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_HUM_Category (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_HUM_Look ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_HUM_Look (I(OFS_PARM0));
+	qc::VR_HUM_Look (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

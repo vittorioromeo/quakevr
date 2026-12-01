@@ -372,6 +372,7 @@ struct EyeState
     bool valid{false};      // history[cur ^ 1] holds the previous frame
     long frame{-1};         // the frame it was last resolved
     float viewProj[16]{};   // this frame's, unjittered
+    float proj[16]{};       // ... its projection alone (frame generation's camera)
     float prevViewProj[16]{};
     bool havePrev{false};
     vec3_t origin{}, angles{}, prevOrigin{}, prevAngles{};
@@ -433,6 +434,8 @@ testkit::Tally attachTally;                  // vr_temporal_attachcheck's checks
 // ---------------------------------------------------------------------------------------------------------------------
 // Helpers
 
+} // namespace (mul4, invert4: vr_temporal.hpp)
+
 void mul4(const float* a, const float* b, float* out) // out = a * b, column-major (MatrixMultiply's)
 {
     for(int c = 0; c < 4; c++)
@@ -477,6 +480,9 @@ bool invert4(const float* m, float* out)
     }
     return true;
 }
+
+namespace
+{
 
 [[nodiscard]] float halton(int index, int base)
 {
@@ -1032,6 +1038,7 @@ extern "C" void VR_TemporalProjection(float proj[16], const float view[16])
     }
     temporal::EyeState& e = state.eyes[state.eye];
     temporal::mul4(proj, view, e.viewProj);
+    ZA_MEMCPY(e.proj, proj, sizeof(e.proj));
     { // the planes from the depth terms (R_ViewMatrices: GL_FrustumMatrix, VR_OverrideProjection's near)
         const float a = proj[0 * 4 + 2], b = proj[3 * 4 + 2];
         e.nearUnits = gl_clipcontrol_able ? b / (1.f - a) : -b / (a + 1.f);
@@ -1278,7 +1285,8 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
     {
         QVR_GPU_PROFILE("dlss");
         const dlss::Inputs in{fbo, color, depth, state.motionTex, state.maskTex, state.width, state.height, state.jitter[0],
-            state.jitter[1], jump, gl_clipcontrol_able != 0}; // (jump: DLSS keeps its own history; e.valid is the TAA's)
+            state.jitter[1], jump, gl_clipcontrol_able != 0, e.proj, e.viewProj, e.havePrev ? e.prevViewProj : e.viewProj,
+            e.origin, e.angles, e.nearUnits, e.farUnits}; // (jump: DLSS keeps its own history; e.valid is the TAA's)
         if(dlss::evaluate(in))
         {
             e.valid = false;

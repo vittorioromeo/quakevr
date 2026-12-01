@@ -40,7 +40,7 @@ namespace qc
 {
 
 // vr_aimcone_test.qc:25
-void VR_AimConeTest_Place (int m, int p, float angle, float)
+void VR_AimConeTest_Place (Ent m, Ent p, float angle, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimConeTest_Place);
@@ -53,7 +53,7 @@ void VR_AimConeTest_Place (int m, int p, float angle, float)
 }
 
 // vr_aimcone_test.qc:30
-void VR_AimConeTest_Start (int p, float request)
+void VR_AimConeTest_Start (Ent p, float request)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimConeTest_Start);
@@ -145,11 +145,11 @@ void VR_AimConeTest_Start (int p, float request)
 	// best.ideal_yaw = best.angles_y;
 	Ent (best).set (&qfields::ideal_yaw, E(best)->angles.y);
 	// p.health = 1000;
-	Ent (p).set (&qfields::health, 1000.0f);
+	p.set (&qfields::health, 1000.0f);
 	// p.armorvalue = 0;
-	Ent (p).set (&qfields::armorvalue, 0.0f);
+	p.set (&qfields::armorvalue, 0.0f);
 	// p.armortype = 0;
-	Ent (p).set (&qfields::armortype, 0.0f);
+	p.set (&qfields::armortype, 0.0f);
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// self = best;
@@ -160,7 +160,7 @@ void VR_AimConeTest_Start (int p, float request)
 	if (!QI(ad))
 	{
 		// self.enemy = p;
-		game::self ().set (&qfields::enemy, Ent (p));
+		game::self ().set (&qfields::enemy, p);
 		// FoundTarget();
 		qc::FoundTarget();
 	}
@@ -170,7 +170,7 @@ void VR_AimConeTest_Start (int p, float request)
 	// if(ad && AD_HasMissile(self))
 	if (ad != 0.0f)
 	{
-		F(OFS_RETURN) = qc::AD_HasMissile(G->self.ofs ());
+		F(OFS_RETURN) = qc::AD_HasMissile(G->self);
 	}
 	if (ad && F(OFS_RETURN))
 	{
@@ -212,7 +212,7 @@ void VR_AimConeTest_Start (int p, float request)
 	// vr_act_waits0 = vr_aimcone_waits;
 	G->vr_act_waits0 = G->vr_aimcone_waits;
 	// VR_AimConeTest_Place(best, p, angle, dist);
-	qc::VR_AimConeTest_Place(best, p, angle, dist);
+	qc::VR_AimConeTest_Place(Ent (best), p, angle, dist);
 	// cvar_hget(cvarh_vr_enemy_aim_cone), cvar_hget(cvarh_vr_enemy_aim_angle), cvar_hget(cvarh_vr_enemy_aim_fire), cvar_hget(cvarh_vr_enemy_aim_delay)));
 	t0 = qbi::cvar_hget(G->cvarh_vr_enemy_aim_cone);
 	t1 = qbi::cvar_hget(G->cvarh_vr_enemy_aim_angle);
@@ -242,7 +242,7 @@ void VR_AimConeTest_Frame ()
 		if (p)
 		{
 			// VR_AimConeTest_Start(p, request);
-			qc::VR_AimConeTest_Start(p, request);
+			qc::VR_AimConeTest_Start(Ent (p), request);
 		}
 		// if(!vr_act_mon || !p)
 	}
@@ -269,7 +269,7 @@ void VR_AimConeTest_Frame ()
 			d = E(p)->origin - E(m)->origin;
 			// time - vr_act_start, fabs(VR_AimCone_Yaw(m, d)), vlen(d), m.think == VR_AimCone_HoldThink ? "hold" : "frame"));
 			t0 = G->time - G->vr_act_start;
-			t1 = qbi::fabs(qc::VR_AimCone_Yaw(m, d));
+			t1 = qbi::fabs(qc::VR_AimCone_Yaw(Ent (m), d));
 			t3 = qbi::vlen(d);
 			if (E(m)->think == G->VR_AimCone_HoldThink)
 			{
@@ -330,7 +330,7 @@ void VR_AimConeTest_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// VR_AimConeTest_Place(m, p, vr_act_angle, vr_act_dist);
-	qc::VR_AimConeTest_Place(m, p, G->vr_act_angle, G->vr_act_dist);
+	qc::VR_AimConeTest_Place(Ent (m), Ent (p), G->vr_act_angle, G->vr_act_dist);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -342,13 +342,13 @@ namespace qct
 void VR_AimConeTest_Place ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AimConeTest_Place (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	qc::VR_AimConeTest_Place (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_AimConeTest_Start ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AimConeTest_Start (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_AimConeTest_Start (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_AimConeTest_Frame ()

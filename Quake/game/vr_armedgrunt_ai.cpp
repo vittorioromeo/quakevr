@@ -91,7 +91,7 @@ float VR_AGAI_Aggression ()
 	// float() VR_AGAI_Aggression = { return max(0, cvar_hget(cvarh_vr_agrunt_ai_aggression)) * VR_AGAI_Skill(0.85, 1.2, 1.4) * VR_Attr_Mult(self, VR_ATTR_ST_AGGRESSIO
 	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_ai_aggression));
 	t0 = t0 * qc::VR_AGAI_Skill(0.850000024f, 1.20000005f, 1.39999998f);
-	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = t0 * qc::VR_Attr_Mult(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	return t0;
 }
 
@@ -104,9 +104,9 @@ float VR_AGAI_Accuracy ()
 	// float() VR_AGAI_Accuracy = { return max(0.05, max(0, cvar_hget(cvarh_vr_agrunt_ai_accuracy)) * VR_AGAI_Skill(0.8, 1.25, 1.5) * VR_Attr_Mult(self, VR_ATTR_ST_ACC
 	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_ai_accuracy));
 	t0 = t0 * qc::VR_AGAI_Skill(0.800000012f, 1.25f, 1.5f);
-	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->VR_ATT_DAGGER_);
+	t0 = t0 * qc::VR_Attr_Mult(G->self, G->VR_ATT_DAGGER_);
 	t0 = qbi::max_(0.0500000007f, t0);
-	t0 = t0 / qc::VR_AG_DazzleAim(G->self.ofs ());
+	t0 = t0 / qc::VR_AG_DazzleAim(G->self);
 	return t0;
 }
 
@@ -119,7 +119,7 @@ float VR_AGAI_Reaction ()
 	// float() VR_AGAI_Reaction = { return max(0, cvar_hget(cvarh_vr_agrunt_ai_reaction)) * VR_AGAI_Skill(1.3, 0.7, 0) * VR_Attr_Mult(self, VR_ATTR_ST_REACTION); };
 	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_ai_reaction));
 	t0 = t0 * qc::VR_AGAI_Skill(1.29999995f, 0.699999988f, 0.0f);
-	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->TRUE_);
+	t0 = t0 * qc::VR_Attr_Mult(G->self, G->TRUE_);
 	return t0;
 }
 
@@ -144,7 +144,7 @@ float VR_AGAI_FireRate ()
 	// float() VR_AGAI_FireRate = { return max(0.05, max(0, cvar_hget(cvarh_vr_agrunt_ai_firerate)) * VR_AGAI_Skill(0.9, 1.15, 1.15) * VR_Attr_Mult(self, VR_ATTR_ST_FI
 	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_ai_firerate));
 	t0 = t0 * qc::VR_AGAI_Skill(0.899999976f, 1.14999998f, 1.14999998f);
-	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->cVR_OffHand);
+	t0 = t0 * qc::VR_Attr_Mult(G->self, G->cVR_OffHand);
 	return qbi::max_(0.0500000007f, t0);
 }
 
@@ -156,7 +156,7 @@ float VR_AG_Speed ()
 	float t0;
 	// float() VR_AG_Speed = { return max(0, cvar_hget(cvarh_vr_agrunt_speed)) * VR_Attr_Mult(self, VR_ATTR_ST_SPEED); }; // (an elite's 1.25x: vr_elite_speed)
 	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_speed));
-	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t0 = t0 * qc::VR_Attr_Mult(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	return t0;
 }
 

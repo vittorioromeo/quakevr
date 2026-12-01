@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -13,56 +14,56 @@ glm::vec3 VRForwardOf (glm::vec3);
 int asPainFn (int);
 int fromPainToTouchFn (int);
 void VRSetMeleeHitSoundPlayed (float, float);
-void VR_SoundVaried (int, float, int, float, float);
+void VR_SoundVaried (game::Ent, float, game::Str, float, float);
 void VRSetAttackFinished (float, float);
 void VRSetWeaponFrame (float, float);
 void VRSetAmmoCounter (float, float);
 void VRSetWeaponFlags (float, float);
 void VRSetWeaponClipSize (float, float);
 void VRSetLavaGunFired (float, float);
-glm::vec3 VRGetHeadPos (int);
-glm::vec3 VRGetEntHandVelU (int, float);
+glm::vec3 VRGetHeadPos (game::Ent);
+glm::vec3 VRGetEntHandVelU (game::Ent, float);
 float VRGetCurrentAmmo (float);
 float VRIsAmmolessWeapon (float);
-void VRPassEntWeapon (int, float, float);
-void VRSetEntWeapon (int, float, float);
-void VRSetEntWeaponFlags (int, float, float);
-float VRGetEntWeapon (int, float);
+void VRPassEntWeapon (game::Ent, float, float);
+void VRSetEntWeapon (game::Ent, float, float);
+void VRSetEntWeaponFlags (game::Ent, float, float);
+float VRGetEntWeapon (game::Ent, float);
 int VRGetEntWeaponPtr (int, float);
 int VRGetEntWeaponFlagsPtr (int, float);
-float VRIsHandEmpty (int, float);
-void VRSetHandEmpty (int, float);
-float VRIsTouchingHandFake (int);
-float VRGetTouchingHand (int);
-float VRIsHandtouchHandFake (int);
-float VRGetHandtouchHand (int);
+float VRIsHandEmpty (game::Ent, float);
+void VRSetHandEmpty (game::Ent, float);
+float VRIsTouchingHandFake (game::Ent);
+float VRGetTouchingHand (game::Ent);
+float VRIsHandtouchHandFake (game::Ent);
+float VRGetHandtouchHand (game::Ent);
 float VRSetBit (float, float, float);
-void VRSetTeleporting (int, float);
-void VRSetOffHandGrabbingBit (int, float);
-void VRSetOffHandPrevGrabbingBit (int, float);
-void VRSetMainHandGrabbingBit (int, float);
-void VRSetMainHandPrevGrabbingBit (int, float);
-void VRSet2HAiming (int, float);
-void VRSetOffHandReloadFlickingBit (int, float);
-void VRSetOffHandPrevReloadFlickingBit (int, float);
-void VRSetMainHandReloadFlickingBit (int, float);
-void VRSetMainHandPrevReloadFlickingBit (int, float);
-float VR_FlatPlay (int);
-float VR_HandMotionTracked (int, float);
-float VR_HandButtonSwing (int, float);
-float VR_HandLinesKept (int);
-float VR_HandMotionAction (int, float);
-float VR_HandTwoFisted (int, float);
-float VR_FlatGuardHand (int);
-float VR_FlatFistGuard (int);
-float VRIsWeaponReloadingEnabled (int);
-float VRIsWeaponReloadingEnabledForInst (int, float, int);
-float VRIsWeaponReloadingEnabledForWeapon (int, float);
-float VRIsWeaponReloadingEnabledFor (int, float);
-float VRIsWeaponReloadFlickingEnabledFor (int, float);
-float VR_OwnerSpared (int);
+void VRSetTeleporting (game::Ent, float);
+void VRSetOffHandGrabbingBit (game::Ent, float);
+void VRSetOffHandPrevGrabbingBit (game::Ent, float);
+void VRSetMainHandGrabbingBit (game::Ent, float);
+void VRSetMainHandPrevGrabbingBit (game::Ent, float);
+void VRSet2HAiming (game::Ent, float);
+void VRSetOffHandReloadFlickingBit (game::Ent, float);
+void VRSetOffHandPrevReloadFlickingBit (game::Ent, float);
+void VRSetMainHandReloadFlickingBit (game::Ent, float);
+void VRSetMainHandPrevReloadFlickingBit (game::Ent, float);
+float VR_FlatPlay (game::Ent);
+float VR_HandMotionTracked (game::Ent, float);
+float VR_HandButtonSwing (game::Ent, float);
+float VR_HandLinesKept (game::Ent);
+float VR_HandMotionAction (game::Ent, float);
+float VR_HandTwoFisted (game::Ent, float);
+float VR_FlatGuardHand (game::Ent);
+float VR_FlatFistGuard (game::Ent);
+float VRIsWeaponReloadingEnabled (game::Ent);
+float VRIsWeaponReloadingEnabledForInst (game::Ent, float, game::Ent);
+float VRIsWeaponReloadingEnabledForWeapon (game::Ent, float);
+float VRIsWeaponReloadingEnabledFor (game::Ent, float);
+float VRIsWeaponReloadFlickingEnabledFor (game::Ent, float);
+float VR_OwnerSpared (game::Ent);
 int VR_Player ();
-int VR_NextPlayer (int);
+int VR_NextPlayer (game::Ent);
 int VR_PlayerAlive ();
 float VR_IsLiquid (float);
 float clamp (float, float, float);
@@ -73,8 +74,8 @@ float VR_Smooth (float);
 float VR_PointSegmentDistance (glm::vec3, glm::vec3, glm::vec3);
 float VR_SegmentDistanceEps (glm::vec3, glm::vec3, glm::vec3, glm::vec3, float, float);
 float VR_SegmentDistance (glm::vec3, glm::vec3, glm::vec3, glm::vec3);
-float VR_Rope_IsChain (int);
-float VR_Rope_Is (int);
+float VR_Rope_IsChain (game::Ent);
+float VR_Rope_Is (game::Ent);
 } // namespace qc
 namespace qct
 {

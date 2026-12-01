@@ -42,7 +42,7 @@ namespace qc
 {
 
 // vr_highlights.qc:17
-int VR_Highlight_Weapon (int inflictor, int attacker)
+int VR_Highlight_Weapon (Ent inflictor, Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Highlight_Weapon);
@@ -61,7 +61,7 @@ int VR_Highlight_Weapon (int inflictor, int attacker)
 		return QSTR(61311, "barrel");
 	}
 	// if(inflictor != attacker && inflictor != world)
-	if ((inflictor != attacker) && (inflictor != G->world.ofs ()))
+	if ((inflictor != attacker) && (inflictor != G->world))
 	{
 		// if(inflictor.classname == "thrown_weapon")
 		if (QCPP_SEQ(E(inflictor)->classname, QSTR(53762, "thrown_weapon")))
@@ -120,7 +120,7 @@ int VR_Highlight_Weapon (int inflictor, int attacker)
 }
 
 // vr_highlights.qc:43
-float VR_Highlight_Kill (int targ, int inflictor, int attacker, float isVRMelee)
+float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Highlight_Kill);
@@ -128,7 +128,7 @@ float VR_Highlight_Kill (int targ, int inflictor, int attacker, float isVRMelee)
 	float byBox, score, headshot, melee, t0;
 	int tags, c;
 	// vr_hl_what = "";
-	G->vr_hl_what = game::Str (QSTR(53425, ""));
+	G->vr_hl_what = QSTRS(53425, "");
 	// if(!highlighting() || !(targ.flags & FL_MONSTER) || targ.health > 0)
 	t0 = !bi::highlighting ();
 	if (!QI(t0))
@@ -237,7 +237,7 @@ float VR_Highlight_Kill (int targ, int inflictor, int attacker, float isVRMelee)
 }
 
 // vr_highlights.qc:104
-void VR_Highlight_Killed (int targ, float xScore, int xWhat)
+void VR_Highlight_Killed (Ent targ, float xScore, Str xWhat)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Highlight_Killed);
@@ -253,17 +253,17 @@ void VR_Highlight_Killed (int targ, float xScore, int xWhat)
 	if (E(targ)->vr_gib != 0.0f)
 	{
 		// highlight("gib", xScore + 2, targ, xWhat, 0);
-		bi::highlight (QSTRS(54301, "gib"), xScore + 2.0f, Ent (targ), Str (xWhat), 0.0f);
+		bi::highlight (QSTRS(54301, "gib"), xScore + 2.0f, targ, xWhat, 0.0f);
 		// };
 		return;
 	}
 	// highlight("kill", xScore, targ, xWhat, 0);
-	bi::highlight (QSTRS(61318, "kill"), xScore, Ent (targ), Str (xWhat), 0.0f);
+	bi::highlight (QSTRS(61318, "kill"), xScore, targ, xWhat, 0.0f);
 	// };
 }
 
 // vr_highlights.qc:122
-void VR_Highlight_CorpseGib (int c, int inflictor, int attacker)
+void VR_Highlight_CorpseGib (Ent c, Ent inflictor, Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Highlight_CorpseGib);
@@ -278,13 +278,13 @@ void VR_Highlight_CorpseGib (int c, int inflictor, int attacker)
 	if (t0 && t1)
 	{
 		// highlight("corpsegib", 0, c, VR_Highlight_Weapon(inflictor, attacker), 0);
-		bi::highlight (QSTRS(61319, "corpsegib"), 0.0f, Ent (c), Str (QI (QF (qc::VR_Highlight_Weapon(inflictor, attacker)))), 0.0f);
+		bi::highlight (QSTRS(61319, "corpsegib"), 0.0f, c, Str (QI (QF (qc::VR_Highlight_Weapon(inflictor, attacker)))), 0.0f);
 	}
 	// };
 }
 
 // vr_highlights.qc:131
-void VR_Highlight_Parry (int p, int attacker, float hand)
+void VR_Highlight_Parry (Ent p, Ent attacker, float hand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Highlight_Parry);
@@ -316,12 +316,12 @@ void VR_Highlight_Parry (int p, int attacker, float hand)
 	{
 		ternary = QSTR(53815, "parry");
 	}
-	bi::highlight (Str (ternary), 0.0f, Ent (attacker), Str (how), 0.0f);
+	bi::highlight (Str (ternary), 0.0f, attacker, Str (how), 0.0f);
 	// };
 }
 
 // vr_highlights.qc:146
-void VR_Highlight_Counter (int xWhat, int xOn)
+void VR_Highlight_Counter (Str xWhat, Ent xOn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Highlight_Counter);
@@ -330,13 +330,13 @@ void VR_Highlight_Counter (int xWhat, int xOn)
 	if ((float)((int)self->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// highlight("counter", 0, xOn, xWhat, 0);
-		bi::highlight (QSTRS(61321, "counter"), 0.0f, Ent (xOn), Str (xWhat), 0.0f);
+		bi::highlight (QSTRS(61321, "counter"), 0.0f, xOn, xWhat, 0.0f);
 	}
 	// };
 }
 
 // vr_highlights.qc:155
-void VR_Highlight_GrenShot (int g_, int attacker, int xHow)
+void VR_Highlight_GrenShot (Ent g_, Ent attacker, Str xHow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Highlight_GrenShot);
@@ -351,7 +351,7 @@ void VR_Highlight_GrenShot (int g_, int attacker, int xHow)
 	if (G->hit_kind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
 		// highlight("chain", 0, g, xHow, 0);
-		bi::highlight (QSTRS(61322, "chain"), 0.0f, Ent (g_), Str (xHow), 0.0f);
+		bi::highlight (QSTRS(61322, "chain"), 0.0f, g_, xHow, 0.0f);
 		// return;
 		return;
 	}
@@ -364,12 +364,12 @@ void VR_Highlight_GrenShot (int g_, int attacker, int xHow)
 	{
 		ternary = 4.0f;
 	}
-	bi::highlight (QSTRS(61323, "shotgrenade"), ternary, Ent (g_), Str (xHow), 0.0f);
+	bi::highlight (QSTRS(61323, "shotgrenade"), ternary, g_, xHow, 0.0f);
 	// };
 }
 
 // vr_highlights.qc:171
-void VR_Highlight_Blast (int inflictor, int attacker, float xKills)
+void VR_Highlight_Blast (Ent inflictor, Ent attacker, float xKills)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Highlight_Blast);
@@ -413,7 +413,7 @@ void VR_Highlight_Blast (int inflictor, int attacker, float xKills)
 		// highlight("explosion", 2 + 1.5 * xKills, inflictor, sprintf("%s, %g kills", what, xKills), 0);
 		t0 = 2.0f + (1.5f * xKills);
 		bi::sprintf (QSTRS(61325, "%s, %g kills"), what, xKills);
-		bi::highlight (QSTRS(61324, "explosion"), t0, Ent (inflictor), Str (QI (F(OFS_RETURN))), 0.0f);
+		bi::highlight (QSTRS(61324, "explosion"), t0, inflictor, Str (QI (F(OFS_RETURN))), 0.0f);
 		// };
 		return;
 	}
@@ -421,7 +421,7 @@ void VR_Highlight_Blast (int inflictor, int attacker, float xKills)
 	if (G->vr_hl_blast_depth > 0.0f)
 	{
 		// highlight("chain", 0, inflictor, what, 0); // (a box another blast blew up)
-		bi::highlight (QSTRS(61322, "chain"), 0.0f, Ent (inflictor), Str (what), 0.0f);
+		bi::highlight (QSTRS(61322, "chain"), 0.0f, inflictor, Str (what), 0.0f);
 		// };
 		return;
 	}
@@ -437,7 +437,7 @@ void VR_Highlight_Blast (int inflictor, int attacker, float xKills)
 		{
 			ternary_77505 = 0.0f;
 		}
-		bi::highlight (QSTRS(61311, "barrel"), ternary_77505, Ent (inflictor), Str (what), 0.0f);
+		bi::highlight (QSTRS(61311, "barrel"), ternary_77505, inflictor, Str (what), 0.0f);
 	}
 	// };
 }
@@ -456,7 +456,7 @@ void VR_Highlight_AxeStick (float xSpeed)
 	{
 		t1 = (float)((int)E(self->vr_stick_by)->flags & (int)G->FL_CLIENT_);
 	}
-	if ((t0 && t1) && qc::VR_AxeStick_InMonster(G->self.ofs ()))
+	if ((t0 && t1) && qc::VR_AxeStick_InMonster(G->self))
 	{
 		// highlight("axestick", 0, other, sprintf("%s at %.0f u/s", self.netname, xSpeed), 0);
 		bi::sprintf (QSTRS(61327, "%s at %.0f u/s"), self->netname.bits (), xSpeed);
@@ -520,47 +520,47 @@ namespace qct
 void VR_Highlight_Weapon ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Highlight_Weapon (I(OFS_PARM0), I(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_Highlight_Weapon (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_Highlight_Kill ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Highlight_Kill (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::VR_Highlight_Kill (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 }
 void VR_Highlight_Killed ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Highlight_Killed (I(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::VR_Highlight_Killed (Ent (I(OFS_PARM0)), F(OFS_PARM1), Str (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void VR_Highlight_CorpseGib ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Highlight_CorpseGib (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2));
+	qc::VR_Highlight_CorpseGib (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void VR_Highlight_Parry ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Highlight_Parry (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_Highlight_Parry (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_Highlight_Counter ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Highlight_Counter (I(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_Highlight_Counter (Str (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_Highlight_GrenShot ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Highlight_GrenShot (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2));
+	qc::VR_Highlight_GrenShot (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Str (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void VR_Highlight_Blast ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Highlight_Blast (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_Highlight_Blast (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_Highlight_AxeStick ()

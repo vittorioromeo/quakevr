@@ -35,7 +35,7 @@ namespace qc
 {
 
 // honey_subs.qc:2
-void SUB_CalcMove_time (glm::vec3 tdest, float traveltime, int func)
+void SUB_CalcMove_time (glm::vec3 tdest, float traveltime, game::Fn func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMove_time);
@@ -48,7 +48,7 @@ void SUB_CalcMove_time (glm::vec3 tdest, float traveltime, int func)
 		bi::objerror (QSTRS(62968, "No time is defined!"));
 	}
 	// self.think1 = func;
-	self.set (&qfields::think1, game::Fn (func));
+	self.set (&qfields::think1, func);
 	// self.finaldest = tdest;
 	self.set (&qfields::finaldest, tdest);
 	// self.think = SUB_CalcMoveDone;
@@ -74,7 +74,7 @@ void SUB_CalcMove_time (glm::vec3 tdest, float traveltime, int func)
 }
 
 // honey_subs.qc:31
-void SUB_Activate (int e)
+void SUB_Activate (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_Activate);
@@ -82,7 +82,7 @@ void SUB_Activate (int e)
 	// tmp = self;
 	t0 = G->self.ofs ();
 	// self = e;
-	G->self = Ent (e);
+	G->self = e;
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self = tmp;
@@ -97,9 +97,9 @@ void DelayCenterprint_think ()
 	const FnFrame frame (fnum::DelayCenterprint_think);
 	const Ent self = game::self ();
 	// centerprint(self.enemy, self.message);
-	qc::centerprint (QI (self->enemy.bits ()), QI (self->message.bits ()));
+	qc::centerprint (Ent (QI (self->enemy.bits ())), game::Str (QI (self->message.bits ())));
 	// sound(self.enemy, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-	qc::sound (QI (self->enemy.bits ()), G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
+	qc::sound (Ent (QI (self->enemy.bits ())), G->VR_ATT_DAGGER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -111,13 +111,13 @@ namespace qct
 void SUB_CalcMove_time ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CalcMove_time (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::SUB_CalcMove_time (QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void SUB_Activate ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_Activate (I(OFS_PARM0));
+	qc::SUB_Activate (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void DelayCenterprint_think ()

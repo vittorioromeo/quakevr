@@ -56,7 +56,7 @@ MagMomTest mt;
 
 void check (bool ok, const char *what)
 {
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what).id ());
+	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
 }
 
 void finish ()
@@ -93,7 +93,7 @@ void eject (int which)
 	const Ent p (mt.player);
 	const bool flat = which < 2, running = which & 1;
 	p.set (&qfields::vr_flatscreen, flat ? 1.0f : 0.0f);
-	qc::VRGiveEntWeapon (p.ofs (), handMain, widNailgun, 0.0f, 50.0f);
+	qc::VRGiveEntWeapon (p, handMain, widNailgun, 0.0f, 50.0f);
 	bi::makevectors (glm::vec3 (0.0f, p->angles.y, 0.0f));
 	mt.fwd = G->v_forward;
 	p.set (&qfields::velocity, running ? mt.fwd * runSpeed : glm::vec3 (0.0f));
@@ -101,8 +101,8 @@ void eject (int which)
 		   running ? "running: the motion he carries is his velocity" : "still: he carries no motion");
 	const int before = qcvm->num_edicts - 1;
 	const int lastBefore = newMag (p.ofs (), 0);
-	qc::VR_Reload_EjectOut (p.ofs (), handMain, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_mag_eject_speed)),
-							Str::engine ("magmomtest").id ());
+	qc::VR_Reload_EjectOut (p, handMain, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_mag_eject_speed)),
+							Str::engine ("magmomtest"));
 	p.set (&qfields::velocity, glm::vec3 (0.0f)); // (his own running stops: only the magazine's flight is watched)
 	int r = newMag (p.ofs (), before);
 	if (!r)
@@ -165,7 +165,7 @@ void moverChecks ()
 
 void begin ()
 {
-	qc::VR_Test_BeginFlags (Str::engine ("magmomtest").id (), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
+	qc::VR_Test_BeginFlags (Str::engine ("magmomtest"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
 	mt.player = Ent (EDICT_TO_PROG (EDICT_NUM (1))).ofs ();
 	mt.flat0 = Ent (mt.player)->vr_flatscreen;
 	moverChecks ();

@@ -529,9 +529,7 @@ void old_thrash1 ()
 	const FnFrame frame (fnum::old_thrash1);
 	// void() old_thrash1        =[ $shake1,  old_thrash2       ] {lightstyle(0, "m");};
 	QCPP_STATE(46.0f, G->old_thrash2);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55419, "m");
-	QCPP_BUILTIN(360404, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55419, "m"));
 }
 
 // orig_mon_oldone.qc:77
@@ -541,9 +539,7 @@ void old_thrash2 ()
 	const FnFrame frame (fnum::old_thrash2);
 	// void() old_thrash2        =[      $shake2,  old_thrash3       ] {lightstyle(0, "k");};
 	QCPP_STATE(47.0f, G->old_thrash3);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55417, "k");
-	QCPP_BUILTIN(360409, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55417, "k"));
 }
 
 // orig_mon_oldone.qc:78
@@ -553,9 +549,7 @@ void old_thrash3 ()
 	const FnFrame frame (fnum::old_thrash3);
 	// void() old_thrash3        =[      $shake3,  old_thrash4       ] {lightstyle(0, "k");};
 	QCPP_STATE(48.0f, G->old_thrash4);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55417, "k");
-	QCPP_BUILTIN(360414, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55417, "k"));
 }
 
 // orig_mon_oldone.qc:79
@@ -565,9 +559,7 @@ void old_thrash4 ()
 	const FnFrame frame (fnum::old_thrash4);
 	// void() old_thrash4        =[      $shake4,  old_thrash5       ] {lightstyle(0, "i");};
 	QCPP_STATE(49.0f, G->old_thrash5);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55415, "i");
-	QCPP_BUILTIN(360419, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55415, "i"));
 }
 
 // orig_mon_oldone.qc:80
@@ -577,9 +569,7 @@ void old_thrash5 ()
 	const FnFrame frame (fnum::old_thrash5);
 	// void() old_thrash5        =[      $shake5,  old_thrash6       ] {lightstyle(0, "g");};
 	QCPP_STATE(50.0f, G->old_thrash6);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55413, "g");
-	QCPP_BUILTIN(360424, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55413, "g"));
 }
 
 // orig_mon_oldone.qc:81
@@ -589,9 +579,7 @@ void old_thrash6 ()
 	const FnFrame frame (fnum::old_thrash6);
 	// void() old_thrash6        =[      $shake6,  old_thrash7       ] {lightstyle(0, "e");};
 	QCPP_STATE(51.0f, G->old_thrash7);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55411, "e");
-	QCPP_BUILTIN(360429, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55411, "e"));
 }
 
 // orig_mon_oldone.qc:82
@@ -601,9 +589,7 @@ void old_thrash7 ()
 	const FnFrame frame (fnum::old_thrash7);
 	// void() old_thrash7        =[      $shake7,  old_thrash8       ] {lightstyle(0, "c");};
 	QCPP_STATE(52.0f, G->old_thrash8);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55409, "c");
-	QCPP_BUILTIN(360434, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55409, "c"));
 }
 
 // orig_mon_oldone.qc:83
@@ -613,9 +599,7 @@ void old_thrash8 ()
 	const FnFrame frame (fnum::old_thrash8);
 	// void() old_thrash8        =[      $shake8,  old_thrash9       ] {lightstyle(0, "a");};
 	QCPP_STATE(53.0f, G->old_thrash9);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55407, "a");
-	QCPP_BUILTIN(360439, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55407, "a"));
 }
 
 // orig_mon_oldone.qc:84
@@ -625,9 +609,7 @@ void old_thrash9 ()
 	const FnFrame frame (fnum::old_thrash9);
 	// void() old_thrash9        =[      $shake9,  old_thrash10      ] {lightstyle(0, "c");};
 	QCPP_STATE(54.0f, G->old_thrash10);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55409, "c");
-	QCPP_BUILTIN(360444, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55409, "c"));
 }
 
 // orig_mon_oldone.qc:85
@@ -637,9 +619,7 @@ void old_thrash10 ()
 	const FnFrame frame (fnum::old_thrash10);
 	// void() old_thrash10       =[      $shake10, old_thrash11      ] {lightstyle(0, "e");};
 	QCPP_STATE(55.0f, G->old_thrash11);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55411, "e");
-	QCPP_BUILTIN(360449, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55411, "e"));
 }
 
 // orig_mon_oldone.qc:86
@@ -649,9 +629,7 @@ void old_thrash11 ()
 	const FnFrame frame (fnum::old_thrash11);
 	// void() old_thrash11       =[      $shake11, old_thrash12      ] {lightstyle(0, "g");};
 	QCPP_STATE(56.0f, G->old_thrash12);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55413, "g");
-	QCPP_BUILTIN(360454, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55413, "g"));
 }
 
 // orig_mon_oldone.qc:87
@@ -661,9 +639,7 @@ void old_thrash12 ()
 	const FnFrame frame (fnum::old_thrash12);
 	// void() old_thrash12       =[      $shake12, old_thrash13      ] {lightstyle(0, "i");};
 	QCPP_STATE(57.0f, G->old_thrash13);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55415, "i");
-	QCPP_BUILTIN(360459, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55415, "i"));
 }
 
 // orig_mon_oldone.qc:88
@@ -673,9 +649,7 @@ void old_thrash13 ()
 	const FnFrame frame (fnum::old_thrash13);
 	// void() old_thrash13       =[      $shake13, old_thrash14      ] {lightstyle(0, "k");};
 	QCPP_STATE(58.0f, G->old_thrash14);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55417, "k");
-	QCPP_BUILTIN(360464, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55417, "k"));
 }
 
 // orig_mon_oldone.qc:89
@@ -685,9 +659,7 @@ void old_thrash14 ()
 	const FnFrame frame (fnum::old_thrash14);
 	// void() old_thrash14       =[      $shake14, old_thrash15      ] {lightstyle(0, "m");};
 	QCPP_STATE(59.0f, G->old_thrash15);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55419, "m");
-	QCPP_BUILTIN(360469, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55419, "m"));
 }
 
 // orig_mon_oldone.qc:90
@@ -717,9 +689,7 @@ void old_thrash16 ()
 	const FnFrame frame (fnum::old_thrash16);
 	// void() old_thrash16       =[      $shake16, old_thrash17      ] {lightstyle(0, "g");};
 	QCPP_STATE(61.0f, G->old_thrash17);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55413, "g");
-	QCPP_BUILTIN(360488, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55413, "g"));
 }
 
 // orig_mon_oldone.qc:96
@@ -729,9 +699,7 @@ void old_thrash17 ()
 	const FnFrame frame (fnum::old_thrash17);
 	// void() old_thrash17       =[      $shake17, old_thrash18      ] {lightstyle(0, "c");};
 	QCPP_STATE(62.0f, G->old_thrash18);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55409, "c");
-	QCPP_BUILTIN(360493, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55409, "c"));
 }
 
 // orig_mon_oldone.qc:97
@@ -741,9 +709,7 @@ void old_thrash18 ()
 	const FnFrame frame (fnum::old_thrash18);
 	// void() old_thrash18       =[      $shake18, old_thrash19      ] {lightstyle(0, "b");};
 	QCPP_STATE(63.0f, G->old_thrash19);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55408, "b");
-	QCPP_BUILTIN(360498, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55408, "b"));
 }
 
 // orig_mon_oldone.qc:98
@@ -753,9 +719,7 @@ void old_thrash19 ()
 	const FnFrame frame (fnum::old_thrash19);
 	// void() old_thrash19       =[      $shake19, old_thrash20      ] {lightstyle(0, "a");};
 	QCPP_STATE(64.0f, G->old_thrash20);
-	F(OFS_PARM0) = 0.0f;
-	I(OFS_PARM1) = QSTR(55407, "a");
-	QCPP_BUILTIN(360503, 2, 31); // lightstyle
+	bi::lightstyle (0.0f, QSTRS(55407, "a"));
 }
 
 // orig_mon_oldone.qc:99
@@ -805,7 +769,7 @@ void finale_1 ()
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53425, ""));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(53425, ""));
 	// pl = VR_Player();
 	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(pl != world)
@@ -817,7 +781,7 @@ void finale_1 ()
 		Ent (pl).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 		// pl.angles = other.v_angle = pos.mangle;
 		v0 = E(pos)->mangle;
-		Ent (G->other).set (&qfields::v_angle, v0);
+		G->other.set (&qfields::v_angle, v0);
 		Ent (pl).set (&qfields::angles, v0);
 		// pl.fixangle = TRUE;        // turn this way immediately
 		Ent (pl).set (&qfields::fixangle, G->TRUE_);
@@ -864,7 +828,7 @@ void finale_2 ()
 	// WriteVec3(MSG_BROADCAST, o);
 	bi::WriteVec3 (G->cVR_OffHand, o);
 	// sound(shub, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
-	qc::sound(G->shub.ofs (), G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->shub, G->VR_ATT_DAGGER_, QSTRS(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = finale_3;
@@ -878,9 +842,9 @@ void finale_3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_3);
 	// shub.think = old_thrash1;
-	Ent (G->shub).set (&qfields::think, G->old_thrash1);
+	G->shub.set (&qfields::think, G->old_thrash1);
 	// sound(shub, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);
-	qc::sound(G->shub.ofs (), G->VR_ATT_DAGGER_, QSTR(62008, "boss2/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->shub, G->VR_ATT_DAGGER_, QSTRS(62008, "boss2/death.wav"), 1.0f, G->TRUE_);
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
 	bi::lightstyle (0.0f, QSTRS(62009, "abcdefghijklmlkjihgfedcb"));
 	// };
@@ -896,7 +860,7 @@ void finale_4 ()
 	int n;
 	glm::vec3 oldo;
 	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62010, "boss2/pop2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62010, "boss2/pop2.wav"), 1.0f, G->TRUE_);
 	// oldo = self.origin;
 	oldo = self->origin;
 	// z = 16;
@@ -932,19 +896,19 @@ void finale_4 ()
 				if (r < 0.300000012f)
 				{
 					// ThrowGib("progs/gib1.mdl", -999);
-					qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), -999.0f);
+					qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -999.0f);
 					// else if(r < 0.6)
 				}
 				else if (r < 0.600000024f)
 				{
 					// ThrowGib("progs/gib2.mdl", -999);
-					qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), -999.0f);
+					qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), -999.0f);
 					// else
 					// ThrowGib("progs/gib3.mdl", -999);
 				}
 				else
 				{
-					qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), -999.0f);
+					qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), -999.0f);
 					// y = y + 32;
 				}
 				y = y + 32.0f;
@@ -961,7 +925,7 @@ void finale_4 ()
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(62012, "Congratulations and well done! You have\nbeaten the hideous S..."));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(62012, "Congratulations and well done! You have\nbeaten the hideous S..."));
 	// n = spawn();
 	n = bi::spawn ().ofs ();
 	// setmodel(n, "progs/player.mdl");
@@ -988,7 +952,7 @@ void finale_4 ()
 }
 
 // orig_mon_oldone.qc:238
-void nopain (int, float)
+void nopain (Ent, float)
 {
 	const FnFrame frame (fnum::nopain);
 	const Ent self = game::self ();
@@ -1484,7 +1448,7 @@ void finale_4 ()
 void nopain ()
 {
 	float *const qg = qcvm->globals;
-	qc::nopain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::nopain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void monster_oldone ()

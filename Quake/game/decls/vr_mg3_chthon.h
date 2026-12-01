@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -109,7 +110,7 @@ void boss_final_shockb8 ();
 void boss_final_shockb9 ();
 void boss_final_shockb10 ();
 float MG3_Chthon_HasArena ();
-void MG3_Chthon_UseField (int);
+void MG3_Chthon_UseField (game::Str);
 void boss_final_upgrade ();
 void boss_final_shockc1 ();
 void boss_final_shockc2 ();
@@ -131,8 +132,8 @@ void boss_final_death7 ();
 void boss_final_death8 ();
 void boss_final_death9 ();
 void boss_final_death10 ();
-int MG3_Chthon_Rock (glm::vec3, glm::vec3, float, int);
-void MG3_Chthon_RadiusDamage (int, int, float, int);
+int MG3_Chthon_Rock (glm::vec3, glm::vec3, float, game::Str);
+void MG3_Chthon_RadiusDamage (game::Ent, game::Ent, float, game::Ent);
 void boss_final_missile_line_b (glm::vec3);
 void boss_final_missile_blast (glm::vec3, float, float);
 void boss_final_missile (glm::vec3);
@@ -142,9 +143,9 @@ void MG3_Chthon_Circle ();
 void MG3_Chthon_CircleLater (float);
 void MG3_Chthon_Body ();
 void boss_final_awake ();
-void boss_final_pain (int, float);
-float MG3_ChthonDamage (int, int, int, float);
-void VR_ComfortFade (int);
+void boss_final_pain (game::Ent, float);
+float MG3_ChthonDamage (game::Ent, game::Ent, game::Ent, float);
+void VR_ComfortFade (game::Ent);
 void MG3_Chthon_Teleport (float);
 void info_boss_teleport_first ();
 void info_boss_teleport_second ();
@@ -157,29 +158,29 @@ void MG3_Chthon_Finale ();
 void MG3_Chthon_Precache ();
 void monster_boss_final ();
 void MG3_Chthon_SpawnerWake ();
-void MG3_Chthon_FromSpawner (int);
+void MG3_Chthon_FromSpawner (game::Ent);
 void MG3_CT_Total ();
 int MG3_CT_Chthon ();
-float MG3_CT_CountClass (int);
-float MG3_CT_CountWave (int);
+float MG3_CT_CountClass (game::Str);
+float MG3_CT_CountWave (game::Str);
 void MG3_CT_W1_ ();
 void MG3_CT_W2_ ();
 void MG3_CT_W3_ ();
 void MG3_CT_Tele ();
 void MG3_CT_Used ();
-void MG3_CT_Target (int, int);
-void MG3_CT_Hit (int, int, float, float);
-void MG3_CT_WaveReport (int);
+void MG3_CT_Target (game::Str, game::Fn);
+void MG3_CT_Hit (game::Ent, game::Ent, float, float);
+void MG3_CT_WaveReport (game::Str);
 void MG3_CT_Report ();
-float MG3_CT_Ready (int);
+float MG3_CT_Ready (game::Ent);
 float MG3_CT_Fraction (float);
-void MG3_CT_DriveFit (int, int);
-float MG3_CT_Zone (int, glm::vec3);
-void MG3_CT_AfterFit (int, int);
-void MG3_CT_FightStep (int);
-int MG3_CT_Spawn (int, float);
-void MG3_CT_AnywhereStep (int);
-void MG3_CT_MapStep (int);
+void MG3_CT_DriveFit (game::Ent, game::Ent);
+float MG3_CT_Zone (game::Ent, glm::vec3);
+void MG3_CT_AfterFit (game::Ent, game::Ent);
+void MG3_CT_FightStep (game::Ent);
+int MG3_CT_Spawn (game::Ent, float);
+void MG3_CT_AnywhereStep (game::Ent);
+void MG3_CT_MapStep (game::Ent);
 void MG3_ChthonTestFrame ();
 } // namespace qc
 namespace qct

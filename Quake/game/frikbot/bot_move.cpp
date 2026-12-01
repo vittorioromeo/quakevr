@@ -52,7 +52,7 @@ void bot_jump ()
 }
 
 // frikbot/bot_move.qc:52
-float bot_can_rj (int e)
+float bot_can_rj (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_can_rj);
@@ -236,7 +236,7 @@ void frik_obstructed (glm::vec3 whichway, float danger)
 		return;
 	}
 	// vector org = realorigin(self.target1);
-	org = qc::realorigin(QI(self->target1.bits ()));
+	org = qc::realorigin(self->target1);
 	// if(danger)
 	if (danger != 0.0f)
 	{
@@ -445,7 +445,7 @@ void frik_obstacles ()
 		if (self->target1)
 		{
 			// stop = realorigin(self.target1);
-			stop = qc::realorigin(QI(self->target1.bits ()));
+			stop = qc::realorigin(self->target1);
 			// if((stop_z - self.origin_z) < -32)
 			if ((stop.z - self->origin.z) < -32.0f)
 			{
@@ -477,7 +477,7 @@ void frik_obstacles ()
 		if (self->target1)
 		{
 			// stop = realorigin(self.target1);
-			stop = qc::realorigin(QI(self->target1.bits ()));
+			stop = qc::realorigin(self->target1);
 			// if((stop_z - self.origin_z) < -32)
 			if ((stop.z - self->origin.z) < -32.0f)
 			{
@@ -528,7 +528,7 @@ void frik_obstacles ()
 		if (self->target1)
 		{
 			// stop = realorigin(self.target1);
-			stop = qc::realorigin(QI(self->target1.bits ()));
+			stop = qc::realorigin(self->target1);
 			// if((stop_z - self.origin_z) < -32)
 			if ((stop.z - self->origin.z) < -32.0f)
 			{
@@ -641,7 +641,7 @@ void frik_movetogoal ()
 		return;
 	}
 	// way = realorigin(self.target1) - self.origin;
-	QSETV(OFS_RETURN, qc::realorigin(QI(self->target1.bits ())));
+	QSETV(OFS_RETURN, qc::realorigin(self->target1));
 	way = QV(OFS_RETURN) - self->origin;
 	// if(vlen(way) < 25)
 	t0 = QI(qbi::vlen(way) < 25.0f);
@@ -802,7 +802,7 @@ void bot_jump ()
 void bot_can_rj ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::bot_can_rj (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::bot_can_rj (Ent (I(OFS_PARM0)));
 }
 void frik_recognize_plat ()
 {

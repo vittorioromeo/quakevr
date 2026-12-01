@@ -50,13 +50,13 @@ void splashy ()
 }
 
 // honey_weapons.qc:9
-void poopy (int lol)
+void poopy (Str lol)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::poopy);
 	int rnde;
 	// rnde = find(world, classname, lol);
-	rnde = bi::find (G->world, fld::classname, Str (lol)).ofs ();
+	rnde = bi::find (G->world, fld::classname, lol).ofs ();
 	// while(rnde){
 	for (;;)
 	{
@@ -73,7 +73,7 @@ void poopy (int lol)
 			Ent (rnde).set (&qfields::nextthink, G->time + 0.100000001f);
 		}
 		// rnde = find(rnde, classname, lol);
-		rnde = bi::find (Ent (rnde), fld::classname, Str (lol)).ofs ();
+		rnde = bi::find (Ent (rnde), fld::classname, lol).ofs ();
 	}
 	// }
 	// }
@@ -92,7 +92,7 @@ void splashy ()
 void poopy ()
 {
 	float *const qg = qcvm->globals;
-	qc::poopy (I(OFS_PARM0));
+	qc::poopy (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

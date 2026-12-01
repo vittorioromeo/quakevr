@@ -39,11 +39,9 @@ void VR_Bayonet_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Bayonet_Precache);
 	// precache_model("progs/bayonet.mdl");
-	I(OFS_PARM0) = QSTR(55076, "progs/bayonet.mdl");
-	QCPP_BUILTIN(139367, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55076, "progs/bayonet.mdl"));
 	// precache_model("progs/bayonet_mount.mdl"); // (bayomounts: drawn by the client on every gun a bayonet fits)
-	I(OFS_PARM0) = QSTR(55077, "progs/bayonet_mount.mdl");
-	QCPP_BUILTIN(139369, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55077, "progs/bayonet_mount.mdl"));
 	// };
 }
 
@@ -70,7 +68,7 @@ void vr_bayonet ()
 	// setsize(self, '-1 -1 -0.5', '6.5 1 0.5');
 	bi::setsize (G->self, glm::vec3(-1.0f, -1.0f, -0.5f), glm::vec3(6.5f, 1.0f, 0.5f));
 	// self.classname = "vr_bayonet";
-	self.set (&qfields::classname, game::Str (QSTR(55084, "vr_bayonet")));
+	self.set (&qfields::classname, QSTRS(55084, "vr_bayonet"));
 	// self.movetype = MOVETYPE_TOSS;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.solid = SOLID_NOT_BUT_TOUCHABLE;
@@ -86,11 +84,11 @@ void vr_bayonet ()
 	// self.owner = world;
 	self.set (&qfields::owner, G->world);
 	// SetThrownWeaponDealDamage(self, FALSE);
-	qc::SetThrownWeaponDealDamage(G->self.ofs (), G->cVR_OffHand);
+	qc::SetThrownWeaponDealDamage(G->self, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(self, FALSE);
-	qc::SetThrownWeaponDisappearOnHit(G->self.ofs (), G->cVR_OffHand);
+	qc::SetThrownWeaponDisappearOnHit(G->self, G->cVR_OffHand);
 	// VR_Carry_Setup(self); // carried, nudged, thrown; a rigid body (vr_rigid 1)
-	qc::VR_Carry_Setup(G->self.ofs ());
+	qc::VR_Carry_Setup(G->self);
 	// };
 }
 } // namespace qc

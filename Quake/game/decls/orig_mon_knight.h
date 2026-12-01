@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 
 namespace qc
 {
@@ -72,7 +73,7 @@ void knight_painb8 ();
 void knight_painb9 ();
 void knight_painb10 ();
 void knight_painb11 ();
-void knight_pain (int, float);
+void knight_pain (game::Ent, float);
 void knight_bow1 ();
 void knight_bow2 ();
 void knight_bow3 ();

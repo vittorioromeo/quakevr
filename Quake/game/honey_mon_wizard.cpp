@@ -57,7 +57,7 @@ void scrag_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_wizard";
-		Ent (n).set (&qfields::classname, game::Str (QSTR(53633, "monster_wizard")));
+		Ent (n).set (&qfields::classname, QSTRS(53633, "monster_wizard"));
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;

@@ -138,7 +138,7 @@ void CL_KeyMove ()
 	{
 		// anglespeed = 1.5 * real_frametime * bot_turn(self); // QVR: slower at skills 0 and 1 (bot_fight.qc bot_turn)
 		t0 = 1.5f * G->real_frametime;
-		anglespeed = t0 * qc::bot_turn(G->self.ofs ());
+		anglespeed = t0 * qc::bot_turn(G->self);
 		// self.v_angle_y = self.v_angle_y + anglespeed * CL_KeyState(KEY_LOOKLEFT) * 140;
 		t0 = self->v_angle.y;
 		t3 = anglespeed * qc::CL_KeyState(G->QVR_VRBITS0_MAINHAND_RELOADING_);
@@ -1180,22 +1180,22 @@ void SV_FlyMove ()
 	// setmodel(self.phys_obj, string_null);
 	bi::setmodel (self->phys_obj, G->string_null);
 	// self.phys_obj.movetype = MOVETYPE_STEP;
-	Ent (self->phys_obj).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self->phys_obj.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.phys_obj.solid = SOLID_TRIGGER;
-	Ent (self->phys_obj).set (&qfields::solid, G->TRUE_);
+	self->phys_obj.set (&qfields::solid, G->TRUE_);
 	// self.phys_obj.touch = RemoveThud;
-	Ent (self->phys_obj).set (&qfields::touch, G->RemoveThud);
+	self->phys_obj.set (&qfields::touch, G->RemoveThud);
 	// setsize(self.phys_obj, self.mins, self.maxs);
 	bi::setsize (self->phys_obj, self->mins, self->maxs);
 	// self.phys_obj.dest2 = self.phys_obj.origin = self.origin;
 	t0 = self->phys_obj.ofs ();
 	v0 = self->origin;
-	Ent (self->phys_obj).set (&qfields::origin, v0);
+	self->phys_obj.set (&qfields::origin, v0);
 	Ent (t0).set (&qfields::dest2, v0);
 	// self.phys_obj.watertype = 0;
-	Ent (self->phys_obj).set (&qfields::watertype, 0.0f);
+	self->phys_obj.set (&qfields::watertype, 0.0f);
 	// self.phys_obj.movedir = self.origin + real_frametime * self.velocity;
-	Ent (self->phys_obj).set (&qfields::movedir, self->origin + (G->real_frametime * self->velocity));
+	self->phys_obj.set (&qfields::movedir, self->origin + (G->real_frametime * self->velocity));
 	// self.phys_obj.dest1 = self.phys_obj.velocity = self.velocity;
 	t0 = self->phys_obj.ofs ();
 	v0 = self->velocity;
@@ -1205,11 +1205,11 @@ void SV_FlyMove ()
 	t1 = QI(E(self->phys_obj)->velocity.z + (G->sv_gravity * G->real_frametime));
 	QSETF(self->phys_obj, fld::velocity_z, 435813, QF(t1));
 	// self.phys_obj.flags = 0;
-	Ent (self->phys_obj).set (&qfields::flags, 0.0f);
+	self->phys_obj.set (&qfields::flags, 0.0f);
 	// self.phys_obj.think = PostPhysics;
-	Ent (self->phys_obj).set (&qfields::think, G->PostPhysics);
+	self->phys_obj.set (&qfields::think, G->PostPhysics);
 	// self.phys_obj.nextthink = time;
-	Ent (self->phys_obj).set (&qfields::nextthink, G->time);
+	self->phys_obj.set (&qfields::nextthink, G->time);
 	// };
 }
 
@@ -1280,21 +1280,21 @@ void SV_PmoveWalk ()
 	// setmodel(self.phys_obj, string_null);
 	bi::setmodel (self->phys_obj, G->string_null);
 	// self.phys_obj.movetype = MOVETYPE_NONE;
-	Ent (self->phys_obj).set (&qfields::movetype, 0.0f);
+	self->phys_obj.set (&qfields::movetype, 0.0f);
 	// self.phys_obj.solid = SOLID_NOT;
-	Ent (self->phys_obj).set (&qfields::solid, 0.0f);
+	self->phys_obj.set (&qfields::solid, 0.0f);
 	// self.phys_obj.touch = SUB_Null;
-	Ent (self->phys_obj).set (&qfields::touch, G->SUB_Null);
+	self->phys_obj.set (&qfields::touch, G->SUB_Null);
 	// self.phys_obj.velocity = '0 0 0';
 	QSETV3(self->phys_obj, fld::velocity_x, 435884, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(self.phys_obj, self.origin);
 	bi::setorigin (self->phys_obj, self->origin);
 	// self.phys_obj.dest1 = obstr;
-	Ent (self->phys_obj).set (&qfields::dest1, obstr);
+	self->phys_obj.set (&qfields::dest1, obstr);
 	// self.phys_obj.think = PostPmoveWalk;
-	Ent (self->phys_obj).set (&qfields::think, G->PostPmoveWalk);
+	self->phys_obj.set (&qfields::think, G->PostPmoveWalk);
 	// self.phys_obj.nextthink = time;
-	Ent (self->phys_obj).set (&qfields::nextthink, G->time);
+	self->phys_obj.set (&qfields::nextthink, G->time);
 	// };
 }
 

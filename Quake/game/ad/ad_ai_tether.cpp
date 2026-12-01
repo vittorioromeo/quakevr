@@ -36,7 +36,7 @@ namespace qc
 {
 
 // ad/ad_ai_tether.qc:32
-void ad_display_tethersystem (int ad_targ)
+void ad_display_tethersystem (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_tethersystem);
@@ -48,7 +48,7 @@ void ad_display_tethersystem (int ad_targ)
 		// if (ad_targ.ad_tethertarg.ad_bsporigin) ad_org = ad_bmodel_origin(ad_targ.ad_tethertarg);
 		if (E(E(ad_targ)->ad_tethertarg)->ad_bsporigin != 0.0f)
 		{
-			ad_org = qc::ad_bmodel_origin(QI(E(ad_targ)->ad_tethertarg.bits ()));
+			ad_org = qc::ad_bmodel_origin(E(ad_targ)->ad_tethertarg);
 			// else ad_org = ad_targ.ad_tethertarg.origin;
 		}
 		else
@@ -66,12 +66,12 @@ void ad_display_tethersystem (int ad_targ)
 	// if (ad_targ.enemy) ad_targ.ad_tetherenemy = vlen(ad_targ.enemy.origin - ad_org);
 	if (E(ad_targ)->enemy)
 	{
-		Ent (ad_targ).set (&qfields::ad_tetherenemy, qbi::vlen(E(E(ad_targ)->enemy)->origin - ad_org));
+		ad_targ.set (&qfields::ad_tetherenemy, qbi::vlen(E(E(ad_targ)->enemy)->origin - ad_org));
 		// else ad_targ.ad_tetherenemy = 0;
 	}
 	else
 	{
-		Ent (ad_targ).set (&qfields::ad_tetherenemy, 0.0f);
+		ad_targ.set (&qfields::ad_tetherenemy, 0.0f);
 		// dprint("\b[Tether system]\b\n");
 	}
 	bi::dprint (QSTRS(67579, "...............\n"));
@@ -136,7 +136,7 @@ void ad_setup_tethersystem ()
 			// dprint("\n");
 			bi::dprint (QSTRS(53510, "\n"));
 			// self.ad_tethertarget = "";
-			self.set (&qfields::ad_tethertarget, game::Str (QSTR(53425, "")));
+			self.set (&qfields::ad_tethertarget, QSTRS(53425, ""));
 			// return;
 			return;
 		}
@@ -170,7 +170,7 @@ void ad_setup_tethersystem ()
 				self.set (&qfields::ad_th_tether, self->ad_th_missile);
 			}
 			// self.ad_tethertarget = "";
-			self.set (&qfields::ad_tethertarget, game::Str (QSTR(53425, "")));
+			self.set (&qfields::ad_tethertarget, QSTRS(53425, ""));
 		}
 		// };
 	}
@@ -192,7 +192,7 @@ float ad_check_tethersystem ()
 	// if (self.ad_tethertarg.ad_bsporigin) ad_org = ad_bmodel_origin(self.ad_tethertarg);
 	if (E(self->ad_tethertarg)->ad_bsporigin != 0.0f)
 	{
-		ad_org = qc::ad_bmodel_origin(QI(self->ad_tethertarg.bits ()));
+		ad_org = qc::ad_bmodel_origin(self->ad_tethertarg);
 		// else ad_org = self.ad_tethertarg.origin;
 	}
 	else
@@ -221,10 +221,10 @@ float ad_check_tethersystem ()
 		return 0.0f;
 	}
 	// if (ad_infront(self.ad_tethertarg) && ad_infront(self.enemy))
-	t0 = qc::ad_infront(QI(self->ad_tethertarg.bits ()));
+	t0 = qc::ad_infront(self->ad_tethertarg);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::ad_infront(QI(self->enemy.bits ()));
+		F(OFS_RETURN) = qc::ad_infront(self->enemy);
 	}
 	if (t0 && F(OFS_RETURN))
 	{
@@ -327,7 +327,7 @@ namespace qct
 void ad_display_tethersystem ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_display_tethersystem (I(OFS_PARM0));
+	qc::ad_display_tethersystem (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_setup_tethersystem ()

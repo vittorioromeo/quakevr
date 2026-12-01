@@ -80,7 +80,7 @@ float VR_Pack_Rogue ()
 }
 
 // vr_packutil.qc:32
-float VR_Has (int xPath)
+float VR_Has (Str xPath)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Has);
@@ -89,13 +89,13 @@ float VR_Has (int xPath)
 	t0 = QCPP_SEQ(xPath, QSTR(53425, ""));
 	if (!QI(t0))
 	{
-		bi::fileexists (Str (xPath));
+		bi::fileexists (xPath);
 	}
 	return t0 || F(OFS_RETURN);
 }
 
 // vr_packutil.qc:33
-float VR_Has4 (int a, int b, int c, int d)
+float VR_Has4 (Str a, Str b, Str c, Str d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Has4);
@@ -115,22 +115,22 @@ float VR_Has4 (int a, int b, int c, int d)
 }
 
 // vr_packutil.qc:36
-int VR_ModelOr (int xPack, int xOwn)
+int VR_ModelOr (Str xPack, Str xOwn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ModelOr);
 	bool t0;
 	// string(string xPack, string xOwn) VR_ModelOr = { if(fileexists(xPack)) { return xPack; } return xOwn; };
-	t0 = bi::fileexists (Str (xPack)) != 0.0f;
+	t0 = bi::fileexists (xPack) != 0.0f;
 	if (t0)
 	{
-		return xPack;
+		return xPack.id ();
 	}
-	return xOwn;
+	return xOwn.id ();
 }
 
 // vr_packutil.qc:39
-int VR_StatueFile (int xStatue, int xOwn)
+int VR_StatueFile (Str xStatue, Str xOwn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_StatueFile);
@@ -141,24 +141,24 @@ int VR_StatueFile (int xStatue, int xOwn)
 	}
 	if (G->vr_have_statue != 0.0f)
 	{
-		return xStatue;
+		return xStatue.id ();
 	}
-	return xOwn;
+	return xOwn.id ();
 }
 
 // vr_packutil.qc:42
-int VR_SoundOr (int xPack, int xOwn, int xPackFile)
+int VR_SoundOr (Str xPack, Str xOwn, Str xPackFile)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SoundOr);
 	bool t0;
 	// string(string xPack, string xOwn, string xPackFile) VR_SoundOr = { if(fileexists(xPackFile)) { return xPack; } return xOwn; };
-	t0 = bi::fileexists (Str (xPackFile)) != 0.0f;
+	t0 = bi::fileexists (xPackFile) != 0.0f;
 	if (t0)
 	{
-		return xPack;
+		return xPack.id ();
 	}
-	return xOwn;
+	return xOwn.id ();
 }
 
 // vr_packutil.qc:57
@@ -168,53 +168,53 @@ void VR_Pack_Refresh ()
 	const FnFrame frame (fnum::VR_Pack_Refresh);
 	float t0;
 	// vr_have_lava = VR_Has("progs/lspike.mdl");
-	G->vr_have_lava = qc::VR_Has(QSTR(53426, "progs/lspike.mdl"));
+	G->vr_have_lava = qc::VR_Has(QSTRS(53426, "progs/lspike.mdl"));
 	// vr_have_multirockets = VR_Has4("progs/rockup.mdl", "progs/rockup_d.mdl", "", "");
-	G->vr_have_multirockets = qc::VR_Has4(QSTR(53427, "progs/rockup.mdl"), QSTR(53428, "progs/rockup_d.mdl"), QSTR(53425, ""), QSTR(53425, ""));
+	G->vr_have_multirockets = qc::VR_Has4(QSTRS(53427, "progs/rockup.mdl"), QSTRS(53428, "progs/rockup_d.mdl"), QSTRS(53425, ""), QSTRS(53425, ""));
 	// vr_have_plasma = VR_Has4("progs/plasma.mdl", "sound/plasma/fire.wav", "sound/plasma/flight.wav", "sound/plasma/explode.wav");
-	G->vr_have_plasma = qc::VR_Has4(QSTR(53429, "progs/plasma.mdl"), QSTR(53430, "sound/plasma/fire.wav"), QSTR(53431, "sound/plasma/flight.wav"), QSTR(53432, "sound/plasma/explode.wav"));
+	G->vr_have_plasma = qc::VR_Has4(QSTRS(53429, "progs/plasma.mdl"), QSTRS(53430, "sound/plasma/fire.wav"), QSTRS(53431, "sound/plasma/flight.wav"), QSTRS(53432, "sound/plasma/explode.wav"));
 	// vr_have_wetsuit = VR_Has("progs/wetsuit.mdl");
-	G->vr_have_wetsuit = qc::VR_Has(QSTR(53433, "progs/wetsuit.mdl"));
+	G->vr_have_wetsuit = qc::VR_Has(QSTRS(53433, "progs/wetsuit.mdl"));
 	// vr_have_empathy = VR_Has4("progs/empathy.mdl", "sound/hipitems/empathy.wav", "sound/hipitems/empathy2.wav", "");
-	G->vr_have_empathy = qc::VR_Has4(QSTR(53434, "progs/empathy.mdl"), QSTR(53435, "sound/hipitems/empathy.wav"), QSTR(53436, "sound/hipitems/empathy2.wav"), QSTR(53425, ""));
+	G->vr_have_empathy = qc::VR_Has4(QSTRS(53434, "progs/empathy.mdl"), QSTRS(53435, "sound/hipitems/empathy.wav"), QSTRS(53436, "sound/hipitems/empathy2.wav"), QSTRS(53425, ""));
 	// vr_have_horn = VR_Has4("progs/horn.mdl", "sound/hipitems/horn.wav", "", "");
-	G->vr_have_horn = qc::VR_Has4(QSTR(53437, "progs/horn.mdl"), QSTR(53438, "sound/hipitems/horn.wav"), QSTR(53425, ""), QSTR(53425, ""));
+	G->vr_have_horn = qc::VR_Has4(QSTRS(53437, "progs/horn.mdl"), QSTRS(53438, "sound/hipitems/horn.wav"), QSTRS(53425, ""), QSTRS(53425, ""));
 	// vr_have_shield = (VR_Has4("progs/shield.mdl", "progs/p_shield.mdl", "sound/shield/hit.wav", "sound/shield/pickup.wav") &&
-	t0 = qc::VR_Has4(QSTR(53439, "progs/shield.mdl"), QSTR(53440, "progs/p_shield.mdl"), QSTR(53441, "sound/shield/hit.wav"), QSTR(53442, "sound/shield/pickup.wav"));
+	t0 = qc::VR_Has4(QSTRS(53439, "progs/shield.mdl"), QSTRS(53440, "progs/p_shield.mdl"), QSTRS(53441, "sound/shield/hit.wav"), QSTRS(53442, "sound/shield/pickup.wav"));
 	if (t0 != 0.0f)
 	{
 		// VR_Has("sound/shield/fadeout.wav"));
-		F(OFS_RETURN) = qc::VR_Has(QSTR(53443, "sound/shield/fadeout.wav"));
+		F(OFS_RETURN) = qc::VR_Has(QSTRS(53443, "sound/shield/fadeout.wav"));
 	}
 	G->vr_have_shield = t0 && F(OFS_RETURN);
 	// vr_have_belt = VR_Has4("progs/beltup.mdl", "sound/belt/use.wav", "sound/belt/pickup.wav", "sound/belt/fadeout.wav");
-	G->vr_have_belt = qc::VR_Has4(QSTR(53444, "progs/beltup.mdl"), QSTR(53445, "sound/belt/use.wav"), QSTR(53446, "sound/belt/pickup.wav"), QSTR(53447, "sound/belt/fadeout.wav"));
+	G->vr_have_belt = qc::VR_Has4(QSTRS(53444, "progs/beltup.mdl"), QSTRS(53445, "sound/belt/use.wav"), QSTRS(53446, "sound/belt/pickup.wav"), QSTRS(53447, "sound/belt/fadeout.wav"));
 	// vr_have_equake = TRUE; // (Rogue's rumble, else Quake's own misc/quake.wav: rogue_earthq.qc)
 	G->vr_have_equake = G->TRUE_;
 	// vr_have_sphere = VR_Has4("progs/sphere.mdl", "sound/sphere/sphere.wav", "", "");
-	G->vr_have_sphere = qc::VR_Has4(QSTR(53448, "progs/sphere.mdl"), QSTR(53449, "sound/sphere/sphere.wav"), QSTR(53425, ""), QSTR(53425, ""));
+	G->vr_have_sphere = qc::VR_Has4(QSTRS(53448, "progs/sphere.mdl"), QSTRS(53449, "sound/sphere/sphere.wav"), QSTRS(53425, ""), QSTRS(53425, ""));
 	// vr_have_fireball = VR_Has("progs/fireball.mdl");
-	G->vr_have_fireball = qc::VR_Has(QSTR(53450, "progs/fireball.mdl"));
+	G->vr_have_fireball = qc::VR_Has(QSTRS(53450, "progs/fireball.mdl"));
 	// vr_have_lavarock = VR_Has("progs/lavarock.mdl");
-	G->vr_have_lavarock = qc::VR_Has(QSTR(53451, "progs/lavarock.mdl"));
+	G->vr_have_lavarock = qc::VR_Has(QSTRS(53451, "progs/lavarock.mdl"));
 	// vr_have_statue = (VR_Has4("progs/statgib1.mdl", "progs/statgib2.mdl", "progs/statgib3.mdl", "sound/statue/see.wav") &&
-	t0 = qc::VR_Has4(QSTR(53452, "progs/statgib1.mdl"), QSTR(53453, "progs/statgib2.mdl"), QSTR(53454, "progs/statgib3.mdl"), QSTR(53455, "sound/statue/see.wav"));
+	t0 = qc::VR_Has4(QSTRS(53452, "progs/statgib1.mdl"), QSTRS(53453, "progs/statgib2.mdl"), QSTRS(53454, "progs/statgib3.mdl"), QSTRS(53455, "sound/statue/see.wav"));
 	if (t0 != 0.0f)
 	{
 		// VR_Has4("sound/statue/idle.wav", "sound/statue/pain.wav", "sound/statue/death.wav", ""));
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(53456, "sound/statue/idle.wav"), QSTR(53457, "sound/statue/pain.wav"), QSTR(53458, "sound/statue/death.wav"), QSTR(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53456, "sound/statue/idle.wav"), QSTRS(53457, "sound/statue/pain.wav"), QSTRS(53458, "sound/statue/death.wav"), QSTRS(53425, ""));
 	}
 	G->vr_have_statue = t0 && F(OFS_RETURN);
 	// vr_have_ctf = (VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "sound/misc/flagcap.wav", "sound/misc/flagret.wav") &&
-	t0 = qc::VR_Has4(QSTR(53459, "progs/ctfbase.mdl"), QSTR(53460, "progs/ctfmodel.mdl"), QSTR(53461, "sound/misc/flagcap.wav"), QSTR(53462, "sound/misc/flagret.wav"));
+	t0 = qc::VR_Has4(QSTRS(53459, "progs/ctfbase.mdl"), QSTRS(53460, "progs/ctfmodel.mdl"), QSTRS(53461, "sound/misc/flagcap.wav"), QSTRS(53462, "sound/misc/flagret.wav"));
 	if (t0 != 0.0f)
 	{
 		// VR_Has("sound/misc/flagtk.wav"));
-		F(OFS_RETURN) = qc::VR_Has(QSTR(53463, "sound/misc/flagtk.wav"));
+		F(OFS_RETURN) = qc::VR_Has(QSTRS(53463, "sound/misc/flagtk.wav"));
 	}
 	G->vr_have_ctf = t0 && F(OFS_RETURN);
 	// vr_have_superaxe = VR_Has4("owned/mg3/progs/v_hammer.mdl", "owned/mg3/progs/v_hammer_glow.mdl", "", "");
-	G->vr_have_superaxe = qc::VR_Has4(QSTR(53464, "owned/mg3/progs/v_hammer.mdl"), QSTR(53465, "owned/mg3/progs/v_hammer_glow.mdl"), QSTR(53425, ""), QSTR(53425, ""));
+	G->vr_have_superaxe = qc::VR_Has4(QSTRS(53464, "owned/mg3/progs/v_hammer.mdl"), QSTRS(53465, "owned/mg3/progs/v_hammer_glow.mdl"), QSTRS(53425, ""), QSTRS(53425, ""));
 	// vr_pack_refreshed = TRUE;
 	G->vr_pack_refreshed = G->TRUE_;
 	// };
@@ -383,7 +383,7 @@ float VR_Pack_KeepBit (float bits, float bit, float iid)
 }
 
 // vr_packutil.qc:132
-float VR_Pack_RequireSpawn (float available, int pack)
+float VR_Pack_RequireSpawn (float available, Str pack)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_RequireSpawn);
@@ -423,27 +423,27 @@ void VR_Pack_Rogue ()
 void VR_Has ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Has (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Has (Str (I(OFS_PARM0)));
 }
 void VR_Has4 ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Has4 (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), I(OFS_PARM3));
+	F(OFS_RETURN) = qc::VR_Has4 (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)), Str (I(OFS_PARM2)), Str (I(OFS_PARM3)));
 }
 void VR_ModelOr ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ModelOr (I(OFS_PARM0), I(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_ModelOr (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)));
 }
 void VR_StatueFile ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_StatueFile (I(OFS_PARM0), I(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_StatueFile (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)));
 }
 void VR_SoundOr ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_SoundOr (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_SoundOr (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)), Str (I(OFS_PARM2)));
 }
 void VR_Pack_Refresh ()
 {
@@ -479,6 +479,6 @@ void VR_Pack_KeepBit ()
 void VR_Pack_RequireSpawn ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Pack_RequireSpawn (F(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_Pack_RequireSpawn (F(OFS_PARM0), Str (I(OFS_PARM1)));
 }
 } // namespace qct

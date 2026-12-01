@@ -201,7 +201,7 @@ void VR_AGRW_Frame ()
 		if ((float)((int)G->vr_agrw_case & (int)1.0f) != 0.0f)
 		{
 			// VR_Knockdown_Start(g);
-			qc::VR_Knockdown_Start(g_);
+			qc::VR_Knockdown_Start(Ent (g_));
 			// ragdollshovetopple(g, back, 1, FALSE, 40);
 			bi::ragdollshovetopple (Ent (g_), back, 1.0f, G->cVR_OffHand, 40.0f);
 			// else
@@ -209,7 +209,7 @@ void VR_AGRW_Frame ()
 		}
 		else
 		{
-			qc::VR_Knockdown_Stagger(g_, back, 1.0f, 1.0f);
+			qc::VR_Knockdown_Stagger(Ent (g_), back, 1.0f, 1.0f);
 			// vr_agrw_t0 = time;
 		}
 		G->vr_agrw_t0 = G->time;
@@ -263,7 +263,7 @@ void VR_AGRW_Frame ()
 			return;
 		}
 		// VR_AGT_Print(sprintf("ragweapon %s: up again after %.2f s", name, t));
-		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73768, "ragweapon %s: up again after %.2f s"), name, t).bits ()));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73768, "ragweapon %s: up again after %.2f s"), name, t).bits ())));
 		// localcmd(sprintf("vr_agrunt_ragweapon_err \"%s\"%s\n", name, why != "" ? " -1" : "")); // (-1: counted failed)
 	}
 	if (QI(QCPP_SNE(why, QSTR(53425, ""))))
@@ -276,7 +276,7 @@ void VR_AGRW_Frame ()
 	}
 	bi::localcmd (bi::sprintf (QSTRS(73769, "vr_agrunt_ragweapon_err \"%s\"%s\n"), name, ternary_77508));
 	// VR_AGT_Remove(g);
-	qc::VR_AGT_Remove(g_);
+	qc::VR_AGT_Remove(Ent (g_));
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// vr_agrw_case = vr_agrw_case + 1;

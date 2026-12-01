@@ -2858,6 +2858,8 @@ void SCR_UpdateScreen (void)
 		sv->drawnframes++;
 	}
 	VR_ProfileEnd (); // QVR
+	if (!split)
+		VR_FrameGenHudless (); // QVR: DLSS Frame Generation's HUD-less copy of the view (vr/vr_dlssfg.cpp)
 
 	GL_BeginGroup ("2D");
 	VR_ProfileBeginGPU ("2D"); // QVR: profile

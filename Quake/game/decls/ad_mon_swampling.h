@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 
 namespace qc
 {
@@ -106,7 +107,7 @@ void ad_swampling_grow10 ();
 void ad_swampling_grow ();
 void ad_swampling_pain1 ();
 void ad_swampling_pain2 ();
-void ad_swampling_pain (int, int, float);
+void ad_swampling_pain (game::Ent, game::Ent, float);
 void ad_swampling_die1 ();
 void ad_swampling_die2 ();
 void ad_swampling_die3 ();

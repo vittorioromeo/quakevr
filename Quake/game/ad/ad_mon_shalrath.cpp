@@ -375,11 +375,11 @@ void ad_shalrath_create_attachment ()
 		// self.ad_attachment = spawn();
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
-		Ent (self->ad_attachment).set (&qfields::owner, G->self);
+		self->ad_attachment.set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
-		Ent (self->ad_attachment).set (&qfields::ad_classtype, G->VR_WZ_REACH_);
+		self->ad_attachment.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
 		// self.ad_attachment.alpha = 0.85;
-		Ent (self->ad_attachment).set (&qfields::alpha, 0.850000024f);
+		self->ad_attachment.set (&qfields::alpha, 0.850000024f);
 	}
 	// };
 }
@@ -402,9 +402,9 @@ void ad_shalrath_setup_attachment ()
 		qc::ad_shalrath_create_attachment();
 	}
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-	Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
+	self->ad_attachment.set (&qfields::movetype, 0.0f);
 	// self.ad_attachment.solid = ad_SOLID_NOT;
-	Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
+	self->ad_attachment.set (&qfields::solid, 0.0f);
 	// setmodel(self.ad_attachment, ad_MODEL_EMPTY);
 	bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_EMPTY));
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -412,10 +412,10 @@ void ad_shalrath_setup_attachment ()
 	// setorigin(self.ad_attachment, self.origin);
 	bi::setorigin (self->ad_attachment, self->origin);
 	// self.ad_attachment.angles = self.angles;
-	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
+	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = self.ad_attachment.skin = 0;
 	t0 = self->ad_attachment.bits ();
-	Ent (self->ad_attachment).set (&qfields::skin, 0.0f);
+	self->ad_attachment.set (&qfields::skin, 0.0f);
 	Ent (QI(t0)).set (&qfields::frame, 0.0f);
 	// };
 }
@@ -432,7 +432,7 @@ void ad_shalrath_finish_attachment ()
 		// setmodel(self.ad_attachment, "");
 		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// self.ad_attachment.state = ad_STATE_OFF;
-		Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
+		self->ad_attachment.set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -447,9 +447,9 @@ void ad_shalrath_remove_attachment ()
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		Ent (self->ad_attachment).set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
 		// self.ad_attachment.nextthink = time + 0.1;
-		Ent (self->ad_attachment).set (&qfields::nextthink, G->time + 0.100000001f);
+		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// };
 }
@@ -463,7 +463,7 @@ void ad_ShalMissile ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "shalrath/attack2.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55606, "shalrath/attack2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55606, "shalrath/attack2.wav"), 1.0f, G->TRUE_);
 	// self.ad_attack_speed = ad_SPEED_SHALMISSILE + (ad_skill * ad_SPEED_SHALSKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_CG_PROJGRENADES + (G->ad_skill * G->IID_ROCKETS_));
 	// ad_Launch_HomingMissile ('0 8 20', '0 0 10', ad_CT_PROJ_SHAL, self.ad_attack_speed);
@@ -487,11 +487,11 @@ void ad_Setup_ShalHome (glm::vec3 ad_hmofs, float ad_hmframe)
 	if (ad_hmframe == 0.0f)
 	{
 		// self.ad_attachment.state = ad_STATE_ON;
-		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
+		self->ad_attachment.set (&qfields::state, G->TRUE_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, 0.0f);
 		// if (self.ad_poisonous) setmodel(self.ad_attachment, ad_MODEL_PROJ_SHOMEGRN);
 		if (self->ad_poisonous != 0.0f)
 		{
@@ -520,9 +520,9 @@ void ad_Setup_ShalHome (glm::vec3 ad_hmofs, float ad_hmframe)
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
-	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
+	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = ad_hmframe;
-	Ent (self->ad_attachment).set (&qfields::frame, ad_hmframe);
+	self->ad_attachment.set (&qfields::frame, ad_hmframe);
 	// };
 }
 
@@ -535,7 +535,7 @@ void ad_shal_attack1 ()
 	QCPP_STATE(0.0f, G->ad_shal_attack2);
 	qc::ad_ai_face ();
 	// sound (self, ad_CHAN_WEAPON, "shalrath/attack.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55605, "shalrath/attack.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(55605, "shalrath/attack.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_shalrath.qc:168
@@ -653,7 +653,7 @@ void ad_Setup_ShalrathEgg (glm::vec3 ad_eggofs, float ad_eggframe)
 	if (ad_eggframe == 0.0f)
 	{
 		// self.ad_attachment.state = ad_STATE_ON;
-		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
+		self->ad_attachment.set (&qfields::state, G->TRUE_);
 		// setorigin(self.ad_attachment, self.origin);
 		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, ad_MODEL_PROJ_SBALL);
@@ -661,13 +661,13 @@ void ad_Setup_ShalrathEgg (glm::vec3 ad_eggofs, float ad_eggframe)
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, 0.0f);
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// sound (self, ad_CHAN_WEAPON, "shalrath/attack3.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68787, "shalrath/attack3.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68787, "shalrath/attack3.wav"), 1.0f, G->TRUE_);
 		// else if (self.ad_attachment.state == ad_STATE_OFF) return;
 	}
 	else if (E(self->ad_attachment)->state == G->VR_ATT_DAGGER_)
@@ -684,9 +684,9 @@ void ad_Setup_ShalrathEgg (glm::vec3 ad_eggofs, float ad_eggframe)
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
-	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
+	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = ad_eggframe;
-	Ent (self->ad_attachment).set (&qfields::frame, ad_eggframe);
+	self->ad_attachment.set (&qfields::frame, ad_eggframe);
 	// };
 }
 
@@ -842,7 +842,7 @@ void ad_shal_magic ()
 		if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
 			// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-			self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_));
+			self.set (&qfields::ad_enemydist, qc::ad_range_distance(self->enemy, G->TRUE_));
 			// if (self.ad_minion_baseattack > 0 && self.ad_enemydist < ad_MON_RANGE_MELEE) ad_shal_attack1();
 			t0 = self->ad_minion_baseattack > 0.0f;
 			if (QI(t0))
@@ -856,7 +856,7 @@ void ad_shal_magic ()
 				goto s545150;
 			}
 			// if (ad_query_minionactive(self) == ad_TRUE) ad_shal_minion1();
-			F(OFS_RETURN) = qc::ad_query_minionactive(G->self.ofs ());
+			F(OFS_RETURN) = qc::ad_query_minionactive(G->self);
 			if (F(OFS_RETURN) == G->TRUE_)
 			{
 				qc::ad_shal_minion1();
@@ -924,7 +924,7 @@ void ad_shal_pain5 ()
 }
 
 // ad/ad_mon_shalrath.qc:282
-void ad_shal_pain (int, int ad_attacker, float ad_damage)
+void ad_shal_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_pain);
@@ -937,7 +937,7 @@ void ad_shal_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1) ad_shal_pain1();
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -1041,7 +1041,7 @@ void ad_shal_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "shalrath/death.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55607, "shalrath/death.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55607, "shalrath/death.wav"), 1.0f, G->TRUE_);
 		// ad_shal_death1();
 		qc::ad_shal_death1();
 	}
@@ -1066,9 +1066,9 @@ void ad_monster_shalrath ()
 		return;
 	}
 	// self.mdl = "progs/mon_shalrath.mdl"; // Extra skin
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68589, "progs/mon_shalrath.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68589, "progs/mon_shalrath.mdl"));
 	// self.ad_headmdl = "progs/h_shalrath.mdl"; // Matching new skin
-	game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(68801, "progs/h_shalrath.mdl")));
+	game::self ().set (&qfields::ad_headmdl, QSTRS(68801, "progs/h_shalrath.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
@@ -1084,13 +1084,13 @@ void ad_monster_shalrath ()
 	// precache_model (ad_MODEL_PROJ_SSHELL);  // Gibs from Egg
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SSHELL));
 	// self.ad_idle_sound = "shalrath/idle.wav";
-	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55608, "shalrath/idle.wav")));
+	game::self ().set (&qfields::ad_idle_sound, QSTRS(55608, "shalrath/idle.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// precache_sound ("shalrath/death.wav");
 	bi::precache_sound (QSTRS(55607, "shalrath/death.wav"));
 	// self.ad_pain_sound = "shalrath/pain.wav";
-	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55609, "shalrath/pain.wav")));
+	game::self ().set (&qfields::ad_pain_sound, QSTRS(55609, "shalrath/pain.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound ("shalrath/attack.wav"); // Start of attack
@@ -1102,7 +1102,7 @@ void ad_monster_shalrath ()
 	// precache_sound ("shalrath/bounce.wav");  // Egg bounce
 	bi::precache_sound (QSTRS(67664, "shalrath/bounce.wav"));
 	// self.ad_sight_sound = "shalrath/sight.wav";
-	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53654, "shalrath/sight.wav")));
+	game::self ().set (&qfields::ad_sight_sound, QSTRS(53654, "shalrath/sight.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
@@ -1150,7 +1150,7 @@ void ad_monster_shalrath ()
 	// self.ad_blockudeath = ad_TRUE;  // no humanoid death sound
 	game::self ().set (&qfields::ad_blockudeath, G->TRUE_);
 	// self.ad_deathstring = " was exploded by a Vore\n";
-	game::self ().set (&qfields::ad_deathstring, game::Str (QSTR(56663, " was exploded by a Vore\n")));
+	game::self ().set (&qfields::ad_deathstring, QSTRS(56663, " was exploded by a Vore\n"));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
@@ -1554,7 +1554,7 @@ void ad_shal_pain5 ()
 void ad_shal_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_shal_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_shal_death1 ()

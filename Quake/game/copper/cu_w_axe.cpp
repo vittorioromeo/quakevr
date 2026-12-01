@@ -47,7 +47,7 @@ void cu_W_AxeWhiffSound ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeWhiffSound);
 	// sound (self, cu_CHAN_OTHER, "weapons/ax1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self.ofs (), G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTR(54512, "weapons/ax1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(54512, "weapons/ax1.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -62,12 +62,12 @@ void cu_W_AxeHitSound ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_WEAPON, "weapons/axhit1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(75793, "weapons/axhit1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(75793, "weapons/axhit1.wav"), 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_WEAPON, "weapons/axhit2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(75794, "weapons/axhit2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(75794, "weapons/axhit2.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -178,7 +178,7 @@ void cu_W_FireAxe ()
 	// cu_source = self.origin + self.view_ofs;//'0 0 16';
 	cu_source = E(G->self)->origin + E(G->self)->view_ofs;
 	// cu_traceline2(cu_source, cu_source + v_forward * (64), self, 0);
-	qc::cu_traceline2(cu_source, cu_source + (G->v_forward * 64.0f), G->self.ofs (), 0.0f);
+	qc::cu_traceline2(cu_source, cu_source + (G->v_forward * 64.0f), G->self, 0.0f);
 	// if (trace_ent == self)
 	if (G->trace_ent == G->self)
 	{
@@ -204,7 +204,7 @@ void cu_W_FireAxe ()
 		// cu_SpawnBlood (cu_org, '0 0 0', 20);
 		qc::cu_SpawnBlood(cu_org, glm::vec3(0.0f, 0.0f, 0.0f), 20.0f);
 		// cu_T_Damage (trace_ent, self, self, 24, cu_DMGTYPE_MELEE);
-		qc::cu_T_Damage(G->trace_ent.ofs (), G->self.ofs (), G->self.ofs (), 24.0f, G->FL_CLIENT_);
+		qc::cu_T_Damage(G->trace_ent, G->self, G->self, 24.0f, G->FL_CLIENT_);
 		// if (trace_ent.flags & cu_FL_MONSTER)
 		if ((float)((int)E(G->trace_ent)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
@@ -212,7 +212,7 @@ void cu_W_FireAxe ()
 			if (QCPP_SEQ(E(G->trace_ent)->cu_type, QSTR(55627, "zombie")))
 			{
 				// cu_zombie_knockdown(trace_ent);
-				qc::cu_zombie_knockdown(G->trace_ent.ofs ());
+				qc::cu_zombie_knockdown(G->trace_ent);
 			}
 			// cu_W_AxeHitSound();
 			qc::cu_W_AxeHitSound();
@@ -221,10 +221,10 @@ void cu_W_FireAxe ()
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, QSTR(55623, "zombie/z_hit.wav"), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->TRUE_, QSTRS(55623, "zombie/z_hit.wav"), 1.0f, G->VR_ATT_DAGGER_);
 			// if (cu_has_quad(self))
 		}
-		t1 = qc::cu_has_quad(G->self.ofs ()) != 0.0f;
+		t1 = qc::cu_has_quad(G->self) != 0.0f;
 		if (!QI(t1)) goto s793109;
 		// if ((trace_ent.movetype == cu_MOVETYPE_STEP || trace_ent.movetype == cu_MOVETYPE_WALK) &&
 		t1 = E(G->trace_ent)->movetype == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -260,15 +260,15 @@ void cu_W_FireAxe ()
 		// trace_ent.origin_z = trace_ent.origin_z + 1;
 		QSETF(G->trace_ent, fld::origin_z, 793091, E(G->trace_ent)->origin.z + 1.0f);
 		// trace_ent.velocity = cu_toss;
-		Ent (G->trace_ent).set (&qfields::velocity, cu_toss);
+		G->trace_ent.set (&qfields::velocity, cu_toss);
 		// trace_ent.flags = cu_not(trace_ent.flags, cu_FL_ONGROUND);
 		F(OFS_RETURN) = qc::cu_not(E(G->trace_ent)->flags, G->FL_ONGROUND_);
-		Ent (G->trace_ent).set (&qfields::flags, F(OFS_RETURN));
+		G->trace_ent.set (&qfields::flags, F(OFS_RETURN));
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_WEAPON, "player/axhit2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
 	// cu_gunshot(cu_org);
 	qc::cu_gunshot(cu_org);
 	// }

@@ -50,7 +50,7 @@ void wallsprite ()
 	if (QCPP_SNOT(self->model))
 	{
 		// self.model = "progs/s_blood1.spr";
-		self.set (&qfields::model, game::Str (QSTR(62099, "progs/s_blood1.spr")));
+		self.set (&qfields::model, QSTRS(62099, "progs/s_blood1.spr"));
 	}
 	// precache_model(self.model);
 	bi::precache_model (self->model);
@@ -83,8 +83,7 @@ void InitBulletHoles ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::InitBulletHoles);
 	// precache_model("progs/s_bullet.spr");
-	I(OFS_PARM0) = QSTR(62103, "progs/s_bullet.spr");
-	QCPP_BUILTIN(367128, 1, 19); // precache_model
+	bi::precache_model (QSTRS(62103, "progs/s_bullet.spr"));
 	// bulletholes = nullentity;
 	G->bulletholes = G->nullentity;
 	// lastbullet = nullentity;
@@ -149,7 +148,7 @@ void placebullethole (glm::vec3 pos)
 	// new.solid = SOLID_NOT;
 	Ent (new_).set (&qfields::solid, 0.0f);
 	// new.classname = "bullethole";
-	Ent (new_).set (&qfields::classname, game::Str (QSTR(62105, "bullethole")));
+	Ent (new_).set (&qfields::classname, QSTRS(62105, "bullethole"));
 	// setmodel(new, "progs/s_bullet.spr");
 	bi::setmodel (Ent (new_), QSTRS(62103, "progs/s_bullet.spr"));
 	// setsize(new, '0 0 0', '0 0 0');
@@ -197,7 +196,7 @@ void placebullethole (glm::vec3 pos)
 	if (G->lastbullet != G->nullentity)
 	{
 		// lastbullet.lastvictim = new;
-		Ent (G->lastbullet).set (&qfields::lastvictim, Ent (new_));
+		G->lastbullet.set (&qfields::lastvictim, Ent (new_));
 		// else
 		// bulletholes = new;
 	}

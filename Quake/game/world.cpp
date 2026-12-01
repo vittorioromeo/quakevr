@@ -58,26 +58,19 @@ void main_ ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::main);
 	// dprint("main function\n");
-	I(OFS_PARM0) = QSTR(61124, "main function\n");
-	QCPP_BUILTIN(339386, 1, 22); // dprint
+	bi::dprint (QSTRS(61124, "main function\n"));
 	// precache_sound("misc/menu1.wav");
-	I(OFS_PARM0) = QSTR(61125, "misc/menu1.wav");
-	QCPP_BUILTIN(339388, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61125, "misc/menu1.wav"));
 	// precache_sound("misc/menu2.wav");
-	I(OFS_PARM0) = QSTR(61126, "misc/menu2.wav");
-	QCPP_BUILTIN(339390, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61126, "misc/menu2.wav"));
 	// precache_sound("misc/menu3.wav");
-	I(OFS_PARM0) = QSTR(61127, "misc/menu3.wav");
-	QCPP_BUILTIN(339392, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61127, "misc/menu3.wav"));
 	// precache_sound("ambience/water1.wav");
-	I(OFS_PARM0) = QSTR(61128, "ambience/water1.wav");
-	QCPP_BUILTIN(339394, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61128, "ambience/water1.wav"));
 	// precache_sound("ambience/wind2.wav");
-	I(OFS_PARM0) = QSTR(61129, "ambience/wind2.wav");
-	QCPP_BUILTIN(339396, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61129, "ambience/wind2.wav"));
 	// precache_sound("items/inv3.wav");
-	I(OFS_PARM0) = QSTR(54013, "items/inv3.wav");
-	QCPP_BUILTIN(339398, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54013, "items/inv3.wav"));
 	// };
 }
 
@@ -87,215 +80,145 @@ void VR_World_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_World_Precache);
 	// precache_sound("vr/splash_small1.wav");
-	I(OFS_PARM0) = QSTR(61130, "vr/splash_small1.wav");
-	QCPP_BUILTIN(339401, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61130, "vr/splash_small1.wav"));
 	// precache_sound("vr/splash_small2.wav");
-	I(OFS_PARM0) = QSTR(61131, "vr/splash_small2.wav");
-	QCPP_BUILTIN(339403, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61131, "vr/splash_small2.wav"));
 	// precache_sound("vr/splash_small3.wav");
-	I(OFS_PARM0) = QSTR(61132, "vr/splash_small3.wav");
-	QCPP_BUILTIN(339405, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61132, "vr/splash_small3.wav"));
 	// precache_sound("vr/splash_small4.wav");
-	I(OFS_PARM0) = QSTR(61133, "vr/splash_small4.wav");
-	QCPP_BUILTIN(339407, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61133, "vr/splash_small4.wav"));
 	// precache_sound("vr/splash_big1.wav");
-	I(OFS_PARM0) = QSTR(61134, "vr/splash_big1.wav");
-	QCPP_BUILTIN(339409, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61134, "vr/splash_big1.wav"));
 	// precache_sound("vr/splash_big2.wav");
-	I(OFS_PARM0) = QSTR(61135, "vr/splash_big2.wav");
-	QCPP_BUILTIN(339411, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61135, "vr/splash_big2.wav"));
 	// precache_sound("vr/splash_big3.wav");
-	I(OFS_PARM0) = QSTR(61136, "vr/splash_big3.wav");
-	QCPP_BUILTIN(339413, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61136, "vr/splash_big3.wav"));
 	// precache_sound("vr/splash_big4.wav");
-	I(OFS_PARM0) = QSTR(61137, "vr/splash_big4.wav");
-	QCPP_BUILTIN(339415, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61137, "vr/splash_big4.wav"));
 	// precache_sound("vr/splash_out1.wav");
-	I(OFS_PARM0) = QSTR(61138, "vr/splash_out1.wav");
-	QCPP_BUILTIN(339417, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61138, "vr/splash_out1.wav"));
 	// precache_sound("vr/plip1.wav");
-	I(OFS_PARM0) = QSTR(61139, "vr/plip1.wav");
-	QCPP_BUILTIN(339419, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61139, "vr/plip1.wav"));
 	// precache_sound("vr/plip2.wav");
-	I(OFS_PARM0) = QSTR(61140, "vr/plip2.wav");
-	QCPP_BUILTIN(339421, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61140, "vr/plip2.wav"));
 	// precache_sound("vr/plip3.wav");
-	I(OFS_PARM0) = QSTR(61141, "vr/plip3.wav");
-	QCPP_BUILTIN(339423, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61141, "vr/plip3.wav"));
 	// precache_sound("vr/plip4.wav");
-	I(OFS_PARM0) = QSTR(61142, "vr/plip4.wav");
-	QCPP_BUILTIN(339425, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61142, "vr/plip4.wav"));
 	// precache_sound("vr/slosh1.wav");
-	I(OFS_PARM0) = QSTR(61143, "vr/slosh1.wav");
-	QCPP_BUILTIN(339427, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61143, "vr/slosh1.wav"));
 	// precache_sound("vr/slosh2.wav");
-	I(OFS_PARM0) = QSTR(61144, "vr/slosh2.wav");
-	QCPP_BUILTIN(339429, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61144, "vr/slosh2.wav"));
 	// precache_sound("vr/slosh3.wav");
-	I(OFS_PARM0) = QSTR(61145, "vr/slosh3.wav");
-	QCPP_BUILTIN(339431, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61145, "vr/slosh3.wav"));
 	// precache_sound("vr/slosh4.wav");
-	I(OFS_PARM0) = QSTR(61146, "vr/slosh4.wav");
-	QCPP_BUILTIN(339433, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61146, "vr/slosh4.wav"));
 	// precache_sound("vr/stroke1.wav");
-	I(OFS_PARM0) = QSTR(61147, "vr/stroke1.wav");
-	QCPP_BUILTIN(339435, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61147, "vr/stroke1.wav"));
 	// precache_sound("vr/stroke2.wav");
-	I(OFS_PARM0) = QSTR(61148, "vr/stroke2.wav");
-	QCPP_BUILTIN(339437, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61148, "vr/stroke2.wav"));
 	// precache_sound("vr/stroke3.wav");
-	I(OFS_PARM0) = QSTR(61149, "vr/stroke3.wav");
-	QCPP_BUILTIN(339439, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61149, "vr/stroke3.wav"));
 	// precache_sound("vr/stroke4.wav");
-	I(OFS_PARM0) = QSTR(61150, "vr/stroke4.wav");
-	QCPP_BUILTIN(339441, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61150, "vr/stroke4.wav"));
 	// precache_sound("vr/swim_soft1.wav"); // strokes under water (synthesised: make_sounds.py)
-	I(OFS_PARM0) = QSTR(61151, "vr/swim_soft1.wav");
-	QCPP_BUILTIN(339443, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61151, "vr/swim_soft1.wav"));
 	// precache_sound("vr/swim_soft2.wav");
-	I(OFS_PARM0) = QSTR(61152, "vr/swim_soft2.wav");
-	QCPP_BUILTIN(339445, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61152, "vr/swim_soft2.wav"));
 	// precache_sound("vr/swim_soft3.wav");
-	I(OFS_PARM0) = QSTR(61153, "vr/swim_soft3.wav");
-	QCPP_BUILTIN(339447, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61153, "vr/swim_soft3.wav"));
 	// precache_sound("vr/swim_hard1.wav");
-	I(OFS_PARM0) = QSTR(61154, "vr/swim_hard1.wav");
-	QCPP_BUILTIN(339449, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61154, "vr/swim_hard1.wav"));
 	// precache_sound("vr/swim_hard2.wav");
-	I(OFS_PARM0) = QSTR(61155, "vr/swim_hard2.wav");
-	QCPP_BUILTIN(339451, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61155, "vr/swim_hard2.wav"));
 	// precache_sound("vr/swim_hard3.wav");
-	I(OFS_PARM0) = QSTR(61156, "vr/swim_hard3.wav");
-	QCPP_BUILTIN(339453, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61156, "vr/swim_hard3.wav"));
 	// precache_sound("vr/headshot.wav");
-	I(OFS_PARM0) = QSTR(56958, "vr/headshot.wav");
-	QCPP_BUILTIN(339455, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(56958, "vr/headshot.wav"));
 	// precache_sound("vr/shove.wav");
-	I(OFS_PARM0) = QSTR(54567, "vr/shove.wav");
-	QCPP_BUILTIN(339457, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54567, "vr/shove.wav"));
 	// precache_sound("vr/bash.wav");
-	I(OFS_PARM0) = QSTR(54566, "vr/bash.wav");
-	QCPP_BUILTIN(339459, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54566, "vr/bash.wav"));
 	// precache_sound("vr/bash_parry.wav");
-	I(OFS_PARM0) = QSTR(54565, "vr/bash_parry.wav");
-	QCPP_BUILTIN(339461, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54565, "vr/bash_parry.wav"));
 	// precache_sound("vr/parry.wav");
-	I(OFS_PARM0) = QSTR(53825, "vr/parry.wav");
-	QCPP_BUILTIN(339463, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53825, "vr/parry.wav"));
 	// precache_sound("vr/disarm_clang.wav"); // (your weapon knocked out: vr_playerdisarm.qc VR_PD_Disarm)
-	I(OFS_PARM0) = QSTR(61157, "vr/disarm_clang.wav");
-	QCPP_BUILTIN(339465, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61157, "vr/disarm_clang.wav"));
 	// precache_sound("vr/disarm_sting.wav");
-	I(OFS_PARM0) = QSTR(61158, "vr/disarm_sting.wav");
-	QCPP_BUILTIN(339467, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61158, "vr/disarm_sting.wav"));
 	// precache_sound("vr/necksnap.wav"); // the neck snap's crack (vr_foegrab_throw.qc; Misc/quakevr/make_necksnap_sound.py)
-	I(OFS_PARM0) = QSTR(61159, "vr/necksnap.wav");
-	QCPP_BUILTIN(339469, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61159, "vr/necksnap.wav"));
 	// precache_sound("vr/counter_open.wav"); // counter-attacks (vr_counter_sound; vr_melee.qc): the window opening,
-	I(OFS_PARM0) = QSTR(54537, "vr/counter_open.wav");
-	QCPP_BUILTIN(339471, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54537, "vr/counter_open.wav"));
 	// precache_sound("vr/counter.wav");      // and a counter landing
-	I(OFS_PARM0) = QSTR(54542, "vr/counter.wav");
-	QCPP_BUILTIN(339473, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54542, "vr/counter.wav"));
 	// precache_sound("vr/grenade_fuse.wav"); // a caught grenade lit (vr_grenade.qc),
-	I(OFS_PARM0) = QSTR(54635, "vr/grenade_fuse.wav");
-	QCPP_BUILTIN(339475, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54635, "vr/grenade_fuse.wav"));
 	// precache_sound("vr/grenade_tick.wav"); // and its ticks
-	I(OFS_PARM0) = QSTR(54663, "vr/grenade_tick.wav");
-	QCPP_BUILTIN(339477, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54663, "vr/grenade_tick.wav"));
 	// precache_sound("vr/grenade_pouch.wav"); // a hand grenade taken from the pouch or put back (vr_grenade.qc),
-	I(OFS_PARM0) = QSTR(54680, "vr/grenade_pouch.wav");
-	QCPP_BUILTIN(339479, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54680, "vr/grenade_pouch.wav"));
 	// precache_sound("vr/grenade_pin.wav"); // its pin pulled
-	I(OFS_PARM0) = QSTR(54639, "vr/grenade_pin.wav");
-	QCPP_BUILTIN(339481, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54639, "vr/grenade_pin.wav"));
 	// precache_sound("vr/pommel1.wav"); // pommel, hilt and butt strikes (VR_Melee_HitSound)
-	I(OFS_PARM0) = QSTR(54506, "vr/pommel1.wav");
-	QCPP_BUILTIN(339483, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54506, "vr/pommel1.wav"));
 	// precache_sound("vr/pommel2.wav");
-	I(OFS_PARM0) = QSTR(54236, "vr/pommel2.wav");
-	QCPP_BUILTIN(339485, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54236, "vr/pommel2.wav"));
 	// precache_sound("vr/pommel3.wav");
-	I(OFS_PARM0) = QSTR(54507, "vr/pommel3.wav");
-	QCPP_BUILTIN(339487, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54507, "vr/pommel3.wav"));
 	// precache_sound("vr/slap1.wav"); // slaps (VR_Melee_HitSound, vr_melee_slap)
-	I(OFS_PARM0) = QSTR(54502, "vr/slap1.wav");
-	QCPP_BUILTIN(339489, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54502, "vr/slap1.wav"));
 	// precache_sound("vr/slap2.wav");
-	I(OFS_PARM0) = QSTR(54503, "vr/slap2.wav");
-	QCPP_BUILTIN(339491, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54503, "vr/slap2.wav"));
 	// precache_sound("vr/slap3.wav");
-	I(OFS_PARM0) = QSTR(54504, "vr/slap3.wav");
-	QCPP_BUILTIN(339493, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54504, "vr/slap3.wav"));
 	// precache_sound("vr/slap_whoosh1.wav"); // a slap's whoosh, landing or not (VR_Melee_Whoosh)
-	I(OFS_PARM0) = QSTR(54511, "vr/slap_whoosh1.wav");
-	QCPP_BUILTIN(339495, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54511, "vr/slap_whoosh1.wav"));
 	// precache_sound("vr/slap_whoosh2.wav");
-	I(OFS_PARM0) = QSTR(54510, "vr/slap_whoosh2.wav");
-	QCPP_BUILTIN(339497, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54510, "vr/slap_whoosh2.wav"));
 	// precache_sound("zombie/z_miss.wav"); // a thrown gib's splat
-	I(OFS_PARM0) = QSTR(55197, "zombie/z_miss.wav");
-	QCPP_BUILTIN(339499, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55197, "zombie/z_miss.wav"));
 	// precache_sound("fisthit.wav");
-	I(OFS_PARM0) = QSTR(53746, "fisthit.wav");
-	QCPP_BUILTIN(339501, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53746, "fisthit.wav"));
 	// precache_sound("knight/sword1.wav");
-	I(OFS_PARM0) = QSTR(54513, "knight/sword1.wav");
-	QCPP_BUILTIN(339503, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
 	// precache_sound("knight/sword2.wav");
-	I(OFS_PARM0) = QSTR(54237, "knight/sword2.wav");
-	QCPP_BUILTIN(339505, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54237, "knight/sword2.wav"));
 	// precache_sound("vr/phys/grab_wood1.wav");
-	I(OFS_PARM0) = QSTR(54231, "vr/phys/grab_wood1.wav");
-	QCPP_BUILTIN(339507, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54231, "vr/phys/grab_wood1.wav"));
 	// precache_sound("vr/phys/grab_wood2.wav");
-	I(OFS_PARM0) = QSTR(54232, "vr/phys/grab_wood2.wav");
-	QCPP_BUILTIN(339509, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54232, "vr/phys/grab_wood2.wav"));
 	// precache_sound("vr/phys/grab_wood3.wav");
-	I(OFS_PARM0) = QSTR(54233, "vr/phys/grab_wood3.wav");
-	QCPP_BUILTIN(339511, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54233, "vr/phys/grab_wood3.wav"));
 	// precache_sound("vr/phys/grab_metal1.wav");
-	I(OFS_PARM0) = QSTR(54225, "vr/phys/grab_metal1.wav");
-	QCPP_BUILTIN(339513, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54225, "vr/phys/grab_metal1.wav"));
 	// precache_sound("vr/phys/grab_metal2.wav");
-	I(OFS_PARM0) = QSTR(54226, "vr/phys/grab_metal2.wav");
-	QCPP_BUILTIN(339515, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54226, "vr/phys/grab_metal2.wav"));
 	// precache_sound("vr/phys/grab_metal3.wav");
-	I(OFS_PARM0) = QSTR(54227, "vr/phys/grab_metal3.wav");
-	QCPP_BUILTIN(339517, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54227, "vr/phys/grab_metal3.wav"));
 	// precache_sound("vr/phys/grab_stone1.wav");
-	I(OFS_PARM0) = QSTR(54228, "vr/phys/grab_stone1.wav");
-	QCPP_BUILTIN(339519, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54228, "vr/phys/grab_stone1.wav"));
 	// precache_sound("vr/phys/grab_stone2.wav");
-	I(OFS_PARM0) = QSTR(54229, "vr/phys/grab_stone2.wav");
-	QCPP_BUILTIN(339521, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54229, "vr/phys/grab_stone2.wav"));
 	// precache_sound("vr/phys/grab_stone3.wav");
-	I(OFS_PARM0) = QSTR(54230, "vr/phys/grab_stone3.wav");
-	QCPP_BUILTIN(339523, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54230, "vr/phys/grab_stone3.wav"));
 	// precache_sound("vr/phys/flesh_m1.wav");
-	I(OFS_PARM0) = QSTR(61160, "vr/phys/flesh_m1.wav");
-	QCPP_BUILTIN(339525, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61160, "vr/phys/flesh_m1.wav"));
 	// precache_sound("vr/phys/flesh_m2.wav");
-	I(OFS_PARM0) = QSTR(61161, "vr/phys/flesh_m2.wav");
-	QCPP_BUILTIN(339527, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61161, "vr/phys/flesh_m2.wav"));
 	// precache_sound("vr/phys/flesh_m3.wav");
-	I(OFS_PARM0) = QSTR(61162, "vr/phys/flesh_m3.wav");
-	QCPP_BUILTIN(339529, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61162, "vr/phys/flesh_m3.wav"));
 	// precache_sound("vr/phys/flesh_m4.wav");
-	I(OFS_PARM0) = QSTR(61163, "vr/phys/flesh_m4.wav");
-	QCPP_BUILTIN(339531, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61163, "vr/phys/flesh_m4.wav"));
 	// precache_model("progs/v_ksword.mdl");
-	I(OFS_PARM0) = QSTR(53589, "progs/v_ksword.mdl");
-	QCPP_BUILTIN(339533, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53589, "progs/v_ksword.mdl"));
 	// precache_model("progs/v_hksword.mdl");
-	I(OFS_PARM0) = QSTR(54126, "progs/v_hksword.mdl");
-	QCPP_BUILTIN(339535, 1, 19); // precache_model
+	bi::precache_model (QSTRS(54126, "progs/v_hksword.mdl"));
 	// precache_model("progs/v_dagger.mdl"); // (the dagger: a kind of the knight's sword, VR_SWORDKIND_DAGGER)
-	I(OFS_PARM0) = QSTR(53585, "progs/v_dagger.mdl");
-	QCPP_BUILTIN(339537, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53585, "progs/v_dagger.mdl"));
 	// precache_model("progs/v_spear.mdl"); // (the spear: a kind of the knight's sword, VR_SWORDKIND_SPEAR)
-	I(OFS_PARM0) = QSTR(53586, "progs/v_spear.mdl");
-	QCPP_BUILTIN(339539, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53586, "progs/v_spear.mdl"));
 	// VR_Chainsaw_Precache(); // VR: the ogres' chainsaw (vr_chainsaw.qc)
 	qc::VR_Chainsaw_Precache ();
 	// VR_Crowbar_Precache(); // VR: the crowbar (vr_crowbar.qc)
@@ -840,54 +763,54 @@ void InitBodyQue ()
 	// bodyque_head = spawn();
 	G->bodyque_head = Ent (bi::spawn ().ofs ());
 	// bodyque_head.classname = "bodyque";
-	Ent (G->bodyque_head).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
+	G->bodyque_head.set (&qfields::classname, QSTRS(57280, "bodyque"));
 	// bodyque_head.owner = spawn();
 	bi::spawn ();
-	Ent (G->bodyque_head).set (&qfields::owner, Ent (I(OFS_RETURN)));
+	G->bodyque_head.set (&qfields::owner, Ent (I(OFS_RETURN)));
 	// bodyque_head.owner.classname = "bodyque";
-	Ent (E(G->bodyque_head)->owner).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
+	Ent (E(G->bodyque_head)->owner).set (&qfields::classname, QSTRS(57280, "bodyque"));
 	// bodyque_head.owner.owner = spawn();
 	t0 = E(G->bodyque_head)->owner.ofs ();
 	Ent (t0).set (&qfields::owner, bi::spawn ());
 	// bodyque_head.owner.owner.classname = "bodyque";
-	Ent (E(E(G->bodyque_head)->owner)->owner).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
+	Ent (E(E(G->bodyque_head)->owner)->owner).set (&qfields::classname, QSTRS(57280, "bodyque"));
 	// bodyque_head.owner.owner.owner = spawn();
 	t0 = E(E(G->bodyque_head)->owner)->owner.ofs ();
 	Ent (t0).set (&qfields::owner, bi::spawn ());
 	// bodyque_head.owner.owner.owner.classname = "bodyque";
-	Ent (E(E(E(G->bodyque_head)->owner)->owner)->owner).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
+	Ent (E(E(E(G->bodyque_head)->owner)->owner)->owner).set (&qfields::classname, QSTRS(57280, "bodyque"));
 	// bodyque_head.owner.owner.owner.owner = bodyque_head;
 	Ent (E(E(E(G->bodyque_head)->owner)->owner)->owner).set (&qfields::owner, G->bodyque_head);
 	// };
 }
 
 // world.qc:684
-void CopyToBodyQue (int ent)
+void CopyToBodyQue (Ent ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CopyToBodyQue);
 	// bodyque_head.skin = ent.skin;
-	Ent (G->bodyque_head).set (&qfields::skin, E(ent)->skin);
+	G->bodyque_head.set (&qfields::skin, E(ent)->skin);
 	// bodyque_head.angles = ent.angles;
-	Ent (G->bodyque_head).set (&qfields::angles, E(ent)->angles);
+	G->bodyque_head.set (&qfields::angles, E(ent)->angles);
 	// bodyque_head.model = ent.model;
-	Ent (G->bodyque_head).set (&qfields::model, E(ent)->model);
+	G->bodyque_head.set (&qfields::model, E(ent)->model);
 	// bodyque_head.modelindex = ent.modelindex;
-	Ent (G->bodyque_head).set (&qfields::modelindex, E(ent)->modelindex);
+	G->bodyque_head.set (&qfields::modelindex, E(ent)->modelindex);
 	// bodyque_head.frame = ent.frame;
-	Ent (G->bodyque_head).set (&qfields::frame, E(ent)->frame);
+	G->bodyque_head.set (&qfields::frame, E(ent)->frame);
 	// bodyque_head.colormap = ent.colormap;
-	Ent (G->bodyque_head).set (&qfields::colormap, E(ent)->colormap);
+	G->bodyque_head.set (&qfields::colormap, E(ent)->colormap);
 	// bodyque_head.movetype = ent.movetype;
-	Ent (G->bodyque_head).set (&qfields::movetype, E(ent)->movetype);
+	G->bodyque_head.set (&qfields::movetype, E(ent)->movetype);
 	// bodyque_head.velocity = ent.velocity;
-	Ent (G->bodyque_head).set (&qfields::velocity, E(ent)->velocity);
+	G->bodyque_head.set (&qfields::velocity, E(ent)->velocity);
 	// bodyque_head.flags = 0;
-	Ent (G->bodyque_head).set (&qfields::flags, 0.0f);
+	G->bodyque_head.set (&qfields::flags, 0.0f);
 	// bodyque_head.vr_pp_type = ent.vr_pp_type; // VR: his plates as he lay dead, the body's own (vr_deathdoll.qc's too)
-	Ent (G->bodyque_head).set (&qfields::vr_pp_type, E(ent)->vr_pp_type);
+	G->bodyque_head.set (&qfields::vr_pp_type, E(ent)->vr_pp_type);
 	// bodyque_head.vr_pp_mask = ent.vr_pp_mask;
-	Ent (G->bodyque_head).set (&qfields::vr_pp_mask, E(ent)->vr_pp_mask);
+	G->bodyque_head.set (&qfields::vr_pp_mask, E(ent)->vr_pp_mask);
 	// setorigin(bodyque_head, ent.origin);
 	bi::setorigin (G->bodyque_head, E(ent)->origin);
 	// setsize(bodyque_head, ent.mins, ent.maxs);
@@ -940,7 +863,7 @@ void InitBodyQue ()
 void CopyToBodyQue ()
 {
 	float *const qg = qcvm->globals;
-	qc::CopyToBodyQue (I(OFS_PARM0));
+	qc::CopyToBodyQue (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

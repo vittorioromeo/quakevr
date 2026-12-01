@@ -57,7 +57,7 @@ void shalrath_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_shalrath";
-		Ent (n).set (&qfields::classname, game::Str (QSTR(53653, "monster_shalrath")));
+		Ent (n).set (&qfields::classname, QSTRS(53653, "monster_shalrath"));
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;

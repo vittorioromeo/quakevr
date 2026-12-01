@@ -94,20 +94,20 @@ float MG_WorldGuard ()
 }
 
 // vr_mg_defs.qc:35
-void MG_RegisterFrameTickEntity (int ent)
+void MG_RegisterFrameTickEntity (Ent ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_RegisterFrameTickEntity);
 	// void(entity ent) MG_RegisterFrameTickEntity = { ent.MG_registered = TRUE; };
-	Ent (ent).set (&qfields::MG_registered, G->TRUE_);
+	ent.set (&qfields::MG_registered, G->TRUE_);
 }
 
 // vr_mg_defs.qc:36
-void MG_RemoveFrameTickEntity (int ent)
+void MG_RemoveFrameTickEntity (Ent ent)
 {
 	const FnFrame frame (fnum::MG_RemoveFrameTickEntity);
 	// void(entity ent) MG_RemoveFrameTickEntity = { ent.MG_registered = FALSE; };
-	Ent (ent).set (&qfields::MG_registered, 0.0f);
+	ent.set (&qfields::MG_registered, 0.0f);
 }
 
 // vr_mg_defs.qc:41
@@ -220,13 +220,13 @@ void MG_WorldGuard ()
 void MG_RegisterFrameTickEntity ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_RegisterFrameTickEntity (I(OFS_PARM0));
+	qc::MG_RegisterFrameTickEntity (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void MG_RemoveFrameTickEntity ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_RemoveFrameTickEntity (I(OFS_PARM0));
+	qc::MG_RemoveFrameTickEntity (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void MG_WorldFrame ()

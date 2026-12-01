@@ -169,7 +169,7 @@ void Laser_Touch ()
 	int ternary_77504;
 	glm::vec3 org, v0, v1;
 	// if(VR_OwnerSpared(other))
-	t0 = qc::VR_OwnerSpared(G->other.ofs ()) != 0.0f;
+	t0 = qc::VR_OwnerSpared(G->other) != 0.0f;
 	if (QI(t0))
 	{
 		// return;        // don't explode on owner (QVR: unless through a teleporter)
@@ -192,7 +192,7 @@ void Laser_Touch ()
 	if (!(t0 && t1))
 	{
 		// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, G->TRUE_, QSTRS(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// org = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
@@ -230,9 +230,9 @@ void Laser_Touch ()
 	if (E(G->other)->health != 0.0f)
 	{
 		// VR_HitBlood(other, org, self.velocity*0.2, 15);
-		qc::VR_HitBlood(G->other.ofs (), org, E(G->self)->velocity * 0.200000003f, 15.0f);
+		qc::VR_HitBlood(G->other, org, E(G->self)->velocity * 0.200000003f, 15.0f);
 		// T_Damage(other, self, self.owner, dmg);
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), dmg);
+		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), dmg);
 		// else
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	}
@@ -263,7 +263,7 @@ int LaunchLaser (glm::vec3 org, glm::vec3 vec)
 	if (QCPP_SEQ(self->classname, QSTR(53646, "monster_enforcer")))
 	{
 		// sound(self, CHAN_WEAPON, "enforcer/enfire.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
 	}
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: a monster's bent to its facing's aim cone (vr_aimcone.qc)
 	vec = qc::VR_AimCone_Bend (qbi::normalize(vec), G->TRUE_);
@@ -272,7 +272,7 @@ int LaunchLaser (glm::vec3 org, glm::vec3 vec)
 	// newmis.owner = self;
 	Ent (newmis).set (&qfields::owner, G->self);
 	// VR_AI_Tag(newmis);
-	qc::VR_AI_Tag(newmis);
+	qc::VR_AI_Tag(Ent (newmis));
 	// newmis.movetype = MOVETYPE_FLYMISSILE; // shot-target collisions include mounted torches
 	Ent (newmis).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// newmis.solid = SOLID_BBOX;
@@ -280,7 +280,7 @@ int LaunchLaser (glm::vec3 org, glm::vec3 vec)
 	// newmis.effects = EF_DIMLIGHT;
 	Ent (newmis).set (&qfields::effects, G->FL_CLIENT_);
 	// newmis.classname = "enforcer_laser";
-	Ent (newmis).set (&qfields::classname, game::Str (QSTR(61957, "enforcer_laser")));
+	Ent (newmis).set (&qfields::classname, QSTRS(61957, "enforcer_laser"));
 	// setmodel(newmis, "progs/laser.mdl");
 	bi::setmodel (Ent (newmis), QSTRS(55587, "progs/laser.mdl"));
 	// setsize(newmis, '0 0 0', '0 0 0');
@@ -309,7 +309,7 @@ int LaunchLaser (glm::vec3 org, glm::vec3 vec)
 	// newmis.touch = Laser_Touch;
 	Ent (newmis).set (&qfields::touch, G->Laser_Touch);
 	// VR_ShotPush_Launch(newmis, QVR_SHOTPUSH_NAIL); // VR: pushes the prop it hits or flies through
-	qc::VR_ShotPush_Launch(newmis, G->VR_ATT_DAGGER_);
+	qc::VR_ShotPush_Launch(Ent (newmis), G->VR_ATT_DAGGER_);
 	// return newmis;
 	return newmis;
 }
@@ -323,7 +323,7 @@ void enforcer_fire ()
 	float t0;
 	glm::vec3 org, v0;
 	// if(VR_AimCone_Wait(enforcer_fire, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->enforcer_fire.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->enforcer_fire, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -342,7 +342,7 @@ void enforcer_fire ()
 		return;
 	}
 	// LaunchLaser(org, VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
 	qc::LaunchLaser(org, QV(OFS_RETURN) - self->origin);
 	// vr_agr_shots_enf = vr_agr_shots_enf + 1; // (the tests: vr_armedrepl_test.qc)
 	G->vr_agr_shots_enf = G->vr_agr_shots_enf + 1.0f;
@@ -436,7 +436,7 @@ void enf_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "enforcer/idle1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_walk(2);};
 	qc::ai_walk(2.0f);
@@ -605,7 +605,7 @@ void enf_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "enforcer/idle1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_run(18);};
 	qc::ai_run(18.0f);
@@ -820,7 +820,7 @@ void enf_atk14 ()
 	QCPP_STATE(40.0f, G->enf_run1);
 	qc::ai_face ();
 	// SUB_CheckRefire (enf_atk1);
-	qc::SUB_CheckRefire (G->enf_atk1.num ());
+	qc::SUB_CheckRefire (G->enf_atk1);
 	// };
 }
 
@@ -1214,7 +1214,7 @@ void enf_paind19 ()
 }
 
 // orig_mon_enforcer.qc:256
-void enf_pain (int, float damage)
+void enf_pain (Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_pain);
@@ -1239,13 +1239,13 @@ void enf_pain (int, float damage)
 	if (r < 0.5f)
 	{
 		// sound(self, CHAN_VOICE, "enforcer/pain1.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, "enforcer/pain2.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55593, "enforcer/pain2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55593, "enforcer/pain2.wav"), 1.0f, G->TRUE_);
 		// if(r < 0.2)
 	}
 	if (r < 0.200000003f)
@@ -1315,31 +1315,31 @@ void EnforcerDrop ()
 	if (QF(t0) && F(OFS_RETURN))
 	{
 		// if(!TryEnemyDrop(self, entPlayer, WID_NAILGUN, 0.5))
-		t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 6.0f, 0.5f));
+		t0 = QI(qc::TryEnemyDrop(G->self, Ent (entPlayer), 6.0f, 0.5f));
 		if (!t0)
 		{
 			// if(!TryEnemyDrop(self, entPlayer, WID_SUPER_NAILGUN, 0.5))
-			t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 7.0f, 0.5f));
+			t0 = QI(qc::TryEnemyDrop(G->self, Ent (entPlayer), 7.0f, 0.5f));
 			if (!t0)
 			{
 				// if(!TryEnemyDrop(self, entPlayer, WID_LASER_CANNON, 0.5))
-				t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 12.0f, 0.5f));
+				t0 = QI(qc::TryEnemyDrop(G->self, Ent (entPlayer), 12.0f, 0.5f));
 				if (!t0)
 				{
 					// if(!TryEnemyDrop(self, entPlayer, WID_LIGHTNING, 0.5))
-					t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 11.0f, 0.5f));
+					t0 = QI(qc::TryEnemyDrop(G->self, Ent (entPlayer), 11.0f, 0.5f));
 					if (!t0)
 					{
 						// if(!TryEnemyDrop(self, entPlayer, WID_AXE, 0.5))
-						t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 2.0f, 0.5f));
+						t0 = QI(qc::TryEnemyDrop(G->self, Ent (entPlayer), 2.0f, 0.5f));
 						if (!t0)
 						{
 							// if(!TryEnemyDrop(self, entPlayer, WID_SUPER_SHOTGUN, 0.2))
-							t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 5.0f, 0.200000003f));
+							t0 = QI(qc::TryEnemyDrop(G->self, Ent (entPlayer), 5.0f, 0.200000003f));
 							if (!t0)
 							{
 								// if(!TryEnemyDrop(self, entPlayer, WID_SHOTGUN, 0.2))
-								t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 4.0f, 0.200000003f));
+								t0 = QI(qc::TryEnemyDrop(G->self, Ent (entPlayer), 4.0f, 0.200000003f));
 								if (!t0)
 								{
 								}
@@ -1609,22 +1609,22 @@ void enf_die ()
 	if (self->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_mega.mdl", self.health);
-		qc::ThrowHead(QSTR(53706, "progs/h_mega.mdl"), self->health);
+		qc::ThrowHead(QSTRS(53706, "progs/h_mega.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), self->health);
+		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
 		// EnforcerDrop();
 		qc::EnforcerDrop();
 		// return;
 		return;
 	}
 	// sound(self, CHAN_VOICE, "enforcer/death1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
 	// if(random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1741,7 +1741,7 @@ void monster_enforcer ()
 	// setsize(self, '-14 -14 -24', '14 14 28');
 	bi::setsize (G->self, glm::vec3(-14.0f, -14.0f, -24.0f), glm::vec3(14.0f, 14.0f, 28.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_enforcer, $paind7, enf_paind7); // VR: knocked down (vr_knockdown.qc): on a knee: paind7 on rises
-	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_enforcer, 89.0f, G->enf_paind7.num ());
+	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_enforcer, 89.0f, G->enf_paind7);
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };
@@ -2293,7 +2293,7 @@ void enf_paind19 ()
 void enf_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::enf_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::enf_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void EnforcerDrop ()

@@ -2062,6 +2062,7 @@ public sealed partial class MainViewModel : ObservableObject
             DryRun = _options.Screenshots is not null,
             Offline = _options.Offline,
             DownloadDir = DownloadsDir,
+            FrameGeneration = NvidiaDlss.FrameGeneration, // (nvngx_dlssg.dll too: DLSS Frame Generation)
         }, progress, ct);
         AddLog(_dlssOutcome.Present ? LogLevel.Success : LogLevel.Warning, _dlssOutcome.Message);
     }

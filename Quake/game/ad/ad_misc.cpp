@@ -187,25 +187,25 @@ void ad_misc_explod_delay ()
 	const FnFrame frame (fnum::ad_misc_explod_delay);
 	float t0;
 	// ad_T_RadiusDamage (self, self, self.dmg, world, ad_DAMAGEALL);
-	qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->world.ofs (), G->FL_CLIENT_);
+	qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->dmg, G->world, G->FL_CLIENT_);
 	// ad_particle_explode(self.origin, 50+random()*50, 1, self.ad_part_style, ad_PARTICLE_BURST_UPWARD);
 	t0 = qbi::random() * 50.0f;
 	qc::ad_particle_explode(E(G->self)->origin, 50.0f + t0, 1.0f, E(G->self)->ad_part_style, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	// sound (self, ad_CHAN_WEAPON, self.noise, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, game::Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// particle (self.origin, '0 0 0', 0, 255);
 	bi::particle (E(G->self)->origin, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f, 255.0f);
 	// if (self.target != "") ad_trigger_strs(self.target, other);
 	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(E(G->self)->target.bits ()), G->other.ofs ());
+		qc::ad_trigger_strs(game::Str (QI(E(G->self)->target.bits ())), G->other);
 	}
 	// self.origin = self.origin + '0 0 32';
 	game::self ().set (&qfields::origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 32.0f));
 	// ad_SpawnExplosion(ad_EXPLODE_SMALL, self.origin, ad_SOUND_REXP3);
-	qc::ad_SpawnExplosion(G->TRUE_, E(G->self)->origin, G->ad_SOUND_REXP3);
+	qc::ad_SpawnExplosion(G->TRUE_, E(G->self)->origin, game::Str (G->ad_SOUND_REXP3));
 	// ad_entity_hide(self);
-	qc::ad_entity_hide(G->self.ofs ());
+	qc::ad_entity_hide(G->self);
 	// };
 }
 
@@ -227,7 +227,7 @@ void ad_misc_explod_fire ()
 	// if (self.ad_bsporigin) self.oldorigin = ad_bmodel_origin(self);
 	if (self->ad_bsporigin != 0.0f)
 	{
-		self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
+		self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self));
 		// else self.oldorigin = self.origin;
 	}
 	else
@@ -336,7 +336,7 @@ void ad_misc_explobox_off ()
 	// self.modelindex = 0;   // Make sure no model
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";    // hide model
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.ad_th_die = ad_SUB_Null;
@@ -493,7 +493,7 @@ void ad_misc_explobox ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_explobox);
 	// self.mdl = "progs/explode_box1.mdl"; // maps/b_explob.bsp
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68430, "progs/explode_box1.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68430, "progs/explode_box1.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// self.ad_bbmins = '-16 -16 0';
@@ -511,7 +511,7 @@ void ad_misc_explobox2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_explobox2);
 	// self.mdl = "progs/explode_box2.mdl"; // maps/b_explob2.bsp
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68431, "progs/explode_box2.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68431, "progs/explode_box2.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// self.ad_bbmins = '-16 -16 0';
@@ -563,11 +563,11 @@ void ad_barrel_explode ()
 	// setorigin(self.enemy, self.origin+'0 0 32');
 	bi::setorigin (self->enemy, self->origin + glm::vec3(0.0f, 0.0f, 32.0f));
 	// self.enemy.noise = ad_SOUND_REXP3;
-	Ent (self->enemy).set (&qfields::noise, game::Str (G->ad_SOUND_REXP3));
+	self->enemy.set (&qfields::noise, game::Str (G->ad_SOUND_REXP3));
 	// self.enemy.dmg = 160;
-	Ent (self->enemy).set (&qfields::dmg, 160.0f);
+	self->enemy.set (&qfields::dmg, 160.0f);
 	// self.enemy.think = ad_misc_explod_delay;
-	Ent (self->enemy).set (&qfields::think, G->ad_misc_explod_delay);
+	self->enemy.set (&qfields::think, G->ad_misc_explod_delay);
 	// self.enemy.nextthink = 0.01 + random()*0.1;
 	t0 = self->enemy.ofs ();
 	t1 = QI(qbi::random() * 0.100000001f);
@@ -589,7 +589,7 @@ void ad_misc_lavaball_reset ()
 	// self.modelindex = 0;   // Make sure no model
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";    // Hide model
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -631,12 +631,12 @@ void ad_misc_lavaball_touch ()
 		if (QF(t0) && t1)
 		{
 			// sound (other, ad_CHAN_ITEM, ad_SOUND_ARTLSHIELD3, 0.5, ad_ATTN_NORM);
-			qc::sound(G->other.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTLSHIELD3, 0.5f, G->TRUE_);
+			qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, game::Str (G->ad_SOUND_ARTLSHIELD3), 0.5f, G->TRUE_);
 			// else ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
 		}
 		else
 		{
-			qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->TRUE_);
+			qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
 			// ad_misc_lavaball_reset();
 		}
 	}
@@ -689,7 +689,7 @@ void ad_misc_lavaball_fly ()
 	}
 	else
 	{
-		qc::ad_TargetMovedir(G->self.ofs (), G->cVR_OffHand);
+		qc::ad_TargetMovedir(G->self, G->cVR_OffHand);
 		// self.velocity = self.movedir * (self.speed + (random() * 200));
 		v0 = self->movedir;
 		t0 = self->speed;
@@ -899,12 +899,12 @@ void ad_misc_gibfountain_fly ()
 	if (t0 && t1)
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise1, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// self.nextthink = time + self.delay + (random() * self.wait);
 	}
 	t0 = G->time + self->delay;
@@ -936,7 +936,7 @@ void ad_misc_gibfountain_on ()
 		// if (self.target != "") ad_TargetMovedir(self, ad_FALSE);
 		if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 		{
-			qc::ad_TargetMovedir(G->self.ofs (), G->cVR_OffHand);
+			qc::ad_TargetMovedir(G->self, G->cVR_OffHand);
 		}
 		// ad_spawn_arrow(self.origin, vectoangles(self.movedir), 0);
 		qc::ad_spawn_arrow(self->origin, bi::vectoangles (self->movedir), 0.0f);
@@ -1060,17 +1060,17 @@ void ad_misc_gibfountain ()
 	if (self->sounds == 1.0f)
 	{
 		// self.noise = "misc/gibf_fire1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(68432, "misc/gibf_fire1.wav")));
+		self.set (&qfields::noise, QSTRS(68432, "misc/gibf_fire1.wav"));
 		// self.noise1 = "misc/gibf_fire2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(68433, "misc/gibf_fire2.wav")));
+		self.set (&qfields::noise1, QSTRS(68433, "misc/gibf_fire2.wav"));
 		// else if (self.sounds == 4) {
 	}
 	else if (self->sounds == 4.0f)
 	{
 		// self.noise = "misc/null.wav";
-		self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
+		self.set (&qfields::noise, QSTRS(54326, "misc/null.wav"));
 		// self.noise1 = "misc/null.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
+		self.set (&qfields::noise1, QSTRS(54326, "misc/null.wav"));
 	}
 	// if (self.noise != "") precache_sound (self.noise);
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
@@ -1581,17 +1581,17 @@ void ad_misc_drip_touch ()
 		// if (self.lip < 1) sound (self, ad_CHAN_AUTO, self.noise1, 1, ad_ATTN_STATIC);
 		if (self->lip < 1.0f)
 		{
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QI(self->noise1.bits ()), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->cVR_OffHand, self->noise1, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else if (self.lip < 2) sound (self, ad_CHAN_AUTO, self.noise2, 1, ad_ATTN_STATIC);
 		}
 		else if (self->lip < 2.0f)
 		{
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QI(self->noise2.bits ()), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->cVR_OffHand, self->noise2, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else sound (self, ad_CHAN_AUTO, self.noise3, 1, ad_ATTN_STATIC);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QI(self->noise3.bits ()), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->cVR_OffHand, self->noise3, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// particle (self.origin+'0 0 1', '0 0 0.5', self.aflag+random()*4, 5+random()*5);
 		}
 	}
@@ -1657,7 +1657,7 @@ void ad_misc_drip_spawn ()
 		return;
 	}
 	// if (ad_range_distance(self.enemy, ad_TRUE) > self.ad_wakeup_dist) {
-	F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_);
+	F(OFS_RETURN) = qc::ad_range_distance(self->enemy, G->TRUE_);
 	if (F(OFS_RETURN) > self->ad_wakeup_dist)
 	{
 		// self.nextthink = time + random() + self.wait;
@@ -1767,11 +1767,11 @@ void ad_misc_drip ()
 	// precache_model (self.ad_headmdl);
 	bi::precache_model (E(G->self)->ad_headmdl);
 	// self.noise1 = "misc/drip1.wav";
-	game::self ().set (&qfields::noise1, game::Str (QSTR(68434, "misc/drip1.wav")));
+	game::self ().set (&qfields::noise1, QSTRS(68434, "misc/drip1.wav"));
 	// self.noise2 = "misc/drip2.wav";
-	game::self ().set (&qfields::noise2, game::Str (QSTR(68435, "misc/drip2.wav")));
+	game::self ().set (&qfields::noise2, QSTRS(68435, "misc/drip2.wav"));
 	// self.noise3 = "misc/drip3.wav";
-	game::self ().set (&qfields::noise3, game::Str (QSTR(68436, "misc/drip3.wav")));
+	game::self ().set (&qfields::noise3, QSTRS(68436, "misc/drip3.wav"));
 	// precache_sound (self.noise1);
 	bi::precache_sound (E(G->self)->noise1);
 	// precache_sound (self.noise2);
@@ -1933,7 +1933,7 @@ void ad_misc_smoke_on ()
 	// if (self.ad_part_emitter) ad_misc_particle_on(self.ad_part_emitter);
 	if (self->ad_part_emitter)
 	{
-		qc::ad_misc_particle_on(QI(self->ad_part_emitter.bits ()));
+		qc::ad_misc_particle_on(self->ad_part_emitter);
 	}
 	// if (self.mdl != "") {
 	if (QI(QCPP_SNE(self->mdl, QSTR(53425, ""))))
@@ -1966,7 +1966,7 @@ void ad_misc_smoke_off ()
 		// self.modelindex = 0; // Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
 		// self.model = "";  // Hide model
-		self.set (&qfields::model, game::Str (QSTR(53425, "")));
+		self.set (&qfields::model, QSTRS(53425, ""));
 	}
 	// };
 }
@@ -1992,7 +1992,7 @@ void ad_misc_smoke_setup ()
 			// if (self.ad_movetarget.ad_bsporigin) self.dest1 = ad_bmodel_origin(self.ad_movetarget);
 			if (E(E(G->self)->ad_movetarget)->ad_bsporigin != 0.0f)
 			{
-				QSETV(OFS_RETURN, qc::ad_bmodel_origin(QI(E(G->self)->ad_movetarget.bits ())));
+				QSETV(OFS_RETURN, qc::ad_bmodel_origin(Ent (QI(E(G->self)->ad_movetarget.bits ()))));
 				QSETV3(G->self, fld::dest1, 527146, QV(OFS_RETURN));
 				// else self.dest1 = self.ad_movetarget.origin;
 			}
@@ -2046,7 +2046,7 @@ void ad_misc_smoke ()
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.mdl = "progs/misc_smoke.mdl";
-	self.set (&qfields::mdl, game::Str (QSTR(68438, "progs/misc_smoke.mdl")));
+	self.set (&qfields::mdl, QSTRS(68438, "progs/misc_smoke.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// self.ad_classtype = ad_CT_MISCSMOKE;
@@ -2108,7 +2108,7 @@ void ad_misc_smoke ()
 		// if (self.spawnflags & ad_MISC_SMOKENODPMDL) self.mdl = "";
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			self.set (&qfields::mdl, game::Str (QSTR(53425, "")));
+			self.set (&qfields::mdl, QSTRS(53425, ""));
 		}
 		// if (ad_query_configflag(ad_SVR_PARTICLES) && !(self.spawnflags & ad_MISC_SMOKENODPFX) ) {
 		t0 = QI(qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
@@ -2125,12 +2125,12 @@ void ad_misc_smoke ()
 			if ((float)((int)self->spawnflags & (int)65.0f) != 0.0f)
 			{
 				// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_OFF);
-				self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, G->TRUE_)));
+				self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self, G->self, self->ad_part_active, G->TRUE_)));
 				// else self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
 			}
 			else
 			{
-				self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, G->VR_ATT_DAGGER_)));
+				self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self, G->self, self->ad_part_active, G->VR_ATT_DAGGER_)));
 				// else {
 				// if (self.spawnflags & ad_MISC_SMOKENOQSMDL) self.mdl = "";
 			}
@@ -2138,7 +2138,7 @@ void ad_misc_smoke ()
 	}
 	else if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
-		self.set (&qfields::mdl, game::Str (QSTR(53425, "")));
+		self.set (&qfields::mdl, QSTRS(53425, ""));
 	}
 	// self.nextthink = time + 0.1 + (rint(random()*10) * 0.1);
 	t0 = QI(G->time + 0.100000001f);
@@ -2342,7 +2342,7 @@ void ad_misc_spark_spawn ()
 	// if (self.noise != "") sound (self, ad_CHAN_VOICE, self.noise, self.volume, self.distance);
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, self->distance);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, self->distance);
 	}
 	// if (self.target) {
 	if (self->target.id ())
@@ -2399,13 +2399,13 @@ void ad_misc_spark ()
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.mdl = "progs/misc_spark.mdl";
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68439, "progs/misc_spark.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68439, "progs/misc_spark.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// if (self.sounds == 1) self.noise = "misc/spark.wav";
 	if (E(G->self)->sounds == 1.0f)
 	{
-		game::self ().set (&qfields::noise, game::Str (QSTR(68440, "misc/spark.wav")));
+		game::self ().set (&qfields::noise, QSTRS(68440, "misc/spark.wav"));
 	}
 	// if (self.noise != "") precache_sound (self.noise);
 	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
@@ -2511,7 +2511,7 @@ void ad_misc_shake_think ()
 		// if (self.noise2) sound (self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
 		if (self->noise2.id ())
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
 		}
 		// if (self.ad_estate == ad_ESTATE_ON) self.ad_estate = ad_ESTATE_OFF;
 		if (self->ad_estate == G->TRUE_)
@@ -2592,7 +2592,7 @@ void ad_misc_shake_on ()
 	// if (self.noise1) sound (self, ad_CHAN_VOICE, self.noise1, 1, ad_ATTN_NORM);
 	if (self->noise1.id ())
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	}
 	// self.ad_attack_finished = time + self.wait;
 	self.set (&qfields::ad_attack_finished, G->time + self->wait);
@@ -2613,9 +2613,9 @@ void ad_misc_shake ()
 	if (self->sounds == 1.0f)
 	{
 		// self.noise1 = "misc/rumbleloop.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(68441, "misc/rumbleloop.wav")));
+		self.set (&qfields::noise1, QSTRS(68441, "misc/rumbleloop.wav"));
 		// self.noise2 = "misc/rumbleoff.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(68442, "misc/rumbleoff.wav")));
+		self.set (&qfields::noise2, QSTRS(68442, "misc/rumbleoff.wav"));
 		// else {
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
 	}
@@ -2812,15 +2812,15 @@ void ad_misc_marshlight_spawn ()
 	// self.ad_movetarget = spawn();
 	self.set (&qfields::ad_movetarget, bi::spawn ());
 	// self.ad_movetarget.classname = self.classname;
-	Ent (self->ad_movetarget).set (&qfields::classname, self->classname);
+	self->ad_movetarget.set (&qfields::classname, self->classname);
 	// self.ad_movetarget.ad_classtype = ad_CT_BUBBLE;
-	Ent (self->ad_movetarget).set (&qfields::ad_classtype, G->ad_CT_BUBBLE);
+	self->ad_movetarget.set (&qfields::ad_classtype, G->ad_CT_BUBBLE);
 	// self.ad_movetarget.ad_classgroup = ad_CG_TEMPENT;
-	Ent (self->ad_movetarget).set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
+	self->ad_movetarget.set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
 	// self.ad_movetarget.owner = self;
-	Ent (self->ad_movetarget).set (&qfields::owner, G->self);
+	self->ad_movetarget.set (&qfields::owner, G->self);
 	// self.ad_movetarget.ad_attack_finished = ad_LARGE_TIMER;
-	Ent (self->ad_movetarget).set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
+	self->ad_movetarget.set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
 	// if (self.ad_bubble_count > 1) {
 	if (self->ad_bubble_count > 1.0f)
 	{
@@ -2842,23 +2842,23 @@ void ad_misc_marshlight_spawn ()
 		bi::setmodel (self->ad_movetarget, self->ad_headmdl);
 		// self.ad_movetarget.movetype = ad_MOVETYPE_NOCLIP;
 	}
-	Ent (self->ad_movetarget).set (&qfields::movetype, G->FL_CLIENT_);
+	self->ad_movetarget.set (&qfields::movetype, G->FL_CLIENT_);
 	// self.ad_movetarget.solid = ad_SOLID_NOT;
-	Ent (self->ad_movetarget).set (&qfields::solid, 0.0f);
+	self->ad_movetarget.set (&qfields::solid, 0.0f);
 	// if (self.lefty) {
 	if (self->lefty != 0.0f)
 	{
 		// self.ad_movetarget.frame = self.ad_color_x;
-		Ent (self->ad_movetarget).set (&qfields::frame, self->ad_color.x);
+		self->ad_movetarget.set (&qfields::frame, self->ad_color.x);
 		// self.ad_movetarget.skin = 0;
-		Ent (self->ad_movetarget).set (&qfields::skin, 0.0f);
+		self->ad_movetarget.set (&qfields::skin, 0.0f);
 		// else {
 		// self.ad_movetarget.frame = self.ad_movetarget.skin = 0;
 	}
 	else
 	{
 		t0 = self->ad_movetarget.bits ();
-		Ent (self->ad_movetarget).set (&qfields::skin, 0.0f);
+		self->ad_movetarget.set (&qfields::skin, 0.0f);
 		Ent (QI(t0)).set (&qfields::frame, 0.0f);
 		// if (self.pos1_x != self.pos1_y) {
 		if (self->pos1.x != self->pos1.y)
@@ -2874,7 +2874,7 @@ void ad_misc_marshlight_spawn ()
 			Ent (QI(t0)).set (&qfields::height, QF(t1));
 			// self.ad_movetarget.frame = self.ad_movetarget.height;
 			t1 = QI(E(self->ad_movetarget)->height);
-			Ent (self->ad_movetarget).set (&qfields::frame, QF(t1));
+			self->ad_movetarget.set (&qfields::frame, QF(t1));
 			// if (self.pos1_z == -1 && self.lip == -2) {
 			t0 = self->pos1.z == -1.0f;
 			if (QI(t0))
@@ -2887,25 +2887,25 @@ void ad_misc_marshlight_spawn ()
 				t0 = qbi::random() < 0.5f;
 				if (QI(t0))
 				{
-					Ent (self->ad_movetarget).set (&qfields::lip, -1.0f);
+					self->ad_movetarget.set (&qfields::lip, -1.0f);
 					// else self.ad_movetarget.lip = 1;
 				}
 				else
 				{
-					Ent (self->ad_movetarget).set (&qfields::lip, 1.0f);
+					self->ad_movetarget.set (&qfields::lip, 1.0f);
 					// else self.ad_movetarget.lip = self.lip;
 				}
 			}
 			else
 			{
-				Ent (self->ad_movetarget).set (&qfields::lip, self->lip);
+				self->ad_movetarget.set (&qfields::lip, self->lip);
 				// else {
 				// if (self.pos1_z >= 0) self.ad_movetarget.frame = self.pos1_z;
 			}
 		}
 		else if (self->pos1.z >= 0.0f)
 		{
-			Ent (self->ad_movetarget).set (&qfields::frame, self->pos1.z);
+			self->ad_movetarget.set (&qfields::frame, self->pos1.z);
 		}
 		// if (self.pos2_x != self.pos2_y) {
 		if (self->pos2.x != self->pos2.y)
@@ -2924,7 +2924,7 @@ void ad_misc_marshlight_spawn ()
 		}
 		else if (self->pos2.z > 0.0f)
 		{
-			Ent (self->ad_movetarget).set (&qfields::skin, self->pos2.z);
+			self->ad_movetarget.set (&qfields::skin, self->pos2.z);
 		}
 		// self.dest2_x = random() * self.finalangle_x;
 	}
@@ -2937,7 +2937,7 @@ void ad_misc_marshlight_spawn ()
 	F(OFS_RETURN) = qbi::random();
 	QSETF(G->self, fld::dest2_z, 528080, F(OFS_RETURN) * self->finalangle.z);
 	// self.ad_movetarget.avelocity = self.ad_pos3 + self.dest2;
-	Ent (self->ad_movetarget).set (&qfields::avelocity, self->ad_pos3 + self->dest2);
+	self->ad_movetarget.set (&qfields::avelocity, self->ad_pos3 + self->dest2);
 	// self.ad_movetarget.angles = ad_vecrand(180, 180, ad_FALSE);
 	t0 = self->ad_movetarget.bits ();
 	QSETV(OFS_RETURN, qc::ad_vecrand(180.0f, 180.0f, G->cVR_OffHand));
@@ -2956,9 +2956,9 @@ void ad_misc_marshlight_spawn ()
 	QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, self->distance, G->TRUE_));
 	QSETV3(QI(t0), fld::velocity, 528117, QV(OFS_RETURN));
 	// self.ad_movetarget.nextthink = time + 0.1;
-	Ent (self->ad_movetarget).set (&qfields::nextthink, G->time + 0.100000001f);
+	self->ad_movetarget.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.ad_movetarget.think = ad_misc_marshlight_move;
-	Ent (self->ad_movetarget).set (&qfields::think, G->ad_misc_marshlight_move);
+	self->ad_movetarget.set (&qfields::think, G->ad_misc_marshlight_move);
 	// self.ad_bubble_count =  self.ad_bubble_count + 1;
 	self.set (&qfields::ad_bubble_count, self->ad_bubble_count + 1.0f);
 	// if (self.ad_bubble_count < self.count) {
@@ -3209,7 +3209,7 @@ void ad_misc_deadbody_off ()
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_bodyonflr = "";   // No Shadows Axe interaction
-	self.set (&qfields::ad_bodyonflr, game::Str (QSTR(53425, "")));
+	self.set (&qfields::ad_bodyonflr, QSTRS(53425, ""));
 	// };
 }
 
@@ -3277,20 +3277,20 @@ void ad_misc_player ()
 	const FnFrame frame (fnum::ad_misc_player);
 	int t0;
 	// self.mdl = "progs/player.mdl";    // Standard player model
-	game::self ().set (&qfields::mdl, game::Str (QSTR(55482, "progs/player.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(55482, "progs/player.mdl"));
 	// self.ad_headmdl = "progs/h_soldier.mdl";  // Ugly monster mug
-	game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(58023, "progs/h_soldier.mdl")));
+	game::self ().set (&qfields::ad_headmdl, QSTRS(58023, "progs/h_soldier.mdl"));
 	// self.ad_gib1mdl = "progs/gib_soldfoot1.mdl"; // Upright foot
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(68443, "progs/gib_soldfoot1.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(68443, "progs/gib_soldfoot1.mdl"));
 	// self.ad_gib2mdl = "progs/gib_soldfoot2.mdl"; // Fallen down foot
-	game::self ().set (&qfields::ad_gib2mdl, game::Str (QSTR(68444, "progs/gib_soldfoot2.mdl")));
+	game::self ().set (&qfields::ad_gib2mdl, QSTRS(68444, "progs/gib_soldfoot2.mdl"));
 	// if (self.fixangle) {
 	if (E(G->self)->fixangle != 0.0f)
 	{
 		// self.mdl = "progs/misc_player.mdl";  // Custom model
-		game::self ().set (&qfields::mdl, game::Str (QSTR(68445, "progs/misc_player.mdl")));
+		game::self ().set (&qfields::mdl, QSTRS(68445, "progs/misc_player.mdl"));
 		// self.ad_gib3mdl = "progs/gib_5.mdl";  // Gib for precache
-		game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(67322, "progs/gib_5.mdl")));
+		game::self ().set (&qfields::ad_gib3mdl, QSTRS(67322, "progs/gib_5.mdl"));
 		// if (self.spawnflags & 2) self.frame = 1;
 		if ((float)((int)E(G->self)->spawnflags & (int)2.0f) != 0.0f)
 		{
@@ -3326,9 +3326,9 @@ void ad_misc_player ()
 	}
 	else
 	{
-		game::self ().set (&qfields::mdl, game::Str (QSTR(55482, "progs/player.mdl")));
+		game::self ().set (&qfields::mdl, QSTRS(55482, "progs/player.mdl"));
 		// self.ad_gib3mdl = "progs/w_soldiergun.mdl";// Unique weapon
-		game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(68446, "progs/w_soldiergun.mdl")));
+		game::self ().set (&qfields::ad_gib3mdl, QSTRS(68446, "progs/w_soldiergun.mdl"));
 		// self.ad_gib3sound = ad_GIB_IMPACT_WOOD;
 		game::self ().set (&qfields::ad_gib3sound, G->VR_MELEE_JUMP_);
 		// if (self.spawnflags & 1) self.frame = 49;
@@ -3404,19 +3404,19 @@ void ad_misc_demon ()
 	const FnFrame frame (fnum::ad_misc_demon);
 	int t0;
 	// self.mdl = "progs/mon_demon.mdl";
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68447, "progs/mon_demon.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68447, "progs/mon_demon.mdl"));
 	// self.ad_headmdl = "progs/h_demon.mdl";
-	game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(53708, "progs/h_demon.mdl")));
+	game::self ().set (&qfields::ad_headmdl, QSTRS(53708, "progs/h_demon.mdl"));
 	// self.ad_gib1mdl = "progs/gib_dmleg1.mdl";  // Left leg
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(68448, "progs/gib_dmleg1.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(68448, "progs/gib_dmleg1.mdl"));
 	// self.ad_gib2mdl = "progs/gib_dmleg2.mdl";  // Right leg
-	game::self ().set (&qfields::ad_gib2mdl, game::Str (QSTR(68449, "progs/gib_dmleg2.mdl")));
+	game::self ().set (&qfields::ad_gib2mdl, QSTRS(68449, "progs/gib_dmleg2.mdl"));
 	// self.ad_gib3mdl = "progs/gib_dmtail.mdl";  // Tail
-	game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(68450, "progs/gib_dmtail.mdl")));
+	game::self ().set (&qfields::ad_gib3mdl, QSTRS(68450, "progs/gib_dmtail.mdl"));
 	// self.ad_gib4mdl = "progs/gib_dmclaw1.mdl";  // Claw 1
-	game::self ().set (&qfields::ad_gib4mdl, game::Str (QSTR(68451, "progs/gib_dmclaw1.mdl")));
+	game::self ().set (&qfields::ad_gib4mdl, QSTRS(68451, "progs/gib_dmclaw1.mdl"));
 	// self.ad_gib5mdl = "progs/gib_dmclaw2.mdl";  // Claw 2
-	game::self ().set (&qfields::ad_gib5mdl, game::Str (QSTR(68452, "progs/gib_dmclaw2.mdl")));
+	game::self ().set (&qfields::ad_gib5mdl, QSTRS(68452, "progs/gib_dmclaw2.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
@@ -3444,8 +3444,8 @@ void ad_misc_demon ()
 		game::self ().set (&qfields::ad_gib2mdl, E(G->self)->ad_gib5mdl);
 	}
 	// self.ad_gib4mdl = ""; self.ad_gib5mdl = "";
-	game::self ().set (&qfields::ad_gib4mdl, game::Str (QSTR(53425, "")));
-	game::self ().set (&qfields::ad_gib5mdl, game::Str (QSTR(53425, "")));
+	game::self ().set (&qfields::ad_gib4mdl, QSTRS(53425, ""));
+	game::self ().set (&qfields::ad_gib5mdl, QSTRS(53425, ""));
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_WIDE;
 	if (E(G->self)->ad_bboxtype < 1.0f)
 	{
@@ -3502,15 +3502,15 @@ void ad_misc_dknight ()
 	const FnFrame frame (fnum::ad_misc_dknight);
 	int t0;
 	// self.mdl = "progs/mon_dknight.mdl";   // New Hell Knight
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68453, "progs/mon_dknight.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68453, "progs/mon_dknight.mdl"));
 	// self.ad_headmdl = "progs/h_dknight.mdl";
-	game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(58022, "progs/h_dknight.mdl")));
+	game::self ().set (&qfields::ad_headmdl, QSTRS(58022, "progs/h_dknight.mdl"));
 	// self.ad_gib1mdl = "progs/w_dknightsword.mdl"; // Unique sword
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(68454, "progs/w_dknightsword.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(68454, "progs/w_dknightsword.mdl"));
 	// self.ad_gib2mdl = "progs/gib_knfoot_l.mdl"; // left foot
-	game::self ().set (&qfields::ad_gib2mdl, game::Str (QSTR(68455, "progs/gib_knfoot_l.mdl")));
+	game::self ().set (&qfields::ad_gib2mdl, QSTRS(68455, "progs/gib_knfoot_l.mdl"));
 	// self.ad_gib3mdl = "progs/gib_knfoot_r.mdl"; // right foot
-	game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(68456, "progs/gib_knfoot_r.mdl")));
+	game::self ().set (&qfields::ad_gib3mdl, QSTRS(68456, "progs/gib_knfoot_r.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
@@ -3604,7 +3604,7 @@ void ad_misc_builtineffects_fire ()
 		// if (self.ad_movetarget.ad_bsporigin) self.pos1 = ad_bmodel_origin(self.ad_movetarget);
 		if (E(self->ad_movetarget)->ad_bsporigin != 0.0f)
 		{
-			self.set (&qfields::pos1, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
+			self.set (&qfields::pos1, qc::ad_bmodel_origin(self->ad_movetarget));
 			// else self.pos1 = self.ad_movetarget.origin;
 		}
 		else
@@ -3635,7 +3635,7 @@ void ad_misc_builtineffects_fire ()
 		v0 = self->origin + (self->pos2 * self->t_length);
 		self.set (&qfields::pos2, v0);
 		// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-		qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
+		qc::WriteEntity(G->cVR_OffHand, G->self);
 		qc::WriteByte(G->cVR_OffHand, 0.0f);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 		qc::WriteCoord(G->cVR_OffHand, self->origin.x);
@@ -3662,23 +3662,23 @@ void ad_misc_builtineffects_fire ()
 			switch (qcpp_case(self->lip))
 			{
 			case 0:
-				qc::sound(QI(self->ad_movetarget.bits ()), G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
+				qc::sound(self->ad_movetarget, G->VR_ATT_DAGGER_, QSTRS(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
 				// else if (self.lip == 1) sound (self.ad_movetarget, ad_CHAN_VOICE, "misc/r_tele2.wav", 1, ad_ATTN_NORM);
 				break;
 			case 1:
-				qc::sound(QI(self->ad_movetarget.bits ()), G->VR_ATT_DAGGER_, QSTR(56855, "misc/r_tele2.wav"), 1.0f, G->TRUE_);
+				qc::sound(self->ad_movetarget, G->VR_ATT_DAGGER_, QSTRS(56855, "misc/r_tele2.wav"), 1.0f, G->TRUE_);
 				// else if (self.lip == 2) sound (self.ad_movetarget, ad_CHAN_VOICE, "misc/r_tele3.wav", 1, ad_ATTN_NORM);
 				break;
 			case 2:
-				qc::sound(QI(self->ad_movetarget.bits ()), G->VR_ATT_DAGGER_, QSTR(56856, "misc/r_tele3.wav"), 1.0f, G->TRUE_);
+				qc::sound(self->ad_movetarget, G->VR_ATT_DAGGER_, QSTRS(56856, "misc/r_tele3.wav"), 1.0f, G->TRUE_);
 				// else if (self.lip == 3) sound (self.ad_movetarget, ad_CHAN_VOICE, "misc/r_tele4.wav", 1, ad_ATTN_NORM);
 				break;
 			case 3:
-				qc::sound(QI(self->ad_movetarget.bits ()), G->VR_ATT_DAGGER_, QSTR(53948, "misc/r_tele4.wav"), 1.0f, G->TRUE_);
+				qc::sound(self->ad_movetarget, G->VR_ATT_DAGGER_, QSTRS(53948, "misc/r_tele4.wav"), 1.0f, G->TRUE_);
 				// else sound (self.ad_movetarget, ad_CHAN_VOICE, "misc/r_tele5.wav", 1, ad_ATTN_NORM);
 				break;
 			default:
-				qc::sound(QI(self->ad_movetarget.bits ()), G->VR_ATT_DAGGER_, QSTR(56857, "misc/r_tele5.wav"), 1.0f, G->TRUE_);
+				qc::sound(self->ad_movetarget, G->VR_ATT_DAGGER_, QSTRS(56857, "misc/r_tele5.wav"), 1.0f, G->TRUE_);
 				// else if (self.count == ad_TE_LIGHTNING1 || self.count == ad_TE_LIGHTNING2 ||
 				break;
 			}
@@ -3702,7 +3702,7 @@ void ad_misc_builtineffects_fire ()
 				if (self->waitmin < G->time)
 				{
 					// sound (self.ad_movetarget, ad_CHAN_WEAPON, "weapons/lhit.wav", 1, ad_ATTN_NORM);
-					qc::sound(QI(self->ad_movetarget.bits ()), G->TRUE_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+					qc::sound(self->ad_movetarget, G->TRUE_, QSTRS(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 					// self.waitmin = time + 0.6;
 					self.set (&qfields::waitmin, G->time + 0.600000024f);
 				}
@@ -3711,7 +3711,7 @@ void ad_misc_builtineffects_fire ()
 			else if (self->count == G->MOVETYPE_BOUNCE_)
 			{
 				// sound (self.ad_movetarget, ad_CHAN_BODY, "boss1/out1.wav", 1, ad_ATTN_NORM);
-				qc::sound(QI(self->ad_movetarget.bits ()), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
+				qc::sound(self->ad_movetarget, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
 				// else if (self.count == ad_TE_EXPLOSION || self.count == ad_TE_TAREXPLOSION)
 			}
 			else
@@ -3724,7 +3724,7 @@ void ad_misc_builtineffects_fire ()
 				if (t0 || t1)
 				{
 					// sound(self.ad_movetarget, ad_CHAN_WEAPON, ad_SOUND_REXP3, 1, ad_ATTN_NORM);
-					qc::sound(QI(self->ad_movetarget.bits ()), G->TRUE_, G->ad_SOUND_REXP3, 1.0f, G->TRUE_);
+					qc::sound(self->ad_movetarget, G->TRUE_, game::Str (G->ad_SOUND_REXP3), 1.0f, G->TRUE_);
 				}
 				// if (self.wait > 0) {
 			}
@@ -3903,7 +3903,7 @@ void ad_misc_corpse_die ()
 	// if (self.target != "") ad_trigger_strs(self.target, self.ad_activate);
 	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(E(G->self)->target.bits ()), QI(E(G->self)->ad_activate.bits ()));
+		qc::ad_trigger_strs(game::Str (QI(E(G->self)->target.bits ())), Ent (QI(E(G->self)->ad_activate.bits ())));
 	}
 	// ad_monster_ThrowGib();     // Throw gibs
 	qc::ad_monster_ThrowGib();
@@ -3911,7 +3911,7 @@ void ad_misc_corpse_die ()
 }
 
 // ad/ad_misc.qc:2126
-void ad_misc_corpse_pain (int, int, float)
+void ad_misc_corpse_pain (Ent, Ent, float)
 {
 	const FnFrame frame (fnum::ad_misc_corpse_pain);
 	const Ent self = game::self ();
@@ -3987,7 +3987,7 @@ void ad_misc_corpse_off ()
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_bodyonflr = "";   // No Shadows Axe interaction
-	self.set (&qfields::ad_bodyonflr, game::Str (QSTR(53425, "")));
+	self.set (&qfields::ad_bodyonflr, QSTRS(53425, ""));
 	// self.ad_th_die = ad_SUB_Null;   // No death
 	self.set (&qfields::ad_th_die, G->ad_SUB_Null);
 	// self.use = ad_SUB_Null;   // No triggers
@@ -4005,12 +4005,12 @@ void ad_misc_corpse_setup ()
 	// if (self.ad_gib1mdl == "") self.ad_gib1mdl = "progs/gib_5.mdl";
 	if (QCPP_SEQ(E(G->self)->ad_gib1mdl, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(67322, "progs/gib_5.mdl")));
+		game::self ().set (&qfields::ad_gib1mdl, QSTRS(67322, "progs/gib_5.mdl"));
 	}
 	// self.ad_gib2mdl = "progs/gib_2.mdl"; // Torso
-	game::self ().set (&qfields::ad_gib2mdl, game::Str (QSTR(67574, "progs/gib_2.mdl")));
+	game::self ().set (&qfields::ad_gib2mdl, QSTRS(67574, "progs/gib_2.mdl"));
 	// self.ad_gib3mdl = "progs/gib_3.mdl"; // Large Slice
-	game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(67323, "progs/gib_3.mdl")));
+	game::self ().set (&qfields::ad_gib3mdl, QSTRS(67323, "progs/gib_3.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_gib1mdl);
@@ -4045,7 +4045,7 @@ void ad_misc_corpse_setup ()
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
 	{
-		game::self ().set (&qfields::ad_gib2mdl, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::ad_gib2mdl, QSTRS(53425, ""));
 	}
 	// if (self.angles_y < 0 || self.ideal_yaw > 0)
 	t0 = QI(E(G->self)->angles.y < 0.0f);
@@ -4087,12 +4087,12 @@ void ad_corpse_crucified1 ()
 	const FnFrame frame (fnum::ad_corpse_crucified1);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // crucified
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 9; self.skin = 7;
 	game::self ().set (&qfields::frame, 9.0f);
 	game::self ().set (&qfields::skin, 7.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4113,7 +4113,7 @@ void ad_corpse_crucified2 ()
 	const FnFrame frame (fnum::ad_corpse_crucified2);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // crucified + headless
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 10; self.skin = 8;
 	game::self ().set (&qfields::frame, 10.0f);
 	game::self ().set (&qfields::skin, 8.0f);
@@ -4137,12 +4137,12 @@ void ad_corpse_impaled_back1 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_back1);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled in back + clothed
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 0; self.skin = 0;
 	game::self ().set (&qfields::frame, 0.0f);
 	game::self ().set (&qfields::skin, 0.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4163,12 +4163,12 @@ void ad_corpse_impaled_back2 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_back2);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled in back
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 0; self.skin = 1;
 	game::self ().set (&qfields::frame, 0.0f);
 	game::self ().set (&qfields::skin, 1.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4189,12 +4189,12 @@ void ad_corpse_impaled_back3 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_back3);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled in back + eaten
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 1; self.skin = 2;
 	game::self ().set (&qfields::frame, 1.0f);
 	game::self ().set (&qfields::skin, 2.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4215,12 +4215,12 @@ void ad_corpse_impaled_front1 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_front1);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled in front + clothed
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 2; self.skin = 0;
 	game::self ().set (&qfields::frame, 2.0f);
 	game::self ().set (&qfields::skin, 0.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4241,12 +4241,12 @@ void ad_corpse_impaled_front2 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_front2);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled in front
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 2; self.skin = 1;
 	game::self ().set (&qfields::frame, 2.0f);
 	game::self ().set (&qfields::skin, 1.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4267,7 +4267,7 @@ void ad_corpse_impaled_front3 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_front3);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled in front + eaten
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 3; self.skin = 3;
 	game::self ().set (&qfields::frame, 3.0f);
 	game::self ().set (&qfields::skin, 3.0f);
@@ -4291,12 +4291,12 @@ void ad_corpse_impaled_horizontal1 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_horizontal1);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled horizontal + clothed
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 4; self.skin = 0;
 	game::self ().set (&qfields::frame, 4.0f);
 	game::self ().set (&qfields::skin, 0.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4317,12 +4317,12 @@ void ad_corpse_impaled_horizontal2 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_horizontal2);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled horizontal
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 4; self.skin = 1;
 	game::self ().set (&qfields::frame, 4.0f);
 	game::self ().set (&qfields::skin, 1.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4343,7 +4343,7 @@ void ad_corpse_impaled_horizontal3 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_horizontal3);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled horizontal + nibbled
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 5; self.skin = 4;
 	game::self ().set (&qfields::frame, 5.0f);
 	game::self ().set (&qfields::skin, 4.0f);
@@ -4367,7 +4367,7 @@ void ad_corpse_impaled_horizontal4 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_horizontal4);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled horizontal + eaten
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 6; self.skin = 5;
 	game::self ().set (&qfields::frame, 6.0f);
 	game::self ().set (&qfields::skin, 5.0f);
@@ -4391,12 +4391,12 @@ void ad_corpse_impaled_vertical1 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_vertical1);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled vertical + clothed
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 7; self.skin = 0;
 	game::self ().set (&qfields::frame, 7.0f);
 	game::self ().set (&qfields::skin, 0.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4417,12 +4417,12 @@ void ad_corpse_impaled_vertical2 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_vertical2);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled vertical
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 7; self.skin = 1;
 	game::self ().set (&qfields::frame, 7.0f);
 	game::self ().set (&qfields::skin, 1.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4443,7 +4443,7 @@ void ad_corpse_impaled_vertical3 ()
 	const FnFrame frame (fnum::ad_corpse_impaled_vertical3);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled vertical + eaten
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68458, "progs/corpse_imp.mdl"));
 	// self.frame = 8; self.skin = 6;
 	game::self ().set (&qfields::frame, 8.0f);
 	game::self ().set (&qfields::skin, 6.0f);
@@ -4467,12 +4467,12 @@ void ad_corpse_lynched1 ()
 	const FnFrame frame (fnum::ad_corpse_lynched1);
 	int t0;
 	// self.mdl = "progs/corpse_lynch.mdl"; // lynched + clothed
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68471, "progs/corpse_lynch.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68471, "progs/corpse_lynch.mdl"));
 	// self.frame = 0; self.skin = 0;
 	game::self ().set (&qfields::frame, 0.0f);
 	game::self ().set (&qfields::skin, 0.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4495,12 +4495,12 @@ void ad_corpse_lynched2 ()
 	const FnFrame frame (fnum::ad_corpse_lynched2);
 	int t0;
 	// self.mdl = "progs/corpse_lynch.mdl"; // lynched
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68471, "progs/corpse_lynch.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68471, "progs/corpse_lynch.mdl"));
 	// self.frame = 0; self.skin = 1;
 	game::self ().set (&qfields::frame, 0.0f);
 	game::self ().set (&qfields::skin, 1.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4523,12 +4523,12 @@ void ad_corpse_lynched3 ()
 	const FnFrame frame (fnum::ad_corpse_lynched3);
 	int t0;
 	// self.mdl = "progs/corpse_lynch.mdl"; // lynched + eaten
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68471, "progs/corpse_lynch.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68471, "progs/corpse_lynch.mdl"));
 	// self.frame = 1; self.skin = 2;
 	game::self ().set (&qfields::frame, 1.0f);
 	game::self ().set (&qfields::skin, 2.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4551,12 +4551,12 @@ void ad_corpse_flayed1 ()
 	const FnFrame frame (fnum::ad_corpse_flayed1);
 	int t0;
 	// self.mdl = "progs/corpse_flay.mdl"; // flayed + clothed
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68484, "progs/corpse_flay.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68484, "progs/corpse_flay.mdl"));
 	// self.frame = 0; self.skin = 0;
 	game::self ().set (&qfields::frame, 0.0f);
 	game::self ().set (&qfields::skin, 0.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4579,12 +4579,12 @@ void ad_corpse_flayed2 ()
 	const FnFrame frame (fnum::ad_corpse_flayed2);
 	int t0;
 	// self.mdl = "progs/corpse_flay.mdl"; // flayed
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68484, "progs/corpse_flay.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68484, "progs/corpse_flay.mdl"));
 	// self.frame = 0; self.skin = 1;
 	game::self ().set (&qfields::frame, 0.0f);
 	game::self ().set (&qfields::skin, 1.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -4607,7 +4607,7 @@ void ad_corpse_flayed3 ()
 	const FnFrame frame (fnum::ad_corpse_flayed3);
 	int t0;
 	// self.mdl = "progs/corpse_flay.mdl"; // flayed + eaten
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68484, "progs/corpse_flay.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68484, "progs/corpse_flay.mdl"));
 	// self.frame = 2; self.skin = 2;
 	game::self ().set (&qfields::frame, 2.0f);
 	game::self ().set (&qfields::skin, 2.0f);
@@ -4633,12 +4633,12 @@ void ad_corpse_flayed4 ()
 	const FnFrame frame (fnum::ad_corpse_flayed4);
 	int t0;
 	// self.mdl = "progs/corpse_flay.mdl"; // flayed + broken leg
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68484, "progs/corpse_flay.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68484, "progs/corpse_flay.mdl"));
 	// self.frame = 1; self.skin = 1;
 	game::self ().set (&qfields::frame, 1.0f);
 	game::self ().set (&qfields::skin, 1.0f);
 	// self.ad_gib1mdl = "progs/h_zombie.mdl";
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(53720, "progs/h_zombie.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(53720, "progs/h_zombie.mdl"));
 	// if (ad_CheckZeroVector(self.ad_bbmins)) {
 	t0 = QI(qc::ad_CheckZeroVector(E(G->self)->ad_bbmins) != 0.0f);
 	if (t0)
@@ -5105,7 +5105,7 @@ void ad_misc_corpse_die ()
 void ad_misc_corpse_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_corpse_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_misc_corpse_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_misc_corpse_on ()

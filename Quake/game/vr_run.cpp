@@ -64,7 +64,7 @@ void VR_Run_NewParms ()
 }
 
 // vr_run.qc:23
-float VR_Run_Damage (int targ, int, float damage)
+float VR_Run_Damage (Ent targ, Ent, float damage)
 {
 	const FnFrame frame (fnum::VR_Run_Damage);
 	// return VR_RunGlassCannon_Damage(targ, damage);
@@ -88,7 +88,7 @@ float VR_Run_RefusesFire (float wid)
 }
 
 // vr_run.qc:40
-float VR_Run_RefusesEnt (int e)
+float VR_Run_RefusesEnt (Ent e)
 {
 	const FnFrame frame (fnum::VR_Run_RefusesEnt);
 	// return VR_RunMeleeOnly_RefusesEnt(e);
@@ -115,7 +115,7 @@ void VR_Run_MapSpawned (float held)
 }
 
 // vr_run.qc:59
-float VR_Run_ForcesElite (int e)
+float VR_Run_ForcesElite (Ent e)
 {
 	const FnFrame frame (fnum::VR_Run_ForcesElite);
 	// return VR_RunAllElites_Forces(e);
@@ -176,12 +176,12 @@ float VR_Run_MonsterCopy (float k)
 	if (QI(QCPP_SNE(self->classname, E(orig)->vr_run_kind)))
 	{
 		// VR_RunEnemyRandom_Become(orig.vr_run_kind, orig.vr_run_kindflags); // (its monster's swap, on the same keys)
-		qc::VR_RunEnemyRandom_Become(QI(E(orig)->vr_run_kind.bits ()), E(orig)->vr_run_kindflags);
+		qc::VR_RunEnemyRandom_Become(E(orig)->vr_run_kind, E(orig)->vr_run_kindflags);
 	}
 	// self.vr_run_kind = self.classname;
 	self.set (&qfields::vr_run_kind, self->classname);
 	// return VR_RunEnemyCount_Place(k, orig);
-	return qc::VR_RunEnemyCount_Place(k, orig);
+	return qc::VR_RunEnemyCount_Place(k, Ent (orig));
 }
 
 // vr_run.qc:99
@@ -206,7 +206,7 @@ float VR_Run_EnemiesChains ()
 }
 
 // vr_run.qc:113
-float VR_Run_HubAsks (int trig)
+float VR_Run_HubAsks (Ent trig)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_HubAsks);
@@ -382,7 +382,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		bi::bprint (bi::sprintf (QSTRS(57074, "vr_run_check: loadout not start gun/melee %g (items %g, hols..."), w, E(p)->items, E(p)->holsterweapon2, E(p)->holsterweapon3));
 	}
 	// if((VR_Run_Damage(p, world, 10) != (g ? 20 : 10)) || (VR_Run_Damage(world, p, 10) != 10))
-	t1 = qc::VR_Run_Damage(p, G->world.ofs (), 10.0f);
+	t1 = qc::VR_Run_Damage(Ent (p), G->world, 10.0f);
 	if (g_ != 0.0f)
 	{
 		ternary = 20.0f;
@@ -391,11 +391,11 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	{
 		ternary = 10.0f;
 	}
-	if (t1 != ternary || qc::VR_Run_Damage(G->world.ofs (), p, 10.0f) != 10.0f)
+	if (t1 != ternary || qc::VR_Run_Damage(G->world, Ent (p), 10.0f) != 10.0f)
 	{
 		// { ok = FALSE; bprint(sprintf("vr_run_check: a 10 hit does %g, glass cannon %g\n", VR_Run_Damage(p, world, 10), g)); }
 		ok = G->cVR_OffHand;
-		bi::bprint (bi::sprintf (QSTRS(57075, "vr_run_check: a 10 hit does %g, glass cannon %g\n"), qc::VR_Run_Damage(p, G->world.ofs (), 10.0f), g_));
+		bi::bprint (bi::sprintf (QSTRS(57075, "vr_run_check: a 10 hit does %g, glass cannon %g\n"), qc::VR_Run_Damage(Ent (p), G->world, 10.0f), g_));
 	}
 	// if((VR_Run_RefusesFire(WID_SHOTGUN) != m) || (VR_Run_RefusesPickup(WID_REVOLVER) != m) || VR_Run_RefusesFire(WID_AXE))
 	if ((qc::VR_Run_RefusesFire(4.0f) != m || qc::VR_Run_RefusesPickup(31.0f) != m) || qc::VR_Run_RefusesFire(2.0f))
@@ -421,7 +421,7 @@ void VR_Run_NewParms ()
 void VR_Run_Damage ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Run_Damage (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_Run_Damage (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 }
 void VR_Run_RefusesPickup ()
 {
@@ -436,7 +436,7 @@ void VR_Run_RefusesFire ()
 void VR_Run_RefusesEnt ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Run_RefusesEnt (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Run_RefusesEnt (Ent (I(OFS_PARM0)));
 }
 void VR_Run_ItemSpawned ()
 {
@@ -453,7 +453,7 @@ void VR_Run_MapSpawned ()
 void VR_Run_ForcesElite ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Run_ForcesElite (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Run_ForcesElite (Ent (I(OFS_PARM0)));
 }
 void VR_Run_Respawn ()
 {
@@ -483,7 +483,7 @@ void VR_Run_EnemiesChains ()
 void VR_Run_HubAsks ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Run_HubAsks (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Run_HubAsks (Ent (I(OFS_PARM0)));
 }
 void VR_Run_TestCheck ()
 {

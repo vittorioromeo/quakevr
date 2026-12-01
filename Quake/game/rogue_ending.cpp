@@ -78,7 +78,7 @@ void ending_for_coop ()
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.view_ofs = '0 0 0';
@@ -96,13 +96,13 @@ void ending_for_coop ()
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "You have destroyed Quake's\nTemporal Teleporter. His assault\non Time has been defeated.");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(62378, "You have destroyed Quake's\nTemporal Teleporter. His assault\n..."));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(62378, "You have destroyed Quake's\nTemporal Teleporter. His assault\n..."));
 	// ending_remove_stuff();
 	qc::ending_remove_stuff();
 	// theMachine.think = time_crash_think;
-	Ent (G->theMachine).set (&qfields::think, G->time_crash_think);
+	G->theMachine.set (&qfields::think, G->time_crash_think);
 	// theMachine.nextthink = time + 0.1;
-	Ent (G->theMachine).set (&qfields::nextthink, G->time + 0.100000001f);
+	G->theMachine.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
 }
 
@@ -128,7 +128,7 @@ void xpackEnding ()
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53425, ""));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(53425, ""));
 	// cameraview = find(world, targetname, "cameraview");
 	cameraview = bi::find (G->world, fld::targetname, QSTRS(62379, "cameraview")).ofs ();
 	// if(cameraview == world)
@@ -144,9 +144,9 @@ void xpackEnding ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// spawn_actor(self);
-	qc::spawn_actor(G->self.ofs ());
+	qc::spawn_actor(G->self);
 	// move_camera(self);
-	qc::move_camera(G->self.ofs ());
+	qc::move_camera(G->self);
 	// };
 }
 
@@ -173,7 +173,7 @@ void track_camera ()
 }
 
 // rogue_ending.qc:114
-void move_camera (int)
+void move_camera (Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::move_camera);
@@ -189,7 +189,7 @@ void move_camera (int)
 		bi::objerror (QSTRS(62380, "Could not find camerapoint!"));
 	}
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.view_ofs = '0 0 0';
@@ -329,11 +329,11 @@ void actor_fire1 ()
 	// self.goalentity = theMachine;
 	self.set (&qfields::goalentity, G->theMachine);
 	// theMachine.th_pain = time_crash_pain;
-	Ent (G->theMachine).set (&qfields::th_pain, G->time_crash_pain);
+	G->theMachine.set (&qfields::th_pain, G->time_crash_pain);
 	// theMachine.th_die = time_crash_die;
-	Ent (G->theMachine).set (&qfields::th_die, G->time_crash_die);
+	G->theMachine.set (&qfields::th_die, G->time_crash_die);
 	// theMachine.health = 1;
-	Ent (G->theMachine).set (&qfields::health, 1.0f);
+	G->theMachine.set (&qfields::health, 1.0f);
 	// self.angles = vectoangles (self.goalentity.origin - self.origin);
 	self.set (&qfields::angles, bi::vectoangles (E(self->goalentity)->origin - self->origin));
 	// self.v_angle = self.angles;
@@ -343,15 +343,15 @@ void actor_fire1 ()
 	// self.effects = EF_MUZZLEFLASH;
 	self.set (&qfields::effects, G->VR_ATT_DAGGER_);
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// VR_LaunchRocket(self, self.origin + v_forward * 8 + '0 0 16', v_forward);
-	qc::VR_LaunchRocket(G->self.ofs (), (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f), G->v_forward);
+	qc::VR_LaunchRocket(G->self, (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f), G->v_forward);
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "\nFinally, Quake's Temporal Teleporter\nyields to your assault. A high\npitched scream emits from the\ndevastated device as stressed stee
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(62385, "\nFinally, Quake's Temporal Teleporter\nyields to your assault..."));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(62385, "\nFinally, Quake's Temporal Teleporter\nyields to your assault..."));
 	// };
 }
 
@@ -407,9 +407,9 @@ void actor_fire5 ()
 	if (E(G->theMachine)->health > 0.0f)
 	{
 		// theMachine.think = time_crash_think;
-		Ent (G->theMachine).set (&qfields::think, G->time_crash_think);
+		G->theMachine.set (&qfields::think, G->time_crash_think);
 		// theMachine.nextthink = time + 0.1;
-		Ent (G->theMachine).set (&qfields::nextthink, G->time + 0.100000001f);
+		G->theMachine.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// };
 }
@@ -623,7 +623,7 @@ void actor_control ()
 	if (G->actorStage == G->cVR_OffHand)
 	{
 		// self.target = "point1";
-		self.set (&qfields::target, game::Str (QSTR(62382, "point1")));
+		self.set (&qfields::target, QSTRS(62382, "point1"));
 		// self.movetarget = find(world, targetname, self.target);
 		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
@@ -649,7 +649,7 @@ void actor_control ()
 	if (G->actorStage == G->VR_ATT_DAGGER_)
 	{
 		// self.target = "machine";
-		self.set (&qfields::target, game::Str (QSTR(62387, "machine")));
+		self.set (&qfields::target, QSTRS(62387, "machine"));
 		// self.movetarget = find(world, targetname, self.target);
 		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
@@ -685,11 +685,11 @@ void actor_control ()
 	if (G->actorStage == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// self.target = "timepod";
-		self.set (&qfields::target, game::Str (QSTR(62389, "timepod")));
+		self.set (&qfields::target, QSTRS(62389, "timepod"));
 		// SUB_UseTargets();
 		qc::SUB_UseTargets();
 		// self.target = "point2";
-		self.set (&qfields::target, game::Str (QSTR(62390, "point2")));
+		self.set (&qfields::target, QSTRS(62390, "point2"));
 		// self.movetarget = find(world, targetname, self.target);
 		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
@@ -711,7 +711,7 @@ void actor_control ()
 }
 
 // rogue_ending.qc:320
-void spawn_actor (int)
+void spawn_actor (Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_actor);
@@ -720,17 +720,17 @@ void spawn_actor (int)
 	// theActor = spawn();
 	G->theActor = Ent (bi::spawn ().ofs ());
 	// theActor.owner = self;
-	Ent (G->theActor).set (&qfields::owner, G->self);
+	G->theActor.set (&qfields::owner, G->self);
 	// theActor.classname = "actor";
-	Ent (G->theActor).set (&qfields::classname, game::Str (QSTR(62392, "actor")));
+	G->theActor.set (&qfields::classname, QSTRS(62392, "actor"));
 	// theActor.health = 100;
-	Ent (G->theActor).set (&qfields::health, 100.0f);
+	G->theActor.set (&qfields::health, 100.0f);
 	// theActor.solid = SOLID_SLIDEBOX;
-	Ent (G->theActor).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	G->theActor.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// theActor.movetype = MOVETYPE_STEP;
-	Ent (G->theActor).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	G->theActor.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// theActor.frame = self.frame;
-	Ent (G->theActor).set (&qfields::frame, self->frame);
+	G->theActor.set (&qfields::frame, self->frame);
 	// setmodel(theActor, "progs/player.mdl");
 	bi::setmodel (G->theActor, QSTRS(55482, "progs/player.mdl"));
 	// setorigin(theActor, self.origin);
@@ -738,21 +738,21 @@ void spawn_actor (int)
 	// setsize(theActor, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (G->theActor, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// theActor.view_ofs = '0 0 22';
-	Ent (G->theActor).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 22.0f));
+	G->theActor.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 22.0f));
 	// theActor.angles = self.angles;
-	Ent (G->theActor).set (&qfields::angles, self->angles);
+	G->theActor.set (&qfields::angles, self->angles);
 	// theActor.ideal_yaw = theActor.angles * '0 1 0';
 	QSETF(G->theActor, fld::ideal_yaw, 382243, qdot(E(G->theActor)->angles, glm::vec3(0.0f, 1.0f, 0.0f)));
 	// if(!theActor.yaw_speed)
 	if (!QI(E(G->theActor)->yaw_speed))
 	{
 		// theActor.yaw_speed = 20;
-		Ent (G->theActor).set (&qfields::yaw_speed, 20.0f);
+		G->theActor.set (&qfields::yaw_speed, 20.0f);
 	}
 	// theActor.view_ofs = '0 0 25';
-	Ent (G->theActor).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 25.0f));
+	G->theActor.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 25.0f));
 	// theActor.flags = theActor.flags | FL_MONSTER;
-	Ent (G->theActor).set (&qfields::flags, (float)((int)E(G->theActor)->flags | (int)G->FL_MONSTER_));
+	G->theActor.set (&qfields::flags, (float)((int)E(G->theActor)->flags | (int)G->FL_MONSTER_));
 	// actorStage = STAGE_START;
 	G->actorStage = G->cVR_OffHand;
 	// if(pointcontents(theActor.origin) == CONTENT_LAVA)
@@ -768,9 +768,9 @@ void spawn_actor (int)
 		}
 		// theActor.think = actor_control;
 	}
-	Ent (G->theActor).set (&qfields::think, G->actor_control);
+	G->theActor.set (&qfields::think, G->actor_control);
 	// theActor.nextthink = time + 0.1;
-	Ent (G->theActor).set (&qfields::nextthink, G->time + 0.100000001f);
+	G->theActor.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
 }
 } // namespace qc
@@ -799,7 +799,7 @@ void track_camera ()
 void move_camera ()
 {
 	float *const qg = qcvm->globals;
-	qc::move_camera (I(OFS_PARM0));
+	qc::move_camera (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ending_remove_stuff ()
@@ -955,7 +955,7 @@ void actor_control ()
 void spawn_actor ()
 {
 	float *const qg = qcvm->globals;
-	qc::spawn_actor (I(OFS_PARM0));
+	qc::spawn_actor (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -63,7 +63,7 @@ void ad_ogre_flappyfish ()
 	if (self->ad_walkframe == 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, "ogre/ogrefish_flappy.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(68748, "ogre/ogrefish_flappy.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(68748, "ogre/ogrefish_flappy.wav"), 1.0f, G->TRUE_);
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
@@ -101,13 +101,13 @@ void ad_ogre_catchfish ()
 	if (self->ad_walkframe == 6.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, "ogre/ogrefish_out.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(68749, "ogre/ogrefish_out.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(68749, "ogre/ogrefish_out.wav"), 1.0f, G->TRUE_);
 	}
 	// if (self.ad_walkframe == 24)
 	if (self->ad_walkframe == 24.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, "ogre/ogrefish_in.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(68750, "ogre/ogrefish_in.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(68750, "ogre/ogrefish_in.wav"), 1.0f, G->TRUE_);
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
@@ -169,7 +169,7 @@ void ad_ogre_fishing ()
 		else if (self->lip < 0.300000012f)
 		{
 			// sound (self, ad_CHAN_VOICE, "ogre/ogrefish_idle.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(68751, "ogre/ogrefish_idle.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(68751, "ogre/ogrefish_idle.wav"), 1.0f, G->TRUE_);
 		}
 		// if (self.spawnflags & ad_MON_GHOST_ONLY) {
 	}
@@ -234,7 +234,7 @@ void ad_ogre_fishing ()
 }
 
 // ad/ad_mon_ogrextra.qc:127
-void ad_ogre_fishpain (int, int, float)
+void ad_ogre_fishpain (Ent, Ent, float)
 {
 	const FnFrame frame (fnum::ad_ogre_fishpain);
 	// void(entity ad_inf, entity ad_att, float ad_dam) ad_ogre_fishpain = {ad_ogre_fishwakeup();};
@@ -300,9 +300,9 @@ void ad_ogre_fishsetup ()
 			// setsize (self.ad_attachment, self.ad_bbmins, self.ad_bbmaxs);
 			bi::setsize (self->ad_attachment, self->ad_bbmins, self->ad_bbmaxs);
 			// self.ad_attachment.solid = ad_SOLID_BBOX;
-			Ent (self->ad_attachment).set (&qfields::solid, G->VR_ATT_DAGGER_);
+			self->ad_attachment.set (&qfields::solid, G->VR_ATT_DAGGER_);
 			// self.ad_attachment.movetype = ad_MOVETYPE_STEP;
-			Ent (self->ad_attachment).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self->ad_attachment.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		}
 		// setmodel(self, self.ad_weaponglow); // Setup fishing model pose
 	}
@@ -347,7 +347,7 @@ void ad_monster_ogre_fishing ()
 	// ad_monster_ogre_precache();
 	qc::ad_monster_ogre_precache();
 	// self.ad_weaponglow = "progs/mon_ogrefish.mdl";
-	self.set (&qfields::ad_weaponglow, game::Str (QSTR(68755, "progs/mon_ogrefish.mdl")));
+	self.set (&qfields::ad_weaponglow, QSTRS(68755, "progs/mon_ogrefish.mdl"));
 	// precache_model (self.ad_weaponglow);
 	bi::precache_model (self->ad_weaponglow);
 	// precache_sound ("ogre/ogrefish_out.wav");
@@ -394,7 +394,7 @@ void ad_monster_ogre_fishing ()
 	// self.frame = ad_OGREFISH_FISHING; // Start in fishing frame
 	self.set (&qfields::frame, G->ad_OGREFISH_FISHING);
 	// self.ad_deathstring = " was reeled in by a Fishing Ogre\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(68756, " was reeled in by a Fishing Ogre\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(68756, " was reeled in by a Fishing Ogre\n"));
 	// self.lip = 0;
 	self.set (&qfields::lip, 0.0f);
 	// if (self.spawnflags & ad_MON_GHOST_ONLY) self.lip = self.lip | ad_MON_GHOST_ONLY;
@@ -479,7 +479,7 @@ void ad_monster_ogre_fishing ()
 		// self.ad_th_die = ad_SUB_Null;
 		self.set (&qfields::ad_th_die, G->ad_SUB_Null);
 		// self.ad_headmdl = "";
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(53425, "")));
+		self.set (&qfields::ad_headmdl, QSTRS(53425, ""));
 		// else {
 		// self.ad_th_pain = ad_ogre_fishpain;
 	}
@@ -542,7 +542,7 @@ void ad_ogre_fishing ()
 void ad_ogre_fishpain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_ogre_fishpain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_ogre_fishpain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_ogre_fishdie ()

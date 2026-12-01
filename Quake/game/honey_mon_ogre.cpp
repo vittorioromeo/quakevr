@@ -129,7 +129,7 @@ void ogre_start ()
 }
 
 // honey_mon_ogre.qc:52
-float VR_IsHoneyMarksman (int e)
+float VR_IsHoneyMarksman (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_IsHoneyMarksman);
@@ -168,19 +168,19 @@ void monster_ogre_marksman ()
 	t0 = !honeyMap;
 	if (!QI(t0))
 	{
-		t1 = !qc::VR_Has(QSTR(62847, "progs/mogre.mdl"));
+		t1 = !qc::VR_Has(QSTRS(62847, "progs/mogre.mdl"));
 	}
-	if ((t0 || t1) || !qc::VR_Has(QSTR(62848, "progs/s_light2.spr")))
+	if ((t0 || t1) || !qc::VR_Has(QSTRS(62848, "progs/s_light2.spr")))
 	{
 		// self.wad = "progs/ogre.mdl";
-		self.set (&qfields::wad, game::Str (QSTR(55360, "progs/ogre.mdl")));
+		self.set (&qfields::wad, QSTRS(55360, "progs/ogre.mdl"));
 		// monster_ogre_real();
 		qc::monster_ogre_real();
 		// return;
 		return;
 	}
 	// self.wad = "progs/mogre.mdl";
-	self.set (&qfields::wad, game::Str (QSTR(62847, "progs/mogre.mdl")));
+	self.set (&qfields::wad, QSTRS(62847, "progs/mogre.mdl"));
 	// precache_model("progs/s_light2.spr");
 	bi::precache_model (QSTRS(62848, "progs/s_light2.spr"));
 	// monster_ogre_real();
@@ -242,7 +242,7 @@ void ogre_crown_update ()
 	t8 = QI(qbi::random() * offs.z);
 	ogr_org.z = ogr_org.z + QF(t8);
 	// SUB_CalcMoveSpline_norotate(ogr_org, ogr_ang, tm, overshoot, ogre_crown_update);
-	qc::SUB_CalcMoveSpline_norotate(ogr_org, ogr_ang, tm, overshoot, G->ogre_crown_update.num ());
+	qc::SUB_CalcMoveSpline_norotate(ogr_org, ogr_ang, tm, overshoot, G->ogre_crown_update);
 	// };
 }
 
@@ -255,7 +255,7 @@ void ogre_spawncrown ()
 	float t0;
 	int tf;
 	// if(!VR_IsHoneyMarksman(self)) return;
-	t0 = qc::VR_IsHoneyMarksman(G->self.ofs ());
+	t0 = qc::VR_IsHoneyMarksman(G->self);
 	if (!QI(t0))
 	{
 		return;
@@ -329,7 +329,7 @@ void ogre_start ()
 void VR_IsHoneyMarksman ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_IsHoneyMarksman (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_IsHoneyMarksman (Ent (I(OFS_PARM0)));
 }
 void monster_ogre_marksman ()
 {

@@ -71,7 +71,7 @@ void VR_MonstersTest_Run (float xRequest)
 		t1 = t0 != 0.0f;
 		if (!QI(t1))
 		{
-			F(OFS_RETURN) = qc::AD_TestWaiting(e);
+			F(OFS_RETURN) = qc::AD_TestWaiting(Ent (e));
 		}
 		if (t0 || F(OFS_RETURN))
 		{
@@ -125,14 +125,14 @@ void VR_MonstersTest_Run (float xRequest)
 				t0 = t0 && t1;
 				if (QI(t0))
 				{
-					F(OFS_RETURN) = qc::AD_Run(e);
+					F(OFS_RETURN) = qc::AD_Run(Ent (e));
 				}
 				if (t0 && F(OFS_RETURN))
 				{
 					// self = e;
 					G->self = game::Ent (e);
 					// if(AD_TestWake(p)) acted++; // AD support: AD's monsters by AD's AI
-					t0 = qc::AD_TestWake(p) != 0.0f;
+					t0 = qc::AD_TestWake(Ent (p)) != 0.0f;
 					if (QI(t0))
 					{
 						acted = acted + 1.0f;
@@ -164,7 +164,7 @@ void VR_MonstersTest_Run (float xRequest)
 						// self = oself;
 						G->self = game::Ent (oself);
 						// T_Damage(e, p, p, e.health + 1);
-						qc::T_Damage(e, p, p, E(e)->health + 1.0f);
+						qc::T_Damage(Ent (e), Ent (p), Ent (p), E(e)->health + 1.0f);
 						// acted++;
 						acted = acted + 1.0f;
 					}

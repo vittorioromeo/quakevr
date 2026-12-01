@@ -46,7 +46,7 @@ namespace qc
 {
 
 // ad/ad_items_progspn.qc:35
-void ad_item_proglist_setup (int ad_targ)
+void ad_item_proglist_setup (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_proglist_setup);
@@ -56,29 +56,29 @@ void ad_item_proglist_setup (int ad_targ)
 		return;
 	}
 	// ad_targ.touch = ad_targ.think = ad_SUB_Null; // No more thinking/animation
-	Ent (ad_targ).set (&qfields::think, G->ad_SUB_Null);
-	Ent (ad_targ).set (&qfields::touch, G->ad_SUB_Null);
+	ad_targ.set (&qfields::think, G->ad_SUB_Null);
+	ad_targ.set (&qfields::touch, G->ad_SUB_Null);
 	// ad_targ.nextthink = -1;    // Never fire think
-	Ent (ad_targ).set (&qfields::nextthink, -1.0f);
+	ad_targ.set (&qfields::nextthink, -1.0f);
 	// ad_targ.effects = 0;     // reset effects
-	Ent (ad_targ).set (&qfields::effects, 0.0f);
+	ad_targ.set (&qfields::effects, 0.0f);
 	// ad_targ.modelindex = 0;    // Make sure no model
-	Ent (ad_targ).set (&qfields::modelindex, 0.0f);
+	ad_targ.set (&qfields::modelindex, 0.0f);
 	// setmodel (ad_targ, "");    // invisible
-	bi::setmodel (Ent (ad_targ), QSTRS(53425, ""));
+	bi::setmodel (ad_targ, QSTRS(53425, ""));
 	// setsize (ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN); // No size, no impact
-	bi::setsize (Ent (ad_targ), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (ad_targ, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_targ.movetype = ad_MOVETYPE_NONE;  // Stationary
-	Ent (ad_targ).set (&qfields::movetype, 0.0f);
+	ad_targ.set (&qfields::movetype, 0.0f);
 	// ad_targ.solid = ad_SOLID_NOT;    // no world interaction
-	Ent (ad_targ).set (&qfields::solid, 0.0f);
+	ad_targ.set (&qfields::solid, 0.0f);
 	// ad_targ.ad_estate = ad_ESTATE_OFF;   // Entity state off
-	Ent (ad_targ).set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	ad_targ.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// ad_targ.takedamage = ad_DAMAGE_NO;  // No pain/death triggers
-	Ent (ad_targ).set (&qfields::takedamage, 0.0f);
+	ad_targ.set (&qfields::takedamage, 0.0f);
 	// ad_targ.velocity = ad_targ.avelocity = '0 0 0'; // Frozen inplace
-	Ent (ad_targ).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
-	Ent (ad_targ).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	ad_targ.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	ad_targ.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
 }
 
@@ -134,19 +134,19 @@ void ad_item_progspawn_fx (glm::vec3 ad_org)
 }
 
 // ad/ad_items_progspn.qc:84
-void ad_item_progspawn_off (int ad_targ)
+void ad_item_progspawn_off (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_progspawn_off);
 	int t0;
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
-	Ent (ad_targ).set (&qfields::movetype, 0.0f);
+	ad_targ.set (&qfields::movetype, 0.0f);
 	// ad_targ.solid = ad_SOLID_NOT;
-	Ent (ad_targ).set (&qfields::solid, 0.0f);
+	ad_targ.set (&qfields::solid, 0.0f);
 	// setmodel (ad_targ, "");
-	bi::setmodel (Ent (ad_targ), QSTRS(53425, ""));
+	bi::setmodel (ad_targ, QSTRS(53425, ""));
 	// setsize (ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (Ent (ad_targ), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (ad_targ, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// if (ad_targ.ad_attachment) {
 	if (E(ad_targ)->ad_attachment)
 	{
@@ -156,47 +156,47 @@ void ad_item_progspawn_off (int ad_targ)
 		bi::setsize (E(ad_targ)->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	}
 	// ad_targ.state = ad_STATE_OFF;
-	Ent (ad_targ).set (&qfields::state, G->VR_ATT_DAGGER_);
+	ad_targ.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// ad_targ.ad_item_skinanim = ad_FALSE;
-	Ent (ad_targ).set (&qfields::ad_item_skinanim, 0.0f);
+	ad_targ.set (&qfields::ad_item_skinanim, 0.0f);
 	// if (ad_query_configflag(ad_SVR_PARTICLES) && ad_targ.ad_part_emitter)
 	t0 = QI(qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 	if (QF(t0) && E(ad_targ)->ad_part_emitter.bits ())
 	{
 		// ad_misc_particle_off(ad_targ.ad_part_emitter);
-		qc::ad_misc_particle_off(QI(E(ad_targ)->ad_part_emitter.bits ()));
+		qc::ad_misc_particle_off(E(ad_targ)->ad_part_emitter);
 	}
 	// };
 }
 
 // ad/ad_items_progspn.qc:106
-void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
+void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_progspawn_on);
 	float t1;
 	int t0;
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
-	Ent (ad_targ).set (&qfields::movetype, 0.0f);
+	ad_targ.set (&qfields::movetype, 0.0f);
 	// ad_targ.solid = ad_SOLID_TRIGGER;
-	Ent (ad_targ).set (&qfields::solid, G->TRUE_);
+	ad_targ.set (&qfields::solid, G->TRUE_);
 	// ad_targ.skin = ad_targ.frame = 0;
-	Ent (ad_targ).set (&qfields::frame, 0.0f);
-	Ent (ad_targ).set (&qfields::skin, 0.0f);
+	ad_targ.set (&qfields::frame, 0.0f);
+	ad_targ.set (&qfields::skin, 0.0f);
 	// setmodel (ad_targ, ad_spnlist.mdl);
-	bi::setmodel (Ent (ad_targ), E(ad_spnlist)->mdl);
+	bi::setmodel (ad_targ, E(ad_spnlist)->mdl);
 	// setsize (ad_targ, ad_spnlist.ad_bbmins, ad_spnlist.ad_bbmaxs);
-	bi::setsize (Ent (ad_targ), E(ad_spnlist)->ad_bbmins, E(ad_spnlist)->ad_bbmaxs);
+	bi::setsize (ad_targ, E(ad_spnlist)->ad_bbmins, E(ad_spnlist)->ad_bbmaxs);
 	// setorigin (ad_targ, ad_targ.oldorigin);
-	bi::setorigin (Ent (ad_targ), E(ad_targ)->oldorigin);
+	bi::setorigin (ad_targ, E(ad_targ)->oldorigin);
 	// ad_targ.velocity = '0 0 0';
-	Ent (ad_targ).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	ad_targ.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// ad_targ.angles = '0 0 0';
-	Ent (ad_targ).set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
+	ad_targ.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// ad_targ.state = ad_STATE_ON;
-	Ent (ad_targ).set (&qfields::state, G->TRUE_);
+	ad_targ.set (&qfields::state, G->TRUE_);
 	// ad_targ.ad_estate = ad_ESTATE_ON;
-	Ent (ad_targ).set (&qfields::ad_estate, G->TRUE_);
+	ad_targ.set (&qfields::ad_estate, G->TRUE_);
 	// if (ad_spnlist.ad_bbmins_z < 0) ad_targ.origin_z = ad_targ.oldorigin_z - ad_spnlist.ad_bbmins_z;
 	if (E(ad_spnlist)->ad_bbmins.z < 0.0f)
 	{
@@ -204,15 +204,15 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 		QSETF(ad_targ, fld::origin_z, 504206, QF(t0));
 	}
 	// ad_targ.ad_part_active = ad_spnlist.ad_part_active;
-	Ent (ad_targ).set (&qfields::ad_part_active, E(ad_spnlist)->ad_part_active);
+	ad_targ.set (&qfields::ad_part_active, E(ad_spnlist)->ad_part_active);
 	// ad_targ.ad_respawn_style = ad_spnlist.ad_respawn_style;
-	Ent (ad_targ).set (&qfields::ad_respawn_style, E(ad_spnlist)->ad_respawn_style);
+	ad_targ.set (&qfields::ad_respawn_style, E(ad_spnlist)->ad_respawn_style);
 	// ad_targ.ad_respawn_ofs = ad_spnlist.ad_respawn_ofs;
-	Ent (ad_targ).set (&qfields::ad_respawn_ofs, E(ad_spnlist)->ad_respawn_ofs);
+	ad_targ.set (&qfields::ad_respawn_ofs, E(ad_spnlist)->ad_respawn_ofs);
 	// ad_targ.items = ad_spnlist.items;
-	Ent (ad_targ).set (&qfields::items, E(ad_spnlist)->items);
+	ad_targ.set (&qfields::items, E(ad_spnlist)->items);
 	// ad_targ.ad_moditems = ad_spnlist.ad_moditems;
-	Ent (ad_targ).set (&qfields::ad_moditems, E(ad_spnlist)->ad_moditems);
+	ad_targ.set (&qfields::ad_moditems, E(ad_spnlist)->ad_moditems);
 	// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES) {
 	F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	if (F(OFS_RETURN) == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
@@ -222,13 +222,13 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 		if (QF(t0) && E(ad_targ)->ad_part_emitter.bits ())
 		{
 			// ad_misc_particle_off(ad_targ.ad_part_emitter);
-			qc::ad_misc_particle_off(QI(E(ad_targ)->ad_part_emitter.bits ()));
+			qc::ad_misc_particle_off(E(ad_targ)->ad_part_emitter);
 			// else if (ad_targ.ad_part_active < 1 && ad_targ.ad_part_emitter)
 		}
 		else if ((E(ad_targ)->ad_part_active < 1.0f) && E(ad_targ)->ad_part_emitter.bits ())
 		{
 			// ad_misc_particle_off(ad_targ.ad_part_emitter);
-			qc::ad_misc_particle_off(QI(E(ad_targ)->ad_part_emitter.bits ()));
+			qc::ad_misc_particle_off(E(ad_targ)->ad_part_emitter);
 			// else if (ad_targ.ad_part_active > 0) {
 		}
 		else if (E(ad_targ)->ad_part_active > 0.0f)
@@ -237,17 +237,17 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 			if (!E(ad_targ)->ad_part_emitter)
 			{
 				// ad_targ.ad_part_emitter = ad_spawn_pemitter(ad_targ, ad_targ, ad_targ.ad_part_active, ad_PARTICLE_START_ON);
-				Ent (ad_targ).set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(ad_targ, ad_targ, E(ad_targ)->ad_part_active, G->VR_ATT_DAGGER_)));
+				ad_targ.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(ad_targ, ad_targ, E(ad_targ)->ad_part_active, G->VR_ATT_DAGGER_)));
 				// else {
 				// ad_targ.ad_part_emitter.ad_part_style = ad_targ.ad_part_active;
 			}
 			else
 			{
-				Ent (E(ad_targ)->ad_part_emitter).set (&qfields::ad_part_style, E(ad_targ)->ad_part_active);
+				E(ad_targ)->ad_part_emitter.set (&qfields::ad_part_style, E(ad_targ)->ad_part_active);
 				// ad_misc_particle_style(ad_targ.ad_part_emitter);
-				qc::ad_misc_particle_style(QI(E(ad_targ)->ad_part_emitter.bits ()));
+				qc::ad_misc_particle_style(E(ad_targ)->ad_part_emitter);
 				// ad_misc_particle_on(ad_targ.ad_part_emitter);
-				qc::ad_misc_particle_on(QI(E(ad_targ)->ad_part_emitter.bits ()));
+				qc::ad_misc_particle_on(E(ad_targ)->ad_part_emitter);
 				// if (ad_spnlist.ad_classgroup == ad_CG_AMMOITEM) {
 			}
 		}
@@ -263,7 +263,7 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 		}
 		else
 		{
-			Ent (ad_targ).set (&qfields::angles, E(ad_spnlist)->angles);
+			ad_targ.set (&qfields::angles, E(ad_spnlist)->angles);
 			// if (ad_spnlist.ad_frame_override) {
 		}
 		if (E(ad_spnlist)->ad_frame_override != 0.0f)
@@ -272,17 +272,17 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 			if (E(ad_spnlist)->ad_frame_box == -1.0f)
 			{
 				t0 = QI(qbi::random() * 6.0f);
-				Ent (ad_targ).set (&qfields::frame, qbi::rint(1.0f + QF(t0)));
+				ad_targ.set (&qfields::frame, qbi::rint(1.0f + QF(t0)));
 				// else if (ad_spnlist.ad_frame_box > 7) ad_spnlist.ad_frame_box = 1;
 			}
 			else if (E(ad_spnlist)->ad_frame_box > 7.0f)
 			{
-				Ent (ad_spnlist).set (&qfields::ad_frame_box, 1.0f);
+				ad_spnlist.set (&qfields::ad_frame_box, 1.0f);
 			}
 			// if (ad_spnlist.ad_frame_box > 0) ad_targ.frame = ad_spnlist.ad_frame_box;
 			if (E(ad_spnlist)->ad_frame_box > 0.0f)
 			{
-				Ent (ad_targ).set (&qfields::frame, E(ad_spnlist)->ad_frame_box);
+				ad_targ.set (&qfields::frame, E(ad_spnlist)->ad_frame_box);
 			}
 			// if (ad_targ.ad_attachment) {
 			if (E(ad_targ)->ad_attachment)
@@ -308,14 +308,14 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 				if (!E(ad_targ)->ad_attachment)
 				{
 					// ad_targ.ad_attachment = spawn();
-					Ent (ad_targ).set (&qfields::ad_attachment, bi::spawn ());
+					ad_targ.set (&qfields::ad_attachment, bi::spawn ());
 					// ad_targ.ad_attachment.owner = ad_targ;
-					Ent (E(ad_targ)->ad_attachment).set (&qfields::owner, Ent (ad_targ));
+					E(ad_targ)->ad_attachment.set (&qfields::owner, ad_targ);
 				}
 				// ad_targ.ad_attachment.solid = ad_SOLID_NOT;
-				Ent (E(ad_targ)->ad_attachment).set (&qfields::solid, 0.0f);
+				E(ad_targ)->ad_attachment.set (&qfields::solid, 0.0f);
 				// ad_targ.ad_attachment.movetype = ad_targ.movetype;
-				Ent (E(ad_targ)->ad_attachment).set (&qfields::movetype, E(ad_targ)->movetype);
+				E(ad_targ)->ad_attachment.set (&qfields::movetype, E(ad_targ)->movetype);
 				// setmodel(ad_targ.ad_attachment, ad_spnlist.ad_headmdl);
 				bi::setmodel (E(ad_targ)->ad_attachment, E(ad_spnlist)->ad_headmdl);
 				// setsize (ad_targ.ad_attachment, ad_targ.mins, ad_targ.maxs);
@@ -324,9 +324,9 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 				bi::setorigin (E(ad_targ)->ad_attachment, E(ad_targ)->origin + glm::vec3(0.0f, 0.0f, 1.0f));
 				// ad_targ.ad_attachment.flags = ad_targ.ad_attachment.flags - (ad_targ.ad_attachment.flags & ad_FL_ONGROUND);
 				t1 = E(E(ad_targ)->ad_attachment)->flags - (float)((int)E(E(ad_targ)->ad_attachment)->flags & (int)G->FL_ONGROUND_);
-				Ent (E(ad_targ)->ad_attachment).set (&qfields::flags, t1);
+				E(ad_targ)->ad_attachment.set (&qfields::flags, t1);
 				// ad_targ.ad_attachment.angles = ad_targ.angles;
-				Ent (E(ad_targ)->ad_attachment).set (&qfields::angles, E(ad_targ)->angles);
+				E(ad_targ)->ad_attachment.set (&qfields::angles, E(ad_targ)->angles);
 				// if (ad_spnlist.ad_frame_box == 0) ad_targ.ad_attachment.frame = rint(1 + random()*6);
 				if (E(ad_spnlist)->ad_frame_box == 0.0f)
 				{
@@ -337,22 +337,22 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 				}
 				else if (E(ad_spnlist)->ad_frame_box > 7.0f)
 				{
-					Ent (ad_spnlist).set (&qfields::ad_frame_box, 1.0f);
+					ad_spnlist.set (&qfields::ad_frame_box, 1.0f);
 				}
 				// if (ad_spnlist.ad_frame_box > 0) ad_targ.ad_attachment.frame = ad_spnlist.ad_frame_box;
 				if (E(ad_spnlist)->ad_frame_box > 0.0f)
 				{
-					Ent (E(ad_targ)->ad_attachment).set (&qfields::frame, E(ad_spnlist)->ad_frame_box);
+					E(ad_targ)->ad_attachment.set (&qfields::frame, E(ad_spnlist)->ad_frame_box);
 				}
 				// if (ad_targ.ad_classtype == ad_CT_AMMOSHELLS) ad_targ.ad_attachment.skin = ad_targ.skin;
 				if (E(ad_targ)->ad_classtype == G->ad_CT_AMMOSHELLS)
 				{
-					Ent (E(ad_targ)->ad_attachment).set (&qfields::skin, E(ad_targ)->skin);
+					E(ad_targ)->ad_attachment.set (&qfields::skin, E(ad_targ)->skin);
 					// else ad_targ.ad_attachment.skin = 2 + ad_targ.skin;
 				}
 				else
 				{
-					Ent (E(ad_targ)->ad_attachment).set (&qfields::skin, 2.0f + E(ad_targ)->skin);
+					E(ad_targ)->ad_attachment.set (&qfields::skin, 2.0f + E(ad_targ)->skin);
 					// if (ad_spnlist.ad_classgroup == ad_CG_ARMOR) ad_targ.skin = ad_spnlist.skin;
 				}
 			}
@@ -360,21 +360,21 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 	}
 	if (E(ad_spnlist)->ad_classgroup == G->ad_CG_ARMOR)
 	{
-		Ent (ad_targ).set (&qfields::skin, E(ad_spnlist)->skin);
+		ad_targ.set (&qfields::skin, E(ad_spnlist)->skin);
 		// };
 		return;
 	}
 	// else if (ad_spnlist.ad_classgroup == ad_CG_KEY) ad_targ.skin = ad_spnlist.skin;
 	if (E(ad_spnlist)->ad_classgroup == G->VR_GRENSHOT_KNOCK_MIN_)
 	{
-		Ent (ad_targ).set (&qfields::skin, E(ad_spnlist)->skin);
+		ad_targ.set (&qfields::skin, E(ad_spnlist)->skin);
 		// };
 		return;
 	}
 	// else if (ad_spnlist.ad_classtype == ad_CT_AMMOITEMPACK) ad_targ.skin = ad_spnlist.ad_exactskin;
 	if (E(ad_spnlist)->ad_classtype == G->ad_CT_AMMOITEMPACK)
 	{
-		Ent (ad_targ).set (&qfields::skin, E(ad_spnlist)->ad_exactskin);
+		ad_targ.set (&qfields::skin, E(ad_spnlist)->ad_exactskin);
 		// };
 		return;
 	}
@@ -382,13 +382,13 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 	if ((E(ad_spnlist)->ad_classgroup == G->VR_SHOVE_MINSPEED_) && E(ad_spnlist)->ad_item_skinanim)
 	{
 		// ad_targ.ad_item_skinanim = ad_spnlist.ad_item_skinanim;
-		Ent (ad_targ).set (&qfields::ad_item_skinanim, E(ad_spnlist)->ad_item_skinanim);
+		ad_targ.set (&qfields::ad_item_skinanim, E(ad_spnlist)->ad_item_skinanim);
 		// ad_targ.ad_item_skinanim_no = 0;
-		Ent (ad_targ).set (&qfields::ad_item_skinanim_no, 0.0f);
+		ad_targ.set (&qfields::ad_item_skinanim_no, 0.0f);
 		// ad_targ.think = ad_item_progspawn_animateskin;
-		Ent (ad_targ).set (&qfields::think, G->ad_item_progspawn_animateskin);
+		ad_targ.set (&qfields::think, G->ad_item_progspawn_animateskin);
 		// ad_targ.nextthink = time + 0.1;
-		Ent (ad_targ).set (&qfields::nextthink, G->time + 0.100000001f);
+		ad_targ.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// };
 }
@@ -403,7 +403,7 @@ void ad_item_progspawn_touch ()
 	// if (self.ad_touchedvoid) {ad_entity_hide(self); return;}
 	if (E(G->self)->ad_touchedvoid != 0.0f)
 	{
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		return;
 	}
 	// if ( !(other.flags & ad_FL_CLIENT) ) return;
@@ -435,7 +435,7 @@ void ad_item_progspawn_touch ()
 	if (E(E(E(G->self)->owner)->ad_movetarget)->ad_classgroup == G->VR_SHOVE_MINSPEED_)
 	{
 		// if (ad_health_pickupcondition(other, self.owner.ad_movetarget)) return;
-		t0 = qc::ad_health_pickupcondition(G->other.ofs (), QI(E(E(G->self)->owner)->ad_movetarget.bits ())) != 0.0f;
+		t0 = qc::ad_health_pickupcondition(G->other, Ent (QI(E(E(G->self)->owner)->ad_movetarget.bits ()))) != 0.0f;
 		if (!QI(t0)) goto s504526;
 		return;
 	}
@@ -443,7 +443,7 @@ void ad_item_progspawn_touch ()
 	if (E(E(E(G->self)->owner)->ad_movetarget)->ad_classgroup == G->ad_CG_ARMOR)
 	{
 		// if (ad_armor_pickupcondition(other, self.owner.ad_movetarget)) return;
-		t0 = qc::ad_armor_pickupcondition(G->other.ofs (), QI(E(E(G->self)->owner)->ad_movetarget.bits ())) != 0.0f;
+		t0 = qc::ad_armor_pickupcondition(G->other, Ent (QI(E(E(G->self)->owner)->ad_movetarget.bits ()))) != 0.0f;
 		if (!QI(t0)) goto s504526;
 		return;
 	}
@@ -451,7 +451,7 @@ void ad_item_progspawn_touch ()
 	if (E(E(E(G->self)->owner)->ad_movetarget)->ad_classgroup == G->MAX_CHARMER_DISTANCE_)
 	{
 		// if (ad_ammo_pickupcondition(other, self.owner.ad_movetarget)) return;
-		t0 = qc::ad_ammo_pickupcondition(G->other.ofs (), QI(E(E(G->self)->owner)->ad_movetarget.bits ())) != 0.0f;
+		t0 = qc::ad_ammo_pickupcondition(G->other, Ent (QI(E(E(G->self)->owner)->ad_movetarget.bits ()))) != 0.0f;
 		if (!QI(t0)) goto s504526;
 		return;
 	}
@@ -459,7 +459,7 @@ void ad_item_progspawn_touch ()
 	if (E(E(E(G->self)->owner)->ad_movetarget)->ad_classgroup == G->VR_GRENSHOT_KNOCK_MIN_)
 	{
 		// if (ad_key_pickupcondition(other, self.owner.ad_movetarget)) return;
-		t0 = qc::ad_key_pickupcondition(G->other.ofs (), QI(E(E(G->self)->owner)->ad_movetarget.bits ())) != 0.0f;
+		t0 = qc::ad_key_pickupcondition(G->other, Ent (QI(E(E(G->self)->owner)->ad_movetarget.bits ()))) != 0.0f;
 		if (!QI(t0)) goto s504526;
 		return;
 	}
@@ -467,7 +467,7 @@ void ad_item_progspawn_touch ()
 	if (E(E(E(G->self)->owner)->ad_movetarget)->ad_classgroup == G->ad_CG_RUNE)
 	{
 		// if (ad_sigil_pickupcondition(self.owner.ad_movetarget)) return;
-		t0 = qc::ad_sigil_pickupcondition(QI(E(E(G->self)->owner)->ad_movetarget.bits ())) != 0.0f;
+		t0 = qc::ad_sigil_pickupcondition(Ent (QI(E(E(G->self)->owner)->ad_movetarget.bits ()))) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -475,16 +475,16 @@ void ad_item_progspawn_touch ()
 		// ad_item_progspawn_off(self);
 	}
 s504526:
-	qc::ad_item_progspawn_off(G->self.ofs ());
+	qc::ad_item_progspawn_off(G->self);
 	// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, other);
 	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(E(G->self)->ad_target2.bits ()), G->other.ofs ());
+		qc::ad_trigger_strs(game::Str (QI(E(G->self)->ad_target2.bits ())), G->other);
 	}
 	// if (self.message != "") ad_centerprint (other, self.message);
 	if (QI(QCPP_SNE(E(G->self)->message, QSTR(53425, ""))))
 	{
-		qc::ad_centerprint(G->other.ofs (), QI(E(G->self)->message.bits ()));
+		qc::ad_centerprint(G->other, game::Str (QI(E(G->self)->message.bits ())));
 	}
 	// if (self.owner.ad_movetarget.ad_touch2) {
 	if (E(E(E(G->self)->owner)->ad_movetarget)->ad_touch2)
@@ -528,7 +528,7 @@ s504526:
 		// if (self.owner.state == ad_STATE_OFF) ad_item_progspawn_off(self.goalentity);
 		if (E(E(G->self)->owner)->state == G->VR_ATT_DAGGER_)
 		{
-			qc::ad_item_progspawn_off(QI(E(G->self)->goalentity.bits ()));
+			qc::ad_item_progspawn_off(Ent (QI(E(G->self)->goalentity.bits ())));
 			// else if (self.goalentity.state == ad_STATE_ON) {
 		}
 		else if (E(E(G->self)->goalentity)->state == G->TRUE_)
@@ -540,12 +540,12 @@ s504526:
 				qc::ad_item_progspawn_fx(E(E(G->self)->goalentity)->origin);
 			}
 			// ad_item_progspawn_on(self.goalentity, self.owner.ad_movetarget);
-			qc::ad_item_progspawn_on(QI(E(G->self)->goalentity.bits ()), QI(E(E(G->self)->owner)->ad_movetarget.bits ()));
+			qc::ad_item_progspawn_on(Ent (QI(E(G->self)->goalentity.bits ())), Ent (QI(E(E(G->self)->owner)->ad_movetarget.bits ())));
 			// else ad_item_progspawn_off(self.goalentity);
 		}
 		else
 		{
-			qc::ad_item_progspawn_off(QI(E(G->self)->goalentity.bits ()));
+			qc::ad_item_progspawn_off(Ent (QI(E(G->self)->goalentity.bits ())));
 			// self.goalentity = find(self.goalentity, targetname, self.owner.ad_target2);
 		}
 		game::self ().set (&qfields::goalentity, bi::find (E(G->self)->goalentity, fld::targetname, E(E(G->self)->owner)->ad_target2));
@@ -785,11 +785,11 @@ void ad_item_proglist_controller_setup ()
 		frame.loop ();
 		if (!self->goalentity) break;
 		// self.goalentity.touch = ad_item_progspawn_touch;
-		Ent (self->goalentity).set (&qfields::touch, G->ad_item_progspawn_touch);
+		self->goalentity.set (&qfields::touch, G->ad_item_progspawn_touch);
 		// ad_item_progspawn_on(self.goalentity, self.ad_movetarget);
-		qc::ad_item_progspawn_on(QI(self->goalentity.bits ()), QI(self->ad_movetarget.bits ()));
+		qc::ad_item_progspawn_on(self->goalentity, self->ad_movetarget);
 		// self.goalentity.owner = self;
-		Ent (self->goalentity).set (&qfields::owner, G->self);
+		self->goalentity.set (&qfields::owner, G->self);
 		// self.goalentity = find(self.goalentity, targetname, self.ad_target2);
 		self.set (&qfields::goalentity, bi::find (self->goalentity, fld::targetname, self->ad_target2));
 	}
@@ -862,7 +862,7 @@ void ad_item_progspawn_setup ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return;
 		return;
 	}
@@ -874,7 +874,7 @@ void ad_item_progspawn_setup ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return;
 		return;
 	}
@@ -888,7 +888,7 @@ void ad_item_progspawn_setup ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return;
 		return;
 	}
@@ -949,7 +949,7 @@ namespace qct
 void ad_item_proglist_setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_item_proglist_setup (I(OFS_PARM0));
+	qc::ad_item_proglist_setup (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_item_progspawn_animateskin ()
@@ -967,13 +967,13 @@ void ad_item_progspawn_fx ()
 void ad_item_progspawn_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_item_progspawn_off (I(OFS_PARM0));
+	qc::ad_item_progspawn_off (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_item_progspawn_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_item_progspawn_on (I(OFS_PARM0), I(OFS_PARM1));
+	qc::ad_item_progspawn_on (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void ad_item_progspawn_touch ()

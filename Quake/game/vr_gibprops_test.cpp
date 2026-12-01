@@ -130,7 +130,7 @@ int VR_GPT_Nearest (float xLive)
 }
 
 // vr_gibprops_test.qc:48
-void VR_GPT_Count (int xHow)
+void VR_GPT_Count (game::Str xHow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GPT_Count);
@@ -328,14 +328,14 @@ void VR_GibProps_TestFrame ()
 		// self = p;
 		G->self = Ent (p);
 		// T_Damage(m, p, p, dmg);
-		qc::T_Damage(m, p, p, dmg);
+		qc::T_Damage(Ent (m), Ent (p), Ent (p), dmg);
 		// self = os;
 		G->self = Ent (os);
 		// if(request == 1)
 		if (request == 1.0f)
 		{
 			// VR_GPT_Count("gibbed alive");
-			qc::VR_GPT_Count(QSTR(71077, "gibbed alive"));
+			qc::VR_GPT_Count(QSTRS(71077, "gibbed alive"));
 			// else
 			goto s643726;
 		}
@@ -358,11 +358,11 @@ void VR_GibProps_TestFrame ()
 		// self = p;
 		G->self = Ent (p);
 		// T_Damage(m, p, p, 1000);
-		qc::T_Damage(m, p, p, 1000.0f);
+		qc::T_Damage(Ent (m), Ent (p), Ent (p), 1000.0f);
 		// self = os;
 		G->self = Ent (os);
 		// VR_GPT_Count(sprintf("corpse gibbed (corpse %g)", m.vr_corpse));
-		qc::VR_GPT_Count(QI(bi::sprintf (QSTRS(71079, "corpse gibbed (corpse %g)"), E(m)->vr_corpse).bits ()));
+		qc::VR_GPT_Count(game::Str (QI(bi::sprintf (QSTRS(71079, "corpse gibbed (corpse %g)"), E(m)->vr_corpse).bits ())));
 		// };
 		return;
 	}
@@ -467,9 +467,9 @@ void VR_GibProps_TestFrame ()
 		// p.touchinghand = cVR_MainHand;
 		Ent (p).set (&qfields::touchinghand, G->TRUE_);
 		// VRSetMainHandGrabbingBit(p, TRUE);
-		qc::VRSetMainHandGrabbingBit(p, G->TRUE_);
+		qc::VRSetMainHandGrabbingBit(Ent (p), G->TRUE_);
 		// VRSetMainHandPrevGrabbingBit(p, FALSE);
-		qc::VRSetMainHandPrevGrabbingBit(p, G->cVR_OffHand);
+		qc::VRSetMainHandPrevGrabbingBit(Ent (p), G->cVR_OffHand);
 		// entity os2 = self, oo2 = other;
 		os2 = G->self.ofs ();
 		oo2 = G->other.ofs ();
@@ -504,7 +504,7 @@ void VR_GibProps_TestFrame ()
 			ternary_77515 = QSTR(53514, "let go");
 		}
 		t0 = E(h)->carry_player.ofs () == p;
-		t1 = qc::VR_Carry_Held(p, G->TRUE_) == h;
+		t1 = qc::VR_Carry_Held(Ent (p), G->TRUE_) == h;
 		t2 = held != -1.0f;
 		// physicsdamp(h, '0 0 0', 1, 1, 0, '0 0 0')));
 		bi::physicsdamp (Ent (h), glm::vec3(0.0f, 0.0f, 0.0f), 1.0f, 1.0f, 0.0f, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -523,7 +523,7 @@ void VR_GibProps_TestFrame ()
 		// self = p;
 		G->self = Ent (p);
 		// T_Damage(h, p, p, 1000);
-		qc::T_Damage(h, p, p, 1000.0f);
+		qc::T_Damage(Ent (h), Ent (p), Ent (p), 1000.0f);
 		// self = os;
 		G->self = Ent (os);
 		// float made = 0;
@@ -573,7 +573,7 @@ void VR_GPT_Nearest ()
 void VR_GPT_Count ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_GPT_Count (I(OFS_PARM0));
+	qc::VR_GPT_Count (game::Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_GibProps_TestFrame ()

@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -48,7 +49,7 @@ void ad_wraith_fire_touch ();
 void ad_wraith_fire_think ();
 void ad_wraith_debuff_explode (glm::vec3);
 void ad_wraith_debuff_trail ();
-void ad_wraith_debuffball (int, glm::vec3, glm::vec3, float);
+void ad_wraith_debuffball (game::Ent, glm::vec3, glm::vec3, float);
 void ad_wraith_debuff (glm::vec3, float);
 void ad_wraith_debuff1 ();
 void ad_wraith_magicA2 ();
@@ -113,7 +114,7 @@ void ad_wraith_painB8 ();
 void ad_wraith_painB9 ();
 void ad_wraith_painB10 ();
 void ad_wraith_painB11 ();
-void ad_wraith_pain (int, int, float);
+void ad_wraith_pain (game::Ent, game::Ent, float);
 void ad_wraith_death2 ();
 void ad_wraith_death3 ();
 void ad_wraith_death4 ();

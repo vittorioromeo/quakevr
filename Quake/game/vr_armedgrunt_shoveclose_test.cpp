@@ -66,7 +66,7 @@ float VR_AGSC_Wid (float t)
 }
 
 // vr_armedgrunt_shoveclose_test.qc:44
-float VR_AGSC_Dist (int a, int b)
+float VR_AGSC_Dist (Ent a, Ent b)
 {
 	const FnFrame frame (fnum::VR_AGSC_Dist);
 	glm::vec3 to;
@@ -110,7 +110,7 @@ void VR_AGSC_Frame ()
 		nearOk = G->vr_agsc_near_ok >= (0.75f * G->vr_agsc_near_n);
 		// "step-ins):", vr_agsc_near_ok, vr_agsc_near_n, vr_agsc_stepins), vr_agsc_near_n > 0 && nearOk);
 		bi::sprintf (QSTRS(75236, "shove close: near (in reach, just beyond): %g of %g shoved w..."), G->vr_agsc_near_ok, G->vr_agsc_near_n, G->vr_agsc_stepins);
-		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((G->vr_agsc_near_n > 0.0f) && nearOk));
+		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float((G->vr_agsc_near_n > 0.0f) && nearOk));
 		// "shoved:", vr_agsc_band_ok, vr_agsc_band_n, vr_agsc_band_shoved),
 		bi::sprintf (QSTRS(75237, "shove close: band (beyond the step-in, inside its least dist..."), G->vr_agsc_band_ok, G->vr_agsc_band_n, G->vr_agsc_band_shoved);
 		// vr_agsc_band_n > 0 && vr_agsc_band_ok >= 0.75 * vr_agsc_band_n && vr_agsc_band_shoved == 0);
@@ -121,12 +121,12 @@ void VR_AGSC_Frame ()
 			t3 = G->vr_agsc_band_ok >= (0.75f * G->vr_agsc_band_n);
 		}
 		t1 = t1 && t3;
-		qc::VR_AGT_Check(t2, float(t1 && (G->vr_agsc_band_shoved == 0.0f)));
+		qc::VR_AGT_Check(Str (t2), float(t1 && (G->vr_agsc_band_shoved == 0.0f)));
 		// VR_AGT_Check(sprintf("shove close: far: %g of %g as before (no step-ins, no shove):", vr_agsc_far_ok, vr_agsc_far_n),
 		bi::sprintf (QSTRS(75238, "shove close: far: %g of %g as before (no step-ins, no shove)..."), G->vr_agsc_far_ok, G->vr_agsc_far_n);
 		// vr_agsc_far_n > 0 && vr_agsc_far_ok == vr_agsc_far_n);
 		t1 = (G->vr_agsc_far_n > 0.0f) && (G->vr_agsc_far_ok == G->vr_agsc_far_n);
-		qc::VR_AGT_Check(QI(F(OFS_RETURN)), t1);
+		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), t1);
 		// if(g && g.classname != "") { VR_AGT_Remove(g); }
 		if (g_)
 		{
@@ -134,7 +134,7 @@ void VR_AGSC_Frame ()
 		}
 		if (QF(g_) && t1)
 		{
-			qc::VR_AGT_Remove(g_);
+			qc::VR_AGT_Remove(Ent (g_));
 		}
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
@@ -168,7 +168,7 @@ void VR_AGSC_Frame ()
 		}
 		if (t1 && QF(t2))
 		{
-			qc::VR_AGT_Remove(g_);
+			qc::VR_AGT_Remove(Ent (g_));
 		}
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
@@ -201,11 +201,11 @@ void VR_AGSC_Frame ()
 		// g.enemy = pl;
 		Ent (g_).set (&qfields::enemy, Ent (pl));
 		// float reach = VR_EnemyShove_Reach(g);
-		reach = qc::VR_EnemyShove_Reach(g_);
+		reach = qc::VR_EnemyShove_Reach(Ent (g_));
 		// float close = cvar_hget(cvarh_vr_agrunt_shove_close);
 		close = qbi::cvar_hget(G->cvarh_vr_agrunt_shove_close);
 		// VR_AG_Ranges(g);
-		qc::VR_AG_Ranges(g_);
+		qc::VR_AG_Ranges(Ent (g_));
 		// float d = 420;
 		d = 420.0f;
 		// if(vr_agsc_band == 0) { d = reach - 10; }
@@ -235,9 +235,9 @@ void VR_AGSC_Frame ()
 		bi::vectoyaw (E(pl)->origin - E(g_)->origin);
 		QSETF(g_, fld::angles_y, 768681, F(OFS_RETURN));
 		// VR_AGT_Hunt(g);
-		qc::VR_AGT_Hunt(g_);
+		qc::VR_AGT_Hunt(Ent (g_));
 		// vr_agsc_d0 = VR_AGSC_Dist(g, pl);
-		G->vr_agsc_d0 = qc::VR_AGSC_Dist(g_, pl);
+		G->vr_agsc_d0 = qc::VR_AGSC_Dist(Ent (g_), Ent (pl));
 		// vr_agsc_backs0 = vr_ag_range_backs;
 		G->vr_agsc_backs0 = G->vr_ag_range_backs;
 		// vr_agsc_steps0 = vr_ag_close_steps;
@@ -248,14 +248,14 @@ void VR_AGSC_Frame ()
 		G->vr_agsc_step = 1.0f;
 		// "%.0f)", vr_agsc_trial, VR_AGT_Name(wid), vr_agsc_band, vr_agsc_d0, reach, reach + close, vr_ag_rmin));
 		I(OFS_RETURN) = qc::VR_AGT_Name(wid);
-		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75239, "shove close: trial %g: %s, band %g, %.0f units apart (reach ..."), G->vr_agsc_trial, F(OFS_RETURN), G->vr_agsc_band, G->vr_agsc_d0, reach, reach + close, G->vr_ag_rmin).bits ()));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(75239, "shove close: trial %g: %s, band %g, %.0f units apart (reach ..."), G->vr_agsc_trial, F(OFS_RETURN), G->vr_agsc_band, G->vr_agsc_d0, reach, reach + close, G->vr_ag_rmin).bits ())));
 		// return;
 		return;
 	}
 	// float t = time - vr_agsc_at;
 	t = G->time - G->vr_agsc_at;
 	// float dNow = VR_AGSC_Dist(g, pl);
-	dNow = qc::VR_AGSC_Dist(g_, pl);
+	dNow = qc::VR_AGSC_Dist(Ent (g_), Ent (pl));
 	// float shoved = g.vr_ag_act == VR_AGP_SHOVE;
 	shoved = E(g_)->vr_ag_act == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	// float backs = vr_ag_range_backs - vr_agsc_backs0;
@@ -379,7 +379,7 @@ void VR_AGSC_Frame ()
 	if (done != 0.0f)
 	{
 		// VR_AGT_Print(sprintf("shove close: trial %g: %s", vr_agsc_trial, what));
-		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75248, "shove close: trial %g: %s"), G->vr_agsc_trial, what).bits ()));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(75248, "shove close: trial %g: %s"), G->vr_agsc_trial, what).bits ())));
 		// vr_agsc_trial = vr_agsc_trial + 1;
 		G->vr_agsc_trial = G->vr_agsc_trial + 1.0f;
 		// vr_agsc_step = 0;
@@ -400,7 +400,7 @@ void VR_AGSC_Wid ()
 void VR_AGSC_Dist ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AGSC_Dist (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_AGSC_Dist (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_AGSC_Frame ()
 {

@@ -197,11 +197,11 @@ void bot_menu_display ()
 				// t = make_waypoint(self.origin + self.view_ofs);
 				t = qc::make_waypoint(E(G->self)->origin + E(G->self)->view_ofs);
 				// if(!LinkWays(self.current_way, t))
-				t0 = qc::LinkWays(QI(E(G->self)->current_way.bits ()), t);
+				t0 = qc::LinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (t));
 				if (!QI(t0))
 				{
 					// sprint(self, "Unable to link them\n");
-					qc::sprint(G->self.ofs (), QSTR(64135, "Unable to link them\n"));
+					qc::sprint(G->self, QSTRS(64135, "Unable to link them\n"));
 				}
 				// else if(self.impulse == 5)
 				break;
@@ -209,25 +209,25 @@ void bot_menu_display ()
 				// t = make_waypoint(self.origin + self.view_ofs);
 				t = qc::make_waypoint(E(G->self)->origin + E(G->self)->view_ofs);
 				// if(!LinkWays(self.current_way, t))
-				t0 = qc::LinkWays(QI(E(G->self)->current_way.bits ()), t);
+				t0 = qc::LinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (t));
 				if (!QI(t0))
 				{
 					// sprint(self, "Unable to link old to new\n");
-					qc::sprint(G->self.ofs (), QSTR(64136, "Unable to link old to new\n"));
+					qc::sprint(G->self, QSTRS(64136, "Unable to link old to new\n"));
 				}
 				// LinkWays(t, self.current_way);
-				qc::LinkWays(t, QI(E(G->self)->current_way.bits ()));
+				qc::LinkWays(Ent (t), Ent (QI(E(G->self)->current_way.bits ())));
 				// else if(self.impulse == 6)
 				break;
 			case 6:
 				// t = make_waypoint(self.origin + self.view_ofs);
 				t = qc::make_waypoint(E(G->self)->origin + E(G->self)->view_ofs);
 				// if(!TeleLinkWays(self.current_way, t))
-				t0 = qc::TeleLinkWays(QI(E(G->self)->current_way.bits ()), t);
+				t0 = qc::TeleLinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (t));
 				if (!QI(t0))
 				{
 					// sprint(self, "Unable to link them\n");
-					qc::sprint(G->self.ofs (), QSTR(64135, "Unable to link them\n"));
+					qc::sprint(G->self, QSTRS(64135, "Unable to link them\n"));
 				}
 				// else if(self.impulse == 7)
 				break;
@@ -236,17 +236,17 @@ void bot_menu_display ()
 				if (E(G->self)->current_way)
 				{
 					// sprint(self, "\nwaypoint info for waypoint #");
-					qc::sprint(G->self.ofs (), QSTR(64137, "\nwaypoint info for waypoint #"));
+					qc::sprint(G->self, QSTRS(64137, "\nwaypoint info for waypoint #"));
 					// h = ftos(self.current_way.count);
 					h = bi::ftos (E(E(G->self)->current_way)->count).id ();
 					// sprint(self, h);
-					qc::sprint(G->self.ofs (), h);
+					qc::sprint(G->self, Str (h));
 					// sprint(self, "\nAI Flag value: ");
-					qc::sprint(G->self.ofs (), QSTR(64138, "\nAI Flag value: "));
+					qc::sprint(G->self, QSTRS(64138, "\nAI Flag value: "));
 					// h = ftos(self.current_way.b_aiflags);
 					h = bi::ftos (E(E(G->self)->current_way)->b_aiflags).id ();
 					// sprint(self, h);
-					qc::sprint(G->self.ofs (), h);
+					qc::sprint(G->self, Str (h));
 					// if(self.current_way.target1)
 					if (E(E(G->self)->current_way)->target1)
 					{
@@ -256,16 +256,16 @@ void bot_menu_display ()
 						if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->TRUE_) != 0.0f)
 						{
 							// sprint(self, "\nTelelink1 to:");
-							qc::sprint(G->self.ofs (), QSTR(64139, "\nTelelink1 to:"));
+							qc::sprint(G->self, QSTRS(64139, "\nTelelink1 to:"));
 							// else
 							// sprint(self, "\nLink1 to:");
 						}
 						else
 						{
-							qc::sprint(G->self.ofs (), QSTR(64140, "\nLink1 to:"));
+							qc::sprint(G->self, QSTRS(64140, "\nLink1 to:"));
 							// sprint(self, h);
 						}
-						qc::sprint(G->self.ofs (), h);
+						qc::sprint(G->self, Str (h));
 					}
 					// if(self.current_way.target2)
 					if (E(E(G->self)->current_way)->target2)
@@ -276,16 +276,16 @@ void bot_menu_display ()
 						if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 						{
 							// sprint(self, "\nTelelink2 to:");
-							qc::sprint(G->self.ofs (), QSTR(64141, "\nTelelink2 to:"));
+							qc::sprint(G->self, QSTRS(64141, "\nTelelink2 to:"));
 							// else
 							// sprint(self, "\nLink2 to:");
 						}
 						else
 						{
-							qc::sprint(G->self.ofs (), QSTR(64142, "\nLink2 to:"));
+							qc::sprint(G->self, QSTRS(64142, "\nLink2 to:"));
 							// sprint(self, h);
 						}
-						qc::sprint(G->self.ofs (), h);
+						qc::sprint(G->self, Str (h));
 					}
 					// if(self.current_way.target3)
 					if (E(E(G->self)->current_way)->target3)
@@ -296,16 +296,16 @@ void bot_menu_display ()
 						if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 						{
 							// sprint(self, "\nTelelink3 to:");
-							qc::sprint(G->self.ofs (), QSTR(64143, "\nTelelink3 to:"));
+							qc::sprint(G->self, QSTRS(64143, "\nTelelink3 to:"));
 							// else
 							// sprint(self, "\nLink3 to:");
 						}
 						else
 						{
-							qc::sprint(G->self.ofs (), QSTR(64144, "\nLink3 to:"));
+							qc::sprint(G->self, QSTRS(64144, "\nLink3 to:"));
 							// sprint(self, h);
 						}
-						qc::sprint(G->self.ofs (), h);
+						qc::sprint(G->self, Str (h));
 					}
 					// if(self.current_way.target4)
 					if (E(E(G->self)->current_way)->target4)
@@ -316,19 +316,19 @@ void bot_menu_display ()
 						if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->FL_CLIENT_) != 0.0f)
 						{
 							// sprint(self, "\nTelelink4 to:");
-							qc::sprint(G->self.ofs (), QSTR(64145, "\nTelelink4 to:"));
+							qc::sprint(G->self, QSTRS(64145, "\nTelelink4 to:"));
 							// else
 							// sprint(self, "\nLink4 to:");
 						}
 						else
 						{
-							qc::sprint(G->self.ofs (), QSTR(64146, "\nLink4 to:"));
+							qc::sprint(G->self, QSTRS(64146, "\nLink4 to:"));
 							// sprint(self, h);
 						}
-						qc::sprint(G->self.ofs (), h);
+						qc::sprint(G->self, Str (h));
 					}
 					// sprint(self, "\n\n");
-					qc::sprint(G->self.ofs (), QSTR(55727, "\n\n"));
+					qc::sprint(G->self, QSTRS(55727, "\n\n"));
 				}
 				// if(self.impulse == 8)
 				break;
@@ -776,9 +776,9 @@ void bot_menu_display ()
 					if (!QI(E(G->self)->ishuman))
 					{
 						// target_add(b_temp3);
-						qc::target_add(G->b_temp3.ofs ());
+						qc::target_add(G->b_temp3);
 						// bot_get_path(b_temp3, TRUE);
-						qc::bot_get_path(G->b_temp3.ofs (), G->TRUE_);
+						qc::bot_get_path(G->b_temp3, G->TRUE_);
 						// self = world;
 						G->self = G->world;
 						// else
@@ -863,7 +863,7 @@ void bot_menu_display ()
 					}
 					else
 					{
-						qc::sprint(G->self.ofs (), QSTR(64147, "select a waypoint first\n"));
+						qc::sprint(G->self, QSTRS(64147, "select a waypoint first\n"));
 						// else if(self.impulse == 6)
 					}
 				}
@@ -946,13 +946,13 @@ void bot_menu_display ()
 					if (t0 && t1)
 					{
 						// sprint(self, "Waypoint #");
-						qc::sprint(G->self.ofs (), QSTR(64148, "Waypoint #"));
+						qc::sprint(G->self, QSTRS(64148, "Waypoint #"));
 						// h = ftos(t.count);
 						h = bi::ftos (E(t)->count).id ();
 						// sprint(self, h);
-						qc::sprint(G->self.ofs (), h);
+						qc::sprint(G->self, Str (h));
 						// sprint(self, " has no outbound links\n");
-						qc::sprint(G->self.ofs (), QSTR(64149, " has no outbound links\n"));
+						qc::sprint(G->self, QSTRS(64149, " has no outbound links\n"));
 					}
 					// if((t.target1 == t) || (t.target2 == t) || (t.target3 == t) || (t.target4 == t))
 					t0 = E(t)->target1.ofs () == t;
@@ -973,20 +973,20 @@ void bot_menu_display ()
 					if (t0 || t1)
 					{
 						// sprint(self, "Waypoint #");
-						qc::sprint(G->self.ofs (), QSTR(64148, "Waypoint #"));
+						qc::sprint(G->self, QSTRS(64148, "Waypoint #"));
 						// h = ftos(t.count);
 						h = bi::ftos (E(t)->count).id ();
 						// sprint(self, h);
-						qc::sprint(G->self.ofs (), h);
+						qc::sprint(G->self, Str (h));
 						// sprint(self, " links to itself (.?)\n");
-						qc::sprint(G->self.ofs (), QSTR(64150, " links to itself (.?)\n"));
+						qc::sprint(G->self, QSTRS(64150, " links to itself (.?)\n"));
 					}
 					// t = t._next;
 					t = E(t)->_next.ofs ();
 				}
 				// }
 				// sprint(self, "Error check complete\n");
-				qc::sprint(G->self.ofs (), QSTR(64151, "Error check complete\n"));
+				qc::sprint(G->self, QSTRS(64151, "Error check complete\n"));
 				// else if(self.impulse == 4)
 			}
 			else if (E(G->self)->impulse == 4.0f)
@@ -1075,11 +1075,11 @@ void bot_menu_display ()
 				if (E(G->self)->current_way)
 				{
 					// if(!LinkWays(self.last_way, self.current_way))
-					t0 = qc::LinkWays(QI(E(G->self)->last_way.bits ()), QI(E(G->self)->current_way.bits ()));
+					t0 = qc::LinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
 					if (!QI(t0))
 					{
 						// sprint(self, "Unable to link them\n");
-						qc::sprint(G->self.ofs (), QSTR(64135, "Unable to link them\n"));
+						qc::sprint(G->self, QSTRS(64135, "Unable to link them\n"));
 					}
 					// self.b_menu = MENU_LINKS;
 					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1106,11 +1106,11 @@ void bot_menu_display ()
 				if (E(G->self)->current_way)
 				{
 					// if(!TeleLinkWays(self.last_way, self.current_way))
-					t0 = qc::TeleLinkWays(QI(E(G->self)->last_way.bits ()), QI(E(G->self)->current_way.bits ()));
+					t0 = qc::TeleLinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
 					if (!QI(t0))
 					{
 						// sprint(self, "Unable to link them\n");
-						qc::sprint(G->self.ofs (), QSTR(64135, "Unable to link them\n"));
+						qc::sprint(G->self, QSTRS(64135, "Unable to link them\n"));
 					}
 					// self.b_menu = MENU_LINKS;
 					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1137,7 +1137,7 @@ void bot_menu_display ()
 				if (E(G->self)->current_way)
 				{
 					// UnlinkWays(self.last_way, self.current_way);
-					qc::UnlinkWays(QI(E(G->self)->last_way.bits ()), QI(E(G->self)->current_way.bits ()));
+					qc::UnlinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
 					// self.b_menu = MENU_LINKS;
 					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 					// self.b_menu_time = time;
@@ -1163,18 +1163,18 @@ void bot_menu_display ()
 				if (E(G->self)->current_way)
 				{
 					// if(!LinkWays(self.last_way, self.current_way))
-					t0 = qc::LinkWays(QI(E(G->self)->last_way.bits ()), QI(E(G->self)->current_way.bits ()));
+					t0 = qc::LinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
 					if (!QI(t0))
 					{
 						// sprint(self, "Unable to link 1 to 2\n");
-						qc::sprint(G->self.ofs (), QSTR(64152, "Unable to link 1 to 2\n"));
+						qc::sprint(G->self, QSTRS(64152, "Unable to link 1 to 2\n"));
 					}
 					// if(!LinkWays(self.current_way, self.last_way))
-					t0 = qc::LinkWays(QI(E(G->self)->current_way.bits ()), QI(E(G->self)->last_way.bits ()));
+					t0 = qc::LinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (QI(E(G->self)->last_way.bits ())));
 					if (!QI(t0))
 					{
 						// sprint(self, "Unable to link 2 to 1\n");
-						qc::sprint(G->self.ofs (), QSTR(64153, "Unable to link 2 to 1\n"));
+						qc::sprint(G->self, QSTRS(64153, "Unable to link 2 to 1\n"));
 					}
 					// self.b_menu = MENU_LINKS;
 					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1201,9 +1201,9 @@ void bot_menu_display ()
 				if (E(G->self)->current_way)
 				{
 					// UnlinkWays(self.last_way, self.current_way);
-					qc::UnlinkWays(QI(E(G->self)->last_way.bits ()), QI(E(G->self)->current_way.bits ()));
+					qc::UnlinkWays(Ent (QI(E(G->self)->last_way.bits ())), Ent (QI(E(G->self)->current_way.bits ())));
 					// UnlinkWays(self.current_way, self.last_way);
-					qc::UnlinkWays(QI(E(G->self)->current_way.bits ()), QI(E(G->self)->last_way.bits ()));
+					qc::UnlinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (QI(E(G->self)->last_way.bits ())));
 					// self.b_menu = MENU_LINKS;
 					game::self ().set (&qfields::b_menu, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 					// self.b_menu_time = time;
@@ -1263,7 +1263,7 @@ void bot_menu_display ()
 			if (E(G->self)->impulse == 1.0f)
 			{
 				// delete_waypoint(self.last_way);
-				qc::delete_waypoint(QI(E(G->self)->last_way.bits ()));
+				qc::delete_waypoint(Ent (QI(E(G->self)->last_way.bits ())));
 				// self.b_menu = MENU_WAYPOINTS;
 				game::self ().set (&qfields::b_menu, G->VR_ATT_DAGGER_);
 				// self.b_menu_time = time;
@@ -1720,7 +1720,7 @@ void bot_way_edit ()
 			}
 			else
 			{
-				qc::sprint(G->self.ofs (), QSTR(64210, "No waypoint with that number\n"));
+				qc::sprint(G->self, QSTRS(64210, "No waypoint with that number\n"));
 				// self.b_menu = MENU_MAIN;
 			}
 			game::self ().set (&qfields::b_menu, G->TRUE_);
@@ -1748,7 +1748,7 @@ void bot_way_edit ()
 		// WriteByte(MSG_ALL, 1);
 		qc::WriteByte(G->VR_ATT_DAGGER_, 1.0f);
 		// WriteString(MSG_ALL, "MAKE SURE THE FOLLOWING LINE CONTAINS -CONDEBUG BEFORE PROCEEDING\n");
-		qc::WriteString(G->VR_ATT_DAGGER_, QSTR(64211, "MAKE SURE THE FOLLOWING LINE CONTAINS -CONDEBUG BEFORE PROCE..."));
+		qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(64211, "MAKE SURE THE FOLLOWING LINE CONTAINS -CONDEBUG BEFORE PROCE..."));
 		// localcmd("cmdline\n");
 		bi::localcmd (QSTRS(64212, "cmdline\n"));
 		// t = way_head;
@@ -2168,11 +2168,11 @@ void DumpWaypoints ()
 		// fixer = spawn();
 		G->fixer = Ent (bi::spawn ().ofs ());
 		// fixer.nextthink = time + 0.01;
-		Ent (G->fixer).set (&qfields::nextthink, G->time + 0.00999999978f);
+		G->fixer.set (&qfields::nextthink, G->time + 0.00999999978f);
 		// fixer.think = PrintWaypoint;
-		Ent (G->fixer).set (&qfields::think, G->PrintWaypoint);
+		G->fixer.set (&qfields::think, G->PrintWaypoint);
 		// fixer.enemy = world;
-		Ent (G->fixer).set (&qfields::enemy, G->world);
+		G->fixer.set (&qfields::enemy, G->world);
 	}
 	// };
 }
@@ -2292,11 +2292,11 @@ void QCDumpWaypoints ()
 		// fixer = spawn();
 		G->fixer = Ent (bi::spawn ().ofs ());
 		// fixer.nextthink = time + 0.01;
-		Ent (G->fixer).set (&qfields::nextthink, G->time + 0.00999999978f);
+		G->fixer.set (&qfields::nextthink, G->time + 0.00999999978f);
 		// fixer.think = PrintQCWaypoint;
-		Ent (G->fixer).set (&qfields::think, G->PrintQCWaypoint);
+		G->fixer.set (&qfields::think, G->PrintQCWaypoint);
 		// fixer.enemy = world;
-		Ent (G->fixer).set (&qfields::enemy, G->world);
+		G->fixer.set (&qfields::enemy, G->world);
 	}
 	// };
 }
@@ -2435,11 +2435,11 @@ void BSPDumpWaypoints ()
 		// fixer = spawn();
 		G->fixer = Ent (bi::spawn ().ofs ());
 		// fixer.nextthink = time + 0.01;
-		Ent (G->fixer).set (&qfields::nextthink, G->time + 0.00999999978f);
+		G->fixer.set (&qfields::nextthink, G->time + 0.00999999978f);
 		// fixer.think = PrintBSPWaypoint;
-		Ent (G->fixer).set (&qfields::think, G->PrintBSPWaypoint);
+		G->fixer.set (&qfields::think, G->PrintBSPWaypoint);
 		// fixer.enemy = world;
-		Ent (G->fixer).set (&qfields::enemy, G->world);
+		G->fixer.set (&qfields::enemy, G->world);
 	}
 	// };
 }

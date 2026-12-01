@@ -5725,7 +5725,7 @@ void ArraySet_vr_rpk_bad (float indexs___, float value___)
 
 
 // vr_run_pickups.qc:107
-void VR_RPK_Add (int c, float sf, float cat, float tier, float wid, float aid, float ad)
+void VR_RPK_Add (Str c, float sf, float cat, float tier, float wid, float aid, float ad)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_Add);
@@ -5736,7 +5736,7 @@ void VR_RPK_Add (int c, float sf, float cat, float tier, float wid, float aid, f
 		return;
 	}
 	// vr_rpk_rcls[vr_rpk_nrows] = c;
-	qc::ArraySet_vr_rpk_rcls(G->vr_rpk_nrows, c);
+	qc::ArraySet_vr_rpk_rcls(G->vr_rpk_nrows, c.id ());
 	// vr_rpk_rsf[vr_rpk_nrows] = sf;
 	qc::ArraySet_vr_rpk_rsf(G->vr_rpk_nrows, sf);
 	// vr_rpk_rcat[vr_rpk_nrows] = cat;
@@ -5793,7 +5793,7 @@ void VR_RPK_Build ()
 		F(OFS_PARM0) = (i * 5.0f) + 4.0f;
 		t3 = F(OFS_RETURN);
 		QCPP_CALL(203615, 1, qct::ArrayGet_VR_RPK_ITEMS);
-		qc::VR_RPK_Add(QI(t0), t1, t2, t3, 0.0f, F(OFS_RETURN), G->cVR_OffHand);
+		qc::VR_RPK_Add(Str (QI(t0)), t1, t2, t3, 0.0f, F(OFS_RETURN), G->cVR_OffHand);
 		// }
 		i = i + 1.0f;
 	}
@@ -5821,7 +5821,7 @@ void VR_RPK_Build ()
 				qc::ArrayGet_VR_WEAPONS(wid * 13.0f);
 				t0 = F(OFS_RETURN);
 				F(OFS_RETURN) = qc::WeaponIdToAmmoId(wid, 0.0f);
-				qc::VR_RPK_Add(QI(t0), 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, t, wid, F(OFS_RETURN), G->cVR_OffHand);
+				qc::VR_RPK_Add(Str (QI(t0)), 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, t, wid, F(OFS_RETURN), G->cVR_OffHand);
 			}
 			// }
 			wid = wid + 1.0f;
@@ -5842,7 +5842,7 @@ void VR_RPK_Build ()
 				I(OFS_RETURN) = qc::AD_UpgradeMapClass(i);
 				t0 = F(OFS_RETURN);
 				F(OFS_RETURN) = qc::WeaponIdToAmmoId(uw, 0.0f);
-				qc::VR_RPK_Add(QI(t0), 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, t, uw, F(OFS_RETURN), G->TRUE_);
+				qc::VR_RPK_Add(Str (QI(t0)), 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, t, uw, F(OFS_RETURN), G->TRUE_);
 			}
 			// }
 			i = i + 1.0f;
@@ -5871,7 +5871,7 @@ void VR_RPK_Build ()
 		F(OFS_PARM0) = (i * 5.0f) + 4.0f;
 		t3 = F(OFS_RETURN);
 		QCPP_CALL(203708, 1, qct::ArrayGet_VR_RPK_ITEMS);
-		qc::VR_RPK_Add(QI(t0), t1, t2, t3, 0.0f, F(OFS_RETURN), G->cVR_OffHand);
+		qc::VR_RPK_Add(Str (QI(t0)), t1, t2, t3, 0.0f, F(OFS_RETURN), G->cVR_OffHand);
 		// }
 		i = i + 1.0f;
 	}
@@ -5918,7 +5918,7 @@ void VR_RPK_Spawn (float r)
 }
 
 // vr_run_pickups.qc:177
-float VR_RPK_RowOf (int e)
+float VR_RPK_RowOf (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_RowOf);
@@ -6105,7 +6105,7 @@ float VR_RPK_HeldMask (float items)
 }
 
 // vr_run_pickups.qc:235
-float VR_RPK_Protected (int e)
+float VR_RPK_Protected (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_Protected);
@@ -6159,7 +6159,7 @@ void VR_RunPickups_ItemSpawned ()
 		return;
 	}
 	// float r = VR_RPK_RowOf(self);
-	r = qc::VR_RPK_RowOf(G->self.ofs ());
+	r = qc::VR_RPK_RowOf(G->self);
 	// if(r < 0) return;
 	if (r < 0.0f)
 	{
@@ -6179,7 +6179,7 @@ void VR_RunPickups_ItemSpawned ()
 		return;
 	}
 	// self.vr_rpk_row = VR_RPK_Protected(self) ? -(r + 1) : r + 1;
-	t0 = qc::VR_RPK_Protected(G->self.ofs ()) != 0.0f;
+	t0 = qc::VR_RPK_Protected(G->self) != 0.0f;
 	if (QI(t0))
 	{
 		ternary = 0.0f - (r + 1.0f);
@@ -6193,7 +6193,7 @@ void VR_RunPickups_ItemSpawned ()
 }
 
 // vr_run_pickups.qc:256
-float VR_RPK_Roll (int e, float salt)
+float VR_RPK_Roll (Ent e, float salt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_Roll);
@@ -6251,7 +6251,7 @@ float VR_RPK_Allowed (float r, float r0)
 }
 
 // vr_run_pickups.qc:281
-void VR_RPK_Candidates (int e, float r0, float mode, float mask, float salt)
+void VR_RPK_Candidates (Ent e, float r0, float mode, float mask, float salt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_Candidates);
@@ -6355,7 +6355,7 @@ float VR_RPK_Corner (float r)
 }
 
 // vr_run_pickups.qc:319
-int VR_RPK_Make (int e, float r0, float r)
+int VR_RPK_Make (Ent e, float r0, float r)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_Make);
@@ -6446,7 +6446,7 @@ int VR_RPK_Make (int e, float r0, float r)
 }
 
 // vr_run_pickups.qc:366
-float VR_RPK_NearMask (int e)
+float VR_RPK_NearMask (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_NearMask);
@@ -6473,7 +6473,7 @@ float VR_RPK_NearMask (int e)
 }
 
 // vr_run_pickups.qc:376
-void VR_RPK_One (int e, float mode)
+void VR_RPK_One (Ent e, float mode)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_One);
@@ -6520,7 +6520,7 @@ void VR_RPK_One (int e, float mode)
 			// n.vr_rpk_mask = mask;
 			Ent (n).set (&qfields::vr_rpk_mask, mask);
 			// remove(e);
-			bi::remove (Ent (e));
+			bi::remove (e);
 			// vr_rpk_swapped++;
 			G->vr_rpk_swapped = G->vr_rpk_swapped + 1.0f;
 			// return;
@@ -6619,7 +6619,7 @@ void VR_RunPickups_MapSpawned (float held)
 		}
 		if (t0 && t1)
 		{
-			F(OFS_RETURN) = qc::VR_RPK_NearMask(e);
+			F(OFS_RETURN) = qc::VR_RPK_NearMask(Ent (e));
 			t1 = QF(QCPP_ADDRESS(e, fld::vr_rpk_mask, 204290));
 			QCPP_STOREP(QI(t1), QI((float)((int)G->vr_rpk_heldmask | (int)F(OFS_RETURN))));
 		}
@@ -6639,7 +6639,7 @@ void VR_RunPickups_MapSpawned (float held)
 		if (E(e)->vr_rpk_row > 0.0f)
 		{
 			// VR_RPK_One(e, mode);
-			qc::VR_RPK_One(e, mode);
+			qc::VR_RPK_One(Ent (e), mode);
 		}
 		// e = next;
 		e = next;
@@ -6769,7 +6769,7 @@ void ArraySet_vr_rpk_bad ()
 void VR_RPK_Add ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RPK_Add (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6));
+	qc::VR_RPK_Add (Str (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6));
 	QCPP_DONEG();
 }
 void VR_RPK_WeaponTier ()
@@ -6798,7 +6798,7 @@ void VR_RPK_Spawn ()
 void VR_RPK_RowOf ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RPK_RowOf (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_RPK_RowOf (Ent (I(OFS_PARM0)));
 }
 void VR_RPK_Unclassified ()
 {
@@ -6818,7 +6818,7 @@ void VR_RPK_HeldMask ()
 void VR_RPK_Protected ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RPK_Protected (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_RPK_Protected (Ent (I(OFS_PARM0)));
 }
 void VR_RunPickups_ItemSpawned ()
 {
@@ -6829,7 +6829,7 @@ void VR_RunPickups_ItemSpawned ()
 void VR_RPK_Roll ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RPK_Roll (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_RPK_Roll (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_RPK_Allowed ()
 {
@@ -6839,7 +6839,7 @@ void VR_RPK_Allowed ()
 void VR_RPK_Candidates ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RPK_Candidates (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	qc::VR_RPK_Candidates (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
 	QCPP_DONEG();
 }
 void VR_RPK_Corner ()
@@ -6850,17 +6850,17 @@ void VR_RPK_Corner ()
 void VR_RPK_Make ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_RPK_Make (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_RPK_Make (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_RPK_NearMask ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RPK_NearMask (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_RPK_NearMask (Ent (I(OFS_PARM0)));
 }
 void VR_RPK_One ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RPK_One (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_RPK_One (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_RunPickups_MapSpawned ()

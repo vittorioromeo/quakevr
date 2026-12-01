@@ -351,7 +351,7 @@ float VR_RN_ArmorType (float xTier)
 }
 
 // vr_rules_numbers.qc:50
-float VR_RN_ArmorTake (int xPlayer, float xType, float xValue)
+float VR_RN_ArmorTake (Ent xPlayer, float xType, float xValue)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_ArmorTake);
@@ -454,7 +454,7 @@ s97338:
 }
 
 // vr_rules_numbers.qc:87
-float VR_RN_MegaRot (int xPlayer)
+float VR_RN_MegaRot (Ent xPlayer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_MegaRot);
@@ -468,7 +468,7 @@ float VR_RN_MegaRot (int xPlayer)
 		return 0.0f;
 	}
 	// xPlayer.vr_rn_rot = time + 5;
-	Ent (xPlayer).set (&qfields::vr_rn_rot, G->time + 5.0f);
+	xPlayer.set (&qfields::vr_rn_rot, G->time + 5.0f);
 	// VR_ItemUtil_EntAddItem(xPlayer, IID_SUPERHEALTH);
 	qc::VR_ItemUtil_EntAddItem(xPlayer, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// return TRUE;
@@ -500,12 +500,12 @@ void VR_RN_PlayerFrame ()
 	// self.vr_rn_rot = 0;
 	self.set (&qfields::vr_rn_rot, 0.0f);
 	// VR_ItemUtil_EntDelItem(self, IID_SUPERHEALTH);
-	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// };
 }
 
 // vr_rules_numbers.qc:121
-float VR_RN_KeyTake (int xPlayer, float xIid, float xHad)
+float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_KeyTake);
@@ -533,7 +533,7 @@ float VR_RN_KeyTake (int xPlayer, float xIid, float xHad)
 	{
 		// xPlayer.worldtype = xPlayer.worldtype - extra * unit; // (a stale count from keys lost otherwise)
 		t0 = E(xPlayer)->worldtype - (extra * unit);
-		Ent (xPlayer).set (&qfields::worldtype, t0);
+		xPlayer.set (&qfields::worldtype, t0);
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -547,13 +547,13 @@ float VR_RN_KeyTake (int xPlayer, float xIid, float xHad)
 		return 0.0f;
 	}
 	// xPlayer.worldtype = xPlayer.worldtype + unit;
-	Ent (xPlayer).set (&qfields::worldtype, E(xPlayer)->worldtype + unit);
+	xPlayer.set (&qfields::worldtype, E(xPlayer)->worldtype + unit);
 	// return TRUE;
 	return G->TRUE_;
 }
 
 // vr_rules_numbers.qc:143
-float VR_RN_KeyCount (int xPlayer, float xIid, float xHas)
+float VR_RN_KeyCount (Ent xPlayer, float xIid, float xHas)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_KeyCount);
@@ -579,7 +579,7 @@ float VR_RN_KeyCount (int xPlayer, float xIid, float xHas)
 }
 
 // vr_rules_numbers.qc:157
-void VR_RN_MonsterNumbers (int e)
+void VR_RN_MonsterNumbers (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_MonsterNumbers);
@@ -616,28 +616,28 @@ void VR_RN_MonsterNumbers (int e)
 	// if(e.classname == "monster_army" && e.health == q.hpArmy) e.health = n.hpArmy;
 	if (QCPP_SEQ(E(e)->classname, QSTR(53651, "monster_army")) && E(e)->health == v2.y)
 	{
-		Ent (e).set (&qfields::health, v6.y);
+		e.set (&qfields::health, v6.y);
 		// };
 		return;
 	}
 	// else if(e.classname == "monster_dog" && e.health == q.hpDog) e.health = n.hpDog;
 	if (QCPP_SEQ(E(e)->classname, QSTR(53519, "monster_dog")) && E(e)->health == v2.z)
 	{
-		Ent (e).set (&qfields::health, v6.z);
+		e.set (&qfields::health, v6.z);
 		// };
 		return;
 	}
 	// else if(e.classname == "monster_fish" && e.health == q.hpFish) e.health = n.hpFish;
 	if (QCPP_SEQ(E(e)->classname, QSTR(53523, "monster_fish")) && E(e)->health == v3.x)
 	{
-		Ent (e).set (&qfields::health, v7.x);
+		e.set (&qfields::health, v7.x);
 		// };
 		return;
 	}
 	// else if(e.classname == "monster_knight" && e.health == q.hpKnight) e.health = n.hpKnight;
 	if (QCPP_SEQ(E(e)->classname, QSTR(53524, "monster_knight")) && E(e)->health == v3.y)
 	{
-		Ent (e).set (&qfields::health, v7.y);
+		e.set (&qfields::health, v7.y);
 	}
 	// };
 }
@@ -675,12 +675,12 @@ void VR_RN_ArmorType ()
 void VR_RN_ArmorTake ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RN_ArmorTake (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_RN_ArmorTake (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_RN_MegaRot ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RN_MegaRot (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_RN_MegaRot (Ent (I(OFS_PARM0)));
 }
 void VR_RN_PlayerFrame ()
 {
@@ -691,17 +691,17 @@ void VR_RN_PlayerFrame ()
 void VR_RN_KeyTake ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RN_KeyTake (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_RN_KeyTake (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_RN_KeyCount ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RN_KeyCount (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_RN_KeyCount (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_RN_MonsterNumbers ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RN_MonsterNumbers (I(OFS_PARM0));
+	qc::VR_RN_MonsterNumbers (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_RN_LaserDamage ()

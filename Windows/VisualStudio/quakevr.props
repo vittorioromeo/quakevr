@@ -326,6 +326,7 @@
       ..\..\Quake\vr\vr_diskcache.cpp;
       ..\..\Quake\vr\vr_dlightmap.cpp;
       ..\..\Quake\vr\vr_dlss.cpp;
+      ..\..\Quake\vr\vr_dlssfg.cpp;
       ..\..\Quake\vr\vr_dlssnr.cpp;
       ..\..\Quake\vr\vr_doom.cpp;
       ..\..\Quake\vr\vr_drawblend.cpp;
@@ -873,6 +874,7 @@
       ..\..\Quake\vr\vr_diskcache.hpp;
       ..\..\Quake\vr\vr_dlightmap.hpp;
       ..\..\Quake\vr\vr_dlss.hpp;
+      ..\..\Quake\vr\vr_dlssfg.hpp;
       ..\..\Quake\vr\vr_dlssnr.hpp;
       ..\..\Quake\vr\vr_doom.hpp;
       ..\..\Quake\vr\vr_drawblend.hpp;
@@ -2507,6 +2509,7 @@
       ..\..\Quake\game\game_globals.h;
       ..\..\Quake\game\game_rt.h;
       ..\..\Quake\game\game_types.h;
+      ..\..\Quake\game\game_types_fwd.h;
       ..\..\Quake\game\gview\ad\ad_ai_ammoresist.h;
       ..\..\Quake\game\gview\ad\ad_ai_checkattack.h;
       ..\..\Quake\game\gview\ad\ad_ai_combat.h;

@@ -199,7 +199,7 @@ void VR_STT5_Reset ()
 		// setorigin(m, VR_STT5_Home(i));
 		bi::setorigin (Ent (m), qc::VR_STT5_Home(i));
 		// VR_STT2_Calm(m, VR_STT5_Yaw(i));
-		qc::VR_STT2_Calm(m, qc::VR_STT5_Yaw(i));
+		qc::VR_STT2_Calm(Ent (m), qc::VR_STT5_Yaw(i));
 		// m.stl_heard = 0;
 		Ent (m).set (&qfields::stl_heard, 0.0f);
 		// m.stl_alert_time = -100;
@@ -208,7 +208,7 @@ void VR_STT5_Reset ()
 		i = i + 1.0f;
 	}
 	// stt2_p.velocity = '0 0 0';
-	Ent (G->stt2_p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	G->stt2_p.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(stt2_p, stt5_booth);
 	bi::setorigin (G->stt2_p, G->stt5_booth);
 	// sight_entity = world;
@@ -219,7 +219,7 @@ void VR_STT5_Reset ()
 }
 
 // vr_stealth_test5.qc:86
-float VR_STT5_State (int m)
+float VR_STT5_State (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_State);
@@ -250,7 +250,7 @@ float VR_STT5_State (int m)
 }
 
 // vr_stealth_test5.qc:95
-void VR_STT5_Check (int xScene, int xName, int m, float xWant)
+void VR_STT5_Check (game::Str xScene, game::Str xName, Ent m, float xWant)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Check);
@@ -265,7 +265,7 @@ void VR_STT5_Check (int xScene, int xName, int m, float xWant)
 	t0 = E(m)->stl_heard > 0.0f;
 	v0 = E(m)->origin;
 	t1 = qbi::vlen(v0 - qc::VR_STT5_Home(0.0f));
-	F(OFS_RETURN) = qc::VR_Stealth_NoisePath(cry, m, G->stt5_v.ofs ());
+	F(OFS_RETURN) = qc::VR_Stealth_NoisePath(cry, m, G->stt5_v);
 	info = bi::sprintf (QSTRS(56259, "state %g (0 idle, 1 alert, 2 hostile), heard %g kind %g, %.0..."), s, t0, E(m)->stl_heard_kind, t1, F(OFS_RETURN)).id ();
 	// if(xWant < 0)
 	if (xWant < 0.0f)
@@ -298,7 +298,7 @@ void VR_STT5_Check (int xScene, int xName, int m, float xWant)
 		info = bi::sprintf (QSTRS(56261, "%s, %.0f units off its post"), info, off).id ();
 	}
 	// VR_STT2_Report(sprintf("alarm_%s_%s", xScene, xName), pass, info);
-	qc::VR_STT2_Report(QI(bi::sprintf (QSTRS(56262, "alarm_%s_%s"), xScene, xName).bits ()), pass, info);
+	qc::VR_STT2_Report(game::Str (QI(bi::sprintf (QSTRS(56262, "alarm_%s_%s"), xScene, xName).bits ())), pass, game::Str (info));
 	// };
 }
 
@@ -336,7 +336,7 @@ void VR_STT5_Frame ()
 		if (t0 || QCPP_ENOT(G->stt5_f))
 		{
 			// VR_STT2_Report("alarm", FALSE, "not on vralert (a grunt missing from its mark)");
-			qc::VR_STT2_Report(QSTR(56263, "alarm"), G->cVR_OffHand, QSTR(56264, "not on vralert (a grunt missing from its mark)"));
+			qc::VR_STT2_Report(QSTRS(56263, "alarm"), G->cVR_OffHand, QSTRS(56264, "not on vralert (a grunt missing from its mark)"));
 			// bprint("stealthtest: alarm done, 1 failed\n");
 			bi::bprint (QSTRS(56265, "stealthtest: alarm done, 1 failed\n"));
 			// VR_STT2_End();
@@ -362,19 +362,19 @@ void VR_STT5_Frame ()
 		if (G->stt5_scene == 0.0f)
 		{
 			// T_Damage(stt5_v, p, p, 10);
-			qc::T_Damage(G->stt5_v.ofs (), p, p, 10.0f);
+			qc::T_Damage(G->stt5_v, Ent (p), Ent (p), 10.0f);
 			// else if(stt5_scene == 1)
 		}
 		else if (G->stt5_scene == 1.0f)
 		{
 			// VR_Stealth_Alert(stt5_v, p.origin, STL_A_GLIMPSE, 0.5, TRUE);
-			qc::VR_Stealth_Alert(G->stt5_v.ofs (), E(p)->origin, G->MOVETYPE_BOUNCE_, 0.5f, G->TRUE_);
+			qc::VR_Stealth_Alert(G->stt5_v, E(p)->origin, G->MOVETYPE_BOUNCE_, 0.5f, G->TRUE_);
 			// else
 			// T_Damage(stt5_v, p, p, stt5_v.health + 100);
 		}
 		else
 		{
-			qc::T_Damage(G->stt5_v.ofs (), p, p, E(G->stt5_v)->health + 100.0f);
+			qc::T_Damage(G->stt5_v, Ent (p), Ent (p), E(G->stt5_v)->health + 100.0f);
 			// VR_STT2_Stage(2);
 		}
 		qc::VR_STT2_Stage(2.0f);
@@ -406,31 +406,31 @@ void VR_STT5_Frame ()
 		if (G->stt5_scene == 1.0f)
 		{
 			// VR_STT5_Check(sc, "V", stt5_v, 1);
-			qc::VR_STT5_Check(sc, QSTR(56269, "V"), G->stt5_v.ofs (), 1.0f);
+			qc::VR_STT5_Check(game::Str (sc), QSTRS(56269, "V"), G->stt5_v, 1.0f);
 			// VR_STT5_Check(sc, "N", stt5_n, 1);
-			qc::VR_STT5_Check(sc, QSTR(56270, "N"), G->stt5_n.ofs (), 1.0f);
+			qc::VR_STT5_Check(game::Str (sc), QSTRS(56270, "N"), G->stt5_n, 1.0f);
 			// VR_STT5_Check(sc, "S", stt5_s, -1);
-			qc::VR_STT5_Check(sc, QSTR(56271, "S"), G->stt5_s.ofs (), -1.0f);
+			qc::VR_STT5_Check(game::Str (sc), QSTRS(56271, "S"), G->stt5_s, -1.0f);
 			// VR_STT5_Check(sc, "A", stt5_a, 5);
-			qc::VR_STT5_Check(sc, QSTR(56272, "A"), G->stt5_a.ofs (), 5.0f);
+			qc::VR_STT5_Check(game::Str (sc), QSTRS(56272, "A"), G->stt5_a, 5.0f);
 			// VR_STT5_Check(sc, "W", stt5_w, -1);
-			qc::VR_STT5_Check(sc, QSTR(56273, "W"), G->stt5_w.ofs (), -1.0f);
+			qc::VR_STT5_Check(game::Str (sc), QSTRS(56273, "W"), G->stt5_w, -1.0f);
 			// VR_STT5_Check(sc, "F", stt5_f, 0);
-			qc::VR_STT5_Check(sc, QSTR(56274, "F"), G->stt5_f.ofs (), 0.0f);
+			qc::VR_STT5_Check(game::Str (sc), QSTRS(56274, "F"), G->stt5_f, 0.0f);
 			// else
 			// VR_STT5_Check(sc, "N", stt5_n, 2);
 		}
 		else
 		{
-			qc::VR_STT5_Check(sc, QSTR(56270, "N"), G->stt5_n.ofs (), 2.0f);
+			qc::VR_STT5_Check(game::Str (sc), QSTRS(56270, "N"), G->stt5_n, 2.0f);
 			// VR_STT5_Check(sc, "S", stt5_s, 2);
-			qc::VR_STT5_Check(sc, QSTR(56271, "S"), G->stt5_s.ofs (), 2.0f);
+			qc::VR_STT5_Check(game::Str (sc), QSTRS(56271, "S"), G->stt5_s, 2.0f);
 			// VR_STT5_Check(sc, "A", stt5_a, 5);
-			qc::VR_STT5_Check(sc, QSTR(56272, "A"), G->stt5_a.ofs (), 5.0f);
+			qc::VR_STT5_Check(game::Str (sc), QSTRS(56272, "A"), G->stt5_a, 5.0f);
 			// VR_STT5_Check(sc, "W", stt5_w, 4);
-			qc::VR_STT5_Check(sc, QSTR(56273, "W"), G->stt5_w.ofs (), 4.0f);
+			qc::VR_STT5_Check(game::Str (sc), QSTRS(56273, "W"), G->stt5_w, 4.0f);
 			// VR_STT5_Check(sc, "F", stt5_f, 0);
-			qc::VR_STT5_Check(sc, QSTR(56274, "F"), G->stt5_f.ofs (), 0.0f);
+			qc::VR_STT5_Check(game::Str (sc), QSTRS(56274, "F"), G->stt5_f, 0.0f);
 			// stt5_scene = stt5_scene + 1;
 		}
 		G->stt5_scene = G->stt5_scene + 1.0f;
@@ -486,12 +486,12 @@ void VR_STT5_Reset ()
 void VR_STT5_State ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_STT5_State (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_STT5_State (Ent (I(OFS_PARM0)));
 }
 void VR_STT5_Check ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_STT5_Check (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	qc::VR_STT5_Check (game::Str (I(OFS_PARM0)), game::Str (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_STT5_Frame ()

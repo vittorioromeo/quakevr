@@ -71,8 +71,7 @@ void cu_info_null ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_null);
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(808861, 1, 14); // remove
+	bi::remove (G->self);
 	// }
 }
 
@@ -240,7 +239,7 @@ void cu_misc_model ()
 		return;
 	}
 	// cu_precache_model_safe(self.model);
-	qc::cu_precache_model_safe(QI(self->model.bits ()));
+	qc::cu_precache_model_safe(self->model);
 	// if (self.mangle != '0 0 0')
 	if (qvne(self->mangle, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -436,7 +435,7 @@ void cu_target_heal_do ()
 			return;
 		}
 		// if (cu_T_Heal(cu_tgt, cu_h, (self.spawnflags & 1)) && self.count > 0)
-		t0 = qc::cu_T_Heal(cu_tgt, cu_h, (float)((int)self->spawnflags & (int)1.0f));
+		t0 = qc::cu_T_Heal(Ent (cu_tgt), cu_h, (float)((int)self->spawnflags & (int)1.0f));
 		t1 = QI(t0 != 0.0f);
 		if (t1)
 		{
@@ -467,7 +466,7 @@ void cu_target_heal_do ()
 			break;
 		}
 		// if (cu_T_Heal(cu_tgt, cu_h, (self.spawnflags & 1)) && self.count > 0)
-		t0 = qc::cu_T_Heal(cu_tgt, cu_h, (float)((int)self->spawnflags & (int)1.0f));
+		t0 = qc::cu_T_Heal(Ent (cu_tgt), cu_h, (float)((int)self->spawnflags & (int)1.0f));
 		t1 = QI(t0 != 0.0f);
 		if (t1)
 		{
@@ -495,7 +494,7 @@ void cu_target_heal_do ()
 			break;
 		}
 		// if (cu_T_Heal(cu_tgt, cu_h, (self.spawnflags & 1)) && self.count > 0)
-		t0 = qc::cu_T_Heal(cu_tgt, cu_h, (float)((int)self->spawnflags & (int)1.0f));
+		t0 = qc::cu_T_Heal(Ent (cu_tgt), cu_h, (float)((int)self->spawnflags & (int)1.0f));
 		t1 = QI(t0 != 0.0f);
 		if (t1)
 		{
@@ -523,7 +522,7 @@ void cu_target_heal_do ()
 			break;
 		}
 		// if (cu_T_Heal(cu_tgt, cu_h, (self.spawnflags & 1)) && self.count > 0)
-		t0 = qc::cu_T_Heal(cu_tgt, cu_h, (float)((int)self->spawnflags & (int)1.0f));
+		t0 = qc::cu_T_Heal(Ent (cu_tgt), cu_h, (float)((int)self->spawnflags & (int)1.0f));
 		t1 = QI(t0 != 0.0f);
 		if (t1)
 		{
@@ -552,7 +551,7 @@ void cu_target_heal_do ()
 			return;
 		}
 		// if (cu_T_Heal(cu_tgt, cu_h, (self.spawnflags & 1)) && self.count > 0)
-		t0 = qc::cu_T_Heal(cu_tgt, cu_h, (float)((int)self->spawnflags & (int)1.0f));
+		t0 = qc::cu_T_Heal(Ent (cu_tgt), cu_h, (float)((int)self->spawnflags & (int)1.0f));
 		t1 = QI(t0 != 0.0f);
 		if (t1)
 		{
@@ -674,7 +673,7 @@ void cu_target_heal ()
 }
 
 // copper/cu_misc.qc:371
-void cu_target_kill_remove (int cu_t)
+void cu_target_kill_remove (Ent cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_kill_remove);
@@ -697,7 +696,7 @@ void cu_target_kill_remove (int cu_t)
 	if (t0 && t1)
 	{
 		// cu_T_Damage(cu_t, cu_activator, self, cu_t.health + 20, cu_DMGTYPE_SCRIPT);
-		qc::cu_T_Damage(cu_t, G->cu_activator.ofs (), G->self.ofs (), E(cu_t)->health + 20.0f, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+		qc::cu_T_Damage(cu_t, G->cu_activator, G->self, E(cu_t)->health + 20.0f, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
 		// }
 		return;
 	}
@@ -714,11 +713,11 @@ void cu_target_kill_remove (int cu_t)
 			// WriteByte (cu_MSG_ALL, cu_SVC_KILLEDMONSTER);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
 			// cu_t.count -= 1;
-			Ent (cu_t).set (&qfields::count, E(cu_t)->count - 1.0f);
+			cu_t.set (&qfields::count, E(cu_t)->count - 1.0f);
 		}
 		// }
 		// remove(cu_t);
-		bi::remove (Ent (cu_t));
+		bi::remove (cu_t);
 		// }
 		return;
 	}
@@ -866,7 +865,7 @@ void cu_target_kill_rando ()
 		// }
 	}
 	// cu_target_kill_remove(cu_t);
-	qc::cu_target_kill_remove(cu_t);
+	qc::cu_target_kill_remove(Ent (cu_t));
 	// }
 }
 
@@ -900,7 +899,7 @@ void cu_target_kill_go ()
 				break;
 			}
 			// cu_target_kill_remove (cu_t);
-			qc::cu_target_kill_remove(cu_t);
+			qc::cu_target_kill_remove(Ent (cu_t));
 		}
 		// } while ( 1 );
 	}
@@ -920,7 +919,7 @@ void cu_target_kill_go ()
 				break;
 			}
 			// cu_target_kill_remove (cu_t);
-			qc::cu_target_kill_remove(cu_t);
+			qc::cu_target_kill_remove(Ent (cu_t));
 		}
 		// } while ( 1 );
 	}
@@ -940,7 +939,7 @@ void cu_target_kill_go ()
 				break;
 			}
 			// cu_target_kill_remove (cu_t);
-			qc::cu_target_kill_remove(cu_t);
+			qc::cu_target_kill_remove(Ent (cu_t));
 		}
 		// } while ( 1 );
 	}
@@ -960,7 +959,7 @@ void cu_target_kill_go ()
 				break;
 			}
 			// cu_target_kill_remove (cu_t);
-			qc::cu_target_kill_remove(cu_t);
+			qc::cu_target_kill_remove(Ent (cu_t));
 		}
 		// } while ( 1 );
 	}
@@ -981,7 +980,7 @@ void cu_target_kill_go ()
 				return;
 			}
 			// cu_target_kill_remove (cu_t);
-			qc::cu_target_kill_remove(cu_t);
+			qc::cu_target_kill_remove(Ent (cu_t));
 		}
 		// } while ( 1 );
 	}
@@ -1005,7 +1004,7 @@ void cu_target_kill_use ()
 	// entity cu_killer = spawn();
 	cu_killer = bi::spawn ().ofs ();
 	// cu_SUB_CopyTargets(cu_killer);
-	qc::cu_SUB_CopyTargets(cu_killer);
+	qc::cu_SUB_CopyTargets(Ent (cu_killer));
 	// cu_killer.think = cu_target_kill_go;
 	Ent (cu_killer).set (&qfields::think, G->cu_target_kill_go);
 	// cu_killer.nextthink = time + self.delay;
@@ -1141,9 +1140,9 @@ void cu_target_autosave_use ()
 		return;
 	}
 	// sound(cu_activator, cu_CHAN_VOICE, "misc/sav.wav", 1.0, cu_ATTN_NORM);
-	qc::sound(G->cu_activator.ofs (), G->VR_ATT_DAGGER_, QSTR(76008, "misc/sav.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->cu_activator, G->VR_ATT_DAGGER_, QSTRS(76008, "misc/sav.wav"), 1.0f, G->TRUE_);
 	// cu_autosave(cu_activator, self.message);
-	qc::cu_autosave(G->cu_activator.ofs (), QI(self->message.bits ()));
+	qc::cu_autosave(G->cu_activator, self->message);
 	// }
 }
 
@@ -1182,7 +1181,7 @@ void cu_target_autosave ()
 	if (QCPP_SEQ(self->message, G->cu_string_null))
 	{
 		// self.message = "auto";
-		self.set (&qfields::message, game::Str (QSTR(57321, "auto")));
+		self.set (&qfields::message, QSTRS(57321, "auto"));
 	}
 	// precache_sound2("misc/sav.wav");
 	bi::precache_sound2 (QSTRS(76008, "misc/sav.wav"));
@@ -1207,9 +1206,9 @@ void cu_lavaball_touch ()
 	if (E(G->other)->takedamage != 0.0f)
 	{
 		// sound (self, cu_CHAN_WEAPON, "zombie/z_hit.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(55623, "zombie/z_hit.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->TRUE_, QSTRS(55623, "zombie/z_hit.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		// cu_T_Damage (other, self, self, self.dmg, cu_DMGTYPE_LAVA);
-		qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		qc::cu_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 	}
 	// remove(self);
 	bi::remove (G->self);
@@ -1241,7 +1240,7 @@ void cu_lavaball_fly ()
 	// cu_fireball.movetype = cu_MOVETYPE_TOSS;
 	Ent (cu_fireball).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// cu_fireball.classname = "fireball";
-	Ent (cu_fireball).set (&qfields::classname, game::Str (QSTR(55310, "fireball")));
+	Ent (cu_fireball).set (&qfields::classname, QSTRS(55310, "fireball"));
 	// if (!(self.spawnflags & 4))
 	if (!QI((float)((int)self->spawnflags & (int)4.0f)))
 	{
@@ -1346,7 +1345,7 @@ void cu_misc_fireball ()
 	// precache_model ("progs/lavaball.mdl");
 	bi::precache_model (QSTRS(56721, "progs/lavaball.mdl"));
 	// self.classname = "fireball";
-	self.set (&qfields::classname, game::Str (QSTR(55310, "fireball")));
+	self.set (&qfields::classname, QSTRS(55310, "fireball"));
 	// self.wait = cu_zeroconvertdefault(self.wait, 3);
 	self.set (&qfields::wait, qc::cu_zeroconvertdefault(self->wait, 3.0f));
 	// self.cu_rand = cu_zeroconvertdefault(self.cu_rand, 5);
@@ -1419,7 +1418,7 @@ void cu_target_multiprint_use ()
 		if (!QI((float)((int)self->spawnflags & (int)1.0f)))
 		{
 			// sound (cu_activator, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
-			qc::sound(G->cu_activator.ofs (), G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->cu_activator, G->VR_ATT_DAGGER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 		}
 		// self.message = self.noise;
 		self.set (&qfields::message, self->noise);
@@ -1491,12 +1490,9 @@ void cu_noclass ()
 	const FnFrame frame (fnum::cu_noclass);
 	const Ent self = game::self ();
 	// cu_dprint3("noclass spawned at",vtos(self.origin),"\n");
-	QSETV(OFS_PARM0, self->origin);
-	QCPP_BUILTIN(809883, 1, 24); // vtos
-	qc::cu_dprint3 (QSTR(53878, "noclass spawned at"), QI (F(OFS_RETURN)), QSTR(53510, "\n"));
+	qc::cu_dprint3 (QSTRS(53878, "noclass spawned at"), game::Str (QI (bi::vtos (self->origin).bits ())), QSTRS(53510, "\n"));
 	// remove (self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(809889, 1, 14); // remove
+	bi::remove (G->self);
 	// }
 }
 } // namespace qc
@@ -1561,7 +1557,7 @@ void cu_target_heal ()
 void cu_target_kill_remove ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_kill_remove (I(OFS_PARM0));
+	qc::cu_target_kill_remove (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_target_kill_rando ()

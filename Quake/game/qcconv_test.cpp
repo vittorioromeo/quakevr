@@ -227,7 +227,7 @@ float qcconv_fuse_check (float n)
 	// e = qcconv_bench_ent;
 	e = G->qcconv_bench_ent.ofs ();
 	// e.netname = "abc";
-	Ent (e).set (&qfields::netname, game::Str (QSTR(55054, "abc")));
+	Ent (e).set (&qfields::netname, QSTRS(55054, "abc"));
 	// while(i < n)
 	for (;;)
 	{

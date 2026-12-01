@@ -49,7 +49,7 @@ unsigned hashFields (unsigned h, Ent e)
 
 void check (bool ok, const char *what)
 {
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what).id ());
+	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
 }
 namespace bi = game::bi;
 } // namespace
@@ -61,7 +61,7 @@ void HipClock_Test ()
 	QG_VIEW &g = game::glob<QG_VIEW> ();
 	const float time0 = g.time;
 	const Ent self0 = game::self (), other0 = game::other ();
-	qc::VR_Test_Begin (Str::engine ("hipclock_test").id ());
+	qc::VR_Test_Begin (Str::engine ("hipclock_test"));
 
 	// the clock: facing yaw 90, a full turn a minute (count 0: its default 60)
 	const Ent clock = game::bi::spawn ();

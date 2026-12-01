@@ -119,7 +119,7 @@ void cu_SUB_CalcMoveDone ()
 }
 
 // copper/cu_subs_move.qc:77
-void cu_SUB_CalcMove (glm::vec3 cu_tdest, float cu_tspeed, int cu_func)
+void cu_SUB_CalcMove (glm::vec3 cu_tdest, float cu_tspeed, game::Fn cu_func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_CalcMove);
@@ -127,7 +127,7 @@ void cu_SUB_CalcMove (glm::vec3 cu_tdest, float cu_tspeed, int cu_func)
 	float cu_len, cu_traveltime, cu_chron;
 	glm::vec3 cu_vdestdelta, v0;
 	// float cu_chron = cu_localtime(self);
-	cu_chron = qc::cu_localtime(G->self.ofs ());
+	cu_chron = qc::cu_localtime(G->self);
 	// if (!cu_tspeed)
 	if (!QI(cu_tspeed))
 	{
@@ -135,7 +135,7 @@ void cu_SUB_CalcMove (glm::vec3 cu_tdest, float cu_tspeed, int cu_func)
 		bi::objerror (QSTRS(54046, "No speed is defined!"));
 	}
 	// self.cu_think1 = cu_func;
-	self.set (&qfields::cu_think1, game::Fn (cu_func));
+	self.set (&qfields::cu_think1, cu_func);
 	// self.cu_finaldest = cu_tdest;
 	self.set (&qfields::cu_finaldest, cu_tdest);
 	// self.think = cu_SUB_CalcMoveDone;
@@ -194,10 +194,10 @@ void cu_shadowmonitor_think ()
 		cu_frac = 1.0f - cu_frac;
 	}
 	// cu_bmodel_lightstyle(cu_o, cu_frac);
-	qc::cu_bmodel_lightstyle(cu_o, cu_frac);
+	qc::cu_bmodel_lightstyle(Ent (cu_o), cu_frac);
 	// self.nextthink = time + cu_min(0.05, (cu_o.nextthink - cu_localtime(cu_o)));
 	t0 = E(cu_o)->nextthink;
-	t0 = t0 - qc::cu_localtime(cu_o);
+	t0 = t0 - qc::cu_localtime(Ent (cu_o));
 	F(OFS_RETURN) = qc::cu_min(0.0500000007f, t0);
 	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 783968);
 	QCPP_STOREP(t1, QI(G->time + F(OFS_RETURN)));
@@ -206,7 +206,7 @@ void cu_shadowmonitor_think ()
 	if (!QI(t0))
 	{
 		// cu_localtime(cu_o) > self.cu_lifetime_finished ||
-		F(OFS_RETURN) = qc::cu_localtime(cu_o);
+		F(OFS_RETURN) = qc::cu_localtime(Ent (cu_o));
 		t1 = QI(F(OFS_RETURN) > self->cu_lifetime_finished);
 	}
 	t0 = t0 || QF(t1);
@@ -224,7 +224,7 @@ void cu_shadowmonitor_think ()
 }
 
 // copper/cu_subs_move.qc:161
-void cu_SUB_CalcMoveLight (glm::vec3 cu_tstart, glm::vec3 cu_tdest, float cu_tspeed, int cu_endfn, float cu_invert)
+void cu_SUB_CalcMoveLight (glm::vec3 cu_tstart, glm::vec3 cu_tdest, float cu_tspeed, game::Fn cu_endfn, float cu_invert)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_CalcMoveLight);
@@ -238,13 +238,13 @@ void cu_SUB_CalcMoveLight (glm::vec3 cu_tstart, glm::vec3 cu_tdest, float cu_tsp
 		// entity cu_mon = spawn();
 		cu_mon = bi::spawn ().ofs ();
 		// cu_mon.classname = "shadowmonitor";
-		Ent (cu_mon).set (&qfields::classname, game::Str (QSTR(75665, "shadowmonitor")));
+		Ent (cu_mon).set (&qfields::classname, QSTRS(75665, "shadowmonitor"));
 		// cu_mon.owner = self;
 		Ent (cu_mon).set (&qfields::owner, G->self);
 		// cu_mon.state = self.state; // removes self if these stop matching
 		Ent (cu_mon).set (&qfields::state, self->state);
 		// cu_mon.cu_lifetime_finished = cu_localtime(self) + vlen(cu_tdest - self.origin) / cu_tspeed;
-		t0 = qc::cu_localtime(G->self.ofs ());
+		t0 = qc::cu_localtime(G->self);
 		t1 = qbi::vlen(cu_tdest - self->origin) / cu_tspeed;
 		t0 = t0 + t1;
 		Ent (cu_mon).set (&qfields::cu_lifetime_finished, t0);
@@ -276,7 +276,7 @@ void cu_SUB_CalcMoveCurveSeg ()
 	float cu_chron, cu_t, cu_wishspeed, cu_traveltime;
 	glm::vec3 cu_destdelta, v0;
 	// float cu_chron = cu_localtime(self);
-	cu_chron = qc::cu_localtime(G->self.ofs ());
+	cu_chron = qc::cu_localtime(G->self);
 	// if (self.cu_cnt == self.count)
 	if (E(G->self)->cu_cnt == E(G->self)->count)
 	{
@@ -321,7 +321,7 @@ void cu_SUB_CalcMoveCurveSeg ()
 }
 
 // copper/cu_subs_move.qc:222
-void cu_SUB_CalcMoveCurve (glm::vec3 cu_end, glm::vec3 cu_ctrl, float cu_segs, float cu_speedStart, float cu_speedEnd, int cu_fnDone)
+void cu_SUB_CalcMoveCurve (glm::vec3 cu_end, glm::vec3 cu_ctrl, float cu_segs, float cu_speedStart, float cu_speedEnd, game::Fn cu_fnDone)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_CalcMoveCurve);
@@ -340,7 +340,7 @@ void cu_SUB_CalcMoveCurve (glm::vec3 cu_end, glm::vec3 cu_ctrl, float cu_segs, f
 	// self.count = cu_segs;
 	game::self ().set (&qfields::count, cu_segs);
 	// self.cu_think1 = cu_fnDone;
-	game::self ().set (&qfields::cu_think1, game::Fn (cu_fnDone));
+	game::self ().set (&qfields::cu_think1, cu_fnDone);
 	// cu_SUB_CalcMoveCurveSeg();
 	qc::cu_SUB_CalcMoveCurveSeg();
 	// }
@@ -367,7 +367,7 @@ void cu_SUB_CalcAngleMoveDone ()
 }
 
 // copper/cu_subs_move.qc:267
-void cu_SUB_CalcAngleMove (glm::vec3 cu_destangle, float cu_tspeed, int cu_func)
+void cu_SUB_CalcAngleMove (glm::vec3 cu_destangle, float cu_tspeed, game::Fn cu_func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_CalcAngleMove);
@@ -392,7 +392,7 @@ void cu_SUB_CalcAngleMove (glm::vec3 cu_destangle, float cu_tspeed, int cu_func)
 	v0 = cu_destdelta * (1.0f / cu_traveltime);
 	self.set (&qfields::avelocity, v0);
 	// self.cu_think1 = cu_func;
-	self.set (&qfields::cu_think1, game::Fn (cu_func));
+	self.set (&qfields::cu_think1, cu_func);
 	// self.cu_dest2 = cu_destangle;
 	self.set (&qfields::cu_dest2, cu_destangle);
 	// self.think = cu_SUB_CalcAngleMoveDone;
@@ -420,7 +420,7 @@ void cu_SUB_CalcMoveDone ()
 void cu_SUB_CalcMove ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_SUB_CalcMove (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::cu_SUB_CalcMove (QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void cu_shadowmonitor_think ()
@@ -432,7 +432,7 @@ void cu_shadowmonitor_think ()
 void cu_SUB_CalcMoveLight ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_SUB_CalcMoveLight (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), I(OFS_PARM3), F(OFS_PARM4));
+	qc::cu_SUB_CalcMoveLight (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), game::Fn (I(OFS_PARM3)), F(OFS_PARM4));
 	QCPP_DONEG();
 }
 void cu_SUB_CalcMoveCurveSeg ()
@@ -444,7 +444,7 @@ void cu_SUB_CalcMoveCurveSeg ()
 void cu_SUB_CalcMoveCurve ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_SUB_CalcMoveCurve (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), I(OFS_PARM5));
+	qc::cu_SUB_CalcMoveCurve (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), game::Fn (I(OFS_PARM5)));
 	QCPP_DONEG();
 }
 void cu_SUB_CalcAngleMoveDone ()
@@ -456,7 +456,7 @@ void cu_SUB_CalcAngleMoveDone ()
 void cu_SUB_CalcAngleMove ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_SUB_CalcAngleMove (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::cu_SUB_CalcAngleMove (QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 } // namespace qct
