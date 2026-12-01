@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __CVAR_H__
 #define __CVAR_H__
 
+// QVR BEGIN: includes (the includes rounds); C++ linkage
 #include "q_defs.h"
 #include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
 #include "cvar_type.h" /* QVR (includes-5): cvarflags_t, cvar_t alone */
@@ -31,6 +32,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 extern "C" {
 #endif
 
+// QVR END
 /*
 cvar_t variables are used to hold scalar or string variables that can
 be changed or displayed at the console or prog code as well as accessed
@@ -70,6 +72,7 @@ Cvars are restricted from having the same names as commands to keep this
 interface from being ambiguous.
 
 */
+// QVR: was cvarflags_t and cvar_t (in cvar_type.h, includes-5)
 
 
 void	Cvar_RegisterVariable (cvar_t *variable);
@@ -127,7 +130,7 @@ void	Cvar_UnlockAll (void);
 void	Cvar_Init (void);
 
 #ifdef __cplusplus
-}
+} // QVR: C++ linkage (the whole header)
 #endif
 #endif	/* __CVAR_H__ */
 
