@@ -3223,7 +3223,7 @@ QVR_TUNABLE(vr_rope_thumb_shift_z, "0") // ropes14: ... (z: across the palm)
 QVR_TUNABLE(vr_rope_braid, "1") // ropetex: the climbing and toolgun ropes drawn braided (helical strands with relief, gfx::drawTube pattern 3); 0: the plain cable as before
 QVR_TUNABLE(vr_rope_braid_strands, "3") // ropetex: strands laid round a braided rope (2 .. 8)
 QVR_TUNABLE(vr_rope_braid_lay, "3.2") // ropetex: the strands' lay: a full turn round the rope every this many rope thicknesses (smaller: twisted tighter)
-QVR_TUNABLE(vr_rope_braid_relief, "0.8") // ropetex: the strands' relief (0 flat, 1 round strands: the grooves between them as deep as a strand is wide)
+QVR_TUNABLE(vr_rope_braid_relief, "1.2") // ropetex: the strands' relief (0 flat, 1 round strands: the grooves between them as deep as a strand is wide)
 QVR_TUNABLE(vr_rope_braid_parallax, "1") // ropetex: 1 the strands' relief also shifts with the view (parallax: the grooves sink in), desktop GL only (the Quest: the bump alone); 0 off
 QVR_TUNABLE(vr_rope_braid_colour, "0.5") // ropetex: the strands' colour variation (each strand its own shade, fibres, dirt along it): 0 one colour, 1 strong
 
