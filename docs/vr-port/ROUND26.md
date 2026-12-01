@@ -15645,6 +15645,30 @@ never ran for him; the test placed a headset player, so it passed. Reproduced he
   stage's 18th (forward and back): the wrists at least the tunable less 2 in front and at most 24 (9/0 each; strungside 8/0).
   mp_monkey_flat 9/0, tunables_test 13/0. `rope` 11/1: wrists off the axis 7.0 (8 frames past 7) at the climb's start: his
   promoted vr_flat_rope_palm_turn -15 (with 45 it passes that check), not this branch.
+
+## Control scheme icons on the player markers (branch agent/nameicons, 2026-12-01)
+
+His words (words_1201flatseat.md item 4): each player's floating name gets a small icon of his control scheme (a VR
+headset, keyboard and mouse, a gamepad), in splitscreen and multiplayer too.
+- Each seat's client works its scheme out every move (`playerscheme::current()`, vr_playerscheme.cpp): the headset in
+  seat 1 while its VR session runs; a gamepad for a pad's seat, or for the desk seat (the keyboard player's; the mixed
+  desk seat beside a headset) when its own pad was the device it last used; keyboard and mouse otherwise. in_sdl.c keeps
+  each seat's last device (`IN_NoteActive`: a pad's use in the pad's seat, the keyboard, mouse buttons and mouse look in
+  the desk seat; the menus' global glyph device unchanged) and answers `IN_SeatUsesGamepad(seat)`.
+- Sent to the server when it changes ("vr_scheme <n>", whitelisted in sv_user.c), kept by slot, and passed on with the
+  other players' places: one byte more in QVR_SVC_PLAYERPOS's records (QVR_NET_VERSION 55); clients keep
+  `cl.qvr_playerscheme`. Live: a pad picked up or put down shows on the others' screens within a place message (10 Hz).
+- Icons: a few flat four-cornered shapes each in a 24 x 16 box (`playerscheme::icon`), in the marker's colour with dark
+  cut-outs (lenses; keys; d-pad and buttons): crisp at any size, no texture. Flat: left of the name and distance inside
+  the label's backing (Draw_FillQuad); headset: left of the overlay text on a backing of its own (queueOverlayShape).
+- Settings: Options > HUD, Haptics and Sound > Control Scheme Icons (`vr_coop_markers_icons`, default 1, per seat).
+  Debug > Reports > Player Markers: Say Scheme (`vr_coop_markers_scheme`: 0 real, 1-3 force) for checking each icon.
+  `vr_coop_markers_report` prints each seat's known schemes and each marker's icon.
+- Tests: coopmarkers_test.sh flat 36/0 (seat 2 gamepad icon; seat 1 kbm; seat 1 picks up a spare mock pad: gamepad live,
+  pad gone: kbm again; icons off), vr 21/0 (seat 1 headset, a pad seat gamepad); seat_mixed_test 78/0 (headset seat and
+  kbm desk seat, at the server too); `mp_test.py schemes` 12/0 (VR A and flat B; B's pad live; A forced gamepad and back;
+  in the suite).
+- Open: the icons' look is his to judge (scratch/coopmarkers_flat.png, coopmarkers_vr.png from the tests).
 ## Faster hub start, part 2: shared plate skins, cheap board menu paths (branch agent/startupfast2, 2026-12-01)
 
 Follow-up to startupfast (his "anything we can optimize or cache?"). Measured as startupfast did (hidden mock,
