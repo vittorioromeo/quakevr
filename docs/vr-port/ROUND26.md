@@ -14972,5 +14972,5 @@ amount. Damage should be 1.5x higher (after quad is applied), and push 1.5x high
 - vr_flat_kick_test series 5 (after the blow states): a fresh grunt, quad on (the field set, 30 s; cleared at the end), a
   kick: damage asked 3.00 vs 2.00, push 1.51 vs 1.01, the grunt killed (plain kick: 13 lost of 30). 3 new checks.
 - Tests: vr_flat_kick_test 17/0 (was 13/1), vr_flat_kick_stomp_test 12/0, vr_flat_kick_jump_test 8/0, tunables_test 13/0,
-  flatmelee_test (see report). Scene `flatkick_quad`.
+  flatmelee_test 12/0. Scene `flatkick_quad`.
 - Not done: menu_paths.txt not refreshed for the two new Tunables rows (needs a game dump run).
