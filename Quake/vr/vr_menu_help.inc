@@ -459,17 +459,21 @@ bool resolvePath(za::StringView spec, za::String& out)
     }
     // Every page and row, whatever Menu Detail shows (the pages built for it again as they are next shown); the level
     // the way needs said after it.
-    const int shownLevel  = menuLevel();
-    const int wasOverride = levelOverride;
-    levelOverride         = LevelDeveloper;
+    const int shownLevel    = menuLevel();
+    const int wasOverride   = levelOverride;
+    levelOverride           = LevelDeveloper;
+    const bool wasPathsOnly = pathsOnly;
+    pathsOnly               = true; // (the links alone: no row's mode)
     struct Restore
     {
-        int was;
+        int  was;
+        bool wasPaths;
         ~Restore()
         {
             levelOverride = was;
+            pathsOnly     = wasPaths;
         }
-    } restore{wasOverride};
+    } restore{wasOverride, wasPathsOnly};
     int needs = pages[target].level;
     // The shortest way there through the pages' links (breadth first from the tree's roots, as Search): each page
     // named by the link that opens it.
@@ -488,7 +492,15 @@ bool resolvePath(za::StringView spec, za::String& out)
     }
     for (int q = 0; q < queued && from[target] < 0; q++)
     {
-        for (const Item& item : items(queue[q]))
+        // (Not through the pages listing other pages' rows as they are now: Search, Changed Settings, the Console and the
+        // Map Library. Their links are no way to a page, and Changed Settings builds every page: 0.7 s, startupfast2.)
+        const int at = queue[q];
+        if (at == pageIndex(pageSearch) || at == pageIndex(pageChanged) || at == pageIndex(pageConsole) ||
+            at == pageIndex(pageMaps))
+        {
+            continue;
+        }
+        for (const Item& item : items(at))
         {
             if (item.kind == Item::Action && item.page >= 0 && item.page < pageCount && !item.actionArg && item.label &&
                 from[item.page] < 0)
