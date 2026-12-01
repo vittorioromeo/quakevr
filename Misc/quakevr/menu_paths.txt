@@ -4694,6 +4694,7 @@ vr_flat_kick_strike_speed|2|Tunables|Front Kick: Strike Speed|Advanced Settings 
 vr_flat_kick_disarm_exact|2|Tunables|Front Kick: Disarm Only On The Weapon|Advanced Settings > Debug > Tunables > Front Kick: Disarm Only On The Weapon
 vr_flat_kick_disarm_margin|2|Tunables|Front Kick: Disarm Margin|Advanced Settings > Debug > Tunables > Front Kick: Disarm Margin
 vr_flat_kick_disarm_torso|2|Tunables|Front Kick: Disarm Off Torso|Advanced Settings > Debug > Tunables > Front Kick: Disarm Off Torso
+vr_flat_kick_disarm_spot|2|Tunables|Front Kick: Disarm Where The Spot Lands|Advanced Settings > Debug > Tunables > Front Kick: Disarm Where The Spot Lands
 vr_flat_kick_disarm_front|2|Tunables|Front Kick: Disarm Torso Front|Advanced Settings > Debug > Tunables > Front Kick: Disarm Torso Front
 vr_flat_blow_prop_speed|2|Tunables|Front Kick: Prop Push Speed|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Speed
 vr_flat_blow_prop_mass|2|Tunables|Front Kick: Prop Push Mass|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Mass
@@ -4743,6 +4744,16 @@ vr_flat_kick_stomp_top_roll|2|Tunables|Front Kick: Stomp: Foot Roll at Top|Advan
 vr_flat_kick_stomp_land_pitch|2|Tunables|Front Kick: Stomp: Foot Pitch at Contact|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Pitch at Contact
 vr_flat_kick_stomp_land_yaw|2|Tunables|Front Kick: Stomp: Foot Yaw at Contact|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Yaw at Contact
 vr_flat_kick_stomp_land_roll|2|Tunables|Front Kick: Stomp: Foot Roll at Contact|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Foot Roll at Contact
+vr_flat_kick_stomp_recover_ease|2|Tunables|Front Kick: Stomp: Recover Ease|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Recover Ease
+vr_flat_kick_stomp_twist|2|Tunables|Front Kick: Stomp: Torso Twist|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Torso Twist
+vr_flat_kick_stomp_swoosh_up|2|Tunables|Front Kick: Stomp: Swoosh Volume (Knee Up)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Swoosh Volume (Knee Up)
+vr_flat_kick_stomp_swoosh_down|2|Tunables|Front Kick: Stomp: Swoosh Volume (Stomp)|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Swoosh Volume (Stomp)
+vr_flat_kick_stomp_sound_volume|2|Tunables|Front Kick: Stomp: Impact Volume|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Impact Volume
+vr_flat_kick_stomp_push_depth|2|Tunables|Front Kick: Stomp: Push Depth|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Push Depth
+vr_flat_kick_stomp_push_down|2|Tunables|Front Kick: Stomp: Push Down Speed|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Push Down Speed
+vr_flat_kick_stomp_push_along|2|Tunables|Front Kick: Stomp: Push Along Speed|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Push Along Speed
+vr_flat_kick_stomp_limb_damage|2|Tunables|Front Kick: Stomp: Corpse Limb Damage|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Corpse Limb Damage
+vr_flat_kick_stomp_aim_share|2|Tunables|Front Kick: Stomp: Aim Share|Advanced Settings > Debug > Tunables > Front Kick: Stomp: Aim Share
 vr_flat_swap_in|2|Tunables|Swap: Meet Time|Advanced Settings > Debug > Tunables > Swap: Meet Time
 vr_flat_swap_out|2|Tunables|Swap: Back Time|Advanced Settings > Debug > Tunables > Swap: Back Time
 vr_flat_swap_gap|2|Tunables|Swap: Hands Apart|Advanced Settings > Debug > Tunables > Swap: Hands Apart
@@ -4986,6 +4997,13 @@ vr_flat_rope_climb_speed|2|Tunables|Rope Climb: Speed|Advanced Settings > Debug 
 vr_flat_rope_reach_time|2|Tunables|Rope Climb: Reach Time|Advanced Settings > Debug > Tunables > Rope Climb: Reach Time
 vr_flat_rope_wrist_slant|2|Tunables|Rope Grip: Wrist Slant|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Slant
 vr_flat_rope_wrist_yaw|2|Tunables|Rope Grip: Turn to Side|Advanced Settings > Debug > Tunables > Rope Grip: Turn to Side
+vr_flat_rope_palm_turn|2|Tunables|Rope Grip: Palm to Torso|Advanced Settings > Debug > Tunables > Rope Grip: Palm to Torso
+vr_flat_rope_wrist_pitch|2|Tunables|Rope Grip: Wrist Pitch|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Pitch
+vr_flat_rope_elbow_wide|2|Tunables|Rope Grip: Elbows Wide|Advanced Settings > Debug > Tunables > Rope Grip: Elbows Wide
+vr_flat_rope_bar_palm_down|2|Tunables|Bar Grip: Palms Down|Advanced Settings > Debug > Tunables > Bar Grip: Palms Down
+vr_flat_rope_bar_elbow_wide|2|Tunables|Bar Grip: Elbows Wide|Advanced Settings > Debug > Tunables > Bar Grip: Elbows Wide
+vr_flat_rope_bar_lead_fwd|2|Tunables|Bar Grip: Hands Ahead Forward|Advanced Settings > Debug > Tunables > Bar Grip: Hands Ahead Forward
+vr_flat_rope_bar_lead_back|2|Tunables|Bar Grip: Hands Ahead Backward|Advanced Settings > Debug > Tunables > Bar Grip: Hands Ahead Backward
 vr_flat_rope_wrist_roll|2|Tunables|Rope Grip: Wrist Roll|Advanced Settings > Debug > Tunables > Rope Grip: Wrist Roll
 vr_flat_rope_slide_hands_in|2|Tunables|Rope Slide: Hands In|Advanced Settings > Debug > Tunables > Rope Slide: Hands In
 vr_flat_ladder_reach|2|Tunables|Ladder Reach|Advanced Settings > Debug > Tunables > Ladder Reach

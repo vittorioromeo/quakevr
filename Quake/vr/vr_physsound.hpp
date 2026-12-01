@@ -77,6 +77,12 @@ void grab(edict_t* player, const glm::vec3& at, edict_t* holdEnt);
 // played); `played` the sounds sent.
 const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played);
 
+// A flat stomp's foot (stomp3, vr_melee_bash.cpp VR_FlatStomp): `player` stamped down at `at` (world units) on `target`
+// (nullptr: his floor, `floorEnt` the brush under him, nullptr the world): a body's heavy flesh thud, a loose prop's
+// heavy knock of its own material, else wallKick's boot knock of the floor's texture (wood, metal, stone), `volume`
+// loud (before vr_physsound). Its material's name ("" none played); `played` the sounds sent.
+const char* stomp(edict_t* player, const glm::vec3& at, edict_t* target, edict_t* floorEnt, float volume, int& played);
+
 // A climbing hand of `player` took climbable rope entity `rope` at `at` (vr_climbrope.cpp): a chain's grip is a metal
 // one (grab's metal set, vr_physsound_chain loud); a rope's the slap a hold of no texture makes (grab's, as before).
 // Rate-limited per rope (ropeGap): hand over hand plays every other take at most. (ropes7) A climbing pole's: a metal

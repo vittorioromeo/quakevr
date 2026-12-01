@@ -860,9 +860,11 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // as the pitch's, so the head stays at the eyes and the hips come forward under the kick.
     if (crouchPose && !posingOther())
     {
-        if (const float lean = flatkick::torsoLean(); lean != 0.f)
+        // (stomp3: a stomp's twist to the left about the up axis, on top.)
+        if (const float lean = flatkick::torsoLean(), twist = flatkick::torsoTwist(); lean != 0.f || twist != 0.f)
         {
-            const glm::mat3 kickTurn = glm::mat3_cast(glm::angleAxis(glm::radians(lean), b.left));
+            const glm::mat3 kickTurn = glm::mat3_cast(glm::angleAxis(glm::radians(twist), glm::vec3{0.f, 0.f, 1.f}) *
+                                                      glm::angleAxis(glm::radians(lean), b.left));
             for (Bone* bone : {&p, &sp, &c})
             {
                 bone->pos = top + kickTurn * (bone->pos - top);
