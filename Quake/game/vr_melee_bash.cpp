@@ -1795,6 +1795,56 @@ float VR_Knockdown_Surprised (Ent e, Ent by, glm::vec3 xForward)
 	return ternary;
 }
 
+// kickmelee2 (his words 2026-12-01: the kick and the jump-kick "should share the same code paths and interactions as other
+// melee attacks such as punches, but with the added effect of shoving enemies as they do now"): the kick's foot met `xEnt`
+// (a monster, a player, a crate) at `xAt` going `xFwd` for `xDmg`: a punch's hit (W_FistMelee's) with the foot for its hand
+// (VR_HAND_FOOT, its own blow: an unarmed blunt punch at the kick's strike speed, vr_flat_kick_strike_speed): the fist's
+// sound on what it met (its material), the blunt hit layer, the blood, then T_Damage_VRMelee as a melee hit (the hit zone's
+// damage, teeth, a face blow's choke, a blunt head pop or limb, the gore, the melee stagger); no held weapon's (the paths
+// reading a hand's weapon skip hands under 0) and no melee push (the kick's shove is its push: VR_Bash_Hit).
+// Whether it hurt (T_Damage_VRMelee's).
+float VR_FlatKick_Melee (int xEnt, glm::vec3 xAt, glm::vec3 xFwd, float xDmg)
+{
+	QCPP_VM ();
+	const Ent b = qc::VR_Blow (qc::VR_HAND_FOOT);
+	b.set (&qfields::mh_kind, G->QVR_HS_LEFT_SHOULDER_HOLSTER_); // (VR_MKIND_PUNCH)
+	b.set (&qfields::mh_thing, G->cVR_OffHand);                  // (VR_MTHING_FIST)
+	b.set (&qfields::mh_wid, 0.0f);                               // (WID_FIST)
+	b.set (&qfields::mh_speed, qvr::flatkick::gameStrikeSpeed ());
+	b.set (&qfields::mh_dmgspeed, 0.0f);
+	b.set (&qfields::mh_c_ent, Ent (xEnt));
+	b.set (&qfields::mh_c_pos, xAt);
+	b.set (&qfields::mh_c_dir, xFwd);
+	b.set (&qfields::mh_way, Str (PR_SetEngineString ("kick")));
+	const float bluntWas = G->vr_melee_blunt;
+	const float slapWas = G->vr_melee_slap;
+	const float blowHandWas = G->vr_melee_blowhand;
+	G->vr_melee_blunt = G->TRUE_;
+	G->vr_melee_slap = G->cVR_OffHand;
+	G->vr_sgib_at = xAt;
+	G->vr_melee_blowhand = 0.0f; // (no held prop's impact rule)
+	qc::VR_Hit_Begin (G->TRUE_, qc::VR_HAND_FOOT, xAt, xFwd); // (QVR_HITKIND_MELEE)
+	const float chan = G->QVR_HS_RIGHT_UPPER_HOLSTER_; // (the off hand's channel: the kick's blow is the off hand's shove)
+	const game::Str snd = qc::VR_Melee_HitSoundOn (Ent (xEnt), QSTRS(53746, "fisthit.wav"), G->cVR_OffHand);
+	qc::VR_SoundVaried (G->self, chan, Str (snd), 1.0f, G->TRUE_);
+	qc::VR_Blunt_HitLayer (G->self, chan, Ent (xEnt));
+	Ent (xEnt).set (&qfields::axhitme, 1.0f);
+	qc::VR_HitBloodSplash (Ent (xEnt), xAt - (xFwd * 4.0f), xDmg);
+	qvr::flatkick::GameReport& report = qvr::flatkick::gameReport ();
+	report.footMelee++;
+	const float blowsWas = G->vr_melee_blows;
+	const float healthWas = E(xEnt)->health;
+	const float r = qc::T_Damage_VRMelee (Ent (xEnt), G->self, G->self, xDmg); // (last: an explosive box removed by it)
+	report.footLanded += (G->vr_melee_blows > blowsWas && G->vr_melee_blow_on.ofs () == xEnt) ? 1 : 0;
+	report.footZone = G->hit_time == G->time ? G->hit_zone : -1.0f;
+	report.footDamage = healthWas - E(xEnt)->health;
+	qc::VR_Hit_End ();
+	G->vr_melee_blunt = bluntWas;
+	G->vr_melee_slap = slapWas;
+	G->vr_melee_blowhand = blowHandWas;
+	return r;
+}
+
 // vr_melee_bash.qc:875
 void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float xHand, float xScale, float xPush)
 {
@@ -1833,6 +1883,14 @@ void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 		// push = push * max(0, monstergroupget(e, MGP_PUSH)); // (its monster group's Shove Push: Combat > Monster Groups)
 		push = push * qbi::max_(0.0f, bi::monstergroupget (e, G->IID_EMPATHY_SHIELDS_));
 	}
+	// (kickmelee2: the kick's foot on the body is a punch's melee hit, VR_FlatKick_Melee; its shove below as before)
+	const bool foot = qvr::flatkick::gameKicking ();
+	if (foot)
+	{
+		qc::VR_FlatKick_Melee (e.ofs (), xAt, xForward, dmg);
+	}
+	else
+	{
 	// VR_Hit_Begin(xKind, xHand, xAt, xForward);
 	qc::VR_Hit_Begin(xKind, xHand, xAt, xForward);
 	// if(T_Damage(e, self, self, dmg) && dmg > 0)
@@ -1844,6 +1902,7 @@ void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 	}
 	// VR_Hit_End();
 	qc::VR_Hit_End();
+	}
 	// float run = 0;
 	run = 0.0f;
 	// vector way = xForward;
@@ -1967,7 +2026,7 @@ void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 	{
 		F(OFS_RETURN) = qc::VR_Hit_Metal(e);
 	}
-	if (t0 || F(OFS_RETURN))
+	if ((t0 || F(OFS_RETURN)) && !foot) // (the foot's hit splashed already)
 	{
 		// VR_HitBloodSplash(e, e.origin + '0 0 16', 4);
 		qc::VR_HitBloodSplash(e, E(e)->origin + glm::vec3(0.0f, 0.0f, 16.0f), 4.0f);
@@ -3229,14 +3288,9 @@ void VR_FlatKick_Strike (int xEnt, glm::vec3 xAt, glm::vec3 xNormal, glm::vec3 x
 	const glm::vec3 org = xAt - (xFwd * 4.0f);
 	if (xEnt != G->world.ofs () && E(xEnt)->takedamage != 0.0f)
 	{
-		Ent (xEnt).set (&qfields::axhitme, 1.0f);
-		qc::VR_HitBloodSplash(Ent (xEnt), org, xDmg);
-		const game::Str snd = qc::VR_Melee_HitSoundOn(Ent (xEnt), QSTRS(53746, "fisthit.wav"), G->cVR_OffHand);
-		qc::VR_SoundVaried(G->self, chan, Str (snd), 1.0f, G->TRUE_);
-		qc::VR_Blunt_HitLayer(G->self, chan, Ent (xEnt));
 		qvr::flatkick::gameReport ().struckSound++;
 		qvr::flatkick::gameReport ().struckDamage += xDmg;
-		qc::T_Damage_VRMelee(Ent (xEnt), G->self, G->self, xDmg); // (last: an explosive box removed by it)
+		qc::VR_FlatKick_Melee(xEnt, xAt, xFwd, xDmg); // (kickmelee2: the foot's melee hit, a body's too)
 		return;
 	}
 	// (A blunt dent: mark 0, its size by the damage, as VR_Melee_WallMark's; on the world and a brush, not on a prop.)

@@ -137,7 +137,20 @@ struct qgv_vr_melee_bash
 	float vr_dv_on; // 4526
 	int _4527[14];
 	float vr_agpar_now; // 4541
-	int _4542[1828];
+	int _4542[305];
+	float vr_melee_slap; // 4847
+	int _4848[14];
+	float hit_time; // 4862
+	float hit_zone; // 4863
+	int _4864[301];
+	float vr_melee_blunt; // 5165
+	int _5166[49];
+	float vr_melee_blows; // 5215
+	int _5216[3];
+	game::Ent vr_melee_blow_on; // 5219
+	int _5220[52];
+	float vr_melee_blowhand; // 5272
+	int _5273[1097];
 	float VR_RAGDOLL_LETGO_SPARE_; // 6370
 	int _6371[100];
 	float VR_BLADE_FROM_AXE_; // 6471
@@ -189,6 +202,8 @@ struct qgv_vr_melee_bash
 	int _8119[2];
 	float vr_kd_stagger_far; // 8121
 	float vr_test_shove_run; // 8122
+	int _8123[1124];
+	glm::vec3 vr_sgib_at; // 9247
 };
 
 #endif
