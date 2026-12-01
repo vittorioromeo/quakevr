@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _GL_TEXMAN_H
 #define _GL_TEXMAN_H
 
+// QVR BEGIN: includes (includes rounds) and C linkage for the C++ files
 #include "q_defs.h"
 #include "q_gl.h"
 #include "gl_model.h"
@@ -29,6 +30,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 //gl_texmgr.h -- fitzquake's texture manager. manages opengl texture images
 
@@ -180,8 +182,10 @@ void GL_DeleteNativeTexture (GLuint texnum);
 void GL_CheckBindCache (void); // QVR: vr_debug_glstate
 void GL_ClearBindings (void);
 
+// QVR BEGIN: C linkage for the C++ files
 #ifdef __cplusplus
 }
 #endif
+// QVR END
 #endif	/* _GL_TEXMAN_H */
 

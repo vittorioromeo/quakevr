@@ -14808,5 +14808,26 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
   vr_seat_test 68/2 ("seat 3 has none of flat play's / the hands' parts made"): the code is identical to origin/next,
   so not this branch's; ROUND26 last recorded 70/0.
 
+## iwmove5: batch B5 (GL glue) isolated and marked (branch agent/iwmove5, 2026-12-01)
+
+- IRONWAIL_ISOLATION.md's five steps on B5 (gl_shaders.h/c, glquake.h, gl_rmain/rmisc/screen/draw/vidsdl/texmgr.c,
+  gl_texmgr.h, image.c/h, draw.h, screen.h, vid.h): every hunk vs base `1eabd0df` marked (76% before, 100% now),
+  `iw_diff.py --check --strict` has no line for them; the batch's diff +5445/-447 became +4091/-450.
+- Moved verbatim to `Quake/vr/iw/` (included at the same place): gl_shaders_strings, _multiview, _deferred, _async,
+  _reload; gl_draw_menurecolor, _texrect, _fillquad, _canvaspixels; gl_rmain_sceneviewport, _stereosingle;
+  gl_screen_seattiles, _nethud, _relight, _drawsbar; gl_texmgr_mipmapodd, _reloadalpha, _skippedbind;
+  gl_vidsdl_fbshadow, _loading; image_decodememory. Draw_KeepMenuGlyphSize's block stays in gl_draw.c (bracketed): it
+  has a function-local `static const` table the statics check rejects under Quake/vr. Hot render paths stay inline
+  (only whole definitions moved). The seat_state allowlist keys of the moved state now name the iw files.
+- gl_shaders.h's GLSL blocks are bracketed; inside a C macro the marker lines are `/* QVR BEGIN: why */ \` and
+  `/* QVR END */ \` (a `//` would end the macro), and one-line markers go before the continuation backslash.
+  gl_screen.c's and gl_vidsdl.c's `// seat-shared:` notes became `// QVR: seat-shared:`.
+- No code change: the 15 files with their iw blocks expanded equal the branch base once comments, whitespace and line
+  splices are stripped. Class d: gl_vidsdl.c's 3 whitespace hunks reverted; the rest is needed (includes rounds, C
+  linkage, splitscreen renames, GLSL ES's uint literals, the counted heap, zone.c's removed NoFill allocs): marked.
+- Tests: targeted baseline (selfchecks, animsmooth, vrtrailer, reload_magcollide, reload_gunshape, xr_runtime) green;
+  xr_runtime failed once ("vr_xr_unfocused_pause 0: the game runs on": a console line not seen) and passed on the rerun
+  (106/0): a flake, not GL glue. Smoke e1m1 with vr_shader_reload (the moved reload and queue code): shaders compiled
+  again, no errors.
 ## vrstartonly (round25)
 - vrstart's four world menu panels showed in Dimension of the Past's start (and any map loaded after vrstart): vr_worldui.cpp readMap() skipped re-reading when cl.worldmodel's pointer matched, but the next map's model reuses the slot. Now keyed on the model pointer, entity text pointer and file name. Checked headless (-game dopa): vrstart 4, e5start 0, start 0, vrstart 4, vrtutorial 5 (its own tutorial panels).
