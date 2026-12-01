@@ -14791,3 +14791,21 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
 
 ## vrstartonly (round25)
 - vrstart's four world menu panels showed in Dimension of the Past's start (and any map loaded after vrstart): vr_worldui.cpp readMap() skipped re-reading when cl.worldmodel's pointer matched, but the next map's model reuses the slot. Now keyed on the model pointer, entity text pointer and file name. Checked headless (-game dopa): vrstart 4, e5start 0, start 0, vrstart 4, vrtutorial 5 (its own tutorial panels).
+
+## iwmove4: batch B4 (model/world drawing) isolated and marked (branch agent/iwmove4, 2026-12-01)
+
+- Batch B4 of `iw_diff.py --batches` (14 files: r_alias, r_world, r_brush, r_sprite, r_part, gl_mesh, gl_model.c/h,
+  gl_rlight, gl_refrag, gl_sky, gl_fog, gl_warp, render.h): 69% -> 100% hunks marked, `--check --strict` silent for them;
+  +5177/-381 -> +3375/-388 vs upstream (r_alias +1930 -> +1172, r_world +1454 -> +844, gl_mesh +386 -> +165). No behaviour change.
+- Moved as they were into `Quake/vr/iw/` (whole new definitions only, included at the same place, so the hot render paths
+  stay in their translation unit): r_alias_meshpool, r_alias_posedbox (posed boxes, cull stats: 531 lines), r_alias_wounds,
+  r_alias_sortdepth; r_world_bmodelwounds, r_world_arrays (merges, pre-merges, the arrays' draws, qfov3's one pass: 364
+  lines), r_world_calltextures, r_world_fragments, r_world_solidsplit, r_world_liquidmesh; r_brush_runtime; r_sprite_copies,
+  r_sprite_soft; gl_mesh_pools; gl_model_surfhash, gl_model_reload, gl_model_entsubmodels, gl_model_aliassortkey;
+  gl_rlight_holdspoint; gl_fog_check. Each block a verbatim run of origin/next's lines; the 14 files with their blocks
+  expanded equal origin/next once comments and whitespace are stripped. 13 seat_state allowlist keys renamed to the blocks.
+- Upstream code that the VR refactors split (R_DrawAliasModel_Real's transform, R_ChooseBModelProgram's dither,
+  R_AddBModelCall's texture choice) stays in place, bracketed. Class d: 3 cosmetic edits reverted (gl_fog.c `;}`,
+  r_world.c `=ent`, `=zfix`); the Hunk_*NoFill calls stay `Hunk_Alloc*` (zone.c has none), marked.
+- Tests: build 0 warnings; smoke e1m1 with the moved commands (vr_fog_check 1002/0, mod_surfhash, r_alias_pool_info);
+  permdecal_test, stereo_single_es_test, animsmooth_test.
