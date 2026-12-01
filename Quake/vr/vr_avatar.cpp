@@ -1747,7 +1747,7 @@ void solveArm(Body& b, int side, const HandPose& handPose)
             {
                 glm::vec3 onLedge{0.f};
                 const float pinned = climb::mantleElbow(hand, onLedge); // (planted: as solved, its place on the ledge)
-                const float most = glm::radians(za::clamp(vr_flat_mantle_elbow_rate.value, 60.f, 1440.f)) * dt * (1.f + 15.f * pinned);
+                const float most = glm::radians(za::clamp(vr_flat_mantle_elbow_rate.value, 60.f, 1440.f)) * dt * (1.f + 7.f * pinned);
                 const float step = wrapPi(solved - drawnSwivel) * (1.f - za::exp(-dt / za::max(1e-4f, ease * (1.f - pinned))));
                 drawnSwivel = wrapPi(drawnSwivel + za::clamp(step, -most, most));
             }

@@ -14874,3 +14874,40 @@ so that pushes are 60% strong as what they are now."
 - VR: DLSS is flat-only (vr_dlss.hpp), so nothing changes for the eyes (vr_upscale_sharpness keeps sharpening FSR/NIS, and RCAS at scale 1 with vr_upscale_sharpen_native). A VR mock run with Upscaling DLSS chosen and FSR sharpening on the eyes ran clean.
 - Tests: vr_dlss_test checks the sharpen passes (every frame above 0, none at 0); dlss_test.sh's DLAA case now runs at Sharpening 0 (4/0 runs, real DLSS). split_upscale_test.sh 94/0, flatscale_test.sh 18/0, settings_page_test 23/0. Flat pair (DLSS Quality, e1m1 start, sharpness 0 vs 0.5, same frame): mean abs diff 0.23/255, 0.4% pixels > 2, Laplacian energy 6.65 -> 7.42 (+12%).
 - Open: the 0.5 default now sharpens DLSS players' view too (it was ignored before); 0 turns it off.
+## The flat mantle: weapons in the hands, the animation in first person, smooth elbows (branch agent/mantle3, 2026-12-01)
+
+His words (flat session 2026-12-01, item 3): "The new third-person mantling animation should keep the held weapons
+following the hands, at the moment they keep their position static which makes them float while the mantling animation is
+playing. Also add an option (on by default) to play the mantling animation even in first-person. The elbows also
+move/rotate too much during the animation, it looks jittery, please make it look more stable/smooth."
+
+- Weapons: an armed hand drawn on the ledge (mantleanim's plant) moved only the hand; its weapon stayed at the controller
+  (22 to 31 units off the wrist). Now setupWeapon (vr_view_weapon.cpp) asks `view_detail::mantleHeld` first: the hand's
+  place on the ledge (`climb::drawnHand`, kept on the arm by keepOnArm) and the weapon's pose moved and turned with it;
+  setupHand draws the hand there (`mantleHeldNow`, the armed turn from it). `climb::drawnHand` now caches its result per
+  frame and controller (Pin::Drawn), so asking twice steps the pin once and answers the same; `climb::mantleArmedHand`
+  says when (the armed hand on a mantle's ledge or easing off it). The muzzle, grips and parts go with the weapon.
+- First person: `vr_flat_mantle_fp` (1; Advanced Settings > Movement > Locomotion > "Mantle Animation in First Person"):
+  the third-person animation in first person too (vr_climb.cpp plantBodyShown: mantleLean leans the body in, the forearms
+  go down, vr_flat_mantle_armed 1 shows the armed hands on the ledge); the camera is unchanged (the lean is the drawn
+  body's only). 0: as before (first person: the hands on the lip, an armed one hidden there).
+- Elbows: the solved elbow swivelled up to 150 degrees in a frame during the reach and the push off (the wrist ease's
+  best swing and the planted elbow's pull changing fast as the palm turns flat and the hand passes the shoulder). Now
+  (vr_avatar.cpp solveArm, after the torso's swing) a mantling arm's elbow swivel about the shoulder-to-wrist line follows
+  the solved one eased (`vr_flat_mantle_elbow_ease` 0.08 s) and at most `vr_flat_mantle_elbow_rate` (360 deg/s; planted on
+  the ledge, by mantleElbow's weight, up to 8x and unsmoothed so the elbow reaches its place), starting from last frame's
+  drawn elbow put on this frame's circle of elbows (not the same angle about a line that swings a quarter turn as the hand
+  passes the shoulder). After the mantle it catches up the same way and lets go within 1.5 degrees (0.6 s at most).
+  Tunables: Debug > Tunables > Mantle Elbow Smoothing, Mantle Elbow Turn Speed.
+- Test: vr_flatmantle_test grew "weapons in the hands on the ledge" (each armed hand's weapon to its drawn wrist, the most
+  change from standing, limit 1.5: was 22 to 31, now 0.06) and "elbows smooth" (each arm's swivel step a frame, last
+  frame's elbow put on this frame's circle, limit 70 degrees: smoothing off 90 to 142, on 26 to 47); the elbows-on-the-ledge
+  check now runs in first person with vr_flat_mantle_fp and allows 3.5 off / 4 over (armed: 5 / 6; the smoothing eases the
+  elbow there, it was 2 / 3). Runs: scratch/mantle3_runs.sh (third person armed, dual, first person armed, empty,
+  smoothing off). The scenario flat_mantle_arms says what to try.
+- Build note: in this tree ninja did not rebuild the .cpp files that include vr_cvars.inc / vr_tunables.inc or
+  vr_view_internal.hpp after those changed (a link error, then stale SeatView layouts drew the hands 100 units off): touch
+  the includers after such a change.
+- Open: the elbow still moves fast (not a flip) for a frame or two as the hand eases back past the shoulder after the push
+  off (the arm folds there); first person armed, lip 48: the off elbow planted 5.9 off its place (the other ledges pass);
+  no screenshots taken (his review in game: the scenario).

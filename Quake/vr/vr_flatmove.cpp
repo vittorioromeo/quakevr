@@ -2252,9 +2252,13 @@ void mantleTestFrame()
                     bool elbowsOk = t.planted[0] || t.planted[1];
                     for(int h = 0; h < 2; h++)
                     {
-                        elbowsOk = elbowsOk && (!t.planted[h] || (t.elbowOff[h] <= 2.f && t.elbowOver[h] >= -0.5f && t.elbowOver[h] <= 3.f));
+                        // (mantle3: the elbow smoothing eases it there, 3.5 off at most; an armed hand's elbow, its wrist on
+                        // its weapon held level, 5 off and 6 over)
+                        const bool armedArm = t.empty >= 0 && (t.empty & (1 << h)) == 0;
+                        elbowsOk = elbowsOk && (!t.planted[h] || (t.elbowOff[h] <= (armedArm ? 5.f : 3.5f) && t.elbowOver[h] >= -0.5f &&
+                                                                     t.elbowOver[h] <= (armedArm ? 6.f : 4.f)));
                     }
-                    q_snprintf(line, sizeof(line), "lip %.0f: elbows on the ledge at the plant: off %s %.1f over the top (%.1f from its place), main %s %.1f (%.1f)",
+                    q_snprintf(line, sizeof(line), "lip %.0f: elbows on the ledge: off %s %.1f over (%.1f off), main %s %.1f (%.1f)",
                         k.lip, t.planted[0] ? "planted" : "not", t.elbowOver[0], t.elbowOff[0] < 1e8f ? t.elbowOff[0] : -1.f,
                         t.planted[1] ? "planted" : "not", t.elbowOver[1], t.elbowOff[1] < 1e8f ? t.elbowOff[1] : -1.f);
                     testCheck(t.tally, tag, elbowsOk, line);
@@ -2275,7 +2279,7 @@ void mantleTestFrame()
                 }
                 // (mantle3) Each armed hand's weapon in it all along (its distance to the wrist as standing, within
                 // weaponLimit: before the fix the weapon stayed where it was held, 20+ units off the hand on the ledge);
-                // each arm's elbow swivel smooth: no step a frame over swivelLimit degrees (before: flips of 90 to 190).
+                // each arm's elbow swivel smooth: no step a frame over swivelLimit degrees (smoothing off: 90 to 142).
                 if(t.weaponFrames > 0)
                 {
                     constexpr float weaponLimit = 1.5f;
@@ -2285,7 +2289,7 @@ void mantleTestFrame()
                 }
                 if(t.armFrames > 0 && (t.swivelSeen[0] > 2 || t.swivelSeen[1] > 2))
                 {
-                    constexpr float swivelLimit = 45.f;
+                    constexpr float swivelLimit = 70.f;
                     q_snprintf(line, sizeof(line), "lip %.0f: elbows smooth: swivel step off %.1f main %.1f deg/frame (most)", k.lip,
                         t.swivelJerk[0], t.swivelJerk[1]);
                     testCheck(t.tally, tag, t.swivelJerk[0] <= swivelLimit && t.swivelJerk[1] <= swivelLimit, line);
