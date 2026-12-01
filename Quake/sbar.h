@@ -23,12 +23,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_SBAR_H
 #define _QUAKE_SBAR_H
 
+// QVR BEGIN: includes (includes rounds) and C linkage for the C++ files
 #include "q_defs.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+// QVR END
 // the status bar is only redrawn if something has changed, but if anything
 // does, the entire thing will be redrawn for the next vid.numpages frames.
 
@@ -50,7 +52,7 @@ void Sbar_IntermissionOverlay (void);
 
 void Sbar_FinaleOverlay (void);
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: C linkage for the C++ files
 }
 #endif
 #endif	/* _QUAKE_SBAR_H */
