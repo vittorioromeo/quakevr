@@ -63,7 +63,8 @@ enum DzUpPhase
 struct DzUp
 {
 	int phase = 0;
-	bool done = false;     // this kind's classes all shown: step 7 moves on to the next kind
+	float back = 7.0f;     // the step it goes back to after them (2: the grunt's, 7: the other kinds')
+	bool done = false;     // this kind's classes all shown: that step moves on
 	float lastW = -1.0f;   // the shield's share last frame
 	float maxStep = 0.0f;  // its largest change in one frame
 	float frames[dzPhases] = {};
@@ -119,16 +120,17 @@ void dzUpShow (Ent g, int from)
 	if (ph >= dzPhases)
 	{
 		dzUp.done = true;
-		qc::VR_AGDZ_Step(7.0f);
+		qc::VR_AGDZ_Step(dzUp.back);
 		return;
 	}
 	g.set (&qfields::frame, dzUp.frames[ph]);
 	qc::VR_AGDZ_Step(11.0f);
 }
 
-void dzUpStart (Ent g)
+void dzUpStart (Ent g, float back)
 {
 	dzUp = DzUp{};
+	dzUp.back = back;
 	for (int ph = 0; ph < dzPhases; ph++)
 	{
 		dzUp.frames[ph] = dzUpFrame(g, ph);
@@ -586,6 +588,13 @@ void VR_AGDZ_Frame ()
 		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float((G->vr_agdz_base / acc) >= want));
 		// VR_AGDZ_CheckForearm(g, "grunt", 4);
 		qc::VR_AGDZ_CheckForearm(Ent (g_), QSTRS(55662, "grunt"), 4.0f);
+		// (dazzleup: then the grunt's pose classes, step 11, and these checks once more)
+		if (!dzUp.done)
+		{
+			dzUpStart(Ent (g_), 2.0f);
+			return;
+		}
+		dzUp.done = false;
 		// if(cvar_hget(cvarh_scratch1) == 232)
 		t0 = qbi::cvar_hget(G->cvarh_scratch1) == 232.0f;
 		if (QI(t0))
@@ -863,7 +872,7 @@ s723162:
 		// (dazzleup: then its pose classes, step 11, before the next kind)
 		if (!dzUp.done)
 		{
-			dzUpStart(Ent (g_));
+			dzUpStart(Ent (g_), 7.0f);
 			return;
 		}
 		dzUp.done = false;
