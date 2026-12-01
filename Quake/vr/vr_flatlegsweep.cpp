@@ -284,7 +284,11 @@ void meet(edict_t* player, edict_t* m, float yaw, float theta, float sign, float
         const float topple = glm::radians(za::clamp(vr_legsweep_topple.value * za::clamp(vr_flat_legsweep_topple.value, 0.f, 4.f) * strength, 0.f, 2000.f));
         result = foegrab::sweepDown(player, m, along, topple, feet, damage);
     }
-    if(result >= 1.f)
+    if(result >= 2.f)
+    {
+        // (An anchored training dummy: it stands, "swept", and the game gave it the sweep's damage itself.)
+    }
+    else if(result >= 1.f)
     {
         r.downs++;
     }
@@ -449,6 +453,14 @@ struct SweepTest
     float rollMost{0.f};               // ... the roll, the most with it (negative: the way the foot sweeps)
     float afterAngle{1e9f};            // the view's angles once it is over (all 0)
     Sweep drawn;
+    // The training dummy (Stage::Dummy): swept free, then anchored.
+    int dummyStep{0};
+    int dummy{0};
+    float anchoredWas{0.f};
+    glm::vec3 dummyAt{0.f};
+    float dummyHpWas{0.f};
+    bool dummyMet[2]{}, dummyDown[2]{}, dummyUp{false};
+    float dummyResult[2]{0.f, 0.f}, dummyLost[2]{-1.f, -1.f};
     int gate{0};
     bool gateKick{false}, gateSweep{false};
     int shot{0};

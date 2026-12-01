@@ -70,7 +70,7 @@ bool shoveTopple(edict_t* m, const glm::vec3& dir, float strength, bool ledge = 
 // `player` swept `m`'s legs along level `sweep`: knocked down (QC VR_LegSweep_Down: a knockdown as the throw's, `damage`
 // dealt), its ragdoll turned over about its feet against the sweep at `topple` rad/s (its top's speed), its feet swept
 // along at `feet` units/s (box3d::ragdollTopple, as the throw's), its arms bracing; the sweeping thing passes through it a
-// moment. Returns the QC's: 1 down, 2 the training dummy (it stands), -2 it can't be knocked down now.
+// moment. Returns the QC's: 1 down, 2 an anchored training dummy (vr_dummy_anchored: it stands), -2 it can't be knocked down now.
 float sweepDown(edict_t* player, edict_t* m, const glm::vec3& sweep, float topple, float feet, float damage);
 
 void preThink(edict_t* ent);

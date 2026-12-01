@@ -45,12 +45,21 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	const FnFrame frame (fnum::VR_LegSweep_Down);
 	float staggering, t0, t1;
 	glm::vec3 was;
-	// if(VR_IsDummy(m))
-	t0 = qc::VR_IsDummy(m) != 0.0f;
+	// sweepdummy (his words 2026-12-01: "Leg sweep (crouch+kick) doesn't seem to work on the training dummy"): the
+	// training dummy goes down like any target (VR_Knockdown_Start; it gets up into its training pose, as after a shove)
+	// unless anchored (vr_dummy_anchored: never knocked down, for recording takes), when it stands on its spot, "swept",
+	// and takes the sweep's kick to its shins (its flinch, its board, its hit sound). (Before: always only "swept".)
+	// if(VR_IsDummy(m) && cvar_hget(cvarh_vr_dummy_anchored))
+	t0 = qc::VR_IsDummy(m) != 0.0f && qbi::cvar_hget(G->cvarh_vr_dummy_anchored) != 0.0f;
 	if (QI(t0))
 	{
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "swept", '0.4 1 0.4', 0.6);
 		bi::floattext (E(m)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(m)->maxs.z + 8.0f)), qstr::swept, glm::vec3(0.400000006f, 1.0f, 0.400000006f), 0.600000024f);
+		// if(xDamage > 0) T_Damage(m, self, self, xDamage);
+		if (xDamage > 0.0f)
+		{
+			qc::T_Damage(m, G->self, G->self, xDamage);
+		}
 		// return 2;
 		return 2.0f;
 	}
