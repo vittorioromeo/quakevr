@@ -14044,3 +14044,19 @@ His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly
   480x270 per tile at 4 seats, 640x180 -> 960x270 at 2; FSR 360x202 -> 480x270). Shots for review:
   `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
 - Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").
+
+## includes14: q_defs.h, q_filefwd.h and GLM without the C runtime's base (branch agent/includes14, 2026-12-01)
+
+Build speed only, no behaviour change (brief includes14; build only, his rule for include work). q_defs.h's stdio/stdlib/
+string/ctype/time were already gone (includes-6); on clang-cl its `<stdint.h>` / `<limits.h>` / `<float.h>` still brought
+the UCRT's base (vcruntime.h, sal.h, corecrt.h). Now `Quake/q_cbase.h` gives the same types and macros from compiler
+builtins (real headers on Android / other compilers), q_filefwd.h declares FILE and time_t without `<sys/types.h>`, and
+the GLM fork's asserts are `GLM_QVR_ASSERT` (`<assert.h>` only without NDEBUG). TUs that reach no runtime header: 8 -> 750
+of 1409 (719 of the 723 game TUs). ~6-7 ms a TU (no PCH): game_rt.h 37.2 -> 29.9 ms, q_defs.h 17.9 -> 12.0, a whole game
+TU (world.cpp) 103 -> 98; full rebuild (Release, PCH, busy machine) 670 -> 600 compile CPU-s, frontend 231 -> 208.
+Tables, census and next steps: BUILD_SPEED.md "includes14".
+
+Checks: syntax-only compile of all 1409 TUs (0 failed), kit build, obj_compare.py --old-tree over all 1409 TUs: 1393
+identical, 0 differ, 16 old-side harness failures (openxr include path, vr_crash.cpp, box3d's C files: as includes13);
+Android build_native.sh (1356/1356). game_idiom_hash not run: every game object identical. Files: Quake/q_cbase.h (new), q_defs.h, q_endian.h, q_filefwd.h, the GLM fork (setup.hpp and 18
+files' assert calls). Scripts (scratch, not committed): census of the first runtime header per TU, interleaved A/B.
