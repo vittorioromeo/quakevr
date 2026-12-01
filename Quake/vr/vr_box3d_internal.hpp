@@ -315,9 +315,12 @@ struct RagdollBodies
     b3Transform packLocal{};
     glm::vec3   packHalf{0.f};
     // An armed humanoid's held weapons, knocked down or staggering (vr_knockdown_gun_collide; vr_box3d_gunbody.cpp): a
-    // box shape each on the hand that holds it (side 0 its main weapon, 1 its left one), its place in that part's body
-    // and its half sizes (metres), until it is dropped, taken, or the body dies.
+    // box shape each on its own light body welded to the hand that holds it (side 0 its main weapon, 1 its left one),
+    // the weld's place in that part's body (set each step to the weapon as drawn) and its half sizes (metres), until it
+    // is dropped, taken, or the body dies.
     za::Array<b3ShapeId, 2>                 gun{b3_nullShapeId, b3_nullShapeId};
+    za::Array<b3BodyId, 2>                  gunBody{b3_nullBodyId, b3_nullBodyId};
+    za::Array<b3JointId, 2>                 gunWeld{b3_nullJointId, b3_nullJointId};
     za::Array<int, 2>                       gunPart{-1, -1};
     za::Array<b3Transform, 2>               gunLocal{};
     za::Array<glm::vec3, 2>                 gunHalf{glm::vec3{0.f}, glm::vec3{0.f}};
@@ -1653,9 +1656,13 @@ void                createRagdollPack(RagdollBodies& r, edict_t* ent, int num, c
 // its parts); taken off when the weapon leaves the hand or the body dies (updateRagdollGuns, each step's write).
 void createRagdollGuns(RagdollBodies& r, edict_t* ent, int num, const Slot& s);
 void updateRagdollGuns(RagdollBodies& r, edict_t* ent);
-// ... and refitted to the weapons as drawn on their hands (hitreact::ragdollWeaponStep) after each step's publish, when
-// one drifts off it (the hand's vertices blend over its forearm and fingers: not rigid on its part).
+// ... and their welds set to the weapons as drawn on their hands (hitreact::ragdollWeaponStep) after each step's
+// publish (the hand's vertices blend over its forearm and fingers: not rigid on its part).
 void fitRagdollGuns(RagdollBodies& r, edict_t* ent, const Slot& s);
+// ... and their bodies gone with the ragdoll's (its teardown).
+void destroyRagdollGuns(RagdollBodies& r);
+// The ragdoll part a body of `r` is (its gun bodies: the hand part they are welded to); -1 none.
+[[nodiscard]] int partOfBody(const RagdollBodies& r, b3BodyId body);
 // Whether ragdoll `r`'s gun shape (catGun) meets its own part `part` (selfMeets): its torso, head, legs and upper arms,
 // never a hand or a forearm (the hands on it), with vr_knockdown_gun_collide on.
 [[nodiscard]] bool gunMeets(const RagdollBodies& r, int part);

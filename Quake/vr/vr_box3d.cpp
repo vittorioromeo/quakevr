@@ -541,6 +541,7 @@ void destroyBody(Slot& s)
         RagdollBodies& r = world->ragdolls[static_cast<za::SizeT>(s.ragdoll)];
         dropGrabsOf(r.num);
         ragactive::end(r.active); // (its pin's anchor)
+        destroyRagdollGuns(r);    // (its held weapons' bodies: vr_box3d_gunbody.cpp)
         for (int b = 0; b < r.count; b++)
         {
             const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
