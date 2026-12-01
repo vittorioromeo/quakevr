@@ -1267,6 +1267,8 @@ struct ArmEase
     bool reachValid[2]{false, false};
     float stretched[2]{1.f, 1.f};      // the arm's stretch taken, last solved (1: none; up to armStretchNow)
     float wristGap[2]{0.f, 0.f};       // (climbfix) units from the drawn wrist to the arm's end, your own body last solved
+    float upperLen[2]{0.f, 0.f};       // (mantleanim) the upper arm's and the forearm's lengths, unstretched (world units),
+    float foreLen[2]{0.f, 0.f};        // your own body last solved
 };
 ArmEase armEase;
 
@@ -1297,7 +1299,11 @@ ArmEase armEase;
     float& held = armEase.flatHeld[side];
     const bool keepStretch = onBlade || view::embedEasing(side);
     held = keepStretch ? za::max(held, now) : za::max(now, held - dt / ease * 0.5f);
-    return za::max(now, held);
+    const float most = za::max(now, held);
+    // (mantleanim, his flat note 2026-12-01: the mantle "causes the arms to stretch in a very unnatural way") A hand on a
+    // flat mantle's ledge (easing on or off it too): at most vr_flat_mantle_arm_stretch (keepOnArm keeps it on the arm).
+    const float mantle = climb::mantleArms(side == 0 ? HAND_OFF : HAND_MAIN);
+    return mantle > 0.f ? za::min(most, za::clamp(vr_flat_mantle_arm_stretch.value, 1.f, 1.5f)) : most;
 }
 
 // Body tracking's fit of the arm (vr_bodytrack_arm_fit): the clavicle turns at most this far (degrees) towards the
@@ -1431,6 +1437,11 @@ void solveArm(Body& b, int side, const HandPose& handPose)
     // of it does the hand leave the arm.
     float a = lengths.upper;
     float l = lengths.fore;
+    if(!posingOther())
+    {
+        armEase.upperLen[side] = a; // (mantleanim: climb::mantlePlant's elbow on the ledge)
+        armEase.foreLen[side] = l;
+    }
     float d = glm::distance(wrist, u.pos);
     const float maxStretch = armStretchNow(side);
     // (embedArmPastCm: from where the hand is going on a blade, view::embedPinLead, not where it is drawn on its way there.)
@@ -1613,6 +1624,17 @@ void solveArm(Body& b, int side, const HandPose& handPose)
         const glm::vec3 way = safeNormalize(uOut * wide + uDown * downW, uOut);
         pole = glm::mix(pole, way * glm::length(pole), ropeShare);
         flatElbow = za::max(flatElbow, ropeShare);
+    }
+    // (mantleanim) A flat mantle's forearm laid on the ledge (climb::mantleElbow): the elbow towards its place there, from the
+    // middle of the shoulder-to-wrist line; the wrist's ease below leaves it.
+    if(glm::vec3 onLedge{0.f}; easeWrists && !posingOther())
+    {
+        if(const float w = climb::mantleElbow(side == 0 ? HAND_OFF : HAND_MAIN, onLedge); w > 0.f)
+        {
+            const glm::vec3 way = safeNormalize(onLedge - (u.pos + ikWrist) * 0.5f, -UP);
+            pole = glm::mix(pole, way * glm::length(pole), w);
+            flatElbow = za::max(flatElbow, w);
+        }
     }
     glm::vec3 elbow = twoBone(u.pos, ikWrist, a, l, pole, ropeShare > 0.f ? worldOut : lateral, bend);
 
@@ -2295,9 +2317,21 @@ void solveDoll(Body& b, const DollPose& d, const HandPose handPoses[2], glm::mat
     }
 }
 
-glm::vec3 pose(const hands::State& s, qmodel_t* model, const entity_t* ent, const HandPose handPoses[2], bool legs)
+// (mantleanim) The state your body is posed from: in third person over a flat mantle's ledge, its head and box leant in
+// (climb::mantleLean: the box's middle stands 16 off the face, the chest goes against it), the hands where they are.
+hands::State leantState; // seat-shared: a scratch copy, filled and used within one pose() call
+
+glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, const HandPose handPoses[2], bool legs)
 {
     QVR_PROFILE("avatar IK");
+    const glm::vec3 lean = posingOther() || !localFlat() ? glm::vec3{0.f} : climb::mantleLean(sIn.head);
+    if(lean != glm::vec3{0.f})
+    {
+        leantState = sIn;
+        leantState.head += lean;
+        leantState.playerOrigin += lean;
+    }
+    const hands::State& s = lean != glm::vec3{0.f} ? leantState : sIn;
     Body b;
     const ModelInfo* known = infoOf(model);
     bareArms = known && known->bare;
@@ -2830,6 +2864,17 @@ float armWristGap(int hand)
 float armStretched(int hand)
 {
     return hand == 0 || hand == 1 ? armEase.stretched[hand] : 1.f;
+}
+
+bool armBones(int hand, float& upper, float& fore)
+{
+    if(hand != 0 && hand != 1)
+    {
+        return false;
+    }
+    upper = armEase.upperLen[hand];
+    fore = armEase.foreLen[hand];
+    return upper > 0.f && fore > 0.f;
 }
 
 bool forearmFrame(int hand, float along, ForearmFrame& out)

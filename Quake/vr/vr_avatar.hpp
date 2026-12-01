@@ -216,6 +216,9 @@ void embedArmPastFrom(int hand, glm::vec3& seen, glm::vec3& eye);
 // The stretch the arm of `hand` took to reach its drawn wrist, as last solved: 1 none, up to vr_body_arm_stretch (or the
 // blade's, or a flat spear thrust's vr_flat_thrust_arm_stretch).
 [[nodiscard]] float armStretched(int hand);
+// (mantleanim) The arm of `hand`'s upper arm and forearm, unstretched (world units), as last solved for your own body;
+// false: not solved yet.
+[[nodiscard]] bool armBones(int hand, float& upper, float& fore);
 // (climbfix) How far (world units) the drawn hand's wrist is from the end of its drawn arm, as last solved for your own body:
 // 0 while the arm reaches it; past all of the arm's reach (stretch, shoulder, soft reach) the hand shows off the wrist.
 [[nodiscard]] float armWristGap(int hand);

@@ -13972,6 +13972,43 @@ default."
 - Open: the dead camera's arm is the live one (56 behind at the look's pitch); a lying body can fill the view until the
   mouse looks down; a death-specific distance or pitch could follow if he wants one.
 
+## The flat mantle's arms: forearms on the ledge, the body leant in, a slower push up (branch agent/mantleanim, 2026-12-01)
+
+His words (flat session 2026-12-01, item 6, attachment fb1201t_2_mantle.webp): "The mantling animation also causes the
+arms to stretch in a very unnatural way, please rework it to look natural in third person (see attachment 2). Maybe make
+it a tad slower and try designing it around putting the elbows/forearms on the ledge instead of grabbing it with the
+fingers to make it more realistic and also visible when holding weapons."
+
+Why it stretched: the box's middle is 16 units off the ledge's face, the drawn shoulders about 20 off its lip, the arms
+16.3 units long (8.6 + 7.7): the hands pinned on the lip took the arms to vr_body_arm_stretch (1.5), and the body rising
+past them at 250 u/s left them hanging down at full stretch.
+
+- Hands (vr_climb.cpp mantlePlant, the client's drawnHand on a flat mantle's hold): reaching, the palm flat on the top
+  just in from the lip (no fingers curled over it); once the shoulder is vr_flat_mantle_elbow_rise (0.3) of the upper arm
+  over the top and near enough for the upper arm to reach it, the forearm goes down (0.06 s): the elbow where the upper
+  arm meets the top (at least vr_flat_mantle_elbow_in 1.5 in from the lip), the forearm in from it, the palm at its end;
+  planted it stays, the body pushing up on it, and pushes off at vr_flat_mantle_release (1.04) of the arm's length.
+  The arm's IK pole goes to the planted elbow (vr_avatar.cpp solveArm, climb::mantleElbow).
+- Stretch: while a hand is on the ledge its arm stretches at most vr_flat_mantle_arm_stretch (1.04; armStretchNow),
+  keepOnArm keeping the wrist on it.
+- Armed hands (vr_flat_mantle_armed 1): the server puts every hand on the ledge (flatMantleHands); an armed one is drawn
+  there in third person (2: in first person too, 0: never), its weapon held level along the ledge.
+- Third person: the drawn body leans in (climb::mantleLean, vr_flat_mantle_lean 24 units at most: the shoulders to 2
+  units off the lip; display only) and its trunk bends forward about the neck (vr_avatar_pitch.cpp PitchSource::Mantle,
+  vr_flat_mantle_pitch 30 degrees by the lean's share) so the hips stay off the face; both go as the body goes over.
+  In first person nothing leans: the shoulders stay 16+ off the face, so the hands go on the lip and push (no elbows down).
+- Timing (gameplay, flat only): vr_flat_mantle_duration 0.45 s (was the headset's 0.3), and vr_flat_mantle_push_share 0.5
+  of it is spent with the shoulders from the top to 18 units over it (pmove::Mantle zoneFrom/zoneTo/zoneShare, a
+  piecewise time warp in mantleStep; sent with the mantle in the prediction message): the pull up to it and the roll over
+  are quicker than before (0.225 s for ~83 units, was 0.3 s for ~101). 0 share: even, as before. The headset's mantle
+  is unchanged (0.3 s, even).
+- Test: vr_flatmantle_test grew the arm checks (the body drawn): each arm within the mantle's stretch and its wrist on it
+  (armed wrists up to 2.5 off), and in third person each planted elbow within 2 units of its place and 3 over the top;
+  `vr_flatmantle_test <case> <frames>` screenshots every that many frames while it mantles. Third person drawn: 27
+  passed, 0 failed; first person undrawn (flatslide_test's cases): hands' bits updated to both hands (armed on).
+- Open: the frame strip (`vr_flatmantle_test 1 4` with -Out) gave "no screenshots" in the headless run: not looked into;
+  an armed hand's wrist leaves its arm by up to 2.3 units for a few frames as it goes back to its weapon pose after the
+  push off with the body still leant in; VR's body is unchanged (its hands are the controllers; not checked).
 ## DLSS, flat TAA and FSR in each splitscreen tile (branch agent/splitdlss, 2026-12-01)
 
 His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly applied in splitscreen mode."
