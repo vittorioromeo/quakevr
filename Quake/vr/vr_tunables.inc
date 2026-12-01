@@ -2247,7 +2247,7 @@ QVR_TUNABLE(vr_flat_legsweep_twist, "0.3") // The trunk turns with the foot: thi
 QVR_TUNABLE(vr_flat_legsweep_hands_down, "6") // Units both hands go down (towards the floor, for balance).
 QVR_TUNABLE(vr_flat_legsweep_hands_fwd, "3") // Units both hands go forward.
 QVR_TUNABLE(vr_flat_legsweep_hands_swing, "5") // Units both hands swing to the side away from the foot (the counter-move), at the arc's ends.
-QVR_TUNABLE(vr_flat_legsweep_cam_follow, "1") // How much of the body's motion the view follows (0 none).
+QVR_TUNABLE(vr_flat_legsweep_cam_follow, "0.25") // How much of the body's motion the view follows (0 none).
 QVR_TUNABLE(vr_flat_legsweep_cam_pitch, "10") // Degrees the view tips down with the lean (negative: up).
 QVR_TUNABLE(vr_flat_legsweep_cam_down, "3") // Units the eye goes down with the lean.
 QVR_TUNABLE(vr_flat_legsweep_cam_yaw, "0.25") // The view turns with the foot: this share of its angle (negative: against it).
