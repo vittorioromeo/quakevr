@@ -13741,3 +13741,29 @@ QUEST_OPTIMISATIONS.md "Scenario survey on beta7". GPU: the world shader is the 
 server, alias submission in every scene, and (new) the spatial audio mix at 4.2-5.2 ms a frame in ad_tears. No code
 changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
 Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.
+
+## lifts2: a lift waits while a monster stands under it and never hurts one (branch agent/lifts2, 2026-12-01)
+
+His words (flat session 2026-12-01, item 1): "Alerted/hostile enemies still seem to navigate under lifts if the player is
+above, causing them to be hurt by the lift as it goes down. We had some work to prevent this, but it doesn't seem to work
+reliably."
+
+- **Looked for:** a new test, `vr_shaft_crushtest <name> <shaft|-1> <classname> <trials> [hold] [seed] [under]`
+  (vr_navshaft.cpp, run each server frame from nav::serverFrame): he rides a lift up and stays on it 8 s while a monster
+  placed below (seeded, 17-240 units out, in sight of the shaft) chases him, then steps off and the lift comes down.
+  Checks: never under the raised lift (its box in the footprint, below the underside), no bounce, not hurt by it (health
+  lost while touching the lift). Shafts: e1m1 1, e2m3 1, e2m4 2, e2m5 1, e3m1 1, e3m2 1 (a door); every other id1 plat
+  is a column (travel = height - 8: nothing fits under it; `developer 1` now prints each mover's verdict). The liftshaft
+  avoidance held in nearly every trial (grunts, knights, dogs; `under 1`, put under the lift as he steps off: out in
+  0.5 s). The walk-under was seen once: an e2m3 knight 19 frames (0.26 s), out before the lift moved.
+- **Fix (the lift stops instead of crushing):** `plat_go_down` (plats.cpp) at rest waits while a live monster stands
+  under the plat (`navshaft::monsterUnder`), checked every 0.25 s, sending it out (VR_Shaft_Blocked's flee), at most
+  `vr_shaft_lift_wait` seconds (new, 6; Debug > Tunables "Lift Waits for Monsters Under It"; 0: Quake's). `plat_crush`
+  still sends the plat back from a monster it meets but no longer hurts it (players still take Quake's 1). A monster that
+  never leaves (`under 2`, its AI held) has the lift come down after the wait and go back: never hurt.
+- **Tests (vr_shaft_crushtest):** knights 4 trials each, seed 12: e1m1 8/0, e2m4 16/0, e3m1 8/0, e2m3 7/1 (the 19
+  frames above), e2m5 7/1 (12 health lost beside the lift, 0 bounces: not the plat's damage, now gone; not traced).
+  Grunts chasing 6 trials: e1m1 12/0, e2m4 24/0. under 1 grunts: e1m1 8/0, e2m4 16/0, e2m5 8/0. under 2 (held) e1m1 4/0
+  (`vr_shaft_lift_wait 0`: 2 passed 2 failed, hurt by 1). Scene `shaft_crush` (e1m1, a knight).
+- **Open:** the e2m3 walk-under (a knight's lunge or leap rather than SV_movestep, likely) and e2m5's 12 health not
+  traced; doors and trains as shafts (e3m2's door, AD's and Copper's movers) keep Quake's crush.
