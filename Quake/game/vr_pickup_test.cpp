@@ -2730,7 +2730,10 @@ void VR_PalmGrabTest_Frame (Ent self)
 			// VR_PalmGrabTest_Off(0);
 			qc::VR_PalmGrabTest_Off(0.0f);
 			// if(palmgrab_frames == 19 && palmgrab_step == 6)
-			if (!((G->palmgrab_frames == 19.0f) && (G->palmgrab_step == 6.0f))) goto s249298;
+			if (!((G->palmgrab_frames == 19.0f) && (G->palmgrab_step == 6.0f)))
+			{
+				return;
+			}
 			// localcmd("vr_test_handcontact 0 1\n");
 			bi::localcmd (qstr::vr_test_handcontact_0_1_nl);
 			// };
@@ -2779,7 +2782,6 @@ void VR_PalmGrabTest_Frame (Ent self)
 		}
 		// };
 	}
-s249298:
 }
 
 // vr_pickup_test.qc:1197

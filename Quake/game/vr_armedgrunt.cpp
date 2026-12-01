@@ -5940,7 +5940,10 @@ void VR_AG_AtkFrame (float n)
 		{
 			// if(VR_AG_RefireReady(q))
 			t0 = qc::VR_AG_RefireReady(Ent (q)) != 0.0f;
-			if (!QI(t0)) goto s655031;
+			if (!QI(t0))
+			{
+				return;
+			}
 			// VR_AG_ShootProp(q);
 			qc::VR_AG_ShootProp(Ent (q));
 			// };
@@ -5967,7 +5970,6 @@ void VR_AG_AtkFrame (float n)
 		}
 		// };
 	}
-s655031:
 }
 
 // vr_armedgrunt.qc:2569

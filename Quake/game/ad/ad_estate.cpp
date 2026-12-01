@@ -151,27 +151,30 @@ void ad_entity_state_use ()
 		{
 			qc::ad_entity_state_on();
 			// else if (other.ad_estate_trigger & ad_ESTATE_OFF) ad_entity_state_off();
-			goto s446113;
+			return;
 		}
 		if ((float)((int)E(G->other)->ad_estate_trigger & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			qc::ad_entity_state_off();
 			// else if (other.ad_estate_trigger & ad_ESTATE_DISABLE) ad_entity_state_disable();
-			goto s446113;
+			return;
 		}
 		if ((float)((int)E(G->other)->ad_estate_trigger & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
 			qc::ad_entity_state_disable();
 			// else if (other.ad_estate_trigger & ad_ESTATE_RESET) ad_entity_state_reset();
-			goto s446113;
+			return;
 		}
 		if ((float)((int)E(G->other)->ad_estate_trigger & (int)G->FL_CLIENT_) != 0.0f)
 		{
 			qc::ad_entity_state_reset();
 			// else if (other.ad_estate_trigger & ad_ESTATE_AFRAME) ad_entity_state_aframe();
-			goto s446113;
+			return;
 		}
-		if (!((float)((int)E(G->other)->ad_estate_trigger & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)) goto s446113;
+		if (!((float)((int)E(G->other)->ad_estate_trigger & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f))
+		{
+			return;
+		}
 		qc::ad_entity_state_aframe(game::self ());
 		// };
 		return;
@@ -198,7 +201,6 @@ void ad_entity_state_use ()
 	// else ad_entity_state_off();
 	qc::ad_entity_state_off();
 	// };
-s446113:
 }
 
 // ad/ad_estate.qc:108

@@ -413,7 +413,10 @@ void ad_xxshub_shakeframe (Ent self)
 		// self.count = self.count + 1;
 		self.set (&qfields::count, self->count + 1.0f);
 		// if (self.count > 2) {
-		if (!(self->count > 2.0f)) goto s603331;
+		if (!(self->count > 2.0f))
+		{
+			return;
+		}
 		// self.ad_attack_finished = time + 2 + 2*random();
 		t0 = G->time + 2.0f;
 		t1 = QI(2.0f * qbi::random());
@@ -431,7 +434,6 @@ void ad_xxshub_shakeframe (Ent self)
 	// else self.frame = $shake1 + self.ad_walkframe;
 	self.set (&qfields::frame, 46.0f + self->ad_walkframe);
 	// };
-s603331:
 }
 
 // ad/ad_mon_bossxxshub.qc:238

@@ -1377,7 +1377,7 @@ void supsham_melee (Ent self)
 			// supsham_smash1();
 			qc::supsham_smash1(self);
 			// else if(random() < 0.5)
-			goto s406395;
+			return;
 		}
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
@@ -1385,7 +1385,7 @@ void supsham_melee (Ent self)
 			// supsham_swingl1();
 			qc::supsham_swingl1(self);
 			// else
-			goto s406395;
+			return;
 		}
 		// supsham_swingr1();
 		qc::supsham_swingr1(self);
@@ -1410,14 +1410,14 @@ void supsham_melee (Ent self)
 			// supsham_swingr1();
 			qc::supsham_swingr1(self);
 			// else if(chance < 0.9)
-			goto s406395;
+			return;
 		}
 		if (chance < 0.899999976f)
 		{
 			// supsham_swingl1();
 			qc::supsham_swingl1(self);
 			// else
-			goto s406395;
+			return;
 		}
 		// supsham_smash1();
 		qc::supsham_smash1(self);
@@ -1442,7 +1442,6 @@ void supsham_melee (Ent self)
 	// self.wait = time + 3;
 	self.set (&qfields::wait, G->time + 3.0f);
 	// };
-s406395:
 }
 
 // vr_mg3_supershambler.qc:369

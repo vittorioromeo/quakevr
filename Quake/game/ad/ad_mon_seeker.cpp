@@ -875,7 +875,7 @@ void ad_seek_attack (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 					// ad_launch_plasma(ad_org, ad_dir, ad_CT_PROJ_PLASMA, self.ad_attack_speed);
 					qc::ad_launch_plasma(self, ad_org, ad_dir, G->ad_CT_PROJ_PLASMA, self->ad_attack_speed);
 					// else {
-					goto s580735;
+					return;
 				}
 				// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
 				qc::sound(self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
@@ -891,7 +891,6 @@ void ad_seek_attack (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 		}
 		// };
 	}
-s580735:
 }
 
 // ad/ad_mon_seeker.qc:402
@@ -1100,7 +1099,7 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 					// ad_seek_arm_explode();
 					qc::ad_seek_arm_explode(self);
 					// else {
-					goto s581018;
+					return;
 				}
 				// self.state = ad_SEEKER_ARMS_RIGHT;
 				self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -1113,7 +1112,7 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 				// ad_seek_arm_explode();
 				qc::ad_seek_arm_explode(self);
 				// else {
-				goto s581018;
+				return;
 			}
 			// ad_particle_dust(ad_inflictor.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 			t0 = qbi::random() * 10.0f;
@@ -1138,7 +1137,6 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 		qc::ad_SpawnProjectileSmoke(E(ad_inflictor)->origin, 150.0f, 50.0f, 150.0f);
 	}
 	// };
-s581018:
 }
 
 // ad/ad_mon_seeker.qc:526

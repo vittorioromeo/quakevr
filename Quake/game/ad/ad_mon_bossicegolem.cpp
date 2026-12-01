@@ -661,7 +661,10 @@ void ad_iceg_walkframe (Ent self)
 		{
 			// if (ad_iceg_CheckTether()) ad_movetogoal(self.lip);
 			t0 = qc::ad_iceg_CheckTether(self) != 0.0f;
-			if (!QI(t0)) goto s607950;
+			if (!QI(t0))
+			{
+				return;
+			}
 			qc::ad_movetogoal(self, self->lip);
 			// };
 			return;
@@ -670,7 +673,6 @@ void ad_iceg_walkframe (Ent self)
 		qc::ad_movetogoal(self, self->lip);
 	}
 	// };
-s607950:
 }
 
 // ad/ad_mon_bossicegolem.qc:306
@@ -772,7 +774,7 @@ void ad_iceg_runframe ()
 		{
 			qc::ad_ai_run(0.0f);
 			// else ad_ai_run(self.lip);
-			goto s608035;
+			return;
 		}
 		qc::ad_ai_run(E(G->self)->lip);
 		// };
@@ -781,7 +783,6 @@ void ad_iceg_runframe ()
 	// else ad_ai_run(self.lip);
 	qc::ad_ai_run(E(G->self)->lip);
 	// };
-s608035:
 }
 
 // ad/ad_mon_bossicegolem.qc:346

@@ -911,13 +911,14 @@ void door_do (game::Fn action)
 	// starte = self;
 	starte = G->self.ofs ();
 	// action ();
-s396704:
-	frame.loop ();
-	QCALLD(action);
-	// self = self.enemy;
-	G->self = E(G->self)->enemy;
-	// } while ((self != starte) && (self != world));
-	if ((G->self.ofs () != starte) && (G->self != G->world)) goto s396704;
+	do
+	{
+		frame.loop ();
+		QCALLD(action);
+		// self = self.enemy;
+		G->self = E(G->self)->enemy;
+		// } while ((self != starte) && (self != world));
+	} while ((G->self.ofs () != starte) && (G->self != G->world));
 	// };
 }
 
@@ -1367,19 +1368,20 @@ void ghost_think (Ent self)
 	e = self->owner.ofs ();
 	starte = e;
 	// value = sin_interpolate(((time+e.delay)* e.speed) * 10);
-s397053:
-	frame.loop ();
-	value = qc::sin_interpolate(((G->time + E(e)->delay) * E(e)->speed) * 10.0f);
-	// value2 = sin_interpolate(((time+e.delay)* e.speed * 12));
-	value2 = qc::sin_interpolate(((G->time + E(e)->delay) * E(e)->speed) * 12.0f);
-	// e.alpha = ((value2 + 1) * 0.2) + 0.2;
-	Ent (e).set (&qfields::alpha, ((value2 + 1.0f) * 0.200000003f) + 0.200000003f);
-	// e.velocity_z = (value * 5);
-	QSETF(e, fld::velocity_z, 397073, value * 5.0f);
-	// e = e.oldenemy;
-	e = E(e)->oldenemy.ofs ();
-	// }while(e != world && e != starte);
-	if ((e != G->world.ofs ()) && (e != starte)) goto s397053;
+	do
+	{
+		frame.loop ();
+		value = qc::sin_interpolate(((G->time + E(e)->delay) * E(e)->speed) * 10.0f);
+		// value2 = sin_interpolate(((time+e.delay)* e.speed * 12));
+		value2 = qc::sin_interpolate(((G->time + E(e)->delay) * E(e)->speed) * 12.0f);
+		// e.alpha = ((value2 + 1) * 0.2) + 0.2;
+		Ent (e).set (&qfields::alpha, ((value2 + 1.0f) * 0.200000003f) + 0.200000003f);
+		// e.velocity_z = (value * 5);
+		QSETF(e, fld::velocity_z, 397073, value * 5.0f);
+		// e = e.oldenemy;
+		e = E(e)->oldenemy.ofs ();
+		// }while(e != world && e != starte);
+	} while ((e != G->world.ofs ()) && (e != starte));
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// }
@@ -1398,36 +1400,37 @@ void ghost_think_OLD (Ent self)
 	// float caunt = 0;
 	caunt = 0.0f;
 	// value = ghost_func(time+e.delay, e.speed);
-s397087:
-	frame.loop ();
-	value = qc::ghost_func(G->time + E(e)->delay, E(e)->speed);
-	// value2 = ghost_func(time+e.delay, e.speed * 0.5);
-	value2 = qc::ghost_func(G->time + E(e)->delay, E(e)->speed * 0.5f);
-	// e.alpha = (value2 * 0.5) + 0.3;
-	Ent (e).set (&qfields::alpha, (value2 * 0.5f) + 0.300000012f);
-	// dist = e.origin_z - e.oldorigin_z;
-	dist = E(e)->origin.z - E(e)->oldorigin.z;
-	// if(dist > 15){
-	if (dist > 15.0f)
+	do
 	{
-		// e.dmg = -10;
-		Ent (e).set (&qfields::dmg, -10.0f);
-		// }else if(dist < -15){
-	}
-	else if (dist < -15.0f)
-	{
-		// e.dmg = 10;
-		Ent (e).set (&qfields::dmg, 10.0f);
-	}
-	// e.velocity_z = ((value - 0.5) * 50) + e.dmg;
-	t0 = ((value - 0.5f) * 50.0f) + E(e)->dmg;
-	QSETF(e, fld::velocity_z, 397121, t0);
-	// caunt = caunt + 1;
-	caunt = caunt + 1.0f;
-	// e = e.oldenemy;
-	e = E(e)->oldenemy.ofs ();
-	// } while(e != world && e != starte);
-	if ((e != G->world.ofs ()) && (e != starte)) goto s397087;
+		frame.loop ();
+		value = qc::ghost_func(G->time + E(e)->delay, E(e)->speed);
+		// value2 = ghost_func(time+e.delay, e.speed * 0.5);
+		value2 = qc::ghost_func(G->time + E(e)->delay, E(e)->speed * 0.5f);
+		// e.alpha = (value2 * 0.5) + 0.3;
+		Ent (e).set (&qfields::alpha, (value2 * 0.5f) + 0.300000012f);
+		// dist = e.origin_z - e.oldorigin_z;
+		dist = E(e)->origin.z - E(e)->oldorigin.z;
+		// if(dist > 15){
+		if (dist > 15.0f)
+		{
+			// e.dmg = -10;
+			Ent (e).set (&qfields::dmg, -10.0f);
+			// }else if(dist < -15){
+		}
+		else if (dist < -15.0f)
+		{
+			// e.dmg = 10;
+			Ent (e).set (&qfields::dmg, 10.0f);
+		}
+		// e.velocity_z = ((value - 0.5) * 50) + e.dmg;
+		t0 = ((value - 0.5f) * 50.0f) + E(e)->dmg;
+		QSETF(e, fld::velocity_z, 397121, t0);
+		// caunt = caunt + 1;
+		caunt = caunt + 1.0f;
+		// e = e.oldenemy;
+		e = E(e)->oldenemy.ofs ();
+		// } while(e != world && e != starte);
+	} while ((e != G->world.ofs ()) && (e != starte));
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// }

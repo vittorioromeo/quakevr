@@ -301,7 +301,10 @@ void AD_MonstersTestFrame ()
 		// entity m = AD_MT_Find();
 		m = qc::AD_MT_Find().ofs ();
 		// if(m != world)
-		if (!(m != G->world.ofs ())) goto s639267;
+		if (!(m != G->world.ofs ()))
+		{
+			return;
+		}
 		// entity oldSelf = self;
 		// self = p;
 		{
@@ -386,7 +389,6 @@ void AD_MonstersTestFrame ()
 		}
 		// };
 	}
-s639267:
 }
 } // namespace qc
 

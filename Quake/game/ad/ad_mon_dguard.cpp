@@ -2093,7 +2093,7 @@ void ad_dguard_melee (Ent self)
 		{
 			qc::ad_dguard_atk1(self);
 			// else ad_dguard_atkB1();
-			goto s557060;
+			return;
 		}
 		qc::ad_dguard_atkB1(self);
 		// };
@@ -2110,7 +2110,6 @@ void ad_dguard_melee (Ent self)
 	// else ad_dguard_runatkB1();
 	qc::ad_dguard_runatkB1(self);
 	// };
-s557060:
 }
 
 // ad/ad_mon_dguard.qc:332

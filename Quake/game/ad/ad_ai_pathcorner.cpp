@@ -821,7 +821,7 @@ void ad_path_corner_touch ()
 		{
 			qc::ad_path_corner_stop();
 			// else if (self.wait > 0) {
-			goto s468758;
+			return;
 		}
 		if (E(G->self)->wait > 0.0f)
 		{
@@ -835,7 +835,7 @@ void ad_path_corner_touch ()
 			// other.nextthink = time + 0.05;
 			G->other.set (&qfields::nextthink, G->time + 0.0500000007f);
 			// else {
-			goto s468758;
+			return;
 		}
 		// other.ideal_yaw = vectoyaw(other.goalentity.origin - other.origin);
 		bi::vectoyaw (E(E(G->other)->goalentity)->origin - E(G->other)->origin);
@@ -848,7 +848,6 @@ void ad_path_corner_touch ()
 	// else ad_path_corner_stop();
 	qc::ad_path_corner_stop();
 	// };
-s468758:
 }
 
 // ad/ad_ai_pathcorner.qc:451

@@ -2916,7 +2916,10 @@ void dw_d2_think (Ent self)
 			Ent (sh).set (&qfields::alpha, 0.100000001f * (E(sh)->frame - 15.0f));
 		}
 		// if(e >= 1.1)
-		if (!(e >= 1.10000002f)) goto s831749;
+		if (!(e >= 1.10000002f))
+		{
+			return;
+		}
 		// self.avelocity = '0 0 0';
 		self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.state = DW_D2_TELEPORT;
@@ -2950,7 +2953,10 @@ void dw_d2_think (Ent self)
 		// sh.frame = self.frame;
 		Ent (sh).set (&qfields::frame, self->frame);
 		// if(e >= 1.5)
-		if (!(e >= 1.5f)) goto s831749;
+		if (!(e >= 1.5f))
+		{
+			return;
+		}
 		// self.frame = 0;
 		self.set (&qfields::frame, 0.0f);
 		// sh.frame = 0;
@@ -2978,7 +2984,6 @@ void dw_d2_think (Ent self)
 		qc::dw_d2_fly(self);
 	}
 	// };
-s831749:
 }
 
 // dwell/dw_bosses.qc:456
@@ -4098,80 +4103,81 @@ void DW_HellStart (Ent self, float row)
 	}
 	p = ternary;
 	// if(!each || (p.health > 0 && p.deadflag == DEAD_NO))
-s832821:
-	frame.loop ();
-	t0 = !each;
-	if (!QI(t0))
+	do
 	{
-		t3 = E(p)->health > 0.0f && E(p)->deadflag == G->cVR_OffHand;
-	}
-	if (t0 || t3)
-	{
-		// entity t = spawn();
-		t = bi::spawn ().ofs ();
-		// t.classname = "dw_helltask";
-		Ent (t).set (&qfields::classname, qstr::dw_helltask);
-		// t.owner = self;
-		Ent (t).set (&qfields::owner, self);
-		// t.dw_row = row;
-		Ent (t).set (&qfields::dw_row, row);
-		// setorigin(t, self.origin);
-		bi::setorigin (Ent (t), self->origin);
-		// t.enemy = p;
-		Ent (t).set (&qfields::enemy, Ent (p));
-		// t.oldorigin = p.origin;
-		Ent (t).set (&qfields::oldorigin, E(p)->origin);
-		// t.cnt = r.n;
-		Ent (t).set (&qfields::cnt, v1.y);
-		// t.count = r.a;
-		Ent (t).set (&qfields::count, v0.z);
-		// if(r.kind == DW_HK_SPIRAL) // (its steps round from a to b, Dwell's count)
-		if (v0.y == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		frame.loop ();
+		t0 = !each;
+		if (!QI(t0))
 		{
-			// t.cnt = r.flag ? (r.b > r.a ? r.b - r.a : 48 - r.a + r.b) : (r.a < r.b ? r.a + 48 - r.b : r.a - r.b);
-			if (r_flag != 0.0f)
-			{
-				if (v1.x > v0.z)
-				{
-					ternary_77515 = v1.x - v0.z;
-				}
-				else
-				{
-					ternary_77515 = (48.0f - v0.z) + v1.x;
-				}
-				ternary_77516 = ternary_77515;
-			}
-			else
-			{
-				if (v0.z < v1.x)
-				{
-					ternary_77517 = (v0.z + 48.0f) - v1.x;
-				}
-				else
-				{
-					ternary_77517 = v0.z - v1.x;
-				}
-				ternary_77516 = ternary_77517;
-			}
-			Ent (t).set (&qfields::cnt, ternary_77516);
+			t3 = E(p)->health > 0.0f && E(p)->deadflag == G->cVR_OffHand;
 		}
-		// t.dw_r0 = time + r.delay;
-		Ent (t).set (&qfields::dw_r0, G->time + v2.y);
-		// t.think = dw_hell_tick;
-		Ent (t).set (&qfields::think, G->dw_hell_tick);
-		// t.nextthink = time + r.delay;
-		t3 = QF(QCPP_ADDRESS(t, fld::nextthink, 832878));
-		QCPP_STOREP(QI(t3), QI(G->time + v2.y));
-	}
-	// if(!each) { return; }
-	if (!QI(each))
-	{
-		return;
-	}
-	// p = find(p, classname, "player");
-	p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
-	// if(!p) { return; }
-	if (p) goto s832821;
+		if (t0 || t3)
+		{
+			// entity t = spawn();
+			t = bi::spawn ().ofs ();
+			// t.classname = "dw_helltask";
+			Ent (t).set (&qfields::classname, qstr::dw_helltask);
+			// t.owner = self;
+			Ent (t).set (&qfields::owner, self);
+			// t.dw_row = row;
+			Ent (t).set (&qfields::dw_row, row);
+			// setorigin(t, self.origin);
+			bi::setorigin (Ent (t), self->origin);
+			// t.enemy = p;
+			Ent (t).set (&qfields::enemy, Ent (p));
+			// t.oldorigin = p.origin;
+			Ent (t).set (&qfields::oldorigin, E(p)->origin);
+			// t.cnt = r.n;
+			Ent (t).set (&qfields::cnt, v1.y);
+			// t.count = r.a;
+			Ent (t).set (&qfields::count, v0.z);
+			// if(r.kind == DW_HK_SPIRAL) // (its steps round from a to b, Dwell's count)
+			if (v0.y == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+			{
+				// t.cnt = r.flag ? (r.b > r.a ? r.b - r.a : 48 - r.a + r.b) : (r.a < r.b ? r.a + 48 - r.b : r.a - r.b);
+				if (r_flag != 0.0f)
+				{
+					if (v1.x > v0.z)
+					{
+						ternary_77515 = v1.x - v0.z;
+					}
+					else
+					{
+						ternary_77515 = (48.0f - v0.z) + v1.x;
+					}
+					ternary_77516 = ternary_77515;
+				}
+				else
+				{
+					if (v0.z < v1.x)
+					{
+						ternary_77517 = (v0.z + 48.0f) - v1.x;
+					}
+					else
+					{
+						ternary_77517 = v0.z - v1.x;
+					}
+					ternary_77516 = ternary_77517;
+				}
+				Ent (t).set (&qfields::cnt, ternary_77516);
+			}
+			// t.dw_r0 = time + r.delay;
+			Ent (t).set (&qfields::dw_r0, G->time + v2.y);
+			// t.think = dw_hell_tick;
+			Ent (t).set (&qfields::think, G->dw_hell_tick);
+			// t.nextthink = time + r.delay;
+			t3 = QF(QCPP_ADDRESS(t, fld::nextthink, 832878));
+			QCPP_STOREP(QI(t3), QI(G->time + v2.y));
+		}
+		// if(!each) { return; }
+		if (!QI(each))
+		{
+			return;
+		}
+		// p = find(p, classname, "player");
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
+		// if(!p) { return; }
+	} while (p);
 }
 
 // dwell/dw_bosses.qc:994

@@ -336,7 +336,10 @@ Ent overlord_find_dest ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(loopCount > 1.0f)) goto s389766;
+			if (!(loopCount > 1.0f))
+			{
+				return Ent (curDest);
+			}
 			// curDest = nextent (curDest);
 			curDest = bi::nextent (Ent (curDest)).ofs ();
 			// curDest = find(curDest, classname, "info_overlord_destination");
@@ -361,7 +364,6 @@ Ent overlord_find_dest ()
 		// return lastDest;
 		return Ent (lastDest);
 		// return curDest;
-s389766:
 		return Ent (curDest);
 	}
 	// return curDest;

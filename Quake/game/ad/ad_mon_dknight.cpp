@@ -1324,7 +1324,10 @@ void ad_dk_walk (float ad_dist)
 		F(OFS_RETURN) = qc::ad_range_distance(game::self (), Ent (QI(E(G->self)->goalentity.bits ())), G->cVR_OffHand);
 		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < 64) {
-		if (!(E(G->self)->ad_enemydist < 64.0f)) goto s558624;
+		if (!(E(G->self)->ad_enemydist < 64.0f))
+		{
+			return;
+		}
 		// if (self.goalentity.target != "") {
 		if (QI(QCPP_SNE(E(E(G->self)->goalentity)->target, qstr::empty)))
 		{
@@ -1348,7 +1351,10 @@ void ad_dk_walk (float ad_dist)
 		}
 		QCALLD(E(G->self)->ad_th_stand);
 		// if (self.goalentity.ad_corner_event)
-		if (!E(E(G->self)->goalentity)->ad_corner_event.id ()) goto s558624;
+		if (!E(E(G->self)->goalentity)->ad_corner_event.id ())
+		{
+			return;
+		}
 		// ad_trigger_strs(self.goalentity.ad_corner_event, self);
 		qc::ad_trigger_strs(Str (QI(E(E(G->self)->goalentity)->ad_corner_event.bits ())), G->self);
 		// };
@@ -1357,7 +1363,6 @@ void ad_dk_walk (float ad_dist)
 	// else ad_ai_walk(ad_dist);
 	qc::ad_ai_walk(ad_dist);
 	// };
-s558624:
 }
 
 // ad/ad_mon_dknight.qc:247
@@ -2561,7 +2566,7 @@ void ad_dknight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			{
 				qc::ad_dknight_painA1();
 				// else {
-				goto s559169;
+				return;
 			}
 			// ad_dknight_painD1 ();    // Cool stumble, hand over mouth
 			qc::ad_dknight_painD1();
@@ -2582,7 +2587,6 @@ void ad_dknight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		// };
 	}
-s559169:
 }
 
 // ad/ad_mon_dknight.qc:449

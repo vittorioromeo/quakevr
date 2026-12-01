@@ -2640,7 +2640,7 @@ void ad_dsergeant_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			{
 				qc::ad_dsergeant_painA1();
 				// else {
-				goto s564250;
+				return;
 			}
 			// ad_dsergeant_painD1 ();     // Cool stumble
 			qc::ad_dsergeant_painD1();
@@ -2661,7 +2661,6 @@ void ad_dsergeant_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		// };
 	}
-s564250:
 }
 
 // ad/ad_mon_dsergeant.qc:459

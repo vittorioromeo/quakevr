@@ -670,7 +670,10 @@ void cu_fog_blendTimeThink (Ent self)
 			for (;;)
 			{
 				frame.loop ();
-				if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) goto s811999;
+				if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f))
+				{
+					return;
+				}
 				// cu_fog_set(cu_pl, cu_ldensity, cu_lcolor, cu_lsky);
 				qc::cu_fog_set(Ent (cu_pl), cu_ldensity, cu_lcolor, cu_lsky);
 				// cu_pl = nextent(cu_pl);
@@ -682,7 +685,6 @@ void cu_fog_blendTimeThink (Ent self)
 		qc::cu_fog_set(self->enemy, cu_ldensity, cu_lcolor, cu_lsky);
 	}
 	// }
-s811999:
 }
 
 /*cu:QUAKED target_fogblend (.5 .5 .2) (-8 -8 -8) (8 8 8) ONE_WAY REVERSE GLOBAL

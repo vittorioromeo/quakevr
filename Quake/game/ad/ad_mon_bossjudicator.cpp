@@ -612,7 +612,10 @@ void ad_judge_standframe ()
 			game::self ().set (&qfields::lip, F(OFS_RETURN));
 			// if (self.lip < ad_MON_IDLE_ANIMATION) {
 		}
-		if (!(E(G->self)->lip < G->VR_CARRY_GRIP_WINDOW_)) goto s610292;
+		if (!(E(G->self)->lip < G->VR_CARRY_GRIP_WINDOW_))
+		{
+			return;
+		}
 		// if (self.ad_pausetime > 0)
 		if (E(G->self)->ad_pausetime > 0.0f)
 		{
@@ -638,7 +641,7 @@ void ad_judge_standframe ()
 			// ad_judge_checksword(ad_JUDGE_SWSHOULDER,ad_JUDGE_SFXSWOOSH);
 			qc::ad_judge_checksword(G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else if (self.lefty <= 2) {
-			goto s610292;
+			return;
 		}
 		if (E(G->self)->lefty <= 2.0f)
 		{
@@ -647,10 +650,13 @@ void ad_judge_standframe ()
 			// ad_judge_checksword(ad_JUDGE_SWSHOULDER,ad_JUDGE_SFXSWOOSH);
 			qc::ad_judge_checksword(G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else {
-			goto s610292;
+			return;
 		}
 		// if (self.ad_attack_switch == ad_FALSE) {
-		if (!(E(G->self)->ad_attack_switch == G->cVR_OffHand)) goto s610292;
+		if (!(E(G->self)->ad_attack_switch == G->cVR_OffHand))
+		{
+			return;
+		}
 		// self.state = ad_JUDGE_IDLED;
 		game::self ().set (&qfields::state, G->AID_PLASMA_);
 		// self.cnt = 0;
@@ -663,7 +669,6 @@ void ad_judge_standframe ()
 	// else ad_ai_stand();
 	qc::ad_ai_stand();
 	// };
-s610292:
 }
 
 // ad/ad_mon_bossjudicator.qc:438
@@ -993,7 +998,7 @@ void ad_judge_runframe ()
 		{
 			qc::ad_ai_run(28.0f);
 			// else ad_ai_run(24);
-			goto s610591;
+			return;
 		}
 		qc::ad_ai_run(24.0f);
 		// };
@@ -1010,7 +1015,6 @@ void ad_judge_runframe ()
 	// else ad_ai_run(24);
 	qc::ad_ai_run(24.0f);
 	// };
-s610591:
 }
 
 // ad/ad_mon_bossjudicator.qc:601
@@ -1099,7 +1103,7 @@ void ad_judge_fistframe ()
 		{
 			QCALLD(E(G->self)->ad_th_jump);
 			// else self.ad_th_missile();
-			goto s610689;
+			return;
 		}
 		QCALLD(E(G->self)->ad_th_missile);
 		// };
@@ -1113,7 +1117,6 @@ void ad_judge_fistframe ()
 		QCALLD(E(G->self)->ad_th_run);
 	}
 	// };
-s610689:
 }
 
 // ad/ad_mon_bossjudicator.qc:660
@@ -1874,7 +1877,7 @@ void ad_judge_firemagicB (Ent self, float ad_offset)
 			// ad_Launch_Flame (self, ad_org, ad_dir, ad_fire_col, ad_FLAME_TINY, -1, ad_SPEED_FLAME);
 			qc::ad_Launch_Flame(self, ad_org, ad_dir, ad_fire_col, G->TRUE_, -1.0f, G->VR_TRAILER_CLEAN_RADIUS_);
 			// else ad_SpawnVelocitySmoke(ad_org, ad_dir+v_up, 200, 50);
-			goto s611395;
+			return;
 		}
 		qc::ad_SpawnVelocitySmoke(ad_org, ad_dir + G->v_up, 200.0f, 50.0f);
 		// };
@@ -1883,7 +1886,6 @@ void ad_judge_firemagicB (Ent self, float ad_offset)
 	// else ad_SpawnVelocitySmoke(ad_org, ad_dir+v_up, 200, 50);
 	qc::ad_SpawnVelocitySmoke(ad_org, ad_dir + G->v_up, 200.0f, 50.0f);
 	// };
-s611395:
 }
 
 // ad/ad_mon_bossjudicator.qc:1055
@@ -2137,9 +2139,15 @@ void ad_judge_JumpTouch ()
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
-		if (!((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)) goto s611635;
+		if (!((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f))
+		{
+			return;
+		}
 		// if (self.count < 2) self.think = self.ad_th_jump;
-		if (!(E(G->self)->count < 2.0f)) goto s611635;
+		if (!(E(G->self)->count < 2.0f))
+		{
+			return;
+		}
 		game::self ().set (&qfields::think, E(G->self)->ad_th_jump);
 		// };
 		return;
@@ -2147,7 +2155,6 @@ void ad_judge_JumpTouch ()
 	// else self.ad_th_jumpexit();
 	QCALLD(E(G->self)->ad_th_jumpexit);
 	// };
-s611635:
 }
 
 // ad/ad_mon_bossjudicator.qc:1204
@@ -2596,7 +2603,7 @@ void ad_judge_finishsword ()
 			{
 				qc::ad_judge_smashframe();
 				// else if (ad_ai_checkmelee(self.ad_meleerange, ad_MONAI_MELEEZTALL))
-				goto s612029;
+				return;
 			}
 			t0 = QI(qc::ad_ai_checkmelee(game::self (), E(G->self)->ad_meleerange, G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f);
 			if (t0)
@@ -2604,11 +2611,11 @@ void ad_judge_finishsword ()
 				// ad_judge_swingframe();
 				qc::ad_judge_swingframe();
 				// else ad_judge_fistframe();
-				goto s612029;
+				return;
 			}
 			qc::ad_judge_fistframe();
 			// else {
-			goto s612029;
+			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
 		F(OFS_RETURN) = qc::ad_range_distance(game::self (), Ent (QI(E(G->self)->enemy.bits ())), G->TRUE_);
@@ -2618,7 +2625,7 @@ void ad_judge_finishsword ()
 		{
 			qc::ad_judge_smashframe();
 			// else ad_judge_chargeframe();
-			goto s612029;
+			return;
 		}
 		qc::ad_judge_chargeframe();
 		// };
@@ -2662,7 +2669,6 @@ void ad_judge_finishsword ()
 	// else ad_judge_runframe();
 	qc::ad_judge_runframe();
 	// };
-s612029:
 }
 
 // ad/ad_mon_bossjudicator.qc:1440

@@ -460,71 +460,50 @@ float cu_bprint_int (float cu_in)
 	// cu_digit = cu_in - cu_bprint_int(cu_in / 10);
 	cu_digit = cu_in - qc::cu_bprint_int(cu_in / 10.0f);
 	// switch(cu_digit) {
-	goto s782731;
-	// bprint("9"); break;
-s782701:
-	frame.loop ();
-	bi::bprint (qstr::n9);
-	goto s782751;
-	// bprint("8"); break;
-s782704:
-	frame.loop ();
-	bi::bprint (qstr::n8);
-	goto s782751;
-	// bprint("7"); break;
-s782707:
-	frame.loop ();
-	bi::bprint (qstr::n7);
-	goto s782751;
-	// bprint("6"); break;
-s782710:
-	frame.loop ();
-	bi::bprint (qstr::n6);
-	goto s782751;
-	// bprint("5"); break;
-s782713:
-	frame.loop ();
-	bi::bprint (qstr::n5);
-	goto s782751;
-	// bprint("4"); break;
-s782716:
-	frame.loop ();
-	bi::bprint (qstr::n4);
-	goto s782751;
-	// bprint("3"); break;
-s782719:
-	frame.loop ();
-	bi::bprint (qstr::n3);
-	goto s782751;
-	// bprint("2"); break;
-s782722:
-	frame.loop ();
-	bi::bprint (qstr::n2);
-	goto s782751;
-	// bprint("1"); break;
-s782725:
-	frame.loop ();
-	bi::bprint (qstr::n1);
-	goto s782751;
-	// bprint("0"); break;
-s782728:
-	frame.loop ();
-	bi::bprint (qstr::n0);
-	goto s782751;
-	// switch(cu_digit) {
-s782731:
-	if (cu_digit == 9.0f) goto s782701;
-	if (cu_digit == 8.0f) goto s782704;
-	if (cu_digit == 7.0f) goto s782707;
-	if (cu_digit == 6.0f) goto s782710;
-	if (cu_digit == 5.0f) goto s782713;
-	if (cu_digit == 4.0f) goto s782716;
-	if (cu_digit == 3.0f) goto s782719;
-	if (cu_digit == 2.0f) goto s782722;
-	if (cu_digit == 1.0f) goto s782725;
-	if (!(cu_digit != 0.0f)) goto s782728;
-	// return cu_in * 10;
-s782751:
+	switch (qcpp_case (cu_digit))
+	{
+		// bprint("9"); break;
+	case 9:
+		bi::bprint (qstr::n9);
+		break;
+		// bprint("8"); break;
+	case 8:
+		bi::bprint (qstr::n8);
+		break;
+		// bprint("7"); break;
+	case 7:
+		bi::bprint (qstr::n7);
+		break;
+		// bprint("6"); break;
+	case 6:
+		bi::bprint (qstr::n6);
+		break;
+		// bprint("5"); break;
+	case 5:
+		bi::bprint (qstr::n5);
+		break;
+		// bprint("4"); break;
+	case 4:
+		bi::bprint (qstr::n4);
+		break;
+		// bprint("3"); break;
+	case 3:
+		bi::bprint (qstr::n3);
+		break;
+		// bprint("2"); break;
+	case 2:
+		bi::bprint (qstr::n2);
+		break;
+		// bprint("1"); break;
+	case 1:
+		bi::bprint (qstr::n1);
+		break;
+		// bprint("0"); break;
+	case 0:
+		bi::bprint (qstr::n0);
+		break;
+		// switch(cu_digit) {
+	}
 	return cu_in * 10.0f;
 }
 

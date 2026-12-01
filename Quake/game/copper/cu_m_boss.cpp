@@ -1492,7 +1492,7 @@ void cu_boss_missile (Ent self, glm::vec3 cu_p)
 				// cu_boss_idle1 ();
 				qc::cu_boss_idle1(self);
 				// else
-				goto s822429;
+				return;
 			}
 			// cu_ReprioritizeEnemy();
 			qc::cu_ReprioritizeEnemy(self);
@@ -1503,7 +1503,6 @@ void cu_boss_missile (Ent self, glm::vec3 cu_p)
 		self.set (&qfields::enemy, qc::cu_get_closest_client(self));
 	}
 	// }
-s822429:
 }
 
 // copper/cu_m_boss.qc:293

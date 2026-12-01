@@ -404,7 +404,10 @@ void cu_target_state_use ()
 		// self.state = self.state - 1;
 		self.set (&qfields::state, self->state - 1.0f);
 		// if (self.state < 0) self.state = cu_mx;
-		if (!(self->state < 0.0f)) goto s805195;
+		if (!(self->state < 0.0f))
+		{
+			return;
+		}
 		self.set (&qfields::state, cu_mx);
 		// }
 		return;
@@ -417,7 +420,6 @@ void cu_target_state_use ()
 		self.set (&qfields::state, 0.0f);
 	}
 	// }
-s805195:
 }
 
 /*cu:QUAKED target_state (.5 .0 .5) (-8 -8 -8) (8 8 8) RELAY INVERSE 
@@ -500,52 +502,53 @@ void cu_target_lock_do (Str cu_tname, float cu_locking)
 	// cu_t = world;
 	cu_t = G->world.ofs ();
 	// cu_t = find (cu_t, targetname, cu_tname);
-s805235:
-	frame.loop ();
-	cu_t = bi::find (Ent (cu_t), fld::targetname, cu_tname).ofs ();
-	// if (!cu_t) break;
-	if (!cu_t)
+	do
 	{
-		// }
-		return;
-	}
-	// if (cu_t.cu_lock)
-	if (E(cu_t)->cu_lock)
-	{
-		// cu_oself = self;
-		// self = cu_t;
-		const SelfScope selfScope{Ent (cu_t)};
-		// self.cu_lock(!cu_locking);
-		QCALLD(E(G->self)->cu_lock, float(!cu_locking));
-		// self = cu_oself;
-		// else
-		// if (cu_locking)
-	}
-	else if (cu_locking != 0.0f)
-	{
-		// cu_t.cu_customflags |= cu_CFL_LOCKED;
-		Ent (cu_t).set (&qfields::cu_customflags, (float)((int)E(cu_t)->cu_customflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
-		// else
-		// cu_t.cu_customflags = cu_not(cu_t.cu_customflags, cu_CFL_LOCKED);
-	}
-	else
-	{
-		Ent (cu_t).set (&qfields::cu_customflags, qc::cu_not(E(cu_t)->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
-		// if (cu_locking)
-	}
-	if (cu_locking != 0.0f)
-	{
-		// cu_dprint4(cu_t.classname, " with targetname ", cu_t.targetname, " is locked\n");
-		qc::cu_dprint4(E(cu_t)->classname, qstr::with_targetname, E(cu_t)->targetname, qstr::is_locked_nl);
-		// else
-		// cu_dprint4(cu_t.classname, " with targetname ", cu_t.targetname, " is unlocked\n");
-	}
-	else
-	{
-		qc::cu_dprint4(E(cu_t)->classname, qstr::with_targetname, E(cu_t)->targetname, qstr::is_unlocked_nl);
-		// } while ( cu_t );
-	}
-	if (cu_t) goto s805235;
+		frame.loop ();
+		cu_t = bi::find (Ent (cu_t), fld::targetname, cu_tname).ofs ();
+		// if (!cu_t) break;
+		if (!cu_t)
+		{
+			// }
+			return;
+		}
+		// if (cu_t.cu_lock)
+		if (E(cu_t)->cu_lock)
+		{
+			// cu_oself = self;
+			// self = cu_t;
+			const SelfScope selfScope{Ent (cu_t)};
+			// self.cu_lock(!cu_locking);
+			QCALLD(E(G->self)->cu_lock, float(!cu_locking));
+			// self = cu_oself;
+			// else
+			// if (cu_locking)
+		}
+		else if (cu_locking != 0.0f)
+		{
+			// cu_t.cu_customflags |= cu_CFL_LOCKED;
+			Ent (cu_t).set (&qfields::cu_customflags, (float)((int)E(cu_t)->cu_customflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+			// else
+			// cu_t.cu_customflags = cu_not(cu_t.cu_customflags, cu_CFL_LOCKED);
+		}
+		else
+		{
+			Ent (cu_t).set (&qfields::cu_customflags, qc::cu_not(E(cu_t)->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+			// if (cu_locking)
+		}
+		if (cu_locking != 0.0f)
+		{
+			// cu_dprint4(cu_t.classname, " with targetname ", cu_t.targetname, " is locked\n");
+			qc::cu_dprint4(E(cu_t)->classname, qstr::with_targetname, E(cu_t)->targetname, qstr::is_locked_nl);
+			// else
+			// cu_dprint4(cu_t.classname, " with targetname ", cu_t.targetname, " is unlocked\n");
+		}
+		else
+		{
+			qc::cu_dprint4(E(cu_t)->classname, qstr::with_targetname, E(cu_t)->targetname, qstr::is_unlocked_nl);
+			// } while ( cu_t );
+		}
+	} while (cu_t);
 	// }
 }
 

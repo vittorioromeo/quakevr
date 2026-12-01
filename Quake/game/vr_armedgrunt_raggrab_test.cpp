@@ -261,23 +261,24 @@ float VR_AGRB_Next ()
 	// float a = cvar_hget(cvarh_scratch1);
 	a = qbi::cvar_hget(G->cvarh_scratch1);
 	// vr_agrb_case = vr_agrb_case + 1;
-s717999:
-	frame.loop ();
-	G->vr_agrb_case = G->vr_agrb_case + 1.0f;
-	// if(vr_agrb_case > 10)
-	if (G->vr_agrb_case > 10.0f)
+	do
 	{
-		// return FALSE;
-		return 0.0f;
-	}
-	// if((a <= 0 && vr_agrb_case != 9) || vr_agrb_case == a - 1)
-	t1 = G->vr_agrb_case != 9.0f;
-	t0 = (a <= 0.0f) && t1;
-	if (!t0)
-	{
-		t1 = G->vr_agrb_case == (a - 1.0f);
-	}
-	if (!(t0 || t1)) goto s717999;
+		frame.loop ();
+		G->vr_agrb_case = G->vr_agrb_case + 1.0f;
+		// if(vr_agrb_case > 10)
+		if (G->vr_agrb_case > 10.0f)
+		{
+			// return FALSE;
+			return 0.0f;
+		}
+		// if((a <= 0 && vr_agrb_case != 9) || vr_agrb_case == a - 1)
+		t1 = G->vr_agrb_case != 9.0f;
+		t0 = (a <= 0.0f) && t1;
+		if (!t0)
+		{
+			t1 = G->vr_agrb_case == (a - 1.0f);
+		}
+	} while (!(t0 || t1));
 	// return TRUE; // (not 9, staggering 6 cm off: up again before the search ends; scratch1 10 runs it)
 	return G->TRUE_;
 }

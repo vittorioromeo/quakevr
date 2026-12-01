@@ -2601,7 +2601,7 @@ void ad_dprince_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			{
 				qc::ad_dprince_painA1();
 				// else {
-				goto s561831;
+				return;
 			}
 			// ad_dprince_painD1 ();    // Cool stumble, hand over mouth
 			qc::ad_dprince_painD1();
@@ -2622,7 +2622,6 @@ void ad_dprince_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		// };
 	}
-s561831:
 }
 
 // ad/ad_mon_dprince.qc:512

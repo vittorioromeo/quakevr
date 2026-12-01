@@ -1102,7 +1102,7 @@ void ad_turretb_closed ()
 					// self.think = ad_turretb_closed;
 					self.set (&qfields::think, G->ad_turretb_closed);
 					// else self.think = ad_turretb_opening1;
-					goto s595805;
+					return;
 				}
 				self.set (&qfields::think, G->ad_turretb_opening1);
 				// };
@@ -1117,7 +1117,6 @@ void ad_turretb_closed ()
 		}
 		// };
 	}
-s595805:
 }
 
 // ad/ad_mon_turretbal.qc:433
@@ -1540,7 +1539,7 @@ void ad_turretb_fireframe (Ent self)
 				// self.ad_attack_timer = 0;
 				self.set (&qfields::ad_attack_timer, 0.0f);
 				// else {
-				goto s596172;
+				return;
 			}
 			// self.ad_attack_timer = time + 1 + random();
 			t0 = G->time + 1.0f;
@@ -1561,7 +1560,6 @@ void ad_turretb_fireframe (Ent self)
 		}
 		// };
 	}
-s596172:
 }
 
 // ad/ad_mon_turretbal.qc:651

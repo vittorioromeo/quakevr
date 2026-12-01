@@ -920,7 +920,10 @@ void VR_EE_Step ()
 			// VR_EE_Stab(6, t);
 			qc::VR_EE_Stab(6.0f, t);
 			// if(wasS == 3 && vr_et_s == 4)
-			if (!((wasS == 3.0f) && (G->vr_et_s == 4.0f))) goto s300321;
+			if (!((wasS == 3.0f) && (G->vr_et_s == 4.0f)))
+			{
+				return;
+			}
 			// vector lineM = normalize(VR_Blow(h).mh_far - VR_Blow(h).mh_grip);
 			v9 = E(qc::VR_Blow(game::self (), h))->mh_far;
 			v10 = E(qc::VR_Blow(game::self (), h))->mh_grip;
@@ -1069,7 +1072,6 @@ void VR_EE_Step ()
 			qc::VR_EE_NextCase(game::self ());
 		}
 		// return;
-s300321:
 		return;
 	}
 	// if(c == 8)
@@ -1641,7 +1643,7 @@ void VR_EE_After (Ent self)
 			// VR_ET_To(1);
 			qc::VR_ET_To(1.0f);
 			// else
-			goto s301070;
+			return;
 		}
 		// VR_Test_Check(w == vr_et_w && VR_Hand_HeldOff(p, h), "the hand's on it still");
 		t0 = w == G->vr_et_w.ofs ();
@@ -1754,7 +1756,6 @@ void VR_EE_After (Ent self)
 		qc::VR_EE_Verdict();
 	}
 	// };
-s301070:
 }
 
 // vr_embed_edge_test.qc:630
@@ -1883,7 +1884,10 @@ void VR_EE_Heavy ()
 		// VR_EE_Stab(9, t);
 		qc::VR_EE_Stab(9.0f, t);
 		// if(vr_et_s == 10)
-		if (!(G->vr_et_s == 10.0f)) goto s301299;
+		if (!(G->vr_et_s == 10.0f))
+		{
+			return;
+		}
 		// VR_Test_Check(!VR_Embed_Light(vr_et_m), sprintf("%s: not light", vr_et_m.classname));
 		t0 = !qc::VR_Embed_Light(G->vr_et_m);
 		bi::sprintf (qstr::s_not_light, E(G->vr_et_m)->classname.bits ());
@@ -1957,7 +1961,6 @@ void VR_EE_Heavy ()
 		}
 		// };
 	}
-s301299:
 }
 
 // vr_embed_edge_test.qc:699

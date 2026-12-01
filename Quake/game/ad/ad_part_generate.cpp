@@ -464,11 +464,17 @@ void ad_emit_weather (Ent self)
 		t0 = t0 + (F(OFS_RETURN) * self->ad_spawn_rand);
 		self.set (&qfields::nextthink, t0);
 		// if (self.ad_pemit_tcount < self.ad_part_limit) {
-		if (!(self->ad_pemit_tcount < self->ad_part_limit)) goto s460350;
+		if (!(self->ad_pemit_tcount < self->ad_part_limit))
+		{
+			return;
+		}
 		// ad_part = ad_fetch_particle();
 		G->ad_part = qc::ad_fetch_particle();
 		// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
-		if (!(E(G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)) goto s460350;
+		if (!(E(G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_))
+		{
+			return;
+		}
 		// ad_part.owner = self;
 		G->ad_part.set (&qfields::owner, self);
 		// self.ad_pemit_tcount = self.ad_pemit_tcount + 1;
@@ -570,7 +576,6 @@ void ad_emit_weather (Ent self)
 	t0 = t0 + (F(OFS_RETURN) * self->ad_spawn_rand);
 	self.set (&qfields::nextthink, t0);
 	// };
-s460350:
 }
 
 // ad/ad_part_generate.qc:289
@@ -612,11 +617,17 @@ void ad_emit_particle (Ent self)
 		t1 = t1 + (F(OFS_RETURN) * self->ad_spawn_rand);
 		self.set (&qfields::nextthink, t1);
 		// if (self.ad_pemit_tcount < self.ad_part_limit) {
-		if (!(self->ad_pemit_tcount < self->ad_part_limit)) goto s460834;
+		if (!(self->ad_pemit_tcount < self->ad_part_limit))
+		{
+			return;
+		}
 		// ad_part = ad_fetch_particle();
 		G->ad_part = qc::ad_fetch_particle();
 		// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
-		if (!(E(G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)) goto s460834;
+		if (!(E(G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_))
+		{
+			return;
+		}
 		// ad_part.owner = self;
 		G->ad_part.set (&qfields::owner, self);
 		// self.ad_pemit_tcount = self.ad_pemit_tcount + 1;
@@ -947,7 +958,6 @@ void ad_emit_particle (Ent self)
 	t1 = t1 + (F(OFS_RETURN) * self->ad_spawn_rand);
 	self.set (&qfields::nextthink, t1);
 	// };
-s460834:
 }
 
 // ad/ad_part_generate.qc:481
@@ -1272,7 +1282,7 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 			}
 			ad_part_ent.set (&qfields::frame, qbi::rint(qbi::random() * 3.0f));
 			// else {
-			goto s461373;
+			return;
 		}
 		// ad_expl_vel_x = ad_crandom() * 75;
 		ad_expl_vel.x = qc::ad_crandom() * 75.0f;
@@ -1440,7 +1450,6 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 	// ad_part_ent.flags = 0;
 	ad_part_ent.set (&qfields::flags, 0.0f);
 	// };
-s461373:
 }
 
 // ad/ad_part_generate.qc:710
@@ -1593,11 +1602,11 @@ void ad_particle_explode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 			{
 				bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_BURSTSHOCKWAVE1)), ad_e_org, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 				// else pointparticles(particleeffectnum(ad_DPP_BURSTSHOCKWAVE1), ad_e_org, '0 0 0', 1);
-				goto s461586;
+				return;
 			}
 			bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_BURSTSHOCKWAVE1)), ad_e_org, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 			// else {
-			goto s461586;
+			return;
 		}
 		// if (ad_p_style & ad_PARTICLE_BURST_YELLOW) ad_dpp_string = ad_DPP_BURSTPARTY;
 		if ((float)((int)ad_p_style & (int)G->TRUE_) != 0.0f)
@@ -1668,7 +1677,6 @@ void ad_particle_explode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 	}
 	// }
 	// };
-s461586:
 }
 
 // ad/ad_part_generate.qc:834

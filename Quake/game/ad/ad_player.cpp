@@ -1832,7 +1832,7 @@ void ad_PainSound (Ent self)
 		{
 			qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_drown1_wav, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, "player/drown2.wav", 1, ad_ATTN_NORM);
-			goto s508290;
+			return;
 		}
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_drown2_wav, 1.0f, G->TRUE_);
 		// };
@@ -1847,7 +1847,7 @@ void ad_PainSound (Ent self)
 		{
 			qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_lburn1_wav, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, "player/lburn2.wav", 1, ad_ATTN_NORM);
-			goto s508290;
+			return;
 		}
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_lburn2_wav, 1.0f, G->TRUE_);
 		// };
@@ -1862,7 +1862,7 @@ void ad_PainSound (Ent self)
 		{
 			qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_lburn1_wav, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, "player/lburn2.wav", 1, ad_ATTN_NORM);
-			goto s508290;
+			return;
 		}
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_lburn2_wav, 1.0f, G->TRUE_);
 		// };
@@ -1911,7 +1911,6 @@ void ad_PainSound (Ent self)
 	}
 	qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// };
-s508290:
 }
 
 // ad/ad_player.qc:484

@@ -442,7 +442,10 @@ void ad_info_intermission (Ent self)
 		}
 		// if (ad_CheckZeroVector(self.ad_fog_colour)) self.ad_fog_colour = '0.1 0.1 0.1';
 		t0 = QI(qc::ad_CheckZeroVector(self->ad_fog_colour) != 0.0f);
-		if (!t0) goto s492162;
+		if (!t0)
+		{
+			return;
+		}
 		self.set (&qfields::ad_fog_colour, glm::vec3(0.100000001f, 0.100000001f, 0.100000001f));
 		// };
 		return;
@@ -450,7 +453,6 @@ void ad_info_intermission (Ent self)
 	// else self.fog_density = 0;
 	self.set (&qfields::fog_density, 0.0f);
 	// };
-s492162:
 }
 
 // ad/ad_client_info.qc:332

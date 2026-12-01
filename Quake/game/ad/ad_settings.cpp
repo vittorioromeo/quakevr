@@ -516,7 +516,7 @@ void ad_display_customkeys (Ent self)
 			// ad_centerprint7 (self, "-[ \bArcane Key Inventory\b ]-\nYou have the following\n\n", ad_ckey_str1, "\n", ad_ckey_str2, "\n", ad_ckey_str3, ad_ckey_str4);
 			qc::ad_centerprint7(self, qstr::nl_you_have_the_following_nl, Str (ad_ckey_str1), qstr::nl_3, Str (ad_ckey_str2), qstr::nl_3, Str (ad_ckey_str3), Str (ad_ckey_str4));
 			// else
-			goto s452009;
+			return;
 		}
 		// ad_centerprint7 (self, "-[ \bArcane Key Inventory\b ]-\nYou have the following\n\n", ad_ckey_str1, "\n", ad_ckey_str2, "\n", ad_ckey_str3, "\n");
 		qc::ad_centerprint7(self, qstr::nl_you_have_the_following_nl, Str (ad_ckey_str1), qstr::nl_3, Str (ad_ckey_str2), qstr::nl_3, Str (ad_ckey_str3), qstr::nl_3);
@@ -526,7 +526,6 @@ void ad_display_customkeys (Ent self)
 	// ad_centerprint(self, "-[ \bArcane Key Inventory\b ]-\n\nIs Empty!\n");
 	qc::ad_centerprint(self, qstr::nl_nl_is_empty_nl);
 	// };
-s452009:
 }
 
 // ad/ad_settings.qc:174
@@ -2982,7 +2981,7 @@ void ad_toggleweather (Ent self)
 		{
 			qc::stuffcmd(self, qstr::nl_r_part_rain_1_nl);
 			// else stuffcmd(self, "\nr_part_rain 0\n");
-			goto s454193;
+			return;
 		}
 		qc::stuffcmd(self, qstr::nl_r_part_rain_0_nl);
 		// };
@@ -3003,7 +3002,6 @@ void ad_toggleweather (Ent self)
 	// stuffcmd(self, "\ncl_particles_snow 0\n");
 	qc::stuffcmd(self, qstr::nl_cl_particles_snow_0_nl);
 	// };
-s454193:
 }
 
 // ad/ad_settings.qc:1166

@@ -426,7 +426,10 @@ void ad_ClientDeBuff ()
 				}
 			}
 		}
-		if (!(E(G->self)->ad_cshift_time < G->time)) goto s484714;
+		if (!(E(G->self)->ad_cshift_time < G->time))
+		{
+			return;
+		}
 		// if (self.ad_bleeding) ad_particle_debuff(self.origin, 16, rint(1+random()*4), ad_PARTICLE_BURST_RED);
 		if (E(G->self)->ad_bleeding != 0.0f)
 		{
@@ -453,12 +456,15 @@ void ad_ClientDeBuff ()
 		{
 			qc::ad_ResetDebuffScreen(G->self);
 			// else {
-			goto s484714;
+			return;
 		}
 		// self.ad_cshift_time = time + 0.1;
 		game::self ().set (&qfields::ad_cshift_time, G->time + 0.100000001f);
 		// if ((self.items & ad_ALL_ITARTIFACTS) == 0) {
-		if (!((float)((int)E(G->self)->items & (int)G->ad_ALL_ITARTIFACTS) == 0.0f)) goto s484714;
+		if (!((float)((int)E(G->self)->items & (int)G->ad_ALL_ITARTIFACTS) == 0.0f))
+		{
+			return;
+		}
 		// if (VR_AD_Tint(self, self.ad_cshift_col, self.ad_cshift_den, 0)) return;
 		t0 = qc::VR_AD_Tint(G->self, E(G->self)->ad_cshift_col, E(G->self)->ad_cshift_den, 0.0f) != 0.0f;
 		if (QI(t0))
@@ -492,7 +498,6 @@ void ad_ClientDeBuff ()
 		qc::ad_ResetDebuffScreen(G->self);
 	}
 	// };
-s484714:
 }
 
 // ad/ad_client_debuff.qc:299

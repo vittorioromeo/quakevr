@@ -3001,7 +3001,7 @@ void ad_dfury_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			{
 				qc::ad_dfury_painA1();
 				// else {
-				goto s555929;
+				return;
 			}
 			// ad_dfury_painD1 ();      // Cool stumble
 			qc::ad_dfury_painD1();
@@ -3022,7 +3022,6 @@ void ad_dfury_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		// };
 	}
-s555929:
 }
 
 // ad/ad_mon_dfury.qc:634

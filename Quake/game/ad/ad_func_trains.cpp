@@ -749,7 +749,10 @@ void ad_func_train_startcorner ()
 			self.set (&qfields::ad_movelast, self->ad_movestart);
 		}
 		// if (self.ad_movetarget.ad_corner_event)
-		if (!E(self->ad_movetarget)->ad_corner_event.id ()) goto s525141;
+		if (!E(self->ad_movetarget)->ad_corner_event.id ())
+		{
+			return;
+		}
 		// ad_trigger_strs(self.ad_movetarget.ad_corner_event, self);
 		qc::ad_trigger_strs(game::Str (QI(E(self->ad_movetarget)->ad_corner_event.bits ())), G->self);
 		// };
@@ -761,7 +764,6 @@ void ad_func_train_startcorner ()
 	self.set (&qfields::ad_movelast, G->self);
 	self.set (&qfields::ad_movetarget, G->self);
 	// };
-s525141:
 }
 
 // ad/ad_func_trains.qc:430

@@ -88,7 +88,7 @@ void MOTD_ (Ent self)
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n\nYou are ......... team!\n");
 				qc::centerprint(self, qstr::welcome_to_nl_the_dissolution_of_2);
 				// else
-				goto s384984;
+				return;
 			}
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n\nYou are ............ team!\n");
 			qc::centerprint(self, qstr::welcome_to_nl_the_dissolution_of_3);
@@ -104,7 +104,7 @@ void MOTD_ (Ent self)
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(One Flag Mode)\n\nYou are ......... team!\n");
 				qc::centerprint(self, qstr::welcome_to_nl_the_dissolution_of_4);
 				// else
-				goto s384984;
+				return;
 			}
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(One Flag Mode)\n\nYou are ............ team!\n");
 			qc::centerprint(self, qstr::welcome_to_nl_the_dissolution_of_5);
@@ -134,7 +134,6 @@ void MOTD_ (Ent self)
 			qc::centerprint(self, qstr::welcome_to_nl_the_dissolution_of_7);
 		}
 		// return;
-s384984:
 		return;
 	}
 	// self.motd_time = 0;

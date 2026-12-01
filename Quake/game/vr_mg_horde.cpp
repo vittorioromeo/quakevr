@@ -3935,7 +3935,7 @@ void MGH_SpawnWave2 ()
 			// self.nextthink = time + 30;
 			game::self ().set (&qfields::nextthink, G->time + 30.0f);
 			// else
-			goto s153764;
+			return;
 		}
 		// self.think = MGH_SpawnWave2;
 		game::self ().set (&qfields::think, G->MGH_SpawnWave2);
@@ -3953,7 +3953,6 @@ void MGH_SpawnWave2 ()
 	// self.nextthink = time + 1;
 	game::self ().set (&qfields::nextthink, G->time + 1.0f);
 	// };
-s153764:
 }
 
 // vr_mg_horde.qc:1407

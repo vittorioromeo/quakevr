@@ -128,107 +128,108 @@ void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, Ent cu_ignore, float c
 		bi::dprint (qstr::nl);
 	}
 	// if (cu_trace_debug)
-s791679:
-	frame.loop ();
-	if (G->cu_trace_debug != 0.0f)
+	do
 	{
-		// dprint("  trace ");
-		bi::dprint (qstr::trace);
-		// cu_dprint_vector(cu_src);
-		qc::cu_dprint_vector(cu_src);
-		// dprint( " to ");
-		bi::dprint (qstr::to);
-		// cu_dprint_vector(cu_end);
-		qc::cu_dprint_vector(cu_end);
-		// dprint("\n");
-		bi::dprint (qstr::nl);
-	}
-	// traceline (cu_src, cu_end, cu_nomonsters, cu_ig);
-	bi::traceline (cu_src, cu_end, cu_nomonsters, Ent (cu_ig));
-	// if (cu_traces == 0)
-	if (cu_traces == 0.0f)
-	{
-		// if ((cu_traceflags & cu_TRACE_WATER) == 0 && (trace_fraction == 1.0 || trace_ent == world))
-		t0 = (float)((int)cu_traceflags & (int)G->VR_ATT_DAGGER_) == 0.0f;
-		if (QI(t0))
+		frame.loop ();
+		if (G->cu_trace_debug != 0.0f)
 		{
-			t1 = (G->trace_fraction == 1.0f) || (G->trace_ent == G->world);
+			// dprint("  trace ");
+			bi::dprint (qstr::trace);
+			// cu_dprint_vector(cu_src);
+			qc::cu_dprint_vector(cu_src);
+			// dprint( " to ");
+			bi::dprint (qstr::to);
+			// cu_dprint_vector(cu_end);
+			qc::cu_dprint_vector(cu_end);
+			// dprint("\n");
+			bi::dprint (qstr::nl);
 		}
-		if (t0 && t1)
+		// traceline (cu_src, cu_end, cu_nomonsters, cu_ig);
+		bi::traceline (cu_src, cu_end, cu_nomonsters, Ent (cu_ig));
+		// if (cu_traces == 0)
+		if (cu_traces == 0.0f)
 		{
-			// return;
-			return;
-		}
-		// if (cu_t_startsolid == -1) cu_t_startsolid = trace_startsolid;
-	}
-	if (cu_t_startsolid == -1.0f)
-	{
-		cu_t_startsolid = G->trace_startsolid;
-	}
-	// if (!trace_startsolid)
-	if (!QI(G->trace_startsolid))
-	{
-		// cu_t_allsolid = cu_min(cu_t_allsolid, trace_allsolid);
-		cu_t_allsolid = qc::cu_min(cu_t_allsolid, G->trace_allsolid);
-		// cu_t_inopen = cu_max(cu_t_inopen, trace_inopen);
-		cu_t_inopen = qc::cu_max(cu_t_inopen, G->trace_inopen);
-		// cu_t_inwater = cu_max(cu_t_inwater, trace_inwater);
-		cu_t_inwater = qc::cu_max(cu_t_inwater, G->trace_inwater);
-		// if ( trace_ent.deadflag == cu_DEAD_DYING ||  // don't let guys in death frames who aren't nonsolid yet act like solid walls to bullets
-		// trace_ent == cu_ignore ||      // always ignore the original ignore ent on future loops
-		t1 = G->trace_ent == cu_ignore;
-		t0 = (E(G->trace_ent)->deadflag == G->TRUE_) || t1;
-		if (!QI(t0))
-		{
-			// trace_ent.movetype == cu_MOVETYPE_NOCLIP || // don't shoot noclipping players
-			t1 = E(G->trace_ent)->movetype == G->FL_CLIENT_;
-		}
-		t0 = t0 || t1;
-		if (!QI(t0))
-		{
-			// cu_invis_miss_check(trace_ent, cu_start, cu_end - cu_start) ||
-			F(OFS_RETURN) = qc::cu_invis_miss_check(G->trace_ent, cu_start, cu_end - cu_start);
-		}
-		// trace_ent.cu_notrace)      // flag to make things game-functionally nonsolid (monsterclip/etc)
-		t1 = E(G->trace_ent)->cu_notrace;
-		if ((t0 || F(OFS_RETURN)) || t1)
-		{
-			// cu_lastend = trace_endpos;
-			cu_lastend = G->trace_endpos;
-			// cu_src = trace_endpos + normalize(cu_end - cu_start);
-			QSETV(OFS_RETURN, qbi::normalize(cu_end - cu_start));
-			cu_src = G->trace_endpos + QV(OFS_RETURN);
-			// cu_ig = trace_ent;
-			cu_ig = G->trace_ent.ofs ();
-			// if (cu_trace_debug) cu_dprint3("    hit ", trace_ent.classname, ", trying again\n");
-			if (G->cu_trace_debug != 0.0f)
+			// if ((cu_traceflags & cu_TRACE_WATER) == 0 && (trace_fraction == 1.0 || trace_ent == world))
+			t0 = (float)((int)cu_traceflags & (int)G->VR_ATT_DAGGER_) == 0.0f;
+			if (QI(t0))
 			{
-				qc::cu_dprint3(qstr::hit, game::Str (QI(E(G->trace_ent)->classname.bits ())), qstr::trying_again_nl);
+				t1 = (G->trace_fraction == 1.0f) || (G->trace_ent == G->world);
 			}
-			// else cu_ig = world;
+			if (t0 && t1)
+			{
+				// return;
+				return;
+			}
+			// if (cu_t_startsolid == -1) cu_t_startsolid = trace_startsolid;
+		}
+		if (cu_t_startsolid == -1.0f)
+		{
+			cu_t_startsolid = G->trace_startsolid;
+		}
+		// if (!trace_startsolid)
+		if (!QI(G->trace_startsolid))
+		{
+			// cu_t_allsolid = cu_min(cu_t_allsolid, trace_allsolid);
+			cu_t_allsolid = qc::cu_min(cu_t_allsolid, G->trace_allsolid);
+			// cu_t_inopen = cu_max(cu_t_inopen, trace_inopen);
+			cu_t_inopen = qc::cu_max(cu_t_inopen, G->trace_inopen);
+			// cu_t_inwater = cu_max(cu_t_inwater, trace_inwater);
+			cu_t_inwater = qc::cu_max(cu_t_inwater, G->trace_inwater);
+			// if ( trace_ent.deadflag == cu_DEAD_DYING ||  // don't let guys in death frames who aren't nonsolid yet act like solid walls to bullets
+			// trace_ent == cu_ignore ||      // always ignore the original ignore ent on future loops
+			t1 = G->trace_ent == cu_ignore;
+			t0 = (E(G->trace_ent)->deadflag == G->TRUE_) || t1;
+			if (!QI(t0))
+			{
+				// trace_ent.movetype == cu_MOVETYPE_NOCLIP || // don't shoot noclipping players
+				t1 = E(G->trace_ent)->movetype == G->FL_CLIENT_;
+			}
+			t0 = t0 || t1;
+			if (!QI(t0))
+			{
+				// cu_invis_miss_check(trace_ent, cu_start, cu_end - cu_start) ||
+				F(OFS_RETURN) = qc::cu_invis_miss_check(G->trace_ent, cu_start, cu_end - cu_start);
+			}
+			// trace_ent.cu_notrace)      // flag to make things game-functionally nonsolid (monsterclip/etc)
+			t1 = E(G->trace_ent)->cu_notrace;
+			if ((t0 || F(OFS_RETURN)) || t1)
+			{
+				// cu_lastend = trace_endpos;
+				cu_lastend = G->trace_endpos;
+				// cu_src = trace_endpos + normalize(cu_end - cu_start);
+				QSETV(OFS_RETURN, qbi::normalize(cu_end - cu_start));
+				cu_src = G->trace_endpos + QV(OFS_RETURN);
+				// cu_ig = trace_ent;
+				cu_ig = G->trace_ent.ofs ();
+				// if (cu_trace_debug) cu_dprint3("    hit ", trace_ent.classname, ", trying again\n");
+				if (G->cu_trace_debug != 0.0f)
+				{
+					qc::cu_dprint3(qstr::hit, game::Str (QI(E(G->trace_ent)->classname.bits ())), qstr::trying_again_nl);
+				}
+				// else cu_ig = world;
+			}
+			else
+			{
+				cu_ig = G->world.ofs ();
+				// else
+				// if (cu_trace_debug) dprint("  trace started solid!\n");
+			}
 		}
 		else
 		{
+			if (G->cu_trace_debug != 0.0f)
+			{
+				bi::dprint (qstr::trace_started_solid_nl);
+			}
+			// trace_endpos = cu_lastend;
+			G->trace_endpos = cu_lastend;
+			// cu_ig = world;
 			cu_ig = G->world.ofs ();
-			// else
-			// if (cu_trace_debug) dprint("  trace started solid!\n");
+			// cu_traces++;
 		}
-	}
-	else
-	{
-		if (G->cu_trace_debug != 0.0f)
-		{
-			bi::dprint (qstr::trace_started_solid_nl);
-		}
-		// trace_endpos = cu_lastend;
-		G->trace_endpos = cu_lastend;
-		// cu_ig = world;
-		cu_ig = G->world.ofs ();
-		// cu_traces++;
-	}
-	cu_traces = cu_traces + 1.0f;
-	// } while (cu_ig != world); // true if we hit a wall or hit nothing
-	if (cu_ig != G->world.ofs ()) goto s791679;
+		cu_traces = cu_traces + 1.0f;
+		// } while (cu_ig != world); // true if we hit a wall or hit nothing
+	} while (cu_ig != G->world.ofs ());
 	// if (cu_trace_debug) cu_dprint3("trace complete after ", ftos(cu_traces), " traces \n");
 	if (G->cu_trace_debug != 0.0f)
 	{

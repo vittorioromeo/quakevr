@@ -896,7 +896,10 @@ void bot_chat (Ent self)
 			if (self == G->b_originator)
 			{
 				// if(b_topic <= 7)
-				if (!(G->b_topic <= 7.0f)) goto s434648;
+				if (!(G->b_topic <= 7.0f))
+				{
+					return;
+				}
 				// self.b_chattime = time + 2;
 				self.set (&qfields::b_chattime, G->time + 2.0f);
 				// };
@@ -911,7 +914,6 @@ void bot_chat (Ent self)
 			// };
 		}
 	}
-s434648:
 }
 
 // frikbot/bot_misc.qc:535
@@ -1137,15 +1139,16 @@ float wisible (Ent self, Ent targ1, Ent targ2)
 	// ignore = self;
 	ignore = self.ofs ();
 	// traceline (spot1, spot2, TRUE, ignore);
-s434802:
-	frame.loop ();
-	bi::traceline (spot1, spot2, G->TRUE_, Ent (ignore));
-	// spot1 = realorigin(trace_ent);
-	spot1 = qc::realorigin(G->trace_ent);
-	// ignore = trace_ent;
-	ignore = G->trace_ent.ofs ();
-	// } while ((trace_ent != world) && (trace_fraction != 1));
-	if ((G->trace_ent != G->world) && (G->trace_fraction != 1.0f)) goto s434802;
+	do
+	{
+		frame.loop ();
+		bi::traceline (spot1, spot2, G->TRUE_, Ent (ignore));
+		// spot1 = realorigin(trace_ent);
+		spot1 = qc::realorigin(G->trace_ent);
+		// ignore = trace_ent;
+		ignore = G->trace_ent.ofs ();
+		// } while ((trace_ent != world) && (trace_fraction != 1));
+	} while ((G->trace_ent != G->world) && (G->trace_fraction != 1.0f));
 	// if(trace_endpos == spot2)
 	if (qveq(G->trace_endpos, spot2))
 	{

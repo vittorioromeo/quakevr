@@ -3328,7 +3328,7 @@ void actual_sphere ()
 			// self.angles = self.angles + '0 20 0';
 			self.set (&qfields::angles, self->angles + glm::vec3(0.0f, 20.0f, 0.0f));
 			// else
-			goto s410826;
+			return;
 		}
 		// self.angles = self.angles - '0 20 0';
 		self.set (&qfields::angles, self->angles - glm::vec3(0.0f, 20.0f, 0.0f));
@@ -3338,7 +3338,6 @@ void actual_sphere ()
 	// remove(self);
 	bi::remove (G->self);
 	// };
-s410826:
 }
 
 // vr_mg3_shub.qc:1054
@@ -3778,510 +3777,310 @@ glm::vec3 MG3_Shub_SphereDir (float index)
 {
 	const FnFrame frame (fnum::MG3_Shub_SphereDir);
 	// switch(index)
-	goto s411335;
-	// case 0: return '0.056 0.13 -0.99';
-s411235:
-	frame.loop ();
-	return glm::vec3(0.0560000017f, 0.129999995f, -0.99000001f);
-	// case 1: return '0.141 0.0 0.99';
-s411236:
-	frame.loop ();
-	return glm::vec3(0.141000003f, 0.0f, 0.99000001f);
-	// case 2: return '-0.179 -0.164 0.97';
-s411237:
-	frame.loop ();
-	return glm::vec3(-0.179000005f, -0.164000005f, 0.970000029f);
-	// case 3: return '0.027 0.311 0.95';
-s411238:
-	frame.loop ();
-	return glm::vec3(0.0270000007f, 0.31099999f, 0.949999988f);
-	// case 4: return '0.224 -0.292 0.93';
-s411239:
-	frame.loop ();
-	return glm::vec3(0.224000007f, -0.291999996f, 0.930000007f);
-	// case 5: return '-0.408 0.072 0.91';
-s411240:
-	frame.loop ();
-	return glm::vec3(-0.407999992f, 0.0719999969f, 0.910000026f);
-	// case 6: return '0.385 0.245 0.89';
-s411241:
-	frame.loop ();
-	return glm::vec3(0.38499999f, 0.245000005f, 0.889999986f);
-	// case 7: return '-0.128 -0.476 0.87';
-s411242:
-	frame.loop ();
-	return glm::vec3(-0.128000006f, -0.476000011f, 0.870000005f);
-	// case 8: return '-0.243 0.467 0.85';
-s411243:
-	frame.loop ();
-	return glm::vec3(-0.243000001f, 0.467000008f, 0.850000024f);
-	// case 9: return '0.524 -0.191 0.83';
-s411244:
-	frame.loop ();
-	return glm::vec3(0.523999989f, -0.191f, 0.829999983f);
-	// case 10: return '-0.542 -0.224 0.81';
-s411245:
-	frame.loop ();
-	return glm::vec3(-0.541999996f, -0.224000007f, 0.810000002f);
-	// case 11: return '0.26 0.555 0.79';
-s411246:
-	frame.loop ();
-	return glm::vec3(0.25999999f, 0.555000007f, 0.790000021f);
-	// case 12: return '0.191 -0.609 0.77';
-s411247:
-	frame.loop ();
-	return glm::vec3(0.191f, -0.609000027f, 0.769999981f);
-	// case 13: return '-0.572 0.332 0.75';
-s411248:
-	frame.loop ();
-	return glm::vec3(-0.572000027f, 0.331999987f, 0.75f);
-	// case 14: return '0.668 0.147 0.73';
-s411249:
-	frame.loop ();
-	return glm::vec3(0.667999983f, 0.147f, 0.730000019f);
-	// case 15: return '-0.405 -0.576 0.71';
-s411250:
-	frame.loop ();
-	return glm::vec3(-0.405000001f, -0.575999975f, 0.709999979f);
-	// case 16: return '-0.093 0.718 0.69';
-s411251:
-	frame.loop ();
-	return glm::vec3(-0.0930000022f, 0.717999995f, 0.689999998f);
-	// case 17: return '0.568 -0.478 0.67';
-s411252:
-	frame.loop ();
-	return glm::vec3(0.568000019f, -0.477999985f, 0.670000017f);
-	// case 18: return '-0.759 -0.031 0.65';
-s411253:
-	frame.loop ();
-	return glm::vec3(-0.759000003f, -0.0309999995f, 0.649999976f);
-	// case 19: return '-0.222 -0.1 -0.97'; // (upstream's "oops")
-s411254:
-	frame.loop ();
-	return glm::vec3(-0.222000003f, -0.100000001f, -0.970000029f);
-	// case 20: return '0.55 0.548 0.63';
-s411255:
-	frame.loop ();
-	return glm::vec3(0.550000012f, 0.547999978f, 0.629999995f);
-	// case 21: return '-0.037 -0.791 0.61';
-s411256:
-	frame.loop ();
-	return glm::vec3(-0.0370000005f, -0.791000009f, 0.610000014f);
-	// case 22: return '-0.517 0.62 0.59';
-s411257:
-	frame.loop ();
-	return glm::vec3(-0.51700002f, 0.620000005f, 0.589999974f);
-	// case 23: return '0.814 -0.11 0.57';
-s411258:
-	frame.loop ();
-	return glm::vec3(0.81400001f, -0.109999999f, 0.569999993f);
-	// case 24: return '-0.686 -0.477 0.55';
-s411259:
-	frame.loop ();
-	return glm::vec3(-0.68599999f, -0.476999998f, 0.550000012f);
-	// case 25: return '0.186 0.827 0.53';
-s411260:
-	frame.loop ();
-	return glm::vec3(0.186000004f, 0.827000022f, 0.529999971f);
-	// case 26: return '0.428 -0.746 0.51';
-s411261:
-	frame.loop ();
-	return glm::vec3(0.428000003f, -0.745999992f, 0.50999999f);
-	// case 27: return '-0.83 0.265 0.49';
-s411262:
-	frame.loop ();
-	return glm::vec3(-0.829999983f, 0.264999986f, 0.49000001f);
-	// case 28: return '0.801 0.37 0.47';
-s411263:
-	frame.loop ();
-	return glm::vec3(0.800999999f, 0.370000005f, 0.469999999f);
-	// case 29: return '-0.345 -0.824 0.45';
-s411264:
-	frame.loop ();
-	return glm::vec3(-0.344999999f, -0.824000001f, 0.449999988f);
-	// case 30: return '-0.306 0.85 0.43';
-s411265:
-	frame.loop ();
-	return glm::vec3(-0.305999994f, 0.850000024f, 0.430000007f);
-	// case 31: return '0.807 -0.424 0.41';
-s411266:
-	frame.loop ();
-	return glm::vec3(0.806999981f, -0.423999995f, 0.409999996f);
-	// case 32: return '-0.89 -0.235 0.39';
-s411267:
-	frame.loop ();
-	return glm::vec3(-0.889999986f, -0.234999999f, 0.389999986f);
-	// case 33: return '0.502 0.781 0.37';
-s411268:
-	frame.loop ();
-	return glm::vec3(0.501999974f, 0.781000018f, 0.370000005f);
-	// case 34: return '0.159 -0.923 0.35';
-s411269:
-	frame.loop ();
-	return glm::vec3(0.158999994f, -0.922999978f, 0.349999994f);
-	// case 35: return '-0.746 0.578 0.33';
-s411270:
-	frame.loop ();
-	return glm::vec3(-0.745999992f, 0.578000009f, 0.330000013f);
-	// case 36: return '0.947 0.078 0.31';
-s411271:
-	frame.loop ();
-	return glm::vec3(0.947000027f, 0.0780000016f, 0.310000002f);
-	// case 37: return '-0.65 -0.703 0.29';
-s411272:
-	frame.loop ();
-	return glm::vec3(-0.649999976f, -0.703000009f, 0.289999992f);
-	// case 38: return '0.005 0.963 0.27';
-s411273:
-	frame.loop ();
-	return glm::vec3(0.00499999989f, 0.963f, 0.270000011f);
-	// case 39: return '0.651 -0.717 0.25';
-s411274:
-	frame.loop ();
-	return glm::vec3(0.651000023f, -0.717000008f, 0.25f);
-	// case 40: return '-0.969 0.09 0.23';
-s411275:
-	frame.loop ();
-	return glm::vec3(-0.968999982f, 0.0900000036f, 0.230000004f);
-	// case 41: return '0.779 0.591 0.21';
-s411276:
-	frame.loop ();
-	return glm::vec3(0.778999984f, 0.591000021f, 0.209999993f);
-	// case 42: return '-0.176 -0.966 0.19';
-s411277:
-	frame.loop ();
-	return glm::vec3(-0.175999999f, -0.966000021f, 0.189999998f);
-	// case 43: return '-0.525 0.834 0.17';
-s411278:
-	frame.loop ();
-	return glm::vec3(-0.524999976f, 0.833999991f, 0.170000002f);
-	// case 44: return '0.954 -0.26 0.15';
-s411279:
-	frame.loop ();
-	return glm::vec3(0.953999996f, -0.25999999f, 0.150000006f);
-	// case 45: return '-0.882 -0.453 0.13';
-s411280:
-	frame.loop ();
-	return glm::vec3(-0.882000029f, -0.453000009f, 0.129999995f);
-	// case 46: return '0.346 0.932 0.11';
-s411281:
-	frame.loop ();
-	return glm::vec3(0.345999986f, 0.931999981f, 0.109999999f);
-	// case 47: return '0.376 -0.922 0.09';
-s411282:
-	frame.loop ();
-	return glm::vec3(0.375999987f, -0.921999991f, 0.0900000036f);
-	// case 48: return '-0.901 0.427 0.07';
-s411283:
-	frame.loop ();
-	return glm::vec3(-0.901000023f, 0.426999986f, 0.0700000003f);
-	// case 49: return '0.954 0.294 0.05';
-s411284:
-	frame.loop ();
-	return glm::vec3(0.953999996f, 0.294f, 0.0500000007f);
-	// case 50: return '-0.505 -0.862 0.03';
-s411285:
-	frame.loop ();
-	return glm::vec3(-0.504999995f, -0.861999989f, 0.0299999993f);
-	// case 51: return '-0.21 0.978 0.01';
-s411286:
-	frame.loop ();
-	return glm::vec3(-0.209999993f, 0.977999985f, 0.00999999978f);
-	// case 52: return '0.815 -0.579 -0.01';
-s411287:
-	frame.loop ();
-	return glm::vec3(0.814999998f, -0.578999996f, -0.00999999978f);
-	// case 53: return '-0.992 -0.124 -0.03';
-s411288:
-	frame.loop ();
-	return glm::vec3(-0.991999984f, -0.123999998f, -0.0299999993f);
-	// case 54: return '0.647 0.761 -0.05';
-s411289:
-	frame.loop ();
-	return glm::vec3(0.647000015f, 0.760999978f, -0.0500000007f);
-	// case 55: return '0.036 -0.997 -0.07';
-s411290:
-	frame.loop ();
-	return glm::vec3(0.0359999985f, -0.996999979f, -0.0700000003f);
-	// case 56: return '-0.699 0.709 -0.09';
-s411291:
-	frame.loop ();
-	return glm::vec3(-0.699000001f, 0.708999991f, -0.0900000036f);
-	// case 57: return '0.993 -0.051 -0.11';
-s411292:
-	frame.loop ();
-	return glm::vec3(0.992999971f, -0.050999999f, -0.109999999f);
-	// case 58: return '-0.764 -0.632 -0.13';
-s411293:
-	frame.loop ();
-	return glm::vec3(-0.763999999f, -0.632000029f, -0.129999995f);
-	// case 59: return '0.137 0.979 -0.15';
-s411294:
-	frame.loop ();
-	return glm::vec3(0.136999995f, 0.978999972f, -0.150000006f);
-	// case 60: return '0.559 -0.812 -0.17';
-s411295:
-	frame.loop ();
-	return glm::vec3(0.559000015f, -0.811999977f, -0.170000002f);
-	// case 61: return '-0.957 0.22 -0.19';
-s411296:
-	frame.loop ();
-	return glm::vec3(-0.957000017f, 0.219999999f, -0.189999998f);
-	// case 62: return '0.851 0.482 -0.21';
-s411297:
-	frame.loop ();
-	return glm::vec3(0.851000011f, 0.481999993f, -0.209999993f);
-	// case 63: return '-0.3 -0.926 -0.23';
-s411298:
-	frame.loop ();
-	return glm::vec3(-0.300000012f, -0.925999999f, -0.230000004f);
-	// case 64: return '-0.402 0.881 -0.25';
-s411299:
-	frame.loop ();
-	return glm::vec3(-0.40200001f, 0.880999982f, -0.25f);
-	// case 65: return '0.886 -0.376 -0.27';
-s411300:
-	frame.loop ();
-	return glm::vec3(0.885999978f, -0.375999987f, -0.270000011f);
-	// case 66: return '-0.902 -0.32 -0.29';
-s411301:
-	frame.loop ();
-	return glm::vec3(-0.90200001f, -0.319999993f, -0.289999992f);
-	// case 67: return '0.446 0.839 -0.31';
-s411302:
-	frame.loop ();
-	return glm::vec3(0.44600001f, 0.838999987f, -0.310000002f);
-	// case 68: return '0.236 -0.914 -0.33';
-s411303:
-	frame.loop ();
-	return glm::vec3(0.236000001f, -0.913999975f, -0.330000013f);
-	// case 69: return '-0.785 0.51 -0.35';
-s411304:
-	frame.loop ();
-	return glm::vec3(-0.785000026f, 0.50999999f, -0.349999994f);
-	// case 70: return '0.916 0.153 -0.37';
-s411305:
-	frame.loop ();
-	return glm::vec3(0.916000009f, 0.152999997f, -0.370000005f);
-	// case 71: return '-0.567 -0.725 -0.39';
-s411306:
-	frame.loop ();
-	return glm::vec3(-0.566999972f, -0.725000024f, -0.389999986f);
-	// case 72: return '-0.071 0.909 -0.41';
-s411307:
-	frame.loop ();
-	return glm::vec3(-0.0710000023f, 0.908999979f, -0.409999996f);
-	// case 73: return '0.66 -0.616 -0.43';
-s411308:
-	frame.loop ();
-	return glm::vec3(0.660000026f, -0.615999997f, -0.430000007f);
-	// case 74: return '-0.893 0.009 -0.45';
-s411309:
-	frame.loop ();
-	return glm::vec3(-0.893000007f, 0.00899999961f, -0.449999988f);
-	// case 75: return '0.657 0.599 -0.47';
-s411310:
-	frame.loop ();
-	return glm::vec3(0.657000005f, 0.598999977f, -0.469999999f);
-	// case 76: return '-0.085 -0.868 -0.49';
-s411311:
-	frame.loop ();
-	return glm::vec3(-0.0850000009f, -0.867999971f, -0.49000001f);
-	// case 77: return '-0.517 0.688 -0.51';
-s411312:
-	frame.loop ();
-	return glm::vec3(-0.51700002f, 0.688000023f, -0.50999999f);
-	// case 78: return '0.834 -0.156 -0.53';
-s411313:
-	frame.loop ();
-	return glm::vec3(0.833999991f, -0.156000003f, -0.529999971f);
-	// case 79: return '-0.709 -0.441 -0.55';
-s411314:
-	frame.loop ();
-	return glm::vec3(-0.708999991f, -0.441000015f, -0.550000012f);
-	// case 80: return '0.221 0.791 -0.57';
-s411315:
-	frame.loop ();
-	return glm::vec3(0.221000001f, 0.791000009f, -0.569999993f);
-	// case 81: return '0.365 -0.72 -0.59';
-s411316:
-	frame.loop ();
-	return glm::vec3(0.36500001f, -0.720000029f, -0.589999974f);
-	// case 82: return '-0.742 0.279 -0.61';
-s411317:
-	frame.loop ();
-	return glm::vec3(-0.741999984f, 0.279000014f, -0.610000014f);
-	// case 83: return '0.721 0.289 -0.63';
-s411318:
-	frame.loop ();
-	return glm::vec3(0.721000016f, 0.289000005f, -0.629999995f);
-	// case 84: return '-0.329 -0.685 -0.65';
-s411319:
-	frame.loop ();
-	return glm::vec3(-0.328999996f, -0.685000002f, -0.649999976f);
-	// case 85: return '-0.215 0.71 -0.67';
-s411320:
-	frame.loop ();
-	return glm::vec3(-0.215000004f, 0.709999979f, -0.670000017f);
-	// case 86: return '0.623 -0.369 -0.69';
-s411321:
-	frame.loop ();
-	return glm::vec3(0.623000026f, -0.368999988f, -0.689999998f);
-	// case 87: return '-0.689 -0.144 -0.71';
-s411322:
-	frame.loop ();
-	return glm::vec3(-0.68900001f, -0.143999994f, -0.709999979f);
-	// case 88: return '0.399 0.555 -0.73';
-s411323:
-	frame.loop ();
-	return glm::vec3(0.398999989f, 0.555000007f, -0.730000019f);
-	// case 89: return '0.079 -0.657 -0.75';
-s411324:
-	frame.loop ();
-	return glm::vec3(0.0790000036f, -0.657000005f, -0.75f);
-	// case 90: return '-0.484 0.416 -0.77';
-s411325:
-	frame.loop ();
-	return glm::vec3(-0.483999997f, 0.416000009f, -0.769999981f);
-	// case 91: return '0.613 0.019 -0.79';
-s411326:
-	frame.loop ();
-	return glm::vec3(0.612999976f, 0.0189999994f, -0.790000021f);
-	// case 92: return '-0.42 -0.41 -0.81';
-s411327:
-	frame.loop ();
-	return glm::vec3(-0.419999987f, -0.409999996f, -0.810000002f);
-	// case 93: return '0.031 0.557 -0.83';
-s411328:
-	frame.loop ();
-	return glm::vec3(0.0309999995f, 0.556999981f, -0.829999983f);
-	// case 94: return '0.334 -0.408 -0.85';
-s411329:
-	frame.loop ();
-	return glm::vec3(0.333999991f, -0.407999992f, -0.850000024f);
-	// case 95: return '-0.488 0.071 -0.87';
-s411330:
-	frame.loop ();
-	return glm::vec3(-0.488000005f, 0.0710000023f, -0.870000005f);
-	// case 96: return '0.377 0.257 -0.89';
-s411331:
-	frame.loop ();
-	return glm::vec3(0.377000004f, 0.256999999f, -0.889999986f);
-	// case 97: return '-0.095 -0.404 -0.91';
-s411332:
-	frame.loop ();
-	return glm::vec3(-0.0949999988f, -0.404000014f, -0.910000026f);
-	// case 98: return '-0.18 0.321 -0.93';
-s411333:
-	frame.loop ();
-	return glm::vec3(-0.180000007f, 0.32100001f, -0.930000007f);
-	// case 99: return '0.297 -0.098 -0.95';
-s411334:
-	frame.loop ();
-	return glm::vec3(0.296999991f, -0.0979999974f, -0.949999988f);
-	// switch(index)
-s411335:
-	if (!(index != 0.0f)) goto s411235;
-	if (index == 1.0f) goto s411236;
-	if (index == 2.0f) goto s411237;
-	if (index == 3.0f) goto s411238;
-	if (index == 4.0f) goto s411239;
-	if (index == 5.0f) goto s411240;
-	if (index == 6.0f) goto s411241;
-	if (index == 7.0f) goto s411242;
-	if (index == 8.0f) goto s411243;
-	if (index == 9.0f) goto s411244;
-	if (index == 10.0f) goto s411245;
-	if (index == 11.0f) goto s411246;
-	if (index == 12.0f) goto s411247;
-	if (index == 13.0f) goto s411248;
-	if (index == 14.0f) goto s411249;
-	if (index == 15.0f) goto s411250;
-	if (index == 16.0f) goto s411251;
-	if (index == 17.0f) goto s411252;
-	if (index == 18.0f) goto s411253;
-	if (index == 19.0f) goto s411254;
-	if (index == 20.0f) goto s411255;
-	if (index == 21.0f) goto s411256;
-	if (index == 22.0f) goto s411257;
-	if (index == 23.0f) goto s411258;
-	if (index == 24.0f) goto s411259;
-	if (index == 25.0f) goto s411260;
-	if (index == 26.0f) goto s411261;
-	if (index == 27.0f) goto s411262;
-	if (index == 28.0f) goto s411263;
-	if (index == 29.0f) goto s411264;
-	if (index == 30.0f) goto s411265;
-	if (index == 31.0f) goto s411266;
-	if (index == 32.0f) goto s411267;
-	if (index == 33.0f) goto s411268;
-	if (index == 34.0f) goto s411269;
-	if (index == 35.0f) goto s411270;
-	if (index == 36.0f) goto s411271;
-	if (index == 37.0f) goto s411272;
-	if (index == 38.0f) goto s411273;
-	if (index == 39.0f) goto s411274;
-	if (index == 40.0f) goto s411275;
-	if (index == 41.0f) goto s411276;
-	if (index == 42.0f) goto s411277;
-	if (index == 43.0f) goto s411278;
-	if (index == 44.0f) goto s411279;
-	if (index == 45.0f) goto s411280;
-	if (index == 46.0f) goto s411281;
-	if (index == 47.0f) goto s411282;
-	if (index == 48.0f) goto s411283;
-	if (index == 49.0f) goto s411284;
-	if (index == 50.0f) goto s411285;
-	if (index == 51.0f) goto s411286;
-	if (index == 52.0f) goto s411287;
-	if (index == 53.0f) goto s411288;
-	if (index == 54.0f) goto s411289;
-	if (index == 55.0f) goto s411290;
-	if (index == 56.0f) goto s411291;
-	if (index == 57.0f) goto s411292;
-	if (index == 58.0f) goto s411293;
-	if (index == 59.0f) goto s411294;
-	if (index == 60.0f) goto s411295;
-	if (index == 61.0f) goto s411296;
-	if (index == 62.0f) goto s411297;
-	if (index == 63.0f) goto s411298;
-	if (index == 64.0f) goto s411299;
-	if (index == 65.0f) goto s411300;
-	if (index == 66.0f) goto s411301;
-	if (index == 67.0f) goto s411302;
-	if (index == 68.0f) goto s411303;
-	if (index == 69.0f) goto s411304;
-	if (index == 70.0f) goto s411305;
-	if (index == 71.0f) goto s411306;
-	if (index == 72.0f) goto s411307;
-	if (index == 73.0f) goto s411308;
-	if (index == 74.0f) goto s411309;
-	if (index == 75.0f) goto s411310;
-	if (index == 76.0f) goto s411311;
-	if (index == 77.0f) goto s411312;
-	if (index == 78.0f) goto s411313;
-	if (index == 79.0f) goto s411314;
-	if (index == 80.0f) goto s411315;
-	if (index == 81.0f) goto s411316;
-	if (index == 82.0f) goto s411317;
-	if (index == 83.0f) goto s411318;
-	if (index == 84.0f) goto s411319;
-	if (index == 85.0f) goto s411320;
-	if (index == 86.0f) goto s411321;
-	if (index == 87.0f) goto s411322;
-	if (index == 88.0f) goto s411323;
-	if (index == 89.0f) goto s411324;
-	if (index == 90.0f) goto s411325;
-	if (index == 91.0f) goto s411326;
-	if (index == 92.0f) goto s411327;
-	if (index == 93.0f) goto s411328;
-	if (index == 94.0f) goto s411329;
-	if (index == 95.0f) goto s411330;
-	if (index == 96.0f) goto s411331;
-	if (index == 97.0f) goto s411332;
-	if (index == 98.0f) goto s411333;
-	if (index == 99.0f) goto s411334;
-	// return '0 0 0';
+	switch (qcpp_case (index))
+	{
+		// case 0: return '0.056 0.13 -0.99';
+	case 0:
+		return glm::vec3(0.0560000017f, 0.129999995f, -0.99000001f);
+		// case 1: return '0.141 0.0 0.99';
+	case 1:
+		return glm::vec3(0.141000003f, 0.0f, 0.99000001f);
+		// case 2: return '-0.179 -0.164 0.97';
+	case 2:
+		return glm::vec3(-0.179000005f, -0.164000005f, 0.970000029f);
+		// case 3: return '0.027 0.311 0.95';
+	case 3:
+		return glm::vec3(0.0270000007f, 0.31099999f, 0.949999988f);
+		// case 4: return '0.224 -0.292 0.93';
+	case 4:
+		return glm::vec3(0.224000007f, -0.291999996f, 0.930000007f);
+		// case 5: return '-0.408 0.072 0.91';
+	case 5:
+		return glm::vec3(-0.407999992f, 0.0719999969f, 0.910000026f);
+		// case 6: return '0.385 0.245 0.89';
+	case 6:
+		return glm::vec3(0.38499999f, 0.245000005f, 0.889999986f);
+		// case 7: return '-0.128 -0.476 0.87';
+	case 7:
+		return glm::vec3(-0.128000006f, -0.476000011f, 0.870000005f);
+		// case 8: return '-0.243 0.467 0.85';
+	case 8:
+		return glm::vec3(-0.243000001f, 0.467000008f, 0.850000024f);
+		// case 9: return '0.524 -0.191 0.83';
+	case 9:
+		return glm::vec3(0.523999989f, -0.191f, 0.829999983f);
+		// case 10: return '-0.542 -0.224 0.81';
+	case 10:
+		return glm::vec3(-0.541999996f, -0.224000007f, 0.810000002f);
+		// case 11: return '0.26 0.555 0.79';
+	case 11:
+		return glm::vec3(0.25999999f, 0.555000007f, 0.790000021f);
+		// case 12: return '0.191 -0.609 0.77';
+	case 12:
+		return glm::vec3(0.191f, -0.609000027f, 0.769999981f);
+		// case 13: return '-0.572 0.332 0.75';
+	case 13:
+		return glm::vec3(-0.572000027f, 0.331999987f, 0.75f);
+		// case 14: return '0.668 0.147 0.73';
+	case 14:
+		return glm::vec3(0.667999983f, 0.147f, 0.730000019f);
+		// case 15: return '-0.405 -0.576 0.71';
+	case 15:
+		return glm::vec3(-0.405000001f, -0.575999975f, 0.709999979f);
+		// case 16: return '-0.093 0.718 0.69';
+	case 16:
+		return glm::vec3(-0.0930000022f, 0.717999995f, 0.689999998f);
+		// case 17: return '0.568 -0.478 0.67';
+	case 17:
+		return glm::vec3(0.568000019f, -0.477999985f, 0.670000017f);
+		// case 18: return '-0.759 -0.031 0.65';
+	case 18:
+		return glm::vec3(-0.759000003f, -0.0309999995f, 0.649999976f);
+		// case 19: return '-0.222 -0.1 -0.97'; // (upstream's "oops")
+	case 19:
+		return glm::vec3(-0.222000003f, -0.100000001f, -0.970000029f);
+		// case 20: return '0.55 0.548 0.63';
+	case 20:
+		return glm::vec3(0.550000012f, 0.547999978f, 0.629999995f);
+		// case 21: return '-0.037 -0.791 0.61';
+	case 21:
+		return glm::vec3(-0.0370000005f, -0.791000009f, 0.610000014f);
+		// case 22: return '-0.517 0.62 0.59';
+	case 22:
+		return glm::vec3(-0.51700002f, 0.620000005f, 0.589999974f);
+		// case 23: return '0.814 -0.11 0.57';
+	case 23:
+		return glm::vec3(0.81400001f, -0.109999999f, 0.569999993f);
+		// case 24: return '-0.686 -0.477 0.55';
+	case 24:
+		return glm::vec3(-0.68599999f, -0.476999998f, 0.550000012f);
+		// case 25: return '0.186 0.827 0.53';
+	case 25:
+		return glm::vec3(0.186000004f, 0.827000022f, 0.529999971f);
+		// case 26: return '0.428 -0.746 0.51';
+	case 26:
+		return glm::vec3(0.428000003f, -0.745999992f, 0.50999999f);
+		// case 27: return '-0.83 0.265 0.49';
+	case 27:
+		return glm::vec3(-0.829999983f, 0.264999986f, 0.49000001f);
+		// case 28: return '0.801 0.37 0.47';
+	case 28:
+		return glm::vec3(0.800999999f, 0.370000005f, 0.469999999f);
+		// case 29: return '-0.345 -0.824 0.45';
+	case 29:
+		return glm::vec3(-0.344999999f, -0.824000001f, 0.449999988f);
+		// case 30: return '-0.306 0.85 0.43';
+	case 30:
+		return glm::vec3(-0.305999994f, 0.850000024f, 0.430000007f);
+		// case 31: return '0.807 -0.424 0.41';
+	case 31:
+		return glm::vec3(0.806999981f, -0.423999995f, 0.409999996f);
+		// case 32: return '-0.89 -0.235 0.39';
+	case 32:
+		return glm::vec3(-0.889999986f, -0.234999999f, 0.389999986f);
+		// case 33: return '0.502 0.781 0.37';
+	case 33:
+		return glm::vec3(0.501999974f, 0.781000018f, 0.370000005f);
+		// case 34: return '0.159 -0.923 0.35';
+	case 34:
+		return glm::vec3(0.158999994f, -0.922999978f, 0.349999994f);
+		// case 35: return '-0.746 0.578 0.33';
+	case 35:
+		return glm::vec3(-0.745999992f, 0.578000009f, 0.330000013f);
+		// case 36: return '0.947 0.078 0.31';
+	case 36:
+		return glm::vec3(0.947000027f, 0.0780000016f, 0.310000002f);
+		// case 37: return '-0.65 -0.703 0.29';
+	case 37:
+		return glm::vec3(-0.649999976f, -0.703000009f, 0.289999992f);
+		// case 38: return '0.005 0.963 0.27';
+	case 38:
+		return glm::vec3(0.00499999989f, 0.963f, 0.270000011f);
+		// case 39: return '0.651 -0.717 0.25';
+	case 39:
+		return glm::vec3(0.651000023f, -0.717000008f, 0.25f);
+		// case 40: return '-0.969 0.09 0.23';
+	case 40:
+		return glm::vec3(-0.968999982f, 0.0900000036f, 0.230000004f);
+		// case 41: return '0.779 0.591 0.21';
+	case 41:
+		return glm::vec3(0.778999984f, 0.591000021f, 0.209999993f);
+		// case 42: return '-0.176 -0.966 0.19';
+	case 42:
+		return glm::vec3(-0.175999999f, -0.966000021f, 0.189999998f);
+		// case 43: return '-0.525 0.834 0.17';
+	case 43:
+		return glm::vec3(-0.524999976f, 0.833999991f, 0.170000002f);
+		// case 44: return '0.954 -0.26 0.15';
+	case 44:
+		return glm::vec3(0.953999996f, -0.25999999f, 0.150000006f);
+		// case 45: return '-0.882 -0.453 0.13';
+	case 45:
+		return glm::vec3(-0.882000029f, -0.453000009f, 0.129999995f);
+		// case 46: return '0.346 0.932 0.11';
+	case 46:
+		return glm::vec3(0.345999986f, 0.931999981f, 0.109999999f);
+		// case 47: return '0.376 -0.922 0.09';
+	case 47:
+		return glm::vec3(0.375999987f, -0.921999991f, 0.0900000036f);
+		// case 48: return '-0.901 0.427 0.07';
+	case 48:
+		return glm::vec3(-0.901000023f, 0.426999986f, 0.0700000003f);
+		// case 49: return '0.954 0.294 0.05';
+	case 49:
+		return glm::vec3(0.953999996f, 0.294f, 0.0500000007f);
+		// case 50: return '-0.505 -0.862 0.03';
+	case 50:
+		return glm::vec3(-0.504999995f, -0.861999989f, 0.0299999993f);
+		// case 51: return '-0.21 0.978 0.01';
+	case 51:
+		return glm::vec3(-0.209999993f, 0.977999985f, 0.00999999978f);
+		// case 52: return '0.815 -0.579 -0.01';
+	case 52:
+		return glm::vec3(0.814999998f, -0.578999996f, -0.00999999978f);
+		// case 53: return '-0.992 -0.124 -0.03';
+	case 53:
+		return glm::vec3(-0.991999984f, -0.123999998f, -0.0299999993f);
+		// case 54: return '0.647 0.761 -0.05';
+	case 54:
+		return glm::vec3(0.647000015f, 0.760999978f, -0.0500000007f);
+		// case 55: return '0.036 -0.997 -0.07';
+	case 55:
+		return glm::vec3(0.0359999985f, -0.996999979f, -0.0700000003f);
+		// case 56: return '-0.699 0.709 -0.09';
+	case 56:
+		return glm::vec3(-0.699000001f, 0.708999991f, -0.0900000036f);
+		// case 57: return '0.993 -0.051 -0.11';
+	case 57:
+		return glm::vec3(0.992999971f, -0.050999999f, -0.109999999f);
+		// case 58: return '-0.764 -0.632 -0.13';
+	case 58:
+		return glm::vec3(-0.763999999f, -0.632000029f, -0.129999995f);
+		// case 59: return '0.137 0.979 -0.15';
+	case 59:
+		return glm::vec3(0.136999995f, 0.978999972f, -0.150000006f);
+		// case 60: return '0.559 -0.812 -0.17';
+	case 60:
+		return glm::vec3(0.559000015f, -0.811999977f, -0.170000002f);
+		// case 61: return '-0.957 0.22 -0.19';
+	case 61:
+		return glm::vec3(-0.957000017f, 0.219999999f, -0.189999998f);
+		// case 62: return '0.851 0.482 -0.21';
+	case 62:
+		return glm::vec3(0.851000011f, 0.481999993f, -0.209999993f);
+		// case 63: return '-0.3 -0.926 -0.23';
+	case 63:
+		return glm::vec3(-0.300000012f, -0.925999999f, -0.230000004f);
+		// case 64: return '-0.402 0.881 -0.25';
+	case 64:
+		return glm::vec3(-0.40200001f, 0.880999982f, -0.25f);
+		// case 65: return '0.886 -0.376 -0.27';
+	case 65:
+		return glm::vec3(0.885999978f, -0.375999987f, -0.270000011f);
+		// case 66: return '-0.902 -0.32 -0.29';
+	case 66:
+		return glm::vec3(-0.90200001f, -0.319999993f, -0.289999992f);
+		// case 67: return '0.446 0.839 -0.31';
+	case 67:
+		return glm::vec3(0.44600001f, 0.838999987f, -0.310000002f);
+		// case 68: return '0.236 -0.914 -0.33';
+	case 68:
+		return glm::vec3(0.236000001f, -0.913999975f, -0.330000013f);
+		// case 69: return '-0.785 0.51 -0.35';
+	case 69:
+		return glm::vec3(-0.785000026f, 0.50999999f, -0.349999994f);
+		// case 70: return '0.916 0.153 -0.37';
+	case 70:
+		return glm::vec3(0.916000009f, 0.152999997f, -0.370000005f);
+		// case 71: return '-0.567 -0.725 -0.39';
+	case 71:
+		return glm::vec3(-0.566999972f, -0.725000024f, -0.389999986f);
+		// case 72: return '-0.071 0.909 -0.41';
+	case 72:
+		return glm::vec3(-0.0710000023f, 0.908999979f, -0.409999996f);
+		// case 73: return '0.66 -0.616 -0.43';
+	case 73:
+		return glm::vec3(0.660000026f, -0.615999997f, -0.430000007f);
+		// case 74: return '-0.893 0.009 -0.45';
+	case 74:
+		return glm::vec3(-0.893000007f, 0.00899999961f, -0.449999988f);
+		// case 75: return '0.657 0.599 -0.47';
+	case 75:
+		return glm::vec3(0.657000005f, 0.598999977f, -0.469999999f);
+		// case 76: return '-0.085 -0.868 -0.49';
+	case 76:
+		return glm::vec3(-0.0850000009f, -0.867999971f, -0.49000001f);
+		// case 77: return '-0.517 0.688 -0.51';
+	case 77:
+		return glm::vec3(-0.51700002f, 0.688000023f, -0.50999999f);
+		// case 78: return '0.834 -0.156 -0.53';
+	case 78:
+		return glm::vec3(0.833999991f, -0.156000003f, -0.529999971f);
+		// case 79: return '-0.709 -0.441 -0.55';
+	case 79:
+		return glm::vec3(-0.708999991f, -0.441000015f, -0.550000012f);
+		// case 80: return '0.221 0.791 -0.57';
+	case 80:
+		return glm::vec3(0.221000001f, 0.791000009f, -0.569999993f);
+		// case 81: return '0.365 -0.72 -0.59';
+	case 81:
+		return glm::vec3(0.36500001f, -0.720000029f, -0.589999974f);
+		// case 82: return '-0.742 0.279 -0.61';
+	case 82:
+		return glm::vec3(-0.741999984f, 0.279000014f, -0.610000014f);
+		// case 83: return '0.721 0.289 -0.63';
+	case 83:
+		return glm::vec3(0.721000016f, 0.289000005f, -0.629999995f);
+		// case 84: return '-0.329 -0.685 -0.65';
+	case 84:
+		return glm::vec3(-0.328999996f, -0.685000002f, -0.649999976f);
+		// case 85: return '-0.215 0.71 -0.67';
+	case 85:
+		return glm::vec3(-0.215000004f, 0.709999979f, -0.670000017f);
+		// case 86: return '0.623 -0.369 -0.69';
+	case 86:
+		return glm::vec3(0.623000026f, -0.368999988f, -0.689999998f);
+		// case 87: return '-0.689 -0.144 -0.71';
+	case 87:
+		return glm::vec3(-0.68900001f, -0.143999994f, -0.709999979f);
+		// case 88: return '0.399 0.555 -0.73';
+	case 88:
+		return glm::vec3(0.398999989f, 0.555000007f, -0.730000019f);
+		// case 89: return '0.079 -0.657 -0.75';
+	case 89:
+		return glm::vec3(0.0790000036f, -0.657000005f, -0.75f);
+		// case 90: return '-0.484 0.416 -0.77';
+	case 90:
+		return glm::vec3(-0.483999997f, 0.416000009f, -0.769999981f);
+		// case 91: return '0.613 0.019 -0.79';
+	case 91:
+		return glm::vec3(0.612999976f, 0.0189999994f, -0.790000021f);
+		// case 92: return '-0.42 -0.41 -0.81';
+	case 92:
+		return glm::vec3(-0.419999987f, -0.409999996f, -0.810000002f);
+		// case 93: return '0.031 0.557 -0.83';
+	case 93:
+		return glm::vec3(0.0309999995f, 0.556999981f, -0.829999983f);
+		// case 94: return '0.334 -0.408 -0.85';
+	case 94:
+		return glm::vec3(0.333999991f, -0.407999992f, -0.850000024f);
+		// case 95: return '-0.488 0.071 -0.87';
+	case 95:
+		return glm::vec3(-0.488000005f, 0.0710000023f, -0.870000005f);
+		// case 96: return '0.377 0.257 -0.89';
+	case 96:
+		return glm::vec3(0.377000004f, 0.256999999f, -0.889999986f);
+		// case 97: return '-0.095 -0.404 -0.91';
+	case 97:
+		return glm::vec3(-0.0949999988f, -0.404000014f, -0.910000026f);
+		// case 98: return '-0.18 0.321 -0.93';
+	case 98:
+		return glm::vec3(-0.180000007f, 0.32100001f, -0.930000007f);
+		// case 99: return '0.297 -0.098 -0.95';
+	case 99:
+		return glm::vec3(0.296999991f, -0.0979999974f, -0.949999988f);
+		// switch(index)
+	}
 	return glm::vec3(0.0f, 0.0f, 0.0f);
 }
 } // namespace qc

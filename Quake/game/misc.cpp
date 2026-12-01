@@ -861,7 +861,10 @@ void spikeshooter_use ()
 		// newmis.velocity = self.movedir * 500;
 		Ent (newmis).set (&qfields::velocity, self->movedir * 500.0f);
 		// if(self.spawnflags & SPAWNFLAG_SUPERSPIKE)
-		if (!((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)) goto s186018;
+		if (!((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f))
+		{
+			return;
+		}
 		// newmis.touch = superspike_touch;
 		Ent (newmis).set (&qfields::touch, G->superspike_touch);
 		// };
@@ -960,10 +963,13 @@ void spikeshooter_use ()
 			// newmis.touch = superlavaspike_touch;
 			Ent (newmis).set (&qfields::touch, G->superlavaspike_touch);
 			// else if((self.spawnflags & SPAWNFLAG_LAVASKILL) && (skill > 1))
-			goto s186018;
+			return;
 		}
 		t0 = (float)((int)self->spawnflags & (int)G->VR_HANDGUARD_MAIN_);
-		if (!(t0 && (G->skill > 1.0f))) goto s186018;
+		if (!(t0 && (G->skill > 1.0f)))
+		{
+			return;
+		}
 		// newmis.touch = superlavaspike_touch;
 		Ent (newmis).set (&qfields::touch, G->superlavaspike_touch);
 		// };
@@ -986,7 +992,6 @@ void spikeshooter_use ()
 		Ent (newmis).set (&qfields::touch, G->superspike_touch);
 	}
 	// };
-s186018:
 }
 
 // misc.qc:513

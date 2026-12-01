@@ -1275,13 +1275,19 @@ void VR_NailTest_Frame ()
 			G->vr_nlt_nail = G->world;
 		}
 		// if(vr_nlt_frames >= 6)
-		if (!(G->vr_nlt_frames >= 6.0f)) goto s775131;
+		if (!(G->vr_nlt_frames >= 6.0f))
+		{
+			return;
+		}
 		// vr_nlt_case++;
 		G->vr_nlt_case = G->vr_nlt_case + 1.0f;
 		// vr_nlt_frames = 0;
 		G->vr_nlt_frames = 0.0f;
 		// if(vr_nlt_case > 3)
-		if (!(G->vr_nlt_case > 3.0f)) goto s775131;
+		if (!(G->vr_nlt_case > 3.0f))
+		{
+			return;
+		}
 		// VR_AGT_Remove(vr_nlt_g);
 		qc::VR_AGT_Remove(G->vr_nlt_g);
 		// vr_nlt_g = VR_NPT_Grunt(256, -1, 0);
@@ -1306,13 +1312,13 @@ void VR_NailTest_Frame ()
 			// vr_nlt_k = -30;
 			G->vr_nlt_k = -30.0f;
 			// else if(VR_NLT_SweepLeft())
-			goto s775131;
+			return;
 		}
 		t0 = qc::VR_NLT_SweepLeft() != 0.0f;
 		if (QI(t0))
 		{
 			// else if(vr_nlt_k <= 30)
-			goto s775131;
+			return;
 		}
 		if (G->vr_nlt_k <= 30.0f)
 		{
@@ -1321,7 +1327,7 @@ void VR_NailTest_Frame ()
 			// vr_nlt_k += 2;
 			G->vr_nlt_k = G->vr_nlt_k + 2.0f;
 			// else
-			goto s775131;
+			return;
 		}
 		// float lim = 16 + cvar_hget(cvarh_vr_hit_tolerance_guns);
 		lim = 16.0f + qbi::cvar_hget(G->cvarh_vr_hit_tolerance_guns);
@@ -1369,7 +1375,7 @@ void VR_NailTest_Frame ()
 			// VR_NLT_Hang("progs/s_spike.mdl", at + v_right * 8, v_right, 2);
 			qc::VR_NLT_Hang(qstr::progs_s_spike_mdl, at + (G->v_right * 8.0f), G->v_right, 2.0f);
 			// else if(vr_nlt_frames == 4)
-			goto s775131;
+			return;
 		}
 		if (G->vr_nlt_frames == 4.0f)
 		{
@@ -1379,9 +1385,12 @@ void VR_NailTest_Frame ()
 			// localcmd(sprintf("vr_debug_box3d 1; vr_physics_list spike; vr_debug_box3d %g\n", cvar_hget(cvarh_vr_debug_box3d)));
 			bi::localcmd (bi::sprintf (qstr::vr_debug_box3d_1_vr_physics, qbi::cvar_hget(G->cvarh_vr_debug_box3d)));
 			// else if(vr_nlt_frames == 7)
-			goto s775131;
+			return;
 		}
-		if (!(G->vr_nlt_frames == 7.0f)) goto s775131;
+		if (!(G->vr_nlt_frames == 7.0f))
+		{
+			return;
+		}
 		// entity e = find(world, classname, "spike");
 		e = bi::find (G->world, fld::classname, qstr::spike).ofs ();
 		// while(e) { entity nx = find(e, classname, "spike"); if(e.movetype == MOVETYPE_NONE) { remove(e); } e = nx; }
@@ -1416,7 +1425,6 @@ void VR_NailTest_Frame ()
 		qc::VR_NLT_WoundStep();
 	}
 	// };
-s775131:
 }
 } // namespace qc
 

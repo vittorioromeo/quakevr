@@ -511,7 +511,10 @@ float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(cu_theta > 90.0f)) goto s782376;
+			if (!(cu_theta > 90.0f))
+			{
+				return cu_theta;
+			}
 			// cu_theta = cu_theta - 180;
 			cu_theta = cu_theta - 180.0f;
 		}
@@ -519,7 +522,6 @@ float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 	// cu_theta = cu_BAD_THETA;
 	cu_theta = G->cu_BAD_THETA;
 	// return cu_theta;
-s782376:
 	return cu_theta;
 }
 
@@ -615,11 +617,12 @@ float cu_sqrt (float cu_num)
 		cu_apr = 1.0f;
 		// cu_apr = (cu_num + (cu_apr * cu_apr)) / (2 * cu_apr);
 	}
-s782413:
-	frame.loop ();
-	cu_apr = (cu_num + (cu_apr * cu_apr)) / (2.0f * cu_apr);
-	// while (fabs((cu_apr * cu_apr) - cu_num) > (cu_num * cu_mathlib_accuracy));
-	if (qbi::fabs((cu_apr * cu_apr) - cu_num) > (cu_num * G->cu_mathlib_accuracy)) goto s782413;
+	do
+	{
+		frame.loop ();
+		cu_apr = (cu_num + (cu_apr * cu_apr)) / (2.0f * cu_apr);
+		// while (fabs((cu_apr * cu_apr) - cu_num) > (cu_num * cu_mathlib_accuracy));
+	} while (qbi::fabs((cu_apr * cu_apr) - cu_num) > (cu_num * G->cu_mathlib_accuracy));
 	// return cu_apr;
 	return cu_apr;
 }

@@ -631,7 +631,10 @@ float VR_ARS_Fire ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(G->vr_ars_n < 200.0f)) goto s322788;
+		if (!(G->vr_ars_n < 200.0f))
+		{
+			return 0.0f;
+		}
 		// float b = floor(vr_ars_n / 50), i = floor(vr_ars_n / 5) - b * 10, w = vr_ars_n - floor(vr_ars_n / 5) * 5;
 		b = qbi::floor(G->vr_ars_n / 50.0f);
 		i = qbi::floor(G->vr_ars_n / 5.0f) - (b * 10.0f);
@@ -838,7 +841,6 @@ float VR_ARS_Fire ()
 	// return TRUE;
 	return G->TRUE_;
 	// return FALSE;
-s322788:
 	return 0.0f;
 }
 

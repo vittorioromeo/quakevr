@@ -1602,7 +1602,7 @@ void ad_army_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 				// ad_army_pain1();
 				qc::ad_army_pain1();
 				// else if (self.lip < 0.6) {
-				goto s547119;
+				return;
 			}
 			if (self->lip < 0.600000024f)
 			{
@@ -1613,7 +1613,7 @@ void ad_army_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 				// ad_army_painb1();
 				qc::ad_army_painb1();
 				// else {
-				goto s547119;
+				return;
 			}
 			// self.ad_pain_finished = time + 1.1;
 			self.set (&qfields::ad_pain_finished, G->time + 1.10000002f);
@@ -1655,7 +1655,6 @@ void ad_army_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		// };
 	}
-s547119:
 }
 
 // ad/ad_mon_soldier.qc:315

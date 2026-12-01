@@ -458,7 +458,7 @@ void ad_Demon_Claw (float ad_side)
 		{
 			qc::sound(G->self, G->TRUE_, qstr::weapons_sword1a_wav, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
-			goto s537648;
+			return;
 		}
 		qc::sound(G->self, G->TRUE_, qstr::weapons_sword1b_wav, 1.0f, G->TRUE_);
 		// };
@@ -479,7 +479,6 @@ void ad_Demon_Claw (float ad_side)
 	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
 	qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_side);
 	// };
-s537648:
 }
 
 // ad/ad_mon_demon.qc:106

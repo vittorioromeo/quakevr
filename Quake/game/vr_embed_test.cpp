@@ -3334,7 +3334,10 @@ void VR_EH_Step ()
 		{
 			// if(VR_EH_Blow(WID_AXE, 11, 0, TRUE, t))
 			t0 = qc::VR_EH_Blow(2.0f, 11.0f, 0.0f, G->TRUE_, t) != 0.0f;
-			if (!QI(t0)) goto s286415;
+			if (!QI(t0))
+			{
+				return;
+			}
 			// VR_Test_Check(w != world && VR_AxeStick_InMonster(w) && w.vr_stick_embed == AXESTICK_EDGE, sprintf("an axe swung hard is stuck by its edge (holds %g)", VRGetEnt
 			t0 = (w != G->world.ofs () && qc::VR_AxeStick_InMonster(Ent (w))) && E(w)->vr_stick_embed == G->VR_ATT_DAGGER_;
 			bi::sprintf (qstr::an_axe_swung_hard_is_stuck, (E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand)));
@@ -3413,7 +3416,6 @@ void VR_EH_Step ()
 			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
-s286415:
 		return;
 	}
 	// if(vr_et_case == 6)
@@ -3424,7 +3426,10 @@ s286415:
 		{
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
 			t49 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
-			if (!QI(t49)) goto s286912;
+			if (!QI(t49))
+			{
+				return;
+			}
 			// VR_Test_Check(w != world && VR_AxeStick_InMonster(w) && w.vr_stick_embed == AXESTICK_POINT, sprintf("a stab at 6 m/s is stuck by its point (holds %g)", VRGetEnt
 			t49 = (w != G->world.ofs () && qc::VR_AxeStick_InMonster(Ent (w))) && E(w)->vr_stick_embed == G->TRUE_;
 			bi::sprintf (qstr::a_stab_at_6_m_s, (E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand)));
@@ -3699,7 +3704,6 @@ s286415:
 			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
-s286912:
 		return;
 	}
 	// if(vr_et_case == 7)
@@ -3710,7 +3714,10 @@ s286912:
 		{
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
 			t80 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
-			if (!QI(t80)) goto s287038;
+			if (!QI(t80))
+			{
+				return;
+			}
 			// vr_et_w = w;
 			G->vr_et_w = Ent (w);
 			// VR_Test_Check(w != world, "stuck");
@@ -3792,7 +3799,6 @@ s286912:
 			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
-s287038:
 		return;
 	}
 	// if(vr_et_case == 8)
@@ -3803,7 +3809,10 @@ s287038:
 		{
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
 			t91 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
-			if (!QI(t91)) goto s287339;
+			if (!QI(t91))
+			{
+				return;
+			}
 			// vr_et_w = w;
 			G->vr_et_w = Ent (w);
 			// VR_Test_Check(w != world, "stuck");
@@ -4014,7 +4023,6 @@ s287038:
 			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
-s287339:
 		return;
 	}
 	// if(vr_et_case == 9)
@@ -4110,7 +4118,10 @@ s287339:
 		{
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
 			t97 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
-			if (!QI(t97)) goto s287571;
+			if (!QI(t97))
+			{
+				return;
+			}
 			// vr_et_w = w;
 			G->vr_et_w = Ent (w);
 			// VR_Test_Check(w != world, "stuck");
@@ -4191,7 +4202,6 @@ s287339:
 			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
-s287571:
 		return;
 	}
 	// if(vr_et_case == 11 || vr_et_case == 12 || vr_et_case == 13)
@@ -4204,7 +4214,10 @@ s287571:
 		{
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
 			t100 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
-			if (!QI(t100)) goto s287694;
+			if (!QI(t100))
+			{
+				return;
+			}
 			// vr_et_w = w;
 			G->vr_et_w = Ent (w);
 			// VR_Test_Check(w != world, "stuck");
@@ -4309,7 +4322,6 @@ s287571:
 			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
-s287694:
 		return;
 	}
 	// if(vr_et_case == 14 || vr_et_case == 15 || vr_et_case == 16)
@@ -4322,7 +4334,10 @@ s287694:
 		{
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
 			t100 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
-			if (!QI(t100)) goto s287822;
+			if (!QI(t100))
+			{
+				return;
+			}
 			// vr_et_w = w;
 			G->vr_et_w = Ent (w);
 			// VR_Test_Check(w != world, "stuck");
@@ -4427,7 +4442,6 @@ s287694:
 			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
-s287822:
 		return;
 	}
 	// if(vr_et_case == 17)
@@ -4438,7 +4452,10 @@ s287822:
 		{
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
 			t124 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
-			if (!QI(t124)) goto s287953;
+			if (!QI(t124))
+			{
+				return;
+			}
 			// vr_et_w = w;
 			G->vr_et_w = Ent (w);
 			// VR_Test_Check(w != world, "stuck");
@@ -4532,7 +4549,6 @@ s287822:
 			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
-s287953:
 		return;
 	}
 	// if(vr_et_case == 18)
@@ -4698,7 +4714,10 @@ s287953:
 		{
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
 			t124 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
-			if (!QI(t124)) goto s288239;
+			if (!QI(t124))
+			{
+				return;
+			}
 			// vr_et_w = w;
 			G->vr_et_w = Ent (w);
 			// VR_Test_Check(w != world, "stuck");
@@ -4754,7 +4773,6 @@ s287953:
 			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
-s288239:
 		return;
 	}
 	// localcmd("vr_mock_hand_to_absolute 0\n");
@@ -5037,7 +5055,10 @@ void VR_EM_Step ()
 		{
 			// if(VR_EM_Blow(WID_SWORD, 3.6, t))
 			t0 = QI(qc::VR_EM_Blow(13.0f, 3.5999999f, t) != 0.0f);
-			if (!t0) goto s288482;
+			if (!t0)
+			{
+				return;
+			}
 			// VR_Test_Check(w != world, "a weak stab stays in");
 			qc::VR_Test_Check(float(w != G->world.ofs ()), qstr::a_weak_stab_stays_in);
 			// VR_ET_To(10);
@@ -5054,7 +5075,6 @@ void VR_EM_Step ()
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s288482:
 		return;
 	}
 	// if(c == 2 || c == 3)
@@ -5073,7 +5093,10 @@ s288482:
 				ternary_77506 = 9.0f;
 			}
 			t0 = QI(qc::VR_EM_Blow(13.0f, ternary_77506, t) != 0.0f);
-			if (!t0) goto s288561;
+			if (!t0)
+			{
+				return;
+			}
 			// VR_Test_Check(w != world && m.vr_knockdown && m.vr_kd_stagger, sprintf("a stab at %g m/s staggers (blade %g, down %g, stagger %g)", c == 2 ? 6 : 9, w != world, 
 			t0 = QI((w != G->world.ofs ()) && E(m)->vr_knockdown);
 			t0 = QI(QF(t0) && E(m)->vr_kd_stagger);
@@ -5127,7 +5150,6 @@ s288482:
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s288561:
 		return;
 	}
 	// if(c == 4 || c == 5)
@@ -5149,7 +5171,10 @@ s288561:
 				ternary_77508 = 13.0f;
 			}
 			t0 = QI(qc::VR_EH_Blow(2.0f, ternary_77508, 0.0f, G->TRUE_, t) != 0.0f);
-			if (!t0) goto s288630;
+			if (!t0)
+			{
+				return;
+			}
 			// VR_Test_Check(w != world, sprintf("an axe at %g m/s stays in", c == 4 ? 7 : 13));
 			t0 = QI(w != G->world.ofs ());
 			if (c == 4.0f)
@@ -5203,7 +5228,6 @@ s288561:
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s288630:
 		return;
 	}
 	// if(c >= 6 && c <= 9)
@@ -5253,7 +5277,10 @@ s288630:
 			}
 			blown = ternary_77514;
 			// if(blown)
-			if (!(blown != 0.0f)) goto s288863;
+			if (!(blown != 0.0f))
+			{
+				return;
+			}
 			// VR_Test_Check(w != world && m.vr_kd_stagger, sprintf("case %g: stuck and staggering (%g, %g)", c, w != world, m.vr_kd_stagger));
 			t0 = QI((w != G->world.ofs ()) && E(m)->vr_kd_stagger);
 			bi::sprintf (qstr::case_g_stuck_and_staggering_g, c, float(w != G->world.ofs ()), E(m)->vr_kd_stagger);
@@ -5437,7 +5464,6 @@ s288630:
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s288863:
 		return;
 	}
 	// if(c == 10)
@@ -5448,7 +5474,10 @@ s288863:
 		{
 			// if(VR_EM_Blow(WID_SWORD, 9, t))
 			t1 = qc::VR_EM_Blow(13.0f, 9.0f, t) != 0.0f;
-			if (!QI(t1)) goto s288932;
+			if (!QI(t1))
+			{
+				return;
+			}
 			// VR_ET_To(10);
 			qc::VR_ET_To(10.0f);
 			// return;
@@ -5499,7 +5528,6 @@ s288863:
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s288932:
 		return;
 	}
 	// if(c == 11)
@@ -5510,7 +5538,10 @@ s288932:
 		{
 			// if(VR_EM_Blow(WID_SWORD, 3.6, t))
 			t2 = qc::VR_EM_Blow(13.0f, 3.5999999f, t) != 0.0f;
-			if (!QI(t2)) goto s289015;
+			if (!QI(t2))
+			{
+				return;
+			}
 			// vr_et_w = w;
 			G->vr_et_w = Ent (w);
 			// VR_ET_To(10);
@@ -5573,7 +5604,6 @@ s288932:
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s289015:
 		return;
 	}
 	// if(c >= 12 && c <= 14)
@@ -5585,7 +5615,10 @@ s289015:
 		{
 			// if(VR_EM_Blow(WID_SWORD, 3.6, t))
 			t3 = qc::VR_EM_Blow(13.0f, 3.5999999f, t) != 0.0f;
-			if (!QI(t3)) goto s289192;
+			if (!QI(t3))
+			{
+				return;
+			}
 			// vr_et_w = w;
 			G->vr_et_w = Ent (w);
 			// VR_Test_Check(w != world && !m.vr_knockdown, "stuck, standing");
@@ -5654,7 +5687,10 @@ s289015:
 			{
 				ternary_77529 = QI(t > 0.800000012f);
 			}
-			if (!ternary_77529) goto s289192;
+			if (!ternary_77529)
+			{
+				return;
+			}
 			// float mine = vlen(p.origin - vr_em_org);
 			mine = qbi::vlen(E(p)->origin - G->vr_em_org);
 			// float its = vlen(m.origin - vr_et_at);
@@ -5716,7 +5752,6 @@ s289015:
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s289192:
 		return;
 	}
 	// if(c == 15)
@@ -5727,7 +5762,10 @@ s289192:
 		{
 			// if(VR_EM_Blow(WID_SWORD, 3.6, t))
 			t3 = qc::VR_EM_Blow(13.0f, 3.5999999f, t) != 0.0f;
-			if (!QI(t3)) goto s289314;
+			if (!QI(t3))
+			{
+				return;
+			}
 			// vr_et_w = w;
 			G->vr_et_w = Ent (w);
 			// VR_ET_To(10);
@@ -5792,7 +5830,10 @@ s289192:
 				G->vr_et_v = G->vr_et_v + 1.0f;
 			}
 			// if(t > 1)
-			if (!(t > 1.0f)) goto s289314;
+			if (!(t > 1.0f))
+			{
+				return;
+			}
 			// VR_Test_Check(w == world || (!w.vr_hold_tether && p.vr_heavy_move == 1), sprintf("merely holding in a dead body: no penalty (held %g, share %g)", w != world, p.
 			t3 = w == G->world.ofs ();
 			if (!QI(t3))
@@ -5840,7 +5881,6 @@ s289192:
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s289314:
 		return;
 	}
 	// if(c == 16 || c == 17)
@@ -5868,7 +5908,10 @@ s289314:
 			}
 			// if(VR_EM_Blow(WID_SWORD, 9, t))
 			t3 = qc::VR_EM_Blow(13.0f, 9.0f, t) != 0.0f;
-			if (!QI(t3)) goto s289447;
+			if (!QI(t3))
+			{
+				return;
+			}
 			// vr_et_w = w;
 			G->vr_et_w = Ent (w);
 			// VR_Test_Check(w != world, sprintf("%s: stuck", vr_em_class));
@@ -5950,7 +5993,6 @@ s289314:
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s289447:
 		return;
 	}
 	// if(c == 18)
@@ -6106,7 +6148,10 @@ s289447:
 			}
 			// if(VR_EH_Blow(WID_AXE, 9, 0, TRUE, t))
 			t17 = qc::VR_EH_Blow(2.0f, 9.0f, 0.0f, G->TRUE_, t) != 0.0f;
-			if (!QI(t17)) goto s289796;
+			if (!QI(t17))
+			{
+				return;
+			}
 			// VR_Test_Check(w != world, "an axe stays in");
 			qc::VR_Test_Check(float(w != G->world.ofs ()), qstr::an_axe_stays_in);
 			// VR_ET_To(10);
@@ -6197,7 +6242,6 @@ s289447:
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s289796:
 		return;
 	}
 	// if(c == 21 || c == 22)
@@ -6371,7 +6415,10 @@ s289796:
 			}
 			// if(VR_EM_Blow(WID_SWORD, 9, t))
 			t19 = qc::VR_EM_Blow(13.0f, 9.0f, t) != 0.0f;
-			if (!QI(t19)) goto s290184;
+			if (!QI(t19))
+			{
+				return;
+			}
 			// VR_Test_Check(w != world && m.vr_kd_stagger, sprintf("case %g: stuck and staggering (%g, %g)", c, w != world, m.vr_kd_stagger));
 			t19 = (w != G->world.ofs ()) && E(m)->vr_kd_stagger;
 			bi::sprintf (qstr::case_g_stuck_and_staggering_g, c, float(w != G->world.ofs ()), E(m)->vr_kd_stagger);
@@ -6542,7 +6589,6 @@ s289796:
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s290184:
 		return;
 	}
 	// if(c >= 26 && c <= 29)
@@ -6589,7 +6635,10 @@ s290184:
 			}
 			// if(VR_EM_Blow(WID_SWORD, 9, t))
 			t24 = qc::VR_EM_Blow(13.0f, 9.0f, t) != 0.0f;
-			if (!QI(t24)) goto s290343;
+			if (!QI(t24))
+			{
+				return;
+			}
 			// VR_Test_Check(w != world, sprintf("%s: stuck", vr_em_class));
 			t24 = w != G->world.ofs ();
 			bi::sprintf (qstr::s_stuck, G->vr_em_class);
@@ -6674,7 +6723,6 @@ s290184:
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s290343:
 		return;
 	}
 	// if(c == 30 || c == 31)
@@ -6694,7 +6742,10 @@ s290343:
 			}
 			// if(VR_EM_Blow(WID_SWORD, 9, t))
 			t24 = qc::VR_EM_Blow(13.0f, 9.0f, t) != 0.0f;
-			if (!QI(t24)) goto s290472;
+			if (!QI(t24))
+			{
+				return;
+			}
 			// vr_et_w = w;
 			G->vr_et_w = Ent (w);
 			// VR_ET_To(10);
@@ -6796,7 +6847,6 @@ s290343:
 			qc::VR_EM_NextCase(game::self ());
 		}
 		// return;
-s290472:
 		return;
 	}
 	// if(c >= 32 && c <= 34)
@@ -6988,7 +7038,10 @@ s290472:
 			}
 			blownF = ternary_77575;
 			// if(blownF)
-			if (!(blownF != 0.0f)) goto s291089;
+			if (!(blownF != 0.0f))
+			{
+				return;
+			}
 			// VR_Test_Check(w != world && (dead || m.vr_kd_stagger), sprintf("case %g: stuck%s (%g, %g)", c, dead ? "" : " and staggering", w != world, m.vr_kd_stagger));
 			t25 = w != G->world.ofs ();
 			if (QI(t25))
@@ -7392,7 +7445,6 @@ s290472:
 			}
 			// return;
 		}
-s291089:
 		return;
 	}
 	// if(c == 42)
@@ -7411,7 +7463,10 @@ s291089:
 			G->vr_et_up = 6.0f;
 			// if(VR_EM_Blow(WID_SWORD, 9, t))
 			t28 = qc::VR_EM_Blow(13.0f, 9.0f, t) != 0.0f;
-			if (!QI(t28)) goto s291187;
+			if (!QI(t28))
+			{
+				return;
+			}
 			// VR_Test_Check(w != world && m.vr_knockdown, sprintf("case 42: stuck and gone active ragdoll (%g, knockdown %g)", w != world, m.vr_knockdown));
 			t28 = (w != G->world.ofs ()) && E(m)->vr_knockdown;
 			t29 = w != G->world.ofs ();
@@ -7496,7 +7551,6 @@ s291089:
 			}
 			// return;
 		}
-s291187:
 		return;
 	}
 	// if((c == 46 || c == 47) && vr_eg_on)
@@ -7516,7 +7570,10 @@ s291187:
 			G->vr_et_up = 6.0f;
 			// if(VR_EM_Blow(WID_SWORD, 9, t))
 			t28 = qc::VR_EM_Blow(13.0f, 9.0f, t) != 0.0f;
-			if (!QI(t28)) goto s291495;
+			if (!QI(t28))
+			{
+				return;
+			}
 			// VR_Test_Check(w != world, sprintf("case %g: stuck", c));
 			t28 = w != G->world.ofs ();
 			bi::sprintf (qstr::case_g_stuck, c);
@@ -7732,7 +7789,6 @@ s291187:
 			}
 			// return;
 		}
-s291495:
 		return;
 	}
 	// if(vr_eg_on)
@@ -7782,7 +7838,10 @@ void VR_EM_Scene ()
 	{
 		// if(VR_EM_Blow(WID_SWORD, 9, t))
 		t0 = qc::VR_EM_Blow(13.0f, 9.0f, t) != 0.0f;
-		if (!QI(t0)) goto s291603;
+		if (!QI(t0))
+		{
+			return;
+		}
 		// vr_et_w = w;
 		G->vr_et_w = Ent (w);
 		// localcmd("vr_mock_hand head 0.8 1.45 -0.3 -22 40 0\n");
@@ -7838,7 +7897,6 @@ void VR_EM_Scene ()
 		bi::bprint (qstr::embedshot_done_nl);
 	}
 	// };
-s291603:
 }
 
 // vr_embed_test.qc:2973
@@ -8650,7 +8708,10 @@ void VR_ETS_Step ()
 	{
 		// if(VR_ETS_OffHandStep(g, vr_ets_peak - 4, 1))
 		t0 = qc::VR_ETS_OffHandStep(Ent (g_), G->vr_ets_peak - 4.0f, 1.0f) != 0.0f;
-		if (!QI(t0)) goto s293652;
+		if (!QI(t0))
+		{
+			return;
+		}
 		// VR_ET_To(73);
 		qc::VR_ET_To(73.0f);
 		// };
@@ -8698,7 +8759,10 @@ void VR_ETS_Step ()
 	{
 		// if(VR_ETS_OffHandStep(g, 14, 0))
 		t0 = qc::VR_ETS_OffHandStep(Ent (g_), 14.0f, 0.0f) != 0.0f;
-		if (!QI(t0)) goto s293652;
+		if (!QI(t0))
+		{
+			return;
+		}
 		// VR_ET_To(74);
 		qc::VR_ET_To(74.0f);
 		// };
@@ -9315,7 +9379,10 @@ void VR_ETS_Step ()
 		F(OFS_RETURN) = qc::VR_Skewer_Radius(G->vr_ets_r);
 		bi::traceline (E(G->vr_ets_r)->vr_skewer_c, v30 + (G->vr_ets_way * F(OFS_RETURN)), G->TRUE_, Ent (p));
 		// if(trace_fraction < 1)
-		if (!(G->trace_fraction < 1.0f)) goto s293652;
+		if (!(G->trace_fraction < 1.0f))
+		{
+			return;
+		}
 		// VR_Test_Check(vr_ets_r.vr_gib && vr_ets_r.vr_skewer_p == p, sprintf("a slow swing to the wall (%.1f m/s): it stays on", vr_ets_r.vr_skewer_lastsp));
 		t0 = E(G->vr_ets_r)->vr_gib;
 		t4 = t0 != 0.0f;
@@ -9352,7 +9419,10 @@ void VR_ETS_Step ()
 		// vr_ets_peak = max(vr_ets_peak, vr_ets_r.vr_skewer_lastsp);
 		G->vr_ets_peak = qbi::max_(G->vr_ets_peak, E(G->vr_ets_r)->vr_skewer_lastsp);
 		// if(!vr_ets_r.vr_gib)
-		if (QI(E(G->vr_ets_r)->vr_gib)) goto s293652;
+		if (QI(E(G->vr_ets_r)->vr_gib))
+		{
+			return;
+		}
 		// VR_Test_Check(TRUE, sprintf("a real swing into the wall (%.1f m/s): it bursts", vr_ets_peak));
 		bi::sprintf (qstr::a_real_swing_into_the_wall, G->vr_ets_peak);
 		qc::VR_Test_Check(G->TRUE_, Str (QI(F(OFS_RETURN))));
@@ -9423,7 +9493,10 @@ void VR_ETS_Step ()
 		// vr_ets_peak = max(vr_ets_peak, vr_ets_r.vr_skewer_lastsp);
 		G->vr_ets_peak = qbi::max_(G->vr_ets_peak, E(G->vr_ets_r)->vr_skewer_lastsp);
 		// if(time > vr_et_t0 + 3) // (a give-up, so the checks after it still run)
-		if (!(G->time > (G->vr_et_t0 + 3.0f))) goto s293652;
+		if (!(G->time > (G->vr_et_t0 + 3.0f)))
+		{
+			return;
+		}
 		// traceline(vr_ets_r.vr_skewer_c, vr_ets_r.vr_skewer_c + normalize(vr_ets_way) * 200, TRUE, p);
 		v30 = E(G->vr_ets_r)->vr_skewer_c;
 		v31 = qbi::normalize(G->vr_ets_way) * 200.0f;
@@ -9535,7 +9608,6 @@ void VR_ETS_Step ()
 		G->vr_et_on = 0.0f;
 	}
 	// };
-s293652:
 }
 
 // vr_embed_test.qc:3590

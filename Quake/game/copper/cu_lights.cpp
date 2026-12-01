@@ -1020,14 +1020,15 @@ void cu_light_candle_group_off (Ent self)
 	// cu_c = self;
 	cu_c = self.ofs ();
 	// cu_c.frame = cu_not(cu_c.frame, 1);
-s808010:
-	frame.loop ();
-	F(OFS_RETURN) = qc::cu_not(E(cu_c)->frame, 1.0f);
-	Ent (cu_c).set (&qfields::frame, F(OFS_RETURN));
-	// cu_c = cu_c.cu_buddy;
-	cu_c = E(cu_c)->cu_buddy.ofs ();
-	// } while (cu_c != self && cu_c != world);
-	if ((cu_c != self.ofs ()) && (cu_c != G->world.ofs ())) goto s808010;
+	do
+	{
+		frame.loop ();
+		F(OFS_RETURN) = qc::cu_not(E(cu_c)->frame, 1.0f);
+		Ent (cu_c).set (&qfields::frame, F(OFS_RETURN));
+		// cu_c = cu_c.cu_buddy;
+		cu_c = E(cu_c)->cu_buddy.ofs ();
+		// } while (cu_c != self && cu_c != world);
+	} while ((cu_c != self.ofs ()) && (cu_c != G->world.ofs ()));
 	// }
 }
 
@@ -1040,13 +1041,14 @@ void cu_light_candle_group_on (Ent self)
 	// cu_c = self;
 	cu_c = self.ofs ();
 	// cu_c.frame |= 1;
-s808022:
-	frame.loop ();
-	Ent (cu_c).set (&qfields::frame, (float)((int)E(cu_c)->frame | (int)1.0f));
-	// cu_c = cu_c.cu_buddy;
-	cu_c = E(cu_c)->cu_buddy.ofs ();
-	// } while (cu_c != self && cu_c != world);
-	if ((cu_c != self.ofs ()) && (cu_c != G->world.ofs ())) goto s808022;
+	do
+	{
+		frame.loop ();
+		Ent (cu_c).set (&qfields::frame, (float)((int)E(cu_c)->frame | (int)1.0f));
+		// cu_c = cu_c.cu_buddy;
+		cu_c = E(cu_c)->cu_buddy.ofs ();
+		// } while (cu_c != self && cu_c != world);
+	} while ((cu_c != self.ofs ()) && (cu_c != G->world.ofs ()));
 	// }
 }
 
@@ -1085,21 +1087,22 @@ void cu_light_candle_group (Ent self)
 		cu_c = self.ofs ();
 		cu_clast = self.ofs ();
 		// cu_c = find(cu_c, targetname, cu_oh);
-s808046:
-		frame.loop ();
-		cu_c = bi::find (Ent (cu_c), fld::targetname, Str (cu_oh)).ofs ();
-		// if (cu_c.classname == "light_candle")
-		if (QCPP_SEQ(E(cu_c)->classname, qstr::light_candle))
+		do
 		{
-			// cu_clast.cu_buddy = cu_c;
-			Ent (cu_clast).set (&qfields::cu_buddy, Ent (cu_c));
-			// cu_c.targetname = cu_string_null;
-			Ent (cu_c).set (&qfields::targetname, G->cu_string_null);
-			// cu_clast = cu_c;
-			cu_clast = cu_c;
-		}
-		// } while (cu_c != world);
-		if (cu_c != G->world.ofs ()) goto s808046;
+			frame.loop ();
+			cu_c = bi::find (Ent (cu_c), fld::targetname, Str (cu_oh)).ofs ();
+			// if (cu_c.classname == "light_candle")
+			if (QCPP_SEQ(E(cu_c)->classname, qstr::light_candle))
+			{
+				// cu_clast.cu_buddy = cu_c;
+				Ent (cu_clast).set (&qfields::cu_buddy, Ent (cu_c));
+				// cu_c.targetname = cu_string_null;
+				Ent (cu_c).set (&qfields::targetname, G->cu_string_null);
+				// cu_clast = cu_c;
+				cu_clast = cu_c;
+			}
+			// } while (cu_c != world);
+		} while (cu_c != G->world.ofs ());
 		// self.targetname = cu_oh;
 		self.set (&qfields::targetname, game::Str (cu_oh));
 		// self.use = cu_light_candle_use;

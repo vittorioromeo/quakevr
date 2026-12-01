@@ -216,46 +216,47 @@ float VR_AGDT_Next ()
 	float a, b;
 	bool t0;
 	// vr_agdt_try = vr_agdt_try + 1;
-s737734:
-	frame.loop ();
-	G->vr_agdt_try = G->vr_agdt_try + 1.0f;
-	// if(vr_agdt_try > 2)
-	if (G->vr_agdt_try > 2.0f)
+	do
 	{
-		// vr_agdt_try = 0;
-		G->vr_agdt_try = 0.0f;
-		// vr_agdt_ph = vr_agdt_ph + 1;
-		G->vr_agdt_ph = G->vr_agdt_ph + 1.0f;
-	}
-	// if(vr_agdt_ph > 1)
-	if (G->vr_agdt_ph > 1.0f)
-	{
-		// vr_agdt_ph = 0;
-		G->vr_agdt_ph = 0.0f;
-		// vr_agdt_m = vr_agdt_m + 1;
-		G->vr_agdt_m = G->vr_agdt_m + 1.0f;
-	}
-	// if(vr_agdt_m > 3)
-	if (G->vr_agdt_m > 3.0f)
-	{
-		// return FALSE;
-		return 0.0f;
-	}
-	// float a = cvar_hget(cvarh_scratch1), b = cvar_hget(cvarh_scratch2);
-	a = qbi::cvar_hget(G->cvarh_scratch1);
-	b = qbi::cvar_hget(G->cvarh_scratch2);
-	// if((a <= 0 || vr_agdt_m == a - 1) && (b <= 0 || vr_agdt_ph == b - 1))
-	t0 = a <= 0.0f;
-	if (!t0)
-	{
-		t1 = G->vr_agdt_m == (a - 1.0f);
-	}
-	t0 = t0 || t1;
-	if (t0)
-	{
-		t1 = b <= 0.0f || G->vr_agdt_ph == (b - 1.0f);
-	}
-	if (!(t0 && t1)) goto s737734;
+		frame.loop ();
+		G->vr_agdt_try = G->vr_agdt_try + 1.0f;
+		// if(vr_agdt_try > 2)
+		if (G->vr_agdt_try > 2.0f)
+		{
+			// vr_agdt_try = 0;
+			G->vr_agdt_try = 0.0f;
+			// vr_agdt_ph = vr_agdt_ph + 1;
+			G->vr_agdt_ph = G->vr_agdt_ph + 1.0f;
+		}
+		// if(vr_agdt_ph > 1)
+		if (G->vr_agdt_ph > 1.0f)
+		{
+			// vr_agdt_ph = 0;
+			G->vr_agdt_ph = 0.0f;
+			// vr_agdt_m = vr_agdt_m + 1;
+			G->vr_agdt_m = G->vr_agdt_m + 1.0f;
+		}
+		// if(vr_agdt_m > 3)
+		if (G->vr_agdt_m > 3.0f)
+		{
+			// return FALSE;
+			return 0.0f;
+		}
+		// float a = cvar_hget(cvarh_scratch1), b = cvar_hget(cvarh_scratch2);
+		a = qbi::cvar_hget(G->cvarh_scratch1);
+		b = qbi::cvar_hget(G->cvarh_scratch2);
+		// if((a <= 0 || vr_agdt_m == a - 1) && (b <= 0 || vr_agdt_ph == b - 1))
+		t0 = a <= 0.0f;
+		if (!t0)
+		{
+			t1 = G->vr_agdt_m == (a - 1.0f);
+		}
+		t0 = t0 || t1;
+		if (t0)
+		{
+			t1 = b <= 0.0f || G->vr_agdt_ph == (b - 1.0f);
+		}
+	} while (!(t0 && t1));
 	// return TRUE;
 	return G->TRUE_;
 }

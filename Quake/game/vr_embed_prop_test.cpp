@@ -238,7 +238,10 @@ void VR_EQ_Crate ()
 		F(OFS_RETURN) = qc::VR_EQ_Across(game::self (), G->vr_et_w);
 		G->vr_eq_gap = qbi::max_(G->vr_eq_gap, F(OFS_RETURN));
 		// if(t > 1.6 || w != vr_et_w)
-		if (!((t > 1.60000002f) || (w != G->vr_et_w.ofs ()))) goto s303975;
+		if (!((t > 1.60000002f) || (w != G->vr_et_w.ofs ())))
+		{
+			return;
+		}
 		// vector went = c.origin - vr_ep_at;
 		went = E(c)->origin - G->vr_ep_at;
 		// went_z = 0;
@@ -287,9 +290,12 @@ void VR_EQ_Crate ()
 			// localcmd("vr_mock_hand_turn main 0 1 0\n");
 			bi::localcmd (qstr::vr_mock_hand_turn_main_0);
 			// else if(t > 1 || w != vr_et_w)
-			goto s303975;
+			return;
 		}
-		if (!((t > 1.0f) || (w != G->vr_et_w.ofs ()))) goto s303975;
+		if (!((t > 1.0f) || (w != G->vr_et_w.ofs ())))
+		{
+			return;
+		}
 		// float turnAlong = vr_et_w.vr_stick_dir * vr_eq_dir0;
 		turnAlong = qdot(E(G->vr_et_w)->vr_stick_dir, G->vr_eq_dir0);
 		// float turnedBy = atan2(vlen(vr_et_w.vr_stick_dir - vr_eq_dir0 * turnAlong), turnAlong) * 57.29578;
@@ -362,7 +368,6 @@ void VR_EQ_Crate ()
 		qc::VR_EP_Next(game::self ());
 	}
 	// };
-s303975:
 }
 
 // vr_embed_prop_test.qc:152
@@ -575,7 +580,7 @@ void VR_EQ_Gib ()
 			// VR_ET_To(30);
 			qc::VR_ET_To(30.0f);
 			// else
-			goto s304527;
+			return;
 		}
 		// localcmd("-graboff\n");
 		bi::localcmd (qstr::graboff_nl_2);
@@ -604,7 +609,7 @@ void VR_EQ_Gib ()
 			// VR_ET_To(40);
 			qc::VR_ET_To(40.0f);
 			// else
-			goto s304527;
+			return;
 		}
 		// VR_ET_To(20);
 		qc::VR_ET_To(20.0f);
@@ -652,7 +657,7 @@ void VR_EQ_Gib ()
 			// VR_ET_To(32);
 			qc::VR_ET_To(32.0f);
 			// else if(t > 4 || g.vr_skewer_p != p)
-			goto s304527;
+			return;
 		}
 		t8 = t > 4.0f;
 		if (!QI(t8))
@@ -669,7 +674,7 @@ void VR_EQ_Gib ()
 			// VR_ET_To(40);
 			qc::VR_ET_To(40.0f);
 			// else
-			goto s304527;
+			return;
 		}
 		// VR_ETS_OffHandStep(g, -(VR_Skewer_Radius(g) + 12), vr_ets_ho);
 		t8 = qc::VR_Skewer_Radius(Ent (g_)) + 12.0f;
@@ -749,7 +754,6 @@ void VR_EQ_Gib ()
 		qc::VR_EP_Next(game::self ());
 	}
 	// };
-s304527:
 }
 
 // vr_embed_prop_test.qc:318

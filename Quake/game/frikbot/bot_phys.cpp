@@ -770,7 +770,10 @@ void RemoveThud ()
 	if (G->other == G->world)
 	{
 		// if(self.flags & FL_ONGROUND)
-		if (!((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)) goto s435466;
+		if (!((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f))
+		{
+			return;
+		}
 		// self.flags = self.flags - FL_ONGROUND;
 		game::self ().set (&qfields::flags, E(G->self)->flags - G->FL_ONGROUND_);
 		// };
@@ -816,7 +819,6 @@ void RemoveThud ()
 		}
 		// };
 	}
-s435466:
 }
 
 // frikbot/bot_phys.qc:441

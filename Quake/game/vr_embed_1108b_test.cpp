@@ -331,7 +331,10 @@ void VR_E9_Step ()
 		{
 			t1 = t >= ((G->vr_e9_shots + 1.0f) * G->VR_PARRY_ROCK_);
 		}
-		if (!(t0 && t1)) goto s302574;
+		if (!(t0 && t1))
+		{
+			return;
+		}
 		// localcmd("screenshot\n");
 		bi::localcmd (qstr::screenshot_nl);
 		// vr_e9_shots = vr_e9_shots + 1;
@@ -455,7 +458,6 @@ void VR_E9_Step ()
 		qc::VR_E9_Next(game::self ());
 	}
 	// };
-s302574:
 }
 
 // vr_embed_1108b_test.qc:194

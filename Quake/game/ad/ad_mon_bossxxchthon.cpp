@@ -637,7 +637,7 @@ void ad_xxchthon_lavasplash (Ent self)
 			bi::particleeffectnum (qstr::te_slimesplash);
 			bi::pointparticles (F(OFS_RETURN), self->origin, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 			// else
-			goto s602543;
+			return;
 		}
 		// pointparticles(particleeffectnum("TE_LAVASPLASH"), self.origin, '0 0 0', 1);
 		bi::particleeffectnum (qstr::te_lavasplash);
@@ -656,7 +656,6 @@ void ad_xxchthon_lavasplash (Ent self)
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord(G->cVR_OffHand, self->origin.z);
 	// };
-s602543:
 }
 
 // ad/ad_mon_bossxxchthon.qc:366

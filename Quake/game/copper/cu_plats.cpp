@@ -463,7 +463,10 @@ void cu_plat_center_touch ()
 	{
 		// if (cu_plat_can_go())
 		t0 = qc::cu_plat_can_go() != 0.0f;
-		if (!QI(t0)) goto s805945;
+		if (!QI(t0))
+		{
+			return;
+		}
 		// cu_SUB_CallAsSelf(cu_plat_go_up, self.enemy);
 		qc::cu_SUB_CallAsSelf(G->cu_plat_go_up, self->enemy);
 		// }
@@ -478,7 +481,6 @@ void cu_plat_center_touch ()
 		Ent (QI(t0)).set (&qfields::nextthink, F(OFS_RETURN));
 	}
 	// }
-s805945:
 }
 
 // copper/cu_plats.qc:215
@@ -1305,7 +1307,10 @@ void cu_train_lock (Ent self, float cu_unlock)
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_LOCKED);
 		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 		// if (self.max_health)
-		if (!(self->max_health != 0.0f)) goto s806651;
+		if (!(self->max_health != 0.0f))
+		{
+			return;
+		}
 		// self.health = self.max_health;
 		self.set (&qfields::health, self->max_health);
 		// self.takedamage = cu_DAMAGE_YES;
@@ -1318,7 +1323,6 @@ void cu_train_lock (Ent self, float cu_unlock)
 	// self.takedamage = cu_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// }
-s806651:
 }
 
 // copper/cu_plats.qc:746

@@ -393,7 +393,10 @@ void ad_NourCheckAttack (Ent self)
 	if ((G->ad_enemy_range >= G->VR_ATT_DAGGER_) || (!G->ad_enemy_vis))
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(self->ad_attack_state != G->TRUE_)) goto s613840;
+		if (!(self->ad_attack_state != G->TRUE_))
+		{
+			return;
+		}
 		self.set (&qfields::ad_attack_state, G->TRUE_);
 		// };
 		return;
@@ -401,7 +404,6 @@ void ad_NourCheckAttack (Ent self)
 	// else self.ad_attack_state = ad_AS_SLIDING;
 	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
 	// };
-s613840:
 }
 
 // ad/ad_mon_bossnour.qc:225

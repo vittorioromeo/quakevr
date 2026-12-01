@@ -946,7 +946,7 @@ void VR_PPT_Main (Ent p)
 			t0 = 3.0f + qbi::rint(57.6000023f);
 			qc::VR_PPT_To(11.0f, t0);
 			// else if(vr_ppt_case == 3)
-			goto s297960;
+			QCPP_LEAVE(); return;
 		}
 		if (G->vr_ppt_case == 3.0f)
 		{
@@ -955,7 +955,7 @@ void VR_PPT_Main (Ent p)
 			// VR_PPT_To(11, 3);
 			qc::VR_PPT_To(11.0f, 3.0f);
 			// else
-			goto s297960;
+			QCPP_LEAVE(); return;
 		}
 		// VR_PPT_To(11, 3);
 		qc::VR_PPT_To(11.0f, 3.0f);
@@ -984,7 +984,10 @@ void VR_PPT_Main (Ent p)
 		// float coming = VR_PPT_Client(p, 11);
 		coming = qc::VR_PPT_Client(p, 11.0f);
 		// if(coming)
-		if (!(coming != 0.0f)) goto s297960;
+		if (!(coming != 0.0f))
+		{
+			QCPP_LEAVE(); return;
+		}
 		// vr_ppt_start = time;
 		G->vr_ppt_start = G->time;
 		// vr_ppt_prog0 = VR_PPT_Client(p, 13);
@@ -1068,12 +1071,15 @@ void VR_PPT_Main (Ent p)
 			// vr_ppt_prog = VR_PPT_Client(p, 13);
 			G->vr_ppt_prog = qc::VR_PPT_Client(p, 13.0f);
 			// if(vr_ppt_frames == 10)
-			if (!(G->vr_ppt_frames == 10.0f)) goto s297960;
+			if (!(G->vr_ppt_frames == 10.0f))
+			{
+				QCPP_LEAVE(); return;
+			}
 			// VR_Test_Check((VR_PPT_Client(p, 10) & now) == 0, "... a piece coming in not drawn whole meanwhile");
 			t0 = (float)((int)qc::VR_PPT_Client(p, 10.0f) & (int)now);
 			qc::VR_Test_Check(float(t0 == 0.0f), qstr::a_piece_coming_in_not_drawn);
 			// else
-			goto s297960;
+			QCPP_LEAVE(); return;
 		}
 		// float took = time - vr_ppt_start;
 		took = G->time - G->vr_ppt_start;
@@ -1157,7 +1163,10 @@ void VR_PPT_Main (Ent p)
 		{
 			t1 = qc::VR_PPT_Client(p, 11.0f) == 0.0f;
 		}
-		if (!(t0 && t1)) goto s297960;
+		if (!(t0 && t1))
+		{
+			QCPP_LEAVE(); return;
+		}
 		// VR_PPT_To(31, 3);
 		qc::VR_PPT_To(31.0f, 3.0f);
 		// };
@@ -1195,7 +1204,7 @@ void VR_PPT_Main (Ent p)
 			// VR_PPT_To(100, 0);
 			qc::VR_PPT_To(100.0f, 0.0f);
 			// else
-			goto s297960;
+			QCPP_LEAVE(); return;
 		}
 		// localcmdfirst("vr_mock_camera 0 1.3 -1.8 0 180\n");
 		bi::localcmdfirst (qstr::vr_mock_camera_0_1_3);
@@ -1235,7 +1244,6 @@ void VR_PPT_Main (Ent p)
 		G->vr_ppt_on = 0.0f;
 	}
 	// };
-s297960:
 	QCPP_LEAVE(); return;
 }
 
@@ -2121,9 +2129,12 @@ s298694:
 			// VR_PPT_To(1, 0);
 			qc::VR_PPT_To(1.0f, 0.0f);
 			// else if(time - vr_ppt_t0 > 10)
-			goto s298889;
+			return;
 		}
-		if (!((G->time - G->vr_ppt_t0) > 10.0f)) goto s298889;
+		if (!((G->time - G->vr_ppt_t0) > 10.0f))
+		{
+			return;
+		}
 		// bprint("ppshot: FAIL timed out: the corpse never settled\n");
 		bi::bprint (qstr::ppshot_fail_timed_out_the_corpse_2);
 		// VR_PPT_To(1, 0);
@@ -2272,7 +2283,6 @@ s298806:
 		}
 		// };
 	}
-s298889:
 }
 
 // vr_playerplates_test.qc:798

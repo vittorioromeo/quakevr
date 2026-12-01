@@ -992,7 +992,7 @@ void ad_skullw_checkblinklist (Ent self)
 			// ad_skullw_waitforlink();
 			qc::ad_skullw_waitforlink(self);
 			// else {
-			goto s582404;
+			return;
 		}
 		// self.ad_target2 = "";
 		self.set (&qfields::ad_target2, qstr::empty);
@@ -1006,7 +1006,6 @@ void ad_skullw_checkblinklist (Ent self)
 	// ad_skullw_waitforlink();
 	qc::ad_skullw_waitforlink(self);
 	// };
-s582404:
 }
 
 // ad/ad_mon_skullwiz.qc:283
@@ -1764,18 +1763,18 @@ void ad_skullw_magic ()
 			{
 				qc::ad_skullw_summon1(game::self ());
 				// else {
-				goto s582962;
+				return;
 			}
 			// if (self.ad_minion_baseattack > 0 ) ad_skullw_attack1();
 			if (E(G->self)->ad_minion_baseattack > 0.0f)
 			{
 				qc::ad_skullw_attack1(game::self ());
 				// else ad_skullw_run1();
-				goto s582962;
+				return;
 			}
 			qc::ad_skullw_run1();
 			// else ad_skullw_attack1();
-			goto s582962;
+			return;
 		}
 		qc::ad_skullw_attack1(game::self ());
 		// };
@@ -1784,7 +1783,6 @@ void ad_skullw_magic ()
 	// else ad_skullw_attack1();
 	qc::ad_skullw_attack1(game::self ());
 	// };
-s582962:
 }
 
 // ad/ad_mon_skullwiz.qc:590

@@ -376,7 +376,7 @@ void VR_FGT_Frame (Ent self)
 			// VR_ET_To(30);
 			qc::VR_ET_To(30.0f);
 			// else
-			goto s317982;
+			return;
 		}
 		// vr_fgt_to = to;
 		G->vr_fgt_to = to;
@@ -517,7 +517,6 @@ void VR_FGT_Frame (Ent self)
 		qc::VR_EH_NextCase(self);
 	}
 	// };
-s317982:
 }
 } // namespace qc
 

@@ -2035,7 +2035,10 @@ float VR_Corpse_Parts (Ent e)
 		}
 		G->vr_corpse_healthh = ternary_77501;
 		// if(e.spawnflags & 2) // a statue
-		if (!((float)((int)E(e)->spawnflags & (int)2.0f) != 0.0f)) goto s89416;
+		if (!((float)((int)E(e)->spawnflags & (int)2.0f) != 0.0f))
+		{
+			return G->TRUE_;
+		}
 		// vr_corpse_gib1 = VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl");
 		G->vr_corpse_gib1 = qc::VR_StatueFile(qstr::progs_statgib1_mdl, qstr::progs_vr_rock1_mdl);
 		// vr_corpse_gib2 = VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl");
@@ -2171,7 +2174,6 @@ float VR_Corpse_Parts (Ent e)
 	// return FALSE;
 	return 0.0f;
 	// return TRUE;
-s89416:
 	return G->TRUE_;
 }
 

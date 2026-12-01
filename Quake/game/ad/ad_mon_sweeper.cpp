@@ -574,7 +574,7 @@ void ad_sweeper_frame ()
 			// self.state = ad_SW_RUN;    // Back to running
 			game::self ().set (&qfields::state, G->MOVETYPE_BOUNCE_);
 			// else {
-			goto s594545;
+			return;
 		}
 		// self.angles = self.angles + (self.pos1 * 0.25);
 		game::self ().set (&qfields::angles, E(G->self)->angles + (E(G->self)->pos1 * 0.25f));
@@ -612,7 +612,10 @@ void ad_sweeper_frame ()
 		// self.ad_walkframe = self.ad_walkframe + 1;
 		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLOCK) {
-		if (!(E(G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_)) goto s594545;
+		if (!(E(G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_))
+		{
+			return;
+		}
 		// self.ad_walkframe = 0;     // reset animation
 		game::self ().set (&qfields::ad_walkframe, 0.0f);
 		// self.state = ad_SW_RUN;    // Back to running
@@ -657,7 +660,10 @@ void ad_sweeper_frame ()
 		// self.ad_walkframe = self.ad_walkframe + 1;
 		game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLOCK) {
-		if (!(E(G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_)) goto s594545;
+		if (!(E(G->self)->ad_walkframe >= G->MOVETYPE_BOUNCE_))
+		{
+			return;
+		}
 		// self.ad_walkframe = 0;     // reset animation
 		game::self ().set (&qfields::ad_walkframe, 0.0f);
 		// self.state = ad_SW_RUN;    // Back to running
@@ -703,7 +709,6 @@ void ad_sweeper_frame ()
 		}
 		// };
 	}
-s594545:
 }
 
 // ad/ad_mon_sweeper.qc:371

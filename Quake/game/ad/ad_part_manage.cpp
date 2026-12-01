@@ -155,7 +155,10 @@ Ent ad_fetch_particle ()
 	if (G->ad_part_total >= (G->ad_part_max - 1.0f))
 	{
 		// if (ad_part_message < time) {
-		if (!(G->ad_part_message < G->time)) goto s459637;
+		if (!(G->ad_part_message < G->time))
+		{
+			return Ent (ad_tpart_ret);
+		}
 		// dprint("\b[PARTICLE]\b current limit ("); dprint(ftos(ad_part_max));
 		// dprint(") too low!\n");
 		game::dprint (qstr::current_limit, G->ad_part_max, qstr::too_low_nl);
@@ -202,7 +205,6 @@ Ent ad_fetch_particle ()
 		game::dprint (qstr::fetch_free, E(G->ad_part_free)->cnt, qstr::return_, E(ad_tpart_ret)->cnt, qstr::nl);
 	}
 	// return (ad_tpart_ret);
-s459637:
 	return Ent (ad_tpart_ret);
 }
 

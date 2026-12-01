@@ -96,7 +96,7 @@ void monster_add_to_counter (Ent self)
 			// total_monsters = total_monsters + self.cnt + 1;
 			G->total_monsters = (G->total_monsters + self->cnt) + 1.0f;
 			// }else{
-			goto s398570;
+			return;
 		}
 		// return;
 		return;
@@ -104,7 +104,6 @@ void monster_add_to_counter (Ent self)
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// }
-s398570:
 }
 
 // honey_monsters.qc:33

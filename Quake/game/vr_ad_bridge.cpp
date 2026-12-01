@@ -1211,13 +1211,16 @@ void AD_PlayerPreThink (Ent self)
 			// self.gravity = 0.0000001;
 			self.set (&qfields::gravity, 1.00000001e-07f);
 			// if(self.ad_timeladder < time)
-			if (!(self->ad_timeladder < G->time)) goto s616328;
+			if (!(self->ad_timeladder < G->time))
+			{
+				return;
+			}
 			// self.ad_timeladder = time + self.ad_entladder.waitmin;
 			self.set (&qfields::ad_timeladder, G->time + E(self->ad_entladder)->waitmin);
 			// ad_Client_LadderSounds(self);
 			qc::ad_Client_LadderSounds(self);
 			// else
-			goto s616328;
+			return;
 		}
 		// self.flags = self.flags | FL_JUMPRELEASED;
 		self.set (&qfields::flags, (float)((int)self->flags | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
@@ -1245,7 +1248,6 @@ void AD_PlayerPreThink (Ent self)
 		self.set (&qfields::vr_ad_laddergravity, 0.0f);
 	}
 	// };
-s616328:
 }
 
 // vr_ad_bridge.qc:403

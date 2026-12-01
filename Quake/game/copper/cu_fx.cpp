@@ -2106,13 +2106,19 @@ void cu_target_debris (Ent self)
 		// self.cu_cnt = 1;
 		self.set (&qfields::cu_cnt, 1.0f);
 		// if (self.cu_model2 != cu_string_null)
-		if (!QI(QCPP_SNE(self->wad, G->cu_string_null))) goto s814574;
+		if (!QI(QCPP_SNE(self->wad, G->cu_string_null)))
+		{
+			return;
+		}
 		// precache_model(self.cu_model2);
 		bi::precache_model (self->wad);
 		// self.cu_cnt = 2;
 		self.set (&qfields::cu_cnt, 2.0f);
 		// if (self.cu_model3 != cu_string_null)
-		if (!QI(QCPP_SNE(self->map, G->cu_string_null))) goto s814574;
+		if (!QI(QCPP_SNE(self->map, G->cu_string_null)))
+		{
+			return;
+		}
 		// precache_model(self.cu_model3);
 		bi::precache_model (self->map);
 		// self.cu_cnt = 3;
@@ -2137,7 +2143,6 @@ void cu_target_debris (Ent self)
 	// precache_model(VR_ModelOr("progs/debris3.mdl", "progs/vr_rock1.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr(qstr::progs_debris3_mdl, qstr::progs_vr_rock1_mdl).bits ())));
 	// }
-s814574:
 }
 
 // copper/cu_fx.qc:1263

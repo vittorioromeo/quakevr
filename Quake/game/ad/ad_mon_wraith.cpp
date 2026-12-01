@@ -2015,7 +2015,7 @@ void ad_wraith_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			{
 				qc::ad_wraith_painA1();
 				// else {
-				goto s589301;
+				return;
 			}
 			// self.ad_pain_finished = time + 2;
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
@@ -2036,7 +2036,6 @@ void ad_wraith_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		// };
 	}
-s589301:
 }
 
 // ad/ad_mon_wraith.qc:746

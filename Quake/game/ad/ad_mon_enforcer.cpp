@@ -1518,19 +1518,19 @@ void ad_enf_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			{
 				qc::ad_enf_paina1();
 				// else if (self.lip < 0.4) ad_enf_painb1 ();
-				goto s544284;
+				return;
 			}
 			if (self->lip < 0.400000006f)
 			{
 				qc::ad_enf_painb1();
 				// else if (self.lip < 0.7) ad_enf_painc1 ();
-				goto s544284;
+				return;
 			}
 			if (self->lip < 0.699999988f)
 			{
 				qc::ad_enf_painc1();
 				// else {
-				goto s544284;
+				return;
 			}
 			// self.ad_pain_finished = time + 2;
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
@@ -1551,7 +1551,6 @@ void ad_enf_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		// };
 	}
-s544284:
 }
 
 // ad/ad_mon_enforcer.qc:288

@@ -3879,7 +3879,7 @@ float VR_Grapple_HoldBack (Ent h, float xOver, float xLoadComing)
 			// VR_Grapple_Retract(h, "the rope at its longest");
 			qc::VR_Grapple_Retract(h, qstr::the_rope_at_its_longest);
 			// else
-			goto s158885;
+			return G->TRUE_;
 		}
 		// if(VR_Grapple_Debug())
 		t0 = qc::VR_Grapple_Debug() != 0.0f;
@@ -3896,7 +3896,6 @@ float VR_Grapple_HoldBack (Ent h, float xOver, float xLoadComing)
 	// VR_Grapple_Loosen(h, "the rope overstretched");
 	qc::VR_Grapple_Loosen(h, qstr::the_rope_overstretched);
 	// return TRUE;
-s158885:
 	return G->TRUE_;
 }
 

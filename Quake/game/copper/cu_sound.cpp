@@ -542,35 +542,25 @@ game::Str cu_target_sound_next (Ent self)
 	// switch(self.lip)
 s811209:
 	t0 = self->lip;
-	goto s811221;
-	// return self.noise;
-s811211:
-	frame.loop ();
-	return self->noise;
-	// return self.noise1;
-s811213:
-	frame.loop ();
-	return self->noise1;
-	// return self.noise2;
-s811215:
-	frame.loop ();
-	return self->noise2;
-	// return self.noise3;
-s811217:
-	frame.loop ();
-	return self->noise3;
-	// return self.noise4;
-s811219:
-	frame.loop ();
-	return self->noise4;
-	// switch(self.lip)
-s811221:
-	if (!(t0 != 0.0f)) goto s811211;
-	if (t0 == 1.0f) goto s811213;
-	if (t0 == 2.0f) goto s811215;
-	if (t0 == 3.0f) goto s811217;
-	if (t0 == 4.0f) goto s811219;
-	// return self.noise;
+	switch (qcpp_case (t0))
+	{
+		// return self.noise;
+	case 0:
+		return self->noise;
+		// return self.noise1;
+	case 1:
+		return self->noise1;
+		// return self.noise2;
+	case 2:
+		return self->noise2;
+		// return self.noise3;
+	case 3:
+		return self->noise3;
+		// return self.noise4;
+	case 4:
+		return self->noise4;
+		// switch(self.lip)
+	}
 	return self->noise;
 }
 

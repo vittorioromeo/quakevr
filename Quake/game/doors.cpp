@@ -341,13 +341,14 @@ void door_fire ()
 			// starte = self;
 			starte = G->self.ofs ();
 			// door_go_down();
-s184328:
-			frame.loop ();
-			qc::door_go_down(game::self ());
-			// self = self.enemy;
-			G->self = E(G->self)->enemy;
-			// } while((self != starte) && (self != world));
-			if ((G->self.ofs () != starte) && (G->self != G->world)) goto s184328;
+			do
+			{
+				frame.loop ();
+				qc::door_go_down(game::self ());
+				// self = self.enemy;
+				G->self = E(G->self)->enemy;
+				// } while((self != starte) && (self != world));
+			} while ((G->self.ofs () != starte) && (G->self != G->world));
 			// self = oself;
 			G->self = Ent (oself);
 			// return;
@@ -357,13 +358,14 @@ s184328:
 	}
 	starte = G->self.ofs ();
 	// door_go_up();
-s184337:
-	frame.loop ();
-	qc::door_go_up();
-	// self = self.enemy;
-	G->self = E(G->self)->enemy;
-	// } while((self != starte) && (self != world));
-	if ((G->self.ofs () != starte) && (G->self != G->world)) goto s184337;
+	do
+	{
+		frame.loop ();
+		qc::door_go_up();
+		// self = self.enemy;
+		G->self = E(G->self)->enemy;
+		// } while((self != starte) && (self != world));
+	} while ((G->self.ofs () != starte) && (G->self != G->world));
 	// self = oself;
 	G->self = Ent (oself);
 	// };
@@ -487,7 +489,7 @@ void door_touch ()
 				// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
 				qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
 				// else if(world.worldtype == 1)
-				goto s184507;
+				return;
 			}
 			if (E(G->world)->worldtype == 1.0f)
 			{
@@ -496,14 +498,17 @@ void door_touch ()
 				// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
 				qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
 				// else if((world.worldtype == 0 || world.worldtype == 3))
-				goto s184507;
+				return;
 			}
 			t0 = QI(E(G->world)->worldtype == 0.0f);
 			if (!t0)
 			{
 				t1 = E(G->world)->worldtype == 3.0f;
 			}
-			if (!(QF(t0) || t1)) goto s184507;
+			if (!(QF(t0) || t1))
+			{
+				return;
+			}
 			// centerprint(other, "You need the silver key");
 			qc::centerprint(G->other, qstr::you_need_the_silver_key);
 			// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
@@ -545,7 +550,6 @@ void door_touch ()
 			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
 		}
 		// return;
-s184507:
 		return;
 	}
 	// if(MGH_Active()) MGH_horde_key_spend(self.vr_itemId == IID_KEY1 ? IT_KEY1 : IT_KEY2);

@@ -381,7 +381,10 @@ void ad_func_door_secret_off (Ent self)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// if (self.state == ad_STATE_TOP) setorigin(self, self.dest2);
-		if (!(self->state == G->cVR_OffHand)) goto s522148;
+		if (!(self->state == G->cVR_OffHand))
+		{
+			return;
+		}
 		bi::setorigin (self, self->dest2);
 		// };
 		return;
@@ -391,7 +394,6 @@ void ad_func_door_secret_off (Ent self)
 	// self.state = ad_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// };
-s522148:
 }
 
 // ad/ad_func_doorsecret.qc:240

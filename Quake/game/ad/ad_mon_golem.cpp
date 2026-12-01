@@ -2826,7 +2826,7 @@ void ad_golem_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			{
 				qc::ad_golem_painB1();
 				// else ad_golem_painA1();    // Short
-				goto s570310;
+				return;
 			}
 			qc::ad_golem_painA1();
 			// };
@@ -2844,7 +2844,6 @@ void ad_golem_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		// };
 	}
-s570310:
 }
 
 // ad/ad_mon_golem.qc:459

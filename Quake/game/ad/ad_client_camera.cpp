@@ -262,7 +262,10 @@ void ad_FinishIntermissionCamera ()
 			return;
 		}
 		// if ( (serverflags & ad_SVR_RUNE_ALL) == ad_SVR_RUNE_ALL) {
-		if (!((float)((int)G->serverflags & (int)G->VR_GRAB_AMMO_POUCH_) == G->VR_GRAB_AMMO_POUCH_)) goto s491622;
+		if (!((float)((int)G->serverflags & (int)G->VR_GRAB_AMMO_POUCH_) == G->VR_GRAB_AMMO_POUCH_))
+		{
+			return;
+		}
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 		qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 		// WriteString (ad_MSG_ALL, "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to 
@@ -273,7 +276,6 @@ void ad_FinishIntermissionCamera ()
 	// else ad_GotoNextMap();
 	qc::ad_GotoNextMap();
 	// };
-s491622:
 }
 
 // ad/ad_client_camera.qc:154
@@ -404,11 +406,17 @@ void ad_CycleIntermissionCamera ()
 		self.set (&qfields::button1, 0.0f);
 		self.set (&qfields::button0, 0.0f);
 		// if (ad_intermission_running != ad_INTERMISSION_CAMERA) {
-		if (!(G->ad_intermission_running != G->MOVETYPE_BOUNCE_)) goto s491770;
+		if (!(G->ad_intermission_running != G->MOVETYPE_BOUNCE_))
+		{
+			return;
+		}
 		// self.waitmin = time + 1;
 		self.set (&qfields::waitmin, G->time + 1.0f);
 		// if (time > ad_intermission_exittime) ad_FinishIntermissionCamera ();
-		if (!(G->time > G->ad_intermission_exittime)) goto s491770;
+		if (!(G->time > G->ad_intermission_exittime))
+		{
+			return;
+		}
 		qc::ad_FinishIntermissionCamera();
 		// };
 		return;
@@ -428,7 +436,6 @@ void ad_CycleIntermissionCamera ()
 		qc::ad_NextIntermissionCamera();
 	}
 	// };
-s491770:
 }
 
 // ad/ad_client_camera.qc:244
@@ -500,7 +507,7 @@ void ad_StartIntermissionCamera ()
 		{
 			G->ad_intermission_running = G->MOVETYPE_BOUNCE_;
 			// else ad_intermission_running = ad_INTERMISSION_ACTIVE;
-			goto s491850;
+			return;
 		}
 		G->ad_intermission_running = G->VR_ATT_DAGGER_;
 		// };
@@ -509,7 +516,6 @@ void ad_StartIntermissionCamera ()
 	// else ad_FinishIntermissionCamera ();
 	qc::ad_FinishIntermissionCamera();
 	// };
-s491850:
 }
 } // namespace qc
 

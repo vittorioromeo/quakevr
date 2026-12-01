@@ -1575,7 +1575,10 @@ void bot_angle_set (Ent self)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(self->v_angle.x > 180.0f)) goto s433882;
+			if (!(self->v_angle.x > 180.0f))
+			{
+				return;
+			}
 			// self.v_angle_x = self.v_angle_x - 360;
 			QSETF(self, fld::v_angle_x, 433789, self->v_angle.x - 360.0f);
 		}
@@ -1609,7 +1612,10 @@ void bot_angle_set (Ent self)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(self->v_angle.x > 180.0f)) goto s433882;
+			if (!(self->v_angle.x > 180.0f))
+			{
+				return;
+			}
 			// self.v_angle_x = self.v_angle_x - 360;
 			QSETF(self, fld::v_angle_x, 433826, self->v_angle.x - 360.0f);
 		}
@@ -1660,7 +1666,6 @@ void bot_angle_set (Ent self)
 		}
 		// };
 	}
-s433882:
 }
 
 // frikbot/bot_ai.qc:1038

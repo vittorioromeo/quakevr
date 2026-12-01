@@ -863,7 +863,7 @@ void ad_shal_magic (Ent self)
 			{
 				qc::ad_shal_attack1(self);
 				// else {
-				goto s545150;
+				return;
 			}
 			// if (ad_query_minionactive(self) == ad_TRUE) ad_shal_minion1();
 			F(OFS_RETURN) = qc::ad_query_minionactive(self);
@@ -871,11 +871,11 @@ void ad_shal_magic (Ent self)
 			{
 				qc::ad_shal_minion1(self);
 				// else self.think = self.ad_th_run;
-				goto s545150;
+				return;
 			}
 			self.set (&qfields::think, self->ad_th_run);
 			// else ad_shal_attack1();
-			goto s545150;
+			return;
 		}
 		qc::ad_shal_attack1(self);
 		// };
@@ -884,7 +884,6 @@ void ad_shal_magic (Ent self)
 	// else ad_shal_attack1();
 	qc::ad_shal_attack1(self);
 	// };
-s545150:
 }
 
 // ad/ad_mon_shalrath.qc:274

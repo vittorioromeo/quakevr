@@ -1053,13 +1053,13 @@ void ad_pyro_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			{
 				qc::ad_pyro_paina1();
 				// else if (self.lip < 0.6) ad_pyro_painb1 ();
-				goto s578605;
+				return;
 			}
 			if (self->lip < 0.600000024f)
 			{
 				qc::ad_pyro_painb1();
 				// else ad_pyro_painc1 ();
-				goto s578605;
+				return;
 			}
 			qc::ad_pyro_painc1();
 			// };
@@ -1077,7 +1077,6 @@ void ad_pyro_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		// };
 	}
-s578605:
 }
 
 // ad/ad_mon_pyro.qc:308

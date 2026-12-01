@@ -242,7 +242,10 @@ float OrbCheckAttack ()
 	if (G->enemy_range == G->VR_ATT_DAGGER_)
 	{
 		// if(self.attack_state != AS_STRAIGHT)
-		if (!(E(G->self)->attack_state != G->TRUE_)) goto s404160;
+		if (!(E(G->self)->attack_state != G->TRUE_))
+		{
+			return 0.0f;
+		}
 		// self.attack_state = AS_STRAIGHT;
 		game::self ().set (&qfields::attack_state, G->TRUE_);
 		// orb_run1();
@@ -259,7 +262,6 @@ float OrbCheckAttack ()
 		qc::orb_side1();
 	}
 	// return FALSE;
-s404160:
 	return 0.0f;
 }
 

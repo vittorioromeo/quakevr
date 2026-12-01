@@ -190,7 +190,10 @@ float VR_Revolver_CycleStep (float xWeapon, float xDir)
 			return 31.0f;
 		}
 		// if(xWeapon == WID_REVOLVER) { return WID_SUPER_SHOTGUN; }
-		if (!(xWeapon == 31.0f)) goto s243752;
+		if (!(xWeapon == 31.0f))
+		{
+			return qc::VR_NailPistol_CycleStep(xWeapon, xDir);
+		}
 		return 5.0f;
 	}
 	// if(xWeapon == WID_SUPER_SHOTGUN) { return WID_REVOLVER; }
@@ -204,7 +207,6 @@ float VR_Revolver_CycleStep (float xWeapon, float xDir)
 		return 4.0f;
 	}
 	// return VR_NailPistol_CycleStep(xWeapon, xDir);
-s243752:
 	return qc::VR_NailPistol_CycleStep(xWeapon, xDir);
 }
 

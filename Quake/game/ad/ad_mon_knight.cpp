@@ -1708,7 +1708,7 @@ void ad_knight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			{
 				qc::ad_knight_pain1();
 				// else {
-				goto s541639;
+				return;
 			}
 			// self.ad_pain_finished = time + 2;  // long animation
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
@@ -1729,7 +1729,6 @@ void ad_knight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		// };
 	}
-s541639:
 }
 
 // ad/ad_mon_knight.qc:322

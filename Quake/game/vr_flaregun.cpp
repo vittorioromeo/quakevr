@@ -756,7 +756,10 @@ void VR_Flare_Think ()
 		{
 			t1 = QI((G->time - self->vr_flare_born) > 0.200000003f);
 		}
-		if (!(t0 && QF(t1))) goto s269743;
+		if (!(t0 && QF(t1)))
+		{
+			return;
+		}
 		// VR_Flare_Drift(self);
 		qc::VR_Flare_Drift(G->self);
 		// };
@@ -783,7 +786,6 @@ void VR_Flare_Think ()
 		QSETF(G->self, fld::velocity_z, 269741, 0.0f - fall);
 	}
 	// };
-s269743:
 }
 
 // vr_flaregun.qc:399

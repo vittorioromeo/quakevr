@@ -95,7 +95,7 @@ void play_sound_use (Ent self)
 			// sound(self, self.impulse, self.noise, self.volume, self.speed);
 			qc::sound(self, self->impulse, self->noise, self->volume, self->speed);
 			// else
-			goto s368480;
+			return;
 		}
 		// self.state = 0;
 		self.set (&qfields::state, 0.0f);
@@ -107,7 +107,6 @@ void play_sound_use (Ent self)
 	// sound(self, self.impulse, self.noise, self.volume, self.speed);
 	qc::sound(self, self->impulse, self->noise, self->volume, self->speed);
 	// };
-s368480:
 }
 
 // hip_misc.qc:29

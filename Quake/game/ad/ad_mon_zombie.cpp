@@ -2435,7 +2435,10 @@ void ad_zombie_wakeup ()
 		// self.count = self.count + 1;
 		self.set (&qfields::count, self->count + 1.0f);
 		// if (self.count > ad_MONAI_ZOMBGRDBLOCK) {
-		if (!(self->count > G->VR_GRENSHOT_KNOCK_MIN_)) goto s549650;
+		if (!(self->count > G->VR_GRENSHOT_KNOCK_MIN_))
+		{
+			return;
+		}
 		// self.health = self.ad_gibhealth; // Gib time
 		self.set (&qfields::health, self->ad_gibhealth);
 		// ad_Killed(self, self);    // Register death
@@ -2463,7 +2466,6 @@ void ad_zombie_wakeup ()
 	// else self.think = ad_zombie_paine13;
 	self.set (&qfields::think, G->ad_zombie_paine13);
 	// };
-s549650:
 }
 
 // ad/ad_mon_zombie.qc:468
@@ -2575,7 +2577,10 @@ void ad_zombie_sound (Ent self, float ad_type)
 	if (ad_type == 1.0f)
 	{
 		// if (self.lip < 0.1)
-		if (!(self->lip < 0.100000001f)) goto s549859;
+		if (!(self->lip < 0.100000001f))
+		{
+			return;
+		}
 		// sound (self, ad_CHAN_VOICE, "zombie/idle_w2.wav", 1, ad_ATTN_STATIC);
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_idle_w2_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// };
@@ -2595,7 +2600,10 @@ void ad_zombie_sound (Ent self, float ad_type)
 		t0 = t0 + t1;
 		self.set (&qfields::ad_idletimer, t0);
 		// if (self.lip < 0.2)
-		if (!(self->lip < 0.200000003f)) goto s549859;
+		if (!(self->lip < 0.200000003f))
+		{
+			return;
+		}
 		// sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 		// };
@@ -2620,7 +2628,10 @@ void ad_zombie_sound (Ent self, float ad_type)
 			qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// if (self.lip > 0.8) sound (self, ad_CHAN_VOICE, "zombie/z_idle1.wav", 1, ad_ATTN_IDLE);
-		if (!(self->lip > 0.800000012f)) goto s549859;
+		if (!(self->lip > 0.800000012f))
+		{
+			return;
+		}
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
 		// };
 		return;
@@ -2633,9 +2644,12 @@ void ad_zombie_sound (Ent self, float ad_type)
 		{
 			qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
-			goto s549859;
+			return;
 		}
-		if (!(self->lip < 0.5f)) goto s549859;
+		if (!(self->lip < 0.5f))
+		{
+			return;
+		}
 		qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 		// };
 		return;
@@ -2656,7 +2670,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 		{
 			qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 			// else sound (self, ad_CHAN_VOICE, "zombie/z_idle1.wav", 1, ad_ATTN_IDLE);
-			goto s549859;
+			return;
 		}
 		qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
 		// };
@@ -2669,7 +2683,6 @@ void ad_zombie_sound (Ent self, float ad_type)
 		qc::sound(self, G->TRUE_, qstr::zombie_z_shot1_wav, 1.0f, G->TRUE_);
 	}
 	// };
-s549859:
 }
 
 // ad/ad_mon_zombie.qc:562

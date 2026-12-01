@@ -2048,7 +2048,7 @@ void VR_Dummy_Attack ()
 			// self.vr_dummy_pose_x = -22 * (u / 0.25);
 			QSETF(G->self, fld::vr_dummy_pose_x, 341774, -22.0f * (u / 0.25f));
 			// else
-			goto s341786;
+			return;
 		}
 		// self.vr_dummy_pose_x = -22 * (1 - (u - 0.25) / 0.75);
 		QSETF(G->self, fld::vr_dummy_pose_x, 341781, -22.0f * (1.0f - ((u - 0.25f) / 0.75f)));
@@ -2058,7 +2058,6 @@ void VR_Dummy_Attack ()
 	// self.vr_dummy_pose_x = 0;
 	QSETF(G->self, fld::vr_dummy_pose_x, 341784, 0.0f);
 	// };
-s341786:
 }
 
 // vr_dummy.qc:1014

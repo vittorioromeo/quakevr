@@ -3189,7 +3189,10 @@ Ent VR_TankField_Make (glm::vec3 at, float poison, float s, float xFuel, Ent xBy
 		}
 		// if(cvar_hget(cvarh_developer))
 		t0 = QI(qbi::cvar_hget(G->cvarh_developer) != 0.0f);
-		if (!t0) goto s629346;
+		if (!t0)
+		{
+			return Ent (f);
+		}
 		// dprint(sprintf("adgun: a tank's %s field at %v: %.1f s, reach %.0f\n", poison ? "poison" : "fire", f.origin, life,
 		if (poison != 0.0f)
 		{
@@ -3211,7 +3214,6 @@ Ent VR_TankField_Make (glm::vec3 at, float poison, float s, float xFuel, Ent xBy
 		Ent (f).set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// return f;
-s629346:
 	return Ent (f);
 }
 

@@ -1520,35 +1520,36 @@ float VR_Knockdown_Ledge (Ent e)
 	// float d = 0;
 	d = 0.0f;
 	// while(d < clear)
-s418743:
-	for (;;)
+	do
 	{
-		frame.loop ();
-		if (!(d < clear)) goto s418804;
-		// d = min(clear, d + VR_KD_LEDGE_STEP);
-		d = qbi::min_(clear, d + G->FL_CLIENT_);
-		// vector p = start + dir * d;
-		p = start + (dir * d);
-		// traceline(p, p - '0 0 1' * (p_z - ground + height), TRUE, e);
-		bi::traceline (p, p - (glm::vec3(0.0f, 0.0f, 1.0f) * ((p.z - ground) + height)), G->TRUE_, e);
-		// if(trace_startsolid)
-		if (G->trace_startsolid != 0.0f)
+		for (;;)
 		{
-			// break;
-			goto s418804;
+			frame.loop ();
+			if (!(d < clear)) goto s418804;
+			// d = min(clear, d + VR_KD_LEDGE_STEP);
+			d = qbi::min_(clear, d + G->FL_CLIENT_);
+			// vector p = start + dir * d;
+			p = start + (dir * d);
+			// traceline(p, p - '0 0 1' * (p_z - ground + height), TRUE, e);
+			bi::traceline (p, p - (glm::vec3(0.0f, 0.0f, 1.0f) * ((p.z - ground) + height)), G->TRUE_, e);
+			// if(trace_startsolid)
+			if (G->trace_startsolid != 0.0f)
+			{
+				// break;
+				goto s418804;
+			}
+			// if(trace_fraction < 1)
+			if (!(G->trace_fraction < 1.0f)) break;
+			// ground = trace_endpos_z;
+			ground = G->trace_endpos.z;
 		}
-		// if(trace_fraction < 1)
-		if (!(G->trace_fraction < 1.0f)) break;
-		// ground = trace_endpos_z;
-		ground = G->trace_endpos.z;
-	}
-	// continue;
-	// vector q = p + dir * half;
-	q = p + (dir * half);
-	// tracebox(q, e.mins, e.maxs, q - '0 0 1' * (q_z + e.mins_z - (ground - height)), TRUE, e);
-	bi::tracebox (q, E(e)->mins, E(e)->maxs, q - (glm::vec3(0.0f, 0.0f, 1.0f) * ((q.z + E(e)->mins.z) - (ground - height))), G->TRUE_, e);
-	// if(!trace_startsolid && trace_fraction == 1)
-	if (!((!G->trace_startsolid) && (G->trace_fraction == 1.0f))) goto s418743;
+		// continue;
+		// vector q = p + dir * half;
+		q = p + (dir * half);
+		// tracebox(q, e.mins, e.maxs, q - '0 0 1' * (q_z + e.mins_z - (ground - height)), TRUE, e);
+		bi::tracebox (q, E(e)->mins, E(e)->maxs, q - (glm::vec3(0.0f, 0.0f, 1.0f) * ((q.z + E(e)->mins.z) - (ground - height))), G->TRUE_, e);
+		// if(!trace_startsolid && trace_fraction == 1)
+	} while (!((!G->trace_startsolid) && (G->trace_fraction == 1.0f)));
 	// vr_kd_ledge_past = d + half;
 	G->vr_kd_ledge_past = d + half;
 	// vr_kd_ledge_edge = d;

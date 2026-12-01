@@ -2805,7 +2805,10 @@ void HIP_FireMjolnir (float xHand)
 			qc::VRSetAttackFinished(game::self (), xHand, G->time + 0.5f);
 		}
 		// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
-		if (!(((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)) goto s195932;
+		if (!(((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand))
+		{
+			return;
+		}
 		// VRMeleeHapticByHand(xHand);
 		qc::VRMeleeHapticByHand(game::self (), xHand);
 		// sound(self, VRGetGunChannel(xHand), "hipweap/mjoltink.wav", 1, ATTN_NORM);
@@ -2828,7 +2831,6 @@ void HIP_FireMjolnir (float xHand)
 		qc::VRSetMeleeHitSoundPlayed(game::self (), xHand, G->TRUE_);
 	}
 	// };
-s195932:
 }
 
 // weapons.qc:1420
@@ -3081,7 +3083,10 @@ void W_GunMelee (float xHand)
 		// T_Damage_VRMelee (trace_ent, self, self, xdmg);
 		qc::T_Damage_VRMelee(G->trace_ent, G->self, G->self, xdmg);
 		// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
-		if (!(((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)) goto s196282;
+		if (!(((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand))
+		{
+			return;
+		}
 		// VRMeleeHapticByHand(xHand);
 		qc::VRMeleeHapticByHand(game::self (), xHand);
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "fisthit.wav", FALSE), 1.0, ATTN_NORM);
@@ -3110,7 +3115,6 @@ void W_GunMelee (float xHand)
 	// BroadcastGunshotEffect(org);
 	qc::BroadcastGunshotEffect(org);
 	// };
-s196282:
 }
 
 // weapons.qc:1631
@@ -8339,7 +8343,7 @@ void VR_Impulse_CycleHand (Ent self, float xHand, float xReverse)
 			t1 = QCPP_ADDRESS(self, fld::weaponflags2, 201583);
 			qc::CycleWeaponReverseCommand(self, G->cVR_OffHand, self->weapon2, QI(t0), self->weaponflags2, t1);
 			// else         { CycleWeaponCommand(cVR_OffHand, self.weapon2, &self.weapon2, self.weaponflags2, &self.weaponflags2); }
-			goto s201619;
+			return;
 		}
 		t0 = QF(QCPP_ADDRESS(self, fld::weapon2, 201591));
 		t1 = QCPP_ADDRESS(self, fld::weaponflags2, 201592);
@@ -8361,7 +8365,6 @@ void VR_Impulse_CycleHand (Ent self, float xHand, float xReverse)
 	t1 = QCPP_ADDRESS(self, fld::weaponflags, 201612);
 	qc::CycleWeaponCommand(self, G->TRUE_, self->weapon, QI(t0), self->weaponflags, t1);
 	// };
-s201619:
 }
 
 // weapons.qc:4746

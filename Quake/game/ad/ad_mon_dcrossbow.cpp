@@ -2274,14 +2274,17 @@ void ad_dcrossbow_checkattack ()
 		game::self ().set (&qfields::ad_weaponswitch, G->time + G->TRUE_);
 		// if (!ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0')) {
 		t0 = qc::ad_visblocked_wide(game::self (), Ent (QI(E(G->self)->enemy.bits ())), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
-		if (QI(t0)) goto s552472;
+		if (QI(t0))
+		{
+			return;
+		}
 		// if (ad_ai_checkmelee(ad_MONAI_MELEEKNIGHT,ad_FALSE)) self.ad_th_melee();
 		t0 = qc::ad_ai_checkmelee(game::self (), G->VR_TD_FROM_, G->cVR_OffHand) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
 			// else {
-			goto s552472;
+			return;
 		}
 		// ad_boltspeed = VR_ADKnightBoltSpeed();
 		ad_boltspeed = qc::VR_ADKnightBoltSpeed();
@@ -2292,7 +2295,10 @@ void ad_dcrossbow_checkattack ()
 		game::self ().set (&qfields::ad_attack_chance, E(G->self)->ad_attack_chance + 0.200000003f);
 		// if (random() < self.ad_attack_chance) ad_dcrossbow_fire1();
 		F(OFS_RETURN) = qbi::random();
-		if (!(F(OFS_RETURN) < E(G->self)->ad_attack_chance)) goto s552472;
+		if (!(F(OFS_RETURN) < E(G->self)->ad_attack_chance))
+		{
+			return;
+		}
 		qc::ad_dcrossbow_fire1(game::self ());
 		// };
 		return;
@@ -2310,7 +2316,6 @@ void ad_dcrossbow_checkattack ()
 		game::self ().set (&qfields::think, G->ad_dcrossbow_slide1);
 	}
 	// };
-s552472:
 }
 
 // ad/ad_mon_dcrossbow.qc:406
@@ -3140,7 +3145,7 @@ void ad_dcrossbow_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			{
 				qc::ad_dcrossbow_painA1(self);
 				// else {
-				goto s552846;
+				return;
 			}
 			// ad_dcrossbow_painD1 ();   // Cool stumble, hand over mouth
 			qc::ad_dcrossbow_painD1(self);
@@ -3161,7 +3166,6 @@ void ad_dcrossbow_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		// };
 	}
-s552846:
 }
 
 // ad/ad_mon_dcrossbow.qc:586

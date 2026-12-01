@@ -462,7 +462,10 @@ void cu_W_SelectBestShotgun (Ent self)
 		{
 			t1 = !qc::cu_W_Select(self, G->VR_ATT_DAGGER_);
 		}
-		if (!(t0 && t1)) goto s792477;
+		if (!(t0 && t1))
+		{
+			return;
+		}
 		// sprint (self, "not enough ammo.\n");
 		qc::sprint(self, qstr::not_enough_ammo_nl);
 		// }
@@ -471,7 +474,6 @@ void cu_W_SelectBestShotgun (Ent self)
 	// sprint(self, "no weapon.\n");
 	qc::sprint(self, qstr::no_weapon_nl);
 	// }
-s792477:
 }
 
 // copper/cu_weapons.qc:183
@@ -490,7 +492,10 @@ void cu_W_SelectBestNailgun (Ent self)
 		{
 			t1 = !qc::cu_W_Select(self, G->FL_CLIENT_);
 		}
-		if (!(t0 && t1)) goto s792498;
+		if (!(t0 && t1))
+		{
+			return;
+		}
 		// sprint (self, "not enough ammo.\n");
 		qc::sprint(self, qstr::not_enough_ammo_nl);
 		// }
@@ -499,7 +504,6 @@ void cu_W_SelectBestNailgun (Ent self)
 	// sprint(self, "no weapon.\n");
 	qc::sprint(self, qstr::no_weapon_nl);
 	// }
-s792498:
 }
 
 // copper/cu_weapons.qc:202
@@ -683,29 +687,30 @@ void cu_CycleWeaponCommand (Ent self)
 		// cu_weap = cu_W_BestWeapon();
 		cu_weap = qc::cu_W_BestWeapon(self);
 		// else do {
-		goto s792629;
-	}
-	// cu_weap = cu_W_Next(cu_weap);
-s792614:
-	frame.loop ();
-	cu_weap = qc::cu_W_Next(cu_weap);
-	// if (self.items & cu_weap && cu_W_HasAmmo(cu_weap))
-	t0 = QI((float)((int)self->items & (int)cu_weap));
-	if (QF(t0) != 0.0f)
-	{
-		F(OFS_RETURN) = qc::cu_W_HasAmmo(self, cu_weap);
-	}
-	if (QF(t0) && F(OFS_RETURN))
-	{
-		// break;
-		// } while (cu_weap != self.weapon);
 	}
 	else
 	{
-		if (cu_weap != self->weapon) goto s792614;
-		// cu_W_Select (cu_weap);
+		// cu_weap = cu_W_Next(cu_weap);
+	s792614:
+		frame.loop ();
+		cu_weap = qc::cu_W_Next(cu_weap);
+		// if (self.items & cu_weap && cu_W_HasAmmo(cu_weap))
+		t0 = QI((float)((int)self->items & (int)cu_weap));
+		if (QF(t0) != 0.0f)
+		{
+			F(OFS_RETURN) = qc::cu_W_HasAmmo(self, cu_weap);
+		}
+		if (QF(t0) && F(OFS_RETURN))
+		{
+			// break;
+			// } while (cu_weap != self.weapon);
+		}
+		else
+		{
+			if (cu_weap != self->weapon) goto s792614;
+			// cu_W_Select (cu_weap);
+		}
 	}
-s792629:
 	qc::cu_W_Select(self, cu_weap);
 	// }
 }
@@ -727,29 +732,30 @@ void cu_CycleWeaponReverseCommand (Ent self)
 		// cu_weap = cu_W_BestWeapon();
 		cu_weap = qc::cu_W_BestWeapon(self);
 		// else do {
-		goto s792654;
-	}
-	// cu_weap = cu_W_Prev(cu_weap);
-s792639:
-	frame.loop ();
-	cu_weap = qc::cu_W_Prev(cu_weap);
-	// if (self.items & cu_weap && cu_W_HasAmmo(cu_weap))
-	t0 = QI((float)((int)self->items & (int)cu_weap));
-	if (QF(t0) != 0.0f)
-	{
-		F(OFS_RETURN) = qc::cu_W_HasAmmo(self, cu_weap);
-	}
-	if (QF(t0) && F(OFS_RETURN))
-	{
-		// break;
-		// } while (cu_weap != self.weapon);
 	}
 	else
 	{
-		if (cu_weap != self->weapon) goto s792639;
-		// cu_W_Select (cu_weap);
+		// cu_weap = cu_W_Prev(cu_weap);
+	s792639:
+		frame.loop ();
+		cu_weap = qc::cu_W_Prev(cu_weap);
+		// if (self.items & cu_weap && cu_W_HasAmmo(cu_weap))
+		t0 = QI((float)((int)self->items & (int)cu_weap));
+		if (QF(t0) != 0.0f)
+		{
+			F(OFS_RETURN) = qc::cu_W_HasAmmo(self, cu_weap);
+		}
+		if (QF(t0) && F(OFS_RETURN))
+		{
+			// break;
+			// } while (cu_weap != self.weapon);
+		}
+		else
+		{
+			if (cu_weap != self->weapon) goto s792639;
+			// cu_W_Select (cu_weap);
+		}
 	}
-s792654:
 	qc::cu_W_Select(self, cu_weap);
 	// }
 }

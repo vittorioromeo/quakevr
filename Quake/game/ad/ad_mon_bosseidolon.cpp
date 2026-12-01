@@ -499,7 +499,7 @@ void ad_eidolon_move (float ad_fstate)
 		{
 			bi::ChangeYaw ();
 			// else {
-			goto s605461;
+			return;
 		}
 		// if (self.ad_walkframe < 4 || self.ad_walkframe > 20)
 		t0 = E(G->self)->ad_walkframe < 4.0f;
@@ -507,7 +507,10 @@ void ad_eidolon_move (float ad_fstate)
 		{
 			t1 = QI(E(G->self)->ad_walkframe > 20.0f);
 		}
-		if (!(t0 || QF(t1))) goto s605461;
+		if (!(t0 || QF(t1)))
+		{
+			return;
+		}
 		// self.think = self.ad_th_stand;
 		game::self ().set (&qfields::think, E(G->self)->ad_th_stand);
 		// };
@@ -541,11 +544,11 @@ void ad_eidolon_move (float ad_fstate)
 			{
 				bi::ChangeYaw ();
 				// else self.think = self.ad_th_stand;
-				goto s605461;
+				return;
 			}
 			game::self ().set (&qfields::think, E(G->self)->ad_th_stand);
 			// else ad_movetogoal(6);
-			goto s605461;
+			return;
 		}
 		qc::ad_movetogoal(game::self (), 6.0f);
 		// };
@@ -557,7 +560,6 @@ void ad_eidolon_move (float ad_fstate)
 		qc::ad_ai_run(6.0f);
 	}
 	// };
-s605461:
 }
 
 // ad/ad_mon_bosseidolon.qc:330
@@ -1050,7 +1052,10 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 		// ad_eidolon_finish_attachment();
 		qc::ad_eidolon_finish_attachment(self);
 		// if (self.ad_attachment2.ad_target2 != "")
-		if (!QI(QCPP_SNE(E(self->ad_attachment2)->ad_target2, qstr::empty))) goto s606000;
+		if (!QI(QCPP_SNE(E(self->ad_attachment2)->ad_target2, qstr::empty)))
+		{
+			return;
+		}
 		// ad_trigger_strs(self.ad_attachment2.ad_target2, self);
 		qc::ad_trigger_strs(Str (QI(E(self->ad_attachment2)->ad_target2.bits ())), G->self);
 		// };
@@ -1099,7 +1104,6 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment2.origin_z);
 	qc::WriteCoord(G->cVR_OffHand, E(self->ad_attachment2)->origin.z);
 	// };
-s606000:
 }
 
 // ad/ad_mon_bosseidolon.qc:626

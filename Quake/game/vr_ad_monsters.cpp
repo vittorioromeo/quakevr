@@ -654,7 +654,10 @@ void VR_AD_MonsterSetup ()
 		// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, 132, ad_zombiek_paine13);
 		qc::VR_Knockdown_SetupOwn(self, G->cvarh_vr_knockdown_chance_zombie, 132.0f, G->ad_zombiek_paine13);
 		// if(self.ad_th_pain == ad_zombiek_pain)
-		if (!(self->ad_th_pain == G->ad_zombiek_pain)) goto s624802;
+		if (!(self->ad_th_pain == G->ad_zombiek_pain))
+		{
+			return;
+		}
 		// self.ad_th_pain = VR_AD_ZombiePain; // (its fall a ragdoll's)
 		self.set (&qfields::ad_th_pain, G->VR_AD_ZombiePain);
 		// };
@@ -1035,7 +1038,6 @@ void VR_AD_MonsterSetup ()
 		}
 		// };
 	}
-s624802:
 }
 
 // vr_ad_monsters.qc:478

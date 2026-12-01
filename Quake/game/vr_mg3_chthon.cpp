@@ -1393,7 +1393,10 @@ void boss_final_upgrade ()
 		qc::MG3_Chthon_UseField(self->tele_target);
 		// if(MG3_Chthon_HasArena())
 		t0 = qc::MG3_Chthon_HasArena() != 0.0f;
-		if (!QI(t0)) goto s407287;
+		if (!QI(t0))
+		{
+			return;
+		}
 		// self.think = SUB_Null;
 		self.set (&qfields::think, G->SUB_Null);
 		// self.frame = 0;
@@ -1424,7 +1427,6 @@ void boss_final_upgrade ()
 		qc::MG3_Chthon_Spiral(self);
 	}
 	// };
-s407287:
 }
 
 // vr_mg3_chthon.qc:289

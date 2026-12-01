@@ -641,7 +641,7 @@ void ad_raind_shoot4 (Ent self)
 		{
 			qc::ad_raind_attack(self, glm::vec3(-2.0f, -12.0f, 12.0f));
 			// else ad_raind_attack('-2 12 12');
-			goto s592456;
+			return;
 		}
 		qc::ad_raind_attack(self, glm::vec3(-2.0f, 12.0f, 12.0f));
 		// };
@@ -650,7 +650,6 @@ void ad_raind_shoot4 (Ent self)
 	// else ad_raind_attack('-2 -12 12');
 	qc::ad_raind_attack(self, glm::vec3(-2.0f, -12.0f, 12.0f));
 	// };
-s592456:
 }
 
 // ad/ad_mon_xmas_raindeer.qc:153

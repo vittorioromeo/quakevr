@@ -229,7 +229,10 @@ float WizardCheckAttack ()
 	if (G->enemy_range == G->VR_ATT_DAGGER_)
 	{
 		// if(self.attack_state != AS_STRAIGHT)
-		if (!(E(G->self)->attack_state != G->TRUE_)) goto s364151;
+		if (!(E(G->self)->attack_state != G->TRUE_))
+		{
+			return 0.0f;
+		}
 		// self.attack_state = AS_STRAIGHT;
 		game::self ().set (&qfields::attack_state, G->TRUE_);
 		// wiz_run1();
@@ -246,7 +249,6 @@ float WizardCheckAttack ()
 		qc::wiz_side1();
 	}
 	// return FALSE;
-s364151:
 	return 0.0f;
 }
 

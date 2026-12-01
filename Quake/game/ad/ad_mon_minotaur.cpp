@@ -1521,7 +1521,7 @@ void ad_minotaur_fire (Ent self, glm::vec3 ad_orgofs, float ad_angofs)
 		{
 			qc::ad_launch_projectile(self, ad_org, ad_dir, G->ad_CT_PROJ_MPOISON, self->ad_attack_speed);
 			// else ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_MBLOOD, self.ad_attack_speed);
-			goto s577142;
+			return;
 		}
 		qc::ad_launch_projectile(self, ad_org, ad_dir, G->ad_CT_PROJ_MBLOOD, self->ad_attack_speed);
 		// };
@@ -1530,7 +1530,6 @@ void ad_minotaur_fire (Ent self, glm::vec3 ad_orgofs, float ad_angofs)
 	// ad_launch_plasma(ad_org, ad_dir, ad_CT_MONMINOTAUR, self.ad_attack_speed);
 	qc::ad_launch_plasma(self, ad_org, ad_dir, G->ad_CT_MONMINOTAUR, self->ad_attack_speed);
 	// };
-s577142:
 }
 
 // ad/ad_mon_minotaur.qc:437
@@ -2069,18 +2068,18 @@ void ad_mino_magic ()
 			{
 				qc::ad_mino_summon1(game::self ());
 				// else {
-				goto s577537;
+				return;
 			}
 			// if (self.ad_minion_baseattack > 0 ) ad_mino_magic1();
 			if (E(G->self)->ad_minion_baseattack > 0.0f)
 			{
 				qc::ad_mino_magic1(game::self ());
 				// else ad_mino_run();
-				goto s577537;
+				return;
 			}
 			qc::ad_mino_run();
 			// else ad_mino_magic1();
-			goto s577537;
+			return;
 		}
 		qc::ad_mino_magic1(game::self ());
 		// };
@@ -2089,7 +2088,6 @@ void ad_mino_magic ()
 	// else ad_mino_magic1();
 	qc::ad_mino_magic1(game::self ());
 	// };
-s577537:
 }
 
 // ad/ad_mon_minotaur.qc:592
@@ -2409,14 +2407,14 @@ void ad_mino_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			{
 				qc::ad_mino_pain1();
 				// else {
-				goto s577708;
+				return;
 			}
 			// if (self.lip < 0.4) ad_mino_pain1();
 			if (self->lip < 0.400000006f)
 			{
 				qc::ad_mino_pain1();
 				// else ad_mino_shake1();
-				goto s577708;
+				return;
 			}
 			qc::ad_mino_shake1(self);
 			// };
@@ -2434,7 +2432,6 @@ void ad_mino_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		// };
 	}
-s577708:
 }
 
 // ad/ad_mon_minotaur.qc:678

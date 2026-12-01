@@ -1898,7 +1898,10 @@ void bot_way_edit ()
 		}
 		// }
 		// if(self.current_way)
-		if (!E(G->self)->current_way) goto s438906;
+		if (!E(G->self)->current_way)
+		{
+			return;
+		}
 		// setmodel(self.current_way, "progs/s_light.spr");
 		bi::setmodel (E(G->self)->current_way, qstr::progs_s_light_spr);
 		// };
@@ -1948,7 +1951,6 @@ void bot_way_edit ()
 	}
 	// }
 	// };
-s438906:
 }
 
 // frikbot/bot_ed.qc:1119

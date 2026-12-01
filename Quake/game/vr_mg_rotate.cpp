@@ -182,58 +182,50 @@ void MG_rotate_object_continuously_use (Ent self)
 	}
 	// switch(self.state)
 	t0 = self->state;
-	goto s149243;
-	// self.state = RotateStateAccelUp;
-s149203:
-	frame.loop ();
-	self.set (&qfields::state, 1.0f);
-	// self.MG_tick = MG_rotate_object_tween_tick;
-	self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
-	// self.distance = fabs(self.distance);
-	self.set (&qfields::distance, qbi::fabs(self->distance));
-	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(self);
-	// return;
-	return;
-	// self.state = RotateStateDecelDown;
-s149214:
-	frame.loop ();
-	self.set (&qfields::state, 3.0f);
-	// self.MG_tick = MG_rotate_object_tween_tick;
-	self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
-	// self.distance = -fabs(self.distance);
-	t0 = 0.0f - qbi::fabs(self->distance);
-	self.set (&qfields::distance, t0);
-	// return;
-	return;
-	// self.state = RotateStateDecelDown;
-s149224:
-	frame.loop ();
-	self.set (&qfields::state, 3.0f);
-	// self.MG_tick = MG_rotate_object_tween_tick;
-	self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
-	// self.distance = -fabs(self.distance);
-	t0 = 0.0f - qbi::fabs(self->distance);
-	self.set (&qfields::distance, t0);
-	// return;
-	return;
-	// self.state = RotateStateAccelUp;
-s149234:
-	frame.loop ();
-	self.set (&qfields::state, 1.0f);
-	// self.MG_tick = MG_rotate_object_tween_tick;
-	self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
-	// self.distance = fabs(self.distance);
-	self.set (&qfields::distance, qbi::fabs(self->distance));
-	// return;
-	return;
-	// switch(self.state)
-s149243:
-	if (!(t0 != 0.0f)) goto s149203;
-	if (t0 == 1.0f) goto s149214;
-	if (t0 == 2.0f) goto s149224;
-	if (t0 == 3.0f) goto s149234;
-	// }
+	switch (qcpp_case (t0))
+	{
+		// self.state = RotateStateAccelUp;
+	case 0:
+		self.set (&qfields::state, 1.0f);
+		// self.MG_tick = MG_rotate_object_tween_tick;
+		self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
+		// self.distance = fabs(self.distance);
+		self.set (&qfields::distance, qbi::fabs(self->distance));
+		// MG_RegisterFrameTickEntity(self);
+		qc::MG_RegisterFrameTickEntity(self);
+		// return;
+		return;
+		// self.state = RotateStateDecelDown;
+	case 1:
+		self.set (&qfields::state, 3.0f);
+		// self.MG_tick = MG_rotate_object_tween_tick;
+		self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
+		// self.distance = -fabs(self.distance);
+		t0 = 0.0f - qbi::fabs(self->distance);
+		self.set (&qfields::distance, t0);
+		// return;
+		return;
+		// self.state = RotateStateDecelDown;
+	case 2:
+		self.set (&qfields::state, 3.0f);
+		// self.MG_tick = MG_rotate_object_tween_tick;
+		self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
+		// self.distance = -fabs(self.distance);
+		t0 = 0.0f - qbi::fabs(self->distance);
+		self.set (&qfields::distance, t0);
+		// return;
+		return;
+		// self.state = RotateStateAccelUp;
+	case 3:
+		self.set (&qfields::state, 1.0f);
+		// self.MG_tick = MG_rotate_object_tween_tick;
+		self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
+		// self.distance = fabs(self.distance);
+		self.set (&qfields::distance, qbi::fabs(self->distance));
+		// return;
+		return;
+		// switch(self.state)
+	}
 }
 
 /*QUAKED rotate_object_continuously (0.4 1.0 0.6) (? ? ?) (? ? ?) START_OFF 

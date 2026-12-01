@@ -5845,7 +5845,10 @@ void ad_trigger_void_touch ()
 		// ad_entity_hide(other);
 		qc::ad_entity_hide(G->other);
 		// if (other.ad_attachment) ad_entity_hide(other.ad_attachment);
-		if (!E(G->other)->ad_attachment) goto s515688;
+		if (!E(G->other)->ad_attachment)
+		{
+			return;
+		}
 		qc::ad_entity_hide(Ent (QI(E(G->other)->ad_attachment.bits ())));
 		// };
 		return;
@@ -5891,7 +5894,6 @@ void ad_trigger_void_touch ()
 		qc::ad_entity_hide(G->other);
 	}
 	// };
-s515688:
 }
 
 // ad/ad_triggers.qc:3531

@@ -1203,7 +1203,10 @@ glm::vec3 ad_test_moos_angle (glm::vec3 ad_testmoos, float ad_testang, float ad_
 			ad_floyd_moos.y = G->v_forward.y;
 		}
 		// if (v_forward_x > ad_floyd_moos_x) ad_floyd_moos_x = v_forward_x;
-		if (!(G->v_forward.x > ad_floyd_moos.x)) goto s565605;
+		if (!(G->v_forward.x > ad_floyd_moos.x))
+		{
+			return ad_floyd_moos;
+		}
 		ad_floyd_moos.x = G->v_forward.x;
 		// return ad_floyd_moos;
 		return ad_floyd_moos;
@@ -1219,7 +1222,6 @@ glm::vec3 ad_test_moos_angle (glm::vec3 ad_testmoos, float ad_testang, float ad_
 		ad_floyd_moos.x = G->v_forward.x;
 	}
 	// return ad_floyd_moos;
-s565605:
 	return ad_floyd_moos;
 }
 

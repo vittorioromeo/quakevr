@@ -3605,7 +3605,10 @@ float VR_Embed_HoldThink ()
 		tugged2 = (0.0f - (E(e)->vr_hold_err - E(e)->vr_hold_slack)) - stick;
 		// if(e.vr_stick_slide <= least + 0.01 && tugged2 > 0)
 		t1 = E(e)->vr_stick_slide <= (least + 0.00999999978f);
-		if (!(t1 && (tugged2 > 0.0f))) goto s254498;
+		if (!(t1 && (tugged2 > 0.0f)))
+		{
+			return 0.0f;
+		}
 		// float from = max(0, min(0.99, cvar_hget(cvarh_vr_embed_tug_shake_from)));
 		from = qbi::max_(0.0f, qbi::min_(0.99000001f, qbi::cvar_hget(G->cvarh_vr_embed_tug_shake_from)));
 		// e.vr_stick_shake = max(0, min(1, (tugged2 / tug - from) / (1 - from)));
@@ -3651,7 +3654,10 @@ float VR_Embed_HoldThink ()
 			return G->TRUE_;
 		}
 		// if(time >= e.vr_hold_buzz)
-		if (!(G->time >= E(e)->vr_hold_buzz)) goto s254498;
+		if (!(G->time >= E(e)->vr_hold_buzz))
+		{
+			return 0.0f;
+		}
 		// e.vr_hold_buzz = time + 0.05;
 		Ent (e).set (&qfields::vr_hold_buzz, G->time + 0.0500000007f);
 		// float near = tugged2 / tug;
@@ -3678,7 +3684,6 @@ float VR_Embed_HoldThink ()
 		return G->TRUE_;
 	}
 	// return FALSE;
-s254498:
 	return 0.0f;
 }
 
