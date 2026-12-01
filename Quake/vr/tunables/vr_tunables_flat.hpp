@@ -390,7 +390,7 @@ inline constexpr Tunable vr_flat_arm_swing_run{"vr_flat_arm_swing_run", "24", tu
 inline constexpr Tunable vr_flat_arm_swing_phase{"vr_flat_arm_swing_phase", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_arm_swing_bend{"vr_flat_arm_swing_bend", "0.08", tunableValue("0.08")};
 inline constexpr Tunable vr_flat_crawl{"vr_flat_crawl", "1", tunableValue("1")};
-inline constexpr Tunable vr_flat_crawl_stride{"vr_flat_crawl_stride", "2", tunableValue("2")};
+inline constexpr Tunable vr_flat_crawl_stride{"vr_flat_crawl_stride", "3", tunableValue("3")};
 inline constexpr Tunable vr_flat_crawl_reach{"vr_flat_crawl_reach", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_crawl_pull{"vr_flat_crawl_pull", "0.35", tunableValue("0.35")};
 inline constexpr Tunable vr_flat_crawl_out{"vr_flat_crawl_out", "0.15", tunableValue("0.15")};
@@ -400,7 +400,7 @@ inline constexpr Tunable vr_flat_crawl_pitch{"vr_flat_crawl_pitch", "10", tunabl
 inline constexpr Tunable vr_flat_crawl_roll{"vr_flat_crawl_roll", "-60", tunableValue("-60")};
 inline constexpr Tunable vr_flat_crawl_knee{"vr_flat_crawl_knee", "0.35", tunableValue("0.35")};
 inline constexpr Tunable vr_flat_crawl_knee_out{"vr_flat_crawl_knee_out", "0.2", tunableValue("0.2")};
-inline constexpr Tunable vr_flat_crawl_knee_width{"vr_flat_crawl_knee_width", "0.8", tunableValue("0.8")};
+inline constexpr Tunable vr_flat_crawl_knee_width{"vr_flat_crawl_knee_width", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_flat_gait_trunk{"vr_flat_gait_trunk", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_gait_hip_yaw{"vr_flat_gait_hip_yaw", "4", tunableValue("4")};
 inline constexpr Tunable vr_flat_gait_chest_yaw{"vr_flat_gait_chest_yaw", "3.5", tunableValue("3.5")};
@@ -466,9 +466,9 @@ inline constexpr Tunable vr_flat_rope_keys{"vr_flat_rope_keys", "0", tunableValu
 inline constexpr Tunable vr_flat_rope_climb_pitch{"vr_flat_rope_climb_pitch", "30", tunableValue("30")};
 inline constexpr Tunable vr_flat_rope_retake{"vr_flat_rope_retake", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_flat_rope_slide_speed{"vr_flat_rope_slide_speed", "350", tunableValue("350")};
-inline constexpr Tunable vr_flat_rope_hand_yaw{"vr_flat_rope_hand_yaw", "30", tunableValue("30")};
-inline constexpr Tunable vr_flat_rope_hand_pitch{"vr_flat_rope_hand_pitch", "20", tunableValue("20")};
-inline constexpr Tunable vr_flat_rope_hand_roll{"vr_flat_rope_hand_roll", "-15", tunableValue("-15")};
+inline constexpr Tunable vr_flat_rope_hand_yaw{"vr_flat_rope_hand_yaw", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_rope_hand_pitch{"vr_flat_rope_hand_pitch", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_rope_hand_roll{"vr_flat_rope_hand_roll", "-0", tunableValue("-0")};
 inline constexpr Tunable vr_flat_rope_climb_step{"vr_flat_rope_climb_step", "12", tunableValue("12")};
 inline constexpr Tunable vr_flat_rope_slide_hands_in{"vr_flat_rope_slide_hands_in", "10", tunableValue("10")};
 inline constexpr Tunable vr_flat_ladder_reach{"vr_flat_ladder_reach", "16", tunableValue("16")};
