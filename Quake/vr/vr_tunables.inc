@@ -2454,6 +2454,7 @@ QVR_TUNABLE(vr_flat_crawl_pull, "0.35") // and how far ahead it pulls back to al
 QVR_TUNABLE(vr_flat_crawl_out, "0.15") // and how far out at its own side (-0.5..1, a share of the arm)
 QVR_TUNABLE(vr_flat_crawl_down, "0.25") // and how far below its shoulder, on the floor (-0.5..1, a share of the arm)
 QVR_TUNABLE(vr_flat_crawl_lift, "0.12") // and how high it lifts reaching forward (0..0.5, a share of the arm)
+QVR_TUNABLE(vr_flat_crawl_gun_share, "0.35") // crawlarm: a hand holding a weapon in one hand moves with this share of its side's crawl stroke, its aim kept (0..1)
 QVR_TUNABLE(vr_flat_crawl_pitch, "10") // and its fingers this far below level (degrees, -90..90)
 QVR_TUNABLE(vr_flat_crawl_roll, "-60") // and rolled this far (degrees, -180..180; mirrored for the left hand)
 QVR_TUNABLE(vr_flat_crawl_knee, "0.35") // the crawl: how far a drawn-up leg's foot comes towards its hip, a share of the leg (0..0.7)
