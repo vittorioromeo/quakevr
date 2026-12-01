@@ -34,6 +34,7 @@ Flat-screen: a kick at an armed grunt's chest only shoves it; a kick on its gun 
 Flat-screen: knock a grunt down, look down at it and kick: the leg kicks a little downwards and lands on the body; steep looks only tilt it so far {tags:flatscreen,enemies} {test:flatkick_tilt}
 Build: from a plain PowerShell in the repo, `.\qvr.ps1 br release -Flat` builds with Ninja and starts the game in flat mode; `.\qvr.ps1 br release -VR` starts it in VR {tags:build} {test:qvr_ps1}
 VR: set Equipment Anchor to Headset; lean, twist your hips and walk: holsters and pouches stay in the same place relative to where you face, a quick glance sideways doesn't move them {tags:vr} {test:holster_anchor}
+VR: set Pouch Grab Button to Trigger; reload the shotgun and nailgun taking ammo with an empty hand's trigger; the gun hand still fires, grip still grabs and climbs {tags:vr,weapons} {test:pouch_trigger}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
