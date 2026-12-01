@@ -2927,6 +2927,12 @@ struct FlatTest
     int   poseFrames{0}, poseOnFrames{0};
     float poseAxisMost{0.f}, poseGapLeast{1e9f}, poseElbowLeast{1e9f}, poseElbowMost{0.f}, poseWristGapMost{0.f};
     int   poseAxisBad{0}, poseGapBad{0}, poseElbowBad{0}, poseWristBad{0};
+    // (ropeclimb3d, his review 2026-12-01: "the wrists have very sharp angles and the hands are too close to each other")
+    // every frame on it, reaching too: the posed wrists' least distance apart, and each wrist's bend (flatHandsLog's: the
+    // hand's way to the fingers off the forearm's; mean and worst); the bar's checks (flatBarApartLeast, flatBarBendMost)
+    float poseApartLeast{1e9f}, poseBendSum{0.f}, poseBendMost{0.f};
+    int   poseBendN{0}, poseApartBad{0};
+    bool  bar{false}; // (ropeclimb3d) a monkey run (stage 20 on): under a level rope or pole
 };
 // seat-shared: a test's
 FlatTest              flatTest;
@@ -3172,10 +3178,44 @@ constexpr float flatPoseAxisMost   = 7.f;
 constexpr float flatPoseGapShare   = 0.6f;
 constexpr float flatPoseElbowLeast = 10.f;
 constexpr float flatPoseElbowMost  = 150.f;
+// (ropeclimb3d) Under a level rope or pole (the monkey runs): the posed wrists never nearer than flatBarApartLeast
+// (units: the fists never touching, the reach passing beside the other hand), and faced along it (hand over hand) no
+// wrist bent past flatBarBendMost degrees.
+constexpr float flatBarApartLeast = 6.f;
+constexpr float flatBarBendMost   = 60.f;
+constexpr float flatBarBendMean   = 30.f;
 
 void flatPoseSample(FlatTest& t)
 {
     t.poseFrames++;
+    if (avatar::Skeleton k; avatar::skeleton(k) && k.m2w > 0.f && t.bar)
+    {
+        const float apart = glm::distance(k.wrist[0], k.wrist[1]);
+        t.poseApartLeast  = za::min(t.poseApartLeast, apart);
+        t.poseApartBad += apart < flatBarApartLeast ? 1 : 0;
+        if (apart < flatBarApartLeast)
+        {
+            Con_Printf("%s: posed stage %d frame %d: the wrists %.1f apart (reaching %.2f %.2f)\n",
+                       flatTestName,
+                       t.stage,
+                       t.frames,
+                       apart,
+                       climb::drawnAlong(0),
+                       climb::drawnAlong(1));
+        }
+    }
+    // (the bend once both hands have held it fully: not the hands coming in from the sides as it is taken)
+    for (int h = 0; h < 2 && t.poseOnFrames > 0; h++)
+    {
+        if (avatar::ForearmFrame ff; avatar::forearmFrame(h, 1.f, ff))
+        {
+            const float bend = glm::degrees(
+                za::acos(za::clamp(glm::dot(glm::normalize(ff.axes[0]), glm::normalize(ff.hand[0])), -1.f, 1.f)));
+            t.poseBendSum += bend;
+            t.poseBendMost = za::max(t.poseBendMost, bend);
+            t.poseBendN++;
+        }
+    }
     const float wristGap = za::max(avatar::armWristGap(0), avatar::armWristGap(1));
     t.poseWristGapMost   = za::max(t.poseWristGapMost, wristGap);
     t.poseWristBad += wristGap > flatSlideGapMost ? 1 : 0;
@@ -3259,6 +3299,35 @@ void flatPoseVerdict(FlatTest& t)
     if (ok)
     {
         Con_Printf("%s: PASS %s\n", flatTestName, what);
+    }
+    // (ropeclimb3d) the wrists' bend, every run (reported); under a level one the fists apart and, faced along it, the bend
+    const float bendMean = t.poseBendN > 0 ? t.poseBendSum / static_cast<float>(t.poseBendN) : 0.f;
+    Con_Printf("%s: the posed wrists bent %.0f mean, %.0f worst (%d hand frames)\n",
+               flatTestName,
+               bendMean,
+               t.poseBendMost,
+               t.poseBendN);
+    if (t.bar)
+    {
+        const bool  along = !t.side;
+        const char* bar   = va(
+            "under the level one: the wrists %.1f apart at least (%d frames under %.0f), bent %.0f at most "
+            "(%.0f mean; %s %.0f, mean %.0f)",
+            t.poseApartLeast,
+            t.poseApartBad,
+            flatBarApartLeast,
+            t.poseBendMost,
+            bendMean,
+            along ? "at most" : "faced across: not checked, the shuffle's",
+            flatBarBendMost,
+            flatBarBendMean);
+        const bool barOk = t.poseBendN > 0 && t.poseApartBad == 0 &&
+                           (!along || (t.poseBendMost <= flatBarBendMost && bendMean <= flatBarBendMean));
+        t.tally.check(barOk, flatTestName, bar);
+        if (barOk)
+        {
+            Con_Printf("%s: PASS %s\n", flatTestName, bar);
+        }
     }
 }
 
@@ -3959,9 +4028,11 @@ void flatTestFrame()
             if (t.frames == 60)
             {
                 // (ropes8b) The hands under it overhand, the knuckles up, the body's arms reaching them (monkeyHands).
-                float       up = 0.f, under = 0.f, gap = 0.f;
-                const int   on = monkeyHands(up, under, gap);
-                const bool  ok = on == 2 && up >= 0.7f && under > 0.f && gap <= 1.f;
+                float     up = 0.f, under = 0.f, gap = 0.f;
+                const int on = monkeyHands(up, under, gap);
+                // (ropeclimb3d: the knuckles tipped over the top by vr_flat_rope_bar_palm_down and leaning along it
+                // with the forearm, up to ~57 degrees: 0.55; was 0.7, square up)
+                const bool  ok = on == 2 && up >= 0.55f && under > 0.f && gap <= 1.f;
                 const char* what =
                     va("hanging: %d hands drawn under it, the knuckles up (least %.2f of 1), the palms %.1f under "
                        "its axis, the arms reaching them (%.1f cm past, at most 1)",
@@ -4396,6 +4467,7 @@ void flatTest_f()
                          : 1;
     // (ropeclimb3c) the posed hands checked every frame on it (flatPoseSample) in the hand-over-hand runs
     // (not with `pose`: the frame drawn after each screenshot poses the arms off the rope, the shot's hitch; the shots wait it out)
+    flatTest.bar        = flatTest.stage == 20; // (ropeclimb3d)
     flatTest.handsCheck = (flatTest.elbows || flatTest.climb3 || flatTest.chain || flatTest.stage == 20) &&
                           !flatTest.poseShots;
     if (!ZA_STRCMP(mode, "slideend"))

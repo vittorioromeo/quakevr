@@ -179,6 +179,9 @@ float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm:
 // Client (ropes8a): the drawn `hand` on a rope or a pole: its axis as drawn at the hand (`at`, its way up `up`), its
 // thickness, how far the hand is drawn on it (`weight`, 0..1). False: not on one. (vr_view_hands.cpp: the grip round it.)
 [[nodiscard]] bool ropeLine(int hand, glm::vec3& at, glm::vec3& up, float& thickness, float& weight);
+// (ropeclimb3d) Client: whether `hand` is drawn on a level bar faced along it in flat-screen play (hand over hand: the
+// palm-down grip, vr_flat_rope_bar_palm_down; the elbows vr_flat_rope_bar_elbow_wide).
+[[nodiscard]] bool flatBarHand(int hand);
 // Client (tutorial): the drawn `hand` gripping a thin round rung (vr_climb_rung_grip; vr_climb.cpp findRung): its axis
 // at the hand (`axis`, its way `along`), its thickness, how far the hand is drawn on it (`weight`). False: not on one.
 [[nodiscard]] bool rungHeld(int hand, glm::vec3& axis, glm::vec3& along, float& thickness, float& weight);

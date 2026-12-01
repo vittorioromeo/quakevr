@@ -5823,6 +5823,11 @@ struct Pin
     glm::vec3 armOut{0.f};
     float     slant{-1.f};
     float     arc{0.f};
+    // (ropeclimb3d) Under a monkey traverse's bar faced along it (barPalmDown): the reach's arc out to the hand's own
+    // side and down (unit; 0: toOut's, the upright rope's)
+    glm::vec3 arcWay{0.f};
+    float barLean{0.f}; // (ropeclimb3d) and the fist's lean along the bar after its forearm (degrees, eased: barLean)
+    bool  bar{false};   // (ropeclimb3d) this frame: on a bar faced along it in flat-screen play (climb::flatBarHand)
     // (mantleanim) A flatscreen mantle's hand (mantlePlant): its hold's serial, whether it is armed (a weapon in it),
     // the forearm laid on the ledge (planted: the elbow's and the palm's places), the plant's and the push off's shares
     // (0..1, eased), and what this frame made of them (the place's weight, the elbow's pull).
@@ -5856,7 +5861,8 @@ struct Pin
     }
     [[nodiscard]] glm::vec3 hold() const
     {
-        return glm::mix(from, to, eased()) + toOut * (arc * 4.f * along * (1.f - along));
+        const glm::vec3 way = glm::length(arcWay) > 0.5f ? arcWay : toOut;
+        return glm::mix(from, to, eased()) + way * (arc * 4.f * along * (1.f - along));
     }
 };
 // Splitscreen (phase 7): each seat's hands drawn on their holds.
@@ -6300,6 +6306,87 @@ void monkeySupport(const hands::State& s,
                                        k);
     hold    = axis + q * (hold - axis);
     palmOut = q * palmOut;
+}
+
+// (ropeclimb3d, his review of the monkey bars 2026-12-01: "the wrists have very sharp angles and the hands are too
+// close to each other") Flat-screen play's reach along a bar faced along it (hand over hand) arcs this far (units, at
+// its middle) out to the hand's own side and down (flatBarArcDown of that down for one out): it passes the other hand
+// beside it, never through it.
+constexpr float flatBarArc     = 7.f;
+constexpr float flatBarArcDown = 0.6f;
+
+// (ropeclimb3d, his words 2026-12-01: "the wrists should have a natural angle by pointing the palms of the hands not
+// directly level with the horizon, but a bit towards the floor (make customizable)") Flat-screen play under a monkey
+// traverse's bar (its axis' point `axis`, way `up`) faced along it (flatMonkeyAcross's cosine: hand over hand): `hand`
+// turned round the bar by vr_flat_rope_bar_palm_down so its palm (facing the other side, monkeyRopeUp) tips towards the
+// floor, the knuckles over the top, the fist out to its own side, in line with the forearm coming up from its shoulder;
+// `hold` and `palmOut` turned so. Less as the support grip turns it over the bar (pull-ups: its own turn). Facing
+// across it (the shuffle's overhand grip) untouched. True when faced along it (`side`: the hand's own side, level,
+// square to the bar: its reach's arc).
+[[nodiscard]] bool barPalmDown(int hand, const glm::vec3& axis, const glm::vec3& up, glm::vec3& hold, glm::vec3& palmOut, glm::vec3& side)
+{
+    const float     yaw = glm::radians(cl.viewangles[YAW]);
+    const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f}, right{za::sin(yaw), -za::cos(yaw), 0.f};
+    if (!flatplay::active() || flatMonkeyAcross(fwd, up))
+    {
+        return false;
+    }
+    const glm::vec3 k = glm::normalize(up);
+    side              = hand == 1 ? right : -right;
+    side              = qvr::geom::safeNormalize(side - k * glm::dot(side, k), side);
+    const float deg   = za::clamp(vr_flat_rope_bar_palm_down.value, 0.f, 60.f) * (1.f - pins()[hand].support);
+    if (deg <= 0.f)
+    {
+        return true;
+    }
+    const glm::vec3 palm = gripAxes(palmOut, up)[1] * (hand == 1 ? 1.f : -1.f); // (monkeyRopeUp's: the off hand mirrored)
+    glm::quat q = glm::angleAxis(glm::radians(deg), k);
+    if ((q * palm).z > 0.f)
+    {
+        q = glm::angleAxis(-glm::radians(deg), k);
+    }
+    hold    = axis + q * (hold - axis);
+    palmOut = q * palmOut;
+    if (vr_climb_debug.value >= 3.f)
+    {
+        Con_Printf("climb: bar %s: palm down %.0f, the palm out %.2f %.2f %.2f\n",
+                   handName(hand),
+                   deg,
+                   palmOut.x,
+                   palmOut.y,
+                   palmOut.z);
+    }
+    return true;
+}
+
+constexpr float flatBarLeanMost = 40.f; // (ropeclimb3d) degrees: barLean's most
+
+// (ropeclimb3d) Flat-screen play on a bar faced along it (barPalmDown): the fist leans along the bar after its forearm
+// (the drawn elbow to wrist, last frame: the leading hand's forearm slopes forward to it, the trailing one's back), up
+// to flatBarLeanMost, the bar slanting through the fist as an upright rope's does (ropeArmOut's slant): the wrist
+// straight, not the knuckles square up off a slanted forearm. Its turn only (`palmOut`, `up`; the hold stays); eased
+// (armOutEase: the arm is posed after the hand).
+void barLean(Pin& pin, int hand, float dt, glm::vec3& palmOut, glm::vec3& up)
+{
+    const glm::vec3  k     = glm::normalize(up);
+    const glm::vec3  front = gripAxes(palmOut, up)[0];
+    avatar::Skeleton sk;
+    float            want = 0.f;
+    if (avatar::skeleton(sk) && sk.m2w > 0.f && glm::distance(sk.wrist[hand], sk.elbow[hand]) > 1e-3f)
+    {
+        const glm::vec3 f = glm::normalize(sk.wrist[hand] - sk.elbow[hand]);
+        want = za::clamp(glm::degrees(za::atan2(glm::dot(f, k), glm::dot(f, front))), -flatBarLeanMost, flatBarLeanMost);
+    }
+    const bool fresh     = pin.weight <= 0.f;
+    pin.barLean          = fresh ? want : pin.barLean + (want - pin.barLean) * (1.f - za::exp(-dt / armOutEase));
+    const glm::vec3 axis = glm::cross(front, k);
+    if (glm::length(axis) < 1e-3f || za::abs(pin.barLean) < 1e-2f)
+    {
+        return;
+    }
+    const glm::quat q = glm::angleAxis(glm::radians(pin.barLean), glm::normalize(axis));
+    palmOut           = q * palmOut;
+    up                = q * up;
 }
 
 } // namespace
@@ -6911,7 +6998,9 @@ float qvr::climb::drawnHandStep(const hands::State& s,
         glm::vec3 palmOut       = out;
         bool      onUprightRope = false; // (ropeclimb2) on a rope or pole, not under a monkey traverse's
         bool      rung          = false; // (tutorial) on a thin round rung (rungAt)
-        const int holdSerial    = (bits >> (2 + 6 * hand)) & 63;
+        bool      onBar         = false; // (ropeclimb3d) flat-screen play under a monkey traverse's bar faced along it
+        glm::vec3 barSide{0.f};          // (ropeclimb3d) its hand's own side (barPalmDown)
+        const int holdSerial = (bits >> (2 + 6 * hand)) & 63;
         // (ropejitter) The same hold drawn on a rope last frame: kept on it further off (ropeHoldKeep), not dropped to
         // the server's hold a moment and back (the hand off the rope and on again).
         const bool keptOnRope = pin.weight > 0.f && holdSerial == pin.serial && pin.thickness > 0.f && !pin.toRung;
@@ -6922,7 +7011,16 @@ float qvr::climb::drawnHandStep(const hands::State& s,
                 // (ropes8b: under a monkey traverse's rope) (ropes14: VR keeps the grip it took; the support grip over it)
                 const bool fresh = pin.weight <= 0.f || holdSerial != pin.serial;
                 ropeUp           = monkeyGrip(hand, anglesAxes(rot) * handTurn, fresh, palmOut, ropeUp);
+                onBar            = barPalmDown(hand, axis, ropeUp, hold, palmOut, barSide); // (ropeclimb3d)
                 monkeySupport(s, hand, dt, axis, ropeUp, hold, palmOut);
+                if (onBar)
+                {
+                    barLean(pin, hand, dt, palmOut, ropeUp);
+                }
+                else
+                {
+                    pin.barLean = 0.f;
+                }
             }
             else
             {
@@ -7059,14 +7157,18 @@ float qvr::climb::drawnHandStep(const hands::State& s,
             pin.inTime      = easeTime(glm::distance(hold, pin.from));
         }
         const int serial = holdSerial;
+        pin.bar          = onBar; // (ropeclimb3d)
         if (!onUprightRope || !flatplay::active())
         {
-            pin.slant  = -1.f; // (ropeclimb3: ropeArmOut's only)
+            // (ropeclimb3: ropeArmOut's only; ropeclimb3d: on a bar faced along it none, vr_flat_rope_bar_palm_down's
+            // turn all of it: vr_rope_hand_pitch would turn the knuckles back up over it)
+            pin.slant  = onBar ? 0.f : -1.f;
             pin.armOut = glm::vec3{0.f};
         }
-        if (pin.weight <= 0.f || !onUprightRope || !flatplay::active())
+        if (pin.weight <= 0.f || !(onUprightRope || onBar) || !flatplay::active())
         {
-            pin.arc = 0.f;
+            pin.arc    = 0.f;
+            pin.arcWay = glm::vec3{0.f};
         }
         if (pin.weight <= 0.f)
         {
@@ -7100,6 +7202,13 @@ float qvr::climb::drawnHandStep(const hands::State& s,
             {
                 pin.inTime = za::min(pin.inTime, za::clamp(vr_flat_rope_reach_time.value, 0.03f, 0.3f));
                 pin.arc    = flatReachArc;
+                pin.arcWay = glm::vec3{0.f};
+            }
+            else if (onBar)
+            {
+                // (ropeclimb3d) along a bar: past the other hand beside it, out to its own side and down
+                pin.arc    = flatBarArc;
+                pin.arcWay = qvr::geom::safeNormalize(barSide + glm::vec3{0.f, 0.f, -flatBarArcDown}, barSide);
             }
         }
         pin.to     = hold; // (a hold on a moving brush model moves)
@@ -7186,6 +7295,11 @@ int qvr::climb::heldProp(edict_t* ent, int hand)
     }
     const Grip& g = c->grips[hand];
     return g.active && g.prop ? g.entNum : 0;
+}
+
+bool qvr::climb::flatBarHand(int hand)
+{
+    return hand >= 0 && hand <= 1 && pins()[hand].weight > 0.f && pins()[hand].bar;
 }
 
 bool qvr::climb::ropeLine(int hand, glm::vec3& at, glm::vec3& up, float& thickness, float& weight)
