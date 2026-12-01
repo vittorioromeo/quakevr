@@ -260,7 +260,6 @@ vr_flat_upscale|0|Options - Display and Graphics|Upscaling|Options > Display and
 vr_flat_upscale_sharpness|0|Options - Display and Graphics|Sharpening|Options > Display and Graphics > Sharpening
 vr_flat_dlss_mode|0|Options - Display and Graphics|DLSS Mode|Options > Display and Graphics > DLSS Mode
 vr_flat_dlss_fg|0|Options - Display and Graphics|Frame Generation|Options > Display and Graphics > Frame Generation
-vr_flat_dlss_nr|0|Options - Display and Graphics|DLSS 5 Neural Rendering|Options > Display and Graphics > DLSS 5 Neural Rendering
 vr_foveated|0|Options - Display and Graphics|Foveated Rendering|Options > Display and Graphics > Foveated Rendering
 vr_foveated_gaze|1|Options - Display and Graphics|Eye-Tracked Foveation|Options > Display and Graphics > Eye-Tracked Foveation
 vr_fov_reduce|0|Options - Display and Graphics|FOV Reduction|Options > Display and Graphics > FOV Reduction
@@ -3790,6 +3789,7 @@ vr_bullettime_trails_width|2|Tunables|Trail Width|Advanced Settings > Debug > Tu
 vr_bullettime_trails_fade|2|Tunables|Fade After It Ends|Advanced Settings > Debug > Tunables > Fade After It Ends
 vr_walltorch_lean|2|Tunables|Swing Lean|Advanced Settings > Debug > Tunables > Swing Lean
 vr_walltorch_flatten|2|Tunables|Flatten When Fast|Advanced Settings > Debug > Tunables > Flatten When Fast
+vr_walltorch_flame_follow|2|Tunables|Flame Follows Drawn Torch|Advanced Settings > Debug > Tunables > Flame Follows Drawn Torch
 vr_walltorch_hand_motion|2|Tunables|Hand Motion Strength|Advanced Settings > Debug > Tunables > Hand Motion Strength
 vr_walltorch_motion_smooth|2|Tunables|Motion Smoothing|Advanced Settings > Debug > Tunables > Motion Smoothing
 vr_walltorch_inv_size|2|Tunables|Upside Down: Flame Height|Advanced Settings > Debug > Tunables > Upside Down: Flame Height
@@ -4849,6 +4849,27 @@ vr_flat_guard_out|2|Tunables|Guard Fist Out|Advanced Settings > Debug > Tunables
 vr_flat_guard_pitch|2|Tunables|Guard Fist Pitch|Advanced Settings > Debug > Tunables > Guard Fist Pitch
 vr_flat_guard_roll|2|Tunables|Guard Fist Roll|Advanced Settings > Debug > Tunables > Guard Fist Roll
 vr_flat_empty_take_time|2|Tunables|Weapon Taken: Rise Time|Advanced Settings > Debug > Tunables > Weapon Taken: Rise Time
+vr_flat_arm_swing|2|Tunables|Arm Swing|Advanced Settings > Debug > Tunables > Arm Swing
+vr_flat_arm_swing_run|2|Tunables|Arm Swing Run|Advanced Settings > Debug > Tunables > Arm Swing Run
+vr_flat_arm_swing_phase|2|Tunables|Arm Swing Timing|Advanced Settings > Debug > Tunables > Arm Swing Timing
+vr_flat_arm_swing_bend|2|Tunables|Arm Swing Elbow Bend|Advanced Settings > Debug > Tunables > Arm Swing Elbow Bend
+vr_flat_crawl|2|Tunables|Crawl Lying Down|Advanced Settings > Debug > Tunables > Crawl Lying Down
+vr_flat_crawl_stride|2|Tunables|Crawl Stroke Length|Advanced Settings > Debug > Tunables > Crawl Stroke Length
+vr_flat_crawl_reach|2|Tunables|Crawl Hand Reach|Advanced Settings > Debug > Tunables > Crawl Hand Reach
+vr_flat_crawl_pull|2|Tunables|Crawl Hand Pull|Advanced Settings > Debug > Tunables > Crawl Hand Pull
+vr_flat_crawl_out|2|Tunables|Crawl Hand Out|Advanced Settings > Debug > Tunables > Crawl Hand Out
+vr_flat_crawl_down|2|Tunables|Crawl Hand Down|Advanced Settings > Debug > Tunables > Crawl Hand Down
+vr_flat_crawl_lift|2|Tunables|Crawl Hand Lift|Advanced Settings > Debug > Tunables > Crawl Hand Lift
+vr_flat_crawl_pitch|2|Tunables|Crawl Hand Pitch|Advanced Settings > Debug > Tunables > Crawl Hand Pitch
+vr_flat_crawl_roll|2|Tunables|Crawl Hand Roll|Advanced Settings > Debug > Tunables > Crawl Hand Roll
+vr_flat_crawl_knee|2|Tunables|Crawl Knee Draw|Advanced Settings > Debug > Tunables > Crawl Knee Draw
+vr_flat_crawl_knee_out|2|Tunables|Crawl Knee Out|Advanced Settings > Debug > Tunables > Crawl Knee Out
+vr_flat_gait_trunk|2|Tunables|Walk: Trunk Motion|Advanced Settings > Debug > Tunables > Walk: Trunk Motion
+vr_flat_gait_hip_yaw|2|Tunables|Walk: Hip Turn|Advanced Settings > Debug > Tunables > Walk: Hip Turn
+vr_flat_gait_chest_yaw|2|Tunables|Walk: Chest Counter-Turn|Advanced Settings > Debug > Tunables > Walk: Chest Counter-Turn
+vr_flat_gait_sway|2|Tunables|Walk: Trunk Sway|Advanced Settings > Debug > Tunables > Walk: Trunk Sway
+vr_flat_gait_bob|2|Tunables|Walk: Trunk Bob|Advanced Settings > Debug > Tunables > Walk: Trunk Bob
+vr_flat_gait_run|2|Tunables|Walk: Run Multiplier|Advanced Settings > Debug > Tunables > Walk: Run Multiplier
 vr_flat_support_fwd|2|Tunables|Both Hands Forward|Advanced Settings > Debug > Tunables > Both Hands Forward
 vr_flat_support_down|2|Tunables|Both Hands Down|Advanced Settings > Debug > Tunables > Both Hands Down
 vr_flat_stance|2|Tunables|Two-Handed Stance|Advanced Settings > Debug > Tunables > Two-Handed Stance
@@ -4890,6 +4911,16 @@ vr_flat_wall_arm_keep|2|Tunables|Wall: Push Back Keeps Arm|Advanced Settings > D
 vr_flat_wall_fold|2|Tunables|Wall: Fold Arm To|Advanced Settings > Debug > Tunables > Wall: Fold Arm To
 vr_flat_wall_margin|2|Tunables|Wall: Keep Off Distance|Advanced Settings > Debug > Tunables > Wall: Keep Off Distance
 vr_flat_mantle_hand_spread|2|Tunables|Mantle Hands Apart|Advanced Settings > Debug > Tunables > Mantle Hands Apart
+vr_flat_mantle_duration|2|Tunables|Mantle Duration|Advanced Settings > Debug > Tunables > Mantle Duration
+vr_flat_mantle_push_share|2|Tunables|Mantle Push Up Share|Advanced Settings > Debug > Tunables > Mantle Push Up Share
+vr_flat_mantle_arms|2|Tunables|Mantle Arms On Ledge|Advanced Settings > Debug > Tunables > Mantle Arms On Ledge
+vr_flat_mantle_armed|2|Tunables|Mantle Armed Hands|Advanced Settings > Debug > Tunables > Mantle Armed Hands
+vr_flat_mantle_elbow_rise|2|Tunables|Mantle Elbows Down At|Advanced Settings > Debug > Tunables > Mantle Elbows Down At
+vr_flat_mantle_elbow_in|2|Tunables|Mantle Elbows In|Advanced Settings > Debug > Tunables > Mantle Elbows In
+vr_flat_mantle_arm_stretch|2|Tunables|Mantle Arm Stretch|Advanced Settings > Debug > Tunables > Mantle Arm Stretch
+vr_flat_mantle_lean|2|Tunables|Mantle Body Lean In|Advanced Settings > Debug > Tunables > Mantle Body Lean In
+vr_flat_mantle_pitch|2|Tunables|Mantle Trunk Forward|Advanced Settings > Debug > Tunables > Mantle Trunk Forward
+vr_flat_mantle_release|2|Tunables|Mantle Push Off At|Advanced Settings > Debug > Tunables > Mantle Push Off At
 vr_flat_ladder_speed|2|Tunables|Ladder Climb Speed|Advanced Settings > Debug > Tunables > Ladder Climb Speed
 vr_flat_ladder_look_down|2|Tunables|Ladder Look Down|Advanced Settings > Debug > Tunables > Ladder Look Down
 vr_flat_ladder_push|2|Tunables|Ladder Push Off|Advanced Settings > Debug > Tunables > Ladder Push Off
@@ -4923,6 +4954,7 @@ vr_flat_prone_eye|2|Tunables|Prone: Eye Height|Advanced Settings > Debug > Tunab
 vr_flat_prone_neck_drop|2|Tunables|Prone: Body Under the Eye|Advanced Settings > Debug > Tunables > Prone: Body Under the Eye
 vr_flat_prone_jump_stands|2|Tunables|Prone: Jump Stands Up|Advanced Settings > Debug > Tunables > Prone: Jump Stands Up
 vr_flat_flashlight_hide|2|Tunables|Hide Torch Model|Advanced Settings > Debug > Tunables > Hide Torch Model
+vr_flat_flashlight_bob|2|Tunables|Torch Beam Bob|Advanced Settings > Debug > Tunables > Torch Beam Bob
 vr_flat_support_out|2|Tunables|Both Hands Out|Advanced Settings > Debug > Tunables > Both Hands Out
 vr_flat_shove_wind_back|2|Tunables|Shove Windup Back|Advanced Settings > Debug > Tunables > Shove Windup Back
 vr_flat_shove_wind_up|2|Tunables|Shove Windup Up|Advanced Settings > Debug > Tunables > Shove Windup Up
@@ -5493,6 +5525,7 @@ vr_nav_lifts|2|Tunables|Navmesh: Lift Links|Advanced Settings > Debug > Tunables
 vr_nav_lift_cost|2|Tunables|Navmesh: Lift Cost|Advanced Settings > Debug > Tunables > Navmesh: Lift Cost
 vr_shaft|2|Tunables|Lift Shafts Kept Clear|Advanced Settings > Debug > Tunables > Lift Shafts Kept Clear
 vr_shaft_margin|2|Tunables|Lift Shaft Margin|Advanced Settings > Debug > Tunables > Lift Shaft Margin
+vr_shaft_lift_wait|2|Tunables|Lift Waits for Monsters Under It|Advanced Settings > Debug > Tunables > Lift Waits for Monsters Under It
 vr_shaft_cost|2|Tunables|Navmesh: Raised Shaft Cost|Advanced Settings > Debug > Tunables > Navmesh: Raised Shaft Cost
 vr_nav_lift_wait|2|Tunables|Navmesh: Lift Give-Up Time|Advanced Settings > Debug > Tunables > Navmesh: Lift Give-Up Time
 vr_nav_teleports|2|Tunables|Navmesh: Teleporter Links|Advanced Settings > Debug > Tunables > Navmesh: Teleporter Links
@@ -5856,6 +5889,8 @@ vr_debug_hand_offset|2|Debug - Views|Log Hand Offsets|Advanced Settings > Debug 
 |2|Debug - Views|Flashlight Home|Advanced Settings > Debug > Views > Flashlight Home
 |2|Debug - Views|Flashlight Cord Info|Advanced Settings > Debug > Views > Flashlight Cord Info
 |2|Debug - Views|Flashlight Beam Cost|Advanced Settings > Debug > Views > Flashlight Beam Cost
+|2|Debug - Views|Flashlight Bob Trace|Advanced Settings > Debug > Views > Flashlight Bob Trace
+|2|Debug - Views|Wall Torch Flame Trace|Advanced Settings > Debug > Views > Wall Torch Flame Trace
 |2|Debug - Views|Cell Cord Info|Advanced Settings > Debug > Views > Cell Cord Info
 |2|Debug - Views|Weapon Settings Inheritance|Advanced Settings > Debug > Views > Weapon Settings Inheritance
 |2|Debug - Views|Held Object Slots|Advanced Settings > Debug > Views > Held Object Slots
@@ -5933,7 +5968,7 @@ vr_debug_lean|2|Debug - Logging|Lean Trace|Advanced Settings > Debug > Logging >
 |2|Debug - Logging|Reset This Page|Advanced Settings > Debug > Logging > Reset This Page
 @page|2|Debug - Profiling and Memory||Advanced Settings > Debug > Profiling and Memory
 |2|Debug - Profiling and Memory|Reflex Latency in the Console|Advanced Settings > Debug > Profiling and Memory > Reflex Latency in the Console
-|2|Debug - Profiling and Memory|DLSS 5 Injector in the Console|Advanced Settings > Debug > Profiling and Memory > DLSS 5 Injector in the Console
+|2|Debug - Profiling and Memory|Frame Rates in the Console (600 frames)|Advanced Settings > Debug > Profiling and Memory > Frame Rates in the Console (600 frames)
 vr_perf_record|2|Debug - Profiling and Memory|Perf Recorder|Advanced Settings > Debug > Profiling and Memory > Perf Recorder
 vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Advanced Settings > Debug > Profiling and Memory > World Models Pre-pass
 vr_alias_batch_posed|2|Debug - Profiling and Memory|Batch Posed Models|Advanced Settings > Debug > Profiling and Memory > Batch Posed Models
@@ -6442,6 +6477,8 @@ vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > De
 vr_worldui_cull|2|Debug - Reports|World Panels Culled Out of View|Advanced Settings > Debug > Reports > World Panels Culled Out of View
 |2|Debug - Reports|World Menu Panels|Advanced Settings > Debug > Reports > World Menu Panels
 |2|Debug - Reports|Test This Map's Menu Panels|Advanced Settings > Debug > Reports > Test This Map's Menu Panels
+|2|Debug - Reports|Test This Map's Supplies|Advanced Settings > Debug > Reports > Test This Map's Supplies
+|2|Debug - Reports|Test the Underwater View|Advanced Settings > Debug > Reports > Test the Underwater View
 |2|Debug - Reports|Open Another Menu Panel|Advanced Settings > Debug > Reports > Open Another Menu Panel
 |2|Debug - Reports|Menu Rows by Mode|Advanced Settings > Debug > Reports > Menu Rows by Mode
 |2|Debug - Reports|Menu Rows|Advanced Settings > Debug > Reports > Menu Rows
@@ -6850,6 +6887,7 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Flat Aim Sensitivity Status|Advanced Settings > Debug > Tests > Flat Aim Sensitivity Status
 |2|Debug - Tests|Lying Body Test|Advanced Settings > Debug > Tests > Lying Body Test
 |2|Debug - Tests|Crouched Lean Test|Advanced Settings > Debug > Tests > Crouched Lean Test
+|2|Debug - Tests|Third-Person Body Walk and Crawl Test|Advanced Settings > Debug > Tests > Third-Person Body Walk and Crawl Test
 |2|Debug - Tests|Headset Crouch and Floor Test|Advanced Settings > Debug > Tests > Headset Crouch and Floor Test
 |2|Debug - Tests|Crouched Sights Arms Test|Advanced Settings > Debug > Tests > Crouched Sights Arms Test
 |2|Debug - Tests|Lying Body Report|Advanced Settings > Debug > Tests > Lying Body Report
