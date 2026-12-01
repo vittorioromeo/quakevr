@@ -47,6 +47,9 @@ bool push(edict_t*         ent,
           float            pusherMass  = 0.f,
           float            restitution = 0.f,
           float            most        = 0.f);
+// The velocity (units/s) of the point `at` (world units) on the prop `ent`, or on a ragdoll's part nearest it (push's
+// part). False if it is not a Box3D prop or ragdoll. (stomp3: the stomp test's push.)
+bool pointVelocity(edict_t* ent, const glm::vec3& at, glm::vec3& out);
 
 // A shot from `start` to `end` (world units): the first loose prop it passes through pushed (push) where it goes in,
 // with `velocity` and `pusherMass` (a pellet, a nail: Quake's traces pass through the pickups lying about,

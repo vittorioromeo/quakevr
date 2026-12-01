@@ -4,7 +4,8 @@
 // angle of approach against the wall, but also by the direction the player is moving and a very little bit by the camera
 // direction too. This should cost stamina. Make every aspect of this feature customizable").
 //
-// - When (pmove's moves: single player, a remote client's moves on the server and his own replay, one code path). In the
+// - When (pmove's moves: single player, a remote client's moves on the server and his own replay, one code path; the walk
+//   sv_phys.c runs, a flatscreen player's, the same step once a frame: VR_ClassicWallJump, vr_predict.cpp). In the
 //   air, not swimming, crawling, hanging, mantling or on a grappling rope: each move looks for a wall (a plane steeper
 //   than a floor) within vr_walljump_reach units of his box along his way, along the stick's way and back at the wall
 //   last met. A press of jump in the air (a new press: the key let go since) and a wall met, each within

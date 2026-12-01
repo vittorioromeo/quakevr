@@ -286,7 +286,18 @@ struct Stomp
     glm::vec3 spot{0.f}; // the spot on his floor (his box bottom) the foot comes down on
     glm::vec3 at{0.f};   // where it meets the target (the spot within its box, at its top), else the spot
 };
-[[nodiscard]] Stomp stompAim(const edict_s* player, float yaw);
+// stomp3 (his words 2026-12-01, words_1201flat5 item 1: "The stomp target should also be influenced by the crosshair
+// aim a little bit"): `pitch` (the camera's, degrees down +) moves the spot from vr_flat_kick_stomp_ahead towards where
+// the crosshair meets his floor by vr_flat_kick_stomp_aim_share (stompAhead). Loose Box3D props lying on his floor are
+// stomped too (pushed, their material's sound; a hit only if they take damage).
+[[nodiscard]] Stomp stompAim(const edict_s* player, float yaw, float pitch);
+// stomp3: units ahead of `player` (his origin, level) the stomp's spot lies with the camera `pitch` down (degrees, down
+// +): Ahead moved Aim Share of the way to where the line from his eyes along the pitch meets his floor (his box bottom).
+[[nodiscard]] float stompAhead(const edict_s* player, float pitch);
+// stomp3: the torso's twist to the left through a stomp (degrees, + to the left; vr_flat_kick_stomp_twist), 0 else.
+[[nodiscard]] float torsoTwist();
+// stomp3: the shift the running kick or stomp gives hand `hand`'s place now (apply's; the tests' continuity check).
+[[nodiscard]] glm::vec3 handsShift(int hand);
 // stomp2 (his words 2026-12-01, words_1201flat4 item 2: "two-phase animation like the kick ... The knee should be
 // raised up, and then it should hold there for a split second, and then it should stomp down forcefully. ... anything
 // that allows me to calculate and tweak the foot angle and also the target position for the foot would be great"). The
@@ -315,6 +326,11 @@ struct StompFoot
     bool      drawn{false};                     // the foot drawn this stomp (the debug's axes):
     glm::vec3 at{0.f};                          // ... the ankle now
     glm::vec3 axToes{1.f, 0.f, 0.f}, axSide{0.f, 1.f, 0.f}, axSole{0.f, 0.f, 1.f}; // ... its toes, left, sole normal
+    // stomp3: the swooshes (the knee up at the press, the stomp down at its start): the frame each played, its volume.
+    int   swooshUpFrame{-1}, swooshDownFrame{-1};
+    float swooshUpVolume{0.f}, swooshDownVolume{0.f};
+    float ahead0{0.f}; // the spot's Ahead at the press (stompAhead: the crosshair's share in)
+    bool  body{false}; // a body (or prop) stomped: the foot follows it down Push Depth, held to the recovery
 };
 [[nodiscard]] const StompFoot& stompFoot();
 // The game's stomps (VR_FlatStomp; the tests read it).
@@ -329,6 +345,18 @@ struct StompReport
     float stamina{0.f}; // ... the stamina asked (a miss: the miss share)
     float punch{0.f};   // ... a punch's damage then (Fist Damage times the melee multiplier and quad's)
     float quad{1.f};    // ... quadkick: the kick key's quad extra then (vr_flat_kick_quad_damage with the quad, else 1)
+    // stomp3: the impact's sound (the material's name: "flesh", a prop's, the floor's "wood"/"metal"/"stone"; "" none)
+    // and the sounds sent; the push on a ragdoll or prop (the speed asked, the struck point's velocity right after);
+    // a corpse's limb (its piece, -1 none) and the damage's multiplier for it (1: none).
+    const char* material{""};
+    int         sounds{0};
+    bool        pushed{false};
+    glm::vec3   pushWant{0.f};
+    glm::vec3   pointVel{0.f};
+    int         limbPiece{-1};
+    float       limbMul{1.f};
+    bool        prop{false}; // the target a loose prop (not a body)
+    float       ahead{0.f};  // the spot's Ahead (stompAhead at the player's view pitch)
 };
 [[nodiscard]] StompReport& stompReport();
 // vr_flat_kick_stomp_test (vr_flatkick_stomp.cpp): its command; its step once a frame (from frame()).
