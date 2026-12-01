@@ -14580,6 +14580,34 @@ His words (flat session 12-01, item 2): slower ("the stride cvar range should be
 - **Review:** qvr-kit/review/1201flat/crawl2_knee_width.png (top-down, width 1 vs 0.8, the same frame).
 ## f10bind (2026-12-01)
 F10 = vr_flat_tp_toggle was already in quakevr/default.cfg and Quake/default_cfg.h (so fresh configs and Reset to defaults, which exec default.cfg, bind it; no other default claims F10). Saved configs from before still had the old default F10 quit: vr_checkbindings (vr_input.cpp migrateF10) now swaps exactly that for vr_flat_tp_toggle; a player own F10 bind is kept. Test: Misc/quakevr/f10bind_test.sh (3/0).
+
+## pouchtrigger: Pouch Grab Button, an empty hand's trigger takes from the pouches (branch agent/pouchtrigger, 2026-12-01)
+
+GitHub #85 item 2 (a player's request he accepted): optional context-sensitive ammo retrieval.
+- **Setting:** `vr_pouch_grab_button` (QVR_PREF, archived; each player's own: vr_clientprefs.cpp prefNames, QVR_NET_VERSION
+  53): 0 Grip (default, as before), 1 Trigger, 2 Either. Menu: Reloading > "Reloading at the Pouch" > Pouch Grab Button.
+- **What it does:** an EMPTY hand at the ammo or grenade pouch takes on a fresh press of its trigger (Trigger, Either) the
+  same way the grip does (Either: both; Trigger: the grip there takes nothing and does its other things). One code path:
+  the pouches' grab candidates (vr_reload.cpp VR_Reload_GrabCandidate, vr_grenade.cpp VR_HandGrenade_GrabCandidate) ask
+  `VR_PouchTrig_Started` instead of `VR_HandGrabUtil_StartedHandGrabbing`; the take (items, haptics, sounds, rules) is
+  unchanged. What the trigger took stays held while that trigger (or the grip) is held (vr_carry.cpp VR_Carry_HandFrame asks
+  `VR_PouchTrig_Holding`), let go of by the usual rules (at the pouch: back in it; at the port: loaded). Squeezing the grip
+  then letting go of the trigger hands it over to the grip (a grenade's pin is then the trigger's again).
+- **Edge cases:** a press counts only if the hand was empty as it was pressed (a gun fired, then holstered or dropped with
+  the trigger held, takes nothing) and not the off hand while two-handed aiming; held before reaching the pouch (past the
+  grip's 0.125 s): nothing; an armed hand's trigger fires as always; the taken item's `carry_trigger` set so the taking
+  press is no press on it (no pin pulled, no Carry Take); flat-screen play: always the grip (`VR_PouchTrig_Mode` 0).
+  Grip mode is exactly as before (every new branch is gated on the mode).
+- **Code:** vr_handgrabutil.cpp `VR_PouchTrig_*` (Mode, Frame from VR_HandGrabUtil_UpdateState, Pressed, Started, Took,
+  Holding, Pressing); new fields `vr_pouch_trig` (bits: last frame's triggers 1/2, taken by the trigger 4/8),
+  `vr_pouch_trig_main`/`_off` (press times); the cvar handle `cvarh_vr_pouch_grab_button` (qglobals' end, no definition;
+  vr_cvars_gen.cpp's handle rows now take a name as text, `{0, stmt, handle, "name"}`, as ragfire_rate's was).
+- **Test:** Misc/quakevr/reload/pouchtrig_test.sh 25/0: each mode x {armed trigger at the pouch: fires, takes nothing;
+  empty trigger at the pouch: take (1, 2) / nothing (0), back in the pouch when let go; grip at the pouch: take (0, 2) /
+  nothing (1); trigger away: nothing; trigger held on the way in: nothing}; Trigger mode: the shotgun loaded twice, the
+  nailgun's magazine dropped, taken, seated, fired; a grenade-pouch grenade by the trigger, kept by the grip, pin pulled.
+  Scenario `pouchtrigger`. Not tested headless: the two-handed off hand, the holster-with-trigger-held sequence, MP (the
+  pref is sent like the others).
 ## holsteranchor: Equipment Anchor Headset, holsters and pouches kept from the headset (GitHub #85 item 1; branch agent/holsteranchor, 2026-12-01)
 - **Setting:** Options > Holster Calibration > Equipment Anchor (`vr_gear_anchor`, archived, QVR_OWN): Body (0, as before,
   the default) or Headset (1, VR only). Headset: every holster and pouch keeps its offset from the head as the calibrated

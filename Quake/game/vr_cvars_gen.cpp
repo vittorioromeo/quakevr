@@ -28,12 +28,13 @@ using game::FnFrame;
 // VR_CVars_InitGenerated's handles in the order it makes them (each a VR_CVar_Make call, as the unrolled code was:
 // the name to OFS_PARM0, the call at its statement, OFS_RETURN to the handle). A table and a loop instead of 2333 unrolled
 // calls (BUILD_SPEED.md, "The heaviest TUs' backend"). A new handle: a row here (the name's string global, as QSTR's
-// number; the statement any unused number, conventionally the last row's + 3).
+// number, or 0 and the name as text; the statement any unused number, conventionally the last row's + 3).
 struct CvarHandleMake
 {
-	int name;   // the name's string global (QSTR); 0: cvarHandleEngineName, a string the game code makes itself
+	int name;   // the name's string global (QSTR); 0: `text`, a string the game code makes itself (PR_SetEngineString)
 	int stmt;   // the call's statement (vm->xstatement)
 	float QG_VIEW::*handle;
+	const char *text = nullptr; // (name 0: the cvar's name)
 };
 constexpr CvarHandleMake cvarHandleMakes[] = {
 	{51091, 75516, &QG_VIEW::cvarh_deathmatch}, // deathmatch
@@ -302,7 +303,7 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
 	{51354, 76305, &QG_VIEW::cvarh_vr_agrunt_ragfire_error}, // vr_agrunt_ragfire_error
 	{51355, 76308, &QG_VIEW::cvarh_vr_agrunt_ragfire_head}, // vr_agrunt_ragfire_head
 	{51356, 76311, &QG_VIEW::cvarh_vr_agrunt_ragfire_held}, // vr_agrunt_ragfire_held
-	{0, 76314, &QG_VIEW::cvarh_vr_agrunt_ragfire_rate}, // vr_agrunt_ragfire_rate
+	{0, 76314, &QG_VIEW::cvarh_vr_agrunt_ragfire_rate, "vr_agrunt_ragfire_rate"}, // vr_agrunt_ragfire_rate
 	{51359, 76320, &QG_VIEW::cvarh_vr_agrunt_ragfire_steer}, // vr_agrunt_ragfire_steer
 	{51360, 76323, &QG_VIEW::cvarh_vr_agrunt_ragfire_wrist}, // vr_agrunt_ragfire_wrist
 	{51361, 76326, &QG_VIEW::cvarh_vr_agrunt_ragweapon_check}, // vr_agrunt_ragweapon_check
@@ -2368,8 +2369,8 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
 	{53422, 82509, &QG_VIEW::cvarh_vr_worn_backpack_volume}, // vr_worn_backpack_volume
 	{53423, 82512, &QG_VIEW::cvarh_vr_wornpack_test}, // vr_wornpack_test
 	{53424, 82515, &QG_VIEW::cvarh_vr_wounds_wet_time}, // vr_wounds_wet_time
+	{0, 82518, &QG_VIEW::cvarh_vr_pouch_grab_button, "vr_pouch_grab_button"}, // vr_pouch_grab_button (pouchtrigger)
 };
-constexpr const char *cvarHandleEngineName = "vr_agrunt_ragfire_rate"; // (no string global: PR_SetEngineString)
 
 } // namespace
 
@@ -2383,7 +2384,7 @@ void VR_CVars_InitGenerated ()
 	const FnFrame frame (fnum::VR_CVars_InitGenerated);
 	for (const CvarHandleMake &m : cvarHandleMakes)
 	{
-		I(OFS_PARM0) = m.name ? I(m.name) : PR_SetEngineString (cvarHandleEngineName);
+		I(OFS_PARM0) = m.name ? I(m.name) : PR_SetEngineString (m.text);
 		QCPP_CALL(m.stmt, 1, qct::VR_CVar_Make);
 		G->*m.handle = F(OFS_RETURN);
 	}

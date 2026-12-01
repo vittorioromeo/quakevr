@@ -2342,6 +2342,8 @@ struct qgv_vr_cvars_gen
 	float cvarh_vr_worn_backpack_volume; // 3760
 	float cvarh_vr_wornpack_test; // 3761
 	float cvarh_vr_wounds_wet_time; // 3762
+	int _3763[84264];
+	float cvarh_vr_pouch_grab_button; // 88027
 };
 
 #endif

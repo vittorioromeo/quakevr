@@ -1396,6 +1396,7 @@ void resetHandMoves()
         row(opt::vr_reload_eject_cooldown),
         row(opt::vr_reload_eject_button),
         header("Reloading at the Pouch"),
+        row(opt::vr_pouch_grab_button),
         toggle("Shotgun", "vr_reload_pouch_shot")
             .help("Its port brought down onto the shells in the ammo pouch, upright: a shell a touch."),
         toggle("Super Shotgun", "vr_reload_pouch_sshot")

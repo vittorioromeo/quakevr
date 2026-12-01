@@ -2732,11 +2732,12 @@ float VR_HandGrenade_GrabCandidate (Ent self, float xHand)
 		return 0.0f;
 	}
 	// return VR_HandGrenade_PouchHandEmpty(self, xHand) && VR_HandGrabUtil_StartedHandGrabbing(self, xHand) &&
+	// (pouchtrigger: the grip's press or the trigger's, vr_pouch_grab_button: VR_PouchTrig_Started)
 	t0 = qc::VR_HandGrenade_PouchHandEmpty(self, xHand);
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		F(OFS_RETURN) = qc::VR_HandGrabUtil_StartedHandGrabbing(self, xHand);
+		F(OFS_RETURN) = qc::VR_PouchTrig_Started(self, xHand);
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
@@ -2753,7 +2754,7 @@ void VR_HandGrenade_HandFrame (float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HandGrenade_HandFrame);
 	const Ent self = game::self ();
-	float bit, ternary, at, was, emptyHand, t0, t1, t2;
+	float bit, ternary, at, was, emptyHand, t0, t1;
 	int held;
 	// float bit = xHand == cVR_MainHand ? 2 : 1;
 	if (xHand == G->TRUE_)
@@ -2784,10 +2785,8 @@ void VR_HandGrenade_HandFrame (float xHand)
 		// self.vr_pouch_at = self.vr_pouch_at | bit;
 		self.set (&qfields::vr_pouch_at, (float)((int)self->vr_pouch_at | (int)bit));
 	}
-	// if(!VR_HandGrabUtil_IsHandGrabbing(self, xHand))
-	t1 = (float)((int)self->vrbits0 & (int)G->FL_CLIENT_);
-	t2 = !t1;
-	if (!QI(((!t2) * (xHand != G->cVR_OffHand)) + ((!(!(float)((int)self->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (xHand == G->cVR_OffHand))))
+	// if(!VR_HandGrabUtil_IsHandGrabbing(self, xHand)) (pouchtrigger: nor the trigger that takes: VR_PouchTrig_Pressing)
+	if (!qc::VR_PouchTrig_Pressing(G->self, xHand))
 	{
 		// self.vr_pouch_tried = self.vr_pouch_tried - (self.vr_pouch_tried & bit);
 		t0 = self->vr_pouch_tried - (float)((int)self->vr_pouch_tried & (int)bit);
@@ -2846,6 +2845,7 @@ void VR_HandGrenade_HandFrame (float xHand)
 		self.set (&qfields::vr_pouch_tried, (float)((int)self->vr_pouch_tried | (int)bit));
 		// VR_HandGrenade_Take(xHand);
 		qc::VR_HandGrenade_Take(xHand);
+		qc::VR_PouchTrig_Took(G->self, xHand); // (pouchtrigger: taken by the trigger, held while it is)
 	}
 	// };
 }

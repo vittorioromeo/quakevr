@@ -4531,6 +4531,12 @@ QVR_CVAR(vr_reload_pouch_mag_slots, "1", CVAR_ARCHIVE)
 // going in (QC vr_reload.qc VR_Reload_PouchCatchFrame; his note 2026-11-02): on, and cm from the pouch's rounds it counts as
 // falling in (the magazine's own radius added).
 QVR_CVAR(vr_reload_pouch_catch, "1", CVAR_ARCHIVE)
+// The button an EMPTY hand takes from the ammo and grenade pouches with (GitHub #85 item 2; QC vr_handgrabutil.cpp
+// VR_PouchTrig_*): 0 Grip (as before), 1 Trigger (the grip there does its other things only), 2 Either. A trigger take
+// is the grip's take (same items, haptics, sounds, rules), started by a fresh press of the trigger of the empty hand;
+// what it took stays held while that trigger (or the grip) is held. An armed hand's trigger fires as always; flat-screen
+// play is unaffected.
+QVR_CVAR(vr_pouch_grab_button, "0", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_reload_pouch_catch_reach, "10", CVAR_ARCHIVE)
 // A launcher's round's turn in the hand as it is taken from the ammo pouch (the author's note vrfiringrange_2026-10-08_
 // 22-18-19: the same for every round, easy to load): every round, whatever its Held Object Offsets, its middle in the

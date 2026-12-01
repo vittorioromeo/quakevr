@@ -3513,6 +3513,11 @@ QVR_TOGGLE_BYNAME(vr_reload_pouch_mag_slots, "Magazines Where Drawn",
     "The nailguns' and thunderbolt's well against each magazine as drawn in the pouch (the nearest one): "
     "Magazine Contact and Magazine Angle. Off: anywhere along the row of rounds, by Pouch Contact and Pouch "
     "Angle.")
+QVR_CYCLE_BYNAME(vr_pouch_grab_button, "Pouch Grab Button",
+    "Which button an empty hand takes ammo (and hand grenades) from the pouches with. Trigger: a fresh press of the "
+    "empty hand's trigger in the pouch takes a round, held while the trigger stays pressed; an armed hand's trigger "
+    "still fires, and the grip keeps everything else. Either: both work.",
+    {0.f, "Grip"}, {1.f, "Trigger"}, {2.f, "Either"})
 QVR_TOGGLE_BYNAME(vr_reload_pouch_catch, "Falling Magazines Go In",
     "A magazine with rounds left that drops out of a gun (its eject button, a hit) and falls into the ammo pouch is "
     "collected, drawn going in. An empty one still falls.")
