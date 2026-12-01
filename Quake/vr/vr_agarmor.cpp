@@ -168,9 +168,11 @@ constexpr Wearer wearers[] = {{"progs/vrgrunt.mdl", -1e9f},
     {"progs/vrhknight.mdl", -1e9f, 1.12f, 0.44f, 0.8f, 0.97f, 0.68f, 0.48f, 0.45f, 0.06f, 0.01f, 0.9f, 0.49f, 0.44f, {0.54f, 0.42f}, {0.40f, 0.48f}, 0.5f, -1.f,
         -5.f, true, -0.3f},
     // The player's own body, each build (vr_player_plates; vr_agarmor.hpp, "The player's plates"): the same plates, on its IK.
+    // clang-format off
     {"progs/vrbody.mdl", -1e9f}, {"progs/vrbody_bare.mdl", -1e9f}, {"progs/vrbody_lean.mdl", -1e9f},
     {"progs/vrbody_lean_bare.mdl", -1e9f}, {"progs/vrbody_brawny.mdl", -1e9f}, {"progs/vrbody_brawny_bare.mdl", -1e9f},
     {"progs/vrbody_fem.mdl", -1e9f}, {"progs/vrbody_fem_bare.mdl", -1e9f}};
+    // clang-format on
 
 // The atlas (make_agarmor.py's REGIONS): texels of its 256 x 128 skins.
 struct Block

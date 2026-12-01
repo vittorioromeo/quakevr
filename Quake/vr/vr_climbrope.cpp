@@ -3797,6 +3797,7 @@ struct FallCase
     bool regrab;     // after the jump, set back within its reach in the air (velocity 0): taken again
 };
 constexpr FallCase fallCases[] = {
+    // clang-format off
     {true, 180.f, 0.f, "", false},
     {true, 180.f, 0.f, "forward", false},
     {true, 180.f, 0.f, "back", false},
@@ -3818,6 +3819,7 @@ constexpr FallCase fallCases[] = {
     {false, 0.f, 0.3f, "forward", false},
     {false, 180.f, 1.f, "forward", false},
     {false, 180.f, 1.f, "back", false},
+    // clang-format on
 };
 constexpr int fallCaseCount = static_cast<int>(sizeof(fallCases) / sizeof(fallCases[0]));
 constexpr const char* fallTestName = "vr_pole_fall_test";

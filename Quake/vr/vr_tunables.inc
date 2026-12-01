@@ -7,6 +7,8 @@
 // it a menu row. The list per page and why: archive/ROUND23.md, "Settings tiers".
 
 // Weapons > Other
+// A table, laid out by hand: not clang-formatted (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
+// clang-format off
 QVR_TUNABLE(vr_compat_muzzle, "1") // with another mod's progs, its shots start at the gun, not the player's head
 QVR_TUNABLE(vr_2h_spread_reduction, "0.5")
 QVR_TUNABLE(vr_2h_cup_stock, "1")
@@ -3356,3 +3358,4 @@ QVR_TUNABLE(vr_armrun_grace, "0.5") // seconds after the last good pump that the
 // aihear (his VR notes 2026-11-30: enemies not reacting to gunfire in their room, nor to allies seen hit or alerted; STEALTH.md).
 QVR_TUNABLE(vr_stealth_ambush_hear, "600") // units: a shot of yours in line with a monster placed in ambush (the same room, clear air) and within this turns it to look (Alert at you: it turns, never leaves its post, and wakes only on seeing you, Quake's ambush); within 120 (Quake's near range) and in sight it wakes at once, as in Quake. Round a corner or farther: deaf. 0: ambushers deaf to every noise
 QVR_TUNABLE(vr_stealth_share_fight, "1") // an Idle or Alert monster that sees an ally fighting you (Hostile at a player: hit, shooting, chasing) within vr_stealth_share_view, in front of it and in line, joins it (Hostile at you), not only at the moment the ally turned; ambushers excepted (0: only that moment)
+// clang-format on

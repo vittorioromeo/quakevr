@@ -191,9 +191,11 @@ QVR_SLIDER(vr_body_legs_back, "Legs Offset", -0.2f, 0.4f, 0.01f, "%.2f m", ext(-
     "How far the feet stand behind your head (negative: in front).")
 QVR_SLIDER(vr_body_shoulders_back, "Shoulders Offset", -0.15f, 0.2f, 0.01f, "%.2f m", ext(-0.5f, 0.5f),
     "How far the shoulders sit behind your neck (negative: in front).")
+// clang-format off
 QVR_SLIDER(vr_body_eye_forward, "Eyes Forward", 0.f, 0.25f, 0.01f, "%.2f m", ext(-0.1f, 0.5f), "From the top of the neck to the eyes, forward.")
 QVR_SLIDER(vr_body_eye_up, "Eyes Up", 0.f, 0.25f, 0.01f, "%.2f m", ext(-0.1f, 0.5f), "From the top of the neck to the eyes, up.")
 QVR_SLIDER(vr_body_crouch_tilt, "Crouch Tilt", 0.f, 80.f, 5.f, "%.0f deg", ext(),
+// clang-format on
     "How far the back tilts forward in a full crouch (the hips stay under you).")
 QVR_SLIDER(vr_body_crouch_pose_strength, "Crouched Pose Strength", 0.f, 1.f, 0.05f, "%.2fx", ext(0.f, 3.f),
     "Times the crouched pose's offsets (0: none, the body crouches as before; 1: as set).")
@@ -785,9 +787,11 @@ QVR_SLIDER(vr_knockdown_shove_ledge_over, "Ledge Carry Past the Edge", 0.f, 1.f,
     "over the lip and drops near the ledge's foot; 1: it flies on as it goes (as before).")
 QVR_SLIDER(vr_knockdown_wiggle, "Struggling Strength", 0.f, 3.f, 0.1f, "%.1fx", noExt,
     "Living knockdowns gently curl their chest and nod their head about their resting pose. Arms and legs follow physically. 0: still. Dead bodies never struggle.")
+// clang-format off
 QVR_SLIDER(vr_knockdown_wiggle_frequency, "Struggling Frequency", 0.1f, 5.f, 0.1f, "%.1f Hz", noExt, nullptr)
 QVR_SLIDER(vr_knockdown_retry, "Retry", 0.1f, 3.f, 0.1f, "%.1f s", ext(0.1f, 10.f), "How often it tries again to get up when there is no room.")
 QVR_SLIDER(vr_knockdown_getup_slope, "Steepest Slope to Stand", 0.f, 45.f, 1.f, "%.0f deg", ext(0.f, 60.f),
+// clang-format on
     "Lying on a slope up to this steep, it gets up as on level ground. Steeper: it slides on until there "
     "is room, or is forced up (below).")
 QVR_SLIDER(vr_knockdown_getup_force, "Forced Get-Up", 0.f, 10.f, 0.5f, "%.1f s", ext(0.f, 60.f),
@@ -1516,9 +1520,11 @@ QVR_SLIDER(vr_enemygun_spent_haptics, "Spent Haptics", 0.f, 1.f, 0.05f, "%.2f", 
 // vr_menu_gameplay.inc: pageWeaponDamage
 QVR_SLIDER(vr_dmg_shotgun, "Shotgun", 0.5f, 20.f, 0.5f, "%.1f a pellet", ext(),
     "Each of its 6 pellets (id's 4; a head more). A grunt's dropped shotgun (Burst Rifles off) too.")
+// clang-format off
 QVR_SLIDER(vr_dmg_nail, "Nailgun", 1.f, 60.f, 1.f, "%.0f a nail", ext(), "id's 9 (a head more).")
 QVR_SLIDER(vr_dmg_super_nail, "Super Nailgun", 1.f, 100.f, 1.f, "%.0f a nail", ext(), "id's 18 (a head more).")
 QVR_SLIDER(vr_nail_speed, "Nail Speed", 500.f, 6000.f, 5.f, "%.0f u/s", ext(100.f, 20000.f),
+// clang-format on
     "The nailgun's and the super nailgun's nails, yours and the monsters' (Quake's 1000; 1750 until round "
     "23), plus the hand's.")
 QVR_SLIDER(vr_nailpistol_speed, "Nail Pistol Speed", 500.f, 6000.f, 10.f, "%.0f u/s", ext(100.f, 20000.f),
@@ -1720,9 +1726,11 @@ QVR_SLIDER(vr_melee_ragdoll_bounce, "Blows on Ragdolls: Bounce", 0.f, 1.f, 0.05f
     "A blow or a weapon meeting a body on the floor, knocked down or staggering moves it as two masses meeting: the weapon's (and the arm's behind it) against the body's at the part struck. How lively it comes off: 0 dead, 1 elastic.")
 QVR_SLIDER(vr_melee_ragdoll_most, "Blows on Ragdolls: Most", 0.f, 15.f, 0.5f, "%.1f m/s", ext(),
     "The fastest a blow sends the part of a ragdoll it strikes. 0: no cap.")
+// clang-format off
 QVR_SLIDER(vr_hit_push, "Weapon Hits", 0.f, 3.f, 0.05f, "%.2fx", ext(), "How far heavy weapon hits shove monsters.")
 QVR_SLIDER(vr_kill_push, "Killing Blows", 0.f, 3.f, 0.05f, "%.2fx", ext(), "How far killing blows and explosions throw the bodies.")
 QVR_SLIDER(vr_parry_push_enemy, "Parry Pushes Enemy", 0.f, 3.f, 0.05f, "%.2fx", ext(),
+// clang-format on
     "How far a parry pushes the attacker back (Parry's Parry Pushback, the same setting).")
 QVR_SLIDER(vr_parry_push_player, "Parry Pushes You", 0.f, 3.f, 0.05f, "%.2fx", ext(), nullptr)
 QVR_SLIDER(vr_melee_push_player, "Monsters' Blows Push You", 0.f, 3.f, 0.05f, "%.2fx", ext(), nullptr)
@@ -1877,6 +1885,7 @@ QVR_TOGGLE(vr_smallgibs_stomp, "Pop Underfoot",
 // vr_menu_gore.inc: pageSmallGibsEnemies
 QVR_SLIDER(vr_smallgibs_mult_grunt, "Grunt", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f),
     "Its small gibs, times this: what a hit tears out, what flies with its gibs, what its gibs and head burst into (vr_smallgibs_mult_grunt).")
+// clang-format off
 QVR_SLIDER(vr_smallgibs_mult_enforcer, "Enforcer", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f), "An enforcer's (vr_smallgibs_mult_enforcer).")
 QVR_SLIDER(vr_smallgibs_mult_dog, "Rottweiler", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f), "A rottweiler's (vr_smallgibs_mult_dog).")
 QVR_SLIDER(vr_smallgibs_mult_fiend, "Fiend", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f), "A fiend's (vr_smallgibs_mult_fiend).")
@@ -1893,8 +1902,10 @@ QVR_SLIDER(vr_smallgibs_mult_eel, "Eel (Rogue)", 0.f, 4.f, 0.25f, "%.2fx", ext(0
 QVR_SLIDER(vr_smallgibs_mult_zombie, "Zombie (Beheaded)", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f), "A zombie's, beheaded or not (vr_smallgibs_mult_zombie).")
 QVR_SLIDER(vr_smallgibs_mult_mummy, "Mummy (Rogue, Beheaded)", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f), "A mummy's (vr_smallgibs_mult_mummy).")
 QVR_SLIDER(vr_smallgibs_brains_mult_grunt, "Grunt", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f),
+// clang-format on
     "Its brain chunks, times this: from its head gib destroyed or its head popped by a headshot. A head it "
     "lost carries them with it (vr_smallgibs_brains_mult_grunt).")
+// clang-format off
 QVR_SLIDER(vr_smallgibs_brains_mult_enforcer, "Enforcer", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f), "An enforcer's (vr_smallgibs_brains_mult_enforcer).")
 QVR_SLIDER(vr_smallgibs_brains_mult_dog, "Rottweiler", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f), "A rottweiler's (vr_smallgibs_brains_mult_dog).")
 QVR_SLIDER(vr_smallgibs_brains_mult_fiend, "Fiend", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f), "A fiend's (vr_smallgibs_brains_mult_fiend).")
@@ -1910,6 +1921,7 @@ QVR_SLIDER(vr_smallgibs_brains_mult_scourge, "Centroid (Rogue)", 0.f, 4.f, 0.25f
 QVR_SLIDER(vr_smallgibs_brains_mult_eel, "Eel (Rogue)", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f), "An eel's (vr_smallgibs_brains_mult_eel).")
 QVR_SLIDER(vr_smallgibs_brains_mult_zombie, "Zombie (Beheaded)", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f), "A zombie's (vr_smallgibs_brains_mult_zombie).")
 QVR_SLIDER(vr_smallgibs_brains_mult_mummy, "Mummy (Rogue, Beheaded)", 0.f, 4.f, 0.25f, "%.2fx", ext(0.f, 20.f), "A mummy's (vr_smallgibs_brains_mult_mummy).")
+// clang-format on
 
 // vr_menu_gore.inc: pageDecapitation
 QVR_TOGGLE(vr_decap, "Decapitation",
@@ -2265,9 +2277,11 @@ QVR_SLIDER(vr_body_blood, "Arm Drip Rate", 0.f, 4.f, 0.25f, "%.2fx", ext(),
 QVR_SLIDER(vr_body_blood_amount, "Drop Size", 0.5f, 3.f, 0.25f, "%.2fx", ext(), "How big the drops are and how much they splash.")
 QVR_SLIDER(vr_body_blood_floor, "Drips Round Feet", 0.f, 4.f, 0.25f, "%.2fx", ext(),
     "While wounded, blood drips from your body round your feet, faster when badly hurt or just hit (0 none).")
+// clang-format off
 QVR_SLIDER(vr_body_blood_marks, "Drops Mark Floor", 0.f, 1.f, 0.05f, "%.2f", noExt, "The chance a drop leaves a mark on the floor.")
 QVR_SLIDER(vr_body_blood_mark_size, "Floor Mark Size", 0.5f, 4.f, 0.25f, "%.2fx", ext(), nullptr)
 QVR_SLIDER(vr_gore_hands, "Gib Blood on Hands", 0.f, 3.f, 0.25f, "%.2fx", ext(),
+// clang-format on
     "Taking a gib or a head bloodies the hand holding it, more the longer you hold it (0 none).")
 QVR_TOGGLE(vr_gore_wash, "Water Washes Blood",
     "Water washes the blood off your body and hands, where they are under it.")
@@ -2306,6 +2320,7 @@ QVR_SLIDER(vr_gore_spread, "Blood over Your Arms", 0.f, 3.f, 0.25f, "%.2fx", ext
     "Hurt, holding a gib, or as your wounds re-open, blood runs over your arms too (a little your legs): how much (0 none).")
 QVR_SLIDER(vr_gore_mist, "Mist Amount", 0.f, 3.f, 0.25f, "%.2fx", ext(0.f, 10.f),
     "Large, faint clouds of blood hanging in the air wherever something bleeds: how many (0 none).")
+// clang-format off
 QVR_SLIDER(vr_gore_mist_size, "Mist Size", 0.25f, 3.f, 0.05f, "%.2fx", ext(0.05f, 6.f), "How big the clouds are.")
 QVR_SLIDER(vr_gore_mist_alpha, "Mist Opacity", 0.f, 0.3f, 0.01f, "%.2f", ext(0.f, 1.f), "How opaque they start (very transparent: 0.06).")
 QVR_SLIDER(vr_gore_mist_life, "Mist Lifetime", 0.25f, 8.f, 0.25f, "%.2f s", ext(0.2f, 30.f), "How long they take to fade.")
@@ -2314,6 +2329,7 @@ QVR_SLIDER(vr_gore_mist_speed, "Mist Drift", 0.f, 3.f, 0.1f, "%.1fx", ext(), "Ho
 QVR_SLIDER(vr_gore_mist_rise, "Mist Rise", -20.f, 20.f, 1.f, "%.0f u/s", ext(-100.f, 100.f), "How fast they rise (negative: sink).")
 QVR_SLIDER(vr_gore_mist_dark, "Mist Darkness", 0.f, 1.f, 0.05f, "%.2f", noExt, "How dark their red is (0 bright, 1 nearly black).")
 QVR_SLIDER(vr_gore_mist_near, "Mist Clear of Eyes", 0.f, 128.f, 4.f, "%.0f u", ext(0.f, 512.f),
+// clang-format on
     "No mist made closer to your eyes than this (0: always made; how near the eyes particles are drawn: Particle Fade Near "
     "Eyes and Particles Hidden Nearer).")
 QVR_SLIDER(vr_water_blood, "Blood in Water", 0.f, 2.f, 0.1f, "%.1fx", noExt,
@@ -2508,16 +2524,20 @@ QVR_SLIDER_BYNAME(vr_explosion_debris_mp_max, "Most in Multiplayer", -1.f, 96.f,
 // vr_menu_pages.inc: pageExplosionDebris
 QVR_TOGGLE_BYNAME(vr_explosion_debris, "Physical Explosion Debris",
     "Small incandescent chunks from every ordinary, coloured or tarbaby explosion: physics objects of the game (the host's) that bounce off the level, doors, lifts, monsters and props, ride lifts, are thrown by later blasts, pass through your hands, and never cause damage.")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_explosion_debris_count, "Chunks per Explosion", 0.f, 32.f, 1.f, "%.0f", ext(0.f, 64.f), nullptr)
 QVR_SLIDER_BYNAME(vr_explosion_debris_speed_min, "Minimum Speed", 0.f, 20.f, 0.25f, "%.2f m/s", ext(0.f, 40.f), nullptr)
 QVR_SLIDER_BYNAME(vr_explosion_debris_speed_max, "Maximum Speed", 0.f, 20.f, 0.25f, "%.2f m/s", ext(0.f, 40.f),
+// clang-format on
     "Speed chosen between Minimum and Maximum; swapped endpoints are accepted.")
 QVR_SLIDER_BYNAME(vr_explosion_debris_up, "Upward Direction Bias", 0.f, 2.f, 0.05f, "%.2f", noExt,
     "0: burst equally in every direction. 1: launches into the upper hemisphere. 2: a narrower upward burst. Speed stays between your chosen limits.")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_explosion_debris_size_min, "Smallest Chunk", 0.8f, 8.f, 0.2f, "%.1f units", noExt, nullptr)
 QVR_SLIDER_BYNAME(vr_explosion_debris_size_max, "Largest Chunk", 0.8f, 8.f, 0.2f, "%.1f units", noExt, nullptr)
 QVR_SLIDER_BYNAME(vr_explosion_debris_life_min, "Minimum Lifetime", 0.1f, 10.f, 0.1f, "%.1f s", ext(0.1f, 30.f), nullptr)
 QVR_SLIDER_BYNAME(vr_explosion_debris_life_max, "Maximum Lifetime", 0.1f, 10.f, 0.1f, "%.1f s", ext(0.1f, 30.f),
+// clang-format on
     "Lifetime chosen independently for each chunk; fades out at the end, even when resting.")
 QVR_SLIDER_BYNAME(vr_explosion_debris_bounce, "Bounciness", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "Share of speed retained away from the surface. 0: no rebound, 1: full rebound. Surface friction also slows sliding.")
@@ -2816,10 +2836,12 @@ QVR_CYCLE_BYNAME(vr_handcal_off_mirror, "Off Hand",
     "Mirrors: the off hand takes the main hand's values mirrored (Y, Yaw and Roll the other way). Its Own "
     "Values: its own sliders, below.",
     {1.f, "Mirrors the Main Hand"}, {0.f, "Its Own Values"})
+// clang-format off
 QVR_SLIDER_BYNAME(vr_handcal_off_x, "Off Hand X (forward)", -5.f, 5.f, 0.1f, "%+.1f cm", ext(), nullptr)
 QVR_SLIDER_BYNAME(vr_handcal_off_y, "Off Hand Y (left)", -5.f, 5.f, 0.1f, "%+.1f cm", ext(), nullptr)
 QVR_SLIDER_BYNAME(vr_handcal_off_z, "Off Hand Z (up)", -5.f, 5.f, 0.1f, "%+.1f cm", ext(), nullptr)
 QVR_SLIDER_BYNAME(vr_offhandyaw, "Off Hand Yaw (left)", -30.f, 30.f, 0.25f, "%+.2f", ext(-180.f, 180.f),
+// clang-format on
     "Off-Hand Yaw (vr_offhandyaw): turns the whole hand, and what it holds, left about the "
     "controller's tracked point. Changes where it aims.")
 QVR_SLIDER_BYNAME(vr_handcal_off_roll, "Off Hand Roll", -30.f, 30.f, 0.25f, "%+.2f", ext(-180.f, 180.f), nullptr)
@@ -2867,9 +2889,11 @@ QVR_SLIDER_BYNAME(vr_melee_punch_mult, "Punch Damage Mult.", 1.f, 3.f, 0.05f, "%
     "Damage of every punch: straight, hook, uppercut or overhead alike.")
 QVR_TOGGLE_BYNAME(vr_melee_slap, "Slaps",
     "Swing an open hand across into an enemy to slap it: weaker than a punch, it never pops a head, cuts a limb or draws blood. Pushing an open palm out ahead is still a shove (one hand or both). Off: an open hand never strikes.")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_melee_slap_mult, "Slap Damage Mult.", 0.f, 1.f, 0.05f, "x%.2f", ext(0.f, 3.f), "A slap's damage, times a punch's.")
 QVR_SLIDER_BYNAME(vr_melee_dmg_multiplier, "Damage Multiplier", 0.25f, 15.f, 0.25f, "%.1f", ext(), "Damage multiplier for melee attacks.")
 QVR_SLIDER_BYNAME(vr_melee_dmg_min, "Least Blow Damage", 0.f, 1.f, 0.05f, "x%.2f", ext(0.f, 3.f),
+// clang-format on
     "The weakest blow still deals this much of its weapon's base damage, however slow and wherever it lands (a pommel strike its own share of it). Before the Damage Multiplier and the punch multiplier.")
 QVR_SLIDER_BYNAME(vr_melee_dmg_max, "Most Blow Damage", 1.f, 4.f, 0.05f, "x%.2f", ext(1.f, 10.f),
     "The hardest blow deals at most this much of its weapon's base damage: the swing's speed times the zone's multiplier (a head hit) is capped here, so a fast head hit counts near its full speed and no more. Before the Damage Multiplier and the punch multiplier.")
@@ -2921,9 +2945,11 @@ QVR_SLIDER_BYNAME(vr_2h_virtual_stock_factor, "2H Stock Factor", 0.f, 1.f, 0.05f
 QVR_SLIDER(vr_2h_sticky_fast, "While Swinging", 0.f, 5.f, 0.1f, "+%.1fx", ext(0.f, 20.f),
     "And this many times more while your hands swing (a two-handed melee blow): back to the above as they "
     "slow, so a weapon held still lets go as before. 0: off.")
+// clang-format off
 QVR_SLIDER(vr_2h_sticky_fast_from, "Swing From", 0.f, 5.f, 0.1f, "%.1f m/s", ext(0.f, 20.f), "The faster hand's speed it starts growing from.")
 QVR_SLIDER(vr_2h_sticky_fast_full, "Swing Full At", 0.5f, 10.f, 0.1f, "%.1f m/s", ext(0.1f, 30.f), "The faster hand's speed at which all of it applies.")
 QVR_SLIDER(vr_2h_sticky_fast_hold, "Swing Fades Over", 0.f, 2.f, 0.05f, "%.2f s", ext(0.f, 10.f),
+// clang-format on
     "How long it takes to fade once the hands slow (a swing's end and the way back).")
 QVR_SLIDER(vr_proj_inherit_fast_along, "Fast Shots: Your Motion Along", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "How much of the part of your velocity along the aim (running forward or back) nails, lasers, plasma, bolts and the grappling hook keep (0: none, as in Quake; 1: all of it).")
@@ -3037,6 +3063,7 @@ QVR_SLIDER(vr_magholster_chain_x, "All Forward", -8.f, 8.f, 0.25f, "%.2f", ext(-
     "Where the chain leaves every holster: units forward (the body's frame). Added to each kind's below.")
 QVR_SLIDER(vr_magholster_chain_y, "All Outwards", -8.f, 8.f, 0.25f, "%.2f", ext(-30.f, 30.f),
     "Units outwards (away from the body's middle: the left holsters' to the left).")
+// clang-format off
 QVR_SLIDER(vr_magholster_chain_z, "All Up", -8.f, 8.f, 0.25f, "%.2f", ext(-30.f, 30.f), "Units up.")
 QVR_SLIDER(vr_magholster_chain_hip_x, "Hip Forward", -8.f, 8.f, 0.25f, "%.2f", ext(-30.f, 30.f), "The hip holsters' chain origin: units forward.")
 QVR_SLIDER(vr_magholster_chain_hip_y, "Hip Outwards", -8.f, 8.f, 0.25f, "%.2f", ext(-30.f, 30.f), "The hip holsters' chain origin: units outwards.")
@@ -3047,6 +3074,7 @@ QVR_SLIDER(vr_magholster_chain_upper_z, "Chest Up", -8.f, 8.f, 0.25f, "%.2f", ex
 QVR_SLIDER(vr_magholster_chain_shoulder_x, "Shoulder Forward", -8.f, 8.f, 0.25f, "%.2f", ext(-30.f, 30.f), "The shoulder holsters' chain origin: units forward.")
 QVR_SLIDER(vr_magholster_chain_shoulder_y, "Shoulder Outwards", -8.f, 8.f, 0.25f, "%.2f", ext(-30.f, 30.f), "The shoulder holsters' chain origin: units outwards.")
 QVR_SLIDER(vr_magholster_chain_shoulder_z, "Shoulder Up", -8.f, 8.f, 0.25f, "%.2f", ext(-30.f, 30.f), "The shoulder holsters' chain origin: units up.")
+// clang-format on
 QVR_TOGGLE_BYNAME(vr_shells, "Shell Casings",
     "The shotgun throws out a spent shell each shot, the super shotgun its two as you reload (a flick reload flings them). They bounce, roll and lie on the floor.")
 
@@ -3155,10 +3183,12 @@ QVR_SLIDER_BYNAME(vr_reload_well_nail_y, "Receiver Y", -6.f, 6.f, 0.05f, "%.2f",
     "Moves the nailgun receiver (the collar round the magazine's top, drawn on the gun) left, to sit flush (the gun's model units; looks only).")
 QVR_SLIDER_BYNAME(vr_reload_well_nail_z, "Receiver Z", -6.f, 6.f, 0.05f, "%.2f", ext(),
     "Moves the nailgun receiver (the collar round the magazine's top, drawn on the gun) up, to sit flush (the gun's model units; looks only).")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_reload_well_nail_pitch, "Receiver Pitch", -90.f, 90.f, 1.f, "%.0f", ext(-180.f, 180.f), "Turns the nailgun receiver about its seat (looks only).")
 QVR_SLIDER_BYNAME(vr_reload_well_nail_yaw, "Receiver Yaw", -90.f, 90.f, 1.f, "%.0f", ext(-180.f, 180.f), "Turns the nailgun receiver about its seat (looks only).")
 QVR_SLIDER_BYNAME(vr_reload_well_nail_roll, "Receiver Roll", -90.f, 90.f, 1.f, "%.0f", ext(-180.f, 180.f), "Turns the nailgun receiver about its seat (looks only).")
 QVR_SLIDER_BYNAME(vr_reload_hold_nail_x, "Hand X", -6.f, 6.f, 0.1f, "%.1f", ext(),
+// clang-format on
     "The other hand holding the attached magazine is drawn moved forward (units, the gun's aim; mirrored for the main hand). Looks only.")
 QVR_SLIDER_BYNAME(vr_reload_hold_nail_y, "Hand Y", -6.f, 6.f, 0.1f, "%.1f", ext(),
     "The other hand holding the attached magazine is drawn moved left (units, the gun's aim; mirrored for the main hand). Looks only.")
@@ -3172,12 +3202,14 @@ QVR_SLIDER_BYNAME(vr_reload_hold_nail_roll, "Hand Roll", -180.f, 180.f, 5.f, "%.
     "And turned (degrees), once its grip lies along the magazine where it holds it. Looks only.")
 QVR_TOGGLE_BYNAME(vr_reload_hold_nail_fingers, "Fingers Set by Hand",
     "Off: the fingers close round the magazine as it is. On: each finger at its curl below.")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_reload_hold_nail_curl_thumb, "Thumb Curl", 0.f, 1.f, 0.05f, "%.2f", noExt, "0 open, 1 closed (Fingers Set by Hand).")
 QVR_SLIDER_BYNAME(vr_reload_hold_nail_curl_index, "Index Curl", 0.f, 1.f, 0.05f, "%.2f", noExt, "0 open, 1 closed (Fingers Set by Hand).")
 QVR_SLIDER_BYNAME(vr_reload_hold_nail_curl_middle, "Middle Curl", 0.f, 1.f, 0.05f, "%.2f", noExt, "0 open, 1 closed (Fingers Set by Hand).")
 QVR_SLIDER_BYNAME(vr_reload_hold_nail_curl_ring, "Ring Curl", 0.f, 1.f, 0.05f, "%.2f", noExt, "0 open, 1 closed (Fingers Set by Hand).")
 QVR_SLIDER_BYNAME(vr_reload_hold_nail_curl_pinky, "Little Curl", 0.f, 1.f, 0.05f, "%.2f", noExt, "0 open, 1 closed (Fingers Set by Hand).")
 QVR_SLIDER_BYNAME(vr_reload_pull_reach, "Pull Reach", 0.f, 12.f, 0.25f, "%.2f units", ext(0.f, 40.f),
+// clang-format on
     "How far off the magazine (its box, as drawn) a hand closing its grip may be and still hold it "
     "(0: on it). Nearer the gun's own two-handed grip, the hand takes that instead.")
 QVR_SLIDER_BYNAME(vr_reload_bump_speed, "Knock Out Speed", 0.f, 15.f, 0.1f, "%.1f m/s", ext(0.f, 50.f),
@@ -3340,9 +3372,11 @@ QVR_TOGGLE_BYNAME(vr_revolver_close_button, "Button Closes",
     "by the muzzle up or the ejector rod alone).")
 QVR_SLIDER_BYNAME(vr_reload_port_revolver_x, "Load Point X", -10.f, 10.f, 0.1f, "%.1f", ext(),
     "Moves its load point (the swung-out cylinder's back face's middle) forward (the gun's model units).")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_reload_port_revolver_y, "Load Point Y", -10.f, 10.f, 0.1f, "%.1f", ext(), "Moves it left (the gun's model units).")
 QVR_SLIDER_BYNAME(vr_reload_port_revolver_z, "Load Point Z", -10.f, 10.f, 0.1f, "%.1f", ext(), "Moves it up (the gun's model units).")
 QVR_SLIDER_BYNAME(vr_reload_port_revolver_radius, "Load Point Radius", 0.f, 10.f, 0.25f, "%.2f units", ext(0.f, 40.f),
+// clang-format on
     "How near it a held shell must come to go in (into the empty chamber nearest it).")
 
 // vr_menu_pages.inc: pageReloadNailPistol
@@ -3442,22 +3476,28 @@ QVR_SLIDER_BYNAME(vr_nail_scale, "Nail Size in Flight", 0.4f, 1.f, 0.01f, "%.2f"
 QVR_SLIDER_BYNAME(vr_reload_port_gl_x, "Muzzle X", -10.f, 10.f, 0.1f, "%.1f", ext(),
     "Moves the grenade launcher's load point forward (the gun's model units; negative: back into the barrel). "
     "The multi-grenade launcher's too.")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_reload_port_gl_y, "Muzzle Y", -10.f, 10.f, 0.1f, "%.1f", ext(), "Left (negative: right).")
 QVR_SLIDER_BYNAME(vr_reload_port_gl_z, "Muzzle Z", -10.f, 10.f, 0.1f, "%.1f", ext(), "Up (negative: down).")
 QVR_SLIDER_BYNAME(vr_reload_port_gl_radius, "Muzzle Radius", 0.f, 10.f, 0.25f, "%.2f units", ext(0.f, 40.f),
+// clang-format on
     "How near the muzzle's load point a grenade's butt must come to go in.")
 QVR_SLIDER_BYNAME(vr_reload_port_prox_x, "Muzzle X", -10.f, 10.f, 0.1f, "%.1f", ext(),
     "Moves the proximity launcher's load point forward (the gun's model units; negative: back).")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_reload_port_prox_y, "Muzzle Y", -10.f, 10.f, 0.1f, "%.1f", ext(), "Left (negative: right).")
 QVR_SLIDER_BYNAME(vr_reload_port_prox_z, "Muzzle Z", -10.f, 10.f, 0.1f, "%.1f", ext(), "Up (negative: down).")
 QVR_SLIDER_BYNAME(vr_reload_port_prox_radius, "Muzzle Radius", 0.f, 10.f, 0.25f, "%.2f units", ext(0.f, 40.f),
+// clang-format on
     "How near the muzzle's load point a proximity grenade's middle must come to go in.")
 QVR_SLIDER_BYNAME(vr_reload_port_rl_x, "Muzzle X", -10.f, 10.f, 0.1f, "%.1f", ext(),
     "Moves the rocket launcher's load point forward (the gun's model units; negative: back). The "
     "multi-rocket launcher's too.")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_reload_port_rl_y, "Muzzle Y", -10.f, 10.f, 0.1f, "%.1f", ext(), "Left (negative: right).")
 QVR_SLIDER_BYNAME(vr_reload_port_rl_z, "Muzzle Z", -10.f, 10.f, 0.1f, "%.1f", ext(), "Up (negative: down).")
 QVR_SLIDER_BYNAME(vr_reload_port_rl_radius, "Muzzle Radius", 0.f, 10.f, 0.25f, "%.2f units", ext(0.f, 40.f),
+// clang-format on
     "How near the muzzle's load point a rocket's butt must come to go in.")
 
 // vr_menu_pages.inc: pageReloading
@@ -3528,9 +3568,11 @@ QVR_SLIDER_BYNAME(vr_ammo_pouch_x, "X", -10.f, 10.f, 0.25f, "%.2f", ext(),
     "Forward (negative: back, round the hips). With the body drawn, 0 is on the belly.")
 QVR_SLIDER_BYNAME(vr_ammo_pouch_armor_x, "X With Armour", -10.f, 10.f, 0.25f, "%.2f", ext(),
     "Added to X while the armour's plates show on your body, so the pouch stands clear of them. 0: no change.")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_ammo_pouch_y, "Y", -10.f, 10.f, 0.25f, "%.2f", ext(), "To the right (negative: left).")
 QVR_SLIDER_BYNAME(vr_ammo_pouch_z, "Z", -10.f, 10.f, 0.25f, "%.2f", ext(), "Up, from the hip holsters' height.")
 QVR_SLIDER_BYNAME(vr_ammo_pouch_thresh, "Reach", 0.5f, 20.f, 0.25f, "%.2f", ext(0.f, 40.f),
+// clang-format on
     "How near a hand must come to reach into it. The hip holsters beside it win where a hand is nearer them.")
 QVR_SLIDER_BYNAME(vr_ammo_pouch_pitch, "Pitch", -180.f, 180.f, 5.f, "%.0f", noExt, "Its top tipped away from the body.")
 QVR_SLIDER_BYNAME(vr_ammo_pouch_yaw, "Yaw", -180.f, 180.f, 5.f, "%.0f", noExt, nullptr)
@@ -3612,9 +3654,11 @@ QVR_TOGGLE_BYNAME(vr_dlight_models, "Dynamic Lights on Models",
     "Per pixel, by the angle, and shadowed (off: Quake's flat brightening).")
 QVR_SLIDER_BYNAME(vr_dlight_angle, "Dynamic Light Angle", 0.f, 1.f, 0.25f, "%.2f", noExt,
     "How much surfaces facing away from a dynamic light get less of it (0: Quake's).")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_flash_scale, "Muzzle Flash Light", 0.f, 3.f, 0.05f, "%.2fx", ext(), "How far your shots light up the room (0 off).")
 QVR_SLIDER_BYNAME(vr_explosion_light_scale, "Explosion Light", 0.f, 3.f, 0.05f, "%.2fx", ext(), nullptr)
 QVR_SLIDER_BYNAME(vr_projectile_lights, "Projectile Light", 0.f, 2.f, 0.05f, "%.2fx", ext(),
+// clang-format on
     "Hell knight flames, scrag spit, vore balls and lasers light up the room, and where they hit (0 off).")
 QVR_SLIDER_BYNAME(vr_lavanail_lights, "Lava Nail Lights", 0.f, 16.f, 1.f, "%.0f", ext(),
     "How many lava nails light up the room at once, the nearest; sized by Projectile Light (0 none).")
@@ -3631,9 +3675,11 @@ QVR_SLIDER_BYNAME(vr_flame_lights, "Flamethrower Lights", 0.f, 8.f, 1.f, "%.0f",
 QVR_SLIDER_BYNAME(vr_flame_light_scale, "Flamethrower Light Size", 0.f, 3.f, 0.05f, "%.2fx", ext(), "How far the flamethrowers' light reaches.")
 QVR_SLIDER_BYNAME(vr_beam_arcs, "Lightning Arcs", 0.f, 3.f, 0.1f, "%.1fx", ext(),
     "Quad Damage's electric arcs crackle along the lightning's beams (the lightning gun, shamblers, Chthon): how many (1: one every 24 units or so; 0 off).")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_beam_arcs_spread, "Lightning Arc Spread", 2.f, 32.f, 1.f, "%.0f", ext(), "How far the arcs reach from the beam, units.")
 QVR_SLIDER_BYNAME(vr_beam_arcs_width, "Lightning Arc Width", 0.5f, 4.f, 0.1f, "%.1fx", ext(), "How thick the arcs are, times Quad Damage's on the arms.")
 QVR_SLIDER_BYNAME(vr_torch_lights, "Torch Lights", 0.f, 16.f, 1.f, "%.0f", ext(),
+// clang-format on
     "Torches and flames flicker a small warm light onto the room: how many at once, the nearest (0 off).")
 QVR_SLIDER_BYNAME(vr_torch_light_scale, "Torch Light Brightness", 0.f, 16.f, 0.25f, "%.2fx", ext(),
     "How bright the torches' flickering light is, on top of the map's own light.")
@@ -3845,9 +3891,11 @@ QVR_SLIDER_BYNAME(vr_water_sounds, "Water Sounds", 0.f, 1.f, 0.1f, "%.1f", noExt
 // vr_menu_pages.inc: pageGraphicsPost
 QVR_SLIDER_BYNAME(vr_bloom, "Bloom", 0.f, 1.5f, 0.02f, "%.2f", ext(),
     "Glow around lamps, glowing panels and buttons, flashes and explosions (0 off).")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_bloom_threshold, "Bloom Threshold", 0.3f, 1.f, 0.01f, "%.2f", ext(), "How bright a thing must be to glow.")
 QVR_SLIDER_BYNAME(vr_bloom_radius, "Bloom Size", 0.25f, 3.f, 0.05f, "%.2f", ext(), nullptr)
 QVR_SLIDER_BYNAME(vr_bloom_white, "Bloom: White Lights", 0.f, 2.f, 0.02f, "%.2fx", ext(),
+// clang-format on
     "Glow of white and pale lights (lamps, flashes), times Bloom.")
 QVR_SLIDER_BYNAME(vr_bloom_color, "Bloom: Coloured Lights", 0.f, 3.f, 0.05f, "%.2fx", ext(),
     "Glow of coloured lights (red buttons, blue panels), times Bloom.")
@@ -4020,9 +4068,11 @@ QVR_TOGGLE_BYNAME(vr_show_grenade_pouch, "Show Grenade Pouch",
     "A marker at the pouch the size of its reach, green while a hand is there. Hand grenades, and these sliders too, are on Batting and Catching.")
 QVR_SLIDER_BYNAME(vr_grenade_pouch_x, "Pouch X", -50.f, 50.f, 0.5f, "%.1f", ext(-200.f, 200.f),
     "Forward (negative: back), units. With the body drawn, the default (-7) is on the belt on your lower back; forward, it goes round your hips.")
+// clang-format off
 QVR_SLIDER_BYNAME(vr_grenade_pouch_y, "Pouch Y", -50.f, 50.f, 0.5f, "%.1f", ext(-200.f, 200.f), "To your right (negative: left), units.")
 QVR_SLIDER_BYNAME(vr_grenade_pouch_z, "Pouch Z", -50.f, 50.f, 0.5f, "%.1f", ext(-200.f, 200.f), "Up (negative: down), units: 0 is the hip holsters' height.")
 QVR_SLIDER_BYNAME(vr_grenade_pouch_thresh, "Pouch Threshold", 0.f, 30.f, 0.1f, "%.1f", ext(0.f, 100.f),
+// clang-format on
     "How near the pouch a hand must be to take a grenade from it (or put one back).")
 QVR_SLIDER_BYNAME(vr_grenade_pouch_hold_pitch, "Grenade In Hand Pitch", -180.f, 180.f, 5.f, "%.0f deg", noExt,
     "A grenade taken from the pouch: its front tipped up in your hand (negative: down), about its middle.")
@@ -4543,9 +4593,11 @@ QVR_SLIDER(vr_prop_break_wood, "Break Speed: Wood", 0.25f, 3.f, 0.05f, "%.2fx", 
     "Times Break Speed for crates, barrels and wooden breakables.")
 QVR_SLIDER(vr_prop_break_glass, "Break Speed: Glass", 0.25f, 3.f, 0.05f, "%.2fx", ext(0.01f, 10.f),
     "Times Break Speed for glass and pottery (AD's windows and vases).")
+// clang-format off
 QVR_SLIDER(vr_prop_break_stone, "Break Speed: Stone", 0.25f, 3.f, 0.05f, "%.2fx", ext(0.01f, 10.f), "Times Break Speed for rock and brick breakables.")
 QVR_SLIDER(vr_prop_break_metal, "Break Speed: Metal", 0.25f, 3.f, 0.05f, "%.2fx", ext(0.01f, 10.f), "Times Break Speed for metal breakables.")
 QVR_SLIDER(vr_prop_break_explosive, "Break Speed: Explosive", 0.25f, 3.f, 0.05f, "%.2fx", ext(0.01f, 10.f),
+// clang-format on
     "Times Break Speed for explosive boxes (20 health: 16.7 m/s by default). Broken, they blow up, in your "
     "hands too.")
 QVR_SLIDER(vr_prop_break_piece, "Break Speed: Pieces", 1.f, 12.f, 0.25f, "%.2f m/s", ext(0.1f, 40.f),
@@ -4727,10 +4779,12 @@ QVR_SLIDER(vr_floor_offset, "Floor Offset", -50.f, 30.f, 1.f, "%.0f", ext(-400.f
     "Moves the floor up or down: change it if you feel you are floating above it or sunk into it.")
 
 // vr_menu_settings.inc: pageVrsHands
+// clang-format off
 QVR_SLIDER(vr_menu_hands_x, "Hand Forward", -5.f, 5.f, 0.1f, "%+.1f cm", ext(-20.f, 20.f), nullptr)
 QVR_SLIDER(vr_menu_hands_y, "Hand Inward", -5.f, 5.f, 0.1f, "%+.1f cm", ext(-20.f, 20.f), nullptr)
 QVR_SLIDER(vr_menu_hands_z, "Hand Up", -5.f, 5.f, 0.1f, "%+.1f cm", ext(-20.f, 20.f), nullptr)
 QVR_SLIDER(vr_menu_hands_pitch, "Hand Pitch", -30.f, 30.f, 0.5f, "%+.1f", ext(-90.f, 90.f),
+// clang-format on
     "Both hands: tilts the hands and the guns in them up or down on the controllers, until aiming feels "
     "natural. Changes where they aim.")
 QVR_SLIDER(vr_menu_hands_yaw, "Hand Yaw", -30.f, 30.f, 0.5f, "%+.1f", ext(-90.f, 90.f),
@@ -5291,9 +5345,11 @@ QVR_SLIDER(vr_gunfx_wisp_time, "Wisp Persistence", 0.5f, 10.f, 0.25f, "%.2f s", 
     "How long a barrel keeps smoking (after a burst; a single shot of the nailguns: less).")
 QVR_SLIDER(vr_gunfx_wisp_fade, "Wisp Fade Time", 0.2f, 4.f, 0.1f, "%.1f s", noExt,
     "How long the smoke let go lasts, rising and fading: the trail's length.")
+// clang-format off
 QVR_SLIDER(vr_gunfx_wisp_width, "Wisp Thickness", 0.1f, 3.f, 0.05f, "%.2f cm", ext(0.05f, 20.f), "How thick a wisp is at the muzzle.")
 QVR_SLIDER(vr_gunfx_wisp_spread, "Wisp Spread", 1.f, 8.f, 0.25f, "%.2fx", ext(1.f, 10.f), "How much thicker (and fainter) a wisp gets as it fades.")
 QVR_SLIDER(vr_gunfx_wisp_amount, "Wisp Amount", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 4.f),
+// clang-format on
     "How dense the wisps are (their opacity; each weapon's own: Weapon Offsets > Effects).")
 QVR_SLIDER(vr_gunfx_wisp_opacity, "Wisp Max Opacity", 0.02f, 1.f, 0.02f, "%.2f", noExt,
     "The most opaque a wisp gets, wherever it is (its start at the muzzle is its densest): a cap on Wisp "
@@ -5453,9 +5509,11 @@ QVR_CYCLE(vr_motion_button, "Record Button",
     "Pressed to start and to end a take, while armed. Its own action (stick clicks: run, reload; A: jump; "
     "B, Y: weapons; X: reload; grips: grab) rests until you disarm. Hold B or Y + trigger: the trigger "
     "fires as usual without it.",
+    // clang-format off
     {0.f, "Off stick click"}, {1.f, "Main stick click"}, {2.f, "A (main lower)"}, {3.f, "B (main upper)"},
     {4.f, "X (off lower)"}, {5.f, "Y (off upper)"}, {6.f, "Off grip"}, {7.f, "Main grip"},
     {8.f, "Hold B + main trigger"}, {9.f, "Hold Y + off trigger"})
+    // clang-format on
 QVR_SLIDER(vr_motion_preroll, "Lead-in", 0.f, 2.f, 0.1f, "%.1f s", ext(),
     "Kept from before the take starts (the motion's start, for the melee's trackers).")
 QVR_SLIDER(vr_motion_tail, "Tail", 0.f, 1.f, 0.05f, "%.2f s", ext(), "Recorded after the take ends (hits that land late).")
@@ -5612,10 +5670,12 @@ QVR_SLIDER(vr_screen_text_glow, "Text Glow", 0.f, 3.f, 0.1f, "%.1fx", ext(),
     "The text, numbers and icons on those screens glow: bright whitish cores, a soft halo (0 off).")
 QVR_TOGGLE(vr_messages_hologram, "Game Messages as Hologram",
     "The game's messages (a key needed, a secret found, the map's text, pickups) float as a hologram the gadget projects over its screen, while you look at it. Else the key and map messages show in front of you.")
+// clang-format off
 QVR_SLIDER(vr_messages_hologram_time, "Hologram Time", 2.f, 15.f, 0.5f, "%.1f s", ext(), "How long a message stays in the hologram.")
 QVR_SLIDER(vr_messages_hologram_size, "Hologram Text Size", 0.5f, 2.f, 0.05f, "%.2fx", ext(0.25f, 4.f), nullptr)
 QVR_SLIDER(vr_messages_hologram_height, "Hologram Height", 0.f, 15.f, 0.5f, "%.1f cm", ext(0.f, 50.f), "How high over the gadget it floats.")
 QVR_SLIDER(vr_messages_hologram_effect, "Hologram Effect", 0.f, 2.f, 0.1f, "%.1fx", ext(),
+// clang-format on
     "The beam of light from the screen, scanlines, flicker, glitches and the projection as it appears (0: plain glowing text).")
 QVR_SLIDER(vr_center_panel_scale, "Centre Message Size", 0.5f, 3.f, 0.04f, "%.2fx", ext(0.25f, 8.f),
     "The size of the game's centred messages in front of you (the visor-style panel), a multiple of the HUD's own text "
@@ -5673,9 +5733,11 @@ QVR_SLIDER_BYNAME(vr_worldtext_hue, "Map Board Hue", 0.f, 355.f, 5.f, "%.0f", no
 // vr_menu.cpp: pageColours
 QVR_SLIDER(vr_player_hue, "Player Effects Hue", 0.f, 355.f, 5.f, "%.0f", noExt,
     "One colour for all your effects: the wrist gadget's screen, your weapons' screens and sights, the force grab, the teleport arc, the crosshair, the menu laser; and your colour to the other players: your marker, your name on the scoreboard and your team (your shirt and trousers are made from it). Each splitscreen player has his own. 128 green, 40 amber, 200 blue, 0 red.")
+// clang-format off
 QVR_SLIDER(vr_player_saturation, "Player Effects Saturation", 0.f, 2.f, 0.05f, "%.2f", noExt, "How colourful they are: 1 as made, 0 white.")
 QVR_SLIDER(vr_gadget_screen_brightness, "Screen Brightness", 0.3f, 1.5f, 0.05f, "%.2f", ext(), nullptr)
 QVR_SLIDER(vr_gadget_screen_background, "Screen Background", 0.f, 4.f, 0.1f, "%.1f", ext(),
+// clang-format on
     "How bright the screen's dark background is in its colour (the text reads best dark: 1).")
 QVR_SLIDER(vr_gadget_screen_text_white, "Screen Text Whiteness", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "How white the screen's numbers and values are: 1 white, 0 the screen's colour (as its labels). Warnings stay red.")
@@ -7489,9 +7551,11 @@ QVR_TOGGLE_BYNAME(vr_ammo_pouch_wobble_test, "Shake the Ammo Pouch",
 QVR_CYCLE_BYNAME(vr_tutorial_goto, "Go to a Lesson",
     "In vrtutorial: puts you at that lesson's start (its checkpoint, taken: you come back there). Doors "
     "on the way stay as they are.",
+    // clang-format off
     {0.f, "-"}, {1.f, "1 Moving"}, {2.f, "2 Buttons"}, {3.f, "3 Jumping"}, {4.f, "4 Swimming"}, {5.f, "5 Healing"},
     {6.f, "6 Melee"}, {7.f, "7 A Fight"}, {8.f, "8 Weapons"}, {9.f, "9 Darkness"}, {10.f, "10 Throwing"},
     {11.f, "11 Fire"}, {12.f, "12 Blades"}, {13.f, "13 Bash and Bat"}, {14.f, "14 Ropes"}, {15.f, "15 The Arena"})
+    // clang-format on
 QVR_TOGGLE_BYNAME(vr_trailer_log, "Trailer Scene Log",
     "vr_trailer_log 1: the grunt's state (enemy, frame, think, stealth state, oblivious), the axe's place "
     "and yours, four times a second (the console). Off for takes: the lines would show.")
@@ -7551,10 +7615,12 @@ QVR_CYCLE(vr_test_held_pick, "Which Gib",
     "torso and the big chunk are the large ones (Misc/quakevr/gib_2h_models_test.sh throws each). Rock, "
     "Shells Box, Brick: the nearest lying about; Hand Grenade: one from the pouch (Misc/quakevr/"
     "twohand_regrip_test.sh takes each in both hands and hands it over).",
+    // clang-format off
     {-1.f, "Each in Turn"}, {0.f, "Small Gib (gib1)"}, {1.f, "Player's Head"}, {2.f, "Torso (gib2)"},
     {3.f, "Big Chunk (gib3)"}, {4.f, "Grunt's Head"}, {5.f, "Ogre's Head"}, {6.f, "Knight's Head"},
     {7.f, "Zombie's Head"}, {8.f, "Fiend's Head"}, {9.f, "Nearest Rock"}, {10.f, "Hand Grenade"},
     {11.f, "Nearest Shells Box"}, {12.f, "Nearest Brick"}, {13.f, "Nearest Crate or Barrel"}, {14.f, "Nearest Bayonet"})
+    // clang-format on
 QVR_TOGGLE(vr_test_held_hand, "Into the Main Hand",
     "vr_test_held_hand: Gib in the Off Hand fills the main hand instead (hold its grip): a prop to hit the "
     "super shotgun's barrels open or shut with, the gun in the off hand (reload_test.sh section 11).")
@@ -7573,9 +7639,11 @@ QVR_CYCLE(vr_test_axe, "Axe Throw",
     "way), upright (pushed, the handle upright, the blade ahead), knife-style (held by the head, the "
     "handle ahead, flicked end over end), spear-like (the head ahead), flat (the blade's side ahead) and "
     "handle first. The hand's throws aim up to meet what is ahead at eye level.",
+    // clang-format off
     {0.f, "Blade First"}, {1.f, "Flat"}, {2.f, "Handle First"}, {3.f, "Spinning"}, {4.f, "Overhand"}, {5.f, "Sidearm"},
     {6.f, "Sloppy"}, {8.f, "Upright"}, {9.f, "Knife-Style"}, {10.f, "Spear-Like"}, {11.f, "Flat (Hand)"},
     {12.f, "Handle First (Hand)"})
+    // clang-format on
 QVR_SLIDER(vr_test_axe_speed, "Axe Speed", 2.f, 20.f, 1.f, "%.0f m/s", ext(), nullptr)
 QVR_CYCLE(vr_test_axe_what, "Throw Instead",
     "Throws a gib or an explosive box (one that never blows up) the same way instead of the axe: to "

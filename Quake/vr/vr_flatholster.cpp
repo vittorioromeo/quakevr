@@ -89,9 +89,11 @@ struct HolsterPlace
     float anchorX, anchorY; // where its stroke meets the figure
 };
 constexpr HolsterPlace places[holsterCount] = {
+    // clang-format off
     {"L SHOULDER", 8.f, 18.f, 106.f, 40.f}, {"R SHOULDER", 172.f, 18.f, 150.f, 40.f},
     {"LEFT HIP", 8.f, 162.f, 116.f, 118.f}, {"RIGHT HIP", 172.f, 162.f, 140.f, 118.f},
     {"LEFT CHEST", 8.f, 90.f, 121.f, 70.f}, {"RIGHT CHEST", 172.f, 90.f, 135.f, 70.f}};
+    // clang-format on
 constexpr float slotW = 76.f;
 constexpr float slotH = 56.f;
 constexpr float buttonH = 12.f;

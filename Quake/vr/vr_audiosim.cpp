@@ -159,8 +159,10 @@ void Mesh::addBox(const glm::vec3& mins, const glm::vec3& maxs, bool inward, Sur
         glm::vec3 out;
     };
     const Face faces[6] = {
+        // clang-format off
         {{0, 1, 2, 3}, {0.f, 0.f, -1.f}}, {{4, 5, 6, 7}, {0.f, 0.f, 1.f}},  {{0, 1, 5, 4}, {0.f, -1.f, 0.f}},
         {{3, 2, 6, 7}, {0.f, 1.f, 0.f}},  {{0, 3, 7, 4}, {-1.f, 0.f, 0.f}}, {{1, 2, 6, 5}, {1.f, 0.f, 0.f}}};
+        // clang-format on
     for(const Face& f : faces)
     {
         const glm::vec3 p[4] = {c[f.v[0]], c[f.v[1]], c[f.v[2]], c[f.v[3]]};

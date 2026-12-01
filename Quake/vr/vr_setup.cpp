@@ -88,6 +88,7 @@ struct Option
 };
 
 constexpr Option options[] = {
+    // clang-format off
     {"turning", "Turning", "vr_snap_turn", {{0.f, "Smooth"}, {30.f, "Snap 30"}, {45.f, "Snap 45"}, {90.f, "Snap 90"}}, 4, true},
     {"turnspeed", "Smooth Turn Speed", "vr_turn_speed", {{2.f, "Slow"}, {3.25f, "Normal"}, {5.f, "Fast"}}, 3, true},
     {"movedir", "Move Towards", "vr_movement_mode", {{1.f, "Head"}, {0.f, "Hand"}}, 2, true},
@@ -103,6 +104,7 @@ constexpr Option options[] = {
     {"hud", "HUD", "vr_hud_mode", {{1.f, "Wrist Gadget"}, {0.f, "Status Bar"}}, 2, true},
     {"crosshair", "Crosshair", "vr_crosshair", {{0.f, "Off"}, {1.f, "Dot"}, {2.f, "Laser"}, {3.f, "Soft Laser"}}, 4},
     {"swim", "Swimming", "vr_swim", {{1.f, "Immersive"}, {0.f, "Vanilla"}}, 2},
+    // clang-format on
     // vrstart's settings pavilion (archive/ROUND21.md, "vrstart"): the old hub's raw-cvar buttons, with their screens now
     {"holsters", "Weapon Mode", "vr_holster_mode", {{0.f, "Immersive"}, {1.f, "Quick Slots"}}, 2},
     {"reload", "Reloading", "vr_reload_mode", {{3.f, "Immersive"}, {2.f, "Hip Holsters"}, {1.f, "All Holsters"}, {0.f, "Off"}}, 4},

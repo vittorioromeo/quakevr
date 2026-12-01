@@ -118,6 +118,7 @@ namespace
 // hover board: never knocked down nor lifted, its right leg no shin) nor the skull wizard (a robe: one leg bone, nothing
 // to stand or stagger on).
 constexpr ActiveClass activeClasses[] = {{"monster_army", true}, {"monster_enforcer", true}, {"monster_knight", true},
+    // clang-format off
     {"monster_hell_knight", true}, {"monster_ogre", true}, {"monster_ogre_marksman", true}, {"monster_zombie", false},
     {"monster_army_grenade", true}, {"monster_army_plasma", true}, {"monster_army_rocket", true},
     {"monster_defender", true}, {"monster_eliminator", true}, {"monster_pyro", true}, {"monster_fumigator", true},
@@ -125,6 +126,7 @@ constexpr ActiveClass activeClasses[] = {{"monster_army", true}, {"monster_enfor
     {"monster_dsergeant", true}, {"monster_zombiek", false}, {"monster_mummy", false}, {"monster_death_lord", true},
     {"monster_death_guard", true}, {"monster_deflector", true}, {"monster_ogre_flak", true},
     {"monster_dprince", true}, // (the Dark Prince: the death knight's mesh and rig, AdDprince)
+    // clang-format on
     // The other Mini Bosses (Monster Groups): the minotaur (its rig a spine between pelvis and chest, AdMinotaur) and the
     // justice knight (AdJustice; the baron its old classname), the stone golem (AdGolem: a humanoid's rig, 105 units tall;
     // its get-up blended: its body lagged its death backwards 30 units, or lost it twice of three) and the drole (AdDrole:

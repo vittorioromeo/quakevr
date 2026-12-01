@@ -87,6 +87,7 @@ struct Def
 
 // The report's order within each group. A scope not named here is its parent's system.
 constexpr Def defs[] = {
+    // clang-format off
     {"xr wait frame", Waiting, "xr wait|xrWaitFrame|xrBeginFrame"},
     {"xr swapchain", Waiting, "xr acquire|xr release"},
     {"xr end frame", Waiting, "xr submit"},
@@ -134,6 +135,7 @@ constexpr Def defs[] = {
     {"memory log", Misc, "memory log"}, // vr_memstats_log's row (a minute apart)
     {"profiler", Misc, ""}, // its own frame processing (the panel's text, the files)
     {"other", Misc, ""},    // the frame's own: what no scope covers
+    // clang-format on
 };
 constexpr int SysCount = static_cast<int>(sizeof(defs) / sizeof(defs[0]));
 

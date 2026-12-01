@@ -2206,8 +2206,10 @@ void holdsReport_f()
         n++;
         // (short: the console wraps its lines)
         const char* left = s.seenLeft == 1 ? (s.seenHeld2 ? "grip" : "grip-unreached") : s.seenLeft == 2 ? "cup"
+                           // clang-format off
                            : s.seenLeft == 3                       ? "point"
                            : s.seenLeft == 4                       ? "weapon"
+                           // clang-format on
                                                                    : "free";
         const char* name = p && p->model ? p->model->name : "fists";
         const char* base = ZA_STRRCHR(name, '/');

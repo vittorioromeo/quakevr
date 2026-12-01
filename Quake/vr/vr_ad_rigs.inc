@@ -4,6 +4,8 @@
 // vr_ad_modelids.inc). Made as Quake VR's own (vr_ragdoll.cpp, "The seed tables"): RIG_PAK=<a pak of AD's monster
 // models> Misc/quakevr/ragdoll/rig.py mon_<name> [k], then rig.py mon_<name> mon_<name>_bones.json; the death frames
 // from AD's $frame lists (QC/ad/ad_mon_<name>.qc). The rest pose is frame 0 ($stand1): x forward, y left, z up.
+// A table, laid out by hand: not clang-formatted (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
+// clang-format off
 #ifdef QVR_AD_RIG_SEEDS
 
 // AD's death knight (progs/mon_dknight.mdl: 911 vertices, 244 frames; deaths 212-223, 224-243): 24 clusters (rig.py
@@ -676,3 +678,4 @@ QVR_AD_RIG(AdDeflector, 267, adDeflectorSeeds, 2, 51, 65, 64, 75, 18)
 #undef QVR_AD_RIG_KEPT
 
 #endif
+// clang-format on

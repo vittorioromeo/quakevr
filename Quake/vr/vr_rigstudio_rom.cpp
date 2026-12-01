@@ -732,10 +732,12 @@ struct WeaponCase
     bool random;
 };
 constexpr WeaponCase weaponCases[] = {
+    // clang-format off
     {"at rest", {nullptr, nullptr, nullptr}, {}, false},
     {"right arm raised", {"upperarm_r", "forearm_r", nullptr}, {glm::vec3{40.f, 45.f, 10.f}, glm::vec3{120.f, 0.f, 0.f}}, false},
     {"right wrist bent", {"hand_r", "forearm_r", nullptr}, {glm::vec3{25.f, -10.f, 10.f}, glm::vec3{40.f, 0.f, 0.f}}, false},
     {"left arm and wrist", {"upperarm_l", "forearm_l", "hand_l"}, {glm::vec3{40.f, 45.f, -10.f}, glm::vec3{110.f, 0.f, 0.f},
+    // clang-format on
         glm::vec3{-25.f, 10.f, -10.f}}, false},
     {"random pose 1", {nullptr, nullptr, nullptr}, {}, true},
     {"random pose 2", {nullptr, nullptr, nullptr}, {}, true},

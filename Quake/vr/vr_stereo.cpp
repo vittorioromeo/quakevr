@@ -1853,9 +1853,11 @@ extern "C" int VR_RenderView()
     const char* const notDirect = directWanted <= 0                       ? ""
                                   : !VR_GLESForm(VR_GLES_FORM_GLSL)       ? "not OpenGL ES"
                                   : vr_eye_direct.value == 0.f            ? "vr_eye_direct 0"
+                                  // clang-format off
                                   : singlePass && !layered                ? "single-pass stereo with an image an eye (vr_xr_eye_array 0)"
                                   : singlePass && GL_NeedsSceneEffects()  ? "single-pass stereo with a scene effect"
                                   : spacewarp::frameOn()                 ? "SpaceWarp (its motion target needs the scene's targets)"
+                                  // clang-format on
                                   : splitTargets                          ? "split eye targets"
                                   : stereo::resampling                    ? "resampled into the image"
                                   : drawnWidth > imageWidth || drawnHeight > imageHeight ? "larger than the image"

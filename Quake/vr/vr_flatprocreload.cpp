@@ -634,10 +634,12 @@ struct HandsKey
     const char* why; // the cancel's reason (the report)
 };
 const HandsKey handsKeys[] = {{&vr_flat_key_swap, "the swap key"}, {&vr_flat_key_throw, "the throw / drop key"},
+    // clang-format off
     {&vr_flat_key_grenade, "the quick grenade key"}, {&vr_flat_key_holster_left, "the left holster key"},
     {&vr_flat_key_holster_right, "the right holster key"}, {&vr_flat_key_drop_left, "the left drop key"},
     {&vr_flat_key_drop_right, "the right drop key"}, {&vr_flat_key_grab, "the force grab key"},
     {&vr_flat_key_attach, "the attach key"}};
+    // clang-format on
 
 // The port of the gun in `g` measured in its hand's frame (hands::State::loadPort, placed by the view with the muzzle), and
 // its opening's way; kept from the last good frame. In the game's hand (State::placedFrom, its turn), not the drawn one: the

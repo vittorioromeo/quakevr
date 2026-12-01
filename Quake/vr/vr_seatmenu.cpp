@@ -1191,11 +1191,13 @@ constexpr struct
     int key;
     const char* action;
 } padflatLayout[] = {{K_BBUTTON, "Crouch / slide"}, {K_XBUTTON, "Reload"}, {K_YBUTTON, "Shove"},
+    // clang-format off
     {K_RSHOULDER, "Cycle right hand"}, {K_LSHOULDER, "Cycle left hand"}, {K_DPAD_UP, "Flashlight"},
     {K_DPAD_DOWN, "Quick grenade"}, {K_DPAD_LEFT, "Throw / drop"}, {K_DPAD_RIGHT, "Force grab"}, {K_LTHUMB, "Holster menu"},
     {K_RTHUMB, "Punch"}, {K_BACK, "Alt layer"}, {K_ABUTTON_ALT, "Lie down"}, {K_YBUTTON_ALT, "Swap hands"},
     {K_XBUTTON_ALT, "Next ammo type"}, {K_BBUTTON_ALT, "Grab / pull"}, {K_RSHOULDER_ALT, "Bullet time"},
     {K_LSHOULDER_ALT, "Attach / detach"}};
+    // clang-format on
 
 // Seat s's rows against padflat's layout: how many differ (each printed)
 int layoutMisses(const int s, const bool fresh, const char* what)

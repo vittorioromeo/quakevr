@@ -156,6 +156,7 @@ constexpr za::Array<LayeredSound, surfaceSets * takes> makeSurfaceSounds()
 constexpr za::Array<LayeredSound, surfaceSets * takes> surfaceSounds = makeSurfaceSounds();
 
 constexpr SoundSet soundSets[] = {
+    // clang-format off
     {{nullptr, nullptr, nullptr, nullptr}, {0.f, 0.f, 0.f, 0.f}},
     {{"weapons/tink1.wav", "weapons/ric1.wav", "weapons/ric2.wav", "weapons/ric3.wav"}, {0.7f, 0.8f, 0.9f, 2.f}},
     {{"player/axhit2.wav", nullptr, nullptr, nullptr}, {2.f, 0.f, 0.f, 0.f}},
@@ -164,6 +165,7 @@ constexpr SoundSet soundSets[] = {
     {{"vr/phys/wood_m1.wav", "vr/phys/wood_m2.wav", "vr/phys/wood_m3.wav", "vr/phys/wood_m4.wav"}, {0.25f, 0.5f, 0.75f, 2.f}},
     {{"vr/phys/flesh_m1.wav", "vr/phys/flesh_m2.wav", "vr/phys/flesh_m3.wav", "vr/phys/flesh_m4.wav"}, {0.25f, 0.5f, 0.75f, 2.f}},
     {{"vr/phys/metal_l1.wav", "vr/phys/metal_l2.wav", "vr/phys/metal_l3.wav", "vr/phys/metal_l4.wav"}, {0.25f, 0.5f, 0.75f, 2.f}},
+    // clang-format on
     surfaceSet(0), surfaceSet(1), surfaceSet(2), surfaceSet(3), surfaceSet(4), surfaceSet(5), surfaceSet(6),
 };
 static_assert(za::getArraySize(soundSets) == static_cast<int>(Sound::Count));

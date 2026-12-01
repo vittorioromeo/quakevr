@@ -845,10 +845,12 @@ enum class Started
         float from, to;
     };
     static constexpr StageSpan plain[] = {{"LoadEntities", 0.f, .02f}, {"MakeSurfaceLights", .02f, .03f},
+        // clang-format off
         {"SetupDirt", .03f, .04f}, {"LightWorld", .04f, .04f}, {"CalculateVertexNormals", .04f, .06f},
         {"MakeFaceCache", .06f, .08f}, {"CreateLightmapSurfaces", .08f, .14f}, {"MakeRadiositySurfaceLights", .14f, .16f},
         {"Direct Lighting", .16f, .78f}, {"Post-Processing", .78f, .82f}, {"SaveLightmapSurfaces", .82f, .86f},
         {"LightGrid", .86f, .99f}};
+        // clang-format on
     static constexpr StageSpan bounced[] = {{"Direct Lighting", .05f, .15f}, {"Indirect Lighting", .15f, .86f}};
     const float p = percent >= 0 ? za::min(percent, 100) / 100.f : 0.f;
     if(bounce)

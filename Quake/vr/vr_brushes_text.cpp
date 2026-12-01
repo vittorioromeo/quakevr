@@ -41,12 +41,14 @@ namespace
 // The default alignment (Quake's TextureAxisFromPlane): the world's axis nearest the normal picks the texture's axes.
 
 constexpr double baseAxes[18][3] = {
+    // clang-format off
     {0, 0, 1}, {1, 0, 0}, {0, -1, 0},  // floor
     {0, 0, -1}, {1, 0, 0}, {0, -1, 0}, // ceiling
     {1, 0, 0}, {0, 1, 0}, {0, 0, -1},  // west wall
     {-1, 0, 0}, {0, 1, 0}, {0, 0, -1}, // east wall
     {0, 1, 0}, {1, 0, 0}, {0, 0, -1},  // south wall
     {0, -1, 0}, {1, 0, 0}, {0, 0, -1}, // north wall
+    // clang-format on
 };
 
 [[nodiscard]] int baseAxisOf(const glm::dvec3& n)

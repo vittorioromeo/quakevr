@@ -509,10 +509,12 @@ void buildTank(const glm::vec3& tank, const glm::vec3& up, za::Vector<gfx::TubeR
     // (height from the bottom, radius's share, the band's)
     constexpr float r = tankRadius;
     const float profile[][3] = {{-0.03f, 0.f, 0.f}, {-0.03f, 0.016f / r, 0.f}, {-0.004f, 0.016f / r, 0.f}, {0.f, 0.55f, 0.f},
+        // clang-format off
         {0.014f, 0.9f, 0.f}, {0.03f, 1.f, 0.f}, {0.11f, 1.f, 0.f}, {0.11f, 1.005f, 1.f}, {0.16f, 1.005f, 1.f}, {0.16f, 1.f, 0.f},
         {tankHeight - 0.035f, 1.f, 0.f}, {tankHeight - 0.012f, 0.82f, 0.f}, {tankHeight, 0.45f, 0.f}, {tankHeight, 0.2f, 0.f},
         {tankHeight + 0.022f, 0.2f, 0.f}, {tankHeight + 0.022f, 0.42f, 1.f}, {tankHeight + 0.032f, 0.42f, 1.f},
         {tankHeight + 0.032f, 0.f, 1.f}};
+        // clang-format on
     for(const auto& a : profile)
     {
         gfx::TubeRing ring{};

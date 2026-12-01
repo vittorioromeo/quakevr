@@ -1056,9 +1056,11 @@ void dress(Build& b, const Mdl& m, int variant, const Mdl* launcher)
             // closed at the collar.
             const float el = bend + 0.9f - rear, bellAt = er * 1.02f + er * 0.58f * 0.6f / 4.f;
             const Turn exhaust[] = {{0.f, 0.f, &ring}, {0.f, er * 1.18f, &ring}, {1.8f, er * 1.18f, &ring}, {1.8f, er, &pipe},
+                // clang-format off
                 {el - 0.4f, er, &ring}, {el - 0.4f, er * 1.15f, &ring}, {el + 0.6f, er * 1.15f, &ring}, {el + 0.6f, bellAt, &bell},
                 {el + 4.f, er * 1.6f, &ring}, {el + 4.f, er * 1.48f, &soot}, {el - 3.f, er * 0.8f, &soot}, {1.8f, er * 0.8f, &soot},
                 {1.8f, 0.f, nullptr}};
+                // clang-format on
             lathe(b, glm::vec3{bend + 0.9f, 0.f, ez}, glm::vec3{-1.f, 0.f, 0.f}, exhaust,
                 static_cast<int>(sizeof(exhaust) / sizeof(exhaust[0])), 12);
             Rect mount;
@@ -1553,10 +1555,12 @@ void makeTank(int variant, Built& out)
     const float u = units::metresToUnits(), r = tankRadiusM * u, h = tankHeightM * u, neck = tankNeckM * u;
     // (height from the body's bottom, radius; each segment painted with its first corner's rect)
     const Turn profile[] = {{-neck, 0.f, &metal}, {-neck, 0.016f * u, &metal}, {-0.004f * u, 0.016f * u, &body},
+        // clang-format off
         {0.f, 0.55f * r, &body}, {0.014f * u, 0.9f * r, &body}, {0.03f * u, r, &body}, {0.11f * u, r, &band},
         {0.16f * u, r, &body}, {h - 0.035f * u, r, &body}, {h - 0.012f * u, 0.82f * r, &body}, {h, 0.45f * r, &metal},
         {h, 0.2f * r, &metal}, {h + 0.022f * u, 0.2f * r, &metal}, {h + 0.022f * u, 0.42f * r, &band},
         {h + 0.032f * u, 0.42f * r, &band}, {h + 0.032f * u, 0.f, nullptr}};
+        // clang-format on
     lathe(b, glm::vec3{0.f, 0.f, -h * 0.5f}, glm::vec3{0.f, 0.f, 1.f}, profile, static_cast<int>(sizeof(profile) / sizeof(profile[0])), 12);
     writeMdl(b, glm::vec3{1e30f}, 0, 4.f, "tank", out);
 }

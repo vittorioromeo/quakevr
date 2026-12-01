@@ -261,9 +261,11 @@ void OpenXrBackend::suggestBindings()
         {QVR_BOTH(gripPose, "input/grip/pose"), QVR_BOTH(triggerAction, "input/trigger/value"),
             QVR_BOTH(gripAction, "input/squeeze/value"), QVR_BOTH(stickAction, "input/thumbstick"),
             QVR_BOTH(stickClickAction, "input/thumbstick/click"),
+            // clang-format off
             {&primaryAction, QVR_L("input/x/click")}, {&primaryAction, QVR_R("input/a/click")},
             {&secondaryAction, QVR_L("input/y/click")}, {&secondaryAction, QVR_R("input/b/click")},
             {&menuAction, QVR_L("input/menu/click")}, QVR_BOTH(hapticAction, "output/haptic"),
+            // clang-format on
             QVR_BOTH(triggerValueAction, "input/trigger/value"),
             QVR_BOTH(gripValueAction, "input/squeeze/value"),
             QVR_BOTH(thumbTouchAction, "input/thumbstick/touch"),
@@ -277,11 +279,13 @@ void OpenXrBackend::suggestBindings()
             QVR_BOTH(gripAction, "input/squeeze/value"), QVR_BOTH(stickAction, "input/thumbstick"),
             QVR_BOTH(stickClickAction, "input/thumbstick/click"), QVR_BOTH(primaryAction, "input/a/click"),
             {&secondaryAction, QVR_R("input/b/click")}, {&menuAction, QVR_L("input/b/click")},
+            // clang-format off
             QVR_BOTH(hapticAction, "output/haptic"), QVR_BOTH(triggerValueAction, "input/trigger/value"),
             QVR_BOTH(gripValueAction, "input/squeeze/value"),
             QVR_BOTH(thumbTouchAction, "input/thumbstick/touch"), QVR_BOTH(thumbTouchAction, "input/a/touch"),
             QVR_BOTH(thumbTouchAction, "input/b/touch"), QVR_BOTH(thumbTouchAction, "input/trackpad/touch"),
             QVR_BOTH(triggerTouchAction, "input/trigger/touch")});
+            // clang-format on
 
     // Trackpads as sticks, their clicks as the primary buttons; the right menu button is the
     // secondary button.
@@ -290,13 +294,16 @@ void OpenXrBackend::suggestBindings()
             QVR_BOTH(gripAction, "input/squeeze/click"), QVR_BOTH(stickAction, "input/trackpad"),
             QVR_BOTH(primaryAction, "input/trackpad/click"),
             {&secondaryAction, QVR_R("input/menu/click")}, {&menuAction, QVR_L("input/menu/click")},
+            // clang-format off
             QVR_BOTH(hapticAction, "output/haptic"), QVR_BOTH(triggerValueAction, "input/trigger/value"),
             QVR_BOTH(gripValueAction, "input/squeeze/click"),
             QVR_BOTH(thumbTouchAction, "input/trackpad/touch")});
+            // clang-format on
 
     // Trackpad clicks are the primary buttons, the right menu button the secondary one.
     suggest("/interaction_profiles/microsoft/motion_controller",
         {QVR_BOTH(gripPose, "input/grip/pose"), QVR_BOTH(triggerAction, "input/trigger/value"),
+            // clang-format off
             QVR_BOTH(gripAction, "input/squeeze/click"), QVR_BOTH(stickAction, "input/thumbstick"),
             QVR_BOTH(stickClickAction, "input/thumbstick/click"),
             QVR_BOTH(primaryAction, "input/trackpad/click"),
@@ -304,6 +311,7 @@ void OpenXrBackend::suggestBindings()
             QVR_BOTH(hapticAction, "output/haptic"), QVR_BOTH(triggerValueAction, "input/trigger/value"),
             QVR_BOTH(gripValueAction, "input/squeeze/click"),
             QVR_BOTH(thumbTouchAction, "input/trackpad/touch")});
+            // clang-format on
 
     // The vendors' profiles, when the runtime offers them (vr_xr_vendor_profiles). Each has a menu button for the
     // menu: the left one (the right is the runtime's own system button on most).
@@ -316,9 +324,11 @@ void OpenXrBackend::suggestBindings()
                 {QVR_BOTH(gripPose, "input/grip/pose"), QVR_BOTH(triggerAction, "input/trigger/value"),
                     QVR_BOTH(gripAction, "input/squeeze/value"), QVR_BOTH(stickAction, "input/thumbstick"),
                     QVR_BOTH(stickClickAction, "input/thumbstick/click"),
+                    // clang-format off
                     {&primaryAction, QVR_L("input/x/click")}, {&primaryAction, QVR_R("input/a/click")},
                     {&secondaryAction, QVR_L("input/y/click")}, {&secondaryAction, QVR_R("input/b/click")},
                     {&menuAction, QVR_L("input/menu/click")}, QVR_BOTH(hapticAction, "output/haptic"),
+                    // clang-format on
                     QVR_BOTH(triggerValueAction, "input/trigger/value"),
                     QVR_BOTH(gripValueAction, "input/squeeze/value"),
                     QVR_BOTH(thumbTouchAction, "input/thumbstick/touch"),
@@ -334,9 +344,11 @@ void OpenXrBackend::suggestBindings()
             {QVR_BOTH(gripPose, "input/grip/pose"), QVR_BOTH(triggerAction, "input/trigger/value"),
                 QVR_BOTH(gripAction, "input/squeeze/click"), QVR_BOTH(stickAction, "input/thumbstick"),
                 QVR_BOTH(stickClickAction, "input/thumbstick/click"),
+                // clang-format off
                 {&primaryAction, QVR_L("input/x/click")}, {&primaryAction, QVR_R("input/a/click")},
                 {&secondaryAction, QVR_L("input/y/click")}, {&secondaryAction, QVR_R("input/b/click")},
                 {&menuAction, QVR_L("input/menu/click")}, QVR_BOTH(hapticAction, "output/haptic"),
+                // clang-format on
                 QVR_BOTH(triggerValueAction, "input/trigger/value"), QVR_BOTH(gripValueAction, "input/squeeze/click"),
                 QVR_BOTH(thumbTouchAction, "input/thumbstick/touch")});
     }
@@ -346,12 +358,14 @@ void OpenXrBackend::suggestBindings()
             {QVR_BOTH(gripPose, "input/grip/pose"), QVR_BOTH(triggerAction, "input/trigger/value"),
                 QVR_BOTH(gripAction, "input/squeeze/click"), QVR_BOTH(stickAction, "input/thumbstick"),
                 QVR_BOTH(stickClickAction, "input/thumbstick/click"),
+                // clang-format off
                 {&primaryAction, QVR_L("input/x/click")}, {&primaryAction, QVR_R("input/a/click")},
                 {&secondaryAction, QVR_L("input/y/click")}, {&secondaryAction, QVR_R("input/b/click")},
                 {&menuAction, QVR_L("input/menu/click")}, QVR_BOTH(hapticAction, "output/haptic"),
                 QVR_BOTH(triggerValueAction, "input/trigger/value"), QVR_BOTH(gripValueAction, "input/squeeze/click"),
                 QVR_BOTH(thumbTouchAction, "input/thumbstick/touch"), QVR_BOTH(thumbTouchAction, "input/thumbrest/touch"),
                 QVR_BOTH(triggerTouchAction, "input/trigger/touch")});
+                // clang-format on
     }
     // The Reverb G2: A/B and X/Y as on Touch (the WMR profile has none), a menu button on each hand.
     if(vendorProfile[VendorHp])
@@ -370,6 +384,7 @@ void OpenXrBackend::suggestBindings()
     {
         suggest("/interaction_profiles/samsung/odyssey_controller",
             {QVR_BOTH(gripPose, "input/grip/pose"), QVR_BOTH(triggerAction, "input/trigger/value"),
+                // clang-format off
                 QVR_BOTH(gripAction, "input/squeeze/click"), QVR_BOTH(stickAction, "input/thumbstick"),
                 QVR_BOTH(stickClickAction, "input/thumbstick/click"),
                 QVR_BOTH(primaryAction, "input/trackpad/click"),
@@ -377,6 +392,7 @@ void OpenXrBackend::suggestBindings()
                 QVR_BOTH(hapticAction, "output/haptic"), QVR_BOTH(triggerValueAction, "input/trigger/value"),
                 QVR_BOTH(gripValueAction, "input/squeeze/click"),
                 QVR_BOTH(thumbTouchAction, "input/trackpad/touch")});
+                // clang-format on
     }
     // The Steam Frame's (XR_VALVE_frame_controller_interaction; by Kasper Olesen, tested on the headset, PR #75): the
     // left d-pad's down and up as the primary and secondary buttons, A and B on the right; the menu the left view button
@@ -387,9 +403,11 @@ void OpenXrBackend::suggestBindings()
             {QVR_BOTH(gripPose, "input/grip/pose"), QVR_BOTH(triggerAction, "input/trigger/value"),
                 QVR_BOTH(gripAction, "input/squeeze/value"), QVR_BOTH(stickAction, "input/thumbstick"),
                 QVR_BOTH(stickClickAction, "input/thumbstick/click"),
+                // clang-format off
                 {&primaryAction, QVR_L("input/dpad_down/click")}, {&primaryAction, QVR_R("input/a/click")},
                 {&secondaryAction, QVR_L("input/dpad_up/click")}, {&secondaryAction, QVR_R("input/b/click")},
                 {&menuAction, QVR_L("input/view/click")}, {&menuAction, QVR_R("input/menu/click")},
+                // clang-format on
                 QVR_BOTH(hapticAction, "output/haptic"), QVR_BOTH(triggerValueAction, "input/trigger/value"),
                 QVR_BOTH(gripValueAction, "input/squeeze/value"), QVR_BOTH(thumbTouchAction, "input/thumbstick/touch"),
                 {&thumbTouchAction, QVR_L("input/dpad_down/touch")}, {&thumbTouchAction, QVR_L("input/dpad_up/touch")},

@@ -338,9 +338,11 @@ void drawOurs(const Posed& p, const glm::vec3& offset, const glm::vec4& colour)
 void drawSkeleton(const glm::vec3& offset)
 {
     constexpr int bones[][2] = {{Hips, SpineLower}, {SpineLower, SpineMiddle}, {SpineMiddle, SpineUpper}, {SpineUpper, Chest},
+        // clang-format off
         {Chest, Neck}, {Neck, Head}, {Chest, ArmUpperL}, {ArmUpperL, ArmLowerL}, {ArmLowerL, WristTwistL},
         {WristTwistL, WristL}, {Chest, ArmUpperR}, {ArmUpperR, ArmLowerR}, {ArmLowerR, WristTwistR}, {WristTwistR, WristR},
         {Hips, UpperLegL}, {UpperLegL, LowerLegL}, {LowerLegL, AnkleL}, {AnkleL, BallL}, {Hips, UpperLegR}, {UpperLegR, LowerLegR}, {LowerLegR, AnkleR}, {AnkleR, BallR}};
+        // clang-format on
     // Tracked (the camera saw it): cyan; valid only (inferred, the generated legs): magenta.
     const auto colour = [](int j) {
         return (st.raw.flags[j] & POS_TRACKED) ? glm::vec4{0.2f, 1.f, 1.f, 0.9f} : glm::vec4{1.f, 0.3f, 1.f, 0.9f};

@@ -308,6 +308,7 @@ struct Rule
     const char* words[12];
 };
 constexpr Rule rules[] = {
+    // clang-format off
     {"xr swapchain images (runtime's)", {"xr swapchain", nullptr}},
     {"eye scene targets (colour, depth, msaa, oit)", {"scene", "oit ", "composite", "resolve", "stereo", nullptr}},
     {"shadow atlases", {"shadow", nullptr}},
@@ -326,6 +327,7 @@ constexpr Rule rules[] = {
     {"sky", {"sky", nullptr}},
     {"2D: console, font, pics, palette", {"conchars", "gfx/", "wad", "conback", "char", "scrap", "palette", nullptr}},
     {"buffers: vertices, uniforms, uploads", {"buffer", "vbo", "ubo", "ssbo", "upload", "frame", "vert", "indices", nullptr}},
+    // clang-format on
 };
 
 // Render targets: sized by the eyes' resolution (the settings'), not by what the map loads.

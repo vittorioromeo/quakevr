@@ -183,6 +183,7 @@ constexpr Seed gruntSeeds[] = {
 // bone, hidden in his ragdoll (as the grunt's shotgun).
 // Death frames 76-85 ($death1-10) and 86-96 ($deathb1-11).
 constexpr Seed knightSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {2.8f, 1.8f, 1.8f}, {2.8f, 1.8f, 1.f}, {2.3f, 1.4f, 7.f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {3.5f, 1.9f, 11.8f}, {2.3f, 1.4f, 7.f}, {4.3f, 1.4f, 16.f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {5.7f, 1.7f, 20.1f}, {4.3f, 1.4f, 16.f}, {6.f, 1.7f, 25.f}, 0.f, 45.f, 50.f, 0.f, {}},
@@ -194,6 +195,7 @@ constexpr Seed knightSeeds[] = {
     {"shin_l", 7, Joint::Hinge, {-3.4f, 6.f, -20.1f}, {-1.f, 6.f, -16.3f}, {-4.f, 6.f, -21.5f}, 2.8f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
     {"thigh_r", 0, Joint::Ball, {7.1f, -2.6f, -6.4f}, {2.6f, -1.5f, -1.8f}, {10.8f, -2.2f, -12.2f}, 3.2f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 9, Joint::Hinge, {9.3f, -2.2f, -18.6f}, {10.8f, -2.2f, -12.2f}, {10.5f, -2.3f, -21.5f}, 2.8f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
+    // clang-format on
 };
 
 // Quake VR's ogre (quakevr/progs/ogre.mdl: 497 vertices, 149 frames). The rest pose ($stand1): x forward, y left, z up;
@@ -203,6 +205,7 @@ constexpr Seed knightSeeds[] = {
 // which joins nothing), collapsed in his death frames (he drops it: vr_monstermods.cpp): the loose bone, hidden.
 // Death frames 112-125 ($death1-14) and 126-135 ($bdeath1-10).
 constexpr Seed ogreSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {0.4f, 0.4f, 6.2f}, {0.4f, 0.4f, 6.2f}, {2.f, -2.5f, 13.6f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {2.4f, -0.8f, 21.f}, {2.f, -2.5f, 13.6f}, {6.5f, -5.4f, 26.4f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {10.f, -6.9f, 31.4f}, {6.5f, -5.4f, 26.4f}, {13.4f, -8.5f, 36.4f}, 0.f, 45.f, 50.f, 0.f, {}},
@@ -216,6 +219,7 @@ constexpr Seed ogreSeeds[] = {
     {"shin_l", 9, Joint::Hinge, {14.2f, 7.3f, -14.5f}, {14.8f, 2.8f, -6.f}, {13.9f, 10.2f, -20.f}, 4.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
     {"thigh_r", 0, Joint::Ball, {-5.1f, -7.1f, -5.f}, {-4.3f, -3.9f, 1.9f}, {-4.6f, -11.2f, -9.9f}, 4.5f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 11, Joint::Hinge, {-10.1f, -8.7f, -16.4f}, {-4.6f, -11.2f, -9.9f}, {-13.2f, -7.3f, -20.f}, 4.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
+    // clang-format on
 };
 
 // Quake VR's enforcer (quakevr/progs/enforcer.mdl: 479 vertices, 108 frames). The rest pose ($stand1): x forward, y left,
@@ -228,6 +232,7 @@ constexpr Seed ogreSeeds[] = {
 // death frames (he drops it: vr_monstermods.cpp, vr_enemyguns.qc): the loose bone, hidden.
 // Death frames 41-54 ($death1-14) and 55-65 ($fdeath1-11).
 constexpr Seed enforcerSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {-4.4f, -0.5f, 2.3f}, {-4.4f, -0.5f, 2.3f}, {-5.7f, 1.7f, 6.f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {-11.2f, -1.2f, 18.7f}, {-5.7f, 1.7f, 6.f}, {-5.9f, -1.5f, 25.4f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {-2.2f, -1.2f, 28.f}, {-5.9f, -1.5f, 25.4f}, {1.5f, -0.9f, 30.6f}, 0.f, 45.f, 50.f, 0.f, {}},
@@ -239,6 +244,7 @@ constexpr Seed enforcerSeeds[] = {
     {"shin_l", 7, Joint::Hinge, {-3.3f, 8.f, -22.3f}, {-3.8f, 6.7f, -11.6f}, {-6.6f, 7.4f, -21.5f}, 2.8f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}, true},
     {"thigh_r", 0, Joint::Ball, {-3.f, -7.3f, -9.3f}, {-3.1f, -7.8f, -3.7f}, {-4.4f, -8.3f, -11.5f}, 3.2f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 9, Joint::Hinge, {-4.6f, -9.6f, -22.3f}, {-4.4f, -8.3f, -11.5f}, {-7.8f, -8.8f, -21.5f}, 2.8f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}, true},
+    // clang-format on
 };
 
 // Quake VR's hell knight, the death knight (quakevr/progs/hknight.mdl: 538 vertices, 167 frames). The rest pose
@@ -249,6 +255,7 @@ constexpr Seed enforcerSeeds[] = {
 // death frames (he drops the sword: vr_monstermods.cpp): the loose bone, hidden.
 // Death frames 42-53 ($death1-12) and 54-62 ($deathc1-9).
 constexpr Seed hknightSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {-0.3f, -0.3f, 10.2f}, {-0.3f, -0.3f, 10.2f}, {1.f, 0.5f, 12.6f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {0.4f, 0.2f, 19.9f}, {1.f, 0.5f, 12.6f}, {3.9f, 0.7f, 27.6f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {8.7f, -0.9f, 31.7f}, {3.9f, 0.7f, 27.6f}, {13.5f, -2.4f, 35.8f}, 0.f, 45.f, 50.f, 0.f, {}},
@@ -263,6 +270,7 @@ constexpr Seed hknightSeeds[] = {
     {"thigh_r", 0, Joint::Ball, {1.5f, -6.1f, 2.f}, {-0.2f, -3.9f, 7.1f}, {5.9f, -7.7f, -7.2f}, 3.5f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 11, Joint::Hinge, {4.8f, -8.6f, -9.8f}, {5.9f, -7.7f, -7.2f}, {1.2f, -9.3f, -21.6f}, 3.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
     {"foot_r", 12, Joint::Ball, {3.9f, -11.f, -22.f}, {1.2f, -9.3f, -21.6f}, {6.6f, -12.7f, -22.4f}, 0.f, 35.f, 15.f, 0.f, {}},
+    // clang-format on
 };
 
 // Quake VR's rottweiler (quakevr/progs/dog.mdl: 655 vertices, 86 frames, numbered: id's order). The rest pose ($attack1):
@@ -274,6 +282,7 @@ constexpr Seed hknightSeeds[] = {
 // dog_bones.json): 0.62 units rms. He holds nothing.
 // Death frames 8-16 ($death1-9) and 17-25 ($deathb1-9).
 constexpr Seed dogSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {-8.5f, -0.1f, -0.6f}, {-8.5f, -0.1f, -0.6f}, {1.8f, 0.f, 0.6f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {8.8f, -1.1f, -3.2f}, {1.8f, 0.f, 0.6f}, {15.6f, 0.2f, -2.3f}, 0.f, 30.f, 20.f, 0.f, {}},
     {"head", 1, Joint::Ball, {23.6f, -0.1f, 0.5f}, {15.6f, 0.2f, -2.3f}, {31.5f, -0.4f, 3.3f}, 0.f, 50.f, 40.f, 0.f, {}},
@@ -287,6 +296,7 @@ constexpr Seed dogSeeds[] = {
     {"thigh_br", 0, Joint::Ball, {-13.1f, -7.1f, -8.8f}, {-10.3f, -6.1f, -0.6f}, {-15.7f, -6.9f, -13.5f}, 2.5f, 60.f, 20.f, 0.f, {}},
     {"shin_br", 10, Joint::Hinge, {-19.4f, -6.6f, -19.9f}, {-15.7f, -6.9f, -13.5f}, {-21.2f, -6.4f, -23.f}, 1.6f, 0.f, 0.f, 120.f, {0.f, 1.f, 0.f}, true},
     {"tail", 0, Joint::Ball, {-17.5f, -0.1f, -1.f}, {-14.8f, -0.6f, 3.5f}, {-20.3f, 0.4f, -5.4f}, 0.f, 50.f, 30.f, 0.f, {}},
+    // clang-format on
 };
 
 // Quake VR's scrag (quakevr/progs/wizard.mdl: 310 vertices, 55 frames). The rest pose ($hover1): x forward, y left, z up;
@@ -317,6 +327,7 @@ constexpr Seed wizardSeeds[] = {
 // the boot's top; keepHinge). The flesh he throws is a piece collapsed in some frames: the loose bone, hidden. No death frames:
 // his falls stand in (their poses' occlusion, Go Limp At), painb1-14 (103-116) and paine1-17 (162-178).
 constexpr Seed zombieSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {0.f, 0.2f, 4.1f}, {0.f, 0.2f, 4.1f}, {-0.6f, -0.3f, 8.2f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {-0.6f, 0.2f, 14.1f}, {-0.6f, -0.3f, 8.2f}, {-2.f, 0.9f, 21.4f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {-2.1f, 0.7f, 24.2f}, {-2.f, 0.9f, 21.4f}, {-2.3f, 0.5f, 27.f}, 0.f, 45.f, 50.f, 0.f, {}},
@@ -328,6 +339,7 @@ constexpr Seed zombieSeeds[] = {
     {"shin_l", 7, Joint::Hinge, {5.6f, 6.6f, -21.2f}, {4.4f, 5.6f, -13.4f}, {2.4f, 6.6f, -21.2f}, 2.8f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}, true},
     {"thigh_r", 0, Joint::Ball, {-2.4f, -4.6f, -11.3f}, {-0.1f, -2.2f, -5.f}, {-3.7f, -4.8f, -14.1f}, 3.2f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 9, Joint::Hinge, {-4.8f, -5.7f, -21.3f}, {-3.7f, -4.8f, -14.1f}, {-8.4f, -5.4f, -21.2f}, 2.8f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}, true},
+    // clang-format on
 };
 
 // Quake VR's fiend (quakevr/progs/demon.mdl: 1095 vertices, 69 frames). The rest pose ($stand1): x forward, y left, z up;
@@ -338,6 +350,7 @@ constexpr Seed zombieSeeds[] = {
 // He holds nothing.
 // Death frames 45-53 ($death1-9).
 constexpr Seed demonSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {-3.2f, -0.9f, -4.6f}, {-3.2f, -0.9f, -4.6f}, {0.5f, -1.2f, 1.7f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {11.4f, -0.2f, 1.f}, {0.5f, -1.2f, 1.7f}, {20.1f, 0.9f, -3.6f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {26.7f, 0.9f, -5.4f}, {20.1f, 0.9f, -3.6f}, {33.2f, 0.9f, -7.2f}, 0.f, 45.f, 50.f, 0.f, {}},
@@ -354,6 +367,7 @@ constexpr Seed demonSeeds[] = {
     {"shin_r", 12, Joint::Hinge, {-6.4f, -9.1f, -15.5f}, {-6.3f, -8.8f, -14.6f}, {-0.8f, -8.8f, -17.9f}, 3.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
     {"foot_r", 13, Joint::Ball, {1.8f, -9.2f, -21.3f}, {-0.8f, -8.8f, -17.9f}, {4.4f, -9.6f, -24.7f}, 0.f, 35.f, 15.f, 0.f, {}},
     {"tail", 0, Joint::Ball, {-21.8f, -3.4f, -19.f}, {-11.7f, 1.1f, -12.4f}, {-31.9f, -7.9f, -25.6f}, 0.f, 40.f, 20.f, 0.f, {}},
+    // clang-format on
 };
 
 // Quake VR's shambler (quakevr/progs/shambler.mdl: 648 vertices, 94 frames, unnamed). The rest pose ($stand1): x forward,
@@ -363,6 +377,7 @@ constexpr Seed demonSeeds[] = {
 // shambler_bones.json, 24 clusters: 1.21 units rms): bones 1.57 (his hump and claws bend: 2.0). He holds nothing.
 // Death frames 83-93 ($death1-11).
 constexpr Seed shamblerSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {-12.2f, -1.2f, 16.6f}, {-12.2f, -1.2f, 16.6f}, {-11.1f, -1.9f, 26.6f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {-3.1f, -1.8f, 43.5f}, {-11.1f, -1.9f, 26.6f}, {6.7f, -2.2f, 49.2f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {16.9f, -3.f, 48.f}, {6.7f, -2.2f, 49.2f}, {27.1f, -3.7f, 46.8f}, 0.f, 30.f, 30.f, 0.f, {}},
@@ -376,6 +391,7 @@ constexpr Seed shamblerSeeds[] = {
     {"shin_l", 9, Joint::Hinge, {-10.f, 13.6f, -17.6f}, {-7.f, 14.4f, -7.5f}, {-10.3f, 13.6f, -18.8f}, 5.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
     {"thigh_r", 0, Joint::Ball, {-1.8f, -14.4f, 0.5f}, {-9.9f, -13.3f, 14.f}, {-2.7f, -14.2f, -12.1f}, 5.5f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 11, Joint::Hinge, {-2.8f, -16.7f, -19.2f}, {-2.7f, -14.2f, -12.1f}, {-2.8f, -16.6f, -18.8f}, 5.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
+    // clang-format on
 };
 
 // Hipnotic's gremlin (Scourge of Armagon's progs/grem.mdl: 123 vertices, 179 frames). The rest pose ($stand1): x forward,
@@ -386,6 +402,7 @@ constexpr Seed shamblerSeeds[] = {
 // steals is a piece of its own, collapsed in his death frames (he drops it: vr_monstermods.cpp): the loose bone, hidden.
 // Death frames 104-115 ($death1-12) and 116-123 ($flip1-8: thrown up and back).
 constexpr Seed gremSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {0.f, 2.f, 3.f}, {-2.6f, 1.8f, -0.7f}, {4.8f, 1.6f, 7.9f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"head", 0, Joint::Ball, {10.5f, 0.3f, 7.9f}, {4.8f, 1.6f, 7.9f}, {16.1f, -1.f, 7.8f}, 0.f, 45.f, 50.f, 0.f, {}},
     {"upperarm_l", 0, Joint::Ball, {3.8f, 13.6f, 0.6f}, {0.f, 8.9f, 4.8f}, {8.2f, 16.9f, -4.1f}, 0.f, 85.f, 45.f, 0.f, {}},
@@ -396,6 +413,7 @@ constexpr Seed gremSeeds[] = {
     {"shin_l", 6, Joint::Hinge, {2.2f, 11.7f, -21.1f}, {1.5f, 10.5f, -15.5f}, {2.3f, 11.8f, -21.4f}, 1.8f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
     {"thigh_r", 0, Joint::Ball, {2.1f, -9.4f, -5.2f}, {3.1f, -10.1f, -3.7f}, {-4.1f, -9.6f, -11.f}, 2.f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 8, Joint::Hinge, {-5.1f, -11.f, -16.9f}, {-4.1f, -9.6f, -11.f}, {-6.f, -12.1f, -21.7f}, 1.8f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
+    // clang-format on
 };
 
 // Rogue's mummy (Dissolution of Eternity's progs/mummy.mdl: 177 vertices, 192 frames, the zombie's animations). The rest
@@ -409,6 +427,7 @@ constexpr Seed gremSeeds[] = {
 // bends 12-20 degrees forward, though the leg he shows (the long triangles from his pelvis) bends 12-20 back. So the
 // knee straightens no further than his stand, and flex 118 folds it to 150 degrees as seen (150 would be 182).
 constexpr Seed mummySeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {-0.2f, 0.2f, 9.3f}, {-0.2f, 0.2f, 9.3f}, {-0.9f, -0.2f, 13.4f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {-1.3f, 0.4f, 21.7f}, {-0.9f, -0.2f, 13.4f}, {-2.5f, 0.9f, 29.1f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {-2.1f, 0.9f, 31.7f}, {-2.5f, 0.9f, 29.1f}, {-1.7f, 0.9f, 34.3f}, 0.f, 45.f, 50.f, 0.f, {}},
@@ -420,6 +439,7 @@ constexpr Seed mummySeeds[] = {
     {"shin_l", 7, Joint::Hinge, {7.7f, 8.f, -22.7f}, {5.2f, 6.6f, -9.7f}, {4.8f, 8.1f, -21.4f}, 2.8f, 0.f, 0.f, 118.f, {0.f, 1.f, 0.f}, true},
     {"thigh_r", 0, Joint::Ball, {-2.9f, -5.7f, -10.2f}, {1.f, -3.7f, -6.4f}, {-3.4f, -5.8f, -11.1f}, 3.2f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 9, Joint::Hinge, {-5.1f, -7.1f, -22.7f}, {-3.4f, -5.8f, -11.1f}, {-7.8f, -6.8f, -21.4f}, 2.8f, 0.f, 0.f, 118.f, {0.f, 1.f, 0.f}, true},
+    // clang-format on
 };
 
 // The vore (Quake VR's progs/shalrath.mdl, its own: 371 vertices, 36 frames; 43 with its shove's, posed by these bones:
@@ -433,6 +453,7 @@ constexpr Seed mummySeeds[] = {
 // (Misc/quakevr/ragdoll/rig.py shalrath shalrath_bones.json): clusters 1.20 units rms, bones 1.28. Death frames 16-22
 // ($death1-7).
 constexpr Seed shalrathSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {2.8f, -1.1f, 14.1f}, {2.8f, -1.1f, 14.1f}, {0.2f, -1.2f, 21.5f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {1.9f, -0.4f, 31.3f}, {0.2f, -1.2f, 21.5f}, {-0.8f, 0.1f, 40.1f}, 0.f, 30.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {-0.2f, -0.5f, 44.7f}, {-0.8f, 0.1f, 40.1f}, {0.4f, -1.2f, 49.4f}, 0.f, 45.f, 50.f, 0.f, {}},
@@ -447,6 +468,7 @@ constexpr Seed shalrathSeeds[] = {
     {"shin_fr", 10, Joint::Hinge, {12.8f, -29.2f, 3.2f}, {14.5f, -26.2f, 16.8f}, {11.2f, -32.2f, -10.5f}, 2.f, 0.f, 0.f, 140.f, {0.8f, 0.5f, 0.f}},
     {"thigh_b", 0, Joint::Ball, {-20.6f, -0.2f, 18.5f}, {-7.f, -0.2f, 15.5f}, {-23.f, 2.f, 12.9f}, 2.5f, 60.f, 25.f, 0.f, {}},
     {"shin_b", 12, Joint::Hinge, {-25.9f, -0.1f, 4.f}, {-23.f, 2.f, 12.9f}, {-28.8f, -2.2f, -4.9f}, 2.f, 0.f, 0.f, 140.f, {0.f, 1.f, 0.f}},
+    // clang-format on
 };
 
 // Hipnotic's centroid (Scourge of Armagon's monster_scourge, progs/scor.mdl: 235 vertices, 41 frames). The rest pose
@@ -485,6 +507,7 @@ constexpr Seed scorSeeds[] = {
 // (Misc/quakevr/ragdoll/rig.py ogre_rocket ogre_rocket_bones.json, RIG_PAK MG3's pak0.pak): clusters 1.06 units rms,
 // bones 1.19. Death frames 112-125 ($death1-14) and 126-135 ($bdeath1-10), as the ogre's.
 constexpr Seed ogreRocketSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {1.4f, -1.1f, 4.5f}, {1.4f, -1.1f, 4.5f}, {-2.4f, -0.6f, 13.f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {3.9f, -0.4f, 23.5f}, {-2.4f, -0.6f, 13.f}, {5.4f, -2.1f, 24.2f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {11.f, -1.6f, 31.4f}, {5.4f, -2.1f, 24.2f}, {16.5f, -1.f, 38.6f}, 0.f, 45.f, 50.f, 0.f, {}},
@@ -498,6 +521,7 @@ constexpr Seed ogreRocketSeeds[] = {
     {"shin_l", 9, Joint::Hinge, {4.f, 7.4f, -20.9f}, {4.7f, 12.7f, -10.4f}, {4.f, 7.7f, -20.4f}, 4.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
     {"thigh_r", 0, Joint::Ball, {1.3f, -8.6f, -10.6f}, {-0.4f, -11.6f, -2.1f}, {-2.3f, -12.8f, -19.5f}, 4.5f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 11, Joint::Hinge, {2.1f, -9.5f, -22.6f}, {-2.3f, -12.8f, -19.5f}, {-1.1f, -11.9f, -20.4f}, 4.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
+    // clang-format on
 };
 
 // Dawn of the Machine's demo dog (owned/mg3/progs/dog_explosive.mdl, read in place: 915 vertices, 86 frames in id's
@@ -507,6 +531,7 @@ constexpr Seed ogreRocketSeeds[] = {
 // MG3's pak0.pak): clusters 0.58 units rms, bones 0.71. Death frames 8-16 ($death1-9) and 17-25 ($deathb1-9), used
 // only knocked down or beheaded (he always bursts otherwise: QC vr_mg3_demodog.qc).
 constexpr Seed dogExplosiveSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {-6.7f, -0.1f, 3.8f}, {-6.7f, -0.1f, 3.8f}, {0.8f, -0.1f, 1.9f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {6.1f, -0.3f, 4.6f}, {0.8f, -0.1f, 1.9f}, {15.2f, 0.1f, -2.2f}, 0.f, 30.f, 20.f, 0.f, {}},
     {"head", 1, Joint::Ball, {23.4f, -0.1f, 0.3f}, {15.2f, 0.1f, -2.2f}, {31.6f, -0.3f, 2.8f}, 0.f, 50.f, 40.f, 0.f, {}},
@@ -520,6 +545,7 @@ constexpr Seed dogExplosiveSeeds[] = {
     {"thigh_br", 0, Joint::Ball, {-13.2f, -6.9f, -8.4f}, {-10.f, -5.8f, -1.f}, {-15.9f, -6.3f, -13.8f}, 2.5f, 60.f, 20.f, 0.f, {}},
     {"shin_br", 10, Joint::Hinge, {-19.4f, -6.5f, -19.9f}, {-15.9f, -6.3f, -13.8f}, {-21.3f, -6.6f, -23.1f}, 1.6f, 0.f, 0.f, 120.f, {0.f, 1.f, 0.f}, true},
     {"tail", 0, Joint::Ball, {-17.5f, -0.1f, -1.1f}, {-14.8f, -0.5f, 3.3f}, {-20.2f, 0.4f, -5.6f}, 0.f, 50.f, 30.f, 0.f, {}},
+    // clang-format on
 };
 
 // Dawn of the Machine's ranged knight (owned/mg3/progs/rknight.mdl, read in place: 1155 vertices, 166 frames in id's
@@ -529,6 +555,7 @@ constexpr Seed dogExplosiveSeeds[] = {
 // pak0.pak): clusters 0.63 units rms, bones 0.77 (the death knight: 1.02, 1.29).
 // Death frames 42-53 ($death1-12) and 54-62 ($deathb1-9).
 constexpr Seed rknightSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {0.4f, -0.4f, 9.7f}, {0.4f, -0.4f, 9.7f}, {0.f, 0.3f, 14.f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {3.9f, -0.6f, 23.8f}, {0.f, 0.3f, 14.f}, {5.7f, -1.1f, 25.6f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {8.8f, -1.4f, 33.f}, {5.7f, -1.1f, 25.6f}, {11.9f, -1.7f, 40.5f}, 0.f, 45.f, 50.f, 0.f, {}},
@@ -543,6 +570,7 @@ constexpr Seed rknightSeeds[] = {
     {"thigh_r", 0, Joint::Ball, {2.7f, -7.3f, -0.9f}, {0.2f, -4.5f, 5.4f}, {5.7f, -8.2f, -7.6f}, 3.5f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 11, Joint::Hinge, {4.7f, -8.9f, -10.4f}, {5.7f, -8.2f, -7.6f}, {0.5f, -11.3f, -20.2f}, 3.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
     {"foot_r", 12, Joint::Ball, {2.7f, -11.4f, -23.f}, {0.5f, -11.3f, -20.2f}, {4.9f, -11.6f, -25.7f}, 0.f, 35.f, 15.f, 0.f, {}},
+    // clang-format on
 };
 
 // Dawn of the Machine's super shambler (MG3's progs/shambler_blood.mdl, read in place from the owned pack: 1076 vertices,
@@ -555,6 +583,7 @@ constexpr Seed rknightSeeds[] = {
 // head's), chest 12 -3 55, head 31 -3.5 52 (its brow, not the hump's), thigh_l 5.4 12.9 8.4 (the hip's cluster the
 // pelvis's). Death frames 83-93 ($death1-11).
 constexpr Seed shamblerBloodSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {7.f, -1.f, 26.f}, {7.6f, -0.9f, 30.1f}, {8.6f, 0.4f, 32.8f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {12.f, -3.f, 55.f}, {8.6f, 0.4f, 32.8f}, {22.2f, -1.1f, 48.f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {31.f, -3.5f, 52.f}, {22.2f, -1.1f, 48.f}, {42.6f, -5.5f, 47.3f}, 0.f, 30.f, 30.f, 0.f, {}},
@@ -568,6 +597,7 @@ constexpr Seed shamblerBloodSeeds[] = {
     {"shin_l", 9, Joint::Hinge, {1.7f, 12.9f, -13.8f}, {6.3f, 15.1f, 0.2f}, {-0.3f, 11.9f, -20.1f}, 5.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
     {"thigh_r", 0, Joint::Ball, {5.9f, -13.7f, 5.2f}, {-1.2f, -8.4f, 19.1f}, {7.1f, -12.6f, -9.3f}, 5.5f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 11, Joint::Hinge, {5.2f, -15.7f, -18.f}, {7.1f, -12.6f, -9.3f}, {4.6f, -16.6f, -20.7f}, 5.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
+    // clang-format on
 };
 
 // Dwell's Brute (Dwell's progs/e2/mon_brute.mdl, read from Dwell's folder: 876 vertices, 235 frames, unnamed; QC
@@ -580,6 +610,7 @@ constexpr Seed shamblerBloodSeeds[] = {
 // engine gives each cluster to the nearest seed: the fit's left hand_r none): the chest 0.6 0 46 (its clusters' middle; the
 // shoulders go with the upper arms), hand_r the fist's cluster 11.3 -13.4 26. Deaths 199-211, 221-233.
 constexpr Seed dwBruteSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {-1.8f, -1.7f, 24.6f}, {-1.8f, -1.7f, 24.6f}, {-1.2f, -1.6f, 45.3f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {0.6f, 0.f, 46.f}, {-1.2f, -1.6f, 45.3f}, {0.2f, -0.4f, 57.1f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {6.1f, -0.3f, 60.9f}, {0.2f, -0.4f, 57.1f}, {12.f, -0.2f, 64.7f}, 0.f, 30.f, 30.f, 0.f, {}},
@@ -593,6 +624,7 @@ constexpr Seed dwBruteSeeds[] = {
     {"shin_l", 9, Joint::Hinge, {-1.5f, 15.f, -14.7f}, {0.9f, 13.4f, -2.1f}, {-2.3f, 15.5f, -18.9f}, 5.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
     {"thigh_r", 0, Joint::Ball, {0.1f, -13.9f, -2.3f}, {-1.4f, -8.7f, 6.7f}, {-5.2f, -8.1f, -16.6f}, 5.5f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 11, Joint::Hinge, {-1.2f, -16.5f, -19.5f}, {-5.2f, -8.1f, -16.6f}, {-1.9f, -15.f, -18.9f}, 5.f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
+    // clang-format on
 };
 
 // The player (Quake VR's progs/player.mdl: 733 vertices, 144 frames; archive/ROUND21.md, "Player ragdolls"). The rest pose
@@ -603,6 +635,7 @@ constexpr Seed dwBruteSeeds[] = {
 // by hand 2 units back and down (cluster 15, the left shoulder blade's, is the chest's: rig.py had it nearer the upper
 // arm's). Death frames 50-60 ($deatha1-11) and 61-69 ($deathb1-9) of his six.
 constexpr Seed playerSeeds[] = {
+    // clang-format off
     {"pelvis", -1, Joint::Root, {-6.8f, 0.4f, 2.7f}, {-6.8f, 0.4f, 2.7f}, {-3.8f, 0.f, 7.4f}, 0.f, 0.f, 0.f, 0.f, {}},
     {"chest", 0, Joint::Ball, {-1.5f, 0.5f, 13.f}, {-3.8f, 0.f, 7.4f}, {3.f, -0.6f, 19.8f}, 0.f, 35.f, 25.f, 0.f, {}},
     {"head", 1, Joint::Ball, {7.5f, 0.1f, 22.1f}, {3.f, -0.6f, 19.8f}, {12.1f, 0.8f, 24.4f}, 0.f, 45.f, 50.f, 0.f, {}},
@@ -614,6 +647,7 @@ constexpr Seed playerSeeds[] = {
     {"shin_l", 7, Joint::Hinge, {10.3f, 4.3f, -19.f}, {7.8f, 5.7f, -14.3f}, {10.f, 4.5f, -18.5f}, 2.8f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
     {"thigh_r", 0, Joint::Ball, {-11.4f, -4.8f, -10.5f}, {-8.1f, -6.7f, 0.4f}, {-19.4f, -4.7f, -11.9f}, 3.2f, 70.f, 30.f, 0.f, {}},
     {"shin_r", 9, Joint::Hinge, {-22.4f, -4.5f, -16.3f}, {-19.4f, -4.7f, -11.9f}, {-24.6f, -4.4f, -19.4f}, 2.8f, 0.f, 0.f, 150.f, {0.f, 1.f, 0.f}},
+    // clang-format on
 };
 
 #define QVR_AD_RIG_SEEDS
@@ -625,16 +659,19 @@ constexpr SeedTable seedTables[] = {
     {modelmeta::Id::Soldier, 555, gruntSeeds, static_cast<int>(sizeof(gruntSeeds) / sizeof(gruntSeeds[0])), 2, {8, 18}, {17, 28}},
     // The armed grunt (QC vr_armedgrunt.qc, vr_armedmon.qc): the grunt's model without its gun's triangles (its vertices kept: the same
     // numbering, frames and rig).
+    // clang-format off
     {modelmeta::Id::VrGrunt, 555, gruntSeeds, static_cast<int>(sizeof(gruntSeeds) / sizeof(gruntSeeds[0])), 2, {8, 18}, {17, 28}},
     {modelmeta::Id::Knight, 655, knightSeeds, static_cast<int>(sizeof(knightSeeds) / sizeof(knightSeeds[0])), 2, {76, 86}, {85, 96}},
     {modelmeta::Id::Ogre, 497, ogreSeeds, static_cast<int>(sizeof(ogreSeeds) / sizeof(ogreSeeds[0])), 2, {112, 126}, {125, 135}},
     {modelmeta::Id::Enforcer, 479, enforcerSeeds, static_cast<int>(sizeof(enforcerSeeds) / sizeof(enforcerSeeds[0])), 2, {41, 55}, {54, 65}},
+    // clang-format on
     // The armed enforcer (QC vr_armedmon.qc): the enforcer's model without its rifle's triangles (as the armed grunt).
     {modelmeta::Id::VrEnforcer, 479, enforcerSeeds, static_cast<int>(sizeof(enforcerSeeds) / sizeof(enforcerSeeds[0])), 2, {41, 55}, {54, 65}},
     // The armed knight (QC vr_armedmon.qc, vr_agknight): the knight's model without his sword's triangles (its authored rig:
     // quakevr/rigs/vrknight.rig2.txt; knight.mdl keeps the derived one).
     {modelmeta::Id::VrKnight, 655, knightSeeds, static_cast<int>(sizeof(knightSeeds) / sizeof(knightSeeds[0])), 2, {76, 86}, {85, 96}},
     // The armed death knight (vr_agdknight): the hell knight's model without his sword's triangles (quakevr/rigs/vrhknight.rig2.txt).
+    // clang-format off
     {modelmeta::Id::VrHknight, 538, hknightSeeds, static_cast<int>(sizeof(hknightSeeds) / sizeof(hknightSeeds[0])), 2, {42, 54}, {53, 62}},
     {modelmeta::Id::Hknight, 538, hknightSeeds, static_cast<int>(sizeof(hknightSeeds) / sizeof(hknightSeeds[0])), 2, {42, 54}, {53, 62}},
     {modelmeta::Id::Dog, 655, dogSeeds, static_cast<int>(sizeof(dogSeeds) / sizeof(dogSeeds[0])), 2, {8, 17}, {16, 25}},
@@ -652,6 +689,7 @@ constexpr SeedTable seedTables[] = {
     {modelmeta::Id::Mg3ShamblerBlood, 1076, shamblerBloodSeeds, static_cast<int>(sizeof(shamblerBloodSeeds) / sizeof(shamblerBloodSeeds[0])), 1, {83, 0}, {93, 0}, 24},
     {modelmeta::Id::DwBrute, 876, dwBruteSeeds, static_cast<int>(sizeof(dwBruteSeeds) / sizeof(dwBruteSeeds[0])), 2, {199, 221}, {211, 233}, 22},
     {modelmeta::Id::Player, 733, playerSeeds, static_cast<int>(sizeof(playerSeeds) / sizeof(playerSeeds[0])), 2, {50, 61}, {60, 69}, 18, false, true},
+    // clang-format on
     // A dead player's body as his avatar's own (avatardoll; QC vr_deathdoll.qc, Misc/quakevr/make_vrdoll.py): each build's body,
     // rigged by its authored rig only (quakevr/rigs/vrdoll*.rig2.txt; one frame, no death frames: no seeds, never derived).
     {modelmeta::Id::VrDollLean, 1250, nullptr, 0, 0, {0, 0}, {0, 0}},

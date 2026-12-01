@@ -1059,6 +1059,7 @@ struct StickCase
 };
 
 constexpr StickCase stickCases[] = {
+    // clang-format off
     {0.05f, 0.f, false, false, 1.6f},  {0.12f, 0.f, false, false, 1.6f}, {0.3f, 0.f, false, false, 1.6f},  {0.5f, 0.f, false, false, 1.6f},
     {0.65f, 0.f, false, false, 1.6f},  {0.8f, 0.f, false, false, 1.6f},  {0.95f, 0.f, false, false, 1.6f},
     {1.f, 0.f, false, false, 1.6f},    {0.65f, 45.f, false, false, 1.6f}, {1.f, 45.f, false, false, 1.6f},
@@ -1071,6 +1072,7 @@ constexpr StickCase stickCases[] = {
     {1.f, 0.f, false, false, 1.6f, 0}, {1.f, 0.f, false, false, 1.6f, 2}, {1.f, 0.f, true, false, 1.6f, 3},
     {0.65f, 0.f, false, false, 1.6f, 0}, {1.f, 0.f, false, false, 1.6f, 1, 1}, {0.65f, 0.f, true, false, 1.6f, 1, 1},
     {1.f, 0.f, true, false, 1.6f, 1, 2}, {0.65f, 0.f, false, false, 1.6f, 1, 2},
+    // clang-format on
 };
 constexpr int stickCaseCount = static_cast<int>(sizeof(stickCases) / sizeof(stickCases[0]));
 constexpr int stickSettleSpan = 12;      // frames the speed must hold still over
@@ -1898,9 +1900,11 @@ struct NoclipFlyCase
     const char* what;
 };
 constexpr NoclipFlyCase noclipFlyCases[] = {
+    // clang-format off
     {-45.f, 0, "keys forward, look 45 up"}, {45.f, 0, "keys forward, look 45 down"}, {0.f, 0, "keys forward, level"},
     {-45.f, 1, "keys strafing, look 45 up"}, {-45.f, 2, "the up key, look 45 up"},   {-45.f, 3, "stick, the head 45 up"},
     {0.f, 4, "stick, the hand 30 up"},
+    // clang-format on
 };
 constexpr int noclipFlyCaseCount = static_cast<int>(sizeof(noclipFlyCases) / sizeof(noclipFlyCases[0]));
 constexpr int noclipFlyLook = 10;   // frames the look settles over before the push

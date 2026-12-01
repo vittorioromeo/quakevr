@@ -882,11 +882,13 @@ void check_f()
             glm::vec3 a[2];
         };
         const Situation sits[] = {
+            // clang-format off
             {"elbow-to-hand curve (elbow 140, wrist flexed 25)", {"forearm_r", "hand_r"}, {{140.f, 0.f, 0.f}, {25.f, 0.f, 0.f}}},
             {"shoulder hole (30 forward, 40 out)", {"upperarm_r", nullptr}, {{30.f, 40.f, 0.f}, {}}},
             {"knee (115 under a hip at 65)", {"thigh_l", "shin_l"}, {{65.f, 0.f, 0.f}, {115.f, 0.f, 0.f}}},
             {"biceps gap (arm out 50, twisted 20)", {"upperarm_l", nullptr}, {{0.f, 50.f, 20.f}, {}}},
             {"wrist and ankle at their limits", {"hand_r", "foot_l"}, {{25.f, 10.f, 10.f}, {30.f, 10.f, 12.f}}},
+            // clang-format on
         };
         for(const Situation& s : sits)
         {

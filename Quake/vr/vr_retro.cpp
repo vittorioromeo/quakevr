@@ -132,6 +132,7 @@ struct CategoryInfo
 };
 
 constexpr CategoryInfo categoryInfo[categoryCount] = {
+    // clang-format off
     {"world", "World", "The map's walls, floors and ceilings."},
     {"brush", "Brush Entities", "Doors, lifts, buttons, moving walls: the map's moving parts."},
     {"items", "Item Pickups", "The ammo and health boxes, armour, keys, powerups and backpacks."},
@@ -151,6 +152,7 @@ constexpr CategoryInfo categoryInfo[categoryCount] = {
     {"sprites", "Sprites", "Explosions, bubbles and other .spr sprites."},
     {"other", "Other Models", "Everything else drawn with a texture: projectiles, torches and flames, ..."},
     {"liquids", "Liquids", "Water, slime and lava surfaces."},
+    // clang-format on
 };
 
 za::String names[categoryCount * paramCount];

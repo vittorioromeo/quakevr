@@ -232,10 +232,12 @@ namespace
 [[nodiscard]] int idleAmmo(const qmodel_t* model)
 {
     static constexpr za::Pair<const char*, int> ammo[] = {{"progs/v_shot.mdl", STAT_SHELLS},
+        // clang-format off
         {"progs/v_shot2.mdl", STAT_SHELLS}, {"progs/v_nail.mdl", STAT_NAILS}, {"progs/v_nail2.mdl", STAT_NAILS},
         {"progs/v_rock.mdl", STAT_ROCKETS}, {"progs/v_rock2.mdl", STAT_ROCKETS}, {"progs/v_prox.mdl", STAT_ROCKETS},
         {"progs/v_light.mdl", STAT_CELLS}, {"progs/v_laserg.mdl", STAT_CELLS}, {"progs/v_hammer.mdl", STAT_CELLS},
         {"owned/mg3/progs/v_hammer.mdl", STAT_CELLS}, {"owned/mg3/progs/v_hammer_glow.mdl", STAT_CELLS}}; // (the Super Axe's burst)
+        // clang-format on
     for(const auto& [name, stat] : ammo)
     {
         if(model && !ZA_STRCMP(model->name, name))
@@ -485,9 +487,11 @@ void queueWeaponText(const glm::vec3& handRot, bool mirrored, int hand, const vi
 [[nodiscard]] int morphKind(const qmodel_t* a, const qmodel_t* b)
 {
     static constexpr modelmeta::Id pairs[][2] = {{modelmeta::Id::VNail, modelmeta::Id::VLava},
+        // clang-format off
         {modelmeta::Id::VNail2, modelmeta::Id::VLava2}, {modelmeta::Id::VRock, modelmeta::Id::VMulti},
         {modelmeta::Id::VRock2, modelmeta::Id::VMulti2}, {modelmeta::Id::VLight, modelmeta::Id::VPlasma},
         {modelmeta::Id::VNailPistol, modelmeta::Id::VNailPistolLava}};
+        // clang-format on
     static constexpr int kinds[] = {0, 0, 1, 1, 2, 0}; // lava, multi-rockets, plasma (the nail pistol's lava: nplava)
     if(!a || !b)
     {

@@ -275,6 +275,7 @@ inline constexpr Page pages[] = {
     {"Chainsaw Engine", pageChainsawEngine, pageEnemyWeapons, LevelDeveloper},              // 82
     {"Bullet Time", pageBulletTime, pageCombat},                            // 83 (vr_menu_recording.inc)
     // Weapon Offsets' parts (archive/ROUND21.md, "Weapon Offsets split; the virtual stock's turn"): its main page links them.
+    // clang-format off
     {"Weapon Offsets - Hand and Grip", pageWofsHand, pageWeaponOffsets, LevelDeveloper},           // 84
     {"Weapon Offsets - Fingers", pageWofsFingers, pageWeaponOffsets, LevelDeveloper},              // 85
     {"Weapon Offsets - Muzzle and Sights", pageWofsSights, pageWeaponOffsets, LevelDeveloper},     // 86
@@ -400,6 +401,7 @@ inline constexpr Page pages[] = {
     {"Ragdoll Triggers - Explosions", pageKdTrigBlast, pageKdTriggers},
     {"Ragdoll Triggers - Thrown Bodies", pageKdTrigThrown, pageKdTriggers},
     {"Ragdoll Triggers - Shoulder Charges", pageKdTrigTackle, pageKdTriggers},
+    // clang-format on
     // Combat > Monster Groups (vr_menu_mgroups.inc): a page for each group, then one for each trigger and action.
     {"Monster Groups", pageMonsterGroups, pageCombat},
 #define QVR_MGROUP(g, label, ...) {"Monster Groups - " label, pageMonsterGroup<mgroups::g##Group>, pageMonsterGroups},
@@ -451,6 +453,7 @@ inline constexpr Page pages[] = {
     {"Ragdoll Tool - Flail, Liquids and Hand", pageRagtoolParams<8>, pageRagtool},
     {"Saves and Autosaves", pageSaves, pageMain, LevelStandard}, // (vr_menu_settings.inc; vr_continue.cpp)
     // (The author, 2026-10-22: the holsters' rows on their own page; Carry and Auto-Collect under Playing, then one Item Pickup Mode switch.)
+    // clang-format off
     {"Holster Calibration", pageVrsHolsters, pageMain, LevelStandard}, // (2026-10-23: on VR Settings itself)
     {"Options - Item Collection", pageVrsItemCollection, pageMain, LevelStandard},
     {"Options - Gameplay", pageVrsGameplay, pageMain, LevelStandard}, // (BACKLOG "Gameplay page before 1.1")
@@ -484,6 +487,7 @@ inline constexpr Page pages[] = {
     {"Voice Chat", pageVoiceChat, pageMain, LevelStandard}, // (vr_menu_voicechat.inc: multiplayer voice chat, MP B10v)
     {"Weapon Offsets - Attachments", pageWofsAttachments, pageWeaponOffsets, LevelDeveloper}, // (vr_menu_wofs.inc; vr_attach.cpp: the bayonet's mount)
     {"Options - Keyboard, Mouse and Controller", pageControlsDesktop, pageMain, LevelStandard}, // (menumerge: Ironwail's Options' controls; vr_menu_settings.inc)
+    // clang-format on
     // vrtutorial's settings room panels (func_vr_worldui; vr_menu_pages.inc): shown in the world only, linked from no page.
     {"Turning and Looking", pageTutorialTurning, pageLocomotionSettings, LevelStandard},
     {"Moving", pageTutorialMoving, pageLocomotionSettings, LevelStandard},

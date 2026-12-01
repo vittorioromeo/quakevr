@@ -688,10 +688,12 @@ bool ensureAtlas()
         const char* name;
     };
     constexpr File files[] = {{CellExplosion, "textures/particle_explosion"}, {CellSmoke, "textures/particle_smoke"},
+        // clang-format off
         {CellBlood, "textures/particle_blood"}, {CellBloodMist, "textures/particle_blood_mist"},
         {CellLightning, "textures/particle_lightning"}, {CellSpark, "textures/particle_spark"},
         {CellRock, "textures/particle_rock"}, {CellGunSmoke, "textures/particle_gun_smoke"},
         {CellFire, "textures/particle_fire"}};
+        // clang-format on
     for(const File& f : files)
     {
         const int mark = Hunk_LowMark();

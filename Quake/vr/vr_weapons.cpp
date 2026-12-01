@@ -106,6 +106,7 @@ struct OldRecoilDefault
     OldRecoil values;
 };
 constexpr OldRecoilDefault oldRecoilDefaults[] = {{1, {1, 1, 3.85f, 1.4f, 0.35f, 1}}, {2, {1, 1, 5.3f, 0.95f, 0.3f, 1}},
+    // clang-format off
     {3, {1, 0.65f, 0.5f, 0.5f, 0.15f, 1}}, {4, {1, 0.785f, 0.76f, 0.835f, 0.15f, 1}}, {5, {1, 1, 5.3f, 3, 0.35f, 1}},
     {6, {1, 1, 5.2f, 1.35f, 0.3f, 1}}, {7, {1, 1, 0.4f, 0.25f, 0.1f, 1}}, {9, {1, 0.71f, 0.835f, 0.735f, 0.15f, 1}},
     {10, {1, 1, 5.3f, 3, 0.35f, 1}}, {11, {1, 0.65f, 0.5f, 0.5f, 0.15f, 1}}, {12, {1, 0.785f, 0.76f, 0.835f, 0.15f, 1}},
@@ -115,6 +116,7 @@ constexpr OldRecoilDefault oldRecoilDefaults[] = {{1, {1, 1, 3.85f, 1.4f, 0.35f,
     {30, {1, 1, 1, 1, 0.12f, 1}}, {31, {1, 1, 1, 1, 0.12f, 1}}, {32, {1, 1.2f, 1, 1, 0.325f, 1}},
     {34, {1, 1.405f, 1, 1, 0.15f, 1}}, {35, {1, 0.6f, 1, 1, 0.12f, 1}}, {36, {1, 0.6f, 1, 1, 0.1f, 1}},
     {37, {1, 1, 1, 1, 0.15f, 1}}, {38, {1, 1.6f, 1, 1, 0.16f, 1}}};
+    // clang-format on
 
 // seat-shared: the weapons' settings (preferences) and their caches of the shared models
 za::Array<OldRecoil, numSlots> oldRecoil{}; // this start's (oldRecoilDefaults, then the config's lines)
@@ -328,9 +330,11 @@ struct SlotKey
     Key key;
 };
 constexpr SlotKey ownBefore48[] = {{34, Key::Hotspot1Type}, {34, Key::Hotspot1X}, {34, Key::Hotspot1Y}, {34, Key::Hotspot1Z},
+    // clang-format off
     {34, Key::Hotspot1Pitch}, {34, Key::Hotspot1Yaw}, {34, Key::Hotspot1Roll}, {34, Key::Mass}, {34, Key::Balance},
     {34, Key::Span}, {35, Key::WpnButtonMode},
     {35, Key::Flash}, {35, Key::FlashSize}};
+    // clang-format on
 
 [[nodiscard]] bool ownBefore(int slot, Key key)
 {
@@ -355,9 +359,11 @@ constexpr OldValue changedIn48[] = {
     // The plain axe: the Shadow Axe's size adweapons2 had put on its slot.
     {0, Key::Scale, 0.36f}, {0, Key::OffsetY, 0.84f}, {0, Key::OffsetZ, -0.6f},
     // The AD crossbow: the defaults before his tweaks.
+    // clang-format off
     {32, Key::Pitch, 3.801594f}, {32, Key::Roll, 3.026701f}, {32, Key::Yaw, -7.244246f}, {32, Key::ShotPitch, 7.f},
     {32, Key::ShotYaw, 0.f}, {32, Key::Mass, 6.f}, {32, Key::Balance, 25.f},
     {32, Key::Flash, 1.f}, {32, Key::StockPitch, 0.f}, {32, Key::TorchForward, 0.f}};
+    // clang-format on
 
 // A reload key (the named values' keys, vr_weaponvalues.inc: each gun's load point, magazine, well and magazine grip). As
 // when they were cvars of their own, the slot's whole-slot steps leave them: no reset of the slot (a migration step, the
@@ -548,6 +554,7 @@ void takeWidowmakerGrips()
 // AD support: the author's fury's sword, hunter ogre's hammer and mace (52; his config of 2026-10-19): their poses,
 // grips, thumbs and fit, each value where the config still holds the default before.
 constexpr OldValue adMeleeBefore52[] = {{40, Key::Hotspot1Pitch, 0.f}, {40, Key::Hotspot1Roll, 0.f},
+    // clang-format off
     {40, Key::Hotspot1X, -3.2833f}, {40, Key::Hotspot1Y, 1.598f}, {40, Key::Hotspot1Yaw, 0.f}, {40, Key::Hotspot1Z, -8.6794f},
     {40, Key::Hotspot2Type, 2.f}, {40, Key::Hotspot2X, 0.7f}, {40, Key::Pitch, 0.f}, {40, Key::Roll, 0.f},
     {40, Key::OffsetX, 2.004f}, {40, Key::OffsetY, 2.253f}, {40, Key::Yaw, 0.79998f}, {40, Key::OffsetZ, 8.628f},
@@ -561,6 +568,7 @@ constexpr OldValue adMeleeBefore52[] = {{40, Key::Hotspot1Pitch, 0.f}, {40, Key:
     {45, Key::Hotspot1Yaw, 0.f}, {45, Key::Hotspot1Z, -13.6382f}, {45, Key::Hotspot2Type, 2.f}, {45, Key::GripOverlap, 0.3f},
     {45, Key::Pitch, 0.f}, {45, Key::Roll, 0.f}, {45, Key::OffsetX, 2.004f}, {45, Key::OffsetY, 2.253f},
     {45, Key::Yaw, 0.79998f}, {45, Key::OffsetZ, 8.628f}};
+    // clang-format on
 
 void takeAdMeleeTuning()
 {
@@ -609,6 +617,7 @@ void takeWidowmakerMuzzle()
 // the death guard's sword the death knight's, which it inherited in his config), each value where the config still holds
 // the default before.
 constexpr OldValue adTuningBefore53[] = {{34, Key::Flash, 0.f},
+    // clang-format off
     {40, Key::FingerIndexBias, 0.f}, {40, Key::FingerThumbBias, 0.f}, {40, Key::GripOverlap, 0.3f}, {40, Key::Pitch, 14.712841f},
     {40, Key::Roll, -1.272115f}, {40, Key::OffsetX, 4.76676f}, {40, Key::OffsetY, 0.988259f}, {40, Key::Yaw, -2.909016f},
     {40, Key::OffsetZ, 5.517184f}, {41, Key::Hotspot1Pitch, 0.f}, {41, Key::Hotspot1Roll, 0.f}, {41, Key::Hotspot1X, -2.8225f},
@@ -621,6 +630,7 @@ constexpr OldValue adTuningBefore53[] = {{34, Key::Flash, 0.f},
     {43, Key::Hotspot1X, -2.8225f}, {43, Key::Hotspot1Y, 1.5769f}, {43, Key::Hotspot1Yaw, 0.f}, {43, Key::Hotspot1Z, -7.464f},
     {43, Key::Pitch, 0.f}, {43, Key::Roll, 0.f}, {43, Key::OffsetX, 2.004f}, {43, Key::OffsetY, 2.253f},
     {43, Key::Yaw, 0.79998f}, {43, Key::OffsetZ, 8.628f}};
+    // clang-format on
 
 void takeAdTuning53()
 {
@@ -688,9 +698,11 @@ void takeShotgunHotspot56()
 void takeMonsterSwords57()
 {
     constexpr OldValue old[] = {{48, Key::Hotspot1X, -5.713772f}, {48, Key::Hotspot1Y, 0.203918f},
+        // clang-format off
         {48, Key::Hotspot1Z, -8.120815f}, {48, Key::Hotspot1Pitch, 6.122126f}, {48, Key::Hotspot1Roll, 3.97255f},
         {48, Key::Hotspot1Yaw, 13.860517f}, {48, Key::Mass, 6.f}, {48, Key::Balance, 18.f}, {49, Key::Hotspot2X, 0.7f},
         {49, Key::Mass, 8.f}, {49, Key::Balance, 22.f}, {49, Key::SpringSag, 1.f}};
+        // clang-format on
     int taken = 0;
     for(const OldValue& o : old)
     {
@@ -728,6 +740,7 @@ void takeFlailHandle58()
 void takeBladeShapes59()
 {
     constexpr OldValue old[] = {{1, Key::BladeWidth, 1.f}, {40, Key::BladeNear, -1.f}, {40, Key::BladeWidth, 1.f}, {40, Key::BladeSpine, 0.f},
+        // clang-format off
         {40, Key::BladeSpine1Off, 0.f}, {40, Key::BladeSpine1Side, 0.f}, {40, Key::BladeSpine2Off, 0.f},
         {40, Key::BladeSpine2Side, 0.f}, {40, Key::BladeSpine3Off, 0.f}, {40, Key::BladeSpine3Side, 0.f},
         {40, Key::BladeSpine4Off, 0.f}, {40, Key::BladeSpine4Side, 0.f}, {40, Key::BladeSpine5Off, 0.f},
@@ -735,6 +748,7 @@ void takeBladeShapes59()
         {40, Key::MuzzleOffsetZ, 0.f}, {45, Key::BladeNear, -1.f}, {45, Key::BladeWidth, 1.f}, {45, Key::BladeHead, 0.f},
         {45, Key::BladeHeadLoX, 0.f}, {45, Key::BladeHeadLoY, 0.f}, {45, Key::BladeHeadLoZ, 0.f},
         {45, Key::BladeHeadHiX, 0.f}, {45, Key::BladeHeadHiY, 0.f}, {45, Key::BladeHeadHiZ, 0.f}};
+        // clang-format on
     int taken = 0;
     for(const OldValue& o : old)
     {
@@ -797,9 +811,11 @@ void takeNailPistol61()
 void takeNailPistolGrip62()
 {
     constexpr OldValue old[] = {{36, Key::OffsetY, 0.f}, {36, Key::OffsetZ, 0.f}, {36, Key::Pitch, 0.f},
+        // clang-format off
         {36, Key::ShotPitch, 0.f}, {36, Key::HipHolsterX, 0.2f}, {36, Key::HipHolsterY, 1.6f}, {36, Key::HipHolsterZ, -1.7f},
         {36, Key::HipHolsterYaw, 2.f}, {36, Key::UpperHolsterX, 2.5f}, {36, Key::UpperHolsterY, 3.f},
         {36, Key::UpperHolsterZ, -4.f}, {36, Key::UpperHolsterYaw, 25.f}, {36, Key::UpperHolsterRoll, 15.f}};
+        // clang-format on
     int taken = 0;
     for(const OldValue& o : old)
     {
@@ -992,9 +1008,11 @@ void takeRevolverBarrel71()
 void takeHis72()
 {
     constexpr OldValue old[] = {{37, Key::Pitch, -6.85f}, {37, Key::Roll, 0.f}, {37, Key::Yaw, 0.f},
+        // clang-format off
         {37, Key::OffsetX, -0.25f}, {37, Key::OffsetY, 0.57f}, {37, Key::OffsetZ, 0.3f}, {38, Key::Pitch, -6.85f},
         {38, Key::Roll, 0.f}, {38, Key::Yaw, 0.f}, {38, Key::OffsetX, -0.18f}, {38, Key::OffsetY, 0.57f},
         {38, Key::OffsetZ, -1.05f}, {38, Key::TwoHMode, 0.f}};
+        // clang-format on
     int taken = 0;
     for(const OldValue& o : old)
     {

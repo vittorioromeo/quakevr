@@ -1240,10 +1240,12 @@ void agPhase(edict_t* g) // VR_AGP_Phase
     if(act == agPunch)
     {
         left = (kind == 0 || kind == 2);
+        // clang-format off
         if(kind == 0)      { w = {-6, -1, -1};  f = {12, 4, 2};   draw = {-2, 0, 1};  elbow = {-1, -0.3f, -0.5f}; }
         else if(kind == 1) { w = {-16, -3, -3}; f = {26, 6, 4};   draw = {-4, 0, 1};  elbow = {-1, -0.4f, -0.3f}; }
         else if(kind == 4) { w = {-12, 8, 5};   f = {16, -7, -4}; draw = {-2, 0, -4}; elbow = {-0.6f, -0.3f, -1}; }
         else               { w = {-22, 0, -4};  f = {30, 4, 5};   draw = {-2, -3, 1}; elbow = {-0.3f, -1, 0.5f}; }
+        // clang-format on
     }
     else if(act == agSaw)
     {
@@ -1251,10 +1253,12 @@ void agPhase(edict_t* g) // VR_AGP_Phase
     }
     else
     {
+        // clang-format off
         if(kind == 0)      { w = {-14, -9, -7}; f = {12, 15, 6};   draw = {0, 0, 0};  elbow = {-0.4f, -0.7f, 0.8f}; }
         else if(kind == 1) { w = {-28, -5, -8}; f = {24, 10, 8};   draw = {-5, -1, 4}; elbow = {-0.5f, -0.8f, 0.6f}; }
         else if(kind == 2) { w = {-32, 0, -3};  f = {28, 4, 3};    draw = {-5, -2, 1}; elbow = {-0.6f, -0.8f, 0.3f}; }
         else               { w = {16, 4, 5};    f = {-20, -5, -6}; draw = {3, 3, 1};  elbow = {0.3f, -0.6f, 0.5f}; }
+        // clang-format on
         edict_t* prop = AFE(g, vr_ag_prop);
         if(agHas(prop) && agHeavy(prop))
         {

@@ -1610,6 +1610,7 @@ struct EsPending
     const char* es;
 };
 constexpr EsPending esDone[] = {
+    // clang-format off
     {"#version 430 in every program", "VR_GLShaderSource (all five compile sites)", "#version 320 es, precisions, ES image formats"},
     {"glGetBufferSubData", "gfx::readBuffer", "glMapBufferRange(GL_MAP_READ_BIT)"},
     {"glClearTexImage", "gfx::clearTexture", "a clear through a framebuffer"},
@@ -1624,12 +1625,15 @@ constexpr EsPending esDone[] = {
     {"GL_TEXTURE_LOD_BIAS", "gl_texmgr.c, vr_gfx_gl.cpp", "not set (gl_lodbias, vr_menu_sharpen: none)"},
     {"pipeline-statistics and GL_SAMPLES_PASSED queries", "gl_rmain.c, r_world.c", "vr_model_fragments, vr_world_fragments refuse"},
     {"GL_FRAMEBUFFER_SRGB, GL_BGRA uploads", "vr_imgui.cpp, r_brush.c", "not read; lightmaps RGBA already"},
+    // clang-format on
 };
 constexpr EsPending esPending[] = {
+    // clang-format off
     {"GL_DEPTH_CLAMP", "r_alias.c", "EXT_depth_clamp on the Quest [?], else the held item cut at the near plane"},
     {"gl_ClipDistance (compiles with EXT_clip_cull_distance)", "gl_shaders.h, r_world.c, r_alias.c, vr_lighting.cpp", "the extension on the Quest [?], else a discard"},
     {"timer queries", "vr_profile.cpp, vr_tracy.cpp, vr_lighting.cpp, gl_rmain.c", "EXT_disjoint_timer_query: the EXT names, GL_GPU_DISJOINT_EXT (C3)"},
     {"clip control (shadows, reflections, portals need it)", "gl_rmain.c, vr_lighting.cpp, vr_envmap.cpp, vr_portals.cpp", "EXT_clip_control on the Quest [?] (-glesclipcontrol), else a standard-depth path"},
+    // clang-format on
 };
 
 } // namespace
@@ -1696,6 +1700,7 @@ void judgeTest_f()
         bool android = false; // judged as on Android (only a crash report counts)
     };
     const Case cases[] = {
+        // clang-format off
         {"ended well", "    0.0 ms  safe mode: off\n  900.0 ms  shaders: set 1 begun (start-up)\n== ended: the first map drawn\n", false},
         {"crashed in the shaders", "    0.0 ms  safe mode: off\n  500.0 ms  shaders: set 1 begun (start-up)\n  600.0 ms  compile world vertex shader\n== crashed\n", true},
         {"stopped in a compile", "    0.0 ms  safe mode: off\n  500.0 ms  shaders: set 1 begun (start-up)\n 61000.0 ms  compile world fragment shader\n", false},
@@ -1711,6 +1716,7 @@ void judgeTest_f()
         {"android: crashed", "  500.0 ms  shaders: set 1 begun (start-up)\n 2500.0 ms  shaders: set 1 done in 2000 ms\n 2600.0 ms  frame 1: swap\n== crashed\n", true, true},
         {"android: closed after the shaders", "  500.0 ms  shaders: set 1 begun (start-up)\n 2500.0 ms  shaders: set 1 done in 2000 ms\n 2600.0 ms  done: signon prewarm: translucent decal programs\n", false, true},
         {"android: closed before the shaders", "    0.0 ms  safe mode: off\n   80.0 ms  GL_VENDOR x; GL_RENDERER y; GL_VERSION z\n", false, true},
+        // clang-format on
     };
     testkit::Tally t;
     for(const Case& c : cases)

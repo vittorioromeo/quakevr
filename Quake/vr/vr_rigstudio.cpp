@@ -2277,11 +2277,13 @@ struct OffModesStep
     int mode;
 };
 inline constexpr OffModesStep omSteps[] = {
+    // clang-format off
     {agpose::Carry, 0, agpose::OffAuto}, {agpose::Carry, 0, agpose::OffGun}, {agpose::Carry, 0, agpose::OffFree},
     {agpose::Aim, 0, agpose::OffAuto}, {agpose::Aim, 0, agpose::OffGun}, {agpose::Aim, 0, agpose::OffFree},
     {agpose::Run, 0, agpose::OffAuto}, {agpose::Run, 0, agpose::OffGun}, {agpose::Run, 0, agpose::OffFree},
     {agpose::Pickup, 0, agpose::OffAuto}, {agpose::Pickup, 0, agpose::OffGun}, {agpose::Pickup, 0, agpose::OffFree},
     {agpose::Shove, 1, agpose::OffAuto}, {agpose::Shove, 1, agpose::OffGun}, {agpose::Shove, 1, agpose::OffFree},
+    // clang-format on
 };
 inline constexpr int omNumSteps = static_cast<int>(sizeof(omSteps) / sizeof(omSteps[0]));
 inline constexpr int omMaxCodes = 8;

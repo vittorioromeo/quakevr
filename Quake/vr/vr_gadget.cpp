@@ -1446,9 +1446,11 @@ bool testMessage()
         bool centre;
     };
     static constexpr Test tests[] = {{"You need the gold key", true}, {"You must press the three buttons...", true},
+        // clang-format off
         {"You found a secret area!", true}, {"Quad Damage is wearing off", false},
         {"Are you sure you want to exit now?\nYou left something important behind.", true},
         {"A secret cave has opened...", true}};
+        // clang-format on
     int& next = nextTestMessage;
     const Test& t = tests[next];
     next = (next + 1) % static_cast<int>(za::getArraySize(tests));

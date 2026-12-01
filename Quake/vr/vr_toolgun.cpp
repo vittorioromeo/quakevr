@@ -240,6 +240,7 @@ constexpr Spawnable spawnables[] = {
 // (QC vr_spawn_live): a wall torch hung on the wall aimed at, the free-standing flames props that hang where placed until
 // taken (QC VR_FlameProp_Setup); each with its light (vr_emissive.cpp's torch lights) and its crackle as on a map.
 #define QVR_FIRE(label, classname, model, lift, wall, needs) {"Fire", label, classname, model, lift, nullptr, 0.f, 0, false, false, false, -1, wall, needs},
+    // clang-format off
     QVR_FIRE("Wall Torch", "light_torch_small_walltorch", "progs/flame.mdl", 14.f, true, 0)
     QVR_FIRE("Large Flame", "light_flame_large_yellow", "progs/flame2.mdl", 8.f, false, 0)
     QVR_FIRE("Small Flame", "light_flame_small_yellow", "progs/flame2.mdl", 8.f, false, 0)
@@ -250,6 +251,7 @@ constexpr Spawnable spawnables[] = {
     QVR_FIRE("AD Tall Brazier", "ad_light_flame_brazier_tall", "progs/misc_braztall.mdl", 64.f, false, 2)
     QVR_FIRE("AD Flame Pyre", "ad_light_flame_pyre", "progs/misc_flame_big.mdl", 8.f, false, 2)
     QVR_FIRE("AD Long Wall Torch", "ad_light_torch_long_walltorch", "progs/misc_longtrch.mdl", 48.f, true, 2)
+    // clang-format on
 #undef QVR_FIRE
 #include "vr_ad_spawns.inc" // AD support
 #include "vr_ad_spawnitems.inc" // AD support

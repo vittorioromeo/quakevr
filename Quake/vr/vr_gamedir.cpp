@@ -449,9 +449,11 @@ Campaign campaigns[] = {
     {"mg3", "Dawn of the Machine", "start", 5, true, mg3Resources, countof(mg3Resources), 0, {}, {}, {}},
     // AD support: Arcane Dimensions, the latest release only (vr_ad.cpp; status 3: another version, refused); its
     // native support in progress (ARCANE_DIMENSIONS.md P1b): developer launch, vr_campaign_native ad
+    // clang-format off
     {"ad", "Arcane Dimensions", "start", 6, false, adResources, countof(adResources), 0, {},
         {nullptr, qvr::ad::versionStatus, qvr::ad::skipInFolder, true, qvr::ad::skipOutside, "the latest (1.80 patch 1)"},
         {}},
+    // clang-format on
     // Dwell v2.2 (DWELL.md P1b; vr_dwell.cpp), played by Copper's rules (vr_rules.cpp); the installer's <base>/dwell or
     // an owned root's dwell or dwellv2p2 folder. Experimental, like AD's: vr_campaign_native dwell
     {"dwell", "Dwell", "start", 7, false, dwellResources, countof(dwellResources), 0, {},

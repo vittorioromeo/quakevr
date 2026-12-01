@@ -125,6 +125,7 @@ constexpr LoadPort loadPorts[] = {
         &vr_reload_port_nail_radius, true},
     {modelmeta::Id::VLava, {6.9f, 0.f, -1.45f}, {&vr_reload_port_nail_x, &vr_reload_port_nail_y, &vr_reload_port_nail_z},
         &vr_reload_port_nail_radius, true},
+    // clang-format off
     {modelmeta::Id::VNail2, {7.2f, 5.17f, 1.76f},
         {&vr_reload_port_snail_x, &vr_reload_port_snail_y, &vr_reload_port_snail_z}, &vr_reload_port_snail_radius, true},
     {modelmeta::Id::VLava2, {7.2f, 5.17f, 1.76f},
@@ -143,6 +144,7 @@ constexpr LoadPort loadPorts[] = {
         {&vr_reload_port_npistol_x, &vr_reload_port_npistol_y, &vr_reload_port_npistol_z}, &vr_reload_port_npistol_radius, true},
     {modelmeta::Id::VNailPistolLava, {-0.6237f, 0.f, -2.934f}, // (its lava nails' look, nplava)
         {&vr_reload_port_npistol_x, &vr_reload_port_npistol_y, &vr_reload_port_npistol_z}, &vr_reload_port_npistol_radius, true},
+    // clang-format on
     // AD support: AD's Plasma Gun: its cell's well on its inner side (vr_adweapons.cpp plasmaSeat; vr_view.cpp magMounts).
     {modelmeta::Id::AdVrPlasma, {11.6f, 2.1f, 4.5f},
         {&vr_reload_port_adplasma_x, &vr_reload_port_adplasma_y, &vr_reload_port_adplasma_z}, &vr_reload_port_adplasma_radius,

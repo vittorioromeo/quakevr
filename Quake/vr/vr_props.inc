@@ -9,6 +9,7 @@
 // here and its default in props.txt's `defaults` block (archive/ROUND21.md's section says the rest).
 
 #ifdef QVR_PROP_KEY
+// clang-format off
 QVR_PROP_KEY(ID, "id")                       // the model ("" or "-1": a free slot)
 QVR_PROP_KEY(Mass, "mass")                   // kg; 0: estimated (its volume times a density for what it is); -1: a monster's head, its ragdoll's share (box3d::headPropMass)
 QVR_PROP_KEY(Inertia, "inertia")             // times the inertia of its box: how sluggishly it turns in the hand
@@ -17,6 +18,7 @@ QVR_PROP_KEY(ComY, "com_y")                  // centre of mass (a torch's head, 
 QVR_PROP_KEY(ComZ, "com_z")
 QVR_PROP_KEY(Throw, "throw")                 // times the hand's throw; 0: all of it, limited by its mass (throws by weight)
 QVR_PROP_KEY(GripMode, "grip")               // how it sits in the hand (vr_grip.hpp): 0 where taken; 1 fixed (Grip X..Roll);
+// clang-format on
                                              // 2 in the palm (a rock); 3 along the handle (a torch)
 QVR_PROP_KEY(GripX, "grip_x")                // Grip Mode 1: the model's origin in the right hand's frame, units (x forward,
 QVR_PROP_KEY(GripY, "grip_y")                // y left, z up; mirrored for the left hand); the others: an offset on top,

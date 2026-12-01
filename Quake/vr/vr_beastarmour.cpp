@@ -2713,10 +2713,12 @@ struct Target
 // (judged as made, armour.txt's tweaks off: the rottweiler's generator is the pre-beastfit one, kept bit for bit, his tweaks
 // finishing it (0.29 as made, 0.36 with them); the fiend's helmet, a dome over his low brow, 0.27 of his face as made)
 constexpr Target targets[] = {
+    // clang-format off
     {"progs/dog.mdl", 0.28f, {"chest", "pelvis"}},
     {"progs/ogre.mdl", 0.6f, {"pelvis", "chest", "upperarm_l", "upperarm_r", "forearm_l", "forearm_r", "thigh_l", "thigh_r", "shin_l", "shin_r"}},
     {"progs/wizard.mdl", 0.85f, {"pelvis", "chest", "arm_l", "arm_r", "tail1", "tail2", "tail3", "tail4"}},
     {"progs/demon.mdl", 0.45f, {"pelvis", "chest", "upperarm_l", "upperarm_r", "forearm_l", "forearm_r", "thigh_l", "thigh_r"}, 0.3f},
+    // clang-format on
 };
 
 // Pose `pose`'s vertices and outward normals (the triangles' summed, turned out from the middle).

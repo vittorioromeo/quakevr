@@ -1141,9 +1141,11 @@ constexpr struct
 {
     int key, base;
 } padAltButtons[] = {{K_RTRIGGER_ALT, K_RTRIGGER}, {K_LTRIGGER_ALT, K_LTRIGGER}, {K_ABUTTON_ALT, K_ABUTTON},
+    // clang-format off
     {K_BBUTTON_ALT, K_BBUTTON}, {K_XBUTTON_ALT, K_XBUTTON}, {K_YBUTTON_ALT, K_YBUTTON}, {K_RSHOULDER_ALT, K_RSHOULDER},
     {K_LSHOULDER_ALT, K_LSHOULDER}, {K_DPAD_UP_ALT, K_DPAD_UP}, {K_DPAD_DOWN_ALT, K_DPAD_DOWN},
     {K_DPAD_LEFT_ALT, K_DPAD_LEFT}, {K_DPAD_RIGHT_ALT, K_DPAD_RIGHT}, {K_LTHUMB_ALT, K_LTHUMB}, {K_RTHUMB_ALT, K_RTHUMB}};
+    // clang-format on
 
 // The bind a seat joining now gets on `key` (applyPadDefaults on the current seat's): padDefaults' command where it
 // applies, else nullptr (the current seat's own).

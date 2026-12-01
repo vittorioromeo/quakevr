@@ -180,16 +180,20 @@ constexpr SkinPatch rotaryFlashPatch{200, 242, 60, 102, 80, 59, 58};
 //   trigger (v_light.mdl's pieces of vertices 234, 403, 493), the trigger 0.6 up (his notes 2026-10-19: it hung 0.48 below
 //   the body, detached; vr_adweapon_models prints each grafted piece's least gap up to the body).
 const Recipe recipes[] = {
+    // clang-format off
     {"progs/v_shadaxe3.mdl#vr", {"progs/v_shadaxe3.mdl", 281, 292, 512, 128}, "frame0", {0.5949f, 0.2699f, 0.7571f},
         {0.6493f, 0.3939f, -0.6506f}, {0.3419f, 0.f, 0.9397f}, {0.9398f, 0.f, -0.3417f}, 0.85f, {16.1405f, -23.6240f, -36.1937f},
         {0.3710f, 0.04f, -3.0802f}, {257, -1, -1}, false, {0.f, 0.f, 0.f}, 0.f, {nullptr, 0, 0, 0, 0}, {-1, -1, -1},
+    // clang-format on
         {-2.997f, -1.6813f, -3.9006f}, false, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f}, "progs/v_axe.mdl", true, noRect, nullptr, -1,
         {0.f, 0.f, 0.f}},
     {"progs/v_shot3.mdl#vr", {"progs/v_shot3.mdl", 206, 238, 256, 256}, "fire1", {12.85f, 0.f, -1.f}, {0.f, 0.f, 1.f},
         {1.f, 0.f, 0.f}, {0.f, 0.f, 1.f}, 1.85f, {2.57f, 0.f, -8.6f}, {1.2f, 0.f, 2.8f}, {-1, -1, -1}, false, {0.f, 0.f, 0.f}, 0.f,
+        // clang-format off
         {"progs/v_shot2.mdl", 0, 0, 0, 0}, {151, 241, 281}, {-15.5775f, -4.6938f, -4.2402f}, false, {0.f, 0.f, 0.f},
         {0.f, 0.f, 0.f}, "progs/v_shot2.mdl", false, noRect, widowmakerParts, -1, {0.f, 0.f, 0.f}},
     {"progs/v_plasma.mdl#vr", {"progs/v_plasma.mdl", 786, 427, 128, 128}, "base1", {1.f, 0.f, 0.f}, {0.f, 0.f, 1.f},
+        // clang-format on
         {1.f, 0.f, 0.f}, {0.f, 0.f, 1.f}, 1.f, {-9.f, 0.f, -13.f}, {-0.5f, 0.f, 4.5f}, {78, 711, 409}, true, {1.f, 0.f, 0.f}, -5.33f,
         {"progs/v_light.mdl", 0, 0, 0, 0}, {234, 403, 493}, {-5.6211f, -9.3429f, -6.0018f}, false, {0.f, 0.f, 0.f},
         {0.f, 0.f, 0.f}, "progs/v_light.mdl", true, {1.f, 74.f, 31.f, 97.f, false}, plasmaParts, 493, {0.f, 0.f, 0.6f}},
@@ -226,9 +230,11 @@ const Recipe recipes[] = {
     //   times (101 long: 1.35 m at the slot's 0.34), the pole's point 20 along it (16 from the butt) where the axe's handle
     //   goes through the fist (1.72 0 0.63); then moved past the axe's corner (keepScale) so that slot 55's hand values,
     //   the axe's, close the fist round the pole. Its open faces kept open, as Dwell draws them.
+    // clang-format off
     {"progs/dw_lance.mdl#vr", {"progs/g_rail.mdl", 672, 464, 256, 256, "dwell"}, "fr_0", {0.3843f, 0.f, 0.9231f},
         {-0.9231f, 0.f, 0.3843f}, {0.3419f, 0.f, 0.9397f}, {-0.9397f, 0.f, 0.3419f}, 1.5f, {-4.73f, -0.15f, 23.63f},
         {1.72f, 0.f, 0.63f}, {-1, -1, -1}, false, {0.f, 0.f, 0.f}, 0.f, {nullptr, 0, 0, 0, 0}, {-1, -1, -1},
+    // clang-format on
         {-2.997f, -1.6813f, -3.9006f}, false, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f}, "progs/v_axe.mdl", true, noRect, nullptr,
         -1, {0.f, 0.f, 0.f}, 0, 0.f, {0.f, 0.f, 0.f}, -1, true, 0.34f},
     // - The Rotary Shotgun as a gauntlet (dwellwpn3; his notes 2026-11-21: "the same sort of grip as the super nailgun,

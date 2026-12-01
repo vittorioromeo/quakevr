@@ -99,10 +99,12 @@ za::Vector<Family> families()
     const za::Vector<za::String> mathCopy = {"Cross", "Wrap180", "Wrap", "AngleNorm", "SegDist", "SegmentDist",
                                              "Lerp", "Nlerp", "Clamp", "Smooth", "Ease", "clamp"};
     return {
+        // clang-format off
         {"geom-vec", "cpp", cppDef({"vec", "toGlm", "toVec"}, R"(\s*const\s+(?:float\s*\*|vec3_t))"),
          {{"vec", "toGlm", "toVec"}, true, true}, "geom::vec / geom::store (vr_geom.hpp)"},
         {"geom-math", "cpp", cppDef(geomMath), {geomMath, true, true}, "geom:: (vr_geom.hpp)"},
         {"rnd-wrapper", "cpp", cppDef(rnd), {rnd, true, true},
+        // clang-format on
          "vrand::range / vrand::xorshift* / vrand::lcg* (vr_random.hpp)"},
         {"strings-copy", "cpp", cppDef(strs), {strs, true, true},
          "strings:: (vr_strings.hpp), mdlbuild::nearestNormal, vrstats::quantileSorted"},
@@ -111,9 +113,11 @@ za::Vector<Family> families()
         {"qcvm-push", "cpp", {{R"(\bPR_PushQCVM\s*\()", false, "P"}}, {{"PR_PushQCVM"}},
          "progs::ServerVm vm; (vr_progs.hpp)"},
         {"player-edict", "cpp",
+         // clang-format off
          {{R"(\bEDICT_NUM\s*\(\s*1\s*\))", false, "E"}, {R"(\bsvs\.clients\s*\[\s*0\s*\]\s*\.edict\b)", false, "s"}},
          {{"EDICT_NUM", "svs.clients"}}, "progs::localPlayer() / progs::playerEdict() (vr_progs.hpp)"},
         {"cvar-by-name", "cpp", {{R"(\bCvar_VariableValue\s*\(\s*"vr_)", false, "C"}}, {{"Cvar_VariableValue"}},
+         // clang-format on
          "the cvar_t directly: vr_x.value"},
         // The QC reads a cvar or tunable by handle (QC/vr_cvars.qc; qvr_checks cvars_qc makes every used cvarh_<name>),
         // not by cvar("<name>"): a name lookup each call, and a misspelt or retired name nothing checks (QC/ad aside).
@@ -136,22 +140,28 @@ za::Vector<Family> families()
          {{"_Check"}, false, false, '='}, "VR_Test_Begin/Check/Verdict (QC/vr_testutil.qc) or the VR_AGT_* harness"},
         // The tests' one harness (docs/vr-port/TESTING.md, "Writing a test"; design review 7): no new hand-made
         // tallies, verdict lines or library copies.
+        // clang-format off
         {"qc-test-tally", "qc", {{R"([ \t]*float\s+\w*_(?:pass|passed|fail|failed|fails)\s*;)", true, ""}},
          {{"_pass", "_fail"}}, "VR_Test_Begin(Flags)/Check/Verdict's tally (QC/vr_testutil.qc)"},
         {"qc-test-verdict", "qc", {{R"("[^"\n]*%g passed,? %g failed)", false, "\""}}, {{"%g passed"}},
+        // clang-format on
          "VR_Test_Verdict (QC/vr_testutil.qc)"},
         {"cpp-test-verdict", "cpp", {{R"("[^"\n]*passed,? %(?:d|i|u|zu) failed)", false, "\""}}, {{"passed"}},
          "testkit::Tally / testkit::verdict (vr_testkit.hpp)"},
+        // clang-format off
         {"py-test-copy", "py", {{R"(def verdict\()", true, ""}, {R"("C:/OHWorkspace/qvr-kit")", false, "\""}},
          {{"def verdict(", "qvr-kit"}}, "qvrtest.Tally / qvrtest.KIT (Misc/quakevr/qvrtest.py)"},
         {"sh-test-copy", "sh", {{R"([ \t]*check\s*\(\s*\)\s*\{)", true, ""}}, {{"check"}},
+        // clang-format on
          "source qvrtest.sh: check / verdict (Misc/quakevr/qvrtest.sh)"},
         // The impact table (design review 4; ROUND23, "One impact-effect table"): a hit's blood, sparks or splinters
         // and what the thing is made of come from one row, not a new hand-built ladder.
+        // clang-format off
         {"qc-hit-fx", "qc", {{R"(\bparticle2\s*\([^;\n]*QVR_PARTICLE_PRESET_(?:BLOOD|SPARKS|WOODDUST)\b)", false, "p"}},
          {{"particle2"}}, "VR_ImpactFx / SpawnBlood / VR_HitBlood (QC/vr_crates.qc; the rows: Quake/vr/vr_impacts.cpp)"},
         {"qc-material-ladder", "qc", {{R"(\b(?:VR_Hit_Metal|VR_Crate_Wooden|VR_Hit_Armoured)\s*\()", false, "V"}},
          {{"VR_Hit_Metal", "VR_Crate_Wooden", "VR_Hit_Armoured"}},
+        // clang-format on
          "VR_MaterialOf (QC/vr_crates.qc) and the impact table's row"},
         {"qc-test-spawn", "qc", {{R"([ \t]*func_enemy_dispenser_use\s*\(\s*\)\s*;)", true, ""}},
          {{"func_enemy_dispenser_use"}}, "VR_Test_Spawn (QC/vr_testutil.qc): the tests' one spawner, impulse 241's"},

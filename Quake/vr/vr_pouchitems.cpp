@@ -85,6 +85,7 @@ struct PileShell
     float x, y, z, yaw, pitch;
 };
 constexpr PileShell pile[most] = {
+    // clang-format off
     {1.579f, -0.003f, 1.182f, 162.9f, -2.6f}, {1.364f, -1.000f, 1.151f, 152.7f, -0.4f},
     {1.847f, 1.236f, 1.180f, 145.0f, -2.5f}, {1.645f, -2.127f, 1.237f, 149.2f, -6.6f},
     {1.681f, 2.392f, 1.210f, 158.7f, -4.6f}, {1.503f, -0.019f, 1.922f, 46.0f, 3.4f},
@@ -95,6 +96,7 @@ constexpr PileShell pile[most] = {
     {1.194f, -0.968f, 2.572f, 44.8f, -1.9f}, {0.938f, -3.065f, 2.270f, 111.8f, 3.2f},
     {2.459f, 0.961f, 2.604f, 90.7f, 1.4f}, {1.437f, 1.542f, 2.656f, 101.1f, 5.1f},
     {1.649f, -2.970f, 2.703f, 103.7f, 3.4f}, {0.712f, -0.042f, 3.097f, 81.5f, -1.6f}};
+    // clang-format on
 constexpr float pileSize = 1.25f; // the held Size it was made at
 constexpr float pileDepth = 3.f;  // and its frame's depth (shapes[1])
 

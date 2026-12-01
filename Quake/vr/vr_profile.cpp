@@ -267,6 +267,7 @@ struct PhaseInfo
     bool gpu;
 };
 constexpr PhaseInfo phaseInfo[PhaseCount] = {{"xr wait", false}, {"xrWaitFrame", false}, {"commands", false},
+    // clang-format off
     {"server", false}, {"SV_Physics", false}, {"client read", false}, {"view entities", false}, {"screen", false},
     {"eye L", true}, {"eye R", true}, {"xr acquire", true}, {"xr release", true}, {"xr submit", true}, {"swap", false},
     {"run particles", false}, {"sound", false}, {"rigid bodies", false}, {"shadow maps", true}, {"world+brush", true},
@@ -274,6 +275,7 @@ constexpr PhaseInfo phaseInfo[PhaseCount] = {{"xr wait", false}, {"xrWaitFrame",
     {"translucent", true}, {"lights", true}, {"view model", true}, {"heat haze", true}, {"blob shadows", true},
     {"env cube", true}, {"bloom", true}, {"postprocess", true}, {"upscale", true}, {"ui", true}, {"hidden area", true},
     {"mirror", true}, {"spectator", true}, {"window view", true}, {"3D", true}};
+    // clang-format on
 
 // A scope name's phase (-1: none) and its perf recorder event kind (vr_perfrec.hpp's tagOf; -1: none).
 struct PhaseTag

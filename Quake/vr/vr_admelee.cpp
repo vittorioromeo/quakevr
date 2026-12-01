@@ -124,18 +124,22 @@ constexpr Weapon weapons[] = {
         &zombieSword, nullptr},
     {"progs/w_dguardsword.mdl", {-0.0255f, -17.3027f, 3.8216f}, {0.f, 0.9969f, -0.0784f}, {1.f, 0.f, -0.0009f}, false,
         &knightSword, nullptr},
+    // clang-format off
     {"progs/w_ogreham.mdl", {-0.5749f, 16.4152f, 1.6627f}, {0.1017f, -0.9851f, 0.1386f},
         {-0.9948f, -0.1008f, 0.0133f}, true, nullptr, &hammer},
     {"progs/w_ogremac.mdl", {0.0002f, 16.4026f, 1.7803f}, {-0.0002f, -0.9833f, 0.1820f}, {0.9996f, -0.0055f, -0.0284f},
+    // clang-format on
         false, nullptr, &mace},
     // (Kinds 7-10, QC VR_ADMELEE_PHANTOM.._JUDGE; the Phantom Swordsman's from Rogue's data, its first frame.)
     {"progs/sword.mdl", {10.738f, -7.879f, -11.0194f}, {-0.0036f, -0.0059f, 1.f}, {-0.0119f, 0.9999f, 0.0059f}, false,
         &phantomSword, nullptr},
     {"progs/w_dprincesword.mdl", {-0.0255f, -17.3005f, 3.8529f}, {0.f, 0.9969f, -0.0784f}, {1.f, 0.f, -0.0009f}, false,
         &knightSword, nullptr},
+    // clang-format off
     {"progs/w_justicesword.mdl", {-11.5218f, -3.2068f, 1.1592f}, {0.9696f, 0.2444f, -0.009f},
         {0.2414f, -0.9623f, -0.1253f}, false, &justiceSword, nullptr},
     {"progs/w_judgesword.mdl", {-14.752f, -4.1064f, 1.486f}, {0.9696f, 0.2444f, -0.009f}, {0.2414f, -0.9623f, -0.1253f},
+    // clang-format on
         false, &judgeSword, nullptr},
     // The death sergeant's flail (AD's gib lies flat: its handle from the pommel at 10.5 -11.3 to the chain's ring at
     // 3 -8.5; the hand 40% along it from the pommel).

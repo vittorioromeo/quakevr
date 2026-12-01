@@ -10,11 +10,13 @@ struct ToolgunCheatName
     const char* name;
 };
 constexpr ToolgunCheatName toolgunCheatNames[] = {{"God Mode", "God Mode"}, {"Noclip", "Noclip"}, {"Notarget", "Notarget"},
+    // clang-format off
     {"Fly", "Fly"}, {"All Weapons, Ammo and Keys", "All Weapons"}, {"Full Health and Armour", "Full Health"},
     {"Infinite Ammo", "Infinite Ammo"}, {"Kill All Monsters", "Kill Monsters"}, {"Freeze Monsters", "Freeze Monsters"},
     {"Die Now", "Die Now"}, {"Quick Save", "Quick Save"}, {"Quick Load", "Quick Load"}, {"Restart the Map", "Restart Map"},
     {"Props Made Since the Map Loaded", "Clear Props"}, {"Corpses and Ragdolls", "Clear Corpses"}, {"Everything", "Clear All"},
     {"Normal Speed", "Speed 1x"}, {"Half Speed", "Speed 1/2"}, {"Quarter Speed", "Speed 1/4"}, {"Pause the World", "Pause"}};
+    // clang-format on
 constexpr int toolgunCheatMax = static_cast<int>(sizeof(toolgunCheatNames) / sizeof(toolgunCheatNames[0]));
 
 // A row found on the cheats page: what it does (its command, its action or its switch's cvar).

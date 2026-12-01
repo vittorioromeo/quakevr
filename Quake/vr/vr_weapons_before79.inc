@@ -3,6 +3,8 @@
 // weapons.txt of 2026-11-21). A config's value still one of these is what was shipped, not a change of the player's:
 // takeGunVariants79 puts it back to today's default, so the slot takes its gun's (vr_gunvariants.inc).
 //   QVR_WEAPON_BEFORE79(slot, Enum, "value then")
+// A table, laid out by hand: not clang-formatted (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
+// clang-format off
 QVR_WEAPON_BEFORE79(11, TwoHFixedHandPitch, "0.0")
 QVR_WEAPON_BEFORE79(11, TwoHFixedHandRoll, "-86.399879")
 QVR_WEAPON_BEFORE79(11, TwoHFixedHandYaw, "-26.400011")
@@ -216,3 +218,4 @@ QVR_WEAPON_BEFORE79(15, RecoilRise, "1.875")
 QVR_WEAPON_BEFORE79(15, RecoilReturn, "0.07")
 QVR_WEAPON_BEFORE79(15, HapticPunch, "0.62411")
 QVR_WEAPON_BEFORE79(15, GunfxBarrelMask, "924:AAAAPQAAAAwHAAAAYA-_fAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8___________DAAAAAAAAAAAAAAAAAAAAAAAAA__AAAAAAAAAAAAAAAAAAAAAAAAAAA")
+// clang-format on

@@ -744,11 +744,13 @@ struct ThumbTurn
 // other way), and lifted off the palm 10-90 degrees, over the bar's near side (more for a thicker bar: a rope 1.5 units
 // thick takes about 20-30, a pole of 3 about 60-75).
 constexpr ThumbTurn thumbTurns[] = {{0.f, 0.f}, {15.f, 0.f}, {30.f, 0.f}, {45.f, 0.f}, {15.f, -15.f}, {30.f, -15.f},
+    // clang-format off
     {45.f, -15.f}, {30.f, 15.f}, {45.f, 15.f}, {0.f, -15.f}, {0.f, -45.f}, {15.f, -45.f}, {0.f, -60.f}, {15.f, -60.f},
     {30.f, -60.f}, {45.f, 0.f, 10.f}, {45.f, 0.f, 20.f}, {45.f, 0.f, 30.f}, {45.f, 0.f, 45.f}, {45.f, 0.f, 60.f},
     {45.f, 0.f, 75.f}, {45.f, 0.f, 90.f}, {55.f, 0.f, 10.f}, {55.f, 0.f, 20.f}, {55.f, 0.f, 30.f}, {55.f, 0.f, 45.f},
     {55.f, 0.f, 60.f}, {55.f, 0.f, 75.f}, {55.f, 0.f, 90.f}, {65.f, 0.f, 10.f}, {65.f, 0.f, 20.f}, {65.f, 0.f, 30.f},
     {65.f, 0.f, 45.f}, {65.f, 0.f, 60.f}, {65.f, 0.f, 75.f}, {65.f, 0.f, 90.f}};
+    // clang-format on
 constexpr int thumbTurnCount = static_cast<int>(sizeof(thumbTurns) / sizeof(thumbTurns[0]));
 constexpr int wideTurns = 10;
 constexpr int aroundTurns = 15;

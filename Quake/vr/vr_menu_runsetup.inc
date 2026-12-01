@@ -148,9 +148,11 @@ struct RunSetupGroup
     const char* ids[8];
 };
 constexpr RunSetupGroup runSetupGroups[] = {
+    // clang-format off
     {"Rules", {"startgun", "startmelee", "meleeonly", "glasscannon", "ironman"}},
     {"Enemies", {"armed", "rangedknights", "wildweapons", "armoredfoes", "allelites", "smartai", "enemycount", "enemyrandom"}},
     {"World", {"pickups"}},
+    // clang-format on
 };
 constexpr int runSetupGroupCount = static_cast<int>(sizeof(runSetupGroups) / sizeof(runSetupGroups[0]));
 

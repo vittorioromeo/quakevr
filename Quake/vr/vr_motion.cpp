@@ -97,6 +97,7 @@ namespace
 // Built before main (no first-call guard).
 const Choice any{"", "-"};
 const za::Vector<Category> categoryList = {
+    // clang-format off
     {{"slash", "Expected Slash"},
         {any, {"overhead", "Overhead"}, {"horizontal_ltr", "Horizontal L-R"}, {"horizontal_rtl", "Horizontal R-L"},
             {"diagonal_down_left", "Diagonal Down-L"}, {"diagonal_down_right", "Diagonal Down-R"},
@@ -139,11 +140,13 @@ const za::Vector<Category> categoryList = {
     {{"no_decapitation", "No Decapitation"},
         {any, {"stab", "Stab"}, {"pommel", "Pommel"}, {"hilt", "Hilt"}, {"flat", "Flat Slap"}, {"slow", "Too Slow"},
             {"body", "Body Slash"}, {"shoulder", "Shoulder Slash"}}},
+    // clang-format on
     // Slaps (QC vr_melee.qc VR_Melee_Slaps; archive/ROUND21.md, "Slaps"): an open hand swung across.
     {{"slap", "Expected Slap"}, {any, {"forehand", "Forehand"}, {"backhand", "Backhand"}}},
     // Neck snaps (archive/ROUND22.md, "Neck snap takes"): both hands holding the training dummy's head, neck or shoulders and
     // twisting; the take should (should not) snap its neck (vr_foegrab.cpp neckSnap: the "necksnap" event). eval.sh
     // replays them at the neck snap settings as set (the Hand Line).
+    // clang-format off
     {{"neck_snap", "Neck Snap Expected"},
         {any, {"head", "At the Head"}, {"neck", "At the Neck"}, {"push_pull", "Push-Pull"}, {"turn", "Turn"},
             {"tilt", "Tilt"}}},
@@ -186,6 +189,7 @@ const za::Vector<Category> categoryList = {
         {any, {"running_guard", "Running Guard (no charge)"}, {"running_shove", "Running Shove"},
             {"running_gun", "Running with Gun"}, {"walking", "Walking into Enemy"}, {"sidestep", "Sidestep Bump"},
             {"running_idle", "Running, Hands Relaxed"}, {"running_melee", "Running with a Melee Weapon Raised"}}},
+    // clang-format on
 };
 } // namespace
 

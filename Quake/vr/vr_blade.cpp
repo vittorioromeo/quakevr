@@ -58,6 +58,7 @@ struct Named
 
 // The blade's keys and the tip's offset, as vr_weapons.inc names them (vr_blade_dump).
 constexpr Named dumped[] = {{Key::MuzzleOffsetX, "MuzzleOffsetX"}, {Key::MuzzleOffsetY, "MuzzleOffsetY"},
+    // clang-format off
     {Key::MuzzleOffsetZ, "MuzzleOffsetZ"}, {Key::BladeNear, "BladeNear"}, {Key::BladeWidth, "BladeWidth"},
     {Key::BladeSpine, "BladeSpine"}, {Key::BladeSpine1Off, "BladeSpine1Off"}, {Key::BladeSpine1Side, "BladeSpine1Side"},
     {Key::BladeSpine2Off, "BladeSpine2Off"}, {Key::BladeSpine2Side, "BladeSpine2Side"},
@@ -69,6 +70,7 @@ constexpr Named dumped[] = {{Key::MuzzleOffsetX, "MuzzleOffsetX"}, {Key::MuzzleO
     {Key::BladeFrom, "BladeFrom"}, {Key::BladeFromOff, "BladeFromOff"}, {Key::BladeFromSide, "BladeFromSide"},
     {Key::BladeOrgX, "BladeOrgX"}, {Key::BladeOrgY, "BladeOrgY"}, {Key::BladeOrgZ, "BladeOrgZ"},
     {Key::BladeTipX, "BladeTipX"}, {Key::BladeTipY, "BladeTipY"}, {Key::BladeTipZ, "BladeTipZ"}};
+    // clang-format on
 
 // The curve's knots: the hand, the five points, the tip.
 [[nodiscard]] glm::vec2 knot(const Shape& s, int i)

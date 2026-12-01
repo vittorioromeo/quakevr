@@ -1851,10 +1851,12 @@ struct KnownPanel
     int width, height;
 };
 constexpr KnownPanel knownPanels[] = {
+    // clang-format off
     {"quest3s", 1832, 1920}, {"quest3", 2064, 2208}, {"questpro", 1800, 1920}, {"quest2", 1832, 1920},
     {"quest", 1440, 1600}, {"rifts", 1280, 1440}, {"rift", 1080, 1200}, {"index", 1440, 1600},
     {"vivepro2", 2448, 2448}, {"vivepro", 1440, 1600}, {"vive", 1080, 1200}, {"reverbg2", 2160, 2160},
     {"pico4", 2160, 2160}, {"beyond", 2560, 2560}, {"crystal", 2880, 2880},
+    // clang-format on
 };
 
 // The panel's pixels per eye: vr_xr_panel ("WxH"), else looked up by the headset's name; false if unknown.

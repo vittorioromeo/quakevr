@@ -1465,11 +1465,13 @@ bool panelSurface(touch::Surface& out)
         int key;
     };
     static constexpr Named names[] = {{"up", QVR_DOOM_KEY_UPARROW}, {"down", QVR_DOOM_KEY_DOWNARROW},
+        // clang-format off
         {"left", QVR_DOOM_KEY_LEFTARROW}, {"right", QVR_DOOM_KEY_RIGHTARROW}, {"fire", QVR_DOOM_KEY_FIRE},
         {"use", QVR_DOOM_KEY_USE}, {"escape", QVR_DOOM_KEY_ESCAPE}, {"enter", QVR_DOOM_KEY_ENTER},
         {"tab", QVR_DOOM_KEY_TAB}, {"strafeleft", QVR_DOOM_KEY_STRAFE_L}, {"straferight", QVR_DOOM_KEY_STRAFE_R},
         {"nextweapon", QVR_DOOM_KEY_NEXTWEAPON}, {"prevweapon", QVR_DOOM_KEY_PREVWEAPON},
         {"backspace", QVR_DOOM_KEY_BACKSPACE}};
+        // clang-format on
     for(const Named& n : names)
     {
         if(!q_strcasecmp(name, n.name))

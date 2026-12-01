@@ -132,10 +132,12 @@ void voxelise(const za::Vector<glm::vec3>& corners, Grid& g)
     };
     // The same 13 neighbours, in the original dz/dy/dx order. Interior cells need no bounds checks.
     constexpr Neighbour neighbours[]{
+        // clang-format off
         {-1, -1, -1, 1.73205f}, {0, -1, -1, 1.41421f}, {1, -1, -1, 1.73205f},
         {-1, 0, -1, 1.41421f}, {0, 0, -1, 1.f}, {1, 0, -1, 1.41421f},
         {-1, 1, -1, 1.73205f}, {0, 1, -1, 1.41421f}, {1, 1, -1, 1.73205f},
         {-1, -1, 0, 1.41421f}, {0, -1, 0, 1.f}, {1, -1, 0, 1.41421f}, {-1, 0, 0, 1.f}};
+        // clang-format on
     const auto pass = [&](int dir) {
         za::Array<int, 13> offsets;
         for(za::SizeT i = 0; i < offsets.size(); i++)

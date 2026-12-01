@@ -782,9 +782,11 @@ bool OpenXrBackend::createSystem()
                            gaze.supportsEyeGazeInteraction == XR_TRUE;
     }
     xrruntime::logLine(va("OpenXR: eye tracking (XR_EXT_eye_gaze_interaction): %s\n",
+        // clang-format off
         eyeGazeExtension    ? "on: the foveation follows the gaze while tracked, the lens centre otherwise (vr_foveated_gaze 1)"
         : !eyeGazeOffered   ? "not offered by the runtime"
         : eyeGazeAsked      ? "offered, but the system has no eye tracker (or it is not shared with the PC): the lens centre"
+        // clang-format on
                                         : "offered, not used (vr_foveated_gaze 0)"));
 
     // Required before creating an OpenGL (ES) session.

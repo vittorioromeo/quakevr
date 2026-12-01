@@ -1222,6 +1222,7 @@ void padTest_f()
         const cvar_t* flat; // nullptr: a bind (vr_bindings.cfg)
         int key;
     } layout[] = {{"fire (main hand)", nullptr, K_RTRIGGER}, {"fire / ironsight / parry (off hand)", nullptr, K_LTRIGGER},
+        // clang-format off
         {"jump", nullptr, K_ABUTTON}, {"alt layer", nullptr, K_BACK}, {"scoreboard", nullptr, K_RTHUMB_ALT},
         {"crouch / slide", &vr_flat_key_crouch, K_BBUTTON}, {"lie down", &vr_flat_key_prone, K_ABUTTON_ALT},
         {"reload", &vr_flat_key_reload, K_XBUTTON}, {"force grab", &vr_flat_key_grab, K_DPAD_RIGHT},
@@ -1232,6 +1233,7 @@ void padTest_f()
         {"quick grenade", &vr_flat_key_grenade, K_DPAD_DOWN}, {"next ammo", &vr_flat_key_ammo, K_XBUTTON_ALT},
         {"melee (punch)", &vr_flat_key_punch, K_RTHUMB}, {"attach", &vr_flat_key_attach, K_LSHOULDER_ALT},
         {"bullet time", &vr_flat_key_bullettime, K_RSHOULDER_ALT}};
+        // clang-format on
     for(const auto& l : layout)
     {
         const za::String bind = defaultBinding(l.key);

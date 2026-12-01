@@ -9,6 +9,8 @@
 //   QVR_TUNABLE_CYCLE(name, label, help, {value, "label"}...)
 //   QVR_TUNABLE_TEXT(name, label, help)  a text or a vector: set with tune in the console
 
+// A table, laid out by hand: not clang-formatted (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
+// clang-format off
 QVR_TUNABLE_GROUP("Weapons > Other")
 QVR_TUNABLE_SLIDER(vr_compat_muzzle, "Compat Muzzle", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 10.0f, "with another mod's progs, its shots start at the gun, not the player's head")
 QVR_TUNABLE_SLIDER(vr_2h_spread_reduction, "2h Spread Reduction", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "")
@@ -3297,3 +3299,4 @@ QVR_TUNABLE_SLIDER(vr_armrun_grace, "Grace Time", 0.1f, 2.0f, 0.05f, "%.2f s", 0
 QVR_TUNABLE_GROUP("Combat > Stealth AI")
 QVR_TUNABLE_SLIDER(vr_stealth_ambush_hear, "Ambushers Hear Your Shots Within", 0.0f, 1500.0f, 50.0f, "%.0f u", 0.0f, 4000.0f, "A shot of yours in line with a monster placed in ambush (the same room, clear air) and this near turns it to look at you; it wakes only on seeing you (Quake's ambush), at once within 120 units in sight. Round a corner or farther it stays deaf. 0: ambushers deaf to every noise (vr_stealth_ambush_hear).")
 QVR_TUNABLE_CYCLE(vr_stealth_share_fight, "Join an Ally Seen Fighting", "An Idle or Alert monster that sees an ally fighting you (hit, shooting, chasing you) in front of it, in line and within Monsters in Sight Join, joins the fight; ambushers excepted. Off: only at the moment the ally turned Hostile (vr_stealth_share_fight).", {0.0f, "Off"}, {1.0f, "On"})
+// clang-format on

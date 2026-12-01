@@ -57,12 +57,14 @@ struct KindInfo
     const char* colour;
 };
 static constexpr KindInfo kinds[] = {
+    // clang-format off
     {"sync", 0.f, "Cream"},          {"mark", 5.f, "Fuchsia"},        {"kill", 1.f, "Blue"},
     {"gib", 3.f, "Red"},             {"corpsegib", 1.5f, "Rose"},     {"multikill", 4.f, "Rose"},
     {"parry", 3.f, "Cyan"},          {"counter", 4.f, "Green"},       {"shoveparry", 4.f, "Mint"},
     {"bullettime", 4.f, "Purple"},   {"explosion", 3.f, "Yellow"},    {"barrel", 2.f, "Sand"},
     {"chain", 4.f, "Lemon"},         {"shotgrenade", 4.f, "Pink"},    {"axestick", 3.f, "Cocoa"},
     {"swing", 3.f, "Sky"},           {"grapplepull", 3.f, "Lavender"},
+    // clang-format on
 };
 
 [[nodiscard]] const KindInfo* kindInfo(const char* kind)

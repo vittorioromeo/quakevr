@@ -35,6 +35,7 @@ struct Check
 };
 
 constexpr Check checks[] = {
+    // clang-format off
     {"fgd", fgdgen, "runs Misc/trenchbroom/fgdgen.py (Python: skipped without it) with these arguments"},
     {"statics", checkStatics, "no function-local static/thread_local in Quake/vr that is not constexpr [files...]"},
     {"seat_state", checkSeatState, "no new mutable file-scope state in client-side code (splitscreen) [--accept | --tighten]"},
@@ -56,6 +57,7 @@ constexpr Check checks[] = {
     {"iw_markers", checkIwMarkers, "every change to an original Ironwail file carries a QVR marker (Misc/quakevr/iw_diff.py --check --strict; Python; docs/vr-port/IRONWAIL_ISOLATION.md)"},
     {"format", checkFormat, "the first-party files in scope are clang-formatted [--all | --fix | --base REF | files...] (Misc/quakevr/clang_checks.py; Python)"},
     {"tidy", checkTidy, "clang-tidy over the first-party files in scope, no finding past the baseline [--all | --fix | files...] (Misc/quakevr/clang_checks.py; Python; not in all)"},
+    // clang-format on
 };
 
 // How `all` reports a failure: how many of the check's last lines, the line after them, and whether it fails the build.
@@ -68,6 +70,7 @@ struct AllEntry
 };
 
 constexpr AllEntry allEntries[] = {
+    // clang-format off
     {"fgd", 0, "FGD CHECK FAILED (see docs/vr-port/MAPPING.md, 'Adding an entity')", false},
     {"statics", 12, "STATICS CHECK FAILED (see docs/vr-port/CODE_STYLE.md, 'Scratch buffers and caches')", true},
     {"seat_state", 12, "SEAT STATE CHECK FAILED (see docs/vr-port/SPLITSCREEN.md, 'The seat_state check')", true},
@@ -84,6 +87,7 @@ constexpr AllEntry allEntries[] = {
     {"cvar_areas", 12, "CVAR AREAS CHECK FAILED (run python Misc/quakevr/includes/gen_cvar_areas.py: Quake/vr/vr_cvars.hpp)", true},
     {"tunable_areas", 12, "TUNABLE AREAS CHECK FAILED (run python Misc/quakevr/includes/gen_tunable_areas.py: Quake/vr/vr_tunables.hpp)", true},
     {"gl_api", 12, "GL API CHECK FAILED (run python Misc/quakevr/includes/gen_q_glapi.py: Quake/q_gl.h)", true},
+    // clang-format on
     // Reporting only until B8 (host + audio) is 100% marked; then make it fatal like the rest.
     {"iw_markers", 12, "IW MARKERS CHECK FAILED (mark the change `// QVR: why`: docs/vr-port/IRONWAIL_ISOLATION.md; Misc/quakevr/iw_diff.py --check --strict lists them)", false},
     // The changed files only (since the merge base with origin/next). tidy is not here (minutes): qvr tidy, qvr_checks tidy.

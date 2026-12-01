@@ -52,16 +52,19 @@ constexpr Member memberTable[] = {
     {"monster_army_rocket", armyGroup}, {"monster_army_grenade", armyGroup}, {"monster_army_plasma", armyGroup},
     // Enforcers: id's, the infected; AD's defender, eliminator, pyro, fumigator, deflector and centurion (on its hover
     // board: a flyer).
+    // clang-format off
     {"monster_enforcer", enforcerGroup}, {"monster_base_enforcer", enforcerGroup},
     {"monster_enforcer_infected", enforcerGroup}, {"monster_defender", enforcerGroup},
     {"monster_eliminator", enforcerGroup}, {"monster_pyro", enforcerGroup}, {"monster_fumigator", enforcerGroup},
     {"monster_deflector", enforcerGroup}, {"monster_centurion", enforcerGroup},
+    // clang-format on
     // Knights: id's, the infected; AD's crossbow knight.
     {"monster_knight", knightGroup}, {"monster_knight_infected", knightGroup}, {"monster_dcrossbow", knightGroup},
     // Death knights: id's (AD's point knight), the infected, Dawn of the Machine's ranged knight; AD's death knight (and
     // its ghost, Quoth's death knight), death guard (Quoth's too). (The Dark Prince, the death knight's mesh
     // and size: AD's FGD calls it a "mini boss", as the baron, but its code is a plain monster's: 400 health, no boss
     // flags or script, placed in no map of AD's.)
+    // clang-format off
     {"monster_hell_knight", hknightGroup}, {"monster_hell_knight_infected", hknightGroup},
     {"monster_hell_pointknight", hknightGroup}, {"monster_ranged_knight", hknightGroup},
     {"monster_dknight", hknightGroup}, {"monster_dknightghost", hknightGroup}, {"monster_death_knight", hknightGroup},
@@ -79,6 +82,7 @@ constexpr Member memberTable[] = {
     {"monster_ogre_rocket", ogreGroup}, {"monster_ogre_flak", ogreGroup}, {"monster_hogre", ogreGroup},
     {"monster_hogremac", ogreGroup}, {"monster_hogreham", ogreGroup}, {"monster_ogre_fishing", ogreGroup},
     {"monster_ogre_fishing_ghost", ogreGroup}, {"monster_freddie", ogreGroup}, {"monster_edie", ogreGroup},
+    // clang-format on
     // Zombies: id's (AD's), AD's zombie knight, Dawn of the Machine's Shub zombie.
     {"monster_zombie", zombieGroup}, {"monster_zombiek", zombieGroup}, {"monster_szombie", zombieGroup},
     // Mummies: Dissolution of Eternity's (AD's).
@@ -96,11 +100,13 @@ constexpr Member memberTable[] = {
     {"monster_swampling", crawlerGroup}, {"monster_voreling", crawlerGroup}, {"monster_shalrathminion", crawlerGroup},
     // Scrags (id's, AD's, Nour's minions) and AD's gargoyle (the minotaur's minions) and gaunt (the judicator's, Quoth's
     // polyp).
+    // clang-format off
     {"monster_wizard", wizardGroup}, {"monster_nourminion", wizardGroup}, {"monster_gargoyle", wizardGroup},
     {"monster_minotaurminion", wizardGroup}, {"monster_gaunt", wizardGroup}, {"monster_judgeminion", wizardGroup},
     {"monster_polyp", wizardGroup},
     {"monster_excavator", wizardGroup}, // (Dwell's Construct, a flyer; DWELL.md P2b)
     {"monster_shalrath", shalrathGroup},
+    // clang-format on
     // Spawns: id's, Dawn of the Machine's slime; AD's boil.
     {"monster_tarbaby", tarbabyGroup}, {"monster_slime", tarbabyGroup}, {"monster_boil", tarbabyGroup},
     {"monster_kamikaze", tarbabyGroup}, // (Dwell's Kamikaze: it bursts on contact, as a spawn; DWELL.md P2b)
@@ -109,17 +115,20 @@ constexpr Member memberTable[] = {
     // Floating and flying: Dissolution of Eternity's wrath, overlord and sword; Scourge of Armagon's spike mine; Dawn of
     // the Machine's orb, ghost and Shub's seekers; AD's wraith (and its minions), lost soul, sentinel, sword, Jim
     // (Quoth's Bob).
+    // clang-format off
     {"monster_wrath", floaterGroup}, {"monster_super_wrath", floaterGroup}, {"monster_sword", floaterGroup},
     {"monster_spikemine", floaterGroup}, {"monster_orb", floaterGroup}, {"monster_ghost", floaterGroup},
     {"monster_shub_seeker", floaterGroup}, {"monster_wraith", floaterGroup}, {"monster_wraithminion", floaterGroup},
     {"monster_wraithminion2", floaterGroup}, {"monster_lostsoul", floaterGroup}, {"monster_sentinel", floaterGroup},
     {"monster_jim", floaterGroup}, {"monster_bob", floaterGroup},
+    // clang-format on
     // Machines: Scourge of Armagon's centroid; AD's seeker (the juggernaut), Floyd, sweeper, ball turret.
     {"monster_scourge", machineGroup}, {"monster_seeker", machineGroup}, {"monster_juggernaut", machineGroup},
     {"monster_floyd", machineGroup}, {"monster_sweeper", machineGroup}, {"monster_turretbal", machineGroup},
     // Bosses: Chthon and Shub (id's, Dawn of the Machine's, AD's), Armagon, the dragon, Hephaestus (the lava man; Dawn of
     // the Machine's too), the morph, Honey's spear knight, the bog lord (Quoth's gug); AD's eidolon, fire top, ice golem, judicator, mammoth, Nour
     // (Quoth's vermis).
+    // clang-format off
     {"monster_boss", bossGroup}, {"monster_boss_final", bossGroup}, {"monster_chthon", bossGroup},
     {"monster_oldone", bossGroup}, {"monster_oldone_new", bossGroup}, {"monster_shub", bossGroup},
     {"monster_shubupsd", bossGroup}, {"monster_shub_eye", bossGroup}, {"monster_armagon", bossGroup},
@@ -133,6 +142,7 @@ constexpr Member memberTable[] = {
     {"monster_xmas_elf", otherGroup}, {"monster_xmas_raindeer", otherGroup}, {"monster_xmas_santa", otherGroup},
     {"monster_santa", otherGroup}, {"monster_xmas_snowman", otherGroup}, {"monster_snowman", otherGroup},
     {"monster_decoy", otherGroup}, {"monster_fade", otherGroup},
+    // clang-format on
 };
 
 struct GroupInfo
@@ -264,11 +274,13 @@ struct HealthExample
     float health;
 };
 constexpr HealthExample healthExamples[] = {
+    // clang-format off
     {"monster_army", "Grunt", 30.f}, {"monster_knight", "Knight", 75.f}, {"monster_ogre", "Ogre", 200.f},
     {"monster_hell_knight", "Death Knight", 250.f}, {"monster_demon1", "Fiend", 300.f},
     {"monster_shalrath", "Vore", 400.f}, {"monster_minotaur", "Minotaur (AD)", 500.f},
     {"monster_shambler", "Shambler", 600.f}, {"monster_lava_man", "Hephaestus", 1500.f},
     {"monster_armagon", "Armagon", 2000.f}, {"monster_boss", "Chthon (left alone)", 3.f},
+    // clang-format on
 };
 constexpr int healthExampleCount = static_cast<int>(sizeof(healthExamples) / sizeof(healthExamples[0]));
 char healthExampleText[healthExampleCount][96];
@@ -373,6 +385,7 @@ void list_f()
 // forearms (his gun hands, 5 kg) hang on 1-2 kg upper arms and a zombie's whole arm is 2.4 kg, and a Box3D joint's spring
 // acts on its two bodies' own inertia: their hands lagged their goals.
 constexpr StruggleProfile struggleProfiles[] = {
+    // clang-format off
     {"monster_army", 1.f, 1.f, 30.f, 1.f},
     {"monster_enforcer", 1.1f, 0.9f, 80.f, 2.5f},
     {"monster_knight", 1.f, 1.1f, 75.f, 2.f},
@@ -396,6 +409,7 @@ constexpr StruggleProfile struggleProfiles[] = {
     {"monster_death_lord", 1.25f, 1.f, 400.f, 1.f},
     {"monster_death_guard", 1.2f, 1.f, 125.f, 1.f},
     {"monster_dprince", 1.3f, 1.f, 400.f, 1.f},
+    // clang-format on
 };
 // A struggling group's base profile: the one its members without a profile of their own struggle with (the author,
 // 2026-10-23: the minotaur, golem, drole and justice knight as the Dark Prince; AD's point knight, Dawn of the Machine's
@@ -407,9 +421,11 @@ struct StruggleBase
     const char* classname;
 };
 constexpr StruggleBase struggleBases[] = {
+    // clang-format off
     {armyGroup, "monster_army"}, {enforcerGroup, "monster_enforcer"}, {knightGroup, "monster_knight"},
     {hknightGroup, "monster_hell_knight"}, {minibossGroup, "monster_dprince"},
     {zombieGroup, "monster_zombie"}, {mummyGroup, "monster_mummy"}, {eliteknightGroup, "monster_dsergeant"},
+    // clang-format on
 };
 // Members of a struggling group left without a struggle: AD's centurion (on its hover board, a flyer), the death knight
 // ghost (AD's: no body to hold), Dawn of the Machine's Shub zombie (rising from the floor, scripted).

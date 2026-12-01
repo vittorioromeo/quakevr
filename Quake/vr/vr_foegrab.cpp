@@ -2360,8 +2360,10 @@ bool legCheck(int c, edict_t* player, edict_t* m, const VrMove& move, int mask)
     {
         legNote(c, !both && up >= level && up > toward ? "one hand: pull towards you (the lift takes both)" :
                    up >= level && up > toward ? (up >= liftNeed ? "pull straighter up" : "lift faster") :
+                   // clang-format off
                    toward < pullNeed                ? "pull towards you faster" :
                    toward < up                      ? "pull level" :
+                   // clang-format on
                                                       "pull further");
         return true;
     }
@@ -2415,9 +2417,11 @@ void throwCheck(int c, const TwoHands& t)
     if(vr_foegrab_throw.value == 0.f || time < hd.throwAgain || twist < vr_foegrab_throw_twist.value ||
         speed < vr_foegrab_throw_speed.value)
     {
+        // clang-format off
         throwNote(c, vr_foegrab_throw.value == 0.f            ? "Two-Hand Throw off" :
                      time < hd.throwAgain                     ? "just tried: wait" :
                      twist < vr_foegrab_throw_twist.value      ? "turn it over faster" :
+        // clang-format on
                                                                  "hands too slow");
         return;
     }

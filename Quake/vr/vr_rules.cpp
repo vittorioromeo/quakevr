@@ -159,9 +159,11 @@ int dwellSpawns(const char* classname)
 constexpr const char* dwellOwnedClashes[] = {"item_artifact_wetsuit"};
 
 constexpr Ruleset rulesets[] = {
+    // clang-format off
     {qvr::rules::ID, "Quake", nullptr, false, 0, never, {}, {}, {}, {}, nullptr, nullptr, {}, {}, {}, {}},
     {qvr::rules::MG, "Machine Games", nullptr, false, 0, never, {}, {}, {}, {}, nullptr, nullptr, {}, {}, {}, {}},
     {qvr::rules::AD, "Arcane Dimensions", "ad_", true, 2, qvr::ad::folderMounted, names(adNotSignals),
+    // clang-format on
         names(adNotSignalPrefixes), names(adWorldSignals), names(adOwnedClashes), VR_AD_SpawnsOutside,
         VR_AD_ToolgunSpawnsOutside, {}, {}, names(adMadeFor), names(adKeptOurs)},
     // Copper's (DWELL.md 5.2, P1b): its code is in the progs (QC/copper, cu_<name>), so it is detected with no data

@@ -405,6 +405,7 @@ constexpr MagProp magProps[] = {
     {&vr_reload_well_##k##_x, &vr_reload_well_##k##_y, &vr_reload_well_##k##_z, &vr_reload_well_##k##_pitch,         \
         &vr_reload_well_##k##_yaw, &vr_reload_well_##k##_roll}
 constexpr MagMount magMounts[] = {
+    // clang-format off
     {modelmeta::Id::VNail, "progs/vr_mag_on_v_nail.mdl", "8.8071 1.7302 -0.3806", "progs/vr_magwell_on_v_nail.mdl", {6.9f, 0.f, -1.45f},
         {7.36f, 0.f, -4.72f}, QVR_WELL_OFFSETS(nail), 0},
     {modelmeta::Id::VLava, "progs/vr_mag_on_v_lava.mdl", "8.8071 1.7302 -0.3806", "progs/vr_magwell_on_v_lava.mdl", {6.9f, 0.f, -1.45f},
@@ -417,6 +418,7 @@ constexpr MagMount magMounts[] = {
         {11.6f, 0.f, -0.6f}, QVR_WELL_OFFSETS(light), 2},
     {modelmeta::Id::VPlasma, "progs/vr_mag_on_v_light_plasma.mdl", "7.0097 0.5622 3.9392", "progs/vr_magwell_on_v_light_plasma.mdl", {11.6f, 0.f, 3.f},
         {11.6f, 0.f, -0.6f}, QVR_WELL_OFFSETS(light), 2},
+    // clang-format on
     // AD support: AD's Plasma Gun (vr_adweapons.cpp): the lightning gun's cell and well turned out of its inner side (+y),
     // into the receiver made there; it pops out sideways (QC VR_Reload_MagOutWay: the way the well faces). Seated 0.6 further
     // out than the lightning gun's would be (his VR notes 2026-10-18: it shows a little more; vr_adweapons.cpp plasmaSeat).
@@ -4986,6 +4988,7 @@ int drawGroup(const entity_t* e)
 #define QVR_DRAW_RANGE(member, group) \
     Range{offsetof(Entities, member) / sizeof(ViewEntity), sizeof(Entities::member) / sizeof(ViewEntity), group}
     static constexpr Range ranges[] = {QVR_DRAW_RANGE(weapon, VR_DRAW_HELD), QVR_DRAW_RANGE(weaponMorph, VR_DRAW_HELD),
+        // clang-format off
         QVR_DRAW_RANGE(hand, VR_DRAW_HANDS), QVR_DRAW_RANGE(holster, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(holsterSlot, VR_DRAW_HOLSTERED),
         QVR_DRAW_RANGE(holsterButton, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldButton, VR_DRAW_LYING),
         QVR_DRAW_RANGE(holsterFrontButton, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldFrontButton, VR_DRAW_LYING),
@@ -5004,6 +5007,7 @@ int drawGroup(const entity_t* e)
         QVR_DRAW_RANGE(enemyFlash, VR_DRAW_OTHER), QVR_DRAW_RANGE(adBolt, VR_DRAW_HELD), QVR_DRAW_RANGE(attach, VR_DRAW_HELD),
         QVR_DRAW_RANGE(holsterAttach, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldAttach, VR_DRAW_LYING),
         QVR_DRAW_RANGE(rail, VR_DRAW_HELD), QVR_DRAW_RANGE(holsterRail, VR_DRAW_HOLSTERED), QVR_DRAW_RANGE(worldRail, VR_DRAW_LYING)};
+        // clang-format on
 #undef QVR_DRAW_RANGE
     // Every member in a range (the heavy revolver's parts were not: drawn as OTHER, flatscreen play's model FOV missed them).
     static_assert(
