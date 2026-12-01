@@ -6,7 +6,7 @@
 // raised) kicked on its weapon: first a kick to learn the foot's path off him (the game's footPath at the blow, in his
 // level frame), then `runs` kicks each at a fresh grunt moved sideways so its weapon's middle lies on that path; the same
 // for jumping kicks (pressed airFrames into a jump). Each kick: 1) the game asked its weapon (VR_AG_BlowOnWeapon with the
-// foot) and it was disarmed (vr_ag_prop cleared); 2) the kick still shoved it (its travel); 3) a jumping kick's strike
+// foot) and it was disarmed (one weapon fewer in its hands); 2) the kick still shoved it (its travel); 3) a jumping kick's strike
 // speed vr_flat_kick_strike_speed times vr_flat_kick_jump_push, a ground one's the tunable's; 4) (kickmelee2) the foot on its
 // body a punch's melee hit (VR_FlatKick_Melee: a blow landed, its hit zone, damage). Each grunt is held still from its
 // spawn till the blow (its yaw kept, its think put off: no idle turn or frames moving its gun). Seeded (rollSeed) before each kick. Each wait is a condition; a wait past giveUp frames is a FAIL "timed out". Ends "flat_kick_disarm_test: N passed,
@@ -15,6 +15,7 @@
 #include "vr_flatkick.hpp"
 #include "q_limits.h"
 #include "tunables/vr_tunables_flat.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
 #include <glm/geometric.hpp>
 #include "common.h"
 #include "cmd.h"
@@ -87,6 +88,9 @@ struct DisarmTest
     float travel{0.f};
     float standZ{0.f}; // his origin's height where he stood for the kick
     float aimConeWas{40.f};
+    // kickmelee3: one weapon each (vr_agrunt_repl_dual, vr_agrunt_dual_chance 0 while it runs): a grunt rolled two (some spawns)
+    // stands and holds them otherwise, so its placing and the foot's body hit missed; restored at the end.
+    float replDualWas{0.f}, dualChanceWas{0.f};
     bool holding{false};
     glm::vec3 hold{0.f}; // a jumping kick's grunt held here till the blow (its weapon at the foot's height)
     // kickmelee2: still from its spawn (its idle turn moved its gun 36-67 units ahead between spawns): its yaw held and its
@@ -98,7 +102,11 @@ struct DisarmTest
     float lastMove{0.f};
     int still{0};              // ... frames it has stayed still (its drawn pose caught up with a move)
     int placings{0};           // placings of this grunt (again while its gun is off where it was put)
-    bool seenUnarmed{false};   // seen without a weapon since the blow (once disarmed it may pick one up off the floor)
+    // kickmelee3: weapons in its hands (vr_ag_prop, vr_ag_prop2) before the kick, and the fewest seen since the blow (once
+    // disarmed it may pick one up off the floor). A grunt with two keeps the other (VR_AG_DropHeld's settle into its first
+    // hand), so "unarmed" alone read a two-weapon grunt's disarm as none.
+    int heldBefore{0};
+    int heldLeast{0};
     Path path[2];      // [0] ground, [1] jumping
     int disarmed[2]{0, 0};
     testkit::Tally tally;
@@ -173,6 +181,14 @@ void check(bool ok, const char* what)
     }
     const int prop = progs::fieldInt(g, ofs);
     return prop != 0 ? PROG_TO_EDICT(prop) : nullptr;
+}
+
+// How many weapons it holds (vr_ag_prop, vr_ag_prop2).
+[[nodiscard]] int heldOf(edict_t* g)
+{
+    const int second = progs::fields().vr_ag_prop2;
+    const bool two = weaponOf(g) && second >= 0 && progs::fieldInt(g, second) != 0;
+    return weaponOf(g) ? (two ? 2 : 1) : 0;
 }
 
 [[nodiscard]] glm::vec3 middleOf(const edict_t* e)
@@ -261,11 +277,11 @@ void watched(DisarmTest& t, edict_t* g)
 {
     const GameReport& r = gameReport();
     const bool jump = jumpRun(t);
-    const bool armed = !t.seenUnarmed; // (unarmed once after the blow: a gun picked up off the floor later is another matter)
-    Con_Printf("%s: kick %d (%s): monsters near %d, weapons asked %d, disarms %d -> %d, parried %d, strike %.1f m/s, still armed "
-               "%d, travel %.1f\n",
+    const bool armed = t.heldLeast >= t.heldBefore; // (one fewer once after the blow: one picked up later is another matter)
+    Con_Printf("%s: kick %d (%s): monsters near %d, weapons asked %d, disarms %d -> %d, parried %d, strike %.1f m/s, weapons held "
+               "%d -> %d, travel %.1f\n",
         name, t.kick, jump ? "jumping" : "ground", r.weaponNear, r.weaponTries - t.triesWas, t.disarmsWas, r.disarms, r.parried,
-        r.strikeSpeed, armed ? 1 : 0, t.travel);
+        r.strikeSpeed, t.heldBefore, t.heldLeast, t.travel);
     if(calibration(t))
     {
         return;
@@ -275,10 +291,15 @@ void watched(DisarmTest& t, edict_t* g)
     check(disarmed, va("%s kick %d on its weapon disarms the grunt (the punch's strike test)", jump ? "a jumping" : "a ground", t.kick));
     check(t.travel >= shovedLeast, va("%s kick %d still shoves the grunt (%.1f units)", jump ? "the jumping" : "the ground", t.kick, t.travel));
     // kickmelee2: the foot on its body is a punch's melee hit (VR_FlatKick_Melee: T_Damage_VRMelee with the foot's blow).
-    Con_Printf("%s: kick %d: the foot's melee hits %d, landed %d, zone %.0f, damage %.1f\n", name, t.kick, r.footMelee - t.meleeWas,
-        r.footLanded - t.landedWas, r.footZone, r.footDamage);
+    Con_Printf("%s: kick %d: the foot's melee hits %d, landed %d, zone %.0f, damage %.1f (dealt %.1f; plates type %.0f took %.1f)\n",
+        name, t.kick, r.footMelee - t.meleeWas, r.footLanded - t.landedWas, r.footZone, r.footDamage, r.footAsked, r.footPlates,
+        r.footPlated);
     check(r.footMelee == t.meleeWas + 1 && r.footLanded == t.landedWas + 1 && r.footZone >= 0.f,
         va("%s kick %d on its body is a melee hit (a blow landed, its hit zone read)", jump ? "the jumping" : "the ground", t.kick));
+    // kickmelee3: and it hurt, or its armour plates took it (vr_agarmor: a plated chest takes a jumping kick's 4.5 whole, as
+    // it takes a punch's: VR_AgArmor_Damage).
+    check(r.footLanded == t.landedWas + 1 && (r.footDamage > 0.f || r.footPlated > 0.f),
+        va("%s kick %d on its body hurts it, or its armour plates take the blow", jump ? "the jumping" : "the ground", t.kick));
     const float want = za::max(0.f, vr_flat_kick_strike_speed.value) * (jump ? za::max(0.f, vr_flat_kick_jump_push.value) : 1.f);
     check(r.jump == jump && za::abs(r.strikeSpeed - want) < 0.01f,
         va("%s kick's strike speed is %.2f m/s (vr_flat_kick_strike_speed%s)", jump ? "a jumping" : "a ground", want,
@@ -369,6 +390,8 @@ void watched(DisarmTest& t, edict_t* g)
                 t.triesWas = r.weaponTries;
                 t.meleeWas = r.footMelee;
                 t.landedWas = r.footLanded;
+                t.heldBefore = heldOf(EDICT_NUM(t.ent));
+                t.heldLeast = t.heldBefore;
                 t.from = geom::vec(EDICT_NUM(t.ent)->v.origin);
                 t.travel = 0.f;
                 srvrandom::seedNow(seed);
@@ -421,7 +444,7 @@ void watched(DisarmTest& t, edict_t* g)
                 }
                 t.holding = false;
                 t.turnHeld = false;
-                t.seenUnarmed = weaponOf(EDICT_NUM(t.ent)) == nullptr;
+                t.heldLeast = za::min(t.heldBefore, heldOf(EDICT_NUM(t.ent)));
                 edict_t* g = EDICT_NUM(t.ent);
                 if(!g->free && g->v.nextthink > static_cast<float>(qcvm->time) + 0.5f)
                 {
@@ -441,7 +464,7 @@ void watched(DisarmTest& t, edict_t* g)
             if(g && !g->free)
             {
                 const glm::vec3 d = geom::vec(g->v.origin) - t.from;
-                t.seenUnarmed = t.seenUnarmed || weaponOf(g) == nullptr;
+                t.heldLeast = za::min(t.heldLeast, heldOf(g));
                 t.travel = za::max(t.travel, glm::length(glm::vec3(d.x, d.y, 0.f)));
             }
             if(t.frames >= watchFrames && !busy() && cl.onground)
@@ -473,6 +496,7 @@ void finish()
     DisarmTest& t = dt;
     Con_Printf("%s: disarmed: ground %d of %d, jumping %d of %d\n", name, t.disarmed[0], t.runs, t.disarmed[1], t.runs);
     Cbuf_AddText(va("-jump\nvr_debug_stamina_hold 0; vr_stamina_set 1; vr_test_spawn_facing 0; vr_flat_kick_aim_cone %g\n", t.aimConeWas));
+    Cbuf_AddText(va("vr_agrunt_repl_dual %g; vr_agrunt_dual_chance %g\n", t.replDualWas, t.dualChanceWas));
     t.tally.verdict(name);
     t.on = false;
 }
@@ -482,6 +506,9 @@ void disarmTest_f()
     dt = DisarmTest{};
     dt.on = true;
     dt.aimConeWas = vr_flat_kick_aim_cone.value;
+    dt.replDualWas = vr_agrunt_repl_dual.value;
+    dt.dualChanceWas = vr_agrunt_dual_chance.value;
+    Cbuf_AddText("vr_agrunt_repl_dual 0; vr_agrunt_dual_chance 0\n");
     if(Cmd_Argc() >= 2)
     {
         dt.runs = za::clamp(Q_atoi(Cmd_Argv(1)), 1, 20);

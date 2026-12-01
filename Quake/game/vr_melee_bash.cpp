@@ -1834,10 +1834,13 @@ float VR_FlatKick_Melee (int xEnt, glm::vec3 xAt, glm::vec3 xFwd, float xDmg)
 	report.footMelee++;
 	const float blowsWas = G->vr_melee_blows;
 	const float healthWas = E(xEnt)->health;
+	report.footAsked = xDmg;
+	report.footPlates = E(xEnt)->vr_ar_type;
 	const float r = qc::T_Damage_VRMelee (Ent (xEnt), G->self, G->self, xDmg); // (last: an explosive box removed by it)
 	report.footLanded += (G->vr_melee_blows > blowsWas && G->vr_melee_blow_on.ofs () == xEnt) ? 1 : 0;
 	report.footZone = G->hit_time == G->time ? G->hit_zone : -1.0f;
 	report.footDamage = healthWas - E(xEnt)->health;
+	report.footPlated = report.footPlates > 0.0f ? G->vr_ar_last_save : 0.0f; // (VR_AgArmor_Damage sets it when plated)
 	qc::VR_Hit_End ();
 	G->vr_melee_blunt = bluntWas;
 	G->vr_melee_slap = slapWas;

@@ -219,6 +219,7 @@ int addedThisFrame = 0;
 int addedFrame = -1;
 int goreFrame = -1; // the host frame gore::frame last ran in
 long long bakedAtOnce = 0; // marks baked straight into the permanent layer (MarkOptions::bakeNow), never live (vr_decal_count)
+long long pushedEver = 0;  // seat-shared: the world's marks laid since start-up (laidCount)
 
 // ---- The atlas ---------------------------------------------------------------------------------
 
@@ -1233,6 +1234,7 @@ void pushDecal(Decal&& d, const za::Vector<Corner>& tris, int max)
         decals.setCapacity(static_cast<za::SizeT>(max));
     }
     Decal& slot = decals.pushBack();
+    pushedEver++;
     za::Vector<Corner> buffer = ZA_MOVE(slot.tris);
     za::Vector<za::U32> bucketBuffer = ZA_MOVE(slot.buckets);
     za::Vector<za::U32> reachBuffer = ZA_MOVE(slot.reach);
@@ -3131,6 +3133,11 @@ void removeOn(int id, const glm::vec3& lo, const glm::vec3& hi)
 int liveCount()
 {
     return static_cast<int>(decals.size());
+}
+
+long long laidCount()
+{
+    return pushedEver + bakedAtOnce;
 }
 
 void liveStamps(za::Vector<permdecals::Stamp>& out)
