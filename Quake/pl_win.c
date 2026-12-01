@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "q_defs.h"
 #include <string.h>
 #include "strl_fn.h"
@@ -33,6 +34,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "SDL_video.h"
 #include "vr/vr_api_runtime.h"
 #include "q_windows.h"
+// QVR END: includes
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_syswm.h>
@@ -44,7 +46,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // QVR: the exe's "icon" resource (Windows/QuakeVR.ico), loaded at the system's large and small icon
 // sizes so the title bar, taskbar and alt-tab pick the matching frame instead of a rescaled 32x32
 static HICON icon;
-static HICON icon_small;
+static HICON icon_small; // QVR
 
 void PL_SetWindowIcon (void)
 {
@@ -53,10 +55,13 @@ void PL_SetWindowIcon (void)
 	HWND hwnd;
 
 	handle = GetModuleHandle(NULL);
+// QVR BEGIN: the icons and the crash report in the error dialog
+// QVR: the large and small icons
 	if (!icon)
 		icon = (HICON) LoadImage(handle, "icon", IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), 0);
 	if (!icon_small)
 		icon_small = (HICON) LoadImage(handle, "icon", IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0);
+// QVR END
 
 	if (!icon)
 		return;	/* no icon in the exe */
@@ -69,13 +74,16 @@ void PL_SetWindowIcon (void)
 	hwnd = wminfo.info.win.window;
 #ifdef _WIN64
 	SetClassLongPtr(hwnd, GCLP_HICON, (LONG_PTR) icon);
+// QVR: the small icon
 	if (icon_small)
 		SetClassLongPtr(hwnd, GCLP_HICONSM, (LONG_PTR) icon_small);
 #else
 	SetClassLong(hwnd, GCL_HICON, (LONG) icon);
+// QVR: the small icon
 	if (icon_small)
 		SetClassLong(hwnd, GCL_HICONSM, (LONG) icon_small);
 #endif
+// QVR: the large and small icons
 	SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM) icon);
 	SendMessage(hwnd, WM_SETICON, ICON_SMALL, (LPARAM) (icon_small ? icon_small : icon));
 }
@@ -83,10 +91,13 @@ void PL_SetWindowIcon (void)
 void PL_VID_Shutdown (void)
 {
 	DestroyIcon(icon);
+// QVR BEGIN: the icons and the crash report in the error dialog
+// QVR: free the icons
 	icon = NULL;
 	if (icon_small)
 		DestroyIcon(icon_small);
 	icon_small = NULL;
+// QVR END
 }
 
 #define MAX_CLIPBOARDTXT	MAXCMDLINE	/* 256 */
@@ -120,12 +131,13 @@ char *PL_GetClipboardData (void)
 	return data;
 }
 
-static wchar_t error_buffer[4096];
+static wchar_t error_buffer[4096]; // QVR: the crash report's path fits
 static char error_text[4096];
 
 void PL_ErrorDialog(const char *errorMsg)
 {
 	wchar_t *msg;
+	// QVR BEGIN: the icons and the crash report in the error dialog
 	if (VR_ErrorDialogSuppressed (errorMsg)) // QVR: automated test runs quit on an error instead of waiting on a dialog
 		return;
 	if (VR_LastCrashReport ()[0]) // QVR: where its report is (Sys_ReportError, VR_ErrorReport)
@@ -137,10 +149,11 @@ void PL_ErrorDialog(const char *errorMsg)
 			errorMsg, report, (int)(len > 4 ? len - 4 : len), report);
 		errorMsg = error_text;
 	}
+	// QVR END
 	if (!MultiByteToWideChar (CP_UTF8, 0, errorMsg, -1, error_buffer, countof (error_buffer)))
 		msg = L"An unknown error occurred";
 	else
 		msg = error_buffer;
-	MessageBoxW (NULL, msg, L"Quake VR: UNLEASHED - Error", MB_OK | MB_SETFOREGROUND | MB_ICONSTOP);
+	MessageBoxW (NULL, msg, L"Quake VR: UNLEASHED - Error", MB_OK | MB_SETFOREGROUND | MB_ICONSTOP); // QVR: the product's name
 }
 

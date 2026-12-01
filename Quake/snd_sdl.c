@@ -22,6 +22,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 #include <string.h>
 #include "strl_fn.h"
@@ -34,6 +35,7 @@
 #include "SDL_platform.h"
 #include "SDL_stdinc.h"
 #include "SDL_version.h"
+// QVR END
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
@@ -43,7 +45,7 @@
 
 static int	buffersize;
 
-// QVR: the system's default output device as SDL reports it at init (SDL_GetDefaultAudioInfo, SDL 2.24): what the
+// QVR BEGIN: the system's default output device as SDL reports it at init (SDL_GetDefaultAudioInfo, SDL 2.24): what the
 // stream is converted to (Virtual Desktop's own device is 48 kHz). The log used to name device 0, not the default.
 static struct
 {
@@ -58,6 +60,7 @@ const char *SNDDMA_DefaultDevice (int *rate, int *channels)
 	return snd_default.name;
 }
 
+// QVR END
 
 static void SDLCALL paint_audio (void *unused, Uint8 *stream, int len)
 {
@@ -166,6 +169,7 @@ qboolean SNDDMA_Init (dma_t *dma)
 			desired.freq, desired.samples, desired.channels);
 
 	driver = SDL_GetCurrentAudioDriver();
+	// QVR BEGIN: the default output device as SDL reports it
 	{
 		char *defname = NULL;
 		SDL_AudioSpec defspec;
@@ -190,16 +194,17 @@ qboolean SNDDMA_Init (dma_t *dma)
 		}
 		device = snd_default.name;
 	}
+	// QVR END
 	q_snprintf(drivername, sizeof(drivername), "%s - %s",
 		driver != NULL ? driver : "(UNKNOWN)",
 		device != NULL ? device : "(UNKNOWN)");
 	buffersize = shm->samples * (shm->samplebits / 8);
 	Con_Printf ("SDL audio driver: %s, %d bytes buffer\n", drivername, buffersize);
-	if (snd_default.rate)
+	if (snd_default.rate) // QVR: the device own rate and channels
 		Con_Printf ("SDL audio device: %d Hz, %d channels (the mix's %d Hz %d-bit converted by SDL)\n",
 			snd_default.rate, snd_default.channels, shm->speed, shm->samplebits);
 
-	shm->buffer = (unsigned char *) VR_HeapCalloc (1, buffersize);
+	shm->buffer = (unsigned char *) VR_HeapCalloc (1, buffersize); // QVR: the counted heap (vr_alloc_sites)
 	if (!shm->buffer)
 	{
 		SDL_CloseAudio();
@@ -227,7 +232,7 @@ void SNDDMA_Shutdown (void)
 		SDL_CloseAudio();
 		SDL_QuitSubSystem(SDL_INIT_AUDIO);
 		if (shm->buffer)
-			VR_HeapFree (shm->buffer);
+			VR_HeapFree (shm->buffer); // QVR: the counted heap (vr_alloc_sites)
 		shm->buffer = NULL;
 		shm = NULL;
 	}

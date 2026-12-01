@@ -505,6 +505,7 @@
         row(opt::vr_flat_mantle_look_max),
         row(opt::vr_flat_mantle_time),
         row(opt::vr_flat_mantle_grunt_delay),
+        row(opt::vr_flat_mantle_fp),
         row(opt::vr_flat_ladder),
         row(opt::vr_flat_rope),
         row(opt::vr_flat_slide),

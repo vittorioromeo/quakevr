@@ -172,11 +172,11 @@ def analyse(base):
             r["rem"] += len(rem)
             lo, hi = s - 1, s + max(n, 1)
             near = [i for i in range(lo, hi + 1) if i in marks or i in blocks]
-            mk = bool(near)
-            if exists and mk:
+            mk = bool(near) or not exists  # a deleted file is a deliberate removal: nothing to mark
+            if mk:
                 r["marked"] += 1
                 r["mlines"] += len(add) + len(rem)
-                if len(add) >= BLOCK_MIN and not any(i in blocks for i in range(s, s + max(n, 1))):
+                if exists and len(add) >= BLOCK_MIN and not any(i in blocks for i in range(s, s + max(n, 1))):
                     weak.append((p, s, len(add)))
             elif exists:
                 unmarked.append((p, s, len(add), len(rem), include_only(h)))

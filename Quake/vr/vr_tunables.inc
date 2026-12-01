@@ -2218,6 +2218,13 @@ QVR_TUNABLE(vr_flat_kick_jump_foot_roll, "-50") // Jumping kick: degrees the kic
 QVR_TUNABLE(vr_flat_kick_jump_stamina, "1.2") // Jumping kick: its stamina, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_push, "1.2") // Jumping kick: its push, times the ground kick's.
 QVR_TUNABLE(vr_flat_kick_jump_damage, "1.2") // Jumping kick: its damage, times the ground kick's.
+QVR_TUNABLE(vr_flat_kick_stomp_pitch, "60") // Stomp (kickstomp): the camera's pitch (degrees down) from which the kick key stomps instead of kicking (on the ground; 90: never).
+QVR_TUNABLE(vr_flat_kick_stomp_ahead, "14") // Stomp: units ahead of the player's middle where the foot comes down.
+QVR_TUNABLE(vr_flat_kick_stomp_radius, "20") // Stomp: units around that spot a knocked-down enemy or a corpse must lie within to be stomped.
+QVR_TUNABLE(vr_flat_kick_stomp_damage, "1") // Stomp: its damage, times a punch's (Melee: Fist Damage times the melee multiplier and quad's).
+QVR_TUNABLE(vr_flat_kick_stomp_stamina, "0.5") // Stomp: its stamina, times the front kick's (a miss pays Blows: Miss Stamina of it).
+QVR_TUNABLE(vr_flat_kick_stomp_foot_up, "3") // Stomp: units the drawn foot comes down over the floor or the body stomped.
+QVR_TUNABLE(vr_flat_kick_stomp_body, "0.3") // Stomp: the share of the kick's trunk lean and view move (back, down, roll) a stomp makes.
 
 // Flatscreen > Hand Swap (vr_flatswap.cpp; vr_flat_swap_anim)
 QVR_TUNABLE(vr_flat_swap_in, "0.15") // seconds the hands take to meet (the swap is sent as they do)
@@ -2469,6 +2476,8 @@ QVR_TUNABLE(vr_flat_mantle_arm_stretch, "1.04") // mantleanim: the most the arms
 QVR_TUNABLE(vr_flat_mantle_lean, "24") // mantleanim: in third person the drawn body leans in over the ledge by up to this (units, 0..32): the shoulders near its lip as it rises (the box's middle is 16 off its face), going over with the body (display only)
 QVR_TUNABLE(vr_flat_mantle_pitch, "30") // mantleanim: and its trunk forward by this (degrees, 0..60) about the neck, the chest over the top, the hips back off the face
 QVR_TUNABLE(vr_flat_mantle_release, "1.04") // mantleanim: the planted hands push off once the shoulder is this share of the arm's full length from the wrist (0.7..1.2; 1.04: straightened to vr_flat_mantle_arm_stretch)
+QVR_TUNABLE(vr_flat_mantle_elbow_ease, "0.08") // mantle3: on a flat mantle (the hand on the ledge or easing off it) each elbow's swivel about its shoulder-to-wrist line follows the solved one eased by this time constant (seconds; 0 off: as solved)
+QVR_TUNABLE(vr_flat_mantle_elbow_rate, "360") // mantle3: and turns at most this fast (degrees a second): no flip in a frame
 QVR_TUNABLE(vr_flat_ladder_speed, "100") // flatscreen ledge ladder (vr_flat_ladder): how fast he climbs up or down it (units/s, 20..400)
 QVR_TUNABLE(vr_flat_ladder_look_down, "35") // flatscreen ledge ladder: looking down further than this (degrees, 0..90), forward climbs down
 QVR_TUNABLE(vr_flat_ladder_push, "120") // flatscreen ledge ladder: jump pushes off it at this speed away from it (units/s, 0..600; and half that up)

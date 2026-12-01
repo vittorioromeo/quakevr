@@ -1298,6 +1298,11 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flat_kick_tilt_test [shots]: flat-screen, the camera's tilt of the kick (Front Kick: Aim: Camera rows): its "
                   "caps; a downed grunt kicked looking down at it, missed without the tilt and hit with it; the camera 80 deg down "
                   "capped; a jumping kick looking down. Ends \"flat_kick_tilt_test: N passed, M failed\"."),
+        command("Front Kick Stomp Test", "map vrtesthall; god; notarget; vr_flat_kick_stomp_test")
+            .help("vr_flat_kick_stomp_test: flat-screen, the kick looking almost straight down stomps (Front Kick: Stomp rows): a "
+                  "downed grunt stomped for a punch's damage and less stamina than a kick; a standing grunt in front not "
+                  "stomped; a corpse stomped; just under the threshold a front kick. Ends \"flat_kick_stomp_test: N passed, M "
+                  "failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),

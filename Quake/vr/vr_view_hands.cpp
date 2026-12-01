@@ -5225,6 +5225,44 @@ void ropeHeld(int hand, Held& held)
 
 } // namespace
 
+bool mantleHeld(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot)
+{
+    MantleHeld& m = seatView().mantleHeld[hand];
+    m.frame = -1;
+    if(otherSubject || !flatplay::active() || !climb::mantleArmedHand(hand))
+    {
+        return false;
+    }
+    // (as placeController asks for it: an armed hand's controller is its own there, held nothing else; the same answer)
+    const bool mirrored = hand == HAND_OFF;
+    glm::vec3 at = s.pos[hand], angles = s.rot[hand], lightShift{0.f};
+    if(climb::drawnHand(s, hand, anglesBasis(weaponAngleOffsets(weapons::fistSlot(), mirrored)), at, angles, lightShift) <= 0.f)
+    {
+        return false;
+    }
+    (void)keepOnArm(hand, s.pos[hand], at, angles);
+    m.frame = host_framecount;
+    m.pos = at;
+    m.rot = angles;
+    // The weapon's pose moved and turned with the controller: its place the hand's, its turn by the hand's.
+    const glm::mat3 turn = anglesBasis(angles) * glm::transpose(anglesBasis(s.rot[hand]));
+    pos = at + turn * (pos - s.pos[hand]);
+    rot = basisAngles(turn * anglesBasis(rot));
+    return true;
+}
+
+bool mantleHeldNow(int hand, glm::vec3& pos, glm::vec3& rot)
+{
+    const MantleHeld& m = seatView().mantleHeld[hand];
+    if(m.frame != host_framecount)
+    {
+        return false;
+    }
+    pos = m.pos;
+    rot = m.rot;
+    return true;
+}
+
 void setupHand(const hands::State& s, int hand)
 {
     QVR_PROFILE("hand");
@@ -5244,6 +5282,12 @@ void setupHand(const hands::State& s, int hand)
     glm::vec3 controllerPos = s.pos[hand], controllerRot = s.rot[hand];
     const bool own = !otherSubject; // (another player's, a bot's: his hand on his weapon, none of your own holds)
     const bool freeHelp = own && placeController(s, hand, mirrored, fist, controllerPos, controllerRot);
+    // (mantle3) An armed hand on a flat mantle's ledge: where its weapon was placed with it (mantleHeld), held as there.
+    glm::vec3 armedRot = s.rot[hand];
+    if(own && mantleHeldNow(hand, controllerPos, controllerRot))
+    {
+        armedRot = controllerRot;
+    }
     // Flatscreen play, the free hand pinned on the other hand's pole weapon held as a spear (any: twohand::poleWeapon):
     // solved on the pole as drawn this frame, its grip as the view placed it now (chooseGrip, just before), by the pin's
     // share. flatsight pinned it to last frame's grip carried with the holding hand, which trailed or led the pole as he
@@ -5269,10 +5313,10 @@ void setupHand(const hands::State& s, int hand)
     if(armed)
     {
         hide = weapons::value(slot, Key::HideHand) != 0.f;
-        handRot = attachedTurn(s.rot[hand], slot, mirrored, weaponAngleOffsets(fist, mirrored), hand);
+        handRot = attachedTurn(armedRot, slot, mirrored, weaponAngleOffsets(fist, mirrored), hand);
         // Round 21, third pass: the Hand Only offset (vr_wofs_hand_only_*): the drawn hand moved and turned on the
         // weapon, in the aim frame, about its palm; the weapon, its muzzle and its aim stay, the fingers wrap it again.
-        moveDrawnHand(hand, mirrored, attachedTurn(s.rot[hand], slot, mirrored, glm::vec3{0.f}, hand),
+        moveDrawnHand(hand, mirrored, attachedTurn(armedRot, slot, mirrored, glm::vec3{0.f}, hand),
             weapons::vec(slot, Key::HandOnlyX, Key::HandOnlyY, Key::HandOnlyZ),
             weapons::vec(slot, Key::HandOnlyPitch, Key::HandOnlyYaw, Key::HandOnlyRoll), mirrored, pos, handRot);
         if(own)
