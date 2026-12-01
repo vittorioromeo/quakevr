@@ -37,7 +37,7 @@ namespace qc
 {
 
 // vr_dummy_test.qc:7
-float VR_Dummy_TestZone (game::Ent d, float xUp)
+float VR_Dummy_TestZone (game::Ent self, game::Ent d, float xUp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_TestZone);
@@ -64,7 +64,7 @@ float VR_Dummy_TestZone (game::Ent d, float xUp)
 	// vector from = at + v_forward * 64;
 	from = at + (G->v_forward * 64.0f);
 	// traceline(from, at - v_forward * 64, FALSE, self); // (self: you, between)
-	bi::traceline (from, at - (G->v_forward * 64.0f), G->cVR_OffHand, G->self);
+	bi::traceline (from, at - (G->v_forward * 64.0f), G->cVR_OffHand, self);
 	// if(trace_ent != d)
 	if (G->trace_ent != d)
 	{
@@ -104,7 +104,7 @@ void VR_Dummy_Test (float xTest)
 		// bprint(sprintf("dummytest: own health %g, health %g/%g\n", d.vr_dummy_own_health, d.vr_dummy_hp, d.vr_dummy_hpmax));
 		bi::bprint (bi::sprintf (QSTRS(61279, "dummytest: own health %g, health %g/%g\n"), E(d)->vr_dummy_own_health, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax));
 		// VR_Dummy_TestZone(d, d.maxs_z), VR_Dummy_TestZone(d, d.maxs_z * 0.3), VR_Dummy_TestZone(d, d.mins_z * 0.5)));
-		F(OFS_RETURN) = qc::VR_Dummy_TestZone(game::Ent (d), E(d)->maxs.z);
+		F(OFS_RETURN) = qc::VR_Dummy_TestZone(game::self (), game::Ent (d), E(d)->maxs.z);
 		I(OFS_PARM0) = d;
 		F(OFS_PARM1) = E(d)->maxs.z * 0.300000012f;
 		t0 = F(OFS_RETURN);
@@ -216,7 +216,7 @@ namespace qct
 void VR_Dummy_TestZone ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Dummy_TestZone (game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_Dummy_TestZone (game::self (), game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_Dummy_Test ()
 {

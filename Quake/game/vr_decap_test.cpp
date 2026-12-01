@@ -178,11 +178,10 @@ void ArrayGet_lengths (float __indexg)
 
 
 // vr_decap_test.qc:7
-Ent VR_Decap_TestTarget (float xLive)
+Ent VR_Decap_TestTarget (Ent self, float xLive)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_TestTarget);
-	const Ent self = game::self ();
 	float bestDist, ternary, d, t0, t1;
 	int ternary_77504 = I(77504); // (read before written on a path: the VM's slot)
 	int best, e;
@@ -252,16 +251,15 @@ Ent VR_Decap_TestTarget (float xLive)
 }
 
 // vr_decap_test.qc:30
-void VR_Decap_TestBlow (glm::vec3 xAt, float xThing, float xKind, float xF, float xAlong, float xSpeed)
+void VR_Decap_TestBlow (Ent self, glm::vec3 xAt, float xThing, float xKind, float xF, float xAlong, float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_TestBlow);
-	const Ent self = game::self ();
 	float len;
 	int b, t6;
 	glm::vec3 toward, axis, eye, way, v, v0;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_).ofs ();
+	b = qc::VR_Blow(self, G->TRUE_).ofs ();
 	// vector toward = xAt - self.origin;
 	toward = xAt - self->origin;
 	// toward_z = 0;
@@ -308,24 +306,24 @@ void VR_Decap_TestBlow (glm::vec3 xAt, float xThing, float xKind, float xF, floa
 	// vector eye = self.origin + self.view_ofs;
 	eye = self->origin + self->view_ofs;
 	// b.mh_rgrip = VR_Blow_ToPlaySpace(b.mh_grip - eye) * (1 / VRMetersToUnits());
-	v0 = qc::VR_Blow_ToPlaySpace(E(b)->mh_grip - eye);
+	v0 = qc::VR_Blow_ToPlaySpace(self, E(b)->mh_grip - eye);
 	t6 = QI(1.0f / qc::VRMetersToUnits());
 	v0 = v0 * QF(t6);
 	Ent (b).set (&qfields::mh_rgrip, v0);
 	// b.mh_rfar = VR_Blow_ToPlaySpace(b.mh_far - eye) * (1 / VRMetersToUnits());
-	v0 = qc::VR_Blow_ToPlaySpace(E(b)->mh_far - eye);
+	v0 = qc::VR_Blow_ToPlaySpace(self, E(b)->mh_far - eye);
 	t6 = QI(1.0f / qc::VRMetersToUnits());
 	v0 = v0 * QF(t6);
 	Ent (b).set (&qfields::mh_rfar, v0);
 	// b.mh_rnear = VR_Blow_ToPlaySpace(b.mh_near - eye) * (1 / VRMetersToUnits());
-	v0 = qc::VR_Blow_ToPlaySpace(E(b)->mh_near - eye);
+	v0 = qc::VR_Blow_ToPlaySpace(self, E(b)->mh_near - eye);
 	t6 = QI(1.0f / qc::VRMetersToUnits());
 	v0 = v0 * QF(t6);
 	Ent (b).set (&qfields::mh_rnear, v0);
 	// vector way = normalize(toward * (1 - xAlong) + axis * xAlong);
 	way = qbi::normalize((toward * (1.0f - xAlong)) + (axis * xAlong));
 	// vector v = VR_Blow_ToPlaySpace(way) * xSpeed;
-	v = qc::VR_Blow_ToPlaySpace(way) * xSpeed;
+	v = qc::VR_Blow_ToPlaySpace(self, way) * xSpeed;
 	// b.mh_vgrip = v;
 	Ent (b).set (&qfields::mh_vgrip, v);
 	// b.mh_vfar = v;
@@ -355,13 +353,13 @@ float VR_Decap_TestSweep (Ent m, glm::vec3)
 	int b;
 	glm::vec3 way, p, v0, v1;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_).ofs ();
+	b = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 	// VR_Melee_LayoutOf(b);
 	qc::VR_Melee_LayoutOf(Ent (b));
 	// vector way = b.mh_c_dir;
 	way = E(b)->mh_c_dir;
 	// if(!VR_Blow_Strikable(m) || !VR_Melee_BoxTarget(m))
-	t0 = !qc::VR_Blow_Strikable(m);
+	t0 = !qc::VR_Blow_Strikable(game::self (), m);
 	if (!QI(t0))
 	{
 		t1 = !qc::VR_Melee_BoxTarget(m);
@@ -1456,12 +1454,12 @@ float VR_Decap_TestBluntBlow (glm::vec3 xAt, float xClass, float xLevel)
 	}
 	// VR_Decap_TestBlow(xAt, thing, kind, f, 0, VR_DECAP_TEST_SPEED[xLevel]);
 	qc::ArrayGet_VR_DECAP_TEST_SPEED(xLevel);
-	qc::VR_Decap_TestBlow(xAt, thing, kind, f, 0.0f, F(OFS_RETURN));
+	qc::VR_Decap_TestBlow(game::self (), xAt, thing, kind, f, 0.0f, F(OFS_RETURN));
 	// if(xClass == VR_DECAP_BCLASS_MJOLNIR)
 	if (xClass == G->AID_LAVA_NAILS_)
 	{
 		// VR_Blow(cVR_MainHand).mh_wid = WID_MJOLNIR;
-		I(OFS_RETURN) = qc::VR_Blow(G->TRUE_).ofs ();
+		I(OFS_RETURN) = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 		Ent (I(OFS_RETURN)).set (&qfields::mh_wid, 3.0f);
 	}
 	// return base * VR_DECAP_TEST_STRENGTH[xLevel];
@@ -1478,7 +1476,7 @@ void VR_Decap_BluntTest (float xTest)
 	int m, line, ternary, ternary_77521, what, p, old, ternary_77532;
 	glm::vec3 at, dir, v0;
 	// entity m = VR_Decap_TestTarget(TRUE);
-	m = qc::VR_Decap_TestTarget(G->TRUE_).ofs ();
+	m = qc::VR_Decap_TestTarget(game::self (), G->TRUE_).ofs ();
 	// if(m == world)
 	if (m == G->world.ofs ())
 	{
@@ -1782,7 +1780,7 @@ void VR_Decap_Test (float xTest)
 			// self.solid = SOLID_NOT;
 			game::self ().set (&qfields::solid, 0.0f);
 			// gremlin_flip8();
-			qc::gremlin_flip8();
+			qc::gremlin_flip8(game::self ());
 			// VR_Corpse_Watch(g);
 			qc::VR_Corpse_Watch(Ent (g_));
 			// self = player;
@@ -1804,7 +1802,7 @@ void VR_Decap_Test (float xTest)
 	{
 		t2 = (xTest < 20.0f) || (xTest >= 24.0f);
 	}
-	m = qc::VR_Decap_TestTarget(float(t0 && t2)).ofs ();
+	m = qc::VR_Decap_TestTarget(game::self (), float(t0 && t2)).ofs ();
 	// if(xTest == 33 && m != world)
 	if ((xTest == 33.0f) && (m != G->world.ofs ()))
 	{
@@ -1931,7 +1929,7 @@ void VR_Decap_Test (float xTest)
 		// what = "a slash at a corpse's head";
 		what = QSTR(57820, "a slash at a corpse's head");
 		// VR_Decap_TestBlow(at, VR_MTHING_SWORD, VR_MKIND_SLASH, 0.7, 0, 8);
-		qc::VR_Decap_TestBlow(at, G->TRUE_, G->cVR_OffHand, 0.699999988f, 0.0f, 8.0f);
+		qc::VR_Decap_TestBlow(game::self (), at, G->TRUE_, G->cVR_OffHand, 0.699999988f, 0.0f, 8.0f);
 		// if(!VR_Decap_CorpseBlow(m, cVR_MainHand, at))
 		t0 = qc::VR_Decap_CorpseBlow(Ent (m), G->TRUE_, at);
 		if (!QI(t0))
@@ -1964,7 +1962,7 @@ void VR_Decap_Test (float xTest)
 			Ent (m).set (&qfields::health, 1.0f);
 		}
 		// VR_Decap_TestBlow(at, VR_MTHING_SAW, VR_MKIND_SLASH, 0.8, 0, 0.5);
-		qc::VR_Decap_TestBlow(at, G->QVR_HS_RIGHT_HIP_HOLSTER_, G->cVR_OffHand, 0.800000012f, 0.0f, 0.5f);
+		qc::VR_Decap_TestBlow(game::self (), at, G->QVR_HS_RIGHT_HIP_HOLSTER_, G->cVR_OffHand, 0.800000012f, 0.0f, 0.5f);
 		// float saw = VR_Decap_Saw(m, cVR_MainHand, at);
 		saw = qc::VR_Decap_Saw(Ent (m), G->TRUE_, at);
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
@@ -2046,12 +2044,12 @@ void VR_Decap_Test (float xTest)
 			what = QSTR(57823, "a blunt body blow");
 		}
 		// VR_Decap_TestBlow(at, VR_MTHING_FIST, VR_MKIND_POMMEL, 0.7, 0, 8);
-		qc::VR_Decap_TestBlow(at, G->cVR_OffHand, G->VR_ATT_DAGGER_, 0.699999988f, 0.0f, 8.0f);
+		qc::VR_Decap_TestBlow(game::self (), at, G->cVR_OffHand, G->VR_ATT_DAGGER_, 0.699999988f, 0.0f, 8.0f);
 		// if(xTest == 27)
 		if (xTest == 27.0f)
 		{
 			// entity b = VR_Blow(cVR_MainHand);
-			b = qc::VR_Blow(G->TRUE_).ofs ();
+			b = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 			// b.mh_thing = VR_MTHING_AXE;
 			Ent (b).set (&qfields::mh_thing, G->VR_ATT_DAGGER_);
 			// b.mh_kind = VR_MKIND_SLASH;
@@ -2235,18 +2233,18 @@ void VR_Decap_Test (float xTest)
 			Ent (m).set (&qfields::health, 1.0f);
 		}
 		// VR_Decap_TestBlow(at, thing, kind, f, along, speed);
-		qc::VR_Decap_TestBlow(at, thing, kind, f, along, speed);
+		qc::VR_Decap_TestBlow(game::self (), at, thing, kind, f, along, speed);
 		// if(xTest == 29)
 		if (xTest == 29.0f)
 		{
 			// entity cb = VR_Blow(cVR_MainHand);
-			cb = qc::VR_Blow(G->TRUE_).ofs ();
+			cb = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 			// vector down = normalize(cb.mh_c_dir + '0 0 -1');
 			down = qbi::normalize(E(cb)->mh_c_dir + glm::vec3(0.0f, 0.0f, -1.0f));
 			// cb.mh_c_dir = down;
 			Ent (cb).set (&qfields::mh_c_dir, down);
 			// cb.mh_vgrip = VR_Blow_ToPlaySpace(down) * speed;
-			v0 = qc::VR_Blow_ToPlaySpace(down) * speed;
+			v0 = qc::VR_Blow_ToPlaySpace(game::self (), down) * speed;
 			Ent (cb).set (&qfields::mh_vgrip, v0);
 			// cb.mh_vfar = cb.mh_vgrip;
 			Ent (cb).set (&qfields::mh_vfar, E(cb)->mh_vgrip);
@@ -2276,7 +2274,7 @@ void VR_Decap_Test (float xTest)
 			{
 				ternary_77545 = QSTR(53425, "");
 			}
-			I(OFS_RETURN) = qc::VR_Blow(G->TRUE_).ofs ();
+			I(OFS_RETURN) = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 			qc::VR_Gore_Print(Str (QI(bi::sprintf (QSTRS(57840, "decaptest: 61 the sweep %s %s%s at %v\n"), ternary_77544, E(m)->classname.bits (), ternary_77545, E(I(OFS_RETURN))->mh_c_pos).bits ())));
 			// if(!struck)
 			if (!QI(struck))
@@ -2288,7 +2286,7 @@ void VR_Decap_Test (float xTest)
 			}
 			else
 			{
-				at = E(qc::VR_Blow(G->TRUE_))->mh_c_pos;
+				at = E(qc::VR_Blow(game::self (), G->TRUE_))->mh_c_pos;
 				// if(m != world)
 			}
 		}
@@ -2397,12 +2395,12 @@ void ArrayGet_lengths ()
 void VR_Decap_TestTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Decap_TestTarget (F(OFS_PARM0)).ofs ();
+	I(OFS_RETURN) = qc::VR_Decap_TestTarget (game::self (), F(OFS_PARM0)).ofs ();
 }
 void VR_Decap_TestBlow ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Decap_TestBlow (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
+	qc::VR_Decap_TestBlow (game::self (), QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
 	QCPP_DONEG();
 }
 void VR_Decap_TestSweep ()

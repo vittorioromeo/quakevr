@@ -7,8 +7,8 @@
 
 namespace qc
 {
-void cu_boss_rise1 ();
-void cu_boss_rise2 ();
+void cu_boss_rise1 (game::Ent);
+void cu_boss_rise2 (game::Ent);
 void cu_boss_rise3 ();
 void cu_boss_rise4 ();
 void cu_boss_rise5 ();
@@ -23,7 +23,7 @@ void cu_boss_rise13 ();
 void cu_boss_rise14 ();
 void cu_boss_rise15 ();
 void cu_boss_rise16 ();
-void cu_boss_rise17 ();
+void cu_boss_rise17 (game::Ent);
 void cu_boss_idle1 ();
 void cu_boss_idle2 ();
 void cu_boss_idle3 ();
@@ -55,7 +55,7 @@ void cu_boss_idle28 ();
 void cu_boss_idle29 ();
 void cu_boss_idle30 ();
 void cu_boss_idle31 ();
-void cu_boss_missile1 ();
+void cu_boss_missile1 (game::Ent);
 void cu_boss_missile2 ();
 void cu_boss_missile3 ();
 void cu_boss_missile4 ();
@@ -66,7 +66,7 @@ void cu_boss_missile8 ();
 void cu_boss_missile9 ();
 void cu_boss_missile10 ();
 void cu_boss_missile11 ();
-void cu_boss_missile12 ();
+void cu_boss_missile12 (game::Ent);
 void cu_boss_missile13 ();
 void cu_boss_missile14 ();
 void cu_boss_missile15 ();
@@ -107,8 +107,8 @@ void cu_boss_shockc6 ();
 void cu_boss_shockc7 ();
 void cu_boss_shockc8 ();
 void cu_boss_shockc9 ();
-void cu_boss_shockc10 ();
-void cu_boss_death1 ();
+void cu_boss_shockc10 (game::Ent);
+void cu_boss_death1 (game::Ent);
 void cu_boss_death2 ();
 void cu_boss_death3 ();
 void cu_boss_death4 ();
@@ -116,18 +116,18 @@ void cu_boss_death5 ();
 void cu_boss_death6 ();
 void cu_boss_death7 ();
 void cu_boss_death8 ();
-void cu_boss_death9 ();
+void cu_boss_death9 (game::Ent);
 void cu_boss_death10 ();
 void cu_boss_missile_touch ();
-void cu_boss_lavahiss (float);
-void cu_boss_missile_think ();
-void cu_boss_missile (glm::vec3);
-void cu_boss_pain (game::Ent, float);
-void cu_boss_awake ();
-void cu_monster_boss ();
+void cu_boss_lavahiss (game::Ent, float);
+void cu_boss_missile_think (game::Ent);
+void cu_boss_missile (game::Ent, glm::vec3);
+void cu_boss_pain (game::Ent, game::Ent, float);
+void cu_boss_awake (game::Ent);
+void cu_monster_boss (game::Ent);
 void cu_lightning_fire ();
 void cu_lightning_use ();
-void cu_event_lightning ();
+void cu_event_lightning (game::Ent);
 } // namespace qc
 namespace qct
 {

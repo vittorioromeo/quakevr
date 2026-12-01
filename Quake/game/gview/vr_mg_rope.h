@@ -7,9 +7,7 @@
 
 struct qgv_vr_mg_rope
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[42];
+	int _0[71];
 	glm::vec3 trace_endpos; // 71
 	int _74[543];
 	float TRUE_; // 617

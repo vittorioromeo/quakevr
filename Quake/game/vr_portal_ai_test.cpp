@@ -163,13 +163,13 @@ void VR_AI_TestFrame ()
 		pvs = I(OFS_RETURN) != G->world.ofs ();
 		// float physical = point_visible(self.origin + self.view_ofs, player.origin + player.view_ofs);
 		v0 = E(G->self)->origin + E(G->self)->view_ofs;
-		physical = qc::point_visible(v0, E(player)->origin + E(player)->view_ofs);
+		physical = qc::point_visible(game::self (), v0, E(player)->origin + E(player)->view_ofs);
 		// float found = FindTarget();
 		found = qc::FindTarget();
 		// found, self.enemy == player, physical, pvs, self.vr_ai_gate, range(player), VR_AI_Origin(player)));
 		t0 = E(G->self)->enemy.ofs () == player;
 		t1 = qc::range(game::self (), Ent (player));
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (player)));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (player)));
 		bi::bprint (bi::sprintf (QSTRS(53534, "portalaitest: found=%g enemy_player=%g physical=%g pvs=%g ga..."), found, t0, physical, pvs, E(G->self)->vr_ai_gate, t1, QV(OFS_RETURN)));
 		// self.think = SUB_Null; self.nextthink = -1;
 		game::self ().set (&qfields::think, G->SUB_Null);
@@ -184,7 +184,7 @@ void VR_AI_TestFrame ()
 	}
 	else if (ask == 3.0f)
 	{
-		qc::enforcer_fire();
+		qc::enforcer_fire(game::self ());
 		// else if(ask == 4) { CastLightning(); }
 	}
 	else if (ask == 4.0f)
@@ -194,7 +194,7 @@ void VR_AI_TestFrame ()
 	}
 	else if (ask == 5.0f)
 	{
-		qc::Wiz_StartFast();
+		qc::Wiz_StartFast(game::self ());
 		// else if(ask == 6)
 	}
 	else if (ask == 6.0f)
@@ -255,7 +255,7 @@ void VR_AI_TestFrame ()
 			{
 				// point = self.origin + self.view_ofs + normalize(VR_AI_Origin(player) + player.view_ofs - self.origin - self.view_ofs) * 32;
 				v0 = E(G->self)->origin + E(G->self)->view_ofs;
-				QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (player)));
+				QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (player)));
 				v1 = (QV(OFS_RETURN) + E(player)->view_ofs) - E(G->self)->origin;
 				v1 = qbi::normalize(v1 - E(G->self)->view_ofs) * 32.0f;
 				point = v0 + v1;
@@ -294,8 +294,8 @@ void VR_AI_TestFrame ()
 			{
 				// bprint(sprintf("portalaitest: muzzle_clear=%g edge_clear=%g\n", VR_AI_ShotReady(self.origin + '0 0 16'),
 				// VR_AI_ShotReady(self.origin + '128 0 16')));
-				t0 = qc::VR_AI_ShotReady(E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f));
-				bi::bprint (bi::sprintf (QSTRS(53544, "portalaitest: muzzle_clear=%g edge_clear=%g\n"), t0, qc::VR_AI_ShotReady(E(G->self)->origin + glm::vec3(128.0f, 0.0f, 16.0f))));
+				t0 = qc::VR_AI_ShotReady(game::self (), E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f));
+				bi::bprint (bi::sprintf (QSTRS(53544, "portalaitest: muzzle_clear=%g edge_clear=%g\n"), t0, qc::VR_AI_ShotReady(game::self (), E(G->self)->origin + glm::vec3(128.0f, 0.0f, 16.0f))));
 				// else if(ask == 12)
 			}
 			else if (ask == 12.0f)

@@ -663,11 +663,10 @@ void old_thrash14 ()
 }
 
 // orig_mon_oldone.qc:90
-void old_thrash15 ()
+void old_thrash15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::old_thrash15);
-	const Ent self = game::self ();
 	// void() old_thrash15       =[      $shake15, old_thrash16      ] {lightstyle(0, "m");
 	QCPP_STATE(60.0f, G->old_thrash16);
 	bi::lightstyle (0.0f, QSTRS(55419, "m"));
@@ -729,15 +728,14 @@ void old_thrash20 ()
 	const FnFrame frame (fnum::old_thrash20);
 	// void() old_thrash20       =[      $shake20, old_thrash20      ] {finale_4();};
 	QCPP_STATE(65.0f, G->old_thrash20);
-	qc::finale_4 ();
+	qc::finale_4 (game::self ());
 }
 
 // orig_mon_oldone.qc:104
-void finale_1 ()
+void finale_1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_1);
-	const Ent self = game::self ();
 	int pos, pl, timer;
 	glm::vec3 v0;
 	// killed_monsters = killed_monsters + 1;
@@ -813,11 +811,10 @@ void finale_1 ()
 }
 
 // orig_mon_oldone.qc:152
-void finale_2 ()
+void finale_2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_2);
-	const Ent self = game::self ();
 	glm::vec3 o;
 	// o = shub.origin - '0 100 0';
 	o = E(G->shub)->origin - glm::vec3(0.0f, 100.0f, 0.0f);
@@ -851,16 +848,15 @@ void finale_3 ()
 }
 
 // orig_mon_oldone.qc:177
-void finale_4 ()
+void finale_4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_4);
-	const Ent self = game::self ();
 	float x, y, z, r;
 	int n;
 	glm::vec3 oldo;
 	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62010, "boss2/pop2.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62010, "boss2/pop2.wav"), 1.0f, G->TRUE_);
 	// oldo = self.origin;
 	oldo = self->origin;
 	// z = 16;
@@ -885,30 +881,30 @@ void finale_4 ()
 				frame.loop ();
 				if (!(y <= 64.0f)) break;
 				// self.origin_x = oldo_x + x;
-				QSETF(G->self, fld::origin_x, 360637, oldo.x + x);
+				QSETF(self, fld::origin_x, 360637, oldo.x + x);
 				// self.origin_y = oldo_y + y;
-				QSETF(G->self, fld::origin_y, 360640, oldo.y + y);
+				QSETF(self, fld::origin_y, 360640, oldo.y + y);
 				// self.origin_z = oldo_z + z;
-				QSETF(G->self, fld::origin_z, 360643, oldo.z + z);
+				QSETF(self, fld::origin_z, 360643, oldo.z + z);
 				// r = random();
 				r = qbi::random();
 				// if(r < 0.3)
 				if (r < 0.300000012f)
 				{
 					// ThrowGib("progs/gib1.mdl", -999);
-					qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -999.0f);
+					qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), -999.0f);
 					// else if(r < 0.6)
 				}
 				else if (r < 0.600000024f)
 				{
 					// ThrowGib("progs/gib2.mdl", -999);
-					qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), -999.0f);
+					qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), -999.0f);
 					// else
 					// ThrowGib("progs/gib3.mdl", -999);
 				}
 				else
 				{
-					qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), -999.0f);
+					qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), -999.0f);
 					// y = y + 32;
 				}
 				y = y + 32.0f;
@@ -939,7 +935,7 @@ void finale_4 ()
 	// n.frame = 1;
 	Ent (n).set (&qfields::frame, 1.0f);
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
 	// WriteByte(MSG_ALL, 3);
@@ -952,10 +948,9 @@ void finale_4 ()
 }
 
 // orig_mon_oldone.qc:238
-void nopain (Ent, float)
+void nopain (Ent self, Ent, float)
 {
 	const FnFrame frame (fnum::nopain);
-	const Ent self = game::self ();
 	// self.health = 40000;
 	self.set (&qfields::health, 40000.0f);
 	// };
@@ -964,14 +959,13 @@ void nopain (Ent, float)
 /*QUAKED monster_oldone (1 0 0) (-16 -16 -24) (16 16 32)
 */
 // orig_mon_oldone.qc:248
-void monster_oldone ()
+void monster_oldone (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_oldone);
-	const Ent self = game::self ();
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -980,7 +974,7 @@ void monster_oldone ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -999,9 +993,9 @@ void monster_oldone ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/oldone.mdl");
-	bi::setmodel (G->self, QSTRS(62020, "progs/oldone.mdl"));
+	bi::setmodel (self, QSTRS(62020, "progs/oldone.mdl"));
 	// setsize(self, '-160 -128 -24', '160 128 256');
-	bi::setsize (G->self, glm::vec3(-160.0f, -128.0f, -24.0f), glm::vec3(160.0f, 128.0f, 256.0f));
+	bi::setsize (self, glm::vec3(-160.0f, -128.0f, -24.0f), glm::vec3(160.0f, 128.0f, 256.0f));
 	// self.health = 40000;        // kill by telefrag
 	self.set (&qfields::health, 40000.0f);
 	// self.think = old_idle1;
@@ -1015,7 +1009,7 @@ void monster_oldone ()
 	// self.th_die = finale_1;
 	self.set (&qfields::th_die, G->finale_1);
 	// shub = self;
-	G->shub = G->self;
+	G->shub = self;
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// };
@@ -1388,7 +1382,7 @@ void old_thrash14 ()
 void old_thrash15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::old_thrash15 ();
+	qc::old_thrash15 (game::self ());
 	QCPP_DONEG();
 }
 void old_thrash16 ()
@@ -1424,13 +1418,13 @@ void old_thrash20 ()
 void finale_1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::finale_1 ();
+	qc::finale_1 (game::self ());
 	QCPP_DONEG();
 }
 void finale_2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::finale_2 ();
+	qc::finale_2 (game::self ());
 	QCPP_DONEG();
 }
 void finale_3 ()
@@ -1442,19 +1436,19 @@ void finale_3 ()
 void finale_4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::finale_4 ();
+	qc::finale_4 (game::self ());
 	QCPP_DONEG();
 }
 void nopain ()
 {
 	float *const qg = qcvm->globals;
-	qc::nopain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::nopain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void monster_oldone ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_oldone ();
+	qc::monster_oldone (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -410,10 +410,9 @@ void VR_DCTest_TargetPain (Ent, float)
 }
 
 // vr_dmgcredit_test.qc:116
-void VR_DCTest_TargetDie ()
+void VR_DCTest_TargetDie (Ent self)
 {
 	const FnFrame frame (fnum::VR_DCTest_TargetDie);
-	const Ent self = game::self ();
 	// void() VR_DCTest_TargetDie = { self.health = 100000; };
 	self.set (&qfields::health, 100000.0f);
 }
@@ -486,11 +485,10 @@ void VR_DCTest_ClearShots (Ent p)
 }
 
 // vr_dmgcredit_test.qc:137
-void VR_DCTest_Place (float xDist, float xItems)
+void VR_DCTest_Place (Ent self, float xDist, float xItems)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DCTest_Place);
-	const Ent self = game::self ();
 	int t;
 	glm::vec3 from, dir, v3;
 	// entity t = vr_dctest_target;
@@ -530,7 +528,7 @@ void VR_DCTest_Place (float xDist, float xItems)
 	// vector dir = VRGetWeaponFireRotFwd(cVR_MainHand);
 	dir = qc::VRGetWeaponFireRotFwd(G->TRUE_);
 	// traceline(from, from + dir * (xDist + 40), TRUE, self); // (no monsters; short of the wall or floor it points at)
-	bi::traceline (from, from + (dir * (xDist + 40.0f)), G->TRUE_, G->self);
+	bi::traceline (from, from + (dir * (xDist + 40.0f)), G->TRUE_, self);
 	// setorigin(t, from + dir * max(48, (xDist + 40) * trace_fraction - 40) - '0 0 4');
 	v3 = dir * qbi::max_(48.0f, ((xDist + 40.0f) * G->trace_fraction) - 40.0f);
 	bi::setorigin (Ent (t), (from + v3) - glm::vec3(0.0f, 0.0f, 4.0f));
@@ -590,9 +588,9 @@ void VR_DCTest_Fire (float i)
 	game::self ().set (&qfields::ammo_multi_rockets, 100.0f);
 	game::self ().set (&qfields::ammo_lava_nails, 100.0f);
 	// W_SetCurrentAmmoFor(h);
-	qc::W_SetCurrentAmmoFor(h);
+	qc::W_SetCurrentAmmoFor(game::self (), h);
 	// VRSetAttackFinished(h, 0);
-	qc::VRSetAttackFinished(h, 0.0f);
+	qc::VRSetAttackFinished(game::self (), h, 0.0f);
 	// if(wid == WID_GRUNTGUN || wid == WID_ENFRIFLE || VR_IsADGun(wid)) { VR_EnemyGun_Attack(h, wid, 0, &self.attack_finished); }
 	t0 = (wid == 15.0f) || (wid == 16.0f);
 	if (!QI(t0))
@@ -663,7 +661,7 @@ void VR_DCTest_Fire (float i)
 		// self.button0 = 1;
 		game::self ().set (&qfields::button0, 1.0f);
 		// HIP_FireLaser(h, 0);
-		qc::HIP_FireLaser(h, 0.0f);
+		qc::HIP_FireLaser(game::self (), h, 0.0f);
 		// self.button0 = trigger;
 		game::self ().set (&qfields::button0, trigger);
 		// };
@@ -679,28 +677,28 @@ void VR_DCTest_Fire (float i)
 	// else if(i == 9)  { W_FireLavaSpikes(h, 0); }
 	if (i == 9.0f)
 	{
-		qc::W_FireLavaSpikes(h, 0.0f);
+		qc::W_FireLavaSpikes(game::self (), h, 0.0f);
 		// };
 		return;
 	}
 	// else if(i == 10) { W_FireSuperLavaSpikes(h); }
 	if (i == 10.0f)
 	{
-		qc::W_FireSuperLavaSpikes(h);
+		qc::W_FireSuperLavaSpikes(game::self (), h);
 		// };
 		return;
 	}
 	// else if(i == 11) { W_FireMultiGrenade(h); }
 	if (i == 11.0f)
 	{
-		qc::W_FireMultiGrenade(h);
+		qc::W_FireMultiGrenade(game::self (), h);
 		// };
 		return;
 	}
 	// else if(i == 12) { W_FireMultiRocket(h); }
 	if (i == 12.0f)
 	{
-		qc::W_FireMultiRocket(h);
+		qc::W_FireMultiRocket(game::self (), h);
 		// };
 		return;
 	}
@@ -787,7 +785,7 @@ void VR_DCTest_Think ()
 		{
 			ternary = qc::VR_DCTest_Expect(i);
 		}
-		qc::VR_DCTest_Place(dist, ternary);
+		qc::VR_DCTest_Place(game::self (), dist, ternary);
 		// p.damage_weapon = VR_DCTest_Last(i); // (the last blow another weapon's)
 		Ent (p).set (&qfields::damage_weapon, qc::VR_DCTest_Last(i));
 		// vr_dctest_hit = FALSE;
@@ -1035,7 +1033,7 @@ void VR_DCTest_TargetPain ()
 void VR_DCTest_TargetDie ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DCTest_TargetDie ();
+	qc::VR_DCTest_TargetDie (game::self ());
 	QCPP_DONEG();
 }
 void VR_DCTest_ClearShots ()
@@ -1047,7 +1045,7 @@ void VR_DCTest_ClearShots ()
 void VR_DCTest_Place ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DCTest_Place (F(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_DCTest_Place (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_DCTest_Fire ()

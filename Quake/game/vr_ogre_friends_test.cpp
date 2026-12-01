@@ -409,13 +409,13 @@ Ent VR_OGFT_Spawn (glm::vec3 at, float rocket)
 	if (rocket != 0.0f)
 	{
 		// monster_ogre_rocket();
-		qc::monster_ogre_rocket();
+		qc::monster_ogre_rocket(game::self ());
 		// else
 		// monster_ogre();
 	}
 	else
 	{
-		qc::monster_ogre();
+		qc::monster_ogre(game::self ());
 		// entity o = self;
 	}
 	o = G->self.ofs ();

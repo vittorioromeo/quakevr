@@ -6,8 +6,8 @@
 
 namespace qc
 {
-void ad_dlord_shieldon ();
-void ad_dlord_shieldoff ();
+void ad_dlord_shieldon (game::Ent);
+void ad_dlord_shieldoff (game::Ent);
 void ad_dlord_stand1 ();
 void ad_dlord_stand2 ();
 void ad_dlord_stand3 ();
@@ -81,9 +81,9 @@ void ad_dlord_magica11 ();
 void ad_dlord_magica12 ();
 void ad_dlord_magica13 ();
 void ad_dlord_magica14 ();
-void ad_dlord_spike_think ();
-void ad_dlord_attackb ();
-void ad_dlord_magicb1 ();
+void ad_dlord_spike_think (game::Ent);
+void ad_dlord_attackb (game::Ent);
+void ad_dlord_magicb1 (game::Ent);
 void ad_dlord_magicb2 ();
 void ad_dlord_magicb3 ();
 void ad_dlord_magicb4 ();
@@ -91,7 +91,7 @@ void ad_dlord_magicb5 ();
 void ad_dlord_magicb6 ();
 void ad_dlord_magicb7 ();
 void ad_dlord_magicb8 ();
-void ad_dlord_magicb9 ();
+void ad_dlord_magicb9 (game::Ent);
 void ad_dlord_magicb10 ();
 void ad_dlord_magicb11 ();
 void ad_dlord_magicb12 ();
@@ -101,7 +101,7 @@ void ad_dlord_pain2 ();
 void ad_dlord_pain3 ();
 void ad_dlord_pain4 ();
 void ad_dlord_pain5 ();
-void ad_dlord_pain (game::Ent, game::Ent, float);
+void ad_dlord_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_dlord_die1 ();
 void ad_dlord_die2 ();
 void ad_dlord_die3 ();
@@ -124,7 +124,7 @@ void ad_dlord_dieb7 ();
 void ad_dlord_dieb8 ();
 void ad_dlord_dieb9 ();
 void ad_dlord_die ();
-void ad_dlord_sword_sound ();
+void ad_dlord_sword_sound (game::Ent);
 void ad_monster_death_lord ();
 } // namespace qc
 namespace qct

@@ -7,9 +7,9 @@
 namespace qc
 {
 float LavaManCheckAttack ();
-void lavaman_hunt ();
-void lavaman_rise1 ();
-void lavaman_rise2 ();
+void lavaman_hunt (game::Ent);
+void lavaman_rise1 (game::Ent);
+void lavaman_rise2 (game::Ent);
 void lavaman_rise3 ();
 void lavaman_rise4 ();
 void lavaman_rise5 ();
@@ -26,7 +26,7 @@ void lavaman_rise15 ();
 void lavaman_rise16 ();
 void lavaman_rise17 ();
 void lavaman_stand ();
-void lavaman_idle1 ();
+void lavaman_idle1 (game::Ent);
 void lavaman_idle2 ();
 void lavaman_idle3 ();
 void lavaman_idle4 ();
@@ -99,7 +99,7 @@ void lavaman_run28 ();
 void lavaman_run29 ();
 void lavaman_run30 ();
 void lavaman_run31 ();
-void lavaman_charge ();
+void lavaman_charge (game::Ent);
 void lavaman_fire1 ();
 void lavaman_fire2 ();
 void lavaman_fire3 ();
@@ -123,7 +123,7 @@ void lavaman_fire20 ();
 void lavaman_fire21 ();
 void lavaman_fire22 ();
 void lavaman_fire23 ();
-void lavaman_shocka1 ();
+void lavaman_shocka1 (game::Ent);
 void lavaman_shocka2 ();
 void lavaman_shocka3 ();
 void lavaman_shocka4 ();
@@ -133,8 +133,8 @@ void lavaman_shocka7 ();
 void lavaman_shocka8 ();
 void lavaman_shocka9 ();
 void lavaman_shocka10 ();
-void lavaman_pain (game::Ent, float);
-void lavaman_death1 ();
+void lavaman_pain (game::Ent, game::Ent, float);
+void lavaman_death1 (game::Ent);
 void lavaman_death2 ();
 void lavaman_death3 ();
 void lavaman_death4 ();
@@ -142,12 +142,12 @@ void lavaman_death5 ();
 void lavaman_death6 ();
 void lavaman_death7 ();
 void lavaman_death8 ();
-void lavaman_death9 ();
-void lavaman_death10 ();
+void lavaman_death9 (game::Ent);
+void lavaman_death10 (game::Ent);
 void lavaman_touch ();
-void lavaman_missile (float);
-void lavaman_awake ();
-void monster_lava_man ();
+void lavaman_missile (game::Ent, float);
+void lavaman_awake (game::Ent);
+void monster_lava_man (game::Ent);
 } // namespace qc
 namespace qct
 {

@@ -213,7 +213,7 @@ void VR_AGST_Blow ()
 	{
 		const SelfScope selfScope{Ent (pl)};
 		// entity b = VR_Blow(cVR_MainHand);
-		b = qc::VR_Blow(G->TRUE_).ofs ();
+		b = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 		// self = was;
 	}
 	// b.mh_thing = thing;

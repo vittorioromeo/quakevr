@@ -105,12 +105,12 @@ Monsters will continue walking towards the next target corner.
 "delay" delay to wait before proceeding to next segment;
 */
 // ai.qc:72
-void path_corner ()
+void path_corner (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::path_corner);
 	// movetarget_f();
-	qc::movetarget_f (game::self ());
+	qc::movetarget_f (self);
 	// }
 }
 
@@ -300,12 +300,12 @@ void followtarget_f (Ent self)
 Monsters will stop what they are doing and follow to the path
 */
 // ai.qc:233
-void path_follow ()
+void path_follow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::path_follow);
 	// followtarget_f();
-	qc::followtarget_f (game::self ());
+	qc::followtarget_f (self);
 	// };
 }
 
@@ -338,7 +338,7 @@ float range (Ent self, Ent targ)
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(targ));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), targ));
 	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
 	// r = vlen(spot1 - spot2);
 	r = qbi::vlen(spot1 - spot2);
@@ -469,7 +469,7 @@ float visible (Ent self, Ent client)
 	}
 	else
 	{
-		res = qc::point_visible(spot1, spot2);
+		res = qc::point_visible(game::self (), spot1, spot2);
 		// if(res && VR_Crate_HidesFrom(self, client, spot1)) { res = FALSE; }
 	}
 	if (res != 0.0f)
@@ -483,13 +483,13 @@ float visible (Ent self, Ent client)
 	}
 	else
 	{
-		if (((!res) && track) && qc::VR_Lean_Sight(client, spot1))
+		if (((!res) && track) && qc::VR_Lean_Sight(game::self (), client, spot1))
 		{
 			res = G->TRUE_;
 		}
 		// float ranged = !res && track && VR_AI_PortalEligible();
 	}
-	ranged = ((!res) && track) && qc::VR_AI_PortalEligible();
+	ranged = ((!res) && track) && qc::VR_AI_PortalEligible(game::self ());
 	// if(!res && track && (ranged || VR_Stealth_GateSight()) && client.classname == "player" &&
 	t0 = (!res) && track;
 	if (QI(t0))
@@ -544,7 +544,7 @@ float infront (Ent self, Ent targ)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// vec = normalize(VR_AI_Origin(targ) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(targ));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), targ));
 	vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// dot = vec * v_forward;
 	dot = qdot(vec, G->v_forward);
@@ -700,12 +700,12 @@ void HuntTarget (Ent self)
 		self.set (&qfields::think, self->th_run);
 		// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	}
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), self->enemy));
 	self.set (&qfields::ideal_yaw, bi::vectoyaw (QV(OFS_RETURN) - self->origin));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// SUB_AttackFinished (1);    // wait a while before first attack
-	qc::SUB_AttackFinished(1.0f);
+	qc::SUB_AttackFinished(game::self (), 1.0f);
 	// if(self.vr_ag)
 	if (self->vr_ag != 0.0f)
 	{
@@ -731,7 +731,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ(self->classname, QSTR(53624, "monster_ogre")))
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_SIGHT, "ogre/ogwake.wav"), 1, ATTN_NORM); // (QVR: MG3's rocket ogre's)
-		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(53628, "ogre/ogwake.wav")).id ();
+		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(game::self (), G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(53628, "ogre/ogwake.wav")).id ();
 		qc::sound(self, G->VR_ATT_DAGGER_, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// };
 		return;
@@ -975,10 +975,10 @@ void FoundTarget (Ent self)
 	if (QI(QCPP_SNE(self->aggro_target, G->string_null)))
 	{
 		// MG3_AggroWake(); // QVR: Dawn of the Machine's aggro groups (vr_mg3_triggers.qc)
-		qc::MG3_AggroWake();
+		qc::MG3_AggroWake(game::self ());
 	}
 	// VR_Stealth_Hostile(); // QVR: Alert no more; the monsters near it told (vr_stealth.qc)
-	qc::VR_Stealth_Hostile();
+	qc::VR_Stealth_Hostile(game::self ());
 	// self.show_hostile = time + 1;        // wake up other monsters
 	self.set (&qfields::show_hostile, G->time + 1.0f);
 	// SightSound();
@@ -1145,7 +1145,7 @@ s87915:
 		t0 = QCPP_ENOT(client);
 		if (QI(t0))
 		{
-			t1 = QI(qc::VR_AI_PortalEligible());
+			t1 = QI(qc::VR_AI_PortalEligible(self));
 			if (!(QF(t1) != 0.0f))
 			{
 				F(OFS_RETURN) = qc::VR_Stealth_GateSight();
@@ -1192,7 +1192,7 @@ s88000:
 	{
 		t1 = QI(!self->charmed);
 	}
-	if ((t0 && QF(t1)) && qc::VR_Stealth_MeterOn())
+	if ((t0 && QF(t1)) && qc::VR_Stealth_MeterOn(self))
 	{
 		// return VR_Stealth_See(client);
 		return qc::VR_Stealth_See(Ent (client));
@@ -1301,11 +1301,11 @@ void ai_back (Ent self, float dist)
 }
 
 // ai.qc:806
-void ai_pain (float dist)
+void ai_pain (Ent self, float dist)
 {
 	const FnFrame frame (fnum::ai_pain);
 	// ai_back (dist);
-	qc::ai_back(game::self (), dist);
+	qc::ai_back(self, dist);
 	// };
 }
 
@@ -1327,7 +1327,7 @@ void ai_walk (float dist)
 	const FnFrame frame (fnum::ai_walk);
 	float t0;
 	// dist = VR_HitReact_Dist(dist);
-	dist = qc::VR_HitReact_Dist(dist);
+	dist = qc::VR_HitReact_Dist(game::self (), dist);
 	// movedist = dist;
 	G->movedist = dist;
 	// if(VR_EnemyShove_Check())
@@ -1356,7 +1356,7 @@ void ai_walk (float dist)
 		return;
 	}
 	// if(VR_Shaft_Leave(dist)) // QVR: out of a raised lift's shaft it has no reason to be in (vr_ai_props.qc)
-	t0 = qc::VR_Shaft_Leave(dist) != 0.0f;
+	t0 = qc::VR_Shaft_Leave(game::self (), dist) != 0.0f;
 	if (QI(t0))
 	{
 		// return;
@@ -1394,7 +1394,7 @@ void ai_walk (float dist)
 		return;
 	}
 	// VR_AI_MoveToGoal (dist); // QVR: round the props in its way (vr_ai_props.qc)
-	qc::VR_AI_MoveToGoal(dist);
+	qc::VR_AI_MoveToGoal(game::self (), dist);
 	// };
 }
 
@@ -1482,7 +1482,7 @@ void ai_turn_in_place (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), self->enemy));
 	G->enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 	// delta = fabs(self.angles_y - enemy_yaw);
 	delta = qbi::fabs(self->angles.y - G->enemy_yaw);
@@ -1553,7 +1553,7 @@ float CheckAnyAttack ()
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53624, "monster_ogre")))
 	{
 		// return OgreCheckAttack();
-		return qc::OgreCheckAttack();
+		return qc::OgreCheckAttack(game::self ());
 	}
 	// if(self.classname == "monster_ogre_marksman") {
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53665, "monster_ogre_marksman")))
@@ -1562,28 +1562,28 @@ float CheckAnyAttack ()
 		t0 = QI(qc::VR_IsHoneyMarksman(G->self));
 		if (!t0)
 		{
-			return qc::OgreCheckAttack();
+			return qc::OgreCheckAttack(game::self ());
 		}
 		// return OgreMarksmanCheckAttack();
-		return qc::OgreMarksmanCheckAttack();
+		return qc::OgreMarksmanCheckAttack(game::self ());
 	}
 	// if(self.classname == "monster_shambler")
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53630, "monster_shambler")))
 	{
 		// return ShamCheckAttack();
-		return qc::ShamCheckAttack();
+		return qc::ShamCheckAttack(game::self ());
 	}
 	// if(self.classname == "monster_demon1")
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53520, "monster_demon1")))
 	{
 		// return DemonCheckAttack();
-		return qc::DemonCheckAttack();
+		return qc::DemonCheckAttack(game::self ());
 	}
 	// if(self.classname == "monster_dog")
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53519, "monster_dog")))
 	{
 		// return DogCheckAttack();
-		return qc::DogCheckAttack();
+		return qc::DogCheckAttack(game::self ());
 	}
 	// if(self.classname == "monster_wizard")
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53633, "monster_wizard")))
@@ -1595,13 +1595,13 @@ float CheckAnyAttack ()
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53518, "monster_gremlin")))
 	{
 		// return GremlinCheckAttack();
-		return qc::GremlinCheckAttack();
+		return qc::GremlinCheckAttack(game::self ());
 	}
 	// if(self.classname == "monster_scourge")
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53656, "monster_scourge")))
 	{
 		// return ScourgeCheckAttack();
-		return qc::ScourgeCheckAttack();
+		return qc::ScourgeCheckAttack(game::self ());
 	}
 	// if(self.classname == "monster_armagon")
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53658, "monster_armagon")))
@@ -1647,7 +1647,7 @@ void ai_run_melee ()
 		if (QF(t0) && t1)
 		{
 			// knight_attack(); // QVR: as CheckAttack's (it turned first here: melee arc)
-			qc::knight_attack();
+			qc::knight_attack(game::self ());
 			// else
 			// self.th_melee();
 		}
@@ -1818,7 +1818,7 @@ void ai_run (float dist)
 	// VR_Parry_Unsway(self); // (its stagger cut short: a knockdown, a grab)
 	qc::VR_Parry_Unsway(G->self);
 	// dist = VR_HitReact_Dist(dist); // VR: struck a moment ago: shorter steps (vr_hitreact.qc)
-	dist = qc::VR_HitReact_Dist(dist);
+	dist = qc::VR_HitReact_Dist(game::self (), dist);
 	// movedist = dist;
 	G->movedist = dist;
 	// self.vr_melee_begun = 0; // VR: running again, its melee attack (if any) is over (combat.qc VR_Parry)
@@ -1947,18 +1947,18 @@ void ai_run (float dist)
 	// enemy_range = range(self.enemy);
 	G->enemy_range = qc::range(game::self (), Ent (QI(E(G->self)->enemy.bits ())));
 	// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 	G->enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - E(G->self)->origin);
 	// if(self.vr_ai_gate > 0 && enemy_vis && !VR_AI_PortalEligible())
 	t0 = (E(G->self)->vr_ai_gate > 0.0f) && G->enemy_vis;
 	if (QI(t0))
 	{
-		t1 = !qc::VR_AI_PortalEligible();
+		t1 = !qc::VR_AI_PortalEligible(game::self ());
 	}
 	if (t0 && t1)
 	{
 		// VR_Stealth_ChaseGate(dist);
-		qc::VR_Stealth_ChaseGate(dist);
+		qc::VR_Stealth_ChaseGate(game::self (), dist);
 		// return;
 		return;
 	}
@@ -2003,7 +2003,7 @@ void ai_run (float dist)
 	if ((E(G->self)->vr_ai_gate > 0.0f) && G->enemy_vis)
 	{
 		// if(VR_NAV_Step(dist))
-		t0 = qc::VR_NAV_Step(dist) != 0.0f;
+		t0 = qc::VR_NAV_Step(game::self (), dist) != 0.0f;
 		if (QI(t0))
 		{
 			// return;
@@ -2036,7 +2036,7 @@ void ai_run (float dist)
 		G->movedist = dist;
 	}
 	// VR_Ogre_FriendStepOver(); // QVR: an ogre's sidestep for a clear shot over (vr_ogre_friends.qc)
-	qc::VR_Ogre_FriendStepOver();
+	qc::VR_Ogre_FriendStepOver(game::self ());
 	// if(self.attack_state == AS_SLIDING)
 	if (E(G->self)->attack_state == G->VR_ATT_DAGGER_)
 	{
@@ -2070,12 +2070,12 @@ void ai_run (float dist)
 		// self.endtime = time + 3;
 		game::self ().set (&qfields::endtime, G->time + 3.0f);
 		// VR_AI_MoveToGoal (dist); // QVR: movetogoal, round the props in its way (vr_ai_props.qc)
-		qc::VR_AI_MoveToGoal(dist);
+		qc::VR_AI_MoveToGoal(game::self (), dist);
 		// };
 		return;
 	}
 	// VR_AI_MoveToGoal (dist); // QVR: movetogoal, round the props in its way (vr_ai_props.qc)
-	qc::VR_AI_MoveToGoal(dist);
+	qc::VR_AI_MoveToGoal(game::self (), dist);
 	// };
 s88679:
 }
@@ -2093,7 +2093,7 @@ void movetarget_f ()
 void path_corner ()
 {
 	float *const qg = qcvm->globals;
-	qc::path_corner ();
+	qc::path_corner (game::self ());
 	QCPP_DONEG();
 }
 void t_movetarget ()
@@ -2117,7 +2117,7 @@ void followtarget_f ()
 void path_follow ()
 {
 	float *const qg = qcvm->globals;
-	qc::path_follow ();
+	qc::path_follow (game::self ());
 	QCPP_DONEG();
 }
 void path_follow2 ()
@@ -2209,7 +2209,7 @@ void ai_back ()
 void ai_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ai_pain (F(OFS_PARM0));
+	qc::ai_pain (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void ai_painforward ()

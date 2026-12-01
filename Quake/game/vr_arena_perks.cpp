@@ -903,11 +903,10 @@ void VR_ARK_Hold ()
 }
 
 // vr_arena_perks.qc:277
-void VR_ARK_HoldThink ()
+void VR_ARK_HoldThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_HoldThink);
-	const Ent self = game::self ();
 	// if(ark_open && (ark_seen_at <= 0) && (time - ark_open_at > ARK_UNSEEN))
 	if ((G->ark_open && (G->ark_seen_at <= 0.0f)) && (G->time - G->ark_open_at) > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
@@ -1677,7 +1676,7 @@ void VR_ARK_Hold ()
 void VR_ARK_HoldThink ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ARK_HoldThink ();
+	qc::VR_ARK_HoldThink (game::self ());
 	QCPP_DONEG();
 }
 void VR_ARK_Offer ()

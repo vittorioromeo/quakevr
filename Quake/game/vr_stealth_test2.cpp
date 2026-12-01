@@ -772,7 +772,7 @@ void VR_STT2_Frame ()
 		if (G->stt2_stage == 0.0f)
 		{
 			// makevectors(VRGetWeaponFireRot(cVR_MainHand));
-			bi::makevectors (qc::VRGetWeaponFireRot(G->TRUE_));
+			bi::makevectors (qc::VRGetWeaponFireRot(game::self (), G->TRUE_));
 			// vector aim = v_forward;
 			aim = G->v_forward;
 			// aim_z = 0;

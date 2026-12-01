@@ -2731,14 +2731,14 @@ float VR_Reload_ModeOfInst (float wid, game::Ent inst)
 	// float own = -1;
 	own = -1.0f;
 	// if(wid == WID_SUPER_SHOTGUN && AD_Widowmaker(inst))    { own = cvar_hget(cvarh_vr_reload_mode_widow); }
-	if (wid == 5.0f && qc::AD_Widowmaker(inst))
+	if (wid == 5.0f && qc::AD_Widowmaker(game::self (), inst))
 	{
 		own = qbi::cvar_hget(G->cvarh_vr_reload_mode_widow);
 		// else if(wid == WID_LIGHTNING && AD_PlasmaGunInst(inst)) { own = cvar_hget(cvarh_vr_reload_mode_adplasma); }
 	}
 	else
 	{
-		if (wid == 11.0f && qc::AD_PlasmaGunInst(inst))
+		if (wid == 11.0f && qc::AD_PlasmaGunInst(game::self (), inst))
 		{
 			own = qbi::cvar_hget(G->cvarh_vr_reload_mode_adplasma);
 			// else                                                    { return VR_Reload_ModeOf(wid); }
@@ -2872,13 +2872,13 @@ float VR_ClipSizeOf (float wid, game::Ent inst)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ClipSizeOf);
 	// if(wid == WID_SUPER_SHOTGUN && AD_Widowmaker(inst))
-	if (wid == 5.0f && qc::AD_Widowmaker(inst))
+	if (wid == 5.0f && qc::AD_Widowmaker(game::self (), inst))
 	{
 		// return max(2, rint(cvar_hget(cvarh_vr_ad_widowmaker_tube)));
 		return qbi::max_(2.0f, qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_tube)));
 	}
 	// if(wid == WID_LIGHTNING && AD_PlasmaGunInst(inst))
-	if (wid == 11.0f && qc::AD_PlasmaGunInst(inst))
+	if (wid == 11.0f && qc::AD_PlasmaGunInst(game::self (), inst))
 	{
 		// return max(1, rint(cvar_hget(cvarh_vr_ad_plasmagun_cell)));
 		return qbi::max_(1.0f, qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_plasmagun_cell)));

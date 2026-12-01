@@ -59,7 +59,7 @@ void ad_sent_update ()
 	// if (self.ad_idletimer < time) ad_monster_idle_sound();
 	if (E(G->self)->ad_idletimer < G->time)
 	{
-		qc::ad_monster_idle_sound();
+		qc::ad_monster_idle_sound(game::self ());
 	}
 	// self.frame = $idle1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, E(G->self)->ad_walkframe);
@@ -134,7 +134,7 @@ void ad_sent_update ()
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// if (ad_visible(self.enemy)) {
-		t0 = qc::ad_visible(Ent (QI(E(G->self)->enemy.bits ()))) != 0.0f;
+		t0 = qc::ad_visible(game::self (), Ent (QI(E(G->self)->enemy.bits ()))) != 0.0f;
 		if (QI(t0))
 		{
 			// self.ad_movespeed = -1;
@@ -182,17 +182,16 @@ void ad_sent_run ()
 }
 
 // ad/ad_mon_sentinel.qc:110
-void ad_sent_attack ()
+void ad_sent_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_attack);
-	const Ent self = game::self ();
 	int t0, t1;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// self.think = ad_sent_run;
 	self.set (&qfields::think, G->ad_sent_run);
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 581663);
+	t1 = QCPP_ADDRESS(self, fld::nextthink, 581663);
 	QCPP_STOREP(t1, QI(G->time + 0.100000001f));
 	// if (self.enemy && self.health > 0) {
 	t0 = self->enemy.ofs ();
@@ -203,8 +202,8 @@ void ad_sent_attack ()
 	if (QF(t0) && QF(t1))
 	{
 		// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 12', ad_FALSE) ) return;
-		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
-		t0 = QI(qc::ad_visxray(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 12.0f), G->cVR_OffHand));
+		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget(self).ofs ();
+		t0 = QI(qc::ad_visxray(self, Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 12.0f), G->cVR_OffHand));
 		if (!t0)
 		{
 			return;
@@ -217,7 +216,7 @@ void ad_sent_attack ()
 		v0 = self->origin;
 		ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
 		// ad_dir = ad_SUB_orgEnemyTarget() + '0 0 12';
-		ad_dir = qc::ad_SUB_orgEnemyTarget() + glm::vec3(0.0f, 0.0f, 12.0f);
+		ad_dir = qc::ad_SUB_orgEnemyTarget(self) + glm::vec3(0.0f, 0.0f, 12.0f);
 		// ad_vec = normalize(ad_dir - ad_org);
 		ad_vec = qbi::normalize(ad_dir - ad_org);
 		// self.ad_attack_speed = ad_SPEED_SENTPROJ + (ad_skill * ad_SPEED_SENTPROJSKILL);
@@ -229,15 +228,15 @@ void ad_sent_attack ()
 			t0 = QI(qbi::random() < 0.200000003f);
 			if (t0)
 			{
-				qc::sound(G->self, G->TRUE_, QSTRS(69477, "sentinel/nail.wav"), 1.0f, G->TRUE_);
+				qc::sound(self, G->TRUE_, QSTRS(69477, "sentinel/nail.wav"), 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_WEAPON, "weapons/rocket1i.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(G->self, G->TRUE_, QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+				qc::sound(self, G->TRUE_, QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 				// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_MONNG, self.ad_attack_speed);
 			}
-			qc::ad_launch_projectile(ad_org, ad_vec, G->ad_CT_PROJ_MONNG, self->ad_attack_speed);
+			qc::ad_launch_projectile(self, ad_org, ad_vec, G->ad_CT_PROJ_MONNG, self->ad_attack_speed);
 			// };
 			return;
 		}
@@ -245,25 +244,24 @@ void ad_sent_attack ()
 		t0 = QI(qbi::random() < 0.200000003f);
 		if (t0)
 		{
-			qc::sound(G->self, G->TRUE_, QSTRS(69478, "sentinel/laser.wav"), 1.0f, G->TRUE_);
+			qc::sound(self, G->TRUE_, QSTRS(69478, "sentinel/laser.wav"), 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
+			qc::sound(self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
 			// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_LASER, self.ad_attack_speed);
 		}
-		qc::ad_launch_projectile(ad_org, ad_vec, G->ad_CT_PROJ_LASER, self->ad_attack_speed);
+		qc::ad_launch_projectile(self, ad_org, ad_vec, G->ad_CT_PROJ_LASER, self->ad_attack_speed);
 	}
 	// };
 }
 
 // ad/ad_mon_sentinel.qc:152
-void ad_sent_inpain ()
+void ad_sent_inpain (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_inpain);
-	const Ent self = game::self ();
 	float t0;
 	// self.frame = $pain1 + self.ad_inpain;
 	self.set (&qfields::frame, 10.0f + self->ad_inpain);
@@ -278,7 +276,7 @@ void ad_sent_inpain ()
 	{
 		// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 		t0 = qbi::random() * 10.0f;
-		qc::ad_particle_dust(self->origin, 10.0f + t0, 16.0f, G->TRUE_);
+		qc::ad_particle_dust(self, self->origin, 10.0f + t0, 16.0f, G->TRUE_);
 		// else if (self.ad_inpain >= 5) {
 	}
 	else if (self->ad_inpain >= 5.0f)
@@ -292,13 +290,12 @@ void ad_sent_inpain ()
 }
 
 // ad/ad_mon_sentinel.qc:178
-void ad_sent_pain (Ent, Ent ad_attacker, float ad_damage)
+void ad_sent_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_pain);
-	const Ent self = game::self ();
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(ad_attacker, ad_damage);
+	qc::ad_monster_pain_check(self, ad_attacker, ad_damage);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.solid = ad_SOLID_SLIDEBOX;
@@ -306,11 +303,11 @@ void ad_sent_pain (Ent, Ent ad_attacker, float ad_damage)
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 	// self.ad_inpain = 0;
 	self.set (&qfields::ad_inpain, 0.0f);
 	// ad_sent_inpain();
-	qc::ad_sent_inpain();
+	qc::ad_sent_inpain(self);
 	// };
 }
 
@@ -324,7 +321,7 @@ void ad_sent_die ()
 	qc::ad_monster_death_precheck();
 	// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 	t0 = qbi::random() * 10.0f;
-	qc::ad_particle_dust(E(G->self)->origin, 10.0f + t0, 16.0f, G->TRUE_);
+	qc::ad_particle_dust(game::self (), E(G->self)->origin, 10.0f + t0, 16.0f, G->TRUE_);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
@@ -339,17 +336,17 @@ void ad_sent_die ()
 	game::self ().set (&qfields::health, -100.0f);
 	// ad_ThrowGib(4, 2 + rint(random()*4));
 	t0 = 2.0f + qbi::rint(qbi::random() * 4.0f);
-	qc::ad_ThrowGib(4.0f, t0);
+	qc::ad_ThrowGib(game::self (), 4.0f, t0);
 	// ad_ThrowGib(5, 1);
-	qc::ad_ThrowGib(5.0f, 1.0f);
+	qc::ad_ThrowGib(game::self (), 5.0f, 1.0f);
 	// self.ad_gibtype = ad_GIBTYPE_METAL;
 	game::self ().set (&qfields::ad_gibtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_ThrowGib(11, 2 + rint(random()*2));
 	t0 = 2.0f + qbi::rint(qbi::random() * 2.0f);
-	qc::ad_ThrowGib(11.0f, t0);
+	qc::ad_ThrowGib(game::self (), 11.0f, t0);
 	// ad_ThrowGib(12, 2 + rint(random()*2));
 	t0 = 2.0f + qbi::rint(qbi::random() * 2.0f);
-	qc::ad_ThrowGib(12.0f, t0);
+	qc::ad_ThrowGib(game::self (), 12.0f, t0);
 	// };
 }
 
@@ -360,7 +357,7 @@ void ad_monster_sentinel ()
 	const FnFrame frame (fnum::ad_monster_sentinel);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn();
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -522,19 +519,19 @@ void ad_sent_run ()
 void ad_sent_attack ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_sent_attack ();
+	qc::ad_sent_attack (game::self ());
 	QCPP_DONEG();
 }
 void ad_sent_inpain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_sent_inpain ();
+	qc::ad_sent_inpain (game::self ());
 	QCPP_DONEG();
 }
 void ad_sent_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_sent_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::ad_sent_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_sent_die ()

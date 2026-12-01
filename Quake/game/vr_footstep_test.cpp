@@ -136,21 +136,21 @@ float VR_FST_Spawn ()
 	// else if(vr_fst_case == 6) { monster_ogre(); }
 	if (G->vr_fst_case == 6.0f)
 	{
-		qc::monster_ogre();
+		qc::monster_ogre(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// else if(vr_fst_case == 7) { monster_demon1(); }
 	if (G->vr_fst_case == 7.0f)
 	{
-		qc::monster_demon1();
+		qc::monster_demon1(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// else if(vr_fst_case == 8) { monster_shambler(); }
 	if (G->vr_fst_case == 8.0f)
 	{
-		qc::monster_shambler();
+		qc::monster_shambler(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}

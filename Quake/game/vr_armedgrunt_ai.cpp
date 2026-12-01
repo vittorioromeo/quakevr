@@ -190,42 +190,42 @@ float VR_AG_StepDir (Ent self, float yaw)
 }
 
 // vr_armedgrunt_ai.qc:68
-float VR_AG_Walk (float yaw, float d)
+float VR_AG_Walk (Ent self, float yaw, float d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_Walk);
 	float t0;
 	// float(float yaw, float d) VR_AG_Walk = { return walkmove(yaw, d * VR_AG_Speed() * VR_AG_StepDir(yaw)); };
-	t0 = d * qc::VR_AG_Speed(game::self ());
-	t0 = t0 * qc::VR_AG_StepDir(game::self (), yaw);
+	t0 = d * qc::VR_AG_Speed(self);
+	t0 = t0 * qc::VR_AG_StepDir(self, yaw);
 	return bi::walkmove (yaw, t0);
 }
 
 // vr_armedgrunt_ai.qc:71
-float VR_AGAI_Press ()
+float VR_AGAI_Press (Ent self)
 {
 	const FnFrame frame (fnum::VR_AGAI_Press);
 	float t0;
 	// float() VR_AGAI_Press = { return 2 / (1 + VR_AGAI_Aggression()); };
-	t0 = 1.0f + qc::VR_AGAI_Aggression(game::self ());
+	t0 = 1.0f + qc::VR_AGAI_Aggression(self);
 	return 2.0f / t0;
 }
 
 // vr_armedgrunt_ai.qc:74
-void VR_AGAI_AttackFinished (float normal)
+void VR_AGAI_AttackFinished (Ent self, float normal)
 {
 	const FnFrame frame (fnum::VR_AGAI_AttackFinished);
 	// void(float normal) VR_AGAI_AttackFinished = { SUB_AttackFinished(normal / VR_AGAI_FireRate()); };
-	qc::SUB_AttackFinished(normal / qc::VR_AGAI_FireRate(game::self ()));
+	qc::SUB_AttackFinished(self, normal / qc::VR_AGAI_FireRate(self));
 }
 
 // vr_armedgrunt_ai.qc:78
-float VR_AGAI_SpreadExtra (float extra)
+float VR_AGAI_SpreadExtra (Ent self, float extra)
 {
 	const FnFrame frame (fnum::VR_AGAI_SpreadExtra);
 	float acc, ternary;
 	// float acc = VR_AGAI_Accuracy();
-	acc = qc::VR_AGAI_Accuracy(game::self ());
+	acc = qc::VR_AGAI_Accuracy(self);
 	// return acc == 1 ? extra : (1 + extra) / acc - 1;
 	if (acc == 1.0f)
 	{
@@ -262,14 +262,14 @@ void VR_AGAI_React (Ent self)
 }
 
 // vr_armedgrunt_ai.qc:101
-glm::vec3 VR_AGAI_LaserError (glm::vec3 dir)
+glm::vec3 VR_AGAI_LaserError (Ent self, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAI_LaserError);
 	float acc, err, t0, t3;
 	glm::vec3 a;
 	// float acc = VR_AGAI_Accuracy();
-	acc = qc::VR_AGAI_Accuracy(game::self ());
+	acc = qc::VR_AGAI_Accuracy(self);
 	// float err = cvar_hget(cvarh_vr_agrunt_aim_error) * (1 / acc - 1);
 	err = qbi::cvar_hget(G->cvarh_vr_agrunt_aim_error) * ((1.0f / acc) - 1.0f);
 	// if(err <= 0)
@@ -340,23 +340,23 @@ void VR_AG_StepDir ()
 void VR_AG_Walk ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AG_Walk (F(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_AG_Walk (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 }
 void VR_AGAI_Press ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AGAI_Press ();
+	F(OFS_RETURN) = qc::VR_AGAI_Press (game::self ());
 }
 void VR_AGAI_AttackFinished ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGAI_AttackFinished (F(OFS_PARM0));
+	qc::VR_AGAI_AttackFinished (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void VR_AGAI_SpreadExtra ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AGAI_SpreadExtra (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AGAI_SpreadExtra (game::self (), F(OFS_PARM0));
 }
 void VR_AGAI_React ()
 {
@@ -367,7 +367,7 @@ void VR_AGAI_React ()
 void VR_AGAI_LaserError ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AGAI_LaserError (QV(OFS_PARM0));
+	const glm::vec3 r = qc::VR_AGAI_LaserError (game::self (), QV(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 } // namespace qct

@@ -70,11 +70,10 @@ void earthquake_prethink ()
 }
 
 // hip_quake.qc:35
-void earthquake_postthink ()
+void earthquake_postthink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::earthquake_postthink);
-	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// if(hip_earthquake > time)
 	if (G->hip_earthquake > G->time)
@@ -83,7 +82,7 @@ void earthquake_postthink ()
 		if (G->quakeactive == 0.0f)
 		{
 			// sound(self, CHAN_VOICE, "misc/quake.wav", 1, ATTN_NONE);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55496, "misc/quake.wav"), 1.0f, G->cVR_OffHand);
+			qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55496, "misc/quake.wav"), 1.0f, G->cVR_OffHand);
 			// quakeactive = 1;
 			G->quakeactive = 1.0f;
 		}
@@ -100,7 +99,7 @@ void earthquake_postthink ()
 	if (G->quakeactive == 1.0f)
 	{
 		// sound(self, CHAN_VOICE, "misc/quakeend.wav", 1, ATTN_NONE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55497, "misc/quakeend.wav"), 1.0f, G->cVR_OffHand);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55497, "misc/quakeend.wav"), 1.0f, G->cVR_OffHand);
 		// quakeactive = 0;
 		G->quakeactive = 0.0f;
 	}
@@ -109,11 +108,10 @@ s375379:
 }
 
 // hip_quake.qc:62
-void hip_earthquake_use ()
+void hip_earthquake_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hip_earthquake_use);
-	const Ent self = game::self ();
 	// EarthQuakeTime(self.dmg);
 	qc::EarthQuakeTime (self->dmg);
 	// };
@@ -125,11 +123,10 @@ Causes an earthquake.  Triggers targets.
 "dmg" is the duration of the earthquake.  Default is 0.8 seconds.
 */
 // hip_quake.qc:73
-void func_earthquake ()
+void func_earthquake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_earthquake);
-	const Ent self = game::self ();
 	// quakeactive = 0;
 	G->quakeactive = 0.0f;
 	// precache_sound("misc/quake.wav");
@@ -176,19 +173,19 @@ void earthquake_prethink ()
 void earthquake_postthink ()
 {
 	float *const qg = qcvm->globals;
-	qc::earthquake_postthink ();
+	qc::earthquake_postthink (game::self ());
 	QCPP_DONEG();
 }
 void hip_earthquake_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::hip_earthquake_use ();
+	qc::hip_earthquake_use (game::self ());
 	QCPP_DONEG();
 }
 void func_earthquake ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_earthquake ();
+	qc::func_earthquake (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

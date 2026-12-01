@@ -187,11 +187,10 @@ float VR_SelfShot_Segment (Ent pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 }
 
 // vr_selfshot.qc:115
-void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::vec3 xDir)
+void VR_SelfShot_Pellet (Ent self, float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Pellet);
-	const Ent self = game::self ();
 	float t1 = F(77926); // (read before written on a path: the VM's slot)
 	float from, to, t0;
 	glm::vec3 v0;
@@ -222,7 +221,7 @@ void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::ve
 	if (!QI(t0))
 	{
 		v0 = xDir * qbi::max_(0.0f, from);
-		t1 = !qc::VR_SelfShot_Segment(G->self, xHand, xSrc + v0, G->trace_endpos);
+		t1 = !qc::VR_SelfShot_Segment(self, xHand, xSrc + v0, G->trace_endpos);
 	}
 	if (t0 || t1)
 	{
@@ -230,7 +229,7 @@ void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::ve
 		return;
 	}
 	// trace_ent = self;
-	G->trace_ent = G->self;
+	G->trace_ent = self;
 	// trace_endpos = vr_ss_at;
 	G->trace_endpos = G->vr_ss_at;
 	// trace_fraction = trace_fraction * ((vr_ss_at - xSrc) * xDir) / to;
@@ -244,16 +243,16 @@ void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::ve
 }
 
 // vr_selfshot.qc:140
-void VR_SelfShot_Launched (Ent xMissile, float xHand)
+void VR_SelfShot_Launched (Ent self, Ent xMissile, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Launched);
 	float ternary, t0;
 	// xMissile.vr_ss_skip = VR_SelfShot_On(self) ? 64 + VR_SelfShot_Skip(self, xHand) : 0;
-	t0 = qc::VR_SelfShot_On(G->self) != 0.0f;
+	t0 = qc::VR_SelfShot_On(self) != 0.0f;
 	if (QI(t0))
 	{
-		ternary = 64.0f + qc::VR_SelfShot_Skip(G->self, xHand);
+		ternary = 64.0f + qc::VR_SelfShot_Skip(self, xHand);
 	}
 	else
 	{
@@ -372,13 +371,13 @@ void VR_SelfShot_Segment ()
 void VR_SelfShot_Pellet ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_SelfShot_Pellet (F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
+	qc::VR_SelfShot_Pellet (game::self (), F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_SelfShot_Launched ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_SelfShot_Launched (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::VR_SelfShot_Launched (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_SelfShot_MissileStruck ()

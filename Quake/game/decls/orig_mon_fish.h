@@ -70,11 +70,11 @@ void f_attack15 ();
 void f_attack16 ();
 void f_attack17 ();
 void f_attack18 ();
-void f_death1 ();
+void f_death1 (game::Ent);
 void f_death2 ();
 void f_death3 ();
 void f_death4 ();
-void f_death5 ();
+void f_death5 (game::Ent);
 void f_death6 ();
 void f_death7 ();
 void f_death8 ();
@@ -91,7 +91,7 @@ void f_death18 ();
 void f_death19 ();
 void f_death20 ();
 void f_death21 ();
-void fish_die ();
+void fish_die (game::Ent);
 void f_pain1 ();
 void f_pain2 ();
 void f_pain3 ();
@@ -102,7 +102,7 @@ void f_pain7 ();
 void f_pain8 ();
 void f_pain9 ();
 void fish_pain (game::Ent, float);
-void monster_fish ();
+void monster_fish (game::Ent);
 } // namespace qc
 namespace qct
 {

@@ -54,12 +54,12 @@ namespace qc
 {
 
 // ad/ad_client_info.qc:9
-void ad_info_null ()
+void ad_info_null (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_null);
 	// void() ad_info_null = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // ad/ad_client_info.qc:11
@@ -70,12 +70,12 @@ void ad_info_target ()
 }
 
 // ad/ad_client_info.qc:13
-void ad_info_skyroom ()
+void ad_info_skyroom (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_skyroom);
 	// void() ad_info_skyroom = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // ad/ad_client_info.qc:17
@@ -86,11 +86,10 @@ void ad_info_notnull ()
 }
 
 // ad/ad_client_info.qc:31
-void ad_info_player_start ()
+void ad_info_player_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_player_start);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_SPAWNSP;
 	self.set (&qfields::ad_classtype, G->VR_SHOVE_MINSPEED_);
 	// self.ad_estate = ad_ESTATE_ON;
@@ -99,11 +98,10 @@ void ad_info_player_start ()
 }
 
 // ad/ad_client_info.qc:48
-void ad_info_player_startdev ()
+void ad_info_player_startdev (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_player_startdev);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_SPAWNSP;
 	self.set (&qfields::ad_classtype, G->VR_SHOVE_MINSPEED_);
 	// self.ad_estate = ad_ESTATE_ON;
@@ -112,11 +110,10 @@ void ad_info_player_startdev ()
 }
 
 // ad/ad_client_info.qc:67
-void ad_info_player_start2 ()
+void ad_info_player_start2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_player_start2);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_SPAWNSP;
 	self.set (&qfields::ad_classtype, G->VR_SHOVE_MINSPEED_);
 	// self.ad_estate = ad_ESTATE_ON;
@@ -125,11 +122,10 @@ void ad_info_player_start2 ()
 }
 
 // ad/ad_client_info.qc:85
-void ad_info_player_coop ()
+void ad_info_player_coop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_player_coop);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_SPAWNCOOP;
 	self.set (&qfields::ad_classtype, G->BOT_PARRY_NEAR_);
 	// if (self.spawnflags & ad_MON_SPAWN_DELAY) self.ad_estate = ad_ESTATE_OFF;
@@ -151,11 +147,10 @@ void ad_info_player_coop ()
 }
 
 // ad/ad_client_info.qc:106
-void ad_info_player_deathmatch ()
+void ad_info_player_deathmatch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_player_deathmatch);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_SPAWNDM;
 	self.set (&qfields::ad_classtype, G->TOOCLOSE_CHARMER_DISTANCE_);
 	// if (self.spawnflags & ad_MON_SPAWN_DELAY) self.ad_estate = ad_ESTATE_OFF;
@@ -177,11 +172,10 @@ void ad_info_player_deathmatch ()
 }
 
 // ad/ad_client_info.qc:129
-void ad_info_teleport_angle ()
+void ad_info_teleport_angle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_teleport_angle);
-	const Ent self = game::self ();
 	glm::vec3 v0;
 	// self.ad_movetarget = find(world, targetname, self.ad_angletarget);
 	self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->ad_angletarget));
@@ -191,7 +185,7 @@ void ad_info_teleport_angle ()
 		// if (self.ad_bsporigin) self.dest1 = ad_bmodel_origin(self);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			self.set (&qfields::dest1, qc::ad_bmodel_origin(G->self));
+			self.set (&qfields::dest1, qc::ad_bmodel_origin(self));
 			// else self.dest1 = self.origin;
 		}
 		else
@@ -238,10 +232,9 @@ void ad_info_teleport_angle ()
 }
 
 // ad/ad_client_info.qc:160
-void ad_info_teleport_convert_updown ()
+void ad_info_teleport_convert_updown (Ent self)
 {
 	const FnFrame frame (fnum::ad_info_teleport_convert_updown);
-	const Ent self = game::self ();
 	// if (self.mangle == '0 -1 0') {
 	if (qveq(self->mangle, glm::vec3(0.0f, -1.0f, 0.0f)))
 	{
@@ -262,11 +255,10 @@ void ad_info_teleport_convert_updown ()
 }
 
 // ad/ad_client_info.qc:173
-void ad_info_teleport_destination ()
+void ad_info_teleport_destination (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_teleport_destination);
-	const Ent self = game::self ();
 	int t0;
 	// self.ad_classtype = ad_CT_MISCTELEPORT;
 	self.set (&qfields::ad_classtype, G->ad_CT_MISCTELEPORT);
@@ -281,7 +273,7 @@ void ad_info_teleport_destination ()
 	// self.origin = self.origin + self.view_ofs;
 	self.set (&qfields::origin, self->origin + self->view_ofs);
 	// ad_info_teleport_convert_updown();
-	qc::ad_info_teleport_convert_updown();
+	qc::ad_info_teleport_convert_updown(self);
 	// if (self.targetname == "") {
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
@@ -290,7 +282,7 @@ void ad_info_teleport_destination ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(self);
 		// else if (self.ad_teledest < 0) {
 	}
 	else if (self->ad_teledest < 0.0f)
@@ -316,14 +308,13 @@ void ad_info_teleport_destination ()
 }
 
 // ad/ad_client_info.qc:217
-void ad_info_teleportinstant_dest ()
+void ad_info_teleportinstant_dest (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_teleportinstant_dest);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys() != 0.0f;
+	t0 = qc::ad_check_bmodel_keys(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -339,7 +330,7 @@ void ad_info_teleportinstant_dest ()
 	// self.view_ofs = '0 0 0'; // Z axis modifier for editor placement
 	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 	// ad_info_teleport_convert_updown();
-	qc::ad_info_teleport_convert_updown();
+	qc::ad_info_teleport_convert_updown(self);
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -347,7 +338,7 @@ void ad_info_teleportinstant_dest ()
 	// self.mdl = self.model;  // Save model for later
 	self.set (&qfields::mdl, self->model);
 	// setmodel (self, self.mdl); // set size and link into world
-	bi::setmodel (G->self, self->mdl);
+	bi::setmodel (self, self->mdl);
 	// self.ad_bbmins = self.mins; // Save bmodel bounds for later
 	self.set (&qfields::ad_bbmins, self->mins);
 	// self.ad_bbmaxs = self.maxs;
@@ -355,11 +346,11 @@ void ad_info_teleportinstant_dest ()
 	// self.ad_bsporigin = ad_TRUE;
 	self.set (&qfields::ad_bsporigin, G->TRUE_);
 	// self.oldorigin = ad_bmodel_origin(self);
-	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(self));
 	// setmodel(self, "");
-	bi::setmodel (G->self, QSTRS(53425, ""));
+	bi::setmodel (self, QSTRS(53425, ""));
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// if (self.targetname == "") {
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
@@ -368,7 +359,7 @@ void ad_info_teleportinstant_dest ()
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(self);
 		// else if (self.ad_teledest < 0) {
 	}
 	else if (self->ad_teledest < 0.0f)
@@ -394,11 +385,10 @@ void ad_info_teleportinstant_dest ()
 }
 
 // ad/ad_client_info.qc:275
-void ad_info_camera_destination ()
+void ad_info_camera_destination (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_camera_destination);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_MISCTELCAMERA;
 	self.set (&qfields::ad_classtype, G->ad_CT_MISCTELCAMERA);
 	// self.ad_estate = ad_ESTATE_ON;
@@ -407,28 +397,27 @@ void ad_info_camera_destination ()
 }
 
 // ad/ad_client_info.qc:298
-void ad_info_intermission ()
+void ad_info_intermission (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_intermission);
-	const Ent self = game::self ();
 	int t0;
 	// self.ad_classtype = ad_CT_CAMERA;
 	self.set (&qfields::ad_classtype, G->ad_SPEED_ROCSTEERDIS);
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self, ad_MODEL_EMPTY);
-	bi::setmodel (G->self, Str (G->ad_MODEL_EMPTY));
+	bi::setmodel (self, Str (G->ad_MODEL_EMPTY));
 	// self.view_ofs = '0 0 0';
 	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.owner = self;
-	self.set (&qfields::owner, G->self);
+	self.set (&qfields::owner, self);
 	// if (self.fog_density > 0) {
 	if (self->fog_density > 0.0f)
 	{
@@ -456,11 +445,10 @@ s492162:
 }
 
 // ad/ad_client_info.qc:332
-void ad_info_command_use ()
+void ad_info_command_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_command_use);
-	const Ent self = game::self ();
 	// if (self.ad_attack_finished > time) return;
 	if (self->ad_attack_finished > G->time)
 	{
@@ -484,11 +472,10 @@ void ad_info_command_use ()
 }
 
 // ad/ad_client_info.qc:343
-void ad_info_command ()
+void ad_info_command (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_command);
-	const Ent self = game::self ();
 	// if (self.message == "") {
 	if (QCPP_SEQ(self->message, QSTR(53425, "")))
 	{
@@ -497,24 +484,24 @@ void ad_info_command ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(self);
 		// return;
 		return;
 	}
 	// self.ad_classtype = ad_CT_CONTROL;
 	self.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
 // ad/ad_client_info.qc:369
-void ad_info_multispawn ()
+void ad_info_multispawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_multispawn);
 	// void() ad_info_multispawn = { remove(self); }
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // ad/ad_client_info.qc:370
@@ -523,7 +510,7 @@ void ad_func_hordespawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_hordespawn);
 	// void() ad_func_hordespawn = { ad_info_multispawn(); };
-	qc::ad_info_multispawn ();
+	qc::ad_info_multispawn (game::self ());
 }
 } // namespace qc
 
@@ -533,7 +520,7 @@ namespace qct
 void ad_info_null ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_null ();
+	qc::ad_info_null (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_target ()
@@ -545,7 +532,7 @@ void ad_info_target ()
 void ad_info_skyroom ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_skyroom ();
+	qc::ad_info_skyroom (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_notnull ()
@@ -557,85 +544,85 @@ void ad_info_notnull ()
 void ad_info_player_start ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_player_start ();
+	qc::ad_info_player_start (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_player_startdev ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_player_startdev ();
+	qc::ad_info_player_startdev (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_player_start2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_player_start2 ();
+	qc::ad_info_player_start2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_player_coop ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_player_coop ();
+	qc::ad_info_player_coop (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_player_deathmatch ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_player_deathmatch ();
+	qc::ad_info_player_deathmatch (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_teleport_angle ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_teleport_angle ();
+	qc::ad_info_teleport_angle (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_teleport_convert_updown ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_teleport_convert_updown ();
+	qc::ad_info_teleport_convert_updown (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_teleport_destination ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_teleport_destination ();
+	qc::ad_info_teleport_destination (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_teleportinstant_dest ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_teleportinstant_dest ();
+	qc::ad_info_teleportinstant_dest (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_camera_destination ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_camera_destination ();
+	qc::ad_info_camera_destination (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_intermission ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_intermission ();
+	qc::ad_info_intermission (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_command_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_command_use ();
+	qc::ad_info_command_use (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_command ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_command ();
+	qc::ad_info_command (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_multispawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_multispawn ();
+	qc::ad_info_multispawn (game::self ());
 	QCPP_DONEG();
 }
 void ad_func_hordespawn ()

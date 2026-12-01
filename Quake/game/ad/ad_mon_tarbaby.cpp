@@ -152,7 +152,7 @@ void ad_tbaby_walkframe ()
 	// if (self.ad_walkframe == 0) ad_monster_idle_sound();
 	if (E(G->self)->ad_walkframe == 0.0f)
 	{
-		qc::ad_monster_idle_sound();
+		qc::ad_monster_idle_sound(game::self ());
 	}
 	// self.frame = $walk1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, E(G->self)->ad_walkframe);
@@ -207,7 +207,7 @@ void ad_tbaby_runframe ()
 	// if (self.ad_walkframe < 11) ad_ai_face();
 	if (E(G->self)->ad_walkframe < 11.0f)
 	{
-		qc::ad_ai_face();
+		qc::ad_ai_face(game::self ());
 		// else ad_ai_run(2);
 	}
 	else
@@ -392,7 +392,7 @@ void ad_tbaby_jump1 ()
 	const FnFrame frame (fnum::ad_tbaby_jump1);
 	// void() ad_tbaby_jump1 =[$jump1, ad_tbaby_jump2] {ad_ai_face();};
 	QCPP_STATE(50.0f, G->ad_tbaby_jump2);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_tarbaby.qc:165
@@ -402,7 +402,7 @@ void ad_tbaby_jump2 ()
 	const FnFrame frame (fnum::ad_tbaby_jump2);
 	// void() ad_tbaby_jump2 =[$jump2, ad_tbaby_jump3] {ad_ai_face();};
 	QCPP_STATE(51.0f, G->ad_tbaby_jump3);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_tarbaby.qc:166
@@ -412,7 +412,7 @@ void ad_tbaby_jump3 ()
 	const FnFrame frame (fnum::ad_tbaby_jump3);
 	// void() ad_tbaby_jump3 =[$jump3, ad_tbaby_jump4] {ad_ai_face();};
 	QCPP_STATE(52.0f, G->ad_tbaby_jump4);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_tarbaby.qc:167
@@ -422,15 +422,14 @@ void ad_tbaby_jump4 ()
 	const FnFrame frame (fnum::ad_tbaby_jump4);
 	// void() ad_tbaby_jump4 =[$jump4, ad_tbaby_jump5] {ad_ai_face();};
 	QCPP_STATE(53.0f, G->ad_tbaby_jump5);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_tarbaby.qc:168
-void ad_tbaby_jump5 ()
+void ad_tbaby_jump5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_tbaby_jump5);
-	const Ent self = game::self ();
 	int t0, t1;
 	// void() ad_tbaby_jump5 =[$jump5, ad_tbaby_jump6]
 	QCPP_STATE(54.0f, G->ad_tbaby_jump6);
@@ -441,14 +440,14 @@ void ad_tbaby_jump5 ()
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
-	QSETF(G->self, fld::origin_z, 547797, self->origin.z + 1.0f);
+	QSETF(self, fld::origin_z, 547797, self->origin.z + 1.0f);
 	// self.velocity = v_forward * 600 + '0 0 200';
 	self.set (&qfields::velocity, (G->v_forward * 600.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
 	// self.velocity_z = self.velocity_z + random()*150;
 	t0 = QI(self->velocity.z);
 	t1 = QI(qbi::random() * 150.0f);
 	t0 = QI(QF(t0) + QF(t1));
-	QSETF(G->self, fld::velocity_z, 547807, QF(t0));
+	QSETF(self, fld::velocity_z, 547807, QF(t0));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 	t0 = QI(self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_));
 	self.set (&qfields::flags, QF(t0));
@@ -478,7 +477,7 @@ void ad_tbaby_pain (Ent, Ent ad_attacker, float ad_damage)
 		return;
 	}
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(ad_attacker, ad_damage);
+	qc::ad_monster_pain_check(game::self (), ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
 	if (E(G->self)->ad_pain_check > 0.0f)
 	{
@@ -489,18 +488,17 @@ void ad_tbaby_pain (Ent, Ent ad_attacker, float ad_damage)
 }
 
 // ad/ad_mon_tarbaby.qc:200
-void ad_tbaby_finished ()
+void ad_tbaby_finished (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_tbaby_finished);
-	const Ent self = game::self ();
 	// if (self.healamount > 0) ad_DropHealthpack();
 	if (self->healamount > 0.0f)
 	{
-		qc::ad_DropHealthpack();
+		qc::ad_DropHealthpack(self);
 	}
 	// ad_entity_hide(self);
-	qc::ad_entity_hide(G->self);
+	qc::ad_entity_hide(self);
 	// };
 }
 
@@ -541,16 +539,15 @@ void ad_tbaby_explode ()
 		qc::sound(G->self, G->TRUE_, game::Str (G->ad_SOUND_REXP3), 1.0f, G->TRUE_);
 		// ad_tbaby_finished();
 	}
-	qc::ad_tbaby_finished();
+	qc::ad_tbaby_finished(game::self ());
 	// };
 }
 
 // ad/ad_mon_tarbaby.qc:236
-void ad_tbaby_die1 ()
+void ad_tbaby_die1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_tbaby_die1);
-	const Ent self = game::self ();
 	// self.deadflag = ad_DEAD_EXPLODE;
 	self.set (&qfields::deadflag, G->AID_LAVA_NAILS_);
 	// self.takedamage = ad_DAMAGE_NO;
@@ -572,7 +569,7 @@ void ad_tbaby_finaldeath ()
 	// if (self.deadflag == ad_DEAD_DEAD) ad_tbaby_die1();
 	if (E(G->self)->deadflag == G->VR_ATT_DAGGER_)
 	{
-		qc::ad_tbaby_die1();
+		qc::ad_tbaby_die1(game::self ());
 		// };
 		return;
 	}
@@ -584,7 +581,7 @@ void ad_tbaby_finaldeath ()
 		return;
 	}
 	// else ad_tbaby_finished();
-	qc::ad_tbaby_finished();
+	qc::ad_tbaby_finished(game::self ());
 	// };
 }
 
@@ -614,7 +611,7 @@ void ad_monster_tarbaby ()
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn();
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(game::self ());
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -835,7 +832,7 @@ void ad_tbaby_jump4 ()
 void ad_tbaby_jump5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_tbaby_jump5 ();
+	qc::ad_tbaby_jump5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_tbaby_jump6 ()
@@ -853,7 +850,7 @@ void ad_tbaby_pain ()
 void ad_tbaby_finished ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_tbaby_finished ();
+	qc::ad_tbaby_finished (game::self ());
 	QCPP_DONEG();
 }
 void ad_tbaby_explode ()
@@ -865,7 +862,7 @@ void ad_tbaby_explode ()
 void ad_tbaby_die1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_tbaby_die1 ();
+	qc::ad_tbaby_die1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_tbaby_finaldeath ()

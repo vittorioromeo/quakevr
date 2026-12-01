@@ -548,11 +548,10 @@ float TeamColorIsLegal (float color)
 }
 
 // rogue_teamplay.qc:370
-void TeamSetSkin ()
+void TeamSetSkin (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::TeamSetSkin);
-	const Ent self = game::self ();
 	// self.skin = 0;
 	self.set (&qfields::skin, 0.0f);
 	// if(deathmatch)
@@ -569,11 +568,10 @@ void TeamSetSkin ()
 }
 
 // rogue_teamplay.qc:410
-void TeamCheckTeam ()
+void TeamCheckTeam (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::TeamCheckTeam);
-	const Ent self = game::self ();
 	float team1count, team2count, team3count, newcolor, t, t0, t1;
 	int p, n;
 	// if(self.steam >= 0 || teamplay < TEAM_CTF) {
@@ -587,7 +585,7 @@ void TeamCheckTeam ()
 			// self.steam = self.team;
 			self.set (&qfields::steam, self->team);
 			// TeamSetSkin();
-			qc::TeamSetSkin();
+			qc::TeamSetSkin(self);
 			// return;
 			return;
 		}
@@ -606,7 +604,7 @@ void TeamCheckTeam ()
 		frame.loop ();
 		if (!p) break;
 		// if(p != self) {
-		if (p != G->self.ofs ())
+		if (p != self.ofs ())
 		{
 			// if(p.steam == TEAM1)
 			if (E(p)->steam == G->AID_LAVA_NAILS_)
@@ -658,17 +656,17 @@ void TeamCheckTeam ()
 	// n = GetCTFTeam(newcolor);
 	n = qc::GetCTFTeam(newcolor).id ();
 	// sprint(self, "You have been assigned to ");
-	qc::sprint(G->self, QSTRS(62704, "You have been assigned to "));
+	qc::sprint(self, QSTRS(62704, "You have been assigned to "));
 	// sprint(self, n);
-	qc::sprint(G->self, Str (n));
+	qc::sprint(self, Str (n));
 	// sprint(self, " team.\n");
-	qc::sprint(G->self, QSTRS(62705, " team.\n"));
+	qc::sprint(self, QSTRS(62705, " team.\n"));
 	// self.steam = newcolor;      // Remember what team we're on
 	self.set (&qfields::steam, newcolor);
 	// self.team = newcolor;
 	self.set (&qfields::team, newcolor);
 	// TeamSetSkin();
-	qc::TeamSetSkin();
+	qc::TeamSetSkin(self);
 	// };
 }
 
@@ -704,7 +702,7 @@ void TeamCheckLock ()
 		// stuffcmd(self, "\n");
 		qc::stuffcmd(G->self, QSTRS(53510, "\n"));
 		// TeamSetSkin();
-		qc::TeamSetSkin();
+		qc::TeamSetSkin(game::self ());
 		// return;
 		return;
 	}
@@ -789,7 +787,7 @@ s391494:
 		// self.frags = 0;                 // Zero out frags
 		game::self ().set (&qfields::frags, 0.0f);
 		// TeamCheckTeam(); // re-assignment
-		qc::TeamCheckTeam();
+		qc::TeamCheckTeam(game::self ());
 	}
 	// };
 }
@@ -1663,11 +1661,10 @@ void TeamFlagBaseTouch ()
 }
 
 // rogue_teamplay.qc:1332
-void TeamFlagThink ()
+void TeamFlagThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::TeamFlagThink);
-	const Ent self = game::self ();
 	float t3 = F(86377); // (read before written on a path: the VM's slot)
 	float f, t1;
 	int e, t2;
@@ -1687,7 +1684,7 @@ void TeamFlagThink ()
 		if ((G->time - self->super_time) > G->IID_ANTIGRAV_)
 		{
 			// TeamReturnFlag(self);
-			qc::TeamReturnFlag(G->self);
+			qc::TeamReturnFlag(self);
 		}
 		// return;
 		return;
@@ -1705,7 +1702,7 @@ void TeamFlagThink ()
 	if (QCPP_SNE(E(e)->classname, QSTR(53483, "player")) || QF(t2))
 	{
 		// TeamDropFlag(self);
-		qc::TeamDropFlag(G->self);
+		qc::TeamDropFlag(self);
 		// return;
 		return;
 	}
@@ -1718,7 +1715,7 @@ void TeamFlagThink ()
 	if (t1 && QF(t2))
 	{
 		// TeamDropFlag(self);
-		qc::TeamDropFlag(G->self);
+		qc::TeamDropFlag(self);
 		// return;
 		return;
 	}
@@ -1742,7 +1739,7 @@ void TeamFlagThink ()
 	if (t1 || QF(t2))
 	{
 		// TeamDropFlag(self);
-		qc::TeamDropFlag(G->self);
+		qc::TeamDropFlag(self);
 		// return;
 		return;
 	}
@@ -1905,18 +1902,17 @@ void TeamFlagThink ()
 	// self.angles = e.angles + '0 0 -45';
 	self.set (&qfields::angles, E(e)->angles + glm::vec3(0.0f, 0.0f, -45.0f));
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// };
 }
 
 // rogue_teamplay.qc:1550
-void place_flag ()
+void place_flag (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::place_flag);
-	const Ent self = game::self ();
 	int t0;
 	// self.mdl = self.model;        // so it can be restored on respawn
 	self.set (&qfields::mdl, self->model);
@@ -1929,7 +1925,7 @@ void place_flag ()
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.origin_z = self.origin_z + 6;
-	QSETF(G->self, fld::origin_z, 392932, self->origin.z + 6.0f);
+	QSETF(self, fld::origin_z, 392932, self->origin.z + 6.0f);
 	// self.think = TeamFlagThink;
 	self.set (&qfields::think, G->TeamFlagThink);
 	// self.touch = TeamFlagTouch;
@@ -1953,7 +1949,7 @@ void place_flag ()
 		// dprint("\n");
 		bi::dprint (QSTRS(53510, "\n"));
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -2055,7 +2051,7 @@ void item_flag_team1 ()
 	{
 		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53463, "sound/misc/flagtk.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -2148,7 +2144,7 @@ void item_flag_team2 ()
 	{
 		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53463, "sound/misc/flagtk.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -2241,7 +2237,7 @@ void item_flag ()
 	{
 		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53462, "sound/misc/flagret.wav"), QSTRS(53463, "sound/misc/flagtk.wav"), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -2595,11 +2591,10 @@ This is just a solid wall if not inhibitted
 Only appears in CTF teamplay
 */
 // rogue_teamplay.qc:1889
-void func_ctf_wall ()
+void func_ctf_wall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_ctf_wall);
-	const Ent self = game::self ();
 	float t0;
 	// teamplay = cvar_hget(cvarh_teamplay);
 	G->teamplay = qbi::cvar_hget(G->cvarh_teamplay);
@@ -2615,12 +2610,12 @@ void func_ctf_wall ()
 		// self.solid = SOLID_BSP;
 		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setmodel(self, self.model);
-		bi::setmodel (G->self, self->model);
+		bi::setmodel (self, self->model);
 		// };
 		return;
 	}
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 } // namespace qc
@@ -2663,13 +2658,13 @@ void TeamColorIsLegal ()
 void TeamSetSkin ()
 {
 	float *const qg = qcvm->globals;
-	qc::TeamSetSkin ();
+	qc::TeamSetSkin (game::self ());
 	QCPP_DONEG();
 }
 void TeamCheckTeam ()
 {
 	float *const qg = qcvm->globals;
-	qc::TeamCheckTeam ();
+	qc::TeamCheckTeam (game::self ());
 	QCPP_DONEG();
 }
 void TeamCheckLock ()
@@ -2729,13 +2724,13 @@ void TeamFlagBaseTouch ()
 void TeamFlagThink ()
 {
 	float *const qg = qcvm->globals;
-	qc::TeamFlagThink ();
+	qc::TeamFlagThink (game::self ());
 	QCPP_DONEG();
 }
 void place_flag ()
 {
 	float *const qg = qcvm->globals;
-	qc::place_flag ();
+	qc::place_flag (game::self ());
 	QCPP_DONEG();
 }
 void place_flagbase ()
@@ -2789,7 +2784,7 @@ void TeamCheckUpdate ()
 void func_ctf_wall ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_ctf_wall ();
+	qc::func_ctf_wall (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

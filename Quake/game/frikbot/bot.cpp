@@ -464,11 +464,10 @@ void WriteEntity (float to, Ent s)
 }
 
 // frikbot/bot.qc:500
-float botcam ()
+float botcam (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::botcam);
-	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if(self.classname != "botcam")
 	if (QI(QCPP_SNE(self->classname, QSTR(63997, "botcam"))))
@@ -477,7 +476,7 @@ float botcam ()
 		return 0.0f;
 	}
 	// setorigin(self, self.enemy.origin);
-	bi::setorigin (G->self, E(self->enemy)->origin);
+	bi::setorigin (self, E(self->enemy)->origin);
 	// self.items = self.enemy.items;
 	self.set (&qfields::items, E(self->enemy)->items);
 	// self.weapon = self.enemy.weapon;
@@ -515,7 +514,7 @@ float botcam ()
 	// self.deadflag = self.enemy.deadflag;
 	self.set (&qfields::deadflag, E(self->enemy)->deadflag);
 	// msg_entity = self;
-	G->msg_entity = G->self;
+	G->msg_entity = self;
 	// WriteByte(MSG_ONE,5);
 	qc::WriteByte(G->TRUE_, 5.0f);
 	// WriteEntity (MSG_ONE, self.enemy);
@@ -608,11 +607,10 @@ s428145:
 }
 
 // frikbot/bot.qc:589
-void ClientFixRankings ()
+void ClientFixRankings (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ClientFixRankings);
-	const Ent self = game::self ();
 	float t1 = F(86398); // (read before written on a path: the VM's slot)
 	float cno, t0;
 	// if(self.switch_wallhug > time)
@@ -719,13 +717,12 @@ void ClientInRankings ()
 }
 
 // frikbot/bot.qc:644
-void ClientDisconnected ()
+void ClientDisconnected (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ClientDisconnected);
-	const Ent self = game::self ();
 	// if(player_head == self)
-	if (G->player_head == G->self)
+	if (G->player_head == self)
 	{
 		// player_head = self._next;
 		G->player_head = self->_next;
@@ -749,11 +746,10 @@ void ClientDisconnected ()
 }
 
 // frikbot/bot.qc:663
-float BotPreFrame ()
+float BotPreFrame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotPreFrame);
-	const Ent self = game::self ();
 	// if(self.b_clientno == -1)
 	if (self->b_clientno == -1.0f)
 	{
@@ -767,7 +763,7 @@ float BotPreFrame ()
 		if (self->switch_wallhug != 0.0f)
 		{
 			// ClientFixRankings();
-			qc::ClientFixRankings();
+			qc::ClientFixRankings(self);
 		}
 		// if(self.classname == "botcam")
 		if (QCPP_SEQ(self->classname, QSTR(63997, "botcam")))
@@ -786,26 +782,26 @@ float BotPreFrame ()
 			if (bi::pointcontents (self->origin) == G->CONTENT_LAVA_)
 			{
 				// bot_start_topic(10);
-				qc::bot_start_topic(10.0f);
+				qc::bot_start_topic(self, 10.0f);
 				// else
 				// bot_start_topic(9);
 			}
 			else
 			{
-				qc::bot_start_topic(9.0f);
+				qc::bot_start_topic(self, 9.0f);
 				// else
 				// bot_start_topic(2);
 			}
 		}
 		else
 		{
-			qc::bot_start_topic(2.0f);
+			qc::bot_start_topic(self, 2.0f);
 			// self.b_frags = self.frags;
 		}
 		self.set (&qfields::b_frags, self->frags);
 	}
 	// DynamicWaypoint();
-	qc::DynamicWaypoint();
+	qc::DynamicWaypoint(self);
 	// return FALSE;
 	return 0.0f;
 }
@@ -834,7 +830,7 @@ float BotPostFrame ()
 		// BotImpulses();
 		qc::BotImpulses();
 		// if(botcam())
-		t0 = qc::botcam() != 0.0f;
+		t0 = qc::botcam(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			// return TRUE;
@@ -848,11 +844,10 @@ float BotPostFrame ()
 }
 
 // frikbot/bot.qc:722
-void BotSay (Str h)
+void BotSay (Ent self, Str h)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotSay);
-	const Ent self = game::self ();
 	// WriteByte(MSG_ALL, 8);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 8.0f);
 	// WriteByte(MSG_ALL, 1);
@@ -869,11 +864,10 @@ void BotSay (Str h)
 }
 
 // frikbot/bot.qc:731
-void BotSayInit ()
+void BotSayInit (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotSayInit);
-	const Ent self = game::self ();
 	// WriteByte(MSG_ALL, 8);
 	qc::WriteByte (G->VR_ATT_DAGGER_, 8.0f);
 	// WriteByte(MSG_ALL, 1);
@@ -900,11 +894,10 @@ void BotSay2 (Str h)
 }
 
 // frikbot/bot.qc:743
-void BotSayTeam (Str h)
+void BotSayTeam (Ent self, Str h)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotSayTeam);
-	const Ent self = game::self ();
 	int t;
 	// if(!teamplay)
 	if (!QI(G->teamplay))
@@ -1324,7 +1317,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	if (!QI(G->saved_bots))
 	{
 		// bot_start_topic(1);
-		qc::bot_start_topic(1.0f);
+		qc::bot_start_topic(game::self (), 1.0f);
 	}
 	// self.b_clientno = f;
 	game::self ().set (&qfields::b_clientno, f);
@@ -1334,7 +1327,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	if (whatbot != 0.0f)
 	{
 		// self.netname = BotName(whatbot);
-		I(OFS_RETURN) = qc::BotName(whatbot).id ();
+		I(OFS_RETURN) = qc::BotName(game::self (), whatbot).id ();
 		game::self ().set (&qfields::netname, game::Str (I(OFS_RETURN)));
 		// else
 		// self.netname = PickARandomName();
@@ -1450,7 +1443,7 @@ void BotDisconnect (Ent bot)
 	// cvar_set("scratch1", h);
 	bi::cvar_set (QSTRS(51103, "scratch1"), Str (h));
 	// ClientDisconnect();
-	qc::ClientDisconnect();
+	qc::ClientDisconnect(game::self ());
 	// if(self.b_clientno != -1)
 	if (E(G->self)->b_clientno != -1.0f)
 	{
@@ -1781,7 +1774,7 @@ void BotFrame ()
 			if ((float)((int)G->active_clients & (int)F(OFS_RETURN)) != 0.0f)
 			{
 				// frik_obstacles();
-				qc::frik_obstacles();
+				qc::frik_obstacles(game::self ());
 				// if(self.vr_botreach.flags & FL_CLIENT)
 				if ((float)((int)E(E(G->self)->vr_botreach)->flags & (int)G->FL_CLIENT_) != 0.0f)
 				{
@@ -1789,13 +1782,13 @@ void BotFrame ()
 					game::self ().set (&qfields::keys, 0.0f);
 				}
 				// CL_KeyMove();
-				qc::CL_KeyMove();
+				qc::CL_KeyMove(game::self ());
 				// bot_setvrfields();
 				qc::bot_setvrfields();
 				// bot_pmove = botmovethink(self.movevect); // QVR: its stick as a player's move (vr_pmove.cpp)
 				G->bot_pmove = bi::botmovethink (E(G->self)->movevect);
 				// SV_ClientThink();
-				qc::SV_ClientThink();
+				qc::SV_ClientThink(game::self ());
 				// SV_Physics_Client();
 				qc::SV_Physics_Client();
 			}
@@ -1974,7 +1967,7 @@ void WriteEntity ()
 void botcam ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::botcam ();
+	F(OFS_RETURN) = qc::botcam (game::self ());
 }
 void botcam_u ()
 {
@@ -1985,7 +1978,7 @@ void botcam_u ()
 void ClientFixRankings ()
 {
 	float *const qg = qcvm->globals;
-	qc::ClientFixRankings ();
+	qc::ClientFixRankings (game::self ());
 	QCPP_DONEG();
 }
 void ClientInRankings ()
@@ -1997,13 +1990,13 @@ void ClientInRankings ()
 void ClientDisconnected ()
 {
 	float *const qg = qcvm->globals;
-	qc::ClientDisconnected ();
+	qc::ClientDisconnected (game::self ());
 	QCPP_DONEG();
 }
 void BotPreFrame ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::BotPreFrame ();
+	F(OFS_RETURN) = qc::BotPreFrame (game::self ());
 }
 void BotPostFrame ()
 {
@@ -2013,13 +2006,13 @@ void BotPostFrame ()
 void BotSay ()
 {
 	float *const qg = qcvm->globals;
-	qc::BotSay (Str (I(OFS_PARM0)));
+	qc::BotSay (game::self (), Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void BotSayInit ()
 {
 	float *const qg = qcvm->globals;
-	qc::BotSayInit ();
+	qc::BotSayInit (game::self ());
 	QCPP_DONEG();
 }
 void BotSay2 ()
@@ -2031,7 +2024,7 @@ void BotSay2 ()
 void BotSayTeam ()
 {
 	float *const qg = qcvm->globals;
-	qc::BotSayTeam (Str (I(OFS_PARM0)));
+	qc::BotSayTeam (game::self (), Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void BotInit ()

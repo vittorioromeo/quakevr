@@ -357,28 +357,27 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_backpack.qc:220
-void cu_item_backpack ()
+void cu_item_backpack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_backpack);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_precache_model_safe("progs/backpack.mdl");
-	qc::cu_precache_model_safe(QSTRS(54033, "progs/backpack.mdl"));
+	qc::cu_precache_model_safe(self, QSTRS(54033, "progs/backpack.mdl"));
 	// cu_precache_sound3("items/pack.wav"); // backpacks can play either of these
 	qc::cu_precache_sound3(QSTRS(75769, "items/pack.wav"));
 	// cu_precache_sound3("items/patch.wav");
 	qc::cu_precache_sound3(QSTRS(75770, "items/patch.wav"));
 	// setmodel (self, "progs/backpack.mdl");
-	bi::setmodel (G->self, QSTRS(54033, "progs/backpack.mdl"));
+	bi::setmodel (self, QSTRS(54033, "progs/backpack.mdl"));
 	// setsize (self, '-16 -16 0', '16 16 56');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// self.skin = 1;
 	self.set (&qfields::skin, 1.0f);
 	// self.ammo_shells = floor(3 * random() + 6);
@@ -404,16 +403,15 @@ void cu_item_backpack ()
 	// self.touch = cu_BackpackAutoTouch;
 	self.set (&qfields::touch, G->cu_BackpackAutoTouch);
 	// cu_StartItem ();
-	qc::cu_StartItem();
+	qc::cu_StartItem(self);
 	// }
 }
 
 // copper/cu_item_backpack.qc:255
-void cu_DropBackpack ()
+void cu_DropBackpack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_DropBackpack);
-	const Ent self = game::self ();
 	float t0;
 	int cu_item;
 	// if (!(self.ammo_shells + self.ammo_nails + self.ammo_rockets + self.ammo_cells))
@@ -535,7 +533,7 @@ void cu_DropBackpack ()
 		if (G->coop == 1.0f)
 		{
 			// cu_item.cu_buddy = self;
-			Ent (cu_item).set (&qfields::cu_buddy, G->self);
+			Ent (cu_item).set (&qfields::cu_buddy, self);
 			// return;
 			return;
 		}
@@ -572,13 +570,13 @@ void cu_BackpackAutoTouch ()
 void cu_item_backpack ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_backpack ();
+	qc::cu_item_backpack (game::self ());
 	QCPP_DONEG();
 }
 void cu_DropBackpack ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_DropBackpack ();
+	qc::cu_DropBackpack (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

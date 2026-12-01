@@ -119,7 +119,7 @@ void VR_BN_Reset ()
 	{
 		const SelfScope selfScope{Ent (b)};
 		// ClearMyRoute();
-		qc::ClearMyRoute();
+		qc::ClearMyRoute(game::self ());
 		// navbot(b, world, 2);
 		bi::navbot (Ent (b), G->world, 2.0f);
 		// self = os;

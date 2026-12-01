@@ -613,7 +613,7 @@ float VR_AGG_ReadReach ()
 }
 
 // vr_armedgrunt_guard.qc:258
-float VR_AGG_Frame (Ent g_)
+float VR_AGG_Frame (Ent self, Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGG_Frame);
@@ -1030,7 +1030,7 @@ float VR_AGG_Frame (Ent g_)
 			// VR_AGPar_Able(g, pl) && visible(pl))
 			F(OFS_RETURN) = qc::VR_AGPar_Able(g_, Ent (pl));
 		}
-		if ((t0 && F(OFS_RETURN)) && qc::visible(game::self (), Ent (pl)))
+		if ((t0 && F(OFS_RETURN)) && qc::visible(self, Ent (pl)))
 		{
 			// VR_AGG_Roll(g, pl, -1, VR_AGG_KIND_PRE);
 			qc::VR_AGG_Roll(g_, Ent (pl), -1.0f, G->TRUE_);
@@ -1344,7 +1344,7 @@ void VR_AGG_ReadReach ()
 void VR_AGG_Frame ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AGG_Frame (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::VR_AGG_Frame (game::self (), Ent (I(OFS_PARM0)));
 }
 void VR_AGG_HoldFire ()
 {

@@ -7,14 +7,14 @@
 
 namespace qc
 {
-float getHolsterWeapon (float);
-void setHolsterWeapon (float, float);
-void setHolsterWeaponModel (float, game::Str);
-float getHolsterWeaponFlags (float);
-void setHolsterWeaponFlags (float, float);
+float getHolsterWeapon (game::Ent, float);
+void setHolsterWeapon (game::Ent, float, float);
+void setHolsterWeaponModel (game::Ent, float, game::Str);
+float getHolsterWeaponFlags (game::Ent, float);
+void setHolsterWeaponFlags (game::Ent, float, float);
 float isReloadHolsterHotspot (float, float, game::Ent);
-void forcegrabbable_think_impl ();
-void forcegrabbable_think ();
+void forcegrabbable_think_impl (game::Ent);
+void forcegrabbable_think (game::Ent);
 void wpnthrow_think ();
 void forcegrabbable_touch ();
 void wpnthrow_touch ();
@@ -59,9 +59,9 @@ float VRAngleBetween (glm::vec3, glm::vec3);
 glm::vec3 VRThrowAssist (game::Ent, glm::vec3, glm::vec3, float);
 glm::vec3 VRThrowSpinCapped (glm::vec3);
 glm::vec3 VR_Throw_WeaponVel (float, float, glm::vec3, glm::vec3, float);
-void DropWeaponInHandScaled (game::Ent, float, float, float, float);
+void DropWeaponInHandScaled (game::Ent, game::Ent, float, float, float, float);
 void DropWeaponInHand (game::Ent, float, float, float);
-void VRPutWeaponInHolster (game::Ent, float, float, float, float, game::Ent);
+void VRPutWeaponInHolster (game::Ent, game::Ent, float, float, float, float, game::Ent);
 void VRReloadWeapon (game::Ent, float, float, float);
 void VRUnloadWeapon (game::Ent, float, float, float);
 void VRTryReloadWeapon (game::Ent, float, float, float);
@@ -88,7 +88,7 @@ void VRLetGoAtHolster (game::Ent, float, float, float, float, float);
 void VRWeaponLetGoDone (game::Ent, float);
 void DoHandImpl (game::Ent, float, float, float, float, float, float);
 void W_Frame ();
-void SuperDamageSound ();
+void SuperDamageSound (game::Ent);
 } // namespace qc
 namespace qct
 {

@@ -36,11 +36,10 @@ namespace qc
 {
 
 // hip_spawn.qc:14
-void spawn_think ()
+void spawn_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_think);
-	const Ent self = game::self ();
 	// self.think = spawn_think;
 	self.set (&qfields::think, G->spawn_think);
 	// self.nextthink = time + 1;
@@ -49,11 +48,10 @@ void spawn_think ()
 }
 
 // hip_spawn.qc:26
-void spawn_use ()
+void spawn_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_use);
-	const Ent self = game::self ();
 	int spawnentity;
 	// if((self.spawnmulti == 1) || (horn_active))
 	if ((self->spawnmulti == 1.0f) || G->horn_active)
@@ -125,7 +123,7 @@ void spawn_use ()
 	if ((self->spawnmulti == 0.0f) && (G->horn_active == 0.0f))
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 	}
 	// };
 }
@@ -453,13 +451,13 @@ namespace qct
 void spawn_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::spawn_think ();
+	qc::spawn_think (game::self ());
 	QCPP_DONEG();
 }
 void spawn_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::spawn_use ();
+	qc::spawn_use (game::self ());
 	QCPP_DONEG();
 }
 void func_spawn ()

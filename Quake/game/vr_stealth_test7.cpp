@@ -520,7 +520,7 @@ void VR_STT7_Frame ()
 		// self = stt7_plat;
 		G->self = G->stt7_plat;
 		// plat_go_up();
-		qc::plat_go_up();
+		qc::plat_go_up(game::self ());
 		// self = os;
 		G->self = Ent (os);
 		// stt7_held = TRUE;

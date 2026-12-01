@@ -3028,7 +3028,7 @@ void VR_AGPT_WeaponBlow ()
 	{
 		const SelfScope selfScope{Ent (p)};
 		// entity b = VR_Blow(cVR_MainHand);
-		b = qc::VR_Blow(G->TRUE_).ofs ();
+		b = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 		// self = was;
 	}
 	// VRSetMainHandGrabbingBit(p, TRUE);

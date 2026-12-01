@@ -361,16 +361,16 @@ void cu_shal_run12 ()
 }
 
 // copper/cu_m_shalrath.qc:68
-void cu_shal_attack1 ()
+void cu_shal_attack1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shal_attack1);
 	// void() cu_shal_attack1     =[      $attack1,       cu_shal_attack2    ] {
 	QCPP_STATE(0.0f, G->cu_shal_attack2);
 	// sound (self, cu_CHAN_VOICE, "shalrath/attack.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55605, "shalrath/attack.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55605, "shalrath/attack.wav"), 1.0f, G->TRUE_);
 	// cu_ai_face();
-	qc::cu_ai_face ();
+	qc::cu_ai_face (self);
 	// }
 }
 
@@ -381,7 +381,7 @@ void cu_shal_attack2 ()
 	const FnFrame frame (fnum::cu_shal_attack2);
 	// void() cu_shal_attack2     =[      $attack2,       cu_shal_attack3    ] {cu_ai_face();}
 	QCPP_STATE(1.0f, G->cu_shal_attack3);
-	qc::cu_ai_face ();
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_shalrath.qc:73
@@ -391,7 +391,7 @@ void cu_shal_attack3 ()
 	const FnFrame frame (fnum::cu_shal_attack3);
 	// void() cu_shal_attack3     =[      $attack3,       cu_shal_attack4    ] {cu_ai_face();}
 	QCPP_STATE(2.0f, G->cu_shal_attack4);
-	qc::cu_ai_face ();
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_shalrath.qc:74
@@ -401,7 +401,7 @@ void cu_shal_attack4 ()
 	const FnFrame frame (fnum::cu_shal_attack4);
 	// void() cu_shal_attack4     =[      $attack4,       cu_shal_attack5    ] {cu_ai_face();}
 	QCPP_STATE(3.0f, G->cu_shal_attack5);
-	qc::cu_ai_face ();
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_shalrath.qc:75
@@ -411,7 +411,7 @@ void cu_shal_attack5 ()
 	const FnFrame frame (fnum::cu_shal_attack5);
 	// void() cu_shal_attack5     =[      $attack5,       cu_shal_attack6    ] {cu_ai_face();}
 	QCPP_STATE(4.0f, G->cu_shal_attack6);
-	qc::cu_ai_face ();
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_shalrath.qc:76
@@ -421,49 +421,47 @@ void cu_shal_attack6 ()
 	const FnFrame frame (fnum::cu_shal_attack6);
 	// void() cu_shal_attack6     =[      $attack6,       cu_shal_attack7    ] {cu_ai_face();}
 	QCPP_STATE(5.0f, G->cu_shal_attack7);
-	qc::cu_ai_face ();
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_shalrath.qc:77
-void cu_shal_attack7 ()
+void cu_shal_attack7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shal_attack7);
-	const Ent self = game::self ();
 	// void() cu_shal_attack7     =[      $attack7,       cu_shal_attack8    ] {
 	QCPP_STATE(6.0f, G->cu_shal_attack8);
 	// cu_ai_face();
-	qc::cu_ai_face();
+	qc::cu_ai_face(self);
 	// if (cu_skill == 3)
 	if (G->cu_skill == 3.0f)
 	{
 		// self.dest = cu_enemy_vispos();
-		self.set (&qfields::dest, qc::cu_enemy_vispos());
+		self.set (&qfields::dest, qc::cu_enemy_vispos(self));
 	}
 	// }
 }
 
 // copper/cu_m_shalrath.qc:82
-void cu_shal_attack8 ()
+void cu_shal_attack8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shal_attack8);
-	const Ent self = game::self ();
 	float t0;
 	// void() cu_shal_attack8     =[      $attack8,       cu_shal_attack9    ] {
 	QCPP_STATE(7.0f, G->cu_shal_attack9);
 	// cu_ai_face();
-	qc::cu_ai_face();
+	qc::cu_ai_face(self);
 	// if (cu_skill == 3 && cu_visible(self.enemy))
 	t0 = G->cu_skill == 3.0f;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::cu_visible(self->enemy);
+		F(OFS_RETURN) = qc::cu_visible(self, self->enemy);
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// self.dest = cu_enemy_vispos();
-		self.set (&qfields::dest, qc::cu_enemy_vispos());
+		self.set (&qfields::dest, qc::cu_enemy_vispos(self));
 	}
 	// }
 }
@@ -475,7 +473,7 @@ void cu_shal_attack9 ()
 	const FnFrame frame (fnum::cu_shal_attack9);
 	// void() cu_shal_attack9     =[      $attack9,       cu_shal_attack10   ] {cu_ShalMissile();}
 	QCPP_STATE(8.0f, G->cu_shal_attack10);
-	qc::cu_ShalMissile ();
+	qc::cu_ShalMissile (game::self ());
 }
 
 // copper/cu_m_shalrath.qc:88
@@ -485,7 +483,7 @@ void cu_shal_attack10 ()
 	const FnFrame frame (fnum::cu_shal_attack10);
 	// void() cu_shal_attack10    =[      $attack10,      cu_shal_attack11   ] {cu_ai_face();}
 	QCPP_STATE(9.0f, G->cu_shal_attack11);
-	qc::cu_ai_face ();
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_shalrath.qc:89
@@ -552,11 +550,10 @@ void cu_shal_death1 ()
 }
 
 // copper/cu_m_shalrath.qc:98
-void cu_shal_death2 ()
+void cu_shal_death2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shal_death2);
-	const Ent self = game::self ();
 	// void() cu_shal_death2      =[      $death2,        cu_shal_death3     ] {self.solid = cu_SOLID_NOT;}
 	QCPP_STATE(17.0f, G->cu_shal_death3);
 	self.set (&qfields::solid, 0.0f);
@@ -608,11 +605,10 @@ void cu_shal_death7 ()
 }
 
 // copper/cu_m_shalrath.qc:107
-void cu_shalrath_pain (Ent, float)
+void cu_shalrath_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shalrath_pain);
-	const Ent self = game::self ();
 	// if (self.health <= 0) return;
 	if (self->health <= 0.0f)
 	{
@@ -624,30 +620,29 @@ void cu_shalrath_pain (Ent, float)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "shalrath/pain.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55609, "shalrath/pain.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55609, "shalrath/pain.wav"), 1.0f, G->TRUE_);
 	// cu_shal_pain1();
 	qc::cu_shal_pain1();
 	// cu_PainFinished(3);
-	qc::cu_PainFinished(3.0f);
+	qc::cu_PainFinished(self, 3.0f);
 	// }
 }
 
 // copper/cu_m_shalrath.qc:118
-void cu_shalrath_die ()
+void cu_shalrath_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shalrath_die);
-	const Ent self = game::self ();
 	// if (self.health < -90)
 	if (self->health < -90.0f)
 	{
 		// cu_Gib ("progs/h_shal.mdl", self.health);
-		qc::cu_Gib(QSTRS(53715, "progs/h_shal.mdl"), self->health);
+		qc::cu_Gib(self, QSTRS(53715, "progs/h_shal.mdl"), self->health);
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "shalrath/death.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55607, "shalrath/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55607, "shalrath/death.wav"), 1.0f, G->TRUE_);
 	// cu_shal_death1();
 	qc::cu_shal_death1();
 	// }
@@ -677,7 +672,7 @@ void cu_ShalMissileTouch ()
 	const FnFrame frame (fnum::cu_ShalMissileTouch);
 	float t0;
 	// if (cu_CheckProjectilePassthru()) return;
-	t0 = qc::cu_CheckProjectilePassthru() != 0.0f;
+	t0 = qc::cu_CheckProjectilePassthru(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -706,11 +701,10 @@ void cu_ShalMissileTouch ()
 }
 
 // copper/cu_m_shalrath.qc:159
-glm::vec3 cu_ShalTurnToward (glm::vec3 cu_targ, float cu_turnrate)
+glm::vec3 cu_ShalTurnToward (Ent self, glm::vec3 cu_targ, float cu_turnrate)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ShalTurnToward);
-	const Ent self = game::self ();
 	float t1;
 	glm::vec3 cu_vel, cu_aimdir, cu_temp, cu_temp2, cu_out;
 	// cu_temp = cu_targ + '0 0 10';
@@ -837,7 +831,7 @@ void cu_ShalHome ()
 				cu_rate = cu_rate * qc::cu_max(1.0f, 1.5f * (1.0f - cu_dot));
 			}
 			// self.velocity = cu_SHAL_BALL_VEL * cu_ShalTurnToward(self.enemy.origin, cu_rate * 0.33);
-			QSETV(OFS_RETURN, qc::cu_ShalTurnToward(E(E(G->self)->enemy)->origin, cu_rate * 0.330000013f));
+			QSETV(OFS_RETURN, qc::cu_ShalTurnToward(game::self (), E(E(G->self)->enemy)->origin, cu_rate * 0.330000013f));
 			QSETV3(G->self, fld::velocity, 825588, G->VR_GRENSHOT_KNOCK_MIN_ * QV(OFS_RETURN));
 			// else // good homing (full turn rate):
 			// if (cu_dot < 0)
@@ -851,7 +845,7 @@ void cu_ShalHome ()
 				cu_rate = cu_rate * qc::cu_min(1.39999998f, t0);
 			}
 			// self.velocity = cu_SHAL_BALL_VEL * cu_ShalTurnToward(self.enemy.origin, cu_rate);
-			QSETV(OFS_RETURN, qc::cu_ShalTurnToward(E(E(G->self)->enemy)->origin, cu_rate));
+			QSETV(OFS_RETURN, qc::cu_ShalTurnToward(game::self (), E(E(G->self)->enemy)->origin, cu_rate));
 			QSETV3(G->self, fld::velocity, 825605, G->VR_GRENSHOT_KNOCK_MIN_ * QV(OFS_RETURN));
 			// self.velocity *= 1 + cu_dist;
 		}
@@ -868,7 +862,7 @@ void cu_ShalHome ()
 	}
 	else
 	{
-		G->cu_enemy_vis = qc::cu_visible(Ent (QI(E(G->self)->enemy.bits ())));
+		G->cu_enemy_vis = qc::cu_visible(game::self (), Ent (QI(E(G->self)->enemy.bits ())));
 		// self.cu_dest2 = self.dest;
 		game::self ().set (&qfields::cu_dest2, E(G->self)->dest);
 		// if (cu_enemy_vis) // go straight to follow player around corners
@@ -902,7 +896,7 @@ void cu_ShalHome ()
 				cu_rate = cu_rate * qc::cu_max(1.0f, 1.5f * (1.0f - cu_dot));
 			}
 			// self.velocity = cu_SHAL_BALL_VEL * cu_ShalTurnToward(self.cu_dest2, cu_rate * 0.5);
-			QSETV(OFS_RETURN, qc::cu_ShalTurnToward(E(G->self)->cu_dest2, cu_rate * 0.5f));
+			QSETV(OFS_RETURN, qc::cu_ShalTurnToward(game::self (), E(G->self)->cu_dest2, cu_rate * 0.5f));
 			QSETV3(G->self, fld::velocity, 825669, G->VR_GRENSHOT_KNOCK_MIN_ * QV(OFS_RETURN));
 			// else // evile homing
 			// self.velocity = cu_SHAL_BALL_VEL * normalize(self.cu_dest2 + '0 0 10' - self.origin);
@@ -928,24 +922,23 @@ void cu_ShalHome ()
 }
 
 // copper/cu_m_shalrath.qc:307
-void cu_ShalMissile ()
+void cu_ShalMissile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ShalMissile);
-	const Ent self = game::self ();
 	float t2;
 	int cu_missile;
 	glm::vec3 cu_dir, v0;
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, cu_CHAN_WEAPON, "shalrath/attack2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(55606, "shalrath/attack2.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, QSTRS(55606, "shalrath/attack2.wav"), 1.0f, G->TRUE_);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// cu_dir = (cu_enemy_vispos() + '0 0 10') - self.origin + cu_enemy_aim_vertical();
-	v0 = qc::cu_enemy_vispos() + glm::vec3(0.0f, 0.0f, 10.0f);
+	v0 = qc::cu_enemy_vispos(self) + glm::vec3(0.0f, 0.0f, 10.0f);
 	v0 = v0 - self->origin;
-	cu_dir = v0 + qc::cu_enemy_aim_vertical();
+	cu_dir = v0 + qc::cu_enemy_aim_vertical(self);
 	// cu_dir = normalize(cu_dir);
 	cu_dir = qbi::normalize(cu_dir);
 	// if (cu_angledif(self.ideal_yaw, self.angles_y) > 80)
@@ -961,7 +954,7 @@ void cu_ShalMissile ()
 	}
 	// cu_missile = cu_launch_projectile(self.origin + '0 0 10' + v_forward * 16, cu_dir * cu_SHAL_BALL_VEL, "voreball");
 	v0 = (self->origin + glm::vec3(0.0f, 0.0f, 10.0f)) + (G->v_forward * 16.0f);
-	cu_missile = qc::cu_launch_projectile(v0, cu_dir * G->VR_GRENSHOT_KNOCK_MIN_, QSTRS(76133, "voreball")).ofs ();
+	cu_missile = qc::cu_launch_projectile(self, v0, cu_dir * G->VR_GRENSHOT_KNOCK_MIN_, QSTRS(76133, "voreball")).ofs ();
 	// cu_SUB_ChangeModel (cu_missile, "progs/v_spike.mdl");
 	qc::cu_SUB_ChangeModel(Ent (cu_missile), QSTRS(55604, "progs/v_spike.mdl"));
 	// cu_missile.avelocity = '300 300 300';
@@ -1056,13 +1049,13 @@ void cu_monster_shalrath ()
 	const FnFrame frame (fnum::cu_monster_shalrath);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(game::self ());
 	if (!QI(t0))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster() != 0.0f;
+	t0 = qc::cu_nomonster(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1100,13 +1093,13 @@ void cu_monster_shalrath ()
 	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);
 	bi::setsize (G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// if ( cu_monster_spawnsetup( cu_monster_shalrath_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(G->cu_monster_shalrath_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup(game::self (), G->cu_monster_shalrath_spawner) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// cu_addmonster(1);
-	qc::cu_addmonster(1.0f);
+	qc::cu_addmonster(game::self (), 1.0f);
 	// cu_monster_shalrath_spawn();
 	qc::cu_monster_shalrath_spawn();
 	// }
@@ -1269,7 +1262,7 @@ void cu_shal_run12 ()
 void cu_shal_attack1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shal_attack1 ();
+	qc::cu_shal_attack1 (game::self ());
 	QCPP_DONEG();
 }
 void cu_shal_attack2 ()
@@ -1305,13 +1298,13 @@ void cu_shal_attack6 ()
 void cu_shal_attack7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shal_attack7 ();
+	qc::cu_shal_attack7 (game::self ());
 	QCPP_DONEG();
 }
 void cu_shal_attack8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shal_attack8 ();
+	qc::cu_shal_attack8 (game::self ());
 	QCPP_DONEG();
 }
 void cu_shal_attack9 ()
@@ -1371,7 +1364,7 @@ void cu_shal_death1 ()
 void cu_shal_death2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shal_death2 ();
+	qc::cu_shal_death2 (game::self ());
 	QCPP_DONEG();
 }
 void cu_shal_death3 ()
@@ -1407,13 +1400,13 @@ void cu_shal_death7 ()
 void cu_shalrath_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shalrath_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::cu_shalrath_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_shalrath_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_shalrath_die ();
+	qc::cu_shalrath_die (game::self ());
 	QCPP_DONEG();
 }
 void cu_ShalMissileExplode ()
@@ -1431,7 +1424,7 @@ void cu_ShalMissileTouch ()
 void cu_ShalTurnToward ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::cu_ShalTurnToward (QV(OFS_PARM0), F(OFS_PARM1));
+	const glm::vec3 r = qc::cu_ShalTurnToward (game::self (), QV(OFS_PARM0), F(OFS_PARM1));
 	QSETV(OFS_RETURN, r);
 }
 void cu_ShalHome ()
@@ -1443,7 +1436,7 @@ void cu_ShalHome ()
 void cu_ShalMissile ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_ShalMissile ();
+	qc::cu_ShalMissile (game::self ());
 	QCPP_DONEG();
 }
 void cu_monster_shalrath_spawn ()

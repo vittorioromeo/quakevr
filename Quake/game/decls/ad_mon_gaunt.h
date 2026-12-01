@@ -7,11 +7,11 @@
 
 namespace qc
 {
-void ad_gauntwings ();
-void ad_gaunt_create_attachment ();
-void ad_gaunt_finish_attachment ();
-void ad_gaunt_remove_attachment ();
-void ad_gaunt_update_attachment (float);
+void ad_gauntwings (game::Ent);
+void ad_gaunt_create_attachment (game::Ent);
+void ad_gaunt_finish_attachment (game::Ent);
+void ad_gaunt_remove_attachment (game::Ent);
+void ad_gaunt_update_attachment (game::Ent, float);
 void ad_gaunt_idle1 ();
 void ad_gaunt_idle2 ();
 void ad_gaunt_idle3 ();
@@ -72,7 +72,7 @@ void ad_gaunt_run17 ();
 void ad_gaunt_run18 ();
 void ad_gaunt_run19 ();
 void ad_gaunt_run20 ();
-void ad_gaunt_plasma ();
+void ad_gaunt_plasma (game::Ent);
 void ad_gaunt_fire1 ();
 void ad_gaunt_fire2 ();
 void ad_gaunt_fire3 ();
@@ -117,7 +117,7 @@ void ad_gaunt_wakeup5 ();
 void ad_gaunt_wakeup6 ();
 void ad_gaunt_wakeup7 ();
 void ad_gaunt_wakeup8 ();
-void ad_gaunt_wakeup ();
+void ad_gaunt_wakeup (game::Ent);
 void ad_gaunt_minwake ();
 void ad_gaunt_painA1 ();
 void ad_gaunt_painA2 ();
@@ -130,7 +130,7 @@ void ad_gaunt_painB2 ();
 void ad_gaunt_painB3 ();
 void ad_gaunt_painB4 ();
 void ad_gaunt_painB5 ();
-void ad_gaunt_pain (game::Ent, game::Ent, float);
+void ad_gaunt_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_gaunt_deathA1 ();
 void ad_gaunt_deathA2 ();
 void ad_gaunt_deathA3 ();

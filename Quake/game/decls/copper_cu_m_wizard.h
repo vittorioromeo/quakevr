@@ -7,13 +7,13 @@
 
 namespace qc
 {
-float cu_WizardCheckAttack ();
-void cu_WizardAttackFinished ();
+float cu_WizardCheckAttack (game::Ent);
+void cu_WizardAttackFinished (game::Ent);
 game::Ent cu_launch_wizspike (glm::vec3, glm::vec3);
-void cu_Wiz_FastFire ();
-void cu_Wiz_Shot (float, float);
-void cu_Wiz_StartFast ();
-void cu_Wiz_idlesound ();
+void cu_Wiz_FastFire (game::Ent);
+void cu_Wiz_Shot (game::Ent, float, float);
+void cu_Wiz_StartFast (game::Ent);
+void cu_Wiz_idlesound (game::Ent);
 void cu_wiz_stand1 ();
 void cu_wiz_stand2 ();
 void cu_wiz_stand3 ();
@@ -87,16 +87,16 @@ void cu_wiz_pain1 ();
 void cu_wiz_pain2 ();
 void cu_wiz_pain3 ();
 void cu_wiz_pain4 ();
-void cu_wiz_death1 ();
+void cu_wiz_death1 (game::Ent);
 void cu_wiz_death2 ();
-void cu_wiz_death3 ();
+void cu_wiz_death3 (game::Ent);
 void cu_wiz_death4 ();
 void cu_wiz_death5 ();
 void cu_wiz_death6 ();
 void cu_wiz_death7 ();
 void cu_wiz_death8 ();
-void cu_wiz_die ();
-void cu_Wiz_Pain (game::Ent, float);
+void cu_wiz_die (game::Ent);
+void cu_Wiz_Pain (game::Ent, game::Ent, float);
 void cu_monster_wizard_spawn ();
 void cu_monster_wizard_spawner ();
 void cu_monster_wizard ();

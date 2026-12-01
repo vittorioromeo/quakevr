@@ -100,14 +100,13 @@ namespace qc
 {
 
 // ad/ad_settings.qc:83
-void ad_display_version ()
+void ad_display_version (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_version);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -115,41 +114,40 @@ void ad_display_version ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// sprint(self,"\b[INFO]\b Arcane Dimensions V");
-	qc::sprint(G->self, QSTRS(67089, "...... Arcane Dimensions V"));
+	qc::sprint(self, QSTRS(67089, "...... Arcane Dimensions V"));
 	// ad_lftos(self, ad_mod_version, 1, 2, ad_BUFFER_SPRINT);
-	qc::ad_lftos(G->self, G->ad_mod_version, 1.0f, 2.0f, G->VR_ATT_DAGGER_);
+	qc::ad_lftos(self, G->ad_mod_version, 1.0f, 2.0f, G->VR_ATT_DAGGER_);
 	// if (ad_mod_patch > 0) {
 	if (G->ad_mod_patch > 0.0f)
 	{
 		// sprint(self, " Patch ");
-		qc::sprint(G->self, QSTRS(67090, " Patch "));
+		qc::sprint(self, QSTRS(67090, " Patch "));
 		// sprint(self, ftos(rint(ad_mod_patch)));
-		qc::sprint(G->self, Str (QI(bi::ftos (qbi::rint(G->ad_mod_patch)).bits ())));
+		qc::sprint(self, Str (QI(bi::ftos (qbi::rint(G->ad_mod_patch)).bits ())));
 	}
 	// if (ad_mod_beta > 0) {
 	if (G->ad_mod_beta > 0.0f)
 	{
 		// sprint(self, " (Beta");
-		qc::sprint(G->self, QSTRS(67091, " (Beta"));
+		qc::sprint(self, QSTRS(67091, " (Beta"));
 		// sprint(self, ftos(rint(ad_mod_beta)));
-		qc::sprint(G->self, Str (QI(bi::ftos (qbi::rint(G->ad_mod_beta)).bits ())));
+		qc::sprint(self, Str (QI(bi::ftos (qbi::rint(G->ad_mod_beta)).bits ())));
 		// sprint(self, ")");
-		qc::sprint(G->self, QSTRS(66956, ")"));
+		qc::sprint(self, QSTRS(66956, ")"));
 	}
 	// sprint(self, " \n");
-	qc::sprint(G->self, QSTRS(67092, " \n"));
+	qc::sprint(self, QSTRS(67092, " \n"));
 	// };
 }
 
 // ad/ad_settings.qc:107
-void ad_display_playinfo ()
+void ad_display_playinfo (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_playinfo);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -157,29 +155,28 @@ void ad_display_playinfo ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// sprint(self,"\b[INFO]\b Org ("); sprint(self,vtos(self.origin));
-	qc::sprint(G->self, QSTRS(67093, "...... Org ("));
-	qc::sprint(G->self, Str (QI(bi::vtos (self->origin).bits ())));
+	qc::sprint(self, QSTRS(67093, "...... Org ("));
+	qc::sprint(self, Str (QI(bi::vtos (self->origin).bits ())));
 	// sprint(self,") Ang ("); sprint(self,vtos(self.v_angle));
-	qc::sprint(G->self, QSTRS(67094, ") Ang ("));
-	qc::sprint(G->self, Str (QI(bi::vtos (self->v_angle).bits ())));
+	qc::sprint(self, QSTRS(67094, ") Ang ("));
+	qc::sprint(self, Str (QI(bi::vtos (self->v_angle).bits ())));
 	// sprint(self,")\n");
-	qc::sprint(G->self, QSTRS(62831, ")\n"));
+	qc::sprint(self, QSTRS(62831, ")\n"));
 	// };
 }
 
 // ad/ad_settings.qc:121
-void ad_display_customkeys ()
+void ad_display_customkeys (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_customkeys);
-	const Ent self = game::self ();
 	float ad_ckey_count, t0;
 	int ad_ckey_str1 = I(77112); // (read before written on a path: the VM's slot)
 	int ad_ckey_str2 = I(77113); // (read before written on a path: the VM's slot)
 	int ad_ckey_str3 = I(77114); // (read before written on a path: the VM's slot)
 	int ad_ckey_str4 = I(77115); // (read before written on a path: the VM's slot)
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -265,30 +262,29 @@ void ad_display_customkeys ()
 		if (ad_ckey_count == 4.0f)
 		{
 			// ad_centerprint7 (self, "-[ \bArcane Key Inventory\b ]-\nYou have the following\n\n", ad_ckey_str1, "\n", ad_ckey_str2, "\n", ad_ckey_str3, ad_ckey_str4);
-			qc::ad_centerprint7(G->self, QSTRS(67095, "-[ .................... ]-\nYou have the following\n\n"), Str (ad_ckey_str1), QSTRS(53510, "\n"), Str (ad_ckey_str2), QSTRS(53510, "\n"), Str (ad_ckey_str3), Str (ad_ckey_str4));
+			qc::ad_centerprint7(self, QSTRS(67095, "-[ .................... ]-\nYou have the following\n\n"), Str (ad_ckey_str1), QSTRS(53510, "\n"), Str (ad_ckey_str2), QSTRS(53510, "\n"), Str (ad_ckey_str3), Str (ad_ckey_str4));
 			// else
 			goto s452009;
 		}
 		// ad_centerprint7 (self, "-[ \bArcane Key Inventory\b ]-\nYou have the following\n\n", ad_ckey_str1, "\n", ad_ckey_str2, "\n", ad_ckey_str3, "\n");
-		qc::ad_centerprint7(G->self, QSTRS(67095, "-[ .................... ]-\nYou have the following\n\n"), Str (ad_ckey_str1), QSTRS(53510, "\n"), Str (ad_ckey_str2), QSTRS(53510, "\n"), Str (ad_ckey_str3), QSTRS(53510, "\n"));
+		qc::ad_centerprint7(self, QSTRS(67095, "-[ .................... ]-\nYou have the following\n\n"), Str (ad_ckey_str1), QSTRS(53510, "\n"), Str (ad_ckey_str2), QSTRS(53510, "\n"), Str (ad_ckey_str3), QSTRS(53510, "\n"));
 		// };
 		return;
 	}
 	// ad_centerprint(self, "-[ \bArcane Key Inventory\b ]-\n\nIs Empty!\n");
-	qc::ad_centerprint(G->self, QSTRS(67096, "-[ .................... ]-\n\nIs Empty!\n"));
+	qc::ad_centerprint(self, QSTRS(67096, "-[ .................... ]-\n\nIs Empty!\n"));
 	// };
 s452009:
 }
 
 // ad/ad_settings.qc:174
-void ad_CycleThroughHuds ()
+void ad_CycleThroughHuds (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CycleThroughHuds);
-	const Ent self = game::self ();
 	float ad_hudact, t0;
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -297,7 +293,7 @@ void ad_CycleThroughHuds ()
 	if (self->ad_ext_csqc == G->cVR_OffHand)
 	{
 		// sprint(self, "[IMPULSE] Custom HUDS not supported!\n");
-		qc::sprint(G->self, QSTRS(67097, "[IMPULSE] Custom HUDS not supported!\n"));
+		qc::sprint(self, QSTRS(67097, "[IMPULSE] Custom HUDS not supported!\n"));
 		// return;
 		return;
 	}
@@ -305,7 +301,7 @@ void ad_CycleThroughHuds ()
 	if (bi::cvar (QSTRS(67098, "cl_nocsqc")) == 1.0f || bi::cvar (QSTRS(51103, "scratch1")) < 0.0f)
 	{
 		// sprint(self, "[IMPULSE] Custom HUDS are disabled!\n");
-		qc::sprint(G->self, QSTRS(67099, "[IMPULSE] Custom HUDS are disabled!\n"));
+		qc::sprint(self, QSTRS(67099, "[IMPULSE] Custom HUDS are disabled!\n"));
 		// return;
 		return;
 	}
@@ -325,77 +321,76 @@ void ad_CycleThroughHuds ()
 	// if (ad_hudact == 1) ad_centerprint(self, "1 = Inventory Around middle\n");
 	if (ad_hudact == 1.0f)
 	{
-		qc::ad_centerprint(G->self, QSTRS(67100, "1 = Inventory Around middle\n"));
+		qc::ad_centerprint(self, QSTRS(67100, "1 = Inventory Around middle\n"));
 		// };
 		return;
 	}
 	// else if (ad_hudact == 2) ad_centerprint(self, "2 = Inventory on Screen Sides\n");
 	if (ad_hudact == 2.0f)
 	{
-		qc::ad_centerprint(G->self, QSTRS(67101, "2 = Inventory on Screen Sides\n"));
+		qc::ad_centerprint(self, QSTRS(67101, "2 = Inventory on Screen Sides\n"));
 		// };
 		return;
 	}
 	// else if (ad_hudact == 3) ad_centerprint(self, "3 = Blank\n");
 	if (ad_hudact == 3.0f)
 	{
-		qc::ad_centerprint(G->self, QSTRS(67102, "3 = Blank\n"));
+		qc::ad_centerprint(self, QSTRS(67102, "3 = Blank\n"));
 		// };
 		return;
 	}
 	// else if (ad_hudact == 4) ad_centerprint(self, "4 = Classic Doom Inspired!\n");
 	if (ad_hudact == 4.0f)
 	{
-		qc::ad_centerprint(G->self, QSTRS(67103, "4 = Classic Doom Inspired!\n"));
+		qc::ad_centerprint(self, QSTRS(67103, "4 = Classic Doom Inspired!\n"));
 		// };
 		return;
 	}
 	// else if (ad_hudact == 5) ad_centerprint(self, "5 = Quake Champions Inspired!\n");
 	if (ad_hudact == 5.0f)
 	{
-		qc::ad_centerprint(G->self, QSTRS(67104, "5 = Quake Champions Inspired!\n"));
+		qc::ad_centerprint(self, QSTRS(67104, "5 = Quake Champions Inspired!\n"));
 		// };
 		return;
 	}
 	// else if (ad_hudact == 6) ad_centerprint(self, "6 = Extra Wide Single Bar\n");
 	if (ad_hudact == 6.0f)
 	{
-		qc::ad_centerprint(G->self, QSTRS(67105, "6 = Extra Wide Single Bar\n"));
+		qc::ad_centerprint(self, QSTRS(67105, "6 = Extra Wide Single Bar\n"));
 		// };
 		return;
 	}
 	// else if (ad_hudact == 7) ad_centerprint(self, "7 = Clustered Around Crosshair\n");
 	if (ad_hudact == 7.0f)
 	{
-		qc::ad_centerprint(G->self, QSTRS(67106, "7 = Clustered Around Crosshair\n"));
+		qc::ad_centerprint(self, QSTRS(67106, "7 = Clustered Around Crosshair\n"));
 		// };
 		return;
 	}
 	// else if (ad_hudact == 8) ad_centerprint(self, "8 = Blank\n");
 	if (ad_hudact == 8.0f)
 	{
-		qc::ad_centerprint(G->self, QSTRS(67107, "8 = Blank\n"));
+		qc::ad_centerprint(self, QSTRS(67107, "8 = Blank\n"));
 		// };
 		return;
 	}
 	// else if (ad_hudact == 9) ad_centerprint(self, "9 = Blank\n");
 	if (ad_hudact == 9.0f)
 	{
-		qc::ad_centerprint(G->self, QSTRS(67108, "9 = Blank\n"));
+		qc::ad_centerprint(self, QSTRS(67108, "9 = Blank\n"));
 		// };
 		return;
 	}
 	// else ad_centerprint(self, "0 = Classic Quake HUD!\n");
-	qc::ad_centerprint(G->self, QSTRS(67109, "0 = Classic Quake HUD!\n"));
+	qc::ad_centerprint(self, QSTRS(67109, "0 = Classic Quake HUD!\n"));
 	// };
 }
 
 // ad/ad_settings.qc:214
-float ad_impulse_playeronly ()
+float ad_impulse_playeronly (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_impulse_playeronly);
-	const Ent self = game::self ();
 	// if (!(self.flags & ad_FL_CLIENT)) {
 	if (!QI((float)((int)self->flags & (int)G->FL_CLIENT_)))
 	{
@@ -413,20 +408,19 @@ float ad_impulse_playeronly ()
 }
 
 // ad/ad_settings.qc:227
-float ad_impulse_devonlymode ()
+float ad_impulse_devonlymode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_impulse_devonlymode);
-	const Ent self = game::self ();
 	// if (ad_developer == ad_FALSE) {
 	if (G->ad_developer == G->cVR_OffHand)
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTRS(67110, "[Impulse "));
+		qc::sprint(self, QSTRS(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		qc::sprint(G->self, Str (QI(bi::ftos (self->impulse).bits ())));
+		qc::sprint(self, Str (QI(bi::ftos (self->impulse).bits ())));
 		// sprint(self, "] only works in \bDeveloper\b mode!\n");
-		qc::sprint(G->self, QSTRS(67112, "] only works in ......... mode!\n"));
+		qc::sprint(self, QSTRS(67112, "] only works in ......... mode!\n"));
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -435,11 +429,10 @@ float ad_impulse_devonlymode ()
 }
 
 // ad/ad_settings.qc:239
-void ad_impulse_notvalid ()
+void ad_impulse_notvalid (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_impulse_notvalid);
-	const Ent self = game::self ();
 	// if (!(self.flags & ad_FL_CLIENT)) return;
 	if (!QI((float)((int)self->flags & (int)G->FL_CLIENT_)))
 	{
@@ -449,11 +442,11 @@ void ad_impulse_notvalid ()
 	if (self->impulse > 0.0f)
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTRS(67110, "[Impulse "));
+		qc::sprint(self, QSTRS(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		qc::sprint(G->self, Str (QI(bi::ftos (self->impulse).bits ())));
+		qc::sprint(self, Str (QI(bi::ftos (self->impulse).bits ())));
 		// sprint(self, "] does not work at the moment!\n");
-		qc::sprint(G->self, QSTRS(67113, "] does not work at the moment!\n"));
+		qc::sprint(self, QSTRS(67113, "] does not work at the moment!\n"));
 		// self.impulse = 0;
 		self.set (&qfields::impulse, 0.0f);
 	}
@@ -461,20 +454,19 @@ void ad_impulse_notvalid ()
 }
 
 // ad/ad_settings.qc:251
-float ad_impulse_activecameras ()
+float ad_impulse_activecameras (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_impulse_activecameras);
-	const Ent self = game::self ();
 	// if (ad_intermission_running > 0) {
 	if (G->ad_intermission_running > 0.0f)
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTRS(67110, "[Impulse "));
+		qc::sprint(self, QSTRS(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		qc::sprint(G->self, Str (QI(bi::ftos (self->impulse).bits ())));
+		qc::sprint(self, Str (QI(bi::ftos (self->impulse).bits ())));
 		// sprint(self, "] cannot work, \bIntermission\b active!\n");
-		qc::sprint(G->self, QSTRS(67114, "] cannot work, ............ active!\n"));
+		qc::sprint(self, QSTRS(67114, "] cannot work, ............ active!\n"));
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -482,11 +474,11 @@ float ad_impulse_activecameras ()
 	if (G->ad_cinematic_running > 0.0f)
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTRS(67110, "[Impulse "));
+		qc::sprint(self, QSTRS(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		qc::sprint(G->self, Str (QI(bi::ftos (self->impulse).bits ())));
+		qc::sprint(self, Str (QI(bi::ftos (self->impulse).bits ())));
 		// sprint(self, "] cannot work, \bCinematic\b active!\n");
-		qc::sprint(G->self, QSTRS(67115, "] cannot work, ......... active!\n"));
+		qc::sprint(self, QSTRS(67115, "] cannot work, ......... active!\n"));
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -495,20 +487,19 @@ float ad_impulse_activecameras ()
 }
 
 // ad/ad_settings.qc:270
-float ad_impulse_dmcoopmode ()
+float ad_impulse_dmcoopmode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_impulse_dmcoopmode);
-	const Ent self = game::self ();
 	// if (deathmatch > 0 || coop > 0) {
 	if ((G->deathmatch > 0.0f) || (G->coop > 0.0f))
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTRS(67110, "[Impulse "));
+		qc::sprint(self, QSTRS(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		qc::sprint(G->self, Str (QI(bi::ftos (self->impulse).bits ())));
+		qc::sprint(self, Str (QI(bi::ftos (self->impulse).bits ())));
 		// sprint(self, "] does not work in \bDM\b or \bCoop\b mode!\n");
-		qc::sprint(G->self, QSTRS(67116, "] does not work in .. or .... mode!\n"));
+		qc::sprint(self, QSTRS(67116, "] does not work in .. or .... mode!\n"));
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -517,20 +508,19 @@ float ad_impulse_dmcoopmode ()
 }
 
 // ad/ad_settings.qc:282
-float ad_impulse_cooponlymode ()
+float ad_impulse_cooponlymode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_impulse_cooponlymode);
-	const Ent self = game::self ();
 	// if (coop == ad_FALSE) {
 	if (G->coop == G->cVR_OffHand)
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTRS(67110, "[Impulse "));
+		qc::sprint(self, QSTRS(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		qc::sprint(G->self, Str (QI(bi::ftos (self->impulse).bits ())));
+		qc::sprint(self, Str (QI(bi::ftos (self->impulse).bits ())));
 		// sprint(self, "] only works in \bCoop\b mode!\n");
-		qc::sprint(G->self, QSTRS(67117, "] only works in .... mode!\n"));
+		qc::sprint(self, QSTRS(67117, "] only works in .... mode!\n"));
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -539,20 +529,19 @@ float ad_impulse_cooponlymode ()
 }
 
 // ad/ad_settings.qc:294
-float ad_impulse_skill03only ()
+float ad_impulse_skill03only (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_impulse_skill03only);
-	const Ent self = game::self ();
 	// if (ad_skill < 0 || ad_skill > ad_SKILL_NIGHTMARE) {
 	if ((G->ad_skill < 0.0f) || (G->ad_skill > G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
 	{
 		// sprint(self, "[Impulse ");
-		qc::sprint(G->self, QSTRS(67110, "[Impulse "));
+		qc::sprint(self, QSTRS(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		qc::sprint(G->self, Str (QI(bi::ftos (self->impulse).bits ())));
+		qc::sprint(self, Str (QI(bi::ftos (self->impulse).bits ())));
 		// sprint(self, "] skill lvl out of range!\n");
-		qc::sprint(G->self, QSTRS(67118, "] skill lvl out of range!\n"));
+		qc::sprint(self, QSTRS(67118, "] skill lvl out of range!\n"));
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -583,57 +572,57 @@ void ad_ImpulseCommands ()
 	}
 	else if (E(G->self)->impulse == 100.0f)
 	{
-		qc::ad_toggleautoaim();
+		qc::ad_toggleautoaim(game::self ());
 		// else if (self.impulse == 105) ad_toggleprojsize();  // Toggle player proj size
 	}
 	else if (E(G->self)->impulse == 105.0f)
 	{
-		qc::ad_toggleprojsize();
+		qc::ad_toggleprojsize(game::self ());
 		// else if (self.impulse == 110) ad_togglezaware();  // Toggle Z aware monsters
 	}
 	else if (E(G->self)->impulse == 110.0f)
 	{
-		qc::ad_togglezaware();
+		qc::ad_togglezaware(game::self ());
 		// else if (self.impulse == 115) ad_togglepixels();  // Toggle texture modes
 	}
 	else if (E(G->self)->impulse == 115.0f)
 	{
-		qc::ad_togglepixels();
+		qc::ad_togglepixels(game::self ());
 		// else if (self.impulse == 120) ad_togglefootstep();  // Toggle footstep sound
 	}
 	else if (E(G->self)->impulse == 120.0f)
 	{
-		qc::ad_togglefootstep();
+		qc::ad_togglefootstep(game::self ());
 		// else if (self.impulse == 125) ad_toggleliquiddmg(); // Toggle liquid damage
 	}
 	else if (E(G->self)->impulse == 125.0f)
 	{
-		qc::ad_toggleliquiddmg();
+		qc::ad_toggleliquiddmg(game::self ());
 		// else if (self.impulse == 130) ad_toggleshotgunproj(); // Toggle SG Projectile
 	}
 	else if (E(G->self)->impulse == 130.0f)
 	{
-		qc::ad_toggleshotgunproj();
+		qc::ad_toggleshotgunproj(game::self ());
 		// else if (self.impulse == 135) ad_toggleshotguncase(); // Toggle SG Casing
 	}
 	else if (E(G->self)->impulse == 135.0f)
 	{
-		qc::ad_toggleshotguncase();
+		qc::ad_toggleshotguncase(game::self ());
 		// else if (self.impulse == 137) ad_toggletrackmissile(); // Toggle tracking missiles on death
 	}
 	else if (E(G->self)->impulse == 137.0f)
 	{
-		qc::ad_toggletrackmissile();
+		qc::ad_toggletrackmissile(game::self ());
 		// else if (self.impulse == 140) ad_display_version(); // Display MOD config flag
 	}
 	else if (E(G->self)->impulse == 140.0f)
 	{
-		qc::ad_display_version();
+		qc::ad_display_version(game::self ());
 		// else if (self.impulse == 142) ad_display_playinfo(); // Display Player information
 	}
 	else if (E(G->self)->impulse == 142.0f)
 	{
-		qc::ad_display_playinfo();
+		qc::ad_display_playinfo(game::self ());
 		// else if (self.impulse == 145) ad_StartIntermissionCamera();
 	}
 	else if (E(G->self)->impulse == 145.0f)
@@ -643,32 +632,32 @@ void ad_ImpulseCommands ()
 	}
 	else if (E(G->self)->impulse == 150.0f)
 	{
-		qc::ad_togglecoopartifacts();
+		qc::ad_togglecoopartifacts(game::self ());
 		// else if (self.impulse == 152) ad_togglecoopweapons(); // Toggle COOP weapons to respawn
 	}
 	else if (E(G->self)->impulse == 152.0f)
 	{
-		qc::ad_togglecoopweapons();
+		qc::ad_togglecoopweapons(game::self ());
 		// else if (self.impulse == 154) ad_togglecoophealth(); // Toggle COOP health to respawn
 	}
 	else if (E(G->self)->impulse == 154.0f)
 	{
-		qc::ad_togglecoophealth();
+		qc::ad_togglecoophealth(game::self ());
 		// else if (self.impulse == 156) ad_togglecoopammoboxes();// Toggle COOP ammo boxes to respawn
 	}
 	else if (E(G->self)->impulse == 156.0f)
 	{
-		qc::ad_togglecoopammoboxes();
+		qc::ad_togglecoopammoboxes(game::self ());
 		// else if (self.impulse == 158) ad_togglecooppowerups(); // Toggle COOP powerups to respawn
 	}
 	else if (E(G->self)->impulse == 158.0f)
 	{
-		qc::ad_togglecooppowerups();
+		qc::ad_togglecooppowerups(game::self ());
 		// else if (self.impulse == 160) ad_toggleweather();  // Toggle Weather Systems
 	}
 	else if (E(G->self)->impulse == 160.0f)
 	{
-		qc::ad_toggleweather();
+		qc::ad_toggleweather(game::self ());
 		// else if (self.impulse == 162) ad_togglehpmax(0.25); // Toggle HP Max 0.25/0.5/0.75/1.0
 	}
 	else if (E(G->self)->impulse == 162.0f)
@@ -683,42 +672,42 @@ void ad_ImpulseCommands ()
 	}
 	else if (E(G->self)->impulse == 166.0f)
 	{
-		qc::ad_togglenotargetblock();
+		qc::ad_togglenotargetblock(game::self ());
 		// else if (self.impulse == 168) ad_togglenomwheelskip(); // Toggle no mouse wheel skip
 	}
 	else if (E(G->self)->impulse == 168.0f)
 	{
-		qc::ad_togglenomwheelskip();
+		qc::ad_togglenomwheelskip(game::self ());
 		// else if (self.impulse == 170) ad_togglebodyremoval(); // Toggle monster body fade/removal
 	}
 	else if (E(G->self)->impulse == 170.0f)
 	{
-		qc::ad_togglebodyremoval();
+		qc::ad_togglebodyremoval(game::self ());
 		// else if (self.impulse == 175) ad_display_customkeys(); // Display Custom Key inventory
 	}
 	else if (E(G->self)->impulse == 175.0f)
 	{
-		qc::ad_display_customkeys();
+		qc::ad_display_customkeys(game::self ());
 		// else if (self.impulse == 178) ad_CycleThroughHuds(); // Cycle through different custom HUDS
 	}
 	else if (E(G->self)->impulse == 178.0f)
 	{
-		qc::ad_CycleThroughHuds();
+		qc::ad_CycleThroughHuds(game::self ());
 		// else if (self.impulse == 180) ad_display_secrets(); // Display a list of secret locations
 	}
 	else if (E(G->self)->impulse == 180.0f)
 	{
-		qc::ad_display_secrets();
+		qc::ad_display_secrets(game::self ());
 		// else if (self.impulse == 182) ad_display_secretlocs(); // Display secret locations
 	}
 	else if (E(G->self)->impulse == 182.0f)
 	{
-		qc::ad_display_secretlocs();
+		qc::ad_display_secretlocs(game::self ());
 		// else if (self.impulse == 184) ad_display_monsleft(); // Display a list of monsters left
 	}
 	else if (E(G->self)->impulse == 184.0f)
 	{
-		qc::ad_display_monsleft();
+		qc::ad_display_monsleft(game::self ());
 		// else if (self.impulse == 185) ad_display_monsqty(); // Display a table of monster type/qty
 	}
 	else if (E(G->self)->impulse == 185.0f)
@@ -728,27 +717,27 @@ void ad_ImpulseCommands ()
 	}
 	else if (E(G->self)->impulse == 186.0f)
 	{
-		qc::ad_display_ammostats();
+		qc::ad_display_ammostats(game::self ());
 		// else if (self.impulse == 190) ad_display_randomizer(); // Display current random seed
 	}
 	else if (E(G->self)->impulse == 190.0f)
 	{
-		qc::ad_display_randomizer();
+		qc::ad_display_randomizer(game::self ());
 		// else if (self.impulse == 192) ad_display_randflags(); // Display current settings
 	}
 	else if (E(G->self)->impulse == 192.0f)
 	{
-		qc::ad_display_randflags();
+		qc::ad_display_randflags(game::self ());
 		// else if (self.impulse == 194) ad_display_randupgrade();// Display weapon upgrades
 	}
 	else if (E(G->self)->impulse == 194.0f)
 	{
-		qc::ad_display_randupgrade();
+		qc::ad_display_randupgrade(game::self ());
 		// else if (self.impulse == 196) ad_reset_randomizer(); // Reset seed for Chaos system
 	}
 	else if (E(G->self)->impulse == 196.0f)
 	{
-		qc::ad_reset_randomizer();
+		qc::ad_reset_randomizer(game::self ());
 		// else if (self.impulse == 200) ad_toggleupgradeaxe(); // Toggle Axe Upgrade
 	}
 	else if (E(G->self)->impulse == 200.0f)
@@ -773,27 +762,27 @@ void ad_ImpulseCommands ()
 	}
 	else if (E(G->self)->impulse == 220.0f)
 	{
-		qc::ad_display_configflag();
+		qc::ad_display_configflag(game::self ());
 		// else if (self.impulse == 222) ad_showbits_configflag();// Show exact values of flag
 	}
 	else if (E(G->self)->impulse == 222.0f)
 	{
-		qc::ad_showbits_configflag();
+		qc::ad_showbits_configflag(game::self ());
 		// else if (self.impulse == 225) ad_display_mapvar();  // Display all map variables
 	}
 	else if (E(G->self)->impulse == 225.0f)
 	{
-		qc::ad_display_mapvar();
+		qc::ad_display_mapvar(game::self ());
 		// else if (self.impulse == 230) ad_toggledevhelpers(); // Toggle Dev Helpers (mark/arrow)
 	}
 	else if (E(G->self)->impulse == 230.0f)
 	{
-		qc::ad_toggledevhelpers();
+		qc::ad_toggledevhelpers(game::self ());
 		// else if (self.impulse == 235) ad_CycleParticleDebug(); // Cycle particle debug
 	}
 	else if (E(G->self)->impulse == 235.0f)
 	{
-		qc::ad_CycleParticleDebug();
+		qc::ad_CycleParticleDebug(game::self ());
 		// else if (self.impulse == 240) ad_givesigil(ad_SVR_RUNE_ALL); // Give all sigils to player
 	}
 	else if (E(G->self)->impulse == 240.0f)
@@ -823,7 +812,7 @@ void ad_ImpulseCommands ()
 	}
 	else if (E(G->self)->impulse == 245.0f)
 	{
-		qc::ad_givekey(393216.0f);
+		qc::ad_givekey(game::self (), 393216.0f);
 		// else if (self.impulse == 9) ad_CheatCommand();
 	}
 	else if (E(G->self)->impulse == 9.0f)
@@ -833,52 +822,52 @@ void ad_ImpulseCommands ()
 	}
 	else if (E(G->self)->impulse == 246.0f)
 	{
-		qc::ad_LavaShieldCheat();
+		qc::ad_LavaShieldCheat(game::self ());
 		// else if (self.impulse == 247) ad_AirTankCheat();
 	}
 	else if (E(G->self)->impulse == 247.0f)
 	{
-		qc::ad_AirTankCheat();
+		qc::ad_AirTankCheat(game::self ());
 		// else if (self.impulse == 248) ad_BlastBeltCheat();
 	}
 	else if (E(G->self)->impulse == 248.0f)
 	{
-		qc::ad_BlastBeltCheat();
+		qc::ad_BlastBeltCheat(game::self ());
 		// else if (self.impulse == 249) ad_JumpBootsCheat();
 	}
 	else if (E(G->self)->impulse == 249.0f)
 	{
-		qc::ad_JumpBootsCheat();
+		qc::ad_JumpBootsCheat(game::self ());
 		// else if (self.impulse == 250) ad_SharpshooterCheat();
 	}
 	else if (E(G->self)->impulse == 250.0f)
 	{
-		qc::ad_SharpshooterCheat();
+		qc::ad_SharpshooterCheat(game::self ());
 		// else if (self.impulse == 251) ad_NailPiercerCheat();
 	}
 	else if (E(G->self)->impulse == 251.0f)
 	{
-		qc::ad_NailPiercerCheat();
+		qc::ad_NailPiercerCheat(game::self ());
 		// else if (self.impulse == 252) ad_EnvSuitCheat();
 	}
 	else if (E(G->self)->impulse == 252.0f)
 	{
-		qc::ad_EnvSuitCheat();
+		qc::ad_EnvSuitCheat(game::self ());
 		// else if (self.impulse == 253) ad_PentagramCheat();
 	}
 	else if (E(G->self)->impulse == 253.0f)
 	{
-		qc::ad_PentagramCheat();
+		qc::ad_PentagramCheat(game::self ());
 		// else if (self.impulse == 254) ad_InvisibleCheat();
 	}
 	else if (E(G->self)->impulse == 254.0f)
 	{
-		qc::ad_InvisibleCheat();
+		qc::ad_InvisibleCheat(game::self ());
 		// else if (self.impulse == 255) ad_QuadDamageCheat();
 	}
 	else if (E(G->self)->impulse == 255.0f)
 	{
-		qc::ad_QuadDamageCheat();
+		qc::ad_QuadDamageCheat(game::self ());
 	}
 	// self.impulse = 0;
 	game::self ().set (&qfields::impulse, 0.0f);
@@ -910,11 +899,10 @@ void ad_update_worldspawn (float ad_regbitflag, float ad_worldvalue)
 }
 
 // ad/ad_settings.qc:423
-void ad_sycn_worldspawn ()
+void ad_sycn_worldspawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sycn_worldspawn);
-	const Ent self = game::self ();
 	bool t0;
 	// if (cvar("saved1") > 0) ad_update_worldspawn(ad_SVR_SPRPARTON, ad_TRUE);
 	t0 = bi::cvar (QSTRS(51099, "saved1")) > 0.0f;
@@ -1057,7 +1045,7 @@ float ad_query_temp1flag (float ad_regbitflag)
 }
 
 // ad/ad_settings.qc:505
-void ad_showbits_configflag ()
+void ad_showbits_configflag (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_showbits_configflag);
@@ -1089,7 +1077,7 @@ void ad_showbits_configflag ()
 			ad_bitcnt = qc::ad_mathlib_powbit(ad_loopcnt, 2.0f);
 			// ad_lftos(self, ad_bitcnt, 7, 0, ad_BUFFER_DPRINT);
 		}
-		qc::ad_lftos(G->self, ad_bitcnt, 7.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos(self, ad_bitcnt, 7.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// if (ad_configflag & ad_bitcnt) dprint(" 1 ");
 		if ((float)((int)G->ad_configflag & (int)ad_bitcnt) != 0.0f)
 		{
@@ -1235,11 +1223,10 @@ void ad_sync_configflag ()
 }
 
 // ad/ad_settings.qc:577
-void ad_display_configflag ()
+void ad_display_configflag (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_configflag);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (ad_developer == ad_FALSE) return;
 	if (G->ad_developer == G->cVR_OffHand)
@@ -1588,7 +1575,7 @@ void ad_display_configflag ()
 		// dprint("+ Bleeding %/HoT/Pause (");
 		bi::dprint (QSTRS(67200, "+ Bleeding %/HoT/Pause ("));
 		// ad_lftos(self, world.ad_bleeding_dmg_x, 1, 2, ad_BUFFER_DPRINT);
-		qc::ad_lftos(G->self, E(G->world)->ad_bleeding_dmg.x, 1.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos(self, E(G->world)->ad_bleeding_dmg.x, 1.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// dprint(" "); dprint(ftos(world.ad_bleeding_dmg_y));
 		bi::dprint (QSTRS(53739, " "));
 		bi::dprint (bi::ftos (E(G->world)->ad_bleeding_dmg.y));
@@ -1788,16 +1775,16 @@ void ad_display_configflag ()
 		// dprint("+ Gfog (");
 		bi::dprint (QSTRS(67233, "+ Gfog ("));
 		// ad_lftos(self, ad_fog_control.ad_fog_currden, 2,3, ad_BUFFER_DPRINT); dprint(")(");
-		qc::ad_lftos(G->self, E(G->ad_fog_control)->ad_fog_currden, 2.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos(self, E(G->ad_fog_control)->ad_fog_currden, 2.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		bi::dprint (QSTRS(67234, ")("));
 		// ad_lftos(self, ad_fog_control.ad_fog_currcol_x, 1,3, ad_BUFFER_DPRINT); dprint(" ");
-		qc::ad_lftos(G->self, E(G->ad_fog_control)->ad_fog_currcol.x, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos(self, E(G->ad_fog_control)->ad_fog_currcol.x, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		bi::dprint (QSTRS(53739, " "));
 		// ad_lftos(self, ad_fog_control.ad_fog_currcol_y, 1,3, ad_BUFFER_DPRINT); dprint(" ");
-		qc::ad_lftos(G->self, E(G->ad_fog_control)->ad_fog_currcol.y, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos(self, E(G->ad_fog_control)->ad_fog_currcol.y, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		bi::dprint (QSTRS(53739, " "));
 		// ad_lftos(self, ad_fog_control.ad_fog_currcol_z, 1,3, ad_BUFFER_DPRINT); dprint(")\n");
-		qc::ad_lftos(G->self, E(G->ad_fog_control)->ad_fog_currcol.z, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos(self, E(G->ad_fog_control)->ad_fog_currcol.z, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		bi::dprint (QSTRS(62831, ")\n"));
 		// else dprint("* Global fog default not defined\n");
 	}
@@ -1811,7 +1798,7 @@ void ad_display_configflag ()
 		// dprint("+ Skyfog density changed (");
 		bi::dprint (QSTRS(67236, "+ Skyfog density changed ("));
 		// ad_lftos(self, ad_skyfog_control.ad_skyfog_currden, 1,3, ad_BUFFER_DPRINT);
-		qc::ad_lftos(G->self, E(G->ad_skyfog_control)->ad_skyfog_currden, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos(self, E(G->ad_skyfog_control)->ad_skyfog_currden, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// dprint(")\n");
 		bi::dprint (QSTRS(62831, ")\n"));
 		// else dprint("* Sky fog default not defined\n");
@@ -1826,7 +1813,7 @@ void ad_display_configflag ()
 		// dprint("+ Water Alpha has changed (");
 		bi::dprint (QSTRS(67238, "+ Water Alpha has changed ("));
 		// ad_lftos(self, ad_liquid_alpha, 0,3, ad_BUFFER_DPRINT); dprint(")\n");
-		qc::ad_lftos(G->self, G->ad_liquid_alpha, 0.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos(self, G->ad_liquid_alpha, 0.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		bi::dprint (QSTRS(62831, ")\n"));
 	}
 	// if (ad_map_gravity != ad_DEF_GRAVITY) {
@@ -1940,19 +1927,19 @@ void ad_givesigil (float ad_sigil_bit)
 	const FnFrame frame (fnum::ad_givesigil);
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1986,26 +1973,25 @@ void ad_givesigil (float ad_sigil_bit)
 }
 
 // ad/ad_settings.qc:831
-void ad_givekey (float ad_key_bit)
+void ad_givekey (Ent self, float ad_key_bit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_givekey);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2029,20 +2015,19 @@ void ad_givekey (float ad_key_bit)
 }
 
 // ad/ad_settings.qc:846
-void ad_toggleautoaim ()
+void ad_toggleautoaim (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_toggleautoaim);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2062,34 +2047,33 @@ void ad_toggleautoaim ()
 	}
 	bi::cvar_set (QSTRS(51109, "sv_aim"), Str (QI (bi::ftos (G->ad_autoaim_cvar).bits ())));
 	// sprint(self, "\b[Impulse]\b Auto aim state (");
-	qc::sprint(G->self, QSTRS(67258, "......... Auto aim state ("));
+	qc::sprint(self, QSTRS(67258, "......... Auto aim state ("));
 	// if (ad_autoaim_cvar < 1) sprint(self, "ON)\n");
 	if (G->ad_autoaim_cvar < 1.0f)
 	{
-		qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+		qc::sprint(self, QSTRS(67259, "ON)\n"));
 		// };
 		return;
 	}
 	// else sprint(self, "OFF)\n");
-	qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+	qc::sprint(self, QSTRS(67260, "OFF)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:863
-void ad_toggleprojsize ()
+void ad_toggleprojsize (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_toggleprojsize);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2107,34 +2091,33 @@ void ad_toggleprojsize ()
 		G->ad_playerprojsize = 1.0f;
 		// sprint(self, "\b[Impulse]\b Player proj size (");
 	}
-	qc::sprint(G->self, QSTRS(67261, "......... Player proj size ("));
+	qc::sprint(self, QSTRS(67261, "......... Player proj size ("));
 	// if (ad_playerprojsize == 1) sprint(self, "SMALL)\n");
 	if (G->ad_playerprojsize == 1.0f)
 	{
-		qc::sprint(G->self, QSTRS(67262, "SMALL)\n"));
+		qc::sprint(self, QSTRS(67262, "SMALL)\n"));
 		// };
 		return;
 	}
 	// else sprint(self, "LARGE)\n");
-	qc::sprint(G->self, QSTRS(67263, "LARGE)\n"));
+	qc::sprint(self, QSTRS(67263, "LARGE)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:879
-void ad_togglezaware ()
+void ad_togglezaware (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_togglezaware);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2153,35 +2136,34 @@ void ad_togglezaware ()
 		qc::ad_update_configflag(G->QVR_VRBITS0_OFFHAND_SECONDARY_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b Z Aware Monsters (");
 	}
-	qc::sprint(G->self, QSTRS(67264, "......... Z Aware Monsters ("));
+	qc::sprint(self, QSTRS(67264, "......... Z Aware Monsters ("));
 	// if (ad_query_configflag(ad_SVR_ZAWARE)) sprint(self, "Disabled)\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTRS(67265, "Disabled)\n"));
+		qc::sprint(self, QSTRS(67265, "Disabled)\n"));
 		// };
 		return;
 	}
 	// else sprint(self, "Enabled)\n");
-	qc::sprint(G->self, QSTRS(67266, "Enabled)\n"));
+	qc::sprint(self, QSTRS(67266, "Enabled)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:895
-void ad_togglepixels ()
+void ad_togglepixels (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_togglepixels);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2189,43 +2171,42 @@ void ad_togglepixels ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// sprint(self, "\b[SETTINGS]\b texture filtering (");
-	qc::sprint(G->self, QSTRS(67267, ".......... texture filtering ("));
+	qc::sprint(self, QSTRS(67267, ".......... texture filtering ("));
 	// if (ad_pixelmode == ad_TRUE) {
 	if (G->ad_pixelmode == G->TRUE_)
 	{
 		// ad_pixelmode = ad_FALSE;
 		G->ad_pixelmode = G->cVR_OffHand;
 		// stuffcmd(self, "\ngl_texturemode GL_LINEAR_MIPMAP_LINEAR\n");
-		qc::stuffcmd(G->self, QSTRS(67268, "\ngl_texturemode GL_LINEAR_MIPMAP_LINEAR\n"));
+		qc::stuffcmd(self, QSTRS(67268, "\ngl_texturemode GL_LINEAR_MIPMAP_LINEAR\n"));
 		// sprint(self, "blurry)\n");
-		qc::sprint(G->self, QSTRS(67269, "blurry)\n"));
+		qc::sprint(self, QSTRS(67269, "blurry)\n"));
 		// };
 		return;
 	}
 	// ad_pixelmode = ad_TRUE;
 	G->ad_pixelmode = G->TRUE_;
 	// stuffcmd(self, "\ngl_texturemode GL_NEAREST_MIPMAP_LINEAR\n");
-	qc::stuffcmd(G->self, QSTRS(67270, "\ngl_texturemode GL_NEAREST_MIPMAP_LINEAR\n"));
+	qc::stuffcmd(self, QSTRS(67270, "\ngl_texturemode GL_NEAREST_MIPMAP_LINEAR\n"));
 	// sprint(self, "crispy)\n");
-	qc::sprint(G->self, QSTRS(67271, "crispy)\n"));
+	qc::sprint(self, QSTRS(67271, "crispy)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:915
-void ad_togglefootstep ()
+void ad_togglefootstep (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_togglefootstep);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2244,35 +2225,34 @@ void ad_togglefootstep ()
 		qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_SECONDARY_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b footsteps (");
 	}
-	qc::sprint(G->self, QSTRS(67272, "......... footsteps ("));
+	qc::sprint(self, QSTRS(67272, "......... footsteps ("));
 	// if (ad_query_configflag(ad_SVR_FOOTSTEP)) sprint(self, "OFF)\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_SECONDARY_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// };
 		return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+	qc::sprint(self, QSTRS(67259, "ON)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:931
-void ad_toggleliquiddmg ()
+void ad_toggleliquiddmg (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_toggleliquiddmg);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2291,35 +2271,34 @@ void ad_toggleliquiddmg ()
 		qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_PRIMARY_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b Monster Liquid Damage (");
 	}
-	qc::sprint(G->self, QSTRS(67273, "......... Monster Liquid Damage ("));
+	qc::sprint(self, QSTRS(67273, "......... Monster Liquid Damage ("));
 	// if (ad_query_configflag(ad_SVR_LIQDAM)) sprint(self, "OFF)\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// };
 		return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+	qc::sprint(self, QSTRS(67259, "ON)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:947
-void ad_toggleshotgunproj ()
+void ad_toggleshotgunproj (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_toggleshotgunproj);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2338,35 +2317,34 @@ void ad_toggleshotgunproj ()
 		qc::ad_update_configflag(G->SPAWNFLAG_SF_AI_BBOX_CHECK_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b Shotgun Projectiles (");
 	}
-	qc::sprint(G->self, QSTRS(67274, "......... Shotgun Projectiles ("));
+	qc::sprint(self, QSTRS(67274, "......... Shotgun Projectiles ("));
 	// if (ad_query_configflag(ad_SVR_SHOTGPROJ)) sprint(self, "OFF)\n");
 	t0 = qc::ad_query_configflag(G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// };
 		return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+	qc::sprint(self, QSTRS(67259, "ON)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:963
-void ad_toggleshotguncase ()
+void ad_toggleshotguncase (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_toggleshotguncase);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2385,35 +2363,34 @@ void ad_toggleshotguncase ()
 		qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_BUSY_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b Shotgun Casing (");
 	}
-	qc::sprint(G->self, QSTRS(67275, "......... Shotgun Casing ("));
+	qc::sprint(self, QSTRS(67275, "......... Shotgun Casing ("));
 	// if (ad_query_configflag(ad_SVR_SHOTGCASE)) sprint(self, "OFF)\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// };
 		return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+	qc::sprint(self, QSTRS(67259, "ON)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:979
-void ad_togglenomwheelskip ()
+void ad_togglenomwheelskip (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_togglenomwheelskip);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2432,35 +2409,34 @@ void ad_togglenomwheelskip ()
 		qc::ad_update_configflag(G->QVR_VRBITS0_OFFHAND_PRIMARY_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b Mouse Wheel NG/SNG skip (");
 	}
-	qc::sprint(G->self, QSTRS(67276, "......... Mouse Wheel NG/SNG skip ("));
+	qc::sprint(self, QSTRS(67276, "......... Mouse Wheel NG/SNG skip ("));
 	// if (ad_query_configflag(ad_SVR_MWHEELSKIP)) sprint(self, "OFF)\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// };
 		return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+	qc::sprint(self, QSTRS(67259, "ON)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:995
-void ad_toggletrackmissile ()
+void ad_toggletrackmissile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_toggletrackmissile);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2478,40 +2454,39 @@ void ad_toggletrackmissile ()
 		G->ad_map_notrackondeath = G->TRUE_;
 		// sprint(self, "\b[Impulse]\b Tracking Missiles (");
 	}
-	qc::sprint(G->self, QSTRS(67277, "......... Tracking Missiles ("));
+	qc::sprint(self, QSTRS(67277, "......... Tracking Missiles ("));
 	// if (ad_map_notrackondeath == ad_FALSE) sprint(self, "OFF)\n");
 	if (G->ad_map_notrackondeath == G->cVR_OffHand)
 	{
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// };
 		return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+	qc::sprint(self, QSTRS(67259, "ON)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:1011
-void ad_togglecoopartifacts ()
+void ad_togglecoopartifacts (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_togglecoopartifacts);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_cooponlymode()) return;  // Coop only
-	t0 = qc::ad_impulse_cooponlymode() != 0.0f;
+	t0 = qc::ad_impulse_cooponlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2519,45 +2494,44 @@ void ad_togglecoopartifacts ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// sprint(self, "\b[SETTINGS]\b COOP Drop Artifacts (");
-	qc::sprint(G->self, QSTRS(67278, ".......... COOP Drop Artifacts ("));
+	qc::sprint(self, QSTRS(67278, ".......... COOP Drop Artifacts ("));
 	// if (ad_coop_artifacts == ad_TRUE) {
 	if (G->ad_coop_artifacts == G->TRUE_)
 	{
 		// ad_coop_artifacts = ad_FALSE;
 		G->ad_coop_artifacts = G->cVR_OffHand;
 		// sprint(self, "OFF)\n");
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// };
 		return;
 	}
 	// ad_coop_artifacts = ad_TRUE;
 	G->ad_coop_artifacts = G->TRUE_;
 	// sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+	qc::sprint(self, QSTRS(67259, "ON)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:1030
-void ad_togglecoopweapons ()
+void ad_togglecoopweapons (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_togglecoopweapons);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_cooponlymode()) return;  // Coop only
-	t0 = qc::ad_impulse_cooponlymode() != 0.0f;
+	t0 = qc::ad_impulse_cooponlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2565,45 +2539,44 @@ void ad_togglecoopweapons ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// sprint(self, "\b[SETTINGS]\b COOP Weapons Respawn (");
-	qc::sprint(G->self, QSTRS(67279, ".......... COOP Weapons Respawn ("));
+	qc::sprint(self, QSTRS(67279, ".......... COOP Weapons Respawn ("));
 	// if (ad_coop_weapons == ad_TRUE) {
 	if (G->ad_coop_weapons == G->TRUE_)
 	{
 		// ad_coop_weapons = ad_FALSE;
 		G->ad_coop_weapons = G->cVR_OffHand;
 		// sprint(self, "ON)\n");
-		qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+		qc::sprint(self, QSTRS(67259, "ON)\n"));
 		// };
 		return;
 	}
 	// ad_coop_weapons = ad_TRUE;
 	G->ad_coop_weapons = G->TRUE_;
 	// sprint(self, "OFF)\n");
-	qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+	qc::sprint(self, QSTRS(67260, "OFF)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:1049
-void ad_togglecoopammoboxes ()
+void ad_togglecoopammoboxes (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_togglecoopammoboxes);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_cooponlymode()) return;  // Coop only
-	t0 = qc::ad_impulse_cooponlymode() != 0.0f;
+	t0 = qc::ad_impulse_cooponlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2611,45 +2584,44 @@ void ad_togglecoopammoboxes ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// sprint(self, "\b[SETTINGS]\b COOP Ammo Boxes Respawn (");
-	qc::sprint(G->self, QSTRS(67280, ".......... COOP Ammo Boxes Respawn ("));
+	qc::sprint(self, QSTRS(67280, ".......... COOP Ammo Boxes Respawn ("));
 	// if (ad_coop_ammoboxes == ad_TRUE) {
 	if (G->ad_coop_ammoboxes == G->TRUE_)
 	{
 		// ad_coop_ammoboxes = ad_FALSE;
 		G->ad_coop_ammoboxes = G->cVR_OffHand;
 		// sprint(self, "OFF)\n");
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// };
 		return;
 	}
 	// ad_coop_ammoboxes = ad_TRUE;
 	G->ad_coop_ammoboxes = G->TRUE_;
 	// sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+	qc::sprint(self, QSTRS(67259, "ON)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:1068
-void ad_togglecoophealth ()
+void ad_togglecoophealth (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_togglecoophealth);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_cooponlymode()) return;  // Coop only
-	t0 = qc::ad_impulse_cooponlymode() != 0.0f;
+	t0 = qc::ad_impulse_cooponlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2657,45 +2629,44 @@ void ad_togglecoophealth ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// sprint(self, "\b[SETTINGS]\b COOP Health Packs Respawn (");
-	qc::sprint(G->self, QSTRS(67281, ".......... COOP Health Packs Respawn ("));
+	qc::sprint(self, QSTRS(67281, ".......... COOP Health Packs Respawn ("));
 	// if (ad_coop_health == ad_TRUE) {
 	if (G->ad_coop_health == G->TRUE_)
 	{
 		// ad_coop_health = ad_FALSE;
 		G->ad_coop_health = G->cVR_OffHand;
 		// sprint(self, "OFF)\n");
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// };
 		return;
 	}
 	// ad_coop_health = ad_TRUE;
 	G->ad_coop_health = G->TRUE_;
 	// sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+	qc::sprint(self, QSTRS(67259, "ON)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:1087
-void ad_togglecooppowerups ()
+void ad_togglecooppowerups (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_togglecooppowerups);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_cooponlymode()) return;  // Coop only
-	t0 = qc::ad_impulse_cooponlymode() != 0.0f;
+	t0 = qc::ad_impulse_cooponlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2703,21 +2674,21 @@ void ad_togglecooppowerups ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// sprint(self, "\b[SETTINGS]\b COOP Powerups Respawn (");
-	qc::sprint(G->self, QSTRS(67282, ".......... COOP Powerups Respawn ("));
+	qc::sprint(self, QSTRS(67282, ".......... COOP Powerups Respawn ("));
 	// if (ad_coop_powerups == ad_TRUE) {
 	if (G->ad_coop_powerups == G->TRUE_)
 	{
 		// ad_coop_powerups = ad_FALSE;
 		G->ad_coop_powerups = G->cVR_OffHand;
 		// sprint(self, "OFF)\n");
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// };
 		return;
 	}
 	// ad_coop_powerups = ad_TRUE;
 	G->ad_coop_powerups = G->TRUE_;
 	// sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+	qc::sprint(self, QSTRS(67259, "ON)\n"));
 	// };
 }
 
@@ -2741,20 +2712,19 @@ float ad_query_weathersystem ()
 }
 
 // ad/ad_settings.qc:1117
-void ad_toggleweather ()
+void ad_toggleweather (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_toggleweather);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2763,7 +2733,7 @@ void ad_toggleweather ()
 	if (!QI(G->ad_ext_active))
 	{
 		// sprint(self,"\b[Impulse]\b Engine does not support weather.\n");
-		qc::sprint(G->self, QSTRS(67283, "......... Engine does not support weather.\n"));
+		qc::sprint(self, QSTRS(67283, "......... Engine does not support weather.\n"));
 		// return;
 		return;
 	}
@@ -2771,7 +2741,7 @@ void ad_toggleweather ()
 	if ((!G->ad_ext_dprain) || (!G->ad_ext_dpsnow))
 	{
 		// sprint(self,"\b[Impulse]\b Weather particles not available.\n");
-		qc::sprint(G->self, QSTRS(67284, "......... Weather particles not available.\n"));
+		qc::sprint(self, QSTRS(67284, "......... Weather particles not available.\n"));
 		// return;
 		return;
 	}
@@ -2788,16 +2758,16 @@ void ad_toggleweather ()
 		G->ad_weathersys = G->TRUE_;
 		// sprint(self, "\b[Impulse]\b Particle weather system (");
 	}
-	qc::sprint(G->self, QSTRS(67285, "......... Particle weather system ("));
+	qc::sprint(self, QSTRS(67285, "......... Particle weather system ("));
 	// if (ad_weathersys == ad_FALSE) sprint(self, "OFF)\n");
 	if (G->ad_weathersys == G->cVR_OffHand)
 	{
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// else sprint(self, "ON)\n");
 	}
 	else
 	{
-		qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+		qc::sprint(self, QSTRS(67259, "ON)\n"));
 		// if (ad_checkextension("FTE_SV_POINTPARTICLES"))
 	}
 	t0 = bi::ad_checkextension (QSTR(67286, "FTE_SV_POINTPARTICLES")) != 0.0f;
@@ -2806,11 +2776,11 @@ void ad_toggleweather ()
 		// if (ad_weathersys == ad_TRUE) stuffcmd(self, "\nr_part_rain 1\n");
 		if (G->ad_weathersys == G->TRUE_)
 		{
-			qc::stuffcmd(G->self, QSTRS(67287, "\nr_part_rain 1\n"));
+			qc::stuffcmd(self, QSTRS(67287, "\nr_part_rain 1\n"));
 			// else stuffcmd(self, "\nr_part_rain 0\n");
 			goto s454193;
 		}
-		qc::stuffcmd(G->self, QSTRS(67288, "\nr_part_rain 0\n"));
+		qc::stuffcmd(self, QSTRS(67288, "\nr_part_rain 0\n"));
 		// };
 		return;
 	}
@@ -2818,35 +2788,34 @@ void ad_toggleweather ()
 	if (G->ad_weathersys == G->TRUE_)
 	{
 		// stuffcmd(self, "\ncl_particles_rain 1\n");
-		qc::stuffcmd(G->self, QSTRS(67289, "\ncl_particles_rain 1\n"));
+		qc::stuffcmd(self, QSTRS(67289, "\ncl_particles_rain 1\n"));
 		// stuffcmd(self, "\ncl_particles_snow 1\n");
-		qc::stuffcmd(G->self, QSTRS(67290, "\ncl_particles_snow 1\n"));
+		qc::stuffcmd(self, QSTRS(67290, "\ncl_particles_snow 1\n"));
 		// };
 		return;
 	}
 	// stuffcmd(self, "\ncl_particles_rain 0\n");
-	qc::stuffcmd(G->self, QSTRS(67291, "\ncl_particles_rain 0\n"));
+	qc::stuffcmd(self, QSTRS(67291, "\ncl_particles_rain 0\n"));
 	// stuffcmd(self, "\ncl_particles_snow 0\n");
-	qc::stuffcmd(G->self, QSTRS(67292, "\ncl_particles_snow 0\n"));
+	qc::stuffcmd(self, QSTRS(67292, "\ncl_particles_snow 0\n"));
 	// };
 s454193:
 }
 
 // ad/ad_settings.qc:1166
-void ad_togglebodyremoval ()
+void ad_togglebodyremoval (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_togglebodyremoval);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2864,34 +2833,33 @@ void ad_togglebodyremoval ()
 		G->ad_map_bodyfadeaway = 5.0f;
 		// sprint(self, "\b[Impulse]\b Monster body removal (");
 	}
-	qc::sprint(G->self, QSTRS(67293, "......... Monster body removal ("));
+	qc::sprint(self, QSTRS(67293, "......... Monster body removal ("));
 	// if (ad_map_bodyfadeaway > 0) sprint(self, "ON)\n");
 	if (G->ad_map_bodyfadeaway > 0.0f)
 	{
-		qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+		qc::sprint(self, QSTRS(67259, "ON)\n"));
 		// };
 		return;
 	}
 	// else sprint(self, "OFF)\n");
-	qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+	qc::sprint(self, QSTRS(67260, "OFF)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:1183
-void ad_togglenotargetblock ()
+void ad_togglenotargetblock (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_togglenotargetblock);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2901,34 +2869,33 @@ void ad_togglenotargetblock ()
 	// ad_map_notargetblock =  1 - ad_map_notargetblock;
 	G->ad_map_notargetblock = 1.0f - G->ad_map_notargetblock;
 	// sprint(self, "\b[Impulse]\b notarget item block (");
-	qc::sprint(G->self, QSTRS(67294, "......... notarget item block ("));
+	qc::sprint(self, QSTRS(67294, "......... notarget item block ("));
 	// if (ad_map_notargetblock > 0) sprint(self, "OFF)\n");
 	if (G->ad_map_notargetblock > 0.0f)
 	{
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// };
 		return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+	qc::sprint(self, QSTRS(67259, "ON)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:1198
-void ad_display_randomizer ()
+void ad_display_randomizer (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_randomizer);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2936,25 +2903,24 @@ void ad_display_randomizer ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// ad_displaycenter_randomseed();
-	qc::ad_displaycenter_randomseed();
+	qc::ad_displaycenter_randomseed(self);
 	// };
 }
 
 // ad/ad_settings.qc:1209
-void ad_display_randflags ()
+void ad_display_randflags (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_randflags);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2962,25 +2928,24 @@ void ad_display_randflags ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// ad_displaydebug_randflags();
-	qc::ad_displaydebug_randflags();
+	qc::ad_displaydebug_randflags(self);
 	// };
 }
 
 // ad/ad_settings.qc:1220
-void ad_display_randupgrade ()
+void ad_display_randupgrade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_randupgrade);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2988,25 +2953,24 @@ void ad_display_randupgrade ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// ad_displaydebug_weaponupgrades();
-	qc::ad_displaydebug_weaponupgrades();
+	qc::ad_displaydebug_weaponupgrades(self);
 	// };
 }
 
 // ad/ad_settings.qc:1231
-void ad_reset_randomizer ()
+void ad_reset_randomizer (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_reset_randomizer);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3014,7 +2978,7 @@ void ad_reset_randomizer ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// ad_rnd_ResetRandomSeed(ad_RND_ACTIVERESET);
-	qc::ad_rnd_ResetRandomSeed(G->SPAWNFLAG_SF_SILENT_WAKEUP_);
+	qc::ad_rnd_ResetRandomSeed(self, G->SPAWNFLAG_SF_SILENT_WAKEUP_);
 	// };
 }
 
@@ -3026,25 +2990,25 @@ void ad_togglehpmax (float ad_hpshift)
 	float t0;
 	int ad_playent;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3119,25 +3083,25 @@ void ad_toggleupgradeaxe ()
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3193,25 +3157,25 @@ void ad_toggleupgradehook ()
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3221,7 +3185,7 @@ void ad_toggleupgradehook ()
 	// if (!self.ad_hookent) ad_GrappleHook_Setup();
 	if (!self->ad_hookent)
 	{
-		qc::ad_GrappleHook_Setup();
+		qc::ad_GrappleHook_Setup(self);
 	}
 	// if (self.ad_moditems & ad_IT_UPGRADE_GHOOK) {
 	if ((float)((int)self->ad_moditems & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
@@ -3271,7 +3235,7 @@ void ad_toggleupgradehook ()
 		self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 		// ad_GrappleHook_Display();
 	}
-	qc::ad_GrappleHook_Display();
+	qc::ad_GrappleHook_Display(self);
 	// ad_W_SetCurrentAmmo(self);
 	qc::ad_W_SetCurrentAmmo(G->self);
 	// };
@@ -3285,25 +3249,25 @@ void ad_toggleupgradessg ()
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3341,25 +3305,25 @@ void ad_toggleupgradelg ()
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3390,26 +3354,25 @@ void ad_toggleupgradelg ()
 }
 
 // ad/ad_settings.qc:1423
-void ad_toggledevhelpers ()
+void ad_toggledevhelpers (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_toggledevhelpers);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3428,41 +3391,40 @@ void ad_toggledevhelpers ()
 		qc::ad_update_configflag(G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, G->TRUE_);
 		// sprint(self, "\b[Impulse]\b Dev Helpers are (");
 	}
-	qc::sprint(G->self, QSTRS(67308, "......... Dev Helpers are ("));
+	qc::sprint(self, QSTRS(67308, "......... Dev Helpers are ("));
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) sprint(self, "OFF)\n");
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f;
 	if (QI(t0))
 	{
-		qc::sprint(G->self, QSTRS(67260, "OFF)\n"));
+		qc::sprint(self, QSTRS(67260, "OFF)\n"));
 		// };
 		return;
 	}
 	// else sprint(self, "ON)\n");
-	qc::sprint(G->self, QSTRS(67259, "ON)\n"));
+	qc::sprint(self, QSTRS(67259, "ON)\n"));
 	// };
 }
 
 // ad/ad_settings.qc:1441
-void ad_CycleParticleDebug ()
+void ad_CycleParticleDebug (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CycleParticleDebug);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3477,11 +3439,11 @@ void ad_CycleParticleDebug ()
 		G->ad_part_debug = 0.0f;
 	}
 	// sprint(self, "\b[Impulse]\b Particle debug level (");
-	qc::sprint(G->self, QSTRS(67309, "......... Particle debug level ("));
+	qc::sprint(self, QSTRS(67309, "......... Particle debug level ("));
 	// sprint(self, ftos(ad_part_debug));
-	qc::sprint(G->self, Str (QI(bi::ftos (G->ad_part_debug).bits ())));
+	qc::sprint(self, Str (QI(bi::ftos (G->ad_part_debug).bits ())));
 	// sprint(self, ")\n");
-	qc::sprint(G->self, QSTRS(62831, ")\n"));
+	qc::sprint(self, QSTRS(62831, ")\n"));
 	// };
 }
 
@@ -3493,25 +3455,25 @@ void ad_CheatCommand ()
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_dmcoopmode()) return;  // No Dm/Coop mode
-	t0 = qc::ad_impulse_dmcoopmode() != 0.0f;
+	t0 = qc::ad_impulse_dmcoopmode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3543,38 +3505,37 @@ void ad_CheatCommand ()
 }
 
 // ad/ad_settings.qc:1487
-void ad_AirTankCheat ()
+void ad_AirTankCheat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_AirTankCheat);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_dmcoopmode()) return;  // No Dm/Coop mode
-	t0 = qc::ad_impulse_dmcoopmode() != 0.0f;
+	t0 = qc::ad_impulse_dmcoopmode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3593,38 +3554,37 @@ void ad_AirTankCheat ()
 }
 
 // ad/ad_settings.qc:1503
-void ad_LavaShieldCheat ()
+void ad_LavaShieldCheat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_LavaShieldCheat);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_dmcoopmode()) return;  // No Dm/Coop mode
-	t0 = qc::ad_impulse_dmcoopmode() != 0.0f;
+	t0 = qc::ad_impulse_dmcoopmode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3643,38 +3603,37 @@ void ad_LavaShieldCheat ()
 }
 
 // ad/ad_settings.qc:1519
-void ad_BlastBeltCheat ()
+void ad_BlastBeltCheat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_BlastBeltCheat);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_dmcoopmode()) return;  // No Dm/Coop mode
-	t0 = qc::ad_impulse_dmcoopmode() != 0.0f;
+	t0 = qc::ad_impulse_dmcoopmode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3693,38 +3652,37 @@ void ad_BlastBeltCheat ()
 }
 
 // ad/ad_settings.qc:1535
-void ad_JumpBootsCheat ()
+void ad_JumpBootsCheat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_JumpBootsCheat);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_dmcoopmode()) return;  // No Dm/Coop mode
-	t0 = qc::ad_impulse_dmcoopmode() != 0.0f;
+	t0 = qc::ad_impulse_dmcoopmode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3749,38 +3707,37 @@ void ad_JumpBootsCheat ()
 }
 
 // ad/ad_settings.qc:1554
-void ad_SharpshooterCheat ()
+void ad_SharpshooterCheat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SharpshooterCheat);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_dmcoopmode()) return;  // No Dm/Coop mode
-	t0 = qc::ad_impulse_dmcoopmode() != 0.0f;
+	t0 = qc::ad_impulse_dmcoopmode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3801,38 +3758,37 @@ void ad_SharpshooterCheat ()
 }
 
 // ad/ad_settings.qc:1571
-void ad_NailPiercerCheat ()
+void ad_NailPiercerCheat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_NailPiercerCheat);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_dmcoopmode()) return;  // No Dm/Coop mode
-	t0 = qc::ad_impulse_dmcoopmode() != 0.0f;
+	t0 = qc::ad_impulse_dmcoopmode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3853,38 +3809,37 @@ void ad_NailPiercerCheat ()
 }
 
 // ad/ad_settings.qc:1588
-void ad_EnvSuitCheat ()
+void ad_EnvSuitCheat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_EnvSuitCheat);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_dmcoopmode()) return;  // No Dm/Coop mode
-	t0 = qc::ad_impulse_dmcoopmode() != 0.0f;
+	t0 = qc::ad_impulse_dmcoopmode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3903,38 +3858,37 @@ void ad_EnvSuitCheat ()
 }
 
 // ad/ad_settings.qc:1604
-void ad_PentagramCheat ()
+void ad_PentagramCheat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PentagramCheat);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_dmcoopmode()) return;  // No Dm/Coop mode
-	t0 = qc::ad_impulse_dmcoopmode() != 0.0f;
+	t0 = qc::ad_impulse_dmcoopmode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3953,38 +3907,37 @@ void ad_PentagramCheat ()
 }
 
 // ad/ad_settings.qc:1620
-void ad_InvisibleCheat ()
+void ad_InvisibleCheat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_InvisibleCheat);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_dmcoopmode()) return;  // No Dm/Coop mode
-	t0 = qc::ad_impulse_dmcoopmode() != 0.0f;
+	t0 = qc::ad_impulse_dmcoopmode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -4003,38 +3956,37 @@ void ad_InvisibleCheat ()
 }
 
 // ad/ad_settings.qc:1636
-void ad_QuadDamageCheat ()
+void ad_QuadDamageCheat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_QuadDamageCheat);
-	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras() != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly() != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode() != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_dmcoopmode()) return;  // No Dm/Coop mode
-	t0 = qc::ad_impulse_dmcoopmode() != 0.0f;
+	t0 = qc::ad_impulse_dmcoopmode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_skill03only()) return;  // skill 0-3 only
-	t0 = qc::ad_impulse_skill03only() != 0.0f;
+	t0 = qc::ad_impulse_skill03only(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -4059,62 +4011,62 @@ namespace qct
 void ad_display_version ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_display_version ();
+	qc::ad_display_version (game::self ());
 	QCPP_DONEG();
 }
 void ad_display_playinfo ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_display_playinfo ();
+	qc::ad_display_playinfo (game::self ());
 	QCPP_DONEG();
 }
 void ad_display_customkeys ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_display_customkeys ();
+	qc::ad_display_customkeys (game::self ());
 	QCPP_DONEG();
 }
 void ad_CycleThroughHuds ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_CycleThroughHuds ();
+	qc::ad_CycleThroughHuds (game::self ());
 	QCPP_DONEG();
 }
 void ad_impulse_playeronly ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_impulse_playeronly ();
+	F(OFS_RETURN) = qc::ad_impulse_playeronly (game::self ());
 }
 void ad_impulse_devonlymode ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_impulse_devonlymode ();
+	F(OFS_RETURN) = qc::ad_impulse_devonlymode (game::self ());
 }
 void ad_impulse_notvalid ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_impulse_notvalid ();
+	qc::ad_impulse_notvalid (game::self ());
 	QCPP_DONEG();
 }
 void ad_impulse_activecameras ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_impulse_activecameras ();
+	F(OFS_RETURN) = qc::ad_impulse_activecameras (game::self ());
 }
 void ad_impulse_dmcoopmode ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_impulse_dmcoopmode ();
+	F(OFS_RETURN) = qc::ad_impulse_dmcoopmode (game::self ());
 }
 void ad_impulse_cooponlymode ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_impulse_cooponlymode ();
+	F(OFS_RETURN) = qc::ad_impulse_cooponlymode (game::self ());
 }
 void ad_impulse_skill03only ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_impulse_skill03only ();
+	F(OFS_RETURN) = qc::ad_impulse_skill03only (game::self ());
 }
 void ad_ImpulseCommands ()
 {
@@ -4131,7 +4083,7 @@ void ad_update_worldspawn ()
 void ad_sycn_worldspawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_sycn_worldspawn ();
+	qc::ad_sycn_worldspawn (game::self ());
 	QCPP_DONEG();
 }
 void ad_sync_serverflags ()
@@ -4159,7 +4111,7 @@ void ad_query_temp1flag ()
 void ad_showbits_configflag ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_showbits_configflag ();
+	qc::ad_showbits_configflag (game::self ());
 	QCPP_DONEG();
 }
 void ad_sync_configflag ()
@@ -4171,7 +4123,7 @@ void ad_sync_configflag ()
 void ad_display_configflag ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_display_configflag ();
+	qc::ad_display_configflag (game::self ());
 	QCPP_DONEG();
 }
 void ad_givesigil ()
@@ -4183,97 +4135,97 @@ void ad_givesigil ()
 void ad_givekey ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_givekey (F(OFS_PARM0));
+	qc::ad_givekey (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void ad_toggleautoaim ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_toggleautoaim ();
+	qc::ad_toggleautoaim (game::self ());
 	QCPP_DONEG();
 }
 void ad_toggleprojsize ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_toggleprojsize ();
+	qc::ad_toggleprojsize (game::self ());
 	QCPP_DONEG();
 }
 void ad_togglezaware ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_togglezaware ();
+	qc::ad_togglezaware (game::self ());
 	QCPP_DONEG();
 }
 void ad_togglepixels ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_togglepixels ();
+	qc::ad_togglepixels (game::self ());
 	QCPP_DONEG();
 }
 void ad_togglefootstep ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_togglefootstep ();
+	qc::ad_togglefootstep (game::self ());
 	QCPP_DONEG();
 }
 void ad_toggleliquiddmg ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_toggleliquiddmg ();
+	qc::ad_toggleliquiddmg (game::self ());
 	QCPP_DONEG();
 }
 void ad_toggleshotgunproj ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_toggleshotgunproj ();
+	qc::ad_toggleshotgunproj (game::self ());
 	QCPP_DONEG();
 }
 void ad_toggleshotguncase ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_toggleshotguncase ();
+	qc::ad_toggleshotguncase (game::self ());
 	QCPP_DONEG();
 }
 void ad_togglenomwheelskip ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_togglenomwheelskip ();
+	qc::ad_togglenomwheelskip (game::self ());
 	QCPP_DONEG();
 }
 void ad_toggletrackmissile ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_toggletrackmissile ();
+	qc::ad_toggletrackmissile (game::self ());
 	QCPP_DONEG();
 }
 void ad_togglecoopartifacts ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_togglecoopartifacts ();
+	qc::ad_togglecoopartifacts (game::self ());
 	QCPP_DONEG();
 }
 void ad_togglecoopweapons ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_togglecoopweapons ();
+	qc::ad_togglecoopweapons (game::self ());
 	QCPP_DONEG();
 }
 void ad_togglecoopammoboxes ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_togglecoopammoboxes ();
+	qc::ad_togglecoopammoboxes (game::self ());
 	QCPP_DONEG();
 }
 void ad_togglecoophealth ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_togglecoophealth ();
+	qc::ad_togglecoophealth (game::self ());
 	QCPP_DONEG();
 }
 void ad_togglecooppowerups ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_togglecooppowerups ();
+	qc::ad_togglecooppowerups (game::self ());
 	QCPP_DONEG();
 }
 void ad_query_weathersystem ()
@@ -4284,43 +4236,43 @@ void ad_query_weathersystem ()
 void ad_toggleweather ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_toggleweather ();
+	qc::ad_toggleweather (game::self ());
 	QCPP_DONEG();
 }
 void ad_togglebodyremoval ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_togglebodyremoval ();
+	qc::ad_togglebodyremoval (game::self ());
 	QCPP_DONEG();
 }
 void ad_togglenotargetblock ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_togglenotargetblock ();
+	qc::ad_togglenotargetblock (game::self ());
 	QCPP_DONEG();
 }
 void ad_display_randomizer ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_display_randomizer ();
+	qc::ad_display_randomizer (game::self ());
 	QCPP_DONEG();
 }
 void ad_display_randflags ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_display_randflags ();
+	qc::ad_display_randflags (game::self ());
 	QCPP_DONEG();
 }
 void ad_display_randupgrade ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_display_randupgrade ();
+	qc::ad_display_randupgrade (game::self ());
 	QCPP_DONEG();
 }
 void ad_reset_randomizer ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_reset_randomizer ();
+	qc::ad_reset_randomizer (game::self ());
 	QCPP_DONEG();
 }
 void ad_togglehpmax ()
@@ -4356,13 +4308,13 @@ void ad_toggleupgradelg ()
 void ad_toggledevhelpers ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_toggledevhelpers ();
+	qc::ad_toggledevhelpers (game::self ());
 	QCPP_DONEG();
 }
 void ad_CycleParticleDebug ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_CycleParticleDebug ();
+	qc::ad_CycleParticleDebug (game::self ());
 	QCPP_DONEG();
 }
 void ad_CheatCommand ()
@@ -4374,61 +4326,61 @@ void ad_CheatCommand ()
 void ad_AirTankCheat ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_AirTankCheat ();
+	qc::ad_AirTankCheat (game::self ());
 	QCPP_DONEG();
 }
 void ad_LavaShieldCheat ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_LavaShieldCheat ();
+	qc::ad_LavaShieldCheat (game::self ());
 	QCPP_DONEG();
 }
 void ad_BlastBeltCheat ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_BlastBeltCheat ();
+	qc::ad_BlastBeltCheat (game::self ());
 	QCPP_DONEG();
 }
 void ad_JumpBootsCheat ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_JumpBootsCheat ();
+	qc::ad_JumpBootsCheat (game::self ());
 	QCPP_DONEG();
 }
 void ad_SharpshooterCheat ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_SharpshooterCheat ();
+	qc::ad_SharpshooterCheat (game::self ());
 	QCPP_DONEG();
 }
 void ad_NailPiercerCheat ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_NailPiercerCheat ();
+	qc::ad_NailPiercerCheat (game::self ());
 	QCPP_DONEG();
 }
 void ad_EnvSuitCheat ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_EnvSuitCheat ();
+	qc::ad_EnvSuitCheat (game::self ());
 	QCPP_DONEG();
 }
 void ad_PentagramCheat ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_PentagramCheat ();
+	qc::ad_PentagramCheat (game::self ());
 	QCPP_DONEG();
 }
 void ad_InvisibleCheat ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_InvisibleCheat ();
+	qc::ad_InvisibleCheat (game::self ());
 	QCPP_DONEG();
 }
 void ad_QuadDamageCheat ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_QuadDamageCheat ();
+	qc::ad_QuadDamageCheat (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

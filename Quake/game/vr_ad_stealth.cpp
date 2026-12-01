@@ -251,18 +251,17 @@ float VR_AD_StealthTick ()
 }
 
 // vr_ad_stealth.qc:95
-float VR_AD_StealthSight (Ent client)
+float VR_AD_StealthSight (Ent self, Ent client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthSight);
-	const Ent self = game::self ();
 	float t1 = F(86632); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(client.classname != "player" || !VR_Stealth_MeterOn())
 	t0 = QI(QCPP_SNE(E(client)->classname, QSTR(53483, "player")));
 	if (!t0)
 	{
-		t1 = !qc::VR_Stealth_MeterOn();
+		t1 = !qc::VR_Stealth_MeterOn(self);
 	}
 	if (QF(t0) || t1)
 	{
@@ -297,7 +296,7 @@ void VR_AD_StealthHostile ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthHostile);
 	// VR_Stealth_Hostile();
-	qc::VR_Stealth_Hostile ();
+	qc::VR_Stealth_Hostile (game::self ());
 	// };
 }
 
@@ -406,7 +405,7 @@ void VR_AD_StealthTick ()
 void VR_AD_StealthSight ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_StealthSight (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::VR_AD_StealthSight (game::self (), Ent (I(OFS_PARM0)));
 }
 void VR_AD_StealthSee ()
 {

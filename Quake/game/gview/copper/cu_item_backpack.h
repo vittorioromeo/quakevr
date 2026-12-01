@@ -7,8 +7,7 @@
 
 struct qgv_copper_cu_item_backpack
 {
-	int _0[28];
-	game::Ent self; // 28
+	int _0[29];
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31

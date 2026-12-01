@@ -108,7 +108,7 @@ namespace qc
 {
 
 // copper/cu_m_tarbaby.qc:34
-void cu_tbaby_idle ()
+void cu_tbaby_idle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tbaby_idle);
@@ -118,7 +118,7 @@ void cu_tbaby_idle ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_BODY, "blob/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(76081, "blob/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(76081, "blob/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -281,7 +281,7 @@ void cu_tbaby_walk14 ()
 	// void() cu_tbaby_walk14 =[ $walk14, cu_tbaby_walk15] {cu_ai_walk(6);cu_tbaby_idle();}
 	QCPP_STATE(13.0f, G->cu_tbaby_walk15);
 	qc::cu_ai_walk (6.0f);
-	qc::cu_tbaby_idle ();
+	qc::cu_tbaby_idle (game::self ());
 }
 
 // copper/cu_m_tarbaby.qc:57
@@ -402,7 +402,7 @@ void cu_tbaby_run1 ()
 	// void() cu_tbaby_run1 =[ $run1,  cu_tbaby_run2 ] {
 	QCPP_STATE(25.0f, G->cu_tbaby_run2);
 	// cu_ai_face();
-	qc::cu_ai_face();
+	qc::cu_ai_face(game::self ());
 	// cu_Tar_Forget();
 	qc::cu_Tar_Forget();
 	// self.cu_cnt = 0;
@@ -417,7 +417,7 @@ void cu_tbaby_run2 ()
 	const FnFrame frame (fnum::cu_tbaby_run2);
 	// void() cu_tbaby_run2 =[ $run2,  cu_tbaby_run3 ] {cu_ai_face();}
 	QCPP_STATE(26.0f, G->cu_tbaby_run3);
-	qc::cu_ai_face ();
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_tarbaby.qc:75
@@ -427,7 +427,7 @@ void cu_tbaby_run3 ()
 	const FnFrame frame (fnum::cu_tbaby_run3);
 	// void() cu_tbaby_run3 =[ $run3,  cu_tbaby_run4 ] {cu_ai_face();}
 	QCPP_STATE(27.0f, G->cu_tbaby_run4);
-	qc::cu_ai_face ();
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_tarbaby.qc:76
@@ -437,7 +437,7 @@ void cu_tbaby_run4 ()
 	const FnFrame frame (fnum::cu_tbaby_run4);
 	// void() cu_tbaby_run4 =[ $run4,  cu_tbaby_run5 ] {cu_ai_face();}
 	QCPP_STATE(28.0f, G->cu_tbaby_run5);
-	qc::cu_ai_face ();
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_tarbaby.qc:77
@@ -447,7 +447,7 @@ void cu_tbaby_run5 ()
 	const FnFrame frame (fnum::cu_tbaby_run5);
 	// void() cu_tbaby_run5 =[ $run5,  cu_tbaby_run6 ] {cu_ai_face();}
 	QCPP_STATE(29.0f, G->cu_tbaby_run6);
-	qc::cu_ai_face ();
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_tarbaby.qc:78
@@ -457,7 +457,7 @@ void cu_tbaby_run6 ()
 	const FnFrame frame (fnum::cu_tbaby_run6);
 	// void() cu_tbaby_run6 =[ $run6,  cu_tbaby_run7 ] {cu_ai_face();}
 	QCPP_STATE(30.0f, G->cu_tbaby_run7);
-	qc::cu_ai_face ();
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_tarbaby.qc:79
@@ -547,8 +547,8 @@ void cu_tbaby_run15 ()
 	const FnFrame frame (fnum::cu_tbaby_run15);
 	// void() cu_tbaby_run15 =[ $run15,  cu_tbaby_run16 ] {cu_ai_face();cu_tbaby_idle();}
 	QCPP_STATE(39.0f, G->cu_tbaby_run16);
-	qc::cu_ai_face ();
-	qc::cu_tbaby_idle ();
+	qc::cu_ai_face (game::self ());
+	qc::cu_tbaby_idle (game::self ());
 }
 
 // copper/cu_m_tarbaby.qc:88
@@ -558,7 +558,7 @@ void cu_tbaby_run16 ()
 	const FnFrame frame (fnum::cu_tbaby_run16);
 	// void() cu_tbaby_run16 =[ $run16,  cu_tbaby_run17 ] {cu_ai_face();}
 	QCPP_STATE(40.0f, G->cu_tbaby_run17);
-	qc::cu_ai_face ();
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_tarbaby.qc:89
@@ -663,7 +663,7 @@ float cu_tar_visible (Ent cu_e)
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
-		F(OFS_RETURN) = qc::cu_visible(cu_e);
+		F(OFS_RETURN) = qc::cu_visible(game::self (), cu_e);
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
@@ -744,15 +744,14 @@ void cu_Tar_Forget ()
 }
 
 // copper/cu_m_tarbaby.qc:149
-void cu_Tar_JumpTouchGround ()
+void cu_Tar_JumpTouchGround (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Tar_JumpTouchGround);
-	const Ent self = game::self ();
 	float t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	// if (!checkbottom(self))
-	t0 = bi::checkbottom (G->self);
+	t0 = bi::checkbottom (self);
 	if (!QI(t0))
 	{
 		// if (self.flags & cu_FL_ONGROUND)
@@ -784,7 +783,7 @@ void cu_Tar_JumpTouchGround ()
 		// if (cu_skill < 3) cu_ai_attack_finished(1);
 		if (G->cu_skill < 3.0f)
 		{
-			qc::cu_ai_attack_finished(1.0f);
+			qc::cu_ai_attack_finished(self, 1.0f);
 		}
 		// else
 		// self.think = cu_tbaby_jump1;
@@ -854,7 +853,7 @@ void cu_Tar_JumpTouch ()
 		qc::sound(G->self, G->TRUE_, QSTRS(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
 		// cu_Tar_JumpTouchGround();
 	}
-	qc::cu_Tar_JumpTouchGround();
+	qc::cu_Tar_JumpTouchGround(game::self ());
 	// }
 }
 
@@ -886,11 +885,10 @@ void cu_tbaby_fly3 ()
 }
 
 // copper/cu_m_tarbaby.qc:209
-void cu_tbaby_fly4 ()
+void cu_tbaby_fly4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tbaby_fly4);
-	const Ent self = game::self ();
 	// void() cu_tbaby_fly4  =[ $fly4, cu_tbaby_fly1 ]
 	QCPP_STATE(59.0f, G->cu_tbaby_fly1);
 	// self.delay = self.delay + 1;
@@ -911,8 +909,8 @@ void cu_tbaby_jump1 ()
 	const FnFrame frame (fnum::cu_tbaby_jump1);
 	// void() cu_tbaby_jump1  =[ $jump1, cu_tbaby_jump2  ] {cu_nmfast(); cu_ai_face();}
 	QCPP_STATE(50.0f, G->cu_tbaby_jump2);
-	qc::cu_nmfast ();
-	qc::cu_ai_face ();
+	qc::cu_nmfast (game::self ());
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_tarbaby.qc:220
@@ -922,8 +920,8 @@ void cu_tbaby_jump2 ()
 	const FnFrame frame (fnum::cu_tbaby_jump2);
 	// void() cu_tbaby_jump2  =[ $jump2, cu_tbaby_jump3  ] {cu_nmfast(); cu_ai_face();}
 	QCPP_STATE(51.0f, G->cu_tbaby_jump3);
-	qc::cu_nmfast ();
-	qc::cu_ai_face ();
+	qc::cu_nmfast (game::self ());
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_tarbaby.qc:221
@@ -933,8 +931,8 @@ void cu_tbaby_jump3 ()
 	const FnFrame frame (fnum::cu_tbaby_jump3);
 	// void() cu_tbaby_jump3  =[ $jump3, cu_tbaby_jump4  ] {cu_nmfast(); cu_ai_face();}
 	QCPP_STATE(52.0f, G->cu_tbaby_jump4);
-	qc::cu_nmfast ();
-	qc::cu_ai_face ();
+	qc::cu_nmfast (game::self ());
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_tarbaby.qc:222
@@ -944,16 +942,15 @@ void cu_tbaby_jump4 ()
 	const FnFrame frame (fnum::cu_tbaby_jump4);
 	// void() cu_tbaby_jump4  =[ $jump4, cu_tbaby_jump5  ] {cu_nmfast(); cu_ai_face();}
 	QCPP_STATE(53.0f, G->cu_tbaby_jump5);
-	qc::cu_nmfast ();
-	qc::cu_ai_face ();
+	qc::cu_nmfast (game::self ());
+	qc::cu_ai_face (game::self ());
 }
 
 // copper/cu_m_tarbaby.qc:223
-void cu_tbaby_jump5 ()
+void cu_tbaby_jump5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tbaby_jump5);
-	const Ent self = game::self ();
 	float t1;
 	int t0;
 	// void() cu_tbaby_jump5  =[ $jump5, cu_tbaby_jump6  ]
@@ -970,7 +967,7 @@ void cu_tbaby_jump5 ()
 	t0 = QI(self->velocity.z);
 	t1 = qbi::random() * 150.0f;
 	t0 = QI(QF(t0) + t1);
-	QSETF(G->self, fld::velocity_z, 823200, QF(t0));
+	QSETF(self, fld::velocity_z, 823200, QF(t0));
 	// if (self.flags & cu_FL_ONGROUND)
 	if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
 	{
@@ -1001,11 +998,10 @@ void cu_tbaby_jump6 ()
 }
 
 // copper/cu_m_tarbaby.qc:247
-void cu_tbaby_pain (Ent cu_attacker, float)
+void cu_tbaby_pain (Ent self, Ent cu_attacker, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tbaby_pain);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	// self.cu_rad_time = time + 60;
@@ -1034,11 +1030,10 @@ void cu_tbaby_pain (Ent cu_attacker, float)
 }
 
 // copper/cu_m_tarbaby.qc:262
-void cu_tbaby_die1 ()
+void cu_tbaby_die1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tbaby_die1);
-	const Ent self = game::self ();
 	// void() cu_tbaby_die1 =[ $exp,  cu_tbaby_die2 ] {
 	QCPP_STATE(60.0f, G->cu_tbaby_die2);
 	// self.takedamage = cu_DAMAGE_NO;
@@ -1063,11 +1058,10 @@ void cu_tbaby_die2 ()
 }
 
 // copper/cu_m_tarbaby.qc:275
-float cu_tbaby_check_attack ()
+float cu_tbaby_check_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tbaby_check_attack);
-	const Ent self = game::self ();
 	float cu_chance, t0;
 	// if (cu_has_invis(self.enemy)) return cu_FALSE;
 	t0 = qc::cu_has_invis(self->enemy) != 0.0f;
@@ -1086,7 +1080,7 @@ float cu_tbaby_check_attack ()
 		return 0.0f;
 	}
 	// if (!cu_CheckClearAttack()) return cu_FALSE;
-	t0 = qc::cu_CheckClearAttack();
+	t0 = qc::cu_CheckClearAttack(self);
 	if (!QI(t0))
 	{
 		return 0.0f;
@@ -1124,7 +1118,7 @@ float cu_tbaby_check_attack ()
 		// self.cu_attack_state = cu_AS_MISSILE;
 		self.set (&qfields::cu_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// cu_ai_attack_finished (2*random());
-		qc::cu_ai_attack_finished(2.0f * qbi::random());
+		qc::cu_ai_attack_finished(self, 2.0f * qbi::random());
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
@@ -1210,13 +1204,13 @@ void cu_monster_tarbaby ()
 	const FnFrame frame (fnum::cu_monster_tarbaby);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(game::self ());
 	if (!QI(t0))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster() != 0.0f;
+	t0 = qc::cu_nomonster(game::self ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1246,13 +1240,13 @@ void cu_monster_tarbaby ()
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// if ( cu_monster_spawnsetup( cu_monster_tarbaby_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(G->cu_monster_tarbaby_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup(game::self (), G->cu_monster_tarbaby_spawner) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// cu_addmonster(1);
-	qc::cu_addmonster(1.0f);
+	qc::cu_addmonster(game::self (), 1.0f);
 	// cu_monster_tarbaby_spawn();
 	qc::cu_monster_tarbaby_spawn();
 	// }
@@ -1265,7 +1259,7 @@ namespace qct
 void cu_tbaby_idle ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_tbaby_idle ();
+	qc::cu_tbaby_idle (game::self ());
 	QCPP_DONEG();
 }
 void cu_tbaby_stand1 ()
@@ -1599,7 +1593,7 @@ void cu_Tar_Forget ()
 void cu_Tar_JumpTouchGround ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_Tar_JumpTouchGround ();
+	qc::cu_Tar_JumpTouchGround (game::self ());
 	QCPP_DONEG();
 }
 void cu_Tar_JumpTouch ()
@@ -1629,7 +1623,7 @@ void cu_tbaby_fly3 ()
 void cu_tbaby_fly4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_tbaby_fly4 ();
+	qc::cu_tbaby_fly4 (game::self ());
 	QCPP_DONEG();
 }
 void cu_tbaby_jump1 ()
@@ -1659,7 +1653,7 @@ void cu_tbaby_jump4 ()
 void cu_tbaby_jump5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_tbaby_jump5 ();
+	qc::cu_tbaby_jump5 (game::self ());
 	QCPP_DONEG();
 }
 void cu_tbaby_jump6 ()
@@ -1671,13 +1665,13 @@ void cu_tbaby_jump6 ()
 void cu_tbaby_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_tbaby_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::cu_tbaby_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_tbaby_die1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_tbaby_die1 ();
+	qc::cu_tbaby_die1 (game::self ());
 	QCPP_DONEG();
 }
 void cu_tbaby_die2 ()
@@ -1689,7 +1683,7 @@ void cu_tbaby_die2 ()
 void cu_tbaby_check_attack ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_tbaby_check_attack ();
+	F(OFS_RETURN) = qc::cu_tbaby_check_attack (game::self ());
 }
 void cu_monster_tarbaby_spawn ()
 {

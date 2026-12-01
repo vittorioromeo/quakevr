@@ -259,14 +259,13 @@ void ArrayGet_LightStylesHalf (float __indexg)
 KEX rendering marker: authored shadow metadata, no gameplay callback.
 */
 // vr_mg_lights.qc:31
-void dynamiclight ()
+void dynamiclight (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dynamiclight);
-	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard();
+	t0 = qc::MG_WorldGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -280,7 +279,7 @@ void dynamiclight ()
 	if (G->coop && t0)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 	}
 	// }
 }
@@ -332,11 +331,10 @@ Str MG_LightFractionToStyleHalf (float frac)
 }
 
 // vr_mg_lights.qc:118
-void MG_target_lightramp_setlight (float style, float frac)
+void MG_target_lightramp_setlight (Ent self, float style, float frac)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_target_lightramp_setlight);
-	const Ent self = game::self ();
 	// if(self.spawnflags & LIGHTRAMP_FULLRANGE)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -351,11 +349,10 @@ void MG_target_lightramp_setlight (float style, float frac)
 }
 
 // vr_mg_lights.qc:125
-void MG_target_lightramp_tick (float dt)
+void MG_target_lightramp_tick (Ent self, float dt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_target_lightramp_tick);
-	const Ent self = game::self ();
 	float diff, t0;
 	// float diff = dt * self.delay;
 	diff = dt * self->delay;
@@ -380,7 +377,7 @@ s149422:
 	if (t0 == 1.0f) goto s149417;
 	// MG_target_lightramp_setlight(self.owner.style, self.cnt);
 s149426:
-	qc::MG_target_lightramp_setlight(E(self->owner)->style, self->cnt);
+	qc::MG_target_lightramp_setlight(self, E(self->owner)->style, self->cnt);
 	// if(self.cnt >= 1)
 	if (self->cnt >= 1.0f)
 	{
@@ -389,7 +386,7 @@ s149426:
 		// self.state = LightRampStateOn;
 		self.set (&qfields::state, 2.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(G->self);
+		qc::MG_RemoveFrameTickEntity(self);
 	}
 	// if(self.cnt <= 0)
 	if (self->cnt <= 0.0f)
@@ -399,17 +396,16 @@ s149426:
 		// self.state = LightRampStateOff;
 		self.set (&qfields::state, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(G->self);
+		qc::MG_RemoveFrameTickEntity(self);
 	}
 	// }
 }
 
 // vr_mg_lights.qc:153
-void MG_target_lightramp_use ()
+void MG_target_lightramp_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_target_lightramp_use);
-	const Ent self = game::self ();
 	float t0;
 	// switch(self.state)
 	t0 = self->state;
@@ -425,7 +421,7 @@ s149454:
 	frame.loop ();
 	self.set (&qfields::state, 1.0f);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self);
+	qc::MG_RegisterFrameTickEntity(self);
 	// return;
 	return;
 	// self.state = LightRampStateFadeDown;
@@ -433,7 +429,7 @@ s149459:
 	frame.loop ();
 	self.set (&qfields::state, 3.0f);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self);
+	qc::MG_RegisterFrameTickEntity(self);
 	// return;
 	return;
 	// self.state = LightRampStateFadeDown;
@@ -452,11 +448,10 @@ s149467:
 }
 
 // vr_mg_lights.qc:175
-void MG_target_lightramp_init ()
+void MG_target_lightramp_init (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_target_lightramp_init);
-	const Ent self = game::self ();
 	// self.think = SUB_Null;
 	self.set (&qfields::think, G->SUB_Null);
 	// if(!self.target) objerror("\n\ntarget_lightramp with no target.\n\n");
@@ -500,14 +495,13 @@ void MG_target_lightramp_init ()
 }
 
 // vr_mg_lights.qc:198
-void target_lightramp ()
+void target_lightramp (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_lightramp);
-	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard();
+	t0 = qc::MG_WorldGuard(self);
 	if (!QI(t0))
 	{
 		return;
@@ -558,24 +552,23 @@ Str VR_MG_FlameModel ()
 Gas flare (spawns two entites)
 */
 // vr_mg_lights.qc:222
-void light_flame_gas ()
+void light_flame_gas (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_flame_gas);
-	const Ent self = game::self ();
 	int m, s;
 	// string m = VR_MG_FlameModel();
 	m = qc::VR_MG_FlameModel().id ();
 	// if(m == "") { remove(self); return; }
 	if (QCPP_SEQ(m, QSTR(53425, "")))
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// precache_model (m);
 	bi::precache_model (Str (m));
 	// setmodel (self, m);
-	bi::setmodel (G->self, Str (m));
+	bi::setmodel (self, Str (m));
 	// self.alpha = 0.6;
 	self.set (&qfields::alpha, 0.600000024f);
 	// entity s = spawn();
@@ -591,7 +584,7 @@ void light_flame_gas ()
 	// s.angles = self.angles;
 	Ent (s).set (&qfields::angles, self->angles);
 	// VR_FireSpot(0);
-	qc::VR_FireSpot(0.0f);
+	qc::VR_FireSpot(self, 0.0f);
 	// };
 }
 } // namespace qc
@@ -612,7 +605,7 @@ void ArrayGet_LightStylesHalf ()
 void dynamiclight ()
 {
 	float *const qg = qcvm->globals;
-	qc::dynamiclight ();
+	qc::dynamiclight (game::self ());
 	QCPP_DONEG();
 }
 void MG_LightFractionToStyle ()
@@ -628,31 +621,31 @@ void MG_LightFractionToStyleHalf ()
 void MG_target_lightramp_setlight ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_target_lightramp_setlight (F(OFS_PARM0), F(OFS_PARM1));
+	qc::MG_target_lightramp_setlight (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void MG_target_lightramp_tick ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_target_lightramp_tick (F(OFS_PARM0));
+	qc::MG_target_lightramp_tick (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void MG_target_lightramp_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_target_lightramp_use ();
+	qc::MG_target_lightramp_use (game::self ());
 	QCPP_DONEG();
 }
 void MG_target_lightramp_init ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_target_lightramp_init ();
+	qc::MG_target_lightramp_init (game::self ());
 	QCPP_DONEG();
 }
 void target_lightramp ()
 {
 	float *const qg = qcvm->globals;
-	qc::target_lightramp ();
+	qc::target_lightramp (game::self ());
 	QCPP_DONEG();
 }
 void VR_MG_FlameModel ()
@@ -663,7 +656,7 @@ void VR_MG_FlameModel ()
 void light_flame_gas ()
 {
 	float *const qg = qcvm->globals;
-	qc::light_flame_gas ();
+	qc::light_flame_gas (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

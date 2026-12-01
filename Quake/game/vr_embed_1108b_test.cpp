@@ -94,7 +94,7 @@ void VR_E9_Next ()
 	// cvar_set("vr_snap_turn", ftos(vr_e9_snap));
 	bi::cvar_set (QSTRS(53198, "vr_snap_turn"), Str (QI (bi::ftos (G->vr_e9_snap).bits ())));
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase();
+	qc::VR_EH_NextCase(game::self ());
 	// };
 }
 
@@ -154,7 +154,7 @@ void VR_E9_Step ()
 	if ((t0 && t10) && (t > 0.100000001f))
 	{
 		// VR_EH_Give(WID_SWORD, 0);
-		qc::VR_EH_Give(13.0f, 0.0f);
+		qc::VR_EH_Give(game::self (), 13.0f, 0.0f);
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };
@@ -439,7 +439,7 @@ void VR_EP_Next ()
 	// vr_ee_target = world; // (VR_ET_Clean removes it: it is vr_et_m)
 	G->vr_ee_target = G->world;
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase ();
+	qc::VR_EH_NextCase (game::self ());
 	// };
 }
 
@@ -476,7 +476,7 @@ Ent VR_EP_Crate (float xKind, float xAhead)
 	if (xKind == 3.0f)
 	{
 		// vr_barrel();
-		qc::vr_barrel();
+		qc::vr_barrel(game::self ());
 		// else
 		// vr_crate();
 	}
@@ -581,7 +581,7 @@ void VR_EP_Step ()
 	// entity c = vr_et_m;
 	c = G->vr_et_m.ofs ();
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade().ofs ();
+	w = qc::VR_EH_Blade(game::self ()).ofs ();
 	// string what = vr_et_case == 3 ? "an axe's swing into a barrel" : "a sword's stab into a crate";
 	if (G->vr_et_case == 3.0f)
 	{
@@ -720,7 +720,7 @@ void VR_EP_Step ()
 	if ((G->vr_et_s == 13.0f) && t1)
 	{
 		// VR_Test_Check(VR_EH_Blade() == world && vr_et_w.vr_stick_kind == AXESTICK_PROP && vr_et_w.vr_stick_ent == c && !VR_Embed_Held(vr_et_w),
-		I(OFS_RETURN) = qc::VR_EH_Blade().ofs ();
+		I(OFS_RETURN) = qc::VR_EH_Blade(game::self ()).ofs ();
 		t0 = I(OFS_RETURN) == G->world.ofs ();
 		if (QI(t0))
 		{

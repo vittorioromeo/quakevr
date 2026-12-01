@@ -156,7 +156,7 @@ void VR_AimConeTest_Start (Ent p, float request)
 	{
 		const SelfScope selfScope{Ent (best)};
 		// float ad = AD_TestWake(p); // AD support: AD's monsters by AD's AI
-		ad = qc::AD_TestWake(p);
+		ad = qc::AD_TestWake(game::self (), p);
 		// if(!ad)
 		if (!QI(ad))
 		{

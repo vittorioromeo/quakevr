@@ -79,7 +79,7 @@ void lavaman_force_death ()
 	// self.use = SUB_Null;
 	self.set (&qfields::use, G->SUB_Null);
 	// lavaman_death1();
-	qc::lavaman_death1();
+	qc::lavaman_death1(self);
 	// };
 }
 
@@ -120,14 +120,13 @@ float MG3_LavaManDamage (Ent, Ent inflictor, Ent attacker, float damage)
 }
 
 // vr_mg3_lavaman.qc:62
-void MG3_LavaMan_Spawn ()
+void MG3_LavaMan_Spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_LavaMan_Spawn);
-	const Ent self = game::self ();
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -136,12 +135,12 @@ void MG3_LavaMan_Spawn ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_LavaMan_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_LavaMan_Available(), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_LavaMan_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		return;
@@ -169,7 +168,7 @@ void MG3_LavaMan_Spawn ()
 	// self.mg3_lavaman = TRUE;
 	self.set (&qfields::mg3_lavaman, G->TRUE_);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter();
+	qc::monster_add_to_counter(self);
 	// if(self.targetname != "")
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
@@ -179,7 +178,7 @@ void MG3_LavaMan_Spawn ()
 		return;
 	}
 	// lavaman_awake();
-	qc::lavaman_awake();
+	qc::lavaman_awake(self);
 	// };
 }
 
@@ -187,15 +186,14 @@ void MG3_LavaMan_Spawn ()
 Dawn of the Machine's lava man (needs the owned Dawn of the Machine data, else nothing spawns; in Dawn of the Machine's maps every monster_lava_man is this one): it stays at the lava's surface, rises when its trigger fires (with a targetname; else at once), throws lava balls standing, takes 0.8 of anything but the lightning gun and the laser cannon, and dies when used again.
 */
 // vr_mg3_lavaman.qc:98
-void monster_lava_man_mg3 ()
+void monster_lava_man_mg3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_lava_man_mg3);
-	const Ent self = game::self ();
 	// self.mg3_lavaman = TRUE;
 	self.set (&qfields::mg3_lavaman, G->TRUE_);
 	// MG3_LavaMan_Spawn();
-	qc::MG3_LavaMan_Spawn();
+	qc::MG3_LavaMan_Spawn(self);
 	// };
 }
 } // namespace qc
@@ -222,13 +220,13 @@ void MG3_LavaManDamage ()
 void MG3_LavaMan_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_LavaMan_Spawn ();
+	qc::MG3_LavaMan_Spawn (game::self ());
 	QCPP_DONEG();
 }
 void monster_lava_man_mg3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_lava_man_mg3 ();
+	qc::monster_lava_man_mg3 (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -90,11 +90,10 @@ namespace qc
 {
 
 // vr_propimpact_test.qc:13
-void VR_PropImp_StandInDie ()
+void VR_PropImp_StandInDie (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PropImp_StandInDie);
-	const Ent self = game::self ();
 	// vr_propimp_dead = TRUE;
 	G->vr_propimp_dead = G->TRUE_;
 	// self.takedamage = DAMAGE_NO;
@@ -164,7 +163,7 @@ Ent VR_PropImp_Spawn (float xWhat, glm::vec3 xAt)
 		// setorigin(self, xAt - '16 16 0'); // (a box's origin is its corner)
 		bi::setorigin (G->self, xAt - glm::vec3(16.0f, 16.0f, 0.0f));
 		// misc_explobox();
-		qc::misc_explobox();
+		qc::misc_explobox(game::self ());
 		// e = self;
 		e = G->self.ofs ();
 		// self = os;
@@ -265,7 +264,7 @@ void VR_PropImp_Blow (Ent e, Str xName, float xMult, float xHeft)
 	int b, ternary, ternary_77515, t1;
 	glm::vec3 mid;
 	// entity b = VR_Blow(cVR_OffHand);
-	b = qc::VR_Blow(G->cVR_OffHand).ofs ();
+	b = qc::VR_Blow(game::self (), G->cVR_OffHand).ofs ();
 	// float s0 = b.mh_speed;
 	s0 = E(b)->mh_speed;
 	// float st0 = b.mh_strength;
@@ -289,7 +288,7 @@ void VR_PropImp_Blow (Ent e, Str xName, float xMult, float xHeft)
 	// float dmg = cvar_hget(cvarh_vr_dmg_fist) * cvar_hget(cvarh_vr_melee_dmg_multiplier) * VRMeleeDmgQuadMult() * xHeft * xHeft;
 	t0 = qbi::cvar_hget(G->cvarh_vr_dmg_fist);
 	t0 = t0 * qbi::cvar_hget(G->cvarh_vr_melee_dmg_multiplier);
-	t0 = t0 * qc::VRMeleeDmgQuadMult();
+	t0 = t0 * qc::VRMeleeDmgQuadMult(game::self ());
 	dmg = (t0 * xHeft) * xHeft;
 	// vector mid = (e.absmin + e.absmax) * 0.5;
 	mid = (E(e)->absmin + E(e)->absmax) * 0.5f;
@@ -379,11 +378,10 @@ void VR_PropImp_Touch (Ent e, float xMult)
 }
 
 // vr_propimpact_test.qc:125
-float VR_PropImp_FindWall ()
+float VR_PropImp_FindWall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PropImp_FindWall);
-	const Ent self = game::self ();
 	float bestFrac, yaw;
 	glm::vec3 eye;
 	// float bestFrac = 2;
@@ -399,7 +397,7 @@ float VR_PropImp_FindWall ()
 		// makevectors('0 1 0' * yaw);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
 		// traceline(eye, eye + v_forward * 400, TRUE, self);
-		bi::traceline (eye, eye + (G->v_forward * 400.0f), G->TRUE_, G->self);
+		bi::traceline (eye, eye + (G->v_forward * 400.0f), G->TRUE_, self);
 		// if(trace_fraction < bestFrac && !trace_startsolid)
 		if ((G->trace_fraction < bestFrac) && (!G->trace_startsolid))
 		{
@@ -754,7 +752,7 @@ void VR_PropImp_Run ()
 		t = t + 1.0f;
 	}
 	// if(!VR_PropImp_FindWall() || !VRIsHandEmpty(self, cVR_OffHand))
-	t0 = !qc::VR_PropImp_FindWall();
+	t0 = !qc::VR_PropImp_FindWall(game::self ());
 	if (!QI(t0))
 	{
 		t1 = !qc::VRIsHandEmpty(G->self, G->cVR_OffHand);
@@ -997,11 +995,10 @@ Ent VR_PropImp_LightMake (float k, glm::vec3 xAt)
 }
 
 // vr_propimpact_test.qc:329
-void VR_PropImp_LightStep ()
+void VR_PropImp_LightStep (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PropImp_LightStep);
-	const Ent self = game::self ();
 	float k, gone, h, ternary, t0, t1;
 	int ternary_77506, t;
 	glm::vec3 at, mid, from, v0;
@@ -1100,7 +1097,7 @@ void VR_PropImp_LightStep ()
 	// vr_propimp_lt_h0 = vr_propimp_lt_crate.health;
 	G->vr_propimp_lt_h0 = E(G->vr_propimp_lt_crate)->health;
 	// t.carry_player = self; // (let go of by this player's hand: VR_Carry_Loose)
-	Ent (t).set (&qfields::carry_player, G->self);
+	Ent (t).set (&qfields::carry_player, self);
 	// VR_Carry_Loose(t);
 	qc::VR_Carry_Loose(Ent (t));
 	// t.vr_spin = '0 0 0';
@@ -1108,7 +1105,7 @@ void VR_PropImp_LightStep ()
 	// VR_Carry_Throw(t, v_forward * vr_propimp_lt_speed * VRMetersToUnits());
 	v0 = G->v_forward * G->VR_GRAB_GRENADE_POUCH_;
 	v0 = v0 * qc::VRMetersToUnits();
-	qc::VR_Carry_Throw(Ent (t), v0);
+	qc::VR_Carry_Throw(self, Ent (t), v0);
 	// vr_propimp_lt_mass = propvalue(t, "mass");
 	G->vr_propimp_lt_mass = bi::propvalue (Ent (t), QSTRS(54238, "mass"));
 	// vr_propimp_lt_dmg = VR_Thrown_Damage(t, vr_propimp_lt_speed * VRMetersToUnits()); // (what it deals what it hits)
@@ -1359,7 +1356,7 @@ void VR_PropImp_FtStep ()
 		// if(ogre) { monster_ogre(); } else { monster_army(); }
 		if (ogre != 0.0f)
 		{
-			qc::monster_ogre();
+			qc::monster_ogre(game::self ());
 		}
 		else
 		{
@@ -1467,7 +1464,7 @@ void VR_PropImp_FtStep ()
 		// VR_Carry_Throw(t, fwd * speed * VRMetersToUnits());
 		v0 = fwd * speed;
 		v0 = v0 * qc::VRMetersToUnits();
-		qc::VR_Carry_Throw(Ent (t), v0);
+		qc::VR_Carry_Throw(game::self (), Ent (t), v0);
 		// dprint(sprintf("fueltankhit: thrown from %v (box %v %v), the monster's middle %v\n", t.origin, t.mins, t.maxs, mid));
 		bi::dprint (bi::sprintf (QSTRS(71149, "fueltankhit: thrown from %v (box %v %v), the monster's middl..."), E(t)->origin, E(t)->mins, E(t)->maxs, mid));
 		// vr_propimp_ft_phase = 2;
@@ -2007,7 +2004,7 @@ void VR_PropImp_FhStep ()
 			// VR_Carry_Loose(t);
 			qc::VR_Carry_Loose(Ent (t));
 			// VR_Carry_Throw(t, vel);
-			qc::VR_Carry_Throw(Ent (t), vel);
+			qc::VR_Carry_Throw(game::self (), Ent (t), vel);
 			// else
 			// t.velocity = vel; // (flung: no hand's throw)
 		}
@@ -2358,7 +2355,7 @@ void VR_PropImp_MtStep ()
 		// VR_Carry_Throw(t, fwd * VR_PROPIMP_MT_SPEED * VRMetersToUnits());
 		v0 = fwd * G->VR_GRAB_GRENADE_POUCH_;
 		v0 = v0 * qc::VRMetersToUnits();
-		qc::VR_Carry_Throw(Ent (t), v0);
+		qc::VR_Carry_Throw(game::self (), Ent (t), v0);
 		// vr_propimp_mt_phase = 2;
 		G->vr_propimp_mt_phase = 2.0f;
 		// vr_propimp_mt_frames = 0;
@@ -2927,7 +2924,7 @@ Ent VR_GT_MakeProp (float xPk, glm::vec3 xAt)
 	// setorigin(self, xAt);
 	bi::setorigin (G->self, xAt);
 	// vr_barrel();
-	qc::vr_barrel();
+	qc::vr_barrel(game::self ());
 	// entity b = self;
 	b = G->self.ofs ();
 	// self = os;
@@ -3438,11 +3435,10 @@ Str VR_PropImp_HpXyz (glm::vec3 v)
 }
 
 // vr_propimpact_test.qc:1368
-void VR_PropImp_HpStep ()
+void VR_PropImp_HpStep (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PropImp_HpStep);
-	const Ent self = game::self ();
 	float c, group, hug, near_, gap, ternary_77511, z, ternary_77516, dmg, ternary_77518, hugged, inside, control, t0, t5;
 	int t, ternary_77519, ternary_77520;
 	glm::vec3 fwd, ternary, at, v0;
@@ -3751,7 +3747,7 @@ void VR_PropImp_TestFrame ()
 			// self = p;
 			G->self = Ent (p);
 			// VR_PropImp_HpStep();
-			qc::VR_PropImp_HpStep();
+			qc::VR_PropImp_HpStep(game::self ());
 			// self = oself;
 			G->self = Ent (oself);
 		}
@@ -3787,7 +3783,7 @@ void VR_PropImp_TestFrame ()
 			// self = p;
 			G->self = Ent (p);
 			// VR_PropImp_LightStep();
-			qc::VR_PropImp_LightStep();
+			qc::VR_PropImp_LightStep(game::self ());
 			// self = oself;
 			G->self = Ent (oself);
 		}
@@ -3825,7 +3821,7 @@ void VR_PropImp_TestFrame ()
 		// vr_propimp_lt_crate = world;
 		G->vr_propimp_lt_crate = G->world;
 		// VR_PropImp_LightStep();
-		qc::VR_PropImp_LightStep();
+		qc::VR_PropImp_LightStep(game::self ());
 		// else if(ask == 7)
 		break;
 	case 7:
@@ -3999,7 +3995,7 @@ namespace qct
 void VR_PropImp_StandInDie ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_PropImp_StandInDie ();
+	qc::VR_PropImp_StandInDie (game::self ());
 	QCPP_DONEG();
 }
 void VR_PropImp_Broken ()
@@ -4038,7 +4034,7 @@ void VR_PropImp_Touch ()
 void VR_PropImp_FindWall ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_PropImp_FindWall ();
+	F(OFS_RETURN) = qc::VR_PropImp_FindWall (game::self ());
 }
 void VR_PropImp_Smash ()
 {
@@ -4082,7 +4078,7 @@ void VR_PropImp_LightMake ()
 void VR_PropImp_LightStep ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_PropImp_LightStep ();
+	qc::VR_PropImp_LightStep (game::self ());
 	QCPP_DONEG();
 }
 void VR_PropImp_BlastStep ()
@@ -4208,7 +4204,7 @@ void VR_PropImp_HpXyz ()
 void VR_PropImp_HpStep ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_PropImp_HpStep ();
+	qc::VR_PropImp_HpStep (game::self ());
 	QCPP_DONEG();
 }
 void VR_PropImp_TestFrame ()

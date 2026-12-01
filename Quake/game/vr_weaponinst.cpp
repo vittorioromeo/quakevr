@@ -768,21 +768,21 @@ void VRSetEntWeaponClip (Ent e, float xHand, float xClip)
 }
 
 // vr_weaponinst.qc:284
-float VRGetWeaponClip (float xHand)
+float VRGetWeaponClip (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRGetWeaponClip);
 	// return VRGetEntWeaponClip(self, xHand);
-	return qc::VRGetEntWeaponClip(G->self, xHand);
+	return qc::VRGetEntWeaponClip(self, xHand);
 }
 
 // vr_weaponinst.qc:289
-void VRSetWeaponClip (float xHand, float xClip)
+void VRSetWeaponClip (Ent self, float xHand, float xClip)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetWeaponClip);
 	// VRSetEntWeaponClip(self, xHand, xClip);
-	qc::VRSetEntWeaponClip(G->self, xHand, xClip);
+	qc::VRSetEntWeaponClip(self, xHand, xClip);
 	// };
 }
 
@@ -1346,12 +1346,12 @@ void VRSetEntWeaponClip ()
 void VRGetWeaponClip ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VRGetWeaponClip (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VRGetWeaponClip (game::self (), F(OFS_PARM0));
 }
 void VRSetWeaponClip ()
 {
 	float *const qg = qcvm->globals;
-	qc::VRSetWeaponClip (F(OFS_PARM0), F(OFS_PARM1));
+	qc::VRSetWeaponClip (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VRGiveEntWeapon ()

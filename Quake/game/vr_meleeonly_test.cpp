@@ -152,7 +152,7 @@ Ent VR_MOT_Make (Ent pl, float k)
 	if (k == 1.0f)
 	{
 		// VR_PickupTest_SpawnFunc(WID_SHOTGUN);
-		qc::VR_PickupTest_SpawnFunc(4.0f);
+		qc::VR_PickupTest_SpawnFunc(game::self (), 4.0f);
 		// else
 		// w.classname = "item_shells";
 	}

@@ -127,19 +127,18 @@ A crowbar lying ready to be picked up (Quake VR): a melee weapon, one hand or tw
 settles on the floor. "angle" or "angles": how it lies (none: any way).
 */
 // vr_crowbar.qc:65
-void weapon_crowbar ()
+void weapon_crowbar (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_crowbar);
-	const Ent self = game::self ();
 	// VR_Crowbar_Spawn(self, self.origin, self.angles, '0 0 0');
 	QSETV(OFS_PARM1, self->origin);
 	QSETV(OFS_PARM2, self->angles);
-	I(OFS_PARM0) = G->self.ofs ();
+	I(OFS_PARM0) = self.ofs ();
 	QSETV(OFS_PARM3, glm::vec3(0.0f, 0.0f, 0.0f));
 	QCPP_CALL(242282, 4, qct::VR_Crowbar_Spawn);
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -152,9 +151,9 @@ void W_CrowbarMelee (float xHand)
 	int victim, s, ternary, ternary_77508, ternary_77509;
 	glm::vec3 org;
 	// float xdmg = VRMeleeDmg(xHand, cvar_hget(cvarh_vr_crowbar_damage));
-	xdmg = qc::VRMeleeDmg(xHand, qbi::cvar_hget(G->cvarh_vr_crowbar_damage));
+	xdmg = qc::VRMeleeDmg(game::self (), xHand, qbi::cvar_hget(G->cvarh_vr_crowbar_damage));
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 30))
-	t0 = qc::VRDoMeleeAttackTracelineFor(xHand, 22.0f, 30.0f);
+	t0 = qc::VRDoMeleeAttackTracelineFor(game::self (), xHand, 22.0f, 30.0f);
 	if (!QI(t0))
 	{
 		// return;
@@ -207,16 +206,16 @@ void W_CrowbarMelee (float xHand)
 			s = ternary;
 			// VR_SoundVaried(self, VRGetGunChannel(xHand), VR_Melee_HitSoundOn(victim, s, TRUE), 1.0, ATTN_NORM);
 			t7 = (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand));
-			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), game::Str (s), G->TRUE_).id ();
+			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(game::self (), Ent (victim), game::Str (s), G->TRUE_).id ();
 			qc::VR_SoundVaried(G->self, t7, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 			// VRSetMeleeHitSoundPlayed(xHand, TRUE);
-			qc::VRSetMeleeHitSoundPlayed(xHand, G->TRUE_);
+			qc::VRSetMeleeHitSoundPlayed(game::self (), xHand, G->TRUE_);
 		}
 		// return;
 		return;
 	}
 	// VR_Melee_WallMark(xHand, xdmg, TRUE);
-	qc::VR_Melee_WallMark(xHand, xdmg, G->TRUE_);
+	qc::VR_Melee_WallMark(game::self (), xHand, xdmg, G->TRUE_);
 	// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
 	if (((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)
 	{
@@ -235,7 +234,7 @@ void W_CrowbarMelee (float xHand)
 		}
 		qc::sound(G->self, t13, game::Str (ternary_77509), 1.0f, G->TRUE_);
 		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
-		qc::VRSetMeleeHitSoundPlayed(xHand, G->TRUE_);
+		qc::VRSetMeleeHitSoundPlayed(game::self (), xHand, G->TRUE_);
 	}
 	// particle2(org, trace_plane_normal * 60, QVR_PARTICLE_PRESET_SPARKS, 10);
 	bi::particle2 (org, G->trace_plane_normal * 60.0f, G->AID_LAVA_NAILS_, 10.0f);
@@ -347,11 +346,10 @@ void VR_Crowbar_TakeNearest ()
 }
 
 // vr_crowbar.qc:152
-void VR_Crowbar_Report ()
+void VR_Crowbar_Report (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crowbar_Report);
-	const Ent self = game::self ();
 	float t0, t4;
 	int e, ternary, ternary_77501;
 	// entity e = find(world, classname, "thrown_weapon");
@@ -396,11 +394,10 @@ void VR_Crowbar_Report ()
 }
 
 // vr_crowbar.qc:169
-void VR_Crowbar_SpawnAhead ()
+void VR_Crowbar_SpawnAhead (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crowbar_SpawnAhead);
-	const Ent self = game::self ();
 	int c;
 	// makevectors(self.v_angle_y * '0 1 0');
 	bi::makevectors (self->v_angle.y * glm::vec3(0.0f, 1.0f, 0.0f));
@@ -409,7 +406,7 @@ void VR_Crowbar_SpawnAhead ()
 	// bprint(sprintf("crowbar: dropped at %v\n", c.origin));
 	bi::bprint (bi::sprintf (QSTRS(58130, "crowbar: dropped at %v\n"), E(c)->origin));
 	// VR_Crowbar_Report();
-	qc::VR_Crowbar_Report();
+	qc::VR_Crowbar_Report(self);
 	// };
 }
 } // namespace qc
@@ -437,7 +434,7 @@ void VR_Crowbar_OnCrate ()
 void weapon_crowbar ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_crowbar ();
+	qc::weapon_crowbar (game::self ());
 	QCPP_DONEG();
 }
 void W_CrowbarMelee ()
@@ -455,13 +452,13 @@ void VR_Crowbar_TakeNearest ()
 void VR_Crowbar_Report ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Crowbar_Report ();
+	qc::VR_Crowbar_Report (game::self ());
 	QCPP_DONEG();
 }
 void VR_Crowbar_SpawnAhead ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Crowbar_SpawnAhead ();
+	qc::VR_Crowbar_SpawnAhead (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

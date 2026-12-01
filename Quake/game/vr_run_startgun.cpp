@@ -123,7 +123,7 @@ void VR_RunStartWeapon_NewParms ()
 		t1 = t0 != 0.0f;
 		if (t1)
 		{
-			t1 = !qc::VR_FlatReload_NewGameCycles();
+			t1 = !qc::VR_FlatReload_NewGameCycles(game::self ());
 		}
 		if (t0 && t1)
 		{

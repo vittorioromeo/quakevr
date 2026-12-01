@@ -46,7 +46,7 @@ void dog_atta6 ();
 void dog_atta7 ();
 void dog_atta8 ();
 void dog_leap1 ();
-void dog_leap2 ();
+void dog_leap2 (game::Ent);
 void dog_leap3 ();
 void dog_leap4 ();
 void dog_leap5 ();
@@ -76,7 +76,7 @@ void dog_painb13 ();
 void dog_painb14 ();
 void dog_painb15 ();
 void dog_painb16 ();
-void dog_pain (game::Ent, float);
+void dog_pain (game::Ent, game::Ent, float);
 void dog_die1 ();
 void dog_die2 ();
 void dog_die3 ();
@@ -95,11 +95,11 @@ void dog_dieb6 ();
 void dog_dieb7 ();
 void dog_dieb8 ();
 void dog_dieb9 ();
-void dog_die ();
-float CheckDogMelee ();
-float CheckDogJump ();
-float DogCheckAttack ();
-void monster_dog ();
+void dog_die (game::Ent);
+float CheckDogMelee (game::Ent);
+float CheckDogJump (game::Ent);
+float DogCheckAttack (game::Ent);
+void monster_dog (game::Ent);
 } // namespace qc
 namespace qct
 {

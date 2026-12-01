@@ -76,7 +76,7 @@ void ad_f_swim ()
 	// if (self.ad_walkframe == 1) ad_monster_idle_sound();
 	if (E(G->self)->ad_walkframe == 1.0f)
 	{
-		qc::ad_monster_idle_sound();
+		qc::ad_monster_idle_sound(game::self ());
 	}
 	// if (self.state == ad_FISH_RUN) self.ad_walkframe = self.ad_walkframe + 2;
 	if (E(G->self)->state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
@@ -258,7 +258,7 @@ void ad_fish_melee ()
 	// ad_ai_damagebreakable(5);     // Damage any breakables
 	qc::ad_ai_damagebreakable(5.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEFISH,ad_FALSE), ad_FALSE, ad_FALSE)) return; // Too far away // AD support: reach and melee arc (fight.qc VR_Me
-	F(OFS_PARM0) = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
+	F(OFS_PARM0) = qc::ad_ai_checkmelee(game::self (), G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
 	F(OFS_PARM1) = G->cVR_OffHand;
 	F(OFS_PARM2) = G->cVR_OffHand;
 	QCPP_CALL(539114, 3, qct::VR_MeleeBlow);
@@ -344,7 +344,7 @@ void ad_f_attack2 ()
 		return;
 	}
 	// else ad_ai_charge(self.ad_move_state_y);
-	qc::ad_ai_charge(E(G->self)->ad_move_state.y);
+	qc::ad_ai_charge(game::self (), E(G->self)->ad_move_state.y);
 	// };
 }
 
@@ -367,15 +367,14 @@ void ad_f_attackS1 ()
 }
 
 // ad/ad_mon_fish.qc:140
-void ad_f_attack ()
+void ad_f_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_attack);
-	const Ent self = game::self ();
 	// self.ad_walkframe = 0;
 	self.set (&qfields::ad_walkframe, 0.0f);
 	// ad_ai_charge(self.ad_move_state_y);
-	qc::ad_ai_charge(self->ad_move_state.y);
+	qc::ad_ai_charge(self, self->ad_move_state.y);
 	// if (self.spawnflags & ad_MON_FISH_SMALL) ad_f_attackS1();
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -389,11 +388,10 @@ void ad_f_attack ()
 }
 
 // ad/ad_mon_fish.qc:148
-void ad_f_pain2 ()
+void ad_f_pain2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_pain2);
-	const Ent self = game::self ();
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.ad_walkframe = self.ad_walkframe + 1;
@@ -441,11 +439,10 @@ void ad_f_painS1 ()
 }
 
 // ad/ad_mon_fish.qc:166
-void ad_fish_pain (Ent, Ent, float)
+void ad_fish_pain (Ent self, Ent, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fish_pain);
-	const Ent self = game::self ();
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -471,7 +468,7 @@ void ad_f_deathend ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_deathend);
 	// void() ad_f_deathend = { ad_monster_deadbody_check(); };
-	qc::ad_monster_deadbody_check ();
+	qc::ad_monster_deadbody_check (game::self ());
 }
 
 // ad/ad_mon_fish.qc:177
@@ -507,7 +504,7 @@ void ad_f_death2 ()
 	// if (self.ad_walkframe == 19) ad_monster_death_postcheck();
 	if (E(G->self)->ad_walkframe == 19.0f)
 	{
-		qc::ad_monster_death_postcheck();
+		qc::ad_monster_death_postcheck(game::self ());
 	}
 	// if (self.ad_walkframe > 19) ad_f_deathend();
 	if (E(G->self)->ad_walkframe > 19.0f)
@@ -579,7 +576,7 @@ void ad_monster_fish ()
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn();
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(game::self ());
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -790,13 +787,13 @@ void ad_f_attackS1 ()
 void ad_f_attack ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_f_attack ();
+	qc::ad_f_attack (game::self ());
 	QCPP_DONEG();
 }
 void ad_f_pain2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_f_pain2 ();
+	qc::ad_f_pain2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_f_pain1 ()
@@ -814,7 +811,7 @@ void ad_f_painS1 ()
 void ad_fish_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_fish_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::ad_fish_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_f_deathend ()

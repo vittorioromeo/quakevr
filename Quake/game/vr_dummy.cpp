@@ -374,7 +374,7 @@ Str VR_Dummy_Kind (Ent inflictor, Ent attacker, float isVRMelee)
 		{
 			const SelfScope selfScope (attacker);
 			// entity b = VR_Blow(hit_hand);
-			b = qc::VR_Blow(G->hit_hand).ofs ();
+			b = qc::VR_Blow(game::self (), G->hit_hand).ofs ();
 			// self = oldSelf;
 		}
 		// string what = VR_Melee_KindName(b.mh_kind, b.mh_thing);
@@ -1150,7 +1150,7 @@ float VR_Dummy_Hit (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		{
 			const SelfScope selfScope (attacker);
 			// float judged = VR_Decap_Judge(targ, hit_hand);
-			judged = qc::VR_Decap_Judge(targ, G->hit_hand);
+			judged = qc::VR_Decap_Judge(game::self (), targ, G->hit_hand);
 			// self = oldSelf2;
 		}
 		// if(judged > 0 || (judged == 0 && vr_decap_judge_zone))
@@ -1541,11 +1541,10 @@ float VR_Dummy_NextWindup (float xBlow)
 }
 
 // vr_dummy.qc:799
-void VR_Dummy_WindUp (int xVictim, float xReplay)
+void VR_Dummy_WindUp (Ent self, int xVictim, float xReplay)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_WindUp);
-	const Ent self = game::self ();
 	float ternary;
 	int ternary_77502;
 	// self.vr_dummy_atk_phase = 1;
@@ -1568,9 +1567,9 @@ void VR_Dummy_WindUp (int xVictim, float xReplay)
 	// self.effects = self.effects | EF_DIMLIGHT;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->FL_CLIENT_));
 	// sound(self, CHAN_WEAPON, "vr/dummy_windup.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(61256, "vr/dummy_windup.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, QSTRS(61256, "vr/dummy_windup.wav"), 1.0f, G->TRUE_);
 	// VR_Motion_Event("strike", "windup", -1, 0, self.origin, self, "");
-	qc::VR_Motion_Event(QSTRS(54500, "strike"), QSTRS(61257, "windup"), -1.0f, 0.0f, self->origin, G->self, QSTRS(53425, ""));
+	qc::VR_Motion_Event(QSTRS(54500, "strike"), QSTRS(61257, "windup"), -1.0f, 0.0f, self->origin, self, QSTRS(53425, ""));
 	// dprint(sprintf("dummy: winds up%s (%.2f)\n", xReplay ? " (replay)" : sprintf(", the blow in %.2f s", VR_Dummy_Windup()), time));
 	if (xReplay != 0.0f)
 	{
@@ -1680,7 +1679,7 @@ void VR_Dummy_ReplayEvent ()
 	if (what == 1.0f)
 	{
 		// VR_Dummy_WindUp(p, TRUE);
-		qc::VR_Dummy_WindUp(p, G->TRUE_);
+		qc::VR_Dummy_WindUp(game::self (), p, G->TRUE_);
 		// };
 		return;
 	}
@@ -1842,7 +1841,7 @@ void VR_Dummy_Attack ()
 		else if (G->time >= E(G->self)->vr_dummy_atk_next)
 		{
 			// VR_Dummy_WindUp(near, FALSE);
-			qc::VR_Dummy_WindUp(near_, G->cVR_OffHand);
+			qc::VR_Dummy_WindUp(game::self (), near_, G->cVR_OffHand);
 		}
 		// float turn = 0;
 	}
@@ -1929,11 +1928,10 @@ s341786:
 }
 
 // vr_dummy.qc:1014
-float VR_Dummy_AttackFrame ()
+float VR_Dummy_AttackFrame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_AttackFrame);
-	const Ent self = game::self ();
 	float wind, blow, u, t0, t1;
 	// float wind = max(1, floor(vr_dt_atks * 4 / 9));
 	wind = qbi::max_(1.0f, qbi::floor((G->vr_dt_atks * 4.0f) / 9.0f));
@@ -1962,11 +1960,10 @@ float VR_Dummy_AttackFrame ()
 }
 
 // vr_dummy.qc:1032
-void vr_dummy_pain (Ent, float)
+void vr_dummy_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_dummy_pain);
-	const Ent self = game::self ();
 	float t0;
 	int snd, ternary;
 	// VR_Dummy_Type(self.vr_dummy_enemy);
@@ -1991,7 +1988,7 @@ void vr_dummy_pain (Ent, float)
 		if (QI(QCPP_SNE(snd, QSTR(53425, ""))))
 		{
 			// sound(self, CHAN_VOICE, snd, 1, ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (snd), 1.0f, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, Str (snd), 1.0f, G->TRUE_);
 		}
 		// self.pain_finished = time + 0.6;
 		self.set (&qfields::pain_finished, G->time + 0.600000024f);
@@ -2000,11 +1997,10 @@ void vr_dummy_pain (Ent, float)
 }
 
 // vr_dummy.qc:1049
-void vr_dummy_die ()
+void vr_dummy_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_dummy_die);
-	const Ent self = game::self ();
 	// self.health = VR_DUMMY_HEALTH;
 	self.set (&qfields::health, G->VR_DUMMY_HEALTH_);
 	// self.takedamage = DAMAGE_AIM;
@@ -2058,7 +2054,7 @@ void vr_dummy_think ()
 	if (E(G->self)->vr_dummy_atk_phase != 0.0f)
 	{
 		// self.frame = VR_Dummy_AttackFrame();
-		F(OFS_RETURN) = qc::VR_Dummy_AttackFrame();
+		F(OFS_RETURN) = qc::VR_Dummy_AttackFrame(game::self ());
 		game::self ().set (&qfields::frame, F(OFS_RETURN));
 		// self.vr_dummy_painframe = 0; // (a hit's lean still shows)
 		game::self ().set (&qfields::vr_dummy_painframe, 0.0f);
@@ -2170,21 +2166,20 @@ void VR_Dummy_Setup (float xType)
 }
 
 // vr_dummy.qc:1153
-void VR_Dummy_Place ()
+void VR_Dummy_Place (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_Place);
-	const Ent self = game::self ();
 	int t0;
 	// self.vr_dummy_home = self.origin;
 	self.set (&qfields::vr_dummy_home, self->origin);
 	// self.vr_dummy_home_z = self.vr_dummy_floor - self.mins_z;
 	t0 = QI(self->vr_dummy_floor - self->mins.z);
-	QSETF(G->self, fld::vr_dummy_home_z, 342039, QF(t0));
+	QSETF(self, fld::vr_dummy_home_z, 342039, QF(t0));
 	// self.angles = self.vr_dummy_angles;
 	self.set (&qfields::angles, self->vr_dummy_angles);
 	// setorigin(self, self.vr_dummy_home);
-	bi::setorigin (G->self, self->vr_dummy_home);
+	bi::setorigin (self, self->vr_dummy_home);
 	// };
 }
 
@@ -2264,7 +2259,7 @@ float VR_Dummy_Retype (Ent d, float xType, float xForce)
 	// VR_Dummy_Setup(xType);
 	qc::VR_Dummy_Setup(xType);
 	// VR_Dummy_Place();
-	qc::VR_Dummy_Place();
+	qc::VR_Dummy_Place(game::self ());
 	// if(!xForce && VR_Dummy_Blocked(self.vr_dummy_home, self.mins, self.maxs, self))
 	t0 = QI(!xForce);
 	if (t0)
@@ -2354,7 +2349,7 @@ void VR_Dummy_Return ()
 	// VR_Dummy_Setup(VR_Dummy_Wanted());
 	qc::VR_Dummy_Setup(qc::VR_Dummy_Wanted());
 	// VR_Dummy_Place();
-	qc::VR_Dummy_Place();
+	qc::VR_Dummy_Place(game::self ());
 	// spawn_tfog(self.origin);
 	qc::spawn_tfog(E(G->self)->origin);
 	// };
@@ -2454,23 +2449,22 @@ float VR_Dummy_Killed (Ent d)
 }
 
 // vr_dummy.qc:1302
-void vr_dummy_start ()
+void vr_dummy_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_dummy_start);
-	const Ent self = game::self ();
 	float t0;
 	// self.origin_z = self.origin_z + 1;
-	QSETF(G->self, fld::origin_z, 342295, self->origin.z + 1.0f);
+	QSETF(self, fld::origin_z, 342295, self->origin.z + 1.0f);
 	// droptofloor();
 	bi::droptofloor ();
 	// self.vr_dummy_floor = self.origin_z + self.mins_z;
 	t0 = self->origin.z + self->mins.z;
 	self.set (&qfields::vr_dummy_floor, t0);
 	// VR_Dummy_Place();
-	qc::VR_Dummy_Place();
+	qc::VR_Dummy_Place(self);
 	// VR_Dummy_ShowBoard(self, FALSE);
-	qc::VR_Dummy_ShowBoard(G->self, G->cVR_OffHand);
+	qc::VR_Dummy_ShowBoard(self, G->cVR_OffHand);
 	// self.think = vr_dummy_think;
 	self.set (&qfields::think, G->vr_dummy_think);
 	// self.nextthink = time + 0.05;
@@ -2513,11 +2507,10 @@ void vr_dummy ()
 }
 
 // vr_dummy.qc:1340
-void vr_dummy_attack_toggle_show ()
+void vr_dummy_attack_toggle_show (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_dummy_attack_toggle_show);
-	const Ent self = game::self ();
 	float t1 = F(86250); // (read before written on a path: the VM's slot)
 	float on, t0;
 	int ternary, b;
@@ -2556,11 +2549,10 @@ void vr_dummy_attack_toggle_show ()
 }
 
 // vr_dummy.qc:1356
-void vr_dummy_attack_toggle_think ()
+void vr_dummy_attack_toggle_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_dummy_attack_toggle_think);
-	const Ent self = game::self ();
 	float ternary;
 	int t1 = I(86250); // (read before written on a path: the VM's slot)
 	int t0;
@@ -2571,7 +2563,7 @@ void vr_dummy_attack_toggle_think ()
 		self.set (&qfields::enemy, bi::find (G->world, fld::target, self->targetname));
 	}
 	// vr_dummy_attack_toggle_show();
-	qc::vr_dummy_attack_toggle_show();
+	qc::vr_dummy_attack_toggle_show(self);
 	// self.nextthink = time + ((self.enemy != world && self.enemy.state != STATE_BOTTOM) ? 0.01 : 0.1);
 	t0 = QI(self->enemy != G->world);
 	if (t0)
@@ -2610,7 +2602,7 @@ void vr_dummy_attack_toggle_use ()
 	}
 	bi::cvar_set (QSTRS(51949, "vr_dummy_attacks"), Str (ternary));
 	// vr_dummy_attack_toggle_show();
-	qc::vr_dummy_attack_toggle_show();
+	qc::vr_dummy_attack_toggle_show(game::self ());
 	// if(!(activator.flags & FL_CLIENT))
 	if (!QI((float)((int)E(G->activator)->flags & (int)G->FL_CLIENT_)))
 	{
@@ -2646,11 +2638,10 @@ faces, as a func_worldtext_banner's; "worldtext_scale", 0.75 if not given). The 
 Not saved: off at every map load.
 */
 // vr_dummy.qc:1393
-void vr_dummy_attack_toggle ()
+void vr_dummy_attack_toggle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_dummy_attack_toggle);
-	const Ent self = game::self ();
 	float ternary;
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
@@ -2680,7 +2671,7 @@ void vr_dummy_attack_toggle ()
 	}
 	bi::worldtext_hsetscale (self->vr_dummy_label, ternary);
 	// vr_dummy_attack_toggle_show();
-	qc::vr_dummy_attack_toggle_show();
+	qc::vr_dummy_attack_toggle_show(self);
 	// self.think = vr_dummy_attack_toggle_think;
 	self.set (&qfields::think, G->vr_dummy_attack_toggle_think);
 	// self.nextthink = time + 0.1;
@@ -2850,7 +2841,7 @@ void VR_Dummy_NextWindup ()
 void VR_Dummy_WindUp ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Dummy_WindUp (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_Dummy_WindUp (game::self (), I(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_Dummy_Strike ()
@@ -2880,18 +2871,18 @@ void VR_Dummy_Attack ()
 void VR_Dummy_AttackFrame ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Dummy_AttackFrame ();
+	F(OFS_RETURN) = qc::VR_Dummy_AttackFrame (game::self ());
 }
 void vr_dummy_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_dummy_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::vr_dummy_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void vr_dummy_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_dummy_die ();
+	qc::vr_dummy_die (game::self ());
 	QCPP_DONEG();
 }
 void vr_dummy_think ()
@@ -2909,7 +2900,7 @@ void VR_Dummy_Setup ()
 void VR_Dummy_Place ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Dummy_Place ();
+	qc::VR_Dummy_Place (game::self ());
 	QCPP_DONEG();
 }
 void VR_Dummy_Keep ()
@@ -2954,7 +2945,7 @@ void VR_Dummy_Killed ()
 void vr_dummy_start ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_dummy_start ();
+	qc::vr_dummy_start (game::self ());
 	QCPP_DONEG();
 }
 void vr_dummy ()
@@ -2966,13 +2957,13 @@ void vr_dummy ()
 void vr_dummy_attack_toggle_show ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_dummy_attack_toggle_show ();
+	qc::vr_dummy_attack_toggle_show (game::self ());
 	QCPP_DONEG();
 }
 void vr_dummy_attack_toggle_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_dummy_attack_toggle_think ();
+	qc::vr_dummy_attack_toggle_think (game::self ());
 	QCPP_DONEG();
 }
 void vr_dummy_attack_toggle_use ()
@@ -2984,7 +2975,7 @@ void vr_dummy_attack_toggle_use ()
 void vr_dummy_attack_toggle ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_dummy_attack_toggle ();
+	qc::vr_dummy_attack_toggle (game::self ());
 	QCPP_DONEG();
 }
 void VR_Dummy_Nearest ()

@@ -149,7 +149,7 @@ Ent VR_SKL_Shot (Ent p, Ent g_)
 	{
 		const SelfScope selfScope (p);
 		// VR_Gib_TraceHeld(at + v_right * 60, at - v_right * 60);
-		qc::VR_Gib_TraceHeld(at + (G->v_right * 60.0f), at - (G->v_right * 60.0f));
+		qc::VR_Gib_TraceHeld(game::self (), at + (G->v_right * 60.0f), at - (G->v_right * 60.0f));
 		// self = os;
 	}
 	// return trace_ent;
@@ -240,7 +240,7 @@ void VR_SKL_Step ()
 	if ((t0 && t10) && (t > 0.100000001f))
 	{
 		// VR_EH_Give(WID_SWORD, 0);
-		qc::VR_EH_Give(13.0f, 0.0f);
+		qc::VR_EH_Give(game::self (), 13.0f, 0.0f);
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };

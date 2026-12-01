@@ -410,11 +410,10 @@ void ad_ent_floorcheck (Ent ad_source, float ad_floor_dist)
 }
 
 // ad/ad_subs_soc.qc:273
-float ad_check_skycontent (glm::vec3 ad_targ_origin)
+float ad_check_skycontent (Ent self, glm::vec3 ad_targ_origin)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_skycontent);
-	const Ent self = game::self ();
 	float ad_surfnum;
 	int ad_texturename, t0;
 	// if (self.owner.ad_proj_noskycheck == ad_TRUE) return ad_FALSE;
@@ -459,7 +458,7 @@ float ad_check_skyvector (glm::vec3 ad_bborg, float ad_bbx, float ad_bby, float 
 	// ad_skyorg_z = ad_bborg_z + ad_bbz;
 	ad_skyorg.z = ad_bborg.z + ad_bbz;
 	// if (ad_check_skycontent(ad_skyorg) == ad_TRUE) return ad_TRUE;
-	F(OFS_RETURN) = qc::ad_check_skycontent(ad_skyorg);
+	F(OFS_RETURN) = qc::ad_check_skycontent(game::self (), ad_skyorg);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return G->TRUE_;
@@ -483,7 +482,7 @@ float ad_entity_pcontent (glm::vec3 ad_pc_org)
 		return G->TRUE_;
 	}
 	// if (ad_check_skycontent(ad_pc_org)) return ad_TRUE;
-	t0 = qc::ad_check_skycontent(ad_pc_org) != 0.0f;
+	t0 = qc::ad_check_skycontent(game::self (), ad_pc_org) != 0.0f;
 	if (t0)
 	{
 		return G->TRUE_;
@@ -774,11 +773,10 @@ void ad_monster_devmarker (Ent ad_targ)
 }
 
 // ad/ad_subs_soc.qc:508
-float ad_check_nightmare ()
+float ad_check_nightmare (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_nightmare);
-	const Ent self = game::self ();
 	// if (self.ad_nightmare == ad_TRUE) {
 	if (self->ad_nightmare == G->TRUE_)
 	{
@@ -796,7 +794,7 @@ float ad_check_nightmare ()
 		// if (self.ad_bsporigin) ad_spawn_marker(ad_bmodel_origin(self), ad_SPNMARK_RED);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_PARM0, qc::ad_bmodel_origin(G->self));
+			QSETV(OFS_PARM0, qc::ad_bmodel_origin(self));
 			F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			QCPP_CALL(445800, 2, qct::ad_spawn_marker);
 			// else ad_spawn_marker(self.origin, ad_SPNMARK_RED);
@@ -806,7 +804,7 @@ float ad_check_nightmare ()
 			qc::ad_spawn_marker(self->origin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// ad_entity_hide(self);
 		}
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(self);
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -815,11 +813,10 @@ float ad_check_nightmare ()
 }
 
 // ad/ad_subs_soc.qc:533
-float ad_check_coop ()
+float ad_check_coop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_coop);
-	const Ent self = game::self ();
 	// if (self.ad_cooponly == ad_TRUE || self.ad_cooponly == ad_NEGATIVE) {
 	if (self->ad_cooponly == G->TRUE_ || self->ad_cooponly == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
@@ -842,7 +839,7 @@ float ad_check_coop ()
 		// if (self.ad_bsporigin) ad_spawn_marker(ad_bmodel_origin(self), ad_SPNMARK_PURPLE);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_PARM0, qc::ad_bmodel_origin(G->self));
+			QSETV(OFS_PARM0, qc::ad_bmodel_origin(self));
 			F(OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 			QCPP_CALL(445841, 2, qct::ad_spawn_marker);
 			// else ad_spawn_marker(self.origin, ad_SPNMARK_PURPLE);
@@ -852,7 +849,7 @@ float ad_check_coop ()
 			qc::ad_spawn_marker(self->origin, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// ad_entity_hide(self);
 		}
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(self);
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -884,11 +881,10 @@ void ad_clear_trigstrs (Ent ad_targ)
 }
 
 // ad/ad_subs_soc.qc:578
-void ad_model_fade ()
+void ad_model_fade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_model_fade);
-	const Ent self = game::self ();
 	// self.alpha = 1 - ((time - self.ltime) / 1);
 	self.set (&qfields::alpha, 1.0f - (G->time - self->ltime));
 	// if (self.alpha > 1) self.alpha = 1;
@@ -922,11 +918,10 @@ void ad_model_fade ()
 }
 
 // ad/ad_subs_soc.qc:659
-glm::vec3 ad_SUB_Tracking (glm::vec3 ad_iorg, glm::vec3 ad_org_offset, Ent ad_targ, float ad_zspeed)
+glm::vec3 ad_SUB_Tracking (Ent self, glm::vec3 ad_iorg, glm::vec3 ad_org_offset, Ent ad_targ, float ad_zspeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_Tracking);
-	const Ent self = game::self ();
 	float ad_diff;
 	glm::vec3 ad_vec, ad_org, v0;
 	// makevectors (self.angles);
@@ -955,11 +950,10 @@ glm::vec3 ad_SUB_Tracking (glm::vec3 ad_iorg, glm::vec3 ad_org_offset, Ent ad_ta
 }
 
 // ad/ad_subs_soc.qc:684
-float ad_SUB_Elevation (float ad_theta, glm::vec3 ad_sorg, glm::vec3 ad_mdest, float ad_zspeed)
+float ad_SUB_Elevation (Ent self, float ad_theta, glm::vec3 ad_sorg, glm::vec3 ad_mdest, float ad_zspeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_Elevation);
-	const Ent self = game::self ();
 	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_a, ad_b, ad_c, y, z, ad_tan_theta, ad_dist, ad_sperc, t1;
 	glm::vec3 ad_ofs, ad_vec, ad_eorg;
@@ -1109,7 +1103,7 @@ void ad_ent_floorcheck ()
 void ad_check_skycontent ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_check_skycontent (QV(OFS_PARM0));
+	F(OFS_RETURN) = qc::ad_check_skycontent (game::self (), QV(OFS_PARM0));
 }
 void ad_check_skyvector ()
 {
@@ -1171,12 +1165,12 @@ void ad_monster_devmarker ()
 void ad_check_nightmare ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_check_nightmare ();
+	F(OFS_RETURN) = qc::ad_check_nightmare (game::self ());
 }
 void ad_check_coop ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_check_coop ();
+	F(OFS_RETURN) = qc::ad_check_coop (game::self ());
 }
 void ad_clear_trigstrs ()
 {
@@ -1187,18 +1181,18 @@ void ad_clear_trigstrs ()
 void ad_model_fade ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_model_fade ();
+	qc::ad_model_fade (game::self ());
 	QCPP_DONEG();
 }
 void ad_SUB_Tracking ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_SUB_Tracking (QV(OFS_PARM0), QV(OFS_PARM1), Ent (I(OFS_PARM2)), F(OFS_PARM3));
+	const glm::vec3 r = qc::ad_SUB_Tracking (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 	QSETV(OFS_RETURN, r);
 }
 void ad_SUB_Elevation ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_SUB_Elevation (F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::ad_SUB_Elevation (game::self (), F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
 }
 } // namespace qct

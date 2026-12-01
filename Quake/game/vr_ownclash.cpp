@@ -578,11 +578,10 @@ void VR_Clash_Lines ()
 }
 
 // vr_ownclash.qc:312
-void VR_Clash_Frame ()
+void VR_Clash_Frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_Frame);
-	const Ent self = game::self ();
 	[[maybe_unused]] float t5;
 	[[maybe_unused]] float t6;
 	float t7 = F(87267); // (read before written on a path: the VM's slot)
@@ -602,9 +601,9 @@ void VR_Clash_Frame ()
 		return;
 	}
 	// entity b0 = VR_Blow(cVR_MainHand);
-	b0 = qc::VR_Blow(G->TRUE_).ofs ();
+	b0 = qc::VR_Blow(self, G->TRUE_).ofs ();
 	// entity b1 = VR_Blow(cVR_OffHand);
-	b1 = qc::VR_Blow(G->cVR_OffHand).ofs ();
+	b1 = qc::VR_Blow(self, G->cVR_OffHand).ofs ();
 	// if(b0.mh_n < 2 || b1.mh_n < 2)
 	if (E(b0)->mh_n < 2.0f || E(b1)->mh_n < 2.0f)
 	{
@@ -797,7 +796,7 @@ void VR_Clash_Radius ()
 void VR_Clash_Frame ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Clash_Frame ();
+	qc::VR_Clash_Frame (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

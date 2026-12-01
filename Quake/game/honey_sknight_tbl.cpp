@@ -31,11 +31,10 @@ namespace qc
 {
 
 // honey_sknight_tbl.qc:8
-void sknight_spearpos_init ()
+void sknight_spearpos_init (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sknight_spearpos_init);
-	const Ent self = game::self ();
 	// if(self.cnt == 0){
 	if (self->cnt == 0.0f)
 	{
@@ -236,7 +235,7 @@ namespace qct
 void sknight_spearpos_init ()
 {
 	float *const qg = qcvm->globals;
-	qc::sknight_spearpos_init ();
+	qc::sknight_spearpos_init (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

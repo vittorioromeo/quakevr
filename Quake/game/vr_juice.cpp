@@ -411,7 +411,7 @@ glm::vec3 VR_Deflect_Assist (Ent e, glm::vec3 xDir, float xSpeed, Ent xThrower)
 }
 
 // vr_juice.qc:223
-void VR_Deflect_Send (Ent e, glm::vec3 xVel, float xHand, game::Str xHow)
+void VR_Deflect_Send (Ent self, Ent e, glm::vec3 xVel, float xHand, game::Str xHow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Deflect_Send);
@@ -431,7 +431,7 @@ void VR_Deflect_Send (Ent e, glm::vec3 xVel, float xHand, game::Str xHow)
 	// e.angles = vectoangles(e.velocity);
 	e.set (&qfields::angles, bi::vectoangles (E(e)->velocity));
 	// e.owner = self;
-	e.set (&qfields::owner, G->self);
+	e.set (&qfields::owner, self);
 	// e.enemy = oldOwner; // homing ones (a vore's ball) go for their thrower
 	e.set (&qfields::enemy, Ent (oldOwner));
 	// e.vr_deflect_time = time;
@@ -455,9 +455,9 @@ void VR_Deflect_Send (Ent e, glm::vec3 xVel, float xHand, game::Str xHow)
 	// e.velocity, speed));
 	bi::dprint (bi::sprintf (QSTRS(54602, "deflect: %s by a %s, in %v (%.0f u/s), out %v (%.0f u/s)\n"), what, xHow, vin, F(OFS_RETURN), E(e)->velocity, speed));
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "weapons/tink1.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54603, "weapons/tink1.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54603, "weapons/tink1.wav"), 1.0f, G->TRUE_);
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 0.6, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(53747, "player/axhit2.wav"), 0.600000024f, G->TRUE_);
+	qc::VR_SoundVaried(self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(53747, "player/axhit2.wav"), 0.600000024f, G->TRUE_);
 	// particle2(e.origin, dir * 120, QVR_PARTICLE_PRESET_SPARKS, 20);
 	bi::particle2 (E(e)->origin, dir * 120.0f, G->AID_LAVA_NAILS_, 20.0f);
 	// VR_Motion_Event("deflect", what, xHand, 0, e.origin, oldOwner, xHow);
@@ -482,11 +482,10 @@ void VR_Deflect_Send (Ent e, glm::vec3 xVel, float xHand, game::Str xHow)
 }
 
 // vr_juice.qc:264
-float VR_Deflect_Pay (float xHand, Ent b)
+float VR_Deflect_Pay (Ent self, float xHand, Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Deflect_Pay);
-	const Ent self = game::self ();
 	float t7 = F(79357); // (read before written on a path: the VM's slot)
 	float t4;
 	// if(b.mh_stam_paid && VRGetMeleeHitSoundPlayed(xHand))
@@ -512,7 +511,7 @@ float VR_Deflect_Pay (float xHand, Ent b)
 		// b.mh_stam_paid = FALSE;
 		b.set (&qfields::mh_stam_paid, 0.0f);
 		// VR_Stamina_Strike(xHand, b);
-		qc::VR_Stamina_Strike(xHand, b);
+		qc::VR_Stamina_Strike(self, xHand, b);
 		// b.bat_paid_time = time;
 		b.set (&qfields::bat_paid_time, G->time);
 		// b.bat_exhaust = b.mh_exhaust;
@@ -622,14 +621,14 @@ void VR_Deflect_Bat ()
 	// float want = min(VR_BAT_MAX_SPEED, max(VR_BAT_MIN_SPEED, speed));
 	want = qbi::min_(G->CHARMED_RADIUS_, qbi::max_(G->VR_BAT_MIN_SPEED_, speed));
 	// want = want * VR_Deflect_Pay(xHand, b); // (short of stamina: weaker, as a blow is)
-	want = want * qc::VR_Deflect_Pay(xHand, Ent (b));
+	want = want * qc::VR_Deflect_Pay(game::self (), xHand, Ent (b));
 	// dprint(sprintf("deflect: the weapon at %v along %v, moving %v (%.0f u/s)\n", c, axis, vbat, vlen(vbat)));
 	F(OFS_RETURN) = qbi::vlen(vbat);
 	bi::dprint (bi::sprintf (QSTRS(54611, "deflect: the weapon at %v along %v, moving %v (%.0f u/s)\n"), c, axis, vbat, F(OFS_RETURN)));
 	// dprint(sprintf("deflect: its face %v; off it at %.0f u/s, sent at %.0f\n", n, speed, want));
 	bi::dprint (bi::sprintf (QSTRS(54612, "deflect: its face %v; off it at %.0f u/s, sent at %.0f\n"), n, speed, want));
 	// VR_Deflect_Send(e, v * (want / speed), xHand, "swing");
-	qc::VR_Deflect_Send(Ent (e), v * (want / speed), xHand, QSTRS(54501, "swing"));
+	qc::VR_Deflect_Send(game::self (), Ent (e), v * (want / speed), xHand, QSTRS(54501, "swing"));
 	// };
 	QCPP_DONE(); return;
 }
@@ -960,11 +959,10 @@ void VR_Deflect (float xHand, Ent b)
 }
 
 // vr_juice.qc:456
-void VR_Heartbeat ()
+void VR_Heartbeat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Heartbeat);
-	const Ent self = game::self ();
 	float t1 = F(79356); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!cvar_hget(cvarh_vr_heartbeat) || !self.ishuman || self.health <= 0 || self.health >= 30 ||
@@ -1046,13 +1044,13 @@ void VR_Deflect_Assist ()
 void VR_Deflect_Send ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Deflect_Send (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), game::Str (I(OFS_PARM3)));
+	qc::VR_Deflect_Send (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), game::Str (I(OFS_PARM3)));
 	QCPP_DONEG();
 }
 void VR_Deflect_Pay ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Deflect_Pay (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_Deflect_Pay (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)));
 }
 void VR_Deflect ()
 {
@@ -1063,7 +1061,7 @@ void VR_Deflect ()
 void VR_Heartbeat ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Heartbeat ();
+	qc::VR_Heartbeat (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

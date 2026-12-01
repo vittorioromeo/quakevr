@@ -418,19 +418,19 @@ void ad_ClientDeBuff ()
 		if (E(G->self)->ad_bleeding != 0.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			qc::ad_particle_debuff(E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			qc::ad_particle_debuff(game::self (), E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if (self.ad_poisoned) ad_particle_debuff(self.origin, 16, rint(1+random()*4), ad_PARTICLE_BURST_GREEN);
 		}
 		else if (E(G->self)->ad_poisoned != 0.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			qc::ad_particle_debuff(E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->VR_ATT_DAGGER_);
+			qc::ad_particle_debuff(game::self (), E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->VR_ATT_DAGGER_);
 			// else if (self.ad_burning) ad_particle_debuff(self.origin, 16, rint(1+random()*4), ad_PARTICLE_BURST_YELLOW);
 		}
 		else if (E(G->self)->ad_burning != 0.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			qc::ad_particle_debuff(E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->TRUE_);
+			qc::ad_particle_debuff(game::self (), E(G->self)->origin, 16.0f, qbi::rint(1.0f + t0), G->TRUE_);
 		}
 		// self.ad_cshift_den = self.ad_cshift_den - self.ad_cshift_step;
 		t0 = E(G->self)->ad_cshift_den - E(G->self)->ad_cshift_step;
@@ -596,7 +596,7 @@ void ad_BurnDeBuff (Ent ad_targ)
 	const FnFrame frame (fnum::ad_BurnDeBuff);
 	float ad_debuffqty, t0, t1;
 	// if (VR_AD_BurnDebuff(ad_targ)) return;
-	t0 = qc::VR_AD_BurnDebuff(ad_targ) != 0.0f;
+	t0 = qc::VR_AD_BurnDebuff(game::self (), ad_targ) != 0.0f;
 	if (QI(t0))
 	{
 		return;

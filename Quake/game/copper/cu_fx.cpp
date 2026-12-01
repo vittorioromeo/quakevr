@@ -213,11 +213,10 @@ void cu_s_explode6 ()
 }
 
 // copper/cu_fx.qc:47
-void cu_BecomeBlast (float cu_blasttype)
+void cu_BecomeBlast (Ent self, float cu_blasttype)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BecomeBlast);
-	const Ent self = game::self ();
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// if (cu_blasttype == 1)
@@ -243,13 +242,13 @@ void cu_BecomeBlast (float cu_blasttype)
 	{
 		// setmodel (self, VR_ModelOr("progs/s_explo2.spr", "progs/s_explod.spr"));
 		I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(75870, "progs/s_explo2.spr"), QSTRS(57005, "progs/s_explod.spr")).id ();
-		bi::setmodel (G->self, Str (QI (F(OFS_RETURN))));
+		bi::setmodel (self, Str (QI (F(OFS_RETURN))));
 		// else
 		// setmodel (self, "progs/s_explod.spr");
 	}
 	else
 	{
-		bi::setmodel (G->self, QSTRS(57005, "progs/s_explod.spr"));
+		bi::setmodel (self, QSTRS(57005, "progs/s_explod.spr"));
 		// self.movetype = cu_MOVETYPE_NONE;
 	}
 	self.set (&qfields::movetype, 0.0f);
@@ -270,7 +269,7 @@ void cu_BecomeExplosion ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BecomeExplosion);
 	// void() cu_BecomeExplosion = { cu_BecomeBlast(0); }
-	qc::cu_BecomeBlast (0.0f);
+	qc::cu_BecomeBlast (game::self (), 0.0f);
 }
 
 // copper/cu_fx.qc:70
@@ -279,7 +278,7 @@ void cu_BecomeTarExplosion ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BecomeTarExplosion);
 	// void() cu_BecomeTarExplosion = { cu_BecomeBlast(1); }
-	qc::cu_BecomeBlast (1.0f);
+	qc::cu_BecomeBlast (game::self (), 1.0f);
 }
 
 // copper/cu_fx.qc:71
@@ -288,7 +287,7 @@ void cu_BecomeWeakExplosion ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BecomeWeakExplosion);
 	// void() cu_BecomeWeakExplosion = { cu_BecomeBlast(2); }
-	qc::cu_BecomeBlast (2.0f);
+	qc::cu_BecomeBlast (game::self (), 2.0f);
 }
 
 // copper/cu_fx.qc:74
@@ -384,11 +383,10 @@ void cu_fx_ring (glm::vec3 cu_c, float cu_r, float cu_color)
 }
 
 // copper/cu_fx.qc:141
-float cu_particlefield_should_sleep ()
+float cu_particlefield_should_sleep (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_particlefield_should_sleep);
-	const Ent self = game::self ();
 	int cu_client;
 	// if (self.distance <= 0) return cu_FALSE;
 	if (self->distance <= 0.0f)
@@ -423,11 +421,10 @@ float cu_particlefield_should_sleep ()
 }
 
 // copper/cu_fx.qc:158
-glm::vec3 cu_particlefield_dir (glm::vec3 cu_org)
+glm::vec3 cu_particlefield_dir (Ent self, glm::vec3 cu_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_particlefield_dir);
-	const Ent self = game::self ();
 	glm::vec3 cu_dir, v0;
 	// cu_dir = self.movedir;
 	cu_dir = self->movedir;
@@ -452,11 +449,10 @@ glm::vec3 cu_particlefield_dir (glm::vec3 cu_org)
 }
 
 // copper/cu_fx.qc:173
-void cu_particlefield_sweep (float cu_num)
+void cu_particlefield_sweep (Ent self, float cu_num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_particlefield_sweep);
-	const Ent self = game::self ();
 	float cu_d, cu_t, z, cu_frac, t6;
 	glm::vec3 cu_plane, cu_porg, v0;
 	// cu_plane = normalize(self.pos1);
@@ -488,7 +484,7 @@ void cu_particlefield_sweep (float cu_num)
 		self.set (&qfields::cu_attack_finished, G->time);
 	}
 	// if (cu_particlefield_should_sleep()) return;
-	t6 = qc::cu_particlefield_should_sleep() != 0.0f;
+	t6 = qc::cu_particlefield_should_sleep(self) != 0.0f;
 	if (QI(t6))
 	{
 		return;
@@ -530,7 +526,7 @@ void cu_particlefield_sweep (float cu_num)
 		}
 		// particle (cu_porg + cu_BoundsCenter(self.cu_buddy), cu_particlefield_dir(cu_porg), self.health, self.speed2);
 		v0 = cu_porg + qc::cu_BoundsCenter(self->cu_buddy);
-		QSETV(OFS_RETURN, qc::cu_particlefield_dir(cu_porg));
+		QSETV(OFS_RETURN, qc::cu_particlefield_dir(self, cu_porg));
 		bi::particle (v0, QV(OFS_RETURN), self->health, self->speed2);
 	}
 	// }
@@ -538,15 +534,14 @@ void cu_particlefield_sweep (float cu_num)
 }
 
 // copper/cu_fx.qc:237
-void cu_particlefield_burst (float cu_num)
+void cu_particlefield_burst (Ent self, float cu_num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_particlefield_burst);
-	const Ent self = game::self ();
 	float t0, t1;
 	glm::vec3 cu_org, cu_org2, v0;
 	// if (cu_particlefield_should_sleep()) return;
-	t0 = qc::cu_particlefield_should_sleep() != 0.0f;
+	t0 = qc::cu_particlefield_should_sleep(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -566,7 +561,7 @@ void cu_particlefield_burst (float cu_num)
 		cu_org2 = qc::cu_vec_scale(cu_org, self->size);
 		// particle (cu_org2 + cu_BoundsCenter(self.cu_buddy), cu_particlefield_dir(cu_org), self.health, self.speed2);
 		v0 = cu_org2 + qc::cu_BoundsCenter(self->cu_buddy);
-		QSETV(OFS_RETURN, qc::cu_particlefield_dir(cu_org));
+		QSETV(OFS_RETURN, qc::cu_particlefield_dir(self, cu_org));
 		bi::particle (v0, QV(OFS_RETURN), self->health, self->speed2);
 	}
 	// }
@@ -574,11 +569,10 @@ void cu_particlefield_burst (float cu_num)
 }
 
 // copper/cu_fx.qc:252
-void cu_particlefield_think ()
+void cu_particlefield_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_particlefield_think);
-	const Ent self = game::self ();
 	float cu_accum, t0;
 	// if (self.cu_finaldest == cu_VEC_ORIGIN)
 	if (qveq(self->cu_finaldest, G->VEC_ORIGIN_))
@@ -593,7 +587,7 @@ void cu_particlefield_think ()
 		if (cu_accum > 0.0f)
 		{
 			// cu_particlefield_burst(cu_accum);
-			qc::cu_particlefield_burst(cu_accum);
+			qc::cu_particlefield_burst(self, cu_accum);
 			// self.cu_cnt -= cu_accum;
 			self.set (&qfields::cu_cnt, self->cu_cnt - cu_accum);
 		}
@@ -602,7 +596,7 @@ void cu_particlefield_think ()
 	}
 	else
 	{
-		qc::cu_particlefield_sweep(self->speed);
+		qc::cu_particlefield_sweep(self, self->speed);
 		// if (self.state)
 	}
 	if (self->state != 0.0f)
@@ -614,11 +608,10 @@ void cu_particlefield_think ()
 }
 
 // copper/cu_fx.qc:274
-void cu_particlefield_get_spot ()
+void cu_particlefield_get_spot (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_particlefield_get_spot);
-	const Ent self = game::self ();
 	// if (self.cu_buddy) return;
 	if (self->cu_buddy)
 	{
@@ -628,7 +621,7 @@ void cu_particlefield_get_spot ()
 	if (QCPP_SEQ(self->target, G->cu_string_null))
 	{
 		// self.cu_buddy = self;
-		self.set (&qfields::cu_buddy, G->self);
+		self.set (&qfields::cu_buddy, self);
 		// }
 		return;
 	}
@@ -637,27 +630,26 @@ void cu_particlefield_get_spot ()
 	// if (!self.cu_buddy) self.cu_buddy = self;
 	if (!self->cu_buddy)
 	{
-		self.set (&qfields::cu_buddy, G->self);
+		self.set (&qfields::cu_buddy, self);
 	}
 	// }
 }
 
 // copper/cu_fx.qc:289
-void cu_particlefield_use ()
+void cu_particlefield_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_particlefield_use);
-	const Ent self = game::self ();
 	// if (self.spawnflags & cu_PFIELD_BURST)
 	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// cu_particlefield_get_spot();
-		qc::cu_particlefield_get_spot();
+		qc::cu_particlefield_get_spot(self);
 		// if (self.cu_finaldest == cu_VEC_ORIGIN)
 		if (qveq(self->cu_finaldest, G->VEC_ORIGIN_))
 		{
 			// cu_particlefield_burst(self.speed);
-			qc::cu_particlefield_burst(self->speed);
+			qc::cu_particlefield_burst(self, self->speed);
 			// self.cu_buddy = world;
 			self.set (&qfields::cu_buddy, G->world);
 			// return;
@@ -670,7 +662,7 @@ void cu_particlefield_use ()
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 		// cu_particlefield_sweep(self.speed);
-		qc::cu_particlefield_sweep(self->speed);
+		qc::cu_particlefield_sweep(self, self->speed);
 		// return;
 		return;
 	}
@@ -680,7 +672,7 @@ void cu_particlefield_use ()
 	if (self->state != 0.0f)
 	{
 		// cu_particlefield_get_spot();
-		qc::cu_particlefield_get_spot();
+		qc::cu_particlefield_get_spot(self);
 		// self.cu_cnt = 0;
 		self.set (&qfields::cu_cnt, 0.0f);
 		// self.think = cu_particlefield_think;
@@ -733,14 +725,13 @@ Color Reference:
 240-255 fullbright mess
 */
 // copper/cu_fx.qc:418
-void cu_misc_particlefield_box ()
+void cu_misc_particlefield_box (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_particlefield_box);
-	const Ent self = game::self ();
 	float x, y, z, t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -784,7 +775,7 @@ void cu_misc_particlefield_box ()
 			// setsize(self, -self.size * 0.5, self.size * 0.5); // set all values so we can see the field with r_showbboxes
 		}
 	}
-	bi::setsize (G->self, (glm::vec3(0.0f, 0.0f, 0.0f) - self->size) * 0.5f, self->size * 0.5f);
+	bi::setsize (self, (glm::vec3(0.0f, 0.0f, 0.0f) - self->size) * 0.5f, self->size * 0.5f);
 	// self.size = self.size * 0.5;
 	self.set (&qfields::size, self->size * 0.5f);
 	// self.cu_finaldest = self.velocity;
@@ -887,15 +878,14 @@ Color Reference:
 240-255 fullbright mess
 */
 // copper/cu_fx.qc:519
-void cu_misc_particlefield ()
+void cu_misc_particlefield (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_particlefield);
-	const Ent self = game::self ();
 	// setmodel(self,self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setorigin(self,(self.absmin + self.absmax) * 0.5);
-	bi::setorigin (G->self, (self->absmin + self->absmax) * 0.5f);
+	bi::setorigin (self, (self->absmin + self->absmax) * 0.5f);
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = cu_string_null;
@@ -904,7 +894,7 @@ void cu_misc_particlefield ()
 	self.set (&qfields::maxs, G->VEC_ORIGIN_);
 	self.set (&qfields::mins, G->VEC_ORIGIN_);
 	// cu_misc_particlefield_box();
-	qc::cu_misc_particlefield_box();
+	qc::cu_misc_particlefield_box(self);
 	// }
 }
 
@@ -976,11 +966,10 @@ void cu_screenshake_go (Ent cu_targ, float cu_mag)
 }
 
 // copper/cu_fx.qc:579
-void cu_screenshake_think ()
+void cu_screenshake_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_screenshake_think);
-	const Ent self = game::self ();
 	float cu_mag, cu_dmag, t0;
 	int cu_t;
 	// if (time > self.cu_pain_finished)
@@ -1088,11 +1077,10 @@ void cu_screenshake_think ()
 }
 
 // copper/cu_fx.qc:633
-void cu_screenshake_use ()
+void cu_screenshake_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_screenshake_use);
-	const Ent self = game::self ();
 	float t0;
 	// self.cu_pain_finished = time + self.wait + self.delay + self.cu_length;
 	t0 = (G->time + self->wait) + self->delay;
@@ -1117,15 +1105,14 @@ Keys
 "distance" Fade the intensity to 0 at this distance from the entity. Default is 0 (global).
 */
 // copper/cu_fx.qc:663
-void cu_target_screenshake ()
+void cu_target_screenshake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_screenshake);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -1186,9 +1173,9 @@ void cu_screenshake_oneshot (float cu_attack, float cu_sustain, float cu_release
 	// self = cu_shake;
 	const SelfScope selfScope{Ent (cu_shake)};
 	// cu_target_screenshake();
-	qc::cu_target_screenshake();
+	qc::cu_target_screenshake(game::self ());
 	// cu_screenshake_use();
-	qc::cu_screenshake_use();
+	qc::cu_screenshake_use(game::self ());
 	// self = cu_oself;
 	// }
 }
@@ -1209,7 +1196,7 @@ void cu_target_explosion_go ()
 		// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
 		// cu_BecomeBlast(1);
-		qc::cu_BecomeBlast(1.0f);
+		qc::cu_BecomeBlast(game::self (), 1.0f);
 		// }
 		return;
 	}
@@ -1217,21 +1204,20 @@ void cu_target_explosion_go ()
 	if ((float)((int)E(G->self)->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// cu_BecomeBlast(2);
-		qc::cu_BecomeBlast(2.0f);
+		qc::cu_BecomeBlast(game::self (), 2.0f);
 		// }
 		return;
 	}
 	// cu_BecomeBlast(0);
-	qc::cu_BecomeBlast(0.0f);
+	qc::cu_BecomeBlast(game::self (), 0.0f);
 	// }
 }
 
 // copper/cu_fx.qc:722
-void cu_target_explosion_use ()
+void cu_target_explosion_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_explosion_use);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_i, cu_tnext;
 	int cu_bewm, t0;
@@ -1239,7 +1225,7 @@ void cu_target_explosion_use ()
 	// self.enemy = cu_SUB_PlayerizeActivator();
 	self.set (&qfields::enemy, qc::cu_SUB_PlayerizeActivator());
 	// cu_playercount_convert(count);
-	qc::cu_playercount_convert(fld::count);
+	qc::cu_playercount_convert(self, fld::count);
 	// if (self.count == 1 && self.delay == 0 && self.cu_rand == 0)
 	t0 = QI(self->count == 1.0f);
 	if (t0)
@@ -1346,14 +1332,13 @@ Keys
 "size" explode somewhere randomly chosen within a box of this size
 */
 // copper/cu_fx.qc:791
-void cu_target_explosion ()
+void cu_target_explosion (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_explosion);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -1384,17 +1369,16 @@ void cu_target_explosion ()
 }
 
 // copper/cu_fx.qc:806
-void cu_target_telefog_use ()
+void cu_target_telefog_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_telefog_use);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_i, cu_tnext, t0;
 	int cu_tfog;
 	glm::vec3 cu_offset = QV(77451); // (read before written on a path: the VM's slot)
 	// cu_playercount_convert(count);
-	qc::cu_playercount_convert(fld::count);
+	qc::cu_playercount_convert(self, fld::count);
 	// if (self.count == 1 && self.delay == 0 && self.cu_rand == 0)
 	t0 = self->count == 1.0f;
 	if (QI(t0))
@@ -1484,14 +1468,13 @@ Keys
 "size" Flash somewhere randomly chosen within a box of this size
 */
 // copper/cu_fx.qc:858
-void cu_target_telefog ()
+void cu_target_telefog (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_telefog);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -1510,11 +1493,10 @@ void cu_target_telefog ()
 }
 
 // copper/cu_fx.qc:873
-void cu_bubble_split ()
+void cu_bubble_split (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bubble_split);
-	const Ent self = game::self ();
 	float t0;
 	int cu_bubble;
 	// if (pointcontents(self.origin + '0 0 8') != self.watertype)
@@ -1540,28 +1522,27 @@ void cu_bubble_split ()
 }
 
 // copper/cu_fx.qc:887
-void cu_bubble_remove ()
+void cu_bubble_remove (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bubble_remove);
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// }
 }
 
 // copper/cu_fx.qc:892
-void cu_bubble_bob ()
+void cu_bubble_bob (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bubble_bob);
-	const Ent self = game::self ();
 	float cu_rnd1, cu_rnd2, cu_rnd3, t0;
 	int t1;
 	// if (pointcontents(self.origin + '0 0 8') != self.watertype)
 	if (bi::pointcontents (self->origin + glm::vec3(0.0f, 0.0f, 8.0f)) != self->watertype)
 	{
 		// cu_SUB_Remove();
-		qc::cu_SUB_Remove();
+		qc::cu_SUB_Remove(self);
 		// return;
 		return;
 	}
@@ -1576,13 +1557,13 @@ void cu_bubble_bob ()
 	if (self->cu_cnt >= 18.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 	}
 	// if (self.cu_cnt == 8)
 	if (self->cu_cnt == 8.0f)
 	{
 		// cu_bubble_split();
-		qc::cu_bubble_split();
+		qc::cu_bubble_split(self);
 	}
 	// cu_rnd1 = self.velocity_x + cu_crandom() * 20;
 	t0 = self->velocity.x;
@@ -1633,11 +1614,11 @@ void cu_bubble_bob ()
 		cu_rnd3 = 35.0f;
 	}
 	// self.velocity_x = cu_rnd1;
-	QSETF(G->self, fld::velocity, 814097, cu_rnd1);
+	QSETF(self, fld::velocity, 814097, cu_rnd1);
 	// self.velocity_y = cu_rnd2;
-	QSETF(G->self, fld::velocity_y, 814099, cu_rnd2);
+	QSETF(self, fld::velocity_y, 814099, cu_rnd2);
 	// self.velocity_z = cu_rnd3;
-	QSETF(G->self, fld::velocity_z, 814101, cu_rnd3);
+	QSETF(self, fld::velocity_z, 814101, cu_rnd3);
 	// self.nextthink = time + 0.25;
 	self.set (&qfields::nextthink, G->time + 0.25f);
 	// self.think = cu_bubble_bob;
@@ -1695,11 +1676,10 @@ Ent cu_bubble_spawn (glm::vec3 cu_org)
 }
 
 // copper/cu_fx.qc:971
-void cu_make_bubbles ()
+void cu_make_bubbles (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_make_bubbles);
-	const Ent self = game::self ();
 	// cu_bubble_spawn(self.origin);
 	qc::cu_bubble_spawn(self->origin);
 	// self.nextthink = time + random() + 0.5;
@@ -1711,11 +1691,10 @@ void cu_make_bubbles ()
 }
 
 // copper/cu_fx.qc:979
-void cu_air_bubbles_make ()
+void cu_air_bubbles_make (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_air_bubbles_make);
-	const Ent self = game::self ();
 	float t0, t1;
 	glm::vec3 cu_org;
 	// cu_org = self.origin;
@@ -1738,11 +1717,10 @@ void cu_air_bubbles_make ()
 }
 
 // copper/cu_fx.qc:989
-void cu_air_bubbles_think ()
+void cu_air_bubbles_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_air_bubbles_think);
-	const Ent self = game::self ();
 	float t0;
 	// if (!self.state)
 	if (!QI(self->state))
@@ -1757,14 +1735,14 @@ void cu_air_bubbles_think ()
 		self.set (&qfields::wait, qc::cu_zeroconvertdefault(self->wait, 1.0f));
 		// self.cu_rand = cu_zeroconvertdefault(self.cu_rand, 1);
 		F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->healamount, 1.0f);
-		QSETF(G->self, fld::cu_rand, 814205, F(OFS_RETURN));
+		QSETF(self, fld::cu_rand, 814205, F(OFS_RETURN));
 	}
 	// if (!cu_particlefield_should_sleep())
-	t0 = qc::cu_particlefield_should_sleep();
+	t0 = qc::cu_particlefield_should_sleep(self);
 	if (!QI(t0))
 	{
 		// cu_air_bubbles_make();
-		qc::cu_air_bubbles_make();
+		qc::cu_air_bubbles_make(self);
 	}
 	// self.nextthink = time + random() * self.cu_rand + self.wait;
 	F(OFS_RETURN) = qbi::random();
@@ -1776,17 +1754,16 @@ void cu_air_bubbles_think ()
 }
 
 // copper/cu_fx.qc:1012
-void cu_air_bubbles_use ()
+void cu_air_bubbles_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_air_bubbles_use);
-	const Ent self = game::self ();
 	float cu_i, t0;
 	// if (self.spawnflags & 8)
 	if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
 	{
 		// if (cu_particlefield_should_sleep())
-		t0 = qc::cu_particlefield_should_sleep() != 0.0f;
+		t0 = qc::cu_particlefield_should_sleep(self) != 0.0f;
 		if (QI(t0))
 		{
 			// return;
@@ -1799,7 +1776,7 @@ void cu_air_bubbles_use ()
 			frame.loop ();
 			if (!(cu_i < self->count)) break;
 			// cu_air_bubbles_make();
-			qc::cu_air_bubbles_make();
+			qc::cu_air_bubbles_make(self);
 			// }
 			cu_i = cu_i + 1.0f;
 		}
@@ -1831,15 +1808,14 @@ air bubble emitter. always bubbles. trigger to toggle on or off. check BURST to 
 "distance" don't emit bubbles if no players are closer than this distance, default 1024
 */
 // copper/cu_fx.qc:1056
-void cu_air_bubbles ()
+void cu_air_bubbles (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_air_bubbles);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -1848,7 +1824,7 @@ void cu_air_bubbles ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove (self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -1858,7 +1834,7 @@ void cu_air_bubbles ()
 	self.set (&qfields::wait, qc::cu_zeroconvertdefault(self->wait, 1.0f));
 	// self.cu_rand = cu_zeroconvertdefault(self.cu_rand, 1);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->healamount, 1.0f);
-	QSETF(G->self, fld::cu_rand, 814275, F(OFS_RETURN));
+	QSETF(self, fld::cu_rand, 814275, F(OFS_RETURN));
 	// self.think = cu_air_bubbles_think;
 	self.set (&qfields::think, G->cu_air_bubbles_think);
 	// if (self.targetname == cu_string_null && (self.spawnflags & 1))
@@ -1899,11 +1875,10 @@ s814308:
 }
 
 // copper/cu_fx.qc:1091
-void cu_target_debris_use ()
+void cu_target_debris_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_debris_use);
-	const Ent self = game::self ();
 	float cu_tries = F(77455); // (read before written on a path: the VM's slot)
 	float cu_i, cu_spd, t7;
 	int cu_chunk, t0;
@@ -1913,7 +1888,7 @@ void cu_target_debris_use ()
 	if (QI(QCPP_SNE(self->noise, G->cu_string_null)))
 	{
 		// sound (self, cu_CHAN_VOICE, self.noise, self.volume, self.distance);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, self->distance);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, self->volume, self->distance);
 	}
 	// for (cu_i = 0; cu_i < self.count; cu_i++)
 	cu_i = 0.0f;
@@ -2051,14 +2026,13 @@ Keys
 "alpha"	will be copied to spawned chunks
 */
 // copper/cu_fx.qc:1191
-void cu_target_debris ()
+void cu_target_debris (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_debris);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -2130,10 +2104,10 @@ void cu_target_debris ()
 	self.set (&qfields::model, qc::VR_ModelOr(QSTRS(76039, "progs/debris1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")));
 	// self.cu_model2 = VR_ModelOr("progs/debris2.mdl", "progs/vr_rock1.mdl");
 	I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76040, "progs/debris2.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).id ();
-	QSETI(G->self, fld::cu_model2, 814552, I(OFS_RETURN));
+	QSETI(self, fld::cu_model2, 814552, I(OFS_RETURN));
 	// self.cu_model3 = VR_ModelOr("progs/debris3.mdl", "progs/vr_rock1.mdl");
 	I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76041, "progs/debris3.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).id ();
-	QSETI(G->self, fld::cu_model3, 814557, I(OFS_RETURN));
+	QSETI(self, fld::cu_model3, 814557, I(OFS_RETURN));
 	// precache_model(VR_ModelOr("progs/debris1.mdl", "progs/vr_rock1.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(76039, "progs/debris1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
 	// precache_model(VR_ModelOr("progs/debris2.mdl", "progs/vr_rock1.mdl"));
@@ -2145,11 +2119,10 @@ s814574:
 }
 
 // copper/cu_fx.qc:1263
-void cu_target_fade_add (Ent cu_e)
+void cu_target_fade_add (Ent self, Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_add);
-	const Ent self = game::self ();
 	int cu_fader;
 	// if (self.enemy)
 	if (self->enemy)
@@ -2173,11 +2146,10 @@ void cu_target_fade_add (Ent cu_e)
 }
 
 // copper/cu_fx.qc:1284
-void cu_target_fade_find ()
+void cu_target_fade_find (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_find);
-	const Ent self = game::self ();
 	int cu_tf;
 	// if (self.enemy) return;
 	if (self->enemy)
@@ -2200,7 +2172,7 @@ void cu_target_fade_find ()
 				break;
 			}
 			// cu_target_fade_add(cu_tf);
-			qc::cu_target_fade_add(Ent (cu_tf));
+			qc::cu_target_fade_add(self, Ent (cu_tf));
 		}
 		// } while (1);
 	}
@@ -2221,7 +2193,7 @@ void cu_target_fade_find ()
 					break;
 				}
 				// cu_target_fade_add(cu_tf);
-				qc::cu_target_fade_add(Ent (cu_tf));
+				qc::cu_target_fade_add(self, Ent (cu_tf));
 			}
 			// } while (1);
 		}
@@ -2239,7 +2211,7 @@ void cu_target_fade_find ()
 					break;
 				}
 				// cu_target_fade_add(cu_tf);
-				qc::cu_target_fade_add(Ent (cu_tf));
+				qc::cu_target_fade_add(self, Ent (cu_tf));
 			}
 			// } while (1);
 		}
@@ -2258,7 +2230,7 @@ void cu_target_fade_find ()
 					return;
 				}
 				// cu_target_fade_add(cu_tf);
-				qc::cu_target_fade_add(Ent (cu_tf));
+				qc::cu_target_fade_add(self, Ent (cu_tf));
 			}
 			// } while (1);
 		}
@@ -2267,11 +2239,10 @@ void cu_target_fade_find ()
 }
 
 // copper/cu_fx.qc:1315
-void cu_target_fade_cleanup ()
+void cu_target_fade_cleanup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_cleanup);
-	const Ent self = game::self ();
 	int cu_t, cu_ot;
 	// entity cu_t = self.chain;
 	cu_t = self->chain.ofs ();
@@ -2296,11 +2267,10 @@ void cu_target_fade_cleanup ()
 }
 
 // copper/cu_fx.qc:1329
-void cu_target_fade_set (float cu_f)
+void cu_target_fade_set (Ent self, float cu_f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_set);
-	const Ent self = game::self ();
 	int cu_t, cu_e, t0;
 	// self.cu_strength = cu_f;
 	self.set (&qfields::cu_strength, cu_f);
@@ -2315,7 +2285,7 @@ void cu_target_fade_set (float cu_f)
 		cu_f = -1.0f;
 	}
 	// entity cu_t = self;
-	cu_t = G->self.ofs ();
+	cu_t = self.ofs ();
 	// while (cu_t)
 	for (;;)
 	{
@@ -2381,7 +2351,7 @@ void cu_target_fade_lerp (float cu_a_from, float cu_a_to, float cu_f)
 		cu_blend = qc::cu_lerp(cu_a_from, cu_a_to, cu_f);
 		// cu_target_fade_set(cu_blend);
 	}
-	qc::cu_target_fade_set(cu_blend);
+	qc::cu_target_fade_set(game::self (), cu_blend);
 	// }
 }
 
@@ -2423,11 +2393,10 @@ void cu_target_fade_think ()
 }
 
 // copper/cu_fx.qc:1387
-void cu_target_fade_to (float cu_a, float cu_tlen, game::Fn cu_endfn)
+void cu_target_fade_to (Ent self, float cu_a, float cu_tlen, game::Fn cu_endfn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_to);
-	const Ent self = game::self ();
 	// self.cu_ALPHA_START = self.cu_strength;
 	self.set (&qfields::health, self->cu_strength);
 	// self.cu_ALPHA_END = cu_a;
@@ -2446,11 +2415,10 @@ void cu_target_fade_to (float cu_a, float cu_tlen, game::Fn cu_endfn)
 }
 
 // copper/cu_fx.qc:1399
-void cu_target_fade_time_done ()
+void cu_target_fade_time_done (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_time_done);
-	const Ent self = game::self ();
 	// if (self.state)
 	if (self->state != 0.0f)
 	{
@@ -2458,7 +2426,7 @@ void cu_target_fade_time_done ()
 		if (QI(QCPP_SNE(self->noise2, G->cu_string_null)))
 		{
 			// sound (self, cu_CHAN_VOICE, self.noise2, self.volume, cu_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
 		}
 		// else
 		// if (self.noise4 != cu_string_null)
@@ -2466,7 +2434,7 @@ void cu_target_fade_time_done ()
 	else if (QI(QCPP_SNE(self->noise4, G->cu_string_null)))
 	{
 		// sound (self, cu_CHAN_VOICE, self.noise4, self.volume, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise4, self->volume, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise4, self->volume, G->TRUE_);
 	}
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
@@ -2476,11 +2444,10 @@ void cu_target_fade_time_done ()
 }
 
 // copper/cu_fx.qc:1415
-void cu_target_fade_time ()
+void cu_target_fade_time (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_time);
-	const Ent self = game::self ();
 	float t0;
 	// if (time < self.cu_attack_finished) return;
 	if (G->time < self->cu_attack_finished)
@@ -2488,14 +2455,14 @@ void cu_target_fade_time ()
 		return;
 	}
 	// cu_target_fade_find();
-	qc::cu_target_fade_find();
+	qc::cu_target_fade_find(self);
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.state = 1;
 		self.set (&qfields::state, 1.0f);
 		// cu_target_fade_set(self.alpha);
-		qc::cu_target_fade_set(self->alpha);
+		qc::cu_target_fade_set(self, self->alpha);
 		// else
 		// self.state = 1 - self.state;
 	}
@@ -2510,10 +2477,10 @@ void cu_target_fade_time ()
 		if (QI(QCPP_SNE(self->noise, G->cu_string_null)))
 		{
 			// sound(self, cu_CHAN_VOICE, self.noise, self.volume, cu_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 		}
 		// cu_target_fade_to(self.cu_alpha2, self.delay + self.speed, cu_target_fade_time_done);
-		qc::cu_target_fade_to(self->cu_alpha2, self->delay + self->speed, G->cu_target_fade_time_done);
+		qc::cu_target_fade_to(self, self->cu_alpha2, self->delay + self->speed, G->cu_target_fade_time_done);
 		// self.cu_attack_finished = time + self.delay + self.speed;
 		t0 = (G->time + self->delay) + self->speed;
 		self.set (&qfields::cu_attack_finished, t0);
@@ -2525,10 +2492,10 @@ void cu_target_fade_time ()
 		if (QI(QCPP_SNE(self->noise3, G->cu_string_null)))
 		{
 			// sound(self, cu_CHAN_VOICE, self.noise3, self.volume, cu_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, self->volume, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, self->noise3, self->volume, G->TRUE_);
 		}
 		// cu_target_fade_to(self.alpha, self.delay + self.speed2, cu_target_fade_time_done);
-		qc::cu_target_fade_to(self->alpha, self->delay + self->speed2, G->cu_target_fade_time_done);
+		qc::cu_target_fade_to(self, self->alpha, self->delay + self->speed2, G->cu_target_fade_time_done);
 		// self.cu_attack_finished = time + self.delay + self.speed2;
 		t0 = (G->time + self->delay) + self->speed2;
 		self.set (&qfields::cu_attack_finished, t0);
@@ -2545,11 +2512,10 @@ void cu_target_fade_time ()
 }
 
 // copper/cu_fx.qc:1455
-void cu_target_fade_dist_done ()
+void cu_target_fade_dist_done (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_dist_done);
-	const Ent self = game::self ();
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// self.think = cu_target_fade_cleanup;
@@ -2575,7 +2541,7 @@ void cu_target_fade_dist ()
 	// self.cu_attack_finished = time + self.speed;
 	self.set (&qfields::cu_attack_finished, G->time + self->speed);
 	// cu_target_fade_find();
-	qc::cu_target_fade_find();
+	qc::cu_target_fade_find(self);
 	// cu_dir = cu_vec_scale(cu_SUB_PlayerizeActivator().origin - self.origin, self.dest);
 	v0 = E(qc::cu_SUB_PlayerizeActivator())->origin;
 	cu_dir = qc::cu_vec_scale(v0 - self->origin, self->dest);
@@ -2677,7 +2643,7 @@ void cu_target_fade_dist ()
 	}
 	cu_f = qc::cu_lerp(self->alpha, self->cu_alpha2, 1.0f - cu_f);
 	// cu_target_fade_to(cu_f, self.speed, cu_target_fade_dist_done);
-	qc::cu_target_fade_to(cu_f, self->speed, G->cu_target_fade_dist_done);
+	qc::cu_target_fade_to(self, cu_f, self->speed, G->cu_target_fade_dist_done);
 	// }
 }
 
@@ -2704,15 +2670,14 @@ void cu_target_fade_hold_bottom ()
 }
 
 // copper/cu_fx.qc:1544
-void cu_target_fade_down ()
+void cu_target_fade_down (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_down);
-	const Ent self = game::self ();
 	// self.state = cu_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_target_fade_to(self.alpha, self.speed2, cu_target_fade_hold_bottom);
-	qc::cu_target_fade_to(self->alpha, self->speed2, G->cu_target_fade_hold_bottom);
+	qc::cu_target_fade_to(self, self->alpha, self->speed2, G->cu_target_fade_hold_bottom);
 	// }
 }
 
@@ -2749,7 +2714,7 @@ void cu_target_fade_hold ()
 	if (self->state == G->TRUE_)
 	{
 		// cu_target_fade_find();
-		qc::cu_target_fade_find();
+		qc::cu_target_fade_find(self);
 		// self.state = cu_STATE_UP;
 		self.set (&qfields::state, G->VR_ATT_DAGGER_);
 		// if (self.noise != cu_string_null) sound (self, cu_CHAN_VOICE, self.noise, self.volume, cu_ATTN_NORM);
@@ -2758,7 +2723,7 @@ void cu_target_fade_hold ()
 			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 		}
 		// cu_target_fade_to(self.cu_alpha2, self.speed, cu_target_fade_hold_top);
-		qc::cu_target_fade_to(self->cu_alpha2, self->speed, G->cu_target_fade_hold_top);
+		qc::cu_target_fade_to(self, self->cu_alpha2, self->speed, G->cu_target_fade_hold_top);
 		// cu_SUB_UseTargetsAlt(cu_target2);
 		qc::cu_SUB_UseTargetsAlt(fld::cu_target2);
 		// }
@@ -2780,7 +2745,7 @@ void cu_target_fade_hold ()
 		// cu_t = (self.cu_TIME_END - time) / self.speed2;
 		cu_t = (self->cu_pain_finished - G->time) / self->speed2;
 		// cu_target_fade_to(self.cu_alpha2, cu_t * self.speed, cu_target_fade_hold_top);
-		qc::cu_target_fade_to(self->cu_alpha2, cu_t * self->speed, G->cu_target_fade_hold_top);
+		qc::cu_target_fade_to(self, self->cu_alpha2, cu_t * self->speed, G->cu_target_fade_hold_top);
 		// }
 		return;
 	}
@@ -2792,25 +2757,24 @@ void cu_target_fade_hold ()
 }
 
 // copper/cu_fx.qc:1591
-void cu_target_fade_init ()
+void cu_target_fade_init (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_init);
-	const Ent self = game::self ();
 	// cu_target_fade_find();
-	qc::cu_target_fade_find();
+	qc::cu_target_fade_find(self);
 	// if (!self.enemy)
 	if (!self->enemy)
 	{
 		// dprint("\bERROR:\b target_fade has no targets\n");
 		bi::dprint (QSTRS(76043, "...... target_fade has no targets\n"));
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// cu_target_fade_set(self.alpha);
-	qc::cu_target_fade_set(self->alpha);
+	qc::cu_target_fade_set(self, self->alpha);
 	// self.think = cu_target_fade_cleanup;
 	self.set (&qfields::think, G->cu_target_fade_cleanup);
 	// self.nextthink = time + 1;
@@ -2848,15 +2812,14 @@ If HOLD is checked, it will exhibit door-like behavior when triggered: triggerin
 Alt Target Pattern: in distance mode, target is fading object, target2 on begin fade (enter distance range), target3 on complete fade (enter lip range), target4 on exit distance range
 */
 // copper/cu_fx.qc:1665
-void cu_target_fade ()
+void cu_target_fade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade);
-	const Ent self = game::self ();
 	float cu_ta, t0;
 	int t1;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -2926,7 +2889,7 @@ void cu_target_fade ()
 		if (!qvnot(self->angles))
 		{
 			// cu_SetMovedir();
-			qc::cu_SetMovedir();
+			qc::cu_SetMovedir(self);
 		}
 		// else
 		// self.speed = cu_zeroconvertdefault(self.speed, 1);
@@ -3015,7 +2978,7 @@ void cu_s_explode6 ()
 void cu_BecomeBlast ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_BecomeBlast (F(OFS_PARM0));
+	qc::cu_BecomeBlast (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_BecomeExplosion ()
@@ -3062,54 +3025,54 @@ void cu_fx_ring ()
 void cu_particlefield_should_sleep ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_particlefield_should_sleep ();
+	F(OFS_RETURN) = qc::cu_particlefield_should_sleep (game::self ());
 }
 void cu_particlefield_dir ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::cu_particlefield_dir (QV(OFS_PARM0));
+	const glm::vec3 r = qc::cu_particlefield_dir (game::self (), QV(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 void cu_particlefield_sweep ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_particlefield_sweep (F(OFS_PARM0));
+	qc::cu_particlefield_sweep (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_particlefield_burst ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_particlefield_burst (F(OFS_PARM0));
+	qc::cu_particlefield_burst (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_particlefield_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_particlefield_think ();
+	qc::cu_particlefield_think (game::self ());
 	QCPP_DONEG();
 }
 void cu_particlefield_get_spot ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_particlefield_get_spot ();
+	qc::cu_particlefield_get_spot (game::self ());
 	QCPP_DONEG();
 }
 void cu_particlefield_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_particlefield_use ();
+	qc::cu_particlefield_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_misc_particlefield_box ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_misc_particlefield_box ();
+	qc::cu_misc_particlefield_box (game::self ());
 	QCPP_DONEG();
 }
 void cu_misc_particlefield ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_misc_particlefield ();
+	qc::cu_misc_particlefield (game::self ());
 	QCPP_DONEG();
 }
 void cu_screenshake_go ()
@@ -3121,19 +3084,19 @@ void cu_screenshake_go ()
 void cu_screenshake_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_screenshake_think ();
+	qc::cu_screenshake_think (game::self ());
 	QCPP_DONEG();
 }
 void cu_screenshake_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_screenshake_use ();
+	qc::cu_screenshake_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_screenshake ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_screenshake ();
+	qc::cu_target_screenshake (game::self ());
 	QCPP_DONEG();
 }
 void cu_screenshake_oneshot ()
@@ -3151,43 +3114,43 @@ void cu_target_explosion_go ()
 void cu_target_explosion_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_explosion_use ();
+	qc::cu_target_explosion_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_explosion ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_explosion ();
+	qc::cu_target_explosion (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_telefog_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_telefog_use ();
+	qc::cu_target_telefog_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_telefog ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_telefog ();
+	qc::cu_target_telefog (game::self ());
 	QCPP_DONEG();
 }
 void cu_bubble_split ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_bubble_split ();
+	qc::cu_bubble_split (game::self ());
 	QCPP_DONEG();
 }
 void cu_bubble_remove ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_bubble_remove ();
+	qc::cu_bubble_remove (game::self ());
 	QCPP_DONEG();
 }
 void cu_bubble_bob ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_bubble_bob ();
+	qc::cu_bubble_bob (game::self ());
 	QCPP_DONEG();
 }
 void cu_bubble_spawn ()
@@ -3198,67 +3161,67 @@ void cu_bubble_spawn ()
 void cu_make_bubbles ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_make_bubbles ();
+	qc::cu_make_bubbles (game::self ());
 	QCPP_DONEG();
 }
 void cu_air_bubbles_make ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_air_bubbles_make ();
+	qc::cu_air_bubbles_make (game::self ());
 	QCPP_DONEG();
 }
 void cu_air_bubbles_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_air_bubbles_think ();
+	qc::cu_air_bubbles_think (game::self ());
 	QCPP_DONEG();
 }
 void cu_air_bubbles_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_air_bubbles_use ();
+	qc::cu_air_bubbles_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_air_bubbles ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_air_bubbles ();
+	qc::cu_air_bubbles (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_debris_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_debris_use ();
+	qc::cu_target_debris_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_debris ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_debris ();
+	qc::cu_target_debris (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_fade_add ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_add (Ent (I(OFS_PARM0)));
+	qc::cu_target_fade_add (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_target_fade_find ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_find ();
+	qc::cu_target_fade_find (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_fade_cleanup ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_cleanup ();
+	qc::cu_target_fade_cleanup (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_fade_set ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_set (F(OFS_PARM0));
+	qc::cu_target_fade_set (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_target_fade_lerp ()
@@ -3276,25 +3239,25 @@ void cu_target_fade_think ()
 void cu_target_fade_to ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_to (F(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
+	qc::cu_target_fade_to (game::self (), F(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void cu_target_fade_time_done ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_time_done ();
+	qc::cu_target_fade_time_done (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_fade_time ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_time ();
+	qc::cu_target_fade_time (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_fade_dist_done ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_dist_done ();
+	qc::cu_target_fade_dist_done (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_fade_dist ()
@@ -3312,7 +3275,7 @@ void cu_target_fade_hold_bottom ()
 void cu_target_fade_down ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_down ();
+	qc::cu_target_fade_down (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_fade_hold_top ()
@@ -3330,13 +3293,13 @@ void cu_target_fade_hold ()
 void cu_target_fade_init ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_init ();
+	qc::cu_target_fade_init (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_fade ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade ();
+	qc::cu_target_fade (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -59,11 +59,10 @@ namespace qc
 {
 
 // plats.qc:4
-void plat_spawn_inside_trigger ()
+void plat_spawn_inside_trigger (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_spawn_inside_trigger);
-	const Ent self = game::self ();
 	int trigger;
 	glm::vec3 tmin, tmax;
 	// trigger = spawn();
@@ -75,7 +74,7 @@ void plat_spawn_inside_trigger ()
 	// trigger.solid = SOLID_TRIGGER;
 	Ent (trigger).set (&qfields::solid, G->TRUE_);
 	// trigger.enemy = self;
-	Ent (trigger).set (&qfields::enemy, G->self);
+	Ent (trigger).set (&qfields::enemy, self);
 	// tmin = self.mins + '25 25 0';
 	tmin = self->mins + glm::vec3(25.0f, 25.0f, 0.0f);
 	// tmax = self.maxs - '25 25 -8';
@@ -110,13 +109,12 @@ void plat_spawn_inside_trigger ()
 }
 
 // plats.qc:38
-void plat_hit_top ()
+void plat_hit_top (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_hit_top);
-	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// self.state = STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// self.think = plat_go_down;
@@ -127,13 +125,12 @@ void plat_hit_top ()
 }
 
 // plats.qc:46
-void plat_hit_bottom ()
+void plat_hit_bottom (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_hit_bottom);
-	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// QVR: resting below till then (vr_nav_lift_rest): a monster on it (plat_center_touch) sends it up no sooner, so one
@@ -144,11 +141,10 @@ void plat_hit_bottom ()
 }
 
 // plats.qc:52
-void plat_go_down ()
+void plat_go_down (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_go_down);
-	const Ent self = game::self ();
 	// QVR (lifts2; his flat session 2026-12-01: monsters under a lift he stood on were hurt as it came down): a lift at
 	// rest about to come down waits while a monster stands under it, which is sent out of the shaft as one that blocked
 	// it (VR_Shaft_Blocked), at most vr_shaft_lift_wait seconds (the time it gave up by kept in the plat's unused
@@ -170,26 +166,25 @@ void plat_go_down ()
 	}
 	self.set (&qfields::pain_finished, 0.0f);
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos2, self.speed, plat_hit_bottom);
-	qc::SUB_CalcMove(self->pos2, self->speed, G->plat_hit_bottom);
+	qc::SUB_CalcMove(self, self->pos2, self->speed, G->plat_hit_bottom);
 	// };
 }
 
 // plats.qc:59
-void plat_go_up ()
+void plat_go_up (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_go_up);
-	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// self.state = STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// SUB_CalcMove (self.pos1, self.speed, plat_hit_top);
-	qc::SUB_CalcMove(self->pos1, self->speed, G->plat_hit_top);
+	qc::SUB_CalcMove(self, self->pos1, self->speed, G->plat_hit_top);
 	// };
 }
 
@@ -241,7 +236,7 @@ void plat_center_touch ()
 			return;
 		}
 		// plat_go_up();
-		qc::plat_go_up();
+		qc::plat_go_up(game::self ());
 		// };
 		return;
 	}
@@ -260,11 +255,10 @@ void plat_center_touch ()
 }
 
 // plats.qc:88
-void VR_NAV_CallLift ()
+void VR_NAV_CallLift (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NAV_CallLift);
-	const Ent self = game::self ();
 	// if(!cvar_hget(cvarh_vr_nav) || !cvar_hget(cvarh_vr_nav_plat_monsters))
 	if (!qbi::cvar_hget(G->cvarh_vr_nav) || !qbi::cvar_hget(G->cvarh_vr_nav_plat_monsters))
 	{
@@ -275,7 +269,7 @@ void VR_NAV_CallLift ()
 	if (self->state == G->TRUE_ && G->time >= self->attack_finished)
 	{
 		// plat_go_up();
-		qc::plat_go_up();
+		qc::plat_go_up(self);
 	}
 	// };
 }
@@ -303,16 +297,15 @@ void plat_outside_touch ()
 	if (E(G->self)->state == G->cVR_OffHand)
 	{
 		// plat_go_down();
-		qc::plat_go_down();
+		qc::plat_go_down(game::self ());
 	}
 	// };
 }
 
 // plats.qc:110
-void plat_trigger_use ()
+void plat_trigger_use (Ent self)
 {
 	const FnFrame frame (fnum::plat_trigger_use);
-	const Ent self = game::self ();
 	// if(self.think)
 	if (self->think)
 	{
@@ -320,7 +313,7 @@ void plat_trigger_use ()
 		return;
 	}
 	// plat_go_down();
-	qc::plat_go_down();
+	qc::plat_go_down(self);
 	// };
 }
 
@@ -342,7 +335,7 @@ void plat_crush ()
 	if (E(G->self)->state == G->VR_ATT_DAGGER_)
 	{
 		// plat_go_down();
-		qc::plat_go_down();
+		qc::plat_go_down(game::self ());
 		// };
 		return;
 	}
@@ -350,7 +343,7 @@ void plat_crush ()
 	if (E(G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// plat_go_up();
-		qc::plat_go_up();
+		qc::plat_go_up(game::self ());
 		// };
 		return;
 	}
@@ -360,11 +353,10 @@ void plat_crush ()
 }
 
 // plats.qc:133
-void plat_use ()
+void plat_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_use);
-	const Ent self = game::self ();
 	// self.use = SUB_Null;
 	self.set (&qfields::use, G->SUB_Null);
 	// if(self.state != STATE_UP)
@@ -374,7 +366,7 @@ void plat_use ()
 		bi::objerror (QSTRS(56760, "plat_use: not in up state"));
 	}
 	// plat_go_down();
-	qc::plat_go_down();
+	qc::plat_go_down(self);
 	// };
 }
 
@@ -391,11 +383,10 @@ Set "sounds" to one of the following:
 2) chain slow
 */
 // plats.qc:155
-void func_plat ()
+void func_plat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_plat);
-	const Ent self = game::self ();
 	float t0;
 	// if(!self.t_length)
 	if (!QI(self->t_length))
@@ -450,11 +441,11 @@ void func_plat ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setsize(self, self.mins , self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// self.blocked = plat_crush;
 	self.set (&qfields::blocked, G->plat_crush);
 	// if(!self.speed)
@@ -470,7 +461,7 @@ void func_plat ()
 	{
 		// self.pos1_z = self.origin_z + self.distance;
 		t0 = self->origin.z + self->distance;
-		QSETF(G->self, fld::pos1_z, 187439, t0);
+		QSETF(self, fld::pos1_z, 187439, t0);
 	}
 	// self.pos2 = self.origin;
 	self.set (&qfields::pos2, self->origin);
@@ -479,19 +470,19 @@ void func_plat ()
 	{
 		// self.pos2_z = self.origin_z - self.height;
 		t0 = self->origin.z - self->height;
-		QSETF(G->self, fld::pos2_z, 187450, t0);
+		QSETF(self, fld::pos2_z, 187450, t0);
 		// else
 		// self.pos2_z = self.origin_z - self.size_z + 8;
 	}
 	else
 	{
 		t0 = (self->origin.z - self->size.z) + 8.0f;
-		QSETF(G->self, fld::pos2_z, 187457, t0);
+		QSETF(self, fld::pos2_z, 187457, t0);
 		// self.use = plat_trigger_use;
 	}
 	self.set (&qfields::use, G->plat_trigger_use);
 	// plat_spawn_inside_trigger();    // the "start moving" trigger
-	qc::plat_spawn_inside_trigger();
+	qc::plat_spawn_inside_trigger(self);
 	// if(self.targetname != NULLSTR)
 	if (QI(QCPP_SNE(self->targetname, I(616))))
 	{
@@ -503,7 +494,7 @@ void func_plat ()
 		return;
 	}
 	// setorigin(self, self.pos2);
-	bi::setorigin (G->self, self->pos2);
+	bi::setorigin (self, self->pos2);
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// };
@@ -530,11 +521,10 @@ void train_blocked ()
 }
 
 // plats.qc:239
-void train_use ()
+void train_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::train_use);
-	const Ent self = game::self ();
 	// if(self.think != func_train_find)
 	if (self->think != G->func_train_find)
 	{
@@ -542,16 +532,15 @@ void train_use ()
 		return;
 	}
 	// train_next();
-	qc::train_next();
+	qc::train_next(self);
 	// };
 }
 
 // plats.qc:246
-void train_wait ()
+void train_wait (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::train_wait);
-	const Ent self = game::self ();
 	float t0;
 	// if(self.wait)
 	if (self->wait != 0.0f)
@@ -560,7 +549,7 @@ void train_wait ()
 		t0 = self->ltime + self->wait;
 		self.set (&qfields::nextthink, t0);
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// else
 		// self.nextthink = self.ltime + 0.1;
 	}
@@ -574,11 +563,10 @@ void train_wait ()
 }
 
 // plats.qc:259
-void train_next ()
+void train_next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::train_next);
-	const Ent self = game::self ();
 	int targ;
 	// targ = find(world, targetname, self.target);
 	targ = bi::find (G->world, fld::targetname, self->target).ofs ();
@@ -603,25 +591,24 @@ void train_next ()
 		self.set (&qfields::wait, 0.0f);
 		// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// SUB_CalcMove (targ.origin - self.mins, self.speed, train_wait);
-	qc::SUB_CalcMove(E(targ)->origin - self->mins, self->speed, G->train_wait);
+	qc::SUB_CalcMove(self, E(targ)->origin - self->mins, self->speed, G->train_wait);
 	// };
 }
 
 // plats.qc:276
-void func_train_find ()
+void func_train_find (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_train_find);
-	const Ent self = game::self ();
 	int targ;
 	// targ = find(world, targetname, self.target);
 	targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// self.target = targ.target;
 	self.set (&qfields::target, E(targ)->target);
 	// setorigin(self, targ.origin - self.mins);
-	bi::setorigin (G->self, E(targ)->origin - self->mins);
+	bi::setorigin (self, E(targ)->origin - self->mins);
 	// if(!self.targetname)
 	if (QCPP_SNOT(self->targetname))
 	{
@@ -645,11 +632,10 @@ sounds
 
 */
 // plats.qc:301
-void func_train ()
+void func_train (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_train);
-	const Ent self = game::self ();
 	// if(!self.speed)
 	if (!QI(self->speed))
 	{
@@ -705,11 +691,11 @@ void func_train ()
 	// self.classname = "train";
 	self.set (&qfields::classname, QSTRS(56769, "train"));
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setsize(self, self.mins , self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// self.think = func_train_find;
@@ -721,11 +707,10 @@ void func_train ()
 This is used for the final bos
 */
 // plats.qc:346
-void misc_teleporttrain ()
+void misc_teleporttrain (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_teleporttrain);
-	const Ent self = game::self ();
 	// if(!self.speed)
 	if (!QI(self->speed))
 	{
@@ -761,11 +746,11 @@ void misc_teleporttrain ()
 	// precache_model2("progs/teleport.mdl");
 	bi::precache_model2 (QSTRS(56773, "progs/teleport.mdl"));
 	// setmodel(self, "progs/teleport.mdl");
-	bi::setmodel (G->self, QSTRS(56773, "progs/teleport.mdl"));
+	bi::setmodel (self, QSTRS(56773, "progs/teleport.mdl"));
 	// setsize(self, self.mins , self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// self.think = func_train_find;
@@ -780,31 +765,31 @@ namespace qct
 void plat_spawn_inside_trigger ()
 {
 	float *const qg = qcvm->globals;
-	qc::plat_spawn_inside_trigger ();
+	qc::plat_spawn_inside_trigger (game::self ());
 	QCPP_DONEG();
 }
 void plat_hit_top ()
 {
 	float *const qg = qcvm->globals;
-	qc::plat_hit_top ();
+	qc::plat_hit_top (game::self ());
 	QCPP_DONEG();
 }
 void plat_hit_bottom ()
 {
 	float *const qg = qcvm->globals;
-	qc::plat_hit_bottom ();
+	qc::plat_hit_bottom (game::self ());
 	QCPP_DONEG();
 }
 void plat_go_down ()
 {
 	float *const qg = qcvm->globals;
-	qc::plat_go_down ();
+	qc::plat_go_down (game::self ());
 	QCPP_DONEG();
 }
 void plat_go_up ()
 {
 	float *const qg = qcvm->globals;
-	qc::plat_go_up ();
+	qc::plat_go_up (game::self ());
 	QCPP_DONEG();
 }
 void plat_center_touch ()
@@ -816,7 +801,7 @@ void plat_center_touch ()
 void VR_NAV_CallLift ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_NAV_CallLift ();
+	qc::VR_NAV_CallLift (game::self ());
 	QCPP_DONEG();
 }
 void plat_outside_touch ()
@@ -828,7 +813,7 @@ void plat_outside_touch ()
 void plat_trigger_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::plat_trigger_use ();
+	qc::plat_trigger_use (game::self ());
 	QCPP_DONEG();
 }
 void plat_crush ()
@@ -840,13 +825,13 @@ void plat_crush ()
 void plat_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::plat_use ();
+	qc::plat_use (game::self ());
 	QCPP_DONEG();
 }
 void func_plat ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_plat ();
+	qc::func_plat (game::self ());
 	QCPP_DONEG();
 }
 void train_blocked ()
@@ -858,37 +843,37 @@ void train_blocked ()
 void train_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::train_use ();
+	qc::train_use (game::self ());
 	QCPP_DONEG();
 }
 void train_wait ()
 {
 	float *const qg = qcvm->globals;
-	qc::train_wait ();
+	qc::train_wait (game::self ());
 	QCPP_DONEG();
 }
 void train_next ()
 {
 	float *const qg = qcvm->globals;
-	qc::train_next ();
+	qc::train_next (game::self ());
 	QCPP_DONEG();
 }
 void func_train_find ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_train_find ();
+	qc::func_train_find (game::self ());
 	QCPP_DONEG();
 }
 void func_train ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_train ();
+	qc::func_train (game::self ());
 	QCPP_DONEG();
 }
 void misc_teleporttrain ()
 {
 	float *const qg = qcvm->globals;
-	qc::misc_teleporttrain ();
+	qc::misc_teleporttrain (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -160,7 +160,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 		{
 			const SelfScope selfScope (xAttacker);
 			// entity b = VR_Blow(hand);
-			b = qc::VR_Blow(hand).ofs ();
+			b = qc::VR_Blow(game::self (), hand).ofs ();
 			// self = oldSelf;
 		}
 		// sub = VR_Melee_Category(b.mh_kind, b.mh_thing);
@@ -184,7 +184,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 		{
 			const SelfScope selfScope2 (xAttacker);
 			// float decap = VR_Decap_Judge(xTarg, hand);
-			decap = qc::VR_Decap_Judge(xTarg, hand);
+			decap = qc::VR_Decap_Judge(game::self (), xTarg, hand);
 			// self = oldSelf2;
 		}
 		// if(decap >= 0)
@@ -206,11 +206,10 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 }
 
 // vr_motion.qc:125
-void VR_Motion_Sample (Ent xTarget)
+void VR_Motion_Sample (Ent self, Ent xTarget)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Motion_Sample);
-	const Ent self = game::self ();
 	float hand, t0, t1;
 	int pb, ternary, ternary_77503, bm, bo;
 	glm::vec3 to, d, oldForward, oldRight, oldUp, parry, guard, v0;
@@ -221,7 +220,7 @@ void VR_Motion_Sample (Ent xTarget)
 		frame.loop ();
 		if (!(hand < 2.0f)) break;
 		// entity pb = VR_Blow(hand);
-		pb = qc::VR_Blow(hand).ofs ();
+		pb = qc::VR_Blow(self, hand).ofs ();
 		// VR_Melee_LayoutOf(pb);
 		qc::VR_Melee_LayoutOf(Ent (pb));
 		// if(pb.mh_thing == VR_MTHING_SWORD)
@@ -327,7 +326,7 @@ void VR_Motion_Sample (Ent xTarget)
 			}
 			// if(VR_Parry_WeaponLine(self, hand))
 		}
-		t0 = qc::VR_Parry_WeaponLine(G->self, hand) != 0.0f;
+		t0 = qc::VR_Parry_WeaponLine(self, hand) != 0.0f;
 		if (QI(t0))
 		{
 			// motionvalue(hand == cVR_MainHand ? "m_butt" : "o_butt", vr_parry_butt);
@@ -381,13 +380,13 @@ void VR_Motion_Sample (Ent xTarget)
 	// vector parry = '0 0 0';
 	parry = glm::vec3(0.0f, 0.0f, 0.0f);
 	// parry_z = VR_Parry_ArmsCrossed(self, to);
-	parry.z = qc::VR_Parry_ArmsCrossed(G->self, to);
+	parry.z = qc::VR_Parry_ArmsCrossed(self, to);
 	// motionvalue("parry", parry);
 	bi::motionvalue (QSTRS(53815, "parry"), parry);
 	// entity bm = VR_Blow(cVR_MainHand);
-	bm = qc::VR_Blow(G->TRUE_).ofs ();
+	bm = qc::VR_Blow(self, G->TRUE_).ofs ();
 	// entity bo = VR_Blow(cVR_OffHand);
-	bo = qc::VR_Blow(G->cVR_OffHand).ofs ();
+	bo = qc::VR_Blow(self, G->cVR_OffHand).ofs ();
 	// vector guard = '-1 -1 0';
 	guard = glm::vec3(-1.0f, -1.0f, 0.0f);
 	// if(bm.mh_stance == 1)
@@ -443,12 +442,12 @@ void VR_Motion_Sample (Ent xTarget)
 	v0.z = F(OFS_RETURN);
 	bi::motionvalue (QSTRS(61310, "o_blow"), v0);
 	// VR_KdTrig_ChargeSample(); // (the shoulder charge's pose: `charge`, `charge_ok`)
-	qc::VR_KdTrig_ChargeSample();
+	qc::VR_KdTrig_ChargeSample(self);
 	// };
 }
 
 // vr_motion.qc:227
-void VR_Motion_Equip (float xHand, float xWid, float xFlags)
+void VR_Motion_Equip (Ent self, float xHand, float xWid, float xFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Motion_Equip);
@@ -463,14 +462,14 @@ void VR_Motion_Equip (float xHand, float xWid, float xFlags)
 	if (xWid != 0.0f)
 	{
 		// VR_WeaponUtil_EntAddWeapon(self, xWid);
-		qc::VR_WeaponUtil_EntAddWeapon(G->self, xWid);
+		qc::VR_WeaponUtil_EntAddWeapon(self, xWid);
 	}
 	// VRGiveEntWeapon(self, xHand, xWid, xFlags & QVR_WPNFLAG_USE_SECONDARY_AMMO, WeaponIdToBaseClipSize(xWid));
 	t0 = (float)((int)xFlags & (int)G->TRUE_);
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(xWid);
-	qc::VRGiveEntWeapon(G->self, xHand, xWid, t0, F(OFS_RETURN));
+	qc::VRGiveEntWeapon(self, xHand, xWid, t0, F(OFS_RETURN));
 	// W_SetCurrentAmmoFor(xHand);
-	qc::W_SetCurrentAmmoFor(xHand);
+	qc::W_SetCurrentAmmoFor(self, xHand);
 	// };
 }
 } // namespace qc
@@ -504,13 +503,13 @@ void VR_Motion_Hit ()
 void VR_Motion_Sample ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Motion_Sample (Ent (I(OFS_PARM0)));
+	qc::VR_Motion_Sample (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_Motion_Equip ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Motion_Equip (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_Motion_Equip (game::self (), F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 } // namespace qct

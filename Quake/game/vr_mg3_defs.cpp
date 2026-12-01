@@ -278,11 +278,10 @@ float MG3_RuneCount ()
 }
 
 // vr_mg3_defs.qc:130
-float MG3_RuneRemoved ()
+float MG3_RuneRemoved (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RuneRemoved);
-	const Ent self = game::self ();
 	float bit, n;
 	// if(!MG3_Campaign() || self.spawnflags < MG3_NOT_IF_0_RUNES) return FALSE;
 	if (!qc::MG3_Campaign() || self->spawnflags < G->QVR_VRBITS0_MAINHAND_BUSY_)
@@ -306,7 +305,7 @@ float MG3_RuneRemoved ()
 		return 0.0f;
 	}
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -782,7 +781,7 @@ void MG3_RuneCount ()
 void MG3_RuneRemoved ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_RuneRemoved ();
+	F(OFS_RETURN) = qc::MG3_RuneRemoved (game::self ());
 }
 void MG3_BloodyNightmare ()
 {

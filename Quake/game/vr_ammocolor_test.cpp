@@ -213,7 +213,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 		// VRSetEntWeaponClip(p, xHand, clip);
 		qc::VRSetEntWeaponClip(Ent (p), xHand, clip);
 		// W_SetCurrentAmmoFor(xHand);
-		qc::W_SetCurrentAmmoFor(xHand);
+		qc::W_SetCurrentAmmoFor(game::self (), xHand);
 		// updateAmmoCounters();
 		qc::updateAmmoCounters();
 		// self = os;
@@ -377,12 +377,12 @@ void VR_ACT_Start ()
 		{
 			const SelfScope selfScope{Ent (p)};
 			// setHolsterWeapon(QVR_HS_LEFT_HIP_HOLSTER, WID_FIST); // (the left hip emptied: the last case's gun, a start's axe)
-			qc::setHolsterWeapon(G->AID_LAVA_NAILS_, 0.0f);
+			qc::setHolsterWeapon(game::self (), G->AID_LAVA_NAILS_, 0.0f);
 			// setHolsterWeaponModel(QVR_HS_LEFT_HIP_HOLSTER, WeaponIdToModel(WID_FIST, 0));
 			I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f).id ();
-			qc::setHolsterWeaponModel(G->AID_LAVA_NAILS_, Str (QI(F(OFS_RETURN))));
+			qc::setHolsterWeaponModel(game::self (), G->AID_LAVA_NAILS_, Str (QI(F(OFS_RETURN))));
 			// setHolsterWeaponFlags(QVR_HS_LEFT_HIP_HOLSTER, 0);
-			qc::setHolsterWeaponFlags(G->AID_LAVA_NAILS_, 0.0f);
+			qc::setHolsterWeaponFlags(game::self (), G->AID_LAVA_NAILS_, 0.0f);
 			// VRSetEntHolsterWeaponInst(p, QVR_HS_LEFT_HIP_HOLSTER, world);
 			qc::VRSetEntHolsterWeaponInst(Ent (p), G->AID_LAVA_NAILS_, G->world);
 			// VRHolsterHandWeapon(p, vr_act_hand, QVR_HS_LEFT_HIP_HOLSTER); // (files the record under self)

@@ -7,9 +7,7 @@
 
 struct qgv_hip_water
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[2];
+	int _0[31];
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59

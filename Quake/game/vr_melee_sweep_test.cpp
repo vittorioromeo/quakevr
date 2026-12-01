@@ -163,7 +163,7 @@ void VR_MSWT_Probe (Ent b, float xThing, glm::vec3 xG0, glm::vec3 xA0, glm::vec3
 	// vr_msw_probe = TRUE;
 	G->vr_msw_probe = G->TRUE_;
 	// VR_Melee_Sweep(cVR_MainHand, b);
-	qc::VR_Melee_Sweep(G->TRUE_, b);
+	qc::VR_Melee_Sweep(game::self (), G->TRUE_, b);
 	// vr_msw_probe = FALSE;
 	G->vr_msw_probe = G->cVR_OffHand;
 	// };
@@ -611,7 +611,7 @@ void VR_Melee_SweepTest (Ent p)
 }
 
 // vr_melee_sweep_test.qc:281
-float VR_MSWT_LineProbe (Ent b, Ent xT, float xThing, glm::vec3 xD, float xBent, float xWidth)
+float VR_MSWT_LineProbe (Ent self, Ent b, Ent xT, float xThing, glm::vec3 xD, float xBent, float xWidth)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MSWT_LineProbe);
@@ -619,7 +619,7 @@ float VR_MSWT_LineProbe (Ent b, Ent xT, float xThing, glm::vec3 xD, float xBent,
 	int t0;
 	glm::vec3 v0, v1;
 	// VR_Melee_Line(self, cVR_MainHand, xThing); // (afresh: the sweep's own may have laid out another)
-	qc::VR_Melee_Line(G->self, G->TRUE_, xThing);
+	qc::VR_Melee_Line(self, G->TRUE_, xThing);
 	// float bend = vr_mline_bend;
 	bend = G->vr_mline_bend;
 	// if(!xBent)
@@ -684,7 +684,7 @@ float VR_MSWT_LineProbe (Ent b, Ent xT, float xThing, glm::vec3 xD, float xBent,
 	// vr_msw_probe = TRUE;
 	G->vr_msw_probe = G->TRUE_;
 	// VR_Melee_Sweep(cVR_MainHand, b);
-	qc::VR_Melee_Sweep(G->TRUE_, b);
+	qc::VR_Melee_Sweep(self, G->TRUE_, b);
 	// vr_msw_probe = FALSE;
 	G->vr_msw_probe = G->cVR_OffHand;
 	// return vr_msw_edge == xT;
@@ -815,15 +815,15 @@ void VR_Melee_BladeShapeTest (Ent p)
 		// setorigin(t, outer);
 		bi::setorigin (Ent (t), outer);
 		// float co = VR_MSWT_LineProbe(b, t, thing, d, TRUE, 1);
-		co = qc::VR_MSWT_LineProbe(Ent (b), Ent (t), thing, d, G->TRUE_, 1.0f);
+		co = qc::VR_MSWT_LineProbe(game::self (), Ent (b), Ent (t), thing, d, G->TRUE_, 1.0f);
 		// float so = VR_MSWT_LineProbe(b, t, thing, d, FALSE, 1);
-		so = qc::VR_MSWT_LineProbe(Ent (b), Ent (t), thing, d, G->cVR_OffHand, 1.0f);
+		so = qc::VR_MSWT_LineProbe(game::self (), Ent (b), Ent (t), thing, d, G->cVR_OffHand, 1.0f);
 		// setorigin(t, inner);
 		bi::setorigin (Ent (t), inner);
 		// float ci = VR_MSWT_LineProbe(b, t, thing, d, TRUE, 1);
-		ci = qc::VR_MSWT_LineProbe(Ent (b), Ent (t), thing, d, G->TRUE_, 1.0f);
+		ci = qc::VR_MSWT_LineProbe(game::self (), Ent (b), Ent (t), thing, d, G->TRUE_, 1.0f);
 		// float si = VR_MSWT_LineProbe(b, t, thing, d, FALSE, 1);
-		si = qc::VR_MSWT_LineProbe(Ent (b), Ent (t), thing, d, G->cVR_OffHand, 1.0f);
+		si = qc::VR_MSWT_LineProbe(game::self (), Ent (b), Ent (t), thing, d, G->cVR_OffHand, 1.0f);
 		// float ok = ((most > 2) && co && !so && !ci && si);
 		t0 = ((most > 2.0f) && co) && (!so);
 		ok = (t0 && (!ci)) && si;
@@ -853,9 +853,9 @@ void VR_Melee_BladeShapeTest (Ent p)
 	}
 	bi::setorigin (Ent (t), (far_ + (d * 0.5f)) + (a * ((rBase * 1.5f) + 1.0f)));
 	// float w1 = VR_MSWT_LineProbe(b, t, thing, d, TRUE, 1);
-	w1 = qc::VR_MSWT_LineProbe(Ent (b), Ent (t), thing, d, G->TRUE_, 1.0f);
+	w1 = qc::VR_MSWT_LineProbe(game::self (), Ent (b), Ent (t), thing, d, G->TRUE_, 1.0f);
 	// float ww = VR_MSWT_LineProbe(b, t, thing, d, TRUE, vr_mline_shape_y);
-	ww = qc::VR_MSWT_LineProbe(Ent (b), Ent (t), thing, d, G->TRUE_, G->vr_mline_shape.y);
+	ww = qc::VR_MSWT_LineProbe(game::self (), Ent (b), Ent (t), thing, d, G->TRUE_, G->vr_mline_shape.y);
 	// float wok = (!w1 && (vr_mline_shape_y < 2 || ww));
 	wok = !w1 && ((G->vr_mline_shape.y < 2.0f) || ww);
 	// vr_mline_shape_y, rBase * 1.5, w1, ww, wok ? "PASS" : "FAIL"));
@@ -929,7 +929,7 @@ float VR_MSWT_FistProbe (Ent b, Ent xT, glm::vec3 xGrip, glm::vec3 xFar, glm::ve
 	// vr_msw_probe = TRUE;
 	G->vr_msw_probe = G->TRUE_;
 	// VR_Melee_Sweep(cVR_MainHand, b);
-	qc::VR_Melee_Sweep(G->TRUE_, b);
+	qc::VR_Melee_Sweep(game::self (), G->TRUE_, b);
 	// vr_msw_probe = FALSE;
 	G->vr_msw_probe = G->cVR_OffHand;
 	// return vr_msw_edge == xT;
@@ -1132,7 +1132,7 @@ void VR_MMT_Frame (Ent b, glm::vec3 xG, glm::vec3 xA, float xLen, glm::vec3 xVel
 	// b.mh_hd_cy = '0 0 1';
 	QSETV3(b, fld::mh_hd_cy, 337658, glm::vec3(0.0f, 0.0f, 1.0f));
 	// vector v = VR_Blow_ToPlaySpace(xVel);
-	v = qc::VR_Blow_ToPlaySpace(xVel);
+	v = qc::VR_Blow_ToPlaySpace(game::self (), xVel);
 	// b.mh_vgrip = v;
 	QSETV3(b, fld::mh_vgrip, 337663, v);
 	// b.mh_vfar = v;
@@ -1157,7 +1157,7 @@ void VR_MMT_Frame (Ent b, glm::vec3 xG, glm::vec3 xA, float xLen, glm::vec3 xVel
 		// vr_msw_probe = TRUE; // (only what the sweep finds: vr_msw_*)
 		G->vr_msw_probe = G->TRUE_;
 		// VR_Melee_Sweep(h, b);
-		qc::VR_Melee_Sweep(h, b);
+		qc::VR_Melee_Sweep(game::self (), h, b);
 		// vr_msw_probe = FALSE;
 		G->vr_msw_probe = G->cVR_OffHand;
 		// return;
@@ -1180,15 +1180,15 @@ void VR_MMT_Frame (Ent b, glm::vec3 xG, glm::vec3 xA, float xLen, glm::vec3 xVel
 		// vr_msw_probe = TRUE; // (what the sweep finds, armed or not)
 		G->vr_msw_probe = G->TRUE_;
 		// VR_Melee_Sweep(h, b);
-		qc::VR_Melee_Sweep(h, b);
+		qc::VR_Melee_Sweep(game::self (), h, b);
 		// vr_msw_probe = FALSE;
 		G->vr_msw_probe = G->cVR_OffHand;
 		// vr_rib_n, vr_msw_edge.classname, vr_msw_edge_i, vr_msw_wall_i));
 		bi::bprint (bi::sprintf (QSTRS(61070, "meleemulti:   a frame (%g lines): the edge in %s (point %g),..."), G->vr_rib_n, E(G->vr_msw_edge)->classname.bits (), G->vr_msw_edge_i, G->vr_msw_wall_i));
 	}
 	// float struck = VR_Melee_StrikeAfter(h, b, VR_Melee_Sweep(h, b));
-	F(OFS_RETURN) = qc::VR_Melee_Sweep(h, b);
-	struck = qc::VR_Melee_StrikeAfter(h, b, F(OFS_RETURN));
+	F(OFS_RETURN) = qc::VR_Melee_Sweep(game::self (), h, b);
+	struck = qc::VR_Melee_StrikeAfter(game::self (), h, b, F(OFS_RETURN));
 	// if(cvar_hget(cvarh_developer))
 	t4 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 	if (QI(t4))
@@ -1232,7 +1232,7 @@ void VR_MMT_Start (Ent b, glm::vec3 xG, glm::vec3 xA)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MMT_Start);
 	// VRSetMeleeHitSoundPlayed(cVR_MainHand, FALSE);
-	qc::VRSetMeleeHitSoundPlayed(G->TRUE_, G->cVR_OffHand);
+	qc::VRSetMeleeHitSoundPlayed(game::self (), G->TRUE_, G->cVR_OffHand);
 	// b.mh_hit_ent = world;
 	b.set (&qfields::mh_hit_ent, G->world);
 	// b.mh_struck = world;
@@ -1531,7 +1531,7 @@ void VR_Melee_MultiTest (Ent p)
 	// self = p; // (VR_Blow: self's)
 	G->self = p;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_).ofs ();
+	b = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 	// b.mh_thing = thing; // (the mock's hands may be untracked: VR_Melee_Track left none)
 	Ent (b).set (&qfields::mh_thing, thing);
 	// b.mh_free = FALSE;
@@ -1794,7 +1794,7 @@ void VR_Melee_MultiTest (Ent p)
 		bi::bprint (QSTRS(61094, "meleemulti: the scene lacks a corpse, two live monsters or o..."));
 	}
 	// VRSetMeleeHitSoundPlayed(cVR_MainHand, FALSE);
-	qc::VRSetMeleeHitSoundPlayed(G->TRUE_, G->cVR_OffHand);
+	qc::VRSetMeleeHitSoundPlayed(game::self (), G->TRUE_, G->cVR_OffHand);
 	// VR_Melee_HitClear(b);
 	qc::VR_Melee_HitClear(Ent (b));
 	// b.mh_hit_ent = world;
@@ -1893,7 +1893,7 @@ float VR_MSWT_EndsProbe (Ent b, Ent xT, float xThing, glm::vec3 xGrip, glm::vec3
 	// vr_msw_probe = TRUE;
 	G->vr_msw_probe = G->TRUE_;
 	// VR_Melee_Sweep(cVR_MainHand, b);
-	qc::VR_Melee_Sweep(G->TRUE_, b);
+	qc::VR_Melee_Sweep(game::self (), G->TRUE_, b);
 	// vr_msw_probe = FALSE;
 	G->vr_msw_probe = G->cVR_OffHand;
 	// return vr_msw_edge == xT;
@@ -2227,7 +2227,7 @@ void VR_B1_Pick (float xI)
 }
 
 // vr_melee_sweep_test.qc:1007
-void VR_B1_Give (float xI)
+void VR_B1_Give (Ent self, float xI)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_B1_Give);
@@ -2242,14 +2242,14 @@ void VR_B1_Give (float xI)
 	// VR_B1_Pick(xI);
 	qc::VR_B1_Pick(xI);
 	// VRSetEntWeapon(self, cVR_MainHand, vr_b1_wid);
-	qc::VRSetEntWeapon(G->self, G->TRUE_, G->vr_b1_wid);
+	qc::VRSetEntWeapon(self, G->TRUE_, G->vr_b1_wid);
 	// VRSetEntWeaponFlags(self, cVR_MainHand, vr_b1_flags);
-	qc::VRSetEntWeaponFlags(G->self, G->TRUE_, G->vr_b1_flags);
+	qc::VRSetEntWeaponFlags(self, G->TRUE_, G->vr_b1_flags);
 	// VRSetEntWeaponInst(self, cVR_MainHand, WeaponInst_New(0));
 	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
-	qc::VRSetEntWeaponInst(G->self, G->TRUE_, Ent (QI(F(OFS_RETURN))));
+	qc::VRSetEntWeaponInst(self, G->TRUE_, Ent (QI(F(OFS_RETURN))));
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor(G->TRUE_);
+	qc::W_SetCurrentAmmoFor(self, G->TRUE_);
 	// };
 }
 
@@ -2260,7 +2260,7 @@ float VR_B1_DecapShapeNo (float xThing, float xOwn, float xF)
 	const FnFrame frame (fnum::VR_B1_DecapShapeNo);
 	int b, t0;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_).ofs ();
+	b = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 	// b.mh_thing = xThing;
 	Ent (b).set (&qfields::mh_thing, xThing);
 	// b.mh_grip = vr_mline_grip;
@@ -2470,7 +2470,7 @@ void VR_B1_Frame (Ent p)
 	}
 	else
 	{
-		qc::VR_B1_Give(G->vr_b1_i + 1.0f);
+		qc::VR_B1_Give(game::self (), G->vr_b1_i + 1.0f);
 		// self = was;
 	}
 	G->self = Ent (was);
@@ -2565,7 +2565,7 @@ void VR_Melee_SweepTestFrame ()
 		// self = p;
 		const SelfScope selfScope{Ent (p)};
 		// VR_B1_Give(0);
-		qc::VR_B1_Give(0.0f);
+		qc::VR_B1_Give(game::self (), 0.0f);
 		// self = was;
 		// };
 		return;
@@ -2594,7 +2594,7 @@ void VR_Melee_SweepTest ()
 void VR_MSWT_LineProbe ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_MSWT_LineProbe (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), QV(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
+	F(OFS_RETURN) = qc::VR_MSWT_LineProbe (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), QV(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
 }
 void VR_Melee_BladeShapeTest ()
 {
@@ -2671,7 +2671,7 @@ void VR_B1_Pick ()
 void VR_B1_Give ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_B1_Give (F(OFS_PARM0));
+	qc::VR_B1_Give (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void VR_B1_DecapShapeNo ()

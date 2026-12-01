@@ -38,11 +38,10 @@ namespace qc
 {
 
 // vr_mg_func_bob.qc:25
-glm::vec3 MG_func_bob_GetPositionForAngle (float an)
+glm::vec3 MG_func_bob_GetPositionForAngle (Ent self, float an)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_bob_GetPositionForAngle);
-	const Ent self = game::self ();
 	float dd, ddc;
 	glm::vec3 offs;
 	// self.count += (an);
@@ -83,28 +82,26 @@ void MG_func_bob_blocked ()
 }
 
 // vr_mg_func_bob.qc:53
-void MG_func_bob_tick (float dt)
+void MG_func_bob_tick (Ent self, float dt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_bob_tick);
-	const Ent self = game::self ();
 	glm::vec3 offs;
 	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * dt);
-	offs = qc::MG_func_bob_GetPositionForAngle(self->avelocity.x * dt);
+	offs = qc::MG_func_bob_GetPositionForAngle(self, self->avelocity.x * dt);
 	// setorigin(self, offs);
-	bi::setorigin (G->self, offs);
+	bi::setorigin (self, offs);
 	// }
 }
 
 // vr_mg_func_bob.qc:59
-void MG_func_bob_think ()
+void MG_func_bob_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_bob_think);
-	const Ent self = game::self ();
 	glm::vec3 offs, diff;
 	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * FUNC_BOB_THINKINTERVAL);
-	offs = qc::MG_func_bob_GetPositionForAngle(self->avelocity.x * G->VR_MELEE_FREE_GRIP_);
+	offs = qc::MG_func_bob_GetPositionForAngle(self, self->avelocity.x * G->VR_MELEE_FREE_GRIP_);
 	// vector diff = offs - self.origin;
 	diff = offs - self->origin;
 	// self.velocity = diff * (1/FUNC_BOB_THINKINTERVAL);
@@ -115,11 +112,10 @@ void MG_func_bob_think ()
 }
 
 // vr_mg_func_bob.qc:68
-void MG_func_bob_use ()
+void MG_func_bob_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_bob_use);
-	const Ent self = game::self ();
 	// if(self.state)
 	if (self->state != 0.0f)
 	{
@@ -135,7 +131,7 @@ void MG_func_bob_use ()
 		}
 		else
 		{
-			qc::MG_RemoveFrameTickEntity(G->self);
+			qc::MG_RemoveFrameTickEntity(self);
 			// else
 			// if(self.solid)
 		}
@@ -143,13 +139,13 @@ void MG_func_bob_use ()
 	else if (self->solid != 0.0f)
 	{
 		// MG_func_bob_think();
-		qc::MG_func_bob_think();
+		qc::MG_func_bob_think(self);
 		// else
 		// MG_RegisterFrameTickEntity(self);
 	}
 	else
 	{
-		qc::MG_RegisterFrameTickEntity(G->self);
+		qc::MG_RegisterFrameTickEntity(self);
 		// self.state = 1 - self.state;
 	}
 	self.set (&qfields::state, 1.0f - self->state);
@@ -157,22 +153,21 @@ void MG_func_bob_use ()
 }
 
 // vr_mg_func_bob.qc:96
-void func_bob ()
+void func_bob (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_bob);
-	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard();
+	t0 = qc::MG_WorldGuard(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// setmodel(self, self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// setorigin(self, self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// if(!self.dest) self.dest = '0 0 64';
 	if (qvnot(self->dest))
 	{
@@ -189,7 +184,7 @@ void func_bob ()
 		self.set (&qfields::dmg, 1.0f);
 	}
 	// self.avelocity_x = 360 / self.wait;
-	QSETF(G->self, fld::avelocity_x, 148777, 360.0f / self->wait);
+	QSETF(self, fld::avelocity_x, 148777, 360.0f / self->wait);
 	// self.count = 360 * self.delay;
 	self.set (&qfields::count, 360.0f * self->delay);
 	// self.use = MG_func_bob_use;
@@ -217,12 +212,12 @@ void func_bob ()
 		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setorigin(self, self.origin); // link after setting collision type, even while stopped
 	}
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// if(self.spawnflags & FUNC_BOB_START_ON)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// MG_func_bob_use();
-		qc::MG_func_bob_use();
+		qc::MG_func_bob_use(self);
 	}
 	// }
 }
@@ -234,7 +229,7 @@ namespace qct
 void MG_func_bob_GetPositionForAngle ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::MG_func_bob_GetPositionForAngle (F(OFS_PARM0));
+	const glm::vec3 r = qc::MG_func_bob_GetPositionForAngle (game::self (), F(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 void MG_func_bob_blocked ()
@@ -246,25 +241,25 @@ void MG_func_bob_blocked ()
 void MG_func_bob_tick ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_func_bob_tick (F(OFS_PARM0));
+	qc::MG_func_bob_tick (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void MG_func_bob_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_func_bob_think ();
+	qc::MG_func_bob_think (game::self ());
 	QCPP_DONEG();
 }
 void MG_func_bob_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_func_bob_use ();
+	qc::MG_func_bob_use (game::self ());
 	QCPP_DONEG();
 }
 void func_bob ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_bob ();
+	qc::func_bob (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

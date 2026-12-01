@@ -200,12 +200,12 @@ void VR_RST_Frame ()
 }
 
 // vr_rigseq_test.qc:110
-void VR_RST_TauntEvent (Str seq, Str ev, float frame)
+void VR_RST_TauntEvent (Ent self, Str seq, Str ev, float frame)
 {
 	QCPP_ENTERF(21587);
 	float dt;
 	// float dt = time - self.vr_rigseq_t0;
-	dt = G->time - E(G->self)->vr_rigseq_t0;
+	dt = G->time - E(self)->vr_rigseq_t0;
 	// VR_AGT_Print(sprintf("taunt: event %s at frame %g, %.3f s after its start", ev, frame, dt));
 	qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(75162, "taunt: event %s at frame %g, %.3f s after its start"), ev, frame, dt).bits ())));
 	// if(ev == "shout" && !vr_rst_shout)
@@ -221,7 +221,7 @@ void VR_RST_TauntEvent (Str seq, Str ev, float frame)
 		G->vr_rst_tend = dt;
 	}
 	// VR_AG_SeqEvent(seq, ev, frame);
-	qc::VR_AG_SeqEvent(game::self (), seq, ev, frame);
+	qc::VR_AG_SeqEvent(self, seq, ev, frame);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -356,11 +356,10 @@ void VR_RST_TauntFrame ()
 }
 
 // vr_rigseq_test.qc:194
-void VR_RST_HoldThink ()
+void VR_RST_HoldThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RST_HoldThink);
-	const Ent self = game::self ();
 	// self.frame = vr_rst_hold;
 	self.set (&qfields::frame, G->vr_rst_hold);
 	// self.velocity = '0 0 0';
@@ -528,7 +527,7 @@ void VR_RST_Frame ()
 void VR_RST_TauntEvent ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RST_TauntEvent (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::VR_RST_TauntEvent (game::self (), Str (I(OFS_PARM0)), Str (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_RST_TauntFrame ()
@@ -540,7 +539,7 @@ void VR_RST_TauntFrame ()
 void VR_RST_HoldThink ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RST_HoldThink ();
+	qc::VR_RST_HoldThink (game::self ());
 	QCPP_DONEG();
 }
 void VR_RST_KeysFrame ()

@@ -7,7 +7,7 @@
 
 namespace qc
 {
-void ad_pyro_soundreset ();
+void ad_pyro_soundreset (game::Ent);
 void ad_pyro_stand1 ();
 void ad_pyro_stand2 ();
 void ad_pyro_stand3 ();
@@ -40,14 +40,14 @@ void ad_pyro_run6 ();
 void ad_pyro_run7 ();
 void ad_pyro_run8 ();
 void ad_pyroflame_touch ();
-void ad_pyroflame_think ();
-void ad_pyroflame_spawn (glm::vec3, glm::vec3);
-void ad_pyro_fire ();
+void ad_pyroflame_think (game::Ent);
+void ad_pyroflame_spawn (game::Ent, glm::vec3, glm::vec3);
+void ad_pyro_fire (game::Ent);
 void ad_pyro_atk1 ();
 void ad_pyro_atk2 ();
-void ad_pyro_atk3 ();
-void ad_pyro_atk4 ();
-void ad_pyro_atk5 ();
+void ad_pyro_atk3 (game::Ent);
+void ad_pyro_atk4 (game::Ent);
+void ad_pyro_atk5 (game::Ent);
 void ad_pyro_paina1 ();
 void ad_pyro_paina2 ();
 void ad_pyro_paina3 ();
@@ -65,7 +65,7 @@ void ad_pyro_painc5 ();
 void ad_pyro_painc6 ();
 void ad_pyro_painc7 ();
 void ad_pyro_painc8 ();
-void ad_pyro_pain (game::Ent, game::Ent, float);
+void ad_pyro_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_pyro_die1 ();
 void ad_pyro_die2 ();
 void ad_pyro_die3 ();

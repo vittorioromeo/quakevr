@@ -132,7 +132,7 @@ void VR_MonstersTest_Run (float xRequest)
 					// self = e;
 					G->self = game::Ent (e);
 					// if(AD_TestWake(p)) acted++; // AD support: AD's monsters by AD's AI
-					t0 = qc::AD_TestWake(Ent (p)) != 0.0f;
+					t0 = qc::AD_TestWake(game::self (), Ent (p)) != 0.0f;
 					if (QI(t0))
 					{
 						acted = acted + 1.0f;

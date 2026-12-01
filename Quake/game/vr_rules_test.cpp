@@ -225,7 +225,7 @@ float VR_RN_TestArmor (Ent p, float type, float have, float xType, float xValue)
 }
 
 // vr_rules_test.qc:96
-void VR_RN_TestRot ()
+void VR_RN_TestRot (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_TestRot);
@@ -271,7 +271,7 @@ void VR_RN_TestRot ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -555,7 +555,7 @@ void VR_RN_TestArmor ()
 void VR_RN_TestRot ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RN_TestRot ();
+	qc::VR_RN_TestRot (game::self ());
 	QCPP_DONEG();
 }
 void VR_RN_Test ()

@@ -160,7 +160,7 @@ Ent MG1_ReturnSpawn ()
 }
 
 // vr_mg_hub.qc:40
-void info_player_start_hub ()
+void info_player_start_hub (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_player_start_hub);
@@ -169,7 +169,7 @@ void info_player_start_hub ()
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 	}
 }
 
@@ -177,18 +177,18 @@ void info_player_start_hub ()
 Machine-specific authored progression.
 */
 // vr_mg_hub.qc:44
-void hub_trigger_changelevel ()
+void hub_trigger_changelevel (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hub_trigger_changelevel);
 	// if(!MG1_Campaign() || (serverflags & 31) != 31) { remove(self); return; }
 	if (!qc::MG1_Campaign() || (float)((int)G->serverflags & (int)31.0f) != 31.0f)
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// trigger_changelevel();
-	qc::trigger_changelevel();
+	qc::trigger_changelevel(self);
 	// };
 }
 
@@ -229,7 +229,7 @@ void MG1_sigil_touch ()
 	game::self ().set (&qfields::solid, 0.0f);
 	game::self ().set (&qfields::model, G->string_null);
 	// MGH_RuneHunger();
-	qc::MGH_RuneHunger();
+	qc::MGH_RuneHunger(game::self ());
 	// float rune = self.spawnflags & 31;
 	rune = (float)((int)E(G->self)->spawnflags & (int)31.0f);
 	// serverflags = serverflags | rune | (rune * 64);
@@ -241,11 +241,10 @@ void MG1_sigil_touch ()
 }
 
 // vr_mg_hub.qc:60
-void MG1_item_sigil ()
+void MG1_item_sigil (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_item_sigil);
-	const Ent self = game::self ();
 	float t1 = F(80529); // (read before written on a path: the VM's slot)
 	float bit, i, t0;
 	int mdl, ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511;
@@ -319,7 +318,7 @@ void MG1_item_sigil ()
 	mdl = ternary;
 	// precache_model(mdl); setmodel(self, mdl);
 	bi::precache_model (Str (mdl));
-	bi::setmodel (G->self, Str (mdl));
+	bi::setmodel (self, Str (mdl));
 	// self.netname = i == 1 ? "$qc_mg1_pickup_rune1" : i == 2 ? "$qc_mg1_pickup_rune2" : i == 3 ? "$qc_mg1_pickup_rune3" : i == 4 ? "$qc_mg1_pickup_rune4" : i == 5 ? 
 	if (i == 1.0f)
 	{
@@ -365,19 +364,18 @@ void MG1_item_sigil ()
 	// self.handtouch = MG1_sigil_touch;
 	self.set (&qfields::handtouch, G->MG1_sigil_touch);
 	// setsize(self, '-16 -16 -24', '16 16 32'); StartItem();
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
-	qc::StartItem();
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	qc::StartItem(self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
-	qc::VR_PickupObj_Mark(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::VR_PickupObj_Mark(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
 // vr_mg_hub.qc:74
-void MG1_ElectrodePressed ()
+void MG1_ElectrodePressed (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_ElectrodePressed);
-	const Ent self = game::self ();
 	int t;
 	// self.MG1_electrode_pressed = TRUE;
 	self.set (&qfields::MG1_electrode_pressed, G->TRUE_);
@@ -409,7 +407,7 @@ void MG1_ElectrodePressed ()
 Machine-specific authored progression.
 */
 // vr_mg_hub.qc:86
-void mge2m2_electrode_target ()
+void mge2m2_electrode_target (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mge2m2_electrode_target);
@@ -418,7 +416,7 @@ void mge2m2_electrode_target ()
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 	}
 }
 
@@ -426,7 +424,7 @@ void mge2m2_electrode_target ()
 Machine-specific authored progression.
 */
 // vr_mg_hub.qc:90
-void mge2m2_electrode_button ()
+void mge2m2_electrode_button (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mge2m2_electrode_button);
@@ -435,10 +433,10 @@ void mge2m2_electrode_button ()
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
-	qc::func_button();
+	qc::func_button(self);
 }
 
 // vr_mg_hub.qc:91
@@ -492,28 +490,26 @@ void mge2m2_rune_egg_opener_use ()
 Machine-specific authored progression.
 */
 // vr_mg_hub.qc:108
-void mge2m2_rune_egg_opener ()
+void mge2m2_rune_egg_opener (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mge2m2_rune_egg_opener);
-	const Ent self = game::self ();
 	float t0;
 	// void() mge2m2_rune_egg_opener = { if(!MG1_Campaign()) { remove(self); return; } self.use = mge2m2_rune_egg_opener_use; };
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	self.set (&qfields::use, G->mge2m2_rune_egg_opener_use);
 }
 
 // vr_mg_hub.qc:109
-void mge2m2_rune_pickup_fixer_use ()
+void mge2m2_rune_pickup_fixer_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mge2m2_rune_pickup_fixer_use);
-	const Ent self = game::self ();
 	float locked;
 	int rune;
 	// float locked = !self.state;
@@ -542,17 +538,16 @@ void mge2m2_rune_pickup_fixer_use ()
 Machine-specific authored progression.
 */
 // vr_mg_hub.qc:123
-void mge2m2_rune_pickup_fixer ()
+void mge2m2_rune_pickup_fixer (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mge2m2_rune_pickup_fixer);
-	const Ent self = game::self ();
 	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// self.use = mge2m2_rune_pickup_fixer_use; self.think = mge2m2_rune_pickup_fixer_use; self.nextthink = time + 0.8;
@@ -575,18 +570,17 @@ void misc_rune_indicator_use ()
 }
 
 // vr_mg_hub.qc:138
-void misc_rune_indicator ()
+void misc_rune_indicator (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_rune_indicator);
-	const Ent self = game::self ();
 	float active, ternary, t0;
 	int mdl;
 	// if(!MG1_Campaign()) { remove(self); return; }
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// float active = self.spawnflags & MG1_RUNE_INDICATOR_ACTIVE ? TRUE : FALSE;
@@ -663,7 +657,7 @@ void misc_rune_indicator ()
 	// precache_model (mdl);
 	bi::precache_model (Str (mdl));
 	// setmodel (self, mdl);
-	bi::setmodel (G->self, Str (mdl));
+	bi::setmodel (self, Str (mdl));
 	// self.use = misc_rune_indicator_use;
 	self.set (&qfields::use, G->misc_rune_indicator_use);
 	// if(((self.spawnflags & serverflags) == self.spawnflags) || active )
@@ -714,13 +708,13 @@ void MG1_ReturnSpawn ()
 void info_player_start_hub ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_player_start_hub ();
+	qc::info_player_start_hub (game::self ());
 	QCPP_DONEG();
 }
 void hub_trigger_changelevel ()
 {
 	float *const qg = qcvm->globals;
-	qc::hub_trigger_changelevel ();
+	qc::hub_trigger_changelevel (game::self ());
 	QCPP_DONEG();
 }
 void MG1_sigil_touch ()
@@ -732,25 +726,25 @@ void MG1_sigil_touch ()
 void MG1_item_sigil ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG1_item_sigil ();
+	qc::MG1_item_sigil (game::self ());
 	QCPP_DONEG();
 }
 void MG1_ElectrodePressed ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG1_ElectrodePressed ();
+	qc::MG1_ElectrodePressed (game::self ());
 	QCPP_DONEG();
 }
 void mge2m2_electrode_target ()
 {
 	float *const qg = qcvm->globals;
-	qc::mge2m2_electrode_target ();
+	qc::mge2m2_electrode_target (game::self ());
 	QCPP_DONEG();
 }
 void mge2m2_electrode_button ()
 {
 	float *const qg = qcvm->globals;
-	qc::mge2m2_electrode_button ();
+	qc::mge2m2_electrode_button (game::self ());
 	QCPP_DONEG();
 }
 void mge2m2_rune_egg_opener_use ()
@@ -762,19 +756,19 @@ void mge2m2_rune_egg_opener_use ()
 void mge2m2_rune_egg_opener ()
 {
 	float *const qg = qcvm->globals;
-	qc::mge2m2_rune_egg_opener ();
+	qc::mge2m2_rune_egg_opener (game::self ());
 	QCPP_DONEG();
 }
 void mge2m2_rune_pickup_fixer_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::mge2m2_rune_pickup_fixer_use ();
+	qc::mge2m2_rune_pickup_fixer_use (game::self ());
 	QCPP_DONEG();
 }
 void mge2m2_rune_pickup_fixer ()
 {
 	float *const qg = qcvm->globals;
-	qc::mge2m2_rune_pickup_fixer ();
+	qc::mge2m2_rune_pickup_fixer (game::self ());
 	QCPP_DONEG();
 }
 void misc_rune_indicator_use ()
@@ -786,7 +780,7 @@ void misc_rune_indicator_use ()
 void misc_rune_indicator ()
 {
 	float *const qg = qcvm->globals;
-	qc::misc_rune_indicator ();
+	qc::misc_rune_indicator (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

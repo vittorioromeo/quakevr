@@ -118,7 +118,7 @@ void AD_WorldTest (float request, Ent p)
 			// button.ad_estate = ad_ESTATE_ON;
 			Ent (button).set (&qfields::ad_estate, G->TRUE_);
 			// ad_func_button_done();
-			qc::ad_func_button_done();
+			qc::ad_func_button_done(game::self ());
 			// setorigin(button, button.pos1);
 			bi::setorigin (Ent (button), E(button)->pos1);
 			// if(mode == 0) button.handtouch();
@@ -201,7 +201,7 @@ void AD_WorldTest (float request, Ent p)
 		// button.ad_estate = estate;
 		Ent (button).set (&qfields::ad_estate, estate);
 		// ad_func_button_done(); setorigin(button, button.pos1);
-		qc::ad_func_button_done();
+		qc::ad_func_button_done(game::self ());
 		bi::setorigin (Ent (button), E(button)->pos1);
 		// p.vrbits0 = savedbits; p.handpos = savedhand; p.handrot = savedrot;
 		p.set (&qfields::vrbits0, savedbits);
@@ -351,7 +351,7 @@ void AD_WorldTest (float request, Ent p)
 		Ent (placed).set (&qfields::spawnflags, 17.0f);
 		// self = placed; ad_item_backpack(); ad_item_backpack_setup();
 		G->self = Ent (placed);
-		qc::ad_item_backpack();
+		qc::ad_item_backpack(game::self ());
 		qc::ad_item_backpack_setup();
 		// placed.ad_attack_finished = 0; ad_item_on();
 		Ent (placed).set (&qfields::ad_attack_finished, 0.0f);
@@ -359,7 +359,7 @@ void AD_WorldTest (float request, Ent p)
 		// vector firstsize = placed.maxs - placed.mins;
 		firstsize = E(placed)->maxs - E(placed)->mins;
 		// ad_item_off(); ad_item_on();
-		qc::ad_item_off();
+		qc::ad_item_off(game::self ());
 		qc::ad_item_on();
 		// placed.vr_rigid && placed.touch == forcegrabbable_touch && placed.handtouch == VR_Carry_Handtouch,
 		t9 = E(placed)->vr_rigid;
@@ -447,10 +447,10 @@ void AD_WorldTest (float request, Ent p)
 				Ent (ladder).set (&qfields::spawnflags, ternary_77543);
 				// self = ladder; ad_trigger_ladder_fire();
 				G->self = Ent (ladder);
-				qc::ad_trigger_ladder_fire();
+				qc::ad_trigger_ladder_fire(game::self ());
 				// self = p; AD_PlayerPreThink();
 				G->self = p;
-				qc::AD_PlayerPreThink();
+				qc::AD_PlayerPreThink(game::self ());
 				// p.ad_onladder, p.gravity));
 				bi::bprint (bi::sprintf (QSTRS(70443, "adworld: ladder cfg %g mode %g velocity %v state %g gravity ..."), cfg, mode_77542, E(p)->velocity, E(p)->ad_onladder, E(p)->gravity));
 				// if(p.vr_ad_laddergravity) p.gravity = p.vr_ad_laddergravity;

@@ -237,7 +237,7 @@ void rknight_shot (float xOffset, float xVariant)
 	if (!QI(xVariant))
 	{
 		// vector offang = vectoangles(VR_AI_Origin(self.enemy) - self.origin);
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 		offang = bi::vectoangles (QV(OFS_RETURN) - self->origin);
 		// offang_y = offang_y + xOffset * 6;
 		offang.y = offang.y + (xOffset * 6.0f);
@@ -264,7 +264,7 @@ void rknight_shot (float xOffset, float xVariant)
 		v0 = v0 + (self->size * 0.5f);
 		org = v0 + (G->v_forward * 10.0f);
 		// vec = normalize(VR_AI_Origin(self.enemy) - self.origin);
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 		vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
 		// float nudge = 0.017 * xOffset * 6; // (0.017: a degree)
 		nudge = (0.0170000009f * xOffset) * 6.0f;
@@ -295,7 +295,7 @@ void rknight_shot (float xOffset, float xVariant)
 		vec = qbi::normalize(vec);
 		// if(!VR_AI_ShotReady(org))
 	}
-	t4 = qc::VR_AI_ShotReady(org);
+	t4 = qc::VR_AI_ShotReady(self, org);
 	if (!QI(t4))
 	{
 		// return;
@@ -330,7 +330,7 @@ void rknight_shot (float xOffset, float xVariant)
 }
 
 // vr_mg3_rknight.qc:157
-void rk_idle_sound ()
+void rk_idle_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rk_idle_sound);
@@ -345,19 +345,19 @@ void rk_idle_sound ()
 		// if(r < 0.3) { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_02.wav", 1, ATTN_NORM); }
 		if (r < 0.300000012f)
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63001, "owned/mg3/rknight/idle_02.wav"), 1.0f, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(63001, "owned/mg3/rknight/idle_02.wav"), 1.0f, G->TRUE_);
 			// };
 			return;
 		}
 		// else if(r < 0.6) { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_03.wav", 1, ATTN_NORM); }
 		if (r < 0.600000024f)
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63002, "owned/mg3/rknight/idle_03.wav"), 1.0f, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(63002, "owned/mg3/rknight/idle_03.wav"), 1.0f, G->TRUE_);
 			// };
 			return;
 		}
 		// else { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_05.wav", 1, ATTN_NORM); }
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63003, "owned/mg3/rknight/idle_05.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(63003, "owned/mg3/rknight/idle_05.wav"), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -477,7 +477,7 @@ void rknight_walk1 ()
 	const FnFrame frame (fnum::rknight_walk1);
 	// void() rknight_walk1 =[ $walk1, rknight_walk2 ] {rk_idle_sound(); ai_walk(2);};
 	QCPP_STATE(9.0f, G->rknight_walk2);
-	qc::rk_idle_sound ();
+	qc::rk_idle_sound (game::self ());
 	qc::ai_walk (2.0f);
 }
 
@@ -678,7 +678,7 @@ void rknight_runb1 ()
 	const FnFrame frame (fnum::rknight_runb1);
 	// void() rknight_runb1 =[ $walk1, rknight_runb2 ] {rk_idle_sound(); ai_run(2);};
 	QCPP_STATE(9.0f, G->rknight_runb2);
-	qc::rk_idle_sound ();
+	qc::rk_idle_sound (game::self ());
 	qc::ai_run (2.0f);
 }
 
@@ -879,7 +879,7 @@ void rknight_run1 ()
 	const FnFrame frame (fnum::rknight_run1);
 	// void() rknight_run1 =[ $run1, rknight_run2 ] {rk_idle_sound(); ai_run(20);};
 	QCPP_STATE(29.0f, G->rknight_run2);
-	qc::rk_idle_sound ();
+	qc::rk_idle_sound (game::self ());
 	qc::ai_run (20.0f);
 }
 
@@ -972,7 +972,7 @@ void rknight_run ()
 }
 
 // vr_mg3_rknight.qc:252
-void rknight_pain_sound ()
+void rknight_pain_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_pain_sound);
@@ -982,19 +982,19 @@ void rknight_pain_sound ()
 	// if(r < 0.3) { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_01.wav", 1, ATTN_NORM); }
 	if (r < 0.300000012f)
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63008, "owned/mg3/rknight/pain_01.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(63008, "owned/mg3/rknight/pain_01.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if(r < 0.6) { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_02.wav", 1, ATTN_NORM); }
 	if (r < 0.600000024f)
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63009, "owned/mg3/rknight/pain_02.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(63009, "owned/mg3/rknight/pain_02.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_03.wav", 1, ATTN_NORM); }
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63010, "owned/mg3/rknight/pain_03.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(63010, "owned/mg3/rknight/pain_03.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1005,7 +1005,7 @@ void rknight_pain1 ()
 	const FnFrame frame (fnum::rknight_pain1);
 	// void() rknight_pain1 =[ $pain1, rknight_pain2 ] {rknight_pain_sound();};
 	QCPP_STATE(37.0f, G->rknight_pain2);
-	qc::rknight_pain_sound ();
+	qc::rknight_pain_sound (game::self ());
 }
 
 // vr_mg3_rknight.qc:260
@@ -1045,11 +1045,10 @@ void rknight_pain5 ()
 }
 
 // vr_mg3_rknight.qc:266
-void rknight_pain (Ent, float damage)
+void rknight_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_pain);
-	const Ent self = game::self ();
 	float t0;
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
@@ -1082,31 +1081,30 @@ void rknight_pain (Ent, float damage)
 }
 
 // vr_mg3_rknight.qc:287
-void rknight_die1 ()
+void rknight_die1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_die1);
 	// void() rknight_die1 =[ $death1, rknight_die2 ] {ai_forward(10);};
 	QCPP_STATE(42.0f, G->rknight_die2);
-	qc::ai_forward (game::self (), 10.0f);
+	qc::ai_forward (self, 10.0f);
 }
 
 // vr_mg3_rknight.qc:288
-void rknight_die2 ()
+void rknight_die2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_die2);
 	// void() rknight_die2 =[ $death2, rknight_die3 ] {ai_forward(8);};
 	QCPP_STATE(43.0f, G->rknight_die3);
-	qc::ai_forward (game::self (), 8.0f);
+	qc::ai_forward (self, 8.0f);
 }
 
 // vr_mg3_rknight.qc:289
-void rknight_die3 ()
+void rknight_die3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_die3);
-	const Ent self = game::self ();
 	// void() rknight_die3 =[ $death3, rknight_die4 ] {self.solid = SOLID_NOT; ai_forward(7);};
 	QCPP_STATE(44.0f, G->rknight_die4);
 	self.set (&qfields::solid, 0.0f);
@@ -1150,23 +1148,23 @@ void rknight_die7 ()
 }
 
 // vr_mg3_rknight.qc:294
-void rknight_die8 ()
+void rknight_die8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_die8);
 	// void() rknight_die8 =[ $death8, rknight_die9 ] {ai_forward(10);};
 	QCPP_STATE(49.0f, G->rknight_die9);
-	qc::ai_forward (game::self (), 10.0f);
+	qc::ai_forward (self, 10.0f);
 }
 
 // vr_mg3_rknight.qc:295
-void rknight_die9 ()
+void rknight_die9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_die9);
 	// void() rknight_die9 =[ $death9, rknight_die10 ] {ai_forward(11);};
 	QCPP_STATE(50.0f, G->rknight_die10);
-	qc::ai_forward (game::self (), 11.0f);
+	qc::ai_forward (self, 11.0f);
 }
 
 // vr_mg3_rknight.qc:296
@@ -1216,11 +1214,10 @@ void rknight_dieb2 ()
 }
 
 // vr_mg3_rknight.qc:302
-void rknight_dieb3 ()
+void rknight_dieb3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_dieb3);
-	const Ent self = game::self ();
 	// void() rknight_dieb3 =[ $deathb3, rknight_dieb4 ] {self.solid = SOLID_NOT;};
 	QCPP_STATE(56.0f, G->rknight_dieb4);
 	self.set (&qfields::solid, 0.0f);
@@ -1282,26 +1279,25 @@ void rknight_dieb9 ()
 }
 
 // vr_mg3_rknight.qc:311
-void rknight_die ()
+void rknight_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_die);
-	const Ent self = game::self ();
 	float t0;
 	int ternary;
 	// if(self.health < -40)
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), self->health);
 		// ThrowHead("progs/h_hellkn.mdl", self.health);
-		qc::ThrowHead(QSTRS(53710, "progs/h_hellkn.mdl"), self->health);
+		qc::ThrowHead(self, QSTRS(53710, "progs/h_hellkn.mdl"), self->health);
 		// return;
 		return;
 	}
@@ -1315,13 +1311,13 @@ void rknight_die ()
 	{
 		ternary = QSTR(63005, "owned/mg3/rknight/death_02.wav");
 	}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (ternary), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, Str (ternary), 1.0f, G->TRUE_);
 	// if(random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
 	{
 		// rknight_die1();
-		qc::rknight_die1();
+		qc::rknight_die1(self);
 		// };
 		return;
 	}
@@ -1337,7 +1333,7 @@ void rknight_magica1 ()
 	const FnFrame frame (fnum::rknight_magica1);
 	// void() rknight_magica1 =[ $magica1, rknight_magica2 ] {ai_face();};
 	QCPP_STATE(79.0f, G->rknight_magica2);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:335
@@ -1347,7 +1343,7 @@ void rknight_magica2 ()
 	const FnFrame frame (fnum::rknight_magica2);
 	// void() rknight_magica2 =[ $magica2, rknight_magica3 ] {ai_face();};
 	QCPP_STATE(80.0f, G->rknight_magica3);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:336
@@ -1357,7 +1353,7 @@ void rknight_magica3 ()
 	const FnFrame frame (fnum::rknight_magica3);
 	// void() rknight_magica3 =[ $magica3, rknight_magica4 ] {ai_face();};
 	QCPP_STATE(81.0f, G->rknight_magica4);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:337
@@ -1367,7 +1363,7 @@ void rknight_magica4 ()
 	const FnFrame frame (fnum::rknight_magica4);
 	// void() rknight_magica4 =[ $magica4, rknight_magica5 ] {ai_face();};
 	QCPP_STATE(82.0f, G->rknight_magica5);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:338
@@ -1377,7 +1373,7 @@ void rknight_magica5 ()
 	const FnFrame frame (fnum::rknight_magica5);
 	// void() rknight_magica5 =[ $magica5, rknight_magica6 ] {ai_face();};
 	QCPP_STATE(83.0f, G->rknight_magica6);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:339
@@ -1387,7 +1383,7 @@ void rknight_magica6 ()
 	const FnFrame frame (fnum::rknight_magica6);
 	// void() rknight_magica6 =[ $magica6, rknight_magica7 ] {ai_face();};
 	QCPP_STATE(84.0f, G->rknight_magica7);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:340
@@ -1397,7 +1393,7 @@ void rknight_magica7 ()
 	const FnFrame frame (fnum::rknight_magica7);
 	// void() rknight_magica7 =[ $magica7, rknight_magica8 ] {ai_face();};
 	QCPP_STATE(85.0f, G->rknight_magica8);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:341
@@ -1409,13 +1405,13 @@ void rknight_magica8 ()
 	// void() rknight_magica8 =[ $magica8, rknight_magica9 ] {
 	QCPP_STATE(86.0f, G->rknight_magica9);
 	// if(VR_AimCone_Wait(rknight_magica8, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->rknight_magica8, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(game::self (), G->rknight_magica8, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
 	}
 	// ai_face(); rknight_shot(1.5, 1);};
-	qc::ai_face();
+	qc::ai_face(game::self ());
 	qc::rknight_shot(1.5f, 1.0f);
 }
 
@@ -1426,7 +1422,7 @@ void rknight_magica9 ()
 	const FnFrame frame (fnum::rknight_magica9);
 	// void() rknight_magica9 =[ $magica9, rknight_magica10 ] {ai_face(); rknight_shot(0.5, 1);};
 	QCPP_STATE(87.0f, G->rknight_magica10);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::rknight_shot (0.5f, 1.0f);
 }
 
@@ -1437,7 +1433,7 @@ void rknight_magica10 ()
 	const FnFrame frame (fnum::rknight_magica10);
 	// void() rknight_magica10 =[ $magica10, rknight_magica11 ] {ai_face(); rknight_shot(-0.5, 1);};
 	QCPP_STATE(88.0f, G->rknight_magica11);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::rknight_shot (-0.5f, 1.0f);
 }
 
@@ -1448,7 +1444,7 @@ void rknight_magica11 ()
 	const FnFrame frame (fnum::rknight_magica11);
 	// void() rknight_magica11 =[ $magica11, rknight_magica12 ] {ai_face(); rknight_shot(-1.5, 1);};
 	QCPP_STATE(89.0f, G->rknight_magica12);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::rknight_shot (-1.5f, 1.0f);
 }
 
@@ -1459,7 +1455,7 @@ void rknight_magica12 ()
 	const FnFrame frame (fnum::rknight_magica12);
 	// void() rknight_magica12 =[ $magica12, rknight_magica13 ] {ai_face(); rknight_shot(-2.5, 1);};
 	QCPP_STATE(90.0f, G->rknight_magica13);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::rknight_shot (-2.5f, 1.0f);
 }
 
@@ -1470,7 +1466,7 @@ void rknight_magica13 ()
 	const FnFrame frame (fnum::rknight_magica13);
 	// void() rknight_magica13 =[ $magica13, rknight_magica14 ] {ai_face();};
 	QCPP_STATE(91.0f, G->rknight_magica14);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:349
@@ -1480,7 +1476,7 @@ void rknight_magica14 ()
 	const FnFrame frame (fnum::rknight_magica14);
 	// void() rknight_magica14 =[ $magica14, rknight_run ] {ai_face();};
 	QCPP_STATE(92.0f, G->rknight_run);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:351
@@ -1490,7 +1486,7 @@ void rknight_magicb1 ()
 	const FnFrame frame (fnum::rknight_magicb1);
 	// void() rknight_magicb1 =[ $magicb1, rknight_magicb2 ] {ai_face();};
 	QCPP_STATE(93.0f, G->rknight_magicb2);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:352
@@ -1500,7 +1496,7 @@ void rknight_magicb2 ()
 	const FnFrame frame (fnum::rknight_magicb2);
 	// void() rknight_magicb2 =[ $magicb2, rknight_magicb3 ] {ai_face();};
 	QCPP_STATE(94.0f, G->rknight_magicb3);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:353
@@ -1510,7 +1506,7 @@ void rknight_magicb3 ()
 	const FnFrame frame (fnum::rknight_magicb3);
 	// void() rknight_magicb3 =[ $magicb3, rknight_magicb4 ] {ai_face();};
 	QCPP_STATE(95.0f, G->rknight_magicb4);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:354
@@ -1520,7 +1516,7 @@ void rknight_magicb4 ()
 	const FnFrame frame (fnum::rknight_magicb4);
 	// void() rknight_magicb4 =[ $magicb4, rknight_magicb5 ] {ai_face();};
 	QCPP_STATE(96.0f, G->rknight_magicb5);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:355
@@ -1530,19 +1526,18 @@ void rknight_magicb5 ()
 	const FnFrame frame (fnum::rknight_magicb5);
 	// void() rknight_magicb5 =[ $magicb5, rknight_magicb6 ] {ai_face();};
 	QCPP_STATE(97.0f, G->rknight_magicb6);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:356
-void rknight_magicb6 ()
+void rknight_magicb6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magicb6);
-	const Ent self = game::self ();
 	float t0;
 	// void() rknight_magicb6 =[ $magicb6, rknight_magicb7 ] {ai_face(); self.ammo_nails = floor(random() * 8 + 0.5);};
 	QCPP_STATE(98.0f, G->rknight_magicb7);
-	qc::ai_face();
+	qc::ai_face(self);
 	t0 = qbi::random() * 8.0f;
 	self.set (&qfields::ammo_nails, qbi::floor(t0 + 0.5f));
 }
@@ -1556,13 +1551,13 @@ void rknight_magicb7 ()
 	// void() rknight_magicb7 =[ $magicb7, rknight_magicb8 ] {
 	QCPP_STATE(99.0f, G->rknight_magicb8);
 	// if(VR_AimCone_Wait(rknight_magicb7, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->rknight_magicb7, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(game::self (), G->rknight_magicb7, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
 	}
 	// ai_face(); rknight_shot(-2, 2);};
-	qc::ai_face();
+	qc::ai_face(game::self ());
 	qc::rknight_shot(-2.0f, 2.0f);
 }
 
@@ -1573,7 +1568,7 @@ void rknight_magicb8 ()
 	const FnFrame frame (fnum::rknight_magicb8);
 	// void() rknight_magicb8 =[ $magicb8, rknight_magicb9 ] {ai_face(); rknight_shot(-1, 2);};
 	QCPP_STATE(100.0f, G->rknight_magicb9);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::rknight_shot (-1.0f, 2.0f);
 }
 
@@ -1584,7 +1579,7 @@ void rknight_magicb9 ()
 	const FnFrame frame (fnum::rknight_magicb9);
 	// void() rknight_magicb9 =[ $magicb9, rknight_magicb10 ] {ai_face(); rknight_shot(0, 2);};
 	QCPP_STATE(101.0f, G->rknight_magicb10);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::rknight_shot (0.0f, 2.0f);
 }
 
@@ -1595,7 +1590,7 @@ void rknight_magicb10 ()
 	const FnFrame frame (fnum::rknight_magicb10);
 	// void() rknight_magicb10 =[ $magicb10, rknight_magicb11 ] {ai_face(); rknight_shot(1, 2);};
 	QCPP_STATE(102.0f, G->rknight_magicb11);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::rknight_shot (1.0f, 2.0f);
 }
 
@@ -1606,7 +1601,7 @@ void rknight_magicb11 ()
 	const FnFrame frame (fnum::rknight_magicb11);
 	// void() rknight_magicb11 =[ $magicb11, rknight_magicb12 ] {ai_face(); rknight_shot(2, 2);};
 	QCPP_STATE(103.0f, G->rknight_magicb12);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 	qc::rknight_shot (2.0f, 2.0f);
 }
 
@@ -1619,7 +1614,7 @@ void rknight_magicb12 ()
 	// void() rknight_magicb12 =[ $magicb12, rknight_magicb13 ]
 	QCPP_STATE(104.0f, G->rknight_magicb13);
 	// ai_face();
-	qc::ai_face();
+	qc::ai_face(self);
 	// rknight_shot(3, 2);
 	qc::rknight_shot(3.0f, 2.0f);
 	// self.ammo_nails = self.ammo_nails - 1;
@@ -1640,7 +1635,7 @@ void rknight_magicb13 ()
 	const FnFrame frame (fnum::rknight_magicb13);
 	// void() rknight_magicb13 =[ $magicb13, rknight_run ] {ai_face();};
 	QCPP_STATE(105.0f, G->rknight_run);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:376
@@ -1650,7 +1645,7 @@ void rknight_magicc1 ()
 	const FnFrame frame (fnum::rknight_magicc1);
 	// void() rknight_magicc1 =[ $magicc1, rknight_magicc2 ] {ai_face();};
 	QCPP_STATE(155.0f, G->rknight_magicc2);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:377
@@ -1660,7 +1655,7 @@ void rknight_magicc2 ()
 	const FnFrame frame (fnum::rknight_magicc2);
 	// void() rknight_magicc2 =[ $magicc2, rknight_magicc3 ] {ai_face();};
 	QCPP_STATE(156.0f, G->rknight_magicc3);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:378
@@ -1670,7 +1665,7 @@ void rknight_magicc3 ()
 	const FnFrame frame (fnum::rknight_magicc3);
 	// void() rknight_magicc3 =[ $magicc3, rknight_magicc4 ] {ai_face();};
 	QCPP_STATE(157.0f, G->rknight_magicc4);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:379
@@ -1680,7 +1675,7 @@ void rknight_magicc4 ()
 	const FnFrame frame (fnum::rknight_magicc4);
 	// void() rknight_magicc4 =[ $magicc4, rknight_magicc5 ] {ai_face();};
 	QCPP_STATE(158.0f, G->rknight_magicc5);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:380
@@ -1690,7 +1685,7 @@ void rknight_magicc5 ()
 	const FnFrame frame (fnum::rknight_magicc5);
 	// void() rknight_magicc5 =[ $magicc5, rknight_magicc6 ] {ai_face();};
 	QCPP_STATE(159.0f, G->rknight_magicc6);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // vr_mg3_rknight.qc:381
@@ -1702,7 +1697,7 @@ void rknight_magicc6 ()
 	// void() rknight_magicc6 =[ $magicc6, rknight_magicc7 ] {
 	QCPP_STATE(160.0f, G->rknight_magicc7);
 	// if(VR_AimCone_Wait(rknight_magicc6, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->rknight_magicc6, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(game::self (), G->rknight_magicc6, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -1762,16 +1757,15 @@ void rknight_magicc11 ()
 }
 
 // vr_mg3_rknight.qc:393
-void rknight_magic ()
+void rknight_magic (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magic);
-	const Ent self = game::self ();
 	float r, ternary, ternary_77504;
 	glm::vec3 vec;
 	bool t1;
 	// vector vec = VR_AI_Origin(self.enemy) - self.origin;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 	vec = QV(OFS_RETURN) - self->origin;
 	// float r = vlen(vec) > 300 ? 0.6 : 0.2;
 	t1 = qbi::vlen(vec) > 300.0f;
@@ -1822,15 +1816,14 @@ Dawn of the Machine: the ranged knight. 250 health, no melee: fans of glowing di
 fight. Needs the Dawn of the Machine data (its model is read from it in place), else it is not there.
 */
 // vr_mg3_rknight.qc:417
-void monster_ranged_knight ()
+void monster_ranged_knight (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_ranged_knight);
-	const Ent self = game::self ();
 	float t0;
 	int ternary;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1839,19 +1832,19 @@ void monster_ranged_knight ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_RKnight_Available(), "Dawn of the Machine"))
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_RKnight_Available(), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_RKnight_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		// return;
 		return;
 	}
 	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_hknight, $death12, $death1, $deathb9, $deathb1); // (the death knight's)
-	qc::VR_Knockdown_SetupReverse(G->cvarh_vr_knockdown_chance_hknight, 53.0f, 42.0f, 62.0f, 54.0f);
+	qc::VR_Knockdown_SetupReverse(self, G->cvarh_vr_knockdown_chance_hknight, 53.0f, 42.0f, 62.0f, 54.0f);
 	// MG3_RKnight_Precache();
 	qc::MG3_RKnight_Precache();
 	// self.vr_mg3_mon = MG3_MON_RANGED_KNIGHT;
@@ -1879,17 +1872,17 @@ void monster_ranged_knight ()
 	// self.th_die = rknight_die;
 	self.set (&qfields::th_die, G->rknight_die);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter();
+	qc::monster_add_to_counter(self);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, MG3_RKNIGHT_MDL);
-	bi::setmodel (G->self, Str (G->MG3_RKNIGHT_MDL_));
+	bi::setmodel (self, Str (G->MG3_RKNIGHT_MDL_));
 	// setsize(self, '-12 -12 -24', '12 12 36'); // (the death knight's)
-	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 36.0f));
+	bi::setsize (self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 36.0f));
 	// walkmonster_start();
-	qc::walkmonster_start();
+	qc::walkmonster_start(self);
 	// };
 }
 } // namespace qc
@@ -1917,7 +1910,7 @@ void rknight_shot ()
 void rk_idle_sound ()
 {
 	float *const qg = qcvm->globals;
-	qc::rk_idle_sound ();
+	qc::rk_idle_sound (game::self ());
 	QCPP_DONEG();
 }
 void MG3_RKnight_SightSound ()
@@ -2276,7 +2269,7 @@ void rknight_run ()
 void rknight_pain_sound ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_pain_sound ();
+	qc::rknight_pain_sound (game::self ());
 	QCPP_DONEG();
 }
 void rknight_pain1 ()
@@ -2312,25 +2305,25 @@ void rknight_pain5 ()
 void rknight_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::rknight_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void rknight_die1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_die1 ();
+	qc::rknight_die1 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_die2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_die2 ();
+	qc::rknight_die2 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_die3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_die3 ();
+	qc::rknight_die3 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_die4 ()
@@ -2360,13 +2353,13 @@ void rknight_die7 ()
 void rknight_die8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_die8 ();
+	qc::rknight_die8 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_die9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_die9 ();
+	qc::rknight_die9 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_die10 ()
@@ -2402,7 +2395,7 @@ void rknight_dieb2 ()
 void rknight_dieb3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_dieb3 ();
+	qc::rknight_dieb3 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_dieb4 ()
@@ -2444,7 +2437,7 @@ void rknight_dieb9 ()
 void rknight_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_die ();
+	qc::rknight_die (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magica1 ()
@@ -2564,7 +2557,7 @@ void rknight_magicb5 ()
 void rknight_magicb6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magicb6 ();
+	qc::rknight_magicb6 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicb7 ()
@@ -2678,13 +2671,13 @@ void rknight_magicc11 ()
 void rknight_magic ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magic ();
+	qc::rknight_magic (game::self ());
 	QCPP_DONEG();
 }
 void monster_ranged_knight ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_ranged_knight ();
+	qc::monster_ranged_knight (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

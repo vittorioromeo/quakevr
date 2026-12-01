@@ -84,7 +84,7 @@ void exploder_fire ()
 		bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	}
 	// BecomeExplosion();
-	qc::BecomeExplosion();
+	qc::BecomeExplosion(game::self ());
 	// };
 }
 
@@ -119,11 +119,10 @@ void exploder_use ()
   "speed" attenuation for explosions (default normal)
 */
 // hip_expl.qc:60
-void func_exploder ()
+void func_exploder (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_exploder);
-	const Ent self = game::self ();
 	// precache_sound("misc/shortexp.wav");
 	bi::precache_sound (QSTRS(61174, "misc/shortexp.wav"));
 	// precache_sound("misc/longexpl.wav");
@@ -234,7 +233,7 @@ void multi_exploder_fire ()
 	// self = expl;
 	G->self = Ent (expl);
 	// BecomeExplosion();
-	qc::BecomeExplosion();
+	qc::BecomeExplosion(game::self ());
 	// self = temp;
 	G->self = Ent (t0);
 	// };
@@ -313,11 +312,10 @@ void multi_exploder_use ()
 
 */
 // hip_expl.qc:173
-void func_multi_exploder ()
+void func_multi_exploder (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_multi_exploder);
-	const Ent self = game::self ();
 	// precache_sound("misc/shortexp.wav");
 	bi::precache_sound (QSTRS(61174, "misc/shortexp.wav"));
 	// precache_sound("misc/longexpl.wav");
@@ -327,7 +325,7 @@ void func_multi_exploder ()
 	// self.use = multi_exploder_use;
 	self.set (&qfields::use, G->multi_exploder_use);
 	// setmodel(self,self.model);
-	bi::setmodel (G->self, self->model);
+	bi::setmodel (self, self->model);
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.modelindex = 0;
@@ -394,7 +392,7 @@ void exploder_use ()
 void func_exploder ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_exploder ();
+	qc::func_exploder (game::self ());
 	QCPP_DONEG();
 }
 void multi_exploder_fire ()
@@ -418,7 +416,7 @@ void multi_exploder_use ()
 void func_multi_exploder ()
 {
 	float *const qg = qcvm->globals;
-	qc::func_multi_exploder ();
+	qc::func_multi_exploder (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

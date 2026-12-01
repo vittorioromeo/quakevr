@@ -51,7 +51,7 @@ void sphere_impact ()
 	if (E(G->other)->health != 0.0f)
 	{
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+		qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// T_Damage(other, self, self, 1000);
 		qc::T_Damage(G->other, G->self, G->self, 1000.0f);
 	}
@@ -68,12 +68,12 @@ void sphere_impact ()
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// BecomeExplosion ();
-	qc::BecomeExplosion();
+	qc::BecomeExplosion(game::self ());
 	// };
 }
 
 // rogue_sphere.qc:29
-void sphere_remove (Ent)
+void sphere_remove (Ent self, Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_remove);
@@ -86,7 +86,7 @@ void sphere_remove (Ent)
 		frame.loop ();
 		if (!(theSphere != G->world.ofs ())) break;
 		// if(theSphere.owner == self)
-		if (E(theSphere)->owner == G->self)
+		if (E(theSphere)->owner == self)
 		{
 			// bprint(theSphere.owner.netname);
 			bi::bprint (E(E(theSphere)->owner)->netname);
@@ -107,11 +107,10 @@ void sphere_remove (Ent)
 }
 
 // rogue_sphere.qc:51
-void sphere_attack ()
+void sphere_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_attack);
-	const Ent self = game::self ();
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
 	// self.touch = sphere_impact;
@@ -122,12 +121,12 @@ void sphere_attack ()
 		// sprint(self.owner, "You are denied Vengeance");
 		qc::sprint(self->owner, QSTRS(62671, "You are denied Vengeance"));
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// ai_track(self.enemy, 650);
-	qc::ai_track(self->enemy, 650.0f);
+	qc::ai_track(self, self->enemy, 650.0f);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = sphere_attack;
@@ -136,16 +135,15 @@ void sphere_attack ()
 }
 
 // rogue_sphere.qc:71
-void sphere_think ()
+void sphere_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_think);
-	const Ent self = game::self ();
 	// if(self.shieldSoundTime < time)
 	if (self->shieldSoundTime < G->time)
 	{
 		// sound(self, CHAN_VOICE, "sphere/sphere.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62672, "sphere/sphere.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62672, "sphere/sphere.wav"), 1.0f, G->TRUE_);
 		// self.shieldSoundTime = time + 4;
 		self.set (&qfields::shieldSoundTime, G->time + 4.0f);
 	}
@@ -157,7 +155,7 @@ void sphere_think ()
 		// sprint(self.owner, "Vengeance Sphere Lost\n");
 		qc::sprint(self->owner, QSTRS(62673, "Vengeance Sphere Lost\n"));
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -172,7 +170,7 @@ void sphere_think ()
 			// self.enemy = self.owner.enemy;
 			self.set (&qfields::enemy, E(self->owner)->enemy);
 			// sphere_attack();
-			qc::sphere_attack();
+			qc::sphere_attack(self);
 			// return;
 			return;
 		}
@@ -182,17 +180,17 @@ void sphere_think ()
 			// self.enemy = self.owner.enemy.owner;
 			self.set (&qfields::enemy, E(E(self->owner)->enemy)->owner);
 			// sphere_attack();
-			qc::sphere_attack();
+			qc::sphere_attack(self);
 			// return;
 			return;
 		}
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// ai_orbit(self.owner, 16, '0 0 48');
-	qc::ai_orbit(self->owner, 16.0f, glm::vec3(0.0f, 0.0f, 48.0f));
+	qc::ai_orbit(self, self->owner, 16.0f, glm::vec3(0.0f, 0.0f, 48.0f));
 	// self.think = sphere_think;
 	self.set (&qfields::think, G->sphere_think);
 	// self.nextthink = time + 0.1;
@@ -201,11 +199,10 @@ void sphere_think ()
 }
 
 // rogue_sphere.qc:117
-void sphere_spawn ()
+void sphere_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_spawn);
-	const Ent self = game::self ();
 	int missile;
 	// missile = spawn();
 	missile = bi::spawn ().ofs ();
@@ -240,14 +237,13 @@ void sphere_spawn ()
 The Vengeance Sphere. DEATHMATCH ONLY.
 */
 // rogue_sphere.qc:140
-void item_sphere ()
+void item_sphere (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_sphere);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sphere.mdl", "sound/sphere/sphere.wav", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(53448, "progs/sphere.mdl"), QSTRS(53449, "sound/sphere/sphere.wav"), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(53448, "progs/sphere.mdl"), QSTRS(53449, "sound/sphere/sphere.wav"), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -256,7 +252,7 @@ void item_sphere ()
 	if ((!G->deathmatch) && (!G->vr_spawn_live))
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -273,13 +269,13 @@ void item_sphere ()
 	// self.handtouch = newitems_touch;
 	self.set (&qfields::handtouch, G->newitems_touch);
 	// setmodel(self, "progs/sphere.mdl");
-	bi::setmodel (G->self, QSTRS(53448, "progs/sphere.mdl"));
+	bi::setmodel (self, QSTRS(53448, "progs/sphere.mdl"));
 	// setsize(self, '-8 -8 -8', '8 8 8');
-	bi::setsize (G->self, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
+	bi::setsize (self, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// self.avelocity = '40 40 40';
 	self.set (&qfields::avelocity, glm::vec3(40.0f, 40.0f, 40.0f));
 	// StartItem();
-	qc::StartItem();
+	qc::StartItem(self);
 	// };
 }
 } // namespace qc
@@ -296,31 +292,31 @@ void sphere_impact ()
 void sphere_remove ()
 {
 	float *const qg = qcvm->globals;
-	qc::sphere_remove (Ent (I(OFS_PARM0)));
+	qc::sphere_remove (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void sphere_attack ()
 {
 	float *const qg = qcvm->globals;
-	qc::sphere_attack ();
+	qc::sphere_attack (game::self ());
 	QCPP_DONEG();
 }
 void sphere_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::sphere_think ();
+	qc::sphere_think (game::self ());
 	QCPP_DONEG();
 }
 void sphere_spawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::sphere_spawn ();
+	qc::sphere_spawn (game::self ());
 	QCPP_DONEG();
 }
 void item_sphere ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_sphere ();
+	qc::item_sphere (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -1836,7 +1836,7 @@ void VR_WPL_Others (Ent p)
 		return;
 	}
 	// VR_Forcegrab_Launch(pd, cVR_OffHand);
-	qc::VR_Forcegrab_Launch(Ent (pd), G->cVR_OffHand);
+	qc::VR_Forcegrab_Launch(game::self (), Ent (pd), G->cVR_OffHand);
 	// VR_Test_Check(pd.vr_wp_state == VR_WP_OFF && vr_wp_rip_why == "taken", sprintf("a dead one's pack force-grabbed still comes off (%s)", vr_wp_rip_why));
 	t0 = (E(pd)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && QCPP_SEQ(G->vr_wp_rip_why, QSTR(57365, "taken"));
 	bi::sprintf (QSTRS(72565, "a dead one's pack force-grabbed still comes off (%s)"), G->vr_wp_rip_why);

@@ -11164,7 +11164,7 @@ float VR_AGTT_Step (Ent g_, float rel)
 	{
 		const SelfScope selfScope (g_);
 		// VR_AG_Walk(g.angles_y + rel, 10);
-		qc::VR_AG_Walk(E(g_)->angles.y + rel, 10.0f);
+		qc::VR_AG_Walk(game::self (), E(g_)->angles.y + rel, 10.0f);
 		// self = oldself;
 	}
 	// float d = vlen(g.origin - o);

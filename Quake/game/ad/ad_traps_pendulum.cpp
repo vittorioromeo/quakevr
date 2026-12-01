@@ -936,11 +936,10 @@ void ad_pendulum_setuparray ()
 }
 
 // ad/ad_traps_pendulum.qc:88
-void ad_trap_pendsize (float ad_frame_seq)
+void ad_trap_pendsize (Ent self, float ad_frame_seq)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendsize);
-	const Ent self = game::self ();
 	float t0;
 	// self.cnt = ad_frame_seq * 2;
 	self.set (&qfields::cnt, ad_frame_seq * 2.0f);
@@ -981,7 +980,7 @@ void ad_trap_pendsize (float ad_frame_seq)
 		self.set (&qfields::pos2, QV(OFS_RETURN) + self->view_ofs);
 		// setsize( self, self.pos1, self.pos2 );
 	}
-	bi::setsize (G->self, self->pos1, self->pos2);
+	bi::setsize (self, self->pos1, self->pos2);
 	// if (self.think) {
 	if (self->think)
 	{
@@ -1013,11 +1012,10 @@ void ad_pend_idle21 ()
 }
 
 // ad/ad_traps_pendulum.qc:128
-void ad_pend_swing1 ()
+void ad_pend_swing1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing1);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	// void() ad_pend_swing1 =[ $pend_frame1, ad_pend_swing2 ] {
@@ -1055,7 +1053,7 @@ void ad_pend_swing1 ()
 		return;
 	}
 	// ad_trap_pendsize(0); // Move bbox to frame 0
-	qc::ad_trap_pendsize(0.0f);
+	qc::ad_trap_pendsize(self, 0.0f);
 	// self.aflag = 1;  // Direction of pendulum blade (touch function)
 	self.set (&qfields::aflag, 1.0f);
 	// };
@@ -1068,7 +1066,7 @@ void ad_pend_swing2 ()
 	const FnFrame frame (fnum::ad_pend_swing2);
 	// void() ad_pend_swing2 =[ $pend_frame2, ad_pend_swing3 ] { ad_trap_pendsize(1);};
 	QCPP_STATE(1.0f, G->ad_pend_swing3);
-	qc::ad_trap_pendsize (1.0f);
+	qc::ad_trap_pendsize (game::self (), 1.0f);
 }
 
 // ad/ad_traps_pendulum.qc:145
@@ -1078,21 +1076,20 @@ void ad_pend_swing3 ()
 	const FnFrame frame (fnum::ad_pend_swing3);
 	// void() ad_pend_swing3 =[ $pend_frame3, ad_pend_swing4 ] { ad_trap_pendsize(2);};
 	QCPP_STATE(2.0f, G->ad_pend_swing4);
-	qc::ad_trap_pendsize (2.0f);
+	qc::ad_trap_pendsize (game::self (), 2.0f);
 }
 
 // ad/ad_traps_pendulum.qc:146
-void ad_pend_swing4 ()
+void ad_pend_swing4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing4);
-	const Ent self = game::self ();
 	// void() ad_pend_swing4 =[ $pend_frame4, ad_pend_swing5 ] { ad_trap_pendsize(3);
 	QCPP_STATE(3.0f, G->ad_pend_swing5);
-	qc::ad_trap_pendsize (3.0f);
+	qc::ad_trap_pendsize (self, 3.0f);
 	// sound ( self, ad_CHAN_VOICE, self.noise1, 0.5, ad_ATTN_NORM);};
 	F(OFS_PARM2) = self->noise1.bits ();
-	I(OFS_PARM0) = G->self.ofs ();
+	I(OFS_PARM0) = self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM3) = 0.5f;
 	F(OFS_PARM4) = G->TRUE_;
@@ -1106,7 +1103,7 @@ void ad_pend_swing5 ()
 	const FnFrame frame (fnum::ad_pend_swing5);
 	// void() ad_pend_swing5 =[ $pend_frame5,  ad_pend_swing6 ] {ad_trap_pendsize(4);};
 	QCPP_STATE(4.0f, G->ad_pend_swing6);
-	qc::ad_trap_pendsize (4.0f);
+	qc::ad_trap_pendsize (game::self (), 4.0f);
 }
 
 // ad/ad_traps_pendulum.qc:149
@@ -1116,7 +1113,7 @@ void ad_pend_swing6 ()
 	const FnFrame frame (fnum::ad_pend_swing6);
 	// void() ad_pend_swing6 =[ $pend_frame6,  ad_pend_swing7 ] {ad_trap_pendsize(5);};
 	QCPP_STATE(5.0f, G->ad_pend_swing7);
-	qc::ad_trap_pendsize (5.0f);
+	qc::ad_trap_pendsize (game::self (), 5.0f);
 }
 
 // ad/ad_traps_pendulum.qc:150
@@ -1126,7 +1123,7 @@ void ad_pend_swing7 ()
 	const FnFrame frame (fnum::ad_pend_swing7);
 	// void() ad_pend_swing7 =[ $pend_frame7,  ad_pend_swing8 ] {ad_trap_pendsize(6);};
 	QCPP_STATE(6.0f, G->ad_pend_swing8);
-	qc::ad_trap_pendsize (6.0f);
+	qc::ad_trap_pendsize (game::self (), 6.0f);
 }
 
 // ad/ad_traps_pendulum.qc:151
@@ -1136,7 +1133,7 @@ void ad_pend_swing8 ()
 	const FnFrame frame (fnum::ad_pend_swing8);
 	// void() ad_pend_swing8 =[ $pend_frame8,  ad_pend_swing9 ] {ad_trap_pendsize(7);};
 	QCPP_STATE(7.0f, G->ad_pend_swing9);
-	qc::ad_trap_pendsize (7.0f);
+	qc::ad_trap_pendsize (game::self (), 7.0f);
 }
 
 // ad/ad_traps_pendulum.qc:152
@@ -1146,7 +1143,7 @@ void ad_pend_swing9 ()
 	const FnFrame frame (fnum::ad_pend_swing9);
 	// void() ad_pend_swing9 =[ $pend_frame9,  ad_pend_swing10 ] {ad_trap_pendsize(8);};
 	QCPP_STATE(8.0f, G->ad_pend_swing10);
-	qc::ad_trap_pendsize (8.0f);
+	qc::ad_trap_pendsize (game::self (), 8.0f);
 }
 
 // ad/ad_traps_pendulum.qc:153
@@ -1156,7 +1153,7 @@ void ad_pend_swing10 ()
 	const FnFrame frame (fnum::ad_pend_swing10);
 	// void() ad_pend_swing10 =[ $pend_frame10, ad_pend_swing11 ] {ad_trap_pendsize(9);};
 	QCPP_STATE(9.0f, G->ad_pend_swing11);
-	qc::ad_trap_pendsize (9.0f);
+	qc::ad_trap_pendsize (game::self (), 9.0f);
 }
 
 // ad/ad_traps_pendulum.qc:154
@@ -1166,7 +1163,7 @@ void ad_pend_swing11 ()
 	const FnFrame frame (fnum::ad_pend_swing11);
 	// void() ad_pend_swing11 =[ $pend_frame11, ad_pend_swing12 ] {ad_trap_pendsize(10);};
 	QCPP_STATE(10.0f, G->ad_pend_swing12);
-	qc::ad_trap_pendsize (10.0f);
+	qc::ad_trap_pendsize (game::self (), 10.0f);
 }
 
 // ad/ad_traps_pendulum.qc:155
@@ -1176,7 +1173,7 @@ void ad_pend_swing12 ()
 	const FnFrame frame (fnum::ad_pend_swing12);
 	// void() ad_pend_swing12 =[ $pend_frame12, ad_pend_swing13 ] {ad_trap_pendsize(11);};
 	QCPP_STATE(11.0f, G->ad_pend_swing13);
-	qc::ad_trap_pendsize (11.0f);
+	qc::ad_trap_pendsize (game::self (), 11.0f);
 }
 
 // ad/ad_traps_pendulum.qc:157
@@ -1186,15 +1183,14 @@ void ad_pend_swing13 ()
 	const FnFrame frame (fnum::ad_pend_swing13);
 	// void() ad_pend_swing13 =[ $pend_frame13, ad_pend_swing21 ] {ad_trap_pendsize(12);};
 	QCPP_STATE(12.0f, G->ad_pend_swing21);
-	qc::ad_trap_pendsize (12.0f);
+	qc::ad_trap_pendsize (game::self (), 12.0f);
 }
 
 // ad/ad_traps_pendulum.qc:160
-void ad_pend_swing21 ()
+void ad_pend_swing21 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing21);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	// void() ad_pend_swing21 =[ $pend_frame13, ad_pend_swing22 ] {
@@ -1232,7 +1228,7 @@ void ad_pend_swing21 ()
 		return;
 	}
 	// ad_trap_pendsize(12); // Move bbox to frame 12
-	qc::ad_trap_pendsize(12.0f);
+	qc::ad_trap_pendsize(self, 12.0f);
 	// self.aflag = -1;  // Direction of pendulum blade (touch function)
 	self.set (&qfields::aflag, -1.0f);
 	// };
@@ -1245,7 +1241,7 @@ void ad_pend_swing22 ()
 	const FnFrame frame (fnum::ad_pend_swing22);
 	// void() ad_pend_swing22 =[ $pend_frame12, ad_pend_swing23 ] {ad_trap_pendsize(11);};
 	QCPP_STATE(11.0f, G->ad_pend_swing23);
-	qc::ad_trap_pendsize (11.0f);
+	qc::ad_trap_pendsize (game::self (), 11.0f);
 }
 
 // ad/ad_traps_pendulum.qc:177
@@ -1255,21 +1251,20 @@ void ad_pend_swing23 ()
 	const FnFrame frame (fnum::ad_pend_swing23);
 	// void() ad_pend_swing23 =[ $pend_frame11, ad_pend_swing24 ] {ad_trap_pendsize(10);};
 	QCPP_STATE(10.0f, G->ad_pend_swing24);
-	qc::ad_trap_pendsize (10.0f);
+	qc::ad_trap_pendsize (game::self (), 10.0f);
 }
 
 // ad/ad_traps_pendulum.qc:178
-void ad_pend_swing24 ()
+void ad_pend_swing24 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pend_swing24);
-	const Ent self = game::self ();
 	// void() ad_pend_swing24 =[ $pend_frame10, ad_pend_swing25 ] {ad_trap_pendsize(9);
 	QCPP_STATE(9.0f, G->ad_pend_swing25);
-	qc::ad_trap_pendsize (9.0f);
+	qc::ad_trap_pendsize (self, 9.0f);
 	// sound ( self, ad_CHAN_VOICE, self.noise1, 0.5, ad_ATTN_NORM);};
 	F(OFS_PARM2) = self->noise1.bits ();
-	I(OFS_PARM0) = G->self.ofs ();
+	I(OFS_PARM0) = self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM3) = 0.5f;
 	F(OFS_PARM4) = G->TRUE_;
@@ -1283,7 +1278,7 @@ void ad_pend_swing25 ()
 	const FnFrame frame (fnum::ad_pend_swing25);
 	// void() ad_pend_swing25 =[ $pend_frame9, ad_pend_swing26 ] {ad_trap_pendsize(8);};
 	QCPP_STATE(8.0f, G->ad_pend_swing26);
-	qc::ad_trap_pendsize (8.0f);
+	qc::ad_trap_pendsize (game::self (), 8.0f);
 }
 
 // ad/ad_traps_pendulum.qc:181
@@ -1293,7 +1288,7 @@ void ad_pend_swing26 ()
 	const FnFrame frame (fnum::ad_pend_swing26);
 	// void() ad_pend_swing26 =[ $pend_frame8, ad_pend_swing27 ] {ad_trap_pendsize(7);};
 	QCPP_STATE(7.0f, G->ad_pend_swing27);
-	qc::ad_trap_pendsize (7.0f);
+	qc::ad_trap_pendsize (game::self (), 7.0f);
 }
 
 // ad/ad_traps_pendulum.qc:182
@@ -1303,7 +1298,7 @@ void ad_pend_swing27 ()
 	const FnFrame frame (fnum::ad_pend_swing27);
 	// void() ad_pend_swing27 =[ $pend_frame7, ad_pend_swing28 ] {ad_trap_pendsize(6);};
 	QCPP_STATE(6.0f, G->ad_pend_swing28);
-	qc::ad_trap_pendsize (6.0f);
+	qc::ad_trap_pendsize (game::self (), 6.0f);
 }
 
 // ad/ad_traps_pendulum.qc:183
@@ -1313,7 +1308,7 @@ void ad_pend_swing28 ()
 	const FnFrame frame (fnum::ad_pend_swing28);
 	// void() ad_pend_swing28 =[ $pend_frame6, ad_pend_swing29 ] {ad_trap_pendsize(5);};
 	QCPP_STATE(5.0f, G->ad_pend_swing29);
-	qc::ad_trap_pendsize (5.0f);
+	qc::ad_trap_pendsize (game::self (), 5.0f);
 }
 
 // ad/ad_traps_pendulum.qc:184
@@ -1323,7 +1318,7 @@ void ad_pend_swing29 ()
 	const FnFrame frame (fnum::ad_pend_swing29);
 	// void() ad_pend_swing29 =[ $pend_frame5, ad_pend_swing30 ] {ad_trap_pendsize(4);};
 	QCPP_STATE(4.0f, G->ad_pend_swing30);
-	qc::ad_trap_pendsize (4.0f);
+	qc::ad_trap_pendsize (game::self (), 4.0f);
 }
 
 // ad/ad_traps_pendulum.qc:185
@@ -1333,7 +1328,7 @@ void ad_pend_swing30 ()
 	const FnFrame frame (fnum::ad_pend_swing30);
 	// void() ad_pend_swing30 =[ $pend_frame4, ad_pend_swing31 ] {ad_trap_pendsize(3);};
 	QCPP_STATE(3.0f, G->ad_pend_swing31);
-	qc::ad_trap_pendsize (3.0f);
+	qc::ad_trap_pendsize (game::self (), 3.0f);
 }
 
 // ad/ad_traps_pendulum.qc:186
@@ -1343,7 +1338,7 @@ void ad_pend_swing31 ()
 	const FnFrame frame (fnum::ad_pend_swing31);
 	// void() ad_pend_swing31 =[ $pend_frame3, ad_pend_swing32 ] {ad_trap_pendsize(2);};
 	QCPP_STATE(2.0f, G->ad_pend_swing32);
-	qc::ad_trap_pendsize (2.0f);
+	qc::ad_trap_pendsize (game::self (), 2.0f);
 }
 
 // ad/ad_traps_pendulum.qc:187
@@ -1353,7 +1348,7 @@ void ad_pend_swing32 ()
 	const FnFrame frame (fnum::ad_pend_swing32);
 	// void() ad_pend_swing32 =[ $pend_frame2, ad_pend_swing33 ] {ad_trap_pendsize(1);};
 	QCPP_STATE(1.0f, G->ad_pend_swing33);
-	qc::ad_trap_pendsize (1.0f);
+	qc::ad_trap_pendsize (game::self (), 1.0f);
 }
 
 // ad/ad_traps_pendulum.qc:189
@@ -1363,7 +1358,7 @@ void ad_pend_swing33 ()
 	const FnFrame frame (fnum::ad_pend_swing33);
 	// void() ad_pend_swing33 =[ $pend_frame1, ad_pend_swing1 ] {ad_trap_pendsize(0);};
 	QCPP_STATE(0.0f, G->ad_pend_swing1);
-	qc::ad_trap_pendsize (0.0f);
+	qc::ad_trap_pendsize (game::self (), 0.0f);
 }
 
 // ad/ad_traps_pendulum.qc:195
@@ -1437,11 +1432,10 @@ void ad_trap_pendulum_touch ()
 }
 
 // ad/ad_traps_pendulum.qc:229
-void ad_trap_pendulum_fire ()
+void ad_trap_pendulum_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendulum_fire);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.count = 0;
@@ -1499,7 +1493,7 @@ void ad_trap_pendulum_use ()
 		// self.state = ad_STATE_ON;
 		game::self ().set (&qfields::state, G->TRUE_);
 		// ad_trap_pendulum_fire();
-		qc::ad_trap_pendulum_fire();
+		qc::ad_trap_pendulum_fire(game::self ());
 		// };
 		return;
 	}
@@ -1509,11 +1503,10 @@ void ad_trap_pendulum_use ()
 }
 
 // ad/ad_traps_pendulum.qc:266
-void ad_trap_pendulum_on ()
+void ad_trap_pendulum_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendulum_on);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// self.solid = ad_SOLID_TRIGGER;
@@ -1521,20 +1514,19 @@ void ad_trap_pendulum_on ()
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel (self, self.mdl);
-	bi::setmodel (G->self, self->mdl);
+	bi::setmodel (self, self->mdl);
 	// setsize (self, self.mins , self.maxs);
-	bi::setsize (G->self, self->mins, self->maxs);
+	bi::setsize (self, self->mins, self->maxs);
 	// ad_trap_pendsize(self.frame);
-	qc::ad_trap_pendsize(self->frame);
+	qc::ad_trap_pendsize(self, self->frame);
 	// };
 }
 
 // ad/ad_traps_pendulum.qc:278
-void ad_trap_pendulum_off ()
+void ad_trap_pendulum_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendulum_off);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -1542,7 +1534,7 @@ void ad_trap_pendulum_off ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	bi::setmodel (G->self, QSTRS(53425, ""));
+	bi::setmodel (self, QSTRS(53425, ""));
 	// self.frame = self.ad_frame_override;
 	self.set (&qfields::frame, self->ad_frame_override);
 	// self.state = ad_STATE_OFF;
@@ -1553,11 +1545,10 @@ void ad_trap_pendulum_off ()
 }
 
 // ad/ad_traps_pendulum.qc:290
-void ad_trap_pendulum_disable ()
+void ad_trap_pendulum_disable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendulum_disable);
-	const Ent self = game::self ();
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// };
@@ -1749,7 +1740,7 @@ void ad_pendulum_setuparray ()
 void ad_trap_pendsize ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_pendsize (F(OFS_PARM0));
+	qc::ad_trap_pendsize (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void ad_pend_idle1 ()
@@ -1767,7 +1758,7 @@ void ad_pend_idle21 ()
 void ad_pend_swing1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pend_swing1 ();
+	qc::ad_pend_swing1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pend_swing2 ()
@@ -1785,7 +1776,7 @@ void ad_pend_swing3 ()
 void ad_pend_swing4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pend_swing4 ();
+	qc::ad_pend_swing4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pend_swing5 ()
@@ -1845,7 +1836,7 @@ void ad_pend_swing13 ()
 void ad_pend_swing21 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pend_swing21 ();
+	qc::ad_pend_swing21 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pend_swing22 ()
@@ -1863,7 +1854,7 @@ void ad_pend_swing23 ()
 void ad_pend_swing24 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pend_swing24 ();
+	qc::ad_pend_swing24 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pend_swing25 ()
@@ -1929,7 +1920,7 @@ void ad_trap_pendulum_touch ()
 void ad_trap_pendulum_fire ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_pendulum_fire ();
+	qc::ad_trap_pendulum_fire (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_pendulum_use ()
@@ -1941,19 +1932,19 @@ void ad_trap_pendulum_use ()
 void ad_trap_pendulum_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_pendulum_on ();
+	qc::ad_trap_pendulum_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_pendulum_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_pendulum_off ();
+	qc::ad_trap_pendulum_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_pendulum_disable ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trap_pendulum_disable ();
+	qc::ad_trap_pendulum_disable (game::self ());
 	QCPP_DONEG();
 }
 void ad_trap_pendlong ()

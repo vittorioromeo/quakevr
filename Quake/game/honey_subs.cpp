@@ -36,11 +36,10 @@ namespace qc
 {
 
 // honey_subs.qc:2
-void SUB_CalcMove_time (glm::vec3 tdest, float traveltime, game::Fn func)
+void SUB_CalcMove_time (Ent self, glm::vec3 tdest, float traveltime, game::Fn func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMove_time);
-	const Ent self = game::self ();
 	glm::vec3 vdestdelta, v0;
 	// if(!traveltime)
 	if (!QI(traveltime))
@@ -89,11 +88,10 @@ void SUB_Activate (Ent e)
 }
 
 // honey_subs.qc:87
-void DelayCenterprint_think ()
+void DelayCenterprint_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DelayCenterprint_think);
-	const Ent self = game::self ();
 	// centerprint(self.enemy, self.message);
 	qc::centerprint (Ent (QI (self->enemy.bits ())), game::Str (QI (self->message.bits ())));
 	// sound(self.enemy, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
@@ -109,7 +107,7 @@ namespace qct
 void SUB_CalcMove_time ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CalcMove_time (QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
+	qc::SUB_CalcMove_time (game::self (), QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void SUB_Activate ()
@@ -121,7 +119,7 @@ void SUB_Activate ()
 void DelayCenterprint_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::DelayCenterprint_think ();
+	qc::DelayCenterprint_think (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

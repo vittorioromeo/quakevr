@@ -47,11 +47,10 @@ namespace qc
 {
 
 // vr_ammomags_test.qc:26
-void VR_AMT_Save ()
+void VR_AMT_Save (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AMT_Save);
-	const Ent self = game::self ();
 	// vr_amt_mode = cvar_hget(cvarh_vr_reload_mode);
 	F(OFS_PARM0) = G->cvarh_vr_reload_mode;
 	QCPP_BUILTIN(216590, 1, 241); // cvar_hget
@@ -82,11 +81,10 @@ void VR_AMT_Save ()
 }
 
 // vr_ammomags_test.qc:40
-void VR_AMT_Restore ()
+void VR_AMT_Restore (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AMT_Restore);
-	const Ent self = game::self ();
 	// cvar_set("vr_reload_mode", ftos(vr_amt_mode));
 	bi::cvar_set (QSTRS(52933, "vr_reload_mode"), Str (QI (bi::ftos (G->vr_amt_mode).bits ())));
 	// cvar_set("vr_holster_mode", ftos(vr_amt_holster));
@@ -99,16 +97,16 @@ void VR_AMT_Restore ()
 }
 
 // vr_ammomags_test.qc:49
-void VR_AMT_Give (float xHand, float xWid, float xFlags, float xClip)
+void VR_AMT_Give (Ent self, float xHand, float xWid, float xFlags, float xClip)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AMT_Give);
 	// VR_WeaponUtil_EntAddWeapon(self, xWid);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self, xWid);
+	qc::VR_WeaponUtil_EntAddWeapon(self, xWid);
 	// VRGiveEntWeapon(self, xHand, xWid, xFlags, xClip);
-	qc::VRGiveEntWeapon(G->self, xHand, xWid, xFlags, xClip);
+	qc::VRGiveEntWeapon(self, xHand, xWid, xFlags, xClip);
 	// W_SetCurrentAmmoFor(xHand);
-	qc::W_SetCurrentAmmoFor(xHand);
+	qc::W_SetCurrentAmmoFor(self, xHand);
 	// };
 }
 
@@ -210,7 +208,7 @@ void VR_AMT_Launcher (float xWid)
 	// string name = WeaponIdToWeaponName(xWid);
 	name = qc::WeaponIdToWeaponName(xWid).id ();
 	// VR_AMT_Give(cVR_MainHand, xWid, 0, 2);
-	qc::VR_AMT_Give(G->TRUE_, xWid, 0.0f, 2.0f);
+	qc::VR_AMT_Give(self, G->TRUE_, xWid, 0.0f, 2.0f);
 	// self.ammo_rockets = 10;
 	self.set (&qfields::ammo_rockets, 10.0f);
 	// self.ammo_multi_rockets = 5;
@@ -340,7 +338,7 @@ void VR_AmmoMags_Test ()
 	if ((step == 51.0f) || t1)
 	{
 		// VR_AMT_Save(); // (53-55 run on 52's settings; 55 puts them back)
-		qc::VR_AMT_Save();
+		qc::VR_AMT_Save(self);
 		// VRGiveEntWeapon(self, cVR_OffHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	}
@@ -362,7 +360,7 @@ void VR_AmmoMags_Test ()
 		// VRGiveEntWeapon(self, cVR_MainHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(G->self, G->TRUE_, 0.0f, 0.0f, 0.0f);
 		// VR_AMT_Give(cVR_OffHand, WID_NAILGUN, QVR_WPNFLAG_NOMAG, 0);
-		qc::VR_AMT_Give(G->cVR_OffHand, 6.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
+		qc::VR_AMT_Give(self, G->cVR_OffHand, 6.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
 		// self.ammo_nails = 50;
 		self.set (&qfields::ammo_nails, 50.0f);
 		// self.ammo_lava_nails = 30;
@@ -468,7 +466,7 @@ void VR_AmmoMags_Test ()
 			bi::sprintf (QSTRS(57451, "the right half gives a plain nailgun magazine (ammo %g, skin..."), E(h)->vr_ammo_aid, E(h)->skin);
 			qc::VR_Test_Check(QF(t3), Str (QI(F(OFS_RETURN))));
 			// VR_AMT_Restore();
-			qc::VR_AMT_Restore();
+			qc::VR_AMT_Restore(self);
 			// VR_Test_Verdict();
 		}
 		qc::VR_Test_Verdict();
@@ -476,7 +474,7 @@ void VR_AmmoMags_Test ()
 		return;
 	}
 	// VR_AMT_Give(cVR_MainHand, WID_NAILGUN, QVR_WPNFLAG_NOMAG, 0);
-	qc::VR_AMT_Give(G->TRUE_, 6.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
+	qc::VR_AMT_Give(self, G->TRUE_, 6.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
 	// self.ammo_nails = 50;
 	self.set (&qfields::ammo_nails, 50.0f);
 	// self.ammo_lava_nails = 30;
@@ -488,7 +486,7 @@ void VR_AmmoMags_Test ()
 		// VR_Test_Check(FALSE, "the nailgun's ammo follows its magazine (no lava nails in this game?)");
 		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(57452, "the nailgun's ammo follows its magazine (no lava nails in th..."));
 		// VR_AMT_Restore();
-		qc::VR_AMT_Restore();
+		qc::VR_AMT_Restore(self);
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
@@ -659,7 +657,7 @@ void VR_AmmoMags_Test ()
 	// cvar_set("vr_reload_mode", "2");
 	bi::cvar_set (QSTRS(52933, "vr_reload_mode"), QSTRS(54925, "2"));
 	// VR_AMT_Give(cVR_MainHand, WID_NAILGUN, 0, 10);
-	qc::VR_AMT_Give(G->TRUE_, 6.0f, 0.0f, 10.0f);
+	qc::VR_AMT_Give(self, G->TRUE_, 6.0f, 0.0f, 10.0f);
 	// VR_Reload_PlayerFrame();
 	qc::VR_Reload_PlayerFrame();
 	// VR_Test_Check(!VR_Reload_AmmoByMag(self, cVR_MainHand) && self.vr_pouch_kind2 == 0, "simple mode: no halves");
@@ -679,7 +677,7 @@ void VR_AmmoMags_Test ()
 	// self.vr_flatscreen = 1;
 	self.set (&qfields::vr_flatscreen, 1.0f);
 	// VR_AMT_Give(cVR_MainHand, WID_NAILGUN, 0, 10);
-	qc::VR_AMT_Give(G->TRUE_, 6.0f, 0.0f, 10.0f);
+	qc::VR_AMT_Give(self, G->TRUE_, 6.0f, 0.0f, 10.0f);
 	// VR_Test_Check(!VR_Reload_AmmoByMag(self, cVR_MainHand), "flat play: the ammo by N, not by the magazine");
 	qc::VR_Test_Check(float(!qc::VR_Reload_AmmoByMag(G->self, G->TRUE_)), QSTRS(57463, "flat play: the ammo by N, not by the magazine"));
 	// ToggleSecondaryAmmo(cVR_MainHand);
@@ -696,7 +694,7 @@ void VR_AmmoMags_Test ()
 	// self.ammopouchy = y0;
 	self.set (&qfields::ammopouchy, y0);
 	// VR_AMT_Restore();
-	qc::VR_AMT_Restore();
+	qc::VR_AMT_Restore(self);
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
@@ -709,19 +707,19 @@ namespace qct
 void VR_AMT_Save ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AMT_Save ();
+	qc::VR_AMT_Save (game::self ());
 	QCPP_DONEG();
 }
 void VR_AMT_Restore ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AMT_Restore ();
+	qc::VR_AMT_Restore (game::self ());
 	QCPP_DONEG();
 }
 void VR_AMT_Give ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AMT_Give (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	qc::VR_AMT_Give (game::self (), F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_AMT_Drop ()

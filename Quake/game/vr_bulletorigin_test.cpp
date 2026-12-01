@@ -156,7 +156,7 @@ void VR_BulletOrigin_Frame ()
 		}
 		const float native = E (pr)->vr_ag_native;
 		const glm::vec3 o = VR_AGMZ_Fire (g, pr);
-		const glm::vec3 dir = qbi::normalize (VR_AI_Origin (p) - E (pr)->origin);
+		const glm::vec3 dir = qbi::normalize (VR_AI_Origin (G->self, p) - E (pr)->origin);
 		const glm::vec3 m = VR_AG_DrawnMuzzle (pr, dir);
 		const bool fired = !qveq (o, glm::vec3 (0.0f, 0.0f, -99999.0f));
 		const float off = fired ? qbi::vlen (o - m) : 999.0f;

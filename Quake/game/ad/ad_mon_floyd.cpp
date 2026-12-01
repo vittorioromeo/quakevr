@@ -136,7 +136,7 @@ void ad_floyd_standframe ()
 	// if (self.ad_walkframe == 0) ad_monster_idle_sound();
 	if (E(G->self)->ad_walkframe == 0.0f)
 	{
-		qc::ad_monster_idle_sound();
+		qc::ad_monster_idle_sound(game::self ());
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
 	game::self ().set (&qfields::ad_walkframe, E(G->self)->ad_walkframe + 1.0f);
@@ -183,15 +183,15 @@ void ad_floyd_walkframe ()
 	switch (qcpp_case(E(G->self)->ad_walkframe))
 	{
 	case 0:
-		qc::ad_monster_idle_sound();
+		qc::ad_monster_idle_sound(game::self ());
 		// else if (self.ad_walkframe == 3) ad_monster_footstep(ad_FALSE);
 		break;
 	case 3:
-		qc::ad_monster_footstep(G->cVR_OffHand);
+		qc::ad_monster_footstep(game::self (), G->cVR_OffHand);
 		// else if (self.ad_walkframe == 11) ad_monster_footstep(ad_FALSE);
 		break;
 	case 11:
-		qc::ad_monster_footstep(G->cVR_OffHand);
+		qc::ad_monster_footstep(game::self (), G->cVR_OffHand);
 		break;
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
@@ -239,15 +239,15 @@ void ad_floyd_runframe ()
 	switch (qcpp_case(E(G->self)->ad_walkframe))
 	{
 	case 0:
-		qc::ad_monster_idle_sound();
+		qc::ad_monster_idle_sound(game::self ());
 		// else if (self.ad_walkframe == 1) ad_monster_footstep(ad_FALSE);
 		break;
 	case 1:
-		qc::ad_monster_footstep(G->cVR_OffHand);
+		qc::ad_monster_footstep(game::self (), G->cVR_OffHand);
 		// else if (self.ad_walkframe == 5) ad_monster_footstep(ad_FALSE);
 		break;
 	case 5:
-		qc::ad_monster_footstep(G->cVR_OffHand);
+		qc::ad_monster_footstep(game::self (), G->cVR_OffHand);
 		break;
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
@@ -293,11 +293,10 @@ void ad_floyd_run5 ()
 }
 
 // ad/ad_mon_floyd.qc:129
-void ad_floyd_fire (float ad_muzzle)
+void ad_floyd_fire (Ent self, float ad_muzzle)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_fire);
-	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_targ_org, ad_dir, ad_muzoff, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
@@ -314,7 +313,7 @@ void ad_floyd_fire (float ad_muzzle)
 	// self.ad_attack_speed = ad_SPEED_FLOYDBOLT + (ad_skill * ad_SPEED_FLOYDSKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
 	// sound (self, ad_CHAN_WEAPON, "floyd/fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(69030, "floyd/fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, QSTRS(69030, "floyd/fire.wav"), 1.0f, G->TRUE_);
 	// ad_muzoff = '0 0 0'; ad_muzoff_y = ad_muzzle;
 	ad_muzoff = glm::vec3(0.0f, 0.0f, 0.0f);
 	ad_muzoff.y = ad_muzzle;
@@ -337,7 +336,7 @@ void ad_floyd_fire (float ad_muzzle)
 	}
 	ad_dir = qbi::normalize(ad_targ_org - self->origin);
 	// ad_launch_plasma(ad_org, ad_dir, ad_CT_MONFLOYD, self.ad_attack_speed);
-	qc::ad_launch_plasma(ad_org, ad_dir, G->ad_CT_MONFLOYD, self->ad_attack_speed);
+	qc::ad_launch_plasma(self, ad_org, ad_dir, G->ad_CT_MONFLOYD, self->ad_attack_speed);
 	// };
 }
 
@@ -348,7 +347,7 @@ void ad_floyd_ready1 ()
 	const FnFrame frame (fnum::ad_floyd_ready1);
 	// void() ad_floyd_ready1 =[$run1, ad_floyd_ready2] {ad_ai_face();};
 	QCPP_STATE(18.0f, G->ad_floyd_ready2);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_floyd.qc:155
@@ -358,7 +357,7 @@ void ad_floyd_ready2 ()
 	const FnFrame frame (fnum::ad_floyd_ready2);
 	// void() ad_floyd_ready2 =[$run2, ad_floyd_ready3] {ad_ai_face();};
 	QCPP_STATE(19.0f, G->ad_floyd_ready3);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_floyd.qc:156
@@ -368,22 +367,21 @@ void ad_floyd_ready3 ()
 	const FnFrame frame (fnum::ad_floyd_ready3);
 	// void() ad_floyd_ready3 =[$run3, ad_floyd_ready4] {ad_ai_face();};
 	QCPP_STATE(20.0f, G->ad_floyd_ready4);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_floyd.qc:157
-void ad_floyd_ready4 ()
+void ad_floyd_ready4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_ready4);
-	const Ent self = game::self ();
 	float t0;
 	// void() ad_floyd_ready4 =[$run4, ad_floyd_attack1] {
 	QCPP_STATE(21.0f, G->ad_floyd_attack1);
 	// ad_ai_face();
-	qc::ad_ai_face();
+	qc::ad_ai_face(self);
 	// if (ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0'))
-	t0 = qc::ad_visblocked_wide(self->enemy, self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)) != 0.0f;
+	t0 = qc::ad_visblocked_wide(self, self->enemy, self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)) != 0.0f;
 	if (QI(t0))
 	{
 		// self.think = ad_floyd_run5;
@@ -399,7 +397,7 @@ void ad_floyd_attack1 ()
 	const FnFrame frame (fnum::ad_floyd_attack1);
 	// void() ad_floyd_attack1 =[$attack1, ad_floyd_attack2] {ad_floyd_fire(6);};
 	QCPP_STATE(26.0f, G->ad_floyd_attack2);
-	qc::ad_floyd_fire (6.0f);
+	qc::ad_floyd_fire (game::self (), 6.0f);
 }
 
 // ad/ad_mon_floyd.qc:164
@@ -409,7 +407,7 @@ void ad_floyd_attack2 ()
 	const FnFrame frame (fnum::ad_floyd_attack2);
 	// void() ad_floyd_attack2 =[$attack2, ad_floyd_attack3] {ad_ai_face();};
 	QCPP_STATE(27.0f, G->ad_floyd_attack3);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_floyd.qc:165
@@ -419,7 +417,7 @@ void ad_floyd_attack3 ()
 	const FnFrame frame (fnum::ad_floyd_attack3);
 	// void() ad_floyd_attack3 =[$attack3, ad_floyd_attack4] {ad_ai_face();};
 	QCPP_STATE(28.0f, G->ad_floyd_attack4);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_floyd.qc:166
@@ -429,7 +427,7 @@ void ad_floyd_attack4 ()
 	const FnFrame frame (fnum::ad_floyd_attack4);
 	// void() ad_floyd_attack4 =[$attack4, ad_floyd_attack5] {ad_floyd_fire(0);};
 	QCPP_STATE(29.0f, G->ad_floyd_attack5);
-	qc::ad_floyd_fire (0.0f);
+	qc::ad_floyd_fire (game::self (), 0.0f);
 }
 
 // ad/ad_mon_floyd.qc:167
@@ -439,7 +437,7 @@ void ad_floyd_attack5 ()
 	const FnFrame frame (fnum::ad_floyd_attack5);
 	// void() ad_floyd_attack5 =[$attack5, ad_floyd_attack6] {ad_ai_face();};
 	QCPP_STATE(30.0f, G->ad_floyd_attack6);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_floyd.qc:168
@@ -449,7 +447,7 @@ void ad_floyd_attack6 ()
 	const FnFrame frame (fnum::ad_floyd_attack6);
 	// void() ad_floyd_attack6 =[$attack6, ad_floyd_attack7] {ad_ai_face();};
 	QCPP_STATE(31.0f, G->ad_floyd_attack7);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_floyd.qc:169
@@ -459,7 +457,7 @@ void ad_floyd_attack7 ()
 	const FnFrame frame (fnum::ad_floyd_attack7);
 	// void() ad_floyd_attack7 =[$attack7, ad_floyd_attack8] {ad_floyd_fire(-6);};
 	QCPP_STATE(32.0f, G->ad_floyd_attack8);
-	qc::ad_floyd_fire (-6.0f);
+	qc::ad_floyd_fire (game::self (), -6.0f);
 }
 
 // ad/ad_mon_floyd.qc:170
@@ -469,7 +467,7 @@ void ad_floyd_attack8 ()
 	const FnFrame frame (fnum::ad_floyd_attack8);
 	// void() ad_floyd_attack8 =[$attack8, ad_floyd_attack9] {ad_ai_face();};
 	QCPP_STATE(33.0f, G->ad_floyd_attack9);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_floyd.qc:171
@@ -479,9 +477,9 @@ void ad_floyd_attack9 ()
 	const FnFrame frame (fnum::ad_floyd_attack9);
 	// void() ad_floyd_attack9 =[$attack9, ad_floyd_run1] {ad_ai_face();
 	QCPP_STATE(34.0f, G->ad_floyd_run1);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 	// ad_SUB_CheckRefire (ad_floyd_attack1);
-	qc::ad_SUB_CheckRefire (G->ad_floyd_attack1);
+	qc::ad_SUB_CheckRefire (game::self (), G->ad_floyd_attack1);
 	// };
 }
 
@@ -690,7 +688,7 @@ void ad_floyd_painc7 ()
 	const FnFrame frame (fnum::ad_floyd_painc7);
 	// void () ad_floyd_painc7 =  [$painc7,  ad_floyd_painc8]  {ad_ai_painforward(1.25);};
 	QCPP_STATE(57.0f, G->ad_floyd_painc8);
-	qc::ad_ai_painforward (1.25f);
+	qc::ad_ai_painforward (game::self (), 1.25f);
 }
 
 // ad/ad_mon_floyd.qc:207
@@ -700,7 +698,7 @@ void ad_floyd_painc8 ()
 	const FnFrame frame (fnum::ad_floyd_painc8);
 	// void () ad_floyd_painc8 =  [$painc8,  ad_floyd_painc9]  {ad_ai_painforward(1.25);};
 	QCPP_STATE(58.0f, G->ad_floyd_painc9);
-	qc::ad_ai_painforward (1.25f);
+	qc::ad_ai_painforward (game::self (), 1.25f);
 }
 
 // ad/ad_mon_floyd.qc:208
@@ -710,7 +708,7 @@ void ad_floyd_painc9 ()
 	const FnFrame frame (fnum::ad_floyd_painc9);
 	// void () ad_floyd_painc9 =  [$painc9,  ad_floyd_painc10] {ad_ai_painforward(1.25);};
 	QCPP_STATE(59.0f, G->ad_floyd_painc10);
-	qc::ad_ai_painforward (1.25f);
+	qc::ad_ai_painforward (game::self (), 1.25f);
 }
 
 // ad/ad_mon_floyd.qc:209
@@ -720,7 +718,7 @@ void ad_floyd_painc10 ()
 	const FnFrame frame (fnum::ad_floyd_painc10);
 	// void () ad_floyd_painc10 = [$painc10, ad_floyd_painc11] {ad_ai_painforward(1.25);};
 	QCPP_STATE(60.0f, G->ad_floyd_painc11);
-	qc::ad_ai_painforward (1.25f);
+	qc::ad_ai_painforward (game::self (), 1.25f);
 }
 
 // ad/ad_mon_floyd.qc:210
@@ -730,7 +728,7 @@ void ad_floyd_painc11 ()
 	const FnFrame frame (fnum::ad_floyd_painc11);
 	// void () ad_floyd_painc11 = [$painc11, ad_floyd_painc12] {ad_ai_painforward(1.25);};
 	QCPP_STATE(61.0f, G->ad_floyd_painc12);
-	qc::ad_ai_painforward (1.25f);
+	qc::ad_ai_painforward (game::self (), 1.25f);
 }
 
 // ad/ad_mon_floyd.qc:211
@@ -740,7 +738,7 @@ void ad_floyd_painc12 ()
 	const FnFrame frame (fnum::ad_floyd_painc12);
 	// void () ad_floyd_painc12 = [$painc12, ad_floyd_painc13] {ad_ai_painforward(1.25);};
 	QCPP_STATE(62.0f, G->ad_floyd_painc13);
-	qc::ad_ai_painforward (1.25f);
+	qc::ad_ai_painforward (game::self (), 1.25f);
 }
 
 // ad/ad_mon_floyd.qc:212
@@ -750,7 +748,7 @@ void ad_floyd_painc13 ()
 	const FnFrame frame (fnum::ad_floyd_painc13);
 	// void () ad_floyd_painc13 = [$painc13, ad_floyd_painc14] {ad_ai_painforward(1.25);};
 	QCPP_STATE(63.0f, G->ad_floyd_painc14);
-	qc::ad_ai_painforward (1.25f);
+	qc::ad_ai_painforward (game::self (), 1.25f);
 }
 
 // ad/ad_mon_floyd.qc:213
@@ -760,24 +758,23 @@ void ad_floyd_painc14 ()
 	const FnFrame frame (fnum::ad_floyd_painc14);
 	// void () ad_floyd_painc14 = [$painc14, ad_floyd_run1]    {ad_ai_painforward(1.25);};
 	QCPP_STATE(64.0f, G->ad_floyd_run1);
-	qc::ad_ai_painforward (1.25f);
+	qc::ad_ai_painforward (game::self (), 1.25f);
 }
 
 // ad/ad_mon_floyd.qc:217
-void ad_floyd_pain (Ent, Ent ad_attacker, float ad_damage)
+void ad_floyd_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_pain);
-	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(ad_attacker, ad_damage);
+	qc::ad_monster_pain_check(self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.spawnflags & ad_MON_FLOYDROLL) return;
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
@@ -872,19 +869,19 @@ void ad_floyd_explode ()
 	// if (self.ad_gibbed) ad_ThrowGib(25, 1);
 	if (E(G->self)->ad_gibbed != 0.0f)
 	{
-		qc::ad_ThrowGib(25.0f, 1.0f);
+		qc::ad_ThrowGib(game::self (), 25.0f, 1.0f);
 	}
 	// self.ad_gibtype = ad_GIBTYPE_METAL;
 	game::self ().set (&qfields::ad_gibtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_ThrowGib(11, 2 + rint(random()*2));
 	t0 = QI(2.0f + qbi::rint(qbi::random() * 2.0f));
-	qc::ad_ThrowGib(11.0f, QF(t0));
+	qc::ad_ThrowGib(game::self (), 11.0f, QF(t0));
 	// ad_ThrowGib(12, 4 + rint(random()*2));
 	t0 = QI(4.0f + qbi::rint(qbi::random() * 2.0f));
-	qc::ad_ThrowGib(12.0f, QF(t0));
+	qc::ad_ThrowGib(game::self (), 12.0f, QF(t0));
 	// ad_ThrowGib(13, 4 + rint(random()*2));
 	t0 = QI(4.0f + qbi::rint(qbi::random() * 2.0f));
-	qc::ad_ThrowGib(13.0f, QF(t0));
+	qc::ad_ThrowGib(game::self (), 13.0f, QF(t0));
 	// };
 }
 
@@ -895,7 +892,7 @@ void ad_floyd_death2 ()
 	const FnFrame frame (fnum::ad_floyd_death2);
 	// void() ad_floyd_death2 = [ $death2, ad_floyd_death3 ] {ad_ai_painforward(-3.33);};
 	QCPP_STATE(66.0f, G->ad_floyd_death3);
-	qc::ad_ai_painforward (-3.32999992f);
+	qc::ad_ai_painforward (game::self (), -3.32999992f);
 }
 
 // ad/ad_mon_floyd.qc:291
@@ -905,7 +902,7 @@ void ad_floyd_death3 ()
 	const FnFrame frame (fnum::ad_floyd_death3);
 	// void() ad_floyd_death3 = [ $death3, ad_floyd_death4 ] {ad_ai_painforward(-3.34);};
 	QCPP_STATE(67.0f, G->ad_floyd_death4);
-	qc::ad_ai_painforward (-3.33999991f);
+	qc::ad_ai_painforward (game::self (), -3.33999991f);
 }
 
 // ad/ad_mon_floyd.qc:292
@@ -915,7 +912,7 @@ void ad_floyd_death4 ()
 	const FnFrame frame (fnum::ad_floyd_death4);
 	// void() ad_floyd_death4 = [ $death4, ad_floyd_death5 ] {ad_ai_painforward(-3.33);};
 	QCPP_STATE(68.0f, G->ad_floyd_death5);
-	qc::ad_ai_painforward (-3.32999992f);
+	qc::ad_ai_painforward (game::self (), -3.32999992f);
 }
 
 // ad/ad_mon_floyd.qc:293
@@ -925,7 +922,7 @@ void ad_floyd_death5 ()
 	const FnFrame frame (fnum::ad_floyd_death5);
 	// void() ad_floyd_death5 = [ $death5, ad_floyd_death6 ] {ad_ai_painforward(-5);};
 	QCPP_STATE(69.0f, G->ad_floyd_death6);
-	qc::ad_ai_painforward (-5.0f);
+	qc::ad_ai_painforward (game::self (), -5.0f);
 }
 
 // ad/ad_mon_floyd.qc:294
@@ -935,7 +932,7 @@ void ad_floyd_death6 ()
 	const FnFrame frame (fnum::ad_floyd_death6);
 	// void() ad_floyd_death6 = [ $death6, ad_floyd_death7 ] {ad_ai_painforward(-5);};
 	QCPP_STATE(70.0f, G->ad_floyd_death7);
-	qc::ad_ai_painforward (-5.0f);
+	qc::ad_ai_painforward (game::self (), -5.0f);
 }
 
 // ad/ad_mon_floyd.qc:295
@@ -945,7 +942,7 @@ void ad_floyd_death7 ()
 	const FnFrame frame (fnum::ad_floyd_death7);
 	// void() ad_floyd_death7 = [ $death7, ad_floyd_death8 ] {ad_ai_painforward(-8);};
 	QCPP_STATE(71.0f, G->ad_floyd_death8);
-	qc::ad_ai_painforward (-8.0f);
+	qc::ad_ai_painforward (game::self (), -8.0f);
 }
 
 // ad/ad_mon_floyd.qc:296
@@ -955,7 +952,7 @@ void ad_floyd_death8 ()
 	const FnFrame frame (fnum::ad_floyd_death8);
 	// void() ad_floyd_death8 = [ $death8, ad_floyd_death9 ] {ad_ai_painforward(-8);};
 	QCPP_STATE(72.0f, G->ad_floyd_death9);
-	qc::ad_ai_painforward (-8.0f);
+	qc::ad_ai_painforward (game::self (), -8.0f);
 }
 
 // ad/ad_mon_floyd.qc:297
@@ -965,7 +962,7 @@ void ad_floyd_death9 ()
 	const FnFrame frame (fnum::ad_floyd_death9);
 	// void() ad_floyd_death9 = [ $death9, ad_floyd_death10 ] {ad_ai_painforward(-8);};
 	QCPP_STATE(73.0f, G->ad_floyd_death10);
-	qc::ad_ai_painforward (-8.0f);
+	qc::ad_ai_painforward (game::self (), -8.0f);
 }
 
 // ad/ad_mon_floyd.qc:298
@@ -975,7 +972,7 @@ void ad_floyd_death10 ()
 	const FnFrame frame (fnum::ad_floyd_death10);
 	// void() ad_floyd_death10 = [ $death10, ad_floyd_death11 ] {ad_ai_painforward(-8);};
 	QCPP_STATE(74.0f, G->ad_floyd_death11);
-	qc::ad_ai_painforward (-8.0f);
+	qc::ad_ai_painforward (game::self (), -8.0f);
 }
 
 // ad/ad_mon_floyd.qc:299
@@ -1058,11 +1055,10 @@ void ad_floyd_die ()
 }
 
 // ad/ad_mon_floyd.qc:331
-void ad_floyd_default_state ()
+void ad_floyd_default_state (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_default_state);
-	const Ent self = game::self ();
 	// self.ad_pain_timeout = 1.5;
 	self.set (&qfields::ad_pain_timeout, 1.5f);
 	// self.ad_pain_flinch = 150;
@@ -1081,18 +1077,17 @@ void ad_floyd_default_state ()
 }
 
 // ad/ad_mon_floyd.qc:346
-void ad_floyd_awake ()
+void ad_floyd_awake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_awake);
-	const Ent self = game::self ();
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
 	// ad_floyd_default_state(); // Restore default monster states
-	qc::ad_floyd_default_state();
+	qc::ad_floyd_default_state(self);
 	// self.skin = 0;   // Default (light on) skin
 	self.set (&qfields::skin, 0.0f);
 	// self.think = self.ad_th_stand;  // Default is idle/stand
@@ -1100,16 +1095,15 @@ void ad_floyd_awake ()
 	// self.nextthink = time + 0.1; // Next frame
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// ad_monster_targets();  // Find target (angry/path_corner)
-	qc::ad_monster_targets();
+	qc::ad_monster_targets(self);
 	// };
 }
 
 // ad/ad_mon_floyd.qc:359
-void ad_floyd_painawake (Ent, Ent ad_attacker, float)
+void ad_floyd_painawake (Ent self, Ent, Ent ad_attacker, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_painawake);
-	const Ent self = game::self ();
 	// if (ad_attacker.ad_classgroup == ad_CG_ROBOT) return;
 	if (E(ad_attacker)->ad_classgroup == G->ad_CG_ROBOT)
 	{
@@ -1121,7 +1115,7 @@ void ad_floyd_painawake (Ent, Ent ad_attacker, float)
 		return;
 	}
 	// ad_floyd_default_state(); // Restore default monster states
-	qc::ad_floyd_default_state();
+	qc::ad_floyd_default_state(self);
 	// self.skin = 0;   // Default (light on) skin
 	self.set (&qfields::skin, 0.0f);
 	// self.enemy = ad_attacker; // Attack the inflictor of pain
@@ -1136,15 +1130,14 @@ void ad_floyd_painawake (Ent, Ent ad_attacker, float)
 }
 
 // ad/ad_mon_floyd.qc:375
-void ad_floyd_roll ()
+void ad_floyd_roll (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_roll);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	// self.frame = self.frame + 1;
-	t1 = QCPP_ADDRESS(G->self, fld::frame, 565565);
+	t1 = QCPP_ADDRESS(self, fld::frame, 565565);
 	QCPP_STOREP(t1, QI(self->frame + 1.0f));
 	// if (self.frame > $death15 || self.frame < $death10) {
 	t0 = self->frame > 79.0f;
@@ -1157,7 +1150,7 @@ void ad_floyd_roll ()
 		// self.frame = $death10;
 		self.set (&qfields::frame, 74.0f);
 		// ad_monster_idle_sound();
-		qc::ad_monster_idle_sound();
+		qc::ad_monster_idle_sound(self);
 	}
 	// self.think = ad_floyd_roll;
 	self.set (&qfields::think, G->ad_floyd_roll);
@@ -1269,7 +1262,7 @@ void ad_monster_floyd ()
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn();
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -1461,7 +1454,7 @@ void ad_monster_floyd ()
 	}
 	else
 	{
-		qc::ad_floyd_default_state();
+		qc::ad_floyd_default_state(self);
 		// ad_monster_start();
 	}
 	qc::ad_monster_start();
@@ -1523,7 +1516,7 @@ void ad_floyd_run5 ()
 void ad_floyd_fire ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_floyd_fire (F(OFS_PARM0));
+	qc::ad_floyd_fire (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void ad_floyd_ready1 ()
@@ -1547,7 +1540,7 @@ void ad_floyd_ready3 ()
 void ad_floyd_ready4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_floyd_ready4 ();
+	qc::ad_floyd_ready4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_floyd_attack1 ()
@@ -1787,7 +1780,7 @@ void ad_floyd_painc14 ()
 void ad_floyd_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_floyd_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::ad_floyd_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_floyd_explode ()
@@ -1889,25 +1882,25 @@ void ad_floyd_die ()
 void ad_floyd_default_state ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_floyd_default_state ();
+	qc::ad_floyd_default_state (game::self ());
 	QCPP_DONEG();
 }
 void ad_floyd_awake ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_floyd_awake ();
+	qc::ad_floyd_awake (game::self ());
 	QCPP_DONEG();
 }
 void ad_floyd_painawake ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_floyd_painawake (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::ad_floyd_painawake (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_floyd_roll ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_floyd_roll ();
+	qc::ad_floyd_roll (game::self ());
 	QCPP_DONEG();
 }
 void ad_test_moos_angle ()

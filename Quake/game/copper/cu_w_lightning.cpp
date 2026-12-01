@@ -37,11 +37,10 @@ namespace qc
 {
 
 // copper/cu_w_lightning.qc:26
-void cu_W_ChainLightning (glm::vec3 cu_start, Ent cu_from, float dmg)
+void cu_W_ChainLightning (Ent self, glm::vec3 cu_start, Ent cu_from, float dmg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_ChainLightning);
-	const Ent self = game::self ();
 	float t2 = F(87873); // (read before written on a path: the VM's slot)
 	float cu_len, cu_dist, cu_dot, cu_zpc, t1;
 	int cu_head, cu_targ;
@@ -140,17 +139,16 @@ void cu_W_ChainLightning (glm::vec3 cu_start, Ent cu_from, float dmg)
 	if (cu_targ != cu_from.ofs ())
 	{
 		// cu_LightningBeam(cu_start, cu_targ.origin, cu_from, dmg);
-		qc::cu_LightningBeam(cu_start, E(cu_targ)->origin, cu_from, dmg);
+		qc::cu_LightningBeam(self, cu_start, E(cu_targ)->origin, cu_from, dmg);
 	}
 	// }
 }
 
 // copper/cu_w_lightning.qc:85
-void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_from, float cu_damage)
+void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_from, float cu_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_LightningBeam);
-	const Ent self = game::self ();
 	float t5, t6;
 	int cu_targ = I(77361); // (read before written on a path: the VM's slot)
 	glm::vec3 cu_left, cu_end;
@@ -211,7 +209,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_from, floa
 				if (cu_damage > 4.0f)
 				{
 					// cu_W_ChainLightning(cu_end, cu_targ, ceil(cu_damage / 3 + 2)); // 30 12 6 4
-					qc::cu_W_ChainLightning(cu_end, Ent (cu_targ), qbi::ceil((cu_damage / 3.0f) + 2.0f));
+					qc::cu_W_ChainLightning(self, cu_end, Ent (cu_targ), qbi::ceil((cu_damage / 3.0f) + 2.0f));
 				}
 				// cu_AddMultiDamage (cu_targ, cu_damage);
 			}
@@ -321,7 +319,7 @@ void cu_W_FireLightning ()
 		// self.ammo_cells = 0;
 		game::self ().set (&qfields::ammo_cells, 0.0f);
 		// cu_W_SetCurrentAmmo ();
-		qc::cu_W_SetCurrentAmmo();
+		qc::cu_W_SetCurrentAmmo(game::self ());
 		// cu_T_RadiusDamage (self, self, 35*cu_cells, world, cu_DMGTYPE_EXPLOSION);
 		qc::cu_T_RadiusDamage(G->self, G->self, 35.0f * cu_cells, G->world, G->TRUE_);
 		// return;
@@ -348,7 +346,7 @@ void cu_W_FireLightning ()
 	// cu_ClearMultiDamage();
 	qc::cu_ClearMultiDamage();
 	// cu_LightningBeam(cu_org, trace_endpos + v_forward * 8, self, 30);
-	qc::cu_LightningBeam(cu_org, G->trace_endpos + (G->v_forward * 8.0f), G->self, 30.0f);
+	qc::cu_LightningBeam(game::self (), cu_org, G->trace_endpos + (G->v_forward * 8.0f), G->self, 30.0f);
 	// cu_ApplyMultiDamage(cu_DMGTYPE_LIGHTNING);
 	qc::cu_ApplyMultiDamage(G->FL_MONSTER_);
 	// }
@@ -361,13 +359,13 @@ namespace qct
 void cu_W_ChainLightning ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_W_ChainLightning (QV(OFS_PARM0), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::cu_W_ChainLightning (game::self (), QV(OFS_PARM0), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void cu_LightningBeam ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_LightningBeam (QV(OFS_PARM0), QV(OFS_PARM1), Ent (I(OFS_PARM2)), F(OFS_PARM3));
+	qc::cu_LightningBeam (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void cu_W_FireLightning ()

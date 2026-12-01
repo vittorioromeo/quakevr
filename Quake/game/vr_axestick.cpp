@@ -417,7 +417,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	if (!QI(G->vr_embed_stabbing))
 	{
 		// VR_Highlight_AxeStick(xSpeed);
-		qc::VR_Highlight_AxeStick(xSpeed);
+		qc::VR_Highlight_AxeStick(game::self (), xSpeed);
 	}
 	// if(VR_AxeStick_InMonster(self))
 	t0 = qc::VR_AxeStick_InMonster(G->self) != 0.0f;
@@ -840,9 +840,9 @@ void VR_AxeStick_Think ()
 			// self = p;
 			G->self = Ent (p);
 			// VR_Forcegrab_Launch(axe, hand);
-			qc::VR_Forcegrab_Launch(Ent (axe), hand);
+			qc::VR_Forcegrab_Launch(game::self (), Ent (axe), hand);
 			// VR_Forcegrab_SetPulled(hand, axe);
-			qc::VR_Forcegrab_SetPulled(hand, Ent (axe));
+			qc::VR_Forcegrab_SetPulled(game::self (), hand, Ent (axe));
 			// self = axe;
 			G->self = Ent (axe);
 		}
@@ -921,11 +921,10 @@ void VR_AxeStick_Think ()
 }
 
 // vr_axestick.qc:442
-float VR_AxeStick_Plate (glm::vec3 xAt, glm::vec3 xDir)
+float VR_AxeStick_Plate (Ent self, glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_Plate);
-	const Ent self = game::self ();
 	float t1 = F(83301); // (read before written on a path: the VM's slot)
 	float piece, t0;
 	// if(other.vr_ar_type <= 0 || !other.vr_ar_mask)
@@ -953,7 +952,7 @@ float VR_AxeStick_Plate (glm::vec3 xAt, glm::vec3 xDir)
 	// VR_AgArmor_HitFx(other, xAt, xDir * -1, 10);
 	qc::VR_AgArmor_HitFx(G->other, xAt, xDir * -1.0f, 10.0f);
 	// VR_SoundVaried(self, CHAN_AUTO, "player/axhit2.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(self, G->cVR_OffHand, QSTRS(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
 	// if(cvar_hget(cvarh_vr_debug_axestick))
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_axestick) != 0.0f;
 	if (QI(t0))
@@ -1259,7 +1258,7 @@ void VR_AxeStick_Think ()
 void VR_AxeStick_Plate ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AxeStick_Plate (QV(OFS_PARM0), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_AxeStick_Plate (game::self (), QV(OFS_PARM0), QV(OFS_PARM1));
 }
 void VR_AxeStick_CutPrepare ()
 {

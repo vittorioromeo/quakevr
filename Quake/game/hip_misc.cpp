@@ -55,11 +55,10 @@ namespace qc
 {
 
 // hip_misc.qc:8
-void play_sound_use ()
+void play_sound_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::play_sound_use);
-	const Ent self = game::self ();
 	// if(self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -69,29 +68,28 @@ void play_sound_use ()
 			// self.state = 1;
 			self.set (&qfields::state, 1.0f);
 			// sound(self, self.impulse, self.noise, self.volume, self.speed);
-			qc::sound(G->self, self->impulse, self->noise, self->volume, self->speed);
+			qc::sound(self, self->impulse, self->noise, self->volume, self->speed);
 			// else
 			goto s368480;
 		}
 		// self.state = 0;
 		self.set (&qfields::state, 0.0f);
 		// sound(self, self.impulse, "misc/null.wav", self.volume, self.speed);
-		qc::sound(G->self, self->impulse, QSTRS(54326, "misc/null.wav"), self->volume, self->speed);
+		qc::sound(self, self->impulse, QSTRS(54326, "misc/null.wav"), self->volume, self->speed);
 		// };
 		return;
 	}
 	// sound(self, self.impulse, self.noise, self.volume, self.speed);
-	qc::sound(G->self, self->impulse, self->noise, self->volume, self->speed);
+	qc::sound(self, self->impulse, self->noise, self->volume, self->speed);
 	// };
 s368480:
 }
 
 // hip_misc.qc:29
-void PlaySoundThink ()
+void PlaySoundThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlaySoundThink);
-	const Ent self = game::self ();
 	float t, t0;
 	// t = self.wait * random();
 	t0 = self->wait;
@@ -105,7 +103,7 @@ void PlaySoundThink ()
 	// self.nextthink = time + t;
 	self.set (&qfields::nextthink, G->time + t);
 	// play_sound_use();
-	qc::play_sound_use();
+	qc::play_sound_use(self);
 	// };
 }
 
@@ -122,14 +120,13 @@ play a sound when it is used
     3 - static
 */
 // hip_misc.qc:51
-void play_sound_triggered ()
+void play_sound_triggered (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::play_sound_triggered);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62123, "sound/misc/null.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62123, "sound/misc/null.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -185,20 +182,19 @@ play a sound on a periodic basis
     3 - static
 */
 // hip_misc.qc:82
-void play_sound ()
+void play_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::play_sound);
-	const Ent self = game::self ();
 	float t, t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62123, "sound/misc/null.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62123, "sound/misc/null.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
 	}
 	// play_sound_triggered();
-	qc::play_sound_triggered();
+	qc::play_sound_triggered(self);
 	// if(self.wait == 0)
 	if (self->wait == 0.0f)
 	{
@@ -238,14 +234,13 @@ void play_sound ()
     3 - static
 */
 // hip_misc.qc:110
-void random_thunder ()
+void random_thunder (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::random_thunder);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62123, "sound/misc/null.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62123, "sound/misc/null.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -253,7 +248,7 @@ void random_thunder ()
 	// self.noise = "ambience/thunder1.wav";
 	self.set (&qfields::noise, QSTRS(56748, "ambience/thunder1.wav"));
 	// play_sound();
-	qc::play_sound();
+	qc::play_sound(self);
 	// self.impulse = 6;
 	self.set (&qfields::impulse, 6.0f);
 	// };
@@ -269,14 +264,13 @@ void random_thunder ()
     3 - static
 */
 // hip_misc.qc:128
-void random_thunder_triggered ()
+void random_thunder_triggered (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::random_thunder_triggered);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62123, "sound/misc/null.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62123, "sound/misc/null.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -284,7 +278,7 @@ void random_thunder_triggered ()
 	// self.noise = "ambience/thunder1.wav";
 	self.set (&qfields::noise, QSTRS(56748, "ambience/thunder1.wav"));
 	// play_sound_triggered();
-	qc::play_sound_triggered();
+	qc::play_sound_triggered(self);
 	// self.impulse = 6;
 	self.set (&qfields::impulse, 6.0f);
 	// };
@@ -294,14 +288,13 @@ void random_thunder_triggered ()
   "volume" how loud it should be (0.5 is default)
 */
 // hip_misc.qc:140
-void ambient_humming ()
+void ambient_humming (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_humming);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/humming.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62137, "sound/ambient/humming.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62137, "sound/ambient/humming.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -323,14 +316,13 @@ void ambient_humming ()
   "volume" how loud it should be (0.5 is default)
 */
 // hip_misc.qc:153
-void ambient_rushing ()
+void ambient_rushing (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_rushing);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/rushing.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62139, "sound/ambient/rushing.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62139, "sound/ambient/rushing.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -352,14 +344,13 @@ void ambient_rushing ()
   "volume" how loud it should be (0.5 is default)
 */
 // hip_misc.qc:166
-void ambient_running_water ()
+void ambient_running_water (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_running_water);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/runwater.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62141, "sound/ambient/runwater.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62141, "sound/ambient/runwater.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -381,14 +372,13 @@ void ambient_running_water ()
   "volume" how loud it should be (0.5 is default)
 */
 // hip_misc.qc:179
-void ambient_fan_blowing ()
+void ambient_fan_blowing (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_fan_blowing);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/fanblow.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62143, "sound/ambient/fanblow.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62143, "sound/ambient/fanblow.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -410,14 +400,13 @@ void ambient_fan_blowing ()
   "volume" how loud it should be (0.5 is default)
 */
 // hip_misc.qc:192
-void ambient_waterfall ()
+void ambient_waterfall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_waterfall);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/waterfal.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62145, "sound/ambient/waterfal.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62145, "sound/ambient/waterfal.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -439,14 +428,13 @@ void ambient_waterfall ()
   "volume" how loud it should be (0.5 is default)
 */
 // hip_misc.qc:205
-void ambient_riftpower ()
+void ambient_riftpower (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_riftpower);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/riftpowr.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62147, "sound/ambient/riftpowr.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62147, "sound/ambient/riftpowr.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -471,11 +459,10 @@ void ambient_riftpower ()
  "message" is the command to send to the console.
 */
 // hip_misc.qc:223
-void info_command ()
+void info_command (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_command);
-	const Ent self = game::self ();
 	// if(self.message != NULLSTR)
 	if (QI(QCPP_SNE(self->message, I(616))))
 	{
@@ -486,11 +473,10 @@ void info_command ()
 }
 
 // hip_misc.qc:230
-void effect_teleport_use ()
+void effect_teleport_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::effect_teleport_use);
-	const Ent self = game::self ();
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
@@ -500,7 +486,7 @@ void effect_teleport_use ()
 	F(OFS_PARM0) = G->cVR_OffHand;
 	QCPP_BUILTIN(368762, 2, 273); // WriteVec3
 	// sound(self, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -508,14 +494,13 @@ void effect_teleport_use ()
  Create a teleport effect when triggered
 */
 // hip_misc.qc:243
-void effect_teleport ()
+void effect_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::effect_teleport);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/r_tele1.wav", "", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62149, "sound/misc/r_tele1.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(62149, "sound/misc/r_tele1.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -664,21 +649,20 @@ void effect_finale_use ()
  nodecoy - no decoy, only the camera
 */
 // hip_misc.qc:546
-void effect_finale ()
+void effect_finale (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::effect_finale);
-	const Ent self = game::self ();
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
 	// setorigin(self,self.origin);
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.angles = self.mangle;
 	self.set (&qfields::angles, self->mangle);
 	// self.use = effect_finale_use;
@@ -704,11 +688,10 @@ void info_startendtext_use ()
  start the end text
 */
 // hip_misc.qc:573
-void info_startendtext ()
+void info_startendtext (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_startendtext);
-	const Ent self = game::self ();
 	// self.use = info_startendtext_use;
 	self.set (&qfields::use, G->info_startendtext_use);
 	// };
@@ -721,91 +704,91 @@ namespace qct
 void play_sound_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::play_sound_use ();
+	qc::play_sound_use (game::self ());
 	QCPP_DONEG();
 }
 void PlaySoundThink ()
 {
 	float *const qg = qcvm->globals;
-	qc::PlaySoundThink ();
+	qc::PlaySoundThink (game::self ());
 	QCPP_DONEG();
 }
 void play_sound_triggered ()
 {
 	float *const qg = qcvm->globals;
-	qc::play_sound_triggered ();
+	qc::play_sound_triggered (game::self ());
 	QCPP_DONEG();
 }
 void play_sound ()
 {
 	float *const qg = qcvm->globals;
-	qc::play_sound ();
+	qc::play_sound (game::self ());
 	QCPP_DONEG();
 }
 void random_thunder ()
 {
 	float *const qg = qcvm->globals;
-	qc::random_thunder ();
+	qc::random_thunder (game::self ());
 	QCPP_DONEG();
 }
 void random_thunder_triggered ()
 {
 	float *const qg = qcvm->globals;
-	qc::random_thunder_triggered ();
+	qc::random_thunder_triggered (game::self ());
 	QCPP_DONEG();
 }
 void ambient_humming ()
 {
 	float *const qg = qcvm->globals;
-	qc::ambient_humming ();
+	qc::ambient_humming (game::self ());
 	QCPP_DONEG();
 }
 void ambient_rushing ()
 {
 	float *const qg = qcvm->globals;
-	qc::ambient_rushing ();
+	qc::ambient_rushing (game::self ());
 	QCPP_DONEG();
 }
 void ambient_running_water ()
 {
 	float *const qg = qcvm->globals;
-	qc::ambient_running_water ();
+	qc::ambient_running_water (game::self ());
 	QCPP_DONEG();
 }
 void ambient_fan_blowing ()
 {
 	float *const qg = qcvm->globals;
-	qc::ambient_fan_blowing ();
+	qc::ambient_fan_blowing (game::self ());
 	QCPP_DONEG();
 }
 void ambient_waterfall ()
 {
 	float *const qg = qcvm->globals;
-	qc::ambient_waterfall ();
+	qc::ambient_waterfall (game::self ());
 	QCPP_DONEG();
 }
 void ambient_riftpower ()
 {
 	float *const qg = qcvm->globals;
-	qc::ambient_riftpower ();
+	qc::ambient_riftpower (game::self ());
 	QCPP_DONEG();
 }
 void info_command ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_command ();
+	qc::info_command (game::self ());
 	QCPP_DONEG();
 }
 void effect_teleport_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::effect_teleport_use ();
+	qc::effect_teleport_use (game::self ());
 	QCPP_DONEG();
 }
 void effect_teleport ()
 {
 	float *const qg = qcvm->globals;
-	qc::effect_teleport ();
+	qc::effect_teleport (game::self ());
 	QCPP_DONEG();
 }
 void UpdateCamera ()
@@ -823,7 +806,7 @@ void effect_finale_use ()
 void effect_finale ()
 {
 	float *const qg = qcvm->globals;
-	qc::effect_finale ();
+	qc::effect_finale (game::self ());
 	QCPP_DONEG();
 }
 void info_startendtext_use ()
@@ -835,7 +818,7 @@ void info_startendtext_use ()
 void info_startendtext ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_startendtext ();
+	qc::info_startendtext (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

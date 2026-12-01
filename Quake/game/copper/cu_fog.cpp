@@ -44,11 +44,10 @@ namespace qc
 {
 
 // copper/cu_fog.qc:48
-void cu_fog_fixKeys ()
+void cu_fog_fixKeys (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_fixKeys);
-	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.fog_color == cu_VEC_ORIGIN)
@@ -352,11 +351,10 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 }
 
 // copper/cu_fog.qc:193
-void cu_fog_blendTouch ()
+void cu_fog_blendTouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_blendTouch);
-	const Ent self = game::self ();
 	float cu_f, cu_ldensity, cu_lsky, cu_leaving, cu_force, t3, t4;
 	glm::vec3 cu_dorg, cu_mid, cu_ovel, cu_lcolor;
 	// if (!cu_CheckValidTouch()) return;
@@ -491,14 +489,13 @@ CAVEATS:
 - a bug in most quake engine ports will reset the eye position smoothing that happens when climbing stairs or riding a plat on every frame that a 'stuffcmd' is sent, so fog transitions during upwards motion will cause noticeable stuttering.
 */
 // copper/cu_fog.qc:291
-void cu_trigger_fogblend ()
+void cu_trigger_fogblend (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_fogblend);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -510,7 +507,7 @@ void cu_trigger_fogblend ()
 		self.set (&qfields::angles, glm::vec3(0.0f, 360.0f, 0.0f));
 	}
 	// cu_InitTrigger ();
-	qc::cu_InitTrigger();
+	qc::cu_InitTrigger(self);
 	// self.touch = cu_fog_blendTouch;
 	self.set (&qfields::touch, G->cu_fog_blendTouch);
 	// self.distance = cu_zeroconvertdefault(self.distance, cu_BoundsAngleSize(self.movedir, self.size));
@@ -518,16 +515,15 @@ void cu_trigger_fogblend ()
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->distance, F(OFS_RETURN));
 	self.set (&qfields::distance, F(OFS_RETURN));
 	// cu_fog_fixKeys();
-	qc::cu_fog_fixKeys();
+	qc::cu_fog_fixKeys(self);
 	// }
 }
 
 // copper/cu_fog.qc:311
-void cu_target_fogblend_use ()
+void cu_target_fogblend_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fogblend_use);
-	const Ent self = game::self ();
 	int t0;
 	// self.enemy = cu_SUB_PlayerizeActivator();
 	self.set (&qfields::enemy, qc::cu_SUB_PlayerizeActivator());
@@ -562,16 +558,15 @@ void cu_target_fogblend_use ()
 		return;
 	}
 	// cu_fog_blendTimeThink();
-	qc::cu_fog_blendTimeThink();
+	qc::cu_fog_blendTimeThink(self);
 	// }
 }
 
 // copper/cu_fog.qc:337
-void cu_fog_blendTimeThink ()
+void cu_fog_blendTimeThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_blendTimeThink);
-	const Ent self = game::self ();
 	float cu_force = F(77437); // (read before written on a path: the VM's slot)
 	float cu_f, cu_ldensity, cu_lsky, t0;
 	int cu_pl = I(77441); // (read before written on a path: the VM's slot)
@@ -698,14 +693,13 @@ CAVEATS:
 - a bug in most quake engine ports will reset the eye position smoothing that happens when climbing stairs or riding a plat on every frame that a 'stuffcmd' is sent, so fog transitions during upwards motion will cause noticeable stuttering.
 */
 // copper/cu_fog.qc:435
-void cu_target_fogblend ()
+void cu_target_fogblend (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fogblend);
-	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn();
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -715,7 +709,7 @@ void cu_target_fogblend ()
 	// self.think = cu_fog_blendTimeThink;
 	self.set (&qfields::think, G->cu_fog_blendTimeThink);
 	// cu_fog_fixKeys();
-	qc::cu_fog_fixKeys();
+	qc::cu_fog_fixKeys(self);
 	// if (self.spawnflags & 2)
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
@@ -764,7 +758,7 @@ namespace qct
 void cu_fog_fixKeys ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_fog_fixKeys ();
+	qc::cu_fog_fixKeys (game::self ());
 	QCPP_DONEG();
 }
 void cu_fog_sigdif ()
@@ -802,31 +796,31 @@ void cu_fog_set ()
 void cu_fog_blendTouch ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_fog_blendTouch ();
+	qc::cu_fog_blendTouch (game::self ());
 	QCPP_DONEG();
 }
 void cu_trigger_fogblend ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_trigger_fogblend ();
+	qc::cu_trigger_fogblend (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_fogblend_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fogblend_use ();
+	qc::cu_target_fogblend_use (game::self ());
 	QCPP_DONEG();
 }
 void cu_fog_blendTimeThink ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_fog_blendTimeThink ();
+	qc::cu_fog_blendTimeThink (game::self ());
 	QCPP_DONEG();
 }
 void cu_target_fogblend ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fogblend ();
+	qc::cu_target_fogblend (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -79,10 +79,9 @@ namespace qc
 {
 
 // vr_mg_hub_test.qc:5
-void MG1_H_Sink ()
+void MG1_H_Sink (Ent self)
 {
 	const FnFrame frame (fnum::MG1_H_Sink);
-	const Ent self = game::self ();
 	// void() MG1_H_Sink = { self.cnt++; };
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 }
@@ -180,7 +179,7 @@ void MG1_H_Unit ()
 		t1 = QCPP_ADDRESS(rune, fld::target, 345693);
 		QCPP_STOREP(t1, E(sink)->targetname);
 		// MG1_item_sigil(); other = p; serverflags = 0;
-		qc::MG1_item_sigil();
+		qc::MG1_item_sigil(game::self ());
 		G->other = Ent (p);
 		G->serverflags = 0.0f;
 		// rune.MG1_rune_locked = TRUE; MG1_sigil_touch();
@@ -624,11 +623,10 @@ void MG1_H_RouteAutorun ()
 }
 
 // vr_mg_hub_test.qc:145
-void MG1_H_PresserThink ()
+void MG1_H_PresserThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_PresserThink);
-	const Ent self = game::self ();
 	float t1 = F(77502); // (read before written on a path: the VM's slot)
 	float t2 = F(86275); // (read before written on a path: the VM's slot)
 	int p, ternary, t0;
@@ -1101,7 +1099,7 @@ void MG1_H_Route (float request)
 						QSETI(mk, fld::classname, 346622, QSTR(53665, "monster_ogre_marksman"));
 						// self = mk; monster_ogre_marksman();
 						G->self = Ent (mk);
-						qc::monster_ogre_marksman();
+						qc::monster_ogre_marksman(game::self ());
 						// dprint(sprintf("mghubtest: spawned %s model %s health %g\n", mk.classname, mk.model, mk.health));
 						bi::dprint (bi::sprintf (QSTRS(61550, "mghubtest: spawned %s model %s health %g\n"), E(mk)->classname.bits (), E(mk)->model.bits (), E(mk)->health));
 						// } else if(request == 7) {
@@ -1277,7 +1275,7 @@ namespace qct
 void MG1_H_Sink ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG1_H_Sink ();
+	qc::MG1_H_Sink (game::self ());
 	QCPP_DONEG();
 }
 void MG1_H_Report ()
@@ -1324,7 +1322,7 @@ void MG1_H_RouteAutorun ()
 void MG1_H_PresserThink ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG1_H_PresserThink ();
+	qc::MG1_H_PresserThink (game::self ());
 	QCPP_DONEG();
 }
 void MG1_H_Presser ()

@@ -442,7 +442,7 @@ void VR_AGMZ_Frame ()
 	}
 	left = ternary_77512;
 	// vector at = VR_AI_Origin(pl);
-	at = qc::VR_AI_Origin(Ent (pl));
+	at = qc::VR_AI_Origin(game::self (), Ent (pl));
 	// if(vr_agt_step == 2)
 	if (G->vr_agt_step == 2.0f)
 	{
@@ -603,7 +603,7 @@ void VR_AGMZ_Frame ()
 		}
 		else
 		{
-			QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (pl)));
+			QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (pl)));
 			dir = qbi::normalize(QV(OFS_RETURN) - E(pr)->origin);
 			// vector mo = VR_AG_DrawnMuzzle(oth, dir); // (each where it is: this one as it fired, the other as it was)
 			mo = qc::VR_AG_DrawnMuzzle(Ent (oth), dir);

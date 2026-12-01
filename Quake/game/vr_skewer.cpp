@@ -1889,7 +1889,7 @@ float VR_Skewer_Can (Ent p, float xHand, Ent g_)
 }
 
 // vr_skewer.qc:838
-float VR_Skewer_GoesBy (float xHand, Ent b)
+float VR_Skewer_GoesBy (Ent self, float xHand, Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_GoesBy);
@@ -1902,7 +1902,7 @@ float VR_Skewer_GoesBy (float xHand, Ent b)
 	t0 = !E(g_)->vr_gib;
 	if (!QI(t0))
 	{
-		t1 = !qc::VR_Skewer_Can(G->self, xHand, Ent (g_));
+		t1 = !qc::VR_Skewer_Can(self, xHand, Ent (g_));
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
@@ -1933,7 +1933,7 @@ float VR_Skewer_GoesBy (float xHand, Ent b)
 }
 
 // vr_skewer.qc:855
-float VR_Skewer_SweepPasses (float xHand, Ent b, Ent e)
+float VR_Skewer_SweepPasses (Ent self, float xHand, Ent b, Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_SweepPasses);
@@ -1944,9 +1944,9 @@ float VR_Skewer_SweepPasses (float xHand, Ent b, Ent e)
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
-		F(OFS_RETURN) = qc::VR_Skewer_Can(G->self, xHand, e);
+		F(OFS_RETURN) = qc::VR_Skewer_Can(self, xHand, e);
 	}
-	t0 = (t0 && F(OFS_RETURN)) && qc::VR_Skewer_Thrust(G->self, xHand);
+	t0 = (t0 && F(OFS_RETURN)) && qc::VR_Skewer_Thrust(self, xHand);
 	if (QI(t0))
 	{
 		t1 = !qc::VR_Skewer_Through(b, e);
@@ -1955,7 +1955,7 @@ float VR_Skewer_SweepPasses (float xHand, Ent b, Ent e)
 }
 
 // vr_skewer.qc:864
-float VR_Skewer_AirTarget (float xHand, Ent e)
+float VR_Skewer_AirTarget (Ent self, float xHand, Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_AirTarget);
@@ -1965,7 +1965,7 @@ float VR_Skewer_AirTarget (float xHand, Ent e)
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = E(e)->owner == G->self;
+		t1 = E(e)->owner == self;
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
@@ -1977,18 +1977,18 @@ float VR_Skewer_AirTarget (float xHand, Ent e)
 	if (QI(t0))
 	{
 		// VR_Skewer_Can(self, xHand, e) && VR_Skewer_Thrust(self, xHand);
-		F(OFS_RETURN) = qc::VR_Skewer_Can(G->self, xHand, e);
+		F(OFS_RETURN) = qc::VR_Skewer_Can(self, xHand, e);
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Skewer_Thrust(G->self, xHand);
+		F(OFS_RETURN) = qc::VR_Skewer_Thrust(self, xHand);
 	}
 	return t0 && F(OFS_RETURN);
 }
 
 // vr_skewer.qc:871
-float VR_Skewer_Blow (float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::vec3 xDir, float xSpeed, float xKind)
+float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::vec3 xDir, float xSpeed, float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Blow);
@@ -1996,7 +1996,7 @@ float VR_Skewer_Blow (float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::vec3 xDir,
 	int why, ternary_77513, ternary_77514;
 	glm::vec3 a, f, u;
 	// if(!VR_Skewer_Can(self, xHand, g))
-	t1 = qc::VR_Skewer_Can(G->self, xHand, g_);
+	t1 = qc::VR_Skewer_Can(self, xHand, g_);
 	if (!QI(t1))
 	{
 		// return FALSE;
@@ -2007,7 +2007,7 @@ float VR_Skewer_Blow (float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::vec3 xDir,
 	// float slot = why == string_null ? VR_Skewer_FreeSlot(self, xHand) : -1;
 	if (QCPP_SEQ(why, G->string_null))
 	{
-		t1 = qc::VR_Skewer_FreeSlot(G->self, xHand);
+		t1 = qc::VR_Skewer_FreeSlot(self, xHand);
 		ternary = t1;
 	}
 	else
@@ -2052,7 +2052,7 @@ float VR_Skewer_Blow (float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::vec3 xDir,
 	// g.vr_skewer_cut = FALSE;
 	g_.set (&qfields::vr_skewer_cut, 0.0f);
 	// g.vr_skewer_p = self;
-	g_.set (&qfields::vr_skewer_p, G->self);
+	g_.set (&qfields::vr_skewer_p, self);
 	// VR_Skewer_Link(g); // (the shots' list: VR_Gib_TraceHeld)
 	qc::VR_Skewer_Link(g_);
 	// g.vr_skewer_hand = xHand;
@@ -2066,7 +2066,7 @@ float VR_Skewer_Blow (float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::vec3 xDir,
 	// g.vr_skewer_lastt = 0;
 	g_.set (&qfields::vr_skewer_lastt, 0.0f);
 	// g.vr_skewer_inst = VRGetEntWeaponInst(self, xHand);
-	g_.set (&qfields::vr_skewer_inst, qc::VRGetEntWeaponInst(G->self, xHand));
+	g_.set (&qfields::vr_skewer_inst, qc::VRGetEntWeaponInst(self, xHand));
 	// g.vr_skewer_w = world;
 	g_.set (&qfields::vr_skewer_w, G->world);
 	// g.vr_skewer_mass = VR_Skewer_Mass(g);
@@ -2127,7 +2127,7 @@ float VR_Skewer_Blow (float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::vec3 xDir,
 	// VR_Skewer_Place(g);
 	qc::VR_Skewer_Place(g_);
 	// VRSetMeleeHitSoundPlayed(xHand, TRUE);
-	qc::VRSetMeleeHitSoundPlayed(xHand, G->TRUE_);
+	qc::VRSetMeleeHitSoundPlayed(self, xHand, G->TRUE_);
 	// VRMeleeHapticByHand(xHand);
 	qc::VRMeleeHapticByHand(xHand);
 	// VR_Gib_Squish(g, 0.8);
@@ -2137,7 +2137,7 @@ float VR_Skewer_Blow (float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::vec3 xDir,
 }
 
 // vr_skewer.qc:932
-void VR_Skewer_SwingHit (float xHand, Ent b)
+void VR_Skewer_SwingHit (Ent self, float xHand, Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_SwingHit);
@@ -2181,7 +2181,7 @@ void VR_Skewer_SwingHit (float xHand, Ent b)
 		frame.loop ();
 		if (!e) break;
 		// if(e.vr_skewer_p == self && e.vr_skewer_w == world && e.vr_skewer_hand == xHand &&
-		t0 = QI(E(e)->vr_skewer_p == G->self);
+		t0 = QI(E(e)->vr_skewer_p == self);
 		if (t0)
 		{
 			t1 = E(e)->vr_skewer_w == G->world;
@@ -2708,27 +2708,27 @@ void VR_Skewer_Can ()
 void VR_Skewer_GoesBy ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Skewer_GoesBy (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_Skewer_GoesBy (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)));
 }
 void VR_Skewer_SweepPasses ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Skewer_SweepPasses (F(OFS_PARM0), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)));
+	F(OFS_RETURN) = qc::VR_Skewer_SweepPasses (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)));
 }
 void VR_Skewer_AirTarget ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Skewer_AirTarget (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_Skewer_AirTarget (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)));
 }
 void VR_Skewer_Blow ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Skewer_Blow (F(OFS_PARM0), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), QV(OFS_PARM3), QV(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6));
+	F(OFS_RETURN) = qc::VR_Skewer_Blow (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), QV(OFS_PARM3), QV(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6));
 }
 void VR_Skewer_SwingHit ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Skewer_SwingHit (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	qc::VR_Skewer_SwingHit (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_Skewer_CutOn ()

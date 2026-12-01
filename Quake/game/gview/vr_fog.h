@@ -7,8 +7,7 @@
 
 struct qgv_vr_fog
 {
-	int _0[28];
-	game::Ent self; // 28
+	int _0[29];
 	game::Ent other; // 29
 	game::Ent world; // 30
 	int _31[4];

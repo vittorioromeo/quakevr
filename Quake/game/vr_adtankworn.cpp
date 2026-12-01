@@ -84,7 +84,7 @@ void VR_FuelTank_WornPain (Ent attacker, float damage)
 	const FnFrame frame (fnum::VR_FuelTank_WornPain);
 	const Ent self = game::self ();
 	// VR_FuelTank_Pain(attacker, damage);
-	qc::VR_FuelTank_Pain(attacker, damage);
+	qc::VR_FuelTank_Pain(self, attacker, damage);
 	// VR_FuelTank_WornAlert(self.owner, attacker);
 	qc::VR_FuelTank_WornAlert(self->owner, attacker);
 	// };

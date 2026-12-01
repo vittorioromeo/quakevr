@@ -102,7 +102,7 @@ void VR_DG_Frame ()
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade().ofs ();
+	w = qc::VR_EH_Blade(game::self ()).ofs ();
 	// if(t > VR_ET_GIVEUP)
 	if (t > G->MOVETYPE_BOUNCE_)
 	{
@@ -110,7 +110,7 @@ void VR_DG_Frame ()
 		bi::sprintf (QSTRS(59521, "timed out: case %g state %g"), G->vr_et_case, G->vr_et_s);
 		qc::VR_Test_Check(G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))));
 		// VR_EH_NextCase();
-		qc::VR_EH_NextCase();
+		qc::VR_EH_NextCase(game::self ());
 		// return;
 		return;
 	}
@@ -164,7 +164,7 @@ void VR_DG_Frame ()
 			bi::sprintf (QSTRS(59824, "the dagger is still in the hand (holds %g, kind %g)"), (E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand)), kind);
 			qc::VR_Test_Check(t4, game::Str (QI(F(OFS_RETURN))));
 			// VR_EH_NextCase();
-			qc::VR_EH_NextCase();
+			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
 		return;
@@ -237,7 +237,7 @@ void VR_DG_Frame ()
 				qc::VR_Test_Check(t4, game::Str (QI(F(OFS_RETURN))));
 			}
 			// VR_EH_NextCase();
-			qc::VR_EH_NextCase();
+			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
 		return;
@@ -251,13 +251,13 @@ void VR_DG_Frame ()
 			// setorigin(p, vr_eh_home);
 			bi::setorigin (Ent (p), G->vr_eh_home);
 			// vr_et_at = VR_ET_FaceWall(220);
-			G->vr_et_at = qc::VR_ET_FaceWall(220.0f);
+			G->vr_et_at = qc::VR_ET_FaceWall(game::self (), 220.0f);
 			// makevectors('0 1 0' * p.v_viewangle_y);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 			// vr_et_flags = VR_DG_Flags();
 			G->vr_et_flags = qc::VR_DG_Flags();
 			// vr_et_w = VR_ET_ThrowSword(WID_SWORD, vr_et_at - v_forward * 90, v_forward, v_forward, FALSE);
-			G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, G->vr_et_at - (G->v_forward * 90.0f), G->v_forward, G->v_forward, G->cVR_OffHand);
+			G->vr_et_w = qc::VR_ET_ThrowSword(game::self (), 13.0f, G->vr_et_at - (G->v_forward * 90.0f), G->v_forward, G->v_forward, G->cVR_OffHand);
 			// vr_et_flags = 0;
 			G->vr_et_flags = 0.0f;
 			// VR_ET_To(1);
@@ -343,7 +343,7 @@ void VR_DG_Frame ()
 			Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// VR_EH_Give(WID_SWORD, VR_DG_Flags());
 			F(OFS_RETURN) = qc::VR_DG_Flags();
-			qc::VR_EH_Give(13.0f, F(OFS_RETURN));
+			qc::VR_EH_Give(game::self (), 13.0f, F(OFS_RETURN));
 			// vr_et_m = VR_ET_Grunt(34);
 			G->vr_et_m = qc::VR_ET_Grunt(34.0f);
 			// VR_ET_To(1);
@@ -453,9 +453,9 @@ void VR_DG_Frame ()
 			{
 				ternary_77516 = 0.0f;
 			}
-			qc::VR_EH_Give(13.0f, ternary_77516);
+			qc::VR_EH_Give(game::self (), 13.0f, ternary_77516);
 			// VR_Blow(h).mh_far = '0 0 0';
-			I(OFS_RETURN) = qc::VR_Blow(h).ofs ();
+			I(OFS_RETURN) = qc::VR_Blow(game::self (), h).ofs ();
 			Ent (I(OFS_RETURN)).set (&qfields::mh_far, glm::vec3(0.0f, 0.0f, 0.0f));
 			// VR_ET_To(1);
 			qc::VR_ET_To(1.0f);
@@ -466,7 +466,7 @@ void VR_DG_Frame ()
 		t28 = G->vr_et_s == 1.0f;
 		if (QI(t28))
 		{
-			v0 = E(qc::VR_Blow(h))->mh_far;
+			v0 = E(qc::VR_Blow(game::self (), h))->mh_far;
 			t33 = qvne(v0, glm::vec3(0.0f, 0.0f, 0.0f));
 		}
 		if (t28 && t33)
@@ -634,7 +634,7 @@ void VR_DG_Frame ()
 			bi::sprintf (QSTRS(59844, "%s: the limb's middle %.1f from the tip (wanted %.1f); %.1f ..."), ternary_77528, back2, want + shift, len2 - back2, len2);
 			qc::VR_Test_Check(t28, game::Str (QI(F(OFS_RETURN))));
 			// VR_EH_NextCase();
-			qc::VR_EH_NextCase();
+			qc::VR_EH_NextCase(game::self ());
 		}
 		// return;
 		return;

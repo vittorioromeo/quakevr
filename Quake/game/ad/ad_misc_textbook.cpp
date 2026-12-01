@@ -503,11 +503,10 @@ void ad_book_idlec20 ()
 }
 
 // ad/ad_misc_textbook.qc:97
-void ad_book_closed1 ()
+void ad_book_closed1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_closed1);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// void() ad_book_closed1 = [$closed1, ad_book_closed2 ] {self.state = ad_MISCBOOK_CLOSED;
@@ -623,11 +622,10 @@ void ad_book_closed10 ()
 }
 
 // ad/ad_misc_textbook.qc:118
-void ad_book_closing1 ()
+void ad_book_closing1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_closing1);
-	const Ent self = game::self ();
 	float t1;
 	int t0;
 	// void() ad_book_closing1 = [$opening10, ad_book_closing2 ] {
@@ -724,11 +722,10 @@ void ad_book_closing10 ()
 }
 
 // ad/ad_misc_textbook.qc:136
-void ad_book_stayopen1 ()
+void ad_book_stayopen1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_stayopen1);
-	const Ent self = game::self ();
 	// void() ad_book_stayopen1 = [$open1, ad_book_stayopen2 ] {self.state = ad_MISCBOOK_STAYOPEN;};
 	QCPP_STATE(60.0f, G->ad_book_stayopen2);
 	self.set (&qfields::state, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
@@ -816,13 +813,12 @@ void ad_book_stayopen10 ()
 }
 
 // ad/ad_misc_textbook.qc:151
-void ad_book_finish ()
+void ad_book_finish (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_finish);
-	const Ent self = game::self ();
 	// ad_info_book_fadesetup(-1);
-	qc::ad_info_book_fadesetup(-1.0f);
+	qc::ad_info_book_fadesetup(self, -1.0f);
 	// if (self.enemy.flags & ad_FL_CLIENT) {
 	if ((float)((int)E(self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -834,37 +830,35 @@ void ad_book_finish ()
 	// if (self.ad_pain_finished > 0) ad_book_stayopen1();
 	if (self->ad_pain_finished > 0.0f)
 	{
-		qc::ad_book_stayopen1();
+		qc::ad_book_stayopen1(self);
 		// };
 		return;
 	}
 	// else ad_book_closing1();
-	qc::ad_book_closing1();
+	qc::ad_book_closing1(self);
 	// };
 }
 
 // ad/ad_misc_textbook.qc:165
-void ad_book_open1 ()
+void ad_book_open1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_open1);
-	const Ent self = game::self ();
 	// void() ad_book_open1 = [$open1, ad_book_open2 ] {self.state = ad_MISCBOOK_OPEN;};
 	QCPP_STATE(60.0f, G->ad_book_open2);
 	self.set (&qfields::state, G->FL_CLIENT_);
 }
 
 // ad/ad_misc_textbook.qc:166
-void ad_book_open2 ()
+void ad_book_open2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_open2);
-	const Ent self = game::self ();
 	// void() ad_book_open2 = [$open2, ad_book_open3 ] {if (self.wait < time) ad_book_finish();};
 	QCPP_STATE(61.0f, G->ad_book_open3);
 	if (self->wait < G->time)
 	{
-		qc::ad_book_finish();
+		qc::ad_book_finish(self);
 	}
 }
 
@@ -878,16 +872,15 @@ void ad_book_open3 ()
 }
 
 // ad/ad_misc_textbook.qc:168
-void ad_book_open4 ()
+void ad_book_open4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_open4);
-	const Ent self = game::self ();
 	// void() ad_book_open4 = [$open4, ad_book_open5 ] {if (self.wait < time) ad_book_finish();};
 	QCPP_STATE(63.0f, G->ad_book_open5);
 	if (self->wait < G->time)
 	{
-		qc::ad_book_finish();
+		qc::ad_book_finish(self);
 	}
 }
 
@@ -901,16 +894,15 @@ void ad_book_open5 ()
 }
 
 // ad/ad_misc_textbook.qc:170
-void ad_book_open6 ()
+void ad_book_open6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_open6);
-	const Ent self = game::self ();
 	// void() ad_book_open6 = [$open6, ad_book_open7 ] {if (self.wait < time) ad_book_finish();};
 	QCPP_STATE(65.0f, G->ad_book_open7);
 	if (self->wait < G->time)
 	{
-		qc::ad_book_finish();
+		qc::ad_book_finish(self);
 	}
 }
 
@@ -924,16 +916,15 @@ void ad_book_open7 ()
 }
 
 // ad/ad_misc_textbook.qc:172
-void ad_book_open8 ()
+void ad_book_open8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_open8);
-	const Ent self = game::self ();
 	// void() ad_book_open8 = [$open8, ad_book_open9 ] {if (self.wait < time) ad_book_finish();};
 	QCPP_STATE(67.0f, G->ad_book_open9);
 	if (self->wait < G->time)
 	{
-		qc::ad_book_finish();
+		qc::ad_book_finish(self);
 	}
 }
 
@@ -947,25 +938,23 @@ void ad_book_open9 ()
 }
 
 // ad/ad_misc_textbook.qc:174
-void ad_book_open10 ()
+void ad_book_open10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_open10);
-	const Ent self = game::self ();
 	// void() ad_book_open10= [$open10, ad_book_open1 ] {if (self.wait < time) ad_book_finish();};
 	QCPP_STATE(69.0f, G->ad_book_open1);
 	if (self->wait < G->time)
 	{
-		qc::ad_book_finish();
+		qc::ad_book_finish(self);
 	}
 }
 
 // ad/ad_misc_textbook.qc:179
-void ad_book_opening1 ()
+void ad_book_opening1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_book_opening1);
-	const Ent self = game::self ();
 	// void() ad_book_opening1 = [$opening1, ad_book_opening2 ] {self.state = ad_MISCBOOK_OPENING;};
 	QCPP_STATE(50.0f, G->ad_book_opening2);
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -1053,11 +1042,10 @@ void ad_book_opening10 ()
 }
 
 // ad/ad_misc_textbook.qc:192
-void ad_info_book_fade ()
+void ad_info_book_fade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_fade);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -1066,7 +1054,7 @@ void ad_info_book_fade ()
 	}
 	// self.lip = self.lip + (self.height * 4);
 	t0 = self->lip + (self->height * 4.0f);
-	t1 = QF(QCPP_ADDRESS(G->self, fld::lip, 532689));
+	t1 = QF(QCPP_ADDRESS(self, fld::lip, 532689));
 	QCPP_STOREP(QI(t1), QI(t0));
 	// if (self.lip <= 0) self.lip = 0;
 	if (self->lip <= 0.0f)
@@ -1081,7 +1069,7 @@ void ad_info_book_fade ()
 	}
 	else
 	{
-		t1 = QF(QCPP_ADDRESS(G->self, fld::nextthink, 532704));
+		t1 = QF(QCPP_ADDRESS(self, fld::nextthink, 532704));
 		QCPP_STOREP(QI(t1), QI(G->time + G->ad_FADEMODEL_TIME));
 		// if ((!self.enemy.ad_cshift_upd) && ((self.enemy.items & ad_ALL_ITARTIFACTS) == 0)) {
 	}
@@ -1109,11 +1097,10 @@ void ad_info_book_fade ()
 }
 
 // ad/ad_misc_textbook.qc:215
-void ad_info_book_fadesetup (float ad_fadedir)
+void ad_info_book_fadesetup (Ent self, float ad_fadedir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_fadesetup);
-	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -1319,7 +1306,7 @@ void ad_info_book_touch ()
 			// self.wait = time + 1.3;
 			self.set (&qfields::wait, G->time + 1.29999995f);
 			// ad_book_opening1();
-			qc::ad_book_opening1();
+			qc::ad_book_opening1(self);
 			// };
 			return;
 		}
@@ -1327,13 +1314,13 @@ void ad_info_book_touch ()
 		if (self->state == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 		{
 			// ad_info_book_fadesetup(1);
-			qc::ad_info_book_fadesetup(1.0f);
+			qc::ad_info_book_fadesetup(self, 1.0f);
 			// self.wait = time + 0.3;
 			self.set (&qfields::wait, G->time + 0.300000012f);
 			// self.ad_attack_finished = time + 0.2;
 			self.set (&qfields::ad_attack_finished, G->time + 0.200000003f);
 			// ad_book_open1();
-			qc::ad_book_open1();
+			qc::ad_book_open1(self);
 			// };
 			return;
 		}
@@ -1343,7 +1330,7 @@ void ad_info_book_touch ()
 			// self.ad_pain_finished = ad_TRUE;
 			self.set (&qfields::ad_pain_finished, G->TRUE_);
 			// ad_info_book_fadesetup(1);
-			qc::ad_info_book_fadesetup(1.0f);
+			qc::ad_info_book_fadesetup(self, 1.0f);
 			// self.wait = time + 0.3;
 			self.set (&qfields::wait, G->time + 0.300000012f);
 			// self.ad_attack_finished = time + 0.2;
@@ -1362,7 +1349,7 @@ void ad_info_book_touch ()
 		if (self->state == G->FL_CLIENT_)
 		{
 			// ad_info_book_fadesetup(1);
-			qc::ad_info_book_fadesetup(1.0f);
+			qc::ad_info_book_fadesetup(self, 1.0f);
 			// self.wait = time + 0.3;
 			self.set (&qfields::wait, G->time + 0.300000012f);
 			// if (self.ad_attack_finished < time) {
@@ -1379,11 +1366,10 @@ void ad_info_book_touch ()
 }
 
 // ad/ad_misc_textbook.qc:352
-void ad_info_book_on ()
+void ad_info_book_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_on);
-	const Ent self = game::self ();
 	int t0, t1;
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
@@ -1395,7 +1381,7 @@ void ad_info_book_on ()
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
 		// setmodel (self, self.mdl);
-		bi::setmodel (G->self, self->mdl);
+		bi::setmodel (self, self->mdl);
 		// self.skin = self.ad_exactskin;
 		self.set (&qfields::skin, self->ad_exactskin);
 	}
@@ -1407,7 +1393,7 @@ void ad_info_book_on ()
 	// self.touch = ad_info_book_touch;
 	self.set (&qfields::touch, G->ad_info_book_touch);
 	// setsize (self, self.pos1, self.pos2);
-	bi::setsize (G->self, self->pos1, self->pos2);
+	bi::setsize (self, self->pos1, self->pos2);
 	// if ( !(self.spawnflags & ad_MISCBOOK_NOMODEL) ) {
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
@@ -1435,29 +1421,28 @@ void ad_info_book_on ()
 		// if (self.state == ad_MISCBOOK_CLOSED) ad_book_closed1();
 		if (self->state == G->TRUE_)
 		{
-			qc::ad_book_closed1();
+			qc::ad_book_closed1(self);
 			// };
 			return;
 		}
 		// else ad_book_stayopen1();
-		qc::ad_book_stayopen1();
+		qc::ad_book_stayopen1(self);
 	}
 	// };
 }
 
 // ad/ad_misc_textbook.qc:387
-void ad_info_book_off ()
+void ad_info_book_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_off);
-	const Ent self = game::self ();
 	int t0, t1;
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	bi::setmodel (G->self, QSTRS(53425, ""));
+	bi::setmodel (self, QSTRS(53425, ""));
 	// self.touch = self.think = ad_SUB_Null;
 	self.set (&qfields::think, G->ad_SUB_Null);
 	self.set (&qfields::touch, G->ad_SUB_Null);
@@ -1699,11 +1684,10 @@ s533294:
 }
 
 // ad/ad_misc_textbook.qc:533
-void ad_misc_textbook ()
+void ad_misc_textbook (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_textbook);
-	const Ent self = game::self ();
 	float t1;
 	int t0;
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -1777,11 +1761,10 @@ void ad_misc_textbook ()
 }
 
 // ad/ad_misc_textbook.qc:597
-void ad_info_bookcont_setup ()
+void ad_info_bookcont_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_bookcont_setup);
-	const Ent self = game::self ();
 	int ad_storychap, ad_prevchap;
 	// ad_storychap = find(world, targetname, self.target);
 	ad_storychap = bi::find (G->world, fld::targetname, self->target).ofs ();
@@ -1806,7 +1789,7 @@ void ad_info_bookcont_setup ()
 		return;
 	}
 	// ad_prevchap = self; // Start controller at chapter 1
-	ad_prevchap = G->self.ofs ();
+	ad_prevchap = self.ofs ();
 	// self.count = 0;  // Total chapters in story
 	self.set (&qfields::count, 0.0f);
 	// self.height = 1; // Current chapter in story
@@ -1850,11 +1833,10 @@ void ad_info_bookcont_setup ()
 }
 
 // ad/ad_misc_textbook.qc:649
-void ad_misc_textstoryctrl ()
+void ad_misc_textstoryctrl (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_textstoryctrl);
-	const Ent self = game::self ();
 	int t0;
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
@@ -1884,11 +1866,10 @@ void ad_misc_textstoryctrl ()
 }
 
 // ad/ad_misc_textbook.qc:669
-void ad_misc_textstory ()
+void ad_misc_textstory (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_textstory);
-	const Ent self = game::self ();
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
@@ -2145,7 +2126,7 @@ void ad_book_idlec20 ()
 void ad_book_closed1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_book_closed1 ();
+	qc::ad_book_closed1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_book_closed2 ()
@@ -2205,7 +2186,7 @@ void ad_book_closed10 ()
 void ad_book_closing1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_book_closing1 ();
+	qc::ad_book_closing1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_book_closing2 ()
@@ -2265,7 +2246,7 @@ void ad_book_closing10 ()
 void ad_book_stayopen1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_book_stayopen1 ();
+	qc::ad_book_stayopen1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_book_stayopen2 ()
@@ -2325,19 +2306,19 @@ void ad_book_stayopen10 ()
 void ad_book_finish ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_book_finish ();
+	qc::ad_book_finish (game::self ());
 	QCPP_DONEG();
 }
 void ad_book_open1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_book_open1 ();
+	qc::ad_book_open1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_book_open2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_book_open2 ();
+	qc::ad_book_open2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_book_open3 ()
@@ -2349,7 +2330,7 @@ void ad_book_open3 ()
 void ad_book_open4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_book_open4 ();
+	qc::ad_book_open4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_book_open5 ()
@@ -2361,7 +2342,7 @@ void ad_book_open5 ()
 void ad_book_open6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_book_open6 ();
+	qc::ad_book_open6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_book_open7 ()
@@ -2373,7 +2354,7 @@ void ad_book_open7 ()
 void ad_book_open8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_book_open8 ();
+	qc::ad_book_open8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_book_open9 ()
@@ -2385,13 +2366,13 @@ void ad_book_open9 ()
 void ad_book_open10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_book_open10 ();
+	qc::ad_book_open10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_book_opening1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_book_opening1 ();
+	qc::ad_book_opening1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_book_opening2 ()
@@ -2451,13 +2432,13 @@ void ad_book_opening10 ()
 void ad_info_book_fade ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_book_fade ();
+	qc::ad_info_book_fade (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_book_fadesetup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_book_fadesetup (F(OFS_PARM0));
+	qc::ad_info_book_fadesetup (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void ad_info_book_displaystory ()
@@ -2475,13 +2456,13 @@ void ad_info_book_touch ()
 void ad_info_book_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_book_on ();
+	qc::ad_info_book_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_book_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_book_off ();
+	qc::ad_info_book_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_book_setup ()
@@ -2493,25 +2474,25 @@ void ad_info_book_setup ()
 void ad_misc_textbook ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_textbook ();
+	qc::ad_misc_textbook (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_bookcont_setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_bookcont_setup ();
+	qc::ad_info_bookcont_setup (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_textstoryctrl ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_textstoryctrl ();
+	qc::ad_misc_textstoryctrl (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_textstory ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_textstory ();
+	qc::ad_misc_textstory (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

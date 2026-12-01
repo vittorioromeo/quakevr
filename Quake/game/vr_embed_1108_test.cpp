@@ -78,7 +78,7 @@ void VR_E8_Next ()
 	bi::sprintf (QSTRS(59697, "tune vr_embed_brake %g\n"), G->vr_e8_brake);
 	bi::localcmd (Str (QI (F(OFS_RETURN))));
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase ();
+	qc::VR_EH_NextCase (game::self ());
 	// };
 }
 
@@ -98,7 +98,7 @@ void VR_E8_Step ()
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade().ofs ();
+	w = qc::VR_EH_Blade(game::self ()).ofs ();
 	// if(vr_et_case == 4)
 	if (G->vr_et_case == 4.0f)
 	{
@@ -201,7 +201,7 @@ void VR_E8_Step ()
 		if ((t0 && t10) && (t > 0.100000001f))
 		{
 			// VR_EH_Give(WID_SWORD, 0);
-			qc::VR_EH_Give(13.0f, 0.0f);
+			qc::VR_EH_Give(game::self (), 13.0f, 0.0f);
 			// VR_ET_To(2);
 			qc::VR_ET_To(2.0f);
 			// return;
@@ -246,7 +246,7 @@ void VR_E8_Step ()
 				// trace_ent = world;
 				G->trace_ent = G->world;
 				// VR_Gib_TraceHeld(from, to); // (FireBulletsImpl's, after its traceline)
-				qc::VR_Gib_TraceHeld(from, to);
+				qc::VR_Gib_TraceHeld(game::self (), from, to);
 				// VR_Test_Check(trace_ent == vr_e8_g && vr_e8_g.vr_skewer_p == world && vr_e8_g.takedamage,
 				t0 = G->trace_ent == G->vr_e8_g;
 				if (QI(t0))
@@ -348,7 +348,7 @@ void VR_E8_Step ()
 			bi::sprintf (QSTRS(59702, "an axe swung into it doesn't gib it (its blow %.1f on its co..."), G->vr_corpse_last_hit, F(OFS_RETURN));
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(VR_EH_Blade() != world, "the axe stays in it, held");
-			I(OFS_RETURN) = qc::VR_EH_Blade().ofs ();
+			I(OFS_RETURN) = qc::VR_EH_Blade(game::self ()).ofs ();
 			qc::VR_Test_Check(float(I(OFS_RETURN) != G->world.ofs ()), QSTRS(59703, "the axe stays in it, held"));
 			// vr_ee_target = world;
 			G->vr_ee_target = G->world;
@@ -478,7 +478,7 @@ void VR_E8_Step ()
 			if (QI(t0))
 			{
 				// VR_Test_Check(VR_EH_Blade() != world, sprintf("case %g: the %s stays in the %s", vr_et_case,
-				I(OFS_RETURN) = qc::VR_EH_Blade().ofs ();
+				I(OFS_RETURN) = qc::VR_EH_Blade(game::self ()).ofs ();
 				t0 = I(OFS_RETURN) != G->world.ofs ();
 				// wid == WID_AXE ? "axe swung" : "sword's stab", dummy ? "dummy" : "grunt"));
 				if (wid == 2.0f)
@@ -793,7 +793,7 @@ void VR_E8_Step ()
 		behind = G->trace_ent == G->vr_et_m;
 		// entity found = VR_Forcegrab_FindTargetAlong(from, normalize(c - from));
 		QSETV(OFS_RETURN, qbi::normalize(c - from_77538));
-		found = qc::VR_Forcegrab_FindTargetAlong(from_77538, QV(OFS_RETURN)).ofs ();
+		found = qc::VR_Forcegrab_FindTargetAlong(game::self (), from_77538, QV(OFS_RETURN)).ofs ();
 		// VR_Test_Check(VR_AxeStick_InMonster(vr_et_w) && found == vr_et_w, sprintf("a force grab finds the blade in its own host (found %s, the line meets the body first
 		t0 = qc::VR_AxeStick_InMonster(G->vr_et_w);
 		t0 = t0 && (found == G->vr_et_w.ofs ());

@@ -80,11 +80,11 @@ void MG3_Sacrifice_Gib (float xTargets)
 	// self.origin = self.origin + '0 0 -32';
 	self.set (&qfields::origin, self->origin + glm::vec3(0.0f, 0.0f, -32.0f));
 	// ThrowGib("progs/gib1.mdl", -10);
-	qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -10.0f);
+	qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), -10.0f);
 	// ThrowGib("progs/gib2.mdl", -10);
-	qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), -10.0f);
+	qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), -10.0f);
 	// ThrowGib("progs/gib3.mdl", -10);
-	qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), -10.0f);
+	qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), -10.0f);
 	// if(random() < 0.5)
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
@@ -130,11 +130,10 @@ void sacrifice_die ()
 }
 
 // vr_mg3_sacrifice.qc:55
-void sacrifice_animate ()
+void sacrifice_animate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sacrifice_animate);
-	const Ent self = game::self ();
 	// self.count = self.count + 1;
 	self.set (&qfields::count, self->count + 1.0f);
 	// if(self.count > 75)
@@ -151,18 +150,17 @@ void sacrifice_animate ()
 }
 
 // vr_mg3_sacrifice.qc:65
-void sacrifice_think ()
+void sacrifice_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sacrifice_think);
-	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// self.count = self.count + 0.1;
 	self.set (&qfields::count, self->count + 0.100000001f);
 	// setorigin(self, self.dest + cos(self.count * 90 * 0.0174533) * '0 0 16');
 	v0 = self->dest;
 	v1 = qbi::cos((self->count * 90.0f) * 0.0174532998f) * glm::vec3(0.0f, 0.0f, 16.0f);
-	bi::setorigin (G->self, v0 + v1);
+	bi::setorigin (self, v0 + v1);
 	// self.angles = self.angles + '0 36 0' * 0.1;
 	self.set (&qfields::angles, self->angles + glm::vec3(0.0f, 3.60000014f, 0.0f));
 	// self.nextthink = time + 0.1;
@@ -174,20 +172,19 @@ void sacrifice_think ()
 Dawn of the Machine's hanging sacrifice (needs the owned Dawn of the Machine data, else nothing spawns): gibbed when used or killed (100 health), firing its targets. CANNOT_BE_KILLED (1): only using it gibs it. STILL_BOBBING (2): a still body that bobs and turns, else one swaying.
 */
 // vr_mg3_sacrifice.qc:76
-void misc_sacrifice ()
+void misc_sacrifice (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_sacrifice);
-	const Ent self = game::self ();
 	float t0;
 	// if(MG3_RuneRemoved()) return;
-	t0 = qc::MG3_RuneRemoved() != 0.0f;
+	t0 = qc::MG3_RuneRemoved(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Sacrifice_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Sacrifice_Available(), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_Sacrifice_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		return;
@@ -226,7 +223,7 @@ void misc_sacrifice ()
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// setmodel(self, "owned/mg3/progs/player_hanging.mdl");
-		bi::setmodel (G->self, QSTRS(63073, "owned/mg3/progs/player_hanging.mdl"));
+		bi::setmodel (self, QSTRS(63073, "owned/mg3/progs/player_hanging.mdl"));
 		// self.count = 0;
 		self.set (&qfields::count, 0.0f);
 		// self.think = sacrifice_think;
@@ -242,7 +239,7 @@ void misc_sacrifice ()
 	}
 	else
 	{
-		bi::setmodel (G->self, QSTRS(56462, "owned/mg3/progs/player_hanging_animated.mdl"));
+		bi::setmodel (self, QSTRS(56462, "owned/mg3/progs/player_hanging_animated.mdl"));
 		// self.count = 5 + floor(random() * 65 + 0.5);
 		t0 = qbi::random() * 65.0f;
 		t0 = 5.0f + qbi::floor(t0 + 0.5f);
@@ -255,7 +252,7 @@ void misc_sacrifice ()
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// setsize(self, VEC_HULL_MIN - '0 0 32', VEC_HULL_MAX - '0 0 32');
 	}
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -56.0f), glm::vec3(16.0f, 16.0f, 0.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -56.0f), glm::vec3(16.0f, 16.0f, 0.0f));
 	// };
 }
 
@@ -387,11 +384,10 @@ void sacrifice_counter_use ()
 Dawn of the Machine's sacrifice counter: after it is used 'count' times (default 2) it fires its targets once. Unless NOMESSAGE (1), every player is told how many sacrifices are left, and when they are done.
 */
 // vr_mg3_sacrifice.qc:151
-void trigger_sacrifice_counter ()
+void trigger_sacrifice_counter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_sacrifice_counter);
-	const Ent self = game::self ();
 	// if(!self.count)
 	if (!QI(self->count))
 	{
@@ -410,21 +406,19 @@ void trigger_sacrifice_counter ()
 }
 
 // vr_mg3_sacrifice.qc:160
-void check_sacrifices_think ()
+void check_sacrifices_think (Ent self)
 {
 	const FnFrame frame (fnum::check_sacrifices_think);
-	const Ent self = game::self ();
 	// self.wait = 0; // (touchable again)
 	self.set (&qfields::wait, 0.0f);
 	// };
 }
 
 // vr_mg3_sacrifice.qc:165
-void check_sacrifices_touch ()
+void check_sacrifices_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::check_sacrifices_touch);
-	const Ent self = game::self ();
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	int f, t0;
 	// if(other.classname != "player" || other.health <= 0)
@@ -463,13 +457,12 @@ void check_sacrifices_touch ()
 Dawn of the Machine: touched by a player, tells everyone how many sacrifices its 'target' (a trigger_sacrifice_counter) still needs.
 */
 // vr_mg3_sacrifice.qc:183
-void trigger_check_sacrifices ()
+void trigger_check_sacrifices (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_check_sacrifices);
-	const Ent self = game::self ();
 	// InitTrigger();
-	qc::InitTrigger();
+	qc::InitTrigger(self);
 	// self.touch = check_sacrifices_touch;
 	self.set (&qfields::touch, G->check_sacrifices_touch);
 	// self.wait = 0;
@@ -507,19 +500,19 @@ void sacrifice_die ()
 void sacrifice_animate ()
 {
 	float *const qg = qcvm->globals;
-	qc::sacrifice_animate ();
+	qc::sacrifice_animate (game::self ());
 	QCPP_DONEG();
 }
 void sacrifice_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::sacrifice_think ();
+	qc::sacrifice_think (game::self ());
 	QCPP_DONEG();
 }
 void misc_sacrifice ()
 {
 	float *const qg = qcvm->globals;
-	qc::misc_sacrifice ();
+	qc::misc_sacrifice (game::self ());
 	QCPP_DONEG();
 }
 void get_sacrifice_count ()
@@ -537,25 +530,25 @@ void sacrifice_counter_use ()
 void trigger_sacrifice_counter ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_sacrifice_counter ();
+	qc::trigger_sacrifice_counter (game::self ());
 	QCPP_DONEG();
 }
 void check_sacrifices_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::check_sacrifices_think ();
+	qc::check_sacrifices_think (game::self ());
 	QCPP_DONEG();
 }
 void check_sacrifices_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::check_sacrifices_touch ();
+	qc::check_sacrifices_touch (game::self ());
 	QCPP_DONEG();
 }
 void trigger_check_sacrifices ()
 {
 	float *const qg = qcvm->globals;
-	qc::trigger_check_sacrifices ();
+	qc::trigger_check_sacrifices (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

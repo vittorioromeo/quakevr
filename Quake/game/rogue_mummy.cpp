@@ -807,7 +807,7 @@ void mummyGrenadeTouch ()
 		t0 = QI(qbi::random() * 15.0f);
 		mummyDamage = 15.0f + QF(t0);
 		// VR_Proj_Begin(QVR_PROJ_BOLT, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin(G->TRUE_, 0.0f);
+		qc::VR_Proj_Begin(game::self (), G->TRUE_, 0.0f);
 		// T_Damage(other, self, self.owner, mummyDamage);
 		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), mummyDamage);
 		// sound(self, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
@@ -831,21 +831,20 @@ void mummyGrenadeTouch ()
 }
 
 // rogue_mummy.qc:160
-void mummyFireGrenade (glm::vec3 st)
+void mummyFireGrenade (Ent self, glm::vec3 st)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummyFireGrenade);
-	const Ent self = game::self ();
 	int missile, t0;
 	glm::vec3 org, v0;
 	// sound(self, CHAN_WEAPON, "zombie/z_shot1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(55618, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, QSTRS(55618, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
 	// missile = spawn();
 	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
-	Ent (missile).set (&qfields::owner, G->self);
+	Ent (missile).set (&qfields::owner, self);
 	// VR_AI_Tag(missile);
-	qc::VR_AI_Tag(Ent (missile));
+	qc::VR_AI_Tag(self, Ent (missile));
 	// missile.movetype = MOVETYPE_BOUNCE;
 	Ent (missile).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// missile.solid = SOLID_BBOX;
@@ -857,14 +856,14 @@ void mummyFireGrenade (glm::vec3 st)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// if(!VR_AI_ShotReady(org)) { remove(missile); return; }
-	t0 = QI(qc::VR_AI_ShotReady(org));
+	t0 = QI(qc::VR_AI_ShotReady(self, org));
 	if (!t0)
 	{
 		bi::remove (Ent (missile));
 		return;
 	}
 	// missile.velocity = normalize(VR_AI_Origin(self.enemy) - org);
-	Ent (missile).set (&qfields::velocity, qbi::normalize(qc::VR_AI_Origin(self->enemy) - org));
+	Ent (missile).set (&qfields::velocity, qbi::normalize(qc::VR_AI_Origin(self, self->enemy) - org));
 	// missile.velocity = missile.velocity * 600;
 	Ent (missile).set (&qfields::velocity, E(missile)->velocity * 600.0f);
 	// missile.velocity_z = 200;
@@ -895,7 +894,7 @@ void mummy_atta1 ()
 	const FnFrame frame (fnum::mummy_atta1);
 	// void() mummy_atta1     =[  $atta1,     mummy_atta2    ] {ai_face();};
 	QCPP_STATE(52.0f, G->mummy_atta2);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:200
@@ -905,7 +904,7 @@ void mummy_atta2 ()
 	const FnFrame frame (fnum::mummy_atta2);
 	// void() mummy_atta2     =[  $atta2,     mummy_atta3    ] {ai_face();};
 	QCPP_STATE(53.0f, G->mummy_atta3);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:201
@@ -915,7 +914,7 @@ void mummy_atta3 ()
 	const FnFrame frame (fnum::mummy_atta3);
 	// void() mummy_atta3     =[  $atta3,     mummy_atta4    ] {ai_face();};
 	QCPP_STATE(54.0f, G->mummy_atta4);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:202
@@ -925,7 +924,7 @@ void mummy_atta4 ()
 	const FnFrame frame (fnum::mummy_atta4);
 	// void() mummy_atta4     =[  $atta4,     mummy_atta5    ] {ai_face();};
 	QCPP_STATE(55.0f, G->mummy_atta5);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:203
@@ -935,7 +934,7 @@ void mummy_atta5 ()
 	const FnFrame frame (fnum::mummy_atta5);
 	// void() mummy_atta5     =[  $atta5,     mummy_atta6    ] {ai_face();};
 	QCPP_STATE(56.0f, G->mummy_atta6);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:204
@@ -945,7 +944,7 @@ void mummy_atta6 ()
 	const FnFrame frame (fnum::mummy_atta6);
 	// void() mummy_atta6     =[  $atta6,     mummy_atta7    ] {ai_face();};
 	QCPP_STATE(57.0f, G->mummy_atta7);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:205
@@ -955,7 +954,7 @@ void mummy_atta7 ()
 	const FnFrame frame (fnum::mummy_atta7);
 	// void() mummy_atta7     =[  $atta7,     mummy_atta8    ] {ai_face();};
 	QCPP_STATE(58.0f, G->mummy_atta8);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:206
@@ -965,7 +964,7 @@ void mummy_atta8 ()
 	const FnFrame frame (fnum::mummy_atta8);
 	// void() mummy_atta8     =[  $atta8,     mummy_atta9    ] {ai_face();};
 	QCPP_STATE(59.0f, G->mummy_atta9);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:207
@@ -975,7 +974,7 @@ void mummy_atta9 ()
 	const FnFrame frame (fnum::mummy_atta9);
 	// void() mummy_atta9     =[  $atta9,     mummy_atta10   ] {ai_face();};
 	QCPP_STATE(60.0f, G->mummy_atta10);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:208
@@ -985,7 +984,7 @@ void mummy_atta10 ()
 	const FnFrame frame (fnum::mummy_atta10);
 	// void() mummy_atta10    =[  $atta10,    mummy_atta11   ] {ai_face();};
 	QCPP_STATE(61.0f, G->mummy_atta11);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:209
@@ -995,7 +994,7 @@ void mummy_atta11 ()
 	const FnFrame frame (fnum::mummy_atta11);
 	// void() mummy_atta11    =[  $atta11,    mummy_atta12   ] {ai_face();};
 	QCPP_STATE(62.0f, G->mummy_atta12);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:210
@@ -1005,7 +1004,7 @@ void mummy_atta12 ()
 	const FnFrame frame (fnum::mummy_atta12);
 	// void() mummy_atta12    =[  $atta12,    mummy_atta13   ] {ai_face();};
 	QCPP_STATE(63.0f, G->mummy_atta13);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:211
@@ -1016,8 +1015,8 @@ void mummy_atta13 ()
 	// void() mummy_atta13    =[  $atta13,    mummy_run1 ]
 	QCPP_STATE(64.0f, G->mummy_run1);
 	// { ai_face(); mummyFireGrenade('-10 -22 30'); };
-	qc::ai_face ();
-	qc::mummyFireGrenade (glm::vec3(-10.0f, -22.0f, 30.0f));
+	qc::ai_face (game::self ());
+	qc::mummyFireGrenade (game::self (), glm::vec3(-10.0f, -22.0f, 30.0f));
 }
 
 // rogue_mummy.qc:214
@@ -1027,7 +1026,7 @@ void mummy_attb1 ()
 	const FnFrame frame (fnum::mummy_attb1);
 	// void() mummy_attb1     =[  $attb1,     mummy_attb2    ] {ai_face();};
 	QCPP_STATE(65.0f, G->mummy_attb2);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:215
@@ -1037,7 +1036,7 @@ void mummy_attb2 ()
 	const FnFrame frame (fnum::mummy_attb2);
 	// void() mummy_attb2     =[  $attb2,     mummy_attb3    ] {ai_face();};
 	QCPP_STATE(66.0f, G->mummy_attb3);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:216
@@ -1047,7 +1046,7 @@ void mummy_attb3 ()
 	const FnFrame frame (fnum::mummy_attb3);
 	// void() mummy_attb3     =[  $attb3,     mummy_attb4    ] {ai_face();};
 	QCPP_STATE(67.0f, G->mummy_attb4);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:217
@@ -1057,7 +1056,7 @@ void mummy_attb4 ()
 	const FnFrame frame (fnum::mummy_attb4);
 	// void() mummy_attb4     =[  $attb4,     mummy_attb5    ] {ai_face();};
 	QCPP_STATE(68.0f, G->mummy_attb5);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:218
@@ -1067,7 +1066,7 @@ void mummy_attb5 ()
 	const FnFrame frame (fnum::mummy_attb5);
 	// void() mummy_attb5     =[  $attb5,     mummy_attb6    ] {ai_face();};
 	QCPP_STATE(69.0f, G->mummy_attb6);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:219
@@ -1077,7 +1076,7 @@ void mummy_attb6 ()
 	const FnFrame frame (fnum::mummy_attb6);
 	// void() mummy_attb6     =[  $attb6,     mummy_attb7    ] {ai_face();};
 	QCPP_STATE(70.0f, G->mummy_attb7);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:220
@@ -1087,7 +1086,7 @@ void mummy_attb7 ()
 	const FnFrame frame (fnum::mummy_attb7);
 	// void() mummy_attb7     =[  $attb7,     mummy_attb8    ] {ai_face();};
 	QCPP_STATE(71.0f, G->mummy_attb8);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:221
@@ -1097,7 +1096,7 @@ void mummy_attb8 ()
 	const FnFrame frame (fnum::mummy_attb8);
 	// void() mummy_attb8     =[  $attb8,     mummy_attb9    ] {ai_face();};
 	QCPP_STATE(72.0f, G->mummy_attb9);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:222
@@ -1107,7 +1106,7 @@ void mummy_attb9 ()
 	const FnFrame frame (fnum::mummy_attb9);
 	// void() mummy_attb9     =[  $attb9,     mummy_attb10   ] {ai_face();};
 	QCPP_STATE(73.0f, G->mummy_attb10);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:223
@@ -1117,7 +1116,7 @@ void mummy_attb10 ()
 	const FnFrame frame (fnum::mummy_attb10);
 	// void() mummy_attb10    =[  $attb10,    mummy_attb11   ] {ai_face();};
 	QCPP_STATE(74.0f, G->mummy_attb11);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:224
@@ -1127,7 +1126,7 @@ void mummy_attb11 ()
 	const FnFrame frame (fnum::mummy_attb11);
 	// void() mummy_attb11    =[  $attb11,    mummy_attb12   ] {ai_face();};
 	QCPP_STATE(75.0f, G->mummy_attb12);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:225
@@ -1137,7 +1136,7 @@ void mummy_attb12 ()
 	const FnFrame frame (fnum::mummy_attb12);
 	// void() mummy_attb12    =[  $attb12,    mummy_attb13   ] {ai_face();};
 	QCPP_STATE(76.0f, G->mummy_attb13);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:226
@@ -1147,7 +1146,7 @@ void mummy_attb13 ()
 	const FnFrame frame (fnum::mummy_attb13);
 	// void() mummy_attb13    =[  $attb13,    mummy_attb14   ] {ai_face();};
 	QCPP_STATE(77.0f, G->mummy_attb14);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:227
@@ -1158,8 +1157,8 @@ void mummy_attb14 ()
 	// void() mummy_attb14    =[  $attb13,    mummy_run1 ]
 	QCPP_STATE(77.0f, G->mummy_run1);
 	// { ai_face(); mummyFireGrenade('-10 -24 29'); };
-	qc::ai_face ();
-	qc::mummyFireGrenade (glm::vec3(-10.0f, -24.0f, 29.0f));
+	qc::ai_face (game::self ());
+	qc::mummyFireGrenade (game::self (), glm::vec3(-10.0f, -24.0f, 29.0f));
 }
 
 // rogue_mummy.qc:230
@@ -1169,7 +1168,7 @@ void mummy_attc1 ()
 	const FnFrame frame (fnum::mummy_attc1);
 	// void() mummy_attc1     =[  $attc1,     mummy_attc2    ] {ai_face();};
 	QCPP_STATE(79.0f, G->mummy_attc2);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:231
@@ -1179,7 +1178,7 @@ void mummy_attc2 ()
 	const FnFrame frame (fnum::mummy_attc2);
 	// void() mummy_attc2     =[  $attc2,     mummy_attc3    ] {ai_face();};
 	QCPP_STATE(80.0f, G->mummy_attc3);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:232
@@ -1189,7 +1188,7 @@ void mummy_attc3 ()
 	const FnFrame frame (fnum::mummy_attc3);
 	// void() mummy_attc3     =[  $attc3,     mummy_attc4    ] {ai_face();};
 	QCPP_STATE(81.0f, G->mummy_attc4);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:233
@@ -1199,7 +1198,7 @@ void mummy_attc4 ()
 	const FnFrame frame (fnum::mummy_attc4);
 	// void() mummy_attc4     =[  $attc4,     mummy_attc5    ] {ai_face();};
 	QCPP_STATE(82.0f, G->mummy_attc5);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:234
@@ -1209,7 +1208,7 @@ void mummy_attc5 ()
 	const FnFrame frame (fnum::mummy_attc5);
 	// void() mummy_attc5     =[  $attc5,     mummy_attc6    ] {ai_face();};
 	QCPP_STATE(83.0f, G->mummy_attc6);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:235
@@ -1219,7 +1218,7 @@ void mummy_attc6 ()
 	const FnFrame frame (fnum::mummy_attc6);
 	// void() mummy_attc6     =[  $attc6,     mummy_attc7    ] {ai_face();};
 	QCPP_STATE(84.0f, G->mummy_attc7);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:236
@@ -1229,7 +1228,7 @@ void mummy_attc7 ()
 	const FnFrame frame (fnum::mummy_attc7);
 	// void() mummy_attc7     =[  $attc7,     mummy_attc8    ] {ai_face();};
 	QCPP_STATE(85.0f, G->mummy_attc8);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:237
@@ -1239,7 +1238,7 @@ void mummy_attc8 ()
 	const FnFrame frame (fnum::mummy_attc8);
 	// void() mummy_attc8     =[  $attc8,     mummy_attc9    ] {ai_face();};
 	QCPP_STATE(86.0f, G->mummy_attc9);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:238
@@ -1249,7 +1248,7 @@ void mummy_attc9 ()
 	const FnFrame frame (fnum::mummy_attc9);
 	// void() mummy_attc9     =[  $attc9,     mummy_attc10   ] {ai_face();};
 	QCPP_STATE(87.0f, G->mummy_attc10);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:239
@@ -1259,7 +1258,7 @@ void mummy_attc10 ()
 	const FnFrame frame (fnum::mummy_attc10);
 	// void() mummy_attc10    =[  $attc10,    mummy_attc11   ] {ai_face();};
 	QCPP_STATE(88.0f, G->mummy_attc11);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:240
@@ -1269,7 +1268,7 @@ void mummy_attc11 ()
 	const FnFrame frame (fnum::mummy_attc11);
 	// void() mummy_attc11    =[  $attc11,    mummy_attc12   ] {ai_face();};
 	QCPP_STATE(89.0f, G->mummy_attc12);
-	qc::ai_face ();
+	qc::ai_face (game::self ());
 }
 
 // rogue_mummy.qc:241
@@ -1280,8 +1279,8 @@ void mummy_attc12 ()
 	// void() mummy_attc12    =[  $attc12,    mummy_run1     ]
 	QCPP_STATE(90.0f, G->mummy_run1);
 	// { ai_face(); mummyFireGrenade('-12 -19 29'); };
-	qc::ai_face ();
-	qc::mummyFireGrenade (glm::vec3(-12.0f, -19.0f, 29.0f));
+	qc::ai_face (game::self ());
+	qc::mummyFireGrenade (game::self (), glm::vec3(-12.0f, -19.0f, 29.0f));
 }
 
 // rogue_mummy.qc:245
@@ -1313,34 +1312,34 @@ void mummy_missile ()
 }
 
 // rogue_mummy.qc:267
-void mummy_paina1 ()
+void mummy_paina1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paina1);
 	// void() mummy_paina1    =[  $paina1,    mummy_paina2   ]
 	QCPP_STATE(91.0f, G->mummy_paina2);
 	// {sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM);};
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55620, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55620, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
 }
 
 // rogue_mummy.qc:269
-void mummy_paina2 ()
+void mummy_paina2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paina2);
 	// void() mummy_paina2    =[  $paina2,    mummy_paina3   ] {ai_painforward(3);};
 	QCPP_STATE(92.0f, G->mummy_paina3);
-	qc::ai_painforward (game::self (), 3.0f);
+	qc::ai_painforward (self, 3.0f);
 }
 
 // rogue_mummy.qc:270
-void mummy_paina3 ()
+void mummy_paina3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paina3);
 	// void() mummy_paina3    =[  $paina3,    mummy_paina4   ] {ai_painforward(1);};
 	QCPP_STATE(93.0f, G->mummy_paina4);
-	qc::ai_painforward (game::self (), 1.0f);
+	qc::ai_painforward (self, 1.0f);
 }
 
 // rogue_mummy.qc:271
@@ -1350,7 +1349,7 @@ void mummy_paina4 ()
 	const FnFrame frame (fnum::mummy_paina4);
 	// void() mummy_paina4    =[  $paina4,    mummy_paina5   ] {ai_pain(1);};
 	QCPP_STATE(94.0f, G->mummy_paina5);
-	qc::ai_pain (1.0f);
+	qc::ai_pain (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:272
@@ -1360,7 +1359,7 @@ void mummy_paina5 ()
 	const FnFrame frame (fnum::mummy_paina5);
 	// void() mummy_paina5    =[  $paina5,    mummy_paina6   ] {ai_pain(3);};
 	QCPP_STATE(95.0f, G->mummy_paina6);
-	qc::ai_pain (3.0f);
+	qc::ai_pain (game::self (), 3.0f);
 }
 
 // rogue_mummy.qc:273
@@ -1370,7 +1369,7 @@ void mummy_paina6 ()
 	const FnFrame frame (fnum::mummy_paina6);
 	// void() mummy_paina6    =[  $paina6,    mummy_paina7   ] {ai_pain(1);};
 	QCPP_STATE(96.0f, G->mummy_paina7);
-	qc::ai_pain (1.0f);
+	qc::ai_pain (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:274
@@ -1428,14 +1427,14 @@ void mummy_paina12 ()
 }
 
 // rogue_mummy.qc:281
-void mummy_painb1 ()
+void mummy_painb1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_painb1);
 	// void() mummy_painb1    =[  $painb1,    mummy_painb2   ]
 	QCPP_STATE(103.0f, G->mummy_painb2);
 	// {sound(self, CHAN_VOICE, "zombie/z_pain1.wav", 1, ATTN_NORM);};
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55621, "zombie/z_pain1.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55621, "zombie/z_pain1.wav"), 1.0f, G->TRUE_);
 }
 
 // rogue_mummy.qc:283
@@ -1445,7 +1444,7 @@ void mummy_painb2 ()
 	const FnFrame frame (fnum::mummy_painb2);
 	// void() mummy_painb2    =[  $painb2,    mummy_painb3   ] {ai_pain(2);};
 	QCPP_STATE(104.0f, G->mummy_painb3);
-	qc::ai_pain (2.0f);
+	qc::ai_pain (game::self (), 2.0f);
 }
 
 // rogue_mummy.qc:284
@@ -1455,7 +1454,7 @@ void mummy_painb3 ()
 	const FnFrame frame (fnum::mummy_painb3);
 	// void() mummy_painb3    =[  $painb3,    mummy_painb4   ] {ai_pain(8);};
 	QCPP_STATE(105.0f, G->mummy_painb4);
-	qc::ai_pain (8.0f);
+	qc::ai_pain (game::self (), 8.0f);
 }
 
 // rogue_mummy.qc:285
@@ -1465,7 +1464,7 @@ void mummy_painb4 ()
 	const FnFrame frame (fnum::mummy_painb4);
 	// void() mummy_painb4    =[  $painb4,    mummy_painb5   ] {ai_pain(6);};
 	QCPP_STATE(106.0f, G->mummy_painb5);
-	qc::ai_pain (6.0f);
+	qc::ai_pain (game::self (), 6.0f);
 }
 
 // rogue_mummy.qc:286
@@ -1475,7 +1474,7 @@ void mummy_painb5 ()
 	const FnFrame frame (fnum::mummy_painb5);
 	// void() mummy_painb5    =[  $painb5,    mummy_painb6   ] {ai_pain(2);};
 	QCPP_STATE(107.0f, G->mummy_painb6);
-	qc::ai_pain (2.0f);
+	qc::ai_pain (game::self (), 2.0f);
 }
 
 // rogue_mummy.qc:287
@@ -1506,14 +1505,14 @@ void mummy_painb8 ()
 }
 
 // rogue_mummy.qc:290
-void mummy_painb9 ()
+void mummy_painb9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_painb9);
 	// void() mummy_painb9    =[  $painb9,    mummy_painb10  ]
 	QCPP_STATE(111.0f, G->mummy_painb10);
 	// {sound(self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);};
-	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55622, "zombie/z_fall.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55622, "zombie/z_fall.wav"), 1.0f, G->TRUE_);
 }
 
 // rogue_mummy.qc:292
@@ -1652,13 +1651,13 @@ void mummy_painb24 ()
 }
 
 // rogue_mummy.qc:307
-void mummy_painb25 ()
+void mummy_painb25 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_painb25);
 	// void() mummy_painb25   =[  $painb25,   mummy_painb26  ] {ai_painforward(1);};
 	QCPP_STATE(127.0f, G->mummy_painb26);
-	qc::ai_painforward (game::self (), 1.0f);
+	qc::ai_painforward (self, 1.0f);
 }
 
 // rogue_mummy.qc:308
@@ -1689,14 +1688,14 @@ void mummy_painb28 ()
 }
 
 // rogue_mummy.qc:312
-void mummy_painc1 ()
+void mummy_painc1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_painc1);
 	// void() mummy_painc1    =[  $painc1,    mummy_painc2   ]
 	QCPP_STATE(131.0f, G->mummy_painc2);
 	// {sound(self, CHAN_VOICE, "zombie/z_pain1.wav", 1, ATTN_NORM);};
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55621, "zombie/z_pain1.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55621, "zombie/z_pain1.wav"), 1.0f, G->TRUE_);
 }
 
 // rogue_mummy.qc:314
@@ -1715,7 +1714,7 @@ void mummy_painc3 ()
 	const FnFrame frame (fnum::mummy_painc3);
 	// void() mummy_painc3    =[  $painc3,    mummy_painc4   ] {ai_pain(3);};
 	QCPP_STATE(133.0f, G->mummy_painc4);
-	qc::ai_pain (3.0f);
+	qc::ai_pain (game::self (), 3.0f);
 }
 
 // rogue_mummy.qc:316
@@ -1725,7 +1724,7 @@ void mummy_painc4 ()
 	const FnFrame frame (fnum::mummy_painc4);
 	// void() mummy_painc4    =[  $painc4,    mummy_painc5   ] {ai_pain(1);};
 	QCPP_STATE(134.0f, G->mummy_painc5);
-	qc::ai_pain (1.0f);
+	qc::ai_pain (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:317
@@ -1783,23 +1782,23 @@ void mummy_painc10 ()
 }
 
 // rogue_mummy.qc:323
-void mummy_painc11 ()
+void mummy_painc11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_painc11);
 	// void() mummy_painc11   =[  $painc11,   mummy_painc12  ] {ai_painforward(1);};
 	QCPP_STATE(141.0f, G->mummy_painc12);
-	qc::ai_painforward (game::self (), 1.0f);
+	qc::ai_painforward (self, 1.0f);
 }
 
 // rogue_mummy.qc:324
-void mummy_painc12 ()
+void mummy_painc12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_painc12);
 	// void() mummy_painc12   =[  $painc12,   mummy_painc13  ] {ai_painforward(1);};
 	QCPP_STATE(142.0f, G->mummy_painc13);
-	qc::ai_painforward (game::self (), 1.0f);
+	qc::ai_painforward (self, 1.0f);
 }
 
 // rogue_mummy.qc:325
@@ -1857,14 +1856,14 @@ void mummy_painc18 ()
 }
 
 // rogue_mummy.qc:332
-void mummy_paind1 ()
+void mummy_paind1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paind1);
 	// void() mummy_paind1    =[  $paind1,    mummy_paind2   ]
 	QCPP_STATE(149.0f, G->mummy_paind2);
 	// {sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM);};
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55620, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55620, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
 }
 
 // rogue_mummy.qc:334
@@ -1937,7 +1936,7 @@ void mummy_paind9 ()
 	const FnFrame frame (fnum::mummy_paind9);
 	// void() mummy_paind9    =[  $paind9,    mummy_paind10  ] {ai_pain(1);};
 	QCPP_STATE(157.0f, G->mummy_paind10);
-	qc::ai_pain (1.0f);
+	qc::ai_pain (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:342
@@ -1977,14 +1976,14 @@ void mummy_paind13 ()
 }
 
 // rogue_mummy.qc:347
-void mummy_paine1 ()
+void mummy_paine1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine1);
 	// void() mummy_paine1    =[  $paine1,    mummy_paine2   ]
 	QCPP_STATE(162.0f, G->mummy_paine2);
 	// { sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM); };
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55620, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55620, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
 }
 
 // rogue_mummy.qc:349
@@ -1994,7 +1993,7 @@ void mummy_paine2 ()
 	const FnFrame frame (fnum::mummy_paine2);
 	// void() mummy_paine2    =[  $paine2,    mummy_paine3   ] {ai_pain(8);};
 	QCPP_STATE(163.0f, G->mummy_paine3);
-	qc::ai_pain (8.0f);
+	qc::ai_pain (game::self (), 8.0f);
 }
 
 // rogue_mummy.qc:350
@@ -2004,7 +2003,7 @@ void mummy_paine3 ()
 	const FnFrame frame (fnum::mummy_paine3);
 	// void() mummy_paine3    =[  $paine3,    mummy_paine4   ] {ai_pain(5);};
 	QCPP_STATE(164.0f, G->mummy_paine4);
-	qc::ai_pain (5.0f);
+	qc::ai_pain (game::self (), 5.0f);
 }
 
 // rogue_mummy.qc:351
@@ -2014,7 +2013,7 @@ void mummy_paine4 ()
 	const FnFrame frame (fnum::mummy_paine4);
 	// void() mummy_paine4    =[  $paine4,    mummy_paine5   ] {ai_pain(3);};
 	QCPP_STATE(165.0f, G->mummy_paine5);
-	qc::ai_pain (3.0f);
+	qc::ai_pain (game::self (), 3.0f);
 }
 
 // rogue_mummy.qc:352
@@ -2024,7 +2023,7 @@ void mummy_paine5 ()
 	const FnFrame frame (fnum::mummy_paine5);
 	// void() mummy_paine5    =[  $paine5,    mummy_paine6   ] {ai_pain(1);};
 	QCPP_STATE(166.0f, G->mummy_paine6);
-	qc::ai_pain (1.0f);
+	qc::ai_pain (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:353
@@ -2034,7 +2033,7 @@ void mummy_paine6 ()
 	const FnFrame frame (fnum::mummy_paine6);
 	// void() mummy_paine6    =[  $paine6,    mummy_paine7   ] {ai_pain(2);};
 	QCPP_STATE(167.0f, G->mummy_paine7);
-	qc::ai_pain (2.0f);
+	qc::ai_pain (game::self (), 2.0f);
 }
 
 // rogue_mummy.qc:354
@@ -2044,7 +2043,7 @@ void mummy_paine7 ()
 	const FnFrame frame (fnum::mummy_paine7);
 	// void() mummy_paine7    =[  $paine7,    mummy_paine8   ] {ai_pain(1);};
 	QCPP_STATE(168.0f, G->mummy_paine8);
-	qc::ai_pain (1.0f);
+	qc::ai_pain (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:355
@@ -2054,7 +2053,7 @@ void mummy_paine8 ()
 	const FnFrame frame (fnum::mummy_paine8);
 	// void() mummy_paine8    =[  $paine8,    mummy_paine9   ] {ai_pain(1);};
 	QCPP_STATE(169.0f, G->mummy_paine9);
-	qc::ai_pain (1.0f);
+	qc::ai_pain (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:356
@@ -2064,29 +2063,28 @@ void mummy_paine9 ()
 	const FnFrame frame (fnum::mummy_paine9);
 	// void() mummy_paine9    =[  $paine9,    mummy_paine10  ] {ai_pain(2);};
 	QCPP_STATE(170.0f, G->mummy_paine10);
-	qc::ai_pain (2.0f);
+	qc::ai_pain (game::self (), 2.0f);
 }
 
 // rogue_mummy.qc:357
-void mummy_paine10 ()
+void mummy_paine10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine10);
 	// void() mummy_paine10   =[  $paine10,   mummy_paine11  ]
 	QCPP_STATE(171.0f, G->mummy_paine11);
 	// sound(self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55622, "zombie/z_fall.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55622, "zombie/z_fall.wav"), 1.0f, G->TRUE_);
 	// zombie_lie(); // QVR: lying in reach of shots (orig_mon_zombie.qc; stock: not solid)
-	qc::zombie_lie ();
+	qc::zombie_lie (self);
 	// };
 }
 
 // rogue_mummy.qc:362
-void mummy_paine11 ()
+void mummy_paine11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine11);
-	const Ent self = game::self ();
 	// void() mummy_paine11   =[  $paine11,   mummy_paine12  ]
 	QCPP_STATE(172.0f, G->mummy_paine12);
 	// { self.nextthink = self.nextthink + 5; };
@@ -2094,18 +2092,17 @@ void mummy_paine11 ()
 }
 
 // rogue_mummy.qc:364
-void mummy_paine12 ()
+void mummy_paine12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine12);
-	const Ent self = game::self ();
 	int t0;
 	// void() mummy_paine12   =[  $paine12,   mummy_paine13  ]
 	QCPP_STATE(173.0f, G->mummy_paine13);
 	// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if(!walkmove(0, 0))
@@ -2115,7 +2112,7 @@ void mummy_paine12 ()
 		// self.think = mummy_paine11;
 		self.set (&qfields::think, G->mummy_paine11);
 		// zombie_lie(); // QVR: waiting for room, solid (stock: not solid, out of reach for good if it never fit)
-		qc::zombie_lie();
+		qc::zombie_lie(self);
 		// return;
 		return;
 	}
@@ -2231,33 +2228,33 @@ void mummy_paine24 ()
 }
 
 // rogue_mummy.qc:389
-void mummy_paine25 ()
+void mummy_paine25 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine25);
 	// void() mummy_paine25   =[  $paine25,   mummy_paine26  ] {ai_painforward(5);};
 	QCPP_STATE(186.0f, G->mummy_paine26);
-	qc::ai_painforward (game::self (), 5.0f);
+	qc::ai_painforward (self, 5.0f);
 }
 
 // rogue_mummy.qc:390
-void mummy_paine26 ()
+void mummy_paine26 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine26);
 	// void() mummy_paine26   =[  $paine26,   mummy_paine27  ] {ai_painforward(3);};
 	QCPP_STATE(187.0f, G->mummy_paine27);
-	qc::ai_painforward (game::self (), 3.0f);
+	qc::ai_painforward (self, 3.0f);
 }
 
 // rogue_mummy.qc:391
-void mummy_paine27 ()
+void mummy_paine27 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine27);
 	// void() mummy_paine27   =[  $paine27,   mummy_paine28  ] {ai_painforward(1);};
 	QCPP_STATE(188.0f, G->mummy_paine28);
-	qc::ai_painforward (game::self (), 1.0f);
+	qc::ai_painforward (self, 1.0f);
 }
 
 // rogue_mummy.qc:392
@@ -2267,7 +2264,7 @@ void mummy_paine28 ()
 	const FnFrame frame (fnum::mummy_paine28);
 	// void() mummy_paine28   =[  $paine28,   mummy_paine29  ] {ai_pain(1);};
 	QCPP_STATE(189.0f, G->mummy_paine29);
-	qc::ai_pain (1.0f);
+	qc::ai_pain (game::self (), 1.0f);
 }
 
 // rogue_mummy.qc:393
@@ -2290,32 +2287,30 @@ void mummy_paine30 ()
 }
 
 // rogue_mummy.qc:398
-void mummy_die ()
+void mummy_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_die);
-	const Ent self = game::self ();
 	// self.health = -35;
 	self.set (&qfields::health, -35.0f);
 	// sound(self, CHAN_VOICE, "zombie/z_gib.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
 	// ThrowHead ("progs/h_zombie.mdl", self.health);
-	qc::ThrowHead(QSTRS(53720, "progs/h_zombie.mdl"), self->health);
+	qc::ThrowHead(self, QSTRS(53720, "progs/h_zombie.mdl"), self->health);
 	// ThrowGib("progs/gib1.mdl", self.health);
-	qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
+	qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
 	// ThrowGib("progs/gib2.mdl", self.health);
-	qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
+	qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), self->health);
 	// ThrowGib("progs/gib3.mdl", self.health);
-	qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
+	qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), self->health);
 	// };
 }
 
 // rogue_mummy.qc:413
-void mummy_pain (Ent, float)
+void mummy_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_pain);
-	const Ent self = game::self ();
 	float r;
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
@@ -2337,7 +2332,7 @@ void mummy_pain (Ent, float)
 	if (r < 0.0599999987f)
 	{
 		// mummy_paina1();
-		qc::mummy_paina1();
+		qc::mummy_paina1(self);
 		// };
 		return;
 	}
@@ -2345,7 +2340,7 @@ void mummy_pain (Ent, float)
 	if (r < 0.119999997f)
 	{
 		// mummy_painb1();
-		qc::mummy_painb1();
+		qc::mummy_painb1(self);
 		// };
 		return;
 	}
@@ -2353,12 +2348,12 @@ void mummy_pain (Ent, float)
 	if (r < 0.180000007f)
 	{
 		// mummy_painc1();
-		qc::mummy_painc1();
+		qc::mummy_painc1(self);
 		// };
 		return;
 	}
 	// mummy_paind1();
-	qc::mummy_paind1();
+	qc::mummy_paind1(self);
 	// };
 }
 
@@ -2373,11 +2368,10 @@ void mummy_sleep ()
 }
 
 // rogue_mummy.qc:438
-void mummy_wake ()
+void mummy_wake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_wake);
-	const Ent self = game::self ();
 	// self.th_stand = mummy_stand1;
 	self.set (&qfields::th_stand, G->mummy_stand1);
 	// self.th_walk = mummy_walk1;
@@ -2389,7 +2383,7 @@ void mummy_wake ()
 	// self.th_missile = mummy_missile;
 	self.set (&qfields::th_missile, G->mummy_missile);
 	// mummy_paine12();
-	qc::mummy_paine12();
+	qc::mummy_paine12(self);
 	// };
 }
 
@@ -2399,11 +2393,10 @@ Lying - mummy will start lying down, and stand when player spotted.
 Stronger - mummy starts with 1000 hitpoints, rather than 500.
 */
 // rogue_mummy.qc:458
-void monster_mummy ()
+void monster_mummy (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_mummy);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/mummy.mdl", "sound/zombie/idle_w2.wav", "sound/zombie/z_fall.wav", "sound/zombie/z_gib.wav") && VR_Has4("sound/zombie/z_
 	t0 = qc::VR_Has4(QSTRS(56453, "progs/mummy.mdl"), QSTRS(62426, "sound/zombie/idle_w2.wav"), QSTRS(62427, "sound/zombie/z_fall.wav"), QSTRS(62428, "sound/zombie/z_gib.wav"));
@@ -2416,18 +2409,18 @@ void monster_mummy ()
 	{
 		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62433, "sound/zombie/z_pain.wav"), QSTRS(62434, "sound/zombie/z_pain1.wav"), QSTRS(62435, "sound/zombie/z_shot1.wav"), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
 	}
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_mummy, $paine12, mummy_paine13); // VR: knocked down (vr_knockdown.qc): lying: paine13 on rises
-	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_mummy, 173.0f, G->mummy_paine13);
+	qc::VR_Knockdown_SetupOwn(self, G->cvarh_vr_knockdown_chance_mummy, 173.0f, G->mummy_paine13);
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -2458,15 +2451,15 @@ void monster_mummy ()
 	// precache_sound("zombie/idle_w2.wav");
 	bi::precache_sound (QSTRS(55624, "zombie/idle_w2.wav"));
 	// monster_add_to_counter();
-	qc::monster_add_to_counter();
+	qc::monster_add_to_counter(self);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/mummy.mdl");
-	bi::setmodel (G->self, QSTRS(56453, "progs/mummy.mdl"));
+	bi::setmodel (self, QSTRS(56453, "progs/mummy.mdl"));
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// if(self.spawnflags & MUMMY_STRONG)
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -2495,7 +2488,7 @@ void monster_mummy ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setsize(self, '-16 -16 -24', '16 16 -16');
-		bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, -16.0f));
+		bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, -16.0f));
 		// self.solid = SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// self.th_stand = mummy_sleep;
@@ -2509,12 +2502,12 @@ void monster_mummy ()
 		// self.th_missile = mummy_wake;
 		self.set (&qfields::th_missile, G->mummy_wake);
 		// walkmonster_start();
-		qc::walkmonster_start();
+		qc::walkmonster_start(self);
 		// };
 		return;
 	}
 	// walkmonster_start();
-	qc::walkmonster_start();
+	qc::walkmonster_start(self);
 	// };
 }
 } // namespace qc
@@ -2843,7 +2836,7 @@ void mummyGrenadeTouch ()
 void mummyFireGrenade ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummyFireGrenade (QV(OFS_PARM0));
+	qc::mummyFireGrenade (game::self (), QV(OFS_PARM0));
 	QCPP_DONEG();
 }
 void mummy_atta1 ()
@@ -3089,19 +3082,19 @@ void mummy_missile ()
 void mummy_paina1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paina1 ();
+	qc::mummy_paina1 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paina2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paina2 ();
+	qc::mummy_paina2 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paina3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paina3 ();
+	qc::mummy_paina3 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paina4 ()
@@ -3161,7 +3154,7 @@ void mummy_paina12 ()
 void mummy_painb1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_painb1 ();
+	qc::mummy_painb1 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_painb2 ()
@@ -3209,7 +3202,7 @@ void mummy_painb8 ()
 void mummy_painb9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_painb9 ();
+	qc::mummy_painb9 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_painb10 ()
@@ -3305,7 +3298,7 @@ void mummy_painb24 ()
 void mummy_painb25 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_painb25 ();
+	qc::mummy_painb25 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_painb26 ()
@@ -3329,7 +3322,7 @@ void mummy_painb28 ()
 void mummy_painc1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_painc1 ();
+	qc::mummy_painc1 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_painc2 ()
@@ -3389,13 +3382,13 @@ void mummy_painc10 ()
 void mummy_painc11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_painc11 ();
+	qc::mummy_painc11 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_painc12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_painc12 ();
+	qc::mummy_painc12 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_painc13 ()
@@ -3437,7 +3430,7 @@ void mummy_painc18 ()
 void mummy_paind1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paind1 ();
+	qc::mummy_paind1 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paind2 ()
@@ -3515,7 +3508,7 @@ void mummy_paind13 ()
 void mummy_paine1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine1 ();
+	qc::mummy_paine1 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine2 ()
@@ -3569,19 +3562,19 @@ void mummy_paine9 ()
 void mummy_paine10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine10 ();
+	qc::mummy_paine10 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine11 ();
+	qc::mummy_paine11 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine12 ();
+	qc::mummy_paine12 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine13 ()
@@ -3659,19 +3652,19 @@ void mummy_paine24 ()
 void mummy_paine25 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine25 ();
+	qc::mummy_paine25 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine26 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine26 ();
+	qc::mummy_paine26 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine27 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine27 ();
+	qc::mummy_paine27 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine28 ()
@@ -3695,13 +3688,13 @@ void mummy_paine30 ()
 void mummy_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_die ();
+	qc::mummy_die (game::self ());
 	QCPP_DONEG();
 }
 void mummy_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::mummy_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void mummy_sleep ()
@@ -3713,13 +3706,13 @@ void mummy_sleep ()
 void mummy_wake ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_wake ();
+	qc::mummy_wake (game::self ());
 	QCPP_DONEG();
 }
 void monster_mummy ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_mummy ();
+	qc::monster_mummy (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -2331,7 +2331,7 @@ float VR_AG_SwingSpeed (Ent pl, float h)
 	{
 		const SelfScope selfScope (pl);
 		// entity b = VR_Blow(h);
-		b = qc::VR_Blow(h).ofs ();
+		b = qc::VR_Blow(game::self (), h).ofs ();
 		// self = was;
 	}
 	// if(b.mh_thing == VR_MTHING_NONE || fabs(time - b.mh_time) > 0.2) // (its clock: the player's, a frame or so ahead)
@@ -2356,7 +2356,7 @@ float VR_AG_SwingBefore (Ent pl, float h)
 	{
 		const SelfScope selfScope (pl);
 		// entity b = VR_Blow(h);
-		b = qc::VR_Blow(h).ofs ();
+		b = qc::VR_Blow(game::self (), h).ofs ();
 		// self = was;
 	}
 	// if(b.mh_thing == VR_MTHING_NONE || fabs(time - b.mh_time) > 0.2)

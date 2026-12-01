@@ -321,11 +321,10 @@ void VR_Highlight_Parry (Ent p, Ent attacker, float hand)
 }
 
 // vr_highlights.qc:146
-void VR_Highlight_Counter (Str xWhat, Ent xOn)
+void VR_Highlight_Counter (Ent self, Str xWhat, Ent xOn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Highlight_Counter);
-	const Ent self = game::self ();
 	// if(self.flags & FL_CLIENT)
 	if ((float)((int)self->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -443,11 +442,10 @@ void VR_Highlight_Blast (Ent inflictor, Ent attacker, float xKills)
 }
 
 // vr_highlights.qc:202
-void VR_Highlight_AxeStick (float xSpeed)
+void VR_Highlight_AxeStick (Ent self, float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Highlight_AxeStick);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if(highlighting() && (self.vr_stick_by.flags & FL_CLIENT) && VR_AxeStick_InMonster(self))
 	t0 = bi::highlighting ();
@@ -456,7 +454,7 @@ void VR_Highlight_AxeStick (float xSpeed)
 	{
 		t1 = (float)((int)E(self->vr_stick_by)->flags & (int)G->FL_CLIENT_);
 	}
-	if ((t0 && t1) && qc::VR_AxeStick_InMonster(G->self))
+	if ((t0 && t1) && qc::VR_AxeStick_InMonster(self))
 	{
 		// highlight("axestick", 0, other, sprintf("%s at %.0f u/s", self.netname, xSpeed), 0);
 		bi::sprintf (QSTRS(61327, "%s at %.0f u/s"), self->netname.bits (), xSpeed);
@@ -466,11 +464,10 @@ void VR_Highlight_AxeStick (float xSpeed)
 }
 
 // vr_highlights.qc:217
-void VR_Highlight_SwingFrame (float xHooked)
+void VR_Highlight_SwingFrame (Ent self, float xHooked)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Highlight_SwingFrame);
-	const Ent self = game::self ();
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float swinging, lasted, t0;
 	// float swinging = (xHooked && !(self.flags & FL_ONGROUND) && vlen(self.velocity) > VR_HL_SWING_SPEED);
@@ -548,7 +545,7 @@ void VR_Highlight_Parry ()
 void VR_Highlight_Counter ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Highlight_Counter (Str (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	qc::VR_Highlight_Counter (game::self (), Str (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_Highlight_GrenShot ()
@@ -566,13 +563,13 @@ void VR_Highlight_Blast ()
 void VR_Highlight_AxeStick ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Highlight_AxeStick (F(OFS_PARM0));
+	qc::VR_Highlight_AxeStick (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void VR_Highlight_SwingFrame ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Highlight_SwingFrame (F(OFS_PARM0));
+	qc::VR_Highlight_SwingFrame (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 } // namespace qct

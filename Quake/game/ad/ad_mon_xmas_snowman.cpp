@@ -85,7 +85,7 @@ void ad_snowm_stand1 ()
 	const FnFrame frame (fnum::ad_snowm_stand1);
 	// void() ad_snowm_stand1 = [ $stand1, ad_snowm_stand2 ] {ad_monster_idle_sound();ad_ai_stand();}
 	QCPP_STATE(0.0f, G->ad_snowm_stand2);
-	qc::ad_monster_idle_sound ();
+	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_stand ();
 }
 
@@ -166,7 +166,7 @@ void ad_snowm_walk1 ()
 	const FnFrame frame (fnum::ad_snowm_walk1);
 	// void() ad_snowm_walk1 = [ $stand1, ad_snowm_walk2 ] {ad_monster_idle_sound();ad_ai_walk(0);}
 	QCPP_STATE(0.0f, G->ad_snowm_walk2);
-	qc::ad_monster_idle_sound ();
+	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_walk (0.0f);
 }
 
@@ -247,7 +247,7 @@ void ad_snowm_run1 ()
 	const FnFrame frame (fnum::ad_snowm_run1);
 	// void() ad_snowm_run1 = [ $stand1, ad_snowm_run2 ] {ad_monster_idle_sound();ad_ai_run(0);}
 	QCPP_STATE(0.0f, G->ad_snowm_run2);
-	qc::ad_monster_idle_sound ();
+	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_run (0.0f);
 }
 
@@ -341,7 +341,7 @@ void ad_SnowmMelee ()
 	// ad_ai_damagebreakable(10);       // Damage any breakables
 	qc::ad_ai_damagebreakable(10.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEESNOWMAN,ad_FALSE), ad_FALSE, ad_FALSE)) return; // Too far away // AD support: reach and melee arc (fight.qc VR
-	F(OFS_PARM0) = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand);
+	F(OFS_PARM0) = qc::ad_ai_checkmelee(game::self (), G->VR_TD_FROM_, G->cVR_OffHand);
 	F(OFS_PARM1) = G->cVR_OffHand;
 	F(OFS_PARM2) = G->cVR_OffHand;
 	QCPP_CALL(592848, 3, qct::VR_MeleeBlow);
@@ -380,7 +380,7 @@ void ad_snowm_claw1 ()
 	const FnFrame frame (fnum::ad_snowm_claw1);
 	// void() ad_snowm_claw1 = [ $claw1, ad_snowm_claw2 ] {ad_ai_face();};
 	QCPP_STATE(1.0f, G->ad_snowm_claw2);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_xmas_snowman.qc:80
@@ -390,7 +390,7 @@ void ad_snowm_claw2 ()
 	const FnFrame frame (fnum::ad_snowm_claw2);
 	// void() ad_snowm_claw2 = [ $claw2, ad_snowm_claw3 ] {ad_ai_face();};
 	QCPP_STATE(2.0f, G->ad_snowm_claw3);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_xmas_snowman.qc:81
@@ -400,7 +400,7 @@ void ad_snowm_claw3 ()
 	const FnFrame frame (fnum::ad_snowm_claw3);
 	// void() ad_snowm_claw3 = [ $claw3, ad_snowm_claw4 ] {ad_ai_face();ad_SnowmMelee();};
 	QCPP_STATE(3.0f, G->ad_snowm_claw4);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 	qc::ad_SnowmMelee ();
 }
 
@@ -414,16 +414,15 @@ void ad_snowm_claw4 ()
 }
 
 // ad/ad_mon_xmas_snowman.qc:83
-void ad_snowm_claw5 ()
+void ad_snowm_claw5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_claw5);
-	const Ent self = game::self ();
 	float t0, t1;
 	// void() ad_snowm_claw5 = [ $claw5, ad_snowm_run1 ] {
 	QCPP_STATE(5.0f, G->ad_snowm_run1);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESNOWMAN,ad_FALSE) && self.enemy.health > 0) {
-	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand);
+	t0 = qc::ad_ai_checkmelee(self, G->VR_TD_FROM_, G->cVR_OffHand);
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
@@ -441,11 +440,10 @@ void ad_snowm_claw5 ()
 }
 
 // ad/ad_mon_xmas_snowman.qc:94
-void ad_SnowmFireNails ()
+void ad_SnowmFireNails (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SnowmFireNails);
-	const Ent self = game::self ();
 	float ad_loopvar, t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (self.health < 1) return;
@@ -460,7 +458,7 @@ void ad_SnowmFireNails ()
 	// self.ad_attack_speed = ad_SPEED_NAILSNOWMPROJ + (ad_skill * ad_SPEED_NAILSNOWMSKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
 	// sound(self, ad_CHAN_WEAPON, "xmas/snowman/nail_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(69739, "xmas/snowman/nail_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, QSTRS(69739, "xmas/snowman/nail_fire.wav"), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -479,7 +477,7 @@ void ad_SnowmFireNails ()
 		// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
 		ad_dir = qbi::normalize((E(self->enemy)->origin + ad_vec) - ad_org);
 		// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_MONNG, self.ad_attack_speed);
-		qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_MONNG, self->ad_attack_speed);
+		qc::ad_launch_projectile(self, ad_org, ad_dir, G->ad_CT_PROJ_MONNG, self->ad_attack_speed);
 		// ad_loopvar = ad_loopvar + 1;
 		ad_loopvar = ad_loopvar + 1.0f;
 	}
@@ -494,7 +492,7 @@ void ad_snowm_nail1 ()
 	const FnFrame frame (fnum::ad_snowm_nail1);
 	// void() ad_snowm_nail1 = [ $attack1, ad_snowm_nail2 ] {ad_ai_face();};
 	QCPP_STATE(6.0f, G->ad_snowm_nail2);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_xmas_snowman.qc:124
@@ -504,7 +502,7 @@ void ad_snowm_nail2 ()
 	const FnFrame frame (fnum::ad_snowm_nail2);
 	// void() ad_snowm_nail2 = [ $attack2, ad_snowm_nail3 ] {ad_ai_face();};
 	QCPP_STATE(7.0f, G->ad_snowm_nail3);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_xmas_snowman.qc:125
@@ -514,8 +512,8 @@ void ad_snowm_nail3 ()
 	const FnFrame frame (fnum::ad_snowm_nail3);
 	// void() ad_snowm_nail3 = [ $attack3, ad_snowm_nail4 ] {ad_ai_face();ad_SnowmFireNails();};
 	QCPP_STATE(8.0f, G->ad_snowm_nail4);
-	qc::ad_ai_face ();
-	qc::ad_SnowmFireNails ();
+	qc::ad_ai_face (game::self ());
+	qc::ad_SnowmFireNails (game::self ());
 }
 
 // ad/ad_mon_xmas_snowman.qc:126
@@ -534,7 +532,7 @@ void ad_snowm_nail5 ()
 	const FnFrame frame (fnum::ad_snowm_nail5);
 	// void() ad_snowm_nail5 = [ $attack1, ad_snowm_run1 ] {ad_ai_face();};
 	QCPP_STATE(6.0f, G->ad_snowm_run1);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_xmas_snowman.qc:132
@@ -574,14 +572,13 @@ void ad_snowm_pain4 ()
 }
 
 // ad/ad_mon_xmas_snowman.qc:139
-void ad_snowm_pain (Ent, Ent ad_attacker, float ad_damage)
+void ad_snowm_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_pain);
-	const Ent self = game::self ();
 	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(ad_attacker, ad_damage);
+	qc::ad_monster_pain_check(self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
@@ -589,12 +586,12 @@ void ad_snowm_pain (Ent, Ent ad_attacker, float ad_damage)
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
+			qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 			// if (self.ad_pain_check == 1) ad_snowm_pain1 ();
 		}
 		if (self->ad_pain_check == 1.0f)
@@ -652,14 +649,14 @@ void ad_snowm_explode ()
 	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
 	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 200.0f, 250.0f, 100.0f);
 	// ad_ThrowGib(25, 1);
-	qc::ad_ThrowGib(25.0f, 1.0f);
+	qc::ad_ThrowGib(game::self (), 25.0f, 1.0f);
 	// ad_ThrowGib(11, 1);
-	qc::ad_ThrowGib(11.0f, 1.0f);
+	qc::ad_ThrowGib(game::self (), 11.0f, 1.0f);
 	// ad_ThrowGib(12, 1);
-	qc::ad_ThrowGib(12.0f, 1.0f);
+	qc::ad_ThrowGib(game::self (), 12.0f, 1.0f);
 	// ad_ThrowGib(13, 8 + rint(random()*8));
 	t0 = QI(8.0f + qbi::rint(qbi::random() * 8.0f));
-	qc::ad_ThrowGib(13.0f, QF(t0));
+	qc::ad_ThrowGib(game::self (), 13.0f, QF(t0));
 	// };
 }
 
@@ -695,7 +692,7 @@ void ad_monster_xmas_snowman ()
 	const FnFrame frame (fnum::ad_monster_xmas_snowman);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn();
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -1020,13 +1017,13 @@ void ad_snowm_claw4 ()
 void ad_snowm_claw5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_snowm_claw5 ();
+	qc::ad_snowm_claw5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_SnowmFireNails ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_SnowmFireNails ();
+	qc::ad_SnowmFireNails (game::self ());
 	QCPP_DONEG();
 }
 void ad_snowm_nail1 ()
@@ -1086,7 +1083,7 @@ void ad_snowm_pain4 ()
 void ad_snowm_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_snowm_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::ad_snowm_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_snowm_explode ()

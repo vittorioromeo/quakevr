@@ -110,9 +110,9 @@ void demon1_start ()
 	// self = n;
 	G->self = Ent (n);
 	// teleport_glitter();
-	qc::teleport_glitter();
+	qc::teleport_glitter(game::self ());
 	// walkmonster_start();
-	qc::walkmonster_start();
+	qc::walkmonster_start(game::self ());
 	// };
 }
 } // namespace qc

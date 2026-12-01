@@ -6,7 +6,7 @@
 
 namespace qc
 {
-void ad_centurionhover ();
+void ad_centurionhover (game::Ent);
 void ad_cent_stand1 ();
 void ad_cent_stand2 ();
 void ad_cent_stand3 ();
@@ -31,17 +31,17 @@ void ad_cent_run5 ();
 void ad_cent_run6 ();
 void ad_cent_run7 ();
 void ad_cent_run8 ();
-void ad_cent_fire ();
-void ad_cent_atk1 ();
+void ad_cent_fire (game::Ent);
+void ad_cent_atk1 (game::Ent);
 void ad_cent_atk2 ();
 void ad_cent_atk3 ();
 void ad_cent_atk4 ();
 void ad_cent_atk5 ();
-void ad_cent_atk6 ();
+void ad_cent_atk6 (game::Ent);
 void ad_cent_atk7 ();
 void ad_cent_atk8 ();
 void ad_cent_atk9 ();
-void ad_cent_atk10 ();
+void ad_cent_atk10 (game::Ent);
 void ad_cent_atk11 ();
 void ad_cent_atk12 ();
 void ad_cent_atk13 ();
@@ -82,8 +82,8 @@ void ad_cent_paind16 ();
 void ad_cent_paind17 ();
 void ad_cent_paind18 ();
 void ad_cent_paind19 ();
-void ad_cent_pain (game::Ent, game::Ent, float);
-void ad_cent_crash ();
+void ad_cent_pain (game::Ent, game::Ent, game::Ent, float);
+void ad_cent_crash (game::Ent);
 void ad_cent_die1 ();
 void ad_cent_die2 ();
 void ad_cent_die3 ();

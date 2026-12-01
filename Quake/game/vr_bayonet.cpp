@@ -50,23 +50,22 @@ Quake VR: a bayonet lying loose (progs/bayonet.mdl): taken, swung and thrown as 
 Props, "Bayonet"). "angle": its yaw. It lies on its side on whatever is below its origin (within 128 units).
 */
 // vr_bayonet.qc:18
-void vr_bayonet ()
+void vr_bayonet (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_bayonet);
-	const Ent self = game::self ();
 	glm::vec3 v0;
 	// setmodel(self, "progs/bayonet.mdl");
-	bi::setmodel (G->self, QSTRS(55076, "progs/bayonet.mdl"));
+	bi::setmodel (self, QSTRS(55076, "progs/bayonet.mdl"));
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
-	bi::traceline (self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, G->self);
+	bi::traceline (self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, self);
 	// setorigin(self, trace_endpos + '0 0 0.5');
-	bi::setorigin (G->self, G->trace_endpos + glm::vec3(0.0f, 0.0f, 0.5f));
+	bi::setorigin (self, G->trace_endpos + glm::vec3(0.0f, 0.0f, 0.5f));
 	// self.angles = '0 0 90' + self.angles_y * '0 1 0'; // on its side: the blade flat
 	v0 = glm::vec3(0.0f, 0.0f, 90.0f) + (self->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
 	self.set (&qfields::angles, v0);
 	// setsize(self, '-1 -1 -0.5', '6.5 1 0.5');
-	bi::setsize (G->self, glm::vec3(-1.0f, -1.0f, -0.5f), glm::vec3(6.5f, 1.0f, 0.5f));
+	bi::setsize (self, glm::vec3(-1.0f, -1.0f, -0.5f), glm::vec3(6.5f, 1.0f, 0.5f));
 	// self.classname = "vr_bayonet";
 	self.set (&qfields::classname, QSTRS(55084, "vr_bayonet"));
 	// self.movetype = MOVETYPE_TOSS;
@@ -84,11 +83,11 @@ void vr_bayonet ()
 	// self.owner = world;
 	self.set (&qfields::owner, G->world);
 	// SetThrownWeaponDealDamage(self, FALSE);
-	qc::SetThrownWeaponDealDamage(G->self, G->cVR_OffHand);
+	qc::SetThrownWeaponDealDamage(self, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(self, FALSE);
-	qc::SetThrownWeaponDisappearOnHit(G->self, G->cVR_OffHand);
+	qc::SetThrownWeaponDisappearOnHit(self, G->cVR_OffHand);
 	// VR_Carry_Setup(self); // carried, nudged, thrown; a rigid body (vr_rigid 1)
-	qc::VR_Carry_Setup(G->self);
+	qc::VR_Carry_Setup(self);
 	// };
 }
 } // namespace qc
@@ -105,7 +104,7 @@ void VR_Bayonet_Precache ()
 void vr_bayonet ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_bayonet ();
+	qc::vr_bayonet (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

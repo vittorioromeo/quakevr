@@ -407,7 +407,7 @@ void eel_attack1 ()
 	// void() eel_attack1 =[ $eelswim1, eel_attack2 ]
 	QCPP_STATE(0.0f, G->eel_attack2);
 	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (8.0f);
+	qc::ai_charge (game::self (), 8.0f);
 	qc::eel_pitch_change ();
 }
 
@@ -419,7 +419,7 @@ void eel_attack2 ()
 	// void() eel_attack2 =[ $eelswim2, eel_attack3 ]
 	QCPP_STATE(1.0f, G->eel_attack3);
 	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (8.0f);
+	qc::ai_charge (game::self (), 8.0f);
 	qc::eel_pitch_change ();
 }
 
@@ -431,7 +431,7 @@ void eel_attack3 ()
 	// void() eel_attack3 =[ $eelswim3, eel_attack4 ]
 	QCPP_STATE(2.0f, G->eel_attack4);
 	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (8.0f);
+	qc::ai_charge (game::self (), 8.0f);
 	qc::eel_pitch_change ();
 }
 
@@ -443,7 +443,7 @@ void eel_attack4 ()
 	// void() eel_attack4 =[ $eelswim4, eel_attack5 ]
 	QCPP_STATE(3.0f, G->eel_attack5);
 	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (8.0f);
+	qc::ai_charge (game::self (), 8.0f);
 	qc::eel_pitch_change ();
 }
 
@@ -455,7 +455,7 @@ void eel_attack5 ()
 	// void() eel_attack5 =[ $eelswim5, eel_attack6 ]
 	QCPP_STATE(4.0f, G->eel_attack6);
 	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (8.0f);
+	qc::ai_charge (game::self (), 8.0f);
 	qc::eel_pitch_change ();
 }
 
@@ -467,7 +467,7 @@ void eel_attack6 ()
 	// void() eel_attack6 =[ $eelswim6, eel_attack7 ]
 	QCPP_STATE(5.0f, G->eel_attack7);
 	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (8.0f);
+	qc::ai_charge (game::self (), 8.0f);
 	qc::eel_pitch_change ();
 }
 
@@ -479,7 +479,7 @@ void eel_attack7 ()
 	// void() eel_attack7 =[ $eelswim1, eel_attack8 ]
 	QCPP_STATE(0.0f, G->eel_attack8);
 	// { ai_charge(8); eel_pitch_change();};
-	qc::ai_charge (8.0f);
+	qc::ai_charge (game::self (), 8.0f);
 	qc::eel_pitch_change ();
 }
 
@@ -495,7 +495,7 @@ void eel_attack8 ()
 	// self.skin=1;
 	game::self ().set (&qfields::skin, 1.0f);
 	// ai_charge(8);
-	qc::ai_charge(8.0f);
+	qc::ai_charge(game::self (), 8.0f);
 	// eel_pitch_change();
 	qc::eel_pitch_change();
 	// sound(self, CHAN_WEAPON, "eel/eatt1.wav", 1, ATTN_NORM);
@@ -512,7 +512,7 @@ void eel_attack9 ()
 	QCPP_STATE(2.0f, G->eel_attack10);
 	// { self.skin=2;ai_charge(8);eel_pitch_change(); };
 	game::self ().set (&qfields::skin, 2.0f);
-	qc::ai_charge(8.0f);
+	qc::ai_charge(game::self (), 8.0f);
 	qc::eel_pitch_change();
 }
 
@@ -525,7 +525,7 @@ void eel_attack10 ()
 	QCPP_STATE(3.0f, G->eel_attack11);
 	// { self.skin=3;ai_charge(8);eel_pitch_change(); };
 	game::self ().set (&qfields::skin, 3.0f);
-	qc::ai_charge(8.0f);
+	qc::ai_charge(game::self (), 8.0f);
 	qc::eel_pitch_change();
 }
 
@@ -539,7 +539,7 @@ void eel_attack11 ()
 	// { self.effects = EF_BRIGHTLIGHT; self.skin=4;ai_charge(8);eel_pitch_change();};
 	game::self ().set (&qfields::effects, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	game::self ().set (&qfields::skin, 4.0f);
-	qc::ai_charge(8.0f);
+	qc::ai_charge(game::self (), 8.0f);
 	qc::eel_pitch_change();
 }
 
@@ -556,11 +556,10 @@ void eel_attack12 ()
 }
 
 // rogue_eel.qc:122
-void eel_death1 ()
+void eel_death1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_death1);
-	const Ent self = game::self ();
 	// void() eel_death1 =[    $eeldth1,    eel_death2    ]
 	QCPP_STATE(6.0f, G->eel_death2);
 	// self.skin = 0;
@@ -568,7 +567,7 @@ void eel_death1 ()
 	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
 	// sound(self, CHAN_VOICE, "eel/edie3r.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62367, "eel/edie3r.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62367, "eel/edie3r.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -654,11 +653,10 @@ void eel_death10 ()
 }
 
 // rogue_eel.qc:137
-void eel_death11 ()
+void eel_death11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_death11);
-	const Ent self = game::self ();
 	// void() eel_death11 =[    $eeldth5,    eel_death12    ] {    self.flags = self.flags - FL_SWIM; };
 	QCPP_STATE(10.0f, G->eel_death12);
 	self.set (&qfields::flags, self->flags - G->VR_ATT_DAGGER_);
@@ -702,26 +700,24 @@ void eel_death15 ()
 }
 
 // rogue_eel.qc:142
-void eel_death16 ()
+void eel_death16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_death16);
-	const Ent self = game::self ();
 	// void() eel_death16 =[    $eeldth10,    eel_death16    ] {self.solid = SOLID_NOT;};
 	QCPP_STATE(15.0f, G->eel_death16);
 	self.set (&qfields::solid, 0.0f);
 }
 
 // rogue_eel.qc:145
-void eel_death ()
+void eel_death (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_death);
-	const Ent self = game::self ();
 	// self.flags = self.flags + FL_SWIM;
 	self.set (&qfields::flags, self->flags + G->VR_ATT_DAGGER_);
 	// setsize(self, '0 0 0', '0 0 0');
-	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(self.health < -12)
 	if (self->health < -12.0f)
 	{
@@ -730,18 +726,18 @@ void eel_death ()
 		// self.effects = 0;
 		self.set (&qfields::effects, 0.0f);
 		// ThrowHead ("progs/eelgib.mdl", self.health);
-		qc::ThrowHead(QSTRS(53723, "progs/eelgib.mdl"), self->health);
+		qc::ThrowHead(self, QSTRS(53723, "progs/eelgib.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// return;
 		return;
 	}
 	// eel_death1();
-	qc::eel_death1();
+	qc::eel_death1(self);
 	// };
 }
 
@@ -750,16 +746,15 @@ void eel_pain (Ent, float)
 {
 	const FnFrame frame (fnum::eel_pain);
 	// eel_pain1();
-	qc::eel_pain1();
+	qc::eel_pain1(game::self ());
 	// }
 }
 
 // rogue_eel.qc:171
-void eel_pain1 ()
+void eel_pain1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_pain1);
-	const Ent self = game::self ();
 	// void() eel_pain1  =[    $eeldth1, eel_pain2 ]
 	QCPP_STATE(6.0f, G->eel_pain2);
 	// if(self.pain_finished > time)
@@ -771,7 +766,7 @@ void eel_pain1 ()
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "eel/epain3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62368, "eel/epain3.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62368, "eel/epain3.wav"), 1.0f, G->TRUE_);
 	// self.skin=0;
 	self.set (&qfields::skin, 0.0f);
 	// };
@@ -834,11 +829,10 @@ void eel_pain7 ()
 /*QUAKED monster_eel (1 0 0) (-16 -16 -24) (16 16 32) Ambush
 */
 // rogue_eel.qc:190
-void monster_eel ()
+void monster_eel (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_eel);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/eel2.mdl", "progs/eelgib.mdl", "sound/eel/eactive1.wav", "sound/eel/eatt1.wav") && VR_Has4("sound/eel/edie3r.wav", "soun
 	t0 = qc::VR_Has4(QSTRS(57105, "progs/eel2.mdl"), QSTRS(53723, "progs/eelgib.mdl"), QSTRS(62369, "sound/eel/eactive1.wav"), QSTRS(62370, "sound/eel/eatt1.wav"));
@@ -846,7 +840,7 @@ void monster_eel ()
 	{
 		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62371, "sound/eel/edie3r.wav"), QSTRS(62372, "sound/eel/eelc5.wav"), QSTRS(62373, "sound/eel/epain3.wav"), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -855,7 +849,7 @@ void monster_eel ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -876,15 +870,15 @@ void monster_eel ()
 	// precache_sound("eel/eelc5.wav");
 	bi::precache_sound (QSTRS(53643, "eel/eelc5.wav"));
 	// monster_add_to_counter();
-	qc::monster_add_to_counter();
+	qc::monster_add_to_counter(self);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/eel2.mdl");
-	bi::setmodel (G->self, QSTRS(57105, "progs/eel2.mdl"));
+	bi::setmodel (self, QSTRS(57105, "progs/eel2.mdl"));
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
 	// self.th_stand = eel_stand1;
@@ -905,7 +899,7 @@ void monster_eel ()
 	// self.weapon = 0;
 	self.set (&qfields::weapon, 0.0f);
 	// swimmonster_start();
-	qc::swimmonster_start();
+	qc::swimmonster_start(self);
 	// };
 }
 } // namespace qc
@@ -1108,7 +1102,7 @@ void eel_attack12 ()
 void eel_death1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::eel_death1 ();
+	qc::eel_death1 (game::self ());
 	QCPP_DONEG();
 }
 void eel_death2 ()
@@ -1168,7 +1162,7 @@ void eel_death10 ()
 void eel_death11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::eel_death11 ();
+	qc::eel_death11 (game::self ());
 	QCPP_DONEG();
 }
 void eel_death12 ()
@@ -1198,13 +1192,13 @@ void eel_death15 ()
 void eel_death16 ()
 {
 	float *const qg = qcvm->globals;
-	qc::eel_death16 ();
+	qc::eel_death16 (game::self ());
 	QCPP_DONEG();
 }
 void eel_death ()
 {
 	float *const qg = qcvm->globals;
-	qc::eel_death ();
+	qc::eel_death (game::self ());
 	QCPP_DONEG();
 }
 void eel_pain ()
@@ -1216,7 +1210,7 @@ void eel_pain ()
 void eel_pain1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::eel_pain1 ();
+	qc::eel_pain1 (game::self ());
 	QCPP_DONEG();
 }
 void eel_pain2 ()
@@ -1258,7 +1252,7 @@ void eel_pain7 ()
 void monster_eel ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_eel ();
+	qc::monster_eel (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

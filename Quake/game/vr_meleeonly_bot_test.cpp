@@ -96,7 +96,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	}
 	qc::VR_Test_Check(float(t0 && t2), QSTRS(64258, "the bot starts with no gun"));
 	// bot_weapon_switch(-1);
-	qc::bot_weapon_switch(-1.0f);
+	qc::bot_weapon_switch(game::self (), -1.0f);
 	// VR_Test_Check(bot.weapon == WID_SWORD && VR_ADMelee_Kind(bot.weaponflags) == VR_SWORDKIND_DAGGER,
 	t0 = E(bot)->weapon == 13.0f;
 	if (QI(t0))
@@ -193,7 +193,7 @@ void VR_MeleeOnlyBotTest_Run ()
 		bi::remove (Ent (e));
 	}
 	// bot_weapon_switch(-1);
-	qc::bot_weapon_switch(-1.0f);
+	qc::bot_weapon_switch(game::self (), -1.0f);
 	// makevectors(bot.v_angle_y * '0 1 0');
 	bi::makevectors (E(bot)->v_angle.y * glm::vec3(0.0f, 1.0f, 0.0f));
 	// entity g = VR_Test_Spawn(bot, 0, bot.origin + v_forward * 48, anglemod(bot.v_angle_y + 180));
@@ -249,7 +249,7 @@ void VR_MeleeOnlyBotTest_Run ()
 		if (!QI(E(bot)->button0))
 		{
 			// g.takedamage, fisible(g), vlen(realorigin(g) - bot.origin), bot.weapon, bot.enemy == g));
-			t0 = qc::fisible(Ent (g_));
+			t0 = qc::fisible(game::self (), Ent (g_));
 			QSETV(OFS_RETURN, qc::realorigin(Ent (g_)));
 			F(OFS_RETURN) = qbi::vlen(QV(OFS_RETURN) - E(bot)->origin);
 			t2 = E(bot)->enemy.ofs () == g_;

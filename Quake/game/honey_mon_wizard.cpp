@@ -108,9 +108,9 @@ void scrag_start ()
 	// self = n;
 	G->self = Ent (n);
 	// teleport_glitter();
-	qc::teleport_glitter();
+	qc::teleport_glitter(game::self ());
 	// flymonster_start();
-	qc::flymonster_start();
+	qc::flymonster_start(game::self ());
 	// };
 }
 } // namespace qc

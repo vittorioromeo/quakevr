@@ -7,9 +7,7 @@
 
 struct qgv_ad_ad_mon_ogrextra
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[2];
+	int _0[31];
 	float time; // 31
 	int _32[584];
 	float cVR_OffHand; // 616

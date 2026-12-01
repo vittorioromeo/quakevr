@@ -473,7 +473,7 @@ void VR_AGAIT_Defaults ()
 }
 
 // vr_armedgrunt_ai_test.qc:131
-void VR_AGAIT_Table ()
+void VR_AGAIT_Table (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAIT_Table);
@@ -498,14 +498,14 @@ void VR_AGAIT_Table ()
 			// skill = sk;
 			G->skill = sk;
 			// VR_AGAI_Aggression(), VR_AGAI_Accuracy(), VR_AGAI_Reaction());
-			t0 = qc::VR_AGAI_Aggression(game::self ());
-			t1 = qc::VR_AGAI_Accuracy(game::self ());
-			F(OFS_RETURN) = qc::VR_AGAI_Reaction(game::self ());
+			t0 = qc::VR_AGAI_Aggression(self);
+			t1 = qc::VR_AGAI_Accuracy(self);
+			F(OFS_RETURN) = qc::VR_AGAI_Reaction(self);
 			row = bi::sprintf (QSTRS(73992, "ai: table, impact %g, skill %g: aggressiveness %.2f accuracy..."), imp, sk, t0, t1, F(OFS_RETURN)).id ();
 			// VR_AGT_Print(strcat(row, sprintf(" retreat %.2f fire rate %.2f parry chance %.2f reaction %.2f", VR_AGAI_Retreat(),
 			// VR_AGAI_FireRate(), VR_AGPar_SkillChance(), VR_AGPar_SkillReact())));
 			t0 = qc::VR_AGAI_Retreat();
-			t1 = qc::VR_AGAI_FireRate(game::self ());
+			t1 = qc::VR_AGAI_FireRate(self);
 			t2 = qc::VR_AGPar_SkillChance();
 			F(OFS_RETURN) = qc::VR_AGPar_SkillReact();
 			bi::sprintf (QSTRS(73993, " retreat %.2f fire rate %.2f parry chance %.2f reaction %.2f"), t0, t1, t2, F(OFS_RETURN));
@@ -515,15 +515,15 @@ void VR_AGAIT_Table ()
 			t0 = (sk == 1.0f) || t1;
 			if (QI(t0))
 			{
-				t1 = qc::VR_AGAI_Aggression(game::self ()) != 1.0f;
+				t1 = qc::VR_AGAI_Aggression(self) != 1.0f;
 				if (!QI(t1))
 				{
-					t2 = qc::VR_AGAI_Accuracy(game::self ()) != 1.0f;
+					t2 = qc::VR_AGAI_Accuracy(self) != 1.0f;
 				}
 				t1 = t1 || t2;
 				if (!QI(t1))
 				{
-					t2 = qc::VR_AGAI_Reaction(game::self ()) != 1.0f;
+					t2 = qc::VR_AGAI_Reaction(self) != 1.0f;
 				}
 				t1 = t1 || t2;
 				if (!QI(t1))
@@ -534,7 +534,7 @@ void VR_AGAIT_Table ()
 				t1 = t1 || t2;
 				if (!QI(t1))
 				{
-					t2 = qc::VR_AGAI_FireRate(game::self ()) != 1.0f;
+					t2 = qc::VR_AGAI_FireRate(self) != 1.0f;
 				}
 				t1 = t1 || t2;
 				if (!QI(t1))
@@ -711,7 +711,7 @@ void VR_AGAIT_Frame ()
 		// vr_agait_skill0 = skill;
 		G->vr_agait_skill0 = G->skill;
 		// VR_AGAIT_Table();
-		qc::VR_AGAIT_Table();
+		qc::VR_AGAIT_Table(game::self ());
 		// vr_agait_case = rint(cvar_hget(cvarh_scratch1)) > 0 ? rint(cvar_hget(cvarh_scratch1)) - 1 : 0; // (scratch1 N: case N - 1 alone)
 		t0 = qbi::rint(qbi::cvar_hget(G->cvarh_scratch1)) > 0.0f;
 		if (QI(t0))
@@ -1069,7 +1069,7 @@ void VR_AGAIT_Frame ()
 		// VR_AGAIT_Defaults();
 		qc::VR_AGAIT_Defaults();
 		// VR_AGAIT_Table(); // (again at the end: the first can be lost to the map's load in a run's log)
-		qc::VR_AGAIT_Table();
+		qc::VR_AGAIT_Table(game::self ());
 		// skill = vr_agait_skill0;
 		G->skill = G->vr_agait_skill0;
 		// cvar_set("skill", ftos(vr_agait_skill0));
@@ -1281,7 +1281,7 @@ void VR_AGAIT_Defaults ()
 void VR_AGAIT_Table ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGAIT_Table ();
+	qc::VR_AGAIT_Table (game::self ());
 	QCPP_DONEG();
 }
 void VR_AGAIT_Begin ()

@@ -260,16 +260,15 @@ the middle of the board's face (its depth goes behind it: keep 5.6 x its scale c
 running here it does nothing.
 */
 // vr_arena_banners.qc:115
-void info_arena_banner ()
+void info_arena_banner (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_arena_banner);
-	const Ent self = game::self ();
 	float ternary;
 	// if(!ar_mgr) { remove(self); return; }
 	if (!G->ar_mgr)
 	{
-		bi::remove (G->self);
+		bi::remove (self);
 		return;
 	}
 	// self.ar_banner_h = worldtext_hmake();
@@ -328,7 +327,7 @@ void VR_ARENA_BannerFrame ()
 void info_arena_banner ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_arena_banner ();
+	qc::info_arena_banner (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

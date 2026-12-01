@@ -608,7 +608,7 @@ void fish_melee ()
 	// delta = self.enemy.origin - self.origin;
 	delta = E(E(G->self)->enemy)->origin - E(G->self)->origin;
 	// if(!VR_MeleeBlow_Near(60, FALSE, FALSE))
-	t0 = QI(qc::VR_MeleeBlow_Near(60.0f, G->cVR_OffHand, G->cVR_OffHand));
+	t0 = QI(qc::VR_MeleeBlow_Near(game::self (), 60.0f, G->cVR_OffHand, G->cVR_OffHand));
 	if (!t0)
 	{
 		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
@@ -632,7 +632,7 @@ void f_attack1 ()
 	const FnFrame frame (fnum::f_attack1);
 	// void() f_attack1        =[      $attack1,       f_attack2 ] {ai_charge(10);};
 	QCPP_STATE(0.0f, G->f_attack2);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:91
@@ -642,7 +642,7 @@ void f_attack2 ()
 	const FnFrame frame (fnum::f_attack2);
 	// void() f_attack2        =[      $attack2,       f_attack3 ] {ai_charge(10);};
 	QCPP_STATE(1.0f, G->f_attack3);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:92
@@ -662,7 +662,7 @@ void f_attack4 ()
 	const FnFrame frame (fnum::f_attack4);
 	// void() f_attack4        =[      $attack4,       f_attack5 ] {ai_charge(10);};
 	QCPP_STATE(3.0f, G->f_attack5);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:94
@@ -672,7 +672,7 @@ void f_attack5 ()
 	const FnFrame frame (fnum::f_attack5);
 	// void() f_attack5        =[      $attack5,       f_attack6 ] {ai_charge(10);};
 	QCPP_STATE(4.0f, G->f_attack6);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:95
@@ -682,7 +682,7 @@ void f_attack6 ()
 	const FnFrame frame (fnum::f_attack6);
 	// void() f_attack6        =[      $attack6,       f_attack7 ] {ai_charge(10);};
 	QCPP_STATE(5.0f, G->f_attack7);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:96
@@ -692,7 +692,7 @@ void f_attack7 ()
 	const FnFrame frame (fnum::f_attack7);
 	// void() f_attack7        =[      $attack7,       f_attack8 ] {ai_charge(10);};
 	QCPP_STATE(6.0f, G->f_attack8);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:97
@@ -702,7 +702,7 @@ void f_attack8 ()
 	const FnFrame frame (fnum::f_attack8);
 	// void() f_attack8        =[      $attack8,       f_attack9 ] {ai_charge(10);};
 	QCPP_STATE(7.0f, G->f_attack9);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:98
@@ -722,7 +722,7 @@ void f_attack10 ()
 	const FnFrame frame (fnum::f_attack10);
 	// void() f_attack10       =[      $attack10,      f_attack11] {ai_charge(10);};
 	QCPP_STATE(9.0f, G->f_attack11);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:100
@@ -732,7 +732,7 @@ void f_attack11 ()
 	const FnFrame frame (fnum::f_attack11);
 	// void() f_attack11       =[      $attack11,      f_attack12] {ai_charge(10);};
 	QCPP_STATE(10.0f, G->f_attack12);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:101
@@ -742,7 +742,7 @@ void f_attack12 ()
 	const FnFrame frame (fnum::f_attack12);
 	// void() f_attack12       =[      $attack12,      f_attack13] {ai_charge(10);};
 	QCPP_STATE(11.0f, G->f_attack13);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:102
@@ -752,7 +752,7 @@ void f_attack13 ()
 	const FnFrame frame (fnum::f_attack13);
 	// void() f_attack13       =[      $attack13,      f_attack14] {ai_charge(10);};
 	QCPP_STATE(12.0f, G->f_attack14);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:103
@@ -762,7 +762,7 @@ void f_attack14 ()
 	const FnFrame frame (fnum::f_attack14);
 	// void() f_attack14       =[      $attack14,      f_attack15] {ai_charge(10);};
 	QCPP_STATE(13.0f, G->f_attack15);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:104
@@ -782,7 +782,7 @@ void f_attack16 ()
 	const FnFrame frame (fnum::f_attack16);
 	// void() f_attack16       =[      $attack16,      f_attack17] {ai_charge(10);};
 	QCPP_STATE(15.0f, G->f_attack17);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:106
@@ -792,7 +792,7 @@ void f_attack17 ()
 	const FnFrame frame (fnum::f_attack17);
 	// void() f_attack17       =[      $attack17,      f_attack18] {ai_charge(10);};
 	QCPP_STATE(16.0f, G->f_attack18);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:107
@@ -802,18 +802,18 @@ void f_attack18 ()
 	const FnFrame frame (fnum::f_attack18);
 	// void() f_attack18       =[      $attack18,      f_run1    ] {ai_charge(10);};
 	QCPP_STATE(17.0f, G->f_run1);
-	qc::ai_charge (10.0f);
+	qc::ai_charge (game::self (), 10.0f);
 }
 
 // orig_mon_fish.qc:109
-void f_death1 ()
+void f_death1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::f_death1);
 	// void() f_death1 =[      $death1,        f_death2        ] {
 	QCPP_STATE(18.0f, G->f_death2);
 	// sound(self, CHAN_VOICE, "fish/death.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(61967, "fish/death.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(61967, "fish/death.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -845,11 +845,10 @@ void f_death4 ()
 }
 
 // orig_mon_fish.qc:116
-void f_death5 ()
+void f_death5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::f_death5);
-	const Ent self = game::self ();
 	// void() f_death5 =[      $death5,        f_death6        ] {self.solid = SOLID_NOT;};
 	QCPP_STATE(22.0f, G->f_death6);
 	self.set (&qfields::solid, 0.0f);
@@ -1001,22 +1000,21 @@ void f_death21 ()
 }
 
 // orig_mon_fish.qc:138
-void fish_die ()
+void fish_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fish_die);
-	const Ent self = game::self ();
 	// if(self.health < -20)
 	if (self->health < -20.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
+		qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), self->health);
 		// self.think = SUB_Remove;
 		self.set (&qfields::think, G->SUB_Remove);
 		// self.nextthink= time + 0.1;
@@ -1025,7 +1023,7 @@ void fish_die ()
 		return;
 	}
 	// f_death1();
-	qc::f_death1();
+	qc::f_death1(self);
 	// };
 }
 
@@ -1045,7 +1043,7 @@ void f_pain2 ()
 	const FnFrame frame (fnum::f_pain2);
 	// void() f_pain2  =[      $pain2, f_pain3 ] {ai_pain(6);};
 	QCPP_STATE(58.0f, G->f_pain3);
-	qc::ai_pain (6.0f);
+	qc::ai_pain (game::self (), 6.0f);
 }
 
 // orig_mon_fish.qc:157
@@ -1055,7 +1053,7 @@ void f_pain3 ()
 	const FnFrame frame (fnum::f_pain3);
 	// void() f_pain3  =[      $pain3, f_pain4 ] {ai_pain(6);};
 	QCPP_STATE(59.0f, G->f_pain4);
-	qc::ai_pain (6.0f);
+	qc::ai_pain (game::self (), 6.0f);
 }
 
 // orig_mon_fish.qc:158
@@ -1065,7 +1063,7 @@ void f_pain4 ()
 	const FnFrame frame (fnum::f_pain4);
 	// void() f_pain4  =[      $pain4, f_pain5 ] {ai_pain(6);};
 	QCPP_STATE(60.0f, G->f_pain5);
-	qc::ai_pain (6.0f);
+	qc::ai_pain (game::self (), 6.0f);
 }
 
 // orig_mon_fish.qc:159
@@ -1075,7 +1073,7 @@ void f_pain5 ()
 	const FnFrame frame (fnum::f_pain5);
 	// void() f_pain5  =[      $pain5, f_pain6 ] {ai_pain(6);};
 	QCPP_STATE(61.0f, G->f_pain6);
-	qc::ai_pain (6.0f);
+	qc::ai_pain (game::self (), 6.0f);
 }
 
 // orig_mon_fish.qc:160
@@ -1085,7 +1083,7 @@ void f_pain6 ()
 	const FnFrame frame (fnum::f_pain6);
 	// void() f_pain6  =[      $pain6, f_pain7 ] {ai_pain(6);};
 	QCPP_STATE(62.0f, G->f_pain7);
-	qc::ai_pain (6.0f);
+	qc::ai_pain (game::self (), 6.0f);
 }
 
 // orig_mon_fish.qc:161
@@ -1095,7 +1093,7 @@ void f_pain7 ()
 	const FnFrame frame (fnum::f_pain7);
 	// void() f_pain7  =[      $pain7, f_pain8 ] {ai_pain(6);};
 	QCPP_STATE(63.0f, G->f_pain8);
-	qc::ai_pain (6.0f);
+	qc::ai_pain (game::self (), 6.0f);
 }
 
 // orig_mon_fish.qc:162
@@ -1105,7 +1103,7 @@ void f_pain8 ()
 	const FnFrame frame (fnum::f_pain8);
 	// void() f_pain8  =[      $pain8, f_pain9 ] {ai_pain(6);};
 	QCPP_STATE(64.0f, G->f_pain9);
-	qc::ai_pain (6.0f);
+	qc::ai_pain (game::self (), 6.0f);
 }
 
 // orig_mon_fish.qc:163
@@ -1115,7 +1113,7 @@ void f_pain9 ()
 	const FnFrame frame (fnum::f_pain9);
 	// void() f_pain9  =[      $pain9, f_run1 ] {ai_pain(6);};
 	QCPP_STATE(65.0f, G->f_run1);
-	qc::ai_pain (6.0f);
+	qc::ai_pain (game::self (), 6.0f);
 }
 
 // orig_mon_fish.qc:166
@@ -1130,15 +1128,14 @@ void fish_pain (Ent, float)
 /*QUAKED monster_fish (1 0 0) (-16 -16 -24) (16 16 24) Ambush
 */
 // orig_mon_fish.qc:177
-void monster_fish ()
+void monster_fish (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_fish);
-	const Ent self = game::self ();
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	t0 = qc::VR_SF_SpawnInhibited(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1147,7 +1144,7 @@ void monster_fish ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -1185,7 +1182,7 @@ void monster_fish ()
 	// self.th_melee = f_attack1;
 	self.set (&qfields::th_melee, G->f_attack1);
 	// monster_add_to_counter();
-	qc::monster_add_to_counter();
+	qc::monster_add_to_counter(self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags() && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
 	{
@@ -1199,11 +1196,11 @@ void monster_fish ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/fish.mdl");
-	bi::setmodel (G->self, QSTRS(55471, "progs/fish.mdl"));
+	bi::setmodel (self, QSTRS(55471, "progs/fish.mdl"));
 	// setsize(self, '-16 -16 -24', '16 16 24');
-	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
+	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
 	// swimmonster_start();
-	qc::swimmonster_start();
+	qc::swimmonster_start(self);
 	// };
 }
 } // namespace qc
@@ -1598,7 +1595,7 @@ void f_attack18 ()
 void f_death1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::f_death1 ();
+	qc::f_death1 (game::self ());
 	QCPP_DONEG();
 }
 void f_death2 ()
@@ -1622,7 +1619,7 @@ void f_death4 ()
 void f_death5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::f_death5 ();
+	qc::f_death5 (game::self ());
 	QCPP_DONEG();
 }
 void f_death6 ()
@@ -1724,7 +1721,7 @@ void f_death21 ()
 void fish_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::fish_die ();
+	qc::fish_die (game::self ());
 	QCPP_DONEG();
 }
 void f_pain1 ()
@@ -1790,7 +1787,7 @@ void fish_pain ()
 void monster_fish ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_fish ();
+	qc::monster_fish (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

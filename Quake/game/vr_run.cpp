@@ -101,7 +101,7 @@ void VR_Run_ItemSpawned ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_ItemSpawned);
 	// VR_RunPickups_ItemSpawned();
-	qc::VR_RunPickups_ItemSpawned ();
+	qc::VR_RunPickups_ItemSpawned (game::self ());
 	// };
 }
 
@@ -132,11 +132,10 @@ float VR_Run_Respawn ()
 }
 
 // vr_run.qc:74
-float VR_Run_MonsterSpawning ()
+float VR_Run_MonsterSpawning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_MonsterSpawning);
-	const Ent self = game::self ();
 	float t0;
 	// if(VR_GameUtil_InTutorialMap()) return 0;
 	t0 = qc::VR_GameUtil_InTutorialMap() != 0.0f;
@@ -147,21 +146,20 @@ float VR_Run_MonsterSpawning ()
 	// self.vr_run_mapclass = self.classname;
 	self.set (&qfields::vr_run_mapclass, self->classname);
 	// VR_RunEnemyRandom_Swap();
-	qc::VR_RunEnemyRandom_Swap();
+	qc::VR_RunEnemyRandom_Swap(self);
 	// self.vr_run_kind = self.classname;
 	self.set (&qfields::vr_run_kind, self->classname);
 	// self.vr_run_kindflags = self.spawnflags;
 	self.set (&qfields::vr_run_kindflags, self->spawnflags);
 	// return VR_RunEnemyCount_Copies();
-	return qc::VR_RunEnemyCount_Copies();
+	return qc::VR_RunEnemyCount_Copies(self);
 }
 
 // vr_run.qc:84
-float VR_Run_MonsterCopy (float k)
+float VR_Run_MonsterCopy (Ent self, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_MonsterCopy);
-	const Ent self = game::self ();
 	int orig;
 	// entity orig = other;
 	orig = G->other.ofs ();
@@ -176,12 +174,12 @@ float VR_Run_MonsterCopy (float k)
 	if (QI(QCPP_SNE(self->classname, E(orig)->vr_run_kind)))
 	{
 		// VR_RunEnemyRandom_Become(orig.vr_run_kind, orig.vr_run_kindflags); // (its monster's swap, on the same keys)
-		qc::VR_RunEnemyRandom_Become(E(orig)->vr_run_kind, E(orig)->vr_run_kindflags);
+		qc::VR_RunEnemyRandom_Become(self, E(orig)->vr_run_kind, E(orig)->vr_run_kindflags);
 	}
 	// self.vr_run_kind = self.classname;
 	self.set (&qfields::vr_run_kind, self->classname);
 	// return VR_RunEnemyCount_Place(k, orig);
-	return qc::VR_RunEnemyCount_Place(k, Ent (orig));
+	return qc::VR_RunEnemyCount_Place(self, k, Ent (orig));
 }
 
 // vr_run.qc:99
@@ -463,12 +461,12 @@ void VR_Run_Respawn ()
 void VR_Run_MonsterSpawning ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Run_MonsterSpawning ();
+	F(OFS_RETURN) = qc::VR_Run_MonsterSpawning (game::self ());
 }
 void VR_Run_MonsterCopy ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Run_MonsterCopy (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Run_MonsterCopy (game::self (), F(OFS_PARM0));
 }
 void VR_Run_EnemiesCheck ()
 {

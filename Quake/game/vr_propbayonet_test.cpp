@@ -137,11 +137,11 @@ void giveWithBayonet ()
 {
 	QCPP_VM ();
 	const Ent p (pb.player);
-	qc::VR_EH_Give (pb.wid, 0.0f);
+	qc::VR_EH_Give (game::self (), pb.wid, 0.0f);
 	const Ent rec (qc::VRGetEntWeaponInst (p, handMain));
 	rec.set (&qfields::wi_attach, attBayonet);
 	p.set (&qfields::weaponmodel, qc::VR_Attach_HandModel (p, handMain));
-	qc::W_SetCurrentAmmoFor (handMain);
+	qc::W_SetCurrentAmmoFor (game::self (), handMain);
 	pb.rec = rec.ofs ();
 }
 
@@ -166,7 +166,7 @@ void startCase (int i)
 	p.set (&qfields::ammo_shells, 100.0f);
 	p.set (&qfields::ammo_nails, 200.0f);
 	qc::VRSetHandEmpty (p, handMain);
-	qc::W_SetCurrentAmmoFor (handMain);
+	qc::W_SetCurrentAmmoFor (game::self (), handMain);
 	bi::setorigin (p, G->vr_eh_home);
 	if (offGrip ())
 	{
@@ -281,7 +281,7 @@ void stabFrame ()
 	{
 		// the run-up: VR_EH_Blow's puts the blade's line from the hand (its grip); held off its grip the hand is elsewhere on
 		// it: the tip driven the same way past the chest from where the hand holds it
-		const game::Ent b = qc::VR_Blow (handMain);
+		const game::Ent b = qc::VR_Blow (game::self (), handMain);
 		const glm::vec3 hand = p->handpos;
 		const Ent b0 (b);
 		Con_Printf ("propbayonet: %s %s: the blow's line grip %.1f, tip %.1f units from the hand\n", gunName (), caseName (),
@@ -299,7 +299,7 @@ void stabFrame ()
 	}
 	if (done == 0.0f)
 		return;
-	const game::Ent w = qc::VR_EH_Blade ();
+	const game::Ent w = qc::VR_EH_Blade (game::self ());
 	const float hurt = G->vr_et_m != G->world ? gruntHealth - G->vr_et_m->health : 0.0f;
 	Con_Printf ("propbayonet: %s %s stabbed: %s, the grunt hurt %g\n", gunName (), caseName (), w ? "stuck, held" : "not stuck", hurt);
 	check (w.ofs () != 0, offGrip () ? "off its grip: the bayonet stabbed in sticks, the hand holds it" : "by its grip: the bayonet stabbed in sticks");
@@ -320,7 +320,7 @@ void stabFrame ()
 	if (G->vr_et_m != G->world && G->vr_et_m->health > 0.0f)
 		G->vr_et_m.set (&qfields::health, gruntHealth);
 	pb.shots0 = G->vr_pfire_shots;
-	qc::VRSetAttackFinished (handMain, 0.0f);
+	qc::VRSetAttackFinished (game::self (), handMain, 0.0f);
 	Cbuf_AddText ("vr_mock_button main trigger 1\n");
 	pb.frames = 0;
 	pb.step = Step::Fire;
@@ -346,7 +346,7 @@ void fireFrame ()
 void letGoFrame ()
 {
 	QCPP_VM ();
-	const bool off = qc::VR_EH_Blade ().ofs () == 0;
+	const bool off = qc::VR_EH_Blade (game::self ()).ofs () == 0;
 	if (!off && pb.frames < letGoFrames)
 		return;
 	check (off, "the grip let go: the hand is off the stuck gun");

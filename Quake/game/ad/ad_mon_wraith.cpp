@@ -164,7 +164,7 @@ void ad_wraith_stand1 ()
 	const FnFrame frame (fnum::ad_wraith_stand1);
 	// void() ad_wraith_stand1 =[ $stand4, ad_wraith_stand2 ] { ad_monster_idle_sound();ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_wraith_stand2);
-	qc::ad_monster_idle_sound ();
+	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_stand ();
 }
 
@@ -285,7 +285,7 @@ void ad_wraith_walk1 ()
 	const FnFrame frame (fnum::ad_wraith_walk1);
 	// void() ad_wraith_walk1 =[ $stand3, ad_wraith_walk2 ] { ad_monster_idle_sound();ad_ai_walk(8);};
 	QCPP_STATE(3.0f, G->ad_wraith_walk2);
-	qc::ad_monster_idle_sound ();
+	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_walk (8.0f);
 }
 
@@ -387,7 +387,7 @@ void ad_wraith_run1 ()
 	float t0, t1, t2;
 	// void() ad_wraith_run1 =[ $stand3, ad_wraith_run2 ] {ad_monster_idle_sound();
 	QCPP_STATE(3.0f, G->ad_wraith_run2);
-	qc::ad_monster_idle_sound();
+	qc::ad_monster_idle_sound(game::self ());
 	// if (self.ad_meleeattack < time) {
 	if (E(G->self)->ad_meleeattack < G->time)
 	{
@@ -497,18 +497,17 @@ void ad_wraith_run10 ()
 }
 
 // ad/ad_mon_wraith.qc:101
-void ad_wraith_create_attachment ()
+void ad_wraith_create_attachment (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_create_attachment);
-	const Ent self = game::self ();
 	// if (!self.ad_attachment) {
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
-		self->ad_attachment.set (&qfields::owner, G->self);
+		self->ad_attachment.set (&qfields::owner, self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
 		self->ad_attachment.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
 		// self.ad_attachment.mdl = ad_MODEL_PROJ_WBALL;
@@ -522,7 +521,7 @@ void ad_wraith_create_attachment ()
 		// self.ad_attachment2 = spawn();
 		self.set (&qfields::ad_attachment2, bi::spawn ());
 		// self.ad_attachment2.owner = self;
-		self->ad_attachment2.set (&qfields::owner, G->self);
+		self->ad_attachment2.set (&qfields::owner, self);
 		// self.ad_attachment2.ad_classtype = ad_CT_ATTACHMENT;
 		self->ad_attachment2.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
 		// self.ad_attachment2.mdl = ad_MODEL_PROJ_WBALL;
@@ -536,7 +535,7 @@ void ad_wraith_create_attachment ()
 		// self.ad_attachment3 = spawn();
 		self.set (&qfields::ad_attachment3, bi::spawn ());
 		// self.ad_attachment3.owner = self;
-		self->ad_attachment3.set (&qfields::owner, G->self);
+		self->ad_attachment3.set (&qfields::owner, self);
 		// self.ad_attachment3.ad_classtype = ad_CT_ATTACHMENT;
 		self->ad_attachment3.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
 		// self.ad_attachment3.mdl = self.ad_weaponglow;
@@ -548,11 +547,10 @@ void ad_wraith_create_attachment ()
 }
 
 // ad/ad_mon_wraith.qc:128
-void ad_wraith_finish_attachment ()
+void ad_wraith_finish_attachment (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_finish_attachment);
-	const Ent self = game::self ();
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
 	{
@@ -583,11 +581,10 @@ void ad_wraith_finish_attachment ()
 }
 
 // ad/ad_mon_wraith.qc:146
-void ad_wraith_remove_attachment ()
+void ad_wraith_remove_attachment (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_remove_attachment);
-	const Ent self = game::self ();
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
 	{
@@ -616,11 +613,10 @@ void ad_wraith_remove_attachment ()
 }
 
 // ad/ad_mon_wraith.qc:166
-void ad_debuff_fade ()
+void ad_debuff_fade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_debuff_fade);
-	const Ent self = game::self ();
 	// self.alpha = 0.5 - ((time - self.ltime) / 0.5);
 	self.set (&qfields::alpha, 0.5f - ((G->time - self->ltime) / 0.5f));
 	// if (self.alpha < 0.2) {
@@ -645,11 +641,10 @@ void ad_debuff_fade ()
 }
 
 // ad/ad_mon_wraith.qc:184
-void ad_wraith_debuff_chunk ()
+void ad_wraith_debuff_chunk (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_debuff_chunk);
-	const Ent self = game::self ();
 	// self.think = ad_debuff_fade;
 	self.set (&qfields::think, G->ad_debuff_fade);
 	// self.nextthink = time + ad_FADEDEBUFF_TIME;
@@ -660,17 +655,16 @@ void ad_wraith_debuff_chunk ()
 }
 
 // ad/ad_mon_wraith.qc:194
-void ad_wraith_debuff_shrink ()
+void ad_wraith_debuff_shrink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_debuff_shrink);
-	const Ent self = game::self ();
 	// self.lip = self.frame - 1;
 	self.set (&qfields::lip, self->frame - 1.0f);
 	// if (self.lip < 0) ad_wraith_debuff_chunk();
 	if (self->lip < 0.0f)
 	{
-		qc::ad_wraith_debuff_chunk();
+		qc::ad_wraith_debuff_chunk(self);
 		// };
 		return;
 	}
@@ -684,11 +678,10 @@ void ad_wraith_debuff_shrink ()
 }
 
 // ad/ad_mon_wraith.qc:215
-void ad_wraith_fire_touch ()
+void ad_wraith_fire_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_fire_touch);
-	const Ent self = game::self ();
 	// if (other.solid == ad_SOLID_TRIGGER) return;
 	if (E(G->other)->solid == G->TRUE_)
 	{
@@ -723,17 +716,16 @@ void ad_wraith_fire_touch ()
 }
 
 // ad/ad_mon_wraith.qc:230
-void ad_wraith_fire_think ()
+void ad_wraith_fire_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_fire_think);
-	const Ent self = game::self ();
 	float t0, t1;
 	// self.velocity_z = self.velocity_z + 10 + (random() * 20);
 	t0 = self->velocity.z + 10.0f;
 	t1 = qbi::random() * 20.0f;
 	t0 = t0 + t1;
-	QSETF(G->self, fld::velocity_z, 588346, t0);
+	QSETF(self, fld::velocity_z, 588346, t0);
 	// self.velocity = self.velocity - (self.velocity * 0.125);
 	self.set (&qfields::velocity, self->velocity - (self->velocity * 0.125f));
 	// self.frame = self.frame + 1;
@@ -741,7 +733,7 @@ void ad_wraith_fire_think ()
 	// if (self.frame > self.count) ad_SUB_Remove();
 	if (self->frame > self->count)
 	{
-		qc::ad_SUB_Remove();
+		qc::ad_SUB_Remove(self);
 		// };
 		return;
 	}
@@ -835,7 +827,7 @@ void ad_wraith_debuff_trail ()
 	v0 = E(G->self)->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_orgofs);
 	// ad_tvec = ad_SUB_orgEnemyTarget() - ad_org;
-	ad_tvec = qc::ad_SUB_orgEnemyTarget() - ad_org;
+	ad_tvec = qc::ad_SUB_orgEnemyTarget(game::self ()) - ad_org;
 	// ad_dir = normalize(ad_tvec);
 	ad_dir = qbi::normalize(ad_tvec);
 	// ad_tang = vectoangles(ad_dir);
@@ -855,7 +847,7 @@ void ad_wraith_debuff_trail ()
 		return;
 	}
 	// traceline(ad_org, ad_SUB_orgEnemyTarget(), ad_FALSE, self);
-	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
+	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget(game::self ()));
 	bi::traceline (ad_org, QV(OFS_RETURN), G->cVR_OffHand, G->self);
 	// ad_tdist = trace_fraction * vlen(ad_tvec);
 	ad_tdist = G->trace_fraction * qbi::vlen(ad_tvec);
@@ -874,7 +866,7 @@ void ad_wraith_debuff_trail ()
 		// self.owner = self; // Fix for T_damage inside ApplyFireDmg
 		game::self ().set (&qfields::owner, G->self);
 		// ad_ApplyFireDmg(ad_SUB_entEnemyTarget(), ad_DAMAGE_PYROWRAITH, ad_DAMAGE_PYROWRAITH);
-		F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget().bits ();
+		F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget(game::self ()).bits ();
 		F(OFS_PARM1) = G->VR_MELEE_JUMP_;
 		F(OFS_PARM2) = G->VR_MELEE_JUMP_;
 		QCPP_CALL(588491, 3, qct::ad_ApplyFireDmg);
@@ -976,11 +968,10 @@ void ad_wraith_debuff_trail ()
 }
 
 // ad/ad_mon_wraith.qc:388
-void ad_wraith_debuffball (Ent ad_handent, glm::vec3 ad_orgofs, glm::vec3 ad_orgside, float ad_dbframe)
+void ad_wraith_debuffball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, glm::vec3 ad_orgside, float ad_dbframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_debuffball);
-	const Ent self = game::self ();
 	glm::vec3 ad_org, v0;
 	// if (ad_dbframe == 0) {
 	if (ad_dbframe == 0.0f)
@@ -1015,11 +1006,10 @@ void ad_wraith_debuffball (Ent ad_handent, glm::vec3 ad_orgofs, glm::vec3 ad_org
 }
 
 // ad/ad_mon_wraith.qc:411
-void ad_wraith_debuff (glm::vec3 ad_orgofs, float ad_dbframe)
+void ad_wraith_debuff (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_debuff);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -1033,7 +1023,7 @@ void ad_wraith_debuff (glm::vec3 ad_orgofs, float ad_dbframe)
 		// self.ad_pain_finished = time + 1.1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.10000002f);
 		// sound (self, ad_CHAN_WEAPON, "wraith/attack1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTRS(69619, "wraith/attack1.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, QSTRS(69619, "wraith/attack1.wav"), 1.0f, G->TRUE_);
 		// setorigin(self.ad_attachment3, self.origin);
 		bi::setorigin (self->ad_attachment3, self->origin);
 		// setmodel(self.ad_attachment3, self.ad_attachment3.mdl);
@@ -1050,7 +1040,7 @@ void ad_wraith_debuff (glm::vec3 ad_orgofs, float ad_dbframe)
 	// self.alpha = ad_WRAITH_ALPHAFIRE;
 	self.set (&qfields::alpha, G->TRUE_);
 	// ad_particle_explode(self.origin, 20, 2, self.ad_part_style, ad_PARTICLE_BURST_UPWARD);
-	qc::ad_particle_explode(self->origin, 20.0f, 2.0f, self->ad_part_style, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	qc::ad_particle_explode(self, self->origin, 20.0f, 2.0f, self->ad_part_style, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	// self.ad_attachment3.angles = self.angles;
 	self->ad_attachment3.set (&qfields::angles, self->angles);
 	// self.ad_attachment3.frame = self.frame;
@@ -1062,13 +1052,13 @@ void ad_wraith_debuff (glm::vec3 ad_orgofs, float ad_dbframe)
 	t1 = QI(qbi::random() * 0.5f);
 	Ent (QI(t0)).set (&qfields::alpha, 0.100000001f + QF(t1));
 	// ad_ai_face();
-	qc::ad_ai_face();
+	qc::ad_ai_face(self);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_wraith_debuffball(self.ad_attachment, ad_orgofs, v_right, ad_dbframe);
-	qc::ad_wraith_debuffball(self->ad_attachment, ad_orgofs, G->v_right, ad_dbframe);
+	qc::ad_wraith_debuffball(self, self->ad_attachment, ad_orgofs, G->v_right, ad_dbframe);
 	// ad_wraith_debuffball(self.ad_attachment2, ad_orgofs, -v_right, ad_dbframe);
-	qc::ad_wraith_debuffball(self->ad_attachment2, ad_orgofs, glm::vec3(0.0f, 0.0f, 0.0f) - G->v_right, ad_dbframe);
+	qc::ad_wraith_debuffball(self, self->ad_attachment2, ad_orgofs, glm::vec3(0.0f, 0.0f, 0.0f) - G->v_right, ad_dbframe);
 	// };
 }
 
@@ -1079,7 +1069,7 @@ void ad_wraith_debuff1 ()
 	const FnFrame frame (fnum::ad_wraith_debuff1);
 	// void() ad_wraith_debuff1 =[ $magicA1, ad_wraith_magicA2 ] {ad_ai_face();};
 	QCPP_STATE(13.0f, G->ad_wraith_magicA2);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_wraith.qc:455
@@ -1089,7 +1079,7 @@ void ad_wraith_magicA2 ()
 	const FnFrame frame (fnum::ad_wraith_magicA2);
 	// void() ad_wraith_magicA2 =[ $magicA2, ad_wraith_magicA3 ] {ad_ai_face();};
 	QCPP_STATE(14.0f, G->ad_wraith_magicA3);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_wraith.qc:456
@@ -1099,7 +1089,7 @@ void ad_wraith_magicA3 ()
 	const FnFrame frame (fnum::ad_wraith_magicA3);
 	// void() ad_wraith_magicA3 =[ $magicA3, ad_wraith_magicA4 ] {ad_wraith_debuff('30 32 8',0);};
 	QCPP_STATE(15.0f, G->ad_wraith_magicA4);
-	qc::ad_wraith_debuff (glm::vec3(30.0f, 32.0f, 8.0f), 0.0f);
+	qc::ad_wraith_debuff (game::self (), glm::vec3(30.0f, 32.0f, 8.0f), 0.0f);
 }
 
 // ad/ad_mon_wraith.qc:457
@@ -1109,7 +1099,7 @@ void ad_wraith_magicA4 ()
 	const FnFrame frame (fnum::ad_wraith_magicA4);
 	// void() ad_wraith_magicA4 =[ $magicA4, ad_wraith_magicA5 ] {ad_wraith_debuff('14 46 20',1);};
 	QCPP_STATE(16.0f, G->ad_wraith_magicA5);
-	qc::ad_wraith_debuff (glm::vec3(14.0f, 46.0f, 20.0f), 1.0f);
+	qc::ad_wraith_debuff (game::self (), glm::vec3(14.0f, 46.0f, 20.0f), 1.0f);
 }
 
 // ad/ad_mon_wraith.qc:458
@@ -1119,7 +1109,7 @@ void ad_wraith_magicA5 ()
 	const FnFrame frame (fnum::ad_wraith_magicA5);
 	// void() ad_wraith_magicA5 =[ $magicA5, ad_wraith_magicA6 ] {ad_wraith_debuff('-6 46 28',2);};
 	QCPP_STATE(17.0f, G->ad_wraith_magicA6);
-	qc::ad_wraith_debuff (glm::vec3(-6.0f, 46.0f, 28.0f), 2.0f);
+	qc::ad_wraith_debuff (game::self (), glm::vec3(-6.0f, 46.0f, 28.0f), 2.0f);
 }
 
 // ad/ad_mon_wraith.qc:459
@@ -1129,7 +1119,7 @@ void ad_wraith_magicA6 ()
 	const FnFrame frame (fnum::ad_wraith_magicA6);
 	// void() ad_wraith_magicA6 =[ $magicA6, ad_wraith_magicA7 ] {ad_wraith_debuff('-12 40 28',3);};
 	QCPP_STATE(18.0f, G->ad_wraith_magicA7);
-	qc::ad_wraith_debuff (glm::vec3(-12.0f, 40.0f, 28.0f), 3.0f);
+	qc::ad_wraith_debuff (game::self (), glm::vec3(-12.0f, 40.0f, 28.0f), 3.0f);
 }
 
 // ad/ad_mon_wraith.qc:460
@@ -1139,7 +1129,7 @@ void ad_wraith_magicA7 ()
 	const FnFrame frame (fnum::ad_wraith_magicA7);
 	// void() ad_wraith_magicA7 =[ $magicA7, ad_wraith_magicA8 ] {ad_wraith_debuff('0 46 30',3);};
 	QCPP_STATE(19.0f, G->ad_wraith_magicA8);
-	qc::ad_wraith_debuff (glm::vec3(0.0f, 46.0f, 30.0f), 3.0f);
+	qc::ad_wraith_debuff (game::self (), glm::vec3(0.0f, 46.0f, 30.0f), 3.0f);
 }
 
 // ad/ad_mon_wraith.qc:461
@@ -1149,7 +1139,7 @@ void ad_wraith_magicA8 ()
 	const FnFrame frame (fnum::ad_wraith_magicA8);
 	// void() ad_wraith_magicA8 =[ $magicA8, ad_wraith_magicA9 ] {ad_wraith_debuff('16 42 24',4);};
 	QCPP_STATE(20.0f, G->ad_wraith_magicA9);
-	qc::ad_wraith_debuff (glm::vec3(16.0f, 42.0f, 24.0f), 4.0f);
+	qc::ad_wraith_debuff (game::self (), glm::vec3(16.0f, 42.0f, 24.0f), 4.0f);
 }
 
 // ad/ad_mon_wraith.qc:462
@@ -1159,7 +1149,7 @@ void ad_wraith_magicA9 ()
 	const FnFrame frame (fnum::ad_wraith_magicA9);
 	// void() ad_wraith_magicA9 =[ $magicA9, ad_wraith_magicA10 ] {ad_wraith_debuff('32 38 20',4);};
 	QCPP_STATE(21.0f, G->ad_wraith_magicA10);
-	qc::ad_wraith_debuff (glm::vec3(32.0f, 38.0f, 20.0f), 4.0f);
+	qc::ad_wraith_debuff (game::self (), glm::vec3(32.0f, 38.0f, 20.0f), 4.0f);
 }
 
 // ad/ad_mon_wraith.qc:463
@@ -1169,7 +1159,7 @@ void ad_wraith_magicA10 ()
 	const FnFrame frame (fnum::ad_wraith_magicA10);
 	// void() ad_wraith_magicA10 =[ $magicA10, ad_wraith_magicA11 ] {ad_wraith_debuff('48 26 10',5);};
 	QCPP_STATE(22.0f, G->ad_wraith_magicA11);
-	qc::ad_wraith_debuff (glm::vec3(48.0f, 26.0f, 10.0f), 5.0f);
+	qc::ad_wraith_debuff (game::self (), glm::vec3(48.0f, 26.0f, 10.0f), 5.0f);
 }
 
 // ad/ad_mon_wraith.qc:464
@@ -1179,7 +1169,7 @@ void ad_wraith_magicA11 ()
 	const FnFrame frame (fnum::ad_wraith_magicA11);
 	// void() ad_wraith_magicA11 =[ $magicA11, ad_wraith_magicA12 ] {ad_wraith_debuff('52 14 6',5);};
 	QCPP_STATE(23.0f, G->ad_wraith_magicA12);
-	qc::ad_wraith_debuff (glm::vec3(52.0f, 14.0f, 6.0f), 5.0f);
+	qc::ad_wraith_debuff (game::self (), glm::vec3(52.0f, 14.0f, 6.0f), 5.0f);
 }
 
 // ad/ad_mon_wraith.qc:465
@@ -1190,7 +1180,7 @@ void ad_wraith_magicA12 ()
 	// void() ad_wraith_magicA12 =[ $magicA12, ad_wraith_magicA13 ] {
 	QCPP_STATE(24.0f, G->ad_wraith_magicA13);
 	// ad_wraith_debuff('52 4 6',6);
-	qc::ad_wraith_debuff(glm::vec3(52.0f, 4.0f, 6.0f), 6.0f);
+	qc::ad_wraith_debuff(game::self (), glm::vec3(52.0f, 4.0f, 6.0f), 6.0f);
 	// ad_wraith_debuff_trail();
 	qc::ad_wraith_debuff_trail();
 	// self.skin = self.ad_exactskin;
@@ -1207,7 +1197,7 @@ void ad_wraith_magicA13 ()
 	const FnFrame frame (fnum::ad_wraith_magicA13);
 	// void() ad_wraith_magicA13 =[ $magicA13, ad_wraith_magicA14 ] {ad_wraith_finish_attachment();};
 	QCPP_STATE(25.0f, G->ad_wraith_magicA14);
-	qc::ad_wraith_finish_attachment ();
+	qc::ad_wraith_finish_attachment (game::self ());
 }
 
 // ad/ad_mon_wraith.qc:472
@@ -1220,11 +1210,10 @@ void ad_wraith_magicA14 ()
 }
 
 // ad/ad_mon_wraith.qc:481
-void ad_wraith_nailball (glm::vec3 ad_orgofs, float ad_nbframe)
+void ad_wraith_nailball (Ent self, glm::vec3 ad_orgofs, float ad_nbframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_nailball);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org, v0;
 	// if (self.health < 1) return;
@@ -1260,10 +1249,10 @@ void ad_wraith_nailball (glm::vec3 ad_orgofs, float ad_nbframe)
 		}
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// sound (self, ad_CHAN_WEAPON, "wraith/attack2.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTRS(69647, "wraith/attack2.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, QSTRS(69647, "wraith/attack2.wav"), 1.0f, G->TRUE_);
 	}
 	// ad_ai_face();
-	qc::ad_ai_face();
+	qc::ad_ai_face(self);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_orgofs);
@@ -1281,11 +1270,10 @@ void ad_wraith_nailball (glm::vec3 ad_orgofs, float ad_nbframe)
 }
 
 // ad/ad_mon_wraith.qc:514
-void ad_wraith_firenails (glm::vec3 ad_boneofs)
+void ad_wraith_firenails (Ent self, glm::vec3 ad_boneofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_firenails);
-	const Ent self = game::self ();
 	float t0;
 	int t1;
 	glm::vec3 ad_org, ad_dir, v0;
@@ -1302,41 +1290,41 @@ void ad_wraith_firenails (glm::vec3 ad_boneofs)
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_boneofs);
 	// ad_dir = ad_SUB_orgEnemyTarget() + v_right*(ad_BONEOFFSET*3);
-	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
+	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget(self));
 	ad_dir = QV(OFS_RETURN) + (G->v_right * 24.0f);
 	// ad_dir = normalize(ad_dir - ad_org);
 	ad_dir = qbi::normalize(ad_dir - ad_org);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_WBONE, self.ad_attack_speed+random()*25);
 	t0 = self->ad_attack_speed;
 	t1 = QI(qbi::random() * 25.0f);
-	qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_WBONE, t0 + QF(t1));
+	qc::ad_launch_projectile(self, ad_org, ad_dir, G->ad_CT_PROJ_WBONE, t0 + QF(t1));
 	// ad_dir = ad_SUB_orgEnemyTarget() - v_right*(ad_BONEOFFSET*3);
-	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
+	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget(self));
 	ad_dir = QV(OFS_RETURN) - (G->v_right * 24.0f);
 	// ad_dir = normalize(ad_dir - ad_org);
 	ad_dir = qbi::normalize(ad_dir - ad_org);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_WBONE, self.ad_attack_speed+random()*25);
 	t0 = self->ad_attack_speed;
 	t1 = QI(qbi::random() * 25.0f);
-	qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_WBONE, t0 + QF(t1));
+	qc::ad_launch_projectile(self, ad_org, ad_dir, G->ad_CT_PROJ_WBONE, t0 + QF(t1));
 	// ad_dir = ad_SUB_orgEnemyTarget() + v_up*ad_BONEOFFSET;
-	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
+	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget(self));
 	ad_dir = QV(OFS_RETURN) + (G->v_up * G->FL_CLIENT_);
 	// ad_dir = normalize(ad_dir - ad_org);
 	ad_dir = qbi::normalize(ad_dir - ad_org);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_WBONE, self.ad_attack_speed+random()*25);
 	t0 = self->ad_attack_speed;
 	t1 = QI(qbi::random() * 25.0f);
-	qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_WBONE, t0 + QF(t1));
+	qc::ad_launch_projectile(self, ad_org, ad_dir, G->ad_CT_PROJ_WBONE, t0 + QF(t1));
 	// ad_dir = ad_SUB_orgEnemyTarget() - v_up*ad_BONEOFFSET;
-	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
+	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget(self));
 	ad_dir = QV(OFS_RETURN) - (G->v_up * G->FL_CLIENT_);
 	// ad_dir = normalize(ad_dir - ad_org);
 	ad_dir = qbi::normalize(ad_dir - ad_org);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_WBONE, self.ad_attack_speed+random()*25);
 	t0 = self->ad_attack_speed;
 	t1 = QI(qbi::random() * 25.0f);
-	qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_WBONE, t0 + QF(t1));
+	qc::ad_launch_projectile(self, ad_org, ad_dir, G->ad_CT_PROJ_WBONE, t0 + QF(t1));
 	// };
 }
 
@@ -1347,10 +1335,10 @@ void ad_wraith_nails1 ()
 	const FnFrame frame (fnum::ad_wraith_nails1);
 	// void() ad_wraith_nails1 =[ $magicC1, ad_wraith_magicC2 ] {ad_ai_face();
 	QCPP_STATE(40.0f, G->ad_wraith_magicC2);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 	// ad_SUB_AttackFinished(1 + random()); // Fire more frequent
 	QCPP_BUILTIN(588937, 0, 7); // random
-	qc::ad_SUB_AttackFinished (1.0f + F(OFS_RETURN));
+	qc::ad_SUB_AttackFinished (game::self (), 1.0f + F(OFS_RETURN));
 	// };
 }
 
@@ -1361,7 +1349,7 @@ void ad_wraith_magicC2 ()
 	const FnFrame frame (fnum::ad_wraith_magicC2);
 	// void() ad_wraith_magicC2 =[ $magicC2, ad_wraith_magicC3 ] {ad_ai_face();};
 	QCPP_STATE(41.0f, G->ad_wraith_magicC3);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_wraith.qc:546
@@ -1371,7 +1359,7 @@ void ad_wraith_magicC3 ()
 	const FnFrame frame (fnum::ad_wraith_magicC3);
 	// void() ad_wraith_magicC3 =[ $magicC3, ad_wraith_magicC4 ] {ad_wraith_nailball('15 33 16',0);};
 	QCPP_STATE(42.0f, G->ad_wraith_magicC4);
-	qc::ad_wraith_nailball (glm::vec3(15.0f, 33.0f, 16.0f), 0.0f);
+	qc::ad_wraith_nailball (game::self (), glm::vec3(15.0f, 33.0f, 16.0f), 0.0f);
 }
 
 // ad/ad_mon_wraith.qc:547
@@ -1381,7 +1369,7 @@ void ad_wraith_magicC4 ()
 	const FnFrame frame (fnum::ad_wraith_magicC4);
 	// void() ad_wraith_magicC4 =[ $magicC4, ad_wraith_magicC5 ] {ad_wraith_nailball('4 28 24',1);};
 	QCPP_STATE(43.0f, G->ad_wraith_magicC5);
-	qc::ad_wraith_nailball (glm::vec3(4.0f, 28.0f, 24.0f), 1.0f);
+	qc::ad_wraith_nailball (game::self (), glm::vec3(4.0f, 28.0f, 24.0f), 1.0f);
 }
 
 // ad/ad_mon_wraith.qc:548
@@ -1391,7 +1379,7 @@ void ad_wraith_magicC5 ()
 	const FnFrame frame (fnum::ad_wraith_magicC5);
 	// void() ad_wraith_magicC5 =[ $magicC5, ad_wraith_magicC6 ] {ad_wraith_nailball('-6 20 24',2);};
 	QCPP_STATE(44.0f, G->ad_wraith_magicC6);
-	qc::ad_wraith_nailball (glm::vec3(-6.0f, 20.0f, 24.0f), 2.0f);
+	qc::ad_wraith_nailball (game::self (), glm::vec3(-6.0f, 20.0f, 24.0f), 2.0f);
 }
 
 // ad/ad_mon_wraith.qc:549
@@ -1401,7 +1389,7 @@ void ad_wraith_magicC6 ()
 	const FnFrame frame (fnum::ad_wraith_magicC6);
 	// void() ad_wraith_magicC6 =[ $magicC6, ad_wraith_magicC7 ] {ad_wraith_nailball('-10 16 20',3);};
 	QCPP_STATE(45.0f, G->ad_wraith_magicC7);
-	qc::ad_wraith_nailball (glm::vec3(-10.0f, 16.0f, 20.0f), 3.0f);
+	qc::ad_wraith_nailball (game::self (), glm::vec3(-10.0f, 16.0f, 20.0f), 3.0f);
 }
 
 // ad/ad_mon_wraith.qc:550
@@ -1411,7 +1399,7 @@ void ad_wraith_magicC7 ()
 	const FnFrame frame (fnum::ad_wraith_magicC7);
 	// void() ad_wraith_magicC7 =[ $magicC7, ad_wraith_magicC8 ] {ad_wraith_nailball('6 16 14',4);};
 	QCPP_STATE(46.0f, G->ad_wraith_magicC8);
-	qc::ad_wraith_nailball (glm::vec3(6.0f, 16.0f, 14.0f), 4.0f);
+	qc::ad_wraith_nailball (game::self (), glm::vec3(6.0f, 16.0f, 14.0f), 4.0f);
 }
 
 // ad/ad_mon_wraith.qc:551
@@ -1421,7 +1409,7 @@ void ad_wraith_magicC8 ()
 	const FnFrame frame (fnum::ad_wraith_magicC8);
 	// void() ad_wraith_magicC8 =[ $magicC8, ad_wraith_magicC9 ] {ad_wraith_nailball('14 16 10',5);};
 	QCPP_STATE(47.0f, G->ad_wraith_magicC9);
-	qc::ad_wraith_nailball (glm::vec3(14.0f, 16.0f, 10.0f), 5.0f);
+	qc::ad_wraith_nailball (game::self (), glm::vec3(14.0f, 16.0f, 10.0f), 5.0f);
 }
 
 // ad/ad_mon_wraith.qc:552
@@ -1431,7 +1419,7 @@ void ad_wraith_magicC9 ()
 	const FnFrame frame (fnum::ad_wraith_magicC9);
 	// void() ad_wraith_magicC9 =[ $magicC9, ad_wraith_magicC10 ] {ad_wraith_nailball('54 5 6',6);};
 	QCPP_STATE(48.0f, G->ad_wraith_magicC10);
-	qc::ad_wraith_nailball (glm::vec3(54.0f, 5.0f, 6.0f), 6.0f);
+	qc::ad_wraith_nailball (game::self (), glm::vec3(54.0f, 5.0f, 6.0f), 6.0f);
 }
 
 // ad/ad_mon_wraith.qc:553
@@ -1442,9 +1430,9 @@ void ad_wraith_magicC10 ()
 	// void() ad_wraith_magicC10 =[ $magicC10, ad_wraith_magicC11 ] {
 	QCPP_STATE(49.0f, G->ad_wraith_magicC11);
 	// ad_wraith_finish_attachment();
-	qc::ad_wraith_finish_attachment ();
+	qc::ad_wraith_finish_attachment (game::self ());
 	// ad_wraith_firenails('60 4 14');
-	qc::ad_wraith_firenails (glm::vec3(60.0f, 4.0f, 14.0f));
+	qc::ad_wraith_firenails (game::self (), glm::vec3(60.0f, 4.0f, 14.0f));
 	// };
 }
 
@@ -1455,7 +1443,7 @@ void ad_wraith_magicC11 ()
 	const FnFrame frame (fnum::ad_wraith_magicC11);
 	// void() ad_wraith_magicC11 =[ $magicC11, ad_wraith_magicC12 ] {ad_monster_idle_sound();};
 	QCPP_STATE(50.0f, G->ad_wraith_magicC12);
-	qc::ad_monster_idle_sound ();
+	qc::ad_monster_idle_sound (game::self ());
 }
 
 // ad/ad_mon_wraith.qc:558
@@ -1483,7 +1471,7 @@ void ad_wraith_magicC14 ()
 	const FnFrame frame (fnum::ad_wraith_magicC14);
 	// void() ad_wraith_magicC14 =[ $magicC14, ad_wraith_magicC15 ] {ad_ai_face();};
 	QCPP_STATE(53.0f, G->ad_wraith_magicC15);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_wraith.qc:561
@@ -1493,15 +1481,14 @@ void ad_wraith_magicC15 ()
 	const FnFrame frame (fnum::ad_wraith_magicC15);
 	// void() ad_wraith_magicC15 =[ $magicC15, ad_wraith_run1 ] {ad_ai_face();};
 	QCPP_STATE(54.0f, G->ad_wraith_run1);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_wraith.qc:570
-void ad_Setup_WraithEgg (glm::vec3 ad_eggofs, float ad_eggframe)
+void ad_Setup_WraithEgg (Ent self, glm::vec3 ad_eggofs, float ad_eggframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Setup_WraithEgg);
-	const Ent self = game::self ();
 	glm::vec3 ad_org, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -1528,14 +1515,14 @@ void ad_Setup_WraithEgg (glm::vec3 ad_eggofs, float ad_eggframe)
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// sound (self, ad_CHAN_WEAPON, "wraith/attack3.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTRS(69672, "wraith/attack3.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, QSTRS(69672, "wraith/attack3.wav"), 1.0f, G->TRUE_);
 		// self.skin = self.ad_exactskin + 1;
 		self.set (&qfields::skin, self->ad_exactskin + 1.0f);
 		// self.alpha = ad_WRAITH_ALPHAFIRE;
 		self.set (&qfields::alpha, G->TRUE_);
 	}
 	// ad_ai_face();
-	qc::ad_ai_face();
+	qc::ad_ai_face(self);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_eggofs);
@@ -1557,7 +1544,7 @@ void ad_wraith_minion1 ()
 	const FnFrame frame (fnum::ad_wraith_minion1);
 	// void() ad_wraith_minion1 =[ $magicB1, ad_wraith_magicB2 ] {ad_ai_face();};
 	QCPP_STATE(27.0f, G->ad_wraith_magicB2);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_wraith.qc:609
@@ -1567,7 +1554,7 @@ void ad_wraith_magicB2 ()
 	const FnFrame frame (fnum::ad_wraith_magicB2);
 	// void() ad_wraith_magicB2 =[ $magicB2, ad_wraith_magicB3 ] {ad_Setup_WraithEgg('20 2 12',0);};
 	QCPP_STATE(28.0f, G->ad_wraith_magicB3);
-	qc::ad_Setup_WraithEgg (glm::vec3(20.0f, 2.0f, 12.0f), 0.0f);
+	qc::ad_Setup_WraithEgg (game::self (), glm::vec3(20.0f, 2.0f, 12.0f), 0.0f);
 }
 
 // ad/ad_mon_wraith.qc:610
@@ -1577,7 +1564,7 @@ void ad_wraith_magicB3 ()
 	const FnFrame frame (fnum::ad_wraith_magicB3);
 	// void() ad_wraith_magicB3 =[ $magicB3, ad_wraith_magicB4 ] {ad_Setup_WraithEgg('18 2 12',1);};
 	QCPP_STATE(29.0f, G->ad_wraith_magicB4);
-	qc::ad_Setup_WraithEgg (glm::vec3(18.0f, 2.0f, 12.0f), 1.0f);
+	qc::ad_Setup_WraithEgg (game::self (), glm::vec3(18.0f, 2.0f, 12.0f), 1.0f);
 }
 
 // ad/ad_mon_wraith.qc:611
@@ -1587,7 +1574,7 @@ void ad_wraith_magicB4 ()
 	const FnFrame frame (fnum::ad_wraith_magicB4);
 	// void() ad_wraith_magicB4 =[ $magicB4, ad_wraith_magicB5 ] {ad_Setup_WraithEgg('20 2 12',2);};
 	QCPP_STATE(30.0f, G->ad_wraith_magicB5);
-	qc::ad_Setup_WraithEgg (glm::vec3(20.0f, 2.0f, 12.0f), 2.0f);
+	qc::ad_Setup_WraithEgg (game::self (), glm::vec3(20.0f, 2.0f, 12.0f), 2.0f);
 }
 
 // ad/ad_mon_wraith.qc:612
@@ -1597,7 +1584,7 @@ void ad_wraith_magicB5 ()
 	const FnFrame frame (fnum::ad_wraith_magicB5);
 	// void() ad_wraith_magicB5 =[ $magicB5, ad_wraith_magicB6 ] {ad_Setup_WraithEgg('18 2 12',3);};
 	QCPP_STATE(31.0f, G->ad_wraith_magicB6);
-	qc::ad_Setup_WraithEgg (glm::vec3(18.0f, 2.0f, 12.0f), 3.0f);
+	qc::ad_Setup_WraithEgg (game::self (), glm::vec3(18.0f, 2.0f, 12.0f), 3.0f);
 }
 
 // ad/ad_mon_wraith.qc:613
@@ -1607,7 +1594,7 @@ void ad_wraith_magicB6 ()
 	const FnFrame frame (fnum::ad_wraith_magicB6);
 	// void() ad_wraith_magicB6 =[ $magicB6, ad_wraith_magicB7 ] {ad_Setup_WraithEgg('20 2 12',4);};
 	QCPP_STATE(32.0f, G->ad_wraith_magicB7);
-	qc::ad_Setup_WraithEgg (glm::vec3(20.0f, 2.0f, 12.0f), 4.0f);
+	qc::ad_Setup_WraithEgg (game::self (), glm::vec3(20.0f, 2.0f, 12.0f), 4.0f);
 }
 
 // ad/ad_mon_wraith.qc:614
@@ -1617,7 +1604,7 @@ void ad_wraith_magicB7 ()
 	const FnFrame frame (fnum::ad_wraith_magicB7);
 	// void() ad_wraith_magicB7 =[ $magicB7, ad_wraith_magicB8 ] {ad_Setup_WraithEgg('18 2 12',5);};
 	QCPP_STATE(33.0f, G->ad_wraith_magicB8);
-	qc::ad_Setup_WraithEgg (glm::vec3(18.0f, 2.0f, 12.0f), 5.0f);
+	qc::ad_Setup_WraithEgg (game::self (), glm::vec3(18.0f, 2.0f, 12.0f), 5.0f);
 }
 
 // ad/ad_mon_wraith.qc:615
@@ -1627,15 +1614,14 @@ void ad_wraith_magicB8 ()
 	const FnFrame frame (fnum::ad_wraith_magicB8);
 	// void() ad_wraith_magicB8 =[ $magicB8, ad_wraith_magicB9 ] {ad_Setup_WraithEgg('20 2 12',6);};
 	QCPP_STATE(34.0f, G->ad_wraith_magicB9);
-	qc::ad_Setup_WraithEgg (glm::vec3(20.0f, 2.0f, 12.0f), 6.0f);
+	qc::ad_Setup_WraithEgg (game::self (), glm::vec3(20.0f, 2.0f, 12.0f), 6.0f);
 }
 
 // ad/ad_mon_wraith.qc:616
-void ad_wraith_magicB9 ()
+void ad_wraith_magicB9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magicB9);
-	const Ent self = game::self ();
 	// void() ad_wraith_magicB9 =[ $magicB9, ad_wraith_magicB10 ] {
 	QCPP_STATE(35.0f, G->ad_wraith_magicB10);
 	// self.skin = self.ad_exactskin; // Not glowing anymore
@@ -1643,11 +1629,11 @@ void ad_wraith_magicB9 ()
 	// self.alpha = ad_WRAITH_ALPHA; // Fade out
 	self.set (&qfields::alpha, G->VR_SLAP_RADIAL_);
 	// ad_wraith_finish_attachment();
-	qc::ad_wraith_finish_attachment();
+	qc::ad_wraith_finish_attachment(self);
 	// ad_Create_Egg('20 2 12');
-	qc::ad_Create_Egg(glm::vec3(20.0f, 2.0f, 12.0f));
+	qc::ad_Create_Egg(self, glm::vec3(20.0f, 2.0f, 12.0f));
 	// ad_particle_explode(self.origin, 30, 2, self.ad_part_style, ad_PARTICLE_BURST_UPWARD);
-	qc::ad_particle_explode(self->origin, 30.0f, 2.0f, self->ad_part_style, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	qc::ad_particle_explode(self, self->origin, 30.0f, 2.0f, self->ad_part_style, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	// };
 }
 
@@ -1676,7 +1662,7 @@ void ad_wraith_magicB12 ()
 	const FnFrame frame (fnum::ad_wraith_magicB12);
 	// void() ad_wraith_magicB12 =[ $magicB12, ad_wraith_magicB13 ] {ad_ai_face();};
 	QCPP_STATE(38.0f, G->ad_wraith_magicB13);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_wraith.qc:628
@@ -1686,21 +1672,20 @@ void ad_wraith_magicB13 ()
 	const FnFrame frame (fnum::ad_wraith_magicB13);
 	// void() ad_wraith_magicB13 =[ $magicB13, ad_wraith_run1 ] {ad_ai_face();};
 	QCPP_STATE(39.0f, G->ad_wraith_run1);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_wraith.qc:632
-void ad_wraith_magic ()
+void ad_wraith_magic (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_magic);
-	const Ent self = game::self ();
 	float t0, t1;
 	int ad_truetarg, ad_miniondef;
 	// ad_wraith_create_attachment();
-	qc::ad_wraith_create_attachment();
+	qc::ad_wraith_create_attachment(self);
 	// ad_truetarg = ad_SUB_entEnemyTarget();
-	ad_truetarg = qc::ad_SUB_entEnemyTarget().ofs ();
+	ad_truetarg = qc::ad_SUB_entEnemyTarget(self).ofs ();
 	// if (self.spawnflags & ad_MON_WRAITH_SPIDERS && !self.ad_minion_active) {
 	t0 = (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	t1 = t0 != 0.0f;
@@ -1715,7 +1700,7 @@ void ad_wraith_magic ()
 		// if (ad_miniondef.ad_classtype == ad_CT_CACHESPIDER) ad_setup_minionsupport();
 		if (E(ad_miniondef)->ad_classtype == G->ad_CT_CACHESPIDER)
 		{
-			qc::ad_setup_minionsupport();
+			qc::ad_setup_minionsupport(self);
 			// else {
 			// dprint("\b[WRAITH]\b Cannot find spider template!\n");
 		}
@@ -1742,7 +1727,7 @@ void ad_wraith_magic ()
 		// if (ad_miniondef.ad_classtype == ad_CT_CACHESCORPION) ad_setup_minionsupport();
 		if (E(ad_miniondef)->ad_classtype == G->ad_CT_CACHESCORPION)
 		{
-			qc::ad_setup_minionsupport();
+			qc::ad_setup_minionsupport(self);
 			// else {
 			// dprint("\b[WRAITH]\b Cannot find scorpion template!\n");
 		}
@@ -1750,7 +1735,7 @@ void ad_wraith_magic ()
 		{
 			bi::dprint (QSTRS(69680, "........ Cannot find scorpion template!\n"));
 			// self.spawnflags = self.spawnflags - ad_MON_WRAITH_SCORPIONS;
-			t1 = QF(QCPP_ADDRESS(G->self, fld::spawnflags, 589174));
+			t1 = QF(QCPP_ADDRESS(self, fld::spawnflags, 589174));
 			QCPP_STOREP(QI(t1), QI(self->spawnflags - G->VR_ATT_DAGGER_));
 			// if (ad_truetarg.flags & ad_FL_CLIENT) {
 		}
@@ -1761,7 +1746,7 @@ void ad_wraith_magic ()
 		if ((float)((int)self->spawnflags & (int)6.0f) != 0.0f)
 		{
 			// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-			self.set (&qfields::ad_enemydist, qc::ad_range_distance(self->enemy, G->TRUE_));
+			self.set (&qfields::ad_enemydist, qc::ad_range_distance(self, self->enemy, G->TRUE_));
 			// if (self.ad_minion_baseattack > 0 && self.ad_enemydist < ad_MON_RANGE_MELEE) ad_wraith_nails1();
 			t0 = self->ad_minion_baseattack > 0.0f;
 			if (QI(t0))
@@ -1776,7 +1761,7 @@ void ad_wraith_magic ()
 			}
 			else
 			{
-				F(OFS_RETURN) = qc::ad_query_minionactive(G->self);
+				F(OFS_RETURN) = qc::ad_query_minionactive(self);
 				if (F(OFS_RETURN) == G->TRUE_)
 				{
 					qc::ad_wraith_minion1();
@@ -1977,25 +1962,24 @@ void ad_wraith_painB11 ()
 }
 
 // ad/ad_mon_wraith.qc:714
-void ad_wraith_pain (Ent, Ent ad_attacker, float ad_damage)
+void ad_wraith_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_pain);
-	const Ent self = game::self ();
 	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(ad_attacker, ad_damage);
+	qc::ad_monster_pain_check(self, ad_attacker, ad_damage);
 	// self.skin = self.ad_exactskin;
 	self.set (&qfields::skin, self->ad_exactskin);
 	// self.alpha = ad_WRAITH_ALPHA;
 	self.set (&qfields::alpha, G->VR_SLAP_RADIAL_);
 	// ad_wraith_finish_attachment();
-	qc::ad_wraith_finish_attachment();
+	qc::ad_wraith_finish_attachment(self);
 	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1) {
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -2164,7 +2148,7 @@ void ad_wraith_die ()
 	// self.alpha = ad_WRAITH_ALPHA;
 	game::self ().set (&qfields::alpha, G->VR_SLAP_RADIAL_);
 	// ad_wraith_remove_attachment();
-	qc::ad_wraith_remove_attachment();
+	qc::ad_wraith_remove_attachment(game::self ());
 	// self.flags = self.flags | ad_FL_FLY;
 	game::self ().set (&qfields::flags, (float)((int)E(G->self)->flags | (int)G->TRUE_));
 	// self.movetype = ad_MOVETYPE_FLY;
@@ -2182,7 +2166,7 @@ void ad_monster_wraith ()
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn();
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -2569,49 +2553,49 @@ void ad_wraith_run10 ()
 void ad_wraith_create_attachment ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_create_attachment ();
+	qc::ad_wraith_create_attachment (game::self ());
 	QCPP_DONEG();
 }
 void ad_wraith_finish_attachment ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_finish_attachment ();
+	qc::ad_wraith_finish_attachment (game::self ());
 	QCPP_DONEG();
 }
 void ad_wraith_remove_attachment ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_remove_attachment ();
+	qc::ad_wraith_remove_attachment (game::self ());
 	QCPP_DONEG();
 }
 void ad_debuff_fade ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_debuff_fade ();
+	qc::ad_debuff_fade (game::self ());
 	QCPP_DONEG();
 }
 void ad_wraith_debuff_chunk ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_debuff_chunk ();
+	qc::ad_wraith_debuff_chunk (game::self ());
 	QCPP_DONEG();
 }
 void ad_wraith_debuff_shrink ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_debuff_shrink ();
+	qc::ad_wraith_debuff_shrink (game::self ());
 	QCPP_DONEG();
 }
 void ad_wraith_fire_touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_fire_touch ();
+	qc::ad_wraith_fire_touch (game::self ());
 	QCPP_DONEG();
 }
 void ad_wraith_fire_think ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_fire_think ();
+	qc::ad_wraith_fire_think (game::self ());
 	QCPP_DONEG();
 }
 void ad_wraith_debuff_explode ()
@@ -2629,13 +2613,13 @@ void ad_wraith_debuff_trail ()
 void ad_wraith_debuffball ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_debuffball (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	qc::ad_wraith_debuffball (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void ad_wraith_debuff ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_debuff (QV(OFS_PARM0), F(OFS_PARM1));
+	qc::ad_wraith_debuff (game::self (), QV(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ad_wraith_debuff1 ()
@@ -2725,13 +2709,13 @@ void ad_wraith_magicA14 ()
 void ad_wraith_nailball ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_nailball (QV(OFS_PARM0), F(OFS_PARM1));
+	qc::ad_wraith_nailball (game::self (), QV(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ad_wraith_firenails ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_firenails (QV(OFS_PARM0));
+	qc::ad_wraith_firenails (game::self (), QV(OFS_PARM0));
 	QCPP_DONEG();
 }
 void ad_wraith_nails1 ()
@@ -2827,7 +2811,7 @@ void ad_wraith_magicC15 ()
 void ad_Setup_WraithEgg ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_Setup_WraithEgg (QV(OFS_PARM0), F(OFS_PARM1));
+	qc::ad_Setup_WraithEgg (game::self (), QV(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ad_wraith_minion1 ()
@@ -2881,7 +2865,7 @@ void ad_wraith_magicB8 ()
 void ad_wraith_magicB9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_magicB9 ();
+	qc::ad_wraith_magicB9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_wraith_magicB10 ()
@@ -2911,7 +2895,7 @@ void ad_wraith_magicB13 ()
 void ad_wraith_magic ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_magic ();
+	qc::ad_wraith_magic (game::self ());
 	QCPP_DONEG();
 }
 void ad_wraith_painA1 ()
@@ -3019,7 +3003,7 @@ void ad_wraith_painB11 ()
 void ad_wraith_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wraith_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::ad_wraith_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_wraith_death2 ()

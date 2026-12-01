@@ -33,11 +33,10 @@ namespace qc
 {
 
 // hip_mon_spike.qc:33
-void monster_spikemine ()
+void monster_spikemine (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_spikemine);
-	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/demon/ddeath.wav", "sound/demon/dhit2.wav", "sound/demon/djump.wav", "sound/demon/dpain1.wav") && VR_Has4("sound/demon/i
 	t0 = qc::VR_Has4(QSTRS(62246, "sound/demon/ddeath.wav"), QSTRS(62205, "sound/demon/dhit2.wav"), QSTRS(62206, "sound/demon/djump.wav"), QSTRS(62247, "sound/demon/dpain1.wav"));
@@ -45,7 +44,7 @@ void monster_spikemine ()
 	{
 		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62248, "sound/demon/idle1.wav"), QSTRS(62249, "sound/demon/sight2.wav"), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -54,7 +53,7 @@ void monster_spikemine ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -75,15 +74,15 @@ void monster_spikemine ()
 	// precache_sound("demon/sight2.wav");
 	bi::precache_sound (QSTRS(53632, "demon/sight2.wav"));
 	// monster_add_to_counter();
-	qc::monster_add_to_counter();
+	qc::monster_add_to_counter(self);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/demon.mdl");
-	bi::setmodel (G->self, QSTRS(55468, "progs/demon.mdl"));
+	bi::setmodel (self, QSTRS(55468, "progs/demon.mdl"));
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	bi::setsize (G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// };
 }
 } // namespace qc
@@ -94,7 +93,7 @@ namespace qct
 void monster_spikemine ()
 {
 	float *const qg = qcvm->globals;
-	qc::monster_spikemine ();
+	qc::monster_spikemine (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

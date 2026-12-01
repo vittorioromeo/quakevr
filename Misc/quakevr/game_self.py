@@ -18,8 +18,20 @@ Each function is converted at most once per swap; a second swap in a block is `s
 candidate; printed with the number of callers (scratch/game_self_plan.txt). A human reviews (a callee that changes
 self is the risk).
 
+--apply <files|dirs>: step 7 proper (qcidiom12). The candidates defined in the given files take `Ent self` as their
+first parameter: the call graph is --plan's, with every identifier called (`qc::f`, an unqualified `f (`, a `qct::f`
+reference) counted as a callee and any `.self =` / `SelfScope` / `&G->self` as a write. A candidate is refused when it
+is defined twice (overloads), has not exactly one qc:: declaration, is taken by address (the table's `&qc::f`), names
+another `self`, or a call's arguments may change self (a dynamic call, QCPP_CALL or a callee that isn't pure). In the
+body the hoist `const Ent self = game::self ();` goes and `G->self` / `game::self ()` read `self`; the declaration
+gets `game::Ent`; each `qc::f (` call passes the caller's `self` where the caller has one that is the global's (its
+own hoist, no swap, or a converted function), else `game::self ()` (`G->self` in a file without game_ent.h): the
+qct:: thunks so read the global, the entry. Then `game_self_unqual.py` gives the unqualified calls (hand-written code)
+the global's self, and `game_gview.py` regenerates the views (a file no longer naming G->self).
+
     python Misc/quakevr/game_self.py --swaps Quake/game/ai.cpp Quake/game/vr_armedgrunt.cpp ...
     python Misc/quakevr/game_self.py --plan Quake/game
+    python Misc/quakevr/game_self.py --apply Quake/game
 """
 import os
 import re
@@ -383,9 +395,10 @@ def apply(only):
         else:
             cand.add(f)
     # the call sites, and the refusals by argument
+    codes = {}
     sites = []   # (path, `(` offset, ')' offset, callee)
     for p, text in texts.items():
-        code = code_only(text)
+        code = codes[p] = code_only(text)
         for m in re.finditer(r'\bqc::(\w+)\s*\(', code):
             if m.group(1) in cand:
                 i = m.end() - 1
@@ -393,7 +406,7 @@ def apply(only):
                 sites.append((p, i, j, m.group(1)))
     bad = set()
     for p, i, j, f in sites:
-        args = code_only(texts[p])[i + 1:j]
+        args = codes[p][i + 1:j]
         if DYN.search(args) or 'QCPP_CALL' in args or any(c in info and c not in pure for c in CALLEE.findall(args)):
             bad.add(f)
     for f in bad:
@@ -408,7 +421,7 @@ def apply(only):
         p, hs, params, a, b = funcs[f][0]
         text = texts[p]
         po = text.index('(', hs)
-        edit(p, po + 1, 0, 'Ent self' + (', ' if params.strip() else ''))
+        edit(p, po + 1, 0, ('Ent self' if 'using game::Ent;' in text else 'game::Ent self') + (', ' if params.strip() else ''))
         code = code_only(text[a:b])
         hm = HOIST.search(code)
         if hm:
@@ -424,7 +437,7 @@ def apply(only):
     for p, text in texts.items():
         if p.endswith('.cpp'):
             spans = []
-            code = code_only(text)
+            code = codes[p]
             for m in FUNC.finditer(text):
                 e = text.find('\n}\n', m.end())
                 if e < 0:
@@ -439,8 +452,8 @@ def apply(only):
         if f not in cand:
             continue
         ok = any(a <= i < b and k for a, b, k in selfok.get(p, []))
-        arg = 'self' if ok else 'game::self ()'
-        empty = not code_only(texts[p])[i + 1:j].strip()
+        arg = 'self' if ok else ('game::self ()' if 'game_ent.h' in texts[p] else 'G->self')
+        empty = not codes[p][i + 1:j].strip()
         edit(p, i + 1, 0, arg + ('' if empty else ', '))
         calls += 1
     for p, es in edits.items():

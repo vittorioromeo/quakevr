@@ -2035,19 +2035,18 @@ void ad_misc_particle_off (Ent ad_pe_ent)
 	if (E(ad_pe_ent)->ad_part_style == G->VR_MELEE_JUMP_)
 	{
 		// ad_particle_ring(ad_pe_ent.origin, '0 0 4', '4 4 16', ad_pe_ent.ad_part_vol_x+8, ad_pe_ent.ad_part_limit, ad_pe_ent.ad_part_life, 4 );
-		qc::ad_particle_ring(E(ad_pe_ent)->origin, glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(4.0f, 4.0f, 16.0f), E(ad_pe_ent)->ad_part_vol.x + 8.0f, E(ad_pe_ent)->ad_part_limit, E(ad_pe_ent)->ad_part_life, 4.0f);
+		qc::ad_particle_ring(game::self (), E(ad_pe_ent)->origin, glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(4.0f, 4.0f, 16.0f), E(ad_pe_ent)->ad_part_vol.x + 8.0f, E(ad_pe_ent)->ad_part_limit, E(ad_pe_ent)->ad_part_life, 4.0f);
 		// ad_particle_ring(ad_pe_ent.origin, '0 0 4', '0 0 12', ad_pe_ent.ad_part_vol_x-4, ad_pe_ent.ad_part_limit, ad_pe_ent.ad_part_life, 1 );
-		qc::ad_particle_ring(E(ad_pe_ent)->origin, glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(0.0f, 0.0f, 12.0f), E(ad_pe_ent)->ad_part_vol.x + -4.0f, E(ad_pe_ent)->ad_part_limit, E(ad_pe_ent)->ad_part_life, 1.0f);
+		qc::ad_particle_ring(game::self (), E(ad_pe_ent)->origin, glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(0.0f, 0.0f, 12.0f), E(ad_pe_ent)->ad_part_vol.x + -4.0f, E(ad_pe_ent)->ad_part_limit, E(ad_pe_ent)->ad_part_life, 1.0f);
 	}
 	// };
 }
 
 // ad/ad_part_emitter.qc:1046
-void ad_misc_particle_use ()
+void ad_misc_particle_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_use);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_query_configflag(ad_SVR_PARTICLES) != ad_SVR_PARTICLES) return;
@@ -2101,7 +2100,7 @@ void ad_misc_particle_use ()
 			// if (self.ad_part_style == ad_PARTICLE_STYLE_FCIRCLE) ad_emitdpp_fcircle();
 			if (self->ad_part_style == G->VR_MELEE_JUMP_)
 			{
-				qc::ad_emitdpp_fcircle();
+				qc::ad_emitdpp_fcircle(self);
 				// else if (self.ad_part_style == ad_PARTICLE_STYLE_WEATHER) {
 				goto s464109;
 			}
@@ -2113,11 +2112,11 @@ void ad_misc_particle_use ()
 					return;
 				}
 				// ad_emitepp_weather();
-				qc::ad_emitepp_weather();
+				qc::ad_emitepp_weather(self);
 				// else ad_emitdpp_particle();
 				goto s464109;
 			}
-			qc::ad_emitdpp_particle();
+			qc::ad_emitdpp_particle(self);
 			// else {
 			goto s464109;
 		}
@@ -2127,14 +2126,14 @@ void ad_misc_particle_use ()
 			return;
 		}
 		// else ad_emit_particle();
-		qc::ad_emit_particle();
+		qc::ad_emit_particle(self);
 		// };
 		return;
 	}
 	// ad_spawn_arrow(self.origin,'-90 0 0',0);
 	qc::ad_spawn_arrow(self->origin, glm::vec3(-90.0f, 0.0f, 0.0f), 0.0f);
 	// ad_misc_particle_off(self);
-	qc::ad_misc_particle_off(G->self);
+	qc::ad_misc_particle_off(self);
 	// };
 s464109:
 }
@@ -2204,39 +2203,37 @@ void ad_misc_particle_update (Ent ad_pe_ent, float ad_partemit_style)
 }
 
 // ad/ad_part_emitter.qc:1120
-void ad_misc_particle_switch_on ()
+void ad_misc_particle_switch_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_switch_on);
 	// void() ad_misc_particle_switch_on = { ad_misc_particle_on(self); };
-	qc::ad_misc_particle_on (G->self);
+	qc::ad_misc_particle_on (self);
 }
 
 // ad/ad_part_emitter.qc:1121
-void ad_misc_particle_switch_off ()
+void ad_misc_particle_switch_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_switch_off);
 	// void() ad_misc_particle_switch_off = { ad_misc_particle_off(self); };
-	qc::ad_misc_particle_off (G->self);
+	qc::ad_misc_particle_off (self);
 }
 
 // ad/ad_part_emitter.qc:1122
-void ad_misc_particle_switch_disable ()
+void ad_misc_particle_switch_disable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_switch_disable);
-	const Ent self = game::self ();
 	// void() ad_misc_particle_switch_disable = { self.state = ad_STATE_OFF; };
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 }
 
 // ad/ad_part_emitter.qc:1126
-void ad_misc_particle_finishsetup ()
+void ad_misc_particle_finishsetup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_finishsetup);
-	const Ent self = game::self ();
 	// if (self.ad_part_style != ad_PARTICLE_STYLE_EMPTY) {
 	if (self->ad_part_style != G->cVR_OffHand)
 	{
@@ -2267,18 +2264,17 @@ void ad_misc_particle_finishsetup ()
 		// if (self.spawnflags & ad_PARTICLE_START_ON) ad_misc_particle_use();
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			qc::ad_misc_particle_use();
+			qc::ad_misc_particle_use(self);
 		}
 		// };
 	}
 }
 
 // ad/ad_part_emitter.qc:1149
-void ad_misc_particle_delay ()
+void ad_misc_particle_delay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_delay);
-	const Ent self = game::self ();
 	int t0;
 	// if (self.target != "") self.ad_pemit_target = find(world, targetname, self.target);
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
@@ -2304,11 +2300,10 @@ void ad_misc_particle_delay ()
 }
 
 // ad/ad_part_emitter.qc:1160
-void ad_misc_particletemplate ()
+void ad_misc_particletemplate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particletemplate);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_PARTICLETEMP;
 	self.set (&qfields::ad_classtype, G->VR_BAT_MIN_SPEED_);
 	// if (self.ad_spr_name1 != "") precache_model(self.ad_spr_name1);
@@ -2330,11 +2325,10 @@ void ad_misc_particletemplate ()
 }
 
 // ad/ad_part_emitter.qc:1170
-void ad_misc_particle_copytemplate ()
+void ad_misc_particle_copytemplate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_copytemplate);
-	const Ent self = game::self ();
 	int ad_fdest;
 	glm::vec3 v0;
 	// ad_fdest = find (world, targetname, self.ad_target2);
@@ -2576,21 +2570,21 @@ void ad_misc_particle_copytemplate ()
 		self.set (&qfields::ad_dpp_vel, glm::vec3(0.0f, 0.0f, 0.0f));
 		// ad_misc_particle_delay();
 	}
-	qc::ad_misc_particle_delay();
+	qc::ad_misc_particle_delay(self);
 	// };
 }
 
 // ad/ad_part_emitter.qc:1248
-void ad_misc_particle_setup ()
+void ad_misc_particle_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_setup);
 	// if (ad_misc_particle_style(self) != ad_PARTICLE_STYLE_EMPTY)
-	F(OFS_RETURN) = qc::ad_misc_particle_style(G->self);
+	F(OFS_RETURN) = qc::ad_misc_particle_style(self);
 	if (F(OFS_RETURN) != G->cVR_OffHand)
 	{
 		// ad_misc_particle_delay();
-		qc::ad_misc_particle_delay();
+		qc::ad_misc_particle_delay(self);
 	}
 	// };
 }
@@ -2657,11 +2651,10 @@ Ent ad_spawn_pemitter (Ent ad_pe_source, Ent ad_pe_target, float ad_pe_style, fl
 }
 
 // ad/ad_part_emitter.qc:1304
-void ad_misc_particle ()
+void ad_misc_particle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.spawnflags = ad_PARTICLE_START_OFF;
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
@@ -2676,9 +2669,9 @@ void ad_misc_particle ()
 	}
 	self.set (&qfields::ad_classtype, G->ad_CT_PARTICLEEMIT);
 	// self.ad_pemit_source = self;
-	self.set (&qfields::ad_pemit_source, G->self);
+	self.set (&qfields::ad_pemit_source, self);
 	// ad_gen_unique_no(self);
-	qc::ad_gen_unique_no(G->self);
+	qc::ad_gen_unique_no(self);
 	// self.state = ad_STATE_SETUP;
 	self.set (&qfields::state, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// if (self.targetname != "") self.use = ad_misc_particle_use;
@@ -2856,13 +2849,12 @@ void ad_misc_particle ()
 }
 
 // ad/ad_part_emitter.qc:1368
-void ad_misc_particle_burst_use ()
+void ad_misc_particle_burst_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_burst_use);
-	const Ent self = game::self ();
 	// ad_particle_explode(self.origin+self.ad_part_ofs, self.count, self.ad_part_life, self.ad_part_style, self.ad_part_movetype);
-	qc::ad_particle_explode(self->origin + self->ad_part_ofs, self->count, self->ad_part_life, self->ad_part_style, self->ad_part_movetype);
+	qc::ad_particle_explode(self, self->origin + self->ad_part_ofs, self->count, self->ad_part_life, self->ad_part_style, self->ad_part_movetype);
 	// if (self.waitmin > 0) {
 	if (self->waitmin > 0.0f)
 	{
@@ -2894,11 +2886,10 @@ void ad_misc_particle_burst_use ()
 }
 
 // ad/ad_part_emitter.qc:1388
-void ad_misc_particle_burst_setup ()
+void ad_misc_particle_burst_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_burst_setup);
-	const Ent self = game::self ();
 	float t0;
 	// if (!self.ad_pemit_tcount) self.count = 20;
 	if (!QI(self->ad_pemit_tcount))
@@ -2988,30 +2979,28 @@ void ad_misc_particle_burst_setup ()
 }
 
 // ad/ad_part_emitter.qc:1414
-void ad_misc_particle_burst ()
+void ad_misc_particle_burst (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_burst);
-	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_PARTICLEEMIT;
 	self.set (&qfields::ad_classtype, G->ad_CT_PARTICLEEMIT);
 	// self.ad_pemit_source = self;
-	self.set (&qfields::ad_pemit_source, G->self);
+	self.set (&qfields::ad_pemit_source, self);
 	// self.health = ad_LARGE_TIMER;
 	self.set (&qfields::health, G->ad_LARGE_TIMER);
 	// ad_misc_particle_burst_setup();
-	qc::ad_misc_particle_burst_setup();
+	qc::ad_misc_particle_burst_setup(self);
 	// self.use = ad_misc_particle_burst_use;
 	self.set (&qfields::use, G->ad_misc_particle_burst_use);
 	// };
 }
 
 // ad/ad_part_emitter.qc:1426
-void ad_misc_weather ()
+void ad_misc_weather (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_weather);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.spawnflags & ad_ENT_STARTOFF)
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
@@ -3029,19 +3018,19 @@ void ad_misc_weather ()
 	// self.ad_part_style = ad_PARTICLE_STYLE_WEATHER;
 	self.set (&qfields::ad_part_style, G->AID_LAVA_NAILS_);
 	// self.ad_pemit_source = self;
-	self.set (&qfields::ad_pemit_source, G->self);
+	self.set (&qfields::ad_pemit_source, self);
 	// ad_gen_unique_no(self);
-	qc::ad_gen_unique_no(G->self);
+	qc::ad_gen_unique_no(self);
 	// self.state = ad_STATE_SETUP;
 	self.set (&qfields::state, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// ad_InitTrigger();
-	qc::ad_InitTrigger();
+	qc::ad_InitTrigger(self);
 	// self.ad_bbmins = self.mins;
 	self.set (&qfields::ad_bbmins, self->mins);
 	// self.ad_bbmaxs = self.maxs;
 	self.set (&qfields::ad_bbmaxs, self->maxs);
 	// self.oldorigin = ad_bmodel_origin(self);
-	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(self));
 	// ad_spawn_marker(self.oldorigin,0);
 	qc::ad_spawn_marker(self->oldorigin, 0.0f);
 	// self.solid = ad_SOLID_NOT;
@@ -3098,28 +3087,28 @@ void ad_misc_weather ()
 	if (self->pos1.x > self->pos1.y)
 	{
 		// self.pos1_z = self.pos1_x;
-		QSETF(G->self, fld::pos1_z, 464999, self->pos1.x);
+		QSETF(self, fld::pos1_z, 464999, self->pos1.x);
 		// self.pos1_x = self.pos1_y;
-		QSETF(G->self, fld::pos1, 465002, self->pos1.y);
+		QSETF(self, fld::pos1, 465002, self->pos1.y);
 		// self.pos1_y = self.pos1_z;
-		QSETF(G->self, fld::pos1_y, 465005, self->pos1.z);
+		QSETF(self, fld::pos1_y, 465005, self->pos1.z);
 	}
 	// self.pos1_z = rint(self.pos1_y - self.pos1_x);
 	F(OFS_RETURN) = qbi::rint(self->pos1.y - self->pos1.x);
-	QSETF(G->self, fld::pos1_z, 465011, F(OFS_RETURN));
+	QSETF(self, fld::pos1_z, 465011, F(OFS_RETURN));
 	// if (self.pos1_z < 1) self.pos1_z = 1;
 	if (self->pos1.z < 1.0f)
 	{
-		QSETF(G->self, fld::pos1_z, 465016, 1.0f);
+		QSETF(self, fld::pos1_z, 465016, 1.0f);
 	}
 	// self.ad_pos3_x = ad_crandom() * self.pos2_x;
 	F(OFS_RETURN) = qc::ad_crandom();
-	QSETF(G->self, fld::ad_pos3_x, 465021, F(OFS_RETURN) * self->pos2.x);
+	QSETF(self, fld::ad_pos3_x, 465021, F(OFS_RETURN) * self->pos2.x);
 	// self.ad_pos3_y = ad_crandom() * self.pos2_y;
 	F(OFS_RETURN) = qc::ad_crandom();
-	QSETF(G->self, fld::ad_pos3_y, 465026, F(OFS_RETURN) * self->pos2.y);
+	QSETF(self, fld::ad_pos3_y, 465026, F(OFS_RETURN) * self->pos2.y);
 	// self.ad_pos3_z = self.pos2_z;
-	QSETF(G->self, fld::ad_pos3_z, 465029, self->pos2.z);
+	QSETF(self, fld::ad_pos3_z, 465029, self->pos2.z);
 	// self.nextthink = time + 0.1 + random();
 	t0 = G->time + 0.100000001f;
 	t0 = t0 + qbi::random();
@@ -3423,7 +3412,7 @@ void ad_Custom_ParticleTrail ()
 		t0 = t0 + (F(OFS_RETURN) * self->ad_part_rand);
 		t1 = self->ad_part_life;
 		t1 = t1 + qbi::random();
-		qc::ad_particle_explode(v0, t0, t1, self->ad_part_style, 0.0f);
+		qc::ad_particle_explode(self, v0, t0, t1, self->ad_part_style, 0.0f);
 	}
 	// self.think = ad_Custom_ParticleTrail;
 	self.set (&qfields::think, G->ad_Custom_ParticleTrail);
@@ -3433,11 +3422,10 @@ void ad_Custom_ParticleTrail ()
 }
 
 // ad/ad_part_emitter.qc:1637
-void ad_misc_particle_trail_on ()
+void ad_misc_particle_trail_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_trail_on);
-	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
 	if (self->ad_estate == G->TRUE_)
@@ -3447,7 +3435,7 @@ void ad_misc_particle_trail_on ()
 	// if (self.ad_part_style == 0) ad_Default_ParticleTrail(self);
 	if (self->ad_part_style == 0.0f)
 	{
-		qc::ad_Default_ParticleTrail(G->self);
+		qc::ad_Default_ParticleTrail(self);
 	}
 	// if (!self.ad_part_qctarget) {
 	if (!self->ad_part_qctarget)
@@ -3460,7 +3448,7 @@ void ad_misc_particle_trail_on ()
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 			// ad_entity_hide(self);
-			qc::ad_entity_hide(G->self);
+			qc::ad_entity_hide(self);
 			// return;
 			return;
 		}
@@ -3479,7 +3467,7 @@ void ad_misc_particle_trail_on ()
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 			// ad_entity_hide(self);
-			qc::ad_entity_hide(G->self);
+			qc::ad_entity_hide(self);
 			// return;
 			return;
 			// self.ad_estate = ad_ESTATE_ON;
@@ -3511,10 +3499,9 @@ void ad_misc_particle_trail_on ()
 }
 
 // ad/ad_part_emitter.qc:1686
-void ad_misc_particle_trail_reset ()
+void ad_misc_particle_trail_reset (Ent self)
 {
 	const FnFrame frame (fnum::ad_misc_particle_trail_reset);
-	const Ent self = game::self ();
 	// if (self.ad_part_qctarget) self.ad_part_qctarget.ad_traileffectnum = 0;
 	if (self->ad_part_qctarget)
 	{
@@ -3528,28 +3515,26 @@ void ad_misc_particle_trail_reset ()
 }
 
 // ad/ad_part_emitter.qc:1694
-void ad_misc_particle_trail_off ()
+void ad_misc_particle_trail_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_trail_off);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// ad_misc_particle_trail_reset();
-	qc::ad_misc_particle_trail_reset();
+	qc::ad_misc_particle_trail_reset(self);
 	// };
 }
 
 // ad/ad_part_emitter.qc:1701
-void ad_misc_particle_trail_disable ()
+void ad_misc_particle_trail_disable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_trail_disable);
-	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_DISABLE;
 	self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_misc_particle_trail_reset();
-	qc::ad_misc_particle_trail_reset();
+	qc::ad_misc_particle_trail_reset(self);
 	// };
 }
 
@@ -3640,7 +3625,7 @@ void ad_misc_particle_off ()
 void ad_misc_particle_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_use ();
+	qc::ad_misc_particle_use (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_on ()
@@ -3658,49 +3643,49 @@ void ad_misc_particle_update ()
 void ad_misc_particle_switch_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_switch_on ();
+	qc::ad_misc_particle_switch_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_switch_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_switch_off ();
+	qc::ad_misc_particle_switch_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_switch_disable ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_switch_disable ();
+	qc::ad_misc_particle_switch_disable (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_finishsetup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_finishsetup ();
+	qc::ad_misc_particle_finishsetup (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_delay ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_delay ();
+	qc::ad_misc_particle_delay (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particletemplate ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particletemplate ();
+	qc::ad_misc_particletemplate (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_copytemplate ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_copytemplate ();
+	qc::ad_misc_particle_copytemplate (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_setup ();
+	qc::ad_misc_particle_setup (game::self ());
 	QCPP_DONEG();
 }
 void ad_spawn_pemitter ()
@@ -3711,31 +3696,31 @@ void ad_spawn_pemitter ()
 void ad_misc_particle ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle ();
+	qc::ad_misc_particle (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_burst_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_burst_use ();
+	qc::ad_misc_particle_burst_use (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_burst_setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_burst_setup ();
+	qc::ad_misc_particle_burst_setup (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_burst ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_burst ();
+	qc::ad_misc_particle_burst (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_weather ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_weather ();
+	qc::ad_misc_weather (game::self ());
 	QCPP_DONEG();
 }
 void ad_Default_ParticleTrail ()
@@ -3753,25 +3738,25 @@ void ad_Custom_ParticleTrail ()
 void ad_misc_particle_trail_on ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_trail_on ();
+	qc::ad_misc_particle_trail_on (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_trail_reset ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_trail_reset ();
+	qc::ad_misc_particle_trail_reset (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_trail_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_trail_off ();
+	qc::ad_misc_particle_trail_off (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_trail_disable ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_trail_disable ();
+	qc::ad_misc_particle_trail_disable (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_particle_trail ()

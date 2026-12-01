@@ -647,7 +647,7 @@ glm::vec3 VR_AGP_TargetLocal (Ent g_)
 		return glm::vec3(40.0f, 0.0f, 10.0f);
 	}
 	// vector at = VR_AI_Origin(t) + '0 0 1' * ((t.flags & FL_CLIENT) ? 8 : (t.mins_z + t.maxs_z) * 0.5);
-	v0 = qc::VR_AI_Origin(Ent (t));
+	v0 = qc::VR_AI_Origin(game::self (), Ent (t));
 	if ((float)((int)E(t)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		ternary = 8.0f;
@@ -894,7 +894,7 @@ void VR_AGP_BayonetStab (float xHand)
 	// self.muzzlepos = self.muzzlepos + way * 6.5; // (the blade's tip, past the muzzle: ATTACHMENTS.md, "The bayonet")
 	game::self ().set (&qfields::muzzlepos, E(G->self)->muzzlepos + (way * 6.5f));
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 14))
-	t0 = qc::VRDoMeleeAttackTracelineFor(xHand, 22.0f, 14.0f);
+	t0 = qc::VRDoMeleeAttackTracelineFor(game::self (), xHand, 22.0f, 14.0f);
 	if (!QI(t0))
 	{
 		// return;
@@ -924,13 +924,13 @@ void VR_AGP_BayonetStab (float xHand)
 		}
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "knight/sword2.wav", TRUE), 1.0, ATTN_NORM);
 		t4 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
-		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), QSTRS(54237, "knight/sword2.wav"), G->TRUE_).id ();
+		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(game::self (), Ent (victim), QSTRS(54237, "knight/sword2.wav"), G->TRUE_).id ();
 		qc::VR_SoundVaried(G->self, t4, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// return;
 		return;
 	}
 	// VR_Melee_WallMark(xHand, xdmg, FALSE); // (a wall: a stab's mark, as a sword's point leaves)
-	qc::VR_Melee_WallMark(xHand, xdmg, G->cVR_OffHand);
+	qc::VR_Melee_WallMark(game::self (), xHand, xdmg, G->cVR_OffHand);
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 1, ATTN_NORM);
 	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
 	// };
@@ -1032,7 +1032,7 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 		// entity t = g.enemy;
 		t = E(g_)->enemy.ofs ();
 		// dir = normalize(VR_AI_Origin(t) + '0 0 1' * ((t.flags & FL_CLIENT) ? 8 : (t.mins_z + t.maxs_z) * 0.5) - from);
-		v0 = qc::VR_AI_Origin(Ent (t));
+		v0 = qc::VR_AI_Origin(game::self (), Ent (t));
 		if ((float)((int)E(t)->flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
 			ternary_77520 = 8.0f;
@@ -1118,7 +1118,7 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 	// makevectors(a);
 	bi::makevectors (a);
 	// VRSetMeleeHitSoundPlayed(h, FALSE);
-	qc::VRSetMeleeHitSoundPlayed(h, G->cVR_OffHand);
+	qc::VRSetMeleeHitSoundPlayed(game::self (), h, G->cVR_OffHand);
 	// float wid = self.weapon;
 	wid = E(G->self)->weapon;
 	// float cells = self.ammo_cells;
@@ -7250,7 +7250,7 @@ void VR_AGP_Attack ()
 		return;
 	}
 	// vr_ag_swing1(); // (a gun's butt: the shove's frames, W_GunMelee)
-	qc::vr_ag_swing1();
+	qc::vr_ag_swing1(game::self ());
 	// };
 }
 
@@ -7301,7 +7301,7 @@ void VR_AGP_Frame ()
 		}
 		else
 		{
-			qc::ai_face();
+			qc::ai_face(game::self ());
 			// float s = time - self.vr_ag_act_at;
 		}
 	}
@@ -7391,7 +7391,7 @@ void VR_AGP_Frame ()
 			if (keep > 0.0f)
 			{
 				// vector to = VR_AI_Origin(self.enemy) - self.origin;
-				QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))));
+				QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 				to = QV(OFS_RETURN) - E(G->self)->origin;
 				// to_z = 0;
 				to.z = 0.0f;
@@ -7403,7 +7403,7 @@ void VR_AGP_Frame ()
 			if (step > 0.25f)
 			{
 				// ai_charge(step);
-				qc::ai_charge(step);
+				qc::ai_charge(game::self (), step);
 			}
 			// if(s < VR_AGP_Length(self) || !self.vr_ag_act)
 		}
@@ -7455,7 +7455,7 @@ void VR_AGP_Frame ()
 	if (t0)
 	{
 		// vlen(VR_AI_Origin(self.enemy) - self.origin) < VR_AG_GRIP_REACH + 8)
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 		t1 = qbi::vlen(QV(OFS_RETURN) - E(G->self)->origin) < 60.0f;
 	}
 	if (QF(t0) && t1)
@@ -7490,7 +7490,7 @@ void VR_AGP_Frame ()
 	t0 = QI(QF(t0) && t1);
 	if (t0)
 	{
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (QI(E(G->self)->enemy.bits ()))));
 		t1 = qbi::vlen(QV(OFS_RETURN) - E(G->self)->origin);
 		t1 = t1 < qc::VR_AG_MeleeStart(G->self);
 	}

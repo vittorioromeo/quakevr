@@ -589,16 +589,15 @@ of the classname "spawnfunction" names, "wait" seconds apart (default 0.3), each
 it dies), angles and spawnflags.
 */
 // vr_quoth.qc:226
-void info_multispawn ()
+void info_multispawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_multispawn);
-	const Ent self = game::self ();
 	// if (!self.spawnfunction)
 	if (!self->spawnfunction)
 	{
 		// remove(self); // (its monster unknown: the engine said which)
-		bi::remove (G->self);
+		bi::remove (self);
 		// return;
 		return;
 	}
@@ -635,7 +634,7 @@ void func_hordespawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_hordespawn);
 	// void() func_hordespawn = { info_multispawn(); };
-	qc::info_multispawn ();
+	qc::info_multispawn (game::self ());
 }
 
 // vr_quoth.qc:250
@@ -670,25 +669,23 @@ void ad_mapobject_grill128 ()
 }
 
 // vr_quoth.qc:257
-void ad_ambient_driveshaft ()
+void ad_ambient_driveshaft (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_driveshaft);
-	const Ent self = game::self ();
 	// void() ad_ambient_driveshaft = { self.noise = "necros/drivshft.wav"; ad_ambient_custom_loop(); };
 	self.set (&qfields::noise, QSTRS(76478, "necros/drivshft.wav"));
-	qc::ad_ambient_custom_loop();
+	qc::ad_ambient_custom_loop(self);
 }
 
 // vr_quoth.qc:258
-void ad_ambient_thrum ()
+void ad_ambient_thrum (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_thrum);
-	const Ent self = game::self ();
 	// void() ad_ambient_thrum = { self.noise = "ambience/thrum.wav"; ad_ambient_custom_loop(); };
 	self.set (&qfields::noise, QSTRS(76479, "ambience/thrum.wav"));
-	qc::ad_ambient_custom_loop();
+	qc::ad_ambient_custom_loop(self);
 }
 
 // vr_quoth.qc:261
@@ -728,11 +725,10 @@ void ad_misc_plasmabox_s ()
 }
 
 // vr_quoth.qc:268
-void ad_info_rubble ()
+void ad_info_rubble (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_rubble);
-	const Ent self = game::self ();
 	float ternary, ternary_77500;
 	// if (!self.style)
 	if (!QI(self->style))
@@ -757,7 +753,7 @@ void ad_info_rubble ()
 		self.set (&qfields::style, ternary);
 	}
 	// ad_func_breakable_spawner();
-	qc::ad_func_breakable_spawner();
+	qc::ad_func_breakable_spawner(self);
 	// };
 }
 
@@ -767,25 +763,25 @@ void ad_info_command_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_command_spawn);
 	// void() ad_info_command_spawn = { ad_info_command(); };
-	qc::ad_info_command ();
+	qc::ad_info_command (game::self ());
 }
 
 // vr_quoth.qc:277
-void ad_trigger_command_contact ()
+void ad_trigger_command_contact (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_command_contact);
 	// void() ad_trigger_command_contact = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // vr_quoth.qc:280
-void ad_item_flashlight ()
+void ad_item_flashlight (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_flashlight);
 	// void() ad_item_flashlight = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 } // namespace qc
 
@@ -894,7 +890,7 @@ void VR_Quoth_SpawnerUse ()
 void info_multispawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_multispawn ();
+	qc::info_multispawn (game::self ());
 	QCPP_DONEG();
 }
 void func_hordespawn ()
@@ -924,13 +920,13 @@ void ad_mapobject_grill128 ()
 void ad_ambient_driveshaft ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_ambient_driveshaft ();
+	qc::ad_ambient_driveshaft (game::self ());
 	QCPP_DONEG();
 }
 void ad_ambient_thrum ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_ambient_thrum ();
+	qc::ad_ambient_thrum (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_biobox_l ()
@@ -960,7 +956,7 @@ void ad_misc_plasmabox_s ()
 void ad_info_rubble ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_info_rubble ();
+	qc::ad_info_rubble (game::self ());
 	QCPP_DONEG();
 }
 void ad_info_command_spawn ()
@@ -972,13 +968,13 @@ void ad_info_command_spawn ()
 void ad_trigger_command_contact ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_command_contact ();
+	qc::ad_trigger_command_contact (game::self ());
 	QCPP_DONEG();
 }
 void ad_item_flashlight ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_item_flashlight ();
+	qc::ad_item_flashlight (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

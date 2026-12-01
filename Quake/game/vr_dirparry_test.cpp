@@ -1271,15 +1271,15 @@ void VR_DRPT_BStart (Ent g_, float k)
 	switch (qcpp_case(k))
 	{
 	case 0:
-		qc::knight_atk1();
+		qc::knight_atk1(game::self ());
 		// else if(k == 1) { ogre_swing1(); }
 		break;
 	case 1:
-		qc::ogre_swing1();
+		qc::ogre_swing1(game::self ());
 		// else if(k == 2) { ogre_smash1(); }
 		break;
 	case 2:
-		qc::ogre_smash1();
+		qc::ogre_smash1(game::self ());
 		// else if(k == 3) { demon1_atta1(); }
 		break;
 	case 3:
@@ -1287,7 +1287,7 @@ void VR_DRPT_BStart (Ent g_, float k)
 		// else if(k == 4) { sham_smash1(); }
 		break;
 	case 4:
-		qc::sham_smash1();
+		qc::sham_smash1(game::self ());
 		// else if(k == 5) { dog_atta1(); }
 		break;
 	case 5:

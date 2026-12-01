@@ -59,7 +59,7 @@ Ent VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 	if (xKind == 5.0f)
 	{
 		// m = HIP_LaunchLaser(from, dir, '0 0 0', 0);
-		m = qc::HIP_LaunchLaser(from, dir, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f).ofs ();
+		m = qc::HIP_LaunchLaser(game::self (), from, dir, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f).ofs ();
 		// else if(xKind == 6 || xKind == 8 || xKind == 11)
 	}
 	else
@@ -86,7 +86,7 @@ Ent VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 			}
 			t = ternary;
 			// ad_launch_projectile(from, dir, t, speed);
-			qc::ad_launch_projectile(from, dir, t, speed);
+			qc::ad_launch_projectile(game::self (), from, dir, t, speed);
 			// m = ad_newmis;
 			m = G->ad_newmis.ofs ();
 			// if(xKind == 6)
@@ -104,7 +104,7 @@ Ent VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 		else if (xKind == 7.0f)
 		{
 			// ad_launch_plasma(from, dir, ad_CT_MONARMYPLASMA, speed); // (the plasma soldier's dropped rifle's: VR_ADGun_FirePlasma)
-			qc::ad_launch_plasma(from, dir, G->ad_CT_MONARMYPLASMA, speed);
+			qc::ad_launch_plasma(game::self (), from, dir, G->ad_CT_MONARMYPLASMA, speed);
 			// m = ad_newmis;
 			m = G->ad_newmis.ofs ();
 			// m.touch = VR_ADGun_PlasmaTouch;
@@ -120,13 +120,13 @@ Ent VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 		else if (xKind == 9.0f)
 		{
 			// m = launch_lava_spike(from, dir);
-			m = qc::launch_lava_spike(from, dir).ofs ();
+			m = qc::launch_lava_spike(game::self (), from, dir).ofs ();
 			// else if(xKind == 12)
 		}
 		else if (xKind == 12.0f)
 		{
 			// m = launch_plasma(from, dir);
-			m = qc::launch_plasma(from, dir).ofs ();
+			m = qc::launch_plasma(game::self (), from, dir).ofs ();
 		}
 		// if(m == world)
 	}
@@ -223,11 +223,10 @@ float VR_ProjTest_Way (Ent g_, glm::vec3 xAt, float xPart, float xDist, Ent p)
 }
 
 // vr_projhit_test.qc:104
-void VR_ProjTest_Report ()
+void VR_ProjTest_Report (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ProjTest_Report);
-	const Ent self = game::self ();
 	float moved, t0;
 	int g_;
 	// entity g = vr_projtest_g;
@@ -242,7 +241,7 @@ void VR_ProjTest_Report ()
 	// vr_proj_hits - vr_projtest_hits0));
 	bi::bprint (bi::sprintf (QSTRS(70984, " limbs %g moved %.2f gib %g proj-path %g\n"), t0, moved, E(g_)->vr_gib, G->vr_proj_hits - G->vr_projtest_hits0));
 	// remove(self);
-	bi::remove (G->self);
+	bi::remove (self);
 	// };
 }
 
@@ -487,7 +486,7 @@ void VR_ProjTest_Way ()
 void VR_ProjTest_Report ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ProjTest_Report ();
+	qc::VR_ProjTest_Report (game::self ());
 	QCPP_DONEG();
 }
 void VR_ProjTest_Fire ()

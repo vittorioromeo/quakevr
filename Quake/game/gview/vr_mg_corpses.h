@@ -7,9 +7,7 @@
 
 struct qgv_vr_mg_corpses
 {
-	int _0[28];
-	game::Ent self; // 28
-	int _29[2];
+	int _0[31];
 	float time; // 31
 	int _32[590];
 	float FL_MONSTER_; // 622

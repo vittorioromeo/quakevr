@@ -41,7 +41,7 @@ namespace qc
 {
 
 // rogue_lava_wpn.qc:11
-Ent launch_lava_spike (glm::vec3 org, glm::vec3 dir)
+Ent launch_lava_spike (Ent self, glm::vec3 org, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::launch_lava_spike);
@@ -50,7 +50,7 @@ Ent launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 	// newmis = spawn();
 	newmis = bi::spawn ().ofs ();
 	// newmis.owner = self;
-	Ent (newmis).set (&qfields::owner, G->self);
+	Ent (newmis).set (&qfields::owner, self);
 	// newmis.movetype = MOVETYPE_FLYMISSILE;
 	Ent (newmis).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// newmis.solid = SOLID_BBOX;
@@ -85,29 +85,28 @@ Ent launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 }
 
 // rogue_lava_wpn.qc:41
-void W_FireSuperLavaSpikes (float xHand)
+void W_FireSuperLavaSpikes (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::W_FireSuperLavaSpikes);
-	const Ent self = game::self ();
 	int newmis;
 	glm::vec3 dir;
 	// sound(self, VRGetGunChannel(xHand), "weapons/spike2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 	// VRSetAttackFinished(xHand, time + 0.2);
-	qc::VRSetAttackFinished(xHand, G->time + 0.200000003f);
+	qc::VRSetAttackFinished(self, xHand, G->time + 0.200000003f);
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_LAVA_NAILS, 2);
-	qc::delAmmoOrClipAndUpdateCounter(xHand, G->AID_LAVA_NAILS_, 2.0f);
+	qc::delAmmoOrClipAndUpdateCounter(self, xHand, G->AID_LAVA_NAILS_, 2.0f);
 	// makeforward(VRGetWeaponFireRot(xHand));
-	bi::makeforward (qc::VRGetWeaponFireRot(xHand));
+	bi::makeforward (qc::VRGetWeaponFireRot(self, xHand));
 	// dir = v_forward;
 	dir = G->v_forward;
 	// newmis = launch_lava_spike(VRGetMuzzlePos(xHand), dir);
-	newmis = qc::launch_lava_spike((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir).ofs ();
+	newmis = qc::launch_lava_spike(self, (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir).ofs ();
 	// VR_ShotLaunched(newmis, xHand); // behind what the muzzle is inside (VR_ShotPlace)
-	qc::VR_ShotLaunched(Ent (newmis), xHand);
+	qc::VR_ShotLaunched(self, Ent (newmis), xHand);
 	// newmis.velocity += vrProjectileVelocity(xHand, VR_PROJK_FAST);
-	QSETV(OFS_RETURN, qc::vrProjectileVelocity(xHand, G->cVR_OffHand));
+	QSETV(OFS_RETURN, qc::vrProjectileVelocity(self, xHand, G->cVR_OffHand));
 	Ent (newmis).set (&qfields::velocity, E(newmis)->velocity + QV(OFS_RETURN));
 	// newmis.touch = superlavaspike_touch;
 	Ent (newmis).set (&qfields::touch, G->superlavaspike_touch);
@@ -118,64 +117,63 @@ void W_FireSuperLavaSpikes (float xHand)
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
 	bi::setsize (Ent (newmis), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.punchangle_x = -2;
-	QSETF(G->self, fld::punchangle_x, 382623, -2.0f);
+	QSETF(self, fld::punchangle_x, 382623, -2.0f);
 	// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired(xHand);
+	qc::VR_WeaponFired(self, xHand);
 	// VRGunHaptic(xHand, 0.05, 150, 1.0);
-	qc::VRGunHaptic(xHand, 0.0500000007f, 150.0f, 1.0f);
+	qc::VRGunHaptic(self, xHand, 0.0500000007f, 150.0f, 1.0f);
 	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
 	bi::particle2 ((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
 	// };
 }
 
 // rogue_lava_wpn.qc:69
-void W_FireLavaSpikes (float xHand, float ox)
+void W_FireLavaSpikes (Ent self, float xHand, float ox)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::W_FireLavaSpikes);
-	const Ent self = game::self ();
 	float t0;
 	int newmis;
 	glm::vec3 dir, v4, v7;
 	// makevectors(VRGetWeaponFireRot(xHand));
-	bi::makevectors (qc::VRGetWeaponFireRot(xHand));
+	bi::makevectors (qc::VRGetWeaponFireRot(self, xHand));
 	// if(getCurrentAmmoOrClip(xHand) >= 2 && VRGetWeapon(xHand) == WID_SUPER_NAILGUN)
-	if (qc::getCurrentAmmoOrClip(xHand) >= 2.0f && ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 7.0f)
+	if (qc::getCurrentAmmoOrClip(self, xHand) >= 2.0f && ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 7.0f)
 	{
 		// W_FireSuperLavaSpikes(xHand);
-		qc::W_FireSuperLavaSpikes(xHand);
+		qc::W_FireSuperLavaSpikes(self, xHand);
 		// return;
 		return;
 	}
 	// if(getCurrentAmmoOrClip(xHand) < 1)
-	t0 = qc::getCurrentAmmoOrClip(xHand) < 1.0f;
+	t0 = qc::getCurrentAmmoOrClip(self, xHand) < 1.0f;
 	if (QI(t0))
 	{
 		// return;
 		return;
 	}
 	// sound(self, VRGetGunChannel(xHand), "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 	// VRSetAttackFinished(xHand, time + 0.2);
-	qc::VRSetAttackFinished(xHand, G->time + 0.200000003f);
+	qc::VRSetAttackFinished(self, xHand, G->time + 0.200000003f);
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_LAVA_NAILS, 1);
-	qc::delAmmoOrClipAndUpdateCounter(xHand, G->AID_LAVA_NAILS_, 1.0f);
+	qc::delAmmoOrClipAndUpdateCounter(self, xHand, G->AID_LAVA_NAILS_, 1.0f);
 	// dir = v_forward;
 	dir = G->v_forward;
 	// newmis = launch_lava_spike(VRGetMuzzlePos(xHand) + v_right*ox, dir);
 	v4 = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
-	newmis = qc::launch_lava_spike(v4 + (G->v_right * ox), dir).ofs ();
+	newmis = qc::launch_lava_spike(self, v4 + (G->v_right * ox), dir).ofs ();
 	// VR_ShotLaunched(newmis, xHand); // behind what the muzzle is inside (VR_ShotPlace)
-	qc::VR_ShotLaunched(Ent (newmis), xHand);
+	qc::VR_ShotLaunched(self, Ent (newmis), xHand);
 	// newmis.velocity += vrProjectileVelocity(xHand, VR_PROJK_FAST);
-	QSETV(OFS_RETURN, qc::vrProjectileVelocity(xHand, G->cVR_OffHand));
+	QSETV(OFS_RETURN, qc::vrProjectileVelocity(self, xHand, G->cVR_OffHand));
 	Ent (newmis).set (&qfields::velocity, E(newmis)->velocity + QV(OFS_RETURN));
 	// self.punchangle_x = -2;
-	QSETF(G->self, fld::punchangle_x, 382711, -2.0f);
+	QSETF(self, fld::punchangle_x, 382711, -2.0f);
 	// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired(xHand);
+	qc::VR_WeaponFired(self, xHand);
 	// VRGunHaptic(xHand, 0.05, 150, 1.0);
-	qc::VRGunHaptic(xHand, 0.0500000007f, 150.0f, 1.0f);
+	qc::VRGunHaptic(self, xHand, 0.0500000007f, 150.0f, 1.0f);
 	// particle2(VRGetMuzzlePos(xHand) + v_right*ox, '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
 	v7 = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	bi::particle2 (v7 + (G->v_right * ox), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
@@ -209,16 +207,16 @@ void lavaspike_touch ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BOLT, 9);
-	qc::VR_Proj_Begin(G->TRUE_, 9.0f);
+	qc::VR_Proj_Begin(game::self (), G->TRUE_, 9.0f);
 	// makeforward_mdl(self.angles);
 	qc::makeforward_mdl(E(G->self)->angles);
 	// if(other.takedamage)
 	if (E(G->other)->takedamage != 0.0f)
 	{
 		// spawn_touchblood (9);
-		qc::spawn_touchblood(9.0f);
+		qc::spawn_touchblood(game::self (), 9.0f);
 		// VR_Burn_LavaNail(); // VR: yours set it on fire (vr_burning.qc)
-		qc::VR_Burn_LavaNail();
+		qc::VR_Burn_LavaNail(game::self ());
 		// if(other.classname == "player")
 		if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 		{
@@ -298,16 +296,16 @@ void superlavaspike_touch ()
 		return;
 	}
 	// VR_Proj_Begin(QVR_PROJ_BOLT, 18);
-	qc::VR_Proj_Begin(G->TRUE_, 18.0f);
+	qc::VR_Proj_Begin(game::self (), G->TRUE_, 18.0f);
 	// makeforward_mdl(self.angles);
 	qc::makeforward_mdl(E(G->self)->angles);
 	// if(other.takedamage)
 	if (E(G->other)->takedamage != 0.0f)
 	{
 		// spawn_touchblood (18);
-		qc::spawn_touchblood(18.0f);
+		qc::spawn_touchblood(game::self (), 18.0f);
 		// VR_Burn_LavaNail(); // VR: yours set it on fire (vr_burning.qc)
-		qc::VR_Burn_LavaNail();
+		qc::VR_Burn_LavaNail(game::self ());
 		// if(other.classname == "player")
 		if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 		{
@@ -360,18 +358,18 @@ namespace qct
 void launch_lava_spike ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::launch_lava_spike (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
+	I(OFS_RETURN) = qc::launch_lava_spike (game::self (), QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void W_FireSuperLavaSpikes ()
 {
 	float *const qg = qcvm->globals;
-	qc::W_FireSuperLavaSpikes (F(OFS_PARM0));
+	qc::W_FireSuperLavaSpikes (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void W_FireLavaSpikes ()
 {
 	float *const qg = qcvm->globals;
-	qc::W_FireLavaSpikes (F(OFS_PARM0), F(OFS_PARM1));
+	qc::W_FireLavaSpikes (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void lavaspike_touch ()

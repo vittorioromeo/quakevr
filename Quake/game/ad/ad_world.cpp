@@ -277,11 +277,10 @@ void ad_main ()
 }
 
 // ad/ad_world.qc:292
-void ad_worldspawn ()
+void ad_worldspawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_worldspawn);
-	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// dprint ("\b[WORLDSPAWN]\b function started ...\n");
@@ -854,7 +853,7 @@ void ad_worldspawn ()
 	// ad_player_fallspeed_reset();
 	qc::ad_player_fallspeed_reset();
 	// ad_player_fallspeed_setup();
-	qc::ad_player_fallspeed_setup();
+	qc::ad_player_fallspeed_setup(self);
 	// if (!ad_CheckZeroVector(world.ad_plasmagun_dmg)) ad_map_plasmagundmg = world.ad_plasmagun_dmg;
 	t0 = QI(qc::ad_CheckZeroVector(E(G->world)->ad_plasmagun_dmg));
 	if (!t0)
@@ -940,7 +939,7 @@ void ad_worldspawn ()
 	}
 	G->ad_configflag = bi::cvar (QSTRS(51115, "temp1"));
 	// ad_sycn_worldspawn();
-	qc::ad_sycn_worldspawn();
+	qc::ad_sycn_worldspawn(self);
 	// ad_temp1flag = ad_configflag;
 	G->ad_temp1flag = G->ad_configflag;
 	// dprint("\b[WORLD]\b TEMP1 + Worldspawn (");
@@ -1154,84 +1153,84 @@ void ad_CopyToBodyQue (Ent ad_ent)
 }
 
 // ad/ad_world.qc:892
-void ad_item_weapon ()
+void ad_item_weapon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_weapon);
 	// void() ad_item_weapon = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // ad/ad_world.qc:893
-void ad_misc_noisemaker ()
+void ad_misc_noisemaker (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_noisemaker);
 	// void() ad_misc_noisemaker = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // ad/ad_world.qc:894
-void ad_noclass ()
+void ad_noclass (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_noclass);
 	// void() ad_noclass = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // ad/ad_world.qc:896
-void ad_test_fodder ()
+void ad_test_fodder (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_fodder);
 	// void() ad_test_fodder = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // ad/ad_world.qc:897
-void ad_test_goaway ()
+void ad_test_goaway (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_goaway);
 	// void() ad_test_goaway = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // ad/ad_world.qc:898
-void ad_test_spawn ()
+void ad_test_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_spawn);
 	// void() ad_test_spawn = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // ad/ad_world.qc:899
-void ad_test_teleport ()
+void ad_test_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_teleport);
 	// void() ad_test_teleport = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // ad/ad_world.qc:901
-void ad_testplayerstart ()
+void ad_testplayerstart (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_testplayerstart);
 	// void() ad_testplayerstart = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // ad/ad_world.qc:902
-void ad_viewthing ()
+void ad_viewthing (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_viewthing);
 	// void() ad_viewthing = { remove(self); };
-	bi::remove (G->self);
+	bi::remove (self);
 }
 
 // ad/ad_world.qc:909
@@ -1278,13 +1277,12 @@ void ad_trigger_onlyregistered_touch ()
 }
 
 // ad/ad_world.qc:929
-void ad_trigger_onlyregistered ()
+void ad_trigger_onlyregistered (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_onlyregistered);
-	const Ent self = game::self ();
 	// ad_InitTrigger ();
-	qc::ad_InitTrigger();
+	qc::ad_InitTrigger(self);
 	// self.touch = ad_trigger_onlyregistered_touch;
 	self.set (&qfields::touch, G->ad_trigger_onlyregistered_touch);
 	// };
@@ -1333,7 +1331,7 @@ void ad_main ()
 void ad_worldspawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_worldspawn ();
+	qc::ad_worldspawn (game::self ());
 	QCPP_DONEG();
 }
 void ad_StartFrame ()
@@ -1363,55 +1361,55 @@ void ad_CopyToBodyQue ()
 void ad_item_weapon ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_item_weapon ();
+	qc::ad_item_weapon (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_noisemaker ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_noisemaker ();
+	qc::ad_misc_noisemaker (game::self ());
 	QCPP_DONEG();
 }
 void ad_noclass ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_noclass ();
+	qc::ad_noclass (game::self ());
 	QCPP_DONEG();
 }
 void ad_test_fodder ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_test_fodder ();
+	qc::ad_test_fodder (game::self ());
 	QCPP_DONEG();
 }
 void ad_test_goaway ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_test_goaway ();
+	qc::ad_test_goaway (game::self ());
 	QCPP_DONEG();
 }
 void ad_test_spawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_test_spawn ();
+	qc::ad_test_spawn (game::self ());
 	QCPP_DONEG();
 }
 void ad_test_teleport ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_test_teleport ();
+	qc::ad_test_teleport (game::self ());
 	QCPP_DONEG();
 }
 void ad_testplayerstart ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_testplayerstart ();
+	qc::ad_testplayerstart (game::self ());
 	QCPP_DONEG();
 }
 void ad_viewthing ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_viewthing ();
+	qc::ad_viewthing (game::self ());
 	QCPP_DONEG();
 }
 void ad_trigger_onlyregistered_touch ()
@@ -1423,7 +1421,7 @@ void ad_trigger_onlyregistered_touch ()
 void ad_trigger_onlyregistered ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_onlyregistered ();
+	qc::ad_trigger_onlyregistered (game::self ());
 	QCPP_DONEG();
 }
 void ad_dpcompiler_errors ()

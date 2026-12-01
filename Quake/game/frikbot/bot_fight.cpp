@@ -204,11 +204,10 @@ float bot_size_player (Ent e)
 }
 
 // frikbot/bot_fight.qc:88
-void bot_dodge_stuff ()
+void bot_dodge_stuff (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_dodge_stuff);
-	const Ent self = game::self ();
 	float avdist, foesz, flen, tsz, t0, t1;
 	int foe;
 	glm::vec3 v, v0;
@@ -272,7 +271,7 @@ void bot_dodge_stuff ()
 			frame.loop ();
 			if (!foe) break;
 			// if(foe.owner != self)
-			if (E(foe)->owner != G->self)
+			if (E(foe)->owner != self)
 			{
 				// flen = vlen(foe.origin - self.origin);
 				flen = qbi::vlen(E(foe)->origin - self->origin);
@@ -300,7 +299,7 @@ void bot_dodge_stuff ()
 				frame.loop ();
 				if (!foe) break;
 				// if(foe.owner != self)
-				if (E(foe)->owner != G->self)
+				if (E(foe)->owner != self)
 				{
 					// flen = vlen(foe.origin - self.origin);
 					flen = qbi::vlen(E(foe)->origin - self->origin);
@@ -345,7 +344,7 @@ void bot_dodge_stuff ()
 					if (tsz < foesz)
 					{
 						// if(fisible(foe))
-						t0 = qc::fisible(Ent (foe)) != 0.0f;
+						t0 = qc::fisible(self, Ent (foe)) != 0.0f;
 						if (QI(t0))
 						{
 							// self.enemy = foe;
@@ -369,7 +368,7 @@ void bot_dodge_stuff ()
 		frame.loop ();
 		if (!foe) break;
 		// if(foe != self)
-		if (foe != G->self.ofs ())
+		if (foe != self.ofs ())
 		{
 			// if(foe.modelindex != 0)
 			if (E(foe)->modelindex != 0.0f)
@@ -393,12 +392,12 @@ void bot_dodge_stuff ()
 						if (tsz < foesz)
 						{
 							// if((fov(foe) && vlen(foe.origin - self.origin) <= bot_notice(self)) ||
-							t0 = qc::fov(Ent (foe));
+							t0 = qc::fov(self, Ent (foe));
 							t1 = t0 != 0.0f;
 							if (QI(t1))
 							{
 								t1 = qbi::vlen(E(foe)->origin - self->origin);
-								t1 = t1 <= qc::bot_notice(G->self);
+								t1 = t1 <= qc::bot_notice(self);
 							}
 							t0 = t0 && t1;
 							if (!QI(t0))
@@ -414,7 +413,7 @@ void bot_dodge_stuff ()
 							if (t0 || t1)
 							{
 								// if(fisible(foe))
-								t0 = qc::fisible(Ent (foe)) != 0.0f;
+								t0 = qc::fisible(self, Ent (foe)) != 0.0f;
 								if (QI(t0))
 								{
 									// self.enemy = foe;
@@ -525,14 +524,14 @@ glm::vec3 weapon_range (float wid)
 }
 
 // frikbot/bot_fight.qc:267
-float bot_has_usable (float wid)
+float bot_has_usable (Ent self, float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_has_usable);
 	float t0;
 	bool t1;
 	// return VR_WeaponUtil_EntHasWeapon(self, wid) && !VR_Run_RefusesFire(wid);
-	t0 = qc::VR_WeaponUtil_EntHasWeapon(G->self, wid);
+	t0 = qc::VR_WeaponUtil_EntHasWeapon(self, wid);
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
@@ -542,10 +541,9 @@ float bot_has_usable (float wid)
 }
 
 // frikbot/bot_fight.qc:274
-float bot_melee_weapon ()
+float bot_melee_weapon (Ent self)
 {
 	const FnFrame frame (fnum::bot_melee_weapon);
-	const Ent self = game::self ();
 	float m;
 	bool t0;
 	// float m = self.holsterweapon2;
@@ -652,11 +650,10 @@ float bot_pick_nth (float i)
 }
 
 // frikbot/bot_fight.qc:297
-void bot_clips_to_ammo ()
+void bot_clips_to_ammo (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_clips_to_ammo);
-	const Ent self = game::self ();
 	float hand, xHand, ternary, n, wid, aid, t8;
 	// for(float hand = 0; hand < 2; hand++)
 	hand = 0.0f;
@@ -675,7 +672,7 @@ void bot_clips_to_ammo ()
 		}
 		xHand = ternary;
 		// float n = VRGetEntWeaponClip(self, xHand);
-		n = qc::VRGetEntWeaponClip(G->self, xHand);
+		n = qc::VRGetEntWeaponClip(self, xHand);
 		// float wid = VRGetEntWeapon(self, xHand);
 		wid = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
 		// if(n > 0 && WeaponIdToSupportsReload(wid))
@@ -687,11 +684,11 @@ void bot_clips_to_ammo ()
 			if (aid != G->cVR_OffHand)
 			{
 				// VR_AmmoUtil_SetAmmoCountByAmmoId(self, aid, VR_AmmoUtil_GetAmmoCountByAmmoId(self, aid) + n);
-				t8 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self, aid) + n;
-				qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->self, aid, t8);
+				t8 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(self, aid) + n;
+				qc::VR_AmmoUtil_SetAmmoCountByAmmoId(self, aid, t8);
 			}
 			// VRSetEntWeaponClip(self, xHand, 0);
-			qc::VRSetEntWeaponClip(G->self, xHand, 0.0f);
+			qc::VRSetEntWeaponClip(self, xHand, 0.0f);
 		}
 		// }
 		hand = hand + 1.0f;
@@ -700,14 +697,13 @@ void bot_clips_to_ammo ()
 }
 
 // frikbot/bot_fight.qc:318
-float bot_can_fire (float wid)
+float bot_can_fire (Ent self, float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_can_fire);
-	const Ent self = game::self ();
 	float aid, need, ternary, t0;
 	// if(!bot_has_usable(wid) || (wid == WID_LIGHTNING && self.waterlevel > 1))
-	if (!qc::bot_has_usable(wid) || (wid == 11.0f && self->waterlevel > 1.0f))
+	if (!qc::bot_has_usable(self, wid) || (wid == 11.0f && self->waterlevel > 1.0f))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -731,7 +727,7 @@ float bot_can_fire (float wid)
 	}
 	need = ternary;
 	// return VR_AmmoUtil_GetAmmoCountByAmmoId(self, aid) >= need;
-	t0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self, aid) >= need;
+	t0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(self, aid) >= need;
 	return t0;
 }
 
@@ -753,7 +749,7 @@ float bot_pick_weapon (float brange)
 		// float wid = bot_pick_nth(i);
 		wid = qc::bot_pick_nth(i);
 		// if(bot_can_fire(wid))
-		t2 = qc::bot_can_fire(wid) != 0.0f;
+		t2 = qc::bot_can_fire(game::self (), wid) != 0.0f;
 		if (t2)
 		{
 			// vector v = weapon_range(wid);
@@ -774,15 +770,14 @@ float bot_pick_weapon (float brange)
 		i = i + 1.0f;
 	}
 	// return bot_melee_weapon();
-	return qc::bot_melee_weapon();
+	return qc::bot_melee_weapon(game::self ());
 }
 
 // frikbot/bot_fight.qc:350
-void bot_weapon_switch (float brange)
+void bot_weapon_switch (Ent self, float brange)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_weapon_switch);
-	const Ent self = game::self ();
 	float t1 = F(86430); // (read before written on a path: the VM's slot)
 	float wid, t0;
 	// float wid = bot_pick_weapon(brange);
@@ -910,11 +905,10 @@ float bot_notice (Ent b)
 }
 
 // frikbot/bot_fight.qc:391
-glm::vec3 bot_aim_point (Ent e)
+glm::vec3 bot_aim_point (Ent self, Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_aim_point);
-	const Ent self = game::self ();
 	float scale, ang, r, a, dist, t0;
 	glm::vec3 mid, at, eye, v0;
 	// vector mid = (e.absmin + e.absmax) * 0.5;
@@ -931,7 +925,7 @@ glm::vec3 bot_aim_point (Ent e)
 	if (G->time >= self->vr_botaim_next)
 	{
 		// float ang = bot_aim_err(self) * scale * (3.14159265 / 180);
-		t0 = qc::bot_aim_err(G->self) * scale;
+		t0 = qc::bot_aim_err(self) * scale;
 		ang = t0 * 0.0174532924f;
 		// float r = (sin(ang) / cos(ang)) * sqrt(random());
 		t0 = qbi::sin(ang);
@@ -952,7 +946,7 @@ glm::vec3 bot_aim_point (Ent e)
 	}
 	// vector at = mid - e.velocity * (bot_aim_lag(self) * scale);
 	v0 = E(e)->velocity;
-	t0 = qc::bot_aim_lag(G->self) * scale;
+	t0 = qc::bot_aim_lag(self) * scale;
 	at = mid - (v0 * t0);
 	// vector eye = self.origin + self.view_ofs;
 	eye = self->origin + self->view_ofs;
@@ -966,11 +960,10 @@ glm::vec3 bot_aim_point (Ent e)
 }
 
 // frikbot/bot_fight.qc:417
-float bot_fire_ready ()
+float bot_fire_ready (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_fire_ready);
-	const Ent self = game::self ();
 	float t2;
 	int t0, t1;
 	// if(self.enemy != self.vr_botreact_of || time - self.vr_botreact_seen > 1)
@@ -985,9 +978,9 @@ float bot_fire_ready ()
 		// self.vr_botreact_of = self.enemy;
 		self.set (&qfields::vr_botreact_of, self->enemy);
 		// self.vr_botreact_at = time + bot_react(self) * max(0, cvar_hget(cvarh_vr_bot_reaction));
-		t0 = QI(qc::bot_react(G->self));
+		t0 = QI(qc::bot_react(self));
 		t0 = QI(QF(t0) * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_bot_reaction)));
-		t1 = QCPP_ADDRESS(G->self, fld::vr_botreact_at, 431068);
+		t1 = QCPP_ADDRESS(self, fld::vr_botreact_at, 431068);
 		QCPP_STOREP(t1, QI(G->time + QF(t0)));
 		// self.vr_botburst_until = 0;
 		self.set (&qfields::vr_botburst_until, 0.0f);
@@ -1009,7 +1002,7 @@ float bot_fire_ready ()
 		{
 			// time < self.vr_botburst_until + bot_pause(self) * max(0, cvar_hget(cvarh_vr_bot_reaction)))
 			t1 = QI(self->vr_botburst_until);
-			t2 = qc::bot_pause(G->self);
+			t2 = qc::bot_pause(self);
 			t2 = t2 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_bot_reaction));
 			t1 = QI(G->time < (QF(t1) + t2));
 		}
@@ -1019,7 +1012,7 @@ float bot_fire_ready ()
 			return 0.0f;
 		}
 		// self.vr_botburst_until = time + bot_burst(self);
-		F(OFS_RETURN) = qc::bot_burst(G->self);
+		F(OFS_RETURN) = qc::bot_burst(self);
 		self.set (&qfields::vr_botburst_until, G->time + F(OFS_RETURN));
 	}
 	// return TRUE;
@@ -1039,15 +1032,14 @@ float bot_windup (Ent b)
 }
 
 // frikbot/bot_fight.qc:460
-float bot_blow_coming (Ent a)
+float bot_blow_coming (Ent self, Ent a)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_blow_coming);
-	const Ent self = game::self ();
 	float t6 = F(86435); // (read before written on a path: the VM's slot)
 	float t0, t1, t2;
 	// if(!a || a == self || a.health <= 0 || vlen(a.origin - self.origin) > BOT_PARRY_NEAR)
-	t1 = a == G->self;
+	t1 = a == self;
 	t0 = QCPP_ENOT(a) || t1;
 	if (!QI(t0))
 	{
@@ -1113,7 +1105,7 @@ float bot_blow_coming (Ent a)
 	t6 = t2 != 0.0f;
 	if (QI(t6))
 	{
-		t6 = E(a)->enemy == G->self;
+		t6 = E(a)->enemy == self;
 	}
 	t2 = (t2 && t6) && qc::VR_Parry_MeleeMonster(a);
 	if (QI(t2))
@@ -1124,11 +1116,10 @@ float bot_blow_coming (Ent a)
 }
 
 // frikbot/bot_fight.qc:483
-void bot_parry_frame ()
+void bot_parry_frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_parry_frame);
-	const Ent self = game::self ();
 	float melee, sk, chance, ternary_77505, ternary_77506, ternary_77507, delay, ternary_77509, ternary_77510, ternary_77511, want, ease, ternary_77515, was, ternary_77517, ternary_77518, ternary_77519, t0, t2, t3;
 	int a, p, ternary, ternary_77512;
 	// float melee = VR_AG_Class(VRGetEntWeapon(self, cVR_MainHand)) == VR_AG_CLASS_MELEE;
@@ -1156,7 +1147,7 @@ void bot_parry_frame ()
 		// entity a = world;
 		a = G->world.ofs ();
 		// if(bot_blow_coming(self.enemy))
-		t2 = qc::bot_blow_coming(self->enemy) != 0.0f;
+		t2 = qc::bot_blow_coming(self, self->enemy) != 0.0f;
 		if (QI(t2))
 		{
 			// a = self.enemy;
@@ -1186,7 +1177,7 @@ void bot_parry_frame ()
 				if (t2 || t3)
 				{
 					// a = bot_blow_coming(p) ? p : world;
-					t2 = qc::bot_blow_coming(Ent (p)) != 0.0f;
+					t2 = qc::bot_blow_coming(self, Ent (p)) != 0.0f;
 					if (QI(t2))
 					{
 						ternary = p;
@@ -1239,7 +1230,7 @@ void bot_parry_frame ()
 				chance = ternary_77505;
 			}
 			// self.vr_botparry_next = time + BOT_PARRY_SWING; // (this blow rolled once)
-			t3 = QF(QCPP_ADDRESS(G->self, fld::vr_botparry_next, 431293));
+			t3 = QF(QCPP_ADDRESS(self, fld::vr_botparry_next, 431293));
 			QCPP_STOREP(QI(t3), QI(G->time + G->vr_reload_out_hand_most));
 			// if(random() * 100 < chance)
 			t2 = qbi::random() * 100.0f;
@@ -1274,7 +1265,7 @@ void bot_parry_frame ()
 				// self.vr_botparry_at = time + delay;
 				self.set (&qfields::vr_botparry_at, G->time + delay);
 				// self.vr_botparry_until = time + delay + BOT_PARRY_HOLD;
-				t3 = QF(QCPP_ADDRESS(G->self, fld::vr_botparry_until, 431320));
+				t3 = QF(QCPP_ADDRESS(self, fld::vr_botparry_until, 431320));
 				QCPP_STOREP(QI(t3), QI((G->time + delay) + G->VR_MELEE_POMMEL_SWORD_));
 				// self.netname, a.classname == "player" ? a.netname : a.classname, delay, sk, chance));
 				if (QCPP_SEQ(E(a)->classname, QSTR(53483, "player")))
@@ -1378,11 +1369,10 @@ glm::vec3 bot_reach_point (Ent e, float vh)
 }
 
 // frikbot/bot_fight.qc:574
-void bot_reach_end (float xAgain)
+void bot_reach_end (Ent self, float xAgain)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_reach_end);
-	const Ent self = game::self ();
 	// self.vr_botreach = world;
 	self.set (&qfields::vr_botreach, G->world);
 	// self.vr_botreach_s = 0;
@@ -1395,11 +1385,10 @@ void bot_reach_end (float xAgain)
 }
 
 // frikbot/bot_fight.qc:582
-void bot_reach_start (Ent e, float vh, glm::vec3 xFrom)
+void bot_reach_start (Ent self, Ent e, float vh, glm::vec3 xFrom)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_reach_start);
-	const Ent self = game::self ();
 	// self.vr_botreach = e;
 	self.set (&qfields::vr_botreach, e);
 	// self.vr_botreach_h = vh;
@@ -1414,11 +1403,10 @@ void bot_reach_start (Ent e, float vh, glm::vec3 xFrom)
 }
 
 // frikbot/bot_fight.qc:591
-void bot_punch_start (Ent e)
+void bot_punch_start (Ent self, Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_punch_start);
-	const Ent self = game::self ();
 	// self.vr_botpunch = time;
 	self.set (&qfields::vr_botpunch, G->time);
 	// self.vr_botpunch_of = e;
@@ -1477,7 +1465,7 @@ void bot_reach_frame (glm::vec3 xChest)
 	if (!(((self->weapon * 0.0f) + t2) == 0.0f))
 	{
 		// bot_reach_end(0); // (taken: a thing's touch, a player's weapon pulled out of his hand)
-		qc::bot_reach_end(0.0f);
+		qc::bot_reach_end(self, 0.0f);
 		// return;
 		return;
 	}
@@ -1490,7 +1478,7 @@ void bot_reach_frame (glm::vec3 xChest)
 	if (t4 || t5)
 	{
 		// bot_reach_end(BOT_REACH_AGAIN);
-		qc::bot_reach_end(G->TRUE_);
+		qc::bot_reach_end(self, G->TRUE_);
 		// return;
 		return;
 	}
@@ -1505,7 +1493,7 @@ void bot_reach_frame (glm::vec3 xChest)
 	if (t4 || t5)
 	{
 		// bot_reach_end(BOT_REACH_AGAIN); // (out of its reach now)
-		qc::bot_reach_end(G->TRUE_);
+		qc::bot_reach_end(self, G->TRUE_);
 		// return;
 		return;
 	}
@@ -1549,7 +1537,7 @@ void bot_reach_frame (glm::vec3 xChest)
 		if (st > G->VR_MELEE_GUN_LAND_)
 		{
 			// bot_reach_end(BOT_REACH_AGAIN);
-			qc::bot_reach_end(G->TRUE_);
+			qc::bot_reach_end(self, G->TRUE_);
 		}
 		// return;
 		return;
@@ -1573,7 +1561,7 @@ void bot_reach_frame (glm::vec3 xChest)
 		if (st > G->VR_BLADE_FROM_CLUB_)
 		{
 			// bot_reach_end(BOT_REACH_AGAIN);
-			qc::bot_reach_end(G->TRUE_);
+			qc::bot_reach_end(self, G->TRUE_);
 		}
 		// return;
 		return;
@@ -1588,17 +1576,16 @@ void bot_reach_frame (glm::vec3 xChest)
 	if ((self->vr_pdg_of.ofs () != e) || (st > G->VR_BLADE_FROM_CLUB_))
 	{
 		// bot_reach_end(BOT_REACH_AGAIN); // (taken, then the hand holds it: above; slipped off or let go)
-		qc::bot_reach_end(G->TRUE_);
+		qc::bot_reach_end(self, G->TRUE_);
 	}
 	// };
 }
 
 // frikbot/bot_fight.qc:683
-float bot_punch_pose (glm::vec3 xChest, glm::vec3 xRest)
+float bot_punch_pose (Ent self, glm::vec3 xChest, glm::vec3 xRest)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_punch_pose);
-	const Ent self = game::self ();
 	float st, thrust, t0;
 	int e;
 	glm::vec3 back, mid, aim;
@@ -1692,7 +1679,7 @@ void bot_setvrfields ()
 	if (fresh != 0.0f)
 	{
 		// bot_parry_frame(); // (its guard: up when a blow comes, by its skill)
-		qc::bot_parry_frame();
+		qc::bot_parry_frame(self);
 	}
 	// self.v_viewangle = self.v_angle; // (its view as a client's move sends his: the flat guard's cone, VR_Parry_FlatGuard)
 	self.set (&qfields::v_viewangle, self->v_angle);
@@ -1712,7 +1699,7 @@ void bot_setvrfields ()
 	if (t0 && QF(t1))
 	{
 		// aimAt = bot_aim_point(self.enemy); // (off by its skill's error: bot_aim_point)
-		aimAt = qc::bot_aim_point(self->enemy);
+		aimAt = qc::bot_aim_point(self, self->enemy);
 	}
 	// self.vr_botswing_ph = botflatpose(self, aimAt, self.vr_botswing, self.vr_botparry, self.vr_botwindup);
 	self.set (&qfields::vr_botswing_ph, bi::botflatpose (G->self, aimAt, self->vr_botswing, self->vr_botparry, self->vr_botwindup));
@@ -1779,7 +1766,7 @@ void bot_setvrfields ()
 		t0 = self->vr_botpunch > 0.0f;
 		if (QI(t0))
 		{
-			t3 = !qc::bot_punch_pose(chest, self->offhandpos);
+			t3 = !qc::bot_punch_pose(self, chest, self->offhandpos);
 		}
 		if (t0 && t3)
 		{
@@ -1806,7 +1793,7 @@ void bot_setvrfields ()
 	}
 	else
 	{
-		t0 = qc::bot_punch_pose(chest, self->offhandpos) != 0.0f;
+		t0 = qc::bot_punch_pose(self, chest, self->offhandpos) != 0.0f;
 		if (QI(t0))
 		{
 			// self.offhandpos = vr_botfist;
@@ -1920,7 +1907,7 @@ void bot_shoot ()
 		return;
 	}
 	// if(!bot_fire_ready())
-	t0 = qc::bot_fire_ready();
+	t0 = qc::bot_fire_ready(self);
 	if (!QI(t0))
 	{
 		// return; // QVR: its reaction to a new enemy, its pause between bursts (its skill's)
@@ -1945,7 +1932,7 @@ void bot_shoot ()
 }
 
 // frikbot/bot_fight.qc:867
-float bot_dual_pick (float mw, float mf)
+float bot_dual_pick (Ent self, float mw, float mf)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_dual_pick);
@@ -2016,7 +2003,7 @@ float bot_dual_pick (float mw, float mf)
 		}
 		w = ternary;
 		// if(w != mw && VR_WeaponUtil_EntHasWeapon(self, w) && VR_AG_Pairs(mw, mf, w, 0) && PlayerHasAmmoForWeapon(self, w, 0))
-		if (((w != mw && qc::VR_WeaponUtil_EntHasWeapon(G->self, w)) && qc::VR_AG_Pairs(mw, mf, w, 0.0f)) && qc::PlayerHasAmmoForWeapon(G->self, w, 0.0f))
+		if (((w != mw && qc::VR_WeaponUtil_EntHasWeapon(self, w)) && qc::VR_AG_Pairs(mw, mf, w, 0.0f)) && qc::PlayerHasAmmoForWeapon(self, w, 0.0f))
 		{
 			// return w;
 			return w;
@@ -2144,7 +2131,7 @@ void bot_offhand_ai ()
 	if (t13)
 	{
 		// float pick = bot_dual_pick(mw, mf);
-		pick = qc::bot_dual_pick(mw, mf);
+		pick = qc::bot_dual_pick(game::self (), mw, mf);
 		// if(pick != WID_FIST)
 		t13 = QI(pick != 0.0f);
 		if (t13)
@@ -2223,7 +2210,7 @@ void bot_offhand_ai ()
 			if (t20 && t22)
 			{
 				// bot_reach_start(en, vh, self.offhandpos);
-				qc::bot_reach_start(Ent (en), vh, E(G->self)->offhandpos);
+				qc::bot_reach_start(game::self (), Ent (en), vh, E(G->self)->offhandpos);
 				// return;
 				return;
 			}
@@ -2232,7 +2219,7 @@ void bot_offhand_ai ()
 		if (G->time >= (E(G->self)->vr_botpunch_end + G->cVR_Forcegrab_AfterFoe))
 		{
 			// bot_punch_start(en);
-			qc::bot_punch_start(Ent (en));
+			qc::bot_punch_start(game::self (), Ent (en));
 		}
 		// return;
 		return;
@@ -2297,7 +2284,7 @@ void bot_offhand_ai ()
 	if (best)
 	{
 		// bot_reach_start(best, 0, self.offhandpos);
-		qc::bot_reach_start(Ent (best), 0.0f, E(G->self)->offhandpos);
+		qc::bot_reach_start(game::self (), Ent (best), 0.0f, E(G->self)->offhandpos);
 	}
 	// };
 }
@@ -2332,7 +2319,7 @@ void bot_fight_style ()
 		return;
 	}
 	// if(!fisible(self.enemy))
-	t7 = QI(qc::fisible(self->enemy));
+	t7 = QI(qc::fisible(self, self->enemy));
 	if (!t7)
 	{
 		// self.enemy = world;
@@ -2377,7 +2364,7 @@ void bot_fight_style ()
 	}
 	else
 	{
-		qc::bot_weapon_switch(foedist);
+		qc::bot_weapon_switch(self, foedist);
 		// if(!(self.b_aiflags & (AI_PRECISION | AI_BLIND | AI_OBSTRUCTED)))
 	}
 	if (!QI((float)((int)self->b_aiflags & (int)161.0f)))
@@ -2397,7 +2384,7 @@ void bot_fight_style ()
 				if (t7)
 				{
 					// bot_start_topic(5);
-					qc::bot_start_topic(5.0f);
+					qc::bot_start_topic(self, 5.0f);
 					// self.b_chattime = 1;
 					self.set (&qfields::b_chattime, 1.0f);
 				}
@@ -2441,12 +2428,12 @@ void bot_fight_style ()
 			if (t7)
 			{
 				// frik_walkmove(v2);
-				qc::frik_walkmove(v2);
+				qc::frik_walkmove(self, v2);
 				// else
 				goto s432467;
 			}
 			// frik_walkmove(v1);
-			qc::frik_walkmove(v1);
+			qc::frik_walkmove(self, v1);
 			// else if(!(self.enemy.flags & FL_MONSTER))
 			goto s432467;
 		}
@@ -2455,26 +2442,26 @@ void bot_fight_style ()
 		if ((foedist + 32.0f) < v.x)
 		{
 			// frik_walkmove(self.origin - org);
-			qc::frik_walkmove(self->origin - org);
+			qc::frik_walkmove(self, self->origin - org);
 			// else if(foedist - 32 >  v_x)
 			goto s432467;
 		}
 		if ((foedist - 32.0f) > v.x)
 		{
 			// frik_walkmove(org - self.origin);
-			qc::frik_walkmove(org - self->origin);
+			qc::frik_walkmove(self, org - self->origin);
 			// else if(self.wallhug)
 			goto s432467;
 		}
 		if (self->wallhug != 0.0f)
 		{
 			// frik_walkmove(v_right);
-			qc::frik_walkmove(G->v_right);
+			qc::frik_walkmove(self, G->v_right);
 			// else
 			goto s432467;
 		}
 		// frik_walkmove(v_right * -1);
-		qc::frik_walkmove(G->v_right * -1.0f);
+		qc::frik_walkmove(self, G->v_right * -1.0f);
 		// };
 		return;
 	}
@@ -2517,7 +2504,7 @@ void bot_size_player ()
 void bot_dodge_stuff ()
 {
 	float *const qg = qcvm->globals;
-	qc::bot_dodge_stuff ();
+	qc::bot_dodge_stuff (game::self ());
 	QCPP_DONEG();
 }
 void weapon_range ()
@@ -2529,12 +2516,12 @@ void weapon_range ()
 void bot_has_usable ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::bot_has_usable (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::bot_has_usable (game::self (), F(OFS_PARM0));
 }
 void bot_melee_weapon ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::bot_melee_weapon ();
+	F(OFS_RETURN) = qc::bot_melee_weapon (game::self ());
 }
 void bot_pick_nth ()
 {
@@ -2544,13 +2531,13 @@ void bot_pick_nth ()
 void bot_clips_to_ammo ()
 {
 	float *const qg = qcvm->globals;
-	qc::bot_clips_to_ammo ();
+	qc::bot_clips_to_ammo (game::self ());
 	QCPP_DONEG();
 }
 void bot_can_fire ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::bot_can_fire (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::bot_can_fire (game::self (), F(OFS_PARM0));
 }
 void bot_pick_weapon ()
 {
@@ -2560,7 +2547,7 @@ void bot_pick_weapon ()
 void bot_weapon_switch ()
 {
 	float *const qg = qcvm->globals;
-	qc::bot_weapon_switch (F(OFS_PARM0));
+	qc::bot_weapon_switch (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void bot_by_skill ()
@@ -2606,13 +2593,13 @@ void bot_notice ()
 void bot_aim_point ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::bot_aim_point (Ent (I(OFS_PARM0)));
+	const glm::vec3 r = qc::bot_aim_point (game::self (), Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void bot_fire_ready ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::bot_fire_ready ();
+	F(OFS_RETURN) = qc::bot_fire_ready (game::self ());
 }
 void bot_windup ()
 {
@@ -2622,12 +2609,12 @@ void bot_windup ()
 void bot_blow_coming ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::bot_blow_coming (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::bot_blow_coming (game::self (), Ent (I(OFS_PARM0)));
 }
 void bot_parry_frame ()
 {
 	float *const qg = qcvm->globals;
-	qc::bot_parry_frame ();
+	qc::bot_parry_frame (game::self ());
 	QCPP_DONEG();
 }
 void bot_reach_point ()
@@ -2639,19 +2626,19 @@ void bot_reach_point ()
 void bot_reach_end ()
 {
 	float *const qg = qcvm->globals;
-	qc::bot_reach_end (F(OFS_PARM0));
+	qc::bot_reach_end (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void bot_reach_start ()
 {
 	float *const qg = qcvm->globals;
-	qc::bot_reach_start (Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2));
+	qc::bot_reach_start (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2));
 	QCPP_DONEG();
 }
 void bot_punch_start ()
 {
 	float *const qg = qcvm->globals;
-	qc::bot_punch_start (Ent (I(OFS_PARM0)));
+	qc::bot_punch_start (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void bot_reach_valid ()
@@ -2668,7 +2655,7 @@ void bot_reach_frame ()
 void bot_punch_pose ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::bot_punch_pose (QV(OFS_PARM0), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::bot_punch_pose (game::self (), QV(OFS_PARM0), QV(OFS_PARM1));
 }
 void bot_setvrfields ()
 {
@@ -2685,7 +2672,7 @@ void bot_shoot ()
 void bot_dual_pick ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::bot_dual_pick (F(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::bot_dual_pick (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 }
 void bot_offhand_ai ()
 {

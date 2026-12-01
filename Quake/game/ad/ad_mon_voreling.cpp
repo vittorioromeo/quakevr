@@ -168,7 +168,7 @@ void ad_voreling_idle1 ()
 	const FnFrame frame (fnum::ad_voreling_idle1);
 	// void() ad_voreling_idle1 =[ $idle1, ad_voreling_idle2 ] {ad_monster_idle_sound();ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_voreling_idle2);
-	qc::ad_monster_idle_sound ();
+	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_stand ();
 }
 
@@ -299,7 +299,7 @@ void ad_voreling_walk1 ()
 	const FnFrame frame (fnum::ad_voreling_walk1);
 	// void() ad_voreling_walk1 =[ $walk1, ad_voreling_walk2 ] {ad_monster_idle_sound();ad_ai_walk(4);};
 	QCPP_STATE(34.0f, G->ad_voreling_walk2);
-	qc::ad_monster_idle_sound ();
+	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_walk (4.0f);
 }
 
@@ -310,7 +310,7 @@ void ad_voreling_walk2 ()
 	const FnFrame frame (fnum::ad_voreling_walk2);
 	// void() ad_voreling_walk2 =[ $walk2, ad_voreling_walk3 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(3);};
 	QCPP_STATE(35.0f, G->ad_voreling_walk3);
-	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
 	qc::ad_ai_walk (3.0f);
 }
 
@@ -365,7 +365,7 @@ void ad_voreling_runpause ()
 		QCALLD(E(G->self)->ad_th_run);
 	}
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F(OFS_RETURN) = qc::ad_range_distance(Ent (QI(E(G->self)->enemy.bits ())), G->cVR_OffHand);
+	F(OFS_RETURN) = qc::ad_range_distance(game::self (), Ent (QI(E(G->self)->enemy.bits ())), G->cVR_OffHand);
 	game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) self.ad_th_run();
 	if (E(G->self)->ad_enemydist < G->VR_HANDGUARD_MAIN_)
@@ -557,11 +557,11 @@ void ad_voreling_run1 ()
 	QCPP_STATE(39.0f, G->ad_voreling_run2);
 	game::self ().set (&qfields::ad_movespeed, 0.0f);
 	// ad_monster_idle_sound();
-	qc::ad_monster_idle_sound();
+	qc::ad_monster_idle_sound(game::self ());
 	// ad_voreling_checkpause(8);
 	qc::ad_voreling_checkpause(8.0f);
 	// ad_ai_resetangles();
-	qc::ad_ai_resetangles();
+	qc::ad_ai_resetangles(game::self ());
 	// };
 }
 
@@ -572,7 +572,7 @@ void ad_voreling_run2 ()
 	const FnFrame frame (fnum::ad_voreling_run2);
 	// void() ad_voreling_run2 =[ $run2, ad_voreling_run3 ] {ad_monster_footstep(ad_FALSE); ad_voreling_checkpause(6);};
 	QCPP_STATE(40.0f, G->ad_voreling_run3);
-	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
 	qc::ad_voreling_checkpause (6.0f);
 }
 
@@ -613,7 +613,7 @@ void ad_voreling_run6 ()
 	const FnFrame frame (fnum::ad_voreling_run6);
 	// void() ad_voreling_run6 =[ $run2, ad_voreling_run7 ] {ad_monster_footstep(ad_FALSE); ad_voreling_checkpause(6);};
 	QCPP_STATE(40.0f, G->ad_voreling_run7);
-	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
 	qc::ad_voreling_checkpause (6.0f);
 }
 
@@ -644,8 +644,8 @@ void ad_voreling_slide1 ()
 	const FnFrame frame (fnum::ad_voreling_slide1);
 	// void() ad_voreling_slide1 =[ $walk1,  ad_voreling_slide2 ] {ad_ai_run_slide(6); ad_monster_idle_sound();};
 	QCPP_STATE(34.0f, G->ad_voreling_slide2);
-	qc::ad_ai_run_slide (6.0f);
-	qc::ad_monster_idle_sound ();
+	qc::ad_ai_run_slide (game::self (), 6.0f);
+	qc::ad_monster_idle_sound (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:127
@@ -655,7 +655,7 @@ void ad_voreling_slide2 ()
 	const FnFrame frame (fnum::ad_voreling_slide2);
 	// void() ad_voreling_slide2 =[ $walk2,  ad_voreling_slide3 ] {ad_ai_run_slide(4);};
 	QCPP_STATE(35.0f, G->ad_voreling_slide3);
-	qc::ad_ai_run_slide (4.0f);
+	qc::ad_ai_run_slide (game::self (), 4.0f);
 }
 
 // ad/ad_mon_voreling.qc:128
@@ -665,7 +665,7 @@ void ad_voreling_slide3 ()
 	const FnFrame frame (fnum::ad_voreling_slide3);
 	// void() ad_voreling_slide3 =[ $walk3,  ad_voreling_slide4 ] {ad_ai_run_slide(6);};
 	QCPP_STATE(36.0f, G->ad_voreling_slide4);
-	qc::ad_ai_run_slide (6.0f);
+	qc::ad_ai_run_slide (game::self (), 6.0f);
 }
 
 // ad/ad_mon_voreling.qc:129
@@ -675,7 +675,7 @@ void ad_voreling_slide4 ()
 	const FnFrame frame (fnum::ad_voreling_slide4);
 	// void() ad_voreling_slide4 =[ $walk4,  ad_voreling_slide5 ] {ad_ai_run_slide(4);};
 	QCPP_STATE(37.0f, G->ad_voreling_slide5);
-	qc::ad_ai_run_slide (4.0f);
+	qc::ad_ai_run_slide (game::self (), 4.0f);
 }
 
 // ad/ad_mon_voreling.qc:130
@@ -689,11 +689,10 @@ void ad_voreling_slide5 ()
 }
 
 // ad/ad_mon_voreling.qc:136
-void ad_voreling_spitacid (float ad_sideang)
+void ad_voreling_spitacid (Ent self, float ad_sideang)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_spitacid);
-	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_ang, ad_dir, ad_avel, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
@@ -710,7 +709,7 @@ void ad_voreling_spitacid (float ad_sideang)
 	// if (ad_sideang < 0) sound (self, ad_CHAN_WEAPON, "voreling/hiss2.wav", 1, ad_ATTN_NORM);
 	if (ad_sideang < 0.0f)
 	{
-		qc::sound(G->self, G->TRUE_, QSTRS(69603, "voreling/hiss2.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->TRUE_, QSTRS(69603, "voreling/hiss2.wav"), 1.0f, G->TRUE_);
 	}
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
@@ -728,47 +727,44 @@ void ad_voreling_spitacid (float ad_sideang)
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
 	ad_avel = qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand);
 	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_VORE);
-	qc::ad_Launch_Grenade(ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_VORE);
+	qc::ad_Launch_Grenade(self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_VORE);
 	// };
 }
 
 // ad/ad_mon_voreling.qc:161
-void ad_voreling_spit1 ()
+void ad_voreling_spit1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_spit1);
-	const Ent self = game::self ();
 	// void() ad_voreling_spit1 = [ $pain1, ad_voreling_spit2 ] {ad_ai_face();
 	QCPP_STATE(56.0f, G->ad_voreling_spit2);
-	qc::ad_ai_face();
+	qc::ad_ai_face(self);
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, ad_SPEED_VORELING); };
-	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self, G->IID_LAVA_NAILGUN_, self->origin, E(self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
 }
 
 // ad/ad_mon_voreling.qc:163
-void ad_voreling_spit2 ()
+void ad_voreling_spit2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_spit2);
-	const Ent self = game::self ();
 	// void() ad_voreling_spit2 = [ $pain2, ad_voreling_spit3 ] {ad_ai_face();
 	QCPP_STATE(57.0f, G->ad_voreling_spit3);
-	qc::ad_ai_face();
+	qc::ad_ai_face(self);
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_VORELING); };
-	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self, self->ad_attack_elev, self->origin, E(self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
 }
 
 // ad/ad_mon_voreling.qc:165
-void ad_voreling_spit3 ()
+void ad_voreling_spit3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_spit3);
-	const Ent self = game::self ();
 	// void() ad_voreling_spit3 = [ $bite1, ad_voreling_spit4 ] {ad_ai_face();
 	QCPP_STATE(49.0f, G->ad_voreling_spit4);
-	qc::ad_ai_face();
+	qc::ad_ai_face(self);
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_VORELING); };
-	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self->ad_attack_elev, self->origin, E(self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
+	self.set (&qfields::ad_attack_elev, qc::ad_SUB_Elevation(self, self->ad_attack_elev, self->origin, E(self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
 }
 
 // ad/ad_mon_voreling.qc:167
@@ -780,13 +776,13 @@ void ad_voreling_spit4 ()
 	// void() ad_voreling_spit4 = [ $bite2, ad_voreling_spit5 ] {
 	QCPP_STATE(50.0f, G->ad_voreling_spit5);
 	// if (VR_AimCone_Wait(ad_voreling_spit4, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_voreling_spit4, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(game::self (), G->ad_voreling_spit4, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
 	}
 	// ad_voreling_spitacid(-0.1);};
-	qc::ad_voreling_spitacid(-0.100000001f);
+	qc::ad_voreling_spitacid(game::self (), -0.100000001f);
 }
 
 // ad/ad_mon_voreling.qc:170
@@ -796,7 +792,7 @@ void ad_voreling_spit5 ()
 	const FnFrame frame (fnum::ad_voreling_spit5);
 	// void() ad_voreling_spit5 = [ $bite3, ad_voreling_spit6 ] {ad_voreling_spitacid(0);};
 	QCPP_STATE(51.0f, G->ad_voreling_spit6);
-	qc::ad_voreling_spitacid (0.0f);
+	qc::ad_voreling_spitacid (game::self (), 0.0f);
 }
 
 // ad/ad_mon_voreling.qc:171
@@ -806,7 +802,7 @@ void ad_voreling_spit6 ()
 	const FnFrame frame (fnum::ad_voreling_spit6);
 	// void() ad_voreling_spit6 = [ $bite4, ad_voreling_spit7 ] {ad_voreling_spitacid(0.1);};
 	QCPP_STATE(52.0f, G->ad_voreling_spit7);
-	qc::ad_voreling_spitacid (0.100000001f);
+	qc::ad_voreling_spitacid (game::self (), 0.100000001f);
 }
 
 // ad/ad_mon_voreling.qc:172
@@ -854,11 +850,11 @@ void ad_voreling_melee ()
 		return;
 	}
 	// ad_ai_charge(10);          // Get closer for extra bite
-	qc::ad_ai_charge(10.0f);
+	qc::ad_ai_charge(game::self (), 10.0f);
 	// ad_ai_damagebreakable(10);        // Damage any breakables
 	qc::ad_ai_damagebreakable(10.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEVORELING,ad_FALSE), ad_FALSE, ad_FALSE)) return; // Too far away // AD support: reach and melee arc (fight.qc V
-	F(OFS_PARM0) = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
+	F(OFS_PARM0) = qc::ad_ai_checkmelee(game::self (), G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
 	F(OFS_PARM1) = G->cVR_OffHand;
 	F(OFS_PARM2) = G->cVR_OffHand;
 	QCPP_CALL(587129, 3, qct::VR_MeleeBlow);
@@ -906,7 +902,7 @@ void ad_voreling_bite1 ()
 	const FnFrame frame (fnum::ad_voreling_bite1);
 	// void() ad_voreling_bite1 =[ $bite1, ad_voreling_bite2 ] {ad_ai_face();};
 	QCPP_STATE(49.0f, G->ad_voreling_bite2);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:208
@@ -916,7 +912,7 @@ void ad_voreling_bite2 ()
 	const FnFrame frame (fnum::ad_voreling_bite2);
 	// void() ad_voreling_bite2 =[ $bite2, ad_voreling_bite3 ] {ad_ai_face();};
 	QCPP_STATE(50.0f, G->ad_voreling_bite3);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:209
@@ -926,7 +922,7 @@ void ad_voreling_bite3 ()
 	const FnFrame frame (fnum::ad_voreling_bite3);
 	// void() ad_voreling_bite3 =[ $bite3, ad_voreling_bite4 ] {ad_ai_face();};
 	QCPP_STATE(51.0f, G->ad_voreling_bite4);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:210
@@ -949,16 +945,15 @@ void ad_voreling_bite5 ()
 }
 
 // ad/ad_mon_voreling.qc:212
-void ad_voreling_bite6 ()
+void ad_voreling_bite6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_bite6);
-	const Ent self = game::self ();
 	float t0, t1;
 	// void() ad_voreling_bite6 =[ $bite6, ad_voreling_bite7 ] {
 	QCPP_STATE(54.0f, G->ad_voreling_bite7);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEVORELING,ad_FALSE) && self.enemy.health > 0) self.think = ad_voreling_bite2;};
-	t0 = qc::ad_ai_checkmelee(G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
+	t0 = qc::ad_ai_checkmelee(self, G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
@@ -1042,18 +1037,17 @@ void ad_Voreling_JumpTouch ()
 }
 
 // ad/ad_mon_voreling.qc:257
-void ad_voreling_leap1 ()
+void ad_voreling_leap1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_leap1);
-	const Ent self = game::self ();
 	// void() ad_voreling_leap1 =[ $jump1, ad_voreling_leap2 ] {ad_ai_face();
 	QCPP_STATE(43.0f, G->ad_voreling_leap2);
-	qc::ad_ai_face();
+	qc::ad_ai_face(self);
 	// self.jump_flag = time + ad_MONAI_JUMPTIMEOUT; // Stop jumping so much
 	self.set (&qfields::jump_flag, G->time + G->VR_ATT_DAGGER_);
 	// ad_monster_idle_sound();
-	qc::ad_monster_idle_sound();
+	qc::ad_monster_idle_sound(self);
 	// };
 }
 
@@ -1064,21 +1058,20 @@ void ad_voreling_leap2 ()
 	const FnFrame frame (fnum::ad_voreling_leap2);
 	// void() ad_voreling_leap2 =[ $jump2, ad_voreling_leap3 ] {ad_ai_face();};
 	QCPP_STATE(44.0f, G->ad_voreling_leap3);
-	qc::ad_ai_face ();
+	qc::ad_ai_face (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:262
-void ad_voreling_leap3 ()
+void ad_voreling_leap3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_leap3);
-	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
 	// void() ad_voreling_leap3 =[ $jump3, ad_voreling_leap4 ] {
 	QCPP_STATE(45.0f, G->ad_voreling_leap4);
 	// ad_ai_face();
-	qc::ad_ai_face();
+	qc::ad_ai_face(self);
 	// self.jump_flag = time + ad_MONAI_JUMPTIMEOUT; // Stop jumping so much
 	self.set (&qfields::jump_flag, G->time + G->VR_ATT_DAGGER_);
 	// self.touch = ad_Voreling_JumpTouch;
@@ -1090,7 +1083,7 @@ void ad_voreling_leap3 ()
 	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
 	self.set (&qfields::velocity, v0);
 	// self.origin_z = self.origin_z + 4;
-	QSETF(G->self, fld::origin_z, 587297, self->origin.z + 4.0f);
+	QSETF(self, fld::origin_z, 587297, self->origin.z + 4.0f);
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
 	self.set (&qfields::flags, t0);
@@ -1118,11 +1111,10 @@ void ad_voreling_leap5 ()
 }
 
 // ad/ad_mon_voreling.qc:276
-void ad_voreling_leap6 ()
+void ad_voreling_leap6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_leap6);
-	const Ent self = game::self ();
 	float t0, t1;
 	// void() ad_voreling_leap6 =[ $jump6, ad_voreling_leap7 ] {
 	QCPP_STATE(48.0f, G->ad_voreling_leap7);
@@ -1153,7 +1145,7 @@ void ad_voreling_leap7 ()
 	const FnFrame frame (fnum::ad_voreling_leap7);
 	// void() ad_voreling_leap7 =[ $jump3, ad_voreling_leap8 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(45.0f, G->ad_voreling_leap8);
-	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
 }
 
 // ad/ad_mon_voreling.qc:286
@@ -1163,7 +1155,7 @@ void ad_voreling_leap8 ()
 	const FnFrame frame (fnum::ad_voreling_leap8);
 	// void() ad_voreling_leap8 =[ $jump2, ad_voreling_leap9 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(44.0f, G->ad_voreling_leap9);
-	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
 }
 
 // ad/ad_mon_voreling.qc:287
@@ -1173,7 +1165,7 @@ void ad_voreling_leap9 ()
 	const FnFrame frame (fnum::ad_voreling_leap9);
 	// void() ad_voreling_leap9 =[ $jump1, ad_voreling_run1 ] {ad_ai_resetangles();};
 	QCPP_STATE(43.0f, G->ad_voreling_run1);
-	qc::ad_ai_resetangles ();
+	qc::ad_ai_resetangles (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:292
@@ -1183,7 +1175,7 @@ void ad_voreling_idleup1 ()
 	const FnFrame frame (fnum::ad_voreling_idleup1);
 	// void() ad_voreling_idleup1 =[ $idleup1, ad_voreling_idleup2] {ad_monster_idle_sound();ad_ai_stand();};
 	QCPP_STATE(13.0f, G->ad_voreling_idleup2);
-	qc::ad_monster_idle_sound ();
+	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_stand ();
 }
 
@@ -1238,14 +1230,13 @@ void ad_voreling_idleup6 ()
 }
 
 // ad/ad_mon_voreling.qc:301
-void ad_voreling_droptouch ()
+void ad_voreling_droptouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_droptouch);
-	const Ent self = game::self ();
 	float t0;
 	// if (!checkbottom(self)) {
-	t0 = bi::checkbottom (G->self);
+	t0 = bi::checkbottom (self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -1254,9 +1245,9 @@ void ad_voreling_droptouch ()
 			// self.flags = self.flags - ad_FL_ONGROUND;
 			self.set (&qfields::flags, self->flags - G->FL_ONGROUND_);
 			// self.origin_z = self.origin_z + 8;
-			QSETF(G->self, fld::origin_z, 587378, self->origin.z + 8.0f);
+			QSETF(self, fld::origin_z, 587378, self->origin.z + 8.0f);
 			// setorigin(self, self.origin); // raise up
-			bi::setorigin (G->self, self->origin);
+			bi::setorigin (self, self->origin);
 			// self.ad_attack_timer = time + 1; // reset timer
 			self.set (&qfields::ad_attack_timer, G->time + 1.0f);
 			// makevectors (self.angles);
@@ -1272,19 +1263,19 @@ void ad_voreling_droptouch ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
-	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.view_ofs = '0 0 0';
 	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.view_ofs_z = self.maxs_z*0.5;
-	QSETF(G->self, fld::view_ofs_z, 587405, self->maxs.z * 0.5f);
+	QSETF(self, fld::view_ofs_z, 587405, self->maxs.z * 0.5f);
 	// self.touch = ad_SUB_Null;   // No more jump touching
 	self.set (&qfields::touch, G->ad_SUB_Null);
 	// ad_FoundHuntTarget(ad_TRUE);   // Setup goals and warn other monsters
-	qc::ad_FoundHuntTarget(G->TRUE_);
+	qc::ad_FoundHuntTarget(self, G->TRUE_);
 	// if (self.enemy.flags & ad_FL_CLIENT) ad_monster_sightsound();
 	if ((float)((int)E(self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
-		qc::ad_monster_sightsound();
+		qc::ad_monster_sightsound(self);
 	}
 	// self.ad_th_stand = ad_voreling_idle1;
 	self.set (&qfields::ad_th_stand, G->ad_voreling_idle1);
@@ -1358,27 +1349,25 @@ void ad_voreling_drop4 ()
 }
 
 // ad/ad_mon_voreling.qc:352
-void ad_voreling_drop5 ()
+void ad_voreling_drop5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_drop5);
-	const Ent self = game::self ();
 	// void() ad_voreling_drop5 =[ $drop5, ad_voreling_drop5 ] {
 	QCPP_STATE(23.0f, G->ad_voreling_drop5);
 	// if (self.ad_attack_timer < time || self.velocity_z == 0) ad_voreling_droptouch();
 	if (self->ad_attack_timer < G->time || self->velocity.z == 0.0f)
 	{
-		qc::ad_voreling_droptouch();
+		qc::ad_voreling_droptouch(self);
 	}
 	// };
 }
 
 // ad/ad_mon_voreling.qc:358
-void ad_voreling_wakeup ()
+void ad_voreling_wakeup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_wakeup);
-	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -1397,15 +1386,15 @@ void ad_voreling_wakeup ()
 	// if (ad_engine == ad_ENG_FITZ) self.origin_z = self.origin_z - 8;
 	if (G->ad_engine == G->TRUE_)
 	{
-		QSETF(G->self, fld::origin_z, 587489, self->origin.z - 8.0f);
+		QSETF(self, fld::origin_z, 587489, self->origin.z - 8.0f);
 		// else self.origin_z = self.origin_z - 32; // Unstick from ceiling
 	}
 	else
 	{
-		QSETF(G->self, fld::origin_z, 587494, self->origin.z - 32.0f);
+		QSETF(self, fld::origin_z, 587494, self->origin.z - 32.0f);
 		// setorigin(self, self.origin);  // Move down slightly
 	}
-	bi::setorigin (G->self, self->origin);
+	bi::setorigin (self, self->origin);
 	// self.movetype = ad_MOVETYPE_TOSS;  // Affected by gravity
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.solid = ad_SOLID_SLIDEBOX;
@@ -1417,7 +1406,7 @@ void ad_voreling_wakeup ()
 	// self.ad_pain_finished = time + 1.5; // No pain
 	self.set (&qfields::ad_pain_finished, G->time + 1.5f);
 	// ad_SUB_AttackFinished(2 + random()); // No attacking
-	qc::ad_SUB_AttackFinished(2.0f + qbi::random());
+	qc::ad_SUB_AttackFinished(self, 2.0f + qbi::random());
 	// makevectors (self.angles);   // Move towards face direction
 	bi::makevectors (self->angles);
 	// self.velocity = v_forward * 50;  // Slight nudge forward
@@ -1439,15 +1428,14 @@ void ad_voreling_wakeup ()
 }
 
 // ad/ad_mon_voreling.qc:394
-void ad_voreling_growangle ()
+void ad_voreling_growangle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_growangle);
-	const Ent self = game::self ();
 	float t0;
 	// void() ad_voreling_growangle = {self.angles_y = self.angles_y + self.lefty;};
 	t0 = self->angles.y + self->lefty;
-	QSETF(G->self, fld::angles_y, 587534, t0);
+	QSETF(self, fld::angles_y, 587534, t0);
 }
 
 // ad/ad_mon_voreling.qc:395
@@ -1466,7 +1454,7 @@ void ad_voreling_grow2 ()
 	const FnFrame frame (fnum::ad_voreling_grow2);
 	// void() ad_voreling_grow2 = [ $grow2, ad_voreling_grow3 ] {ad_voreling_growangle();};
 	QCPP_STATE(25.0f, G->ad_voreling_grow3);
-	qc::ad_voreling_growangle ();
+	qc::ad_voreling_growangle (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:397
@@ -1476,7 +1464,7 @@ void ad_voreling_grow3 ()
 	const FnFrame frame (fnum::ad_voreling_grow3);
 	// void() ad_voreling_grow3 = [ $grow3, ad_voreling_grow4 ] {ad_voreling_growangle();};
 	QCPP_STATE(26.0f, G->ad_voreling_grow4);
-	qc::ad_voreling_growangle ();
+	qc::ad_voreling_growangle (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:398
@@ -1486,7 +1474,7 @@ void ad_voreling_grow4 ()
 	const FnFrame frame (fnum::ad_voreling_grow4);
 	// void() ad_voreling_grow4 = [ $grow4, ad_voreling_grow5 ] {ad_voreling_growangle();};
 	QCPP_STATE(27.0f, G->ad_voreling_grow5);
-	qc::ad_voreling_growangle ();
+	qc::ad_voreling_growangle (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:399
@@ -1496,7 +1484,7 @@ void ad_voreling_grow5 ()
 	const FnFrame frame (fnum::ad_voreling_grow5);
 	// void() ad_voreling_grow5 = [ $grow5, ad_voreling_grow6 ] {ad_voreling_growangle();};
 	QCPP_STATE(28.0f, G->ad_voreling_grow6);
-	qc::ad_voreling_growangle ();
+	qc::ad_voreling_growangle (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:400
@@ -1506,7 +1494,7 @@ void ad_voreling_grow6 ()
 	const FnFrame frame (fnum::ad_voreling_grow6);
 	// void() ad_voreling_grow6 = [ $grow6, ad_voreling_grow7 ] {ad_voreling_growangle();};
 	QCPP_STATE(29.0f, G->ad_voreling_grow7);
-	qc::ad_voreling_growangle ();
+	qc::ad_voreling_growangle (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:401
@@ -1516,7 +1504,7 @@ void ad_voreling_grow7 ()
 	const FnFrame frame (fnum::ad_voreling_grow7);
 	// void() ad_voreling_grow7 = [ $grow7, ad_voreling_grow8 ] {ad_voreling_growangle();};
 	QCPP_STATE(30.0f, G->ad_voreling_grow8);
-	qc::ad_voreling_growangle ();
+	qc::ad_voreling_growangle (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:402
@@ -1526,7 +1514,7 @@ void ad_voreling_grow8 ()
 	const FnFrame frame (fnum::ad_voreling_grow8);
 	// void() ad_voreling_grow8 = [ $grow8, ad_voreling_grow9 ] {ad_voreling_growangle();};
 	QCPP_STATE(31.0f, G->ad_voreling_grow9);
-	qc::ad_voreling_growangle ();
+	qc::ad_voreling_growangle (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:403
@@ -1536,7 +1524,7 @@ void ad_voreling_grow9 ()
 	const FnFrame frame (fnum::ad_voreling_grow9);
 	// void() ad_voreling_grow9 = [ $grow9, ad_voreling_grow10] {ad_voreling_growangle();};
 	QCPP_STATE(32.0f, G->ad_voreling_grow10);
-	qc::ad_voreling_growangle ();
+	qc::ad_voreling_growangle (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:404
@@ -1562,7 +1550,7 @@ void ad_voreling_grow10 ()
 	t0 = self->angles.y + self->lefty;
 	QSETF(G->self, fld::angles_y, 587578, t0);
 	// ad_FoundHuntTarget(ad_TRUE);
-	qc::ad_FoundHuntTarget(G->TRUE_);
+	qc::ad_FoundHuntTarget(self, G->TRUE_);
 	// self.ad_th_stand = ad_voreling_idle1;
 	self.set (&qfields::ad_th_stand, G->ad_voreling_idle1);
 	// self.ad_th_walk = ad_voreling_walk1;
@@ -1588,11 +1576,10 @@ void ad_voreling_grow10 ()
 }
 
 // ad/ad_mon_voreling.qc:433
-void ad_voreling_grow ()
+void ad_voreling_grow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_grow);
-	const Ent self = game::self ();
 	int t0;
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run  = ad_SUB_Null;
 	self.set (&qfields::ad_th_run, G->ad_SUB_Null);
@@ -1610,7 +1597,7 @@ void ad_voreling_grow ()
 		self.set (&qfields::lefty, -36.0f);
 		// ad_monster_sightsound();
 	}
-	qc::ad_monster_sightsound();
+	qc::ad_monster_sightsound(self);
 	// ad_voreling_grow1();
 	qc::ad_voreling_grow1();
 	// };
@@ -1635,28 +1622,27 @@ void ad_voreling_pain2 ()
 }
 
 // ad/ad_mon_voreling.qc:448
-void ad_voreling_pain (Ent, Ent ad_attacker, float ad_damage)
+void ad_voreling_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_pain);
-	const Ent self = game::self ();
 	// if (self.spawnflags & ad_MON_VORELING_CEILING) {
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// ad_voreling_wakeup();
-		qc::ad_voreling_wakeup();
+		qc::ad_voreling_wakeup(self);
 		// return;
 		return;
 	}
 	// ad_monster_pain_check(ad_attacker, ad_damage);
-	qc::ad_monster_pain_check(ad_attacker, ad_damage);
+	qc::ad_monster_pain_check(self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// if (self.ad_pain_check == 1) ad_voreling_pain1();
@@ -1727,7 +1713,7 @@ void ad_voreling_die5 ()
 	const FnFrame frame (fnum::ad_voreling_die5);
 	// void() ad_voreling_die5 =[ $death5, ad_voreling_die6 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(62.0f, G->ad_voreling_die6);
-	qc::ad_monster_death_postcheck ();
+	qc::ad_monster_death_postcheck (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:481
@@ -1737,7 +1723,7 @@ void ad_voreling_die6 ()
 	const FnFrame frame (fnum::ad_voreling_die6);
 	// void() ad_voreling_die6 =[ $death6, ad_voreling_die6 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(63.0f, G->ad_voreling_die6);
-	qc::ad_monster_deadbody_check ();
+	qc::ad_monster_deadbody_check (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:484
@@ -1796,7 +1782,7 @@ void ad_voreling_dieB6 ()
 	const FnFrame frame (fnum::ad_voreling_dieB6);
 	// void() ad_voreling_dieB6 =[ $deathB6, ad_voreling_dieB7 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(69.0f, G->ad_voreling_dieB7);
-	qc::ad_monster_death_postcheck ();
+	qc::ad_monster_death_postcheck (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:491
@@ -1806,7 +1792,7 @@ void ad_voreling_dieB7 ()
 	const FnFrame frame (fnum::ad_voreling_dieB7);
 	// void() ad_voreling_dieB7 =[ $deathB7, ad_voreling_dieB7 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(70.0f, G->ad_voreling_dieB7);
-	qc::ad_monster_deadbody_check ();
+	qc::ad_monster_deadbody_check (game::self ());
 }
 
 // ad/ad_mon_voreling.qc:495
@@ -1853,7 +1839,7 @@ void ad_monster_voreling ()
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F(OFS_RETURN) = qc::ad_monster_checkspawn();
+	F(OFS_RETURN) = qc::ad_monster_checkspawn(self);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return;
@@ -2455,25 +2441,25 @@ void ad_voreling_slide5 ()
 void ad_voreling_spitacid ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_spitacid (F(OFS_PARM0));
+	qc::ad_voreling_spitacid (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void ad_voreling_spit1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_spit1 ();
+	qc::ad_voreling_spit1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_voreling_spit2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_spit2 ();
+	qc::ad_voreling_spit2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_voreling_spit3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_spit3 ();
+	qc::ad_voreling_spit3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_voreling_spit4 ()
@@ -2551,7 +2537,7 @@ void ad_voreling_bite5 ()
 void ad_voreling_bite6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_bite6 ();
+	qc::ad_voreling_bite6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_voreling_bite7 ()
@@ -2569,7 +2555,7 @@ void ad_Voreling_JumpTouch ()
 void ad_voreling_leap1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_leap1 ();
+	qc::ad_voreling_leap1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_voreling_leap2 ()
@@ -2581,7 +2567,7 @@ void ad_voreling_leap2 ()
 void ad_voreling_leap3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_leap3 ();
+	qc::ad_voreling_leap3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_voreling_leap4 ()
@@ -2599,7 +2585,7 @@ void ad_voreling_leap5 ()
 void ad_voreling_leap6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_leap6 ();
+	qc::ad_voreling_leap6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_voreling_leap7 ()
@@ -2659,7 +2645,7 @@ void ad_voreling_idleup6 ()
 void ad_voreling_droptouch ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_droptouch ();
+	qc::ad_voreling_droptouch (game::self ());
 	QCPP_DONEG();
 }
 void ad_voreling_drop1 ()
@@ -2689,19 +2675,19 @@ void ad_voreling_drop4 ()
 void ad_voreling_drop5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_drop5 ();
+	qc::ad_voreling_drop5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_voreling_wakeup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_wakeup ();
+	qc::ad_voreling_wakeup (game::self ());
 	QCPP_DONEG();
 }
 void ad_voreling_growangle ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_growangle ();
+	qc::ad_voreling_growangle (game::self ());
 	QCPP_DONEG();
 }
 void ad_voreling_grow1 ()
@@ -2767,7 +2753,7 @@ void ad_voreling_grow10 ()
 void ad_voreling_grow ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_grow ();
+	qc::ad_voreling_grow (game::self ());
 	QCPP_DONEG();
 }
 void ad_voreling_pain1 ()
@@ -2785,7 +2771,7 @@ void ad_voreling_pain2 ()
 void ad_voreling_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	qc::ad_voreling_pain (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_voreling_die1 ()

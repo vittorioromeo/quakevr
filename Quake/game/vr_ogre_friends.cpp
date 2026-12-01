@@ -36,11 +36,10 @@ namespace qc
 {
 
 // vr_ogre_friends.qc:17
-Ent VR_Ogre_FriendOnLob (float deg)
+Ent VR_Ogre_FriendOnLob (Ent self, float deg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Ogre_FriendOnLob);
-	const Ent self = game::self ();
 	float i, ternary, ternary_77509;
 	int probe;
 	glm::vec3 vel, ternary_77506;
@@ -48,7 +47,7 @@ Ent VR_Ogre_FriendOnLob (float deg)
 	// entity probe = spawn();
 	probe = bi::spawn ().ofs ();
 	// OgreGrenadeAim(probe);
-	qc::OgreGrenadeAim(Ent (probe));
+	qc::OgreGrenadeAim(self, Ent (probe));
 	// vector vel = probe.velocity;
 	vel = E(probe)->velocity;
 	// remove(probe);
@@ -100,11 +99,10 @@ Ent VR_Ogre_FriendOnLob (float deg)
 }
 
 // vr_ogre_friends.qc:36
-Ent VR_Ogre_FriendInWay ()
+Ent VR_Ogre_FriendInWay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Ogre_FriendInWay);
-	const Ent self = game::self ();
 	float t1 = F(87042); // (read before written on a path: the VM's slot)
 	float deg, d, ternary;
 	int t0;
@@ -126,7 +124,7 @@ Ent VR_Ogre_FriendInWay ()
 	if (!QI(self->vr_mg3_mon))
 	{
 		// return VR_Ogre_FriendOnLob(deg);
-		return qc::VR_Ogre_FriendOnLob(deg);
+		return qc::VR_Ogre_FriendOnLob(self, deg);
 	}
 	// float d = vlen(self.enemy.origin - self.origin);
 	d = qbi::vlen(E(self->enemy)->origin - self->origin);
@@ -144,11 +142,10 @@ Ent VR_Ogre_FriendInWay ()
 }
 
 // vr_ogre_friends.qc:53
-float VR_Ogre_FriendHold ()
+float VR_Ogre_FriendHold (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Ogre_FriendHold);
-	const Ent self = game::self ();
 	float care, giveup, t0, t1;
 	// float care = cvar_hget(cvarh_vr_ogre_friendly_care);
 	care = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_care);
@@ -163,7 +160,7 @@ float VR_Ogre_FriendHold ()
 	// float giveup = cvar_hget(cvarh_vr_ogre_friendly_giveup);
 	giveup = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_giveup);
 	// if(!VR_AI_FriendCare(VR_Ogre_FriendInWay(), care, giveup, cvar_hget(cvarh_vr_ogre_friendly_step), max(2, giveup)))
-	t0 = qc::VR_Ogre_FriendInWay().bits ();
+	t0 = qc::VR_Ogre_FriendInWay(self).bits ();
 	t1 = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_step);
 	t0 = qc::VR_AI_FriendCare(self, Ent (QI(t0)), care, giveup, t1, qbi::max_(2.0f, giveup));
 	if (!QI(t0))
@@ -188,11 +185,10 @@ float VR_Ogre_FriendHold ()
 }
 
 // vr_ogre_friends.qc:76
-void VR_Ogre_FriendStepOver ()
+void VR_Ogre_FriendStepOver (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Ogre_FriendStepOver);
-	const Ent self = game::self ();
 	float t1 = F(87042); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(self.vr_ag_ff_until > 0 && time >= self.vr_ag_ff_until && self.attack_state == AS_SLIDING)
@@ -218,22 +214,22 @@ namespace qct
 void VR_Ogre_FriendOnLob ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Ogre_FriendOnLob (F(OFS_PARM0)).ofs ();
+	I(OFS_RETURN) = qc::VR_Ogre_FriendOnLob (game::self (), F(OFS_PARM0)).ofs ();
 }
 void VR_Ogre_FriendInWay ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Ogre_FriendInWay ().ofs ();
+	I(OFS_RETURN) = qc::VR_Ogre_FriendInWay (game::self ()).ofs ();
 }
 void VR_Ogre_FriendHold ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Ogre_FriendHold ();
+	F(OFS_RETURN) = qc::VR_Ogre_FriendHold (game::self ());
 }
 void VR_Ogre_FriendStepOver ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Ogre_FriendStepOver ();
+	qc::VR_Ogre_FriendStepOver (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

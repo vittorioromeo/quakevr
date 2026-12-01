@@ -45,7 +45,7 @@ namespace qc
 {
 
 // vr_limbs_wear_test.qc:20
-float VR_Limb_WearTestAimAt (Ent m, glm::vec3 xAt, float xPiece)
+float VR_Limb_WearTestAimAt (Ent self, Ent m, glm::vec3 xAt, float xPiece)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_WearTestAimAt);
@@ -72,7 +72,7 @@ float VR_Limb_WearTestAimAt (Ent m, glm::vec3 xAt, float xPiece)
 			// vector dir = normalize(xAt - from);
 			dir = qbi::normalize(xAt - from);
 			// traceline(from, xAt + dir * 8, MOVE_HITMODEL | MOVE_HITGIBS, self);
-			bi::traceline (from, xAt + (dir * 8.0f), 768.0f, G->self);
+			bi::traceline (from, xAt + (dir * 8.0f), 768.0f, self);
 			// if(trace_ent == m && !trace_startsolid && VR_Limb_WearPiece(m, trace_endpos) == xPiece)
 			t1 = !G->trace_startsolid;
 			t0 = (G->trace_ent == m) && t1;
@@ -109,7 +109,7 @@ float VR_Limb_WearTestAim (Ent m, glm::vec3 xAt, float xPiece)
 	float t0;
 	glm::vec3 o;
 	// if(VR_Limb_WearTestAimAt(m, xAt, xPiece))
-	t0 = qc::VR_Limb_WearTestAimAt(m, xAt, xPiece) != 0.0f;
+	t0 = qc::VR_Limb_WearTestAimAt(game::self (), m, xAt, xPiece) != 0.0f;
 	if (QI(t0))
 	{
 		// return TRUE;
@@ -124,10 +124,10 @@ float VR_Limb_WearTestAim (Ent m, glm::vec3 xAt, float xPiece)
 	// vector o = limbplace(m, xPiece, 0);
 	o = bi::limbplace (m, xPiece, 0.0f);
 	// return VR_Limb_WearTestAimAt(m, o, xPiece) || VR_Limb_WearTestAimAt(m, (o + xAt) * 0.5, xPiece);
-	t0 = qc::VR_Limb_WearTestAimAt(m, o, xPiece);
+	t0 = qc::VR_Limb_WearTestAimAt(game::self (), m, o, xPiece);
 	if (!(t0 != 0.0f))
 	{
-		F(OFS_RETURN) = qc::VR_Limb_WearTestAimAt(m, (o + xAt) * 0.5f, xPiece);
+		F(OFS_RETURN) = qc::VR_Limb_WearTestAimAt(game::self (), m, (o + xAt) * 0.5f, xPiece);
 	}
 	return t0 || F(OFS_RETURN);
 }
@@ -404,7 +404,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 			}
 			else
 			{
-				bl = qc::VR_Blow(G->TRUE_).ofs ();
+				bl = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
 				// bl.mh_thing = VR_MTHING_FIST;
 				Ent (bl).set (&qfields::mh_thing, 0.0f);
 				// bl.mh_kind = VR_MKIND_PUNCH;
@@ -420,7 +420,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 				qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, dir);
 				// T_Damage_VRMelee(m, self, self, VRMeleeDmg(cVR_MainHand, cvar_hget(cvarh_vr_dmg_fist)));
 				F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_fist);
-				F(OFS_RETURN) = qc::VRMeleeDmg(G->TRUE_, F(OFS_RETURN));
+				F(OFS_RETURN) = qc::VRMeleeDmg(game::self (), G->TRUE_, F(OFS_RETURN));
 				qc::T_Damage_VRMelee(m, G->self, G->self, F(OFS_RETURN));
 				// VRSetEntWeapon(self, cVR_MainHand, wasWeapon);
 			}
@@ -646,7 +646,7 @@ void VR_Limb_WearTest (float xTest)
 	int m, wasI, ternary, ternary_77522, ternary_77535, ternary_77536;
 	glm::vec3 at, ternary_77518, v0;
 	// entity m = VR_Limb_TestTarget(0);
-	m = qc::VR_Limb_TestTarget(0.0f).ofs ();
+	m = qc::VR_Limb_TestTarget(game::self (), 0.0f).ofs ();
 	// if(m == world || !isragdoll(m))
 	t0 = m == G->world.ofs ();
 	if (!QI(t0))
@@ -953,7 +953,7 @@ namespace qct
 void VR_Limb_WearTestAimAt ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Limb_WearTestAimAt (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_Limb_WearTestAimAt (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_Limb_WearTestAim ()
 {

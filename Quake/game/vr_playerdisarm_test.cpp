@@ -115,7 +115,7 @@ void VR_PDT_Arm (Ent p)
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor(G->TRUE_);
+	qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 	// VR_Scene_HoldGiven(p, cVR_MainHand); // (held with the mock's grip unpressed)
 	qc::VR_Scene_HoldGiven(p, G->TRUE_);
 	// p.health = 100;
@@ -256,7 +256,7 @@ void VR_PDT_Laser (Ent)
 	// setorigin(self, vr_pdt_from);
 	bi::setorigin (G->self, G->vr_pdt_from);
 	// vr_pdt_laser = LaunchLaser(vr_pdt_from, vr_pdt_dir);
-	G->vr_pdt_laser = qc::LaunchLaser(G->vr_pdt_from, G->vr_pdt_dir);
+	G->vr_pdt_laser = qc::LaunchLaser(game::self (), G->vr_pdt_from, G->vr_pdt_dir);
 	// vr_pdt_laser.velocity = vr_pdt_dir * 600; // (straight at it: no aim cone)
 	G->vr_pdt_laser.set (&qfields::velocity, G->vr_pdt_dir * 600.0f);
 	// self = oldSelf;
@@ -705,7 +705,7 @@ void VR_PDT_Melee (Ent p)
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, VR_PDT_CLIP);
 		qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, G->AID_LAVA_NAILS_);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 		// VR_Scene_HoldGiven(p, cVR_MainHand);
 		qc::VR_Scene_HoldGiven(p, G->TRUE_);
 	}

@@ -83,11 +83,10 @@ void ad_item_proglist_setup (Ent ad_targ)
 }
 
 // ad/ad_items_progspn.qc:53
-void ad_item_progspawn_animateskin ()
+void ad_item_progspawn_animateskin (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_progspawn_animateskin);
-	const Ent self = game::self ();
 	// if (self.state == ad_STATE_OFF) return;
 	if (self->state == G->VR_ATT_DAGGER_)
 	{
@@ -555,11 +554,10 @@ s504526:
 }
 
 // ad/ad_items_progspn.qc:312
-void ad_item_proglist_controller_setup ()
+void ad_item_proglist_controller_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_proglist_controller_setup);
-	const Ent self = game::self ();
 	[[maybe_unused]] float ad_float_spnflag;
 	[[maybe_unused]] float ad_coop_warning;
 	float ad_error_ekey, ad_error_flag, ad_error_targ, ad_error_spawn, ad_exit_targ, ad_respawn_spnflag;
@@ -595,7 +593,7 @@ void ad_item_proglist_controller_setup ()
 		// self.waitmin = self.waitmin + 1;
 		self.set (&qfields::waitmin, self->waitmin + 1.0f);
 		// self.ad_sighttarget = self.goalentity.target;
-		t1 = QCPP_ADDRESS(G->self, fld::ad_sighttarget, 504655);
+		t1 = QCPP_ADDRESS(self, fld::ad_sighttarget, 504655);
 		QCPP_STOREP(t1, E(self->goalentity)->target);
 		// if (self.waitmin < 9) dprint("0");
 		if (self->waitmin < 9.0f)
@@ -789,7 +787,7 @@ void ad_item_proglist_controller_setup ()
 		// ad_item_progspawn_on(self.goalentity, self.ad_movetarget);
 		qc::ad_item_progspawn_on(self->goalentity, self->ad_movetarget);
 		// self.goalentity.owner = self;
-		self->goalentity.set (&qfields::owner, G->self);
+		self->goalentity.set (&qfields::owner, self);
 		// self.goalentity = find(self.goalentity, targetname, self.ad_target2);
 		self.set (&qfields::goalentity, bi::find (self->goalentity, fld::targetname, self->ad_target2));
 	}
@@ -806,11 +804,10 @@ void ad_item_proglist_controller_setup ()
 }
 
 // ad/ad_items_progspn.qc:454
-void ad_item_proglist_controller ()
+void ad_item_proglist_controller (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_proglist_controller);
-	const Ent self = game::self ();
 	int t0;
 	// if (!self.ad_movetarget.ad_progspawncont) {
 	if (!E(self->ad_movetarget)->ad_progspawncont)
@@ -849,11 +846,10 @@ void ad_item_proglist_controller ()
 }
 
 // ad/ad_items_progspn.qc:490
-void ad_item_progspawn_setup ()
+void ad_item_progspawn_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_progspawn_setup);
-	const Ent self = game::self ();
 	// if (self.targetname == "") {
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
@@ -862,7 +858,7 @@ void ad_item_progspawn_setup ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(self);
 		// return;
 		return;
 	}
@@ -874,7 +870,7 @@ void ad_item_progspawn_setup ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(self);
 		// return;
 		return;
 	}
@@ -888,23 +884,22 @@ void ad_item_progspawn_setup ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(self);
 		// return;
 		return;
 	}
 	// self.state = ad_STATE_ON;
 	self.set (&qfields::state, G->TRUE_);
 	// ad_item_proglist_controller();
-	qc::ad_item_proglist_controller();
+	qc::ad_item_proglist_controller(self);
 	// };
 }
 
 // ad/ad_items_progspn.qc:521
-void ad_item_progspawn ()
+void ad_item_progspawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_progspawn);
-	const Ent self = game::self ();
 	float t1;
 	int t0;
 	// self.ad_classtype = ad_CT_PROGSPAWN;
@@ -919,7 +914,7 @@ void ad_item_progspawn ()
 	self.set (&qfields::ad_bbmaxs, G->VEC_ORIGIN_);
 	self.set (&qfields::ad_bbmins, G->VEC_ORIGIN_);
 	// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
-	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// self.angles = '0 0 0';
@@ -955,7 +950,7 @@ void ad_item_proglist_setup ()
 void ad_item_progspawn_animateskin ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_item_progspawn_animateskin ();
+	qc::ad_item_progspawn_animateskin (game::self ());
 	QCPP_DONEG();
 }
 void ad_item_progspawn_fx ()
@@ -985,25 +980,25 @@ void ad_item_progspawn_touch ()
 void ad_item_proglist_controller_setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_item_proglist_controller_setup ();
+	qc::ad_item_proglist_controller_setup (game::self ());
 	QCPP_DONEG();
 }
 void ad_item_proglist_controller ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_item_proglist_controller ();
+	qc::ad_item_proglist_controller (game::self ());
 	QCPP_DONEG();
 }
 void ad_item_progspawn_setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_item_progspawn_setup ();
+	qc::ad_item_progspawn_setup (game::self ());
 	QCPP_DONEG();
 }
 void ad_item_progspawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_item_progspawn ();
+	qc::ad_item_progspawn (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

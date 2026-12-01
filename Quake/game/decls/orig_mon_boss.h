@@ -6,9 +6,9 @@
 
 namespace qc
 {
-void boss_face ();
-void boss_rise1 ();
-void boss_rise2 ();
+void boss_face (game::Ent);
+void boss_rise1 (game::Ent);
+void boss_rise2 (game::Ent);
 void boss_rise3 ();
 void boss_rise4 ();
 void boss_rise5 ();
@@ -108,7 +108,7 @@ void boss_shockc7 ();
 void boss_shockc8 ();
 void boss_shockc9 ();
 void boss_shockc10 ();
-void boss_death1 ();
+void boss_death1 (game::Ent);
 void boss_death2 ();
 void boss_death3 ();
 void boss_death4 ();
@@ -116,14 +116,14 @@ void boss_death5 ();
 void boss_death6 ();
 void boss_death7 ();
 void boss_death8 ();
-void boss_death9 ();
+void boss_death9 (game::Ent);
 void boss_death10 ();
 void boss_missile (float, glm::vec3);
-void boss_awake ();
-void monster_boss ();
+void boss_awake (game::Ent);
+void monster_boss (game::Ent);
 void lightning_fire ();
 void lightning_use ();
-void event_lightning ();
+void event_lightning (game::Ent);
 } // namespace qc
 namespace qct
 {

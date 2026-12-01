@@ -90,11 +90,10 @@ void VR_ARENA_NavScan ()
 }
 
 // vr_arena_nav.qc:56
-Ent VR_ARENA_NavPick (float xFeet, float xGoalFeet, glm::vec3 xGoal)
+Ent VR_ARENA_NavPick (Ent self, float xFeet, float xGoalFeet, glm::vec3 xGoal)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_NavPick);
-	const Ent self = game::self ();
 	float t0 = F(77519); // (read before written on a path: the VM's slot)
 	float t2 = F(80712); // (read before written on a path: the VM's slot)
 	float bestCost, off, partway, cost, ternary_77517;
@@ -213,11 +212,10 @@ float VR_ARENA_NavOn ()
 }
 
 // vr_arena_nav.qc:93
-Ent VR_ARENA_NavStep (float xDist)
+Ent VR_ARENA_NavStep (Ent self, float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_NavStep);
-	const Ent self = game::self ();
 	float t3 = F(80715); // (read before written on a path: the VM's slot)
 	float feet, goalFeet, t0;
 	int t2 = I(80712); // (read before written on a path: the VM's slot)
@@ -314,7 +312,7 @@ Ent VR_ARENA_NavStep (float xDist)
 			// self.ar_nav_far = 1;
 			self.set (&qfields::ar_nav_far, 1.0f);
 			// self.ar_nav_until = time + AR_NAV_GIVEUP;
-			t2 = QCPP_ADDRESS(G->self, fld::ar_nav_until, 167280);
+			t2 = QCPP_ADDRESS(self, fld::ar_nav_until, 167280);
 			QCPP_STOREP(t2, QI(G->time + G->IID_EMPATHY_SHIELDS_));
 		}
 		// if(at == world)
@@ -338,7 +336,7 @@ Ent VR_ARENA_NavStep (float xDist)
 		v0.x = E(g_)->origin.x;
 		v0.y = E(g_)->origin.y;
 		v0.z = goalFeet;
-		at = qc::VR_ARENA_NavPick(feet, goalFeet, v0).ofs ();
+		at = qc::VR_ARENA_NavPick(self, feet, goalFeet, v0).ofs ();
 		// self.ar_nav_far = ar_nav_pick_far;
 		self.set (&qfields::ar_nav_far, G->ar_nav_pick_far);
 		// self.ar_nav_until = time + AR_NAV_GIVEUP;
@@ -369,7 +367,7 @@ void VR_ARENA_NavScan ()
 void VR_ARENA_NavPick ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ARENA_NavPick (F(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2)).ofs ();
+	I(OFS_RETURN) = qc::VR_ARENA_NavPick (game::self (), F(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2)).ofs ();
 }
 void VR_ARENA_NavOn ()
 {
@@ -379,6 +377,6 @@ void VR_ARENA_NavOn ()
 void VR_ARENA_NavStep ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ARENA_NavStep (F(OFS_PARM0)).ofs ();
+	I(OFS_RETURN) = qc::VR_ARENA_NavStep (game::self (), F(OFS_PARM0)).ofs ();
 }
 } // namespace qct

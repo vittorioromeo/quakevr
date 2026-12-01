@@ -108,9 +108,9 @@ void fish_start ()
 	// self = n;
 	G->self = Ent (n);
 	// teleport_glitter();
-	qc::teleport_glitter();
+	qc::teleport_glitter(game::self ());
 	// swimmonster_start();
-	qc::swimmonster_start();
+	qc::swimmonster_start(game::self ());
 	// };
 }
 } // namespace qc

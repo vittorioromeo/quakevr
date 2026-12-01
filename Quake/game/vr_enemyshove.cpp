@@ -128,7 +128,7 @@ float VR_EnemyShove_Reach (Ent m)
 }
 
 // vr_enemyshove.qc:67
-Ent VR_EnemyShove_Target (Ent m)
+Ent VR_EnemyShove_Target (Ent self, Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_Target);
@@ -173,7 +173,7 @@ Ent VR_EnemyShove_Target (Ent m)
 		if (t0)
 		{
 			// visible(p))
-			F(OFS_RETURN) = qc::visible(game::self (), Ent (p));
+			F(OFS_RETURN) = qc::visible(self, Ent (p));
 		}
 		if (t0 && F(OFS_RETURN))
 		{
@@ -244,7 +244,7 @@ float VR_EnemyShove_Check ()
 		return 0.0f;
 	}
 	// if(self.enemy == world && VR_Stealth_MeterOn())
-	if (E(G->self)->enemy == G->world && qc::VR_Stealth_MeterOn())
+	if (E(G->self)->enemy == G->world && qc::VR_Stealth_MeterOn(game::self ()))
 	{
 		// return FALSE; // (the stealth AI: an idle monster hasn't noticed you, however near; touching it gives you away)
 		return 0.0f;
@@ -264,7 +264,7 @@ float VR_EnemyShove_Check ()
 		return 0.0f;
 	}
 	// entity p = VR_EnemyShove_Target(self);
-	p = qc::VR_EnemyShove_Target(G->self).ofs ();
+	p = qc::VR_EnemyShove_Target(game::self (), G->self).ofs ();
 	// if(p == world || (self.enemy != world && self.enemy != p))
 	t0 = p == G->world.ofs ();
 	if (!QI(t0))
@@ -437,11 +437,10 @@ void VR_EnemyShove_Push (Ent p, glm::vec3 xDir, float xDist)
 }
 
 // vr_enemyshove.qc:209
-void VR_EnemyShove_PlayerFrame ()
+void VR_EnemyShove_PlayerFrame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_PlayerFrame);
-	const Ent self = game::self ();
 	float s;
 	glm::vec3 moved;
 	// if(self.vr_eshove_speed <= 0)
@@ -461,9 +460,9 @@ void VR_EnemyShove_PlayerFrame ()
 	// float s = self.vr_eshove_speed;
 	s = self->vr_eshove_speed;
 	// self.velocity_x = self.vr_eshove_dir_x * s;
-	QSETF(G->self, fld::velocity_x, 161907, self->vr_eshove_dir.x * s);
+	QSETF(self, fld::velocity_x, 161907, self->vr_eshove_dir.x * s);
 	// self.velocity_y = self.vr_eshove_dir_y * s;
-	QSETF(G->self, fld::velocity_y, 161911, self->vr_eshove_dir.y * s);
+	QSETF(self, fld::velocity_y, 161911, self->vr_eshove_dir.y * s);
 	// self.vr_eshove_speed = max(0, s - VR_ESHOVE_DECEL * frametime);
 	self.set (&qfields::vr_eshove_speed, qbi::max_(0.0f, s - (G->VR_ESHOVE_DECEL_ * G->frametime)));
 	// if(self.vr_eshove_speed <= 0)
@@ -739,7 +738,7 @@ void VR_EnemyShove_Reach ()
 void VR_EnemyShove_Target ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_EnemyShove_Target (Ent (I(OFS_PARM0))).ofs ();
+	I(OFS_RETURN) = qc::VR_EnemyShove_Target (game::self (), Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_EnemyShove_Play ()
 {
@@ -761,7 +760,7 @@ void VR_EnemyShove_Push ()
 void VR_EnemyShove_PlayerFrame ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_EnemyShove_PlayerFrame ();
+	qc::VR_EnemyShove_PlayerFrame (game::self ());
 	QCPP_DONEG();
 }
 void VR_EnemyShove_Hit ()
