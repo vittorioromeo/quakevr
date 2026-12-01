@@ -21,6 +21,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "host.h"
+#include "client.h" // (CL_SeatIndex, MAX_SPLITSEATS: flatResolveStats by seat)
 #include "vr_glutil.hpp"
 #include "vr_upscale.hpp"
 #include "vr_dlss.hpp"
@@ -757,6 +758,13 @@ float sceneTargetFactor()
     return za::max(flatScaleWanted(), 1.f);
 }
 
+FlatResolveStats flatResolves[MAX_SPLITSEATS]; // seat-shared: a table by seat, each seat's tile's resamples (flatResolveStats)
+
+FlatResolveStats flatResolveStats(int seat)
+{
+    return seat >= 0 && seat < MAX_SPLITSEATS ? flatResolves[seat] : FlatResolveStats{};
+}
+
 float flatViewScale()
 {
     const float made = framebufs.scene_factor > 0.f ? framebufs.scene_factor : 1.f;
@@ -800,6 +808,13 @@ extern "C" unsigned VR_FlatUpscaleSource(int allocw, int alloch)
 extern "C" void VR_FlatUpscaleResolve(int srcw, int srch, int allocw, int alloch, unsigned target, int x, int y, int w, int h)
 {
     const upscale::Lens l{{0.5f * w, 0.5f * h}, {0.5f * w, 0.5f * h}};
-    upscale::resampleWith(upscale::windowSettings(), l, 0.f, upscale::flatSource.tex, upscale::flatSource.fbo, srcw, srch,
-        allocw, alloch, target, x, y, w, h);
+    const upscale::Settings s = upscale::windowSettings();
+    upscale::resampleWith(s, l, 0.f, upscale::flatSource.tex, upscale::flatSource.fbo, srcw, srch, allocw, alloch, target, x,
+        y, w, h);
+    const int seat = CL_SeatIndex();
+    if(seat >= 0 && seat < MAX_SPLITSEATS)
+    {
+        upscale::FlatResolveStats& r = upscale::flatResolves[seat];
+        r = {r.count + 1, s.mode, srcw, srch, w, h};
+    }
 }
