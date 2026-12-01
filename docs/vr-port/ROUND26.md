@@ -13741,3 +13741,29 @@ QUEST_OPTIMISATIONS.md "Scenario survey on beta7". GPU: the world shader is the 
 server, alias submission in every scene, and (new) the spatial audio mix at 4.2-5.2 ms a frame in ad_tears. No code
 changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
 Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.
+
+## Third-person camera: follows the ragdoll, camera angle, F10 (branch agent/tpcam, 2026-12-01)
+
+His words (flatscreen feedback 2026-12-01): 2. "Dying with third person camera enabled should not go into the first-person
+death camera mode, the camera should follow the player ragdoll still in third person." 5. "Please also add customizable
+rotation offsets for the third person camera, to let the player experiment with other camera styles (e.g. bird's eye
+view). The aiming should be unaffected, the dynamic crosshair will point to where the player is aiming. Going into ADS
+will normally use the first-person camera." 8. "Please change the F10 key from "quit" to "toggle third person mode" by
+default."
+
+- Dying: `vr_flat_tp_death` (1) keeps the camera on while dead (`flattp::on`), its pivot eased onto the ragdoll's head
+  (`deathview::bodyEyes`) `vr_flat_tp_death_lift` (16) above it; `VR_FlatDeathView` clears the death view instead
+  (head drawn), the hands and gear are hidden (`vr_view.cpp`, as for the immersive death view), Quake's dead roll 80 left
+  out. Menu: Third-Person Camera > Dying.
+- Camera Angle: `vr_flat_tp_pitch` / `_yaw` / `_roll` (0) turn the drawn view only; the crosshair moves to the look's
+  line on the turned view (`flattp::aimShift` in `VR_FlatCrosshairShift`: both the visor and Quake's crosshair); the turn
+  goes over the sights' travel in both sight modes. Ranges raised for it: Distance Behind to 400, Height Above Eyes to
+  +-256. Position offsets unchanged otherwise.
+- F10: `bind F10 "vr_flat_tp_toggle"` in quakevr/default.cfg and default_cfg.h (a saved config keeps its own bind).
+- Files: vr_flattp.cpp/.hpp, vr_deathview.cpp/.hpp, vr_flatplay.cpp, vr_flatsight.cpp, vr_view.cpp, vr_cvars.inc, menu
+  rows/pages, FLATPLAY.md ("The third-person camera"). Scene `flat_tp_camera`.
+- Test: `vr_flat_tp_test` grew steps 9-13 (turned: view turned by 20 15 10, aim point unchanged, shot on the moved
+  crosshair; sighted turned: first person, no turn; dead via impulse 195: out on the ragdoll's head, no death view, roll =
+  the turn's): 13 passed, 0 failed. `exec default.cfg; bind F10` prints vr_flat_tp_toggle.
+- Open: the dead camera's arm is the live one (56 behind at the look's pitch); a lying body can fill the view until the
+  mouse looks down; a death-specific distance or pitch could follow if he wants one.

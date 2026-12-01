@@ -6864,7 +6864,7 @@ extern "C" void VR_SetupViewEntities()
         setupFrontButton(HAND_MAIN);
         setupFrontButton(HAND_OFF);
     }
-    if(deathview::immersive())
+    if(deathview::immersive() || flattp::followingBody()) // (or the flat third-person camera following it: vr_flat_tp_death)
     {
         // Dead, the view in the ragdoll's head (vr_death_view 2): the hands and the gear not drawn (they stay where you
         // stand, far from the body).
