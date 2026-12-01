@@ -2655,6 +2655,9 @@ struct FlatTest
     bool chain{false};       // (ropes8b) `vr_rope_flat_test chain`: a chain, climbed (it clinks) and held still (quiet)
     int clinks{0};           // (ropes8b) the chain's clinks at the stage's start (physsound::ropeSoundInfo)
     bool shots{false};       // (ropes8b) `vr_rope_flat_test <mode> shots`: screenshots of the body from outside while hanging
+    // (ropeclimb3) `vr_rope_flat_test <mode> pose`: the hands' review shots, each in his eyes then from outside: climbing
+    // (looking up) and hanging still on an upright one; hanging and moving along a monkey traverse.
+    bool poseShots{false};
     bool toolgun{false};     // (tworope) `vr_rope_flat_test strung|strungpole toolgun`: strung by toolgunStrung (the two-point tiles')
     bool wall{false};        // (ropes8e) `vr_rope_flat_test wall`: vr_flat_rope 0, walked into the pole: stopped by its boxes
     float flatRopeWas{1.f};  // (ropes8e) vr_flat_rope before it (put back at the end)
@@ -2706,6 +2709,9 @@ constexpr float flatStrungHeight = 110.f; // (ropes7) units over the floor: the 
 constexpr float altApartMean = 6.f; // (ropeclimb2) units: climbing, the drawn palms' heights apart on average at least
 constexpr float altSwapRise = 40.f; // (ropeclimb2) units: climbing, the higher hand changes at least once in this much rise
 constexpr float flatPoleHeight = 85.f;    // (ropes8a) a level pole's (as high as the strung rope settles: no sag)
+// (ropeclimb3) `pose`: in his eyes, then from his front right and from behind on his left, over the eyes looking up.
+constexpr const char* flatPoseShots = "screenshot\nvr_flat_orbit -60 32 -14 -5\nwait\nwait\nscreenshot\n"
+                                      "vr_flat_orbit 215 32 -14 -5\nwait\nwait\nscreenshot\nvr_flat_orbit\n";
 
 // (flatfb1124b, his flat note 2026-11-24: "the arms/IK jitter visually" sliding down) A frame of a slide: each drawn hand's
 // palm and elbow from the drawn body (the player's entity as drawn: its origin), against last frame's (a hand locked on
@@ -2830,6 +2836,40 @@ void flatThumbCheck(FlatTest& t)
     {
         Con_Printf("%s: PASS %s\n", flatTestName, what);
     }
+}
+
+// (ropeclimb2; ropeclimb3: a function, the pose shots' too) A line of the drawn hands: the palms' and wrists' heights over
+// the feet, each wrist's bend (the hand's way to the fingers off the forearm's) and the hand bone's z axis tipped up from
+// level (degrees: its roll).
+void flatHandsLog(const FlatTest& t, float feet)
+{
+    glm::vec3 p0{0.f}, p1{0.f};
+    if(!climb::drawnPalm(0, p0) || !climb::drawnPalm(1, p1))
+    {
+        return;
+    }
+    avatar::Skeleton k;
+    const bool posed = avatar::skeleton(k) && k.m2w > 0.f;
+    // (ropeclimb3) and the bend's parts: the forearm's and the hand's (to the fingers) rise from level, and how far the
+    // hand's way is turned off the forearm's seen from above (degrees)
+    float bend[2]{0.f, 0.f}, tip[2]{0.f, 0.f}, armRise[2]{0.f, 0.f}, handRise[2]{0.f, 0.f}, turn[2]{0.f, 0.f};
+    for(int h = 0; h < 2; h++)
+    {
+        if(avatar::ForearmFrame ff; avatar::forearmFrame(h, 1.f, ff))
+        {
+            const glm::vec3 f = glm::normalize(ff.axes[0]), x = glm::normalize(ff.hand[0]);
+            bend[h] = glm::degrees(za::acos(za::clamp(glm::dot(f, x), -1.f, 1.f)));
+            tip[h] = glm::degrees(za::asin(za::clamp(glm::normalize(ff.hand[2]).z, -1.f, 1.f)));
+            armRise[h] = glm::degrees(za::asin(za::clamp(f.z, -1.f, 1.f)));
+            handRise[h] = glm::degrees(za::asin(za::clamp(x.z, -1.f, 1.f)));
+            turn[h] = glm::degrees(za::atan2(f.x * x.y - f.y * x.x, f.x * x.x + f.y * x.y));
+        }
+    }
+    Con_Printf("%s: hands %.2f s: palms off %.1f main %.1f, wrists %.1f %.1f (over the feet), bent %.0f %.0f, tip %.0f %.0f, "
+               "rise arm %.0f %.0f hand %.0f %.0f, turned %.0f %.0f\n",
+        flatTestName, static_cast<float>(t.frames) / 72.f, p0.z - feet, p1.z - feet, posed ? k.wrist[0].z - feet : 0.f,
+        posed ? k.wrist[1].z - feet : 0.f, bend[0], bend[1], tip[0], tip[1], armRise[0], armRise[1], handRise[0], handRise[1],
+        turn[0], turn[1]);
 }
 
 void flatTestFrame()
@@ -3012,24 +3052,17 @@ void flatTestFrame()
             t.altFrames++;
             if(t.climb3 && t.frames % 9 == 0)
             {
-                avatar::Skeleton k;
-                const bool posed = avatar::skeleton(k) && k.m2w > 0.f;
-                // (the wrists' bend as posed: the hand's way to the fingers off the forearm's; and the hand bone's z axis
-                // tipped up from level, degrees: its roll, vr_flat_rope_hand_roll's)
-                float bend[2]{0.f, 0.f}, tip[2]{0.f, 0.f};
-                for(int h = 0; h < 2; h++)
-                {
-                    if(avatar::ForearmFrame ff; avatar::forearmFrame(h, 1.f, ff))
-                    {
-                        const float c = glm::dot(glm::normalize(ff.axes[0]), glm::normalize(ff.hand[0]));
-                        bend[h] = glm::degrees(za::acos(za::clamp(c, -1.f, 1.f)));
-                        tip[h] = glm::degrees(za::asin(za::clamp(glm::normalize(ff.hand[2]).z, -1.f, 1.f)));
-                    }
-                }
-                Con_Printf("%s: hands %.2f s: palms off %.1f main %.1f, wrists %.1f %.1f (over the feet), bent %.0f %.0f, tip %.0f %.0f\n",
-                    flatTestName, static_cast<float>(t.frames) / 72.f, p0.z - feet, p1.z - feet, posed ? k.wrist[0].z - feet : 0.f,
-                    posed ? k.wrist[1].z - feet : 0.f, bend[0], bend[1], tip[0], tip[1]);
+                flatHandsLog(t, feet);
             }
+        }
+        if(t.poseShots && t.frames == 1)
+        {
+            t.pitch = -50.f; // (ropeclimb3: looking up the rope as his shot; a pole too)
+        }
+        if(climbing && t.frames == 30 && t.poseShots)
+        {
+            Cbuf_AddText(flatPoseShots);
+            flatHandsLog(t, feet);
         }
         if(climbing && t.frames == 24 && t.shots && (t.elbows || t.climb3))
         {
@@ -3117,6 +3150,11 @@ void flatTestFrame()
         return;
     }
     case 40: // (ropes8a, his note 2026-11-23) hanging still on the pole (half a second): both hands round it, not through it
+        if(t.frames == 24 && t.poseShots)
+        {
+            Cbuf_AddText(flatPoseShots);
+            flatHandsLog(t, feet);
+        }
         if(t.frames == 12 && t.shots)
         {
             // (ropes12: then the hands close up, the thumbs round it, from his front right and his left)
@@ -3168,12 +3206,12 @@ void flatTestFrame()
             // (vr_rope_elbow_out at least a half: neither bowed in off its arm's line, towards the view).
             float knuckles = 0.f, elbowOut = 0.f;
             const int on = ropeArms(knuckles, elbowOut);
-            // (ropewrist: flat-screen play's own, vr_flat_rope_hand_pitch)
-            const bool pitched = on == 2 && za::abs(knuckles - climb::ropeHandPitch()) <= 4.f;
+            // (ropewrist: flat-screen play's own; ropeclimb3: each hand's following its forearm, the lower of the two)
+            const bool pitched = on == 2 && za::abs(knuckles - za::min(climb::ropeHandPitch(0), climb::ropeHandPitch(1))) <= 4.f;
             const bool out = vr_rope_elbow_out.value < 0.5f || elbowOut >= 0.f;
             const char* what = va("the arms on the pole: %d hands on it, the knuckles pitched up %.1f degrees (the rope pitch "
                                   "%.0f), the elbows bowed out %.1f cm off the arms' lines at the least (vr_rope_elbow_out %.2f)",
-                on, knuckles, climb::ropeHandPitch(), elbowOut, vr_rope_elbow_out.value);
+                on, knuckles, za::min(climb::ropeHandPitch(0), climb::ropeHandPitch(1)), elbowOut, vr_rope_elbow_out.value);
             t.tally.check(pitched && out, flatTestName, what);
             if(pitched && out)
             {
@@ -3414,6 +3452,15 @@ void flatTestFrame()
         return;
     }
     case 23: // hanging: sagged under him; then forward along it
+        if(t.frames == 1 && t.poseShots)
+        {
+            t.pitch = -45.f; // (ropeclimb3: looking up at the hands overhead)
+        }
+        if(t.frames == 24 && t.poseShots)
+        {
+            Cbuf_AddText(flatPoseShots);
+            flatHandsLog(t, feet);
+        }
         if(t.frames == 24 && t.shots)
         {
             Cbuf_AddText("vr_flat_orbit 150 90 -12\nwait\nwait\nscreenshot\nvr_flat_orbit 80 80 -12\nwait\nwait\nscreenshot\nvr_flat_orbit\n");
@@ -3459,6 +3506,11 @@ void flatTestFrame()
     {
         const float gone = (player->v.origin[0] - t.lastVx) * (t.stage == 24 ? 1.f : -1.f);
         const float want = t.stage == 24 ? 80.f : 40.f;
+        if(t.stage == 24 && t.frames == 30 && t.poseShots && climbing)
+        {
+            Cbuf_AddText(flatPoseShots);
+            flatHandsLog(t, feet);
+        }
         if(t.side && climbing)
         {
             // (ropes10) Faced across it (his right +x): the right palm (hand 1) never left of the left one.
@@ -3768,6 +3820,7 @@ void flatTest_f()
         Cvar_SetValueQuick(&vr_flat_rope, 0.f);
     }
     flatTest.shots = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shots");
+    flatTest.poseShots = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "pose");
     flatTest.toolgun = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(Cmd_Argc() - 1), "toolgun");
     flatTest.chain = !ZA_STRCMP(mode, "chain");
     flatTest.stage = !ZA_STRCMP(mode, "strung") || !ZA_STRCMP(mode, "strungpole") || flatTest.side || flatTest.crouchDrop ? 20 : 1;
