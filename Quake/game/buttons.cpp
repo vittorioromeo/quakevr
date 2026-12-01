@@ -2060,8 +2060,9 @@ void weapon_dagger ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_dagger);
 	// void() weapon_dagger = { VR_WeaponClass_Spawn(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER)); };
-	qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
-	qc::VR_WeaponClass_Spawn (13.0f, F(OFS_RETURN));
+	// (tutfix3: the flags as the call returns them; the conversion read a stale OFS_RETURN, 0, so a dagger spawned as a
+	// knight's sword and vrtutorial's dagger restock, seeing no dagger, made one every 6 seconds)
+	qc::VR_WeaponClass_Spawn (13.0f, qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_));
 }
 
 /*QUAKED weapon_spear (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2076,8 +2077,7 @@ void weapon_spear ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_spear);
 	// void() weapon_spear = { VR_WeaponClass_Spawn(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_SPEAR)); };
-	qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_);
-	qc::VR_WeaponClass_Spawn (13.0f, F(OFS_RETURN));
+	qc::VR_WeaponClass_Spawn (13.0f, qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_)); // (tutfix3: as weapon_dagger's)
 }
 
 /*QUAKED weapon_chainsaw (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE

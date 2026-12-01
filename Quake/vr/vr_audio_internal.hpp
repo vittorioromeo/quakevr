@@ -135,6 +135,7 @@ struct Shadow
     int frame{0};
     za::String sofa;
     int quality{-1};
+    int reverbDiv{1}; // (the live one's: Mixer::setReverb)
     double owed{0.0}; // game-time samples due (the output's samples times the time scale), the fraction kept
     za::Array<ShadowChannel, MAX_CHANNELS> channels{};
     za::Array<int, Mixer::maxVoices> channelOf{};
@@ -179,6 +180,7 @@ struct Live
     int frame{0};
     za::String sofa;
     int quality{-1};
+    int reverbDiv{1}; // the reverb's rate divisor its simulation and mixer were made with (reverbDivWanted)
     float simUpm{0.f};
 
     za::Array<int, MAX_CHANNELS> voiceOf{};

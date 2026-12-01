@@ -65,6 +65,26 @@ struct VoiceInput
     DirectResult direct;
 };
 
+// A 2:1 rate change, as a stream (each call goes on from the last): decimate (n samples in, n / 2 out) or interpolate
+// (n in, 2 n out) through a linear-phase low-pass at a quarter of the high rate (Blackman-windowed sinc, `taps` long:
+// flat to 8 kHz, under -70 dB from 14 kHz at 44.1 kHz; delay / 2 samples late each way, at the high rate).
+class HalfBand
+{
+public:
+    static constexpr int taps = 47;
+    static constexpr int delay = (taps - 1) / 2; // samples at the high rate
+
+    void reset();
+    void decimate(const float* in, float* out, int n);
+    void interpolate(const float* in, float* out, int n);
+
+private:
+    void prepare(int highSamples);
+
+    za::Vector<float> kernel;  // (made at the first call)
+    za::Vector<float> work;    // the last taps - 1 high-rate samples, then the call's
+};
+
 // Voices rendering mono sounds (Quake's sfxcache_t) to stereo, and the reverb, in Steam Audio's frames.
 class AntiAlias;
 
@@ -103,8 +123,15 @@ public:
         return sofaLoaded;
     }
 
-    // The reverb's algorithm, as the simulation's (made again when it changes).
-    void setReverb(IPLReflectionEffectType type, int order, float duration);
+    // The reverb's algorithm, as the simulation's (made again when it changes). `div` 2: the reverb at half the mix's rate
+    // and frame (its simulation made at rate / 2 and frame / 2 too: reverbDivWanted), its input decimated and its output
+    // interpolated back (HalfBand): about half the convolution's cost, for a reverb low-passed to 5.5 kHz afterwards
+    // anyway (renderVoices' AntiAlias, Quake's 11 kHz sound). 1: at the mix's rate.
+    void setReverb(IPLReflectionEffectType type, int order, float duration, int div = 1);
+    [[nodiscard]] int reverbDivisor() const
+    {
+        return reverbDiv;
+    }
 
     void start(int v, const sfxcache_t* sc, double pos);
     void source(int v, const sfxcache_t* sc)
@@ -231,6 +258,15 @@ private:
     za::Vector<float> reverbL, reverbR;
     za::Vector<float> reverbOutL, reverbOutR; // the call's reverb, when it goes to outL/outR (after the voices' sum)
     IPLCoordinateSpace3 orientation{};
+    // The reverb's convolution at a lower rate (setReverb's `div`): its frame, the input decimated into reverbLow, the
+    // ambisonics interpolated back (reverbAmbiUp, a block) for the decode at the mix's rate (its HRTF's: Steam Audio
+    // makes its HRTFs at 44.1 and 48 kHz only).
+    int reverbDiv{1};
+    int reverbFrame{0};
+    HalfBand decimator;
+    za::Array<HalfBand, 16> upAmbi;
+    za::Vector<float> reverbLow;
+    za::Vector<za::Vector<float>> reverbAmbiUp;
 };
 
 // The voices' anti-aliasing filter (antiAliasWanted). Quake's 11 kHz sound (sndspeed 11025, mixed at 44100) low-passes

@@ -6,4 +6,4 @@ map vrtutorial
 start 3656 880 280 90
 god
 notarget
-hint Point at the Swimming Style panel. In a headset: Swimming (Immersive or Vanilla), Stick Swimming, Jump Out of Water, Air Supply, Underwater FX. On a flat screen only Air Supply and Underwater FX. Change Swimming to Vanilla and dive into the pool: the stick swims you where you look.
+hint Point at the Swimming Style panel. In a headset: Swimming (Immersive or Vanilla), Stick Swimming, Jump Out of Water (no Air Supply, no Underwater FX). On a flat screen there is no panel at all (none of its rows apply); diving in, the view wobbles and blurs as in a headset. Change Swimming to Vanilla and dive into the pool: the stick swims you where you look.

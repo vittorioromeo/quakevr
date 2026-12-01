@@ -461,6 +461,7 @@ QVR_CVAR(vr_snd_reverb, "0.5", CVAR_ARCHIVE)          // the room's reverb, simu
 QVR_CVAR(vr_snd_reverb_own, "0.25", CVAR_ARCHIVE)     // your own gun's and hands' sounds (from the hand) in the room's reverb: a share of any other sound's (1 the same; 0.25: a shot's crack over the room's wash, not buried in it, as with a gun in your hand; ROUND26.md "muffled")
 QVR_CVAR(vr_snd_reverb_quality, "1", CVAR_ARCHIVE)    // 0 parametric (cheapest), 1 convolution (2 s of the simulated response), 2 convolution (3 s, more rays)
 QVR_CVAR(vr_snd_reverb_interval, "0.25", CVAR_ARCHIVE) // s between the room's simulations (a pool task)
+QVR_CVAR(vr_snd_reverb_half, "1", CVAR_NONE)          // the room's reverb simulated and convolved at half the mix's rate (22 kHz), its input and output resampled: about half its cost, the same sound, as it is low-passed to 5.5 kHz afterwards anyway (Quake's 11 kHz sound: sndspeed 11025); 0 at the full rate (questopt6-2)
 QVR_CVAR(vr_snd_pitch_jitter, "10", CVAR_ARCHIVE)     // percent: the most frequent sounds (blows, swings, squishes, knocks, casings, footsteps) each played up to this much higher or lower at random (0 off)
 // Punchier gunfire (vr_gunsfx.cpp; archive/ROUND23.md, "Punchier gunfire"; Sound > Gunfire).
 QVR_CVAR(vr_gunsfx, "1", CVAR_ARCHIVE)               // the gunfire's extras below (0: every gun as before)
@@ -5018,6 +5019,11 @@ QVR_CVAR(vr_flat_tp_aim, "0", CVAR_ARCHIVE)             // the third-person came
 QVR_CVAR(vr_flat_tp_aim_scale, "0.5", CVAR_ARCHIVE)     // the third-person camera, vr_flat_tp_aim 1: its distance behind times this while sighted, the shoulder's offset kept (0.1..1)
 QVR_CVAR(vr_flat_tp_fade, "28", CVAR_ARCHIVE)           // the third-person camera: nearer the eye than this (units) the body, hands and weapons fade, to vr_flat_tp_fade_min at 8 (0: never fade)
 QVR_CVAR(vr_flat_tp_fade_min, "0.25", CVAR_ARCHIVE)     // the third-person camera: the body's opacity at its nearest (0..1)
+QVR_CVAR(vr_flat_tp_pitch, "0", CVAR_ARCHIVE)           // the third-person camera: degrees its view is turned down (- up) from the look (-90..90; e.g. a bird's eye view with vr_flat_tp_up raised); the aim is the look's, the crosshair shows where it goes; gone over the sights' travel
+QVR_CVAR(vr_flat_tp_yaw, "0", CVAR_ARCHIVE)             // the third-person camera: degrees its view is turned left (- right) from the look (-180..180); the aim is the look's
+QVR_CVAR(vr_flat_tp_roll, "0", CVAR_ARCHIVE)            // the third-person camera: degrees its view is rolled (-180..180); the aim is the look's
+QVR_CVAR(vr_flat_tp_death, "1", CVAR_ARCHIVE)           // the third-person camera, dead: 1 it stays out, following your ragdoll (vr_flat_tp_death_lift above its head) instead of the first-person death view; 0 the death view as with it off
+QVR_CVAR(vr_flat_tp_death_lift, "16", CVAR_ARCHIVE)     // the third-person camera following your ragdoll (vr_flat_tp_death 1): units above its head the camera's pivot is (0..64), so a body on the floor keeps it off the floor
 QVR_CVAR(vr_flat_death_vomit, "1", CVAR_ARCHIVE)        // flatscreen play, dying with the view in the ragdoll's head (vr_death_view 2): 1 Vomit Mode for that death whatever vr_death_view_vomit says (the cvar untouched; vr_deathview.cpp vomit()); 0 vr_death_view_vomit decides, as in the headset
 QVR_CVAR(vr_flat_death_vomit_look, "0", CVAR_ARCHIVE)   // flatscreen play in Vomit Mode on death (vr_deathview.cpp flatView): 0 the view is exactly the ragdoll head's turn, the mouse ignored (the author's note 2026-11-08); 1 the mouse's look added on top of the head's turn (the old behaviour)
 QVR_CVAR(vr_flat_body_height, "1.55", CVAR_ARCHIVE)      // flatscreen play: the body's eye height in metres (1..2.2; vr_units.hpp eyeHeight): the body, its poses and the held weapons are sized to it, not to the headset's Height (vr_height_calibration, kept for VR; the author's decision 2026-11-08)

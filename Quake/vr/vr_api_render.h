@@ -113,7 +113,8 @@ float VR_RetroParticles (void);						// R_DrawParticles_Real: the Particles set 
 void VR_RetroAlias (const struct entity_s *e, const void *aliashdr, int standard, float out[4], float part[4]); // VR_AliasInstance: its set, its skin's Quake size; your body's parts by bone
 void VR_WaterFog (float fog[4], float skyfog[4]);			// Fog_SetupFrame: an eye's fog in a liquid (vr_water.cpp)
 void VR_PostProcessView (void);						// GL_PostProcess, program in use: the view's drawn size and its targets' map (PostView, SceneMap)
-void VR_PostProcessWater (void);						// GL_PostProcess, program in use: an eye's underwater wobble and blur
+void VR_PostProcessWater (void);						// GL_PostProcess, program in use: a view's underwater wobble and blur (an eye's, a flat screen's)
+int VR_WaterPostProcess (void);						// GL_NeedsPostprocess: a flat screen's view under water needs the post-process (its wobble)
 int VR_MapLiquidAlpha (void);							// R_UpdateLiquidAlpha: nonzero if a map's own liquid alphas (worldspawn) win over the settings (vr_map_liquid_alpha)
 unsigned VR_WaterSceneDepth (int translucent);		// liquids drawn: how far the opaque scene is, to refract by and for the foam (0: none)
 void VR_WaterMarkVis (const unsigned char *vis);		// R_MarkSurfaces: the geometric waves' mesh faces seen this view (vis: the PVS, null all)

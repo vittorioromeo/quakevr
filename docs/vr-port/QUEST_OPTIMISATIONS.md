@@ -3193,3 +3193,31 @@ saved = base - left out, at 0.7 (scale 0.7 costs ~1.6x 0.55's pixels).
   cold-start compile (29-35 s once per install/update: the program cache makes later starts ~0.2 s).
 - Headset afterwards: beta7 reinstalled (`install -r` of the APK pulled before, md5 4e82b178...), his 461 files
   (39 saves) md5-equal, the launches' new autosaves and cfg moved to `/data/local/tmp/q6_parked/`.
+
+## The room's reverb at half the mix's rate (questopt6-2, 2026-12-01)
+
+ad_tears (open, start, nothing woken), measurement APK of agent/questopt6-2 (beta7 + this), his config, unworn, scale 0.7,
+`vr_snd_bench 4` a block (the mix's stages wherever they run: the profiler's `spatial audio mix` scope counts only the
+main thread's share, which swings from 0.5 to 3.3 ms between blocks as the mix lands on the pool or not), A/B
+interleaved in 3 launches (l2 ABAB, l3 BABA, l4 BABAB; each first B after the map's load dropped: its new simulation
+had no response yet after 900 frames). Medians a paint call (ms), and ms a second of sound in brackets.
+
+| setting | blocks | mix (spatial) | reverb wall | reverb_conv | decode | binaural CPU | frame busy / period |
+|---|---|---|---|---|---|---|---|
+| `vr_snd_reverb_half 0` (44.1 kHz, as before) | 3 | 4.70-4.95 (223-236) | 3.82-4.21 | **1.74-1.82** (122-138) | 0.38 | 2.13-2.32 | 13.01-13.10 / 13.95-14.06 |
+| `vr_snd_reverb_half 1` (22.05 kHz, default) | 5 | 3.60-4.14 (158-187) | 3.13-3.33 | **0.84-0.92** (38-68) | 0.35-0.38 | 1.79-2.23 | 12.76-12.99 / 13.72-13.93 |
+
+- The convolution halves (-0.9 ms a call, ~1 ms of a core a frame at 72 Hz); the mix's wall time -20%. The scene ran
+  near 72 Hz in these blocks (busy 13 ms: not CPU-bound as in the survey's warm-up), so the frame times barely move.
+- What is left of the reverb's wall time (3.2 ms against 0.9 + 0.37 of work) is waiting: the decode and the lanes
+  are taken by pool threads busy with the render's own tasks (the mix runs beside the render). Next: the caller
+  taking the decode before its lanes, or fewer parallel units when the pool is busy.
+- PC (`vr_snd_bench`, ad_tears, 3 s of sound a block): reverb_conv 44 -> 15-22 ms a second of sound, the mix 51 -> 23-29.
+- The sound: Quake's 11 kHz sound low-passes the reverb to 5.5 kHz anyway (renderVoices' AntiAlias), so a 22 kHz
+  reverb keeps all of what is heard; Steam Audio's response is noise either way (a new one each simulation), so the
+  check is its level and decay: `vr_snd_test reverbhalf` (a click in a small room and a hall, low-passed as the game
+  does): energy within 0.6 dB in every window, RT60 within 4%.
+- Switching the cvar rebuilds the simulation (a 0.9 s hitch on the Quest with ad_tears' 388k triangles, then
+  10-15 s without reverb): an A/B switch, not a player setting.
+- Headset afterwards: beta7 reinstalled (`install -r`, md5 4e82b178...), his 461 files (39 saves) md5-equal, the
+  launches' 5 new files moved to `/data/local/tmp/q6_parked/`.
