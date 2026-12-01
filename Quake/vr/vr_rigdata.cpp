@@ -2157,6 +2157,7 @@ void shareTest_f()
     {
         writeRig(*x, *rx, tx2);
     }
+    // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): hasPose is false for a null model
     check(readB && hasPose(x, "sharetest") && x->overrides.empty() && tg == tx2 &&
               x->sharedFrom == za::String{"progs/vrdguard.mdl"},
           "the death guard's edit on the crossbow knight at once");

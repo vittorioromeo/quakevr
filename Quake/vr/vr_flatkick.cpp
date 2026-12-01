@@ -140,6 +140,7 @@ struct Phase
 };
 
 // A seat's kick (seat::Part::FlatKick).
+// NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): fields kept in their reading order (a few per game)
 struct Kick
 {
     bool   running{false};

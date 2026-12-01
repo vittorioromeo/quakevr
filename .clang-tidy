@@ -24,7 +24,7 @@
 #     190 readability-qualified-auto, 135 modernize-loop-convert, 81 modernize-raw-string-literal,
 #      86 cppcoreguidelines-use-enum-class, 91 misc-use-anonymous-namespace,
 #      95 readability-static-accessed-through-instance
-#   The other 2,245 findings (1,105 file/check pairs) are the baseline (Misc/quakevr/clang_tidy_baseline.txt): fix or NOLINT as
+#   The other 1,055 findings (512 file/check pairs; 2,245 before his review) are the baseline (Misc/quakevr/clang_tidy_baseline.txt): fix or NOLINT as
 #   files are touched; a new one fails `qvr tidy`.
 Checks: >
   bugprone-*,

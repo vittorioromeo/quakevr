@@ -193,7 +193,7 @@ enum class Mode
 
 struct Ui
 {
-    Mode mode;
+    Mode mode{};
     int  counter{0};
     int  hovered{-1};
     bool modal{false}; // a dropdown's list is open: only its own widgets wake (listOverlay)

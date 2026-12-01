@@ -152,6 +152,7 @@ constexpr int   chanBody  = 4;     // QC's CHAN_BODY
     return code == 1 ? CONTENTS_WATER : code == 2 ? CONTENTS_SLIME : code == 3 ? CONTENTS_LAVA : CONTENTS_EMPTY;
 }
 
+// NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): fields kept in their reading order (one per seat)
 struct ServerSlot
 {
     pmove::Input queue[maxQueued];
@@ -515,6 +516,7 @@ struct Past
     bool    contact{false};        // this move landed him on a moving mover or one pushed him (B18)
 };
 
+// NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): fields kept in their reading order (one per seat)
 struct ClientPredict
 {
     // The server's newest state (QVR_SVC_PREDICT).
