@@ -1031,8 +1031,9 @@ extern "C" char* VR_LoadOwnedLocalization(const char* name)
             return;
         }
         // A separate line between tables preserves the final entry of files without a newline.
-        char            marker[MAX_OSPATH + 32];
-        const za::SizeT markerLength = q_snprintf(marker, sizeof(marker), "// vr-language-source %s\n", source);
+        char marker[MAX_OSPATH + 32];
+        q_snprintf(marker, sizeof(marker), "// vr-language-source %s\n", source);
+        const za::SizeT markerLength = ZA_STRLEN(marker); // (not snprintf's count: a long path cut, not read past)
         result = static_cast<char*>(VR_HeapRealloc(result, used + markerLength + static_cast<za::SizeT>(length) + 2));
         ZA_MEMCPY(result + used, marker, markerLength);
         used += markerLength;

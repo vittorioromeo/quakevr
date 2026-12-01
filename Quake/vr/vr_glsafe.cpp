@@ -253,6 +253,7 @@ LastStart readLastStart(const char* path)
     char line[512];
     while (fgets(line, sizeof(line), f))
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): strcspn < strlen < sizeof(line)
         line[ZA_STRCSPN(line, "\r\n")] = 0;
         parseLastStartLine(r, line);
     }
@@ -436,6 +437,7 @@ void readEsDebug()
     {
         return;
     }
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): strcspn stays within the string
     for (const char* w = list; *w; w += ZA_STRCSPN(w, ",") + (w[ZA_STRCSPN(w, ",")] ? 1 : 0))
     {
         const za::SizeT len = ZA_STRCSPN(w, ",");

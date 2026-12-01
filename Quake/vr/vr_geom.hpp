@@ -23,6 +23,7 @@ inline constexpr float deg = pi / 180.f;
 inline constexpr glm::vec3 up{0.f, 0.f, 1.f};
 
 // A Quake vec3_t / float[3] as a glm::vec3, and back.
+// NOLINTBEGIN(clang-analyzer-security.ArrayBound): a vec3_t: 3 floats (a glm .x passed as one)
 [[nodiscard]] inline glm::vec3 vec(const float* v)
 {
     // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): callers pass a vec3_t
@@ -35,6 +36,7 @@ inline void store(const glm::vec3& g, float* out)
     out[1] = g.y;
     out[2] = g.z;
 }
+// NOLINTEND(clang-analyzer-security.ArrayBound)
 
 // An angle in degrees wrapped to [-180, 180] (rounds to the nearest turn; any finite input, no loop).
 [[nodiscard]] inline float wrap180(float a)

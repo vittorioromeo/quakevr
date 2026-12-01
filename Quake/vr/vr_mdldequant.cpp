@@ -546,6 +546,7 @@ void pushNamedRun(za::Vector<Run>& runs, const trivertx_t* verts, int numverts, 
     }
     char sa[17], sb[17];
     stemOf(hdr->frames[a].name, sa);
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): a + 1 < numframes (checked above)
     stemOf(hdr->frames[a + 1].name, sb);
     const int na = numberOf(hdr->frames[a].name);
     return sa[0] && !ZA_STRCMP(sa, sb) && na >= 0 && numberOf(hdr->frames[a + 1].name) == na + 1;
