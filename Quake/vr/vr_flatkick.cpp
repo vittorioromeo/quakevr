@@ -31,6 +31,7 @@
 #include "q_sound.h"
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "vr_bodyaction.hpp"
 #include "vr_box3d.hpp"
 #include "vr_decals.hpp"
 #include "vr_flatlegsweep.hpp"
@@ -216,9 +217,49 @@ struct Kick
     StompFoot foot;
 };
 
-[[nodiscard]] Kick& st()
+[[nodiscard]] Kick& seatKick()
 {
     return seat::part<Kick>(seat::current(), seat::Part::FlatKick);
+}
+
+// flatanimsync: another player's kick as posed now (avatar::poseOther: bodyaction::posingOther), from his body action; the
+// rest the kick's code keeps of a body (the legs' pose on the ground, what was drawn) kept here for the bodies posed so.
+Kick seenKick; // seat-shared: filled afresh from each other body's action as it is posed
+
+// The kick of the body posed now: another player's (seenKick, from his body action) or the seat's own.
+[[nodiscard]] Kick& st()
+{
+    const bodyaction::Actor* o = bodyaction::posingOther();
+    if (!o)
+    {
+        return seatKick();
+    }
+    const bodyaction::State& a = o->action;
+    Kick&                    k = seenKick;
+    k.running                  = a.kind == bodyaction::Kick;
+    k.at                       = vr_gametime - static_cast<double>(a.since);
+    k.side                     = a.side();
+    k.speed                    = a.speed > 0.05f ? a.speed : 1.f;
+    k.jump                     = (a.flags & bodyaction::flagJump) != 0;
+    k.stomp                    = (a.flags & bodyaction::flagStomp) != 0;
+    k.aimFound                 = (a.flags & bodyaction::flagAim) != 0;
+    k.aimRel                   = a.aimRel;
+    k.groundN                  = a.normal;
+    k.foot.ahead0              = a.ahead;
+    k.foot.body                = (a.flags & bodyaction::flagBody) != 0;
+    return k;
+}
+
+// What the kick reads of the body posed: its view's yaw, on the ground or not (another player's from his avatar).
+[[nodiscard]] float viewYaw()
+{
+    const bodyaction::Actor* o = bodyaction::posingOther();
+    return o ? o->viewYaw : cl.viewangles[YAW];
+}
+[[nodiscard]] bool onGround()
+{
+    const bodyaction::Actor* o = bodyaction::posingOther();
+    return o ? o->onGround : cl.onground != 0;
 }
 
 // The kick's parts as it plays (its own speed, low stamina's).
@@ -318,7 +359,8 @@ struct Kick
 // The player's origin as drawn (the avatar's legs are posed off it).
 [[nodiscard]] glm::vec3 drawnOrigin()
 {
-    return geom::vec(cl_entities[cl.viewentity].origin);
+    const bodyaction::Actor* o = bodyaction::posingOther();
+    return o ? o->origin : geom::vec(cl_entities[cl.viewentity].origin);
 }
 
 // The drawn kick's aim, as the press finds it: the local game's (torsoAim on the server's VM); a client of another
@@ -337,7 +379,7 @@ void aimAtPress(Kick& k)
     if (const edict_t* p = progs::localPlayer(); p && k.stomp)
     {
         // (kickstomp: the foot comes down on the body stomped, else on his floor.)
-        const Stomp s = stompAim(p, cl.viewangles[YAW], cl.viewangles[PITCH]);
+        const Stomp s = stompAim(p, viewYaw(), cl.viewangles[PITCH]);
         k.foot.ahead0 = stompAhead(p, cl.viewangles[PITCH]); // (stomp3: the crosshair's share in)
         k.foot.body   = s.found;
         k.aimFound    = s.found;
@@ -354,7 +396,7 @@ void aimAtPress(Kick& k)
     }
     else if (p)
     {
-        const Aim a = torsoAim(p, cl.viewangles[YAW], cl.viewangles[PITCH]);
+        const Aim a = torsoAim(p, viewYaw(), cl.viewangles[PITCH]);
         k.aimFound  = true;
         k.aimZ      = a.z;
         k.aimRel = a.z -
@@ -368,18 +410,23 @@ void aimAtPress(Kick& k)
     return st().stomp ? za::clamp(vr_flat_kick_stomp_body.value, 0.f, 1.f) : 1.f;
 }
 
-// stomp3: a stomp's swoosh (the leg sweep's, the shove's sound) from his drawn body, `volume` loud (0: none); his own
-// client's (heard by him: the stomp's parts are drawn here, the game told only at the contact).
-void swoosh(float volume)
+// stomp3: a stomp's swoosh (the leg sweep's, the shove's sound) from player `ent`'s body at `at`, `volume` loud (0:
+// none). His own client's (the stomp's parts are drawn there, the game told only at the contact); the other clients
+// play his from his body action (otherSounds: flatanimsync).
+void swooshAt(int ent, vec3_t at, float volume)
 {
-    if (volume <= 0.f || cl.viewentity <= 0)
+    if (volume <= 0.f || ent <= 0)
     {
         return;
     }
     if (sfx_t* sfx = S_PrecacheSound("vr/shove.wav"))
     {
-        S_StartSound(cl.viewentity, 0, sfx, cl_entities[cl.viewentity].origin, volume, 1.f); // (any channel, ATTN_NORM)
+        S_StartSound(ent, 0, sfx, at, volume, 1.f); // (any channel, ATTN_NORM)
     }
+}
+void swoosh(float volume)
+{
+    swooshAt(cl.viewentity, cl_entities[cl.viewentity].origin, volume);
 }
 
 // The kick at or past its full extension (its impact's time).
@@ -1391,7 +1438,7 @@ void hitCheck(bool ok, const char* what)
 // The loose prop (a Box3D body's mass) nearest 36 units ahead of him, within 24 (vr_physics_spawn's; on the server's VM).
 [[nodiscard]] int propAhead(const edict_t* p)
 {
-    const glm::vec3 at    = geom::vec(p->v.origin) + levelFwdOf(cl.viewangles[YAW]) * 36.f;
+    const glm::vec3 at    = geom::vec(p->v.origin) + levelFwdOf(viewYaw()) * 36.f;
     int             best  = 0;
     float           bestD = 24.f;
     for (int i = 1; i < qcvm->num_edicts; i++)
@@ -1415,7 +1462,7 @@ void hitCheck(bool ok, const char* what)
 void hitToWall(edict_t* p)
 {
     const glm::vec3 org = geom::vec(p->v.origin);
-    const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
+    const glm::vec3 fwd = levelFwdOf(viewYaw());
     vec3_t          a, b;
     geom::store(org, a);
     geom::store(org + fwd * 2000.f, b);
@@ -2021,7 +2068,7 @@ void press(const char* from)
     k.extended   = false;
     k.posedSeen  = false;
     k.foot       = StompFoot{};
-    k.jump       = !cl.onground; // (jumpkick: pressed in the air; the whole kick a jumping one)
+    k.jump       = !onGround(); // (jumpkick: pressed in the air; the whole kick a jumping one)
     k.stomp      = !k.jump && stompWanted(cl.viewangles[PITCH]); // (kickstomp: looking almost straight down)
     aimAtPress(k);
     k.foot.ground = k.groundN;
@@ -2098,6 +2145,44 @@ bool busy()
     return st().running;
 }
 
+void otherSounds(int ent, const glm::vec3& at, const bodyaction::State& was, const bodyaction::State& now)
+{
+    if (now.kind != bodyaction::Kick || !(now.flags & bodyaction::flagStomp))
+    {
+        return;
+    }
+    const bool  same = was.kind == now.kind && was.flags == now.flags && was.since <= now.since;
+    const float down = times(now.speed > 0.05f ? now.speed : 1.f, true).extendStart();
+    vec3_t      from = {at.x, at.y, at.z};
+    if (!same)
+    {
+        swooshAt(ent, from, za::clamp(vr_flat_kick_stomp_swoosh_up.value, 0.f, 1.f)); // (the knee up's)
+    }
+    if ((!same || was.since < down) && now.since >= down)
+    {
+        swooshAt(ent, from, za::clamp(vr_flat_kick_stomp_swoosh_down.value, 0.f, 1.f)); // (the foot down's)
+    }
+}
+
+bool action(bodyaction::State& out)
+{
+    const Kick& k = seatKick();
+    if (!k.running)
+    {
+        return false;
+    }
+    out.kind   = bodyaction::Kick;
+    out.flags  = static_cast<za::U8>((k.side ? bodyaction::flagRight : 0) | (k.jump ? bodyaction::flagJump : 0) |
+                                     (k.stomp ? bodyaction::flagStomp : 0) | (k.aimFound ? bodyaction::flagAim : 0) |
+                                     (k.foot.body ? bodyaction::flagBody : 0));
+    out.since  = static_cast<float>(vr_gametime - k.at);
+    out.speed  = k.speed;
+    out.aimRel = k.aimRel;
+    out.normal = k.groundN;
+    out.ahead  = k.foot.ahead0;
+    return true;
+}
+
 glm::vec3 handsShift(int hand)
 {
     const Phase p = phase();
@@ -2105,7 +2190,7 @@ glm::vec3 handsShift(int hand)
     {
         return glm::vec3{0.f};
     }
-    const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
+    const glm::vec3 fwd = levelFwdOf(viewYaw());
     const glm::vec3 right{fwd.y, -fwd.x, 0.f};
     // (His words: in the chamber "pull my hands backwards a little bit", on the extension "pull my hands down even further".)
     const float back  = p.body(za::clamp(vr_flat_kick_hands_back_chamber.value, -24.f, 24.f),
@@ -2146,11 +2231,11 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
     // goes too far outwards to the right"): a long gun's stance turns the hips and legs vr_flat_stance_turn (and
     // vr_flat_ads_turn sighted) off the view (flatsight::stanceYaw), and the leg went out along them. The torso aim
     // (torsoAim) is the view's too.
-    const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
+    const glm::vec3 fwd = levelFwdOf(viewYaw());
     const glm::vec3 left{-fwd.y, fwd.x, 0.f};
     // jumpkick: each leg's pose on the ground, off its hip on the view's level frame (what a kick in the air starts
     // from and goes back to: not the jump's tucked legs).
-    const bool air = !cl.onground;
+    const bool air = !onGround();
     if (!air && side >= 0 && side < 2)
     {
         const glm::vec3 d = target - hip;
@@ -2245,8 +2330,11 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
         km.extOff            = extended - base;
         if (p.e > 0.f && sv.active)
         {
-            const progs::ServerVm vm;
-            const Contact c = contact(progs::localPlayer(), hip, extended, za::clamp(vr_flat_kick_foot_radius.value, 0.f, 16.f));
+            const progs::ServerVm    vm;
+            const bodyaction::Actor* o = bodyaction::posingOther();
+            const edict_t* by = o ? (o->player > 0 && o->player < sv.qcvm.num_edicts ? EDICT_NUM(o->player) : nullptr)
+                                  : progs::localPlayer();
+            const Contact  c  = contact(by, hip, extended, za::clamp(vr_flat_kick_foot_radius.value, 0.f, 16.f));
             if (c.hit)
             {
                 extended = glm::mix(hip, extended, c.stop);
@@ -2291,7 +2379,7 @@ void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::
     k.posedLeg.foot  = foot - hip;
     k.posedLeg.since = t;
     k.posedLeg.c     = phase().c;
-    k.posedLeg.air   = !cl.onground;
+    k.posedLeg.air   = !onGround();
     k.posedLeg.hipUp = hip.z - drawnOrigin().z;
     k.stretchMax = za::max(k.stretchMax, za::max(glm::distance(hip, knee) / thigh, glm::distance(knee, foot) / shin));
     if (t <= w.extendStart())
@@ -2331,7 +2419,7 @@ void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::
     if (!k.extended && t >= w.impact())
     {
         k.extended           = true;
-        k.footYaw            = geom::yawDelta(geom::yawOf(foot - hip), cl.viewangles[YAW]);
+        k.footYaw            = geom::yawDelta(geom::yawOf(foot - hip), viewYaw());
         const glm::vec3 line = foot - hip;
         k.footPitch          = glm::degrees(za::atan2(-line.z, glm::length(glm::vec2{line.x, line.y})));
         k.bodyYaw            = flatsight::stanceYaw();
@@ -2352,7 +2440,7 @@ float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes)
     if (k.stomp)
     {
         // (stomp2: the foot wholly footTurn's, eased in and out with the raise.)
-        toes = levelFwdOf(cl.viewangles[YAW]);
+        toes = levelFwdOf(viewYaw());
         return p.c;
     }
     return za::clamp(0.4f * p.c + 0.6f * p.e, 0.f, 1.f);
@@ -2362,7 +2450,7 @@ float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes)
 // normal `n` its up: the sole flat on it.
 [[nodiscard]] glm::mat3 flatFoot(const glm::vec3& toe, const glm::vec3& n)
 {
-    const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
+    const glm::vec3 fwd = levelFwdOf(viewYaw());
     const glm::vec3 left{-fwd.y, fwd.x, 0.f};
     glm::vec3       x = fwd * toe.x + left * toe.y + kickUp * toe.z;
     x                 = glm::length(x) > 1e-4f ? glm::normalize(x) : fwd;
@@ -2383,7 +2471,7 @@ float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes)
 [[nodiscard]] glm::mat3 stompFootRot(int side, const glm::vec3& toe, float e)
 {
     const Kick&     k   = st();
-    const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
+    const glm::vec3 fwd = levelFwdOf(viewYaw());
     const glm::vec3 left{-fwd.y, fwd.x, 0.f};
     const float outSign = side == 0 ? 1.f : -1.f; // (about the up axis, + turns towards the body's left: the left leg's out)
     const auto mixed = [e](const Tunable& top, const Tunable& land)
@@ -2415,7 +2503,7 @@ void footTurn(int side, const glm::vec3& toe, glm::mat3& rot)
     // (His words: "I want to rotate the heel a bit inwards". With the toes up and the sole to the target, a roll about
     // the kick's forward swings the heel across: + about the forward turns the toes to the body's right, the right
     // leg's heel in.)
-    const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
+    const glm::vec3 fwd = levelFwdOf(viewYaw());
     const glm::vec3 left{-fwd.y, fwd.x, 0.f};
     const float     inSign = side == 0 ? -1.f : 1.f;
     const glm::quat yaw = glm::angleAxis(glm::radians(inSign * za::clamp(vr_flat_kick_jump_foot_yaw.value, -90.f, 90.f)),
@@ -2448,7 +2536,7 @@ void footPosed(int side, const glm::vec3& toe, const glm::mat3& rot, const glm::
         return;
     }
     // The contact (the first frame from it): the sole against the ground, the foot's turn off flat, the target.
-    const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
+    const glm::vec3 fwd = levelFwdOf(viewYaw());
     const glm::vec3 left{-fwd.y, fwd.x, 0.f};
     const glm::vec3 outDir = side == 0 ? left : -left;
     const glm::vec3 n      = k.groundN;

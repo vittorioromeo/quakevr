@@ -277,6 +277,7 @@ typedef struct
 	vec3_t		qvr_playerpos[MAX_SCOREBOARD];
 	double		qvr_playerpos_time[MAX_SCOREBOARD];
 	int			qvr_playerhue[MAX_SCOREBOARD];	// splitmenu2: each player's Player Effects Hue byte as sent with his place, + 1 (0: none; vr_playercolour.hpp)
+	int			qvr_playerscheme[MAX_SCOREBOARD];	// nameicons: each player's control scheme as sent with his place (0: none; vr_playerscheme.hpp)
 	int			qvr_playerpos_count;	// the messages read (vr_coop_markers_report)
 	// QVR END
 } client_state_t;

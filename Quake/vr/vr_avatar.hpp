@@ -13,6 +13,7 @@
 #pragma once
 
 #include "vr_bodycal.hpp" // bodycal::Arms
+#include "vr_bodyaction.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -284,6 +285,8 @@ struct Skeleton
     glm::vec3 shoulder[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 elbow[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 wrist[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    // (mantle4) the hand bone's way as posed (along it, the wrist to the knuckles): the wrist's bend against the forearm
+    glm::vec3 handAxis[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     bool      legs{false};
     glm::vec3 hip[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 knee[2]{glm::vec3{0.f}, glm::vec3{0.f}};
@@ -343,6 +346,9 @@ struct Subject
     bool sight{false};
     glm::vec3 sightRear{0.f}, sightFront{0.f};
     int       sightHand{1}; // (HAND_MAIN: the right)
+    // flatanimsync: his body action (the kick, the stomp, the leg sweep, the wall kick) as his own client poses it:
+    // posed by the same code as yours (bodyaction::posingOther while poseOther runs).
+    bodyaction::State action;
 };
 // The keys of the other bodies' state (poseOther and the lookups below): a player's entity (1 .. MAX_SCOREBOARD), or a
 // doll slot past them (otherKeys - dollSlots .. otherKeys - 1): a dead player's body drawn as his while his living copy

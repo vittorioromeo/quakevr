@@ -2,13 +2,16 @@
 //
 // Flatscreen (Misc/quakevr/coopmarkers_test.sh, -flatscreenmode, coop e1m1, maxplayers 4): seat 2 joins by mock pad 0;
 // the test puts seat 2's player in front of seat 1's view in sight (seat 1's marker for him: seen, in the view's upper
-// middle, his distance), behind a wall in the view's field (hidden: dimmed where he is; with vr_coop_markers_hidden 0 an
-// edge arrow), and behind seat 1 (an edge arrow on the view's border); seat 1's client has his places from the server
-// (QVR_SVC_PLAYERPOS, the place sent where he is); vr_coop_markers 0 none; the client's deathmatch gate none; the
-// server's deathmatch gate sends none. Then seats 3 and 4 join: in a 4-seat grid every seat draws 3 markers. A screenshot
-// at each state (seen, hidden, edge, the grid).
-// `vr_coop_markers_test vr` (a headset, the mock): seat 2 joins headless, the other player: seen, hidden, edge
-// over the eye's image, a screenshot each. Verdict "coop_markers_test: N passed, M failed".
+// middle, his distance), behind a wall in the view's field (hidden: dimmed where he is; with vr_coop_markers_hidden 0
+// an edge arrow), and behind seat 1 (an edge arrow on the view's border); seat 1's client has his places from the
+// server (QVR_SVC_PLAYERPOS, the place sent where he is); vr_coop_markers 0 none; the client's deathmatch gate none;
+// the server's deathmatch gate sends none. Then seats 3 and 4 join: in a 4-seat grid every seat draws 3 markers. A
+// screenshot at each state (seen, hidden, edge, the grid). `vr_coop_markers_test vr` (a headset, the mock): seat 2
+// joins headless, the other player: seen, hidden, edge over the eye's image, a screenshot each. Verdict
+// "coop_markers_test: N passed, M failed". nameicons: each marker's control scheme icon: seat 2 (a pad's seat) a
+// gamepad's on seat 1's marker of him; seat 1 the keyboard and mouse's (flat; seat 2's marker of him) or the headset's
+// (vr); the server's and each client's schemes; flat: seat 1 picks up a spare pad (its stick moved) and his icon turns
+// to a gamepad's live, the pad gone the keyboard's again; vr_coop_markers_icons 0 none.
 
 // seat-shared: vr_coop_markers_test's own state machine
 struct CoopTest
@@ -54,6 +57,8 @@ void tfinish()
     coopTest.on = false;
     Cvar_SetQuick(&vr_coop_markers_hidden, "1");
     Cvar_SetQuick(&vr_coop_markers, "1");
+    Cvar_SetQuick(&vr_coop_markers_icons, "1");
+    IN_MockPadAxes(1, 0.f, 0.f, 0.f, 0.f);
     coopTest.tally.verdict(testName);
 }
 
@@ -243,6 +248,34 @@ void pin(const int slot, const glm::vec3& p)
     return false;
 }
 
+// nameicons: seat s's client's control scheme for slot, from its server (what its icon of him shows; -1 no client)
+[[nodiscard]] int seatSees(const int s, const int slot)
+{
+    const clientseat_t* n = CL_SeatNetIfMade(s);
+    return n && slot >= 0 && slot < MAX_SCOREBOARD ? n->cstate.qvr_playerscheme[slot] : -1;
+}
+
+// Seat s's marker of slot shows the icon of `scheme` (and its client has it), else after the give-up a FAIL.
+[[nodiscard]] bool iconShows(const int s, const int slot, const int scheme, const char* what)
+{
+    const Drawn::Entry* e = entryOf(s, slot);
+    if (seatSees(s, slot) == scheme && e && e->scheme == scheme)
+    {
+        return true;
+    }
+    if (coopTest.frames > testGiveUp)
+    {
+        tcheck(false,
+               va("%s: timed out (seat %d's client: %s, its marker's icon: %s)",
+                  what,
+                  s + 1,
+                  playerscheme::name(seatSees(s, slot)),
+                  e ? playerscheme::name(e->scheme) : "no marker"));
+        tfinish();
+    }
+    return false;
+}
+
 void shot()
 {
     Cbuf_AddText("screenshot\n");
@@ -338,6 +371,8 @@ void testStep()
                        va("seen: in the view's upper middle (%.2f %.2f)", e.screen.x, e.screen.y));
                 tcheck(za::abs(e.dist - t.eyeDist) < 48.f, va("seen: his distance %.0f (placed %.0f)", e.dist, t.eyeDist));
                 tcheck(e.rgb.r + e.rgb.g + e.rgb.b > 0.5f, "seen: in his colour");
+                tcheck(e.scheme == playerscheme::Gamepad,
+                       va("seen: the gamepad icon by his name (a pad's seat; %s)", playerscheme::name(e.scheme)));
                 shot();
                 tnext(3);
             }
@@ -418,17 +453,64 @@ void testStep()
             tcheck(cl.qvr_playerpos_count == t.placeCount,
                    va("deathmatch: the server sends no places (%d new)", cl.qvr_playerpos_count - t.placeCount));
             Cvar_SetQuick(&deathmatch, "0");
+            tnext(12);
+            break;
+        case 10: // nameicons: each player's control scheme, at the server and in each client
+        {
+            using namespace playerscheme;
+            const int mine = t.vr ? Headset : KeyboardMouse;
+            tcheck(schemeByte(0) == mine && schemeByte(t.other) == Gamepad,
+                   va("the server has the players' schemes: seat 1 %s, seat 2 %s",
+                      name(schemeByte(0)),
+                      name(schemeByte(t.other))));
+            tcheck(seatSees(0, t.other) == Gamepad && seatSees(1, 0) == mine,
+                   va("each client has the other's: seat 1's of seat 2 %s, seat 2's of seat 1 %s",
+                      name(seatSees(0, t.other)),
+                      name(seatSees(1, 0))));
             if (t.vr)
             {
-                tfinish();
+                tfinish(); // (seat 2 plays headless in a headset: no markers of its own drawn)
                 break;
             }
+            const Drawn::Entry* e = entryOf(1, 0);
+            tcheck(e && e->scheme == KeyboardMouse,
+                   va("seat 2's marker of seat 1: the keyboard and mouse icon (%s)", e ? name(e->scheme) : "no marker"));
+            // (a spare pad: pad 1, the lowest no seat has, seat 1's; its left stick pushed: his device now a gamepad)
+            IN_MockPad(1, true);
+            IN_MockPadAxes(1, 0.f, -0.6f, 0.f, 0.f);
+            tnext();
+            break;
+        }
+        case 11: // seat 1 picks up his pad: his icon a gamepad's, live
+            if (iconShows(1, 0, playerscheme::Gamepad, "seat 1 picks up a pad"))
+            {
+                tcheck(true, "seat 1 picks up a pad: seat 2's marker of him shows the gamepad icon");
+                IN_MockPadAxes(1, 0.f, 0.f, 0.f, 0.f);
+                IN_MockPad(1, false);
+                tnext();
+            }
+            break;
+        case 12: // the pad gone: the keyboard and mouse again
+            if (iconShows(1, 0, playerscheme::KeyboardMouse, "seat 1's pad gone"))
+            {
+                tcheck(true, "seat 1's pad gone: seat 2's marker of him shows the keyboard and mouse icon again");
+                Cvar_SetQuick(&vr_coop_markers_icons, "0");
+                tnext(4);
+            }
+            break;
+        case 13: // vr_coop_markers_icons 0
+        {
+            const Drawn::Entry* e = entryOf(0, t.other);
+            tcheck(e && e->scheme == 0,
+                   va("vr_coop_markers_icons 0: no icon (%s)", e ? playerscheme::name(e->scheme) : "no marker"));
+            Cvar_SetQuick(&vr_coop_markers_icons, "1");
             IN_MockPad(1, true);
             IN_MockPad(2, true);
             Cbuf_AddText("seat_join 1\nseat_join 2\n");
             tnext();
             break;
-        case 10: // the 4-seat grid
+        }
+        case 14: // the 4-seat grid
             if (seatSignedOn(2) && seatSignedOn(3))
             {
                 int found = 0;
@@ -451,7 +533,7 @@ void testStep()
                 tfinish();
             }
             break;
-        case 11:
+        case 15:
         {
             bool all = true;
             for (int s = 0; s < MAX_SPLITSEATS; s++)

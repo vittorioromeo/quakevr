@@ -188,6 +188,7 @@ vr_flat_visor|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and 
 vr_menu_flat_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
 vr_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
 vr_coop_markers_hidden|0|Options - HUD, Haptics and Sound|Players Behind Walls|Options > HUD, Haptics and Sound > Players Behind Walls
+vr_coop_markers_icons|0|Options - HUD, Haptics and Sound|Control Scheme Icons|Options > HUD, Haptics and Sound > Control Scheme Icons
 vr_player_hue|0|Options - HUD, Haptics and Sound|Player Effects Hue|Options > HUD, Haptics and Sound > Player Effects Hue
 scr_conscale|0|Options - HUD, Haptics and Sound|Menu and HUD Scale|Options > HUD, Haptics and Sound > Menu and HUD Scale
 ui_mouse|0|Options - HUD, Haptics and Sound|Menu Mouse|Options > HUD, Haptics and Sound > Menu Mouse
@@ -4695,6 +4696,7 @@ vr_flat_kick_strike_speed|2|Tunables|Front Kick: Strike Speed|Advanced Settings 
 vr_flat_kick_disarm_exact|2|Tunables|Front Kick: Disarm Only On The Weapon|Advanced Settings > Debug > Tunables > Front Kick: Disarm Only On The Weapon
 vr_flat_kick_disarm_margin|2|Tunables|Front Kick: Disarm Margin|Advanced Settings > Debug > Tunables > Front Kick: Disarm Margin
 vr_flat_kick_disarm_torso|2|Tunables|Front Kick: Disarm Off Torso|Advanced Settings > Debug > Tunables > Front Kick: Disarm Off Torso
+vr_flat_kick_disarm_spot|2|Tunables|Front Kick: Disarm Where The Spot Lands|Advanced Settings > Debug > Tunables > Front Kick: Disarm Where The Spot Lands
 vr_flat_kick_disarm_front|2|Tunables|Front Kick: Disarm Torso Front|Advanced Settings > Debug > Tunables > Front Kick: Disarm Torso Front
 vr_flat_blow_prop_speed|2|Tunables|Front Kick: Prop Push Speed|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Speed
 vr_flat_blow_prop_mass|2|Tunables|Front Kick: Prop Push Mass|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Mass
@@ -6563,6 +6565,7 @@ vr_net_cosmetic_fill|2|Debug - Reports|Network: Fragments' Fill|Advanced Setting
 vr_net_movebuffer|2|Debug - Reports|Network: Move Buffer|Advanced Settings > Debug > Reports > Network: Move Buffer
 vr_net_movebuffer_max|2|Debug - Reports|Network: Move Buffer Most|Advanced Settings > Debug > Reports > Network: Move Buffer Most
 |2|Debug - Reports|Player Markers Report|Advanced Settings > Debug > Reports > Player Markers Report
+vr_coop_markers_scheme|2|Debug - Reports|Player Markers: Say Scheme|Advanced Settings > Debug > Reports > Player Markers: Say Scheme
 vr_net_voice_bytes|2|Debug - Reports|Network: Voice Budget|Advanced Settings > Debug > Reports > Network: Voice Budget
 |2|Debug - Reports|Keyboard Hook|Advanced Settings > Debug > Reports > Keyboard Hook
 |2|Debug - Reports|Microphones|Advanced Settings > Debug > Reports > Microphones

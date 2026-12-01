@@ -27,6 +27,7 @@
 #include "input.h"
 #include "menu.h"
 #include "vr_hue.hpp"
+#include "vr_engine_render.hpp"
 #include "vr_menu.hpp"
 #include "vr_testkit.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -63,6 +64,7 @@ struct OptsTest
     int            phase = 0;                       // 0: the tiles before the hues (the scene's own), 1: with them
     int            counts[2][maxSeats][maxSeats]{}; // [phase][the tile's seat][a seat's hue]: its pixels of that hue
     int            probed[maxSeats]{};              // the tile's read-backs counted (with the hues)
+    unsigned int   uploads0 = 0, swaps0 = 0;        // (splitprof) the sighted skins' uploads and swaps before the hues
 } optsTest;                                         // seat-shared: the test's own state
 
 bool ocheck(const bool ok, const char* what)
@@ -261,6 +263,10 @@ void optsStage()
                 Cvar_SetValueQuick(&vr_crosshair, 2.f);
                 Cvar_SetValueQuick(&vr_crosshair_size, 3.f);
             }
+            {
+                int kept = 0, keyed = 0;
+                TexMgr_VariantStats(&t.uploads0, &t.swaps0, &kept, &keyed);
+            }
             t.phase = 1;
             onext(probeFrames);
             return;
@@ -301,6 +307,28 @@ void optsStage()
                     return za::fabs(hue::of(vr_crosshair_hue) - testHues[s]) < 0.01f;
                 }(),
                        va("5: in seat %d's scope the effects' hue is its own", s + 1));
+            }
+            {
+                // splitprof: the sighted skins (each seat's sights in its own colour) uploaded once for each new
+                // colour, then swapped back in at each seat's pass (gl_texmgr_variants.c), not uploaded at every pass
+                unsigned int uploads = 0, swaps = 0;
+                int          kept = 0, keyed = 0;
+                TexMgr_VariantStats(&uploads, &swaps, &kept, &keyed);
+                uploads -= t.uploads0;
+                swaps -= t.swaps0;
+                Con_Printf("seat_opts_test: sighted skins: %d keyed, %d kept aside; over the probe %u uploads, %u swaps\n",
+                           keyed,
+                           kept,
+                           uploads,
+                           swaps);
+                ocheck(keyed > 0 && kept >= keyed * (t.seats - 1) / 2,
+                       va("splitprof: each seat's sight colour kept (%d skins keyed, %d images kept)", keyed, kept));
+                ocheck(uploads <= static_cast<unsigned int>((t.seats + 1) * keyed) &&
+                           swaps >= static_cast<unsigned int>(probeFrames / 2 * keyed),
+                       va("splitprof: the sighted skins swapped at each seat's pass, not uploaded (%u uploads, %u swaps, %d skins)",
+                          uploads,
+                          swaps,
+                          keyed));
             }
             Cbuf_AddText("screenshot\n"); // (the tiles, each its own hue)
             onext(2);

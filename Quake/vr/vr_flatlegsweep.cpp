@@ -26,6 +26,7 @@
 #include "client.h"
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "vr_bodyaction.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
 #include "vr_flatkick.hpp"
@@ -158,9 +159,26 @@ struct Sweep
     float viewPitch{0.f}, fovY{0.f}, eyeUp{0.f}; // (that frame's view: its pitch, its vertical fov, the eye over the foot)
 };
 
-[[nodiscard]] Sweep& st()
+[[nodiscard]] Sweep& seatSweep()
 {
     return seat::part<Sweep>(seat::current(), seat::Part::FlatLegSweep);
+}
+
+// flatanimsync: another player's sweep as posed now (avatar::poseOther: bodyaction::posingOther), from his body action.
+Sweep seenSweep; // seat-shared: filled afresh from each other body's action as it is posed
+
+// The sweep of the body posed now: another player's (seenSweep) or the seat's own.
+[[nodiscard]] Sweep& st()
+{
+    const bodyaction::Actor* o = bodyaction::posingOther();
+    if (!o)
+    {
+        return seatSweep();
+    }
+    seenSweep.running = o->action.kind == bodyaction::Sweep;
+    seenSweep.at      = vr_gametime - static_cast<double>(o->action.since);
+    seenSweep.side    = o->action.side();
+    return seenSweep;
 }
 
 [[nodiscard]] Phase phase()
@@ -1369,6 +1387,19 @@ void frame(bool on)
 bool busy()
 {
     return st().running;
+}
+
+bool action(bodyaction::State& out)
+{
+    const Sweep& s = seatSweep();
+    if (!s.running)
+    {
+        return false;
+    }
+    out.kind  = bodyaction::Sweep;
+    out.flags = s.side ? bodyaction::flagRight : 0;
+    out.since = static_cast<float>(vr_gametime - s.at);
+    return true;
 }
 
 void apply(hands::State& s)

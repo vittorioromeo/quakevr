@@ -93,7 +93,7 @@ inline constexpr Tunable vr_fire_particles_size{"vr_fire_particles_size", "2.5",
 inline constexpr Tunable vr_fire_particles_alpha{"vr_fire_particles_alpha", "1", tunableValue("1")};
 inline constexpr Tunable vr_fire_particles_range{"vr_fire_particles_range", "1216", tunableValue("1216")};
 #else
-extern Tunable tunables[3039]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3044]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_foveated_inner = tunables[29];
 inline constexpr Tunable& vr_foveated_outer = tunables[30];
 inline constexpr Tunable& vr_flaregun_cooldown = tunables[67];

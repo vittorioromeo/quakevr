@@ -249,6 +249,19 @@ struct MantleTest
     glm::vec3 elbowRel[2][2]{};
     int       swivelSeen[2]{0, 0};
     float     swivelJerk[2]{0.f, 0.f};
+    // (mantle4, his flat note 2026-12-01: "the elbows/wrists still bend very unnaturally") Each arm's joints every
+    // frame its hand was on the ledge (or easing off it): the elbow's tightest fold (the angle between the upper arm
+    // and the forearm: 180 straight) and the wrist's widest bend (the hand bone's way against the forearm's).
+    float elbowMin[2]{180.f, 180.f};
+    float wristMax[2]{0.f, 0.f};
+    // (mantle4: "the camera doesn't follow the eyes anymore and I can see the back of my head and torso") First person
+    // with the mantle's body animation (vr_flat_mantle_fp): the view against the drawn body's head, level, as standing
+    // before the jump, and the most it strayed from that while the body leant in over the ledge.
+    glm::vec2 eyeBase{0.f};
+    bool      eyeBaseSet{false};
+    float     eyeOff{0.f};
+    float     eyeLean{0.f}; // (the lean's most then, for the story)
+    int       eyeFrames{0};
 };
 
 // vr_flatladder_test (maps/vrtutorial.bsp): its lesson 3 ladder walked into and climbed to the top, climbed down from
@@ -2426,6 +2439,16 @@ void mantleTestFrame()
                     t.weaponOff[h]  = 0.f;
                     t.swivelSeen[h] = 0;
                     t.swivelJerk[h] = 0.f;
+                    t.elbowMin[h]   = 180.f;
+                    t.wristMax[h]   = 0.f;
+                }
+                t.eyeBaseSet = false;
+                t.eyeOff = t.eyeLean = 0.f;
+                t.eyeFrames          = 0;
+                if (avatar::Skeleton sk; avatar::skeleton(sk))
+                {
+                    t.eyeBase    = glm::vec2{r_refdef.vieworg[0] - sk.head.x, r_refdef.vieworg[1] - sk.head.y};
+                    t.eyeBaseSet = true;
                 }
                 Cbuf_InsertText("+jump\n");
                 next(3);
@@ -2467,6 +2490,29 @@ void mantleTestFrame()
             }
             if (avatar::Skeleton sk; avatar::skeleton(sk))
             {
+                // (mantle4) First person, the body leant in over the ledge: the view where the drawn head's eyes are.
+                if (t.eyeBaseSet && !flattp::on() && vr_flat_mantle_fp.value != 0.f && climb::mantleLeanShare() > 0.f)
+                {
+                    const glm::vec2 rel{r_refdef.vieworg[0] - sk.head.x, r_refdef.vieworg[1] - sk.head.y};
+                    const glm::vec3 lean = climb::mantleLeanPosed();
+                    t.eyeFrames++;
+                    t.eyeOff  = za::max(t.eyeOff, glm::length(rel - t.eyeBase));
+                    t.eyeLean = za::max(t.eyeLean, glm::length(glm::vec2{lean.x, lean.y}));
+                    if (vr_climb_debug.value >= 2.f)
+                    {
+                        Con_Printf("flatmantle: eye %.3f: view off the head %.1f %.1f (standing %.1f %.1f), lean %.1f %.1f; view y %.1f, posed head y %.1f, his head y %.1f\n",
+                                   now,
+                                   rel.x,
+                                   rel.y,
+                                   t.eyeBase.x,
+                                   t.eyeBase.y,
+                                   lean.x,
+                                   lean.y,
+                                   r_refdef.vieworg[1],
+                                   sk.head.y,
+                                   hands::current().head.y);
+                    }
+                }
                 for (int h = 0; h < 2; h++)
                 {
                     if (climb::mantleArms(h) <= 0.f)
@@ -2474,6 +2520,30 @@ void mantleTestFrame()
                         continue;
                     }
                     t.armFrames++;
+                    // (mantle4) The elbow's fold and the wrist's bend this frame.
+                    {
+                        const glm::vec3 upperWay = sk.shoulder[h] - sk.elbow[h];
+                        const glm::vec3 foreWay  = sk.wrist[h] - sk.elbow[h];
+                        if (glm::length(upperWay) > 0.1f && glm::length(foreWay) > 0.1f && glm::length(sk.handAxis[h]) > 0.1f)
+                        {
+                            const float elbowDeg = glm::degrees(glm::acos(
+                                za::clamp(glm::dot(glm::normalize(upperWay), glm::normalize(foreWay)), -1.f, 1.f)));
+                            const float wristDeg = glm::degrees(glm::acos(
+                                za::clamp(glm::dot(glm::normalize(foreWay), glm::normalize(sk.handAxis[h])), -1.f, 1.f)));
+                            t.elbowMin[h]        = za::min(t.elbowMin[h], elbowDeg);
+                            t.wristMax[h]        = za::max(t.wristMax[h], wristDeg);
+                            if (vr_climb_debug.value >= 2.f)
+                            {
+                                Con_Printf("flatmantle: joints %.3f %s: on it %.2f, elbow %.0f, wrist %.0f, shoulder %.1f over the feet\n",
+                                           now,
+                                           h ? "main" : "off",
+                                           climb::mantleArms(h),
+                                           elbowDeg,
+                                           wristDeg,
+                                           sk.shoulder[h].z - (pl->v.origin[2] + pl->v.mins[2]));
+                            }
+                        }
+                    }
                     // (an arm past the mantle's stretch: each such frame, for the failure's story)
                     if (avatar::armStretched(h) > za::clamp(vr_flat_mantle_arm_stretch.value, 1.f, 1.5f) + 0.005f)
                     {
@@ -2674,6 +2744,43 @@ void mantleTestFrame()
                                    t.swivelJerk[0],
                                    t.swivelJerk[1]);
                         testCheck(t.tally, tag, t.swivelJerk[0] <= swivelLimit && t.swivelJerk[1] <= swivelLimit, line);
+                    }
+                    // (mantle4) Natural joints every frame: no elbow folded tighter than elbowFoldMin degrees, no wrist
+                    // bent past wristBendMax (the hand bone against the forearm: the palm flat with the forearm upright
+                    // over it, a push up's wrist, is 90). Before mantle4: elbows 11..21, wrists 125..147.
+                    if (t.armFrames > 0 && vr_flat_mantle_arms.value != 0.f)
+                    {
+                        constexpr float elbowFoldMin = 40.f;
+                        constexpr float wristBendMax = 100.f;
+                        q_snprintf(line,
+                                   sizeof(line),
+                                   "lip %.0f: joints natural: elbow fold off %.0f main %.0f deg (tightest), wrist bend off %.0f main %.0f deg (widest)",
+                                   k.lip,
+                                   t.elbowMin[0],
+                                   t.elbowMin[1],
+                                   t.wristMax[0],
+                                   t.wristMax[1]);
+                        testCheck(t.tally,
+                                  tag,
+                                  t.elbowMin[0] >= elbowFoldMin && t.elbowMin[1] >= elbowFoldMin &&
+                                      t.wristMax[0] <= wristBendMax && t.wristMax[1] <= wristBendMax,
+                                  line);
+                    }
+                    // (mantle4) First person with the body animation: the view at the drawn eyes all along (within
+                    // eyeLimit of its place standing against the head, level; before the fix it stayed behind by the
+                    // lean, 19.5 off. The 3.5 left: standing, the body rides 3.9 behind the eye, mantling 0.4 -- the
+                    // camera a little ahead in the head, never behind it).
+                    if (t.eyeFrames > 0)
+                    {
+                        constexpr float eyeLimit = 4.5f;
+                        q_snprintf(line,
+                                   sizeof(line),
+                                   "lip %.0f: first-person view at the drawn eyes (%d frames): %.2f off (the lean %.1f)",
+                                   k.lip,
+                                   t.eyeFrames,
+                                   t.eyeOff,
+                                   t.eyeLean);
+                        testCheck(t.tally, tag, t.eyeOff <= eyeLimit, line);
                     }
                     // The FOV kick (the speed FOV on): wider while it mantled, at least half the extra (its ease in).
                     const float extra = za::clamp(vr_flat_mantle_fov_bonus.value, 0.f, 0.5f);
@@ -4463,6 +4570,13 @@ extern "C" void VR_FlatViewLean(float* vieworg, float* viewangles)
     vieworg[1] += shift.y;
     vieworg[2] += shift.z;
     viewangles[ROLL] += flatmove::leanRoll();
+    // (mantle4) A flat mantle's body leant in over the ledge, its animation drawn in first person: the view with its eyes.
+    {
+        const glm::vec3 mantle = climb::mantleViewShift(glm::vec3{vieworg[0], vieworg[1], vieworg[2]});
+        vieworg[0] += mantle.x;
+        vieworg[1] += mantle.y;
+        vieworg[2] += mantle.z;
+    }
     // A blow's tilt (a punch into it, a weapon's overhead swing with its arc: flatplay::meleeViewTilt), the view's only.
     const glm::vec3 blowTilt = flatplay::meleeViewTilt();
     viewangles[PITCH] += blowTilt.x;

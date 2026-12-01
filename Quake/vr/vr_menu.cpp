@@ -2468,8 +2468,13 @@ void navSyncTop()
 RowAnchor savedAnchors[pageCount];
 int       savedRank[pageCount]{}; // its place in the cvar
 
-int        builds[pageCount]{}; // how many times each page's list was built (its rows may have changed)
-za::String positionsParsed;     // vr_menu_positions as last read (loadPositions)
+int builds[pageCount]{}; // how many times each page's list was built (its rows may have changed)
+// While resolvePath looks for a page (a board's {menu:...}, as the map spawns): the pages built without their rows'
+// modes (stampMode's contentMode builds every page under each link: 0.6-1 s of vrstart's spawn, startupfast2), each
+// built again, stamped, when next used.
+// seat-shared: a path resolved inside one call (the pages are every seat's)
+bool       pathsOnly = false;
+za::String positionsParsed; // vr_menu_positions as last read (loadPositions)
 bool       positionsLoaded = false;
 
 // The pages' items, built on first use and again when a page's rows change (items()). Never released: the menu's
@@ -2481,12 +2486,13 @@ struct MenuPages
     int  cvars[pageCount]{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
     int  aa[pageCount]{};    // the antialiasing rows' state (aaRowsState: which are dimmed)
     bool done[pageCount]{};  // (the bools last: no padding between the arrays, whatever pageCount is)
-    bool qcTests[pageCount]{};  // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
-    bool vr[pageCount]{};       // whether a headset session ran then (byMode: a merged row shows the mode's setting)
-    bool stamping[pageCount]{}; // its rows' modes being stamped now (a link back to it: taken as both; linkMode)
+    bool qcTests[pageCount]{};   // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
+    bool vr[pageCount]{};        // whether a headset session ran then (byMode: a merged row shows the mode's setting)
+    bool stamping[pageCount]{};  // its rows' modes being stamped now (a link back to it: taken as both; linkMode)
+    bool unstamped[pageCount]{}; // built for resolvePath alone (pathsOnly): its rows' modes not stamped yet
     auto members()
     {
-        return qvr::mem::list(built, done, level, cvars, aa, qcTests, vr, stamping);
+        return qvr::mem::list(built, done, level, cvars, aa, qcTests, vr, stamping, unstamped);
     }
 };
 mem::Cache<MenuPages> menuPages{"menu pages", mem::Never};
@@ -2971,6 +2977,10 @@ void applyFolds(int page, za::Vector<Item>& list)
     {
         done[page] = false; // other progs loaded since (with or without the QC tests): the Tests pages' notice
     }
+    if (menuPages.unstamped[page] && !pathsOnly)
+    {
+        done[page] = false; // built for a menu path alone (resolvePath): its rows' modes now
+    }
     if (ui().resetArmedPage == page && realtime - ui().resetArmedTime > 3.0)
     {
         ui().resetArmedPage = -1; // Reset This Page not pressed again in time
@@ -3032,12 +3042,16 @@ void applyFolds(int page, za::Vector<Item>& list)
         }
         dropEmptyHeaders(built[page]);
         addMenuDetail(built[page], page);
-        menuPages.stamping[page] = true;
-        for (Item& item : built[page])
+        menuPages.unstamped[page] = pathsOnly; // (resolvePath's: its rows unstamped, built again when next used)
+        if (!pathsOnly)
         {
-            stampMode(item, page); // (menumerge: every row's mode tag, from its own, its cvar's or its page's)
+            menuPages.stamping[page] = true;
+            for (Item& item : built[page])
+            {
+                stampMode(item, page); // (menumerge: every row's mode tag, from its own, its cvar's or its page's)
+            }
+            menuPages.stamping[page] = false;
         }
-        menuPages.stamping[page] = false;
         // The same row again, on the same line of the view; gone, the cursor kept where it was (on a
         // setting). Each panel's.
         const int n = static_cast<int>(built[page].size());

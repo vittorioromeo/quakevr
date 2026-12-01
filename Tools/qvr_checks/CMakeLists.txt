@@ -17,7 +17,7 @@ endif()
 get_filename_component(QVR_REPO "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 set(ZANCLE "${QVR_REPO}/Quake/vr/external/zancle")
 add_executable(qvr_checks
-	main.cpp common.cpp statics.cpp small_checks.cpp test_numbers.cpp canonical.cpp std_uses.cpp
+	main.cpp common.cpp statics.cpp small_checks.cpp test_numbers.cpp canonical.cpp std_uses.cpp pose_sync.cpp
 	"${ZANCLE}/src/Zancle/Base/Abort.cpp" "${ZANCLE}/src/Zancle/Base/Assert.cpp" "${ZANCLE}/src/Zancle/Chrono/Clock.cpp"
 	"${ZANCLE}/src/Zancle/Concurrency/Thread.cpp" "${ZANCLE}/src/Zancle/String/String.cpp")
 target_include_directories(qvr_checks PRIVATE "${ZANCLE}/include" "${ZANCLE}/src")
