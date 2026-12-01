@@ -13733,3 +13733,11 @@ installer self-test (dlss) 1/1. Details, numbers and open points: TEMPORAL.md 9b
   --swaps; --plan proposes 4,406 functions for self as a parameter, not applied). Details: GAME_CPP_IDIOMS.md
   "qcidiom11"; QUAKEC_MIGRATION.md 10.3 (passes 5-6, and new QuakeC after the steps).
 - Proof per batch: the 5 game_idiom_hash scenes identical to the base, saveload 30/0; the agrunt batch once at the end.
+## Quest scenario survey on beta7 (branch agent/questopt6-1, 2026-12-01)
+
+One headset launch a scene (hip1m1 69 woken, ad_sepulcher and ad_magna all woken, ad_tears, the e1m1 gib fight,
+vrtutorial, vrstart): CPU scopes, GPU by leave-outs at a pinned 0.7, frames late, the dynres scale. Table and readings:
+QUEST_OPTIMISATIONS.md "Scenario survey on beta7". GPU: the world shader is the top item everywhere; CPU: ad_sepulcher's
+server, alias submission in every scene, and (new) the spatial audio mix at 4.2-5.2 ms a frame in ad_tears. No code
+changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
+Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.

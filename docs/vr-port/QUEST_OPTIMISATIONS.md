@@ -3153,3 +3153,43 @@ Headline: everything platform-independent from the Quest rounds already runs on 
 the CPU (the server speed-ups -1.2 to -1.6 ms a frame in the AD crowds, the alias CPU -0.1 to -0.2). The Quest-only
 switches give nothing on a desktop GPU at the same look (the scenes cost 2-6 ms of GPU even at 3072 eyes), and the
 tick cap never engages at the PC's frame times. Nothing new turned on.
+
+## Scenario survey on beta7: CPU and GPU by scene (questopt6-1, 2026-12-01)
+
+Measurement APK of origin/next c5d7233fb (= beta7 + dlss5opt; `QVR_ANDROID_TESTS=1`), his config, unworn, 72 Hz,
+seeds 7, skill 2, god. One launch a scene (`scratch/q6x/mk.py`, `runall.sh`, `sum.py`; not committed): a free block of
+432 frames (dynres on: the shipped behaviour; `vr_profile_detail 2`), then the scale pinned at 0.7 and 216-frame
+leave-out blocks (the Quest's GPU scopes inside one render pass mean nothing: a cost is found by its absence):
+`r_drawworld 0`, `r_drawentities 0`, `vr_particles 0; vr_decals 0` (fx), `vr_debug_hide_models` of the rig
+(`vrbody,hand,holster,strap,mag,v_`) and of the gore (`gib,h_,#limb`), base before and after. ms a host frame; GPU
+saved = base - left out, at 0.7 (scale 0.7 costs ~1.6x 0.55's pixels).
+
+| scene | busy / period (free) | GPU (free) at scale | late | GPU base @0.7 | GPU saved @0.7: world / ents / fx / rig / gore | top 5 CPU (free block, ms a frame) |
+|---|---|---|---|---|---|---|
+| hip1m1, 69 woken | 8.0 / 13.9 | 5.3 @1.00 | 0% | 3.4 | 2.3 / 0.25 / 0.05 / 0.1 / 0 | QuakeC 2.45, alias 0.76 (both eyes), view entities 0.74, xr submit 0.47, Box3D 0.41 |
+| ad_sepulcher, every monster woken | 28.5 / 29.3 | 17.2 @0.55 | 96% | 26.1 | 14.6 / 13.0 / 5.6 / - / - (the fight grows: noise) | QuakeC 8.5 (of server 17.6), alias 3.6, Box3D 3.2 (sync 1.7, step 1.0), view entities 1.6, send 1.3 (rigid bodies 1.0) |
+| ad_magna, every monster woken | 12.1 / 17.9 | 15.8 @0.55 | 3.5% (45% @0.7) | 18.8 | **10.4** / 5.8 / 3.2 / 0.6 / 0 | alias 3.2, client read 1.45 (relink: armed arms 0.85), server 1.0 (send 0.7), world+brush 0.9, blob shadows 0.6 |
+| ad_tears (open, start, nothing woken) | 20.9-22.2 / 21.2-22.6 (44-47 fps) | 11.9 @dynres | 81% (warm-up) | - (the session paused) | - | **spatial audio mix 4.2-5.2**, alias 2.4, QuakeC 1.6, Box3D 1.4, view entities 1.35 (dlightmap build 0.7) |
+| e1m1 gib fight (6 grunts more and `vr_limb_test 10` a block) | 12.1 / 15.4 | 14.2 @0.55 | 3.5% | 16.7 | 7.1 / 9.3 / 2.9 / 2.4 / -3 (the gore grows block by block) | QuakeC 2.5 (server 3.9), alias 2.65, view entities 1.1, relink: armed arms 0.87, Box3D 0.74 |
+| vrtutorial | 6.3 / 13.9 | 5.75 @1.00 | 0.5% | 3.7 | 2.3 / 0.3 / 0.15 / 0.4 / 0 | view entities 0.97 (body collide 0.41), alias 0.74, text3d panels 0.70, xr submit 0.52, QuakeC 0.40 |
+| vrstart hub | 7.6 / 13.9 | 11.0 @0.80 | 0% | 10.05 | **7.4** / 1.9 / 0.9 / 1.0 / 0 | alias 1.6, view entities 1.1 (body collide 0.42), dlightmap build 0.65, text3d panels 0.45, xr submit 0.45 |
+| co-op, 2 players | not measured: `seat_join` refused ("needs a local multiplayer game") after `disconnect; coop 1; maxplayers 2; map e1m1` in the launch's cfg | | | | | |
+
+- **GPU: the world's shader is the top item in every scene** (2.3 ms of 3.4 in hip1m1 up to 14.6 of 26 in
+  ad_sepulcher and 10.4 of 18.8 in ad_magna, both at 0.7; 7.4 of 10 in the vrstart hub, whose lights reach its walls:
+  the lights' loop compiled in, ROUND25 C4t). Entities second (alias models: 5.8-13 in the AD fights), then the fx
+  (decals and particles, 2.9-5.6 in fights). The rig and gore are under 1 ms where the scene is steady.
+- **CPU: ad_sepulcher's server (QuakeC 8.5 + Box3D 3.2 of 17.6) is still the only scene far over budget**; every scene
+  pays alias submission (0.7-3.6 ms, both eyes), view entities (1-1.6; the body's self-collision ~0.42 in each) and, with
+  armed grunts drawn, `relink: armed arms` (~0.85). **New: the spatial audio mix (Steam Audio) is ad_tears' biggest CPU
+  scope, 4.2-5.2 ms a frame** (max 12-41), more than its QuakeC and alias together: the open map's many ambient
+  sounds; the scene runs CPU-bound at 44-47 fps.
+- The unworn headset stopped its session ~3 min into each ad_tears launch (12 s map load + slow frames); the runtime
+  restarted the app, so ad_tears' leave-out and audio A/B blocks (`vr_snd_reverb 0`, `vr_snd_spatial 0`) were not
+  exported. Shorter launches next time (the scene's load first, then 2-3 blocks).
+- Not done this round (budget): the items' fixes (step 2). In order: (1) the spatial audio mix in open maps (voices
+  and reverb A/B, then the mixer's own split with `vr_snd_bench`), (2) the world shader's cost per pixel at fight scale
+  (the lights' loop live in fights and lit hubs), (3) alias submission CPU, (4) ad_sepulcher's QuakeC/Box3D, (5) the
+  cold-start compile (29-35 s once per install/update: the program cache makes later starts ~0.2 s).
+- Headset afterwards: beta7 reinstalled (`install -r` of the APK pulled before, md5 4e82b178...), his 461 files
+  (39 saves) md5-equal, the launches' new autosaves and cfg moved to `/data/local/tmp/q6_parked/`.
