@@ -70,6 +70,7 @@ constexpr int bot_fight_style = 9553;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -1351,7 +1352,6 @@ glm::vec3 bot_reach_point (Ent e, float vh)
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_reach_point);
 	float ok;
-	int was;
 	glm::vec3 ternary;
 	// if(!(e.flags & FL_CLIENT))
 	if (!QI((float)((int)E(e)->flags & (int)G->FL_CLIENT_)))
@@ -1360,13 +1360,13 @@ glm::vec3 bot_reach_point (Ent e, float vh)
 		return (E(e)->absmin + E(e)->absmax) * 0.5f;
 	}
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = e; // (VR_Melee_Line's helpers read self)
-	G->self = e;
-	// float ok = VR_Parry_WeaponLine(e, vh);
-	ok = qc::VR_Parry_WeaponLine(e, vh);
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope (e);
+		// float ok = VR_Parry_WeaponLine(e, vh);
+		ok = qc::VR_Parry_WeaponLine(e, vh);
+		// self = was;
+	}
 	// return ok ? (vr_parry_butt + vr_parry_end) * 0.5 : '0 0 0';
 	if (ok != 0.0f)
 	{
@@ -2153,8 +2153,8 @@ void bot_offhand_ai ()
 			qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, pick, 0.0f, 0.0f);
 			// dprint(sprintf("botdual: %s holds its %s beside its %s\n", self.netname, WeaponIdToWeaponName(pick),
 			// WeaponIdToWeaponName(mw)));
-			t13 = QI(QF (qc::WeaponIdToWeaponName(pick)));
-			I(OFS_RETURN) = qc::WeaponIdToWeaponName(mw);
+			t13 = QI(qc::WeaponIdToWeaponName(pick).bits ());
+			I(OFS_RETURN) = qc::WeaponIdToWeaponName(mw).id ();
 			bi::dprint (bi::sprintf (QSTRS(64029, "botdual: %s holds its %s beside its %s\n"), E(G->self)->netname.bits (), t13, F(OFS_RETURN)));
 			// return;
 			return;

@@ -1322,7 +1322,7 @@ void ShamblerDrop ()
 	const Ent self = game::self ();
 	int entPlayer, t0;
 	// entPlayer = FindEntPlayerForDrop();
-	entPlayer = qc::FindEntPlayerForDrop();
+	entPlayer = qc::FindEntPlayerForDrop().ofs ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(entPlayer != world)

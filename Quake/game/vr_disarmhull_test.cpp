@@ -83,42 +83,42 @@ float VR_DHT_Wid (float w)
 }
 
 // vr_disarmhull_test.qc:50
-int VR_DHT_WName (float w)
+Str VR_DHT_WName (float w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DHT_WName);
 	// if(w == 0) { return "axe"; }
 	if (w == 0.0f)
 	{
-		return QSTR(59883, "axe");
+		return Str (QSTR(59883, "axe"));
 	}
 	// if(w == 1) { return "sword"; }
 	if (w == 1.0f)
 	{
-		return QSTR(59838, "sword");
+		return Str (QSTR(59838, "sword"));
 	}
 	// if(w == 2) { return "mjolnir"; }
 	if (w == 2.0f)
 	{
-		return QSTR(57741, "mjolnir");
+		return Str (QSTR(57741, "mjolnir"));
 	}
 	// if(w == 3) { return "chainsaw"; }
 	if (w == 3.0f)
 	{
-		return QSTR(55232, "chainsaw");
+		return Str (QSTR(55232, "chainsaw"));
 	}
 	// if(w == 4) { return "shotgun"; }
 	if (w == 4.0f)
 	{
-		return QSTR(58864, "shotgun");
+		return Str (QSTR(58864, "shotgun"));
 	}
 	// if(w == 5) { return "rocket launcher"; }
 	if (w == 5.0f)
 	{
-		return QSTR(72231, "rocket launcher");
+		return Str (QSTR(72231, "rocket launcher"));
 	}
 	// return "nail pistol";
-	return QSTR(72223, "nail pistol");
+	return Str (QSTR(72223, "nail pistol"));
 }
 
 // vr_disarmhull_test.qc:63
@@ -418,7 +418,7 @@ void VR_DHT_Frame ()
 		{
 			ternary_77505 = qc::VR_DHT_Wid(G->vr_dht_w);
 		}
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary_77505, 60.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary_77505, 60.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// vr_agt_weapon2 = 0;
@@ -464,9 +464,9 @@ void VR_DHT_Frame ()
 		}
 		else
 		{
-			I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_dht_k);
+			I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_dht_k).id ();
 			t0 = F(OFS_RETURN);
-			I(OFS_RETURN) = qc::VR_DHT_WName(G->vr_dht_w);
+			I(OFS_RETURN) = qc::VR_DHT_WName(G->vr_dht_w).id ();
 			ternary_77510 = bi::sprintf (QSTRS(73928, "disarmhull %s %s"), t0, F(OFS_RETURN)).id ();
 		}
 		wn = ternary_77510;
@@ -587,7 +587,7 @@ void VR_DHT_Frame ()
 		// cvar_set("vr_debug_disarm", "1");
 		bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), QSTRS(54853, "1"));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 200);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 200.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 200.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// vr_dht_n = vr_dht_bad = vr_dht_gmax = vr_dht_srv = vr_dht_gsum = 0;
@@ -719,7 +719,7 @@ void VR_DHT_Wid ()
 void VR_DHT_WName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DHT_WName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_DHT_WName (F(OFS_PARM0)).id ();
 }
 void VR_DHT_Shot ()
 {

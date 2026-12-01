@@ -68,73 +68,73 @@ namespace qc
 {
 
 // copper/cu_lights.qc:100
-int cu_GetLightStyle (float cu_st)
+Str cu_GetLightStyle (float cu_st)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GetLightStyle);
 	// if (cu_st == 1) return cu_light1;
 	if (cu_st == 1.0f)
 	{
-		return G->cu_light1;
+		return Str (G->cu_light1);
 	}
 	// if (cu_st == 2) return cu_light2;
 	if (cu_st == 2.0f)
 	{
-		return G->cu_light2;
+		return Str (G->cu_light2);
 	}
 	// if (cu_st == 3) return cu_light3;
 	if (cu_st == 3.0f)
 	{
-		return G->cu_light3;
+		return Str (G->cu_light3);
 	}
 	// if (cu_st == 4) return cu_light4;
 	if (cu_st == 4.0f)
 	{
-		return G->cu_light4;
+		return Str (G->cu_light4);
 	}
 	// if (cu_st == 5) return cu_light5;
 	if (cu_st == 5.0f)
 	{
-		return G->cu_light5;
+		return Str (G->cu_light5);
 	}
 	// if (cu_st == 6) return cu_light6;
 	if (cu_st == 6.0f)
 	{
-		return G->cu_light6;
+		return Str (G->cu_light6);
 	}
 	// if (cu_st == 7) return cu_light7;
 	if (cu_st == 7.0f)
 	{
-		return G->cu_light7;
+		return Str (G->cu_light7);
 	}
 	// if (cu_st == 8) return cu_light8;
 	if (cu_st == 8.0f)
 	{
-		return G->cu_light8;
+		return Str (G->cu_light8);
 	}
 	// if (cu_st == 9) return cu_light9;
 	if (cu_st == 9.0f)
 	{
-		return G->cu_light9;
+		return Str (G->cu_light9);
 	}
 	// if (cu_st == 10) return cu_light10;
 	if (cu_st == 10.0f)
 	{
-		return G->cu_light10;
+		return Str (G->cu_light10);
 	}
 	// if (cu_st == 11) return cu_light11;
 	if (cu_st == 11.0f)
 	{
-		return G->cu_light11;
+		return Str (G->cu_light11);
 	}
 	// if (cu_icantsee)
 	if (G->cu_icantsee != 0.0f)
 	{
 		// return "z";
-		return QSTR(55421, "z");
+		return Str (QSTR(55421, "z"));
 	}
 	// return cu_light0;
-	return G->cu_light0;
+	return Str (G->cu_light0);
 }
 
 // copper/cu_lights.qc:126
@@ -188,7 +188,7 @@ void cu_light_use ()
 		}
 		else
 		{
-			I(OFS_RETURN) = qc::cu_GetLightStyle(self->cu_oldstyle);
+			I(OFS_RETURN) = qc::cu_GetLightStyle(self->cu_oldstyle).id ();
 			bi::lightstyle (self->style, Str (QI (F(OFS_RETURN))));
 			// self.spawnflags = self.spawnflags - cu_START_OFF;
 		}
@@ -241,7 +241,7 @@ void cu_bmodel_lightstyle (Ent cu_b, float cu_opacity)
 	// cu_f = 1 - cu_opacity * cu_a;
 	cu_f = 1.0f - (cu_opacity * cu_a);
 	// string cu_l = cu_light_str(cu_f);
-	cu_l = qc::cu_light_str(cu_f);
+	cu_l = qc::cu_light_str(cu_f).id ();
 	// if (cu_b.style)
 	if (E(cu_b)->style != 0.0f)
 	{
@@ -258,7 +258,7 @@ void cu_bmodel_lightstyle (Ent cu_b, float cu_opacity)
 }
 
 // copper/cu_lights.qc:204
-int cu_light_str (float cu_f)
+Str cu_light_str (float cu_f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_str);
@@ -268,70 +268,70 @@ int cu_light_str (float cu_f)
 	// if (cu_bright <= 0 ) return "a";
 	if (cu_bright <= 0.0f)
 	{
-		return QSTR(55407, "a");
+		return Str (QSTR(55407, "a"));
 	}
 	// if (cu_bright >= 12) return "m";
 	if (cu_bright >= 12.0f)
 	{
-		return QSTR(55419, "m");
+		return Str (QSTR(55419, "m"));
 	}
 	// if (cu_bright == 1 ) return "b";
 	if (cu_bright == 1.0f)
 	{
-		return QSTR(55408, "b");
+		return Str (QSTR(55408, "b"));
 	}
 	// if (cu_bright == 2 ) return "c";
 	if (cu_bright == 2.0f)
 	{
-		return QSTR(55409, "c");
+		return Str (QSTR(55409, "c"));
 	}
 	// if (cu_bright == 3 ) return "d";
 	if (cu_bright == 3.0f)
 	{
-		return QSTR(55410, "d");
+		return Str (QSTR(55410, "d"));
 	}
 	// if (cu_bright == 4 ) return "e";
 	if (cu_bright == 4.0f)
 	{
-		return QSTR(55411, "e");
+		return Str (QSTR(55411, "e"));
 	}
 	// if (cu_bright == 5 ) return "f";
 	if (cu_bright == 5.0f)
 	{
-		return QSTR(55412, "f");
+		return Str (QSTR(55412, "f"));
 	}
 	// if (cu_bright == 6 ) return "g";
 	if (cu_bright == 6.0f)
 	{
-		return QSTR(55413, "g");
+		return Str (QSTR(55413, "g"));
 	}
 	// if (cu_bright == 7 ) return "h";
 	if (cu_bright == 7.0f)
 	{
-		return QSTR(55414, "h");
+		return Str (QSTR(55414, "h"));
 	}
 	// if (cu_bright == 8 ) return "i";
 	if (cu_bright == 8.0f)
 	{
-		return QSTR(55415, "i");
+		return Str (QSTR(55415, "i"));
 	}
 	// if (cu_bright == 9 ) return "j";
 	if (cu_bright == 9.0f)
 	{
-		return QSTR(55416, "j");
+		return Str (QSTR(55416, "j"));
 	}
 	// if (cu_bright == 10) return "k";
 	if (cu_bright == 10.0f)
 	{
-		return QSTR(55417, "k");
+		return Str (QSTR(55417, "k"));
 	}
 	// if (cu_bright == 11) return "l";
 	if (cu_bright == 11.0f)
 	{
-		return QSTR(55418, "l");
+		return Str (QSTR(55418, "l"));
 	}
 	// return "a";
-	return QSTR(55407, "a");
+	return Str (QSTR(55407, "a"));
 }
 
 // copper/cu_lights.qc:226
@@ -363,7 +363,7 @@ void cu_light_inc_use ()
 		self.set (&qfields::cu_cnt, self->cu_cnt - 1.0f);
 		// lightstyle(self.style, cu_light_str(self.cu_cnt / self.count));
 	}
-	I(OFS_RETURN) = qc::cu_light_str(self->cu_cnt / self->count);
+	I(OFS_RETURN) = qc::cu_light_str(self->cu_cnt / self->count).id ();
 	bi::lightstyle (self->style, Str (QI (F(OFS_RETURN))));
 	// }
 }
@@ -424,7 +424,7 @@ void cu_light_oldstyle ()
 				return;
 			}
 			// lightstyle(self.style, cu_GetLightStyle(self.cu_oldstyle));
-			I(OFS_RETURN) = qc::cu_GetLightStyle(self->cu_oldstyle);
+			I(OFS_RETURN) = qc::cu_GetLightStyle(self->cu_oldstyle).id ();
 			bi::lightstyle (self->style, Str (QI (F(OFS_RETURN))));
 			// self.cu_cnt = self.count;
 			self.set (&qfields::cu_cnt, self->count);
@@ -442,7 +442,7 @@ void cu_light_oldstyle ()
 			return;
 		}
 		// lightstyle(self.style, cu_GetLightStyle(self.cu_oldstyle));
-		I(OFS_RETURN) = qc::cu_GetLightStyle(self->cu_oldstyle);
+		I(OFS_RETURN) = qc::cu_GetLightStyle(self->cu_oldstyle).id ();
 		bi::lightstyle (self->style, Str (QI (F(OFS_RETURN))));
 	}
 	// }
@@ -1215,7 +1215,7 @@ void cu_light_candle ()
 }
 
 // copper/cu_lights.qc:844
-int cu_target_lightstyle_next ()
+Str cu_target_lightstyle_next ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_lightstyle_next);
@@ -1247,7 +1247,7 @@ int cu_target_lightstyle_next ()
 			Ent (cu_tls).set (&qfields::state, E(cu_tls)->state + 1.0f);
 			// return cu_tls.message;
 		}
-		return E(cu_tls)->message.id ();
+		return E(cu_tls)->message;
 	}
 	// else if (cu_tls.state == 1)
 	if (E(cu_tls)->state == 1.0f)
@@ -1265,7 +1265,7 @@ int cu_target_lightstyle_next ()
 			Ent (cu_tls).set (&qfields::state, E(cu_tls)->state + 1.0f);
 			// return cu_tls.noise;
 		}
-		return E(cu_tls)->noise.id ();
+		return E(cu_tls)->noise;
 	}
 	// else if (cu_tls.state == 2)
 	if (E(cu_tls)->state == 2.0f)
@@ -1283,7 +1283,7 @@ int cu_target_lightstyle_next ()
 			Ent (cu_tls).set (&qfields::state, E(cu_tls)->state + 1.0f);
 			// return cu_tls.noise1;
 		}
-		return E(cu_tls)->noise1.id ();
+		return E(cu_tls)->noise1;
 	}
 	// else if (cu_tls.state == 3)
 	if (E(cu_tls)->state == 3.0f)
@@ -1301,7 +1301,7 @@ int cu_target_lightstyle_next ()
 			Ent (cu_tls).set (&qfields::state, E(cu_tls)->state + 1.0f);
 			// return cu_tls.noise2;
 		}
-		return E(cu_tls)->noise2.id ();
+		return E(cu_tls)->noise2;
 	}
 	// else if (cu_tls.state == 4)
 	if (E(cu_tls)->state == 4.0f)
@@ -1319,7 +1319,7 @@ int cu_target_lightstyle_next ()
 			Ent (cu_tls).set (&qfields::state, E(cu_tls)->state + 1.0f);
 			// return cu_tls.noise3;
 		}
-		return E(cu_tls)->noise3.id ();
+		return E(cu_tls)->noise3;
 	}
 	// else if (cu_tls.state == 5)
 	if (E(cu_tls)->state == 5.0f)
@@ -1327,10 +1327,10 @@ int cu_target_lightstyle_next ()
 		// cu_tls.state = 0;
 		Ent (cu_tls).set (&qfields::state, 0.0f);
 		// return cu_tls.noise4;
-		return E(cu_tls)->noise4.id ();
+		return E(cu_tls)->noise4;
 	}
 	// return cu_tls.message;
-	return E(cu_tls)->message.id ();
+	return E(cu_tls)->message;
 }
 
 // copper/cu_lights.qc:898
@@ -1364,7 +1364,7 @@ void cu_target_lightstyle_go ()
 	int cu_l = I(77428); // (read before written on a path: the VM's slot)
 	int cu_newstyle;
 	// string cu_newstyle = cu_target_lightstyle_next();
-	cu_newstyle = qc::cu_target_lightstyle_next();
+	cu_newstyle = qc::cu_target_lightstyle_next().id ();
 	// if (self.style)
 	if (self->style != 0.0f)
 	{
@@ -1598,7 +1598,7 @@ namespace qct
 void cu_GetLightStyle ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_GetLightStyle (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::cu_GetLightStyle (F(OFS_PARM0)).id ();
 }
 void cu_InitLightStyles ()
 {
@@ -1621,7 +1621,7 @@ void cu_bmodel_lightstyle ()
 void cu_light_str ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_light_str (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::cu_light_str (F(OFS_PARM0)).id ();
 }
 void cu_light_inc_use ()
 {
@@ -1739,7 +1739,7 @@ void cu_light_candle ()
 void cu_target_lightstyle_next ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_target_lightstyle_next ();
+	I(OFS_RETURN) = qc::cu_target_lightstyle_next ().id ();
 }
 void cu_lightstyle_switch ()
 {

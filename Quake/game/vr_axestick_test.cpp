@@ -52,7 +52,7 @@ namespace qc
 {
 
 // vr_axestick_test.qc:13
-int VR_AxeStick_TestTarget (float xKind)
+Ent VR_AxeStick_TestTarget (float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_TestTarget);
@@ -138,7 +138,7 @@ int VR_AxeStick_TestTarget (float xKind)
 		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_axestick_test.qc:46
@@ -166,7 +166,7 @@ void VR_AxeStick_TestThrow ()
 	if (atKind > 0.0f)
 	{
 		// target = VR_AxeStick_TestTarget(atKind);
-		target = qc::VR_AxeStick_TestTarget(atKind);
+		target = qc::VR_AxeStick_TestTarget(atKind).ofs ();
 		// if(target == world)
 		if (target == G->world.ofs ())
 		{
@@ -457,7 +457,7 @@ void VR_AxeStick_TestThrow ()
 		wid = 2.0f;
 	}
 	// entity axe = CreateThrownWeapon(self, wid, 0, WeaponInst_New(0), from, a, F * speed - self.velocity * VR_Throw_Inherit(self), '0 0 0',
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 	v0 = F_ * speed;
 	v1 = E(G->self)->velocity;
 	t0 = F(OFS_RETURN);
@@ -632,7 +632,7 @@ void VR_AxeStick_TestReach ()
 	int e, ternary_77506, ternary_77507;
 	glm::vec3 d, v3;
 	// entity e = VR_AxeStick_Nearest(self.origin);
-	e = qc::VR_AxeStick_Nearest(self->origin);
+	e = qc::VR_AxeStick_Nearest(self->origin).ofs ();
 	// if(e == world)
 	if (e == G->world.ofs ())
 	{
@@ -1044,7 +1044,7 @@ void VR_SlotTest_Run ()
 	bi::remove (Ent (e));
 	// entity g = VR_HandGrenade_Make(self, WID_GRENADE_LAUNCHER, AID_ROCKETS, VRGetEntHandPos(self, h), VRGetEntHandRot(self, h));
 	v6 = (E(G->self)->handpos * float(h != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(h == G->cVR_OffHand));
-	g_ = qc::VR_HandGrenade_Make(G->self, 8.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, v6, (E(G->self)->handrot * float(h != G->cVR_OffHand)) + (E(G->self)->offhandrot * float(h == G->cVR_OffHand)));
+	g_ = qc::VR_HandGrenade_Make(G->self, 8.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, v6, (E(G->self)->handrot * float(h != G->cVR_OffHand)) + (E(G->self)->offhandrot * float(h == G->cVR_OffHand))).ofs ();
 	// vr_carry_quiet = TRUE;
 	G->vr_carry_quiet = G->TRUE_;
 	// VR_Carry_Start(self, h, g);
@@ -1159,7 +1159,7 @@ namespace qct
 void VR_AxeStick_TestTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AxeStick_TestTarget (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AxeStick_TestTarget (F(OFS_PARM0)).ofs ();
 }
 void VR_AxeStick_TestThrow ()
 {

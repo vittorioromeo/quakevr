@@ -483,7 +483,7 @@ void ad_jim_laser ()
 		return;
 	}
 	// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 12', ad_FALSE) ) return;
-	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 	t0 = qc::ad_visxray(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 12.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{
@@ -534,7 +534,7 @@ void ad_jim_rocket ()
 		return;
 	}
 	// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 -12', ad_FALSE) ) return;
-	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 	t0 = qc::ad_visxray(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, -12.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{

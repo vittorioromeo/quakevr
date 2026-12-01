@@ -157,7 +157,7 @@ float cu_void_salvation (Ent cu_me, Ent cu_o)
 	float t0;
 	int cu_spot;
 	// entity cu_spot = cu_void_find_teleport(cu_me);
-	cu_spot = qc::cu_void_find_teleport(cu_me);
+	cu_spot = qc::cu_void_find_teleport(cu_me).ofs ();
 	// if (!cu_spot)
 	if (!cu_spot)
 	{
@@ -541,7 +541,7 @@ s812537:
 }
 
 // copper/cu_t_void.qc:425
-int cu_void_find_teleport (Ent cu_me)
+Ent cu_void_find_teleport (Ent cu_me)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_void_find_teleport);
@@ -569,7 +569,7 @@ int cu_void_find_teleport (Ent cu_me)
 	if (QF(t0) && QF(t1))
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// cu_head = world;
 	cu_head = G->world.ofs ();
@@ -592,7 +592,7 @@ s812613:
 		}
 		if (!(QF(t0) && QF(t1))) goto s812613;
 		// return cu_head;
-		return cu_head;
+		return Ent (cu_head);
 		// cu_head = world;
 	}
 	cu_head = G->world.ofs ();
@@ -615,7 +615,7 @@ s812631:
 		}
 		if (!(QF(t0) && QF(t1))) goto s812631;
 		// return cu_head;
-		return cu_head;
+		return Ent (cu_head);
 		// cu_head = world;
 	}
 	cu_head = G->world.ofs ();
@@ -638,7 +638,7 @@ s812649:
 		}
 		if (!(QF(t0) && QF(t1))) goto s812649;
 		// return cu_head;
-		return cu_head;
+		return Ent (cu_head);
 		// cu_head = world;
 	}
 	cu_head = G->world.ofs ();
@@ -650,7 +650,7 @@ s812667:
 	if (!cu_head)
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// if (cu_head.classname == "info_teleport_destination" && !(cu_head.cu_customflags & cu_CFL_LOCKED))
 	t0 = QI(QCPP_SEQ(E(cu_head)->classname, QSTR(59625, "info_teleport_destination")));
@@ -660,7 +660,7 @@ s812667:
 	}
 	if (!(QF(t0) && QF(t1))) goto s812667;
 	// return cu_head;
-	return cu_head;
+	return Ent (cu_head);
 }
 
 // copper/cu_t_void.qc:474
@@ -902,7 +902,7 @@ void cu_void_trigger_touch ()
 void cu_void_find_teleport ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_void_find_teleport (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::cu_void_find_teleport (Ent (I(OFS_PARM0))).ofs ();
 }
 void cu_void_lock ()
 {

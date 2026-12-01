@@ -197,7 +197,7 @@ void VR_PE_Grunt (float xAhead)
 	// makevectors('0 1 0' * p.v_viewangle_y);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 	// vr_et_m = VR_ET_Grunt(xAhead);
-	G->vr_et_m = Ent (qc::VR_ET_Grunt(xAhead));
+	G->vr_et_m = qc::VR_ET_Grunt(xAhead);
 	// setorigin(vr_et_m, p.origin + v_forward * xAhead - '0 0 1');
 	bi::setorigin (G->vr_et_m, (E(p)->origin + (G->v_forward * xAhead)) - glm::vec3(0.0f, 0.0f, 1.0f));
 	// };
@@ -217,7 +217,7 @@ void VR_PE_PoleFrame ()
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade();
+	w = qc::VR_EH_Blade().ofs ();
 	// if(vr_et_case > 1)
 	if (G->vr_et_case > 1.0f)
 	{
@@ -456,7 +456,7 @@ void VR_PE_JitterFrame ()
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade();
+	w = qc::VR_EH_Blade().ofs ();
 	// if(vr_et_case > 1)
 	if (G->vr_et_case > 1.0f)
 	{
@@ -742,7 +742,7 @@ void VR_VS_Frame ()
 	// float off = cVR_OffHand;
 	off = 0.0f;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade();
+	w = qc::VR_EH_Blade().ofs ();
 	// float fixed = vr_et_case != 1; // (the sliding case second: the third case's off hand never took the pole, whichever it was)
 	fixed = G->vr_et_case != 1.0f;
 	// if(vr_et_case > vr_vs_last)

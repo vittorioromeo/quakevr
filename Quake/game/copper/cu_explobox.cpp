@@ -53,7 +53,7 @@ void cu_explobox_respawn ()
 	const Ent self = game::self ();
 	int cu_who;
 	// entity cu_who = cu_find_touching(cu_FALSE);
-	cu_who = qc::cu_find_touching(G->cVR_OffHand);
+	cu_who = qc::cu_find_touching(G->cVR_OffHand).ofs ();
 	// if (cu_who) // solid, can't respawn if blocked
 	if (cu_who)
 	{

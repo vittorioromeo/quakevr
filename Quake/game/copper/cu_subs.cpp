@@ -32,6 +32,7 @@ constexpr int cu_SUB_ShouldSpawn = 21834;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -122,15 +123,12 @@ void cu_SUB_CallAsSelf (game::Fn cu_fun, Ent cu_newself)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_CallAsSelf);
-	int cu_oself;
 	// cu_oself = self;
-	cu_oself = G->self.ofs ();
 	// self = cu_newself;
-	G->self = cu_newself;
+	const SelfScope selfScope (cu_newself);
 	// cu_fun();
 	QCALLD(cu_fun);
 	// self = cu_oself;
-	G->self = Ent (cu_oself);
 	// }
 }
 

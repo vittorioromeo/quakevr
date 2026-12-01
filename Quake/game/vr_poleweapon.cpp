@@ -66,7 +66,7 @@ float VR_PoleWeapon (float xWid, float xFlags)
 	const FnFrame frame (fnum::VR_PoleWeapon);
 	float t0;
 	// return weaponvalue(WeaponIdToModel(xWid, xFlags), "anygrip_mode") == 3;
-	t0 = bi::weaponvalue (Str (QI (QF(qc::WeaponIdToModel(xWid, xFlags)))), QSTRS(76149, "anygrip_mode")) == 3.0f;
+	t0 = bi::weaponvalue (Str (QI (qc::WeaponIdToModel(xWid, xFlags).bits ())), QSTRS(76149, "anygrip_mode")) == 3.0f;
 	return t0;
 }
 
@@ -97,7 +97,7 @@ float VR_PoleHeadFrom (float xHand)
 	if (QI(t0))
 	{
 		// float from = weaponvalue(WeaponIdToModel(WID_SWORD, VRGetEntWeaponFlags(self, xHand)), "bl_from");
-		from = bi::weaponvalue (Str (QI (QF(qc::WeaponIdToModel(13.0f, (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand)))))), QSTRS(76150, "bl_from"));
+		from = bi::weaponvalue (Str (QI (qc::WeaponIdToModel(13.0f, (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand))).bits ())), QSTRS(76150, "bl_from"));
 		// if(from > 0) { return from; }
 		if (from > 0.0f)
 		{
@@ -117,7 +117,7 @@ void VR_PoleMelee (float xHand)
 	int b, ternary_77504, ternary_77507, ternary_77508, victim;
 	glm::vec3 org;
 	// entity b = VR_Blow(xHand);
-	b = qc::VR_Blow(xHand);
+	b = qc::VR_Blow(xHand).ofs ();
 	// float shaft = b.mh_kind == VR_MKIND_POMMEL;
 	shaft = E(b)->mh_kind == G->VR_ATT_DAGGER_;
 	// float xdmg = VRMeleeDmg(xHand, cvar_hget(shaft ? cvarh_vr_dmg_gun_bash : cvarh_vr_dmg_axe));
@@ -212,7 +212,7 @@ void VR_PoleMelee (float xHand)
 			qc::VRMeleeHapticByHand(xHand);
 			// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "fisthit.wav", !shaft), 1.0, ATTN_NORM);
 			t8 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
-			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), QSTRS(53746, "fisthit.wav"), float(!shaft));
+			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), QSTRS(53746, "fisthit.wav"), float(!shaft)).id ();
 			qc::VR_SoundVaried(G->self, t8, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 			// if(shaft)
 			if (shaft != 0.0f)

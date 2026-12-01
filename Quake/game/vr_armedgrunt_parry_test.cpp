@@ -48,6 +48,7 @@ constexpr int VR_AGPar_Test = 21009;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -139,46 +140,46 @@ float VR_AGPT2_Blow (Ent g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along, glm::v
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPT2_Blow);
 	float mult, h0;
-	int p, oldself, b;
+	int p, b;
 	glm::vec3 dir;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
-	// p.weapon = WID_SWORD;
-	Ent (p).set (&qfields::weapon, 13.0f);
-	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_);
-	// b.mh_n = 2;
-	Ent (b).set (&qfields::mh_n, 2.0f);
-	// b.mh_pp[0] = c0 - along * 26;
-	QSETV3(b, fld::mh_pp, 718842, c0 - (along * 26.0f));
-	// b.mh_pp[1] = c0 + along * 6;
-	QSETV3(b, I(g::mh_pp + 3), 718846, c0 + (along * 6.0f));
-	// b.mh_cp[0] = c1 - along * 26;
-	QSETV3(b, fld::mh_cp, 718850, c1 - (along * 26.0f));
-	// b.mh_cp[1] = c1 + along * 6;
-	QSETV3(b, I(g::mh_cp + 3), 718854, c1 + (along * 6.0f));
-	// vector dir = normalize(c1 - c0);
-	dir = qbi::normalize(c1 - c0);
-	// float mult = VR_Melee_Positional(g, at, dir);
-	mult = qc::VR_Melee_Positional(g_, at, dir);
-	// vr_agpt2_expect = VR_Melee_CapDamage(20 * mult, mult);
-	G->vr_agpt2_expect = qc::VR_Melee_CapDamage(20.0f * mult, mult);
-	// float h0 = g.health;
-	h0 = E(g_)->health;
-	// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
-	qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, dir);
-	// T_Damage_VRMelee(g, p, p, 20);
-	qc::T_Damage_VRMelee(g_, Ent (p), Ent (p), 20.0f);
-	// VR_Hit_End();
-	qc::VR_Hit_End();
-	// b.mh_n = 0;
-	Ent (b).set (&qfields::mh_n, 0.0f);
-	// self = oldself;
-	G->self = Ent (oldself);
+	{
+		const SelfScope selfScope{Ent (p)};
+		// p.weapon = WID_SWORD;
+		Ent (p).set (&qfields::weapon, 13.0f);
+		// entity b = VR_Blow(cVR_MainHand);
+		b = qc::VR_Blow(G->TRUE_).ofs ();
+		// b.mh_n = 2;
+		Ent (b).set (&qfields::mh_n, 2.0f);
+		// b.mh_pp[0] = c0 - along * 26;
+		QSETV3(b, fld::mh_pp, 718842, c0 - (along * 26.0f));
+		// b.mh_pp[1] = c0 + along * 6;
+		QSETV3(b, I(g::mh_pp + 3), 718846, c0 + (along * 6.0f));
+		// b.mh_cp[0] = c1 - along * 26;
+		QSETV3(b, fld::mh_cp, 718850, c1 - (along * 26.0f));
+		// b.mh_cp[1] = c1 + along * 6;
+		QSETV3(b, I(g::mh_cp + 3), 718854, c1 + (along * 6.0f));
+		// vector dir = normalize(c1 - c0);
+		dir = qbi::normalize(c1 - c0);
+		// float mult = VR_Melee_Positional(g, at, dir);
+		mult = qc::VR_Melee_Positional(g_, at, dir);
+		// vr_agpt2_expect = VR_Melee_CapDamage(20 * mult, mult);
+		G->vr_agpt2_expect = qc::VR_Melee_CapDamage(20.0f * mult, mult);
+		// float h0 = g.health;
+		h0 = E(g_)->health;
+		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
+		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, dir);
+		// T_Damage_VRMelee(g, p, p, 20);
+		qc::T_Damage_VRMelee(g_, Ent (p), Ent (p), 20.0f);
+		// VR_Hit_End();
+		qc::VR_Hit_End();
+		// b.mh_n = 0;
+		Ent (b).set (&qfields::mh_n, 0.0f);
+		// self = oldself;
+	}
 	// return h0 - g.health;
 	return h0 - E(g_)->health;
 }
@@ -278,7 +279,7 @@ void VR_AGPar_Test ()
 	const FnFrame frame (fnum::VR_AGPar_Test);
 	float t6 = F(87702); // (read before written on a path: the VM's slot)
 	float d1, kept, d2, hz, ternary, y, off, ternary_77287, miss, d, d5, able, h0, d7, kept7, t0;
-	int p, g_, lying, what, oldself, o, oldself2, t1;
+	int p, g_, lying, what, oldself, o, t1;
 	glm::vec3 c0 = QV(77270); // (read before written on a path: the VM's slot)
 	glm::vec3 c1 = QV(77273); // (read before written on a path: the VM's slot)
 	glm::vec3 along, at, wl, to, toP, v0, v1;
@@ -306,7 +307,7 @@ void VR_AGPar_Test ()
 		// cvar_set("vr_agrunt_dual_pickup", "0");
 		bi::cvar_set (QSTRS(51271, "vr_agrunt_dual_pickup"), QSTRS(53525, "0"));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(13.0f, 70.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 70.0f);
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// vr_agt_until = time + 0.5;
@@ -373,7 +374,7 @@ void VR_AGPar_Test ()
 		// float d2 = VR_AGPT2_WeaponBlow(g);
 		d2 = qc::VR_AGPT2_WeaponBlow(Ent (g_));
 		// entity lying = VR_AGT_LyingNear(g.origin);
-		lying = qc::VR_AGT_LyingNear(E(g_)->origin);
+		lying = qc::VR_AGT_LyingNear(E(g_)->origin).ofs ();
 		// vr_agpar_n - vr_agpt2_n0, d2, g.vr_ag_prop == world, lying.netname, vr_ag_feedbacks - vr_agpt2_fb0),
 		t6 = G->vr_ag_feedbacks - G->vr_agpt2_fb0;
 		bi::sprintf (QSTRS(73017, "second: parried %g in all, %g damage, disarmed %g, lying %s,..."), G->vr_agpar_n - G->vr_agpt2_n0, d2, float(E(g_)->vr_ag_prop == G->world), E(lying)->netname.bits (), t6);
@@ -397,7 +398,7 @@ void VR_AGPar_Test ()
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(13.0f, 70.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 70.0f);
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
 		// vr_agt_until = time + 0.5;
@@ -514,7 +515,7 @@ void VR_AGPar_Test ()
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove(Ent (g_));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(13.0f, 70.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 70.0f);
 		// if(vr_agt_step == 4)
 		if (G->vr_agt_step == 4.0f)
 		{
@@ -553,7 +554,7 @@ void VR_AGPar_Test ()
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove(Ent (g_));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 110);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(13.0f, 110.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 110.0f);
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// vector to = p.origin - g.origin;
@@ -648,13 +649,13 @@ void VR_AGPar_Test ()
 		// float h0 = g.health;
 		h0 = E(g_)->health;
 		// entity oldself2 = self;
-		oldself2 = G->self.ofs ();
 		// self = o;
-		G->self = Ent (o);
-		// T_Damage(g, o, o, 10);
-		qc::T_Damage(Ent (g_), Ent (o), Ent (o), 10.0f);
-		// self = oldself2;
-		G->self = Ent (oldself2);
+		{
+			const SelfScope selfScope{Ent (o)};
+			// T_Damage(g, o, o, 10);
+			qc::T_Damage(Ent (g_), Ent (o), Ent (o), 10.0f);
+			// self = oldself2;
+		}
 		// float d7 = h0 - g.health;
 		d7 = h0 - E(g_)->health;
 		// VR_AG_WeaponLine(g.vr_ag_prop);

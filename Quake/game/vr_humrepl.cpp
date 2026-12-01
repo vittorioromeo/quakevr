@@ -154,52 +154,52 @@ float VR_HUM_Health (float v)
 }
 
 // vr_humrepl.qc:74
-int VR_HUM_ClassName (float v)
+game::Str VR_HUM_ClassName (float v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_ClassName);
 	// if(v == VR_HUM_V_ROCKET)     { return "monster_army_rocket"; }
 	if (v == G->TRUE_)
 	{
-		return QSTR(57089, "monster_army_rocket");
+		return game::Str (QSTR(57089, "monster_army_rocket"));
 	}
 	// if(v == VR_HUM_V_GRENADE)    { return "monster_army_grenade"; }
 	if (v == G->VR_ATT_DAGGER_)
 	{
-		return QSTR(57085, "monster_army_grenade");
+		return game::Str (QSTR(57085, "monster_army_grenade"));
 	}
 	// if(v == VR_HUM_V_PLASMA)     { return "monster_army_plasma"; }
 	if (v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return QSTR(57090, "monster_army_plasma");
+		return game::Str (QSTR(57090, "monster_army_plasma"));
 	}
 	// if(v == VR_HUM_V_DEFENDER)   { return "monster_defender"; }
 	if (v == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return QSTR(57086, "monster_defender");
+		return game::Str (QSTR(57086, "monster_defender"));
 	}
 	// if(v == VR_HUM_V_ELIMINATOR) { return "monster_eliminator"; }
 	if (v == G->AID_LAVA_NAILS_)
 	{
-		return QSTR(57091, "monster_eliminator");
+		return game::Str (QSTR(57091, "monster_eliminator"));
 	}
 	// if(v == VR_HUM_V_PYRO)       { return "monster_pyro"; }
 	if (v == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return QSTR(57092, "monster_pyro");
+		return game::Str (QSTR(57092, "monster_pyro"));
 	}
 	// if(v == VR_HUM_V_FUMIGATOR)  { return "monster_fumigator"; }
 	if (v == G->AID_PLASMA_)
 	{
-		return QSTR(57115, "monster_fumigator");
+		return game::Str (QSTR(57115, "monster_fumigator"));
 	}
 	// if(v == VR_HUM_V_DGUARD)     { return "monster_dguard"; }
 	if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
-		return QSTR(57079, "monster_dguard");
+		return game::Str (QSTR(57079, "monster_dguard"));
 	}
 	// return "monster_dcrossbow";
-	return QSTR(57078, "monster_dcrossbow");
+	return game::Str (QSTR(57078, "monster_dcrossbow"));
 }
 
 // vr_humrepl.qc:90
@@ -496,7 +496,7 @@ void VR_HUM_Health ()
 void VR_HUM_ClassName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_HUM_ClassName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_HUM_ClassName (F(OFS_PARM0)).id ();
 }
 void VR_HUM_On ()
 {

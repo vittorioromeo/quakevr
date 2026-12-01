@@ -216,7 +216,7 @@ void VR_FT_Frame ()
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade();
+	w = qc::VR_EH_Blade().ofs ();
 	// if(!VR_FlatPlay(p))
 	t0 = qc::VR_FlatPlay(Ent (p));
 	if (!QI(t0))
@@ -304,7 +304,7 @@ void VR_FT_Frame ()
 			qc::VR_EH_Give(G->vr_ft_wid, G->vr_ft_flags);
 		}
 		// vr_et_m = VR_ET_Grunt(vr_ft_ahead);
-		G->vr_et_m = Ent (qc::VR_ET_Grunt(G->vr_ft_ahead));
+		G->vr_et_m = qc::VR_ET_Grunt(G->vr_ft_ahead);
 		// makevectors('0 1 0' * p.v_viewangle_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 		// setorigin(vr_et_m, p.origin + v_forward * vr_ft_ahead - '0 0 1');
@@ -666,7 +666,7 @@ void VR_FM5_Frame ()
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade();
+	w = qc::VR_EH_Blade().ofs ();
 	// if(!VR_FlatPlay(p))
 	t0 = qc::VR_FlatPlay(Ent (p));
 	if (!QI(t0))
@@ -716,7 +716,7 @@ void VR_FM5_Frame ()
 	if ((t0 && t1) && E(G->vr_et_m)->health < G->vr_ft_hp)
 	{
 		// entity bh = VR_Blow(h);
-		bh = qc::VR_Blow(h);
+		bh = qc::VR_Blow(h).ofs ();
 		// vr_fm5_kind = bh.mh_kind;
 		G->vr_fm5_kind = E(bh)->mh_kind;
 		// vr_fm5_cf = bh.mh_c_f;
@@ -749,7 +749,7 @@ void VR_FM5_Frame ()
 		if (G->vr_et_case >= 9.0f)
 		{
 			// vr_et_m = VR_ET_Grunt(vr_ft_ahead);
-			G->vr_et_m = Ent (qc::VR_ET_Grunt(G->vr_ft_ahead));
+			G->vr_et_m = qc::VR_ET_Grunt(G->vr_ft_ahead);
 			// makevectors('0 1 0' * p.v_viewangle_y);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 			// setorigin(vr_et_m, p.origin + v_forward * vr_ft_ahead - '0 0 1');

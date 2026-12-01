@@ -2791,7 +2791,7 @@ void blast ()
 	bi::vectoangles (vec);
 	QSETV3(G->self, fld::angles, 410328, QV(OFS_RETURN));
 	// entity m = launch_spike(self.origin + vec * 8, vec);
-	m = qc::launch_spike(E(G->self)->origin + (vec * 8.0f), vec);
+	m = qc::launch_spike(E(G->self)->origin + (vec * 8.0f), vec).ofs ();
 	// m.touch = blast_touch;
 	Ent (m).set (&qfields::touch, G->blast_touch);
 	// m.owner = self;
@@ -2913,7 +2913,7 @@ void spawn_boss_tdeath (glm::vec3 org, Ent death_owner)
 }
 
 // vr_mg3_shub.qc:867
-int MG3_Shub_TurretEye (glm::vec3 org, float side)
+Ent MG3_Shub_TurretEye (glm::vec3 org, float side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Shub_TurretEye);
@@ -2964,7 +2964,7 @@ int MG3_Shub_TurretEye (glm::vec3 org, float side)
 	// e.nextthink = time + 2;
 	Ent (e).set (&qfields::nextthink, G->time + 2.0f);
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_mg3_shub.qc:894
@@ -3013,7 +3013,7 @@ void spawn_vortex ()
 	// entity v = MG3_Shub_TurretEye(self.origin + v_right * side * 300 + v_up * 80 + v_forward * 200, side);
 	v0 = self->origin + ((G->v_right * side) * 300.0f);
 	v0 = v0 + (G->v_up * 80.0f);
-	v = qc::MG3_Shub_TurretEye(v0 + (G->v_forward * 200.0f), side);
+	v = qc::MG3_Shub_TurretEye(v0 + (G->v_forward * 200.0f), side).ofs ();
 	// v.enemy = self.enemy;
 	Ent (v).set (&qfields::enemy, self->enemy);
 	// self.ammo_cells = 1 - self.ammo_cells;
@@ -3123,7 +3123,7 @@ void eye_touch ()
 }
 
 // vr_mg3_shub.qc:961
-int MG3_Shub_SeekerEye (glm::vec3 org)
+Ent MG3_Shub_SeekerEye (glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Shub_SeekerEye);
@@ -3171,7 +3171,7 @@ int MG3_Shub_SeekerEye (glm::vec3 org)
 	// e.enemy = VR_Player();
 	Ent (e).set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_mg3_shub.qc:987
@@ -3272,7 +3272,7 @@ void actual_sphere ()
 		v1 = qbi::normalize(org) * 0.349999994f;
 		vec2 = v0 + v1;
 		// entity m = launch_spike(self.origin + '0 0 32' + org * 32, vec2);
-		m = qc::launch_spike((self->origin + glm::vec3(0.0f, 0.0f, 32.0f)) + (org * 32.0f), vec2);
+		m = qc::launch_spike((self->origin + glm::vec3(0.0f, 0.0f, 32.0f)) + (org * 32.0f), vec2).ofs ();
 		// m.owner = self.owner;
 		Ent (m).set (&qfields::owner, self->owner);
 		// m.touch = sphere_mis_touch;
@@ -3424,7 +3424,7 @@ void sphere_chunk ()
 				// entity m = launch_spike(self.origin + v_forward * 64 + v_up * y * 16 + '0 0 8', v_forward * 200);
 				v0 = self->origin + (G->v_forward * 64.0f);
 				v0 = (v0 + ((G->v_up * y) * 16.0f)) + glm::vec3(0.0f, 0.0f, 8.0f);
-				m = qc::launch_spike(v0, G->v_forward * 200.0f);
+				m = qc::launch_spike(v0, G->v_forward * 200.0f).ofs ();
 				// m.owner = self.owner;
 				t1 = QF(QCPP_ADDRESS(m, fld::owner, 410943));
 				QCPP_STOREP(QI(t1), self->owner);
@@ -3531,7 +3531,7 @@ void auto_gun (glm::vec3 org, float a)
 		vec = v0 + (vec * t0);
 	}
 	// entity m = launch_spike(org, vec);
-	m = qc::launch_spike(org, vec);
+	m = qc::launch_spike(org, vec).ofs ();
 	// m.owner = self;
 	Ent (m).set (&qfields::owner, G->self);
 	// m.touch = sphere_mis_touch;
@@ -5224,7 +5224,7 @@ void spawn_boss_tdeath ()
 void MG3_Shub_TurretEye ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_Shub_TurretEye (QV(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::MG3_Shub_TurretEye (QV(OFS_PARM0), F(OFS_PARM1)).ofs ();
 }
 void spawn_blaster ()
 {
@@ -5259,7 +5259,7 @@ void eye_touch ()
 void MG3_Shub_SeekerEye ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_Shub_SeekerEye (QV(OFS_PARM0));
+	I(OFS_RETURN) = qc::MG3_Shub_SeekerEye (QV(OFS_PARM0)).ofs ();
 }
 void spawn_eye ()
 {

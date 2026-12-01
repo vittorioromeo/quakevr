@@ -376,7 +376,7 @@ void ArrayGet_VR_INFECT_ROWS (float __indexg)
 
 
 // vr_mg3_infected.qc:66
-int MG3_Infected_RiseSound ()
+Str MG3_Infected_RiseSound ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_RiseSound);
@@ -890,13 +890,13 @@ float VR_Infect_UiCount ()
 }
 
 // vr_mg3_infected.qc:337
-int VR_Infect_UiName (float xRow)
+Str VR_Infect_UiName (float xRow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_UiName);
 	// string(float xRow) VR_Infect_UiName = { return VR_INFECT_ROWS[max(0, min(VR_INFECT_N - 1, xRow))].name; };
 	F(OFS_RETURN) = qbi::min_(9.0f, xRow);
-	return (qc::ArrayGet_VR_INFECT_ROWS(qbi::max_(0.0f, F(OFS_RETURN)) * 6.0f), I(OFS_RETURN));
+	return Str ((qc::ArrayGet_VR_INFECT_ROWS(qbi::max_(0.0f, F(OFS_RETURN)) * 6.0f), I(OFS_RETURN)));
 }
 
 // vr_mg3_infected.qc:342
@@ -1290,7 +1290,7 @@ float MG3_HKnight_TestRise ()
 		return 0.0f;
 	}
 	// sound(self, CHAN_VOICE, MG3_Infected_RiseSound(), 1, ATTN_NORM);
-	I(OFS_RETURN) = qc::MG3_Infected_RiseSound();
+	I(OFS_RETURN) = qc::MG3_Infected_RiseSound().id ();
 	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	// return TRUE;
 	return G->TRUE_;
@@ -1464,7 +1464,7 @@ void monster_hell_knight_infected ()
 		return;
 	}
 	// precache_sound(MG3_Infected_RiseSound());
-	bi::precache_sound (Str (QI (QF(qc::MG3_Infected_RiseSound()))));
+	bi::precache_sound (Str (QI (qc::MG3_Infected_RiseSound().bits ())));
 	// self.th_stand = MG3_HKnight_Lie;
 	game::self ().set (&qfields::th_stand, G->MG3_HKnight_Lie);
 	// self.th_run = MG3_HKnight_Rise;
@@ -1488,7 +1488,7 @@ void ArrayGet_VR_INFECT_ROWS ()
 void MG3_Infected_RiseSound ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_Infected_RiseSound ();
+	I(OFS_RETURN) = qc::MG3_Infected_RiseSound ().id ();
 }
 void MG3_Infected_PrecacheZombie ()
 {
@@ -1574,7 +1574,7 @@ void VR_Infect_UiCount ()
 void VR_Infect_UiName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Infect_UiName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_Infect_UiName (F(OFS_PARM0)).id ();
 }
 void VR_Infect_Toolgun ()
 {

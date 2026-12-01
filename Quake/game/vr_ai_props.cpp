@@ -735,7 +735,7 @@ void VR_AI_MoveToGoal (float dist)
 		return;
 	}
 	// entity nav = VR_ARENA_NavStep(dist);
-	nav = qc::VR_ARENA_NavStep(dist);
+	nav = qc::VR_ARENA_NavStep(dist).ofs ();
 	// if(nav == world)
 	if (nav == G->world.ofs ())
 	{

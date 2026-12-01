@@ -458,7 +458,7 @@ float cu_invis_miss_check (Ent cu_tgt, glm::vec3 cu_start, glm::vec3 cu_dir)
 }
 
 // copper/cu_projectiles.qc:361
-int cu_launch_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, game::Str cu_cname)
+Ent cu_launch_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, game::Str cu_cname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_projectile);
@@ -494,17 +494,17 @@ int cu_launch_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, game::Str cu_cname
 	// cu_prj.classname = cu_cname;
 	Ent (cu_prj).set (&qfields::classname, cu_cname);
 	// return cu_prj;
-	return cu_prj;
+	return Ent (cu_prj);
 }
 
 // copper/cu_projectiles.qc:396
-int cu_toss_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, game::Str cu_cname)
+Ent cu_toss_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, game::Str cu_cname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_toss_projectile);
 	int cu_g;
 	// cu_g = cu_launch_projectile(cu_org, cu_vel, cu_cname);
-	cu_g = qc::cu_launch_projectile(cu_org, cu_vel, cu_cname);
+	cu_g = qc::cu_launch_projectile(cu_org, cu_vel, cu_cname).ofs ();
 	// cu_g.movetype = cu_MOVETYPE_BOUNCE;
 	Ent (cu_g).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// cu_g.cu_type = "grenade";
@@ -520,17 +520,17 @@ int cu_toss_projectile (glm::vec3 cu_org, glm::vec3 cu_vel, game::Str cu_cname)
 	// cu_g.cu_lifetime_finished = time + 6;
 	Ent (cu_g).set (&qfields::cu_lifetime_finished, G->time + 6.0f);
 	// return cu_g;
-	return cu_g;
+	return Ent (cu_g);
 }
 
 // copper/cu_projectiles.qc:424
-int cu_launch_nail (glm::vec3 cu_org, glm::vec3 cu_vel)
+Ent cu_launch_nail (glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_nail);
 	int cu_spike;
 	// cu_spike = cu_launch_projectile(cu_org, cu_vel, "spike");
-	cu_spike = qc::cu_launch_projectile(cu_org, cu_vel, QSTRS(55218, "spike"));
+	cu_spike = qc::cu_launch_projectile(cu_org, cu_vel, QSTRS(55218, "spike")).ofs ();
 	// cu_spike.touch = cu_spike_touch;
 	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
 	// cu_SUB_ChangeModel (cu_spike, "progs/spike.mdl");
@@ -538,17 +538,17 @@ int cu_launch_nail (glm::vec3 cu_org, glm::vec3 cu_vel)
 	// cu_spike.dmg = 9;
 	Ent (cu_spike).set (&qfields::dmg, 9.0f);
 	// return cu_spike;
-	return cu_spike;
+	return Ent (cu_spike);
 }
 
 // copper/cu_projectiles.qc:443
-int cu_launch_laser (glm::vec3 cu_org, glm::vec3 cu_vel)
+Ent cu_launch_laser (glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_laser);
 	int cu_spike;
 	// cu_spike = cu_launch_projectile(cu_org, cu_vel, "laser");
-	cu_spike = qc::cu_launch_projectile(cu_org, cu_vel, QSTRS(55220, "laser"));
+	cu_spike = qc::cu_launch_projectile(cu_org, cu_vel, QSTRS(55220, "laser")).ofs ();
 	// cu_spike.touch = cu_spike_touch;
 	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
 	// cu_spike.effects = cu_EF_DIMLIGHT;
@@ -560,17 +560,17 @@ int cu_launch_laser (glm::vec3 cu_org, glm::vec3 cu_vel)
 	// cu_spike.dmg = 12;
 	Ent (cu_spike).set (&qfields::dmg, 12.0f);
 	// return cu_spike;
-	return cu_spike;
+	return Ent (cu_spike);
 }
 
 // copper/cu_projectiles.qc:466
-int cu_launch_rocket (glm::vec3 cu_org, glm::vec3 cu_vel)
+Ent cu_launch_rocket (glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_rocket);
 	int cu_missile;
 	// cu_missile = cu_launch_projectile(cu_org, cu_vel, "rocket"); // FLYMISSILE
-	cu_missile = qc::cu_launch_projectile(cu_org, cu_vel, QSTRS(53558, "rocket"));
+	cu_missile = qc::cu_launch_projectile(cu_org, cu_vel, QSTRS(53558, "rocket")).ofs ();
 	// cu_missile.dmg = 100;
 	Ent (cu_missile).set (&qfields::dmg, 100.0f);
 	// cu_missile.touch = cu_T_MissileTouch;
@@ -580,17 +580,17 @@ int cu_launch_rocket (glm::vec3 cu_org, glm::vec3 cu_vel)
 	// cu_SUB_ChangeModel (cu_missile, "progs/missile.mdl");
 	qc::cu_SUB_ChangeModel(Ent (cu_missile), QSTRS(56739, "progs/missile.mdl"));
 	// return cu_missile;
-	return cu_missile;
+	return Ent (cu_missile);
 }
 
 // copper/cu_projectiles.qc:486
-int cu_launch_lavamissile (glm::vec3 cu_org, glm::vec3 cu_vel)
+Ent cu_launch_lavamissile (glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_lavamissile);
 	int cu_missile;
 	// cu_missile = cu_launch_rocket(cu_org, cu_vel); // FLYMISSILE
-	cu_missile = qc::cu_launch_rocket(cu_org, cu_vel);
+	cu_missile = qc::cu_launch_rocket(cu_org, cu_vel).ofs ();
 	// cu_missile.classname = "lavaball";
 	Ent (cu_missile).set (&qfields::classname, QSTRS(56733, "lavaball"));
 	// cu_missile.avelocity = '200 200 200';
@@ -598,17 +598,17 @@ int cu_launch_lavamissile (glm::vec3 cu_org, glm::vec3 cu_vel)
 	// cu_SUB_ChangeModel (cu_missile, "progs/lavaball.mdl");
 	qc::cu_SUB_ChangeModel(Ent (cu_missile), QSTRS(56721, "progs/lavaball.mdl"));
 	// return cu_missile;
-	return cu_missile;
+	return Ent (cu_missile);
 }
 
 // copper/cu_projectiles.qc:504
-int cu_launch_grenade (glm::vec3 cu_org, glm::vec3 cu_vel)
+Ent cu_launch_grenade (glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_grenade);
 	int cu_grenade;
 	// cu_grenade = cu_toss_projectile(cu_org, cu_vel, "grenade");
-	cu_grenade = qc::cu_toss_projectile(cu_org, cu_vel, QSTRS(53559, "grenade"));
+	cu_grenade = qc::cu_toss_projectile(cu_org, cu_vel, QSTRS(53559, "grenade")).ofs ();
 	// cu_grenade.cu_lifetime_finished = time + 2.5;
 	Ent (cu_grenade).set (&qfields::cu_lifetime_finished, G->time + 2.5f);
 	// cu_grenade.avelocity = '300 300 300';
@@ -616,7 +616,7 @@ int cu_launch_grenade (glm::vec3 cu_org, glm::vec3 cu_vel)
 	// cu_SUB_ChangeModel (cu_grenade, "progs/grenade.mdl");
 	qc::cu_SUB_ChangeModel(Ent (cu_grenade), QSTRS(54214, "progs/grenade.mdl"));
 	// return cu_grenade;
-	return cu_grenade;
+	return Ent (cu_grenade);
 }
 
 // copper/cu_projectiles.qc:523
@@ -785,37 +785,37 @@ void cu_invis_miss_check ()
 void cu_launch_projectile ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_launch_projectile (QV(OFS_PARM0), QV(OFS_PARM1), game::Str (I(OFS_PARM2)));
+	I(OFS_RETURN) = qc::cu_launch_projectile (QV(OFS_PARM0), QV(OFS_PARM1), game::Str (I(OFS_PARM2))).ofs ();
 }
 void cu_toss_projectile ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_toss_projectile (QV(OFS_PARM0), QV(OFS_PARM1), game::Str (I(OFS_PARM2)));
+	I(OFS_RETURN) = qc::cu_toss_projectile (QV(OFS_PARM0), QV(OFS_PARM1), game::Str (I(OFS_PARM2))).ofs ();
 }
 void cu_launch_nail ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_launch_nail (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::cu_launch_nail (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void cu_launch_laser ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_launch_laser (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::cu_launch_laser (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void cu_launch_rocket ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_launch_rocket (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::cu_launch_rocket (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void cu_launch_lavamissile ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_launch_lavamissile (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::cu_launch_lavamissile (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void cu_launch_grenade ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_launch_grenade (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::cu_launch_grenade (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void cu_GrenadeHandlePhysics ()
 {

@@ -80,6 +80,7 @@ constexpr int VR_KdTrig_Frame = 9408;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -2320,7 +2321,7 @@ void VR_KdTrig_Stands (float i, Ent m, game::Str xWhy)
 }
 
 // vr_kdtrig.qc:626
-int VR_KdTrig_WhyNot (Ent m)
+game::Str VR_KdTrig_WhyNot (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_WhyNot);
@@ -2330,7 +2331,7 @@ int VR_KdTrig_WhyNot (Ent m)
 	if (!QI(t0))
 	{
 		// return "its monster group takes no triggers";
-		return QSTR(63842, "its monster group takes no triggers");
+		return game::Str (QSTR(63842, "its monster group takes no triggers"));
 	}
 	// float full = m.max_health > 0 ? m.max_health : m.health;
 	if (E(m)->max_health > 0.0f)
@@ -2346,10 +2347,10 @@ int VR_KdTrig_WhyNot (Ent m)
 	if (full >= G->VR_DUMMY_HEALTH_)
 	{
 		// return "a boss";
-		return QSTR(63843, "a boss");
+		return game::Str (QSTR(63843, "a boss"));
 	}
 	// return "down, staggering or cooling down";
-	return QSTR(63844, "down, staggering or cooling down");
+	return game::Str (QSTR(63844, "down, staggering or cooling down"));
 }
 
 // vr_kdtrig.qc:643
@@ -2377,7 +2378,7 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 	if (!QI(t0))
 	{
 		// VR_KdTrig_Stands(i, m, VR_KdTrig_WhyNot(m));
-		I(OFS_RETURN) = qc::VR_KdTrig_WhyNot(m);
+		I(OFS_RETURN) = qc::VR_KdTrig_WhyNot(m).id ();
 		qc::VR_KdTrig_Stands(i, m, game::Str (QI(F(OFS_RETURN))));
 		// return 0;
 		return 0.0f;
@@ -2998,7 +2999,7 @@ float VR_KdTrig_BoxGap (Ent a, Ent b)
 }
 
 // vr_kdtrig.qc:974
-int VR_KdTrig_ChargeFind (glm::vec3 run, float speed)
+Ent VR_KdTrig_ChargeFind (glm::vec3 run, float speed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_ChargeFind);
@@ -3087,7 +3088,7 @@ int VR_KdTrig_ChargeFind (glm::vec3 run, float speed)
 		e = E(e)->chain.ofs ();
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_kdtrig.qc:1018
@@ -3143,7 +3144,7 @@ float VR_KdTrig_SlideCharge ()
 	// speed = self.vr_kdt_slide_speed;
 	speed = self->vr_kdt_slide_speed;
 	// entity best = VR_KdTrig_ChargeFind(run, speed);
-	best = qc::VR_KdTrig_ChargeFind(run, speed);
+	best = qc::VR_KdTrig_ChargeFind(run, speed).ofs ();
 	// if(!best)
 	if (!best)
 	{
@@ -3339,7 +3340,7 @@ void VR_KdTrig_Tackle ()
 		self.set (&qfields::vr_kdt_charge_since, G->time);
 	}
 	// entity best = VR_KdTrig_ChargeFind(run, speed);
-	best = qc::VR_KdTrig_ChargeFind(run, speed);
+	best = qc::VR_KdTrig_ChargeFind(run, speed).ofs ();
 	// if(!best)
 	if (!best)
 	{
@@ -3622,7 +3623,7 @@ void VR_KdTrig_ChargeHit (Ent best, glm::vec3 run, float speed, float least, gam
 	// string cry = (feel && got > 0) ? VR_PainCrySound(best) : "";
 	if (feel && (got > 0.0f))
 	{
-		t0 = QF(qc::VR_PainCrySound(best));
+		t0 = qc::VR_PainCrySound(best).bits ();
 		ternary_77528 = QI(t0);
 	}
 	else
@@ -3663,7 +3664,7 @@ void VR_KdTrig_ChargeHit (Ent best, glm::vec3 run, float speed, float least, gam
 }
 
 // vr_kdtrig.qc:1311
-int VR_KdTrig_TestTarget (Ent pl)
+Ent VR_KdTrig_TestTarget (Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_TestTarget);
@@ -3707,11 +3708,11 @@ int VR_KdTrig_TestTarget (Ent pl)
 		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_kdtrig.qc:1327
-int VR_KdTrig_TestSpawn (Ent pl, glm::vec3 at)
+Ent VR_KdTrig_TestSpawn (Ent pl, glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_TestSpawn);
@@ -3861,7 +3862,7 @@ int VR_KdTrig_TestSpawn (Ent pl, glm::vec3 at)
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
 	// return m;
-	return m;
+	return Ent (m);
 }
 
 // vr_kdtrig.qc:1407
@@ -3870,7 +3871,7 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_TestHit);
 	float yaw, ternary, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77519, before, full, t0;
-	int oldSelf, blast, ternary_77520, was;
+	int oldSelf, blast, ternary_77520;
 	glm::vec3 eye, chest, dir, v0, v1;
 	// vector eye = pl.origin + pl.view_ofs;
 	eye = E(pl)->origin + E(pl)->view_ofs;
@@ -4048,19 +4049,19 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 			break;
 		case 11:
 			// entity was = self;
-			was = G->self.ofs ();
 			// self = best;
-			G->self = best;
-			// self.vr_eshove_target = pl;
-			game::self ().set (&qfields::vr_eshove_target, pl);
-			// vr_parry_test_force = cvar_hget(cvarh_vr_kdtrig_test_parry);
-			G->vr_parry_test_force = qbi::cvar_hget(G->cvarh_vr_kdtrig_test_parry);
-			// VR_EnemyShove_Hit();
-			qc::VR_EnemyShove_Hit();
-			// vr_parry_test_force = 0;
-			G->vr_parry_test_force = 0.0f;
-			// self = was;
-			G->self = Ent (was);
+			{
+				const SelfScope selfScope (best);
+				// self.vr_eshove_target = pl;
+				game::self ().set (&qfields::vr_eshove_target, pl);
+				// vr_parry_test_force = cvar_hget(cvarh_vr_kdtrig_test_parry);
+				G->vr_parry_test_force = qbi::cvar_hget(G->cvarh_vr_kdtrig_test_parry);
+				// VR_EnemyShove_Hit();
+				qc::VR_EnemyShove_Hit();
+				// vr_parry_test_force = 0;
+				G->vr_parry_test_force = 0.0f;
+				// self = was;
+			}
 			// else if(xMode == 14) // (14: your shoulder charge connecting at full speed: its feel, knock and cry)
 			break;
 		case 14:
@@ -4216,7 +4217,7 @@ void VR_KdTrig_TrialThink ()
 			at = v0 + ((v1 + v2) * 192.0f);
 		}
 		// tm = VR_KdTrig_TestSpawn(pl, at);
-		tm = qc::VR_KdTrig_TestSpawn(Ent (pl), at);
+		tm = qc::VR_KdTrig_TestSpawn(Ent (pl), at).ofs ();
 		// self.vr_kdt_trial_mon = tm;
 		game::self ().set (&qfields::vr_kdt_trial_mon, Ent (tm));
 		// vector back = pl.origin - tm.origin;
@@ -4228,7 +4229,7 @@ void VR_KdTrig_TrialThink ()
 		// vr_kdt_spawn_grunt = TRUE;
 		G->vr_kdt_spawn_grunt = G->TRUE_;
 		// entity c = VR_KdTrig_TestSpawn(pl, tm.origin + back * 128);
-		c = qc::VR_KdTrig_TestSpawn(Ent (pl), E(tm)->origin + (back * 128.0f));
+		c = qc::VR_KdTrig_TestSpawn(Ent (pl), E(tm)->origin + (back * 128.0f)).ofs ();
 		// vr_kdt_spawn_grunt = FALSE;
 		G->vr_kdt_spawn_grunt = G->cVR_OffHand;
 		// self.vr_kdt_trial_body = c;
@@ -4397,7 +4398,7 @@ void VR_KdTrig_TrialThink ()
 	if (E(G->self)->vr_kdt_trial_phase == 0.0f)
 	{
 		// self.vr_kdt_trial_mon = VR_KdTrig_TestSpawn(pl, at);
-		I(OFS_RETURN) = qc::VR_KdTrig_TestSpawn(Ent (pl), at);
+		I(OFS_RETURN) = qc::VR_KdTrig_TestSpawn(Ent (pl), at).ofs ();
 		game::self ().set (&qfields::vr_kdt_trial_mon, Ent (I(OFS_RETURN)));
 		// self.vr_kdt_trial_phase = 1;
 		game::self ().set (&qfields::vr_kdt_trial_phase, 1.0f);
@@ -4662,7 +4663,7 @@ void VR_KdTrig_Frame ()
 	if (want == 13.0f)
 	{
 		// entity dead = VR_KdTrig_TestTarget(pl);
-		dead = qc::VR_KdTrig_TestTarget(Ent (pl));
+		dead = qc::VR_KdTrig_TestTarget(Ent (pl)).ofs ();
 		// if(dead)
 		if (dead)
 		{
@@ -4714,7 +4715,7 @@ void VR_KdTrig_Frame ()
 		return;
 	}
 	// entity best = VR_KdTrig_TestTarget(pl);
-	best = qc::VR_KdTrig_TestTarget(Ent (pl));
+	best = qc::VR_KdTrig_TestTarget(Ent (pl)).ofs ();
 	// if(!best)
 	if (!best)
 	{
@@ -4901,7 +4902,7 @@ void VR_KdTrig_Stands ()
 void VR_KdTrig_WhyNot ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_KdTrig_WhyNot (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_KdTrig_WhyNot (Ent (I(OFS_PARM0))).id ();
 }
 void VR_KdTrig_Bump ()
 {
@@ -4948,7 +4949,7 @@ void VR_KdTrig_BoxGap ()
 void VR_KdTrig_ChargeFind ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_KdTrig_ChargeFind (QV(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_KdTrig_ChargeFind (QV(OFS_PARM0), F(OFS_PARM1)).ofs ();
 }
 void VR_KdTrig_SlideCharge ()
 {
@@ -4976,12 +4977,12 @@ void VR_KdTrig_ChargeHit ()
 void VR_KdTrig_TestTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_KdTrig_TestTarget (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_KdTrig_TestTarget (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_KdTrig_TestSpawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_KdTrig_TestSpawn (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_KdTrig_TestSpawn (Ent (I(OFS_PARM0)), QV(OFS_PARM1)).ofs ();
 }
 void VR_KdTrig_TestHit ()
 {

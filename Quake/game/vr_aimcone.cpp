@@ -43,7 +43,7 @@ namespace qc
 {
 
 // vr_aimcone.qc:27
-int VR_AimCone_Shooter ()
+Ent VR_AimCone_Shooter ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_Shooter);
@@ -54,7 +54,7 @@ int VR_AimCone_Shooter ()
 	if ((float)((int)self->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// return self;
-		return G->self.ofs ();
+		return G->self;
 	}
 	// if(self.owner && (self.owner.flags & FL_MONSTER))
 	t0 = self->owner.bits ();
@@ -65,10 +65,10 @@ int VR_AimCone_Shooter ()
 	if (t0 && QF(t1))
 	{
 		// return self.owner;
-		return self->owner.ofs ();
+		return self->owner;
 	}
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_aimcone.qc:41
@@ -299,7 +299,7 @@ glm::vec3 VR_AimCone_Bend (glm::vec3 dir, float kind)
 	float lk, flat, cone, d, yaw, ternary, t0;
 	int m;
 	// entity m = VR_AimCone_Shooter();
-	m = qc::VR_AimCone_Shooter();
+	m = qc::VR_AimCone_Shooter().ofs ();
 	// if(m)
 	if (m)
 	{
@@ -395,7 +395,7 @@ float VR_AimCone_Wait (game::Fn fn, float kind)
 		return G->TRUE_;
 	}
 	// entity m = VR_AimCone_Shooter();
-	m = qc::VR_AimCone_Shooter();
+	m = qc::VR_AimCone_Shooter().ofs ();
 	// float delay = cvar_hget(cvarh_vr_enemy_aim_delay);
 	delay = qbi::cvar_hget(G->cvarh_vr_enemy_aim_delay);
 	// if(!VR_AimCone_On(m) || delay <= 0 || (self.vr_aim_ended && time < self.vr_aim_ended + 1))
@@ -478,7 +478,7 @@ void VR_AimCone_HoldThink ()
 	float go, t0;
 	int m;
 	// entity m = VR_AimCone_Shooter();
-	m = qc::VR_AimCone_Shooter();
+	m = qc::VR_AimCone_Shooter().ofs ();
 	// float go = !VR_AimCone_On(m) || time >= self.vr_aim_holding + cvar_hget(cvarh_vr_enemy_aim_delay) - 0.01;
 	t0 = !qc::VR_AimCone_On(Ent (m));
 	if (!QI(t0))
@@ -678,7 +678,7 @@ namespace qct
 void VR_AimCone_Shooter ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AimCone_Shooter ();
+	I(OFS_RETURN) = qc::VR_AimCone_Shooter ().ofs ();
 }
 void VR_AimCone_Kind ()
 {

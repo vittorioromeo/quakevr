@@ -221,7 +221,7 @@ void weapon_toolgun ()
 	}
 	// CreateThrownWeapon(self, WID_TOOLGUN, 0 /* weaponflags ./, WeaponInst_New(0),
 	// WeaponIdToThrowDamage(WID_TOOLGUN));
-	t0 = QF (qc::WeaponInst_New(0.0f));
+	t0 = qc::WeaponInst_New(0.0f).bits ();
 	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(19.0f);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
@@ -349,11 +349,11 @@ void VR_Toolgun_SpawnInHolster ()
 	// setHolsterWeapon(empty, WID_TOOLGUN);
 	qc::setHolsterWeapon(empty, 19.0f);
 	// setHolsterWeaponModel(empty, WeaponIdToModel(WID_TOOLGUN, 0));
-	qc::setHolsterWeaponModel(empty, game::Str (QI(QF (qc::WeaponIdToModel(19.0f, 0.0f)))));
+	qc::setHolsterWeaponModel(empty, game::Str (QI(qc::WeaponIdToModel(19.0f, 0.0f).bits ())));
 	// setHolsterWeaponFlags(empty, 0);
 	qc::setHolsterWeaponFlags(empty, 0.0f);
 	// VRSetEntHolsterWeaponInst(self, empty, WeaponInst_New(0));
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
+	I(OFS_RETURN) = qc::WeaponInst_New(0.0f).ofs ();
 	qc::VRSetEntHolsterWeaponInst(G->self, empty, Ent (QI(F(OFS_RETURN))));
 	// dprint(sprintf("toolgun: put in holster %g (vr_debug_spawn_toolgun)\n", empty));
 	bi::dprint (bi::sprintf (QSTRS(58136, "toolgun: put in holster %g (vr_debug_spawn_toolgun)\n"), empty));

@@ -1057,7 +1057,7 @@ float VR_AGG_HoldFire (Ent g_)
 }
 
 // vr_armedgrunt_guard.qc:399
-int VR_AGG_Label (Ent g_)
+game::Str VR_AGG_Label (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGG_Label);
@@ -1076,22 +1076,22 @@ int VR_AGG_Label (Ent g_)
 	if (E(g_)->vr_agg_state == qk::VR_AGG_REACTING)
 	{
 		// return sprintf("%s in %.2f s", k, g.vr_agg_until - time);
-		return bi::sprintf (QSTRS(71960, "%s in %.2f s"), k, E(g_)->vr_agg_until - G->time).id ();
+		return bi::sprintf (QSTRS(71960, "%s in %.2f s"), k, E(g_)->vr_agg_until - G->time);
 	}
 	// if(g.vr_agg_state == VR_AGG_RAISED)
 	if (E(g_)->vr_agg_state == qk::VR_AGG_RAISED)
 	{
 		// return sprintf("%s %.2f s", k, g.vr_agg_until - time);
-		return bi::sprintf (QSTRS(71961, "%s %.2f s"), k, E(g_)->vr_agg_until - G->time).id ();
+		return bi::sprintf (QSTRS(71961, "%s %.2f s"), k, E(g_)->vr_agg_until - G->time);
 	}
 	// if(g.vr_agg_state == VR_AGG_RECOVERING)
 	if (E(g_)->vr_agg_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// return sprintf("recovering %.2f s", g.vr_agg_until - time);
-		return bi::sprintf (QSTRS(71962, "recovering %.2f s"), E(g_)->vr_agg_until - G->time).id ();
+		return bi::sprintf (QSTRS(71962, "recovering %.2f s"), E(g_)->vr_agg_until - G->time);
 	}
 	// return "";
-	return QSTR(53425, "");
+	return game::Str (QSTR(53425, ""));
 }
 
 // vr_armedgrunt_guard.qc:444
@@ -1354,7 +1354,7 @@ void VR_AGG_HoldFire ()
 void VR_AGG_Label ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGG_Label (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_AGG_Label (Ent (I(OFS_PARM0))).id ();
 }
 void VR_AG_ThinkLod ()
 {

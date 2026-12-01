@@ -54,6 +54,7 @@ constexpr int ad_multi_wait = 10846;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -133,7 +134,7 @@ void ad_trigger_bmodel_inview ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_bmodel_inview);
 	float ad_play_dist, ad_play_range, ad_play_angle, t0;
-	int ad_client, ad_tself;
+	int ad_client;
 	// if (self.ad_attack_finished > time) return;
 	if (E(G->self)->ad_attack_finished > G->time)
 	{
@@ -153,12 +154,12 @@ void ad_trigger_bmodel_inview ()
 		bi::setorigin (E(G->self)->ad_attachment, E(G->self)->oldorigin);
 	}
 	// ad_tself = self; self = self.ad_attachment;
-	ad_tself = G->self.ofs ();
-	G->self = E(G->self)->ad_attachment;
-	// ad_client = checkclient ();  // Find a client in current PVS
-	ad_client = bi::checkclient ().ofs ();
-	// self = ad_tself;
-	G->self = Ent (ad_tself);
+	{
+		const SelfScope selfScope (E(G->self)->ad_attachment);
+		// ad_client = checkclient ();  // Find a client in current PVS
+		ad_client = bi::checkclient ().ofs ();
+		// self = ad_tself;
+	}
 	// if (ad_client.flags & ad_FL_CLIENT) {
 	if ((float)((int)E(ad_client)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
