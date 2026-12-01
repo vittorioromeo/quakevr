@@ -5367,6 +5367,16 @@ struct Pin
         float keep{1.f};     // the hand's weight on the ledge (1 - the push off)
         float topZ{0.f};     // the ledge's top (the test's elbow check)
     } plant;
+    // (mantle3) drawnHand's result this frame, for the controller's place and turn it was given: the same asked again
+    // (the view's weapon placed in the hand on a flat mantle's ledge before the hand itself, setupWeapon) is the same,
+    // the pin not stepped twice.
+    struct Drawn
+    {
+        int frame{-1};
+        glm::vec3 inPos{0.f}, inRot{0.f};
+        glm::vec3 pos{0.f}, rot{0.f}, light{0.f};
+        float w{0.f};
+    } drawn;
     [[nodiscard]] float eased() const
     {
         return along * along * (3.f - 2.f * along);
@@ -5480,10 +5490,17 @@ constexpr float plantPalmAhead = 0.045f; // m: the palm's middle ahead of the wr
 {
     return (bits & mantleStatBit) != 0 && flatplay::active() && vr_flat_mantle_arms.value != 0.f;
 }
+// (mantle3, his flat note 2026-12-01: "add an option (on by default) to play the mantling animation even in
+// first-person") The mantle's body animation drawn as in third person: the body leant in, the forearms down, the armed
+// hands on the ledge (vr_flat_mantle_fp: in first person too; the camera stays where it was).
+[[nodiscard]] bool plantBodyShown()
+{
+    return flattp::on() || (flatplay::active() && vr_flat_mantle_fp.value != 0.f);
+}
 [[nodiscard]] bool plantArmedShown()
 {
     const int mode = static_cast<int>(vr_flat_mantle_armed.value);
-    return mode >= 2 || (mode == 1 && flattp::on());
+    return mode >= 2 || (mode == 1 && plantBodyShown());
 }
 
 // The palm laid flat on a ledge whose way out is `out`: down on its top, the fingers in along it (holdTurn's without its
@@ -6238,15 +6255,52 @@ bool qvr::climb::rungHeld(int hand, glm::vec3& axis, glm::vec3& along, float& th
     return true;
 }
 
+namespace qvr::climb
+{
+float drawnHandStep(const hands::State& s, int hand, const glm::mat3& handTurn, glm::vec3& pos, glm::vec3& rot, glm::vec3& lightShift);
+} // namespace qvr::climb
+
 float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm::vec3& pos, glm::vec3& rot,
     glm::vec3& lightShift)
 {
-    using namespace protocol;
     lightShift = glm::vec3{0.f};
     if(hand < 0 || hand > 1)
     {
         return 0.f;
     }
+    // (mantle3) Asked again this frame for the same controller: the same (the pin stepped once a frame).
+    Pin::Drawn& d = pins()[hand].drawn;
+    if(d.frame == host_framecount && d.inPos == pos && d.inRot == rot)
+    {
+        pos = d.pos;
+        rot = d.rot;
+        lightShift = d.light;
+        return d.w;
+    }
+    d.frame = host_framecount;
+    d.inPos = pos;
+    d.inRot = rot;
+    d.w = drawnHandStep(s, hand, handTurn, pos, rot, lightShift);
+    d.pos = pos;
+    d.rot = rot;
+    d.light = lightShift;
+    return d.w;
+}
+
+bool qvr::climb::mantleArmedHand(int hand)
+{
+    if(hand < 0 || hand > 1 || !armedHand(hand))
+    {
+        return false;
+    }
+    const int bits = cl.stats[protocol::STAT_QVR_CLIMB];
+    const Pin& pin = pins()[hand];
+    return ((bits & (1 << hand)) != 0 && plantMantle(bits) && plantArmedShown()) || (pin.plant.on && pin.weight > 0.f);
+}
+
+float qvr::climb::drawnHandStep(const hands::State& s, int hand, const glm::mat3& handTurn, glm::vec3& pos, glm::vec3& rot, glm::vec3& lightShift)
+{
+    using namespace protocol;
     Pin& pin = pins()[hand];
     const float dt = pin.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - pin.last, 0.1)) : 0.f;
     pin.last = vr_gametime;
@@ -6604,7 +6658,7 @@ glm::vec3 qvr::climb::mantleLean(const glm::vec3& head)
     const int bits = cl.stats[STAT_QVR_CLIMB];
     glm::vec3 want{0.f};
     const int h = (bits & 2) ? 1 : 0;
-    if(plantMantle(bits) && flattp::on() && (bits & 3) != 0)
+    if(plantMantle(bits) && plantBodyShown() && (bits & 3) != 0)
     {
         const int first = h ? STAT_QVR_CLIMBMAINX : STAT_QVR_CLIMBOFFX;
         const float yaw = static_cast<float>((bits >> (14 + 8 * h)) & 255) / yawSteps * glm::two_pi<float>();

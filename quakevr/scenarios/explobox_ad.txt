@@ -1,0 +1,10 @@
+# explobox_ad: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Arcane Dimensions' explosive box
+# (misc_explobox under AD's rules: ad_misc_explobox, a loose prop since agent/explobox; explobox_test.py ad).
+title vrtesthall under AD: push, carry, throw and shoot AD's explosive box
+campaign ad
+map vrtesthall
+god
+notarget
+cvar vr_explobox_physics 1
+cmd vr_physics_spawn misc_explobox 96
+hint Push the explosive box ahead, pick it up, throw it. Then shoot it: it blows up.

@@ -183,6 +183,7 @@ extern cvar_t vr_flat_mantle_look;
 extern cvar_t vr_flat_mantle_look_max;
 extern cvar_t vr_flat_mantle_grunt_delay;
 extern cvar_t vr_flat_mantle_time;
+extern cvar_t vr_flat_mantle_fp;
 extern cvar_t vr_flat_ladder;
 extern cvar_t vr_flat_rope;
 extern cvar_t vr_flat_hud;
