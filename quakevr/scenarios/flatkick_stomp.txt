@@ -1,0 +1,9 @@
+# flatkick_stomp: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen: the kick looking almost
+# straight down is a stomp on a body on the floor (ROUND26.md "kickstomp"; vr_flat_kick_stomp_test).
+title Flat-screen: stomp on a downed enemy
+map vrtesthall
+god
+notarget
+spawn "Grunt" 96 0
+hint Kick the grunt until it falls, step up to it, look almost straight down at it and press the kick key (middle mouse button): the knee comes up and the foot stamps down on it, for about a punch's damage and less stamina than a front kick. A standing enemy is never stomped. Debug > Tunables > Front Kick: Stomp rows tune it (Look Down From: 60 degrees).
+exit=quit-on (the log matched 'flat_kick_stomp_test: \d+ passed')

@@ -1770,6 +1770,9 @@ void Killed (Ent targ, Ent attacker)
 	if (!t0)
 	{
 		t1 = E(G->self)->movetype == G->cVR_OffHand;
+		// VR: or the rerelease's brush box as a loose prop (MOVETYPE_TOSS: vr_explobox_physics): its detonation fires its
+		// targets, not monster_death_use too (vr_mg_world_test 2's "fires its target once")
+		t1 = t1 || E(G->self)->th_die == G->MG_func_explode_die;
 	}
 	if (QF(t0) || t1)
 	{

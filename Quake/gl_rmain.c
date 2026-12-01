@@ -474,6 +474,8 @@ void R_GetEntityBounds (const entity_t *e, vec3_t mins, vec3_t maxs)
 {
 	vec_t scalefactor, *minbounds, *maxbounds;
 
+	if (VR_BrushOffsetBounds (e, mins, maxs)) return; // QVR: a brush drawn off its origin (model_offset: func_explode as a prop)
+
 	if (e->angles[0] || e->angles[2]) //pitch or roll
 	{
 		minbounds = e->model->rmins;

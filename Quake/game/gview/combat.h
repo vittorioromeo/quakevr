@@ -358,7 +358,9 @@ struct qgv_combat
 	glm::vec3 vr_mline_near; // 7195
 	int _7198[3];
 	glm::vec3 vr_mline_far; // 7201
-	int _7204[3849];
+	int _7204[3430];
+	game::Fn MG_func_explode_die; // 10634
+	int _10635[418];
 	float mg3_damage; // 11053
 	int _11054[3641];
 	game::Ent vr_decap_ent; // 14695

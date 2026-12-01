@@ -160,8 +160,11 @@ void localBox(edict_t* ent, qmodel_t* model, glm::vec3& lo, glm::vec3& hi)
 {
     if(model && model->type == mod_brush && isSolidProp(ent))
     {
-        lo = geom::vec(model->mins); // (its Quake box follows its turn: solidBox)
-        hi = geom::vec(model->maxs);
+        // (its Quake box follows its turn: solidBox; + its model_offset: a map's own box, a submodel drawn round its
+        // middle, the rerelease's func_explode)
+        const glm::vec3 offset = fields().model_offset >= 0 ? fieldVec(ent, fields().model_offset) : glm::vec3{0.f};
+        lo = geom::vec(model->mins) + offset;
+        hi = geom::vec(model->maxs) + offset;
         const float size = props::drawnSize(model); // its Size (Held Object Offsets; the alias models': modelBox)
         lo *= size;
         hi *= size;
