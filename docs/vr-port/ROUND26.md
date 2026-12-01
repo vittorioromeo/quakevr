@@ -15514,6 +15514,31 @@ player. Also check if the same issue is present in multiplayer. Find a systemati
   in-engine peak tracker); the wall-jump kick has no sync test row (needs a wall jump set up); the actions' tunables are
   the viewer's (his speed is sent, his tuning is not).
 
+## The kick disarms where its spot lands on the gun (branch agent/kickdisarm3, 2026-12-01)
+
+His words (words_1201flat5 item 6): "with the debug visualization clearly showing that the kick target is the enemy's gun
+disarm volume, the kick fails to disarm the enemy."
+
+- **Why:** the exact test (kickdisarm2, kickWeaponMet) asked only the drawn foot's path (the hip to full extension, aimed
+  vr_flat_kick_aim_up 6 over the torso height), not the sweep that decides where the blow lands (Show Front Kick Spot's
+  green marker: the sweep at the torso height, moved vr_flat_kick_sweep_side toward the kicking leg). A grunt aiming at you
+  holds its gun 10-14 units in front of its middle; idle, across its front 16-18 in front: the path meets it inside the
+  torso zone (vr_flat_kick_disarm_torso 8 sideways, _front 22 in front), which kickdisarm2 calls a body hit, or passes
+  over a gun held low. Measured (`vr_flat_kick_disarm_test spot`, aiming grunt): the path's contact 0.6-7.5 sideways,
+  10-14 in front at every placing -20..+20 that met the gun: a body hit each time, while the marker sat on the gun.
+- **Now:** with `vr_flat_kick_disarm_spot` 1 (new tunable; Debug > Tunables "Front Kick: Disarm Where The Spot Lands") the
+  exact test also asks the blow's spot (flatkick::kickSpot = spot(), the marker the debug draws: the body the sweep meets
+  first): the foot's ball along the line from his head to the spot within vr_flat_kick_disarm_margin of the weapon's own
+  shape (the marker seen on the gun) strikes it; the torso zone is not asked there (the blow lands on the gun). The drawn
+  path's test is unchanged and asked first. 0: as before. GameReport spotEnt / spotWeaponGap / spotStrikes; FootBlow
+  spotOfs / spot / eye; flatkick::gameWeaponGap (game side) for the test. Files: vr_armedgrunt_parry.cpp (kickWeaponMet,
+  kickFootMeets), vr_melee_bash.cpp (VR_FlatKick_Weapons), vr_flatkick.hpp, vr_flatkick_disarm.cpp.
+- **Disarm rate** (`sweep`: idle grunt, its middle -16..16 off the path): 7 of 17 -> 11 of 17; its middle now disarms when
+  its spot is seen on the gun held across its front (the sweep's middle check allows that only through the spot's strike).
+- **Test** `vr_flat_kick_disarm_test` ends with two ground kicks at a grunt held aiming (army $shoot4), moved sideways
+  until the spot is seen on its gun: disarmed by the spot's own strike; then seen on its body clear of the gun: no strike.
+  `vr_flat_kick_disarm_test spot`: only those two. Full 50/0, spot 10/0, sweep 1/0; vr_flat_kick_test 17/0,
+  tunables_test.sh 13/0. menu_paths.txt regenerated (the new row; five rope rows origin/next had left out).
 ## stomp3: material sound, swooshes, smooth recovery, twist, push-through, corpse limbs, aim (branch agent/stomp3, 2026-12-01)
 
 - **His words** (words_1201flat5 item 1): the stomp's "thud" wooden sound should depend on the material; the recovery is
