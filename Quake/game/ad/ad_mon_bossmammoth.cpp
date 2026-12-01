@@ -35,25 +35,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int checkclient = 16;
-constexpr int vectoyaw = 12;
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int vectoangles = 44;
-constexpr int ChangeYaw = 43;
-constexpr int te_explosion2 = 9681;
-constexpr int droptofloor = 30;
-constexpr int vtos = 24;
-constexpr int remove = 14;
-constexpr int find = 17;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -109,6 +90,8 @@ constexpr int ad_monster_mammoth = 18525;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -138,7 +121,7 @@ float ad_mammoth_FindTarget ()
 		return 0.0f;
 	}
 	// ad_client = checkclient ();
-	ad_client = QBUILTINI(qb::checkclient);
+	ad_client = bi::checkclient ().ofs ();
 	// if (!ad_client) return ad_FALSE;
 	if (!ad_client)
 	{
@@ -179,8 +162,7 @@ float ad_mammoth_FindTarget ()
 	// self.goalentity = self.enemy;  // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// if (self.state == ad_MM_LOCKED) return ad_FALSE;
 	if (self->state == G->cVR_OffHand)
 	{
@@ -217,19 +199,19 @@ void ad_mammoth_WaveSetupHP ()
 		self.set (&qfields::ad_bosswavetrig, t0);
 		// dprint("\b[BOSS]\b Wave ("); dprint(ftos(self.ad_bosswave));
 	}
-	QBUILTIN(qb::dprint, QSTR(69817, "...... Wave ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswave));
+	bi::dprint (QSTRS(69817, "...... Wave ("));
+	bi::dprint (bi::ftos (self->ad_bosswave));
 	// dprint(" / "); dprint(ftos(self.ad_bosswavetotal));
-	QBUILTIN(qb::dprint, QSTR(66996, " / "));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswavetotal));
+	bi::dprint (QSTRS(66996, " / "));
+	bi::dprint (bi::ftos (self->ad_bosswavetotal));
 	// dprint(") HP ("); dprint(ftos(self.health));
-	QBUILTIN(qb::dprint, QSTR(67610, ") HP ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->health));
+	bi::dprint (QSTRS(67610, ") HP ("));
+	bi::dprint (bi::ftos (self->health));
 	// dprint(") Trig ("); dprint(ftos(self.ad_bosswavetrig));
-	QBUILTIN(qb::dprint, QSTR(67612, ") Trig ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswavetrig));
+	bi::dprint (QSTRS(67612, ") Trig ("));
+	bi::dprint (bi::ftos (self->ad_bosswavetrig));
 	// dprint(")\n");
-	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+	bi::dprint (QSTRS(62831, ")\n"));
 	// };
 }
 
@@ -403,7 +385,7 @@ void ad_mammothshield_switchoff ()
 	}
 	// self.model = ""; setmodel(self, self.model);
 	self.set (&qfields::model, game::Str (QSTR(53425, "")));
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// };
 }
 
@@ -439,8 +421,7 @@ void ad_mammothshield_update ()
 		// self.ad_part_vel = '0 0 4';  // Move upwards ... gradually
 		self.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 4.0f));
 		// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
-		I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, G->VR_ATT_DAGGER_);
-		self.set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, G->VR_ATT_DAGGER_)));
 	}
 	// if (self.ad_estate == ad_ESTATE_DISABLE) ad_mammothshield_switchoff();
 	if (self->ad_estate == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
@@ -456,12 +437,12 @@ void ad_mammothshield_update ()
 			// self.model = self.owner.ad_weaponglow;
 			self.set (&qfields::model, E(self->owner)->ad_weaponglow);
 			// setmodel(self, self.model);
-			QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+			bi::setmodel (G->self, self->model);
 			// setsize(self,ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-			QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+			bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		}
 		// setorigin(self, self.owner.origin);
-		QBUILTIN(qb::setorigin, G->self, E(self->owner)->origin);
+		bi::setorigin (G->self, E(self->owner)->origin);
 		// self.angles = self.owner.angles;
 		v0 = E(self->owner)->angles;
 		self.set (&qfields::angles, v0);
@@ -504,8 +485,7 @@ void ad_mammothshield_setup ()
 		return;
 	}
 	// self.ad_attachment = spawn();
-	QBUILTIN(qb::spawn);
-	self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_attachment, bi::spawn ());
 	// self.ad_attachment.owner = self;
 	Ent (self->ad_attachment).set (&qfields::owner, G->self);
 	// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -541,17 +521,17 @@ int ad_mammoth_devmarker ()
 	const Ent self = game::self ();
 	int ad_targ;
 	// ad_targ = spawn();
-	ad_targ = QBUILTINI(qb::spawn);
+	ad_targ = bi::spawn ().ofs ();
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
 	Ent (ad_targ).set (&qfields::movetype, 0.0f);
 	// ad_targ.solid = ad_SOLID_NOT;
 	Ent (ad_targ).set (&qfields::solid, 0.0f);
 	// setmodel(ad_targ, ad_MODEL_BROKEN);
-	QBUILTIN(qb::setmodel, ad_targ, G->ad_MODEL_BROKEN);
+	bi::setmodel (Ent (ad_targ), Str (G->ad_MODEL_BROKEN));
 	// setorigin(ad_targ, self.origin);
-	QBUILTIN(qb::setorigin, ad_targ, self->origin);
+	bi::setorigin (Ent (ad_targ), self->origin);
 	// setsize (ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, ad_targ, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (ad_targ), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// return ad_targ;
 	return ad_targ;
 }
@@ -665,7 +645,7 @@ void ad_mammoth_spritesmoke (glm::vec3 ad_smorg, glm::vec3 ad_smdir)
 		return;
 	}
 	// ad_newmis = spawn();
-	G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
 	Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_FLY;
@@ -673,11 +653,11 @@ void ad_mammoth_spritesmoke (glm::vec3 ad_smorg, glm::vec3 ad_smdir)
 	// ad_newmis.solid = ad_SOLID_NOT;
 	Ent (G->ad_newmis).set (&qfields::solid, 0.0f);
 	// setorigin(ad_newmis, ad_smorg);
-	QBUILTIN(qb::setorigin, G->ad_newmis, ad_smorg);
+	bi::setorigin (G->ad_newmis, ad_smorg);
 	// setmodel(ad_newmis, ad_SBURST_SMOKE);
-	QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_SBURST_SMOKE);
+	bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_SMOKE));
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_newmis.alpha = 0.85;  // Slightly transparent
 	Ent (G->ad_newmis).set (&qfields::alpha, 0.850000024f);
 	// ad_newmis.effects = 32;  // Additive blending
@@ -708,7 +688,7 @@ void ad_mammoth_jet (float ad_start_angle, float ad_curr_angle, float ad_rnd_smo
 	// ad_feetangle_y = self.angles_y + ad_start_angle + (ad_curr_angle * ad_MM_FEETANGLE);
 	ad_feetangle.y = (self->angles.y + ad_start_angle) + (ad_curr_angle * G->QVR_PARTICLE_PRESET_BATTERYSMOKE_);
 	// makevectors (ad_feetangle);
-	QBUILTIN(qb::makevectors, ad_feetangle);
+	bi::makevectors (ad_feetangle);
 	// ad_feetvec = self.origin + (v_forward * ad_MM_FEETHORZ) + (v_up * ad_MM_FEETVERT);
 	v0 = self->origin + (G->v_forward * G->IID_NAILS_);
 	ad_feetvec = v0 + (G->v_up * G->ad_MM_FEETVERT);
@@ -814,7 +794,7 @@ void ad_mammoth_lightning (glm::vec3 ad_offset)
 	// ad_finishvec = normalize(ad_randvec);
 	ad_finishvec = qbi::normalize(ad_randvec);
 	// traceline(ad_startvec, ad_startvec + ad_finishvec * 600, ad_FALSE, self);
-	QBUILTIN(qb::traceline, ad_startvec, ad_startvec + (ad_finishvec * 600.0f), G->cVR_OffHand, G->self);
+	bi::traceline (ad_startvec, ad_startvec + (ad_finishvec * 600.0f), G->cVR_OffHand, G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
@@ -855,7 +835,7 @@ void ad_mammoth_plasmabolt (glm::vec3 ad_offset)
 	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_randvec, ad_dir, v0;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_randvec = ad_vecrand(0,16,ad_TRUE);
 	ad_randvec = qc::ad_vecrand(0.0f, 16.0f, G->TRUE_);
 	// ad_org = self.origin + ad_attack_vector(ad_offset) + ad_randvec;
@@ -968,7 +948,7 @@ void ad_mammoth_tiltbody (float ad_startblock, float ad_endblock)
 	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
 	ad_idealvec = QV(OFS_RETURN) - self->origin;
 	// ad_idealang = vectoangles(ad_idealvec);
-	ad_idealang = QBUILTINV(qb::vectoangles, ad_idealvec);
+	ad_idealang = bi::vectoangles (ad_idealvec);
 	// ad_idealang_z = 0;
 	ad_idealang.z = 0.0f;
 	// if (ad_idealang_x > 180) {
@@ -1000,7 +980,7 @@ void ad_mammoth_tiltbody (float ad_startblock, float ad_endblock)
 	// self.finalangle_y = ad_idealang_y;
 	QSETF(G->self, fld::finalangle_y, 597468, ad_idealang.y);
 	// makevectors (self.finalangle);
-	QBUILTIN(qb::makevectors, self->finalangle);
+	bi::makevectors (self->finalangle);
 	// ad_startperc = 1 / (ad_startblock + 1);
 	ad_startperc = 1.0f / (ad_startblock + 1.0f);
 	// ad_endperc = 1 / (ad_MM_ANIMBLOCK - ad_endblock);
@@ -1034,7 +1014,7 @@ void ad_mammoth_tiltbody (float ad_startblock, float ad_endblock)
 	}
 	self.set (&qfields::ideal_yaw, self->finalangle.y);
 	// ChangeYaw ();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// self.angles = self.finalangle;
 	self.set (&qfields::angles, self->finalangle);
 	// self.fixangle = ad_TRUE;
@@ -1125,7 +1105,7 @@ void ad_mammothCheckAttack ()
 		v0 = E(self->enemy)->origin;
 		ad_eorg = v0 + E(self->enemy)->view_ofs;
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// if (self.style == ad_MM_PHASE3) ad_armorg = self.origin + ad_attack_vector('30 24 46');
 		if (self->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
@@ -1139,7 +1119,7 @@ void ad_mammothCheckAttack ()
 			ad_armorg = v0 + qc::ad_attack_vector(glm::vec3(30.0f, 38.0f, 46.0f));
 			// traceline (ad_armorg, ad_eorg, ad_TRUE, self);
 		}
-		QBUILTIN(qb::traceline, ad_armorg, ad_eorg, G->TRUE_, G->self);
+		bi::traceline (ad_armorg, ad_eorg, G->TRUE_, G->self);
 		// if (trace_fraction == 1) ad_enemy_vis = ad_TRUE;
 		if (G->trace_fraction == 1.0f)
 		{
@@ -1161,7 +1141,7 @@ void ad_mammothCheckAttack ()
 				ad_armorg = v0 + qc::ad_attack_vector(glm::vec3(30.0f, -38.0f, 46.0f));
 				// traceline (ad_armorg, ad_eorg, ad_TRUE, self);
 			}
-			QBUILTIN(qb::traceline, ad_armorg, ad_eorg, G->TRUE_, G->self);
+			bi::traceline (ad_armorg, ad_eorg, G->TRUE_, G->self);
 			// if (trace_fraction == 1) ad_enemy_vis = ad_TRUE;
 			if (G->trace_fraction == 1.0f)
 			{
@@ -1239,7 +1219,7 @@ void ad_mammoth_laser (glm::vec3 ad_offset, float ad_side)
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_FIRE, 1.0f, G->TRUE_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_offset);
@@ -1351,7 +1331,7 @@ void ad_mammoth_rocket (glm::vec3 ad_offset, float ad_side)
 	// self.ad_attack_speed = ad_SPEED_MAMMOTHROCK + (ad_skill * ad_SPEED_MAMMOTHROCKSKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_SPEED_DGQFB + (G->ad_skill * G->VR_SHOVE_MINSPEED_));
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_offset);
@@ -1427,7 +1407,7 @@ void ad_mammoth_grenade (glm::vec3 ad_offset, float ad_side)
 	t3 = QI(qc::ad_crandom() * 32.0f);
 	self.set (&qfields::ad_attack_speed, G->VR_TRAILER_CLEAN_RADIUS_ + QF(t3));
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_offset);
@@ -1445,11 +1425,11 @@ void ad_mammoth_grenade (glm::vec3 ad_offset, float ad_side)
 	// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, self.ad_attack_speed);
 	ad_targetang = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, ad_torg, self->ad_attack_speed);
 	// ad_ang = vectoangles(ad_torg - ad_org);
-	ad_ang = QBUILTINV(qb::vectoangles, ad_torg - ad_org);
+	ad_ang = bi::vectoangles (ad_torg - ad_org);
 	// ad_ang_x = -ad_targetang; // Negative = upwards angle
 	ad_ang.x = 0.0f - ad_targetang;
 	// makevectors (ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_dir = v_forward * self.ad_attack_speed;
 	ad_dir = G->v_forward * self->ad_attack_speed;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
@@ -1481,7 +1461,7 @@ void ad_mammoth_coreattack (glm::vec3 ad_offset)
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_FIRE, 1.0f, G->TRUE_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_offset);
@@ -1544,7 +1524,7 @@ void ad_mammoth_jetdump ()
 		return;
 	}
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector('0 0 -24');
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(glm::vec3(0.0f, 0.0f, -24.0f));
@@ -1559,11 +1539,11 @@ void ad_mammoth_jetdump ()
 	// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, ad_org, ad_torg, ad_SPEED_FLAME);
 	ad_targetang = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, ad_org, ad_torg, G->VR_TRAILER_CLEAN_RADIUS_);
 	// ad_ang = vectoangles(ad_torg - ad_org);
-	ad_ang = QBUILTINV(qb::vectoangles, ad_torg - ad_org);
+	ad_ang = bi::vectoangles (ad_torg - ad_org);
 	// ad_ang_x = -ad_targetang; // Negative = upwards angle
 	ad_ang.x = 0.0f - ad_targetang;
 	// makevectors (ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_dir = ( (v_forward * (1 + random()*0.5)) + (v_right * (ad_crandom()*0.1)) ) * ad_SPEED_FLAME;
 	t3 = QI(qbi::random() * 0.5f);
 	v0 = G->v_forward * (1.0f + QF(t3));
@@ -1601,7 +1581,7 @@ void ad_mammoth_jetexplosion (float ad_fireqty)
 		// ad_ang_y = rint(random()*360);
 		ad_ang.y = qbi::rint(qbi::random() * 360.0f);
 		// makevectors (ad_ang);
-		QBUILTIN(qb::makevectors, ad_ang);
+		bi::makevectors (ad_ang);
 		// ad_torg = self.origin + (v_forward * (10 + (random() * 10)));
 		v0 = self->origin;
 		t3 = qbi::random() * 10.0f;
@@ -1612,11 +1592,11 @@ void ad_mammoth_jetexplosion (float ad_fireqty)
 		// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, ad_SPEED_FLAME);
 		ad_targetang = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, ad_torg, G->VR_TRAILER_CLEAN_RADIUS_);
 		// ad_ang = vectoangles(ad_torg - self.origin);
-		ad_ang = QBUILTINV(qb::vectoangles, ad_torg - self->origin);
+		ad_ang = bi::vectoangles (ad_torg - self->origin);
 		// ad_ang_x = -ad_targetang; // Negative = upwards angle
 		ad_ang.x = 0.0f - ad_targetang;
 		// makevectors (ad_ang);
-		QBUILTIN(qb::makevectors, ad_ang);
+		bi::makevectors (ad_ang);
 		// ad_dir = ( (v_forward * (0.5 + random() * 0.5)) ) * ad_SPEED_FLAME;
 		t3 = qbi::random() * 0.5f;
 		ad_dir = (G->v_forward * (0.5f + t3)) * G->VR_TRAILER_CLEAN_RADIUS_;
@@ -1800,7 +1780,7 @@ void ad_mammoth_frame ()
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(69864, "......... Movement phase not detected!\n"));
+			bi::dprint (QSTRS(69864, "......... Movement phase not detected!\n"));
 			// self.ad_walkframe = self.ad_walkframe + 1;
 		}
 		t1 = QCPP_ADDRESS(G->self, fld::ad_walkframe, 598229);
@@ -2009,7 +1989,7 @@ void ad_mammoth_frame ()
 			qc::ad_mammoth_lightning(glm::vec3(0.0f, 0.0f, 32.0f));
 		}
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// if (self.ad_walkframe == 0) {
 		switch (qcpp_case(E(G->self)->ad_walkframe))
 		{
@@ -2087,9 +2067,9 @@ void ad_mammoth_frame ()
 			// ad_mammoth_explosions(ad_MM_EXPL_MIDR, 48, 0, ad_FALSE);
 			qc::ad_mammoth_explosions(G->AID_LAVA_NAILS_, 48.0f, 0.0f, G->cVR_OffHand);
 			// setmodel(self, self.ad_mdl2);     // SWITCH model
-			QBUILTIN(qb::setmodel, G->self, E(G->self)->ad_mdl2.bits ());
+			bi::setmodel (G->self, E(G->self)->ad_mdl2);
 			// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-			QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+			bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 			// ad_mammoth_jetexplosion(self.ad_attack_expflame*0.5);
 			qc::ad_mammoth_jetexplosion(E(G->self)->ad_attack_expflame * 0.5f);
 			// else if (self.ad_walkframe == 11) {
@@ -2647,7 +2627,7 @@ void ad_mammoth_frame ()
 				}
 				if (t0 && QF(t1))
 				{
-					QBUILTIN(qb::ChangeYaw);
+					bi::ChangeYaw ();
 					// else if (self.ad_walkframe == 9) {
 				}
 				else if (E(G->self)->ad_walkframe == 9.0f)
@@ -2669,7 +2649,7 @@ void ad_mammoth_frame ()
 					}
 					if (t0 && QF(t1))
 					{
-						QBUILTIN(qb::ChangeYaw);
+						bi::ChangeYaw ();
 						// else if (self.ad_walkframe == 12) {
 					}
 					else if (E(G->self)->ad_walkframe == 12.0f)
@@ -2691,7 +2671,7 @@ void ad_mammoth_frame ()
 						}
 						if (t0 && QF(t1))
 						{
-							QBUILTIN(qb::ChangeYaw);
+							bi::ChangeYaw ();
 							// else if (self.ad_walkframe == 15) {
 						}
 						else if (E(G->self)->ad_walkframe == 15.0f)
@@ -2900,7 +2880,7 @@ void ad_mammoth_frame ()
 		game::self ().set (&qfields::health, -100.0f);
 		game::self ().set (&qfields::max_health, 0.0f);
 		// setmodel(self, self.ad_headmdl);
-		QBUILTIN(qb::setmodel, G->self, E(G->self)->ad_headmdl.bits ());
+		bi::setmodel (G->self, E(G->self)->ad_headmdl);
 		// self.frame = 0;
 		game::self ().set (&qfields::frame, 0.0f);
 		// self.solid = ad_SOLID_SLIDEBOX;
@@ -2910,7 +2890,7 @@ void ad_mammoth_frame ()
 		// self.ad_bbmaxs = '32 32 24';
 		game::self ().set (&qfields::ad_bbmaxs, glm::vec3(32.0f, 32.0f, 24.0f));
 		// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
-		QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+		bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 		// ad_mammoth_genericgibs(12);
 		qc::ad_mammoth_genericgibs(12.0f);
 		// ad_mammoth_uniquegibs();
@@ -2934,7 +2914,7 @@ void ad_mammoth_frame ()
 		// if (ad_ext_dppart) te_explosion2(self.pos1, 192, 8);
 		if (G->ad_ext_dppart != 0.0f)
 		{
-			QBUILTIN(qb::te_explosion2, E(G->self)->pos1, 192.0f, 8.0f);
+			bi::te_explosion2 (E(G->self)->pos1, 192.0f, 8.0f);
 			// else {
 			// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		}
@@ -2980,11 +2960,11 @@ void ad_mammoth_framecheck ()
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// setmodel(self, self.ad_mdl2);
-	QBUILTIN(qb::setmodel, G->self, self->ad_mdl2.bits ());
+	bi::setmodel (G->self, self->ad_mdl2);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// setorigin(self, self.origin+'0 0 64');
-	QBUILTIN(qb::setorigin, G->self, self->origin + glm::vec3(0.0f, 0.0f, 64.0f));
+	bi::setorigin (G->self, self->origin + glm::vec3(0.0f, 0.0f, 64.0f));
 	// self.use = ad_SUB_Null;
 	self.set (&qfields::use, G->ad_SUB_Null);
 	// self.think = ad_SUB_Null;
@@ -2992,7 +2972,7 @@ void ad_mammoth_framecheck ()
 	// self.nextthink = ad_LARGE_TIMER;
 	self.set (&qfields::nextthink, G->ad_LARGE_TIMER);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.ad_finaldest = self.origin + ad_attack_vector('28 -16 84');
 	v0 = self->origin;
 	v0 = v0 + qc::ad_attack_vector(glm::vec3(28.0f, -16.0f, 84.0f));
@@ -3000,11 +2980,10 @@ void ad_mammoth_framecheck ()
 	// if (!self.ad_tno1) self.ad_tno1 = ad_mammoth_devmarker();
 	if (!self->ad_tno1)
 	{
-		I(OFS_RETURN) = qc::ad_mammoth_devmarker();
-		self.set (&qfields::ad_tno1, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_tno1, game::Ent (qc::ad_mammoth_devmarker()));
 	}
 	// setorigin(self.ad_tno1, self.ad_finaldest);
-	QBUILTIN(qb::setorigin, self->ad_tno1.bits (), self->ad_finaldest);
+	bi::setorigin (self->ad_tno1, self->ad_finaldest);
 	// self.frame = 168;
 	self.set (&qfields::frame, 168.0f);
 	// };
@@ -3484,11 +3463,11 @@ void ad_mammoth_start ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.mdl);     // Setup model
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.yaw_speed = 20;   // Average yaw rotation
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.velocity = '0 0 0';  // Make sure stationary
@@ -3524,30 +3503,29 @@ void ad_mammoth_start ()
 	// self.origin_z = self.origin_z + 1;
 	QSETF(G->self, fld::origin_z, 600082, self->origin.z + 1.0f);
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// if (!ad_walkmove(0,0)) {
 	t0 = QI(qc::ad_walkmove(0.0f, 0.0f));
 	if (!t0)
 	{
 		// dprint ("\b[STUCK]\b "); dprint (self.classname);
-		QBUILTIN(qb::dprint, QSTR(68037, "....... "));
-		QBUILTIN(qb::dprint, self->classname.bits ());
+		bi::dprint (QSTRS(68037, "....... "));
+		bi::dprint (self->classname);
 		// dprint (" at "); dprint (vtos(self.origin));
-		QBUILTIN(qb::dprint, QSTR(53810, " at "));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, self->origin));
+		bi::dprint (QSTRS(53810, " at "));
+		bi::dprint (bi::vtos (self->origin));
 		// dprint ("\n");
-		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+		bi::dprint (QSTRS(53510, "\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// if (self.ad_tethertarget != "") {
 	if (QI(QCPP_SNE(self->ad_tethertarget, QSTR(53425, ""))))
 	{
 		// self.ad_movelast = find( world, targetname, self.ad_tethertarget);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->ad_tethertarget.bits ());
-		self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movelast, bi::find (G->world, fld::targetname, self->ad_tethertarget));
 		// if (!self.ad_movelast) self.ad_tethertarget = "";
 		if (!self->ad_movelast)
 		{
@@ -3558,8 +3536,7 @@ void ad_mammoth_start ()
 	if (QCPP_SEQ(self->ad_tethertarget, QSTR(53425, "")))
 	{
 		// self.ad_movelast = spawn();
-		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movelast, bi::spawn ());
 		// self.ad_movelast.owner = self;
 		Ent (self->ad_movelast).set (&qfields::owner, G->self);
 		// self.ad_movelast.targetname = "mammoth_pole1";
@@ -3575,7 +3552,7 @@ void ad_mammoth_start ()
 		// self.ad_movelast.origin = self.origin;
 		Ent (self->ad_movelast).set (&qfields::origin, self->origin);
 		// setsize (self.ad_movelast, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_movelast.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_movelast, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	}
 	// ad_spawn_marker(self.ad_movelast.origin, ad_SPNMARK_RED);
 	qc::ad_spawn_marker(E(self->ad_movelast)->origin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -3624,35 +3601,35 @@ void ad_monster_mammoth ()
 	// self.ad_headmdl = "progs/mon_mammothd.mdl";  // Final dead chunk
 	self.set (&qfields::ad_headmdl, game::Str (QSTR(69971, "progs/mon_mammothd.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_mdl2);
-	QBUILTIN(qb::precache_model, self->ad_mdl2.bits ());
+	bi::precache_model (self->ad_mdl2);
 	// precache_model (self.ad_weaponglow);
-	QBUILTIN(qb::precache_model, self->ad_weaponglow.bits ());
+	bi::precache_model (self->ad_weaponglow);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model ("progs/gib_mammoth1.mdl"); // Front light panel
-	QBUILTIN(qb::precache_model, QSTR(69820, "progs/gib_mammoth1.mdl"));
+	bi::precache_model (QSTRS(69820, "progs/gib_mammoth1.mdl"));
 	// precache_model ("progs/gib_mammoth2.mdl"); // Corner chunk 1
-	QBUILTIN(qb::precache_model, QSTR(69821, "progs/gib_mammoth2.mdl"));
+	bi::precache_model (QSTRS(69821, "progs/gib_mammoth2.mdl"));
 	// precache_model ("progs/gib_mammoth3.mdl"); // Arm piece
-	QBUILTIN(qb::precache_model, QSTR(69822, "progs/gib_mammoth3.mdl"));
+	bi::precache_model (QSTRS(69822, "progs/gib_mammoth3.mdl"));
 	// precache_model ("progs/gib_mammoth4.mdl"); // Front light panel
-	QBUILTIN(qb::precache_model, QSTR(69823, "progs/gib_mammoth4.mdl"));
+	bi::precache_model (QSTRS(69823, "progs/gib_mammoth4.mdl"));
 	// precache_model ("progs/gib_mammoth5.mdl"); // Arm piece
-	QBUILTIN(qb::precache_model, QSTR(69824, "progs/gib_mammoth5.mdl"));
+	bi::precache_model (QSTRS(69824, "progs/gib_mammoth5.mdl"));
 	// precache_model ("progs/gib_mammoth6.mdl"); // Back panel
-	QBUILTIN(qb::precache_model, QSTR(69825, "progs/gib_mammoth6.mdl"));
+	bi::precache_model (QSTRS(69825, "progs/gib_mammoth6.mdl"));
 	// precache_model ("progs/gib_mammoth7.mdl"); // Feet jet
-	QBUILTIN(qb::precache_model, QSTR(69826, "progs/gib_mammoth7.mdl"));
+	bi::precache_model (QSTRS(69826, "progs/gib_mammoth7.mdl"));
 	// precache_model ("progs/gib_mammoth8.mdl"); // Grenade panel
-	QBUILTIN(qb::precache_model, QSTR(69827, "progs/gib_mammoth8.mdl"));
+	bi::precache_model (QSTRS(69827, "progs/gib_mammoth8.mdl"));
 	// precache_model ("progs/gib_mammoth9.mdl"); // Corner chunk 2
-	QBUILTIN(qb::precache_model, QSTR(69828, "progs/gib_mammoth9.mdl"));
+	bi::precache_model (QSTRS(69828, "progs/gib_mammoth9.mdl"));
 	// precache_model ("progs/gib_mammoth10.mdl"); // Back Fan
-	QBUILTIN(qb::precache_model, QSTR(69829, "progs/gib_mammoth10.mdl"));
+	bi::precache_model (QSTRS(69829, "progs/gib_mammoth10.mdl"));
 	// precache_model ("progs/gib_metal1.mdl"); // Generic metal chunk
-	QBUILTIN(qb::precache_model, QSTR(69037, "progs/gib_metal1.mdl"));
+	bi::precache_model (QSTRS(69037, "progs/gib_metal1.mdl"));
 	// self.ad_gibtype = ad_GIBTYPE_METAL;    // All metal
 	self.set (&qfields::ad_gibtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.ad_gibdir = ad_MON_GIBFOUNTAIN;    // Velocity override
@@ -3660,77 +3637,77 @@ void ad_monster_mammoth ()
 	// self.ad_idle_sound = "mammoth/idle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69972, "mammoth/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("mammoth/idledrone2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69862, "mammoth/idledrone2.wav"));
+	bi::precache_sound (QSTRS(69862, "mammoth/idledrone2.wav"));
 	// precache_sound ("mammoth/wake_start.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69966, "mammoth/wake_start.wav"));
+	bi::precache_sound (QSTRS(69966, "mammoth/wake_start.wav"));
 	// precache_sound ("mammoth/arms_start.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69865, "mammoth/arms_start.wav"));
+	bi::precache_sound (QSTRS(69865, "mammoth/arms_start.wav"));
 	// precache_sound ("mammoth/arms_finish.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69866, "mammoth/arms_finish.wav"));
+	bi::precache_sound (QSTRS(69866, "mammoth/arms_finish.wav"));
 	// precache_sound ("mammoth/front_light1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69832, "mammoth/front_light1.wav"));
+	bi::precache_sound (QSTRS(69832, "mammoth/front_light1.wav"));
 	// precache_sound ("mammoth/front_light2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69831, "mammoth/front_light2.wav"));
+	bi::precache_sound (QSTRS(69831, "mammoth/front_light2.wav"));
 	// precache_sound ("mammoth/front_light3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69830, "mammoth/front_light3.wav"));
+	bi::precache_sound (QSTRS(69830, "mammoth/front_light3.wav"));
 	// precache_model (ad_MODEL_PROJ_LASER);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LASER);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
 	// precache_sound (ad_SOUND_LASER_FIRE);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_FIRE);
+	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
 	// precache_sound (ad_SOUND_LASER_HIT);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_HIT);
+	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 	// precache_sound (ad_SOUND_LASER_RIC);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_RIC);
+	bi::precache_sound (Str (G->ad_SOUND_LASER_RIC));
 	// precache_model (ad_MODEL_PROJ_ROCKET);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_ROCKET);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKET));
 	// precache_sound ("mammoth/rocket_load.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69895, "mammoth/rocket_load.wav"));
+	bi::precache_sound (QSTRS(69895, "mammoth/rocket_load.wav"));
 	// precache_sound ("mammoth/rocket_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69861, "mammoth/rocket_fire.wav"));
+	bi::precache_sound (QSTRS(69861, "mammoth/rocket_fire.wav"));
 	// precache_sound ("mammoth/rocket_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67658, "mammoth/rocket_hit.wav"));
+	bi::precache_sound (QSTRS(67658, "mammoth/rocket_hit.wav"));
 	// ad_PreCache_Flame();
 	qc::ad_PreCache_Flame();
 	// precache_sound ("mammoth/flame_attack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69867, "mammoth/flame_attack.wav"));
+	bi::precache_sound (QSTRS(69867, "mammoth/flame_attack.wav"));
 	// precache_sound ("mammoth/flame_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69868, "mammoth/flame_fire.wav"));
+	bi::precache_sound (QSTRS(69868, "mammoth/flame_fire.wav"));
 	// precache_sound ("mammoth/flame_explode.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69869, "mammoth/flame_explode.wav"));
+	bi::precache_sound (QSTRS(69869, "mammoth/flame_explode.wav"));
 	// precache_sound ("mammoth/core_attack.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69920, "mammoth/core_attack.wav"));
+	bi::precache_sound (QSTRS(69920, "mammoth/core_attack.wav"));
 	// precache_sound ("mammoth/grenade_load.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69926, "mammoth/grenade_load.wav"));
+	bi::precache_sound (QSTRS(69926, "mammoth/grenade_load.wav"));
 	// precache_sound ("mammoth/grenade_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69973, "mammoth/grenade_fire.wav"));
+	bi::precache_sound (QSTRS(69973, "mammoth/grenade_fire.wav"));
 	// self.ad_pain_sound = "mammoth/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69974, "mammoth/pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_death_sound = "mammoth/death1.wav";
 	self.set (&qfields::ad_death_sound, game::Str (QSTR(69975, "mammoth/death1.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// precache_sound ("mammoth/explode_minor.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69848, "mammoth/explode_minor.wav"));
+	bi::precache_sound (QSTRS(69848, "mammoth/explode_minor.wav"));
 	// precache_sound ("mammoth/explode_major.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69847, "mammoth/explode_major.wav"));
+	bi::precache_sound (QSTRS(69847, "mammoth/explode_major.wav"));
 	// precache_sound ("mammoth/elec_arch1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69833, "mammoth/elec_arch1.wav"));
+	bi::precache_sound (QSTRS(69833, "mammoth/elec_arch1.wav"));
 	// precache_sound ("mammoth/elec_arch2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69834, "mammoth/elec_arch2.wav"));
+	bi::precache_sound (QSTRS(69834, "mammoth/elec_arch2.wav"));
 	// precache_model (ad_MODEL_PROJ_PLASMA);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_PLASMA);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
 	// precache_sound ("mammoth/shield_on.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69818, "mammoth/shield_on.wav"));
+	bi::precache_sound (QSTRS(69818, "mammoth/shield_on.wav"));
 	// precache_sound ("mammoth/shield_off.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69819, "mammoth/shield_off.wav"));
+	bi::precache_sound (QSTRS(69819, "mammoth/shield_off.wav"));
 	// self.ad_sight_sound = "mammoth/sight1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69976, "mammoth/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
@@ -3843,7 +3820,7 @@ void ad_monster_mammoth ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[MAMMOTH_BOSS]\b Missing trigger name!\n");
-		QBUILTIN(qb::dprint, QSTR(69984, ".............. Missing trigger name!\n"));
+		bi::dprint (QSTRS(69984, ".............. Missing trigger name!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// return;

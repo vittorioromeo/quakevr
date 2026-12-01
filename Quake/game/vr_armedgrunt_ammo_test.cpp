@@ -24,15 +24,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
-constexpr int nextent = 41;
-constexpr int remove = 14;
-constexpr int setorigin = 3;
-constexpr int cvar_set = 49;
-constexpr int find = 17;
-constexpr int strcat = 9630;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -49,6 +40,8 @@ constexpr int VR_AGAM_Frame = 21316;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -108,7 +101,7 @@ void ArraySet_vr_agam_e (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -155,7 +148,7 @@ void ArrayGet_vr_agam_e (float __indexg)
 			QCPP_RETURNG(g::vr_agam_e + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(g::vr_agam_e + 7); return;
 }
 
@@ -166,7 +159,7 @@ void VR_AGAM_Print (int s)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAM_Print);
 	// void(string s) VR_AGAM_Print = { bprint(sprintf("agammo: %s\n", s)); };
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(74034, "agammo: %s\n"), s));
+	bi::bprint (bi::sprintf (QSTRS(74034, "agammo: %s\n"), s));
 }
 
 // vr_armedgrunt_ammo_test.qc:41
@@ -184,7 +177,7 @@ void VR_AGAM_Check (int what, float ok)
 	{
 		ternary = QSTR(53507, "FAIL");
 	}
-	qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(56300, "%s %s"), what, ternary)));
+	qc::VR_AGAM_Print(QI(bi::sprintf (QSTRS(56300, "%s %s"), what, ternary).bits ()));
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
 	// };
@@ -516,7 +509,7 @@ float VR_AGAM_SpawnOk (int p, float reserve)
 	{
 		ternary = 0.0f;
 	}
-	G->vr_agam_line = game::Str (QBUILTINI(qb::sprintf, QSTR(74054, "%s clip %g/%g, reserve %g (%.1f magazines)"), E(p)->netname.bits (), E(t0)->wi_clip, size, reserve, ternary));
+	G->vr_agam_line = game::Str (bi::sprintf (QSTRS(74054, "%s clip %g/%g, reserve %g (%.1f magazines)"), E(p)->netname.bits (), E(t0)->wi_clip, size, reserve, ternary).id ());
 	// if(size <= 0)
 	if (size <= 0.0f)
 	{
@@ -639,7 +632,7 @@ int VR_AGAM_Backpack ()
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	int e, t0;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -657,7 +650,7 @@ int VR_AGAM_Backpack ()
 			return e;
 		}
 		// e = nextent(e);
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// return world;
@@ -672,14 +665,14 @@ void VR_AGAM_ClearBackpacks ()
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	int e, n, t0;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
 		frame.loop ();
 		if (!e) break;
 		// entity n = nextent(e);
-		n = QBUILTINI(qb::nextent, e);
+		n = bi::nextent (Ent (e)).ofs ();
 		// if(e.model == "progs/backpack.mdl" && e.vr_wp_state != VR_WP_WORN)
 		t0 = QI(QCPP_SEQ(E(e)->model, QSTR(54033, "progs/backpack.mdl")));
 		if (t0)
@@ -689,7 +682,7 @@ void VR_AGAM_ClearBackpacks ()
 		if (QF(t0) && t1)
 		{
 			// remove(e);
-			QBUILTIN(qb::remove, e);
+			bi::remove (Ent (e));
 		}
 		// e = n;
 		e = n;
@@ -749,7 +742,7 @@ void VR_AGAM_Frame ()
 	if (G->vr_agam_org_set != 0.0f)
 	{
 		// setorigin(pl, vr_agam_org);
-		QBUILTIN(qb::setorigin, pl, G->vr_agam_org);
+		bi::setorigin (Ent (pl), G->vr_agam_org);
 		// pl.velocity = '0 0 0';
 		Ent (pl).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// else
@@ -776,9 +769,9 @@ void VR_AGAM_Frame ()
 		if ((G->vr_test_pass + G->vr_test_fail) == 0.0f)
 		{
 			// cvar_set("vr_debug_sound_log", "2");
-			QBUILTIN(qb::cvar_set, QSTR(74058, "vr_debug_sound_log"), QSTR(54925, "2"));
+			bi::cvar_set (QSTRS(74058, "vr_debug_sound_log"), QSTRS(54925, "2"));
 			// entity bt = find(world, classname, "func_button");
-			bt = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54047, "func_button"));
+			bt = bi::find (G->world, fld::classname, QSTRS(54047, "func_button")).ofs ();
 			// while(bt)
 			for (;;)
 			{
@@ -787,20 +780,20 @@ void VR_AGAM_Frame ()
 				// bt.takedamage = DAMAGE_NO;
 				Ent (bt).set (&qfields::takedamage, 0.0f);
 				// bt = find(bt, classname, "func_button");
-				bt = QBUILTINI(qb::find, bt, fld::classname, QSTR(54047, "func_button"));
+				bt = bi::find (Ent (bt), fld::classname, QSTRS(54047, "func_button")).ofs ();
 			}
 			// }
 			// cvar_hget(cvarh_vr_agrunt_damage_scale), cvar_hget(cvarh_vr_agrunt_reserve), skill, VR_ADGun_Available()));
 			t0 = QI(qbi::cvar_hget(G->cvarh_vr_agrunt_damage_scale));
 			t1 = qbi::cvar_hget(G->cvarh_vr_agrunt_reserve);
 			F(OFS_RETURN) = qc::VR_ADGun_Available();
-			qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74059, "start: vr_agrunt_damage_scale %g, vr_agrunt_reserve %g, skil..."), t0, t1, G->skill, F(OFS_RETURN))));
+			qc::VR_AGAM_Print(QI(bi::sprintf (QSTRS(74059, "start: vr_agrunt_damage_scale %g, vr_agrunt_reserve %g, skil..."), t0, t1, G->skill, F(OFS_RETURN)).bits ()));
 		}
 		// if(vr_agam_i >= vr_agam_last)
 		if (G->vr_agam_i >= G->vr_agam_last)
 		{
 			// cvar_set("vr_debug_sound_log", "0");
-			QBUILTIN(qb::cvar_set, QSTR(74058, "vr_debug_sound_log"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(74058, "vr_debug_sound_log"), QSTRS(53525, "0"));
 			// VR_Test_VerdictPart("done:");
 			qc::VR_Test_VerdictPart(QSTR(72941, "done:"));
 			// float agamPass = vr_test_pass, agamFail = vr_test_fail;
@@ -813,7 +806,7 @@ void VR_AGAM_Frame ()
 			// vr_test_fail = agamFail;
 			G->vr_test_fail = agamFail;
 			// cvar_set("vr_agrunt_test", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 			// return;
 			return;
 		}
@@ -823,7 +816,7 @@ void VR_AGAM_Frame ()
 		if (code == 0.0f)
 		{
 			// VR_AGAM_Print(sprintf("case %g %s: skipped (no Arcane Dimensions data)", vr_agam_i, vr_agam_name));
-			qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74060, "case %g %s: skipped (no Arcane Dimensions data)"), G->vr_agam_i, G->vr_agam_name)));
+			qc::VR_AGAM_Print(QI(bi::sprintf (QSTRS(74060, "case %g %s: skipped (no Arcane Dimensions data)"), G->vr_agam_i, G->vr_agam_name).bits ()));
 			// vr_agam_i = vr_agam_i + 1;
 			G->vr_agam_i = G->vr_agam_i + 1.0f;
 			// return;
@@ -862,7 +855,7 @@ void VR_AGAM_Frame ()
 		// vr_agam_g = g;
 		G->vr_agam_g = Ent (g_);
 		// VR_AGAM_Print(sprintf("case %g %s", vr_agam_i, vr_agam_name));
-		qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74061, "case %g %s"), G->vr_agam_i, G->vr_agam_name)));
+		qc::VR_AGAM_Print(QI(bi::sprintf (QSTRS(74061, "case %g %s"), G->vr_agam_i, G->vr_agam_name).bits ()));
 		// float ok = VR_AGAM_SpawnOk(g.vr_ag_prop, g.vr_ag_reserve);
 		ok = qc::VR_AGAM_SpawnOk(QI(E(g_)->vr_ag_prop.bits ()), E(g_)->vr_ag_reserve);
 		// string line = vr_agam_line;
@@ -874,11 +867,11 @@ void VR_AGAM_Frame ()
 			t0 = QI(qc::VR_AGAM_SpawnOk(QI(E(g_)->vr_ag_prop2.bits ()), E(g_)->vr_ag_reserve2));
 			ok = QF(t0) && ok;
 			// line = strcat(line, strcat("; left: ", vr_agam_line)); // (strcat takes two: a third was dropped)
-			QBUILTIN(qb::strcat, QSTR(74062, "; left: "), G->vr_agam_line);
-			line = QBUILTINI(qb::strcat, line, F(OFS_RETURN));
+			bi::strcat (QSTRS(74062, "; left: "), G->vr_agam_line);
+			line = bi::strcat (Str (line), Str (QI (F(OFS_RETURN)))).id ();
 		}
 		// VR_AGAM_Check(sprintf("%s spawn: %s:", vr_agam_name, line), ok);
-		qc::VR_AGAM_Check(QI(QBUILTINF(qb::sprintf, QSTR(74063, "%s spawn: %s:"), G->vr_agam_name, line)), ok);
+		qc::VR_AGAM_Check(QI(bi::sprintf (QSTRS(74063, "%s spawn: %s:"), G->vr_agam_name, line).bits ()), ok);
 		// vr_agam_disarmed = 0;
 		G->vr_agam_disarmed = 0.0f;
 		// vr_agam_disarm_aid = AID_NONE;
@@ -917,7 +910,7 @@ void VR_AGAM_Frame ()
 			}
 			kept = ternary_77513;
 			// vr_agam_disarmed, kept), kept == vr_agam_disarmed);
-			QBUILTIN(qb::sprintf, QSTR(74064, "%s: knocked out of its hand, %g in reserve before, %g in its..."), G->vr_agam_name, G->vr_agam_disarmed, kept);
+			bi::sprintf (QSTRS(74064, "%s: knocked out of its hand, %g in reserve before, %g in its..."), G->vr_agam_name, G->vr_agam_disarmed, kept);
 			t0 = QI(kept == G->vr_agam_disarmed);
 			qc::VR_AGAM_Check(QI(F(OFS_RETURN)), QF(t0));
 		}
@@ -1039,7 +1032,7 @@ void VR_AGAM_Frame ()
 		{
 			ternary_77521 = 0.0f;
 		}
-		QBUILTIN(qb::sprintf, QSTR(74065, "%s damage: %g hits, %.2f a hit before the armed scale, %.2f ..."), G->vr_agam_name, hits, ternary_77520, ternary_77521);
+		bi::sprintf (QSTRS(74065, "%s damage: %g hits, %.2f a hit before the armed scale, %.2f ..."), G->vr_agam_name, hits, ternary_77520, ternary_77521);
 		// g.vr_ag_total_shots, g.vr_ag_strikes, g.vr_ag_reloads, done ? "" : " (timed out)")),
 		t1 = F(OFS_RETURN);
 		if (done != 0.0f)
@@ -1050,8 +1043,8 @@ void VR_AGAM_Frame ()
 		{
 			ternary_77522 = QSTR(61011, " (timed out)");
 		}
-		QBUILTIN(qb::sprintf, QSTR(74066, "%g shots, %g blows, %g reloads%s:"), E(g_)->vr_ag_total_shots, E(g_)->vr_ag_strikes, E(g_)->vr_ag_reloads, ternary_77522);
-		QBUILTIN(qb::strcat, t1, F(OFS_RETURN));
+		bi::sprintf (QSTRS(74066, "%g shots, %g blows, %g reloads%s:"), E(g_)->vr_ag_total_shots, E(g_)->vr_ag_strikes, E(g_)->vr_ag_reloads, ternary_77522);
+		bi::strcat (Str (QI (t1)), Str (QI (F(OFS_RETURN))));
 		// vr_agam_i == 14 || (hits > 0 && (!vr_agam_reload || g.vr_ag_reloads >= 1))); // (the proximity gun: test 1's
 		t0 = QI(G->vr_agam_i == 14.0f);
 		t1 = F(OFS_RETURN);
@@ -1067,7 +1060,7 @@ void VR_AGAM_Frame ()
 		// T_Damage(g, pl, pl, 5000);
 		qc::T_Damage(g_, pl, pl, 5000.0f);
 		// VR_AGAM_Print(sprintf("%s killed: health %g, %s, model %s", vr_agam_name, g.health, g.classname, g.model));
-		qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74067, "%s killed: health %g, %s, model %s"), G->vr_agam_name, E(g_)->health, E(g_)->classname.bits (), E(g_)->model.bits ())));
+		qc::VR_AGAM_Print(QI(bi::sprintf (QSTRS(74067, "%s killed: health %g, %s, model %s"), G->vr_agam_name, E(g_)->health, E(g_)->classname.bits (), E(g_)->model.bits ()).bits ()));
 		// vr_agam_step = 3;
 		G->vr_agam_step = 3.0f;
 		// vr_agam_until = time;
@@ -1093,7 +1086,7 @@ void VR_AGAM_Frame ()
 	if (QF(t0) && t1)
 	{
 		// vr_agam_name, g.health, g.takedamage, g.vr_knockdown, g.vr_ar_type, g.vr_ar_mask, vr_ar_last_save));
-		qc::VR_AGAM_Print(QI(QBUILTINF(qb::sprintf, QSTR(74068, "%s still alive after the blow: health %g, takedamage %g, kno..."), G->vr_agam_name, E(g_)->health, E(g_)->takedamage, E(g_)->vr_knockdown, E(g_)->vr_ar_type, E(g_)->vr_ar_mask, G->vr_ar_last_save)));
+		qc::VR_AGAM_Print(QI(bi::sprintf (QSTRS(74068, "%s still alive after the blow: health %g, takedamage %g, kno..."), G->vr_agam_name, E(g_)->health, E(g_)->takedamage, E(g_)->vr_knockdown, E(g_)->vr_ar_type, E(g_)->vr_ar_mask, G->vr_ar_last_save).bits ()));
 		// T_Damage(g, pl, pl, 5000);
 		qc::T_Damage(g_, pl, pl, 5000.0f);
 		// return;
@@ -1148,7 +1141,7 @@ void VR_AGAM_Frame ()
 	if (b)
 	{
 		// b.ammo_cells, b.ammo_lava_nails, b.ammo_multi_rockets, b.ammo_plasma) : "no backpack";
-		t0 = QI(QBUILTINF(qb::sprintf, QSTR(74069, "backpack %g %g %g %g (+%g %g %g)"), E(b)->ammo_shells, E(b)->ammo_nails, E(b)->ammo_rockets, E(b)->ammo_cells, E(b)->ammo_lava_nails, E(b)->ammo_multi_rockets, E(b)->ammo_plasma));
+		t0 = QI(bi::sprintf (QSTRS(74069, "backpack %g %g %g %g (+%g %g %g)"), E(b)->ammo_shells, E(b)->ammo_nails, E(b)->ammo_rockets, E(b)->ammo_cells, E(b)->ammo_lava_nails, E(b)->ammo_multi_rockets, E(b)->ammo_plasma).bits ());
 		ternary_77529 = t0;
 	}
 	else
@@ -1157,7 +1150,7 @@ void VR_AGAM_Frame ()
 	}
 	got = ternary_77529;
 	// VR_AGAM_Check(strcat(sprintf("%s loot: %s, ", vr_agam_name, got), sprintf(none ? "expected none (%g %g %g %g +%g %g %g not dropped):" : "expected %g %g %g %g (+
-	QBUILTIN(qb::sprintf, QSTR(74071, "%s loot: %s, "), G->vr_agam_name, got);
+	bi::sprintf (QSTRS(74071, "%s loot: %s, "), G->vr_agam_name, got);
 	t1 = F(OFS_RETURN);
 	if (none != 0.0f)
 	{
@@ -1168,8 +1161,8 @@ void VR_AGAM_Frame ()
 		ternary_77530 = QSTR(74073, "expected %g %g %g %g (+%g %g %g):");
 		// vr_agam_e[1], vr_agam_e[2], vr_agam_e[3], vr_agam_e[4], vr_agam_e[5], vr_agam_e[6], vr_agam_e[7])), same);
 	}
-	QBUILTIN(qb::sprintf, ternary_77530, G->vr_agam_e[1], G->vr_agam_e[2], G->vr_agam_e[3], G->vr_agam_e[4], G->vr_agam_e[5], G->vr_agam_e[6], G->vr_agam_e[7]);
-	qc::VR_AGAM_Check(QI(QBUILTINF(qb::strcat, t1, F(OFS_RETURN))), same);
+	bi::sprintf (Str (ternary_77530), G->vr_agam_e[1], G->vr_agam_e[2], G->vr_agam_e[3], G->vr_agam_e[4], G->vr_agam_e[5], G->vr_agam_e[6], G->vr_agam_e[7]);
+	qc::VR_AGAM_Check(QI(bi::strcat (Str (QI (t1)), Str (QI (F(OFS_RETURN)))).bits ()), same);
 	// VR_AGAM_Print("case end");
 	qc::VR_AGAM_Print(QSTR(74074, "case end"));
 	// vr_agam_i = vr_agam_i + 1;

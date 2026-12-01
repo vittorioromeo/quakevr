@@ -18,11 +18,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int traceline = 15;
-constexpr int pointcontents = 36;
-constexpr int anglemod = 283;
-constexpr int vectoangles = 44;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -41,6 +36,8 @@ constexpr int fov = 9576;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -239,7 +236,7 @@ int PickARandomName ()
 		// h = BotName(test);
 		h = qc::BotName(test);
 		// t = find(world, netname, h);
-		t = QBUILTINI(qb::find, G->world, fld::netname, h);
+		t = bi::find (G->world, fld::netname, Str (h)).ofs ();
 		// if(t == world)
 		if (!(t == G->world.ofs ())) continue;
 		// y = FALSE;
@@ -849,7 +846,7 @@ void KickABot ()
 	const FnFrame frame (fnum::KickABot);
 	int ty;
 	// ty = find(world, classname, "player");
-	ty = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	ty = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while (ty != world)
 	for (;;)
 	{
@@ -868,7 +865,7 @@ void KickABot ()
 			continue;
 		}
 		// ty = find(ty, classname, "player");
-		ty = QBUILTINI(qb::find, ty, fld::classname, QSTR(53483, "player"));
+		ty = bi::find (Ent (ty), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// };
@@ -898,7 +895,7 @@ float fisible (int targ)
 	if (E(targ)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// traceline(spot1, org, TRUE, self);
-		QBUILTIN(qb::traceline, spot1, org, G->TRUE_, G->self);
+		bi::traceline (spot1, org, G->TRUE_, G->self);
 		// if(trace_ent == targ)
 		if (G->trace_ent.ofs () == targ)
 		{
@@ -915,9 +912,9 @@ float fisible (int targ)
 		return 0.0f;
 	}
 	// float pc1 = pointcontents(org);
-	pc1 = QBUILTINF(qb::pointcontents, org);
+	pc1 = bi::pointcontents (org);
 	// float pc2 = pointcontents(spot1);
-	pc2 = QBUILTINF(qb::pointcontents, spot1);
+	pc2 = bi::pointcontents (spot1);
 	// if(targ.classname == "player")
 	if (QCPP_SEQ(E(targ)->classname, QSTR(53483, "player")))
 	{
@@ -941,7 +938,7 @@ float fisible (int targ)
 		// if(pc2 != pc1)
 		if (!(pc2 != pc1)) goto s434759;
 		// traceline (spot1, org + targ.mins, TRUE, self);
-		QBUILTIN(qb::traceline, spot1, org + E(targ)->mins, G->TRUE_, G->self);
+		bi::traceline (spot1, org + E(targ)->mins, G->TRUE_, G->self);
 		// if(trace_inopen)
 		if (G->trace_inopen != 0.0f)
 		{
@@ -975,7 +972,7 @@ float fisible (int targ)
 	if (pc2 != pc1)
 	{
 		// traceline (spot1, org + targ.maxs, TRUE, self);
-		QBUILTIN(qb::traceline, spot1, org + E(targ)->maxs, G->TRUE_, G->self);
+		bi::traceline (spot1, org + E(targ)->maxs, G->TRUE_, G->self);
 		// if(trace_inopen)
 		if (G->trace_inopen != 0.0f)
 		{
@@ -1007,7 +1004,7 @@ float fisible (int targ)
 	}
 	// traceline (spot1, org, TRUE, self);
 s434759:
-	QBUILTIN(qb::traceline, spot1, org, G->TRUE_, G->self);
+	bi::traceline (spot1, org, G->TRUE_, G->self);
 	// if(trace_ent == targ)
 	if (G->trace_ent.ofs () == targ)
 	{
@@ -1021,7 +1018,7 @@ s434759:
 		return G->TRUE_;
 	}
 	// traceline (spot1, org + targ.maxs, TRUE, self);
-	QBUILTIN(qb::traceline, spot1, org + E(targ)->maxs, G->TRUE_, G->self);
+	bi::traceline (spot1, org + E(targ)->maxs, G->TRUE_, G->self);
 	// if(trace_ent == targ)
 	if (G->trace_ent.ofs () == targ)
 	{
@@ -1035,7 +1032,7 @@ s434759:
 		return G->TRUE_;
 	}
 	// traceline (spot1, org + targ.mins, TRUE, self);
-	QBUILTIN(qb::traceline, spot1, org + E(targ)->mins, G->TRUE_, G->self);
+	bi::traceline (spot1, org + E(targ)->mins, G->TRUE_, G->self);
 	// if(trace_ent == targ)
 	if (G->trace_ent.ofs () == targ)
 	{
@@ -1068,7 +1065,7 @@ float wisible (int targ1, int targ2)
 	// traceline (spot1, spot2, TRUE, ignore);
 s434802:
 	frame.loop ();
-	QBUILTIN(qb::traceline, spot1, spot2, G->TRUE_, ignore);
+	bi::traceline (spot1, spot2, G->TRUE_, Ent (ignore));
 	// spot1 = realorigin(trace_ent);
 	spot1 = qc::realorigin(G->trace_ent.ofs ());
 	// ignore = trace_ent;
@@ -1092,7 +1089,7 @@ float sisible (int targ)
 	const FnFrame frame (fnum::sisible);
 	const Ent self = game::self ();
 	// traceline(self.origin, targ.origin, TRUE, self);
-	QBUILTIN(qb::traceline, self->origin, E(targ)->origin, G->TRUE_, G->self);
+	bi::traceline (self->origin, E(targ)->origin, G->TRUE_, G->self);
 	// if(trace_ent == targ)
 	if (G->trace_ent.ofs () == targ)
 	{
@@ -1116,9 +1113,9 @@ float angcomp (float y1, float y2)
 	const FnFrame frame (fnum::angcomp);
 	float answer;
 	// y1 = anglemod(y1);
-	y1 = QBUILTINF(qb::anglemod, y1);
+	y1 = bi::anglemod (y1);
 	// y2 = anglemod(y2);
-	y2 = QBUILTINF(qb::anglemod, y2);
+	y2 = bi::anglemod (y2);
 	// answer = y1 - y2;
 	answer = y1 - y2;
 	// if(answer > 180)
@@ -1155,7 +1152,7 @@ float fov (int targ)
 	// yawn = normalize(yawn);
 	yawn = qbi::normalize(yawn);
 	// yawn = vectoangles(yawn);
-	yawn = QBUILTINV(qb::vectoangles, yawn);
+	yawn = bi::vectoangles (yawn);
 	// g = angcomp(self.v_angle_x, yawn_x);
 	g_ = qc::angcomp(self->v_angle.x, yawn.x);
 	// if(fabs(g) > 45)

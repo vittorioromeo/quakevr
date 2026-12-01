@@ -24,14 +24,6 @@ constexpr int takedamage = 59;
 } // namespace fld
 namespace qb
 {
-constexpr int pointcontents = 36;
-constexpr int isragdoll = 149;
-constexpr int ragdollcut = 181;
-constexpr int liquidentry = 308;
-constexpr int particle2 = 67;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int findflagsdue = 305;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -53,6 +45,7 @@ constexpr int VR_AirSupply = 3864;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -82,7 +75,7 @@ float VR_Liquid_WetAt (glm::vec3 p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_WetAt);
 	// float(vector p) VR_Liquid_WetAt = { return VR_Liquid_IsWet(pointcontents(p)); };
-	return qc::VR_Liquid_IsWet(QBUILTINF(qb::pointcontents, p));
+	return qc::VR_Liquid_IsWet(bi::pointcontents (p));
 }
 
 // vr_liquids.qc:61
@@ -106,7 +99,7 @@ float VR_Liquid_Touches (int e)
 	// vector mid = (e.absmin + e.absmax) * 0.5;
 	mid = (E(e)->absmin + E(e)->absmax) * 0.5f;
 	// if(VR_Liquid_Is(pointcontents(mid)))
-	t0 = qc::VR_Liquid_Is(QBUILTINF(qb::pointcontents, mid)) != 0.0f;
+	t0 = qc::VR_Liquid_Is(bi::pointcontents (mid)) != 0.0f;
 	if (QI(t0))
 	{
 		// return TRUE;
@@ -115,7 +108,7 @@ float VR_Liquid_Touches (int e)
 	// mid_z = e.absmin_z + 2;
 	mid.z = E(e)->absmin.z + 2.0f;
 	// return VR_Liquid_Is(pointcontents(mid));
-	return qc::VR_Liquid_Is(QBUILTINF(qb::pointcontents, mid));
+	return qc::VR_Liquid_Is(bi::pointcontents (mid));
 }
 
 // vr_liquids.qc:76
@@ -124,7 +117,7 @@ float VR_Liquid_AtFeet (int e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_AtFeet);
 	// float(entity e) VR_Liquid_AtFeet = { return pointcontents(e.origin + '0 0 1' * (e.mins_z + 1)); };
-	return QBUILTINF(qb::pointcontents, E(e)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(e)->mins.z + 1.0f)));
+	return bi::pointcontents (E(e)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(e)->mins.z + 1.0f)));
 }
 
 // vr_liquids.qc:81
@@ -189,13 +182,13 @@ float VR_Liquid_Level (int e)
 	float headContents, c, t1;
 	glm::vec3 head, p;
 	// if(isragdoll(e))
-	t1 = QBUILTINF(qb::isragdoll, e) != 0.0f;
+	t1 = bi::isragdoll (Ent (e)) != 0.0f;
 	if (QI(t1))
 	{
 		// vector head = ragdollcut(e, 6);
-		head = QBUILTINV(qb::ragdollcut, e, 6.0f);
+		head = bi::ragdollcut (Ent (e), 6.0f);
 		// float headContents = pointcontents(head);
-		headContents = QBUILTINF(qb::pointcontents, head);
+		headContents = bi::pointcontents (head);
 		// if(headContents <= CONTENT_WATER && headContents >= CONTENT_LAVA)
 		if ((headContents <= G->CONTENT_WATER_) && (headContents >= G->CONTENT_LAVA_))
 		{
@@ -210,7 +203,7 @@ float VR_Liquid_Level (int e)
 	// p_z = e.origin_z + e.mins_z + 1;
 	p.z = (E(e)->origin.z + E(e)->mins.z) + 1.0f;
 	// float c = pointcontents(p);
-	c = QBUILTINF(qb::pointcontents, p);
+	c = bi::pointcontents (p);
 	// if(c != CONTENT_WATER && c != CONTENT_SLIME && c != CONTENT_LAVA)
 	t1 = (c != G->CONTENT_WATER_) && (c != G->CONTENT_SLIME_);
 	if (t1 && (c != G->CONTENT_LAVA_))
@@ -225,7 +218,7 @@ float VR_Liquid_Level (int e)
 	// p_z = e.origin_z + (e.mins_z + e.maxs_z) * 0.5;
 	p.z = E(e)->origin.z + ((E(e)->mins.z + E(e)->maxs.z) * 0.5f);
 	// c = pointcontents(p);
-	c = QBUILTINF(qb::pointcontents, p);
+	c = bi::pointcontents (p);
 	// if(c > CONTENT_WATER || c < CONTENT_LAVA)
 	if ((c > G->CONTENT_WATER_) || (c < G->CONTENT_LAVA_))
 	{
@@ -233,11 +226,11 @@ float VR_Liquid_Level (int e)
 		return 1.0f;
 	}
 	// if(isragdoll(e))
-	t1 = QBUILTINF(qb::isragdoll, e) != 0.0f;
+	t1 = bi::isragdoll (Ent (e)) != 0.0f;
 	if (QI(t1))
 	{
 		// p = ragdollcut(e, 6);
-		p = QBUILTINV(qb::ragdollcut, e, 6.0f);
+		p = bi::ragdollcut (Ent (e), 6.0f);
 		// else if(e.view_ofs_z > 0)
 	}
 	else if (E(e)->view_ofs.z > 0.0f)
@@ -253,7 +246,7 @@ float VR_Liquid_Level (int e)
 		p.z = t1 + ((E(e)->maxs.z - E(e)->mins.z) * 0.75f);
 		// c = pointcontents(p);
 	}
-	c = QBUILTINF(qb::pointcontents, p);
+	c = bi::pointcontents (p);
 	// if(c > CONTENT_WATER || c < CONTENT_LAVA)
 	if ((c > G->CONTENT_WATER_) || (c < G->CONTENT_LAVA_))
 	{
@@ -339,7 +332,7 @@ void VR_Liquid_BurnEffect (int e)
 	// vector top = e.origin + '0 0 1' * (e.maxs_z + 8);
 	top = E(e)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(e)->maxs.z + 8.0f));
 	// vector at = liquidentry(top, e.origin + '0 0 1' * e.mins_z);
-	at = QBUILTINV(qb::liquidentry, top, E(e)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * E(e)->mins.z));
+	at = bi::liquidentry (top, E(e)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * E(e)->mins.z));
 	// if(at == top)
 	if (qveq(at, top))
 	{
@@ -352,9 +345,9 @@ void VR_Liquid_BurnEffect (int e)
 	v1 = glm::vec3(0.0f, 1.0f, 0.0f) * qc::crandom();
 	r = v0 + ((v1 * E(e)->maxs.y) * 0.600000024f);
 	// particle2(at + r, '0 0 1', QVR_PARTICLE_PRESET_LAVASPIKE, 6); // embers (the lava nails' sparkles)
-	QBUILTIN(qb::particle2, at + r, glm::vec3(0.0f, 0.0f, 1.0f), G->MOVETYPE_BOUNCE_, 6.0f);
+	bi::particle2 (at + r, glm::vec3(0.0f, 0.0f, 1.0f), G->MOVETYPE_BOUNCE_, 6.0f);
 	// particle2(at + r, '0 0 1', QVR_PARTICLE_PRESET_SMOKE, 4);
-	QBUILTIN(qb::particle2, at + r, glm::vec3(0.0f, 0.0f, 1.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 4.0f);
+	bi::particle2 (at + r, glm::vec3(0.0f, 0.0f, 1.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 4.0f);
 	// };
 }
 
@@ -424,8 +417,7 @@ void VR_Liquid_Monster (int e, float hurt)
 				return;
 			}
 			// e.vr_liquid_dmg = min(15, e.vr_liquid_dmg + 2);
-			F(OFS_RETURN) = qbi::min_(15.0f, E(e)->vr_liquid_dmg + 2.0f);
-			Ent (e).set (&qfields::vr_liquid_dmg, F(OFS_RETURN));
+			Ent (e).set (&qfields::vr_liquid_dmg, qbi::min_(15.0f, E(e)->vr_liquid_dmg + 2.0f));
 			// float drownDamage = e.classname == "monster_zombie" ? e.health + 40 : e.vr_liquid_dmg;
 			if (QCPP_SEQ(E(e)->classname, QSTR(53635, "monster_zombie")))
 			{
@@ -439,7 +431,7 @@ void VR_Liquid_Monster (int e, float hurt)
 			// T_Damage(e, world, world, drownDamage);
 			qc::T_Damage(e, G->world.ofs (), G->world.ofs (), drownDamage);
 			// dprint(sprintf("liquid: %s drowned for %g, health %g\n", e.classname, e.vr_liquid_dmg, e.health));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58487, "liquid: %s drowned for %g, health %g\n"), E(e)->classname.bits (), E(e)->vr_liquid_dmg, E(e)->health));
+			bi::dprint (bi::sprintf (QSTRS(58487, "liquid: %s drowned for %g, health %g\n"), E(e)->classname.bits (), E(e)->vr_liquid_dmg, E(e)->health));
 		}
 		// e.vr_liquid_in = kind;
 		Ent (e).set (&qfields::vr_liquid_in, kind);
@@ -474,7 +466,7 @@ void VR_Liquid_Monster (int e, float hurt)
 		{
 			ternary_77505 = QSTR(58489, "slime");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58488, "liquid: %s in %s (level %g) not burnt (vr_enemy_liquid_damag..."), E(e)->classname.bits (), ternary_77505, level, G->time, E(e)->health));
+		bi::dprint (bi::sprintf (QSTRS(58488, "liquid: %s in %s (level %g) not burnt (vr_enemy_liquid_damag..."), E(e)->classname.bits (), ternary_77505, level, G->time, E(e)->health));
 		// return;
 		return;
 	}
@@ -543,7 +535,7 @@ void VR_Liquid_Monster (int e, float hurt)
 		{
 			ternary_77507 = QSTR(58489, "slime");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58490, "liquid: %s in %s (level %g) burnt for %g at %g s, health %g\n"), E(e)->classname.bits (), ternary_77507, level, dmg, G->time, E(e)->health));
+		bi::dprint (bi::sprintf (QSTRS(58490, "liquid: %s in %s (level %g) burnt for %g at %g s, health %g\n"), E(e)->classname.bits (), ternary_77507, level, dmg, G->time, E(e)->health));
 	}
 	// };
 }
@@ -564,7 +556,7 @@ void VR_Liquids_Frame ()
 		return;
 	}
 	// entity e = findflagsdue(world, flags, FL_MONSTER, vr_liquid_next, time, takedamage); // live order, interval/eligibility gates in the engine (vr_builtins.cpp)
-	e = QBUILTINI(qb::findflagsdue, G->world, fld::flags, G->FL_MONSTER_, fld::vr_liquid_next, G->time, fld::takedamage);
+	e = bi::findflagsdue (G->world, fld::flags, G->FL_MONSTER_, fld::vr_liquid_next, G->time, fld::takedamage).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -573,7 +565,7 @@ void VR_Liquids_Frame ()
 		// VR_Liquid_Monster(e, hurt);
 		qc::VR_Liquid_Monster(e, hurt);
 		// e = findflagsdue(e, flags, FL_MONSTER, vr_liquid_next, time, takedamage);
-		e = QBUILTINI(qb::findflagsdue, e, fld::flags, G->FL_MONSTER_, fld::vr_liquid_next, G->time, fld::takedamage);
+		e = bi::findflagsdue (Ent (e), fld::flags, G->FL_MONSTER_, fld::vr_liquid_next, G->time, fld::takedamage).ofs ();
 	}
 	// }
 	// };

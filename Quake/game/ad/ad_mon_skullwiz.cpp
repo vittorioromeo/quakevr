@@ -26,18 +26,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int vectoyaw = 12;
-constexpr int traceline = 15;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int find = 17;
-constexpr int spawn = 13;
-constexpr int dprint = 22;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -188,6 +176,8 @@ constexpr int ad_info_skullwiz_destination = 17206;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -213,7 +203,7 @@ void ad_skullw_stand2 ()
 	const FnFrame frame (fnum::ad_skullw_stand2);
 	// void() ad_skullw_stand2 =[ $stand18, ad_skullw_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(123.0f, G->ad_skullw_stand3);
-	QCPP_CALL(581993, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:61
@@ -223,7 +213,7 @@ void ad_skullw_stand3 ()
 	const FnFrame frame (fnum::ad_skullw_stand3);
 	// void() ad_skullw_stand3 =[ $stand16, ad_skullw_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(121.0f, G->ad_skullw_stand4);
-	QCPP_CALL(581996, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:62
@@ -233,7 +223,7 @@ void ad_skullw_stand4 ()
 	const FnFrame frame (fnum::ad_skullw_stand4);
 	// void() ad_skullw_stand4 =[ $stand14, ad_skullw_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(119.0f, G->ad_skullw_stand5);
-	QCPP_CALL(581999, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:63
@@ -243,7 +233,7 @@ void ad_skullw_stand5 ()
 	const FnFrame frame (fnum::ad_skullw_stand5);
 	// void() ad_skullw_stand5 =[ $stand12, ad_skullw_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(117.0f, G->ad_skullw_stand6);
-	QCPP_CALL(582002, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:64
@@ -253,7 +243,7 @@ void ad_skullw_stand6 ()
 	const FnFrame frame (fnum::ad_skullw_stand6);
 	// void() ad_skullw_stand6 =[ $stand3, ad_skullw_stand7 ] {ad_ai_stand();};
 	QCPP_STATE(108.0f, G->ad_skullw_stand7);
-	QCPP_CALL(582005, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:65
@@ -263,7 +253,7 @@ void ad_skullw_stand7 ()
 	const FnFrame frame (fnum::ad_skullw_stand7);
 	// void() ad_skullw_stand7 =[ $stand5, ad_skullw_stand8 ] {ad_ai_stand();};
 	QCPP_STATE(110.0f, G->ad_skullw_stand8);
-	QCPP_CALL(582008, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:66
@@ -273,7 +263,7 @@ void ad_skullw_stand8 ()
 	const FnFrame frame (fnum::ad_skullw_stand8);
 	// void() ad_skullw_stand8 =[ $stand7, ad_skullw_stand9 ] {ad_ai_stand();};
 	QCPP_STATE(112.0f, G->ad_skullw_stand9);
-	QCPP_CALL(582011, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:67
@@ -283,7 +273,7 @@ void ad_skullw_stand9 ()
 	const FnFrame frame (fnum::ad_skullw_stand9);
 	// void() ad_skullw_stand9 =[ $stand9, ad_skullw_stand10 ] {ad_ai_stand();};
 	QCPP_STATE(114.0f, G->ad_skullw_stand10);
-	QCPP_CALL(582014, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:68
@@ -293,7 +283,7 @@ void ad_skullw_stand10 ()
 	const FnFrame frame (fnum::ad_skullw_stand10);
 	// void() ad_skullw_stand10 =[ $stand11, ad_skullw_stand11 ] {ad_ai_stand();};
 	QCPP_STATE(116.0f, G->ad_skullw_stand11);
-	QCPP_CALL(582017, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:69
@@ -303,7 +293,7 @@ void ad_skullw_stand11 ()
 	const FnFrame frame (fnum::ad_skullw_stand11);
 	// void() ad_skullw_stand11 =[ $stand13, ad_skullw_stand12 ] {ad_ai_stand();};
 	QCPP_STATE(118.0f, G->ad_skullw_stand12);
-	QCPP_CALL(582020, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:70
@@ -313,7 +303,7 @@ void ad_skullw_stand12 ()
 	const FnFrame frame (fnum::ad_skullw_stand12);
 	// void() ad_skullw_stand12 =[ $stand15, ad_skullw_stand13 ] {ad_ai_stand();};
 	QCPP_STATE(120.0f, G->ad_skullw_stand13);
-	QCPP_CALL(582023, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:71
@@ -323,7 +313,7 @@ void ad_skullw_stand13 ()
 	const FnFrame frame (fnum::ad_skullw_stand13);
 	// void() ad_skullw_stand13 =[ $stand17, ad_skullw_stand14 ] {ad_ai_stand();};
 	QCPP_STATE(122.0f, G->ad_skullw_stand14);
-	QCPP_CALL(582026, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:72
@@ -333,7 +323,7 @@ void ad_skullw_stand14 ()
 	const FnFrame frame (fnum::ad_skullw_stand14);
 	// void() ad_skullw_stand14 =[ $stand19, ad_skullw_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(124.0f, G->ad_skullw_stand1);
-	QCPP_CALL(582029, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_skullwiz.qc:75
@@ -357,8 +347,7 @@ void ad_skullw_walk2 ()
 	const FnFrame frame (fnum::ad_skullw_walk2);
 	// void() ad_skullw_walk2 =[ $walk3,  ad_skullw_walk3 ] {ad_ai_walk(5);};
 	QCPP_STATE(127.0f, G->ad_skullw_walk3);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(582042, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (5.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:78
@@ -368,8 +357,7 @@ void ad_skullw_walk3 ()
 	const FnFrame frame (fnum::ad_skullw_walk3);
 	// void() ad_skullw_walk3 =[ $walk4,  ad_skullw_walk4 ] {ad_ai_walk(5);};
 	QCPP_STATE(128.0f, G->ad_skullw_walk4);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(582046, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (5.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:79
@@ -379,8 +367,7 @@ void ad_skullw_walk4 ()
 	const FnFrame frame (fnum::ad_skullw_walk4);
 	// void() ad_skullw_walk4 =[ $walk5,  ad_skullw_walk5 ] {ad_ai_walk(4);};
 	QCPP_STATE(129.0f, G->ad_skullw_walk5);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(582050, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (4.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:80
@@ -390,8 +377,7 @@ void ad_skullw_walk5 ()
 	const FnFrame frame (fnum::ad_skullw_walk5);
 	// void() ad_skullw_walk5 =[ $walk7,  ad_skullw_walk6 ] {ad_ai_walk(4);};
 	QCPP_STATE(131.0f, G->ad_skullw_walk6);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(582054, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (4.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:81
@@ -401,8 +387,7 @@ void ad_skullw_walk6 ()
 	const FnFrame frame (fnum::ad_skullw_walk6);
 	// void() ad_skullw_walk6 =[ $walk8,  ad_skullw_walk7 ] {ad_ai_walk(2);};
 	QCPP_STATE(132.0f, G->ad_skullw_walk7);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(582058, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (2.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:82
@@ -412,8 +397,7 @@ void ad_skullw_walk7 ()
 	const FnFrame frame (fnum::ad_skullw_walk7);
 	// void() ad_skullw_walk7 =[ $walk9,  ad_skullw_walk8 ] {ad_ai_walk(2);};
 	QCPP_STATE(133.0f, G->ad_skullw_walk8);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(582062, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (2.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:83
@@ -423,8 +407,7 @@ void ad_skullw_walk8 ()
 	const FnFrame frame (fnum::ad_skullw_walk8);
 	// void() ad_skullw_walk8 =[ $walk11, ad_skullw_walk9 ] {ad_ai_walk(2);};
 	QCPP_STATE(135.0f, G->ad_skullw_walk9);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(582066, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (2.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:84
@@ -434,10 +417,8 @@ void ad_skullw_walk9 ()
 	const FnFrame frame (fnum::ad_skullw_walk9);
 	// void() ad_skullw_walk9 =[ $walk12, ad_skullw_walk10 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(2);};
 	QCPP_STATE(136.0f, G->ad_skullw_walk10);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(582070, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(582072, 1, qct::ad_ai_walk);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_walk (2.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:85
@@ -447,8 +428,7 @@ void ad_skullw_walk10 ()
 	const FnFrame frame (fnum::ad_skullw_walk10);
 	// void() ad_skullw_walk10 =[ $walk13, ad_skullw_walk11 ] {ad_ai_walk(5);};
 	QCPP_STATE(137.0f, G->ad_skullw_walk11);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(582076, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (5.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:86
@@ -458,8 +438,7 @@ void ad_skullw_walk11 ()
 	const FnFrame frame (fnum::ad_skullw_walk11);
 	// void() ad_skullw_walk11 =[ $walk15, ad_skullw_walk12 ] {ad_ai_walk(5);};
 	QCPP_STATE(139.0f, G->ad_skullw_walk12);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(582080, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (5.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:87
@@ -469,8 +448,7 @@ void ad_skullw_walk12 ()
 	const FnFrame frame (fnum::ad_skullw_walk12);
 	// void() ad_skullw_walk12 =[ $walk16, ad_skullw_walk13 ] {ad_ai_walk(4);};
 	QCPP_STATE(140.0f, G->ad_skullw_walk13);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(582084, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (4.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:88
@@ -480,8 +458,7 @@ void ad_skullw_walk13 ()
 	const FnFrame frame (fnum::ad_skullw_walk13);
 	// void() ad_skullw_walk13 =[ $walk17, ad_skullw_walk14 ] {ad_ai_walk(4);};
 	QCPP_STATE(141.0f, G->ad_skullw_walk14);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(582088, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (4.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:89
@@ -491,8 +468,7 @@ void ad_skullw_walk14 ()
 	const FnFrame frame (fnum::ad_skullw_walk14);
 	// void() ad_skullw_walk14 =[ $walk19, ad_skullw_walk15 ] {ad_ai_walk(2);};
 	QCPP_STATE(143.0f, G->ad_skullw_walk15);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(582092, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (2.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:90
@@ -502,8 +478,7 @@ void ad_skullw_walk15 ()
 	const FnFrame frame (fnum::ad_skullw_walk15);
 	// void() ad_skullw_walk15 =[ $walk20, ad_skullw_walk16 ] {ad_ai_walk(2);};
 	QCPP_STATE(144.0f, G->ad_skullw_walk16);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(582096, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (2.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:91
@@ -513,8 +488,7 @@ void ad_skullw_walk16 ()
 	const FnFrame frame (fnum::ad_skullw_walk16);
 	// void() ad_skullw_walk16 =[ $walk22, ad_skullw_walk1 ] {ad_ai_walk(3);};
 	QCPP_STATE(146.0f, G->ad_skullw_walk1);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(582100, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (3.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:95
@@ -621,11 +595,10 @@ void ad_skullw_run1 ()
 	const FnFrame frame (fnum::ad_skullw_run1);
 	// void() ad_skullw_run1 =[ $stand1,  ad_skullw_run2 ] {ad_ai_face();
 	QCPP_STATE(106.0f, G->ad_skullw_run2);
-	QCPP_CALL(582131, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 	// ad_monster_idle_sound();ad_ai_run(0);};
-	QCPP_CALL(582132, 0, qct::ad_monster_idle_sound);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582134, 1, qct::ad_ai_run);
+	qc::ad_monster_idle_sound ();
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:122
@@ -635,9 +608,8 @@ void ad_skullw_run2 ()
 	const FnFrame frame (fnum::ad_skullw_run2);
 	// void() ad_skullw_run2 =[ $stand18,  ad_skullw_run3 ] {ad_ai_face();ad_ai_run(0);};
 	QCPP_STATE(123.0f, G->ad_skullw_run3);
-	QCPP_CALL(582137, 0, qct::ad_ai_face);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582139, 1, qct::ad_ai_run);
+	qc::ad_ai_face ();
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:123
@@ -647,8 +619,7 @@ void ad_skullw_run3 ()
 	const FnFrame frame (fnum::ad_skullw_run3);
 	// void() ad_skullw_run3 =[ $stand16,  ad_skullw_run4 ] {ad_ai_run(0);};
 	QCPP_STATE(121.0f, G->ad_skullw_run4);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582143, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:124
@@ -658,8 +629,7 @@ void ad_skullw_run4 ()
 	const FnFrame frame (fnum::ad_skullw_run4);
 	// void() ad_skullw_run4 =[ $stand14,  ad_skullw_run5 ] {ad_ai_run(0);};
 	QCPP_STATE(119.0f, G->ad_skullw_run5);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582147, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:125
@@ -669,9 +639,8 @@ void ad_skullw_run5 ()
 	const FnFrame frame (fnum::ad_skullw_run5);
 	// void() ad_skullw_run5 =[ $stand12,  ad_skullw_run6 ] {ad_ai_face();ad_ai_run(0);};
 	QCPP_STATE(117.0f, G->ad_skullw_run6);
-	QCPP_CALL(582150, 0, qct::ad_ai_face);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582152, 1, qct::ad_ai_run);
+	qc::ad_ai_face ();
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:126
@@ -681,9 +650,8 @@ void ad_skullw_run6 ()
 	const FnFrame frame (fnum::ad_skullw_run6);
 	// void() ad_skullw_run6 =[ $stand3,  ad_skullw_run7 ] {ad_ai_face();ad_ai_run(0);};
 	QCPP_STATE(108.0f, G->ad_skullw_run7);
-	QCPP_CALL(582155, 0, qct::ad_ai_face);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582157, 1, qct::ad_ai_run);
+	qc::ad_ai_face ();
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:127
@@ -693,8 +661,7 @@ void ad_skullw_run7 ()
 	const FnFrame frame (fnum::ad_skullw_run7);
 	// void() ad_skullw_run7 =[ $stand5,  ad_skullw_run8 ] {ad_ai_run(0);};
 	QCPP_STATE(110.0f, G->ad_skullw_run8);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582161, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:128
@@ -704,8 +671,7 @@ void ad_skullw_run8 ()
 	const FnFrame frame (fnum::ad_skullw_run8);
 	// void() ad_skullw_run8 =[ $stand7,  ad_skullw_run9 ] {ad_ai_run(0);};
 	QCPP_STATE(112.0f, G->ad_skullw_run9);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582165, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:129
@@ -715,9 +681,8 @@ void ad_skullw_run9 ()
 	const FnFrame frame (fnum::ad_skullw_run9);
 	// void() ad_skullw_run9 =[ $stand9,  ad_skullw_run10] {ad_ai_face();ad_ai_run(0);};
 	QCPP_STATE(114.0f, G->ad_skullw_run10);
-	QCPP_CALL(582168, 0, qct::ad_ai_face);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582170, 1, qct::ad_ai_run);
+	qc::ad_ai_face ();
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:130
@@ -727,9 +692,8 @@ void ad_skullw_run10 ()
 	const FnFrame frame (fnum::ad_skullw_run10);
 	// void() ad_skullw_run10=[ $stand11,  ad_skullw_run11] {ad_ai_face();ad_ai_run(0);};
 	QCPP_STATE(116.0f, G->ad_skullw_run11);
-	QCPP_CALL(582173, 0, qct::ad_ai_face);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582175, 1, qct::ad_ai_run);
+	qc::ad_ai_face ();
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:131
@@ -739,8 +703,7 @@ void ad_skullw_run11 ()
 	const FnFrame frame (fnum::ad_skullw_run11);
 	// void() ad_skullw_run11=[ $stand13,  ad_skullw_run12] {ad_ai_run(0);};
 	QCPP_STATE(118.0f, G->ad_skullw_run12);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582179, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:132
@@ -750,8 +713,7 @@ void ad_skullw_run12 ()
 	const FnFrame frame (fnum::ad_skullw_run12);
 	// void() ad_skullw_run12=[ $stand15,  ad_skullw_run13] {ad_ai_run(0);};
 	QCPP_STATE(120.0f, G->ad_skullw_run13);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582183, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:133
@@ -761,8 +723,7 @@ void ad_skullw_run13 ()
 	const FnFrame frame (fnum::ad_skullw_run13);
 	// void() ad_skullw_run13=[ $stand17,  ad_skullw_run14] {ad_ai_run(0);};
 	QCPP_STATE(122.0f, G->ad_skullw_run14);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582187, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:134
@@ -772,8 +733,7 @@ void ad_skullw_run14 ()
 	const FnFrame frame (fnum::ad_skullw_run14);
 	// void() ad_skullw_run14=[ $stand19,  ad_skullw_run1 ] {ad_ai_run(0);};
 	QCPP_STATE(124.0f, G->ad_skullw_run1);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(582191, 1, qct::ad_ai_run);
+	qc::ad_ai_run (0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:139
@@ -787,8 +747,7 @@ void ad_skullw_tfin1 ()
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// self.angles_y = self.ideal_yaw;
 	QSETF(G->self, fld::angles_y, 582204, self->ideal_yaw);
 	// sound (self, ad_CHAN_AUTO, "skullwiz/blinkin.wav", 1, ad_ATTN_NORM);
@@ -803,7 +762,7 @@ void ad_skullw_tfin2 ()
 	const FnFrame frame (fnum::ad_skullw_tfin2);
 	// void() ad_skullw_tfin2 =[ $tele7, ad_skullw_tfin3 ] {ad_ai_face();};
 	QCPP_STATE(155.0f, G->ad_skullw_tfin3);
-	QCPP_CALL(582214, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_skullwiz.qc:147
@@ -813,7 +772,7 @@ void ad_skullw_tfin3 ()
 	const FnFrame frame (fnum::ad_skullw_tfin3);
 	// void() ad_skullw_tfin3 =[ $tele5, ad_skullw_tfin4 ] {ad_ai_face();};
 	QCPP_STATE(153.0f, G->ad_skullw_tfin4);
-	QCPP_CALL(582217, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_skullwiz.qc:148
@@ -823,7 +782,7 @@ void ad_skullw_tfin4 ()
 	const FnFrame frame (fnum::ad_skullw_tfin4);
 	// void() ad_skullw_tfin4 =[ $tele3, ad_skullw_tfin5 ] {ad_ai_face();};
 	QCPP_STATE(151.0f, G->ad_skullw_tfin5);
-	QCPP_CALL(582220, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_skullwiz.qc:149
@@ -863,7 +822,7 @@ void ad_skullw_blink ()
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// traceline(self.origin, self.origin+ad_org_ofs, ad_TRUE, self);
-	QBUILTIN(qb::traceline, self->origin, self->origin + ad_org_ofs, G->TRUE_, G->self);
+	bi::traceline (self->origin, self->origin + ad_org_ofs, G->TRUE_, G->self);
 	// ad_org_ofs = trace_endpos;
 	ad_org_ofs = G->trace_endpos;
 	// while(ad_blinkfinished) {
@@ -876,7 +835,7 @@ void ad_skullw_blink ()
 		// ad_angle_vec_y = random() * 360;  // Random direction
 		ad_angle_vec.y = qbi::random() * 360.0f;
 		// makevectors(ad_angle_vec);    // make vector
-		QBUILTIN(qb::makevectors, ad_angle_vec);
+		bi::makevectors (ad_angle_vec);
 		// ad_dist = self.ad_distmin + (random() * self.ad_distmax);
 		t2 = QI(self->ad_distmin);
 		F(OFS_RETURN) = qbi::random();
@@ -884,7 +843,7 @@ void ad_skullw_blink ()
 		// ad_org = ad_org_ofs + (v_forward * ad_dist);
 		ad_org = ad_org_ofs + (G->v_forward * ad_dist);
 		// traceline(ad_org_ofs, ad_org, ad_TRUE, self);
-		QBUILTIN(qb::traceline, ad_org_ofs, ad_org, G->TRUE_, G->self);
+		bi::traceline (ad_org_ofs, ad_org, G->TRUE_, G->self);
 		// ad_dist = vlen(trace_endpos - ad_org_ofs) - 32;
 		ad_dist = qbi::vlen(G->trace_endpos - ad_org_ofs) - 32.0f;
 		// ad_org = ad_org_ofs + (v_forward * ad_dist);
@@ -895,11 +854,11 @@ void ad_skullw_blink ()
 		if (ad_edist > G->QVR_WPNFLAG_SSG_SPENT_)
 		{
 			// traceline(ad_org, ad_org - '0 0 512', ad_TRUE, self);
-			QBUILTIN(qb::traceline, ad_org, ad_org - glm::vec3(0.0f, 0.0f, 512.0f), G->TRUE_, G->self);
+			bi::traceline (ad_org, ad_org - glm::vec3(0.0f, 0.0f, 512.0f), G->TRUE_, G->self);
 			// ad_org = trace_endpos + self.view_ofs;
 			ad_org = G->trace_endpos + self->view_ofs;
 			// traceline(ad_org, self.origin, ad_TRUE, self);
-			QBUILTIN(qb::traceline, ad_org, self->origin, G->TRUE_, G->self);
+			bi::traceline (ad_org, self->origin, G->TRUE_, G->self);
 			// if (trace_fraction == 1) ad_blinkfinished = ad_FALSE;
 			if (G->trace_fraction == 1.0f)
 			{
@@ -917,11 +876,11 @@ void ad_skullw_blink ()
 	// self.solid = ad_SOLID_SLIDEBOX;    // Standard monster movement
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.mdl);     // Setup model
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// setorigin(self, ad_org);      // move to new location
-	QBUILTIN(qb::setorigin, G->self, ad_org);
+	bi::setorigin (G->self, ad_org);
 	// if (!ad_walkmove (0, 0)) {
 	t2 = QI(qc::ad_walkmove(0.0f, 0.0f));
 	if (!t2)
@@ -929,9 +888,9 @@ void ad_skullw_blink ()
 		// self.solid = ad_SOLID_NOT;     // No world interaction yet
 		self.set (&qfields::solid, 0.0f);
 		// setmodel(self,"");      // Turn off model
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 		// setorigin(self, self.oldorigin);  // restore original location
-		QBUILTIN(qb::setorigin, G->self, self->oldorigin);
+		bi::setorigin (G->self, self->oldorigin);
 		// self.nextthink = time + 1;    // Keep checking
 		self.set (&qfields::nextthink, G->time + 1.0f);
 		// self.think = ad_skullw_blink;
@@ -959,10 +918,9 @@ void ad_skullw_waitforlink ()
 	// self.think = ad_skullw_waitforlink;
 	self.set (&qfields::think, G->ad_skullw_waitforlink);
 	// setorigin(self, self.ad_movelast.origin); // move to new location
-	QBUILTIN(qb::setorigin, G->self, E(self->ad_movelast)->origin);
+	bi::setorigin (G->self, E(self->ad_movelast)->origin);
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand);
-	self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+	self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand));
 	// if (self.ad_enemydist > self.ad_movelast.distance || self.enemy.health < 1) {
 	t1 = QI(E(self->ad_movelast)->distance);
 	t0 = self->ad_enemydist > QF(t1);
@@ -975,9 +933,9 @@ void ad_skullw_waitforlink ()
 		// self.solid = ad_SOLID_SLIDEBOX;    // Standard monster movement
 		self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// setmodel(self, self.mdl);     // Setup model
-		QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+		bi::setmodel (G->self, self->mdl);
 		// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-		QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+		bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 		// if (!ad_walkmove (0, 0)) {
 		t0 = qc::ad_walkmove(0.0f, 0.0f);
 		if (!QI(t0))
@@ -985,7 +943,7 @@ void ad_skullw_waitforlink ()
 			// self.solid = ad_SOLID_NOT;     // No world interaction yet
 			self.set (&qfields::solid, 0.0f);
 			// setmodel(self,"");      // Turn off model
-			QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+			bi::setmodel (G->self, QSTRS(53425, ""));
 			// };
 			return;
 		}
@@ -1005,8 +963,7 @@ void ad_skullw_checkblinklist ()
 	if (E(self->ad_movelast)->ad_classtype != G->ad_CT_SKULLTELEPORT)
 	{
 		// self.ad_movelast = find(world,targetname,self.ad_target2);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->ad_target2.bits ());
-		self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movelast, bi::find (G->world, fld::targetname, self->ad_target2));
 		// if (self.ad_movelast.ad_classtype == ad_CT_SKULLTELEPORT)
 		if (E(self->ad_movelast)->ad_classtype == G->ad_CT_SKULLTELEPORT)
 		{
@@ -1154,7 +1111,7 @@ void ad_skullw_tele13 ()
 	const FnFrame frame (fnum::ad_skullw_tele13);
 	const Ent self = game::self ();
 	// setmodel(self,"");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// if (self.ad_target2 != "") ad_skullw_checkblinklist();
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 	{
@@ -1201,7 +1158,7 @@ void ad_skullw_fire (glm::vec3 ad_orgofs)
 	}
 	qc::ad_ai_face();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_orgofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_orgofs);
@@ -1222,12 +1179,7 @@ void ad_skullw_attack1 ()
 	// void() ad_skullw_attack1 =[ $spellA3, ad_skullw_attack2    ] {
 	QCPP_STATE(71.0f, G->ad_skullw_attack2);
 	// sound (self, ad_CHAN_VOICE, "skullwiz/attack.wav", 1, ad_ATTN_NORM);};
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(69491, "skullwiz/attack.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(582528, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69491, "skullwiz/attack.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_skullwiz.qc:336
@@ -1237,7 +1189,7 @@ void ad_skullw_attack2 ()
 	const FnFrame frame (fnum::ad_skullw_attack2);
 	// void() ad_skullw_attack2 =[ $spellA5, ad_skullw_attack3 ] {ad_ai_face();};
 	QCPP_STATE(73.0f, G->ad_skullw_attack3);
-	QCPP_CALL(582531, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_skullwiz.qc:337
@@ -1247,7 +1199,7 @@ void ad_skullw_attack3 ()
 	const FnFrame frame (fnum::ad_skullw_attack3);
 	// void() ad_skullw_attack3 =[ $spellA7, ad_skullw_attack4 ] {ad_ai_face();};
 	QCPP_STATE(75.0f, G->ad_skullw_attack4);
-	QCPP_CALL(582534, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_skullwiz.qc:338
@@ -1257,7 +1209,7 @@ void ad_skullw_attack4 ()
 	const FnFrame frame (fnum::ad_skullw_attack4);
 	// void() ad_skullw_attack4 =[ $spellA10, ad_skullw_attack5 ] {ad_ai_face();};
 	QCPP_STATE(78.0f, G->ad_skullw_attack5);
-	QCPP_CALL(582537, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_skullwiz.qc:339
@@ -1267,7 +1219,7 @@ void ad_skullw_attack5 ()
 	const FnFrame frame (fnum::ad_skullw_attack5);
 	// void() ad_skullw_attack5 =[ $spellA11, ad_skullw_attack6 ] {ad_ai_face();};
 	QCPP_STATE(79.0f, G->ad_skullw_attack6);
-	QCPP_CALL(582540, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_skullwiz.qc:340
@@ -1410,7 +1362,7 @@ void ad_skullw_guardian ()
 		frame.loop ();
 		if (!(ad_poison_loop < 360.0f)) break;
 		// ad_newmis = spawn();
-		G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+		G->ad_newmis = Ent (bi::spawn ().ofs ());
 		// ad_newmis.ad_classtype = ad_CT_TEMPSTREAM;
 		Ent (G->ad_newmis).set (&qfields::ad_classtype, G->ad_CT_TEMPSTREAM);
 		// ad_newmis.movetype = ad_MOVETYPE_FLY;  // Fly, no gravity
@@ -1418,20 +1370,20 @@ void ad_skullw_guardian ()
 		// ad_newmis.solid = ad_SOLID_TRIGGER;
 		Ent (G->ad_newmis).set (&qfields::solid, G->TRUE_);
 		// setmodel(ad_newmis, ad_SBURST_POISON);
-		QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_SBURST_POISON);
+		bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_POISON));
 		// ad_org = self.origin;
 		ad_org = E(G->self)->origin;
 		// ad_org_z = ad_org_z + (ad_crandom() * 24);
 		t2 = qc::ad_crandom() * 24.0f;
 		ad_org.z = ad_org.z + t2;
 		// setorigin(ad_newmis, ad_org);
-		QBUILTIN(qb::setorigin, G->ad_newmis, ad_org);
+		bi::setorigin (G->ad_newmis, ad_org);
 		// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_poison_angles_y = ad_poison_loop;
 		ad_poison_angles.y = ad_poison_loop;
 		// makevectors(ad_poison_angles);
-		QBUILTIN(qb::makevectors, ad_poison_angles);
+		bi::makevectors (ad_poison_angles);
 		// ad_dir = ad_vecrand(0,50,ad_FALSE);
 		ad_dir = qc::ad_vecrand(0.0f, 50.0f, G->cVR_OffHand);
 		// ad_dir = ad_dir + (v_forward * (400 + random() * 50));
@@ -1472,8 +1424,7 @@ void ad_skullw_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -1494,7 +1445,7 @@ void ad_skullw_finish_attachment ()
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment, "");
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), QSTR(53425, ""));
+		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// self.ad_attachment.state = ad_STATE_OFF;
 		Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
@@ -1532,11 +1483,11 @@ void ad_skullw_sumball (glm::vec3 ad_orgofs, float ad_dbframe)
 		// self.ad_attachment.state = ad_STATE_ON;
 		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
 		// setorigin(self.ad_attachment, self.pos2);
-		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->pos2);
+		bi::setorigin (self->ad_attachment, self->pos2);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), E(self->ad_attachment)->mdl.bits ());
+		bi::setmodel (self->ad_attachment, E(self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -1547,12 +1498,12 @@ void ad_skullw_sumball (glm::vec3 ad_orgofs, float ad_dbframe)
 		Ent (self->ad_attachment).set (&qfields::alpha, 0.850000024f);
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_orgofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_orgofs);
 	// setorigin(self.ad_attachment, ad_org);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), ad_org);
+	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles_y = rint(random()*359);
 	t0 = self->ad_attachment.bits ();
 	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
@@ -1588,10 +1539,8 @@ void ad_skullw_summon2 ()
 	// void() ad_skullw_summon2 =[ $summon3, ad_skullw_summon3 ] {
 	QCPP_STATE(17.0f, G->ad_skullw_summon3);
 	// ad_ai_face();ad_skullw_sumball('22 -2 6',0);};
-	QCPP_CALL(582803, 0, qct::ad_ai_face);
-	QSETV(OFS_PARM0, glm::vec3(22.0f, -2.0f, 6.0f));
-	F(OFS_PARM1) = 0.0f;
-	QCPP_CALL(582806, 2, qct::ad_skullw_sumball);
+	qc::ad_ai_face ();
+	qc::ad_skullw_sumball (glm::vec3(22.0f, -2.0f, 6.0f), 0.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:503
@@ -1602,17 +1551,10 @@ void ad_skullw_summon3 ()
 	// void() ad_skullw_summon3 =[ $summon5, ad_skullw_summon4 ] {
 	QCPP_STATE(19.0f, G->ad_skullw_summon4);
 	// ad_ai_face(); ad_skullw_sumball('23 -3 7',1);
-	QCPP_CALL(582809, 0, qct::ad_ai_face);
-	QSETV(OFS_PARM0, glm::vec3(23.0f, -3.0f, 7.0f));
-	F(OFS_PARM1) = 1.0f;
-	QCPP_CALL(582812, 2, qct::ad_skullw_sumball);
+	qc::ad_ai_face ();
+	qc::ad_skullw_sumball (glm::vec3(23.0f, -3.0f, 7.0f), 1.0f);
 	// sound (self, ad_CHAN_BODY, "skullwiz/summon.wav", 1, ad_ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	I(OFS_PARM2) = QSTR(69502, "skullwiz/summon.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(582818, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(69502, "skullwiz/summon.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1623,9 +1565,7 @@ void ad_skullw_summon4 ()
 	const FnFrame frame (fnum::ad_skullw_summon4);
 	// void() ad_skullw_summon4 =[ $summon7, ad_skullw_summon5 ] {ad_skullw_sumball('24 -4 9',2);};
 	QCPP_STATE(21.0f, G->ad_skullw_summon5);
-	QSETV(OFS_PARM0, glm::vec3(24.0f, -4.0f, 9.0f));
-	F(OFS_PARM1) = 2.0f;
-	QCPP_CALL(582823, 2, qct::ad_skullw_sumball);
+	qc::ad_skullw_sumball (glm::vec3(24.0f, -4.0f, 9.0f), 2.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:514
@@ -1635,9 +1575,7 @@ void ad_skullw_summon5 ()
 	const FnFrame frame (fnum::ad_skullw_summon5);
 	// void() ad_skullw_summon5 =[ $summon9, ad_skullw_summon6 ] {ad_skullw_sumball('26 -4 10',3);};
 	QCPP_STATE(23.0f, G->ad_skullw_summon6);
-	QSETV(OFS_PARM0, glm::vec3(26.0f, -4.0f, 10.0f));
-	F(OFS_PARM1) = 3.0f;
-	QCPP_CALL(582828, 2, qct::ad_skullw_sumball);
+	qc::ad_skullw_sumball (glm::vec3(26.0f, -4.0f, 10.0f), 3.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:515
@@ -1647,9 +1585,7 @@ void ad_skullw_summon6 ()
 	const FnFrame frame (fnum::ad_skullw_summon6);
 	// void() ad_skullw_summon6 =[ $summon11, ad_skullw_summon7 ] {ad_skullw_sumball('26 -4 12',3);};
 	QCPP_STATE(25.0f, G->ad_skullw_summon7);
-	QSETV(OFS_PARM0, glm::vec3(26.0f, -4.0f, 12.0f));
-	F(OFS_PARM1) = 3.0f;
-	QCPP_CALL(582833, 2, qct::ad_skullw_sumball);
+	qc::ad_skullw_sumball (glm::vec3(26.0f, -4.0f, 12.0f), 3.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:516
@@ -1662,14 +1598,13 @@ void ad_skullw_summon7 ()
 	// void() ad_skullw_summon7 =[ $summon13, ad_skullw_summon8 ] {
 	QCPP_STATE(27.0f, G->ad_skullw_summon8);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + self.view_ofs + v_forward*64 + v_up*16;
 	v0 = self->origin + self->view_ofs;
 	v0 = v0 + (G->v_forward * 64.0f);
 	self.set (&qfields::pos1, v0 + (G->v_up * 16.0f));
 	// self.aflag = ad_find_minionspace(self.pos1);
-	F(OFS_RETURN) = qc::ad_find_minionspace(self->pos1);
-	self.set (&qfields::aflag, F(OFS_RETURN));
+	self.set (&qfields::aflag, qc::ad_find_minionspace(self->pos1));
 	// if (self.aflag == ad_TRUE) {
 	if (self->aflag == G->TRUE_)
 	{
@@ -1690,9 +1625,7 @@ void ad_skullw_summon8 ()
 	const FnFrame frame (fnum::ad_skullw_summon8);
 	// void() ad_skullw_summon8 =[ $summon15, ad_skullw_summon9 ] {ad_skullw_sumball('26 -4 16',4);};
 	QCPP_STATE(29.0f, G->ad_skullw_summon9);
-	QSETV(OFS_PARM0, glm::vec3(26.0f, -4.0f, 16.0f));
-	F(OFS_PARM1) = 4.0f;
-	QCPP_CALL(582868, 2, qct::ad_skullw_sumball);
+	qc::ad_skullw_sumball (glm::vec3(26.0f, -4.0f, 16.0f), 4.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:540
@@ -1702,9 +1635,7 @@ void ad_skullw_summon9 ()
 	const FnFrame frame (fnum::ad_skullw_summon9);
 	// void() ad_skullw_summon9 =[ $summon17, ad_skullw_summon10 ] {ad_skullw_sumball('26 -4 19',4);};
 	QCPP_STATE(31.0f, G->ad_skullw_summon10);
-	QSETV(OFS_PARM0, glm::vec3(26.0f, -4.0f, 19.0f));
-	F(OFS_PARM1) = 4.0f;
-	QCPP_CALL(582873, 2, qct::ad_skullw_sumball);
+	qc::ad_skullw_sumball (glm::vec3(26.0f, -4.0f, 19.0f), 4.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:541
@@ -1714,9 +1645,7 @@ void ad_skullw_summon10 ()
 	const FnFrame frame (fnum::ad_skullw_summon10);
 	// void() ad_skullw_summon10 =[ $summon19, ad_skullw_summon11 ] {ad_skullw_sumball('26 -5 23',4);};
 	QCPP_STATE(33.0f, G->ad_skullw_summon11);
-	QSETV(OFS_PARM0, glm::vec3(26.0f, -5.0f, 23.0f));
-	F(OFS_PARM1) = 4.0f;
-	QCPP_CALL(582878, 2, qct::ad_skullw_sumball);
+	qc::ad_skullw_sumball (glm::vec3(26.0f, -5.0f, 23.0f), 4.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:542
@@ -1726,9 +1655,7 @@ void ad_skullw_summon11 ()
 	const FnFrame frame (fnum::ad_skullw_summon11);
 	// void() ad_skullw_summon11 =[ $summon21, ad_skullw_summon12 ] {ad_skullw_sumball('26 -6 30',3);};
 	QCPP_STATE(35.0f, G->ad_skullw_summon12);
-	QSETV(OFS_PARM0, glm::vec3(26.0f, -6.0f, 30.0f));
-	F(OFS_PARM1) = 3.0f;
-	QCPP_CALL(582883, 2, qct::ad_skullw_sumball);
+	qc::ad_skullw_sumball (glm::vec3(26.0f, -6.0f, 30.0f), 3.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:543
@@ -1738,9 +1665,7 @@ void ad_skullw_summon12 ()
 	const FnFrame frame (fnum::ad_skullw_summon12);
 	// void() ad_skullw_summon12 =[ $summon23, ad_skullw_summon13 ] {ad_skullw_sumball('19 -7 32',1);};
 	QCPP_STATE(37.0f, G->ad_skullw_summon13);
-	QSETV(OFS_PARM0, glm::vec3(19.0f, -7.0f, 32.0f));
-	F(OFS_PARM1) = 1.0f;
-	QCPP_CALL(582888, 2, qct::ad_skullw_sumball);
+	qc::ad_skullw_sumball (glm::vec3(19.0f, -7.0f, 32.0f), 1.0f);
 }
 
 // ad/ad_mon_skullwiz.qc:544
@@ -1766,7 +1691,7 @@ void ad_skullw_summon14 ()
 	const FnFrame frame (fnum::ad_skullw_summon14);
 	// void() ad_skullw_summon14 =[ $summon27, ad_skullw_summon15 ] {ad_ai_face();};
 	QCPP_STATE(41.0f, G->ad_skullw_summon15);
-	QCPP_CALL(582903, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_skullwiz.qc:547
@@ -1802,7 +1727,7 @@ void ad_skullw_magic ()
 	if (t0 && t1)
 	{
 		// ad_miniondef = find(world,classname,"monster_skullwizminion");
-		ad_miniondef = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57128, "monster_skullwizminion"));
+		ad_miniondef = bi::find (G->world, fld::classname, QSTRS(57128, "monster_skullwizminion")).ofs ();
 		// if (ad_miniondef.ad_classtype == ad_CT_CACHELOSTSOUL) ad_setup_minionsupport();
 		if (E(ad_miniondef)->ad_classtype == G->ad_CT_CACHELOSTSOUL)
 		{
@@ -1812,7 +1737,7 @@ void ad_skullw_magic ()
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(69530, ".......... Cannot find minion template!\n"));
+			bi::dprint (QSTRS(69530, ".......... Cannot find minion template!\n"));
 			// self.spawnflags = self.spawnflags - ad_MON_SKULLWIZ_MINIONS;
 			game::self ().set (&qfields::spawnflags, E(G->self)->spawnflags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// if (self.enemy.flags & ad_FL_CLIENT) {
@@ -1868,8 +1793,7 @@ void ad_skullw_phased ()
 	{
 		// ad_particle_explode(self.origin, rint(10+random()*10), 1, self.ad_part_style, ad_PARTICLE_BURST_SKULLUP);
 		t0 = qbi::random() * 10.0f;
-		F(OFS_RETURN) = qbi::rint(10.0f + t0);
-		qc::ad_particle_explode(E(G->self)->origin, F(OFS_RETURN), 1.0f, E(G->self)->ad_part_style, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		qc::ad_particle_explode(E(G->self)->origin, qbi::rint(10.0f + t0), 1.0f, E(G->self)->ad_part_style, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	}
 	// ad_monster_idle_sound();    // High chance of idle sound
 	qc::ad_monster_idle_sound();
@@ -1902,9 +1826,9 @@ void ad_skullw_wakeup ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// if (!ad_walkmove (0, 0)) {
 	t0 = QI(qc::ad_walkmove(0.0f, 0.0f));
 	if (!t0)
@@ -1912,7 +1836,7 @@ void ad_skullw_wakeup ()
 		// self.solid = ad_SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// setmodel(self,"");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.think = ad_skullw_blink;
@@ -2165,7 +2089,7 @@ void ad_skullw_death1 ()
 	const FnFrame frame (fnum::ad_skullw_death1);
 	// void() ad_skullw_death1 =[ $death2, ad_skullw_death2 ] {ad_ai_face();};
 	QCPP_STATE(1.0f, G->ad_skullw_death2);
-	QCPP_CALL(583132, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_skullwiz.qc:691
@@ -2175,7 +2099,7 @@ void ad_skullw_death2 ()
 	const FnFrame frame (fnum::ad_skullw_death2);
 	// void() ad_skullw_death2 =[ $death3, ad_skullw_death3 ] {ad_ai_face();};
 	QCPP_STATE(2.0f, G->ad_skullw_death3);
-	QCPP_CALL(583135, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_skullwiz.qc:692
@@ -2197,7 +2121,7 @@ void ad_skullw_death4 ()
 	const FnFrame frame (fnum::ad_skullw_death4);
 	// void() ad_skullw_death4 =[ $death5, ad_skullw_death5 ] {ad_ai_face();};
 	QCPP_STATE(4.0f, G->ad_skullw_death5);
-	QCPP_CALL(583143, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_skullwiz.qc:694
@@ -2207,7 +2131,7 @@ void ad_skullw_death5 ()
 	const FnFrame frame (fnum::ad_skullw_death5);
 	// void() ad_skullw_death5 =[ $death6, ad_skullw_death6 ] {ad_skullw_explode();};
 	QCPP_STATE(5.0f, G->ad_skullw_death6);
-	QCPP_CALL(583146, 0, qct::ad_skullw_explode);
+	qc::ad_skullw_explode ();
 }
 
 // ad/ad_mon_skullwiz.qc:695
@@ -2362,63 +2286,63 @@ void ad_monster_skullwiz ()
 	// self.mdl = "progs/mon_skullwiz.mdl";
 	self.set (&qfields::mdl, game::Str (QSTR(69532, "progs/mon_skullwiz.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (ad_MODEL_PROJ_SWSKULL);  // explosive flaming skull
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SWSKULL);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SWSKULL));
 	// precache_model (ad_MODEL_PROJ_SWSKULLP);  // explosive poison skull
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SWSKULLP);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SWSKULLP));
 	// precache_model (ad_MODEL_PROJ_SWBALL);   // Purple minion ball
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SWBALL);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SWBALL));
 	// precache_model (ad_SBURST_POISON);    // Poison explosion
-	QBUILTIN(qb::precache_model, G->ad_SBURST_POISON);
+	bi::precache_model (Str (G->ad_SBURST_POISON));
 	// self.ad_gib1mdl = "progs/h_skullwiz.mdl";  // Skull head
 	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69533, "progs/h_skullwiz.mdl")));
 	// self.ad_gib2mdl = "progs/w_skullbook.mdl";  // Unique book item
 	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69534, "progs/w_skullbook.mdl")));
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// self.ad_idle_sound = "skullwiz/idle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69535, "skullwiz/idle1.wav")));
 	// self.ad_idle_sound2 = "skullwiz/idle2.wav";
 	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69536, "skullwiz/idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// precache_sound ("skullwiz/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69531, "skullwiz/death.wav"));
+	bi::precache_sound (QSTRS(69531, "skullwiz/death.wav"));
 	// self.ad_pain_sound = "skullwiz/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69537, "skullwiz/pain1.wav")));
 	// self.ad_pain_sound2 = "skullwiz/pain2.wav";
 	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69538, "skullwiz/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// precache_sound ("skullwiz/attack.wav");  // fire spell
-	QBUILTIN(qb::precache_sound, QSTR(69491, "skullwiz/attack.wav"));
+	bi::precache_sound (QSTRS(69491, "skullwiz/attack.wav"));
 	// precache_sound ("skullwiz/skull1.wav");  // Screaming skull attack
-	QBUILTIN(qb::precache_sound, QSTR(69489, "skullwiz/skull1.wav"));
+	bi::precache_sound (QSTRS(69489, "skullwiz/skull1.wav"));
 	// precache_sound ("skullwiz/skull2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69490, "skullwiz/skull2.wav"));
+	bi::precache_sound (QSTRS(69490, "skullwiz/skull2.wav"));
 	// precache_sound ("skullwiz/summon.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69502, "skullwiz/summon.wav"));
+	bi::precache_sound (QSTRS(69502, "skullwiz/summon.wav"));
 	// precache_sound ("skullwiz/poison_hit.wav"); // Guardian Explosion
-	QBUILTIN(qb::precache_sound, QSTR(69495, "skullwiz/poison_hit.wav"));
+	bi::precache_sound (QSTRS(69495, "skullwiz/poison_hit.wav"));
 	// precache_sound ("skullwiz/blinkspk1.wav"); // Talk casting blink spell
-	QBUILTIN(qb::precache_sound, QSTR(69486, "skullwiz/blinkspk1.wav"));
+	bi::precache_sound (QSTRS(69486, "skullwiz/blinkspk1.wav"));
 	// precache_sound ("skullwiz/blinkspk2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69487, "skullwiz/blinkspk2.wav"));
+	bi::precache_sound (QSTRS(69487, "skullwiz/blinkspk2.wav"));
 	// precache_sound ("skullwiz/blinkout.wav"); // Sound of blink animation
-	QBUILTIN(qb::precache_sound, QSTR(69488, "skullwiz/blinkout.wav"));
+	bi::precache_sound (QSTRS(69488, "skullwiz/blinkout.wav"));
 	// precache_sound ("skullwiz/blinkin.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69485, "skullwiz/blinkin.wav"));
+	bi::precache_sound (QSTRS(69485, "skullwiz/blinkin.wav"));
 	// self.ad_sight_sound = "skullwiz/sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69539, "skullwiz/sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
@@ -2598,7 +2522,7 @@ void ad_info_skullwiz_link ()
 		// self.enemy = ad_master;
 		game::self ().set (&qfields::enemy, Ent (ad_master));
 		// ad_currlink = find(world, targetname, self.target);
-		ad_currlink = QBUILTINI(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+		ad_currlink = bi::find (G->world, fld::targetname, E(G->self)->target).ofs ();
 		// if (!ad_currlink || ad_currlink == ad_master)
 		if (QCPP_ENOT(ad_currlink) || (ad_currlink == ad_master))
 		{
@@ -2633,11 +2557,11 @@ void ad_info_skullwiz_destination ()
 	if (QF(t0) || QF(t1))
 	{
 		// dprint("\b[SKULLWIZ_DEST]\b missing target or targetname\n");
-		QBUILTIN(qb::dprint, QSTR(69541, "............... missing target or targetname\n"));
+		bi::dprint (QSTRS(69541, "............... missing target or targetname\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}

@@ -18,11 +18,6 @@ constexpr int volume = 540;
 } // namespace fld
 namespace qb
 {
-constexpr int ambientsound = 50;
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int precache_sound = 18;
-constexpr int vtos = 24;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -60,6 +55,7 @@ constexpr int ad_ambient_custom_chime = 11459;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -92,7 +88,7 @@ void ad_ambient_sound_setup ()
 		self.set (&qfields::speed, G->TRUE_);
 	}
 	// ambientsound (self.origin, self.noise, self.volume, self.speed);
-	QBUILTIN(qb::ambientsound, self->origin, self->noise.bits (), self->volume, self->speed);
+	bi::ambientsound (self->origin, self->noise, self->volume, self->speed);
 	// };
 }
 
@@ -106,16 +102,16 @@ void ad_ambient_custom_loop ()
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		// dprint("\b[AMB_CUSTOM_LOOP]\b Missing sound file\n");
-		QBUILTIN(qb::dprint, QSTR(68672, "................. Missing sound file\n"));
+		bi::dprint (QSTRS(68672, "................. Missing sound file\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// if (self.volume <= 0) self.volume = 1;
 	if (self->volume <= 0.0f)
 	{
@@ -140,7 +136,7 @@ void ad_ambient_comp_hum ()
 	// self.noise = "ambience/comp1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56747, "ambience/comp1.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 1;
 	self.set (&qfields::volume, 1.0f);
 	// self.speed = ad_ATTN_STATIC;
@@ -159,7 +155,7 @@ void ad_ambient_drip ()
 	// self.noise = "ambience/drip1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56746, "ambience/drip1.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
@@ -178,7 +174,7 @@ void ad_ambient_drone ()
 	// self.noise = "ambience/drone6.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56745, "ambience/drone6.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
@@ -197,7 +193,7 @@ void ad_ambient_flouro_buzz ()
 	// self.noise = "ambience/buzz1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56717, "ambience/buzz1.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 1;
 	self.set (&qfields::volume, 1.0f);
 	// self.speed = ad_ATTN_STATIC;
@@ -216,7 +212,7 @@ void ad_ambient_light_buzz ()
 	// self.noise = "ambience/fl_hum1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56716, "ambience/fl_hum1.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
@@ -235,7 +231,7 @@ void ad_ambient_hum1 ()
 	// self.noise = "ambience/hum1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56864, "ambience/hum1.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
@@ -254,7 +250,7 @@ void ad_ambient_suck_wind ()
 	// self.noise = "ambience/suck1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56744, "ambience/suck1.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 1;
 	self.set (&qfields::volume, 1.0f);
 	// self.speed = ad_ATTN_STATIC;
@@ -273,7 +269,7 @@ void ad_ambient_swamp1 ()
 	// self.noise = "ambience/swamp1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56749, "ambience/swamp1.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
@@ -292,7 +288,7 @@ void ad_ambient_swamp2 ()
 	// self.noise = "ambience/swamp2.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56750, "ambience/swamp2.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
@@ -311,7 +307,7 @@ void ad_ambient_thunder ()
 	// self.noise = "ambience/thunder1.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56748, "ambience/thunder1.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// self.speed = ad_ATTN_STATIC;
@@ -331,19 +327,19 @@ void ad_ambient_generalpurpose ()
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		// dprint("\b[AMBIENT_SOUND]\b Missing sound file at ");
-		QBUILTIN(qb::dprint, QSTR(68673, "............... Missing sound file at "));
+		bi::dprint (QSTRS(68673, "............... Missing sound file at "));
 		// dprint(vtos(self.origin)); dprint("\n");
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, self->origin));
-		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+		bi::dprint (bi::vtos (self->origin));
+		bi::dprint (QSTRS(53510, "\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// ad_ambient_sound_setup();
 	qc::ad_ambient_sound_setup();
 	// };
@@ -358,7 +354,7 @@ void ad_ambient_lavagurg ()
 	// self.noise = "ambience/lavagurg.wav";
 	self.set (&qfields::noise, game::Str (QSTR(68674, "ambience/lavagurg.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// ad_ambient_sound_setup();
@@ -375,7 +371,7 @@ void ad_ambient_hevifals ()
 	// self.noise = "ambience/hevifals.wav";
 	self.set (&qfields::noise, game::Str (QSTR(68675, "ambience/hevifals.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// ad_ambient_sound_setup();
@@ -392,7 +388,7 @@ void ad_ambient_bublfals ()
 	// self.noise = "ambience/bublfals.wav";
 	self.set (&qfields::noise, game::Str (QSTR(68676, "ambience/bublfals.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// ad_ambient_sound_setup();
@@ -625,28 +621,28 @@ void ad_ambient_custom_sound ()
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
 		// dprint("\b[AMBIENT_SOUND]\b Missing sound file at ");
-		QBUILTIN(qb::dprint, QSTR(68673, "............... Missing sound file at "));
+		bi::dprint (QSTRS(68673, "............... Missing sound file at "));
 		// dprint(vtos(self.origin)); dprint("\n");
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
-		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+		bi::dprint (bi::vtos (E(G->self)->origin));
+		bi::dprint (QSTRS(53510, "\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise.bits ());
+	bi::precache_sound (E(G->self)->noise);
 	// if (self.noise1 != "") precache_sound (self.noise1);
 	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
+		bi::precache_sound (E(G->self)->noise1);
 	}
 	// if (self.noise2 != "") precache_sound (self.noise2);
 	if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
+		bi::precache_sound (E(G->self)->noise2);
 	}
 	// self.ad_classtype = ad_CT_SOUNDEMITTER;
 	game::self ().set (&qfields::ad_classtype, G->VR_THROW_MISSILE_SPEED_);
@@ -851,11 +847,11 @@ void ad_ambient_custom_rumble ()
 	const FnFrame frame (fnum::ad_ambient_custom_rumble);
 	float t0;
 	// precache_sound ("ambience/rumble1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68679, "ambience/rumble1.wav"));
+	bi::precache_sound (QSTRS(68679, "ambience/rumble1.wav"));
 	// precache_sound ("ambience/rumble2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68680, "ambience/rumble2.wav"));
+	bi::precache_sound (QSTRS(68680, "ambience/rumble2.wav"));
 	// precache_sound ("ambience/rumble3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68681, "ambience/rumble3.wav"));
+	bi::precache_sound (QSTRS(68681, "ambience/rumble3.wav"));
 	// if (self.count < 0) self.count = random()*3;
 	if (E(G->self)->count < 0.0f)
 	{
@@ -964,17 +960,17 @@ void ad_ambient_custom_wind ()
 	const FnFrame frame (fnum::ad_ambient_custom_wind);
 	float t0;
 	// precache_sound ("ambience/windgust1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68682, "ambience/windgust1.wav"));
+	bi::precache_sound (QSTRS(68682, "ambience/windgust1.wav"));
 	// precache_sound ("ambience/windgust2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68683, "ambience/windgust2.wav"));
+	bi::precache_sound (QSTRS(68683, "ambience/windgust2.wav"));
 	// precache_sound ("ambience/windgust3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68684, "ambience/windgust3.wav"));
+	bi::precache_sound (QSTRS(68684, "ambience/windgust3.wav"));
 	// precache_sound ("ambience/windgust4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68685, "ambience/windgust4.wav"));
+	bi::precache_sound (QSTRS(68685, "ambience/windgust4.wav"));
 	// precache_sound ("ambience/windgust5.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68686, "ambience/windgust5.wav"));
+	bi::precache_sound (QSTRS(68686, "ambience/windgust5.wav"));
 	// precache_sound ("ambience/windgust6.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68687, "ambience/windgust6.wav"));
+	bi::precache_sound (QSTRS(68687, "ambience/windgust6.wav"));
 	// if (self.count < 0) self.count = random()*6;
 	if (E(G->self)->count < 0.0f)
 	{
@@ -1145,13 +1141,13 @@ void ad_ambient_custom_wood ()
 	const FnFrame frame (fnum::ad_ambient_custom_wood);
 	float t0;
 	// precache_sound ("ambience/woodcreak2a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68688, "ambience/woodcreak2a.wav"));
+	bi::precache_sound (QSTRS(68688, "ambience/woodcreak2a.wav"));
 	// precache_sound ("ambience/woodcreak2b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68689, "ambience/woodcreak2b.wav"));
+	bi::precache_sound (QSTRS(68689, "ambience/woodcreak2b.wav"));
 	// precache_sound ("ambience/woodcreak2c.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68690, "ambience/woodcreak2c.wav"));
+	bi::precache_sound (QSTRS(68690, "ambience/woodcreak2c.wav"));
 	// precache_sound ("ambience/woodcreak2d.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68691, "ambience/woodcreak2d.wav"));
+	bi::precache_sound (QSTRS(68691, "ambience/woodcreak2d.wav"));
 	// if (self.count < 0) self.count = random()*4;
 	if (E(G->self)->count < 0.0f)
 	{

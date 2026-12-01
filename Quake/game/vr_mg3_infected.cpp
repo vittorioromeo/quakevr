@@ -34,16 +34,6 @@ constexpr int angles_z = 21;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int find = 17;
-constexpr int setorigin = 3;
-constexpr int walkmove = 29;
-constexpr int dprint = 22;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int precache_sound = 18;
-constexpr int traceline = 15;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -80,6 +70,8 @@ constexpr int monster_hell_knight_infected = 8517;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -378,7 +370,7 @@ void ArrayGet_VR_INFECT_ROWS (float __indexg)
 			QCPP_RETURNG(g::VR_INFECT_ROWS_ + 59); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 60.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 60.0f));
 	QCPP_RETURNG(g::VR_INFECT_ROWS_ + 59); return;
 }
 
@@ -389,11 +381,7 @@ int MG3_Infected_RiseSound ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_RiseSound);
 	// return VR_SoundOr("owned/mg3/infected/death1_rev.wav", "hknight/sight1.wav", "sound/owned/mg3/infected/death1_rev.wav");
-	I(OFS_PARM0) = QSTR(62984, "owned/mg3/infected/death1_rev.wav");
-	I(OFS_PARM1) = QSTR(53639, "hknight/sight1.wav");
-	I(OFS_PARM2) = QSTR(62985, "sound/owned/mg3/infected/death1_rev.wav");
-	QCPP_CALL(400356, 3, qct::VR_SoundOr);
-	return I(OFS_RETURN);
+	return qc::VR_SoundOr (QSTR(62984, "owned/mg3/infected/death1_rev.wav"), QSTR(53639, "hknight/sight1.wav"), QSTR(62985, "sound/owned/mg3/infected/death1_rev.wav"));
 }
 
 // vr_mg3_infected.qc:71
@@ -644,7 +632,7 @@ void MG3_Infected_SetEnemy (int xClass)
 		return;
 	}
 	// entity f = VR_Player();
-	f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	f = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(f != world && f.health <= 0)
 	for (;;)
 	{
@@ -656,7 +644,7 @@ void MG3_Infected_SetEnemy (int xClass)
 		}
 		if (!(QF(t0) && QF(t1))) break;
 		// f = VR_NextPlayer(f);
-		f = QBUILTINI(qb::find, f, fld::classname, QSTR(53483, "player"));
+		f = bi::find (Ent (f), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// if(f != world)
@@ -718,11 +706,11 @@ float MG3_Infected_Room (glm::vec3 xAt)
 			frame.loop ();
 			if (!(lift < 4.0f)) break;
 			// setorigin(self, at + '0 0 8' * lift);
-			QBUILTIN(qb::setorigin, G->self, at + (glm::vec3(0.0f, 0.0f, 8.0f) * lift));
+			bi::setorigin (G->self, at + (glm::vec3(0.0f, 0.0f, 8.0f) * lift));
 			// self.flags = self.flags | FL_ONGROUND | FL_PARTIALGROUND;
 			self.set (&qfields::flags, (float)((int)(float)((int)self->flags | (int)G->FL_ONGROUND_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 			// float room = walkmove(0, 0);
-			room = QBUILTINF(qb::walkmove, 0.0f, 0.0f);
+			room = bi::walkmove (0.0f, 0.0f);
 			// self.flags = oldFlags;
 			self.set (&qfields::flags, oldFlags);
 			// if(room)
@@ -738,7 +726,7 @@ float MG3_Infected_Room (glm::vec3 xAt)
 		side = side + 1.0f;
 	}
 	// setorigin(self, xAt);
-	QBUILTIN(qb::setorigin, G->self, xAt);
+	bi::setorigin (G->self, xAt);
 	// return FALSE;
 	return 0.0f;
 }
@@ -825,7 +813,7 @@ void MG3_Infected_DropWeapon ()
 	if (G->vr_mg3_infected_drops > before)
 	{
 		// dprint(sprintf("mg3: the infected %s drops his weapon as he turns\n", self.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62986, "mg3: the infected %s drops his weapon as he turns\n"), self->classname.bits ()));
+		bi::dprint (bi::sprintf (QSTRS(62986, "mg3: the infected %s drops his weapon as he turns\n"), self->classname.bits ()));
 	}
 	// };
 }
@@ -837,9 +825,9 @@ void MG3_Infected_BecomeFiend ()
 	const FnFrame frame (fnum::MG3_Infected_BecomeFiend);
 	const Ent self = game::self ();
 	// setmodel(self, "progs/demon.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55468, "progs/demon.mdl"));
+	bi::setmodel (G->self, QSTRS(55468, "progs/demon.mdl"));
 	// setsize(self, '-16 -16 -24', '16 16 24'); // (monster_demon1's)
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
 	// self.noise = "demon/sight2.wav";
 	self.set (&qfields::noise, game::Str (QSTR(53632, "demon/sight2.wav")));
 	// self.health = 300;
@@ -872,9 +860,9 @@ void MG3_Infected_BecomeZombie ()
 	const FnFrame frame (fnum::MG3_Infected_BecomeZombie);
 	const Ent self = game::self ();
 	// setmodel(self, "progs/zombie.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55615, "progs/zombie.mdl"));
+	bi::setmodel (G->self, QSTRS(55615, "progs/zombie.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 24'); // (monster_zombie's)
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
+	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
 	// self.noise = "zombie/z_idle.wav";
 	self.set (&qfields::noise, game::Str (QSTR(53636, "zombie/z_idle.wav")));
 	// self.health = 60;
@@ -949,7 +937,7 @@ void VR_Infect_Precache (float xRow)
 		qc::VR_Infect_Precache((qc::ArrayGet_VR_INFECT_ROWS((xRow * 6.0f) + 5.0f), F(OFS_RETURN)));
 	}
 	// precache_sound("player/udeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53745, "player/udeath.wav"));
+	bi::precache_sound (QSTRS(53745, "player/udeath.wav"));
 	// };
 }
 
@@ -987,7 +975,7 @@ void VR_Infect_Toolgun (int e, float xRow)
 	if (xRow != 0.0f)
 	{
 		qc::ArrayGet_VR_INFECT_ROWS(xRow * 6.0f);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62988, "infect: toolgun: %s infected with %s\n"), E(e)->classname.bits (), F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(62988, "infect: toolgun: %s infected with %s\n"), E(e)->classname.bits (), F(OFS_RETURN)));
 	}
 	// };
 }
@@ -1162,19 +1150,19 @@ void MG3_Infected_Turn (int attacker)
 		// VR_Infect_Become(row);
 		qc::VR_Infect_Become(row);
 		// setorigin(self, at);
-		QBUILTIN(qb::setorigin, G->self, at);
+		bi::setorigin (G->self, at);
 		// MG3_Infected_SetEnemy(self.classname);
 		qc::MG3_Infected_SetEnemy(QI(E(G->self)->classname.bits ()));
 		// if(wasDown)
 		if (wasDown != 0.0f)
 		{
 			// traceline(self.origin + '0 0 8', self.origin - '0 0 64', TRUE, self);
-			QBUILTIN(qb::traceline, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 8.0f), E(G->self)->origin - glm::vec3(0.0f, 0.0f, 64.0f), G->TRUE_, G->self);
+			bi::traceline (E(G->self)->origin + glm::vec3(0.0f, 0.0f, 8.0f), E(G->self)->origin - glm::vec3(0.0f, 0.0f, 64.0f), G->TRUE_, G->self);
 			// if(!trace_startsolid)
 			if (!QI(G->trace_startsolid))
 			{
 				// setorigin(self, trace_endpos + '0 0 1' * (1 - self.mins_z));
-				QBUILTIN(qb::setorigin, G->self, G->trace_endpos + (glm::vec3(0.0f, 0.0f, 1.0f) * (1.0f - E(G->self)->mins.z)));
+				bi::setorigin (G->self, G->trace_endpos + (glm::vec3(0.0f, 0.0f, 1.0f) * (1.0f - E(G->self)->mins.z)));
 			}
 			// room = MG3_Infected_Room(self.origin);
 		}
@@ -1192,14 +1180,14 @@ void MG3_Infected_Turn (int attacker)
 			newMins = E(G->self)->mins;
 			newMaxs = E(G->self)->maxs;
 			// setsize(self, oldMins, oldMaxs);
-			QBUILTIN(qb::setsize, G->self, oldMins, oldMaxs);
+			bi::setsize (G->self, oldMins, oldMaxs);
 			// room = MG3_Infected_Room(self.origin);
 			room = qc::MG3_Infected_Room(E(G->self)->origin);
 			// if(!room)
 			if (!QI(room))
 			{
 				// setsize(self, newMins, newMaxs);
-				QBUILTIN(qb::setsize, G->self, newMins, newMaxs);
+				bi::setsize (G->self, newMins, newMaxs);
 			}
 			// if(room || !VR_INFECT_ROWS[row].fallback)
 		}
@@ -1253,7 +1241,7 @@ void MG3_Infected_Turn (int attacker)
 		QCALLD(E(G->self)->th_run);
 		// dprint(sprintf("infect: rose as %s (row %g of %g)\n", self.classname, row, kind));
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62989, "infect: rose as %s (row %g of %g)\n"), E(G->self)->classname.bits (), row, kind));
+	bi::dprint (bi::sprintf (QSTRS(62989, "infect: rose as %s (row %g of %g)\n"), E(G->self)->classname.bits (), row, kind));
 	// };
 }
 
@@ -1263,8 +1251,7 @@ void MG3_Infected_Mark ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_Mark);
 	// VR_Infect_Precache(self.vr_mg3_infected);
-	F(OFS_PARM0) = E(G->self)->vr_mg3_infected;
-	QCPP_CALL(401025, 1, qct::VR_Infect_Precache);
+	qc::VR_Infect_Precache (E(G->self)->vr_mg3_infected);
 	// };
 }
 
@@ -1354,7 +1341,7 @@ float MG3_HKnight_TestRise ()
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if(!walkmove(0, 0))
-	t0 = QI(QBUILTINF(qb::walkmove, 0.0f, 0.0f));
+	t0 = QI(bi::walkmove (0.0f, 0.0f));
 	if (!t0)
 	{
 		// self.solid = SOLID_NOT;
@@ -1537,7 +1524,7 @@ void monster_hell_knight_infected ()
 		return;
 	}
 	// precache_sound(MG3_Infected_RiseSound());
-	QBUILTIN(qb::precache_sound, QF(qc::MG3_Infected_RiseSound()));
+	bi::precache_sound (Str (QI (QF(qc::MG3_Infected_RiseSound()))));
 	// self.th_stand = MG3_HKnight_Lie;
 	game::self ().set (&qfields::th_stand, G->MG3_HKnight_Lie);
 	// self.th_run = MG3_HKnight_Rise;

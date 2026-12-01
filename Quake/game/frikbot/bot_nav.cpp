@@ -16,13 +16,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int substring = 62;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int navbot = 332;
-constexpr int findradius = 20;
-constexpr int makevectors = 2;
-constexpr int navshaftbot = 329;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -41,6 +34,7 @@ constexpr int BotShaft = 9621;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -255,7 +249,7 @@ float BotNav_Needs (int g_)
 		return 0.0f;
 	}
 	// if(substring(g.classname, 0, 14) == "item_artifact_")
-	t0 = QCPP_SEQ(QBUILTINI(qb::substring, E(g_)->classname.bits (), 0.0f, 14.0f), QSTR(64124, "item_artifact_"));
+	t0 = QCPP_SEQ(bi::substring (E(g_)->classname, 0.0f, 14.0f).id (), QSTR(64124, "item_artifact_"));
 	if (QI(t0))
 	{
 		// return TRUE;
@@ -265,7 +259,7 @@ float BotNav_Needs (int g_)
 	t0 = self->health < 60.0f;
 	if (QI(t0))
 	{
-		t1 = QCPP_SEQ(QBUILTINI(qb::substring, E(g_)->classname.bits (), 0.0f, 11.0f), QSTR(54263, "item_health")) || QCPP_SEQ(QBUILTINI(qb::substring, E(g_)->classname.bits (), 0.0f, 10.0f), QSTR(64125, "item_armor"));
+		t1 = QCPP_SEQ(bi::substring (E(g_)->classname, 0.0f, 11.0f).id (), QSTR(54263, "item_health")) || QCPP_SEQ(bi::substring (E(g_)->classname, 0.0f, 10.0f).id (), QSTR(64125, "item_armor"));
 	}
 	return t0 && t1;
 }
@@ -283,9 +277,9 @@ void BotNav_Stop (int why)
 		return;
 	}
 	// dprint(sprintf("botnav: %s waypoints (%s)\n", self.netname, why));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(64126, "botnav: %s waypoints (%s)\n"), self->netname.bits (), why));
+	bi::dprint (bi::sprintf (QSTRS(64126, "botnav: %s waypoints (%s)\n"), self->netname.bits (), why));
 	// navbot(self, world, 2);
-	QBUILTIN(qb::navbot, G->self, G->world, 2.0f);
+	bi::navbot (G->self, G->world, 2.0f);
 	// self.vr_botnav = world;
 	self.set (&qfields::vr_botnav, G->world);
 	// self.vr_botnav_why = 0;
@@ -293,8 +287,7 @@ void BotNav_Stop (int why)
 	// ClearMyRoute();
 	qc::ClearMyRoute();
 	// self.last_way = FindWayPoint(self.current_way);
-	I(OFS_RETURN) = qc::FindWayPoint(QI(self->current_way.bits ()));
-	self.set (&qfields::last_way, Ent (I(OFS_RETURN)));
+	self.set (&qfields::last_way, game::Ent (qc::FindWayPoint(QI(self->current_way.bits ()))));
 	// };
 }
 
@@ -320,7 +313,7 @@ float BotNav_Take (int g_, float why, float route)
 		return 0.0f;
 	}
 	// vector pr = navbot(self, g, 3);
-	pr = QBUILTINV(qb::navbot, G->self, g_, 3.0f);
+	pr = bi::navbot (G->self, Ent (g_), 3.0f);
 	// if(pr_x != 1)
 	if (pr.x != 1.0f)
 	{
@@ -351,10 +344,10 @@ float BotNav_Take (int g_, float why, float route)
 	{
 		// BotNav_Why(why), pr_y, route));
 		I(OFS_RETURN) = qc::BotNav_Why(why);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(64127, "botnav: %s navmesh to %s (%s: path %.0f, route %.0f)\n"), self->netname.bits (), E(g_)->classname.bits (), F(OFS_RETURN), pr.y, route));
+		bi::dprint (bi::sprintf (QSTRS(64127, "botnav: %s navmesh to %s (%s: path %.0f, route %.0f)\n"), self->netname.bits (), E(g_)->classname.bits (), F(OFS_RETURN), pr.y, route));
 	}
 	// navbot(self, world, 2);
-	QBUILTIN(qb::navbot, G->self, G->world, 2.0f);
+	bi::navbot (G->self, G->world, 2.0f);
 	// self.vr_botnav = g;
 	self.set (&qfields::vr_botnav, Ent (g_));
 	// self.vr_botnav_why = why;
@@ -390,7 +383,7 @@ float BotNav_Look ()
 	bestp = 1.0f;
 	// for(entity e = findradius(self.origin, cvar_hget(cvarh_vr_bot_navmesh_range)); e; e = e.chain)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_bot_navmesh_range);
-	e = QBUILTINI(qb::findradius, E(G->self)->origin, F(OFS_RETURN));
+	e = bi::findradius (E(G->self)->origin, F(OFS_RETURN)).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -461,7 +454,7 @@ float BotNav_Step ()
 		if (self->vr_botnav)
 		{
 			// navbot(self, world, 2);
-			QBUILTIN(qb::navbot, G->self, G->world, 2.0f);
+			bi::navbot (G->self, G->world, 2.0f);
 			// self.vr_botnav = world;
 			self.set (&qfields::vr_botnav, G->world);
 		}
@@ -557,9 +550,9 @@ float BotNav_Step ()
 			ternary_77503 = E(goal)->classname.id ();
 		}
 		I(OFS_RETURN) = qc::BotNav_Why(why);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(64133, "botnav: %s navmesh to %s (%s)\n"), self->netname.bits (), ternary_77503, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(64133, "botnav: %s navmesh to %s (%s)\n"), self->netname.bits (), ternary_77503, F(OFS_RETURN)));
 		// navbot(self, world, 2);
-		QBUILTIN(qb::navbot, G->self, G->world, 2.0f);
+		bi::navbot (G->self, G->world, 2.0f);
 		// self.vr_botnav = goal;
 		self.set (&qfields::vr_botnav, Ent (goal));
 		// self.vr_botnav_why = why;
@@ -568,9 +561,9 @@ float BotNav_Step ()
 		self.set (&qfields::vr_botnav_left, 100000.0f);
 	}
 	// vector c = navbot(self, goal, 0);
-	c = QBUILTINV(qb::navbot, G->self, goal, 0.0f);
+	c = bi::navbot (G->self, Ent (goal), 0.0f);
 	// vector st = navbot(self, goal, 1);
-	st = QBUILTINV(qb::navbot, G->self, goal, 1.0f);
+	st = bi::navbot (G->self, Ent (goal), 1.0f);
 	// if(st_x == 2)
 	if (st.x == 2.0f)
 	{
@@ -680,7 +673,7 @@ void BotShaft ()
 		g_ = G->world.ofs ();
 	}
 	// makevectors('0 1 0' * self.v_angle_y);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * self->v_angle.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * self->v_angle.y);
 	// vector wish = '0 0 0';
 	wish = glm::vec3(0.0f, 0.0f, 0.0f);
 	// if(self.keys & KEY_MOVEFORWARD) { wish = wish + v_forward; }
@@ -704,7 +697,7 @@ void BotShaft ()
 		wish = wish - G->v_right;
 	}
 	// float r = navshaftbot(self, g, wish, time < self.vr_shaft_flee);
-	r = QBUILTINF(qb::navshaftbot, G->self, g_, wish, float(G->time < self->vr_shaft_flee));
+	r = bi::navshaftbot (G->self, Ent (g_), wish, float(G->time < self->vr_shaft_flee));
 	// if(r == -2)
 	if (r == -2.0f)
 	{
@@ -717,7 +710,7 @@ void BotShaft ()
 	if (r >= 0.0f)
 	{
 		// makevectors('0 1 0' * r);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * r);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * r);
 		// self.keys = (self.keys & 960) + frik_KeysForDir(v_forward);
 		t0 = (float)((int)self->keys & (int)960.0f);
 		t0 = t0 + qc::frik_KeysForDir(G->v_forward);

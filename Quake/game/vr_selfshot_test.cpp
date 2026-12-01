@@ -23,18 +23,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int localcmd = 39;
-constexpr int cvar_set = 49;
-constexpr int selfhit_info = 222;
-constexpr int setorigin = 3;
-constexpr int sprintf = 65;
-constexpr int selfhit_point = 223;
-constexpr int strcat = 9630;
-constexpr int makevectors = 2;
-constexpr int selfhit_segment = 221;
-constexpr int spawn = 13;
-constexpr int remove = 14;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -57,6 +45,8 @@ constexpr int VR_SelfShotTest_Frame = 4507;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -87,16 +77,16 @@ void VR_SST_End ()
 	if (t0)
 	{
 		// localcmd("vr_mock_look 55 0; gl_cshiftpercent 0; wait; wait; vr_eyeshot 1; screenshot; vr_mock_look 0 0\n");
-		QBUILTIN(qb::localcmd, QSTR(60677, "vr_mock_look 55 0; gl_cshiftpercent 0; wait; wait; vr_eyesho..."));
+		bi::localcmd (QSTRS(60677, "vr_mock_look 55 0; gl_cshiftpercent 0; wait; wait; vr_eyesho..."));
 	}
 	// localcmd("vr_mock_hand main; vr_mock_hand off; vr_selfshot 1\n");
-	QBUILTIN(qb::localcmd, QSTR(60678, "vr_mock_hand main; vr_mock_hand off; vr_selfshot 1\n"));
+	bi::localcmd (QSTRS(60678, "vr_mock_hand main; vr_mock_hand off; vr_selfshot 1\n"));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// vr_sst_on = 0;
 	G->vr_sst_on = 0.0f;
 	// cvar_set("vr_selfshot_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53078, "vr_selfshot_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(53078, "vr_selfshot_test"), QSTRS(53525, "0"));
 	// };
 }
 
@@ -120,7 +110,7 @@ void VR_SST_Mark (int p)
 	// vr_sst_felt0 = vr_ss_felt;
 	G->vr_sst_felt0 = G->vr_ss_felt;
 	// vr_sst_wounds0 = selfhit_info(1);
-	G->vr_sst_wounds0 = QBUILTINF(qb::selfhit_info, 1.0f);
+	G->vr_sst_wounds0 = bi::selfhit_info (1.0f);
 	// };
 }
 
@@ -206,12 +196,11 @@ int VR_SST_Flare (int p, glm::vec3 xFrom, glm::vec3 xDir)
 	// self = p;
 	G->self = Ent (p);
 	// entity f = VR_Flare_Launch(xFrom, xDir, cvar_hget(cvarh_vr_flaregun_speed), '0 0 0');
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flaregun_speed);
-	f = qc::VR_Flare_Launch(xFrom, xDir, F(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f));
+	f = qc::VR_Flare_Launch(xFrom, xDir, qbi::cvar_hget(G->cvarh_vr_flaregun_speed), glm::vec3(0.0f, 0.0f, 0.0f));
 	// VR_ShotLaunched(f, cVR_MainHand);
 	qc::VR_ShotLaunched(f, G->TRUE_);
 	// setorigin(f, xFrom);
-	QBUILTIN(qb::setorigin, f, xFrom);
+	bi::setorigin (Ent (f), xFrom);
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
 	// return f;
@@ -233,7 +222,7 @@ int VR_SST_Nail (int p, glm::vec3 xFrom, glm::vec3 xDir)
 	// VR_ShotLaunched(n, cVR_MainHand);
 	qc::VR_ShotLaunched(n, G->TRUE_);
 	// setorigin(n, xFrom); // (where it starts: VR_ShotPlace moves it back only for something solid along the gun)
-	QBUILTIN(qb::setorigin, n, xFrom);
+	bi::setorigin (Ent (n), xFrom);
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
 	// return n;
@@ -274,15 +263,14 @@ void VR_SST_Aimed (int p)
 		// p.armorvalue = 0;
 		Ent (p).set (&qfields::armorvalue, 0.0f);
 		// if(selfhit_info(4) < 7)
-		t0 = QBUILTINF(qb::selfhit_info, 4.0f) < 7.0f;
+		t0 = bi::selfhit_info (4.0f) < 7.0f;
 		if (QI(t0))
 		{
 			// return; // (the body and both forearms posed: the next frames)
 			return;
 		}
 		// VR_Test_Check(TRUE, sprintf("the drawn body: %g parts", selfhit_info(4)));
-		QBUILTIN(qb::selfhit_info, 4.0f);
-		QBUILTIN(qb::sprintf, QSTR(60685, "the drawn body: %g parts"), F(OFS_RETURN));
+		bi::sprintf (QSTRS(60685, "the drawn body: %g parts"), bi::selfhit_info (4.0f));
 		qc::VR_Test_Check(G->TRUE_, QI(F(OFS_RETURN)));
 		// vr_sst_case = 0;
 		G->vr_sst_case = 0.0f;
@@ -304,13 +292,10 @@ void VR_SST_Aimed (int p)
 		if (G->vr_sst_case <= 2.0f)
 		{
 			// vector target = selfhit_point(VR_SST_Part(vr_sst_case), VR_SST_Along(vr_sst_case));
-			F(OFS_RETURN) = qc::VR_SST_Part(G->vr_sst_case);
-			t0 = F(OFS_RETURN);
-			F(OFS_RETURN) = qc::VR_SST_Along(G->vr_sst_case);
-			target = QBUILTINV(qb::selfhit_point, t0, F(OFS_RETURN));
+			t0 = qc::VR_SST_Part(G->vr_sst_case);
+			target = bi::selfhit_point (t0, qc::VR_SST_Along(G->vr_sst_case));
 			// VR_SST_Shoot(p, normalize(target - muzzle));
-			QSETV(OFS_RETURN, qbi::normalize(target - muzzle));
-			qc::VR_SST_Shoot(p, QV(OFS_RETURN));
+			qc::VR_SST_Shoot(p, qbi::normalize(target - muzzle));
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
@@ -320,8 +305,7 @@ void VR_SST_Aimed (int p)
 		if (G->vr_sst_case == 3.0f)
 		{
 			// vr_sst_nail = VR_SST_Nail(p, muzzle, normalize(selfhit_point(QVR_SS_PART_OFF_FOREARM, 0.5) - muzzle));
-			QSETV(OFS_RETURN, qbi::normalize(QBUILTINV(qb::selfhit_point, G->VR_ATT_DAGGER_, 0.5f) - muzzle));
-			G->vr_sst_nail = Ent (qc::VR_SST_Nail(p, muzzle, QV(OFS_RETURN)));
+			G->vr_sst_nail = Ent (qc::VR_SST_Nail(p, muzzle, qbi::normalize(bi::selfhit_point (G->VR_ATT_DAGGER_, 0.5f) - muzzle)));
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
@@ -331,15 +315,14 @@ void VR_SST_Aimed (int p)
 		if (G->vr_sst_case == 5.0f)
 		{
 			// vr_sst_nail = VR_SST_Flare(p, muzzle, normalize(selfhit_point(QVR_SS_PART_OFF_FOREARM, 0.5) - muzzle));
-			QSETV(OFS_RETURN, qbi::normalize(QBUILTINV(qb::selfhit_point, G->VR_ATT_DAGGER_, 0.5f) - muzzle));
-			G->vr_sst_nail = Ent (qc::VR_SST_Flare(p, muzzle, QV(OFS_RETURN)));
+			G->vr_sst_nail = Ent (qc::VR_SST_Flare(p, muzzle, qbi::normalize(bi::selfhit_point (G->VR_ATT_DAGGER_, 0.5f) - muzzle)));
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
 			return;
 		}
 		// vector mid = selfhit_point(QVR_SS_PART_OFF_FOREARM, 0.5);
-		mid = QBUILTINV(qb::selfhit_point, G->VR_ATT_DAGGER_, 0.5f);
+		mid = bi::selfhit_point (G->VR_ATT_DAGGER_, 0.5f);
 		// vr_sst_nail = VR_SST_Nail(p, mid, '0 0 1'); // (going up out of it)
 		G->vr_sst_nail = Ent (qc::VR_SST_Nail(p, mid, glm::vec3(0.0f, 0.0f, 1.0f)));
 		// VR_SST_To(2, 0);
@@ -368,7 +351,7 @@ void VR_SST_Aimed (int p)
 			return;
 		}
 		// if(selfhit_info(1) == vr_sst_wounds0)
-		QBUILTIN(qb::selfhit_info, 1.0f);
+		bi::selfhit_info (1.0f);
 		if (F(OFS_RETURN) == G->vr_sst_wounds0)
 		{
 			// return; // (its wound: painted by the client the next frame)
@@ -378,14 +361,14 @@ void VR_SST_Aimed (int p)
 		n = qc::VR_SST_Name(G->vr_sst_case);
 		// VR_Test_Check(vr_ss_part == part, sprintf("%s: struck part %g (aimed at %g)", n, vr_ss_part, part));
 		t0 = G->vr_ss_part == part;
-		QBUILTIN(qb::sprintf, QSTR(60686, "%s: struck part %g (aimed at %g)"), n, G->vr_ss_part, part);
+		bi::sprintf (QSTRS(60686, "%s: struck part %g (aimed at %g)"), n, G->vr_ss_part, part);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(VR_SST_Hp(p) < vr_sst_hp0, sprintf("%s: damage taken %g", n, vr_sst_hp0 - VR_SST_Hp(p)));
 		F(OFS_RETURN) = qc::VR_SST_Hp(p);
 		t0 = F(OFS_RETURN) < G->vr_sst_hp0;
 		F(OFS_RETURN) = qc::VR_SST_Hp(p);
 		t1 = G->vr_sst_hp0 - F(OFS_RETURN);
-		QBUILTIN(qb::sprintf, QSTR(60687, "%s: damage taken %g"), n, t1);
+		bi::sprintf (QSTRS(60687, "%s: damage taken %g"), n, t1);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(vr_sst_case == 0)
 		if (G->vr_sst_case == 0.0f)
@@ -401,21 +384,19 @@ void VR_SST_Aimed (int p)
 			t0 = (G->vr_ss_felt > G->vr_sst_felt0) && (G->vr_ss_felt_hand == G->cVR_OffHand);
 			// sprintf("%s: the off hand buzzed (%g, hand %g)", n, vr_ss_felt - vr_sst_felt0, vr_ss_felt_hand));
 			t1 = G->vr_ss_felt - G->vr_sst_felt0;
-			QBUILTIN(qb::sprintf, QSTR(60688, "%s: the off hand buzzed (%g, hand %g)"), n, t1, G->vr_ss_felt_hand);
+			bi::sprintf (QSTRS(60688, "%s: the off hand buzzed (%g, hand %g)"), n, t1, G->vr_ss_felt_hand);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		}
 		// VR_Test_Check(selfhit_info(2) >= 0 && selfhit_info(2) < 1.5 && selfhit_info(3) == part,
-		t0 = QBUILTINF(qb::selfhit_info, 2.0f) >= 0.0f;
+		t0 = bi::selfhit_info (2.0f) >= 0.0f;
 		if (QI(t0))
 		{
-			t1 = QBUILTINF(qb::selfhit_info, 2.0f) < 1.5f;
+			t1 = bi::selfhit_info (2.0f) < 1.5f;
 		}
-		t0 = (t0 && t1) && QBUILTINF(qb::selfhit_info, 3.0f) == part;
+		t0 = (t0 && t1) && bi::selfhit_info (3.0f) == part;
 		// sprintf("%s: wound %.2f units from the hit, on part %g", n, selfhit_info(2), selfhit_info(3)));
-		QBUILTIN(qb::selfhit_info, 2.0f);
-		t1 = F(OFS_RETURN);
-		QBUILTIN(qb::selfhit_info, 3.0f);
-		QBUILTIN(qb::sprintf, QSTR(60689, "%s: wound %.2f units from the hit, on part %g"), n, t1, F(OFS_RETURN));
+		t1 = bi::selfhit_info (2.0f);
+		bi::sprintf (QSTRS(60689, "%s: wound %.2f units from the hit, on part %g"), n, t1, bi::selfhit_info (3.0f));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(vr_sst_case == 5)
 		if (G->vr_sst_case == 5.0f)
@@ -423,7 +404,7 @@ void VR_SST_Aimed (int p)
 			// VR_Test_Check(p.burn_fire != world, sprintf("%s: you catch fire (vr_flare_burn %g)", n, cvar_hget(cvarh_vr_flare_burn)));
 			t0 = E(p)->burn_fire != G->world;
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flare_burn);
-			QBUILTIN(qb::sprintf, QSTR(60690, "%s: you catch fire (vr_flare_burn %g)"), n, F(OFS_RETURN));
+			bi::sprintf (QSTRS(60690, "%s: you catch fire (vr_flare_burn %g)"), n, F(OFS_RETURN));
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// if(p.burn_fire != world)
 			if (E(p)->burn_fire != G->world)
@@ -446,7 +427,7 @@ void VR_SST_Aimed (int p)
 			{
 				ternary_77512 = G->VR_SST_AIM_POSE_;
 			}
-			QBUILTIN(qb::localcmd, QBUILTINF(qb::strcat, ternary_77512, QSTR(53510, "\n")));
+			bi::localcmd (bi::strcat (Str (ternary_77512), QSTRS(53510, "\n")));
 		}
 		// VR_SST_To(vr_sst_case <= 5 ? 1 : 3, VR_SST_POSE_FRAMES);
 		if (G->vr_sst_case <= 5.0f)
@@ -467,22 +448,22 @@ void VR_SST_Aimed (int p)
 		// vector m = VRGetMuzzlePos(cVR_MainHand);
 		m = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
 		// vector head = selfhit_point(QVR_SS_PART_HEAD, 0.5);
-		head = QBUILTINV(qb::selfhit_point, G->QVR_HS_RIGHT_HIP_HOLSTER_, 0.5f);
+		head = bi::selfhit_point (G->QVR_HS_RIGHT_HIP_HOLSTER_, 0.5f);
 		// makevectors(p.v_angle);
-		QBUILTIN(qb::makevectors, E(p)->v_angle);
+		bi::makevectors (E(p)->v_angle);
 		// float fh = selfhit_segment(p, head + v_right * 24, head - v_right * 24, 0, 0);
-		fh = QBUILTINF(qb::selfhit_segment, p, head + (G->v_right * 24.0f), head - (G->v_right * 24.0f), 0.0f, 0.0f);
+		fh = bi::selfhit_segment (Ent (p), head + (G->v_right * 24.0f), head - (G->v_right * 24.0f), 0.0f, 0.0f);
 		// VR_Test_Check(fh >= 0 && selfhit_info(0) == QVR_SS_PART_HEAD,
 		t0 = fh >= 0.0f;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::selfhit_info, 0.0f);
+			bi::selfhit_info (0.0f);
 			t1 = F(OFS_RETURN) == G->QVR_HS_RIGHT_HIP_HOLSTER_;
 		}
 		t0 = t0 && t1;
 		// sprintf("a line through your own head: met (%g, part %g)", fh, selfhit_info(0)));
-		QBUILTIN(qb::selfhit_info, 0.0f);
-		QBUILTIN(qb::sprintf, QSTR(60691, "a line through your own head: met (%g, part %g)"), fh, F(OFS_RETURN));
+		bi::selfhit_info (0.0f);
+		bi::sprintf (QSTRS(60691, "a line through your own head: met (%g, part %g)"), fh, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// p.health = 100;
 		Ent (p).set (&qfields::health, 100.0f);
@@ -493,8 +474,7 @@ void VR_SST_Aimed (int p)
 		// VR_SST_Mark(p);
 		qc::VR_SST_Mark(p);
 		// VR_SST_Shoot(p, normalize(head - m));
-		QSETV(OFS_RETURN, qbi::normalize(head - m));
-		qc::VR_SST_Shoot(p, QV(OFS_RETURN));
+		qc::VR_SST_Shoot(p, qbi::normalize(head - m));
 		// float headDmg = vr_sst_hp0 - VR_SST_Hp(p);
 		F(OFS_RETURN) = qc::VR_SST_Hp(p);
 		headDmg = G->vr_sst_hp0 - F(OFS_RETURN);
@@ -515,20 +495,20 @@ void VR_SST_Aimed (int p)
 		// VR_Test_Check(vr_ss_hits > vr_sst_hits0 && vr_ss_part == QVR_SS_PART_HEAD,
 		t0 = (G->vr_ss_hits > G->vr_sst_hits0) && (G->vr_ss_part == G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// sprintf("a shot at your head: struck part %g", vr_ss_part));
-		QBUILTIN(qb::sprintf, QSTR(60692, "a shot at your head: struck part %g"), G->vr_ss_part);
+		bi::sprintf (QSTRS(60692, "a shot at your head: struck part %g"), G->vr_ss_part);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(fabs(headDmg - want) <= 1 && headDmg > vr_sst_palm,
 		t0 = qbi::fabs(headDmg - want) <= 1.0f;
 		t0 = t0 && (headDmg > G->vr_sst_palm);
 		// vr_sst_palm));
-		QBUILTIN(qb::sprintf, QSTR(60693, "your head: damage %g (a pellet's times the headshot multipli..."), headDmg, want, G->vr_sst_palm);
+		bi::sprintf (QSTRS(60693, "your head: damage %g (a pellet's times the headshot multipli..."), headDmg, want, G->vr_sst_palm);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(p.pain_finished > time, sprintf("your head, mid-fire: the pain sound played (%s)", p.noise));
 		t0 = E(p)->pain_finished > G->time;
-		QBUILTIN(qb::sprintf, QSTR(60694, "your head, mid-fire: the pain sound played (%s)"), E(p)->noise.bits ());
+		bi::sprintf (QSTRS(60694, "your head, mid-fire: the pain sound played (%s)"), E(p)->noise.bits ());
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// entity grunt = spawn();
-		grunt = QBUILTINI(qb::spawn);
+		grunt = bi::spawn ().ofs ();
 		// grunt.classname = "monster_army";
 		Ent (grunt).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 		// grunt.flags = FL_MONSTER;
@@ -556,7 +536,7 @@ void VR_SST_Aimed (int p)
 		// T_Damage(p, grunt, grunt, 1);
 		qc::T_Damage(p, grunt, grunt, 1.0f);
 		// remove(grunt);
-		QBUILTIN(qb::remove, grunt);
+		bi::remove (Ent (grunt));
 		// VR_Test_Check(firstFinished > time && firstNoise != "" && firstFrame == frame0 && p.weaponframe == 3,
 		t0 = (firstFinished > G->time) && QCPP_SNE(firstNoise, QSTR(53425, ""));
 		t1 = firstFrame == frame0;
@@ -567,7 +547,7 @@ void VR_SST_Aimed (int p)
 		}
 		t0 = t0 && t1;
 		// firstFrame, frame0));
-		QBUILTIN(qb::sprintf, QSTR(60695, "a grunt's hit mid-fire: the pain sound played (%s), no pain ..."), firstNoise, firstFrame, frame0);
+		bi::sprintf (QSTRS(60695, "a grunt's hit mid-fire: the pain sound played (%s), no pain ..."), firstNoise, firstFrame, frame0);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(p.noise == "none" && p.pain_finished == firstFinished,
 		t0 = QCPP_SEQ(E(p)->noise, QSTR(53498, "none"));
@@ -577,25 +557,24 @@ void VR_SST_Aimed (int p)
 		}
 		t0 = t0 && t1;
 		// sprintf("a second hit at once: rate-limited, not played again (%s)", p.noise));
-		QBUILTIN(qb::sprintf, QSTR(60696, "a second hit at once: rate-limited, not played again (%s)"), E(p)->noise.bits ());
+		bi::sprintf (QSTRS(60696, "a second hit at once: rate-limited, not played again (%s)"), E(p)->noise.bits ());
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// p.weaponframe = 0;
 		Ent (p).set (&qfields::weaponframe, 0.0f);
 		// p.health = 100;
 		Ent (p).set (&qfields::health, 100.0f);
 		// float fa = selfhit_segment(p, head + v_forward * 8, head + v_forward * 600, 0, 0);
-		fa = QBUILTINF(qb::selfhit_segment, p, head + (G->v_forward * 8.0f), head + (G->v_forward * 600.0f), 0.0f, 0.0f);
+		fa = bi::selfhit_segment (Ent (p), head + (G->v_forward * 8.0f), head + (G->v_forward * 600.0f), 0.0f, 0.0f);
 		// VR_Test_Check(fa < 0, sprintf("a shot ahead from in front of your face: not met (%g)", fa));
 		t0 = fa < 0.0f;
-		QBUILTIN(qb::sprintf, QSTR(60697, "a shot ahead from in front of your face: not met (%g)"), fa);
+		bi::sprintf (QSTRS(60697, "a shot ahead from in front of your face: not met (%g)"), fa);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// cvar_set("vr_selfshot", "0");
-		QBUILTIN(qb::cvar_set, QSTR(53075, "vr_selfshot"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(53075, "vr_selfshot"), QSTRS(53525, "0"));
 		// VR_SST_Mark(p);
 		qc::VR_SST_Mark(p);
 		// VR_SST_Shoot(p, normalize(selfhit_point(QVR_SS_PART_OFF_HAND, 0.6) - m));
-		QSETV(OFS_RETURN, qbi::normalize(QBUILTINV(qb::selfhit_point, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f) - m));
-		qc::VR_SST_Shoot(p, QV(OFS_RETURN));
+		qc::VR_SST_Shoot(p, qbi::normalize(bi::selfhit_point (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f) - m));
 		// VR_Test_Check(vr_ss_hits == vr_sst_hits0 && VR_SST_Hp(p) == vr_sst_hp0, "vr_selfshot 0: the palm shot does nothing");
 		t0 = G->vr_ss_hits == G->vr_sst_hits0;
 		if (QI(t0))
@@ -605,21 +584,20 @@ void VR_SST_Aimed (int p)
 		}
 		qc::VR_Test_Check(float(t0 && t1), QSTR(60698, "vr_selfshot 0: the palm shot does nothing"));
 		// cvar_set("vr_selfshot", "1");
-		QBUILTIN(qb::cvar_set, QSTR(53075, "vr_selfshot"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(53075, "vr_selfshot"), QSTRS(54853, "1"));
 		// entity guest = spawn();
-		guest = QBUILTINI(qb::spawn);
+		guest = bi::spawn ().ofs ();
 		// guest.flags = FL_CLIENT;
 		Ent (guest).set (&qfields::flags, G->FL_CLIENT_);
 		// float f = selfhit_segment(guest, m, selfhit_point(QVR_SS_PART_OFF_HAND, 0.6) + (selfhit_point(QVR_SS_PART_OFF_HAND, 0.6) - m), 0, 0);
-		QBUILTIN(qb::selfhit_point, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f);
-		v6 = QV(OFS_RETURN);
-		v7 = QBUILTINV(qb::selfhit_point, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f) - m;
-		f = QBUILTINF(qb::selfhit_segment, guest, m, v6 + v7, 0.0f, 0.0f);
+		v6 = bi::selfhit_point (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f);
+		v7 = bi::selfhit_point (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.600000024f) - m;
+		f = bi::selfhit_segment (Ent (guest), m, v6 + v7, 0.0f, 0.0f);
 		// remove(guest);
-		QBUILTIN(qb::remove, guest);
+		bi::remove (Ent (guest));
 		// VR_Test_Check(f < 0, sprintf("another player's segment through your hand: not met (%g)", f));
 		t0 = f < 0.0f;
-		QBUILTIN(qb::sprintf, QSTR(60699, "another player's segment through your hand: not met (%g)"), f);
+		bi::sprintf (QSTRS(60699, "another player's segment through your hand: not met (%g)"), f);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_SST_End();
 		qc::VR_SST_End();
@@ -735,7 +713,7 @@ void VR_SST_Ordinary (int p)
 			G->vr_sst_hits0 = G->vr_ss_hits;
 		}
 		// localcmd(strcat(VR_SST_Pose(vr_sst_case), "\n"));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::strcat, QF(qc::VR_SST_Pose(G->vr_sst_case)), QSTR(53510, "\n")));
+		bi::localcmd (bi::strcat (Str (QI (QF(qc::VR_SST_Pose(G->vr_sst_case)))), QSTRS(53510, "\n")));
 		// VR_SST_To(1, VR_SST_POSE_FRAMES);
 		qc::VR_SST_To(1.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// return;
@@ -747,7 +725,7 @@ void VR_SST_Ordinary (int p)
 		// p.health = 100;
 		Ent (p).set (&qfields::health, 100.0f);
 		// if(selfhit_info(4) < 7)
-		t0 = QBUILTINF(qb::selfhit_info, 4.0f) < 7.0f;
+		t0 = bi::selfhit_info (4.0f) < 7.0f;
 		if (QI(t0))
 		{
 			// return;
@@ -767,7 +745,7 @@ void VR_SST_Ordinary (int p)
 		if (G->vr_ss_hits != before)
 		{
 			// VR_Test_Check(FALSE, sprintf("pose %g: a hitscan self-hit (part %g at %v)", vr_sst_case, vr_ss_part, vr_ss_at));
-			QBUILTIN(qb::sprintf, QSTR(60710, "pose %g: a hitscan self-hit (part %g at %v)"), G->vr_sst_case, G->vr_ss_part, G->vr_ss_at);
+			bi::sprintf (QSTRS(60710, "pose %g: a hitscan self-hit (part %g at %v)"), G->vr_sst_case, G->vr_ss_part, G->vr_ss_at);
 			qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		}
 		// VR_SST_To(2, 0);
@@ -804,7 +782,7 @@ void VR_SST_Ordinary (int p)
 		// VR_Test_Check(vr_ss_hits == vr_sst_hits0,
 		t0 = G->vr_ss_hits == G->vr_sst_hits0;
 		// vr_ss_hits - vr_sst_hits0));
-		QBUILTIN(qb::sprintf, QSTR(60711, "ordinary firing, %g poses, both hands, blasts, nails and bol..."), G->MOVETYPE_BOUNCE_, G->vr_ss_hits - G->vr_sst_hits0);
+		bi::sprintf (QSTRS(60711, "ordinary firing, %g poses, both hands, blasts, nails and bol..."), G->MOVETYPE_BOUNCE_, G->vr_ss_hits - G->vr_sst_hits0);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_SST_End();
 		qc::VR_SST_End();
@@ -828,7 +806,7 @@ void VR_SelfShotTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -845,7 +823,7 @@ void VR_SelfShotTest_Frame ()
 		// vr_sst_case = 0;
 		G->vr_sst_case = 0.0f;
 		// localcmd(sprintf("vr_selfshot 1; %s\n", VR_SST_AIM_POSE)); // (the ordinary poses set their own)
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(60713, "vr_selfshot 1; %s\n"), G->VR_SST_AIM_POSE_));
+		bi::localcmd (bi::sprintf (QSTRS(60713, "vr_selfshot 1; %s\n"), G->VR_SST_AIM_POSE_));
 		// VR_SST_To(0, VR_SST_POSE_FRAMES);
 		qc::VR_SST_To(0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
@@ -861,7 +839,7 @@ void VR_SelfShotTest_Frame ()
 	if ((G->time - G->vr_sst_t0) > G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: test %g, case %g, state %g", ask, vr_sst_case, vr_sst_s));
-		QBUILTIN(qb::sprintf, QSTR(60644, "timed out: test %g, case %g, state %g"), ask, G->vr_sst_case, G->vr_sst_s);
+		bi::sprintf (QSTRS(60644, "timed out: test %g, case %g, state %g"), ask, G->vr_sst_case, G->vr_sst_s);
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// VR_SST_End();
 		qc::VR_SST_End();

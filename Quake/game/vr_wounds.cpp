@@ -22,11 +22,6 @@ constexpr int modelindex = 0;
 } // namespace fld
 namespace qb
 {
-constexpr int liquidentry = 308;
-constexpr int woundevent = 68;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int findflagsdue = 305;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -42,6 +37,7 @@ constexpr int VR_Wounds_Frame = 3873;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -139,7 +135,7 @@ float VR_Wound_LiquidTop (int e)
 	// vector top = e.origin + '0 0 1' * (e.maxs_z + 1);
 	top = E(e)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(e)->maxs.z + 1.0f));
 	// vector at = liquidentry(top, e.origin + '0 0 1' * (e.mins_z + 1));
-	at = QBUILTINV(qb::liquidentry, top, E(e)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(e)->mins.z + 1.0f)));
+	at = bi::liquidentry (top, E(e)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(e)->mins.z + 1.0f)));
 	// if(at == top)
 	if (qveq(at, top))
 	{
@@ -183,10 +179,9 @@ void VR_Wound_Pellet (int e, glm::vec3 at, glm::vec3 dir, float damage)
 	}
 	precise = ternary;
 	// woundevent(e, at, normalize(dir), QVR_WOUND_SHOT + VR_Wound_CleanFlag(e) + precise, damage, 1);
-	QSETV(OFS_RETURN, qbi::normalize(dir));
-	v0 = QV(OFS_RETURN);
+	v0 = qbi::normalize(dir);
 	F(OFS_RETURN) = qc::VR_Wound_CleanFlag(e);
-	QBUILTIN(qb::woundevent, e, at, v0, (G->TRUE_ + F(OFS_RETURN)) + precise, damage, 1.0f);
+	bi::woundevent (Ent (e), at, v0, (G->TRUE_ + F(OFS_RETURN)) + precise, damage, 1.0f);
 	// };
 }
 
@@ -225,7 +220,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 		if (QI(t0))
 		{
 			// inflictor.classname, attacker.classname, hit_kind, targ.health));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58491, "wound: %s bled first: %g damage from %s (%s), hit kind %g, h..."), E(targ)->classname.bits (), take, E(inflictor)->classname.bits (), E(attacker)->classname.bits (), G->hit_kind, E(targ)->health));
+			bi::dprint (bi::sprintf (QSTRS(58491, "wound: %s bled first: %g damage from %s (%s), hit kind %g, h..."), E(targ)->classname.bits (), take, E(inflictor)->classname.bits (), E(attacker)->classname.bits (), G->hit_kind, E(targ)->health));
 		}
 		// if(take <= 0 || !VR_Wound_TakesHit(targ) || inflictor.classname == "vr_burn" ||
 	}
@@ -286,8 +281,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 				ternary = G->FL_CLIENT_;
 				// min(255, take), level);
 			}
-			F(OFS_RETURN) = qbi::min_(255.0f, take);
-			QBUILTIN(qb::woundevent, targ, surf, glm::vec3(0.0f, 0.0f, -1.0f), ternary, F(OFS_RETURN), level);
+			bi::woundevent (Ent (targ), surf, glm::vec3(0.0f, 0.0f, -1.0f), ternary, qbi::min_(255.0f, take), level);
 		}
 		// return;
 		return;
@@ -482,12 +476,10 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	// vr_wound_lastkind = kind + (extra & 1) * 0.5; // (the dents' tests: vr_dents_test.qc)
 	G->vr_wound_lastkind = kind + ((float)((int)extra & (int)1.0f) * 0.5f);
 	// woundevent(targ, org, normalize(dir), kind + VR_Wound_CleanFlag(targ) + precise, min(255, take), extra);
-	QSETV(OFS_RETURN, qbi::normalize(dir));
-	v0 = QV(OFS_RETURN);
+	v0 = qbi::normalize(dir);
 	t0 = kind + qc::VR_Wound_CleanFlag(targ);
 	t0 = t0 + precise;
-	F(OFS_RETURN) = qbi::min_(255.0f, take);
-	QBUILTIN(qb::woundevent, targ, org, v0, t0, F(OFS_RETURN), extra);
+	bi::woundevent (Ent (targ), org, v0, t0, qbi::min_(255.0f, take), extra);
 	// };
 }
 
@@ -515,13 +507,11 @@ void VR_Wound_Slam (int targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float 
 	// vr_wound_lastkind = QVR_WOUND_MELEE + 0.5;
 	G->vr_wound_lastkind = 3.5f;
 	// woundevent(targ, xAt, normalize(xDir), QVR_WOUND_MELEE + VR_Wound_CleanFlag(targ), min(255, xTake),
-	QSETV(OFS_RETURN, qbi::normalize(xDir));
-	v0 = QV(OFS_RETURN);
+	v0 = qbi::normalize(xDir);
 	F(OFS_RETURN) = qc::VR_Wound_CleanFlag(targ);
 	t0 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ + F(OFS_RETURN);
-	F(OFS_RETURN) = qbi::min_(255.0f, xTake);
 	// 1 + (xHand ? QVR_WOUND_MELEE_BLUNT : 0));
-	t2 = F(OFS_RETURN);
+	t2 = qbi::min_(255.0f, xTake);
 	if (xHand != 0.0f)
 	{
 		ternary = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -530,7 +520,7 @@ void VR_Wound_Slam (int targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float 
 	{
 		ternary = 0.0f;
 	}
-	QBUILTIN(qb::woundevent, targ, xAt, v0, t0, t2, 1.0f + ternary);
+	bi::woundevent (Ent (targ), xAt, v0, t0, t2, 1.0f + ternary);
 	// };
 }
 
@@ -543,7 +533,7 @@ void VR_Wounds_Frame ()
 	int e;
 	glm::vec3 at;
 	// entity e = findflagsdue(world, flags, FL_MONSTER | FL_CLIENT, vr_wound_liquid_next, time, modelindex);
-	e = QBUILTINI(qb::findflagsdue, G->world, fld::flags, 40.0f, fld::vr_wound_liquid_next, G->time, fld::modelindex);
+	e = bi::findflagsdue (G->world, fld::flags, 40.0f, fld::vr_wound_liquid_next, G->time, fld::modelindex).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -581,11 +571,11 @@ void VR_Wounds_Frame ()
 					}
 					ternary = ternary_77505;
 				}
-				QBUILTIN(qb::woundevent, e, at, glm::vec3(0.0f, 0.0f, -1.0f), G->QVR_HS_RIGHT_UPPER_HOLSTER_, 0.0f, ternary);
+				bi::woundevent (Ent (e), at, glm::vec3(0.0f, 0.0f, -1.0f), G->QVR_HS_RIGHT_UPPER_HOLSTER_, 0.0f, ternary);
 			}
 			// e = findflagsdue(e, flags, FL_MONSTER | FL_CLIENT, vr_wound_liquid_next, time, modelindex);
 		}
-		e = QBUILTINI(qb::findflagsdue, e, fld::flags, 40.0f, fld::vr_wound_liquid_next, G->time, fld::modelindex);
+		e = bi::findflagsdue (Ent (e), fld::flags, 40.0f, fld::vr_wound_liquid_next, G->time, fld::modelindex).ofs ();
 	}
 	// }
 	// };

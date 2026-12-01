@@ -33,30 +33,6 @@ constexpr int vr_ag_fall_slow = 4130;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int makevectors = 2;
-constexpr int debugdisarmnote = 236;
-constexpr int haptic = 71;
-constexpr int canragdoll = 159;
-constexpr int ragdollcanstagger = 163;
-constexpr int ragdollstagger = 169;
-constexpr int ragdollshovetopple = 161;
-constexpr int isragdoll = 149;
-constexpr int weapondrawnpose = 95;
-constexpr int ragdollpoint = 179;
-constexpr int strcat = 9630;
-constexpr int handimpact = 72;
-constexpr int ragdollbone = 176;
-constexpr int setorigin = 3;
-constexpr int precache_sound = 18;
-constexpr int agdrawnframe = 103;
-constexpr int agweaponextent = 104;
-constexpr int agstruck = 107;
-constexpr int findradiusmoving = 152;
-constexpr int find = 17;
-constexpr int traceline = 15;
-constexpr int pointcontents = 36;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -121,6 +97,8 @@ constexpr int VR_AG_SeekCheck = 20234;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -150,7 +128,7 @@ void ArrayGet_vr_ag_fall_ring_t (float __indexg)
 			QCPP_RETURNG(g::vr_ag_fall_ring_t + 3); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 4.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 4.0f));
 	QCPP_RETURNG(g::vr_ag_fall_ring_t + 3); return;
 }
 
@@ -219,7 +197,7 @@ void ArrayGet_vr_ag_fall_ring (float __indexg)
 			QCPP_RETURNG(g::vr_ag_fall_ring + 11); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 12.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 12.0f));
 	QCPP_RETURNG(g::vr_ag_fall_ring + 11); return;
 }
 
@@ -268,8 +246,7 @@ int VR_AG_Shaky (int g_)
 		return QSTR(71796, "stunned by a parry");
 	}
 	// if(VR_AG_HealthShare(g) <= cvar_hget(cvarh_vr_agrunt_tug_hurt))
-	F(OFS_RETURN) = qc::VR_AG_HealthShare(g_);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_AG_HealthShare(g_);
 	t0 = t0 <= qbi::cvar_hget(G->cvarh_vr_agrunt_tug_hurt);
 	if (QI(t0))
 	{
@@ -305,7 +282,7 @@ int VR_AG_TugEasy (int g_, int pl)
 		return why;
 	}
 	// makevectors('0 1 0' * g.angles_y);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 	// vector to = pl.origin - g.origin;
 	to = E(pl)->origin - E(g_)->origin;
 	// to_z = 0;
@@ -314,8 +291,7 @@ int VR_AG_TugEasy (int g_, int pl)
 	t0 = E(g_)->enemy.ofs () != pl;
 	if (QI(t0))
 	{
-		QSETV(OFS_RETURN, qbi::normalize(to));
-		t2 = qdot(G->v_forward, QV(OFS_RETURN)) < 0.0f;
+		t2 = qdot(G->v_forward, qbi::normalize(to)) < 0.0f;
 	}
 	if (t0 && t2)
 	{
@@ -357,11 +333,11 @@ void VR_AG_TugEnd (int g_, float won, int why)
 		else
 		{
 			I(OFS_RETURN) = qc::VR_AG_TugLostRule(why);
-			ternary_77504 = QBUILTINI(qb::sprintf, QSTR(61208, "%s (%s)"), F(OFS_RETURN), why);
+			ternary_77504 = bi::sprintf (QSTRS(61208, "%s (%s)"), F(OFS_RETURN), why).id ();
 		}
 		I(OFS_RETURN) = qc::VR_AG_TugReadout(g_);
-		QBUILTIN(qb::sprintf, QSTR(71800, "TUG %s: %s\n%s"), ternary, ternary_77504, F(OFS_RETURN));
-		QBUILTIN(qb::debugdisarmnote, g_, 6.0f, v0, F(OFS_RETURN));
+		bi::sprintf (QSTRS(71800, "TUG %s: %s\n%s"), ternary, ternary_77504, F(OFS_RETURN));
+		bi::debugdisarmnote (Ent (g_), 6.0f, v0, Str (QI (F(OFS_RETURN))));
 	}
 	// float stumble = won ? max(0, cvar_hget(cvarh_vr_agrunt_tug_won_stumble)) : VR_AG_TUG_RECOVER;
 	if (won != 0.0f)
@@ -412,7 +388,7 @@ void VR_AG_TugEnd (int g_, float won, int why)
 		ternary_77507 = QSTR(71805, "lost");
 	}
 	// g.vr_ag_tug_prog));
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71803, "tug %s after %.2f s (%s; pulled %.2f s)"), ternary_77507, G->time - E(g_)->vr_ag_tug_since, why, E(g_)->vr_ag_tug_prog)));
+	qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71803, "tug %s after %.2f s (%s; pulled %.2f s)"), ternary_77507, G->time - E(g_)->vr_ag_tug_since, why, E(g_)->vr_ag_tug_prog).bits ()));
 	// if(pl.flags & FL_CLIENT)
 	if ((float)((int)E(pl)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -437,7 +413,7 @@ void VR_AG_TugEnd (int g_, float won, int why)
 		{
 			ternary_77510 = 60.0f;
 		}
-		QBUILTIN(qb::haptic, E(g_)->vr_ag_tug_hand, 0.0f, ternary_77509, ternary_77510, 1.0f);
+		bi::haptic (E(g_)->vr_ag_tug_hand, 0.0f, ternary_77509, ternary_77510, 1.0f);
 		// self = oldself;
 		G->self = Ent (oldself);
 	}
@@ -457,12 +433,12 @@ float VR_AG_TugRagBegin (int g_, int pl, float h)
 	t2 = t0 != 0.0f;
 	if (!QI(t2))
 	{
-		t2 = !QBUILTINF(qb::canragdoll, g_);
+		t2 = !bi::canragdoll (Ent (g_));
 	}
 	t0 = t0 || t2;
 	if (!QI(t0))
 	{
-		t2 = !QBUILTINF(qb::ragdollcanstagger, g_);
+		t2 = !bi::ragdollcanstagger (Ent (g_));
 	}
 	if ((t0 || t2) || QCPP_ENOT(E(g_)->vr_ag_prop))
 	{
@@ -480,7 +456,7 @@ float VR_AG_TugRagBegin (int g_, int pl, float h)
 	if (QI(t0))
 	{
 		// makevectors('0 1 0' * g.angles_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 		// way = v_forward * -1;
 		way = G->v_forward * -1.0f;
 	}
@@ -516,11 +492,11 @@ float VR_AG_TugRagBegin (int g_, int pl, float h)
 	{
 		ternary = 600.0f;
 	}
-	t0 = QBUILTINF(qb::ragdollstagger, g_, way, 0.0f, 1.0f, 0.0f, ternary, G->TRUE_);
+	t0 = bi::ragdollstagger (Ent (g_), way, 0.0f, 1.0f, 0.0f, ternary, G->TRUE_);
 	if (!QI(t0))
 	{
 		// ragdollshovetopple(g, way, 0.3, FALSE, 0); // (its ragdoll made, no stagger: down; the grab takes it: shaky)
-		QBUILTIN(qb::ragdollshovetopple, g_, way, 0.300000012f, G->cVR_OffHand, 0.0f);
+		bi::ragdollshovetopple (Ent (g_), way, 0.300000012f, G->cVR_OffHand, 0.0f);
 		// return FALSE;
 		return 0.0f;
 	}
@@ -535,12 +511,10 @@ float VR_AG_TugRagBegin (int g_, int pl, float h)
 	// float strength = cvar_hget(cvarh_vr_agrunt_tug_strength);
 	strength = qbi::cvar_hget(G->cvarh_vr_agrunt_tug_strength);
 	// float grip = min(6000, max(1, cvar_hget(cvarh_vr_agrunt_tug_break_force)) * 3);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_tug_break_force);
-	t0 = qbi::max_(1.0f, F(OFS_RETURN)) * 3.0f;
+	t0 = qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_tug_break_force)) * 3.0f;
 	grip = qbi::min_(6000.0f, t0);
 	// if(!ragdolltug(g, pl, h, 0, VR_AG_TugGripAt(g, p), strength, grip)) // (its weapon hand's limb)
-	QSETV(OFS_RETURN, qc::VR_AG_TugGripAt(g_, p));
-	t0 = qc::ragdolltug(g_, pl, h, 0.0f, QV(OFS_RETURN), strength, grip);
+	t0 = qc::ragdolltug(g_, pl, h, 0.0f, qc::VR_AG_TugGripAt(g_, p), strength, grip);
 	if (!QI(t0))
 	{
 		// ragdolltug(g, pl, h, 2, '0 0 0', 0.1); // (up again at once; the grab takes it: staggering)
@@ -579,7 +553,7 @@ float VR_AG_TugDownBegin (int g_, int pl, float h)
 	t0 = QI(QCPP_ENOT(E(g_)->vr_ag_prop));
 	if (!t0)
 	{
-		t1 = !QBUILTINF(qb::isragdoll, g_);
+		t1 = !bi::isragdoll (Ent (g_));
 	}
 	t0 = QI(QF(t0) || t1);
 	if (!t0)
@@ -592,14 +566,11 @@ float VR_AG_TugDownBegin (int g_, int pl, float h)
 		return 0.0f;
 	}
 	// float grip = min(6000, max(1, cvar_hget(cvarh_vr_agrunt_tug_break_force)) * 3);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_tug_break_force);
-	t0 = QI(qbi::max_(1.0f, F(OFS_RETURN)) * 3.0f);
+	t0 = QI(qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_tug_break_force)) * 3.0f);
 	grip = qbi::min_(6000.0f, QF(t0));
 	// return ragdolltug(g, pl, h, 6, VR_AG_TugGripAt(g, g.vr_ag_prop), VR_AG_TugDownBack(g), grip);
-	QSETV(OFS_RETURN, qc::VR_AG_TugGripAt(g_, QI(E(g_)->vr_ag_prop.bits ())));
-	v0 = QV(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_AG_TugDownBack(g_);
-	return qc::ragdolltug(g_, pl, h, 6.0f, v0, F(OFS_RETURN), grip);
+	v0 = qc::VR_AG_TugGripAt(g_, QI(E(g_)->vr_ag_prop.bits ()));
+	return qc::ragdolltug(g_, pl, h, 6.0f, v0, qc::VR_AG_TugDownBack(g_), grip);
 }
 
 // vr_armedgrunt_play.qc:269
@@ -609,11 +580,9 @@ float VR_AG_TugShare (int g_)
 	const FnFrame frame (fnum::VR_AG_TugShare);
 	float ease, t0;
 	// float ease = min(1, max(0, cvar_hget(cvarh_vr_agrunt_tug_hurt_ease)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_tug_hurt_ease);
-	ease = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	ease = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_tug_hurt_ease)));
 	// return 1 - ease * (1 - min(1, max(0, VR_AG_HealthShare(g))));
-	F(OFS_RETURN) = qc::VR_AG_HealthShare(g_);
-	t0 = 1.0f - qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	t0 = 1.0f - qbi::min_(1.0f, qbi::max_(0.0f, qc::VR_AG_HealthShare(g_)));
 	return 1.0f - (ease * t0);
 }
 
@@ -694,8 +663,7 @@ int VR_AG_TugReadout (int g_)
 		}
 		else
 		{
-			F(OFS_RETURN) = qc::VR_AG_HealthShare(g_);
-			t0 = F(OFS_RETURN);
+			t0 = qc::VR_AG_HealthShare(g_);
 			t0 = t0 <= qbi::cvar_hget(G->cvarh_vr_agrunt_tug_hurt);
 			if (QI(t0))
 			{
@@ -739,19 +707,18 @@ int VR_AG_TugReadout (int g_)
 	// cap > 0 ? sprintf(" (it wrenches free at %.1f)", cap) : "");
 	if (cap > 0.0f)
 	{
-		t1 = QBUILTINF(qb::sprintf, QSTR(71810, " (it wrenches free at %.1f)"), cap);
+		t1 = bi::sprintf (QSTRS(71810, " (it wrenches free at %.1f)"), cap).bits ();
 		ternary_77510 = QI(t1);
 	}
 	else
 	{
 		ternary_77510 = QSTR(53425, "");
 	}
-	s = QBUILTINI(qb::sprintf, QSTR(71807, "TUG%s%s: %.2f s%s"), ternary_77508, ternary_77509, t0, ternary_77510);
+	s = bi::sprintf (QSTRS(71807, "TUG%s%s: %.2f s%s"), ternary_77508, ternary_77509, t0, ternary_77510).id ();
 	// VR_AG_TugLimits(g, g.vr_ag_tug_two ? min(1, max(0.05, cvar_hget(cvarh_vr_agrunt_tug_two_hand_ease))) : 1);
 	if (E(g_)->vr_ag_tug_two != 0.0f)
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_tug_two_hand_ease);
-		t0 = qbi::min_(1.0f, qbi::max_(0.0500000007f, F(OFS_RETURN)));
+		t0 = qbi::min_(1.0f, qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_agrunt_tug_two_hand_ease)));
 		ternary_77511 = t0;
 	}
 	else
@@ -762,19 +729,19 @@ int VR_AG_TugReadout (int g_)
 	// vr_ag_tug_fstretch, vr_ag_tl_brk, vr_ag_tl_snap > 0 ? sprintf(", yank %.0f", vr_ag_tl_snap) : "");
 	if (G->vr_ag_tl_snap > 0.0f)
 	{
-		t0 = QBUILTINF(qb::sprintf, QSTR(71812, ", yank %.0f"), G->vr_ag_tl_snap);
+		t0 = bi::sprintf (QSTRS(71812, ", yank %.0f"), G->vr_ag_tl_snap).bits ();
 		ternary_77512 = QI(t0);
 	}
 	else
 	{
 		ternary_77512 = QSTR(53425, "");
 	}
-	s = QBUILTINI(qb::sprintf, QSTR(71811, "%s\npull %.0f N (hold %.0f, stretch %.0f) / break %.0f N%s"), s, G->vr_ag_tug_force, G->vr_ag_tug_fjoint, G->vr_ag_tug_fstretch, G->vr_ag_tl_brk, ternary_77512);
+	s = bi::sprintf (QSTRS(71811, "%s\npull %.0f N (hold %.0f, stretch %.0f) / break %.0f N%s"), s, G->vr_ag_tug_force, G->vr_ag_tug_fjoint, G->vr_ag_tug_fstretch, G->vr_ag_tl_brk, ternary_77512).id ();
 	// s = sprintf("%s\nover %.0f N: kept %.2f / %.2f s", s, vr_ag_tl_least, g.vr_ag_tug_held, vr_ag_tl_hold);
-	s = QBUILTINI(qb::sprintf, QSTR(71813, "%s\nover %.0f N: kept %.2f / %.2f s"), s, G->vr_ag_tl_least, E(g_)->vr_ag_tug_held, G->vr_ag_tl_hold);
+	s = bi::sprintf (QSTRS(71813, "%s\nover %.0f N: kept %.2f / %.2f s"), s, G->vr_ag_tl_least, E(g_)->vr_ag_tug_held, G->vr_ag_tl_hold).id ();
 	// min(1, g.vr_ag_tug_prog) * 100);
 	t0 = qbi::min_(1.0f, E(g_)->vr_ag_tug_prog) * 100.0f;
-	s = QBUILTINI(qb::sprintf, QSTR(71814, "%s\nimpulse %.0f / %.0f N s; progress %.0f%%"), s, E(g_)->vr_ag_tug_imp, G->vr_ag_tl_need, t0);
+	s = bi::sprintf (QSTRS(71814, "%s\nimpulse %.0f / %.0f N s; progress %.0f%%"), s, E(g_)->vr_ag_tug_imp, G->vr_ag_tl_need, t0).id ();
 	// float d = pl ? ragdolltug(g, pl, h, 7) : -1;
 	if (pl)
 	{
@@ -816,14 +783,13 @@ int VR_AG_TugReadout (int g_)
 	{
 		ternary_77519 = -1.0f;
 	}
-	s = QBUILTINI(qb::sprintf, QSTR(71815, "%s\nhand %.1f / let go %.1f cm"), s, ternary_77518, ternary_77519);
+	s = bi::sprintf (QSTRS(71815, "%s\nhand %.1f / let go %.1f cm"), s, ternary_77518, ternary_77519).id ();
 	// return sprintf("%s\nits grip x%.2f: health %.0f%% (badly hurt at %.0f%%), %s", s, VR_AG_TugShare(g),
-	F(OFS_RETURN) = qc::VR_AG_TugShare(g_);
 	// VR_AG_HealthShare(g) * 100, cvar_hget(cvarh_vr_agrunt_tug_hurt) * 100, hurt);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_AG_TugShare(g_);
 	t1 = qc::VR_AG_HealthShare(g_) * 100.0f;
 	t2 = qbi::cvar_hget(G->cvarh_vr_agrunt_tug_hurt) * 100.0f;
-	return QBUILTINI(qb::sprintf, QSTR(71816, "%s\nits grip x%.2f: health %.0f%% (badly hurt at %.0f%%), %s"), s, t0, t1, t2, hurt);
+	return bi::sprintf (QSTRS(71816, "%s\nits grip x%.2f: health %.0f%% (badly hurt at %.0f%%), %s"), s, t0, t1, t2, hurt).id ();
 }
 
 // vr_armedgrunt_play.qc:338
@@ -885,8 +851,7 @@ int VR_AG_TugBreak (int g_, float f, float dt)
 	// vr_ag_tug_force = f;
 	G->vr_ag_tug_force = f;
 	// g.vr_ag_tug_peak = max(g.vr_ag_tug_peak, f);
-	F(OFS_RETURN) = qbi::max_(E(g_)->vr_ag_tug_peak, f);
-	Ent (g_).set (&qfields::vr_ag_tug_peak, F(OFS_RETURN));
+	Ent (g_).set (&qfields::vr_ag_tug_peak, qbi::max_(E(g_)->vr_ag_tug_peak, f));
 	// if(f >= least)
 	if (f >= least)
 	{
@@ -900,11 +865,9 @@ int VR_AG_TugBreak (int g_, float f, float dt)
 	}
 	else
 	{
-		F(OFS_RETURN) = qbi::max_(0.0f, E(g_)->vr_ag_tug_held - (dt * 2.0f));
-		Ent (g_).set (&qfields::vr_ag_tug_held, F(OFS_RETURN));
+		Ent (g_).set (&qfields::vr_ag_tug_held, qbi::max_(0.0f, E(g_)->vr_ag_tug_held - (dt * 2.0f)));
 		// g.vr_ag_tug_imp = max(0, g.vr_ag_tug_imp - need * 0.5 * dt);
-		F(OFS_RETURN) = qbi::max_(0.0f, E(g_)->vr_ag_tug_imp - ((need * 0.5f) * dt));
-		Ent (g_).set (&qfields::vr_ag_tug_imp, F(OFS_RETURN));
+		Ent (g_).set (&qfields::vr_ag_tug_imp, qbi::max_(0.0f, E(g_)->vr_ag_tug_imp - ((need * 0.5f) * dt)));
 		// g.vr_ag_tug_prog = min(g.vr_ag_tug_imp / need, hold > 0 ? g.vr_ag_tug_held / hold : 1);
 	}
 	t0 = E(g_)->vr_ag_tug_imp / need;
@@ -918,8 +881,7 @@ int VR_AG_TugBreak (int g_, float f, float dt)
 	{
 		ternary_77509 = 1.0f;
 	}
-	F(OFS_RETURN) = qbi::min_(t0, ternary_77509);
-	Ent (g_).set (&qfields::vr_ag_tug_prog, F(OFS_RETURN));
+	Ent (g_).set (&qfields::vr_ag_tug_prog, qbi::min_(t0, ternary_77509));
 	// if(snap > 0 && f >= brk * snap)
 	t0 = snap > 0.0f;
 	if (QI(t0))
@@ -929,7 +891,7 @@ int VR_AG_TugBreak (int g_, float f, float dt)
 	if (t0 && QF(t1))
 	{
 		// return sprintf("torn out of its hand by a yank (%.0f N)", f);
-		return QBUILTINI(qb::sprintf, QSTR(71822, "torn out of its hand by a yank (%.0f N)"), f);
+		return bi::sprintf (QSTRS(71822, "torn out of its hand by a yank (%.0f N)"), f).id ();
 	}
 	// if(g.vr_ag_tug_held < hold)
 	if (E(g_)->vr_ag_tug_held < hold)
@@ -941,13 +903,13 @@ int VR_AG_TugBreak (int g_, float f, float dt)
 	if (f >= brk)
 	{
 		// return sprintf("torn out of its hand (%.0f N, pulled %.2f s)", f, g.vr_ag_tug_held);
-		return QBUILTINI(qb::sprintf, QSTR(71823, "torn out of its hand (%.0f N, pulled %.2f s)"), f, E(g_)->vr_ag_tug_held);
+		return bi::sprintf (QSTRS(71823, "torn out of its hand (%.0f N, pulled %.2f s)"), f, E(g_)->vr_ag_tug_held).id ();
 	}
 	// if(g.vr_ag_tug_imp >= need)
 	if (E(g_)->vr_ag_tug_imp >= need)
 	{
 		// return sprintf("pulled out of its hand (%.0f N s, pulled %.2f s)", g.vr_ag_tug_imp, g.vr_ag_tug_held);
-		return QBUILTINI(qb::sprintf, QSTR(71824, "pulled out of its hand (%.0f N s, pulled %.2f s)"), E(g_)->vr_ag_tug_imp, E(g_)->vr_ag_tug_held);
+		return bi::sprintf (QSTRS(71824, "pulled out of its hand (%.0f N s, pulled %.2f s)"), E(g_)->vr_ag_tug_imp, E(g_)->vr_ag_tug_held).id ();
 	}
 	// return "";
 	return QSTR(53425, "");
@@ -969,14 +931,14 @@ glm::vec3 VR_AG_TugGripAt (int g_, int p)
 	{
 		ternary = 0.0f;
 	}
-	hv = QBUILTINV(qb::weapondrawnpose, g_, ternary, 36.0f);
+	hv = bi::weapondrawnpose (Ent (g_), ternary, 36.0f);
 	// if(hv_x >= 0)
 	if (hv.x >= 0.0f)
 	{
 		// vector at = ragdollpoint(g, hv_x, '0 0 0', 2);
-		at = QBUILTINV(qb::ragdollpoint, g_, hv.x, glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
+		at = bi::ragdollpoint (Ent (g_), hv.x, glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
 		// VR_AG_Log(sprintf("tug grip: its hand bone %g at %v (its weapon at %v)", hv_x, at, p.origin));
-		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71825, "tug grip: its hand bone %g at %v (its weapon at %v)"), hv.x, at, E(p)->origin)));
+		qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71825, "tug grip: its hand bone %g at %v (its weapon at %v)"), hv.x, at, E(p)->origin).bits ()));
 		// if(at != '0 0 0')
 		if (qvne(at, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
@@ -1118,7 +1080,7 @@ void VR_AG_TugLetGoOne (int g_, int pl, float hh, int why)
 	Ent (g_).set (&qfields::vr_ag_tug_two, 0.0f);
 	// VR_AG_Log(sprintf("tug: hand %g let go (%s), hand %g holds on", hh, why, VR_AG_OtherHand(hh)));
 	F(OFS_RETURN) = qc::VR_AG_OtherHand(hh);
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71826, "tug: hand %g let go (%s), hand %g holds on"), hh, why, F(OFS_RETURN))));
+	qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71826, "tug: hand %g let go (%s), hand %g holds on"), hh, why, F(OFS_RETURN)).bits ()));
 	// };
 }
 
@@ -1180,8 +1142,7 @@ float VR_AG_TugJoin (int g_, int pl, float h)
 		return G->TRUE_;
 	}
 	// float grip = min(6000, max(1, cvar_hget(cvarh_vr_agrunt_tug_break_force)) * 3);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_tug_break_force);
-	t0 = qbi::max_(1.0f, F(OFS_RETURN)) * 3.0f;
+	t0 = qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_tug_break_force)) * 3.0f;
 	grip = qbi::min_(6000.0f, t0);
 	// float dn = g.vr_ag_tug_down > 0; // (a downed one's hold: ragdolltug 6, its arm's pull in N)
 	dn = E(g_)->vr_ag_tug_down > 0.0f;
@@ -1194,9 +1155,8 @@ float VR_AG_TugJoin (int g_, int pl, float h)
 	{
 		ternary_77507 = 0.0f;
 	}
-	QSETV(OFS_RETURN, qc::VR_AG_TugGripAt(g_, p));
 	// dn ? VR_AG_TugDownBack(g) : cvar_hget(cvarh_vr_agrunt_tug_strength), grip))
-	v0 = QV(OFS_RETURN);
+	v0 = qc::VR_AG_TugGripAt(g_, p);
 	if (dn != 0.0f)
 	{
 		t0 = qc::VR_AG_TugDownBack(g_);
@@ -1219,13 +1179,13 @@ float VR_AG_TugJoin (int g_, int pl, float h)
 	// vlen(VRGetEntHandPos(pl, h) - p.origin)));
 	v4 = (E(pl)->handpos * float(h != G->cVR_OffHand)) + (E(pl)->offhandpos * float(h == G->cVR_OffHand));
 	F(OFS_RETURN) = qbi::vlen(v4 - E(p)->origin);
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71828, "tug: hand %g joins hand %g, %.1f units from its weapon"), h, E(g_)->vr_ag_tug_hand, F(OFS_RETURN))));
+	qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71828, "tug: hand %g joins hand %g, %.1f units from its weapon"), h, E(g_)->vr_ag_tug_hand, F(OFS_RETURN)).bits ()));
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// self = pl;
 	G->self = Ent (pl);
 	// haptic(h, 0, 0.1, 80, 0.6);
-	QBUILTIN(qb::haptic, h, 0.0f, 0.100000001f, 80.0f, 0.600000024f);
+	bi::haptic (h, 0.0f, 0.100000001f, 80.0f, 0.600000024f);
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return TRUE;
@@ -1248,7 +1208,7 @@ float VR_AG_TugRagFrame (int g_, int p, int pl, float h)
 	{
 		t1 = E(g_)->vr_ag_tug_down > 0.0f;
 	}
-	t0 = (t0 && t1) && !QBUILTINF(qb::isragdoll, g_);
+	t0 = (t0 && t1) && !bi::isragdoll (Ent (g_));
 	t1 = E(g_)->vr_ag_prop.bits ();
 	if (t0 && t1)
 	{
@@ -1314,14 +1274,12 @@ float VR_AG_TugRagFrame (int g_, int p, int pl, float h)
 	if (E(g_)->vr_ag_tug_two != 0.0f)
 	{
 		// float f2 = VR_AG_TugPull(g, pl, VR_AG_OtherHand(h));
-		F(OFS_RETURN) = qc::VR_AG_OtherHand(h);
-		f2 = qc::VR_AG_TugPull(g_, pl, F(OFS_RETURN));
+		f2 = qc::VR_AG_TugPull(g_, pl, qc::VR_AG_OtherHand(h));
 		// if(f2 < 0)
 		if (f2 < 0.0f)
 		{
 			// VR_AG_TugLetGoOne(g, pl, VR_AG_OtherHand(h), "its hold lost");
-			F(OFS_RETURN) = qc::VR_AG_OtherHand(h);
-			qc::VR_AG_TugLetGoOne(g_, pl, F(OFS_RETURN), QSTR(71832, "its hold lost"));
+			qc::VR_AG_TugLetGoOne(g_, pl, qc::VR_AG_OtherHand(h), QSTR(71832, "its hold lost"));
 			// else
 			// f = f + f2 * max(0, cvar_hget(cvarh_vr_agrunt_tug_two_hand_mult));
 		}
@@ -1330,8 +1288,7 @@ float VR_AG_TugRagFrame (int g_, int p, int pl, float h)
 			t0 = f2 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_tug_two_hand_mult));
 			f = f + t0;
 			// vr_ag_tug_ease = min(1, max(0.05, cvar_hget(cvarh_vr_agrunt_tug_two_hand_ease)));
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_tug_two_hand_ease);
-			G->vr_ag_tug_ease = qbi::min_(1.0f, qbi::max_(0.0500000007f, F(OFS_RETURN)));
+			G->vr_ag_tug_ease = qbi::min_(1.0f, qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_agrunt_tug_two_hand_ease)));
 			// vr_ag_tug_fjoint = fj;
 		}
 		G->vr_ag_tug_fjoint = fj;
@@ -1397,7 +1354,7 @@ float VR_AG_TugRagFrame (int g_, int p, int pl, float h)
 		// VR_AG_TugEnd(g, TRUE, g.vr_ag_tug_two ? strcat(won, ", both hands") : won);
 		if (E(g_)->vr_ag_tug_two != 0.0f)
 		{
-			t0 = QBUILTINF(qb::strcat, won, QSTR(71809, ", both hands"));
+			t0 = bi::strcat (Str (won), QSTRS(71809, ", both hands")).bits ();
 			ternary = QI(t0);
 		}
 		else
@@ -1411,13 +1368,11 @@ float VR_AG_TugRagFrame (int g_, int p, int pl, float h)
 		return G->TRUE_;
 	}
 	// float brk = max(1, cvar_hget(cvarh_vr_agrunt_tug_break_force)) * VR_AG_TugShare(g) * ease;
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_tug_break_force);
-	t0 = qbi::max_(1.0f, F(OFS_RETURN));
+	t0 = qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_tug_break_force));
 	t0 = t0 * qc::VR_AG_TugShare(g_);
 	brk = t0 * ease;
 	// ragdolltug(g, pl, h, 10, '0 0 0', min(2, f / brk));
-	F(OFS_RETURN) = qbi::min_(2.0f, f / brk);
-	qc::ragdolltug(g_, pl, h, 10.0f, glm::vec3(0.0f, 0.0f, 0.0f), F(OFS_RETURN), F(OFS_PARM6));
+	qc::ragdolltug(g_, pl, h, 10.0f, glm::vec3(0.0f, 0.0f, 0.0f), qbi::min_(2.0f, f / brk), F(OFS_PARM6));
 	// float cap = cvar_hget(cvarh_vr_agrunt_tug_hold_max);
 	cap = qbi::cvar_hget(G->cvarh_vr_agrunt_tug_hold_max);
 	// if(cap > 0 && time - g.vr_ag_tug_since >= cap)
@@ -1454,22 +1409,20 @@ float VR_AG_TugRagFrame (int g_, int p, int pl, float h)
 			{
 				ternary_77518 = QSTR(53425, "");
 			}
-			qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71833, "tug: pull %.0f N (joint %.0f, stretch %.0f), held %.2f s, %...."), f, G->vr_ag_tug_fjoint, G->vr_ag_tug_fstretch, E(g_)->vr_ag_tug_held, E(g_)->vr_ag_tug_imp, ternary_77518)));
+			qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71833, "tug: pull %.0f N (joint %.0f, stretch %.0f), held %.2f s, %...."), f, G->vr_ag_tug_fjoint, G->vr_ag_tug_fstretch, E(g_)->vr_ag_tug_held, E(g_)->vr_ag_tug_imp, ternary_77518).bits ()));
 		}
 		// entity oldself = self;
 		oldself = G->self.ofs ();
 		// self = pl;
 		G->self = Ent (pl);
 		// haptic(h, 0, 0.1, 40 + 140 * gain, 0.25 + 0.75 * gain);
-		QBUILTIN(qb::haptic, h, 0.0f, 0.100000001f, 40.0f + (140.0f * gain), 0.25f + (0.75f * gain));
+		bi::haptic (h, 0.0f, 0.100000001f, 40.0f + (140.0f * gain), 0.25f + (0.75f * gain));
 		// if(random() < 0.3 + 0.5 * gain)
-		F(OFS_RETURN) = qbi::random();
-		if (F(OFS_RETURN) < (0.300000012f + (0.5f * gain)))
+		if (qbi::random() < (0.300000012f + (0.5f * gain)))
 		{
 			// handimpact(h, 0.5 + 2 * gain, normalize(g.origin + '0 0 16' - VRGetEntHandPos(pl, h)));
 			t0 = 0.5f + (2.0f * gain);
-			QSETV(OFS_RETURN, qbi::normalize((E(g_)->origin + glm::vec3(0.0f, 0.0f, 16.0f)) - ((E(pl)->handpos * float(h != G->cVR_OffHand)) + (E(pl)->offhandpos * float(h == G->cVR_OffHand)))));
-			QBUILTIN(qb::handimpact, h, t0, QV(OFS_RETURN));
+			bi::handimpact (h, t0, qbi::normalize((E(g_)->origin + glm::vec3(0.0f, 0.0f, 16.0f)) - ((E(pl)->handpos * float(h != G->cVR_OffHand)) + (E(pl)->offhandpos * float(h == G->cVR_OffHand)))));
 		}
 		// self = oldself;
 		G->self = Ent (oldself);
@@ -1492,7 +1445,7 @@ void VR_AG_RagProp (int g_, int p)
 		return;
 	}
 	// if(isragdoll(g) && VR_AG_DrawnFrame(p))
-	t0 = QBUILTINF(qb::isragdoll, g_);
+	t0 = bi::isragdoll (Ent (g_));
 	t4 = t0 != 0.0f;
 	if (QI(t4))
 	{
@@ -1509,7 +1462,7 @@ void VR_AG_RagProp (int g_, int p)
 		{
 			ternary = 0.0f;
 		}
-		hv = QBUILTINV(qb::weapondrawnpose, g_, ternary, 36.0f);
+		hv = bi::weapondrawnpose (Ent (g_), ternary, 36.0f);
 		// float hb = hv_x;
 		hb = hv.x;
 		// p.vr_ag_rb = hb >= 0 ? hb + 1 : (p.vr_ag_rb ? p.vr_ag_rb : ragdollbone(g, p.origin) + 1);
@@ -1525,7 +1478,7 @@ void VR_AG_RagProp (int g_, int p)
 			}
 			else
 			{
-				ternary_77507 = QBUILTINF(qb::ragdollbone, g_, E(p)->origin) + 1.0f;
+				ternary_77507 = bi::ragdollbone (Ent (g_), E(p)->origin) + 1.0f;
 			}
 			ternary_77506 = ternary_77507;
 		}
@@ -1539,7 +1492,7 @@ void VR_AG_RagProp (int g_, int p)
 		// p.angles_x = -da_x;
 		QSETF(p, fld::angles, 666897, 0.0f - da.x);
 		// setorigin(p, vr_ag_df_o);
-		QBUILTIN(qb::setorigin, p, G->vr_ag_df_o);
+		bi::setorigin (Ent (p), G->vr_ag_df_o);
 		// p.vr_ag_rbo = '0 0 0'; // (taken again from here if it is ever not drawn)
 		Ent (p).set (&qfields::vr_ag_rbo, glm::vec3(0.0f, 0.0f, 0.0f));
 		// p.vr_ag_rbf = '0 0 0';
@@ -1557,7 +1510,7 @@ void VR_AG_RagProp (int g_, int p)
 		}
 		else
 		{
-			ternary_77512 = QBUILTINF(qb::ragdollbone, g_, E(p)->origin);
+			ternary_77512 = bi::ragdollbone (Ent (g_), E(p)->origin);
 		}
 		b = ternary_77512;
 		// if(b < 0)
@@ -1589,23 +1542,20 @@ void VR_AG_RagProp (int g_, int p)
 		// p.vr_ag_rb = b + 1;
 		Ent (p).set (&qfields::vr_ag_rb, b + 1.0f);
 		// p.vr_ag_rbo = ragdollpoint(g, b, p.origin, 0);
-		QBUILTIN(qb::ragdollpoint, g_, b, E(p)->origin, 0.0f);
-		Ent (p).set (&qfields::vr_ag_rbo, QV(OFS_RETURN));
+		Ent (p).set (&qfields::vr_ag_rbo, bi::ragdollpoint (Ent (g_), b, E(p)->origin, 0.0f));
 		// p.vr_ag_rbf = ragdollpoint(g, b, p.origin + fw0 * 16, 0);
-		QBUILTIN(qb::ragdollpoint, g_, b, E(p)->origin + (fw0 * 16.0f), 0.0f);
-		Ent (p).set (&qfields::vr_ag_rbf, QV(OFS_RETURN));
+		Ent (p).set (&qfields::vr_ag_rbf, bi::ragdollpoint (Ent (g_), b, E(p)->origin + (fw0 * 16.0f), 0.0f));
 		// p.vr_ag_rbu = ragdollpoint(g, b, p.origin + up0 * 16, 0);
-		QBUILTIN(qb::ragdollpoint, g_, b, E(p)->origin + (up0 * 16.0f), 0.0f);
-		Ent (p).set (&qfields::vr_ag_rbu, QV(OFS_RETURN));
+		Ent (p).set (&qfields::vr_ag_rbu, bi::ragdollpoint (Ent (g_), b, E(p)->origin + (up0 * 16.0f), 0.0f));
 	}
 	// float bone = p.vr_ag_rb - 1;
 	bone = E(p)->vr_ag_rb - 1.0f;
 	// vector o = ragdollpoint(g, bone, p.vr_ag_rbo, 1);
-	o = QBUILTINV(qb::ragdollpoint, g_, bone, E(p)->vr_ag_rbo, 1.0f);
+	o = bi::ragdollpoint (Ent (g_), bone, E(p)->vr_ag_rbo, 1.0f);
 	// vector fw = normalize(ragdollpoint(g, bone, p.vr_ag_rbf, 1) - o);
-	fw = qbi::normalize(QBUILTINV(qb::ragdollpoint, g_, bone, E(p)->vr_ag_rbf, 1.0f) - o);
+	fw = qbi::normalize(bi::ragdollpoint (Ent (g_), bone, E(p)->vr_ag_rbf, 1.0f) - o);
 	// vector up = normalize(ragdollpoint(g, bone, p.vr_ag_rbu, 1) - o);
-	up = qbi::normalize(QBUILTINV(qb::ragdollpoint, g_, bone, E(p)->vr_ag_rbu, 1.0f) - o);
+	up = qbi::normalize(bi::ragdollpoint (Ent (g_), bone, E(p)->vr_ag_rbu, 1.0f) - o);
 	// up = normalize(up - fw * (up * fw));
 	up = qbi::normalize(up - (fw * qdot(up, fw)));
 	// if(fw == '0 0 0' || up == '0 0 0')
@@ -1623,7 +1573,7 @@ void VR_AG_RagProp (int g_, int p)
 	// p.angles_x = -a_x;
 	QSETF(p, fld::angles, 667015, 0.0f - a.x);
 	// setorigin(p, o);
-	QBUILTIN(qb::setorigin, p, o);
+	bi::setorigin (Ent (p), o);
 	// };
 }
 
@@ -1671,7 +1621,7 @@ float VR_AG_TugBegin (int g_, int pl, float h)
 		// vr_ag_tug_why = why;
 		G->vr_ag_tug_why = game::Str (why);
 		// VR_AG_Log(sprintf("grabbed at once (%s)", why));
-		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71835, "grabbed at once (%s)"), why)));
+		qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71835, "grabbed at once (%s)"), why).bits ()));
 		// return FALSE;
 		return 0.0f;
 	}
@@ -1726,7 +1676,7 @@ float VR_AG_TugBegin (int g_, int pl, float h)
 		}
 		G->vr_ag_tug_why = game::Str (ternary_77506);
 		// VR_AG_Log(sprintf("grabbed at once (%s)", vr_ag_tug_why));
-		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71835, "grabbed at once (%s)"), G->vr_ag_tug_why)));
+		qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71835, "grabbed at once (%s)"), G->vr_ag_tug_why).bits ()));
 		// return FALSE;
 		return 0.0f;
 	}
@@ -1756,18 +1706,17 @@ float VR_AG_TugBegin (int g_, int pl, float h)
 	if (eased != 0.0f)
 	{
 		// VR_AG_Log(sprintf("tug on it %s begun by %s (hand %g): its pull back %.0f N, times eased %g", VR_AG_Shaky(g),
-		I(OFS_RETURN) = qc::VR_AG_Shaky(g_);
 		// pl.netname, h, VR_AG_TugDownBack(g), eased));
-		t0 = QI(F(OFS_RETURN));
+		t0 = QI(QF (qc::VR_AG_Shaky(g_)));
 		F(OFS_RETURN) = qc::VR_AG_TugDownBack(g_);
-		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71837, "tug on it %s begun by %s (hand %g): its pull back %.0f N, ti..."), t0, E(pl)->netname.bits (), h, F(OFS_RETURN), eased)));
+		qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71837, "tug on it %s begun by %s (hand %g): its pull back %.0f N, ti..."), t0, E(pl)->netname.bits (), h, F(OFS_RETURN), eased).bits ()));
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// cvar_hget(cvarh_vr_agrunt_tug_break_force), cvar_hget(cvarh_vr_agrunt_tug_break_impulse)));
 	t0 = QI(qbi::cvar_hget(G->cvarh_vr_agrunt_tug_break_force));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_tug_break_impulse);
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71838, "tug begun by %s (hand %g): break %g N or %g N s"), E(pl)->netname.bits (), h, t0, F(OFS_RETURN))));
+	qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71838, "tug begun by %s (hand %g): break %g N or %g N s"), E(pl)->netname.bits (), h, t0, F(OFS_RETURN)).bits ()));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -1843,8 +1792,7 @@ float VR_AG_TugFrame (int g_, int p)
 		return G->TRUE_;
 	}
 	// if(VR_AG_HealthShare(g) <= cvar_hget(cvarh_vr_agrunt_tug_hurt))
-	F(OFS_RETURN) = qc::VR_AG_HealthShare(g_);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_AG_HealthShare(g_);
 	t0 = t0 <= qbi::cvar_hget(G->cvarh_vr_agrunt_tug_hurt);
 	if (QI(t0))
 	{
@@ -1936,7 +1884,7 @@ void VR_AG_Parried (int attacker, int targ)
 		{
 			ternary = QSTR(71840, "its fist");
 		}
-		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71839, "its blow parried (%s)"), ternary)));
+		qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71839, "its blow parried (%s)"), ternary).bits ()));
 	}
 	// if(!attacker.vr_ag || !attacker.vr_ag_prop || attacker.health <= 0 || attacker.vr_eshove_striking ||
 	t0 = !E(attacker)->vr_ag;
@@ -2019,7 +1967,7 @@ void VR_AG_PlayPrecache ()
 	const FnFrame frame (fnum::VR_AG_PlayPrecache);
 	float i;
 	// precache_sound("zombie/z_hit.wav"); // (its headbutt)
-	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// for(i = 1; i <= 4; i++)
 	i = 1.0f;
 	for (;;)
@@ -2027,11 +1975,11 @@ void VR_AG_PlayPrecache ()
 		frame.loop ();
 		if (!(i <= 4.0f)) break;
 		// precache_sound(sprintf("vr/phys/metal_h%g.wav", i));
-		QBUILTIN(qb::precache_sound, QBUILTINF(qb::sprintf, QSTR(71842, "vr/phys/metal_h%g.wav"), i));
+		bi::precache_sound (bi::sprintf (QSTRS(71842, "vr/phys/metal_h%g.wav"), i));
 		// precache_sound(sprintf("vr/phys/metal_m%g.wav", i));
-		QBUILTIN(qb::precache_sound, QBUILTINF(qb::sprintf, QSTR(71843, "vr/phys/metal_m%g.wav"), i));
+		bi::precache_sound (bi::sprintf (QSTRS(71843, "vr/phys/metal_m%g.wav"), i));
 		// precache_sound(sprintf("vr/phys/wood_h%g.wav", i));
-		QBUILTIN(qb::precache_sound, QBUILTINF(qb::sprintf, QSTR(71844, "vr/phys/wood_h%g.wav"), i));
+		bi::precache_sound (bi::sprintf (QSTRS(71844, "vr/phys/wood_h%g.wav"), i));
 		// }
 		i = i + 1.0f;
 	}
@@ -2082,8 +2030,7 @@ void VR_AG_DisarmTry (int g_, int by, float outcome)
 	// VR_Provoke(g, by);
 	qc::VR_Provoke(g_, by);
 	// float stagger = min(3, max(0, cvar_hget(cvarh_vr_agrunt_disarm_stagger)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_disarm_stagger);
-	stagger = qbi::min_(3.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	stagger = qbi::min_(3.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_disarm_stagger)));
 	// if(outcome == VR_AG_TRY_DISARMED && stagger > 0)
 	if ((outcome == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (stagger > 0.0f))
 	{
@@ -2130,9 +2077,8 @@ void VR_AG_DisarmFeedback (int g_, float wid)
 	}
 	kind = ternary;
 	// vr_ag_feedback = sprintf("vr/phys/%s%g.wav", kind, 1 + min(3, floor(random() * 4)));
-	F(OFS_RETURN) = qbi::floor(qbi::random() * 4.0f);
-	t0 = 1.0f + qbi::min_(3.0f, F(OFS_RETURN));
-	G->vr_ag_feedback = game::Str (QBUILTINI(qb::sprintf, QSTR(71848, "vr/phys/%s%g.wav"), kind, t0));
+	t0 = 1.0f + qbi::min_(3.0f, qbi::floor(qbi::random() * 4.0f));
+	G->vr_ag_feedback = game::Str (bi::sprintf (QSTRS(71848, "vr/phys/%s%g.wav"), kind, t0).id ());
 	// sound(g, CHAN_AUTO, vr_ag_feedback, 1, ATTN_NORM);
 	qc::sound(g_, G->cVR_OffHand, G->vr_ag_feedback.id (), 1.0f, G->TRUE_);
 	// vr_ag_feedbacks = vr_ag_feedbacks + 1;
@@ -2147,7 +2093,7 @@ void VR_AG_DisarmFeedback (int g_, float wid)
 		qc::sound(g_, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 	}
 	// VR_AG_Log(sprintf("disarm feedback: %s", vr_ag_feedback));
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71849, "disarm feedback: %s"), G->vr_ag_feedback)));
+	qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71849, "disarm feedback: %s"), G->vr_ag_feedback).bits ()));
 	// };
 }
 
@@ -2254,14 +2200,14 @@ float VR_AG_DrawnFrame (int p)
 	const FnFrame frame (fnum::VR_AG_DrawnFrame);
 	bool t0;
 	// if(agdrawnframe(p)) // (its origin, forward and up into vr_ag_df_o, _fw, _up)
-	t0 = QBUILTINF(qb::agdrawnframe, p) != 0.0f;
+	t0 = bi::agdrawnframe (Ent (p)) != 0.0f;
 	if (t0)
 	{
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// makevectors(p.v_angle);
-	QBUILTIN(qb::makevectors, E(p)->v_angle);
+	bi::makevectors (E(p)->v_angle);
 	// vr_ag_df_o = p.origin;
 	G->vr_ag_df_o = E(p)->origin;
 	// vr_ag_df_fw = v_forward;
@@ -2315,7 +2261,7 @@ void VR_AG_WeaponLine (int p)
 	v0.z = (f.x * u.y) - (f.y * u.x);
 	rt = v0;
 	// vector size = agweaponextent(p); // (its ends into vr_ag_wx_back, _front)
-	size = QBUILTINV(qb::agweaponextent, p);
+	size = bi::agweaponextent (Ent (p));
 	// if(size_y > 1)
 	if (size.y > 1.0f)
 	{
@@ -2357,7 +2303,7 @@ void VR_AG_WeaponLine (int p)
 		return;
 	}
 	// makevectors(p.v_angle);
-	QBUILTIN(qb::makevectors, E(p)->v_angle);
+	bi::makevectors (E(p)->v_angle);
 	// vector m = weaponmuzzle(p);
 	m = qc::weaponmuzzle(p);
 	// if(vlen(m - p.origin) < 8 || vlen(m - p.origin) > 80)
@@ -2424,8 +2370,7 @@ float VR_AG_SwingBefore (int pl, float h)
 	}
 	// return max(vlen(b.mh_vfar_last), vlen(b.mh_vgrip_last));
 	t0 = qbi::vlen(E(b)->mh_vfar_last);
-	F(OFS_RETURN) = qbi::vlen(E(b)->mh_vgrip_last);
-	return qbi::max_(t0, F(OFS_RETURN));
+	return qbi::max_(t0, qbi::vlen(E(b)->mh_vgrip_last));
 }
 
 // vr_armedgrunt_play.qc:1113
@@ -2466,7 +2411,7 @@ float VR_AG_StrikeSpeed (int g_, int p, int pl, float h, float scale)
 	if ((G->time - last) < 0.300000012f)
 	{
 		// VR_AG_Log(sprintf("a blow on its weapon: this hand knocked one %.2f s ago (under 0.3)", time - last));
-		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71850, "a blow on its weapon: this hand knocked one %.2f s ago (unde..."), G->time - last)));
+		qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71850, "a blow on its weapon: this hand knocked one %.2f s ago (unde..."), G->time - last).bits ()));
 		// return FALSE;
 		return 0.0f;
 	}
@@ -2538,7 +2483,7 @@ float VR_AG_StrikeSpeed (int g_, int p, int pl, float h, float scale)
 			// vlen(hv) / VRMetersToUnits(), need));
 			t0 = qbi::vlen(hv);
 			t0 = t0 / qc::VRMetersToUnits();
-			qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71851, "a blow of %.1f m/s on its weapon (%.1f in the world): under ..."), sp, t0, need)));
+			qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71851, "a blow of %.1f m/s on its weapon (%.1f in the world): under ..."), sp, t0, need).bits ()));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -2558,19 +2503,18 @@ float VR_AG_StrikeSpeed (int g_, int p, int pl, float h, float scale)
 		}
 		else
 		{
-			F(OFS_RETURN) = qc::VR_AG_SwingBefore(pl, h);
-			if (F(OFS_RETURN) < (need * 0.5f))
+			if (qc::VR_AG_SwingBefore(pl, h) < (need * 0.5f))
 			{
 				// no = sprintf("a jolt, %.1f m/s the frame before", VR_AG_SwingBefore(pl, h));
 				F(OFS_RETURN) = qc::VR_AG_SwingBefore(pl, h);
-				no = QBUILTINI(qb::sprintf, QSTR(71852, "a jolt, %.1f m/s the frame before"), F(OFS_RETURN));
+				no = bi::sprintf (QSTRS(71852, "a jolt, %.1f m/s the frame before"), F(OFS_RETURN)).id ();
 			}
 			// if(no != "")
 		}
 		if (QI(QCPP_SNE(no, QSTR(53425, ""))))
 		{
 			// VR_AG_Log(sprintf("a blow of %.1f m/s on its weapon: not a strike (%s)", sp, no));
-			qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71853, "a blow of %.1f m/s on its weapon: not a strike (%s)"), sp, no)));
+			qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71853, "a blow of %.1f m/s on its weapon: not a strike (%s)"), sp, no).bits ()));
 			// return FALSE;
 			return 0.0f;
 		}
@@ -2671,7 +2615,7 @@ float VR_AG_TugStrike (int g_, int p)
 	// VR_AG_StrikeKnock(pl, oh);
 	qc::VR_AG_StrikeKnock(pl, oh);
 	// VR_AG_TugEnd(g, TRUE, sprintf("struck free by your other fist (%.1f m/s)", sp));
-	QBUILTIN(qb::sprintf, QSTR(71854, "struck free by your other fist (%.1f m/s)"), sp);
+	bi::sprintf (QSTRS(71854, "struck free by your other fist (%.1f m/s)"), sp);
 	qc::VR_AG_TugEnd(g_, G->TRUE_, QI(F(OFS_RETURN)));
 	// VR_AG_Yank(g, pl, h); // (its sound: VR_AG_DisarmFeedback)
 	qc::VR_AG_Yank(g_, pl, h);
@@ -2697,7 +2641,7 @@ float VR_AG_TugDisarm (int g_, int why)
 	// float h = VR_AG_TugWinHand(g, pl); // (both holding: the last placed)
 	h = qc::VR_AG_TugWinHand(g_, pl);
 	// VR_AG_TugEnd(g, TRUE, sprintf("%s, into your holding hand", why));
-	QBUILTIN(qb::sprintf, QSTR(71855, "%s, into your holding hand"), why);
+	bi::sprintf (QSTRS(71855, "%s, into your holding hand"), why);
 	qc::VR_AG_TugEnd(g_, G->TRUE_, QI(F(OFS_RETURN)));
 	// VR_AG_Yank(g, pl, h);
 	qc::VR_AG_Yank(g_, pl, h);
@@ -2712,7 +2656,7 @@ float VR_AG_WeaponStruck (int g_, int p)
 	const FnFrame frame (fnum::VR_AG_WeaponStruck);
 	float r;
 	// float r = agstruck(g, p);
-	r = QBUILTINF(qb::agstruck, g_, p);
+	r = bi::agstruck (Ent (g_), Ent (p));
 	// if(r >= 0)
 	if (r >= 0.0f)
 	{
@@ -2781,7 +2725,7 @@ float VR_AG_WeaponStruckQC (int g_, int p)
 		return 0.0f;
 	}
 	// float none = findradiusmoving(p.origin, 48 + VR_AG_LINE_REACH, 99) == world;
-	QBUILTIN(qb::findradiusmoving, E(p)->origin, 240.0f, 99.0f);
+	bi::findradiusmoving (E(p)->origin, 240.0f, 99.0f);
 	none = I(OFS_RETURN) == G->world.ofs ();
 	// if(quiet && share == 2)
 	if (quiet && (share == 2.0f))
@@ -2800,7 +2744,7 @@ float VR_AG_WeaponStruckQC (int g_, int p)
 	// vector mid = (vr_ag_wa + vr_ag_wb) * 0.5;
 	mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
 	// entity e = findradiusmoving(mid, 48, 99);
-	e = QBUILTINI(qb::findradiusmoving, mid, 48.0f, 99.0f);
+	e = bi::findradiusmoving (mid, 48.0f, 99.0f).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -2840,15 +2784,13 @@ float VR_AG_WeaponStruckQC (int g_, int p)
 		if (t0 && QF(t1))
 		{
 			// float reach = 5 + min(12, max(4, max(e.maxs_x, e.maxs_z)));
-			F(OFS_RETURN) = qbi::max_(E(e)->maxs.x, E(e)->maxs.z);
-			reach = 5.0f + qbi::min_(12.0f, qbi::max_(4.0f, F(OFS_RETURN)));
+			reach = 5.0f + qbi::min_(12.0f, qbi::max_(4.0f, qbi::max_(E(e)->maxs.x, E(e)->maxs.z)));
 			// if(VR_AG_SegDist(e.origin - e.velocity * frametime, e.origin, vr_ag_wa, vr_ag_wb) <= reach)
 			t0 = qc::VR_AG_SegDist(E(e)->origin - (E(e)->velocity * G->frametime), E(e)->origin, G->vr_ag_wa, G->vr_ag_wb) <= reach;
 			if (QI(t0))
 			{
 				// float mom = VR_Thrown_Mass(e) * vlen(e.velocity) / VRMetersToUnits();
-				F(OFS_RETURN) = qc::VR_Thrown_Mass(e);
-				t0 = F(OFS_RETURN);
+				t0 = qc::VR_Thrown_Mass(e);
 				t0 = t0 * qbi::vlen(E(e)->velocity);
 				mom = t0 / qc::VRMetersToUnits();
 				// e.vr_ag_knock_at = time;
@@ -2861,14 +2803,14 @@ float VR_AG_WeaponStruckQC (int g_, int p)
 					I(OFS_RETURN) = qc::VR_AG_Thrower(e);
 					// e.classname, mom));
 					t0 = F(OFS_RETURN);
-					QBUILTIN(qb::sprintf, QSTR(71856, "a %s thrown at its weapon, %.1f kg m/s"), E(e)->classname.bits (), mom);
+					bi::sprintf (QSTRS(71856, "a %s thrown at its weapon, %.1f kg m/s"), E(e)->classname.bits (), mom);
 					qc::VR_AG_DisarmBy(g_, QI(t0), E(e)->velocity, 120.0f, QI(F(OFS_RETURN)));
 					// return TRUE;
 					return G->TRUE_;
 				}
 				// cvar_hget(cvarh_vr_agrunt_disarm_throw)));
 				F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_disarm_throw);
-				qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71857, "a %s thrown at its weapon, %.1f kg m/s: under %g"), E(e)->classname.bits (), mom, F(OFS_RETURN))));
+				qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71857, "a %s thrown at its weapon, %.1f kg m/s: under %g"), E(e)->classname.bits (), mom, F(OFS_RETURN)).bits ()));
 				// VR_AG_DisarmTry(g, VR_AG_Thrower(e), VR_AG_TRY_HELD);
 				I(OFS_RETURN) = qc::VR_AG_Thrower(e);
 				qc::VR_AG_DisarmTry(g_, QI(F(OFS_RETURN)), G->VR_ATT_DAGGER_);
@@ -2889,7 +2831,7 @@ float VR_AG_HeldByHand (int g_)
 	const FnFrame frame (fnum::VR_AG_HeldByHand);
 	int pl;
 	// entity pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(pl)
 	for (;;)
 	{
@@ -2902,7 +2844,7 @@ float VR_AG_HeldByHand (int g_)
 			return G->TRUE_;
 		}
 		// pl = VR_NextPlayer(pl);
-		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53483, "player"));
+		pl = bi::find (Ent (pl), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// return FALSE;
@@ -2919,7 +2861,7 @@ float VR_AG_HeldSwinging (int g_)
 	// float fast = max(0, cvar_hget(cvarh_vr_ragimpact_drag_speed));
 	fast = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_ragimpact_drag_speed));
 	// for(entity pl = VR_Player(); pl != world; pl = VR_NextPlayer(pl))
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -2958,7 +2900,7 @@ float VR_AG_HeldSwinging (int g_)
 			h = h + 1.0f;
 		}
 		// }
-		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53483, "player"));
+		pl = bi::find (Ent (pl), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// return FALSE;
 	return 0.0f;
@@ -3156,7 +3098,7 @@ int VR_AG_FallImpact (int g_, float most)
 						way = qbi::normalize(was);
 						// traceline(vr_ag_hold_at, vr_ag_hold_at + way * max(0, cvar_hget(cvarh_vr_agrunt_fall_impact_reach)), TRUE, g);
 						v0 = way * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_fall_impact_reach));
-						QBUILTIN(qb::traceline, G->vr_ag_hold_at, G->vr_ag_hold_at + v0, G->TRUE_, g_);
+						bi::traceline (G->vr_ag_hold_at, G->vr_ag_hold_at + v0, G->TRUE_, Ent (g_));
 						// if(trace_startsolid || (trace_fraction < 1 && way * trace_plane_normal <= -0.5))
 						t0 = G->trace_startsolid != 0.0f;
 						if (!QI(t0))
@@ -3277,8 +3219,7 @@ int VR_AG_FallImpact (int g_, float most)
 			{
 				ternary_77545 = QSTR(53425, "");
 			}
-			QBUILTIN(qb::strcat, ternary_77544, ternary_77545);
-			t6 = F(OFS_RETURN);
+			t6 = bi::strcat (Str (ternary_77544), Str (ternary_77545)).bits ();
 			if (struck != 0.0f)
 			{
 				ternary_77546 = QSTR(71863, ", struck");
@@ -3287,8 +3228,8 @@ int VR_AG_FallImpact (int g_, float most)
 			{
 				ternary_77546 = QSTR(53425, "");
 			}
-			QBUILTIN(qb::strcat, t6, ternary_77546);
-			qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71860, "fall: speed %.1f m/s (fast %.2f s), v %v, into %v, lost %.1f..."), t0, E(g_)->vr_ag_fall_fast, v0, into, t1, t2, F(OFS_RETURN))));
+			bi::strcat (Str (QI (t6)), Str (ternary_77546));
+			qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71860, "fall: speed %.1f m/s (fast %.2f s), v %v, into %v, lost %.1f..."), t0, E(g_)->vr_ag_fall_fast, v0, into, t1, t2, F(OFS_RETURN)).bits ()));
 		}
 		// g.vr_ag_fall_held = held;
 	}
@@ -3299,7 +3240,7 @@ int VR_AG_FallImpact (int g_, float most)
 	if (most > 0.0f && E(g_)->vr_ag_fall_hit >= most)
 	{
 		// return sprintf("it hit something at %.1f m/s", g.vr_ag_fall_hit / u);
-		return QBUILTINI(qb::sprintf, QSTR(71864, "it hit something at %.1f m/s"), E(g_)->vr_ag_fall_hit / u);
+		return bi::sprintf (QSTRS(71864, "it hit something at %.1f m/s"), E(g_)->vr_ag_fall_hit / u).id ();
 	}
 	// return "";
 	return QSTR(53425, "");
@@ -3377,10 +3318,10 @@ void VR_AG_FallLetGo (int g_, int why)
 		at = E(p)->origin;
 	}
 	// setorigin(p, at);
-	QBUILTIN(qb::setorigin, p, at);
+	bi::setorigin (Ent (p), at);
 	// makevectors('0 1 0' * random() * 360);
 	v0 = glm::vec3(0.0f, 1.0f, 0.0f) * qbi::random();
-	QBUILTIN(qb::makevectors, v0 * 360.0f);
+	bi::makevectors (v0 * 360.0f);
 	// vector vel = v_forward * (20 + random() * 30) + '0 0 60';
 	t0 = qbi::random() * 30.0f;
 	vel = (G->v_forward * (20.0f + t0)) + glm::vec3(0.0f, 0.0f, 60.0f);
@@ -3395,13 +3336,13 @@ void VR_AG_FallLetGo (int g_, int why)
 	// VR_AG_DisarmFeedback(g, wid);
 	qc::VR_AG_DisarmFeedback(g_, wid);
 	// VR_AG_Log(sprintf("dropped its weapon as it fell (%s)", why));
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71865, "dropped its weapon as it fell (%s)"), why)));
+	qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71865, "dropped its weapon as it fell (%s)"), why).bits ()));
 	// if(g.vr_ag_prop) // (its other hand's too)
 	if (E(g_)->vr_ag_prop)
 	{
 		// makevectors('0 1 0' * random() * 360);
 		v0 = glm::vec3(0.0f, 1.0f, 0.0f) * qbi::random();
-		QBUILTIN(qb::makevectors, v0 * 360.0f);
+		bi::makevectors (v0 * 360.0f);
 		// setorigin(g.vr_ag_prop, vlen(g.vr_ag_prop.origin - g.origin) < 48 ? g.vr_ag_prop.origin : g.origin + '0 0 4');
 		t0 = qbi::vlen(E(E(g_)->vr_ag_prop)->origin - E(g_)->origin) < 48.0f;
 		if (QI(t0))
@@ -3412,7 +3353,7 @@ void VR_AG_FallLetGo (int g_, int why)
 		{
 			ternary = E(g_)->origin + glm::vec3(0.0f, 0.0f, 4.0f);
 		}
-		QBUILTIN(qb::setorigin, E(g_)->vr_ag_prop.bits (), ternary);
+		bi::setorigin (E(g_)->vr_ag_prop, ternary);
 		// VR_AG_DropHeld(g, v_forward * (20 + random() * 30) + '0 0 60');
 		t0 = qbi::random() * 30.0f;
 		qc::VR_AG_DropHeld(g_, (G->v_forward * (20.0f + t0)) + glm::vec3(0.0f, 0.0f, 60.0f));
@@ -3535,7 +3476,7 @@ void VR_AG_FallLanded (int m, float xSpeed)
 	}
 	// VR_AG_FallLetGo(m, sprintf("it landed at %.1f m/s", xSpeed / VRMetersToUnits()));
 	t0 = xSpeed / qc::VRMetersToUnits();
-	QBUILTIN(qb::sprintf, QSTR(71867, "it landed at %.1f m/s"), t0);
+	bi::sprintf (QSTRS(71867, "it landed at %.1f m/s"), t0);
 	qc::VR_AG_FallLetGo(m, QI(F(OFS_RETURN)));
 	// };
 }
@@ -3549,8 +3490,7 @@ float VR_AG_Reachable (int g_, int w)
 	float n, i, t0;
 	glm::vec3 end, from, flat, prev, s, here;
 	// if(pointcontents(w.origin + '0 0 4') != CONTENT_EMPTY)
-	QBUILTIN(qb::pointcontents, E(w)->origin + glm::vec3(0.0f, 0.0f, 4.0f));
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (E(w)->origin + glm::vec3(0.0f, 0.0f, 4.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		// vr_ag_reach_why = "in a liquid";
 		G->vr_ag_reach_why = game::Str (QSTR(58515, "in a liquid"));
@@ -3558,13 +3498,12 @@ float VR_AG_Reachable (int g_, int w)
 		return 0.0f;
 	}
 	// traceline(w.origin + '0 0 4', w.origin - '0 0 40', TRUE, w);
-	QBUILTIN(qb::traceline, E(w)->origin + glm::vec3(0.0f, 0.0f, 4.0f), E(w)->origin - glm::vec3(0.0f, 0.0f, 40.0f), G->TRUE_, w);
+	bi::traceline (E(w)->origin + glm::vec3(0.0f, 0.0f, 4.0f), E(w)->origin - glm::vec3(0.0f, 0.0f, 40.0f), G->TRUE_, Ent (w));
 	// if(trace_fraction == 1 || trace_startsolid || pointcontents(trace_endpos + '0 0 2') != CONTENT_EMPTY)
 	t0 = (G->trace_fraction == 1.0f) || G->trace_startsolid;
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::pointcontents, G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f));
-		t6 = F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+		t6 = bi::pointcontents (G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
 	}
 	if (t0 || t6)
 	{
@@ -3599,7 +3538,7 @@ float VR_AG_Reachable (int g_, int w)
 		// s_z = prev_z;
 		s.z = prev.z;
 		// traceline(s + '0 0 1' * (VR_AG_STEP + 12), s - '0 0 1' * (VR_AG_STEP + 22), TRUE, g);
-		QBUILTIN(qb::traceline, s + glm::vec3(0.0f, 0.0f, 30.0f), s - glm::vec3(0.0f, 0.0f, 40.0f), G->TRUE_, g_);
+		bi::traceline (s + glm::vec3(0.0f, 0.0f, 30.0f), s - glm::vec3(0.0f, 0.0f, 40.0f), G->TRUE_, Ent (g_));
 		// if(trace_fraction == 1 || trace_startsolid || fabs(trace_endpos_z - prev_z) > VR_AG_STEP ||
 		t0 = (G->trace_fraction == 1.0f) || G->trace_startsolid;
 		if (!QI(t0))
@@ -3610,28 +3549,27 @@ float VR_AG_Reachable (int g_, int w)
 		if (!QI(t0))
 		{
 			// pointcontents(trace_endpos + '0 0 2') != CONTENT_EMPTY)
-			QBUILTIN(qb::pointcontents, G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f));
-			t6 = F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+			t6 = bi::pointcontents (G->trace_endpos + glm::vec3(0.0f, 0.0f, 2.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
 		}
 		if (t0 || t6)
 		{
 			// vr_ag_reach_why = sprintf("a drop, a ledge or a liquid %.0f units on (%.0f to %.0f)", vlen(s - from), prev_z,
 			F(OFS_RETURN) = qbi::vlen(s - from);
 			// trace_endpos_z);
-			G->vr_ag_reach_why = game::Str (QBUILTINI(qb::sprintf, QSTR(71869, "a drop, a ledge or a liquid %.0f units on (%.0f to %.0f)"), F(OFS_RETURN), prev.z, G->trace_endpos.z));
+			G->vr_ag_reach_why = game::Str (bi::sprintf (QSTRS(71869, "a drop, a ledge or a liquid %.0f units on (%.0f to %.0f)"), F(OFS_RETURN), prev.z, G->trace_endpos.z).id ());
 			// return FALSE;
 			return 0.0f;
 		}
 		// vector here = trace_endpos;
 		here = G->trace_endpos;
 		// traceline(prev + '0 0 24', here + '0 0 24', TRUE, g);
-		QBUILTIN(qb::traceline, prev + glm::vec3(0.0f, 0.0f, 24.0f), here + glm::vec3(0.0f, 0.0f, 24.0f), G->TRUE_, g_);
+		bi::traceline (prev + glm::vec3(0.0f, 0.0f, 24.0f), here + glm::vec3(0.0f, 0.0f, 24.0f), G->TRUE_, Ent (g_));
 		// if(trace_fraction < 1)
 		if (G->trace_fraction < 1.0f)
 		{
 			// vr_ag_reach_why = sprintf("a wall %.0f units on (%s)", vlen(here - from), trace_ent.classname);
 			F(OFS_RETURN) = qbi::vlen(here - from);
-			G->vr_ag_reach_why = game::Str (QBUILTINI(qb::sprintf, QSTR(71870, "a wall %.0f units on (%s)"), F(OFS_RETURN), E(G->trace_ent)->classname.bits ()));
+			G->vr_ag_reach_why = game::Str (bi::sprintf (QSTRS(71870, "a wall %.0f units on (%s)"), F(OFS_RETURN), E(G->trace_ent)->classname.bits ()).id ());
 			// return FALSE;
 			return 0.0f;
 		}
@@ -3643,8 +3581,7 @@ float VR_AG_Reachable (int g_, int w)
 	// vr_ag_reach_why = "a step at its end";
 	G->vr_ag_reach_why = game::Str (QSTR(71871, "a step at its end"));
 	// return fabs(prev_z - end_z) <= VR_AG_STEP;
-	F(OFS_RETURN) = qbi::fabs(prev.z - end.z);
-	return F(OFS_RETURN) <= G->QVR_PARTICLE_PRESET_BATTERYSMOKE_;
+	return qbi::fabs(prev.z - end.z) <= G->QVR_PARTICLE_PRESET_BATTERYSMOKE_;
 }
 
 // vr_armedgrunt_play.qc:1660
@@ -3719,8 +3656,7 @@ void VR_AG_SeekStart (int g_)
 	// g.vr_ag_seek_since = time;
 	Ent (g_).set (&qfields::vr_ag_seek_since, G->time);
 	// g.vr_ag_seek_best = vlen(d);
-	F(OFS_RETURN) = qbi::vlen(d);
-	Ent (g_).set (&qfields::vr_ag_seek_best, F(OFS_RETURN));
+	Ent (g_).set (&qfields::vr_ag_seek_best, qbi::vlen(d));
 	// g.vr_ag_seek_prog = time;
 	Ent (g_).set (&qfields::vr_ag_seek_prog, G->time);
 	// g.vr_ag_seek_check = time + 0.5;
@@ -3746,8 +3682,7 @@ float VR_AG_SeekCheck (int g_)
 	if (qbi::vlen(d) < (E(g_)->vr_ag_seek_best - 8.0f))
 	{
 		// g.vr_ag_seek_best = vlen(d);
-		F(OFS_RETURN) = qbi::vlen(d);
-		Ent (g_).set (&qfields::vr_ag_seek_best, F(OFS_RETURN));
+		Ent (g_).set (&qfields::vr_ag_seek_best, qbi::vlen(d));
 		// g.vr_ag_seek_prog = time;
 		Ent (g_).set (&qfields::vr_ag_seek_prog, G->time);
 	}
@@ -3792,8 +3727,7 @@ float VR_AG_SeekCheck (int g_)
 	// g.vr_ag_shun = w;
 	Ent (g_).set (&qfields::vr_ag_shun, Ent (w));
 	// g.vr_ag_shun_until = time + cvar_hget(cvarh_vr_agrunt_seek_shun);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_seek_shun);
-	Ent (g_).set (&qfields::vr_ag_shun_until, G->time + F(OFS_RETURN));
+	Ent (g_).set (&qfields::vr_ag_shun_until, G->time + qbi::cvar_hget(G->cvarh_vr_agrunt_seek_shun));
 	// if(g.vr_ag_own == w)
 	if (E(g_)->vr_ag_own.ofs () == w)
 	{
@@ -3801,7 +3735,7 @@ float VR_AG_SeekCheck (int g_)
 		Ent (g_).set (&qfields::vr_ag_own, G->world);
 	}
 	// VR_AG_Log(sprintf("gave up on %s (%s, %.1f s)", w.netname, why, time - g.vr_ag_seek_since));
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71874, "gave up on %s (%s, %.1f s)"), E(w)->netname.bits (), why, G->time - E(g_)->vr_ag_seek_since)));
+	qc::VR_AG_Log(QI(bi::sprintf (QSTRS(71874, "gave up on %s (%s, %.1f s)"), E(w)->netname.bits (), why, G->time - E(g_)->vr_ag_seek_since).bits ()));
 	// return FALSE;
 	return 0.0f;
 }

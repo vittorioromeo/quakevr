@@ -28,21 +28,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int cvar = 38;
-constexpr int vtos = 24;
-constexpr int remove = 14;
-constexpr int findradius = 20;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int nextent = 41;
-constexpr int makevectors = 2;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int vectoyaw = 12;
-constexpr int droptofloor = 30;
-constexpr int walkmove = 29;
-constexpr int checkclient = 16;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -76,6 +61,7 @@ constexpr int cu_nomonster = 22343;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -90,7 +76,7 @@ void cu_TallyHitpoints ()
 	float cu_num, t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	// if (!cvar("developer")) return;
-	t0 = QBUILTINF(qb::cvar, QSTR(51092, "developer"));
+	t0 = bi::cvar (QSTRS(51092, "developer"));
 	if (!QI(t0))
 	{
 		return;
@@ -162,15 +148,14 @@ void cu_monster_spawnsetup_go ()
 	if (QCPP_SEQ(self->targetname, G->cu_string_null))
 	{
 		// " with no targetname at ", vtos(self.origin), "\n");
-		QBUILTIN(qb::vtos, self->origin);
-		qc::cu_dprint5(QSTR(75916, "........ removed triggered-spawn "), QI(self->classname.bits ()), QSTR(75917, " with no targetname at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		qc::cu_dprint5(QSTR(75916, "........ removed triggered-spawn "), QI(self->classname.bits ()), QSTR(75917, " with no targetname at "), QI(bi::vtos (self->origin).bits ()), QSTR(53510, "\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// if (cvar("developer"))
-	t0 = QI(QBUILTINF(qb::cvar, QSTR(51092, "developer")) != 0.0f);
+	t0 = QI(bi::cvar (QSTRS(51092, "developer")) != 0.0f);
 	if (t0)
 	{
 		// if (!cu_SUB_VerifyTriggerable())
@@ -180,8 +165,7 @@ void cu_monster_spawnsetup_go ()
 			// " with unmatched targetname '", self.targetname);
 			qc::cu_dprint4(QSTR(75918, "........ triggered-spawn "), QI(self->classname.bits ()), QSTR(75919, " with unmatched targetname '"), QI(self->targetname.bits ()));
 			// cu_dprint3("' at ", vtos(self.origin), "\n");
-			QBUILTIN(qb::vtos, self->origin);
-			qc::cu_dprint3(QSTR(75920, "' at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+			qc::cu_dprint3(QSTR(75920, "' at "), QI(bi::vtos (self->origin).bits ()), QSTR(53510, "\n"));
 			// return;
 			return;
 		}
@@ -230,7 +214,7 @@ float cu_monster_spawnsetup (int cu_spawnthink)
 		return 0.0f;
 	}
 	// if (self.count == -4 && !cvar("coop"))
-	if (self->count == -4.0f && !QBUILTINF(qb::cvar, QSTR(56024, "coop")))
+	if (self->count == -4.0f && !bi::cvar (QSTRS(56024, "coop")))
 	{
 		// self.count = 0;
 		self.set (&qfields::count, 0.0f);
@@ -349,7 +333,7 @@ int cu_find_touching (float cu_onlymonsters)
 	int cu_head;
 	// entity cu_head = findradius(cu_BoundsCenter(self), self.size_z + 64);
 	QSETV(OFS_RETURN, qc::cu_BoundsCenter(G->self.ofs ()));
-	cu_head = QBUILTINI(qb::findradius, QV(OFS_RETURN), self->size.z + 64.0f);
+	cu_head = bi::findradius (QV(OFS_RETURN), self->size.z + 64.0f).ofs ();
 	// while (cu_head != world)
 	for (;;)
 	{
@@ -433,11 +417,11 @@ int cu_mon_spawner_use (int cu_spawnthink)
 		qc::cu_addmonster(G->cu_clients);
 	}
 	// cu_mon = spawn();
-	cu_mon = QBUILTINI(qb::spawn);
+	cu_mon = bi::spawn ().ofs ();
 	// cu_mon.flags |= cu_FL_MONSTER;
 	Ent (cu_mon).set (&qfields::flags, (float)((int)E(cu_mon)->flags | (int)G->FL_MONSTER_));
 	// setorigin(cu_mon, self.origin);
-	QBUILTIN(qb::setorigin, cu_mon, self->origin);
+	bi::setorigin (Ent (cu_mon), self->origin);
 	// cu_mon.angles = self.angles;
 	Ent (cu_mon).set (&qfields::angles, self->angles);
 	// cu_pause = self.wait + random() * self.cu_rand;
@@ -495,7 +479,7 @@ int cu_mon_spawner_use (int cu_spawnthink)
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// setsize(cu_mon,self.mins,self.maxs);
-		QBUILTIN(qb::setsize, cu_mon, self->mins, self->maxs);
+		bi::setsize (Ent (cu_mon), self->mins, self->maxs);
 		// cu_mon.think = cu_mon_spawner_tryspawn;
 		Ent (cu_mon).set (&qfields::think, G->cu_mon_spawner_tryspawn);
 		// cu_mon.cu_think1 = cu_spawnthink;
@@ -542,8 +526,7 @@ int cu_mon_spawner_use (int cu_spawnthink)
 		}
 		else
 		{
-			QBUILTIN(qb::nextent, G->world);
-			Ent (cu_mon).set (&qfields::enemy, Ent (I(OFS_RETURN)));
+			Ent (cu_mon).set (&qfields::enemy, bi::nextent (G->world));
 			// if (self.count > 0)
 		}
 	}
@@ -635,8 +618,7 @@ void cu_monster_use ()
 	}
 	else
 	{
-		QBUILTIN(qb::nextent, G->world);
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::nextent (G->world));
 		// self.nextthink = time + 0.1;
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -667,7 +649,7 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 		if ((cu_wake || cu_hurt) || cu_bloody)
 		{
 			// cu_t = spawn();
-			cu_t = QBUILTINI(qb::spawn);
+			cu_t = bi::spawn ().ofs ();
 			// cu_t.classname = "DelayedUse";
 			Ent (cu_t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
 			// cu_t.nextthink = time + self.delay;
@@ -705,7 +687,7 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 		if (cu_dead != 0.0f)
 		{
 			// cu_t = spawn();
-			cu_t = QBUILTINI(qb::spawn);
+			cu_t = bi::spawn ().ofs ();
 			// cu_t.classname = "DelayedUse";
 			Ent (cu_t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
 			// cu_t.nextthink = time + self.delay;
@@ -851,7 +833,7 @@ void cu_monster_start ()
 	if (qvne(self->cu_finaldest, G->VEC_ORIGIN_))
 	{
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// self.movedir = v_forward * self.cu_rmovedir_x + v_right * self.cu_rmovedir_y + v_up * self.cu_rmovedir_z;
 		v0 = G->v_forward * self->cu_finaldest.x;
 		v0 = v0 + (G->v_right * self->cu_finaldest.y);
@@ -962,18 +944,18 @@ void cu_monster_start_go ()
 	else if (E(G->self)->target.id ())
 	{
 		// cu_pathgoal = find(world, targetname, self.target);
-		cu_pathgoal = QBUILTINI(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+		cu_pathgoal = bi::find (G->world, fld::targetname, E(G->self)->target).ofs ();
 		// if (!cu_pathgoal)
 		if (!cu_pathgoal)
 		{
 			// dprint (self.classname);
-			QBUILTIN(qb::dprint, E(G->self)->classname.bits ());
+			bi::dprint (E(G->self)->classname);
 			// dprint (" at ");
-			QBUILTIN(qb::dprint, QSTR(53810, " at "));
+			bi::dprint (QSTRS(53810, " at "));
 			// dprint (vtos(self.origin));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint (" can't find target\n");
-			QBUILTIN(qb::dprint, QSTR(75921, " can't find target\n"));
+			bi::dprint (QSTRS(75921, " can't find target\n"));
 		}
 		// if (cu_pathgoal.classname == "path_corner")
 		if (QCPP_SEQ(E(cu_pathgoal)->classname, QSTR(55363, "path_corner")))
@@ -981,8 +963,7 @@ void cu_monster_start_go ()
 			// self.goalentity = cu_pathgoal;
 			game::self ().set (&qfields::goalentity, Ent (cu_pathgoal));
 			// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-			QBUILTIN(qb::vectoyaw, E(E(G->self)->goalentity)->origin - E(G->self)->origin);
-			game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+			game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin));
 			// self.cu_th_walk ();
 			QCALLD(E(G->self)->cu_th_walk);
 			// else
@@ -1023,7 +1004,7 @@ void cu_walkmonster_start_go ()
 	if (qvne(E(G->self)->cu_finaldest, G->VEC_ORIGIN_))
 	{
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// self.movedir = v_forward * self.cu_rmovedir_x + v_right * self.cu_rmovedir_y + v_up * self.cu_rmovedir_z;
 		v0 = G->v_forward * E(G->self)->cu_finaldest.x;
 		v0 = v0 + (G->v_right * E(G->self)->cu_finaldest.y);
@@ -1043,18 +1024,18 @@ void cu_walkmonster_start_go ()
 		// self.origin_z = self.origin_z + 1; // raise off floor a bit
 		QSETF(G->self, fld::origin_z, 799643, E(G->self)->origin.z + 1.0f);
 		// droptofloor();
-		QBUILTIN(qb::droptofloor);
+		bi::droptofloor ();
 	}
 	// if (!walkmove(0,0))
-	t0 = QI(QBUILTINF(qb::walkmove, 0.0f, 0.0f));
+	t0 = QI(bi::walkmove (0.0f, 0.0f));
 	if (!t0)
 	{
 		// dprint ("walkmonster in wall at: ");
-		QBUILTIN(qb::dprint, QSTR(75922, "walkmonster in wall at: "));
+		bi::dprint (QSTRS(75922, "walkmonster in wall at: "));
 		// dprint (vtos(self.origin));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+		bi::dprint (bi::vtos (E(G->self)->origin));
 		// dprint ("\n");
-		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+		bi::dprint (QSTRS(53510, "\n"));
 	}
 	// if (!self.yaw_speed)
 	if (!QI(E(G->self)->yaw_speed))
@@ -1115,7 +1096,7 @@ void cu_flymonster_start_go ()
 	if (qvne(E(G->self)->oldorigin, G->VEC_ORIGIN_))
 	{
 		// setorigin(self,self.oldorigin);
-		QBUILTIN(qb::setorigin, G->self, E(G->self)->oldorigin);
+		bi::setorigin (G->self, E(G->self)->oldorigin);
 	}
 	// if (!self.yaw_speed)
 	if (!QI(E(G->self)->yaw_speed))
@@ -1126,15 +1107,15 @@ void cu_flymonster_start_go ()
 	// self.view_ofs = '0 0 25';
 	game::self ().set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 25.0f));
 	// if (!walkmove(0,0))
-	t0 = QI(QBUILTINF(qb::walkmove, 0.0f, 0.0f));
+	t0 = QI(bi::walkmove (0.0f, 0.0f));
 	if (!t0)
 	{
 		// dprint ("flymonster in wall at: ");
-		QBUILTIN(qb::dprint, QSTR(75923, "flymonster in wall at: "));
+		bi::dprint (QSTRS(75923, "flymonster in wall at: "));
 		// dprint (vtos(self.origin));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+		bi::dprint (bi::vtos (E(G->self)->origin));
 		// dprint ("\n");
-		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+		bi::dprint (QSTRS(53510, "\n"));
 	}
 	// cu_monster_start_go();
 	qc::cu_monster_start_go();
@@ -1174,7 +1155,7 @@ void cu_swimmonster_start_go ()
 	if (qvne(E(G->self)->oldorigin, G->VEC_ORIGIN_))
 	{
 		// setorigin(self,self.oldorigin);
-		QBUILTIN(qb::setorigin, G->self, E(G->self)->oldorigin);
+		bi::setorigin (G->self, E(G->self)->oldorigin);
 	}
 	// if (!self.yaw_speed)
 	if (!QI(E(G->self)->yaw_speed))
@@ -1236,7 +1217,7 @@ float cu_nomonster_findtarget ()
 		return 0.0f;
 	}
 	// cu_client = checkclient();
-	cu_client = QBUILTINI(qb::checkclient);
+	cu_client = bi::checkclient ().ofs ();
 	// if (!cu_client)
 	if (!cu_client)
 	{
@@ -1312,7 +1293,7 @@ void cu_nomonster_find ()
 	if (QI(QCPP_SNE(self->target, G->cu_string_null)))
 	{
 		// cu_e = find(world, targetname, self.target);
-		cu_e = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+		cu_e = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// while(cu_e)
 		for (;;)
 		{
@@ -1325,7 +1306,7 @@ void cu_nomonster_find ()
 				return;
 			}
 			// cu_e = find(cu_e, targetname, self.target);
-			cu_e = QBUILTINI(qb::find, cu_e, fld::targetname, self->target.bits ());
+			cu_e = bi::find (Ent (cu_e), fld::targetname, self->target).ofs ();
 		}
 		// }
 	}
@@ -1333,7 +1314,7 @@ void cu_nomonster_find ()
 	if (QI(QCPP_SNE(self->cu_target2, G->cu_string_null)))
 	{
 		// cu_e = find(world, targetname, self.cu_target2);
-		cu_e = QBUILTINI(qb::find, G->world, fld::targetname, self->cu_target2.bits ());
+		cu_e = bi::find (G->world, fld::targetname, self->cu_target2).ofs ();
 		// while(cu_e)
 		for (;;)
 		{
@@ -1346,7 +1327,7 @@ void cu_nomonster_find ()
 				return;
 			}
 			// cu_e = find(cu_e, targetname, self.cu_target2);
-			cu_e = QBUILTINI(qb::find, cu_e, fld::targetname, self->cu_target2.bits ());
+			cu_e = bi::find (Ent (cu_e), fld::targetname, self->cu_target2).ofs ();
 		}
 		// }
 	}
@@ -1354,7 +1335,7 @@ void cu_nomonster_find ()
 	if (QI(QCPP_SNE(self->cu_target3, G->cu_string_null)))
 	{
 		// cu_e = find(world, targetname, self.cu_target3);
-		cu_e = QBUILTINI(qb::find, G->world, fld::targetname, self->cu_target3.bits ());
+		cu_e = bi::find (G->world, fld::targetname, self->cu_target3).ofs ();
 		// while(cu_e)
 		for (;;)
 		{
@@ -1367,7 +1348,7 @@ void cu_nomonster_find ()
 				return;
 			}
 			// cu_e = find(cu_e, targetname, self.cu_target3);
-			cu_e = QBUILTINI(qb::find, cu_e, fld::targetname, self->cu_target3.bits ());
+			cu_e = bi::find (Ent (cu_e), fld::targetname, self->cu_target3).ofs ();
 		}
 		// }
 	}
@@ -1375,7 +1356,7 @@ void cu_nomonster_find ()
 	if (QI(QCPP_SNE(self->cu_target4, G->cu_string_null)))
 	{
 		// cu_e = find(world, targetname, self.cu_target4);
-		cu_e = QBUILTINI(qb::find, G->world, fld::targetname, self->cu_target4.bits ());
+		cu_e = bi::find (G->world, fld::targetname, self->cu_target4).ofs ();
 		// while(cu_e)
 		for (;;)
 		{
@@ -1388,12 +1369,12 @@ void cu_nomonster_find ()
 				return;
 			}
 			// cu_e = find(cu_e, targetname, self.cu_target4);
-			cu_e = QBUILTINI(qb::find, cu_e, fld::targetname, self->cu_target4.bits ());
+			cu_e = bi::find (Ent (cu_e), fld::targetname, self->cu_target4).ofs ();
 		}
 		// }
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// }
 }
 
@@ -1409,7 +1390,7 @@ void cu_nomonster_go ()
 	// self.movetype = cu_MOVETYPE_FLY;
 	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// setsize(self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.think = cu_nomonster_find;
 	self.set (&qfields::think, G->cu_nomonster_find);
 	// self.view_ofs = '0 0 25';
@@ -1430,7 +1411,7 @@ float cu_nomonster ()
 	float t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	// if (cvar("nomonsters") == 0)
-	t0 = QBUILTINF(qb::cvar, QSTR(68086, "nomonsters")) == 0.0f;
+	t0 = bi::cvar (QSTRS(68086, "nomonsters")) == 0.0f;
 	if (QI(t0))
 	{
 		// return cu_FALSE;
@@ -1464,7 +1445,7 @@ float cu_nomonster ()
 	if (t0 && QF(t1))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return cu_TRUE;
 		return G->TRUE_;
 	}

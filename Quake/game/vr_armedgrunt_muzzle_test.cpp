@@ -23,14 +23,6 @@ constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int nextent = 41;
-constexpr int makevectors = 2;
-constexpr int weapondrawnpose = 95;
-constexpr int cvar_set = 49;
-constexpr int ftos = 23;
-constexpr int localcmd = 39;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -42,6 +34,8 @@ constexpr int VR_AGMZ_Frame = 21607;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -169,12 +163,12 @@ glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 		{
 			ternary_77502 = QSTR(75226, "no shooter");
 		}
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75225, "muzzle: a gun gone (%s %s)"), ternary, ternary_77502)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75225, "muzzle: a gun gone (%s %s)"), ternary, ternary_77502).bits ()));
 		// return '0 0 -99999';
 		return glm::vec3(0.0f, 0.0f, -99999.0f);
 	}
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -184,7 +178,7 @@ glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 		t1 = QF(QCPP_ADDRESS(e, fld::vr_agmz_seen, 768058));
 		QCPP_STOREP(QI(t1), QI(E(e)->owner.ofs () == g_));
 		// e = nextent(e);
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// entity oldself = self;
@@ -223,7 +217,7 @@ glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 		return none;
 	}
 	// e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -246,7 +240,7 @@ glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 			return E(e)->origin;
 		}
 		// e = nextent(e);
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// if(vr_tracer_from != none)
@@ -270,7 +264,7 @@ float VR_AGMZ_Barrel (int pr, glm::vec3 at)
 	v0.x = 0.0f - E(pr)->angles.x;
 	v0.y = E(pr)->angles.y;
 	v0.z = E(pr)->angles.z;
-	QBUILTIN(qb::makevectors, v0);
+	bi::makevectors (v0);
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// vector aim = at - pr.origin;
@@ -278,7 +272,7 @@ float VR_AGMZ_Barrel (int pr, glm::vec3 at)
 	// vr_agmz_sv = VR_DegreesBetween(fw, aim);
 	G->vr_agmz_sv = qc::VR_DegreesBetween(fw, aim);
 	// vector turn = weapondrawnpose(pr, 0, 21);
-	turn = QBUILTINV(qb::weapondrawnpose, pr, 0.0f, 21.0f);
+	turn = bi::weapondrawnpose (Ent (pr), 0.0f, 21.0f);
 	// float ang = vlen(turn);
 	ang = qbi::vlen(turn);
 	// vr_agmz_turn = ang;
@@ -350,24 +344,23 @@ void VR_AGMZ_Frame ()
 	{
 		ternary_77508 = QSTR(53425, "");
 	}
-	name = QBUILTINI(qb::sprintf, QSTR(75230, "%s, two %s%s"), kn, t1, ternary_77508);
+	name = bi::sprintf (QSTRS(75230, "%s, two %s%s"), kn, t1, ternary_77508).id ();
 	// if(c >= VR_AGMZ_N)
 	if (c >= G->MGP_POISE_)
 	{
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// cvar_set("vr_agrunt_test_kind", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), QSTRS(53525, "0"));
 		// pl.flags = pl.flags - (pl.flags & FL_GODMODE);
 		t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		Ent (pl).set (&qfields::flags, t0);
 		// cvar_set("vr_agrunt_shotdisarm", ftos(vr_agmz_keep_sd));
-		QBUILTIN(qb::ftos, G->vr_agmz_keep_sd);
-		QBUILTIN(qb::cvar_set, QSTR(51401, "vr_agrunt_shotdisarm"), F(OFS_RETURN));
+		bi::cvar_set (QSTRS(51401, "vr_agrunt_shotdisarm"), Str (QI (bi::ftos (G->vr_agmz_keep_sd).bits ())));
 		// localcmd("vr_agrunt_grip_fit\n"); // (every kind's hands drawn: the knights' grip fits, vr_aggrip.cpp gripFits)
-		QBUILTIN(qb::localcmd, QSTR(75231, "vr_agrunt_grip_fit\n"));
+		bi::localcmd (QSTRS(75231, "vr_agrunt_grip_fit\n"));
 		// cvar_set("vr_agrunt_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 		// return;
 		return;
 	}
@@ -380,11 +373,10 @@ void VR_AGMZ_Frame ()
 			// vr_agmz_keep_sd = cvar_hget(cvarh_vr_agrunt_shotdisarm);
 			G->vr_agmz_keep_sd = qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm);
 			// cvar_set("vr_agrunt_shotdisarm", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51401, "vr_agrunt_shotdisarm"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51401, "vr_agrunt_shotdisarm"), QSTRS(53525, "0"));
 		}
 		// cvar_set("vr_agrunt_test_kind", ftos(vr_agmz_kind));
-		QBUILTIN(qb::ftos, G->vr_agmz_kind);
-		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), F(OFS_RETURN));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agmz_kind).bits ())));
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// vr_agt_grunt = VR_AGT_SpawnPair(wid, wid, 300);
@@ -400,7 +392,7 @@ void VR_AGMZ_Frame ()
 		if (t0 || QF(t1))
 		{
 			// VR_AGT_Print(sprintf("muzzle %s: SKIP (not held in both hands)", name));
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75232, "muzzle %s: SKIP (not held in both hands)"), name)));
+			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75232, "muzzle %s: SKIP (not held in both hands)"), name).bits ()));
 			// VR_AGT_RemovePair(g);
 			qc::VR_AGT_RemovePair(g_);
 			// vr_agt_index = c + 1;
@@ -489,9 +481,9 @@ void VR_AGMZ_Frame ()
 			return;
 		}
 		// "(%.1f)", name, vr_agmz_frames - vr_agmz_shot, bR, sR, bL, sL));
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75233, "barrel %s: %g frames after its shots, off you: right %.1f de..."), name, G->vr_agmz_frames - G->vr_agmz_shot, bR, sR, bL, sL)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75233, "barrel %s: %g frames after its shots, off you: right %.1f de..."), name, G->vr_agmz_frames - G->vr_agmz_shot, bR, sR, bL, sL).bits ()));
 		// "%.1f:", name, vr_agmz_restR, vr_agmz_restL, aR, aL),
-		QBUILTIN(qb::sprintf, QSTR(75234, "barrel %s: drawn off its pose: at rest right %.1f deg, left ..."), name, G->vr_agmz_restR, G->vr_agmz_restL, aR, aL);
+		bi::sprintf (QSTRS(75234, "barrel %s: drawn off its pose: at rest right %.1f deg, left ..."), name, G->vr_agmz_restR, G->vr_agmz_restL, aR, aL);
 		// max(aR, vr_agmz_restR) <= VR_AGMZ_BARREL && max(aL, vr_agmz_restL) <= VR_AGMZ_BARREL);
 		t0 = F(OFS_RETURN);
 		t1 = QI(qbi::max_(aR, G->vr_agmz_restR) <= G->IID_EMPATHY_SHIELDS_);
@@ -502,14 +494,14 @@ void VR_AGMZ_Frame ()
 		t1 = QI(QF(t1) && t2);
 		qc::VR_AGT_Check(QI(t0), QF(t1));
 		// entity e = nextent(world);
-		e = QBUILTINI(qb::nextent, G->world);
+		e = bi::nextent (G->world).ofs ();
 		// while(e)
 		for (;;)
 		{
 			frame.loop ();
 			if (!e) break;
 			// entity nx = nextent(e);
-			nx = QBUILTINI(qb::nextent, e);
+			nx = bi::nextent (Ent (e)).ofs ();
 			// if(e.owner == g && e != g.vr_ag_prop && e != g.vr_ag_prop2 && vlen(e.velocity) > 0)
 			t0 = E(e)->owner.ofs () == g_;
 			if (QI(t0))
@@ -529,7 +521,7 @@ void VR_AGMZ_Frame ()
 			if (t0 && QF(t1))
 			{
 				// remove(e); // (its shots still flying: a grenade bursting by the next one)
-				QBUILTIN(qb::remove, e);
+				bi::remove (Ent (e));
 			}
 			// e = nx;
 			e = nx;
@@ -649,7 +641,7 @@ void VR_AGMZ_Frame ()
 		k = k + 1.0f;
 	}
 	// offR, othR, offL, othL), n >= 4 && bad == 0);
-	QBUILTIN(qb::sprintf, QSTR(75235, "muzzle %s: %g shots, right off %.1f / other %.1f, left off %..."), name, n, offR, othR, offL, othL);
+	bi::sprintf (QSTRS(75235, "muzzle %s: %g shots, right off %.1f / other %.1f, left off %..."), name, n, offR, othR, offL, othL);
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((n >= 4.0f) && (bad == 0.0f)));
 	// vr_agmz_shot = vr_agmz_frames;
 	G->vr_agmz_shot = G->vr_agmz_frames;

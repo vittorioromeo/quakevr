@@ -19,12 +19,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int find = 17;
-constexpr int pointcontents = 36;
-constexpr int particle2 = 67;
-constexpr int haptic = 71;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -51,6 +45,7 @@ constexpr int VR_HotBlade_Desc = 4005;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -176,8 +171,7 @@ float VR_HotBlade_Extra (int p, float xHand)
 		return 0.0f;
 	}
 	// return max(0, cvar_hget(cvarh_vr_hotblade_damage));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_hotblade_damage);
-	return qbi::max_(0.0f, F(OFS_RETURN));
+	return qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hotblade_damage));
 }
 
 // vr_hotblade.qc:95
@@ -235,7 +229,7 @@ void VR_HotBlade_Struck (int p, float xHand, int xTarg, float xAlive, glm::vec3 
 	{
 		ternary_77510 = QSTR(58543, "a corpse");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58655, "hotblade: hand %g struck %s (%s): set on fire\n"), xHand, E(xTarg)->classname.bits (), ternary_77510));
+	bi::dprint (bi::sprintf (QSTRS(58655, "hotblade: hand %g struck %s (%s): set on fire\n"), xHand, E(xTarg)->classname.bits (), ternary_77510));
 	// VR_Burn_Ignite(xTarg, p, xAt, xDir, VR_BURN_BLOW);
 	qc::VR_Burn_Ignite(xTarg, p, xAt, xDir, G->cVR_OffHand);
 	// };
@@ -318,7 +312,7 @@ void VR_HotBlade_ThrownStruck (int xThing, int xTarg, int xBy, float xAlive, glm
 	{
 		ternary_77510 = QSTR(58543, "a corpse");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58656, "hotblade: a thrown weapon %g struck %s (%s): set on fire\n"), E(xThing)->weapon, E(xTarg)->classname.bits (), ternary_77510));
+	bi::dprint (bi::sprintf (QSTRS(58656, "hotblade: a thrown weapon %g struck %s (%s): set on fire\n"), E(xThing)->weapon, E(xTarg)->classname.bits (), ternary_77510));
 	// VR_Burn_FromThing(xTarg, xThing, xBy != world ? xBy : xThing, xAt, xDir);
 	if (xBy != G->world.ofs ())
 	{
@@ -383,14 +377,12 @@ void VR_HotBlade_Lying ()
 	if (G->vr_hot_any_until <= 0.0f)
 	{
 		// vr_hot_any_until = time + max(0.1, cvar_hget(cvarh_vr_hotblade_time)); // (after a load: look a while)
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_hotblade_time);
-		G->vr_hot_any_until = G->time + qbi::max_(0.100000001f, F(OFS_RETURN));
+		G->vr_hot_any_until = G->time + qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_hotblade_time));
 	}
 	// float vol = min(1, max(0, cvar_hget(cvarh_vr_hotblade_sound)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_hotblade_sound);
-	vol = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	vol = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hotblade_sound)));
 	// for(t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
-	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+	t = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -421,7 +413,7 @@ void VR_HotBlade_Lying ()
 		{
 			mid = (E(t)->absmin + E(t)->absmax) * 0.5f;
 			// float c = pointcontents(mid);
-			c = QBUILTINF(qb::pointcontents, mid);
+			c = bi::pointcontents (mid);
 			// if((c == CONTENT_WATER || c == CONTENT_SLIME) && cvar_hget(cvarh_vr_hotblade_quench))
 			t0 = (c == G->CONTENT_WATER_) || (c == G->CONTENT_SLIME_);
 			if (QI(t0))
@@ -433,7 +425,7 @@ void VR_HotBlade_Lying ()
 				// t.vr_hot_glow = 0;
 				Ent (t).set (&qfields::vr_hot_glow, 0.0f);
 				// dprint(sprintf("hotblade: a lying weapon %g quenched\n", t.weapon));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58657, "hotblade: a lying weapon %g quenched\n"), E(t)->weapon));
+				bi::dprint (bi::sprintf (QSTRS(58657, "hotblade: a lying weapon %g quenched\n"), E(t)->weapon));
 				// VR_HotBlade_Cool(r);
 				qc::VR_HotBlade_Cool(r);
 				// if(vol > 0)
@@ -443,11 +435,11 @@ void VR_HotBlade_Lying ()
 					qc::sound(t, G->cVR_OffHand, QSTR(56986, "vr/blade_quench.wav"), vol, G->TRUE_);
 				}
 				// particle2(mid + '0 0 4', '0 0 40', QVR_PARTICLE_PRESET_BIGSMOKE, 6);
-				QBUILTIN(qb::particle2, mid + glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(0.0f, 0.0f, 40.0f), G->IID_WETSUIT_, 6.0f);
+				bi::particle2 (mid + glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(0.0f, 0.0f, 40.0f), G->IID_WETSUIT_, 6.0f);
 			}
 			// }
 		}
-		t = QBUILTINI(qb::find, t, fld::classname, QSTR(53762, "thrown_weapon"));
+		t = bi::find (Ent (t), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// };
 }
@@ -534,7 +526,7 @@ void VR_HotBlade_HandTick (float xHand, float dt)
 			t2 = (qc::ArrayGet_mh_cp(t7 + 2.0f), F(OFS_RETURN));
 			p = QCPP_LOADV3(b, QI(t0));
 			// float c = pointcontents(p);
-			c = QBUILTINF(qb::pointcontents, p);
+			c = bi::pointcontents (p);
 			// if(c == CONTENT_WATER || c == CONTENT_SLIME)
 			if ((c == G->CONTENT_WATER_) || (c == G->CONTENT_SLIME_))
 			{
@@ -576,7 +568,7 @@ void VR_HotBlade_HandTick (float xHand, float dt)
 		{
 			// dprint(sprintf("hotblade: hand %g weapon %g quenched (glow %.2f)\n", xHand, wid, VR_HotBlade_Glow(r)));
 			F(OFS_RETURN) = qc::VR_HotBlade_Glow(r);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58658, "hotblade: hand %g weapon %g quenched (glow %.2f)\n"), xHand, wid, F(OFS_RETURN)));
+			bi::dprint (bi::sprintf (QSTRS(58658, "hotblade: hand %g weapon %g quenched (glow %.2f)\n"), xHand, wid, F(OFS_RETURN)));
 			// VR_HotBlade_Cool(r);
 			qc::VR_HotBlade_Cool(r);
 			// if(vol > 0)
@@ -586,11 +578,11 @@ void VR_HotBlade_HandTick (float xHand, float dt)
 				qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(56986, "vr/blade_quench.wav"), vol, G->TRUE_);
 			}
 			// particle2(at + '0 0 4', '0 0 40', QVR_PARTICLE_PRESET_BIGSMOKE, 6); // steam
-			QBUILTIN(qb::particle2, at + glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(0.0f, 0.0f, 40.0f), G->IID_WETSUIT_, 6.0f);
+			bi::particle2 (at + glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(0.0f, 0.0f, 40.0f), G->IID_WETSUIT_, 6.0f);
 			// particle2(at + '0 0 2', '0 0 20', QVR_PARTICLE_PRESET_SMOKE, 4);
-			QBUILTIN(qb::particle2, at + glm::vec3(0.0f, 0.0f, 2.0f), glm::vec3(0.0f, 0.0f, 20.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 4.0f);
+			bi::particle2 (at + glm::vec3(0.0f, 0.0f, 2.0f), glm::vec3(0.0f, 0.0f, 20.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 4.0f);
 			// haptic(xHand, 0, 0.25, 90, 0.35);
-			QBUILTIN(qb::haptic, xHand, 0.0f, 0.25f, 90.0f, 0.349999994f);
+			bi::haptic (xHand, 0.0f, 0.25f, 90.0f, 0.349999994f);
 		}
 		// return;
 		return;
@@ -610,12 +602,12 @@ void VR_HotBlade_HandTick (float xHand, float dt)
 		if (t7 < t8)
 		{
 			// dprint(sprintf("hotblade: hand %g weapon %g full again (%s): reheating, a buzz\n", xHand, wid, fire));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58659, "hotblade: hand %g weapon %g full again (%s): reheating, a bu..."), xHand, wid, fire));
+			bi::dprint (bi::sprintf (QSTRS(58659, "hotblade: hand %g weapon %g full again (%s): reheating, a bu..."), xHand, wid, fire));
 		}
 		// VR_HotBlade_Heat(r);
 		qc::VR_HotBlade_Heat(r);
 		// haptic(xHand, 0, VR_HOT_TICK + 0.02, 120, 0.4);
-		QBUILTIN(qb::haptic, xHand, 0.0f, 0.120000005f, 120.0f, 0.400000006f);
+		bi::haptic (xHand, 0.0f, 0.120000005f, 120.0f, 0.400000006f);
 		// else
 		// float h = VR_HotBlade_BuildUp(r) + dt / max(0.1, cvar_hget(cvarh_vr_hotblade_heat_time));
 	}
@@ -631,7 +623,7 @@ void VR_HotBlade_HandTick (float xHand, float dt)
 			// VR_HotBlade_Heat(r);
 			qc::VR_HotBlade_Heat(r);
 			// dprint(sprintf("hotblade: hand %g weapon %g incandescent (%s)\n", xHand, wid, fire));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58661, "hotblade: hand %g weapon %g incandescent (%s)\n"), xHand, wid, fire));
+			bi::dprint (bi::sprintf (QSTRS(58661, "hotblade: hand %g weapon %g incandescent (%s)\n"), xHand, wid, fire));
 			// if(vol > 0)
 			if (vol > 0.0f)
 			{
@@ -639,9 +631,9 @@ void VR_HotBlade_HandTick (float xHand, float dt)
 				qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(56985, "vr/blade_hot.wav"), vol, G->TRUE_);
 			}
 			// particle2(at, '0 0 30', QVR_PARTICLE_PRESET_SPARKS, 10);
-			QBUILTIN(qb::particle2, at, glm::vec3(0.0f, 0.0f, 30.0f), G->AID_LAVA_NAILS_, 10.0f);
+			bi::particle2 (at, glm::vec3(0.0f, 0.0f, 30.0f), G->AID_LAVA_NAILS_, 10.0f);
 			// haptic(xHand, 0, 0.2, 70, 0.6);
-			QBUILTIN(qb::haptic, xHand, 0.0f, 0.200000003f, 70.0f, 0.600000024f);
+			bi::haptic (xHand, 0.0f, 0.200000003f, 70.0f, 0.600000024f);
 			// else
 			// if(r.wi_heat <= 0 || h < 0.15)
 		}
@@ -650,7 +642,7 @@ void VR_HotBlade_HandTick (float xHand, float dt)
 			if ((E(r)->wi_heat <= 0.0f) || (h < 0.150000006f))
 			{
 				// dprint(sprintf("hotblade: hand %g weapon %g heating (%s)\n", xHand, wid, fire));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58662, "hotblade: hand %g weapon %g heating (%s)\n"), xHand, wid, fire));
+				bi::dprint (bi::sprintf (QSTRS(58662, "hotblade: hand %g weapon %g heating (%s)\n"), xHand, wid, fire));
 			}
 			// r.wi_heat = h;
 			Ent (r).set (&qfields::wi_heat, h);
@@ -660,7 +652,7 @@ void VR_HotBlade_HandTick (float xHand, float dt)
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_hotblade_heat_time);
 			G->vr_hot_any_until = qbi::max_(G->vr_hot_any_until, (G->time + qbi::max_(0.100000001f, F(OFS_RETURN))) + G->VR_BLADE_FROM_CLUB_);
 			// haptic(xHand, 0, VR_HOT_TICK + 0.02, 120, 0.2 + 0.3 * h);
-			QBUILTIN(qb::haptic, xHand, 0.0f, 0.120000005f, 120.0f, 0.200000003f + (0.300000012f * h));
+			bi::haptic (xHand, 0.0f, 0.120000005f, 120.0f, 0.200000003f + (0.300000012f * h));
 			// float due = xHand == cVR_OffHand ? self.vr_hot_sizzle0 : self.vr_hot_sizzle1;
 		}
 	}
@@ -734,8 +726,7 @@ void VR_HotBlade_Hud ()
 	// self.vr_hot_hud = hud;
 	self.set (&qfields::vr_hot_hud, hud);
 	// self.vr_hot_hud2 = VR_HotBlade_Level(self.holsterweaponinst0, 15) + 16 * VR_HotBlade_Level(self.holsterweaponinst1, 15) +
-	F(OFS_RETURN) = qc::VR_HotBlade_Level(QI(self->holsterweaponinst0.bits ()), 15.0f);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_HotBlade_Level(QI(self->holsterweaponinst0.bits ()), 15.0f);
 	t1 = 16.0f * qc::VR_HotBlade_Level(QI(self->holsterweaponinst1.bits ()), 15.0f);
 	t0 = t0 + t1;
 	// 256 * VR_HotBlade_Level(self.holsterweaponinst2, 15) + 4096 * VR_HotBlade_Level(self.holsterweaponinst3, 15) +
@@ -774,7 +765,7 @@ void VR_HotBlade_Frame ()
 			// vr_hot_off_cleared = TRUE;
 			G->vr_hot_off_cleared = G->TRUE_;
 			// for(t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
-			t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+			t = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 			for (;;)
 			{
 				frame.loop ();
@@ -782,7 +773,7 @@ void VR_HotBlade_Frame ()
 				// t.vr_hot_glow = 0;
 				Ent (t).set (&qfields::vr_hot_glow, 0.0f);
 				// }
-				t = QBUILTINI(qb::find, t, fld::classname, QSTR(53762, "thrown_weapon"));
+				t = bi::find (Ent (t), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 			}
 		}
 		// return;
@@ -826,13 +817,11 @@ int VR_HotBlade_Desc (int r, float xWid)
 	// float left = max(0, r.wi_hot_end - time);
 	left = qbi::max_(0.0f, E(r)->wi_hot_end - G->time);
 	// return sprintf("wid %g #%g heat %.2f glow %.2f hot %g left %.1f", xWid, r.wi_uid, VR_HotBlade_BuildUp(r),
-	F(OFS_RETURN) = qc::VR_HotBlade_BuildUp(r);
 	// VR_HotBlade_Glow(r), VR_HotBlade_IsHot(r), left);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_HotBlade_Glow(r);
-	t1 = F(OFS_RETURN);
+	t0 = qc::VR_HotBlade_BuildUp(r);
+	t1 = qc::VR_HotBlade_Glow(r);
 	F(OFS_RETURN) = qc::VR_HotBlade_IsHot(r);
-	return QBUILTINI(qb::sprintf, QSTR(58663, "wid %g #%g heat %.2f glow %.2f hot %g left %.1f"), xWid, E(r)->wi_uid, t0, t1, F(OFS_RETURN), left);
+	return bi::sprintf (QSTRS(58663, "wid %g #%g heat %.2f glow %.2f hot %g left %.1f"), xWid, E(r)->wi_uid, t0, t1, F(OFS_RETURN), left).id ();
 }
 } // namespace qc
 

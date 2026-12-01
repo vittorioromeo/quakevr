@@ -29,16 +29,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int ragdolllimbs = 184;
-constexpr int ragdollpoint = 179;
-constexpr int cvar_set = 49;
-constexpr int ftos = 23;
-constexpr int localcmd = 39;
-constexpr int setorigin = 3;
-constexpr int remove = 14;
-constexpr int isragdoll = 149;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -54,6 +44,8 @@ constexpr int VR_LST_Frame = 21159;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -79,7 +71,7 @@ void ArrayGet_lst_vn (float __indexg)
 			QCPP_RETURNG(g::lst_vn + 2); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(g::lst_vn + 2); return;
 }
 
@@ -103,7 +95,7 @@ void ArrayGet_lst_vsum (float __indexg)
 			QCPP_RETURNG(g::lst_vsum + 2); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(g::lst_vsum + 2); return;
 }
 
@@ -127,7 +119,7 @@ void ArrayGet_lst_n (float __indexg)
 			QCPP_RETURNG(g::lst_n + 2); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(g::lst_n + 2); return;
 }
 
@@ -151,7 +143,7 @@ void ArrayGet_lst_gsum (float __indexg)
 			QCPP_RETURNG(g::lst_gsum + 2); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(g::lst_gsum + 2); return;
 }
 
@@ -175,7 +167,7 @@ void ArrayGet_lst_vlo (float __indexg)
 			QCPP_RETURNG(g::lst_vlo + 2); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(g::lst_vlo + 2); return;
 }
 
@@ -199,7 +191,7 @@ void ArrayGet_lst_vhi (float __indexg)
 			QCPP_RETURNG(g::lst_vhi + 2); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(g::lst_vhi + 2); return;
 }
 
@@ -229,7 +221,7 @@ void ArraySet_lst_n (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -259,7 +251,7 @@ void ArraySet_lst_gsum (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -289,7 +281,7 @@ void ArraySet_lst_vlo (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -319,7 +311,7 @@ void ArraySet_lst_vhi (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -349,7 +341,7 @@ void ArraySet_lst_vsum (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -379,7 +371,7 @@ void ArraySet_lst_vn (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -490,11 +482,9 @@ float LST_ShinZ (int g_)
 	// float lo = 0;
 	lo = 0.0f;
 	// vector a = ragdollpoint(g, ragdolllimbs(g, 6, 6), '0 0 0', 2);
-	QBUILTIN(qb::ragdolllimbs, g_, 6.0f, 6.0f);
-	a = QBUILTINV(qb::ragdollpoint, g_, F(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
+	a = bi::ragdollpoint (Ent (g_), bi::ragdolllimbs (Ent (g_), 6.0f, 6.0f), glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
 	// vector b = ragdollpoint(g, ragdolllimbs(g, 6, 7), '0 0 0', 2);
-	QBUILTIN(qb::ragdolllimbs, g_, 6.0f, 7.0f);
-	b = QBUILTINV(qb::ragdollpoint, g_, F(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
+	b = bi::ragdollpoint (Ent (g_), bi::ragdolllimbs (Ent (g_), 6.0f, 7.0f), glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
 	// if(a != '0 0 0') { lo = a_z; }
 	if (qvne(a, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -545,10 +535,10 @@ void LST_Verdict ()
 	float t2 = F(77510); // (read before written on a path: the VM's slot)
 	float s, grounded, mean, ternary, share, ternary_77504, m0, m1, m2, t0, t1, t3;
 	// VR_AGT_Check(sprintf("each shove's zone its distance's: %g of %g", lst_zone_ok, lst_zone_n), lst_zone_ok == lst_zone_n);
-	QBUILTIN(qb::sprintf, QSTR(73534, "each shove's zone its distance's: %g of %g"), G->lst_zone_ok, G->lst_zone_n);
+	bi::sprintf (QSTRS(73534, "each shove's zone its distance's: %g of %g"), G->lst_zone_ok, G->lst_zone_n);
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->lst_zone_ok == G->lst_zone_n));
 	// VR_AGT_Check(sprintf("over the edge (backpedals and topples): %g of %g trials", lst_over_ok, lst_over_n), lst_over_ok >= 0.9 * lst_over_n);
-	QBUILTIN(qb::sprintf, QSTR(73535, "over the edge (backpedals and topples): %g of %g trials"), G->lst_over_ok, G->lst_over_n);
+	bi::sprintf (QSTRS(73535, "over the edge (backpedals and topples): %g of %g trials"), G->lst_over_ok, G->lst_over_n);
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->lst_over_ok >= (0.899999976f * G->lst_over_n)));
 	// float grounded = TRUE;
 	grounded = G->TRUE_;
@@ -593,7 +583,7 @@ void LST_Verdict ()
 		qc::ArrayGet_lst_vlo(s);
 		t3 = F(OFS_RETURN);
 		qc::ArrayGet_lst_vhi(s);
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73540, "%s: over %g, on its feet %.0f%% of the way to the lip, lip s..."), t0, t2, t1, mean, t3, F(OFS_RETURN))));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73540, "%s: over %g, on its feet %.0f%% of the way to the lip, lip s..."), t0, t2, t1, mean, t3, F(OFS_RETURN)).bits ()));
 		// grounded = (grounded && (share >= 0.75));
 		grounded = grounded && (share >= 0.75f);
 		// VR_AGT_Check(sprintf("%s: lip speeds vary (%.0f to %.0f u/s)", LST_Name(s), lst_vlo[s], lst_vhi[s]), lst_vhi[s] - lst_vlo[s] >= 10);
@@ -602,7 +592,7 @@ void LST_Verdict ()
 		qc::ArrayGet_lst_vlo(s);
 		t1 = F(OFS_RETURN);
 		qc::ArrayGet_lst_vhi(s);
-		QBUILTIN(qb::sprintf, QSTR(73543, "%s: lip speeds vary (%.0f to %.0f u/s)"), t0, t1, F(OFS_RETURN));
+		bi::sprintf (QSTRS(73543, "%s: lip speeds vary (%.0f to %.0f u/s)"), t0, t1, F(OFS_RETURN));
 		t0 = F(OFS_RETURN);
 		qc::ArrayGet_lst_vhi(s);
 		t1 = F(OFS_RETURN);
@@ -620,7 +610,7 @@ void LST_Verdict ()
 	// float m2 = lst_vsum[2] / max(1, lst_vn[2]);
 	m2 = G->lst_vsum[2] / qbi::max_(1.0f, G->lst_vn[2]);
 	// VR_AGT_Check(sprintf("the launch differs by strength: %.0f, %.0f, %.0f u/s", m0, m1, m2), ((m1 - m0) >= 15) && ((m2 - m1) >= 15));
-	QBUILTIN(qb::sprintf, QSTR(73545, "the launch differs by strength: %.0f, %.0f, %.0f u/s"), m0, m1, m2);
+	bi::sprintf (QSTRS(73545, "the launch differs by strength: %.0f, %.0f, %.0f u/s"), m0, m1, m2);
 	t0 = (m1 - m0) >= 15.0f;
 	t1 = F(OFS_RETURN);
 	if (QI(t0))
@@ -629,7 +619,7 @@ void LST_Verdict ()
 	}
 	qc::VR_AGT_Check(QI(t1), float(t0 && t2));
 	// VR_AGT_Check(sprintf("shoved away from the edge: %g of %g stayed up", lst_away_ok, LST_REPS), lst_away_ok == LST_REPS);
-	QBUILTIN(qb::sprintf, QSTR(73546, "shoved away from the edge: %g of %g stayed up"), G->lst_away_ok, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	bi::sprintf (QSTRS(73546, "shoved away from the edge: %g of %g stayed up"), G->lst_away_ok, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->lst_away_ok == G->QVR_HS_RIGHT_HIP_HOLSTER_));
 	// };
 }
@@ -651,9 +641,9 @@ void VR_LST_Frame ()
 	if (QI(QCPP_SNE(G->mapname, QSTR(73521, "vrclimb"))))
 	{
 		// VR_AGT_Print(sprintf("ledge shove: NOT RUN on %s: map vrclimb", mapname));
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73547, "ledge shove: NOT RUN on %s: map vrclimb"), G->mapname)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73547, "ledge shove: NOT RUN on %s: map vrclimb"), G->mapname).bits ()));
 		// cvar_set("vr_agrunt_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 		// return;
 		return;
 	}
@@ -685,12 +675,11 @@ void VR_LST_Frame ()
 			// vr_test_shove_run = 0;
 			G->vr_test_shove_run = 0.0f;
 			// cvar_set("vr_knockdown_chance", ftos(lst_keep_chance));
-			QBUILTIN(qb::ftos, G->lst_keep_chance);
-			QBUILTIN(qb::cvar_set, QSTR(52554, "vr_knockdown_chance"), F(OFS_RETURN));
+			bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (bi::ftos (G->lst_keep_chance).bits ())));
 			// localcmd(sprintf("tune vr_knockdown_ledge_topple %g\ntune vr_knockdown_ledge_backpedal_reach %g\n", lst_keep_topple, lst_keep_reach));
-			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73548, "tune vr_knockdown_ledge_topple %g\ntune vr_knockdown_ledge_ba..."), G->lst_keep_topple, G->lst_keep_reach));
+			bi::localcmd (bi::sprintf (QSTRS(73548, "tune vr_knockdown_ledge_topple %g\ntune vr_knockdown_ledge_ba..."), G->lst_keep_topple, G->lst_keep_reach));
 			// cvar_set("vr_agrunt_test", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 			// return;
 			return;
 		}
@@ -700,13 +689,13 @@ void VR_LST_Frame ()
 			// lst_keep_chance = cvar_hget(cvarh_vr_knockdown_chance);
 			G->lst_keep_chance = qbi::cvar_hget(G->cvarh_vr_knockdown_chance);
 			// cvar_set("vr_knockdown_chance", "100");
-			QBUILTIN(qb::cvar_set, QSTR(52554, "vr_knockdown_chance"), QSTR(61166, "100"));
+			bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), QSTRS(61166, "100"));
 			// lst_keep_topple = cvar_hget(cvarh_vr_knockdown_ledge_topple);
 			G->lst_keep_topple = qbi::cvar_hget(G->cvarh_vr_knockdown_ledge_topple);
 			// lst_keep_reach = cvar_hget(cvarh_vr_knockdown_ledge_backpedal_reach);
 			G->lst_keep_reach = qbi::cvar_hget(G->cvarh_vr_knockdown_ledge_backpedal_reach);
 			// localcmd("tune vr_knockdown_ledge_topple 32\ntune vr_knockdown_ledge_backpedal_reach 80\n"); // (tunables; the first shove is 0.4 s on)
-			QBUILTIN(qb::localcmd, QSTR(73549, "tune vr_knockdown_ledge_topple 32\ntune vr_knockdown_ledge_ba..."));
+			bi::localcmd (QSTRS(73549, "tune vr_knockdown_ledge_topple 32\ntune vr_knockdown_ledge_ba..."));
 		}
 		// p.flags = p.flags | FL_NOTARGET;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
@@ -731,7 +720,7 @@ void VR_LST_Frame ()
 		{
 			ternary_77507 = glm::vec3(48.0f, 0.0f, 0.0f);
 		}
-		QBUILTIN(qb::setorigin, p, at + ternary_77507);
+		bi::setorigin (Ent (p), at + ternary_77507);
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 40);
@@ -739,7 +728,7 @@ void VR_LST_Frame ()
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// setorigin(g, at);
-		QBUILTIN(qb::setorigin, g_, at);
+		bi::setorigin (Ent (g_), at);
 		// g.angles_y = away ? 180 : 0; // (facing the shover)
 		if (away != 0.0f)
 		{
@@ -775,7 +764,7 @@ void VR_LST_Frame ()
 		if (E(g_)->vr_wp_pack)
 		{
 			// remove(g.vr_wp_pack); // (as vr_armedgrunt_impact_test.qc)
-			QBUILTIN(qb::remove, E(g_)->vr_wp_pack.bits ());
+			bi::remove (E(g_)->vr_wp_pack);
 			// g.vr_wp_pack = world;
 			Ent (g_).set (&qfields::vr_wp_pack, G->world);
 		}
@@ -875,9 +864,9 @@ void VR_LST_Frame ()
 			}
 			else
 			{
-				ternary_77522 = QBUILTINI(qb::sprintf, QSTR(73554, ", WANTED %g"), want);
+				ternary_77522 = bi::sprintf (QSTRS(73554, ", WANTED %g"), want).id ();
 			}
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73553, "%s, %g from the lip: zone %g (edge %.0f on)%s"), t1, d, G->vr_kd_ledge_zone, G->vr_kd_ledge_edge, ternary_77522)));
+			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73553, "%s, %g from the lip: zone %g (edge %.0f on)%s"), t1, d, G->vr_kd_ledge_zone, G->vr_kd_ledge_edge, ternary_77522).bits ()));
 		}
 		// self = oldself;
 		G->self = Ent (oldself);
@@ -909,7 +898,7 @@ void VR_LST_Frame ()
 			G->lst_shin0 = shin;
 		}
 		// vector pelvisAt = ragdollpoint(g, 0, '0 0 0', 2);
-		pelvisAt = QBUILTINV(qb::ragdollpoint, g_, 0.0f, glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
+		pelvisAt = bi::ragdollpoint (Ent (g_), 0.0f, glm::vec3(0.0f, 0.0f, 0.0f), 2.0f);
 		// float pelvisUp = pelvisAt_z - LST_TOP;
 		pelvisUp = pelvisAt.z - G->VR_MELEE_RIBS_;
 		// lst_pelvis0 = max(lst_pelvis0, pelvisUp);
@@ -935,7 +924,7 @@ void VR_LST_Frame ()
 		t0 = G->lst_air >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		if (!QI(t0))
 		{
-			t1 = !QBUILTINF(qb::isragdoll, g_);
+			t1 = !bi::isragdoll (Ent (g_));
 		}
 		G->lst_flying = t0 || t1;
 		// if(!lst_flying)
@@ -1014,7 +1003,7 @@ void VR_LST_Frame ()
 		{
 			ternary_77542 = QSTR(73557, "stayed up");
 		}
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73555, "away %g: %s, at x %.0f"), G->lst_rep, ternary_77542, x)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73555, "away %g: %s, at x %.0f"), G->lst_rep, ternary_77542, x).bits ()));
 		// else if(lst_cell >= 9)
 	}
 	else if (G->lst_cell >= 9.0f)
@@ -1030,7 +1019,7 @@ void VR_LST_Frame ()
 		{
 			ternary_77543 = QSTR(73557, "stayed up");
 		}
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73558, "%s, %g from the lip (too far), %g: %s"), t1, d, G->lst_rep, ternary_77543)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73558, "%s, %g from the lip (too far), %g: %s"), t1, d, G->lst_rep, ternary_77543).bits ()));
 		// else
 		// lst_over_n = lst_over_n + 1;
 	}
@@ -1114,9 +1103,8 @@ void VR_LST_Frame ()
 			}
 			// VR_AGT_Print(sprintf("%s, %g from the lip, %g: %s in %.2f s, on its feet %.0f units, lip speed %.0f u/s", LST_Name(strength), d, lst_rep,
 		}
-		I(OFS_RETURN) = qc::LST_Name(strength);
 		// fell ? "over" : back ? "STAYED (up again)" : lying ? "STAYED (lying on top)" : "STAYED (timed out)", time - lst_t0, lst_grounded, lst_lipv));
-		t1 = F(OFS_RETURN);
+		t1 = QF (qc::LST_Name(strength));
 		if (fell != 0.0f)
 		{
 			ternary_77549 = QSTR(73567, "over");
@@ -1141,7 +1129,7 @@ void VR_LST_Frame ()
 			}
 			ternary_77549 = ternary_77550;
 		}
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73566, "%s, %g from the lip, %g: %s in %.2f s, on its feet %.0f unit..."), t1, d, G->lst_rep, ternary_77549, G->time - G->lst_t0, G->lst_grounded, G->lst_lipv)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73566, "%s, %g from the lip, %g: %s in %.2f s, on its feet %.0f unit..."), t1, d, G->lst_rep, ternary_77549, G->time - G->lst_t0, G->lst_grounded, G->lst_lipv).bits ()));
 		// LST_NextTrial();
 	}
 	qc::LST_NextTrial();

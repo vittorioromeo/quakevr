@@ -24,17 +24,6 @@ constexpr int view_ofs_z = 64;
 } // namespace fld
 namespace qb
 {
-constexpr int lightstyle = 31;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int setorigin = 3;
-constexpr int nextent = 41;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -115,6 +104,8 @@ constexpr int ad_monster_oldone = 18720;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -710,7 +701,7 @@ void ad_idshub_pain15 ()
 	const Ent self = game::self ();
 	// void() ad_idshub_pain15 =[ $shake15, ad_idshub_pain16 ] {lightstyle(0, "m");
 	QCPP_STATE(60.0f, G->ad_idshub_pain16);
-	QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
+	bi::lightstyle (0.0f, QSTRS(55419, "m"));
 	// self.cnt = self.cnt + 1; if (self.cnt < 3) self.think = ad_idshub_pain1; };
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	if (self->cnt < 3.0f)
@@ -774,7 +765,7 @@ void ad_idshub_pain20 ()
 	const FnFrame frame (fnum::ad_idshub_pain20);
 	// void() ad_idshub_pain20 =[ $shake20, ad_idshub_pain20 ] {ad_finale_4();};
 	QCPP_STATE(65.0f, G->ad_idshub_pain20);
-	QCPP_CALL(601483, 0, qct::ad_finale_4);
+	qc::ad_finale_4 ();
 }
 
 // ad/ad_mon_bossidshub.qc:101
@@ -790,33 +781,30 @@ void ad_finale_1 ()
 	// ad_intermission_exittime = time + 100000;   // never allow exit
 	G->ad_intermission_exittime = G->time + 100000.0f;
 	// self.owner = find (world, classname, "info_intermission");
-	QBUILTIN(qb::find, G->world, fld::classname, QSTR(56502, "info_intermission"));
-	self.set (&qfields::owner, Ent (I(OFS_RETURN)));
+	self.set (&qfields::owner, bi::find (G->world, fld::classname, QSTRS(56502, "info_intermission")));
 	// if (!self.owner) dprint("Cannot find info_intermission");
 	if (!self->owner)
 	{
-		QBUILTIN(qb::dprint, QSTR(70000, "Cannot find info_intermission"));
+		bi::dprint (QSTRS(70000, "Cannot find info_intermission"));
 	}
 	// self.enemy = find (world, classname, "misc_teleporttrain");
-	QBUILTIN(qb::find, G->world, fld::classname, QSTR(62003, "misc_teleporttrain"));
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(62003, "misc_teleporttrain")));
 	// if (!self.enemy) dprint("Cannot find teleporttrain");
 	if (!self->enemy)
 	{
-		QBUILTIN(qb::dprint, QSTR(70001, "Cannot find teleporttrain"));
+		bi::dprint (QSTRS(70001, "Cannot find teleporttrain"));
 		// else remove (self.enemy);
 	}
 	else
 	{
-		QBUILTIN(qb::remove, self->enemy.bits ());
+		bi::remove (self->enemy);
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 	}
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (ad_MSG_ALL, "");
 	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53425, ""));
 	// self.enemy = find (world, classname, "player");
-	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	// while (self.enemy != world) {
 	for (;;)
 	{
@@ -844,10 +832,9 @@ void ad_finale_1 ()
 		// self.enemy.modelindex = 0;
 		Ent (self->enemy).set (&qfields::modelindex, 0.0f);
 		// setorigin (self.enemy, self.owner.origin);
-		QBUILTIN(qb::setorigin, self->enemy.bits (), E(self->owner)->origin);
+		bi::setorigin (self->enemy, E(self->owner)->origin);
 		// self.enemy = find (self.enemy, classname, "player");
-		QBUILTIN(qb::find, self->enemy.bits (), fld::classname, QSTR(53483, "player"));
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, QSTRS(53483, "player")));
 	}
 	// }
 	// self.nextthink = time + 0.3;
@@ -923,7 +910,7 @@ void ad_finale_3 ()
 	I(OFS_PARM1) = QSTR(62009, "abcdefghijklmlkjihgfedcb");
 	QCPP_BUILTIN(601639, 2, 31); // lightstyle
 	// ad_idshub_pain1();
-	QCPP_CALL(601640, 0, qct::ad_idshub_pain1);
+	qc::ad_idshub_pain1 ();
 	// };
 }
 
@@ -940,7 +927,7 @@ void ad_finale_4 ()
 	// self.oldorigin = self.origin;
 	game::self ().set (&qfields::oldorigin, E(G->self)->origin);
 	// ad_entlist = nextent(world);
-	ad_entlist = QBUILTINI(qb::nextent, G->world);
+	ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
 	for (;;)
 	{
@@ -963,25 +950,24 @@ void ad_finale_4 ()
 			t0 = QI(qbi::random() * 200.0f);
 			QSETF(G->self, fld::view_ofs_z, 601674, 50.0f + QF(t0));
 			// setorigin(ad_entlist, self.view_ofs);
-			QBUILTIN(qb::setorigin, ad_entlist, E(G->self)->view_ofs);
+			bi::setorigin (Ent (ad_entlist), E(G->self)->view_ofs);
 			// ad_entlist.max_health = ad_MON_GIBFOUNTAIN;
 			Ent (ad_entlist).set (&qfields::max_health, G->CONTENT_WATER_);
 			// ad_monster_remove_kill(ad_entlist, ad_TRUE, ad_TRUE);
 			qc::ad_monster_remove_kill(ad_entlist, G->TRUE_, G->TRUE_);
 		}
 		// ad_entlist = nextent(ad_entlist);
-		ad_entlist = QBUILTINI(qb::nextent, ad_entlist);
+		ad_entlist = bi::nextent (Ent (ad_entlist)).ofs ();
 	}
 	// }
 	// self.ad_movelast = spawn();
-	QBUILTIN(qb::spawn);
-	game::self ().set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+	game::self ().set (&qfields::ad_movelast, bi::spawn ());
 	// self.ad_movelast.oldorigin = self.origin - '0 0 -300';
 	Ent (E(G->self)->ad_movelast).set (&qfields::oldorigin, E(G->self)->origin - glm::vec3(0.0f, 0.0f, -300.0f));
 	// setorigin (self.ad_movelast, self.ad_movelast.oldorigin);
-	QBUILTIN(qb::setorigin, E(G->self)->ad_movelast.bits (), E(E(G->self)->ad_movelast)->oldorigin);
+	bi::setorigin (E(G->self)->ad_movelast, E(E(G->self)->ad_movelast)->oldorigin);
 	// setmodel (self.ad_movelast, ad_MODEL_BROKEN);
-	QBUILTIN(qb::setmodel, E(G->self)->ad_movelast.bits (), G->ad_MODEL_BROKEN);
+	bi::setmodel (E(G->self)->ad_movelast, Str (G->ad_MODEL_BROKEN));
 	// self.enemy = self.ad_movelast;
 	game::self ().set (&qfields::enemy, E(G->self)->ad_movelast);
 	// self.count = 16;
@@ -1042,9 +1028,9 @@ void ad_finale_4 ()
 		// self.oldorigin = self.oldorigin - '32 235 0';
 		game::self ().set (&qfields::oldorigin, E(G->self)->oldorigin - glm::vec3(32.0f, 235.0f, 0.0f));
 		// setorigin (self.ad_movelast, self.oldorigin);
-		QBUILTIN(qb::setorigin, E(G->self)->ad_movelast.bits (), E(G->self)->oldorigin);
+		bi::setorigin (E(G->self)->ad_movelast, E(G->self)->oldorigin);
 		// setmodel (self.ad_movelast, ad_MODEL_PLAYER_DANCE);
-		QBUILTIN(qb::setmodel, E(G->self)->ad_movelast.bits (), G->ad_MODEL_PLAYER_DANCE);
+		bi::setmodel (E(G->self)->ad_movelast, Str (G->ad_MODEL_PLAYER_DANCE));
 		// self.ad_movelast.angles = '0 330 0';
 		Ent (E(G->self)->ad_movelast).set (&qfields::angles, glm::vec3(0.0f, 330.0f, 0.0f));
 		// self.ad_movelast.frame = 0;
@@ -1056,7 +1042,7 @@ void ad_finale_4 ()
 		// WriteByte (ad_MSG_ALL, 35);
 		qc::WriteByte(G->VR_ATT_DAGGER_, 35.0f);
 		// lightstyle(0, "m");
-		QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
+		bi::lightstyle (0.0f, QSTRS(55419, "m"));
 		// else {
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 	}
@@ -1068,9 +1054,9 @@ void ad_finale_4 ()
 		// self.oldorigin = self.oldorigin - '32 264 0';
 		game::self ().set (&qfields::oldorigin, E(G->self)->oldorigin - glm::vec3(32.0f, 264.0f, 0.0f));
 		// setorigin (self.ad_movelast, self.oldorigin);
-		QBUILTIN(qb::setorigin, E(G->self)->ad_movelast.bits (), E(G->self)->oldorigin);
+		bi::setorigin (E(G->self)->ad_movelast, E(G->self)->oldorigin);
 		// setmodel (self.ad_movelast, ad_MODEL_PLAYER);
-		QBUILTIN(qb::setmodel, E(G->self)->ad_movelast.bits (), G->ad_MODEL_PLAYER);
+		bi::setmodel (E(G->self)->ad_movelast, Str (G->ad_MODEL_PLAYER));
 		// self.ad_movelast.angles = '0 290 0';
 		Ent (E(G->self)->ad_movelast).set (&qfields::angles, glm::vec3(0.0f, 290.0f, 0.0f));
 		// self.ad_movelast.frame = 1;
@@ -1082,7 +1068,7 @@ void ad_finale_4 ()
 		// WriteByte (ad_MSG_ALL, 3);
 		qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
 		// lightstyle(0, "m");
-		QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
+		bi::lightstyle (0.0f, QSTRS(55419, "m"));
 		// ad_entity_hide(self);
 	}
 	qc::ad_entity_hide(G->self.ofs ());
@@ -1131,15 +1117,15 @@ void ad_monster_oldone ()
 	// self.mdl = "progs/oldone.mdl";
 	self.set (&qfields::mdl, game::Str (QSTR(62020, "progs/oldone.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.ad_idle_sound = "boss2/idle.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(62021, "boss2/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_sight_sound = "boss2/sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(53662, "boss2/sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.ad_pain_sound = ad_SOUND_EMPTY;
 	self.set (&qfields::ad_pain_sound, game::Str (G->ad_SOUND_EMPTY));
 	// self.ad_death_sound = "boss2/death.wav";
@@ -1147,13 +1133,13 @@ void ad_monster_oldone ()
 	// self.ad_death_sound2 = "boss2/pop2.wav";
 	self.set (&qfields::ad_death_sound2, game::Str (QSTR(62010, "boss2/pop2.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// precache_sound (self.ad_death_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound2.bits ());
+	bi::precache_sound (self->ad_death_sound2);
 	// precache_model (ad_MODEL_PLAYER_DANCE);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PLAYER_DANCE);
+	bi::precache_model (Str (G->ad_MODEL_PLAYER_DANCE));
 	// precache_sound ("boss2/funk_crush.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70013, "boss2/funk_crush.wav"));
+	bi::precache_sound (QSTRS(70013, "boss2/funk_crush.wav"));
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
@@ -1224,9 +1210,9 @@ void ad_monster_oldone ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.mdl);     // Setup model
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.takedamage = ad_DAMAGE_YES;    // Can be telefragged!
 	self.set (&qfields::takedamage, G->TRUE_);
 	// self.think = ad_idshub_idle1;

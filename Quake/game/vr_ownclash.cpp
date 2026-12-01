@@ -20,11 +20,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int impact = 299;
-constexpr int impactsound = 300;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int haptic = 71;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -41,6 +36,7 @@ constexpr int VR_Clash_Frame = 20267;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -280,7 +276,7 @@ float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 			d.y = 0.0f - d.y;
 		}
 		// impact(VR_MAT_METAL, VR_HIT_BLOW, xAt, d, a);
-		QBUILTIN(qb::impact, 3.0f, 5.0f, xAt, d, a);
+		bi::impact (3.0f, 5.0f, xAt, d, a);
 		// sent = sent + a;
 		sent = sent + a;
 		// left = left - a;
@@ -289,7 +285,7 @@ float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 		i = i + 1.0f;
 	}
 	// vr_clash_snd = impactsound(vr_clash_rmat, vr_clash_rkind, vr_clash_rslot);
-	G->vr_clash_snd = game::Str (QBUILTINI(qb::impactsound, G->vr_clash_rmat, G->vr_clash_rkind, G->vr_clash_rslot));
+	G->vr_clash_snd = game::Str (bi::impactsound (G->vr_clash_rmat, G->vr_clash_rkind, G->vr_clash_rslot).id ());
 	// float vol = min(1, xVol * vr_clash_rvol);
 	vol = qbi::min_(1.0f, xVol * G->vr_clash_rvol);
 	// if(vr_clash_snd != "" && vol > 0)
@@ -302,8 +298,7 @@ float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 	if (G->vr_clash_rtink && (vol > 0.0f))
 	{
 		// sound(xSrc, CHAN_AUTO, "weapons/tink1.wav", min(1, vol * 0.7), ATTN_NORM);
-		F(OFS_RETURN) = qbi::min_(1.0f, vol * 0.699999988f);
-		qc::sound(xSrc, G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), F(OFS_RETURN), G->TRUE_);
+		qc::sound(xSrc, G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), qbi::min_(1.0f, vol * 0.699999988f), G->TRUE_);
 	}
 	// return sent;
 	return sent;
@@ -371,12 +366,10 @@ void VR_Clash_Lines ()
 	xMa = F(54605);
 	xMb = F(54608);
 	// float r = VR_Clash_Radius(xMa) + VR_Clash_Radius(xMb);
-	F(OFS_RETURN) = qc::VR_Clash_Radius(xMa);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_Clash_Radius(xMa);
 	r = t0 + qc::VR_Clash_Radius(xMb);
 	// if(VR_AG_SegDist(a0, a1, b0, b1) <= r * 0.5)
-	F(OFS_RETURN) = qc::VR_AG_SegDist(a0, a1, b0, b1);
-	if (F(OFS_RETURN) <= (r * 0.5f))
+	if (qc::VR_AG_SegDist(a0, a1, b0, b1) <= (r * 0.5f))
 	{
 		// return FALSE; // (well within each other at the last pose already: resting crossed, or a scrape; no new meeting)
 		F(OFS_RETURN) = 0.0f; return;
@@ -387,14 +380,11 @@ void VR_Clash_Lines ()
 	pb = b0 + ((b1 - b0) * G->vr_ag_seg_t);
 	// float way = max(max(vlen(c0 - a0), vlen(c1 - a1)), max(vlen(d0 - b0), vlen(d1 - b1)));
 	t0 = qbi::vlen(c0 - a0);
-	F(OFS_RETURN) = qbi::vlen(c1 - a1);
-	t0 = qbi::max_(t0, F(OFS_RETURN));
+	t0 = qbi::max_(t0, qbi::vlen(c1 - a1));
 	t1 = qbi::vlen(d0 - b0);
-	F(OFS_RETURN) = qbi::vlen(d1 - b1);
-	way = qbi::max_(t0, qbi::max_(t1, F(OFS_RETURN)));
+	way = qbi::max_(t0, qbi::max_(t1, qbi::vlen(d1 - b1)));
 	// float steps = min(VR_CLASH_STEPS, max(2, ceil(way)));
-	F(OFS_RETURN) = qbi::ceil(way);
-	steps = qbi::min_(G->IID_EMPATHY_SHIELDS_, qbi::max_(2.0f, F(OFS_RETURN)));
+	steps = qbi::min_(G->IID_EMPATHY_SHIELDS_, qbi::max_(2.0f, qbi::ceil(way)));
 	// for(i = 1; i <= steps; i++)
 	i = 1.0f;
 	for (;;)
@@ -482,11 +472,9 @@ void VR_Clash_Lines ()
 				if (QI(t0))
 				{
 					// dprint(sprintf("clash: %s met %s at %v, %.2f m/s: under %.2f, none\n", VR_Clash_MatName(xMa),
-					I(OFS_RETURN) = qc::VR_Clash_MatName(xMa);
 					// VR_Clash_MatName(xMb), x, speed, need));
-					t0 = F(OFS_RETURN);
-					I(OFS_RETURN) = qc::VR_Clash_MatName(xMb);
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71896, "clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"), t0, F(OFS_RETURN), x, speed, need));
+					t0 = QF (qc::VR_Clash_MatName(xMa));
+					bi::dprint (bi::sprintf (QSTRS(71896, "clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"), t0, QF (qc::VR_Clash_MatName(xMb)), x, speed, need));
 				}
 				// return FALSE;
 				F(OFS_RETURN) = 0.0f; return;
@@ -543,20 +531,18 @@ void VR_Clash_Lines ()
 				}
 				freq = ternary_77592;
 				// haptic(cVR_MainHand, 0, 0.08, freq, amp);
-				QBUILTIN(qb::haptic, G->TRUE_, 0.0f, 0.0799999982f, freq, amp);
+				bi::haptic (G->TRUE_, 0.0f, 0.0799999982f, freq, amp);
 				// haptic(cVR_OffHand, 0, 0.08, freq, amp);
-				QBUILTIN(qb::haptic, G->cVR_OffHand, 0.0f, 0.0799999982f, freq, amp);
+				bi::haptic (G->cVR_OffHand, 0.0f, 0.0799999982f, freq, amp);
 			}
 			// if(cvar_hget(cvarh_developer))
 			t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 			if (QI(t0))
 			{
 				// dprint(sprintf("clash: %s on %s at %v, %.2f m/s: sparks %.0f, ", VR_Clash_MatName(xMa),
-				I(OFS_RETURN) = qc::VR_Clash_MatName(xMa);
 				// VR_Clash_MatName(xMb), x, speed, sent));
-				t0 = F(OFS_RETURN);
-				I(OFS_RETURN) = qc::VR_Clash_MatName(xMb);
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71897, "clash: %s on %s at %v, %.2f m/s: sparks %.0f, "), t0, F(OFS_RETURN), x, speed, sent));
+				t0 = QF (qc::VR_Clash_MatName(xMa));
+				bi::dprint (bi::sprintf (QSTRS(71897, "clash: %s on %s at %v, %.2f m/s: sparks %.0f, "), t0, QF (qc::VR_Clash_MatName(xMb)), x, speed, sent));
 				// dprint(sprintf("sound %s (%.2f)%s\n", vr_clash_snd == "" ? "none" : vr_clash_snd, vr_clash_vol,
 				if (QCPP_SEQ(G->vr_clash_snd, QSTR(53425, "")))
 				{
@@ -575,7 +561,7 @@ void VR_Clash_Lines ()
 				{
 					ternary_77594 = QSTR(53425, "");
 				}
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71898, "sound %s (%.2f)%s\n"), ternary_77593, G->vr_clash_vol, ternary_77594));
+				bi::dprint (bi::sprintf (QSTRS(71898, "sound %s (%.2f)%s\n"), ternary_77593, G->vr_clash_vol, ternary_77594));
 			}
 			// return TRUE;
 			F(OFS_RETURN) = G->TRUE_; return;

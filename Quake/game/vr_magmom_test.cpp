@@ -21,8 +21,8 @@ namespace
 {
 namespace qb
 {
-constexpr int makevectors = 2;
 } // namespace qb
+namespace bi = game::bi;
 
 using game::Ent;
 using game::Str;
@@ -94,7 +94,7 @@ void eject (int which)
 	const bool flat = which < 2, running = which & 1;
 	p.set (&qfields::vr_flatscreen, flat ? 1.0f : 0.0f);
 	qc::VRGiveEntWeapon (p.ofs (), handMain, widNailgun, 0.0f, 50.0f);
-	QBUILTIN (qb::makevectors, glm::vec3 (0.0f, p->angles.y, 0.0f));
+	bi::makevectors (glm::vec3 (0.0f, p->angles.y, 0.0f));
 	mt.fwd = G->v_forward;
 	p.set (&qfields::velocity, running ? mt.fwd * runSpeed : glm::vec3 (0.0f));
 	check (qbi::vlen (qc::VR_Reload_CarrierVel (p.ofs ()) - p->velocity) < 0.01f,

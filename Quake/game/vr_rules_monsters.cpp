@@ -18,11 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int strcat = 9630;
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -35,6 +30,8 @@ constexpr int VR_SF_MonsterPrepare = 19483;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -84,9 +81,9 @@ void VR_SF_MonsterActivate ()
 	// self.movetype = self.MG_monster_move;
 	self.set (&qfields::movetype, self->MG_monster_move);
 	// setmodel(self, self.MG_monster_model);
-	QBUILTIN(qb::setmodel, G->self, self->MG_monster_model.bits ());
+	bi::setmodel (G->self, self->MG_monster_model);
 	// setsize(self, self.MG_monster_mins, self.MG_monster_maxs);
-	QBUILTIN(qb::setsize, G->self, self->MG_monster_mins, self->MG_monster_maxs);
+	bi::setsize (G->self, self->MG_monster_mins, self->MG_monster_maxs);
 	// self.flags = self.flags | FL_MONSTER;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
 	// self.MG_monster_activator = activator;
@@ -121,22 +118,22 @@ float VR_Rules_MonsterThCheck (int e)
 	// if(!e.th_stand) missing = strcat(missing, " th_stand");
 	if (!E(e)->th_stand)
 	{
-		missing = QBUILTINI(qb::strcat, missing, QSTR(70392, " th_stand"));
+		missing = bi::strcat (Str (missing), QSTRS(70392, " th_stand")).id ();
 	}
 	// if(!e.th_walk) missing = strcat(missing, " th_walk");
 	if (!E(e)->th_walk)
 	{
-		missing = QBUILTINI(qb::strcat, missing, QSTR(70393, " th_walk"));
+		missing = bi::strcat (Str (missing), QSTRS(70393, " th_walk")).id ();
 	}
 	// if(!e.th_run) missing = strcat(missing, " th_run");
 	if (!E(e)->th_run)
 	{
-		missing = QBUILTINI(qb::strcat, missing, QSTR(70394, " th_run"));
+		missing = bi::strcat (Str (missing), QSTRS(70394, " th_run")).id ();
 	}
 	// if(!e.th_die) missing = strcat(missing, " th_die");
 	if (!E(e)->th_die)
 	{
-		missing = QBUILTINI(qb::strcat, missing, QSTR(70395, " th_die"));
+		missing = bi::strcat (Str (missing), QSTRS(70395, " th_die")).id ();
 	}
 	// if(missing == "")
 	if (QCPP_SEQ(missing, QSTR(53425, "")))
@@ -145,7 +142,7 @@ float VR_Rules_MonsterThCheck (int e)
 		return G->TRUE_;
 	}
 	// e.classname, e.origin, missing));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70396, "VR_Rules: QC error: %s at %v has no%s (its spawn function or..."), E(e)->classname.bits (), E(e)->origin, missing));
+	bi::bprint (bi::sprintf (QSTRS(70396, "VR_Rules: QC error: %s at %v has no%s (its spawn function or..."), E(e)->classname.bits (), E(e)->origin, missing));
 	// return FALSE;
 	return 0.0f;
 }
@@ -237,7 +234,7 @@ float VR_SF_MonsterPrepare (int start)
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_MONSTER_);
 	self.set (&qfields::flags, t0);
 	// setmodel(self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// return TRUE;
 	return G->TRUE_;
 }

@@ -27,20 +27,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int pointcontents = 36;
-constexpr int remove = 14;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int WriteVec3 = 273;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int weaponfired = 76;
-constexpr int precache_model2 = 51;
-constexpr int precache_sound2 = 52;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -167,6 +153,7 @@ constexpr int monster_enforcer = 5228;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -189,11 +176,10 @@ void Laser_Touch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -238,7 +224,7 @@ void Laser_Touch ()
 			ternary_77504 = E(G->other)->classname.id ();
 			// other.health, self.origin));
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61956, "shot: a laser met %s (health %g) at %v\n"), ternary_77504, E(G->other)->health, E(G->self)->origin));
+		bi::dprint (bi::sprintf (QSTRS(61956, "shot: a laser met %s (health %g) at %v\n"), ternary_77504, E(G->other)->health, E(G->self)->origin));
 	}
 	// if(other.health)
 	if (E(G->other)->health != 0.0f)
@@ -256,12 +242,12 @@ void Laser_Touch ()
 		// WriteByte(MSG_BROADCAST, TE_GUNSHOT);
 		qc::WriteByte(G->cVR_OffHand, G->VR_ATT_DAGGER_);
 		// WriteVec3(MSG_BROADCAST, org);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, org);
+		bi::WriteVec3 (G->cVR_OffHand, org);
 		// VR_Proj_End();
 	}
 	qc::VR_Proj_End();
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -280,12 +266,9 @@ int LaunchLaser (glm::vec3 org, glm::vec3 vec)
 		qc::sound(G->self.ofs (), G->TRUE_, QSTR(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
 	}
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: a monster's bent to its facing's aim cone (vr_aimcone.qc)
-	QSETV(OFS_PARM0, qbi::normalize(vec));
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(356017, 2, qct::VR_AimCone_Bend);
-	vec = QV(OFS_RETURN);
+	vec = qc::VR_AimCone_Bend (qbi::normalize(vec), G->TRUE_);
 	// newmis = spawn();
-	newmis = QBUILTINI(qb::spawn);
+	newmis = bi::spawn ().ofs ();
 	// newmis.owner = self;
 	Ent (newmis).set (&qfields::owner, G->self);
 	// VR_AI_Tag(newmis);
@@ -299,9 +282,9 @@ int LaunchLaser (glm::vec3 org, glm::vec3 vec)
 	// newmis.classname = "enforcer_laser";
 	Ent (newmis).set (&qfields::classname, game::Str (QSTR(61957, "enforcer_laser")));
 	// setmodel(newmis, "progs/laser.mdl");
-	QBUILTIN(qb::setmodel, newmis, QSTR(55587, "progs/laser.mdl"));
+	bi::setmodel (Ent (newmis), QSTRS(55587, "progs/laser.mdl"));
 	// setsize(newmis, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, newmis, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (newmis), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(self.classname == "monster_morph")
 	if (QCPP_SEQ(self->classname, QSTR(53776, "monster_morph")))
 	{
@@ -313,13 +296,12 @@ int LaunchLaser (glm::vec3 org, glm::vec3 vec)
 		}
 		// setorigin(newmis, org);
 	}
-	QBUILTIN(qb::setorigin, newmis, org);
+	bi::setorigin (Ent (newmis), org);
 	// newmis.velocity = vec * max(100, cvar_hget(cvarh_vr_enforcer_laser_speed)); // QVR: 690 (id's 600: 15% faster, 2026-11-11)
 	v0 = vec * qbi::max_(100.0f, qbi::cvar_hget(G->cvarh_vr_enforcer_laser_speed));
 	Ent (newmis).set (&qfields::velocity, v0);
 	// newmis.angles = vectoangles(newmis.velocity);
-	QBUILTIN(qb::vectoangles, E(newmis)->velocity);
-	Ent (newmis).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (newmis).set (&qfields::angles, bi::vectoangles (E(newmis)->velocity));
 	// newmis.nextthink = time + 5;
 	Ent (newmis).set (&qfields::nextthink, G->time + 5.0f);
 	// newmis.think = SUB_Remove;
@@ -349,7 +331,7 @@ void enforcer_fire ()
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// org = self.origin + v_forward * 30 + v_right * 8.5 + '0 0 16';
 	v0 = self->origin + (G->v_forward * 30.0f);
 	org = (v0 + (G->v_right * 8.5f)) + glm::vec3(0.0f, 0.0f, 16.0f);
@@ -367,7 +349,7 @@ void enforcer_fire ()
 	// MG3_EnforcerAltLaser(org); // QVR: Dawn of the Machine's Bloody Nightmare: a second (vr_mg3_bn.qc)
 	qc::MG3_EnforcerAltLaser(org);
 	// weaponfired(self, -1); // VR: its rifle's muzzle flash (an enforcer's: vr_weaponfx.cpp)
-	QBUILTIN(qb::weaponfired, G->self, -1.0f);
+	bi::weaponfired (G->self, -1.0f);
 	// };
 }
 
@@ -378,7 +360,7 @@ void enf_stand1 ()
 	const FnFrame frame (fnum::enf_stand1);
 	// void()    enf_stand1    =[    $stand1,    enf_stand2    ] {ai_stand();};
 	QCPP_STATE(0.0f, G->enf_stand2);
-	QCPP_CALL(356111, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_enforcer.qc:151
@@ -388,7 +370,7 @@ void enf_stand2 ()
 	const FnFrame frame (fnum::enf_stand2);
 	// void()    enf_stand2    =[    $stand2,    enf_stand3    ] {ai_stand();};
 	QCPP_STATE(1.0f, G->enf_stand3);
-	QCPP_CALL(356114, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_enforcer.qc:152
@@ -398,7 +380,7 @@ void enf_stand3 ()
 	const FnFrame frame (fnum::enf_stand3);
 	// void()    enf_stand3    =[    $stand3,    enf_stand4    ] {ai_stand();};
 	QCPP_STATE(2.0f, G->enf_stand4);
-	QCPP_CALL(356117, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_enforcer.qc:153
@@ -408,7 +390,7 @@ void enf_stand4 ()
 	const FnFrame frame (fnum::enf_stand4);
 	// void()    enf_stand4    =[    $stand4,    enf_stand5    ] {ai_stand();};
 	QCPP_STATE(3.0f, G->enf_stand5);
-	QCPP_CALL(356120, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_enforcer.qc:154
@@ -418,7 +400,7 @@ void enf_stand5 ()
 	const FnFrame frame (fnum::enf_stand5);
 	// void()    enf_stand5    =[    $stand5,    enf_stand6    ] {ai_stand();};
 	QCPP_STATE(4.0f, G->enf_stand6);
-	QCPP_CALL(356123, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_enforcer.qc:155
@@ -428,7 +410,7 @@ void enf_stand6 ()
 	const FnFrame frame (fnum::enf_stand6);
 	// void()    enf_stand6    =[    $stand6,    enf_stand7    ] {ai_stand();};
 	QCPP_STATE(5.0f, G->enf_stand7);
-	QCPP_CALL(356126, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_enforcer.qc:156
@@ -438,7 +420,7 @@ void enf_stand7 ()
 	const FnFrame frame (fnum::enf_stand7);
 	// void()    enf_stand7    =[    $stand7,    enf_stand1    ] {ai_stand();};
 	QCPP_STATE(6.0f, G->enf_stand1);
-	QCPP_CALL(356129, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_enforcer.qc:158
@@ -467,8 +449,7 @@ void enf_walk2 ()
 	const FnFrame frame (fnum::enf_walk2);
 	// void()    enf_walk2    =[    $walk2 ,    enf_walk3    ] {ai_walk(4);};
 	QCPP_STATE(8.0f, G->enf_walk3);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(356146, 1, qct::ai_walk);
+	qc::ai_walk (4.0f);
 }
 
 // orig_mon_enforcer.qc:163
@@ -478,8 +459,7 @@ void enf_walk3 ()
 	const FnFrame frame (fnum::enf_walk3);
 	// void()    enf_walk3    =[    $walk3 ,    enf_walk4    ] {ai_walk(4);};
 	QCPP_STATE(9.0f, G->enf_walk4);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(356150, 1, qct::ai_walk);
+	qc::ai_walk (4.0f);
 }
 
 // orig_mon_enforcer.qc:164
@@ -489,8 +469,7 @@ void enf_walk4 ()
 	const FnFrame frame (fnum::enf_walk4);
 	// void()    enf_walk4    =[    $walk4 ,    enf_walk5    ] {ai_walk(3);};
 	QCPP_STATE(10.0f, G->enf_walk5);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(356154, 1, qct::ai_walk);
+	qc::ai_walk (3.0f);
 }
 
 // orig_mon_enforcer.qc:165
@@ -500,8 +479,7 @@ void enf_walk5 ()
 	const FnFrame frame (fnum::enf_walk5);
 	// void()    enf_walk5    =[    $walk5 ,    enf_walk6    ] {ai_walk(1);};
 	QCPP_STATE(11.0f, G->enf_walk6);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(356158, 1, qct::ai_walk);
+	qc::ai_walk (1.0f);
 }
 
 // orig_mon_enforcer.qc:166
@@ -511,8 +489,7 @@ void enf_walk6 ()
 	const FnFrame frame (fnum::enf_walk6);
 	// void()    enf_walk6    =[    $walk6 ,    enf_walk7    ] {ai_walk(2);};
 	QCPP_STATE(12.0f, G->enf_walk7);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(356162, 1, qct::ai_walk);
+	qc::ai_walk (2.0f);
 }
 
 // orig_mon_enforcer.qc:167
@@ -522,8 +499,7 @@ void enf_walk7 ()
 	const FnFrame frame (fnum::enf_walk7);
 	// void()    enf_walk7    =[    $walk7 ,    enf_walk8    ] {ai_walk(2);};
 	QCPP_STATE(13.0f, G->enf_walk8);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(356166, 1, qct::ai_walk);
+	qc::ai_walk (2.0f);
 }
 
 // orig_mon_enforcer.qc:168
@@ -533,8 +509,7 @@ void enf_walk8 ()
 	const FnFrame frame (fnum::enf_walk8);
 	// void()    enf_walk8    =[    $walk8 ,    enf_walk9    ] {ai_walk(1);};
 	QCPP_STATE(14.0f, G->enf_walk9);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(356170, 1, qct::ai_walk);
+	qc::ai_walk (1.0f);
 }
 
 // orig_mon_enforcer.qc:169
@@ -544,8 +519,7 @@ void enf_walk9 ()
 	const FnFrame frame (fnum::enf_walk9);
 	// void()    enf_walk9    =[    $walk9 ,    enf_walk10    ] {ai_walk(2);};
 	QCPP_STATE(15.0f, G->enf_walk10);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(356174, 1, qct::ai_walk);
+	qc::ai_walk (2.0f);
 }
 
 // orig_mon_enforcer.qc:170
@@ -555,8 +529,7 @@ void enf_walk10 ()
 	const FnFrame frame (fnum::enf_walk10);
 	// void()    enf_walk10    =[    $walk10,    enf_walk11    ] {ai_walk(4);};
 	QCPP_STATE(16.0f, G->enf_walk11);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(356178, 1, qct::ai_walk);
+	qc::ai_walk (4.0f);
 }
 
 // orig_mon_enforcer.qc:171
@@ -566,8 +539,7 @@ void enf_walk11 ()
 	const FnFrame frame (fnum::enf_walk11);
 	// void()    enf_walk11    =[    $walk11,    enf_walk12    ] {ai_walk(4);};
 	QCPP_STATE(17.0f, G->enf_walk12);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(356182, 1, qct::ai_walk);
+	qc::ai_walk (4.0f);
 }
 
 // orig_mon_enforcer.qc:172
@@ -577,8 +549,7 @@ void enf_walk12 ()
 	const FnFrame frame (fnum::enf_walk12);
 	// void()    enf_walk12    =[    $walk12,    enf_walk13    ] {ai_walk(1);};
 	QCPP_STATE(18.0f, G->enf_walk13);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(356186, 1, qct::ai_walk);
+	qc::ai_walk (1.0f);
 }
 
 // orig_mon_enforcer.qc:173
@@ -588,8 +559,7 @@ void enf_walk13 ()
 	const FnFrame frame (fnum::enf_walk13);
 	// void()    enf_walk13    =[    $walk13,    enf_walk14    ] {ai_walk(2);};
 	QCPP_STATE(19.0f, G->enf_walk14);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(356190, 1, qct::ai_walk);
+	qc::ai_walk (2.0f);
 }
 
 // orig_mon_enforcer.qc:174
@@ -599,8 +569,7 @@ void enf_walk14 ()
 	const FnFrame frame (fnum::enf_walk14);
 	// void()    enf_walk14    =[    $walk14,    enf_walk15    ] {ai_walk(3);};
 	QCPP_STATE(20.0f, G->enf_walk15);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(356194, 1, qct::ai_walk);
+	qc::ai_walk (3.0f);
 }
 
 // orig_mon_enforcer.qc:175
@@ -610,8 +579,7 @@ void enf_walk15 ()
 	const FnFrame frame (fnum::enf_walk15);
 	// void()    enf_walk15    =[    $walk15,    enf_walk16    ] {ai_walk(4);};
 	QCPP_STATE(21.0f, G->enf_walk16);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(356198, 1, qct::ai_walk);
+	qc::ai_walk (4.0f);
 }
 
 // orig_mon_enforcer.qc:176
@@ -621,8 +589,7 @@ void enf_walk16 ()
 	const FnFrame frame (fnum::enf_walk16);
 	// void()    enf_walk16    =[    $walk16,    enf_walk1    ] {ai_walk(2);};
 	QCPP_STATE(22.0f, G->enf_walk1);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(356202, 1, qct::ai_walk);
+	qc::ai_walk (2.0f);
 }
 
 // orig_mon_enforcer.qc:178
@@ -651,8 +618,7 @@ void enf_run2 ()
 	const FnFrame frame (fnum::enf_run2);
 	// void()    enf_run2    =[    $run2  ,    enf_run3    ] {ai_run(14);};
 	QCPP_STATE(24.0f, G->enf_run3);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(356219, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // orig_mon_enforcer.qc:183
@@ -662,8 +628,7 @@ void enf_run3 ()
 	const FnFrame frame (fnum::enf_run3);
 	// void()    enf_run3    =[    $run3  ,    enf_run4    ] {ai_run(7);};
 	QCPP_STATE(25.0f, G->enf_run4);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(356223, 1, qct::ai_run);
+	qc::ai_run (7.0f);
 }
 
 // orig_mon_enforcer.qc:184
@@ -673,8 +638,7 @@ void enf_run4 ()
 	const FnFrame frame (fnum::enf_run4);
 	// void()    enf_run4    =[    $run4  ,    enf_run5    ] {ai_run(12);};
 	QCPP_STATE(26.0f, G->enf_run5);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(356227, 1, qct::ai_run);
+	qc::ai_run (12.0f);
 }
 
 // orig_mon_enforcer.qc:185
@@ -684,8 +648,7 @@ void enf_run5 ()
 	const FnFrame frame (fnum::enf_run5);
 	// void()    enf_run5    =[    $run5  ,    enf_run6    ] {ai_run(14);};
 	QCPP_STATE(27.0f, G->enf_run6);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(356231, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // orig_mon_enforcer.qc:186
@@ -695,8 +658,7 @@ void enf_run6 ()
 	const FnFrame frame (fnum::enf_run6);
 	// void()    enf_run6    =[    $run6  ,    enf_run7    ] {ai_run(14);};
 	QCPP_STATE(28.0f, G->enf_run7);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(356235, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // orig_mon_enforcer.qc:187
@@ -706,8 +668,7 @@ void enf_run7 ()
 	const FnFrame frame (fnum::enf_run7);
 	// void()    enf_run7    =[    $run7  ,    enf_run8    ] {ai_run(7);};
 	QCPP_STATE(29.0f, G->enf_run8);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(356239, 1, qct::ai_run);
+	qc::ai_run (7.0f);
 }
 
 // orig_mon_enforcer.qc:188
@@ -717,8 +678,7 @@ void enf_run8 ()
 	const FnFrame frame (fnum::enf_run8);
 	// void()    enf_run8    =[    $run8  ,    enf_run1    ] {ai_run(11);};
 	QCPP_STATE(30.0f, G->enf_run1);
-	F(OFS_PARM0) = 11.0f;
-	QCPP_CALL(356243, 1, qct::ai_run);
+	qc::ai_run (11.0f);
 }
 
 // orig_mon_enforcer.qc:190
@@ -728,7 +688,7 @@ void enf_atk1 ()
 	const FnFrame frame (fnum::enf_atk1);
 	// void()    enf_atk1    =[    $attack1,    enf_atk2    ] {ai_face();};
 	QCPP_STATE(31.0f, G->enf_atk2);
-	QCPP_CALL(356246, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:191
@@ -738,7 +698,7 @@ void enf_atk2 ()
 	const FnFrame frame (fnum::enf_atk2);
 	// void()    enf_atk2    =[    $attack2,    enf_atk3    ] {ai_face();};
 	QCPP_STATE(32.0f, G->enf_atk3);
-	QCPP_CALL(356249, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:192
@@ -748,7 +708,7 @@ void enf_atk3 ()
 	const FnFrame frame (fnum::enf_atk3);
 	// void()    enf_atk3    =[    $attack3,    enf_atk4    ] {ai_face();};
 	QCPP_STATE(33.0f, G->enf_atk4);
-	QCPP_CALL(356252, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:193
@@ -758,7 +718,7 @@ void enf_atk4 ()
 	const FnFrame frame (fnum::enf_atk4);
 	// void()    enf_atk4    =[    $attack4,    enf_atk5    ] {ai_face();};
 	QCPP_STATE(34.0f, G->enf_atk5);
-	QCPP_CALL(356255, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:194
@@ -768,7 +728,7 @@ void enf_atk5 ()
 	const FnFrame frame (fnum::enf_atk5);
 	// void()    enf_atk5    =[    $attack5,    enf_atk6    ] {ai_face();};
 	QCPP_STATE(35.0f, G->enf_atk6);
-	QCPP_CALL(356258, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:195
@@ -778,7 +738,7 @@ void enf_atk6 ()
 	const FnFrame frame (fnum::enf_atk6);
 	// void()    enf_atk6    =[    $attack6,    enf_atk7    ] {enforcer_fire();};
 	QCPP_STATE(36.0f, G->enf_atk7);
-	QCPP_CALL(356261, 0, qct::enforcer_fire);
+	qc::enforcer_fire ();
 }
 
 // orig_mon_enforcer.qc:196
@@ -788,7 +748,7 @@ void enf_atk7 ()
 	const FnFrame frame (fnum::enf_atk7);
 	// void()    enf_atk7    =[    $attack7,    enf_atk8    ] {ai_face();};
 	QCPP_STATE(37.0f, G->enf_atk8);
-	QCPP_CALL(356264, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:197
@@ -798,7 +758,7 @@ void enf_atk8 ()
 	const FnFrame frame (fnum::enf_atk8);
 	// void()    enf_atk8    =[    $attack8,    enf_atk9    ] {ai_face();};
 	QCPP_STATE(38.0f, G->enf_atk9);
-	QCPP_CALL(356267, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:198
@@ -808,7 +768,7 @@ void enf_atk9 ()
 	const FnFrame frame (fnum::enf_atk9);
 	// void()    enf_atk9    =[    $attack5,    enf_atk10    ] {ai_face();};
 	QCPP_STATE(35.0f, G->enf_atk10);
-	QCPP_CALL(356270, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:199
@@ -818,7 +778,7 @@ void enf_atk10 ()
 	const FnFrame frame (fnum::enf_atk10);
 	// void()    enf_atk10    =[    $attack6,    enf_atk11    ] {enforcer_fire();};
 	QCPP_STATE(36.0f, G->enf_atk11);
-	QCPP_CALL(356273, 0, qct::enforcer_fire);
+	qc::enforcer_fire ();
 }
 
 // orig_mon_enforcer.qc:200
@@ -828,7 +788,7 @@ void enf_atk11 ()
 	const FnFrame frame (fnum::enf_atk11);
 	// void()    enf_atk11    =[    $attack7,    enf_atk12    ] {ai_face();};
 	QCPP_STATE(37.0f, G->enf_atk12);
-	QCPP_CALL(356276, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:201
@@ -838,7 +798,7 @@ void enf_atk12 ()
 	const FnFrame frame (fnum::enf_atk12);
 	// void()    enf_atk12    =[    $attack8,    enf_atk13    ] {ai_face();};
 	QCPP_STATE(38.0f, G->enf_atk13);
-	QCPP_CALL(356279, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:202
@@ -848,7 +808,7 @@ void enf_atk13 ()
 	const FnFrame frame (fnum::enf_atk13);
 	// void()    enf_atk13    =[    $attack9,    enf_atk14    ] {ai_face();};
 	QCPP_STATE(39.0f, G->enf_atk14);
-	QCPP_CALL(356282, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:203
@@ -858,10 +818,9 @@ void enf_atk14 ()
 	const FnFrame frame (fnum::enf_atk14);
 	// void()    enf_atk14    =[    $attack10,    enf_run1    ] {ai_face();
 	QCPP_STATE(40.0f, G->enf_run1);
-	QCPP_CALL(356285, 0, qct::ai_face);
+	qc::ai_face ();
 	// SUB_CheckRefire (enf_atk1);
-	I(OFS_PARM0) = G->enf_atk1.num ();
-	QCPP_CALL(356287, 1, qct::SUB_CheckRefire);
+	qc::SUB_CheckRefire (G->enf_atk1.num ());
 	// };
 }
 
@@ -872,7 +831,7 @@ void enf_shove1 ()
 	const FnFrame frame (fnum::enf_shove1);
 	// void()    enf_shove1    =[    $shove1,    enf_shove2    ] {ai_face();};
 	QCPP_STATE(102.0f, G->enf_shove2);
-	QCPP_CALL(356290, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:209
@@ -882,7 +841,7 @@ void enf_shove2 ()
 	const FnFrame frame (fnum::enf_shove2);
 	// void()    enf_shove2    =[    $shove2,    enf_shove3    ] {ai_face();};
 	QCPP_STATE(103.0f, G->enf_shove3);
-	QCPP_CALL(356293, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:210
@@ -892,7 +851,7 @@ void enf_shove3 ()
 	const FnFrame frame (fnum::enf_shove3);
 	// void()    enf_shove3    =[    $shove3,    enf_shove4    ] {ai_face();};
 	QCPP_STATE(104.0f, G->enf_shove4);
-	QCPP_CALL(356296, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_enforcer.qc:211
@@ -902,7 +861,7 @@ void enf_shove4 ()
 	const FnFrame frame (fnum::enf_shove4);
 	// void()    enf_shove4    =[    $shove4,    enf_shove5    ] {VR_EnemyShove_Hit();};
 	QCPP_STATE(105.0f, G->enf_shove5);
-	QCPP_CALL(356299, 0, qct::VR_EnemyShove_Hit);
+	qc::VR_EnemyShove_Hit ();
 }
 
 // orig_mon_enforcer.qc:212
@@ -1110,8 +1069,7 @@ void enf_paind4 ()
 	const FnFrame frame (fnum::enf_paind4);
 	// void()    enf_paind4    =[    $paind4,    enf_paind5    ] {ai_painforward(2);};
 	QCPP_STATE(86.0f, G->enf_paind5);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(356347, 1, qct::ai_painforward);
+	qc::ai_painforward (2.0f);
 }
 
 // orig_mon_enforcer.qc:239
@@ -1121,8 +1079,7 @@ void enf_paind5 ()
 	const FnFrame frame (fnum::enf_paind5);
 	// void()    enf_paind5    =[    $paind5,    enf_paind6    ] {ai_painforward(1);};
 	QCPP_STATE(87.0f, G->enf_paind6);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(356351, 1, qct::ai_painforward);
+	qc::ai_painforward (1.0f);
 }
 
 // orig_mon_enforcer.qc:240
@@ -1177,8 +1134,7 @@ void enf_paind11 ()
 	const FnFrame frame (fnum::enf_paind11);
 	// void()    enf_paind11    =[    $paind11,    enf_paind12    ] {ai_painforward(1);};
 	QCPP_STATE(93.0f, G->enf_paind12);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(356365, 1, qct::ai_painforward);
+	qc::ai_painforward (1.0f);
 }
 
 // orig_mon_enforcer.qc:246
@@ -1188,8 +1144,7 @@ void enf_paind12 ()
 	const FnFrame frame (fnum::enf_paind12);
 	// void()    enf_paind12    =[    $paind12,    enf_paind13    ] {ai_painforward(1);};
 	QCPP_STATE(94.0f, G->enf_paind13);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(356369, 1, qct::ai_painforward);
+	qc::ai_painforward (1.0f);
 }
 
 // orig_mon_enforcer.qc:247
@@ -1199,8 +1154,7 @@ void enf_paind13 ()
 	const FnFrame frame (fnum::enf_paind13);
 	// void()    enf_paind13    =[    $paind13,    enf_paind14    ] {ai_painforward(1);};
 	QCPP_STATE(95.0f, G->enf_paind14);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(356373, 1, qct::ai_painforward);
+	qc::ai_painforward (1.0f);
 }
 
 // orig_mon_enforcer.qc:248
@@ -1228,8 +1182,7 @@ void enf_paind16 ()
 	const FnFrame frame (fnum::enf_paind16);
 	// void()    enf_paind16    =[    $paind16,    enf_paind17    ] {ai_pain(1);};
 	QCPP_STATE(98.0f, G->enf_paind17);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(356381, 1, qct::ai_pain);
+	qc::ai_pain (1.0f);
 }
 
 // orig_mon_enforcer.qc:251
@@ -1239,8 +1192,7 @@ void enf_paind17 ()
 	const FnFrame frame (fnum::enf_paind17);
 	// void()    enf_paind17    =[    $paind17,    enf_paind18    ] {ai_pain(1);};
 	QCPP_STATE(99.0f, G->enf_paind18);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(356385, 1, qct::ai_pain);
+	qc::ai_pain (1.0f);
 }
 
 // orig_mon_enforcer.qc:252
@@ -1427,7 +1379,7 @@ void enf_die3 ()
 	// void()    enf_die3    =[    $death3,    enf_die4    ]
 	QCPP_STATE(43.0f, G->enf_die4);
 	// {EnforcerDrop();};
-	QCPP_CALL(356516, 0, qct::EnforcerDrop);
+	qc::EnforcerDrop ();
 }
 
 // orig_mon_enforcer.qc:326
@@ -1437,8 +1389,7 @@ void enf_die4 ()
 	const FnFrame frame (fnum::enf_die4);
 	// void()    enf_die4    =[    $death4,    enf_die5    ] {ai_forward(14);};
 	QCPP_STATE(44.0f, G->enf_die5);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(356520, 1, qct::ai_forward);
+	qc::ai_forward (14.0f);
 }
 
 // orig_mon_enforcer.qc:327
@@ -1448,8 +1399,7 @@ void enf_die5 ()
 	const FnFrame frame (fnum::enf_die5);
 	// void()    enf_die5    =[    $death5,    enf_die6    ] {ai_forward(2);};
 	QCPP_STATE(45.0f, G->enf_die6);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(356524, 1, qct::ai_forward);
+	qc::ai_forward (2.0f);
 }
 
 // orig_mon_enforcer.qc:328
@@ -1486,8 +1436,7 @@ void enf_die9 ()
 	const FnFrame frame (fnum::enf_die9);
 	// void()    enf_die9    =[    $death9,    enf_die10    ] {ai_forward(3);};
 	QCPP_STATE(49.0f, G->enf_die10);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(356534, 1, qct::ai_forward);
+	qc::ai_forward (3.0f);
 }
 
 // orig_mon_enforcer.qc:332
@@ -1497,8 +1446,7 @@ void enf_die10 ()
 	const FnFrame frame (fnum::enf_die10);
 	// void()    enf_die10    =[    $death10,    enf_die11    ] {ai_forward(5);};
 	QCPP_STATE(50.0f, G->enf_die11);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(356538, 1, qct::ai_forward);
+	qc::ai_forward (5.0f);
 }
 
 // orig_mon_enforcer.qc:333
@@ -1508,8 +1456,7 @@ void enf_die11 ()
 	const FnFrame frame (fnum::enf_die11);
 	// void()    enf_die11    =[    $death11,    enf_die12    ] {ai_forward(5);};
 	QCPP_STATE(51.0f, G->enf_die12);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(356542, 1, qct::ai_forward);
+	qc::ai_forward (5.0f);
 }
 
 // orig_mon_enforcer.qc:334
@@ -1519,8 +1466,7 @@ void enf_die12 ()
 	const FnFrame frame (fnum::enf_die12);
 	// void()    enf_die12    =[    $death12,    enf_die13    ] {ai_forward(5);};
 	QCPP_STATE(52.0f, G->enf_die13);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(356546, 1, qct::ai_forward);
+	qc::ai_forward (5.0f);
 }
 
 // orig_mon_enforcer.qc:335
@@ -1539,7 +1485,7 @@ void enf_die14 ()
 	const FnFrame frame (fnum::enf_die14);
 	// void()    enf_die14    =[    $death14,    enf_die14    ] { monster_check_remove_corpse(); };
 	QCPP_STATE(54.0f, G->enf_die14);
-	QCPP_CALL(356551, 0, qct::monster_check_remove_corpse);
+	qc::monster_check_remove_corpse ();
 }
 
 // orig_mon_enforcer.qc:338
@@ -1569,7 +1515,7 @@ void enf_fdie3 ()
 	// void()    enf_fdie3    =[    $fdeath3,    enf_fdie4    ]
 	QCPP_STATE(57.0f, G->enf_fdie4);
 	// {EnforcerDrop();};
-	QCPP_CALL(356558, 0, qct::EnforcerDrop);
+	qc::EnforcerDrop ();
 }
 
 // orig_mon_enforcer.qc:344
@@ -1642,7 +1588,7 @@ void enf_fdie11 ()
 	const FnFrame frame (fnum::enf_fdie11);
 	// void()    enf_fdie11    =[    $fdeath11,    enf_fdie11    ] { monster_check_remove_corpse(); };
 	QCPP_STATE(65.0f, G->enf_fdie11);
-	QCPP_CALL(356575, 0, qct::monster_check_remove_corpse);
+	qc::monster_check_remove_corpse ();
 }
 
 // orig_mon_enforcer.qc:355
@@ -1713,7 +1659,7 @@ void monster_enforcer ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1724,31 +1670,31 @@ void monster_enforcer ()
 		return;
 	}
 	// precache_model2("progs/enforcer.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55470, "progs/enforcer.mdl"));
+	bi::precache_model2 (QSTRS(55470, "progs/enforcer.mdl"));
 	// precache_model2("progs/h_mega.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(53706, "progs/h_mega.mdl"));
+	bi::precache_model2 (QSTRS(53706, "progs/h_mega.mdl"));
 	// precache_model2("progs/laser.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55587, "progs/laser.mdl"));
+	bi::precache_model2 (QSTRS(55587, "progs/laser.mdl"));
 	// precache_sound2("enforcer/death1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55588, "enforcer/death1.wav"));
+	bi::precache_sound2 (QSTRS(55588, "enforcer/death1.wav"));
 	// precache_sound2("enforcer/enfire.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55589, "enforcer/enfire.wav"));
+	bi::precache_sound2 (QSTRS(55589, "enforcer/enfire.wav"));
 	// precache_sound2("enforcer/enfstop.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55590, "enforcer/enfstop.wav"));
+	bi::precache_sound2 (QSTRS(55590, "enforcer/enfstop.wav"));
 	// precache_sound2("enforcer/idle1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55591, "enforcer/idle1.wav"));
+	bi::precache_sound2 (QSTRS(55591, "enforcer/idle1.wav"));
 	// precache_sound2("enforcer/pain1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55592, "enforcer/pain1.wav"));
+	bi::precache_sound2 (QSTRS(55592, "enforcer/pain1.wav"));
 	// precache_sound2("enforcer/pain2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55593, "enforcer/pain2.wav"));
+	bi::precache_sound2 (QSTRS(55593, "enforcer/pain2.wav"));
 	// precache_sound2("enforcer/sight1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53647, "enforcer/sight1.wav"));
+	bi::precache_sound2 (QSTRS(53647, "enforcer/sight1.wav"));
 	// precache_sound2("enforcer/sight2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53648, "enforcer/sight2.wav"));
+	bi::precache_sound2 (QSTRS(53648, "enforcer/sight2.wav"));
 	// precache_sound2("enforcer/sight3.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53649, "enforcer/sight3.wav"));
+	bi::precache_sound2 (QSTRS(53649, "enforcer/sight3.wav"));
 	// precache_sound2("enforcer/sight4.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53650, "enforcer/sight4.wav"));
+	bi::precache_sound2 (QSTRS(53650, "enforcer/sight4.wav"));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1791,9 +1737,9 @@ void monster_enforcer ()
 	// self.movetype = MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/enforcer.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55470, "progs/enforcer.mdl"));
+	bi::setmodel (G->self, QSTRS(55470, "progs/enforcer.mdl"));
 	// setsize(self, '-14 -14 -24', '14 14 28');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-14.0f, -14.0f, -24.0f), glm::vec3(14.0f, 14.0f, 28.0f));
+	bi::setsize (G->self, glm::vec3(-14.0f, -14.0f, -24.0f), glm::vec3(14.0f, 14.0f, 28.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_enforcer, $paind7, enf_paind7); // VR: knocked down (vr_knockdown.qc): on a knee: paind7 on rises
 	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_enforcer, 89.0f, G->enf_paind7.num ());
 	// walkmonster_start();

@@ -22,12 +22,6 @@ constexpr int v_angle = 70;
 } // namespace fld
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int precache_sound = 18;
-constexpr int precache_model = 19;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -43,6 +37,7 @@ constexpr int ad_trap_sawbladex = 11429;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -144,7 +139,7 @@ void ad_trap_sawblade_stopthink ()
 		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// setorigin(self, self.ad_finaldest);
-		QBUILTIN(qb::setorigin, G->self, self->ad_finaldest);
+		bi::setorigin (G->self, self->ad_finaldest);
 		// self.ad_rad_time = 0;
 		self.set (&qfields::ad_rad_time, 0.0f);
 	}
@@ -153,13 +148,11 @@ void ad_trap_sawblade_stopthink ()
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
 		// self.velocity = normalize(self.velocity) * self.speed * ad_remaining;
-		QSETV(OFS_RETURN, qbi::normalize(self->velocity));
-		v0 = (QV(OFS_RETURN) * self->speed) * ad_remaining;
+		v0 = (qbi::normalize(self->velocity) * self->speed) * ad_remaining;
 		self.set (&qfields::velocity, v0);
 	}
 	// self.avelocity = normalize(self.avelocity) * self.yaw_speed * ad_remaining;
-	QSETV(OFS_RETURN, qbi::normalize(self->avelocity));
-	v0 = (QV(OFS_RETURN) * self->yaw_speed) * ad_remaining;
+	v0 = (qbi::normalize(self->avelocity) * self->yaw_speed) * ad_remaining;
 	self.set (&qfields::avelocity, v0);
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
@@ -282,9 +275,9 @@ void ad_trap_sawblade_on ()
 	// self.movetype = ad_MOVETYPE_NOCLIP;  // Free movement
 	self.set (&qfields::movetype, G->FL_CLIENT_);
 	// setmodel (self, self.mdl);    // Show bmodel/model
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.ad_bbmins , self.ad_bbmaxs); // Use pre-defined size
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
 	// self.velocity = self.avelocity = '0 0 0'; // reset velocity/rotation
@@ -335,16 +328,16 @@ void ad_trap_sawbladey ()
 			}
 			// precache_sound (self.noise);
 		}
-		QBUILTIN(qb::precache_sound, self->noise.bits ());
+		bi::precache_sound (self->noise);
 		// precache_sound (self.noise1);
-		QBUILTIN(qb::precache_sound, self->noise1.bits ());
+		bi::precache_sound (self->noise1);
 		// precache_sound (self.noise2); // lunaran
-		QBUILTIN(qb::precache_sound, self->noise2.bits ());
+		bi::precache_sound (self->noise2);
 	}
 	// self.mdl = "progs/trap_sawblade.mdl";
 	self.set (&qfields::mdl, game::Str (QSTR(68658, "progs/trap_sawblade.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.ad_classtype = ad_CT_SAWBLADE;
 	self.set (&qfields::ad_classtype, G->ad_CT_SAWBLADE);
 	// self.state = ad_STATE_OFF;
@@ -355,7 +348,7 @@ void ad_trap_sawbladey ()
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		// dprint("\b[SAWBLADE]\b missing path corner target!\n");
-		QBUILTIN(qb::dprint, QSTR(68659, ".......... missing path corner target!\n"));
+		bi::dprint (QSTRS(68659, ".......... missing path corner target!\n"));
 	}
 	// if (self.spawnflags & ad_SAW_XAXIS) {
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)

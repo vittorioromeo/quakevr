@@ -25,17 +25,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int findflags = 304;
-constexpr int traceline = 15;
-constexpr int cvar_set = 49;
-constexpr int find = 17;
-constexpr int bprint = 21;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int sprintf = 65;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -46,6 +35,7 @@ constexpr int VR_DentsTest_Frame = 4032;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -64,7 +54,7 @@ float VR_DentsTest_Find (int p)
 	// float bestD = 512;
 	bestD = 512.0f;
 	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
-	e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
+	e = bi::findflags (G->world, fld::flags, G->FL_MONSTER_).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -88,7 +78,7 @@ float VR_DentsTest_Find (int p)
 			bestD = d;
 		}
 		// }
-		e = QBUILTINI(qb::findflags, e, fld::flags, G->FL_MONSTER_);
+		e = bi::findflags (Ent (e), fld::flags, G->FL_MONSTER_).ofs ();
 	}
 	// if(best == world)
 	if (best == G->world.ofs ())
@@ -103,7 +93,7 @@ float VR_DentsTest_Find (int p)
 	// vr_dtest_dir = normalize(mid - eye);
 	G->vr_dtest_dir = qbi::normalize(mid - eye);
 	// traceline(eye, mid + vr_dtest_dir * 64, MOVE_HITMODEL_MELEE, p);
-	QBUILTIN(qb::traceline, eye, mid + (G->vr_dtest_dir * 64.0f), G->MOVE_HITMODEL_MELEE_, p);
+	bi::traceline (eye, mid + (G->vr_dtest_dir * 64.0f), G->MOVE_HITMODEL_MELEE_, Ent (p));
 	// vr_dtest_at = trace_ent == best ? trace_endpos : mid;
 	if (G->trace_ent.ofs () == best)
 	{
@@ -130,7 +120,7 @@ void VR_DentsTest_SwordLine (glm::vec3 xFrom, float xByBlade)
 	// vector u = normalize(xFrom - vr_dtest_at);
 	u = qbi::normalize(xFrom - G->vr_dtest_at);
 	// traceline(vr_dtest_at + u * 80, vr_dtest_at, MOVE_HITGIBS | MOVE_HITMODEL_MELEE, self);
-	QBUILTIN(qb::traceline, G->vr_dtest_at + (u * 80.0f), G->vr_dtest_at, 2816.0f, G->self);
+	bi::traceline (G->vr_dtest_at + (u * 80.0f), G->vr_dtest_at, 2816.0f, G->self);
 	// if(trace_ent == vr_dtest_target)
 	if (G->trace_ent == G->vr_dtest_target)
 	{
@@ -196,9 +186,9 @@ void VR_DentsTest_Frame ()
 		return;
 	}
 	// cvar_set("vr_dents_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51884, "vr_dents_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51884, "vr_dents_test"), QSTRS(53525, "0"));
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(p == world || !VR_DentsTest_Find(p))
 	t0 = p == G->world.ofs ();
 	if (!QI(t0))
@@ -208,7 +198,7 @@ void VR_DentsTest_Frame ()
 	if (t0 || t1)
 	{
 		// bprint("dentstest: no monster near\n");
-		QBUILTIN(qb::bprint, QSTR(58745, "dentstest: no monster near\n"));
+		bi::bprint (QSTRS(58745, "dentstest: no monster near\n"));
 		// return;
 		return;
 	}
@@ -244,13 +234,13 @@ void VR_DentsTest_Frame ()
 		// what = "a thrown brick";
 		what = QSTR(58746, "a thrown brick");
 		// entity b = spawn();
-		b = QBUILTINI(qb::spawn);
+		b = bi::spawn ().ofs ();
 		// setmodel(b, "progs/vr_brick1.mdl");
-		QBUILTIN(qb::setmodel, b, QSTR(55058, "progs/vr_brick1.mdl"));
+		bi::setmodel (Ent (b), QSTRS(55058, "progs/vr_brick1.mdl"));
 		// setsize(b, '-3 -3 -2', '3 3 2');
-		QBUILTIN(qb::setsize, b, glm::vec3(-3.0f, -3.0f, -2.0f), glm::vec3(3.0f, 3.0f, 2.0f));
+		bi::setsize (Ent (b), glm::vec3(-3.0f, -3.0f, -2.0f), glm::vec3(3.0f, 3.0f, 2.0f));
 		// setorigin(b, vr_dtest_at - vr_dtest_dir * 4);
-		QBUILTIN(qb::setorigin, b, G->vr_dtest_at - (G->vr_dtest_dir * 4.0f));
+		bi::setorigin (Ent (b), G->vr_dtest_at - (G->vr_dtest_dir * 4.0f));
 		// VR_Debris_Setup(b, 2);
 		qc::VR_Debris_Setup(b, 2.0f);
 		// VR_Carry_Throw(b, vr_dtest_dir * 700);
@@ -355,7 +345,7 @@ void VR_DentsTest_Frame ()
 				{
 					ternary_77520 = QSTR(58758, " (it lives: the living's melee is vr_melee.qc's)");
 				}
-				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58757, "dentstest: %d (%s) on %s: the line struck no corpse%s\n"), n, what, E(m)->classname.bits (), ternary_77520));
+				bi::bprint (bi::sprintf (QSTRS(58757, "dentstest: %d (%s) on %s: the line struck no corpse%s\n"), n, what, E(m)->classname.bits (), ternary_77520));
 				// else
 				// m.vr_corpse_struck = 0;
 			}
@@ -374,7 +364,7 @@ void VR_DentsTest_Frame ()
 					ternary_77521 = QSTR(53425, "");
 					// vr_cstrike_fh);
 				}
-				what = QBUILTINI(qb::sprintf, QSTR(58759, "%s (struck%s, %.2f of the way from its handle to its tip)"), what, ternary_77521, G->vr_cstrike_fh);
+				what = bi::sprintf (QSTRS(58759, "%s (struck%s, %.2f of the way from its handle to its tip)"), what, ternary_77521, G->vr_cstrike_fh).id ();
 				// self = oldSelf;
 			}
 		}
@@ -414,7 +404,7 @@ s273294:
 			}
 			else
 			{
-				ternary_77527 = QBUILTINI(qb::ftos, k);
+				ternary_77527 = bi::ftos (k).id ();
 			}
 			ternary_77526 = ternary_77527;
 		}
@@ -432,7 +422,7 @@ s273294:
 		// VRGetEntWeapon(p, cVR_MainHand)));
 	}
 	t0 = E(p)->weapon;
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58763, "dentstest: %d %s on %s (%s; main hand weapon %d): "), n, what, E(m)->classname.bits (), ternary_77528, t0 + (E(p)->weapon2 * 0.0f)));
+	bi::bprint (bi::sprintf (QSTRS(58763, "dentstest: %d %s on %s (%s; main hand weapon %d): "), n, what, E(m)->classname.bits (), ternary_77528, t0 + (E(p)->weapon2 * 0.0f)));
 	// bprint(sprintf("wound events +%d (%s), %s %.0f -> %.0f\n", vr_wound_sent - sent, kn, corpse ? "corpse hp" : "health",
 	t4 = G->vr_wound_sent - sent;
 	if (corpse != 0.0f)
@@ -452,7 +442,7 @@ s273294:
 	{
 		ternary_77530 = E(m)->health;
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58765, "wound events +%d (%s), %s %.0f -> %.0f\n"), t4, kn, ternary_77529, hp, ternary_77530));
+	bi::bprint (bi::sprintf (QSTRS(58765, "wound events +%d (%s), %s %.0f -> %.0f\n"), t4, kn, ternary_77529, hp, ternary_77530));
 	// };
 }
 } // namespace qc

@@ -26,17 +26,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int traceline = 15;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int precache_sound = 18;
-constexpr int precache_model = 19;
-constexpr int dprint = 22;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -60,6 +49,8 @@ constexpr int ad_trap_gasshooter = 11381;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -191,7 +182,7 @@ void ad_trap_shooter_fire ()
 		// ad_lightn_finish = ad_lightn_finish + self.dest1;
 		ad_lightn_finish = ad_lightn_finish + E(G->self)->dest1;
 		// traceline(ad_lightn_start, ad_lightn_finish, ad_TRUE, self);
-		QBUILTIN(qb::traceline, ad_lightn_start, ad_lightn_finish, G->TRUE_, G->self);
+		bi::traceline (ad_lightn_start, ad_lightn_finish, G->TRUE_, G->self);
 		// if (self.spawnflags & ad_TRAP_LIGHTDUST && random() < 0.7) {
 		t0 = (float)((int)E(G->self)->spawnflags & (int)G->FL_CLIENT_);
 		t7 = QI(t0 != 0.0f);
@@ -202,7 +193,7 @@ void ad_trap_shooter_fire ()
 		if (t0 && QF(t7))
 		{
 			// ad_newmis = spawn();
-			G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+			G->ad_newmis = Ent (bi::spawn ().ofs ());
 			// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
 			Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
 			// ad_newmis.movetype = ad_MOVETYPE_TOSS;
@@ -210,19 +201,19 @@ void ad_trap_shooter_fire ()
 			// ad_newmis.solid = ad_SOLID_NOT;
 			Ent (G->ad_newmis).set (&qfields::solid, 0.0f);
 			// setmodel(ad_newmis, ad_MODEL_PROJ_SMOKE);
-			QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_PROJ_SMOKE);
+			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SMOKE));
 			// setorigin(ad_newmis, trace_endpos);
-			QBUILTIN(qb::setorigin, G->ad_newmis, G->trace_endpos);
+			bi::setorigin (G->ad_newmis, G->trace_endpos);
 			// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-			QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+			bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 			// self.ad_pos3 = normalize(ad_lightn_finish - ad_lightn_start);
 			QSETV(OFS_RETURN, qbi::normalize(ad_lightn_finish - ad_lightn_start));
 			QSETV3(G->self, fld::ad_pos3, 534546, QV(OFS_RETURN));
 			// self.ad_pos3 = vectoangles(self.ad_pos3);
-			QBUILTIN(qb::vectoangles, E(G->self)->ad_pos3);
+			bi::vectoangles (E(G->self)->ad_pos3);
 			QSETV3(G->self, fld::ad_pos3, 534550, QV(OFS_RETURN));
 			// makevectors(self.ad_pos3);
-			QBUILTIN(qb::makevectors, E(G->self)->ad_pos3);
+			bi::makevectors (E(G->self)->ad_pos3);
 			// ad_newmis.velocity = (ad_crandom()*v_right)*150 + v_forward*(150+random()*300);
 			F(OFS_RETURN) = qc::ad_crandom();
 			v0 = (F(OFS_RETURN) * G->v_right) * 150.0f;
@@ -405,7 +396,7 @@ void ad_trap_spikeshooter ()
 			self.set (&qfields::speed, G->VR_TRAILER_CLEAN_RADIUS_);
 		}
 		// precache_sound (ad_SOUND_LASER_HIT);
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_HIT);
+		bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 		// else if (self.spawnflags & ad_TRAP_WIZSPIKE) {
 	}
 	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -457,9 +448,9 @@ void ad_trap_spikeshooter ()
 		}
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.ad_classtype = ad_CT_SPIKESHOOTER;
 	self.set (&qfields::ad_classtype, G->ad_CT_SPIKESHOOTER);
 	// if (self.wait <= 0) self.wait = 1;
@@ -519,11 +510,11 @@ void ad_trap_grenadeshooter ()
 	// self.mdl = ad_MODEL_PROJ_GRENADE;
 	self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GRENADE));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.noise = "weapons/grenade.wav";
 	self.set (&qfields::noise, game::Str (QSTR(56878, "weapons/grenade.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// if (self.spawnflags & ad_TRAP_LARGEGRENADE) {
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -608,11 +599,11 @@ void ad_trap_rocketshooter ()
 		// self.mdl = ad_MODEL_PROJ_LAVA;
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_LAVA));
 		// precache_model (self.mdl);
-		QBUILTIN(qb::precache_model, self->mdl.bits ());
+		bi::precache_model (self->mdl);
 		// self.noise = "boss1/throw.wav";
 		self.set (&qfields::noise, game::Str (QSTR(61934, "boss1/throw.wav")));
 		// precache_sound (self.noise);
-		QBUILTIN(qb::precache_sound, self->noise.bits ());
+		bi::precache_sound (self->noise);
 		// self.ad_classproj = ad_CT_PROJ_LAVA;
 		self.set (&qfields::ad_classproj, G->ad_CT_PROJ_LAVA);
 		// if (!self.speed) self.speed = ad_SPEED_LAVABALL;
@@ -627,11 +618,11 @@ void ad_trap_rocketshooter ()
 		// self.mdl = ad_MODEL_PROJ_GARGOYLE;
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GARGOYLE));
 		// precache_model (self.mdl);
-		QBUILTIN(qb::precache_model, self->mdl.bits ());
+		bi::precache_model (self->mdl);
 		// self.noise = "gargoyle/attack1.wav";
 		self.set (&qfields::noise, game::Str (QSTR(68597, "gargoyle/attack1.wav")));
 		// precache_sound (self.noise);
-		QBUILTIN(qb::precache_sound, self->noise.bits ());
+		bi::precache_sound (self->noise);
 		// self.ad_classproj = ad_CT_PROJ_GARG;
 		self.set (&qfields::ad_classproj, G->ad_CT_PROJ_GARG);
 		// if (!self.speed) self.speed = ad_SPEED_GARGMISSILE;
@@ -646,13 +637,13 @@ void ad_trap_rocketshooter ()
 		// self.mdl = ad_MODEL_PROJ_ROCKET;
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_ROCKET));
 		// precache_model (self.mdl);
-		QBUILTIN(qb::precache_model, self->mdl.bits ());
+		bi::precache_model (self->mdl);
 		// self.noise = "weapons/sgun1.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56737, "weapons/sgun1.wav")));
 		// precache_sound (self.noise);
-		QBUILTIN(qb::precache_sound, self->noise.bits ());
+		bi::precache_sound (self->noise);
 		// precache_sound ("jim/rocket_hit.wav");
-		QBUILTIN(qb::precache_sound, QSTR(67650, "jim/rocket_hit.wav"));
+		bi::precache_sound (QSTRS(67650, "jim/rocket_hit.wav"));
 		// self.ad_classproj = ad_CT_PROJ_JIM2;
 		self.set (&qfields::ad_classproj, G->ad_CT_PROJ_JIM2);
 		// if (!self.speed) self.speed = ad_SPEED_RLPLAYER;
@@ -667,11 +658,11 @@ void ad_trap_rocketshooter ()
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_ROCKET));
 		// precache_model (self.mdl);
-		QBUILTIN(qb::precache_model, self->mdl.bits ());
+		bi::precache_model (self->mdl);
 		// self.noise = "weapons/sgun1.wav";
 		self.set (&qfields::noise, game::Str (QSTR(56737, "weapons/sgun1.wav")));
 		// precache_sound (self.noise);
-		QBUILTIN(qb::precache_sound, self->noise.bits ());
+		bi::precache_sound (self->noise);
 		// self.ad_classproj = ad_CT_PROJ_ROCKET;
 		self.set (&qfields::ad_classproj, G->ad_CT_PROJ_ROCKET);
 		// if (!self.speed) self.speed = ad_SPEED_RLPLAYER;
@@ -739,7 +730,7 @@ void ad_trap_lightningshooter ()
 	// self.noise = "weapons/lhit.wav";
 	self.set (&qfields::noise, game::Str (QSTR(57012, "weapons/lhit.wav")));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.ad_classtype = ad_CT_LIGHTSHOOTER;
 	self.set (&qfields::ad_classtype, G->ad_CT_LIGHTSHOOTER);
 	// if (self.wait <= 0) self.wait = 1;
@@ -784,11 +775,11 @@ void ad_trap_lightningshooter ()
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		// dprint("\b[TRAP]\b Lightning trap missing target!\n");
-		QBUILTIN(qb::dprint, QSTR(68598, "...... Lightning trap missing target!\n"));
+		bi::dprint (QSTRS(68598, "...... Lightning trap missing target!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -902,7 +893,7 @@ void ad_trap_gasshooter_think ()
 	// if (self.cnt > 6) remove(self);
 	if (self->cnt > 6.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// };
 		return;
 	}
@@ -941,7 +932,7 @@ void ad_trap_gasshooter_spawn ()
 		qc::ad_TargetMovedir(G->self.ofs (), G->cVR_OffHand);
 	}
 	// ad_partemit = spawn();
-	ad_partemit = QBUILTINI(qb::spawn);
+	ad_partemit = bi::spawn ().ofs ();
 	// ad_partemit.ad_classtype = ad_CT_TEMPSTREAM;
 	Ent (ad_partemit).set (&qfields::ad_classtype, G->ad_CT_TEMPSTREAM);
 	// ad_partemit.owner = self;
@@ -954,14 +945,13 @@ void ad_trap_gasshooter_spawn ()
 	// ad_partemit.solid = ad_SOLID_TRIGGER;  // collision, touch required
 	Ent (ad_partemit).set (&qfields::solid, G->TRUE_);
 	// setmodel (ad_partemit, self.mdl);
-	QBUILTIN(qb::setmodel, ad_partemit, self->mdl.bits ());
+	bi::setmodel (Ent (ad_partemit), self->mdl);
 	// setorigin (ad_partemit, self.origin);
-	QBUILTIN(qb::setorigin, ad_partemit, self->origin);
+	bi::setorigin (Ent (ad_partemit), self->origin);
 	// setsize (ad_partemit, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, ad_partemit, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (ad_partemit), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_partemit.oldorigin = ad_vecrand(0,20,ad_TRUE);
-	QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 20.0f, G->TRUE_));
-	Ent (ad_partemit).set (&qfields::oldorigin, QV(OFS_RETURN));
+	Ent (ad_partemit).set (&qfields::oldorigin, qc::ad_vecrand(0.0f, 20.0f, G->TRUE_));
 	// ad_partemit.velocity = (self.movedir * self.speed) + ad_partemit.oldorigin;
 	v0 = (self->movedir * self->speed) + E(ad_partemit)->oldorigin;
 	Ent (ad_partemit).set (&qfields::velocity, v0);
@@ -1149,11 +1139,11 @@ void ad_trap_gasshooter ()
 		self.set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_sound (self.noise1);
-	QBUILTIN(qb::precache_sound, self->noise1.bits ());
+	bi::precache_sound (self->noise1);
 	// precache_sound (self.noise2);
-	QBUILTIN(qb::precache_sound, self->noise2.bits ());
+	bi::precache_sound (self->noise2);
 	// self.ad_classtype = ad_CT_GASSHOOTER;
 	self.set (&qfields::ad_classtype, G->ad_CT_GASSHOOTER);
 	// self.solid = ad_SOLID_NOT;    // No world interaction

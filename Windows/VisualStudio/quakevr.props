@@ -2495,6 +2495,8 @@
       ..\..\Quake\game\decls\vr_util.h;
       ..\..\Quake\game\decls\vr_wpnholster.h;
       ..\..\Quake\game\decls\weapons.h;
+      ..\..\Quake\game\game_bi.h;
+      ..\..\Quake\game\game_bicore.h;
       ..\..\Quake\game\game_consts.h;
       ..\..\Quake\game\game_ent.h;
       ..\..\Quake\game\game_fields.h;

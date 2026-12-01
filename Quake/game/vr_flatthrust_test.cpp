@@ -26,15 +26,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int cvar_set = 49;
-constexpr int find = 17;
-constexpr int sprintf = 65;
-constexpr int localcmd = 39;
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int dprint = 22;
-constexpr int atan2 = 64;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -52,6 +43,7 @@ constexpr int VR_FM5_Frame = 4276;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -194,11 +186,11 @@ void VR_FT_Begin (float xOn)
 	// VR_Test_BeginFlags("flatthrust", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(59884, "flatthrust"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0"); // (a blow's chance of one takes the body from the blade)
-	QBUILTIN(qb::cvar_set, QSTR(52552, "vr_knockdown"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// cvar_set("vr_hit_stagger", "0"); // (a blow's own chance of a stagger moves the body off the stab)
-	QBUILTIN(qb::cvar_set, QSTR(52436, "vr_hit_stagger"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(52436, "vr_hit_stagger"), QSTRS(53525, "0"));
 	// vr_eh_home = VR_Player().origin;
-	G->vr_eh_home = E(QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// vr_et_on = xOn;
 	G->vr_et_on = xOn;
 	// vr_et_case = 0;
@@ -242,7 +234,7 @@ void VR_FT_Frame ()
 	if (t > G->MOVETYPE_BOUNCE_)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %s state %g", vr_ft_name, vr_et_s));
-		QBUILTIN(qb::sprintf, QSTR(59886, "timed out: case %s state %g"), G->vr_ft_name, G->vr_et_s);
+		bi::sprintf (QSTRS(59886, "timed out: case %s state %g"), G->vr_ft_name, G->vr_et_s);
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// VR_FT_Next();
 		qc::VR_FT_Next();
@@ -280,7 +272,7 @@ void VR_FT_Frame ()
 		// vr_ft_shot = 1;
 		G->vr_ft_shot = 1.0f;
 		// localcmd("screenshot\n");
-		QBUILTIN(qb::localcmd, QSTR(58264, "screenshot\n"));
+		bi::localcmd (QSTRS(58264, "screenshot\n"));
 	}
 	// if(vr_et_s == 2 && VR_FT_Shots() && vr_ft_shot == 1 && ((t >= 0.3) || (w != world))) // (the strike's end, 0.31 s)
 	t0 = G->vr_et_s == 2.0f;
@@ -294,7 +286,7 @@ void VR_FT_Frame ()
 		// vr_ft_shot = 2;
 		G->vr_ft_shot = 2.0f;
 		// localcmd("screenshot\n");
-		QBUILTIN(qb::localcmd, QSTR(58264, "screenshot\n"));
+		bi::localcmd (QSTRS(58264, "screenshot\n"));
 	}
 	// if(vr_et_s == 0)
 	if (G->vr_et_s == 0.0f)
@@ -302,7 +294,7 @@ void VR_FT_Frame ()
 		// VR_FT_Case();
 		qc::VR_FT_Case();
 		// setorigin(p, vr_eh_home - '0 40 0'); // (back from the hall's obstacle ahead of where you began)
-		QBUILTIN(qb::setorigin, p, G->vr_eh_home - glm::vec3(0.0f, 40.0f, 0.0f));
+		bi::setorigin (Ent (p), G->vr_eh_home - glm::vec3(0.0f, 40.0f, 0.0f));
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// if(vr_ft_wid != 0)
@@ -314,9 +306,9 @@ void VR_FT_Frame ()
 		// vr_et_m = VR_ET_Grunt(vr_ft_ahead);
 		G->vr_et_m = Ent (qc::VR_ET_Grunt(G->vr_ft_ahead));
 		// makevectors('0 1 0' * p.v_viewangle_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 		// setorigin(vr_et_m, p.origin + v_forward * vr_ft_ahead - '0 0 1');
-		QBUILTIN(qb::setorigin, G->vr_et_m, (E(p)->origin + (G->v_forward * G->vr_ft_ahead)) - glm::vec3(0.0f, 0.0f, 1.0f));
+		bi::setorigin (G->vr_et_m, (E(p)->origin + (G->v_forward * G->vr_ft_ahead)) - glm::vec3(0.0f, 0.0f, 1.0f));
 		// vr_ft_n = 0;
 		G->vr_ft_n = 0.0f;
 		// vr_ft_stuck = 0;
@@ -342,14 +334,14 @@ void VR_FT_Frame ()
 		if (t7 && (G->vr_et_case == 0.0f))
 		{
 			// localcmd("screenshot\n"); // (the sword at rest)
-			QBUILTIN(qb::localcmd, QSTR(58264, "screenshot\n"));
+			bi::localcmd (QSTRS(58264, "screenshot\n"));
 		}
 		// vr_ft_shot = 0;
 		G->vr_ft_shot = 0.0f;
 		// dprint(sprintf("flatthrust: case %s\n", vr_ft_name));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(59888, "flatthrust: case %s\n"), G->vr_ft_name));
+		bi::dprint (bi::sprintf (QSTRS(59888, "flatthrust: case %s\n"), G->vr_ft_name));
 		// localcmd("vr_flat_punch v\n");
-		QBUILTIN(qb::localcmd, QSTR(59889, "vr_flat_punch v\n"));
+		bi::localcmd (QSTRS(59889, "vr_flat_punch v\n"));
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };
@@ -369,7 +361,7 @@ void VR_FT_Frame ()
 		if (G->vr_ft_wid == 2.0f)
 		{
 			// dprint(sprintf("flatthrust: the axe's V did %g damage\n", dmg));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(59890, "flatthrust: the axe's V did %g damage\n"), dmg));
+			bi::dprint (bi::sprintf (QSTRS(59890, "flatthrust: the axe's V did %g damage\n"), dmg));
 			// VR_FT_Next();
 			qc::VR_FT_Next();
 			// return;
@@ -377,7 +369,7 @@ void VR_FT_Frame ()
 		}
 		// VR_Test_Check(dmg > 0, sprintf("%s: V's thrust hurts a grunt %g ahead (%g damage)", vr_ft_name, vr_ft_ahead, dmg));
 		t7 = dmg > 0.0f;
-		QBUILTIN(qb::sprintf, QSTR(59891, "%s: V's thrust hurts a grunt %g ahead (%g damage)"), G->vr_ft_name, G->vr_ft_ahead, dmg);
+		bi::sprintf (QSTRS(59891, "%s: V's thrust hurts a grunt %g ahead (%g damage)"), G->vr_ft_name, G->vr_ft_ahead, dmg);
 		qc::VR_Test_Check(t7, QI(F(OFS_RETURN)));
 		// vr_ft_stuck = ((w != world) && (w.vr_stick_embed == AXESTICK_POINT));
 		t7 = w != G->world.ofs ();
@@ -395,7 +387,7 @@ void VR_FT_Frame ()
 		{
 			ternary = 0.0f;
 		}
-		QBUILTIN(qb::sprintf, QSTR(59892, "%s: stuck in it by its point (depth %.1f units)"), G->vr_ft_name, ternary);
+		bi::sprintf (QSTRS(59892, "%s: stuck in it by its point (depth %.1f units)"), G->vr_ft_name, ternary);
 		qc::VR_Test_Check(G->vr_ft_stuck, QI(F(OFS_RETURN)));
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
@@ -414,7 +406,7 @@ void VR_FT_Frame ()
 		// vr_ft_held = w;
 		G->vr_ft_held = Ent (w);
 		// localcmd("vr_mock_key b down\n"); // (tap B: unified flat throw/drop key lets go of stuck blade)
-		QBUILTIN(qb::localcmd, QSTR(59893, "vr_mock_key b down\n"));
+		bi::localcmd (QSTRS(59893, "vr_mock_key b down\n"));
 		// VR_ET_To(6);
 		qc::VR_ET_To(6.0f);
 		// };
@@ -424,7 +416,7 @@ void VR_FT_Frame ()
 	if ((G->vr_et_s == 6.0f) && (t > 0.0399999991f))
 	{
 		// localcmd("vr_mock_key b up\n");
-		QBUILTIN(qb::localcmd, QSTR(59894, "vr_mock_key b up\n"));
+		bi::localcmd (QSTRS(59894, "vr_mock_key b up\n"));
 		// VR_ET_To(5);
 		qc::VR_ET_To(5.0f);
 		// };
@@ -437,7 +429,7 @@ void VR_FT_Frame ()
 		still = G->vr_ft_held != G->world && qc::VR_AxeStick_IsStuck(G->vr_ft_held.ofs ());
 		// VR_Test_Check(w == world && VRIsHandWeaponless(p, h), sprintf("%s: tap B lets go of the stuck Lance, the hand empty", vr_ft_name));
 		t7 = w == G->world.ofs () && ((E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand))) == 0.0f;
-		QBUILTIN(qb::sprintf, QSTR(59895, "%s: tap B lets go of the stuck Lance, the hand empty"), G->vr_ft_name);
+		bi::sprintf (QSTRS(59895, "%s: tap B lets go of the stuck Lance, the hand empty"), G->vr_ft_name);
 		qc::VR_Test_Check(t7, QI(F(OFS_RETURN)));
 		// VR_Test_Check(still, sprintf("%s: it stays in the grunt (depth %.1f units)", vr_ft_name, still ? vr_ft_held.vr_stick_depth : 0));
 		if (still != 0.0f)
@@ -448,7 +440,7 @@ void VR_FT_Frame ()
 		{
 			ternary_77506 = 0.0f;
 		}
-		QBUILTIN(qb::sprintf, QSTR(59896, "%s: it stays in the grunt (depth %.1f units)"), G->vr_ft_name, ternary_77506);
+		bi::sprintf (QSTRS(59896, "%s: it stays in the grunt (depth %.1f units)"), G->vr_ft_name, ternary_77506);
 		qc::VR_Test_Check(still, QI(F(OFS_RETURN)));
 		// vr_ft_held = world;
 		G->vr_ft_held = G->world;
@@ -463,7 +455,7 @@ void VR_FT_Frame ()
 	if (t7 && (G->vr_ft_n < 8.0f))
 	{
 		// localcmd("+attack\n"); // (a fresh press of the fire button pulls a stuck blade: VR_Embed_FlatPull)
-		QBUILTIN(qb::localcmd, QSTR(58719, "+attack\n"));
+		bi::localcmd (QSTRS(58719, "+attack\n"));
 		// vr_ft_n = vr_ft_n + 1;
 		G->vr_ft_n = G->vr_ft_n + 1.0f;
 		// VR_ET_To(4);
@@ -476,7 +468,7 @@ void VR_FT_Frame ()
 	if ((G->vr_et_s == 4.0f) && t12)
 	{
 		// localcmd("-attack\n"); // (let go: the next press is a fresh one)
-		QBUILTIN(qb::localcmd, QSTR(58720, "-attack\n"));
+		bi::localcmd (QSTRS(58720, "-attack\n"));
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
@@ -492,7 +484,7 @@ void VR_FT_Frame ()
 			// VR_Test_Check(w == world && VRGetEntWeapon(p, h) != WID_FIST,
 			t7 = w == G->world.ofs () && ((E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand))) != 0.0f;
 			// sprintf("%s: fire pulls it out (%g presses), back in the hand", vr_ft_name, vr_ft_n));
-			QBUILTIN(qb::sprintf, QSTR(59897, "%s: fire pulls it out (%g presses), back in the hand"), G->vr_ft_name, G->vr_ft_n);
+			bi::sprintf (QSTRS(59897, "%s: fire pulls it out (%g presses), back in the hand"), G->vr_ft_name, G->vr_ft_n);
 			qc::VR_Test_Check(t7, QI(F(OFS_RETURN)));
 		}
 		// VR_FT_Next();
@@ -507,9 +499,7 @@ void VR_FM5_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FM5_Begin);
 	// VR_Test_BeginFlags("flatmelee5", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(59898, "flatmelee5");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(307071, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(59898, "flatmelee5"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
 	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
 	I(OFS_PARM1) = QSTR(53525, "0");
@@ -529,8 +519,7 @@ void VR_FM5_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(307086, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -703,7 +692,7 @@ void VR_FM5_Frame ()
 	if (t > G->MOVETYPE_BOUNCE_)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %s state %g", vr_ft_name, vr_et_s));
-		QBUILTIN(qb::sprintf, QSTR(59886, "timed out: case %s state %g"), G->vr_ft_name, G->vr_et_s);
+		bi::sprintf (QSTRS(59886, "timed out: case %s state %g"), G->vr_ft_name, G->vr_et_s);
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// VR_EH_NextCase();
 		qc::VR_EH_NextCase();
@@ -749,7 +738,7 @@ void VR_FM5_Frame ()
 		// VR_FM5_Case();
 		qc::VR_FM5_Case();
 		// setorigin(p, vr_eh_home - '0 40 0');
-		QBUILTIN(qb::setorigin, p, G->vr_eh_home - glm::vec3(0.0f, 40.0f, 0.0f));
+		bi::setorigin (Ent (p), G->vr_eh_home - glm::vec3(0.0f, 40.0f, 0.0f));
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VRSetHandEmpty(p, cVR_OffHand);
@@ -770,9 +759,9 @@ void VR_FM5_Frame ()
 			// vr_et_m = VR_ET_Grunt(vr_ft_ahead);
 			G->vr_et_m = Ent (qc::VR_ET_Grunt(G->vr_ft_ahead));
 			// makevectors('0 1 0' * p.v_viewangle_y);
-			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
+			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 			// setorigin(vr_et_m, p.origin + v_forward * vr_ft_ahead - '0 0 1');
-			QBUILTIN(qb::setorigin, G->vr_et_m, (E(p)->origin + (G->v_forward * G->vr_ft_ahead)) - glm::vec3(0.0f, 0.0f, 1.0f));
+			bi::setorigin (G->vr_et_m, (E(p)->origin + (G->v_forward * G->vr_ft_ahead)) - glm::vec3(0.0f, 0.0f, 1.0f));
 		}
 		// VR_ET_To(1);
 		qc::VR_ET_To(1.0f);
@@ -790,14 +779,14 @@ void VR_FM5_Frame ()
 		{
 			// VR_Test_Check(!is2h, sprintf("%s: stays 1H with empty off hand (2H=%g)", vr_ft_name, is2h));
 			t3 = !is2h;
-			QBUILTIN(qb::sprintf, QSTR(59915, "%s: stays 1H with empty off hand (2H=%g)"), G->vr_ft_name, is2h);
+			bi::sprintf (QSTRS(59915, "%s: stays 1H with empty off hand (2H=%g)"), G->vr_ft_name, is2h);
 			qc::VR_Test_Check(t3, QI(F(OFS_RETURN)));
 			// else
 			// VR_Test_Check(is2h, sprintf("%s: attaches off hand 2H immediately without swinging (2H=%g)", vr_ft_name, is2h));
 		}
 		else
 		{
-			QBUILTIN(qb::sprintf, QSTR(59916, "%s: attaches off hand 2H immediately without swinging (2H=%g..."), G->vr_ft_name, is2h);
+			bi::sprintf (QSTRS(59916, "%s: attaches off hand 2H immediately without swinging (2H=%g..."), G->vr_ft_name, is2h);
 			qc::VR_Test_Check(is2h, QI(F(OFS_RETURN)));
 			// VR_EH_NextCase();
 		}
@@ -813,7 +802,7 @@ void VR_FM5_Frame ()
 		// vr_fm5_thrown0 = vr_flatthrow_count;
 		G->vr_fm5_thrown0 = G->vr_flatthrow_count;
 		// localcmd("vr_mock_key b down\n");
-		QBUILTIN(qb::localcmd, QSTR(59893, "vr_mock_key b down\n"));
+		bi::localcmd (QSTRS(59893, "vr_mock_key b down\n"));
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };
@@ -829,7 +818,7 @@ void VR_FM5_Frame ()
 		// vr_fm5_line = normalize(vr_mline_far - vr_mline_grip);
 		G->vr_fm5_line = qbi::normalize(G->vr_mline_far - G->vr_mline_grip);
 		// localcmd("vr_mock_key b up\n");
-		QBUILTIN(qb::localcmd, QSTR(59894, "vr_mock_key b up\n"));
+		bi::localcmd (QSTRS(59894, "vr_mock_key b up\n"));
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
@@ -849,7 +838,7 @@ void VR_FM5_Frame ()
 		d = G->vr_flatthrow_last.ofs ();
 		// VR_Test_Check(d != world && vr_flatthrow_count > vr_fm5_thrown0, sprintf("%s: thrown weapon spawned", vr_ft_name));
 		t3 = (d != G->world.ofs ()) && (G->vr_flatthrow_count > G->vr_fm5_thrown0);
-		QBUILTIN(qb::sprintf, QSTR(59917, "%s: thrown weapon spawned"), G->vr_ft_name);
+		bi::sprintf (QSTRS(59917, "%s: thrown weapon spawned"), G->vr_ft_name);
 		qc::VR_Test_Check(t3, QI(F(OFS_RETURN)));
 		// if(d != world)
 		if (d != G->world.ofs ())
@@ -860,13 +849,13 @@ void VR_FM5_Frame ()
 			// float c = tline * vr_fm5_line;
 			c = qdot(tline, G->vr_fm5_line);
 			// float deg = atan2(sqrt(max(0, 1 - c * c)), c) * 57.29578;
-			deg = QBUILTINF(qb::atan2, qbi::sqrt(qbi::max_(0.0f, 1.0f - (c * c))), c) * 57.2957802f;
+			deg = bi::atan2 (qbi::sqrt(qbi::max_(0.0f, 1.0f - (c * c))), c) * 57.2957802f;
 			// VR_Test_Check(c > 0.96, sprintf("%s: spawned matching held inverted angle (cos %.3f, %.1f deg off)", vr_ft_name, c, deg));
 			t3 = c > 0.959999979f;
-			QBUILTIN(qb::sprintf, QSTR(59919, "%s: spawned matching held inverted angle (cos %.3f, %.1f deg..."), G->vr_ft_name, c, deg);
+			bi::sprintf (QSTRS(59919, "%s: spawned matching held inverted angle (cos %.3f, %.1f deg..."), G->vr_ft_name, c, deg);
 			qc::VR_Test_Check(t3, QI(F(OFS_RETURN)));
 			// remove(d);
-			QBUILTIN(qb::remove, d);
+			bi::remove (Ent (d));
 			// vr_flatthrow_last = world;
 			G->vr_flatthrow_last = G->world;
 		}
@@ -886,13 +875,13 @@ void VR_FM5_Frame ()
 		if (t3 || (G->vr_et_case == 13.0f))
 		{
 			// localcmd("vr_flat_punch main\n");
-			QBUILTIN(qb::localcmd, QSTR(59498, "vr_flat_punch main\n"));
+			bi::localcmd (QSTRS(59498, "vr_flat_punch main\n"));
 			// else
 			// localcmd("vr_flat_punch v\n");
 		}
 		else
 		{
-			QBUILTIN(qb::localcmd, QSTR(59889, "vr_flat_punch v\n"));
+			bi::localcmd (QSTRS(59889, "vr_flat_punch v\n"));
 			// VR_ET_To(2);
 		}
 		qc::VR_ET_To(2.0f);
@@ -914,7 +903,7 @@ void VR_FM5_Frame ()
 		dmg = G->vr_ft_hp - E(G->vr_et_m)->health;
 		// VR_Test_Check(dmg > 0, sprintf("%s: attack connects and deals damage (%g dmg, kind %g, f %.2f)", vr_ft_name, dmg, vr_fm5_kind, vr_fm5_cf));
 		t3 = dmg > 0.0f;
-		QBUILTIN(qb::sprintf, QSTR(59920, "%s: attack connects and deals damage (%g dmg, kind %g, f %.2..."), G->vr_ft_name, dmg, G->vr_fm5_kind, G->vr_fm5_cf);
+		bi::sprintf (QSTRS(59920, "%s: attack connects and deals damage (%g dmg, kind %g, f %.2..."), G->vr_ft_name, dmg, G->vr_fm5_kind, G->vr_fm5_cf);
 		qc::VR_Test_Check(t3, QI(F(OFS_RETURN)));
 		// if(vr_et_case == 11 || vr_et_case == 12)
 		t4 = G->vr_et_case == 12.0f;
@@ -936,7 +925,7 @@ void VR_FM5_Frame ()
 			{
 				ternary = 0.0f;
 			}
-			QBUILTIN(qb::sprintf, QSTR(59921, "%s: flipped thrust embeds by point (depth %.1f)"), G->vr_ft_name, ternary);
+			bi::sprintf (QSTRS(59921, "%s: flipped thrust embeds by point (depth %.1f)"), G->vr_ft_name, ternary);
 			qc::VR_Test_Check(stuck, QI(F(OFS_RETURN)));
 		}
 		// if(vr_et_case == 13)
@@ -944,7 +933,7 @@ void VR_FM5_Frame ()
 		{
 			// VR_Test_Check(vr_fm5_kind != VR_MKIND_POMMEL && vr_fm5_kind >= 0, sprintf("%s: registers as blade/tip, not hilt (kind %g)", vr_ft_name, vr_fm5_kind));
 			t3 = (G->vr_fm5_kind != G->VR_ATT_DAGGER_) && (G->vr_fm5_kind >= 0.0f);
-			QBUILTIN(qb::sprintf, QSTR(59922, "%s: registers as blade/tip, not hilt (kind %g)"), G->vr_ft_name, G->vr_fm5_kind);
+			bi::sprintf (QSTRS(59922, "%s: registers as blade/tip, not hilt (kind %g)"), G->vr_ft_name, G->vr_fm5_kind);
 			qc::VR_Test_Check(t3, QI(F(OFS_RETURN)));
 		}
 		// if(vr_et_case == 14)
@@ -952,7 +941,7 @@ void VR_FM5_Frame ()
 		{
 			// VR_Test_Check(vr_fm5_kind == VR_MKIND_STAB, sprintf("%s: registers as tip stab, not hilt (kind %g)", vr_ft_name, vr_fm5_kind));
 			t3 = G->vr_fm5_kind == G->TRUE_;
-			QBUILTIN(qb::sprintf, QSTR(59923, "%s: registers as tip stab, not hilt (kind %g)"), G->vr_ft_name, G->vr_fm5_kind);
+			bi::sprintf (QSTRS(59923, "%s: registers as tip stab, not hilt (kind %g)"), G->vr_ft_name, G->vr_fm5_kind);
 			qc::VR_Test_Check(t3, QI(F(OFS_RETURN)));
 		}
 		// if(vr_et_case == 15)
@@ -960,7 +949,7 @@ void VR_FM5_Frame ()
 		{
 			// VR_Test_Check(vr_fm5_kind == VR_MKIND_STAB && vr_fm5_cf >= 0.7, sprintf("%s: registers as tip/head stab, not hilt/shaft (kind %g, f %.2f)", vr_ft_name, vr_fm5_k
 			t3 = (G->vr_fm5_kind == G->TRUE_) && (G->vr_fm5_cf >= 0.699999988f);
-			QBUILTIN(qb::sprintf, QSTR(59924, "%s: registers as tip/head stab, not hilt/shaft (kind %g, f %..."), G->vr_ft_name, G->vr_fm5_kind, G->vr_fm5_cf);
+			bi::sprintf (QSTRS(59924, "%s: registers as tip/head stab, not hilt/shaft (kind %g, f %..."), G->vr_ft_name, G->vr_fm5_kind, G->vr_fm5_cf);
 			qc::VR_Test_Check(t3, QI(F(OFS_RETURN)));
 		}
 		// VR_EH_NextCase();

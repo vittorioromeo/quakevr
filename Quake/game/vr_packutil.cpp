@@ -17,10 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int fileexists = 301;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -43,6 +39,8 @@ constexpr int VR_Pack_RequireSpawn = 353;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -91,7 +89,7 @@ float VR_Has (int xPath)
 	t0 = QCPP_SEQ(xPath, QSTR(53425, ""));
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::fileexists, xPath);
+		bi::fileexists (Str (xPath));
 	}
 	return t0 || F(OFS_RETURN);
 }
@@ -123,7 +121,7 @@ int VR_ModelOr (int xPack, int xOwn)
 	const FnFrame frame (fnum::VR_ModelOr);
 	bool t0;
 	// string(string xPack, string xOwn) VR_ModelOr = { if(fileexists(xPack)) { return xPack; } return xOwn; };
-	t0 = QBUILTINF(qb::fileexists, xPack) != 0.0f;
+	t0 = bi::fileexists (Str (xPack)) != 0.0f;
 	if (t0)
 	{
 		return xPack;
@@ -155,7 +153,7 @@ int VR_SoundOr (int xPack, int xOwn, int xPackFile)
 	const FnFrame frame (fnum::VR_SoundOr);
 	bool t0;
 	// string(string xPack, string xOwn, string xPackFile) VR_SoundOr = { if(fileexists(xPackFile)) { return xPack; } return xOwn; };
-	t0 = QBUILTINF(qb::fileexists, xPackFile) != 0.0f;
+	t0 = bi::fileexists (Str (xPackFile)) != 0.0f;
 	if (t0)
 	{
 		return xPack;
@@ -396,9 +394,9 @@ float VR_Pack_RequireSpawn (float available, int pack)
 		return G->TRUE_;
 	}
 	// dprint(sprintf("VR: unavailable %s entity %s skipped\n", pack, self.classname));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53466, "VR: unavailable %s entity %s skipped\n"), pack, self->classname.bits ()));
+	bi::dprint (bi::sprintf (QSTRS(53466, "VR: unavailable %s entity %s skipped\n"), pack, self->classname.bits ()));
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// return FALSE;
 	return 0.0f;
 }

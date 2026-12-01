@@ -25,12 +25,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int remove = 14;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -139,6 +133,7 @@ constexpr int monster_shambler = 5987;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -151,7 +146,7 @@ void sham_stand1 ()
 	const FnFrame frame (fnum::sham_stand1);
 	// void() sham_stand1    =[    $stand1,    sham_stand2    ] {ai_stand();};
 	QCPP_STATE(0.0f, G->sham_stand2);
-	QCPP_CALL(361241, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:40
@@ -161,7 +156,7 @@ void sham_stand2 ()
 	const FnFrame frame (fnum::sham_stand2);
 	// void() sham_stand2    =[    $stand2,    sham_stand3    ] {ai_stand();};
 	QCPP_STATE(1.0f, G->sham_stand3);
-	QCPP_CALL(361244, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:41
@@ -171,7 +166,7 @@ void sham_stand3 ()
 	const FnFrame frame (fnum::sham_stand3);
 	// void() sham_stand3    =[    $stand3,    sham_stand4    ] {ai_stand();};
 	QCPP_STATE(2.0f, G->sham_stand4);
-	QCPP_CALL(361247, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:42
@@ -181,7 +176,7 @@ void sham_stand4 ()
 	const FnFrame frame (fnum::sham_stand4);
 	// void() sham_stand4    =[    $stand4,    sham_stand5    ] {ai_stand();};
 	QCPP_STATE(3.0f, G->sham_stand5);
-	QCPP_CALL(361250, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:43
@@ -191,7 +186,7 @@ void sham_stand5 ()
 	const FnFrame frame (fnum::sham_stand5);
 	// void() sham_stand5    =[    $stand5,    sham_stand6    ] {ai_stand();};
 	QCPP_STATE(4.0f, G->sham_stand6);
-	QCPP_CALL(361253, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:44
@@ -201,7 +196,7 @@ void sham_stand6 ()
 	const FnFrame frame (fnum::sham_stand6);
 	// void() sham_stand6    =[    $stand6,    sham_stand7    ] {ai_stand();};
 	QCPP_STATE(5.0f, G->sham_stand7);
-	QCPP_CALL(361256, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:45
@@ -211,7 +206,7 @@ void sham_stand7 ()
 	const FnFrame frame (fnum::sham_stand7);
 	// void() sham_stand7    =[    $stand7,    sham_stand8    ] {ai_stand();};
 	QCPP_STATE(6.0f, G->sham_stand8);
-	QCPP_CALL(361259, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:46
@@ -221,7 +216,7 @@ void sham_stand8 ()
 	const FnFrame frame (fnum::sham_stand8);
 	// void() sham_stand8    =[    $stand8,    sham_stand9    ] {ai_stand();};
 	QCPP_STATE(7.0f, G->sham_stand9);
-	QCPP_CALL(361262, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:47
@@ -231,7 +226,7 @@ void sham_stand9 ()
 	const FnFrame frame (fnum::sham_stand9);
 	// void() sham_stand9    =[    $stand9,    sham_stand10] {ai_stand();};
 	QCPP_STATE(8.0f, G->sham_stand10);
-	QCPP_CALL(361265, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:48
@@ -241,7 +236,7 @@ void sham_stand10 ()
 	const FnFrame frame (fnum::sham_stand10);
 	// void() sham_stand10    =[    $stand10,    sham_stand11] {ai_stand();};
 	QCPP_STATE(9.0f, G->sham_stand11);
-	QCPP_CALL(361268, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:49
@@ -251,7 +246,7 @@ void sham_stand11 ()
 	const FnFrame frame (fnum::sham_stand11);
 	// void() sham_stand11    =[    $stand11,    sham_stand12] {ai_stand();};
 	QCPP_STATE(10.0f, G->sham_stand12);
-	QCPP_CALL(361271, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:50
@@ -261,7 +256,7 @@ void sham_stand12 ()
 	const FnFrame frame (fnum::sham_stand12);
 	// void() sham_stand12    =[    $stand12,    sham_stand13] {ai_stand();};
 	QCPP_STATE(11.0f, G->sham_stand13);
-	QCPP_CALL(361274, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:51
@@ -271,7 +266,7 @@ void sham_stand13 ()
 	const FnFrame frame (fnum::sham_stand13);
 	// void() sham_stand13    =[    $stand13,    sham_stand14] {ai_stand();};
 	QCPP_STATE(12.0f, G->sham_stand14);
-	QCPP_CALL(361277, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:52
@@ -281,7 +276,7 @@ void sham_stand14 ()
 	const FnFrame frame (fnum::sham_stand14);
 	// void() sham_stand14    =[    $stand14,    sham_stand15] {ai_stand();};
 	QCPP_STATE(13.0f, G->sham_stand15);
-	QCPP_CALL(361280, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:53
@@ -291,7 +286,7 @@ void sham_stand15 ()
 	const FnFrame frame (fnum::sham_stand15);
 	// void() sham_stand15    =[    $stand15,    sham_stand16] {ai_stand();};
 	QCPP_STATE(14.0f, G->sham_stand16);
-	QCPP_CALL(361283, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:54
@@ -301,7 +296,7 @@ void sham_stand16 ()
 	const FnFrame frame (fnum::sham_stand16);
 	// void() sham_stand16    =[    $stand16,    sham_stand17] {ai_stand();};
 	QCPP_STATE(15.0f, G->sham_stand17);
-	QCPP_CALL(361286, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:55
@@ -311,7 +306,7 @@ void sham_stand17 ()
 	const FnFrame frame (fnum::sham_stand17);
 	// void() sham_stand17    =[    $stand17,    sham_stand1    ] {ai_stand();};
 	QCPP_STATE(16.0f, G->sham_stand1);
-	QCPP_CALL(361289, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_shambler.qc:57
@@ -321,8 +316,7 @@ void sham_walk1 ()
 	const FnFrame frame (fnum::sham_walk1);
 	// void() sham_walk1        =[      $walk1,        sham_walk2 ] {ai_walk(10);};
 	QCPP_STATE(17.0f, G->sham_walk2);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(361293, 1, qct::ai_walk);
+	qc::ai_walk (10.0f);
 }
 
 // orig_mon_shambler.qc:58
@@ -332,8 +326,7 @@ void sham_walk2 ()
 	const FnFrame frame (fnum::sham_walk2);
 	// void() sham_walk2       =[      $walk2,        sham_walk3 ] {ai_walk(9);};
 	QCPP_STATE(18.0f, G->sham_walk3);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(361297, 1, qct::ai_walk);
+	qc::ai_walk (9.0f);
 }
 
 // orig_mon_shambler.qc:59
@@ -343,8 +336,7 @@ void sham_walk3 ()
 	const FnFrame frame (fnum::sham_walk3);
 	// void() sham_walk3       =[      $walk3,        sham_walk4 ] {ai_walk(9);};
 	QCPP_STATE(19.0f, G->sham_walk4);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(361301, 1, qct::ai_walk);
+	qc::ai_walk (9.0f);
 }
 
 // orig_mon_shambler.qc:60
@@ -354,8 +346,7 @@ void sham_walk4 ()
 	const FnFrame frame (fnum::sham_walk4);
 	// void() sham_walk4       =[      $walk4,        sham_walk5 ] {ai_walk(5);};
 	QCPP_STATE(20.0f, G->sham_walk5);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(361305, 1, qct::ai_walk);
+	qc::ai_walk (5.0f);
 }
 
 // orig_mon_shambler.qc:61
@@ -365,8 +356,7 @@ void sham_walk5 ()
 	const FnFrame frame (fnum::sham_walk5);
 	// void() sham_walk5       =[      $walk5,        sham_walk6 ] {ai_walk(6);};
 	QCPP_STATE(21.0f, G->sham_walk6);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(361309, 1, qct::ai_walk);
+	qc::ai_walk (6.0f);
 }
 
 // orig_mon_shambler.qc:62
@@ -376,8 +366,7 @@ void sham_walk6 ()
 	const FnFrame frame (fnum::sham_walk6);
 	// void() sham_walk6       =[      $walk6,        sham_walk7 ] {ai_walk(12);};
 	QCPP_STATE(22.0f, G->sham_walk7);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(361313, 1, qct::ai_walk);
+	qc::ai_walk (12.0f);
 }
 
 // orig_mon_shambler.qc:63
@@ -387,8 +376,7 @@ void sham_walk7 ()
 	const FnFrame frame (fnum::sham_walk7);
 	// void() sham_walk7       =[      $walk7,        sham_walk8 ] {ai_walk(8);};
 	QCPP_STATE(23.0f, G->sham_walk8);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(361317, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_shambler.qc:64
@@ -398,8 +386,7 @@ void sham_walk8 ()
 	const FnFrame frame (fnum::sham_walk8);
 	// void() sham_walk8       =[      $walk8,        sham_walk9 ] {ai_walk(3);};
 	QCPP_STATE(24.0f, G->sham_walk9);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(361321, 1, qct::ai_walk);
+	qc::ai_walk (3.0f);
 }
 
 // orig_mon_shambler.qc:65
@@ -409,8 +396,7 @@ void sham_walk9 ()
 	const FnFrame frame (fnum::sham_walk9);
 	// void() sham_walk9       =[      $walk9,        sham_walk10] {ai_walk(13);};
 	QCPP_STATE(25.0f, G->sham_walk10);
-	F(OFS_PARM0) = 13.0f;
-	QCPP_CALL(361325, 1, qct::ai_walk);
+	qc::ai_walk (13.0f);
 }
 
 // orig_mon_shambler.qc:66
@@ -420,8 +406,7 @@ void sham_walk10 ()
 	const FnFrame frame (fnum::sham_walk10);
 	// void() sham_walk10      =[      $walk10,       sham_walk11] {ai_walk(9);};
 	QCPP_STATE(26.0f, G->sham_walk11);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(361329, 1, qct::ai_walk);
+	qc::ai_walk (9.0f);
 }
 
 // orig_mon_shambler.qc:67
@@ -431,8 +416,7 @@ void sham_walk11 ()
 	const FnFrame frame (fnum::sham_walk11);
 	// void() sham_walk11      =[      $walk11,       sham_walk12] {ai_walk(7);};
 	QCPP_STATE(27.0f, G->sham_walk12);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(361333, 1, qct::ai_walk);
+	qc::ai_walk (7.0f);
 }
 
 // orig_mon_shambler.qc:68
@@ -460,8 +444,7 @@ void sham_run1 ()
 	const FnFrame frame (fnum::sham_run1);
 	// void() sham_run1       =[      $run1,        sham_run2      ] {ai_run(20);};
 	QCPP_STATE(29.0f, G->sham_run2);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(361350, 1, qct::ai_run);
+	qc::ai_run (20.0f);
 }
 
 // orig_mon_shambler.qc:73
@@ -471,8 +454,7 @@ void sham_run2 ()
 	const FnFrame frame (fnum::sham_run2);
 	// void() sham_run2       =[      $run2,        sham_run3      ] {ai_run(24);};
 	QCPP_STATE(30.0f, G->sham_run3);
-	F(OFS_PARM0) = 24.0f;
-	QCPP_CALL(361354, 1, qct::ai_run);
+	qc::ai_run (24.0f);
 }
 
 // orig_mon_shambler.qc:74
@@ -482,8 +464,7 @@ void sham_run3 ()
 	const FnFrame frame (fnum::sham_run3);
 	// void() sham_run3       =[      $run3,        sham_run4      ] {ai_run(20);};
 	QCPP_STATE(31.0f, G->sham_run4);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(361358, 1, qct::ai_run);
+	qc::ai_run (20.0f);
 }
 
 // orig_mon_shambler.qc:75
@@ -493,8 +474,7 @@ void sham_run4 ()
 	const FnFrame frame (fnum::sham_run4);
 	// void() sham_run4       =[      $run4,        sham_run5      ] {ai_run(20);};
 	QCPP_STATE(32.0f, G->sham_run5);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(361362, 1, qct::ai_run);
+	qc::ai_run (20.0f);
 }
 
 // orig_mon_shambler.qc:76
@@ -504,8 +484,7 @@ void sham_run5 ()
 	const FnFrame frame (fnum::sham_run5);
 	// void() sham_run5       =[      $run5,        sham_run6      ] {ai_run(24);};
 	QCPP_STATE(33.0f, G->sham_run6);
-	F(OFS_PARM0) = 24.0f;
-	QCPP_CALL(361366, 1, qct::ai_run);
+	qc::ai_run (24.0f);
 }
 
 // orig_mon_shambler.qc:77
@@ -535,15 +514,9 @@ void sham_smash1 ()
 	// void() sham_smash1     =[      $smash1,       sham_smash2    ] {
 	QCPP_STATE(35.0f, G->sham_smash2);
 	// sound(self, CHAN_VOICE, "shambler/melee1.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55601, "shambler/melee1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(361387, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
 	// ai_charge(2);};
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(361389, 1, qct::ai_charge);
+	qc::ai_charge (2.0f);
 }
 
 // orig_mon_shambler.qc:85
@@ -553,8 +526,7 @@ void sham_smash2 ()
 	const FnFrame frame (fnum::sham_smash2);
 	// void() sham_smash2     =[      $smash2,       sham_smash3    ] {ai_charge(6);};
 	QCPP_STATE(36.0f, G->sham_smash3);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(361393, 1, qct::ai_charge);
+	qc::ai_charge (6.0f);
 }
 
 // orig_mon_shambler.qc:86
@@ -564,8 +536,7 @@ void sham_smash3 ()
 	const FnFrame frame (fnum::sham_smash3);
 	// void() sham_smash3     =[      $smash3,       sham_smash4    ] {ai_charge(6);};
 	QCPP_STATE(37.0f, G->sham_smash4);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(361397, 1, qct::ai_charge);
+	qc::ai_charge (6.0f);
 }
 
 // orig_mon_shambler.qc:87
@@ -575,8 +546,7 @@ void sham_smash4 ()
 	const FnFrame frame (fnum::sham_smash4);
 	// void() sham_smash4     =[      $smash4,       sham_smash5    ] {ai_charge(5);};
 	QCPP_STATE(38.0f, G->sham_smash5);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(361401, 1, qct::ai_charge);
+	qc::ai_charge (5.0f);
 }
 
 // orig_mon_shambler.qc:88
@@ -586,8 +556,7 @@ void sham_smash5 ()
 	const FnFrame frame (fnum::sham_smash5);
 	// void() sham_smash5     =[      $smash5,       sham_smash6    ] {ai_charge(4);};
 	QCPP_STATE(39.0f, G->sham_smash6);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(361405, 1, qct::ai_charge);
+	qc::ai_charge (4.0f);
 }
 
 // orig_mon_shambler.qc:89
@@ -597,8 +566,7 @@ void sham_smash6 ()
 	const FnFrame frame (fnum::sham_smash6);
 	// void() sham_smash6     =[      $smash6,       sham_smash7    ] {ai_charge(1);};
 	QCPP_STATE(40.0f, G->sham_smash7);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(361409, 1, qct::ai_charge);
+	qc::ai_charge (1.0f);
 }
 
 // orig_mon_shambler.qc:90
@@ -608,8 +576,7 @@ void sham_smash7 ()
 	const FnFrame frame (fnum::sham_smash7);
 	// void() sham_smash7     =[      $smash7,       sham_smash8    ] {ai_charge(0);};
 	QCPP_STATE(41.0f, G->sham_smash8);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(361413, 1, qct::ai_charge);
+	qc::ai_charge (0.0f);
 }
 
 // orig_mon_shambler.qc:91
@@ -619,8 +586,7 @@ void sham_smash8 ()
 	const FnFrame frame (fnum::sham_smash8);
 	// void() sham_smash8     =[      $smash8,       sham_smash9    ] {ai_charge(0);};
 	QCPP_STATE(42.0f, G->sham_smash9);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(361417, 1, qct::ai_charge);
+	qc::ai_charge (0.0f);
 }
 
 // orig_mon_shambler.qc:92
@@ -630,8 +596,7 @@ void sham_smash9 ()
 	const FnFrame frame (fnum::sham_smash9);
 	// void() sham_smash9     =[      $smash9,       sham_smash10   ] {ai_charge(0);};
 	QCPP_STATE(43.0f, G->sham_smash10);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(361421, 1, qct::ai_charge);
+	qc::ai_charge (0.0f);
 }
 
 // orig_mon_shambler.qc:93
@@ -689,8 +654,7 @@ void sham_smash11 ()
 	const FnFrame frame (fnum::sham_smash11);
 	// void() sham_smash11    =[      $smash11,      sham_smash12   ] {ai_charge(5);};
 	QCPP_STATE(45.0f, G->sham_smash12);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(361479, 1, qct::ai_charge);
+	qc::ai_charge (5.0f);
 }
 
 // orig_mon_shambler.qc:114
@@ -749,7 +713,7 @@ void ShamClaw (float side)
 	if (side != 0.0f)
 	{
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// SpawnMeatSpray (self.origin + v_forward*16, side * v_right);
 		v0 = E(G->self)->origin + (G->v_forward * 16.0f);
 		qc::SpawnMeatSpray(v0, side * G->v_right);
@@ -765,15 +729,9 @@ void sham_swingl1 ()
 	// void() sham_swingl1    =[      $swingl1,      sham_swingl2   ] {
 	QCPP_STATE(56.0f, G->sham_swingl2);
 	// sound(self, CHAN_VOICE, "shambler/melee2.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55602, "shambler/melee2.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(361542, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55602, "shambler/melee2.wav"), 1.0f, G->TRUE_);
 	// ai_charge(5);};
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(361544, 1, qct::ai_charge);
+	qc::ai_charge (5.0f);
 }
 
 // orig_mon_shambler.qc:146
@@ -783,8 +741,7 @@ void sham_swingl2 ()
 	const FnFrame frame (fnum::sham_swingl2);
 	// void() sham_swingl2 =[      $swingl2,      sham_swingl3   ] {ai_charge(3);};
 	QCPP_STATE(57.0f, G->sham_swingl3);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(361548, 1, qct::ai_charge);
+	qc::ai_charge (3.0f);
 }
 
 // orig_mon_shambler.qc:147
@@ -794,8 +751,7 @@ void sham_swingl3 ()
 	const FnFrame frame (fnum::sham_swingl3);
 	// void() sham_swingl3 =[      $swingl3,      sham_swingl4   ] {ai_charge(7);};
 	QCPP_STATE(58.0f, G->sham_swingl4);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(361552, 1, qct::ai_charge);
+	qc::ai_charge (7.0f);
 }
 
 // orig_mon_shambler.qc:148
@@ -805,8 +761,7 @@ void sham_swingl4 ()
 	const FnFrame frame (fnum::sham_swingl4);
 	// void() sham_swingl4 =[      $swingl4,      sham_swingl5   ] {ai_charge(3);};
 	QCPP_STATE(59.0f, G->sham_swingl5);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(361556, 1, qct::ai_charge);
+	qc::ai_charge (3.0f);
 }
 
 // orig_mon_shambler.qc:149
@@ -816,8 +771,7 @@ void sham_swingl5 ()
 	const FnFrame frame (fnum::sham_swingl5);
 	// void() sham_swingl5 =[      $swingl5,      sham_swingl6   ] {ai_charge(7);};
 	QCPP_STATE(60.0f, G->sham_swingl6);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(361560, 1, qct::ai_charge);
+	qc::ai_charge (7.0f);
 }
 
 // orig_mon_shambler.qc:150
@@ -827,8 +781,7 @@ void sham_swingl6 ()
 	const FnFrame frame (fnum::sham_swingl6);
 	// void() sham_swingl6 =[      $swingl6,      sham_swingl7   ] {ai_charge(9);};
 	QCPP_STATE(61.0f, G->sham_swingl7);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(361564, 1, qct::ai_charge);
+	qc::ai_charge (9.0f);
 }
 
 // orig_mon_shambler.qc:151
@@ -838,10 +791,8 @@ void sham_swingl7 ()
 	const FnFrame frame (fnum::sham_swingl7);
 	// void() sham_swingl7 =[      $swingl7,      sham_swingl8   ] {ai_charge(5); ShamClaw(250);};
 	QCPP_STATE(62.0f, G->sham_swingl8);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(361568, 1, qct::ai_charge);
-	F(OFS_PARM0) = 250.0f;
-	QCPP_CALL(361570, 1, qct::ShamClaw);
+	qc::ai_charge (5.0f);
+	qc::ShamClaw (250.0f);
 }
 
 // orig_mon_shambler.qc:152
@@ -851,8 +802,7 @@ void sham_swingl8 ()
 	const FnFrame frame (fnum::sham_swingl8);
 	// void() sham_swingl8 =[      $swingl8,      sham_swingl9   ] {ai_charge(4);};
 	QCPP_STATE(63.0f, G->sham_swingl9);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(361574, 1, qct::ai_charge);
+	qc::ai_charge (4.0f);
 }
 
 // orig_mon_shambler.qc:153
@@ -893,15 +843,9 @@ void sham_swingr1 ()
 	// void() sham_swingr1    =[      $swingr1,      sham_swingr2   ] {
 	QCPP_STATE(47.0f, G->sham_swingr2);
 	// sound(self, CHAN_VOICE, "shambler/melee1.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55601, "shambler/melee1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(361597, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
 	// ai_charge(1);};
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(361599, 1, qct::ai_charge);
+	qc::ai_charge (1.0f);
 }
 
 // orig_mon_shambler.qc:164
@@ -911,8 +855,7 @@ void sham_swingr2 ()
 	const FnFrame frame (fnum::sham_swingr2);
 	// void() sham_swingr2    =[      $swingr2,      sham_swingr3   ] {ai_charge(8);};
 	QCPP_STATE(48.0f, G->sham_swingr3);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(361603, 1, qct::ai_charge);
+	qc::ai_charge (8.0f);
 }
 
 // orig_mon_shambler.qc:165
@@ -922,8 +865,7 @@ void sham_swingr3 ()
 	const FnFrame frame (fnum::sham_swingr3);
 	// void() sham_swingr3 =[      $swingr3,      sham_swingr4   ] {ai_charge(14);};
 	QCPP_STATE(49.0f, G->sham_swingr4);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(361607, 1, qct::ai_charge);
+	qc::ai_charge (14.0f);
 }
 
 // orig_mon_shambler.qc:166
@@ -933,8 +875,7 @@ void sham_swingr4 ()
 	const FnFrame frame (fnum::sham_swingr4);
 	// void() sham_swingr4 =[      $swingr4,      sham_swingr5   ] {ai_charge(7);};
 	QCPP_STATE(50.0f, G->sham_swingr5);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(361611, 1, qct::ai_charge);
+	qc::ai_charge (7.0f);
 }
 
 // orig_mon_shambler.qc:167
@@ -944,8 +885,7 @@ void sham_swingr5 ()
 	const FnFrame frame (fnum::sham_swingr5);
 	// void() sham_swingr5 =[      $swingr5,      sham_swingr6   ] {ai_charge(3);};
 	QCPP_STATE(51.0f, G->sham_swingr6);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(361615, 1, qct::ai_charge);
+	qc::ai_charge (3.0f);
 }
 
 // orig_mon_shambler.qc:168
@@ -955,8 +895,7 @@ void sham_swingr6 ()
 	const FnFrame frame (fnum::sham_swingr6);
 	// void() sham_swingr6 =[      $swingr6,      sham_swingr7   ] {ai_charge(6);};
 	QCPP_STATE(52.0f, G->sham_swingr7);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(361619, 1, qct::ai_charge);
+	qc::ai_charge (6.0f);
 }
 
 // orig_mon_shambler.qc:169
@@ -966,10 +905,8 @@ void sham_swingr7 ()
 	const FnFrame frame (fnum::sham_swingr7);
 	// void() sham_swingr7 =[      $swingr7,      sham_swingr8   ] {ai_charge(6); ShamClaw(-250);};
 	QCPP_STATE(53.0f, G->sham_swingr8);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(361623, 1, qct::ai_charge);
-	F(OFS_PARM0) = -250.0f;
-	QCPP_CALL(361625, 1, qct::ShamClaw);
+	qc::ai_charge (6.0f);
+	qc::ShamClaw (-250.0f);
 }
 
 // orig_mon_shambler.qc:170
@@ -979,8 +916,7 @@ void sham_swingr8 ()
 	const FnFrame frame (fnum::sham_swingr8);
 	// void() sham_swingr8 =[      $swingr8,      sham_swingr9   ] {ai_charge(3);};
 	QCPP_STATE(54.0f, G->sham_swingr9);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(361629, 1, qct::ai_charge);
+	qc::ai_charge (3.0f);
 }
 
 // orig_mon_shambler.qc:171
@@ -1056,8 +992,7 @@ void CastLightning ()
 	// org = self.origin + '0 0 40';
 	org = E(G->self)->origin + glm::vec3(0.0f, 0.0f, 40.0f);
 	// dir = VR_AI_Origin(self.enemy) + (self.enemy.vr_prone ? '0 0 0' : '0 0 16') - org; // QVR: lying down, his box's middle
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ()));
 	if (E(E(G->self)->enemy)->vr_prone != 0.0f)
 	{
 		ternary = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -1068,10 +1003,7 @@ void CastLightning ()
 	}
 	dir = (v0 + ternary) - org;
 	// dir = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	QSETV(OFS_PARM0, qbi::normalize(dir));
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(361687, 2, qct::VR_AimCone_Bend);
-	dir = QV(OFS_RETURN);
+	dir = qc::VR_AimCone_Bend (qbi::normalize(dir), G->TRUE_);
 	// VR_AI_Lightning(org, dir, 600, TE_LIGHTNING1, 10);
 	qc::VR_AI_Lightning(org, dir, 600.0f, G->AID_LAVA_NAILS_, 10.0f);
 	// };
@@ -1084,14 +1016,9 @@ void sham_magic1 ()
 	const FnFrame frame (fnum::sham_magic1);
 	// void() sham_magic1     =[      $magic1,       sham_magic2    ] {ai_face();
 	QCPP_STATE(65.0f, G->sham_magic2);
-	QCPP_CALL(361697, 0, qct::ai_face);
+	qc::ai_face ();
 	// sound(self, CHAN_WEAPON, "shambler/sattck1.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(55596, "shambler/sattck1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(361703, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55596, "shambler/sattck1.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1102,7 +1029,7 @@ void sham_magic2 ()
 	const FnFrame frame (fnum::sham_magic2);
 	// void() sham_magic2     =[      $magic2,       sham_magic3    ] {ai_face();};
 	QCPP_STATE(66.0f, G->sham_magic3);
-	QCPP_CALL(361706, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_shambler.qc:215
@@ -1121,14 +1048,13 @@ void sham_magic3 ()
 	// ai_face();
 	qc::ai_face();
 	// self.owner = spawn();
-	QBUILTIN(qb::spawn);
-	self.set (&qfields::owner, Ent (I(OFS_RETURN)));
+	self.set (&qfields::owner, bi::spawn ());
 	// o = self.owner;
 	o = self->owner.ofs ();
 	// setmodel(o, "progs/s_light.mdl");
-	QBUILTIN(qb::setmodel, o, QSTR(55594, "progs/s_light.mdl"));
+	bi::setmodel (Ent (o), QSTRS(55594, "progs/s_light.mdl"));
 	// setorigin(o, self.origin);
-	QBUILTIN(qb::setorigin, o, self->origin);
+	bi::setorigin (Ent (o), self->origin);
 	// o.angles = self.angles;
 	Ent (o).set (&qfields::angles, self->angles);
 	// o.nextthink = time + 0.7;
@@ -1184,7 +1110,7 @@ void sham_magic6 ()
 	// void() sham_magic6     =[      $magic6,       sham_magic9    ]
 	QCPP_STATE(70.0f, G->sham_magic9);
 	// remove(self.owner);
-	QBUILTIN(qb::remove, E(G->self)->owner.bits ());
+	bi::remove (E(G->self)->owner);
 	// if(MG3_Campaign()) self.count = 0; // (Dawn of the Machine's blows before its lightning: MG3_ShamblerCasts)
 	t0 = qc::MG3_Campaign() != 0.0f;
 	if (QI(t0))
@@ -1206,7 +1132,7 @@ void sham_magic9 ()
 	// void() sham_magic9     =[      $magic9,       sham_magic10   ]
 	QCPP_STATE(73.0f, G->sham_magic10);
 	// {CastLightning();};
-	QCPP_CALL(361779, 0, qct::CastLightning);
+	qc::CastLightning ();
 }
 
 // orig_mon_shambler.qc:249
@@ -1217,7 +1143,7 @@ void sham_magic10 ()
 	// void() sham_magic10    =[      $magic10,      sham_magic11   ]
 	QCPP_STATE(74.0f, G->sham_magic11);
 	// {CastLightning();};
-	QCPP_CALL(361782, 0, qct::CastLightning);
+	qc::CastLightning ();
 }
 
 // orig_mon_shambler.qc:251
@@ -1443,7 +1369,7 @@ void sham_death3 ()
 	const FnFrame frame (fnum::sham_death3);
 	// void() sham_death3      =[      $death3,       sham_death4     ] {ShamblerDrop();};
 	QCPP_STATE(85.0f, G->sham_death4);
-	QCPP_CALL(361915, 0, qct::ShamblerDrop);
+	qc::ShamblerDrop ();
 }
 
 // orig_mon_shambler.qc:319
@@ -1516,7 +1442,7 @@ void sham_death11 ()
 	const FnFrame frame (fnum::sham_death11);
 	// void() sham_death11     =[      $death11,      sham_death11    ] {monster_check_remove_corpse();};
 	QCPP_STATE(93.0f, G->sham_death11);
-	QCPP_CALL(361932, 0, qct::monster_check_remove_corpse);
+	qc::monster_check_remove_corpse ();
 }
 
 // orig_mon_shambler.qc:329
@@ -1619,7 +1545,7 @@ void monster_shambler ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1667,9 +1593,9 @@ void monster_shambler ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/shambler.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55478, "progs/shambler.mdl"));
+	bi::setmodel (G->self, QSTRS(55478, "progs/shambler.mdl"));
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };

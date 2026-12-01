@@ -21,10 +21,6 @@ constexpr int vr_rigseq_on = 3993;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int cvar_set = 49;
-constexpr int localcmd = 39;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +30,8 @@ constexpr int VR_RST_KeysFrame = 21590;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -47,7 +45,7 @@ void VR_RST_Event (int seq, int ev, float frame)
 	// float dt = time - vr_rst_t0;
 	dt = G->time - G->vr_rst_t0;
 	// VR_AGT_Print(sprintf("rigseq: %s: event %s at frame %g, %.3f s after the start", seq, ev, frame, dt));
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75151, "rigseq: %s: event %s at frame %g, %.3f s after the start"), seq, ev, frame, dt)));
+	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75151, "rigseq: %s: event %s at frame %g, %.3f s after the start"), seq, ev, frame, dt).bits ()));
 	// if(ev == "end")
 	if (QCPP_SEQ(ev, QSTR(71508, "end")))
 	{
@@ -91,7 +89,7 @@ void VR_RST_Frame ()
 		// vr_rst_freeze = cvar_hget(cvarh_vr_agrunt_freeze);
 		G->vr_rst_freeze = qbi::cvar_hget(G->cvarh_vr_agrunt_freeze);
 		// cvar_set("vr_agrunt_freeze", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51281, "vr_agrunt_freeze"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(54853, "1"));
 		// vr_rst_end = vr_rst_events = vr_rst_timely = vr_rst_stopped = vr_rst_len = vr_rst_frames = 0;
 		G->vr_rst_frames = 0.0f;
 		G->vr_rst_len = 0.0f;
@@ -104,7 +102,7 @@ void VR_RST_Frame ()
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 160);
 		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 160.0f));
 		// localcmd("vr_rig2anim_check fixture seq\n");
-		QBUILTIN(qb::localcmd, QSTR(75153, "vr_rig2anim_check fixture seq\n"));
+		bi::localcmd (QSTRS(75153, "vr_rig2anim_check fixture seq\n"));
 		// vr_agt_until = time + 0.5;
 		G->vr_agt_until = G->time + 0.5f;
 		// vr_agt_step = 1;
@@ -162,21 +160,21 @@ void VR_RST_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// VR_AGT_Check(sprintf("rigseq: its length %g s (1)", vr_rst_len), fabs(vr_rst_len - 1) < 0.001);
-	QBUILTIN(qb::sprintf, QSTR(75155, "rigseq: its length %g s (1)"), G->vr_rst_len);
+	bi::sprintf (QSTRS(75155, "rigseq: its length %g s (1)"), G->vr_rst_len);
 	t0 = F(OFS_RETURN);
 	t1 = qbi::fabs(G->vr_rst_len - 1.0f) < 0.00100000005f;
 	qc::VR_AGT_Check(QI(t0), t1);
 	// VR_AGT_Check(sprintf("rigseq: %g events, %g at their frames' times (2, 2)", vr_rst_events, vr_rst_timely),
-	QBUILTIN(qb::sprintf, QSTR(75156, "rigseq: %g events, %g at their frames' times (2, 2)"), G->vr_rst_events, G->vr_rst_timely);
+	bi::sprintf (QSTRS(75156, "rigseq: %g events, %g at their frames' times (2, 2)"), G->vr_rst_events, G->vr_rst_timely);
 	// vr_rst_events == 2 && vr_rst_timely == 2);
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((G->vr_rst_events == 2.0f) && (G->vr_rst_timely == 2.0f)));
 	// VR_AGT_Check(sprintf("rigseq: its end at %.3f s (1)", vr_rst_end), vr_rst_end >= 0.999 && vr_rst_end <= 1.021 && !vr_rst_stopped);
-	QBUILTIN(qb::sprintf, QSTR(75157, "rigseq: its end at %.3f s (1)"), G->vr_rst_end);
+	bi::sprintf (QSTRS(75157, "rigseq: its end at %.3f s (1)"), G->vr_rst_end);
 	t0 = (G->vr_rst_end >= 0.999000013f) && (G->vr_rst_end <= 1.02100003f);
 	t2 = !G->vr_rst_stopped;
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t0 && t2));
 	// VR_AGT_Check(sprintf("rigseq: its frame climbed through %g values, -1 after its end (%g)", vr_rst_frames, g.vr_rigseq_frame),
-	QBUILTIN(qb::sprintf, QSTR(75159, "rigseq: its frame climbed through %g values, -1 after its en..."), G->vr_rst_frames, E(g_)->vr_rigseq_frame);
+	bi::sprintf (QSTRS(75159, "rigseq: its frame climbed through %g values, -1 after its en..."), G->vr_rst_frames, E(g_)->vr_rigseq_frame);
 	// vr_rst_frames >= 8 && g.vr_rigseq_frame == -1);
 	t0 = G->vr_rst_frames >= 8.0f;
 	t1 = F(OFS_RETURN);
@@ -188,16 +186,15 @@ void VR_RST_Frame ()
 	// VR_Test_VerdictPart("rigseq:");
 	qc::VR_Test_VerdictPart(QSTR(75160, "rigseq:"));
 	// localcmd("vr_rig2anim_check fixture off\n");
-	QBUILTIN(qb::localcmd, QSTR(75161, "vr_rig2anim_check fixture off\n"));
+	bi::localcmd (QSTRS(75161, "vr_rig2anim_check fixture off\n"));
 	// VR_AGT_Remove(g);
 	qc::VR_AGT_Remove(g_);
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_agrunt_freeze", ftos(vr_rst_freeze));
-	QBUILTIN(qb::ftos, G->vr_rst_freeze);
-	QBUILTIN(qb::cvar_set, QSTR(51281, "vr_agrunt_freeze"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), Str (QI (bi::ftos (G->vr_rst_freeze).bits ())));
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -210,7 +207,7 @@ void VR_RST_TauntEvent (int seq, int ev, float frame)
 	// float dt = time - self.vr_rigseq_t0;
 	dt = G->time - E(G->self)->vr_rigseq_t0;
 	// VR_AGT_Print(sprintf("taunt: event %s at frame %g, %.3f s after its start", ev, frame, dt));
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75162, "taunt: event %s at frame %g, %.3f s after its start"), ev, frame, dt)));
+	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75162, "taunt: event %s at frame %g, %.3f s after its start"), ev, frame, dt).bits ()));
 	// if(ev == "shout" && !vr_rst_shout)
 	if (QCPP_SEQ(ev, QSTR(71507, "shout")) && (!G->vr_rst_shout))
 	{
@@ -244,7 +241,7 @@ void VR_RST_TauntFrame ()
 		// vr_rst_taunt = cvar_hget(cvarh_vr_agrunt_taunt);
 		G->vr_rst_taunt = qbi::cvar_hget(G->cvarh_vr_agrunt_taunt);
 		// cvar_set("vr_agrunt_taunt", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51440, "vr_agrunt_taunt"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51440, "vr_agrunt_taunt"), QSTRS(54853, "1"));
 		// vr_rst_waiting = vr_rst_len = vr_rst_shout = vr_rst_tend = 0;
 		G->vr_rst_tend = 0.0f;
 		G->vr_rst_shout = 0.0f;
@@ -296,7 +293,7 @@ void VR_RST_TauntFrame ()
 			// vr_rst_len = g.vr_rigseq_len;
 			G->vr_rst_len = E(g_)->vr_rigseq_len;
 			// VR_AGT_Print(sprintf("taunt: its sequence %g s long", vr_rst_len));
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75164, "taunt: its sequence %g s long"), G->vr_rst_len)));
+			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75164, "taunt: its sequence %g s long"), G->vr_rst_len).bits ()));
 		}
 		// if(g.think == vr_ag_taunt_wait)
 		if (E(g_)->think == G->vr_ag_taunt_wait)
@@ -318,18 +315,18 @@ void VR_RST_TauntFrame ()
 		QCPP_LEAVE(); return;
 	}
 	// VR_AGT_Check(sprintf("taunt: its taunt %g s long (1.6)", vr_rst_len), fabs(vr_rst_len - 1.6) < 0.001);
-	QBUILTIN(qb::sprintf, QSTR(75165, "taunt: its taunt %g s long (1.6)"), G->vr_rst_len);
+	bi::sprintf (QSTRS(75165, "taunt: its taunt %g s long (1.6)"), G->vr_rst_len);
 	t0 = F(OFS_RETURN);
 	t1 = qbi::fabs(G->vr_rst_len - 1.60000002f) < 0.00100000005f;
 	qc::VR_AGT_Check(QI(t0), t1);
 	// VR_AGT_Check(sprintf("taunt: it stood %g frames in it, then went on after %.2f s", vr_rst_waiting, vr_rst_end),
-	QBUILTIN(qb::sprintf, QSTR(75166, "taunt: it stood %g frames in it, then went on after %.2f s"), G->vr_rst_waiting, G->vr_rst_end);
+	bi::sprintf (QSTRS(75166, "taunt: it stood %g frames in it, then went on after %.2f s"), G->vr_rst_waiting, G->vr_rst_end);
 	// vr_rst_waiting > 50 && vr_rst_end >= 1.5 && vr_rst_end <= 2.1);
 	t0 = (G->vr_rst_waiting > 50.0f) && (G->vr_rst_end >= 1.5f);
 	t2 = G->vr_rst_end <= 2.0999999f;
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t0 && t2));
 	// VR_AGT_Check(sprintf("taunt: taunted once (%g), hunting you now (%s)", g.vr_ag_taunted, g.enemy.classname),
-	QBUILTIN(qb::sprintf, QSTR(75167, "taunt: taunted once (%g), hunting you now (%s)"), E(g_)->vr_ag_taunted, E(E(g_)->enemy)->classname.bits ());
+	bi::sprintf (QSTRS(75167, "taunt: taunted once (%g), hunting you now (%s)"), E(g_)->vr_ag_taunted, E(E(g_)->enemy)->classname.bits ());
 	// g.vr_ag_taunted == 1 && g.enemy == vr_agt_player);
 	t0 = E(g_)->vr_ag_taunted == 1.0f;
 	t1 = F(OFS_RETURN);
@@ -339,7 +336,7 @@ void VR_RST_TauntFrame ()
 	}
 	qc::VR_AGT_Check(QI(t1), float(t0 && t2));
 	// VR_AGT_Check(sprintf("taunt: its shout at %.3f s (frame 6: 0.6), its end at %.3f s (1.6)", vr_rst_shout, vr_rst_tend),
-	QBUILTIN(qb::sprintf, QSTR(75168, "taunt: its shout at %.3f s (frame 6: 0.6), its end at %.3f s..."), G->vr_rst_shout, G->vr_rst_tend);
+	bi::sprintf (QSTRS(75168, "taunt: its shout at %.3f s (frame 6: 0.6), its end at %.3f s..."), G->vr_rst_shout, G->vr_rst_tend);
 	// vr_rst_shout >= 0.599 && vr_rst_shout <= 0.621 && vr_rst_tend >= 1.599 && vr_rst_tend <= 1.621);
 	t0 = (G->vr_rst_shout >= 0.598999977f) && (G->vr_rst_shout <= 0.620999992f);
 	t0 = t0 && (G->vr_rst_tend >= 1.59899998f);
@@ -351,10 +348,9 @@ void VR_RST_TauntFrame ()
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_agrunt_taunt", ftos(vr_rst_taunt));
-	QBUILTIN(qb::ftos, G->vr_rst_taunt);
-	QBUILTIN(qb::cvar_set, QSTR(51440, "vr_agrunt_taunt"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51440, "vr_agrunt_taunt"), Str (QI (bi::ftos (G->vr_rst_taunt).bits ())));
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -403,7 +399,7 @@ void VR_RST_KeysFrame ()
 		// g.frame = vr_rst_hold;
 		Ent (g_).set (&qfields::frame, G->vr_rst_hold);
 		// localcmd("vr_rig2anim_check fixture keys\nvr_rigseq 0\n");
-		QBUILTIN(qb::localcmd, QSTR(75174, "vr_rig2anim_check fixture keys\nvr_rigseq 0\n"));
+		bi::localcmd (QSTRS(75174, "vr_rig2anim_check fixture keys\nvr_rigseq 0\n"));
 		// vr_agt_until = time + 0.6; // (its frame's lerp over, the upper body's hold settled)
 		G->vr_agt_until = G->time + 0.600000024f;
 		// vr_agt_step = 1;
@@ -429,7 +425,7 @@ void VR_RST_KeysFrame ()
 		{
 			ternary = QSTR(75176, "vr_rig2anim_check keep\nvr_rigseq 1\n");
 		}
-		QBUILTIN(qb::localcmd, ternary);
+		bi::localcmd (Str (ternary));
 		// vr_agt_until = time + 0.3;
 		G->vr_agt_until = G->time + 0.300000012f;
 		// vr_agt_step = 2;
@@ -441,18 +437,18 @@ void VR_RST_KeysFrame ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		// localcmd(sprintf("vr_rig2anim_check load %g\n", vr_rst_keysframe));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75177, "vr_rig2anim_check load %g\n"), G->vr_rst_keysframe));
+		bi::localcmd (bi::sprintf (QSTRS(75177, "vr_rig2anim_check load %g\n"), G->vr_rst_keysframe));
 		// if(vr_rst_keysframe == 3)
 		if (G->vr_rst_keysframe == 3.0f)
 		{
 			// localcmd("screenshot\n"); // (the eyeshots: its frame 3 unkeyed, then keyed)
-			QBUILTIN(qb::localcmd, QSTR(58264, "screenshot\n"));
+			bi::localcmd (QSTRS(58264, "screenshot\n"));
 			// vr_rst_keysframe = 7;
 			G->vr_rst_keysframe = 7.0f;
 			// vr_rst_hold = 29 + vr_rst_keysframe;
 			G->vr_rst_hold = 29.0f + G->vr_rst_keysframe;
 			// localcmd("vr_rigseq 0\n");
-			QBUILTIN(qb::localcmd, QSTR(75178, "vr_rigseq 0\n"));
+			bi::localcmd (QSTRS(75178, "vr_rigseq 0\n"));
 			// vr_agt_until = time + 0.6;
 			G->vr_agt_until = G->time + 0.600000024f;
 			// vr_agt_step = 1;
@@ -471,9 +467,9 @@ void VR_RST_KeysFrame ()
 	if (G->vr_agt_step == 3.0f)
 	{
 		// cvar_set("vr_rig2anim_check_failed", "-1");
-		QBUILTIN(qb::cvar_set, QSTR(53049, "vr_rig2anim_check_failed"), QSTR(54936, "-1"));
+		bi::cvar_set (QSTRS(53049, "vr_rig2anim_check_failed"), QSTRS(54936, "-1"));
 		// localcmd("vr_rig2anim_check end\n");
-		QBUILTIN(qb::localcmd, QSTR(75179, "vr_rig2anim_check end\n"));
+		bi::localcmd (QSTRS(75179, "vr_rig2anim_check end\n"));
 		// vr_agt_until = time + 2; // (a give-up only: the engine sets it at its next command buffer)
 		G->vr_agt_until = G->time + 2.0f;
 		// vr_agt_step = 4;
@@ -499,17 +495,17 @@ void VR_RST_KeysFrame ()
 	}
 	else
 	{
-		ternary_77503 = QBUILTINI(qb::sprintf, QSTR(75181, "rig2anim: the check %g passed, %g failed"), pa, fa);
+		ternary_77503 = bi::sprintf (QSTRS(75181, "rig2anim: the check %g passed, %g failed"), pa, fa).id ();
 	}
 	qc::VR_AGT_Check(ternary_77503, float((fa == 0.0f) && (pa > 0.0f)));
 	// localcmd("vr_rig2anim_check fixture off\n");
-	QBUILTIN(qb::localcmd, QSTR(75161, "vr_rig2anim_check fixture off\n"));
+	bi::localcmd (QSTRS(75161, "vr_rig2anim_check fixture off\n"));
 	// VR_AGT_Remove(g);
 	qc::VR_AGT_Remove(g_);
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
 }
 } // namespace qc

@@ -19,14 +19,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int ftos = 23;
-constexpr int remove = 14;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int cvar = 38;
-constexpr int find = 17;
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -48,6 +40,7 @@ constexpr int cu_func_void = 22711;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -71,8 +64,7 @@ void cu_TintScreen (int cu_who, float cu_amt)
 	// stuffcmd(cu_who, "\nv_cshift 0 0 0 ");
 	qc::stuffcmd(cu_who, QSTR(76023, "\nv_cshift 0 0 0 "));
 	// stuffcmd(cu_who, ftos(cu_amt));
-	QBUILTIN(qb::ftos, cu_amt);
-	qc::stuffcmd(cu_who, QI(F(OFS_RETURN)));
+	qc::stuffcmd(cu_who, QI(bi::ftos (cu_amt).bits ()));
 	// stuffcmd(cu_who, "\n");
 	qc::stuffcmd(cu_who, QSTR(53510, "\n"));
 	// }
@@ -110,23 +102,19 @@ void cu_TintScreenColor (int cu_who, float cu_amt, glm::vec3 cu_color)
 	// stuffcmd(cu_who, "\nv_cshift ");
 	qc::stuffcmd(cu_who, QSTR(76024, "\nv_cshift "));
 	// stuffcmd(cu_who, ftos(cu_color_x));
-	QBUILTIN(qb::ftos, cu_color.x);
-	qc::stuffcmd(cu_who, QI(F(OFS_RETURN)));
+	qc::stuffcmd(cu_who, QI(bi::ftos (cu_color.x).bits ()));
 	// stuffcmd(cu_who, " ");
 	qc::stuffcmd(cu_who, QSTR(53739, " "));
 	// stuffcmd(cu_who, ftos(cu_color_y));
-	QBUILTIN(qb::ftos, cu_color.y);
-	qc::stuffcmd(cu_who, QI(F(OFS_RETURN)));
+	qc::stuffcmd(cu_who, QI(bi::ftos (cu_color.y).bits ()));
 	// stuffcmd(cu_who, " ");
 	qc::stuffcmd(cu_who, QSTR(53739, " "));
 	// stuffcmd(cu_who, ftos(cu_color_z));
-	QBUILTIN(qb::ftos, cu_color.z);
-	qc::stuffcmd(cu_who, QI(F(OFS_RETURN)));
+	qc::stuffcmd(cu_who, QI(bi::ftos (cu_color.z).bits ()));
 	// stuffcmd(cu_who, " ");
 	qc::stuffcmd(cu_who, QSTR(53739, " "));
 	// stuffcmd(cu_who, ftos(cu_amt));
-	QBUILTIN(qb::ftos, cu_amt);
-	qc::stuffcmd(cu_who, QI(F(OFS_RETURN)));
+	qc::stuffcmd(cu_who, QI(bi::ftos (cu_amt).bits ()));
 	// stuffcmd(cu_who, "\n");
 	qc::stuffcmd(cu_who, QSTR(53510, "\n"));
 	// }
@@ -301,12 +289,10 @@ void cu_void_fall_hitbottom ()
 	}
 	// self.enemy.cu_customflags = cu_not(self.enemy.cu_customflags, cu_CFL_UNDYING);
 	t0 = E(G->self)->enemy.ofs ();
-	F(OFS_RETURN) = qc::cu_not(E(E(G->self)->enemy)->cu_customflags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
-	Ent (t0).set (&qfields::cu_customflags, F(OFS_RETURN));
+	Ent (t0).set (&qfields::cu_customflags, qc::cu_not(E(E(G->self)->enemy)->cu_customflags, G->QVR_VRBITS0_MAINHAND_RELOADING_));
 	// self.enemy.flags = cu_not(self.enemy.flags, cu_FL_GODMODE);
 	t0 = E(G->self)->enemy.ofs ();
-	F(OFS_RETURN) = qc::cu_not(E(E(G->self)->enemy)->flags, G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	Ent (t0).set (&qfields::flags, F(OFS_RETURN));
+	Ent (t0).set (&qfields::flags, qc::cu_not(E(E(G->self)->enemy)->flags, G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// if (cu_has_invuln(self.enemy))
 	t0 = QI(qc::cu_has_invuln(QI(E(G->self)->enemy.bits ())) != 0.0f);
 	if (t0)
@@ -335,8 +321,7 @@ void cu_void_fall_unplunge ()
 	const FnFrame frame (fnum::cu_void_fall_unplunge);
 	const Ent self = game::self ();
 	// cu_void_unplunge(self.enemy);
-	F(OFS_PARM0) = self->enemy.bits ();
-	QCPP_CALL(812385, 1, qct::cu_void_unplunge);
+	qc::cu_void_unplunge (QI (self->enemy.bits ()));
 	// }
 }
 
@@ -425,13 +410,13 @@ void cu_player_void_monitor_think ()
 	if (QF(t0) || t1)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// setorigin (self, self.owner.origin + self.owner.view_ofs);
 	v0 = E(self->owner)->origin;
-	QBUILTIN(qb::setorigin, G->self, v0 + E(self->owner)->view_ofs);
+	bi::setorigin (G->self, v0 + E(self->owner)->view_ofs);
 	// self.velocity = self.owner.velocity;
 	v0 = E(self->owner)->velocity;
 	self.set (&qfields::velocity, v0);
@@ -448,7 +433,7 @@ void cu_player_spawn_void_monitor ()
 	const Ent self = game::self ();
 	int cu_vmon;
 	// entity cu_vmon = spawn();
-	cu_vmon = QBUILTINI(qb::spawn);
+	cu_vmon = bi::spawn ().ofs ();
 	// cu_vmon.owner = self;
 	Ent (cu_vmon).set (&qfields::owner, G->self);
 	// cu_vmon.classname = "player_voidmonitor";
@@ -458,9 +443,9 @@ void cu_player_spawn_void_monitor ()
 	// cu_vmon.solid = cu_SOLID_BBOX;
 	Ent (cu_vmon).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setsize (cu_vmon, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, cu_vmon, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (cu_vmon), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin (cu_vmon, self.origin + self.view_ofs);
-	QBUILTIN(qb::setorigin, cu_vmon, self->origin + self->view_ofs);
+	bi::setorigin (Ent (cu_vmon), self->origin + self->view_ofs);
 	// cu_vmon.velocity = self.velocity;
 	Ent (cu_vmon).set (&qfields::velocity, self->velocity);
 	// cu_vmon.think = cu_player_void_monitor_think;
@@ -521,7 +506,7 @@ s812537:
 	// cu_e.weaponmodel = cu_string_null;
 	Ent (cu_e).set (&qfields::weaponmodel, G->cu_string_null);
 	// cu_fall = spawn();
-	cu_fall = QBUILTINI(qb::spawn);
+	cu_fall = bi::spawn ().ofs ();
 	// cu_fall.classname = "trigger_void";
 	Ent (cu_fall).set (&qfields::classname, game::Str (QSTR(75903, "trigger_void")));
 	// cu_fall.deathtype = self.deathtype;
@@ -546,11 +531,10 @@ s812537:
 	// cu_fall.cu_fadecolor = self.cu_fadecolor;
 	Ent (cu_fall).set (&qfields::fog_color, self->fog_color);
 	// cu_noTint = ((cvar("gl_cshiftpercent") < cu_CSHIFT_CUTOFF) && cvar("gl_farclip") && !coop); // QVR: Copper's bug fixed as meant (QC reads `x = a && b` as `(x = 
-	QBUILTIN(qb::cvar, QSTR(76027, "gl_cshiftpercent"));
-	t0 = QI(F(OFS_RETURN) < G->VR_GREN_BOUNCE_);
+	t0 = QI(bi::cvar (QSTRS(76027, "gl_cshiftpercent")) < G->VR_GREN_BOUNCE_);
 	if (t0)
 	{
-		QBUILTIN(qb::cvar, QSTR(76028, "gl_farclip"));
+		bi::cvar (QSTRS(76028, "gl_farclip"));
 	}
 	G->cu_noTint = (QF(t0) && F(OFS_RETURN)) && (!G->coop);
 	// }
@@ -592,7 +576,7 @@ int cu_void_find_teleport (int cu_me)
 	// cu_head = find(cu_head, targetname, cu_me.target);
 s812613:
 	frame.loop ();
-	cu_head = QBUILTINI(qb::find, cu_head, fld::targetname, E(cu_me)->target.bits ());
+	cu_head = bi::find (Ent (cu_head), fld::targetname, E(cu_me)->target).ofs ();
 	// if (!cu_head)
 	if (!cu_head)
 	{
@@ -615,7 +599,7 @@ s812613:
 	// cu_head = find(cu_head, targetname, cu_me.cu_target2);
 s812631:
 	frame.loop ();
-	cu_head = QBUILTINI(qb::find, cu_head, fld::targetname, E(cu_me)->cu_target2.bits ());
+	cu_head = bi::find (Ent (cu_head), fld::targetname, E(cu_me)->cu_target2).ofs ();
 	// if (!cu_head)
 	if (!cu_head)
 	{
@@ -638,7 +622,7 @@ s812631:
 	// cu_head = find(cu_head, targetname, cu_me.cu_target3);
 s812649:
 	frame.loop ();
-	cu_head = QBUILTINI(qb::find, cu_head, fld::targetname, E(cu_me)->cu_target3.bits ());
+	cu_head = bi::find (Ent (cu_head), fld::targetname, E(cu_me)->cu_target3).ofs ();
 	// if (!cu_head)
 	if (!cu_head)
 	{
@@ -661,7 +645,7 @@ s812649:
 	// cu_head = find(cu_head, targetname, cu_me.cu_target4);
 s812667:
 	frame.loop ();
-	cu_head = QBUILTINI(qb::find, cu_head, fld::targetname, E(cu_me)->cu_target4.bits ());
+	cu_head = bi::find (Ent (cu_head), fld::targetname, E(cu_me)->cu_target4).ofs ();
 	// if (!cu_head)
 	if (!cu_head)
 	{
@@ -696,8 +680,7 @@ void cu_void_lock (float cu_unlock)
 		// self.cu_buddy.modelindex = self.modelindex;
 		Ent (self->cu_buddy).set (&qfields::modelindex, self->modelindex);
 		// self.flags = cu_not(self.flags, cu_CFL_LOCKED);
-		F(OFS_RETURN) = qc::cu_not(self->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-		self.set (&qfields::flags, F(OFS_RETURN));
+		self.set (&qfields::flags, qc::cu_not(self->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 		// self.enemy.flags = cu_not(self.enemy.flags, cu_CFL_LOCKED);
 		t0 = self->enemy.bits ();
 		F(OFS_RETURN) = qc::cu_not(E(self->enemy)->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
@@ -776,25 +759,23 @@ void cu_func_void ()
 	// self.movetype = cu_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.touch = cu_void_func_touch;
 	self.set (&qfields::touch, G->cu_void_func_touch);
 	// self.lip = cu_zeroconvertdefault(self.lip, 32);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->lip, 32.0f);
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qc::cu_zeroconvertdefault(self->lip, 32.0f));
 	// cu_offset = cu_VEC_UP * self.lip;
 	cu_offset = G->cu_VEC_UP * self->lip;
 	// self.cu_buddy = spawn();
-	QBUILTIN(qb::spawn);
-	self.set (&qfields::cu_buddy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::cu_buddy, bi::spawn ());
 	// self.cu_buddy.solid = cu_SOLID_NOT;
 	Ent (self->cu_buddy).set (&qfields::solid, 0.0f);
 	// self.cu_buddy.movetype = cu_MOVETYPE_NONE;
 	Ent (self->cu_buddy).set (&qfields::movetype, 0.0f);
 	// setorigin(self.cu_buddy, cu_offset);
-	QBUILTIN(qb::setorigin, self->cu_buddy.bits (), cu_offset);
+	bi::setorigin (self->cu_buddy, cu_offset);
 	// setmodel (self.cu_buddy, self.model);
-	QBUILTIN(qb::setmodel, self->cu_buddy.bits (), self->model.bits ());
+	bi::setmodel (self->cu_buddy, self->model);
 	// self.cu_buddy.modelindex = self.modelindex;
 	Ent (self->cu_buddy).set (&qfields::modelindex, self->modelindex);
 	// self.cu_buddy.classname = "void_ghost";
@@ -809,14 +790,11 @@ void cu_func_void ()
 		self.set (&qfields::height, 128.0f);
 	}
 	// self.delay = cu_zeroconvertdefault(self.delay,3); // time to spend "falling" after touching plunge trigger
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->delay, 3.0f);
-	self.set (&qfields::delay, F(OFS_RETURN));
+	self.set (&qfields::delay, qc::cu_zeroconvertdefault(self->delay, 3.0f));
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 60);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 60.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 60.0f));
 	// self.enemy = spawn();
-	QBUILTIN(qb::spawn);
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::spawn ());
 	// self.enemy.classname = "void_plunge_trigger";
 	Ent (self->enemy).set (&qfields::classname, game::Str (QSTR(76032, "void_plunge_trigger")));
 	// self.enemy.movetype = cu_MOVETYPE_NONE;
@@ -846,7 +824,7 @@ void cu_func_void ()
 	// cu_offset = cu_VEC_UP * self.height;
 	cu_offset = G->cu_VEC_UP * self->height;
 	// setsize (self.enemy, self.mins + cu_offset - '0 0 32', self.maxs + cu_offset + '0 0 32');
-	QBUILTIN(qb::setsize, self->enemy.bits (), (self->mins + cu_offset) - glm::vec3(0.0f, 0.0f, 32.0f), (self->maxs + cu_offset) + glm::vec3(0.0f, 0.0f, 32.0f));
+	bi::setsize (self->enemy, (self->mins + cu_offset) - glm::vec3(0.0f, 0.0f, 32.0f), (self->maxs + cu_offset) + glm::vec3(0.0f, 0.0f, 32.0f));
 	// self.cu_lock = cu_void_lock;
 	self.set (&qfields::cu_lock, G->cu_void_lock);
 	// }

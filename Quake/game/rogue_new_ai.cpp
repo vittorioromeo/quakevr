@@ -19,12 +19,6 @@ constexpr int avelocity_z = 24;
 } // namespace fld
 namespace qb
 {
-constexpr int traceline = 15;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +31,8 @@ constexpr int StartGib = 7928;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -63,12 +59,12 @@ void ai_orbit (int destEnt, float radius, glm::vec3 offset)
 		self.set (&qfields::orbitPosition, 0.0f);
 	}
 	// traceline (self.origin, destEnt.origin + offset, TRUE, world);
-	QBUILTIN(qb::traceline, self->origin, E(destEnt)->origin + offset, G->TRUE_, G->world);
+	bi::traceline (self->origin, E(destEnt)->origin + offset, G->TRUE_, G->world);
 	// if(trace_fraction < 1)
 	if (G->trace_fraction < 1.0f)
 	{
 		// setorigin(self, destEnt.origin + offset);
-		QBUILTIN(qb::setorigin, G->self, E(destEnt)->origin + offset);
+		bi::setorigin (G->self, E(destEnt)->origin + offset);
 		// self.orbitPosition = self.orbitPosition + 1;
 		self.set (&qfields::orbitPosition, self->orbitPosition + 1.0f);
 		// return;
@@ -119,16 +115,14 @@ void ai_orbit (int destEnt, float radius, glm::vec3 offset)
 	if (dist < 50.0f)
 	{
 		// self.velocity = normalize(dir);
-		QSETV(OFS_RETURN, qbi::normalize(dir));
-		self.set (&qfields::velocity, QV(OFS_RETURN));
+		self.set (&qfields::velocity, qbi::normalize(dir));
 		// self.velocity = self.velocity * 150;
 		self.set (&qfields::velocity, self->velocity * 150.0f);
 		// };
 		return;
 	}
 	// self.velocity = normalize(dir);
-	QSETV(OFS_RETURN, qbi::normalize(dir));
-	self.set (&qfields::velocity, QV(OFS_RETURN));
+	self.set (&qfields::velocity, qbi::normalize(dir));
 	// self.velocity = self.velocity * 500;
 	self.set (&qfields::velocity, self->velocity * 500.0f);
 	// };
@@ -158,17 +152,17 @@ void AccelerateGib (int gibname, float)
 	float offset1;
 	int new_, t0, t1;
 	// new = spawn();
-	new_ = QBUILTINI(qb::spawn);
+	new_ = bi::spawn ().ofs ();
 	// new.origin = self.origin;
 	Ent (new_).set (&qfields::origin, self->origin);
 	// setmodel(new, gibname);
-	QBUILTIN(qb::setmodel, new_, gibname);
+	bi::setmodel (Ent (new_), Str (gibname));
 	// setsize(new, '-8 -8 -8', '8 8 8');
-	QBUILTIN(qb::setsize, new_, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
+	bi::setsize (Ent (new_), glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// new.velocity = -1.25 * self.velocity;
 	Ent (new_).set (&qfields::velocity, -1.25f * self->velocity);
 	// makevectors(new.velocity);
-	QBUILTIN(qb::makevectors, E(new_)->velocity);
+	bi::makevectors (E(new_)->velocity);
 	// offset1 = random() * 300 - 150;
 	t0 = QI(qbi::random() * 300.0f);
 	offset1 = QF(t0) - 150.0f;
@@ -240,13 +234,13 @@ int StartGib (int gibname)
 	float t1;
 	int new_, t0;
 	// new = spawn();
-	new_ = QBUILTINI(qb::spawn);
+	new_ = bi::spawn ().ofs ();
 	// new.origin = self.origin;
 	Ent (new_).set (&qfields::origin, self->origin);
 	// setmodel(new, gibname);
-	QBUILTIN(qb::setmodel, new_, gibname);
+	bi::setmodel (Ent (new_), Str (gibname));
 	// setsize(new, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, new_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (new_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// new.movetype = MOVETYPE_BOUNCE;
 	Ent (new_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// new.solid = SOLID_NOT;

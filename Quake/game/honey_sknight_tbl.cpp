@@ -16,8 +16,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -26,6 +24,7 @@ constexpr int sknight_spearpos_init = 8406;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -218,11 +217,11 @@ void sknight_spearpos_init ()
 		return;
 	}
 	// dprint("WARNING: Unaccounted for spear: #");
-	QBUILTIN(qb::dprint, QSTR(62958, "WARNING: Unaccounted for spear: #"));
+	bi::dprint (QSTRS(62958, "WARNING: Unaccounted for spear: #"));
 	// dprint(ftos(self.cnt));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->cnt));
+	bi::dprint (bi::ftos (self->cnt));
 	// dprint(".\n");
-	QBUILTIN(qb::dprint, QSTR(62959, ".\n"));
+	bi::dprint (QSTRS(62959, ".\n"));
 	// self.pos1 = '0 0 0';
 	self.set (&qfields::pos1, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.pos2 = '0 0 0';

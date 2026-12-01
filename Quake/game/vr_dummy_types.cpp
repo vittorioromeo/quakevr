@@ -37,9 +37,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int pow = 59;
-constexpr int spawn = 13;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -50,6 +47,8 @@ constexpr int VR_Dummy_Make = 9656;
 constexpr int VR_Dummy_Available = 9657;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -852,7 +851,7 @@ float VR_Dummy_Available (float xType)
 	// float pair = floor(xType / 24); // (0, 1, 2: which pair of floats holds its bit, 24 to a float)
 	pair = qbi::floor(xType / 24.0f);
 	// float bit = pow(2, xType - pair * 24);
-	bit = QBUILTINF(qb::pow, 2.0f, xType - (pair * 24.0f));
+	bit = bi::pow (2.0f, xType - (pair * 24.0f));
 	// float tried = (pair == 2) ? vr_dummy_tried3 : ((pair == 1) ? vr_dummy_tried2 : vr_dummy_tried);
 	if (pair == 2.0f)
 	{
@@ -892,7 +891,7 @@ float VR_Dummy_Available (float xType)
 		}
 		oldSelf = G->self.ofs ();
 		// self = spawn();
-		G->self = game::Ent (QBUILTINI(qb::spawn));
+		G->self = game::Ent (bi::spawn ().ofs ());
 		// entity probe = self;
 		probe = G->self.ofs ();
 		// if(VR_Dummy_Make(xType))
@@ -915,7 +914,7 @@ float VR_Dummy_Available (float xType)
 				G->vr_dummy_available = (float)((int)G->vr_dummy_available | (int)bit);
 				// remove(probe);
 			}
-			QBUILTIN(qb::remove, probe);
+			bi::remove (Ent (probe));
 		}
 		// self = oldSelf;
 		G->self = game::Ent (oldSelf);

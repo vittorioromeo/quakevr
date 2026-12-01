@@ -23,14 +23,6 @@ constexpr int angles_x = 19;
 } // namespace fld
 namespace qb
 {
-constexpr int pointcontents = 36;
-constexpr int droptofloor = 30;
-constexpr int traceline = 15;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -96,6 +88,7 @@ constexpr int monster_eel = 7310;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -107,11 +100,10 @@ void eel_pitch_change ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_pitch_change);
 	// if(pointcontents(self.origin) != CONTENT_WATER)
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
-	if (F(OFS_RETURN) != G->CONTENT_WATER_)
+	if (bi::pointcontents (E(G->self)->origin) != G->CONTENT_WATER_)
 	{
 		// droptofloor();
-		QBUILTIN(qb::droptofloor);
+		bi::droptofloor ();
 		// T_Damage(self, world, world, 6);
 		qc::T_Damage(G->self.ofs (), G->world.ofs (), G->world.ofs (), 6.0f);
 		// return;
@@ -154,8 +146,8 @@ void eel_stand1 ()
 	// void() eel_stand1  =[ $eelswim1, eel_stand2 ]
 	QCPP_STATE(0.0f, G->eel_stand2);
 	// { ai_stand(); eel_pitch_change();} ;
-	QCPP_CALL(381160, 0, qct::ai_stand);
-	QCPP_CALL(381161, 0, qct::eel_pitch_change);
+	qc::ai_stand ();
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:35
@@ -166,8 +158,8 @@ void eel_stand2 ()
 	// void() eel_stand2  =[ $eelswim2, eel_stand3 ]
 	QCPP_STATE(1.0f, G->eel_stand3);
 	// { ai_stand(); eel_pitch_change();};
-	QCPP_CALL(381164, 0, qct::ai_stand);
-	QCPP_CALL(381165, 0, qct::eel_pitch_change);
+	qc::ai_stand ();
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:37
@@ -178,8 +170,8 @@ void eel_stand3 ()
 	// void() eel_stand3  =[ $eelswim3, eel_stand4 ]
 	QCPP_STATE(2.0f, G->eel_stand4);
 	// { ai_stand(); eel_pitch_change();};
-	QCPP_CALL(381168, 0, qct::ai_stand);
-	QCPP_CALL(381169, 0, qct::eel_pitch_change);
+	qc::ai_stand ();
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:39
@@ -190,8 +182,8 @@ void eel_stand4 ()
 	// void() eel_stand4  =[ $eelswim4, eel_stand5 ]
 	QCPP_STATE(3.0f, G->eel_stand5);
 	// { ai_stand(); eel_pitch_change();};
-	QCPP_CALL(381172, 0, qct::ai_stand);
-	QCPP_CALL(381173, 0, qct::eel_pitch_change);
+	qc::ai_stand ();
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:41
@@ -202,8 +194,8 @@ void eel_stand5 ()
 	// void() eel_stand5  =[ $eelswim5, eel_stand6 ]
 	QCPP_STATE(4.0f, G->eel_stand6);
 	// { ai_stand(); eel_pitch_change();};
-	QCPP_CALL(381176, 0, qct::ai_stand);
-	QCPP_CALL(381177, 0, qct::eel_pitch_change);
+	qc::ai_stand ();
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:43
@@ -214,8 +206,8 @@ void eel_stand6 ()
 	// void() eel_stand6  =[ $eelswim6, eel_stand1 ]
 	QCPP_STATE(5.0f, G->eel_stand1);
 	// { ai_stand(); eel_pitch_change();};
-	QCPP_CALL(381180, 0, qct::ai_stand);
-	QCPP_CALL(381181, 0, qct::eel_pitch_change);
+	qc::ai_stand ();
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:46
@@ -247,9 +239,8 @@ void eel_walk2 ()
 	const FnFrame frame (fnum::eel_walk2);
 	// void() eel_walk2  =[ $eelswim2, eel_walk3 ] {ai_walk(6);eel_pitch_change();};
 	QCPP_STATE(1.0f, G->eel_walk3);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(381199, 1, qct::ai_walk);
-	QCPP_CALL(381200, 0, qct::eel_pitch_change);
+	qc::ai_walk (6.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:54
@@ -259,9 +250,8 @@ void eel_walk3 ()
 	const FnFrame frame (fnum::eel_walk3);
 	// void() eel_walk3  =[ $eelswim3, eel_walk4 ] {ai_walk(6);eel_pitch_change();};
 	QCPP_STATE(2.0f, G->eel_walk4);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(381204, 1, qct::ai_walk);
-	QCPP_CALL(381205, 0, qct::eel_pitch_change);
+	qc::ai_walk (6.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:55
@@ -271,9 +261,8 @@ void eel_walk4 ()
 	const FnFrame frame (fnum::eel_walk4);
 	// void() eel_walk4  =[ $eelswim4, eel_walk5 ] {ai_walk(6);eel_pitch_change();};
 	QCPP_STATE(3.0f, G->eel_walk5);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(381209, 1, qct::ai_walk);
-	QCPP_CALL(381210, 0, qct::eel_pitch_change);
+	qc::ai_walk (6.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:56
@@ -283,9 +272,8 @@ void eel_walk5 ()
 	const FnFrame frame (fnum::eel_walk5);
 	// void() eel_walk5  =[ $eelswim5, eel_walk6 ] {ai_walk(6);eel_pitch_change();};
 	QCPP_STATE(4.0f, G->eel_walk6);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(381214, 1, qct::ai_walk);
-	QCPP_CALL(381215, 0, qct::eel_pitch_change);
+	qc::ai_walk (6.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:57
@@ -295,9 +283,8 @@ void eel_walk6 ()
 	const FnFrame frame (fnum::eel_walk6);
 	// void() eel_walk6  =[ $eelswim6, eel_walk1 ] {ai_walk(6);eel_pitch_change();};
 	QCPP_STATE(5.0f, G->eel_walk1);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(381219, 1, qct::ai_walk);
-	QCPP_CALL(381220, 0, qct::eel_pitch_change);
+	qc::ai_walk (6.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:59
@@ -329,9 +316,8 @@ void eel_run2 ()
 	const FnFrame frame (fnum::eel_run2);
 	// void() eel_run2  =[ $eelswim2, eel_run3 ] {ai_run(10);eel_pitch_change();};
 	QCPP_STATE(1.0f, G->eel_run3);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(381238, 1, qct::ai_run);
-	QCPP_CALL(381239, 0, qct::eel_pitch_change);
+	qc::ai_run (10.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:67
@@ -341,9 +327,8 @@ void eel_run3 ()
 	const FnFrame frame (fnum::eel_run3);
 	// void() eel_run3  =[ $eelswim3, eel_run4 ] {ai_run(10);eel_pitch_change();};
 	QCPP_STATE(2.0f, G->eel_run4);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(381243, 1, qct::ai_run);
-	QCPP_CALL(381244, 0, qct::eel_pitch_change);
+	qc::ai_run (10.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:68
@@ -353,9 +338,8 @@ void eel_run4 ()
 	const FnFrame frame (fnum::eel_run4);
 	// void() eel_run4  =[ $eelswim4, eel_run5 ] {ai_run(10);eel_pitch_change();};
 	QCPP_STATE(3.0f, G->eel_run5);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(381248, 1, qct::ai_run);
-	QCPP_CALL(381249, 0, qct::eel_pitch_change);
+	qc::ai_run (10.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:69
@@ -365,9 +349,8 @@ void eel_run5 ()
 	const FnFrame frame (fnum::eel_run5);
 	// void() eel_run5  =[ $eelswim5, eel_run6 ] {ai_run(10);eel_pitch_change();};
 	QCPP_STATE(4.0f, G->eel_run6);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(381253, 1, qct::ai_run);
-	QCPP_CALL(381254, 0, qct::eel_pitch_change);
+	qc::ai_run (10.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:70
@@ -377,9 +360,8 @@ void eel_run6 ()
 	const FnFrame frame (fnum::eel_run6);
 	// void() eel_run6  =[ $eelswim6, eel_run1 ] {ai_run(10);eel_pitch_change();};
 	QCPP_STATE(5.0f, G->eel_run1);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(381258, 1, qct::ai_run);
-	QCPP_CALL(381259, 0, qct::eel_pitch_change);
+	qc::ai_run (10.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:73
@@ -391,7 +373,7 @@ void eel_melee ()
 	// attackOK = 1;
 	attackOK = 1.0f;
 	// traceline (self.origin, self.enemy.origin, FALSE, self);
-	QBUILTIN(qb::traceline, E(G->self)->origin, E(E(G->self)->enemy)->origin, G->cVR_OffHand, G->self);
+	bi::traceline (E(G->self)->origin, E(E(G->self)->enemy)->origin, G->cVR_OffHand, G->self);
 	// if(trace_ent != self.enemy)
 	if (G->trace_ent != E(G->self)->enemy)
 	{
@@ -425,9 +407,8 @@ void eel_attack1 ()
 	// void() eel_attack1 =[ $eelswim1, eel_attack2 ]
 	QCPP_STATE(0.0f, G->eel_attack2);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381289, 1, qct::ai_charge);
-	QCPP_CALL(381290, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:93
@@ -438,9 +419,8 @@ void eel_attack2 ()
 	// void() eel_attack2 =[ $eelswim2, eel_attack3 ]
 	QCPP_STATE(1.0f, G->eel_attack3);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381294, 1, qct::ai_charge);
-	QCPP_CALL(381295, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:95
@@ -451,9 +431,8 @@ void eel_attack3 ()
 	// void() eel_attack3 =[ $eelswim3, eel_attack4 ]
 	QCPP_STATE(2.0f, G->eel_attack4);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381299, 1, qct::ai_charge);
-	QCPP_CALL(381300, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:97
@@ -464,9 +443,8 @@ void eel_attack4 ()
 	// void() eel_attack4 =[ $eelswim4, eel_attack5 ]
 	QCPP_STATE(3.0f, G->eel_attack5);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381304, 1, qct::ai_charge);
-	QCPP_CALL(381305, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:99
@@ -477,9 +455,8 @@ void eel_attack5 ()
 	// void() eel_attack5 =[ $eelswim5, eel_attack6 ]
 	QCPP_STATE(4.0f, G->eel_attack6);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381309, 1, qct::ai_charge);
-	QCPP_CALL(381310, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:101
@@ -490,9 +467,8 @@ void eel_attack6 ()
 	// void() eel_attack6 =[ $eelswim6, eel_attack7 ]
 	QCPP_STATE(5.0f, G->eel_attack7);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381314, 1, qct::ai_charge);
-	QCPP_CALL(381315, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:103
@@ -503,9 +479,8 @@ void eel_attack7 ()
 	// void() eel_attack7 =[ $eelswim1, eel_attack8 ]
 	QCPP_STATE(0.0f, G->eel_attack8);
 	// { ai_charge(8); eel_pitch_change();};
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(381319, 1, qct::ai_charge);
-	QCPP_CALL(381320, 0, qct::eel_pitch_change);
+	qc::ai_charge (8.0f);
+	qc::eel_pitch_change ();
 }
 
 // rogue_eel.qc:105
@@ -746,7 +721,7 @@ void eel_death ()
 	// self.flags = self.flags + FL_SWIM;
 	self.set (&qfields::flags, self->flags + G->VR_ATT_DAGGER_);
 	// setsize(self, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(self.health < -12)
 	if (self->health < -12.0f)
 	{
@@ -880,26 +855,26 @@ void monster_eel ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/eel2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(57105, "progs/eel2.mdl"));
+	bi::precache_model (QSTRS(57105, "progs/eel2.mdl"));
 	// precache_model("progs/eelgib.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53723, "progs/eelgib.mdl"));
+	bi::precache_model (QSTRS(53723, "progs/eelgib.mdl"));
 	// precache_model("progs/gib1.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53702, "progs/gib1.mdl"));
+	bi::precache_model (QSTRS(53702, "progs/gib1.mdl"));
 	// precache_sound("eel/edie3r.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62367, "eel/edie3r.wav"));
+	bi::precache_sound (QSTRS(62367, "eel/edie3r.wav"));
 	// precache_sound("eel/epain3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62368, "eel/epain3.wav"));
+	bi::precache_sound (QSTRS(62368, "eel/epain3.wav"));
 	// precache_sound("eel/eactive1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62365, "eel/eactive1.wav"));
+	bi::precache_sound (QSTRS(62365, "eel/eactive1.wav"));
 	// precache_sound("eel/eatt1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62366, "eel/eatt1.wav"));
+	bi::precache_sound (QSTRS(62366, "eel/eatt1.wav"));
 	// precache_sound("eel/eelc5.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53643, "eel/eelc5.wav"));
+	bi::precache_sound (QSTRS(53643, "eel/eelc5.wav"));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
@@ -907,9 +882,9 @@ void monster_eel ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/eel2.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(57105, "progs/eel2.mdl"));
+	bi::setmodel (G->self, QSTRS(57105, "progs/eel2.mdl"));
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
 	// self.th_stand = eel_stand1;

@@ -1,6 +1,7 @@
 // vr_fields.cpp -- the game code of QuakeC's vr_fields.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_bi.h"
 #include "decls/vr.h"
 #include "game_fields.h"
 
@@ -16,9 +17,8 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
 } // namespace qb
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -59,7 +59,7 @@ void ArrayGet_holsterhover (float __indexg)
 			QCPP_RETURNG(g::holsterhover + 5); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
 	QCPP_RETURNG(g::holsterhover + 5); return;
 }
 
@@ -99,7 +99,7 @@ void ArrayGet_holsterprevhover (float __indexg)
 			QCPP_RETURNG(g::holsterprevhover + 5); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
 	QCPP_RETURNG(g::holsterprevhover + 5); return;
 }
 } // namespace qc

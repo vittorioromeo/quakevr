@@ -23,16 +23,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int dprint = 22;
-constexpr int makevectors = 2;
-constexpr int objerror = 10;
-constexpr int find = 17;
-constexpr int cvar_set = 49;
-constexpr int cvar = 38;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -81,6 +71,8 @@ constexpr int cu_trigger_monsterjump_box = 22449;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -163,7 +155,7 @@ void cu_InitTrigger ()
 		self.set (&qfields::solid, G->TRUE_);
 	}
 	// setmodel (self, self.model); // set size and link into world
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.movetype = cu_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// if (self.spawnflags & cu_SPAWNFLAG_TRIGGER_FIRST)
@@ -180,8 +172,7 @@ void cu_InitTrigger ()
 	if (self->distance > 1.0f)
 	{
 		// self.distance = cu_cos(self.distance / 2);
-		F(OFS_RETURN) = qc::cu_cos(self->distance / 2.0f);
-		self.set (&qfields::distance, F(OFS_RETURN));
+		self.set (&qfields::distance, qc::cu_cos(self->distance / 2.0f));
 	}
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
@@ -203,18 +194,18 @@ void cu_InitTriggerBounds ()
 		self.set (&qfields::solid, G->TRUE_);
 	}
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// if (self.size != '0 0 0')
 	if (qvne(self->size, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// setsize (self, self.size * -0.5, self.size * 0.5);
-		QBUILTIN(qb::setsize, G->self, self->size * -0.5f, self->size * 0.5f);
+		bi::setsize (G->self, self->size * -0.5f, self->size * 0.5f);
 		// else if (self.mangle != '0 0 0')
 	}
 	else if (qvne(self->mangle, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// setsize (self, self.mangle * -0.5, self.mangle * 0.5);
-		QBUILTIN(qb::setsize, G->self, self->mangle * -0.5f, self->mangle * 0.5f);
+		bi::setsize (G->self, self->mangle * -0.5f, self->mangle * 0.5f);
 		// self.mangle = '0 0 0'; // so setMoveDir doesn't think our mangle is our angle
 		self.set (&qfields::mangle, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
@@ -228,8 +219,7 @@ void cu_InitTriggerBounds ()
 	if (self->distance > 1.0f)
 	{
 		// self.distance = cu_cos(self.distance / 2);
-		F(OFS_RETURN) = qc::cu_cos(self->distance / 2.0f);
-		self.set (&qfields::distance, F(OFS_RETURN));
+		self.set (&qfields::distance, qc::cu_cos(self->distance / 2.0f));
 	}
 	// if (self.spawnflags & cu_SPAWNFLAG_TRIGGER_FIRST)
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -349,7 +339,7 @@ float cu_multi_trigger ()
 		if (self->count == 0.0f)
 		{
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 		}
 		// cu_SUB_UseTargets();
 	}
@@ -390,7 +380,7 @@ float cu_multi_trigger_coop ()
 	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// dprint("  trigger is locked: not firing\n");
-		QBUILTIN(qb::dprint, QSTR(75938, "  trigger is locked: not firing\n"));
+		bi::dprint (QSTRS(75938, "  trigger is locked: not firing\n"));
 		// return cu_FALSE;
 		return 0.0f;
 	}
@@ -415,7 +405,7 @@ float cu_multi_trigger_coop ()
 		if (self->count == 0.0f)
 		{
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 		}
 		// cu_activator = self.enemy;
 	}
@@ -504,7 +494,7 @@ s802575:
 	if (qvne(E(G->self)->movedir, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// makevectors (other.v_angle);
-		QBUILTIN(qb::makevectors, E(G->other)->v_angle);
+		bi::makevectors (E(G->other)->v_angle);
 		// if (v_forward * self.movedir < self.distance)
 		if (qdot(G->v_forward, E(G->self)->movedir) < E(G->self)->distance)
 		{
@@ -546,13 +536,13 @@ void cu_init_trigger_multiple ()
 		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			// objerror ("init_trigger: health and notouch don't make sense together\n");
-			QBUILTIN(qb::objerror, QSTR(75939, "init_trigger: health and notouch don't make sense together\n"));
+			bi::objerror (QSTRS(75939, "init_trigger: health and notouch don't make sense together\n"));
 		}
 		// if (self.spawnflags & cu_SPAWNFLAG_ALL_CLIENTS)
 		if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 		{
 			// objerror ("init_trigger: allclients and health don't make sense together\n");
-			QBUILTIN(qb::objerror, QSTR(75940, "init_trigger: allclients and health don't make sense togethe..."));
+			bi::objerror (QSTRS(75940, "init_trigger: allclients and health don't make sense togethe..."));
 		}
 		// self.max_health = self.health;
 		self.set (&qfields::max_health, self->health);
@@ -563,7 +553,7 @@ void cu_init_trigger_multiple ()
 		// self.solid = cu_SOLID_BBOX;
 		self.set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// setorigin (self, self.origin); // make sure it links into the world
-		QBUILTIN(qb::setorigin, G->self, self->origin);
+		bi::setorigin (G->self, self->origin);
 		// }
 		return;
 	}
@@ -576,7 +566,7 @@ void cu_init_trigger_multiple ()
 		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			// objerror ("init_trigger: allclients and notouch don't make sense together\n");
-			QBUILTIN(qb::objerror, QSTR(75941, "init_trigger: allclients and notouch don't make sense togeth..."));
+			bi::objerror (QSTRS(75941, "init_trigger: allclients and notouch don't make sense togeth..."));
 		}
 		// self.cu_th_checkattack = cu_multi_trigger_coop;
 		self.set (&qfields::cu_th_checkattack, G->cu_multi_trigger_coop);
@@ -683,7 +673,7 @@ void cu_trigger_multiple_box ()
 	// cu_init_trigger_multiple();
 	qc::cu_init_trigger_multiple();
 	// setorigin (self, self.origin); // make sure it links into the world
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// cu_InitTriggerBounds ();
 	qc::cu_InitTriggerBounds();
 	// }
@@ -824,8 +814,7 @@ void cu_trigger_secret_setup ()
 		G->total_secrets = G->total_secrets + 1.0f;
 	}
 	// self.spawnflags = cu_not(self.spawnflags, cu_SPAWNFLAG_TRIGGER_MONSTERS); // jic of old stale spawnflags 8
-	F(OFS_RETURN) = qc::cu_not(self->spawnflags, G->FL_CLIENT_);
-	self.set (&qfields::spawnflags, F(OFS_RETURN));
+	self.set (&qfields::spawnflags, qc::cu_not(self->spawnflags, G->FL_CLIENT_));
 	// self.wait = -1;
 	self.set (&qfields::wait, -1.0f);
 	// self.classname = "trigger_secret";
@@ -867,7 +856,7 @@ void cu_target_secret_check ()
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int cu_w, t0;
 	// cu_w = find(world, target, self.targetname);
-	cu_w = QBUILTINI(qb::find, G->world, fld::target, self->targetname.bits ());
+	cu_w = bi::find (G->world, fld::target, self->targetname).ofs ();
 	// if (cu_w)
 	if (cu_w)
 	{
@@ -890,7 +879,7 @@ void cu_target_secret_check ()
 		if (QF(t0) || QF(t1))
 		{
 			// dprint("\bwarning:\b target_secret targeted by something the player might not be able to grab\n");
-			QBUILTIN(qb::dprint, QSTR(75944, "........ target_secret targeted by something the player migh..."));
+			bi::dprint (QSTRS(75944, "........ target_secret targeted by something the player migh..."));
 		}
 		// }
 	}
@@ -926,7 +915,7 @@ void cu_target_secret ()
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// cu_trigger_secret_setup();
@@ -972,7 +961,7 @@ void cu_trigger_secret ()
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// if (self.spawnflags & cu_SPAWNFLAG_NOTOUCH)
@@ -1026,7 +1015,7 @@ void cu_trigger_secret_box ()
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// cu_init_trigger_multiple();
@@ -1044,7 +1033,7 @@ void cu_skill_set (int cu_sk)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_skill_set);
 	// cvar_set ("skill", cu_sk);
-	QBUILTIN(qb::cvar_set, QSTR(51107, "skill"), cu_sk);
+	bi::cvar_set (QSTRS(51107, "skill"), Str (cu_sk));
 	// cu_skill_str = cu_sk;
 	G->cu_skill_str = game::Str (cu_sk);
 	// }
@@ -1057,8 +1046,7 @@ void cu_target_setskill_use ()
 	const FnFrame frame (fnum::cu_target_setskill_use);
 	const Ent self = game::self ();
 	// cu_skill_set(self.message);
-	F(OFS_PARM0) = self->message.bits ();
-	QCPP_CALL(802827, 1, qct::cu_skill_set);
+	qc::cu_skill_set (QI (self->message.bits ()));
 	// }
 }
 
@@ -1163,7 +1151,7 @@ void cu_trigger_onlyregistered_touch ()
 	// self.cu_attack_finished = time + 2;
 	self.set (&qfields::cu_attack_finished, G->time + 2.0f);
 	// if (cvar("registered"))
-	t0 = QBUILTINF(qb::cvar, QSTR(51097, "registered")) != 0.0f;
+	t0 = bi::cvar (QSTRS(51097, "registered")) != 0.0f;
 	if (QI(t0))
 	{
 		// self.message = cu_string_null;
@@ -1173,7 +1161,7 @@ void cu_trigger_onlyregistered_touch ()
 		// cu_SUB_UseTargets ();
 		qc::cu_SUB_UseTargets();
 		// remove (self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// }
 		return;
 	}
@@ -1358,8 +1346,7 @@ void cu_trigger_hurt ()
 	// self.touch = cu_hurt_touch;
 	self.set (&qfields::touch, G->cu_hurt_touch);
 	// self.dmg = cu_zeroconvertdefault(self.dmg,5);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 5.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 5.0f));
 	// if (!self.delay)
 	if (!QI(self->delay))
 	{
@@ -1402,11 +1389,9 @@ void cu_trigger_hurt_box ()
 	// self.touch = cu_hurt_touch;
 	self.set (&qfields::touch, G->cu_hurt_touch);
 	// self.dmg = cu_zeroconvertdefault(self.dmg,5);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 5.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 5.0f));
 	// self.delay = cu_zeroconvertdefault(self.delay,1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->delay, 1.0f);
-	self.set (&qfields::delay, F(OFS_RETURN));
+	self.set (&qfields::delay, qc::cu_zeroconvertdefault(self->delay, 1.0f));
 	// self.classname = "trigger_hurt";
 	self.set (&qfields::classname, game::Str (QSTR(62268, "trigger_hurt")));
 	// }
@@ -1542,7 +1527,7 @@ void cu_trigger_push_find ()
 	int cu_n;
 	glm::vec3 v0;
 	// cu_n = find(world, targetname, self.target);
-	cu_n = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	cu_n = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// if (!cu_n) return;
 	if (!cu_n)
 	{
@@ -1550,8 +1535,7 @@ void cu_trigger_push_find ()
 	}
 	// self.movedir = normalize(cu_n.origin - cu_BoundsCenter(self));
 	v0 = E(cu_n)->origin;
-	QSETV(OFS_RETURN, qbi::normalize(v0 - qc::cu_BoundsCenter(G->self.ofs ())));
-	self.set (&qfields::movedir, QV(OFS_RETURN));
+	self.set (&qfields::movedir, qbi::normalize(v0 - qc::cu_BoundsCenter(G->self.ofs ())));
 	// }
 }
 
@@ -1822,11 +1806,9 @@ void cu_trigger_monsterjump_init ()
 	const FnFrame frame (fnum::cu_trigger_monsterjump_init);
 	const Ent self = game::self ();
 	// self.speed = cu_zeroconvertdefault(self.speed, 200);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->speed, 200.0f);
-	self.set (&qfields::speed, F(OFS_RETURN));
+	self.set (&qfields::speed, qc::cu_zeroconvertdefault(self->speed, 200.0f));
 	// self.height = cu_zeroconvertdefault(self.height, 200);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->height, 200.0f);
-	self.set (&qfields::height, F(OFS_RETURN));
+	self.set (&qfields::height, qc::cu_zeroconvertdefault(self->height, 200.0f));
 	// if (!self.distance)
 	if (!QI(self->distance))
 	{

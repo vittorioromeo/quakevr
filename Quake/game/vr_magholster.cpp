@@ -23,13 +23,6 @@ constexpr int angles_z = 21;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int holsterpos = 112;
-constexpr int find = 17;
-constexpr int traceline = 15;
-constexpr int remove = 14;
-constexpr int magholsterpoll = 111;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -58,6 +51,7 @@ constexpr int VR_MagHolster_DecodeParms = 3847;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -206,7 +200,7 @@ void VR_MagHolster_DrawSound (int ent, float, float hs, int inst)
 	// VR_SoundVaried(ent, CHAN_AUTO, "vr/magholster_draw.wav", dv, ATTN_NORM);
 	qc::VR_SoundVaried(ent, G->cVR_OffHand, QSTR(56983, "vr/magholster_draw.wav"), dv, G->TRUE_);
 	// dprint(sprintf("magholster: weapon %g drawn from holster %g: the chain's sound\n", inst.wi_uid, s));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58462, "magholster: weapon %g drawn from holster %g: the chain's sou..."), E(inst)->wi_uid, s));
+	bi::dprint (bi::sprintf (QSTRS(58462, "magholster: weapon %g drawn from holster %g: the chain's sou..."), E(inst)->wi_uid, s));
 	// };
 }
 
@@ -264,13 +258,12 @@ glm::vec3 VR_MagHolster_Home (int p, float s)
 	const FnFrame frame (fnum::VR_MagHolster_Home);
 	glm::vec3 at;
 	// vector at = holsterpos(p, s);
-	at = QBUILTINV(qb::holsterpos, p, s);
+	at = bi::holsterpos (Ent (p), s);
 	// if(at == '0 0 0')
 	if (qveq(at, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// at = VR_Grapple_HolsterPos(p, VR_MagHolster_Hotspot(s));
-		F(OFS_RETURN) = qc::VR_MagHolster_Hotspot(s);
-		at = qc::VR_Grapple_HolsterPos(p, F(OFS_RETURN));
+		at = qc::VR_Grapple_HolsterPos(p, qc::VR_MagHolster_Hotspot(s));
 	}
 	// return at;
 	return at;
@@ -337,7 +330,7 @@ int VR_MagHolster_Prop (float uid)
 	const FnFrame frame (fnum::VR_MagHolster_Prop);
 	int e, t0, t1;
 	// for(entity e = find(world, classname, "thrown_weapon"); e; e = find(e, classname, "thrown_weapon"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+	e = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -355,7 +348,7 @@ int VR_MagHolster_Prop (float uid)
 			return e;
 		}
 		// }
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// return world;
 	return G->world.ofs ();
@@ -403,7 +396,7 @@ float VR_MagHolster_Resting (int e)
 	// traceline(e.origin, e.origin - '0 0 1' * (0.25 * VRMetersToUnits()), TRUE, e); // (nomonsters)
 	v0 = E(e)->origin;
 	t0 = 0.25f * qc::VRMetersToUnits();
-	QBUILTIN(qb::traceline, E(e)->origin, v0 - (glm::vec3(0.0f, 0.0f, 1.0f) * t0), G->TRUE_, e);
+	bi::traceline (E(e)->origin, v0 - (glm::vec3(0.0f, 0.0f, 1.0f) * t0), G->TRUE_, Ent (e));
 	// return trace_fraction < 1;
 	return G->trace_fraction < 1.0f;
 }
@@ -451,8 +444,7 @@ void VR_MagHolster_Arrive (int e, float s)
 	// setHolsterWeapon(hs, e.weapon);
 	qc::setHolsterWeapon(hs, E(e)->weapon);
 	// setHolsterWeaponModel(hs, WeaponIdToModel(e.weapon, flags));
-	I(OFS_RETURN) = qc::WeaponIdToModel(E(e)->weapon, flags);
-	qc::setHolsterWeaponModel(hs, QI(F(OFS_RETURN)));
+	qc::setHolsterWeaponModel(hs, QI(QF (qc::WeaponIdToModel(E(e)->weapon, flags))));
 	// setHolsterWeaponFlags(hs, flags);
 	qc::setHolsterWeaponFlags(hs, flags);
 	// VRSetEntHolsterWeaponInst(self, hs, WeaponInst_Owned(self, e.weapon, e.weaponinst ? e.weaponinst : WeaponInst_New(0)));
@@ -479,7 +471,7 @@ void VR_MagHolster_Arrive (int e, float s)
 	{
 		ternary_77504 = 0.0f;
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58463, "magholster: weapon %g (%s) home in holster %g after %.2f s o..."), E(QI(t0))->wi_uid, E(e)->netname.bits (), s, ternary_77504));
+	bi::dprint (bi::sprintf (QSTRS(58463, "magholster: weapon %g (%s) home in holster %g after %.2f s o..."), E(QI(t0))->wi_uid, E(e)->netname.bits (), s, ternary_77504));
 	// self.vr_mag_flying = self.vr_mag_flying - (self.vr_mag_flying & VR_MagHolster_Bit(s));
 	t0 = self->vr_mag_flying;
 	t1 = self->vr_mag_flying;
@@ -487,7 +479,7 @@ void VR_MagHolster_Arrive (int e, float s)
 	t0 = t0 - t1;
 	self.set (&qfields::vr_mag_flying, t0);
 	// remove(e);
-	QBUILTIN(qb::remove, e);
+	bi::remove (Ent (e));
 	// W_SetCurrentAmmo();
 	qc::W_SetCurrentAmmo();
 	// };
@@ -551,7 +543,7 @@ void VR_MagHolster_Launch (int e, float s, int why)
 	t1 = qbi::vlen(v0 - qc::VR_MagHolster_Home(G->self.ofs (), s));
 	t1 = t1 / qc::VRMetersToUnits();
 	// time - e.vr_mag_since));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58464, "magholster: weapon %g (%s) flies home to holster %g (%s), %...."), E(QI(t0))->wi_uid, E(e)->netname.bits (), s, why, t1, G->time - E(e)->vr_mag_since));
+	bi::dprint (bi::sprintf (QSTRS(58464, "magholster: weapon %g (%s) flies home to holster %g (%s), %...."), E(QI(t0))->wi_uid, E(e)->netname.bits (), s, why, t1, G->time - E(e)->vr_mag_since));
 	// };
 }
 
@@ -597,7 +589,7 @@ void VR_MagHolster_Fly (int e, float s)
 			return;
 		}
 		// dprint(sprintf("magholster: holster %g taken meanwhile: weapon %g drops where it got to\n", s, e.weaponinst.wi_uid));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58465, "magholster: holster %g taken meanwhile: weapon %g drops wher..."), s, E(E(e)->weaponinst)->wi_uid));
+		bi::dprint (bi::sprintf (QSTRS(58465, "magholster: holster %g taken meanwhile: weapon %g drops wher..."), s, E(E(e)->weaponinst)->wi_uid));
 		// self.vr_mag_flying = self.vr_mag_flying - (self.vr_mag_flying & VR_MagHolster_Bit(s));
 		t0 = self->vr_mag_flying;
 		t1 = self->vr_mag_flying;
@@ -612,10 +604,8 @@ void VR_MagHolster_Fly (int e, float s)
 	// float dt = max(frametime, 0.001);
 	dt = qbi::max_(G->frametime, 0.00100000005f);
 	// vector next = VR_MagHolster_FlyPoint(e, VR_MagHolster_Home(self, s), min(1, t + dt / flight));
-	QSETV(OFS_RETURN, qc::VR_MagHolster_Home(G->self.ofs (), s));
-	v0 = QV(OFS_RETURN);
-	F(OFS_RETURN) = qbi::min_(1.0f, t + (dt / flight));
-	next = qc::VR_MagHolster_FlyPoint(e, v0, F(OFS_RETURN));
+	v0 = qc::VR_MagHolster_Home(G->self.ofs (), s);
+	next = qc::VR_MagHolster_FlyPoint(e, v0, qbi::min_(1.0f, t + (dt / flight)));
 	// e.velocity = (next - e.origin) * (1 / dt);
 	v0 = (next - E(e)->origin) * (1.0f / dt);
 	Ent (e).set (&qfields::velocity, v0);
@@ -671,7 +661,7 @@ void VR_MagHolster_Press (float xHand)
 		// VR_Haptic_LampDetach(xHand);
 		qc::VR_Haptic_LampDetach(xHand);
 		// dprint(sprintf("magholster: holster %g unbound (weapon %g)\n", s, uid));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58467, "magholster: holster %g unbound (weapon %g)\n"), s, uid));
+		bi::dprint (bi::sprintf (QSTRS(58467, "magholster: holster %g unbound (weapon %g)\n"), s, uid));
 		// return;
 		return;
 	}
@@ -699,8 +689,7 @@ void VR_MagHolster_Press (float xHand)
 	}
 	else
 	{
-		I(OFS_RETURN) = qc::VRGetEntHolsterWeaponInst(G->self.ofs (), hs);
-		t11 = F(OFS_RETURN);
+		t11 = QF (qc::VRGetEntHolsterWeaponInst(G->self.ofs (), hs));
 		F(OFS_RETURN) = qc::getHolsterWeapon(hs);
 		inst = qc::WeaponInst_Ensure(G->self.ofs (), QI(t11), F(OFS_RETURN), 0.0f);
 		// VRSetEntHolsterWeaponInst(self, hs, inst);
@@ -737,7 +726,7 @@ void VR_MagHolster_Press (float xHand)
 	{
 		ternary_77507 = QSTR(53501, "off");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58468, "magholster: weapon %g bound to holster %g by the %s hand\n"), E(inst)->wi_uid, s, ternary_77507));
+	bi::dprint (bi::sprintf (QSTRS(58468, "magholster: weapon %g bound to holster %g by the %s hand\n"), E(inst)->wi_uid, s, ternary_77507));
 	// };
 }
 
@@ -787,7 +776,7 @@ void VR_MagHolster_Watch (float s, float xNow)
 				}
 				ternary = ternary_77505;
 			}
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58469, "magholster: weapon %g caught on its way home (%s)\n"), uid, ternary));
+			bi::dprint (bi::sprintf (QSTRS(58469, "magholster: weapon %g caught on its way home (%s)\n"), uid, ternary));
 		}
 		// return; // (held, or in a holster: on the body)
 		return;
@@ -807,7 +796,7 @@ void VR_MagHolster_Watch (float s, float xNow)
 			t0 = self->vr_mag_flying - (float)((int)self->vr_mag_flying & (int)bit);
 			self.set (&qfields::vr_mag_flying, t0);
 			// dprint(sprintf("magholster: weapon %g is gone: holster %g unbound\n", uid, s));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58472, "magholster: weapon %g is gone: holster %g unbound\n"), uid, s));
+			bi::dprint (bi::sprintf (QSTRS(58472, "magholster: weapon %g is gone: holster %g unbound\n"), uid, s));
 		}
 		// return; // (somewhere else: in another's hands)
 		return;
@@ -850,7 +839,7 @@ void VR_MagHolster_Watch (float s, float xNow)
 			v0 = E(e)->origin;
 			t1 = QI(qbi::vlen(v0 - qc::VR_MagHolster_Home(G->self.ofs (), s)));
 			t1 = QI(QF(t1) / qc::VRMetersToUnits());
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58473, "magholster: weapon %g at rest %.2f s out of the hands, %.2f ..."), uid, t0, t1));
+			bi::dprint (bi::sprintf (QSTRS(58473, "magholster: weapon %g at rest %.2f s out of the hands, %.2f ..."), uid, t0, t1));
 		}
 		// landed = (e.vr_mag_rest && time - e.vr_mag_rest >= land);
 		t0 = E(e)->vr_mag_rest;
@@ -929,7 +918,7 @@ void VR_MagHolster_Frame ()
 	float t1 = F(83820); // (read before written on a path: the VM's slot)
 	float press, s, t0;
 	// float press = magholsterpoll(self);
-	press = QBUILTINF(qb::magholsterpoll, G->self);
+	press = bi::magholsterpoll (G->self);
 	// if(!cvar_hget(cvarh_vr_magholster) || getWeaponMode() != QVR_WEAPONMODE_IMMERSIVE || self.health <= 0)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_magholster);
 	if (!QI(t0))

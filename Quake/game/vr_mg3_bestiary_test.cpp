@@ -41,20 +41,6 @@ constexpr int model = 29;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int find = 17;
-constexpr int spawn = 13;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int vectoyaw = 12;
-constexpr int traceline = 15;
-constexpr int isragdoll = 149;
-constexpr int substring = 62;
-constexpr int setorigin = 3;
-constexpr int remove = 14;
-constexpr int canragdoll = 159;
-constexpr int ragdolllimbs = 184;
-constexpr int cvar_set = 49;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -80,6 +66,8 @@ constexpr int MG3_BestiaryTestFrame = 9313;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -109,7 +97,7 @@ int MG3_BT_Spawn (int p, float xChoice, float xDist, float xSide, float xUp)
 	const FnFrame frame (fnum::MG3_BT_Spawn);
 	glm::vec3 v0;
 	// makevectors('0 1 0' * p.v_angle_y);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
 	// return VR_Test_Spawn(p, xChoice, p.origin + v_forward * xDist + v_right * xSide + '0 0 1' * xUp, -1);
 	v0 = E(p)->origin + (G->v_forward * xDist);
 	v0 = v0 + (G->v_right * xSide);
@@ -128,7 +116,7 @@ float MG3_BT_Count (int xClass)
 	// mg3bt_n2 = 0;
 	G->mg3bt_n2 = 0.0f;
 	// entity e = find(world, classname, xClass);
-	e = QBUILTINI(qb::find, G->world, fld::classname, xClass);
+	e = bi::find (G->world, fld::classname, Str (xClass)).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -144,7 +132,7 @@ float MG3_BT_Count (int xClass)
 			G->mg3bt_n2 = G->mg3bt_n2 + 1.0f;
 			// e = find(e, classname, xClass);
 		}
-		e = QBUILTINI(qb::find, e, fld::classname, xClass);
+		e = bi::find (Ent (e), fld::classname, Str (xClass)).ofs ();
 	}
 	// }
 	// return alive;
@@ -167,11 +155,11 @@ int MG3_BT_Target ()
 	const FnFrame frame (fnum::MG3_BT_Target);
 	int t;
 	// entity t = find(world, targetname, "mg3bt_target");
-	t = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(63548, "mg3bt_target"));
+	t = bi::find (G->world, fld::targetname, QSTRS(63548, "mg3bt_target")).ofs ();
 	// if(!t) { t = spawn(); t.targetname = "mg3bt_target"; t.use = MG3_BT_TargetUse; }
 	if (!t)
 	{
-		t = QBUILTINI(qb::spawn);
+		t = bi::spawn ().ofs ();
 		Ent (t).set (&qfields::targetname, game::Str (QSTR(63548, "mg3bt_target")));
 		Ent (t).set (&qfields::use, G->MG3_BT_TargetUse);
 	}
@@ -189,7 +177,7 @@ float MG3_BT_KillSpawns (int p)
 	// float n = 0;
 	n = 0.0f;
 	// entity e = find(world, classname, "monster_tarbaby");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53521, "monster_tarbaby"));
+	e = bi::find (G->world, fld::classname, QSTRS(53521, "monster_tarbaby")).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -202,7 +190,7 @@ float MG3_BT_KillSpawns (int p)
 			n = n + 1.0f;
 		}
 		// e = find(e, classname, "monster_tarbaby");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53521, "monster_tarbaby"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53521, "monster_tarbaby")).ofs ();
 	}
 	// }
 	// return n;
@@ -219,21 +207,21 @@ void MG3_BT_Report ()
 	// dprint(sprintf("mg3btest: report map %s campaign %g mg3 data: orb %g\n", mapname, cvar_hget(cvarh_vr_campaign), MG3_Orb_Available()));
 	t0 = qbi::cvar_hget(G->cvarh_vr_campaign);
 	F(OFS_RETURN) = qc::MG3_Orb_Available();
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63549, "mg3btest: report map %s campaign %g mg3 data: orb %g\n"), G->mapname, t0, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(63549, "mg3btest: report map %s campaign %g mg3 data: orb %g\n"), G->mapname, t0, F(OFS_RETURN)));
 	// float n = MG3_BT_Count("monster_orb");
 	n = qc::MG3_BT_Count(QSTR(53627, "monster_orb"));
 	// dprint(sprintf("mg3btest: monster_orb %g alive %g dead; monsters %g/%g\n", n, mg3bt_n2, killed_monsters, total_monsters));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63550, "mg3btest: monster_orb %g alive %g dead; monsters %g/%g\n"), n, G->mg3bt_n2, G->killed_monsters, G->total_monsters));
+	bi::dprint (bi::sprintf (QSTRS(63550, "mg3btest: monster_orb %g alive %g dead; monsters %g/%g\n"), n, G->mg3bt_n2, G->killed_monsters, G->total_monsters));
 	// n = MG3_BT_Count("monster_ghost");
 	n = qc::MG3_BT_Count(QSTR(56477, "monster_ghost"));
 	// float sac = MG3_BT_Count("misc_sacrifice");
 	sac = qc::MG3_BT_Count(QSTR(56478, "misc_sacrifice"));
 	// entity ctr = find(world, classname, "trigger_sacrifice_counter");
-	ctr = QBUILTINI(qb::find, G->world, fld::classname, QSTR(63551, "trigger_sacrifice_counter"));
+	ctr = bi::find (G->world, fld::classname, QSTRS(63551, "trigger_sacrifice_counter")).ofs ();
 	// float slimes = 0;
 	slimes = 0.0f;
 	// entity e = find(world, classname, "monster_tarbaby");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53521, "monster_tarbaby"));
+	e = bi::find (G->world, fld::classname, QSTRS(53521, "monster_tarbaby")).ofs ();
 	// while(e) { if(e.mg3_slime > 0) slimes++; e = find(e, classname, "monster_tarbaby"); }
 	for (;;)
 	{
@@ -243,16 +231,16 @@ void MG3_BT_Report ()
 		{
 			slimes = slimes + 1.0f;
 		}
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53521, "monster_tarbaby"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53521, "monster_tarbaby")).ofs ();
 	}
 	// dprint(sprintf("mg3btest: monster_ghost %g; misc_sacrifice %g; counter %s count %g; slimes %g\n", n, sac, ctr.targetname, ctr.count, slimes));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63552, "mg3btest: monster_ghost %g; misc_sacrifice %g; counter %s co..."), n, sac, E(ctr)->targetname.bits (), E(ctr)->count, slimes));
+	bi::dprint (bi::sprintf (QSTRS(63552, "mg3btest: monster_ghost %g; misc_sacrifice %g; counter %s co..."), n, sac, E(ctr)->targetname.bits (), E(ctr)->count, slimes));
 	// float lava = 0, lavamg3 = 0, lavastep = 0;
 	lava = 0.0f;
 	lavamg3 = 0.0f;
 	lavastep = 0.0f;
 	// e = find(world, classname, "monster_lava_man");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53859, "monster_lava_man"));
+	e = bi::find (G->world, fld::classname, QSTRS(53859, "monster_lava_man")).ofs ();
 	// while(e) { lava++; if(e.mg3_lavaman) lavamg3++; if(e.movetype == MOVETYPE_STEP) lavastep++; e = find(e, classname, "monster_lava_man"); }
 	for (;;)
 	{
@@ -267,13 +255,12 @@ void MG3_BT_Report ()
 		{
 			lavastep = lavastep + 1.0f;
 		}
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53859, "monster_lava_man"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53859, "monster_lava_man")).ofs ();
 	}
 	// dprint(sprintf("mg3btest: monster_super_shambler %g alive\n", MG3_BT_Count("monster_super_shambler")));
-	F(OFS_RETURN) = qc::MG3_BT_Count(QSTR(53773, "monster_super_shambler"));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63553, "mg3btest: monster_super_shambler %g alive\n"), F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(63553, "mg3btest: monster_super_shambler %g alive\n"), qc::MG3_BT_Count(QSTR(53773, "monster_super_shambler"))));
 	// dprint(sprintf("mg3btest: monster_lava_man %g (MG3's %g, walking %g)\n", lava, lavamg3, lavastep));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63554, "mg3btest: monster_lava_man %g (MG3's %g, walking %g)\n"), lava, lavamg3, lavastep));
+	bi::dprint (bi::sprintf (QSTRS(63554, "mg3btest: monster_lava_man %g (MG3's %g, walking %g)\n"), lava, lavamg3, lavastep));
 	// };
 }
 
@@ -304,7 +291,7 @@ void MG3_BT_OrbStep ()
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int p, oldself;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// if(mg3bt_step == 1)
@@ -327,7 +314,7 @@ void MG3_BT_OrbStep ()
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("an orb ahead (%s, %s)", mg3bt_a.classname, mg3bt_a.model));
-		QBUILTIN(qb::sprintf, QSTR(63556, "an orb ahead (%s, %s)"), E(G->mg3bt_a)->classname.bits (), E(G->mg3bt_a)->model.bits ());
+		bi::sprintf (QSTRS(63556, "an orb ahead (%s, %s)"), E(G->mg3bt_a)->classname.bits (), E(G->mg3bt_a)->model.bits ());
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(mg3bt_a.health == 300 && total_monsters == total + 1, sprintf("300 health (%g), counted (%g)", mg3bt_a.health, total_monsters - total));
 		t0 = E(G->mg3bt_a)->health == 300.0f;
@@ -336,7 +323,7 @@ void MG3_BT_OrbStep ()
 			t1 = QI(G->total_monsters == (total + 1.0f));
 		}
 		t0 = t0 && QF(t1);
-		QBUILTIN(qb::sprintf, QSTR(63557, "300 health (%g), counted (%g)"), E(G->mg3bt_a)->health, G->total_monsters - total);
+		bi::sprintf (QSTRS(63557, "300 health (%g), counted (%g)"), E(G->mg3bt_a)->health, G->total_monsters - total);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(VR_Grapple_MonsterMass(mg3bt_a) == 120, "the grapple weighs it 120 kg");
 		qc::VR_Test_Check(float(qc::VR_Grapple_MonsterMass(G->mg3bt_a.ofs ()) == 120.0f), QSTR(63558, "the grapple weighs it 120 kg"));
@@ -363,17 +350,17 @@ void MG3_BT_OrbStep ()
 		// self = mg3bt_a;
 		G->self = G->mg3bt_a;
 		// self.angles_y = vectoyaw(self.origin - p.origin);
-		QBUILTIN(qb::vectoyaw, E(G->self)->origin - E(p)->origin);
+		bi::vectoyaw (E(G->self)->origin - E(p)->origin);
 		QSETF(G->self, fld::angles_y, 413776, F(OFS_RETURN));
 		// float behind = infront(p);
 		behind = qc::infront(p);
 		// self.angles_y = vectoyaw(p.origin - self.origin);
-		QBUILTIN(qb::vectoyaw, E(p)->origin - E(G->self)->origin);
+		bi::vectoyaw (E(p)->origin - E(G->self)->origin);
 		QSETF(G->self, fld::angles_y, 413785, F(OFS_RETURN));
 		// float ahead = infront(p);
 		ahead = qc::infront(p);
 		// self.angles_y = 90 + vectoyaw(p.origin - self.origin);
-		t0 = 90.0f + QBUILTINF(qb::vectoyaw, E(p)->origin - E(G->self)->origin);
+		t0 = 90.0f + bi::vectoyaw (E(p)->origin - E(G->self)->origin);
 		QSETF(G->self, fld::angles_y, 413795, t0);
 		// float side = infront(p);
 		side = qc::infront(p);
@@ -381,7 +368,7 @@ void MG3_BT_OrbStep ()
 		G->self = Ent (oldself);
 		// VR_Test_Check(behind && ahead && !side, sprintf("its eyes: ahead %g, behind %g, aside %g", ahead, behind, side));
 		t0 = (behind && ahead) && (!side);
-		QBUILTIN(qb::sprintf, QSTR(63561, "its eyes: ahead %g, behind %g, aside %g"), ahead, behind, side);
+		bi::sprintf (QSTRS(63561, "its eyes: ahead %g, behind %g, aside %g"), ahead, behind, side);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_n = mg3_orb_spheres;
 		G->mg3bt_n = G->mg3_orb_spheres;
@@ -401,7 +388,7 @@ void MG3_BT_OrbStep ()
 		// float fired = mg3_orb_spheres - mg3bt_n;
 		fired = G->mg3_orb_spheres - G->mg3bt_n;
 		// dprint(sprintf("mg3btest: in 6 s: %g spheres, enemy %s, state %g, frame %g\n", fired, mg3bt_a.enemy.classname, mg3bt_a.attack_state, mg3bt_a.frame));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63562, "mg3btest: in 6 s: %g spheres, enemy %s, state %g, frame %g\n"), fired, E(E(G->mg3bt_a)->enemy)->classname.bits (), E(G->mg3bt_a)->attack_state, E(G->mg3bt_a)->frame));
+		bi::dprint (bi::sprintf (QSTRS(63562, "mg3btest: in 6 s: %g spheres, enemy %s, state %g, frame %g\n"), fired, E(E(G->mg3bt_a)->enemy)->classname.bits (), E(G->mg3bt_a)->attack_state, E(G->mg3bt_a)->frame));
 		// VR_Test_Check(fired >= 4 && mg3bt_a.enemy == p, sprintf("awake, it bursts spheres at you (%g in 6 s)", fired));
 		t0 = fired >= 4.0f;
 		if (QI(t0))
@@ -409,7 +396,7 @@ void MG3_BT_OrbStep ()
 			t1 = QI(E(G->mg3bt_a)->enemy.ofs () == p);
 		}
 		t0 = t0 && QF(t1);
-		QBUILTIN(qb::sprintf, QSTR(63563, "awake, it bursts spheres at you (%g in 6 s)"), fired);
+		bi::sprintf (QSTRS(63563, "awake, it bursts spheres at you (%g in 6 s)"), fired);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// self = mg3bt_a;
 		G->self = G->mg3bt_a;
@@ -461,7 +448,7 @@ void MG3_BT_OrbStep ()
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("flung (%v), falling", mg3bt_a.velocity));
-		QBUILTIN(qb::sprintf, QSTR(63566, "flung (%v), falling"), E(G->mg3bt_a)->velocity);
+		bi::sprintf (QSTRS(63566, "flung (%v), falling"), E(G->mg3bt_a)->velocity);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_step = 5; mg3bt_next = time + 8;
 		G->mg3bt_step = 5.0f;
@@ -480,28 +467,28 @@ void MG3_BT_OrbStep ()
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("it blew up where it landed (%g), still counted once", mg3_orb_blowups - mg3bt_n2));
-		QBUILTIN(qb::sprintf, QSTR(63567, "it blew up where it landed (%g), still counted once"), G->mg3_orb_blowups - G->mg3bt_n2);
+		bi::sprintf (QSTRS(63567, "it blew up where it landed (%g), still counted once"), G->mg3_orb_blowups - G->mg3bt_n2);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(mg3_orb_blowups == mg3bt_n2)
 		if (G->mg3_orb_blowups == G->mg3bt_n2)
 		{
 			// mg3bt_a.velocity, mg3bt_a.flags, mg3bt_a.touch == orb_death_touch));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63568, "mg3btest: the orb's body: model %s at %v velocity %v flags %..."), E(G->mg3bt_a)->model.bits (), E(G->mg3bt_a)->origin, E(G->mg3bt_a)->velocity, E(G->mg3bt_a)->flags, float(E(G->mg3bt_a)->touch == G->orb_death_touch)));
+			bi::dprint (bi::sprintf (QSTRS(63568, "mg3btest: the orb's body: model %s at %v velocity %v flags %..."), E(G->mg3bt_a)->model.bits (), E(G->mg3bt_a)->origin, E(G->mg3bt_a)->velocity, E(G->mg3bt_a)->flags, float(E(G->mg3bt_a)->touch == G->orb_death_touch)));
 		}
 		// if(mg3_orb_blowups == mg3bt_n2)
 		if (G->mg3_orb_blowups == G->mg3bt_n2)
 		{
 			// dprint(sprintf("mg3btest: its think orb_death4 %g, next %g (now %g), frame %g, solid %g, movetype %g\n", mg3bt_a.think == orb_death4,
 			// mg3bt_a.nextthink, time, mg3bt_a.frame, mg3bt_a.solid, mg3bt_a.movetype));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63569, "mg3btest: its think orb_death4 %g, next %g (now %g), frame %..."), float(E(G->mg3bt_a)->think == G->orb_death4), E(G->mg3bt_a)->nextthink, G->time, E(G->mg3bt_a)->frame, E(G->mg3bt_a)->solid, E(G->mg3bt_a)->movetype));
+			bi::dprint (bi::sprintf (QSTRS(63569, "mg3btest: its think orb_death4 %g, next %g (now %g), frame %..."), float(E(G->mg3bt_a)->think == G->orb_death4), E(G->mg3bt_a)->nextthink, G->time, E(G->mg3bt_a)->frame, E(G->mg3bt_a)->solid, E(G->mg3bt_a)->movetype));
 		}
 		// if(mg3_orb_blowups == mg3bt_n2)
 		if (G->mg3_orb_blowups == G->mg3bt_n2)
 		{
 			// traceline(mg3bt_a.origin, mg3bt_a.origin - '0 0 8', FALSE, mg3bt_a);
-			QBUILTIN(qb::traceline, E(G->mg3bt_a)->origin, E(G->mg3bt_a)->origin - glm::vec3(0.0f, 0.0f, 8.0f), G->cVR_OffHand, G->mg3bt_a);
+			bi::traceline (E(G->mg3bt_a)->origin, E(G->mg3bt_a)->origin - glm::vec3(0.0f, 0.0f, 8.0f), G->cVR_OffHand, G->mg3bt_a);
 			// trace_ent.health, trace_ent.model, trace_fraction));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63570, "mg3btest: below it: %s (solid %g, health %g, model %s) at %g..."), E(G->trace_ent)->classname.bits (), E(G->trace_ent)->solid, E(G->trace_ent)->health, E(G->trace_ent)->model.bits (), G->trace_fraction));
+			bi::dprint (bi::sprintf (QSTRS(63570, "mg3btest: below it: %s (solid %g, health %g, model %s) at %g..."), E(G->trace_ent)->classname.bits (), E(G->trace_ent)->solid, E(G->trace_ent)->health, E(G->trace_ent)->model.bits (), G->trace_fraction));
 		}
 		// p.flags = p.flags - (p.flags & FL_GODMODE);
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
@@ -524,7 +511,7 @@ void MG3_BT_GhostSlimeStep ()
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int p, oldself, oldother, oldact, e;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self, oldother = other, oldact = activator;
 	oldself = G->self.ofs ();
 	oldother = G->other.ofs ();
@@ -554,7 +541,7 @@ void MG3_BT_GhostSlimeStep ()
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("a ghost ahead (%s, %s, %g)", mg3bt_a.classname, mg3bt_a.model, mg3bt_a.health));
-		QBUILTIN(qb::sprintf, QSTR(63571, "a ghost ahead (%s, %s, %g)"), E(G->mg3bt_a)->classname.bits (), E(G->mg3bt_a)->model.bits (), E(G->mg3bt_a)->health);
+		bi::sprintf (QSTRS(63571, "a ghost ahead (%s, %s, %g)"), E(G->mg3bt_a)->classname.bits (), E(G->mg3bt_a)->model.bits (), E(G->mg3bt_a)->health);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(!(mg3bt_a.flags & FL_MONSTER) && total_monsters == total && mg3bt_a.movetype == MOVETYPE_FLY,
 		t1 = QI(G->total_monsters == total);
@@ -599,7 +586,7 @@ void MG3_BT_GhostSlimeStep ()
 		}
 		t0 = t0 == ternary;
 		// sprintf("drawn see-through: alpha %.2f (vr_mg3_ghost_alpha)", mg3bt_b.alpha));
-		QBUILTIN(qb::sprintf, QSTR(63575, "drawn see-through: alpha %.2f (vr_mg3_ghost_alpha)"), E(G->mg3bt_b)->alpha);
+		bi::sprintf (QSTRS(63575, "drawn see-through: alpha %.2f (vr_mg3_ghost_alpha)"), E(G->mg3bt_b)->alpha);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// float gibs0 = vr_sgib_made, cuts0 = vr_limb_cuts + vr_limb_pops;
 		gibs0 = G->vr_sgib_made;
@@ -617,7 +604,7 @@ void MG3_BT_GhostSlimeStep ()
 		t0 = t0 && QF(t1);
 		if (QI(t0))
 		{
-			t1 = QI(!QBUILTINF(qb::isragdoll, G->mg3bt_b));
+			t1 = QI(!bi::isragdoll (G->mg3bt_b));
 		}
 		t0 = t0 && QF(t1);
 		if (QI(t0))
@@ -628,7 +615,7 @@ void MG3_BT_GhostSlimeStep ()
 		t0 = t0 && QF(t1);
 		// sprintf("a heavy blow (200): no gibs (%g), limbs (%g) or ragdoll; it plays its death", vr_sgib_made - gibs0,
 		// vr_limb_cuts + vr_limb_pops - cuts0));
-		QBUILTIN(qb::sprintf, QSTR(63577, "a heavy blow (200): no gibs (%g), limbs (%g) or ragdoll; it ..."), G->vr_sgib_made - gibs0, (G->vr_limb_cuts + G->vr_limb_pops) - cuts0);
+		bi::sprintf (QSTRS(63577, "a heavy blow (200): no gibs (%g), limbs (%g) or ragdoll; it ..."), G->vr_sgib_made - gibs0, (G->vr_limb_cuts + G->vr_limb_pops) - cuts0);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_step = 11; mg3bt_next = time + 2.5;
 		G->mg3bt_step = 11.0f;
@@ -653,7 +640,7 @@ void MG3_BT_GhostSlimeStep ()
 		t0 = t0 && QF(t1);
 		// sprintf("both faded away after their deaths (%g)", mg3_ghosts_gone - mg3bt_n));
 		t1 = QI(G->mg3_ghosts_gone - G->mg3bt_n);
-		QBUILTIN(qb::sprintf, QSTR(63578, "both faded away after their deaths (%g)"), t1);
+		bi::sprintf (QSTRS(63578, "both faded away after their deaths (%g)"), t1);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_a = MG3_BT_Spawn(p, 43, 96, 0, 48);
 		G->mg3bt_a = Ent (qc::MG3_BT_Spawn(p, 43.0f, 96.0f, 0.0f, 48.0f));
@@ -678,7 +665,7 @@ void MG3_BT_GhostSlimeStep ()
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("a sacrifice ahead (%s, %s)", mg3bt_a.classname, mg3bt_a.model));
-		QBUILTIN(qb::sprintf, QSTR(63579, "a sacrifice ahead (%s, %s)"), E(G->mg3bt_a)->classname.bits (), E(G->mg3bt_a)->model.bits ());
+		bi::sprintf (QSTRS(63579, "a sacrifice ahead (%s, %s)"), E(G->mg3bt_a)->classname.bits (), E(G->mg3bt_a)->model.bits ());
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// activator = p;
 		G->activator = Ent (p);
@@ -693,7 +680,7 @@ void MG3_BT_GhostSlimeStep ()
 		}
 		qc::VR_Test_Check(float(t0 && QF(t1)), QSTR(63580, "struck down: gibbed, its target fired"));
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "trigger_sacrifice_counter";
 		game::self ().set (&qfields::classname, game::Str (QSTR(63551, "trigger_sacrifice_counter")));
 		// self.count = 3;
@@ -733,7 +720,7 @@ void MG3_BT_GhostSlimeStep ()
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("a counter of 3: %g left after two, fired on the third (%g)", after2, mg3bt_used));
-		QBUILTIN(qb::sprintf, QSTR(63581, "a counter of 3: %g left after two, fired on the third (%g)"), after2, G->mg3bt_used);
+		bi::sprintf (QSTRS(63581, "a counter of 3: %g left after two, fired on the third (%g)"), after2, G->mg3bt_used);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// self = mg3bt_ctr; activator = p; self.use(); self = oldself;
 		G->self = G->mg3bt_ctr;
@@ -794,7 +781,7 @@ void MG3_BT_GhostSlimeStep ()
 	if (G->mg3bt_step == 12.0f)
 	{
 		// mg3bt_a.angles_y = vectoyaw(mg3bt_a.origin - p.origin); // (its blobs thrown away from you, mostly)
-		QBUILTIN(qb::vectoyaw, E(G->mg3bt_a)->origin - E(p)->origin);
+		bi::vectoyaw (E(G->mg3bt_a)->origin - E(p)->origin);
 		QSETF(G->mg3bt_a, fld::angles_y, 414263, F(OFS_RETURN));
 		// T_Damage(mg3bt_a, p, p, 500);
 		qc::T_Damage(G->mg3bt_a.ofs (), p, p, 500.0f);
@@ -812,11 +799,11 @@ void MG3_BT_GhostSlimeStep ()
 		// float kids = mg3_slime_children - mg3bt_c0;
 		kids = G->mg3_slime_children - G->mg3bt_c0;
 		// blobs, kids, mg3_slime_stuck - mg3bt_c1, total_monsters, total_monsters - mg3bt_t, killed_monsters - mg3bt_k));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63584, "mg3btest: slime: %g blobs, %g children started, %g blew up i..."), blobs, kids, G->mg3_slime_stuck - G->mg3bt_c1, G->total_monsters, G->total_monsters - G->mg3bt_t, G->killed_monsters - G->mg3bt_k));
+		bi::dprint (bi::sprintf (QSTRS(63584, "mg3btest: slime: %g blobs, %g children started, %g blew up i..."), blobs, kids, G->mg3_slime_stuck - G->mg3bt_c1, G->total_monsters, G->total_monsters - G->mg3bt_t, G->killed_monsters - G->mg3bt_k));
 		// VR_Test_Check(blobs >= 2 && blobs <= 3, sprintf("it blew up throwing %g blobs", blobs));
 		t1 = QI(blobs <= 3.0f);
 		t0 = (blobs >= 2.0f) && QF(t1);
-		QBUILTIN(qb::sprintf, QSTR(63585, "it blew up throwing %g blobs"), blobs);
+		bi::sprintf (QSTRS(63585, "it blew up throwing %g blobs"), blobs);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// float lost = mg3_slime_stuck + mg3_slime_hits - mg3bt_c1; // (where they land: walls and you vary with the spot)
 		lost = (G->mg3_slime_stuck + G->mg3_slime_hits) - G->mg3bt_c1;
@@ -828,7 +815,7 @@ void MG3_BT_GhostSlimeStep ()
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("each blob a child or a blast (%g children, %g blasts), each child counted once", kids, lost));
-		QBUILTIN(qb::sprintf, QSTR(63586, "each blob a child or a blast (%g children, %g blasts), each ..."), kids, lost);
+		bi::sprintf (QSTRS(63586, "each blob a child or a blast (%g children, %g blasts), each ..."), kids, lost);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_n2 = kids;
 		G->mg3bt_n2 = kids;
@@ -839,7 +826,7 @@ void MG3_BT_GhostSlimeStep ()
 		// float n = MG3_BT_KillSpawns(p);
 		n = qc::MG3_BT_KillSpawns(p);
 		// dprint(sprintf("mg3btest: the first generation killed: %g\n", n));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63587, "mg3btest: the first generation killed: %g\n"), n));
+		bi::dprint (bi::sprintf (QSTRS(63587, "mg3btest: the first generation killed: %g\n"), n));
 		// mg3bt_step = 14; mg3bt_next = time + 4;
 		G->mg3bt_step = 14.0f;
 		G->mg3bt_next = G->time + 4.0f;
@@ -856,7 +843,7 @@ void MG3_BT_GhostSlimeStep ()
 		// float lost2 = mg3_slime_stuck + mg3_slime_hits - mg3bt_c1;
 		lost2 = (G->mg3_slime_stuck + G->mg3_slime_hits) - G->mg3bt_c1;
 		// dprint(sprintf("mg3btest: second generation: %g blobs: %g started, %g blew up (a wall, something alive)\n", blobs2, kids2, lost2));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63588, "mg3btest: second generation: %g blobs: %g started, %g blew u..."), blobs2, kids2, lost2));
+		bi::dprint (bi::sprintf (QSTRS(63588, "mg3btest: second generation: %g blobs: %g started, %g blew u..."), blobs2, kids2, lost2));
 		// VR_Test_Check(blobs2 >= 2 * mg3bt_n2 && blobs2 <= 3 * mg3bt_n2 && kids2 + lost2 == blobs2,
 		t0 = blobs2 >= (2.0f * G->mg3bt_n2);
 		if (QI(t0))
@@ -870,7 +857,7 @@ void MG3_BT_GhostSlimeStep ()
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("the children split again: %g blobs from %g, each a spawn or a blast", blobs2, mg3bt_n2));
-		QBUILTIN(qb::sprintf, QSTR(63589, "the children split again: %g blobs from %g, each a spawn or ..."), blobs2, G->mg3bt_n2);
+		bi::sprintf (QSTRS(63589, "the children split again: %g blobs from %g, each a spawn or ..."), blobs2, G->mg3bt_n2);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// MG3_BT_KillSpawns(p);
 		qc::MG3_BT_KillSpawns(p);
@@ -901,7 +888,7 @@ void MG3_BT_GhostSlimeStep ()
 		// float alive = 0;
 		alive = 0.0f;
 		// entity e = find(world, classname, "monster_tarbaby");
-		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53521, "monster_tarbaby"));
+		e = bi::find (G->world, fld::classname, QSTRS(53521, "monster_tarbaby")).ofs ();
 		// while(e) { if(e.health > 0) alive++; e = find(e, classname, "monster_tarbaby"); }
 		for (;;)
 		{
@@ -911,7 +898,7 @@ void MG3_BT_GhostSlimeStep ()
 			{
 				alive = alive + 1.0f;
 			}
-			e = QBUILTINI(qb::find, e, fld::classname, QSTR(53521, "monster_tarbaby"));
+			e = bi::find (Ent (e), fld::classname, QSTRS(53521, "monster_tarbaby")).ofs ();
 		}
 		// VR_Test_Check(!alive && killed_monsters - mg3bt_k == total_monsters - mg3bt_t,
 		t0 = !alive;
@@ -921,7 +908,7 @@ void MG3_BT_GhostSlimeStep ()
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("all dead: %g killed of %g counted", killed_monsters - mg3bt_k, total_monsters - mg3bt_t));
-		QBUILTIN(qb::sprintf, QSTR(63591, "all dead: %g killed of %g counted"), G->killed_monsters - G->mg3bt_k, G->total_monsters - G->mg3bt_t);
+		bi::sprintf (QSTRS(63591, "all dead: %g killed of %g counted"), G->killed_monsters - G->mg3bt_k, G->total_monsters - G->mg3bt_t);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// p.flags = p.flags - (p.flags & FL_GODMODE);
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
@@ -943,17 +930,17 @@ void MG3_BT_MapSacrifices ()
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int p, oldself, s, nxt;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// VR_Test_Begin("mg3btest");
 	qc::VR_Test_Begin(QSTR(63555, "mg3btest"));
 	// mg3bt_ctr = find(world, classname, "trigger_sacrifice_counter");
-	G->mg3bt_ctr = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(63551, "trigger_sacrifice_counter")));
+	G->mg3bt_ctr = Ent (bi::find (G->world, fld::classname, QSTRS(63551, "trigger_sacrifice_counter")).ofs ());
 	// if(!mg3bt_ctr) { dprint("mg3btest: no trigger_sacrifice_counter here (Dawn of the Machine's map8 has one)\n"); return; }
 	if (!G->mg3bt_ctr)
 	{
-		QBUILTIN(qb::dprint, QSTR(63592, "mg3btest: no trigger_sacrifice_counter here (Dawn of the Mac..."));
+		bi::dprint (QSTRS(63592, "mg3btest: no trigger_sacrifice_counter here (Dawn of the Mac..."));
 		return;
 	}
 	// VR_Test_Check(mg3bt_ctr.count == 8 && mg3bt_ctr.use == sacrifice_counter_use, sprintf("the counter %s needs %g", mg3bt_ctr.targetname, mg3bt_ctr.count));
@@ -963,23 +950,23 @@ void MG3_BT_MapSacrifices ()
 		t1 = QI(E(G->mg3bt_ctr)->use == G->sacrifice_counter_use);
 	}
 	t0 = t0 && QF(t1);
-	QBUILTIN(qb::sprintf, QSTR(63593, "the counter %s needs %g"), E(G->mg3bt_ctr)->targetname.bits (), E(G->mg3bt_ctr)->count);
+	bi::sprintf (QSTRS(63593, "the counter %s needs %g"), E(G->mg3bt_ctr)->targetname.bits (), E(G->mg3bt_ctr)->count);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// mg3bt_n = mg3_sacrifices;
 	G->mg3bt_n = G->mg3_sacrifices;
 	// float used = 0;
 	used = 0.0f;
 	// entity s = find(world, classname, "misc_sacrifice");
-	s = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56478, "misc_sacrifice"));
+	s = bi::find (G->world, fld::classname, QSTRS(56478, "misc_sacrifice")).ofs ();
 	// while(s)
 	for (;;)
 	{
 		frame.loop ();
 		if (!s) break;
 		// entity nxt = find(s, classname, "misc_sacrifice");
-		nxt = QBUILTINI(qb::find, s, fld::classname, QSTR(56478, "misc_sacrifice"));
+		nxt = bi::find (Ent (s), fld::classname, QSTRS(56478, "misc_sacrifice")).ofs ();
 		// if(substring(s.target, 0, 10) == "sacrifice_")
-		t0 = QCPP_SEQ(QBUILTINI(qb::substring, E(s)->target.bits (), 0.0f, 10.0f), QSTR(63594, "sacrifice_"));
+		t0 = QCPP_SEQ(bi::substring (E(s)->target, 0.0f, 10.0f).id (), QSTR(63594, "sacrifice_"));
 		if (QI(t0))
 		{
 			// activator = p;
@@ -998,7 +985,7 @@ void MG3_BT_MapSacrifices ()
 	}
 	// }
 	// mg3_sacrifices - mg3bt_n, mg3bt_ctr.count, mg3bt_ctr.nextthink, time));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63595, "mg3btest: %g victims used, %g gibbed; the counter at %g, nex..."), used, G->mg3_sacrifices - G->mg3bt_n, E(G->mg3bt_ctr)->count, E(G->mg3bt_ctr)->nextthink, G->time));
+	bi::dprint (bi::sprintf (QSTRS(63595, "mg3btest: %g victims used, %g gibbed; the counter at %g, nex..."), used, G->mg3_sacrifices - G->mg3bt_n, E(G->mg3bt_ctr)->count, E(G->mg3bt_ctr)->nextthink, G->time));
 	// VR_Test_Check(used == 8 && mg3_sacrifices == mg3bt_n + 8, "the 8 victims gibbed");
 	t0 = used == 8.0f;
 	if (QI(t0))
@@ -1028,7 +1015,7 @@ float MG3_BT_LavaBalls (int m)
 	// float n = 0;
 	n = 0.0f;
 	// entity b = find(world, classname, "lavaman_ball");
-	b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62398, "lavaman_ball"));
+	b = bi::find (G->world, fld::classname, QSTRS(62398, "lavaman_ball")).ofs ();
 	// while(b) { if(b.owner == m) n++; b = find(b, classname, "lavaman_ball"); }
 	for (;;)
 	{
@@ -1038,7 +1025,7 @@ float MG3_BT_LavaBalls (int m)
 		{
 			n = n + 1.0f;
 		}
-		b = QBUILTINI(qb::find, b, fld::classname, QSTR(62398, "lavaman_ball"));
+		b = bi::find (Ent (b), fld::classname, QSTRS(62398, "lavaman_ball")).ofs ();
 	}
 	// return n;
 	return n;
@@ -1053,7 +1040,7 @@ void MG3_BT_LavaStep ()
 	int p, oldself, oldact, bolt, chthon;
 	glm::vec3 v0;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self, oldact = activator;
 	oldself = G->self.ofs ();
 	oldact = G->activator.ofs ();
@@ -1077,7 +1064,7 @@ void MG3_BT_LavaStep ()
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("an MG3 lava man ahead (%s, %s)", mg3bt_a.classname, mg3bt_a.model));
-		QBUILTIN(qb::sprintf, QSTR(63598, "an MG3 lava man ahead (%s, %s)"), E(G->mg3bt_a)->classname.bits (), E(G->mg3bt_a)->model.bits ());
+		bi::sprintf (QSTRS(63598, "an MG3 lava man ahead (%s, %s)"), E(G->mg3bt_a)->classname.bits (), E(G->mg3bt_a)->model.bits ());
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(mg3bt_a.movetype == MOVETYPE_FLY && mg3bt_a.health == 1250 + 250 * skill && total_monsters == mg3bt_t + 1,
 		t0 = E(G->mg3bt_a)->movetype == G->AID_LAVA_NAILS_;
@@ -1092,7 +1079,7 @@ void MG3_BT_LavaStep ()
 		}
 		t0 = t0 && QF(t1);
 		// sprintf("it flies (stays at the lava's surface), %g health, counted", mg3bt_a.health));
-		QBUILTIN(qb::sprintf, QSTR(63599, "it flies (stays at the lava's surface), %g health, counted"), E(G->mg3bt_a)->health);
+		bi::sprintf (QSTRS(63599, "it flies (stays at the lava's surface), %g health, counted"), E(G->mg3bt_a)->health);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(mg3bt_a.use == lavaman_force_death && PositionalHead(mg3bt_a) && xHeadUp == 70, "a use kills it; its head zone");
 		t0 = E(G->mg3bt_a)->use == G->lavaman_force_death;
@@ -1109,12 +1096,12 @@ void MG3_BT_LavaStep ()
 		if (QI(t0))
 		{
 			// self = spawn();
-			G->self = Ent (QBUILTINI(qb::spawn));
+			G->self = Ent (bi::spawn ().ofs ());
 			// makevectors('0 1 0' * p.v_angle_y);
-			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
+			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
 			// setorigin(self, p.origin + v_forward * 260 + v_right * 80);
 			v0 = E(p)->origin + (G->v_forward * 260.0f);
-			QBUILTIN(qb::setorigin, G->self, v0 + (G->v_right * 80.0f));
+			bi::setorigin (G->self, v0 + (G->v_right * 80.0f));
 			// self.classname = "monster_lava_man";
 			QSETI(G->self, fld::classname, 414604, QSTR(53859, "monster_lava_man"));
 			// monster_lava_man();
@@ -1151,7 +1138,7 @@ void MG3_BT_LavaStep ()
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(63602, "mg3btest: no Dissolution of Eternity here: Rogue's lava man ..."));
+			bi::dprint (QSTRS(63602, "mg3btest: no Dissolution of Eternity here: Rogue's lava man ..."));
 			// mg3bt_step = 31; mg3bt_next = time + 2.5; // (risen)
 		}
 		G->mg3bt_step = 31.0f;
@@ -1170,7 +1157,7 @@ void MG3_BT_LavaStep ()
 		d1 = h - E(G->mg3bt_a)->health;
 		// VR_Test_Check(d1 == 80, sprintf("a blow: 0.8 of it (%g of 100)", d1));
 		t0 = d1 == 80.0f;
-		QBUILTIN(qb::sprintf, QSTR(63603, "a blow: 0.8 of it (%g of 100)"), d1);
+		bi::sprintf (QSTRS(63603, "a blow: 0.8 of it (%g of 100)"), d1);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(mg3bt_a.count == 1 && mg3bt_a.frame == 80, sprintf("its first hit staggers it (frame %g)", mg3bt_a.frame));
 		t0 = E(G->mg3bt_a)->count == 1.0f;
@@ -1179,10 +1166,10 @@ void MG3_BT_LavaStep ()
 			t1 = QI(E(G->mg3bt_a)->frame == 80.0f);
 		}
 		t0 = t0 && QF(t1);
-		QBUILTIN(qb::sprintf, QSTR(63604, "its first hit staggers it (frame %g)"), E(G->mg3bt_a)->frame);
+		bi::sprintf (QSTRS(63604, "its first hit staggers it (frame %g)"), E(G->mg3bt_a)->frame);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// entity bolt = spawn();
-		bolt = QBUILTINI(qb::spawn);
+		bolt = bi::spawn ().ofs ();
 		// bolt.classname = "hiplaser";
 		QSETI(bolt, fld::classname, 414667, QSTR(55221, "hiplaser"));
 		// h = mg3bt_a.health;
@@ -1190,7 +1177,7 @@ void MG3_BT_LavaStep ()
 		// T_Damage(mg3bt_a, bolt, p, 100);
 		qc::T_Damage(G->mg3bt_a.ofs (), bolt, p, 100.0f);
 		// remove(bolt);
-		QBUILTIN(qb::remove, bolt);
+		bi::remove (Ent (bolt));
 		// float d2 = h - mg3bt_a.health;
 		d2 = h - E(G->mg3bt_a)->health;
 		// float w1 = p.weapon, w2 = p.weapon2;
@@ -1214,10 +1201,10 @@ void MG3_BT_LavaStep ()
 		QSETF(p, fld::weapon2, 414701, w2);
 		// VR_Test_Check(d2 == 100 && d3 == 100, sprintf("the laser cannon's bolt %g, the lightning gun's %g: whole", d2, d3));
 		t0 = (d2 == 100.0f) && (d3 == 100.0f);
-		QBUILTIN(qb::sprintf, QSTR(63605, "the laser cannon's bolt %g, the lightning gun's %g: whole"), d2, d3);
+		bi::sprintf (QSTRS(63605, "the laser cannon's bolt %g, the lightning gun's %g: whole"), d2, d3);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// entity chthon = spawn();
-		chthon = QBUILTINI(qb::spawn);
+		chthon = bi::spawn ().ofs ();
 		// chthon.classname = "monster_boss";
 		QSETI(chthon, fld::classname, 414715, QSTR(53517, "monster_boss"));
 		// h = mg3bt_a.health;
@@ -1225,7 +1212,7 @@ void MG3_BT_LavaStep ()
 		// T_Damage(mg3bt_a, chthon, chthon, 100);
 		qc::T_Damage(G->mg3bt_a.ofs (), chthon, chthon, 100.0f);
 		// remove(chthon);
-		QBUILTIN(qb::remove, chthon);
+		bi::remove (Ent (chthon));
 		// VR_Test_Check(mg3bt_a.health == h, "nothing from Chthon");
 		qc::VR_Test_Check(float(E(G->mg3bt_a)->health == h), QSTR(63606, "nothing from Chthon"));
 		// if(mg3bt_b)
@@ -1237,7 +1224,7 @@ void MG3_BT_LavaStep ()
 			qc::T_Damage(G->mg3bt_b.ofs (), p, p, 100.0f);
 			// VR_Test_Check(h - mg3bt_b.health == 100, sprintf("Rogue's takes the whole blow (%g)", h - mg3bt_b.health));
 			t0 = (h - E(G->mg3bt_b)->health) == 100.0f;
-			QBUILTIN(qb::sprintf, QSTR(63607, "Rogue's takes the whole blow (%g)"), h - E(G->mg3bt_b)->health);
+			bi::sprintf (QSTRS(63607, "Rogue's takes the whole blow (%g)"), h - E(G->mg3bt_b)->health);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		}
 		// MG3_BT_Wake(mg3bt_a, p);
@@ -1273,17 +1260,17 @@ void MG3_BT_LavaStep ()
 			QCPP_LEAVE(); return;
 		}
 		// traceline(mg3bt_a.origin + '0 0 64', p.origin, FALSE, mg3bt_a);
-		QBUILTIN(qb::traceline, E(G->mg3bt_a)->origin + glm::vec3(0.0f, 0.0f, 64.0f), E(p)->origin, G->cVR_OffHand, G->mg3bt_a);
+		bi::traceline (E(G->mg3bt_a)->origin + glm::vec3(0.0f, 0.0f, 64.0f), E(p)->origin, G->cVR_OffHand, G->mg3bt_a);
 		// mg3bt_a.enemy.classname, mg3bt_a.attack_finished, time, trace_ent.classname, mg3bt_a.origin));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63608, "mg3btest: lava man frame %g enemy %s attack_finished %g (now..."), E(G->mg3bt_a)->frame, E(E(G->mg3bt_a)->enemy)->classname.bits (), E(G->mg3bt_a)->attack_finished, G->time, E(G->trace_ent)->classname.bits (), E(G->mg3bt_a)->origin));
+		bi::dprint (bi::sprintf (QSTRS(63608, "mg3btest: lava man frame %g enemy %s attack_finished %g (now..."), E(G->mg3bt_a)->frame, E(E(G->mg3bt_a)->enemy)->classname.bits (), E(G->mg3bt_a)->attack_finished, G->time, E(G->trace_ent)->classname.bits (), E(G->mg3bt_a)->origin));
 		// VR_Test_Check(mg3bt_n >= 1, sprintf("awake, it throws lava balls (%g in flight at once)", mg3bt_n));
 		t0 = G->mg3bt_n >= 1.0f;
-		QBUILTIN(qb::sprintf, QSTR(63609, "awake, it throws lava balls (%g in flight at once)"), G->mg3bt_n);
+		bi::sprintf (QSTRS(63609, "awake, it throws lava balls (%g in flight at once)"), G->mg3bt_n);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(mg3bt_a.origin_z - mg3bt_n2 > -1, sprintf("it never fell (%g)", mg3bt_a.origin_z - mg3bt_n2));
 		t0 = (E(G->mg3bt_a)->origin.z - G->mg3bt_n2) > -1.0f;
 		t1 = QI(E(G->mg3bt_a)->origin.z - G->mg3bt_n2);
-		QBUILTIN(qb::sprintf, QSTR(63610, "it never fell (%g)"), t1);
+		bi::sprintf (QSTRS(63610, "it never fell (%g)"), t1);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_k = killed_monsters;
 		G->mg3bt_k = G->killed_monsters;
@@ -1346,7 +1333,7 @@ void MG3_BT_MapLavaStep ()
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int p, oldself, oldact, e, nxt;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self, oldact = activator;
 	oldself = G->self.ofs ();
 	oldact = G->activator.ofs ();
@@ -1363,7 +1350,7 @@ void MG3_BT_MapLavaStep ()
 		// p.flags = p.flags | FL_GODMODE;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 		// e = find(world, classname, "monster_lava_man");
-		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53859, "monster_lava_man"));
+		e = bi::find (G->world, fld::classname, QSTRS(53859, "monster_lava_man")).ofs ();
 		// while(e)
 		for (;;)
 		{
@@ -1393,26 +1380,26 @@ void MG3_BT_MapLavaStep ()
 				waiting = waiting + 1.0f;
 			}
 			// e = find(e, classname, "monster_lava_man");
-			e = QBUILTINI(qb::find, e, fld::classname, QSTR(53859, "monster_lava_man"));
+			e = bi::find (Ent (e), fld::classname, QSTRS(53859, "monster_lava_man")).ofs ();
 		}
 		// }
 		// VR_Test_Check(n >= 1 && waiting == n, sprintf("%g lava men of MG3's, %g waiting for their trigger", n, waiting));
 		t0 = (n >= 1.0f) && (waiting == n);
-		QBUILTIN(qb::sprintf, QSTR(63613, "%g lava men of MG3's, %g waiting for their trigger"), n, waiting);
+		bi::sprintf (QSTRS(63613, "%g lava men of MG3's, %g waiting for their trigger"), n, waiting);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_t = total_monsters;
 		G->mg3bt_t = G->total_monsters;
 		// mg3bt_k = killed_monsters;
 		G->mg3bt_k = G->killed_monsters;
 		// e = find(world, classname, "monster_lava_man");
-		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53859, "monster_lava_man"));
+		e = bi::find (G->world, fld::classname, QSTRS(53859, "monster_lava_man")).ofs ();
 		// while(e)
 		for (;;)
 		{
 			frame.loop ();
 			if (!e) break;
 			// entity nxt = find(e, classname, "monster_lava_man");
-			nxt = QBUILTINI(qb::find, e, fld::classname, QSTR(53859, "monster_lava_man"));
+			nxt = bi::find (Ent (e), fld::classname, QSTRS(53859, "monster_lava_man")).ofs ();
 			// activator = p; self = e; self.use(); self = oldself;
 			G->activator = Ent (p);
 			G->self = Ent (e);
@@ -1434,7 +1421,7 @@ void MG3_BT_MapLavaStep ()
 	if (G->mg3bt_step == 51.0f)
 	{
 		// e = find(world, classname, "monster_lava_man");
-		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53859, "monster_lava_man"));
+		e = bi::find (G->world, fld::classname, QSTRS(53859, "monster_lava_man")).ofs ();
 		// while(e)
 		for (;;)
 		{
@@ -1469,15 +1456,15 @@ void MG3_BT_MapLavaStep ()
 				risen = risen + 1.0f;
 			}
 			// e = find(e, classname, "monster_lava_man");
-			e = QBUILTINI(qb::find, e, fld::classname, QSTR(53859, "monster_lava_man"));
+			e = bi::find (Ent (e), fld::classname, QSTRS(53859, "monster_lava_man")).ofs ();
 		}
 		// }
 		// VR_Test_Check(n >= 1 && risen == n, sprintf("its trigger fired: %g of %g risen, flying, after you", risen, n));
 		t0 = (n >= 1.0f) && (risen == n);
-		QBUILTIN(qb::sprintf, QSTR(63614, "its trigger fired: %g of %g risen, flying, after you"), risen, n);
+		bi::sprintf (QSTRS(63614, "its trigger fired: %g of %g risen, flying, after you"), risen, n);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// e = find(world, classname, "monster_lava_man");
-		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53859, "monster_lava_man"));
+		e = bi::find (G->world, fld::classname, QSTRS(53859, "monster_lava_man")).ofs ();
 		// while(e)
 		for (;;)
 		{
@@ -1489,14 +1476,14 @@ void MG3_BT_MapLavaStep ()
 			QCALLD(E(G->self)->use);
 			G->self = Ent (oldself);
 			// e = find(e, classname, "monster_lava_man");
-			e = QBUILTINI(qb::find, e, fld::classname, QSTR(53859, "monster_lava_man"));
+			e = bi::find (Ent (e), fld::classname, QSTRS(53859, "monster_lava_man")).ofs ();
 		}
 		// }
 		// activator = oldact;
 		G->activator = Ent (oldact);
 		// VR_Test_Check(killed_monsters == mg3bt_k + n && total_monsters == mg3bt_t, sprintf("used again: all dead, counted (%g)", killed_monsters - mg3bt_k));
 		t0 = (G->killed_monsters == (G->mg3bt_k + n)) && (G->total_monsters == G->mg3bt_t);
-		QBUILTIN(qb::sprintf, QSTR(63615, "used again: all dead, counted (%g)"), G->killed_monsters - G->mg3bt_k);
+		bi::sprintf (QSTRS(63615, "used again: all dead, counted (%g)"), G->killed_monsters - G->mg3bt_k);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_n = n;
 		G->mg3bt_n = n;
@@ -1510,7 +1497,7 @@ void MG3_BT_MapLavaStep ()
 	if (G->mg3bt_step == 52.0f)
 	{
 		// VR_Test_Check(!find(world, classname, "monster_lava_man") && killed_monsters == mg3bt_k + mg3bt_n, "sunk, gone, counted once");
-		t0 = QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::classname, QSTR(53859, "monster_lava_man")));
+		t0 = QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(53859, "monster_lava_man")).ofs ());
 		if (QI(t0))
 		{
 			t1 = QI(G->killed_monsters == (G->mg3bt_k + G->mg3bt_n));
@@ -1536,7 +1523,7 @@ void MG3_BT_SuperShamblerStep ()
 	int t1 = I(77505); // (read before written on a path: the VM's slot)
 	int p, oldself, boom;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// if(mg3bt_step == 60)
@@ -1569,7 +1556,7 @@ void MG3_BT_SuperShamblerStep ()
 			t1 = QI(G->total_monsters == (G->mg3bt_t + 1.0f));
 		}
 		t0 = t0 && QF(t1);
-		QBUILTIN(qb::sprintf, QSTR(63617, "a super shambler ahead (%s, %g health), counted"), E(G->mg3bt_a)->model.bits (), E(G->mg3bt_a)->health);
+		bi::sprintf (QSTRS(63617, "a super shambler ahead (%s, %g health), counted"), E(G->mg3bt_a)->model.bits (), E(G->mg3bt_a)->health);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(PositionalHead(mg3bt_a) && xHeadUp == 53 && VR_Decap_HeadModel(mg3bt_a) == "progs/h_shams.mdl", "its head zone and head gib");
 		t0 = qc::PositionalHead(G->mg3bt_a.ofs ());
@@ -1608,7 +1595,7 @@ void MG3_BT_SuperShamblerStep ()
 		t1 = QI(t0 != 0.0f);
 		if (t1)
 		{
-			QBUILTIN(qb::canragdoll, G->mg3bt_a);
+			bi::canragdoll (G->mg3bt_a);
 		}
 		t0 = t0 && F(OFS_RETURN);
 		if (QI(t0))
@@ -1618,20 +1605,20 @@ void MG3_BT_SuperShamblerStep ()
 		// "started; a rig, knocked down as a shambler");
 		qc::VR_Test_Check(float(t0 && QF(t1)), QSTR(63620, "started; a rig, knocked down as a shambler"));
 		// entity boom = spawn();
-		boom = QBUILTINI(qb::spawn);
+		boom = bi::spawn ().ofs ();
 		// setorigin(boom, mg3bt_a.origin);
-		QBUILTIN(qb::setorigin, boom, E(G->mg3bt_a)->origin);
+		bi::setorigin (Ent (boom), E(G->mg3bt_a)->origin);
 		// float h = mg3bt_a.health;
 		h = E(G->mg3bt_a)->health;
 		// T_RadiusDamage(boom, p, 100, world);
 		qc::T_RadiusDamage(boom, p, 100.0f, G->world.ofs ());
 		// remove(boom);
-		QBUILTIN(qb::remove, boom);
+		bi::remove (Ent (boom));
 		// float lost = h - mg3bt_a.health;
 		lost = h - E(G->mg3bt_a)->health;
 		// VR_Test_Check(lost > 0 && lost <= 50, sprintf("a blast at it: half (%g of 100 at most)", lost));
 		t0 = (lost > 0.0f) && (lost <= 50.0f);
-		QBUILTIN(qb::sprintf, QSTR(63621, "a blast at it: half (%g of 100 at most)"), lost);
+		bi::sprintf (QSTRS(63621, "a blast at it: half (%g of 100 at most)"), lost);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_a.enemy = p;
 		Ent (G->mg3bt_a).set (&qfields::enemy, Ent (p));
@@ -1652,7 +1639,7 @@ void MG3_BT_SuperShamblerStep ()
 	{
 		// VR_Test_Check(mg3_supsham_plasma - mg3bt_n == 11, sprintf("its smash sprays 11 plasma balls (%g)", mg3_supsham_plasma - mg3bt_n));
 		t0 = (G->mg3_supsham_plasma - G->mg3bt_n) == 11.0f;
-		QBUILTIN(qb::sprintf, QSTR(63622, "its smash sprays 11 plasma balls (%g)"), G->mg3_supsham_plasma - G->mg3bt_n);
+		bi::sprintf (QSTRS(63622, "its smash sprays 11 plasma balls (%g)"), G->mg3_supsham_plasma - G->mg3bt_n);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_n = mg3_supsham_plasma;
 		G->mg3bt_n = G->mg3_supsham_plasma;
@@ -1671,7 +1658,7 @@ void MG3_BT_SuperShamblerStep ()
 	{
 		// VR_Test_Check(mg3_supsham_plasma - mg3bt_n == 9, sprintf("a claw sprays 9 (%g)", mg3_supsham_plasma - mg3bt_n));
 		t0 = (G->mg3_supsham_plasma - G->mg3bt_n) == 9.0f;
-		QBUILTIN(qb::sprintf, QSTR(63623, "a claw sprays 9 (%g)"), G->mg3_supsham_plasma - G->mg3bt_n);
+		bi::sprintf (QSTRS(63623, "a claw sprays 9 (%g)"), G->mg3_supsham_plasma - G->mg3bt_n);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_n = mg3_supsham_bolts;
 		G->mg3bt_n = G->mg3_supsham_bolts;
@@ -1696,7 +1683,7 @@ void MG3_BT_SuperShamblerStep ()
 		}
 		t0 = t0 && QF(t1);
 		t1 = QI(G->mg3_supsham_bolts - G->mg3bt_n);
-		QBUILTIN(qb::sprintf, QSTR(63624, "its fast cast: 3 bolts (%g), its glow gone"), t1);
+		bi::sprintf (QSTRS(63624, "its fast cast: 3 bolts (%g), its glow gone"), t1);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_k = killed_monsters;
 		G->mg3bt_k = G->killed_monsters;
@@ -1721,16 +1708,16 @@ void MG3_BT_SuperShamblerStep ()
 	if (G->mg3bt_step == 65.0f)
 	{
 		// VR_Test_Check(isragdoll(mg3bt_a) && ragdolllimbs(mg3bt_a, 0) > 0, sprintf("he lies as a ragdoll (vr_ragdoll %g), his limb bits %g", cvar_hget(cvarh_vr_ragdoll),
-		t0 = QBUILTINF(qb::isragdoll, G->mg3bt_a);
+		t0 = bi::isragdoll (G->mg3bt_a);
 		t1 = QI(t0 != 0.0f);
 		if (t1)
 		{
-			t1 = QI(QBUILTINF(qb::ragdolllimbs, G->mg3bt_a, 0.0f) > 0.0f);
+			t1 = QI(bi::ragdolllimbs (G->mg3bt_a, 0.0f) > 0.0f);
 		}
 		t0 = t0 && QF(t1);
 		t1 = QI(qbi::cvar_hget(G->cvarh_vr_ragdoll));
-		QBUILTIN(qb::ragdolllimbs, G->mg3bt_a, 0.0f);
-		QBUILTIN(qb::sprintf, QSTR(63626, "he lies as a ragdoll (vr_ragdoll %g), his limb bits %g"), t1, F(OFS_RETURN));
+		bi::ragdolllimbs (G->mg3bt_a, 0.0f);
+		bi::sprintf (QSTRS(63626, "he lies as a ragdoll (vr_ragdoll %g), his limb bits %g"), t1, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// p.flags = p.flags - (p.flags & FL_GODMODE);
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
@@ -1753,11 +1740,11 @@ void MG3_BT_MapSuperShambler (float xPart)
 	float relays, left;
 	int p, s, r;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// VR_Test_Begin("mg3btest");
 	qc::VR_Test_Begin(QSTR(63555, "mg3btest"));
 	// entity s = find(world, classname, "monster_super_shambler");
-	s = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53773, "monster_super_shambler"));
+	s = bi::find (G->world, fld::classname, QSTRS(53773, "monster_super_shambler")).ofs ();
 	// while(s && s.health <= 0) s = find(s, classname, "monster_super_shambler");
 	for (;;)
 	{
@@ -1768,12 +1755,12 @@ void MG3_BT_MapSuperShambler (float xPart)
 		}
 		t0 = QF(s) && t0;
 		if (!QI(t0)) break;
-		s = QBUILTINI(qb::find, s, fld::classname, QSTR(53773, "monster_super_shambler"));
+		s = bi::find (Ent (s), fld::classname, QSTRS(53773, "monster_super_shambler")).ofs ();
 	}
 	// if(!s) { dprint("mg3btest: no living monster_super_shambler here (Dawn of the Machine's map8 has one)\n"); return; }
 	if (!s)
 	{
-		QBUILTIN(qb::dprint, QSTR(63627, "mg3btest: no living monster_super_shambler here (Dawn of the..."));
+		bi::dprint (QSTRS(63627, "mg3btest: no living monster_super_shambler here (Dawn of the..."));
 		return;
 	}
 	// if(xPart == 1)
@@ -1782,7 +1769,7 @@ void MG3_BT_MapSuperShambler (float xPart)
 		// float relays = 0;
 		relays = 0.0f;
 		// entity r = find(world, targetname, s.health_target);
-		r = QBUILTINI(qb::find, G->world, fld::targetname, E(s)->health_target.bits ());
+		r = bi::find (G->world, fld::targetname, E(s)->health_target).ofs ();
 		// while(r) { if(r.classname == "trigger_health_relay") relays++; r = find(r, targetname, s.health_target); }
 		for (;;)
 		{
@@ -1792,7 +1779,7 @@ void MG3_BT_MapSuperShambler (float xPart)
 			{
 				relays = relays + 1.0f;
 			}
-			r = QBUILTINI(qb::find, r, fld::targetname, E(s)->health_target.bits ());
+			r = bi::find (Ent (r), fld::targetname, E(s)->health_target).ofs ();
 		}
 		// VR_Test_Check(s.model == "owned/mg3/progs/shambler_blood.mdl" && s.health == 2000 && s.max_health == 2000 && relays >= 1,
 		t0 = QCPP_SEQ(E(s)->model, QSTR(56464, "owned/mg3/progs/shambler_blood.mdl"));
@@ -1808,7 +1795,7 @@ void MG3_BT_MapSuperShambler (float xPart)
 		t0 = t0 && t1;
 		t0 = t0 && (relays >= 1.0f);
 		// sprintf("map8's super shambler (%g health, health_target %s: %g relays)", s.health, s.health_target, relays));
-		QBUILTIN(qb::sprintf, QSTR(63628, "map8's super shambler (%g health, health_target %s: %g relay..."), E(s)->health, E(s)->health_target.bits (), relays);
+		bi::sprintf (QSTRS(63628, "map8's super shambler (%g health, health_target %s: %g relay..."), E(s)->health, E(s)->health_target.bits (), relays);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// s.enemy = p;
 		Ent (s).set (&qfields::enemy, Ent (p));
@@ -1819,7 +1806,7 @@ void MG3_BT_MapSuperShambler (float xPart)
 		// float left = 0;
 		left = 0.0f;
 		// r = find(world, targetname, s.health_target);
-		r = QBUILTINI(qb::find, G->world, fld::targetname, E(s)->health_target.bits ());
+		r = bi::find (G->world, fld::targetname, E(s)->health_target).ofs ();
 		// while(r) { if(r.classname == "trigger_health_relay") left++; r = find(r, targetname, s.health_target); }
 		for (;;)
 		{
@@ -1829,11 +1816,11 @@ void MG3_BT_MapSuperShambler (float xPart)
 			{
 				left = left + 1.0f;
 			}
-			r = QBUILTINI(qb::find, r, fld::targetname, E(s)->health_target.bits ());
+			r = bi::find (Ent (r), fld::targetname, E(s)->health_target).ofs ();
 		}
 		// VR_Test_Check(s.health == 899 && left < relays, sprintf("hurt to %g: %g of its %g relays fired", s.health, relays - left, relays));
 		t0 = (E(s)->health == 899.0f) && (left < relays);
-		QBUILTIN(qb::sprintf, QSTR(63630, "hurt to %g: %g of its %g relays fired"), E(s)->health, relays - left, relays);
+		bi::sprintf (QSTRS(63630, "hurt to %g: %g of its %g relays fired"), E(s)->health, relays - left, relays);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// else
 		// VR_Test_Check(s.health == 899 && s.takedamage && s.model == "owned/mg3/progs/shambler_blood.mdl" && s.th_die == supsham_die,
@@ -1853,7 +1840,7 @@ void MG3_BT_MapSuperShambler (float xPart)
 		}
 		t0 = t0 && t1;
 		// sprintf("after the load: %g health, its model and death", s.health));
-		QBUILTIN(qb::sprintf, QSTR(63631, "after the load: %g health, its model and death"), E(s)->health);
+		bi::sprintf (QSTRS(63631, "after the load: %g health, its model and death"), E(s)->health);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// mg3bt_k = killed_monsters;
 		G->mg3bt_k = G->killed_monsters;
@@ -1882,14 +1869,14 @@ float MG3_BT_Backpacks ()
 	// float n = 0;
 	n = 0.0f;
 	// entity e = find(world, model, "progs/backpack.mdl");
-	e = QBUILTINI(qb::find, G->world, fld::model, QSTR(54033, "progs/backpack.mdl"));
+	e = bi::find (G->world, fld::model, QSTRS(54033, "progs/backpack.mdl")).ofs ();
 	// while(e) { n++; e = find(e, model, "progs/backpack.mdl"); }
 	for (;;)
 	{
 		frame.loop ();
 		if (!e) break;
 		n = n + 1.0f;
-		e = QBUILTINI(qb::find, e, fld::model, QSTR(54033, "progs/backpack.mdl"));
+		e = bi::find (Ent (e), fld::model, QSTRS(54033, "progs/backpack.mdl")).ofs ();
 	}
 	// return n;
 	return n;
@@ -1919,7 +1906,7 @@ float MG3_BT_Flinches (int m, float n, float xDamage)
 		game::self ().set (&qfields::think, G->SUB_Null);
 		// self.th_pain(VR_Player(), xDamage);
 		t0 = E(G->self)->th_pain.bits ();
-		QCALLD(QI(t0), QBUILTINF(qb::find, G->world, fld::classname, QSTR(53483, "player")), xDamage);
+		QCALLD(QI(t0), bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits (), xDamage);
 		// if(self.think != SUB_Null) flinched++;
 		if (E(G->self)->think != G->SUB_Null)
 		{
@@ -1947,7 +1934,7 @@ void MG3_BT_StockStep ()
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int p, oldself, g_, en, ternary, z, d, ternary_77515, s, ternary_77521, e2, h, k, newest, ball, ternary_77533, ternary_77536, ternary_77537;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// float mg3 = MG3_Campaign();
@@ -1964,7 +1951,7 @@ void MG3_BT_StockStep ()
 		// p.flags = p.flags | FL_GODMODE;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 		// dprint(sprintf("mg3btest: stock monsters: campaign 5 %g, skill %g, Bloody Nightmare %g\n", mg3, skill, bn));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63632, "mg3btest: stock monsters: campaign 5 %g, skill %g, Bloody Ni..."), mg3, G->skill, bn));
+		bi::dprint (bi::sprintf (QSTRS(63632, "mg3btest: stock monsters: campaign 5 %g, skill %g, Bloody Ni..."), mg3, G->skill, bn));
 		// float packs = MG3_BT_Backpacks();
 		packs = qc::MG3_BT_Backpacks();
 		// entity g = MG3_BT_Spawn(p, 0, 120, -60, 0);
@@ -1979,7 +1966,7 @@ void MG3_BT_StockStep ()
 		F(OFS_RETURN) = qc::MG3_BT_Backpacks();
 		t0 = F(OFS_RETURN) == (packs + (!mg3));
 		t1 = QI(qc::MG3_BT_Backpacks() - packs);
-		QBUILTIN(qb::sprintf, QSTR(63633, "a grunt's backpack: %g (campaign 5: none)"), t1);
+		bi::sprintf (QSTRS(63633, "a grunt's backpack: %g (campaign 5: none)"), t1);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// float f1 = MG3_BT_Flinches(g, 20, 1);
 		f1 = qc::MG3_BT_Flinches(g_, 20.0f, 1.0f);
@@ -1996,11 +1983,11 @@ void MG3_BT_StockStep ()
 		{
 			ternary = QI((f1 >= 15.0f) && (f2 >= 15.0f));
 		}
-		QBUILTIN(qb::sprintf, QSTR(63634, "light blows: the grunt flinched %g of 20, the enforcer %g"), f1, f2);
+		bi::sprintf (QSTRS(63634, "light blows: the grunt flinched %g of 20, the enforcer %g"), f1, f2);
 		qc::VR_Test_Check(QF(ternary), QI(F(OFS_RETURN)));
 		// remove(g); remove(en);
-		QBUILTIN(qb::remove, g_);
-		QBUILTIN(qb::remove, en);
+		bi::remove (Ent (g_));
+		bi::remove (Ent (en));
 		// entity z = MG3_BT_Spawn(p, 2, 120, 0, 0);
 		z = qc::MG3_BT_Spawn(p, 2.0f, 120.0f, 0.0f, 0.0f);
 		// entity d = MG3_BT_Spawn(p, 9, 160, 0, 0);
@@ -2049,11 +2036,11 @@ void MG3_BT_StockStep ()
 			ternary_77515 = QI(G->TRUE_);
 			// sprintf("the nightmare pain rest: the fiend's %g s, the zombie's %g s", dr, zr));
 		}
-		QBUILTIN(qb::sprintf, QSTR(63636, "the nightmare pain rest: the fiend's %g s, the zombie's %g s"), dr, zr);
+		bi::sprintf (QSTRS(63636, "the nightmare pain rest: the fiend's %g s, the zombie's %g s"), dr, zr);
 		qc::VR_Test_Check(QF(ternary_77515), QI(F(OFS_RETURN)));
 		// remove(mg3bt_a); remove(mg3bt_b);
-		QBUILTIN(qb::remove, G->mg3bt_a);
-		QBUILTIN(qb::remove, G->mg3bt_b);
+		bi::remove (G->mg3bt_a);
+		bi::remove (G->mg3bt_b);
 		// entity s = MG3_BT_Spawn(p, 3, 200, 0, 0);
 		s = qc::MG3_BT_Spawn(p, 3.0f, 200.0f, 0.0f, 0.0f);
 		// self = s;
@@ -2110,10 +2097,10 @@ void MG3_BT_StockStep ()
 			ternary_77521 = QI(!cast);
 			// sprintf("the shambler's lightning after %g blows (cast %g)", calls, cast));
 		}
-		QBUILTIN(qb::sprintf, QSTR(63637, "the shambler's lightning after %g blows (cast %g)"), calls, cast);
+		bi::sprintf (QSTRS(63637, "the shambler's lightning after %g blows (cast %g)"), calls, cast);
 		qc::VR_Test_Check(QF(ternary_77521), QI(F(OFS_RETURN)));
 		// remove(s);
-		QBUILTIN(qb::remove, s);
+		bi::remove (Ent (s));
 		// mg3bt_a = MG3_BT_Spawn(p, 10, 300, 0, 0);
 		G->mg3bt_a = Ent (qc::MG3_BT_Spawn(p, 10.0f, 300.0f, 0.0f, 0.0f));
 		// mg3bt_a.enemy = p;
@@ -2135,10 +2122,10 @@ void MG3_BT_StockStep ()
 		// VR_Test_Check(mg3_bn_extra - mg3bt_n == bn, sprintf("the enforcer's shot: %g more lasers", mg3_bn_extra - mg3bt_n));
 		t0 = (G->mg3_bn_extra - G->mg3bt_n) == bn;
 		t1 = QI(G->mg3_bn_extra - G->mg3bt_n);
-		QBUILTIN(qb::sprintf, QSTR(63638, "the enforcer's shot: %g more lasers"), t1);
+		bi::sprintf (QSTRS(63638, "the enforcer's shot: %g more lasers"), t1);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// remove(e2);
-		QBUILTIN(qb::remove, e2);
+		bi::remove (Ent (e2));
 		// entity h = MG3_BT_Spawn(p, 6, 200, 80, 0);
 		h = qc::MG3_BT_Spawn(p, 6.0f, 200.0f, 80.0f, 0.0f);
 		// h.enemy = p;
@@ -2148,7 +2135,7 @@ void MG3_BT_StockStep ()
 		qc::hknight_shot(0.0f);
 		G->self = Ent (oldself);
 		// entity k = find(world, classname, "knightspike");
-		k = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55222, "knightspike"));
+		k = bi::find (G->world, fld::classname, QSTRS(55222, "knightspike")).ofs ();
 		// entity newest = world;
 		newest = G->world.ofs ();
 		// while(k) { if(k.owner == h) newest = k; k = find(k, classname, "knightspike"); }
@@ -2160,7 +2147,7 @@ void MG3_BT_StockStep ()
 			{
 				newest = k;
 			}
-			k = QBUILTINI(qb::find, k, fld::classname, QSTR(55222, "knightspike"));
+			k = bi::find (Ent (k), fld::classname, QSTRS(55222, "knightspike")).ofs ();
 		}
 		// VR_Test_Check((newest != world) && fabs(vlen(newest.velocity) - (bn ? 500 : 300)) < 1, sprintf("the death knight's spike: %g a second", vlen(newest.velocity)));
 		t0 = newest != G->world.ofs ();
@@ -2179,10 +2166,10 @@ void MG3_BT_StockStep ()
 		}
 		t0 = t0 && QF(t1);
 		F(OFS_RETURN) = qbi::vlen(E(newest)->velocity);
-		QBUILTIN(qb::sprintf, QSTR(63639, "the death knight's spike: %g a second"), F(OFS_RETURN));
+		bi::sprintf (QSTRS(63639, "the death knight's spike: %g a second"), F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// remove(h);
-		QBUILTIN(qb::remove, h);
+		bi::remove (Ent (h));
 		// mg3bt_b = MG3_BT_Spawn(p, 4, 200, 0, 64);
 		G->mg3bt_b = Ent (qc::MG3_BT_Spawn(p, 4.0f, 200.0f, 0.0f, 64.0f));
 		// mg3bt_b.enemy = p;
@@ -2205,7 +2192,7 @@ void MG3_BT_StockStep ()
 	if (G->mg3bt_step == 72.0f)
 	{
 		// entity ball = find(world, classname, "shal_missile");
-		ball = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62028, "shal_missile"));
+		ball = bi::find (G->world, fld::classname, QSTRS(62028, "shal_missile")).ofs ();
 		// if(mg3)
 		if (mg3 != 0.0f)
 		{
@@ -2242,11 +2229,11 @@ void MG3_BT_StockStep ()
 				// VR_Test_Check(steered, sprintf("the vore's ball steers every 0.1 s at %g (%s)", vlen(ball.velocity), ball.classname));
 			}
 			F(OFS_RETURN) = qbi::vlen(E(ball)->velocity);
-			QBUILTIN(qb::sprintf, QSTR(63640, "the vore's ball steers every 0.1 s at %g (%s)"), F(OFS_RETURN), E(ball)->classname.bits ());
+			bi::sprintf (QSTRS(63640, "the vore's ball steers every 0.1 s at %g (%s)"), F(OFS_RETURN), E(ball)->classname.bits ());
 			qc::VR_Test_Check(steered, QI(F(OFS_RETURN)));
 		}
 		// remove(mg3bt_a);
-		QBUILTIN(qb::remove, G->mg3bt_a);
+		bi::remove (G->mg3bt_a);
 		// mg3bt_step = 73; mg3bt_next = time + 1.2;
 		G->mg3bt_step = 73.0f;
 		G->mg3bt_next = G->time + 1.20000005f;
@@ -2267,10 +2254,10 @@ void MG3_BT_StockStep ()
 		{
 			ternary_77533 = QI(wiz == 0.0f);
 		}
-		QBUILTIN(qb::sprintf, QSTR(63641, "the scrag's six spikes brought %g more"), wiz);
+		bi::sprintf (QSTRS(63641, "the scrag's six spikes brought %g more"), wiz);
 		qc::VR_Test_Check(QF(ternary_77533), QI(F(OFS_RETURN)));
 		// remove(mg3bt_b);
-		QBUILTIN(qb::remove, G->mg3bt_b);
+		bi::remove (G->mg3bt_b);
 		// mg3bt_a = MG3_BT_Spawn(p, 1, 250, 0, 0); // (an ogre: started, then its volleys)
 		G->mg3bt_a = Ent (qc::MG3_BT_Spawn(p, 1.0f, 250.0f, 0.0f, 0.0f));
 		// mg3bt_step = 74; mg3bt_next = time + 1;
@@ -2327,14 +2314,14 @@ void MG3_BT_StockStep ()
 		}
 		t0 = t0 == ternary_77535;
 		t1 = QI(G->mg3_bn_extra - G->mg3bt_n);
-		QBUILTIN(qb::sprintf, QSTR(63642, "the ogre's burst: %g more grenades"), t1);
+		bi::sprintf (QSTRS(63642, "the ogre's burst: %g more grenades"), t1);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// remove(mg3bt_a);
-		QBUILTIN(qb::remove, G->mg3bt_a);
+		bi::remove (G->mg3bt_a);
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// setorigin(self, p.origin + '96 0 32');
-		QBUILTIN(qb::setorigin, G->self, E(p)->origin + glm::vec3(96.0f, 0.0f, 32.0f));
+		bi::setorigin (G->self, E(p)->origin + glm::vec3(96.0f, 0.0f, 32.0f));
 		// self.classname = "monster_zombie";
 		game::self ().set (&qfields::classname, game::Str (QSTR(53635, "monster_zombie")));
 		// self.spawnflags = MG3_ZOMBIE_HANGING;
@@ -2344,9 +2331,9 @@ void MG3_BT_StockStep ()
 		// mg3bt_a = self;
 		G->mg3bt_a = G->self;
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// setorigin(self, p.origin + '96 64 0');
-		QBUILTIN(qb::setorigin, G->self, E(p)->origin + glm::vec3(96.0f, 64.0f, 0.0f));
+		bi::setorigin (G->self, E(p)->origin + glm::vec3(96.0f, 64.0f, 0.0f));
 		// self.classname = "monster_zombie";
 		game::self ().set (&qfields::classname, game::Str (QSTR(53635, "monster_zombie")));
 		// self.spawnflags = MG3_ZOMBIE_CLOSE_THROW;
@@ -2457,9 +2444,9 @@ void MG3_BestiaryTestFrame ()
 		return;
 	}
 	// cvar_set("vr_mg3_btest", "0");
-	QBUILTIN(qb::cvar_set, QSTR(52671, "vr_mg3_btest"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(52671, "vr_mg3_btest"), QSTRS(53525, "0"));
 	// if(!VR_Player()) return;
-	t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	t0 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits ();
 	if (!QI(t0))
 	{
 		return;
@@ -2480,7 +2467,7 @@ void MG3_BestiaryTestFrame ()
 		t0 = qc::MG3_Orb_Available();
 		if (!QI(t0))
 		{
-			QBUILTIN(qb::dprint, QSTR(63651, "mg3btest: the Dawn of the Machine data is not there (no orb)..."));
+			bi::dprint (QSTRS(63651, "mg3btest: the Dawn of the Machine data is not there (no orb)..."));
 			// else { mg3bt_step = 1; mg3bt_next = time; }
 		}
 		else
@@ -2515,7 +2502,7 @@ void MG3_BestiaryTestFrame ()
 		break;
 	case 11:
 		G->serverflags = (float)((int)G->serverflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
-		QBUILTIN(qb::dprint, QSTR(63652, "mg3btest: Bloody Nightmare on (serverflags 64)\n"));
+		bi::dprint (QSTRS(63652, "mg3btest: Bloody Nightmare on (serverflags 64)\n"));
 		// else if(request == 9) MG3_BT_MapSuperShambler(2);
 		break;
 	case 9:
@@ -2536,7 +2523,7 @@ void MG3_BestiaryTestFrame ()
 		t0 = qc::MG3_LavaMan_Available();
 		if (!QI(t0))
 		{
-			QBUILTIN(qb::dprint, QSTR(63653, "mg3btest: the Dawn of the Machine data is not there (no lava..."));
+			bi::dprint (QSTRS(63653, "mg3btest: the Dawn of the Machine data is not there (no lava..."));
 			// else { mg3bt_step = 30; mg3bt_next = time; }
 		}
 		else

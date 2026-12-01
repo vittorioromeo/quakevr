@@ -17,7 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -32,6 +31,7 @@ constexpr int func_oncount = 6502;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -98,7 +98,7 @@ void counter_think ()
 				return;
 			}
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 		}
 		// };
 	}
@@ -225,8 +225,7 @@ void func_counter ()
 		self.set (&qfields::wait, 1.0f);
 	}
 	// self.count = floor(self.count);
-	F(OFS_RETURN) = qbi::floor(self->count);
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qbi::floor(self->count));
 	// if(self.count <= 0)
 	if (self->count <= 0.0f)
 	{
@@ -287,8 +286,7 @@ void func_oncount ()
 	const FnFrame frame (fnum::func_oncount);
 	const Ent self = game::self ();
 	// self.count = floor(self.count);
-	F(OFS_RETURN) = qbi::floor(self->count);
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qbi::floor(self->count));
 	// if(self.count <= 0)
 	if (self->count <= 0.0f)
 	{

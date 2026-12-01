@@ -21,14 +21,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int precache_model = 19;
-constexpr int setmodel = 4;
-constexpr int makestatic = 47;
-constexpr int find = 17;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int objerror = 10;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -44,6 +36,8 @@ constexpr int trigger_explosion = 7939;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -67,9 +61,9 @@ void light_lantern ()
 		return;
 	}
 	// precache_model("progs/lantern.mdl");
-	QBUILTIN(qb::precache_model, QSTR(58132, "progs/lantern.mdl"));
+	bi::precache_model (QSTRS(58132, "progs/lantern.mdl"));
 	// setmodel(self, "progs/lantern.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(58132, "progs/lantern.mdl"));
+	bi::setmodel (G->self, QSTRS(58132, "progs/lantern.mdl"));
 	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
@@ -79,7 +73,7 @@ void light_lantern ()
 		return;
 	}
 	// makestatic (self);
-	QBUILTIN(qb::makestatic, G->self);
+	bi::makestatic (G->self);
 	// };
 }
 
@@ -101,9 +95,9 @@ void light_candle ()
 		return;
 	}
 	// precache_model("progs/candle.mdl");
-	QBUILTIN(qb::precache_model, QSTR(58131, "progs/candle.mdl"));
+	bi::precache_model (QSTRS(58131, "progs/candle.mdl"));
 	// setmodel(self, "progs/candle.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(58131, "progs/candle.mdl"));
+	bi::setmodel (G->self, QSTRS(58131, "progs/candle.mdl"));
 	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
@@ -115,7 +109,7 @@ void light_candle ()
 	// VR_FireSpot(3); // QVR: its flame turns nails into lava nails (vr_burning.qc VR_Burn_NailCheck)
 	qc::VR_FireSpot(3.0f);
 	// makestatic (self);
-	QBUILTIN(qb::makestatic, G->self);
+	bi::makestatic (G->self);
 	// };
 }
 
@@ -155,7 +149,7 @@ void rubble_throw ()
 	int rubble;
 	glm::vec3 throw_;
 	// rubble = find(world, targetname, self.target);
-	rubble = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	rubble = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// throw = normalize(rubble.origin - self.origin);
 	throw_ = qbi::normalize(E(rubble)->origin - self->origin);
 	// throw_x = throw_x + (random() * 0.2) - 0.1;
@@ -168,7 +162,7 @@ void rubble_throw ()
 	t3 = qbi::random() * 0.200000003f;
 	throw_.z = (throw_.z + t3) - 0.100000001f;
 	// rubble = spawn();
-	rubble = QBUILTINI(qb::spawn);
+	rubble = bi::spawn ().ofs ();
 	// rubble.owner = self;
 	Ent (rubble).set (&qfields::owner, G->self);
 	// rubble.classname = "rubble";
@@ -180,12 +174,11 @@ void rubble_throw ()
 	// rubble.velocity = throw * 300;
 	Ent (rubble).set (&qfields::velocity, throw_ * 300.0f);
 	// setmodel(rubble, VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
-	I(OFS_RETURN) = qc::VR_ModelOr(QSTR(62442, "progs/rubble.mdl"), QSTR(55056, "progs/vr_rock4.mdl"));
-	QBUILTIN(qb::setmodel, rubble, F(OFS_RETURN));
+	bi::setmodel (Ent (rubble), Str (QI (QF (qc::VR_ModelOr(QSTR(62442, "progs/rubble.mdl"), QSTR(55056, "progs/vr_rock4.mdl"))))));
 	// setsize(rubble, '-16 -16 -16', '16 16 16');
-	QBUILTIN(qb::setsize, rubble, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
+	bi::setsize (Ent (rubble), glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// setorigin(rubble, self.origin);
-	QBUILTIN(qb::setorigin, rubble, self->origin);
+	bi::setorigin (Ent (rubble), self->origin);
 	// rubble.touch = rubble_touch;
 	Ent (rubble).set (&qfields::touch, G->rubble_touch);
 	// rubble.think = SUB_Remove;
@@ -251,12 +244,12 @@ void rubble_generator ()
 	const FnFrame frame (fnum::rubble_generator);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
-	QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(62442, "progs/rubble.mdl"), QSTR(55056, "progs/vr_rock4.mdl"))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(62442, "progs/rubble.mdl"), QSTR(55056, "progs/vr_rock4.mdl"))))));
 	// if(!self.target)
 	if (QCPP_SNOT(self->target))
 	{
 		// objerror ("rubble_generator has no target!");
-		QBUILTIN(qb::objerror, QSTR(62443, "rubble_generator has no target!"));
+		bi::objerror (QSTRS(62443, "rubble_generator has no target!"));
 	}
 	// if(!self.delay)
 	if (!QI(self->delay))
@@ -338,7 +331,7 @@ void trigger_explosion ()
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setorigin(self, self.origin);    // make sure it links into the world
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// };
 }
 } // namespace qc

@@ -17,15 +17,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int find = 17;
-constexpr int worldtext_hsettext = 245;
-constexpr int remove = 14;
-constexpr int worldtext_hmake = 244;
-constexpr int worldtext_hsetpos = 248;
-constexpr int worldtext_hsetangles = 249;
-constexpr int worldtext_hsethalign = 259;
-constexpr int worldtext_hsetscale = 260;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -39,6 +30,8 @@ constexpr int info_arena_banner = 20756;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -151,7 +144,7 @@ int VR_ARENA_BannerText ()
 	}
 	t0 = qc::VR_ARENA_BannerValue(show);
 	F(OFS_RETURN) = qc::VR_ARENA_BannerSeconds();
-	return QBUILTINI(qb::sprintf, QSTR(72401, "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"), G->ar_wave, ternary, show, t0, G->ar_plan_n, F(OFS_RETURN), G->ar_score);
+	return bi::sprintf (QSTRS(72401, "{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}"), G->ar_wave, ternary, show, t0, G->ar_plan_n, F(OFS_RETURN), G->ar_score).id ();
 }
 
 // vr_arena_banners.qc:75
@@ -245,16 +238,16 @@ void VR_ARENA_BannerFrame ()
 	}
 	text = ternary_77505;
 	// entity e = find(world, classname, "info_arena_banner");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(72402, "info_arena_banner"));
+	e = bi::find (G->world, fld::classname, QSTRS(72402, "info_arena_banner")).ofs ();
 	// while(e)
 	for (;;)
 	{
 		frame.loop ();
 		if (!e) break;
 		// worldtext_hsettext(e.ar_banner_h, text);
-		QBUILTIN(qb::worldtext_hsettext, E(e)->ar_banner_h, text);
+		bi::worldtext_hsettext (E(e)->ar_banner_h, Str (text));
 		// e = find(e, classname, "info_arena_banner");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(72402, "info_arena_banner"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(72402, "info_arena_banner")).ofs ();
 	}
 	// }
 	// }
@@ -276,18 +269,17 @@ void info_arena_banner ()
 	// if(!ar_mgr) { remove(self); return; }
 	if (!G->ar_mgr)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// self.ar_banner_h = worldtext_hmake();
-	QBUILTIN(qb::worldtext_hmake);
-	self.set (&qfields::ar_banner_h, F(OFS_RETURN));
+	self.set (&qfields::ar_banner_h, bi::worldtext_hmake ());
 	// worldtext_hsetpos(self.ar_banner_h, self.origin);
-	QBUILTIN(qb::worldtext_hsetpos, self->ar_banner_h, self->origin);
+	bi::worldtext_hsetpos (self->ar_banner_h, self->origin);
 	// worldtext_hsetangles(self.ar_banner_h, self.angles + '0 180 0');
-	QBUILTIN(qb::worldtext_hsetangles, self->ar_banner_h, self->angles + glm::vec3(0.0f, 180.0f, 0.0f));
+	bi::worldtext_hsetangles (self->ar_banner_h, self->angles + glm::vec3(0.0f, 180.0f, 0.0f));
 	// worldtext_hsethalign(self.ar_banner_h, 1);
-	QBUILTIN(qb::worldtext_hsethalign, self->ar_banner_h, 1.0f);
+	bi::worldtext_hsethalign (self->ar_banner_h, 1.0f);
 	// worldtext_hsetscale(self.ar_banner_h, self.worldtext_scale != 0 ? self.worldtext_scale : AR_BANNER_SCALE);
 	if (self->worldtext_scale != 0.0f)
 	{
@@ -297,7 +289,7 @@ void info_arena_banner ()
 	{
 		ternary = 2.20000005f;
 	}
-	QBUILTIN(qb::worldtext_hsetscale, self->ar_banner_h, ternary);
+	bi::worldtext_hsetscale (self->ar_banner_h, ternary);
 	// ar_banner_n = ar_banner_n + 1;
 	G->ar_banner_n = G->ar_banner_n + 1.0f;
 	// }

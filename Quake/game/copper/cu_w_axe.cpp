@@ -21,7 +21,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -36,6 +35,7 @@ constexpr int cu_W_FireAxe = 22091;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -47,12 +47,7 @@ void cu_W_AxeWhiffSound ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeWhiffSound);
 	// sound (self, cu_CHAN_OTHER, "weapons/ax1.wav", 1, cu_ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->QVR_HS_RIGHT_HIP_HOLSTER_;
-	I(OFS_PARM2) = QSTR(54512, "weapons/ax1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(792917, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTR(54512, "weapons/ax1.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -179,7 +174,7 @@ void cu_W_FireAxe ()
 		return;
 	}
 	// makevectors (self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// cu_source = self.origin + self.view_ofs;//'0 0 16';
 	cu_source = E(G->self)->origin + E(G->self)->view_ofs;
 	// cu_traceline2(cu_source, cu_source + v_forward * (64), self, 0);

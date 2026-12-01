@@ -18,9 +18,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
-constexpr int find = 17;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +34,7 @@ constexpr int ad_trigger_monsterpassivestate = 10110;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -224,7 +222,7 @@ float ad_check_passivestate_system (int ad_targ)
 		if (E(ad_targ)->ad_passive_resethp != 0.0f)
 		{
 			// dprint("\b[MONSTER]\b Passive HP reset!\n");
-			QBUILTIN(qb::dprint, QSTR(67577, "......... Passive HP reset!\n"));
+			bi::dprint (QSTRS(67577, "......... Passive HP reset!\n"));
 			// ad_targ.health = ad_targ.max_health;
 			Ent (ad_targ).set (&qfields::health, E(ad_targ)->max_health);
 		}
@@ -242,8 +240,7 @@ float ad_check_passivestate_system (int ad_targ)
 		if (QI(QCPP_SNE(E(ad_targ)->target, QSTR(53425, ""))))
 		{
 			// ad_targ.ad_movetarget = find(world, targetname, ad_targ.target);
-			QBUILTIN(qb::find, G->world, fld::targetname, E(ad_targ)->target.bits ());
-			Ent (ad_targ).set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+			Ent (ad_targ).set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, E(ad_targ)->target));
 		}
 		// if (ad_targ.ad_movetarget.ad_classtype == ad_CT_PATHCORNER) {
 		if (E(E(ad_targ)->ad_movetarget)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -333,8 +330,7 @@ void ad_trigger_monsterpassivestate_use ()
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -343,8 +339,7 @@ void ad_trigger_monsterpassivestate_use ()
 		// ad_change_passivestate(self.enemy, self.state);
 		qc::ad_change_passivestate(QI(self->enemy.bits ()), self->state);
 		// self.enemy = find (self.enemy, targetname, self.target);
-		QBUILTIN(qb::find, self->enemy.bits (), fld::targetname, self->target.bits ());
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::targetname, self->target));
 	}
 	// }
 	// if (self.wait < 0) self.ad_estate = ad_ESTATE_OFF;
@@ -369,9 +364,9 @@ void ad_trigger_monsterpassivestate ()
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		// dprint("\b[MON_PASSIVESTATE]\b No target set, removing\n");
-		QBUILTIN(qb::dprint, QSTR(67578, ".................. No target set, removing\n"));
+		bi::dprint (QSTRS(67578, ".................. No target set, removing\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// if (self.state < -1 || self.state > 1) self.state = 0;
 	t0 = QI(self->state < -1.0f);

@@ -22,13 +22,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int cvar_set = 49;
-constexpr int ftos = 23;
-constexpr int find = 17;
-constexpr int bprint = 21;
-constexpr int dprint = 22;
-constexpr int sprintf = 65;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -44,6 +37,8 @@ constexpr int VR_AmmoColor_TestFrame = 21734;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -187,8 +182,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 	Ent (p).set (&qfields::ammo_nails, 100.0f);
 	Ent (p).set (&qfields::ammo_shells, 100.0f);
 	// VRGiveEntWeapon(p, xHand, VR_ACT_Wid(g), 0, 0);
-	F(OFS_RETURN) = qc::VR_ACT_Wid(g_);
-	qc::VRGiveEntWeapon(p, xHand, F(OFS_RETURN), 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(p, xHand, qc::VR_ACT_Wid(g_), 0.0f, 0.0f);
 	// if(g == 4)
 	if (g_ == 4.0f)
 	{
@@ -239,26 +233,21 @@ void VR_ACT_End ()
 	// if(vr_act_prop != world) { remove(vr_act_prop); vr_act_prop = world; }
 	if (G->vr_act_prop != G->world)
 	{
-		QBUILTIN(qb::remove, G->vr_act_prop);
+		bi::remove (G->vr_act_prop);
 		G->vr_act_prop = G->world;
 	}
 	// cvar_set("vr_ammo_color_probe", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(75639, "vr_ammo_color_probe"), QSTR(54936, "-1"));
+	bi::cvar_set (QSTRS(75639, "vr_ammo_color_probe"), QSTRS(54936, "-1"));
 	// cvar_set("vr_ammo_color_warn", ftos(vr_act_warn));
-	QBUILTIN(qb::ftos, G->vr_act_warn);
-	QBUILTIN(qb::cvar_set, QSTR(51549, "vr_ammo_color_warn"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51549, "vr_ammo_color_warn"), Str (QI (bi::ftos (G->vr_act_warn).bits ())));
 	// cvar_set("vr_ammo_color_debug", ftos(vr_act_debug));
-	QBUILTIN(qb::ftos, G->vr_act_debug);
-	QBUILTIN(qb::cvar_set, QSTR(51544, "vr_ammo_color_debug"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51544, "vr_ammo_color_debug"), Str (QI (bi::ftos (G->vr_act_debug).bits ())));
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_act_grip));
-	QBUILTIN(qb::ftos, G->vr_act_grip);
-	QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_act_grip).bits ())));
 	// cvar_set("vr_wofs_wpntxtmode_37", ftos(vr_act_npText));
-	QBUILTIN(qb::ftos, G->vr_act_npText);
-	QBUILTIN(qb::cvar_set, QSTR(53394, "vr_wofs_wpntxtmode_37"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(53394, "vr_wofs_wpntxtmode_37"), Str (QI (bi::ftos (G->vr_act_npText).bits ())));
 	// cvar_set("vr_wofs_wpntxtmode_39", ftos(vr_act_rvText));
-	QBUILTIN(qb::ftos, G->vr_act_rvText);
-	QBUILTIN(qb::cvar_set, QSTR(53395, "vr_wofs_wpntxtmode_39"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(53395, "vr_wofs_wpntxtmode_39"), Str (QI (bi::ftos (G->vr_act_rvText).bits ())));
 	// vr_act_case = -1;
 	G->vr_act_case = -1.0f;
 	// };
@@ -294,7 +283,7 @@ void VR_ACT_Start ()
 	{
 		ternary = QSTR(53525, "0");
 	}
-	QBUILTIN(qb::cvar_set, QSTR(51549, "vr_ammo_color_warn"), ternary);
+	bi::cvar_set (QSTRS(51549, "vr_ammo_color_warn"), Str (ternary));
 	// vr_act_hand = (c == 15 || c == 16) ? cVR_OffHand : cVR_MainHand;
 	if ((c == 15.0f) || (c == 16.0f))
 	{
@@ -326,19 +315,19 @@ void VR_ACT_Start ()
 	// if(vr_act_prop != world) { remove(vr_act_prop); vr_act_prop = world; }
 	if (G->vr_act_prop != G->world)
 	{
-		QBUILTIN(qb::remove, G->vr_act_prop);
+		bi::remove (G->vr_act_prop);
 		G->vr_act_prop = G->world;
 	}
 	// cvar_set("vr_ammo_color_probe", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(75639, "vr_ammo_color_probe"), QSTR(54936, "-1"));
+	bi::cvar_set (QSTRS(75639, "vr_ammo_color_probe"), QSTRS(54936, "-1"));
 	// cvar_set("vr_ammo_color_seen", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(51545, "vr_ammo_color_seen"), QSTR(54936, "-1"));
+	bi::cvar_set (QSTRS(51545, "vr_ammo_color_seen"), QSTRS(54936, "-1"));
 	// cvar_set("vr_ammo_color_seen2", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(51546, "vr_ammo_color_seen2"), QSTR(54936, "-1"));
+	bi::cvar_set (QSTRS(51546, "vr_ammo_color_seen2"), QSTRS(54936, "-1"));
 	// cvar_set("vr_ammo_color_seen3", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(51547, "vr_ammo_color_seen3"), QSTR(54936, "-1"));
+	bi::cvar_set (QSTRS(51547, "vr_ammo_color_seen3"), QSTRS(54936, "-1"));
 	// cvar_set("vr_ammo_color_seen4", "-1");
-	QBUILTIN(qb::cvar_set, QSTR(51548, "vr_ammo_color_seen4"), QSTR(54936, "-1"));
+	bi::cvar_set (QSTRS(51548, "vr_ammo_color_seen4"), QSTRS(54936, "-1"));
 	// entity p = vr_act_player;
 	p = G->vr_act_player.ofs ();
 	// if(vr_act_mode == 2)
@@ -400,7 +389,7 @@ void VR_ACT_Start ()
 		// self = os;
 		G->self = Ent (os);
 		// cvar_set("vr_ammo_color_probe", "2"); // (the left hip's stat: body::LeftHip)
-		QBUILTIN(qb::cvar_set, QSTR(75639, "vr_ammo_color_probe"), QSTR(54925, "2"));
+		bi::cvar_set (QSTRS(75639, "vr_ammo_color_probe"), QSTRS(54925, "2"));
 	}
 	// if(g == 4 && vr_act_size <= 2)
 	if ((g_ == 4.0f) && (G->vr_act_size <= 2.0f))
@@ -454,13 +443,13 @@ void VR_AmmoColor_TestFrame ()
 	if (req != 0.0f)
 	{
 		// cvar_set("vr_ammocolor_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51554, "vr_ammocolor_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51554, "vr_ammocolor_test"), QSTRS(53525, "0"));
 		// vr_act_player = VR_Player();
-		G->vr_act_player = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
+		G->vr_act_player = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
 		// if(!vr_act_player) { bprint("ammocolor: no player\n"); return; }
 		if (!G->vr_act_player)
 		{
-			QBUILTIN(qb::bprint, QSTR(75641, "ammocolor: no player\n"));
+			bi::bprint (QSTRS(75641, "ammocolor: no player\n"));
 			return;
 		}
 		// if(req == 2)
@@ -471,7 +460,7 @@ void VR_AmmoColor_TestFrame ()
 			// VR_ACT_Give(cVR_OffHand, 1, 2);
 			qc::VR_ACT_Give(G->cVR_OffHand, 1.0f, 2.0f);
 			// dprint("ammocolor: scene: a shotgun at a fifth in the main hand, an empty nailgun in the off hand\n");
-			QBUILTIN(qb::dprint, QSTR(75642, "ammocolor: scene: a shotgun at a fifth in the main hand, an ..."));
+			bi::dprint (QSTRS(75642, "ammocolor: scene: a shotgun at a fifth in the main hand, an ..."));
 			// return;
 			return;
 		}
@@ -481,7 +470,7 @@ void VR_AmmoColor_TestFrame ()
 			// VR_ACT_Give(cVR_MainHand, 1, 2);
 			qc::VR_ACT_Give(G->TRUE_, 1.0f, 2.0f);
 			// dprint("ammocolor: scene: an empty nailgun in the main hand\n");
-			QBUILTIN(qb::dprint, QSTR(75643, "ammocolor: scene: an empty nailgun in the main hand\n"));
+			bi::dprint (QSTRS(75643, "ammocolor: scene: an empty nailgun in the main hand\n"));
 			// return;
 			return;
 		}
@@ -494,17 +483,17 @@ void VR_AmmoColor_TestFrame ()
 		// vr_act_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
 		G->vr_act_grip = qbi::cvar_hget(G->cvarh_vr_weapon_grip_mode);
 		// cvar_set("vr_weapon_grip_mode", "1");
-		QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), QSTRS(54853, "1"));
 		// vr_act_npText = cvar_hget(cvarh_vr_wofs_wpntxtmode_37);
 		G->vr_act_npText = qbi::cvar_hget(G->cvarh_vr_wofs_wpntxtmode_37);
 		// vr_act_rvText = cvar_hget(cvarh_vr_wofs_wpntxtmode_39);
 		G->vr_act_rvText = qbi::cvar_hget(G->cvarh_vr_wofs_wpntxtmode_39);
 		// cvar_set("vr_wofs_wpntxtmode_37", "1");
-		QBUILTIN(qb::cvar_set, QSTR(53394, "vr_wofs_wpntxtmode_37"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(53394, "vr_wofs_wpntxtmode_37"), QSTRS(54853, "1"));
 		// cvar_set("vr_wofs_wpntxtmode_39", "1");
-		QBUILTIN(qb::cvar_set, QSTR(53395, "vr_wofs_wpntxtmode_39"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(53395, "vr_wofs_wpntxtmode_39"), QSTRS(54853, "1"));
 		// cvar_set("vr_ammo_color_debug", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51544, "vr_ammo_color_debug"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51544, "vr_ammo_color_debug"), QSTRS(54853, "1"));
 		// vr_act_case = 0;
 		G->vr_act_case = 0.0f;
 		// VR_ACT_Start();
@@ -573,7 +562,7 @@ void VR_AmmoColor_TestFrame ()
 		{
 			// VR_ACT_Name(VR_ACT_Gun(vr_act_case)), seen));
 			I(OFS_RETURN) = qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case));
-			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(75645, "ammocolor: FAIL case %g (%s): timed out, the readout at %g\n"), G->vr_act_case, F(OFS_RETURN), seen)));
+			qc::VR_Test_Print(QI(bi::sprintf (QSTRS(75645, "ammocolor: FAIL case %g (%s): timed out, the readout at %g\n"), G->vr_act_case, F(OFS_RETURN), seen).bits ()));
 			// vr_test_fail = vr_test_fail + 1;
 			G->vr_test_fail = G->vr_test_fail + 1.0f;
 			// else
@@ -585,9 +574,8 @@ void VR_AmmoColor_TestFrame ()
 	// float ok = state == vr_act_expect;
 	ok = state == G->vr_act_expect;
 	// string what = sprintf("case %g: %s, %s, %g of %g loaded", vr_act_case, VR_ACT_Name(VR_ACT_Gun(vr_act_case)),
-	I(OFS_RETURN) = qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case));
 	// vr_act_mode == 1 ? "holstered" : vr_act_mode == 2 ? "lying" : vr_act_hand == cVR_OffHand ? "off hand" : "main hand", vr_act_loaded, vr_act_size);
-	t1 = F(OFS_RETURN);
+	t1 = QF (qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case)));
 	if (G->vr_act_mode == 1.0f)
 	{
 		ternary_77511 = QSTR(75647, "holstered");
@@ -612,7 +600,7 @@ void VR_AmmoColor_TestFrame ()
 		}
 		ternary_77511 = ternary_77512;
 	}
-	what = QBUILTINI(qb::sprintf, QSTR(75646, "case %g: %s, %s, %g of %g loaded"), G->vr_act_case, t1, ternary_77511, G->vr_act_loaded, G->vr_act_size);
+	what = bi::sprintf (QSTRS(75646, "case %g: %s, %s, %g of %g loaded"), G->vr_act_case, t1, ternary_77511, G->vr_act_loaded, G->vr_act_size).id ();
 	// VR_Test_Print(sprintf("ammocolor: %s %s%s: state %g (want %g)\n", ok ? "PASS" : "FAIL", what,
 	if (ok != 0.0f)
 	{
@@ -632,7 +620,7 @@ void VR_AmmoColor_TestFrame ()
 	{
 		ternary_77515 = QSTR(75649, ", the option off");
 	}
-	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(75648, "ammocolor: %s %s%s: state %g (want %g)\n"), ternary_77514, what, ternary_77515, state, G->vr_act_expect)));
+	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(75648, "ammocolor: %s %s%s: state %g (want %g)\n"), ternary_77514, what, ternary_77515, state, G->vr_act_expect).bits ()));
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
 	// vr_act_case = vr_act_case + 1;

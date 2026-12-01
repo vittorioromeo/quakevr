@@ -21,14 +21,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int cvar_set = 49;
-constexpr int ftos = 23;
-constexpr int remove = 14;
-constexpr int makevectors = 2;
-constexpr int anglemod = 283;
-constexpr int vectoangles = 44;
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +29,8 @@ constexpr int VR_MeleeOnlyBotTest_Run = 9639;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -60,10 +54,9 @@ void VR_MeleeOnlyBotTest_Run ()
 	// float wasMelee = cvar_hget(cvarh_vr_run_startmelee);
 	wasMelee = qbi::cvar_hget(G->cvarh_vr_run_startmelee);
 	// cvar_set("vr_run_meleeonly", "1");
-	QBUILTIN(qb::cvar_set, QSTR(53060, "vr_run_meleeonly"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), QSTRS(54853, "1"));
 	// cvar_set("vr_run_startmelee", ftos(RUN_SM_DAGGER));
-	QBUILTIN(qb::ftos, G->TRUE_);
-	QBUILTIN(qb::cvar_set, QSTR(53065, "vr_run_startmelee"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (bi::ftos (G->TRUE_).bits ())));
 	// float f = ClientNextAvailable();
 	f = qc::ClientNextAvailable();
 	// VR_Test_Check(f != -1, "a client slot free for a bot (maxplayers 2 or more)");
@@ -72,11 +65,9 @@ void VR_MeleeOnlyBotTest_Run ()
 	if (f == -1.0f)
 	{
 		// cvar_set("vr_run_meleeonly", ftos(was));
-		QBUILTIN(qb::ftos, was);
-		QBUILTIN(qb::cvar_set, QSTR(53060, "vr_run_meleeonly"), F(OFS_RETURN));
+		bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), Str (QI (bi::ftos (was).bits ())));
 		// cvar_set("vr_run_startmelee", ftos(wasMelee));
-		QBUILTIN(qb::ftos, wasMelee);
-		QBUILTIN(qb::cvar_set, QSTR(53065, "vr_run_startmelee"), F(OFS_RETURN));
+		bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (bi::ftos (wasMelee).bits ())));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
@@ -148,7 +139,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// if(e != world) { remove(e); }
 	if (e != G->world.ofs ())
 	{
-		QBUILTIN(qb::remove, e);
+		bi::remove (Ent (e));
 	}
 	// e = VR_MOT_Make(bot, 3);
 	e = qc::VR_MOT_Make(bot, 3.0f);
@@ -162,7 +153,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// if(e != world) { remove(e); }
 	if (e != G->world.ofs ())
 	{
-		QBUILTIN(qb::remove, e);
+		bi::remove (Ent (e));
 	}
 	// e = VR_MOT_Make(bot, 0);
 	e = qc::VR_MOT_Make(bot, 0.0f);
@@ -183,7 +174,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// if(e.model != string_null) { remove(e); }
 	if (QI(QCPP_SNE(E(e)->model, G->string_null)))
 	{
-		QBUILTIN(qb::remove, e);
+		bi::remove (Ent (e));
 	}
 	// e = VR_MOT_Make(bot, 4);
 	e = qc::VR_MOT_Make(bot, 4.0f);
@@ -199,16 +190,15 @@ void VR_MeleeOnlyBotTest_Run ()
 	// if(e.model != string_null) { remove(e); }
 	if (QI(QCPP_SNE(E(e)->model, G->string_null)))
 	{
-		QBUILTIN(qb::remove, e);
+		bi::remove (Ent (e));
 	}
 	// bot_weapon_switch(-1);
 	qc::bot_weapon_switch(-1.0f);
 	// makevectors(bot.v_angle_y * '0 1 0');
-	QBUILTIN(qb::makevectors, E(bot)->v_angle.y * glm::vec3(0.0f, 1.0f, 0.0f));
+	bi::makevectors (E(bot)->v_angle.y * glm::vec3(0.0f, 1.0f, 0.0f));
 	// entity g = VR_Test_Spawn(bot, 0, bot.origin + v_forward * 48, anglemod(bot.v_angle_y + 180));
 	v0 = E(bot)->origin + (G->v_forward * 48.0f);
-	QBUILTIN(qb::anglemod, E(bot)->v_angle.y + 180.0f);
-	g_ = qc::VR_Test_Spawn(bot, 0.0f, v0, F(OFS_RETURN));
+	g_ = qc::VR_Test_Spawn(bot, 0.0f, v0, bi::anglemod (E(bot)->v_angle.y + 180.0f));
 	// VR_Test_Check(g != world, "a grunt spawned ahead of the bot");
 	qc::VR_Test_Check(float(g_ != G->world.ofs ()), QSTR(64265, "a grunt spawned ahead of the bot"));
 	// if(g != world)
@@ -225,7 +215,7 @@ void VR_MeleeOnlyBotTest_Run ()
 			G->self = Ent (bot);
 		}
 		// vector a = vectoangles(g.origin - bot.origin);
-		a = QBUILTINV(qb::vectoangles, E(g_)->origin - E(bot)->origin);
+		a = bi::vectoangles (E(g_)->origin - E(bot)->origin);
 		// a_x = 0;
 		a.x = 0.0f;
 		// bot.v_angle = bot.b_angle = a;
@@ -259,20 +249,19 @@ void VR_MeleeOnlyBotTest_Run ()
 		if (!QI(E(bot)->button0))
 		{
 			// g.takedamage, fisible(g), vlen(realorigin(g) - bot.origin), bot.weapon, bot.enemy == g));
-			F(OFS_RETURN) = qc::fisible(g_);
-			t0 = F(OFS_RETURN);
+			t0 = qc::fisible(g_);
 			QSETV(OFS_RETURN, qc::realorigin(g_));
 			F(OFS_RETURN) = qbi::vlen(QV(OFS_RETURN) - E(bot)->origin);
 			t2 = E(bot)->enemy.ofs () == g_;
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(64267, "meleeonlybots: grunt health %g takedamage %g visible %g dist..."), E(g_)->health, E(g_)->takedamage, t0, F(OFS_RETURN), E(bot)->weapon, t2));
+			bi::bprint (bi::sprintf (QSTRS(64267, "meleeonlybots: grunt health %g takedamage %g visible %g dist..."), E(g_)->health, E(g_)->takedamage, t0, F(OFS_RETURN), E(bot)->weapon, t2));
 		}
 		// bot.enemy = world;
 		Ent (bot).set (&qfields::enemy, G->world);
 		// remove(g);
-		QBUILTIN(qb::remove, g_);
+		bi::remove (Ent (g_));
 	}
 	// cvar_set("vr_run_meleeonly", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53060, "vr_run_meleeonly"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), QSTRS(53525, "0"));
 	// VR_Test_Check(bot_pick_weapon(-1) == WID_ROCKET_LAUNCHER, "off: it picks the rocket launcher");
 	qc::VR_Test_Check(float(qc::bot_pick_weapon(-1.0f) == 10.0f), QSTR(64268, "off: it picks the rocket launcher"));
 	// e = VR_MOT_Make(bot, 1);
@@ -287,16 +276,14 @@ void VR_MeleeOnlyBotTest_Run ()
 	// if(e != world) { remove(e); }
 	if (e != G->world.ofs ())
 	{
-		QBUILTIN(qb::remove, e);
+		bi::remove (Ent (e));
 	}
 	// self = pl;
 	G->self = Ent (pl);
 	// cvar_set("vr_run_meleeonly", ftos(was));
-	QBUILTIN(qb::ftos, was);
-	QBUILTIN(qb::cvar_set, QSTR(53060, "vr_run_meleeonly"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), Str (QI (bi::ftos (was).bits ())));
 	// cvar_set("vr_run_startmelee", ftos(wasMelee));
-	QBUILTIN(qb::ftos, wasMelee);
-	QBUILTIN(qb::cvar_set, QSTR(53065, "vr_run_startmelee"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (bi::ftos (wasMelee).bits ())));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };

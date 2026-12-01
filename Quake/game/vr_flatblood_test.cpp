@@ -23,17 +23,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int find = 17;
-constexpr int localcmd = 39;
-constexpr int remove = 14;
-constexpr int limbplace = 186;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int cvar_set = 49;
-constexpr int vectoyaw = 12;
-constexpr int isragdoll = 149;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -50,6 +39,8 @@ constexpr int VR_FlatBloodTest_Frame = 4541;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -163,7 +154,7 @@ int VR_FBT_Name (float xCase)
 	{
 		// return sprintf("crouched by a corpse, a limb popped, %g units", VR_FBT_Dist(xCase));
 		F(OFS_RETURN) = qc::VR_FBT_Dist(xCase);
-		return QBUILTINI(qb::sprintf, QSTR(60774, "crouched by a corpse, a limb popped, %g units"), F(OFS_RETURN));
+		return bi::sprintf (QSTRS(60774, "crouched by a corpse, a limb popped, %g units"), F(OFS_RETURN)).id ();
 	}
 	// return sprintf("%s, %s, %g units", xCase < 12 ? "a live grunt" : (xCase >= VR_FBT_CROUCH ? "crouched over a corpse ragdoll" : "a corpse ragdoll"),
 	if (xCase < 12.0f)
@@ -200,7 +191,7 @@ int VR_FBT_Name (float xCase)
 		ternary_77503 = ternary_77504;
 	}
 	F(OFS_RETURN) = qc::VR_FBT_Dist(xCase);
-	return QBUILTINI(qb::sprintf, QSTR(60775, "%s, %s, %g units"), ternary, ternary_77503, F(OFS_RETURN));
+	return bi::sprintf (QSTRS(60775, "%s, %s, %g units"), ternary, ternary_77503, F(OFS_RETURN)).id ();
 }
 
 // vr_flatblood_test.qc:83
@@ -223,7 +214,7 @@ void VR_FBT_Finish ()
 	int ternary;
 	bool t0;
 	// localcmd(VR_FlatPlay(VR_Player()) ? "-attack\n-flatcrouch\n" : "vr_mock_button main trigger 0\nvr_mock_hand_aim main off\nvr_mock_hand_to_absolute 0\n");
-	t0 = qc::VR_FlatPlay(QI(QBUILTINF(qb::find, G->world, fld::classname, QSTR(53483, "player")))) != 0.0f;
+	t0 = qc::VR_FlatPlay(QI(bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits ())) != 0.0f;
 	if (t0)
 	{
 		ternary = QSTR(60779, "-attack\n-flatcrouch\n");
@@ -232,12 +223,12 @@ void VR_FBT_Finish ()
 	{
 		ternary = QSTR(60780, "vr_mock_button main trigger 0\nvr_mock_hand_aim main off\nvr_m...");
 	}
-	QBUILTIN(qb::localcmd, ternary);
+	bi::localcmd (Str (ternary));
 	// if(vr_fbt_m != world)
 	if (G->vr_fbt_m != G->world)
 	{
 		// remove(vr_fbt_m);
-		QBUILTIN(qb::remove, G->vr_fbt_m);
+		bi::remove (G->vr_fbt_m);
 		// vr_fbt_m = world;
 		G->vr_fbt_m = G->world;
 	}
@@ -248,7 +239,7 @@ void VR_FBT_Finish ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// localcmd("vr_blood_emitters\n"); // (pcopt E: the blood by emitter after the verdict; its last line "blood emitters: made")
-	QBUILTIN(qb::localcmd, QSTR(60781, "vr_blood_emitters\n"));
+	bi::localcmd (QSTRS(60781, "vr_blood_emitters\n"));
 	// };
 }
 
@@ -271,7 +262,7 @@ void VR_FBT_Stand (int p, float xDist)
 	// vector mid = VR_FBT_Mid();
 	mid = qc::VR_FBT_Mid();
 	// vector onBone = limbplace(vr_fbt_m, 0, 3);
-	onBone = QBUILTINV(qb::limbplace, G->vr_fbt_m, 0.0f, 3.0f);
+	onBone = bi::limbplace (G->vr_fbt_m, 0.0f, 3.0f);
 	// if(vr_fbt_case >= 12 && onBone != '0 0 0')
 	if ((G->vr_fbt_case >= 12.0f) && qvne(onBone, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -281,7 +272,7 @@ void VR_FBT_Stand (int p, float xDist)
 	// vector onLimb = vr_fbt_case >= VR_FBT_POP ? limbplace(vr_fbt_m, vr_fbt_bone, 3) : '0 0 0';
 	if (G->vr_fbt_case >= G->SVC_FOUNDSECRET_)
 	{
-		v0 = QBUILTINV(qb::limbplace, G->vr_fbt_m, G->vr_fbt_bone, 3.0f);
+		v0 = bi::limbplace (G->vr_fbt_m, G->vr_fbt_bone, 3.0f);
 		ternary = v0;
 	}
 	else
@@ -308,7 +299,7 @@ void VR_FBT_Stand (int p, float xDist)
 	// at_z = vr_fbt_home_z;
 	at.z = G->vr_fbt_home.z;
 	// setorigin(p, at);
-	QBUILTIN(qb::setorigin, p, at);
+	bi::setorigin (Ent (p), at);
 	// p.velocity = '0 0 0';
 	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// vector eye = VRGetHeadPos(p);
@@ -322,7 +313,7 @@ void VR_FBT_Stand (int p, float xDist)
 	// vr_fbt_aim = mid;
 	G->vr_fbt_aim = mid;
 	// vector a = vectoangles(mid - eye);
-	a = QBUILTINV(qb::vectoangles, mid - eye);
+	a = bi::vectoangles (mid - eye);
 	// a_x = -a_x;
 	a.x = 0.0f - a.x;
 	// p.angles = a;
@@ -347,7 +338,7 @@ void VR_FBT_Begin (int p)
 	if (!QI(t0))
 	{
 		// localcmd("vr_mock_hand_to_absolute 1\n");
-		QBUILTIN(qb::localcmd, QSTR(59510, "vr_mock_hand_to_absolute 1\n"));
+		bi::localcmd (QSTRS(59510, "vr_mock_hand_to_absolute 1\n"));
 	}
 	// vr_fbt_on = 1;
 	G->vr_fbt_on = 1.0f;
@@ -358,17 +349,16 @@ void VR_FBT_Begin (int p)
 	// vr_fbt_home = p.origin;
 	G->vr_fbt_home = E(p)->origin;
 	// makevectors('0 1 0' * p.v_angle_y);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
 	// vr_fbt_fw = v_forward;
 	G->vr_fbt_fw = G->v_forward;
 	// VR_Test_Print(sprintf("flatblood: flat play %g, near fade %g cull %g, mist near %g\n", VR_FlatPlay(p),
-	F(OFS_RETURN) = qc::VR_FlatPlay(p);
 	// cvar_hget(cvarh_vr_particle_near_fade), cvar_hget(cvarh_vr_particle_near_cull), cvar_hget(cvarh_vr_gore_mist_near)));
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_FlatPlay(p);
 	t1 = qbi::cvar_hget(G->cvarh_vr_particle_near_fade);
 	t2 = qbi::cvar_hget(G->cvarh_vr_particle_near_cull);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_gore_mist_near);
-	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60783, "flatblood: flat play %g, near fade %g cull %g, mist near %g\n"), t0, t1, t2, F(OFS_RETURN))));
+	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60783, "flatblood: flat play %g, near fade %g cull %g, mist near %g\n"), t0, t1, t2, F(OFS_RETURN)).bits ()));
 	// VR_FBT_To(0);
 	qc::VR_FBT_To(0.0f);
 	// };
@@ -383,7 +373,7 @@ void VR_FlatBloodTest_Frame ()
 	int p, oldself;
 	glm::vec3 mid, way, eye, eye2, across, v0;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(!vr_fbt_on)
 	if (!QI(G->vr_fbt_on))
 	{
@@ -396,7 +386,7 @@ void VR_FlatBloodTest_Frame ()
 			return;
 		}
 		// cvar_set("vr_flatblood_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(52278, "vr_flatblood_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(52278, "vr_flatblood_test"), QSTRS(53525, "0"));
 		// if(ask >= 1 && ask <= 7)
 		if ((ask >= 1.0f) && (ask <= 7.0f))
 		{
@@ -439,7 +429,7 @@ void VR_FlatBloodTest_Frame ()
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out in state %g (%s)", vr_fbt_s, VR_FBT_Name(vr_fbt_case)));
 		I(OFS_RETURN) = qc::VR_FBT_Name(G->vr_fbt_case);
-		QBUILTIN(qb::sprintf, QSTR(60784, "timed out in state %g (%s)"), G->vr_fbt_s, F(OFS_RETURN));
+		bi::sprintf (QSTRS(60784, "timed out in state %g (%s)"), G->vr_fbt_s, F(OFS_RETURN));
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// VR_FBT_Finish();
 		qc::VR_FBT_Finish();
@@ -473,14 +463,13 @@ void VR_FlatBloodTest_Frame ()
 		if (G->vr_fbt_m != G->world)
 		{
 			// remove(vr_fbt_m);
-			QBUILTIN(qb::remove, G->vr_fbt_m);
+			bi::remove (G->vr_fbt_m);
 		}
 		// setorigin(p, vr_fbt_home);
-		QBUILTIN(qb::setorigin, p, G->vr_fbt_home);
+		bi::setorigin (Ent (p), G->vr_fbt_home);
 		// vr_fbt_m = VR_Test_Spawn(p, 0, vr_fbt_home + vr_fbt_fw * 96, vectoyaw(vr_fbt_fw * -1));
 		v0 = G->vr_fbt_home + (G->vr_fbt_fw * 96.0f);
-		QBUILTIN(qb::vectoyaw, G->vr_fbt_fw * -1.0f);
-		G->vr_fbt_m = Ent (qc::VR_Test_Spawn(p, 0.0f, v0, F(OFS_RETURN)));
+		G->vr_fbt_m = Ent (qc::VR_Test_Spawn(p, 0.0f, v0, bi::vectoyaw (G->vr_fbt_fw * -1.0f)));
 		// if(vr_fbt_m == world)
 		if (G->vr_fbt_m == G->world)
 		{
@@ -494,8 +483,7 @@ void VR_FlatBloodTest_Frame ()
 		// self = p;
 		G->self = Ent (p);
 		// VR_WeaponUtil_EntAddWeapon(p, VR_FBT_Gun(vr_fbt_case)); // (owned, and in the hand: as vr_nail_test gives it)
-		F(OFS_RETURN) = qc::VR_FBT_Gun(G->vr_fbt_case);
-		qc::VR_WeaponUtil_EntAddWeapon(p, F(OFS_RETURN));
+		qc::VR_WeaponUtil_EntAddWeapon(p, qc::VR_FBT_Gun(G->vr_fbt_case));
 		// VRGiveEntWeapon(p, cVR_MainHand, VR_FBT_Gun(vr_fbt_case), 0, 50);
 		F(OFS_RETURN) = qc::VR_FBT_Gun(G->vr_fbt_case);
 		qc::VRGiveEntWeapon(p, G->TRUE_, F(OFS_RETURN), 0.0f, 50.0f);
@@ -561,7 +549,7 @@ void VR_FlatBloodTest_Frame ()
 		// vr_fbt_last = mid;
 		G->vr_fbt_last = mid;
 		// if(isragdoll(vr_fbt_m) && vr_fbt_still >= 36 && vr_fbt_frames >= 36)
-		t0 = QBUILTINF(qb::isragdoll, G->vr_fbt_m);
+		t0 = bi::isragdoll (G->vr_fbt_m);
 		t0 = t0 && (G->vr_fbt_still >= 36.0f);
 		if (t0 && (G->vr_fbt_frames >= 36.0f))
 		{
@@ -591,11 +579,10 @@ void VR_FlatBloodTest_Frame ()
 			}
 			G->vr_fbt_bone = ternary_77509;
 			// localcmd("+flatcrouch\n"); // (Left Ctrl's hold, the console's way)
-			QBUILTIN(qb::localcmd, QSTR(60786, "+flatcrouch\n"));
+			bi::localcmd (QSTRS(60786, "+flatcrouch\n"));
 		}
 		// VR_FBT_Stand(p, VR_FBT_Dist(vr_fbt_case));
-		F(OFS_RETURN) = qc::VR_FBT_Dist(G->vr_fbt_case);
-		qc::VR_FBT_Stand(p, F(OFS_RETURN));
+		qc::VR_FBT_Stand(p, qc::VR_FBT_Dist(G->vr_fbt_case));
 		// if(!corpse)
 		if (!QI(corpse))
 		{
@@ -606,7 +593,7 @@ void VR_FlatBloodTest_Frame ()
 				G->vr_fbt_last = E(G->vr_fbt_m)->origin;
 			}
 			// setorigin(vr_fbt_m, vr_fbt_last); // (kept where it stood: it turns to him, it doesn't walk)
-			QBUILTIN(qb::setorigin, G->vr_fbt_m, G->vr_fbt_last);
+			bi::setorigin (G->vr_fbt_m, G->vr_fbt_last);
 			// vr_fbt_m.velocity = '0 0 0';
 			Ent (G->vr_fbt_m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		}
@@ -619,7 +606,7 @@ void VR_FlatBloodTest_Frame ()
 			way = qbi::normalize(G->vr_fbt_aim - QV(OFS_RETURN));
 			// vr_fbt_aim - way * (VR_FBT_Dist(vr_fbt_case) + 16), vr_fbt_aim + way * 8000));
 			t0 = qc::VR_FBT_Dist(G->vr_fbt_case) + 16.0f;
-			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(60787, "vr_mock_hand_to main %v\nvr_mock_hand_aim main %v\n"), G->vr_fbt_aim - (way * t0), G->vr_fbt_aim + (way * 8000.0f)));
+			bi::localcmd (bi::sprintf (QSTRS(60787, "vr_mock_hand_to main %v\nvr_mock_hand_aim main %v\n"), G->vr_fbt_aim - (way * t0), G->vr_fbt_aim + (way * 8000.0f)));
 		}
 		// if(vr_fbt_frames < (crouch ? 72 : 36)) // (crouched: the crouch's own travel too)
 		if (crouch != 0.0f)
@@ -667,7 +654,7 @@ void VR_FlatBloodTest_Frame ()
 			// vr_gore_test_only = vr_fbt_m;
 			G->vr_gore_test_only = G->vr_fbt_m;
 			// cvar_set("vr_limb_test", "24");
-			QBUILTIN(qb::cvar_set, QSTR(52611, "vr_limb_test"), QSTR(60788, "24"));
+			bi::cvar_set (QSTRS(52611, "vr_limb_test"), QSTRS(60788, "24"));
 			// VR_FBT_To(6);
 			qc::VR_FBT_To(6.0f);
 			// return;
@@ -678,7 +665,7 @@ void VR_FlatBloodTest_Frame ()
 		if (QI(t0))
 		{
 			// localcmd("+attack\n"); // (flat: the real input, the view's aim)
-			QBUILTIN(qb::localcmd, QSTR(58719, "+attack\n"));
+			bi::localcmd (QSTRS(58719, "+attack\n"));
 			// VR_FBT_To(4);
 			qc::VR_FBT_To(4.0f);
 			// return;
@@ -717,7 +704,7 @@ void VR_FlatBloodTest_Frame ()
 		if (G->vr_fbt_frames >= 2.0f)
 		{
 			// localcmd("-attack\n");
-			QBUILTIN(qb::localcmd, QSTR(58720, "-attack\n"));
+			bi::localcmd (QSTRS(58720, "-attack\n"));
 			// VR_FBT_To(5);
 			qc::VR_FBT_To(5.0f);
 		}
@@ -734,7 +721,7 @@ void VR_FlatBloodTest_Frame ()
 		if (t0 && t1)
 		{
 			// localcmd("screenshot\n");
-			QBUILTIN(qb::localcmd, QSTR(58264, "screenshot\n"));
+			bi::localcmd (QSTRS(58264, "screenshot\n"));
 		}
 		// if(vr_fbt_frames < 18)
 		if (G->vr_fbt_frames < 18.0f)
@@ -753,9 +740,9 @@ void VR_FlatBloodTest_Frame ()
 		// VR_Test_Print(sprintf("flatblood: %s: eye %v, its box %v .. %v,", VR_FBT_Name(vr_fbt_case), eye, vr_fbt_m.absmin,
 		I(OFS_RETURN) = qc::VR_FBT_Name(G->vr_fbt_case);
 		// vr_fbt_m.absmax));
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60789, "flatblood: %s: eye %v, its box %v .. %v,"), F(OFS_RETURN), eye, E(G->vr_fbt_m)->absmin, E(G->vr_fbt_m)->absmax)));
+		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60789, "flatblood: %s: eye %v, its box %v .. %v,"), F(OFS_RETURN), eye, E(G->vr_fbt_m)->absmin, E(G->vr_fbt_m)->absmax).bits ()));
 		// VR_Test_Print(sprintf(" blood sent %g, particles %g, drawn %g, its health %g\n", sent, made, drawn, vr_fbt_m.health));
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60790, " blood sent %g, particles %g, drawn %g, its health %g\n"), sent, made, drawn, E(G->vr_fbt_m)->health)));
+		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60790, " blood sent %g, particles %g, drawn %g, its health %g\n"), sent, made, drawn, E(G->vr_fbt_m)->health).bits ()));
 		// float d = VR_FBT_Dist(vr_fbt_case);
 		d = qc::VR_FBT_Dist(G->vr_fbt_case);
 		// if(vr_fbt_case == 12)
@@ -770,9 +757,9 @@ void VR_FlatBloodTest_Frame ()
 		if (G->vr_fbt_case >= G->IID_NAILS_)
 		{
 			// localcmd("-flatcrouch\n");
-			QBUILTIN(qb::localcmd, QSTR(58728, "-flatcrouch\n"));
+			bi::localcmd (QSTRS(58728, "-flatcrouch\n"));
 			// VR_Test_Print(sprintf("flatblood: crouched: eye %.1f over the point, pitch %.0f\n", eye_z - vr_fbt_aim_z, p.v_angle_x));
-			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60791, "flatblood: crouched: eye %.1f over the point, pitch %.0f\n"), eye.z - G->vr_fbt_aim.z, E(p)->v_angle.x)));
+			qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60791, "flatblood: crouched: eye %.1f over the point, pitch %.0f\n"), eye.z - G->vr_fbt_aim.z, E(p)->v_angle.x).bits ()));
 			// if(VR_FlatPlay(p))
 			t0 = qc::VR_FlatPlay(p) != 0.0f;
 			if (QI(t0))
@@ -791,7 +778,7 @@ void VR_FlatBloodTest_Frame ()
 				t0 = t0 && t1;
 				// VR_FBT_Name(vr_fbt_case), sent, made, drawn, vr_fbt_ref_sg_sent, vr_fbt_ref_sg_corpse));
 				I(OFS_RETURN) = qc::VR_FBT_Name(G->vr_fbt_case);
-				QBUILTIN(qb::sprintf, QSTR(60792, "%s: it bleeds as from 60 (%g sent, %g particles, %g drawn; f..."), F(OFS_RETURN), sent, made, drawn, G->vr_fbt_ref_sg_sent, G->vr_fbt_ref_sg_corpse);
+				bi::sprintf (QSTRS(60792, "%s: it bleeds as from 60 (%g sent, %g particles, %g drawn; f..."), F(OFS_RETURN), sent, made, drawn, G->vr_fbt_ref_sg_sent, G->vr_fbt_ref_sg_corpse);
 				qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			}
 			// else if(!VR_FlatPlay(p))
@@ -813,7 +800,7 @@ void VR_FlatBloodTest_Frame ()
 				t0 = (sent > 0.0f) && (made > 0.0f);
 				I(OFS_RETURN) = qc::VR_FBT_Name(G->vr_fbt_case);
 				// sent, made));
-				QBUILTIN(qb::sprintf, QSTR(60793, "%s: it bleeds (%g sent, %g particles)"), F(OFS_RETURN), sent, made);
+				bi::sprintf (QSTRS(60793, "%s: it bleeds (%g sent, %g particles)"), F(OFS_RETURN), sent, made);
 				qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 				// else
 				// VR_Test_Check(sent > 0 && made >= vr_fbt_ref_tally / 3 && drawn >= made * 0.9,
@@ -834,7 +821,7 @@ void VR_FlatBloodTest_Frame ()
 				// sprintf("%s: it bleeds as at 60 (%g sent, %g particles, %g drawn; at 60: %g, %g)", VR_FBT_Name(vr_fbt_case),
 				I(OFS_RETURN) = qc::VR_FBT_Name(G->vr_fbt_case);
 				// sent, made, drawn, vr_fbt_ref_tally, vr_fbt_ref_drawn));
-				QBUILTIN(qb::sprintf, QSTR(60794, "%s: it bleeds as at 60 (%g sent, %g particles, %g drawn; at ..."), F(OFS_RETURN), sent, made, drawn, G->vr_fbt_ref_tally, G->vr_fbt_ref_drawn);
+				bi::sprintf (QSTRS(60794, "%s: it bleeds as at 60 (%g sent, %g particles, %g drawn; at ..."), F(OFS_RETURN), sent, made, drawn, G->vr_fbt_ref_tally, G->vr_fbt_ref_drawn);
 				qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 				// vr_fbt_case = vr_fbt_case + 1;
 			}
@@ -864,10 +851,10 @@ void VR_FlatBloodTest_Frame ()
 		if (G->vr_limb_pops > G->vr_fbt_pops0)
 		{
 			// localcmd("-attack\n");
-			QBUILTIN(qb::localcmd, QSTR(58720, "-attack\n"));
+			bi::localcmd (QSTRS(58720, "-attack\n"));
 			// VR_Test_Print(sprintf("flatblood: %s: popped by shot %g\n", VR_FBT_Name(vr_fbt_case), vr_fbt_shots));
 			I(OFS_RETURN) = qc::VR_FBT_Name(G->vr_fbt_case);
-			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60795, "flatblood: %s: popped by shot %g\n"), F(OFS_RETURN), G->vr_fbt_shots)));
+			qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60795, "flatblood: %s: popped by shot %g\n"), F(OFS_RETURN), G->vr_fbt_shots).bits ()));
 			// VR_FBT_To(6);
 			qc::VR_FBT_To(6.0f);
 			// return;
@@ -884,10 +871,10 @@ void VR_FlatBloodTest_Frame ()
 			{
 				// VR_Test_Check(FALSE, sprintf("%s: the limb popped by 8 shots", VR_FBT_Name(vr_fbt_case)));
 				I(OFS_RETURN) = qc::VR_FBT_Name(G->vr_fbt_case);
-				QBUILTIN(qb::sprintf, QSTR(60796, "%s: the limb popped by 8 shots"), F(OFS_RETURN));
+				bi::sprintf (QSTRS(60796, "%s: the limb popped by 8 shots"), F(OFS_RETURN));
 				qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 				// localcmd("-flatcrouch\n");
-				QBUILTIN(qb::localcmd, QSTR(58728, "-flatcrouch\n"));
+				bi::localcmd (QSTRS(58728, "-flatcrouch\n"));
 				// vr_fbt_case = vr_fbt_case + 1;
 				G->vr_fbt_case = G->vr_fbt_case + 1.0f;
 				// VR_FBT_To(0);
@@ -898,13 +885,13 @@ void VR_FlatBloodTest_Frame ()
 			// vr_fbt_shots = vr_fbt_shots + 1;
 			G->vr_fbt_shots = G->vr_fbt_shots + 1.0f;
 			// localcmd("+attack\n");
-			QBUILTIN(qb::localcmd, QSTR(58719, "+attack\n"));
+			bi::localcmd (QSTRS(58719, "+attack\n"));
 		}
 		// if(tick == 3)
 		if (tick == 3.0f)
 		{
 			// localcmd("-attack\n");
-			QBUILTIN(qb::localcmd, QSTR(58720, "-attack\n"));
+			bi::localcmd (QSTRS(58720, "-attack\n"));
 		}
 		// return;
 		return;
@@ -933,13 +920,13 @@ void VR_FlatBloodTest_Frame ()
 		if ((G->vr_fbt_quick == 5.0f) && (G->vr_fbt_frames == 4.0f))
 		{
 			// setorigin(p, p.origin + vr_fbt_fw * 3);
-			QBUILTIN(qb::setorigin, p, E(p)->origin + (G->vr_fbt_fw * 3.0f));
+			bi::setorigin (Ent (p), E(p)->origin + (G->vr_fbt_fw * 3.0f));
 		}
 		// if(vr_fbt_frames == 8 || vr_fbt_frames == 24)
 		if ((G->vr_fbt_frames == 8.0f) || (G->vr_fbt_frames == 24.0f))
 		{
 			// localcmd("screenshot\n");
-			QBUILTIN(qb::localcmd, QSTR(58264, "screenshot\n"));
+			bi::localcmd (QSTRS(58264, "screenshot\n"));
 		}
 		// if(vr_fbt_frames < 36)
 		if (G->vr_fbt_frames < 36.0f)
@@ -960,23 +947,23 @@ void VR_FlatBloodTest_Frame ()
 		// across_z = 0;
 		across.z = 0.0f;
 		// localcmd("-flatcrouch\n");
-		QBUILTIN(qb::localcmd, QSTR(58728, "-flatcrouch\n"));
+		bi::localcmd (QSTRS(58728, "-flatcrouch\n"));
 		// VR_Test_Print(sprintf("flatblood: %s: joint %g, eye %.1f over it, %.1f across;", VR_FBT_Name(vr_fbt_case), vr_fbt_bone,
 		I(OFS_RETURN) = qc::VR_FBT_Name(G->vr_fbt_case);
 		// eye2_z - vr_fbt_aim_z, vlen(across)));
 		t0 = eye2.z - G->vr_fbt_aim.z;
 		t1 = F(OFS_RETURN);
 		F(OFS_RETURN) = qbi::vlen(across);
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60797, "flatblood: %s: joint %g, eye %.1f over it, %.1f across;"), t1, G->vr_fbt_bone, t0, F(OFS_RETURN))));
+		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60797, "flatblood: %s: joint %g, eye %.1f over it, %.1f across;"), t1, G->vr_fbt_bone, t0, F(OFS_RETURN)).bits ()));
 		// fdrawn));
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60798, " popped %g, fountains %g, frames 6-36: %g particles, %g draw..."), popped, G->vr_fbt_fount, fmade, fdrawn)));
+		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60798, " popped %g, fountains %g, frames 6-36: %g particles, %g draw..."), popped, G->vr_fbt_fount, fmade, fdrawn).bits ()));
 		// VR_Test_Check(popped >= 1 && vr_fbt_fount >= 1 && fdrawn >= 60 && fdrawn >= fmade * 0.5,
 		t0 = (popped >= 1.0f) && (G->vr_fbt_fount >= 1.0f);
 		t1 = fdrawn >= 60.0f;
 		t0 = (t0 && t1) && fdrawn >= (fmade * 0.5f);
 		// VR_FBT_Name(vr_fbt_case), popped, vr_fbt_fount, fmade, fdrawn));
 		I(OFS_RETURN) = qc::VR_FBT_Name(G->vr_fbt_case);
-		QBUILTIN(qb::sprintf, QSTR(60799, "%s: the stump's fountain pours at once (popped %g, fountains..."), F(OFS_RETURN), popped, G->vr_fbt_fount, fmade, fdrawn);
+		bi::sprintf (QSTRS(60799, "%s: the stump's fountain pours at once (popped %g, fountains..."), F(OFS_RETURN), popped, G->vr_fbt_fount, fmade, fdrawn);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_fbt_case = vr_fbt_case + 1;
 		G->vr_fbt_case = G->vr_fbt_case + 1.0f;

@@ -21,10 +21,8 @@ namespace
 {
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int tracebox = 208;
 } // namespace qb
+namespace bi = game::bi;
 
 using game::Ent;
 using game::Fn;
@@ -105,7 +103,7 @@ Ent firstPlayer ()
 bool clearOfLevel (Ent z)
 {
 	QCPP_VM ();
-	QBUILTIN (qb::tracebox, z->origin, z->mins, z->maxs, z->origin, 1.0f, z.ofs ());
+	bi::tracebox (z->origin, z->mins, z->maxs, z->origin, 1.0f, Ent (z.ofs ()));
 	return !game::truthy (G->trace_startsolid) && !game::truthy (G->trace_allsolid);
 }
 
@@ -156,11 +154,11 @@ void begin (float which)
 	}
 	// 20: a crate before it (64 units out along its facing), thrown at it next frame
 	QCPP_VM ();
-	QBUILTIN (qb::makevectors, z->angles);
+	bi::makevectors (z->angles);
 	const glm::vec3 fwd = G->v_forward;
 	const Ent crate = game::bi::spawn ();
 	crate.set (&qfields::classname, Str::engine ("vr_crate"));
-	QBUILTIN (qb::setorigin, crate.ofs (), z->origin + fwd * 72.0f + glm::vec3 (0.0f, 0.0f, 8.0f));
+	bi::setorigin (Ent (crate.ofs ()), z->origin + fwd * 72.0f + glm::vec3 (0.0f, 0.0f, 8.0f));
 	const Ent self0 = g.self;
 	g.self = crate;
 	qc::vr_crate ();

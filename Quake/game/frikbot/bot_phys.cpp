@@ -33,19 +33,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int anglemod = 283;
-constexpr int traceline = 15;
-constexpr int makevectors = 2;
-constexpr int pointcontents = 36;
-constexpr int walkmove = 29;
-constexpr int droptofloor = 30;
-constexpr int setorigin = 3;
-constexpr int vectoyaw = 12;
-constexpr int find = 17;
-constexpr int error = 9;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int botmovewalk = 314;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -77,6 +64,7 @@ constexpr int SV_Physics_Client = 9600;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -229,7 +217,7 @@ void CL_KeyMove ()
 		QSETF(G->self, fld::v_angle_z, 435040, -50.0f);
 	}
 	// self.v_angle_y = anglemod(self.v_angle_y);
-	QBUILTIN(qb::anglemod, self->v_angle.y);
+	bi::anglemod (self->v_angle.y);
 	QSETF(G->self, fld::v_angle_y, 435044, F(OFS_RETURN));
 	// };
 }
@@ -267,7 +255,7 @@ void SV_UserFriction ()
 	// stop_z = start_z - 34;
 	stop.z = start.z - 34.0f;
 	// traceline(start, stop, TRUE, self);
-	QBUILTIN(qb::traceline, start, stop, G->TRUE_, G->self);
+	bi::traceline (start, stop, G->TRUE_, G->self);
 	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -346,8 +334,7 @@ void DropPunchAngle ()
 	// len = vlen(self.punchangle);
 	len = qbi::vlen(self->punchangle);
 	// self.punchangle = normalize(self.punchangle);
-	QSETV(OFS_RETURN, qbi::normalize(self->punchangle));
-	self.set (&qfields::punchangle, QV(OFS_RETURN));
+	self.set (&qfields::punchangle, qbi::normalize(self->punchangle));
 	// len = len - 10 * real_frametime;
 	len = len - (10.0f * G->real_frametime);
 	// if(len < 0)
@@ -446,7 +433,7 @@ void SV_WaterMove ()
 	// max_speed = sv_maxspeed * 1.0;
 	max_speed = G->sv_maxspeed;
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, self->v_angle);
+	bi::makevectors (self->v_angle);
 	// wishvel = v_right * self.movevect_y + v_forward * self.movevect_x;
 	v0 = G->v_right * self->movevect.y;
 	wishvel = v0 + (G->v_forward * self->movevect.x);
@@ -542,7 +529,7 @@ void SV_AirMove ()
 	vangle.z = 0.0f;
 	vangle.x = 0.0f;
 	// makevectors(vangle);
-	QBUILTIN(qb::makevectors, vangle);
+	bi::makevectors (vangle);
 	// if(time < self.teleport_time && (self.movevect_x < 0))
 	if (G->time < self->teleport_time && self->movevect.x < 0.0f)
 	{
@@ -702,7 +689,7 @@ float SV_RunThink ()
 	// other = world;
 	G->other = G->world;
 	// makevectors(self.v_angle); // hack
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// self.think();
 	QCALLD(E(G->self)->think);
 	// time = bkuptime;
@@ -743,7 +730,7 @@ float SV_CheckWater ()
 	// point_z = self.origin_z + self.mins_z + 1;
 	point.z = (self->origin.z + self->mins.z) + 1.0f;
 	// cont = pointcontents(point);
-	cont = QBUILTINF(qb::pointcontents, point);
+	cont = bi::pointcontents (point);
 	// if(cont <= CONTENT_WATER)
 	if (cont <= G->CONTENT_WATER_)
 	{
@@ -754,7 +741,7 @@ float SV_CheckWater ()
 		// point_z = self.origin_z + (self.mins_z + self.maxs_z) * 0.5;
 		point.z = self->origin.z + ((self->mins.z + self->maxs.z) * 0.5f);
 		// cont = pointcontents(point);
-		cont = QBUILTINF(qb::pointcontents, point);
+		cont = bi::pointcontents (point);
 		// if(cont <= CONTENT_WATER)
 		if (cont <= G->CONTENT_WATER_)
 		{
@@ -763,7 +750,7 @@ float SV_CheckWater ()
 			// point_z = self.origin_z + self.view_ofs_z;
 			point.z = self->origin.z + self->view_ofs.z;
 			// cont = pointcontents(point);
-			cont = QBUILTINF(qb::pointcontents, point);
+			cont = bi::pointcontents (point);
 			// if(cont <= CONTENT_WATER)
 			if (cont <= G->CONTENT_WATER_)
 			{
@@ -853,7 +840,7 @@ void SV_CheckOnGround ()
 	// self.flags = self.flags | FL_ONGROUND | FL_PARTIALGROUND;
 	self.set (&qfields::flags, (float)((int)(float)((int)self->flags | (int)G->FL_ONGROUND_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 	// walkmove(0,0); // perform C touch function
-	QBUILTIN(qb::walkmove, 0.0f, 0.0f);
+	bi::walkmove (0.0f, 0.0f);
 	// self.flags = currentflags | FL_ONGROUND;
 	t5 = QCPP_ADDRESS(G->self, fld::flags, 435478);
 	QCPP_STOREP(t5, QI((float)((int)currentflags | (int)G->FL_ONGROUND_)));
@@ -879,7 +866,7 @@ void SV_CheckOnGround ()
 	// v_z = self.maxs_z + org_z + 1;
 	v.z = (self->maxs.z + org.z) + 1.0f;
 	// traceline (org, v, TRUE, self);
-	QBUILTIN(qb::traceline, org, v, G->TRUE_, G->self);
+	bi::traceline (org, v, G->TRUE_, G->self);
 	// if((self.waterlevel == 3) && (self.movetype == MOVETYPE_WALK))
 	t4 = self->waterlevel == 3.0f;
 	if (QI(t4))
@@ -900,7 +887,7 @@ void SV_CheckOnGround ()
 	}
 	else
 	{
-		t4 = QBUILTINF(qb::droptofloor);
+		t4 = bi::droptofloor ();
 		if (!QI(t4))
 		{
 			// self.flags = self.flags - FL_ONGROUND;
@@ -920,7 +907,7 @@ void SV_CheckOnGround ()
 			// setorigin(self, org);
 		}
 	}
-	QBUILTIN(qb::setorigin, G->self, org);
+	bi::setorigin (G->self, org);
 	// };
 }
 
@@ -944,13 +931,13 @@ float botCheckForStep (glm::vec3 dir)
 	// dir_z = 0;
 	dir.z = 0.0f;
 	// yaw = vectoyaw(dir);
-	yaw = QBUILTINF(qb::vectoyaw, dir);
+	yaw = bi::vectoyaw (dir);
 	// if(walkmove(yaw, 3))
-	t2 = QI(QBUILTINF(qb::walkmove, yaw, 3.0f) != 0.0f);
+	t2 = QI(bi::walkmove (yaw, 3.0f) != 0.0f);
 	if (t2)
 	{
 		// if(droptofloor())
-		t2 = QI(QBUILTINF(qb::droptofloor) != 0.0f);
+		t2 = QI(bi::droptofloor () != 0.0f);
 		if (t2)
 		{
 			// stepdistance = self.origin_z - currentorigin_z;
@@ -983,7 +970,7 @@ float botCheckForStep (glm::vec3 dir)
 	if (t2)
 	{
 		// setorigin(self, currentorigin);
-		QBUILTIN(qb::setorigin, G->self, currentorigin);
+		bi::setorigin (G->self, currentorigin);
 	}
 	// return 0;
 	return 0.0f;
@@ -1013,7 +1000,7 @@ void BruteForceStep (glm::vec3 dir)
 		dir = qbi::normalize(dir) * 16.0f;
 	}
 	// setorigin(self, currentorigin + dir);
-	QBUILTIN(qb::setorigin, G->self, currentorigin + dir);
+	bi::setorigin (G->self, currentorigin + dir);
 	// while(i < 18 && !walkmove(0, 0))
 	for (;;)
 	{
@@ -1021,7 +1008,7 @@ void BruteForceStep (glm::vec3 dir)
 		t0 = i < 18.0f;
 		if (QI(t0))
 		{
-			t2 = !QBUILTINF(qb::walkmove, 0.0f, 0.0f);
+			t2 = !bi::walkmove (0.0f, 0.0f);
 		}
 		if (!(t0 && t2)) break;
 		// self.origin_z = currentorigin_z + i;
@@ -1037,7 +1024,7 @@ void BruteForceStep (glm::vec3 dir)
 	if (i >= 18.0f)
 	{
 		// setorigin(self, currentorigin);
-		QBUILTIN(qb::setorigin, G->self, currentorigin);
+		bi::setorigin (G->self, currentorigin);
 	}
 	// };
 }
@@ -1061,7 +1048,7 @@ void PostPhysics ()
 	if (qveq(E(E(G->self)->phys_obj)->dest2, E(G->self)->origin))
 	{
 		// setorigin(self, self.phys_obj.origin);
-		QBUILTIN(qb::setorigin, G->self, E(E(G->self)->phys_obj)->origin);
+		bi::setorigin (G->self, E(E(G->self)->phys_obj)->origin);
 		// if(self.movetype == MOVETYPE_WALK)
 		if (E(G->self)->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
@@ -1094,13 +1081,13 @@ void PostPhysics ()
 						// dst = vlen(obstr);
 						dst = qbi::vlen(obstr);
 						// back = vectoyaw(obstr);
-						back = QBUILTINF(qb::vectoyaw, obstr);
+						back = bi::vectoyaw (obstr);
 						// cflags = self.flags;
 						cflags = E(G->self)->flags;
 						// self.flags = self.flags | FL_PARTIALGROUND;
 						game::self ().set (&qfields::flags, (float)((int)E(G->self)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 						// if(walkmove(back, dst))
-						t3 = QI(QBUILTINF(qb::walkmove, back, dst) != 0.0f);
+						t3 = QI(bi::walkmove (back, dst) != 0.0f);
 						if (t3)
 						{
 							// self.flags = cflags;
@@ -1175,25 +1162,23 @@ void SV_FlyMove ()
 	if (self->phys_obj == G->world)
 	{
 		// self.phys_obj = find(world,classname,"phys_obj");
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(64000, "phys_obj"));
-		self.set (&qfields::phys_obj, Ent (I(OFS_RETURN)));
+		self.set (&qfields::phys_obj, bi::find (G->world, fld::classname, QSTRS(64000, "phys_obj")));
 		// while (self.phys_obj.owner != self)
 		for (;;)
 		{
 			frame.loop ();
 			if (!(E(self->phys_obj)->owner != G->self)) break;
 			// self.phys_obj = find(self.phys_obj,classname,"phys_obj");
-			QBUILTIN(qb::find, self->phys_obj.bits (), fld::classname, QSTR(64000, "phys_obj"));
-			self.set (&qfields::phys_obj, Ent (I(OFS_RETURN)));
+			self.set (&qfields::phys_obj, bi::find (self->phys_obj, fld::classname, QSTRS(64000, "phys_obj")));
 			// if(self.phys_obj == world)
 			if (!(self->phys_obj == G->world)) continue;
 			// error("No physics entity spawned!\nMake sure BotInit was called\n");
-			QBUILTIN(qb::error, QSTR(64116, "No physics entity spawned!\nMake sure BotInit was called\n"));
+			bi::error (QSTRS(64116, "No physics entity spawned!\nMake sure BotInit was called\n"));
 		}
 		// }
 	}
 	// setmodel(self.phys_obj, string_null);
-	QBUILTIN(qb::setmodel, self->phys_obj.bits (), G->string_null);
+	bi::setmodel (self->phys_obj, G->string_null);
 	// self.phys_obj.movetype = MOVETYPE_STEP;
 	Ent (self->phys_obj).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.phys_obj.solid = SOLID_TRIGGER;
@@ -1201,7 +1186,7 @@ void SV_FlyMove ()
 	// self.phys_obj.touch = RemoveThud;
 	Ent (self->phys_obj).set (&qfields::touch, G->RemoveThud);
 	// setsize(self.phys_obj, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, self->phys_obj.bits (), self->mins, self->maxs);
+	bi::setsize (self->phys_obj, self->mins, self->maxs);
 	// self.phys_obj.dest2 = self.phys_obj.origin = self.origin;
 	t0 = self->phys_obj.ofs ();
 	v0 = self->origin;
@@ -1238,20 +1223,18 @@ void bot_find_physobj ()
 	if (self->phys_obj == G->world)
 	{
 		// self.phys_obj = find(world,classname,"phys_obj");
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(64000, "phys_obj"));
-		self.set (&qfields::phys_obj, Ent (I(OFS_RETURN)));
+		self.set (&qfields::phys_obj, bi::find (G->world, fld::classname, QSTRS(64000, "phys_obj")));
 		// while (self.phys_obj.owner != self)
 		for (;;)
 		{
 			frame.loop ();
 			if (!(E(self->phys_obj)->owner != G->self)) break;
 			// self.phys_obj = find(self.phys_obj,classname,"phys_obj");
-			QBUILTIN(qb::find, self->phys_obj.bits (), fld::classname, QSTR(64000, "phys_obj"));
-			self.set (&qfields::phys_obj, Ent (I(OFS_RETURN)));
+			self.set (&qfields::phys_obj, bi::find (self->phys_obj, fld::classname, QSTRS(64000, "phys_obj")));
 			// if(self.phys_obj == world)
 			if (!(self->phys_obj == G->world)) continue;
 			// error("No physics entity spawned!\nMake sure BotInit was called\n");
-			QBUILTIN(qb::error, QSTR(64116, "No physics entity spawned!\nMake sure BotInit was called\n"));
+			bi::error (QSTRS(64116, "No physics entity spawned!\nMake sure BotInit was called\n"));
 		}
 		// }
 	}
@@ -1291,11 +1274,11 @@ void SV_PmoveWalk ()
 	const Ent self = game::self ();
 	glm::vec3 obstr;
 	// vector obstr = botmovewalk();
-	obstr = QBUILTINV(qb::botmovewalk);
+	obstr = bi::botmovewalk ();
 	// bot_find_physobj();
 	qc::bot_find_physobj();
 	// setmodel(self.phys_obj, string_null);
-	QBUILTIN(qb::setmodel, self->phys_obj.bits (), G->string_null);
+	bi::setmodel (self->phys_obj, G->string_null);
 	// self.phys_obj.movetype = MOVETYPE_NONE;
 	Ent (self->phys_obj).set (&qfields::movetype, 0.0f);
 	// self.phys_obj.solid = SOLID_NOT;
@@ -1305,7 +1288,7 @@ void SV_PmoveWalk ()
 	// self.phys_obj.velocity = '0 0 0';
 	QSETV3(self->phys_obj, fld::velocity_x, 435884, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(self.phys_obj, self.origin);
-	QBUILTIN(qb::setorigin, self->phys_obj.bits (), self->origin);
+	bi::setorigin (self->phys_obj, self->origin);
 	// self.phys_obj.dest1 = obstr;
 	Ent (self->phys_obj).set (&qfields::dest1, obstr);
 	// self.phys_obj.think = PostPmoveWalk;
@@ -1469,7 +1452,7 @@ void SV_Physics_Client ()
 		return;
 	}
 	// error ("SV_Physics_Client: Bad Movetype (BOT)");
-	QBUILTIN(qb::error, QSTR(64117, "SV_Physics_Client: Bad Movetype (BOT)"));
+	bi::error (QSTRS(64117, "SV_Physics_Client: Bad Movetype (BOT)"));
 	// };
 }
 } // namespace qc

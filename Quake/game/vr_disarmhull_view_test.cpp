@@ -21,11 +21,6 @@ constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
-constexpr int cvar_set = 49;
-constexpr int weapondrawnpose = 95;
-constexpr int sprintf = 65;
-constexpr int localcmd = 39;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +29,8 @@ constexpr int VR_DHV_Frame = 21256;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -62,7 +59,7 @@ void VR_DHV_Frame ()
 		// vr_dhv_was = cvar_hget(cvarh_vr_debug_disarm);
 		G->vr_dhv_was = qbi::cvar_hget(G->cvarh_vr_debug_disarm);
 		// cvar_set("vr_debug_disarm", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51810, "vr_debug_disarm"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), QSTRS(54853, "1"));
 		// vr_dhv_w = 0;
 		G->vr_dhv_w = 0.0f;
 		// vr_agt_step = 1;
@@ -74,7 +71,7 @@ void VR_DHV_Frame ()
 	if (G->vr_agt_step == 1.0f)
 	{
 		// cvar_set("vr_agrunt_freeze", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51281, "vr_agrunt_freeze"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(54853, "1"));
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
 		G->vr_agk_test_hold = 2.0f;
 		// vr_agt_grunt = g = VR_AGT_Spawn(vr_dhv_w ? WID_SWORD : WID_AXE, 48);
@@ -118,7 +115,7 @@ void VR_DHV_Frame ()
 		// vector o = p ? weapondrawnpose(p, 0, 30) : '0 0 0';
 		if (p)
 		{
-			v0 = QBUILTINV(qb::weapondrawnpose, p, 0.0f, 30.0f);
+			v0 = bi::weapondrawnpose (Ent (p), 0.0f, 30.0f);
 			ternary_77509 = v0;
 		}
 		else
@@ -150,7 +147,7 @@ void VR_DHV_Frame ()
 			if (t > 10.0f)
 			{
 				// VR_AGT_Check(sprintf("disarmhullview %s: timed out (its weapon never drawn and still)", wn), FALSE);
-				F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73869, "disarmhullview %s: timed out (its weapon never drawn and sti..."), wn);
+				F(OFS_PARM0) = bi::sprintf (QSTRS(73869, "disarmhullview %s: timed out (its weapon never drawn and sti..."), wn).bits ();
 				F(OFS_PARM1) = G->cVR_OffHand;
 				QCPP_CALL(742848, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 4;
@@ -160,11 +157,11 @@ void VR_DHV_Frame ()
 			return;
 		}
 		// cvar_set("vr_eyeshot", "3"); // (with the UI pass: the debug lines are drawn in it)
-		QBUILTIN(qb::cvar_set, QSTR(72741, "vr_eyeshot"), QSTR(54890, "3"));
+		bi::cvar_set (QSTRS(72741, "vr_eyeshot"), QSTRS(54890, "3"));
 		// localcmd("screenshot\n");
-		QBUILTIN(qb::localcmd, QSTR(58264, "screenshot\n"));
+		bi::localcmd (QSTRS(58264, "screenshot\n"));
 		// VR_AGT_Print(sprintf("disarmhullview: %s", wn));
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73870, "disarmhullview: %s"), wn)));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73870, "disarmhullview: %s"), wn).bits ()));
 		// vr_dhv_t0 = time;
 		G->vr_dhv_t0 = G->time;
 		// vr_agt_step = 3;
@@ -190,7 +187,7 @@ void VR_DHV_Frame ()
 	if (G->vr_agt_step == 4.0f)
 	{
 		// cvar_set("vr_agrunt_freeze", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51281, "vr_agrunt_freeze"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(53525, "0"));
 		// vr_agk_test_hold = 0;
 		G->vr_agk_test_hold = 0.0f;
 		// VR_AGT_Remove(g);
@@ -213,15 +210,14 @@ void VR_DHV_Frame ()
 		return;
 	}
 	// cvar_set("vr_debug_disarm", ftos(vr_dhv_was));
-	QBUILTIN(qb::ftos, G->vr_dhv_was);
-	QBUILTIN(qb::cvar_set, QSTR(51810, "vr_debug_disarm"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), Str (QI (bi::ftos (G->vr_dhv_was).bits ())));
 	// pl.flags = pl.flags - (pl.flags & (FL_GODMODE | FL_NOTARGET));
 	t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)192.0f);
 	Ent (pl).set (&qfields::flags, t0);
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
 }
 } // namespace qc

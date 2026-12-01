@@ -19,7 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -28,6 +27,7 @@ constexpr int VR_HostErrorTest_Raise = 3961;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -42,7 +42,7 @@ void VR_HostErrorTest_Raise ()
 	// entity e = world;
 	e = G->world.ofs ();
 	// dprint("vr_hosterror_test: QuakeC writes a field of the world: a QuakeC error\n");
-	QBUILTIN(qb::dprint, QSTR(58633, "vr_hosterror_test: QuakeC writes a field of the world: a Qua..."));
+	bi::dprint (QSTRS(58633, "vr_hosterror_test: QuakeC writes a field of the world: a Qua..."));
 	// e.frags = e.frags + 1;
 	Ent (e).set (&qfields::frags, E(e)->frags + 1.0f);
 	// };

@@ -29,14 +29,6 @@ constexpr int pos1_y = 531;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int traceline = 15;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -64,6 +56,8 @@ constexpr int ad_monster_sweeper = 18389;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -79,8 +73,7 @@ void ad_sweeper_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -99,7 +92,7 @@ void ad_sweeper_finish_attachment ()
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment, "");
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), QSTR(53425, ""));
+		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// self.ad_attachment.state = ad_STATE_OFF;
 		Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
@@ -137,7 +130,7 @@ void ad_sweeper_setup_attachment ()
 	// self.ad_attachment.state = ad_STATE_ON;
 	Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
 	// setmodel(self.ad_attachment, self.ad_weaponglow);
-	QBUILTIN(qb::setmodel, self->ad_attachment.bits (), self->ad_weaponglow.bits ());
+	bi::setmodel (self->ad_attachment, self->ad_weaponglow);
 	// self.ad_attachment.skin = 0;
 	Ent (self->ad_attachment).set (&qfields::skin, 0.0f);
 	// }
@@ -151,7 +144,7 @@ void ad_sweeper_update_attachment ()
 	const Ent self = game::self ();
 	int t0, t1;
 	// setorigin(self.ad_attachment, self.origin);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+	bi::setorigin (self->ad_attachment, self->origin);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = self.frame;
@@ -848,7 +841,7 @@ void ad_sweeper_fire_hazard (float ad_offset)
 	// sound (self, ad_CHAN_WEAPON, "sweeper/hazard_fire.wav", 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69775, "sweeper/hazard_fire.wav"), 1.0f, G->TRUE_);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_meleeoffset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_meleeoffset);
@@ -880,11 +873,11 @@ void ad_sweeper_fire_hazard (float ad_offset)
 		// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, ad_SPEED_SWEEPER);
 		ad_targetang = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, ad_torg, G->VR_TRAILER_CLEAN_RADIUS_);
 		// ad_ang = vectoangles(ad_torg - ad_org);
-		ad_ang = QBUILTINV(qb::vectoangles, ad_torg - ad_org);
+		ad_ang = bi::vectoangles (ad_torg - ad_org);
 		// ad_ang_x = -ad_targetang; // Negative = upwards angle
 		ad_ang.x = 0.0f - ad_targetang;
 		// makevectors (ad_ang);
-		QBUILTIN(qb::makevectors, ad_ang);
+		bi::makevectors (ad_ang);
 		// ad_dir = ( (v_forward * (1 + random()*0.5)) + (v_right * (ad_offset*0.1)) ) * ad_SPEED_SWEEPER;
 		t3 = QI(qbi::random() * 0.5f);
 		v0 = G->v_forward * (1.0f + QF(t3));
@@ -930,7 +923,7 @@ void ad_sweeper_fire_laser (float ad_offset)
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_FIRE, 1.0f, G->TRUE_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + (v_right * ad_offset);
 	ad_org = self->origin + (G->v_right * ad_offset);
 	// ad_dir = ad_SUB_orgEnemyTarget() + '0 0 12';
@@ -972,12 +965,12 @@ void ad_sweeper_fire_mine ()
 	// ad_ai_trackenemy();
 	qc::ad_ai_trackenemy();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
 	// traceline(self.origin, self.origin-'0 0 1024', ad_TRUE, self);
-	QBUILTIN(qb::traceline, self->origin, self->origin - glm::vec3(0.0f, 0.0f, 1024.0f), G->TRUE_, G->self);
+	bi::traceline (self->origin, self->origin - glm::vec3(0.0f, 0.0f, 1024.0f), G->TRUE_, G->self);
 	// ad_veclen = vlen(self.origin - trace_endpos);
 	ad_veclen = qbi::vlen(self->origin - G->trace_endpos);
 	// if (ad_veclen > 100) ad_veclen = 100;
@@ -987,11 +980,9 @@ void ad_sweeper_fire_mine ()
 	}
 	// ad_vecdown = (ad_veclen*0.004) + (random() * (ad_veclen*0.005));
 	t0 = QI(ad_veclen * 0.00400000019f);
-	F(OFS_RETURN) = qbi::random();
-	ad_vecdown = QF(t0) + (F(OFS_RETURN) * (ad_veclen * 0.00499999989f));
+	ad_vecdown = QF(t0) + (qbi::random() * (ad_veclen * 0.00499999989f));
 	// ad_dir = normalize(self.ad_attack_track - ad_org) + (-v_up * ad_vecdown);
-	QSETV(OFS_RETURN, qbi::normalize(self->ad_attack_track - ad_org));
-	ad_dir = QV(OFS_RETURN) + ((glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up) * ad_vecdown);
+	ad_dir = qbi::normalize(self->ad_attack_track - ad_org) + ((glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up) * ad_vecdown);
 	// ad_Launch_Missile (ad_org, ad_dir, '400 0 0', ad_CT_PROJ_SWEEP1, self.ad_attack_speed);
 	qc::ad_Launch_Missile(ad_org, ad_dir, glm::vec3(400.0f, 0.0f, 0.0f), G->ad_CT_PROJ_SWEEP1, self->ad_attack_speed);
 	// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.origin+'0 0 -24', "");
@@ -1031,8 +1022,7 @@ void ad_sweeper_pain (int, int ad_attacker, float ad_damage)
 	// self.pos2 = self.origin - ad_attacker.origin;
 	self.set (&qfields::pos2, self->origin - E(ad_attacker)->origin);
 	// self.pos1 = vectoangles(self.pos2);
-	QBUILTIN(qb::vectoangles, self->pos2);
-	self.set (&qfields::pos1, QV(OFS_RETURN));
+	self.set (&qfields::pos1, bi::vectoangles (self->pos2));
 	// self.pos1_y = 0;
 	QSETF(G->self, fld::pos1_y, 594872, 0.0f);
 	// self.state = ad_SW_PAIN;
@@ -1252,25 +1242,25 @@ void ad_monster_sweeper ()
 	// self.ad_gib5mdl = "progs/gib_metal1.mdl";  // generic metal chunk
 	self.set (&qfields::ad_gib5mdl, game::Str (QSTR(69037, "progs/gib_metal1.mdl")));
 	// precache_model (self.mdl);   // Sweeper
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_weaponglow); // Glowing blue shield
-	QBUILTIN(qb::precache_model, self->ad_weaponglow.bits ());
+	bi::precache_model (self->ad_weaponglow);
 	// precache_model (self.ad_gib1mdl);  // middle piece with light
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);  // top rotating part with spikes
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);  // bottom rotating part
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// precache_model (self.ad_gib4mdl);  // spike from top
-	QBUILTIN(qb::precache_model, self->ad_gib4mdl.bits ());
+	bi::precache_model (self->ad_gib4mdl);
 	// precache_model (self.ad_gib5mdl);  // generic metal chunk
-	QBUILTIN(qb::precache_model, self->ad_gib5mdl.bits ());
+	bi::precache_model (self->ad_gib5mdl);
 	// self.ad_idle_sound = "sweeper/idle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69787, "sweeper/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("sweeper/idledrone1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69774, "sweeper/idledrone1.wav"));
+	bi::precache_sound (QSTRS(69774, "sweeper/idledrone1.wav"));
 	// if (self.spawnflags & ad_MON_SWEEPER_LASER) {
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -1280,11 +1270,11 @@ void ad_monster_sweeper ()
 			self.set (&qfields::ad_exactskin, 1.0f);
 		}
 		// precache_model (ad_MODEL_PROJ_LASER);  // Copy of enforcer laser
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LASER);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
 		// precache_sound (ad_SOUND_LASER_FIRE);
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_FIRE);
+		bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
 		// precache_sound (ad_SOUND_LASER_HIT);
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_HIT);
+		bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 		// self.ad_part_trstyle = ad_PARTICLE_TRAIL_RED;
 		self.set (&qfields::ad_part_trstyle, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// self.ad_attack_proj2 = ad_MODEL_PROJ_SWEEPER2R; // Red hazard plasma
@@ -1294,42 +1284,42 @@ void ad_monster_sweeper ()
 	}
 	else
 	{
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SWEEPER1);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_SWEEPER1));
 		// precache_sound ("sweeper/mine_launch.wav");
-		QBUILTIN(qb::precache_sound, QSTR(69776, "sweeper/mine_launch.wav"));
+		bi::precache_sound (QSTRS(69776, "sweeper/mine_launch.wav"));
 		// precache_sound ("sweeper/mine_fire.wav");
-		QBUILTIN(qb::precache_sound, QSTR(67660, "sweeper/mine_fire.wav"));
+		bi::precache_sound (QSTRS(67660, "sweeper/mine_fire.wav"));
 		// precache_sound ("sweeper/mine_hit.wav");
-		QBUILTIN(qb::precache_sound, QSTR(67659, "sweeper/mine_hit.wav"));
+		bi::precache_sound (QSTRS(67659, "sweeper/mine_hit.wav"));
 		// self.ad_part_trstyle = ad_PARTICLE_TRAIL_BLUE;
 		self.set (&qfields::ad_part_trstyle, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.ad_attack_proj2 = ad_MODEL_PROJ_SWEEPER2B; // Blue hazard plasma
 		self.set (&qfields::ad_attack_proj2, game::Str (G->ad_MODEL_PROJ_SWEEPER2B));
 		// precache_model (self.ad_attack_proj2);
 	}
-	QBUILTIN(qb::precache_model, self->ad_attack_proj2.bits ());
+	bi::precache_model (self->ad_attack_proj2);
 	// precache_sound ("sweeper/hazard_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69775, "sweeper/hazard_fire.wav"));
+	bi::precache_sound (QSTRS(69775, "sweeper/hazard_fire.wav"));
 	// precache_sound ("sweeper/hazard_miss.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67630, "sweeper/hazard_miss.wav"));
+	bi::precache_sound (QSTRS(67630, "sweeper/hazard_miss.wav"));
 	// self.ad_pain_sound = "sweeper/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69788, "sweeper/pain1.wav")));
 	// self.ad_pain_sound2 = "sweeper/pain2.wav";
 	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69789, "sweeper/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// self.ad_death_sound = "sweeper/explode_major.wav";
 	self.set (&qfields::ad_death_sound, game::Str (QSTR(69790, "sweeper/explode_major.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// precache_sound ("ambience/power_off.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68379, "ambience/power_off.wav"));
+	bi::precache_sound (QSTRS(68379, "ambience/power_off.wav"));
 	// self.ad_sight_sound = "sweeper/sight1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69791, "sweeper/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement

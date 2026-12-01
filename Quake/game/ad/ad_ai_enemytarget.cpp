@@ -19,12 +19,6 @@ constexpr int ad_classtype = 3226;
 } // namespace fld
 namespace qb
 {
-constexpr int pointcontents = 36;
-constexpr int traceline = 15;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -42,6 +36,7 @@ constexpr int ad_SUB_setupEnemyTarget = 10101;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -309,8 +304,7 @@ void ad_SUB_updateEnemyTarget ()
 				// self.lip = pointcontents(self.enemy.origin + self.view_ofs);
 			}
 		}
-		QBUILTIN(qb::pointcontents, E(self->enemy)->origin + self->view_ofs);
-		self.set (&qfields::lip, F(OFS_RETURN));
+		self.set (&qfields::lip, bi::pointcontents (E(self->enemy)->origin + self->view_ofs));
 		// if (self.lip == ad_CONTENT_SOLID || self.lip == ad_CONTENT_SKY) {
 		t0 = QI(self->lip == G->CONTENT_SOLID_);
 		if (!t0)
@@ -320,14 +314,14 @@ void ad_SUB_updateEnemyTarget ()
 		if (QF(t0) || QF(t1))
 		{
 			// traceline(self.enemy.origin, self.enemy.origin + self.view_ofs, ad_TRUE, self);
-			QBUILTIN(qb::traceline, E(self->enemy)->origin, E(self->enemy)->origin + self->view_ofs, G->TRUE_, G->self);
+			bi::traceline (E(self->enemy)->origin, E(self->enemy)->origin + self->view_ofs, G->TRUE_, G->self);
 			// setorigin(self,trace_endpos);
-			QBUILTIN(qb::setorigin, G->self, G->trace_endpos);
+			bi::setorigin (G->self, G->trace_endpos);
 			// else setorigin(self, self.enemy.origin + self.view_ofs);
 		}
 		else
 		{
-			QBUILTIN(qb::setorigin, G->self, E(self->enemy)->origin + self->view_ofs);
+			bi::setorigin (G->self, E(self->enemy)->origin + self->view_ofs);
 			// self.think = ad_SUB_updateEnemyTarget;
 		}
 		self.set (&qfields::think, G->ad_SUB_updateEnemyTarget);
@@ -369,8 +363,7 @@ float ad_SUB_setupEnemyTarget (int ad_targ, float ad_zoffset, float ad_rndtimer)
 	if (!self->ad_enemytarget)
 	{
 		// self.ad_enemytarget = spawn();
-		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_enemytarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_enemytarget, bi::spawn ());
 		// self.ad_enemytarget.owner = self;
 		Ent (self->ad_enemytarget).set (&qfields::owner, G->self);
 		// self.ad_enemytarget.ad_classtype = ad_CT_ENEMYTARGET;
@@ -389,10 +382,10 @@ float ad_SUB_setupEnemyTarget (int ad_targ, float ad_zoffset, float ad_rndtimer)
 			// self.ad_enemytarget.skin = ad_SPNMARK_PURPLE;
 			Ent (self->ad_enemytarget).set (&qfields::skin, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// setmodel(self.ad_enemytarget, self.ad_enemytarget.mdl);
-			QBUILTIN(qb::setmodel, self->ad_enemytarget.bits (), E(self->ad_enemytarget)->mdl.bits ());
+			bi::setmodel (self->ad_enemytarget, E(self->ad_enemytarget)->mdl);
 		}
 		// setsize (self.ad_enemytarget, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_enemytarget.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_enemytarget, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_enemytarget.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_enemytarget).set (&qfields::movetype, 0.0f);
 		// self.ad_enemytarget.solid = ad_SOLID_NOT;

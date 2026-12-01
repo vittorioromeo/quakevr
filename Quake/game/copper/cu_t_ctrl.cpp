@@ -25,14 +25,6 @@ constexpr int cu_rand = 1085;
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int vtos = 24;
-constexpr int ftos = 23;
-constexpr int find = 17;
-constexpr int objerror = 10;
-constexpr int nextent = 41;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -62,6 +54,8 @@ constexpr int cu_target_playercount = 22514;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -144,7 +138,7 @@ void cu_trigger_relay_use ()
 	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// dprint("  trigger_relay is locked: not relaying\n");
-		QBUILTIN(qb::dprint, QSTR(75956, "  trigger_relay is locked: not relaying\n"));
+		bi::dprint (QSTRS(75956, "  trigger_relay is locked: not relaying\n"));
 		// return;
 		return;
 	}
@@ -238,7 +232,7 @@ void cu_trigger_relay_use ()
 		if (self->count == 0.0f)
 		{
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 		}
 		// if (self.spawnflags & cu_SPAWN_RELAY_HOLD)
 	}
@@ -291,8 +285,7 @@ void cu_trigger_relay ()
 	if (QCPP_SEQ(self->targetname, G->cu_string_null))
 	{
 		// cu_dprint3("\bwarning:\b  trigger_relay at ", vtos(self.origin), "not targeted by anything\n");
-		QBUILTIN(qb::vtos, self->origin);
-		qc::cu_dprint3(QSTR(75957, "........  trigger_relay at "), QI(F(OFS_RETURN)), QSTR(75958, "not targeted by anything\n"));
+		qc::cu_dprint3(QSTR(75957, "........  trigger_relay at "), QI(bi::vtos (self->origin).bits ()), QSTR(75958, "not targeted by anything\n"));
 	}
 	// self.use = cu_trigger_relay_use;
 	self.set (&qfields::use, G->cu_trigger_relay_use);
@@ -311,10 +304,8 @@ float cu_target_state_compare (int cu_inc)
 	// cu_dprint5("tstate '", self.targetname, "' comparing to '", self.cu_include,"': ");
 	qc::cu_dprint5(QSTR(75959, "tstate '"), QI(self->targetname.bits ()), QSTR(75960, "' comparing to '"), QI(self->wad.bits ()), QSTR(75961, "': "));
 	// cu_dprint4(ftos(self.state), " vs ", ftos(cu_inc.state), "\n");
-	QBUILTIN(qb::ftos, self->state);
-	t0 = F(OFS_RETURN);
-	QBUILTIN(qb::ftos, E(cu_inc)->state);
-	qc::cu_dprint4(QI(t0), QSTR(75962, " vs "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+	t0 = bi::ftos (self->state).bits ();
+	qc::cu_dprint4(QI(t0), QSTR(75962, " vs "), QI(bi::ftos (E(cu_inc)->state).bits ()), QSTR(53510, "\n"));
 	// float cu_out = cu_FALSE;
 	cu_out = 0.0f;
 	// if (self.style & 1)
@@ -362,7 +353,7 @@ void cu_target_state_use ()
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// cu_inc = find(world, targetname, self.cu_include);
-		cu_inc = QBUILTINI(qb::find, G->world, fld::targetname, self->wad.bits ());
+		cu_inc = bi::find (G->world, fld::targetname, self->wad).ofs ();
 		// if (cu_inc)
 		if (cu_inc)
 		{
@@ -445,7 +436,7 @@ void cu_target_state ()
 	if (QCPP_SEQ(self->targetname, G->cu_string_null) && !self->impulse)
 	{
 		// objerror("target_state not targeted by anything");
-		QBUILTIN(qb::objerror, QSTR(75963, "target_state not targeted by anything"));
+		bi::objerror (QSTRS(75963, "target_state not targeted by anything"));
 	}
 	// if (self.spawnflags & 1 && self.cu_include == cu_string_null)
 	t0 = (float)((int)self->spawnflags & (int)1.0f);
@@ -457,7 +448,7 @@ void cu_target_state ()
 	if (t0 && t1)
 	{
 		// objerror("target_state relay has no include");
-		QBUILTIN(qb::objerror, QSTR(75964, "target_state relay has no include"));
+		bi::objerror (QSTRS(75964, "target_state relay has no include"));
 	}
 	// if (self.style < 1 || self.style > 5)
 	if (self->style < 1.0f || self->style > 5.0f)
@@ -486,7 +477,7 @@ void cu_target_lock_do (int cu_tname, float cu_locking)
 	// cu_t = find (cu_t, targetname, cu_tname);
 s805235:
 	frame.loop ();
-	cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, cu_tname);
+	cu_t = bi::find (Ent (cu_t), fld::targetname, Str (cu_tname)).ofs ();
 	// if (!cu_t) break;
 	if (!cu_t)
 	{
@@ -516,8 +507,7 @@ s805235:
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::cu_not(E(cu_t)->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-		Ent (cu_t).set (&qfields::cu_customflags, F(OFS_RETURN));
+		Ent (cu_t).set (&qfields::cu_customflags, qc::cu_not(E(cu_t)->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 		// if (cu_locking)
 	}
 	if (cu_locking != 0.0f)
@@ -717,8 +707,7 @@ void cu_counter_use ()
 		return;
 	}
 	// self.enemy = cu_SUB_PlayerizeActivator();
-	I(OFS_RETURN) = qc::cu_SUB_PlayerizeActivator();
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, game::Ent (qc::cu_SUB_PlayerizeActivator()));
 	// if (self.spawnflags & 4)
 	if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 	{
@@ -937,7 +926,7 @@ void cu_timer_use ()
 	const FnFrame frame (fnum::cu_timer_use);
 	const Ent self = game::self ();
 	// dprint("in timer_use\n");
-	QBUILTIN(qb::dprint, QSTR(75975, "in timer_use\n"));
+	bi::dprint (QSTRS(75975, "in timer_use\n"));
 	// self.owner = cu_activator;
 	self.set (&qfields::owner, G->cu_activator);
 	// self.state = 0;
@@ -988,8 +977,7 @@ void cu_trigger_timer ()
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 		// self.owner = nextent(world); // use first player as activator since we're never triggered by an activator
-		QBUILTIN(qb::nextent, G->world);
-		self.set (&qfields::owner, Ent (I(OFS_RETURN)));
+		self.set (&qfields::owner, bi::nextent (G->world));
 	}
 	// if (!self.count)
 	if (!QI(self->count))
@@ -1072,7 +1060,7 @@ void cu_target_playercount_go_delay ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_playercount_go_delay);
 	// cu_target_playercount_go();
-	QCPP_CALL(805645, 0, qct::cu_target_playercount_go);
+	qc::cu_target_playercount_go ();
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(805647, 1, 14); // remove
@@ -1090,7 +1078,7 @@ void cu_target_playercount_use ()
 	if (self->delay > 0.0f)
 	{
 		// cu_tpc = spawn();
-		cu_tpc = QBUILTINI(qb::spawn);
+		cu_tpc = bi::spawn ().ofs ();
 		// cu_tpc.spawnflags = self.spawnflags;
 		Ent (cu_tpc).set (&qfields::spawnflags, self->spawnflags);
 		// cu_SUB_CopyTargets(cu_tpc);

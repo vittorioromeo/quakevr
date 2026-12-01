@@ -32,6 +32,9 @@
 #include "console.h"
 #include "cmd.h"
 #include "cvar.h"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
 
 #ifdef QVR_TESTS
 
@@ -39,10 +42,8 @@ namespace
 {
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int traceline = 15;
-constexpr int pvsvisible = 281;
 } // namespace qb
+namespace bi = game::bi;
 
 using game::Ent;
 using game::Str;
@@ -165,7 +166,7 @@ void surveyPlace ()
 	qc::VR_Stealth_Died (m.ofs ()); // (its Alert marker, if any)
 	game::bi::remove (m);
 	p.set (&qfields::flags, (float)((int)p->flags | flGod | flNotarget));
-	QBUILTIN (qb::setorigin, p.ofs (), sv_.at);
+	bi::setorigin (Ent (p.ofs ()), sv_.at);
 	p.set (&qfields::velocity, glm::vec3 (0.0f));
 	sv_.frames = 0;
 	sv_.step = SurveyStep::Settle;
@@ -185,7 +186,7 @@ void surveyShoot ()
 		e.set (&qfields::stl_heard, 0.0f);
 	}
 	p.set (&qfields::flags, (float)((int)p->flags & ~flNotarget));
-	QBUILTIN (qb::setorigin, p.ofs (), sv_.at);
+	bi::setorigin (Ent (p.ofs ()), sv_.at);
 	p.set (&qfields::show_hostile, G->time + 1.0f);
 	p.set (&qfields::stl_shot_time, -10.0f);
 	qc::VR_Stealth_Shot (p.ofs (), widShotgun);
@@ -208,9 +209,9 @@ void surveyCount ()
 		const float d = qbi::vlen (ear - org);
 		if (d > surveyFar)
 			continue;
-		QBUILTIN (qb::traceline, org, ear, 1.0f, p.ofs ());
+		bi::traceline (org, ear, 1.0f, Ent (p.ofs ()));
 		const bool inLine = G->trace_fraction >= 1.0f;
-		const bool corner = !inLine && QBUILTINF (qb::pvsvisible, ear, org) != 0.0f;
+		const bool corner = !inLine && bi::pvsvisible (ear, org) != 0.0f;
 		const bool applies = qc::VR_Stealth_Applies (e.ofs ()) != 0.0f;
 		const bool amb = ((int)e->spawnflags & 1) != 0;
 		const float hear = applies ? qc::VR_Stealth_Hearing (e.ofs ()) : 1.0f;
@@ -346,7 +347,7 @@ void check (bool ok, const char *what)
 float yawTo (glm::vec3 from, glm::vec3 to)
 {
 	const glm::vec3 d = to - from;
-	return atan2f (d.y, d.x) * (180.0f / 3.14159265f);
+	return ZA_MATH_ATAN2F (d.y, d.x) * (180.0f / 3.14159265f);
 }
 
 void face (Ent m, float yaw)
@@ -518,7 +519,7 @@ void allyBegin ()
 	p.set (&qfields::flags, (float)((int)al_.flags0 | flGod));
 	al_.home = p->origin;
 	const float yaw = p->v_angle.y * (3.14159265f / 180.0f);
-	al_.fwd = glm::vec3 (cosf (yaw), sinf (yaw), 0.0f);
+	al_.fwd = glm::vec3 (ZA_MATH_COSF (yaw), ZA_MATH_SINF (yaw), 0.0f);
 	al_.side = glm::vec3 (-al_.fwd.y, al_.fwd.x, 0.0f);
 	allyStart (0);
 }

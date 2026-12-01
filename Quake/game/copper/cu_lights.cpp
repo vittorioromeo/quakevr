@@ -24,18 +24,6 @@ constexpr int count = 527;
 } // namespace fld
 namespace qb
 {
-constexpr int lightstyle = 31;
-constexpr int vtos = 24;
-constexpr int remove = 14;
-constexpr int precache_sound = 18;
-constexpr int ambientsound = 50;
-constexpr int precache_model = 19;
-constexpr int setmodel = 4;
-constexpr int makestatic = 47;
-constexpr int setorigin = 3;
-constexpr int find = 17;
-constexpr int precache_model2 = 51;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -72,6 +60,8 @@ constexpr int cu_target_lightstyle = 22591;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -216,14 +206,14 @@ void cu_light_use ()
 		if (QI(QCPP_SNE(self->message, G->cu_string_null)))
 		{
 			// lightstyle(self.style, self.message);
-			QBUILTIN(qb::lightstyle, self->style, self->message.bits ());
+			bi::lightstyle (self->style, self->message);
 			// else
 			// lightstyle(self.style, cu_GetLightStyle(self.cu_oldstyle));
 		}
 		else
 		{
 			I(OFS_RETURN) = qc::cu_GetLightStyle(self->cu_oldstyle);
-			QBUILTIN(qb::lightstyle, self->style, F(OFS_RETURN));
+			bi::lightstyle (self->style, Str (QI (F(OFS_RETURN))));
 			// self.spawnflags = self.spawnflags - cu_START_OFF;
 		}
 		self.set (&qfields::spawnflags, self->spawnflags - G->TRUE_);
@@ -231,7 +221,7 @@ void cu_light_use ()
 		return;
 	}
 	// lightstyle(self.style, cu_light_off);
-	QBUILTIN(qb::lightstyle, self->style, G->cu_light_off);
+	bi::lightstyle (self->style, Str (G->cu_light_off));
 	// self.spawnflags = self.spawnflags | cu_START_OFF;
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->TRUE_));
 	// }
@@ -280,13 +270,13 @@ void cu_bmodel_lightstyle (int cu_b, float cu_opacity)
 	if (E(cu_b)->style != 0.0f)
 	{
 		// lightstyle(cu_b.style, cu_l);
-		QBUILTIN(qb::lightstyle, E(cu_b)->style, cu_l);
+		bi::lightstyle (E(cu_b)->style, Str (cu_l));
 	}
 	// if (cu_b.cu_switchshadstyle)
 	if (E(cu_b)->cu_switchshadstyle != 0.0f)
 	{
 		// lightstyle(cu_b.cu_switchshadstyle, cu_l);
-		QBUILTIN(qb::lightstyle, E(cu_b)->cu_switchshadstyle, cu_l);
+		bi::lightstyle (E(cu_b)->cu_switchshadstyle, Str (cu_l));
 	}
 	// }
 }
@@ -398,7 +388,7 @@ void cu_light_inc_use ()
 		// lightstyle(self.style, cu_light_str(self.cu_cnt / self.count));
 	}
 	I(OFS_RETURN) = qc::cu_light_str(self->cu_cnt / self->count);
-	QBUILTIN(qb::lightstyle, self->style, F(OFS_RETURN));
+	bi::lightstyle (self->style, Str (QI (F(OFS_RETURN))));
 	// }
 }
 
@@ -415,7 +405,7 @@ void cu_light_message ()
 		if (self->cu_oldstyle > 11.0f)
 		{
 			// lightstyle(self.cu_oldstyle, self.message);
-			QBUILTIN(qb::lightstyle, self->cu_oldstyle, self->message.bits ());
+			bi::lightstyle (self->cu_oldstyle, self->message);
 			// }
 			return;
 		}
@@ -423,13 +413,12 @@ void cu_light_message ()
 		if (self->style > 11.0f)
 		{
 			// lightstyle(self.style, self.message);
-			QBUILTIN(qb::lightstyle, self->style, self->message.bits ());
+			bi::lightstyle (self->style, self->message);
 			// }
 			return;
 		}
 		// cu_dprint5("\bwarning:\b light at ", vtos(self.origin), " with message ", self.message, " but no style # set\n");
-		QBUILTIN(qb::vtos, self->origin);
-		qc::cu_dprint5(QSTR(75990, "........ light at "), QI(F(OFS_RETURN)), QSTR(75991, " with message "), QI(self->message.bits ()), QSTR(75992, " but no style # set\n"));
+		qc::cu_dprint5(QSTR(75990, "........ light at "), QI(bi::vtos (self->origin).bits ()), QSTR(75991, " with message "), QI(self->message.bits ()), QSTR(75992, " but no style # set\n"));
 	}
 	// }
 }
@@ -452,7 +441,7 @@ void cu_light_oldstyle ()
 			if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 			{
 				// lightstyle(self.style, cu_light_off);
-				QBUILTIN(qb::lightstyle, self->style, G->cu_light_off);
+				bi::lightstyle (self->style, Str (G->cu_light_off));
 				// self.cu_cnt = 0;
 				self.set (&qfields::cu_cnt, 0.0f);
 				// return;
@@ -460,7 +449,7 @@ void cu_light_oldstyle ()
 			}
 			// lightstyle(self.style, cu_GetLightStyle(self.cu_oldstyle));
 			I(OFS_RETURN) = qc::cu_GetLightStyle(self->cu_oldstyle);
-			QBUILTIN(qb::lightstyle, self->style, F(OFS_RETURN));
+			bi::lightstyle (self->style, Str (QI (F(OFS_RETURN))));
 			// self.cu_cnt = self.count;
 			self.set (&qfields::cu_cnt, self->count);
 			// return;
@@ -472,13 +461,13 @@ void cu_light_oldstyle ()
 		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			// lightstyle(self.style, cu_light_off);
-			QBUILTIN(qb::lightstyle, self->style, G->cu_light_off);
+			bi::lightstyle (self->style, Str (G->cu_light_off));
 			// }
 			return;
 		}
 		// lightstyle(self.style, cu_GetLightStyle(self.cu_oldstyle));
 		I(OFS_RETURN) = qc::cu_GetLightStyle(self->cu_oldstyle);
-		QBUILTIN(qb::lightstyle, self->style, F(OFS_RETURN));
+		bi::lightstyle (self->style, Str (QI (F(OFS_RETURN))));
 	}
 	// }
 }
@@ -538,7 +527,7 @@ void cu_light ()
 	if (QF(t0) && t1)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -599,19 +588,19 @@ void cu_light_fluoro ()
 		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			// lightstyle(self.style, "a");
-			QBUILTIN(qb::lightstyle, self->style, QSTR(55407, "a"));
+			bi::lightstyle (self->style, QSTRS(55407, "a"));
 			// else
 			// lightstyle(self.style, "m");
 		}
 		else
 		{
-			QBUILTIN(qb::lightstyle, self->style, QSTR(55419, "m"));
+			bi::lightstyle (self->style, QSTRS(55419, "m"));
 			// precache_sound ("ambience/fl_hum1.wav");
 		}
 	}
-	QBUILTIN(qb::precache_sound, QSTR(56716, "ambience/fl_hum1.wav"));
+	bi::precache_sound (QSTRS(56716, "ambience/fl_hum1.wav"));
 	// ambientsound (self.origin, "ambience/fl_hum1.wav", 0.5, cu_ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, self->origin, QSTR(56716, "ambience/fl_hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, QSTRS(56716, "ambience/fl_hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 }
 
@@ -661,9 +650,9 @@ void cu_light_fluorospark ()
 		self.set (&qfields::style, 10.0f);
 	}
 	// precache_sound ("ambience/buzz1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56717, "ambience/buzz1.wav"));
+	bi::precache_sound (QSTRS(56717, "ambience/buzz1.wav"));
 	// ambientsound (self.origin, "ambience/buzz1.wav", 0.5, cu_ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, self->origin, QSTR(56717, "ambience/buzz1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, QSTRS(56717, "ambience/buzz1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 }
 
@@ -730,9 +719,9 @@ void cu_FireAmbient ()
 		return;
 	}
 	// precache_sound ("ambience/fire1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55271, "ambience/fire1.wav"));
+	bi::precache_sound (QSTRS(55271, "ambience/fire1.wav"));
 	// ambientsound (self.origin, "ambience/fire1.wav", 0.5, cu_ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, self->origin, QSTR(55271, "ambience/fire1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, QSTRS(55271, "ambience/fire1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
 }
 
@@ -845,15 +834,15 @@ void cu_light_flame_large_yellow ()
 	const FnFrame frame (fnum::cu_light_flame_large_yellow);
 	const Ent self = game::self ();
 	// precache_model ("progs/flame2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55323, "progs/flame2.mdl"));
+	bi::precache_model (QSTRS(55323, "progs/flame2.mdl"));
 	// setmodel (self, "progs/flame2.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55323, "progs/flame2.mdl"));
+	bi::setmodel (G->self, QSTRS(55323, "progs/flame2.mdl"));
 	// self.frame = 1;
 	self.set (&qfields::frame, 1.0f);
 	// cu_FireAmbient ();
 	qc::cu_FireAmbient();
 	// makestatic (self);
-	QBUILTIN(qb::makestatic, G->self);
+	bi::makestatic (G->self);
 	// }
 }
 
@@ -1018,7 +1007,7 @@ float cu_light_candle_check_bob ()
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// setorigin (self, cu_func_bobbing_pos(time / self.speed + self.delay));
 	QSETV(OFS_RETURN, qc::cu_func_bobbing_pos((G->time / self->speed) + self->delay));
-	QBUILTIN(qb::setorigin, G->self, QV(OFS_RETURN));
+	bi::setorigin (G->self, QV(OFS_RETURN));
 	// return cu_TRUE;
 	return G->TRUE_;
 }
@@ -1101,7 +1090,7 @@ void cu_light_candle_group ()
 		// cu_c = find(cu_c, targetname, cu_oh);
 s808046:
 		frame.loop ();
-		cu_c = QBUILTINI(qb::find, cu_c, fld::targetname, cu_oh);
+		cu_c = bi::find (Ent (cu_c), fld::targetname, Str (cu_oh)).ofs ();
 		// if (cu_c.classname == "light_candle")
 		if (QCPP_SEQ(E(cu_c)->classname, QSTR(75993, "light_candle")))
 		{
@@ -1196,9 +1185,9 @@ void cu_light_candle ()
 		break;
 	}
 	// precache_model2(self.model);
-	QBUILTIN(qb::precache_model2, self->model.bits ());
+	bi::precache_model2 (self->model);
 	// setmodel(self,self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// if (self.cu_width == 1)
 	switch (qcpp_case(self->cu_width))
 	{
@@ -1248,7 +1237,7 @@ void cu_light_candle ()
 	if (!QI(t0))
 	{
 		// makestatic(self);
-		QBUILTIN(qb::makestatic, G->self);
+		bi::makestatic (G->self);
 	}
 	// }
 }
@@ -1381,13 +1370,13 @@ void cu_lightstyle_switch (int cu_l, int cu_st)
 	if (E(cu_l)->style != 0.0f)
 	{
 		// lightstyle(cu_l.style, cu_st);
-		QBUILTIN(qb::lightstyle, E(cu_l)->style, cu_st);
+		bi::lightstyle (E(cu_l)->style, Str (cu_st));
 	}
 	// if (cu_l.cu_switchshadstyle)
 	if (E(cu_l)->cu_switchshadstyle != 0.0f)
 	{
 		// lightstyle(cu_l.cu_switchshadstyle, cu_st);
-		QBUILTIN(qb::lightstyle, E(cu_l)->cu_switchshadstyle, cu_st);
+		bi::lightstyle (E(cu_l)->cu_switchshadstyle, Str (cu_st));
 	}
 	// }
 }
@@ -1410,7 +1399,7 @@ void cu_target_lightstyle_go ()
 		// cu_st = cu_zeroconvert(self.style);
 		cu_st = qc::cu_zeroconvert(self->style);
 		// lightstyle(cu_st, cu_newstyle);
-		QBUILTIN(qb::lightstyle, cu_st, cu_newstyle);
+		bi::lightstyle (cu_st, Str (cu_newstyle));
 		// return;
 		return;
 	}
@@ -1430,7 +1419,7 @@ s808316:
 		if (t0 && t1)
 		{
 			// cu_l = find(cu_l, targetname, self.target);
-			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, self->target.bits ());
+			cu_l = bi::find (Ent (cu_l), fld::targetname, self->target).ofs ();
 			// if (cu_l == world)
 			if (!(cu_l == G->world.ofs ())) goto s808316;
 			// cu_dprint3("target_lightstyle couldn't find target ", self.target, "\n");
@@ -1459,7 +1448,7 @@ s808344:
 		if (t0 && t1)
 		{
 			// cu_l = find(cu_l, targetname, self.cu_target2);
-			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, self->cu_target2.bits ());
+			cu_l = bi::find (Ent (cu_l), fld::targetname, self->cu_target2).ofs ();
 			// if (cu_l == world)
 			if (!(cu_l == G->world.ofs ())) goto s808344;
 			// cu_dprint3("target_lightstyle couldn't find target2 ", self.target, "\n");
@@ -1488,7 +1477,7 @@ s808372:
 		if (t0 && t1)
 		{
 			// cu_l = find(cu_l, targetname, self.cu_target3);
-			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, self->cu_target3.bits ());
+			cu_l = bi::find (Ent (cu_l), fld::targetname, self->cu_target3).ofs ();
 			// if (cu_l == world)
 			if (!(cu_l == G->world.ofs ())) goto s808372;
 			// cu_dprint3("target_lightstyle couldn't find target3 ", self.target, "\n");
@@ -1517,7 +1506,7 @@ s808400:
 		if (t0 && t1)
 		{
 			// cu_l = find(cu_l, targetname, self.cu_target4);
-			cu_l = QBUILTINI(qb::find, cu_l, fld::targetname, self->cu_target4.bits ());
+			cu_l = bi::find (Ent (cu_l), fld::targetname, self->cu_target4).ofs ();
 			// if (cu_l == world)
 			if (!(cu_l == G->world.ofs ())) goto s808400;
 			// cu_dprint3("target_lightstyle couldn't find target4 ", self.target, "\n");
@@ -1544,7 +1533,7 @@ void cu_target_lightstyle_use ()
 	if (self->delay != 0.0f)
 	{
 		// cu_tls = spawn();
-		cu_tls = QBUILTINI(qb::spawn);
+		cu_tls = bi::spawn ().ofs ();
 		// cu_tls.think = cu_target_lightstyle_go;
 		Ent (cu_tls).set (&qfields::think, G->cu_target_lightstyle_go);
 		// cu_tls.nextthink = time + self.delay;
@@ -1573,7 +1562,7 @@ void cu_target_lightstyle_use ()
 		if (self->count == 0.0f)
 		{
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 		}
 		// }
 	}

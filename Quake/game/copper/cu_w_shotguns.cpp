@@ -18,9 +18,6 @@ constexpr int punchangle_x = 25;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int ftos = 23;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +31,7 @@ constexpr int cu_W_FireSuperShotgun = 22100;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -120,12 +118,11 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 		return;
 	}
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, self->v_angle);
+	bi::makevectors (self->v_angle);
 	// if (cu_trace_debug) cu_dprint3("*** firing ", ftos(cu_shotcount), " bullets *\n\n");
 	if (G->cu_trace_debug != 0.0f)
 	{
-		QBUILTIN(qb::ftos, cu_shotcount);
-		qc::cu_dprint3(QSTR(75799, "*** firing "), QI(F(OFS_RETURN)), QSTR(75800, " bullets *\n\n"));
+		qc::cu_dprint3(QSTR(75799, "*** firing "), QI(bi::ftos (cu_shotcount).bits ()), QSTR(75800, " bullets *\n\n"));
 	}
 	// for (cu_s = 0; cu_s < cu_shotcount; cu_s++)
 	cu_s = 0.0f;
@@ -142,7 +139,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 		// if (cu_trace_debug) dprint("* firing a bullet *\n");
 		if (G->cu_trace_debug != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(75801, "* firing a bullet *\n"));
+			bi::dprint (QSTRS(75801, "* firing a bullet *\n"));
 		}
 		// cu_lim = 0;
 		cu_lim = 0.0f;
@@ -201,7 +198,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 			{
 				if (G->cu_trace_debug != 0.0f)
 				{
-					QBUILTIN(qb::dprint, QSTR(75804, "bullet reached world\n"));
+					bi::dprint (QSTRS(75804, "bullet reached world\n"));
 				}
 				// cu_ig = world;
 				cu_ig = G->world.ofs ();
@@ -210,7 +207,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 			if (cu_lim > 8.0f)
 			{
 				// dprint("bullet pen limit exceeded\n");
-				QBUILTIN(qb::dprint, QSTR(75805, "bullet pen limit exceeded\n"));
+				bi::dprint (QSTRS(75805, "bullet pen limit exceeded\n"));
 				// break;
 				break;
 			}
@@ -226,7 +223,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 		// if (cu_trace_debug) dprint("bullet is over\n\n");
 		if (G->cu_trace_debug != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(75806, "bullet is over\n\n"));
+			bi::dprint (QSTRS(75806, "bullet is over\n\n"));
 		}
 		// }
 		cu_s = cu_s + 1.0f;
@@ -246,7 +243,7 @@ void cu_W_FireShotgun ()
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 793590, -2.0f);
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// self.currentammo = self.ammo_shells = self.ammo_shells - 1;
 	t0 = QI(E(G->self)->ammo_shells - 1.0f);
 	game::self ().set (&qfields::ammo_shells, QF(t0));

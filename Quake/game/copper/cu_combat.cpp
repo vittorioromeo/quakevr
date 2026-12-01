@@ -19,11 +19,6 @@ constexpr int frags = 49;
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int traceline = 15;
-constexpr int pointcontents = 36;
-constexpr int findradius = 20;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +40,7 @@ constexpr int cu_T_Heal = 21954;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -58,9 +54,7 @@ void cu_killed_monster ()
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte (cu_MSG_ALL, cu_SVC_KILLEDMONSTER);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->SVC_KILLEDMONSTER_;
-	QCPP_CALL(787271, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
 	// }
 }
 
@@ -153,7 +147,7 @@ void cu_Killed (int cu_targ, int cu_attacker, float cu_dmgtype)
 	if (t0 && t1)
 	{
 		// setmodel(self, cu_string_null);
-		QBUILTIN(qb::setmodel, G->self, G->cu_string_null);
+		bi::setmodel (G->self, G->cu_string_null);
 		// self.health = 0;
 		game::self ().set (&qfields::health, 0.0f);
 		// self.think = cu_SUB_Remove;
@@ -400,7 +394,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner_z = 0;
 	cu_corner.z = 0.0f;
 	// traceline(cu_srcorg, cu_targ.origin + cu_corner, cu_TRUE, self);
-	QBUILTIN(qb::traceline, cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
+	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -410,7 +404,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner_x *= -1;
 	cu_corner.x = cu_corner.x * -1.0f;
 	// traceline(cu_srcorg, cu_targ.origin + cu_corner, cu_TRUE, self);
-	QBUILTIN(qb::traceline, cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
+	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -420,7 +414,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner_y *= -1;
 	cu_corner.y = cu_corner.y * -1.0f;
 	// traceline(cu_srcorg, cu_targ.origin + cu_corner, cu_TRUE, self);
-	QBUILTIN(qb::traceline, cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
+	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -430,7 +424,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner_x *= -1;
 	cu_corner.x = cu_corner.x * -1.0f;
 	// traceline(cu_srcorg, cu_targ.origin + cu_corner, cu_TRUE, self);
-	QBUILTIN(qb::traceline, cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
+	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -628,8 +622,7 @@ void cu_T_ReactToDamage (int cu_attacker)
 			t1 = t0 != 0.0f;
 			if (QI(t1))
 			{
-				QBUILTIN(qb::pointcontents, E(cu_attacker)->origin);
-				t1 = F(OFS_RETURN) > G->CONTENT_WATER_;
+				t1 = bi::pointcontents (E(cu_attacker)->origin) > G->CONTENT_WATER_;
 			}
 			if (t0 && t1)
 			{
@@ -692,8 +685,7 @@ void cu_T_Damage (int cu_targ, int cu_inflictor, int cu_attacker, float cu_damag
 	// cu_T_DamageApply(cu_targ, cu_inflictor, cu_attacker, cu_damage, cu_dmgtype);
 	qc::cu_T_DamageApply(cu_targ, cu_inflictor, cu_attacker, cu_damage, cu_dmgtype);
 	// cu_targ.cu_customflags = cu_not(cu_targ.cu_customflags, cu_CFL_AXEHITME | cu_CFL_ZAPPED);
-	F(OFS_RETURN) = qc::cu_not(E(cu_targ)->cu_customflags, 6.0f);
-	Ent (cu_targ).set (&qfields::cu_customflags, F(OFS_RETURN));
+	Ent (cu_targ).set (&qfields::cu_customflags, qc::cu_not(E(cu_targ)->cu_customflags, 6.0f));
 	// }
 }
 
@@ -910,8 +902,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		}
 		// cu_damage = cu_max(1, floor(cu_damage));
 	}
-	F(OFS_RETURN) = qbi::floor(cu_damage);
-	cu_damage = qc::cu_max(1.0f, F(OFS_RETURN));
+	cu_damage = qc::cu_max(1.0f, qbi::floor(cu_damage));
 	// cu_save = cu_ArmorSave(cu_targ, cu_damage, cu_dmgtype);
 	cu_save = qc::cu_ArmorSave(cu_targ, cu_damage, cu_dmgtype);
 	// cu_targ.armorvalue = cu_targ.armorvalue - cu_save;
@@ -941,8 +932,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 		Ent (cu_targ).set (&qfields::dmg_inflictor, Ent (cu_inflictor));
 	}
 	// cu_targ.health = ceil(cu_targ.health - cu_take); // be an integer dammit
-	F(OFS_RETURN) = qbi::ceil(E(cu_targ)->health - cu_take);
-	Ent (cu_targ).set (&qfields::health, F(OFS_RETURN));
+	Ent (cu_targ).set (&qfields::health, qbi::ceil(E(cu_targ)->health - cu_take));
 	// if (cu_targ.health <= 0)
 	if (E(cu_targ)->health <= 0.0f)
 	{
@@ -1006,7 +996,7 @@ void cu_T_RadiusDamage (int cu_inflictor, int cu_attacker, float cu_damage, int 
 	}
 	// cu_head = findradius(cu_inflictor.origin, cu_min(512, cu_damage + 40));
 	F(OFS_RETURN) = qc::cu_min(512.0f, cu_damage + 40.0f);
-	cu_head = QBUILTINI(qb::findradius, E(cu_inflictor)->origin, F(OFS_RETURN));
+	cu_head = bi::findradius (E(cu_inflictor)->origin, F(OFS_RETURN)).ofs ();
 	// while (cu_head)
 	for (;;)
 	{
@@ -1146,8 +1136,7 @@ float cu_T_Heal (int cu_e, float cu_healamt, float cu_overheal)
 		// sprint(cu_e, "You are healed by ");
 		qc::sprint(cu_e, QSTR(75711, "You are healed by "));
 		// sprint(cu_e, ftos(cu_healamt));
-		QBUILTIN(qb::ftos, cu_healamt);
-		qc::sprint(cu_e, QI(F(OFS_RETURN)));
+		qc::sprint(cu_e, QI(bi::ftos (cu_healamt).bits ()));
 		// sprint(cu_e, "\n");
 		qc::sprint(cu_e, QSTR(53510, "\n"));
 		// stuffcmd (cu_e, "bf\n");

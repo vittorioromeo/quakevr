@@ -18,7 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -30,6 +29,7 @@ constexpr int canSee = 8295;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -135,7 +135,7 @@ float infront_v (glm::vec3 targ)
 	float dot;
 	glm::vec3 vec;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// vec = normalize(targ - self.origin);
 	vec = qbi::normalize(targ - self->origin);
 	// dot = vec * v_forward;

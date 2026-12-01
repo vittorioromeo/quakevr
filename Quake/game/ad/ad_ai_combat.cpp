@@ -29,11 +29,6 @@ constexpr int ad_pain_finstate = 3491;
 } // namespace fld
 namespace qb
 {
-constexpr int traceline = 15;
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int physicsblast = 117;
-constexpr int findradius = 20;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +40,7 @@ constexpr int ad_T_RadiusDamage = 10205;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -64,7 +60,7 @@ float ad_CanDamage (int ad_targ, int ad_inflictor)
 	if (E(ad_targ)->ad_bsporigin == G->TRUE_)
 	{
 		// traceline(ad_inflictor.origin, 0.5 * (ad_targ.absmin + ad_targ.absmax), ad_TRUE, ad_inflictor);
-		QBUILTIN(qb::traceline, E(ad_inflictor)->origin, 0.5f * (E(ad_targ)->absmin + E(ad_targ)->absmax), G->TRUE_, ad_inflictor);
+		bi::traceline (E(ad_inflictor)->origin, 0.5f * (E(ad_targ)->absmin + E(ad_targ)->absmax), G->TRUE_, Ent (ad_inflictor));
 		// if (trace_fraction == 1) return ad_TRUE;
 		if (G->trace_fraction == 1.0f)
 		{
@@ -79,35 +75,35 @@ float ad_CanDamage (int ad_targ, int ad_inflictor)
 		return 0.0f;
 	}
 	// traceline(ad_inflictor.origin, ad_targ.origin, ad_TRUE, ad_inflictor);
-	QBUILTIN(qb::traceline, E(ad_inflictor)->origin, E(ad_targ)->origin, G->TRUE_, ad_inflictor);
+	bi::traceline (E(ad_inflictor)->origin, E(ad_targ)->origin, G->TRUE_, Ent (ad_inflictor));
 	// if (trace_fraction == 1) return ad_TRUE;
 	if (G->trace_fraction == 1.0f)
 	{
 		return G->TRUE_;
 	}
 	// traceline(ad_inflictor.origin, ad_targ.origin + '15 15 0', ad_TRUE, ad_inflictor);
-	QBUILTIN(qb::traceline, E(ad_inflictor)->origin, E(ad_targ)->origin + glm::vec3(15.0f, 15.0f, 0.0f), G->TRUE_, ad_inflictor);
+	bi::traceline (E(ad_inflictor)->origin, E(ad_targ)->origin + glm::vec3(15.0f, 15.0f, 0.0f), G->TRUE_, Ent (ad_inflictor));
 	// if (trace_fraction == 1) return ad_TRUE;
 	if (G->trace_fraction == 1.0f)
 	{
 		return G->TRUE_;
 	}
 	// traceline(ad_inflictor.origin, ad_targ.origin + '-15 -15 0', ad_TRUE, ad_inflictor);
-	QBUILTIN(qb::traceline, E(ad_inflictor)->origin, E(ad_targ)->origin + glm::vec3(-15.0f, -15.0f, 0.0f), G->TRUE_, ad_inflictor);
+	bi::traceline (E(ad_inflictor)->origin, E(ad_targ)->origin + glm::vec3(-15.0f, -15.0f, 0.0f), G->TRUE_, Ent (ad_inflictor));
 	// if (trace_fraction == 1) return ad_TRUE;
 	if (G->trace_fraction == 1.0f)
 	{
 		return G->TRUE_;
 	}
 	// traceline(ad_inflictor.origin, ad_targ.origin + '-15 15 0', ad_TRUE, ad_inflictor);
-	QBUILTIN(qb::traceline, E(ad_inflictor)->origin, E(ad_targ)->origin + glm::vec3(-15.0f, 15.0f, 0.0f), G->TRUE_, ad_inflictor);
+	bi::traceline (E(ad_inflictor)->origin, E(ad_targ)->origin + glm::vec3(-15.0f, 15.0f, 0.0f), G->TRUE_, Ent (ad_inflictor));
 	// if (trace_fraction == 1) return ad_TRUE;
 	if (G->trace_fraction == 1.0f)
 	{
 		return G->TRUE_;
 	}
 	// traceline(ad_inflictor.origin, ad_targ.origin + '15 -15 0', ad_TRUE, ad_inflictor);
-	QBUILTIN(qb::traceline, E(ad_inflictor)->origin, E(ad_targ)->origin + glm::vec3(15.0f, -15.0f, 0.0f), G->TRUE_, ad_inflictor);
+	bi::traceline (E(ad_inflictor)->origin, E(ad_targ)->origin + glm::vec3(15.0f, -15.0f, 0.0f), G->TRUE_, Ent (ad_inflictor));
 	// if (trace_fraction == 1) return ad_TRUE;
 	if (G->trace_fraction == 1.0f)
 	{
@@ -567,7 +563,7 @@ void ad_T_Damage (int ad_targ, int ad_inflictor, int ad_attacker, float ad_damag
 		if (E(ad_targ)->ad_bossflag > 0.0f)
 		{
 			// dprint("\b[MONSTER]\b Cannot add HP triggers to bosses!\n");
-			QBUILTIN(qb::dprint, QSTR(67608, "......... Cannot add HP triggers to bosses!\n"));
+			bi::dprint (QSTRS(67608, "......... Cannot add HP triggers to bosses!\n"));
 			// ad_targ.ad_turrethealth = ad_targ.ad_turrethealth2 = 0;
 			Ent (ad_targ).set (&qfields::ad_turrethealth2, 0.0f);
 			Ent (ad_targ).set (&qfields::ad_turrethealth, 0.0f);
@@ -582,19 +578,19 @@ void ad_T_Damage (int ad_targ, int ad_inflictor, int ad_attacker, float ad_damag
 			if (E(ad_targ)->health < (E(ad_targ)->max_health * E(ad_targ)->ad_turrethealth))
 			{
 				// dprint("Target ("); dprint(ad_targ.classname);
-				QBUILTIN(qb::dprint, QSTR(67609, "Target ("));
-				QBUILTIN(qb::dprint, E(ad_targ)->classname.bits ());
+				bi::dprint (QSTRS(67609, "Target ("));
+				bi::dprint (E(ad_targ)->classname);
 				// dprint(") HP ("); dprint(ftos(ad_targ.health));
-				QBUILTIN(qb::dprint, QSTR(67610, ") HP ("));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(ad_targ)->health));
+				bi::dprint (QSTRS(67610, ") HP ("));
+				bi::dprint (bi::ftos (E(ad_targ)->health));
 				// dprint(") % ("); dprint(ftos(ad_targ.ad_turrethealth));
-				QBUILTIN(qb::dprint, QSTR(67611, ") % ("));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(ad_targ)->ad_turrethealth));
+				bi::dprint (QSTRS(67611, ") % ("));
+				bi::dprint (bi::ftos (E(ad_targ)->ad_turrethealth));
 				// dprint(") Trig ("); dprint(ad_targ.ad_turrettarget);
-				QBUILTIN(qb::dprint, QSTR(67612, ") Trig ("));
-				QBUILTIN(qb::dprint, E(ad_targ)->ad_turrettarget.bits ());
+				bi::dprint (QSTRS(67612, ") Trig ("));
+				bi::dprint (E(ad_targ)->ad_turrettarget);
 				// dprint(")\n");
-				QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+				bi::dprint (QSTRS(62831, ")\n"));
 				// if (ad_targ.ad_turrettarget != "") ad_trigger_strs(ad_targ.ad_turrettarget, ad_attacker);
 				if (QI(QCPP_SNE(E(ad_targ)->ad_turrettarget, QSTR(53425, ""))))
 				{
@@ -612,7 +608,7 @@ void ad_T_Damage (int ad_targ, int ad_inflictor, int ad_attacker, float ad_damag
 					if (E(ad_targ)->ad_turrethealth2 >= E(ad_targ)->ad_turrethealth)
 					{
 						// dprint("\b[MONSTER]\b Second HP % trigger high than first!\n");
-						QBUILTIN(qb::dprint, QSTR(67613, "......... Second HP % trigger high than first!\n"));
+						bi::dprint (QSTRS(67613, "......... Second HP % trigger high than first!\n"));
 						// ad_targ.ad_turrethealth = ad_targ.ad_turrethealth2 = 0;
 						Ent (ad_targ).set (&qfields::ad_turrethealth2, 0.0f);
 						Ent (ad_targ).set (&qfields::ad_turrethealth, 0.0f);
@@ -956,10 +952,9 @@ void ad_T_RadiusDamage (int ad_inflictor, int ad_attacker, float ad_damage, int 
 		ad_imporg = E(ad_inflictor)->origin;
 		// physicsblast(ad_imporg, VR_ADGun_BlastPush(ad_inflictor, ad_damage)); // QVR: the props and ragdolls round it thrown (Box3D; a plasma blast harder)
 	}
-	F(OFS_RETURN) = qc::VR_ADGun_BlastPush(ad_inflictor, ad_damage);
-	QBUILTIN(qb::physicsblast, ad_imporg, F(OFS_RETURN));
+	bi::physicsblast (ad_imporg, qc::VR_ADGun_BlastPush(ad_inflictor, ad_damage));
 	// ad_head = findradius(ad_imporg, ad_damage+40);
-	ad_head = QBUILTINI(qb::findradius, ad_imporg, ad_damage + 40.0f);
+	ad_head = bi::findradius (ad_imporg, ad_damage + 40.0f).ofs ();
 	// while (ad_head) {
 	for (;;)
 	{

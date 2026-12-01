@@ -24,16 +24,6 @@ constexpr int attack_finished = 475;
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int ftos = 23;
-constexpr int cvar_set = 49;
-constexpr int makevectors = 2;
-constexpr int tracebox = 208;
-constexpr int traceline = 15;
-constexpr int find = 17;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int sprintf = 65;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -53,6 +43,8 @@ constexpr int VR_STT7_BotGoal = 20417;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -102,7 +94,7 @@ void ArraySet_vr_bt_rate (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -150,7 +142,7 @@ void ArraySet_vr_bt_fs (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -175,7 +167,7 @@ void ArraySet_vr_bt_land (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -186,17 +178,13 @@ void VR_BT_End ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BT_End);
 	// cvar_set("vr_bot_aim_error", ftos(vr_bt_aim));
-	QBUILTIN(qb::ftos, G->vr_bt_aim);
-	QBUILTIN(qb::cvar_set, QSTR(51620, "vr_bot_aim_error"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51620, "vr_bot_aim_error"), Str (QI (bi::ftos (G->vr_bt_aim).bits ())));
 	// cvar_set("vr_bot_reaction", ftos(vr_bt_react));
-	QBUILTIN(qb::ftos, G->vr_bt_react);
-	QBUILTIN(qb::cvar_set, QSTR(51628, "vr_bot_reaction"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51628, "vr_bot_reaction"), Str (QI (bi::ftos (G->vr_bt_react).bits ())));
 	// cvar_set("vr_bot_swing_windup", ftos(vr_bt_wind));
-	QBUILTIN(qb::ftos, G->vr_bt_wind);
-	QBUILTIN(qb::cvar_set, QSTR(51629, "vr_bot_swing_windup"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51629, "vr_bot_swing_windup"), Str (QI (bi::ftos (G->vr_bt_wind).bits ())));
 	// cvar_set("vr_bot_parry_chance", ftos(vr_bt_pch));
-	QBUILTIN(qb::ftos, G->vr_bt_pch);
-	QBUILTIN(qb::cvar_set, QSTR(51627, "vr_bot_parry_chance"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51627, "vr_bot_parry_chance"), Str (QI (bi::ftos (G->vr_bt_pch).bits ())));
 	// if(vr_dmt_bot)
 	if (G->vr_dmt_bot)
 	{
@@ -214,7 +202,7 @@ void VR_BT_End ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// cvar_set("vr_dm_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51903, "vr_dm_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51903, "vr_dm_test"), QSTRS(53525, "0"));
 	// vr_bt_on = 0;
 	G->vr_bt_on = 0.0f;
 	// vr_bt_s = -1;
@@ -239,11 +227,11 @@ float VR_BT_Place (float d, float side)
 		frame.loop ();
 		if (!(k < 8.0f)) break;
 		// makevectors((h.angles_y + k * 45) * '0 1 0');
-		QBUILTIN(qb::makevectors, (E(h)->angles.y + (k * 45.0f)) * glm::vec3(0.0f, 1.0f, 0.0f));
+		bi::makevectors ((E(h)->angles.y + (k * 45.0f)) * glm::vec3(0.0f, 1.0f, 0.0f));
 		// vector p = h.origin + v_forward * d;
 		p = E(h)->origin + (G->v_forward * d);
 		// tracebox(h.origin, VEC_HULL_MIN, VEC_HULL_MAX, p, TRUE, h);
-		QBUILTIN(qb::tracebox, E(h)->origin, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, p, G->TRUE_, h);
+		bi::tracebox (E(h)->origin, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, p, G->TRUE_, Ent (h));
 		// float ok = ((trace_fraction == 1) && !trace_startsolid);
 		ok = (G->trace_fraction == 1.0f) && (!G->trace_startsolid);
 		// for(float s = -1; (s <= 1) && ok; s = s + 2)
@@ -253,11 +241,11 @@ float VR_BT_Place (float d, float side)
 			frame.loop ();
 			if (!((s <= 1.0f) && ok)) break;
 			// tracebox(h.origin, VEC_HULL_MIN, VEC_HULL_MAX, h.origin + v_right * (side * s), TRUE, h);
-			QBUILTIN(qb::tracebox, E(h)->origin, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, E(h)->origin + (G->v_right * (side * s)), G->TRUE_, h);
+			bi::tracebox (E(h)->origin, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, E(h)->origin + (G->v_right * (side * s)), G->TRUE_, Ent (h));
 			// ok = ((trace_fraction == 1) && !trace_startsolid);
 			ok = (G->trace_fraction == 1.0f) && (!G->trace_startsolid);
 			// traceline(p + '0 0 22', h.origin + v_right * (side * s), TRUE, h);
-			QBUILTIN(qb::traceline, p + glm::vec3(0.0f, 0.0f, 22.0f), E(h)->origin + (G->v_right * (side * s)), G->TRUE_, h);
+			bi::traceline (p + glm::vec3(0.0f, 0.0f, 22.0f), E(h)->origin + (G->v_right * (side * s)), G->TRUE_, Ent (h));
 			// ok = (ok && (trace_fraction == 1));
 			ok = ok && (G->trace_fraction == 1.0f);
 			// }
@@ -296,7 +284,7 @@ float VR_BT_Find (float two)
 	G->vr_dmt_bot2 = G->world;
 	G->vr_dmt_bot = G->world;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -339,7 +327,7 @@ float VR_BT_Find (float two)
 			}
 			// }
 		}
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// if(two && vr_dmt_human && vr_dmt_bot && !vr_dmt_bot2 && vr_bt_n == 36)
 	t0 = ((two && G->vr_dmt_human.bits ()) && G->vr_dmt_bot.bits ()) && QCPP_ENOT(G->vr_dmt_bot2);
@@ -351,8 +339,7 @@ float VR_BT_Find (float two)
 		// self = vr_dmt_human;
 		G->self = G->vr_dmt_human;
 		// BotConnect(0, 0, cvar_hget(cvarh_skill));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
-		qc::BotConnect(0.0f, 0.0f, F(OFS_RETURN));
+		qc::BotConnect(0.0f, 0.0f, qbi::cvar_hget(G->cvarh_skill));
 		// self = os;
 		G->self = Ent (os);
 	}
@@ -375,14 +362,13 @@ void VR_BT_Hold (glm::vec3 at, glm::vec3 vel)
 	b = G->vr_dmt_bot.ofs ();
 	h = G->vr_dmt_human.ofs ();
 	// setorigin(b, vr_bt_spot);
-	QBUILTIN(qb::setorigin, b, G->vr_bt_spot);
+	bi::setorigin (Ent (b), G->vr_bt_spot);
 	// b.velocity = '0 0 0';
 	Ent (b).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// b.health = max(b.health, 100);
-	F(OFS_RETURN) = qbi::max_(E(b)->health, 100.0f);
-	Ent (b).set (&qfields::health, F(OFS_RETURN));
+	Ent (b).set (&qfields::health, qbi::max_(E(b)->health, 100.0f));
 	// setorigin(h, at);
-	QBUILTIN(qb::setorigin, h, at);
+	bi::setorigin (Ent (h), at);
 	// h.velocity = vel;
 	Ent (h).set (&qfields::velocity, vel);
 	// if(!b.enemy)
@@ -460,7 +446,7 @@ void VR_BT_Skill ()
 		{
 			ternary_77503 = QSTR(53525, "0");
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51620, "vr_bot_aim_error"), ternary_77503);
+		bi::cvar_set (QSTRS(51620, "vr_bot_aim_error"), Str (ternary_77503));
 		// cvar_set("vr_bot_reaction", tuned ? "1" : "0");
 		if (tuned != 0.0f)
 		{
@@ -470,15 +456,14 @@ void VR_BT_Skill ()
 		{
 			ternary_77504 = QSTR(53525, "0");
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51628, "vr_bot_reaction"), ternary_77504);
+		bi::cvar_set (QSTRS(51628, "vr_bot_reaction"), Str (ternary_77504));
 		// VR_BT_Arm(b, WID_SHOTGUN, AID_SHELLS, 100);
 		qc::VR_BT_Arm(b, 4.0f, G->TRUE_, 100.0f);
 		// b.enemy = b.vr_botreact_of = world;
 		Ent (b).set (&qfields::vr_botreact_of, G->world);
 		Ent (b).set (&qfields::enemy, G->world);
 		// b.v_angle = b.angles = vectoangles(vr_bt_base - vr_bt_spot);
-		QBUILTIN(qb::vectoangles, G->vr_bt_base - G->vr_bt_spot);
-		Ent (b).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (b).set (&qfields::angles, bi::vectoangles (G->vr_bt_base - G->vr_bt_spot));
 		Ent (b).set (&qfields::v_angle, QV(OFS_RETURN));
 		// b.fixangle = TRUE;
 		Ent (b).set (&qfields::fixangle, G->TRUE_);
@@ -573,11 +558,10 @@ void VR_BT_Skill ()
 	// vr_bt_fs[vr_bt_case] = vr_bt_first;
 	qc::ArraySet_vr_bt_fs(G->vr_bt_case, G->vr_bt_first);
 	// b.b_skill, ftos(cvar_hget(cvarh_vr_bot_aim_error)), ftos(cvar_hget(cvarh_vr_bot_reaction)), vr_bt_first, vr_bt_shots, vr_bt_hits,
-	QBUILTIN(qb::ftos, qbi::cvar_hget(G->cvarh_vr_bot_aim_error));
-	t0 = F(OFS_RETURN);
-	QBUILTIN(qb::ftos, qbi::cvar_hget(G->cvarh_vr_bot_reaction));
+	t0 = bi::ftos (qbi::cvar_hget(G->cvarh_vr_bot_aim_error)).bits ();
+	bi::ftos (qbi::cvar_hget(G->cvarh_vr_bot_reaction));
 	// rate * 100));
-	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(72132, "dmtest: table: skill %g, aim error %s, reaction %s: first sh..."), E(b)->b_skill, t0, F(OFS_RETURN), G->vr_bt_first, G->vr_bt_shots, G->vr_bt_hits, rate * 100.0f)));
+	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(72132, "dmtest: table: skill %g, aim error %s, reaction %s: first sh..."), E(b)->b_skill, t0, F(OFS_RETURN), G->vr_bt_first, G->vr_bt_shots, G->vr_bt_hits, rate * 100.0f).bits ()));
 	// vr_bt_case++;
 	G->vr_bt_case = G->vr_bt_case + 1.0f;
 	// if(vr_bt_case < 6)
@@ -591,23 +575,23 @@ void VR_BT_Skill ()
 	// VR_Test_Check(vr_bt_fs[0] >= 0.8 - 0.05 && vr_bt_fs[0] > vr_bt_fs[4], sprintf("skill 0's first shot after its reaction "
 	t0 = (G->vr_bt_fs[0] >= 0.75f) && (G->vr_bt_fs[0] > G->vr_bt_fs[4]);
 	// "(%.2f s; dead on and at once: %.2f s)", vr_bt_fs[0], vr_bt_fs[4]));
-	QBUILTIN(qb::sprintf, QSTR(72133, "skill 0's first shot after its reaction (%.2f s; dead on and..."), G->vr_bt_fs[0], G->vr_bt_fs[4]);
+	bi::sprintf (QSTRS(72133, "skill 0's first shot after its reaction (%.2f s; dead on and..."), G->vr_bt_fs[0], G->vr_bt_fs[4]);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_bt_rate[0] < vr_bt_rate[4], sprintf("skill 0 hits the strafing human less than dead on (%.0f%%, %.0f%%)",
 	t0 = G->vr_bt_rate[0] < G->vr_bt_rate[4];
 	// vr_bt_rate[0] * 100, vr_bt_rate[4] * 100));
-	QBUILTIN(qb::sprintf, QSTR(72134, "skill 0 hits the strafing human less than dead on (%.0f%%, %..."), G->vr_bt_rate[0] * 100.0f, G->vr_bt_rate[4] * 100.0f);
+	bi::sprintf (QSTRS(72134, "skill 0 hits the strafing human less than dead on (%.0f%%, %..."), G->vr_bt_rate[0] * 100.0f, G->vr_bt_rate[4] * 100.0f);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_bt_rate[1] < vr_bt_rate[5], sprintf("skill 1 hits him less than dead on (%.0f%%, %.0f%%)",
 	t0 = G->vr_bt_rate[1] < G->vr_bt_rate[5];
 	// vr_bt_rate[1] * 100, vr_bt_rate[5] * 100));
-	QBUILTIN(qb::sprintf, QSTR(72135, "skill 1 hits him less than dead on (%.0f%%, %.0f%%)"), G->vr_bt_rate[1] * 100.0f, G->vr_bt_rate[5] * 100.0f);
+	bi::sprintf (QSTRS(72135, "skill 1 hits him less than dead on (%.0f%%, %.0f%%)"), G->vr_bt_rate[1] * 100.0f, G->vr_bt_rate[5] * 100.0f);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_bt_rate[0] <= vr_bt_rate[3] && vr_bt_fs[3] < vr_bt_fs[0], sprintf("skill 3 sharper than skill 0 "
 	t0 = (G->vr_bt_rate[0] <= G->vr_bt_rate[3]) && (G->vr_bt_fs[3] < G->vr_bt_fs[0]);
 	// "(hits %.0f%% and %.0f%%, first shots %.2f s and %.2f s)", vr_bt_rate[3] * 100, vr_bt_rate[0] * 100, vr_bt_fs[3],
 	// vr_bt_fs[0]));
-	QBUILTIN(qb::sprintf, QSTR(72136, "skill 3 sharper than skill 0 (hits %.0f%% and %.0f%%, first ..."), G->vr_bt_rate[3] * 100.0f, G->vr_bt_rate[0] * 100.0f, G->vr_bt_fs[3], G->vr_bt_fs[0]);
+	bi::sprintf (QSTRS(72136, "skill 3 sharper than skill 0 (hits %.0f%% and %.0f%%, first ..."), G->vr_bt_rate[3] * 100.0f, G->vr_bt_rate[0] * 100.0f, G->vr_bt_fs[3], G->vr_bt_fs[0]);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_BT_End();
 	qc::VR_BT_End();
@@ -666,17 +650,15 @@ void VR_BT_Weapons ()
 		// VR_Test_Check(pick == WID_REVOLVER && b.weapon == WID_REVOLVER, sprintf("only a revolver and shells of its own: it "
 		t0 = pick == 31.0f && E(b)->weapon == 31.0f;
 		// "draws the revolver (%s, in hand %s)", WeaponIdToWeaponName(pick), WeaponIdToWeaponName(b.weapon)));
-		I(OFS_RETURN) = qc::WeaponIdToWeaponName(pick);
-		t1 = F(OFS_RETURN);
+		t1 = QF (qc::WeaponIdToWeaponName(pick));
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(E(b)->weapon);
-		QBUILTIN(qb::sprintf, QSTR(72137, "only a revolver and shells of its own: it draws the revolver..."), t1, F(OFS_RETURN));
+		bi::sprintf (QSTRS(72137, "only a revolver and shells of its own: it draws the revolver..."), t1, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// b.enemy = b.vr_botreact_of = world;
 		Ent (b).set (&qfields::vr_botreact_of, G->world);
 		Ent (b).set (&qfields::enemy, G->world);
 		// b.v_angle = b.angles = vectoangles(vr_bt_base - vr_bt_spot);
-		QBUILTIN(qb::vectoangles, G->vr_bt_base - G->vr_bt_spot);
-		Ent (b).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (b).set (&qfields::angles, bi::vectoangles (G->vr_bt_base - G->vr_bt_spot));
 		Ent (b).set (&qfields::v_angle, QV(OFS_RETURN));
 		// b.fixangle = TRUE;
 		Ent (b).set (&qfields::fixangle, G->TRUE_);
@@ -720,7 +702,7 @@ void VR_BT_Weapons ()
 		// "in hand %s)", slugs, time - vr_bt_t0, vr_bt_first, WeaponIdToWeaponName(b.weapon)));
 		t0 = G->time - G->vr_bt_t0;
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(E(b)->weapon);
-		QBUILTIN(qb::sprintf, QSTR(72138, "its AI fires the revolver at the human: %g slugs in %.2f s (..."), slugs, t0, G->vr_bt_first, F(OFS_RETURN));
+		bi::sprintf (QSTRS(72138, "its AI fires the revolver at the human: %g slugs in %.2f s (..."), slugs, t0, G->vr_bt_first, F(OFS_RETURN));
 		qc::VR_Test_Check(fired, QI(F(OFS_RETURN)));
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_SHELLS, 0);
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId(b, G->TRUE_, 0.0f);
@@ -742,12 +724,12 @@ void VR_BT_Weapons ()
 		t0 = qc::VR_AG_Class(melee) == 1.0f;
 		// WeaponIdToWeaponName(melee)));
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(melee);
-		QBUILTIN(qb::sprintf, QSTR(72139, "no shells, its revolver empty: its melee weapon (%s)"), F(OFS_RETURN));
+		bi::sprintf (QSTRS(72139, "no shells, its revolver empty: its melee weapon (%s)"), F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(np == WID_NAILPISTOL, sprintf("a nail pistol and nails: the nail pistol (%s)", WeaponIdToWeaponName(np)));
 		t0 = np == 29.0f;
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(np);
-		QBUILTIN(qb::sprintf, QSTR(72140, "a nail pistol and nails: the nail pistol (%s)"), F(OFS_RETURN));
+		bi::sprintf (QSTRS(72140, "a nail pistol and nails: the nail pistol (%s)"), F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_WeaponUtil_EntDelWeapon(b, WID_NAILPISTOL);
 		qc::VR_WeaponUtil_EntDelWeapon(b, 29.0f);
@@ -805,8 +787,7 @@ void VR_BT_Weapons ()
 		Ent (b).set (&qfields::vr_botreact_of, G->world);
 		Ent (b).set (&qfields::enemy, G->world);
 		// b.v_angle = b.angles = vectoangles(vr_bt_base - vr_bt_spot);
-		QBUILTIN(qb::vectoangles, G->vr_bt_base - G->vr_bt_spot);
-		Ent (b).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (b).set (&qfields::angles, bi::vectoangles (G->vr_bt_base - G->vr_bt_spot));
 		Ent (b).set (&qfields::v_angle, QV(OFS_RETURN));
 		// b.fixangle = TRUE;
 		Ent (b).set (&qfields::fixangle, G->TRUE_);
@@ -866,10 +847,9 @@ void VR_BT_Weapons ()
 		}
 		t2 = G->time - G->vr_bt_t0;
 		// WeaponIdToWeaponName(VRGetEntWeapon(b, rh)), VR_AmmoUtil_GetAmmoCountByAmmoId(b, AID_SHELLS)));
-		I(OFS_RETURN) = qc::WeaponIdToWeaponName((E(b)->weapon * (rh != G->cVR_OffHand)) + (E(b)->weapon2 * (rh == G->cVR_OffHand)));
-		t11 = F(OFS_RETURN);
+		t11 = QF (qc::WeaponIdToWeaponName((E(b)->weapon * (rh != G->cVR_OffHand)) + (E(b)->weapon2 * (rh == G->cVR_OffHand))));
 		F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(b, G->TRUE_);
-		QBUILTIN(qb::sprintf, QSTR(72141, "a revolver it took (its clip loaded), %s: %g slugs in %.2f s..."), ternary_77511, G->vr_rv_bot_slugs, t2, G->vr_bt_first, t11, F(OFS_RETURN));
+		bi::sprintf (QSTRS(72141, "a revolver it took (its clip loaded), %s: %g slugs in %.2f s..."), ternary_77511, G->vr_rv_bot_slugs, t2, G->vr_bt_first, t11, F(OFS_RETURN));
 		qc::VR_Test_Check(ok, QI(F(OFS_RETURN)));
 		// VRGiveEntWeapon(b, cVR_OffHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon(b, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
@@ -917,9 +897,9 @@ void VR_BT_Windup ()
 		}
 		else
 		{
-			ternary = QBUILTINI(qb::ftos, G->vr_bt_wind);
+			ternary = bi::ftos (G->vr_bt_wind).id ();
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51629, "vr_bot_swing_windup"), ternary);
+		bi::cvar_set (QSTRS(51629, "vr_bot_swing_windup"), Str (ternary));
 		// cvar_set("vr_bot_parry_chance", vr_bt_case == 2 ? "100" : "0");
 		if (G->vr_bt_case == 2.0f)
 		{
@@ -929,9 +909,9 @@ void VR_BT_Windup ()
 		{
 			ternary_77502 = QSTR(53525, "0");
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51627, "vr_bot_parry_chance"), ternary_77502);
+		bi::cvar_set (QSTRS(51627, "vr_bot_parry_chance"), Str (ternary_77502));
 		// cvar_set("vr_bot_aim_error", "0"); // (its blade's way the same each case: test 13 measures the aim's error)
-		QBUILTIN(qb::cvar_set, QSTR(51620, "vr_bot_aim_error"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51620, "vr_bot_aim_error"), QSTRS(53525, "0"));
 		// a.b_skill = 1;
 		Ent (a).set (&qfields::b_skill, 1.0f);
 		// d.b_skill = 0;
@@ -1004,8 +984,8 @@ void VR_BT_Windup ()
 		// vr_bt_land[vr_bt_case] = vr_bt_first;
 		qc::ArraySet_vr_bt_land(G->vr_bt_case, G->vr_bt_first);
 		// ftos(cvar_hget(cvarh_vr_bot_swing_windup)), vr_bt_first, a.vr_botwindup));
-		QBUILTIN(qb::ftos, qbi::cvar_hget(G->cvarh_vr_bot_swing_windup));
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(72146, "dmtest: skill 1's blow, windup %s: lands %.3f s after its st..."), F(OFS_RETURN), G->vr_bt_first, E(a)->vr_botwindup)));
+		bi::ftos (qbi::cvar_hget(G->cvarh_vr_bot_swing_windup));
+		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(72146, "dmtest: skill 1's blow, windup %s: lands %.3f s after its st..."), F(OFS_RETURN), G->vr_bt_first, E(a)->vr_botwindup).bits ()));
 		// vr_bt_case++;
 		G->vr_bt_case = G->vr_bt_case + 1.0f;
 		// vr_bt_s = 1;
@@ -1020,12 +1000,12 @@ void VR_BT_Windup ()
 			// VR_Test_Check(vr_bt_land[0] >= 0.32 + want, sprintf("skill 1's blow lands %.3f s after its swing's start, held "
 			t0 = G->vr_bt_land[0] >= (0.319999993f + want);
 			// "raised %.3f s past a player's strike at 0.32 s", vr_bt_land[0], want));
-			QBUILTIN(qb::sprintf, QSTR(72147, "skill 1's blow lands %.3f s after its swing's start, held ra..."), G->vr_bt_land[0], want);
+			bi::sprintf (QSTRS(72147, "skill 1's blow lands %.3f s after its swing's start, held ra..."), G->vr_bt_land[0], want);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(vr_bt_land[1] >= 0.32 && vr_bt_land[1] < 0.55, sprintf("vr_bot_swing_windup 0: the old swing, "
 			t0 = (G->vr_bt_land[1] >= 0.319999993f) && (G->vr_bt_land[1] < 0.550000012f);
 			// "its blow lands %.3f s after its start (from 0.32 s, in its strike)", vr_bt_land[1]));
-			QBUILTIN(qb::sprintf, QSTR(72148, "vr_bot_swing_windup 0: the old swing, its blow lands %.3f s ..."), G->vr_bt_land[1]);
+			bi::sprintf (QSTRS(72148, "vr_bot_swing_windup 0: the old swing, its blow lands %.3f s ..."), G->vr_bt_land[1]);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		}
 		// return;
@@ -1034,7 +1014,7 @@ void VR_BT_Windup ()
 	// VR_Test_Check(parried && vr_bt_first < 0, sprintf("a skill 0 bot (its guard up 0.3 s after it sees the blow) parries "
 	t0 = parried && (G->vr_bt_first < 0.0f);
 	// "skill 1's telegraphed swing (parried %g, landed %g)", parried, vr_bt_first >= 0));
-	QBUILTIN(qb::sprintf, QSTR(72149, "a skill 0 bot (its guard up 0.3 s after it sees the blow) pa..."), parried, float(G->vr_bt_first >= 0.0f));
+	bi::sprintf (QSTRS(72149, "a skill 0 bot (its guard up 0.3 s after it sees the blow) pa..."), parried, float(G->vr_bt_first >= 0.0f));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_BT_End();
 	qc::VR_BT_End();
@@ -1105,7 +1085,7 @@ void VR_BT_Run (float ask)
 		ok = ok && t0;
 		// vr_dmt_human.netname, vr_dmt_bot.netname, vr_dmt_bot2.netname, vlen(vr_bt_spot - vr_bt_base), vr_bt_side));
 		F(OFS_RETURN) = qbi::vlen(G->vr_bt_spot - G->vr_bt_base);
-		QBUILTIN(qb::sprintf, QSTR(72150, "a human (%s), living bots (%s, %s) and room for them (%.0f u..."), E(G->vr_dmt_human)->netname.bits (), E(G->vr_dmt_bot)->netname.bits (), E(G->vr_dmt_bot2)->netname.bits (), F(OFS_RETURN), G->vr_bt_side);
+		bi::sprintf (QSTRS(72150, "a human (%s), living bots (%s, %s) and room for them (%.0f u..."), E(G->vr_dmt_human)->netname.bits (), E(G->vr_dmt_bot)->netname.bits (), E(G->vr_dmt_bot2)->netname.bits (), F(OFS_RETURN), G->vr_bt_side);
 		qc::VR_Test_Check(ok, QI(F(OFS_RETURN)));
 		// if(!ok)
 		if (!QI(ok))

@@ -3,11 +3,16 @@
 # point, the stick pushes forward); hands press, grip, punch, throw, load and aim with the vr_mock_* commands.
 #
 #   python Misc/quakevr/maps/vrtutorial_playtest.py script [--god] [--from GATE] [--to GATE] [--ledge]   # writes quakevr/vrtut2play.cfg
-#   bash <kit>/run.sh <agent> -Timeout 900 -Script "exec vrtut2play.cfg" -Filter "^PT|vr_mock_walk_to|Player pos|^health|ENGINE|TIMEOUT" > out.txt
+#   bash <kit>/run.sh <agent> -Timeout 900 -Script "exec vrtut2play.cfg" -Filter "<FILTER below>" > out.txt
 #   python Misc/quakevr/maps/vrtutorial_playtest.py check < out.txt                 # the gate table
+# (`script` prints the run line with the filter in full. The filter must keep the game's own lines the log checks read,
+# "pressed by", "walltorch:", "spawner"...: a filter of the positions alone fails every log gate, 31 of 52; `check`
+# says so when the log has none of them.)
 #
 # The cfg's lines "echo PT <gate> <what>" mark each step; "viewpos" and "edict 1" (its health line) after them give the
 # state the checks read. (One cfg exec'd, the waits as aliases: the kit's -Script expands waitN into lines.)
+# Every setpos is followed by "noclip 0": Quake's setpos turns noclip on, and a walk in noclip passes closed doors and
+# walls (mockclip, ROUND26: the arena's "walked out between waves" was that, from the rope gate's setpos on).
 import argparse
 import os
 import re
@@ -20,6 +25,14 @@ UP = 256
 R3_PLAT_Z = 156     # room 3's ladder block (vrtutorial_gen.py)
 
 OUT = []
+
+# run.sh's -Filter for a playtest run: the marks and positions, and the game's lines the log gates (LINE_CHECKS,
+# SOFTLOCK_LINES, arena_door) look for
+FILTER = ("^PT|Player pos|^health|vr_mock_walk_to|ENGINE|TIMEOUT|FIGHT!|Arena cleared|Wave|pressed by|walltorch|"
+          "burning:|spawner|trap_vr_shooter|climb:|armour:|checkpoint|SpawnServer|flashlight:|weapon:|taken into the|"
+          "vr_swim|t2_rifle|Finish this one|restock:")
+# the lines only that filter keeps (none in a log: it was filtered down to the positions)
+FILTER_ONLY = re.compile(r"pressed by|walltorch|spawner|climb:|checkpoint|SpawnServer|t2_rifle|restock:")
 
 
 def c(*cmds):
@@ -748,7 +761,7 @@ def g15_ropes():
     c("vr_mock_walk_to off", "vr_mock_hand main", "vr_mock_hand off")
     pos("rope")
     # (in the pit, short: put across so that the rest goes on; the gate reads the position above)
-    c("setpos 1700 -1104 %d 0 180 0" % (LOW + 24))
+    c("setpos 1700 -1104 %d 0 180 0" % (LOW + 24), "noclip 0")   # (setpos turns noclip on)
     w(20)
     walk(1600, -1334, 3, 300)           # at the armour's table (1600 -1372; its front at y -1352)
     c("vr_mock_turn_to 270")
@@ -784,7 +797,8 @@ def g16_arena():
     # (50 rounds of about 4.6 s: from the start, seed 1, 30 ended in wave 2: the nearest weapon lying is often an axe or
     # an empty gun, that fires nothing for a round; alone, --from arena, it cleared in about 20)
     for k in range(50):
-        c("vr_mock_turn_to monster", "vr_mock_hand_aim main monster", "vr_mock_walk_to monster 70")
+        pos("arena_r")     # (the check: inside the arena, both doors shut, from the first wave to the clearing)
+        c("vr_mock_turn_to monster","vr_mock_hand_aim main monster", "vr_mock_walk_to monster 70")
         for _ in range(6):
             w(30)
             c("+attack")
@@ -805,10 +819,11 @@ def g16_arena():
             take_to_holster("off", "item_shells", 2)
     health("arena")
     c("vr_mock_hand_aim main off", "vr_mock_turn_to off")
-    # (round the pit's east side, not down its stairs: x 640..1024, y -1152..-768, the stairs on its north side)
-    walk(1060, -700, 8, 300)
-    walk(1060, -1250, 8, 300)
-    walk(832, -1300, 8, 400)
+    # Put south of the pit (x 640..1024, y -1152..-768), before the exit door: the fight's chases end anywhere, in the
+    # pit or its pool too, and the mock has no way out of those (till mockclip the whole gate ran in the rope gate's
+    # setpos noclip, flying over the pit and through any door). The walk out is a real one: the exit door must be open.
+    c("setpos 832 -1300 %d 0 270 0" % (LOW + 24), "noclip 0")   # (setpos turns noclip on)
+    w(20)
     walk(832, -1500, 8, 300)
     walk(832, -1700, 8, 300)
     pos("arena")
@@ -1018,7 +1033,7 @@ def script(args):
     if args.softlock:
         runs = [(n, fn, st) for n, fn, st in SOFTLOCK if not args.start or n == args.start]
         for n, fn, (x, y, z, yaw) in runs:
-            c("setpos %d %d %d 0 %d 0" % (x, y, z, yaw), "noclip")
+            c("setpos %d %d %d 0 %d 0" % (x, y, z, yaw), "noclip 0")
             w(20)
             fn()
         if "ENDS" in OUT:
@@ -1034,7 +1049,7 @@ def script(args):
     start = names.index(args.start) if args.start else 0
     if args.start and args.start in STARTS:
         x, y, z, yaw = STARTS[args.start]
-        c("setpos %d %d %d 0 %d 0" % (x, y, z, yaw), "noclip")
+        c("setpos %d %d %d 0 %d 0" % (x, y, z, yaw), "noclip 0")
         w(20)
     if GOD and start > names.index("fight"):
         c("god")    # (started past the fist fight, where --god turns it on)
@@ -1049,6 +1064,11 @@ def script(args):
     with open(path, "w", newline="\n") as f:
         f.write("\n".join(OUT) + "\n")
     print("wrote %s: %d lines" % (path, len(OUT)))
+    print_run_line()
+
+
+def print_run_line():
+    print('run: bash <kit>/run.sh <agent> -Timeout 900 -Script "exec vrtut2play.cfg" -Filter "%s" > out.txt' % FILTER)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1165,7 +1185,32 @@ def check(softlock=False):
     for l in stuck[:10]:
         print("  " + l.strip())
     n += len(SOFTLOCK_LINES if softlock else LINE_CHECKS)
+    if not softlock:
+        # the arena's doors stay shut between the waves (arenadoor): from the countdown's FIGHT! to the clearing, every
+        # round's position is inside the courtyard (x < 1412, the entrance door's; y > -1548, the exit's)
+        live, out_n, in_n, want = False, 0, 0, False
+        for l in lines:
+            if "FIGHT!" in l:
+                live = True
+            elif "Arena cleared" in l:
+                live = False
+            if "PT " in l:
+                want = "PT arena_r pos" in l
+            m = re.search(r"Player pos: \((-?\d+) (-?\d+)", l)
+            if live and want and m:
+                want = False
+                in_n += 1
+                out_n += not (int(m.group(1)) < 1412 and int(m.group(2)) > -1548)
+        res = "PASS" if in_n and not out_n else "FAIL"
+        fails += res == "FAIL"
+        n += 1
+        print("%-14s %s  the arena's doors stayed shut between waves (%d positions, %d outside)" % ("arena_door", res,
+                                                                                                    in_n, out_n))
     print("%d of %d gates passed" % (n - fails, n))
+    if not any(FILTER_ONLY.search(l) for l in lines):
+        print("the log has none of the game's own lines (pressed by, walltorch, spawner...): run.sh's -Filter dropped "
+              "them, so every log gate fails; run with this filter:")
+        print_run_line()
     return 1 if fails else 0
 
 

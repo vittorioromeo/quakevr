@@ -33,21 +33,6 @@ constexpr int max_health = 79;
 } // namespace fld
 namespace qb
 {
-constexpr int pointcontents = 36;
-constexpr int dprint = 22;
-constexpr int vtos = 24;
-constexpr int ftos = 23;
-constexpr int setorigin = 3;
-constexpr int find = 17;
-constexpr int checkclient = 16;
-constexpr int vectoyaw = 12;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int vectoangles = 44;
-constexpr int traceline = 15;
-constexpr int remove = 14;
-constexpr int droptofloor = 30;
-constexpr int cvar = 38;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -76,6 +61,7 @@ constexpr int ad_swimmonster_start_go = 10493;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -229,8 +215,7 @@ void ad_monster_liquid_check ()
 	// ad_monster_feet_z = ad_monster_feet_z + self.mins_z;
 	ad_monster_feet.z = ad_monster_feet.z + E(G->self)->mins.z;
 	// self.ad_liquidbase = pointcontents(ad_monster_feet);
-	QBUILTIN(qb::pointcontents, ad_monster_feet);
-	game::self ().set (&qfields::ad_liquidbase, F(OFS_RETURN));
+	game::self ().set (&qfields::ad_liquidbase, bi::pointcontents (ad_monster_feet));
 	// if (ad_framecount < 50) {
 	if (G->ad_framecount < 50.0f)
 	{
@@ -247,19 +232,19 @@ void ad_monster_liquid_check ()
 			// ad_spawn_marker(self.origin, 0);
 			qc::ad_spawn_marker(E(G->self)->origin, 0.0f);
 			// dprint("\b[Monster]\b ("); dprint(self.classname);
-			QBUILTIN(qb::dprint, QSTR(68023, "......... ("));
-			QBUILTIN(qb::dprint, E(G->self)->classname.bits ());
+			bi::dprint (QSTRS(68023, "......... ("));
+			bi::dprint (E(G->self)->classname);
 			// dprint(") at ("); dprint(vtos(self.origin));
-			QBUILTIN(qb::dprint, QSTR(68024, ") at ("));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+			bi::dprint (QSTRS(68024, ") at ("));
+			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint(") in ("); dprint(ftos(self.ad_liquidbase));
-			QBUILTIN(qb::dprint, QSTR(68025, ") in ("));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(G->self)->ad_liquidbase));
+			bi::dprint (QSTRS(68025, ") in ("));
+			bi::dprint (bi::ftos (E(G->self)->ad_liquidbase));
 			// dprint(") FC ("); dprint(ftos(ad_framecount));
-			QBUILTIN(qb::dprint, QSTR(68026, ") FC ("));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, G->ad_framecount));
+			bi::dprint (QSTRS(68026, ") FC ("));
+			bi::dprint (bi::ftos (G->ad_framecount));
 			// dprint(")\n");
-			QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+			bi::dprint (QSTRS(62831, ")\n"));
 			// return;
 			return;
 		}
@@ -563,8 +548,7 @@ void ad_monster_footstep (float ad_altfoot)
 		if (self->ad_altsteplast < 1.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			F(OFS_RETURN) = qbi::rint(1.0f + t0);
-			self.set (&qfields::ad_altsteplast, F(OFS_RETURN));
+			self.set (&qfields::ad_altsteplast, qbi::rint(1.0f + t0));
 		}
 		// ad_footstepnext = rint(self.ad_altsteplast + 1);
 		ad_footstepnext = qbi::rint(self->ad_altsteplast + 1.0f);
@@ -586,8 +570,7 @@ void ad_monster_footstep (float ad_altfoot)
 		if (self->ad_steplast < 1.0f)
 		{
 			t0 = qbi::random() * 4.0f;
-			F(OFS_RETURN) = qbi::rint(1.0f + t0);
-			self.set (&qfields::ad_steplast, F(OFS_RETURN));
+			self.set (&qfields::ad_steplast, qbi::rint(1.0f + t0));
 		}
 		// if (self.flags & ad_FL_CLIENT) {
 		if ((float)((int)self->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -919,7 +902,7 @@ void ad_monster_death_postcheck ()
 		self.set (&qfields::ad_bodyonflr, game::Str (G->ad_MON_ONFLR));
 	}
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.solid = ad_SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
 	// VR_AD_BodySolid();
@@ -1048,8 +1031,7 @@ void ad_monster_death_use ()
 	if (QI(QCPP_SNE(self->ad_deathtarget, QSTR(53425, ""))))
 	{
 		// self.ad_movelast = find(world, targetname, self.ad_deathtarget);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->ad_deathtarget.bits ());
-		self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movelast, bi::find (G->world, fld::targetname, self->ad_deathtarget));
 		// if (self.ad_movelast) self.target = self.ad_deathtarget;
 		if (self->ad_movelast)
 		{
@@ -1075,10 +1057,10 @@ void ad_monster_remove_kill (int ad_targ, float ad_deathfunc, float ad_gibdeath)
 	const FnFrame frame (fnum::ad_monster_remove_kill);
 	float t0, t1;
 	// dprint("\b[MON_KILL]\b "); dprint(ad_targ.classname);
-	QBUILTIN(qb::dprint, QSTR(68027, ".......... "));
-	QBUILTIN(qb::dprint, E(ad_targ)->classname.bits ());
+	bi::dprint (QSTRS(68027, ".......... "));
+	bi::dprint (E(ad_targ)->classname);
 	// dprint(" dropped dead!\n");
-	QBUILTIN(qb::dprint, QSTR(68028, " dropped dead!\n"));
+	bi::dprint (QSTRS(68028, " dropped dead!\n"));
 	// if (ad_targ.spawnflags & ad_MON_POINT_KNIGHT && ad_targ.health > 0)
 	t0 = (float)((int)E(ad_targ)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	t1 = t0 != 0.0f;
@@ -1095,7 +1077,7 @@ void ad_monster_remove_kill (int ad_targ, float ad_deathfunc, float ad_gibdeath)
 	if (E(ad_targ)->ad_bossflag != 0.0f)
 	{
 		// dprint("\b[MON_KILL]\b Cannot kill bosses this way!\n");
-		QBUILTIN(qb::dprint, QSTR(68029, ".......... Cannot kill bosses this way!\n"));
+		bi::dprint (QSTRS(68029, ".......... Cannot kill bosses this way!\n"));
 		// ad_spawn_marker(ad_targ.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(ad_targ)->origin, G->cVR_OffHand);
 		// return;
@@ -1279,8 +1261,7 @@ void ad_monster_targets ()
 		}
 		else
 		{
-			QBUILTIN(qb::checkclient);
-			self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::enemy, bi::checkclient ());
 			// if (self.enemy.flags & ad_FL_CLIENT) {
 		}
 		if ((float)((int)E(self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -1305,8 +1286,7 @@ void ad_monster_targets ()
 		if (self->ad_angrytarget.id ())
 		{
 			// self.ad_oldenemy = find(world, targetname, self.ad_angrytarget);
-			QBUILTIN(qb::find, G->world, fld::targetname, self->ad_angrytarget.bits ());
-			self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, self->ad_angrytarget));
 			// if (self.ad_oldenemy.flags & ad_FL_MONSTER && self.ad_oldenemy.takedamage != ad_DAMAGE_NO)
 			t0 = QI((float)((int)E(self->ad_oldenemy)->flags & (int)G->FL_MONSTER_));
 			t1 = QF(t0) != 0.0f;
@@ -1341,8 +1321,7 @@ void ad_monster_targets ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// self.ad_movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
-		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->target));
 		// if (self.ad_movetarget && self.ad_movespeed != -1) {
 		t0 = self->ad_movetarget.ofs ();
 		if (t0)
@@ -1357,8 +1336,7 @@ void ad_monster_targets ()
 				// self.goalentity = self.ad_movetarget;
 				self.set (&qfields::goalentity, self->ad_movetarget);
 				// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-				QBUILTIN(qb::vectoyaw, E(self->goalentity)->origin - self->origin);
-				self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+				self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->goalentity)->origin - self->origin));
 				// self.nextthink = time + 0.1 + random()*0.5;
 				t0 = QI(G->time + 0.100000001f);
 				t1 = qbi::random() * 0.5f;
@@ -1405,11 +1383,11 @@ void ad_monster_spawn ()
 			game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// setmodel(self, self.mdl);
 		}
-		QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+		bi::setmodel (G->self, E(G->self)->mdl);
 		// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-		QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+		bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 		// setorigin(self, self.oldorigin);
-		QBUILTIN(qb::setorigin, G->self, E(G->self)->oldorigin);
+		bi::setorigin (G->self, E(G->self)->oldorigin);
 		// self.ad_lastorigin = self.origin;
 		game::self ().set (&qfields::ad_lastorigin, E(G->self)->origin);
 		// if (self.ad_classmove == ad_MON_MOVEFLY )
@@ -1433,9 +1411,9 @@ void ad_monster_spawn ()
 			// self.solid = ad_SOLID_NOT;
 			game::self ().set (&qfields::solid, 0.0f);
 			// setmodel(self,"");
-			QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+			bi::setmodel (G->self, QSTRS(53425, ""));
 			// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-			QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+			bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 			// self.think = ad_monster_spawn;
 			game::self ().set (&qfields::think, G->ad_monster_spawn);
 			// self.nextthink = time + 0.1 + random()*0.5;
@@ -1449,9 +1427,9 @@ void ad_monster_spawn ()
 		// self.solid = ad_SOLID_NOT;
 		game::self ().set (&qfields::solid, 0.0f);
 		// setmodel(self,"");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 		// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	}
 	// if (self.ad_spawnnosight > 0) {
 	if (E(G->self)->ad_spawnnosight > 0.0f)
@@ -1471,8 +1449,7 @@ void ad_monster_spawn ()
 		// self.lefty = ad_FALSE;
 		game::self ().set (&qfields::lefty, 0.0f);
 		// self.ad_oldenemy = checkclient();
-		QBUILTIN(qb::checkclient);
-		game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_oldenemy, bi::checkclient ());
 		// if (self.ad_oldenemy) {
 		if (E(G->self)->ad_oldenemy)
 		{
@@ -1541,13 +1518,13 @@ void ad_monster_spawn ()
 		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setmodel(self, self.mdl);     // Setup model
 	}
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+	bi::setmodel (G->self, E(G->self)->mdl);
 	// self.skin = self.ad_skin_override;    // Restore any skins
 	game::self ().set (&qfields::skin, E(G->self)->ad_skin_override);
 	// self.frame = self.ad_frame_override;   // Restore any frames
 	game::self ().set (&qfields::frame, E(G->self)->ad_frame_override);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-	QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+	bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	// if (self.ad_delaymonstercount) {
 	if (E(G->self)->ad_delaymonstercount != 0.0f)
 	{
@@ -1646,8 +1623,7 @@ void ad_monster_spawn ()
 	// if (self.ad_exactskin > 0) self.skin = rint(self.ad_exactskin);
 	if (E(G->self)->ad_exactskin > 0.0f)
 	{
-		F(OFS_RETURN) = qbi::rint(E(G->self)->ad_exactskin);
-		game::self ().set (&qfields::skin, F(OFS_RETURN));
+		game::self ().set (&qfields::skin, qbi::rint(E(G->self)->ad_exactskin));
 		// else if (self.ad_randomskin > 1) self.skin = rint(random()*(self.ad_randomskin-1));
 	}
 	else if (E(G->self)->ad_randomskin > 1.0f)
@@ -1730,7 +1706,7 @@ void ad_monster_spawn ()
 	if (E(G->self)->ad_minion_active != 0.0f)
 	{
 		// self.angles = vectoangles(self.enemy.origin - self.origin);
-		QBUILTIN(qb::vectoangles, E(E(G->self)->enemy)->origin - E(G->self)->origin);
+		bi::vectoangles (E(E(G->self)->enemy)->origin - E(G->self)->origin);
 		QSETV3(G->self, fld::angles, 497040, QV(OFS_RETURN));
 		// self.angles_x = self.angles_z = 0;
 		QSETF(G->self, fld::angles_z, 497042, 0.0f);
@@ -1801,10 +1777,9 @@ void ad_monster_spawn ()
 	if (t0 && QF(t1))
 	{
 		// traceline (self.origin, self.origin+'0 0 4096', ad_TRUE, self);
-		QBUILTIN(qb::traceline, E(G->self)->origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 4096.0f), G->TRUE_, G->self);
+		bi::traceline (E(G->self)->origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 4096.0f), G->TRUE_, G->self);
 		// if (pointcontents(trace_endpos) == ad_CONTENT_EMPTY) {
-		QBUILTIN(qb::pointcontents, G->trace_endpos);
-		if (F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+		if (bi::pointcontents (G->trace_endpos) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 		{
 			// self.flags = self.flags | ad_FL_FLY; // Stop any ground checks
 			t1 = QCPP_ADDRESS(G->self, fld::flags, 497112);
@@ -1814,23 +1789,23 @@ void ad_monster_spawn ()
 			// self.origin = trace_endpos;   // Move critter to ceiling
 			game::self ().set (&qfields::origin, G->trace_endpos);
 			// setorigin(self, self.origin);
-			QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+			bi::setorigin (G->self, E(G->self)->origin);
 			// self.view_ofs = '0 0 -24';
 			game::self ().set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, -24.0f));
 			// self.yaw_speed = 20;  // Ground yaw speed
 			game::self ().set (&qfields::yaw_speed, 20.0f);
 			// setsize(self, '-16 -16 -24', '16 16 0');
-			QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 0.0f));
+			bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 0.0f));
 			// else {
 			// dprint("\b[MONSTER]\b Trying to place on ceiling, no space!\n");
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(68036, "......... Trying to place on ceiling, no space!\n"));
+			bi::dprint (QSTRS(68036, "......... Trying to place on ceiling, no space!\n"));
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 			// if (self.ad_classmove == ad_MON_MOVEWALK) {
@@ -1842,7 +1817,7 @@ void ad_monster_spawn ()
 		t1 = QCPP_ADDRESS(G->self, fld::origin_z, 497143);
 		QCPP_STOREP(t1, QI(E(G->self)->origin.z + 1.0f));
 		// droptofloor();
-		QBUILTIN(qb::droptofloor);
+		bi::droptofloor ();
 		// if (!ad_walkmove(0,0)) {
 		t0 = qc::ad_walkmove(0.0f, 0.0f);
 		if (!QI(t0))
@@ -1857,12 +1832,12 @@ void ad_monster_spawn ()
 				game::self ().set (&qfields::ad_bbmins, E(G->self)->ad_idmins);
 				game::self ().set (&qfields::ad_bbmaxs, E(G->self)->ad_idmaxs);
 				// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore ID BB size
-				QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+				bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 				// self.origin_z = self.origin_z + 1;
 				t1 = QCPP_ADDRESS(G->self, fld::origin_z, 497169);
 				QCPP_STOREP(t1, QI(E(G->self)->origin.z + 1.0f));
 				// droptofloor();
-				QBUILTIN(qb::droptofloor);
+				bi::droptofloor ();
 				// if (ad_walkmove(0,0)) self.lip = ad_FALSE;
 				t0 = qc::ad_walkmove(0.0f, 0.0f) != 0.0f;
 				if (QI(t0))
@@ -1871,8 +1846,7 @@ void ad_monster_spawn ()
 				}
 				// if (pointcontents(self.origin) == ad_CONTENT_EMPTY) self.lip = ad_FALSE;
 			}
-			QBUILTIN(qb::pointcontents, E(G->self)->origin);
-			if (F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+			if (bi::pointcontents (E(G->self)->origin) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 			{
 				game::self ().set (&qfields::lip, 0.0f);
 			}
@@ -1880,13 +1854,13 @@ void ad_monster_spawn ()
 			if (E(G->self)->lip != 0.0f)
 			{
 				// dprint ("\b[STUCK]\b "); dprint (self.classname);
-				QBUILTIN(qb::dprint, QSTR(68037, "....... "));
-				QBUILTIN(qb::dprint, E(G->self)->classname.bits ());
+				bi::dprint (QSTRS(68037, "....... "));
+				bi::dprint (E(G->self)->classname);
 				// dprint (" at "); dprint (vtos(self.origin));
-				QBUILTIN(qb::dprint, QSTR(53810, " at "));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+				bi::dprint (QSTRS(53810, " at "));
+				bi::dprint (bi::vtos (E(G->self)->origin));
 				// dprint ("\n");
-				QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+				bi::dprint (QSTRS(53510, "\n"));
 				// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 				qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 				// ad_monster_remove_kill(self, ad_FALSE, ad_TRUE);
@@ -2028,7 +2002,7 @@ void ad_monster_spawn ()
 		// self.solid = ad_SOLID_NOT;
 		game::self ().set (&qfields::solid, 0.0f);
 		// setmodel(self,"");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 	}
 	// if (self.health > 0) ad_monster_targets();
 	if (E(G->self)->health > 0.0f)
@@ -2239,14 +2213,14 @@ float ad_monster_checkspawn ()
 	// if (deathmatch) { remove(self); return ad_TRUE; }
 	if (G->deathmatch != 0.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return G->TRUE_;
 	}
 	// if (cvar("nomonsters") != 0) { remove(self); return ad_TRUE; }
-	t0 = QBUILTINF(qb::cvar, QSTR(68086, "nomonsters")) != 0.0f;
+	t0 = bi::cvar (QSTRS(68086, "nomonsters")) != 0.0f;
 	if (t0)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return G->TRUE_;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return ad_TRUE;
@@ -2286,7 +2260,7 @@ void ad_monster_start ()
 	if (self->effects != 0.0f)
 	{
 		// dprint("\b[MONSTER]\b Effects flag active\n");
-		QBUILTIN(qb::dprint, QSTR(68087, "......... Effects flag active\n"));
+		bi::dprint (QSTRS(68087, "......... Effects flag active\n"));
 		// self.ad_savedeffects = self.effects;
 		self.set (&qfields::ad_savedeffects, self->effects);
 	}
@@ -2353,11 +2327,11 @@ void ad_monster_start ()
 	if (QF(t0) && QF(t1))
 	{
 		// dprint("\b[MONSTER]\b Cannot delay spawn without targetname!\n");
-		QBUILTIN(qb::dprint, QSTR(68088, "......... Cannot delay spawn without targetname!\n"));
+		bi::dprint (QSTRS(68088, "......... Cannot delay spawn without targetname!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2373,10 +2347,10 @@ void ad_monster_start ()
 		if (E(G->world)->ad_no_moncountdevmsg <= 0.0f)
 		{
 			// dprint("\b[MONSTER]\b ("); dprint(self.targetname);
-			QBUILTIN(qb::dprint, QSTR(68089, "......... ("));
-			QBUILTIN(qb::dprint, self->targetname.bits ());
+			bi::dprint (QSTRS(68089, "......... ("));
+			bi::dprint (self->targetname);
 			// dprint(") - no monster count\n");
-			QBUILTIN(qb::dprint, QSTR(68090, ") - no monster count\n"));
+			bi::dprint (QSTRS(68090, ") - no monster count\n"));
 		}
 		// else total_monsters = total_monsters + 1;
 	}
@@ -2389,13 +2363,13 @@ void ad_monster_start ()
 	if (QF(t0) || self->armortype)
 	{
 		// dprint("\b[MAPHACKS]\b Using armor on monsters, use health key instead!\n");
-		QBUILTIN(qb::dprint, QSTR(68091, ".......... Using armor on monsters, use health key instead!\n"));
+		bi::dprint (QSTRS(68091, ".......... Using armor on monsters, use health key instead!\n"));
 	}
 	// if (self.spawnflags & ad_MON_SPAWN_DELAY) {
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// setmodel(self, ad_string_null);
-		QBUILTIN(qb::setmodel, G->self, G->ad_string_null);
+		bi::setmodel (G->self, G->ad_string_null);
 		// self.solid = ad_SOLID_NOT;    // No world interaction
 		self.set (&qfields::solid, 0.0f);
 		// self.use = ad_monster_spawn;   // Wait for trigger

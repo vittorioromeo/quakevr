@@ -23,21 +23,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int vectoyaw = 12;
-constexpr int nextent = 41;
-constexpr int checkclient = 16;
-constexpr int error = 9;
-constexpr int vtos = 24;
-constexpr int remove = 14;
-constexpr int setsize = 5;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int ChangeYaw = 43;
-constexpr int traceline = 15;
-constexpr int pointcontents = 36;
-constexpr int movetogoal = 45;
-constexpr int walkmove = 29;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -103,6 +88,7 @@ constexpr int cu_ai_nop = 21927;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -213,7 +199,7 @@ float cu_infront (int cu_targ)
 		return G->TRUE_;
 	}
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// cu_vec = normalize (cu_targ.origin - self.origin);
 	cu_vec = qbi::normalize(E(cu_targ)->origin - self->origin);
 	// cu_dot = cu_vec * v_forward;
@@ -275,13 +261,11 @@ glm::vec3 cu_enemy_vispos ()
 	cu_dir = E(self->enemy)->origin - self->origin;
 	// cu_visOrg = cu_SinCos(time * 121 - self.origin_x - self.origin_y) * (vlen(cu_dir) * 0.8 - 64);// * 0.4 + 64);
 	t2 = (G->time * 121.0f) - self->origin.x;
-	QSETV(OFS_RETURN, qc::cu_SinCos(t2 - self->origin.y));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::cu_SinCos(t2 - self->origin.y);
 	t2 = qbi::vlen(cu_dir) * 0.800000012f;
 	cu_visOrg = v0 * (t2 - 64.0f);
 	// cu_hadjust = normalize(cu_dir) * normalize(cu_visOrg);
-	QSETV(OFS_RETURN, qbi::normalize(cu_dir));
-	v0 = QV(OFS_RETURN);
+	v0 = qbi::normalize(cu_dir);
 	cu_hadjust = qdot(v0, qbi::normalize(cu_visOrg));
 	// cu_visOrg_z = cu_dir_z * cu_hadjust * 0.5;
 	cu_visOrg.z = (cu_dir.z * cu_hadjust) * 0.5f;
@@ -329,7 +313,7 @@ float cu_enemy_yaw ()
 	}
 	// return vectoyaw(cu_enemy_vispos() - self.origin);
 	QSETV(OFS_RETURN, qc::cu_enemy_vispos());
-	return QBUILTINF(qb::vectoyaw, QV(OFS_RETURN) - self->origin);
+	return bi::vectoyaw (QV(OFS_RETURN) - self->origin);
 }
 
 // copper/cu_ai.qc:195
@@ -410,7 +394,7 @@ float cu_enemy_priority (int cu_targ)
 	F(OFS_RETURN) = qc::cu_range(cu_targ);
 	cu_r = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ - F(OFS_RETURN);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// cu_vec = cu_targ.origin - self.origin;
 	cu_vec = E(cu_targ)->origin - self->origin;
 	// cu_vec_z *= 2;
@@ -464,7 +448,7 @@ float cu_ReprioritizeEnemy ()
 	// cu_best = world;
 	cu_best = G->world.ofs ();
 	// cu_pl = nextent(world);
-	cu_pl = QBUILTINI(qb::nextent, G->world);
+	cu_pl = bi::nextent (G->world).ofs ();
 	// while (cu_pl.flags & cu_FL_CLIENT)
 	for (;;)
 	{
@@ -487,7 +471,7 @@ float cu_ReprioritizeEnemy ()
 			}
 			// cu_pl = nextent(cu_pl);
 		}
-		cu_pl = QBUILTINI(qb::nextent, cu_pl);
+		cu_pl = bi::nextent (Ent (cu_pl)).ofs ();
 	}
 	// }
 	// if (cu_best && cu_best != self.enemy)
@@ -816,8 +800,7 @@ void cu_HuntTarget ()
 	// self.goalentity = self.enemy;
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = cu_enemy_yaw();
-	F(OFS_RETURN) = qc::cu_enemy_yaw();
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, qc::cu_enemy_yaw());
 	// self.think = self.cu_th_run;
 	self.set (&qfields::think, self->cu_th_run);
 	// self.nextthink = time + 0.05;
@@ -1126,7 +1109,7 @@ float cu_FindTarget ()
 		return 0.0f;
 	}
 	// cu_client = checkclient();
-	cu_client = QBUILTINI(qb::checkclient);
+	cu_client = bi::checkclient ().ofs ();
 	// if (!cu_client)
 	if (!cu_client)
 	{
@@ -1256,7 +1239,7 @@ void cu_ai_freeze_monster (int cu_m)
 	if (cu_m == G->world.ofs ())
 	{
 		// error("tried to freeze the world");
-		QBUILTIN(qb::error, QSTR(75685, "tried to freeze the world"));
+		bi::error (QSTRS(75685, "tried to freeze the world"));
 	}
 	// if (cu_m.nextthink > time + 0.11 || cu_m.nextthink < time)
 	t1 = G->time + 0.109999999f;
@@ -1297,7 +1280,7 @@ void cu_ai_unfreeze_monster (int cu_m)
 	if (cu_m == G->world.ofs ())
 	{
 		// error("tried to unfreeze the world");
-		QBUILTIN(qb::error, QSTR(75686, "tried to unfreeze the world"));
+		bi::error (QSTRS(75686, "tried to unfreeze the world"));
 	}
 	// if (!cu_m.button0 && !cu_m.button1 && !cu_m.button2)
 	t0 = !E(cu_m)->button0;
@@ -1402,7 +1385,7 @@ void cu_path_corner_touch ()
 		return;
 	}
 	// other.ideal_yaw = vectoyaw(other.goalentity.origin - other.origin);
-	QBUILTIN(qb::vectoyaw, E(E(G->other)->goalentity)->origin - E(G->other)->origin);
+	bi::vectoyaw (E(E(G->other)->goalentity)->origin - E(G->other)->origin);
 	Ent (G->other).set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// }
 }
@@ -1439,10 +1422,9 @@ void cu_path_corner ()
 	if (QCPP_SEQ(self->targetname, G->cu_string_null))
 	{
 		// cu_dprint3("path_corner with no targetname at ", vtos(self.origin), "\n");
-		QBUILTIN(qb::vtos, self->origin);
-		qc::cu_dprint3(QSTR(75687, "path_corner with no targetname at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		qc::cu_dprint3(QSTR(75687, "path_corner with no targetname at "), QI(bi::vtos (self->origin).bits ()), QSTR(53510, "\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1461,7 +1443,7 @@ void cu_path_corner ()
 	// self.touch = cu_path_corner_touch;
 	self.set (&qfields::touch, G->cu_path_corner_touch);
 	// setsize (self, '-8 -8 -8', '8 8 8');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
+	bi::setsize (G->self, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// }
 }
 
@@ -1478,7 +1460,7 @@ void cu_victim_path_expand ()
 	if (self->cu_cnt > 4.0f)
 	{
 		// setsize(self, self.mins - '512 512 0', self.maxs + '512 512 0');
-		QBUILTIN(qb::setsize, G->self, self->mins - glm::vec3(512.0f, 512.0f, 0.0f), self->maxs + glm::vec3(512.0f, 512.0f, 0.0f));
+		bi::setsize (G->self, self->mins - glm::vec3(512.0f, 512.0f, 0.0f), self->maxs + glm::vec3(512.0f, 512.0f, 0.0f));
 		// self.think = cu_SUB_Remove;
 		self.set (&qfields::think, G->cu_SUB_Remove);
 		// self.nextthink = time + 0.2;
@@ -1490,7 +1472,7 @@ void cu_victim_path_expand ()
 	}
 	// setsize(self, self.mins - '64 64 0' * self.cu_cnt, self.maxs + '64 64 0' * self.cu_cnt);
 	v0 = self->mins - (glm::vec3(64.0f, 64.0f, 0.0f) * self->cu_cnt);
-	QBUILTIN(qb::setsize, G->self, v0, self->maxs + (glm::vec3(64.0f, 64.0f, 0.0f) * self->cu_cnt));
+	bi::setsize (G->self, v0, self->maxs + (glm::vec3(64.0f, 64.0f, 0.0f) * self->cu_cnt));
 	// self.nextthink = time + 2 * (5-self.cu_cnt);
 	self.set (&qfields::nextthink, G->time + (2.0f * (5.0f - self->cu_cnt)));
 	// }
@@ -1518,15 +1500,15 @@ void cu_ai_approach_victim (int cu_vic)
 	}
 	else
 	{
-		cu_targ = QBUILTINI(qb::spawn);
+		cu_targ = bi::spawn ().ofs ();
 		// cu_targ.classname = "victim_path";
 		Ent (cu_targ).set (&qfields::classname, game::Str (QSTR(75691, "victim_path")));
 		// cu_targ.solid = cu_SOLID_TRIGGER;
 		Ent (cu_targ).set (&qfields::solid, G->TRUE_);
 		// setorigin(cu_targ, self.goalentity.origin);
-		QBUILTIN(qb::setorigin, cu_targ, E(E(G->self)->goalentity)->origin);
+		bi::setorigin (Ent (cu_targ), E(E(G->self)->goalentity)->origin);
 		// setsize (cu_targ, '-64 -64 -512', '64 64 1024');
-		QBUILTIN(qb::setsize, cu_targ, glm::vec3(-64.0f, -64.0f, -512.0f), glm::vec3(64.0f, 64.0f, 1024.0f));
+		bi::setsize (Ent (cu_targ), glm::vec3(-64.0f, -64.0f, -512.0f), glm::vec3(64.0f, 64.0f, 1024.0f));
 		// cu_targ.touch = cu_path_corner_touch;
 		Ent (cu_targ).set (&qfields::touch, G->cu_path_corner_touch);
 		// cu_targ.think = cu_victim_path_expand;
@@ -1621,10 +1603,9 @@ void cu_ai_face ()
 		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// self.ideal_yaw = cu_enemy_yaw();
-	F(OFS_RETURN) = qc::cu_enemy_yaw();
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, qc::cu_enemy_yaw());
 	// ChangeYaw ();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// }
 }
 
@@ -1647,8 +1628,7 @@ void cu_ai_floatmove_start ()
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
-	self.set (&qfields::flags, F(OFS_RETURN));
+	self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
 	// }
 }
 
@@ -1666,7 +1646,7 @@ float cu_ai_floatmove_ceiltrace (glm::vec3 cu_mask)
 	v0 = self->origin;
 	cu_end = v0 + qc::cu_vec_scale(G->VEC_HULL_MAX_, cu_mask);
 	// traceline(cu_start, cu_end, cu_FALSE, self);
-	QBUILTIN(qb::traceline, cu_start, cu_end, G->cVR_OffHand, G->self);
+	bi::traceline (cu_start, cu_end, G->cVR_OffHand, G->self);
 	// if (trace_fraction < 1.0 || trace_startsolid || trace_allsolid)
 	if (((G->trace_fraction < 1.0f) || G->trace_startsolid) || G->trace_allsolid)
 	{
@@ -1727,13 +1707,13 @@ float cu_ai_fishmovecheck ()
 	float cu_opc;
 	bool t0;
 	// cu_opc = pointcontents(self.oldorigin);
-	cu_opc = QBUILTINF(qb::pointcontents, self->oldorigin);
+	cu_opc = bi::pointcontents (self->oldorigin);
 	// if ( pointcontents(self.origin) != cu_opc ||
-	t0 = QBUILTINF(qb::pointcontents, self->origin) != cu_opc;
+	t0 = bi::pointcontents (self->origin) != cu_opc;
 	if (!t0)
 	{
 		// pointcontents(self.origin + '0 0 16') != cu_opc ||
-		t1 = QBUILTINF(qb::pointcontents, self->origin + glm::vec3(0.0f, 0.0f, 16.0f)) != cu_opc;
+		t1 = bi::pointcontents (self->origin + glm::vec3(0.0f, 0.0f, 16.0f)) != cu_opc;
 	}
 	t0 = t0 || t1;
 	if (!t0)
@@ -1775,13 +1755,13 @@ float cu_ai_floatmove_vertical_nav ()
 		return 0.0f;
 	}
 	// makevectors('0 1 0' * self.ideal_yaw);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * self->ideal_yaw);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * self->ideal_yaw);
 	// cu_dir = v_forward * 80;
 	cu_dir = G->v_forward * 80.0f;
 	// cu_org = self.origin + '0 0 1' * self.mins_z;
 	cu_org = self->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * self->mins.z);
 	// traceline(cu_org, cu_org + cu_dir, cu_FALSE, self);
-	QBUILTIN(qb::traceline, cu_org, cu_org + cu_dir, G->cVR_OffHand, G->self);
+	bi::traceline (cu_org, cu_org + cu_dir, G->cVR_OffHand, G->self);
 	// if (trace_ent == self.enemy) return cu_FALSE;
 	if (G->trace_ent == self->enemy)
 	{
@@ -1795,7 +1775,7 @@ float cu_ai_floatmove_vertical_nav ()
 	// cu_org = self.origin + '0 0 1' * self.maxs_z;
 	cu_org = self->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * self->maxs.z);
 	// traceline(cu_org, cu_org + cu_dir, cu_FALSE, self);
-	QBUILTIN(qb::traceline, cu_org, cu_org + cu_dir, G->cVR_OffHand, G->self);
+	bi::traceline (cu_org, cu_org + cu_dir, G->cVR_OffHand, G->self);
 	// if (trace_ent == self.enemy) return cu_FALSE;
 	if (G->trace_ent == self->enemy)
 	{
@@ -1850,11 +1830,10 @@ void cu_ai_floatmove_finish (float cu_dist)
 	// cu_move = self.origin - self.oldorigin;
 	cu_move = self->origin - self->oldorigin;
 	// if (pointcontents(self.origin) == cu_CONTENT_SOLID)
-	QBUILTIN(qb::pointcontents, self->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+	if (bi::pointcontents (self->origin) == G->CONTENT_SOLID_)
 	{
 		// setorigin(self, self.oldorigin);
-		QBUILTIN(qb::setorigin, G->self, self->oldorigin);
+		bi::setorigin (G->self, self->oldorigin);
 		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// return;
@@ -1964,7 +1943,7 @@ void cu_ai_floatmove_finish (float cu_dist)
 		}
 		// setorigin(self, self.oldorigin);
 	}
-	QBUILTIN(qb::setorigin, G->self, self->oldorigin);
+	bi::setorigin (G->self, self->oldorigin);
 	// self.velocity = cu_move / cu_interv;
 	v0 = cu_move * (1.0f / cu_interv);
 	self.set (&qfields::velocity, v0);
@@ -1979,7 +1958,7 @@ void cu_movetogoalplus (float cu_dist)
 	// cu_ai_floatmove_start();
 	qc::cu_ai_floatmove_start();
 	// movetogoal(cu_dist);
-	QBUILTIN(qb::movetogoal, cu_dist);
+	bi::movetogoal (cu_dist);
 	// cu_ai_floatmove_finish(cu_dist);
 	qc::cu_ai_floatmove_finish(cu_dist);
 	// }
@@ -1998,7 +1977,7 @@ float cu_walkmoveplus (float cu_yaw, float cu_dist)
 	// cu_oldorg = self.origin;
 	cu_oldorg = self->origin;
 	// cu_result = walkmove(cu_yaw, cu_dist);
-	cu_result = QBUILTINF(qb::walkmove, cu_yaw, cu_dist);
+	cu_result = bi::walkmove (cu_yaw, cu_dist);
 	// if (cu_oldorg == self.origin || !cu_result)
 	if (qveq(cu_oldorg, self->origin) || (!cu_result))
 	{
@@ -2158,13 +2137,13 @@ void cu_ai_charge_side ()
 	F(OFS_RETURN) = qc::cu_enemy_yaw();
 	game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// ChangeYaw ();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// cu_dtemp = self.enemy.origin - 30*v_right;
 	cu_dtemp = E(E(G->self)->enemy)->origin - (30.0f * G->v_right);
 	// cu_heading = vectoyaw(cu_dtemp - self.origin);
-	cu_heading = QBUILTINF(qb::vectoyaw, cu_dtemp - E(G->self)->origin);
+	cu_heading = bi::vectoyaw (cu_dtemp - E(G->self)->origin);
 	// cu_walkmove_jitter(cu_heading, 20);
 	qc::cu_walkmove_jitter(cu_heading, 20.0f);
 	// }
@@ -2336,7 +2315,7 @@ void cu_ai_stand ()
 		return;
 	}
 	// ChangeYaw();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// }
 }
 
@@ -2354,7 +2333,7 @@ void cu_ai_turn ()
 		return;
 	}
 	// ChangeYaw ();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// }
 }
 
@@ -2368,7 +2347,7 @@ void cu_ai_run_melee ()
 	F(OFS_RETURN) = qc::cu_enemy_yaw();
 	game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// ChangeYaw ();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if (cu_FacingIdeal())
 	t0 = QI(qc::cu_FacingIdeal() != 0.0f);
 	if (t0)
@@ -2391,7 +2370,7 @@ void cu_ai_run_missile ()
 	F(OFS_RETURN) = qc::cu_enemy_yaw();
 	game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// ChangeYaw ();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if (cu_FacingIdeal())
 	t0 = QI(qc::cu_FacingIdeal() != 0.0f);
 	if (t0)
@@ -2417,10 +2396,9 @@ void cu_ai_run_slide (float cu_dist)
 	float cu_ofs;
 	int t0;
 	// self.ideal_yaw = cu_enemy_yaw();
-	F(OFS_RETURN) = qc::cu_enemy_yaw();
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, qc::cu_enemy_yaw());
 	// ChangeYaw ();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if (self.cu_customflags & cu_CFL_LEFTY)
 	if ((float)((int)self->cu_customflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -2441,8 +2419,7 @@ void cu_ai_run_slide (float cu_dist)
 		return;
 	}
 	// self.cu_customflags = cu_xor(self.cu_customflags, cu_CFL_LEFTY);
-	F(OFS_RETURN) = qc::cu_xor(self->cu_customflags, G->TRUE_);
-	self.set (&qfields::cu_customflags, F(OFS_RETURN));
+	self.set (&qfields::cu_customflags, qc::cu_xor(self->cu_customflags, G->TRUE_));
 	// cu_walkmoveplus (self.ideal_yaw - cu_ofs, cu_dist);
 	qc::cu_walkmoveplus(self->ideal_yaw - cu_ofs, cu_dist);
 	// }

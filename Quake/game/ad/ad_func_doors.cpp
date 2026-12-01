@@ -30,17 +30,6 @@ constexpr int max_health = 79;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int eprint = 28;
-constexpr int setmodel = 4;
-constexpr int precache_sound = 18;
-constexpr int remove = 14;
-constexpr int ftos = 23;
-constexpr int lightstyle = 31;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -72,6 +61,7 @@ constexpr int ad_trigger_doorstate = 11046;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -171,7 +161,7 @@ int ad_func_door_spawn_field (glm::vec3 ad_fmins, glm::vec3 ad_fmaxs)
 	int ad_trigger;
 	glm::vec3 ad_t1, ad_t2;
 	// ad_trigger = spawn();
-	ad_trigger = QBUILTINI(qb::spawn);
+	ad_trigger = bi::spawn ().ofs ();
 	// ad_trigger.ad_classtype = ad_CT_FUNCDOORTRIG;
 	Ent (ad_trigger).set (&qfields::ad_classtype, G->ad_CT_FUNCDOORTRIG);
 	// ad_trigger.ad_bsporigin = ad_TRUE;
@@ -189,7 +179,7 @@ int ad_func_door_spawn_field (glm::vec3 ad_fmins, glm::vec3 ad_fmaxs)
 	// ad_t2 = ad_fmaxs;
 	ad_t2 = ad_fmaxs;
 	// setsize (ad_trigger, ad_t1 + self.ad_bbmins, ad_t2 + self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, ad_trigger, ad_t1 + self->ad_bbmins, ad_t2 + self->ad_bbmaxs);
+	bi::setsize (Ent (ad_trigger), ad_t1 + self->ad_bbmins, ad_t2 + self->ad_bbmaxs);
 	// return (ad_trigger);
 	return ad_trigger;
 }
@@ -211,8 +201,7 @@ void ad_func_door_angletarget ()
 		// self.dest2 = self.dest2 - (self.size*0.5);
 		self.set (&qfields::dest2, self->dest2 - (self->size * 0.5f));
 		// self.movedir = normalize(self.dest1 - self.dest2);
-		QSETV(OFS_RETURN, qbi::normalize(self->dest1 - self->dest2));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(self->dest1 - self->dest2));
 		// self.pos2 = self.pos1 + (self.movedir * self.height);
 		v0 = self->pos1 + (self->movedir * self->height);
 		self.set (&qfields::pos2, v0);
@@ -240,7 +229,7 @@ void ad_func_door_final_setup ()
 		if (self->ad_midstart > 0.0f)
 		{
 			// setorigin (self, self.pos2);
-			QBUILTIN(qb::setorigin, G->self, self->pos2);
+			bi::setorigin (G->self, self->pos2);
 			// self.state = ad_STATE_TOP;
 			self.set (&qfields::state, 0.0f);
 		}
@@ -306,7 +295,7 @@ void ad_func_door_link ()
 			QCPP_STOREP(t7, E(G->self)->message);
 		}
 		// ad_linkdoor = find (ad_linkdoor, classname, self.classname);
-		ad_linkdoor = QBUILTINI(qb::find, ad_linkdoor, fld::classname, E(G->self)->classname.bits ());
+		ad_linkdoor = bi::find (Ent (ad_linkdoor), fld::classname, E(G->self)->classname).ofs ();
 		// if (!ad_linkdoor) {
 		if (!ad_linkdoor)
 		{
@@ -349,13 +338,13 @@ void ad_func_door_link ()
 			// if ( !(ad_linkdoor.spawnflags & ad_DOOR_DONT_LINK)) {
 			if (QI((float)((int)E(ad_linkdoor)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))) continue;
 			// dprint("\b[CROSSLINK]\b really bad situation, must fix!\n");
-			QBUILTIN(qb::dprint, QSTR(68388, "........... really bad situation, must fix!\n"));
+			bi::dprint (QSTRS(68388, "........... really bad situation, must fix!\n"));
 			// dprint("-----------------------------------------------\n");
-			QBUILTIN(qb::dprint, QSTR(68389, "-----------------------------------------------\n"));
+			bi::dprint (QSTRS(68389, "-----------------------------------------------\n"));
 			// eprint(ad_linkdoor.enemy);
-			QBUILTIN(qb::eprint, E(ad_linkdoor)->enemy.bits ());
+			bi::eprint (E(ad_linkdoor)->enemy);
 			// dprint("-----------------------------------------------\n\n");
-			QBUILTIN(qb::dprint, QSTR(68390, "-----------------------------------------------\n\n"));
+			bi::dprint (QSTRS(68390, "-----------------------------------------------\n\n"));
 			// else {
 			continue;
 		}
@@ -538,7 +527,7 @@ void ad_func_door_fire ()
 	// if (self.owner != self) dprint ("\b[door_fire]\b self.owner != self\n");
 	if (E(G->self)->owner != G->self)
 	{
-		QBUILTIN(qb::dprint, QSTR(68391, "........... self.owner != self\n"));
+		bi::dprint (QSTRS(68391, "........... self.owner != self\n"));
 	}
 	// ad_oself = ad_starte = self;
 	ad_starte = G->self.ofs ();
@@ -968,7 +957,7 @@ void ad_func_door_on ()
 	// self.solid = ad_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.frame = self.ad_frame_override; // Reset to default
@@ -978,7 +967,7 @@ void ad_func_door_on ()
 	if (self->items == 0.0f && self->wait != -1.0f)
 	{
 		// setorigin(self, self.pos1);
-		QBUILTIN(qb::setorigin, G->self, self->pos1);
+		bi::setorigin (G->self, self->pos1);
 		// self.state = ad_STATE_BOTTOM;
 		self.set (&qfields::state, G->TRUE_);
 		// self.think = ad_SUB_Null;
@@ -1013,7 +1002,7 @@ void ad_func_door_off ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.takedamage = ad_DAMAGE_NO;
@@ -1026,7 +1015,7 @@ void ad_func_door_off ()
 	if (self->items == 0.0f && self->wait != -1.0f)
 	{
 		// setorigin(self, self.pos2);
-		QBUILTIN(qb::setorigin, G->self, self->pos2);
+		bi::setorigin (G->self, self->pos2);
 		// self.state = ad_STATE_BOTTOM;
 		self.set (&qfields::state, G->TRUE_);
 	}
@@ -1067,7 +1056,7 @@ void ad_func_door_reset ()
 		}
 		// setorigin(self, self.pos1);
 	}
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->pos1);
+	bi::setorigin (G->self, E(G->self)->pos1);
 	// self.state = ad_STATE_BOTTOM;
 	game::self ().set (&qfields::state, G->TRUE_);
 	// self.ad_attack_finished = 0;
@@ -1280,15 +1269,15 @@ void ad_func_door ()
 		break;
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound (self.noise1);
-	QBUILTIN(qb::precache_sound, self->noise1.bits ());
+	bi::precache_sound (self->noise1);
 	// precache_sound (self.noise2);
-	QBUILTIN(qb::precache_sound, self->noise2.bits ());
+	bi::precache_sound (self->noise2);
 	// precache_sound (self.noise3);
-	QBUILTIN(qb::precache_sound, self->noise3.bits ());
+	bi::precache_sound (self->noise3);
 	// precache_sound (self.noise4);
-	QBUILTIN(qb::precache_sound, self->noise4.bits ());
+	bi::precache_sound (self->noise4);
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume(1.0f);
 	// self.ad_classtype = ad_CT_FUNCDOOR;
@@ -1382,7 +1371,7 @@ void ad_func_door ()
 			// dprint("\b[FUNC_DOOR]\b Custom key value not supported\n");
 			break;
 		default:
-			QBUILTIN(qb::dprint, QSTR(68404, "........... Custom key value not supported\n"));
+			bi::dprint (QSTRS(68404, "........... Custom key value not supported\n"));
 			// self.ad_moditems = self.items = 0;
 			self.set (&qfields::items, 0.0f);
 			self.set (&qfields::ad_moditems, 0.0f);
@@ -1402,16 +1391,15 @@ void ad_func_door ()
 	// self.movetype = ad_MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setsize (self, self.mins , self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-	self.set (&qfields::oldorigin, QV(OFS_RETURN));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 	// if (ad_check_nightmare() == ad_TRUE) { ad_entity_hide(self); return; }
 	F(OFS_RETURN) = qc::ad_check_nightmare();
 	if (F(OFS_RETURN) == G->TRUE_)
@@ -1459,11 +1447,11 @@ void ad_func_door ()
 	if (t0 && QF(t1))
 	{
 		// dprint("\b[FUNC_DOOR]\b angletarget + start open not supported!\n");
-		QBUILTIN(qb::dprint, QSTR(68408, "........... angletarget + start open not supported!\n"));
+		bi::dprint (QSTRS(68408, "........... angletarget + start open not supported!\n"));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1486,7 +1474,7 @@ void ad_func_door ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setorigin (self, self.pos2);
-		QBUILTIN(qb::setorigin, G->self, self->pos2);
+		bi::setorigin (G->self, self->pos2);
 		// self.pos2 = self.pos1;
 		self.set (&qfields::pos2, self->pos1);
 		// self.pos1 = self.origin;
@@ -1510,11 +1498,11 @@ void ad_func_door ()
 		if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 		{
 			// dprint("\b[FUNC_DOOR]\b targetname required for midstart!\n");
-			QBUILTIN(qb::dprint, QSTR(68409, "........... targetname required for midstart!\n"));
+			bi::dprint (QSTRS(68409, "........... targetname required for midstart!\n"));
 			// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 		}
@@ -1522,7 +1510,7 @@ void ad_func_door ()
 		if (QCPP_SEQ(self->ad_angletarget, QSTR(53425, "")))
 		{
 			// setorigin (self, self.pos2);
-			QBUILTIN(qb::setorigin, G->self, self->pos2);
+			bi::setorigin (G->self, self->pos2);
 			// self.state = ad_STATE_TOP;
 			self.set (&qfields::state, 0.0f);
 		}
@@ -1563,13 +1551,13 @@ void ad_func_door ()
 	if (self->ad_switchshadstyle > 0.0f)
 	{
 		// dprint("\n[DOOR] Light style (");
-		QBUILTIN(qb::dprint, QSTR(68410, "\n[DOOR] Light style ("));
+		bi::dprint (QSTRS(68410, "\n[DOOR] Light style ("));
 		// dprint(ftos(self.ad_switchshadstyle));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_switchshadstyle));
+		bi::dprint (bi::ftos (self->ad_switchshadstyle));
 		// dprint(")\n\n");
-		QBUILTIN(qb::dprint, QSTR(66973, ")\n\n"));
+		bi::dprint (QSTRS(66973, ")\n\n"));
 		// lightstyle(self.ad_switchshadstyle, "a");
-		QBUILTIN(qb::lightstyle, self->ad_switchshadstyle, QSTR(55407, "a"));
+		bi::lightstyle (self->ad_switchshadstyle, QSTRS(55407, "a"));
 	}
 	// if (self.spawnflags & ad_DOOR_DONT_LINK) {
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -1656,8 +1644,7 @@ void ad_trigger_doorstate_setup ()
 	// self.lefty = ad_FALSE;
 	self.set (&qfields::lefty, 0.0f);
 	// self.enemy = find(world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	// while (self.enemy) {
 	for (;;)
 	{
@@ -1675,30 +1662,29 @@ void ad_trigger_doorstate_setup ()
 			}
 			else
 			{
-				QBUILTIN(qb::dprint, QSTR(68411, "................ "));
+				bi::dprint (QSTRS(68411, "................ "));
 				// dprint(self.enemy.targetname);
-				QBUILTIN(qb::dprint, E(self->enemy)->targetname.bits ());
+				bi::dprint (E(self->enemy)->targetname);
 				// dprint(" missing toggle spawnflag!\n");
-				QBUILTIN(qb::dprint, QSTR(68412, " missing toggle spawnflag!\n"));
+				bi::dprint (QSTRS(68412, " missing toggle spawnflag!\n"));
 				// else {
 				// dprint("\b[TRIG_DOORSTATE]\b Target ("); dprint(self.target);
 			}
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(68413, "................ Target ("));
-			QBUILTIN(qb::dprint, self->target.bits ());
+			bi::dprint (QSTRS(68413, "................ Target ("));
+			bi::dprint (self->target);
 			// dprint(") ("); dprint(self.enemy.classname);
-			QBUILTIN(qb::dprint, QSTR(68414, ") ("));
-			QBUILTIN(qb::dprint, E(self->enemy)->classname.bits ());
+			bi::dprint (QSTRS(68414, ") ("));
+			bi::dprint (E(self->enemy)->classname);
 			// dprint(") Wrong!\n");
-			QBUILTIN(qb::dprint, QSTR(67078, ") Wrong!\n"));
+			bi::dprint (QSTRS(67078, ") Wrong!\n"));
 			// self.lefty = ad_FALSE;
 			self.set (&qfields::lefty, 0.0f);
 			// self.enemy = find(self.enemy, targetname, self.target);
 		}
-		QBUILTIN(qb::find, self->enemy.bits (), fld::targetname, self->target.bits ());
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::targetname, self->target));
 	}
 	// }
 	// if (self.lefty == ad_FALSE) {
@@ -1707,7 +1693,7 @@ void ad_trigger_doorstate_setup ()
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1760,11 +1746,11 @@ void ad_trigger_doorstate ()
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		// dprint("\b[TRIG_DOORSTATE]\b Missing target!\n");
-		QBUILTIN(qb::dprint, QSTR(68415, "................ Missing target!\n"));
+		bi::dprint (QSTRS(68415, "................ Missing target!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}

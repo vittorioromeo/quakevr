@@ -21,16 +21,6 @@ constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int cvar_set = 49;
-constexpr int nextent = 41;
-constexpr int bprint = 21;
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int find = 17;
-constexpr int vtos = 24;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -46,6 +36,8 @@ constexpr int VR_Trailer_Frame = 6112;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -75,8 +67,7 @@ float VR_Trailer_Take (int targ, int attacker, float take)
 		return take;
 	}
 	// dprint(sprintf("trailer: an oblivious %s's beheading cut: %g damage made %g\n", targ.classname, take, ceil(targ.health)));
-	F(OFS_RETURN) = qbi::ceil(E(targ)->health);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62033, "trailer: an oblivious %s's beheading cut: %g damage made %g\n"), E(targ)->classname.bits (), take, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(62033, "trailer: an oblivious %s's beheading cut: %g damage made %g\n"), E(targ)->classname.bits (), take, qbi::ceil(E(targ)->health)));
 	// return ceil(targ.health);
 	return qbi::ceil(E(targ)->health);
 }
@@ -165,7 +156,7 @@ void info_vr_trailer ()
 	{
 		ternary = QSTR(54853, "1");
 	}
-	QBUILTIN(qb::cvar_set, QSTR(61164, "vr_recording_clean_map"), ternary);
+	bi::cvar_set (QSTRS(61164, "vr_recording_clean_map"), Str (ternary));
 	// };
 }
 
@@ -184,7 +175,7 @@ void VR_Trailer_Setup ()
 	// vr_trailer_axe = world;
 	G->vr_trailer_axe = G->world;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e != world)
 	for (;;)
 	{
@@ -215,7 +206,7 @@ void VR_Trailer_Setup ()
 			G->vr_trailer_axe = Ent (e);
 		}
 		// e = nextent(e);
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// if(vr_trailer_grunt != world)
@@ -231,7 +222,7 @@ void VR_Trailer_Setup ()
 		G->vr_trailer_grunt_class = E(G->vr_trailer_grunt)->classname;
 	}
 	// vr_trailer_grunt_org, vr_trailer_axe.classname, vr_trailer_axe.origin));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62036, "trailer: the scene: grunt %s at %v, axe spawner %s at %v\n"), E(G->vr_trailer_grunt)->classname.bits (), G->vr_trailer_grunt_org, E(G->vr_trailer_axe)->classname.bits (), E(G->vr_trailer_axe)->origin));
+	bi::dprint (bi::sprintf (QSTRS(62036, "trailer: the scene: grunt %s at %v, axe spawner %s at %v\n"), E(G->vr_trailer_grunt)->classname.bits (), G->vr_trailer_grunt_org, E(G->vr_trailer_axe)->classname.bits (), E(G->vr_trailer_axe)->origin));
 	// };
 }
 
@@ -262,8 +253,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 		Ent (p).set (&qfields::holsterweapon0, 0.0f);
 		Ent (p).set (&qfields::holsterweaponflags0, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel0, game::Str (m));
-		I(OFS_RETURN) = qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst0, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst0, game::Ent (qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f)));
 	}
 	// if(p.holsterweapon1 == xWid) { p.holsterweapon1 = WID_FIST; p.holsterweaponflags1 = 0; p.holsterweaponmodel1 = m; p.holsterweaponinst1 = WeaponInst_Carried(WID_
 	if (E(p)->holsterweapon1 == xWid)
@@ -271,8 +261,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 		Ent (p).set (&qfields::holsterweapon1, 0.0f);
 		Ent (p).set (&qfields::holsterweaponflags1, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel1, game::Str (m));
-		I(OFS_RETURN) = qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst1, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst1, game::Ent (qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f)));
 	}
 	// if(p.holsterweapon2 == xWid) { p.holsterweapon2 = WID_FIST; p.holsterweaponflags2 = 0; p.holsterweaponmodel2 = m; p.holsterweaponinst2 = WeaponInst_Carried(WID_
 	if (E(p)->holsterweapon2 == xWid)
@@ -280,8 +269,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 		Ent (p).set (&qfields::holsterweapon2, 0.0f);
 		Ent (p).set (&qfields::holsterweaponflags2, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel2, game::Str (m));
-		I(OFS_RETURN) = qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst2, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst2, game::Ent (qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f)));
 	}
 	// if(p.holsterweapon3 == xWid) { p.holsterweapon3 = WID_FIST; p.holsterweaponflags3 = 0; p.holsterweaponmodel3 = m; p.holsterweaponinst3 = WeaponInst_Carried(WID_
 	if (E(p)->holsterweapon3 == xWid)
@@ -289,8 +277,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 		Ent (p).set (&qfields::holsterweapon3, 0.0f);
 		Ent (p).set (&qfields::holsterweaponflags3, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel3, game::Str (m));
-		I(OFS_RETURN) = qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst3, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst3, game::Ent (qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f)));
 	}
 	// if(p.holsterweapon4 == xWid) { p.holsterweapon4 = WID_FIST; p.holsterweaponflags4 = 0; p.holsterweaponmodel4 = m; p.holsterweaponinst4 = WeaponInst_Carried(WID_
 	if (E(p)->holsterweapon4 == xWid)
@@ -298,8 +285,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 		Ent (p).set (&qfields::holsterweapon4, 0.0f);
 		Ent (p).set (&qfields::holsterweaponflags4, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel4, game::Str (m));
-		I(OFS_RETURN) = qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst4, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst4, game::Ent (qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f)));
 	}
 	// if(p.holsterweapon5 == xWid) { p.holsterweapon5 = WID_FIST; p.holsterweaponflags5 = 0; p.holsterweaponmodel5 = m; p.holsterweaponinst5 = WeaponInst_Carried(WID_
 	if (E(p)->holsterweapon5 == xWid)
@@ -307,8 +293,7 @@ void VR_Trailer_TakeWeapon (int p, float xWid)
 		Ent (p).set (&qfields::holsterweapon5, 0.0f);
 		Ent (p).set (&qfields::holsterweaponflags5, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel5, game::Str (m));
-		I(OFS_RETURN) = qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst5, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst5, game::Ent (qc::WeaponInst_Carried(0.0f, 0.0f, 0.0f)));
 	}
 	// VR_WeaponUtil_EntDelWeapon(p, xWid);
 	qc::VR_WeaponUtil_EntDelWeapon(p, xWid);
@@ -329,7 +314,7 @@ void VR_Trailer_Reset ()
 	if (G->vr_trailer == G->world)
 	{
 		// bprint("vr_trailer_reset: not in the trailer scene (map vrtrailer)\n");
-		QBUILTIN(qb::bprint, QSTR(62037, "vr_trailer_reset: not in the trailer scene (map vrtrailer)\n"));
+		bi::bprint (QSTRS(62037, "vr_trailer_reset: not in the trailer scene (map vrtrailer)\n"));
 		// return;
 		return;
 	}
@@ -342,14 +327,14 @@ void VR_Trailer_Reset ()
 	// float removed = 0;
 	removed = 0.0f;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e != world)
 	for (;;)
 	{
 		frame.loop ();
 		if (!(e != G->world.ofs ())) break;
 		// entity nx = nextent(e);
-		nx = QBUILTINI(qb::nextent, e);
+		nx = bi::nextent (Ent (e)).ofs ();
 		// if(!(e.flags & FL_CLIENT) && e != vr_trailer && e != vr_trailer_axe &&
 		t0 = (!(float)((int)E(e)->flags & (int)G->FL_CLIENT_)) && (e != G->vr_trailer.ofs ());
 		t1 = e != G->vr_trailer_axe.ofs ();
@@ -400,9 +385,9 @@ void VR_Trailer_Reset ()
 		if (t0 && t1)
 		{
 			// dprint(sprintf("trailer: reset: removed %s at %v\n", e.classname, e.origin));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62038, "trailer: reset: removed %s at %v\n"), E(e)->classname.bits (), E(e)->origin));
+			bi::dprint (bi::sprintf (QSTRS(62038, "trailer: reset: removed %s at %v\n"), E(e)->classname.bits (), E(e)->origin));
 			// remove(e);
-			QBUILTIN(qb::remove, e);
+			bi::remove (Ent (e));
 			// removed = removed + 1;
 			removed = removed + 1.0f;
 		}
@@ -416,7 +401,7 @@ void VR_Trailer_Reset ()
 		// entity oself = self;
 		oself = G->self.ofs ();
 		// entity g = spawn();
-		g_ = QBUILTINI(qb::spawn);
+		g_ = bi::spawn ().ofs ();
 		// g.classname = vr_trailer_grunt_class;
 		Ent (g_).set (&qfields::classname, G->vr_trailer_grunt_class);
 		// g.vr_oblivious = 1;
@@ -424,7 +409,7 @@ void VR_Trailer_Reset ()
 		// g.angles = vr_trailer_grunt_ang;
 		Ent (g_).set (&qfields::angles, G->vr_trailer_grunt_ang);
 		// setorigin(g, vr_trailer_grunt_org);
-		QBUILTIN(qb::setorigin, g_, G->vr_trailer_grunt_org);
+		bi::setorigin (Ent (g_), G->vr_trailer_grunt_org);
 		// self = g;
 		G->self = Ent (g_);
 		// monster_army(); // (the scene's one kind: a grunt)
@@ -437,7 +422,7 @@ void VR_Trailer_Reset ()
 		qc::VR_AgArmor_Give(g_, 0.0f, 0.0f);
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(vr_trailer_axe != world)
 	if (G->vr_trailer_axe != G->world)
 	{
@@ -449,23 +434,23 @@ void VR_Trailer_Reset ()
 			// VR_Trailer_TakeWeapon(p, vr_trailer_axe.weapon);
 			qc::VR_Trailer_TakeWeapon(p, E(G->vr_trailer_axe)->weapon);
 			// p = VR_NextPlayer(p);
-			p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+			p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 		}
 		// }
 		// e = find(world, classname, "thrown_weapon");
-		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+		e = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 		// while(e != world)
 		for (;;)
 		{
 			frame.loop ();
 			if (!(e != G->world.ofs ())) break;
 			// entity nt = find(e, classname, "thrown_weapon");
-			nt = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
+			nt = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 			// if(e.weapon == vr_trailer_axe.weapon)
 			if (E(e)->weapon == E(G->vr_trailer_axe)->weapon)
 			{
 				// remove(e);
-				QBUILTIN(qb::remove, e);
+				bi::remove (Ent (e));
 				// removed = removed + 1;
 				removed = removed + 1.0f;
 			}
@@ -477,14 +462,14 @@ void VR_Trailer_Reset ()
 		qc::VR_WeaponGrabbable_Make(G->vr_trailer_axe.ofs ());
 	}
 	// p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(p != world)
 	for (;;)
 	{
 		frame.loop ();
 		if (!(p != G->world.ofs ())) break;
 		// setorigin(p, vr_trailer.origin);
-		QBUILTIN(qb::setorigin, p, E(G->vr_trailer)->origin);
+		bi::setorigin (Ent (p), E(G->vr_trailer)->origin);
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// p.angles = vr_trailer.angles;
@@ -508,13 +493,13 @@ void VR_Trailer_Reset ()
 			Ent (p).set (&qfields::health, 100.0f);
 		}
 		// p = VR_NextPlayer(p);
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// vr_trailer_resets = vr_trailer_resets + 1;
 	G->vr_trailer_resets = G->vr_trailer_resets + 1.0f;
 	// vr_trailer_resets, vr_trailer_grunt_org, removed));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(62039, "trailer: reset %g: the grunt at %v, the axe on its pedestal,..."), G->vr_trailer_resets, G->vr_trailer_grunt_org, removed));
+	bi::bprint (bi::sprintf (QSTRS(62039, "trailer: reset %g: the grunt at %v, the axe on its pedestal,..."), G->vr_trailer_resets, G->vr_trailer_grunt_org, removed));
 	// };
 }
 
@@ -529,7 +514,7 @@ void VR_Trailer_Log ()
 	// entity g = vr_trailer_grunt;
 	g_ = G->vr_trailer_grunt.ofs ();
 	// entity a = find(world, classname, "thrown_weapon");
-	a = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+	a = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	// while(a != world && a.weapon != vr_trailer_axe.weapon)
 	for (;;)
 	{
@@ -541,21 +526,21 @@ void VR_Trailer_Log ()
 		}
 		if (!(t0 && t1)) break;
 		// a = find(a, classname, "thrown_weapon");
-		a = QBUILTINI(qb::find, a, fld::classname, QSTR(53762, "thrown_weapon"));
+		a = bi::find (Ent (a), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// }
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// string axe = (a != world) ? sprintf("axe %s", vtos(a.origin)) : sprintf("axe in hand %g/%g", p.weapon, p.weapon2);
 	if (a != G->world.ofs ())
 	{
-		QBUILTIN(qb::vtos, E(a)->origin);
-		t0 = QBUILTINF(qb::sprintf, QSTR(62040, "axe %s"), F(OFS_RETURN));
+		bi::vtos (E(a)->origin);
+		t0 = bi::sprintf (QSTRS(62040, "axe %s"), F(OFS_RETURN)).bits ();
 		ternary = QI(t0);
 	}
 	else
 	{
-		ternary = QBUILTINI(qb::sprintf, QSTR(62041, "axe in hand %g/%g"), E(p)->weapon, E(p)->weapon2);
+		ternary = bi::sprintf (QSTRS(62041, "axe in hand %g/%g"), E(p)->weapon, E(p)->weapon2).id ();
 	}
 	axe = ternary;
 	// string doing = "other";
@@ -598,15 +583,12 @@ void VR_Trailer_Log ()
 		doing = QSTR(62042, "stand");
 	}
 	// time, g.health, g.enemy.classname, g.frame, doing, g.stl_state, g.vr_oblivious));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(62043, "trailer: t %.2f grunt health %g enemy %s frame %g think %s s..."), G->time, E(g_)->health, E(E(g_)->enemy)->classname.bits (), E(g_)->frame, doing, E(g_)->stl_state, E(g_)->vr_oblivious));
+	bi::bprint (bi::sprintf (QSTRS(62043, "trailer: t %.2f grunt health %g enemy %s frame %g think %s s..."), G->time, E(g_)->health, E(E(g_)->enemy)->classname.bits (), E(g_)->frame, doing, E(g_)->stl_state, E(g_)->vr_oblivious));
 	// bprint(sprintf("trailer: t %.2f yaw %.0f at %s | %s | player %s dist %.0f\n", time, g.angles_y, vtos(g.origin), axe,
-	QBUILTIN(qb::vtos, E(g_)->origin);
 	// vtos(p.origin), vlen(p.origin - g.origin)));
-	t0 = F(OFS_RETURN);
-	QBUILTIN(qb::vtos, E(p)->origin);
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qbi::vlen(E(p)->origin - E(g_)->origin);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(62044, "trailer: t %.2f yaw %.0f at %s | %s | player %s dist %.0f\n"), G->time, E(g_)->angles.y, t0, axe, t1, F(OFS_RETURN)));
+	t0 = bi::vtos (E(g_)->origin).bits ();
+	t1 = bi::vtos (E(p)->origin).bits ();
+	bi::bprint (bi::sprintf (QSTRS(62044, "trailer: t %.2f yaw %.0f at %s | %s | player %s dist %.0f\n"), G->time, E(g_)->angles.y, t0, axe, t1, qbi::vlen(E(p)->origin - E(g_)->origin)));
 	// };
 }
 
@@ -624,9 +606,9 @@ void VR_Trailer_Frame ()
 		if (QI(t0))
 		{
 			// cvar_set("vr_trailer_reset", "0");
-			QBUILTIN(qb::cvar_set, QSTR(53369, "vr_trailer_reset"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(53369, "vr_trailer_reset"), QSTRS(53525, "0"));
 			// bprint("vr_trailer_reset: not in the trailer scene (map vrtrailer)\n");
-			QBUILTIN(qb::bprint, QSTR(62037, "vr_trailer_reset: not in the trailer scene (map vrtrailer)\n"));
+			bi::bprint (QSTRS(62037, "vr_trailer_reset: not in the trailer scene (map vrtrailer)\n"));
 		}
 		// return;
 		return;
@@ -642,7 +624,7 @@ void VR_Trailer_Frame ()
 	if (QI(t0))
 	{
 		// cvar_set("vr_trailer_reset", "0");
-		QBUILTIN(qb::cvar_set, QSTR(53369, "vr_trailer_reset"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(53369, "vr_trailer_reset"), QSTRS(53525, "0"));
 		// VR_Trailer_Reset();
 		qc::VR_Trailer_Reset();
 	}

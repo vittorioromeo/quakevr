@@ -18,33 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int frik_stuffcmd = 9438;
-constexpr int frik_setspawnparms = 9442;
-constexpr int frik_sprint = 9439;
-constexpr int frik_centerprint = 9441;
-constexpr int frik_aim = 9440;
-constexpr int frik_sound = 9436;
-constexpr int frik_sound_pitch = 9437;
-constexpr int frik_WriteByte = 9443;
-constexpr int frik_WriteChar = 9444;
-constexpr int frik_WriteShort = 9445;
-constexpr int frik_WriteLong = 9446;
-constexpr int frik_WriteCoord = 9447;
-constexpr int frik_WriteAngle = 9448;
-constexpr int frik_WriteString = 9449;
-constexpr int frik_WriteEntity = 9450;
-constexpr int setorigin = 3;
-constexpr int nextent = 41;
-constexpr int pointcontents = 36;
-constexpr int spawn = 13;
-constexpr int precache_model = 19;
-constexpr int WriteVec3 = 273;
-constexpr int bprint = 21;
-constexpr int botcarryparms = 315;
-constexpr int ftos = 23;
-constexpr int cvar_set = 49;
-constexpr int localcmd = 39;
-constexpr int botmovethink = 313;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -95,6 +68,8 @@ constexpr int BotImpulses = 9493;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -163,7 +138,7 @@ void stuffcmd (int client, int s)
 	if (E(client)->ishuman == 1.0f)
 	{
 		// frik_stuffcmd(client, s);
-		QBUILTIN(qb::frik_stuffcmd, client, s);
+		bi::frik_stuffcmd (Ent (client), s);
 	}
 	// b_temp1 = player_head;
 	G->b_temp1 = G->player_head;
@@ -179,7 +154,7 @@ void stuffcmd (int client, int s)
 			if ((E(G->b_temp1)->enemy.ofs () == client) && E(G->b_temp1)->ishuman)
 			{
 				// frik_stuffcmd(b_temp1, s);
-				QBUILTIN(qb::frik_stuffcmd, G->b_temp1, s);
+				bi::frik_stuffcmd (G->b_temp1, s);
 			}
 			// b_temp1 = b_temp1._next;
 		}
@@ -198,7 +173,7 @@ void setspawnparms (int e)
 	if (E(e)->ishuman == 1.0f)
 	{
 		// frik_setspawnparms(e);
-		QBUILTIN(qb::frik_setspawnparms, e);
+		bi::frik_setspawnparms (Ent (e));
 		// };
 		return;
 	}
@@ -213,7 +188,7 @@ void setspawnparms (int e)
 		if (E(G->b_temp1)->ishuman != 0.0f)
 		{
 			// frik_setspawnparms(b_temp1);
-			QBUILTIN(qb::frik_setspawnparms, G->b_temp1);
+			bi::frik_setspawnparms (G->b_temp1);
 			// return;
 			return;
 		}
@@ -235,7 +210,7 @@ void sprint (int client, int s)
 	if (E(client)->ishuman == 1.0f)
 	{
 		// frik_sprint(client, s);
-		QBUILTIN(qb::frik_sprint, client, s);
+		bi::frik_sprint (Ent (client), s);
 	}
 	// b_temp1 = player_head;
 	G->b_temp1 = G->player_head;
@@ -251,7 +226,7 @@ void sprint (int client, int s)
 			if ((E(G->b_temp1)->enemy.ofs () == client) && E(G->b_temp1)->ishuman)
 			{
 				// frik_sprint(b_temp1, s);
-				QBUILTIN(qb::frik_sprint, G->b_temp1, s);
+				bi::frik_sprint (G->b_temp1, s);
 			}
 			// b_temp1 = b_temp1._next;
 		}
@@ -270,7 +245,7 @@ void centerprint (int client, int s)
 	if (E(client)->ishuman == 1.0f)
 	{
 		// frik_centerprint(client, s);
-		QBUILTIN(qb::frik_centerprint, client, s);
+		bi::frik_centerprint (Ent (client), s);
 	}
 	// b_temp1 = player_head;
 	G->b_temp1 = G->player_head;
@@ -286,7 +261,7 @@ void centerprint (int client, int s)
 			if ((E(G->b_temp1)->enemy.ofs () == client) && E(G->b_temp1)->ishuman)
 			{
 				// frik_centerprint(b_temp1, s);
-				QBUILTIN(qb::frik_centerprint, G->b_temp1, s);
+				bi::frik_centerprint (G->b_temp1, s);
 			}
 			// b_temp1 = b_temp1._next;
 		}
@@ -304,7 +279,7 @@ glm::vec3 aim (int e, float sped)
 	// e.missile_speed = sped;
 	Ent (e).set (&qfields::missile_speed, sped);
 	// return frik_aim(e, sped);
-	return QBUILTINV(qb::frik_aim, e, sped);
+	return bi::frik_aim (e, sped);
 }
 
 // frikbot/bot.qc:421
@@ -341,7 +316,7 @@ void sound (int e, float chan, int samp, float vol, float atten)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sound);
 	// frik_sound(e, chan, samp, vol, atten);
-	QBUILTIN(qb::frik_sound, e, chan, samp, vol, atten);
+	bi::frik_sound (e, chan, samp, vol, atten);
 	// bot_heard(e, samp);
 	qc::bot_heard(e, samp);
 	// };
@@ -353,7 +328,7 @@ void sound_pitch (int e, float chan, int samp, float vol, float atten, float xPi
 	QCPP_VM ();
 	const FnFrame frame (fnum::sound_pitch);
 	// frik_sound_pitch(e, chan, samp, vol, atten, xPitch);
-	QBUILTIN(qb::frik_sound_pitch, e, chan, samp, vol, atten, xPitch);
+	bi::frik_sound_pitch (e, chan, samp, vol, atten, xPitch);
 	// bot_heard(e, samp);
 	qc::bot_heard(e, samp);
 	// };
@@ -371,7 +346,7 @@ void WriteByte (float to, float f)
 		return;
 	}
 	// frik_WriteByte(to, f);
-	QBUILTIN(qb::frik_WriteByte, to, f);
+	bi::frik_WriteByte (to, f);
 	// };
 }
 
@@ -387,7 +362,7 @@ void WriteChar (float to, float f)
 		return;
 	}
 	// frik_WriteChar(to, f);
-	QBUILTIN(qb::frik_WriteChar, to, f);
+	bi::frik_WriteChar (to, f);
 	// };
 }
 
@@ -403,7 +378,7 @@ void WriteShort (float to, float f)
 		return;
 	}
 	// frik_WriteShort(to, f);
-	QBUILTIN(qb::frik_WriteShort, to, f);
+	bi::frik_WriteShort (to, f);
 	// };
 }
 
@@ -419,7 +394,7 @@ void WriteLong (float to, float f)
 		return;
 	}
 	// frik_WriteLong(to, f);
-	QBUILTIN(qb::frik_WriteLong, to, f);
+	bi::frik_WriteLong (to, f);
 	// };
 }
 
@@ -435,7 +410,7 @@ void WriteCoord (float to, float f)
 		return;
 	}
 	// frik_WriteCoord(to, f);
-	QBUILTIN(qb::frik_WriteCoord, to, f);
+	bi::frik_WriteCoord (to, f);
 	// };
 }
 
@@ -451,7 +426,7 @@ void WriteAngle (float to, float f)
 		return;
 	}
 	// frik_WriteAngle(to, f);
-	QBUILTIN(qb::frik_WriteAngle, to, f);
+	bi::frik_WriteAngle (to, f);
 	// };
 }
 
@@ -467,7 +442,7 @@ void WriteString (float to, int s)
 		return;
 	}
 	// frik_WriteString(to, s);
-	QBUILTIN(qb::frik_WriteString, to, s);
+	bi::frik_WriteString (to, s);
 	// };
 }
 
@@ -483,7 +458,7 @@ void WriteEntity (float to, int s)
 		return;
 	}
 	// frik_WriteEntity(to, s);
-	QBUILTIN(qb::frik_WriteEntity, to, s);
+	bi::frik_WriteEntity (to, s);
 	// };
 }
 
@@ -501,7 +476,7 @@ float botcam ()
 		return 0.0f;
 	}
 	// setorigin(self, self.enemy.origin);
-	QBUILTIN(qb::setorigin, G->self, E(self->enemy)->origin);
+	bi::setorigin (G->self, E(self->enemy)->origin);
 	// self.items = self.enemy.items;
 	self.set (&qfields::items, E(self->enemy)->items);
 	// self.weapon = self.enemy.weapon;
@@ -648,7 +623,7 @@ void ClientFixRankings ()
 	// self.switch_wallhug = 0;
 	self.set (&qfields::switch_wallhug, 0.0f);
 	// b_temp2 = nextent(world);
-	G->b_temp2 = Ent (QBUILTINI(qb::nextent, G->world));
+	G->b_temp2 = Ent (bi::nextent (G->world).ofs ());
 	// cno = 0;
 	cno = 0.0f;
 	// while (cno < max_clients)
@@ -671,7 +646,7 @@ void ClientFixRankings ()
 		// cno = cno + 1;
 		cno = cno + 1.0f;
 		// b_temp2 = nextent(b_temp2);
-		G->b_temp2 = Ent (QBUILTINI(qb::nextent, G->b_temp2));
+		G->b_temp2 = Ent (bi::nextent (G->b_temp2).ofs ());
 	}
 	// }
 	// };
@@ -807,8 +782,7 @@ float BotPreFrame ()
 		if (self->b_frags > self->frags)
 		{
 			// if(pointcontents(self.origin) == CONTENT_LAVA)
-			QBUILTIN(qb::pointcontents, self->origin);
-			if (F(OFS_RETURN) == G->CONTENT_LAVA_)
+			if (bi::pointcontents (self->origin) == G->CONTENT_LAVA_)
 			{
 				// bot_start_topic(10);
 				qc::bot_start_topic(10.0f);
@@ -900,13 +874,9 @@ void BotSayInit ()
 	const FnFrame frame (fnum::BotSayInit);
 	const Ent self = game::self ();
 	// WriteByte(MSG_ALL, 8);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = 8.0f;
-	QCPP_CALL(428363, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, 8.0f);
 	// WriteByte(MSG_ALL, 1);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = 1.0f;
-	QCPP_CALL(428366, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, 1.0f);
 	// WriteString(MSG_ALL, self.netname);
 	F(OFS_PARM1) = self->netname.bits ();
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
@@ -985,7 +955,7 @@ void BotInit ()
 	float numents;
 	int ent, fisent;
 	// entity ent = nextent(world);
-	ent = QBUILTINI(qb::nextent, G->world);
+	ent = bi::nextent (G->world).ofs ();
 	// max_clients = 0;
 	G->max_clients = 0.0f;
 	// while(ent != world)
@@ -996,7 +966,7 @@ void BotInit ()
 		// max_clients = max_clients + 1;
 		G->max_clients = G->max_clients + 1.0f;
 		// ent = nextent(ent);
-		ent = QBUILTINI(qb::nextent, ent);
+		ent = bi::nextent (Ent (ent)).ofs ();
 	}
 	// }
 	// if(max_clients > 16)
@@ -1006,7 +976,7 @@ void BotInit ()
 		G->max_clients = 16.0f;
 	}
 	// ent = nextent(world);
-	ent = QBUILTINI(qb::nextent, G->world);
+	ent = bi::nextent (G->world).ofs ();
 	// entity fisent = world;
 	fisent = G->world.ofs ();
 	// float numents = 0;
@@ -1017,7 +987,7 @@ void BotInit ()
 		frame.loop ();
 		if (!(numents < G->max_clients)) break;
 		// phys_head = spawn();
-		G->phys_head = Ent (QBUILTINI(qb::spawn));
+		G->phys_head = Ent (bi::spawn ().ofs ());
 		// if(fisent)
 		if (fisent)
 		{
@@ -1037,13 +1007,13 @@ void BotInit ()
 		// numents = numents + 1;
 		numents = numents + 1.0f;
 		// ent = nextent(ent);
-		ent = QBUILTINI(qb::nextent, ent);
+		ent = bi::nextent (Ent (ent)).ofs ();
 	}
 	// }
 	// precache_model("progs/s_light.spr");
-	QBUILTIN(qb::precache_model, QSTR(56718, "progs/s_light.spr"));
+	bi::precache_model (QSTRS(56718, "progs/s_light.spr"));
 	// precache_model("progs/s_bubble.spr");
-	QBUILTIN(qb::precache_model, QSTR(56742, "progs/s_bubble.spr"));
+	bi::precache_model (QSTRS(56742, "progs/s_bubble.spr"));
 	// };
 }
 
@@ -1224,9 +1194,9 @@ void DeveloperLightning (int e1, int e2, float flag)
 	}
 	qc::WriteEntity(G->cVR_OffHand, e2);
 	// WriteVec3(MSG_BROADCAST, e1.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(e1)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(e1)->origin);
 	// WriteVec3(MSG_BROADCAST, e2.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(e2)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(e2)->origin);
 	// };
 }
 
@@ -1319,7 +1289,7 @@ int GetClientEntity (float num)
 		// num = num - 1;
 		num = num - 1.0f;
 		// upsy = nextent(upsy);
-		upsy = QBUILTINI(qb::nextent, upsy);
+		upsy = bi::nextent (Ent (upsy)).ofs ();
 	}
 	// }
 	// return upsy;
@@ -1341,7 +1311,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	if (f == -1.0f)
 	{
 		// bprint("Unable to connect a bot, server is full.\n");
-		QBUILTIN(qb::bprint, QSTR(64001, "Unable to connect a bot, server is full.\n"));
+		bi::bprint (QSTRS(64001, "Unable to connect a bot, server is full.\n"));
 		// return;
 		return;
 	}
@@ -1415,7 +1385,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	// SetNewParms();
 	qc::SetNewParms();
 	// botcarryparms(self); // QVR (MP bots phase 1): back on the next level of a coop game with what it had (as a player)
-	QBUILTIN(qb::botcarryparms, G->self);
+	bi::botcarryparms (G->self);
 	// self.ishuman = 2;
 	game::self ().set (&qfields::ishuman, 2.0f);
 	// ClientConnect();
@@ -1444,17 +1414,17 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 		G->saved_skills2 = (float)((int)(float)((int)G->saved_skills2 & (int)(65536.0f - (3.0f * f))) | (int)(E(G->self)->b_skill * f));
 		// h = ftos(current_bots);
 	}
-	h = QBUILTINI(qb::ftos, G->current_bots);
+	h = bi::ftos (G->current_bots).id ();
 	// cvar_set("scratch1", h);
-	QBUILTIN(qb::cvar_set, QSTR(51103, "scratch1"), h);
+	bi::cvar_set (QSTRS(51103, "scratch1"), Str (h));
 	// h = ftos(saved_skills1);
-	h = QBUILTINI(qb::ftos, G->saved_skills1);
+	h = bi::ftos (G->saved_skills1).id ();
 	// cvar_set("scratch2", h);
-	QBUILTIN(qb::cvar_set, QSTR(51104, "scratch2"), h);
+	bi::cvar_set (QSTRS(51104, "scratch2"), Str (h));
 	// h = ftos(saved_skills2);
-	h = QBUILTINI(qb::ftos, G->saved_skills2);
+	h = bi::ftos (G->saved_skills2).id ();
 	// cvar_set("scratch3", h);
-	QBUILTIN(qb::cvar_set, QSTR(51105, "scratch3"), h);
+	bi::cvar_set (QSTRS(51105, "scratch3"), Str (h));
 	// self = uself;
 	G->self = Ent (uself);
 	// };
@@ -1476,9 +1446,9 @@ void BotDisconnect (int bot)
 	F(OFS_RETURN) = qc::ClientBitFlag(E(G->self)->b_num - 1.0f);
 	G->current_bots = G->current_bots - (float)((int)G->current_bots & (int)F(OFS_RETURN));
 	// h = ftos(current_bots);
-	h = QBUILTINI(qb::ftos, G->current_bots);
+	h = bi::ftos (G->current_bots).id ();
 	// cvar_set("scratch1", h);
-	QBUILTIN(qb::cvar_set, QSTR(51103, "scratch1"), h);
+	bi::cvar_set (QSTRS(51103, "scratch1"), Str (h));
 	// ClientDisconnect();
 	qc::ClientDisconnect();
 	// if(self.b_clientno != -1)
@@ -1572,20 +1542,15 @@ void LoadWaypoint ()
 	// r = cvar_hget(cvarh_saved4);
 	r = qbi::cvar_hget(G->cvarh_saved4);
 	// tep.b_aiflags = floor(r / 4);
-	F(OFS_RETURN) = qbi::floor(r / 4.0f);
-	Ent (tep).set (&qfields::b_aiflags, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_aiflags, qbi::floor(r / 4.0f));
 	// tep.b_pants = cvar_hget(cvarh_scratch1);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch1);
-	Ent (tep).set (&qfields::b_pants, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_pants, qbi::cvar_hget(G->cvarh_scratch1));
 	// tep.b_skill = cvar_hget(cvarh_scratch2);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch2);
-	Ent (tep).set (&qfields::b_skill, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_skill, qbi::cvar_hget(G->cvarh_scratch2));
 	// tep.b_shirt = cvar_hget(cvarh_scratch3);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch3);
-	Ent (tep).set (&qfields::b_shirt, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_shirt, qbi::cvar_hget(G->cvarh_scratch3));
 	// tep.b_frags = cvar_hget(cvarh_scratch4);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch4);
-	Ent (tep).set (&qfields::b_frags, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_frags, qbi::cvar_hget(G->cvarh_scratch4));
 	// };
 }
 
@@ -1725,13 +1690,13 @@ void WaypointWatch ()
 			// FixWaypoints();
 			qc::FixWaypoints();
 			// h = ftos(b_options);
-			h = QBUILTINI(qb::ftos, G->b_options);
+			h = bi::ftos (G->b_options).id ();
 			// cvar_set("saved1", h);
-			QBUILTIN(qb::cvar_set, QSTR(51099, "saved1"), h);
+			bi::cvar_set (QSTRS(51099, "saved1"), Str (h));
 			// cvar_set("saved4", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51102, "saved4"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51102, "saved4"), QSTRS(53525, "0"));
 			// cvar_set("scratch1", "0");
-			QBUILTIN(qb::cvar_set, QSTR(51103, "scratch1"), QSTR(53525, "0"));
+			bi::cvar_set (QSTRS(51103, "scratch1"), QSTRS(53525, "0"));
 			// waypoint_mode = WM_LOADED;
 			G->waypoint_mode = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			// return;
@@ -1742,7 +1707,7 @@ void WaypointWatch ()
 		// waypoint_mode = WM_LOADING;
 		G->waypoint_mode = G->VR_ATT_DAGGER_;
 		// cvar_set("saved4", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51102, "saved4"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51102, "saved4"), QSTRS(53525, "0"));
 		// };
 		return;
 	}
@@ -1759,16 +1724,16 @@ void WaypointWatch ()
 		G->saved_skills2 = qbi::cvar_hget(G->cvarh_scratch3);
 	}
 	// cvar_set("saved4", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51102, "saved4"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51102, "saved4"), QSTRS(53525, "0"));
 	// if(max_clients > 1)
 	if (G->max_clients > 1.0f)
 	{
 		// localcmd("exec maps/");
-		QBUILTIN(qb::localcmd, QSTR(64004, "exec maps/"));
+		bi::localcmd (QSTRS(64004, "exec maps/"));
 		// localcmd(mapname);
-		QBUILTIN(qb::localcmd, G->mapname);
+		bi::localcmd (G->mapname);
 		// localcmd(".way\n");
-		QBUILTIN(qb::localcmd, QSTR(64005, ".way\n"));
+		bi::localcmd (QSTRS(64005, ".way\n"));
 		// waypoint_mode = WM_DYNAMIC;
 		G->waypoint_mode = G->TRUE_;
 		// bot_map_load();
@@ -1801,7 +1766,7 @@ void BotFrame ()
 	// real_frametime = frametime; // in NQ this is alright
 	G->real_frametime = G->frametime;
 	// self = nextent(world);
-	G->self = Ent (QBUILTINI(qb::nextent, G->world));
+	G->self = Ent (bi::nextent (G->world).ofs ());
 	// num = 0;
 	num = 0.0f;
 	// while (num < max_clients)
@@ -1829,7 +1794,7 @@ void BotFrame ()
 				// bot_setvrfields();
 				qc::bot_setvrfields();
 				// bot_pmove = botmovethink(self.movevect); // QVR: its stick as a player's move (vr_pmove.cpp)
-				G->bot_pmove = QBUILTINF(qb::botmovethink, E(G->self)->movevect);
+				G->bot_pmove = bi::botmovethink (E(G->self)->movevect);
 				// SV_ClientThink();
 				qc::SV_ClientThink();
 				// SV_Physics_Client();
@@ -1837,7 +1802,7 @@ void BotFrame ()
 			}
 			// self = nextent(self);
 		}
-		G->self = Ent (QBUILTINI(qb::nextent, G->self));
+		G->self = Ent (bi::nextent (G->self).ofs ());
 		// num = num + 1;
 		num = num + 1.0f;
 	}

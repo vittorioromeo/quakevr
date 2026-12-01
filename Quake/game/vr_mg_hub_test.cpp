@@ -50,19 +50,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int spawn = 13;
-constexpr int remove = 14;
-constexpr int nextent = 41;
-constexpr int localcmd = 39;
-constexpr int strlen = 60;
-constexpr int tracebox = 208;
-constexpr int setorigin = 3;
-constexpr int findradius = 20;
-constexpr int makevectors = 2;
-constexpr int cvar_set = 49;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -84,6 +71,8 @@ constexpr int MG1_H_TestFrame = 4742;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -106,13 +95,13 @@ void MG1_H_Report ()
 	float count, ghosts, active, t0;
 	int p, e;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// float count = 0, ghosts = 0, active = 0;
 	count = 0.0f;
 	ghosts = 0.0f;
 	active = 0.0f;
 	// entity e = find(world, classname, "misc_rune_indicator");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61488, "misc_rune_indicator"));
+	e = bi::find (G->world, fld::classname, QSTRS(61488, "misc_rune_indicator")).ofs ();
 	// while(e) { count++; if(e.alpha == 0.2) ghosts++; else active++; e = find(e, classname, "misc_rune_indicator"); }
 	for (;;)
 	{
@@ -127,28 +116,27 @@ void MG1_H_Report ()
 		{
 			active = active + 1.0f;
 		}
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(61488, "misc_rune_indicator"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(61488, "misc_rune_indicator")).ofs ();
 	}
 	// dprint(sprintf("mghubtest: report map %s flags %g indicators %g active %g ghosts %g finalgate %g\n",mapname,serverflags,count,active,ghosts,!!find(world,classna
-	t0 = QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::classname, QSTR(61490, "hub_trigger_changelevel")));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61489, "mghubtest: report map %s flags %g indicators %g active %g gh..."), G->mapname, G->serverflags, count, active, ghosts, float(!t0)));
+	t0 = QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(61490, "hub_trigger_changelevel")).ofs ());
+	bi::dprint (bi::sprintf (QSTRS(61489, "mghubtest: report map %s flags %g indicators %g active %g gh..."), G->mapname, G->serverflags, count, active, ghosts, float(!t0)));
 	// dprint(sprintf("mghubtest: player health %g max %g origin %v skill %g intermission %g armor %g items %g\n",p.health,p.max_health,p.origin,cvar_hget(cvarh_skill)
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61491, "mghubtest: player health %g max %g origin %v skill %g interm..."), E(p)->health, E(p)->max_health, E(p)->origin, F(OFS_RETURN), G->intermission_running, E(p)->armorvalue, E(p)->items));
+	bi::dprint (bi::sprintf (QSTRS(61491, "mghubtest: player health %g max %g origin %v skill %g interm..."), E(p)->health, E(p)->max_health, E(p)->origin, qbi::cvar_hget(G->cvarh_skill), G->intermission_running, E(p)->armorvalue, E(p)->items));
 	// dprint(sprintf("mghubtest: hands shells %g weapons %g/%g clips %g/%g ids %g/%g\n",p.ammo_shells,p.weapon,p.weapon2,p.weaponinst.wi_clip,p.weaponinst2.wi_clip,p.
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61492, "mghubtest: hands shells %g weapons %g/%g clips %g/%g ids %g/..."), E(p)->ammo_shells, E(p)->weapon, E(p)->weapon2, E(E(p)->weaponinst)->wi_clip, E(E(p)->weaponinst2)->wi_clip, E(E(p)->weaponinst)->wi_uid, E(E(p)->weaponinst2)->wi_uid));
+	bi::dprint (bi::sprintf (QSTRS(61492, "mghubtest: hands shells %g weapons %g/%g clips %g/%g ids %g/..."), E(p)->ammo_shells, E(p)->weapon, E(p)->weapon2, E(E(p)->weaponinst)->wi_clip, E(E(p)->weaponinst2)->wi_clip, E(E(p)->weaponinst)->wi_uid, E(E(p)->weaponinst2)->wi_uid));
 	// dprint(sprintf("mghubtest: holster0 weapon %g clip %g id %g\n",p.holsterweapon0,p.holsterweaponinst0.wi_clip,p.holsterweaponinst0.wi_uid));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61493, "mghubtest: holster0 weapon %g clip %g id %g\n"), E(p)->holsterweapon0, E(E(p)->holsterweaponinst0)->wi_clip, E(E(p)->holsterweaponinst0)->wi_uid));
+	bi::dprint (bi::sprintf (QSTRS(61493, "mghubtest: holster0 weapon %g clip %g id %g\n"), E(p)->holsterweapon0, E(E(p)->holsterweaponinst0)->wi_clip, E(E(p)->holsterweaponinst0)->wi_uid));
 	// dprint(sprintf("mghubtest: holster1 weapon %g clip %g id %g\n",p.holsterweapon1,p.holsterweaponinst1.wi_clip,p.holsterweaponinst1.wi_uid));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61494, "mghubtest: holster1 weapon %g clip %g id %g\n"), E(p)->holsterweapon1, E(E(p)->holsterweaponinst1)->wi_clip, E(E(p)->holsterweaponinst1)->wi_uid));
+	bi::dprint (bi::sprintf (QSTRS(61494, "mghubtest: holster1 weapon %g clip %g id %g\n"), E(p)->holsterweapon1, E(E(p)->holsterweaponinst1)->wi_clip, E(E(p)->holsterweaponinst1)->wi_uid));
 	// dprint(sprintf("mghubtest: holster2 weapon %g clip %g id %g\n",p.holsterweapon2,p.holsterweaponinst2.wi_clip,p.holsterweaponinst2.wi_uid));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61495, "mghubtest: holster2 weapon %g clip %g id %g\n"), E(p)->holsterweapon2, E(E(p)->holsterweaponinst2)->wi_clip, E(E(p)->holsterweaponinst2)->wi_uid));
+	bi::dprint (bi::sprintf (QSTRS(61495, "mghubtest: holster2 weapon %g clip %g id %g\n"), E(p)->holsterweapon2, E(E(p)->holsterweaponinst2)->wi_clip, E(E(p)->holsterweaponinst2)->wi_uid));
 	// dprint(sprintf("mghubtest: holster3 weapon %g clip %g id %g\n",p.holsterweapon3,p.holsterweaponinst3.wi_clip,p.holsterweaponinst3.wi_uid));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61496, "mghubtest: holster3 weapon %g clip %g id %g\n"), E(p)->holsterweapon3, E(E(p)->holsterweaponinst3)->wi_clip, E(E(p)->holsterweaponinst3)->wi_uid));
+	bi::dprint (bi::sprintf (QSTRS(61496, "mghubtest: holster3 weapon %g clip %g id %g\n"), E(p)->holsterweapon3, E(E(p)->holsterweaponinst3)->wi_clip, E(E(p)->holsterweaponinst3)->wi_uid));
 	// dprint(sprintf("mghubtest: holster4 weapon %g clip %g id %g\n",p.holsterweapon4,p.holsterweaponinst4.wi_clip,p.holsterweaponinst4.wi_uid));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61497, "mghubtest: holster4 weapon %g clip %g id %g\n"), E(p)->holsterweapon4, E(E(p)->holsterweaponinst4)->wi_clip, E(E(p)->holsterweaponinst4)->wi_uid));
+	bi::dprint (bi::sprintf (QSTRS(61497, "mghubtest: holster4 weapon %g clip %g id %g\n"), E(p)->holsterweapon4, E(E(p)->holsterweaponinst4)->wi_clip, E(E(p)->holsterweaponinst4)->wi_uid));
 	// dprint(sprintf("mghubtest: holster5 weapon %g clip %g id %g\n",p.holsterweapon5,p.holsterweaponinst5.wi_clip,p.holsterweaponinst5.wi_uid));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61498, "mghubtest: holster5 weapon %g clip %g id %g\n"), E(p)->holsterweapon5, E(E(p)->holsterweaponinst5)->wi_clip, E(E(p)->holsterweaponinst5)->wi_uid));
+	bi::dprint (bi::sprintf (QSTRS(61498, "mghubtest: holster5 weapon %g clip %g id %g\n"), E(p)->holsterweapon5, E(E(p)->holsterweaponinst5)->wi_clip, E(E(p)->holsterweaponinst5)->wi_uid));
 	// };
 }
 
@@ -162,12 +150,12 @@ void MG1_H_Unit ()
 	// if(mapname != "hub") { dprint("mghubtest: unit needs Machine hub\n"); return; }
 	if (QI(QCPP_SNE(G->mapname, QSTR(56534, "hub"))))
 	{
-		QBUILTIN(qb::dprint, QSTR(61499, "mghubtest: unit needs Machine hub\n"));
+		bi::dprint (QSTRS(61499, "mghubtest: unit needs Machine hub\n"));
 		return;
 	}
 	// entity caller = self, p = VR_Player();
 	caller = G->self.ofs ();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// float flags = serverflags;
 	flags = G->serverflags;
 	// VR_Test_Begin("mghubtest");
@@ -176,7 +164,7 @@ void MG1_H_Unit ()
 	i = 1.0f;
 	bit = 1.0f;
 	// entity sink = spawn(); sink.targetname = "mghub_test_sink"; sink.use = MG1_H_Sink;
-	sink = QBUILTINI(qb::spawn);
+	sink = bi::spawn ().ofs ();
 	Ent (sink).set (&qfields::targetname, game::Str (QSTR(61501, "mghub_test_sink")));
 	Ent (sink).set (&qfields::use, G->MG1_H_Sink);
 	// while(i <= 5) {
@@ -185,7 +173,7 @@ void MG1_H_Unit ()
 		frame.loop ();
 		if (!(i <= 5.0f)) break;
 		// entity rune = spawn(); self = rune; rune.classname = "item_sigil"; rune.spawnflags = bit; rune.target = sink.targetname;
-		rune = QBUILTINI(qb::spawn);
+		rune = bi::spawn ().ofs ();
 		G->self = Ent (rune);
 		Ent (rune).set (&qfields::classname, game::Str (QSTR(53882, "item_sigil")));
 		Ent (rune).set (&qfields::spawnflags, bit);
@@ -222,7 +210,7 @@ void MG1_H_Unit ()
 		spot = qc::MG1_ReturnSpawn();
 		// VR_Test_Check(spot.netname == sprintf("start_%g", i) && MG1_LastRune() == 0 && (serverflags & 31) == bit,"return chooses authored spot and clears only last-pick
 		t0 = E(spot)->netname.bits ();
-		t0 = QCPP_SEQ(QI(t0), QBUILTINI(qb::sprintf, QSTR(61505, "start_%g"), i));
+		t0 = QCPP_SEQ(QI(t0), bi::sprintf (QSTRS(61505, "start_%g"), i).id ());
 		if (QI(t0))
 		{
 			t1 = QI(qc::MG1_LastRune() == 0.0f);
@@ -234,14 +222,14 @@ void MG1_H_Unit ()
 		}
 		qc::VR_Test_Check(float(t0 && QF(t1)), QSTR(61506, "return chooses authored spot and clears only last-pickup bit..."));
 		// remove(rune); bit *= 2; i++;
-		QBUILTIN(qb::remove, rune);
+		bi::remove (Ent (rune));
 		bit = bit * 2.0f;
 		i = i + 1.0f;
 	}
 	// }
 	// serverflags = flags; remove(sink); self = caller;
 	G->serverflags = flags;
-	QBUILTIN(qb::remove, sink);
+	bi::remove (Ent (sink));
 	G->self = Ent (caller);
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
@@ -261,7 +249,7 @@ void MG1_H_PuzzleDone ()
 	manager = G->self.ofs ();
 	p = E(G->self)->MG1_H_player.ofs ();
 	// entity door = find(world,targetname,"rune_shell"); float opened = 0;
-	door = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61507, "rune_shell"));
+	door = bi::find (G->world, fld::targetname, QSTRS(61507, "rune_shell")).ofs ();
 	opened = 0.0f;
 	// while(door) {
 	for (;;)
@@ -289,13 +277,13 @@ void MG1_H_PuzzleDone ()
 			}
 			// door = find(door,targetname,"rune_shell");
 		}
-		door = QBUILTINI(qb::find, door, fld::targetname, QSTR(61507, "rune_shell"));
+		door = bi::find (Ent (door), fld::targetname, QSTRS(61507, "rune_shell")).ofs ();
 	}
 	// }
 	// VR_Test_Check(opened == 8,"all eight authored shell panels move by dest2 at speed500");
 	qc::VR_Test_Check(float(opened == 8.0f), QSTR(61508, "all eight authored shell panels move by dest2 at speed500"));
 	// entity rune = find(world,classname,"item_sigil");
-	rune = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53882, "item_sigil"));
+	rune = bi::find (G->world, fld::classname, QSTRS(53882, "item_sigil")).ofs ();
 	// VR_Test_Check(!rune.MG1_rune_locked,"authored shell button unlocks physical rune pickup");
 	qc::VR_Test_Check(float(!E(rune)->MG1_rune_locked), QSTR(61509, "authored shell button unlocks physical rune pickup"));
 	// self = rune; other = p; MG1_sigil_touch();
@@ -318,7 +306,7 @@ void MG1_H_PuzzleDone ()
 	// VR_Test_VerdictPart("puzzle");
 	qc::VR_Test_VerdictPart(QSTR(61511, "puzzle"));
 	// remove(manager);
-	QBUILTIN(qb::remove, manager);
+	bi::remove (Ent (manager));
 	// };
 }
 
@@ -334,9 +322,9 @@ void MG1_H_PuzzleOpen ()
 	manager = G->self.ofs ();
 	p = E(G->self)->MG1_H_player.ofs ();
 	// VR_Test_Check(!find(world,classname,"mge2m2_electrode_target"),"all four matched electrode endpoints removed after physical presses");
-	qc::VR_Test_Check(float(QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::classname, QSTR(55535, "mge2m2_electrode_target")))), QSTR(61512, "all four matched electrode endpoints removed after physical ..."));
+	qc::VR_Test_Check(float(QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(55535, "mge2m2_electrode_target")).ofs ())), QSTR(61512, "all four matched electrode endpoints removed after physical ..."));
 	// entity counter = find(world,targetname,"electrode_counter");
-	counter = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61513, "electrode_counter"));
+	counter = bi::find (G->world, fld::targetname, QSTRS(61513, "electrode_counter")).ofs ();
 	// VR_Test_Check(!counter || counter.count == 0,"authored delayed relays complete four-input counter");
 	t0 = QCPP_ENOT(counter);
 	if (!QI(t0))
@@ -345,16 +333,16 @@ void MG1_H_PuzzleOpen ()
 	}
 	qc::VR_Test_Check(float(t0 || t1), QSTR(61514, "authored delayed relays complete four-input counter"));
 	// VR_Test_Check(!find(world,targetname,"electrode_fx_repeater"),"counter cancels authored repeating electrode lightning");
-	qc::VR_Test_Check(float(QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61515, "electrode_fx_repeater")))), QSTR(61516, "counter cancels authored repeating electrode lightning"));
+	qc::VR_Test_Check(float(QCPP_ENOT(bi::find (G->world, fld::targetname, QSTRS(61515, "electrode_fx_repeater")).ofs ())), QSTR(61516, "counter cancels authored repeating electrode lightning"));
 	// entity enemy = nextent(world);
-	enemy = QBUILTINI(qb::nextent, G->world);
+	enemy = bi::nextent (G->world).ofs ();
 	// while(enemy) {
 	for (;;)
 	{
 		frame.loop ();
 		if (!enemy) break;
 		// entity next = nextent(enemy);
-		next = QBUILTINI(qb::nextent, enemy);
+		next = bi::nextent (Ent (enemy)).ofs ();
 		// if((enemy.flags & FL_MONSTER) && enemy.health > 0) { self = enemy; T_Damage(enemy,p,p,100000); }
 		t0 = (float)((int)E(enemy)->flags & (int)G->FL_MONSTER_);
 		t1 = t0 != 0.0f;
@@ -373,7 +361,7 @@ void MG1_H_PuzzleOpen ()
 	}
 	// }
 	// entity door = find(world,targetname,"rune_shell"); float panels = 0;
-	door = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61507, "rune_shell"));
+	door = bi::find (G->world, fld::targetname, QSTRS(61507, "rune_shell")).ofs ();
 	panels = 0.0f;
 	// while(door) { if(door.classname == "door" && door.use == door_use) { door.MG1_H_origin = door.origin; panels++; } door = find(door,targetname,"rune_shell"); }
 	for (;;)
@@ -392,12 +380,12 @@ void MG1_H_PuzzleOpen ()
 			QCPP_STOREPV3(QI(t0), E(door)->origin);
 			panels = panels + 1.0f;
 		}
-		door = QBUILTINI(qb::find, door, fld::targetname, QSTR(61507, "rune_shell"));
+		door = bi::find (Ent (door), fld::targetname, QSTRS(61507, "rune_shell")).ofs ();
 	}
 	// VR_Test_Check(panels == 8,"eight authored rune egg panels retained");
 	qc::VR_Test_Check(float(panels == 8.0f), QSTR(61517, "eight authored rune egg panels retained"));
 	// entity button = find(world,classname,"func_button");
-	button = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54047, "func_button"));
+	button = bi::find (G->world, fld::classname, QSTRS(54047, "func_button")).ofs ();
 	// while(button && button.target != "open_rune_shell") button = find(button,classname,"func_button");
 	for (;;)
 	{
@@ -408,7 +396,7 @@ void MG1_H_PuzzleOpen ()
 		}
 		t0 = QF(button) && t0;
 		if (!QI(t0)) break;
-		button = QBUILTINI(qb::find, button, fld::classname, QSTR(54047, "func_button"));
+		button = bi::find (Ent (button), fld::classname, QSTRS(54047, "func_button")).ofs ();
 	}
 	// self = button; other = p; button.handtouch();
 	G->self = Ent (button);
@@ -431,16 +419,16 @@ void MG1_H_Puzzle ()
 	// if(mapname != "mge2m2") { dprint("mghubtest: puzzle needs mge2m2\n"); return; }
 	if (QI(QCPP_SNE(G->mapname, QSTR(61519, "mge2m2"))))
 	{
-		QBUILTIN(qb::dprint, QSTR(61520, "mghubtest: puzzle needs mge2m2\n"));
+		bi::dprint (QSTRS(61520, "mghubtest: puzzle needs mge2m2\n"));
 		return;
 	}
 	// entity caller = self, p = VR_Player();
 	caller = G->self.ofs ();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// VR_Test_Begin("mghubtest");
 	qc::VR_Test_Begin(QSTR(61500, "mghubtest"));
 	// entity rune = find(world,classname,"item_sigil");
-	rune = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53882, "item_sigil"));
+	rune = bi::find (G->world, fld::classname, QSTRS(53882, "item_sigil")).ofs ();
 	// VR_Test_Check(rune.MG1_rune_locked,"rune starts locked after authored fixer delay");
 	qc::VR_Test_Check(E(rune)->MG1_rune_locked, QSTR(61521, "rune starts locked after authored fixer delay"));
 	// float flags = serverflags; self = rune; other = p;
@@ -460,7 +448,7 @@ void MG1_H_Puzzle ()
 	}
 	qc::VR_Test_Check(float(t0 && t1), QSTR(61523, "locked carry callback cannot bypass puzzle"));
 	// entity b = find(world,classname,"mge2m2_electrode_button"); float buttons = 0;
-	b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56415, "mge2m2_electrode_button"));
+	b = bi::find (G->world, fld::classname, QSTRS(56415, "mge2m2_electrode_button")).ofs ();
 	buttons = 0.0f;
 	// while(b) {
 	for (;;)
@@ -493,13 +481,13 @@ void MG1_H_Puzzle ()
 		}
 		qc::VR_Test_Check(float(t0 && t1), QSTR(61524, "physical electrode button invokes native once-only effect"));
 		// b = find(b,classname,"mge2m2_electrode_button");
-		b = QBUILTINI(qb::find, b, fld::classname, QSTR(56415, "mge2m2_electrode_button"));
+		b = bi::find (Ent (b), fld::classname, QSTRS(56415, "mge2m2_electrode_button")).ofs ();
 	}
 	// }
 	// VR_Test_Check(buttons == 4,"all four authored electrodes retained");
 	qc::VR_Test_Check(float(buttons == 4.0f), QSTR(61525, "all four authored electrodes retained"));
 	// b = find(world,classname,"func_button");
-	b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54047, "func_button"));
+	b = bi::find (G->world, fld::classname, QSTRS(54047, "func_button")).ofs ();
 	// while(b && b.target != "rune_shell_plinth_unlock") b = find(b,classname,"func_button");
 	for (;;)
 	{
@@ -510,14 +498,14 @@ void MG1_H_Puzzle ()
 		}
 		t0 = QF(b) && t0;
 		if (!QI(t0)) break;
-		b = QBUILTINI(qb::find, b, fld::classname, QSTR(54047, "func_button"));
+		b = bi::find (Ent (b), fld::classname, QSTRS(54047, "func_button")).ofs ();
 	}
 	// self = b; other = p; b.handtouch();
 	G->self = Ent (b);
 	G->other = Ent (p);
 	QCALLD(E(b)->handtouch);
 	// entity manager = spawn(); manager.MG1_H_player = p; manager.think = MG1_H_PuzzleOpen; manager.nextthink = time + 17;
-	manager = QBUILTINI(qb::spawn);
+	manager = bi::spawn ().ofs ();
 	Ent (manager).set (&qfields::MG1_H_player, Ent (p));
 	Ent (manager).set (&qfields::think, G->MG1_H_PuzzleOpen);
 	Ent (manager).set (&qfields::nextthink, G->time + 17.0f);
@@ -544,7 +532,7 @@ int MG1_H_NextExit (float alt)
 	if (QI(t0))
 	{
 		// e = find(world, classname, "hub_trigger_changelevel");
-		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61490, "hub_trigger_changelevel"));
+		e = bi::find (G->world, fld::classname, QSTRS(61490, "hub_trigger_changelevel")).ofs ();
 		// while(!e && i <= 5) {
 		for (;;)
 		{
@@ -555,7 +543,7 @@ int MG1_H_NextExit (float alt)
 			if (!QI(t0))
 			{
 				// e = find(world, classname, "trigger_changelevel");
-				e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55380, "trigger_changelevel"));
+				e = bi::find (G->world, fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 				// while(e && e.map != sprintf("mge%gm1", i)) e = find(e, classname, "trigger_changelevel");
 				for (;;)
 				{
@@ -563,11 +551,11 @@ int MG1_H_NextExit (float alt)
 					if (e)
 					{
 						t0 = E(e)->map.bits ();
-						t0 = QCPP_SNE(QI(t0), QBUILTINI(qb::sprintf, QSTR(61527, "mge%gm1"), i));
+						t0 = QCPP_SNE(QI(t0), bi::sprintf (QSTRS(61527, "mge%gm1"), i).id ());
 					}
 					t0 = QF(e) && t0;
 					if (!QI(t0)) break;
-					e = QBUILTINI(qb::find, e, fld::classname, QSTR(55380, "trigger_changelevel"));
+					e = bi::find (Ent (e), fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 				}
 			}
 			// bit *= 2; i++;
@@ -579,7 +567,7 @@ int MG1_H_NextExit (float alt)
 		return e;
 	}
 	// first = find(world, classname, "trigger_changelevel");
-	first = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55380, "trigger_changelevel"));
+	first = bi::find (G->world, fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 	// if(!alt) return first;
 	if (!QI(alt))
 	{
@@ -597,7 +585,7 @@ int MG1_H_NextExit (float alt)
 		}
 		t0 = QF(e) && t0;
 		if (!QI(t0)) break;
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55380, "trigger_changelevel"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 	}
 	// return e;
 	return e;
@@ -615,7 +603,7 @@ void MG1_H_RouteAutorun ()
 	stage = qbi::cvar_hget(G->cvarh_vr_mg_route_stage);
 	// if(!stage || MG1_H_autoran || time < 1 || !VR_Player()) return;
 	t1 = G->time < 1.0f;
-	if ((((!stage) || G->MG1_H_autoran) || t1) || QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"))))
+	if ((((!stage) || G->MG1_H_autoran) || t1) || QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ()))
 	{
 		return;
 	}
@@ -631,7 +619,7 @@ void MG1_H_RouteAutorun ()
 	{
 		ternary = QSTR(61530, "mg1route");
 	}
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(61528, "exec %s%g.cfg\n"), ternary, stage));
+	bi::localcmd (bi::sprintf (QSTRS(61528, "exec %s%g.cfg\n"), ternary, stage));
 	// };
 }
 
@@ -645,14 +633,14 @@ void MG1_H_PresserThink ()
 	float t2 = F(86275); // (read before written on a path: the VM's slot)
 	int p, ternary, t0;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// self.nextthink = time;
 	self.set (&qfields::nextthink, G->time);
 	// if(intermission_running != self.MG1_H_inter) {
 	if (G->intermission_running != self->MG1_H_inter)
 	{
 		// dprint(sprintf("mghubtest: intermission %g next %s map %s\n", intermission_running, nextmap, mapname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61531, "mghubtest: intermission %g next %s map %s\n"), G->intermission_running, G->nextmap, G->mapname));
+		bi::dprint (bi::sprintf (QSTRS(61531, "mghubtest: intermission %g next %s map %s\n"), G->intermission_running, G->nextmap, G->mapname));
 		// if(intermission_running >= 2 && nextmap == "start" && (MG1_Campaign() || MG3_Campaign()) && !coop &&
 		t1 = QCPP_SEQ(G->nextmap, QSTR(54065, "start"));
 		t0 = QI((G->intermission_running >= 2.0f) && t1);
@@ -686,16 +674,16 @@ void MG1_H_PresserThink ()
 			{
 				ternary = QSTR(61533, "exec mg1route_end.cfg\n");
 			}
-			QBUILTIN(qb::localcmd, ternary);
+			bi::localcmd (Str (ternary));
 		}
 		// self.MG1_H_inter = intermission_running;
 		self.set (&qfields::MG1_H_inter, G->intermission_running);
 	}
 	// self.MG1_H_text = ((strlen(MG_intermissiontext) > 0) || (strlen(world.endtext) > 0));
-	t0 = QI(QBUILTINF(qb::strlen, G->MG_intermissiontext) > 0.0f);
+	t0 = QI(bi::strlen (G->MG_intermissiontext) > 0.0f);
 	if (!t0)
 	{
-		t1 = QBUILTINF(qb::strlen, E(G->world)->endtext.bits ()) > 0.0f;
+		t1 = bi::strlen (E(G->world)->endtext) > 0.0f;
 	}
 	t0 = QI(QF(t0) || t1);
 	self.set (&qfields::MG1_H_text, QF(t0));
@@ -718,9 +706,9 @@ void MG1_H_PresserThink ()
 	if (QF(t0) || t1)
 	{
 		// dprint(sprintf("mghubtest: press (intermission %g dead %g)\n", intermission_running, p.deadflag));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61534, "mghubtest: press (intermission %g dead %g)\n"), G->intermission_running, E(p)->deadflag));
+		bi::dprint (bi::sprintf (QSTRS(61534, "mghubtest: press (intermission %g dead %g)\n"), G->intermission_running, E(p)->deadflag));
 		// localcmd("+jump\nwait\n-jump\n");
-		QBUILTIN(qb::localcmd, QSTR(61535, "+jump\nwait\n-jump\n"));
+		bi::localcmd (QSTRS(61535, "+jump\nwait\n-jump\n"));
 		// self.ltime = time + 1.5;
 		self.set (&qfields::ltime, G->time + 1.5f);
 	}
@@ -735,13 +723,13 @@ void MG1_H_Presser ()
 	float t0;
 	int e;
 	// if(find(world, classname, "mghub_presser")) return;
-	t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(61536, "mghub_presser"));
+	t0 = bi::find (G->world, fld::classname, QSTRS(61536, "mghub_presser")).bits ();
 	if (QI(t0))
 	{
 		return;
 	}
 	// entity e = spawn(); e.classname = "mghub_presser"; e.think = MG1_H_PresserThink; e.nextthink = time;
-	e = QBUILTINI(qb::spawn);
+	e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::classname, game::Str (QSTR(61536, "mghub_presser")));
 	Ent (e).set (&qfields::think, G->MG1_H_PresserThink);
 	Ent (e).set (&qfields::nextthink, G->time);
@@ -833,7 +821,7 @@ glm::vec3 MG1_H_SpotIn (int t, int p)
 				t0 = t0 * qc::MG1_H_GridFrac(fz);
 				at.z = lo.z + t0;
 				// tracebox(at, p.mins, p.maxs, at, FALSE, p);
-				QBUILTIN(qb::tracebox, at, E(p)->mins, E(p)->maxs, at, G->cVR_OffHand, p);
+				bi::tracebox (at, E(p)->mins, E(p)->maxs, at, G->cVR_OffHand, Ent (p));
 				// if(!trace_startsolid && !trace_allsolid) { MG1_H_spotfound = TRUE; return at; }
 				if ((!G->trace_startsolid) && (!G->trace_allsolid))
 				{
@@ -881,20 +869,20 @@ void MG1_H_Route (float request)
 	glm::vec3 v0;
 	// entity caller = self, p = VR_Player(); other = activator = p;
 	caller = G->self.ofs ();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	G->activator = Ent (p);
 	G->other = Ent (p);
 	// if(request == 4) {
 	if (request == 4.0f)
 	{
 		// entity rune = find(world,classname,"item_sigil");
-		rune = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53882, "item_sigil"));
+		rune = bi::find (G->world, fld::classname, QSTRS(53882, "item_sigil")).ofs ();
 		// if(rune) { self = rune; MG1_sigil_touch(); dprint(sprintf("mghubtest: actual rune %g map %s flags %g locked %g\n",rune.spawnflags,mapname,serverflags,rune.MG1_r
 		if (rune)
 		{
 			G->self = Ent (rune);
 			qc::MG1_sigil_touch();
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61538, "mghubtest: actual rune %g map %s flags %g locked %g\n"), E(rune)->spawnflags, G->mapname, G->serverflags, E(rune)->MG1_rune_locked));
+			bi::dprint (bi::sprintf (QSTRS(61538, "mghubtest: actual rune %g map %s flags %g locked %g\n"), E(rune)->spawnflags, G->mapname, G->serverflags, E(rune)->MG1_rune_locked));
 		}
 		// } else if(request == 20) {
 	}
@@ -933,7 +921,7 @@ void MG1_H_Route (float request)
 		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 6.0f, 0.0f);
 		QSETI(p, fld::holsterweaponinst5, 346409, I(OFS_RETURN));
 		// dprint("mghubtest: seeded all six independent holster clips/ids; hold both grips for hand carry\n");
-		QBUILTIN(qb::dprint, QSTR(61539, "mghubtest: seeded all six independent holster clips/ids; hol..."));
+		bi::dprint (QSTRS(61539, "mghubtest: seeded all six independent holster clips/ids; hol..."));
 		// } else if(request == 5) {
 	}
 	else
@@ -942,7 +930,7 @@ void MG1_H_Route (float request)
 		if (QI(t0))
 		{
 			// entity exit = find(world,classname,"trigger_changelevel");
-			exit = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55380, "trigger_changelevel"));
+			exit = bi::find (G->world, fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 			// while(exit && exit.map != "hub") exit = find(exit,classname,"trigger_changelevel");
 			for (;;)
 			{
@@ -953,27 +941,27 @@ void MG1_H_Route (float request)
 				}
 				t0 = QF(exit) && t0;
 				if (!QI(t0)) break;
-				exit = QBUILTINI(qb::find, exit, fld::classname, QSTR(55380, "trigger_changelevel"));
+				exit = bi::find (Ent (exit), fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 			}
 			// if(exit) { self = exit; changelevel_touch(); dprint(sprintf("mghubtest: actual return exit next %s\n",nextmap)); }
 			if (exit)
 			{
 				G->self = Ent (exit);
 				qc::changelevel_touch();
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61540, "mghubtest: actual return exit next %s\n"), G->nextmap));
+				bi::dprint (bi::sprintf (QSTRS(61540, "mghubtest: actual return exit next %s\n"), G->nextmap));
 			}
 			// } else if(request == 6) {
 		}
 		else if (request == 6.0f)
 		{
 			// entity gate = find(world,classname,"hub_trigger_changelevel");
-			gate = QBUILTINI(qb::find, G->world, fld::classname, QSTR(61490, "hub_trigger_changelevel"));
+			gate = bi::find (G->world, fld::classname, QSTRS(61490, "hub_trigger_changelevel")).ofs ();
 			// if(gate) { self = gate; changelevel_touch(); dprint(sprintf("mghubtest: actual final gate next %s\n",nextmap)); MG1_H_After(); }
 			if (gate)
 			{
 				G->self = Ent (gate);
 				qc::changelevel_touch();
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61541, "mghubtest: actual final gate next %s\n"), G->nextmap));
+				bi::dprint (bi::sprintf (QSTRS(61541, "mghubtest: actual final gate next %s\n"), G->nextmap));
 				qc::MG1_H_After();
 			}
 			// } else if(request == 16 || request == 17 || request == 18) {
@@ -1004,7 +992,7 @@ void MG1_H_Route (float request)
 				}
 				dest = ternary;
 				// entity gate = find(world,classname,"trigger_changelevel");
-				gate_77508 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55380, "trigger_changelevel"));
+				gate_77508 = bi::find (G->world, fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 				// while(gate && gate.map != dest) gate = find(gate,classname,"trigger_changelevel");
 				for (;;)
 				{
@@ -1015,14 +1003,14 @@ void MG1_H_Route (float request)
 					}
 					t0 = QF(gate_77508) && t0;
 					if (!QI(t0)) break;
-					gate_77508 = QBUILTINI(qb::find, gate_77508, fld::classname, QSTR(55380, "trigger_changelevel"));
+					gate_77508 = bi::find (Ent (gate_77508), fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 				}
 				// if(gate) { self = gate; changelevel_touch(); dprint(sprintf("mghubtest: actual route exit next %s\n",nextmap)); }
 				if (gate_77508)
 				{
 					G->self = Ent (gate_77508);
 					qc::changelevel_touch();
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61544, "mghubtest: actual route exit next %s\n"), G->nextmap));
+					bi::dprint (bi::sprintf (QSTRS(61544, "mghubtest: actual route exit next %s\n"), G->nextmap));
 				}
 				// } else if(request == 30 || request == 32) {
 			}
@@ -1037,27 +1025,25 @@ void MG1_H_Route (float request)
 					if (walk)
 					{
 						// setorigin(p, MG1_H_SpotIn(walk, p));
-						QSETV(OFS_RETURN, qc::MG1_H_SpotIn(walk, p));
-						QBUILTIN(qb::setorigin, p, QV(OFS_RETURN));
+						bi::setorigin (Ent (p), qc::MG1_H_SpotIn(walk, p));
 						// if(!MG1_H_spotfound) p.movetype = MOVETYPE_NOCLIP;
 						if (!QI(G->MG1_H_spotfound))
 						{
 							QSETF(p, fld::movetype, 346515, G->FL_CLIENT_);
 						}
 						// dprint(sprintf("mghubtest: walk spot %v fits %g exit box %v %v player %v %v\n",p.origin,MG1_H_spotfound,walk.absmin,walk.absmax,p.mins,p.maxs));
-						QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61545, "mghubtest: walk spot %v fits %g exit box %v %v player %v %v\n"), E(p)->origin, G->MG1_H_spotfound, E(walk)->absmin, E(walk)->absmax, E(p)->mins, E(p)->maxs));
+						bi::dprint (bi::sprintf (QSTRS(61545, "mghubtest: walk spot %v fits %g exit box %v %v player %v %v\n"), E(p)->origin, G->MG1_H_spotfound, E(walk)->absmin, E(walk)->absmax, E(p)->mins, E(p)->maxs));
 						// p.velocity = '0 0 0';
 						QSETV3(p, fld::velocity, 346527, glm::vec3(0.0f, 0.0f, 0.0f));
 						// dprint(sprintf("mghubtest: walk %s %s -> %s skill %g flags %g\n",mapname,walk.classname,walk.map,cvar_hget(cvarh_skill),serverflags));
-						F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
-						QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61546, "mghubtest: walk %s %s -> %s skill %g flags %g\n"), G->mapname, E(walk)->classname.bits (), E(walk)->map.bits (), F(OFS_RETURN), G->serverflags));
+						bi::dprint (bi::sprintf (QSTRS(61546, "mghubtest: walk %s %s -> %s skill %g flags %g\n"), G->mapname, E(walk)->classname.bits (), E(walk)->map.bits (), qbi::cvar_hget(G->cvarh_skill), G->serverflags));
 						// MG1_H_Presser();
 						qc::MG1_H_Presser();
 						// } else dprint(sprintf("mghubtest: walk %s no open exit\n",mapname));
 					}
 					else
 					{
-						QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61547, "mghubtest: walk %s no open exit\n"), G->mapname));
+						bi::dprint (bi::sprintf (QSTRS(61547, "mghubtest: walk %s no open exit\n"), G->mapname));
 						// } else if(request == 35) {
 					}
 				}
@@ -1075,7 +1061,7 @@ void MG1_H_Route (float request)
 					// T_Damage(p, world, world, p.health + 1000);
 					qc::T_Damage(p, G->world.ofs (), G->world.ofs (), E(p)->health + 1000.0f);
 					// dprint(sprintf("mghubtest: died health %g deadflag %g\n", p.health, p.deadflag));
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61548, "mghubtest: died health %g deadflag %g\n"), E(p)->health, E(p)->deadflag));
+					bi::dprint (bi::sprintf (QSTRS(61548, "mghubtest: died health %g deadflag %g\n"), E(p)->health, E(p)->deadflag));
 					// MG1_H_Presser();
 					qc::MG1_H_Presser();
 					// } else if(request == 37) {
@@ -1085,7 +1071,7 @@ void MG1_H_Route (float request)
 					if (request == 37.0f)
 					{
 						// entity m = findradius(p.origin, 500);
-						m = QBUILTINI(qb::findradius, E(p)->origin, 500.0f);
+						m = bi::findradius (E(p)->origin, 500.0f).ofs ();
 						// while(m) {
 						for (;;)
 						{
@@ -1095,8 +1081,7 @@ void MG1_H_Route (float request)
 							if ((float)((int)E(m)->flags & (int)G->FL_MONSTER_) != 0.0f)
 							{
 								// vlen(m.origin - p.origin), m.enemy.classname, m.frame));
-								F(OFS_RETURN) = qbi::vlen(E(m)->origin - E(p)->origin);
-								QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61549, "mghubtest: monster %s health %g dist %g enemy %s frame %g\n"), E(m)->classname.bits (), E(m)->health, F(OFS_RETURN), E(E(m)->enemy)->classname.bits (), E(m)->frame));
+								bi::dprint (bi::sprintf (QSTRS(61549, "mghubtest: monster %s health %g dist %g enemy %s frame %g\n"), E(m)->classname.bits (), E(m)->health, qbi::vlen(E(m)->origin - E(p)->origin), E(E(m)->enemy)->classname.bits (), E(m)->frame));
 							}
 							// m = m.chain;
 							m = E(m)->chain.ofs ();
@@ -1107,13 +1092,12 @@ void MG1_H_Route (float request)
 					if (request == 38.0f)
 					{
 						// makevectors(p.v_angle);
-						QBUILTIN(qb::makevectors, E(p)->v_angle);
+						bi::makevectors (E(p)->v_angle);
 						// entity mk = spawn();
-						mk = QBUILTINI(qb::spawn);
+						mk = bi::spawn ().ofs ();
 						// setorigin(mk, p.origin + v_forward * cvar_hget(cvarh_vr_test_spawn_dist) + '0 0 24');
 						v0 = E(p)->origin;
-						F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_spawn_dist);
-						QBUILTIN(qb::setorigin, mk, (v0 + (G->v_forward * F(OFS_RETURN))) + glm::vec3(0.0f, 0.0f, 24.0f));
+						bi::setorigin (Ent (mk), (v0 + (G->v_forward * qbi::cvar_hget(G->cvarh_vr_test_spawn_dist))) + glm::vec3(0.0f, 0.0f, 24.0f));
 						// mk.angles_y = p.v_angle_y + 180;
 						QSETF(mk, fld::angles_y, 346620, E(p)->v_angle.y + 180.0f);
 						// mk.classname = "monster_ogre_marksman";
@@ -1122,7 +1106,7 @@ void MG1_H_Route (float request)
 						G->self = Ent (mk);
 						qc::monster_ogre_marksman();
 						// dprint(sprintf("mghubtest: spawned %s model %s health %g\n", mk.classname, mk.model, mk.health));
-						QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61550, "mghubtest: spawned %s model %s health %g\n"), E(mk)->classname.bits (), E(mk)->model.bits (), E(mk)->health));
+						bi::dprint (bi::sprintf (QSTRS(61550, "mghubtest: spawned %s model %s health %g\n"), E(mk)->classname.bits (), E(mk)->model.bits (), E(mk)->health));
 						// } else if(request == 7) {
 					}
 					else if (request == 7.0f)
@@ -1133,9 +1117,8 @@ void MG1_H_Route (float request)
 						if (G->intermission_running != 0.0f)
 						{
 							// float hadtext = strlen(MG_intermissiontext) + strlen(world.endtext);
-							QBUILTIN(qb::strlen, G->MG_intermissiontext);
-							t0 = F(OFS_RETURN);
-							hadtext = t0 + QBUILTINF(qb::strlen, E(G->world)->endtext.bits ());
+							t0 = bi::strlen (G->MG_intermissiontext);
+							hadtext = t0 + bi::strlen (E(G->world)->endtext);
 							// ExitIntermission();
 							qc::ExitIntermission();
 							// if(hadtext && intermission_running == 2) {
@@ -1201,7 +1184,7 @@ void MG1_H_Route (float request)
 						}
 						dest_77513 = ternary_77514;
 						// entity gate = find(world,classname,"trigger_changelevel");
-						gate_77518 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55380, "trigger_changelevel"));
+						gate_77518 = bi::find (G->world, fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 						// while(gate && gate.map != dest) gate = find(gate,classname,"trigger_changelevel");
 						for (;;)
 						{
@@ -1212,20 +1195,20 @@ void MG1_H_Route (float request)
 							}
 							t0 = QF(gate_77518) && t0;
 							if (!QI(t0)) break;
-							gate_77518 = QBUILTINI(qb::find, gate_77518, fld::classname, QSTR(55380, "trigger_changelevel"));
+							gate_77518 = bi::find (Ent (gate_77518), fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 						}
 						// if(gate) { self = gate; changelevel_touch(); dprint(sprintf("mghubtest: actual episode gate next %s\n",nextmap)); MG1_H_After(); }
 						if (gate_77518)
 						{
 							G->self = Ent (gate_77518);
 							qc::changelevel_touch();
-							QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61556, "mghubtest: actual episode gate next %s\n"), G->nextmap));
+							bi::dprint (bi::sprintf (QSTRS(61556, "mghubtest: actual episode gate next %s\n"), G->nextmap));
 							qc::MG1_H_After();
 							// else dprint("mghubtest: missing or sealed episode gate\n");
 						}
 						else
 						{
-							QBUILTIN(qb::dprint, QSTR(61557, "mghubtest: missing or sealed episode gate\n"));
+							bi::dprint (QSTRS(61557, "mghubtest: missing or sealed episode gate\n"));
 							// self = caller;
 						}
 					}
@@ -1255,12 +1238,12 @@ void MG1_H_TestFrame ()
 		return;
 	}
 	// cvar_set("vr_mg_hub_test","0");
-	QBUILTIN(qb::cvar_set, QSTR(52681, "vr_mg_hub_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(52681, "vr_mg_hub_test"), QSTRS(53525, "0"));
 	// if(!MG1_Campaign()) { dprint("mghubtest: Machine developer campaign required\n"); return; }
 	t0 = qc::MG1_Campaign();
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::dprint, QSTR(61558, "mghubtest: Machine developer campaign required\n"));
+		bi::dprint (QSTRS(61558, "mghubtest: Machine developer campaign required\n"));
 		return;
 	}
 	// entity oldself = self, oldother = other, oldact = activator;

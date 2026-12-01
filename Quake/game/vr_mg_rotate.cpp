@@ -18,9 +18,6 @@ constexpr int angles = 19;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +31,7 @@ constexpr int rotate_object_continuously = 1746;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -102,7 +100,7 @@ void info_rotate_axis ()
 		return;
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// }
 }
 
@@ -113,8 +111,7 @@ void MG_rotate_object_continuously_tick (float DeltaTime)
 	const FnFrame frame (fnum::MG_rotate_object_continuously_tick);
 	const Ent self = game::self ();
 	// self.angles = MG_ModAngles(self.angles + self.avelocity * DeltaTime);
-	QSETV(OFS_RETURN, qc::MG_ModAngles(self->angles + (self->avelocity * DeltaTime)));
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, qc::MG_ModAngles(self->angles + (self->avelocity * DeltaTime)));
 	// }
 }
 
@@ -195,8 +192,7 @@ s149203:
 	// self.MG_tick = MG_rotate_object_tween_tick;
 	self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
 	// self.distance = fabs(self.distance);
-	F(OFS_RETURN) = qbi::fabs(self->distance);
-	self.set (&qfields::distance, F(OFS_RETURN));
+	self.set (&qfields::distance, qbi::fabs(self->distance));
 	// MG_RegisterFrameTickEntity(self);
 	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
 	// return;
@@ -230,8 +226,7 @@ s149234:
 	// self.MG_tick = MG_rotate_object_tween_tick;
 	self.set (&qfields::MG_tick, G->MG_rotate_object_tween_tick);
 	// self.distance = fabs(self.distance);
-	F(OFS_RETURN) = qbi::fabs(self->distance);
-	self.set (&qfields::distance, F(OFS_RETURN));
+	self.set (&qfields::distance, qbi::fabs(self->distance));
 	// return;
 	return;
 	// switch(self.state)
@@ -296,10 +291,10 @@ void rotate_object_continuously ()
 		// self.origin = self.pos2;
 		self.set (&qfields::origin, self->pos2);
 		// setorigin(self, self.origin);
-		QBUILTIN(qb::setorigin, G->self, self->origin);
+		bi::setorigin (G->self, self->origin);
 	}
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// self.use = MG_rotate_object_continuously_use;
 	self.set (&qfields::use, G->MG_rotate_object_continuously_use);
 	// self.MG_tick = MG_rotate_object_continuously_tick;

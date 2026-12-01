@@ -22,12 +22,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int bprint = 21;
-constexpr int sprintf = 65;
-constexpr int cvar_set = 49;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -36,6 +30,7 @@ constexpr int VR_Dummy_TestZone = 4685;
 constexpr int VR_Dummy_TestFrame = 4687;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -49,7 +44,7 @@ float VR_Dummy_TestZone (int d, float xUp)
 	float t0, t1;
 	glm::vec3 at, from, v0;
 	// makevectors('0 1 0' * d.angles_y);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(d)->angles.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(d)->angles.y);
 	// vector at = d.origin + '0 0 1' * xUp;
 	at = E(d)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * xUp);
 	// if(PositionalHead(d) && xUp > d.maxs_z * 0.5)
@@ -69,7 +64,7 @@ float VR_Dummy_TestZone (int d, float xUp)
 	// vector from = at + v_forward * 64;
 	from = at + (G->v_forward * 64.0f);
 	// traceline(from, at - v_forward * 64, FALSE, self); // (self: you, between)
-	QBUILTIN(qb::traceline, from, at - (G->v_forward * 64.0f), G->cVR_OffHand, G->self);
+	bi::traceline (from, at - (G->v_forward * 64.0f), G->cVR_OffHand, G->self);
 	// if(trace_ent != d)
 	if (G->trace_ent.ofs () != d)
 	{
@@ -93,7 +88,7 @@ void VR_Dummy_Test (float xTest)
 	if (d == G->world.ofs ())
 	{
 		// bprint("dummytest: no training dummy\n");
-		QBUILTIN(qb::bprint, QSTR(61277, "dummytest: no training dummy\n"));
+		bi::bprint (QSTRS(61277, "dummytest: no training dummy\n"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -105,9 +100,9 @@ void VR_Dummy_Test (float xTest)
 		// bprint(sprintf("dummytest: %s (%s) model %s box %v .. %v\n", VR_Dummy_Name(d), d.classname, d.model, d.mins,
 		I(OFS_RETURN) = qc::VR_Dummy_Name(d);
 		// d.maxs));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61278, "dummytest: %s (%s) model %s box %v .. %v\n"), F(OFS_RETURN), E(d)->classname.bits (), E(d)->model.bits (), E(d)->mins, E(d)->maxs));
+		bi::bprint (bi::sprintf (QSTRS(61278, "dummytest: %s (%s) model %s box %v .. %v\n"), F(OFS_RETURN), E(d)->classname.bits (), E(d)->model.bits (), E(d)->mins, E(d)->maxs));
 		// bprint(sprintf("dummytest: own health %g, health %g/%g\n", d.vr_dummy_own_health, d.vr_dummy_hp, d.vr_dummy_hpmax));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61279, "dummytest: own health %g, health %g/%g\n"), E(d)->vr_dummy_own_health, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax));
+		bi::bprint (bi::sprintf (QSTRS(61279, "dummytest: own health %g, health %g/%g\n"), E(d)->vr_dummy_own_health, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax));
 		// VR_Dummy_TestZone(d, d.maxs_z), VR_Dummy_TestZone(d, d.maxs_z * 0.3), VR_Dummy_TestZone(d, d.mins_z * 0.5)));
 		F(OFS_RETURN) = qc::VR_Dummy_TestZone(d, E(d)->maxs.z);
 		I(OFS_PARM0) = d;
@@ -118,7 +113,7 @@ void VR_Dummy_Test (float xTest)
 		F(OFS_PARM1) = E(d)->mins.z * 0.5f;
 		t1 = F(OFS_RETURN);
 		QCPP_CALL(342595, 2, qct::VR_Dummy_TestZone);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61280, "dummytest: zones head %g body %g legs %g (1 head, 0 body, 2 ..."), t0, t1, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(61280, "dummytest: zones head %g body %g legs %g (1 head, 0 body, 2 ..."), t0, t1, F(OFS_RETURN)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -145,9 +140,9 @@ void VR_Dummy_Test (float xTest)
 		}
 		else
 		{
-			ternary_77503 = QBUILTINI(qb::sprintf, QSTR(61282, "killed (%s, health %g)"), E(d)->classname.bits (), E(d)->health);
+			ternary_77503 = bi::sprintf (QSTRS(61282, "killed (%s, health %g)"), E(d)->classname.bits (), E(d)->health).id ();
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61281, "dummytest: hit for %g: health %g/%g, %s\n"), hurt, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, ternary_77503));
+		bi::bprint (bi::sprintf (QSTRS(61281, "dummytest: hit for %g: health %g/%g, %s\n"), hurt, E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, ternary_77503));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -165,16 +160,15 @@ void VR_Dummy_Test (float xTest)
 		// bprint(sprintf("dummytest: shoved (anchored %g): knocked down %g, sliding %g\n", cvar_hget(cvarh_vr_dummy_anchored),
 		// down || d.vr_knockdown, d.vr_shove != world));
 		t0 = qbi::cvar_hget(G->cvarh_vr_dummy_anchored);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61283, "dummytest: shoved (anchored %g): knocked down %g, sliding %g..."), t0, float(down || E(d)->vr_knockdown), float(E(d)->vr_shove != G->world)));
+		bi::bprint (bi::sprintf (QSTRS(61283, "dummytest: shoved (anchored %g): knocked down %g, sliding %g..."), t0, float(down || E(d)->vr_knockdown), float(E(d)->vr_shove != G->world)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
 	// time - d.vr_dummy_hit_time));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61284, "dummytest: health %g/%g (%.1f s since its last hit)\n"), E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, G->time - E(d)->vr_dummy_hit_time));
+	bi::bprint (bi::sprintf (QSTRS(61284, "dummytest: health %g/%g (%.1f s since its last hit)\n"), E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, G->time - E(d)->vr_dummy_hit_time));
 	// d.vr_knockdown, d.think == vr_dummy_think, d.frame, vlen(d.origin - d.vr_dummy_home), d.movetype));
 	t0 = E(d)->think == G->vr_dummy_think;
-	F(OFS_RETURN) = qbi::vlen(E(d)->origin - E(d)->vr_dummy_home);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61285, "dummytest: recovery down %g, dummy think %g, frame %g, home ..."), E(d)->vr_knockdown, t0, E(d)->frame, F(OFS_RETURN), E(d)->movetype));
+	bi::bprint (bi::sprintf (QSTRS(61285, "dummytest: recovery down %g, dummy think %g, frame %g, home ..."), E(d)->vr_knockdown, t0, E(d)->frame, qbi::vlen(E(d)->origin - E(d)->vr_dummy_home), E(d)->movetype));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -195,9 +189,9 @@ void VR_Dummy_TestFrame ()
 		return;
 	}
 	// cvar_set("vr_dummy_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51958, "vr_dummy_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51958, "vr_dummy_test"), QSTRS(53525, "0"));
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{

@@ -18,12 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int objerror = 10;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -35,6 +29,7 @@ constexpr int func_spawn_small = 7094;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -64,7 +59,7 @@ void spawn_use ()
 	if ((self->spawnmulti == 1.0f) || G->horn_active)
 	{
 		// spawnentity = spawn();
-		spawnentity = QBUILTINI(qb::spawn);
+		spawnentity = bi::spawn ().ofs ();
 		// SUB_CopyEntity(self.spawnmaster,spawnentity);
 		qc::SUB_CopyEntity(QI(self->spawnmaster.bits ()), spawnentity);
 		// else
@@ -81,15 +76,15 @@ void spawn_use ()
 	// spawnentity.think = spawnentity.spawnthink;
 	Ent (spawnentity).set (&qfields::think, E(spawnentity)->spawnthink);
 	// setmodel(spawnentity, spawnentity.model);
-	QBUILTIN(qb::setmodel, spawnentity, E(spawnentity)->model.bits ());
+	bi::setmodel (Ent (spawnentity), E(spawnentity)->model);
 	// setorigin(spawnentity, spawnentity.origin);
-	QBUILTIN(qb::setorigin, spawnentity, E(spawnentity)->origin);
+	bi::setorigin (Ent (spawnentity), E(spawnentity)->origin);
 	// spawnentity.mins = spawnentity.spawnmins;
 	Ent (spawnentity).set (&qfields::mins, E(spawnentity)->spawnmins);
 	// spawnentity.maxs = spawnentity.spawnmaxs;
 	Ent (spawnentity).set (&qfields::maxs, E(spawnentity)->spawnmaxs);
 	// setsize(spawnentity, spawnentity.mins, spawnentity.maxs);
-	QBUILTIN(qb::setsize, spawnentity, E(spawnentity)->mins, E(spawnentity)->maxs);
+	bi::setsize (Ent (spawnentity), E(spawnentity)->mins, E(spawnentity)->maxs);
 	// if(self.spawnsilent == 0)
 	if (self->spawnsilent == 0.0f)
 	{
@@ -130,7 +125,7 @@ void spawn_use ()
 	if ((self->spawnmulti == 0.0f) && (G->horn_active == 0.0f))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// };
 }
@@ -168,7 +163,7 @@ void func_spawn ()
 		// temptotal_monsters = total_monsters;
 		t2 = G->total_monsters;
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity(t0, G->self.ofs ());
 		// self.spawnfunction = monster_dog;
@@ -186,9 +181,9 @@ void func_spawn ()
 		// self.spawnmaxs = self.maxs;
 		game::self ().set (&qfields::spawnmaxs, E(G->self)->maxs);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
-		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
+		bi::setsize (G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
 		game::self ().set (&qfields::spawnsolidtype, E(G->self)->solid);
 		// self.solid = SOLID_NOT;
@@ -206,7 +201,7 @@ void func_spawn ()
 			monster = G->self.ofs ();
 		}
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity(t0, G->self.ofs ());
 		// self.spawnfunction = monster_ogre;
@@ -224,9 +219,9 @@ void func_spawn ()
 		// self.spawnmaxs = self.maxs;
 		game::self ().set (&qfields::spawnmaxs, E(G->self)->maxs);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
-		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
+		bi::setsize (G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
 		game::self ().set (&qfields::spawnsolidtype, E(G->self)->solid);
 		// self.solid = SOLID_NOT;
@@ -244,7 +239,7 @@ void func_spawn ()
 			monster = G->self.ofs ();
 		}
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity(t0, G->self.ofs ());
 		// self.spawnfunction = monster_demon1;
@@ -262,9 +257,9 @@ void func_spawn ()
 		// self.spawnmaxs = self.maxs;
 		game::self ().set (&qfields::spawnmaxs, E(G->self)->maxs);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
-		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
+		bi::setsize (G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
 		game::self ().set (&qfields::spawnsolidtype, E(G->self)->solid);
 		// self.solid = SOLID_NOT;
@@ -282,7 +277,7 @@ void func_spawn ()
 			monster = G->self.ofs ();
 		}
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity(t0, G->self.ofs ());
 		// self.spawnfunction = monster_zombie;
@@ -300,9 +295,9 @@ void func_spawn ()
 		// self.spawnmaxs = self.maxs;
 		game::self ().set (&qfields::spawnmaxs, E(G->self)->maxs);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
-		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
+		bi::setsize (G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
 		game::self ().set (&qfields::spawnsolidtype, E(G->self)->solid);
 		// self.solid = SOLID_NOT;
@@ -320,7 +315,7 @@ void func_spawn ()
 			monster = G->self.ofs ();
 		}
 		// self = spawn();
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity(t0, G->self.ofs ());
 		// self.spawnfunction = monster_shambler;
@@ -338,9 +333,9 @@ void func_spawn ()
 		// self.spawnmaxs = self.maxs;
 		game::self ().set (&qfields::spawnmaxs, E(G->self)->maxs);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
-		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
+		bi::setsize (G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
 		game::self ().set (&qfields::spawnsolidtype, E(G->self)->solid);
 		// self.solid = SOLID_NOT;
@@ -364,7 +359,7 @@ void func_spawn ()
 	}
 	else
 	{
-		G->self = Ent (QBUILTINI(qb::spawn));
+		G->self = Ent (bi::spawn ().ofs ());
 		// SUB_CopyEntity(tempself,self);
 		qc::SUB_CopyEntity(t0, G->self.ofs ());
 		// temptotal_monsters = total_monsters;
@@ -373,7 +368,7 @@ void func_spawn ()
 		if (QCPP_SEQ(E(G->self)->spawnclassname, G->string_null))
 		{
 			// objerror("No spawnclassname defined");
-			QBUILTIN(qb::objerror, QSTR(62287, "No spawnclassname defined"));
+			bi::objerror (QSTRS(62287, "No spawnclassname defined"));
 		}
 		// self.classname = self.spawnclassname;
 		game::self ().set (&qfields::classname, E(G->self)->spawnclassname);
@@ -392,11 +387,11 @@ void func_spawn ()
 		// self.spawnmaxs = self.maxs;
 		game::self ().set (&qfields::spawnmaxs, E(G->self)->maxs);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 		// self.model = "";
 		game::self ().set (&qfields::model, game::Str (QSTR(53425, "")));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
-		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
+		bi::setsize (G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
 		game::self ().set (&qfields::spawnsolidtype, E(G->self)->solid);
 		// self.solid = SOLID_NOT;
@@ -423,7 +418,7 @@ void func_spawn ()
 	// self.model = "";
 	game::self ().set (&qfields::model, game::Str (QSTR(53425, "")));
 	// setmodel(self, self.model);  // set size and link into world
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->model.bits ());
+	bi::setmodel (G->self, E(G->self)->model);
 	// self.use = spawn_use;
 	game::self ().set (&qfields::use, G->spawn_use);
 	// self.spawnmaster = monster;
@@ -447,7 +442,7 @@ void func_spawn_small ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_spawn_small);
 	// func_spawn();
-	QCPP_CALL(377379, 0, qct::func_spawn);
+	qc::func_spawn ();
 	// };
 }
 } // namespace qc

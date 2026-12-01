@@ -18,8 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -31,6 +29,7 @@ constexpr int VR_Ogre_FriendStepOver = 20067;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -47,13 +46,13 @@ int VR_Ogre_FriendOnLob (float deg)
 	glm::vec3 vel, ternary_77506;
 	bool t0;
 	// entity probe = spawn();
-	probe = QBUILTINI(qb::spawn);
+	probe = bi::spawn ().ofs ();
 	// OgreGrenadeAim(probe);
 	qc::OgreGrenadeAim(probe);
 	// vector vel = probe.velocity;
 	vel = E(probe)->velocity;
 	// remove(probe);
-	QBUILTIN(qb::remove, probe);
+	bi::remove (Ent (probe));
 	// for(i = 0; i < (deg > 0 ? 3 : 1); i++)
 	i = 0.0f;
 	for (;;)
@@ -141,8 +140,7 @@ int VR_Ogre_FriendInWay ()
 	{
 		ternary = 0.0f;
 	}
-	F(OFS_RETURN) = qbi::max_(deg, ternary);
-	return qc::VR_AG_FriendInLine(v0, F(OFS_RETURN));
+	return qc::VR_AG_FriendInLine(v0, qbi::max_(deg, ternary));
 }
 
 // vr_ogre_friends.qc:53
@@ -165,11 +163,9 @@ float VR_Ogre_FriendHold ()
 	// float giveup = cvar_hget(cvarh_vr_ogre_friendly_giveup);
 	giveup = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_giveup);
 	// if(!VR_AI_FriendCare(VR_Ogre_FriendInWay(), care, giveup, cvar_hget(cvarh_vr_ogre_friendly_step), max(2, giveup)))
-	I(OFS_RETURN) = qc::VR_Ogre_FriendInWay();
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_Ogre_FriendInWay());
 	t1 = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_step);
-	F(OFS_RETURN) = qbi::max_(2.0f, giveup);
-	t0 = qc::VR_AI_FriendCare(QI(t0), care, giveup, t1, F(OFS_RETURN));
+	t0 = qc::VR_AI_FriendCare(QI(t0), care, giveup, t1, qbi::max_(2.0f, giveup));
 	if (!QI(t0))
 	{
 		// vr_ogre_ff_shots = vr_ogre_ff_shots + 1;

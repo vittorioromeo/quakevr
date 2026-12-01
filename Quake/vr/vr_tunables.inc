@@ -2250,10 +2250,11 @@ QVR_TUNABLE(vr_flat_legsweep_hands_swing, "5") // Units both hands swing to the 
 QVR_TUNABLE(vr_flat_legsweep_cam_follow, "1") // How much of the body's motion the view follows (0 none).
 QVR_TUNABLE(vr_flat_legsweep_cam_pitch, "10") // Degrees the view tips down with the lean (negative: up).
 QVR_TUNABLE(vr_flat_legsweep_cam_down, "3") // Units the eye goes down with the lean.
-QVR_TUNABLE(vr_flat_legsweep_cam_yaw, "0.1") // The view turns with the foot: this share of its angle (negative: against it).
-QVR_TUNABLE(vr_flat_legsweep_cam_roll, "3") // Degrees the view rolls towards the way the foot sweeps, through the middle of the sweep.
+QVR_TUNABLE(vr_flat_legsweep_cam_yaw, "0.25") // The view turns with the foot: this share of its angle (negative: against it).
+QVR_TUNABLE(vr_flat_legsweep_cam_roll, "5") // Degrees the view rolls towards the way the foot sweeps, through the middle of the sweep.
 QVR_TUNABLE(vr_flat_legsweep_damage, "2") // The damage the sweep deals what its foot meets (his words: "minimal damage").
 QVR_TUNABLE(vr_flat_legsweep_stamina, "1.5") // The sweep's stamina, times the front kick's (his words: "cost more stamina than a normal kick").
+QVR_TUNABLE(vr_flat_legsweep_swoosh_volume, "1") // The swoosh every sweep makes, hit or miss (the shove's sound; 0 none).
 QVR_TUNABLE(vr_flat_legsweep_chance, "1") // A normal humanoid's chance to be swept down (the headset's leg sweep: always).
 QVR_TUNABLE(vr_flat_legsweep_big_mass, "120") // Kg: a humanoid heavier than this is a big one (death knights 150, ogres 250; grunts 80, enforcers 100).
 QVR_TUNABLE(vr_flat_legsweep_big_chance, "0.35") // A big one's chance to be swept down, times the normal chance.

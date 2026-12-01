@@ -27,13 +27,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int localcmd = 39;
-constexpr int atan2 = 64;
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -51,6 +44,7 @@ constexpr int VR_RT_Frame = 4397;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -205,7 +199,7 @@ void ArrayGet_vr_rt_ang (float __indexg)
 			QCPP_RETURNG(g::vr_rt_ang + 29); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 30.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 30.0f));
 	QCPP_RETURNG(g::vr_rt_ang + 29); return;
 }
 
@@ -358,7 +352,7 @@ void ArrayGet_vr_rt_max (float __indexg)
 			QCPP_RETURNG(g::vr_rt_max + 29); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 30.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 30.0f));
 	QCPP_RETURNG(g::vr_rt_max + 29); return;
 }
 
@@ -511,7 +505,7 @@ void ArrayGet_vr_rt_stuck (float __indexg)
 			QCPP_RETURNG(g::vr_rt_stuck + 29); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 30.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 30.0f));
 	QCPP_RETURNG(g::vr_rt_stuck + 29); return;
 }
 
@@ -697,7 +691,7 @@ void ArraySet_vr_rt_ang (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -883,7 +877,7 @@ void ArraySet_vr_rt_max (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -1069,7 +1063,7 @@ void ArraySet_vr_rt_stuck (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -1097,9 +1091,8 @@ void VR_RT_Tune (float xPass)
 	const FnFrame frame (fnum::VR_RT_Tune);
 	float ternary, t1;
 	// localcmd(sprintf("tune vr_throw_point_rev_pole %g\ntune vr_throw_point_rev_blade %g\n", VR_RT_PoleFor(xPass),
-	F(OFS_RETURN) = qc::VR_RT_PoleFor(xPass);
 	// (xPass == 1) ? 0 : vr_rt_keepb));
-	t1 = F(OFS_RETURN);
+	t1 = qc::VR_RT_PoleFor(xPass);
 	if (xPass == 1.0f)
 	{
 		ternary = 0.0f;
@@ -1108,7 +1101,7 @@ void VR_RT_Tune (float xPass)
 	{
 		ternary = G->vr_rt_keepb;
 	}
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(60353, "tune vr_throw_point_rev_pole %g\ntune vr_throw_point_rev_blad..."), t1, ternary));
+	bi::localcmd (bi::sprintf (QSTRS(60353, "tune vr_throw_point_rev_pole %g\ntune vr_throw_point_rev_blad..."), t1, ternary));
 	// };
 }
 
@@ -1118,9 +1111,7 @@ void VR_RT_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Begin);
 	// VR_Test_BeginFlags("revthrow", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(60354, "revthrow");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(319416, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(60354, "revthrow"), G->TRUE_);
 	// vr_eh_home = VR_Player().origin;
 	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
@@ -1140,15 +1131,13 @@ void VR_RT_Begin ()
 	// vr_rt_on = 0;
 	G->vr_rt_on = 0.0f;
 	// VR_RT_Tune(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(319431, 1, qct::VR_RT_Tune);
+	qc::VR_RT_Tune (0.0f);
 	// vr_et_on = 73;
 	G->vr_et_on = 73.0f;
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(319435, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -1167,7 +1156,7 @@ float VR_RT_Angle (glm::vec3 a, glm::vec3 b)
 	c.z = (a.x * b.y) - (a.y * b.x);
 	// return atan2(vlen(c), a * b) * (180 / 3.14159265);
 	F(OFS_RETURN) = qbi::vlen(c);
-	t3 = QBUILTINF(qb::atan2, F(OFS_RETURN), qdot(a, b)) * 57.2957764f;
+	t3 = bi::atan2 (F(OFS_RETURN), qdot(a, b)) * 57.2957764f;
 	return t3;
 }
 
@@ -1218,13 +1207,13 @@ void VR_RT_Throw ()
 	// float kind = VR_RT_Kind(i);
 	kind = qc::VR_RT_Kind(i);
 	// setorigin(p, vr_eh_home);
-	QBUILTIN(qb::setorigin, p, G->vr_eh_home);
+	bi::setorigin (Ent (p), G->vr_eh_home);
 	// p.velocity = '0 0 0';
 	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// VR_ET_FaceWall(VR_RT_WALL);
 	qc::VR_ET_FaceWall(G->VR_GRENSHOT_KNOCK_MIN_);
 	// makevectors('0 1 0' * p.v_viewangle_y);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 	// vector go = normalize(v_forward + '0 0 0.05');
 	go = qbi::normalize(G->v_forward + glm::vec3(0.0f, 0.0f, 0.0500000007f));
 	// vector side = v_right;
@@ -1388,20 +1377,20 @@ void VR_RT_Report ()
 	spOk1 = G->vr_rt_sumok;
 	spAng1 = G->vr_rt_sumang;
 	// spAng / VR_RT_SPEARS, VR_RT_SOON * 1000, spOk1, spAng1 / VR_RT_SPEARS));
-	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60361, "revthrow: spears reversed: %g point first (mean %.1f deg at ..."), spOk, spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 150.0f, spOk1, spAng1 / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)));
+	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60361, "revthrow: spears reversed: %g point first (mean %.1f deg at ..."), spOk, spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 150.0f, spOk1, spAng1 / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_).bits ()));
 	// VR_Test_Check(spOk == VR_RT_SPEARS, sprintf("reversed, every spear point first within %.0f ms and staying so (%g of %g; mean %.1f deg at %.0f ms)",
 	t0 = spOk == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	// VR_RT_SOON * 1000, spOk, VR_RT_SPEARS, spAng / VR_RT_SPEARS, VR_RT_SOON * 1000));
-	QBUILTIN(qb::sprintf, QSTR(60362, "reversed, every spear point first within %.0f ms and staying..."), 150.0f, spOk, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 150.0f);
+	bi::sprintf (QSTRS(60362, "reversed, every spear point first within %.0f ms and staying..."), 150.0f, spOk, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 150.0f);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(spStuck == VR_RT_SPEARS, sprintf("... every one stuck in the wall by its point (%g of %g)", spStuck, VR_RT_SPEARS));
 	t0 = spStuck == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	QBUILTIN(qb::sprintf, QSTR(60363, "... every one stuck in the wall by its point (%g of %g)"), spStuck, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	bi::sprintf (QSTRS(60363, "... every one stuck in the wall by its point (%g of %g)"), spStuck, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(spAng < spAng1, sprintf("... nearer point first than with Reverse Grip Settling: Spears 0 (mean %.1f deg against %.1f; %g point first there)",
 	t0 = spAng < spAng1;
 	// spAng / VR_RT_SPEARS, spAng1 / VR_RT_SPEARS, spOk1));
-	QBUILTIN(qb::sprintf, QSTR(60364, "... nearer point first than with Reverse Grip Settling: Spea..."), spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, spAng1 / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, spOk1);
+	bi::sprintf (QSTRS(60364, "... nearer point first than with Reverse Grip Settling: Spea..."), spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, spAng1 / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, spOk1);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// for(float b = 1; b <= 2; b++)
 	b = 1.0f;
@@ -1429,7 +1418,7 @@ void VR_RT_Report ()
 		// VR_Test_Check(ok >= vr_rt_sumok && ang < vr_rt_sumang, sprintf("reversed, %s steadier with Reverse Grip Settling: Blades (%g of 3 point first, mean %.1f deg; at
 		t0 = (ok >= G->vr_rt_sumok) && (ang < G->vr_rt_sumang);
 		// what, ok, ang / 3, vr_rt_sumok, vr_rt_sumang / 3));
-		QBUILTIN(qb::sprintf, QSTR(60365, "reversed, %s steadier with Reverse Grip Settling: Blades (%g..."), what, ok, ang / 3.0f, G->vr_rt_sumok, G->vr_rt_sumang / 3.0f);
+		bi::sprintf (QSTRS(60365, "reversed, %s steadier with Reverse Grip Settling: Blades (%g..."), what, ok, ang / 3.0f, G->vr_rt_sumok, G->vr_rt_sumang / 3.0f);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// }
 		b = b + 1.0f;
@@ -1458,7 +1447,7 @@ void VR_RT_Report ()
 	// VR_Test_Check(same == VR_RT_THROWS, sprintf("upright, every throw as a reversed one with both leniencies 0 (%g of %g within 0.5 deg; worst %.2f): upright throws
 	t0 = same == G->MOVETYPE_BOUNCE_;
 	// same, VR_RT_THROWS, worst));
-	QBUILTIN(qb::sprintf, QSTR(60366, "upright, every throw as a reversed one with both leniencies ..."), same, G->MOVETYPE_BOUNCE_, worst);
+	bi::sprintf (QSTRS(60366, "upright, every throw as a reversed one with both leniencies ..."), same, G->MOVETYPE_BOUNCE_, worst);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// };
 }
@@ -1544,10 +1533,8 @@ void VR_RT_Frame ()
 	if ((!touched) && (t >= G->VR_PARRY_ROCK_))
 	{
 		// float ang = VR_RT_Angle(VR_RT_Line(w), normalize(w.velocity));
-		QSETV(OFS_RETURN, qc::VR_RT_Line(w));
-		v0 = QV(OFS_RETURN);
-		QSETV(OFS_RETURN, qbi::normalize(E(w)->velocity));
-		ang = qc::VR_RT_Angle(v0, QV(OFS_RETURN));
+		v0 = qc::VR_RT_Line(w);
+		ang = qc::VR_RT_Angle(v0, qbi::normalize(E(w)->velocity));
 		// if(vr_rt_soon < 0)
 		if (G->vr_rt_soon < 0.0f)
 		{
@@ -1619,7 +1606,7 @@ void VR_RT_Frame ()
 			how = ternary_77508;
 			// VR_RT_Kind(vr_rt_i), vr_rt_soon, vr_rt_most, how, t));
 			F(OFS_RETURN) = qc::VR_RT_Kind(G->vr_rt_i);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(60375, "revthrow: pass %g throw %g (kind %g): %.1f deg at 150 ms, at..."), G->vr_rt_on, G->vr_rt_i, F(OFS_RETURN), G->vr_rt_soon, G->vr_rt_most, how, t));
+			bi::dprint (bi::sprintf (QSTRS(60375, "revthrow: pass %g throw %g (kind %g): %.1f deg at 150 ms, at..."), G->vr_rt_on, G->vr_rt_i, F(OFS_RETURN), G->vr_rt_soon, G->vr_rt_most, how, t));
 		}
 		// VR_ET_Clean();
 		qc::VR_ET_Clean();
@@ -1641,7 +1628,7 @@ void VR_RT_Frame ()
 			// VR_RT_Tune(0);
 			qc::VR_RT_Tune(0.0f);
 			// setorigin(self, vr_eh_home);
-			QBUILTIN(qb::setorigin, G->self, G->vr_eh_home);
+			bi::setorigin (G->self, G->vr_eh_home);
 			// VR_RT_Report();
 			qc::VR_RT_Report();
 			// VR_Test_Verdict();

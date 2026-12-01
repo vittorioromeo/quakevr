@@ -20,13 +20,6 @@ constexpr int velocity = 16;
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int pointcontents = 36;
-constexpr int makevectors = 2;
-constexpr int remove = 14;
-constexpr int precache_model2 = 51;
-constexpr int precache_sound2 = 52;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -92,6 +85,8 @@ constexpr int cu_monster_shalrath = 24287;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -104,7 +99,7 @@ void cu_shal_stand ()
 	const FnFrame frame (fnum::cu_shal_stand);
 	// void() cu_shal_stand     =[      $walk1,       cu_shal_stand    ] {cu_ai_stand();}
 	QCPP_STATE(23.0f, G->cu_shal_stand);
-	QCPP_CALL(825192, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_shalrath.qc:36
@@ -133,8 +128,7 @@ void cu_shal_walk2 ()
 	const FnFrame frame (fnum::cu_shal_walk2);
 	// void() cu_shal_walk2     =[      $walk3,       cu_shal_walk3    ] {cu_ai_walk(4);}
 	QCPP_STATE(25.0f, G->cu_shal_walk3);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(825209, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (4.0f);
 }
 
 // copper/cu_m_shalrath.qc:41
@@ -144,8 +138,7 @@ void cu_shal_walk3 ()
 	const FnFrame frame (fnum::cu_shal_walk3);
 	// void() cu_shal_walk3     =[      $walk4,       cu_shal_walk4    ] {cu_ai_walk(0);}
 	QCPP_STATE(26.0f, G->cu_shal_walk4);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(825213, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (0.0f);
 }
 
 // copper/cu_m_shalrath.qc:42
@@ -155,8 +148,7 @@ void cu_shal_walk4 ()
 	const FnFrame frame (fnum::cu_shal_walk4);
 	// void() cu_shal_walk4     =[      $walk5,       cu_shal_walk5    ] {cu_ai_walk(0);}
 	QCPP_STATE(27.0f, G->cu_shal_walk5);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(825217, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (0.0f);
 }
 
 // copper/cu_m_shalrath.qc:43
@@ -166,8 +158,7 @@ void cu_shal_walk5 ()
 	const FnFrame frame (fnum::cu_shal_walk5);
 	// void() cu_shal_walk5     =[      $walk6,       cu_shal_walk6    ] {cu_ai_walk(0);}
 	QCPP_STATE(28.0f, G->cu_shal_walk6);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(825221, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (0.0f);
 }
 
 // copper/cu_m_shalrath.qc:44
@@ -177,8 +168,7 @@ void cu_shal_walk6 ()
 	const FnFrame frame (fnum::cu_shal_walk6);
 	// void() cu_shal_walk6     =[      $walk7,       cu_shal_walk7    ] {cu_ai_walk(0);}
 	QCPP_STATE(29.0f, G->cu_shal_walk7);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(825225, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (0.0f);
 }
 
 // copper/cu_m_shalrath.qc:45
@@ -188,8 +178,7 @@ void cu_shal_walk7 ()
 	const FnFrame frame (fnum::cu_shal_walk7);
 	// void() cu_shal_walk7     =[      $walk8,       cu_shal_walk8    ] {cu_ai_walk(5);}
 	QCPP_STATE(30.0f, G->cu_shal_walk8);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(825229, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (5.0f);
 }
 
 // copper/cu_m_shalrath.qc:46
@@ -199,8 +188,7 @@ void cu_shal_walk8 ()
 	const FnFrame frame (fnum::cu_shal_walk8);
 	// void() cu_shal_walk8     =[      $walk9,       cu_shal_walk9    ] {cu_ai_walk(6);}
 	QCPP_STATE(31.0f, G->cu_shal_walk9);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(825233, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (6.0f);
 }
 
 // copper/cu_m_shalrath.qc:47
@@ -210,8 +198,7 @@ void cu_shal_walk9 ()
 	const FnFrame frame (fnum::cu_shal_walk9);
 	// void() cu_shal_walk9     =[      $walk10,       cu_shal_walk10    ] {cu_ai_walk(5);}
 	QCPP_STATE(32.0f, G->cu_shal_walk10);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(825237, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (5.0f);
 }
 
 // copper/cu_m_shalrath.qc:48
@@ -221,8 +208,7 @@ void cu_shal_walk10 ()
 	const FnFrame frame (fnum::cu_shal_walk10);
 	// void() cu_shal_walk10    =[      $walk11,       cu_shal_walk11    ] {cu_ai_walk(0);}
 	QCPP_STATE(33.0f, G->cu_shal_walk11);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(825241, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (0.0f);
 }
 
 // copper/cu_m_shalrath.qc:49
@@ -232,8 +218,7 @@ void cu_shal_walk11 ()
 	const FnFrame frame (fnum::cu_shal_walk11);
 	// void() cu_shal_walk11    =[      $walk12,       cu_shal_walk12    ] {cu_ai_walk(4);}
 	QCPP_STATE(34.0f, G->cu_shal_walk12);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(825245, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (4.0f);
 }
 
 // copper/cu_m_shalrath.qc:50
@@ -243,8 +228,7 @@ void cu_shal_walk12 ()
 	const FnFrame frame (fnum::cu_shal_walk12);
 	// void() cu_shal_walk12    =[      $walk1,       cu_shal_walk1    ] {cu_ai_walk(5);}
 	QCPP_STATE(23.0f, G->cu_shal_walk1);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(825249, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (5.0f);
 }
 
 // copper/cu_m_shalrath.qc:52
@@ -254,8 +238,7 @@ void cu_shal_run1 ()
 	const FnFrame frame (fnum::cu_shal_run1);
 	// void() cu_shal_run1     =[      $walk2,       cu_shal_run2    ] {cu_ai_run(6);}
 	QCPP_STATE(24.0f, G->cu_shal_run2);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(825253, 1, qct::cu_ai_run);
+	qc::cu_ai_run (6.0f);
 }
 
 // copper/cu_m_shalrath.qc:53
@@ -265,8 +248,7 @@ void cu_shal_run2 ()
 	const FnFrame frame (fnum::cu_shal_run2);
 	// void() cu_shal_run2     =[      $walk3,       cu_shal_run3    ] {cu_ai_run(4);}
 	QCPP_STATE(25.0f, G->cu_shal_run3);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(825257, 1, qct::cu_ai_run);
+	qc::cu_ai_run (4.0f);
 }
 
 // copper/cu_m_shalrath.qc:54
@@ -276,8 +258,7 @@ void cu_shal_run3 ()
 	const FnFrame frame (fnum::cu_shal_run3);
 	// void() cu_shal_run3     =[      $walk4,       cu_shal_run4    ] {cu_ai_run(0);}
 	QCPP_STATE(26.0f, G->cu_shal_run4);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(825261, 1, qct::cu_ai_run);
+	qc::cu_ai_run (0.0f);
 }
 
 // copper/cu_m_shalrath.qc:55
@@ -287,8 +268,7 @@ void cu_shal_run4 ()
 	const FnFrame frame (fnum::cu_shal_run4);
 	// void() cu_shal_run4     =[      $walk5,       cu_shal_run5    ] {cu_ai_run(0);}
 	QCPP_STATE(27.0f, G->cu_shal_run5);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(825265, 1, qct::cu_ai_run);
+	qc::cu_ai_run (0.0f);
 }
 
 // copper/cu_m_shalrath.qc:56
@@ -298,8 +278,7 @@ void cu_shal_run5 ()
 	const FnFrame frame (fnum::cu_shal_run5);
 	// void() cu_shal_run5     =[      $walk6,       cu_shal_run6    ] {cu_ai_run(0);}
 	QCPP_STATE(28.0f, G->cu_shal_run6);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(825269, 1, qct::cu_ai_run);
+	qc::cu_ai_run (0.0f);
 }
 
 // copper/cu_m_shalrath.qc:57
@@ -309,8 +288,7 @@ void cu_shal_run6 ()
 	const FnFrame frame (fnum::cu_shal_run6);
 	// void() cu_shal_run6     =[      $walk7,       cu_shal_run7    ] {cu_ai_run(0);}
 	QCPP_STATE(29.0f, G->cu_shal_run7);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(825273, 1, qct::cu_ai_run);
+	qc::cu_ai_run (0.0f);
 }
 
 // copper/cu_m_shalrath.qc:58
@@ -320,8 +298,7 @@ void cu_shal_run7 ()
 	const FnFrame frame (fnum::cu_shal_run7);
 	// void() cu_shal_run7     =[      $walk8,       cu_shal_run8    ] {cu_ai_run(5);}
 	QCPP_STATE(30.0f, G->cu_shal_run8);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(825277, 1, qct::cu_ai_run);
+	qc::cu_ai_run (5.0f);
 }
 
 // copper/cu_m_shalrath.qc:59
@@ -331,8 +308,7 @@ void cu_shal_run8 ()
 	const FnFrame frame (fnum::cu_shal_run8);
 	// void() cu_shal_run8     =[      $walk9,       cu_shal_run9    ] {cu_ai_run(6);}
 	QCPP_STATE(31.0f, G->cu_shal_run9);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(825281, 1, qct::cu_ai_run);
+	qc::cu_ai_run (6.0f);
 }
 
 // copper/cu_m_shalrath.qc:60
@@ -342,8 +318,7 @@ void cu_shal_run9 ()
 	const FnFrame frame (fnum::cu_shal_run9);
 	// void() cu_shal_run9     =[      $walk10,       cu_shal_run10    ] {cu_ai_run(5);}
 	QCPP_STATE(32.0f, G->cu_shal_run10);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(825285, 1, qct::cu_ai_run);
+	qc::cu_ai_run (5.0f);
 }
 
 // copper/cu_m_shalrath.qc:61
@@ -353,8 +328,7 @@ void cu_shal_run10 ()
 	const FnFrame frame (fnum::cu_shal_run10);
 	// void() cu_shal_run10    =[      $walk11,       cu_shal_run11    ] {cu_ai_run(0);}
 	QCPP_STATE(33.0f, G->cu_shal_run11);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(825289, 1, qct::cu_ai_run);
+	qc::cu_ai_run (0.0f);
 }
 
 // copper/cu_m_shalrath.qc:62
@@ -364,8 +338,7 @@ void cu_shal_run11 ()
 	const FnFrame frame (fnum::cu_shal_run11);
 	// void() cu_shal_run11    =[      $walk12,       cu_shal_run12    ] {cu_ai_run(4);}
 	QCPP_STATE(34.0f, G->cu_shal_run12);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(825293, 1, qct::cu_ai_run);
+	qc::cu_ai_run (4.0f);
 }
 
 // copper/cu_m_shalrath.qc:63
@@ -395,14 +368,9 @@ void cu_shal_attack1 ()
 	// void() cu_shal_attack1     =[      $attack1,       cu_shal_attack2    ] {
 	QCPP_STATE(0.0f, G->cu_shal_attack2);
 	// sound (self, cu_CHAN_VOICE, "shalrath/attack.wav", 1, cu_ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55605, "shalrath/attack.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(825314, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55605, "shalrath/attack.wav"), 1.0f, G->TRUE_);
 	// cu_ai_face();
-	QCPP_CALL(825315, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 	// }
 }
 
@@ -413,7 +381,7 @@ void cu_shal_attack2 ()
 	const FnFrame frame (fnum::cu_shal_attack2);
 	// void() cu_shal_attack2     =[      $attack2,       cu_shal_attack3    ] {cu_ai_face();}
 	QCPP_STATE(1.0f, G->cu_shal_attack3);
-	QCPP_CALL(825318, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_shalrath.qc:73
@@ -423,7 +391,7 @@ void cu_shal_attack3 ()
 	const FnFrame frame (fnum::cu_shal_attack3);
 	// void() cu_shal_attack3     =[      $attack3,       cu_shal_attack4    ] {cu_ai_face();}
 	QCPP_STATE(2.0f, G->cu_shal_attack4);
-	QCPP_CALL(825321, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_shalrath.qc:74
@@ -433,7 +401,7 @@ void cu_shal_attack4 ()
 	const FnFrame frame (fnum::cu_shal_attack4);
 	// void() cu_shal_attack4     =[      $attack4,       cu_shal_attack5    ] {cu_ai_face();}
 	QCPP_STATE(3.0f, G->cu_shal_attack5);
-	QCPP_CALL(825324, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_shalrath.qc:75
@@ -443,7 +411,7 @@ void cu_shal_attack5 ()
 	const FnFrame frame (fnum::cu_shal_attack5);
 	// void() cu_shal_attack5     =[      $attack5,       cu_shal_attack6    ] {cu_ai_face();}
 	QCPP_STATE(4.0f, G->cu_shal_attack6);
-	QCPP_CALL(825327, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_shalrath.qc:76
@@ -453,7 +421,7 @@ void cu_shal_attack6 ()
 	const FnFrame frame (fnum::cu_shal_attack6);
 	// void() cu_shal_attack6     =[      $attack6,       cu_shal_attack7    ] {cu_ai_face();}
 	QCPP_STATE(5.0f, G->cu_shal_attack7);
-	QCPP_CALL(825330, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_shalrath.qc:77
@@ -470,8 +438,7 @@ void cu_shal_attack7 ()
 	if (G->cu_skill == 3.0f)
 	{
 		// self.dest = cu_enemy_vispos();
-		QSETV(OFS_RETURN, qc::cu_enemy_vispos());
-		self.set (&qfields::dest, QV(OFS_RETURN));
+		self.set (&qfields::dest, qc::cu_enemy_vispos());
 	}
 	// }
 }
@@ -496,8 +463,7 @@ void cu_shal_attack8 ()
 	if (t0 && F(OFS_RETURN))
 	{
 		// self.dest = cu_enemy_vispos();
-		QSETV(OFS_RETURN, qc::cu_enemy_vispos());
-		self.set (&qfields::dest, QV(OFS_RETURN));
+		self.set (&qfields::dest, qc::cu_enemy_vispos());
 	}
 	// }
 }
@@ -509,7 +475,7 @@ void cu_shal_attack9 ()
 	const FnFrame frame (fnum::cu_shal_attack9);
 	// void() cu_shal_attack9     =[      $attack9,       cu_shal_attack10   ] {cu_ShalMissile();}
 	QCPP_STATE(8.0f, G->cu_shal_attack10);
-	QCPP_CALL(825353, 0, qct::cu_ShalMissile);
+	qc::cu_ShalMissile ();
 }
 
 // copper/cu_m_shalrath.qc:88
@@ -519,7 +485,7 @@ void cu_shal_attack10 ()
 	const FnFrame frame (fnum::cu_shal_attack10);
 	// void() cu_shal_attack10    =[      $attack10,      cu_shal_attack11   ] {cu_ai_face();}
 	QCPP_STATE(9.0f, G->cu_shal_attack11);
-	QCPP_CALL(825356, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_shalrath.qc:89
@@ -700,7 +666,7 @@ void cu_ShalMissileExplode ()
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(825424, 5, qct::cu_T_RadiusDamage);
 	// cu_T_ExplosiveTouch();
-	QCPP_CALL(825425, 0, qct::cu_T_ExplosiveTouch);
+	qc::cu_T_ExplosiveTouch ();
 	// }
 }
 
@@ -823,9 +789,9 @@ void cu_ShalHome ()
 			game::self ().set (&qfields::deadflag, G->TRUE_);
 			// setmodel(self, VR_ModelOr("progs/v_spike2.mdl", "progs/v_spike.mdl")); // stop sparkling
 			I(OFS_RETURN) = qc::VR_ModelOr(QSTR(76132, "progs/v_spike2.mdl"), QSTR(55604, "progs/v_spike.mdl"));
-			QBUILTIN(qb::setmodel, G->self, F(OFS_RETURN));
+			bi::setmodel (G->self, Str (QI (F(OFS_RETURN))));
 			// setsize(self, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
-			QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+			bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		}
 		// self.think = cu_ShalHome;
 	}
@@ -860,8 +826,7 @@ void cu_ShalHome ()
 		// || pointcontents(self.origin) < cu_CONTENT_SOLID ) // if voreball is underwater
 		if (!QI(t0))
 		{
-			QBUILTIN(qb::pointcontents, E(G->self)->origin);
-			t1 = QI(F(OFS_RETURN) < G->CONTENT_SOLID_);
+			t1 = QI(bi::pointcontents (E(G->self)->origin) < G->CONTENT_SOLID_);
 		}
 		if (t0 || QF(t1))
 		{
@@ -926,8 +891,7 @@ void cu_ShalHome ()
 		t1 = QI(t0 != 0.0f);
 		if (!t1)
 		{
-			QBUILTIN(qb::pointcontents, E(G->self)->origin);
-			t1 = QI(F(OFS_RETURN) < G->CONTENT_SOLID_);
+			t1 = QI(bi::pointcontents (E(G->self)->origin) < G->CONTENT_SOLID_);
 		}
 		if (t0 || QF(t1))
 		{
@@ -977,7 +941,7 @@ void cu_ShalMissile ()
 	// sound (self, cu_CHAN_WEAPON, "shalrath/attack2.wav", 1, cu_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55606, "shalrath/attack2.wav"), 1.0f, G->TRUE_);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// cu_dir = (cu_enemy_vispos() + '0 0 10') - self.origin + cu_enemy_aim_vertical();
 	v0 = qc::cu_enemy_vispos() + glm::vec3(0.0f, 0.0f, 10.0f);
 	v0 = v0 - self->origin;
@@ -1030,9 +994,9 @@ void cu_monster_shalrath_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/shalrath.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55477, "progs/shalrath.mdl"));
+	bi::setmodel (G->self, QSTRS(55477, "progs/shalrath.mdl"));
 	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// self.health = 400;
 	game::self ().set (&qfields::health, 400.0f);
 	// self.cu_th_stand = cu_shal_stand;
@@ -1066,8 +1030,7 @@ void cu_monster_shalrath_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_shalrath_spawner);
 	// void() cu_monster_shalrath_spawner = {cu_mon_spawner_use(cu_monster_shalrath_spawn);}
-	I(OFS_PARM0) = G->cu_monster_shalrath_spawn.num ();
-	QCPP_CALL(825803, 1, qct::cu_mon_spawner_use);
+	qc::cu_mon_spawner_use (G->cu_monster_shalrath_spawn.num ());
 }
 
 /*cu:QUAKED monster_shalrath (1 0 0) (-32 -32 -24) (32 32 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -1108,34 +1071,34 @@ void cu_monster_shalrath ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model2 ("progs/shalrath.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55477, "progs/shalrath.mdl"));
+	bi::precache_model2 (QSTRS(55477, "progs/shalrath.mdl"));
 	// precache_model2 ("progs/h_shal.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(53715, "progs/h_shal.mdl"));
+	bi::precache_model2 (QSTRS(53715, "progs/h_shal.mdl"));
 	// precache_model2 ("progs/v_spike.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55604, "progs/v_spike.mdl"));
+	bi::precache_model2 (QSTRS(55604, "progs/v_spike.mdl"));
 	// precache_model2 (VR_ModelOr("progs/v_spike2.mdl", "progs/v_spike.mdl"));
-	QBUILTIN(qb::precache_model2, QF(qc::VR_ModelOr(QSTR(76132, "progs/v_spike2.mdl"), QSTR(55604, "progs/v_spike.mdl"))));
+	bi::precache_model2 (Str (QI (QF(qc::VR_ModelOr(QSTR(76132, "progs/v_spike2.mdl"), QSTR(55604, "progs/v_spike.mdl"))))));
 	// precache_sound2 ("shalrath/attack.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55605, "shalrath/attack.wav"));
+	bi::precache_sound2 (QSTRS(55605, "shalrath/attack.wav"));
 	// precache_sound2 ("shalrath/attack2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55606, "shalrath/attack2.wav"));
+	bi::precache_sound2 (QSTRS(55606, "shalrath/attack2.wav"));
 	// precache_sound2 ("shalrath/death.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55607, "shalrath/death.wav"));
+	bi::precache_sound2 (QSTRS(55607, "shalrath/death.wav"));
 	// precache_sound2 ("shalrath/idle.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55608, "shalrath/idle.wav"));
+	bi::precache_sound2 (QSTRS(55608, "shalrath/idle.wav"));
 	// precache_sound2 ("shalrath/pain.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55609, "shalrath/pain.wav"));
+	bi::precache_sound2 (QSTRS(55609, "shalrath/pain.wav"));
 	// precache_sound2 ("shalrath/sight.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53654, "shalrath/sight.wav"));
+	bi::precache_sound2 (QSTRS(53654, "shalrath/sight.wav"));
 	// self.health = 400;
 	game::self ().set (&qfields::health, 400.0f);
 	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// if ( cu_monster_spawnsetup( cu_monster_shalrath_spawner ) ) return;
 	t0 = qc::cu_monster_spawnsetup(G->cu_monster_shalrath_spawner.num ()) != 0.0f;
 	if (QI(t0))

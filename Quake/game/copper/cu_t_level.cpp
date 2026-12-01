@@ -19,14 +19,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int nextent = 41;
-constexpr int cvar = 38;
-constexpr int changelevel = 48;
-constexpr int dprint = 22;
-constexpr int find = 17;
-constexpr int objerror = 10;
-constexpr int setorigin = 3;
-constexpr int bprint = 21;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -53,6 +45,7 @@ constexpr int cu_info_intermission = 22492;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -66,7 +59,7 @@ void cu_GotoNextMap ()
 	float t0;
 	int cu_e;
 	// entity cu_e = nextent(world);
-	cu_e = QBUILTINI(qb::nextent, G->world);
+	cu_e = bi::nextent (G->world).ofs ();
 	// while (cu_e.flags & cu_FL_CLIENT)
 	for (;;)
 	{
@@ -75,20 +68,20 @@ void cu_GotoNextMap ()
 		// cu_e.cu_clientdata = -1;
 		Ent (cu_e).set (&qfields::cu_clientdata, -1.0f);
 		// cu_e = nextent(cu_e);
-		cu_e = QBUILTINI(qb::nextent, cu_e);
+		cu_e = bi::nextent (Ent (cu_e)).ofs ();
 	}
 	// }
 	// if (cvar("samelevel")) // if samelevel is set, stay on same level
-	t0 = QBUILTINF(qb::cvar, QSTR(51098, "samelevel")) != 0.0f;
+	t0 = bi::cvar (QSTRS(51098, "samelevel")) != 0.0f;
 	if (QI(t0))
 	{
 		// changelevel (mapname); // name of current level
-		QBUILTIN(qb::changelevel, G->mapname);
+		bi::changelevel (G->mapname);
 		// }
 		return;
 	}
 	// changelevel (cu_nextmap); // global set to next level
-	QBUILTIN(qb::changelevel, G->cu_nextmap);
+	bi::changelevel (G->cu_nextmap);
 	// }
 }
 
@@ -138,7 +131,7 @@ void cu_ExitIntermission ()
 		if (QCPP_SEQ(E(G->world)->model, QSTR(56507, "maps/e1m7.bsp")))
 		{
 			// if (!cvar("registered"))
-			t0 = QBUILTINF(qb::cvar, QSTR(51097, "registered"));
+			t0 = bi::cvar (QSTRS(51097, "registered"));
 			if (!QI(t0))
 			{
 				// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
@@ -192,7 +185,7 @@ void cu_ExitIntermission ()
 	if (G->cu_intermission == 3.0f)
 	{
 		// if (!cvar("registered"))
-		t0 = QBUILTINF(qb::cvar, QSTR(51097, "registered"));
+		t0 = bi::cvar (QSTRS(51097, "registered"));
 		if (!QI(t0))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_SELLSCREEN);
@@ -228,7 +221,7 @@ void cu_ExitIntermission ()
 		return;
 	}
 	// dprint("fell off the end of exitintermission\n");
-	QBUILTIN(qb::dprint, QSTR(75951, "fell off the end of exitintermission\n"));
+	bi::dprint (QSTRS(75951, "fell off the end of exitintermission\n"));
 	// return;
 }
 
@@ -238,8 +231,7 @@ void cu_ClearItemEffects (int cu_who)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ClearItemEffects);
 	// cu_who.items = cu_not(cu_who.items, cu_IT_INVISIBILITY | cu_IT_INVULNERABILITY | cu_IT_SUIT | cu_IT_QUAD);
-	F(OFS_RETURN) = qc::cu_not(E(cu_who)->items, 7864320.0f);
-	Ent (cu_who).set (&qfields::items, F(OFS_RETURN));
+	Ent (cu_who).set (&qfields::items, qc::cu_not(E(cu_who)->items, 7864320.0f));
 	// cu_who.effects = 0;
 	Ent (cu_who).set (&qfields::effects, 0.0f);
 	// if (cu_who.cu_radsuit_finished > time)
@@ -317,7 +309,7 @@ int cu_LoopIntermissions ()
 	int cu_last = I(77394); // (read before written on a path: the VM's slot)
 	int cu_spot, cu_first;
 	// cu_spot = find (world, classname, "info_intermission");
-	cu_spot = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56502, "info_intermission"));
+	cu_spot = bi::find (G->world, fld::classname, QSTRS(56502, "info_intermission")).ofs ();
 	// if (!cu_spot) return world;
 	if (!cu_spot)
 	{
@@ -340,7 +332,7 @@ int cu_LoopIntermissions ()
 		// cu_last = cu_spot;
 		cu_last = cu_spot;
 		// cu_spot = find (cu_last, classname, "info_intermission");
-		cu_spot = QBUILTINI(qb::find, cu_last, fld::classname, QSTR(56502, "info_intermission"));
+		cu_spot = bi::find (Ent (cu_last), fld::classname, QSTRS(56502, "info_intermission")).ofs ();
 		// cu_last.enemy = cu_spot;
 		Ent (cu_last).set (&qfields::enemy, Ent (cu_spot));
 	}
@@ -404,7 +396,7 @@ s804609:
 		return cu_spot2;
 	}
 	// cu_spot = find (world, classname, "info_player_start");
-	cu_spot = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56503, "info_player_start"));
+	cu_spot = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
 	// if (cu_spot)
 	if (cu_spot)
 	{
@@ -412,7 +404,7 @@ s804609:
 		return cu_spot;
 	}
 	// cu_spot = find (world, classname, "testplayerstart");
-	cu_spot = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56504, "testplayerstart"));
+	cu_spot = bi::find (G->world, fld::classname, QSTRS(56504, "testplayerstart")).ofs ();
 	// if ( cu_spot && ( cu_spot.spawnflags & 1 ) )
 	if (cu_spot)
 	{
@@ -424,7 +416,7 @@ s804609:
 		return cu_spot;
 	}
 	// objerror ("FindIntermission: no spot");
-	QBUILTIN(qb::objerror, QSTR(56505, "FindIntermission: no spot"));
+	bi::objerror (QSTRS(56505, "FindIntermission: no spot"));
 	// return world;
 	return G->world.ofs ();
 }
@@ -478,8 +470,7 @@ void cu_move_player_to_intermission (int cu_client, int cu_spot)
 	// cu_client.flags |= cu_FL_NOTARGET;
 	Ent (cu_client).set (&qfields::flags, (float)((int)E(cu_client)->flags | (int)G->VR_HANDGUARD_MAIN_));
 	// cu_client.flags = cu_not(cu_client.flags, cu_FL_ONGROUND);
-	F(OFS_RETURN) = qc::cu_not(E(cu_client)->flags, G->FL_ONGROUND_);
-	Ent (cu_client).set (&qfields::flags, F(OFS_RETURN));
+	Ent (cu_client).set (&qfields::flags, qc::cu_not(E(cu_client)->flags, G->FL_ONGROUND_));
 	// cu_client.view_ofs = cu_VEC_ORIGIN;
 	Ent (cu_client).set (&qfields::view_ofs, G->VEC_ORIGIN_);
 	// cu_client.velocity = cu_VEC_ORIGIN;
@@ -502,7 +493,7 @@ void cu_move_player_to_intermission (int cu_client, int cu_spot)
 	// cu_client.goalentity = cu_spot;
 	Ent (cu_client).set (&qfields::goalentity, Ent (cu_spot));
 	// setorigin (cu_client, cu_spot.origin);
-	QBUILTIN(qb::setorigin, cu_client, E(cu_spot)->origin);
+	bi::setorigin (Ent (cu_client), E(cu_spot)->origin);
 	// cu_client.model = cu_string_null;
 	Ent (cu_client).set (&qfields::model, G->cu_string_null);
 	// cu_client.weaponmodel = cu_string_null;
@@ -549,7 +540,7 @@ void cu_move_players_to_intermission ()
 	// cu_spot = cu_FindIntermission();
 	cu_spot = qc::cu_FindIntermission();
 	// other = find (world, classname, "player");
-	G->other = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
+	G->other = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
 	// while (other != world)
 	for (;;)
 	{
@@ -564,7 +555,7 @@ void cu_move_players_to_intermission ()
 		// other.cu_lifetime_finished = time + 6;
 		Ent (G->other).set (&qfields::cu_lifetime_finished, G->time + 6.0f);
 		// other = find (other, classname, "player");
-		G->other = Ent (QBUILTINI(qb::find, G->other, fld::classname, QSTR(53483, "player")));
+		G->other = Ent (bi::find (G->other, fld::classname, QSTRS(53483, "player")).ofs ());
 	}
 	// }
 	// }
@@ -615,7 +606,7 @@ float cu_changelevel_check_coop ()
 		return G->TRUE_;
 	}
 	// float cu_timelimit = cvar("timelimit");
-	cu_timelimit = QBUILTINF(qb::cvar, QSTR(51116, "timelimit"));
+	cu_timelimit = bi::cvar (QSTRS(51116, "timelimit"));
 	// if (cu_timelimit <= 0) return cu_TRUE;
 	if (cu_timelimit <= 0.0f)
 	{
@@ -629,14 +620,14 @@ float cu_changelevel_check_coop ()
 		// cu_coop_time = time + cu_timelimit;
 		G->cu_coop_time = G->time + cu_timelimit;
 		// bprint("Level will end in ");
-		QBUILTIN(qb::bprint, QSTR(75952, "Level will end in "));
+		bi::bprint (QSTRS(75952, "Level will end in "));
 		// cu_bprint_int(cu_timelimit);
 		qc::cu_bprint_int(cu_timelimit);
 		// bprint(" seconds\n");
-		QBUILTIN(qb::bprint, QSTR(75953, " seconds\n"));
+		bi::bprint (QSTRS(75953, " seconds\n"));
 	}
 	// entity cu_pl = nextent(world); //player1
-	cu_pl = QBUILTINI(qb::nextent, G->world);
+	cu_pl = bi::nextent (G->world).ofs ();
 	// float cu_exited = 0;
 	cu_exited = 0.0f;
 	// while (cu_pl.flags & cu_FL_CLIENT)
@@ -651,7 +642,7 @@ float cu_changelevel_check_coop ()
 			cu_exited = cu_exited + 1.0f;
 		}
 		// cu_pl = nextent(cu_pl);
-		cu_pl = QBUILTINI(qb::nextent, cu_pl);
+		cu_pl = bi::nextent (Ent (cu_pl)).ofs ();
 	}
 	// }
 	// if (cu_exited == cu_clients)
@@ -680,9 +671,9 @@ void cu_changelevel_do ()
 	if (G->coop || G->deathmatch)
 	{
 		// bprint (other.netname);
-		QBUILTIN(qb::bprint, E(G->other)->netname.bits ());
+		bi::bprint (E(G->other)->netname);
 		// bprint (" exited the level\n");
-		QBUILTIN(qb::bprint, QSTR(56531, " exited the level\n"));
+		bi::bprint (QSTRS(56531, " exited the level\n"));
 	}
 	// cu_nextmap = self.map;
 	G->cu_nextmap = self->map;
@@ -737,10 +728,10 @@ void cu_changelevel_touch ()
 	if (G->deathmatch != 0.0f)
 	{
 		// if ((cvar("noexit") == 1) || ((cvar("noexit") == 2) && (mapname != "start")))
-		t0 = QBUILTINF(qb::cvar, QSTR(51095, "noexit")) == 1.0f;
+		t0 = bi::cvar (QSTRS(51095, "noexit")) == 1.0f;
 		if (!QI(t0))
 		{
-			t1 = QBUILTINF(qb::cvar, QSTR(51095, "noexit")) == 2.0f;
+			t1 = bi::cvar (QSTRS(51095, "noexit")) == 2.0f;
 			t1 = t1 && QCPP_SNE(G->mapname, QSTR(54065, "start"));
 		}
 		if (t0 || t1)
@@ -788,7 +779,7 @@ void cu_trigger_changelevel ()
 	if (QCPP_SNOT(self->map))
 	{
 		// objerror ("trigger_changelevel doesn't have map");
-		QBUILTIN(qb::objerror, QSTR(75954, "trigger_changelevel doesn't have map"));
+		bi::objerror (QSTRS(75954, "trigger_changelevel doesn't have map"));
 	}
 	// cu_InitTrigger ();
 	qc::cu_InitTrigger();
@@ -822,7 +813,7 @@ void cu_target_changelevel ()
 	if (QCPP_SNOT(self->map))
 	{
 		// objerror ("target_changelevel doesn't have map");
-		QBUILTIN(qb::objerror, QSTR(75955, "target_changelevel doesn't have map"));
+		bi::objerror (QSTRS(75955, "target_changelevel doesn't have map"));
 	}
 	// self.use = cu_changelevel_do;
 	self.set (&qfields::use, G->cu_changelevel_do);

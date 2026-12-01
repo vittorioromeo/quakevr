@@ -23,9 +23,11 @@ qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, defaul
   game_frames                    Quake/game/game_frames.cpp current (Misc/quakevr/game_frames.py --check, Python)
   game_fnum                      rewritten game files' fnum constants match their game_table.cpp lines
   game_types                     game_fields.h/game_globals.h's Str/Ent/Fn members as the tables type them (Misc/quakevr/game_types.py --check, Python)
+  game_bi                        Quake/game/game_bi.h as game_bi.py --gen writes it from game_bi.txt (--check, Python)
   game_gview                     Quake/game/gview/ (each game file's view of qglobals) as game_gview.py writes it (--check, Python)
   cvar_areas                     Quake/vr/cvars/ matches vr_cvars.inc (Misc/quakevr/includes/gen_cvar_areas.py --check, Python)
   tunable_areas                  Quake/vr/tunables/ matches vr_tunables.inc (Misc/quakevr/includes/gen_tunable_areas.py --check, Python)
+  gl_api                         Quake/q_glapi.h matches the GL names used (Misc/quakevr/includes/gen_q_glapi.py --check, Python)
   all [--qchash H] [--times]     every check at once, a thread each; prints each failing check's last lines and a
                                  "... FAILED" line, in a fixed order; exit 1 when one fails (the FGD check only warns)
 ```

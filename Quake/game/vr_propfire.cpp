@@ -18,11 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int weapondrawnpose = 95;
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -50,6 +45,7 @@ using game::Ent;
 // the stuck gun's model, left on the empty hand by End, drew a second gun in the hand (a ghost that could not fire, kept
 // after letting go). End puts the hand's own back, as it does its weapon, flags, record and frame.
 int pfireHandModel[2]{0, 0};
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -145,7 +141,7 @@ glm::vec3 VR_PropFire_Muzzle (int w)
 	glm::vec3 m;
 	bool t0;
 	// vector m = weapondrawnpose(w, 0, 6);
-	m = QBUILTINV(qb::weapondrawnpose, w, 0.0f, 6.0f);
+	m = bi::weapondrawnpose (Ent (w), 0.0f, 6.0f);
 	// vr_pfire_dir = m - w.origin;
 	G->vr_pfire_dir = m - E(w)->origin;
 	// if(vlen(vr_pfire_dir) > 1)
@@ -166,7 +162,7 @@ glm::vec3 VR_PropFire_Muzzle (int w)
 		return m;
 	}
 	// makevectors(w.angles);
-	QBUILTIN(qb::makevectors, E(w)->angles);
+	bi::makevectors (E(w)->angles);
 	// vr_pfire_dir = v_forward;
 	G->vr_pfire_dir = G->v_forward;
 	// return m;
@@ -254,7 +250,7 @@ void VR_PropFire_Begin (int w, float xHand)
 	// vector m = VR_PropFire_Muzzle(w);
 	m = qc::VR_PropFire_Muzzle(w);
 	// vector a = vectoangles(vr_pfire_dir);
-	a = QBUILTINV(qb::vectoangles, G->vr_pfire_dir);
+	a = bi::vectoangles (G->vr_pfire_dir);
 	// a_x = -a_x; // (a view's pitch, as the hands')
 	a.x = 0.0f - a.x;
 	// VR_PropFire_SetHandPlace(p, xHand, w.origin, a, a, m);
@@ -425,15 +421,13 @@ void VR_PropFire_End (int w, float xHand)
 	if (xHand == G->cVR_OffHand)
 	{
 		// p.currentammo2 = WeaponIdToAmmoId(vr_pfire_wid, vr_pfire_flags);
-		F(OFS_RETURN) = qc::WeaponIdToAmmoId(G->vr_pfire_wid, G->vr_pfire_flags);
-		Ent (p).set (&qfields::currentammo2, F(OFS_RETURN));
+		Ent (p).set (&qfields::currentammo2, qc::WeaponIdToAmmoId(G->vr_pfire_wid, G->vr_pfire_flags));
 		// else
 		// p.currentammo = WeaponIdToAmmoId(vr_pfire_wid, vr_pfire_flags);
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::WeaponIdToAmmoId(G->vr_pfire_wid, G->vr_pfire_flags);
-		Ent (p).set (&qfields::currentammo, F(OFS_RETURN));
+		Ent (p).set (&qfields::currentammo, qc::WeaponIdToAmmoId(G->vr_pfire_wid, G->vr_pfire_flags));
 		// updateAmmoCounters();
 	}
 	qc::updateAmmoCounters();
@@ -710,8 +704,8 @@ float VR_PropFire_Frame (float xHand)
 		if (QI(t8))
 		{
 			// weapondrawnpose(w, 0, 6), vr_pfire_dir));
-			QBUILTIN(qb::weapondrawnpose, w, 0.0f, 6.0f);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58402, "propfire: %s fired where it is (hand %g, from %v along %v)\n"), E(w)->netname.bits (), xHand, QV(OFS_RETURN), G->vr_pfire_dir));
+			bi::weapondrawnpose (Ent (w), 0.0f, 6.0f);
+			bi::dprint (bi::sprintf (QSTRS(58402, "propfire: %s fired where it is (hand %g, from %v along %v)\n"), E(w)->netname.bits (), xHand, QV(OFS_RETURN), G->vr_pfire_dir));
 		}
 		// return TRUE;
 	}

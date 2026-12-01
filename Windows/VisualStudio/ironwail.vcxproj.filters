@@ -411,6 +411,9 @@
     <ClInclude Include="..\..\Quake\q_gl.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\q_glapi.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\q_gltypes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1635,6 +1638,12 @@
     <ClCompile Include="..\..\Quake\game\frikbot\bot_way.cpp">
       <Filter>Game</Filter>
     </ClCompile>
+    <ClInclude Include="..\..\Quake\game\game_bi.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\game\game_bicore.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\game\game_consts.h">
       <Filter>Game</Filter>
     </ClInclude>

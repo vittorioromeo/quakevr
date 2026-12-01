@@ -30,9 +30,8 @@ namespace
 {
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int nextent = 41;
 } // namespace qb
+namespace bi = game::bi;
 
 using game::Ent;
 using game::Str;
@@ -168,7 +167,7 @@ void startCase (int i)
 	p.set (&qfields::ammo_nails, 200.0f);
 	qc::VRSetHandEmpty (p.ofs (), handMain);
 	qc::W_SetCurrentAmmoFor (handMain);
-	QBUILTIN (qb::setorigin, p, G->vr_eh_home);
+	bi::setorigin (p, G->vr_eh_home);
 	if (offGrip ())
 	{
 		G->vr_eh_givecmd = Str::engine ("echo propbayonet: the gun carried as taken\n"); // (VR_EH_Blow gives nothing)
@@ -195,7 +194,7 @@ void dropFrame ()
 int lyingGun ()
 {
 	QCPP_VM ();
-	for (int e = QBUILTINI (qb::nextent, G->world); e; e = QBUILTINI (qb::nextent, e))
+	for (int e = bi::nextent (G->world).ofs (); e; e = bi::nextent (Ent (e)).ofs ())
 	{
 		if (E (e)->weaponinst.ofs () == pb.rec && !ZA_STRCMP (E (e)->classname.c_str (), "thrown_weapon"))
 			return e;
@@ -224,7 +223,7 @@ void landFrame ()
 	// (the mock's arm is short: the player stepped up to it, as vr_attach_test's pick-up)
 	const float yaw = p->angles.y * 0.0174532924f;
 	const glm::vec3 to (E (g)->origin.x - qbi::cos (yaw) * 24.0f, E (g)->origin.y - qbi::sin (yaw) * 24.0f, p->origin.z);
-	QBUILTIN (qb::setorigin, p, to);
+	bi::setorigin (p, to);
 	pb.frames = 0;
 	pb.step = Step::Reach;
 }

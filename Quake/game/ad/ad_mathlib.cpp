@@ -16,8 +16,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int vectoyaw = 12;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -63,6 +61,7 @@ constexpr int ad_mathlib_vectoangles = 9728;
 constexpr int ad_mathlib_makevectors = 9729;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -137,7 +136,7 @@ float ad_mathlib_sin (float ad_num)
 	// ad_ang = '0 1 0' * ad_num;
 	ad_ang = glm::vec3(0.0f, 1.0f, 0.0f) * ad_num;
 	// makevectors(ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_num = v_forward_y;
 	ad_num = G->v_forward.y;
 	// v_forward = ad_vf;
@@ -165,7 +164,7 @@ float ad_mathlib_cos (float ad_num)
 	// ad_ang = '0 1 0' * ad_num;
 	ad_ang = glm::vec3(0.0f, 1.0f, 0.0f) * ad_num;
 	// makevectors(ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_num = v_forward_x;
 	ad_num = G->v_forward.x;
 	// v_forward = ad_vf;
@@ -234,8 +233,7 @@ float ad_mathlib_pow (float ad_a, float ad_b)
 	if (qbi::fabs(qbi::rint(ad_b) - ad_b) <= G->ad_mathlib_accuracy)
 	{
 		// return ad_mathlib_fast_pow(ad_a, rint(ad_b));
-		F(OFS_RETURN) = qbi::rint(ad_b);
-		return qc::ad_mathlib_fast_pow(ad_a, F(OFS_RETURN));
+		return qc::ad_mathlib_fast_pow(ad_a, qbi::rint(ad_b));
 	}
 	// ad_f = (ad_a - 1) / (ad_a + 1);
 	ad_f = (ad_a - 1.0f) / (ad_a + 1.0f);
@@ -551,10 +549,8 @@ float ad_mathlib_min6 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 	const FnFrame frame (fnum::ad_mathlib_min6);
 	float t0;
 	// return ad_mathlib_min(ad_mathlib_min3(ad_a,ad_b,ad_c), ad_mathlib_min3(ad_d,ad_e,ad_f));
-	F(OFS_RETURN) = qc::ad_mathlib_min3(ad_a, ad_b, ad_c);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::ad_mathlib_min3(ad_d, ad_e, ad_f);
-	return qc::ad_mathlib_min(t0, F(OFS_RETURN));
+	t0 = qc::ad_mathlib_min3(ad_a, ad_b, ad_c);
+	return qc::ad_mathlib_min(t0, qc::ad_mathlib_min3(ad_d, ad_e, ad_f));
 }
 
 // ad/ad_mathlib.qc:388
@@ -564,10 +560,8 @@ float ad_mathlib_min7 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 	const FnFrame frame (fnum::ad_mathlib_min7);
 	float t0;
 	// return ad_mathlib_min3(ad_mathlib_min3(ad_a,ad_b,ad_c), ad_mathlib_min3(ad_d,ad_e,ad_f), ad_g);
-	F(OFS_RETURN) = qc::ad_mathlib_min3(ad_a, ad_b, ad_c);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::ad_mathlib_min3(ad_d, ad_e, ad_f);
-	return qc::ad_mathlib_min3(t0, F(OFS_RETURN), ad_g);
+	t0 = qc::ad_mathlib_min3(ad_a, ad_b, ad_c);
+	return qc::ad_mathlib_min3(t0, qc::ad_mathlib_min3(ad_d, ad_e, ad_f), ad_g);
 }
 
 // ad/ad_mathlib.qc:392
@@ -577,12 +571,9 @@ float ad_mathlib_min8 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 	const FnFrame frame (fnum::ad_mathlib_min8);
 	float t0, t1;
 	// return ad_mathlib_min3(ad_mathlib_min3(ad_a,ad_b,ad_c), ad_mathlib_min3(ad_d,ad_e,ad_f), ad_mathlib_min(ad_g, ad_h));
-	F(OFS_RETURN) = qc::ad_mathlib_min3(ad_a, ad_b, ad_c);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::ad_mathlib_min3(ad_d, ad_e, ad_f);
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::ad_mathlib_min(ad_g, ad_h);
-	return qc::ad_mathlib_min3(t0, t1, F(OFS_RETURN));
+	t0 = qc::ad_mathlib_min3(ad_a, ad_b, ad_c);
+	t1 = qc::ad_mathlib_min3(ad_d, ad_e, ad_f);
+	return qc::ad_mathlib_min3(t0, t1, qc::ad_mathlib_min(ad_g, ad_h));
 }
 
 // ad/ad_mathlib.qc:401
@@ -648,10 +639,8 @@ float ad_mathlib_max6 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 	const FnFrame frame (fnum::ad_mathlib_max6);
 	float t0;
 	// return ad_mathlib_max(ad_mathlib_max3(ad_a,ad_b,ad_c), ad_mathlib_max3(ad_d,ad_e,ad_f));
-	F(OFS_RETURN) = qc::ad_mathlib_max3(ad_a, ad_b, ad_c);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::ad_mathlib_max3(ad_d, ad_e, ad_f);
-	return qc::ad_mathlib_max(t0, F(OFS_RETURN));
+	t0 = qc::ad_mathlib_max3(ad_a, ad_b, ad_c);
+	return qc::ad_mathlib_max(t0, qc::ad_mathlib_max3(ad_d, ad_e, ad_f));
 }
 
 // ad/ad_mathlib.qc:437
@@ -661,10 +650,8 @@ float ad_mathlib_max7 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 	const FnFrame frame (fnum::ad_mathlib_max7);
 	float t0;
 	// return ad_mathlib_max3(ad_mathlib_max3(ad_a,ad_b,ad_c), ad_mathlib_max3(ad_d,ad_e,ad_f), ad_g);
-	F(OFS_RETURN) = qc::ad_mathlib_max3(ad_a, ad_b, ad_c);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::ad_mathlib_max3(ad_d, ad_e, ad_f);
-	return qc::ad_mathlib_max3(t0, F(OFS_RETURN), ad_g);
+	t0 = qc::ad_mathlib_max3(ad_a, ad_b, ad_c);
+	return qc::ad_mathlib_max3(t0, qc::ad_mathlib_max3(ad_d, ad_e, ad_f), ad_g);
 }
 
 // ad/ad_mathlib.qc:441
@@ -674,12 +661,9 @@ float ad_mathlib_max8 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 	const FnFrame frame (fnum::ad_mathlib_max8);
 	float t0, t1;
 	// return ad_mathlib_max3(ad_mathlib_max3(ad_a,ad_b,ad_c), ad_mathlib_max3(ad_d,ad_e,ad_f), ad_mathlib_max(ad_g, ad_h));
-	F(OFS_RETURN) = qc::ad_mathlib_max3(ad_a, ad_b, ad_c);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::ad_mathlib_max3(ad_d, ad_e, ad_f);
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::ad_mathlib_max(ad_g, ad_h);
-	return qc::ad_mathlib_max3(t0, t1, F(OFS_RETURN));
+	t0 = qc::ad_mathlib_max3(ad_a, ad_b, ad_c);
+	t1 = qc::ad_mathlib_max3(ad_d, ad_e, ad_f);
+	return qc::ad_mathlib_max3(t0, t1, qc::ad_mathlib_max(ad_g, ad_h));
 }
 
 // ad/ad_mathlib.qc:450
@@ -799,7 +783,7 @@ float ad_mathlib_tan (float ad_theta)
 	// ad_ang_y = ad_theta; //assign theta to the yaw to simplify reasoning
 	ad_ang.y = ad_theta;
 	// makevectors(ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// return v_forward_y / v_forward_x;
 	return G->v_forward.y / G->v_forward.x;
 }
@@ -817,7 +801,7 @@ float ad_mathlib_atan2 (float y, float x)
 	// ad_ang_y = y;
 	ad_ang.y = y;
 	// return vectoyaw(ad_ang);
-	return QBUILTINF(qb::vectoyaw, ad_ang);
+	return bi::vectoyaw (ad_ang);
 }
 
 // ad/ad_mathlib.qc:580

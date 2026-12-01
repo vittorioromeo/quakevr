@@ -22,9 +22,6 @@ constexpr int angles_z = 21;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -166,6 +163,7 @@ constexpr int cu_player_die_ax9 = 22317;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -373,7 +371,7 @@ void cu_player_axe1 ()
 	const FnFrame frame (fnum::cu_player_axe1);
 	// void() cu_player_axe1 = [$axatt1, cu_player_axe2 ] {cu_W_AxeWhiffSound();}
 	QCPP_STATE(119.0f, G->cu_player_axe2);
-	QCPP_CALL(797952, 0, qct::cu_W_AxeWhiffSound);
+	qc::cu_W_AxeWhiffSound ();
 }
 
 // copper/cu_player.qc:142
@@ -438,7 +436,7 @@ void cu_player_axeb1 ()
 	const FnFrame frame (fnum::cu_player_axeb1);
 	// void() cu_player_axeb1 = [$axattb1, cu_player_axeb2 ] {cu_W_AxeWhiffSound();}
 	QCPP_STATE(125.0f, G->cu_player_axeb2);
-	QCPP_CALL(797986, 0, qct::cu_W_AxeWhiffSound);
+	qc::cu_W_AxeWhiffSound ();
 }
 
 // copper/cu_player.qc:149
@@ -503,7 +501,7 @@ void cu_player_axec1 ()
 	const FnFrame frame (fnum::cu_player_axec1);
 	// void() cu_player_axec1 = [$axattc1, cu_player_axec2 ] {cu_W_AxeWhiffSound();}
 	QCPP_STATE(131.0f, G->cu_player_axec2);
-	QCPP_CALL(798020, 0, qct::cu_W_AxeWhiffSound);
+	qc::cu_W_AxeWhiffSound ();
 }
 
 // copper/cu_player.qc:156
@@ -568,7 +566,7 @@ void cu_player_axed1 ()
 	const FnFrame frame (fnum::cu_player_axed1);
 	// void() cu_player_axed1 = [$axattd1, cu_player_axed2 ] {cu_W_AxeWhiffSound();}
 	QCPP_STATE(137.0f, G->cu_player_axed2);
-	QCPP_CALL(798054, 0, qct::cu_W_AxeWhiffSound);
+	qc::cu_W_AxeWhiffSound ();
 }
 
 // copper/cu_player.qc:163
@@ -1001,8 +999,7 @@ void cu_PainSound ()
 	if (self->cu_pain_finished > G->time)
 	{
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_AXEHITME );
-		F(OFS_RETURN) = qc::cu_not(self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		self.set (&qfields::cu_customflags, F(OFS_RETURN));
+		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// return;
 		return;
 	}
@@ -1012,8 +1009,7 @@ void cu_PainSound ()
 	if ((float)((int)self->cu_customflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_AXEHITME );
-		F(OFS_RETURN) = qc::cu_not(self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		self.set (&qfields::cu_customflags, F(OFS_RETURN));
+		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		// sound (self, cu_CHAN_VOICE, "player/axhit1.wav", 1, cu_ATTN_NORM);
 		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61173, "player/axhit1.wav"), 1.0f, G->TRUE_);
 		// return;
@@ -1220,7 +1216,7 @@ void cu_DeathBubblesSpawn ()
 	if (E(self->owner)->waterlevel < 3.0f)
 	{
 		// remove(self); // remove bubble spawner
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1236,7 +1232,7 @@ void cu_DeathBubblesSpawn ()
 	if (self->cu_air_finished >= self->cu_bubble_count)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// }
 }
@@ -1249,9 +1245,9 @@ void cu_DeathBubbles (float cu_num_bubbles)
 	const Ent self = game::self ();
 	int cu_bubble_spawner;
 	// cu_bubble_spawner = spawn();
-	cu_bubble_spawner = QBUILTINI(qb::spawn);
+	cu_bubble_spawner = bi::spawn ().ofs ();
 	// setorigin (cu_bubble_spawner, self.origin);
-	QBUILTIN(qb::setorigin, cu_bubble_spawner, self->origin);
+	bi::setorigin (Ent (cu_bubble_spawner), self->origin);
 	// cu_bubble_spawner.movetype = cu_MOVETYPE_NONE;
 	Ent (cu_bubble_spawner).set (&qfields::movetype, 0.0f);
 	// cu_bubble_spawner.solid = cu_SOLID_NOT;
@@ -1421,8 +1417,7 @@ void cu_PlayerDie ()
 	// self.modelindex = cu_modelindex_player; // don't use eyes
 	self.set (&qfields::modelindex, G->cu_modelindex_player);
 	// self.items = cu_not(self.items, cu_IT_INVISIBILITY | cu_IT_INVULNERABILITY | cu_IT_SUIT | cu_IT_QUAD);
-	F(OFS_RETURN) = qc::cu_not(self->items, 7864320.0f);
-	self.set (&qfields::items, F(OFS_RETURN));
+	self.set (&qfields::items, qc::cu_not(self->items, 7864320.0f));
 	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
 	// cu_clientsAlive -= 1;
@@ -1646,7 +1641,7 @@ void cu_player_diea11 ()
 	const FnFrame frame (fnum::cu_player_diea11);
 	// void() cu_player_diea11 = [ $deatha11, cu_player_diea11 ] {cu_PlayerDead();}
 	QCPP_STATE(60.0f, G->cu_player_diea11);
-	QCPP_CALL(798757, 0, qct::cu_PlayerDead);
+	qc::cu_PlayerDead ();
 }
 
 // copper/cu_player.qc:562
@@ -1728,7 +1723,7 @@ void cu_player_dieb9 ()
 	const FnFrame frame (fnum::cu_player_dieb9);
 	// void() cu_player_dieb9 = [ $deathb9, cu_player_dieb9 ] {cu_PlayerDead();}
 	QCPP_STATE(69.0f, G->cu_player_dieb9);
-	QCPP_CALL(798776, 0, qct::cu_PlayerDead);
+	qc::cu_PlayerDead ();
 }
 
 // copper/cu_player.qc:572
@@ -1864,7 +1859,7 @@ void cu_player_diec15 ()
 	const FnFrame frame (fnum::cu_player_diec15);
 	// void() cu_player_diec15 = [ $deathc15, cu_player_diec15 ] {cu_PlayerDead();}
 	QCPP_STATE(84.0f, G->cu_player_diec15);
-	QCPP_CALL(798807, 0, qct::cu_PlayerDead);
+	qc::cu_PlayerDead ();
 }
 
 // copper/cu_player.qc:588
@@ -1946,7 +1941,7 @@ void cu_player_died9 ()
 	const FnFrame frame (fnum::cu_player_died9);
 	// void() cu_player_died9 = [ $deathd9, cu_player_died9 ] {cu_PlayerDead();}
 	QCPP_STATE(93.0f, G->cu_player_died9);
-	QCPP_CALL(798826, 0, qct::cu_PlayerDead);
+	qc::cu_PlayerDead ();
 }
 
 // copper/cu_player.qc:598
@@ -2028,7 +2023,7 @@ void cu_player_diee9 ()
 	const FnFrame frame (fnum::cu_player_diee9);
 	// void() cu_player_diee9 = [ $deathe9, cu_player_diee9 ] {cu_PlayerDead();}
 	QCPP_STATE(102.0f, G->cu_player_diee9);
-	QCPP_CALL(798845, 0, qct::cu_PlayerDead);
+	qc::cu_PlayerDead ();
 }
 
 // copper/cu_player.qc:608
@@ -2110,7 +2105,7 @@ void cu_player_die_ax9 ()
 	const FnFrame frame (fnum::cu_player_die_ax9);
 	// void() cu_player_die_ax9 = [ $axdeth9, cu_player_die_ax9 ] {cu_PlayerDead();}
 	QCPP_STATE(49.0f, G->cu_player_die_ax9);
-	QCPP_CALL(798864, 0, qct::cu_PlayerDead);
+	qc::cu_PlayerDead ();
 }
 } // namespace qc
 

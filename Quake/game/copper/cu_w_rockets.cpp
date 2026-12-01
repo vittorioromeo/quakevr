@@ -19,9 +19,6 @@ constexpr int punchangle_x = 25;
 } // namespace fld
 namespace qb
 {
-constexpr int pointcontents = 36;
-constexpr int remove = 14;
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +34,7 @@ constexpr int cu_W_FireGrenade = 22108;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -151,11 +149,10 @@ void cu_T_MissileTouch ()
 		return;
 	}
 	// if (pointcontents(self.origin) == cu_CONTENT_SKY)
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -188,7 +185,7 @@ void cu_W_FireRocket ()
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 793759, -2.0f);
 	// makevectors (self.v_angle);
-	QBUILTIN(qb::makevectors, self->v_angle);
+	bi::makevectors (self->v_angle);
 	// cu_loc = self.origin + v_forward * 8 + '0 0 16';
 	cu_loc = (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 	// cu_missile = cu_launch_rocket( cu_loc, v_forward * 1000 );
@@ -211,7 +208,7 @@ void cu_GrenadeExplode ()
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(793781, 5, qct::cu_T_RadiusDamage);
 	// cu_BecomeExplosion ();
-	QCPP_CALL(793782, 0, qct::cu_BecomeExplosion);
+	qc::cu_BecomeExplosion ();
 	// }
 }
 
@@ -275,7 +272,7 @@ void cu_W_FireGrenade ()
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 793825, -2.0f);
 	// makevectors (self.v_angle);
-	QBUILTIN(qb::makevectors, self->v_angle);
+	bi::makevectors (self->v_angle);
 	// cu_base = 200;
 	cu_base = 200.0f;
 	// if (self.v_angle_x)

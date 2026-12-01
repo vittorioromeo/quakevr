@@ -32,17 +32,6 @@ constexpr int cu_oldenemy = 4289;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int remove = 14;
-constexpr int makevectors = 2;
-constexpr int vtos = 24;
-constexpr int objerror = 10;
-constexpr int precache_model2 = 51;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -98,6 +87,7 @@ constexpr int cu_misc_teleporttrain = 22562;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -112,12 +102,12 @@ float cu_plat_try_find_trigger ()
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int cu_t, t0;
 	// cu_t = find (world, targetname, self.target);
-	cu_t = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
+	cu_t = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// if (!cu_t)
 	if (!cu_t)
 	{
 		// dprint("plat with unmatched target\n");
-		QBUILTIN(qb::dprint, QSTR(75976, "plat with unmatched target\n"));
+		bi::dprint (QSTRS(75976, "plat with unmatched target\n"));
 		// return cu_FALSE;
 		return 0.0f;
 	}
@@ -135,7 +125,7 @@ float cu_plat_try_find_trigger ()
 	if (QF(t0) && QF(t1))
 	{
 		// dprint("plat targets a non-trigger\n");
-		QBUILTIN(qb::dprint, QSTR(75978, "plat targets a non-trigger\n"));
+		bi::dprint (QSTRS(75978, "plat targets a non-trigger\n"));
 		// return cu_FALSE;
 		return 0.0f;
 	}
@@ -172,7 +162,7 @@ void cu_plat_spawn_inside_trigger ()
 	if (QI(QCPP_SNE(self->target, G->cu_string_null)))
 	{
 		// dprint("overriding plat trigger\n");
-		QBUILTIN(qb::dprint, QSTR(75980, "overriding plat trigger\n"));
+		bi::dprint (QSTRS(75980, "overriding plat trigger\n"));
 		// if (cu_plat_try_find_trigger())
 		t6 = QI(qc::cu_plat_try_find_trigger() != 0.0f);
 		if (t6)
@@ -182,7 +172,7 @@ void cu_plat_spawn_inside_trigger ()
 		}
 		// cu_t = spawn();
 	}
-	cu_t = QBUILTINI(qb::spawn);
+	cu_t = bi::spawn ().ofs ();
 	// cu_high = cu_max(self.pos1_z, self.pos2_z) + self.maxs_z;
 	F(OFS_RETURN) = qc::cu_max(self->pos1.z, self->pos2.z);
 	cu_high = F(OFS_RETURN) + self->maxs.z;
@@ -226,7 +216,7 @@ void cu_plat_spawn_inside_trigger ()
 	}
 	Ent (cu_t).set (&qfields::solid, G->TRUE_);
 	// setsize (cu_t, cu_tmin, cu_tmax);
-	QBUILTIN(qb::setsize, cu_t, cu_tmin, cu_tmax);
+	bi::setsize (Ent (cu_t), cu_tmin, cu_tmax);
 	// cu_t.touch = cu_plat_center_touch;
 	Ent (cu_t).set (&qfields::touch, G->cu_plat_center_touch);
 	// cu_t.think = cu_SUB_Null;
@@ -370,7 +360,7 @@ float cu_plat_check_other_clients ()
 		frame.loop ();
 		if (!(cu_cl < G->cu_clients)) break;
 		// cu_pl = find(cu_pl, classname, "player");
-		cu_pl = QBUILTINI(qb::find, cu_pl, fld::classname, QSTR(53483, "player"));
+		cu_pl = bi::find (Ent (cu_pl), fld::classname, QSTRS(53483, "player")).ofs ();
 		// if (!cu_pl) break;
 		if (!cu_pl)
 		{
@@ -394,8 +384,7 @@ float cu_plat_check_other_clients ()
 		if (t0)
 		{
 			// normalize(other.origin - cu_pl.origin) * cu_pl.velocity > -100 ) // not moving away
-			QSETV(OFS_RETURN, qbi::normalize(E(G->other)->origin - E(cu_pl)->origin));
-			t1 = qdot(QV(OFS_RETURN), E(cu_pl)->velocity) > -100.0f;
+			t1 = qdot(qbi::normalize(E(G->other)->origin - E(cu_pl)->origin), E(cu_pl)->velocity) > -100.0f;
 		}
 		if (t0 && t1)
 		{
@@ -505,7 +494,7 @@ void cu_plat_crush ()
 		return;
 	}
 	// dprint("plat_crush: bad self.state\n");
-	QBUILTIN(qb::dprint, QSTR(56759, "plat_crush: bad self.state\n"));
+	bi::dprint (QSTRS(56759, "plat_crush: bad self.state\n"));
 	// }
 }
 
@@ -544,7 +533,7 @@ void cu_plat_use ()
 	if (self->state != G->VR_ATT_DAGGER_)
 	{
 		// dprint("plat_use: not in up state\n");
-		QBUILTIN(qb::dprint, QSTR(75981, "plat_use: not in up state\n"));
+		bi::dprint (QSTRS(75981, "plat_use: not in up state\n"));
 	}
 	// cu_plat_go_down();
 	qc::cu_plat_go_down();
@@ -569,8 +558,7 @@ void cu_plat_lock (float cu_unlock)
 			self.set (&qfields::use, G->cu_plat_use);
 		}
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_LOCKED);
-		F(OFS_RETURN) = qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-		self.set (&qfields::cu_customflags, F(OFS_RETURN));
+		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 		// }
 		return;
 	}
@@ -602,7 +590,7 @@ void cu_plat_finalize ()
 	if (QF(t0) && t1)
 	{
 		// setorigin (self, self.pos1);
-		QBUILTIN(qb::setorigin, G->self, self->pos1);
+		bi::setorigin (G->self, self->pos1);
 		// self.state = cu_STATE_UP;
 		self.set (&qfields::state, G->VR_ATT_DAGGER_);
 		// self.use = cu_plat_use;
@@ -611,7 +599,7 @@ void cu_plat_finalize ()
 		return;
 	}
 	// setorigin (self, self.pos2);
-	QBUILTIN(qb::setorigin, G->self, self->pos2);
+	bi::setorigin (G->self, self->pos2);
 	// self.state = cu_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// }
@@ -711,11 +699,11 @@ void cu_func_plat ()
 	// self.movetype = cu_MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize (self, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// if (!self.speed)
 	if (!QI(self->speed))
 	{
@@ -729,8 +717,7 @@ void cu_func_plat ()
 		self.set (&qfields::wait, 3.0f);
 	}
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 1.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 1.0f));
 	// if (!self.height)
 	if (!QI(self->height))
 	{
@@ -759,7 +746,7 @@ void cu_func_plat ()
 	if (!QI(self->height))
 	{
 		// dprint("\bwarning:\b func_plat had 0 height - are you using lip correctly?");
-		QBUILTIN(qb::dprint, QSTR(75982, "........ func_plat had 0 height - are you using lip correctl..."));
+		bi::dprint (QSTRS(75982, "........ func_plat had 0 height - are you using lip correctl..."));
 		// self.height = self.size_z;
 		t1 = QCPP_ADDRESS(G->self, fld::height, 806158);
 		QCPP_STOREP(t1, QI(self->size.z));
@@ -866,10 +853,10 @@ void cu_flytrain_ghost_die ()
 	}
 	else
 	{
-		QBUILTIN(qb::remove, self->owner.bits ());
+		bi::remove (self->owner);
 		// remove(self);
 	}
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// }
 }
 
@@ -982,7 +969,7 @@ void cu_flytrain_think ()
 		// self.cu_buddy.teleport_time = 0;
 		Ent (self->cu_buddy).set (&qfields::teleport_time, 0.0f);
 		// setorigin(self, self.cu_buddy.origin - self.movedir);
-		QBUILTIN(qb::setorigin, G->self, E(self->cu_buddy)->origin - self->movedir);
+		bi::setorigin (G->self, E(self->cu_buddy)->origin - self->movedir);
 		// self.velocity = self.cu_buddy.velocity;
 		v0 = E(self->cu_buddy)->velocity;
 		self.set (&qfields::velocity, v0);
@@ -1004,7 +991,7 @@ void cu_flytrain_think ()
 		// cu_ang_z = cu_d * 180;
 		cu_ang.z = cu_d * 180.0f;
 		// makevectors(cu_ang);
-		QBUILTIN(qb::makevectors, cu_ang);
+		bi::makevectors (cu_ang);
 		// self.pos1 = v_forward * self.cu_width * cu_d;
 		v0 = (G->v_forward * self->cu_width) * cu_d;
 		self.set (&qfields::pos1, v0);
@@ -1032,7 +1019,7 @@ void cu_flytrain_init ()
 	const FnFrame frame (fnum::cu_flytrain_init);
 	const Ent self = game::self ();
 	// setorigin (self, self.cu_buddy.origin - self.movedir);
-	QBUILTIN(qb::setorigin, G->self, E(self->cu_buddy)->origin - self->movedir);
+	bi::setorigin (G->self, E(self->cu_buddy)->origin - self->movedir);
 	// self.think = cu_flytrain_think;
 	self.set (&qfields::think, G->cu_flytrain_think);
 	// cu_flytrain_think();
@@ -1049,15 +1036,13 @@ void cu_flytrain_setup ()
 	int t0;
 	glm::vec3 v0;
 	// self.cu_buddy = spawn();
-	QBUILTIN(qb::spawn);
-	self.set (&qfields::cu_buddy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::cu_buddy, bi::spawn ());
 	// self.cu_buddy.spawnflags = self.spawnflags | cu_TRAIN_INHERIT | cu_TRAIN_SMOOTHSPEED; // flytrains always inherit speed
 	Ent (self->cu_buddy).set (&qfields::spawnflags, (float)((int)(float)((int)self->spawnflags | (int)G->TRUE_) | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// self.cu_buddy.speed = self.speed;
 	Ent (self->cu_buddy).set (&qfields::speed, self->speed);
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 2);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 2.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 2.0f));
 	// if (!self.cu_dmgtime)
 	if (!QI(self->cu_dmgtime))
 	{
@@ -1076,14 +1061,12 @@ void cu_flytrain_setup ()
 	if (QCPP_SNOT(self->target))
 	{
 		// cu_dprint3("flytrain without a target at ", vtos(self.origin + self.movedir), " will hover in place\n");
-		QBUILTIN(qb::vtos, self->origin + self->movedir);
-		qc::cu_dprint3(QSTR(75983, "flytrain without a target at "), QI(F(OFS_RETURN)), QSTR(75984, " will hover in place\n"));
+		qc::cu_dprint3(QSTR(75983, "flytrain without a target at "), QI(bi::vtos (self->origin + self->movedir).bits ()), QSTR(75984, " will hover in place\n"));
 		// self.cu_buddy.enemy = spawn();
 		t0 = self->cu_buddy.ofs ();
-		QBUILTIN(qb::spawn);
-		Ent (t0).set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		Ent (t0).set (&qfields::enemy, bi::spawn ());
 		// setorigin(self.cu_buddy.enemy, self.origin + self.movedir);
-		QBUILTIN(qb::setorigin, E(self->cu_buddy)->enemy.bits (), self->origin + self->movedir);
+		bi::setorigin (E(self->cu_buddy)->enemy, self->origin + self->movedir);
 		// self.cu_buddy.enemy.classname = "path_corner";
 		Ent (E(self->cu_buddy)->enemy).set (&qfields::classname, game::Str (QSTR(55363, "path_corner")));
 		// self.cu_buddy.enemy.wait = -1;
@@ -1104,18 +1087,15 @@ void cu_flytrain_setup ()
 	// self.cu_buddy.cu_th_melee = cu_flytrain_ghost_die;
 	Ent (self->cu_buddy).set (&qfields::cu_th_melee, G->cu_flytrain_ghost_die);
 	// self.cu_width = cu_zeroconvertdefault(self.cu_width, 8);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->cu_width, 8.0f);
-	self.set (&qfields::cu_width, F(OFS_RETURN));
+	self.set (&qfields::cu_width, qc::cu_zeroconvertdefault(self->cu_width, 8.0f));
 	// self.height = cu_zeroconvertdefault(self.height, 8);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->height, 8.0f);
-	self.set (&qfields::height, F(OFS_RETURN));
+	self.set (&qfields::height, qc::cu_zeroconvertdefault(self->height, 8.0f));
 	// self.max_health = 0;
 	self.set (&qfields::max_health, 0.0f);
 	// self.blocked = cu_flytrain_blocked;
 	self.set (&qfields::blocked, G->cu_flytrain_blocked);
 	// self.solid = cu_zeroconvertdefault(self.solid, cu_SOLID_BSP);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	self.set (&qfields::solid, F(OFS_RETURN));
+	self.set (&qfields::solid, qc::cu_zeroconvertdefault(self->solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// if (!self.solid)
 	if (!QI(self->solid))
 	{
@@ -1193,13 +1173,13 @@ void cu_func_flytrain ()
 		return;
 	}
 	// dprint("in flytrain\n");
-	QBUILTIN(qb::dprint, QSTR(75986, "in flytrain\n"));
+	bi::dprint (QSTRS(75986, "in flytrain\n"));
 	// cu_precache_model_safe(self.model);
 	qc::cu_precache_model_safe(QI(self->model.bits ()));
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize (self, self.mins , self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// self.movedir = (self.mins + self.maxs) * 0.5;
 	self.set (&qfields::movedir, (self->mins + self->maxs) * 0.5f);
 	// cu_flytrain_setup();
@@ -1237,9 +1217,9 @@ void cu_func_flytrain_point ()
 	// cu_precache_model_safe(self.model);
 	qc::cu_precache_model_safe(QI(self->model.bits ()));
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize (self, self.mins , self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// self.classname = "func_flytrain";
 	self.set (&qfields::classname, game::Str (QSTR(75987, "func_flytrain")));
 	// self.movedir = '0 0 0';
@@ -1298,8 +1278,7 @@ void cu_train_lock (float cu_unlock)
 	if (cu_unlock != 0.0f)
 	{
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_LOCKED);
-		F(OFS_RETURN) = qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-		self.set (&qfields::cu_customflags, F(OFS_RETURN));
+		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 		// if (self.max_health)
 		if (!(self->max_health != 0.0f)) goto s806651;
 		// self.health = self.max_health;
@@ -1513,7 +1492,7 @@ void cu_train_next ()
 	if (!cu_corner)
 	{
 		// dprint("train_next: no next target\n");
-		QBUILTIN(qb::dprint, QSTR(75988, "train_next: no next target\n"));
+		bi::dprint (QSTRS(75988, "train_next: no next target\n"));
 		// if (self.cu_th_melee)
 		if (E(G->self)->cu_th_melee)
 		{
@@ -1524,7 +1503,7 @@ void cu_train_next ()
 		}
 		else
 		{
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// cu_SUB_UseTargetsAlt(cu_target4);
 		}
 		qc::cu_SUB_UseTargetsAlt(fld::cu_target4);
@@ -1545,7 +1524,7 @@ void cu_train_next ()
 		if (!cu_corner)
 		{
 			// dprint("train_next: no next target after curve point\n");
-			QBUILTIN(qb::dprint, QSTR(75989, "train_next: no next target after curve point\n"));
+			bi::dprint (QSTRS(75989, "train_next: no next target after curve point\n"));
 			// if (self.cu_th_melee)
 			if (E(G->self)->cu_th_melee)
 			{
@@ -1556,7 +1535,7 @@ void cu_train_next ()
 			}
 			else
 			{
-				QBUILTIN(qb::remove, G->self);
+				bi::remove (G->self);
 				// cu_SUB_UseTargetsAlt(cu_target4);
 			}
 			qc::cu_SUB_UseTargetsAlt(fld::cu_target4);
@@ -1574,7 +1553,7 @@ void cu_train_next ()
 	if (E(E(G->self)->cu_oldenemy)->speed == -1.0f)
 	{
 		// setorigin(self, cu_corner.origin - self.movedir);
-		QBUILTIN(qb::setorigin, G->self, E(cu_corner)->origin - E(G->self)->movedir);
+		bi::setorigin (G->self, E(cu_corner)->origin - E(G->self)->movedir);
 		// self.teleport_time = time;
 		game::self ().set (&qfields::teleport_time, G->time);
 		// self.cu_th_stand();
@@ -1658,8 +1637,7 @@ void cu_train_next ()
 		v0 = E(cu_corner)->origin - E(G->self)->movedir;
 		cu_travel = v0 - E(G->self)->origin;
 		// cu_segs = cu_max( 2, floor( vlen(cu_travel) / 64 ) ); // pick an intelligent segment count
-		F(OFS_RETURN) = qbi::floor(qbi::vlen(cu_travel) / 64.0f);
-		cu_segs = qc::cu_max(2.0f, F(OFS_RETURN));
+		cu_segs = qc::cu_max(2.0f, qbi::floor(qbi::vlen(cu_travel) / 64.0f));
 		// cu_SUB_CalcMoveCurve(cu_corner.origin - self.movedir, self.origin + cu_travel * 0.5, cu_segs, self.speed, self.enemy.speed, self.cu_th_stand);
 		v0 = E(cu_corner)->origin - E(G->self)->movedir;
 		qc::cu_SUB_CalcMoveCurve(v0, E(G->self)->origin + (cu_travel * 0.5f), cu_segs, E(G->self)->speed, E(E(G->self)->enemy)->speed, QI(E(G->self)->cu_th_stand.bits ()));
@@ -1686,7 +1664,7 @@ void cu_func_train_find ()
 		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// setorigin (self, self.enemy.origin - self.movedir);
-	QBUILTIN(qb::setorigin, G->self, E(E(G->self)->enemy)->origin - E(G->self)->movedir);
+	bi::setorigin (G->self, E(E(G->self)->enemy)->origin - E(G->self)->movedir);
 	// if ((self.spawnflags & cu_TRAIN_INHERIT) && self.enemy.speed > 0)
 	t0 = QI((float)((int)E(G->self)->spawnflags & (int)G->TRUE_));
 	t1 = QF(t0) != 0.0f;
@@ -1731,11 +1709,10 @@ void cu_func_train_setup ()
 	if (t0 && QF(t1))
 	{
 		// objerror("func_train without a target");
-		QBUILTIN(qb::objerror, QSTR(56766, "func_train without a target"));
+		bi::objerror (QSTRS(56766, "func_train without a target"));
 	}
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 2);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 2.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 2.0f));
 	// if (!self.cu_dmgtime)
 	if (!QI(self->cu_dmgtime))
 	{
@@ -1743,15 +1720,13 @@ void cu_func_train_setup ()
 		self.set (&qfields::cu_dmgtime, 0.5f);
 	}
 	// self.pausetime = cu_zeroconvertdefault(self.pausetime, 0.1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->pausetime, 0.100000001f);
-	self.set (&qfields::pausetime, F(OFS_RETURN));
+	self.set (&qfields::pausetime, qc::cu_zeroconvertdefault(self->pausetime, 0.100000001f));
 	// self.wait = 0; // this is american mcgee's fault
 	self.set (&qfields::wait, 0.0f);
 	// cu_train_sounds();
 	qc::cu_train_sounds();
 	// self.solid = cu_zeroconvertdefault(self.solid, cu_SOLID_BSP);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	self.set (&qfields::solid, F(OFS_RETURN));
+	self.set (&qfields::solid, qc::cu_zeroconvertdefault(self->solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// if (!self.solid)
 	if (!QI(self->solid))
 	{
@@ -1837,11 +1812,11 @@ void cu_func_train ()
 	// cu_precache_model_safe(self.model);
 	qc::cu_precache_model_safe(QI(self->model.bits ()));
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize (self, self.mins , self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.movedir = self.mins;
 	self.set (&qfields::movedir, self->mins);
 	// }
@@ -1887,11 +1862,11 @@ void cu_func_train_point ()
 	// cu_precache_model_safe(self.model);
 	qc::cu_precache_model_safe(QI(self->model.bits ()));
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize (self, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.movedir = cu_VEC_ORIGIN;
 	self.set (&qfields::movedir, G->VEC_ORIGIN_);
 	// }
@@ -2156,8 +2131,7 @@ void cu_func_bobbing ()
 		self.set (&qfields::wait, 4.0f);
 	}
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 2);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 2.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 2.0f));
 	// if (!self.pos1 && !self.pos2)
 	if (qvnot(self->pos1) && qvnot(self->pos2))
 	{
@@ -2169,8 +2143,7 @@ void cu_func_bobbing ()
 		self.set (&qfields::pos2, v0);
 	}
 	// self.cu_length = cu_min(0.1, self.wait / 6);
-	F(OFS_RETURN) = qc::cu_min(0.100000001f, self->wait / 6.0f);
-	self.set (&qfields::cu_length, F(OFS_RETURN));
+	self.set (&qfields::cu_length, qc::cu_min(0.100000001f, self->wait / 6.0f));
 	// if (self.spawnflags & 128)
 	if ((float)((int)self->spawnflags & (int)128.0f) != 0.0f)
 	{
@@ -2203,8 +2176,7 @@ void cu_func_bobbing_spawn ()
 	// self.blocked = cu_func_bobbing_blocked;
 	self.set (&qfields::blocked, G->cu_func_bobbing_blocked);
 	// self.solid = cu_zeroconvertdefault(self.solid, cu_SOLID_BSP);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	self.set (&qfields::solid, F(OFS_RETURN));
+	self.set (&qfields::solid, qc::cu_zeroconvertdefault(self->solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// if (!self.solid)
 	if (!QI(self->solid))
 	{
@@ -2218,12 +2190,12 @@ void cu_func_bobbing_spawn ()
 		self.set (&qfields::movetype, G->AID_PLASMA_);
 		// setmodel (self, self.model);
 	}
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize (self, self.mins, self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// setorigin (self, cu_func_bobbing_pos(self.delay));
 	QSETV(OFS_RETURN, qc::cu_func_bobbing_pos(self->delay));
-	QBUILTIN(qb::setorigin, G->self, QV(OFS_RETURN));
+	bi::setorigin (G->self, QV(OFS_RETURN));
 	// }
 }
 
@@ -2252,7 +2224,7 @@ void cu_func_bobbing_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_bobbing_point);
 	// void() cu_func_bobbing_point = {cu_func_bobbing();}
-	QCPP_CALL(807422, 0, qct::cu_func_bobbing);
+	qc::cu_func_bobbing ();
 }
 
 // copper/cu_plats.qc:1370
@@ -2270,9 +2242,9 @@ void cu_teleball_init ()
 		// self.spawnflags -= 1;
 		self.set (&qfields::spawnflags, self->spawnflags - 1.0f);
 		// setmodel (self, "progs/teleport.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(56773, "progs/teleport.mdl"));
+		bi::setmodel (G->self, QSTRS(56773, "progs/teleport.mdl"));
 		// setsize (self, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	}
 	// self.avelocity = 50 * cu_Vector(cu_crandom(), cu_crandom(), cu_crandom());
 	t0 = qc::cu_crandom();
@@ -2308,18 +2280,17 @@ void cu_misc_teleporttrain ()
 		return;
 	}
 	// precache_model2 ("progs/teleport.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(56773, "progs/teleport.mdl"));
+	bi::precache_model2 (QSTRS(56773, "progs/teleport.mdl"));
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// entity cu_path = spawn();
-	cu_path = QBUILTINI(qb::spawn);
+	cu_path = bi::spawn ().ofs ();
 	// setorigin(cu_path, self.origin);
-	QBUILTIN(qb::setorigin, cu_path, self->origin);
+	bi::setorigin (Ent (cu_path), self->origin);
 	// cu_path.classname = "path_corner";
 	Ent (cu_path).set (&qfields::classname, game::Str (QSTR(55363, "path_corner")));
 	// cu_path.targetname = vtos(self.origin); // dumb, but unique!
-	QBUILTIN(qb::vtos, self->origin);
-	Ent (cu_path).set (&qfields::targetname, game::Str (I(OFS_RETURN)));
+	Ent (cu_path).set (&qfields::targetname, bi::vtos (self->origin));
 	// cu_path.target = self.target;
 	Ent (cu_path).set (&qfields::target, self->target);
 	// self.target = cu_path.targetname;
@@ -2345,9 +2316,9 @@ void cu_misc_teleporttrain ()
 		// cu_teleball_init();
 		qc::cu_teleball_init();
 		// setmodel (self, "progs/teleport.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(56773, "progs/teleport.mdl"));
+		bi::setmodel (G->self, QSTRS(56773, "progs/teleport.mdl"));
 		// setsize (self, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// }
 		return;
 	}

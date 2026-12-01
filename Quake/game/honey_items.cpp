@@ -22,9 +22,6 @@ constexpr int spawnflags = 89;
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -35,6 +32,7 @@ constexpr int item_unspawn = 8336;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -168,14 +166,13 @@ void item_spawn ()
 	lo = self->mins;
 	hi = self->maxs;
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setsize(self, lo, hi); // (setmodel takes a brush model's own box: a box object's is its shrunk one)
-	QBUILTIN(qb::setsize, G->self, lo, hi);
+	bi::setsize (G->self, lo, hi);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.handtouch = fromPainToTouchFn(self.th_pain);
-	I(OFS_RETURN) = qc::fromPainToTouchFn(QI(self->th_pain.bits ()));
-	self.set (&qfields::handtouch, game::Fn (I(OFS_RETURN)));
+	self.set (&qfields::handtouch, game::Fn (qc::fromPainToTouchFn(QI(self->th_pain.bits ()))));
 	// force_retouch = 2;
 	G->force_retouch = 2.0f;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_TFOG){
@@ -198,8 +195,7 @@ void item_unspawn ()
 	// self.mdl = self.model;        // so it can be restored on respawn
 	self.set (&qfields::mdl, self->model);
 	// self.th_pain = asPainFn(self.handtouch);
-	I(OFS_RETURN) = qc::asPainFn(QI(self->handtouch.bits ()));
-	self.set (&qfields::th_pain, game::Fn (I(OFS_RETURN)));
+	self.set (&qfields::th_pain, game::Fn (qc::asPainFn(QI(self->handtouch.bits ()))));
 	// self.vr_unspawned_solid = self.solid;
 	self.set (&qfields::vr_unspawned_solid, self->solid);
 	// self.solid = SOLID_NOT;
@@ -209,7 +205,7 @@ void item_unspawn ()
 	// self.modelindex = 0; // VR: no physics body (Box3D) nor anything else for an item not there yet
 	self.set (&qfields::modelindex, 0.0f);
 	// setorigin(self, self.origin); // out of the server's lists until it comes
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.use = item_spawn;
 	self.set (&qfields::use, G->item_spawn);
 	// }

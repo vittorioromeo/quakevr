@@ -24,10 +24,8 @@ namespace
 {
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int tracebox = 208;
 } // namespace qb
+namespace bi = game::bi;
 
 using game::Ent;
 using game::Fn;
@@ -49,7 +47,7 @@ constexpr float stepOut = 32.0f;  // the farthest it is stepped out of its wall 
 void stepOutOfWall (Ent z)
 {
 	QCPP_VM ();
-	QBUILTIN (qb::makevectors, z->angles);
+	bi::makevectors (z->angles);
 	glm::vec3 fwd = G->v_forward;
 	fwd.z = 0.0f;
 	if (qbi::vlen (fwd) < 0.001f)
@@ -59,11 +57,11 @@ void stepOutOfWall (Ent z)
 	for (float d = 0.0f; d <= stepOut; d += 4.0f)
 	{
 		const glm::vec3 at = from + fwd * d;
-		QBUILTIN (qb::tracebox, at, z->mins, z->maxs, at, 1.0f, z.ofs ()); // (MOVE_NOMONSTERS: the level only)
+		bi::tracebox (at, z->mins, z->maxs, at, 1.0f, Ent (z.ofs ())); // (MOVE_NOMONSTERS: the level only)
 		if (!game::truthy (G->trace_startsolid) && !game::truthy (G->trace_allsolid))
 		{
 			if (d > 0.0f)
-				QBUILTIN (qb::setorigin, z.ofs (), at);
+				bi::setorigin (Ent (z.ofs ()), at);
 			return;
 		}
 	}

@@ -21,12 +21,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int traceline = 15;
-constexpr int pointcontents = 36;
-constexpr int tracebox = 208;
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -38,6 +32,8 @@ constexpr int VR_FMT_DeepRow = 4531;
 constexpr int VR_FlatMoveTest_Frame = 4532;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -65,7 +61,7 @@ float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 	float t0;
 	glm::vec3 back;
 	// traceline(p + '0 0 8', p + '0 0 8' + d * 24, TRUE, pl);
-	QBUILTIN(qb::traceline, p + glm::vec3(0.0f, 0.0f, 8.0f), (p + glm::vec3(0.0f, 0.0f, 8.0f)) + (d * 24.0f), G->TRUE_, pl);
+	bi::traceline (p + glm::vec3(0.0f, 0.0f, 8.0f), (p + glm::vec3(0.0f, 0.0f, 8.0f)) + (d * 24.0f), G->TRUE_, Ent (pl));
 	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -73,7 +69,7 @@ float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 		return 0.0f;
 	}
 	// traceline(p + '0 0 32', p + '0 0 32' + d * 24, TRUE, pl);
-	QBUILTIN(qb::traceline, p + glm::vec3(0.0f, 0.0f, 32.0f), (p + glm::vec3(0.0f, 0.0f, 32.0f)) + (d * 24.0f), G->TRUE_, pl);
+	bi::traceline (p + glm::vec3(0.0f, 0.0f, 32.0f), (p + glm::vec3(0.0f, 0.0f, 32.0f)) + (d * 24.0f), G->TRUE_, Ent (pl));
 	// if(trace_fraction < 1)
 	if (G->trace_fraction < 1.0f)
 	{
@@ -83,14 +79,13 @@ float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 	// vector back = p - d * 48;
 	back = p - (d * 48.0f);
 	// if(pointcontents(back) != CONTENT_WATER)
-	QBUILTIN(qb::pointcontents, back);
-	if (F(OFS_RETURN) != G->CONTENT_WATER_)
+	if (bi::pointcontents (back) != G->CONTENT_WATER_)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// tracebox(back, pl.mins, pl.maxs, p, TRUE, pl);
-	QBUILTIN(qb::tracebox, back, E(pl)->mins, E(pl)->maxs, p, G->TRUE_, pl);
+	bi::tracebox (back, E(pl)->mins, E(pl)->maxs, p, G->TRUE_, Ent (pl));
 	// return !trace_startsolid && !trace_allsolid && trace_fraction == 1;
 	t0 = (!G->trace_startsolid) && (!G->trace_allsolid);
 	return t0 && (G->trace_fraction == 1.0f);
@@ -118,12 +113,10 @@ void VR_FMT_ScanRow (int pl)
 		v0.z = G->vr_fmt_from.z;
 		p = v0;
 		// if(pointcontents(p + '0 0 4') != CONTENT_WATER || pointcontents(p + '0 0 22') == CONTENT_WATER)
-		QBUILTIN(qb::pointcontents, p + glm::vec3(0.0f, 0.0f, 4.0f));
-		t0 = F(OFS_RETURN) != G->CONTENT_WATER_;
+		t0 = bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 4.0f)) != G->CONTENT_WATER_;
 		if (!QI(t0))
 		{
-			QBUILTIN(qb::pointcontents, p + glm::vec3(0.0f, 0.0f, 22.0f));
-			t4 = F(OFS_RETURN) == G->CONTENT_WATER_;
+			t4 = bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 22.0f)) == G->CONTENT_WATER_;
 		}
 		if (t0 || t4)
 		{
@@ -132,7 +125,7 @@ void VR_FMT_ScanRow (int pl)
 		}
 		else
 		{
-			QBUILTIN(qb::tracebox, p, E(pl)->mins, E(pl)->maxs, p, G->TRUE_, pl);
+			bi::tracebox (p, E(pl)->mins, E(pl)->maxs, p, G->TRUE_, Ent (pl));
 			// if(trace_startsolid || trace_allsolid)
 			if (G->trace_startsolid || G->trace_allsolid)
 			{
@@ -162,7 +155,7 @@ void VR_FMT_ScanRow (int pl)
 						// vr_fmt_found++;
 						G->vr_fmt_found = G->vr_fmt_found + 1.0f;
 						// bprint(sprintf("flatmove: ledge %.0f %.0f %.0f yaw %g\n", p_x, p_y, p_z, a));
-						QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60757, "flatmove: ledge %.0f %.0f %.0f yaw %g\n"), p.x, p.y, p.z, a));
+						bi::bprint (bi::sprintf (QSTRS(60757, "flatmove: ledge %.0f %.0f %.0f yaw %g\n"), p.x, p.y, p.z, a));
 						// break;
 						break;
 					}
@@ -205,19 +198,16 @@ void VR_FMT_DeepRow (int pl)
 			v0.z = z;
 			p = v0;
 			// if(pointcontents(p + '0 0 150') != CONTENT_WATER || pointcontents(p - '0 0 152') != CONTENT_WATER ||
-			QBUILTIN(qb::pointcontents, p + glm::vec3(0.0f, 0.0f, 150.0f));
-			t0 = F(OFS_RETURN) != G->CONTENT_WATER_;
+			t0 = bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 150.0f)) != G->CONTENT_WATER_;
 			if (!QI(t0))
 			{
-				QBUILTIN(qb::pointcontents, p - glm::vec3(0.0f, 0.0f, 152.0f));
-				t4 = F(OFS_RETURN) != G->CONTENT_WATER_;
+				t4 = bi::pointcontents (p - glm::vec3(0.0f, 0.0f, 152.0f)) != G->CONTENT_WATER_;
 			}
 			t0 = t0 || t4;
 			if (!QI(t0))
 			{
 				// pointcontents(p) != CONTENT_WATER)
-				QBUILTIN(qb::pointcontents, p);
-				t4 = F(OFS_RETURN) != G->CONTENT_WATER_;
+				t4 = bi::pointcontents (p) != G->CONTENT_WATER_;
 			}
 			if (t0 || t4)
 			{
@@ -226,7 +216,7 @@ void VR_FMT_DeepRow (int pl)
 			}
 			else
 			{
-				QBUILTIN(qb::tracebox, p, E(pl)->mins, E(pl)->maxs, p + glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, pl);
+				bi::tracebox (p, E(pl)->mins, E(pl)->maxs, p + glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, Ent (pl));
 				// if(trace_startsolid || trace_allsolid || trace_fraction < 1)
 				if ((G->trace_startsolid || G->trace_allsolid) || (G->trace_fraction < 1.0f))
 				{
@@ -235,7 +225,7 @@ void VR_FMT_DeepRow (int pl)
 				}
 				else
 				{
-					QBUILTIN(qb::tracebox, p, E(pl)->mins, E(pl)->maxs, p - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, pl);
+					bi::tracebox (p, E(pl)->mins, E(pl)->maxs, p - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, Ent (pl));
 					// if(trace_fraction < 1)
 					if (G->trace_fraction < 1.0f)
 					{
@@ -246,7 +236,7 @@ void VR_FMT_DeepRow (int pl)
 					{
 						G->vr_fmt_found = G->vr_fmt_found + 1.0f;
 						// bprint(sprintf("flatmove: deep %.0f %.0f %.0f\n", p_x, p_y, p_z));
-						QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60761, "flatmove: deep %.0f %.0f %.0f\n"), p.x, p.y, p.z));
+						bi::bprint (bi::sprintf (QSTRS(60761, "flatmove: deep %.0f %.0f %.0f\n"), p.x, p.y, p.z));
 						// }
 					}
 				}
@@ -279,7 +269,7 @@ void VR_FlatMoveTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -308,7 +298,7 @@ void VR_FlatMoveTest_Frame ()
 		if (!QI(t0))
 		{
 			// bprint("flatmove: flat play off: run with -flatscreenmode\n");
-			QBUILTIN(qb::bprint, QSTR(60762, "flatmove: flat play off: run with -flatscreenmode\n"));
+			bi::bprint (QSTRS(60762, "flatmove: flat play off: run with -flatscreenmode\n"));
 		}
 		// vr_fmt_n++;
 	}
@@ -322,7 +312,7 @@ void VR_FlatMoveTest_Frame ()
 		if (((G->vr_fmt_n * 32.0f) > 1024.0f) || (G->vr_fmt_found >= 4.0f))
 		{
 			// bprint(sprintf("flatmove: deep spots %g\n", vr_fmt_found));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60763, "flatmove: deep spots %g\n"), G->vr_fmt_found));
+			bi::bprint (bi::sprintf (QSTRS(60763, "flatmove: deep spots %g\n"), G->vr_fmt_found));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}
@@ -338,7 +328,7 @@ void VR_FlatMoveTest_Frame ()
 		if (((G->vr_fmt_n * 16.0f) > 1024.0f) || (G->vr_fmt_found >= 8.0f))
 		{
 			// bprint(sprintf("flatmove: ledges %g\n", vr_fmt_found));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60764, "flatmove: ledges %g\n"), G->vr_fmt_found));
+			bi::bprint (bi::sprintf (QSTRS(60764, "flatmove: ledges %g\n"), G->vr_fmt_found));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}
@@ -352,8 +342,7 @@ void VR_FlatMoveTest_Frame ()
 		v0.x = E(p)->velocity.x;
 		v0.y = E(p)->velocity.y;
 		v0.z = 0.0f;
-		F(OFS_RETURN) = qbi::vlen(v0);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60765, "flatmove: timed out: mode %g, speed %.1f, waterlevel %g, z %..."), ask, F(OFS_RETURN), E(p)->waterlevel, E(p)->origin.z, G->vr_fmt_jumped));
+		bi::bprint (bi::sprintf (QSTRS(60765, "flatmove: timed out: mode %g, speed %.1f, waterlevel %g, z %..."), ask, qbi::vlen(v0), E(p)->waterlevel, E(p)->origin.z, G->vr_fmt_jumped));
 		// VR_FMT_End();
 		qc::VR_FMT_End();
 		// return;
@@ -397,7 +386,7 @@ void VR_FlatMoveTest_Frame ()
 			{
 				ternary_77503 = 0.0f;
 			}
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60766, "flatmove: speed %.1f crouched %g eye %.1f\n"), s, ternary_77503, E(p)->headpos.z - E(p)->absmin.z));
+			bi::bprint (bi::sprintf (QSTRS(60766, "flatmove: speed %.1f crouched %g eye %.1f\n"), s, ternary_77503, E(p)->headpos.z - E(p)->absmin.z));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}
@@ -416,8 +405,7 @@ void VR_FlatMoveTest_Frame ()
 			v0.x = d.x;
 			v0.y = d.y;
 			v0.z = 0.0f;
-			F(OFS_RETURN) = qbi::vlen(v0);
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60767, "flatmove: swim dz %.1f dxy %.1f waterlevel %g\n"), d.z, F(OFS_RETURN), E(p)->waterlevel));
+			bi::bprint (bi::sprintf (QSTRS(60767, "flatmove: swim dz %.1f dxy %.1f waterlevel %g\n"), d.z, qbi::vlen(v0), E(p)->waterlevel));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}
@@ -442,7 +430,7 @@ void VR_FlatMoveTest_Frame ()
 		if (t0 && t3)
 		{
 			// bprint(sprintf("flatmove: out z %.1f waterjumped %g\n", p.origin_z, vr_fmt_jumped));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60768, "flatmove: out z %.1f waterjumped %g\n"), E(p)->origin.z, G->vr_fmt_jumped));
+			bi::bprint (bi::sprintf (QSTRS(60768, "flatmove: out z %.1f waterjumped %g\n"), E(p)->origin.z, G->vr_fmt_jumped));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}
@@ -518,7 +506,7 @@ void VR_FlatMoveTest_Frame ()
 					at.y = at.y + ternary_77517;
 				}
 				// traceline(at, at + '0 0 99', TRUE, p);
-				QBUILTIN(qb::traceline, at, at + glm::vec3(0.0f, 0.0f, 99.0f), G->TRUE_, p);
+				bi::traceline (at, at + glm::vec3(0.0f, 0.0f, 99.0f), G->TRUE_, Ent (p));
 				// roof = min(roof, trace_endpos_z - feet);
 				roof = qbi::min_(roof, G->trace_endpos.z - feet);
 				// }
@@ -533,7 +521,7 @@ void VR_FlatMoveTest_Frame ()
 			{
 				ternary_77518 = 0.0f;
 			}
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60772, "flatmove: room eye %.1f ceiling %.1f crouched %g\n"), eye, roof, ternary_77518));
+			bi::bprint (bi::sprintf (QSTRS(60772, "flatmove: room eye %.1f ceiling %.1f crouched %g\n"), eye, roof, ternary_77518));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}
@@ -541,7 +529,7 @@ void VR_FlatMoveTest_Frame ()
 		return;
 	}
 	// bprint(sprintf("flatmove: no mode %g (1 speed, 2 swim, 3 out of the water, 4 eyes under a ceiling, 8 deep water, 9 ledges)\n", ask));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60773, "flatmove: no mode %g (1 speed, 2 swim, 3 out of the water, 4..."), ask));
+	bi::bprint (bi::sprintf (QSTRS(60773, "flatmove: no mode %g (1 speed, 2 swim, 3 out of the water, 4..."), ask));
 	// VR_FMT_End();
 	qc::VR_FMT_End();
 	// };

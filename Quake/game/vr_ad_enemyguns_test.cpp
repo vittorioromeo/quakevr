@@ -138,22 +138,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int bprint = 21;
-constexpr int ftos = 23;
-constexpr int cvar_set = 49;
-constexpr int remove = 14;
-constexpr int find = 17;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int nextent = 41;
-constexpr int traceline = 15;
-constexpr int hitmodel_segment = 210;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -181,6 +165,8 @@ constexpr int AD_HoseCutTest = 19684;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -207,7 +193,7 @@ void ArrayGet_wids_24999 (float __indexg)
 			QCPP_RETURNG(l_wids + 2); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 3.0f));
 	QCPP_RETURNG(l_wids + 2); return;
 }
 
@@ -241,7 +227,7 @@ void VR_ADGun_TestPlace (int p, float xDist)
 	if (t == G->world.ofs ())
 	{
 		// t = spawn();
-		t = QBUILTINI(qb::spawn);
+		t = bi::spawn ().ofs ();
 		// t.classname = "vr_adgun_target";
 		Ent (t).set (&qfields::classname, game::Str (QSTR(70668, "vr_adgun_target")));
 		// t.solid = SOLID_SLIDEBOX;
@@ -257,9 +243,9 @@ void VR_ADGun_TestPlace (int p, float xDist)
 		// t.flags = 0; // (not a monster: the monsters' hooks would want its AI)
 		Ent (t).set (&qfields::flags, 0.0f);
 		// setmodel(t, "progs/player.mdl");
-		QBUILTIN(qb::setmodel, t, QSTR(55482, "progs/player.mdl"));
+		bi::setmodel (Ent (t), QSTRS(55482, "progs/player.mdl"));
 		// setsize(t, '-16 -16 -24', '16 16 32');
-		QBUILTIN(qb::setsize, t, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+		bi::setsize (Ent (t), glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 		// vr_adgun_test_target = t;
 		G->vr_adgun_test_target = Ent (t);
 	}
@@ -276,7 +262,7 @@ void VR_ADGun_TestPlace (int p, float xDist)
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
 	// setorigin(t, at - '0 0 4');
-	QBUILTIN(qb::setorigin, t, at - glm::vec3(0.0f, 0.0f, 4.0f));
+	bi::setorigin (Ent (t), at - glm::vec3(0.0f, 0.0f, 4.0f));
 	// };
 }
 
@@ -377,9 +363,8 @@ void VR_ADGun_TestThink ()
 	// string model = WeaponIdToModel(wid, 0);
 	model = qc::WeaponIdToModel(wid, 0.0f);
 	// bprint(sprintf("adgun test: %s (%s): rounds %g -> %g, dealt %g (hits %g): %s\n", VR_ADGun_Name(wid), model,
-	I(OFS_RETURN) = qc::VR_ADGun_Name(wid);
 	// vr_adgun_test_clip, clip, dealt, vr_adgun_hits, ok ? "PASS" : "FAIL"));
-	t3 = F(OFS_RETURN);
+	t3 = QF (qc::VR_ADGun_Name(wid));
 	if (ok != 0.0f)
 	{
 		ternary_77507 = QSTR(53506, "PASS");
@@ -388,7 +373,7 @@ void VR_ADGun_TestThink ()
 	{
 		ternary_77507 = QSTR(53507, "FAIL");
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70669, "adgun test: %s (%s): rounds %g -> %g, dealt %g (hits %g): %s..."), t3, model, G->vr_adgun_test_clip, clip, dealt, G->vr_adgun_hits, ternary_77507));
+	bi::bprint (bi::sprintf (QSTRS(70669, "adgun test: %s (%s): rounds %g -> %g, dealt %g (hits %g): %s..."), t3, model, G->vr_adgun_test_clip, clip, dealt, G->vr_adgun_hits, ternary_77507));
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
 	// vr_adgun_test_index = vr_adgun_test_index + 1;
@@ -407,14 +392,13 @@ void VR_ADGun_TestThink ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_adgun_test_grip));
-		QBUILTIN(qb::ftos, G->vr_adgun_test_grip);
-		QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), F(OFS_RETURN));
+		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
 		// remove(vr_adgun_test_target);
-		QBUILTIN(qb::remove, G->vr_adgun_test_target);
+		bi::remove (G->vr_adgun_test_target);
 		// vr_adgun_test_target = world;
 		G->vr_adgun_test_target = G->world;
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -462,7 +446,7 @@ void VR_ADGun_FxTestPlace (int p)
 		t0 = gap + qbi::max_(E(m)->maxs.x, E(m)->maxs.y);
 		at = at + (fwd * t0);
 		// setorigin(m, at - (m.mins + m.maxs) * 0.5);
-		QBUILTIN(qb::setorigin, m, at - ((E(m)->mins + E(m)->maxs) * 0.5f));
+		bi::setorigin (Ent (m), at - ((E(m)->mins + E(m)->maxs) * 0.5f));
 		// m.velocity = '0 0 0';
 		Ent (m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// return;
@@ -471,7 +455,7 @@ void VR_ADGun_FxTestPlace (int p)
 	// at = at + fwd * 70;
 	at = at + (fwd * 70.0f);
 	// setorigin(m, at - '0 0 8');
-	QBUILTIN(qb::setorigin, m, at - glm::vec3(0.0f, 0.0f, 8.0f));
+	bi::setorigin (Ent (m), at - glm::vec3(0.0f, 0.0f, 8.0f));
 	// m.velocity = '0 0 0';
 	Ent (m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// };
@@ -515,11 +499,11 @@ void VR_ADGun_FxTestThink ()
 	if (t0 || t1)
 	{
 		// bprint("adgun fx: the monster is gone: FAIL\n");
-		QBUILTIN(qb::bprint, QSTR(70670, "adgun fx: the monster is gone: FAIL\n"));
+		bi::bprint (QSTRS(70670, "adgun fx: the monster is gone: FAIL\n"));
 		// vr_test_fail++;
 		G->vr_test_fail = G->vr_test_fail + 1.0f;
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -570,7 +554,7 @@ void VR_ADGun_FxTestThink ()
 			// entity fl = world;
 			fl = G->world.ofs ();
 			// for(entity f2 = find(world, classname, "vr_adflame"); f2; f2 = find(f2, classname, "vr_adflame"))
-			f2 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(70654, "vr_adflame"));
+			f2 = bi::find (G->world, fld::classname, QSTRS(70654, "vr_adflame")).ofs ();
 			for (;;)
 			{
 				frame.loop ();
@@ -592,13 +576,13 @@ void VR_ADGun_FxTestThink ()
 					fl = f2;
 				}
 				// }
-				f2 = QBUILTINI(qb::find, f2, fld::classname, QSTR(70654, "vr_adflame"));
+				f2 = bi::find (Ent (f2), fld::classname, QSTRS(70654, "vr_adflame")).ofs ();
 			}
 			// if(fl != world && !vr_adgun_t73_fly)
 			if ((fl != G->world.ofs ()) && (!G->vr_adgun_t73_fly))
 			{
 				// setorigin(fl, (m.absmin + m.absmax) * 0.5);
-				QBUILTIN(qb::setorigin, fl, (E(m)->absmin + E(m)->absmax) * 0.5f);
+				bi::setorigin (Ent (fl), (E(m)->absmin + E(m)->absmax) * 0.5f);
 				// self = fl;
 				G->self = Ent (fl);
 				// other = m;
@@ -660,9 +644,8 @@ void VR_ADGun_FxTestThink ()
 		}
 		ok = ok && ternary_77517;
 		// bprint(sprintf("adgun fly: %s on %s: dealt %g, burning %g, poisoned %g: %s\n", VR_ADGun_Name(wid), m.classname, dealt,
-		I(OFS_RETURN) = qc::VR_ADGun_Name(wid);
 		// burning, poisoned, ok ? "PASS" : "FAIL"));
-		t1 = F(OFS_RETURN);
+		t1 = QF (qc::VR_ADGun_Name(wid));
 		if (ok != 0.0f)
 		{
 			ternary_77518 = QSTR(53506, "PASS");
@@ -671,7 +654,7 @@ void VR_ADGun_FxTestThink ()
 		{
 			ternary_77518 = QSTR(53507, "FAIL");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70671, "adgun fly: %s on %s: dealt %g, burning %g, poisoned %g: %s\n"), t1, E(m)->classname.bits (), dealt, burning, poisoned, ternary_77518));
+		bi::bprint (bi::sprintf (QSTRS(70671, "adgun fly: %s on %s: dealt %g, burning %g, poisoned %g: %s\n"), t1, E(m)->classname.bits (), dealt, burning, poisoned, ternary_77518));
 		// VR_Test_Count(ok);
 		qc::VR_Test_Count(ok);
 		// vr_adgun_test_step = 0;
@@ -684,10 +667,9 @@ void VR_ADGun_FxTestThink ()
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict();
 			// cvar_set("vr_weapon_grip_mode", ftos(vr_adgun_test_grip));
-			QBUILTIN(qb::ftos, G->vr_adgun_test_grip);
-			QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), F(OFS_RETURN));
+			bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 		}
@@ -732,7 +714,7 @@ void VR_ADGun_FxTestThink ()
 		ternary_77520 = QSTR(70673, "a shot (control)");
 		// m.classname, dealt, gore, wound, blood));
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70672, "adgun fx: %s on %s: dealt %g, gore %g, wounds %g, blood %g, "), ternary_77520, E(m)->classname.bits (), dealt, gore, wound, blood));
+	bi::bprint (bi::sprintf (QSTRS(70672, "adgun fx: %s on %s: dealt %g, gore %g, wounds %g, blood %g, "), ternary_77520, E(m)->classname.bits (), dealt, gore, wound, blood));
 	// bprint(sprintf("burning %g, poisoned %g: %s\n", burning, poisoned, ok ? "PASS" : "FAIL"));
 	if (ok != 0.0f)
 	{
@@ -742,7 +724,7 @@ void VR_ADGun_FxTestThink ()
 	{
 		ternary_77521 = QSTR(53507, "FAIL");
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70674, "burning %g, poisoned %g: %s\n"), burning, poisoned, ternary_77521));
+	bi::bprint (bi::sprintf (QSTRS(70674, "burning %g, poisoned %g: %s\n"), burning, poisoned, ternary_77521));
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
 	// vr_adgun_test_step = 0;
@@ -755,10 +737,9 @@ void VR_ADGun_FxTestThink ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_adgun_test_grip));
-		QBUILTIN(qb::ftos, G->vr_adgun_test_grip);
-		QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), F(OFS_RETURN));
+		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -824,8 +805,7 @@ void VR_ADGun_ShotsTestThink ()
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(wid);
 		qc::VRGiveEntWeapon(G->self.ofs (), G->TRUE_, wid, 0.0f, F(OFS_RETURN));
 		// self.ammo_rockets = max(self.ammo_rockets, 10);
-		F(OFS_RETURN) = qbi::max_(E(G->self)->ammo_rockets, 10.0f);
-		game::self ().set (&qfields::ammo_rockets, F(OFS_RETURN));
+		game::self ().set (&qfields::ammo_rockets, qbi::max_(E(G->self)->ammo_rockets, 10.0f));
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor(G->TRUE_);
 		// vr_adgun_t90_from = VRGetMuzzlePos(cVR_MainHand);
@@ -843,7 +823,7 @@ void VR_ADGun_ShotsTestThink ()
 		else if (ph == 4.0f)
 		{
 			// entity og = spawn();
-			og = QBUILTINI(qb::spawn);
+			og = bi::spawn ().ofs ();
 			// og.owner = self;
 			Ent (og).set (&qfields::owner, G->self);
 			// og.movetype = MOVETYPE_BOUNCE;
@@ -859,8 +839,7 @@ void VR_ADGun_ShotsTestThink ()
 			// og.avelocity = '300 300 300';
 			Ent (og).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 			// og.angles = vectoangles(og.velocity);
-			QBUILTIN(qb::vectoangles, E(og)->velocity);
-			Ent (og).set (&qfields::angles, QV(OFS_RETURN));
+			Ent (og).set (&qfields::angles, bi::vectoangles (E(og)->velocity));
 			// og.touch = GrenadeTouch;
 			Ent (og).set (&qfields::touch, G->GrenadeTouch);
 			// og.nextthink = time + 2.5;
@@ -868,11 +847,11 @@ void VR_ADGun_ShotsTestThink ()
 			// og.think = GrenadeExplode;
 			Ent (og).set (&qfields::think, G->GrenadeExplode);
 			// setmodel(og, ad_MODEL_PROJ_GRENADE);
-			QBUILTIN(qb::setmodel, og, G->ad_MODEL_PROJ_GRENADE);
+			bi::setmodel (Ent (og), Str (G->ad_MODEL_PROJ_GRENADE));
 			// setsize(og, '0 0 0', '0 0 0');
-			QBUILTIN(qb::setsize, og, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+			bi::setsize (Ent (og), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 			// setorigin(og, VRGetMuzzlePos(cVR_MainHand));
-			QBUILTIN(qb::setorigin, og, (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f));
+			bi::setorigin (Ent (og), (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f));
 			// VR_ShotLaunched(og, cVR_MainHand);
 			qc::VR_ShotLaunched(og, G->TRUE_);
 			// VR_Grenade_Make(og, GrenadeExplode, 2.5, TRUE);
@@ -909,7 +888,7 @@ void VR_ADGun_ShotsTestThink ()
 			}
 			cn = ternary_77509;
 			// for(entity g = find(world, classname, cn); g != world; g = find(g, classname, cn))
-			g_ = QBUILTINI(qb::find, G->world, fld::classname, cn);
+			g_ = bi::find (G->world, fld::classname, Str (cn)).ofs ();
 			for (;;)
 			{
 				frame.loop ();
@@ -925,7 +904,7 @@ void VR_ADGun_ShotsTestThink ()
 					s = g_;
 				}
 				// }
-				g_ = QBUILTINI(qb::find, g_, fld::classname, cn);
+				g_ = bi::find (Ent (g_), fld::classname, Str (cn)).ofs ();
 			}
 			// vr_adgun_t90_shot = s;
 		}
@@ -934,7 +913,7 @@ void VR_ADGun_ShotsTestThink ()
 		if (s == G->world.ofs ())
 		{
 			// bprint(sprintf("adgun shots: %g: nothing fired: FAIL\n", ph));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70675, "adgun shots: %g: nothing fired: FAIL\n"), ph));
+			bi::bprint (bi::sprintf (QSTRS(70675, "adgun shots: %g: nothing fired: FAIL\n"), ph));
 			// vr_test_fail++;
 			G->vr_test_fail = G->vr_test_fail + 1.0f;
 			// vr_adgun_test_step = 20;
@@ -1001,9 +980,9 @@ void VR_ADGun_ShotsTestThink ()
 				funcs = E(s)->touch == G->VR_ADGun_PlasmaTouch;
 				// bprint(sprintf("adgun shots: %g: %s, box %v, move %g, solid %g, ", ph, s.model, s.size, s.movetype, s.solid));
 			}
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70676, "adgun shots: %g: %s, box %v, move %g, solid %g, "), ph, E(s)->model.bits (), E(s)->size, E(s)->movetype, E(s)->solid));
+			bi::bprint (bi::sprintf (QSTRS(70676, "adgun shots: %g: %s, box %v, move %g, solid %g, "), ph, E(s)->model.bits (), E(s)->size, E(s)->movetype, E(s)->solid));
 			// bprint(sprintf("fuse %.2f, speed %.0f, ours %g\n", fuse, spd, funcs));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70677, "fuse %.2f, speed %.0f, ours %g\n"), fuse, spd, funcs));
+			bi::bprint (bi::sprintf (QSTRS(70677, "fuse %.2f, speed %.0f, ours %g\n"), fuse, spd, funcs));
 			// if(ph == 0)
 			if (ph == 0.0f)
 			{
@@ -1062,7 +1041,7 @@ void VR_ADGun_ShotsTestThink ()
 				{
 					ternary_77518 = QSTR(53507, "FAIL");
 				}
-				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70678, "adgun shots: the grenade soldier's grenade is the grenade la..."), ternary_77518));
+				bi::bprint (bi::sprintf (QSTRS(70678, "adgun shots: the grenade soldier's grenade is the grenade la..."), ternary_77518));
 				// VR_Test_Count(same);
 				qc::VR_Test_Count(same);
 				// else if(ph != 4)
@@ -1099,7 +1078,7 @@ void VR_ADGun_ShotsTestThink ()
 				{
 					ternary_77521 = QSTR(53507, "FAIL");
 				}
-				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70679, "adgun shots: %g: its projectile %s: %s\n"), ph, ternary_77520, ternary_77521));
+				bi::bprint (bi::sprintf (QSTRS(70679, "adgun shots: %g: its projectile %s: %s\n"), ph, ternary_77520, ternary_77521));
 				// VR_Test_Count(own);
 				qc::VR_Test_Count(own);
 			}
@@ -1172,7 +1151,7 @@ void VR_ADGun_ShotsTestThink ()
 			}
 			ternary_77529 = ternary_77530;
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70682, "adgun shots: %g: 0.3 s on: %s, %.0f from the muzzle, touches..."), ph, ternary_77528, d, G->vr_owner_touches, ternary_77529));
+		bi::bprint (bi::sprintf (QSTRS(70682, "adgun shots: %g: 0.3 s on: %s, %.0f from the muzzle, touches..."), ph, ternary_77528, d, G->vr_owner_touches, ternary_77529));
 		// if(ph != 4)
 		if (ph != 4.0f)
 		{
@@ -1198,10 +1177,9 @@ void VR_ADGun_ShotsTestThink ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_adgun_test_grip));
-		QBUILTIN(qb::ftos, G->vr_adgun_test_grip);
-		QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), F(OFS_RETURN));
+		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adgun_test_grip).bits ())));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1230,7 +1208,7 @@ void VR_ADXbow_Target (int p, float xHand)
 	// self = was;
 	G->self = Ent (was);
 	// setorigin(vr_adgun_test_target, at - '0 0 4');
-	QBUILTIN(qb::setorigin, G->vr_adgun_test_target, at - glm::vec3(0.0f, 0.0f, 4.0f));
+	bi::setorigin (G->vr_adgun_test_target, at - glm::vec3(0.0f, 0.0f, 4.0f));
 	// vr_adgun_test_target.health = 100000;
 	Ent (G->vr_adgun_test_target).set (&qfields::health, 100000.0f);
 	// vr_adgun_hits = 0;
@@ -1253,7 +1231,7 @@ void VR_ADXbow_Report (int xWhat, float xOk)
 	{
 		ternary = QSTR(53507, "FAIL");
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70684, "adxb: %s: %s\n"), xWhat, ternary));
+	bi::bprint (bi::sprintf (QSTRS(70684, "adxb: %s: %s\n"), xWhat, ternary));
 	// vr_adxb_ok = (vr_adxb_ok && xOk);
 	G->vr_adxb_ok = G->vr_adxb_ok && xOk;
 	// };
@@ -1275,12 +1253,12 @@ void VR_ADXbow_Hold (int p, float xHand)
 	v6 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	toMuzzle = v6 - ((E(G->self)->handpos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(xHand == G->cVR_OffHand)));
 	// makevectors(VRGetWeaponFireRot(xHand));
-	QBUILTIN(qb::makevectors, qc::VRGetWeaponFireRot(xHand));
+	bi::makevectors (qc::VRGetWeaponFireRot(xHand));
 	// self = was;
 	G->self = Ent (was);
 	// xHand, VRGetEntWeapon(p, xHand), toMuzzle * v_forward, toMuzzle * v_right, toMuzzle * v_up));
 	t8 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70685, "adxb: hold (hand %g, weapon %g): muzzle %.1f ahead of the ha..."), xHand, t8, qdot(toMuzzle, G->v_forward), qdot(toMuzzle, G->v_right), qdot(toMuzzle, G->v_up)));
+	bi::bprint (bi::sprintf (QSTRS(70685, "adxb: hold (hand %g, weapon %g): muzzle %.1f ahead of the ha..."), xHand, t8, qdot(toMuzzle, G->v_forward), qdot(toMuzzle, G->v_right), qdot(toMuzzle, G->v_up)));
 	// };
 }
 
@@ -1309,7 +1287,7 @@ void VR_ADXbow_Think ()
 		// entity k = world;
 		k = G->world.ofs ();
 		// for(entity m = nextent(world); m; m = nextent(m))
-		m = QBUILTINI(qb::nextent, G->world);
+		m = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -1337,7 +1315,7 @@ void VR_ADXbow_Think ()
 				k = m;
 			}
 			// }
-			m = QBUILTINI(qb::nextent, m);
+			m = bi::nextent (Ent (m)).ofs ();
 		}
 		// VR_ADXbow_Report("a living crossbow knight near you", k != world);
 		qc::VR_ADXbow_Report(QSTR(70686, "a living crossbow knight near you"), float(k != G->world.ofs ()));
@@ -1345,14 +1323,14 @@ void VR_ADXbow_Think ()
 		if (!k)
 		{
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 		}
 		// T_Damage(k, p, p, k.health + 5);
 		qc::T_Damage(k, p, p, E(k)->health + 5.0f);
 		// VR_ADXbow_Report(sprintf("killed (health %g)", k.health), k.health <= 0);
-		QBUILTIN(qb::sprintf, QSTR(60468, "killed (health %g)"), E(k)->health);
+		bi::sprintf (QSTRS(60468, "killed (health %g)"), E(k)->health);
 		qc::VR_ADXbow_Report(QI(F(OFS_RETURN)), float(E(k)->health <= 0.0f));
 		// vr_adxb_step = 1;
 		G->vr_adxb_step = 1.0f;
@@ -1367,7 +1345,7 @@ void VR_ADXbow_Think ()
 		// entity w = world;
 		w = G->world.ofs ();
 		// for(entity t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
-		t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+		t = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -1379,7 +1357,7 @@ void VR_ADXbow_Think ()
 				w = t;
 			}
 			// }
-			t = QBUILTINI(qb::find, t, fld::classname, QSTR(53762, "thrown_weapon"));
+			t = bi::find (Ent (t), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 		}
 		// VR_ADXbow_Report(sprintf("its crossbow lying (%s, %g bolts)", w ? w.model : "none", w ? w.weaponinst.wi_clip : 0),
 		if (w)
@@ -1398,7 +1376,7 @@ void VR_ADXbow_Think ()
 		{
 			ternary_77507 = 0.0f;
 		}
-		QBUILTIN(qb::sprintf, QSTR(70687, "its crossbow lying (%s, %g bolts)"), ternary, ternary_77507);
+		bi::sprintf (QSTRS(70687, "its crossbow lying (%s, %g bolts)"), ternary, ternary_77507);
 		// w != world && w.modelindex > 0 && w.weaponinst.wi_clip == VR_ADGun_ClipSize(WID_ADCROSSBOW));
 		t0 = w != G->world.ofs ();
 		t1 = F(OFS_RETURN);
@@ -1417,7 +1395,7 @@ void VR_ADXbow_Think ()
 		if (!w)
 		{
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 		}
@@ -1426,7 +1404,7 @@ void VR_ADXbow_Think ()
 		// VR_ADXbow_Report(sprintf("taken into the main hand (weapon %g, model %s)", VRGetEntWeapon(p, cVR_MainHand),
 		t0 = E(p)->weapon;
 		// p.weaponmodel), VRGetEntWeapon(p, cVR_MainHand) == WID_ADCROSSBOW);
-		t2 = QBUILTINF(qb::sprintf, QSTR(70688, "taken into the main hand (weapon %g, model %s)"), t0 + (E(p)->weapon2 * 0.0f), E(p)->weaponmodel.bits ());
+		t2 = bi::sprintf (QSTRS(70688, "taken into the main hand (weapon %g, model %s)"), t0 + (E(p)->weapon2 * 0.0f), E(p)->weaponmodel.bits ()).bits ();
 		t3 = E(p)->weapon;
 		qc::VR_ADXbow_Report(QI(t2), float((t3 + (E(p)->weapon2 * 0.0f)) == 28.0f));
 		// vr_adxb_step = 5; // (fired in a second: the client draws its bolt in the groove first, .launchofs)
@@ -1469,7 +1447,7 @@ void VR_ADXbow_Think ()
 		if (t2 && t5)
 		{
 			// makevectors(VRGetWeaponFireRot(cVR_MainHand));
-			QBUILTIN(qb::makevectors, qc::VRGetWeaponFireRot(G->TRUE_));
+			bi::makevectors (qc::VRGetWeaponFireRot(G->TRUE_));
 			// groove = groove + v_forward * self.launchofs_x + v_right * self.launchofs_y + v_up * self.launchofs_z;
 			v3 = groove + (G->v_forward * E(G->self)->launchofs.x);
 			v3 = v3 + (G->v_right * E(G->self)->launchofs.y);
@@ -1506,7 +1484,7 @@ void VR_ADXbow_Think ()
 		{
 			ternary_77519 = 0.0f;
 		}
-		QBUILTIN(qb::sprintf, QSTR(70689, "its bolt at %.0f u/s (setting %g; the knights' %g on this sk..."), bspeed, bwant, t5, ternary_77519);
+		bi::sprintf (QSTRS(70689, "its bolt at %.0f u/s (setting %g; the knights' %g on this sk..."), bspeed, bwant, t5, ternary_77519);
 		// bspeed > 0 && fabs(bspeed - bwant) < bwant * 0.05 + 10 && bwant >= 1.5 * 700 - 1 &&
 		t2 = bspeed > 0.0f;
 		t5 = F(OFS_RETURN);
@@ -1534,7 +1512,7 @@ void VR_ADXbow_Think ()
 		{
 			ternary_77520 = -1.0f;
 		}
-		QBUILTIN(qb::sprintf, QSTR(70691, "its bolt leaves from the drawn bolt's place (%.2f off; launc..."), ternary_77520, E(p)->launchofs);
+		bi::sprintf (QSTRS(70691, "its bolt leaves from the drawn bolt's place (%.2f off; launc..."), ternary_77520, E(p)->launchofs);
 		t2 = bspeed > 0.0f;
 		t5 = F(OFS_RETURN);
 		if (QI(t2))
@@ -1567,7 +1545,7 @@ void VR_ADXbow_Think ()
 		hit = 100000.0f - E(G->vr_adgun_test_target)->health;
 		// VRGetEntWeaponClip(p, cVR_MainHand), hit), hit > 0 && VRGetEntWeaponClip(p, cVR_MainHand) == vr_adxb_clip - 1);
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->TRUE_);
-		QBUILTIN(qb::sprintf, QSTR(70692, "main hand fired: bolts %g -> %g, the target took %g"), G->vr_adxb_clip, F(OFS_RETURN), hit);
+		bi::sprintf (QSTRS(70692, "main hand fired: bolts %g -> %g, the target took %g"), G->vr_adxb_clip, F(OFS_RETURN), hit);
 		t2 = hit > 0.0f;
 		t5 = F(OFS_RETURN);
 		if (QI(t2))
@@ -1614,7 +1592,7 @@ void VR_ADXbow_Think ()
 		}
 		t2 = E(p)->weapon;
 		// freeHip && inHolster == WID_ADCROSSBOW && p.holsterweaponmodel2 == WeaponIdToModel(WID_ADCROSSBOW, 0) &&
-		t6 = QBUILTINF(qb::sprintf, QSTR(70693, "holstered at the left hip (holster %g, model %s, %g bolts; h..."), inHolster, E(p)->holsterweaponmodel2.bits (), ternary_77524, t2 + (E(p)->weapon2 * 0.0f));
+		t6 = bi::sprintf (QSTRS(70693, "holstered at the left hip (holster %g, model %s, %g bolts; h..."), inHolster, E(p)->holsterweaponmodel2.bits (), ternary_77524, t2 + (E(p)->weapon2 * 0.0f)).bits ();
 		t7 = freeHip && (inHolster == 28.0f);
 		if (QI(t7))
 		{
@@ -1647,7 +1625,7 @@ void VR_ADXbow_Think ()
 		t11 = (E(p)->weapon * 0.0f) + t10;
 		// VRGetEntWeaponClip(p, cVR_OffHand)), VRGetEntWeapon(p, cVR_OffHand) == WID_ADCROSSBOW &&
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->cVR_OffHand);
-		t11 = QBUILTINF(qb::sprintf, QSTR(70694, "drawn into the off hand (weapon %g, %g bolts)"), t11, F(OFS_RETURN));
+		t11 = bi::sprintf (QSTRS(70694, "drawn into the off hand (weapon %g, %g bolts)"), t11, F(OFS_RETURN)).bits ();
 		t14 = E(p)->weapon2;
 		t15 = QI(((E(p)->weapon * 0.0f) + t14) == 28.0f);
 		if (t15)
@@ -1677,7 +1655,7 @@ void VR_ADXbow_Think ()
 	hit = 100000.0f - E(G->vr_adgun_test_target)->health;
 	// VRGetEntWeaponClip(p, cVR_OffHand), hit), hit > 0 && VRGetEntWeaponClip(p, cVR_OffHand) == vr_adxb_clip - 1);
 	F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->cVR_OffHand);
-	QBUILTIN(qb::sprintf, QSTR(70695, "off hand fired: bolts %g -> %g, the target took %g"), G->vr_adxb_clip, F(OFS_RETURN), hit);
+	bi::sprintf (QSTRS(70695, "off hand fired: bolts %g -> %g, the target took %g"), G->vr_adxb_clip, F(OFS_RETURN), hit);
 	t11 = hit > 0.0f;
 	t15 = QI(F(OFS_RETURN));
 	if (QI(t11))
@@ -1697,16 +1675,15 @@ void VR_ADXbow_Think ()
 	{
 		ternary_77525 = QSTR(53507, "FAIL");
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70696, "adxb: crossbow test %s\n"), ternary_77525));
+	bi::bprint (bi::sprintf (QSTRS(70696, "adxb: crossbow test %s\n"), ternary_77525));
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_adxb_grip));
-	QBUILTIN(qb::ftos, G->vr_adxb_grip);
-	QBUILTIN(qb::cvar_set, QSTR(53387, "vr_weapon_grip_mode"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_adxb_grip).bits ())));
 	// remove(vr_adgun_test_target);
-	QBUILTIN(qb::remove, G->vr_adgun_test_target);
+	bi::remove (G->vr_adgun_test_target);
 	// vr_adgun_test_target = world;
 	G->vr_adgun_test_target = G->world;
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -1725,7 +1702,7 @@ void VR_ADFred_Report (int xWhat, float xOk)
 	{
 		ternary = QSTR(53507, "FAIL");
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70697, "adfred: %s: %s\n"), xWhat, ternary));
+	bi::bprint (bi::sprintf (QSTRS(70697, "adfred: %s: %s\n"), xWhat, ternary));
 	// vr_adfred_ok = (vr_adfred_ok && xOk);
 	G->vr_adfred_ok = G->vr_adfred_ok && xOk;
 	// };
@@ -1749,7 +1726,7 @@ void VR_ADFred_Think ()
 		// entity k = world;
 		k = G->world.ofs ();
 		// for(entity m = nextent(world); m; m = nextent(m))
-		m = QBUILTINI(qb::nextent, G->world);
+		m = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -1777,7 +1754,7 @@ void VR_ADFred_Think ()
 				k = m;
 			}
 			// }
-			m = QBUILTINI(qb::nextent, m);
+			m = bi::nextent (Ent (m)).ofs ();
 		}
 		// VR_ADFred_Report("a living Freddie near you", k != world);
 		qc::VR_ADFred_Report(QSTR(70698, "a living Freddie near you"), float(k != G->world.ofs ()));
@@ -1785,7 +1762,7 @@ void VR_ADFred_Think ()
 		if (!k)
 		{
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 		}
@@ -1801,10 +1778,10 @@ void VR_ADFred_Think ()
 			// T_Damage(k, p, p, 1000);
 			qc::T_Damage(k, p, p, 1000.0f);
 			// VR_ADFred_Report(sprintf("gibbed whole (health %g, gibbed %g)", k.health, k.ad_gibbed), k.ad_gibbed);
-			QBUILTIN(qb::sprintf, QSTR(70699, "gibbed whole (health %g, gibbed %g)"), E(k)->health, E(k)->ad_gibbed);
+			bi::sprintf (QSTRS(70699, "gibbed whole (health %g, gibbed %g)"), E(k)->health, E(k)->ad_gibbed);
 			qc::VR_ADFred_Report(QI(F(OFS_RETURN)), E(k)->ad_gibbed);
 			// VR_ADFred_Report(sprintf("a super nailgun dropped (%g)", vr_adgun_freddie_drops - vr_adfred_drops),
-			QBUILTIN(qb::sprintf, QSTR(70700, "a super nailgun dropped (%g)"), G->vr_adgun_freddie_drops - G->vr_adfred_drops);
+			bi::sprintf (QSTRS(70700, "a super nailgun dropped (%g)"), G->vr_adgun_freddie_drops - G->vr_adfred_drops);
 			// vr_adgun_freddie_drops == vr_adfred_drops + 1);
 			qc::VR_ADFred_Report(QI(F(OFS_RETURN)), float(G->vr_adgun_freddie_drops == (G->vr_adfred_drops + 1.0f)));
 			// vr_adfred_step = 2;
@@ -1819,7 +1796,7 @@ void VR_ADFred_Think ()
 		// T_Damage(k, p, p, 5);
 		qc::T_Damage(k, p, p, 5.0f);
 		// VR_ADFred_Report(sprintf("killed (health %g)", k.health), k.health <= 0);
-		QBUILTIN(qb::sprintf, QSTR(60468, "killed (health %g)"), E(k)->health);
+		bi::sprintf (QSTRS(60468, "killed (health %g)"), E(k)->health);
 		qc::VR_ADFred_Report(QI(F(OFS_RETURN)), float(E(k)->health <= 0.0f));
 		// vr_adfred_step = 1;
 		G->vr_adfred_step = 1.0f;
@@ -1846,9 +1823,9 @@ void VR_ADFred_Think ()
 		{
 			ternary = QSTR(70705, "no piece");
 		}
-		qc::VR_ADFred_Report(QI(QBUILTINF(qb::sprintf, QSTR(70704, "his gun arm (bone %g) cut off: %s"), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, ternary)), cut);
+		qc::VR_ADFred_Report(QI(bi::sprintf (QSTRS(70704, "his gun arm (bone %g) cut off: %s"), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, ternary).bits ()), cut);
 		// VR_ADFred_Report(sprintf("a super nailgun dropped (%g)", vr_adgun_freddie_drops - vr_adfred_drops),
-		QBUILTIN(qb::sprintf, QSTR(70700, "a super nailgun dropped (%g)"), G->vr_adgun_freddie_drops - G->vr_adfred_drops);
+		bi::sprintf (QSTRS(70700, "a super nailgun dropped (%g)"), G->vr_adgun_freddie_drops - G->vr_adfred_drops);
 		// vr_adgun_freddie_drops == vr_adfred_drops + 1);
 		qc::VR_ADFred_Report(QI(F(OFS_RETURN)), float(G->vr_adgun_freddie_drops == (G->vr_adfred_drops + 1.0f)));
 		// vr_adfred_step = 2;
@@ -1861,7 +1838,7 @@ void VR_ADFred_Think ()
 	// entity w = world;
 	w = G->world.ofs ();
 	// for(entity t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
-	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+	t = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1873,7 +1850,7 @@ void VR_ADFred_Think ()
 			w = t;
 		}
 		// }
-		t = QBUILTINI(qb::find, t, fld::classname, QSTR(53762, "thrown_weapon"));
+		t = bi::find (Ent (t), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// VR_ADFred_Report(sprintf("it lies (%s, %g in it, %.0f from his body)", w ? w.model : "none", w ? w.weaponinst.wi_clip : 0,
 	if (w)
@@ -1902,7 +1879,7 @@ void VR_ADFred_Think ()
 	{
 		ternary_77508 = -1.0f;
 	}
-	QBUILTIN(qb::sprintf, QSTR(70706, "it lies (%s, %g in it, %.0f from his body)"), ternary_77506, ternary_77507, ternary_77508);
+	bi::sprintf (QSTRS(70706, "it lies (%s, %g in it, %.0f from his body)"), ternary_77506, ternary_77507, ternary_77508);
 	// w != world && w.modelindex > 0 && w.weaponinst.wi_clip == WeaponIdToBaseClipSize(WID_SUPER_NAILGUN));
 	t0 = w != G->world.ofs ();
 	t1 = F(OFS_RETURN);
@@ -1925,7 +1902,7 @@ void VR_ADFred_Think ()
 		// VR_ADFred_Report(sprintf("taken into the main hand (weapon %g)", VRGetEntWeapon(p, cVR_MainHand)),
 		t0 = E(p)->weapon;
 		// VRGetEntWeapon(p, cVR_MainHand) == WID_SUPER_NAILGUN);
-		t2 = QBUILTINF(qb::sprintf, QSTR(70707, "taken into the main hand (weapon %g)"), t0 + (E(p)->weapon2 * 0.0f));
+		t2 = bi::sprintf (QSTRS(70707, "taken into the main hand (weapon %g)"), t0 + (E(p)->weapon2 * 0.0f)).bits ();
 		t3 = E(p)->weapon;
 		t5 = (t3 + (E(p)->weapon2 * 0.0f)) == 7.0f;
 		qc::VR_ADFred_Report(QI(t2), t5);
@@ -1954,7 +1931,7 @@ void VR_ADFred_Think ()
 		// self = os;
 		G->self = Ent (os);
 		// vr_adgun_freddie_drops - vr_adfred_drops), self.enemy.ad_gibbed && vr_adgun_freddie_drops == vr_adfred_drops);
-		QBUILTIN(qb::sprintf, QSTR(70708, "his body gibbed after the cut: no second super nailgun (%g)"), G->vr_adgun_freddie_drops - G->vr_adfred_drops);
+		bi::sprintf (QSTRS(70708, "his body gibbed after the cut: no second super nailgun (%g)"), G->vr_adgun_freddie_drops - G->vr_adfred_drops);
 		t2 = E(E(G->self)->enemy)->ad_gibbed;
 		qc::VR_ADFred_Report(QI(F(OFS_RETURN)), float(t2 && (G->vr_adgun_freddie_drops == G->vr_adfred_drops)));
 	}
@@ -1967,9 +1944,9 @@ void VR_ADFred_Think ()
 	{
 		ternary_77510 = QSTR(53507, "FAIL");
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70709, "adfred: Freddie's super nailgun test %s\n"), ternary_77510));
+	bi::bprint (bi::sprintf (QSTRS(70709, "adfred: Freddie's super nailgun test %s\n"), ternary_77510));
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -1985,7 +1962,7 @@ int AD_FuelTank_Nearest (int p)
 	// entity best = world;
 	best = G->world.ofs ();
 	// for(entity t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
-	t = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+	t = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -2009,7 +1986,7 @@ int AD_FuelTank_Nearest (int p)
 			best = t;
 		}
 		// }
-		t = QBUILTINI(qb::find, t, fld::classname, QSTR(53762, "thrown_weapon"));
+		t = bi::find (Ent (t), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// return best;
 	return best;
@@ -2034,7 +2011,7 @@ void AD_FuelTankTest (float request, int p)
 		orphans = 0.0f;
 		bare = 0.0f;
 		// for(entity e = nextent(world); e; e = nextent(e))
-		e = QBUILTINI(qb::nextent, G->world);
+		e = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -2054,7 +2031,7 @@ void AD_FuelTankTest (float request, int p)
 					// e.origin, vlen(e.origin - g.origin) / VRMetersToUnits()));
 					t0 = qbi::vlen(E(e)->origin - E(g_)->origin);
 					t0 = t0 / qc::VRMetersToUnits();
-					QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70710, "fueltank: gun %s at %v, tank %s at %v, %.2f m apart\n"), E(g_)->netname.bits (), E(g_)->origin, E(e)->model.bits (), E(e)->origin, t0));
+					bi::bprint (bi::sprintf (QSTRS(70710, "fueltank: gun %s at %v, tank %s at %v, %.2f m apart\n"), E(g_)->netname.bits (), E(g_)->origin, E(e)->model.bits (), E(e)->origin, t0));
 					// else
 					// orphans++;
 				}
@@ -2081,12 +2058,12 @@ void AD_FuelTankTest (float request, int p)
 				}
 				// }
 			}
-			e = QBUILTINI(qb::nextent, e);
+			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// "%g made\n", tanks, guns, paired, orphans, bare, vr_fueltank_made));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70711, "fueltank: %g tanks, %g fuelled guns lying about, %g paired, ..."), tanks, guns, paired, orphans, bare, G->vr_fueltank_made));
+		bi::bprint (bi::sprintf (QSTRS(70711, "fueltank: %g tanks, %g fuelled guns lying about, %g paired, ..."), tanks, guns, paired, orphans, bare, G->vr_fueltank_made));
 		// bprint(sprintf("fueltank: hands %g %g, holsters %g %g\n", p.weapon, p.weapon2, p.holsterweapon0, p.holsterweapon2));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70712, "fueltank: hands %g %g, holsters %g %g\n"), E(p)->weapon, E(p)->weapon2, E(p)->holsterweapon0, E(p)->holsterweapon2));
+		bi::bprint (bi::sprintf (QSTRS(70712, "fueltank: hands %g %g, holsters %g %g\n"), E(p)->weapon, E(p)->weapon2, E(p)->holsterweapon0, E(p)->holsterweapon2));
 		// return;
 		return;
 	}
@@ -2137,7 +2114,7 @@ void AD_FuelTankTest (float request, int p)
 		{
 			ternary_77513 = QSTR(53501, "off");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70713, "fueltank: %s in the %s hand\n"), t1, ternary_77513));
+		bi::bprint (bi::sprintf (QSTRS(70713, "fueltank: %s in the %s hand\n"), t1, ternary_77513));
 		// return;
 		return;
 	}
@@ -2173,7 +2150,7 @@ void AD_FuelTankTest (float request, int p)
 		{
 			ternary_77517 = QSTR(53501, "off");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70714, "fueltank: dropped %s from the %s hand\n"), t9, ternary_77517));
+		bi::bprint (bi::sprintf (QSTRS(70714, "fueltank: dropped %s from the %s hand\n"), t9, ternary_77517));
 		// return;
 		return;
 	}
@@ -2186,7 +2163,7 @@ void AD_FuelTankTest (float request, int p)
 		if (!n)
 		{
 			// bprint("fueltank: no fuelled gun lying about\n");
-			QBUILTIN(qb::bprint, QSTR(70715, "fueltank: no fuelled gun lying about\n"));
+			bi::bprint (QSTRS(70715, "fueltank: no fuelled gun lying about\n"));
 			// return;
 			return;
 		}
@@ -2209,7 +2186,7 @@ void AD_FuelTankTest (float request, int p)
 		{
 			ternary_77520 = QSTR(70717, "removed");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70716, "fueltank: %s at %v (its tank %s) %s\n"), E(n)->netname.bits (), E(n)->origin, ternary_77519, ternary_77520));
+		bi::bprint (bi::sprintf (QSTRS(70716, "fueltank: %s at %v (its tank %s) %s\n"), E(n)->netname.bits (), E(n)->origin, ternary_77519, ternary_77520));
 		// if(request == 155)
 		if (request == 155.0f)
 		{
@@ -2219,7 +2196,7 @@ void AD_FuelTankTest (float request, int p)
 			return;
 		}
 		// remove(n);
-		QBUILTIN(qb::remove, n);
+		bi::remove (Ent (n));
 		// return;
 		return;
 	}
@@ -2253,7 +2230,7 @@ void AD_FuelTankTest (float request, int p)
 		I(OFS_RETURN) = qc::WeaponIdToModel(26.0f, 0.0f);
 		Ent (p).set (&qfields::holsterweaponmodel2, game::Str (I(OFS_RETURN)));
 		// bprint("fueltank: the sprayer in holster 0, the flamethrower in holster 2\n");
-		QBUILTIN(qb::bprint, QSTR(70718, "fueltank: the sprayer in holster 0, the flamethrower in hols..."));
+		bi::bprint (QSTRS(70718, "fueltank: the sprayer in holster 0, the flamethrower in hols..."));
 		// return;
 		return;
 	}
@@ -2277,7 +2254,7 @@ void AD_FuelTankTest (float request, int p)
 		{
 			ternary_77522 = QSTR(53498, "none");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70719, "fueltank: tank %s, carried by %s\n"), ternary_77522, E(E(ct)->carry_player)->classname.bits ()));
+		bi::bprint (bi::sprintf (QSTRS(70719, "fueltank: tank %s, carried by %s\n"), ternary_77522, E(E(ct)->carry_player)->classname.bits ()));
 		// return;
 		return;
 	}
@@ -2290,11 +2267,11 @@ void AD_FuelTankTest (float request, int p)
 		if (k)
 		{
 			// makevectors(p.angles_y * '0 1 0');
-			QBUILTIN(qb::makevectors, E(p)->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
+			bi::makevectors (E(p)->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
 			// k.velocity = v_right * 700 + '0 0 250';
 			Ent (k).set (&qfields::velocity, (G->v_right * 700.0f) + glm::vec3(0.0f, 0.0f, 250.0f));
 			// bprint(sprintf("fueltank: %s kicked from %v\n", k.netname, k.origin));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70720, "fueltank: %s kicked from %v\n"), E(k)->netname.bits (), E(k)->origin));
+			bi::bprint (bi::sprintf (QSTRS(70720, "fueltank: %s kicked from %v\n"), E(k)->netname.bits (), E(k)->origin));
 		}
 		// return;
 		return;
@@ -2322,7 +2299,7 @@ void AD_FuelTankTest (float request, int p)
 		{
 			ternary_77526 = QSTR(53498, "none");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70721, "fueltank: made %s, its tank %s\n"), ternary_77525, ternary_77526));
+		bi::bprint (bi::sprintf (QSTRS(70721, "fueltank: made %s, its tank %s\n"), ternary_77525, ternary_77526));
 		// return;
 		return;
 	}
@@ -2337,7 +2314,7 @@ void AD_FuelTankTest (float request, int p)
 		if (!bt)
 		{
 			// bprint("fueltank: no tank to shoot\n");
-			QBUILTIN(qb::bprint, QSTR(70722, "fueltank: no tank to shoot\n"));
+			bi::bprint (QSTRS(70722, "fueltank: no tank to shoot\n"));
 			// return;
 			return;
 		}
@@ -2364,7 +2341,7 @@ void AD_FuelTankTest (float request, int p)
 		}
 		qc::T_Damage(bt, p, p, ternary_77530);
 		// vr_fueltank_bursts - bursts, vr_fueltank_burst_hit, bg.weaponinst.wi_clip));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70723, "fueltank: shot %s's tank: health %g, burst %g, reached %g, f..."), E(bg)->netname.bits (), E(bt)->health, G->vr_fueltank_bursts - bursts, G->vr_fueltank_burst_hit, E(E(bg)->weaponinst)->wi_clip));
+		bi::bprint (bi::sprintf (QSTRS(70723, "fueltank: shot %s's tank: health %g, burst %g, reached %g, f..."), E(bg)->netname.bits (), E(bt)->health, G->vr_fueltank_bursts - bursts, G->vr_fueltank_burst_hit, E(E(bg)->weaponinst)->wi_clip));
 		// return;
 		return;
 	}
@@ -2384,7 +2361,7 @@ void AD_FuelTankTest (float request, int p)
 		// self = was;
 		G->self = Ent (was);
 		// bprint(sprintf("fueltank: a burst flamethrower in the main hand (flags %g)\n", p.weaponflags));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70724, "fueltank: a burst flamethrower in the main hand (flags %g)\n"), E(p)->weaponflags));
+		bi::bprint (bi::sprintf (QSTRS(70724, "fueltank: a burst flamethrower in the main hand (flags %g)\n"), E(p)->weaponflags));
 		// return;
 		return;
 	}
@@ -2401,7 +2378,7 @@ void AD_FuelTankTest (float request, int p)
 			// VRGetEntWeaponClip(p, cVR_OffHand)));
 			t8 = F(OFS_RETURN);
 			F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->cVR_OffHand);
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70725, "fueltank: no fuelled gun lying about; hands %g (flags %g, cl..."), E(p)->weapon, E(p)->weaponflags, t8, E(p)->weapon2, E(p)->weaponflags2, F(OFS_RETURN)));
+			bi::bprint (bi::sprintf (QSTRS(70725, "fueltank: no fuelled gun lying about; hands %g (flags %g, cl..."), E(p)->weapon, E(p)->weaponflags, t8, E(p)->weapon2, E(p)->weaponflags2, F(OFS_RETURN)));
 			// return;
 			return;
 		}
@@ -2414,7 +2391,7 @@ void AD_FuelTankTest (float request, int p)
 		{
 			ternary_77532 = 0.0f;
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70726, "fueltank: %s at %v: burst %g, depleted %g, fuel %g, "), E(sg)->netname.bits (), E(sg)->origin, ternary_77532, E(sg)->vr_depleted, E(E(sg)->weaponinst)->wi_clip));
+		bi::bprint (bi::sprintf (QSTRS(70726, "fueltank: %s at %v: burst %g, depleted %g, fuel %g, "), E(sg)->netname.bits (), E(sg)->origin, ternary_77532, E(sg)->vr_depleted, E(E(sg)->weaponinst)->wi_clip));
 		// bprint(sprintf("tank %s, force grab skips %g, bursts %g\n", VR_FuelTank_Of(sg) ? "there" : "none",
 		t8 = QF(qc::VR_FuelTank_Of(sg));
 		if (QI(t8))
@@ -2427,12 +2404,12 @@ void AD_FuelTankTest (float request, int p)
 			// VR_EnemyGun_DepletedSkipped(sg), vr_fueltank_bursts));
 		}
 		F(OFS_RETURN) = qc::VR_EnemyGun_DepletedSkipped(sg);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70727, "tank %s, force grab skips %g, bursts %g\n"), ternary_77533, F(OFS_RETURN), G->vr_fueltank_bursts));
+		bi::bprint (bi::sprintf (QSTRS(70727, "tank %s, force grab skips %g, bursts %g\n"), ternary_77533, F(OFS_RETURN), G->vr_fueltank_bursts));
 		// VRGetEntWeaponClip(p, cVR_MainHand), p.weapon2, p.weaponflags2, VRGetEntWeaponClip(p, cVR_OffHand)));
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->TRUE_);
 		t8 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->cVR_OffHand);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70728, "fueltank: hands %g (flags %g, clip %g) %g (flags %g, clip %g..."), E(p)->weapon, E(p)->weaponflags, t8, E(p)->weapon2, E(p)->weaponflags2, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(70728, "fueltank: hands %g (flags %g, clip %g) %g (flags %g, clip %g..."), E(p)->weapon, E(p)->weaponflags, t8, E(p)->weapon2, E(p)->weaponflags2, F(OFS_RETURN)));
 		// return;
 		return;
 	}
@@ -2451,7 +2428,7 @@ int AD_TankField_Nearest (int p)
 	// entity best = world;
 	best = G->world.ofs ();
 	// for(entity f = find(world, classname, "vr_tankfield"); f; f = find(f, classname, "vr_tankfield"))
-	f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(70642, "vr_tankfield"));
+	f = bi::find (G->world, fld::classname, QSTRS(70642, "vr_tankfield")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -2474,7 +2451,7 @@ int AD_TankField_Nearest (int p)
 			best = f;
 		}
 		// }
-		f = QBUILTINI(qb::find, f, fld::classname, QSTR(70642, "vr_tankfield"));
+		f = bi::find (Ent (f), fld::classname, QSTRS(70642, "vr_tankfield")).ofs ();
 	}
 	// return best;
 	return best;
@@ -2517,7 +2494,7 @@ void AD_TankField_PrintMon (int e)
 	{
 		ternary = 0.0f;
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70729, "tankfield: %s at %v: health %g, burning %g (%.1f s more), "), E(e)->classname.bits (), E(e)->origin, E(e)->health, burning, ternary));
+	bi::bprint (bi::sprintf (QSTRS(70729, "tankfield: %s at %v: health %g, burning %g (%.1f s more), "), E(e)->classname.bits (), E(e)->origin, E(e)->health, burning, ternary));
 	// bprint(sprintf("poisoned %g (%.1f/s, %.1f s more)\n", poisoned, poisoned ? e.vr_adpoison.dmg : 0,
 	if (poisoned != 0.0f)
 	{
@@ -2536,7 +2513,7 @@ void AD_TankField_PrintMon (int e)
 	{
 		ternary_77504 = 0.0f;
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70730, "poisoned %g (%.1f/s, %.1f s more)\n"), poisoned, ternary_77503, ternary_77504));
+	bi::bprint (bi::sprintf (QSTRS(70730, "poisoned %g (%.1f/s, %.1f s more)\n"), poisoned, ternary_77503, ternary_77504));
 	// };
 }
 
@@ -2555,7 +2532,7 @@ void AD_TankFieldTest (float request, int p)
 		// float n = 0;
 		n = 0.0f;
 		// for(entity f = find(world, classname, "vr_tankfield"); f; f = find(f, classname, "vr_tankfield"))
-		f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(70642, "vr_tankfield"));
+		f = bi::find (G->world, fld::classname, QSTRS(70642, "vr_tankfield")).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -2572,11 +2549,10 @@ void AD_TankFieldTest (float request, int p)
 				ternary = QSTR(70641, "poison");
 				// f.origin, f.vr_tf_end - time, f.vr_tf_end - f.vr_tf_start, f.vr_tf_radius));
 			}
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70731, "tankfield: %s at %v: %.1f s left of %.1f, reach %.0f, "), ternary, E(f)->origin, E(f)->vr_tf_end - G->time, E(f)->vr_tf_end - E(f)->vr_tf_start, E(f)->vr_tf_radius));
+			bi::bprint (bi::sprintf (QSTRS(70731, "tankfield: %s at %v: %.1f s left of %.1f, reach %.0f, "), ternary, E(f)->origin, E(f)->vr_tf_end - G->time, E(f)->vr_tf_end - E(f)->vr_tf_start, E(f)->vr_tf_radius));
 			// bprint(sprintf("strength %.2f, loop step %g, whoosh %s\n", VR_TankField_Strength(f), f.vr_tf_level,
-			F(OFS_RETURN) = qc::VR_TankField_Strength(f);
 			// f.vr_tf_hush ? "on" : "off"));
-			t1 = F(OFS_RETURN);
+			t1 = qc::VR_TankField_Strength(f);
 			if (E(f)->vr_tf_hush != 0.0f)
 			{
 				ternary_77504 = QSTR(58909, "on");
@@ -2585,16 +2561,16 @@ void AD_TankFieldTest (float request, int p)
 			{
 				ternary_77504 = QSTR(53501, "off");
 			}
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70732, "strength %.2f, loop step %g, whoosh %s\n"), t1, E(f)->vr_tf_level, ternary_77504));
+			bi::bprint (bi::sprintf (QSTRS(70732, "strength %.2f, loop step %g, whoosh %s\n"), t1, E(f)->vr_tf_level, ternary_77504));
 			// }
-			f = QBUILTINI(qb::find, f, fld::classname, QSTR(70642, "vr_tankfield"));
+			f = bi::find (Ent (f), fld::classname, QSTRS(70642, "vr_tankfield")).ofs ();
 		}
 		// n, vr_tankfield_made, vr_tankfield_hits, vr_tankfield_loops, vr_tankfield_whoosh));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70733, "tankfield: time %.2f: %g fields (%g made), %g reached, loops..."), G->time, n, G->vr_tankfield_made, G->vr_tankfield_hits, G->vr_tankfield_loops, G->vr_tankfield_whoosh));
+		bi::bprint (bi::sprintf (QSTRS(70733, "tankfield: time %.2f: %g fields (%g made), %g reached, loops..."), G->time, n, G->vr_tankfield_made, G->vr_tankfield_hits, G->vr_tankfield_loops, G->vr_tankfield_whoosh));
 		// float flames = 0;
 		flames = 0.0f;
 		// for(entity fm = find(world, classname, "vr_tankflame"); fm; fm = find(fm, classname, "vr_tankflame"))
-		fm = QBUILTINI(qb::find, G->world, fld::classname, QSTR(70639, "vr_tankflame"));
+		fm = bi::find (G->world, fld::classname, QSTRS(70639, "vr_tankflame")).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -2602,14 +2578,14 @@ void AD_TankFieldTest (float request, int p)
 			// flames++;
 			flames = flames + 1.0f;
 			// }
-			fm = QBUILTINI(qb::find, fm, fld::classname, QSTR(70639, "vr_tankflame"));
+			fm = bi::find (Ent (fm), fld::classname, QSTRS(70639, "vr_tankflame")).ofs ();
 		}
 		// vr_tankflame_made, flames));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70734, "bursts %g, worn tanks made %g, 3D flames made %g (%g now), "), G->vr_fueltank_bursts, G->vr_fueltank_worn_made, G->vr_tankflame_made, flames));
+		bi::bprint (bi::sprintf (QSTRS(70734, "bursts %g, worn tanks made %g, 3D flames made %g (%g now), "), G->vr_fueltank_bursts, G->vr_fueltank_worn_made, G->vr_tankflame_made, flames));
 		// bprint(sprintf("monsters' streams ended %g (on death or a drop %g); ", vr_ag_stream_ends, vr_ag_stream_ends_gone));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70735, "monsters' streams ended %g (on death or a drop %g); "), G->vr_ag_stream_ends, G->vr_ag_stream_ends_gone));
+		bi::bprint (bi::sprintf (QSTRS(70735, "monsters' streams ended %g (on death or a drop %g); "), G->vr_ag_stream_ends, G->vr_ag_stream_ends_gone));
 		// vr_tankfield_fx_cloud));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70736, "fields' effects sent: fire %g, smoke %g, cloud %g\n"), G->vr_tankfield_fx_fire, G->vr_tankfield_fx_smoke, G->vr_tankfield_fx_cloud));
+		bi::bprint (bi::sprintf (QSTRS(70736, "fields' effects sent: fire %g, smoke %g, cloud %g\n"), G->vr_tankfield_fx_fire, G->vr_tankfield_fx_smoke, G->vr_tankfield_fx_cloud));
 		// AD_TankField_PrintMon(vr_tankfield_testmon);
 		qc::AD_TankField_PrintMon(G->vr_tankfield_testmon.ofs ());
 		// return;
@@ -2625,21 +2601,21 @@ void AD_TankFieldTest (float request, int p)
 		if (!nf)
 		{
 			// bprint("tankfield: no field\n");
-			QBUILTIN(qb::bprint, QSTR(70737, "tankfield: no field\n"));
+			bi::bprint (QSTRS(70737, "tankfield: no field\n"));
 			// return;
 			return;
 		}
 		// makevectors('0 1 0' * p.angles_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 		// if(request == 176)
 		if (request == 176.0f)
 		{
 			// entity was = self;
 			was = G->self.ofs ();
 			// self = spawn();
-			G->self = Ent (QBUILTINI(qb::spawn));
+			G->self = Ent (bi::spawn ().ofs ());
 			// setorigin(self, nf.origin + v_right * (nf.vr_tf_radius + 48) + '0 0 25');
-			QBUILTIN(qb::setorigin, G->self, (E(nf)->origin + (G->v_right * (E(nf)->vr_tf_radius + 48.0f))) + glm::vec3(0.0f, 0.0f, 25.0f));
+			bi::setorigin (G->self, (E(nf)->origin + (G->v_right * (E(nf)->vr_tf_radius + 48.0f))) + glm::vec3(0.0f, 0.0f, 25.0f));
 			// self.angles_y = p.angles_y + 90;
 			QSETF(G->self, fld::angles_y, 633292, E(p)->angles.y + 90.0f);
 			// self.classname = "monster_army";
@@ -2655,7 +2631,7 @@ void AD_TankFieldTest (float request, int p)
 		else if (G->vr_tankfield_testmon)
 		{
 			// setorigin(vr_tankfield_testmon, nf.origin + '0 0 25');
-			QBUILTIN(qb::setorigin, G->vr_tankfield_testmon, E(nf)->origin + glm::vec3(0.0f, 0.0f, 25.0f));
+			bi::setorigin (G->vr_tankfield_testmon, E(nf)->origin + glm::vec3(0.0f, 0.0f, 25.0f));
 		}
 		// AD_TankField_PrintMon(vr_tankfield_testmon);
 		qc::AD_TankField_PrintMon(G->vr_tankfield_testmon.ofs ());
@@ -2668,7 +2644,7 @@ void AD_TankFieldTest (float request, int p)
 		// entity ht = world;
 		ht = G->world.ofs ();
 		// for(entity e = nextent(world); e; e = nextent(e))
-		e = QBUILTINI(qb::nextent, G->world);
+		e = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -2693,13 +2669,13 @@ void AD_TankFieldTest (float request, int p)
 				ht = e;
 			}
 			// }
-			e = QBUILTINI(qb::nextent, e);
+			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// if(!ht)
 		if (!ht)
 		{
 			// bprint("tankfield: no tank to hit\n");
-			QBUILTIN(qb::bprint, QSTR(70738, "tankfield: no tank to hit\n"));
+			bi::bprint (QSTRS(70738, "tankfield: no tank to hit\n"));
 			// return;
 			return;
 		}
@@ -2712,7 +2688,7 @@ void AD_TankFieldTest (float request, int p)
 		// bprint(sprintf("tankfield: hits on %s: metal %g, blood particles sent %g\n", ht.classname, VR_Hit_Metal(ht),
 		F(OFS_RETURN) = qc::VR_Hit_Metal(ht);
 		// vr_blood_sent - blood));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70739, "tankfield: hits on %s: metal %g, blood particles sent %g\n"), E(ht)->classname.bits (), F(OFS_RETURN), G->vr_blood_sent - blood));
+		bi::bprint (bi::sprintf (QSTRS(70739, "tankfield: hits on %s: metal %g, blood particles sent %g\n"), E(ht)->classname.bits (), F(OFS_RETURN), G->vr_blood_sent - blood));
 		// return;
 		return;
 	}
@@ -2731,7 +2707,7 @@ void AD_TankFieldTest (float request, int p)
 		}
 		w = qc::VR_FuelTank_TestWearer(p, ternary_77513, 160.0f);
 		// bprint(sprintf("tankfield: %s armed with %s at %v\n", w.classname, w.vr_ag_prop.netname, w.origin));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70740, "tankfield: %s armed with %s at %v\n"), E(w)->classname.bits (), E(E(w)->vr_ag_prop)->netname.bits (), E(w)->origin));
+		bi::bprint (bi::sprintf (QSTRS(70740, "tankfield: %s armed with %s at %v\n"), E(w)->classname.bits (), E(E(w)->vr_ag_prop)->netname.bits (), E(w)->origin));
 		// return;
 		return;
 	}
@@ -2741,7 +2717,7 @@ void AD_TankFieldTest (float request, int p)
 	if (!t)
 	{
 		// bprint("tankfield: no worn tank\n");
-		QBUILTIN(qb::bprint, QSTR(70741, "tankfield: no worn tank\n"));
+		bi::bprint (QSTRS(70741, "tankfield: no worn tank\n"));
 		// return;
 		return;
 	}
@@ -2751,15 +2727,15 @@ void AD_TankFieldTest (float request, int p)
 	if (request == 179.0f)
 	{
 		// makevectors('0 1 0' * m.angles_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(m)->angles.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(m)->angles.y);
 		// vector d = t.origin - m.origin;
 		d = E(t)->origin - E(m)->origin;
 		// vector eye = p.origin + p.view_ofs;
 		eye = E(p)->origin + E(p)->view_ofs;
 		// traceline(eye, t.origin, MOVE_HITGIBS | MOVE_HITMODEL, p); // (as a bullet: weapons.qc FireBullets)
-		QBUILTIN(qb::traceline, eye, E(t)->origin, 768.0f, p);
+		bi::traceline (eye, E(t)->origin, 768.0f, Ent (p));
 		// m.classname, d * v_forward, d * v_right, d * v_up));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70742, "tankfield: worn tank %s on %s: %.1f forward, %.1f right, %.1..."), E(t)->model.bits (), E(m)->classname.bits (), qdot(d, G->v_forward), qdot(d, G->v_right), qdot(d, G->v_up)));
+		bi::bprint (bi::sprintf (QSTRS(70742, "tankfield: worn tank %s on %s: %.1f forward, %.1f right, %.1..."), E(t)->model.bits (), E(m)->classname.bits (), qdot(d, G->v_forward), qdot(d, G->v_right), qdot(d, G->v_up)));
 		// trace_ent == t ? "the tank" : trace_ent.classname));
 		if (G->trace_ent.ofs () == t)
 		{
@@ -2769,7 +2745,7 @@ void AD_TankFieldTest (float request, int p)
 		{
 			ternary_77522 = E(G->trace_ent)->classname.id ();
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70743, "angles %v, health %g; a shot from your eyes meets %s\n"), E(t)->angles, E(t)->health, ternary_77522));
+		bi::bprint (bi::sprintf (QSTRS(70743, "angles %v, health %g; a shot from your eyes meets %s\n"), E(t)->angles, E(t)->health, ternary_77522));
 		// return;
 		return;
 	}
@@ -2793,7 +2769,7 @@ void AD_TankFieldTest (float request, int p)
 		{
 			ternary_77525 = QSTR(54842, "nothing");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70745, "tankfield: shot %s's worn tank: health %g, burst %g, reached..."), E(m)->classname.bits (), E(t)->health, t0, G->vr_fueltank_burst_hit, hp, E(m)->health, ternary_77525));
+		bi::bprint (bi::sprintf (QSTRS(70745, "tankfield: shot %s's worn tank: health %g, burst %g, reached..."), E(m)->classname.bits (), E(t)->health, t0, G->vr_fueltank_burst_hit, hp, E(m)->health, ternary_77525));
 		// bprint(sprintf("tankfield: its wearer after %s, wearers alerted by their tank %g\n", m.enemy ? m.enemy.classname : "nothing",
 		if (E(m)->enemy)
 		{
@@ -2804,7 +2780,7 @@ void AD_TankFieldTest (float request, int p)
 			ternary_77526 = QSTR(54842, "nothing");
 			// vr_fueltank_worn_alerts));
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70746, "tankfield: its wearer after %s, wearers alerted by their tan..."), ternary_77526, G->vr_fueltank_worn_alerts));
+		bi::bprint (bi::sprintf (QSTRS(70746, "tankfield: its wearer after %s, wearers alerted by their tan..."), ternary_77526, G->vr_fueltank_worn_alerts));
 		// AD_TankField_PrintMon(m);
 		qc::AD_TankField_PrintMon(m);
 		// return;
@@ -2814,7 +2790,7 @@ void AD_TankFieldTest (float request, int p)
 	if (request == 182.0f)
 	{
 		// for(entity fg = nextent(world); fg; fg = nextent(fg))
-		fg = QBUILTINI(qb::nextent, G->world);
+		fg = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -2836,7 +2812,7 @@ void AD_TankFieldTest (float request, int p)
 				m = fg;
 			}
 			// }
-			fg = QBUILTINI(qb::nextent, fg);
+			fg = bi::nextent (Ent (fg)).ofs ();
 		}
 		// float firing = m.vr_adgun_stream > 0;
 		firing = E(m)->vr_adgun_stream > 0.0f;
@@ -2846,11 +2822,11 @@ void AD_TankFieldTest (float request, int p)
 		qc::T_Damage(m, p, p, 1000.0f);
 		// m.health, firing, vr_ag_stream_ends - ends, m.vr_adgun_stream > 0));
 		t1 = E(m)->vr_adgun_stream > 0.0f;
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70747, "tankfield: killed %s (health %g), firing %g: its stream ende..."), E(m)->classname.bits (), E(m)->health, firing, G->vr_ag_stream_ends - ends, t1));
+		bi::bprint (bi::sprintf (QSTRS(70747, "tankfield: killed %s (health %g), firing %g: its stream ende..."), E(m)->classname.bits (), E(m)->health, firing, G->vr_ag_stream_ends - ends, t1));
 		// float on = 0;
 		on = 0.0f;
 		// for(entity g = nextent(world); g; g = nextent(g))
-		g_ = QBUILTINI(qb::nextent, G->world);
+		g_ = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -2863,10 +2839,10 @@ void AD_TankFieldTest (float request, int p)
 			}
 			on = on + (t0 && t1);
 			// }
-			g_ = QBUILTINI(qb::nextent, g_);
+			g_ = bi::nextent (Ent (g_)).ofs ();
 		}
 		// vr_ag_stream_ends_gone));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70748, "monsters firing now %g, streams ended %g (on death or a drop..."), on, G->vr_ag_stream_ends, G->vr_ag_stream_ends_gone));
+		bi::bprint (bi::sprintf (QSTRS(70748, "monsters firing now %g, streams ended %g (on death or a drop..."), on, G->vr_ag_stream_ends, G->vr_ag_stream_ends_gone));
 		// return;
 		return;
 	}
@@ -2901,7 +2877,7 @@ void AD_HoseCut_Print (int)
 	{
 		ternary_77503 = 0.0f;
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70749, "hosecut: cuts %g, refused %g; gun %s: burst %g, depleted %g,..."), G->vr_hosecut_count, G->vr_hosecut_refused, ternary, ternary_77503, E(g_)->vr_depleted, E(E(g_)->weaponinst)->wi_clip));
+	bi::bprint (bi::sprintf (QSTRS(70749, "hosecut: cuts %g, refused %g; gun %s: burst %g, depleted %g,..."), G->vr_hosecut_count, G->vr_hosecut_refused, ternary, ternary_77503, E(g_)->vr_depleted, E(E(g_)->weaponinst)->wi_clip));
 	// bprint(sprintf("its tank %s, cut %g; ", VR_FuelTank_Of(g) ? "there" : "none", g.vr_hosecut > 0));
 	t0 = QF(qc::VR_FuelTank_Of(g_));
 	if (QI(t0))
@@ -2912,7 +2888,7 @@ void AD_HoseCut_Print (int)
 	{
 		ternary_77504 = QSTR(53498, "none");
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70750, "its tank %s, cut %g; "), ternary_77504, float(E(g_)->vr_hosecut > 0.0f)));
+	bi::bprint (bi::sprintf (QSTRS(70750, "its tank %s, cut %g; "), ternary_77504, float(E(g_)->vr_hosecut > 0.0f)));
 	// bprint(sprintf("tank %s at %v: linked %g, owner %s, force grab %g, ", t ? t.classname : "none", t.origin, t.vr_fuellink != world,
 	if (t)
 	{
@@ -2940,10 +2916,10 @@ void AD_HoseCut_Print (int)
 	{
 		ternary_77507 = 0.0f;
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70751, "tank %s at %v: linked %g, owner %s, force grab %g, "), ternary_77505, E(t)->origin, t0, ternary_77506, ternary_77507));
+	bi::bprint (bi::sprintf (QSTRS(70751, "tank %s at %v: linked %g, owner %s, force grab %g, "), ternary_77505, E(t)->origin, t0, ternary_77506, ternary_77507));
 	// bprint(sprintf("fuel kept %.2f, health %g, cut %g, free think %g\n", t.vr_fueltank_fuel, t.health, t.vr_hosecut > 0,
 	// t.think == VR_FuelTank_FreeThink));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70752, "fuel kept %.2f, health %g, cut %g, free think %g\n"), E(t)->vr_fueltank_fuel, E(t)->health, float(E(t)->vr_hosecut > 0.0f), float(E(t)->think == G->VR_FuelTank_FreeThink)));
+	bi::bprint (bi::sprintf (QSTRS(70752, "fuel kept %.2f, health %g, cut %g, free think %g\n"), E(t)->vr_fueltank_fuel, E(t)->health, float(E(t)->vr_hosecut > 0.0f), float(E(t)->think == G->VR_FuelTank_FreeThink)));
 	// };
 }
 
@@ -2988,7 +2964,7 @@ void AD_HoseCutTest (float request, int p)
 		{
 			ternary_77504 = QSTR(53498, "none");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70753, "hosecut: made %s, its tank %s\n"), ternary_77503, ternary_77504));
+		bi::bprint (bi::sprintf (QSTRS(70753, "hosecut: made %s, its tank %s\n"), ternary_77503, ternary_77504));
 		// return;
 		return;
 	}
@@ -3000,7 +2976,7 @@ void AD_HoseCutTest (float request, int p)
 		// VRSetHandEmpty(p, cVR_OffHand);
 		qc::VRSetHandEmpty(p, G->cVR_OffHand);
 		// bprint(sprintf("hosecut: hands emptied (%g %g)\n", p.weapon, p.weapon2));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70754, "hosecut: hands emptied (%g %g)\n"), E(p)->weapon, E(p)->weapon2));
+		bi::bprint (bi::sprintf (QSTRS(70754, "hosecut: hands emptied (%g %g)\n"), E(p)->weapon, E(p)->weapon2));
 		// return;
 		return;
 	}
@@ -3015,7 +2991,7 @@ void AD_HoseCutTest (float request, int p)
 		if (!t)
 		{
 			// bprint("hosecut: no gun lying with its tank\n");
-			QBUILTIN(qb::bprint, QSTR(70755, "hosecut: no gun lying with its tank\n"));
+			bi::bprint (QSTRS(70755, "hosecut: no gun lying with its tank\n"));
 			// return;
 			return;
 		}
@@ -3034,16 +3010,16 @@ void AD_HoseCutTest (float request, int p)
 		// perp_y = dir_x;
 		perp.y = dir.x;
 		// traceline(mid + '0 0 16', mid - '0 0 64', TRUE, g);
-		QBUILTIN(qb::traceline, mid + glm::vec3(0.0f, 0.0f, 16.0f), mid - glm::vec3(0.0f, 0.0f, 64.0f), G->TRUE_, g_);
+		bi::traceline (mid + glm::vec3(0.0f, 0.0f, 16.0f), mid - glm::vec3(0.0f, 0.0f, 64.0f), G->TRUE_, Ent (g_));
 		// vector floorAt = trace_endpos;
 		floorAt = G->trace_endpos;
 		// float along = hitmodel_segment(t, floorAt - perp * 40 + '0 0 1', floorAt + perp * 40 + '0 0 1', 4, -1);
-		along = QBUILTINF(qb::hitmodel_segment, t, (floorAt - (perp * 40.0f)) + glm::vec3(0.0f, 0.0f, 1.0f), (floorAt + (perp * 40.0f)) + glm::vec3(0.0f, 0.0f, 1.0f), 4.0f, -1.0f);
+		along = bi::hitmodel_segment (Ent (t), (floorAt - (perp * 40.0f)) + glm::vec3(0.0f, 0.0f, 1.0f), (floorAt + (perp * 40.0f)) + glm::vec3(0.0f, 0.0f, 1.0f), 4.0f, -1.0f);
 		// if(along < 0)
 		if (along < 0.0f)
 		{
 			// bprint(sprintf("hosecut: no hose found across %v (%g)\n", floorAt, along));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70756, "hosecut: no hose found across %v (%g)\n"), floorAt, along));
+			bi::bprint (bi::sprintf (QSTRS(70756, "hosecut: no hose found across %v (%g)\n"), floorAt, along));
 			// return;
 			return;
 		}
@@ -3164,7 +3140,7 @@ void AD_HoseCutTest (float request, int p)
 		{
 			ternary_77536 = 5.0f;
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70757, "hosecut: swept thing %g (weapon %g, %.0f long, %g lines) at ..."), thing, E(b)->mh_wid, len, G->vr_rib_n, ternary_77536, hoseAt, along));
+		bi::bprint (bi::sprintf (QSTRS(70757, "hosecut: swept thing %g (weapon %g, %.0f long, %g lines) at ..."), thing, E(b)->mh_wid, len, G->vr_rib_n, ternary_77536, hoseAt, along));
 		// bprint(sprintf("%s\n", vr_hosecut_count > cuts ? "cut" : "not cut"));
 		if (G->vr_hosecut_count > cuts)
 		{
@@ -3174,7 +3150,7 @@ void AD_HoseCutTest (float request, int p)
 		{
 			ternary_77537 = QSTR(70759, "not cut");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70758, "%s\n"), ternary_77537));
+		bi::bprint (bi::sprintf (QSTRS(70758, "%s\n"), ternary_77537));
 		// if(vr_hosecut_count == cuts)
 		if (G->vr_hosecut_count == cuts)
 		{
@@ -3188,7 +3164,7 @@ void AD_HoseCutTest (float request, int p)
 			{
 				ternary_77538 = QSTR(58129, "no");
 			}
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70760, "hosecut: %s still has its tank: %s\n"), E(g_)->netname.bits (), ternary_77538));
+			bi::bprint (bi::sprintf (QSTRS(70760, "hosecut: %s still has its tank: %s\n"), E(g_)->netname.bits (), ternary_77538));
 			// return;
 			return;
 		}
@@ -3216,7 +3192,7 @@ void AD_HoseCutTest (float request, int p)
 	if (t2 || t11)
 	{
 		// bprint("hosecut: no cut tank\n");
-		QBUILTIN(qb::bprint, QSTR(70761, "hosecut: no cut tank\n"));
+		bi::bprint (QSTRS(70761, "hosecut: no cut tank\n"));
 		// return;
 		return;
 	}
@@ -3234,7 +3210,7 @@ void AD_HoseCutTest (float request, int p)
 		// VR_Carry_Loose(ct); // (a physics object again, let go of by you)
 		qc::VR_Carry_Loose(ct);
 		// makevectors(p.angles_y * '0 1 0');
-		QBUILTIN(qb::makevectors, E(p)->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
+		bi::makevectors (E(p)->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
 		// entity thrower = self;
 		thrower = G->self.ofs ();
 		// self = p;
@@ -3248,7 +3224,7 @@ void AD_HoseCutTest (float request, int p)
 		// vr_ad_test_clip = ct.origin_y;
 		G->vr_ad_test_clip = E(ct)->origin.y;
 		// bprint(sprintf("hosecut: tank carried by the main hand %g, thrown from %v\n", held, ct.origin));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70762, "hosecut: tank carried by the main hand %g, thrown from %v\n"), held, E(ct)->origin));
+		bi::bprint (bi::sprintf (QSTRS(70762, "hosecut: tank carried by the main hand %g, thrown from %v\n"), held, E(ct)->origin));
 		// return;
 		return;
 	}
@@ -3269,14 +3245,14 @@ void AD_HoseCutTest (float request, int p)
 		from.z = E(ct)->origin.z;
 		// vlen(ct.origin - from)));
 		F(OFS_RETURN) = qbi::vlen(E(ct)->origin - from);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70763, "hosecut: the tank at %v, %.0f units from where it was thrown..."), E(ct)->origin, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(70763, "hosecut: the tank at %v, %.0f units from where it was thrown..."), E(ct)->origin, F(OFS_RETURN)));
 		// T_Damage(ct, p, p, 1000);
 		qc::T_Damage(ct, p, p, 1000.0f);
 		// bprint(sprintf("burst %g, reached %g, fields made %g\n", vr_fueltank_bursts - bursts, vr_fueltank_burst_hit,
 		// vr_tankfield_made - fields));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70764, "burst %g, reached %g, fields made %g\n"), G->vr_fueltank_bursts - bursts, G->vr_fueltank_burst_hit, G->vr_tankfield_made - fields));
+		bi::bprint (bi::sprintf (QSTRS(70764, "burst %g, reached %g, fields made %g\n"), G->vr_fueltank_bursts - bursts, G->vr_fueltank_burst_hit, G->vr_tankfield_made - fields));
 		// for(entity f = find(world, classname, "vr_tankfield"); f; f = find(f, classname, "vr_tankfield"))
-		f = QBUILTINI(qb::find, G->world, fld::classname, QSTR(70642, "vr_tankfield"));
+		f = bi::find (G->world, fld::classname, QSTRS(70642, "vr_tankfield")).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -3291,9 +3267,9 @@ void AD_HoseCutTest (float request, int p)
 				ternary_77548 = QSTR(70641, "poison");
 				// f.origin, f.vr_tf_end - f.vr_tf_start, f.vr_tf_radius, f.vr_tf_s));
 			}
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70765, "hosecut: field %s at %v: %.1f s, reach %.0f, strength %.2f\n"), ternary_77548, E(f)->origin, E(f)->vr_tf_end - E(f)->vr_tf_start, E(f)->vr_tf_radius, E(f)->vr_tf_s));
+			bi::bprint (bi::sprintf (QSTRS(70765, "hosecut: field %s at %v: %.1f s, reach %.0f, strength %.2f\n"), ternary_77548, E(f)->origin, E(f)->vr_tf_end - E(f)->vr_tf_start, E(f)->vr_tf_radius, E(f)->vr_tf_s));
 			// }
-			f = QBUILTINI(qb::find, f, fld::classname, QSTR(70642, "vr_tankfield"));
+			f = bi::find (Ent (f), fld::classname, QSTRS(70642, "vr_tankfield")).ofs ();
 		}
 		// return;
 		return;

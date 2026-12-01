@@ -30,26 +30,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int lightstyle = 31;
-constexpr int remove = 14;
-constexpr int find = 17;
-constexpr int precache_sound = 18;
-constexpr int ambientsound = 50;
-constexpr int precache_model = 19;
-constexpr int setmodel = 4;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int makestatic = 47;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int vtos = 24;
-constexpr int WriteVec3 = 273;
-constexpr int droptofloor = 30;
-constexpr int precache_model2 = 51;
-constexpr int vectoangles = 44;
-constexpr int precache_sound2 = 52;
-constexpr int pointcontents = 36;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -106,6 +86,8 @@ constexpr int misc_noisemaker = 2450;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -156,7 +138,7 @@ void light_use ()
 		}
 		else
 		{
-			QBUILTIN(qb::lightstyle, self->style, QSTR(55419, "m"));
+			bi::lightstyle (self->style, QSTRS(55419, "m"));
 			// self.spawnflags = self.spawnflags - START_OFF;
 		}
 		self.set (&qfields::spawnflags, self->spawnflags - G->TRUE_);
@@ -167,7 +149,7 @@ void light_use ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// lightstyle(self.style, "cbaabktsdtbccbrtbklcdfbabcbacacbclkkquakeacbcbcbbklklc");
-		QBUILTIN(qb::lightstyle, self->style, QSTR(56714, "cbaabktsdtbccbrtbklcdfbabcbacacbclkkquakeacbcbcbbklklc"));
+		bi::lightstyle (self->style, QSTRS(56714, "cbaabktsdtbccbrtbklcdfbabcbacacbclkkquakeacbcbcbbklklc"));
 		// else if(self.spawnflags & SWITCH_TO_FADE){
 	}
 	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -181,7 +163,7 @@ void light_use ()
 	}
 	else
 	{
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55407, "a"));
+		bi::lightstyle (self->style, QSTRS(55407, "a"));
 		// self.spawnflags = self.spawnflags + START_OFF;
 	}
 	self.set (&qfields::spawnflags, self->spawnflags + G->TRUE_);
@@ -205,7 +187,7 @@ void light ()
 	if (QCPP_SNOT(self->targetname))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -218,14 +200,14 @@ void light ()
 	if (self->style >= 32.0f)
 	{
 		// e = find(world, targetname, self.targetname);
-		e = QBUILTINI(qb::find, G->world, fld::targetname, self->targetname.bits ());
+		e = bi::find (G->world, fld::targetname, self->targetname).ofs ();
 		// while(e.classname != "light"){
 		for (;;)
 		{
 			frame.loop ();
 			if (!QI(QCPP_SNE(E(e)->classname, QSTR(56715, "light")))) break;
 			// e = find(e, targetname, self.targetname);
-			e = QBUILTINI(qb::find, e, fld::targetname, self->targetname.bits ());
+			e = bi::find (Ent (e), fld::targetname, self->targetname).ofs ();
 		}
 		// }
 		// if(e.style == self.style && e != self) {
@@ -233,7 +215,7 @@ void light ()
 		if (QF(t0) && (e != G->self.ofs ()))
 		{
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 		}
@@ -243,12 +225,12 @@ void light ()
 		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			// lightstyle(self.style, "a");
-			QBUILTIN(qb::lightstyle, self->style, QSTR(55407, "a"));
+			bi::lightstyle (self->style, QSTRS(55407, "a"));
 			// };
 			return;
 		}
 		// lightstyle(self.style, "m");
-		QBUILTIN(qb::lightstyle, self->style, QSTR(55419, "m"));
+		bi::lightstyle (self->style, QSTRS(55419, "m"));
 		// self.cnt = 11; //for fading
 		self.set (&qfields::cnt, 11.0f);
 	}
@@ -277,19 +259,19 @@ void light_fluoro ()
 		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 		{
 			// lightstyle(self.style, "a");
-			QBUILTIN(qb::lightstyle, self->style, QSTR(55407, "a"));
+			bi::lightstyle (self->style, QSTRS(55407, "a"));
 			// else
 			// lightstyle(self.style, "m");
 		}
 		else
 		{
-			QBUILTIN(qb::lightstyle, self->style, QSTR(55419, "m"));
+			bi::lightstyle (self->style, QSTRS(55419, "m"));
 			// precache_sound("ambience/fl_hum1.wav");
 		}
 	}
-	QBUILTIN(qb::precache_sound, QSTR(56716, "ambience/fl_hum1.wav"));
+	bi::precache_sound (QSTRS(56716, "ambience/fl_hum1.wav"));
 	// ambientsound(self.origin, "ambience/fl_hum1.wav", 0.5, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, self->origin, QSTR(56716, "ambience/fl_hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, QSTRS(56716, "ambience/fl_hum1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -312,9 +294,9 @@ void light_fluorospark ()
 		self.set (&qfields::style, 10.0f);
 	}
 	// precache_sound("ambience/buzz1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56717, "ambience/buzz1.wav"));
+	bi::precache_sound (QSTRS(56717, "ambience/buzz1.wav"));
 	// ambientsound(self.origin, "ambience/buzz1.wav", 0.5, ATTN_STATIC);
-	QBUILTIN(qb::ambientsound, self->origin, QSTR(56717, "ambience/buzz1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	bi::ambientsound (self->origin, QSTRS(56717, "ambience/buzz1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -375,9 +357,9 @@ void light_torch_small_walltorch ()
 	const Ent self = game::self ();
 	float t0;
 	// precache_model("progs/flame.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56719, "progs/flame.mdl"));
+	bi::precache_model (QSTRS(56719, "progs/flame.mdl"));
 	// setmodel(self, "progs/flame.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56719, "progs/flame.mdl"));
+	bi::setmodel (G->self, QSTRS(56719, "progs/flame.mdl"));
 	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
@@ -392,14 +374,14 @@ void light_torch_small_walltorch ()
 		if (!QI((float)((int)self->spawnflags & (int)1.0f)))
 		{
 			// precache_sound("ambience/fire1.wav");
-			QBUILTIN(qb::precache_sound, QSTR(55271, "ambience/fire1.wav"));
+			bi::precache_sound (QSTRS(55271, "ambience/fire1.wav"));
 			// self.think = VR_WallTorch_LiveCrackle; // (from its first think: vr_walltorch.qc; taken, it goes on)
 			self.set (&qfields::think, G->VR_WallTorch_LiveCrackle);
 			// self.nextthink = time + 0.05;
 			self.set (&qfields::nextthink, G->time + 0.0500000007f);
 		}
 		// self.think == VR_WallTorch_LiveCrackle, self.handtouch == VR_WallTorch_Handtouch));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56720, "walltorch: made live at %v, facing %g, crackle %g, takeable ..."), self->origin, self->angles.y, float(self->think == G->VR_WallTorch_LiveCrackle), float(self->handtouch == G->VR_WallTorch_Handtouch)));
+		bi::dprint (bi::sprintf (QSTRS(56720, "walltorch: made live at %v, facing %g, crackle %g, takeable ..."), self->origin, self->angles.y, float(self->think == G->VR_WallTorch_LiveCrackle), float(self->handtouch == G->VR_WallTorch_Handtouch)));
 		// return;
 		return;
 	}
@@ -421,7 +403,7 @@ void light_torch_small_walltorch ()
 	// VR_FireSpot(2); // static wall torch: its visible flame also burns you
 	qc::VR_FireSpot(2.0f);
 	// makestatic(self);
-	QBUILTIN(qb::makestatic, G->self);
+	bi::makestatic (G->self);
 	// };
 }
 
@@ -435,9 +417,9 @@ void light_flame_large_yellow ()
 	const FnFrame frame (fnum::light_flame_large_yellow);
 	const Ent self = game::self ();
 	// precache_model("progs/flame2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55323, "progs/flame2.mdl"));
+	bi::precache_model (QSTRS(55323, "progs/flame2.mdl"));
 	// setmodel(self, "progs/flame2.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55323, "progs/flame2.mdl"));
+	bi::setmodel (G->self, QSTRS(55323, "progs/flame2.mdl"));
 	// self.frame = 1;
 	self.set (&qfields::frame, 1.0f);
 	// if(vr_spawn_live)
@@ -453,7 +435,7 @@ void light_flame_large_yellow ()
 	// VR_FireSpot(1); // QVR: it lights taken torches again (vr_walltorch.qc)
 	qc::VR_FireSpot(1.0f);
 	// makestatic(self);
-	QBUILTIN(qb::makestatic, G->self);
+	bi::makestatic (G->self);
 	// };
 }
 
@@ -466,9 +448,9 @@ void light_flame_small_yellow ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_flame_small_yellow);
 	// precache_model("progs/flame2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55323, "progs/flame2.mdl"));
+	bi::precache_model (QSTRS(55323, "progs/flame2.mdl"));
 	// setmodel(self, "progs/flame2.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55323, "progs/flame2.mdl"));
+	bi::setmodel (G->self, QSTRS(55323, "progs/flame2.mdl"));
 	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
@@ -482,7 +464,7 @@ void light_flame_small_yellow ()
 	// VR_FireSpot(0); // QVR: it lights taken torches again (vr_walltorch.qc)
 	qc::VR_FireSpot(0.0f);
 	// makestatic(self);
-	QBUILTIN(qb::makestatic, G->self);
+	bi::makestatic (G->self);
 	// };
 }
 
@@ -495,9 +477,9 @@ void light_flame_small_white ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_flame_small_white);
 	// precache_model("progs/flame2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55323, "progs/flame2.mdl"));
+	bi::precache_model (QSTRS(55323, "progs/flame2.mdl"));
 	// setmodel(self, "progs/flame2.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55323, "progs/flame2.mdl"));
+	bi::setmodel (G->self, QSTRS(55323, "progs/flame2.mdl"));
 	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
@@ -511,7 +493,7 @@ void light_flame_small_white ()
 	// VR_FireSpot(0); // QVR: it lights taken torches again (vr_walltorch.qc)
 	qc::VR_FireSpot(0.0f);
 	// makestatic(self);
-	QBUILTIN(qb::makestatic, G->self);
+	bi::makestatic (G->self);
 	// };
 }
 
@@ -526,7 +508,7 @@ void misc_fireball ()
 	const Ent self = game::self ();
 	int t0;
 	// precache_model("progs/lavaball.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56721, "progs/lavaball.mdl"));
+	bi::precache_model (QSTRS(56721, "progs/lavaball.mdl"));
 	// self.classname = "fireball";
 	self.set (&qfields::classname, game::Str (QSTR(55310, "fireball")));
 	// self.nextthink = time + (random() * 5);
@@ -551,7 +533,7 @@ void fire_fly ()
 	const Ent self = game::self ();
 	int fireball, t0, t1;
 	// fireball = spawn();
-	fireball = QBUILTINI(qb::spawn);
+	fireball = bi::spawn ().ofs ();
 	// fireball.solid = SOLID_TRIGGER;
 	Ent (fireball).set (&qfields::solid, G->TRUE_);
 	// fireball.movetype = MOVETYPE_TOSS;
@@ -572,11 +554,11 @@ void fire_fly ()
 	// fireball.classname = "fireball";
 	Ent (fireball).set (&qfields::classname, game::Str (QSTR(55310, "fireball")));
 	// setmodel(fireball, "progs/lavaball.mdl");
-	QBUILTIN(qb::setmodel, fireball, QSTR(56721, "progs/lavaball.mdl"));
+	bi::setmodel (Ent (fireball), QSTRS(56721, "progs/lavaball.mdl"));
 	// setsize(fireball, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, fireball, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (fireball), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(fireball, self.origin);
-	QBUILTIN(qb::setorigin, fireball, self->origin);
+	bi::setorigin (Ent (fireball), self->origin);
 	// fireball.nextthink = time + 5;
 	Ent (fireball).set (&qfields::nextthink, G->time + 5.0f);
 	// fireball.think = SUB_Remove;
@@ -597,15 +579,9 @@ void fire_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::fire_touch);
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-	F(OFS_PARM0) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	F(OFS_PARM1) = 0.0f;
-	QCPP_CALL(185642, 2, qct::VR_Proj_Begin);
+	qc::VR_Proj_Begin (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// T_Damage(other, self, self, 20);
-	I(OFS_PARM0) = G->other.ofs ();
-	I(OFS_PARM1) = G->self.ofs ();
-	I(OFS_PARM2) = G->self.ofs ();
-	F(OFS_PARM3) = 20.0f;
-	QCPP_CALL(185647, 4, qct::T_Damage);
+	qc::T_Damage (G->other.ofs (), G->self.ofs (), G->self.ofs (), 20.0f);
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(185649, 1, 14); // remove
@@ -626,9 +602,9 @@ void barrel_explode ()
 	// self.origin = (self.absmin + self.absmax) * 0.5;
 	game::self ().set (&qfields::origin, (E(G->self)->absmin + E(G->self)->absmax) * 0.5f);
 	// dprint("explobox: blows up at "); dprint(vtos(self.origin)); dprint("\n");
-	QBUILTIN(qb::dprint, QSTR(56725, "explobox: blows up at "));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(56725, "explobox: blows up at "));
+	bi::dprint (bi::vtos (E(G->self)->origin));
+	bi::dprint (QSTRS(53510, "\n"));
 	// T_RadiusDamage(self, self, 160, world);
 	qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 160.0f, G->world.ofs ());
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -636,7 +612,7 @@ void barrel_explode ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion();
 	// };
@@ -676,7 +652,7 @@ void VR_Explobox_Impact (float xSpeed)
 	{
 		ternary = E(G->other)->classname.id ();
 	}
-	QBUILTIN(qb::sprintf, QSTR(55140, "hit %s at %.1f m/s"), ternary, xSpeed);
+	bi::sprintf (QSTRS(55140, "hit %s at %.1f m/s"), ternary, xSpeed);
 	qc::VR_Prop_Impact(G->self.ofs (), t0, E(G->self)->velocity, QI(F(OFS_RETURN)), G->world.ofs ());
 	// };
 }
@@ -729,11 +705,11 @@ void misc_explobox ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// precache_model("maps/b_explob.bsp");
-	QBUILTIN(qb::precache_model, QSTR(56726, "maps/b_explob.bsp"));
+	bi::precache_model (QSTRS(56726, "maps/b_explob.bsp"));
 	// setmodel(self, "maps/b_explob.bsp");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56726, "maps/b_explob.bsp"));
+	bi::setmodel (G->self, QSTRS(56726, "maps/b_explob.bsp"));
 	// precache_sound("weapons/r_exp3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55486, "weapons/r_exp3.wav"));
+	bi::precache_sound (QSTRS(55486, "weapons/r_exp3.wav"));
 	// self.health = 20;
 	self.set (&qfields::health, 20.0f);
 	// self.th_die = barrel_explode;
@@ -747,18 +723,18 @@ void misc_explobox ()
 	// oldz = self.origin_z;
 	oldz = self->origin.z;
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// if(oldz - self.origin_z > 250)
 	if ((oldz - self->origin.z) > 250.0f)
 	{
 		// dprint("explobox fell out of level at ");
-		QBUILTIN(qb::dprint, QSTR(56727, "explobox fell out of level at "));
+		bi::dprint (QSTRS(56727, "explobox fell out of level at "));
 		// dprint(vtos(self.origin));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, self->origin));
+		bi::dprint (bi::vtos (self->origin));
 		// dprint("\n");
-		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+		bi::dprint (QSTRS(53510, "\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -782,11 +758,11 @@ void misc_explobox2 ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// precache_model2("maps/b_exbox2.bsp");
-	QBUILTIN(qb::precache_model2, QSTR(56728, "maps/b_exbox2.bsp"));
+	bi::precache_model2 (QSTRS(56728, "maps/b_exbox2.bsp"));
 	// setmodel(self, "maps/b_exbox2.bsp");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56728, "maps/b_exbox2.bsp"));
+	bi::setmodel (G->self, QSTRS(56728, "maps/b_exbox2.bsp"));
 	// precache_sound("weapons/r_exp3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55486, "weapons/r_exp3.wav"));
+	bi::precache_sound (QSTRS(55486, "weapons/r_exp3.wav"));
 	// self.health = 20;
 	self.set (&qfields::health, 20.0f);
 	// self.th_die = barrel_explode;
@@ -800,18 +776,18 @@ void misc_explobox2 ()
 	// oldz = self.origin_z;
 	oldz = self->origin.z;
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// if(oldz - self.origin_z > 250)
 	if ((oldz - self->origin.z) > 250.0f)
 	{
 		// dprint("explobox fell out of level at ");
-		QBUILTIN(qb::dprint, QSTR(56727, "explobox fell out of level at "));
+		bi::dprint (QSTRS(56727, "explobox fell out of level at "));
 		// dprint(vtos(self.origin));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, self->origin));
+		bi::dprint (bi::vtos (self->origin));
 		// dprint("\n");
-		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+		bi::dprint (QSTRS(53510, "\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -894,7 +870,7 @@ void spikeshooter_use ()
 			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56732, "misc/spike.wav"), 1.0f, G->TRUE_);
 		}
 		// lavaball = spawn();
-		lavaball = QBUILTINI(qb::spawn);
+		lavaball = bi::spawn ().ofs ();
 		// lavaball.movetype = MOVETYPE_FLYMISSILE;
 		Ent (lavaball).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 		// lavaball.solid = SOLID_BBOX;
@@ -904,19 +880,17 @@ void spikeshooter_use ()
 		// lavaball.velocity = self.movedir * 300;
 		Ent (lavaball).set (&qfields::velocity, self->movedir * 300.0f);
 		// lavaball.angles = vectoangles(lavaball.velocity);
-		QBUILTIN(qb::vectoangles, E(lavaball)->velocity);
-		Ent (lavaball).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (lavaball).set (&qfields::angles, bi::vectoangles (E(lavaball)->velocity));
 		// lavaball.owner = self;
 		Ent (lavaball).set (&qfields::owner, G->self);
 		// lavaball.touch = T_MissileTouch;
 		Ent (lavaball).set (&qfields::touch, G->T_MissileTouch);
 		// setmodel(lavaball, VR_ModelOr("progs/lavarock.mdl", "progs/lavaball.mdl"));
-		I(OFS_RETURN) = qc::VR_ModelOr(QSTR(53451, "progs/lavarock.mdl"), QSTR(56721, "progs/lavaball.mdl"));
-		QBUILTIN(qb::setmodel, lavaball, F(OFS_RETURN));
+		bi::setmodel (Ent (lavaball), Str (QI (QF (qc::VR_ModelOr(QSTR(53451, "progs/lavarock.mdl"), QSTR(56721, "progs/lavaball.mdl"))))));
 		// setsize(lavaball, '-4 -4 -4', '4 4 4');
-		QBUILTIN(qb::setsize, lavaball, glm::vec3(-4.0f, -4.0f, -4.0f), glm::vec3(4.0f, 4.0f, 4.0f));
+		bi::setsize (Ent (lavaball), glm::vec3(-4.0f, -4.0f, -4.0f), glm::vec3(4.0f, 4.0f, 4.0f));
 		// setorigin(lavaball, self.origin);
-		QBUILTIN(qb::setorigin, lavaball, self->origin);
+		bi::setorigin (Ent (lavaball), self->origin);
 		// lavaball.avelocity = '0 0 400';
 		Ent (lavaball).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 400.0f));
 		// lavaball.nextthink = time + 5;
@@ -1081,11 +1055,11 @@ void trap_spikeshooter ()
 	if (kind == 1.0f)
 	{
 		// precache_model2("progs/laser.mdl");
-		QBUILTIN(qb::precache_model2, QSTR(55587, "progs/laser.mdl"));
+		bi::precache_model2 (QSTRS(55587, "progs/laser.mdl"));
 		// precache_sound2("enforcer/enfire.wav");
-		QBUILTIN(qb::precache_sound2, QSTR(55589, "enforcer/enfire.wav"));
+		bi::precache_sound2 (QSTRS(55589, "enforcer/enfire.wav"));
 		// precache_sound2("enforcer/enfstop.wav");
-		QBUILTIN(qb::precache_sound2, QSTR(55590, "enforcer/enfstop.wav"));
+		bi::precache_sound2 (QSTRS(55590, "enforcer/enfstop.wav"));
 		// }
 		return;
 	}
@@ -1093,7 +1067,7 @@ void trap_spikeshooter ()
 	if (kind == 2.0f)
 	{
 		// precache_model("progs/fireball.mdl");
-		QBUILTIN(qb::precache_model, QSTR(53450, "progs/fireball.mdl"));
+		bi::precache_model (QSTRS(53450, "progs/fireball.mdl"));
 		// }
 		return;
 	}
@@ -1101,9 +1075,9 @@ void trap_spikeshooter ()
 	if (kind == 3.0f)
 	{
 		// precache_model(VR_ModelOr("progs/lavarock.mdl", "progs/lavaball.mdl"));
-		QBUILTIN(qb::precache_model, QF(qc::VR_ModelOr(QSTR(53451, "progs/lavarock.mdl"), QSTR(56721, "progs/lavaball.mdl"))));
+		bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(53451, "progs/lavarock.mdl"), QSTR(56721, "progs/lavaball.mdl"))))));
 		// precache_sound2("misc/spike.wav");
-		QBUILTIN(qb::precache_sound2, QSTR(56732, "misc/spike.wav"));
+		bi::precache_sound2 (QSTRS(56732, "misc/spike.wav"));
 		// }
 		return;
 	}
@@ -1111,9 +1085,9 @@ void trap_spikeshooter ()
 	if (kind == 4.0f)
 	{
 		// precache_model("progs/missile.mdl");
-		QBUILTIN(qb::precache_model, QSTR(56739, "progs/missile.mdl"));
+		bi::precache_model (QSTRS(56739, "progs/missile.mdl"));
 		// precache_sound("weapons/sgun1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(56737, "weapons/sgun1.wav"));
+		bi::precache_sound (QSTRS(56737, "weapons/sgun1.wav"));
 		// }
 		return;
 	}
@@ -1121,18 +1095,18 @@ void trap_spikeshooter ()
 	if (kind == 5.0f)
 	{
 		// precache_model2("progs/lspike.mdl");
-		QBUILTIN(qb::precache_model2, QSTR(53426, "progs/lspike.mdl"));
+		bi::precache_model2 (QSTRS(53426, "progs/lspike.mdl"));
 		// precache_sound2("lavagun/snail.wav");        // lava nail gun cooldown
-		QBUILTIN(qb::precache_sound2, QSTR(56740, "lavagun/snail.wav"));
+		bi::precache_sound2 (QSTRS(56740, "lavagun/snail.wav"));
 		// precache_sound2("weapons/rocket1i.wav");
-		QBUILTIN(qb::precache_sound2, QSTR(56741, "weapons/rocket1i.wav"));
+		bi::precache_sound2 (QSTRS(56741, "weapons/rocket1i.wav"));
 		// precache_sound2("weapons/spike2.wav");
-		QBUILTIN(qb::precache_sound2, QSTR(56731, "weapons/spike2.wav"));
+		bi::precache_sound2 (QSTRS(56731, "weapons/spike2.wav"));
 		// }
 		return;
 	}
 	// precache_sound("weapons/spike2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56731, "weapons/spike2.wav"));
+	bi::precache_sound (QSTRS(56731, "weapons/spike2.wav"));
 	// }
 }
 
@@ -1223,12 +1197,12 @@ void air_bubbles ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove (self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/s_bubble.spr");
-	QBUILTIN(qb::precache_model, QSTR(56742, "progs/s_bubble.spr"));
+	bi::precache_model (QSTRS(56742, "progs/s_bubble.spr"));
 	// if(!self.speed) self.speed = 15;
 	if (!QI(self->speed))
 	{
@@ -1240,8 +1214,7 @@ void air_bubbles ()
 		self.set (&qfields::count, 20.0f);
 	}
 	// self.count = ceil(self.count);
-	F(OFS_RETURN) = qbi::ceil(self->count);
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qbi::ceil(self->count));
 	// if(!self.waitmin) self.waitmin = 1;
 	if (!QI(self->waitmin))
 	{
@@ -1272,13 +1245,13 @@ void make_bubbles ()
 	const Ent self = game::self ();
 	int bubble, t0;
 	// bubble = spawn();
-	bubble = QBUILTINI(qb::spawn);
+	bubble = bi::spawn ().ofs ();
 	// bubble.owner = self;
 	Ent (bubble).set (&qfields::owner, G->self);
 	// setmodel(bubble, "progs/s_bubble.spr");
-	QBUILTIN(qb::setmodel, bubble, QSTR(56742, "progs/s_bubble.spr"));
+	bi::setmodel (Ent (bubble), QSTRS(56742, "progs/s_bubble.spr"));
 	// setorigin(bubble, self.origin);
-	QBUILTIN(qb::setorigin, bubble, self->origin);
+	bi::setorigin (Ent (bubble), self->origin);
 	// bubble.movetype = MOVETYPE_NOCLIP;
 	Ent (bubble).set (&qfields::movetype, G->FL_CLIENT_);
 	// bubble.solid = SOLID_NOT;
@@ -1301,7 +1274,7 @@ void make_bubbles ()
 	// bubble.cnt = 0;
 	Ent (bubble).set (&qfields::cnt, 0.0f);
 	// setsize(bubble, '-8 -8 -8', '8 8 8');
-	QBUILTIN(qb::setsize, bubble, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
+	bi::setsize (Ent (bubble), glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// self.nextthink = time + self.owner.waitmin + random();
 	t0 = QI(G->time + E(self->owner)->waitmin);
 	t0 = QI(QF(t0) + qbi::random());
@@ -1319,13 +1292,13 @@ void bubble_split ()
 	const Ent self = game::self ();
 	int bubble, t0;
 	// bubble = spawn();
-	bubble = QBUILTINI(qb::spawn);
+	bubble = bi::spawn ().ofs ();
 	// bubble.owner = self.owner;
 	Ent (bubble).set (&qfields::owner, self->owner);
 	// setmodel(bubble, "progs/s_bubble.spr");
-	QBUILTIN(qb::setmodel, bubble, QSTR(56742, "progs/s_bubble.spr"));
+	bi::setmodel (Ent (bubble), QSTRS(56742, "progs/s_bubble.spr"));
 	// setorigin(bubble, self.origin);
-	QBUILTIN(qb::setorigin, bubble, self->origin);
+	bi::setorigin (Ent (bubble), self->origin);
 	// bubble.movetype = MOVETYPE_NOCLIP;
 	Ent (bubble).set (&qfields::movetype, G->FL_CLIENT_);
 	// bubble.solid = SOLID_NOT;
@@ -1354,7 +1327,7 @@ void bubble_split ()
 	Ent (bubble).set (&qfields::cnt, QF(t0));
 	self.set (&qfields::cnt, QF(t0));
 	// setsize(bubble, '-8 -8 -8', '8 8 8');
-	QBUILTIN(qb::setsize, bubble, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
+	bi::setsize (Ent (bubble), glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// bubble_bob();
 	qc::bubble_bob();
 	// };
@@ -1373,7 +1346,7 @@ void bubble_remove ()
 		return;
 	}
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -1386,12 +1359,12 @@ void bubble_bob ()
 	float rnd1, rnd2, rnd3, maxz, minz, t0;
 	int t1;
 	// rnd1 = pointcontents(self.origin);
-	rnd1 = QBUILTINF(qb::pointcontents, self->origin);
+	rnd1 = bi::pointcontents (self->origin);
 	// if(rnd1 == CONTENT_SOLID)
 	if (rnd1 == G->CONTENT_SOLID_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// else if(rnd1 == CONTENT_EMPTY)
 	}
 	else if (rnd1 == G->MGH_HORDE_SQUAD_CAT_ERROR_)
@@ -1417,7 +1390,7 @@ void bubble_bob ()
 	if (self->cnt >= E(self->owner)->count)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// rnd1 = self.velocity_x + (-10 + (random() * 20));
 	t0 = self->velocity.x;
@@ -1512,9 +1485,9 @@ void viewthing ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// precache_model("progs/player.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55482, "progs/player.mdl"));
+	bi::precache_model (QSTRS(55482, "progs/player.mdl"));
 	// setmodel(self, "progs/player.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55482, "progs/player.mdl"));
+	bi::setmodel (G->self, QSTRS(55482, "progs/player.mdl"));
 	// };
 }
 
@@ -1548,7 +1521,7 @@ void func_wall ()
 	// VR_PrecacheOwnModel(); // VR: an external brush model (vrfiringrange's second row of monster buttons)
 	qc::VR_PrecacheOwnModel();
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// };
 }
 
@@ -1568,9 +1541,9 @@ void func_illusionary ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// makestatic(self);
-	QBUILTIN(qb::makestatic, G->self);
+	bi::makestatic (G->self);
 	// };
 }
 
@@ -1598,7 +1571,7 @@ void func_episodegate ()
 	// self.use = func_wall_use;
 	self.set (&qfields::use, G->func_wall_use);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// };
 }
 
@@ -1626,7 +1599,7 @@ void func_bossgate ()
 	// self.use = func_wall_use;
 	self.set (&qfields::use, G->func_wall_use);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// };
 }
 
@@ -1648,7 +1621,7 @@ void ambient_suck_wind ()
 	F(OFS_PARM3) = G->VR_ATT_DAGGER_;
 	QCPP_BUILTIN(186487, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186488, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1670,7 +1643,7 @@ void ambient_drone ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186496, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186497, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1692,7 +1665,7 @@ void ambient_flouro_buzz ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186505, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186506, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1714,7 +1687,7 @@ void ambient_drip ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186514, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186515, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1736,7 +1709,7 @@ void ambient_comp_hum ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186523, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186524, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1758,7 +1731,7 @@ void ambient_thunder ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186532, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186533, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1780,7 +1753,7 @@ void ambient_light_buzz ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186541, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186542, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1802,7 +1775,7 @@ void ambient_swamp1 ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186550, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186551, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1824,7 +1797,7 @@ void ambient_swamp2 ()
 	F(OFS_PARM3) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_BUILTIN(186559, 4, 50); // ambientsound
 	// SUB_Remove();
-	QCPP_CALL(186560, 0, qct::SUB_Remove);
+	qc::SUB_Remove ();
 	// };
 }
 
@@ -1865,25 +1838,25 @@ void misc_noisemaker ()
 	const Ent self = game::self ();
 	float t0;
 	// precache_sound2("enforcer/enfire.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55589, "enforcer/enfire.wav"));
+	bi::precache_sound2 (QSTRS(55589, "enforcer/enfire.wav"));
 	// precache_sound2("enforcer/enfstop.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55590, "enforcer/enfstop.wav"));
+	bi::precache_sound2 (QSTRS(55590, "enforcer/enfstop.wav"));
 	// precache_sound2("enforcer/sight1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53647, "enforcer/sight1.wav"));
+	bi::precache_sound2 (QSTRS(53647, "enforcer/sight1.wav"));
 	// precache_sound2("enforcer/sight2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53648, "enforcer/sight2.wav"));
+	bi::precache_sound2 (QSTRS(53648, "enforcer/sight2.wav"));
 	// precache_sound2("enforcer/sight3.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53649, "enforcer/sight3.wav"));
+	bi::precache_sound2 (QSTRS(53649, "enforcer/sight3.wav"));
 	// precache_sound2("enforcer/sight4.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53650, "enforcer/sight4.wav"));
+	bi::precache_sound2 (QSTRS(53650, "enforcer/sight4.wav"));
 	// precache_sound2("enforcer/pain1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55592, "enforcer/pain1.wav"));
+	bi::precache_sound2 (QSTRS(55592, "enforcer/pain1.wav"));
 	// precache_sound2("enforcer/pain2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55593, "enforcer/pain2.wav"));
+	bi::precache_sound2 (QSTRS(55593, "enforcer/pain2.wav"));
 	// precache_sound2("enforcer/death1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55588, "enforcer/death1.wav"));
+	bi::precache_sound2 (QSTRS(55588, "enforcer/death1.wav"));
 	// precache_sound2("enforcer/idle1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55591, "enforcer/idle1.wav"));
+	bi::precache_sound2 (QSTRS(55591, "enforcer/idle1.wav"));
 	// self.nextthink = time + 0.1 + random();
 	t0 = G->time + 0.100000001f;
 	t0 = t0 + qbi::random();

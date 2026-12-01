@@ -21,11 +21,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -77,6 +72,7 @@ constexpr int monster_sword = 7393;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -89,7 +85,7 @@ void sword_stand1 ()
 	const FnFrame frame (fnum::sword_stand1);
 	// void()    sword_stand1    =[    $stand1,    sword_stand1    ] {ai_stand();};
 	QCPP_STATE(0.0f, G->sword_stand1);
-	QCPP_CALL(382277, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // rogue_invis_sw.qc:67
@@ -111,8 +107,7 @@ void sword_run2 ()
 	const FnFrame frame (fnum::sword_run2);
 	// void()  sword_run2  =[  $runb2,     sword_run3  ] {ai_run(14);};
 	QCPP_STATE(2.0f, G->sword_run3);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382287, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // rogue_invis_sw.qc:70
@@ -122,8 +117,7 @@ void sword_run3 ()
 	const FnFrame frame (fnum::sword_run3);
 	// void()  sword_run3  =[  $runb3,     sword_run4  ] {ai_run(14);};
 	QCPP_STATE(3.0f, G->sword_run4);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382291, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // rogue_invis_sw.qc:71
@@ -133,8 +127,7 @@ void sword_run4 ()
 	const FnFrame frame (fnum::sword_run4);
 	// void()  sword_run4  =[  $runb4,     sword_run5  ] {ai_run(14);};
 	QCPP_STATE(4.0f, G->sword_run5);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382295, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // rogue_invis_sw.qc:72
@@ -144,8 +137,7 @@ void sword_run5 ()
 	const FnFrame frame (fnum::sword_run5);
 	// void()  sword_run5  =[  $runb5,     sword_run6  ] {ai_run(14);};
 	QCPP_STATE(5.0f, G->sword_run6);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382299, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // rogue_invis_sw.qc:73
@@ -155,8 +147,7 @@ void sword_run6 ()
 	const FnFrame frame (fnum::sword_run6);
 	// void()  sword_run6  =[  $runb6,     sword_run7  ] {ai_run(14);};
 	QCPP_STATE(6.0f, G->sword_run7);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382303, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // rogue_invis_sw.qc:74
@@ -166,8 +157,7 @@ void sword_run7 ()
 	const FnFrame frame (fnum::sword_run7);
 	// void()  sword_run7  =[  $runb7,     sword_run8  ] {ai_run(14);};
 	QCPP_STATE(7.0f, G->sword_run8);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382307, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // rogue_invis_sw.qc:75
@@ -177,8 +167,7 @@ void sword_run8 ()
 	const FnFrame frame (fnum::sword_run8);
 	// void()  sword_run8  =[  $runb8,     sword_run1  ] {ai_run(14);};
 	QCPP_STATE(8.0f, G->sword_run1);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382311, 1, qct::ai_run);
+	qc::ai_run (14.0f);
 }
 
 // rogue_invis_sw.qc:77
@@ -189,14 +178,8 @@ void sword_atk1 ()
 	// void()    sword_atk1    =[    $attackb1,        sword_atk2    ]
 	QCPP_STATE(9.0f, G->sword_atk2);
 	// {sound(self,0,"knight/sword1.wav", 1, 1);ai_charge(14);};
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = 0.0f;
-	I(OFS_PARM2) = QSTR(54513, "knight/sword1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = 1.0f;
-	QCPP_CALL(382319, 5, qct::sound);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382321, 1, qct::ai_charge);
+	qc::sound (G->self.ofs (), 0.0f, QSTR(54513, "knight/sword1.wav"), 1.0f, 1.0f);
+	qc::ai_charge (14.0f);
 }
 
 // rogue_invis_sw.qc:79
@@ -206,8 +189,7 @@ void sword_atk2 ()
 	const FnFrame frame (fnum::sword_atk2);
 	// void()  sword_atk2  =[  $attackb2,      sword_atk3  ] {ai_charge(14);};
 	QCPP_STATE(10.0f, G->sword_atk3);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382325, 1, qct::ai_charge);
+	qc::ai_charge (14.0f);
 }
 
 // rogue_invis_sw.qc:80
@@ -217,8 +199,7 @@ void sword_atk3 ()
 	const FnFrame frame (fnum::sword_atk3);
 	// void()  sword_atk3  =[  $attackb3,      sword_atk4  ] {ai_charge(14);};
 	QCPP_STATE(11.0f, G->sword_atk4);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382329, 1, qct::ai_charge);
+	qc::ai_charge (14.0f);
 }
 
 // rogue_invis_sw.qc:81
@@ -228,8 +209,7 @@ void sword_atk4 ()
 	const FnFrame frame (fnum::sword_atk4);
 	// void()  sword_atk4  =[  $attackb4,      sword_atk5  ] {ai_charge(14);};
 	QCPP_STATE(12.0f, G->sword_atk5);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382333, 1, qct::ai_charge);
+	qc::ai_charge (14.0f);
 }
 
 // rogue_invis_sw.qc:82
@@ -239,7 +219,7 @@ void sword_atk5 ()
 	const FnFrame frame (fnum::sword_atk5);
 	// void()    sword_atk5    =[    $attackb5,        sword_atk6    ] {ai_melee();};
 	QCPP_STATE(13.0f, G->sword_atk6);
-	QCPP_CALL(382336, 0, qct::ai_melee);
+	qc::ai_melee ();
 }
 
 // rogue_invis_sw.qc:83
@@ -249,7 +229,7 @@ void sword_atk6 ()
 	const FnFrame frame (fnum::sword_atk6);
 	// void()    sword_atk6    =[    $attackb6,        sword_atk7    ] {ai_melee();};
 	QCPP_STATE(14.0f, G->sword_atk7);
-	QCPP_CALL(382339, 0, qct::ai_melee);
+	qc::ai_melee ();
 }
 
 // rogue_invis_sw.qc:84
@@ -259,7 +239,7 @@ void sword_atk7 ()
 	const FnFrame frame (fnum::sword_atk7);
 	// void()    sword_atk7    =[    $attackb7,        sword_atk8    ] {ai_melee();};
 	QCPP_STATE(15.0f, G->sword_atk8);
-	QCPP_CALL(382342, 0, qct::ai_melee);
+	qc::ai_melee ();
 }
 
 // rogue_invis_sw.qc:85
@@ -269,8 +249,7 @@ void sword_atk8 ()
 	const FnFrame frame (fnum::sword_atk8);
 	// void()  sword_atk8  =[  $attackb8,      sword_atk9  ] {ai_charge(14);};
 	QCPP_STATE(16.0f, G->sword_atk9);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382346, 1, qct::ai_charge);
+	qc::ai_charge (14.0f);
 }
 
 // rogue_invis_sw.qc:86
@@ -280,8 +259,7 @@ void sword_atk9 ()
 	const FnFrame frame (fnum::sword_atk9);
 	// void()  sword_atk9  =[  $attackb9,      sword_atk10] {ai_charge(14);};
 	QCPP_STATE(17.0f, G->sword_atk10);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382350, 1, qct::ai_charge);
+	qc::ai_charge (14.0f);
 }
 
 // rogue_invis_sw.qc:87
@@ -291,8 +269,7 @@ void sword_atk10 ()
 	const FnFrame frame (fnum::sword_atk10);
 	// void()  sword_atk10=[   $attackb10,     sword_run1  ] {ai_charge(14);};
 	QCPP_STATE(18.0f, G->sword_run1);
-	F(OFS_PARM0) = 14.0f;
-	QCPP_CALL(382354, 1, qct::ai_charge);
+	qc::ai_charge (14.0f);
 }
 
 // rogue_invis_sw.qc:91
@@ -360,12 +337,7 @@ void sword_die7 ()
 	// void()    sword_die7    =[    $death7,    sword_die8    ]
 	QCPP_STATE(25.0f, G->sword_die8);
 	// { sound(self, 1, "player/axhit2.wav", 0.5, ATTN_NORM);};
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = 1.0f;
-	I(OFS_PARM2) = QSTR(53747, "player/axhit2.wav");
-	F(OFS_PARM3) = 0.5f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(382376, 5, qct::sound);
+	qc::sound (G->self.ofs (), 1.0f, QSTR(53747, "player/axhit2.wav"), 0.5f, G->TRUE_);
 }
 
 // rogue_invis_sw.qc:100
@@ -460,12 +432,7 @@ void sword_dieb7 ()
 	// void()    sword_dieb7    =[    $deathb7,    sword_dieb8    ]
 	QCPP_STATE(35.0f, G->sword_dieb8);
 	// { sound(self, 1, "player/axhit2.wav", 0.5, ATTN_NORM); };
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = 1.0f;
-	I(OFS_PARM2) = QSTR(53747, "player/axhit2.wav");
-	F(OFS_PARM3) = 0.5f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(382404, 5, qct::sound);
+	qc::sound (G->self.ofs (), 1.0f, QSTR(53747, "player/axhit2.wav"), 0.5f, G->TRUE_);
 }
 
 // rogue_invis_sw.qc:113
@@ -520,7 +487,7 @@ void sword_die ()
 		// self.solid = SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// setmodel(self, "");
-		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+		bi::setmodel (G->self, QSTRS(53425, ""));
 		// self.think = SUB_Remove;
 		self.set (&qfields::think, G->SUB_Remove);
 		// self.nextthink = time + 0.1;
@@ -600,18 +567,18 @@ void monster_sword ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/sword.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53587, "progs/sword.mdl"));
+	bi::precache_model (QSTRS(53587, "progs/sword.mdl"));
 	// precache_sound("knight/sword1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54513, "knight/sword1.wav"));
+	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
 	// precache_sound("knight/ksight.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53629, "knight/ksight.wav"));
+	bi::precache_sound (QSTRS(53629, "knight/ksight.wav"));
 	// precache_sound("player/axhit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53747, "player/axhit2.wav"));
+	bi::precache_sound (QSTRS(53747, "player/axhit2.wav"));
 	// if(cvar_hget(cvarh_vr_admelee_drops))
 	t0 = qbi::cvar_hget(G->cvarh_vr_admelee_drops) != 0.0f;
 	if (QI(t0))
@@ -626,9 +593,9 @@ void monster_sword ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/sword.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53587, "progs/sword.mdl"));
+	bi::setmodel (G->self, QSTRS(53587, "progs/sword.mdl"));
 	// setsize(self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.health = 150;  // 75;
 	self.set (&qfields::health, 150.0f);
 	// if(!self.delay)

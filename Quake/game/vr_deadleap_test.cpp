@@ -27,16 +27,6 @@ constexpr int enemy = 75;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int find = 17;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int ragdollcanstagger = 163;
-constexpr int tracebox = 208;
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
-constexpr int isragdoll = 149;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -52,6 +42,7 @@ constexpr int VR_DeadLeap_Start = 19757;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -208,7 +199,7 @@ void VR_DL_Next ()
 	if (G->dl_m)
 	{
 		// remove(dl_m);
-		QBUILTIN(qb::remove, G->dl_m);
+		bi::remove (G->dl_m);
 		// dl_m = world;
 		G->dl_m = G->world;
 	}
@@ -225,15 +216,15 @@ void VR_DL_Next ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// makevectors('0 1 0' * p.angles_y);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// self = spawn();
-	G->self = Ent (QBUILTINI(qb::spawn));
+	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, p.origin + v_forward * 220 + '0 0 8');
-	QBUILTIN(qb::setorigin, G->self, (E(p)->origin + (G->v_forward * 220.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
+	bi::setorigin (G->self, (E(p)->origin + (G->v_forward * 220.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
 	// self.angles_y = p.angles_y + 180;
 	QSETF(G->self, fld::angles_y, 639866, E(p)->angles.y + 180.0f);
 	// if(dl_ask == 21)
@@ -290,7 +281,7 @@ void VR_DL_DoKill ()
 	int p, oself;
 	glm::vec3 dir;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// vector dir = dl_m.origin - p.origin;
@@ -335,7 +326,7 @@ void VR_DL_DoKill ()
 	if (s == 8.0f)
 	{
 		// if(ragdollcanstagger(dl_m))
-		t1 = QBUILTINF(qb::ragdollcanstagger, G->dl_m) != 0.0f;
+		t1 = bi::ragdollcanstagger (G->dl_m) != 0.0f;
 		if (QI(t1))
 		{
 			// VR_Knockdown_Stagger(dl_m, dir, 0.4, 1);
@@ -350,7 +341,7 @@ void VR_DL_DoKill ()
 	if (s == 9.0f)
 	{
 		// dl_prey = spawn();
-		G->dl_prey = Ent (QBUILTINI(qb::spawn));
+		G->dl_prey = Ent (bi::spawn ().ofs ());
 		// dl_prey.classname = "vr_dl_prey";
 		Ent (G->dl_prey).set (&qfields::classname, game::Str (QSTR(70935, "vr_dl_prey")));
 		// dl_prey.takedamage = DAMAGE_YES;
@@ -362,13 +353,13 @@ void VR_DL_DoKill ()
 		// dl_prey.solid = SOLID_NOT;
 		Ent (G->dl_prey).set (&qfields::solid, 0.0f);
 		// setorigin(dl_prey, dl_m.origin + '16 0 0');
-		QBUILTIN(qb::setorigin, G->dl_prey, E(G->dl_m)->origin + glm::vec3(16.0f, 0.0f, 0.0f));
+		bi::setorigin (G->dl_prey, E(G->dl_m)->origin + glm::vec3(16.0f, 0.0f, 0.0f));
 		// dl_m.velocity = '600 0 -50';
 		Ent (G->dl_m).set (&qfields::velocity, glm::vec3(600.0f, 0.0f, -50.0f));
 		// tracebox(dl_m.origin, dl_m.mins, dl_m.maxs, dl_m.origin - '0 0 200', TRUE, dl_m);
-		QBUILTIN(qb::tracebox, E(G->dl_m)->origin, E(G->dl_m)->mins, E(G->dl_m)->maxs, E(G->dl_m)->origin - glm::vec3(0.0f, 0.0f, 200.0f), G->TRUE_, G->dl_m);
+		bi::tracebox (E(G->dl_m)->origin, E(G->dl_m)->mins, E(G->dl_m)->maxs, E(G->dl_m)->origin - glm::vec3(0.0f, 0.0f, 200.0f), G->TRUE_, G->dl_m);
 		// setorigin(dl_m, trace_endpos + '0 0 1');
-		QBUILTIN(qb::setorigin, G->dl_m, G->trace_endpos + glm::vec3(0.0f, 0.0f, 1.0f));
+		bi::setorigin (G->dl_m, G->trace_endpos + glm::vec3(0.0f, 0.0f, 1.0f));
 		// self = dl_m;
 		G->self = G->dl_m;
 		// other = dl_prey;
@@ -382,7 +373,7 @@ void VR_DL_DoKill ()
 		// self = oself;
 		G->self = Ent (oself);
 		// remove(dl_prey);
-		QBUILTIN(qb::remove, G->dl_prey);
+		bi::remove (G->dl_prey);
 		// dl_prey = world;
 		G->dl_prey = G->world;
 		// if(dl_m.health > 0)
@@ -396,7 +387,7 @@ void VR_DL_DoKill ()
 	if ((s == 10.0f) || (s == 11.0f))
 	{
 		// dl_prey = spawn();
-		G->dl_prey = Ent (QBUILTINI(qb::spawn));
+		G->dl_prey = Ent (bi::spawn ().ofs ());
 		// dl_prey.classname = "vr_dl_thrown";
 		Ent (G->dl_prey).set (&qfields::classname, game::Str (QSTR(70939, "vr_dl_thrown")));
 		// dl_prey.solid = SOLID_NOT;
@@ -404,7 +395,7 @@ void VR_DL_DoKill ()
 		// VR_DL_Kill(dl_prey, FALSE);
 		qc::VR_DL_Kill(G->dl_prey.ofs (), G->cVR_OffHand);
 		// remove(dl_prey);
-		QBUILTIN(qb::remove, G->dl_prey);
+		bi::remove (G->dl_prey);
 		// dl_prey = world;
 		G->dl_prey = G->world;
 		// };
@@ -425,7 +416,7 @@ void VR_DL_Poke ()
 	int p, oself;
 	glm::vec3 dir;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// vector dir = dl_m.origin - p.origin;
@@ -532,7 +523,7 @@ void VR_DeadLeap_Frame ()
 			QCPP_LEAVE(); return;
 		}
 		// entity p = VR_Player();
-		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 		// dl_m.enemy = p;
 		QSETI(G->dl_m, fld::enemy, 640119, p);
 		// float s = dl_scene;
@@ -592,7 +583,7 @@ void VR_DeadLeap_Frame ()
 		{
 			// bprint(sprintf("deadleap: %g %s: never left the ground: killed where it stands\n", dl_scene, VR_DL_Name(dl_scene)));
 			I(OFS_RETURN) = qc::VR_DL_Name(G->dl_scene);
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70940, "deadleap: %g %s: never left the ground: killed where it stan..."), G->dl_scene, F(OFS_RETURN)));
+			bi::bprint (bi::sprintf (QSTRS(70940, "deadleap: %g %s: never left the ground: killed where it stan..."), G->dl_scene, F(OFS_RETURN)));
 			// VR_DL_DoKill();
 			qc::VR_DL_DoKill();
 			// dl_stage = 2;
@@ -608,7 +599,7 @@ void VR_DeadLeap_Frame ()
 	{
 		// VR_Test_Check(TRUE, sprintf("%g %s: gibbed", dl_scene, VR_DL_Name(dl_scene)));
 		I(OFS_RETURN) = qc::VR_DL_Name(G->dl_scene);
-		QBUILTIN(qb::sprintf, QSTR(70941, "%g %s: gibbed"), G->dl_scene, F(OFS_RETURN));
+		bi::sprintf (QSTRS(70941, "%g %s: gibbed"), G->dl_scene, F(OFS_RETURN));
 		qc::VR_Test_Check(G->TRUE_, QI(F(OFS_RETURN)));
 		// dl_m = world;
 		G->dl_m = G->world;
@@ -638,7 +629,7 @@ void VR_DeadLeap_Frame ()
 		{
 			// VR_DeadAnim_AiThink(dl_m), time - dl_t0, dl_m.frame));
 			F(OFS_RETURN) = qc::VR_DeadAnim_AiThink(G->dl_m.ofs ());
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70942, "deadleap: %g: runs its AI (which %g) %.2f s after its death,..."), G->dl_scene, F(OFS_RETURN), G->time - G->dl_t0, E(G->dl_m)->frame));
+			bi::bprint (bi::sprintf (QSTRS(70942, "deadleap: %g: runs its AI (which %g) %.2f s after its death,..."), G->dl_scene, F(OFS_RETURN), G->time - G->dl_t0, E(G->dl_m)->frame));
 		}
 		// dl_ai = dl_ai + 1;
 		G->dl_ai = G->dl_ai + 1.0f;
@@ -672,12 +663,12 @@ void VR_DeadLeap_Frame ()
 	t1 = G->dl_far <= G->QVR_VRBITS0_OFFHAND_RELOADING_;
 	pass = (t0 && t1) && E(G->dl_m)->health <= 0.0f;
 	// string state = sprintf("health %g, frame %g, ragdoll %g, corpse %g, solid %g", dl_m.health, dl_m.frame, isragdoll(dl_m),
-	QBUILTIN(qb::isragdoll, G->dl_m);
+	bi::isragdoll (G->dl_m);
 	// dl_m.vr_corpse, dl_m.solid);
-	state = QBUILTINI(qb::sprintf, QSTR(70943, "health %g, frame %g, ragdoll %g, corpse %g, solid %g"), E(G->dl_m)->health, E(G->dl_m)->frame, F(OFS_RETURN), E(G->dl_m)->vr_corpse, E(G->dl_m)->solid);
+	state = bi::sprintf (QSTRS(70943, "health %g, frame %g, ragdoll %g, corpse %g, solid %g"), E(G->dl_m)->health, E(G->dl_m)->frame, F(OFS_RETURN), E(G->dl_m)->vr_corpse, E(G->dl_m)->solid).id ();
 	// VR_DL_Name(dl_scene), state, dl_ai, dl_touch, dl_far));
 	I(OFS_RETURN) = qc::VR_DL_Name(G->dl_scene);
-	QBUILTIN(qb::sprintf, QSTR(70944, "%g %s (%s; AI frames %g, touch frames %g, moved %.0f after s..."), G->dl_scene, F(OFS_RETURN), state, G->dl_ai, G->dl_touch, G->dl_far);
+	bi::sprintf (QSTRS(70944, "%g %s (%s; AI frames %g, touch frames %g, moved %.0f after s..."), G->dl_scene, F(OFS_RETURN), state, G->dl_ai, G->dl_touch, G->dl_far);
 	qc::VR_Test_Check(pass, QI(F(OFS_RETURN)));
 	// VR_DL_Next();
 	qc::VR_DL_Next();
@@ -692,7 +683,7 @@ void VR_DeadLeap_Start (float xAsk)
 	const FnFrame frame (fnum::VR_DeadLeap_Start);
 	int p;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// p.flags = p.flags | FL_NOTARGET | FL_GODMODE;
 	Ent (p).set (&qfields::flags, (float)((int)(float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// dl_ask = xAsk;

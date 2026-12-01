@@ -28,15 +28,6 @@ constexpr int oldorigin_z = 15;
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
-constexpr int particleeffectnum = 9676;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int pointcontents = 36;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -57,6 +48,8 @@ constexpr int ad_monster_flrbody_gib = 10090;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -190,7 +183,7 @@ void ad_DPP_blood_trail (int ad_gibent)
 	if ((float)((int)E(ad_gibent)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// dprint("\b[GIB]\b Cannot add particle trail to player!\n");
-		QBUILTIN(qb::dprint, QSTR(67575, "..... Cannot add particle trail to player!\n"));
+		bi::dprint (QSTRS(67575, "..... Cannot add particle trail to player!\n"));
 		// return;
 		return;
 	}
@@ -198,8 +191,7 @@ void ad_DPP_blood_trail (int ad_gibent)
 	if (E(ad_gibent)->ad_gibtype == G->TRUE_)
 	{
 		// ad_gibent.ad_traileffectnum = particleeffectnum(ad_DPP_TRSBLOOD);
-		QBUILTIN(qb::particleeffectnum, G->ad_DPP_TRSBLOOD);
-		Ent (ad_gibent).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+		Ent (ad_gibent).set (&qfields::ad_traileffectnum, bi::particleeffectnum (Str (G->ad_DPP_TRSBLOOD)));
 		// };
 		return;
 	}
@@ -225,14 +217,12 @@ void ad_DPP_blood_trail (int ad_gibent)
 	if (E(ad_gibent)->ad_gibtype == G->MOVETYPE_BOUNCE_)
 	{
 		// ad_gibent.ad_traileffectnum = particleeffectnum(ad_DPP_TRPBLOOD);
-		QBUILTIN(qb::particleeffectnum, G->ad_DPP_TRPBLOOD);
-		Ent (ad_gibent).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+		Ent (ad_gibent).set (&qfields::ad_traileffectnum, bi::particleeffectnum (Str (G->ad_DPP_TRPBLOOD)));
 		// };
 		return;
 	}
 	// ad_gibent.ad_traileffectnum = particleeffectnum(ad_DPP_TRBLOOD);
-	QBUILTIN(qb::particleeffectnum, G->ad_DPP_TRBLOOD);
-	Ent (ad_gibent).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+	Ent (ad_gibent).set (&qfields::ad_traileffectnum, bi::particleeffectnum (Str (G->ad_DPP_TRBLOOD)));
 	// };
 }
 
@@ -284,9 +274,9 @@ glm::vec3 ad_DirectionForDamage (float ad_gibforce)
 	if (ad_gftype == G->CONTENT_SOLID_)
 	{
 		// ad_gvel = vectoangles(self.origin - self.enemy.origin);
-		ad_gvel = QBUILTINV(qb::vectoangles, self->origin - E(self->enemy)->origin);
+		ad_gvel = bi::vectoangles (self->origin - E(self->enemy)->origin);
 		// makevectors(ad_gvel);
-		QBUILTIN(qb::makevectors, ad_gvel);
+		bi::makevectors (ad_gvel);
 		// ad_gvel = v_forward * (50 + (100 * random()));
 		t0 = 100.0f * qbi::random();
 		ad_gvel = G->v_forward * (50.0f + t0);
@@ -301,9 +291,9 @@ glm::vec3 ad_DirectionForDamage (float ad_gibforce)
 	else if (ad_gftype == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		// ad_gvel = vectoangles(self.origin - self.enemy.origin);
-		ad_gvel = QBUILTINV(qb::vectoangles, self->origin - E(self->enemy)->origin);
+		ad_gvel = bi::vectoangles (self->origin - E(self->enemy)->origin);
 		// makevectors(ad_gvel);
-		QBUILTIN(qb::makevectors, ad_gvel);
+		bi::makevectors (ad_gvel);
 		// ad_gvel = v_forward * (50 + (100 * random()));
 		t0 = 100.0f * qbi::random();
 		ad_gvel = G->v_forward * (50.0f + t0);
@@ -341,9 +331,9 @@ glm::vec3 ad_DirectionForDamage (float ad_gibforce)
 			return ad_gvel;
 		}
 		// ad_gvel = vectoangles(self.origin - self.enemy.origin);
-		ad_gvel = QBUILTINV(qb::vectoangles, self->origin - E(self->enemy)->origin);
+		ad_gvel = bi::vectoangles (self->origin - E(self->enemy)->origin);
 		// makevectors(ad_gvel);
-		QBUILTIN(qb::makevectors, ad_gvel);
+		bi::makevectors (ad_gvel);
 		// ad_gvel = v_forward * (50 + (100 * random()));
 		t0 = 100.0f * qbi::random();
 		ad_gvel = G->v_forward * (50.0f + t0);
@@ -656,7 +646,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		frame.loop ();
 		if (!(ad_gib_qty > 0.0f)) break;
 		// ad_gibitem = spawn();
-		G->ad_gibitem = Ent (QBUILTINI(qb::spawn));
+		G->ad_gibitem = Ent (bi::spawn ().ofs ());
 		// ad_gibitem.owner = self;
 		Ent (G->ad_gibitem).set (&qfields::owner, G->self);
 		// ad_gibitem.classname = "item_gib";
@@ -975,18 +965,18 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		// ad_gibitem.solid = ad_SOLID_TRIGGER;
 		Ent (G->ad_gibitem).set (&qfields::solid, G->TRUE_);
 		// setmodel (ad_gibitem, ad_gibitem.mdl);
-		QBUILTIN(qb::setmodel, G->ad_gibitem, E(G->ad_gibitem)->mdl.bits ());
+		bi::setmodel (G->ad_gibitem, E(G->ad_gibitem)->mdl);
 		// if (!(ad_CheckZeroVector(self.ad_gibmins)))
 		t0 = qc::ad_CheckZeroVector(self->ad_gibmins);
 		if (!QI(t0))
 		{
 			// setsize (ad_gibitem, self.ad_gibmins, self.ad_gibmaxs);
-			QBUILTIN(qb::setsize, G->ad_gibitem, self->ad_gibmins, self->ad_gibmaxs);
+			bi::setsize (G->ad_gibitem, self->ad_gibmins, self->ad_gibmaxs);
 			// else setsize (ad_gibitem, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		}
 		else
 		{
-			QBUILTIN(qb::setsize, G->ad_gibitem, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+			bi::setsize (G->ad_gibitem, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 			// if (ad_gib_no < 10) ad_gibitem.frame = rint(random()*9);
 		}
 		if (ad_gib_no < 10.0f)
@@ -1000,7 +990,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// ad_gibitem.oldorigin = self.origin;
 			Ent (G->ad_gibitem).set (&qfields::oldorigin, self->origin);
 			// setorigin(ad_gibitem, ad_gibitem.oldorigin);
-			QBUILTIN(qb::setorigin, G->ad_gibitem, E(G->ad_gibitem)->oldorigin);
+			bi::setorigin (G->ad_gibitem, E(G->ad_gibitem)->oldorigin);
 			// ad_gibitem.velocity_x = 50 * ad_crandom();
 			t0 = 50.0f * qc::ad_crandom();
 			QSETF(G->ad_gibitem, fld::velocity_x, 466333, t0);
@@ -1068,7 +1058,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 				Ent (G->ad_gibitem).set (&qfields::oldorigin, v0 + self->ad_gib_ofs);
 			}
 			// setorigin(ad_gibitem, ad_gibitem.oldorigin);
-			QBUILTIN(qb::setorigin, G->ad_gibitem, E(G->ad_gibitem)->oldorigin);
+			bi::setorigin (G->ad_gibitem, E(G->ad_gibitem)->oldorigin);
 			// ad_gibitem.velocity = ad_DirectionForDamage(self.health);
 			QSETV(OFS_RETURN, qc::ad_DirectionForDamage(self->health));
 			QSETV3(G->ad_gibitem, fld::velocity_x, 466420, QV(OFS_RETURN));
@@ -1090,8 +1080,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 				// if (pointcontents(ad_gibitem.oldorigin) == ad_CONTENT_WATER) {
 			}
 		}
-		QBUILTIN(qb::pointcontents, E(G->ad_gibitem)->oldorigin);
-		if (F(OFS_RETURN) == G->CONTENT_WATER_)
+		if (bi::pointcontents (E(G->ad_gibitem)->oldorigin) == G->CONTENT_WATER_)
 		{
 			// ad_gibitem.gravity = 0.35;
 			Ent (G->ad_gibitem).set (&qfields::gravity, 0.349999994f);
@@ -1265,11 +1254,9 @@ void ad_monster_ThrowGib ()
 	else if (E(G->self)->ad_classgroup == G->ad_CG_SPIDER)
 	{
 		// ad_ThrowGib(4, rint(random()*3));
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
-		qc::ad_ThrowGib(4.0f, F(OFS_RETURN));
+		qc::ad_ThrowGib(4.0f, qbi::rint(qbi::random() * 3.0f));
 		// ad_ThrowGib(11, rint(random()*2));
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 2.0f);
-		qc::ad_ThrowGib(11.0f, F(OFS_RETURN));
+		qc::ad_ThrowGib(11.0f, qbi::rint(qbi::random() * 2.0f));
 		// else if (self.ad_classtype ==  ad_CT_MONELF) {
 	}
 	else if (E(G->self)->ad_classtype == G->ad_CT_MONELF)
@@ -1415,8 +1402,7 @@ void ad_monster_ThrowGib ()
 		if (E(G->self)->ad_blockudeath != 0.0f)
 		{
 			// ad_ThrowGib(3, rint(random()*2));
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 2.0f);
-			qc::ad_ThrowGib(3.0f, F(OFS_RETURN));
+			qc::ad_ThrowGib(3.0f, qbi::rint(qbi::random() * 2.0f));
 			// else if (random()<0.5) ad_ThrowGib(2, 1);
 		}
 		else
@@ -1441,8 +1427,7 @@ void ad_monster_ThrowGib ()
 		if (E(G->self)->max_health == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 		{
 			// ad_ThrowGib(4, rint(random()*4));
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 4.0f);
-			qc::ad_ThrowGib(4.0f, F(OFS_RETURN));
+			qc::ad_ThrowGib(4.0f, qbi::rint(qbi::random() * 4.0f));
 			// else ad_ThrowGib(25, 1);
 		}
 		else

@@ -19,10 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int nextent = 41;
-constexpr int substring = 62;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -34,6 +30,9 @@ constexpr int VR_GunPrep_Collect = 19736;
 constexpr int VR_GunPrep_Model = 19737;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
+using game::Ent;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -196,7 +195,7 @@ void ArrayGet_vr_gp_seen (float __indexg)
 			QCPP_RETURNG(g::vr_gp_seen + 31); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 32.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 32.0f));
 	QCPP_RETURNG(g::vr_gp_seen + 31); return;
 }
 
@@ -392,7 +391,7 @@ void ArraySet_vr_gp_seen (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -588,7 +587,7 @@ void ArraySet_vr_gp_order (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -749,7 +748,7 @@ void ArrayGet_vr_gp_order (float __indexg)
 			QCPP_RETURNG(g::vr_gp_order + 31); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 32.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 32.0f));
 	QCPP_RETURNG(g::vr_gp_order + 31); return;
 }
 
@@ -946,8 +945,7 @@ float VR_GunPrep_MonsterWid (int c, float t)
 	if (t != 0.0f)
 	{
 		// return max(0, VR_ADGun_ForClass(t));
-		F(OFS_RETURN) = qc::VR_ADGun_ForClass(t);
-		return qbi::max_(0.0f, F(OFS_RETURN));
+		return qbi::max_(0.0f, qc::VR_ADGun_ForClass(t));
 	}
 	// return 0;
 	return 0.0f;
@@ -974,7 +972,7 @@ float VR_GunPrep_Collect ()
 	// vr_gp_n = 0;
 	G->vr_gp_n = 0.0f;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -986,12 +984,12 @@ float VR_GunPrep_Collect ()
 		if (QCPP_SEQ(c, QSTR(53425, "")))
 		{
 			// e = nextent(e);
-			e = QBUILTINI(qb::nextent, e);
+			e = bi::nextent (Ent (e)).ofs ();
 			// continue;
 			continue;
 		}
 		// if(substring(c, 0, 7) == "weapon_")
-		t0 = QCPP_SEQ(QBUILTINI(qb::substring, c, 0.0f, 7.0f), QSTR(70888, "weapon_"));
+		t0 = QCPP_SEQ(bi::substring (Str (c), 0.0f, 7.0f).id (), QSTR(70888, "weapon_"));
 		if (QI(t0))
 		{
 			// VR_GunPrep_Wid(VR_GunPrep_ClassWid(c));
@@ -1006,7 +1004,7 @@ float VR_GunPrep_Collect ()
 		}
 		else
 		{
-			t0 = QCPP_SEQ(QBUILTINI(qb::substring, c, 0.0f, 8.0f), QSTR(57159, "monster_"));
+			t0 = QCPP_SEQ(bi::substring (Str (c), 0.0f, 8.0f).id (), QSTR(57159, "monster_"));
 			if (QI(t0))
 			{
 				// VR_GunPrep_Wid(VR_GunPrep_MonsterWid(c, e.ad_classtype));
@@ -1073,7 +1071,7 @@ float VR_GunPrep_Collect ()
 			}
 			// e = nextent(e);
 		}
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// return vr_gp_n;

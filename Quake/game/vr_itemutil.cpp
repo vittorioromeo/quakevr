@@ -19,10 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int bprint = 21;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -39,6 +35,8 @@ constexpr int VR_ItemUtil_EntClearItems = 919;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -345,7 +343,7 @@ void ArrayGet_vr_itemutil_flag (float __indexg)
 			QCPP_RETURNG(g::vr_itemutil_flag + 61); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 62.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 62.0f));
 	QCPP_RETURNG(g::vr_itemutil_flag + 61); return;
 }
 
@@ -650,7 +648,7 @@ void ArrayGet_vr_itemutil_category (float __indexg)
 			QCPP_RETURNG(g::vr_itemutil_category + 61); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 62.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 62.0f));
 	QCPP_RETURNG(g::vr_itemutil_category + 61); return;
 }
 
@@ -661,15 +659,15 @@ void VR_ItemUtil_Impl_PrintInvalidItemId (int xFnName, float xItemId)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_Impl_PrintInvalidItemId);
 	// bprint("`");
-	QBUILTIN(qb::bprint, QSTR(54072, "`"));
+	bi::bprint (QSTRS(54072, "`"));
 	// bprint(xFnName);
-	QBUILTIN(qb::bprint, xFnName);
+	bi::bprint (Str (xFnName));
 	// bprint("`: invalid item id '");
-	QBUILTIN(qb::bprint, QSTR(54073, "`: invalid item id '"));
+	bi::bprint (QSTRS(54073, "`: invalid item id '"));
 	// bprint(ftos(xItemId));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::ftos, xItemId));
+	bi::bprint (bi::ftos (xItemId));
 	// bprint("'\n");
-	QBUILTIN(qb::bprint, QSTR(54074, "'\n"));
+	bi::bprint (QSTRS(54074, "'\n"));
 	// }
 }
 
@@ -679,15 +677,15 @@ void VR_ItemUtil_Impl_PrintInvalidItemCategory (int xFnName, float xItemId)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_Impl_PrintInvalidItemCategory);
 	// bprint("`");
-	QBUILTIN(qb::bprint, QSTR(54072, "`"));
+	bi::bprint (QSTRS(54072, "`"));
 	// bprint(xFnName);
-	QBUILTIN(qb::bprint, xFnName);
+	bi::bprint (Str (xFnName));
 	// bprint("`: invalid item category for item '");
-	QBUILTIN(qb::bprint, QSTR(54075, "`: invalid item category for item '"));
+	bi::bprint (QSTRS(54075, "`: invalid item category for item '"));
 	// bprint(ftos(xItemId));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::ftos, xItemId));
+	bi::bprint (bi::ftos (xItemId));
 	// bprint("'\n");
-	QBUILTIN(qb::bprint, QSTR(54074, "'\n"));
+	bi::bprint (QSTRS(54074, "'\n"));
 	// }
 }
 
@@ -789,8 +787,7 @@ void VR_ItemUtil_EntSetItem (int xEnt, float xItemId, float xOwned)
 	if (itemCategory == G->TRUE_)
 	{
 		// xEnt.items = VRSetBit(xEnt.items, itemFlag, xOwned);
-		F(OFS_RETURN) = qc::VRSetBit(E(xEnt)->items, itemFlag, xOwned);
-		Ent (xEnt).set (&qfields::items, F(OFS_RETURN));
+		Ent (xEnt).set (&qfields::items, qc::VRSetBit(E(xEnt)->items, itemFlag, xOwned));
 		// return;
 		return;
 	}
@@ -798,8 +795,7 @@ void VR_ItemUtil_EntSetItem (int xEnt, float xItemId, float xOwned)
 	if (itemCategory == G->VR_ATT_DAGGER_)
 	{
 		// xEnt.hipnotic_items = VRSetBit(xEnt.hipnotic_items, itemFlag, xOwned);
-		F(OFS_RETURN) = qc::VRSetBit(E(xEnt)->hipnotic_items, itemFlag, xOwned);
-		Ent (xEnt).set (&qfields::hipnotic_items, F(OFS_RETURN));
+		Ent (xEnt).set (&qfields::hipnotic_items, qc::VRSetBit(E(xEnt)->hipnotic_items, itemFlag, xOwned));
 		// return;
 		return;
 	}
@@ -807,8 +803,7 @@ void VR_ItemUtil_EntSetItem (int xEnt, float xItemId, float xOwned)
 	if (itemCategory == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// xEnt.rogue_items = VRSetBit(xEnt.rogue_items, itemFlag, xOwned);
-		F(OFS_RETURN) = qc::VRSetBit(E(xEnt)->rogue_items, itemFlag, xOwned);
-		Ent (xEnt).set (&qfields::rogue_items, F(OFS_RETURN));
+		Ent (xEnt).set (&qfields::rogue_items, qc::VRSetBit(E(xEnt)->rogue_items, itemFlag, xOwned));
 		// return;
 		return;
 	}

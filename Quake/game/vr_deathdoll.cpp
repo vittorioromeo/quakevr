@@ -18,15 +18,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int fileexists = 301;
-constexpr int precache_model = 19;
-constexpr int avatarbody = 302;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -40,6 +31,7 @@ constexpr int VR_DeathDoll_Make = 2306;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -52,32 +44,32 @@ void VR_DeathDoll_Precache ()
 	const FnFrame frame (fnum::VR_DeathDoll_Precache);
 	float t0;
 	// if(fileexists("progs/vrdoll_lean.mdl") && fileexists("progs/vrdoll.mdl") && fileexists("progs/vrdoll_brawny.mdl") &&
-	t0 = QBUILTINF(qb::fileexists, QSTR(56490, "progs/vrdoll_lean.mdl"));
+	t0 = bi::fileexists (QSTRS(56490, "progs/vrdoll_lean.mdl"));
 	if (t0 != 0.0f)
 	{
-		QBUILTIN(qb::fileexists, QSTR(56491, "progs/vrdoll.mdl"));
+		bi::fileexists (QSTRS(56491, "progs/vrdoll.mdl"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		QBUILTIN(qb::fileexists, QSTR(56492, "progs/vrdoll_brawny.mdl"));
+		bi::fileexists (QSTRS(56492, "progs/vrdoll_brawny.mdl"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
 		// fileexists("progs/vrdoll_fem.mdl"))
-		QBUILTIN(qb::fileexists, QSTR(56493, "progs/vrdoll_fem.mdl"));
+		bi::fileexists (QSTRS(56493, "progs/vrdoll_fem.mdl"));
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// precache_model("progs/vrdoll_lean.mdl");
-		QBUILTIN(qb::precache_model, QSTR(56490, "progs/vrdoll_lean.mdl"));
+		bi::precache_model (QSTRS(56490, "progs/vrdoll_lean.mdl"));
 		// precache_model("progs/vrdoll.mdl");
-		QBUILTIN(qb::precache_model, QSTR(56491, "progs/vrdoll.mdl"));
+		bi::precache_model (QSTRS(56491, "progs/vrdoll.mdl"));
 		// precache_model("progs/vrdoll_brawny.mdl");
-		QBUILTIN(qb::precache_model, QSTR(56492, "progs/vrdoll_brawny.mdl"));
+		bi::precache_model (QSTRS(56492, "progs/vrdoll_brawny.mdl"));
 		// precache_model("progs/vrdoll_fem.mdl");
-		QBUILTIN(qb::precache_model, QSTR(56493, "progs/vrdoll_fem.mdl"));
+		bi::precache_model (QSTRS(56493, "progs/vrdoll_fem.mdl"));
 		// vr_deathdoll_models = TRUE;
 		G->vr_deathdoll_models = G->TRUE_;
 	}
@@ -97,7 +89,7 @@ float VR_DeathDoll_Avatar (int b, int p)
 		return 0.0f;
 	}
 	// vector ab = avatarbody(p);
-	ab = QBUILTINV(qb::avatarbody, p);
+	ab = bi::avatarbody (Ent (p));
 	// if(ab_x < 0 || ab_y <= 0)
 	if ((ab.x < 0.0f) || (ab.y <= 0.0f))
 	{
@@ -107,25 +99,25 @@ float VR_DeathDoll_Avatar (int b, int p)
 	// if(ab_x < 1)      { setmodel(b, "progs/vrdoll_lean.mdl"); }
 	if (ab.x < 1.0f)
 	{
-		QBUILTIN(qb::setmodel, b, QSTR(56490, "progs/vrdoll_lean.mdl"));
+		bi::setmodel (Ent (b), QSTRS(56490, "progs/vrdoll_lean.mdl"));
 		// else if(ab_x < 2) { setmodel(b, "progs/vrdoll.mdl"); }
 	}
 	else if (ab.x < 2.0f)
 	{
-		QBUILTIN(qb::setmodel, b, QSTR(56491, "progs/vrdoll.mdl"));
+		bi::setmodel (Ent (b), QSTRS(56491, "progs/vrdoll.mdl"));
 		// else if(ab_x < 3) { setmodel(b, "progs/vrdoll_brawny.mdl"); }
 	}
 	else if (ab.x < 3.0f)
 	{
-		QBUILTIN(qb::setmodel, b, QSTR(56492, "progs/vrdoll_brawny.mdl"));
+		bi::setmodel (Ent (b), QSTRS(56492, "progs/vrdoll_brawny.mdl"));
 		// else              { setmodel(b, "progs/vrdoll_fem.mdl"); }
 	}
 	else
 	{
-		QBUILTIN(qb::setmodel, b, QSTR(56493, "progs/vrdoll_fem.mdl"));
+		bi::setmodel (Ent (b), QSTRS(56493, "progs/vrdoll_fem.mdl"));
 		// setsize(b, VEC_HULL_MIN, VEC_HULL_MAX);
 	}
-	QBUILTIN(qb::setsize, b, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (Ent (b), G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// b.model_scale = '1 1 1' * (ab_y - 1); // (an offset from 1: the engine's ragdoll and drawing scale)
 	v0 = glm::vec3(1.0f, 1.0f, 1.0f) * (ab.y - 1.0f);
 	Ent (b).set (&qfields::model_scale, v0);
@@ -135,7 +127,7 @@ float VR_DeathDoll_Avatar (int b, int p)
 	if (ab.y > 1.0f)
 	{
 		// setorigin(b, b.origin + '0 0 24' * (ab_y - 1)); // (the feet, at -24 * size, on the floor)
-		QBUILTIN(qb::setorigin, b, E(b)->origin + (glm::vec3(0.0f, 0.0f, 24.0f) * (ab.y - 1.0f)));
+		bi::setorigin (Ent (b), E(b)->origin + (glm::vec3(0.0f, 0.0f, 24.0f) * (ab.y - 1.0f)));
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -217,15 +209,15 @@ float VR_DeathDoll_Make (int p)
 		return 0.0f;
 	}
 	// entity b = spawn();
-	b = QBUILTINI(qb::spawn);
+	b = bi::spawn ().ofs ();
 	// b.classname = "player_body";
 	Ent (b).set (&qfields::classname, game::Str (QSTR(56494, "player_body")));
 	// setmodel(b, "progs/player.mdl");
-	QBUILTIN(qb::setmodel, b, QSTR(55482, "progs/player.mdl"));
+	bi::setmodel (Ent (b), QSTRS(55482, "progs/player.mdl"));
 	// setsize(b, VEC_HULL_MIN, VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, b, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (Ent (b), G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// setorigin(b, p.origin);
-	QBUILTIN(qb::setorigin, b, E(p)->origin);
+	bi::setorigin (Ent (b), E(p)->origin);
 	// b.angles = '0 0 0';
 	Ent (b).set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// b.angles_y = p.angles_y;
@@ -267,12 +259,10 @@ float VR_DeathDoll_Make (int p)
 		Ent (b).set (&qfields::velocity, v0);
 	}
 	// if(vlen(b.velocity) > VR_DEATHDOLL_MAXSPEED)
-	F(OFS_RETURN) = qbi::vlen(E(b)->velocity);
-	if (F(OFS_RETURN) > G->GH_HOLD_SPEED_)
+	if (qbi::vlen(E(b)->velocity) > G->GH_HOLD_SPEED_)
 	{
 		// b.velocity = normalize(b.velocity) * VR_DEATHDOLL_MAXSPEED;
-		QSETV(OFS_RETURN, qbi::normalize(E(b)->velocity));
-		Ent (b).set (&qfields::velocity, QV(OFS_RETURN) * G->GH_HOLD_SPEED_);
+		Ent (b).set (&qfields::velocity, qbi::normalize(E(b)->velocity) * G->GH_HOLD_SPEED_);
 	}
 	// b.vr_deathdoll = p;
 	Ent (b).set (&qfields::vr_deathdoll, Ent (p));
@@ -344,11 +334,11 @@ float VR_DeathDoll_Make (int p)
 	// b.solid = SOLID_NOT_BUT_TOUCHABLE;
 	Ent (b).set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// setorigin(b, b.origin);
-	QBUILTIN(qb::setorigin, b, E(b)->origin);
+	bi::setorigin (Ent (b), E(b)->origin);
 	// p.vr_deathdoll_body = b;
 	Ent (p).set (&qfields::vr_deathdoll_body, Ent (b));
 	// dprint(sprintf("deathdoll: %s's body made, moving %v\n", p.netname, b.velocity));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56497, "deathdoll: %s's body made, moving %v\n"), E(p)->netname.bits (), E(b)->velocity));
+	bi::dprint (bi::sprintf (QSTRS(56497, "deathdoll: %s's body made, moving %v\n"), E(p)->netname.bits (), E(b)->velocity));
 	// return TRUE;
 	return G->TRUE_;
 }

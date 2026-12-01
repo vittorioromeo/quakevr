@@ -18,7 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int monstergroupget = 165;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -29,6 +28,8 @@ constexpr int VR_FoeGrab_Taken = 2241;
 constexpr int VR_FoeGrab_Released = 2242;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -74,7 +75,7 @@ float VR_FoeGrab_Strength (int m, float, float)
 	const FnFrame frame (fnum::VR_FoeGrab_Strength);
 	float s, own, light, heavy, size, ternary, ternary_77508, t0;
 	// float own = monstergroupget(m, MGP_HOLD); // (its monster group's, Combat > Monster Groups; below 0: as below)
-	own = QBUILTINF(qb::monstergroupget, m, G->VR_MELEE_JUMP_);
+	own = bi::monstergroupget (Ent (m), G->VR_MELEE_JUMP_);
 	// if(own >= 0)
 	if (own >= 0.0f)
 	{
@@ -125,8 +126,7 @@ float VR_FoeGrab_Strength (int m, float, float)
 			// return min(1, max(0, s));
 		}
 	}
-	F(OFS_RETURN) = qbi::max_(0.0f, s);
-	return qbi::min_(1.0f, F(OFS_RETURN));
+	return qbi::min_(1.0f, qbi::max_(0.0f, s));
 }
 
 // vr_foegrab.qc:59

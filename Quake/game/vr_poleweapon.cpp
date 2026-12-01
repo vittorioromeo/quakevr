@@ -22,9 +22,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int weaponvalue = 125;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +34,8 @@ constexpr int VR_PoleMelee = 24510;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -67,7 +66,7 @@ float VR_PoleWeapon (float xWid, float xFlags)
 	const FnFrame frame (fnum::VR_PoleWeapon);
 	float t0;
 	// return weaponvalue(WeaponIdToModel(xWid, xFlags), "anygrip_mode") == 3;
-	t0 = QBUILTINF(qb::weaponvalue, QF(qc::WeaponIdToModel(xWid, xFlags)), QSTR(76149, "anygrip_mode")) == 3.0f;
+	t0 = bi::weaponvalue (Str (QI (QF(qc::WeaponIdToModel(xWid, xFlags)))), QSTRS(76149, "anygrip_mode")) == 3.0f;
 	return t0;
 }
 
@@ -98,7 +97,7 @@ float VR_PoleHeadFrom (float xHand)
 	if (QI(t0))
 	{
 		// float from = weaponvalue(WeaponIdToModel(WID_SWORD, VRGetEntWeaponFlags(self, xHand)), "bl_from");
-		from = QBUILTINF(qb::weaponvalue, QF(qc::WeaponIdToModel(13.0f, (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand)))), QSTR(76150, "bl_from"));
+		from = bi::weaponvalue (Str (QI (QF(qc::WeaponIdToModel(13.0f, (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand)))))), QSTRS(76150, "bl_from"));
 		// if(from > 0) { return from; }
 		if (from > 0.0f)
 		{
@@ -130,8 +129,7 @@ void VR_PoleMelee (float xHand)
 	{
 		ternary = G->cvarh_vr_dmg_axe;
 	}
-	F(OFS_RETURN) = qbi::cvar_hget(ternary);
-	xdmg = qc::VRMeleeDmg(xHand, F(OFS_RETURN));
+	xdmg = qc::VRMeleeDmg(xHand, qbi::cvar_hget(ternary));
 	// if(shaft)
 	if (shaft != 0.0f)
 	{
@@ -146,7 +144,7 @@ void VR_PoleMelee (float xHand)
 			ternary_77504 = QSTR(76152, "dwlance");
 			// b.mh_part, b.mh_c_f, b.mh_speed, xdmg));
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(76151, "%s: %s, a blunt blow (%.2f of the line, %.1f m/s): %.0f dama..."), ternary_77504, E(b)->mh_part.bits (), E(b)->mh_c_f, E(b)->mh_speed, xdmg));
+		bi::dprint (bi::sprintf (QSTRS(76151, "%s: %s, a blunt blow (%.2f of the line, %.1f m/s): %.0f dama..."), ternary_77504, E(b)->mh_part.bits (), E(b)->mh_c_f, E(b)->mh_speed, xdmg));
 	}
 	// if(b.mh_kind == VR_MKIND_STAB)
 	if (E(b)->mh_kind == G->TRUE_)
@@ -184,7 +182,7 @@ void VR_PoleMelee (float xHand)
 		{
 			ternary_77508 = QSTR(76154, "the shaft, a poke");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(76153, "%s: a thrust, %s (%.2f of the line, %.1f m/s): %.0f damage\n"), ternary_77507, ternary_77508, E(b)->mh_c_f, E(b)->mh_speed, xdmg));
+		bi::dprint (bi::sprintf (QSTRS(76153, "%s: a thrust, %s (%.2f of the line, %.1f m/s): %.0f damage\n"), ternary_77507, ternary_77508, E(b)->mh_c_f, E(b)->mh_speed, xdmg));
 	}
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 13)) { return; }
 	t0 = qc::VRDoMeleeAttackTracelineFor(xHand, 22.0f, 13.0f);

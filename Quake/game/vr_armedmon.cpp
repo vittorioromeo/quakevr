@@ -19,9 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int pow = 59;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -46,6 +43,7 @@ constexpr int VR_AM_Pain = 19866;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -94,7 +92,7 @@ void ArrayGet_vr_am_rund (float __indexg)
 			QCPP_RETURNG(g::vr_am_rund + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(g::vr_am_rund + 7); return;
 }
 
@@ -711,8 +709,7 @@ glm::vec3 VR_AM_Hand (int g_)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// vector h = modelvertex(g, vr_am_hand_x) + modelvertex(g, vr_am_hand_y) + modelvertex(g, vr_am_hand_z);
-	QSETV(OFS_RETURN, qc::modelvertex(g_, G->vr_am_hand.x));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::modelvertex(g_, G->vr_am_hand.x);
 	v0 = v0 + qc::modelvertex(g_, G->vr_am_hand.y);
 	h = v0 + qc::modelvertex(g_, G->vr_am_hand.z);
 	// return h * (1 / 3);
@@ -728,8 +725,7 @@ glm::vec3 VR_AM_GunRear (int g_)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// return (modelvertex(g, vr_am_gun_rear_x) + modelvertex(g, vr_am_gun_rear_y)) * 0.5;
-	QSETV(OFS_RETURN, qc::modelvertex(g_, G->vr_am_gun_rear.x));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::modelvertex(g_, G->vr_am_gun_rear.x);
 	v0 = v0 + qc::modelvertex(g_, G->vr_am_gun_rear.y);
 	return v0 * 0.5f;
 }
@@ -743,8 +739,7 @@ glm::vec3 VR_AM_GunMuzzle (int g_)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// return (modelvertex(g, vr_am_gun_muzzle_x) + modelvertex(g, vr_am_gun_muzzle_y)) * 0.5;
-	QSETV(OFS_RETURN, qc::modelvertex(g_, G->vr_am_gun_muzzle.x));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::modelvertex(g_, G->vr_am_gun_muzzle.x);
 	v0 = v0 + qc::modelvertex(g_, G->vr_am_gun_muzzle.y);
 	return v0 * 0.5f;
 }
@@ -758,8 +753,7 @@ glm::vec3 VR_AM_GunUp (int g_)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// return modelvertex(g, vr_am_gun_roll_x) - modelvertex(g, vr_am_gun_roll_y);
-	QSETV(OFS_RETURN, qc::modelvertex(g_, G->vr_am_gun_roll.x));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::modelvertex(g_, G->vr_am_gun_roll.x);
 	v0 = v0 - qc::modelvertex(g_, G->vr_am_gun_roll.y);
 	return v0;
 }
@@ -855,8 +849,7 @@ float VR_AM_StandFrame (int g_, float n)
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// return vr_am_f_stand + n - floor(n / vr_am_n_stand) * vr_am_n_stand;
 	t0 = G->vr_am_f_stand + n;
-	F(OFS_RETURN) = qbi::floor(n / G->vr_am_n_stand);
-	return t0 - (F(OFS_RETURN) * G->vr_am_n_stand);
+	return t0 - (qbi::floor(n / G->vr_am_n_stand) * G->vr_am_n_stand);
 }
 
 // vr_armedmon.qc:505
@@ -867,7 +860,7 @@ float VR_AM_Holds (int g_, float c)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// return (vr_am_classes & (1 << c)) != 0;
-	F(OFS_RETURN) = qbi::floor(QBUILTINF(qb::pow, 2.0f, c));
+	F(OFS_RETURN) = qbi::floor(bi::pow (2.0f, c));
 	return (float)((int)G->vr_am_classes & (int)F(OFS_RETURN)) != 0.0f;
 }
 

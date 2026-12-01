@@ -24,24 +24,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int vectoyaw = 12;
-constexpr int checkclient = 16;
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int find = 17;
-constexpr int ChangeYaw = 43;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int traceline = 15;
-constexpr int droptofloor = 30;
-constexpr int vtos = 24;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -90,6 +72,8 @@ constexpr int ad_monster_eidolon_wavetrig = 18917;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -102,8 +86,7 @@ float ad_eidolon_angcheck (glm::vec3 ad_targorg, float ad_angdiff)
 	const FnFrame frame (fnum::ad_eidolon_angcheck);
 	const Ent self = game::self ();
 	// self.ideal_yaw = vectoyaw(ad_targorg - self.origin);
-	QBUILTIN(qb::vectoyaw, ad_targorg - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (ad_targorg - self->origin));
 	// if ((self.ideal_yaw - ad_angdiff) > self.angles_y) return ad_TRUE;
 	if ((self->ideal_yaw - ad_angdiff) > self->angles.y)
 	{
@@ -142,7 +125,7 @@ float ad_eidolon_FindTarget ()
 		return 0.0f;
 	}
 	// ad_client = checkclient ();
-	ad_client = QBUILTINI(qb::checkclient);
+	ad_client = bi::checkclient ().ofs ();
 	// if (!ad_client) return ad_FALSE;
 	if (!ad_client)
 	{
@@ -183,8 +166,7 @@ float ad_eidolon_FindTarget ()
 	// self.goalentity = self.enemy;  // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// if (self.style == ad_EIDOLON_PHASE1) return ad_FALSE;
 	if (self->style == G->TRUE_)
 	{
@@ -227,19 +209,19 @@ void ad_eidolon_WaveSetupHP ()
 		self.set (&qfields::ad_bosswavetrig, t0);
 		// dprint("\b[BOSS]\b Wave ("); dprint(ftos(self.ad_bosswave));
 	}
-	QBUILTIN(qb::dprint, QSTR(69817, "...... Wave ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswave));
+	bi::dprint (QSTRS(69817, "...... Wave ("));
+	bi::dprint (bi::ftos (self->ad_bosswave));
 	// dprint(" / "); dprint(ftos(self.ad_bosswavetotal));
-	QBUILTIN(qb::dprint, QSTR(66996, " / "));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswavetotal));
+	bi::dprint (QSTRS(66996, " / "));
+	bi::dprint (bi::ftos (self->ad_bosswavetotal));
 	// dprint(") HP ("); dprint(ftos(self.health));
-	QBUILTIN(qb::dprint, QSTR(67610, ") HP ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->health));
+	bi::dprint (QSTRS(67610, ") HP ("));
+	bi::dprint (bi::ftos (self->health));
 	// dprint(") Trig ("); dprint(ftos(self.ad_bosswavetrig));
-	QBUILTIN(qb::dprint, QSTR(67612, ") Trig ("));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_bosswavetrig));
+	bi::dprint (QSTRS(67612, ") Trig ("));
+	bi::dprint (bi::ftos (self->ad_bosswavetrig));
 	// dprint(")\n");
-	QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+	bi::dprint (QSTRS(62831, ")\n"));
 	// };
 }
 
@@ -276,8 +258,7 @@ float ad_eidolon_WaveCheck ()
 		if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
 		{
 			// self.ad_attachment2 = find(world, targetname, self.noise);
-			QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->noise.bits ());
-			game::self ().set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
+			game::self ().set (&qfields::ad_attachment2, bi::find (G->world, fld::targetname, E(G->self)->noise));
 			// if (self.ad_attachment2.ad_classtype == ad_CT_MONEIDOLONWAVE) {
 			if (E(E(G->self)->ad_attachment2)->ad_classtype == G->ad_CT_MONEIDOLONWAVE)
 			{
@@ -494,7 +475,7 @@ void ad_eidolon_move (float ad_fstate)
 		t0 = qc::ad_eidolon_angcheck(E(E(G->self)->enemy)->origin, 10.0f) != 0.0f;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::ChangeYaw);
+			bi::ChangeYaw ();
 			// else {
 			goto s605461;
 		}
@@ -520,8 +501,7 @@ void ad_eidolon_move (float ad_fstate)
 			return;
 		}
 		// self.ad_enemydist = vlen(self.ad_movelast.origin - self.origin);
-		F(OFS_RETURN) = qbi::vlen(E(E(G->self)->ad_movelast)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
+		game::self ().set (&qfields::ad_enemydist, qbi::vlen(E(E(G->self)->ad_movelast)->origin - E(G->self)->origin));
 		// if (self.ad_enemydist < ad_MONAI_SPAWNEIDO) {
 		if (E(G->self)->ad_enemydist < G->VR_TD_FROM_)
 		{
@@ -537,7 +517,7 @@ void ad_eidolon_move (float ad_fstate)
 			t0 = qc::ad_eidolon_angcheck(E(E(G->self)->enemy)->origin, 10.0f) != 0.0f;
 			if (QI(t0))
 			{
-				QBUILTIN(qb::ChangeYaw);
+				bi::ChangeYaw ();
 				// else self.think = self.ad_th_stand;
 				goto s605461;
 			}
@@ -565,8 +545,7 @@ void ad_eidolon_walk1 ()
 	const FnFrame frame (fnum::ad_eidolon_walk1);
 	// void() ad_eidolon_walk1 = [ $walk1, ad_eidolon_walk1 ] {ad_eidolon_move(ad_EIDOLON_WALK);};
 	QCPP_STATE(15.0f, G->ad_eidolon_walk1);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	QCPP_CALL(605464, 1, qct::ad_eidolon_move);
+	qc::ad_eidolon_move (G->VR_ATT_DAGGER_);
 }
 
 // ad/ad_mon_bosseidolon.qc:331
@@ -576,8 +555,7 @@ void ad_eidolon_run1 ()
 	const FnFrame frame (fnum::ad_eidolon_run1);
 	// void() ad_eidolon_run1 = [ $walk1, ad_eidolon_run1 ] {ad_eidolon_move(ad_EIDOLON_RUN);};
 	QCPP_STATE(15.0f, G->ad_eidolon_run1);
-	F(OFS_PARM0) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	QCPP_CALL(605468, 1, qct::ad_eidolon_move);
+	qc::ad_eidolon_move (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 }
 
 // ad/ad_mon_bosseidolon.qc:337
@@ -590,8 +568,7 @@ void ad_eidolon_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -624,11 +601,11 @@ void ad_eidolon_setup_attachment ()
 	// self.ad_attachment.solid = ad_SOLID_NOT;
 	Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 	// setmodel(self.ad_attachment, ad_MODEL_EMPTY);
-	QBUILTIN(qb::setmodel, self->ad_attachment.bits (), G->ad_MODEL_EMPTY);
+	bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_EMPTY));
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin(self.ad_attachment, self.origin);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+	bi::setorigin (self->ad_attachment, self->origin);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = self.ad_attachment.skin = 0;
@@ -648,7 +625,7 @@ void ad_eidolon_finish_attachment ()
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment, "");
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), QSTR(53425, ""));
+		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// self.ad_attachment.state = ad_STATE_OFF;
 		Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
@@ -694,7 +671,7 @@ void ad_Fire_attackA (glm::vec3 ad_rockofs)
 		return;
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_rockofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_rockofs);
@@ -711,11 +688,11 @@ void ad_Fire_attackA (glm::vec3 ad_rockofs)
 		frame.loop ();
 		if (!(ad_shotcount > 0.0f)) break;
 		// ad_offang = vectoangles ((self.enemy.origin-'0 0 24') - ad_org);
-		ad_offang = QBUILTINV(qb::vectoangles, (E(self->enemy)->origin - glm::vec3(0.0f, 0.0f, 24.0f)) - ad_org);
+		ad_offang = bi::vectoangles ((E(self->enemy)->origin - glm::vec3(0.0f, 0.0f, 24.0f)) - ad_org);
 		// ad_offang_y = ad_offang_y + ad_offset;
 		ad_offang.y = ad_offang.y + ad_offset;
 		// makevectors (ad_offang);
-		QBUILTIN(qb::makevectors, ad_offang);
+		bi::makevectors (ad_offang);
 		// ad_sorg = ad_org + v_up * (5 + random() * 10);
 		t2 = QI(qbi::random() * 10.0f);
 		ad_sorg = ad_org + (G->v_up * (5.0f + QF(t2)));
@@ -766,19 +743,19 @@ void ad_Setup_attackA (glm::vec3 ad_rockofs, float ad_rockframe)
 		// self.ad_attachment.solid = ad_SOLID_NOT;
 		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), E(self->ad_attachment)->mdl.bits ());
+		bi::setmodel (self->ad_attachment, E(self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// sound (self, ad_CHAN_WEAPON, "eidolon/attacka.wav", 1, ad_ATTN_NORM);
 		qc::sound(G->self.ofs (), G->TRUE_, QSTR(70145, "eidolon/attacka.wav"), 1.0f, G->TRUE_);
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_rockofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_rockofs);
 	// setorigin(self.ad_attachment, ad_org);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), ad_org);
+	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.angles_x = random()*360;
@@ -936,7 +913,7 @@ void ad_Fire_attackC (glm::vec3 ad_rockofs)
 		return;
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_rockofs) + v_right*(ad_crandom()*8) + v_up*(ad_crandom()*16);
 	v0 = self->origin;
 	v0 = v0 + qc::ad_attack_vector(ad_rockofs);
@@ -1044,11 +1021,11 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 		// self.ad_attachment.solid = ad_SOLID_NOT;
 		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), E(self->ad_attachment)->mdl.bits ());
+		bi::setmodel (self->ad_attachment, E(self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.skin = 1;
 		Ent (self->ad_attachment).set (&qfields::skin, 1.0f);
 		// sound (self, ad_CHAN_VOICE, "eidolon/attacke.wav", 1, ad_ATTN_NORM);
@@ -1069,12 +1046,12 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 		return;
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_rockofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_rockofs);
 	// setorigin(self.ad_attachment, ad_org);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), ad_org);
+	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.angles_x = random()*360;
@@ -1217,7 +1194,7 @@ void ad_eidolon_attackE_turning ()
 	t0 = qc::ad_eidolon_angcheck(E(self->ad_attachment2)->origin, 5.0f) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::ChangeYaw);
+		bi::ChangeYaw ();
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
@@ -1244,8 +1221,7 @@ void ad_eidolon_attackE_turning ()
 		qc::ad_monster_footstep(G->cVR_OffHand);
 	}
 	// self.ad_enemydist = ad_range_distance(self.ad_attachment2, ad_FALSE);
-	F(OFS_RETURN) = qc::ad_range_distance(QI(self->ad_attachment2.bits ()), G->cVR_OffHand);
-	self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+	self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->ad_attachment2.bits ()), G->cVR_OffHand));
 	// if (self.ad_enemydist > ad_MONAI_CLOSEEIDO) ad_movetogoal(6);
 	if (self->ad_enemydist > G->QVR_WPNFLAG_SSG_SPENT_)
 	{
@@ -1513,16 +1489,14 @@ void ad_eidolon_die2 ()
 		// self.pos1 = self.origin - '0 0 16';
 		self.set (&qfields::pos1, self->origin - glm::vec3(0.0f, 0.0f, 16.0f));
 		// self.pos2 = ad_vecrand(0,50,ad_TRUE);
-		QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 50.0f, G->TRUE_));
-		self.set (&qfields::pos2, QV(OFS_RETURN));
+		self.set (&qfields::pos2, qc::ad_vecrand(0.0f, 50.0f, G->TRUE_));
 		// self.pos2_z = 25 + random()*25; // Always up!
 		t0 = qbi::random() * 25.0f;
 		QSETF(G->self, fld::pos2_z, 606371, 25.0f + t0);
 		// self.ad_pos3 = normalize(self.pos2);
-		QSETV(OFS_RETURN, qbi::normalize(self->pos2));
-		self.set (&qfields::ad_pos3, QV(OFS_RETURN));
+		self.set (&qfields::ad_pos3, qbi::normalize(self->pos2));
 		// traceline(self.pos1, self.pos1 + self.ad_pos3 * 600, ad_FALSE, self);
-		QBUILTIN(qb::traceline, self->pos1, self->pos1 + (self->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
+		bi::traceline (self->pos1, self->pos1 + (self->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
@@ -1713,11 +1687,11 @@ void ad_eidolon_start ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.mdl);     // Setup model
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.yaw_speed = 6;    // Really slow while in cage
 	self.set (&qfields::yaw_speed, 6.0f);
 	// self.velocity = '0 0 0';  // Make sure stationary
@@ -1778,27 +1752,26 @@ void ad_eidolon_start ()
 	// self.origin_z = self.origin_z + 1;
 	QSETF(G->self, fld::origin_z, 606636, self->origin.z + 1.0f);
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// if (!ad_walkmove(0,0)) {
 	t0 = QI(qc::ad_walkmove(0.0f, 0.0f));
 	if (!t0)
 	{
 		// dprint ("\b[STUCK]\b "); dprint (self.classname);
-		QBUILTIN(qb::dprint, QSTR(68037, "....... "));
-		QBUILTIN(qb::dprint, self->classname.bits ());
+		bi::dprint (QSTRS(68037, "....... "));
+		bi::dprint (self->classname);
 		// dprint (" at "); dprint (vtos(self.origin));
-		QBUILTIN(qb::dprint, QSTR(53810, " at "));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, self->origin));
+		bi::dprint (QSTRS(53810, " at "));
+		bi::dprint (bi::vtos (self->origin));
 		// dprint ("\n");
-		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+		bi::dprint (QSTRS(53510, "\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// self.ad_movelast = spawn();
-	QBUILTIN(qb::spawn);
-	self.set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_movelast, bi::spawn ());
 	// self.ad_movelast.owner = self;
 	Ent (self->ad_movelast).set (&qfields::owner, G->self);
 	// self.ad_movelast.ad_classtype = ad_CT_TETHERENT;
@@ -1810,7 +1783,7 @@ void ad_eidolon_start ()
 	// self.ad_movelast.origin = self.origin;
 	Ent (self->ad_movelast).set (&qfields::origin, self->origin);
 	// setsize (self.ad_movelast, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, self->ad_movelast.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_movelast, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_spawn_marker(self.ad_movelast.origin+'0 0 8', ad_SPNMARK_RED);
 	qc::ad_spawn_marker(E(self->ad_movelast)->origin + glm::vec3(0.0f, 0.0f, 8.0f), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if (self.ad_tetherrange < 32) self.ad_tetherrange = ad_MONAI_MAXEIDO;
@@ -1853,13 +1826,13 @@ void ad_monster_eidolon ()
 	// self.mdl = "progs/mon_bosseidolon.mdl";
 	self.set (&qfields::mdl, game::Str (QSTR(70204, "progs/mon_bosseidolon.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (ad_MODEL_PROJ_EIDO1);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_EIDO1);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_EIDO1));
 	// precache_model (ad_MODEL_PROJ_GROCK1);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GROCK1);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK1));
 	// precache_model (ad_MODEL_PROJ_GROCK2);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GROCK2);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK2));
 	// self.ad_gib1mdl = ad_MODEL_PROJ_GROCK1; // small golem rock
 	self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_GROCK1));
 	// self.ad_gib2mdl = ad_MODEL_PROJ_GROCK2; // medium golem rock
@@ -1876,41 +1849,41 @@ void ad_monster_eidolon ()
 	// self.ad_sight_sound = "eidolon/sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(70208, "eidolon/sight.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound ("eidolon/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70203, "eidolon/death.wav"));
+	bi::precache_sound (QSTRS(70203, "eidolon/death.wav"));
 	// precache_sound ("eidolon/explode_death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70199, "eidolon/explode_death.wav"));
+	bi::precache_sound (QSTRS(70199, "eidolon/explode_death.wav"));
 	// precache_sound ("eidolon/implode_death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70202, "eidolon/implode_death.wav"));
+	bi::precache_sound (QSTRS(70202, "eidolon/implode_death.wav"));
 	// precache_sound ("eidolon/elec_arch1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70200, "eidolon/elec_arch1.wav"));
+	bi::precache_sound (QSTRS(70200, "eidolon/elec_arch1.wav"));
 	// precache_sound ("eidolon/elec_arch2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70201, "eidolon/elec_arch2.wav"));
+	bi::precache_sound (QSTRS(70201, "eidolon/elec_arch2.wav"));
 	// precache_sound ("eidolon/attacka.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70145, "eidolon/attacka.wav"));
+	bi::precache_sound (QSTRS(70145, "eidolon/attacka.wav"));
 	// precache_sound ("eidolon/rock_hit1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67652, "eidolon/rock_hit1.wav"));
+	bi::precache_sound (QSTRS(67652, "eidolon/rock_hit1.wav"));
 	// precache_sound ("eidolon/rock_hit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67653, "eidolon/rock_hit2.wav"));
+	bi::precache_sound (QSTRS(67653, "eidolon/rock_hit2.wav"));
 	// precache_sound ("eidolon/attackc.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70173, "eidolon/attackc.wav"));
+	bi::precache_sound (QSTRS(70173, "eidolon/attackc.wav"));
 	// precache_sound (ad_SOUND_IMP_ROCK1);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_IMP_ROCK1);
+	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK1));
 	// precache_sound (ad_SOUND_IMP_ROCK2);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_IMP_ROCK2);
+	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK2));
 	// precache_sound (ad_SOUND_IMP_ROCK3);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_IMP_ROCK3);
+	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK3));
 	// precache_sound (ad_SOUND_IMP_ROCK4);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_IMP_ROCK4);
+	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK4));
 	// precache_sound ("eidolon/attacke.wav");
-	QBUILTIN(qb::precache_sound, QSTR(70177, "eidolon/attacke.wav"));
+	bi::precache_sound (QSTRS(70177, "eidolon/attacke.wav"));
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
@@ -1963,15 +1936,15 @@ void ad_monster_eidolon ()
 	// self.ad_stepc5 = "eidolon/footstep1.wav";
 	self.set (&qfields::ad_stepc5, game::Str (QSTR(70213, "eidolon/footstep1.wav")));
 	// precache_sound (self.ad_stepc1);
-	QBUILTIN(qb::precache_sound, self->ad_stepc1.bits ());
+	bi::precache_sound (self->ad_stepc1);
 	// precache_sound (self.ad_stepc2);
-	QBUILTIN(qb::precache_sound, self->ad_stepc2.bits ());
+	bi::precache_sound (self->ad_stepc2);
 	// precache_sound (self.ad_stepc3);
-	QBUILTIN(qb::precache_sound, self->ad_stepc3.bits ());
+	bi::precache_sound (self->ad_stepc3);
 	// precache_sound (self.ad_stepc4);
-	QBUILTIN(qb::precache_sound, self->ad_stepc4.bits ());
+	bi::precache_sound (self->ad_stepc4);
 	// precache_sound (self.ad_stepc5);
-	QBUILTIN(qb::precache_sound, self->ad_stepc5.bits ());
+	bi::precache_sound (self->ad_stepc5);
 	// self.ad_steptype = ad_FS_TYPECUSTOM;
 	self.set (&qfields::ad_steptype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// self.ad_classtype = ad_CT_MONEIDOLON;
@@ -1986,7 +1959,7 @@ void ad_monster_eidolon ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[EIDO_BOSS]\b Missing trigger name!\n");
-		QBUILTIN(qb::dprint, QSTR(70217, "........... Missing trigger name!\n"));
+		bi::dprint (QSTRS(70217, "........... Missing trigger name!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// return;
@@ -2014,7 +1987,7 @@ void ad_monster_eidolon_wavetrig ()
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// };
 }
 } // namespace qc

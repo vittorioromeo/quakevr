@@ -22,13 +22,6 @@ constexpr int vr_att_fresh = 1914;
 } // namespace fld
 namespace qb
 {
-constexpr int attachinfo = 126;
-constexpr int makevectors = 2;
-constexpr int remove = 14;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -53,6 +46,8 @@ constexpr int VR_Attach_Unpack = 1557;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -163,8 +158,7 @@ int VR_Attach_HandModel (int p, float xHand)
 	// return AD_WeaponModel(VRGetEntWeapon(p, xHand), VRGetEntWeaponFlags(p, xHand), VRGetEntWeaponInst(p, xHand));
 	t6 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
 	t9 = (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand));
-	I(OFS_RETURN) = qc::VRGetEntWeaponInst(p, xHand);
-	return qc::AD_WeaponModel(t6, t9, QI(F(OFS_RETURN)));
+	return qc::AD_WeaponModel(t6, t9, QI(QF (qc::VRGetEntWeaponInst(p, xHand))));
 }
 
 // vr_attach.qc:76
@@ -192,7 +186,7 @@ float VR_Attach_CanTake (int p, float xHand, float xKind)
 		return 0.0f;
 	}
 	// vector fits = attachinfo(VR_Attach_HandModel(p, xHand), xKind, 0);
-	fits = QBUILTINV(qb::attachinfo, QF(qc::VR_Attach_HandModel(p, xHand)), xKind, 0.0f);
+	fits = bi::attachinfo (Str (QI (QF(qc::VR_Attach_HandModel(p, xHand)))), xKind, 0.0f);
 	// return fits_x > 0;
 	return fits.x > 0.0f;
 }
@@ -205,7 +199,7 @@ glm::vec3 VR_Attach_HandPoint (int p, float xHand, float xKind, float xWhat)
 	float side, ternary;
 	glm::vec3 d, m, oldF, oldR, oldU, w, v3;
 	// vector d = attachinfo(VR_Attach_HandModel(p, xHand), xKind, xWhat);
-	d = QBUILTINV(qb::attachinfo, QF(qc::VR_Attach_HandModel(p, xHand)), xKind, xWhat);
+	d = bi::attachinfo (Str (QI (QF(qc::VR_Attach_HandModel(p, xHand)))), xKind, xWhat);
 	// vector m = VR_Attach_MuzzleOf(p, xHand);
 	m = qc::VR_Attach_MuzzleOf(p, xHand);
 	// vector oldF = v_forward, oldR = v_right, oldU = v_up;
@@ -213,7 +207,7 @@ glm::vec3 VR_Attach_HandPoint (int p, float xHand, float xKind, float xWhat)
 	oldR = G->v_right;
 	oldU = G->v_up;
 	// makevectors(VRGetEntHandRot(p, xHand));
-	QBUILTIN(qb::makevectors, (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
+	bi::makevectors ((E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
 	// float side = xHand == cVR_OffHand ? 1 : -1; // (left: -right; the off hand's mirrored)
 	if (xHand == G->cVR_OffHand)
 	{
@@ -244,8 +238,7 @@ glm::vec3 VR_Attach_Way (int p, float xHand, float xKind)
 	const FnFrame frame (fnum::VR_Attach_Way);
 	glm::vec3 v0;
 	// return normalize(VR_Attach_HandPoint(p, xHand, xKind, 2) - VR_Attach_HandPoint(p, xHand, xKind, 1));
-	QSETV(OFS_RETURN, qc::VR_Attach_HandPoint(p, xHand, xKind, 2.0f));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::VR_Attach_HandPoint(p, xHand, xKind, 2.0f);
 	return qbi::normalize(v0 - qc::VR_Attach_HandPoint(p, xHand, xKind, 1.0f));
 }
 
@@ -255,8 +248,7 @@ glm::vec3 VR_Attach_TipOf (int p, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attach_TipOf);
 	// return VR_Attach_HandPoint(p, xHand, VR_Attach_Hand(p, xHand), 2);
-	F(OFS_RETURN) = qc::VR_Attach_Hand(p, xHand);
-	return qc::VR_Attach_HandPoint(p, xHand, F(OFS_RETURN), 2.0f);
+	return qc::VR_Attach_HandPoint(p, xHand, qc::VR_Attach_Hand(p, xHand), 2.0f);
 }
 
 // vr_attach.qc:117
@@ -281,7 +273,7 @@ void VR_Attach_Put (int p, float xGunHand, int xProp)
 	// VR_Carry_Forget(xProp);
 	qc::VR_Carry_Forget(xProp);
 	// remove(xProp);
-	QBUILTIN(qb::remove, xProp);
+	bi::remove (Ent (xProp));
 	// sound(p, CHAN_AUTO, "vr/reload_mag_in.wav", 1, ATTN_NORM);
 	qc::sound(p, G->cVR_OffHand, QSTR(54700, "vr/reload_mag_in.wav"), 1.0f, G->TRUE_);
 	// vr_att_attached = vr_att_attached + 1;
@@ -290,7 +282,7 @@ void VR_Attach_Put (int p, float xGunHand, int xProp)
 	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55085, "attach: kind %g on weapon #%g (hand %g)\n"), kind, E(inst)->wi_uid, xGunHand));
+		bi::dprint (bi::sprintf (QSTRS(55085, "attach: kind %g on weapon #%g (hand %g)\n"), kind, E(inst)->wi_uid, xGunHand));
 	}
 	// };
 }
@@ -328,7 +320,7 @@ void VR_Attach_PutDagger (int p, float xGunHand, float xHand)
 	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55086, "attach: dagger #%g on weapon #%g (hand %g)\n"), E(d)->wi_uid, E(inst)->wi_uid, xGunHand));
+		bi::dprint (bi::sprintf (QSTRS(55086, "attach: dagger #%g on weapon #%g (hand %g)\n"), E(d)->wi_uid, E(inst)->wi_uid, xGunHand));
 	}
 	// };
 }
@@ -375,11 +367,9 @@ void VR_Attach_TakeOff (int p, float xHand, float xByKey)
 		// VRSetEntWeapon(p, xHand, WID_SWORD);
 		qc::VRSetEntWeapon(p, xHand, 13.0f);
 		// VRSetEntWeaponFlags(p, xHand, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER));
-		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
-		qc::VRSetEntWeaponFlags(p, xHand, F(OFS_RETURN));
+		qc::VRSetEntWeaponFlags(p, xHand, qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_));
 		// VRSetEntWeaponInst(p, xHand, WeaponInst_Owned(p, WID_SWORD, d));
-		I(OFS_RETURN) = qc::WeaponInst_Owned(p, 13.0f, d);
-		qc::VRSetEntWeaponInst(p, xHand, QI(F(OFS_RETURN)));
+		qc::VRSetEntWeaponInst(p, xHand, QI(QF (qc::WeaponInst_Owned(p, 13.0f, d))));
 		// float fb = xHand == cVR_MainHand ? 2 : 1;
 		if (xHand == G->TRUE_)
 		{
@@ -402,7 +392,7 @@ void VR_Attach_TakeOff (int p, float xHand, float xByKey)
 		t2 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 		if (QI(t2))
 		{
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55087, "attach: dagger #%g off weapon #%g into hand %g\n"), E(d)->wi_uid, E(inst)->wi_uid, xHand));
+			bi::dprint (bi::sprintf (QSTRS(55087, "attach: dagger #%g off weapon #%g into hand %g\n"), E(d)->wi_uid, E(inst)->wi_uid, xHand));
 		}
 		// return;
 		return;
@@ -416,9 +406,9 @@ void VR_Attach_TakeOff (int p, float xHand, float xByKey)
 	// vector at = VR_Attach_HandPoint(p, g, kind, 1);
 	at = qc::VR_Attach_HandPoint(p, g_, kind, 1.0f);
 	// entity e = spawn();
-	e = QBUILTINI(qb::spawn);
+	e = bi::spawn ().ofs ();
 	// setorigin(e, at);
-	QBUILTIN(qb::setorigin, e, at);
+	bi::setorigin (Ent (e), at);
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// self = e;
@@ -442,7 +432,7 @@ void VR_Attach_TakeOff (int p, float xHand, float xByKey)
 	// e.angles = a;
 	Ent (e).set (&qfields::angles, a);
 	// setorigin(e, at);
-	QBUILTIN(qb::setorigin, e, at);
+	bi::setorigin (Ent (e), at);
 	// inst.wi_attach = 0;
 	Ent (inst).set (&qfields::wi_attach, 0.0f);
 	// e.vr_att_fresh = TRUE; // (VR_Attach_Frame: not on again before it leaves the mount)
@@ -457,7 +447,7 @@ void VR_Attach_TakeOff (int p, float xHand, float xByKey)
 	t4 = QI(qbi::cvar_hget(G->cvarh_developer) != 0.0f);
 	if (t4)
 	{
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55088, "attach: kind %g off weapon #%g into hand %g\n"), kind, E(inst)->wi_uid, xHand));
+		bi::dprint (bi::sprintf (QSTRS(55088, "attach: kind %g off weapon #%g into hand %g\n"), kind, E(inst)->wi_uid, xHand));
 	}
 	// };
 }
@@ -530,7 +520,7 @@ void VR_Attach_Frame (int p)
 				// ca_x = -ca_x;
 				ca.x = 0.0f - ca.x;
 				// makevectors(ca);
-				QBUILTIN(qb::makevectors, ca);
+				bi::makevectors (ca);
 				// vector cf = v_forward;
 				cf = G->v_forward;
 				// v_forward = oldF;
@@ -806,7 +796,7 @@ void VR_Attach_Key (int p)
 	t4 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 	if (QI(t4))
 	{
-		QBUILTIN(qb::dprint, QSTR(55089, "attach: nothing to put on or take off\n"));
+		bi::dprint (QSTRS(55089, "attach: nothing to put on or take off\n"));
 	}
 	// };
 }

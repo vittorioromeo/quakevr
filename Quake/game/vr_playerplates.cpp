@@ -18,10 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int limbpiece = 187;
-constexpr int makevectors = 2;
-constexpr int haptic = 71;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -39,6 +35,8 @@ constexpr int VR_PP_Precache = 3502;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -181,7 +179,7 @@ glm::vec3 VR_PP_Where (int p, float i)
 	const FnFrame frame (fnum::VR_PP_Where);
 	glm::vec3 at, o, ternary, ternary_77510, ternary_77513, ternary_77516, ternary_77519, ternary_77522, ternary_77525, ternary_77528, ternary_77531, v0;
 	// vector at = limbpiece(p, i, 10);
-	at = QBUILTINV(qb::limbpiece, p, i, 10.0f);
+	at = bi::limbpiece (Ent (p), i, 10.0f);
 	// if(at != '0 0 0')
 	if (qvne(at, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -189,7 +187,7 @@ glm::vec3 VR_PP_Where (int p, float i)
 		return at;
 	}
 	// makevectors([0, p.angles_y, 0]);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// vector o = i == 0 ? '0 0 12' : i == 1 ? '0 0 24' : i == 2 ? '0 10 16' : i == 3 ? '0 -10 16' : i == 4 ? '8 14 4' :
 	if (i == 0.0f)
 	{
@@ -339,7 +337,7 @@ void VR_PP_Pulse (float hand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PP_Pulse);
 	// haptic(hand, 0, 0.12, 110, 0.6);
-	QBUILTIN(qb::haptic, hand, 0.0f, 0.119999997f, 110.0f, 0.600000024f);
+	bi::haptic (hand, 0.0f, 0.119999997f, 110.0f, 0.600000024f);
 	// vr_pp_pulses = vr_pp_pulses + 1;
 	G->vr_pp_pulses = G->vr_pp_pulses + 1.0f;
 	// };
@@ -366,7 +364,7 @@ void VR_PP_Shed (int p, float i, float tier, float crack)
 	if (crack != 0.0f)
 	{
 		// precache_sound(VR_AR_BREAK_SOUND);
-		QBUILTIN(qb::precache_sound, G->VR_AR_BREAK_SOUND_);
+		bi::precache_sound (Str (G->VR_AR_BREAK_SOUND_));
 		// sound(p, CHAN_AUTO, VR_AR_BREAK_SOUND, max(0, min(4, cvar_hget(cvarh_vr_agrunt_armor_crack_volume))),
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_armor_crack_volume);
 		F(OFS_RETURN) = qbi::min_(4.0f, F(OFS_RETURN));
@@ -389,15 +387,14 @@ void VR_PP_Shed (int p, float i, float tier, float crack)
 	if ((i != 1.0f) && (!G->deathmatch))
 	{
 		// vector at = limbpiece(p, i, 10);
-		at = QBUILTINV(qb::limbpiece, p, i, 10.0f);
+		at = bi::limbpiece (Ent (p), i, 10.0f);
 		// vector out = at - p.origin;
 		out = at - E(p)->origin;
 		// out_z = 0;
 		out.z = 0.0f;
 		// VR_AgArmor_DebrisBroken(p, VR_AgArmor_ModelOf("progs/vrbody.mdl", i), tier, i, at, limbpiece(p, i, 11),
-		I(OFS_RETURN) = qc::VR_AgArmor_ModelOf(QSTR(57956, "progs/vrbody.mdl"), i);
-		t0 = F(OFS_RETURN);
-		QBUILTIN(qb::limbpiece, p, i, 11.0f);
+		t0 = QF (qc::VR_AgArmor_ModelOf(QSTR(57956, "progs/vrbody.mdl"), i));
+		bi::limbpiece (Ent (p), i, 11.0f);
 		// p.velocity + normalize(out) * (60 + 40 * random()) + '0 0 90');
 		v0 = E(p)->velocity;
 		v1 = QV(OFS_RETURN);
@@ -449,8 +446,7 @@ void VR_PP_Frame (int p)
 		frame.loop ();
 		if (!(have > want)) break;
 		// VR_PP_Shed(p, VR_PP_NextOff(p), shedTier, crack);
-		F(OFS_RETURN) = qc::VR_PP_NextOff(p);
-		qc::VR_PP_Shed(p, F(OFS_RETURN), shedTier, crack);
+		qc::VR_PP_Shed(p, qc::VR_PP_NextOff(p), shedTier, crack);
 		// crack = FALSE;
 		crack = G->cVR_OffHand;
 		// have = have - 1;

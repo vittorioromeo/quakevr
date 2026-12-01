@@ -23,15 +23,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int modelanchor = 216;
-constexpr int cvar_set = 49;
-constexpr int localcmd = 39;
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int limbplace = 186;
-constexpr int vectoyaw = 12;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -47,6 +38,7 @@ constexpr int VR_TD_Frame = 4405;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -151,7 +143,7 @@ int VR_TD_Name (float c)
 		}
 		ternary_77505 = ternary_77506;
 	}
-	return QBUILTINI(qb::sprintf, QSTR(60376, "%s, %s %s"), ternary, ternary_77504, ternary_77505);
+	return bi::sprintf (QSTRS(60376, "%s, %s %s"), ternary, ternary_77504, ternary_77505).id ();
 }
 
 // vr_throwdmg_test.qc:46
@@ -189,8 +181,7 @@ void VR_TD_Start ()
 	I(OFS_PARM0) = QSTR(60377, "tune vr_throw_point_align 0\n");
 	QCPP_BUILTIN(319959, 1, 39); // localcmd
 	// VR_ET_To(10);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(319961, 1, qct::VR_ET_To);
+	qc::VR_ET_To (10.0f);
 	// };
 }
 
@@ -211,8 +202,7 @@ float VR_TD_Off (int w, int m)
 	float ternary;
 	glm::vec3 an;
 	// vector an = modelanchor(m, weaponmuzzle(w));
-	QSETV(OFS_RETURN, qc::weaponmuzzle(w));
-	an = QBUILTINV(qb::modelanchor, m, QV(OFS_RETURN));
+	an = bi::modelanchor (Ent (m), qc::weaponmuzzle(w));
 	// return (an_x < 0) ? -1 : fabs(trace_plane_dist);
 	if (an.x < 0.0f)
 	{
@@ -243,18 +233,18 @@ void VR_TD_Frame ()
 		if (G->vr_td_case >= G->QVR_PARTICLE_PRESET_BATTERYSMOKE_)
 		{
 			// VR_TD_CASES, vr_td_gibs));
-			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60378, "%s: thrown blades at %g m/s: %g of %g bodies killed, %g gibb..."), G->vr_test_tag, G->vr_td_speed, G->vr_td_killed, G->QVR_PARTICLE_PRESET_BATTERYSMOKE_, G->vr_td_gibs)));
+			qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60378, "%s: thrown blades at %g m/s: %g of %g bodies killed, %g gibb..."), G->vr_test_tag, G->vr_td_speed, G->vr_td_killed, G->QVR_PARTICLE_PRESET_BATTERYSMOKE_, G->vr_td_gibs).bits ()));
 			// vr_td_otherstuck, vr_td_blunt));
-			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60379, " point first %g of %g in the body, flat or handle first %g s..."), G->vr_td_ptstuck, G->vr_td_ptn, G->vr_td_otherstuck, G->vr_td_blunt)));
+			qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60379, " point first %g of %g in the body, flat or handle first %g s..."), G->vr_td_ptstuck, G->vr_td_ptn, G->vr_td_otherstuck, G->vr_td_blunt).bits ()));
 			// VR_Test_Print(sprintf(" %g floated; most damage %.0f\n", vr_td_floated, vr_td_maxdmg));
-			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60380, " %g floated; most damage %.0f\n"), G->vr_td_floated, G->vr_td_maxdmg)));
+			qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60380, " %g floated; most damage %.0f\n"), G->vr_td_floated, G->vr_td_maxdmg).bits ()));
 			// VR_Test_Check(vr_td_gibs == 0, sprintf("no thrown sword or dagger gibbed its body (%g gibbed)", vr_td_gibs));
 			t0 = G->vr_td_gibs == 0.0f;
-			QBUILTIN(qb::sprintf, QSTR(60381, "no thrown sword or dagger gibbed its body (%g gibbed)"), G->vr_td_gibs);
+			bi::sprintf (QSTRS(60381, "no thrown sword or dagger gibbed its body (%g gibbed)"), G->vr_td_gibs);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(vr_td_ptstuck == vr_td_ptn, sprintf("every point first throw stayed in the body (%g of %g)", vr_td_ptstuck, vr_td_ptn));
 			t0 = G->vr_td_ptstuck == G->vr_td_ptn;
-			QBUILTIN(qb::sprintf, QSTR(60382, "every point first throw stayed in the body (%g of %g)"), G->vr_td_ptstuck, G->vr_td_ptn);
+			bi::sprintf (QSTRS(60382, "every point first throw stayed in the body (%g of %g)"), G->vr_td_ptstuck, G->vr_td_ptn);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check((vr_td_otherstuck == 0) && (vr_td_blunt == VR_TD_CASES - vr_td_ptn),
 			t0 = G->vr_td_otherstuck == 0.0f;
@@ -264,20 +254,20 @@ void VR_TD_Frame ()
 			}
 			t0 = t0 && t1;
 			// sprintf("flat and handle first throws struck as blunt blows (%g of %g; %g stuck)", vr_td_blunt, VR_TD_CASES - vr_td_ptn, vr_td_otherstuck));
-			QBUILTIN(qb::sprintf, QSTR(60383, "flat and handle first throws struck as blunt blows (%g of %g..."), G->vr_td_blunt, G->QVR_PARTICLE_PRESET_BATTERYSMOKE_ - G->vr_td_ptn, G->vr_td_otherstuck);
+			bi::sprintf (QSTRS(60383, "flat and handle first throws struck as blunt blows (%g of %g..."), G->vr_td_blunt, G->QVR_PARTICLE_PRESET_BATTERYSMOKE_ - G->vr_td_ptn, G->vr_td_otherstuck);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(vr_td_killed >= 8, sprintf("hard throws kill (%g of %g bodies)", vr_td_killed, VR_TD_CASES));
 			t0 = G->vr_td_killed >= 8.0f;
-			QBUILTIN(qb::sprintf, QSTR(60384, "hard throws kill (%g of %g bodies)"), G->vr_td_killed, G->QVR_PARTICLE_PRESET_BATTERYSMOKE_);
+			bi::sprintf (QSTRS(60384, "hard throws kill (%g of %g bodies)"), G->vr_td_killed, G->QVR_PARTICLE_PRESET_BATTERYSMOKE_);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(vr_td_floated == 0, sprintf("no blade left floating off the body it killed (%g)", vr_td_floated));
 			t0 = G->vr_td_floated == 0.0f;
-			QBUILTIN(qb::sprintf, QSTR(60385, "no blade left floating off the body it killed (%g)"), G->vr_td_floated);
+			bi::sprintf (QSTRS(60385, "no blade left floating off the body it killed (%g)"), G->vr_td_floated);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// cvar_set("vr_knockdown", "1");
-			QBUILTIN(qb::cvar_set, QSTR(52552, "vr_knockdown"), QSTR(54853, "1"));
+			bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(54853, "1"));
 			// localcmd(sprintf("tune vr_throw_point_align %g\n", vr_tp_keep));
-			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(60386, "tune vr_throw_point_align %g\n"), G->vr_tp_keep));
+			bi::localcmd (bi::sprintf (QSTRS(60386, "tune vr_throw_point_align %g\n"), G->vr_tp_keep));
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict();
 			// vr_et_on = 0;
@@ -290,11 +280,11 @@ void VR_TD_Frame ()
 		// VR_EH_ClearGibs();
 		qc::VR_EH_ClearGibs();
 		// setorigin(p, vr_eh_home);
-		QBUILTIN(qb::setorigin, p, G->vr_eh_home);
+		bi::setorigin (Ent (p), G->vr_eh_home);
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// makevectors([0, vr_tp_yaw, 0]);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * G->vr_tp_yaw);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * G->vr_tp_yaw);
 		// vr_et_m = VR_Test_Spawn(p, VR_TD_Kind(vr_td_case), p.origin + v_forward * 160, vr_tp_yaw + 180);
 		F(OFS_RETURN) = qc::VR_TD_Kind(G->vr_td_case);
 		G->vr_et_m = Ent (qc::VR_Test_Spawn(p, F(OFS_RETURN), E(p)->origin + (G->v_forward * 160.0f), G->vr_tp_yaw + 180.0f));
@@ -313,7 +303,7 @@ void VR_TD_Frame ()
 		// vr_td_hp = m.health;
 		G->vr_td_hp = E(m)->health;
 		// vector at = limbplace(m, 0, 3) + '0 0 6';
-		at = QBUILTINV(qb::limbplace, m, 0.0f, 3.0f) + glm::vec3(0.0f, 0.0f, 6.0f);
+		at = bi::limbplace (Ent (m), 0.0f, 3.0f) + glm::vec3(0.0f, 0.0f, 6.0f);
 		// vector go = at - (p.origin + '0 0 22');
 		go = at - (E(p)->origin + glm::vec3(0.0f, 0.0f, 22.0f));
 		// go_z = 0;
@@ -328,7 +318,7 @@ void VR_TD_Frame ()
 		if (way == 1.0f)
 		{
 			// makevectors([0, vectoyaw(go), 0]);
-			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * QBUILTINF(qb::vectoyaw, go));
+			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * bi::vectoyaw (go));
 			// line = v_right;
 			line = G->v_right;
 			// else if(way == 2)
@@ -456,13 +446,12 @@ void VR_TD_Frame ()
 		if (t0 && t1)
 		{
 			// dprint(sprintf("throwdmg: %.2f s: body %v (model at %v, torso %v), health %g, flags %g;", t, m.origin, limbplace(m, 0, 0),
-			QBUILTIN(qb::limbplace, m, 0.0f, 0.0f);
 			// limbplace(m, 0, 3), m.health, m.flags & FL_MONSTER));
-			v0 = QV(OFS_RETURN);
-			QBUILTIN(qb::limbplace, m, 0.0f, 3.0f);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(60387, "throwdmg: %.2f s: body %v (model at %v, torso %v), health %g..."), t, E(m)->origin, v0, QV(OFS_RETURN), E(m)->health, (float)((int)E(m)->flags & (int)G->FL_MONSTER_)));
+			v0 = bi::limbplace (Ent (m), 0.0f, 0.0f);
+			bi::limbplace (Ent (m), 0.0f, 3.0f);
+			bi::dprint (bi::sprintf (QSTRS(60387, "throwdmg: %.2f s: body %v (model at %v, torso %v), health %g..."), t, E(m)->origin, v0, QV(OFS_RETURN), E(m)->health, (float)((int)E(m)->flags & (int)G->FL_MONSTER_)));
 			// dprint(sprintf(" blade %v, kind %g, movetype %g\n", w.origin, w.vr_stick_kind, w.movetype));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(60388, " blade %v, kind %g, movetype %g\n"), E(w)->origin, E(w)->vr_stick_kind, E(w)->movetype));
+			bi::dprint (bi::sprintf (QSTRS(60388, " blade %v, kind %g, movetype %g\n"), E(w)->origin, E(w)->vr_stick_kind, E(w)->movetype));
 		}
 		// if(t < VR_TD_WATCH)
 		if (t < G->VR_ATT_DAGGER_)
@@ -527,7 +516,7 @@ void VR_TD_Frame ()
 		{
 			ternary_77522 = QSTR(53425, "");
 		}
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60389, "%s: %s: health %g -> %g (%.0f dealt)%s%s,"), G->vr_test_tag, name, G->vr_td_hp, E(m)->health, dealt, ternary_77521, ternary_77522)));
+		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60389, "%s: %s: health %g -> %g (%.0f dealt)%s%s,"), G->vr_test_tag, name, G->vr_td_hp, E(m)->health, dealt, ternary_77521, ternary_77522).bits ()));
 		// vr_td_stuck ? "in the body" : (VR_AxeStick_IsStuck(w) ? "stuck" : "not stuck"), vr_td_d0, vr_td_drift,
 		if (G->vr_td_stuck != 0.0f)
 		{
@@ -549,14 +538,14 @@ void VR_TD_Frame ()
 		}
 		if (floated != 0.0f)
 		{
-			t0 = QBUILTINF(qb::sprintf, QSTR(60394, ", FLOATING (%g frames stuck in a gibbed or gone body)"), G->vr_td_floatcount);
+			t0 = bi::sprintf (QSTRS(60394, ", FLOATING (%g frames stuck in a gibbed or gone body)"), G->vr_td_floatcount).bits ();
 			ternary_77525 = QI(t0);
 		}
 		else
 		{
 			ternary_77525 = QSTR(53425, "");
 		}
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60392, " %s; tip off its torso %.1f, moved %.1f since%s\n"), ternary_77523, G->vr_td_d0, G->vr_td_drift, ternary_77525)));
+		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60392, " %s; tip off its torso %.1f, moved %.1f since%s\n"), ternary_77523, G->vr_td_d0, G->vr_td_drift, ternary_77525).bits ()));
 		// vr_td_case = vr_td_case + 1;
 		G->vr_td_case = G->vr_td_case + 1.0f;
 		// VR_ET_To(10);

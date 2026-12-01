@@ -21,9 +21,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int WriteVec3 = 273;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +34,7 @@ constexpr int ltrail_end = 7546;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -67,7 +65,7 @@ void ltrail_fire ()
 		// sound(self, CHAN_VOICE, "weapons/lhit.wav", 1, ATTN_NORM);
 		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		// myTarget = find(world, targetname, self.target);
-		myTarget = QBUILTINI(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+		myTarget = bi::find (G->world, fld::targetname, E(G->self)->target).ofs ();
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
@@ -77,9 +75,9 @@ void ltrail_fire ()
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
 		qc::WriteByte(G->cVR_OffHand, 0.0f);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+		bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 		// WriteVec3(MSG_BROADCAST, myTarget.origin);
-		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(myTarget)->origin);
+		bi::WriteVec3 (G->cVR_OffHand, E(myTarget)->origin);
 		// LightningDamage(self.origin, myTarget.origin, self, self.currentammo);
 		qc::LightningDamage(E(G->self)->origin, E(myTarget)->origin, G->self.ofs (), E(G->self)->currentammo);
 	}
@@ -187,7 +185,7 @@ void ltrail_start ()
 	// self.ltrailLastUsed = time;
 	self.set (&qfields::ltrailLastUsed, G->time);
 	// precache_sound("weapons/lhit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(57012, "weapons/lhit.wav"));
+	bi::precache_sound (QSTRS(57012, "weapons/lhit.wav"));
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = SOLID_BBOX;
@@ -250,7 +248,7 @@ void ltrail_relay ()
 		return;
 	}
 	// precache_sound("weapons/lhit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(57012, "weapons/lhit.wav"));
+	bi::precache_sound (QSTRS(57012, "weapons/lhit.wav"));
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = SOLID_BBOX;
@@ -299,7 +297,7 @@ void ltrail_end ()
 		return;
 	}
 	// precache_sound("weapons/lhit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(57012, "weapons/lhit.wav"));
+	bi::precache_sound (QSTRS(57012, "weapons/lhit.wav"));
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = SOLID_BBOX;

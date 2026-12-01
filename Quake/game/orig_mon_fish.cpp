@@ -22,11 +22,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int precache_model2 = 51;
-constexpr int precache_sound2 = 52;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -131,6 +126,7 @@ constexpr int monster_fish = 5325;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -143,7 +139,7 @@ void f_stand1 ()
 	const FnFrame frame (fnum::f_stand1);
 	// void() f_stand1  =[      $swim1, f_stand2 ] {ai_stand();};
 	QCPP_STATE(39.0f, G->f_stand2);
-	QCPP_CALL(356716, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:22
@@ -153,7 +149,7 @@ void f_stand2 ()
 	const FnFrame frame (fnum::f_stand2);
 	// void() f_stand2  =[      $swim2, f_stand3 ] {ai_stand();};
 	QCPP_STATE(40.0f, G->f_stand3);
-	QCPP_CALL(356719, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:23
@@ -163,7 +159,7 @@ void f_stand3 ()
 	const FnFrame frame (fnum::f_stand3);
 	// void() f_stand3  =[      $swim3, f_stand4 ] {ai_stand();};
 	QCPP_STATE(41.0f, G->f_stand4);
-	QCPP_CALL(356722, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:24
@@ -173,7 +169,7 @@ void f_stand4 ()
 	const FnFrame frame (fnum::f_stand4);
 	// void() f_stand4  =[      $swim4, f_stand5 ] {ai_stand();};
 	QCPP_STATE(42.0f, G->f_stand5);
-	QCPP_CALL(356725, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:25
@@ -183,7 +179,7 @@ void f_stand5 ()
 	const FnFrame frame (fnum::f_stand5);
 	// void() f_stand5  =[      $swim5, f_stand6 ] {ai_stand();};
 	QCPP_STATE(43.0f, G->f_stand6);
-	QCPP_CALL(356728, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:26
@@ -193,7 +189,7 @@ void f_stand6 ()
 	const FnFrame frame (fnum::f_stand6);
 	// void() f_stand6  =[      $swim6, f_stand7 ] {ai_stand();};
 	QCPP_STATE(44.0f, G->f_stand7);
-	QCPP_CALL(356731, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:27
@@ -203,7 +199,7 @@ void f_stand7 ()
 	const FnFrame frame (fnum::f_stand7);
 	// void() f_stand7  =[      $swim7, f_stand8 ] {ai_stand();};
 	QCPP_STATE(45.0f, G->f_stand8);
-	QCPP_CALL(356734, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:28
@@ -213,7 +209,7 @@ void f_stand8 ()
 	const FnFrame frame (fnum::f_stand8);
 	// void() f_stand8  =[      $swim8, f_stand9 ] {ai_stand();};
 	QCPP_STATE(46.0f, G->f_stand9);
-	QCPP_CALL(356737, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:29
@@ -223,7 +219,7 @@ void f_stand9 ()
 	const FnFrame frame (fnum::f_stand9);
 	// void() f_stand9  =[      $swim9, f_stand10  ] {ai_stand();};
 	QCPP_STATE(47.0f, G->f_stand10);
-	QCPP_CALL(356740, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:30
@@ -233,7 +229,7 @@ void f_stand10 ()
 	const FnFrame frame (fnum::f_stand10);
 	// void() f_stand10 =[      $swim10, f_stand11 ] {ai_stand();};
 	QCPP_STATE(48.0f, G->f_stand11);
-	QCPP_CALL(356743, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:31
@@ -243,7 +239,7 @@ void f_stand11 ()
 	const FnFrame frame (fnum::f_stand11);
 	// void() f_stand11 =[      $swim11, f_stand12 ] {ai_stand();};
 	QCPP_STATE(49.0f, G->f_stand12);
-	QCPP_CALL(356746, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:32
@@ -253,7 +249,7 @@ void f_stand12 ()
 	const FnFrame frame (fnum::f_stand12);
 	// void() f_stand12 =[      $swim12, f_stand13 ] {ai_stand();};
 	QCPP_STATE(50.0f, G->f_stand13);
-	QCPP_CALL(356749, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:33
@@ -263,7 +259,7 @@ void f_stand13 ()
 	const FnFrame frame (fnum::f_stand13);
 	// void() f_stand13 =[      $swim13, f_stand14 ] {ai_stand();};
 	QCPP_STATE(51.0f, G->f_stand14);
-	QCPP_CALL(356752, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:34
@@ -273,7 +269,7 @@ void f_stand14 ()
 	const FnFrame frame (fnum::f_stand14);
 	// void() f_stand14 =[      $swim14, f_stand15 ] {ai_stand();};
 	QCPP_STATE(52.0f, G->f_stand15);
-	QCPP_CALL(356755, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:35
@@ -283,7 +279,7 @@ void f_stand15 ()
 	const FnFrame frame (fnum::f_stand15);
 	// void() f_stand15 =[      $swim15, f_stand16 ] {ai_stand();};
 	QCPP_STATE(53.0f, G->f_stand16);
-	QCPP_CALL(356758, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:36
@@ -293,7 +289,7 @@ void f_stand16 ()
 	const FnFrame frame (fnum::f_stand16);
 	// void() f_stand16 =[      $swim16, f_stand17 ] {ai_stand();};
 	QCPP_STATE(54.0f, G->f_stand17);
-	QCPP_CALL(356761, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:37
@@ -303,7 +299,7 @@ void f_stand17 ()
 	const FnFrame frame (fnum::f_stand17);
 	// void() f_stand17 =[      $swim17, f_stand18 ] {ai_stand();};
 	QCPP_STATE(55.0f, G->f_stand18);
-	QCPP_CALL(356764, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:38
@@ -313,7 +309,7 @@ void f_stand18 ()
 	const FnFrame frame (fnum::f_stand18);
 	// void() f_stand18 =[      $swim18, f_stand1 ] {ai_stand();};
 	QCPP_STATE(56.0f, G->f_stand1);
-	QCPP_CALL(356767, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_fish.qc:40
@@ -323,8 +319,7 @@ void f_walk1 ()
 	const FnFrame frame (fnum::f_walk1);
 	// void() f_walk1  =[      $swim1, f_walk2 ] {ai_walk(8);};
 	QCPP_STATE(39.0f, G->f_walk2);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356771, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:41
@@ -334,8 +329,7 @@ void f_walk2 ()
 	const FnFrame frame (fnum::f_walk2);
 	// void() f_walk2  =[      $swim2, f_walk3 ] {ai_walk(8);};
 	QCPP_STATE(40.0f, G->f_walk3);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356775, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:42
@@ -345,8 +339,7 @@ void f_walk3 ()
 	const FnFrame frame (fnum::f_walk3);
 	// void() f_walk3  =[      $swim3, f_walk4 ] {ai_walk(8);};
 	QCPP_STATE(41.0f, G->f_walk4);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356779, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:43
@@ -356,8 +349,7 @@ void f_walk4 ()
 	const FnFrame frame (fnum::f_walk4);
 	// void() f_walk4  =[      $swim4, f_walk5 ] {ai_walk(8);};
 	QCPP_STATE(42.0f, G->f_walk5);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356783, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:44
@@ -367,8 +359,7 @@ void f_walk5 ()
 	const FnFrame frame (fnum::f_walk5);
 	// void() f_walk5  =[      $swim5, f_walk6 ] {ai_walk(8);};
 	QCPP_STATE(43.0f, G->f_walk6);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356787, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:45
@@ -378,8 +369,7 @@ void f_walk6 ()
 	const FnFrame frame (fnum::f_walk6);
 	// void() f_walk6  =[      $swim6, f_walk7 ] {ai_walk(8);};
 	QCPP_STATE(44.0f, G->f_walk7);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356791, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:46
@@ -389,8 +379,7 @@ void f_walk7 ()
 	const FnFrame frame (fnum::f_walk7);
 	// void() f_walk7  =[      $swim7, f_walk8 ] {ai_walk(8);};
 	QCPP_STATE(45.0f, G->f_walk8);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356795, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:47
@@ -400,8 +389,7 @@ void f_walk8 ()
 	const FnFrame frame (fnum::f_walk8);
 	// void() f_walk8  =[      $swim8, f_walk9 ] {ai_walk(8);};
 	QCPP_STATE(46.0f, G->f_walk9);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356799, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:48
@@ -411,8 +399,7 @@ void f_walk9 ()
 	const FnFrame frame (fnum::f_walk9);
 	// void() f_walk9  =[      $swim9, f_walk10  ] {ai_walk(8);};
 	QCPP_STATE(47.0f, G->f_walk10);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356803, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:49
@@ -422,8 +409,7 @@ void f_walk10 ()
 	const FnFrame frame (fnum::f_walk10);
 	// void() f_walk10 =[      $swim10, f_walk11 ] {ai_walk(8);};
 	QCPP_STATE(48.0f, G->f_walk11);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356807, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:50
@@ -433,8 +419,7 @@ void f_walk11 ()
 	const FnFrame frame (fnum::f_walk11);
 	// void() f_walk11 =[      $swim11, f_walk12 ] {ai_walk(8);};
 	QCPP_STATE(49.0f, G->f_walk12);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356811, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:51
@@ -444,8 +429,7 @@ void f_walk12 ()
 	const FnFrame frame (fnum::f_walk12);
 	// void() f_walk12 =[      $swim12, f_walk13 ] {ai_walk(8);};
 	QCPP_STATE(50.0f, G->f_walk13);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356815, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:52
@@ -455,8 +439,7 @@ void f_walk13 ()
 	const FnFrame frame (fnum::f_walk13);
 	// void() f_walk13 =[      $swim13, f_walk14 ] {ai_walk(8);};
 	QCPP_STATE(51.0f, G->f_walk14);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356819, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:53
@@ -466,8 +449,7 @@ void f_walk14 ()
 	const FnFrame frame (fnum::f_walk14);
 	// void() f_walk14 =[      $swim14, f_walk15 ] {ai_walk(8);};
 	QCPP_STATE(52.0f, G->f_walk15);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356823, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:54
@@ -477,8 +459,7 @@ void f_walk15 ()
 	const FnFrame frame (fnum::f_walk15);
 	// void() f_walk15 =[      $swim15, f_walk16 ] {ai_walk(8);};
 	QCPP_STATE(53.0f, G->f_walk16);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356827, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:55
@@ -488,8 +469,7 @@ void f_walk16 ()
 	const FnFrame frame (fnum::f_walk16);
 	// void() f_walk16 =[      $swim16, f_walk17 ] {ai_walk(8);};
 	QCPP_STATE(54.0f, G->f_walk17);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356831, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:56
@@ -499,8 +479,7 @@ void f_walk17 ()
 	const FnFrame frame (fnum::f_walk17);
 	// void() f_walk17 =[      $swim17, f_walk18 ] {ai_walk(8);};
 	QCPP_STATE(55.0f, G->f_walk18);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356835, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:57
@@ -510,8 +489,7 @@ void f_walk18 ()
 	const FnFrame frame (fnum::f_walk18);
 	// void() f_walk18 =[      $swim18, f_walk1 ] {ai_walk(8);};
 	QCPP_STATE(56.0f, G->f_walk1);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(356839, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_fish.qc:59
@@ -540,8 +518,7 @@ void f_run2 ()
 	const FnFrame frame (fnum::f_run2);
 	// void() f_run2  =[      $swim3, f_run3 ] {ai_run(12);};
 	QCPP_STATE(41.0f, G->f_run3);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(356856, 1, qct::ai_run);
+	qc::ai_run (12.0f);
 }
 
 // orig_mon_fish.qc:64
@@ -551,8 +528,7 @@ void f_run3 ()
 	const FnFrame frame (fnum::f_run3);
 	// void() f_run3  =[      $swim5, f_run4 ] {ai_run(12);};
 	QCPP_STATE(43.0f, G->f_run4);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(356860, 1, qct::ai_run);
+	qc::ai_run (12.0f);
 }
 
 // orig_mon_fish.qc:65
@@ -562,8 +538,7 @@ void f_run4 ()
 	const FnFrame frame (fnum::f_run4);
 	// void() f_run4  =[      $swim7, f_run5 ] {ai_run(12);};
 	QCPP_STATE(45.0f, G->f_run5);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(356864, 1, qct::ai_run);
+	qc::ai_run (12.0f);
 }
 
 // orig_mon_fish.qc:66
@@ -573,8 +548,7 @@ void f_run5 ()
 	const FnFrame frame (fnum::f_run5);
 	// void() f_run5  =[      $swim9, f_run6 ] {ai_run(12);};
 	QCPP_STATE(47.0f, G->f_run6);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(356868, 1, qct::ai_run);
+	qc::ai_run (12.0f);
 }
 
 // orig_mon_fish.qc:67
@@ -584,8 +558,7 @@ void f_run6 ()
 	const FnFrame frame (fnum::f_run6);
 	// void() f_run6  =[      $swim11, f_run7 ] {ai_run(12);};
 	QCPP_STATE(49.0f, G->f_run7);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(356872, 1, qct::ai_run);
+	qc::ai_run (12.0f);
 }
 
 // orig_mon_fish.qc:68
@@ -595,8 +568,7 @@ void f_run7 ()
 	const FnFrame frame (fnum::f_run7);
 	// void() f_run7  =[      $swim13, f_run8 ] {ai_run(12);};
 	QCPP_STATE(51.0f, G->f_run8);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(356876, 1, qct::ai_run);
+	qc::ai_run (12.0f);
 }
 
 // orig_mon_fish.qc:69
@@ -606,8 +578,7 @@ void f_run8 ()
 	const FnFrame frame (fnum::f_run8);
 	// void() f_run8  =[      $swim15, f_run9 ] {ai_run(12);};
 	QCPP_STATE(53.0f, G->f_run9);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(356880, 1, qct::ai_run);
+	qc::ai_run (12.0f);
 }
 
 // orig_mon_fish.qc:70
@@ -617,8 +588,7 @@ void f_run9 ()
 	const FnFrame frame (fnum::f_run9);
 	// void() f_run9  =[      $swim17, f_run1 ] {ai_run(12);};
 	QCPP_STATE(55.0f, G->f_run1);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(356884, 1, qct::ai_run);
+	qc::ai_run (12.0f);
 }
 
 // orig_mon_fish.qc:73
@@ -662,8 +632,7 @@ void f_attack1 ()
 	const FnFrame frame (fnum::f_attack1);
 	// void() f_attack1        =[      $attack1,       f_attack2 ] {ai_charge(10);};
 	QCPP_STATE(0.0f, G->f_attack2);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356919, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:91
@@ -673,8 +642,7 @@ void f_attack2 ()
 	const FnFrame frame (fnum::f_attack2);
 	// void() f_attack2        =[      $attack2,       f_attack3 ] {ai_charge(10);};
 	QCPP_STATE(1.0f, G->f_attack3);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356923, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:92
@@ -684,7 +652,7 @@ void f_attack3 ()
 	const FnFrame frame (fnum::f_attack3);
 	// void() f_attack3        =[      $attack3,       f_attack4 ] {fish_melee();};
 	QCPP_STATE(2.0f, G->f_attack4);
-	QCPP_CALL(356926, 0, qct::fish_melee);
+	qc::fish_melee ();
 }
 
 // orig_mon_fish.qc:93
@@ -694,8 +662,7 @@ void f_attack4 ()
 	const FnFrame frame (fnum::f_attack4);
 	// void() f_attack4        =[      $attack4,       f_attack5 ] {ai_charge(10);};
 	QCPP_STATE(3.0f, G->f_attack5);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356930, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:94
@@ -705,8 +672,7 @@ void f_attack5 ()
 	const FnFrame frame (fnum::f_attack5);
 	// void() f_attack5        =[      $attack5,       f_attack6 ] {ai_charge(10);};
 	QCPP_STATE(4.0f, G->f_attack6);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356934, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:95
@@ -716,8 +682,7 @@ void f_attack6 ()
 	const FnFrame frame (fnum::f_attack6);
 	// void() f_attack6        =[      $attack6,       f_attack7 ] {ai_charge(10);};
 	QCPP_STATE(5.0f, G->f_attack7);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356938, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:96
@@ -727,8 +692,7 @@ void f_attack7 ()
 	const FnFrame frame (fnum::f_attack7);
 	// void() f_attack7        =[      $attack7,       f_attack8 ] {ai_charge(10);};
 	QCPP_STATE(6.0f, G->f_attack8);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356942, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:97
@@ -738,8 +702,7 @@ void f_attack8 ()
 	const FnFrame frame (fnum::f_attack8);
 	// void() f_attack8        =[      $attack8,       f_attack9 ] {ai_charge(10);};
 	QCPP_STATE(7.0f, G->f_attack9);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356946, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:98
@@ -749,7 +712,7 @@ void f_attack9 ()
 	const FnFrame frame (fnum::f_attack9);
 	// void() f_attack9        =[      $attack9,       f_attack10] {fish_melee();};
 	QCPP_STATE(8.0f, G->f_attack10);
-	QCPP_CALL(356949, 0, qct::fish_melee);
+	qc::fish_melee ();
 }
 
 // orig_mon_fish.qc:99
@@ -759,8 +722,7 @@ void f_attack10 ()
 	const FnFrame frame (fnum::f_attack10);
 	// void() f_attack10       =[      $attack10,      f_attack11] {ai_charge(10);};
 	QCPP_STATE(9.0f, G->f_attack11);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356953, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:100
@@ -770,8 +732,7 @@ void f_attack11 ()
 	const FnFrame frame (fnum::f_attack11);
 	// void() f_attack11       =[      $attack11,      f_attack12] {ai_charge(10);};
 	QCPP_STATE(10.0f, G->f_attack12);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356957, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:101
@@ -781,8 +742,7 @@ void f_attack12 ()
 	const FnFrame frame (fnum::f_attack12);
 	// void() f_attack12       =[      $attack12,      f_attack13] {ai_charge(10);};
 	QCPP_STATE(11.0f, G->f_attack13);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356961, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:102
@@ -792,8 +752,7 @@ void f_attack13 ()
 	const FnFrame frame (fnum::f_attack13);
 	// void() f_attack13       =[      $attack13,      f_attack14] {ai_charge(10);};
 	QCPP_STATE(12.0f, G->f_attack14);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356965, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:103
@@ -803,8 +762,7 @@ void f_attack14 ()
 	const FnFrame frame (fnum::f_attack14);
 	// void() f_attack14       =[      $attack14,      f_attack15] {ai_charge(10);};
 	QCPP_STATE(13.0f, G->f_attack15);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356969, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:104
@@ -814,7 +772,7 @@ void f_attack15 ()
 	const FnFrame frame (fnum::f_attack15);
 	// void() f_attack15       =[      $attack15,      f_attack16] {fish_melee();};
 	QCPP_STATE(14.0f, G->f_attack16);
-	QCPP_CALL(356972, 0, qct::fish_melee);
+	qc::fish_melee ();
 }
 
 // orig_mon_fish.qc:105
@@ -824,8 +782,7 @@ void f_attack16 ()
 	const FnFrame frame (fnum::f_attack16);
 	// void() f_attack16       =[      $attack16,      f_attack17] {ai_charge(10);};
 	QCPP_STATE(15.0f, G->f_attack17);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356976, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:106
@@ -835,8 +792,7 @@ void f_attack17 ()
 	const FnFrame frame (fnum::f_attack17);
 	// void() f_attack17       =[      $attack17,      f_attack18] {ai_charge(10);};
 	QCPP_STATE(16.0f, G->f_attack18);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356980, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:107
@@ -846,8 +802,7 @@ void f_attack18 ()
 	const FnFrame frame (fnum::f_attack18);
 	// void() f_attack18       =[      $attack18,      f_run1    ] {ai_charge(10);};
 	QCPP_STATE(17.0f, G->f_run1);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(356984, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_fish.qc:109
@@ -858,12 +813,7 @@ void f_death1 ()
 	// void() f_death1 =[      $death1,        f_death2        ] {
 	QCPP_STATE(18.0f, G->f_death2);
 	// sound(self, CHAN_VOICE, "fish/death.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(61967, "fish/death.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(356992, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61967, "fish/death.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1047,7 +997,7 @@ void f_death21 ()
 	const FnFrame frame (fnum::f_death21);
 	// void() f_death21 =[      $death21,       f_death21       ] {monster_check_remove_corpse();};
 	QCPP_STATE(38.0f, G->f_death21);
-	QCPP_CALL(357035, 0, qct::monster_check_remove_corpse);
+	qc::monster_check_remove_corpse ();
 }
 
 // orig_mon_fish.qc:138
@@ -1095,8 +1045,7 @@ void f_pain2 ()
 	const FnFrame frame (fnum::f_pain2);
 	// void() f_pain2  =[      $pain2, f_pain3 ] {ai_pain(6);};
 	QCPP_STATE(58.0f, G->f_pain3);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(357067, 1, qct::ai_pain);
+	qc::ai_pain (6.0f);
 }
 
 // orig_mon_fish.qc:157
@@ -1106,8 +1055,7 @@ void f_pain3 ()
 	const FnFrame frame (fnum::f_pain3);
 	// void() f_pain3  =[      $pain3, f_pain4 ] {ai_pain(6);};
 	QCPP_STATE(59.0f, G->f_pain4);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(357071, 1, qct::ai_pain);
+	qc::ai_pain (6.0f);
 }
 
 // orig_mon_fish.qc:158
@@ -1117,8 +1065,7 @@ void f_pain4 ()
 	const FnFrame frame (fnum::f_pain4);
 	// void() f_pain4  =[      $pain4, f_pain5 ] {ai_pain(6);};
 	QCPP_STATE(60.0f, G->f_pain5);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(357075, 1, qct::ai_pain);
+	qc::ai_pain (6.0f);
 }
 
 // orig_mon_fish.qc:159
@@ -1128,8 +1075,7 @@ void f_pain5 ()
 	const FnFrame frame (fnum::f_pain5);
 	// void() f_pain5  =[      $pain5, f_pain6 ] {ai_pain(6);};
 	QCPP_STATE(61.0f, G->f_pain6);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(357079, 1, qct::ai_pain);
+	qc::ai_pain (6.0f);
 }
 
 // orig_mon_fish.qc:160
@@ -1139,8 +1085,7 @@ void f_pain6 ()
 	const FnFrame frame (fnum::f_pain6);
 	// void() f_pain6  =[      $pain6, f_pain7 ] {ai_pain(6);};
 	QCPP_STATE(62.0f, G->f_pain7);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(357083, 1, qct::ai_pain);
+	qc::ai_pain (6.0f);
 }
 
 // orig_mon_fish.qc:161
@@ -1150,8 +1095,7 @@ void f_pain7 ()
 	const FnFrame frame (fnum::f_pain7);
 	// void() f_pain7  =[      $pain7, f_pain8 ] {ai_pain(6);};
 	QCPP_STATE(63.0f, G->f_pain8);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(357087, 1, qct::ai_pain);
+	qc::ai_pain (6.0f);
 }
 
 // orig_mon_fish.qc:162
@@ -1161,8 +1105,7 @@ void f_pain8 ()
 	const FnFrame frame (fnum::f_pain8);
 	// void() f_pain8  =[      $pain8, f_pain9 ] {ai_pain(6);};
 	QCPP_STATE(64.0f, G->f_pain9);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(357091, 1, qct::ai_pain);
+	qc::ai_pain (6.0f);
 }
 
 // orig_mon_fish.qc:163
@@ -1172,8 +1115,7 @@ void f_pain9 ()
 	const FnFrame frame (fnum::f_pain9);
 	// void() f_pain9  =[      $pain9, f_run1 ] {ai_pain(6);};
 	QCPP_STATE(65.0f, G->f_run1);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(357095, 1, qct::ai_pain);
+	qc::ai_pain (6.0f);
 }
 
 // orig_mon_fish.qc:166
@@ -1205,18 +1147,18 @@ void monster_fish ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model2("progs/fish.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55471, "progs/fish.mdl"));
+	bi::precache_model2 (QSTRS(55471, "progs/fish.mdl"));
 	// precache_sound2("fish/death.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(61967, "fish/death.wav"));
+	bi::precache_sound2 (QSTRS(61967, "fish/death.wav"));
 	// precache_sound2("fish/bite.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(61966, "fish/bite.wav"));
+	bi::precache_sound2 (QSTRS(61966, "fish/bite.wav"));
 	// precache_sound2("fish/idle.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(61965, "fish/idle.wav"));
+	bi::precache_sound2 (QSTRS(61965, "fish/idle.wav"));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1257,9 +1199,9 @@ void monster_fish ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/fish.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55471, "progs/fish.mdl"));
+	bi::setmodel (G->self, QSTRS(55471, "progs/fish.mdl"));
 	// setsize(self, '-16 -16 -24', '16 16 24');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
 	// swimmonster_start();
 	qc::swimmonster_start();
 	// };

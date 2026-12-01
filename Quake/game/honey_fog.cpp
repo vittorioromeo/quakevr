@@ -21,8 +21,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int objerror = 10;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +43,7 @@ constexpr int trigger_fogcontroller = 8333;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -100,8 +99,7 @@ void fog_updateAll ()
 	t0 = E(c)->fog_local_fraction + E(c)->fog_local_fractionStep;
 	Ent (c).set (&qfields::fog_local_fraction, t0);
 	// c.fog_local_fraction = clamp(c.fog_local_fraction, 0, 1);
-	F(OFS_RETURN) = qc::clamp(E(c)->fog_local_fraction, 0.0f, 1.0f);
-	Ent (c).set (&qfields::fog_local_fraction, F(OFS_RETURN));
+	Ent (c).set (&qfields::fog_local_fraction, qc::clamp(E(c)->fog_local_fraction, 0.0f, 1.0f));
 	// if(c.fog_local_fraction >= 1){ //Local fog is in full effect
 	if (E(c)->fog_local_fraction >= 1.0f)
 	{
@@ -124,11 +122,9 @@ void fog_updateAll ()
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::tween_f(E(c)->fog_local_densityBase, E(c)->fog_local_density, E(c)->fog_local_fraction);
-		Ent (c).set (&qfields::fog_current_density, F(OFS_RETURN));
+		Ent (c).set (&qfields::fog_current_density, qc::tween_f(E(c)->fog_local_densityBase, E(c)->fog_local_density, E(c)->fog_local_fraction));
 		// c.fog_current_color = tween_v(c.fog_local_colorBase, c.fog_local_color, c.fog_local_fraction);
-		QSETV(OFS_RETURN, qc::tween_v(E(c)->fog_local_colorBase, E(c)->fog_local_color, E(c)->fog_local_fraction));
-		Ent (c).set (&qfields::fog_current_color, QV(OFS_RETURN));
+		Ent (c).set (&qfields::fog_current_color, qc::tween_v(E(c)->fog_local_colorBase, E(c)->fog_local_color, E(c)->fog_local_fraction));
 		// c.fog_local_colorCurrent = c.fog_current_color;
 	}
 	Ent (c).set (&qfields::fog_local_colorCurrent, E(c)->fog_current_color);
@@ -141,8 +137,7 @@ void fog_updateAll ()
 		t0 = E(c)->fog_override_fraction + E(c)->fog_override_fractionStep;
 		Ent (c).set (&qfields::fog_override_fraction, t0);
 		// c.fog_override_fraction = clamp(c.fog_override_fraction, 0, 1);
-		F(OFS_RETURN) = qc::clamp(E(c)->fog_override_fraction, 0.0f, 1.0f);
-		Ent (c).set (&qfields::fog_override_fraction, F(OFS_RETURN));
+		Ent (c).set (&qfields::fog_override_fraction, qc::clamp(E(c)->fog_override_fraction, 0.0f, 1.0f));
 		// if(c.fog_override_fraction >= 1){ //override fog is in full effect
 		if (E(c)->fog_override_fraction >= 1.0f)
 		{
@@ -165,22 +160,18 @@ void fog_updateAll ()
 		}
 		else
 		{
-			QSETV(OFS_RETURN, qc::tween_v(E(c)->fog_override_colorBase, E(c)->fog_override_color, E(c)->fog_override_fraction));
-			Ent (c).set (&qfields::fog_current_color, QV(OFS_RETURN));
+			Ent (c).set (&qfields::fog_current_color, qc::tween_v(E(c)->fog_override_colorBase, E(c)->fog_override_color, E(c)->fog_override_fraction));
 			// c.fog_current_density = tween_f(c.fog_override_densityBase, c.fog_override_density, c.fog_override_fraction);
-			F(OFS_RETURN) = qc::tween_f(E(c)->fog_override_densityBase, E(c)->fog_override_density, E(c)->fog_override_fraction);
-			Ent (c).set (&qfields::fog_current_density, F(OFS_RETURN));
+			Ent (c).set (&qfields::fog_current_density, qc::tween_f(E(c)->fog_override_densityBase, E(c)->fog_override_density, E(c)->fog_override_fraction));
 			// }else{
 			// c.fog_current_color = tween_v(c.fog_override_colorBase, c.fog_override_color, c.fog_override_fractionControl);
 		}
 	}
 	else
 	{
-		QSETV(OFS_RETURN, qc::tween_v(E(c)->fog_override_colorBase, E(c)->fog_override_color, E(c)->fog_override_fractionControl));
-		Ent (c).set (&qfields::fog_current_color, QV(OFS_RETURN));
+		Ent (c).set (&qfields::fog_current_color, qc::tween_v(E(c)->fog_override_colorBase, E(c)->fog_override_color, E(c)->fog_override_fractionControl));
 		// c.fog_current_density = tween_f(c.fog_override_densityBase, c.fog_override_density, c.fog_override_fractionControl);
-		F(OFS_RETURN) = qc::tween_f(E(c)->fog_override_densityBase, E(c)->fog_override_density, E(c)->fog_override_fractionControl);
-		Ent (c).set (&qfields::fog_current_density, F(OFS_RETURN));
+		Ent (c).set (&qfields::fog_current_density, qc::tween_f(E(c)->fog_override_densityBase, E(c)->fog_override_density, E(c)->fog_override_fractionControl));
 		// setFog(c, c.fog_current_density, c.fog_current_color);
 	}
 	qc::setFog(c, E(c)->fog_current_density, E(c)->fog_current_color);
@@ -362,8 +353,7 @@ void fog_setOverrideFraction (int c, float fraction)
 		return;
 	}
 	// c.fog_override_fractionControl = clamp(fraction, 0, 1);
-	F(OFS_RETURN) = qc::clamp(fraction, 0.0f, 1.0f);
-	Ent (c).set (&qfields::fog_override_fractionControl, F(OFS_RETURN));
+	Ent (c).set (&qfields::fog_override_fractionControl, qc::clamp(fraction, 0.0f, 1.0f));
 	// }
 }
 
@@ -418,7 +408,7 @@ void fogcontroller_linkgroups ()
 			Ent (starte).set (&qfields::attack_finished, E(G->self)->attack_finished);
 		}
 		// t = find(t, targetname, self.targetname);
-		t = QBUILTINI(qb::find, t, fld::targetname, E(G->self)->targetname.bits ());
+		t = bi::find (Ent (t), fld::targetname, E(G->self)->targetname).ofs ();
 		// if(!t)
 		if (!t)
 		{
@@ -433,7 +423,7 @@ void fogcontroller_linkgroups ()
 		if (E(t)->oldenemy)
 		{
 			// objerror ("cross connected fogcontrollers");
-			QBUILTIN(qb::objerror, QSTR(62821, "cross connected fogcontrollers"));
+			bi::objerror (QSTRS(62821, "cross connected fogcontrollers"));
 		}
 		// self.oldenemy = t;
 		game::self ().set (&qfields::oldenemy, Ent (t));

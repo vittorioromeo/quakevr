@@ -23,11 +23,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int vectoyaw = 12;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -41,6 +36,7 @@ constexpr int VR_ArmourStudio_SpawnBeast = 4137;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -75,7 +71,7 @@ int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	// entity p = self;
 	p = G->self.ofs ();
 	// makevectors(p.angles);
-	QBUILTIN(qb::makevectors, E(p)->angles);
+	bi::makevectors (E(p)->angles);
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// fw_z = 0;
@@ -83,11 +79,11 @@ int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	// fw = normalize(fw);
 	fw = qbi::normalize(fw);
 	// self = spawn();
-	G->self = Ent (QBUILTINI(qb::spawn));
+	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, p.origin + fw * ahead);
-	QBUILTIN(qb::setorigin, G->self, E(p)->origin + (fw * ahead));
+	bi::setorigin (G->self, E(p)->origin + (fw * ahead));
 	// self.angles_y = vectoyaw(p.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(p)->origin - E(G->self)->origin);
+	bi::vectoyaw (E(p)->origin - E(G->self)->origin);
 	QSETF(G->self, fld::angles_y, 283199, F(OFS_RETURN));
 	// self.weapon = wid;
 	game::self ().set (&qfields::weapon, wid);
@@ -124,7 +120,7 @@ void VR_StudioSubject_Remove (int g_)
 		// g.vr_ag_prop.weaponinst = world;
 		Ent (E(g_)->vr_ag_prop).set (&qfields::weaponinst, G->world);
 		// remove(g.vr_ag_prop);
-		QBUILTIN(qb::remove, E(g_)->vr_ag_prop.bits ());
+		bi::remove (E(g_)->vr_ag_prop);
 	}
 	// g.vr_ag_prop = world;
 	Ent (g_).set (&qfields::vr_ag_prop, G->world);
@@ -134,12 +130,12 @@ void VR_StudioSubject_Remove (int g_)
 		// g.vr_ag_prop2.weaponinst = world;
 		Ent (E(g_)->vr_ag_prop2).set (&qfields::weaponinst, G->world);
 		// remove(g.vr_ag_prop2);
-		QBUILTIN(qb::remove, E(g_)->vr_ag_prop2.bits ());
+		bi::remove (E(g_)->vr_ag_prop2);
 	}
 	// g.vr_ag_prop2 = world;
 	Ent (g_).set (&qfields::vr_ag_prop2, G->world);
 	// remove(g);
-	QBUILTIN(qb::remove, g_);
+	bi::remove (Ent (g_));
 	// };
 }
 
@@ -152,7 +148,7 @@ int VR_ArmourStudio_Spawn (float kind, float ahead)
 	if (G->vr_as_subject)
 	{
 		// remove(vr_as_subject);
-		QBUILTIN(qb::remove, G->vr_as_subject);
+		bi::remove (G->vr_as_subject);
 		// vr_as_subject = world;
 		G->vr_as_subject = G->world;
 	}
@@ -226,7 +222,7 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	if (G->vr_as_subject)
 	{
 		// remove(vr_as_subject);
-		QBUILTIN(qb::remove, G->vr_as_subject);
+		bi::remove (G->vr_as_subject);
 		// vr_as_subject = world;
 		G->vr_as_subject = G->world;
 	}
@@ -239,7 +235,7 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	// entity p = self;
 	p = G->self.ofs ();
 	// makevectors(p.angles);
-	QBUILTIN(qb::makevectors, E(p)->angles);
+	bi::makevectors (E(p)->angles);
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// fw_z = 0;
@@ -247,7 +243,7 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	// fw = normalize(fw);
 	fw = qbi::normalize(fw);
 	// self = spawn();
-	G->self = Ent (QBUILTINI(qb::spawn));
+	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, p.origin + fw * ahead + (mdl == "progs/wizard.mdl" ? '0 0 24' : '0 0 8'));
 	v0 = E(p)->origin + (fw * ahead);
 	if (QCPP_SEQ(mdl, QSTR(55481, "progs/wizard.mdl")))
@@ -258,9 +254,9 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	{
 		ternary = glm::vec3(0.0f, 0.0f, 8.0f);
 	}
-	QBUILTIN(qb::setorigin, G->self, v0 + ternary);
+	bi::setorigin (G->self, v0 + ternary);
 	// self.angles_y = vectoyaw(p.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(p)->origin - E(G->self)->origin);
+	bi::vectoyaw (E(p)->origin - E(G->self)->origin);
 	QSETF(G->self, fld::angles_y, 283317, F(OFS_RETURN));
 	// vr_ar_hold_roll = 1;
 	G->vr_ar_hold_roll = 1.0f;
@@ -297,7 +293,7 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	}
 	else
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		G->self = Ent (p);
 		G->vr_ar_hold_roll = 0.0f;
 		return G->world.ofs ();

@@ -29,24 +29,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int ftos = 23;
-constexpr int find = 17;
-constexpr int cvar = 38;
-constexpr int setsize = 5;
-constexpr int cvar_set = 49;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int spawn = 13;
-constexpr int remove = 14;
-constexpr int dprint = 22;
-constexpr int ad_strcat = 9678;
-constexpr int ad_fputs = 9672;
-constexpr int strlen = 60;
-constexpr int strstrofs = 9680;
-constexpr int substring = 62;
-constexpr int ad_fopen = 9671;
-constexpr int ad_fclose = 9670;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -74,6 +56,8 @@ constexpr int ad_misc_camera_filewrite = 11255;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -94,20 +78,16 @@ void ad_camera_controller_cshift (int ad_targ, glm::vec3 ad_cs_col, float ad_cs_
 	// stuffcmd(ad_targ, "v_cshift ");
 	qc::stuffcmd(ad_targ, QSTR(67775, "v_cshift "));
 	// stuffcmd(ad_targ, ftos(rint(ad_cs_col_x))); stuffcmd(ad_targ, " ");
-	QBUILTIN(qb::ftos, qbi::rint(ad_cs_col.x));
-	qc::stuffcmd(ad_targ, QI(F(OFS_RETURN)));
+	qc::stuffcmd(ad_targ, QI(bi::ftos (qbi::rint(ad_cs_col.x)).bits ()));
 	qc::stuffcmd(ad_targ, QSTR(53739, " "));
 	// stuffcmd(ad_targ, ftos(rint(ad_cs_col_y))); stuffcmd(ad_targ, " ");
-	QBUILTIN(qb::ftos, qbi::rint(ad_cs_col.y));
-	qc::stuffcmd(ad_targ, QI(F(OFS_RETURN)));
+	qc::stuffcmd(ad_targ, QI(bi::ftos (qbi::rint(ad_cs_col.y)).bits ()));
 	qc::stuffcmd(ad_targ, QSTR(53739, " "));
 	// stuffcmd(ad_targ, ftos(rint(ad_cs_col_z))); stuffcmd(ad_targ, " ");
-	QBUILTIN(qb::ftos, qbi::rint(ad_cs_col.z));
-	qc::stuffcmd(ad_targ, QI(F(OFS_RETURN)));
+	qc::stuffcmd(ad_targ, QI(bi::ftos (qbi::rint(ad_cs_col.z)).bits ()));
 	qc::stuffcmd(ad_targ, QSTR(53739, " "));
 	// stuffcmd(ad_targ, ftos(rint(ad_cs_den))); stuffcmd(ad_targ, "\n");
-	QBUILTIN(qb::ftos, qbi::rint(ad_cs_den));
-	qc::stuffcmd(ad_targ, QI(F(OFS_RETURN)));
+	qc::stuffcmd(ad_targ, QI(bi::ftos (qbi::rint(ad_cs_den)).bits ()));
 	qc::stuffcmd(ad_targ, QSTR(53510, "\n"));
 	// };
 }
@@ -263,11 +243,9 @@ void ad_misc_camera_bezier_debug ()
 		return;
 	}
 	// self.ad_attachment2 = find(world, targetname, self.ad_controltarget);
-	QBUILTIN(qb::find, G->world, fld::targetname, self->ad_controltarget.bits ());
-	self.set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_attachment2, bi::find (G->world, fld::targetname, self->ad_controltarget));
 	// self.ad_attachment3 = find(world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
-	self.set (&qfields::ad_attachment3, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_attachment3, bi::find (G->world, fld::targetname, self->target));
 	// ad_spawn_marker(self.origin, ad_SPNMARK_RED);
 	qc::ad_spawn_marker(self->origin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_spawn_marker(self.ad_attachment2.origin, ad_SPNMARK_GREEN);
@@ -282,8 +260,7 @@ void ad_misc_camera_bezier_debug ()
 		frame.loop ();
 		if (!(self->cnt < 1.0f)) break;
 		// self.finalangle = ad_bezier_curve(self.origin, self.ad_attachment2.origin, self.ad_attachment3.origin, 1, self.cnt);
-		QSETV(OFS_RETURN, qc::ad_bezier_curve(self->origin, E(self->ad_attachment2)->origin, E(self->ad_attachment3)->origin, 1.0f, self->cnt));
-		self.set (&qfields::finalangle, QV(OFS_RETURN));
+		self.set (&qfields::finalangle, qc::ad_bezier_curve(self->origin, E(self->ad_attachment2)->origin, E(self->ad_attachment3)->origin, 1.0f, self->cnt));
 		// ad_spawn_marker(self.finalangle, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->finalangle, G->cVR_OffHand);
 		// self.cnt = self.cnt + 0.1;
@@ -352,8 +329,7 @@ void ad_camera_controller_think ()
 			if (QI(QCPP_SNE(E(G->ad_cam_focus)->ad_modeltarget, QSTR(53425, ""))))
 			{
 				// self.ad_attachment = find(world, targetname, ad_cam_focus.ad_modeltarget);
-				QBUILTIN(qb::find, G->world, fld::targetname, E(G->ad_cam_focus)->ad_modeltarget.bits ());
-				self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+				self.set (&qfields::ad_attachment, bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->ad_modeltarget));
 				// if (self.ad_attachment) {
 				if (self->ad_attachment)
 				{
@@ -386,8 +362,7 @@ void ad_camera_controller_think ()
 		if (QI(QCPP_SNE(E(G->ad_cam_focus)->ad_returntarget, QSTR(53425, ""))))
 		{
 			// self.ad_attachment2 = find(world, targetname, ad_cam_focus.ad_returntarget);
-			QBUILTIN(qb::find, G->world, fld::targetname, E(G->ad_cam_focus)->ad_returntarget.bits ());
-			self.set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_attachment2, bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->ad_returntarget));
 			// if (self.ad_attachment2) {
 			if (self->ad_attachment2)
 			{
@@ -447,9 +422,9 @@ void ad_camera_controller_think ()
 			G->ad_cam_fixangle = G->cVR_OffHand;
 			// ad_cam_hudsize = cvar("viewsize");
 		}
-		G->ad_cam_hudsize = QBUILTINF(qb::cvar, QSTR(68494, "viewsize"));
+		G->ad_cam_hudsize = bi::cvar (QSTRS(68494, "viewsize"));
 		// ad_cam_crosshair = cvar("crosshair");
-		G->ad_cam_crosshair = QBUILTINF(qb::cvar, QSTR(68495, "crosshair"));
+		G->ad_cam_crosshair = bi::cvar (QSTRS(68495, "crosshair"));
 		// self.ad_pos4 = ad_cam_client.origin;   // Model/entity location
 		self.set (&qfields::ad_pos4, E(G->ad_cam_client)->origin);
 		// self.ad_pos5 = ad_cam_client.view_ofs;  // Origin offset
@@ -476,7 +451,7 @@ void ad_camera_controller_think ()
 		// ad_cam_client.movetype = ad_MOVETYPE_NONE;
 		Ent (G->ad_cam_client).set (&qfields::movetype, 0.0f);
 		// setsize(ad_cam_client, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->ad_cam_client, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_cam_client, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_cam_client.velocity = ad_cam_client.avelocity = '0 0 0';
 		Ent (G->ad_cam_client).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		Ent (G->ad_cam_client).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -583,8 +558,7 @@ void ad_camera_controller_think ()
 				}
 				else
 				{
-					QBUILTIN(qb::find, G->world, fld::targetname, E(G->ad_cam_focus)->target.bits ());
-					self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+					self.set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->target));
 					// if (self.enemy.ad_classtype == ad_CT_MISCCAM) {
 					if (E(self->enemy)->ad_classtype == G->ad_CT_MISCCAM)
 					{
@@ -648,25 +622,23 @@ void ad_camera_controller_think ()
 		if (G->ad_cam_sequence == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 		{
 			// cvar_set("viewsize", ftos(ad_cam_hudsize));
-			QBUILTIN(qb::ftos, G->ad_cam_hudsize);
-			QBUILTIN(qb::cvar_set, QSTR(68494, "viewsize"), F(OFS_RETURN));
+			bi::cvar_set (QSTRS(68494, "viewsize"), Str (QI (bi::ftos (G->ad_cam_hudsize).bits ())));
 			// cvar_set("crosshair", ftos(ad_cam_crosshair));
-			QBUILTIN(qb::ftos, G->ad_cam_crosshair);
-			QBUILTIN(qb::cvar_set, QSTR(68495, "crosshair"), F(OFS_RETURN));
+			bi::cvar_set (QSTRS(68495, "crosshair"), Str (QI (bi::ftos (G->ad_cam_crosshair).bits ())));
 			// ad_cam_player.state = ad_FALSE;
 			Ent (G->ad_cam_player).set (&qfields::state, 0.0f);
 			// setmodel(ad_cam_player, ad_MODEL_EMPTY);
-			QBUILTIN(qb::setmodel, G->ad_cam_player, G->ad_MODEL_EMPTY);
+			bi::setmodel (G->ad_cam_player, Str (G->ad_MODEL_EMPTY));
 			// setsize(ad_cam_player, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-			QBUILTIN(qb::setsize, G->ad_cam_player, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+			bi::setsize (G->ad_cam_player, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 			// ad_cam_player.frame = 0;
 			Ent (G->ad_cam_player).set (&qfields::frame, 0.0f);
 			// setmodel (ad_cam_client, ad_MODEL_PLAYER);
-			QBUILTIN(qb::setmodel, G->ad_cam_client, G->ad_MODEL_PLAYER);
+			bi::setmodel (G->ad_cam_client, Str (G->ad_MODEL_PLAYER));
 			// ad_modelindex_player = ad_cam_client.modelindex;
 			G->ad_modelindex_player = E(G->ad_cam_client)->modelindex;
 			// setsize (ad_cam_client, ad_cam_client.ad_bbmins, ad_cam_client.ad_bbmaxs);
-			QBUILTIN(qb::setsize, G->ad_cam_client, E(G->ad_cam_client)->ad_bbmins, E(G->ad_cam_client)->ad_bbmaxs);
+			bi::setsize (G->ad_cam_client, E(G->ad_cam_client)->ad_bbmins, E(G->ad_cam_client)->ad_bbmaxs);
 			// ad_cam_client.solid = ad_SOLID_SLIDEBOX;
 			Ent (G->ad_cam_client).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// ad_cam_client.movetype = ad_MOVETYPE_WALK;
@@ -690,7 +662,7 @@ void ad_camera_controller_think ()
 				self.set (&qfields::ad_dest3, self->ad_finaldest);
 				// setorigin(ad_cam_client, self.dest2);
 			}
-			QBUILTIN(qb::setorigin, G->ad_cam_client, self->dest2);
+			bi::setorigin (G->ad_cam_client, self->dest2);
 			// ad_cam_client.view_ofs = self.ad_pos5;
 			Ent (G->ad_cam_client).set (&qfields::view_ofs, self->ad_pos5);
 			// ad_cam_client.velocity = ad_cam_client.avelocity = '0 0 0';
@@ -725,7 +697,7 @@ void ad_camera_controller_think ()
 		}
 		else
 		{
-			QBUILTIN(qb::setorigin, G->ad_cam_client, E(G->ad_cam_focus)->origin);
+			bi::setorigin (G->ad_cam_client, E(G->ad_cam_focus)->origin);
 			// ad_cam_client.view_ofs = ad_cam_focus.view_ofs;
 			Ent (G->ad_cam_client).set (&qfields::view_ofs, E(G->ad_cam_focus)->view_ofs);
 			// if (ad_cam_focus.ad_angleblend <= 0 || ad_cam_focus.ad_angleblend >= 1)
@@ -745,11 +717,9 @@ void ad_camera_controller_think ()
 			if (QI(QCPP_SNE(E(G->ad_cam_focus)->ad_controltarget, QSTR(53425, ""))))
 			{
 				// self.enemy = find(world, targetname, ad_cam_focus.ad_controltarget);
-				QBUILTIN(qb::find, G->world, fld::targetname, E(G->ad_cam_focus)->ad_controltarget.bits ());
-				self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+				self.set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->ad_controltarget));
 				// self.ad_oldenemy = find(world, targetname, ad_cam_focus.target);
-				QBUILTIN(qb::find, G->world, fld::targetname, E(G->ad_cam_focus)->target.bits ());
-				self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+				self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->target));
 				// if (self.enemy && self.ad_oldenemy) {
 				t1 = self->ad_oldenemy.ofs ();
 				if (self->enemy.bits () && QF(t1))
@@ -758,9 +728,9 @@ void ad_camera_controller_think ()
 					if (G->ad_developer > 0.0f)
 					{
 						// setmodel(ad_cam_track, ad_MODEL_BROKEN);
-						QBUILTIN(qb::setmodel, G->ad_cam_track, G->ad_MODEL_BROKEN);
+						bi::setmodel (G->ad_cam_track, Str (G->ad_MODEL_BROKEN));
 						// setsize(ad_cam_track, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-						QBUILTIN(qb::setsize, G->ad_cam_track, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+						bi::setsize (G->ad_cam_track, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 					}
 					// ad_cam_track.origin = ad_cam_focus.origin;
 					Ent (G->ad_cam_track).set (&qfields::origin, E(G->ad_cam_focus)->origin);
@@ -773,7 +743,7 @@ void ad_camera_controller_think ()
 					if (QF(t0) || QF(t1))
 					{
 						// setorigin(ad_cam_client, ad_cam_focus.origin);
-						QBUILTIN(qb::setorigin, G->ad_cam_client, E(G->ad_cam_focus)->origin);
+						bi::setorigin (G->ad_cam_client, E(G->ad_cam_focus)->origin);
 						// ad_cam_movement = ad_FALSE;
 						G->ad_cam_movement = G->cVR_OffHand;
 						// else {
@@ -781,7 +751,7 @@ void ad_camera_controller_think ()
 					}
 					else
 					{
-						QBUILTIN(qb::setorigin, G->ad_cam_track, E(G->ad_cam_focus)->origin);
+						bi::setorigin (G->ad_cam_track, E(G->ad_cam_focus)->origin);
 						// ad_cam_track.angles = ad_cam_focus.angles;
 						Ent (G->ad_cam_track).set (&qfields::angles, E(G->ad_cam_focus)->angles);
 						// ad_cam_track.ad_pos4 = ad_cam_focus.origin;
@@ -814,8 +784,7 @@ void ad_camera_controller_think ()
 			else if (QI(QCPP_SNE(E(G->ad_cam_focus)->ad_sighttarget, QSTR(53425, ""))))
 			{
 				// self.enemy = find(world, targetname, ad_cam_focus.ad_sighttarget);
-				QBUILTIN(qb::find, G->world, fld::targetname, E(G->ad_cam_focus)->ad_sighttarget.bits ());
-				self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+				self.set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->ad_sighttarget));
 				// if (self.enemy) {
 				if (self->enemy)
 				{
@@ -823,9 +792,9 @@ void ad_camera_controller_think ()
 					if (G->ad_developer > 0.0f)
 					{
 						// setmodel(ad_cam_track, ad_MODEL_BROKEN);
-						QBUILTIN(qb::setmodel, G->ad_cam_track, G->ad_MODEL_BROKEN);
+						bi::setmodel (G->ad_cam_track, Str (G->ad_MODEL_BROKEN));
 						// setsize(ad_cam_track, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-						QBUILTIN(qb::setsize, G->ad_cam_track, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+						bi::setsize (G->ad_cam_track, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 					}
 					// if (ad_cam_focus.ad_waitmin3 <= 0.1 || self.enemy.origin == ad_cam_focus.origin) {
 					t0 = QI(E(G->ad_cam_focus)->ad_waitmin3 <= 0.100000001f);
@@ -836,7 +805,7 @@ void ad_camera_controller_think ()
 					if (QF(t0) || QF(t1))
 					{
 						// setorigin(ad_cam_client, ad_cam_focus.origin);
-						QBUILTIN(qb::setorigin, G->ad_cam_client, E(G->ad_cam_focus)->origin);
+						bi::setorigin (G->ad_cam_client, E(G->ad_cam_focus)->origin);
 						// ad_cam_movement = ad_FALSE;
 						G->ad_cam_movement = G->cVR_OffHand;
 						// else {
@@ -844,7 +813,7 @@ void ad_camera_controller_think ()
 					}
 					else
 					{
-						QBUILTIN(qb::setorigin, G->ad_cam_track, E(G->ad_cam_focus)->origin);
+						bi::setorigin (G->ad_cam_track, E(G->ad_cam_focus)->origin);
 						// ad_cam_track.angles = ad_cam_focus.angles;
 						Ent (G->ad_cam_track).set (&qfields::angles, E(G->ad_cam_focus)->angles);
 						// ad_cam_track.enemy = self.enemy;
@@ -887,7 +856,7 @@ void ad_camera_controller_think ()
 					if (self->ad_movetarget)
 					{
 						// ad_cam_focus.angles = vectoangles(self.movedir);
-						QBUILTIN(qb::vectoangles, self->movedir);
+						bi::vectoangles (self->movedir);
 						QSETV3(G->ad_cam_focus, fld::angles, 531695, QV(OFS_RETURN));
 						// if (!ad_cam_focus.ad_cam_debugarrow && !self.ad_nodebuginfo) {
 						t0 = QI(!E(G->ad_cam_focus)->ad_cam_debugarrow);
@@ -921,11 +890,11 @@ void ad_camera_controller_think ()
 				// ad_cam_sequence = ad_CINECAM_SEQ_ACTIVE; // Move forward in seq
 				G->ad_cam_sequence = G->VR_ATT_DAGGER_;
 				// cvar_set("viewsize", "120");  // Hide HUD
-				QBUILTIN(qb::cvar_set, QSTR(68494, "viewsize"), QSTR(68496, "120"));
+				bi::cvar_set (QSTRS(68494, "viewsize"), QSTRS(68496, "120"));
 				// cvar_set("crosshair", "0");   // No crosshair
-				QBUILTIN(qb::cvar_set, QSTR(68495, "crosshair"), QSTR(53525, "0"));
+				bi::cvar_set (QSTRS(68495, "crosshair"), QSTRS(53525, "0"));
 				// setmodel(ad_cam_client, ad_MODEL_EMPTY); // Empty model
-				QBUILTIN(qb::setmodel, G->ad_cam_client, G->ad_MODEL_EMPTY);
+				bi::setmodel (G->ad_cam_client, Str (G->ad_MODEL_EMPTY));
 				// ad_cam_client.frame = 0;    // reset frame
 				Ent (G->ad_cam_client).set (&qfields::frame, 0.0f);
 				// ad_cam_client.weaponmodel = "";  // Remove weapon
@@ -958,11 +927,11 @@ void ad_camera_controller_think ()
 					// ad_cam_player.movetype = ad_MOVETYPE_NONE;
 					Ent (G->ad_cam_player).set (&qfields::movetype, 0.0f);
 					// setorigin(ad_cam_player, self.dest2);
-					QBUILTIN(qb::setorigin, G->ad_cam_player, self->dest2);
+					bi::setorigin (G->ad_cam_player, self->dest2);
 					// setmodel(ad_cam_player, ad_MODEL_PLAYER);
-					QBUILTIN(qb::setmodel, G->ad_cam_player, G->ad_MODEL_PLAYER);
+					bi::setmodel (G->ad_cam_player, Str (G->ad_MODEL_PLAYER));
 					// setsize(ad_cam_player, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-					QBUILTIN(qb::setsize, G->ad_cam_player, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+					bi::setsize (G->ad_cam_player, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 					// ad_cam_player.angles = self.ad_dest3;
 					Ent (G->ad_cam_player).set (&qfields::angles, self->ad_dest3);
 					// ad_cam_player.fixangle = ad_TRUE;
@@ -1158,7 +1127,7 @@ void ad_camera_controller_setup ()
 		// ad_cam_active = ad_CINECAM_OFF;
 		G->ad_cam_active = G->cVR_OffHand;
 		// ad_cam_control = spawn();     // Create an entity
-		G->ad_cam_control = Ent (QBUILTINI(qb::spawn));
+		G->ad_cam_control = Ent (bi::spawn ().ofs ());
 		// ad_cam_control.owner = self;    // Link back to client
 		Ent (G->ad_cam_control).set (&qfields::owner, G->self);
 		// ad_cam_control.ad_classtype = ad_CT_CONTROL;
@@ -1168,13 +1137,13 @@ void ad_camera_controller_setup ()
 		// ad_cam_control.movetype = ad_MOVETYPE_NONE; // Static item, no movement
 		Ent (G->ad_cam_control).set (&qfields::movetype, 0.0f);
 		// setorigin(ad_cam_control, '0 0 0');
-		QBUILTIN(qb::setorigin, G->ad_cam_control, glm::vec3(0.0f, 0.0f, 0.0f));
+		bi::setorigin (G->ad_cam_control, glm::vec3(0.0f, 0.0f, 0.0f));
 		// setmodel(ad_cam_control, ad_MODEL_EMPTY);
-		QBUILTIN(qb::setmodel, G->ad_cam_control, G->ad_MODEL_EMPTY);
+		bi::setmodel (G->ad_cam_control, Str (G->ad_MODEL_EMPTY));
 		// setsize(ad_cam_control, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->ad_cam_control, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_cam_control, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_cam_player = spawn();
-		G->ad_cam_player = Ent (QBUILTINI(qb::spawn));
+		G->ad_cam_player = Ent (bi::spawn ().ofs ());
 		// ad_cam_player.state = ad_FALSE;
 		Ent (G->ad_cam_player).set (&qfields::state, 0.0f);
 		// ad_cam_player.solid = ad_SOLID_NOT;
@@ -1182,11 +1151,11 @@ void ad_camera_controller_setup ()
 		// ad_cam_player.movetype = ad_MOVETYPE_NONE;
 		Ent (G->ad_cam_player).set (&qfields::movetype, 0.0f);
 		// setorigin(ad_cam_player, ad_cam_control.origin);
-		QBUILTIN(qb::setorigin, G->ad_cam_player, E(G->ad_cam_control)->origin);
+		bi::setorigin (G->ad_cam_player, E(G->ad_cam_control)->origin);
 		// setmodel(ad_cam_player, ad_MODEL_EMPTY);
-		QBUILTIN(qb::setmodel, G->ad_cam_player, G->ad_MODEL_EMPTY);
+		bi::setmodel (G->ad_cam_player, Str (G->ad_MODEL_EMPTY));
 		// setsize(ad_cam_player, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->ad_cam_player, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_cam_player, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_cam_player.angles = '0 0 0';
 		Ent (G->ad_cam_player).set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 		// ad_cam_player.view_ofs = '0 0 0';
@@ -1194,7 +1163,7 @@ void ad_camera_controller_setup ()
 		// ad_cam_player.ad_th_altstand = ad_camera_player_animate;
 		Ent (G->ad_cam_player).set (&qfields::ad_th_altstand, G->ad_camera_player_animate);
 		// ad_cam_track = spawn();
-		G->ad_cam_track = Ent (QBUILTINI(qb::spawn));
+		G->ad_cam_track = Ent (bi::spawn ().ofs ());
 		// ad_cam_track.owner = ad_cam_control;
 		Ent (G->ad_cam_track).set (&qfields::owner, G->ad_cam_control);
 		// ad_cam_track.ad_classtype = ad_CT_CONTROL;
@@ -1204,11 +1173,11 @@ void ad_camera_controller_setup ()
 		// ad_cam_track.movetype = ad_MOVETYPE_FLY;
 		Ent (G->ad_cam_track).set (&qfields::movetype, G->AID_LAVA_NAILS_);
 		// setorigin(ad_cam_track, '0 0 0');
-		QBUILTIN(qb::setorigin, G->ad_cam_track, glm::vec3(0.0f, 0.0f, 0.0f));
+		bi::setorigin (G->ad_cam_track, glm::vec3(0.0f, 0.0f, 0.0f));
 		// setmodel(ad_cam_track, ad_MODEL_EMPTY);
-		QBUILTIN(qb::setmodel, G->ad_cam_track, G->ad_MODEL_EMPTY);
+		bi::setmodel (G->ad_cam_track, Str (G->ad_MODEL_EMPTY));
 		// setsize(ad_cam_track, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->ad_cam_track, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_cam_track, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_cam_track.velocity = '0 0 0';
 		Ent (G->ad_cam_track).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// ad_cam_control.think = ad_camera_controller_think;
@@ -1319,7 +1288,7 @@ void ad_misc_camera ()
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// self.ad_classtype = ad_CT_MISCCAM;
@@ -1327,13 +1296,13 @@ void ad_misc_camera ()
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self, ad_MODEL_EMPTY);
-	QBUILTIN(qb::setmodel, G->self, G->ad_MODEL_EMPTY);
+	bi::setmodel (G->self, Str (G->ad_MODEL_EMPTY));
 	// self.owner = self;
 	self.set (&qfields::owner, G->self);
 	// if (self.sounds < 1) self.sounds = 2; // DEF=talktalk
@@ -1384,7 +1353,7 @@ void ad_misc_camera ()
 	if (QCPP_SEQ(self->ad_angletarget, QSTR(53425, "")) && QF(t1))
 	{
 		// dprint("\b[MISC_CAM]\b No focalpoint entity defined!\n");
-		QBUILTIN(qb::dprint, QSTR(68498, ".......... No focalpoint entity defined!\n"));
+		bi::dprint (QSTRS(68498, ".......... No focalpoint entity defined!\n"));
 		// self.ad_focalpoint = 0;
 		self.set (&qfields::ad_focalpoint, 0.0f);
 	}
@@ -1425,9 +1394,9 @@ void ad_misc_camera_str (float ad_filehandle, int ad_entkey, int ad_entval)
 		return;
 	}
 	// ad_expstr = ad_strcat("\"", ad_entkey, "\" \"", ad_entval, "\"\n");
-	ad_expstr = QBUILTINI(qb::ad_strcat, QSTR(68499, "\""), ad_entkey, QSTR(68500, "\" \""), ad_entval, QSTR(68501, "\"\n"));
+	ad_expstr = bi::ad_strcat (QSTRS(68499, "\""), Str (ad_entkey), QSTRS(68500, "\" \""), Str (ad_entval), QSTRS(68501, "\"\n")).id ();
 	// ad_fputs(ad_filehandle, ad_expstr);
-	QBUILTIN(qb::ad_fputs, ad_filehandle, ad_expstr);
+	bi::ad_fputs (ad_filehandle, ad_expstr);
 	// };
 }
 
@@ -1442,8 +1411,7 @@ void ad_misc_camera_float (float ad_filehandle, int ad_entkey, float ad_entval)
 		return;
 	}
 	// ad_misc_camera_str(ad_filehandle, ad_entkey, ftos(ad_entval));
-	QBUILTIN(qb::ftos, ad_entval);
-	qc::ad_misc_camera_str(ad_filehandle, ad_entkey, QI(F(OFS_RETURN)));
+	qc::ad_misc_camera_str(ad_filehandle, ad_entkey, QI(bi::ftos (ad_entval).bits ()));
 	// };
 }
 
@@ -1461,12 +1429,10 @@ void ad_misc_camera_vec (float ad_filehandle, int ad_entkey, glm::vec3 ad_entval
 		return;
 	}
 	// ad_expstr = ad_strcat(ftos(ad_entval_x), " ", ftos(ad_entval_y), " ", ftos(ad_entval_z));
-	QBUILTIN(qb::ftos, ad_entval.x);
-	t0 = F(OFS_RETURN);
-	QBUILTIN(qb::ftos, ad_entval.y);
-	t1 = F(OFS_RETURN);
-	QBUILTIN(qb::ftos, ad_entval.z);
-	ad_expstr = QBUILTINI(qb::ad_strcat, t0, QSTR(53739, " "), t1, QSTR(53739, " "), F(OFS_RETURN));
+	t0 = bi::ftos (ad_entval.x).bits ();
+	t1 = bi::ftos (ad_entval.y).bits ();
+	bi::ftos (ad_entval.z);
+	ad_expstr = bi::ad_strcat (Str (QI (t0)), QSTRS(53739, " "), Str (QI (t1)), QSTRS(53739, " "), Str (QI (F(OFS_RETURN)))).id ();
 	// ad_misc_camera_str(ad_filehandle, ad_entkey, ad_expstr);
 	qc::ad_misc_camera_str(ad_filehandle, ad_entkey, ad_expstr);
 	// };
@@ -1502,36 +1468,36 @@ void ad_misc_camera_filewrite ()
 	// ad_camfile = world.model;
 	ad_camfile = E(G->world)->model.id ();
 	// ad_camfilelen = strlen(ad_camfile);
-	ad_camfilelen = QBUILTINF(qb::strlen, ad_camfile);
+	ad_camfilelen = bi::strlen (Str (ad_camfile));
 	// ad_charpos = strstrofs(ad_camfile, "/", 0);
-	ad_charpos = QBUILTINF(qb::strstrofs, ad_camfile, QSTR(67454, "/"), 0.0f);
+	ad_charpos = bi::strstrofs (Str (ad_camfile), QSTRS(67454, "/"), 0.0f);
 	// if (ad_charpos > 0) ad_camfile = substring(ad_camfile, ad_charpos+1, ad_camfilelen);
 	if (ad_charpos > 0.0f)
 	{
-		ad_camfile = QBUILTINI(qb::substring, ad_camfile, ad_charpos + 1.0f, ad_camfilelen);
+		ad_camfile = bi::substring (Str (ad_camfile), ad_charpos + 1.0f, ad_camfilelen).id ();
 	}
 	// ad_camfilelen = strlen(ad_camfile);
-	ad_camfilelen = QBUILTINF(qb::strlen, ad_camfile);
+	ad_camfilelen = bi::strlen (Str (ad_camfile));
 	// ad_charpos = strstrofs(ad_camfile, ".", 0);
-	ad_charpos = QBUILTINF(qb::strstrofs, ad_camfile, QSTR(58847, "."), 0.0f);
+	ad_charpos = bi::strstrofs (Str (ad_camfile), QSTRS(58847, "."), 0.0f);
 	// if (ad_charpos > 0) ad_camfile = substring(ad_camfile, 0, ad_charpos);
 	if (ad_charpos > 0.0f)
 	{
-		ad_camfile = QBUILTINI(qb::substring, ad_camfile, 0.0f, ad_charpos);
+		ad_camfile = bi::substring (Str (ad_camfile), 0.0f, ad_charpos).id ();
 	}
 	// ad_camfile = ad_strcat(ad_camfile, "_cam.txt");
-	ad_camfile = QBUILTINI(qb::ad_strcat, ad_camfile, QSTR(68502, "_cam.txt"));
+	ad_camfile = bi::ad_strcat (Str (ad_camfile), QSTRS(68502, "_cam.txt")).id ();
 	// ad_camfh = ad_fopen(ad_camfile, ad_FILE_WRITE);
-	ad_camfh = QBUILTINF(qb::ad_fopen, ad_camfile, G->VR_ATT_DAGGER_);
+	ad_camfh = bi::ad_fopen (Str (ad_camfile), G->VR_ATT_DAGGER_);
 	// ad_cament = find(world, classname, "misc_camera");
-	ad_cament = QBUILTINI(qb::find, G->world, fld::classname, QSTR(68503, "misc_camera"));
+	ad_cament = bi::find (G->world, fld::classname, QSTRS(68503, "misc_camera")).ofs ();
 	// while(ad_cament) {
 	for (;;)
 	{
 		frame.loop ();
 		if (!ad_cament) break;
 		// ad_fputs(ad_camfh, "{\n");
-		QBUILTIN(qb::ad_fputs, ad_camfh, QSTR(68504, "{\n"));
+		bi::ad_fputs (ad_camfh, QSTR(68504, "{\n"));
 		// ad_misc_camera_str(ad_camfh, "classname", ad_cament.classname);
 		qc::ad_misc_camera_str(ad_camfh, QSTR(68505, "classname"), QI(E(ad_cament)->classname.bits ()));
 		// ad_misc_camera_vec(ad_camfh, "origin", ad_cament.origin);
@@ -1605,13 +1571,13 @@ void ad_misc_camera_filewrite ()
 		// ad_misc_camera_float(ad_camfh, "volume", ad_cament.volume);
 		qc::ad_misc_camera_float(ad_camfh, QSTR(68537, "volume"), E(ad_cament)->volume);
 		// ad_fputs(ad_camfh, "}\n");
-		QBUILTIN(qb::ad_fputs, ad_camfh, QSTR(68538, "}\n"));
+		bi::ad_fputs (ad_camfh, QSTR(68538, "}\n"));
 		// ad_cament = find(ad_cament, classname, "misc_camera");
-		ad_cament = QBUILTINI(qb::find, ad_cament, fld::classname, QSTR(68503, "misc_camera"));
+		ad_cament = bi::find (Ent (ad_cament), fld::classname, QSTRS(68503, "misc_camera")).ofs ();
 	}
 	// }
 	// ad_fclose(ad_camfh);
-	QBUILTIN(qb::ad_fclose, ad_camfh);
+	bi::ad_fclose (ad_camfh);
 	// };
 }
 } // namespace qc

@@ -21,13 +21,6 @@ constexpr int cu_attack_finished = 4290;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int cvar = 38;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -156,6 +149,7 @@ constexpr int cu_event_lightning = 23863;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -186,12 +180,7 @@ void cu_boss_rise2 ()
 	// void() cu_boss_rise2 =[ $rise2, cu_boss_rise3 ] {
 	QCPP_STATE(1.0f, G->cu_boss_rise3);
 	// sound (self, cu_CHAN_VOICE, "boss1/sight1.wav", 1, cu_ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(61923, "boss1/sight1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(821881, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61923, "boss1/sight1.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -339,7 +328,7 @@ void cu_boss_idle1 ()
 	const FnFrame frame (fnum::cu_boss_idle1);
 	// void() cu_boss_idle1 =[ $walk1, cu_boss_idle2 ] {cu_ai_face();}
 	QCPP_STATE(17.0f, G->cu_boss_idle2);
-	QCPP_CALL(821916, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:66
@@ -349,7 +338,7 @@ void cu_boss_idle2 ()
 	const FnFrame frame (fnum::cu_boss_idle2);
 	// void() cu_boss_idle2 =[ $walk2, cu_boss_idle3 ] {cu_ai_face();}
 	QCPP_STATE(18.0f, G->cu_boss_idle3);
-	QCPP_CALL(821919, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:67
@@ -359,7 +348,7 @@ void cu_boss_idle3 ()
 	const FnFrame frame (fnum::cu_boss_idle3);
 	// void() cu_boss_idle3 =[ $walk3, cu_boss_idle4 ] {cu_ai_face();}
 	QCPP_STATE(19.0f, G->cu_boss_idle4);
-	QCPP_CALL(821922, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:68
@@ -369,7 +358,7 @@ void cu_boss_idle4 ()
 	const FnFrame frame (fnum::cu_boss_idle4);
 	// void() cu_boss_idle4 =[ $walk4, cu_boss_idle5 ] {cu_ai_face();}
 	QCPP_STATE(20.0f, G->cu_boss_idle5);
-	QCPP_CALL(821925, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:69
@@ -379,7 +368,7 @@ void cu_boss_idle5 ()
 	const FnFrame frame (fnum::cu_boss_idle5);
 	// void() cu_boss_idle5 =[ $walk5, cu_boss_idle6 ] {cu_ai_face();}
 	QCPP_STATE(21.0f, G->cu_boss_idle6);
-	QCPP_CALL(821928, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:70
@@ -389,7 +378,7 @@ void cu_boss_idle6 ()
 	const FnFrame frame (fnum::cu_boss_idle6);
 	// void() cu_boss_idle6 =[ $walk6, cu_boss_idle7 ] {cu_ai_face();}
 	QCPP_STATE(22.0f, G->cu_boss_idle7);
-	QCPP_CALL(821931, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:71
@@ -399,7 +388,7 @@ void cu_boss_idle7 ()
 	const FnFrame frame (fnum::cu_boss_idle7);
 	// void() cu_boss_idle7 =[ $walk7, cu_boss_idle8 ] {cu_ai_face();}
 	QCPP_STATE(23.0f, G->cu_boss_idle8);
-	QCPP_CALL(821934, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:72
@@ -409,7 +398,7 @@ void cu_boss_idle8 ()
 	const FnFrame frame (fnum::cu_boss_idle8);
 	// void() cu_boss_idle8 =[ $walk8, cu_boss_idle9 ] {cu_ai_face();}
 	QCPP_STATE(24.0f, G->cu_boss_idle9);
-	QCPP_CALL(821937, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:73
@@ -419,7 +408,7 @@ void cu_boss_idle9 ()
 	const FnFrame frame (fnum::cu_boss_idle9);
 	// void() cu_boss_idle9 =[ $walk9, cu_boss_idle10 ] {cu_ai_face();}
 	QCPP_STATE(25.0f, G->cu_boss_idle10);
-	QCPP_CALL(821940, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:74
@@ -429,7 +418,7 @@ void cu_boss_idle10 ()
 	const FnFrame frame (fnum::cu_boss_idle10);
 	// void() cu_boss_idle10 =[ $walk10, cu_boss_idle11 ] {cu_ai_face();}
 	QCPP_STATE(26.0f, G->cu_boss_idle11);
-	QCPP_CALL(821943, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:75
@@ -439,7 +428,7 @@ void cu_boss_idle11 ()
 	const FnFrame frame (fnum::cu_boss_idle11);
 	// void() cu_boss_idle11 =[ $walk11, cu_boss_idle12 ] {cu_ai_face();}
 	QCPP_STATE(27.0f, G->cu_boss_idle12);
-	QCPP_CALL(821946, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:76
@@ -449,7 +438,7 @@ void cu_boss_idle12 ()
 	const FnFrame frame (fnum::cu_boss_idle12);
 	// void() cu_boss_idle12 =[ $walk12, cu_boss_idle13 ] {cu_ai_face();}
 	QCPP_STATE(28.0f, G->cu_boss_idle13);
-	QCPP_CALL(821949, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:77
@@ -459,7 +448,7 @@ void cu_boss_idle13 ()
 	const FnFrame frame (fnum::cu_boss_idle13);
 	// void() cu_boss_idle13 =[ $walk13, cu_boss_idle14 ] {cu_ai_face();}
 	QCPP_STATE(29.0f, G->cu_boss_idle14);
-	QCPP_CALL(821952, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:78
@@ -469,7 +458,7 @@ void cu_boss_idle14 ()
 	const FnFrame frame (fnum::cu_boss_idle14);
 	// void() cu_boss_idle14 =[ $walk14, cu_boss_idle15 ] {cu_ai_face();}
 	QCPP_STATE(30.0f, G->cu_boss_idle15);
-	QCPP_CALL(821955, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:79
@@ -479,7 +468,7 @@ void cu_boss_idle15 ()
 	const FnFrame frame (fnum::cu_boss_idle15);
 	// void() cu_boss_idle15 =[ $walk15, cu_boss_idle16 ] {cu_ai_face();}
 	QCPP_STATE(31.0f, G->cu_boss_idle16);
-	QCPP_CALL(821958, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:80
@@ -489,7 +478,7 @@ void cu_boss_idle16 ()
 	const FnFrame frame (fnum::cu_boss_idle16);
 	// void() cu_boss_idle16 =[ $walk16, cu_boss_idle17 ] {cu_ai_face();}
 	QCPP_STATE(32.0f, G->cu_boss_idle17);
-	QCPP_CALL(821961, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:81
@@ -499,7 +488,7 @@ void cu_boss_idle17 ()
 	const FnFrame frame (fnum::cu_boss_idle17);
 	// void() cu_boss_idle17 =[ $walk17, cu_boss_idle18 ] {cu_ai_face();}
 	QCPP_STATE(33.0f, G->cu_boss_idle18);
-	QCPP_CALL(821964, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:82
@@ -509,7 +498,7 @@ void cu_boss_idle18 ()
 	const FnFrame frame (fnum::cu_boss_idle18);
 	// void() cu_boss_idle18 =[ $walk18, cu_boss_idle19 ] {cu_ai_face();}
 	QCPP_STATE(34.0f, G->cu_boss_idle19);
-	QCPP_CALL(821967, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:83
@@ -519,7 +508,7 @@ void cu_boss_idle19 ()
 	const FnFrame frame (fnum::cu_boss_idle19);
 	// void() cu_boss_idle19 =[ $walk19, cu_boss_idle20 ] {cu_ai_face();}
 	QCPP_STATE(35.0f, G->cu_boss_idle20);
-	QCPP_CALL(821970, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:84
@@ -529,7 +518,7 @@ void cu_boss_idle20 ()
 	const FnFrame frame (fnum::cu_boss_idle20);
 	// void() cu_boss_idle20 =[ $walk20, cu_boss_idle21 ] {cu_ai_face();}
 	QCPP_STATE(36.0f, G->cu_boss_idle21);
-	QCPP_CALL(821973, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:85
@@ -539,7 +528,7 @@ void cu_boss_idle21 ()
 	const FnFrame frame (fnum::cu_boss_idle21);
 	// void() cu_boss_idle21 =[ $walk21, cu_boss_idle22 ] {cu_ai_face();}
 	QCPP_STATE(37.0f, G->cu_boss_idle22);
-	QCPP_CALL(821976, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:86
@@ -549,7 +538,7 @@ void cu_boss_idle22 ()
 	const FnFrame frame (fnum::cu_boss_idle22);
 	// void() cu_boss_idle22 =[ $walk22, cu_boss_idle23 ] {cu_ai_face();}
 	QCPP_STATE(38.0f, G->cu_boss_idle23);
-	QCPP_CALL(821979, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:87
@@ -559,7 +548,7 @@ void cu_boss_idle23 ()
 	const FnFrame frame (fnum::cu_boss_idle23);
 	// void() cu_boss_idle23 =[ $walk23, cu_boss_idle24 ] {cu_ai_face();}
 	QCPP_STATE(39.0f, G->cu_boss_idle24);
-	QCPP_CALL(821982, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:88
@@ -569,7 +558,7 @@ void cu_boss_idle24 ()
 	const FnFrame frame (fnum::cu_boss_idle24);
 	// void() cu_boss_idle24 =[ $walk24, cu_boss_idle25 ] {cu_ai_face();}
 	QCPP_STATE(40.0f, G->cu_boss_idle25);
-	QCPP_CALL(821985, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:89
@@ -579,7 +568,7 @@ void cu_boss_idle25 ()
 	const FnFrame frame (fnum::cu_boss_idle25);
 	// void() cu_boss_idle25 =[ $walk25, cu_boss_idle26 ] {cu_ai_face();}
 	QCPP_STATE(41.0f, G->cu_boss_idle26);
-	QCPP_CALL(821988, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:90
@@ -589,7 +578,7 @@ void cu_boss_idle26 ()
 	const FnFrame frame (fnum::cu_boss_idle26);
 	// void() cu_boss_idle26 =[ $walk26, cu_boss_idle27 ] {cu_ai_face();}
 	QCPP_STATE(42.0f, G->cu_boss_idle27);
-	QCPP_CALL(821991, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:91
@@ -599,7 +588,7 @@ void cu_boss_idle27 ()
 	const FnFrame frame (fnum::cu_boss_idle27);
 	// void() cu_boss_idle27 =[ $walk27, cu_boss_idle28 ] {cu_ai_face();}
 	QCPP_STATE(43.0f, G->cu_boss_idle28);
-	QCPP_CALL(821994, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:92
@@ -609,7 +598,7 @@ void cu_boss_idle28 ()
 	const FnFrame frame (fnum::cu_boss_idle28);
 	// void() cu_boss_idle28 =[ $walk28, cu_boss_idle29 ] {cu_ai_face();}
 	QCPP_STATE(44.0f, G->cu_boss_idle29);
-	QCPP_CALL(821997, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:93
@@ -619,7 +608,7 @@ void cu_boss_idle29 ()
 	const FnFrame frame (fnum::cu_boss_idle29);
 	// void() cu_boss_idle29 =[ $walk29, cu_boss_idle30 ] {cu_ai_face();}
 	QCPP_STATE(45.0f, G->cu_boss_idle30);
-	QCPP_CALL(822000, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:94
@@ -629,7 +618,7 @@ void cu_boss_idle30 ()
 	const FnFrame frame (fnum::cu_boss_idle30);
 	// void() cu_boss_idle30 =[ $walk30, cu_boss_idle31 ] {cu_ai_face();}
 	QCPP_STATE(46.0f, G->cu_boss_idle31);
-	QCPP_CALL(822003, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:95
@@ -639,7 +628,7 @@ void cu_boss_idle31 ()
 	const FnFrame frame (fnum::cu_boss_idle31);
 	// void() cu_boss_idle31 =[ $walk31, cu_boss_idle1 ] {cu_ai_face();}
 	QCPP_STATE(47.0f, G->cu_boss_idle1);
-	QCPP_CALL(822006, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:97
@@ -665,8 +654,7 @@ void cu_boss_missile1 ()
 	t0 = qc::cu_alive(QI(self->enemy.bits ()));
 	if (!QI(t0))
 	{
-		I(OFS_RETURN) = qc::cu_get_closest_client();
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
 	}
 	// if (random() < 0.66) cu_ReprioritizeEnemy();
 	t0 = qbi::random() < 0.660000026f;
@@ -684,7 +672,7 @@ void cu_boss_missile2 ()
 	const FnFrame frame (fnum::cu_boss_missile2);
 	// void() cu_boss_missile2 =[ $attack2, cu_boss_missile3 ] {cu_ai_face();}
 	QCPP_STATE(58.0f, G->cu_boss_missile3);
-	QCPP_CALL(822028, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:108
@@ -694,7 +682,7 @@ void cu_boss_missile3 ()
 	const FnFrame frame (fnum::cu_boss_missile3);
 	// void() cu_boss_missile3 =[ $attack3, cu_boss_missile4 ] {cu_ai_face();}
 	QCPP_STATE(59.0f, G->cu_boss_missile4);
-	QCPP_CALL(822031, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:109
@@ -704,7 +692,7 @@ void cu_boss_missile4 ()
 	const FnFrame frame (fnum::cu_boss_missile4);
 	// void() cu_boss_missile4 =[ $attack4, cu_boss_missile5 ] {cu_ai_face();}
 	QCPP_STATE(60.0f, G->cu_boss_missile5);
-	QCPP_CALL(822034, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:110
@@ -714,7 +702,7 @@ void cu_boss_missile5 ()
 	const FnFrame frame (fnum::cu_boss_missile5);
 	// void() cu_boss_missile5 =[ $attack5, cu_boss_missile6 ] {cu_ai_face();}
 	QCPP_STATE(61.0f, G->cu_boss_missile6);
-	QCPP_CALL(822037, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:111
@@ -724,7 +712,7 @@ void cu_boss_missile6 ()
 	const FnFrame frame (fnum::cu_boss_missile6);
 	// void() cu_boss_missile6 =[ $attack6, cu_boss_missile7 ] {cu_ai_face();}
 	QCPP_STATE(62.0f, G->cu_boss_missile7);
-	QCPP_CALL(822040, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:112
@@ -734,7 +722,7 @@ void cu_boss_missile7 ()
 	const FnFrame frame (fnum::cu_boss_missile7);
 	// void() cu_boss_missile7 =[ $attack7, cu_boss_missile8 ] {cu_ai_face();}
 	QCPP_STATE(63.0f, G->cu_boss_missile8);
-	QCPP_CALL(822043, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:113
@@ -744,8 +732,7 @@ void cu_boss_missile8 ()
 	const FnFrame frame (fnum::cu_boss_missile8);
 	// void() cu_boss_missile8 =[ $attack8, cu_boss_missile9 ] {cu_boss_missile('100 -100 200');}
 	QCPP_STATE(64.0f, G->cu_boss_missile9);
-	QSETV(OFS_PARM0, glm::vec3(100.0f, -100.0f, 200.0f));
-	QCPP_CALL(822047, 1, qct::cu_boss_missile);
+	qc::cu_boss_missile (glm::vec3(100.0f, -100.0f, 200.0f));
 }
 
 // copper/cu_m_boss.qc:114
@@ -755,7 +742,7 @@ void cu_boss_missile9 ()
 	const FnFrame frame (fnum::cu_boss_missile9);
 	// void() cu_boss_missile9 =[ $attack9, cu_boss_missile10 ] {cu_ai_face();}
 	QCPP_STATE(65.0f, G->cu_boss_missile10);
-	QCPP_CALL(822050, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:115
@@ -765,7 +752,7 @@ void cu_boss_missile10 ()
 	const FnFrame frame (fnum::cu_boss_missile10);
 	// void() cu_boss_missile10 =[ $attack10, cu_boss_missile11 ] {cu_ai_face();}
 	QCPP_STATE(66.0f, G->cu_boss_missile11);
-	QCPP_CALL(822053, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:116
@@ -775,7 +762,7 @@ void cu_boss_missile11 ()
 	const FnFrame frame (fnum::cu_boss_missile11);
 	// void() cu_boss_missile11 =[ $attack11, cu_boss_missile12 ] {cu_ai_face();}
 	QCPP_STATE(67.0f, G->cu_boss_missile12);
-	QCPP_CALL(822056, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:117
@@ -793,8 +780,7 @@ void cu_boss_missile12 ()
 	t0 = qc::cu_alive(QI(self->enemy.bits ()));
 	if (!QI(t0))
 	{
-		I(OFS_RETURN) = qc::cu_get_closest_client();
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
 	}
 	// if (random() < 0.66) cu_ReprioritizeEnemy();
 	t0 = qbi::random() < 0.660000026f;
@@ -812,7 +798,7 @@ void cu_boss_missile13 ()
 	const FnFrame frame (fnum::cu_boss_missile13);
 	// void() cu_boss_missile13 =[ $attack13, cu_boss_missile14 ] {cu_ai_face();}
 	QCPP_STATE(69.0f, G->cu_boss_missile14);
-	QCPP_CALL(822073, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:123
@@ -822,7 +808,7 @@ void cu_boss_missile14 ()
 	const FnFrame frame (fnum::cu_boss_missile14);
 	// void() cu_boss_missile14 =[ $attack14, cu_boss_missile15 ] {cu_ai_face();}
 	QCPP_STATE(70.0f, G->cu_boss_missile15);
-	QCPP_CALL(822076, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:124
@@ -832,7 +818,7 @@ void cu_boss_missile15 ()
 	const FnFrame frame (fnum::cu_boss_missile15);
 	// void() cu_boss_missile15 =[ $attack15, cu_boss_missile16 ] {cu_ai_face();}
 	QCPP_STATE(71.0f, G->cu_boss_missile16);
-	QCPP_CALL(822079, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:125
@@ -842,7 +828,7 @@ void cu_boss_missile16 ()
 	const FnFrame frame (fnum::cu_boss_missile16);
 	// void() cu_boss_missile16 =[ $attack16, cu_boss_missile17 ] {cu_ai_face();}
 	QCPP_STATE(72.0f, G->cu_boss_missile17);
-	QCPP_CALL(822082, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:126
@@ -852,7 +838,7 @@ void cu_boss_missile17 ()
 	const FnFrame frame (fnum::cu_boss_missile17);
 	// void() cu_boss_missile17 =[ $attack17, cu_boss_missile18 ] {cu_ai_face();}
 	QCPP_STATE(73.0f, G->cu_boss_missile18);
-	QCPP_CALL(822085, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:127
@@ -862,7 +848,7 @@ void cu_boss_missile18 ()
 	const FnFrame frame (fnum::cu_boss_missile18);
 	// void() cu_boss_missile18 =[ $attack18, cu_boss_missile19 ] {cu_ai_face();}
 	QCPP_STATE(74.0f, G->cu_boss_missile19);
-	QCPP_CALL(822088, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:128
@@ -872,8 +858,7 @@ void cu_boss_missile19 ()
 	const FnFrame frame (fnum::cu_boss_missile19);
 	// void() cu_boss_missile19 =[ $attack19, cu_boss_missile20 ] {cu_boss_missile('100 100 200');}
 	QCPP_STATE(75.0f, G->cu_boss_missile20);
-	QSETV(OFS_PARM0, glm::vec3(100.0f, 100.0f, 200.0f));
-	QCPP_CALL(822092, 1, qct::cu_boss_missile);
+	qc::cu_boss_missile (glm::vec3(100.0f, 100.0f, 200.0f));
 }
 
 // copper/cu_m_boss.qc:129
@@ -883,7 +868,7 @@ void cu_boss_missile20 ()
 	const FnFrame frame (fnum::cu_boss_missile20);
 	// void() cu_boss_missile20 =[ $attack20, cu_boss_missile21 ] {cu_ai_face();}
 	QCPP_STATE(76.0f, G->cu_boss_missile21);
-	QCPP_CALL(822095, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:130
@@ -893,7 +878,7 @@ void cu_boss_missile21 ()
 	const FnFrame frame (fnum::cu_boss_missile21);
 	// void() cu_boss_missile21 =[ $attack21, cu_boss_missile22 ] {cu_ai_face();}
 	QCPP_STATE(77.0f, G->cu_boss_missile22);
-	QCPP_CALL(822098, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:131
@@ -903,7 +888,7 @@ void cu_boss_missile22 ()
 	const FnFrame frame (fnum::cu_boss_missile22);
 	// void() cu_boss_missile22 =[ $attack22, cu_boss_missile23 ] {cu_ai_face();}
 	QCPP_STATE(78.0f, G->cu_boss_missile23);
-	QCPP_CALL(822101, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:132
@@ -913,7 +898,7 @@ void cu_boss_missile23 ()
 	const FnFrame frame (fnum::cu_boss_missile23);
 	// void() cu_boss_missile23 =[ $attack23, cu_boss_missile1 ] {cu_ai_face();}
 	QCPP_STATE(79.0f, G->cu_boss_missile1);
-	QCPP_CALL(822104, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_boss.qc:134
@@ -1004,7 +989,7 @@ void cu_boss_shocka10 ()
 	const FnFrame frame (fnum::cu_boss_shocka10);
 	// void() cu_boss_shocka10 =[ $shocka10, cu_boss_missile1 ] {cu_ReprioritizeEnemy();}
 	QCPP_STATE(89.0f, G->cu_boss_missile1);
-	QCPP_CALL(822125, 0, qct::cu_ReprioritizeEnemy);
+	qc::cu_ReprioritizeEnemy ();
 }
 
 // copper/cu_m_boss.qc:145
@@ -1095,7 +1080,7 @@ void cu_boss_shockb10 ()
 	const FnFrame frame (fnum::cu_boss_shockb10);
 	// void() cu_boss_shockb10 =[ $shockb4, cu_boss_missile1 ] {cu_ReprioritizeEnemy();}
 	QCPP_STATE(93.0f, G->cu_boss_missile1);
-	QCPP_CALL(822146, 0, qct::cu_ReprioritizeEnemy);
+	qc::cu_ReprioritizeEnemy ();
 }
 
 // copper/cu_m_boss.qc:156
@@ -1221,23 +1206,17 @@ void cu_boss_death1 ()
 		// self.solid = cu_SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(96));
-		QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(96.0f));
-		qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), QV(OFS_RETURN));
+		qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(96.0f));
 		// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(97));
-		QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(97.0f));
-		qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), QV(OFS_RETURN));
+		qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(97.0f));
 		// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(98));
-		QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(98.0f));
-		qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), QV(OFS_RETURN));
+		qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(98.0f));
 		// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(99));
-		QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(99.0f));
-		qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), QV(OFS_RETURN));
+		qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(99.0f));
 		// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(101));
-		QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(101.0f));
-		qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), QV(OFS_RETURN));
+		qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(101.0f));
 		// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(103));
-		QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(103.0f));
-		qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), QV(OFS_RETURN));
+		qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(103.0f));
 	}
 	// }
 }
@@ -1353,7 +1332,7 @@ void cu_boss_death10 ()
 		qc::cu_SUB_UseTargets();
 	}
 	// remove (self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// }
 }
 
@@ -1363,28 +1342,13 @@ void cu_boss_missile_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_boss_missile_touch);
 	// sound(self, cu_CHAN_VOICE, "misc/null.wav", 0.5, cu_ATTN_STATIC);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(54326, "misc/null.wav");
-	F(OFS_PARM3) = 0.5f;
-	F(OFS_PARM4) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	QCPP_CALL(822281, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sound(self, cu_CHAN_WEAPON, "misc/null.wav", 0.5, cu_ATTN_STATIC);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(54326, "misc/null.wav");
-	F(OFS_PARM3) = 0.5f;
-	F(OFS_PARM4) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	QCPP_CALL(822287, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->TRUE_, QSTR(54326, "misc/null.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sound(self, cu_CHAN_BODY, "misc/null.wav", 0.5, cu_ATTN_STATIC);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	I(OFS_PARM2) = QSTR(54326, "misc/null.wav");
-	F(OFS_PARM3) = 0.5f;
-	F(OFS_PARM4) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	QCPP_CALL(822293, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(54326, "misc/null.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_T_MissileTouch();
-	QCPP_CALL(822294, 0, qct::cu_T_MissileTouch);
+	qc::cu_T_MissileTouch ();
 	// }
 }
 
@@ -1432,8 +1396,7 @@ void cu_boss_missile_think ()
 	const FnFrame frame (fnum::cu_boss_missile_think);
 	const Ent self = game::self ();
 	// self.state = cu_cycle(self.state, 3);
-	F(OFS_RETURN) = qc::cu_cycle(self->state, 3.0f);
-	self.set (&qfields::state, F(OFS_RETURN));
+	self.set (&qfields::state, qc::cu_cycle(self->state, 3.0f));
 	// cu_boss_lavahiss(self.state);
 	qc::cu_boss_lavahiss(self->state);
 	// self.nextthink = time + 0.1;
@@ -1474,8 +1437,7 @@ void cu_boss_missile (glm::vec3 cu_p)
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::cu_min(cu_lead, 0.800000012f);
-		cu_dir = qc::cu_LeadTarget(cu_org, cu_spd, F(OFS_RETURN));
+		cu_dir = qc::cu_LeadTarget(cu_org, cu_spd, qc::cu_min(cu_lead, 0.800000012f));
 		// cu_vec = normalize (cu_dir);
 	}
 	cu_vec = qbi::normalize(cu_dir);
@@ -1519,8 +1481,7 @@ void cu_boss_missile (glm::vec3 cu_p)
 			return;
 		}
 		// self.enemy = cu_get_closest_client(); // break out of infights with dead monsters
-		I(OFS_RETURN) = qc::cu_get_closest_client();
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
 	}
 	// }
 s822429:
@@ -1617,9 +1578,9 @@ void cu_boss_awake ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/boss.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56466, "progs/boss.mdl"));
+	bi::setmodel (G->self, QSTRS(56466, "progs/boss.mdl"));
 	// setsize (self, '-128 -128 -24', '128 128 256');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
+	bi::setsize (G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -1628,8 +1589,7 @@ void cu_boss_awake ()
 		// self.flags |= cu_FL_MONSTER;
 		self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
 		// self.health = cu_zeroconvertdefault(self.health, 1000);
-		F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->health, 1000.0f);
-		self.set (&qfields::health, F(OFS_RETURN));
+		self.set (&qfields::health, qc::cu_zeroconvertdefault(self->health, 1000.0f));
 		// self.max_health = self.health;
 		self.set (&qfields::max_health, self->health);
 		// else
@@ -1660,8 +1620,7 @@ void cu_boss_awake ()
 	if (QI(QCPP_SNE(E(self->enemy)->classname, QSTR(53483, "player"))))
 	{
 		// self.enemy = cu_get_closest_client(); // just get mad at player1 for now
-		I(OFS_RETURN) = qc::cu_get_closest_client();
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, game::Ent (qc::cu_get_closest_client()));
 	}
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -1704,7 +1663,7 @@ void cu_monster_boss ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1757,7 +1716,7 @@ void cu_monster_boss ()
 	// self.cu_th_walk = cu_boss_missile1;
 	self.set (&qfields::cu_th_walk, G->cu_boss_missile1);
 	// if (cvar("nomonsters") != 0)
-	t0 = QBUILTINF(qb::cvar, QSTR(68086, "nomonsters")) != 0.0f;
+	t0 = bi::cvar (QSTRS(68086, "nomonsters")) != 0.0f;
 	if (QI(t0))
 	{
 		// self.cu_lifetime_finished = -1;
@@ -1841,14 +1800,14 @@ void cu_lightning_use ()
 		return;
 	}
 	// cu_le1 = find( world, target, "lightning");
-	cu_le1 = QBUILTINI(qb::find, G->world, fld::target, QSTR(55236, "lightning"));
+	cu_le1 = bi::find (G->world, fld::target, QSTRS(55236, "lightning")).ofs ();
 	// cu_le2 = find( cu_le1, target, "lightning");
-	cu_le2 = QBUILTINI(qb::find, cu_le1, fld::target, QSTR(55236, "lightning"));
+	cu_le2 = bi::find (Ent (cu_le1), fld::target, QSTRS(55236, "lightning")).ofs ();
 	// if (!cu_le1 || !cu_le2)
 	if (QCPP_ENOT(cu_le1) || QCPP_ENOT(cu_le2))
 	{
 		// dprint ("missing lightning targets\n");
-		QBUILTIN(qb::dprint, QSTR(61942, "missing lightning targets\n"));
+		bi::dprint (QSTRS(61942, "missing lightning targets\n"));
 		// return;
 		return;
 	}
@@ -1895,7 +1854,7 @@ void cu_lightning_use ()
 		qc::cu_SUB_UseTargets();
 	}
 	// self = find (world, classname, "monster_boss");
-	G->self = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53517, "monster_boss")));
+	G->self = Ent (bi::find (G->world, fld::classname, QSTRS(53517, "monster_boss")).ofs ());
 	// if (!self)
 	if (!G->self)
 	{
@@ -1930,7 +1889,7 @@ void cu_event_lightning ()
 		return;
 	}
 	// precache_sound ("misc/power.wav");   //lightning for boss
-	QBUILTIN(qb::precache_sound, QSTR(55499, "misc/power.wav"));
+	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
 	// self.use = cu_lightning_use;
 	self.set (&qfields::use, G->cu_lightning_use);
 	// }

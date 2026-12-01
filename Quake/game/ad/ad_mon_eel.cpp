@@ -21,11 +21,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int pointcontents = 36;
-constexpr int setsize = 5;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -75,6 +70,8 @@ constexpr int ad_monster_eel = 15322;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -191,7 +188,7 @@ void ad_eel_plasma ()
 	// self.ad_attack_speed = ad_SPEED_EELBOLT + (ad_skill * ad_SPEED_EELSKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_GRENSHOT_KNOCK_MIN_ + (G->ad_skill * G->VR_SHOVE_MINSPEED_));
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -460,7 +457,7 @@ void ad_eel_die2 ()
 	const FnFrame frame (fnum::ad_eel_die2);
 	// void() ad_eel_die2 = [ $edeath2, ad_eel_die3 ] {ad_monster_check_gib();};
 	QCPP_STATE(7.0f, G->ad_eel_die3);
-	QCPP_CALL(564813, 0, qct::ad_monster_check_gib);
+	qc::ad_monster_check_gib ();
 }
 
 // ad/ad_mon_eel.qc:114
@@ -582,7 +579,7 @@ void ad_eel_die14 ()
 	const FnFrame frame (fnum::ad_eel_die14);
 	// void() ad_eel_die14 = [ $edeath14, ad_eel_die15 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(19.0f, G->ad_eel_die15);
-	QCPP_CALL(564854, 0, qct::ad_monster_death_postcheck);
+	qc::ad_monster_death_postcheck ();
 }
 
 // ad/ad_mon_eel.qc:131
@@ -592,7 +589,7 @@ void ad_eel_die15 ()
 	const FnFrame frame (fnum::ad_eel_die15);
 	// void() ad_eel_die15 = [ $edeath15, ad_eel_die15 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(20.0f, G->ad_eel_die15);
-	QCPP_CALL(564857, 0, qct::ad_monster_deadbody_check);
+	qc::ad_monster_deadbody_check ();
 }
 
 // ad/ad_mon_eel.qc:135
@@ -608,8 +605,7 @@ void ad_eel_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// if (pointcontents(self.origin) == ad_CONTENT_WATER) self.gravity = 0.25;
-		QBUILTIN(qb::pointcontents, E(G->self)->origin);
-		if (F(OFS_RETURN) == G->CONTENT_WATER_)
+		if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_WATER_)
 		{
 			game::self ().set (&qfields::gravity, 0.25f);
 		}
@@ -620,7 +616,7 @@ void ad_eel_die ()
 		// self.ad_bbmaxs = '12 12 12';
 		game::self ().set (&qfields::ad_bbmaxs, glm::vec3(12.0f, 12.0f, 12.0f));
 		// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
-		QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+		bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 		// self.max_health = ad_MON_GIBFOUNTAIN;
 		game::self ().set (&qfields::max_health, G->CONTENT_WATER_);
 		// self.ad_gib_ofs = '0 0 32';
@@ -648,27 +644,27 @@ void ad_monster_eel ()
 	// self.ad_headmdl = "progs/h_eel.mdl";
 	self.set (&qfields::ad_headmdl, game::Str (QSTR(69021, "progs/h_eel.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (ad_MODEL_PROJ_PLASMA);  // Plasma spike/bolt
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_PLASMA);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
 	// self.ad_idle_sound = "eel/idle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69022, "eel/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("eel/attack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69015, "eel/attack1.wav"));
+	bi::precache_sound (QSTRS(69015, "eel/attack1.wav"));
 	// precache_sound ("eel/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69016, "eel/death1.wav"));
+	bi::precache_sound (QSTRS(69016, "eel/death1.wav"));
 	// self.ad_pain_sound = "eel/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69023, "eel/pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_sight_sound = "eel/sight1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69024, "eel/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// if (self.ad_poisonous) {
 	if (self->ad_poisonous != 0.0f)
 	{
@@ -677,7 +673,7 @@ void ad_monster_eel ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_PLASMAGRN);
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_PLASMAGRN);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMAGRN));
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);

@@ -22,13 +22,6 @@ constexpr int movedir_z = 98;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int setsize = 5;
-constexpr int find = 17;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int precache_sound = 18;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -43,6 +36,8 @@ constexpr int func_shatter = 1740;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -69,12 +64,12 @@ void MG_func_toss_think ()
 				t0 = qbi::vlen(self->oldorigin - self->origin) > 64.0f;
 				if (!QI(t0)) goto s148838;
 				// remove(self);
-				QBUILTIN(qb::remove, G->self);
+				bi::remove (G->self);
 				// return;
 				return;
 			}
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// return;
 			return;
 		}
@@ -119,7 +114,7 @@ void MG_func_toss_toss ()
 		self.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 		// setsize(self, min, max);
 	}
-	QBUILTIN(qb::setsize, G->self, min_, max_);
+	bi::setsize (G->self, min_, max_);
 	// self.velocity = self.movedir;
 	self.set (&qfields::velocity, self->movedir);
 	// if(self.noise != "")
@@ -170,7 +165,7 @@ void MG_func_toss_linkcascade ()
 	int o;
 	glm::vec3 p;
 	// entity o = find(world, netname, TOSS_WAVE_NETNAME);
-	o = QBUILTINI(qb::find, G->world, fld::netname, G->TOSS_WAVE_NETNAME_);
+	o = bi::find (G->world, fld::netname, Str (G->TOSS_WAVE_NETNAME_)).ofs ();
 	// float dist, mindist = 16384;
 	mindist = 16384.0f;
 	// while(o)
@@ -194,7 +189,7 @@ void MG_func_toss_linkcascade ()
 			}
 			// o = find(o, netname, TOSS_WAVE_NETNAME);
 		}
-		o = QBUILTINI(qb::find, o, fld::netname, G->TOSS_WAVE_NETNAME_);
+		o = bi::find (Ent (o), fld::netname, Str (G->TOSS_WAVE_NETNAME_)).ofs ();
 	}
 	// }
 	// if(mindist < 16384)
@@ -224,9 +219,9 @@ void func_toss ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// self.use = MG_func_toss_use;
@@ -276,7 +271,7 @@ void func_toss ()
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
 		// precache_sound (self.noise);
-		QBUILTIN(qb::precache_sound, self->noise.bits ());
+		bi::precache_sound (self->noise);
 	}
 	// }
 }
@@ -317,16 +312,16 @@ void func_shatter ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.pos1 = (self.absmax - (self.size/2));
 	self.set (&qfields::pos1, self->absmax - (self->size * 0.5f));
 	// if(!self.pos2)
 	if (qvnot(self->pos2))
 	{
 		// dprint("No pos2 provided for func_shatter\n");
-		QBUILTIN(qb::dprint, QSTR(55400, "No pos2 provided for func_shatter\n"));
+		bi::dprint (QSTRS(55400, "No pos2 provided for func_shatter\n"));
 		// self.pos2 = self.origin - '0 0 100';
 		self.set (&qfields::pos2, self->origin - glm::vec3(0.0f, 0.0f, 100.0f));
 	}
@@ -349,8 +344,7 @@ void func_shatter ()
 		self.set (&qfields::wait, 10.0f);
 	}
 	// self.movedir = normalize(self.pos1 - self.pos2) * self.speed;
-	QSETV(OFS_RETURN, qbi::normalize(self->pos1 - self->pos2));
-	v0 = QV(OFS_RETURN) * self->speed;
+	v0 = qbi::normalize(self->pos1 - self->pos2) * self->speed;
 	self.set (&qfields::movedir, v0);
 	// self.movedir_x = self.movedir_x + crandom() * self.wait;
 	t0 = self->movedir.x;

@@ -17,11 +17,6 @@ constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int objerror = 10;
-constexpr int remove = 14;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -38,6 +33,7 @@ constexpr int cu_SUB_CalcAngleMove = 21844;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -75,8 +71,7 @@ void cu_SetMovedir ()
 			cu_t_angle = glm::vec3(0.0f, 90.0f, 0.0f);
 		}
 		// self.angles = cu_Vector(self.mangle_y,self.mangle_x,self.mangle_z);
-		QSETV(OFS_RETURN, qc::cu_Vector(self->mangle.y, self->mangle.x, self->mangle.z));
-		self.set (&qfields::angles, QV(OFS_RETURN));
+		self.set (&qfields::angles, qc::cu_Vector(self->mangle.y, self->mangle.x, self->mangle.z));
 	}
 	// if (self.angles == '0 -1 0')
 	if (qveq(self->angles, glm::vec3(0.0f, -1.0f, 0.0f)))
@@ -94,7 +89,7 @@ void cu_SetMovedir ()
 	}
 	else
 	{
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// self.movedir = v_forward;
 		self.set (&qfields::movedir, G->v_forward);
 		// self.angles = cu_t_angle;
@@ -109,7 +104,7 @@ void cu_SUB_CalcMoveDone ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_CalcMoveDone);
 	// setorigin(self, self.cu_finaldest);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->cu_finaldest);
+	bi::setorigin (G->self, E(G->self)->cu_finaldest);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.nextthink = -1;
@@ -137,7 +132,7 @@ void cu_SUB_CalcMove (glm::vec3 cu_tdest, float cu_tspeed, int cu_func)
 	if (!QI(cu_tspeed))
 	{
 		// objerror( "No speed is defined!" );
-		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
+		bi::objerror (QSTRS(54046, "No speed is defined!"));
 	}
 	// self.cu_think1 = cu_func;
 	self.set (&qfields::cu_think1, game::Fn (cu_func));
@@ -223,7 +218,7 @@ void cu_shadowmonitor_think ()
 	if (t0 || QF(t1))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// }
 }
@@ -241,7 +236,7 @@ void cu_SUB_CalcMoveLight (glm::vec3 cu_tstart, glm::vec3 cu_tdest, float cu_tsp
 	if (t0 || self->cu_switchshadstyle)
 	{
 		// entity cu_mon = spawn();
-		cu_mon = QBUILTINI(qb::spawn);
+		cu_mon = bi::spawn ().ofs ();
 		// cu_mon.classname = "shadowmonitor";
 		Ent (cu_mon).set (&qfields::classname, game::Str (QSTR(75665, "shadowmonitor")));
 		// cu_mon.owner = self;
@@ -249,8 +244,7 @@ void cu_SUB_CalcMoveLight (glm::vec3 cu_tstart, glm::vec3 cu_tdest, float cu_tsp
 		// cu_mon.state = self.state; // removes self if these stop matching
 		Ent (cu_mon).set (&qfields::state, self->state);
 		// cu_mon.cu_lifetime_finished = cu_localtime(self) + vlen(cu_tdest - self.origin) / cu_tspeed;
-		F(OFS_RETURN) = qc::cu_localtime(G->self.ofs ());
-		t0 = F(OFS_RETURN);
+		t0 = qc::cu_localtime(G->self.ofs ());
 		t1 = qbi::vlen(cu_tdest - self->origin) / cu_tspeed;
 		t0 = t0 + t1;
 		Ent (cu_mon).set (&qfields::cu_lifetime_finished, t0);
@@ -384,7 +378,7 @@ void cu_SUB_CalcAngleMove (glm::vec3 cu_destangle, float cu_tspeed, int cu_func)
 	if (!QI(cu_tspeed))
 	{
 		// objerror( "No speed is defined!");
-		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
+		bi::objerror (QSTRS(54046, "No speed is defined!"));
 	}
 	// cu_destdelta = cu_destangle - self.angles;
 	cu_destdelta = cu_destangle - self->angles;

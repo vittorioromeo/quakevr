@@ -1,0 +1,10 @@
+# flat_dlss_aa: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Upscaling DLSS with Antialiasing
+# 4x and flat TAA set: DLSS does the antialiasing alone, the rows it replaces dimmed (TEMPORAL.md 9a.8).
+title Flat play: DLSS dims Antialiasing, TAA and Render Scale
+map e1m1
+god
+notarget
+cvar vid_fsaa 4
+cvar vr_flat_taa 1
+cvar vr_flat_upscale 4
+hint Upscaling is DLSS with Antialiasing 4x and TAA set. Open Options > Display and Graphics: Antialiasing, TAA, TAA Sharpening, Render Scale and Sharpening are dimmed with why; set Upscaling to FSR and they come back as set (MSAA and TAA on again).

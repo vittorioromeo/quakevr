@@ -25,15 +25,6 @@ constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int sprintf = 65;
-constexpr int strzone = 66;
-constexpr int find = 17;
-constexpr int nextent = 41;
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -73,6 +64,8 @@ constexpr int ad_item_flashlight = 24724;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -114,7 +107,7 @@ void VR_Quoth_Alias (int e, int name)
 		return;
 	}
 	// a = spawn();
-	a = QBUILTINI(qb::spawn);
+	a = bi::spawn ().ofs ();
 	// a.classname = "vr_quoth_alias";
 	Ent (a).set (&qfields::classname, game::Str (QSTR(76465, "vr_quoth_alias")));
 	// a.targetname = name;
@@ -132,7 +125,7 @@ void VR_Quoth_RelayUse ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_RelayUse);
 	// void() VR_Quoth_RelayUse = { ad_SUB_UseTargets(); };
-	QCPP_CALL(837656, 0, qct::ad_SUB_UseTargets);
+	qc::ad_SUB_UseTargets ();
 }
 
 // vr_quoth.qc:51
@@ -144,11 +137,11 @@ int VR_Quoth_Relay (int first, int second)
 	// vr_quoth_relays = vr_quoth_relays + 1;
 	G->vr_quoth_relays = G->vr_quoth_relays + 1.0f;
 	// r = spawn();
-	r = QBUILTINI(qb::spawn);
+	r = bi::spawn ().ofs ();
 	// r.classname = "vr_quoth_relay";
 	Ent (r).set (&qfields::classname, game::Str (QSTR(76466, "vr_quoth_relay")));
 	// r.targetname = strzone(sprintf("vr_quoth_relay%g", vr_quoth_relays));
-	QBUILTIN(qb::strzone, QBUILTINF(qb::sprintf, QSTR(76467, "vr_quoth_relay%g"), G->vr_quoth_relays));
+	bi::strzone (bi::sprintf (QSTRS(76467, "vr_quoth_relay%g"), G->vr_quoth_relays));
 	Ent (r).set (&qfields::targetname, game::Str (I(OFS_RETURN)));
 	// r.target = first;
 	Ent (r).set (&qfields::target, game::Str (first));
@@ -175,10 +168,9 @@ void VR_Quoth_MoreTargets (int e)
 		last = qc::VR_Quoth_Relay(QI(E(e)->ad_target3.bits ()), QI(E(e)->ad_target4.bits ()));
 	}
 	// e.ad_target2 = VR_Quoth_Relay(e.ad_target2, last);
-	I(OFS_RETURN) = qc::VR_Quoth_Relay(QI(E(e)->ad_target2.bits ()), last);
-	Ent (e).set (&qfields::ad_target2, game::Str (I(OFS_RETURN)));
+	Ent (e).set (&qfields::ad_target2, game::Str (qc::VR_Quoth_Relay(QI(E(e)->ad_target2.bits ()), last)));
 	// find(world, targetname, e.ad_target2).killtarget = e.ad_killtarget2;
-	QBUILTIN(qb::find, G->world, fld::targetname, E(e)->ad_target2.bits ());
+	bi::find (G->world, fld::targetname, E(e)->ad_target2);
 	Ent (I(OFS_RETURN)).set (&qfields::killtarget, E(e)->ad_killtarget2);
 	// e.ad_target3 = e.ad_target4 = e.ad_killtarget2 = "";
 	Ent (e).set (&qfields::ad_killtarget2, game::Str (QSTR(53425, "")));
@@ -233,7 +225,7 @@ float VR_Quoth_KellDoorsShut (int name, float southOnly)
 	float t2 = F(88025); // (read before written on a path: the VM's slot)
 	int d, t0;
 	// for (d = find(world, targetname, name); d; d = find(d, targetname, name))
-	d = QBUILTINI(qb::find, G->world, fld::targetname, name);
+	d = bi::find (G->world, fld::targetname, Str (name)).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -264,7 +256,7 @@ float VR_Quoth_KellDoorsShut (int name, float southOnly)
 			// return FALSE;
 			return 0.0f;
 		}
-		d = QBUILTINI(qb::find, d, fld::targetname, name);
+		d = bi::find (Ent (d), fld::targetname, Str (name)).ofs ();
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -284,7 +276,7 @@ void VR_Quoth_KellThink ()
 	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 837765);
 	QCPP_STOREP(t1, QI(G->time + 1.0f));
 	// for (e = VR_Player(); e; e = VR_NextPlayer(e))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	e = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -300,10 +292,10 @@ void VR_Quoth_KellThink ()
 			// p = e;
 			p = e;
 		}
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53483, "player"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// for (e = nextent(world); e && p; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -325,7 +317,7 @@ void VR_Quoth_KellThink ()
 			// p = world;
 			p = G->world.ofs ();
 		}
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// if (!p || !VR_Quoth_KellDoorsShut("topdoors", FALSE) || !VR_Quoth_KellDoorsShut("exitlock", TRUE))
 	t0 = QCPP_ENOT(p);
@@ -354,7 +346,7 @@ void VR_Quoth_KellThink ()
 		return;
 	}
 	// dprint("quoth: kellbase1's corridor: shut in, the top doors opened again\n");
-	QBUILTIN(qb::dprint, QSTR(76473, "quoth: kellbase1's corridor: shut in, the top doors opened a..."));
+	bi::dprint (QSTRS(76473, "quoth: kellbase1's corridor: shut in, the top doors opened a..."));
 	// activator = p;
 	G->activator = Ent (p);
 	// self.target = "topdoors";
@@ -362,7 +354,7 @@ void VR_Quoth_KellThink ()
 	// ad_SUB_UseTargets();
 	qc::ad_SUB_UseTargets();
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -386,17 +378,17 @@ void VR_Quoth_Frame ()
 	t0 = QCPP_SEQ(G->mapname, QSTR(76474, "kellbase1"));
 	if (QI(t0))
 	{
-		QBUILTIN(qb::find, G->world, fld::targetname, QSTR(76471, "topdoors"));
+		bi::find (G->world, fld::targetname, QSTRS(76471, "topdoors"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		QBUILTIN(qb::find, G->world, fld::targetname, QSTR(76472, "exitlock"));
+		bi::find (G->world, fld::targetname, QSTRS(76472, "exitlock"));
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// e = spawn();
-		e = QBUILTINI(qb::spawn);
+		e = bi::spawn ().ofs ();
 		// e.classname = "vr_quoth_kellguard";
 		Ent (e).set (&qfields::classname, game::Str (QSTR(76475, "vr_quoth_kellguard")));
 		// e.think = VR_Quoth_KellThink;
@@ -406,7 +398,7 @@ void VR_Quoth_Frame ()
 		QCPP_STOREP(t1, QI(G->time + 1.0f));
 	}
 	// for (e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -441,7 +433,7 @@ void VR_Quoth_Frame ()
 			}
 			// }
 		}
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// };
 }
@@ -469,13 +461,13 @@ void VR_Quoth_PointTrigger (int spawnfn)
 	// self.mdl = "";
 	game::self ().set (&qfields::mdl, game::Str (QSTR(53425, "")));
 	// setsize(self, sz * -0.5, sz * 0.5);
-	QBUILTIN(qb::setsize, G->self, sz * -0.5f, sz * 0.5f);
+	bi::setsize (G->self, sz * -0.5f, sz * 0.5f);
 	// self.ad_bbmins = self.mins; // (AD's entity state restores these)
 	game::self ().set (&qfields::ad_bbmins, E(G->self)->mins);
 	// self.ad_bbmaxs = self.maxs;
 	game::self ().set (&qfields::ad_bbmaxs, E(G->self)->maxs);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	bi::setorigin (G->self, E(G->self)->origin);
 	// };
 }
 
@@ -485,8 +477,7 @@ void ad_trigger_once_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_once_point);
 	// void() ad_trigger_once_point = { VR_Quoth_PointTrigger(ad_trigger_once); };
-	I(OFS_PARM0) = G->ad_trigger_once.num ();
-	QCPP_CALL(837928, 1, qct::VR_Quoth_PointTrigger);
+	qc::VR_Quoth_PointTrigger (G->ad_trigger_once.num ());
 }
 
 // vr_quoth.qc:171
@@ -495,8 +486,7 @@ void ad_trigger_secret_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_secret_point);
 	// void() ad_trigger_secret_point = { VR_Quoth_PointTrigger(ad_trigger_secret); };
-	I(OFS_PARM0) = G->ad_trigger_secret.num ();
-	QCPP_CALL(837931, 1, qct::VR_Quoth_PointTrigger);
+	qc::VR_Quoth_PointTrigger (G->ad_trigger_secret.num ());
 }
 
 // vr_quoth.qc:172
@@ -505,8 +495,7 @@ void ad_trigger_monsterjump_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterjump_point);
 	// void() ad_trigger_monsterjump_point = { VR_Quoth_PointTrigger(ad_trigger_monsterjump); };
-	I(OFS_PARM0) = G->ad_trigger_monsterjump.num ();
-	QCPP_CALL(837934, 1, qct::VR_Quoth_PointTrigger);
+	qc::VR_Quoth_PointTrigger (G->ad_trigger_monsterjump.num ());
 }
 
 // vr_quoth.qc:173
@@ -515,8 +504,7 @@ void ad_trigger_drolejump_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_drolejump_point);
 	// void() ad_trigger_drolejump_point = { VR_Quoth_PointTrigger(ad_trigger_drolejump); };
-	I(OFS_PARM0) = G->ad_trigger_drolejump.num ();
-	QCPP_CALL(837937, 1, qct::VR_Quoth_PointTrigger);
+	qc::VR_Quoth_PointTrigger (G->ad_trigger_drolejump.num ());
 }
 
 // vr_quoth.qc:180
@@ -526,7 +514,7 @@ void VR_Quoth_SpawnOne ()
 	const FnFrame frame (fnum::VR_Quoth_SpawnOne);
 	int m, oself;
 	// m = spawn();
-	m = QBUILTINI(qb::spawn);
+	m = bi::spawn ().ofs ();
 	// m.classname = self.spawnclassname;
 	Ent (m).set (&qfields::classname, E(G->self)->spawnclassname);
 	// m.angles = self.angles;
@@ -538,7 +526,7 @@ void VR_Quoth_SpawnOne ()
 	// m.spawnflags = self.spawnflags;
 	Ent (m).set (&qfields::spawnflags, E(G->self)->spawnflags);
 	// setorigin(m, self.origin);
-	QBUILTIN(qb::setorigin, m, E(G->self)->origin);
+	bi::setorigin (Ent (m), E(G->self)->origin);
 	// oself = self;
 	oself = G->self.ofs ();
 	// self = m;
@@ -612,7 +600,7 @@ void info_multispawn ()
 	if (!self->spawnfunction)
 	{
 		// remove(self); // (its monster unknown: the engine said which)
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -649,7 +637,7 @@ void func_hordespawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_hordespawn);
 	// void() func_hordespawn = { info_multispawn(); };
-	QCPP_CALL(838025, 0, qct::info_multispawn);
+	qc::info_multispawn ();
 }
 
 // vr_quoth.qc:250
@@ -711,7 +699,7 @@ void ad_misc_biobox_l ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_biobox_l);
 	// void() ad_misc_biobox_l = { ad_misc_explobox(); };
-	QCPP_CALL(838047, 0, qct::ad_misc_explobox);
+	qc::ad_misc_explobox ();
 }
 
 // vr_quoth.qc:262
@@ -720,7 +708,7 @@ void ad_misc_biobox_s ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_biobox_s);
 	// void() ad_misc_biobox_s = { ad_misc_explobox2(); };
-	QCPP_CALL(838049, 0, qct::ad_misc_explobox2);
+	qc::ad_misc_explobox2 ();
 }
 
 // vr_quoth.qc:263
@@ -729,7 +717,7 @@ void ad_misc_plasmabox_l ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_plasmabox_l);
 	// void() ad_misc_plasmabox_l = { ad_misc_explobox(); };
-	QCPP_CALL(838051, 0, qct::ad_misc_explobox);
+	qc::ad_misc_explobox ();
 }
 
 // vr_quoth.qc:264
@@ -738,7 +726,7 @@ void ad_misc_plasmabox_s ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_plasmabox_s);
 	// void() ad_misc_plasmabox_s = { ad_misc_explobox2(); };
-	QCPP_CALL(838053, 0, qct::ad_misc_explobox2);
+	qc::ad_misc_explobox2 ();
 }
 
 // vr_quoth.qc:268
@@ -781,7 +769,7 @@ void ad_info_command_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_command_spawn);
 	// void() ad_info_command_spawn = { ad_info_command(); };
-	QCPP_CALL(838073, 0, qct::ad_info_command);
+	qc::ad_info_command ();
 }
 
 // vr_quoth.qc:277

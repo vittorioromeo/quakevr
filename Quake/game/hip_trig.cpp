@@ -21,10 +21,6 @@ constexpr int velocity_y = 17;
 } // namespace fld
 namespace qb
 {
-constexpr int precache_sound = 18;
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int localcmd = 39;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +41,7 @@ constexpr int trigger_waterfall = 7114;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -155,7 +152,7 @@ void keytrigger_touch ()
 	// activator = other;
 	G->activator = G->other;
 	// keytrigger_use();
-	QCPP_CALL(378276, 0, qct::keytrigger_use);
+	qc::keytrigger_use ();
 	// };
 }
 
@@ -187,9 +184,9 @@ void trigger_usekey ()
 	{
 	case 0:
 		// precache_sound("doors/medtry.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55514, "doors/medtry.wav"));
+		bi::precache_sound (QSTRS(55514, "doors/medtry.wav"));
 		// precache_sound("doors/meduse.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55515, "doors/meduse.wav"));
+		bi::precache_sound (QSTRS(55515, "doors/meduse.wav"));
 		// self.noise3 = "doors/medtry.wav";
 		self.set (&qfields::noise3, game::Str (QSTR(55514, "doors/medtry.wav")));
 		// self.noise4 = "doors/meduse.wav";
@@ -198,9 +195,9 @@ void trigger_usekey ()
 		break;
 	case 1:
 		// precache_sound("doors/runetry.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55512, "doors/runetry.wav"));
+		bi::precache_sound (QSTRS(55512, "doors/runetry.wav"));
 		// precache_sound("doors/runeuse.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55513, "doors/runeuse.wav"));
+		bi::precache_sound (QSTRS(55513, "doors/runeuse.wav"));
 		// self.noise3 = "doors/runetry.wav";
 		self.set (&qfields::noise3, game::Str (QSTR(55512, "doors/runetry.wav")));
 		// self.noise4 = "doors/runeuse.wav";
@@ -209,9 +206,9 @@ void trigger_usekey ()
 		break;
 	case 2:
 		// precache_sound("doors/basetry.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55510, "doors/basetry.wav"));
+		bi::precache_sound (QSTRS(55510, "doors/basetry.wav"));
 		// precache_sound("doors/baseuse.wav");
-		QBUILTIN(qb::precache_sound, QSTR(55511, "doors/baseuse.wav"));
+		bi::precache_sound (QSTRS(55511, "doors/baseuse.wav"));
 		// self.noise3 = "doors/basetry.wav";
 		self.set (&qfields::noise3, game::Str (QSTR(55510, "doors/basetry.wav")));
 		// self.noise4 = "doors/baseuse.wav";
@@ -220,7 +217,7 @@ void trigger_usekey ()
 		// dprint("no worldtype set!\n");
 		break;
 	default:
-		QBUILTIN(qb::dprint, QSTR(56701, "no worldtype set!\n"));
+		bi::dprint (QSTRS(56701, "no worldtype set!\n"));
 		// if(self.spawnflags & USE_GOLD_KEY)
 		break;
 	}
@@ -261,7 +258,7 @@ void remove_touch ()
 	// other.model = "";
 	Ent (G->other).set (&qfields::model, game::Str (QSTR(53425, "")));
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -367,7 +364,7 @@ void trigger_command_use ()
 	if (QI(QCPP_SNE(self->message, I(616))))
 	{
 		// localcmd(self.message);
-		QBUILTIN(qb::localcmd, self->message.bits ());
+		bi::localcmd (self->message);
 	}
 	// };
 }
@@ -428,7 +425,7 @@ void trigger_decoy_use ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}

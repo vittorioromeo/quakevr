@@ -33,6 +33,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "common.h"
 #include "zone.h"
 #include "mathlib.h"
+#include "pr_bicore.h" /* QVR (qcidiom8): the PFC_* value cores below */
 #include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
@@ -198,9 +199,18 @@ Writes new values for v_forward, v_up, and v_right based on angles
 makevectors(vector)
 ==============
 */
+// QVR (qcidiom8): the value cores of the hottest builtins, PFC_* (Quake/game/game_bicore.h: the game's bi:: wrappers
+// call them without the OFS_PARM stores); the PF_* reads its parameters into its core and writes the result to
+// OFS_RETURN. A core copies its vector arguments first: the game passes references that may be the entity's own fields.
+void PFC_makevectors (const float *angles)
+{
+	vec3_t a;
+	VectorCopy (angles, a);
+	AngleVectors (a, pr_global_struct->v_forward, pr_global_struct->v_right, pr_global_struct->v_up);
+}
 static void PF_makevectors (void)
 {
-	AngleVectors (G_VECTOR(OFS_PARM0), pr_global_struct->v_forward, pr_global_struct->v_right, pr_global_struct->v_up);
+	PFC_makevectors (G_VECTOR(OFS_PARM0));
 }
 
 /*
@@ -217,15 +227,17 @@ teleported.
 setorigin (entity, origin)
 =================
 */
-static void PF_setorigin (void)
+void PFC_setorigin (int ent, const float *org)
 {
 	edict_t	*e;
-	float	*org;
 
-	e = G_EDICT(OFS_PARM0);
-	org = G_VECTOR(OFS_PARM1);
+	e = PROG_TO_EDICT(ent);
 	VectorCopy (org, e->v.origin);
 	SV_LinkEdict (e, false);
+}
+static void PF_setorigin (void)
+{
+	PFC_setorigin (G_INT(OFS_PARM0), G_VECTOR(OFS_PARM1));
 }
 
 
@@ -312,15 +324,17 @@ the size box is rotated by the current angle
 setsize (entity, minvector, maxvector)
 =================
 */
+void PFC_setsize (int ent, const float *minvec, const float *maxvec)
+{
+	vec3_t	mn, mx;
+
+	VectorCopy (minvec, mn);
+	VectorCopy (maxvec, mx);
+	SetMinMaxSize (PROG_TO_EDICT(ent), mn, mx, false);
+}
 static void PF_setsize (void)
 {
-	edict_t	*e;
-	float	*minvec, *maxvec;
-
-	e = G_EDICT(OFS_PARM0);
-	minvec = G_VECTOR(OFS_PARM1);
-	maxvec = G_VECTOR(OFS_PARM2);
-	SetMinMaxSize (e, minvec, maxvec, false);
+	PFC_setsize (G_INT(OFS_PARM0), G_VECTOR(OFS_PARM1), G_VECTOR(OFS_PARM2));
 }
 
 
@@ -511,12 +525,9 @@ PF_vectoyaw
 float vectoyaw(vector)
 =================
 */
-static void PF_vectoyaw (void)
+float PFC_vectoyaw (const float *value1)
 {
-	float	*value1;
 	float	yaw;
-
-	value1 = G_VECTOR(OFS_PARM0);
 
 	if (value1[1] == 0 && value1[0] == 0)
 		yaw = 0;
@@ -527,7 +538,11 @@ static void PF_vectoyaw (void)
 			yaw += 360;
 	}
 
-	G_FLOAT(OFS_RETURN) = yaw;
+	return yaw;
+}
+static void PF_vectoyaw (void)
+{
+	G_FLOAT(OFS_RETURN) = PFC_vectoyaw (G_VECTOR(OFS_PARM0));
 }
 
 
@@ -538,13 +553,10 @@ PF_vectoangles
 vector vectoangles(vector)
 =================
 */
-static void PF_vectoangles (void)
+void PFC_vectoangles (const float *value1, float *out)
 {
-	float	*value1;
 	float	forward;
 	float	yaw, pitch;
-
-	value1 = G_VECTOR(OFS_PARM0);
 
 	if (value1[1] == 0 && value1[0] == 0)
 	{
@@ -566,9 +578,17 @@ static void PF_vectoangles (void)
 			pitch += 360;
 	}
 
-	G_FLOAT(OFS_RETURN+0) = pitch;
-	G_FLOAT(OFS_RETURN+1) = yaw;
-	G_FLOAT(OFS_RETURN+2) = 0;
+	out[0] = pitch;
+	out[1] = yaw;
+	out[2] = 0;
+}
+static void PF_vectoangles (void)
+{
+	vec3_t	v, r;
+
+	VectorCopy (G_VECTOR(OFS_PARM0), v);
+	PFC_vectoangles (v, r);
+	VectorCopy (r, G_VECTOR(OFS_RETURN));
 }
 
 /*
@@ -753,18 +773,18 @@ if the tryents flag is set.
 traceline (vector1, vector2, tryents)
 =================
 */
-static void PF_traceline (void)
+void PFC_traceline (const float *a, const float *b, float nomonsters_f, int entofs)
 {
-	float	*v1, *v2;
+	vec3_t	v1, v2;
 	trace_t	trace;
 	int	nomonsters;
 	edict_t	*ent;
 	int	lagcomp; // QVR
 
-	v1 = G_VECTOR(OFS_PARM0);
-	v2 = G_VECTOR(OFS_PARM1);
-	nomonsters = G_FLOAT(OFS_PARM2);
-	ent = G_EDICT(OFS_PARM3);
+	VectorCopy (a, v1);
+	VectorCopy (b, v2);
+	nomonsters = nomonsters_f;
+	ent = PROG_TO_EDICT(entofs);
 
 	/* FIXME FIXME FIXME: Why do we hit this with certain progs.dat ?? */
 	if (developer.value) {
@@ -800,6 +820,10 @@ static void PF_traceline (void)
 		pr_global_struct->trace_ent = EDICT_TO_PROG(trace.ent);
 	else
 		pr_global_struct->trace_ent = EDICT_TO_PROG(qcvm->edicts);
+}
+static void PF_traceline (void)
+{
+	PFC_traceline (G_VECTOR(OFS_PARM0), G_VECTOR(OFS_PARM1), G_FLOAT(OFS_PARM2), G_INT(OFS_PARM3));
 }
 
 /*
@@ -900,7 +924,7 @@ name checkclient ()
 */
 #define	MAX_CHECK	16
 static int c_invis, c_notvis;
-static void PF_checkclient (void)
+int PFC_checkclient (void)
 {
 	edict_t	*ent, *self;
 	mleaf_t	*leaf;
@@ -917,10 +941,7 @@ static void PF_checkclient (void)
 // return check if it might be visible
 	ent = EDICT_NUM(sv.lastcheck);
 	if (ent->free || ent->v.health <= 0)
-	{
-		RETURN_EDICT(qcvm->edicts);
-		return;
-	}
+		return EDICT_TO_PROG(qcvm->edicts);
 
 // if current entity can't possibly see the check entity, return 0
 	self = PROG_TO_EDICT(pr_global_struct->self);
@@ -930,13 +951,16 @@ static void PF_checkclient (void)
 	if ( (l < 0) || !(checkpvs[l>>3] & (1 << (l & 7))) )
 	{
 		c_notvis++;
-		RETURN_EDICT(qcvm->edicts);
-		return;
+		return EDICT_TO_PROG(qcvm->edicts);
 	}
 
 // might be able to see it
 	c_invis++;
-	RETURN_EDICT(ent);
+	return EDICT_TO_PROG(ent);
+}
+static void PF_checkclient (void)
+{
+	G_INT(OFS_RETURN) = PFC_checkclient ();
 }
 
 //============================================================================
@@ -1029,9 +1053,16 @@ findradius (origin, radius)
 */
 // QVR: vr/vr_findradius.cpp: the same walk, or on a big map the area grid with the edicts changed since they were
 // linked: the same chain either way, in the same order.
+int PFC_findradius (const float *org, float rad)
+{
+	vec3_t	o;
+
+	VectorCopy (org, o);
+	return EDICT_TO_PROG(VR_FindRadius (o, rad));
+}
 static void PF_findradius (void)
 {
-	RETURN_EDICT(VR_FindRadius (G_VECTOR(OFS_PARM0), G_FLOAT(OFS_PARM1)));
+	G_INT(OFS_RETURN) = PFC_findradius (G_VECTOR(OFS_PARM0), G_FLOAT(OFS_PARM1));
 }
 
 /*
@@ -1074,35 +1105,34 @@ static void PF_vtos (void)
 	G_INT(OFS_RETURN) = PR_SetEngineString(s);
 }
 
+int PFC_spawn (void)
+{
+	return EDICT_TO_PROG(ED_Alloc());
+}
 static void PF_Spawn (void)
 {
-	edict_t	*ed;
-
-	ed = ED_Alloc();
-
-	RETURN_EDICT(ed);
+	G_INT(OFS_RETURN) = PFC_spawn ();
 }
 
+void PFC_remove (int ent)
+{
+	ED_Free (PROG_TO_EDICT(ent));
+}
 static void PF_Remove (void)
 {
-	edict_t	*ed;
-
-	ed = G_EDICT(OFS_PARM0);
-	ED_Free (ed);
+	PFC_remove (G_INT(OFS_PARM0));
 }
 
 
 // entity (entity start, .string field, string match) find = #5;
-static void PF_Find (void)
+int PFC_find (int start, int f, int match)
 {
 	int		e;
-	int		f;
 	const char	*s, *t;
 	edict_t	*ed;
 
-	e = G_EDICTNUM(OFS_PARM0);
-	f = G_INT(OFS_PARM1);
-	s = G_STRING(OFS_PARM2);
+	e = NUM_FOR_EDICT(PROG_TO_EDICT(start));
+	s = PR_GetString(match);
 	if (!s)
 		PR_RunError ("PF_Find: bad search string");
 
@@ -1110,10 +1140,7 @@ static void PF_Find (void)
 	{
 		const int found = VR_EdictIndex_Find (e, f, s);
 		if (found >= 0)
-		{
-			RETURN_EDICT(EDICT_NUM(found));
-			return;
-		}
+			return EDICT_TO_PROG(EDICT_NUM(found));
 	}
 
 	for (e++ ; e < qcvm->num_edicts ; e++)
@@ -1125,13 +1152,14 @@ static void PF_Find (void)
 		if (!t)
 			continue;
 		if (!strcmp(t,s))
-		{
-			RETURN_EDICT(ed);
-			return;
-		}
+			return EDICT_TO_PROG(ed);
 	}
 
-	RETURN_EDICT(qcvm->edicts);
+	return EDICT_TO_PROG(qcvm->edicts);
+}
+static void PF_Find (void)
+{
+	G_INT(OFS_RETURN) = PFC_find (G_INT(OFS_PARM0), G_INT(OFS_PARM1), G_INT(OFS_PARM2));
 }
 
 static void PR_CheckEmptyString (const char *s)
@@ -1227,23 +1255,18 @@ PF_walkmove
 float(float yaw, float dist) walkmove
 ===============
 */
-static void PF_walkmove (void)
+float PFC_walkmove (float yaw, float dist) /* QVR (qcidiom9): the value core */
 {
 	edict_t	*ent;
-	float	yaw, dist;
 	vec3_t	move;
 	dfunction_t	*oldf;
 	int	oldself;
+	float	r;
 
 	ent = PROG_TO_EDICT(pr_global_struct->self);
-	yaw = G_FLOAT(OFS_PARM0);
-	dist = G_FLOAT(OFS_PARM1);
 
 	if ( !( (int)ent->v.flags & (FL_ONGROUND|FL_FLY|FL_SWIM) ) )
-	{
-		G_FLOAT(OFS_RETURN) = 0;
-		return;
-	}
+		return 0;
 
 	yaw = yaw * M_PI * 2 / 360;
 
@@ -1255,12 +1278,17 @@ static void PF_walkmove (void)
 	oldf = qcvm->xfunction;
 	oldself = pr_global_struct->self;
 
-	G_FLOAT(OFS_RETURN) = SV_movestep(ent, move, true);
+	r = SV_movestep(ent, move, true);
 
 
 // restore program state
 	qcvm->xfunction = oldf;
 	pr_global_struct->self = oldself;
+	return r;
+}
+static void PF_walkmove (void)
+{
+	G_FLOAT(OFS_RETURN) = PFC_walkmove (G_FLOAT(OFS_PARM0), G_FLOAT(OFS_PARM1));
 }
 
 /*
@@ -1270,14 +1298,14 @@ PF_droptofloor
 void() droptofloor
 ===============
 */
-static void PF_droptofloor (void)
+float PFC_droptofloor (void) /* QVR (qcidiom9): the value core */
 {
 	edict_t		*ent;
 	vec3_t		end;
 	trace_t		trace;
 
-	if (VR_DropToFloor ()) // QVR
-		return;
+	if (VR_DropToFloor ()) // QVR (its value left in OFS_RETURN)
+		return G_FLOAT(OFS_RETURN);
 
 	ent = PROG_TO_EDICT(pr_global_struct->self);
 
@@ -1287,7 +1315,7 @@ static void PF_droptofloor (void)
 	trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, false, ent);
 
 	if (trace.fraction == 1 || trace.allsolid)
-		G_FLOAT(OFS_RETURN) = 0;
+		return 0;
 	else
 	{
 		VectorCopy (trace.endpos, ent->v.origin);
@@ -1295,8 +1323,12 @@ static void PF_droptofloor (void)
 		ent->v.flags = (int)ent->v.flags | FL_ONGROUND;
 		if (trace.ent && !trace.ent->free) // QVR: never a NULL or freed ground (after vkQuake 96dae868)
 			ent->v.groundentity = EDICT_TO_PROG(trace.ent);
-		G_FLOAT(OFS_RETURN) = 1;
+		return 1;
 	}
+}
+static void PF_droptofloor (void)
+{
+	G_FLOAT(OFS_RETURN) = PFC_droptofloor ();
 }
 
 /*
@@ -1367,13 +1399,13 @@ static void PF_ceil (void)
 PF_checkbottom
 =============
 */
+float PFC_checkbottom (int ent) /* QVR (qcidiom9): the value core */
+{
+	return SV_CheckBottom ((edict_t *)((byte *)qcvm->edicts + ent));
+}
 static void PF_checkbottom (void)
 {
-	edict_t	*ent;
-
-	ent = G_EDICT(OFS_PARM0);
-
-	G_FLOAT(OFS_RETURN) = SV_CheckBottom (ent);
+	G_FLOAT(OFS_RETURN) = PFC_checkbottom (G_INT(OFS_PARM0));
 }
 
 /*
@@ -1381,13 +1413,16 @@ static void PF_checkbottom (void)
 PF_pointcontents
 =============
 */
+float PFC_pointcontents (const float *p)
+{
+	vec3_t	v;
+
+	VectorCopy (p, v);
+	return SV_PointContents (v);
+}
 static void PF_pointcontents (void)
 {
-	float	*v;
-
-	v = G_VECTOR(OFS_PARM0);
-
-	G_FLOAT(OFS_RETURN) = SV_PointContents (v);
+	G_FLOAT(OFS_RETURN) = PFC_pointcontents (G_VECTOR(OFS_PARM0));
 }
 
 /*
@@ -1397,27 +1432,25 @@ PF_nextent
 entity nextent(entity)
 =============
 */
-static void PF_nextent (void)
+int PFC_nextent (int start)
 {
 	int		i;
 	edict_t	*ent;
 
-	i = G_EDICTNUM(OFS_PARM0);
+	i = NUM_FOR_EDICT(PROG_TO_EDICT(start));
 	while (1)
 	{
 		i++;
 		if (i == qcvm->num_edicts)
-		{
-			RETURN_EDICT(qcvm->edicts);
-			return;
-		}
+			return EDICT_TO_PROG(qcvm->edicts);
 		ent = EDICT_NUM(i);
 		if (!ent->free)
-		{
-			RETURN_EDICT(ent);
-			return;
-		}
+			return EDICT_TO_PROG(ent);
 	}
+}
+static void PF_nextent (void)
+{
+	G_INT(OFS_RETURN) = PFC_nextent (G_INT(OFS_PARM0));
 }
 
 /*
@@ -1508,6 +1541,10 @@ This was a major timewaster in progs, so it was converted to C
 ==============
 */
 void PF_changeyaw (void)
+{
+	PFC_changeyaw ();
+}
+void PFC_changeyaw (void) /* QVR (qcidiom9): the core (no parameters, no value: only the dispatch saved) */
 {
 	edict_t		*ent;
 	float		ideal, current, move, speed;

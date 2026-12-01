@@ -21,7 +21,6 @@ constexpr int cu_show_hostile = 4307;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -49,6 +48,7 @@ constexpr int cu_W_Attack = 22083;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -126,10 +126,7 @@ void cu_W_Precache ()
 	I(OFS_PARM0) = QSTR(55623, "zombie/z_hit.wav");
 	QCPP_BUILTIN(792239, 1, 18); // precache_sound
 	// precache_model (VR_ModelOr("progs/v_axe2.mdl", "progs/v_axe.mdl"));
-	I(OFS_PARM0) = QSTR(75795, "progs/v_axe2.mdl");
-	I(OFS_PARM1) = QSTR(54087, "progs/v_axe.mdl");
-	QCPP_CALL(792242, 2, qct::VR_ModelOr);
-	F(OFS_PARM0) = F(OFS_RETURN);
+	F(OFS_PARM0) = QF (qc::VR_ModelOr (QSTR(75795, "progs/v_axe2.mdl"), QSTR(54087, "progs/v_axe.mdl")));
 	QCPP_BUILTIN(792244, 1, 19); // precache_model
 	// precache_model ("progs/v_shot.mdl");
 	I(OFS_PARM0) = QSTR(54094, "progs/v_shot.mdl");
@@ -280,8 +277,7 @@ void cu_W_BetterWeapon (int cu_e, float cu_new)
 	t0 = !G->deathmatch;
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::cu_W_RankForWeapon(cu_new);
-		t1 = F(OFS_RETURN);
+		t1 = qc::cu_W_RankForWeapon(cu_new);
 		t1 = t1 < qc::cu_W_RankForWeapon(E(G->self)->weapon);
 	}
 	if (t0 || t1)
@@ -441,9 +437,7 @@ void cu_W_SelectBestWeapon ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_SelectBestWeapon);
 	// cu_W_Select(cu_W_BestWeapon());
-	QCPP_CALL(792453, 0, qct::cu_W_BestWeapon);
-	F(OFS_PARM0) = F(OFS_RETURN);
-	QCPP_CALL(792455, 1, qct::cu_W_Select);
+	qc::cu_W_Select (qc::cu_W_BestWeapon ());
 	// }
 }
 
@@ -842,8 +836,7 @@ void cu_W_ResetWeaponState ()
 	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// self.weaponmodel = VR_ModelOr("progs/v_axe2.mdl", "progs/v_axe.mdl");
-		I(OFS_RETURN) = qc::VR_ModelOr(QSTR(75795, "progs/v_axe2.mdl"), QSTR(54087, "progs/v_axe.mdl"));
-		self.set (&qfields::weaponmodel, game::Str (I(OFS_RETURN)));
+		self.set (&qfields::weaponmodel, game::Str (qc::VR_ModelOr(QSTR(75795, "progs/v_axe2.mdl"), QSTR(54087, "progs/v_axe.mdl"))));
 		// else if (self.weapon == cu_IT_SHOTGUN)
 	}
 	else if (self->weapon == G->TRUE_)
@@ -982,7 +975,7 @@ void cu_W_Attack ()
 		return;
 	}
 	// makevectors (self.v_angle);   // calculate forward angle for velocity
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// if (self.weapon == cu_IT_AXE)
 	if (E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{

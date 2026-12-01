@@ -16,13 +16,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int setmodel = 4;
-constexpr int traceline = 15;
-constexpr int setorigin = 3;
-constexpr int precache_model = 19;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -33,6 +26,8 @@ constexpr int misc_rope = 1773;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -71,7 +66,7 @@ float MG_misc_rope_spawn_models (float cnt)
 		if (QCPP_SEQ(E(self->chain)->classname, QSTR(55458, "misc_rope_segment")))
 		{
 			// remove(self.chain);
-			QBUILTIN(qb::remove, self->chain.bits ());
+			bi::remove (self->chain);
 		}
 		// self.chain = e;
 		self.set (&qfields::chain, Ent (e));
@@ -85,7 +80,7 @@ float MG_misc_rope_spawn_models (float cnt)
 		frame.loop ();
 		if (!(cnt > self->count)) break;
 		// e = spawn();
-		e = QBUILTINI(qb::spawn);
+		e = bi::spawn ().ofs ();
 		// e.classname = "misc_rope_segment";
 		Ent (e).set (&qfields::classname, game::Str (QSTR(55458, "misc_rope_segment")));
 		// e.solid = SOLID_NOT;
@@ -95,9 +90,9 @@ float MG_misc_rope_spawn_models (float cnt)
 		// e.movetype = MOVETYPE_NONE;
 		Ent (e).set (&qfields::movetype, 0.0f);
 		// setsize(e, '-4 -4 0', '4 4 128');
-		QBUILTIN(qb::setsize, e, glm::vec3(-4.0f, -4.0f, 0.0f), glm::vec3(4.0f, 4.0f, 128.0f));
+		bi::setsize (Ent (e), glm::vec3(-4.0f, -4.0f, 0.0f), glm::vec3(4.0f, 4.0f, 128.0f));
 		// setmodel(e, misc_rope_mdl);
-		QBUILTIN(qb::setmodel, e, G->misc_rope_mdl);
+		bi::setmodel (Ent (e), Str (G->misc_rope_mdl));
 		// e.frame = 3;
 		Ent (e).set (&qfields::frame, 3.0f);
 		// e.skin = self.skin;
@@ -124,11 +119,11 @@ void MG_misc_rope_tick (float)
 	int e;
 	glm::vec3 top_pos, sz;
 	// traceline(self.oldorigin, self.oldorigin + tdist, TRUE, self);
-	QBUILTIN(qb::traceline, self->oldorigin, self->oldorigin + G->tdist, G->TRUE_, G->self);
+	bi::traceline (self->oldorigin, self->oldorigin + G->tdist, G->TRUE_, G->self);
 	// top_pos = trace_endpos;
 	top_pos = G->trace_endpos;
 	// traceline(self.oldorigin, self.oldorigin - tdist, TRUE, self);
-	QBUILTIN(qb::traceline, self->oldorigin, self->oldorigin - G->tdist, G->TRUE_, G->self);
+	bi::traceline (self->oldorigin, self->oldorigin - G->tdist, G->TRUE_, G->self);
 	// float dist = vlen(trace_endpos - top_pos);
 	dist = qbi::vlen(G->trace_endpos - top_pos);
 	// float num_segments = floor(dist / 32);
@@ -145,7 +140,7 @@ void MG_misc_rope_tick (float)
 		frame.loop ();
 		if (!(num_models > 0.0f)) break;
 		// setorigin(e, trace_endpos);
-		QBUILTIN(qb::setorigin, e, G->trace_endpos);
+		bi::setorigin (Ent (e), G->trace_endpos);
 		// trace_endpos += '0 0 128';
 		G->trace_endpos = G->trace_endpos + glm::vec3(0.0f, 0.0f, 128.0f);
 		// e = e.chain;
@@ -157,7 +152,7 @@ void MG_misc_rope_tick (float)
 	}
 	// }
 	// setorigin(self, trace_endpos);
-	QBUILTIN(qb::setorigin, G->self, G->trace_endpos);
+	bi::setorigin (G->self, G->trace_endpos);
 	// self.frame = num_segments;
 	self.set (&qfields::frame, num_segments);
 	// vector sz = '4 4 32';
@@ -165,7 +160,7 @@ void MG_misc_rope_tick (float)
 	// sz_z = 32 * (num_segments + 1);
 	sz.z = 32.0f * (num_segments + 1.0f);
 	// setsize(self, '-4 -4 0', sz);
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-4.0f, -4.0f, 0.0f), sz);
+	bi::setsize (G->self, glm::vec3(-4.0f, -4.0f, 0.0f), sz);
 	// }
 }
 
@@ -183,9 +178,9 @@ void misc_rope ()
 		return;
 	}
 	// precache_model(misc_rope_mdl);
-	QBUILTIN(qb::precache_model, G->misc_rope_mdl);
+	bi::precache_model (Str (G->misc_rope_mdl));
 	// setmodel(self, misc_rope_mdl);
-	QBUILTIN(qb::setmodel, G->self, G->misc_rope_mdl);
+	bi::setmodel (G->self, Str (G->misc_rope_mdl));
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// self.count = 0;
@@ -197,7 +192,7 @@ void misc_rope ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setsize(self, '-4 -4 0', '4 4 32');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-4.0f, -4.0f, 0.0f), glm::vec3(4.0f, 4.0f, 32.0f));
+	bi::setsize (G->self, glm::vec3(-4.0f, -4.0f, 0.0f), glm::vec3(4.0f, 4.0f, 32.0f));
 	// self.MG_tick = MG_misc_rope_tick;
 	self.set (&qfields::MG_tick, G->MG_misc_rope_tick);
 	// MG_RegisterFrameTickEntity(self);

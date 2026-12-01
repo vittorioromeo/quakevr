@@ -22,16 +22,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int sprintf = 65;
-constexpr int traceline = 15;
-constexpr int localcmd = 39;
-constexpr int nextent = 41;
-constexpr int setorigin = 3;
-constexpr int ftos = 23;
-constexpr int cvar_set = 49;
-constexpr int makevectors = 2;
-constexpr int strcat = 9630;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -46,6 +36,8 @@ constexpr int VR_AGX_Frame = 21287;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -183,7 +175,7 @@ void ArraySet_vr_agx_pool (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -277,7 +269,7 @@ void ArraySet_vr_agx_xs0 (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -354,7 +346,7 @@ void ArrayGet_vr_agx_xs0 (float __indexg)
 			QCPP_RETURNG(g::vr_agx_xs0 + 13); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 14.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 14.0f));
 	QCPP_RETURNG(g::vr_agx_xs0 + 13); return;
 }
 
@@ -467,7 +459,7 @@ void ArrayGet_vr_agx_pool (float __indexg)
 			QCPP_RETURNG(g::vr_agx_pool + 19); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 20.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 20.0f));
 	QCPP_RETURNG(g::vr_agx_pool + 19); return;
 }
 
@@ -608,7 +600,7 @@ float VR_AGX_Blocked ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGX_Blocked);
 	// traceline(vr_agx_boxc, vr_agx_boxc - '0 0 200', TRUE, vr_agt_player);
-	QBUILTIN(qb::traceline, G->vr_agx_boxc, G->vr_agx_boxc - glm::vec3(0.0f, 0.0f, 200.0f), G->TRUE_, G->vr_agt_player);
+	bi::traceline (G->vr_agx_boxc, G->vr_agx_boxc - glm::vec3(0.0f, 0.0f, 200.0f), G->TRUE_, G->vr_agt_player);
 	// return trace_ent.classname == "func_qvr_brush";
 	return QCPP_SEQ(E(G->trace_ent)->classname, QSTR(73948, "func_qvr_brush"));
 }
@@ -634,7 +626,7 @@ void VR_AGX_Box (float lo, float hi, float top, float depth)
 	// vr_agx_boxc_z = b_z + 40;
 	G->vr_agx_boxc.z = b.z + 40.0f;
 	// localcmd(sprintf("vr_brush_box %v %v\n", a, b));
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73949, "vr_brush_box %v %v\n"), a, b));
+	bi::localcmd (bi::sprintf (QSTRS(73949, "vr_brush_box %v %v\n"), a, b));
 	// };
 }
 
@@ -647,7 +639,7 @@ float VR_AGX_InFlight (int g_)
 	float t2 = F(87718); // (read before written on a path: the VM's slot)
 	int e, t0;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -675,7 +667,7 @@ float VR_AGX_InFlight (int g_)
 			return G->TRUE_;
 		}
 		// e = nextent(e);
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// return FALSE;
@@ -690,17 +682,16 @@ void VR_AGX_End ()
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
 	// localcmd("vr_brush_delete all\n");
-	QBUILTIN(qb::localcmd, QSTR(73950, "vr_brush_delete all\n"));
+	bi::localcmd (QSTRS(73950, "vr_brush_delete all\n"));
 	// setorigin(vr_agt_player, vr_agx_start);
-	QBUILTIN(qb::setorigin, G->vr_agt_player, G->vr_agx_start);
+	bi::setorigin (G->vr_agt_player, G->vr_agx_start);
 	// cvar_set("vr_agrunt_aim_exposed", ftos(vr_agx_keep));
-	QBUILTIN(qb::ftos, G->vr_agx_keep);
-	QBUILTIN(qb::cvar_set, QSTR(51225, "vr_agrunt_aim_exposed"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51225, "vr_agrunt_aim_exposed"), Str (QI (bi::ftos (G->vr_agx_keep).bits ())));
 	// vr_agx_tr_n / max(0.1, vr_agx_tr_secs), vr_agx_tr_n, vr_agx_tr_secs));
 	F(OFS_RETURN) = qbi::max_(0.100000001f, G->vr_agx_tr_secs);
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73951, "expose: the looks' traces %.1f a second per armed grunt (%g ..."), G->vr_agx_tr_n / F(OFS_RETURN), G->vr_agx_tr_n, G->vr_agx_tr_secs)));
+	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73951, "expose: the looks' traces %.1f a second per armed grunt (%g ..."), G->vr_agx_tr_n / F(OFS_RETURN), G->vr_agx_tr_n, G->vr_agx_tr_secs).bits ()));
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
 }
 
@@ -722,7 +713,7 @@ void VR_AGX_Frame ()
 		// vr_agx_start = p.origin;
 		G->vr_agx_start = E(p)->origin;
 		// makevectors(p.angles);
-		QBUILTIN(qb::makevectors, E(p)->angles);
+		bi::makevectors (E(p)->angles);
 		// vr_agx_fw = v_forward;
 		G->vr_agx_fw = G->v_forward;
 		// vr_agx_fw_z = 0;
@@ -769,19 +760,19 @@ void VR_AGX_Frame ()
 			ternary = E(p)->view_ofs.z;
 		}
 		F(OFS_RETURN) = qc::VR_AGT_Kind();
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73953, "expose: yaw %.1f, your box %v..%v, eyes %.1f, headset %.1f o..."), E(p)->angles.y, E(p)->mins, E(p)->maxs, E(p)->view_ofs.z, ternary, F(OFS_RETURN))));
+		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73953, "expose: yaw %.1f, your box %v..%v, eyes %.1f, headset %.1f o..."), E(p)->angles.y, E(p)->mins, E(p)->maxs, E(p)->view_ofs.z, ternary, F(OFS_RETURN)).bits ()));
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 	}
 	// setorigin(p, vr_agx_start); // (you held in place: its shots' knock-back)
-	QBUILTIN(qb::setorigin, p, G->vr_agx_start);
+	bi::setorigin (Ent (p), G->vr_agx_start);
 	// p.velocity = '0 0 0';
 	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(g)
 	if (g_)
 	{
 		// setorigin(g, vr_agx_spot); // (it too: its fighting distance's steps)
-		QBUILTIN(qb::setorigin, g_, G->vr_agx_spot);
+		bi::setorigin (Ent (g_), G->vr_agx_spot);
 		// g.velocity = '0 0 0';
 		Ent (g_).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// if(vr_agt_step == 4)
@@ -800,7 +791,7 @@ void VR_AGX_Frame ()
 		// vr_agt_grunt = world;
 		G->vr_agt_grunt = G->world;
 		// localcmd("vr_brush_delete all\n");
-		QBUILTIN(qb::localcmd, QSTR(73950, "vr_brush_delete all\n"));
+		bi::localcmd (QSTRS(73950, "vr_brush_delete all\n"));
 		// vr_agx_t0 = time;
 		G->vr_agx_t0 = G->time;
 		// vr_agt_step = 2;
@@ -827,14 +818,13 @@ void VR_AGX_Frame ()
 			return;
 		}
 		// cvar_set("vr_agrunt_aim_exposed", ftos(vr_agx_mode));
-		QBUILTIN(qb::ftos, G->vr_agx_mode);
-		QBUILTIN(qb::cvar_set, QSTR(51225, "vr_agrunt_aim_exposed"), F(OFS_RETURN));
+		bi::cvar_set (QSTRS(51225, "vr_agrunt_aim_exposed"), Str (QI (bi::ftos (G->vr_agx_mode).bits ())));
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGX_Wid(vr_agx_w), 300);
 		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGX_Wid(G->vr_agx_w), 300.0f));
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// traceline(g.origin, g.origin - '0 0 512', TRUE, g);
-		QBUILTIN(qb::traceline, E(g_)->origin, E(g_)->origin - glm::vec3(0.0f, 0.0f, 512.0f), G->TRUE_, g_);
+		bi::traceline (E(g_)->origin, E(g_)->origin - glm::vec3(0.0f, 0.0f, 512.0f), G->TRUE_, Ent (g_));
 		// vr_agx_spot = trace_endpos - '0 0 1' * g.mins_z + '0 0 0.25'; // (held on the floor under it)
 		G->vr_agx_spot = (G->trace_endpos - (glm::vec3(0.0f, 0.0f, 1.0f) * E(g_)->mins.z)) + glm::vec3(0.0f, 0.0f, 0.25f);
 		// VR_AGT_Hunt(g);
@@ -990,8 +980,8 @@ void VR_AGX_Frame ()
 			{
 				// parts = strcat(parts, sprintf(" %s %g", VR_AGX_PartName(i), n));
 				I(OFS_RETURN) = qc::VR_AGX_PartName(i);
-				QBUILTIN(qb::sprintf, QSTR(73961, " %s %g"), F(OFS_RETURN), n);
-				parts = QBUILTINI(qb::strcat, parts, F(OFS_RETURN));
+				bi::sprintf (QSTRS(73961, " %s %g"), F(OFS_RETURN), n);
+				parts = bi::strcat (Str (parts), Str (QI (F(OFS_RETURN)))).id ();
 				// aimed = aimed + n;
 				aimed = aimed + n;
 				// if(i == 1) { chest = n; }
@@ -1017,12 +1007,12 @@ void VR_AGX_Frame ()
 		{
 			ternary_77511 = QSTR(61430, "old");
 		}
-		what = QBUILTINI(qb::sprintf, QSTR(73962, "expose: %s, %s, %s: "), t0, t2, ternary_77511);
+		what = bi::sprintf (QSTRS(73962, "expose: %s, %s, %s: "), t0, t2, ternary_77511).id ();
 		// 100 * hits / max(1, shots), held, parts));
 		t0 = 100.0f * hits;
 		t0 = t0 / qbi::max_(1.0f, shots);
-		QBUILTIN(qb::sprintf, QSTR(73963, "shots %g, hits %g (%.0f%%), held %g, aimed at:%s"), shots, hits, t0, held, parts);
-		what = QBUILTINI(qb::strcat, what, F(OFS_RETURN));
+		bi::sprintf (QSTRS(73963, "shots %g, hits %g (%.0f%%), held %g, aimed at:%s"), shots, hits, t0, held, parts);
+		what = bi::strcat (Str (what), Str (QI (F(OFS_RETURN)))).id ();
 		// float pool = vr_agx_case * 4 + vr_agx_mode * 2;
 		pool = (G->vr_agx_case * 4.0f) + (G->vr_agx_mode * 2.0f);
 		// vr_agx_pool[pool] = vr_agx_pool[pool] + shots;
@@ -1155,7 +1145,7 @@ void VR_AGX_Frame ()
 				t2 = 100.0f * oldHit;
 				t3 = F(OFS_RETURN);
 				qc::ArrayGet_vr_agx_pool(i * 4.0f);
-				qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73965, "expose: %s, all guns: hits %.0f%% of %g shots, before %.0f%%..."), t1, t0, t3, t2, F(OFS_RETURN))), pooled);
+				qc::VR_AGT_Check(QI(bi::sprintf (QSTRS(73965, "expose: %s, all guns: hits %.0f%% of %g shots, before %.0f%%..."), t1, t0, t3, t2, F(OFS_RETURN)).bits ()), pooled);
 				// }
 				i = i + 1.0f;
 			}

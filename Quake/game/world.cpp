@@ -31,13 +31,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int cvar_set = 49;
-constexpr int precache_sound = 18;
-constexpr int precache_model = 19;
-constexpr int lightstyle = 31;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -52,6 +45,8 @@ constexpr int CopyToBodyQue = 4637;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -302,37 +297,37 @@ void VR_World_Precache ()
 	I(OFS_PARM0) = QSTR(53586, "progs/v_spear.mdl");
 	QCPP_BUILTIN(339539, 1, 19); // precache_model
 	// VR_Chainsaw_Precache(); // VR: the ogres' chainsaw (vr_chainsaw.qc)
-	QCPP_CALL(339540, 0, qct::VR_Chainsaw_Precache);
+	qc::VR_Chainsaw_Precache ();
 	// VR_Crowbar_Precache(); // VR: the crowbar (vr_crowbar.qc)
-	QCPP_CALL(339541, 0, qct::VR_Crowbar_Precache);
+	qc::VR_Crowbar_Precache ();
 	// VR_Toolgun_Precache(); // VR: the toolgun (vr_toolgun.qc)
-	QCPP_CALL(339542, 0, qct::VR_Toolgun_Precache);
+	qc::VR_Toolgun_Precache ();
 	// VR_NailPistol_Precache(); // VR: the nail pistol (vr_nailpistol.qc)
-	QCPP_CALL(339543, 0, qct::VR_NailPistol_Precache);
+	qc::VR_NailPistol_Precache ();
 	// VR_FlareGun_Precache(); // VR: the flare gun (vr_flaregun.qc)
-	QCPP_CALL(339544, 0, qct::VR_FlareGun_Precache);
+	qc::VR_FlareGun_Precache ();
 	// VR_Revolver_Precache(); // VR: the heavy revolver (vr_revolver.qc)
-	QCPP_CALL(339545, 0, qct::VR_Revolver_Precache);
+	qc::VR_Revolver_Precache ();
 	// VR_MG3_Weapons_Precache(); // VR: Dawn of the Machine's weapons, when its data is there (vr_mg3_weapons.qc)
-	QCPP_CALL(339546, 0, qct::VR_MG3_Weapons_Precache);
+	qc::VR_MG3_Weapons_Precache ();
 	// VR_EnemyGuns_Precache(); // VR: the grunts' shotguns and the enforcers' laser rifles (vr_enemyguns.qc)
-	QCPP_CALL(339547, 0, qct::VR_EnemyGuns_Precache);
+	qc::VR_EnemyGuns_Precache ();
 	// VR_Debris_Precache(); // VR: rocks and bricks lying about (vr_debris.qc)
-	QCPP_CALL(339548, 0, qct::VR_Debris_Precache);
+	qc::VR_Debris_Precache ();
 	// VR_Bayonet_Precache(); // VR: the bayonet (vr_bayonet.qc: a prop on its own; the shotguns' attachment)
-	QCPP_CALL(339549, 0, qct::VR_Bayonet_Precache);
+	qc::VR_Bayonet_Precache ();
 	// VR_SmallGib_Precache(); // VR: small gibs' squishes (vr_smallgibs.qc)
-	QCPP_CALL(339550, 0, qct::VR_SmallGib_Precache);
+	qc::VR_SmallGib_Precache ();
 	// VR_Crates_Precache(); // VR: wooden crates (vr_crates.qc)
-	QCPP_CALL(339551, 0, qct::VR_Crates_Precache);
+	qc::VR_Crates_Precache ();
 	// VR_Reload_Precache(); // VR: immersive reloading's shells and sounds (vr_reload.qc)
-	QCPP_CALL(339552, 0, qct::VR_Reload_Precache);
+	qc::VR_Reload_Precache ();
 	// VR_AGR_Precache(); // VR: armed humanoid replacements' bodies and weapons, when on (vr_armedrepl.qc)
-	QCPP_CALL(339553, 0, qct::VR_AGR_Precache);
+	qc::VR_AGR_Precache ();
 	// VR_AGR_PrecacheArmour(); // VR: the armed kinds' armour debris models and break sounds (vr_armedrepl.qc)
-	QCPP_CALL(339554, 0, qct::VR_AGR_PrecacheArmour);
+	qc::VR_AGR_PrecacheArmour ();
 	// VR_PP_Precache(); // VR: and the player's (vr_playerplates.qc)
-	QCPP_CALL(339555, 0, qct::VR_PP_Precache);
+	qc::VR_PP_Precache ();
 	// };
 }
 
@@ -367,12 +362,12 @@ void worldspawn ()
 	// vr_fire_spots = 0; // QVR: the map's flames, as they spawn (vr_walltorch.qc)
 	G->vr_fire_spots = 0.0f;
 	// cvar_set("vr_recording_clean_map", "0"); // QVR: recording mode is the map's own (info_vr_trailer sets it: vr_trailer.qc)
-	QBUILTIN(qb::cvar_set, QSTR(61164, "vr_recording_clean_map"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(61164, "vr_recording_clean_map"), QSTRS(53525, "0"));
 	// if(mapname == "vrtutorial")
 	if (QCPP_SEQ(G->mapname, QSTR(54064, "vrtutorial")))
 	{
 		// cvar_set("vr_tutorial_started", "1"); // QVR: the tutorial started once: VR starts in the hub from now on
-		QBUILTIN(qb::cvar_set, QSTR(53371, "vr_tutorial_started"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(53371, "vr_tutorial_started"), QSTRS(54853, "1"));
 	}
 	// BotInit();
 	qc::BotInit();
@@ -384,13 +379,13 @@ void worldspawn ()
 	if (QCPP_SEQ(E(G->self)->model, QSTR(61165, "maps/e1m8.bsp")))
 	{
 		// cvar_set("sv_gravity", "100");
-		QBUILTIN(qb::cvar_set, QSTR(51111, "sv_gravity"), QSTR(61166, "100"));
+		bi::cvar_set (QSTRS(51111, "sv_gravity"), QSTRS(61166, "100"));
 		// else
 		// cvar_set("sv_gravity", "800");
 	}
 	else
 	{
-		QBUILTIN(qb::cvar_set, QSTR(51111, "sv_gravity"), QSTR(61167, "800"));
+		bi::cvar_set (QSTRS(51111, "sv_gravity"), QSTRS(61167, "800"));
 		// fog_global_density = world.ideal_yaw;
 	}
 	G->fog_global_density = E(G->world)->ideal_yaw;
@@ -401,320 +396,320 @@ void worldspawn ()
 	// RunePrecache(); // precache the runes
 	qc::RunePrecache();
 	// precache_sound("demon/dland2.wav");        // landing thud
-	QBUILTIN(qb::precache_sound, QSTR(53818, "demon/dland2.wav"));
+	bi::precache_sound (QSTRS(53818, "demon/dland2.wav"));
 	// precache_sound("zombie/z_hit.wav");        // QVR: a ragdoll smashed into a wall or the floor (VR_RagSmash)
-	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// precache_sound("misc/h2ohit1.wav");        // landing splash
-	QBUILTIN(qb::precache_sound, QSTR(61168, "misc/h2ohit1.wav"));
+	bi::precache_sound (QSTRS(61168, "misc/h2ohit1.wav"));
 	// VR_World_Precache(); // VR: Quake VR's own sounds and models every map has (below)
 	qc::VR_World_Precache();
 	// precache_sound("items/itembk2.wav");        // item respawn sound
-	QBUILTIN(qb::precache_sound, QSTR(53877, "items/itembk2.wav"));
+	bi::precache_sound (QSTRS(53877, "items/itembk2.wav"));
 	// precache_sound("player/plyrjmp8.wav");        // player jump
-	QBUILTIN(qb::precache_sound, QSTR(56561, "player/plyrjmp8.wav"));
+	bi::precache_sound (QSTRS(56561, "player/plyrjmp8.wav"));
 	// precache_sound("player/land.wav");            // player landing
-	QBUILTIN(qb::precache_sound, QSTR(53912, "player/land.wav"));
+	bi::precache_sound (QSTRS(53912, "player/land.wav"));
 	// precache_sound("player/land2.wav");        // player hurt landing
-	QBUILTIN(qb::precache_sound, QSTR(56591, "player/land2.wav"));
+	bi::precache_sound (QSTRS(56591, "player/land2.wav"));
 	// precache_sound("player/drown1.wav");        // drowning pain
-	QBUILTIN(qb::precache_sound, QSTR(56801, "player/drown1.wav"));
+	bi::precache_sound (QSTRS(56801, "player/drown1.wav"));
 	// precache_sound("player/drown2.wav");        // drowning pain
-	QBUILTIN(qb::precache_sound, QSTR(56802, "player/drown2.wav"));
+	bi::precache_sound (QSTRS(56802, "player/drown2.wav"));
 	// precache_sound("player/gasp1.wav");        // gasping for air
-	QBUILTIN(qb::precache_sound, QSTR(54521, "player/gasp1.wav"));
+	bi::precache_sound (QSTRS(54521, "player/gasp1.wav"));
 	// precache_sound("player/gasp2.wav");        // taking breath
-	QBUILTIN(qb::precache_sound, QSTR(54522, "player/gasp2.wav"));
+	bi::precache_sound (QSTRS(54522, "player/gasp2.wav"));
 	// precache_sound("player/h2odeath.wav");        // drowning death
-	QBUILTIN(qb::precache_sound, QSTR(56814, "player/h2odeath.wav"));
+	bi::precache_sound (QSTRS(56814, "player/h2odeath.wav"));
 	// precache_sound("misc/talk.wav");            // talk
-	QBUILTIN(qb::precache_sound, QSTR(54050, "misc/talk.wav"));
+	bi::precache_sound (QSTRS(54050, "misc/talk.wav"));
 	// precache_sound("player/teledth1.wav");        // telefrag
-	QBUILTIN(qb::precache_sound, QSTR(56800, "player/teledth1.wav"));
+	bi::precache_sound (QSTRS(56800, "player/teledth1.wav"));
 	// precache_sound("misc/r_tele1.wav");        // teleport sounds
-	QBUILTIN(qb::precache_sound, QSTR(56854, "misc/r_tele1.wav"));
+	bi::precache_sound (QSTRS(56854, "misc/r_tele1.wav"));
 	// precache_sound("misc/r_tele2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56855, "misc/r_tele2.wav"));
+	bi::precache_sound (QSTRS(56855, "misc/r_tele2.wav"));
 	// precache_sound("misc/r_tele3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56856, "misc/r_tele3.wav"));
+	bi::precache_sound (QSTRS(56856, "misc/r_tele3.wav"));
 	// precache_sound("misc/r_tele4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53948, "misc/r_tele4.wav"));
+	bi::precache_sound (QSTRS(53948, "misc/r_tele4.wav"));
 	// precache_sound("misc/r_tele5.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56857, "misc/r_tele5.wav"));
+	bi::precache_sound (QSTRS(56857, "misc/r_tele5.wav"));
 	// precache_sound("weapons/lock4.wav");        // ammo pick up
-	QBUILTIN(qb::precache_sound, QSTR(53947, "weapons/lock4.wav"));
+	bi::precache_sound (QSTRS(53947, "weapons/lock4.wav"));
 	// precache_sound("weapons/pkup.wav");        // weapon up
-	QBUILTIN(qb::precache_sound, QSTR(53931, "weapons/pkup.wav"));
+	bi::precache_sound (QSTRS(53931, "weapons/pkup.wav"));
 	// precache_sound("items/armor1.wav");        // armor up
-	QBUILTIN(qb::precache_sound, QSTR(53900, "items/armor1.wav"));
+	bi::precache_sound (QSTRS(53900, "items/armor1.wav"));
 	// precache_sound("weapons/lhit.wav");        //lightning
-	QBUILTIN(qb::precache_sound, QSTR(57012, "weapons/lhit.wav"));
+	bi::precache_sound (QSTRS(57012, "weapons/lhit.wav"));
 	// precache_sound("weapons/lstart.wav");        //lightning start
-	QBUILTIN(qb::precache_sound, QSTR(57019, "weapons/lstart.wav"));
+	bi::precache_sound (QSTRS(57019, "weapons/lstart.wav"));
 	// precache_sound("items/damage3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53834, "items/damage3.wav"));
+	bi::precache_sound (QSTRS(53834, "items/damage3.wav"));
 	// precache_sound("misc/secret.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56845, "misc/secret.wav"));
+	bi::precache_sound (QSTRS(56845, "misc/secret.wav"));
 	// if(VR_GameUtil_EnableHoneyExtensions())
 	t0 = qc::VR_GameUtil_EnableHoneyExtensions() != 0.0f;
 	if (QI(t0))
 	{
 		// precache_sound("honey/ting1.wav");
-		QBUILTIN(qb::precache_sound, QSTR(61169, "honey/ting1.wav"));
+		bi::precache_sound (QSTRS(61169, "honey/ting1.wav"));
 		// precache_sound("honey/ting2.wav");
-		QBUILTIN(qb::precache_sound, QSTR(61170, "honey/ting2.wav"));
+		bi::precache_sound (QSTRS(61170, "honey/ting2.wav"));
 		// precache_sound("honey/ting3.wav");
-		QBUILTIN(qb::precache_sound, QSTR(61171, "honey/ting3.wav"));
+		bi::precache_sound (QSTRS(61171, "honey/ting3.wav"));
 		// precache_sound("honey/ting4.wav");
-		QBUILTIN(qb::precache_sound, QSTR(61172, "honey/ting4.wav"));
+		bi::precache_sound (QSTRS(61172, "honey/ting4.wav"));
 	}
 	// precache_sound("buttons/switch02.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56436, "buttons/switch02.wav"));
+	bi::precache_sound (QSTRS(56436, "buttons/switch02.wav"));
 	// precache_sound("misc/power.wav");            //lightning for boss
-	QBUILTIN(qb::precache_sound, QSTR(55499, "misc/power.wav"));
+	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
 	// precache_sound("player/gib.wav");            // player gib sound
-	QBUILTIN(qb::precache_sound, QSTR(56829, "player/gib.wav"));
+	bi::precache_sound (QSTRS(56829, "player/gib.wav"));
 	// precache_sound("player/udeath.wav");        // player gib sound
-	QBUILTIN(qb::precache_sound, QSTR(53745, "player/udeath.wav"));
+	bi::precache_sound (QSTRS(53745, "player/udeath.wav"));
 	// precache_sound("player/tornoff2.wav");        // gib sound
-	QBUILTIN(qb::precache_sound, QSTR(55763, "player/tornoff2.wav"));
+	bi::precache_sound (QSTRS(55763, "player/tornoff2.wav"));
 	// precache_sound("player/pain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56805, "player/pain1.wav"));
+	bi::precache_sound (QSTRS(56805, "player/pain1.wav"));
 	// precache_sound("player/pain2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56806, "player/pain2.wav"));
+	bi::precache_sound (QSTRS(56806, "player/pain2.wav"));
 	// precache_sound("player/pain3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56807, "player/pain3.wav"));
+	bi::precache_sound (QSTRS(56807, "player/pain3.wav"));
 	// precache_sound("player/pain4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56808, "player/pain4.wav"));
+	bi::precache_sound (QSTRS(56808, "player/pain4.wav"));
 	// precache_sound("player/pain5.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56809, "player/pain5.wav"));
+	bi::precache_sound (QSTRS(56809, "player/pain5.wav"));
 	// precache_sound("player/pain6.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56810, "player/pain6.wav"));
+	bi::precache_sound (QSTRS(56810, "player/pain6.wav"));
 	// precache_sound("player/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56815, "player/death1.wav"));
+	bi::precache_sound (QSTRS(56815, "player/death1.wav"));
 	// precache_sound("player/death2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56816, "player/death2.wav"));
+	bi::precache_sound (QSTRS(56816, "player/death2.wav"));
 	// precache_sound("player/death3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56817, "player/death3.wav"));
+	bi::precache_sound (QSTRS(56817, "player/death3.wav"));
 	// precache_sound("player/death4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56818, "player/death4.wav"));
+	bi::precache_sound (QSTRS(56818, "player/death4.wav"));
 	// precache_sound("player/death5.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56819, "player/death5.wav"));
+	bi::precache_sound (QSTRS(56819, "player/death5.wav"));
 	// precache_sound("weapons/ax1.wav");            // ax swoosh
-	QBUILTIN(qb::precache_sound, QSTR(54512, "weapons/ax1.wav"));
+	bi::precache_sound (QSTRS(54512, "weapons/ax1.wav"));
 	// precache_sound("player/axhit1.wav");        // ax hit meat
-	QBUILTIN(qb::precache_sound, QSTR(61173, "player/axhit1.wav"));
+	bi::precache_sound (QSTRS(61173, "player/axhit1.wav"));
 	// precache_sound("vr/blade_flesh_in.wav");    // a blade going into flesh, the grapple's hook too
-	QBUILTIN(qb::precache_sound, QSTR(55829, "vr/blade_flesh_in.wav"));
+	bi::precache_sound (QSTRS(55829, "vr/blade_flesh_in.wav"));
 	// precache_sound("vr/blade_flesh_out.wav");   // and pulled out of it
-	QBUILTIN(qb::precache_sound, QSTR(58314, "vr/blade_flesh_out.wav"));
+	bi::precache_sound (QSTRS(58314, "vr/blade_flesh_out.wav"));
 	// precache_sound(QVR_SOUND_AXHIT_VOICE);      // ... a player hit by one, his grunt (his voice: vr_voice)
-	QBUILTIN(qb::precache_sound, G->QVR_SOUND_AXHIT_VOICE_);
+	bi::precache_sound (Str (G->QVR_SOUND_AXHIT_VOICE_));
 	// precache_sound("player/axhit2.wav");        // ax hit world
-	QBUILTIN(qb::precache_sound, QSTR(53747, "player/axhit2.wav"));
+	bi::precache_sound (QSTRS(53747, "player/axhit2.wav"));
 	// precache_sound("player/h2ojump.wav");        // player jumping into water
-	QBUILTIN(qb::precache_sound, QSTR(56590, "player/h2ojump.wav"));
+	bi::precache_sound (QSTRS(56590, "player/h2ojump.wav"));
 	// precache_sound("player/slimbrn2.wav");        // player enter slime
-	QBUILTIN(qb::precache_sound, QSTR(56567, "player/slimbrn2.wav"));
+	bi::precache_sound (QSTRS(56567, "player/slimbrn2.wav"));
 	// precache_sound("player/inh2o.wav");        // player enter water
-	QBUILTIN(qb::precache_sound, QSTR(56566, "player/inh2o.wav"));
+	bi::precache_sound (QSTRS(56566, "player/inh2o.wav"));
 	// precache_sound("player/inlava.wav");        // player enter lava
-	QBUILTIN(qb::precache_sound, QSTR(56565, "player/inlava.wav"));
+	bi::precache_sound (QSTRS(56565, "player/inlava.wav"));
 	// precache_sound("misc/outwater.wav");        // leaving water sound
-	QBUILTIN(qb::precache_sound, QSTR(56564, "misc/outwater.wav"));
+	bi::precache_sound (QSTRS(56564, "misc/outwater.wav"));
 	// precache_sound("player/lburn1.wav");        // lava burn
-	QBUILTIN(qb::precache_sound, QSTR(56803, "player/lburn1.wav"));
+	bi::precache_sound (QSTRS(56803, "player/lburn1.wav"));
 	// precache_sound("player/lburn2.wav");        // lava burn
-	QBUILTIN(qb::precache_sound, QSTR(56804, "player/lburn2.wav"));
+	bi::precache_sound (QSTRS(56804, "player/lburn2.wav"));
 	// precache_sound("misc/water1.wav");            // swimming
-	QBUILTIN(qb::precache_sound, QSTR(56559, "misc/water1.wav"));
+	bi::precache_sound (QSTRS(56559, "misc/water1.wav"));
 	// precache_sound("misc/water2.wav");            // swimming
-	QBUILTIN(qb::precache_sound, QSTR(56560, "misc/water2.wav"));
+	bi::precache_sound (QSTRS(56560, "misc/water2.wav"));
 	// precache_sound("misc/flys.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56820, "misc/flys.wav"));
+	bi::precache_sound (QSTRS(56820, "misc/flys.wav"));
 	// precache_sound("misc/null.wav"); // QVR: stops the flies (VR_Head_StopFlies), a fire's crackle (VR_Burn_Crackle)
-	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+	bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	// precache_sound("ambience/fire1.wav"); // QVR: a burning body's crackle (VR_Burn_Crackle; the wall torches' loop)
-	QBUILTIN(qb::precache_sound, QSTR(55271, "ambience/fire1.wav"));
+	bi::precache_sound (QSTRS(55271, "ambience/fire1.wav"));
 	// precache_sound("misc/shortexp.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61174, "misc/shortexp.wav"));
+	bi::precache_sound (QSTRS(61174, "misc/shortexp.wav"));
 	// precache_sound("misc/longexpl.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61175, "misc/longexpl.wav"));
+	bi::precache_sound (QSTRS(61175, "misc/longexpl.wav"));
 	// precache_sound("misc/foot1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56775, "misc/foot1.wav"));
+	bi::precache_sound (QSTRS(56775, "misc/foot1.wav"));
 	// precache_sound("misc/foot2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56777, "misc/foot2.wav"));
+	bi::precache_sound (QSTRS(56777, "misc/foot2.wav"));
 	// precache_sound("misc/foot3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56779, "misc/foot3.wav"));
+	bi::precache_sound (QSTRS(56779, "misc/foot3.wav"));
 	// precache_sound("misc/foot4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56781, "misc/foot4.wav"));
+	bi::precache_sound (QSTRS(56781, "misc/foot4.wav"));
 	// precache_sound("misc/foot5.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56782, "misc/foot5.wav"));
+	bi::precache_sound (QSTRS(56782, "misc/foot5.wav"));
 	// precache_sound("misc/foot6.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56783, "misc/foot6.wav"));
+	bi::precache_sound (QSTRS(56783, "misc/foot6.wav"));
 	// precache_sound("misc/foot7.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56784, "misc/foot7.wav"));
+	bi::precache_sound (QSTRS(56784, "misc/foot7.wav"));
 	// precache_model("progs/player.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55482, "progs/player.mdl"));
+	bi::precache_model (QSTRS(55482, "progs/player.mdl"));
 	// VR_DeathDoll_Precache(); // (the avatar's own ragdolls, each build's: vr_deathdoll.qc)
 	qc::VR_DeathDoll_Precache();
 	// precache_model("progs/eyes.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56552, "progs/eyes.mdl"));
+	bi::precache_model (QSTRS(56552, "progs/eyes.mdl"));
 	// precache_model("progs/h_player.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53722, "progs/h_player.mdl"));
+	bi::precache_model (QSTRS(53722, "progs/h_player.mdl"));
 	// precache_model("progs/gib1.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53702, "progs/gib1.mdl"));
+	bi::precache_model (QSTRS(53702, "progs/gib1.mdl"));
 	// precache_model("progs/gib2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53703, "progs/gib2.mdl"));
+	bi::precache_model (QSTRS(53703, "progs/gib2.mdl"));
 	// precache_model("progs/gib3.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53704, "progs/gib3.mdl"));
+	bi::precache_model (QSTRS(53704, "progs/gib3.mdl"));
 	// precache_model("progs/s_bubble.spr");    // drowning bubbles
-	QBUILTIN(qb::precache_model, QSTR(56742, "progs/s_bubble.spr"));
+	bi::precache_model (QSTRS(56742, "progs/s_bubble.spr"));
 	// precache_model("progs/s_explod.spr");    // sprite explosion
-	QBUILTIN(qb::precache_model, QSTR(57005, "progs/s_explod.spr"));
+	bi::precache_model (QSTRS(57005, "progs/s_explod.spr"));
 	// precache_model("progs/v_axe.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54087, "progs/v_axe.mdl"));
+	bi::precache_model (QSTRS(54087, "progs/v_axe.mdl"));
 	// precache_model("progs/v_shot.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54094, "progs/v_shot.mdl"));
+	bi::precache_model (QSTRS(54094, "progs/v_shot.mdl"));
 	// precache_model("progs/v_nail.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54100, "progs/v_nail.mdl"));
+	bi::precache_model (QSTRS(54100, "progs/v_nail.mdl"));
 	// precache_model("progs/v_rock.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54108, "progs/v_rock.mdl"));
+	bi::precache_model (QSTRS(54108, "progs/v_rock.mdl"));
 	// precache_model("progs/v_shot2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54097, "progs/v_shot2.mdl"));
+	bi::precache_model (QSTRS(54097, "progs/v_shot2.mdl"));
 	// precache_model("progs/v_nail2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54104, "progs/v_nail2.mdl"));
+	bi::precache_model (QSTRS(54104, "progs/v_nail2.mdl"));
 	// precache_model("progs/v_rock2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54114, "progs/v_rock2.mdl"));
+	bi::precache_model (QSTRS(54114, "progs/v_rock2.mdl"));
 	// precache_model("progs/v_laserg.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54123, "progs/v_laserg.mdl"));
+	bi::precache_model (QSTRS(54123, "progs/v_laserg.mdl"));
 	// precache_model("progs/v_hammer.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54090, "progs/v_hammer.mdl"));
+	bi::precache_model (QSTRS(54090, "progs/v_hammer.mdl"));
 	// precache_model("progs/v_prox.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54112, "progs/v_prox.mdl"));
+	bi::precache_model (QSTRS(54112, "progs/v_prox.mdl"));
 	// precache_model("progs/proxbomb.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54216, "progs/proxbomb.mdl"));
+	bi::precache_model (QSTRS(54216, "progs/proxbomb.mdl"));
 	// precache_model("progs/bolt.mdl");        // for lightning gun
-	QBUILTIN(qb::precache_model, QSTR(55595, "progs/bolt.mdl"));
+	bi::precache_model (QSTRS(55595, "progs/bolt.mdl"));
 	// precache_model("progs/bolt2.mdl");        // for lightning gun
-	QBUILTIN(qb::precache_model, QSTR(61176, "progs/bolt2.mdl"));
+	bi::precache_model (QSTRS(61176, "progs/bolt2.mdl"));
 	// precache_model("progs/bolt3.mdl");        // for boss shock
-	QBUILTIN(qb::precache_model, QSTR(61177, "progs/bolt3.mdl"));
+	bi::precache_model (QSTRS(61177, "progs/bolt3.mdl"));
 	// precache_model("progs/lavaball.mdl");    // for testing
-	QBUILTIN(qb::precache_model, QSTR(56721, "progs/lavaball.mdl"));
+	bi::precache_model (QSTRS(56721, "progs/lavaball.mdl"));
 	// precache_model("progs/lasrspik.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56963, "progs/lasrspik.mdl"));
+	bi::precache_model (QSTRS(56963, "progs/lasrspik.mdl"));
 	// precache_model("progs/missile.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56739, "progs/missile.mdl"));
+	bi::precache_model (QSTRS(56739, "progs/missile.mdl"));
 	// precache_model("progs/grenade.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54214, "progs/grenade.mdl"));
+	bi::precache_model (QSTRS(54214, "progs/grenade.mdl"));
 	// precache_model("progs/spike.mdl");
-	QBUILTIN(qb::precache_model, QSTR(57017, "progs/spike.mdl"));
+	bi::precache_model (QSTRS(57017, "progs/spike.mdl"));
 	// precache_model("progs/s_spike.mdl");
-	QBUILTIN(qb::precache_model, QSTR(57018, "progs/s_spike.mdl"));
+	bi::precache_model (QSTRS(57018, "progs/s_spike.mdl"));
 	// precache_model("progs/backpack.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54033, "progs/backpack.mdl"));
+	bi::precache_model (QSTRS(54033, "progs/backpack.mdl"));
 	// precache_model("progs/zom_gib.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55616, "progs/zom_gib.mdl"));
+	bi::precache_model (QSTRS(55616, "progs/zom_gib.mdl"));
 	// precache_model("progs/v_light.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54119, "progs/v_light.mdl"));
+	bi::precache_model (QSTRS(54119, "progs/v_light.mdl"));
 	// precache_model("progs/hand.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54083, "progs/hand.mdl"));
+	bi::precache_model (QSTRS(54083, "progs/hand.mdl"));
 	// precache_model("progs/wpnbutton.mdl");
-	QBUILTIN(qb::precache_model, QSTR(61178, "progs/wpnbutton.mdl"));
+	bi::precache_model (QSTRS(61178, "progs/wpnbutton.mdl"));
 	// precache_sound("fisthit.wav");        // fist hit world
-	QBUILTIN(qb::precache_sound, QSTR(53746, "fisthit.wav"));
+	bi::precache_sound (QSTRS(53746, "fisthit.wav"));
 	// precache_sound("gunclick.wav");       // out of ammo
-	QBUILTIN(qb::precache_sound, QSTR(54712, "gunclick.wav"));
+	bi::precache_sound (QSTRS(54712, "gunclick.wav"));
 	// precache_sound("forcegrab.wav");      // force grab
-	QBUILTIN(qb::precache_sound, QSTR(54190, "forcegrab.wav"));
+	bi::precache_sound (QSTRS(54190, "forcegrab.wav"));
 	// precache_sound("reload1.wav");        // reload
-	QBUILTIN(qb::precache_sound, QSTR(57261, "reload1.wav"));
+	bi::precache_sound (QSTRS(57261, "reload1.wav"));
 	// precache_sound("enforcer/enfstop.wav");    // shield impact
-	QBUILTIN(qb::precache_sound, QSTR(55590, "enforcer/enfstop.wav"));
+	bi::precache_sound (QSTRS(55590, "enforcer/enfstop.wav"));
 	// precache_sound("items/damage2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54017, "items/damage2.wav"));
+	bi::precache_sound (QSTRS(54017, "items/damage2.wav"));
 	// precache_model("progs/v_lava.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54101, "progs/v_lava.mdl"));
+	bi::precache_model (QSTRS(54101, "progs/v_lava.mdl"));
 	// precache_model("progs/v_lava2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54105, "progs/v_lava2.mdl"));
+	bi::precache_model (QSTRS(54105, "progs/v_lava2.mdl"));
 	// precache_model("progs/v_multi.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54109, "progs/v_multi.mdl"));
+	bi::precache_model (QSTRS(54109, "progs/v_multi.mdl"));
 	// precache_model("progs/v_multi2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54115, "progs/v_multi2.mdl"));
+	bi::precache_model (QSTRS(54115, "progs/v_multi2.mdl"));
 	// precache_model("progs/v_light_plasma.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54120, "progs/v_light_plasma.mdl"));
+	bi::precache_model (QSTRS(54120, "progs/v_light_plasma.mdl"));
 	// precache_model("progs/mervup.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54215, "progs/mervup.mdl"));
+	bi::precache_model (QSTRS(54215, "progs/mervup.mdl"));
 	// precache_model("progs/hook.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55840, "progs/hook.mdl"));
+	bi::precache_model (QSTRS(55840, "progs/hook.mdl"));
 	// precache_model("progs/v_grpple.mdl");
-	QBUILTIN(qb::precache_model, QSTR(54085, "progs/v_grpple.mdl"));
+	bi::precache_model (QSTRS(54085, "progs/v_grpple.mdl"));
 	// if(vr_have_plasma)
 	if (G->vr_have_plasma != 0.0f)
 	{
 		// precache_sound("plasma/explode.wav");
-		QBUILTIN(qb::precache_sound, QSTR(61179, "plasma/explode.wav"));
+		bi::precache_sound (QSTRS(61179, "plasma/explode.wav"));
 		// precache_sound("plasma/flight.wav");
-		QBUILTIN(qb::precache_sound, QSTR(61180, "plasma/flight.wav"));
+		bi::precache_sound (QSTRS(61180, "plasma/flight.wav"));
 		// precache_sound("plasma/fire.wav");
-		QBUILTIN(qb::precache_sound, QSTR(61181, "plasma/fire.wav"));
+		bi::precache_sound (QSTRS(61181, "plasma/fire.wav"));
 		// precache_model("progs/plasma.mdl");
-		QBUILTIN(qb::precache_model, QSTR(53429, "progs/plasma.mdl"));
+		bi::precache_model (QSTRS(53429, "progs/plasma.mdl"));
 	}
 	// if(vr_have_shield)
 	if (G->vr_have_shield != 0.0f)
 	{
 		// precache_sound("shield/hit.wav");
-		QBUILTIN(qb::precache_sound, QSTR(61182, "shield/hit.wav"));
+		bi::precache_sound (QSTRS(61182, "shield/hit.wav"));
 		// precache_model("progs/shield.mdl");
-		QBUILTIN(qb::precache_model, QSTR(53439, "progs/shield.mdl"));
+		bi::precache_model (QSTRS(53439, "progs/shield.mdl"));
 		// precache_model("progs/p_shield.mdl");
-		QBUILTIN(qb::precache_model, QSTR(53440, "progs/p_shield.mdl"));
+		bi::precache_model (QSTRS(53440, "progs/p_shield.mdl"));
 	}
 	// if(vr_have_belt) { precache_sound("belt/use.wav"); }
 	if (G->vr_have_belt != 0.0f)
 	{
-		QBUILTIN(qb::precache_sound, QSTR(56576, "belt/use.wav"));
+		bi::precache_sound (QSTRS(56576, "belt/use.wav"));
 	}
 	// if(vr_have_multirockets)
 	if (G->vr_have_multirockets != 0.0f)
 	{
 		// precache_model("progs/rockup.mdl");
-		QBUILTIN(qb::precache_model, QSTR(53427, "progs/rockup.mdl"));
+		bi::precache_model (QSTRS(53427, "progs/rockup.mdl"));
 		// precache_model("progs/rockup_d.mdl");
-		QBUILTIN(qb::precache_model, QSTR(53428, "progs/rockup_d.mdl"));
+		bi::precache_model (QSTRS(53428, "progs/rockup_d.mdl"));
 	}
 	// if(vr_have_lava) { precache_model("progs/lspike.mdl"); }
 	if (G->vr_have_lava != 0.0f)
 	{
-		QBUILTIN(qb::precache_model, QSTR(53426, "progs/lspike.mdl"));
+		bi::precache_model (QSTRS(53426, "progs/lspike.mdl"));
 	}
 	// lightstyle(0, "m");
-	QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
+	bi::lightstyle (0.0f, QSTRS(55419, "m"));
 	// lightstyle(1, "mmnmmommommnonmmonqnmmo");
-	QBUILTIN(qb::lightstyle, 1.0f, QSTR(55422, "mmnmmommommnonmmonqnmmo"));
+	bi::lightstyle (1.0f, QSTRS(55422, "mmnmmommommnonmmonqnmmo"));
 	// lightstyle(2, "abcdefghijklmnopqrstuvwxyzyxwvutsrqponmlkjihgfedcba");
-	QBUILTIN(qb::lightstyle, 2.0f, QSTR(55423, "abcdefghijklmnopqrstuvwxyzyxwvutsrqponmlkjihgfedcba"));
+	bi::lightstyle (2.0f, QSTRS(55423, "abcdefghijklmnopqrstuvwxyzyxwvutsrqponmlkjihgfedcba"));
 	// lightstyle(3, "mmmmmaaaaammmmmaaaaaabcdefgabcdefg");
-	QBUILTIN(qb::lightstyle, 3.0f, QSTR(55424, "mmmmmaaaaammmmmaaaaaabcdefgabcdefg"));
+	bi::lightstyle (3.0f, QSTRS(55424, "mmmmmaaaaammmmmaaaaaabcdefgabcdefg"));
 	// lightstyle(4, "mamamamamama");
-	QBUILTIN(qb::lightstyle, 4.0f, QSTR(61183, "mamamamamama"));
+	bi::lightstyle (4.0f, QSTRS(61183, "mamamamamama"));
 	// lightstyle(5,"jklmnopqrstuvwxyzyxwvutsrqponmlkj");
-	QBUILTIN(qb::lightstyle, 5.0f, QSTR(55426, "jklmnopqrstuvwxyzyxwvutsrqponmlkj"));
+	bi::lightstyle (5.0f, QSTRS(55426, "jklmnopqrstuvwxyzyxwvutsrqponmlkj"));
 	// lightstyle(6, "nmonqnmomnmomomno");
-	QBUILTIN(qb::lightstyle, 6.0f, QSTR(55427, "nmonqnmomnmomomno"));
+	bi::lightstyle (6.0f, QSTRS(55427, "nmonqnmomnmomomno"));
 	// lightstyle(7, "mmmaaaabcdefgmmmmaaaammmaamm");
-	QBUILTIN(qb::lightstyle, 7.0f, QSTR(55428, "mmmaaaabcdefgmmmmaaaammmaamm"));
+	bi::lightstyle (7.0f, QSTRS(55428, "mmmaaaabcdefgmmmmaaaammmaamm"));
 	// lightstyle(8, "mmmaaammmaaammmabcdefaaaammmmabcdefmmmaaaa");
-	QBUILTIN(qb::lightstyle, 8.0f, QSTR(55429, "mmmaaammmaaammmabcdefaaaammmmabcdefmmmaaaa"));
+	bi::lightstyle (8.0f, QSTRS(55429, "mmmaaammmaaammmabcdefaaaammmmabcdefmmmaaaa"));
 	// lightstyle(9, "aaaaaaaazzzzzzzz");
-	QBUILTIN(qb::lightstyle, 9.0f, QSTR(55430, "aaaaaaaazzzzzzzz"));
+	bi::lightstyle (9.0f, QSTRS(55430, "aaaaaaaazzzzzzzz"));
 	// lightstyle(10, "mmamammmmammamamaaamammma");
-	QBUILTIN(qb::lightstyle, 10.0f, QSTR(55431, "mmamammmmammamamaaamammma"));
+	bi::lightstyle (10.0f, QSTRS(55431, "mmamammmmammamamaaamammma"));
 	// lightstyle(11, "abcdefghijklmnopqrrqponmlkjihgfedcba");
-	QBUILTIN(qb::lightstyle, 11.0f, QSTR(55432, "abcdefghijklmnopqrrqponmlkjihgfedcba"));
+	bi::lightstyle (11.0f, QSTRS(55432, "abcdefghijklmnopqrrqponmlkjihgfedcba"));
 	// lightstyle(63, "a");
-	QBUILTIN(qb::lightstyle, 63.0f, QSTR(55407, "a"));
+	bi::lightstyle (63.0f, QSTRS(55407, "a"));
 	// StopEarthQuake();
 	qc::StopEarthQuake();
 	// footsteps = 1;
@@ -735,7 +730,7 @@ void StartFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::StartFrame);
 	// BotFrame();
-	QCPP_CALL(339917, 0, qct::BotFrame);
+	qc::BotFrame ();
 	// teamplay = cvar_hget(cvarh_teamplay);
 	F(OFS_PARM0) = G->cvarh_teamplay;
 	QCPP_BUILTIN(339919, 1, 241); // cvar_hget
@@ -745,84 +740,84 @@ void StartFrame ()
 	QCPP_BUILTIN(339922, 1, 241); // cvar_hget
 	G->skill = F(OFS_RETURN);
 	// VR_CVars_Frame();
-	QCPP_CALL(339924, 0, qct::VR_CVars_Frame);
+	qc::VR_CVars_Frame ();
 	// VR_Stealth_Frame(); // QVR: the stealth AI switched off: the monsters back to Quake's AI (vr_stealth.qc)
-	QCPP_CALL(339925, 0, qct::VR_Stealth_Frame);
+	qc::VR_Stealth_Frame ();
 	// VR_MeleeArc_ShowFrame(); // QVR: Show Melee Arcs: the arcs and reaches the engine draws (fight.qc)
-	QCPP_CALL(339926, 0, qct::VR_MeleeArc_ShowFrame);
+	qc::VR_MeleeArc_ShowFrame ();
 	// VR_DV_Frame(); // QVR: Show Disarm Volumes: the armed humanoids' disarm volumes the engine draws (vr_disarmviz.qc)
-	QCPP_CALL(339927, 0, qct::VR_DV_Frame);
+	qc::VR_DV_Frame ();
 	// VR_AimCone_ShowFrame(); // QVR: Show Aim Cones: the ranged monsters' cones the engine draws (vr_aimcone.qc)
-	QCPP_CALL(339928, 0, qct::VR_AimCone_ShowFrame);
+	qc::VR_AimCone_ShowFrame ();
 	// VR_Tutorial_Frame(); // QVR: Debug's Go to a Lesson (vrtutorial only: vr_tutorial.qc)
-	QCPP_CALL(339929, 0, qct::VR_Tutorial_Frame);
+	qc::VR_Tutorial_Frame ();
 	// VR_Trailer_Frame(); // QVR: the trailer scene's reset and log (vrtrailer only: vr_trailer.qc)
-	QCPP_CALL(339930, 0, qct::VR_Trailer_Frame);
+	qc::VR_Trailer_Frame ();
 	// MG_WorldFrame();
-	QCPP_CALL(339931, 0, qct::MG_WorldFrame);
+	qc::MG_WorldFrame ();
 	// VR_AGR_Frame(); // QVR: armed humanoid replacements' loadouts, once a player is in (vr_armedrepl.qc)
-	QCPP_CALL(339932, 0, qct::VR_AGR_Frame);
+	qc::VR_AGR_Frame ();
 	// VR_ARENA_Frame(); // QVR: Survival Arena: the players down to their fists, once its clients are in (vr_arena.qc)
-	QCPP_CALL(339933, 0, qct::VR_ARENA_Frame);
+	qc::VR_ARENA_Frame ();
 	// VR_GoreTrim_Frame(); // QVR: settled gibs, heads and limbs past Most Settled Gore, the farthest first (vr_dmloose.qc, qtune)
-	QCPP_CALL(339934, 0, qct::VR_GoreTrim_Frame);
+	qc::VR_GoreTrim_Frame ();
 	// VR_DMLoose_Frame(); // QVR: deathmatch's loose gibs and dropped weapons capped, the oldest first (vr_dmloose.qc, B13b)
-	QCPP_CALL(339935, 0, qct::VR_DMLoose_Frame);
+	qc::VR_DMLoose_Frame ();
 	// MGH_PowerupFrame();
-	QCPP_CALL(339936, 0, qct::MGH_PowerupFrame);
+	qc::MGH_PowerupFrame ();
 	// MG3_Frame();
-	QCPP_CALL(339937, 0, qct::MG3_Frame);
+	qc::MG3_Frame ();
 	// AD_Frame(); // AD support: AD's frame in an AD map (vr_ad_bridge.qc)
-	QCPP_CALL(339938, 0, qct::AD_Frame);
+	qc::AD_Frame ();
 	// CU_Frame(); // Copper's frame in a Copper map (vr_copper_bridge.qc)
-	QCPP_CALL(339939, 0, qct::CU_Frame);
+	qc::CU_Frame ();
 	// VR_FuelTank_Frame(); // AD support: the fuelled guns lying about have their tanks (vr_ad_enemyguns.qc)
-	QCPP_CALL(339940, 0, qct::VR_FuelTank_Frame);
+	qc::VR_FuelTank_Frame ();
 	// VR_FlailHead_Frame(); // AD support: the flails lying about have their heads (vr_ad_melee.qc)
-	QCPP_CALL(339941, 0, qct::VR_FlailHead_Frame);
+	qc::VR_FlailHead_Frame ();
 	// VR_Quoth_Frame(); // Quoth support: an entity's second name (targetname2) made, once a map (vr_quoth.qc)
-	QCPP_CALL(339942, 0, qct::VR_Quoth_Frame);
+	qc::VR_Quoth_Frame ();
 	// VR_MG3_Weapons_Frame(); // the Super Axe's glow and chain (vr_mg3_weapons.qc)
-	QCPP_CALL(339943, 0, qct::VR_MG3_Weapons_Frame);
+	qc::VR_MG3_Weapons_Frame ();
 	// VR_DeadAnim_TestFrame(); // VR: vr_deadanim_test (vr_deadanim.qc)
-	QCPP_CALL(339944, 0, qct::VR_DeadAnim_TestFrame);
+	qc::VR_DeadAnim_TestFrame ();
 	// VR_DeadAnim_Frame(); // VR: dead monsters animating again, logged (vr_debug_deadanim, vr_deadanim.qc)
-	QCPP_CALL(339945, 0, qct::VR_DeadAnim_Frame);
+	qc::VR_DeadAnim_Frame ();
 	// VR_Liquids_Frame(); // VR: monsters in slime and lava burn (vr_liquids.qc)
-	QCPP_CALL(339946, 0, qct::VR_Liquids_Frame);
+	qc::VR_Liquids_Frame ();
 	// VR_Buzzsaw_Frame(); // QVR: Rogue's buzzsaws cut the ragdolls in their blades (rogue_buzzsaw.qc)
-	QCPP_CALL(339947, 0, qct::VR_Buzzsaw_Frame);
+	qc::VR_Buzzsaw_Frame ();
 	// VR_Wounds_Frame(); // VR: wet up to where the liquid comes (vr_wounds.qc)
-	QCPP_CALL(339948, 0, qct::VR_Wounds_Frame);
+	qc::VR_Wounds_Frame ();
 	// VR_Crates_Frame(); // VR: at a new map's first frame, its crates (vr_crates.qc; before the rocks and bricks: they keep clear)
-	QCPP_CALL(339949, 0, qct::VR_Crates_Frame);
+	qc::VR_Crates_Frame ();
 	// VR_Debris_Frame(); // VR: at a new map's first frame, its rocks and bricks (vr_debris.qc)
-	QCPP_CALL(339950, 0, qct::VR_Debris_Frame);
+	qc::VR_Debris_Frame ();
 	// VR_Reload_PropsFrame(); // VR: guns lying about load as held ones do (vr_reload.qc)
-	QCPP_CALL(339951, 0, qct::VR_Reload_PropsFrame);
+	qc::VR_Reload_PropsFrame ();
 	// VR_KdTrig_Frame(); // VR: the situational knockdowns' tests (vr_kdtrig_test; vr_kdtrig.qc)
-	QCPP_CALL(339952, 0, qct::VR_KdTrig_Frame);
+	qc::VR_KdTrig_Frame ();
 	// VR_Guard_Frame(); // VR: monsters guard their heads from a hand swung at them (vr_ragdoll_active_guard, vr_hitreact.qc)
-	QCPP_CALL(339953, 0, qct::VR_Guard_Frame);
+	qc::VR_Guard_Frame ();
 	// VR_Burn_MapFrame(); // VR: visible mapper flames burn tracked hands/body (vr_burning.qc)
-	QCPP_CALL(339954, 0, qct::VR_Burn_MapFrame);
+	qc::VR_Burn_MapFrame ();
 	// VR_Burn_NailFrame(); // VR: nails through a torch's flame become lava nails (vr_burning.qc)
-	QCPP_CALL(339955, 0, qct::VR_Burn_NailFrame);
+	qc::VR_Burn_NailFrame ();
 	// VR_Burn_LavaFrame(); // VR: wood in lava catches fire (vr_burning.qc)
-	QCPP_CALL(339956, 0, qct::VR_Burn_LavaFrame);
+	qc::VR_Burn_LavaFrame ();
 	// VR_Burn_MapBodiesFrame(); // VR: monsters and bodies touching the map's flames catch fire (vr_burning.qc)
-	QCPP_CALL(339957, 0, qct::VR_Burn_MapBodiesFrame);
+	qc::VR_Burn_MapBodiesFrame ();
 	// VR_Burn_LavaNailsWater(); // VR: lava nails going into water are put out (vr_burning.qc)
-	QCPP_CALL(339958, 0, qct::VR_Burn_LavaNailsWater);
+	qc::VR_Burn_LavaNailsWater ();
 	// VR_Grapple_WorldFrame(); // VR: the grappling hooks whose guns lie about (vr_grapple.qc)
-	QCPP_CALL(339959, 0, qct::VR_Grapple_WorldFrame);
+	qc::VR_Grapple_WorldFrame ();
 	// VR_Throw_SelfFrame(); // VR: things you threw hurt you once vr_throw_self_grace is over (vr_carry.qc)
-	QCPP_CALL(339960, 0, qct::VR_Throw_SelfFrame);
+	qc::VR_Throw_SelfFrame ();
 	// VR_Decap_DebugFrame(); // VR: Debug > Show Hit Zones (vr_decap.qc; hitzones: was only in the tests' frame, never shipped)
-	QCPP_CALL(339961, 0, qct::VR_Decap_DebugFrame);
+	qc::VR_Decap_DebugFrame ();
 #ifdef QVR_TESTS
 	// VR_TestsFrame(); // the tests' frames, once each (vr_testutil.qc)
-	QCPP_CALL(339962, 0, qct::VR_TestsFrame);
+	qc::VR_TestsFrame ();
 #endif
 	// framecount = framecount + 1;
 	G->framecount = G->framecount + 1.0f;
@@ -843,24 +838,22 @@ void InitBodyQue ()
 	const FnFrame frame (fnum::InitBodyQue);
 	int t0;
 	// bodyque_head = spawn();
-	G->bodyque_head = Ent (QBUILTINI(qb::spawn));
+	G->bodyque_head = Ent (bi::spawn ().ofs ());
 	// bodyque_head.classname = "bodyque";
 	Ent (G->bodyque_head).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
 	// bodyque_head.owner = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	Ent (G->bodyque_head).set (&qfields::owner, Ent (I(OFS_RETURN)));
 	// bodyque_head.owner.classname = "bodyque";
 	Ent (E(G->bodyque_head)->owner).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
 	// bodyque_head.owner.owner = spawn();
 	t0 = E(G->bodyque_head)->owner.ofs ();
-	QBUILTIN(qb::spawn);
-	Ent (t0).set (&qfields::owner, Ent (I(OFS_RETURN)));
+	Ent (t0).set (&qfields::owner, bi::spawn ());
 	// bodyque_head.owner.owner.classname = "bodyque";
 	Ent (E(E(G->bodyque_head)->owner)->owner).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
 	// bodyque_head.owner.owner.owner = spawn();
 	t0 = E(E(G->bodyque_head)->owner)->owner.ofs ();
-	QBUILTIN(qb::spawn);
-	Ent (t0).set (&qfields::owner, Ent (I(OFS_RETURN)));
+	Ent (t0).set (&qfields::owner, bi::spawn ());
 	// bodyque_head.owner.owner.owner.classname = "bodyque";
 	Ent (E(E(E(G->bodyque_head)->owner)->owner)->owner).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
 	// bodyque_head.owner.owner.owner.owner = bodyque_head;
@@ -896,9 +889,9 @@ void CopyToBodyQue (int ent)
 	// bodyque_head.vr_pp_mask = ent.vr_pp_mask;
 	Ent (G->bodyque_head).set (&qfields::vr_pp_mask, E(ent)->vr_pp_mask);
 	// setorigin(bodyque_head, ent.origin);
-	QBUILTIN(qb::setorigin, G->bodyque_head, E(ent)->origin);
+	bi::setorigin (G->bodyque_head, E(ent)->origin);
 	// setsize(bodyque_head, ent.mins, ent.maxs);
-	QBUILTIN(qb::setsize, G->bodyque_head, E(ent)->mins, E(ent)->maxs);
+	bi::setsize (G->bodyque_head, E(ent)->mins, E(ent)->maxs);
 	// bodyque_head = bodyque_head.owner;
 	G->bodyque_head = E(G->bodyque_head)->owner;
 	// };

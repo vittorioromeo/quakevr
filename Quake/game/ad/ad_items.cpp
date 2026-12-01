@@ -41,21 +41,6 @@ constexpr int velocity_y = 17;
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int droptofloor = 30;
-constexpr int vtos = 24;
-constexpr int pointcontents = 36;
-constexpr int makevectors = 2;
-constexpr int ftos = 23;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int spawn = 13;
-constexpr int particleeffectnum = 9676;
-constexpr int pointparticles = 9677;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -159,6 +144,8 @@ constexpr int ad_item_artifact_cross = 10589;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -191,11 +178,11 @@ void ad_item_coopcheck ()
 	if (t0 || QF(t1))
 	{
 		// dprint("\b[Coop]\b (");
-		QBUILTIN(qb::dprint, QSTR(68092, "...... ("));
+		bi::dprint (QSTRS(68092, "...... ("));
 		// dprint(self.classname);
-		QBUILTIN(qb::dprint, self->classname.bits ());
+		bi::dprint (self->classname);
 		// dprint(") unreliable target(s) in coop!\n");
-		QBUILTIN(qb::dprint, QSTR(68093, ") unreliable target(s) in coop!\n"));
+		bi::dprint (QSTRS(68093, ") unreliable target(s) in coop!\n"));
 	}
 	// };
 }
@@ -243,7 +230,7 @@ void ad_item_thinkloop ()
 	// if (self.ad_item_expired > 0 && self.ad_item_expired < time) remove(self);
 	if (self->ad_item_expired > 0.0f && self->ad_item_expired < G->time)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// if (self.ad_item_skinanim > 0) {
 	if (self->ad_item_skinanim > 0.0f)
@@ -309,13 +296,13 @@ void ad_item_debugcustomdl ()
 	if (QI(QCPP_SNE(self->mdl, QSTR(53425, ""))))
 	{
 		// dprint("\b[ITEMS]\b "); dprint(self.classname);
-		QBUILTIN(qb::dprint, QSTR(68094, "....... "));
-		QBUILTIN(qb::dprint, self->classname.bits ());
+		bi::dprint (QSTRS(68094, "....... "));
+		bi::dprint (self->classname);
 		// dprint(" with Custom mdl ("); dprint(self.mdl);
-		QBUILTIN(qb::dprint, QSTR(68095, " with Custom mdl ("));
-		QBUILTIN(qb::dprint, self->mdl.bits ());
+		bi::dprint (QSTRS(68095, " with Custom mdl ("));
+		bi::dprint (self->mdl);
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (QSTRS(62831, ")\n"));
 		// ad_spawn_marker(self.origin+'0 0 32', ad_SPNMARK_GREEN);
 		qc::ad_spawn_marker(self->origin + glm::vec3(0.0f, 0.0f, 32.0f), G->VR_ATT_DAGGER_);
 	}
@@ -433,14 +420,9 @@ void ad_SUB_regen ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_regen);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_RESPAWN, 1, ad_ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = G->ad_SOUND_RESPAWN;
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(497924, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_RESPAWN, 1.0f, G->TRUE_);
 	// ad_item_reset();
-	QCPP_CALL(497925, 0, qct::ad_item_reset);
+	qc::ad_item_reset ();
 	// };
 }
 
@@ -527,9 +509,9 @@ void ad_start_item_respawn ()
 	if (t0 || t1)
 	{
 		// setmodel(self,self.mdl);
-		QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+		bi::setmodel (G->self, E(G->self)->mdl);
 		// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-		QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+		bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 		// self.waitmin = time + self.ad_respawn_time;
 		game::self ().set (&qfields::waitmin, G->time + E(G->self)->ad_respawn_time);
 		// self.alpha = 0.1;
@@ -707,11 +689,11 @@ void ad_item_restore ()
 			// self.ad_attachment.movetype = self.movetype;
 			Ent (self->ad_attachment).set (&qfields::movetype, self->movetype);
 			// setmodel(self.ad_attachment, self.ad_headmdl);
-			QBUILTIN(qb::setmodel, self->ad_attachment.bits (), self->ad_headmdl.bits ());
+			bi::setmodel (self->ad_attachment, self->ad_headmdl);
 			// setsize (self.ad_attachment, self.mins, self.maxs);
-			QBUILTIN(qb::setsize, self->ad_attachment.bits (), self->mins, self->maxs);
+			bi::setsize (self->ad_attachment, self->mins, self->maxs);
 			// setorigin(self.ad_attachment, self.origin + '0 0 1');
-			QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin + glm::vec3(0.0f, 0.0f, 1.0f));
+			bi::setorigin (self->ad_attachment, self->origin + glm::vec3(0.0f, 0.0f, 1.0f));
 			// self.ad_attachment.flags = self.ad_attachment.flags - (self.ad_attachment.flags & ad_FL_ONGROUND);
 			t1 = E(self->ad_attachment)->flags - (float)((int)E(self->ad_attachment)->flags & (int)G->FL_ONGROUND_);
 			Ent (self->ad_attachment).set (&qfields::flags, t1);
@@ -755,8 +737,7 @@ void ad_item_restore ()
 			if (self->ad_frame_box == -1.0f)
 			{
 				t0 = qbi::random() * 6.0f;
-				F(OFS_RETURN) = qbi::rint(1.0f + t0);
-				self.set (&qfields::frame, F(OFS_RETURN));
+				self.set (&qfields::frame, qbi::rint(1.0f + t0));
 				// else if (self.ad_frame_box > 7) self.ad_frame_box = 1;
 			}
 			else if (self->ad_frame_box > 7.0f)
@@ -820,11 +801,11 @@ void ad_item_delay ()
 	// self.solid = ad_SOLID_TRIGGER;
 	game::self ().set (&qfields::solid, G->TRUE_);
 	// setmodel(self,self.mdl);
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+	bi::setmodel (G->self, E(G->self)->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+	bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	// setorigin(self, self.oldorigin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->oldorigin);
+	bi::setorigin (G->self, E(G->self)->oldorigin);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(self.spawnflags & ad_ITEM_FLOATING) {
@@ -847,24 +828,23 @@ void ad_item_delay ()
 		t1 = QCPP_ADDRESS(G->self, fld::origin_z, 498299);
 		QCPP_STOREP(t1, QI(E(G->self)->origin.z + 6.0f));
 		// if (!droptofloor()) {
-		t0 = QBUILTINF(qb::droptofloor);
+		t0 = bi::droptofloor ();
 		if (!QI(t0))
 		{
 			// dprint ("\n\b[Item]\b "); dprint (self.classname);
-			QBUILTIN(qb::dprint, QSTR(68096, "\n...... "));
-			QBUILTIN(qb::dprint, E(G->self)->classname.bits ());
+			bi::dprint (QSTRS(68096, "\n...... "));
+			bi::dprint (E(G->self)->classname);
 			// dprint (" stuck at ("); dprint (vtos(self.origin)); dprint (")\n");
-			QBUILTIN(qb::dprint, QSTR(68097, " stuck at ("));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
-			QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+			bi::dprint (QSTRS(68097, " stuck at ("));
+			bi::dprint (bi::vtos (E(G->self)->origin));
+			bi::dprint (QSTRS(62831, ")\n"));
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 			// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-			QBUILTIN(qb::pointcontents, E(G->self)->origin);
-			if (F(OFS_RETURN) == G->CONTENT_SOLID_)
+			if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SOLID_)
 			{
 				// remove(self); return;
-				QBUILTIN(qb::remove, G->self);
+				bi::remove (G->self);
 				return;
 			}
 			// if (self.ad_item_tossvel > 0) {
@@ -880,7 +860,7 @@ void ad_item_delay ()
 		t0 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
 		game::self ().set (&qfields::flags, t0);
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// self.velocity = v_forward * self.ad_item_tossvel;
 		v0 = G->v_forward * E(G->self)->ad_item_tossvel;
 		game::self ().set (&qfields::velocity, v0);
@@ -981,9 +961,9 @@ void ad_item_on ()
 	}
 	self.set (&qfields::solid, G->TRUE_);
 	// setmodel(self,self.mdl);
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if (self.ad_part_emitter) ad_misc_particle_on(self.ad_part_emitter);
@@ -1011,23 +991,23 @@ void ad_item_off ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel(self,"");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// if( !(self.spawnflags & ad_ITEM_FLOATING) ) setorigin(self, self.oldorigin);
 	if (!QI((float)((int)self->spawnflags & (int)G->FL_MONSTER_)))
 	{
-		QBUILTIN(qb::setorigin, G->self, self->oldorigin);
+		bi::setorigin (G->self, self->oldorigin);
 	}
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment,"");
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), QSTR(53425, ""));
+		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// setsize(self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	}
 	// };
 }
@@ -1077,7 +1057,7 @@ void ad_item_start ()
 	if (self->effects != 0.0f)
 	{
 		// dprint("\b[ITEM]\b Effects flag active\n");
-		QBUILTIN(qb::dprint, QSTR(68098, "...... Effects flag active\n"));
+		bi::dprint (QSTRS(68098, "...... Effects flag active\n"));
 		// self.ad_savedeffects = self.effects;
 		t1 = QCPP_ADDRESS(G->self, fld::ad_savedeffects, 498513);
 		QCPP_STOREP(t1, QI(self->effects));
@@ -1246,7 +1226,7 @@ s498652:
 	// sprint(other, "You receive ");
 	qc::sprint(G->other.ofs (), QSTR(53895, "You receive "));
 	// ad_s = ftos(self.healamount);
-	ad_s = QBUILTINI(qb::ftos, E(G->self)->healamount);
+	ad_s = bi::ftos (E(G->self)->healamount).id ();
 	// sprint(other, ad_s);
 	qc::sprint(G->other.ofs (), ad_s);
 	// sprint(other, " health\n");
@@ -1405,9 +1385,9 @@ void ad_item_health ()
 		game::self ().set (&qfields::ad_respawn_effect, G->TRUE_);
 		// precache_model(self.mdl);
 	}
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise.bits ());
+	bi::precache_sound (E(G->self)->noise);
 	// if (ad_query_configflag(ad_SVR_ITEMOFFSET) == ad_FALSE) {
 	F(OFS_RETURN) = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_RELOADING_);
 	if (F(OFS_RETURN) == G->cVR_OffHand)
@@ -1415,7 +1395,7 @@ void ad_item_health ()
 		// self.oldorigin = self.origin + '16 16 0';
 		game::self ().set (&qfields::oldorigin, E(G->self)->origin + glm::vec3(16.0f, 16.0f, 0.0f));
 		// setorigin(self, self.oldorigin);
-		QBUILTIN(qb::setorigin, G->self, E(G->self)->oldorigin);
+		bi::setorigin (G->self, E(G->self)->oldorigin);
 	}
 	// if (world.ad_no_item_rotate && self.angles_y == 0) self.angles_y = 360;
 	t0 = E(G->world)->ad_no_item_rotate;
@@ -1473,15 +1453,14 @@ void ad_item_healthvial ()
 	if (self->healamount < 1.0f)
 	{
 		t0 = QI(qbi::random() * 3.0f);
-		F(OFS_RETURN) = qbi::rint(2.0f + QF(t0));
-		self.set (&qfields::healamount, F(OFS_RETURN));
+		self.set (&qfields::healamount, qbi::rint(2.0f + QF(t0)));
 	}
 	// self.noise = ad_SOUND_HEAL05;
 	self.set (&qfields::noise, game::Str (G->ad_SOUND_HEAL05));
 	// precache_model(self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.ad_respawn_style = ad_PARTICLE_BURST_RED + ad_PARTICLE_BURST_CENTER;
 	self.set (&qfields::ad_respawn_style, 516.0f);
 	// self.ad_touch2 = ad_health_touch;
@@ -1510,7 +1489,7 @@ void ad_item_healthgem ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_healthgem);
 	// void() ad_item_healthgem = { ad_item_healthvial(); }
-	QCPP_CALL(498887, 0, qct::ad_item_healthvial);
+	qc::ad_item_healthvial ();
 }
 
 // ad/ad_items.qc:859
@@ -1634,7 +1613,7 @@ void ad_item_armor1 ()
 		game::self ().set (&qfields::skin, 0.0f);
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// self.ad_classtype = ad_CT_ARMOR1;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_ARMOR1);
 	// self.items = ad_IT_ARMOR1;
@@ -1684,7 +1663,7 @@ void ad_item_armor2 ()
 		game::self ().set (&qfields::mdl, game::Str (QSTR(68100, "progs/armour.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// self.ad_classtype = ad_CT_ARMOR2;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_ARMOR2);
 	// self.items = ad_IT_ARMOR2;
@@ -1754,7 +1733,7 @@ void ad_item_armorInv ()
 		game::self ().set (&qfields::skin, 2.0f);
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// self.ad_classtype = ad_CT_ARMORINV;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_ARMORINV);
 	// self.items = ad_IT_ARMOR3;
@@ -2478,7 +2457,7 @@ void ad_weapon_upgrade_axe ()
 		self.set (&qfields::skin, 4.0f);
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.weapon = ad_IT_UPGRADE_AXE;
 	self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 	// self.ad_classtype = ad_CT_UPGRADE_AXE;
@@ -2514,7 +2493,7 @@ void ad_weapon_upgrade_ghook ()
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_GHOOK));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.weapon = ad_IT_UPGRADE_GHOOK;
 	self.set (&qfields::weapon, G->VR_HANDGUARD_MAIN_);
 	// self.ad_classtype = ad_CT_UPGRADE_GHOOK;
@@ -2555,7 +2534,7 @@ void ad_weapon_upgrade_ssg ()
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_UPSSG));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.weapon = ad_IT_UPGRADE_SSG;
 	self.set (&qfields::weapon, G->VR_ATT_DAGGER_);
 	// self.ad_classtype = ad_CT_UPGRADE_SSG;
@@ -2599,7 +2578,7 @@ void ad_weapon_upgrade_lg ()
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_UPLG));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.weapon = ad_IT_UPGRADE_LG;
 	self.set (&qfields::weapon, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	// self.ad_classtype = ad_CT_UPGRADE_LG;
@@ -2643,7 +2622,7 @@ void ad_weapon_axe ()
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_AXE));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.weapon = ad_IT_AXE;
 	self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 	// self.ad_classtype = ad_CT_AXE;
@@ -2674,7 +2653,7 @@ void ad_weapon_shotgun ()
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_SG));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.weapon = ad_IT_SHOTGUN;
 	self.set (&qfields::weapon, G->TRUE_);
 	// self.ad_classtype = ad_CT_SHOTGUN;
@@ -2731,9 +2710,9 @@ void ad_weapon_supershotgun ()
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_SSG));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (ad_MODEL_GWEAP_UPSSG); // Widowmaker (pre-cache)
-	QBUILTIN(qb::precache_model, G->ad_MODEL_GWEAP_UPSSG);
+	bi::precache_model (Str (G->ad_MODEL_GWEAP_UPSSG));
 	// self.weapon = ad_IT_SUPER_SHOTGUN;
 	self.set (&qfields::weapon, G->VR_ATT_DAGGER_);
 	// self.ad_classtype = ad_CT_SUPER_SHOTGUN;
@@ -2772,7 +2751,7 @@ void ad_weapon_nailgun ()
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_NG));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.weapon = ad_IT_NAILGUN;
 	self.set (&qfields::weapon, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.ad_classtype = ad_CT_NAILGUN;
@@ -2811,7 +2790,7 @@ void ad_weapon_supernailgun ()
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_SNG));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.weapon = ad_IT_SUPER_NAILGUN;
 	self.set (&qfields::weapon, G->FL_CLIENT_);
 	// self.ad_classtype = ad_CT_SUPER_NAILGUN;
@@ -2850,7 +2829,7 @@ void ad_weapon_grenadelauncher ()
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_GL));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.weapon = ad_IT_GRENADE_LAUNCHER;
 	self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	// self.ad_classtype = ad_CT_GRENADE_LAUNCHER;
@@ -2889,7 +2868,7 @@ void ad_weapon_rocketlauncher ()
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_RL));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.weapon = ad_IT_ROCKET_LAUNCHER;
 	self.set (&qfields::weapon, G->FL_MONSTER_);
 	// self.ad_classtype = ad_CT_ROCKET_LAUNCHER;
@@ -2946,7 +2925,7 @@ void ad_weapon_lightning ()
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_GWEAP_LG));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.weapon = ad_IT_LIGHTNING;
 	self.set (&qfields::weapon, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	// self.ad_classtype = ad_CT_LIGHTNING;
@@ -3161,11 +3140,10 @@ void ad_item_ammo_setup ()
 		// self.oldorigin = self.origin + '16 16 0';
 		self.set (&qfields::oldorigin, self->origin + glm::vec3(16.0f, 16.0f, 0.0f));
 		// setorigin(self, self.oldorigin);
-		QBUILTIN(qb::setorigin, G->self, self->oldorigin);
+		bi::setorigin (G->self, self->oldorigin);
 	}
 	// self.skin = ad_item_skintype(self);
-	F(OFS_RETURN) = qc::ad_item_skintype(G->self.ofs ());
-	self.set (&qfields::skin, F(OFS_RETURN));
+	self.set (&qfields::skin, qc::ad_item_skintype(G->self.ofs ()));
 	// if (world.ad_no_item_rotate && self.angles_y == 0) self.angles_y = 360;
 	t0 = QI(E(G->world)->ad_no_item_rotate);
 	t1 = QF(t0) != 0.0f;
@@ -3187,12 +3165,11 @@ void ad_item_ammo_setup ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+		bi::setorigin (self->ad_attachment, self->origin);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
 		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
@@ -3259,9 +3236,9 @@ void ad_item_shells ()
 		}
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// self.ad_classtype = ad_CT_AMMOSHELLS;
 	self.set (&qfields::ad_classtype, G->ad_CT_AMMOSHELLS);
 	// if (self.netname == "") self.netname = "box of shells";
@@ -3355,9 +3332,9 @@ void ad_item_spikes ()
 		}
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// self.ad_classtype = ad_CT_AMMONAILS;
 	self.set (&qfields::ad_classtype, G->ad_CT_AMMONAILS);
 	// if (self.netname == "") self.netname = "box of nails";
@@ -3441,7 +3418,7 @@ void ad_item_rockets ()
 		}
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.ad_classtype = ad_CT_AMMOROCKETS;
 	self.set (&qfields::ad_classtype, G->ad_CT_AMMOROCKETS);
 	// if (self.netname == "") self.netname = "box of rockets";
@@ -3509,7 +3486,7 @@ void ad_item_cells ()
 		}
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.ad_classtype = ad_CT_AMMOCELLS;
 	self.set (&qfields::ad_classtype, G->ad_CT_AMMOCELLS);
 	// if (self.netname == "") self.netname = "battery";
@@ -3587,7 +3564,7 @@ void ad_item_plasma ()
 		}
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.ad_classtype = ad_CT_AMMOCELLS;
 	self.set (&qfields::ad_classtype, G->ad_CT_AMMOCELLS);
 	// if (self.netname == "") self.netname = "box of cells";
@@ -3618,16 +3595,9 @@ void ad_key_touchbindmsg ()
 	const FnFrame frame (fnum::ad_key_touchbindmsg);
 	const Ent self = game::self ();
 	// sound (self.enemy, ad_CHAN_VOICE, ad_SOUND_TALK, 1, ad_ATTN_NORM);
-	F(OFS_PARM0) = self->enemy.bits ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = G->ad_SOUND_TALK;
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(500655, 5, qct::sound);
+	qc::sound (QI (self->enemy.bits ()), G->VR_ATT_DAGGER_, G->ad_SOUND_TALK, 1.0f, G->TRUE_);
 	// ad_centerprint(self.enemy, "Press 'i' Key to open Inventory\nTo see what \bArcane keys\b you have!\n");
-	F(OFS_PARM0) = self->enemy.bits ();
-	I(OFS_PARM1) = QSTR(68142, "Press 'i' Key to open Inventory\nTo see what ........... you ...");
-	QCPP_CALL(500658, 2, qct::ad_centerprint);
+	qc::ad_centerprint (QI (self->enemy.bits ()), QSTR(68142, "Press 'i' Key to open Inventory\nTo see what ........... you ..."));
 	// };
 }
 
@@ -3812,7 +3782,7 @@ void ad_key_setup ()
 			// precache_sound (self.noise);
 		}
 	}
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.ad_touch2 = ad_key_touch;
 	self.set (&qfields::ad_touch2, G->ad_key_touch);
 	// self.ad_classgroup = ad_CG_KEY;
@@ -3889,7 +3859,7 @@ void ad_item_key1 ()
 		}
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.skin = 2;
 	self.set (&qfields::skin, 2.0f);
 	// self.items = ad_IT_KEY1;
@@ -3963,7 +3933,7 @@ void ad_item_key2 ()
 		}
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.skin = 6;
 	self.set (&qfields::skin, 6.0f);
 	// self.items = ad_IT_KEY2;
@@ -3996,16 +3966,16 @@ void ad_item_keyx ()
 	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
 	{
 		// dprint("\b[CUSTOM KEY]\b Missing model\n");
-		QBUILTIN(qb::dprint, QSTR(68147, "............ Missing model\n"));
+		bi::dprint (QSTRS(68147, "............ Missing model\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.ad_exactskin > 0) self.skin = self.ad_exactskin;
 	if (self->ad_exactskin > 0.0f)
 	{
@@ -4071,11 +4041,11 @@ void ad_item_keyx ()
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(68152, "............ Missing spawnflag key number!\n"));
+		bi::dprint (QSTRS(68152, "............ Missing spawnflag key number!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 		// self.ad_classtype = ad_CT_CUSTOMKEY;
@@ -4216,9 +4186,9 @@ void ad_item_custom ()
 		self.set (&qfields::noise, game::Str (G->ad_AMMO_PICKUP));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.ad_classtype = ad_CT_CUSTOMITEM;
 	self.set (&qfields::ad_classtype, G->ad_CT_CUSTOMITEM);
 	// self.ad_classgroup = ad_CG_KEY;
@@ -4335,8 +4305,8 @@ void ad_sigil_touch ()
 	// if (ad_ext_dppart) pointparticles(particleeffectnum(ad_DPP_SIGILPICKUP), self.origin, '0 0 0', 1);
 	if (G->ad_ext_dppart != 0.0f)
 	{
-		QBUILTIN(qb::particleeffectnum, G->ad_DPP_SIGILPICKUP);
-		QBUILTIN(qb::pointparticles, F(OFS_RETURN), E(G->self)->origin, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
+		bi::particleeffectnum (Str (G->ad_DPP_SIGILPICKUP));
+		bi::pointparticles (F(OFS_RETURN), E(G->self)->origin, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 	}
 	// ad_activator = other;
 	G->ad_activator = G->other;
@@ -4364,7 +4334,7 @@ void ad_item_sigil ()
 	if (!QI(self->spawnflags))
 	{
 		// dprint("\b[SIGIL]\b No Rune type selected!?!\n");
-		QBUILTIN(qb::dprint, QSTR(68154, "....... No Rune type selected!?!\n"));
+		bi::dprint (QSTRS(68154, "....... No Rune type selected!?!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// return;
@@ -4417,14 +4387,14 @@ void ad_item_sigil ()
 		self.set (&qfields::ad_customkey, G->FL_CLIENT_);
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = "misc/runekey.wav";
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		self.set (&qfields::noise, game::Str (QSTR(53968, "misc/runekey.wav")));
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.ad_touch2 = ad_sigil_touch;
 	self.set (&qfields::ad_touch2, G->ad_sigil_touch);
 	// self.ad_classtype = ad_CT_RUNEKEY;
@@ -4506,14 +4476,14 @@ void ad_item_artifact_tomeofpower ()
 		self.set (&qfields::mdl, game::Str (QSTR(68160, "progs/artifact_tome.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = "misc/medkey.wav";
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		self.set (&qfields::noise, game::Str (QSTR(53967, "misc/medkey.wav")));
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.ad_classtype = ad_CT_ARTTOME;
 	self.set (&qfields::ad_classtype, G->ad_CT_ARTTOME);
 	// self.ad_classgroup = ad_CG_ARTIFACT;
@@ -4928,7 +4898,7 @@ void ad_item_artifact_envirosuit ()
 		game::self ().set (&qfields::mdl, game::Str (QSTR(68162, "progs/artifact_envsuit.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTSUIT1;
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
@@ -4937,12 +4907,12 @@ void ad_item_artifact_envirosuit ()
 	// self.noise2 = ad_SOUND_EMPTY;  // not used (activation sound)
 	game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise.bits ());
+	bi::precache_sound (E(G->self)->noise);
 	// precache_sound ((self.noise1 = ad_SOUND_ARTSUIT2));
 	game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_ARTSUIT2));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTSUIT2);
+	bi::precache_sound (Str (G->ad_SOUND_ARTSUIT2));
 	// precache_sound (self.noise2);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
+	bi::precache_sound (E(G->self)->noise2);
 	// if (self.netname == "") self.netname = "Environment Suit";
 	if (QCPP_SEQ(E(G->self)->netname, QSTR(53425, "")))
 	{
@@ -4982,20 +4952,20 @@ void ad_item_artifact_invisibility ()
 		game::self ().set (&qfields::mdl, game::Str (QSTR(68165, "progs/artifact_invis.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTINV1;
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
 		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_ARTINV1));
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise.bits ());
+	bi::precache_sound (E(G->self)->noise);
 	// precache_sound ((self.noise1 = ad_SOUND_ARTINV2));
 	game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_ARTINV2));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTINV2);
+	bi::precache_sound (Str (G->ad_SOUND_ARTINV2));
 	// precache_sound ((self.noise2 = ad_SOUND_ARTINV3));
 	game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_ARTINV3));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTINV3);
+	bi::precache_sound (Str (G->ad_SOUND_ARTINV3));
 	// if (self.netname == "") self.netname = "Ring of Shadows";
 	if (QCPP_SEQ(E(G->self)->netname, QSTR(53425, "")))
 	{
@@ -5030,20 +5000,20 @@ void ad_item_artifact_invulnerability ()
 		self.set (&qfields::mdl, game::Str (QSTR(68166, "progs/artifact_pent.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTPENT1;
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTPENT1));
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound ((self.noise1 = ad_SOUND_ARTPENT2));
 	self.set (&qfields::noise1, game::Str (G->ad_SOUND_ARTPENT2));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTPENT2);
+	bi::precache_sound (Str (G->ad_SOUND_ARTPENT2));
 	// precache_sound ((self.noise2 = ad_SOUND_ARTPENT3));
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTPENT3));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTPENT3);
+	bi::precache_sound (Str (G->ad_SOUND_ARTPENT3));
 	// if (self.netname == "") self.netname = "Pentagram of Protection";
 	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
 	{
@@ -5078,20 +5048,20 @@ void ad_item_artifact_super_damage ()
 		self.set (&qfields::mdl, game::Str (QSTR(68167, "progs/artifact_quad.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTQUAD1;
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTQUAD1));
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound ((self.noise1 = ad_SOUND_ARTQUAD2));
 	self.set (&qfields::noise1, game::Str (G->ad_SOUND_ARTQUAD2));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTQUAD2);
+	bi::precache_sound (Str (G->ad_SOUND_ARTQUAD2));
 	// precache_sound ((self.noise2 = ad_SOUND_ARTQUAD3));
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTQUAD3));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTQUAD3);
+	bi::precache_sound (Str (G->ad_SOUND_ARTQUAD3));
 	// if (self.netname == "") self.netname = "Quad Damage";
 	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
 	{
@@ -5126,20 +5096,20 @@ void ad_item_artifact_sharp_shooter ()
 		self.set (&qfields::mdl, game::Str (QSTR(68168, "progs/artifact_sharp.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTSHARP1;
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTSHARP1));
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound ((self.noise1 = ad_SOUND_ARTSHARP2));
 	self.set (&qfields::noise1, game::Str (G->ad_SOUND_ARTSHARP2));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTSHARP2);
+	bi::precache_sound (Str (G->ad_SOUND_ARTSHARP2));
 	// precache_sound ((self.noise2 = ad_SOUND_ARTSHARP3));
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTSHARP3));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTSHARP3);
+	bi::precache_sound (Str (G->ad_SOUND_ARTSHARP3));
 	// if (self.netname == "") self.netname = "Sharp Shooter";
 	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
 	{
@@ -5176,20 +5146,20 @@ void ad_item_artifact_nail_piercer ()
 		self.set (&qfields::mdl, game::Str (QSTR(68170, "progs/artifact_piercer.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTNAILP1;
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTNAILP1));
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound ((self.noise1 = ad_SOUND_ARTNAILP2));
 	self.set (&qfields::noise1, game::Str (G->ad_SOUND_ARTNAILP2));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTNAILP2);
+	bi::precache_sound (Str (G->ad_SOUND_ARTNAILP2));
 	// precache_sound ((self.noise2 = ad_SOUND_ARTNAILP3));
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTNAILP3));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTNAILP3);
+	bi::precache_sound (Str (G->ad_SOUND_ARTNAILP3));
 	// if (self.netname == "") self.netname = "Nail Piercer";
 	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
 	{
@@ -5226,23 +5196,23 @@ void ad_item_artifact_airtank ()
 		self.set (&qfields::mdl, game::Str (QSTR(68172, "progs/artifact_airtank.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTAIRTANK1;
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTAIRTANK1));
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound ((self.noise1 = ad_SOUND_ARTAIRTANK2));
 	self.set (&qfields::noise1, game::Str (G->ad_SOUND_ARTAIRTANK2));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTAIRTANK2);
+	bi::precache_sound (Str (G->ad_SOUND_ARTAIRTANK2));
 	// precache_sound ((self.noise2 = ad_SOUND_ARTAIRTANK3));
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTAIRTANK3));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTAIRTANK3);
+	bi::precache_sound (Str (G->ad_SOUND_ARTAIRTANK3));
 	// precache_sound ((self.noise3 = ad_SOUND_ARTAIRTANK3B));
 	self.set (&qfields::noise3, game::Str (G->ad_SOUND_ARTAIRTANK3B));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTAIRTANK3B);
+	bi::precache_sound (Str (G->ad_SOUND_ARTAIRTANK3B));
 	// if (self.netname == "") self.netname = "Air Tank";
 	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
 	{
@@ -5317,20 +5287,20 @@ void ad_item_artifact_lavashield ()
 		self.set (&qfields::mdl, game::Str (QSTR(68174, "progs/artifact_lavashield.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTLSHIELD1;
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTLSHIELD1));
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound ((self.noise1 = ad_SOUND_ARTLSHIELD2));
 	self.set (&qfields::noise1, game::Str (G->ad_SOUND_ARTLSHIELD2));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTLSHIELD2);
+	bi::precache_sound (Str (G->ad_SOUND_ARTLSHIELD2));
 	// precache_sound ((self.noise2 = ad_SOUND_ARTLSHIELD3));
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTLSHIELD3));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTLSHIELD3);
+	bi::precache_sound (Str (G->ad_SOUND_ARTLSHIELD3));
 	// if (self.netname == "") self.netname = "Aegis of Chthon";
 	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
 	{
@@ -5382,20 +5352,20 @@ void ad_item_artifact_blastbelt ()
 		self.set (&qfields::mdl, game::Str (QSTR(68176, "progs/artifact_blastbelt.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = ad_SOUND_ARTBLASTBELT1;
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTBLASTBELT1));
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound ((self.noise1 = ad_SOUND_ARTBLASTBELT2));
 	self.set (&qfields::noise1, game::Str (G->ad_SOUND_ARTBLASTBELT2));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTBLASTBELT2);
+	bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT2));
 	// precache_sound ((self.noise2 = ad_SOUND_ARTBLASTBELT3));
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTBLASTBELT3));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTBLASTBELT3);
+	bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT3));
 	// if (self.netname == "") self.netname = "Blast Belt";
 	if (QCPP_SEQ(self->netname, QSTR(53425, "")))
 	{
@@ -5449,26 +5419,26 @@ void ad_item_artifact_jumpboots ()
 		self.set (&qfields::mdl, game::Str (QSTR(68178, "progs/artifact_jumpboots.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise  = ad_SOUND_ARTJUMPBOOTS1;
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_ARTJUMPBOOTS1));
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// precache_sound ((self.noise1 = ad_SOUND_ARTJUMPBOOTS2));
 	self.set (&qfields::noise1, game::Str (G->ad_SOUND_ARTJUMPBOOTS2));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTJUMPBOOTS2);
+	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS2));
 	// precache_sound ((self.noise2 = ad_SOUND_ARTJUMPBOOTS3A)); // First jump
 	self.set (&qfields::noise2, game::Str (G->ad_SOUND_ARTJUMPBOOTS3A));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTJUMPBOOTS3A);
+	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3A));
 	// precache_sound ((self.noise3 = ad_SOUND_ARTJUMPBOOTS3B)); // Second
 	self.set (&qfields::noise3, game::Str (G->ad_SOUND_ARTJUMPBOOTS3B));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTJUMPBOOTS3B);
+	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3B));
 	// precache_sound ((self.noise4 = ad_SOUND_ARTJUMPBOOTS3C)); // No more
 	self.set (&qfields::noise4, game::Str (G->ad_SOUND_ARTJUMPBOOTS3C));
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_ARTJUMPBOOTS3C);
+	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3C));
 	// self.items = 0;
 	self.set (&qfields::items, 0.0f);
 	// self.ad_moditems = ad_IT_ARTJUMPBOOTS;
@@ -5910,7 +5880,7 @@ void ad_BackpackTouch ()
 		// other.items = other.items | ad_IT_SHELLS;
 		Ent (G->other).set (&qfields::items, (float)((int)E(G->other)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
 		// ad_s = ftos(self.ammo_shells);
-		ad_s = QBUILTINI(qb::ftos, E(G->self)->ammo_shells);
+		ad_s = bi::ftos (E(G->self)->ammo_shells).id ();
 		// ad_acount = ad_BackpackText(other, ad_s, " shells", ad_acount);
 		ad_acount = qc::ad_BackpackText(G->other.ofs (), ad_s, QSTR(54022, " shells"), ad_acount);
 	}
@@ -5923,7 +5893,7 @@ void ad_BackpackTouch ()
 		// other.items = other.items | ad_IT_NAILS;
 		Ent (G->other).set (&qfields::items, (float)((int)E(G->other)->items | (int)G->FL_ONGROUND_));
 		// ad_s = ftos(self.ammo_nails);
-		ad_s = QBUILTINI(qb::ftos, E(G->self)->ammo_nails);
+		ad_s = bi::ftos (E(G->self)->ammo_nails).id ();
 		// ad_acount = ad_BackpackText(other, ad_s, " nails", ad_acount);
 		ad_acount = qc::ad_BackpackText(G->other.ofs (), ad_s, QSTR(54023, " nails"), ad_acount);
 	}
@@ -5936,7 +5906,7 @@ void ad_BackpackTouch ()
 		// other.items = other.items | ad_IT_ROCKETS;
 		Ent (G->other).set (&qfields::items, (float)((int)E(G->other)->items | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 		// ad_s = ftos(self.ammo_rockets);
-		ad_s = QBUILTINI(qb::ftos, E(G->self)->ammo_rockets);
+		ad_s = bi::ftos (E(G->self)->ammo_rockets).id ();
 		// ad_acount = ad_BackpackText(other, ad_s, " rockets", ad_acount);
 		ad_acount = qc::ad_BackpackText(G->other.ofs (), ad_s, QSTR(54024, " rockets"), ad_acount);
 	}
@@ -5949,7 +5919,7 @@ void ad_BackpackTouch ()
 		// other.items = other.items | ad_IT_CELLS;
 		Ent (G->other).set (&qfields::items, (float)((int)E(G->other)->items | (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
 		// ad_s = ftos(self.ammo_cells);
-		ad_s = QBUILTINI(qb::ftos, E(G->self)->ammo_cells);
+		ad_s = bi::ftos (E(G->self)->ammo_cells).id ();
 		// ad_acount = ad_BackpackText(other, ad_s, " cells", ad_acount);
 		ad_acount = qc::ad_BackpackText(G->other.ofs (), ad_s, QSTR(54025, " cells"), ad_acount);
 	}
@@ -6036,7 +6006,7 @@ void ad_BackpackTouch ()
 			if (E(G->self)->armorvalue > 0.0f)
 			{
 				// ad_s = ftos(self.armorvalue);
-				ad_s = QBUILTINI(qb::ftos, E(G->self)->armorvalue);
+				ad_s = bi::ftos (E(G->self)->armorvalue).id ();
 				// ad_acount = ad_BackpackText(other, ad_s, " armor shards", ad_acount);
 				ad_acount = qc::ad_BackpackText(G->other.ofs (), ad_s, QSTR(68196, " armor shards"), ad_acount);
 			}
@@ -6240,7 +6210,7 @@ void ad_BackpackTouch ()
 		return;
 	}
 	// else remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -6267,7 +6237,7 @@ void ad_DropBackpack ()
 		}
 		// ad_item = spawn();
 	}
-	ad_item = QBUILTINI(qb::spawn);
+	ad_item = bi::spawn ().ofs ();
 	// ad_item.ad_classtype = ad_CT_AMMODROPPACK;
 	Ent (ad_item).set (&qfields::ad_classtype, G->ad_CT_AMMODROPPACK);
 	// ad_item.ad_classgroup = ad_CG_AMMOITEM;
@@ -6465,9 +6435,9 @@ void ad_DropBackpack ()
 	// ad_item.movetype = ad_MOVETYPE_TOSS;
 	Ent (ad_item).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setmodel (ad_item, ad_MODEL_BACKPACK);
-	QBUILTIN(qb::setmodel, ad_item, G->ad_MODEL_BACKPACK);
+	bi::setmodel (Ent (ad_item), Str (G->ad_MODEL_BACKPACK));
 	// setsize (ad_item, '-16 -16 0', '16 16 56');
-	QBUILTIN(qb::setsize, ad_item, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (Ent (ad_item), glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// ad_item.touch = ad_item_touch;
 	Ent (ad_item).set (&qfields::touch, G->ad_item_touch);
 	// ad_item.ad_touch2 = ad_BackpackTouch;
@@ -6683,11 +6653,11 @@ void ad_item_backpack_setup ()
 	if (QF(t0) && t1)
 	{
 		// dprint("\b[BACKPACK]\b is empty, removing\n");
-		QBUILTIN(qb::dprint, QSTR(68208, ".......... is empty, removing\n"));
+		bi::dprint (QSTRS(68208, ".......... is empty, removing\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -6706,14 +6676,14 @@ void ad_item_backpack ()
 	// self.mdl = ad_MODEL_BACKPACK;
 	self.set (&qfields::mdl, game::Str (G->ad_MODEL_BACKPACK));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// if (self.noise == "") self.noise = "items/backpack_ammo.wav";
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		self.set (&qfields::noise, game::Str (QSTR(68209, "items/backpack_ammo.wav")));
 	}
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.flags = ad_FL_ITEM;
 	self.set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
 	// if (self.ad_classtype <= 0) self.ad_classtype = ad_CT_AMMOITEMPACK;
@@ -6788,7 +6758,7 @@ void ad_item_backpack_armour ()
 		self.set (&qfields::noise, game::Str (QSTR(68213, "items/backpack_armour.wav")));
 	}
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// self.ad_classtype = ad_CT_ARMORITEMPACK;
 	self.set (&qfields::ad_classtype, G->ad_CT_ARMORITEMPACK);
 	// if (self.spawnflags & ad_BACKPACK_GRNTYPE) {
@@ -6878,7 +6848,7 @@ void ad_DropHealthpack ()
 		return;
 	}
 	// ad_item = spawn();
-	ad_item = QBUILTINI(qb::spawn);
+	ad_item = bi::spawn ().ofs ();
 	// ad_item.ad_classgroup = ad_CG_HEALTH;
 	Ent (ad_item).set (&qfields::ad_classgroup, G->VR_SHOVE_MINSPEED_);
 	// ad_item.classname = "item_health";
@@ -6950,13 +6920,13 @@ void ad_DropHealthpack ()
 	// ad_item.movetype = ad_MOVETYPE_TOSS;
 	Ent (ad_item).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setmodel (ad_item, ad_item.mdl);
-	QBUILTIN(qb::setmodel, ad_item, E(ad_item)->mdl.bits ());
+	bi::setmodel (Ent (ad_item), E(ad_item)->mdl);
 	// ad_item.ad_bbmins = ad_VEC_HEAL_MIN;
 	Ent (ad_item).set (&qfields::ad_bbmins, G->ad_VEC_HEAL_MIN);
 	// ad_item.ad_bbmaxs = ad_VEC_HEAL_MAX;
 	Ent (ad_item).set (&qfields::ad_bbmaxs, G->ad_VEC_HEAL_MAX);
 	// setsize(ad_item, ad_item.ad_bbmins, ad_item.ad_bbmaxs);
-	QBUILTIN(qb::setsize, ad_item, E(ad_item)->ad_bbmins, E(ad_item)->ad_bbmaxs);
+	bi::setsize (Ent (ad_item), E(ad_item)->ad_bbmins, E(ad_item)->ad_bbmaxs);
 	// ad_item.touch = ad_item_touch;
 	Ent (ad_item).set (&qfields::touch, G->ad_item_touch);
 	// ad_item.ad_touch2 = ad_health_touch;
@@ -6999,17 +6969,17 @@ void ad_CacheHealthpacks ()
 	// ad_healthcache = ad_TRUE;
 	G->ad_healthcache = G->TRUE_;
 	// precache_model(ad_MODEL_HEAL15);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_HEAL15);
+	bi::precache_model (Str (G->ad_MODEL_HEAL15));
 	// precache_model(ad_MODEL_HEAL15B);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_HEAL15B);
+	bi::precache_model (Str (G->ad_MODEL_HEAL15B));
 	// precache_sound(ad_SOUND_HEAL15);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_HEAL15);
+	bi::precache_sound (Str (G->ad_SOUND_HEAL15));
 	// precache_model(ad_MODEL_HEAL25);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_HEAL25);
+	bi::precache_model (Str (G->ad_MODEL_HEAL25));
 	// precache_model(ad_MODEL_HEAL25B);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_HEAL25B);
+	bi::precache_model (Str (G->ad_MODEL_HEAL25B));
 	// precache_sound(ad_SOUND_HEAL25);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_HEAL25);
+	bi::precache_sound (Str (G->ad_SOUND_HEAL25));
 	// };
 }
 
@@ -7019,7 +6989,7 @@ void ad_weapon_hammer ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_weapon_hammer);
 	// void() ad_weapon_hammer = { ad_weapon_upgrade_axe(); };
-	QCPP_CALL(504053, 0, qct::ad_weapon_upgrade_axe);
+	qc::ad_weapon_upgrade_axe ();
 }
 
 // ad/ad_items.qc:4265
@@ -7028,7 +6998,7 @@ void ad_weapon_plasmagun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_weapon_plasmagun);
 	// void() ad_weapon_plasmagun = { ad_weapon_upgrade_lg(); };
-	QCPP_CALL(504055, 0, qct::ad_weapon_upgrade_lg);
+	qc::ad_weapon_upgrade_lg ();
 }
 
 // ad/ad_items.qc:4268
@@ -7047,7 +7017,7 @@ void ad_item_artifact_trinity ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_artifact_trinity);
 	// void() ad_item_artifact_trinity = { ad_item_artifact_nail_piercer(); };
-	QCPP_CALL(504060, 0, qct::ad_item_artifact_nail_piercer);
+	qc::ad_item_artifact_nail_piercer ();
 }
 
 // ad/ad_items.qc:4274
@@ -7056,7 +7026,7 @@ void ad_item_artifact_cross ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_artifact_cross);
 	// void() ad_item_artifact_cross = { ad_item_artifact_blastbelt(); };
-	QCPP_CALL(504062, 0, qct::ad_item_artifact_blastbelt);
+	qc::ad_item_artifact_blastbelt ();
 }
 } // namespace qc
 

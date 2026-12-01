@@ -26,13 +26,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int droptofloor = 30;
-constexpr int find = 17;
-constexpr int vectoyaw = 12;
-constexpr int dprint = 22;
-constexpr int vtos = 24;
-constexpr int walkmove = 29;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -48,6 +41,7 @@ constexpr int swimmonster_start = 2458;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -178,7 +172,7 @@ void walkmonster_start_go ()
 	}
 	else
 	{
-		QBUILTIN(qb::droptofloor);
+		bi::droptofloor ();
 		// self.takedamage = DAMAGE_AIM;
 	}
 	game::self ().set (&qfields::takedamage, G->VR_ATT_DAGGER_);
@@ -201,21 +195,19 @@ void walkmonster_start_go ()
 	if (QI(QCPP_SNE(E(G->self)->target, I(616))))
 	{
 		// self.goalentity = self.movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
-		game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::movetarget, bi::find (G->world, fld::targetname, E(G->self)->target));
 		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-		QBUILTIN(qb::vectoyaw, E(E(G->self)->goalentity)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin));
 		// if(!self.movetarget)
 		if (!E(G->self)->movetarget)
 		{
 			// dprint("Monster can't find target at ");
-			QBUILTIN(qb::dprint, QSTR(56751, "Monster can't find target at "));
+			bi::dprint (QSTRS(56751, "Monster can't find target at "));
 			// dprint(vtos(self.origin));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint("\n");
-			QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+			bi::dprint (QSTRS(53510, "\n"));
 		}
 		// if(self.movetarget.classname == "path_corner") {
 		if (QCPP_SEQ(E(E(G->self)->movetarget)->classname, QSTR(55363, "path_corner")))
@@ -363,36 +355,35 @@ void flymonster_start_go ()
 	t1 = QCPP_ADDRESS(G->self, fld::flags, 186887);
 	QCPP_STOREP(t1, QI((float)((int)E(G->self)->flags | (int)G->FL_MONSTER_)));
 	// if(!walkmove(0,0))
-	t0 = QBUILTINF(qb::walkmove, 0.0f, 0.0f);
+	t0 = bi::walkmove (0.0f, 0.0f);
 	if (!QI(t0))
 	{
 		// dprint("flymonster in wall!\n");
-		QBUILTIN(qb::dprint, QSTR(56752, "flymonster in wall!\n"));
+		bi::dprint (QSTRS(56752, "flymonster in wall!\n"));
 		// dprint(self.classname);
-		QBUILTIN(qb::dprint, E(G->self)->classname.bits ());
+		bi::dprint (E(G->self)->classname);
 		// dprint(" at ");
-		QBUILTIN(qb::dprint, QSTR(53810, " at "));
+		bi::dprint (QSTRS(53810, " at "));
 		// dprint(vtos(self.origin));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+		bi::dprint (bi::vtos (E(G->self)->origin));
 		// dprint("\n");
-		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+		bi::dprint (QSTRS(53510, "\n"));
 	}
 	// if(self.target != NULLSTR)
 	if (QI(QCPP_SNE(E(G->self)->target, I(616))))
 	{
 		// self.goalentity = self.movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
-		game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::movetarget, bi::find (G->world, fld::targetname, E(G->self)->target));
 		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// if(!self.movetarget)
 		if (!E(G->self)->movetarget)
 		{
 			// dprint("Monster can't find target at ");
-			QBUILTIN(qb::dprint, QSTR(56751, "Monster can't find target at "));
+			bi::dprint (QSTRS(56751, "Monster can't find target at "));
 			// dprint(vtos(self.origin));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint("\n");
-			QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+			bi::dprint (QSTRS(53510, "\n"));
 		}
 		// if(self.movetarget.classname == "path_corner") {
 		if (QCPP_SEQ(E(E(G->self)->movetarget)->classname, QSTR(55363, "path_corner")))
@@ -521,7 +512,7 @@ void swimmonster_start_go ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -548,22 +539,20 @@ void swimmonster_start_go ()
 	if (QI(QCPP_SNE(E(G->self)->target, I(616))))
 	{
 		// self.goalentity = self.movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
-		game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::movetarget, bi::find (G->world, fld::targetname, E(G->self)->target));
 		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// if(!self.movetarget)
 		if (!E(G->self)->movetarget)
 		{
 			// dprint("Monster can't find target at ");
-			QBUILTIN(qb::dprint, QSTR(56751, "Monster can't find target at "));
+			bi::dprint (QSTRS(56751, "Monster can't find target at "));
 			// dprint(vtos(self.origin));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(G->self)->origin));
+			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint("\n");
-			QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+			bi::dprint (QSTRS(53510, "\n"));
 		}
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-		QBUILTIN(qb::vectoyaw, E(E(G->self)->goalentity)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin));
 		// if(!MG_MonsterStartPaused()) self.th_walk();
 		t0 = qc::MG_MonsterStartPaused();
 		if (!QI(t0))

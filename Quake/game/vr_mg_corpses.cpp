@@ -19,11 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int objerror = 10;
-constexpr int precache_model = 19;
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -33,6 +28,8 @@ constexpr int VR_MG_PlacedBody = 1775;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -431,7 +428,7 @@ void ArrayGet_MG_poses (float __indexg)
 			QCPP_RETURNG(g::MG_poses + 75); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 76.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 76.0f));
 	QCPP_RETURNG(g::MG_poses + 75); return;
 }
 
@@ -459,7 +456,7 @@ void misc_corpse ()
 	if (self->style < 0.0f || self->style >= 38.0f)
 	{
 		// objerror("misc_corpse with invalid style.");
-		QBUILTIN(qb::objerror, QSTR(55484, "misc_corpse with invalid style."));
+		bi::objerror (QSTRS(55484, "misc_corpse with invalid style."));
 		// return;
 		return;
 	}
@@ -470,7 +467,7 @@ void misc_corpse ()
 	pose = QI(t1);
 	pose_frame = t2;
 	// precache_model(pose.mdl);
-	QBUILTIN(qb::precache_model, pose);
+	bi::precache_model (Str (pose));
 	// self.frame = pose.frame;
 	self.set (&qfields::frame, pose_frame);
 	// self.solid = SOLID_NOT;
@@ -478,7 +475,7 @@ void misc_corpse ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel (self, pose.mdl);
-	QBUILTIN(qb::setmodel, G->self, pose);
+	bi::setmodel (G->self, Str (pose));
 	// VR_MG_PlacedBody();
 	qc::VR_MG_PlacedBody();
 	// }
@@ -580,14 +577,14 @@ void VR_MG_PlacedBody ()
 	if (QI(QCPP_SNE(G->vr_corpse_head, QSTR(53425, ""))))
 	{
 		// precache_model(vr_corpse_head);
-		QBUILTIN(qb::precache_model, G->vr_corpse_head);
+		bi::precache_model (G->vr_corpse_head);
 	}
 	// precache_model(vr_corpse_gib1);
-	QBUILTIN(qb::precache_model, G->vr_corpse_gib1);
+	bi::precache_model (G->vr_corpse_gib1);
 	// precache_model(vr_corpse_gib2);
-	QBUILTIN(qb::precache_model, G->vr_corpse_gib2);
+	bi::precache_model (G->vr_corpse_gib2);
 	// precache_model(vr_corpse_gib3);
-	QBUILTIN(qb::precache_model, G->vr_corpse_gib3);
+	bi::precache_model (G->vr_corpse_gib3);
 	// };
 }
 } // namespace qc

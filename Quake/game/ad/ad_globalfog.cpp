@@ -24,11 +24,6 @@ constexpr int ad_fog_currcol_z = 3165;
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -46,6 +41,7 @@ constexpr int ad_setup_skyfog_controller = 9842;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -82,7 +78,7 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 		}
 		else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(58150, "-"));
+			bi::dprint (QSTRS(58150, "-"));
 		}
 		// ad_str_num = fabs(ad_str_num);
 	}
@@ -130,7 +126,7 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			}
 			else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 			{
-				QBUILTIN(qb::dprint, QSTR(53739, " "));
+				bi::dprint (QSTRS(53739, " "));
 			}
 			// else if (ad_str_result > 0 || ad_str_first) {
 		}
@@ -141,19 +137,17 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, ftos(ad_str_result));
 			if ((float)((int)ad_buffer & (int)G->TRUE_) != 0.0f)
 			{
-				QBUILTIN(qb::ftos, ad_str_result);
-				qc::stuffcmd(ad_str_player, QI(F(OFS_RETURN)));
+				qc::stuffcmd(ad_str_player, QI(bi::ftos (ad_str_result).bits ()));
 				// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
-				QBUILTIN(qb::ftos, ad_str_result);
-				qc::sprint(ad_str_player, QI(F(OFS_RETURN)));
+				qc::sprint(ad_str_player, QI(bi::ftos (ad_str_result).bits ()));
 				// else if (ad_buffer & ad_BUFFER_DPRINT) dprint(ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 			{
-				QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_str_result));
+				bi::dprint (bi::ftos (ad_str_result));
 			}
 			// ad_str_num = ad_str_num - (ad_str_result * ad_str_pow);
 		}
@@ -185,7 +179,7 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			// else if (ad_buffer & ad_BUFFER_DPRINT) dprint("0");
 			if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 			{
-				QBUILTIN(qb::dprint, QSTR(53525, "0"));
+				bi::dprint (QSTRS(53525, "0"));
 			}
 			// return;
 		}
@@ -212,7 +206,7 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			}
 			else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 			{
-				QBUILTIN(qb::dprint, QSTR(66950, "0."));
+				bi::dprint (QSTRS(66950, "0."));
 			}
 			// else {
 			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, ".");
@@ -229,7 +223,7 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 		}
 		else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
-			QBUILTIN(qb::dprint, QSTR(58847, "."));
+			bi::dprint (QSTRS(58847, "."));
 		}
 		// if (ad_botbit <1) ad_botbit=1;
 		if (ad_botbit < 1.0f)
@@ -279,19 +273,17 @@ void ad_lftos (int ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, ftos(ad_str_result));
 			if ((float)((int)ad_buffer & (int)G->TRUE_) != 0.0f)
 			{
-				QBUILTIN(qb::ftos, ad_str_result);
-				qc::stuffcmd(ad_str_player, QI(F(OFS_RETURN)));
+				qc::stuffcmd(ad_str_player, QI(bi::ftos (ad_str_result).bits ()));
 				// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
-				QBUILTIN(qb::ftos, ad_str_result);
-				qc::sprint(ad_str_player, QI(F(OFS_RETURN)));
+				qc::sprint(ad_str_player, QI(bi::ftos (ad_str_result).bits ()));
 				// else if (ad_buffer & ad_BUFFER_DPRINT) dprint(ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 			{
-				QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_str_result));
+				bi::dprint (bi::ftos (ad_str_result));
 			}
 			// ad_str_num = ad_str_num - (ad_str_result * ad_str_pow);
 		}
@@ -526,7 +518,7 @@ void ad_setup_fog_controller ()
 		// ad_fog_active = ad_FALSE;
 		G->ad_fog_active = G->cVR_OffHand;
 		// ad_fog_control = spawn();
-		G->ad_fog_control = Ent (QBUILTINI(qb::spawn));
+		G->ad_fog_control = Ent (bi::spawn ().ofs ());
 		// ad_fog_control.owner = self;    // Link back to client
 		Ent (G->ad_fog_control).set (&qfields::owner, G->self);
 		// ad_fog_control.ad_classtype = ad_CT_CONTROL;
@@ -536,9 +528,9 @@ void ad_setup_fog_controller ()
 		// ad_fog_control.movetype = ad_MOVETYPE_NONE; // Static item, no movement
 		Ent (G->ad_fog_control).set (&qfields::movetype, 0.0f);
 		// setorigin(ad_fog_control, '0 0 0');
-		QBUILTIN(qb::setorigin, G->ad_fog_control, glm::vec3(0.0f, 0.0f, 0.0f));
+		bi::setorigin (G->ad_fog_control, glm::vec3(0.0f, 0.0f, 0.0f));
 		// setsize(ad_fog_control, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->ad_fog_control, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_fog_control, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// if (world.fog_density <= 0) {
 		if (E(G->world)->fog_density <= 0.0f)
 		{
@@ -692,8 +684,7 @@ void ad_skyfog_controller_think ()
 			// self.ad_skyfog_currden = self.ad_skyfog_targden;
 			self.set (&qfields::ad_skyfog_currden, self->ad_skyfog_targden);
 			// self.ad_skyfog_currden = ad_fog_check_range(self.ad_skyfog_currden);
-			F(OFS_RETURN) = qc::ad_fog_check_range(self->ad_skyfog_currden);
-			self.set (&qfields::ad_skyfog_currden, F(OFS_RETURN));
+			self.set (&qfields::ad_skyfog_currden, qc::ad_fog_check_range(self->ad_skyfog_currden));
 			// ad_change_skyfog(self.owner);
 			qc::ad_change_skyfog(QI(self->owner.bits ()));
 			// else if (self.state == ad_STATE_ON) {
@@ -748,7 +739,7 @@ void ad_setup_skyfog_controller ()
 		// ad_skyfog_active = ad_FALSE;
 		G->ad_skyfog_active = G->cVR_OffHand;
 		// ad_skyfog_control = spawn();
-		G->ad_skyfog_control = Ent (QBUILTINI(qb::spawn));
+		G->ad_skyfog_control = Ent (bi::spawn ().ofs ());
 		// ad_skyfog_control.owner = self;    // Link back to client
 		Ent (G->ad_skyfog_control).set (&qfields::owner, G->self);
 		// ad_skyfog_control.ad_classtype = ad_CT_CONTROL;
@@ -758,9 +749,9 @@ void ad_setup_skyfog_controller ()
 		// ad_skyfog_control.movetype = ad_MOVETYPE_NONE; // Static item, no movement
 		Ent (G->ad_skyfog_control).set (&qfields::movetype, 0.0f);
 		// setorigin(ad_skyfog_control, '0 0 0');
-		QBUILTIN(qb::setorigin, G->ad_skyfog_control, glm::vec3(0.0f, 0.0f, 0.0f));
+		bi::setorigin (G->ad_skyfog_control, glm::vec3(0.0f, 0.0f, 0.0f));
 		// setsize(ad_skyfog_control, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, G->ad_skyfog_control, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_skyfog_control, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// if (world.ad_skyfog_density <= 0) {
 		if (E(G->world)->ad_skyfog_density <= 0.0f)
 		{

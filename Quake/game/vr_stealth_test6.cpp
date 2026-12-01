@@ -21,10 +21,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int setorigin = 3;
-constexpr int sprintf = 65;
-constexpr int cvar_set = 49;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +41,7 @@ constexpr int VR_STT6_Start = 2219;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -150,7 +147,7 @@ int VR_STT6_FindPlat (float i)
 	// vector mid = VR_STT6_Mid(i);
 	mid = qc::VR_STT6_Mid(i);
 	// for(entity e = find(world, classname, "plat"); e; e = find(e, classname, "plat"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56292, "plat"));
+	e = bi::find (G->world, fld::classname, QSTRS(56292, "plat")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -164,7 +161,7 @@ int VR_STT6_FindPlat (float i)
 			return e;
 		}
 		// }
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(56292, "plat"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(56292, "plat")).ofs ();
 	}
 	// return world;
 	return G->world.ofs ();
@@ -197,7 +194,7 @@ void VR_STT6_Put (int p, glm::vec3 at)
 	t0 = QI(E(p)->flags - (float)((int)E(p)->flags & (int)G->FL_ONGROUND_));
 	Ent (p).set (&qfields::flags, QF(t0));
 	// setorigin(p, at);
-	QBUILTIN(qb::setorigin, p, at);
+	bi::setorigin (Ent (p), at);
 	// };
 }
 
@@ -231,47 +228,47 @@ void VR_STT6_Read (int xWay)
 	t0 = (ps > -900.0f) && (ps <= 0.5f);
 	if (ps > -900.0f)
 	{
-		t1 = QBUILTINF(qb::sprintf, QSTR(56295, "%.2f"), ps);
+		t1 = bi::sprintf (QSTRS(56295, "%.2f"), ps).bits ();
 		ternary_77506 = QI(t1);
 	}
 	else
 	{
 		ternary_77506 = QSTR(56296, "not measured");
 	}
-	QBUILTIN(qb::sprintf, QSTR(56294, "%s_%s_player %s"), lift, xWay, ternary_77506);
+	bi::sprintf (QSTRS(56294, "%s_%s_player %s"), lift, xWay, ternary_77506);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(es > -900 && es <= eyemax, sprintf("%s_%s_eye %s (at most %.2f)", lift, xWay, es > -900 ? sprintf("%.2f", es) : "not measured", eyemax));
 	t0 = (es > -900.0f) && (es <= eyemax);
 	if (es > -900.0f)
 	{
-		t1 = QBUILTINF(qb::sprintf, QSTR(56295, "%.2f"), es);
+		t1 = bi::sprintf (QSTRS(56295, "%.2f"), es).bits ();
 		ternary_77507 = QI(t1);
 	}
 	else
 	{
 		ternary_77507 = QSTR(56296, "not measured");
 	}
-	QBUILTIN(qb::sprintf, QSTR(56297, "%s_%s_eye %s (at most %.2f)"), lift, xWay, ternary_77507, eyemax);
+	bi::sprintf (QSTRS(56297, "%s_%s_eye %s (at most %.2f)"), lift, xWay, ternary_77507, eyemax);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(ms > -900 && ms <= 0.5, sprintf("%s_%s_monster %s", lift, xWay, ms > -900 ? sprintf("%.2f", ms) : "not measured"));
 	t0 = (ms > -900.0f) && (ms <= 0.5f);
 	if (ms > -900.0f)
 	{
-		t1 = QBUILTINF(qb::sprintf, QSTR(56295, "%.2f"), ms);
+		t1 = bi::sprintf (QSTRS(56295, "%.2f"), ms).bits ();
 		ternary_77508 = QI(t1);
 	}
 	else
 	{
 		ternary_77508 = QSTR(56296, "not measured");
 	}
-	QBUILTIN(qb::sprintf, QSTR(56298, "%s_%s_monster %s"), lift, xWay, ternary_77508);
+	bi::sprintf (QSTRS(56298, "%s_%s_monster %s"), lift, xWay, ternary_77508);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// cvar_set("vr_debug_lift_player", "-999");
-	QBUILTIN(qb::cvar_set, QSTR(51819, "vr_debug_lift_player"), QSTR(56299, "-999"));
+	bi::cvar_set (QSTRS(51819, "vr_debug_lift_player"), QSTRS(56299, "-999"));
 	// cvar_set("vr_debug_lift_monster", "-999");
-	QBUILTIN(qb::cvar_set, QSTR(51818, "vr_debug_lift_monster"), QSTR(56299, "-999"));
+	bi::cvar_set (QSTRS(51818, "vr_debug_lift_monster"), QSTRS(56299, "-999"));
 	// cvar_set("vr_debug_lift_eye", "-999");
-	QBUILTIN(qb::cvar_set, QSTR(51817, "vr_debug_lift_eye"), QSTR(56299, "-999"));
+	bi::cvar_set (QSTRS(51817, "vr_debug_lift_eye"), QSTRS(56299, "-999"));
 	// };
 }
 
@@ -282,7 +279,7 @@ void VR_STT6_Fail (int xWhy)
 	const FnFrame frame (fnum::VR_STT6_Fail);
 	// VR_Test_Check(FALSE, sprintf("%s %s", VR_STT6_Name(stt6_lift), xWhy));
 	I(OFS_RETURN) = qc::VR_STT6_Name(G->stt6_lift);
-	QBUILTIN(qb::sprintf, QSTR(56300, "%s %s"), F(OFS_RETURN), xWhy);
+	bi::sprintf (QSTRS(56300, "%s %s"), F(OFS_RETURN), xWhy);
 	qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 	// };
 }
@@ -305,7 +302,7 @@ void VR_STT6_NextLift ()
 	if (G->stt6_lift > 1.0f)
 	{
 		// cvar_set("vr_debug_lift", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51816, "vr_debug_lift"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51816, "vr_debug_lift"), QSTRS(53525, "0"));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// VR_STT2_End();
@@ -346,16 +343,15 @@ void VR_STT6_Frame ()
 			return;
 		}
 		// VR_STT6_Put(p, VR_STT6_Beside(stt6_lift));
-		QSETV(OFS_RETURN, qc::VR_STT6_Beside(G->stt6_lift));
-		qc::VR_STT6_Put(p, QV(OFS_RETURN));
+		qc::VR_STT6_Put(p, qc::VR_STT6_Beside(G->stt6_lift));
 		// stt6_speed = stt6_plat.speed;
 		G->stt6_speed = E(G->stt6_plat)->speed;
 		// cvar_set("vr_debug_lift_player", "-999");
-		QBUILTIN(qb::cvar_set, QSTR(51819, "vr_debug_lift_player"), QSTR(56299, "-999"));
+		bi::cvar_set (QSTRS(51819, "vr_debug_lift_player"), QSTRS(56299, "-999"));
 		// cvar_set("vr_debug_lift_eye", "-999");
-		QBUILTIN(qb::cvar_set, QSTR(51817, "vr_debug_lift_eye"), QSTR(56299, "-999"));
+		bi::cvar_set (QSTRS(51817, "vr_debug_lift_eye"), QSTRS(56299, "-999"));
 		// cvar_set("vr_debug_lift_monster", "-999");
-		QBUILTIN(qb::cvar_set, QSTR(51818, "vr_debug_lift_monster"), QSTR(56299, "-999"));
+		bi::cvar_set (QSTRS(51818, "vr_debug_lift_monster"), QSTRS(56299, "-999"));
 		// VR_STT6_Stage(1);
 		qc::VR_STT6_Stage(1.0f);
 		// return;
@@ -447,8 +443,7 @@ void VR_STT6_Frame ()
 		// VR_STT6_Read("up");
 		qc::VR_STT6_Read(QSTR(54791, "up"));
 		// VR_STT6_Put(p, VR_STT6_Beside(stt6_lift));
-		QSETV(OFS_RETURN, qc::VR_STT6_Beside(G->stt6_lift));
-		qc::VR_STT6_Put(p, QV(OFS_RETURN));
+		qc::VR_STT6_Put(p, qc::VR_STT6_Beside(G->stt6_lift));
 		// VR_STT6_Stage(3);
 		qc::VR_STT6_Stage(3.0f);
 		// return;
@@ -530,7 +525,7 @@ void VR_STT6_Start ()
 	if (!QI(t0))
 	{
 		// cvar_set("vr_debug_lift", "1"); // (2 kept: every frame logged)
-		QBUILTIN(qb::cvar_set, QSTR(51816, "vr_debug_lift"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51816, "vr_debug_lift"), QSTRS(54853, "1"));
 	}
 	// VR_STT6_Stage(0);
 	qc::VR_STT6_Stage(0.0f);

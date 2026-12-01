@@ -21,11 +21,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int cvar_set = 49;
-constexpr int find = 17;
-constexpr int nextent = 41;
-constexpr int dprint = 22;
-constexpr int sprintf = 65;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -37,6 +32,7 @@ constexpr int VR_TestHurt_Frame = 738;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -78,15 +74,15 @@ void VR_TestKill_Frame ()
 		return;
 	}
 	// cvar_set("vr_test_kill", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53312, "vr_test_kill"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(53312, "vr_test_kill"), QSTRS(53525, "0"));
 	// entity pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity best = world;
 	best = G->world.ofs ();
 	// float bestD = 100000;
 	bestD = 100000.0f;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -125,14 +121,14 @@ void VR_TestKill_Frame ()
 			best = e;
 		}
 		// e = nextent(e);
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// if(best == world)
 	if (best == G->world.ofs ())
 	{
 		// dprint("test kill: no live monster\n");
-		QBUILTIN(qb::dprint, QSTR(53839, "test kill: no live monster\n"));
+		bi::dprint (QSTRS(53839, "test kill: no live monster\n"));
 		// return;
 		return;
 	}
@@ -192,7 +188,7 @@ void VR_TestKill_Frame ()
 		qc::VR_Hit_SetZone(best, part, at);
 	}
 	// dprint(sprintf("test kill: %s at %v struck %g at %v\n", best.classname, best.origin, part, at));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53842, "test kill: %s at %v struck %g at %v\n"), E(best)->classname.bits (), E(best)->origin, part, at));
+	bi::dprint (bi::sprintf (QSTRS(53842, "test kill: %s at %v struck %g at %v\n"), E(best)->classname.bits (), E(best)->origin, part, at));
 	// best.health = 1;
 	Ent (best).set (&qfields::health, 1.0f);
 	// best.vr_ar_type = 0;
@@ -225,15 +221,15 @@ void VR_TestHurt_Frame ()
 		return;
 	}
 	// cvar_set("vr_test_hurt", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53311, "vr_test_hurt"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(53311, "vr_test_hurt"), QSTRS(53525, "0"));
 	// entity pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity best = world;
 	best = G->world.ofs ();
 	// float bestD = 100000;
 	bestD = 100000.0f;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -272,14 +268,14 @@ void VR_TestHurt_Frame ()
 			best = e;
 		}
 		// e = nextent(e);
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// if(best == world)
 	if (best == G->world.ofs ())
 	{
 		// dprint("test hurt: no live monster\n");
-		QBUILTIN(qb::dprint, QSTR(53843, "test hurt: no live monster\n"));
+		bi::dprint (QSTRS(53843, "test hurt: no live monster\n"));
 		// return;
 		return;
 	}
@@ -298,8 +294,7 @@ void VR_TestHurt_Frame ()
 	// away_z = 0;
 	away.z = 0.0f;
 	// vlen(away)));
-	F(OFS_RETURN) = qbi::vlen(away);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53844, "test hurt: %s %g damage, health %g -> %g, %.1f u away\n"), E(best)->classname.bits (), dmg, before, E(best)->health, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(53844, "test hurt: %s %g damage, health %g -> %g, %.1f u away\n"), E(best)->classname.bits (), dmg, before, E(best)->health, qbi::vlen(away)));
 	// };
 }
 } // namespace qc

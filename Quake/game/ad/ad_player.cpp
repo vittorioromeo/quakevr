@@ -30,11 +30,6 @@ constexpr int angles_z = 21;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -205,6 +200,8 @@ constexpr int ad_set_suicide_frame = 10788;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -672,8 +669,7 @@ void ad_player_run ()
 	if (t0 && t1)
 	{
 		// self.cnt = fabs(self.velocity_x + self.velocity_y);
-		F(OFS_RETURN) = qbi::fabs(self->velocity.x + self->velocity.y);
-		self.set (&qfields::cnt, F(OFS_RETURN));
+		self.set (&qfields::cnt, qbi::fabs(self->velocity.x + self->velocity.y));
 		// if (self.cnt > 50) ad_monster_footstep(ad_FALSE);
 		if (self->cnt > 50.0f)
 		{
@@ -1182,9 +1178,7 @@ void ad_player_nail1 ()
 	const FnFrame frame (fnum::ad_player_nail1);
 	// void() ad_player_nail1 =[$nailatt1, ad_player_nail2] {ad_nail_upd(1,2);};
 	QCPP_STATE(103.0f, G->ad_player_nail2);
-	F(OFS_PARM0) = 1.0f;
-	F(OFS_PARM1) = 2.0f;
-	QCPP_CALL(507786, 2, qct::ad_nail_upd);
+	qc::ad_nail_upd (1.0f, 2.0f);
 }
 
 // ad/ad_player.qc:294
@@ -1194,9 +1188,7 @@ void ad_player_nail2 ()
 	const FnFrame frame (fnum::ad_player_nail2);
 	// void() ad_player_nail2 =[$nailatt2, ad_player_nail3] {ad_nail_upd(2,-2);};
 	QCPP_STATE(104.0f, G->ad_player_nail3);
-	F(OFS_PARM0) = 2.0f;
-	F(OFS_PARM1) = -2.0f;
-	QCPP_CALL(507791, 2, qct::ad_nail_upd);
+	qc::ad_nail_upd (2.0f, -2.0f);
 }
 
 // ad/ad_player.qc:295
@@ -1206,9 +1198,7 @@ void ad_player_nail3 ()
 	const FnFrame frame (fnum::ad_player_nail3);
 	// void() ad_player_nail3 =[$nailatt1, ad_player_nail4] {ad_nail_upd(3,2);};
 	QCPP_STATE(103.0f, G->ad_player_nail4);
-	F(OFS_PARM0) = 3.0f;
-	F(OFS_PARM1) = 2.0f;
-	QCPP_CALL(507796, 2, qct::ad_nail_upd);
+	qc::ad_nail_upd (3.0f, 2.0f);
 }
 
 // ad/ad_player.qc:296
@@ -1218,9 +1208,7 @@ void ad_player_nail4 ()
 	const FnFrame frame (fnum::ad_player_nail4);
 	// void() ad_player_nail4 =[$nailatt2, ad_player_nail5] {ad_nail_upd(4,-2);};
 	QCPP_STATE(104.0f, G->ad_player_nail5);
-	F(OFS_PARM0) = 4.0f;
-	F(OFS_PARM1) = -2.0f;
-	QCPP_CALL(507801, 2, qct::ad_nail_upd);
+	qc::ad_nail_upd (4.0f, -2.0f);
 }
 
 // ad/ad_player.qc:297
@@ -1230,9 +1218,7 @@ void ad_player_nail5 ()
 	const FnFrame frame (fnum::ad_player_nail5);
 	// void() ad_player_nail5 =[$nailatt1, ad_player_nail6] {ad_nail_upd(5,2);};
 	QCPP_STATE(103.0f, G->ad_player_nail6);
-	F(OFS_PARM0) = 5.0f;
-	F(OFS_PARM1) = 2.0f;
-	QCPP_CALL(507806, 2, qct::ad_nail_upd);
+	qc::ad_nail_upd (5.0f, 2.0f);
 }
 
 // ad/ad_player.qc:298
@@ -1242,9 +1228,7 @@ void ad_player_nail6 ()
 	const FnFrame frame (fnum::ad_player_nail6);
 	// void() ad_player_nail6 =[$nailatt2, ad_player_nail7] {ad_nail_upd(6,-2);};
 	QCPP_STATE(104.0f, G->ad_player_nail7);
-	F(OFS_PARM0) = 6.0f;
-	F(OFS_PARM1) = -2.0f;
-	QCPP_CALL(507811, 2, qct::ad_nail_upd);
+	qc::ad_nail_upd (6.0f, -2.0f);
 }
 
 // ad/ad_player.qc:299
@@ -1254,9 +1238,7 @@ void ad_player_nail7 ()
 	const FnFrame frame (fnum::ad_player_nail7);
 	// void() ad_player_nail7 =[$nailatt1, ad_player_nail8] {ad_nail_upd(7,2);};
 	QCPP_STATE(103.0f, G->ad_player_nail8);
-	F(OFS_PARM0) = 7.0f;
-	F(OFS_PARM1) = 2.0f;
-	QCPP_CALL(507816, 2, qct::ad_nail_upd);
+	qc::ad_nail_upd (7.0f, 2.0f);
 }
 
 // ad/ad_player.qc:300
@@ -1266,9 +1248,7 @@ void ad_player_nail8 ()
 	const FnFrame frame (fnum::ad_player_nail8);
 	// void() ad_player_nail8 =[$nailatt2, ad_player_nail1] {ad_nail_upd(8,-2);};
 	QCPP_STATE(104.0f, G->ad_player_nail1);
-	F(OFS_PARM0) = 8.0f;
-	F(OFS_PARM1) = -2.0f;
-	QCPP_CALL(507821, 2, qct::ad_nail_upd);
+	qc::ad_nail_upd (8.0f, -2.0f);
 }
 
 // ad/ad_player.qc:310
@@ -1304,10 +1284,7 @@ void ad_player_snail1 ()
 	const FnFrame frame (fnum::ad_player_snail1);
 	// void() ad_player_snail1 =[$nailatt1, ad_player_snail2] {ad_snail_upd(1,8,2.5);};
 	QCPP_STATE(103.0f, G->ad_player_snail2);
-	F(OFS_PARM0) = 1.0f;
-	F(OFS_PARM1) = 8.0f;
-	F(OFS_PARM2) = 2.5f;
-	QCPP_CALL(507841, 3, qct::ad_snail_upd);
+	qc::ad_snail_upd (1.0f, 8.0f, 2.5f);
 }
 
 // ad/ad_player.qc:318
@@ -1317,10 +1294,7 @@ void ad_player_snail2 ()
 	const FnFrame frame (fnum::ad_player_snail2);
 	// void() ad_player_snail2 =[$nailatt2, ad_player_snail3] {ad_snail_upd(2,5.5,-3.5);};
 	QCPP_STATE(104.0f, G->ad_player_snail3);
-	F(OFS_PARM0) = 2.0f;
-	F(OFS_PARM1) = 5.5f;
-	F(OFS_PARM2) = -3.5f;
-	QCPP_CALL(507847, 3, qct::ad_snail_upd);
+	qc::ad_snail_upd (2.0f, 5.5f, -3.5f);
 }
 
 // ad/ad_player.qc:319
@@ -1330,10 +1304,7 @@ void ad_player_snail3 ()
 	const FnFrame frame (fnum::ad_player_snail3);
 	// void() ad_player_snail3 =[$nailatt1, ad_player_snail4] {ad_snail_upd(3,3,2.5);};
 	QCPP_STATE(103.0f, G->ad_player_snail4);
-	F(OFS_PARM0) = 3.0f;
-	F(OFS_PARM1) = 3.0f;
-	F(OFS_PARM2) = 2.5f;
-	QCPP_CALL(507853, 3, qct::ad_snail_upd);
+	qc::ad_snail_upd (3.0f, 3.0f, 2.5f);
 }
 
 // ad/ad_player.qc:320
@@ -1343,10 +1314,7 @@ void ad_player_snail4 ()
 	const FnFrame frame (fnum::ad_player_snail4);
 	// void() ad_player_snail4 =[$nailatt2, ad_player_snail5] {ad_snail_upd(4,9,0);};
 	QCPP_STATE(104.0f, G->ad_player_snail5);
-	F(OFS_PARM0) = 4.0f;
-	F(OFS_PARM1) = 9.0f;
-	F(OFS_PARM2) = 0.0f;
-	QCPP_CALL(507859, 3, qct::ad_snail_upd);
+	qc::ad_snail_upd (4.0f, 9.0f, 0.0f);
 }
 
 // ad/ad_player.qc:321
@@ -1356,10 +1324,7 @@ void ad_player_snail5 ()
 	const FnFrame frame (fnum::ad_player_snail5);
 	// void() ad_player_snail5 =[$nailatt1, ad_player_snail6] {ad_snail_upd(5,3,-2.5);};
 	QCPP_STATE(103.0f, G->ad_player_snail6);
-	F(OFS_PARM0) = 5.0f;
-	F(OFS_PARM1) = 3.0f;
-	F(OFS_PARM2) = -2.5f;
-	QCPP_CALL(507865, 3, qct::ad_snail_upd);
+	qc::ad_snail_upd (5.0f, 3.0f, -2.5f);
 }
 
 // ad/ad_player.qc:322
@@ -1369,10 +1334,7 @@ void ad_player_snail6 ()
 	const FnFrame frame (fnum::ad_player_snail6);
 	// void() ad_player_snail6 =[$nailatt2, ad_player_snail7] {ad_snail_upd(6,5.5,3.5);};
 	QCPP_STATE(104.0f, G->ad_player_snail7);
-	F(OFS_PARM0) = 6.0f;
-	F(OFS_PARM1) = 5.5f;
-	F(OFS_PARM2) = 3.5f;
-	QCPP_CALL(507871, 3, qct::ad_snail_upd);
+	qc::ad_snail_upd (6.0f, 5.5f, 3.5f);
 }
 
 // ad/ad_player.qc:323
@@ -1382,10 +1344,7 @@ void ad_player_snail7 ()
 	const FnFrame frame (fnum::ad_player_snail7);
 	// void() ad_player_snail7 =[$nailatt1, ad_player_snail8] {ad_snail_upd(7,8,-2.5);};
 	QCPP_STATE(103.0f, G->ad_player_snail8);
-	F(OFS_PARM0) = 7.0f;
-	F(OFS_PARM1) = 8.0f;
-	F(OFS_PARM2) = -2.5f;
-	QCPP_CALL(507877, 3, qct::ad_snail_upd);
+	qc::ad_snail_upd (7.0f, 8.0f, -2.5f);
 }
 
 // ad/ad_player.qc:324
@@ -1395,10 +1354,7 @@ void ad_player_snail8 ()
 	const FnFrame frame (fnum::ad_player_snail8);
 	// void() ad_player_snail8 =[$nailatt2, ad_player_snail1] {ad_snail_upd(8,2,0);};
 	QCPP_STATE(104.0f, G->ad_player_snail1);
-	F(OFS_PARM0) = 8.0f;
-	F(OFS_PARM1) = 2.0f;
-	F(OFS_PARM2) = 0.0f;
-	QCPP_CALL(507883, 3, qct::ad_snail_upd);
+	qc::ad_snail_upd (8.0f, 2.0f, 0.0f);
 }
 
 // ad/ad_player.qc:327
@@ -1794,7 +1750,7 @@ void ad_death_bubble_spawn ()
 		return;
 	}
 	// ad_bubble = spawn();
-	ad_bubble = QBUILTINI(qb::spawn);
+	ad_bubble = bi::spawn ().ofs ();
 	// ad_bubble.classname = "bubble";
 	Ent (ad_bubble).set (&qfields::classname, game::Str (QSTR(56743, "bubble")));
 	// ad_bubble.solid = ad_SOLID_NOT;
@@ -1802,14 +1758,14 @@ void ad_death_bubble_spawn ()
 	// ad_bubble.movetype = ad_MOVETYPE_NOCLIP;
 	Ent (ad_bubble).set (&qfields::movetype, G->FL_CLIENT_);
 	// setmodel (ad_bubble, ad_SBUBBLE_DROWN);
-	QBUILTIN(qb::setmodel, ad_bubble, G->ad_SBUBBLE_DROWN);
+	bi::setmodel (Ent (ad_bubble), Str (G->ad_SBUBBLE_DROWN));
 	// ad_bubble.frame = ad_bubble.cnt = 0;
 	Ent (ad_bubble).set (&qfields::cnt, 0.0f);
 	Ent (ad_bubble).set (&qfields::frame, 0.0f);
 	// setorigin (ad_bubble, self.owner.origin + '0 0 24');
-	QBUILTIN(qb::setorigin, ad_bubble, E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
+	bi::setorigin (Ent (ad_bubble), E(self->owner)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
 	// setsize (ad_bubble, '-8 -8 -8', '8 8 8');
-	QBUILTIN(qb::setsize, ad_bubble, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
+	bi::setsize (Ent (ad_bubble), glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// ad_bubble.velocity = '0 0 15';
 	Ent (ad_bubble).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 15.0f));
 	// ad_bubble.nextthink = time + 0.5;
@@ -1825,7 +1781,7 @@ void ad_death_bubble_spawn ()
 	// if (self.ad_air_finished >= self.ad_bubble_count) remove(self);
 	if (self->ad_air_finished >= self->ad_bubble_count)
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// };
 }
@@ -1838,7 +1794,7 @@ void ad_death_bubbles (float ad_num_bubbles)
 	const Ent self = game::self ();
 	int ad_bubble_spawner;
 	// ad_bubble_spawner = spawn();
-	ad_bubble_spawner = QBUILTINI(qb::spawn);
+	ad_bubble_spawner = bi::spawn ().ofs ();
 	// ad_bubble_spawner.owner = self;
 	Ent (ad_bubble_spawner).set (&qfields::owner, G->self);
 	// ad_bubble_spawner.ad_air_finished = 0;
@@ -1846,7 +1802,7 @@ void ad_death_bubbles (float ad_num_bubbles)
 	// ad_bubble_spawner.ad_bubble_count = ad_num_bubbles;
 	Ent (ad_bubble_spawner).set (&qfields::ad_bubble_count, ad_num_bubbles);
 	// setorigin (ad_bubble_spawner, self.origin);
-	QBUILTIN(qb::setorigin, ad_bubble_spawner, self->origin);
+	bi::setorigin (Ent (ad_bubble_spawner), self->origin);
 	// ad_bubble_spawner.nextthink = time + 0.1;
 	Ent (ad_bubble_spawner).set (&qfields::nextthink, G->time + 0.100000001f);
 	// ad_bubble_spawner.think = ad_death_bubble_spawn;
@@ -1948,8 +1904,7 @@ void ad_PainSound ()
 	}
 	// self.lip = rint((random() * 5) + 1);
 	t0 = qbi::random() * 5.0f;
-	F(OFS_RETURN) = qbi::rint(t0 + 1.0f);
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::rint(t0 + 1.0f));
 	// if (self.lip == 1) self.noise = "player/pain1.wav";
 	switch (qcpp_case(self->lip))
 	{
@@ -2241,7 +2196,7 @@ void ad_player_diea11 ()
 	const FnFrame frame (fnum::ad_player_diea11);
 	// void() ad_player_diea11 = [ $deatha11, ad_player_diea11 ] {ad_player_dead();};
 	QCPP_STATE(60.0f, G->ad_player_diea11);
-	QCPP_CALL(508362, 0, qct::ad_player_dead);
+	qc::ad_player_dead ();
 }
 
 // ad/ad_player.qc:534
@@ -2323,7 +2278,7 @@ void ad_player_dieb9 ()
 	const FnFrame frame (fnum::ad_player_dieb9);
 	// void() ad_player_dieb9 = [ $deathb9, ad_player_dieb9 ] {ad_player_dead();};
 	QCPP_STATE(69.0f, G->ad_player_dieb9);
-	QCPP_CALL(508381, 0, qct::ad_player_dead);
+	qc::ad_player_dead ();
 }
 
 // ad/ad_player.qc:544
@@ -2459,7 +2414,7 @@ void ad_player_diec15 ()
 	const FnFrame frame (fnum::ad_player_diec15);
 	// void() ad_player_diec15 = [ $deathc15, ad_player_diec15 ] {ad_player_dead();};
 	QCPP_STATE(84.0f, G->ad_player_diec15);
-	QCPP_CALL(508412, 0, qct::ad_player_dead);
+	qc::ad_player_dead ();
 }
 
 // ad/ad_player.qc:560
@@ -2541,7 +2496,7 @@ void ad_player_died9 ()
 	const FnFrame frame (fnum::ad_player_died9);
 	// void() ad_player_died9 = [ $deathd9, ad_player_died9 ] {ad_player_dead();};
 	QCPP_STATE(93.0f, G->ad_player_died9);
-	QCPP_CALL(508431, 0, qct::ad_player_dead);
+	qc::ad_player_dead ();
 }
 
 // ad/ad_player.qc:570
@@ -2623,7 +2578,7 @@ void ad_player_diee9 ()
 	const FnFrame frame (fnum::ad_player_diee9);
 	// void() ad_player_diee9 = [ $deathe9, ad_player_diee9 ] {ad_player_dead();};
 	QCPP_STATE(102.0f, G->ad_player_diee9);
-	QCPP_CALL(508450, 0, qct::ad_player_dead);
+	qc::ad_player_dead ();
 }
 
 // ad/ad_player.qc:580
@@ -2705,7 +2660,7 @@ void ad_player_die_ax9 ()
 	const FnFrame frame (fnum::ad_player_die_ax9);
 	// void() ad_player_die_ax9 = [ $axdeth9, ad_player_die_ax9 ] {ad_player_dead();};
 	QCPP_STATE(49.0f, G->ad_player_die_ax9);
-	QCPP_CALL(508469, 0, qct::ad_player_dead);
+	qc::ad_player_dead ();
 }
 
 // ad/ad_player.qc:592
@@ -2727,8 +2682,7 @@ void ad_player_death_sound ()
 	}
 	// self.lip = rint ((random() * 4) + 1);
 	t0 = qbi::random() * 4.0f;
-	F(OFS_RETURN) = qbi::rint(t0 + 1.0f);
-	self.set (&qfields::lip, F(OFS_RETURN));
+	self.set (&qfields::lip, qbi::rint(t0 + 1.0f));
 	// if (self.lip == 2) self.noise = "player/death2.wav";
 	switch (qcpp_case(self->lip))
 	{
@@ -2775,9 +2729,9 @@ void ad_player_gib ()
 	// self.movetype = ad_MOVETYPE_BOUNCE;
 	self.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// setmodel (self, self.ad_headmdl);
-	QBUILTIN(qb::setmodel, G->self, self->ad_headmdl.bits ());
+	bi::setmodel (G->self, self->ad_headmdl);
 	// setsize (self, '-16 -16 0', '16 16 32');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// self.frame = 0;  // Reset frame, head model only has 1 frame
 	self.set (&qfields::frame, 0.0f);
 	// self.height = 1; // Do not remove after model fadeout
@@ -2789,8 +2743,7 @@ void ad_player_gib ()
 	// ad_ThrowGib(3, 1);
 	qc::ad_ThrowGib(3.0f, 1.0f);
 	// ad_ThrowGib(4, rint(random()*2));
-	F(OFS_RETURN) = qbi::rint(qbi::random() * 2.0f);
-	qc::ad_ThrowGib(4.0f, F(OFS_RETURN));
+	qc::ad_ThrowGib(4.0f, qbi::rint(qbi::random() * 2.0f));
 	// ad_ThrowGib(5, 1);
 	qc::ad_ThrowGib(5.0f, 1.0f);
 	// self.velocity_x = 50 * ad_crandom();
@@ -2877,7 +2830,7 @@ void ad_player_death ()
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
 	self.set (&qfields::flags, t0);
 	// setorigin(self, self.origin + '0 0 1');
-	QBUILTIN(qb::setorigin, G->self, self->origin + glm::vec3(0.0f, 0.0f, 1.0f));
+	bi::setorigin (G->self, self->origin + glm::vec3(0.0f, 0.0f, 1.0f));
 	// if (self.health < self.ad_gibhealth) ad_player_gib();
 	if (self->health < self->ad_gibhealth)
 	{

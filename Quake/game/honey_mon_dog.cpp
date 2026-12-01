@@ -18,10 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -30,6 +26,7 @@ constexpr int dog_start = 8385;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -54,9 +51,9 @@ void dog_start ()
 		// self.cnt = self.cnt - 1;
 		game::self ().set (&qfields::cnt, E(G->self)->cnt - 1.0f);
 		// n = spawn();
-		n = QBUILTINI(qb::spawn);
+		n = bi::spawn ().ofs ();
 		// setorigin(n, self.origin);
-		QBUILTIN(qb::setorigin, n, E(G->self)->origin);
+		bi::setorigin (Ent (n), E(G->self)->origin);
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_dog";
@@ -107,9 +104,9 @@ void dog_start ()
 	// n.movetype = MOVETYPE_STEP;
 	Ent (n).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/dog.mdl");
-	QBUILTIN(qb::setmodel, n, QSTR(55469, "progs/dog.mdl"));
+	bi::setmodel (Ent (n), QSTRS(55469, "progs/dog.mdl"));
 	// setsize(n, '-32 -32 -24', '32 32 40');
-	QBUILTIN(qb::setsize, n, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 40.0f));
+	bi::setsize (Ent (n), glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 40.0f));
 	// self = n;
 	G->self = Ent (n);
 	// teleport_glitter();

@@ -23,9 +23,6 @@ constexpr int target = 90;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int remove = 14;
-constexpr int objerror = 10;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -43,6 +40,8 @@ constexpr int trigger_fog_transition = 1727;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -68,24 +67,19 @@ void VR_Fog_Set (int client, float density, glm::vec3 color, float transitionTim
 	qc::WriteByte(G->TRUE_, 41.0f);
 	// WriteByte(MSG_ONE, floor(clamp(density, 0, 1) * 255 + 0.5));
 	t0 = QI(qc::clamp(density, 0.0f, 1.0f) * 255.0f);
-	F(OFS_RETURN) = qbi::floor(QF(t0) + 0.5f);
-	qc::WriteByte(G->TRUE_, F(OFS_RETURN));
+	qc::WriteByte(G->TRUE_, qbi::floor(QF(t0) + 0.5f));
 	// WriteByte(MSG_ONE, floor(clamp(color_x, 0, 1) * 255 + 0.5));
 	t0 = QI(qc::clamp(color.x, 0.0f, 1.0f) * 255.0f);
-	F(OFS_RETURN) = qbi::floor(QF(t0) + 0.5f);
-	qc::WriteByte(G->TRUE_, F(OFS_RETURN));
+	qc::WriteByte(G->TRUE_, qbi::floor(QF(t0) + 0.5f));
 	// WriteByte(MSG_ONE, floor(clamp(color_y, 0, 1) * 255 + 0.5));
 	t0 = QI(qc::clamp(color.y, 0.0f, 1.0f) * 255.0f);
-	F(OFS_RETURN) = qbi::floor(QF(t0) + 0.5f);
-	qc::WriteByte(G->TRUE_, F(OFS_RETURN));
+	qc::WriteByte(G->TRUE_, qbi::floor(QF(t0) + 0.5f));
 	// WriteByte(MSG_ONE, floor(clamp(color_z, 0, 1) * 255 + 0.5));
 	t0 = QI(qc::clamp(color.z, 0.0f, 1.0f) * 255.0f);
-	F(OFS_RETURN) = qbi::floor(QF(t0) + 0.5f);
-	qc::WriteByte(G->TRUE_, F(OFS_RETURN));
+	qc::WriteByte(G->TRUE_, qbi::floor(QF(t0) + 0.5f));
 	// WriteShort(MSG_ONE, floor(clamp(transitionTime, 0, 327.67) * 100 + 0.5));
 	t0 = QI(qc::clamp(transitionTime, 0.0f, 327.670013f) * 100.0f);
-	F(OFS_RETURN) = qbi::floor(QF(t0) + 0.5f);
-	qc::WriteShort(G->TRUE_, F(OFS_RETURN));
+	qc::WriteShort(G->TRUE_, qbi::floor(QF(t0) + 0.5f));
 	// msg_entity = oldmsg;
 	G->msg_entity = Ent (oldmsg);
 	// }
@@ -100,7 +94,7 @@ int VR_Fog_InfoEntity (int e, int field)
 	if (QI(QCPP_SNE(QCPP_LOAD(e, field), QSTR(53425, ""))))
 	{
 		// e = find(world, targetname, e.field);
-		e = QBUILTINI(qb::find, G->world, fld::targetname, QCPP_LOADF(e, field));
+		e = bi::find (G->world, fld::targetname, Str (QI (QCPP_LOADF(e, field)))).ofs ();
 		// if(e.classname == "info_fog")
 		if (QCPP_SEQ(E(e)->classname, QSTR(55388, "info_fog")))
 		{
@@ -253,7 +247,7 @@ void trigger_fog ()
 	if (G->coop || G->deathmatch)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -381,7 +375,7 @@ void trigger_fog_transition ()
 	if (G->coop || G->deathmatch)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -389,7 +383,7 @@ void trigger_fog_transition ()
 	if (self->style < 0.0f || self->style > 2.0f)
 	{
 		// objerror("Invalid style for trigger_fog_transition. Needs to be 0, 1 or 2.");
-		QBUILTIN(qb::objerror, QSTR(55390, "Invalid style for trigger_fog_transition. Needs to be 0, 1 o..."));
+		bi::objerror (QSTRS(55390, "Invalid style for trigger_fog_transition. Needs to be 0, 1 o..."));
 	}
 	// self.touch = MG_trigger_fog_transition_touch;
 	self.set (&qfields::touch, G->MG_trigger_fog_transition_touch);

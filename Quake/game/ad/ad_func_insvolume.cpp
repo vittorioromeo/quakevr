@@ -21,10 +21,6 @@ constexpr int pos2 = 533;
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
-constexpr int setsize = 5;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -40,6 +36,7 @@ constexpr int ad_func_insidevolume = 11091;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -241,7 +238,7 @@ void ad_func_insvolume_add (int ad_targ)
 		// self.ad_pain_finished = time + 3;
 		self.set (&qfields::ad_pain_finished, G->time + 3.0f);
 		// dprint("\b[INSVOL]\b More than 5 entities touching!\n");
-		QBUILTIN(qb::dprint, QSTR(68421, "........ More than 5 entities touching!\n"));
+		bi::dprint (QSTRS(68421, "........ More than 5 entities touching!\n"));
 	}
 	// };
 }
@@ -385,7 +382,7 @@ void ad_func_insvolume_on ()
 	// self.solid = ad_SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// };
 }
 
@@ -407,7 +404,7 @@ void ad_func_insvolume_off ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// };
 }
 
@@ -532,8 +529,7 @@ void ad_func_insvolume_controller_setup ()
 	// if (!self.ad_attachment) self.ad_attachment = spawn();
 	if (!self->ad_attachment)
 	{
-		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 	}
 	// self.ad_attachment.owner = self;
 	Ent (self->ad_attachment).set (&qfields::owner, G->self);
@@ -544,12 +540,11 @@ void ad_func_insvolume_controller_setup ()
 	// self.ad_attachment.solid = ad_SOLID_NOT;
 	Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-	self.set (&qfields::oldorigin, QV(OFS_RETURN));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 	// setorigin(self.ad_attachment, self.oldorigin + '0 0 32');
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->oldorigin + glm::vec3(0.0f, 0.0f, 32.0f));
+	bi::setorigin (self->ad_attachment, self->oldorigin + glm::vec3(0.0f, 0.0f, 32.0f));
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_attachment.think = ad_func_insvolume_controller_think;
 	Ent (self->ad_attachment).set (&qfields::think, G->ad_func_insvolume_controller_think);
 	// self.ad_attachment.nextthink = time + 0.1 + self.delay;
@@ -580,7 +575,7 @@ void ad_func_insidevolume ()
 	// ad_InitTrigger ();
 	qc::ad_InitTrigger();
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+	bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	// self.pos1 = self.size * 0.5;
 	game::self ().set (&qfields::pos1, E(G->self)->size * 0.5f);
 	// self.pos2 = ad_bmodel_origin(self);

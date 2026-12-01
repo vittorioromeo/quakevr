@@ -26,21 +26,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int pointcontents = 36;
-constexpr int traceline = 15;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int vectoyaw = 12;
-constexpr int find = 17;
-constexpr int checkclient = 16;
-constexpr int ChangeYaw = 43;
-constexpr int findradius = 20;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -98,6 +83,7 @@ constexpr int ad_ai_shockwave = 10198;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -114,9 +100,9 @@ float ad_check_liquidblock (glm::vec3 ad_org_source, glm::vec3 ad_org_targ)
 	if ((G->ad_liquid_alpha == 1.0f) || self->ad_liquidblock)
 	{
 		// ad_pc_source = pointcontents(ad_org_source);
-		ad_pc_source = QBUILTINF(qb::pointcontents, ad_org_source);
+		ad_pc_source = bi::pointcontents (ad_org_source);
 		// ad_pc_targ = pointcontents(ad_org_targ);
-		ad_pc_targ = QBUILTINF(qb::pointcontents, ad_org_targ);
+		ad_pc_targ = bi::pointcontents (ad_org_targ);
 		// if (ad_pc_source != ad_pc_targ) return ad_TRUE;
 		if (ad_pc_source != ad_pc_targ)
 		{
@@ -145,7 +131,7 @@ float ad_visible (int ad_targ)
 	v0 = E(ad_targ)->origin;
 	ad_spot2 = v0 + qc::VR_AD_ViewOfs(ad_targ);
 	// traceline (ad_spot1, ad_spot2, ad_TRUE, self); // see through other monsters
-	QBUILTIN(qb::traceline, ad_spot1, ad_spot2, G->TRUE_, G->self);
+	bi::traceline (ad_spot1, ad_spot2, G->TRUE_, G->self);
 	// if (self.ad_debuglvl) {
 	if (self->ad_debuglvl != 0.0f)
 	{
@@ -155,15 +141,15 @@ float ad_visible (int ad_targ)
 			G->ad_debugent1 = Ent (qc::ad_spawn_devmarker(self->origin));
 		}
 		// ad_spot1 = vectoangles(self.origin - trace_endpos);
-		ad_spot1 = QBUILTINV(qb::vectoangles, self->origin - G->trace_endpos);
+		ad_spot1 = bi::vectoangles (self->origin - G->trace_endpos);
 		// makevectors(ad_spot1);
-		QBUILTIN(qb::makevectors, ad_spot1);
+		bi::makevectors (ad_spot1);
 		// ad_spot2 = trace_endpos + (v_up * -16) + (v_forward * 50);
 		ad_spot2 = (G->trace_endpos + (G->v_up * -16.0f)) + (G->v_forward * 50.0f);
 		// setorigin(ad_debugent1,'0 0 0');
-		QBUILTIN(qb::setorigin, G->ad_debugent1, glm::vec3(0.0f, 0.0f, 0.0f));
+		bi::setorigin (G->ad_debugent1, glm::vec3(0.0f, 0.0f, 0.0f));
 		// setorigin(ad_debugent1, ad_spot2);
-		QBUILTIN(qb::setorigin, G->ad_debugent1, ad_spot2);
+		bi::setorigin (G->ad_debugent1, ad_spot2);
 	}
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
 	F(OFS_RETURN) = qc::ad_check_liquidblock(ad_spot1, ad_spot2);
@@ -200,7 +186,7 @@ float ad_visxray (int ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_t_offset, flo
 	}
 	ad_spot2 = E(ad_targ)->origin + ad_t_offset;
 	// traceline (ad_spot1, ad_spot2, ad_nomonsters, self); // custom options
-	QBUILTIN(qb::traceline, ad_spot1, ad_spot2, ad_nomonsters, G->self);
+	bi::traceline (ad_spot1, ad_spot2, ad_nomonsters, G->self);
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
 	F(OFS_RETURN) = qc::ad_check_liquidblock(ad_spot1, ad_spot2);
 	if (F(OFS_RETURN) == G->TRUE_)
@@ -245,11 +231,11 @@ float ad_visang (int ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_targang, float
 		ad_spot1 = self->origin + ad_s_offset;
 		// makevectors(ad_targang);
 	}
-	QBUILTIN(qb::makevectors, ad_targang);
+	bi::makevectors (ad_targang);
 	// ad_spot2 = ad_spot1 + (v_forward * 4096);
 	ad_spot2 = ad_spot1 + (G->v_forward * 4096.0f);
 	// traceline (ad_spot1, ad_spot2, ad_nomonsters, self);
-	QBUILTIN(qb::traceline, ad_spot1, ad_spot2, ad_nomonsters, G->self);
+	bi::traceline (ad_spot1, ad_spot2, ad_nomonsters, G->self);
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
 	F(OFS_RETURN) = qc::ad_check_liquidblock(ad_spot1, ad_spot2);
 	if (F(OFS_RETURN) == G->TRUE_)
@@ -289,7 +275,7 @@ float ad_visblocked (int ad_targ)
 	v0 = E(ad_targ)->origin;
 	ad_spot2 = v0 + qc::VR_AD_ViewOfs(ad_targ);
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self); // blocked by monsters
-	QBUILTIN(qb::traceline, ad_spot1, ad_spot2, G->cVR_OffHand, G->self);
+	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, G->self);
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
 	F(OFS_RETURN) = qc::ad_check_liquidblock(ad_spot1, ad_spot2);
 	if (F(OFS_RETURN) == G->TRUE_)
@@ -319,7 +305,7 @@ float ad_visblocked_wide (int ad_targ, glm::vec3 ad_s_ofset, glm::vec3 ad_t_ofse
 	ad_tr_rightmon = 0.0f;
 	ad_tr_leftmon = 0.0f;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_spot1 = self.origin + ad_s_ofset_x * v_forward + ad_s_ofset_y * v_right + ad_s_ofset_z * v_up;
 	v0 = self->origin + (ad_s_ofset.x * G->v_forward);
 	v0 = v0 + (ad_s_ofset.y * G->v_right);
@@ -327,7 +313,7 @@ float ad_visblocked_wide (int ad_targ, glm::vec3 ad_s_ofset, glm::vec3 ad_t_ofse
 	// ad_spot2 = ad_targ.origin + ad_t_ofset;
 	ad_spot2 = E(ad_targ)->origin + ad_t_ofset;
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self);
-	QBUILTIN(qb::traceline, ad_spot1, ad_spot2, G->cVR_OffHand, G->self);
+	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, G->self);
 	// if (trace_ent == ad_targ) ad_tr_line_x = 1;
 	if (G->trace_ent.ofs () == ad_targ)
 	{
@@ -342,7 +328,7 @@ float ad_visblocked_wide (int ad_targ, glm::vec3 ad_s_ofset, glm::vec3 ad_t_ofse
 	// ad_spot3 = ad_spot1 - (v_right * 16);
 	ad_spot3 = ad_spot1 - (G->v_right * 16.0f);
 	// traceline (ad_spot3, ad_spot2, ad_FALSE, self);
-	QBUILTIN(qb::traceline, ad_spot3, ad_spot2, G->cVR_OffHand, G->self);
+	bi::traceline (ad_spot3, ad_spot2, G->cVR_OffHand, G->self);
 	// if (trace_ent == ad_targ) ad_tr_line_y = 1;
 	if (G->trace_ent.ofs () == ad_targ)
 	{
@@ -362,12 +348,12 @@ float ad_visblocked_wide (int ad_targ, glm::vec3 ad_s_ofset, glm::vec3 ad_t_ofse
 			G->ad_debugent2 = Ent (qc::ad_spawn_devmarker(self->origin));
 		}
 		// setorigin(ad_debugent2, trace_endpos);
-		QBUILTIN(qb::setorigin, G->ad_debugent2, G->trace_endpos);
+		bi::setorigin (G->ad_debugent2, G->trace_endpos);
 	}
 	// ad_spot3 = ad_spot1 + (v_right * 16);
 	ad_spot3 = ad_spot1 + (G->v_right * 16.0f);
 	// traceline (ad_spot3, ad_spot2, ad_FALSE, self);
-	QBUILTIN(qb::traceline, ad_spot3, ad_spot2, G->cVR_OffHand, G->self);
+	bi::traceline (ad_spot3, ad_spot2, G->cVR_OffHand, G->self);
 	// if (trace_ent == ad_targ) ad_tr_line_z = 1;
 	if (G->trace_ent.ofs () == ad_targ)
 	{
@@ -387,7 +373,7 @@ float ad_visblocked_wide (int ad_targ, glm::vec3 ad_s_ofset, glm::vec3 ad_t_ofse
 			G->ad_debugent3 = Ent (qc::ad_spawn_devmarker(self->origin));
 		}
 		// setorigin(ad_debugent3, trace_endpos);
-		QBUILTIN(qb::setorigin, G->ad_debugent3, G->trace_endpos);
+		bi::setorigin (G->ad_debugent3, G->trace_endpos);
 	}
 	// ad_tr_result = ad_TRUE;
 	ad_tr_result = G->TRUE_;
@@ -423,25 +409,25 @@ float ad_visblocked_wide (int ad_targ, glm::vec3 ad_s_ofset, glm::vec3 ad_t_ofse
 	if (self->ad_debuglvl != 0.0f)
 	{
 		// dprint("Trace ("); dprint(ftos(ad_tr_line_x));
-		QBUILTIN(qb::dprint, QSTR(67601, "Trace ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_tr_line.x));
+		bi::dprint (QSTRS(67601, "Trace ("));
+		bi::dprint (bi::ftos (ad_tr_line.x));
 		// dprint(" "); dprint(ftos(ad_tr_line_y));
-		QBUILTIN(qb::dprint, QSTR(53739, " "));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_tr_line.y));
+		bi::dprint (QSTRS(53739, " "));
+		bi::dprint (bi::ftos (ad_tr_line.y));
 		// dprint(" "); dprint(ftos(ad_tr_line_z));
-		QBUILTIN(qb::dprint, QSTR(53739, " "));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_tr_line.z));
+		bi::dprint (QSTRS(53739, " "));
+		bi::dprint (bi::ftos (ad_tr_line.z));
 		// dprint(") Ent ("); dprint(ftos(ad_tr_leftmon));
-		QBUILTIN(qb::dprint, QSTR(67602, ") Ent ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_tr_leftmon));
+		bi::dprint (QSTRS(67602, ") Ent ("));
+		bi::dprint (bi::ftos (ad_tr_leftmon));
 		// dprint(" "); dprint(ftos(ad_tr_rightmon));
-		QBUILTIN(qb::dprint, QSTR(53739, " "));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_tr_rightmon));
+		bi::dprint (QSTRS(53739, " "));
+		bi::dprint (bi::ftos (ad_tr_rightmon));
 		// dprint(") = ("); dprint(ftos(ad_tr_result));
-		QBUILTIN(qb::dprint, QSTR(67603, ") = ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_tr_result));
+		bi::dprint (QSTRS(67603, ") = ("));
+		bi::dprint (bi::ftos (ad_tr_result));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (QSTRS(62831, ")\n"));
 	}
 	// return ad_tr_result;
 	return ad_tr_result;
@@ -456,7 +442,7 @@ float ad_infront (int ad_targ)
 	float ad_dot;
 	glm::vec3 ad_vec;
 	// makevectors (self.angles); // sets v_forward, etc globals
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_vec = normalize (ad_targ.origin - self.origin);
 	ad_vec = qbi::normalize(E(ad_targ)->origin - self->origin);
 	// ad_dot = ad_vec * v_forward;
@@ -553,7 +539,7 @@ float ad_rangeattack_check (int ad_source, int ad_targ)
 		return G->TRUE_;
 	}
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, ad_source); // trace hits monsters (infighting)
-	QBUILTIN(qb::traceline, ad_spot1, ad_spot2, G->cVR_OffHand, ad_source);
+	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, Ent (ad_source));
 	// if (trace_ent != ad_targ) return ad_FALSE;  // don't have a clear shot
 	if (G->trace_ent.ofs () != ad_targ)
 	{
@@ -581,12 +567,12 @@ float ad_targangle (int ad_source, int ad_targ, float ad_offset, float ad_revers
 	// if (ad_reverse) ad_targ_dir = vectoyaw(ad_source.origin - ad_targ.origin);
 	if (ad_reverse != 0.0f)
 	{
-		ad_targ_dir = QBUILTINF(qb::vectoyaw, E(ad_source)->origin - E(ad_targ)->origin);
+		ad_targ_dir = bi::vectoyaw (E(ad_source)->origin - E(ad_targ)->origin);
 		// else ad_targ_dir = vectoyaw(ad_targ.origin - ad_source.origin);
 	}
 	else
 	{
-		ad_targ_dir = QBUILTINF(qb::vectoyaw, E(ad_targ)->origin - E(ad_source)->origin);
+		ad_targ_dir = bi::vectoyaw (E(ad_targ)->origin - E(ad_source)->origin);
 		// ad_targ_ang = ad_anglemod( (ad_source.angles_y - ad_targ_dir) + ad_offset );
 	}
 	ad_targ_ang = qc::ad_anglemod((E(ad_source)->angles.y - ad_targ_dir) + ad_offset);
@@ -603,12 +589,12 @@ float ad_viewangle (glm::vec3 ad_source, glm::vec3 ad_targ, float ad_offset, flo
 	// if (ad_reverse) ad_targ_dir = vectoyaw(ad_source - ad_targ);
 	if (ad_reverse != 0.0f)
 	{
-		ad_targ_dir = QBUILTINF(qb::vectoyaw, ad_source - ad_targ);
+		ad_targ_dir = bi::vectoyaw (ad_source - ad_targ);
 		// else ad_targ_dir = vectoyaw(ad_targ - ad_source);
 	}
 	else
 	{
-		ad_targ_dir = QBUILTINF(qb::vectoyaw, ad_targ - ad_source);
+		ad_targ_dir = bi::vectoyaw (ad_targ - ad_source);
 		// ad_targ_ang = ad_anglemod( (ad_dst_ang - ad_targ_dir) + ad_offset );
 	}
 	ad_targ_ang = qc::ad_anglemod((ad_dst_ang - ad_targ_dir) + ad_offset);
@@ -659,8 +645,7 @@ void ad_HuntTarget ()
 	// self.goalentity = self.enemy; // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = self.ad_th_run;
@@ -735,8 +720,7 @@ s470535:
 		if (QCPP_SEQ(E(self->enemy)->targetname, self->ad_sighttarget))
 		{
 			// self.ad_oldenemy = find(world, targetname, self.ad_sighttarget);
-			QBUILTIN(qb::find, G->world, fld::targetname, self->ad_sighttarget.bits ());
-			self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, self->ad_sighttarget));
 			// if (self.ad_oldenemy.health > 0) {
 			if (E(self->ad_oldenemy)->health > 0.0f)
 			{
@@ -827,8 +811,7 @@ void ad_FoundHuntTarget (float ad_wakeupothers)
 	// self.goalentity = self.enemy;  // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// ad_SUB_AttackFinished (1);    // wait a while before first attack
 	qc::ad_SUB_AttackFinished(1.0f);
 	// };
@@ -940,7 +923,7 @@ float ad_FindTarget ()
 		return G->TRUE_;
 	}
 	// ad_client = checkclient (); // Find a client in current PVS
-	ad_client = QBUILTINI(qb::checkclient);
+	ad_client = bi::checkclient ().ofs ();
 	// if (!ad_client) return ad_FALSE; // If no client found, return
 	if (!ad_client)
 	{
@@ -961,7 +944,7 @@ s470708:
 	}
 	else
 	{
-		ad_playtarg = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(53483, "player"));
+		ad_playtarg = bi::find (G->world, fld::targetname, QSTRS(53483, "player")).ofs ();
 		// if (ad_client == self.enemy) return ad_FALSE;
 	}
 	if (ad_client == self->enemy.ofs ())
@@ -1074,10 +1057,9 @@ void ad_ai_face ()
 		return;
 	}
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// ChangeYaw ();     // Done in code
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// };
 }
 
@@ -1166,7 +1148,7 @@ void ad_ai_turn ()
 		return;
 	}
 	// ChangeYaw ();   // Code function
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// };
 }
 
@@ -1200,8 +1182,7 @@ float ad_ai_trackenemy ()
 	if (QI(t0))
 	{
 		// self.ad_attack_track = ad_SUB_orgEnemyTarget();
-		QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
-		self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
+		self.set (&qfields::ad_attack_track, qc::ad_SUB_orgEnemyTarget());
 		// ad_ai_face();
 		qc::ad_ai_face();
 		// return ad_TRUE;
@@ -1279,18 +1260,17 @@ void ad_ai_charge_side ()
 	// self.vr_melee_time = time; // QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
 	self.set (&qfields::vr_melee_time, G->time);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// VR_MeleeArc_TurnBegin(); ChangeYaw (); VR_MeleeArc_TurnEnd(); // AD support: melee arc: the swing's turn held (fight.qc)
 	qc::VR_MeleeArc_TurnBegin();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	qc::VR_MeleeArc_TurnEnd();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_dtemp = self.enemy.origin - (30 * v_right);
 	ad_dtemp = E(self->enemy)->origin - (30.0f * G->v_right);
 	// ad_heading = vectoyaw(ad_dtemp - self.origin);
-	ad_heading = QBUILTINF(qb::vectoyaw, ad_dtemp - self->origin);
+	ad_heading = bi::vectoyaw (ad_dtemp - self->origin);
 	// ad_dtemp = self.origin; // QVR: (VR_MeleeSpace_Step: fight.qc)
 	ad_dtemp = self->origin;
 	// ad_walkmove(ad_heading, 20);
@@ -1315,9 +1295,9 @@ void ad_ai_charge_front ()
 	qc::ad_ai_face();
 	qc::VR_MeleeArc_TurnEnd();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_heading = vectoyaw(self.enemy.origin - self.origin);
-	ad_heading = QBUILTINF(qb::vectoyaw, E(self->enemy)->origin - self->origin);
+	ad_heading = bi::vectoyaw (E(self->enemy)->origin - self->origin);
 	// local vector ad_before = self.origin; // QVR: (VR_MeleeSpace_Step: fight.qc)
 	ad_before = self->origin;
 	// ad_walkmove(ad_heading, 10);
@@ -1336,7 +1316,7 @@ void ad_ai_run_melee ()
 	// self.ideal_yaw = ad_enemy_yaw;  // This is defined in ai_run
 	game::self ().set (&qfields::ideal_yaw, G->ad_enemy_yaw);
 	// ChangeYaw ();     // Code function
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if (ad_FacingIdeal()) {
 	t0 = QI(qc::ad_FacingIdeal() != 0.0f);
 	if (t0)
@@ -1358,7 +1338,7 @@ void ad_ai_run_missile ()
 	// self.ideal_yaw = ad_enemy_yaw;  // This is defined in ai_run
 	game::self ().set (&qfields::ideal_yaw, G->ad_enemy_yaw);
 	// ChangeYaw ();     // Code function
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if (ad_FacingIdeal()) {
 	t0 = QI(qc::ad_FacingIdeal() != 0.0f);
 	if (t0)
@@ -1380,7 +1360,7 @@ void ad_ai_run_jump ()
 	// self.ideal_yaw = ad_enemy_yaw;  // This is defined in ai_run
 	game::self ().set (&qfields::ideal_yaw, G->ad_enemy_yaw);
 	// ChangeYaw ();     // Code function
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if (ad_FacingIdeal()) {
 	t0 = QI(qc::ad_FacingIdeal() != 0.0f);
 	if (t0)
@@ -1402,10 +1382,9 @@ void ad_ai_run_slide (float ad_dist)
 	float ad_ofs;
 	int t0;
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// ChangeYaw ();      // Code function
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if (self.lefty > 0) ad_ofs = 90;
 	if (self->lefty > 0.0f)
 	{
@@ -1423,8 +1402,7 @@ void ad_ai_run_slide (float ad_dist)
 		return;
 	}
 	// self.lefty = rint(1 - self.lefty);
-	F(OFS_RETURN) = qbi::rint(1.0f - self->lefty);
-	self.set (&qfields::lefty, F(OFS_RETURN));
+	self.set (&qfields::lefty, qbi::rint(1.0f - self->lefty));
 	// if (ad_walkmove (self.ideal_yaw - ad_ofs, ad_dist)) return;
 	t0 = QI(qc::ad_walkmove(self->ideal_yaw - ad_ofs, ad_dist) != 0.0f);
 	if (t0)
@@ -1452,8 +1430,7 @@ void ad_ai_run_sidestep (float ad_dist)
 		t0 = t0 + t1;
 		self.set (&qfields::ad_attack_sidestep, t0);
 		// self.lefty = rint(1 - self.lefty);
-		F(OFS_RETURN) = qbi::rint(1.0f - self->lefty);
-		self.set (&qfields::lefty, F(OFS_RETURN));
+		self.set (&qfields::lefty, qbi::rint(1.0f - self->lefty));
 	}
 	// if (self.lefty > 0) ad_ofs = 85;
 	if (self->lefty > 0.0f)
@@ -1466,10 +1443,10 @@ void ad_ai_run_sidestep (float ad_dist)
 		ad_ofs = -85.0f;
 		// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin) + ad_ofs;
 	}
-	t0 = QBUILTINF(qb::vectoyaw, E(self->enemy)->origin - self->origin) + ad_ofs;
+	t0 = bi::vectoyaw (E(self->enemy)->origin - self->origin) + ad_ofs;
 	self.set (&qfields::ideal_yaw, t0);
 	// ChangeYaw ();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if (ad_walkmove (self.ideal_yaw, ad_dist)) return;
 	t0 = qc::ad_walkmove(self->ideal_yaw, ad_dist) != 0.0f;
 	if (QI(t0))
@@ -1489,10 +1466,10 @@ void ad_ai_run_backward (float ad_dist)
 	const Ent self = game::self ();
 	int t0;
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin) + 180;
-	t0 = QI(QBUILTINF(qb::vectoyaw, E(self->enemy)->origin - self->origin) + 180.0f);
+	t0 = QI(bi::vectoyaw (E(self->enemy)->origin - self->origin) + 180.0f);
 	self.set (&qfields::ideal_yaw, QF(t0));
 	// ChangeYaw ();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// if (ad_walkmove (self.ideal_yaw, ad_dist)) return;
 	t0 = QI(qc::ad_walkmove(self->ideal_yaw, ad_dist) != 0.0f);
 	if (t0)
@@ -1562,7 +1539,7 @@ float ad_ai_tracebreakable (float ad_tracedist, float ad_traceang)
 	float ad_mon_height, t0;
 	glm::vec3 ad_spot1, ad_spot2;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_spot1 = self.origin;
 	ad_spot1 = self->origin;
 	// ad_mon_height = (self.maxs_z - self.mins_z) * ad_traceang;
@@ -1570,7 +1547,7 @@ float ad_ai_tracebreakable (float ad_tracedist, float ad_traceang)
 	// ad_spot2 = ad_spot1 + (v_forward * ad_tracedist);
 	ad_spot2 = ad_spot1 + (G->v_forward * ad_tracedist);
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self);
-	QBUILTIN(qb::traceline, ad_spot1, ad_spot2, G->cVR_OffHand, G->self);
+	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, G->self);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) return ad_TRUE;
 	t0 = qc::ad_ai_foundbreakable(G->self.ofs (), G->trace_ent.ofs (), G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
@@ -1580,7 +1557,7 @@ float ad_ai_tracebreakable (float ad_tracedist, float ad_traceang)
 	// ad_spot2 = ad_spot1 + (v_forward * ad_tracedist) + (v_up * ad_mon_height);
 	ad_spot2 = (ad_spot1 + (G->v_forward * ad_tracedist)) + (G->v_up * ad_mon_height);
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self);
-	QBUILTIN(qb::traceline, ad_spot1, ad_spot2, G->cVR_OffHand, G->self);
+	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, G->self);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) return ad_TRUE;
 	t0 = qc::ad_ai_foundbreakable(G->self.ofs (), G->trace_ent.ofs (), G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
@@ -1590,7 +1567,7 @@ float ad_ai_tracebreakable (float ad_tracedist, float ad_traceang)
 	// ad_spot2 = ad_spot1 + (v_forward * ad_tracedist) - (v_up * ad_mon_height);
 	ad_spot2 = (ad_spot1 + (G->v_forward * ad_tracedist)) - (G->v_up * ad_mon_height);
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self);
-	QBUILTIN(qb::traceline, ad_spot1, ad_spot2, G->cVR_OffHand, G->self);
+	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, G->self);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) return ad_TRUE;
 	t0 = qc::ad_ai_foundbreakable(G->self.ofs (), G->trace_ent.ofs (), G->cVR_OffHand) != 0.0f;
 	if (QI(t0))
@@ -2025,8 +2002,7 @@ void ad_ai_shockwave_think ()
 	const Ent self = game::self ();
 	float t0;
 	// self.wait = rint((time - self.ltime)*10);
-	F(OFS_RETURN) = qbi::rint((G->time - self->ltime) * 10.0f);
-	self.set (&qfields::wait, F(OFS_RETURN));
+	self.set (&qfields::wait, qbi::rint((G->time - self->ltime) * 10.0f));
 	// if (self.wait > 6) ad_SUB_Remove();
 	if (self->wait > 6.0f)
 	{
@@ -2069,12 +2045,12 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 	// sound (self, ad_CHAN_WEAPON, self.ad_meleehitsound, 1, ad_ATTN_IDLE);
 	qc::sound(G->self.ofs (), G->TRUE_, QI(E(G->self)->ad_meleehitsound.bits ()), 1.0f, G->VR_ATT_DAGGER_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// ad_impact = self.origin + ad_attack_vector(ad_imp_vec);
 	v0 = E(G->self)->origin;
 	ad_impact = v0 + qc::ad_attack_vector(ad_imp_vec);
 	// ad_sjump = findradius(ad_impact, ad_imp_radius);
-	ad_sjump = QBUILTINI(qb::findradius, ad_impact, ad_imp_radius);
+	ad_sjump = bi::findradius (ad_impact, ad_imp_radius).ofs ();
 	// while(ad_sjump) {
 	for (;;)
 	{
@@ -2116,14 +2092,14 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 					if (QI(t1))
 					{
 						// dprint("[SHOCKWAVE] Breakable (");
-						QBUILTIN(qb::dprint, QSTR(67605, "[SHOCKWAVE] Breakable ("));
+						bi::dprint (QSTRS(67605, "[SHOCKWAVE] Breakable ("));
 						// dprint(ftos(ad_sjump.ad_classtype));
-						QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(ad_sjump)->ad_classtype));
+						bi::dprint (bi::ftos (E(ad_sjump)->ad_classtype));
 						// dprint(") spnflg ("); dprint(ftos(ad_sjump.spawnflags));
-						QBUILTIN(qb::dprint, QSTR(67606, ") spnflg ("));
-						QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(ad_sjump)->spawnflags));
+						bi::dprint (QSTRS(67606, ") spnflg ("));
+						bi::dprint (bi::ftos (E(ad_sjump)->spawnflags));
 						// dprint(") Immune\n");
-						QBUILTIN(qb::dprint, QSTR(67607, ") Immune\n"));
+						bi::dprint (QSTRS(67607, ") Immune\n"));
 						// else if (ad_sjump.ad_classgroup != ad_CG_STONE && ad_sjump.ad_bossflag == ad_FALSE) {
 					}
 					else
@@ -2186,7 +2162,7 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 										ad_vpercent = ad_vpercent * 0.75f;
 									}
 									// makevectors(self.angles);
-									QBUILTIN(qb::makevectors, E(G->self)->angles);
+									bi::makevectors (E(G->self)->angles);
 									// ad_fvel = (v_forward * (ad_imp_forward * ad_vpercent)) + (v_up * (ad_imp_up * ad_vpercent));
 									v0 = G->v_forward * (ad_imp_forward * ad_vpercent);
 									ad_fvel = v0 + (G->v_up * (ad_imp_up * ad_vpercent));
@@ -2207,15 +2183,15 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 	}
 	// }
 	// ad_swave = spawn();
-	ad_swave = QBUILTINI(qb::spawn);
+	ad_swave = bi::spawn ().ofs ();
 	// ad_swave.mdl = ad_MODEL_PROJ_RINGSHOCK;
 	Ent (ad_swave).set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_RINGSHOCK));
 	// setmodel(ad_swave,ad_swave.mdl);
-	QBUILTIN(qb::setmodel, ad_swave, E(ad_swave)->mdl.bits ());
+	bi::setmodel (Ent (ad_swave), E(ad_swave)->mdl);
 	// setsize(ad_swave, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, ad_swave, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (ad_swave), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin(ad_swave, ad_impact);  // on floor, slight up (2 pixels)
-	QBUILTIN(qb::setorigin, ad_swave, ad_impact);
+	bi::setorigin (Ent (ad_swave), ad_impact);
 	// ad_swave.solid = ad_SOLID_NOT;  // No interaction with world
 	Ent (ad_swave).set (&qfields::solid, 0.0f);
 	// ad_swave.movetype = ad_MOVETYPE_NONE; // Static item, no movement

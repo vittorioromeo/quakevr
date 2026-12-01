@@ -36,33 +36,6 @@ constexpr int target = 90;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int substring = 62;
-constexpr int bprint = 21;
-constexpr int strcat = 9630;
-constexpr int worldtext_hmake = 244;
-constexpr int worldtext_hsethalign = 259;
-constexpr int worldtext_hsetscale = 260;
-constexpr int worldtext_hsettext = 245;
-constexpr int worldtext_hsetpos = 248;
-constexpr int find = 17;
-constexpr int vectoyaw = 12;
-constexpr int anglemod = 283;
-constexpr int worldtext_hsetangles = 249;
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int floattext = 270;
-constexpr int makevectors = 2;
-constexpr int setorigin = 3;
-constexpr int tracebox = 208;
-constexpr int spawn = 13;
-constexpr int remove = 14;
-constexpr int nextent = 41;
-constexpr int setsize = 5;
-constexpr int droptofloor = 30;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int cvar_set = 49;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -117,6 +90,8 @@ constexpr int VR_Dummy_Nearest = 4684;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -202,7 +177,7 @@ int VR_Dummy_ProjectileName (int e)
 	// if(c == "thrown_weapon")     { return sprintf("thrown %s", e.netname); }
 	if (QCPP_SEQ(c, QSTR(53762, "thrown_weapon")))
 	{
-		return QBUILTINI(qb::sprintf, QSTR(61189, "thrown %s"), E(e)->netname.bits ());
+		return bi::sprintf (QSTRS(61189, "thrown %s"), E(e)->netname.bits ()).id ();
 	}
 	// if(c == "")                  { return "something"; }
 	if (QCPP_SEQ(c, QSTR(53425, "")))
@@ -271,11 +246,11 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 			{
 				ternary = E(attacker)->classname.id ();
 			}
-			return QBUILTINI(qb::sprintf, QSTR(61200, "explosion: %s"), ternary);
+			return bi::sprintf (QSTRS(61200, "explosion: %s"), ternary).id ();
 		}
 		// return sprintf("explosion: %s", VR_Dummy_ProjectileName(inflictor));
 		I(OFS_RETURN) = qc::VR_Dummy_ProjectileName(inflictor);
-		return QBUILTINI(qb::sprintf, QSTR(61200, "explosion: %s"), F(OFS_RETURN));
+		return bi::sprintf (QSTRS(61200, "explosion: %s"), F(OFS_RETURN)).id ();
 	}
 	// if(hit_kind == QVR_HITKIND_HEADBUTT)
 	if (G->hit_kind == G->VR_ATT_DAGGER_)
@@ -288,7 +263,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		threshold = qbi::max_(0.300000012f, qbi::cvar_hget(G->cvarh_vr_headbutt_speed));
 		// return sprintf("headbutt, %.1f m/s (x%.2f)", lunge, min(3, lunge / threshold));
 		F(OFS_RETURN) = qbi::min_(3.0f, lunge / threshold);
-		return QBUILTINI(qb::sprintf, QSTR(61202, "headbutt, %.1f m/s (x%.2f)"), lunge, F(OFS_RETURN));
+		return bi::sprintf (QSTRS(61202, "headbutt, %.1f m/s (x%.2f)"), lunge, F(OFS_RETURN)).id ();
 	}
 	// if(hit_kind == QVR_HITKIND_BASH)
 	if (G->hit_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -314,9 +289,8 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		{
 			ternary_77513 = G->TRUE_;
 		}
-		I(OFS_RETURN) = qc::WeaponNameOf(t6, (E(attacker)->weaponflags * (ternary_77513 != G->cVR_OffHand)) + (E(attacker)->weaponflags2 * (ternary_77513 == G->cVR_OffHand)));
 		// vr_bash_both ? "two hands" : "one hand");
-		t9 = F(OFS_RETURN);
+		t9 = QF (qc::WeaponNameOf(t6, (E(attacker)->weaponflags * (ternary_77513 != G->cVR_OffHand)) + (E(attacker)->weaponflags2 * (ternary_77513 == G->cVR_OffHand))));
 		if (G->vr_bash_both != 0.0f)
 		{
 			ternary_77514 = QSTR(53828, "two hands");
@@ -325,11 +299,11 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		{
 			ternary_77514 = QSTR(54525, "one hand");
 		}
-		bash = QBUILTINI(qb::sprintf, QSTR(61203, "bash with the %s, %s"), t9, ternary_77514);
+		bash = bi::sprintf (QSTRS(61203, "bash with the %s, %s"), t9, ternary_77514).id ();
 		// bash = vr_bash_counter ? sprintf("counter %s (x%.2f)", bash, vr_bash_counter) : bash;
 		if (G->vr_bash_counter != 0.0f)
 		{
-			t6 = QBUILTINF(qb::sprintf, QSTR(61204, "counter %s (x%.2f)"), bash, G->vr_bash_counter);
+			t6 = bi::sprintf (QSTRS(61204, "counter %s (x%.2f)"), bash, G->vr_bash_counter).bits ();
 			ternary_77515 = QI(t6);
 		}
 		else
@@ -341,7 +315,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		if (G->vr_bash_exhaust_dmg > 0.0f)
 		{
 			// vr_bash_exhaust_push) : bash;
-			t6 = QBUILTINF(qb::sprintf, QSTR(61205, "%s, exhausted (damage x%.2f, knockback x%.2f)"), bash, G->vr_bash_exhaust_dmg, G->vr_bash_exhaust_push);
+			t6 = bi::sprintf (QSTRS(61205, "%s, exhausted (damage x%.2f, knockback x%.2f)"), bash, G->vr_bash_exhaust_dmg, G->vr_bash_exhaust_push).bits ();
 			ternary_77516 = QI(t6);
 			return ternary_77516;
 		}
@@ -357,7 +331,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		if (G->hit_hand >= 0.0f)
 		{
 			I(OFS_RETURN) = qc::VR_Dummy_HandName(G->hit_hand);
-			t6 = QBUILTINF(qb::sprintf, QSTR(61206, "shove with the %s"), F(OFS_RETURN));
+			t6 = bi::sprintf (QSTRS(61206, "shove with the %s"), F(OFS_RETURN)).bits ();
 			ternary_77518 = QI(t6);
 		}
 		else
@@ -368,7 +342,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		// shove = vr_bash_counter ? sprintf("counter %s (x%.2f)", shove, vr_bash_counter) : shove;
 		if (G->vr_bash_counter != 0.0f)
 		{
-			t6 = QBUILTINF(qb::sprintf, QSTR(61204, "counter %s (x%.2f)"), shove, G->vr_bash_counter);
+			t6 = bi::sprintf (QSTRS(61204, "counter %s (x%.2f)"), shove, G->vr_bash_counter).bits ();
 			ternary_77519 = QI(t6);
 		}
 		else
@@ -380,7 +354,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		if (G->vr_bash_exhaust_dmg > 0.0f)
 		{
 			// vr_bash_exhaust_push) : shove;
-			t6 = QBUILTINF(qb::sprintf, QSTR(61205, "%s, exhausted (damage x%.2f, knockback x%.2f)"), shove, G->vr_bash_exhaust_dmg, G->vr_bash_exhaust_push);
+			t6 = bi::sprintf (QSTRS(61205, "%s, exhausted (damage x%.2f, knockback x%.2f)"), shove, G->vr_bash_exhaust_dmg, G->vr_bash_exhaust_push).bits ();
 			ternary_77520 = QI(t6);
 			return ternary_77520;
 		}
@@ -408,7 +382,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		if (QI(QCPP_SNE(E(b)->mh_way, QSTR(53425, ""))))
 		{
 			// what = sprintf("%s (%s)", what, b.mh_way);
-			what = QBUILTINI(qb::sprintf, QSTR(61208, "%s (%s)"), what, E(b)->mh_way.bits ());
+			what = bi::sprintf (QSTRS(61208, "%s (%s)"), what, E(b)->mh_way.bits ()).id ();
 		}
 		// if(wid == WID_FIST)
 		if (wid == 0.0f)
@@ -418,7 +392,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 			if (QI(t12))
 			{
 				// what = sprintf("%s with a box in hand", what);
-				what = QBUILTINI(qb::sprintf, QSTR(61209, "%s with a box in hand"), what);
+				what = bi::sprintf (QSTRS(61209, "%s with a box in hand"), what).id ();
 			}
 			// else
 			// what = sprintf("%s, %s", WeaponIdToWeaponName(wid), what);
@@ -426,28 +400,28 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		else
 		{
 			I(OFS_RETURN) = qc::WeaponIdToWeaponName(wid);
-			what = QBUILTINI(qb::sprintf, QSTR(60272, "%s, %s"), F(OFS_RETURN), what);
+			what = bi::sprintf (QSTRS(60272, "%s, %s"), F(OFS_RETURN), what).id ();
 			// if(b.mh_part != "")
 		}
 		if (QI(QCPP_SNE(E(b)->mh_part, QSTR(53425, ""))))
 		{
 			// what = sprintf("%s with %s", what, b.mh_part);
-			what = QBUILTINI(qb::sprintf, QSTR(61210, "%s with %s"), what, E(b)->mh_part.bits ());
+			what = bi::sprintf (QSTRS(61210, "%s with %s"), what, E(b)->mh_part.bits ()).id ();
 		}
 		// what = sprintf("melee: %s, %s, %.1f m/s (x%.2f)", what, VR_Dummy_HandName(hit_hand), b.mh_dmgspeed, b.mh_strength);
 		I(OFS_RETURN) = qc::VR_Dummy_HandName(G->hit_hand);
-		what = QBUILTINI(qb::sprintf, QSTR(61211, "melee: %s, %s, %.1f m/s (x%.2f)"), what, F(OFS_RETURN), E(b)->mh_dmgspeed, E(b)->mh_strength);
+		what = bi::sprintf (QSTRS(61211, "melee: %s, %s, %.1f m/s (x%.2f)"), what, F(OFS_RETURN), E(b)->mh_dmgspeed, E(b)->mh_strength).id ();
 		// if(b.mh_counter > 0)
 		if (E(b)->mh_counter > 0.0f)
 		{
 			// what = sprintf("%s, counter x%.2f", what, b.mh_counter); // after a parry (vr_counter)
-			what = QBUILTINI(qb::sprintf, QSTR(61212, "%s, counter x%.2f"), what, E(b)->mh_counter);
+			what = bi::sprintf (QSTRS(61212, "%s, counter x%.2f"), what, E(b)->mh_counter).id ();
 		}
 		// if(b.mh_exhaust > 0)
 		if (E(b)->mh_exhaust > 0.0f)
 		{
 			// what = sprintf("%s, exhausted x%.2f", what, b.mh_exhaust); // short of stamina (vr_strike_stamina)
-			what = QBUILTINI(qb::sprintf, QSTR(61213, "%s, exhausted x%.2f"), what, E(b)->mh_exhaust);
+			what = bi::sprintf (QSTRS(61213, "%s, exhausted x%.2f"), what, E(b)->mh_exhaust).id ();
 		}
 		// return what;
 		return what;
@@ -474,7 +448,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 			weapon = ternary_77526;
 		}
 		// return sprintf("weapon fire: %s", weapon);
-		return QBUILTINI(qb::sprintf, QSTR(61215, "weapon fire: %s"), weapon);
+		return bi::sprintf (QSTRS(61215, "weapon fire: %s"), weapon).id ();
 	}
 	// if(isVRMelee)
 	if (isVRMelee != 0.0f)
@@ -494,7 +468,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 			return QSTR(53771, "hit");
 		}
 		// return sprintf("%s's attack", attacker.classname);
-		return QBUILTINI(qb::sprintf, QSTR(61216, "%s's attack"), E(attacker)->classname.bits ());
+		return bi::sprintf (QSTRS(61216, "%s's attack"), E(attacker)->classname.bits ()).id ();
 	}
 	// if(inflictor.classname == "thrown_weapon")
 	if (QCPP_SEQ(E(inflictor)->classname, QSTR(53762, "thrown_weapon")))
@@ -503,7 +477,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		G->vr_dummy_colour = cyan;
 		// return sprintf("thrown weapon: %s, %.1f m/s", inflictor.netname, VR_Dummy_Speed(inflictor));
 		F(OFS_RETURN) = qc::VR_Dummy_Speed(inflictor);
-		return QBUILTINI(qb::sprintf, QSTR(61217, "thrown weapon: %s, %.1f m/s"), E(inflictor)->netname.bits (), F(OFS_RETURN));
+		return bi::sprintf (QSTRS(61217, "thrown weapon: %s, %.1f m/s"), E(inflictor)->netname.bits (), F(OFS_RETURN)).id ();
 	}
 	// if(inflictor.vr_grenade && inflictor.vr_gren_set && !inflictor.vr_deflect_time && (attacker.flags & FL_CLIENT))
 	t20 = E(inflictor)->vr_grenade;
@@ -523,7 +497,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		// vr_dummy_colour = '0.5 1 0.5';
 		G->vr_dummy_colour = glm::vec3(0.5f, 1.0f, 0.5f);
 		// return sprintf("caught and thrown %s", inflictor.classname); // (vr_grenade.qc; before a thrown box's)
-		return QBUILTINI(qb::sprintf, QSTR(61221, "caught and thrown %s"), E(inflictor)->classname.bits ());
+		return bi::sprintf (QSTRS(61221, "caught and thrown %s"), E(inflictor)->classname.bits ()).id ();
 	}
 	// if(inflictor.vr_gib)
 	if (E(inflictor)->vr_gib != 0.0f)
@@ -531,7 +505,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		// vr_dummy_colour = cyan;
 		G->vr_dummy_colour = cyan;
 		// string gib = substring(inflictor.classname, 0, 8) == "monster_" ? "head" : "gib";
-		t20 = QCPP_SEQ(QBUILTINI(qb::substring, E(inflictor)->classname.bits (), 0.0f, 8.0f), QSTR(57159, "monster_"));
+		t20 = QCPP_SEQ(bi::substring (E(inflictor)->classname, 0.0f, 8.0f).id (), QSTR(57159, "monster_"));
 		if (QI(t20))
 		{
 			ternary_77528 = QSTR(57789, "head");
@@ -543,7 +517,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		gib = ternary_77528;
 		// return sprintf("thrown %s, %.1f m/s", gib, VR_Dummy_Speed(inflictor));
 		F(OFS_RETURN) = qc::VR_Dummy_Speed(inflictor);
-		return QBUILTINI(qb::sprintf, QSTR(61222, "thrown %s, %.1f m/s"), gib, F(OFS_RETURN));
+		return bi::sprintf (QSTRS(61222, "thrown %s, %.1f m/s"), gib, F(OFS_RETURN)).id ();
 	}
 	// if(inflictor.carry_use && !inflictor.vr_grenade)
 	t20 = E(inflictor)->carry_use.bits ();
@@ -557,7 +531,7 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		G->vr_dummy_colour = cyan;
 		// return sprintf("thrown box (%s), %.1f m/s", inflictor.classname, VR_Dummy_Speed(inflictor));
 		F(OFS_RETURN) = qc::VR_Dummy_Speed(inflictor);
-		return QBUILTINI(qb::sprintf, QSTR(61223, "thrown box (%s), %.1f m/s"), E(inflictor)->classname.bits (), F(OFS_RETURN));
+		return bi::sprintf (QSTRS(61223, "thrown box (%s), %.1f m/s"), E(inflictor)->classname.bits (), F(OFS_RETURN)).id ();
 	}
 	// if(inflictor.vr_deflect_time > 0 && (attacker.flags & FL_CLIENT))
 	if (E(inflictor)->vr_deflect_time > 0.0f && (float)((int)E(attacker)->flags & (int)G->FL_CLIENT_))
@@ -565,18 +539,18 @@ int VR_Dummy_Kind (int inflictor, int attacker, float isVRMelee)
 		// vr_dummy_colour = '0.5 1 0.5';
 		G->vr_dummy_colour = glm::vec3(0.5f, 1.0f, 0.5f);
 		// return sprintf("deflected %s", inflictor.classname);
-		return QBUILTINI(qb::sprintf, QSTR(61224, "deflected %s"), E(inflictor)->classname.bits ());
+		return bi::sprintf (QSTRS(61224, "deflected %s"), E(inflictor)->classname.bits ()).id ();
 	}
 	// if(attacker.flags & FL_CLIENT)
 	if ((float)((int)E(attacker)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// return sprintf("weapon fire: %s", VR_Dummy_ProjectileName(inflictor));
 		I(OFS_RETURN) = qc::VR_Dummy_ProjectileName(inflictor);
-		return QBUILTINI(qb::sprintf, QSTR(61215, "weapon fire: %s"), F(OFS_RETURN));
+		return bi::sprintf (QSTRS(61215, "weapon fire: %s"), F(OFS_RETURN)).id ();
 	}
 	// return sprintf("%s of %s", VR_Dummy_ProjectileName(inflictor), attacker.classname);
 	I(OFS_RETURN) = qc::VR_Dummy_ProjectileName(inflictor);
-	return QBUILTINI(qb::sprintf, QSTR(61225, "%s of %s"), F(OFS_RETURN), E(attacker)->classname.bits ());
+	return bi::sprintf (QSTRS(61225, "%s of %s"), F(OFS_RETURN), E(attacker)->classname.bits ()).id ();
 }
 
 // vr_dummy.qc:268
@@ -632,13 +606,13 @@ int VR_Dummy_Part (int targ, float isVRMelee)
 		{
 			ternary = QSTR(54571, "s");
 		}
-		s = QBUILTINI(qb::sprintf, QSTR(61227, ", %d pellet%s"), t0, ternary);
+		s = bi::sprintf (QSTRS(61227, ", %d pellet%s"), t0, ternary).id ();
 		// if(hit_pelparts_x > 0)
 		if (G->hit_pelparts.x > 0.0f)
 		{
 			// s = sprintf("%s, %d head (x%.2f)", s, hit_pelparts_x, PositionalDamageFactor(1));
 			F(OFS_RETURN) = qc::PositionalDamageFactor(1.0f);
-			s = QBUILTINI(qb::sprintf, QSTR(61228, "%s, %d head (x%.2f)"), s, G->hit_pelparts.x, F(OFS_RETURN));
+			s = bi::sprintf (QSTRS(61228, "%s, %d head (x%.2f)"), s, G->hit_pelparts.x, F(OFS_RETURN)).id ();
 			// vr_dummy_colour = '1 0.85 0.2';
 			G->vr_dummy_colour = glm::vec3(1.0f, 0.850000024f, 0.200000003f);
 		}
@@ -647,14 +621,14 @@ int VR_Dummy_Part (int targ, float isVRMelee)
 		{
 			// s = sprintf("%s, %d limb (x%.2f)", s, hit_pelparts_y, PositionalDamageFactor(2));
 			F(OFS_RETURN) = qc::PositionalDamageFactor(2.0f);
-			s = QBUILTINI(qb::sprintf, QSTR(61229, "%s, %d limb (x%.2f)"), s, G->hit_pelparts.y, F(OFS_RETURN));
+			s = bi::sprintf (QSTRS(61229, "%s, %d limb (x%.2f)"), s, G->hit_pelparts.y, F(OFS_RETURN)).id ();
 		}
 		// if(hit_pelparts_z > 0)
 		if (G->hit_pelparts.z > 0.0f)
 		{
 			// s = sprintf("%s, %d legs (x%.2f)", s, hit_pelparts_z, PositionalDamageFactor(3));
 			F(OFS_RETURN) = qc::PositionalDamageFactor(3.0f);
-			s = QBUILTINI(qb::sprintf, QSTR(61230, "%s, %d legs (x%.2f)"), s, G->hit_pelparts.z, F(OFS_RETURN));
+			s = bi::sprintf (QSTRS(61230, "%s, %d legs (x%.2f)"), s, G->hit_pelparts.z, F(OFS_RETURN)).id ();
 		}
 		// return s;
 		return s;
@@ -673,10 +647,9 @@ int VR_Dummy_Part (int targ, float isVRMelee)
 				G->vr_dummy_colour = glm::vec3(1.0f, 0.850000024f, 0.200000003f);
 			}
 			// return sprintf(", %s (x%.2f)", VR_Dummy_RegionName(hit_zone), PositionalDamageFactor(hit_zone));
-			I(OFS_RETURN) = qc::VR_Dummy_RegionName(G->hit_zone);
-			t0 = F(OFS_RETURN);
+			t0 = QF (qc::VR_Dummy_RegionName(G->hit_zone));
 			F(OFS_RETURN) = qc::PositionalDamageFactor(G->hit_zone);
-			return QBUILTINI(qb::sprintf, QSTR(61231, ", %s (x%.2f)"), t0, F(OFS_RETURN));
+			return bi::sprintf (QSTRS(61231, ", %s (x%.2f)"), t0, F(OFS_RETURN)).id ();
 		}
 		// if(hit_pos != '0 0 0' && hit_dir != '0 0 0')
 		if (qvne(G->hit_pos, glm::vec3(0.0f, 0.0f, 0.0f)) && qvne(G->hit_dir, glm::vec3(0.0f, 0.0f, 0.0f)))
@@ -688,7 +661,7 @@ int VR_Dummy_Part (int targ, float isVRMelee)
 			{
 				// return sprintf(", at the %s", VR_Dummy_RegionName(region));
 				I(OFS_RETURN) = qc::VR_Dummy_RegionName(region);
-				return QBUILTINI(qb::sprintf, QSTR(61232, ", at the %s"), F(OFS_RETURN));
+				return bi::sprintf (QSTRS(61232, ", at the %s"), F(OFS_RETURN)).id ();
 			}
 			// return "";
 		}
@@ -705,10 +678,9 @@ int VR_Dummy_Part (int targ, float isVRMelee)
 			G->vr_dummy_colour = glm::vec3(1.0f, 0.850000024f, 0.200000003f);
 		}
 		// return sprintf(", %s (x%.2f)", VR_Dummy_RegionName(hit_zone), PositionalDamageFactor(hit_zone));
-		I(OFS_RETURN) = qc::VR_Dummy_RegionName(G->hit_zone);
-		t0 = F(OFS_RETURN);
+		t0 = QF (qc::VR_Dummy_RegionName(G->hit_zone));
 		F(OFS_RETURN) = qc::PositionalDamageFactor(G->hit_zone);
-		return QBUILTINI(qb::sprintf, QSTR(61231, ", %s (x%.2f)"), t0, F(OFS_RETURN));
+		return bi::sprintf (QSTRS(61231, ", %s (x%.2f)"), t0, F(OFS_RETURN)).id ();
 	}
 	// return "";
 	return QSTR(53425, "");
@@ -857,7 +829,7 @@ float VR_Dummy_Wanted ()
 				}
 				ternary = ternary_77501;
 			}
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61233, "Training dummy: the %s needs %s; a grunt instead\n"), G->vr_dt_name, ternary));
+			bi::bprint (bi::sprintf (QSTRS(61233, "Training dummy: the %s needs %s; a grunt instead\n"), G->vr_dt_name, ternary));
 		}
 		// t = 0;
 		t = 0.0f;
@@ -901,8 +873,8 @@ int VR_Dummy_Bar (float xFrac)
 			c = 11.0f;
 		}
 		// s = strcat(s, sprintf("%c", c));
-		QBUILTIN(qb::sprintf, QSTR(61236, "%c"), c);
-		s = QBUILTINI(qb::strcat, s, F(OFS_RETURN));
+		bi::sprintf (QSTRS(61236, "%c"), c);
+		s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 		// }
 		i = i + 1.0f;
 	}
@@ -924,13 +896,13 @@ void VR_Dummy_ShowBoard (int d, float xDead)
 	if (!QI(E(d)->vr_dummy_board))
 	{
 		// d.vr_dummy_board = 1 + worldtext_hmake();
-		t0 = 1.0f + QBUILTINF(qb::worldtext_hmake);
+		t0 = 1.0f + bi::worldtext_hmake ();
 		t3 = QCPP_ADDRESS(d, fld::vr_dummy_board, 340751);
 		QCPP_STOREP(t3, QI(t0));
 		// worldtext_hsethalign(d.vr_dummy_board - 1, 1);
-		QBUILTIN(qb::worldtext_hsethalign, E(d)->vr_dummy_board - 1.0f, 1.0f);
+		bi::worldtext_hsethalign (E(d)->vr_dummy_board - 1.0f, 1.0f);
 		// worldtext_hsetscale(d.vr_dummy_board - 1, 0.3);
-		QBUILTIN(qb::worldtext_hsetscale, E(d)->vr_dummy_board - 1.0f, 0.300000012f);
+		bi::worldtext_hsetscale (E(d)->vr_dummy_board - 1.0f, 0.300000012f);
 		// d.vr_dummy_board_hp = -1;
 		Ent (d).set (&qfields::vr_dummy_board_hp, -1.0f);
 		// d.vr_dummy_board_z = -100000;
@@ -980,14 +952,14 @@ void VR_Dummy_ShowBoard (int d, float xDead)
 		{
 			// text = sprintf("%s\nkilled\n(stands again)", VR_Dummy_Name(d));
 			I(OFS_RETURN) = qc::VR_Dummy_Name(d);
-			text = QBUILTINI(qb::sprintf, QSTR(61238, "%s\nkilled\n(stands again)"), F(OFS_RETURN));
+			text = bi::sprintf (QSTRS(61238, "%s\nkilled\n(stands again)"), F(OFS_RETURN)).id ();
 			// else if(shown == -3)
 		}
 		else if (shown == -3.0f)
 		{
 			// text = sprintf("Training dummy: %s\n(damage in the console)", VR_Dummy_Name(d));
 			I(OFS_RETURN) = qc::VR_Dummy_Name(d);
-			text = QBUILTINI(qb::sprintf, QSTR(61239, "Training dummy: %s\n(damage in the console)"), F(OFS_RETURN));
+			text = bi::sprintf (QSTRS(61239, "Training dummy: %s\n(damage in the console)"), F(OFS_RETURN)).id ();
 			// else
 			// text = sprintf("%s\n%s\n%g / %g", VR_Dummy_Name(d), VR_Dummy_Bar(d.vr_dummy_hp / d.vr_dummy_hpmax), shown,
 		}
@@ -998,10 +970,10 @@ void VR_Dummy_ShowBoard (int d, float xDead)
 			t0 = F(OFS_RETURN);
 			QCPP_CALL(340821, 1, qct::VR_Dummy_Bar);
 			// d.vr_dummy_hpmax);
-			text = QBUILTINI(qb::sprintf, QSTR(61240, "%s\n%s\n%g / %g"), t0, F(OFS_RETURN), shown, E(d)->vr_dummy_hpmax);
+			text = bi::sprintf (QSTRS(61240, "%s\n%s\n%g / %g"), t0, F(OFS_RETURN), shown, E(d)->vr_dummy_hpmax).id ();
 			// worldtext_hsettext(wth, text);
 		}
-		QBUILTIN(qb::worldtext_hsettext, wth, text);
+		bi::worldtext_hsettext (wth, Str (text));
 	}
 	// float z = d.vr_dummy_home_z + d.maxs_z + 17; // (a stand-in has its box)
 	t3 = QI(E(d)->maxs.z);
@@ -1016,14 +988,14 @@ void VR_Dummy_ShowBoard (int d, float xDead)
 		// at_z = z;
 		at.z = z;
 		// worldtext_hsetpos(wth, at);
-		QBUILTIN(qb::worldtext_hsetpos, wth, at);
+		bi::worldtext_hsetpos (wth, at);
 	}
 	// float yaw = d.vr_dummy_angles_y;
 	yaw = E(d)->vr_dummy_angles.y;
 	// float best = 100000;
 	best = 100000.0f;
 	// for(entity p = VR_Player(); p != world; p = VR_NextPlayer(p))
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1043,20 +1015,20 @@ void VR_Dummy_ShowBoard (int d, float xDead)
 			// best = vlen(to);
 			best = qbi::vlen(to);
 			// yaw = vectoyaw(to);
-			yaw = QBUILTINF(qb::vectoyaw, to);
+			yaw = bi::vectoyaw (to);
 		}
 		// }
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// float off = anglemod(yaw - d.vr_dummy_board_yaw);
-	off = QBUILTINF(qb::anglemod, yaw - E(d)->vr_dummy_board_yaw);
+	off = bi::anglemod (yaw - E(d)->vr_dummy_board_yaw);
 	// if(off > 4 && off < 356)
 	if ((off > 4.0f) && (off < 356.0f))
 	{
 		// d.vr_dummy_board_yaw = yaw;
 		Ent (d).set (&qfields::vr_dummy_board_yaw, yaw);
 		// worldtext_hsetangles(wth, '0 1 0' * (yaw + 180));
-		QBUILTIN(qb::worldtext_hsetangles, wth, glm::vec3(0.0f, 1.0f, 0.0f) * (yaw + 180.0f));
+		bi::worldtext_hsetangles (wth, glm::vec3(0.0f, 1.0f, 0.0f) * (yaw + 180.0f));
 	}
 	// };
 }
@@ -1077,8 +1049,7 @@ void VR_Dummy_HealthThink (int d)
 	if ((t0 && t1) && (G->time - E(d)->vr_dummy_hit_time) >= regen)
 	{
 		// d.vr_dummy_hp = min(d.vr_dummy_hpmax, d.vr_dummy_hp + d.vr_dummy_hpmax * 0.05 / VR_DUMMY_REFILL);
-		F(OFS_RETURN) = qbi::min_(E(d)->vr_dummy_hpmax, E(d)->vr_dummy_hp + ((E(d)->vr_dummy_hpmax * 0.0500000007f) / G->VR_RAGDOLL_LETGO_SPARE_));
-		Ent (d).set (&qfields::vr_dummy_hp, F(OFS_RETURN));
+		Ent (d).set (&qfields::vr_dummy_hp, qbi::min_(E(d)->vr_dummy_hpmax, E(d)->vr_dummy_hp + ((E(d)->vr_dummy_hpmax * 0.0500000007f) / G->VR_RAGDOLL_LETGO_SPARE_)));
 	}
 	// VR_Dummy_ShowBoard(d, FALSE);
 	qc::VR_Dummy_ShowBoard(d, G->cVR_OffHand);
@@ -1129,7 +1100,7 @@ float VR_Dummy_Hit (int targ, int inflictor, int attacker, float damage, float i
 	{
 		// streak = sprintf(" [%d hits: %g]", targ.vr_dummy_streak_hits, rint(targ.vr_dummy_streak_damage * 10) / 10);
 		t0 = qbi::rint(E(targ)->vr_dummy_streak_damage * 10.0f) / 10.0f;
-		streak = QBUILTINI(qb::sprintf, QSTR(61242, " [%d hits: %g]"), E(targ)->vr_dummy_streak_hits, t0);
+		streak = bi::sprintf (QSTRS(61242, " [%d hits: %g]"), E(targ)->vr_dummy_streak_hits, t0).id ();
 	}
 	// VR_Dummy_Health(targ);
 	qc::VR_Dummy_Health(targ);
@@ -1160,8 +1131,7 @@ float VR_Dummy_Hit (int targ, int inflictor, int attacker, float damage, float i
 	killed = t0 && lethal;
 	// targ.vr_dummy_hp = max(0, gruntLeft - ceil(damage));
 	t0 = gruntLeft - qbi::ceil(damage);
-	F(OFS_RETURN) = qbi::max_(0.0f, t0);
-	Ent (targ).set (&qfields::vr_dummy_hp, F(OFS_RETURN));
+	Ent (targ).set (&qfields::vr_dummy_hp, qbi::max_(0.0f, t0));
 	// targ.vr_dummy_hit_time = time;
 	Ent (targ).set (&qfields::vr_dummy_hit_time, G->time);
 	// string decap = "";
@@ -1199,7 +1169,7 @@ float VR_Dummy_Hit (int targ, int inflictor, int attacker, float damage, float i
 			{
 				ternary = QSTR(61245, "would not behead");
 			}
-			decap = QBUILTINI(qb::sprintf, QSTR(61243, " - %s (%s)"), ternary, G->vr_decap_judge_why);
+			decap = bi::sprintf (QSTRS(61243, " - %s (%s)"), ternary, G->vr_decap_judge_why).id ();
 		}
 		// killed ? " - killed" : (lethal ? " - would kill" : ""));
 	}
@@ -1219,9 +1189,9 @@ float VR_Dummy_Hit (int targ, int inflictor, int attacker, float damage, float i
 		}
 		ternary_77528 = ternary_77529;
 	}
-	hpText = QBUILTINI(qb::sprintf, QSTR(61246, " - health %g/%g%s"), E(targ)->vr_dummy_hp, E(targ)->vr_dummy_hpmax, ternary_77528);
+	hpText = bi::sprintf (QSTRS(61246, " - health %g/%g%s"), E(targ)->vr_dummy_hp, E(targ)->vr_dummy_hpmax, ternary_77528).id ();
 	// string line = sprintf("Dummy: %g damage - %s%s%s%s%s\n", shown, kind, part, streak, hpText, decap);
-	line = QBUILTINI(qb::sprintf, QSTR(61249, "Dummy: %g damage - %s%s%s%s%s\n"), shown, kind, part, streak, hpText, decap);
+	line = bi::sprintf (QSTRS(61249, "Dummy: %g damage - %s%s%s%s%s\n"), shown, kind, part, streak, hpText, decap).id ();
 	// if(attacker.flags & FL_CLIENT)
 	if ((float)((int)E(attacker)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -1232,7 +1202,7 @@ float VR_Dummy_Hit (int targ, int inflictor, int attacker, float damage, float i
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, line);
+		bi::dprint (Str (line));
 		// at_x = at_x + crandom() * 3;
 	}
 	t0 = qc::crandom() * 3.0f;
@@ -1241,12 +1211,12 @@ float VR_Dummy_Hit (int targ, int inflictor, int attacker, float damage, float i
 	t0 = qc::crandom() * 3.0f;
 	at.y = at.y + t0;
 	// floattext(at, ftos(shown), vr_dummy_colour, 0.45 + min(0.5, damage / 160));
-	QBUILTIN(qb::ftos, shown);
+	bi::ftos (shown);
 	F(OFS_PARM0) = 0.5f;
 	F(OFS_PARM1) = damage / 160.0f;
 	t0 = F(OFS_RETURN);
 	QCPP_BUILTIN(341092, 2, 57); // min
-	QBUILTIN(qb::floattext, at, t0, G->vr_dummy_colour, 0.449999988f + F(OFS_RETURN));
+	bi::floattext (at, Str (QI (t0)), G->vr_dummy_colour, 0.449999988f + F(OFS_RETURN));
 	// if(killed)
 	if (killed != 0.0f)
 	{
@@ -1283,7 +1253,7 @@ float VR_Dummy_Hit (int targ, int inflictor, int attacker, float damage, float i
 	// dir = normalize(dir);
 	dir = qbi::normalize(dir);
 	// makevectors(VR_Dummy_Facing(targ));
-	QBUILTIN(qb::makevectors, qc::VR_Dummy_Facing(targ));
+	bi::makevectors (qc::VR_Dummy_Facing(targ));
 	// float lean = min(15, 3 + damage * 0.25);
 	lean = qbi::min_(15.0f, 3.0f + (damage * 0.25f));
 	// targ.vr_dummy_lean_x = targ.vr_dummy_lean_x - (dir * v_forward) * lean;
@@ -1380,7 +1350,7 @@ void VR_DamageNumber (int targ, int inflictor, int attacker, float xTake, float 
 		if ((E(targ)->vr_corpse == 2.0f) || E(targ)->vr_corpse_dying)
 		{
 			// what = sprintf("corpse of %s", targ.classname);
-			what = QBUILTINI(qb::sprintf, QSTR(61251, "corpse of %s"), E(targ)->classname.bits ());
+			what = bi::sprintf (QSTRS(61251, "corpse of %s"), E(targ)->classname.bits ()).id ();
 			// else if(targ.vr_cratekind == 3)
 		}
 		else if (E(targ)->vr_cratekind == 3.0f)
@@ -1392,7 +1362,7 @@ void VR_DamageNumber (int targ, int inflictor, int attacker, float xTake, float 
 		else if (E(targ)->vr_gib != 0.0f)
 		{
 			// what = substring(targ.classname, 0, 8) == "monster_" ? "head" : "gib";
-			t0 = QCPP_SEQ(QBUILTINI(qb::substring, E(targ)->classname.bits (), 0.0f, 8.0f), QSTR(57159, "monster_"));
+			t0 = QCPP_SEQ(bi::substring (E(targ)->classname, 0.0f, 8.0f).id (), QSTR(57159, "monster_"));
 			if (QI(t0))
 			{
 				ternary_77523 = QSTR(57789, "head");
@@ -1412,17 +1382,17 @@ void VR_DamageNumber (int targ, int inflictor, int attacker, float xTake, float 
 		// xSaved > 0 ? sprintf(", armour took %g", xSaved) : "");
 		if (xSaved > 0.0f)
 		{
-			t3 = QBUILTINF(qb::sprintf, QSTR(61254, ", armour took %g"), xSaved);
+			t3 = bi::sprintf (QSTRS(61254, ", armour took %g"), xSaved).bits ();
 			ternary_77524 = QI(t3);
 		}
 		else
 		{
 			ternary_77524 = QSTR(53425, "");
 		}
-		state = QBUILTINI(qb::sprintf, QSTR(61253, " (%g left%s)"), t0, ternary_77524);
+		state = bi::sprintf (QSTRS(61253, " (%g left%s)"), t0, ternary_77524).id ();
 		// string line = sprintf("Damage: %g to %s%s - %s%s\n", shown, what, state, kind, part);
 	}
-	line = QBUILTINI(qb::sprintf, QSTR(61255, "Damage: %g to %s%s - %s%s\n"), shown, what, state, kind, part);
+	line = bi::sprintf (QSTRS(61255, "Damage: %g to %s%s - %s%s\n"), shown, what, state, kind, part).id ();
 	// if(attacker.flags & FL_CLIENT)
 	if ((float)((int)E(attacker)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -1446,7 +1416,7 @@ void VR_DamageNumber (int targ, int inflictor, int attacker, float xTake, float 
 	if (t0 && t3)
 	{
 		// dprint(line); // monsters' blows on each other, a trap's
-		QBUILTIN(qb::dprint, line);
+		bi::dprint (Str (line));
 	}
 	// if(!(targ.flags & FL_CLIENT))
 	if (!QI((float)((int)E(targ)->flags & (int)G->FL_CLIENT_)))
@@ -1458,12 +1428,12 @@ void VR_DamageNumber (int targ, int inflictor, int attacker, float xTake, float 
 		t0 = qc::crandom() * 3.0f;
 		at.y = at.y + t0;
 		// floattext(at, ftos(shown), vr_dummy_colour, 0.45 + min(0.5, xTake / 160));
-		QBUILTIN(qb::ftos, shown);
+		bi::ftos (shown);
 		F(OFS_PARM0) = 0.5f;
 		F(OFS_PARM1) = xTake / 160.0f;
 		t0 = F(OFS_RETURN);
 		QCPP_BUILTIN(341318, 2, 57); // min
-		QBUILTIN(qb::floattext, at, t0, G->vr_dummy_colour, 0.449999988f + F(OFS_RETURN));
+		bi::floattext (at, Str (QI (t0)), G->vr_dummy_colour, 0.449999988f + F(OFS_RETURN));
 	}
 	// v_forward = oldForward;
 	G->v_forward = oldForward;
@@ -1486,7 +1456,7 @@ int VR_Dummy_Victim (int d, float xReach)
 	// float bestDist = xReach;
 	bestDist = xReach;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(p)
 	for (;;)
 	{
@@ -1510,7 +1480,7 @@ int VR_Dummy_Victim (int d, float xReach)
 			bestDist = dist;
 		}
 		// p = VR_NextPlayer(p);
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// return best;
@@ -1608,9 +1578,9 @@ void VR_Dummy_WindUp (int xVictim, float xReplay)
 	else
 	{
 		F(OFS_RETURN) = qc::VR_Dummy_Windup();
-		ternary_77502 = QBUILTINI(qb::sprintf, QSTR(61260, ", the blow in %.2f s"), F(OFS_RETURN));
+		ternary_77502 = bi::sprintf (QSTRS(61260, ", the blow in %.2f s"), F(OFS_RETURN)).id ();
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61258, "dummy: winds up%s (%.2f)\n"), ternary_77502, G->time));
+	bi::dprint (bi::sprintf (QSTRS(61258, "dummy: winds up%s (%.2f)\n"), ternary_77502, G->time));
 	// };
 }
 
@@ -1638,7 +1608,7 @@ void VR_Dummy_Strike (int xVictim, float xDamage)
 		// VR_Motion_Event("strike", "miss", -1, 0, self.origin, self, "");
 		qc::VR_Motion_Event(QSTR(54500, "strike"), QSTR(61022, "miss"), -1.0f, 0.0f, E(G->self)->origin, G->self.ofs (), QSTR(53425, ""));
 		// dprint(sprintf("dummy: misses: nobody within reach (%.2f)\n", time));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61261, "dummy: misses: nobody within reach (%.2f)\n"), G->time));
+		bi::dprint (bi::sprintf (QSTRS(61261, "dummy: misses: nobody within reach (%.2f)\n"), G->time));
 		// return;
 		return;
 	}
@@ -1674,14 +1644,14 @@ void VR_Dummy_Strike (int xVictim, float xDamage)
 	t0 = QI(qbi::vlen(E(xVictim)->origin - E(G->self)->origin));
 	if (QI(QCPP_SNE(how, QSTR(53425, ""))))
 	{
-		t1 = QI(QBUILTINF(qb::sprintf, QSTR(61266, ": %s"), how));
+		t1 = QI(bi::sprintf (QSTRS(61266, ": %s"), how).bits ());
 		ternary = t1;
 	}
 	else
 	{
 		ternary = QSTR(53425, "");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61265, "dummy: strikes %s for %g, %.0f units away%s (%.2f)\n"), E(xVictim)->netname.bits (), xDamage, t0, ternary, G->time));
+	bi::dprint (bi::sprintf (QSTRS(61265, "dummy: strikes %s for %g, %.0f units away%s (%.2f)\n"), E(xVictim)->netname.bits (), xDamage, t0, ternary, G->time));
 	// if(parried)
 	if (parried != 0.0f)
 	{
@@ -1845,8 +1815,7 @@ void VR_Dummy_Attack ()
 		}
 		else
 		{
-			F(OFS_RETURN) = qbi::min_(E(G->self)->nextthink, E(G->self)->vr_dummy_atk_at);
-			game::self ().set (&qfields::nextthink, F(OFS_RETURN));
+			game::self ().set (&qfields::nextthink, qbi::min_(E(G->self)->nextthink, E(G->self)->vr_dummy_atk_at));
 			// else if(self.vr_dummy_atk_phase == 2)
 		}
 	}
@@ -1866,8 +1835,7 @@ void VR_Dummy_Attack ()
 		if (near_ == G->world.ofs ())
 		{
 			// self.vr_dummy_atk_next = max(self.vr_dummy_atk_next, time + VR_DUMMY_SETTLE);
-			F(OFS_RETURN) = qbi::max_(E(G->self)->vr_dummy_atk_next, G->time + G->cVR_Forcegrab_AfterFoe);
-			game::self ().set (&qfields::vr_dummy_atk_next, F(OFS_RETURN));
+			game::self ().set (&qfields::vr_dummy_atk_next, qbi::max_(E(G->self)->vr_dummy_atk_next, G->time + G->cVR_Forcegrab_AfterFoe));
 			// else if(time >= self.vr_dummy_atk_next)
 		}
 		else if (G->time >= E(G->self)->vr_dummy_atk_next)
@@ -1890,8 +1858,8 @@ void VR_Dummy_Attack ()
 	if (face != G->world.ofs ())
 	{
 		// turn = anglemod(vectoyaw(face.origin - self.origin) - self.vr_dummy_angles_y + 180) - 180;
-		QBUILTIN(qb::vectoyaw, E(face)->origin - E(G->self)->origin);
-		turn = QBUILTINF(qb::anglemod, (F(OFS_RETURN) - E(G->self)->vr_dummy_angles.y) + 180.0f) - 180.0f;
+		bi::vectoyaw (E(face)->origin - E(G->self)->origin);
+		turn = bi::anglemod ((F(OFS_RETURN) - E(G->self)->vr_dummy_angles.y) + 180.0f) - 180.0f;
 	}
 	// if(turn != self.vr_dummy_turn)
 	if (turn != E(G->self)->vr_dummy_turn)
@@ -1899,7 +1867,7 @@ void VR_Dummy_Attack ()
 		// float step = VR_DUMMY_TURN_SPEED * 0.05;
 		step = 15.0f;
 		// float d = anglemod(turn - self.vr_dummy_turn + 180) - 180;
-		d = QBUILTINF(qb::anglemod, (turn - E(G->self)->vr_dummy_turn) + 180.0f) - 180.0f;
+		d = bi::anglemod ((turn - E(G->self)->vr_dummy_turn) + 180.0f) - 180.0f;
 		// if(fabs(d) <= step)
 		t0 = qbi::fabs(d) <= step;
 		if (QI(t0))
@@ -1989,8 +1957,7 @@ float VR_Dummy_AttackFrame ()
 	t0 = G->vr_dt_atks - 1.0f;
 	t1 = blow - 1.0f;
 	t1 = wind + qbi::min_(t1, qbi::floor(u * blow));
-	F(OFS_RETURN) = qbi::min_(t0, t1);
-	return G->vr_dt_atk + F(OFS_RETURN);
+	return G->vr_dt_atk + qbi::min_(t0, t1);
 }
 
 // vr_dummy.qc:1032
@@ -2116,8 +2083,7 @@ void vr_dummy_think ()
 		f = qbi::floor(G->time * 10.0f);
 		// self.frame = vr_dt_stand + f - floor(f / vr_dt_stands) * vr_dt_stands;
 		t0 = G->vr_dt_stand + f;
-		F(OFS_RETURN) = qbi::floor(f / G->vr_dt_stands);
-		t0 = t0 - (F(OFS_RETURN) * G->vr_dt_stands);
+		t0 = t0 - (qbi::floor(f / G->vr_dt_stands) * G->vr_dt_stands);
 		game::self ().set (&qfields::frame, t0);
 		// self.vr_dummy_lean = self.vr_dummy_lean * 0.8;
 	}
@@ -2138,7 +2104,7 @@ void vr_dummy_think ()
 	if (qvne(E(G->self)->origin, E(G->self)->vr_dummy_home))
 	{
 		// setorigin(self, self.vr_dummy_home);
-		QBUILTIN(qb::setorigin, G->self, E(G->self)->vr_dummy_home);
+		bi::setorigin (G->self, E(G->self)->vr_dummy_home);
 	}
 	// };
 }
@@ -2217,7 +2183,7 @@ void VR_Dummy_Place ()
 	// self.angles = self.vr_dummy_angles;
 	self.set (&qfields::angles, self->vr_dummy_angles);
 	// setorigin(self, self.vr_dummy_home);
-	QBUILTIN(qb::setorigin, G->self, self->vr_dummy_home);
+	bi::setorigin (G->self, self->vr_dummy_home);
 	// };
 }
 
@@ -2247,7 +2213,7 @@ void VR_Dummy_Keep (int n, int d)
 	// d.vr_dummy_board = 0;
 	Ent (d).set (&qfields::vr_dummy_board, 0.0f);
 	// setorigin(n, d.vr_dummy_home);
-	QBUILTIN(qb::setorigin, n, E(d)->vr_dummy_home);
+	bi::setorigin (Ent (n), E(d)->vr_dummy_home);
 	// };
 }
 
@@ -2259,7 +2225,7 @@ float VR_Dummy_Blocked (glm::vec3 xAt, glm::vec3 xMins, glm::vec3 xMaxs, int xSe
 	float t1 = F(86250); // (read before written on a path: the VM's slot)
 	float t0;
 	// tracebox(xAt, xMins, xMaxs, xAt, FALSE, xSelf);
-	QBUILTIN(qb::tracebox, xAt, xMins, xMaxs, xAt, G->cVR_OffHand, xSelf);
+	bi::tracebox (xAt, xMins, xMaxs, xAt, G->cVR_OffHand, Ent (xSelf));
 	// return trace_ent != world && (trace_ent.flags & (FL_CLIENT | FL_MONSTER)) && trace_ent.health > 0; // (not a body)
 	t0 = G->trace_ent != G->world;
 	if (QI(t0))
@@ -2281,7 +2247,7 @@ float VR_Dummy_Retype (int d, float xType, float xForce)
 	const FnFrame frame (fnum::VR_Dummy_Retype);
 	int n, oldSelf, t0;
 	// entity n = spawn();
-	n = QBUILTINI(qb::spawn);
+	n = bi::spawn ().ofs ();
 	// VR_Dummy_Keep(n, d);
 	qc::VR_Dummy_Keep(n, d);
 	// n.vr_dummy_board_hp = -1; // (its name changes)
@@ -2289,7 +2255,7 @@ float VR_Dummy_Retype (int d, float xType, float xForce)
 	// d.solid = SOLID_NOT; // (out of the new one's way)
 	Ent (d).set (&qfields::solid, 0.0f);
 	// setorigin(d, d.origin);
-	QBUILTIN(qb::setorigin, d, E(d)->origin);
+	bi::setorigin (Ent (d), E(d)->origin);
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// self = n;
@@ -2311,18 +2277,18 @@ float VR_Dummy_Retype (int d, float xType, float xForce)
 		// d.solid = SOLID_SLIDEBOX;
 		Ent (d).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// setorigin(d, d.origin);
-		QBUILTIN(qb::setorigin, d, E(d)->origin);
+		bi::setorigin (Ent (d), E(d)->origin);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// self = oldSelf;
 		G->self = Ent (oldSelf);
 		// return FALSE;
 		return 0.0f;
 	}
 	// remove(d);
-	QBUILTIN(qb::remove, d);
+	bi::remove (Ent (d));
 	// dprint(sprintf("dummy: stands as %s (%s)\n", vr_dt_name, vr_dt_class));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61269, "dummy: stands as %s (%s)\n"), G->vr_dt_name, G->vr_dt_class));
+	bi::dprint (bi::sprintf (QSTRS(61269, "dummy: stands as %s (%s)\n"), G->vr_dt_name, G->vr_dt_class));
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
 	// return TRUE;
@@ -2339,7 +2305,7 @@ void VR_Dummy_RetypeAll ()
 	// float wanted = VR_Dummy_Wanted();
 	wanted = qc::VR_Dummy_Wanted();
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -2362,7 +2328,7 @@ void VR_Dummy_RetypeAll ()
 			qc::VR_Dummy_Retype(e, wanted, G->TRUE_);
 		}
 		// }
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// };
 }
@@ -2400,13 +2366,13 @@ void VR_Dummy_Die (int d, float xHealth)
 	const FnFrame frame (fnum::VR_Dummy_Die);
 	int n, t0;
 	// entity n = spawn();
-	n = QBUILTINI(qb::spawn);
+	n = bi::spawn ().ofs ();
 	// n.classname = "vr_dummy_gibbed";
 	Ent (n).set (&qfields::classname, game::Str (QSTR(61270, "vr_dummy_gibbed")));
 	// VR_Dummy_Keep(n, d); // (its board, showing it killed)
 	qc::VR_Dummy_Keep(n, d);
 	// setsize(n, d.mins, d.maxs); // (not solid: the room it needs to stand again)
-	QBUILTIN(qb::setsize, n, E(d)->mins, E(d)->maxs);
+	bi::setsize (Ent (n), E(d)->mins, E(d)->maxs);
 	// VR_Dummy_ShowBoard(n, TRUE);
 	qc::VR_Dummy_ShowBoard(n, G->TRUE_);
 	// n.think = VR_Dummy_Return;
@@ -2418,7 +2384,7 @@ void VR_Dummy_Die (int d, float xHealth)
 	// dprint(sprintf("dummy: killed as its enemy, %s (%g health before the blow); stands again in %.1f s\n", VR_Dummy_Name(d),
 	I(OFS_RETURN) = qc::VR_Dummy_Name(d);
 	// xHealth, n.nextthink - time));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61271, "dummy: killed as its enemy, %s (%g health before the blow); ..."), F(OFS_RETURN), xHealth, E(n)->nextthink - G->time));
+	bi::dprint (bi::sprintf (QSTRS(61271, "dummy: killed as its enemy, %s (%g health before the blow); ..."), F(OFS_RETURN), xHealth, E(n)->nextthink - G->time));
 	// d.vr_dummy_kind = 0;
 	Ent (d).set (&qfields::vr_dummy_kind, 0.0f);
 	// d.vr_dummy_dead = TRUE;
@@ -2434,8 +2400,7 @@ void VR_Dummy_Die (int d, float xHealth)
 	// d.movetype = d.vr_dummy_movetype;
 	Ent (d).set (&qfields::movetype, E(d)->vr_dummy_movetype);
 	// d.angles = VR_Dummy_Facing(d);
-	QSETV(OFS_RETURN, qc::VR_Dummy_Facing(d));
-	Ent (d).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (d).set (&qfields::angles, qc::VR_Dummy_Facing(d));
 	// d.velocity = '0 0 0';
 	Ent (d).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// d.think = SUB_Null; // (its death code's frames take over: never vr_dummy_think again)
@@ -2497,7 +2462,7 @@ void vr_dummy_start ()
 	// self.origin_z = self.origin_z + 1;
 	QSETF(G->self, fld::origin_z, 342295, self->origin.z + 1.0f);
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// self.vr_dummy_floor = self.origin_z + self.mins_z;
 	t0 = self->origin.z + self->mins.z;
 	self.set (&qfields::vr_dummy_floor, t0);
@@ -2527,11 +2492,11 @@ void vr_dummy ()
 	// monster_army_precache();
 	qc::monster_army_precache();
 	// precache_sound("vr/dummy_windup.wav"); // its attacks (vr_dummy_attacks)
-	QBUILTIN(qb::precache_sound, QSTR(61256, "vr/dummy_windup.wav"));
+	bi::precache_sound (QSTRS(61256, "vr/dummy_windup.wav"));
 	// precache_sound("knight/sword1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54513, "knight/sword1.wav"));
+	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
 	// setmodel(self, "progs/soldier.mdl"); // (a grunt's: here for fgdgen.py, the editor's model)
-	QBUILTIN(qb::setmodel, G->self, QSTR(55480, "progs/soldier.mdl"));
+	bi::setmodel (G->self, QSTRS(55480, "progs/soldier.mdl"));
 	// self.vr_dummy_angles = self.angles;
 	game::self ().set (&qfields::vr_dummy_angles, E(G->self)->angles);
 	// VR_Dummy_Setup(VR_Dummy_Wanted());
@@ -2571,7 +2536,7 @@ void vr_dummy_attack_toggle_show ()
 		{
 			ternary = QSTR(61273, "dummy\nattacks\noff");
 		}
-		QBUILTIN(qb::worldtext_hsettext, self->vr_dummy_label, ternary);
+		bi::worldtext_hsettext (self->vr_dummy_label, Str (ternary));
 	}
 	// entity b = self.enemy;
 	b = self->enemy.ofs ();
@@ -2602,8 +2567,7 @@ void vr_dummy_attack_toggle_think ()
 	if (self->enemy == G->world)
 	{
 		// self.enemy = find(world, target, self.targetname);
-		QBUILTIN(qb::find, G->world, fld::target, self->targetname.bits ());
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::target, self->targetname));
 	}
 	// vr_dummy_attack_toggle_show();
 	qc::vr_dummy_attack_toggle_show();
@@ -2643,7 +2607,7 @@ void vr_dummy_attack_toggle_use ()
 	{
 		ternary = QSTR(53525, "0");
 	}
-	QBUILTIN(qb::cvar_set, QSTR(51949, "vr_dummy_attacks"), ternary);
+	bi::cvar_set (QSTRS(51949, "vr_dummy_attacks"), Str (ternary));
 	// vr_dummy_attack_toggle_show();
 	qc::vr_dummy_attack_toggle_show();
 	// if(!(activator.flags & FL_CLIENT))
@@ -2664,13 +2628,12 @@ void vr_dummy_attack_toggle_use ()
 	qc::centerprint(G->activator.ofs (), QSTR(61275, "Dummy attacks ON"));
 	// cvar_hget(cvarh_vr_dummy_attack_damage), cvar_hget(cvarh_vr_dummy_attack_period),
 	t0 = qbi::cvar_hget(G->cvarh_vr_dummy_attack_damage);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dummy_attack_period);
 	// cvar_hget(cvarh_vr_dummy_attack_jitter), VR_Dummy_Reach(), VR_Dummy_Windup()));
-	t1 = F(OFS_RETURN);
+	t1 = qbi::cvar_hget(G->cvarh_vr_dummy_attack_period);
 	t2 = qbi::cvar_hget(G->cvarh_vr_dummy_attack_jitter);
 	t3 = qc::VR_Dummy_Reach();
 	F(OFS_RETURN) = qc::VR_Dummy_Windup();
-	QBUILTIN(qb::sprintf, QSTR(61276, "Dummy attacks on: a blow of %g every %g s (give or take %g) ..."), t0, t1, t2, t3, F(OFS_RETURN));
+	bi::sprintf (QSTRS(61276, "Dummy attacks on: a blow of %g every %g s (give or take %g) ..."), t0, t1, t2, t3, F(OFS_RETURN));
 	qc::sprint(G->activator.ofs (), QI(F(OFS_RETURN)));
 	// };
 }
@@ -2695,16 +2658,16 @@ void vr_dummy_attack_toggle ()
 	// self.use = vr_dummy_attack_toggle_use;
 	self.set (&qfields::use, G->vr_dummy_attack_toggle_use);
 	// self.vr_dummy_label = worldtext_hmake();
-	QBUILTIN(qb::worldtext_hmake);
+	bi::worldtext_hmake ();
 	self.set (&qfields::vr_dummy_label, F(OFS_RETURN));
 	// self.vr_dummy_label_shown = -1;
 	self.set (&qfields::vr_dummy_label_shown, -1.0f);
 	// worldtext_hsetpos(self.vr_dummy_label, self.origin);
-	QBUILTIN(qb::worldtext_hsetpos, self->vr_dummy_label, self->origin);
+	bi::worldtext_hsetpos (self->vr_dummy_label, self->origin);
 	// worldtext_hsetangles(self.vr_dummy_label, self.angles + '0 180 0');
-	QBUILTIN(qb::worldtext_hsetangles, self->vr_dummy_label, self->angles + glm::vec3(0.0f, 180.0f, 0.0f));
+	bi::worldtext_hsetangles (self->vr_dummy_label, self->angles + glm::vec3(0.0f, 180.0f, 0.0f));
 	// worldtext_hsethalign(self.vr_dummy_label, 1);
-	QBUILTIN(qb::worldtext_hsethalign, self->vr_dummy_label, 1.0f);
+	bi::worldtext_hsethalign (self->vr_dummy_label, 1.0f);
 	// worldtext_hsetscale(self.vr_dummy_label, self.worldtext_scale ? self.worldtext_scale : 0.75);
 	if (self->worldtext_scale != 0.0f)
 	{
@@ -2714,7 +2677,7 @@ void vr_dummy_attack_toggle ()
 	{
 		ternary = 0.75f;
 	}
-	QBUILTIN(qb::worldtext_hsetscale, self->vr_dummy_label, ternary);
+	bi::worldtext_hsetscale (self->vr_dummy_label, ternary);
 	// vr_dummy_attack_toggle_show();
 	qc::vr_dummy_attack_toggle_show();
 	// self.think = vr_dummy_attack_toggle_think;
@@ -2737,7 +2700,7 @@ int VR_Dummy_Nearest (int p)
 	// float bestDist = 100000;
 	bestDist = 100000.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -2757,7 +2720,7 @@ int VR_Dummy_Nearest (int p)
 			bestDist = qbi::vlen(E(e)->origin - E(p)->origin);
 		}
 		// }
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// return best;
 	return best;

@@ -24,14 +24,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int tracebox = 208;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -133,6 +125,7 @@ constexpr int monster_dog = 5109;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -223,7 +216,7 @@ void Dog_JumpTouch ()
 			// if(!checkbottom(self))
 		}
 	}
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if(self.flags & FL_ONGROUND)
@@ -255,7 +248,7 @@ void dog_stand1 ()
 	const FnFrame frame (fnum::dog_stand1);
 	// void() dog_stand1    =[    $stand1,    dog_stand2    ] {ai_stand();};
 	QCPP_STATE(69.0f, G->dog_stand2);
-	QCPP_CALL(355404, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_dog.qc:110
@@ -265,7 +258,7 @@ void dog_stand2 ()
 	const FnFrame frame (fnum::dog_stand2);
 	// void() dog_stand2    =[    $stand2,    dog_stand3    ] {ai_stand();};
 	QCPP_STATE(70.0f, G->dog_stand3);
-	QCPP_CALL(355407, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_dog.qc:111
@@ -275,7 +268,7 @@ void dog_stand3 ()
 	const FnFrame frame (fnum::dog_stand3);
 	// void() dog_stand3    =[    $stand3,    dog_stand4    ] {ai_stand();};
 	QCPP_STATE(71.0f, G->dog_stand4);
-	QCPP_CALL(355410, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_dog.qc:112
@@ -285,7 +278,7 @@ void dog_stand4 ()
 	const FnFrame frame (fnum::dog_stand4);
 	// void() dog_stand4    =[    $stand4,    dog_stand5    ] {ai_stand();};
 	QCPP_STATE(72.0f, G->dog_stand5);
-	QCPP_CALL(355413, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_dog.qc:113
@@ -295,7 +288,7 @@ void dog_stand5 ()
 	const FnFrame frame (fnum::dog_stand5);
 	// void() dog_stand5    =[    $stand5,    dog_stand6    ] {ai_stand();};
 	QCPP_STATE(73.0f, G->dog_stand6);
-	QCPP_CALL(355416, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_dog.qc:114
@@ -305,7 +298,7 @@ void dog_stand6 ()
 	const FnFrame frame (fnum::dog_stand6);
 	// void() dog_stand6    =[    $stand6,    dog_stand7    ] {ai_stand();};
 	QCPP_STATE(74.0f, G->dog_stand7);
-	QCPP_CALL(355419, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_dog.qc:115
@@ -315,7 +308,7 @@ void dog_stand7 ()
 	const FnFrame frame (fnum::dog_stand7);
 	// void() dog_stand7    =[    $stand7,    dog_stand8    ] {ai_stand();};
 	QCPP_STATE(75.0f, G->dog_stand8);
-	QCPP_CALL(355422, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_dog.qc:116
@@ -325,7 +318,7 @@ void dog_stand8 ()
 	const FnFrame frame (fnum::dog_stand8);
 	// void() dog_stand8    =[    $stand8,    dog_stand9    ] {ai_stand();};
 	QCPP_STATE(76.0f, G->dog_stand9);
-	QCPP_CALL(355425, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_dog.qc:117
@@ -335,7 +328,7 @@ void dog_stand9 ()
 	const FnFrame frame (fnum::dog_stand9);
 	// void() dog_stand9    =[    $stand9,    dog_stand1    ] {ai_stand();};
 	QCPP_STATE(77.0f, G->dog_stand1);
-	QCPP_CALL(355428, 0, qct::ai_stand);
+	qc::ai_stand ();
 }
 
 // orig_mon_dog.qc:119
@@ -364,8 +357,7 @@ void dog_walk2 ()
 	const FnFrame frame (fnum::dog_walk2);
 	// void() dog_walk2    =[    $walk2 ,    dog_walk3    ] {ai_walk(8);};
 	QCPP_STATE(79.0f, G->dog_walk3);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355445, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_dog.qc:124
@@ -375,8 +367,7 @@ void dog_walk3 ()
 	const FnFrame frame (fnum::dog_walk3);
 	// void() dog_walk3    =[    $walk3 ,    dog_walk4    ] {ai_walk(8);};
 	QCPP_STATE(80.0f, G->dog_walk4);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355449, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_dog.qc:125
@@ -386,8 +377,7 @@ void dog_walk4 ()
 	const FnFrame frame (fnum::dog_walk4);
 	// void() dog_walk4    =[    $walk4 ,    dog_walk5    ] {ai_walk(8);};
 	QCPP_STATE(81.0f, G->dog_walk5);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355453, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_dog.qc:126
@@ -397,8 +387,7 @@ void dog_walk5 ()
 	const FnFrame frame (fnum::dog_walk5);
 	// void() dog_walk5    =[    $walk5 ,    dog_walk6    ] {ai_walk(8);};
 	QCPP_STATE(82.0f, G->dog_walk6);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355457, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_dog.qc:127
@@ -408,8 +397,7 @@ void dog_walk6 ()
 	const FnFrame frame (fnum::dog_walk6);
 	// void() dog_walk6    =[    $walk6 ,    dog_walk7    ] {ai_walk(8);};
 	QCPP_STATE(83.0f, G->dog_walk7);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355461, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_dog.qc:128
@@ -419,8 +407,7 @@ void dog_walk7 ()
 	const FnFrame frame (fnum::dog_walk7);
 	// void() dog_walk7    =[    $walk7 ,    dog_walk8    ] {ai_walk(8);};
 	QCPP_STATE(84.0f, G->dog_walk8);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355465, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_dog.qc:129
@@ -430,8 +417,7 @@ void dog_walk8 ()
 	const FnFrame frame (fnum::dog_walk8);
 	// void() dog_walk8    =[    $walk8 ,    dog_walk1    ] {ai_walk(8);};
 	QCPP_STATE(85.0f, G->dog_walk1);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(355469, 1, qct::ai_walk);
+	qc::ai_walk (8.0f);
 }
 
 // orig_mon_dog.qc:131
@@ -460,8 +446,7 @@ void dog_run2 ()
 	const FnFrame frame (fnum::dog_run2);
 	// void() dog_run2        =[    $run2  ,    dog_run3    ] {ai_run(32);};
 	QCPP_STATE(49.0f, G->dog_run3);
-	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(355486, 1, qct::ai_run);
+	qc::ai_run (32.0f);
 }
 
 // orig_mon_dog.qc:136
@@ -471,8 +456,7 @@ void dog_run3 ()
 	const FnFrame frame (fnum::dog_run3);
 	// void() dog_run3        =[    $run3  ,    dog_run4    ] {ai_run(32);};
 	QCPP_STATE(50.0f, G->dog_run4);
-	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(355490, 1, qct::ai_run);
+	qc::ai_run (32.0f);
 }
 
 // orig_mon_dog.qc:137
@@ -482,8 +466,7 @@ void dog_run4 ()
 	const FnFrame frame (fnum::dog_run4);
 	// void() dog_run4        =[    $run4  ,    dog_run5    ] {ai_run(20);};
 	QCPP_STATE(51.0f, G->dog_run5);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(355494, 1, qct::ai_run);
+	qc::ai_run (20.0f);
 }
 
 // orig_mon_dog.qc:138
@@ -493,8 +476,7 @@ void dog_run5 ()
 	const FnFrame frame (fnum::dog_run5);
 	// void() dog_run5        =[    $run5  ,    dog_run6    ] {ai_run(64);};
 	QCPP_STATE(52.0f, G->dog_run6);
-	F(OFS_PARM0) = 64.0f;
-	QCPP_CALL(355498, 1, qct::ai_run);
+	qc::ai_run (64.0f);
 }
 
 // orig_mon_dog.qc:139
@@ -504,8 +486,7 @@ void dog_run6 ()
 	const FnFrame frame (fnum::dog_run6);
 	// void() dog_run6        =[    $run6  ,    dog_run7    ] {ai_run(32);};
 	QCPP_STATE(53.0f, G->dog_run7);
-	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(355502, 1, qct::ai_run);
+	qc::ai_run (32.0f);
 }
 
 // orig_mon_dog.qc:140
@@ -515,8 +496,7 @@ void dog_run7 ()
 	const FnFrame frame (fnum::dog_run7);
 	// void() dog_run7        =[    $run7  ,    dog_run8    ] {ai_run(16);};
 	QCPP_STATE(54.0f, G->dog_run8);
-	F(OFS_PARM0) = 16.0f;
-	QCPP_CALL(355506, 1, qct::ai_run);
+	qc::ai_run (16.0f);
 }
 
 // orig_mon_dog.qc:141
@@ -526,8 +506,7 @@ void dog_run8 ()
 	const FnFrame frame (fnum::dog_run8);
 	// void() dog_run8        =[    $run8  ,    dog_run9    ] {ai_run(32);};
 	QCPP_STATE(55.0f, G->dog_run9);
-	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(355510, 1, qct::ai_run);
+	qc::ai_run (32.0f);
 }
 
 // orig_mon_dog.qc:142
@@ -537,8 +516,7 @@ void dog_run9 ()
 	const FnFrame frame (fnum::dog_run9);
 	// void() dog_run9        =[    $run9  ,    dog_run10    ] {ai_run(32);};
 	QCPP_STATE(56.0f, G->dog_run10);
-	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(355514, 1, qct::ai_run);
+	qc::ai_run (32.0f);
 }
 
 // orig_mon_dog.qc:143
@@ -548,8 +526,7 @@ void dog_run10 ()
 	const FnFrame frame (fnum::dog_run10);
 	// void() dog_run10    =[    $run10  ,    dog_run11    ] {ai_run(20);};
 	QCPP_STATE(57.0f, G->dog_run11);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(355518, 1, qct::ai_run);
+	qc::ai_run (20.0f);
 }
 
 // orig_mon_dog.qc:144
@@ -559,8 +536,7 @@ void dog_run11 ()
 	const FnFrame frame (fnum::dog_run11);
 	// void() dog_run11    =[    $run11  ,    dog_run12    ] {ai_run(64);};
 	QCPP_STATE(58.0f, G->dog_run12);
-	F(OFS_PARM0) = 64.0f;
-	QCPP_CALL(355522, 1, qct::ai_run);
+	qc::ai_run (64.0f);
 }
 
 // orig_mon_dog.qc:145
@@ -570,8 +546,7 @@ void dog_run12 ()
 	const FnFrame frame (fnum::dog_run12);
 	// void() dog_run12    =[    $run12  ,    dog_run1    ] {ai_run(32);};
 	QCPP_STATE(59.0f, G->dog_run1);
-	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(355526, 1, qct::ai_run);
+	qc::ai_run (32.0f);
 }
 
 // orig_mon_dog.qc:147
@@ -581,8 +556,7 @@ void dog_atta1 ()
 	const FnFrame frame (fnum::dog_atta1);
 	// void() dog_atta1    =[    $attack1,    dog_atta2    ] {ai_charge(10);};
 	QCPP_STATE(0.0f, G->dog_atta2);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355530, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_dog.qc:148
@@ -592,8 +566,7 @@ void dog_atta2 ()
 	const FnFrame frame (fnum::dog_atta2);
 	// void() dog_atta2    =[    $attack2,    dog_atta3    ] {ai_charge(10);};
 	QCPP_STATE(1.0f, G->dog_atta3);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355534, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_dog.qc:149
@@ -603,8 +576,7 @@ void dog_atta3 ()
 	const FnFrame frame (fnum::dog_atta3);
 	// void() dog_atta3    =[    $attack3,    dog_atta4    ] {ai_charge(10);};
 	QCPP_STATE(2.0f, G->dog_atta4);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355538, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_dog.qc:150
@@ -615,14 +587,9 @@ void dog_atta4 ()
 	// void() dog_atta4    =[    $attack4,    dog_atta5    ] {
 	QCPP_STATE(3.0f, G->dog_atta5);
 	// sound(self, CHAN_VOICE, "dog/dattack1.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55568, "dog/dattack1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(355546, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55568, "dog/dattack1.wav"), 1.0f, G->TRUE_);
 	// dog_bite();};
-	QCPP_CALL(355547, 0, qct::dog_bite);
+	qc::dog_bite ();
 }
 
 // orig_mon_dog.qc:153
@@ -632,8 +599,7 @@ void dog_atta5 ()
 	const FnFrame frame (fnum::dog_atta5);
 	// void() dog_atta5    =[    $attack5,    dog_atta6    ] {ai_charge(10);};
 	QCPP_STATE(4.0f, G->dog_atta6);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355551, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_dog.qc:154
@@ -643,8 +609,7 @@ void dog_atta6 ()
 	const FnFrame frame (fnum::dog_atta6);
 	// void() dog_atta6    =[    $attack6,    dog_atta7    ] {ai_charge(10);};
 	QCPP_STATE(5.0f, G->dog_atta7);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355555, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_dog.qc:155
@@ -654,8 +619,7 @@ void dog_atta7 ()
 	const FnFrame frame (fnum::dog_atta7);
 	// void() dog_atta7    =[    $attack7,    dog_atta8    ] {ai_charge(10);};
 	QCPP_STATE(6.0f, G->dog_atta8);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355559, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_dog.qc:156
@@ -665,8 +629,7 @@ void dog_atta8 ()
 	const FnFrame frame (fnum::dog_atta8);
 	// void() dog_atta8    =[    $attack8,    dog_run1    ] {ai_charge(10);};
 	QCPP_STATE(7.0f, G->dog_run1);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355563, 1, qct::ai_charge);
+	qc::ai_charge (10.0f);
 }
 
 // orig_mon_dog.qc:158
@@ -676,7 +639,7 @@ void dog_leap1 ()
 	const FnFrame frame (fnum::dog_leap1);
 	// void() dog_leap1    =[    $leap1,        dog_leap2    ] {ai_face();};
 	QCPP_STATE(60.0f, G->dog_leap2);
-	QCPP_CALL(355566, 0, qct::ai_face);
+	qc::ai_face ();
 }
 
 // orig_mon_dog.qc:159
@@ -692,7 +655,7 @@ void dog_leap2 ()
 	// self.touch = Dog_JumpTouch;
 	self.set (&qfields::touch, G->Dog_JumpTouch);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
 	QSETF(G->self, fld::origin_z, 355576, self->origin.z + 1.0f);
 	// self.velocity = v_forward * 300 + '0 0 200';
@@ -848,8 +811,7 @@ void dog_painb3 ()
 	const FnFrame frame (fnum::dog_painb3);
 	// void() dog_painb3    =[    $painb3 ,    dog_painb4    ] {ai_pain(4);};
 	QCPP_STATE(34.0f, G->dog_painb4);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(355623, 1, qct::ai_pain);
+	qc::ai_pain (4.0f);
 }
 
 // orig_mon_dog.qc:189
@@ -859,8 +821,7 @@ void dog_painb4 ()
 	const FnFrame frame (fnum::dog_painb4);
 	// void() dog_painb4    =[    $painb4 ,    dog_painb5    ] {ai_pain(12);};
 	QCPP_STATE(35.0f, G->dog_painb5);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(355627, 1, qct::ai_pain);
+	qc::ai_pain (12.0f);
 }
 
 // orig_mon_dog.qc:190
@@ -870,8 +831,7 @@ void dog_painb5 ()
 	const FnFrame frame (fnum::dog_painb5);
 	// void() dog_painb5    =[    $painb5 ,    dog_painb6    ] {ai_pain(12);};
 	QCPP_STATE(36.0f, G->dog_painb6);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(355631, 1, qct::ai_pain);
+	qc::ai_pain (12.0f);
 }
 
 // orig_mon_dog.qc:191
@@ -881,8 +841,7 @@ void dog_painb6 ()
 	const FnFrame frame (fnum::dog_painb6);
 	// void() dog_painb6    =[    $painb6 ,    dog_painb7    ] {ai_pain(2);};
 	QCPP_STATE(37.0f, G->dog_painb7);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(355635, 1, qct::ai_pain);
+	qc::ai_pain (2.0f);
 }
 
 // orig_mon_dog.qc:192
@@ -901,8 +860,7 @@ void dog_painb8 ()
 	const FnFrame frame (fnum::dog_painb8);
 	// void() dog_painb8    =[    $painb8 ,    dog_painb9    ] {ai_pain(4);};
 	QCPP_STATE(39.0f, G->dog_painb9);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(355641, 1, qct::ai_pain);
+	qc::ai_pain (4.0f);
 }
 
 // orig_mon_dog.qc:194
@@ -921,8 +879,7 @@ void dog_painb10 ()
 	const FnFrame frame (fnum::dog_painb10);
 	// void() dog_painb10    =[    $painb10 ,    dog_painb11    ] {ai_pain(10);};
 	QCPP_STATE(41.0f, G->dog_painb11);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(355647, 1, qct::ai_pain);
+	qc::ai_pain (10.0f);
 }
 
 // orig_mon_dog.qc:196
@@ -1080,7 +1037,7 @@ void dog_die9 ()
 	const FnFrame frame (fnum::dog_die9);
 	// void() dog_die9        =[    $death9,    dog_die9    ] { monster_check_remove_corpse(); };
 	QCPP_STATE(16.0f, G->dog_die9);
-	QCPP_CALL(355691, 0, qct::monster_check_remove_corpse);
+	qc::monster_check_remove_corpse ();
 }
 
 // orig_mon_dog.qc:223
@@ -1162,7 +1119,7 @@ void dog_dieb9 ()
 	const FnFrame frame (fnum::dog_dieb9);
 	// void() dog_dieb9        =[    $deathb9,    dog_dieb9    ] { monster_check_remove_corpse(); };
 	QCPP_STATE(25.0f, G->dog_dieb9);
-	QCPP_CALL(355710, 0, qct::monster_check_remove_corpse);
+	qc::monster_check_remove_corpse ();
 }
 
 // orig_mon_dog.qc:235
@@ -1281,7 +1238,7 @@ float CheckDogJump ()
 	if (QI(t1))
 	{
 		// tracebox(self.origin, self.mins, self.maxs, self.enemy.origin, TRUE, self); // (nomonsters)
-		QBUILTIN(qb::tracebox, self->origin, self->mins, self->maxs, E(self->enemy)->origin, G->TRUE_, G->self);
+		bi::tracebox (self->origin, self->mins, self->maxs, E(self->enemy)->origin, G->TRUE_, G->self);
 		// if(trace_fraction < 1 || trace_startsolid)
 		if ((G->trace_fraction < 1.0f) || G->trace_startsolid)
 		{
@@ -1343,24 +1300,24 @@ void monster_dog ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/h_dog.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53707, "progs/h_dog.mdl"));
+	bi::precache_model (QSTRS(53707, "progs/h_dog.mdl"));
 	// precache_model("progs/dog.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55469, "progs/dog.mdl"));
+	bi::precache_model (QSTRS(55469, "progs/dog.mdl"));
 	// precache_sound("dog/dattack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55568, "dog/dattack1.wav"));
+	bi::precache_sound (QSTRS(55568, "dog/dattack1.wav"));
 	// precache_sound("dog/ddeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55569, "dog/ddeath.wav"));
+	bi::precache_sound (QSTRS(55569, "dog/ddeath.wav"));
 	// precache_sound("dog/dpain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55570, "dog/dpain1.wav"));
+	bi::precache_sound (QSTRS(55570, "dog/dpain1.wav"));
 	// precache_sound("dog/dsight.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53637, "dog/dsight.wav"));
+	bi::precache_sound (QSTRS(53637, "dog/dsight.wav"));
 	// precache_sound("dog/idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55571, "dog/idle.wav"));
+	bi::precache_sound (QSTRS(55571, "dog/idle.wav"));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1403,9 +1360,9 @@ void monster_dog ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/dog.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55469, "progs/dog.mdl"));
+	bi::setmodel (G->self, QSTRS(55469, "progs/dog.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 16');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 16.0f));
+	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 16.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_dog, $painb9, dog_painb9); // VR: knocked down (vr_knockdown.qc): rolled over: painb9 on rises
 	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_dog, 40.0f, G->dog_painb9.num ());
 	// walkmonster_start();

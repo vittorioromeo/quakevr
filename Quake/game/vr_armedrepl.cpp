@@ -29,16 +29,6 @@ constexpr int vr_ag_aim = 4003;
 } // namespace fld
 namespace qb
 {
-constexpr int strlen = 60;
-constexpr int str2chr = 63;
-constexpr int sprintf = 65;
-constexpr int find = 17;
-constexpr int remove = 14;
-constexpr int findflags = 304;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int makevectors = 2;
-constexpr int weaponfired = 76;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -93,6 +83,8 @@ constexpr int VR_AGR_GunAxe = 20489;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -178,7 +170,7 @@ glm::vec3 VR_AGR_SeedOf (int e, float kind)
 	// float h = 7;
 	h = 7.0f;
 	// float n = strlen(mapname);
-	n = QBUILTINF(qb::strlen, G->mapname);
+	n = bi::strlen (G->mapname);
 	// for(i = 0; i < n; i++)
 	i = 0.0f;
 	for (;;)
@@ -187,7 +179,7 @@ glm::vec3 VR_AGR_SeedOf (int e, float kind)
 		if (!(i < n)) break;
 		// h = VR_AGR_Mod(h * 31 + str2chr(mapname, i), 30011);
 		t0 = h * 31.0f;
-		h = qc::VR_AGR_Mod(t0 + QBUILTINF(qb::str2chr, G->mapname, i), 30011.0f);
+		h = qc::VR_AGR_Mod(t0 + bi::str2chr (G->mapname, i), 30011.0f);
 		// }
 		i = i + 1.0f;
 	}
@@ -309,7 +301,7 @@ void VR_AGR_MaybeBayonet (int g_)
 	// vr_agr_bayonets = vr_agr_bayonets + 1;
 	G->vr_agr_bayonets = G->vr_agr_bayonets + 1.0f;
 	// VR_AG_Log(sprintf("spawned with a bayonet on its %s (chance %.2f at skill %g)", p.netname, chance, skill));
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72185, "spawned with a bayonet on its %s (chance %.2f at skill %g)"), E(p)->netname.bits (), chance, G->skill)));
+	qc::VR_AG_Log(QI(bi::sprintf (QSTRS(72185, "spawned with a bayonet on its %s (chance %.2f at skill %g)"), E(p)->netname.bits (), chance, G->skill).bits ()));
 	// };
 }
 
@@ -364,7 +356,7 @@ float VR_AGR_MapIndex ()
 	const FnFrame frame (fnum::VR_AGR_MapIndex);
 	float n, best, i, c, before, v, j, t0, t1;
 	// float n = strlen(mapname);
-	n = QBUILTINF(qb::strlen, G->mapname);
+	n = bi::strlen (G->mapname);
 	// float best = 0;
 	best = 0.0f;
 	// for(i = 1; i + 1 < n; i++)
@@ -374,9 +366,9 @@ float VR_AGR_MapIndex ()
 		frame.loop ();
 		if (!((i + 1.0f) < n)) break;
 		// float c = str2chr(mapname, i);
-		c = QBUILTINF(qb::str2chr, G->mapname, i);
+		c = bi::str2chr (G->mapname, i);
 		// float before = str2chr(mapname, i - 1);
-		before = QBUILTINF(qb::str2chr, G->mapname, i - 1.0f);
+		before = bi::str2chr (G->mapname, i - 1.0f);
 		// if(c == 109 && before >= 48 && before <= 57) // ('m' after a digit)
 		t0 = (c == 109.0f) && (before >= 48.0f);
 		t1 = before <= 57.0f;
@@ -393,17 +385,17 @@ float VR_AGR_MapIndex ()
 				t0 = j < n;
 				if (QI(t0))
 				{
-					t1 = QBUILTINF(qb::str2chr, G->mapname, j) >= 48.0f;
+					t1 = bi::str2chr (G->mapname, j) >= 48.0f;
 				}
 				t0 = t0 && t1;
 				if (QI(t0))
 				{
-					t1 = QBUILTINF(qb::str2chr, G->mapname, j) <= 57.0f;
+					t1 = bi::str2chr (G->mapname, j) <= 57.0f;
 				}
 				if (!(t0 && t1)) break;
 				// v = v * 10 + (str2chr(mapname, j) - 48);
 				t0 = v * 10.0f;
-				t1 = QBUILTINF(qb::str2chr, G->mapname, j) - 48.0f;
+				t1 = bi::str2chr (G->mapname, j) - 48.0f;
 				v = t0 + t1;
 				// j = j + 1;
 				j = j + 1.0f;
@@ -447,7 +439,7 @@ float VR_AGR_Owned (float wid)
 	int p;
 	bool t0;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(p)
 	for (;;)
 	{
@@ -461,7 +453,7 @@ float VR_AGR_Owned (float wid)
 			return G->TRUE_;
 		}
 		// p = VR_NextPlayer(p);
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// return FALSE;
@@ -659,8 +651,7 @@ float VR_AGR_RareOk ()
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_AGR_MapIndex();
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_AGR_MapIndex();
 		t1 = t1 >= qbi::max_(1.0f, from);
 	}
 	return t0 || t1;
@@ -765,8 +756,7 @@ float VR_AGR_Unit (float x)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGR_Unit);
 	// float(float x) VR_AGR_Unit = { return min(1, max(0, x)); };
-	F(OFS_RETURN) = qbi::max_(0.0f, x);
-	return qbi::min_(1.0f, F(OFS_RETURN));
+	return qbi::min_(1.0f, qbi::max_(0.0f, x));
 }
 
 // vr_armedrepl.qc:326
@@ -805,8 +795,7 @@ float VR_AGR_SkillMult ()
 	}
 	h = ternary;
 	// return max(0, cvar_hget(h));
-	F(OFS_RETURN) = qbi::cvar_hget(h);
-	return qbi::max_(0.0f, F(OFS_RETURN));
+	return qbi::max_(0.0f, qbi::cvar_hget(h));
 }
 
 // vr_armedrepl.qc:335
@@ -1068,8 +1057,7 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 	}
 	wg = ternary_77509;
 	// float r = VR_AGR_Rand() * (ws + wx + wc + wg);
-	F(OFS_RETURN) = qc::VR_AGR_Rand();
-	r = F(OFS_RETURN) * (((ws + wx) + wc) + wg);
+	r = qc::VR_AGR_Rand() * (((ws + wx) + wc) + wg);
 	// float r2 = VR_AGR_Rand();
 	r2 = qc::VR_AGR_Rand();
 	// float rk = VR_AGR_Rand();
@@ -1118,8 +1106,7 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 	}
 	// vr_agr_code = VR_AKN_GunAt(min(vr_akn_ngun - 1, floor(rk * vr_akn_ngun)));
 	t0 = G->vr_akn_ngun - 1.0f;
-	F(OFS_RETURN) = qbi::floor(rk * G->vr_akn_ngun);
-	G->vr_agr_code = qc::VR_AKN_GunAt(qbi::min_(t0, F(OFS_RETURN)));
+	G->vr_agr_code = qc::VR_AKN_GunAt(qbi::min_(t0, qbi::floor(rk * G->vr_akn_ngun)));
 	// vr_agr_tier = 3;
 	G->vr_agr_tier = 3.0f;
 	// if(vr_agr_code < 0)
@@ -1416,7 +1403,7 @@ float VR_AGR_Replace (float kind)
 	if (QI(t0))
 	{
 		// if(VR_Player())
-		t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		t0 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits ();
 		if (QI(t0))
 		{
 			// VR_AGR_Pick(kind, self.vr_agr_seed); // (a spawner's, a player in: rolled now)
@@ -1535,7 +1522,7 @@ float VR_AKN_Replace ()
 			QSETV(OFS_RETURN, qc::VR_AGR_SeedOf(G->self.ofs (), kind));
 			QSETV3(G->self, fld::vr_agr_seed, 687443, QV(OFS_RETURN));
 			// if(VR_Player())
-			t0 = QI(QBUILTINF(qb::find, G->world, fld::classname, QSTR(53483, "player")));
+			t0 = QI(bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits ());
 			if (t0)
 			{
 				// VR_AKN_Pick(kind, self.vr_agr_seed);
@@ -1578,12 +1565,12 @@ void VR_AGR_Unmake (int p)
 	if (E(p)->weaponinst)
 	{
 		// remove(p.weaponinst);
-		QBUILTIN(qb::remove, E(p)->weaponinst.bits ());
+		bi::remove (E(p)->weaponinst);
 	}
 	// p.weaponinst = world;
 	Ent (p).set (&qfields::weaponinst, G->world);
 	// remove(p);
-	QBUILTIN(qb::remove, p);
+	bi::remove (Ent (p));
 	// };
 }
 
@@ -1653,8 +1640,7 @@ void VR_AGR_Resolve (int g_)
 		// inst.wi_adup = vr_ag_dec_up;
 		Ent (inst).set (&qfields::wi_adup, G->vr_ag_dec_up);
 		// inst.wi_clip = VR_AG_ClipOf(want, inst);
-		F(OFS_RETURN) = qc::VR_AG_ClipOf(want, inst);
-		Ent (inst).set (&qfields::wi_clip, F(OFS_RETURN));
+		Ent (inst).set (&qfields::wi_clip, qc::VR_AG_ClipOf(want, inst));
 	}
 	// self.vr_ag_code = vr_agr_code;
 	game::self ().set (&qfields::vr_ag_code, G->vr_agr_code);
@@ -1696,7 +1682,7 @@ void VR_AGR_Resolve (int g_)
 	{
 		ternary_77508 = QSTR(53425, "");
 	}
-	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72187, "replacement rolled: %s%s%s"), ternary_77506, ternary_77507, ternary_77508)));
+	qc::VR_AG_Log(QI(bi::sprintf (QSTRS(72187, "replacement rolled: %s%s%s"), ternary_77506, ternary_77507, ternary_77508).bits ()));
 	// self = oldself;
 	G->self = Ent (oldself);
 	// };
@@ -1714,7 +1700,7 @@ void VR_AGR_Frame ()
 	t0 = G->vr_agr_npending <= 0.0f;
 	if (!QI(t0))
 	{
-		t1 = QCPP_ENOT(QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
+		t1 = QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
 	}
 	if (t0 || t1)
 	{
@@ -1724,14 +1710,14 @@ void VR_AGR_Frame ()
 	// vr_agr_npending = 0;
 	G->vr_agr_npending = 0.0f;
 	// entity e = findflags(world, vr_agr_pending, 1);
-	e = QBUILTINI(qb::findflags, G->world, fld::vr_agr_pending, 1.0f);
+	e = bi::findflags (G->world, fld::vr_agr_pending, 1.0f).ofs ();
 	// while(e)
 	for (;;)
 	{
 		frame.loop ();
 		if (!e) break;
 		// entity next = findflags(e, vr_agr_pending, 1);
-		next = QBUILTINI(qb::findflags, e, fld::vr_agr_pending, 1.0f);
+		next = bi::findflags (Ent (e), fld::vr_agr_pending, 1.0f).ofs ();
 		// if(e.vr_ag && e.health > 0)
 		t0 = E(e)->vr_ag;
 		t1 = t0 != 0.0f;
@@ -1771,7 +1757,7 @@ void VR_AGR_PrecacheCode (float code)
 	// VR_ADMelee_Placed(vr_ag_dec_wid, vr_ag_dec_flags);
 	qc::VR_ADMelee_Placed(G->vr_ag_dec_wid, G->vr_ag_dec_flags);
 	// precache_model(AD_WeaponModel(vr_ag_dec_wid, vr_ag_dec_flags, world));
-	QBUILTIN(qb::precache_model, QF(qc::AD_WeaponModel(G->vr_ag_dec_wid, G->vr_ag_dec_flags, G->world.ofs ())));
+	bi::precache_model (Str (QI (QF(qc::AD_WeaponModel(G->vr_ag_dec_wid, G->vr_ag_dec_flags, G->world.ofs ())))));
 	// };
 }
 
@@ -1788,9 +1774,9 @@ void VR_AGR_PrecacheArmour ()
 		return;
 	}
 	// precache_model("progs/backpack.mdl"); // (a replacement's worn pack comes as its loadout is rolled: VR_WP_Refit)
-	QBUILTIN(qb::precache_model, QSTR(54033, "progs/backpack.mdl"));
+	bi::precache_model (QSTRS(54033, "progs/backpack.mdl"));
 	// precache_sound(VR_WP_RIP_SOUND_FILE);
-	QBUILTIN(qb::precache_sound, QSTR(72188, "vr/pack_rip.wav"));
+	bi::precache_sound (QSTRS(72188, "vr/pack_rip.wav"));
 	// for(k = 0; k < VR_AM_COUNT; k++)
 	k = 0.0f;
 	for (;;)
@@ -1800,7 +1786,7 @@ void VR_AGR_PrecacheArmour ()
 		// VR_AM_Row(k);
 		qc::VR_AM_Row(k);
 		// precache_model(vr_am_model);
-		QBUILTIN(qb::precache_model, G->vr_am_model);
+		bi::precache_model (G->vr_am_model);
 		// VR_AgArmor_PrecacheOf(vr_am_model);
 		qc::VR_AgArmor_PrecacheOf(G->vr_am_model.id ());
 		// }
@@ -1866,9 +1852,9 @@ void VR_AGR_Precache ()
 			t = t + 1.0f;
 		}
 		// precache_sound("weapons/lock4.wav");
-		QBUILTIN(qb::precache_sound, QSTR(53947, "weapons/lock4.wav"));
+		bi::precache_sound (QSTRS(53947, "weapons/lock4.wav"));
 		// precache_sound("weapons/pkup.wav");
-		QBUILTIN(qb::precache_sound, QSTR(53931, "weapons/pkup.wav"));
+		bi::precache_sound (QSTRS(53931, "weapons/pkup.wav"));
 		// VR_AG_PlayPrecache();
 		qc::VR_AG_PlayPrecache();
 	}
@@ -1888,20 +1874,20 @@ void VR_AGR_Precache ()
 		// VR_AM_Row(k);
 		qc::VR_AM_Row(k);
 		// precache_model(vr_am_model);
-		QBUILTIN(qb::precache_model, G->vr_am_model);
+		bi::precache_model (G->vr_am_model);
 		// VR_AGR_PrecacheCode(VR_AGR_NativeOf(k));
 		qc::VR_AGR_PrecacheCode(qc::VR_AGR_NativeOf(k));
 		// }
 		k = k + 1.0f;
 	}
 	// precache_sound("weapons/lock4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53947, "weapons/lock4.wav"));
+	bi::precache_sound (QSTRS(53947, "weapons/lock4.wav"));
 	// precache_sound("weapons/pkup.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53931, "weapons/pkup.wav"));
+	bi::precache_sound (QSTRS(53931, "weapons/pkup.wav"));
 	// precache_sound("weapons/ax1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54512, "weapons/ax1.wav"));
+	bi::precache_sound (QSTRS(54512, "weapons/ax1.wav"));
 	// precache_sound("weapons/tink1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54603, "weapons/tink1.wav"));
+	bi::precache_sound (QSTRS(54603, "weapons/tink1.wav"));
 	// VR_AG_PlayPrecache();
 	qc::VR_AG_PlayPrecache();
 	// if(!VR_AGR_Varied())
@@ -2243,7 +2229,7 @@ void VR_AGR_NativeShot (int p)
 		from = qc::VR_AG_DrawnMuzzle(p, ternary);
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// vr_agr_native_fire = 1;
 	G->vr_agr_native_fire = 1.0f;
 	// vr_agr_native_from = from;
@@ -2267,8 +2253,7 @@ void VR_AGR_NativeShot (int p)
 		if (t0)
 		{
 			// vector aimAt = VR_AI_Origin(self.enemy) + ((self.enemy.flags & FL_CLIENT) ? '0 0 6' : '0 0 0');
-			QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())));
-			v0 = QV(OFS_RETURN);
+			v0 = qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ()));
 			if ((float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
 			{
 				ternary_77515 = glm::vec3(0.0f, 0.0f, 6.0f);
@@ -2305,7 +2290,7 @@ void VR_AGR_NativeShot (int p)
 				// ldir = VR_AGAI_LaserError(ldir); // (vr_agrunt_ai_accuracy under 1: off by some of its aim error)
 				ldir = qc::VR_AGAI_LaserError(ldir);
 				// makevectors(self.angles);
-				QBUILTIN(qb::makevectors, E(G->self)->angles);
+				bi::makevectors (E(G->self)->angles);
 			}
 			// entity laser = LaunchLaser(org, ldir);
 			laser = qc::LaunchLaser(org, ldir);
@@ -2343,7 +2328,7 @@ void VR_AGR_NativeShot (int p)
 	// vr_agr_native_from = '0 0 0';
 	G->vr_agr_native_from = glm::vec3(0.0f, 0.0f, 0.0f);
 	// weaponfired(p, -1); // its muzzle flash on the held weapon (vr_weaponfx.cpp)
-	QBUILTIN(qb::weaponfired, p, -1.0f);
+	bi::weaponfired (Ent (p), -1.0f);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// p.vr_ag_kick_at = time;
@@ -2443,7 +2428,7 @@ void VR_AGR_GunAxe (float d)
 			qc::VR_AG_Swap(G->self.ofs ());
 		}
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// VR_AG_DropHeld(self, v_right * 90 + v_forward * 40 + '0 0 120');
 		qc::VR_AG_DropHeld(G->self.ofs (), ((G->v_right * 90.0f) + (G->v_forward * 40.0f)) + glm::vec3(0.0f, 0.0f, 120.0f));
 		// self.vr_agr_switches = self.vr_agr_switches + 1;
@@ -2461,7 +2446,7 @@ void VR_AGR_GunAxe (float d)
 		// self.vr_agr_switches = self.vr_agr_switches + 1;
 		self.set (&qfields::vr_agr_switches, self->vr_agr_switches + 1.0f);
 		// VR_AG_Log(sprintf("gun and axe: the axe (%.0f away)", d));
-		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72190, "gun and axe: the axe (%.0f away)"), d)));
+		qc::VR_AG_Log(QI(bi::sprintf (QSTRS(72190, "gun and axe: the axe (%.0f away)"), d).bits ()));
 		// };
 		return;
 	}
@@ -2475,7 +2460,7 @@ void VR_AGR_GunAxe (float d)
 		// self.vr_agr_switches = self.vr_agr_switches + 1;
 		self.set (&qfields::vr_agr_switches, self->vr_agr_switches + 1.0f);
 		// VR_AG_Log(sprintf("gun and axe: the gun (%.0f away)", d));
-		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(72192, "gun and axe: the gun (%.0f away)"), d)));
+		qc::VR_AG_Log(QI(bi::sprintf (QSTRS(72192, "gun and axe: the gun (%.0f away)"), d).bits ()));
 	}
 	// };
 }

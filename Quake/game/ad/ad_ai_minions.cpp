@@ -21,15 +21,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int pointcontents = 36;
-constexpr int findradius = 20;
-constexpr int droptofloor = 30;
-constexpr int traceline = 15;
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -48,6 +39,8 @@ constexpr int ad_Create_Egg = 10216;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -197,15 +190,14 @@ void ad_setup_minionspace (glm::vec3 ad_org, glm::vec3 ad_minspace, glm::vec3 ad
 	// if (!self.ad_minion_test) self.ad_minion_test = spawn();
 	if (!self->ad_minion_test)
 	{
-		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_minion_test, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_minion_test, bi::spawn ());
 	}
 	// self.ad_minion_test.movetype = ad_MOVETYPE_NONE;
 	Ent (self->ad_minion_test).set (&qfields::movetype, 0.0f);
 	// self.ad_minion_test.solid = ad_SOLID_TRIGGER;
 	Ent (self->ad_minion_test).set (&qfields::solid, G->TRUE_);
 	// setmodel(self.ad_minion_test, ad_MODEL_EMPTY);
-	QBUILTIN(qb::setmodel, self->ad_minion_test.bits (), G->ad_MODEL_EMPTY);
+	bi::setmodel (self->ad_minion_test, Str (G->ad_MODEL_EMPTY));
 	// self.ad_minion_test.skin = self.ad_minion_test.frame = 0;
 	t0 = self->ad_minion_test.ofs ();
 	Ent (self->ad_minion_test).set (&qfields::frame, 0.0f);
@@ -213,9 +205,9 @@ void ad_setup_minionspace (glm::vec3 ad_org, glm::vec3 ad_minspace, glm::vec3 ad
 	// self.ad_minion_test.flags = 0;
 	Ent (self->ad_minion_test).set (&qfields::flags, 0.0f);
 	// setorigin(self.ad_minion_test, ad_org);
-	QBUILTIN(qb::setorigin, self->ad_minion_test.bits (), ad_org);
+	bi::setorigin (self->ad_minion_test, ad_org);
 	// setsize (self.ad_minion_test, ad_minspace, ad_maxspace);
-	QBUILTIN(qb::setsize, self->ad_minion_test.bits (), ad_minspace, ad_maxspace);
+	bi::setsize (self->ad_minion_test, ad_minspace, ad_maxspace);
 	// self.ad_minion_test.touch = ad_touch_minionspace;
 	Ent (self->ad_minion_test).set (&qfields::touch, G->ad_touch_minionspace);
 	// self.ad_minion_test.aflag = ad_FALSE;
@@ -235,20 +227,17 @@ float ad_test_minionspace ()
 		return 0.0f;
 	}
 	// if (pointcontents(self.ad_minion_test.origin) != ad_CONTENT_EMPTY) return ad_FALSE;
-	QBUILTIN(qb::pointcontents, E(self->ad_minion_test)->origin);
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (E(self->ad_minion_test)->origin) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return 0.0f;
 	}
 	// if (pointcontents(self.ad_minion_test.origin+'-16 -16 -24') != ad_CONTENT_EMPTY) return ad_FALSE;
-	QBUILTIN(qb::pointcontents, E(self->ad_minion_test)->origin + glm::vec3(-16.0f, -16.0f, -24.0f));
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (E(self->ad_minion_test)->origin + glm::vec3(-16.0f, -16.0f, -24.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return 0.0f;
 	}
 	// if (pointcontents(self.ad_minion_test.origin+'16 16 40') != ad_CONTENT_EMPTY) return ad_FALSE;
-	QBUILTIN(qb::pointcontents, E(self->ad_minion_test)->origin + glm::vec3(16.0f, 16.0f, 40.0f));
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (E(self->ad_minion_test)->origin + glm::vec3(16.0f, 16.0f, 40.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return 0.0f;
 	}
@@ -271,27 +260,24 @@ float ad_find_minionspace (glm::vec3 ad_org)
 	float ad_foundclient;
 	int ad_minstuff;
 	// if (pointcontents(ad_org) != ad_CONTENT_EMPTY) return ad_FALSE;
-	QBUILTIN(qb::pointcontents, ad_org);
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (ad_org) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return 0.0f;
 	}
 	// if (pointcontents(ad_org+'-16 -16 -24') != ad_CONTENT_EMPTY) return ad_FALSE;
-	QBUILTIN(qb::pointcontents, ad_org + glm::vec3(-16.0f, -16.0f, -24.0f));
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (ad_org + glm::vec3(-16.0f, -16.0f, -24.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return 0.0f;
 	}
 	// if (pointcontents(ad_org+'16 16 40') != ad_CONTENT_EMPTY) return ad_FALSE;
-	QBUILTIN(qb::pointcontents, ad_org + glm::vec3(16.0f, 16.0f, 40.0f));
-	if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (ad_org + glm::vec3(16.0f, 16.0f, 40.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		return 0.0f;
 	}
 	// ad_foundclient = ad_TRUE;
 	ad_foundclient = G->TRUE_;
 	// ad_minstuff = findradius(ad_org, ad_MONAI_RANGESUMMON);
-	ad_minstuff = QBUILTINI(qb::findradius, ad_org, G->VR_HANDGUARD_MAIN_);
+	ad_minstuff = bi::findradius (ad_org, G->VR_HANDGUARD_MAIN_).ofs ();
 	// while (ad_minstuff) {
 	for (;;)
 	{
@@ -321,7 +307,7 @@ void ad_Explode_Egg ()
 	const Ent self = game::self ();
 	float t0;
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// if (self.ad_classgroup == ad_CT_MONWRAITH) self.ad_gib1mdl = ad_MODEL_PROJ_WSHELL;
 	if (self->ad_classgroup == G->ad_CT_MONWRAITH)
 	{
@@ -338,8 +324,7 @@ void ad_Explode_Egg ()
 	self.set (&qfields::max_health, G->CONTENT_WATER_);
 	// ad_ThrowGib(11,rint(2+random()*4));
 	t0 = qbi::random() * 4.0f;
-	F(OFS_RETURN) = qbi::rint(2.0f + t0);
-	qc::ad_ThrowGib(11.0f, F(OFS_RETURN));
+	qc::ad_ThrowGib(11.0f, qbi::rint(2.0f + t0));
 	// self.think = ad_SUB_Remove;
 	self.set (&qfields::think, G->ad_SUB_Remove);
 	// self.nextthink = time + 0.1;
@@ -394,7 +379,7 @@ void ad_Hatch_Egg ()
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setsize (self, ad_VEC_HULLT_MIN, ad_VEC_HULLT_MAX);
-	QBUILTIN(qb::setsize, G->self, G->ad_VEC_HULLT_MIN, G->ad_VEC_HULLT_MAX);
+	bi::setsize (G->self, G->ad_VEC_HULLT_MIN, G->ad_VEC_HULLT_MAX);
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_TOSS;
@@ -405,13 +390,12 @@ void ad_Hatch_Egg ()
 	t1 = QCPP_ADDRESS(G->self, fld::origin_z, 473321);
 	QCPP_STOREP(t1, QI(self->origin.z + 8.0f));
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// if (!ad_walkmove(0,0) || pointcontents(self.origin) == ad_CONTENT_SOLID) {
 	t0 = !qc::ad_walkmove(0.0f, 0.0f);
 	if (!QI(t0))
 	{
-		QBUILTIN(qb::pointcontents, self->origin);
-		t1 = QI(F(OFS_RETURN) == G->CONTENT_SOLID_);
+		t1 = QI(bi::pointcontents (self->origin) == G->CONTENT_SOLID_);
 	}
 	if (t0 || QF(t1))
 	{
@@ -431,7 +415,7 @@ void ad_Hatch_Egg ()
 	// self.state = ad_STATE_DISABLED;
 	self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// traceline (self.origin+'0 0 128', self.origin-'0 0 256', ad_TRUE, world);
-	QBUILTIN(qb::traceline, self->origin + glm::vec3(0.0f, 0.0f, 128.0f), self->origin - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->world);
+	bi::traceline (self->origin + glm::vec3(0.0f, 0.0f, 128.0f), self->origin - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->world);
 	// self.oldorigin = trace_endpos + '0 0 32';
 	self.set (&qfields::oldorigin, G->trace_endpos + glm::vec3(0.0f, 0.0f, 32.0f));
 	// if (self.owner.ad_classtype == ad_CT_MONWRAITH) {
@@ -474,7 +458,7 @@ void ad_Create_Egg (glm::vec3 ad_eggofs)
 		return;
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_eggofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_eggofs);

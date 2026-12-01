@@ -22,6 +22,8 @@
 #include "Zancle/Base/Strspn.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/Floor.hpp" // (vr_menu_voicechat.inc)
+#include "Zancle/Math/Fmod.hpp" // (vr_menu_help.inc)
 #include "Zancle/Math/Fmod.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
@@ -2342,11 +2344,12 @@ struct MenuPages
     za::Vector<Item> built[pageCount];
     int level[pageCount]{}; // the menu detail level each was built for
     int cvars[pageCount]{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
+    int aa[pageCount]{};    // the antialiasing rows' state (aaRowsState: which are dimmed)
     bool done[pageCount]{}; // (the bools last: no padding between the arrays, whatever pageCount is)
     bool qcTests[pageCount]{}; // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
     bool vr[pageCount]{};      // whether a headset session ran then (byMode: a merged row shows the mode's setting)
     bool stamping[pageCount]{}; // its rows' modes being stamped now (a link back to it: taken as both; linkMode)
-    auto members() { return qvr::mem::list(built, done, level, cvars, qcTests, vr, stamping); }
+    auto members() { return qvr::mem::list(built, done, level, cvars, aa, qcTests, vr, stamping); }
 };
 mem::Cache<MenuPages> menuPages{"menu pages", mem::Never};
 
@@ -2813,6 +2816,11 @@ void applyFolds(int page, za::Vector<Item>& list)
     {
         done[page] = false; // a headset session started or ended: the merged rows (byMode) show the other mode's setting
     }
+    const int aaState = aaRowsState();
+    if(menuPages.aa[page] != aaState)
+    {
+        done[page] = false; // TAA or Upscaling DLSS turned on or off: the antialiasing rows they replace dimmed or not
+    }
     if(menuPages.qcTests[page] != qcTestsBuilt())
     {
         done[page] = false; // other progs loaded since (with or without the QC tests): the Tests pages' notice
@@ -2848,6 +2856,7 @@ void applyFolds(int page, za::Vector<Item>& list)
         menuPages.cvars[page] = Cvar_Count();
         menuPages.qcTests[page] = qcTestsBuilt();
         menuPages.vr[page] = vrActive();
+        menuPages.aa[page] = aaState;
         if(page == pageIndex(pageDebugTests) || page == pageIndex(pageDebugAutomation))
         {
             // Progs built without the QC tests (QVR_NO_TESTS, the release flavour): the rows below set cvars nothing reads.

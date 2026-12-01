@@ -24,11 +24,6 @@ constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
-constexpr int disarmhull = 235;
-constexpr int sprintf = 65;
-constexpr int weapondrawnpose = 95;
-constexpr int cvar_set = 49;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -42,6 +37,8 @@ constexpr int VR_DHT_Frame = 21279;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -179,7 +176,7 @@ float VR_DHT_Gap (int p, glm::vec3 c, glm::vec3 u, glm::vec3 w, float s)
 	glm::vec3 v, v0;
 	// vector v = disarmhull(p, 0, c + u * s - w * 30, c + u * s + w * 30, 0);
 	v0 = (c + (u * s)) - (w * 30.0f);
-	v = QBUILTINV(qb::disarmhull, p, 0.0f, v0, (c + (u * s)) + (w * 30.0f), 0.0f);
+	v = bi::disarmhull (Ent (p), 0.0f, v0, (c + (u * s)) + (w * 30.0f), 0.0f);
 	// return v_x;
 	QSETV(OFS_RETURN, v); QCPP_LEAVE(); return F(OFS_RETURN);
 }
@@ -192,28 +189,28 @@ void VR_DHT_Measure (int g_, int p, float side, int wn)
 	float ang, s, g2, k, through, part, off, ternary, ternary_77556, gk, kept, gf, dis, t0, t1, t17;
 	glm::vec3 m, mh, up, ax, ext, ld, ga, gb, gl, c, to, u, w, gc, f, side_77557, at, v0;
 	// vector m = disarmhull(p, 10, '0 0 0', '0 0 0', 0);
-	m = QBUILTINV(qb::disarmhull, p, 10.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+	m = bi::disarmhull (Ent (p), 10.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 	// wn, m_x, m_y, m_z), m_z >= 0 && m_x <= 0.05 && m_y >= 0.97 && m_y <= 1.03);
-	QBUILTIN(qb::sprintf, QSTR(73916, "%s: its weapon's hull holds its drawn vertices (most %.3f ou..."), wn, m.x, m.y, m.z);
+	bi::sprintf (QSTRS(73916, "%s: its weapon's hull holds its drawn vertices (most %.3f ou..."), wn, m.x, m.y, m.z);
 	t0 = (m.z >= 0.0f) && (m.x <= 0.0500000007f);
 	t0 = t0 && (m.y >= 0.970000029f);
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t0 && (m.y <= 1.02999997f)));
 	// vector mh = disarmhull(g, 11 + side, '0 0 0', '0 0 0', 0);
-	mh = QBUILTINV(qb::disarmhull, g_, 11.0f + side, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+	mh = bi::disarmhull (Ent (g_), 11.0f + side, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 	// mh_z, mh_x), mh_y > 0 && mh_z > 0 && mh_x <= 0.05);
-	QBUILTIN(qb::sprintf, QSTR(73917, "%s: its hand's hulls hold its drawn hand (%g vertices) and f..."), wn, mh.y, mh.z, mh.x);
+	bi::sprintf (QSTRS(73917, "%s: its hand's hulls hold its drawn hand (%g vertices) and f..."), wn, mh.y, mh.z, mh.x);
 	t0 = (mh.y > 0.0f) && (mh.z > 0.0f);
 	t17 = mh.x <= 0.0500000007f;
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t0 && t17));
 	// vector up = disarmhull(g, 17 + side, '0 0 0', '0 0 0', 0);
-	up = QBUILTINV(qb::disarmhull, g_, 17.0f + side, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+	up = bi::disarmhull (Ent (g_), 17.0f + side, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 	// "region had %g of %g off the hand and forearm)", wn, up_x, up_y, up_z), up_x == 0);
-	QBUILTIN(qb::sprintf, QSTR(73918, "%s: its hand's hulls hold none of its upper arm (%g of its t..."), wn, up.x, up.y, up.z);
+	bi::sprintf (QSTRS(73918, "%s: its hand's hulls hold none of its upper arm (%g of its t..."), wn, up.x, up.y, up.z);
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(up.x == 0.0f));
 	// vector ax = disarmhull(p, 13, '0 0 0', '0 0 0', 0);
-	ax = QBUILTINV(qb::disarmhull, p, 13.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+	ax = bi::disarmhull (Ent (p), 13.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 	// vector ext = disarmhull(p, 14, '0 0 0', '0 0 0', 0);
-	ext = QBUILTINV(qb::disarmhull, p, 14.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+	ext = bi::disarmhull (Ent (p), 14.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 	// VR_AG_WeaponLine(p);
 	qc::VR_AG_WeaponLine(p);
 	// vector ld = vr_ag_wb - vr_ag_wa;
@@ -222,16 +219,16 @@ void VR_DHT_Measure (int g_, int p, float side, int wn)
 	ang = qbi::vlen(qc::VR_Cross(qbi::normalize(ld), ax)) * 57.2957993f;
 	// vlen(ld), vr_ag_wr));
 	F(OFS_RETURN) = qbi::vlen(ld);
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73919, "%s: the hull %.1f long, %.1f off its axis; the line %.1f lon..."), wn, ext.x, ext.y, F(OFS_RETURN), G->vr_ag_wr)));
+	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73919, "%s: the hull %.1f long, %.1f off its axis; the line %.1f lon..."), wn, ext.x, ext.y, F(OFS_RETURN), G->vr_ag_wr).bits ()));
 	// vector ga = disarmhull(p, 0, vr_ag_wa, vr_ag_wa, 0);
-	ga = QBUILTINV(qb::disarmhull, p, 0.0f, G->vr_ag_wa, G->vr_ag_wa, 0.0f);
+	ga = bi::disarmhull (Ent (p), 0.0f, G->vr_ag_wa, G->vr_ag_wa, 0.0f);
 	// vector gb = disarmhull(p, 0, vr_ag_wb, vr_ag_wb, 0);
-	gb = QBUILTINV(qb::disarmhull, p, 0.0f, G->vr_ag_wb, G->vr_ag_wb, 0.0f);
+	gb = bi::disarmhull (Ent (p), 0.0f, G->vr_ag_wb, G->vr_ag_wb, 0.0f);
 	// vector gl = disarmhull(p, 0, vr_ag_wa, vr_ag_wb, 0);
-	gl = QBUILTINV(qb::disarmhull, p, 0.0f, G->vr_ag_wa, G->vr_ag_wb, 0.0f);
+	gl = bi::disarmhull (Ent (p), 0.0f, G->vr_ag_wa, G->vr_ag_wb, 0.0f);
 	// "its ends %.2f and %.2f off it", wn, ang, vlen(ld), ext_x, gl_x, ga_x, gb_x),
 	F(OFS_RETURN) = qbi::vlen(ld);
-	QBUILTIN(qb::sprintf, QSTR(73920, "%s: its line %.1f degrees off the hull's longest span, %.1f ..."), wn, ang, F(OFS_RETURN), ext.x, gl.x, ga.x, gb.x);
+	bi::sprintf (QSTRS(73920, "%s: its line %.1f degrees off the hull's longest span, %.1f ..."), wn, ang, F(OFS_RETURN), ext.x, gl.x, ga.x, gb.x);
 	// vlen(ld) >= 0.85 * ext_x && vlen(ld) <= 1.02 * ext_x && gl_x <= 0 && ga_x <= 3 && gb_x <= 3);
 	t0 = F(OFS_RETURN);
 	t1 = qbi::vlen(ld) >= (0.850000024f * ext.x);
@@ -273,9 +270,9 @@ void VR_DHT_Measure (int g_, int p, float side, int wn)
 	// float part = vr_ags_mpart;
 	part = G->vr_ags_mpart;
 	// vector gc = disarmhull(p, 0, c - u * 30, c + u * 30, 0);
-	gc = QBUILTINV(qb::disarmhull, p, 0.0f, c - (u * 30.0f), c + (u * 30.0f), 0.0f);
+	gc = bi::disarmhull (Ent (p), 0.0f, c - (u * 30.0f), c + (u * 30.0f), 0.0f);
 	// wn, gc_x, part), through && gc_x <= 0);
-	t0 = QBUILTINF(qb::sprintf, QSTR(73922, "%s: a shot across its far half meets its hull (gap %.2f) and..."), wn, gc.x, part);
+	t0 = bi::sprintf (QSTRS(73922, "%s: a shot across its far half meets its hull (gap %.2f) and..."), wn, gc.x, part).bits ();
 	qc::VR_AGT_Check(QI(t0), float(through && (gc.x <= 0.0f)));
 	// float off = VR_DHT_Shot(g, p, c + w * s - u * 30, c + w * s + u * 30);
 	v0 = (c + (w * s)) - (u * 30.0f);
@@ -289,12 +286,12 @@ void VR_DHT_Measure (int g_, int p, float side, int wn)
 	{
 		ternary = 0.0f;
 	}
-	QBUILTIN(qb::sprintf, QSTR(73923, "%s: a shot %.2f units off its hull does not count (part %g)"), wn, g2, ternary);
+	bi::sprintf (QSTRS(73923, "%s: a shot %.2f units off its hull does not count (part %g)"), wn, g2, ternary);
 	// !off && g2 >= 1.8 && g2 <= 2.2);
 	t0 = (!off) && (g2 >= 1.79999995f);
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t0 && (g2 <= 2.20000005f)));
 	// vector f = weapondrawnpose(g, side, 37);
-	f = QBUILTINV(qb::weapondrawnpose, g_, side, 37.0f);
+	f = bi::weapondrawnpose (Ent (g_), side, 37.0f);
 	// through = VR_DHT_Shot(g, p, f + '0 0 30', f - '0 0 30');
 	through = qc::VR_DHT_Shot(g_, p, f + glm::vec3(0.0f, 0.0f, 30.0f), f - glm::vec3(0.0f, 0.0f, 30.0f));
 	// VR_AGT_Check(sprintf("%s: a shot down through its drawn forearm counts (part %g)", wn, through ? vr_ags_mpart : 0),
@@ -307,7 +304,7 @@ void VR_DHT_Measure (int g_, int p, float side, int wn)
 		ternary_77556 = 0.0f;
 	}
 	// through);
-	qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73924, "%s: a shot down through its drawn forearm counts (part %g)"), wn, ternary_77556)), through);
+	qc::VR_AGT_Check(QI(bi::sprintf (QSTRS(73924, "%s: a shot down through its drawn forearm counts (part %g)"), wn, ternary_77556).bits ()), through);
 	// vector side = normalize(VR_Cross(normalize(to), '0 0 1'));
 	side_77557 = qbi::normalize(qc::VR_Cross(qbi::normalize(to), glm::vec3(0.0f, 0.0f, 1.0f)));
 	// float gk = VR_AG_BlowGap(g, p, f);
@@ -328,11 +325,11 @@ void VR_DHT_Measure (int g_, int p, float side, int wn)
 		k = k + 1.0f;
 	}
 	// cvar_set("vr_agrunt_freeze", "0"); // (held still: no blow disarms, VR_AG_Still)
-	QBUILTIN(qb::cvar_set, QSTR(51281, "vr_agrunt_freeze"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(53525, "0"));
 	// float kept = VR_DHT_Blow(g, p, at);
 	kept = qc::VR_DHT_Blow(g_, p, at);
 	// VR_AGT_Check(sprintf("%s: a blow %.2f units off its hand and weapon keeps it", wn, gk), kept && gk >= 2.5);
-	t0 = QBUILTINF(qb::sprintf, QSTR(73925, "%s: a blow %.2f units off its hand and weapon keeps it"), wn, gk);
+	t0 = bi::sprintf (QSTRS(73925, "%s: a blow %.2f units off its hand and weapon keeps it"), wn, gk).bits ();
 	qc::VR_AGT_Check(QI(t0), float(kept && (gk >= 2.5f)));
 	// if(kept)
 	if (kept != 0.0f)
@@ -343,7 +340,7 @@ void VR_DHT_Measure (int g_, int p, float side, int wn)
 		dis = !qc::VR_DHT_Blow(g_, p, f);
 		// vr_hr_at, vlen(vr_hr_at - f)), dis);
 		F(OFS_RETURN) = qbi::vlen(G->vr_hr_at - f);
-		qc::VR_AGT_Check(QI(QBUILTINF(qb::sprintf, QSTR(73926, "%s: a blow on its drawn forearm (gap %.2f; struck at %v, %.1..."), wn, gf, G->vr_hr_at, F(OFS_RETURN))), dis);
+		qc::VR_AGT_Check(QI(bi::sprintf (QSTRS(73926, "%s: a blow on its drawn forearm (gap %.2f; struck at %v, %.1..."), wn, gf, G->vr_hr_at, F(OFS_RETURN)).bits ()), dis);
 	}
 	// };
 }
@@ -373,7 +370,7 @@ void VR_DHT_Frame ()
 		// vr_dht_disarm = cvar_hget(cvarh_vr_agrunt_disarm);
 		G->vr_dht_disarm = qbi::cvar_hget(G->cvarh_vr_agrunt_disarm);
 		// cvar_set("vr_agrunt_disarm", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51261, "vr_agrunt_disarm"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51261, "vr_agrunt_disarm"), QSTRS(54853, "1"));
 		// vr_dht_k = 0;
 		G->vr_dht_k = 0.0f;
 		// vr_dht_w = 0;
@@ -397,10 +394,9 @@ void VR_DHT_Frame ()
 		{
 			ternary = G->vr_dht_k;
 		}
-		QBUILTIN(qb::ftos, ternary);
-		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), F(OFS_RETURN));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (ternary).bits ())));
 		// cvar_set("vr_agrunt_freeze", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51281, "vr_agrunt_freeze"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(54853, "1"));
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
 		G->vr_agk_test_hold = 2.0f;
 		// vr_agt_weapon2 = dual ? WID_NAILPISTOL : 0;
@@ -462,7 +458,7 @@ void VR_DHT_Frame ()
 			{
 				ternary_77509 = QSTR(60611, "right");
 			}
-			t0 = QBUILTINF(qb::sprintf, QSTR(73927, "disarmhull Grunt dual nail pistols, the %s one"), ternary_77509);
+			t0 = bi::sprintf (QSTRS(73927, "disarmhull Grunt dual nail pistols, the %s one"), ternary_77509).bits ();
 			ternary_77510 = QI(t0);
 			// : sprintf("disarmhull %s %s", VR_SPT_Name(vr_dht_k), VR_DHT_WName(vr_dht_w));
 		}
@@ -471,13 +467,13 @@ void VR_DHT_Frame ()
 			I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_dht_k);
 			t0 = F(OFS_RETURN);
 			I(OFS_RETURN) = qc::VR_DHT_WName(G->vr_dht_w);
-			ternary_77510 = QBUILTINI(qb::sprintf, QSTR(73928, "disarmhull %s %s"), t0, F(OFS_RETURN));
+			ternary_77510 = bi::sprintf (QSTRS(73928, "disarmhull %s %s"), t0, F(OFS_RETURN)).id ();
 		}
 		wn = ternary_77510;
 		// vector o = p ? weapondrawnpose(p, 0, 30) : '0 0 0';
 		if (p)
 		{
-			v0 = QBUILTINV(qb::weapondrawnpose, p, 0.0f, 30.0f);
+			v0 = bi::weapondrawnpose (Ent (p), 0.0f, 30.0f);
 			ternary_77514 = v0;
 		}
 		else
@@ -509,7 +505,7 @@ void VR_DHT_Frame ()
 			if (t > 10.0f)
 			{
 				// VR_AGT_Check(sprintf("%s: timed out (its weapon never drawn and still)", wn), FALSE);
-				F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73929, "%s: timed out (its weapon never drawn and still)"), wn);
+				F(OFS_PARM0) = bi::sprintf (QSTRS(73929, "%s: timed out (its weapon never drawn and still)"), wn).bits ();
 				F(OFS_PARM1) = G->cVR_OffHand;
 				QCPP_CALL(744988, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 3;
@@ -530,7 +526,7 @@ void VR_DHT_Frame ()
 			{
 				ternary_77518 = QSTR(60611, "right");
 			}
-			QBUILTIN(qb::sprintf, QSTR(73930, "%s: held in its %s hand (left %g)"), wn, ternary_77518, E(p)->vr_ag_left);
+			bi::sprintf (QSTRS(73930, "%s: held in its %s hand (left %g)"), wn, ternary_77518, E(p)->vr_ag_left);
 			// p.vr_ag_left == vr_dht_w);
 			qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(E(p)->vr_ag_left == G->vr_dht_w));
 		}
@@ -545,7 +541,7 @@ void VR_DHT_Frame ()
 	if (G->vr_agt_step == 3.0f)
 	{
 		// cvar_set("vr_agrunt_freeze", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51281, "vr_agrunt_freeze"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(53525, "0"));
 		// vr_agk_test_hold = 0;
 		G->vr_agk_test_hold = 0.0f;
 		// VR_AGT_Remove(g);
@@ -589,7 +585,7 @@ void VR_DHT_Frame ()
 		// vr_dht_debug = cvar_hget(cvarh_vr_debug_disarm);
 		G->vr_dht_debug = qbi::cvar_hget(G->cvarh_vr_debug_disarm);
 		// cvar_set("vr_debug_disarm", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51810, "vr_debug_disarm"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), QSTRS(54853, "1"));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 200);
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 200.0f);
 		g_ = I(OFS_RETURN);
@@ -615,7 +611,7 @@ void VR_DHT_Frame ()
 		// vector r = hp ? disarmhull(g, 23 + hp.vr_ag_left, '0 0 0', '0 0 0', 0) : '0 0 -1';
 		if (hp)
 		{
-			v0 = QBUILTINV(qb::disarmhull, g_, 23.0f + E(hp)->vr_ag_left, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+			v0 = bi::disarmhull (Ent (g_), 23.0f + E(hp)->vr_ag_left, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 			ternary_77525 = v0;
 		}
 		else
@@ -640,7 +636,7 @@ void VR_DHT_Frame ()
 		// VR_AG_DrawnFrame(hp);
 		qc::VR_AG_DrawnFrame(hp);
 		// vector gr = disarmhull(g, 23 + hp.vr_ag_left, vr_ag_df_o, vr_ag_df_o, 0);
-		gr = QBUILTINV(qb::disarmhull, g_, 23.0f + E(hp)->vr_ag_left, G->vr_ag_df_o, G->vr_ag_df_o, 0.0f);
+		gr = bi::disarmhull (Ent (g_), 23.0f + E(hp)->vr_ag_left, G->vr_ag_df_o, G->vr_ag_df_o, 0.0f);
 		// vr_dht_n = vr_dht_n + 1;
 		G->vr_dht_n = G->vr_dht_n + 1.0f;
 		// vr_dht_bad = vr_dht_bad + (gr_y != 11);
@@ -656,13 +652,13 @@ void VR_DHT_Frame ()
 			return;
 		}
 		// vector sq = disarmhull(g, 15 + hp.vr_ag_left, '0 0 0', '0 0 0', 0);
-		sq = QBUILTINV(qb::disarmhull, g_, 15.0f + E(hp)->vr_ag_left, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+		sq = bi::disarmhull (Ent (g_), 15.0f + E(hp)->vr_ag_left, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 		// vr_dht_srv = sq_x != 1;
 		G->vr_dht_srv = sq.x != 1.0f;
 		// vector gs = disarmhull(g, 1 + hp.vr_ag_left, vr_ag_df_o, vr_ag_df_o, 0);
-		gs = QBUILTINV(qb::disarmhull, g_, 1.0f + E(hp)->vr_ag_left, G->vr_ag_df_o, G->vr_ag_df_o, 0.0f);
+		gs = bi::disarmhull (Ent (g_), 1.0f + E(hp)->vr_ag_left, G->vr_ag_df_o, G->vr_ag_df_o, 0.0f);
 		// "frames not: source+10 last %g), the server's query from the rig too (source %g)", vr_dht_bad, vr_dht_n, gr_y, sq_x),
-		QBUILTIN(qb::sprintf, QSTR(73932, "disarmhull hunt: the drawn hand hull from the drawn rig whil..."), G->vr_dht_bad, G->vr_dht_n, gr.y, sq.x);
+		bi::sprintf (QSTRS(73932, "disarmhull hunt: the drawn hand hull from the drawn rig whil..."), G->vr_dht_bad, G->vr_dht_n, gr.y, sq.x);
 		// vr_dht_bad == 0 && vr_dht_srv == 0);
 		t7 = G->vr_dht_srv == 0.0f;
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((G->vr_dht_bad == 0.0f) && t7));
@@ -670,7 +666,7 @@ void VR_DHT_Frame ()
 		t0 = G->vr_dht_gsum / G->vr_dht_n;
 		// vlen(g.origin - vr_agt_player.origin)), vr_dht_gmax <= 3.5 && vr_dht_gsum / vr_dht_n <= 2.5);
 		F(OFS_RETURN) = qbi::vlen(E(g_)->origin - E(G->vr_agt_player)->origin);
-		QBUILTIN(qb::sprintf, QSTR(73933, "disarmhull hunt: the drawn grip on the drawn hand hull (most..."), G->vr_dht_gmax, t0, G->vr_dht_n, gs.x, F(OFS_RETURN));
+		bi::sprintf (QSTRS(73933, "disarmhull hunt: the drawn grip on the drawn hand hull (most..."), G->vr_dht_gmax, t0, G->vr_dht_n, gs.x, F(OFS_RETURN));
 		t0 = G->vr_dht_gmax <= 3.5f;
 		t6 = QI(F(OFS_RETURN));
 		if (QI(t0))
@@ -687,8 +683,7 @@ void VR_DHT_Frame ()
 	if (G->vr_agt_step == 7.0f)
 	{
 		// cvar_set("vr_debug_disarm", ftos(vr_dht_debug));
-		QBUILTIN(qb::ftos, G->vr_dht_debug);
-		QBUILTIN(qb::cvar_set, QSTR(51810, "vr_debug_disarm"), F(OFS_RETURN));
+		bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), Str (QI (bi::ftos (G->vr_dht_debug).bits ())));
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove(g_);
 		// vr_agt_grunt = world;
@@ -699,18 +694,16 @@ void VR_DHT_Frame ()
 		return;
 	}
 	// cvar_set("vr_agrunt_test_kind", ftos(vr_dht_kind));
-	QBUILTIN(qb::ftos, G->vr_dht_kind);
-	QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_dht_kind).bits ())));
 	// cvar_set("vr_agrunt_disarm", ftos(vr_dht_disarm));
-	QBUILTIN(qb::ftos, G->vr_dht_disarm);
-	QBUILTIN(qb::cvar_set, QSTR(51261, "vr_agrunt_disarm"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51261, "vr_agrunt_disarm"), Str (QI (bi::ftos (G->vr_dht_disarm).bits ())));
 	// pl.flags = pl.flags - (pl.flags & (FL_GODMODE | FL_NOTARGET));
 	t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)192.0f);
 	Ent (pl).set (&qfields::flags, t0);
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
 }
 } // namespace qc

@@ -23,11 +23,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int cvar_set = 49;
-constexpr int find = 17;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -52,6 +47,8 @@ constexpr int VR_AD_LadderManual = 19530;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -63,7 +60,7 @@ void AD_DebuffsTick ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_DebuffsTick);
 	// ad_ClientDeBuff();
-	QCPP_CALL(620689, 0, qct::ad_ClientDeBuff);
+	qc::ad_ClientDeBuff ();
 	// };
 }
 
@@ -87,8 +84,7 @@ float VR_AD_Tint (int targ, glm::vec3 colour, float density, float fade)
 	t0 = ((r * 65536.0f) + (g_ * 256.0f)) + b;
 	Ent (targ).set (&qfields::vr_ad_tint, t0);
 	// targ.vr_ad_tintden = rint(min(255, max(0, density))) + (fade ? 256 : 0);
-	F(OFS_RETURN) = qbi::max_(0.0f, density);
-	t1 = qbi::rint(qbi::min_(255.0f, F(OFS_RETURN)));
+	t1 = qbi::rint(qbi::min_(255.0f, qbi::max_(0.0f, density)));
 	if (fade != 0.0f)
 	{
 		ternary = 256.0f;
@@ -195,7 +191,7 @@ float VR_AD_BurnDebuff (int targ)
 		Ent (E(targ)->burn_fire).set (&qfields::vr_ad_burnnext, G->time);
 	}
 	// dprint(sprintf("burning: AD's burning on %s: our fire for %g s (AD's damage)\n", targ.classname, len));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70414, "burning: AD's burning on %s: our fire for %g s (AD's damage)..."), E(targ)->classname.bits (), len));
+	bi::dprint (bi::sprintf (QSTRS(70414, "burning: AD's burning on %s: our fire for %g s (AD's damage)..."), E(targ)->classname.bits (), len));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -501,7 +497,7 @@ float AD_Resist (int targ, int inflictor, int attacker, float damage, float isVR
 	if (QI(t0))
 	{
 		// dprint(sprintf("AD resistance: %s takes %g of %g (ammo %g, resists %g)\n", targ.classname, left, damage, ammo, r));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70415, "AD resistance: %s takes %g of %g (ammo %g, resists %g)\n"), E(targ)->classname.bits (), left, damage, ammo, r));
+		bi::dprint (bi::sprintf (QSTRS(70415, "AD resistance: %s takes %g of %g (ammo %g, resists %g)\n"), E(targ)->classname.bits (), left, damage, ammo, r));
 	}
 	// return left;
 	return left;
@@ -553,7 +549,7 @@ void AD_EvilStart ()
 	{
 		ternary = QSTR(53525, "0");
 	}
-	QBUILTIN(qb::cvar_set, QSTR(51106, "scratch4"), ternary);
+	bi::cvar_set (QSTRS(51106, "scratch4"), Str (ternary));
 	// };
 }
 
@@ -564,14 +560,13 @@ void AD_EvilHealth ()
 	const FnFrame frame (fnum::AD_EvilHealth);
 	int p;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
 		if (!p) break;
 		// p.max_health = VR_MaxHealth(p);
-		F(OFS_RETURN) = qc::VR_MaxHealth(p);
-		Ent (p).set (&qfields::max_health, F(OFS_RETURN));
+		Ent (p).set (&qfields::max_health, qc::VR_MaxHealth(p));
 		// if(p.health > p.max_health)
 		if (E(p)->health > E(p)->max_health)
 		{
@@ -579,7 +574,7 @@ void AD_EvilHealth ()
 			Ent (p).set (&qfields::health, E(p)->max_health);
 		}
 		// }
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// };
 }
@@ -599,7 +594,7 @@ void AD_LoadedGame ()
 	{
 		ternary = QSTR(53525, "0");
 	}
-	QBUILTIN(qb::cvar_set, QSTR(51126, "vr_ad_evil"), ternary);
+	bi::cvar_set (QSTRS(51126, "vr_ad_evil"), Str (ternary));
 	// cvar_set("scratch4", vr_ad_evil_on ? "1" : "0");
 	if (G->vr_ad_evil_on != 0.0f)
 	{
@@ -609,9 +604,9 @@ void AD_LoadedGame ()
 	{
 		ternary_77500 = QSTR(53525, "0");
 	}
-	QBUILTIN(qb::cvar_set, QSTR(51106, "scratch4"), ternary_77500);
+	bi::cvar_set (QSTRS(51106, "scratch4"), Str (ternary_77500));
 	// for(entity lp = VR_Player(); lp; lp = VR_NextPlayer(lp))
-	lp = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	lp = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -619,7 +614,7 @@ void AD_LoadedGame ()
 		// AD_UpgradesToWeapons(lp);
 		qc::AD_UpgradesToWeapons(lp);
 		// }
-		lp = QBUILTINI(qb::find, lp, fld::classname, QSTR(53483, "player"));
+		lp = bi::find (Ent (lp), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// };
 }
@@ -648,7 +643,7 @@ void AD_EvilFrame ()
 		{
 			ternary = QSTR(53525, "0");
 		}
-		QBUILTIN(qb::cvar_set, QSTR(51106, "scratch4"), ternary);
+		bi::cvar_set (QSTRS(51106, "scratch4"), Str (ternary));
 		// AD_EvilHealth();
 		qc::AD_EvilHealth();
 		// dprint(sprintf("VR: Arcane Dimensions' Evil skill %s (skill %g)\n", chosen ? "on" : "off", skill));
@@ -660,7 +655,7 @@ void AD_EvilFrame ()
 		{
 			ternary_77501 = QSTR(53501, "off");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70416, "VR: Arcane Dimensions' Evil skill %s (skill %g)\n"), ternary_77501, G->skill));
+		bi::dprint (bi::sprintf (QSTRS(70416, "VR: Arcane Dimensions' Evil skill %s (skill %g)\n"), ternary_77501, G->skill));
 	}
 	// if(AD_Evil())
 	t0 = qc::AD_Evil() != 0.0f;
@@ -682,8 +677,7 @@ void VR_AD_SetSkill (float s)
 	s = qbi::rint(s);
 	// cvar_set("skill", ftos(max(0, min(s, 3))));
 	F(OFS_RETURN) = qbi::min_(s, 3.0f);
-	QBUILTIN(qb::ftos, qbi::max_(0.0f, F(OFS_RETURN)));
-	QBUILTIN(qb::cvar_set, QSTR(51107, "skill"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51107, "skill"), Str (QI (bi::ftos (qbi::max_(0.0f, F(OFS_RETURN))).bits ())));
 	// cvar_set("vr_ad_evil", s >= ad_SKILL_EVIL ? "1" : "0");
 	if (s >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -693,7 +687,7 @@ void VR_AD_SetSkill (float s)
 	{
 		ternary = QSTR(53525, "0");
 	}
-	QBUILTIN(qb::cvar_set, QSTR(51126, "vr_ad_evil"), ternary);
+	bi::cvar_set (QSTRS(51126, "vr_ad_evil"), Str (ternary));
 	// cvar_set("scratch4", s >= ad_SKILL_EVIL ? "1" : "0");
 	if (s >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -703,7 +697,7 @@ void VR_AD_SetSkill (float s)
 	{
 		ternary_77501 = QSTR(53525, "0");
 	}
-	QBUILTIN(qb::cvar_set, QSTR(51106, "scratch4"), ternary_77501);
+	bi::cvar_set (QSTRS(51106, "scratch4"), Str (ternary_77501));
 	// };
 }
 

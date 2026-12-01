@@ -22,11 +22,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -47,6 +42,7 @@ constexpr int ad_trigger_mapvar_multiple = 10345;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -204,7 +200,7 @@ void ArraySet_ad_bitflags (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -252,7 +248,7 @@ void ArraySet_ad_mapvar (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -291,7 +287,7 @@ void ArrayGet_ad_mapvar (float __indexg)
 			QCPP_RETURNG(g::ad_mapvar + 5); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 6.0f));
 	QCPP_RETURNG(g::ad_mapvar + 5); return;
 }
 
@@ -420,7 +416,7 @@ void ArrayGet_ad_bitflags (float __indexg)
 			QCPP_RETURNG(g::ad_bitflags + 23); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
 	QCPP_RETURNG(g::ad_bitflags + 23); return;
 }
 
@@ -632,18 +628,18 @@ void ad_display_mapvar ()
 	ad_loopcell = 0.0f;
 	ad_loopbank = 0.0f;
 	// dprint("\n\b[MAPVAR]\b Current System Values\n");
-	QBUILTIN(qb::dprint, QSTR(67771, "\n........ Current System Values\n"));
+	bi::dprint (QSTRS(67771, "\n........ Current System Values\n"));
 	// dprint("--------------------------------------\n");
-	QBUILTIN(qb::dprint, QSTR(67122, "--------------------------------------\n"));
+	bi::dprint (QSTRS(67122, "--------------------------------------\n"));
 	// while (ad_loopbank < ad_MAPV_BLCK) {
 	for (;;)
 	{
 		frame.loop ();
 		if (!(ad_loopbank < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		// dprint("Bank "); dprint(ftos(ad_loopbank)); dprint(" - ");
-		QBUILTIN(qb::dprint, QSTR(67772, "Bank "));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_loopbank));
-		QBUILTIN(qb::dprint, QSTR(67773, " - "));
+		bi::dprint (QSTRS(67772, "Bank "));
+		bi::dprint (bi::ftos (ad_loopbank));
+		bi::dprint (QSTRS(67773, " - "));
 		// ad_loopcell = 0; ad_loopspace = 4;
 		ad_loopcell = 0.0f;
 		ad_loopspace = 4.0f;
@@ -655,25 +651,25 @@ void ad_display_mapvar ()
 			// ad_loopval = ad_query_mapvar((ad_loopbank*ad_MAPV_BITS)+ad_loopcell);
 			ad_loopval = qc::ad_query_mapvar((ad_loopbank * G->VR_GUARD_NEAR_) + ad_loopcell);
 			// dprint(ftos(ad_loopval));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, ad_loopval));
+			bi::dprint (bi::ftos (ad_loopval));
 			// ad_loopcell = ad_loopcell+1;
 			ad_loopcell = ad_loopcell + 1.0f;
 			// if (ad_loopcell == ad_loopspace) {
 			if (!(ad_loopcell == ad_loopspace)) continue;
 			// dprint(" ");
-			QBUILTIN(qb::dprint, QSTR(53739, " "));
+			bi::dprint (QSTRS(53739, " "));
 			// ad_loopspace = ad_loopspace+4;
 			ad_loopspace = ad_loopspace + 4.0f;
 		}
 		// }
 		// dprint("\n");
-		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+		bi::dprint (QSTRS(53510, "\n"));
 		// ad_loopbank = ad_loopbank+1;
 		ad_loopbank = ad_loopbank + 1.0f;
 	}
 	// }
 	// dprint("--------------------------------------\n");
-	QBUILTIN(qb::dprint, QSTR(67122, "--------------------------------------\n"));
+	bi::dprint (QSTRS(67122, "--------------------------------------\n"));
 	// };
 }
 
@@ -705,8 +701,7 @@ void ad_trigger_mapvar_base_use ()
 	else if (self->style == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// self.lefty = ad_query_mapvar(self.count);
-		F(OFS_RETURN) = qc::ad_query_mapvar(self->count);
-		self.set (&qfields::lefty, F(OFS_RETURN));
+		self.set (&qfields::lefty, qc::ad_query_mapvar(self->count));
 		// self.lefty = 1 - self.lefty;
 		self.set (&qfields::lefty, 1.0f - self->lefty);
 		// ad_update_mapvar(self.count, self.lefty);
@@ -716,8 +711,7 @@ void ad_trigger_mapvar_base_use ()
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::ad_query_mapvar(self->count);
-		self.set (&qfields::lefty, F(OFS_RETURN));
+		self.set (&qfields::lefty, qc::ad_query_mapvar(self->count));
 		// if (self.lefty == ad_FALSE) {
 	}
 	if (self->lefty == G->cVR_OffHand)
@@ -741,8 +735,7 @@ void ad_trigger_mapvar_base_use ()
 		if (!self->ad_oldenemy)
 		{
 			// self.ad_oldenemy = find(world, targetname, self.noise);
-			QBUILTIN(qb::find, G->world, fld::targetname, self->noise.bits ());
-			self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, self->noise));
 		}
 		// if (self.ad_oldenemy.ad_bsporigin) {
 		if (E(self->ad_oldenemy)->ad_bsporigin != 0.0f)
@@ -782,11 +775,10 @@ void ad_trigger_mapvar_base ()
 	// if (self.targetname == "") dprint("\b[MAPVAR]\b Missing targetname!\n");
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
-		QBUILTIN(qb::dprint, QSTR(67774, "........ Missing targetname!\n"));
+		bi::dprint (QSTRS(67774, "........ Missing targetname!\n"));
 	}
 	// self.count = fabs(rint(self.count));
-	F(OFS_RETURN) = qbi::fabs(qbi::rint(self->count));
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qbi::fabs(qbi::rint(self->count)));
 	// if (self.count >= (ad_MAPV_BLCK*ad_MAPV_BITS))
 	if (self->count >= 132.0f)
 	{
@@ -872,8 +864,7 @@ void ad_trigger_mapvar_multiple_fire ()
 		return;
 	}
 	// self.lefty = ad_query_mapvar(self.count);
-	F(OFS_RETURN) = qc::ad_query_mapvar(self->count);
-	self.set (&qfields::lefty, F(OFS_RETURN));
+	self.set (&qfields::lefty, qc::ad_query_mapvar(self->count));
 	// if (self.lefty == ad_FALSE) {
 	if (self->lefty == G->cVR_OffHand)
 	{
@@ -945,8 +936,7 @@ void ad_trigger_mapvar_multiple ()
 	// self.spawnflags = self.lefty;
 	game::self ().set (&qfields::spawnflags, E(G->self)->lefty);
 	// self.count = fabs(rint(self.count));
-	F(OFS_RETURN) = qbi::fabs(qbi::rint(E(G->self)->count));
-	game::self ().set (&qfields::count, F(OFS_RETURN));
+	game::self ().set (&qfields::count, qbi::fabs(qbi::rint(E(G->self)->count)));
 	// if (self.count >= (ad_MAPV_BLCK*ad_MAPV_BITS))
 	if (E(G->self)->count >= 132.0f)
 	{

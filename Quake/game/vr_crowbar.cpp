@@ -23,14 +23,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int cratecrowbar = 142;
-constexpr int cratecrowbarput = 143;
-constexpr int remove = 14;
-constexpr int particle2 = 67;
-constexpr int find = 17;
-constexpr int bprint = 21;
-constexpr int sprintf = 65;
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -46,6 +38,7 @@ constexpr int VR_Crowbar_SpawnAhead = 3563;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -91,9 +84,8 @@ int VR_Crowbar_Spawn (int xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 xV
 		xAngles = qc::randomVec(180.0f);
 	}
 	// return CreateThrownWeapon(xFrom, WID_CROWBAR, 0 /* weaponflags ./, WeaponInst_New(0),
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
 	// xVel, xVel == '0 0 0' ? '0 0 0' : randomVec(60),
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::WeaponInst_New(0.0f));
 	if (qveq(xVel, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		ternary = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -118,7 +110,7 @@ void VR_Crowbar_OnCrate (int xCrate, float i)
 	float t0;
 	int c;
 	// if(!(cratecrowbar(i) & CRATETOP_CROWBAR))
-	QBUILTIN(qb::cratecrowbar, i);
+	bi::cratecrowbar (i);
 	if (!QI((float)((int)F(OFS_RETURN) & (int)G->TRUE_)))
 	{
 		// return;
@@ -127,11 +119,11 @@ void VR_Crowbar_OnCrate (int xCrate, float i)
 	// entity c = VR_Crowbar_Spawn(xCrate, xCrate.origin, '0 0 90', '0 0 0');
 	c = qc::VR_Crowbar_Spawn(xCrate, E(xCrate)->origin, glm::vec3(0.0f, 0.0f, 90.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(!cratecrowbarput(c, i, CRATETOP_CROWBAR))
-	t0 = QBUILTINF(qb::cratecrowbarput, c, i, G->TRUE_);
+	t0 = bi::cratecrowbarput (Ent (c), i, G->TRUE_);
 	if (!QI(t0))
 	{
 		// remove(c);
-		QBUILTIN(qb::remove, c);
+		bi::remove (Ent (c));
 	}
 	// };
 }
@@ -167,8 +159,7 @@ void W_CrowbarMelee (float xHand)
 	int victim, s, ternary, ternary_77508, ternary_77509;
 	glm::vec3 org;
 	// float xdmg = VRMeleeDmg(xHand, cvar_hget(cvarh_vr_crowbar_damage));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_crowbar_damage);
-	xdmg = qc::VRMeleeDmg(xHand, F(OFS_RETURN));
+	xdmg = qc::VRMeleeDmg(xHand, qbi::cvar_hget(G->cvarh_vr_crowbar_damage));
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 30))
 	t0 = qc::VRDoMeleeAttackTracelineFor(xHand, 22.0f, 30.0f);
 	if (!QI(t0))
@@ -254,7 +245,7 @@ void W_CrowbarMelee (float xHand)
 		qc::VRSetMeleeHitSoundPlayed(xHand, G->TRUE_);
 	}
 	// particle2(org, trace_plane_normal * 60, QVR_PARTICLE_PRESET_SPARKS, 10);
-	QBUILTIN(qb::particle2, org, G->trace_plane_normal * 60.0f, G->AID_LAVA_NAILS_, 10.0f);
+	bi::particle2 (org, G->trace_plane_normal * 60.0f, G->AID_LAVA_NAILS_, 10.0f);
 	// };
 }
 
@@ -271,7 +262,7 @@ void VR_Crowbar_TakeNearest ()
 	// float bestDist = 1000;
 	bestDist = 1000.0f;
 	// entity e = find(world, classname, "thrown_weapon");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+	e = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -291,7 +282,7 @@ void VR_Crowbar_TakeNearest ()
 			bestDist = qbi::vlen(E(e)->origin - E(G->self)->origin);
 		}
 		// e = find(e, classname, "thrown_weapon");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// }
 	// float hand = VRIsHandEmpty(self, cVR_MainHand) ? cVR_MainHand : VRIsHandEmpty(self, cVR_OffHand) ? cVR_OffHand : -1;
@@ -319,7 +310,7 @@ void VR_Crowbar_TakeNearest ()
 	if (((best == G->world.ofs ()) || t1) || !(E(best)->handtouch))
 	{
 		// bprint("crowbar: none lying within 1000 units, or no empty hand\n");
-		QBUILTIN(qb::bprint, QSTR(58124, "crowbar: none lying within 1000 units, or no empty hand\n"));
+		bi::bprint (QSTRS(58124, "crowbar: none lying within 1000 units, or no empty hand\n"));
 		// return;
 		return;
 	}
@@ -332,7 +323,7 @@ void VR_Crowbar_TakeNearest ()
 	{
 		ternary_77505 = QSTR(53501, "off");
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58125, "crowbar: taking the one %g units away into the %s hand\n"), bestDist, ternary_77505));
+	bi::bprint (bi::sprintf (QSTRS(58125, "crowbar: taking the one %g units away into the %s hand\n"), bestDist, ternary_77505));
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// entity oldOther = other;
@@ -371,7 +362,7 @@ void VR_Crowbar_Report ()
 	float t0, t4;
 	int e, ternary, ternary_77501;
 	// entity e = find(world, classname, "thrown_weapon");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+	e = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -381,11 +372,10 @@ void VR_Crowbar_Report ()
 		if (E(e)->weapon == 17.0f)
 		{
 			// bprint(sprintf("crowbar: lying at %v, %g units away\n", e.origin, vlen(e.origin - self.origin)));
-			F(OFS_RETURN) = qbi::vlen(E(e)->origin - self->origin);
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58126, "crowbar: lying at %v, %g units away\n"), E(e)->origin, F(OFS_RETURN)));
+			bi::bprint (bi::sprintf (QSTRS(58126, "crowbar: lying at %v, %g units away\n"), E(e)->origin, qbi::vlen(E(e)->origin - self->origin)));
 		}
 		// e = find(e, classname, "thrown_weapon");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// }
 	// VRGetEntWeapon(self, cVR_MainHand) == WID_CROWBAR ? "yes" : "no",
@@ -408,7 +398,7 @@ void VR_Crowbar_Report ()
 	{
 		ternary_77501 = QSTR(58129, "no");
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58127, "crowbar: in the main hand %s, in the off hand %s\n"), ternary, ternary_77501));
+	bi::bprint (bi::sprintf (QSTRS(58127, "crowbar: in the main hand %s, in the off hand %s\n"), ternary, ternary_77501));
 	// };
 }
 
@@ -420,11 +410,11 @@ void VR_Crowbar_SpawnAhead ()
 	const Ent self = game::self ();
 	int c;
 	// makevectors(self.v_angle_y * '0 1 0');
-	QBUILTIN(qb::makevectors, self->v_angle.y * glm::vec3(0.0f, 1.0f, 0.0f));
+	bi::makevectors (self->v_angle.y * glm::vec3(0.0f, 1.0f, 0.0f));
 	// entity c = VR_Crowbar_Spawn(world, self.origin + v_forward * 48 + '0 0 16', '0 0 0', '0 0 0');
 	c = qc::VR_Crowbar_Spawn(G->world.ofs (), (self->origin + (G->v_forward * 48.0f)) + glm::vec3(0.0f, 0.0f, 16.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// bprint(sprintf("crowbar: dropped at %v\n", c.origin));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58130, "crowbar: dropped at %v\n"), E(c)->origin));
+	bi::bprint (bi::sprintf (QSTRS(58130, "crowbar: dropped at %v\n"), E(c)->origin));
 	// VR_Crowbar_Report();
 	qc::VR_Crowbar_Report();
 	// };

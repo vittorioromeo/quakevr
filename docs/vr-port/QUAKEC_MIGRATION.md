@@ -31,7 +31,7 @@ TESTING.md, ARCHITECTURE.md ("The job system", "Channels between the engine and 
 | `self`/`other` swapping | still the globals; save and restore on **every** return path | the commonest bug source when hand-writing |
 | `think`, `touch`, `use`, `blocked`, `th_*` | fields holding function numbers; the engine (`SV_RunThink`, `SV_Impact`, ...) sets `G->self`/`other`/`time` and calls through the table | unchanged semantics: `nextthink` 0 = never |
 | `$frame` + `void() f = [$a, next] { ... }` | `QCPP_STATE(frame, G->next)` as the function's first statement | after adding or changing one run `python Misc/quakevr/game_frames.py` (it writes game_frames.cpp, the model-dequantiser's frame table; `qvr_checks game_frames` fails the build if stale). The state sets `nextthink` as `time + 0.1` **in double**: keep it |
-| builtins (`#NN`) | `QBUILTIN(qb::name, args)` / `QBUILTINF/I/V` for a return; hot ones are plain C++ in `namespace qbi` (`qbi::vlen`, `qbi::floor`, `qbi::random`, `qbi::cvar_hget`, ...) | `qb::name` is a file-local constant in the file's anonymous namespace (see 3.4) |
+| builtins (`#NN`) | `bi::name (args)`: typed wrappers (`game::bi`, Quake/game/game_bi.h, generated from the signature table `Misc/quakevr/game_bi.txt`), returning `Ent`/`Str`/`Fn`/`float`/`glm::vec3`; the pure math ones are plain C++ in `namespace qbi` (`qbi::vlen`, `qbi::floor`, `qbi::random`, `qbi::cvar_hget`, ...) | the old form `QBUILTIN(qb::name, args)` (a file-local `qb::` constant) still compiles; `Misc/quakevr/game_bi.py <file>` converts it (section 10) |
 | `precache_model/sound` | the same builtin, in the spawn phase | precache order sets model/sound indices that saves and demos hold: do not reorder |
 | spawn functions (`void() monster_x`) | `void monster_x ()` in `namespace qc`, in the table by name; the engine calls the one named by the map's `classname` | keep the `/*QUAKED ...*/` comment above it: `Misc/trenchbroom/fgdgen.py` builds the FGD from it (spawnflag names: `Misc/trenchbroom/spawnflag_consts.txt`; `fgdgen.py --check` is part of the build's checks) |
 | `cvar("x")`, `cvar_set` | by handle: `qbi::cvar_hget(G->cvarh_vr_x)` (the C++ cvar is a `QVR_CVAR` row in `Quake/vr/vr_cvars.inc`) | see 3.5 |
@@ -101,9 +101,11 @@ by map pack).
 
 ### 3.5 A builtin, and a cvar
 - **Engine builtin the game calls:** the builtin is a `vrBuiltins[]` row (Quake/vr/vr_builtins.cpp, bodies in
-  `vr_builtins_<group>.inc`), bound by name when the progs are built. The calling file declares its constant the way the
-  others do (`namespace qb` in the file's anonymous namespace; copy a file that already calls it) and calls
-  `QBUILTIN(qb::name, args)`. A builtin hot enough to matter gets a `qbi::` function that reproduces its `PF_*` exactly.
+  `vr_builtins_<group>.inc`), bound by name when the progs are built, plus its game_table.cpp row (its number). The game
+  calls it through a line in `Misc/quakevr/game_bi.txt` (`float name = <its game_table index> (Ent e, vec3 v)`) and
+  `python Misc/quakevr/game_bi.py --gen`: then `bi::name (e, v)`. A builtin hot enough to matter gets a value core (the
+  table's `core`: a `PFC_name` in the engine that its PF_* and the wrapper both call; GAME_CPP_IDIOMS.md step 5), or a
+  `qbi::` function when it is pure math.
 - **A cvar:** a `QVR_CVAR(name, "default", flags)` row in `Quake/vr/vr_cvars.inc`. For the game to read it by handle: a
   `cvarh_<name>` member in `qglobals`, its definition in `globaldefs`, and a row in `cvarHandleMakes`, the table
   `VR_CVars_InitGenerated` loops over (vr_cvars_gen.cpp: the name's string global, a statement, the handle; follow `cvarh_vr_rv_test`, which appears in all three). Settings the
@@ -182,7 +184,7 @@ The steps to port a small QuakeC mod the same way (what the conversion did, by h
    the file compiles against them. A QuakeC global used as state becomes a saved global or a file-scope variable (rule 2).
 3. **Translate function by function:** `self.f` -> `E(G->self)->f` for a read; a store -> `QSETF/QSETI/QSETV3(e, fld::f,
    0, value)` (the middle argument was a statement number and is ignored when you write 0; copy a neighbour); a builtin ->
-   `QBUILTIN(qb::x, ...)` or the `qbi::` version; a call -> `qc::fn(args)`; `time` -> `G->time`; vector literals `'0 0 1'`
+   `bi::x (...)` or the `qbi::` version; a call -> `qc::fn(args)`; `time` -> `G->time`; vector literals `'0 0 1'`
    -> `glm::vec3(0, 0, 1)`; float literals get `f`. If you can, write the idiomatic form right away (parameters instead of
    `G->self` for new helpers; `switch` on whole numbers; `constexpr` tables) but keep the observable arithmetic.
 4. **Register** each spawn/think/touch function (3.3) and run `game_frames.py` if there are `$frame` states.
@@ -266,3 +268,121 @@ The steps to port a small QuakeC mod the same way (what the conversion did, by h
 8. **Do not trust a classname to be unique to a mod:** items and weapons with the same names exist in several; the mod
    prefix remap is applied by map pack.
 9. **Merging a mod is always into our module:** there is no progs to load beside it.
+
+## 10. Bringing in new QuakeC code after the migration (qcidiom8, 2026-12-01)
+
+His ask (2026-12-01): "Ensure that the QuakeC migration document also covers how future QuakeC code can be integrated
+after those steps are completed." This section is written for GAME_CPP_IDIOMS.md steps 2-6 done (step 6, the direct
+calls, done by qcidiom9 for what game_calls.py proves; the entity/string/function parameters still `int`, see
+GAME_CPP_IDIOMS.md "Step 6's state"): nothing in the tree compiles QuakeC, so a mod's or a new map's QuakeC, or more of a game's QuakeC to
+port, becomes C++ **once**, and from then on the C++ is the source. Pick the route by size: a few functions by hand
+in the target style (10.2); a whole mod through the historical converter and then the idiom passes (10.1, 10.3).
+
+### 10.1 A whole mod: the converter, from history
+
+The tools that made `Quake/game/` are in git at **bbc88b192** (the last QuakeC; QC_TO_CPP.md section 10): `QC/`,
+`Tools/fteqcc/` (FTEQCC with the `-cppout` backend `qcc_cpp.c`; `build_fteqcc.sh`), `Misc/quakevr/qc_import.py` with
+`ad_import.py` / `copper_import.py` (the importer: every name the mod defines prefixed, its builtin declarations and
+system section dropped, map-key fields shared) and `Misc/quakevr/qc_convert/` (`qc_convert.py gen`, `qc_passes.py
+flow,andor,switch`). In a scratch worktree of that commit (never merged): write the mod's `Mod` (copy
+copper_import.py: prefix, map keys, kept names), import, build FTEQCC, generate, run the passes. Out comes the
+mechanical form (`QCPP_ENTERF`, `QSETF (e, fld::x, ...)`, `QBUILTIN (qb::x, ...)`, `QCPP_CALL` with OFS_PARM) against
+**that** tree's tables. Bring it across:
+
+1. **Names into the current tables, appended:** each new field, global and function the generated table lists becomes
+   a member at the end of `qfields` / `qglobals` and a row at the end of `qcpp_fields` / `globaldefs` /
+   `qcpp_functions` (3.1-3.3; append only, never renumber; prefixed names). Then `python Misc/quakevr/game_types.py`
+   (the new members typed Str / Ent / Fn from their rows) and `python Misc/quakevr/game_gview.py` (each file's view).
+2. **The file-local numbers:** the generated `namespace fnum` constants become the functions' current game_table.cpp
+   indices (`qvr_checks game_fnum` names a wrong one); `qb::` constants the builtins' current numbers (game_bi.txt
+   lists them); `fld::` and `g::` constants stop mattering once 10.3's passes have turned them into members by name
+   (check none is left that is an offset; a field argument such as find's keeps its `fld::` constant: make it the
+   member's current offset, `offsetof (qfields, x) / 4`).
+3. **The passes**, 10.3, then the checks.
+
+This route has not been run end to end since the switch (2026-11-29): expect to fix the old tree's scripts first.
+
+### 10.2 A few functions: by hand, in the target style
+
+Write what the passes would have produced; the QuakeC line stays as a comment above its statement (fgdgen reads the
+QUAKED comment, `game_frames.py` the `$frame` states). A QuakeC think:
+
+```
+void() xx_follow_think = {                   // xx_follow.qc
+    local entity t;
+    t = find (world, targetname, self.target);
+    if (t) setorigin (self, t.origin + self.view_ofs);
+    self.nextthink = time + 0.1;
+};
+```
+
+becomes, in `Quake/game/xx_follow.cpp` (the head of 3.6; its anonymous namespace holds `namespace fnum { constexpr
+int xx_follow_think = <its game_table.cpp index>; }`, `namespace fld { constexpr int targetname = <offsetof (qfields,
+targetname) / 4>; }`, `using game::FnFrame; using game::Ent;` and `namespace bi = game::bi;`):
+
+```cpp
+namespace qc
+{
+// xx_follow.qc:1
+void xx_follow_think ()
+{
+	QCPP_VM ();
+	const FnFrame frame (fnum::xx_follow_think);
+	const Ent self = game::self ();
+	// t = find (world, targetname, self.target);
+	const Ent t = bi::find (G->world, fld::targetname, self->target);
+	// if (t) setorigin (self, t.origin + self.view_ofs);
+	if (t)
+		bi::setorigin (self, t->origin + self->view_ofs);
+	// self.nextthink = time + 0.1;
+	self.set (&qfields::nextthink, G->time + 0.1f);
+}
+} // namespace qc
+```
+
+The rules: builtins through `bi::` (a builtin missing from `Misc/quakevr/game_bi.txt`: add its line, `game_bi.py
+--gen`); fields read `e->f` and stored `e.set (&qfields::f, v)`; entities `Ent`, strings `Str` (`Str::engine ("text")`
+for a new constant), function references `Fn`; named constants from `game_consts.h` (`qk::NAME`) or your own
+`constexpr`; calls to other game functions as `qc::f (args)` with typed parameters (step 6; the callee's declaration in
+its `decls/<group>.h`); `self` swaps restored on every path (or a parameter instead of the global); float arithmetic in
+float with `f` literals in QuakeC's order (rule 2.4); `self` hoisted only when nothing you call changes `G->self`.
+Register what the engine or a save calls by name (3.3: the table line, the thunk, the `G->fn` global for a
+think/touch). Then 10.4.
+
+### 10.3 The passes, in order (converted code)
+
+Each pass is idempotent, rewrites only what it proves, and leaves a file with nothing to do untouched:
+
+1. `python Misc/quakevr/game_idiom.py <files>`: step 2, `QCPP_ENTERF` -> `FnFrame`, `QSETx (e, fld::f, ...)` ->
+   `Ent (e).set (&qfields::f, ...)` (by name), `self` hoisted where the call graph proves it restored.
+2. `python Misc/quakevr/game_types_explicit.py <files>`: step 3, the int <-> Str/Ent/Fn conversions named (types are
+   strict: a converted file does not build until this has run).
+3. `python Misc/quakevr/game_consts.py <files>`: step 4, the merged immediates named from the QuakeC comments
+   (`qk::NAME`; regenerates `game_consts.h`).
+4. `python Misc/quakevr/game_bi.py <files>`: step 5, `QBUILTIN (qb::x, ...)` -> `bi::x (...)` with typed arguments,
+   compiler-driven (needs a built tree: it compiles each file alone with game_types_strict.py's command). A call it
+   can't type is left and listed (usually a builtin missing from game_bi.txt or a return read the table calls void).
+5. `python Misc/quakevr/game_calls.py <files>`: step 6, `QCPP_CALL` with its OFS_PARM stores -> `qc::f (args)` in the
+   callee's parameter types (the thunk's reads), its value where the next statement read it from OFS_RETURN; a bare
+   `bi::x (...)` whose value the next statement read -> the read becomes the call; `F(OFS_RETURN) = e;` read once by
+   the next statement -> `e` in its place. Only what it proves unchanged (evaluation order, no other OFS_RETURN read
+   left without its writer); the printed counts are what is left (`call_arg_order`, `call_stores_not_adjacent`,
+   `ret_temp_kept`...): leave those in the mechanical form or rewrite them by hand with a local per argument. Needs no
+   build (text only); after it, the build and, for code that already ran, the hashes.
+6. `python Misc/quakevr/game_gview.py`, `python Misc/quakevr/game_frames.py`, `python Misc/trenchbroom/fgdgen.py
+   --check`; the build regenerates the project lists.
+
+Code that already ran (a port of existing game code rather than new code) is proven per pass by
+`bash Misc/quakevr/game_idiom_hash.sh <tree> <label>` against a run before the pass (the 5 seeded scenes' state hashes
+identical).
+
+### 10.4 The checks before it ships
+
+- The build: 0 warnings and the source checks (`game_types`, `game_gview`, `game_frames`, `game_fnum`, `game_bi`,
+  `test_numbers`, `fgd`, `statics`, `std_uses`).
+- A spawn census of the mod's map and a verdict-line test per feature (section 7; a test number in
+  `Quake/game/test_numbers.txt`); `tests_for.py` for the existing tests the change reaches.
+- Saves: `Misc/quakevr/saveload_test.sh <tree>`, a save made before the change loads (missing names ignored) and one
+  made with it reloads; the function table only appended to.
+- Section 9's pitfalls: tempstrings rotate (copy a `bi::ftos (...)` result before the next one), random-number order
+  is state, a new engine -> game entry makes the server's VM current first.

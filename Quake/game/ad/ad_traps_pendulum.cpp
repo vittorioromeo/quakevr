@@ -25,13 +25,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int setsize = 5;
-constexpr int setmodel = 4;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -79,6 +72,7 @@ constexpr int ad_trap_pendshortx = 11421;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -217,7 +211,7 @@ void ArrayGet_ad_pend_short (float __indexg)
 			QCPP_RETURNG(g::ad_pend_short + 75); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
 	QCPP_RETURNG(g::ad_pend_short + 75); return;
 }
 
@@ -383,7 +377,7 @@ void ArraySet_ad_pend_short (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -520,7 +514,7 @@ void ArrayGet_ad_pend_Y (float __indexg)
 			QCPP_RETURNG(g::ad_pend_Y + 75); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
 	QCPP_RETURNG(g::ad_pend_Y + 75); return;
 }
 
@@ -686,7 +680,7 @@ void ArraySet_ad_pend_X (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -823,7 +817,7 @@ void ArrayGet_ad_pend_X (float __indexg)
 			QCPP_RETURNG(g::ad_pend_X + 75); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 26.0f));
 	QCPP_RETURNG(g::ad_pend_X + 75); return;
 }
 
@@ -987,7 +981,7 @@ void ad_trap_pendsize (float ad_frame_seq)
 		self.set (&qfields::pos2, QV(OFS_RETURN) + self->view_ofs);
 		// setsize( self, self.pos1, self.pos2 );
 	}
-	QBUILTIN(qb::setsize, G->self, self->pos1, self->pos2);
+	bi::setsize (G->self, self->pos1, self->pos2);
 	// if (self.think) {
 	if (self->think)
 	{
@@ -1074,8 +1068,7 @@ void ad_pend_swing2 ()
 	const FnFrame frame (fnum::ad_pend_swing2);
 	// void() ad_pend_swing2 =[ $pend_frame2, ad_pend_swing3 ] { ad_trap_pendsize(1);};
 	QCPP_STATE(1.0f, G->ad_pend_swing3);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(535685, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (1.0f);
 }
 
 // ad/ad_traps_pendulum.qc:145
@@ -1085,8 +1078,7 @@ void ad_pend_swing3 ()
 	const FnFrame frame (fnum::ad_pend_swing3);
 	// void() ad_pend_swing3 =[ $pend_frame3, ad_pend_swing4 ] { ad_trap_pendsize(2);};
 	QCPP_STATE(2.0f, G->ad_pend_swing4);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(535689, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (2.0f);
 }
 
 // ad/ad_traps_pendulum.qc:146
@@ -1097,8 +1089,7 @@ void ad_pend_swing4 ()
 	const Ent self = game::self ();
 	// void() ad_pend_swing4 =[ $pend_frame4, ad_pend_swing5 ] { ad_trap_pendsize(3);
 	QCPP_STATE(3.0f, G->ad_pend_swing5);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(535693, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (3.0f);
 	// sound ( self, ad_CHAN_VOICE, self.noise1, 0.5, ad_ATTN_NORM);};
 	F(OFS_PARM2) = self->noise1.bits ();
 	I(OFS_PARM0) = G->self.ofs ();
@@ -1115,8 +1106,7 @@ void ad_pend_swing5 ()
 	const FnFrame frame (fnum::ad_pend_swing5);
 	// void() ad_pend_swing5 =[ $pend_frame5,  ad_pend_swing6 ] {ad_trap_pendsize(4);};
 	QCPP_STATE(4.0f, G->ad_pend_swing6);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(535703, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (4.0f);
 }
 
 // ad/ad_traps_pendulum.qc:149
@@ -1126,8 +1116,7 @@ void ad_pend_swing6 ()
 	const FnFrame frame (fnum::ad_pend_swing6);
 	// void() ad_pend_swing6 =[ $pend_frame6,  ad_pend_swing7 ] {ad_trap_pendsize(5);};
 	QCPP_STATE(5.0f, G->ad_pend_swing7);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(535707, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (5.0f);
 }
 
 // ad/ad_traps_pendulum.qc:150
@@ -1137,8 +1126,7 @@ void ad_pend_swing7 ()
 	const FnFrame frame (fnum::ad_pend_swing7);
 	// void() ad_pend_swing7 =[ $pend_frame7,  ad_pend_swing8 ] {ad_trap_pendsize(6);};
 	QCPP_STATE(6.0f, G->ad_pend_swing8);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(535711, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (6.0f);
 }
 
 // ad/ad_traps_pendulum.qc:151
@@ -1148,8 +1136,7 @@ void ad_pend_swing8 ()
 	const FnFrame frame (fnum::ad_pend_swing8);
 	// void() ad_pend_swing8 =[ $pend_frame8,  ad_pend_swing9 ] {ad_trap_pendsize(7);};
 	QCPP_STATE(7.0f, G->ad_pend_swing9);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(535715, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (7.0f);
 }
 
 // ad/ad_traps_pendulum.qc:152
@@ -1159,8 +1146,7 @@ void ad_pend_swing9 ()
 	const FnFrame frame (fnum::ad_pend_swing9);
 	// void() ad_pend_swing9 =[ $pend_frame9,  ad_pend_swing10 ] {ad_trap_pendsize(8);};
 	QCPP_STATE(8.0f, G->ad_pend_swing10);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(535719, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (8.0f);
 }
 
 // ad/ad_traps_pendulum.qc:153
@@ -1170,8 +1156,7 @@ void ad_pend_swing10 ()
 	const FnFrame frame (fnum::ad_pend_swing10);
 	// void() ad_pend_swing10 =[ $pend_frame10, ad_pend_swing11 ] {ad_trap_pendsize(9);};
 	QCPP_STATE(9.0f, G->ad_pend_swing11);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(535723, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (9.0f);
 }
 
 // ad/ad_traps_pendulum.qc:154
@@ -1181,8 +1166,7 @@ void ad_pend_swing11 ()
 	const FnFrame frame (fnum::ad_pend_swing11);
 	// void() ad_pend_swing11 =[ $pend_frame11, ad_pend_swing12 ] {ad_trap_pendsize(10);};
 	QCPP_STATE(10.0f, G->ad_pend_swing12);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(535727, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (10.0f);
 }
 
 // ad/ad_traps_pendulum.qc:155
@@ -1192,8 +1176,7 @@ void ad_pend_swing12 ()
 	const FnFrame frame (fnum::ad_pend_swing12);
 	// void() ad_pend_swing12 =[ $pend_frame12, ad_pend_swing13 ] {ad_trap_pendsize(11);};
 	QCPP_STATE(11.0f, G->ad_pend_swing13);
-	F(OFS_PARM0) = 11.0f;
-	QCPP_CALL(535731, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (11.0f);
 }
 
 // ad/ad_traps_pendulum.qc:157
@@ -1203,8 +1186,7 @@ void ad_pend_swing13 ()
 	const FnFrame frame (fnum::ad_pend_swing13);
 	// void() ad_pend_swing13 =[ $pend_frame13, ad_pend_swing21 ] {ad_trap_pendsize(12);};
 	QCPP_STATE(12.0f, G->ad_pend_swing21);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(535735, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (12.0f);
 }
 
 // ad/ad_traps_pendulum.qc:160
@@ -1263,8 +1245,7 @@ void ad_pend_swing22 ()
 	const FnFrame frame (fnum::ad_pend_swing22);
 	// void() ad_pend_swing22 =[ $pend_frame12, ad_pend_swing23 ] {ad_trap_pendsize(11);};
 	QCPP_STATE(11.0f, G->ad_pend_swing23);
-	F(OFS_PARM0) = 11.0f;
-	QCPP_CALL(535775, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (11.0f);
 }
 
 // ad/ad_traps_pendulum.qc:177
@@ -1274,8 +1255,7 @@ void ad_pend_swing23 ()
 	const FnFrame frame (fnum::ad_pend_swing23);
 	// void() ad_pend_swing23 =[ $pend_frame11, ad_pend_swing24 ] {ad_trap_pendsize(10);};
 	QCPP_STATE(10.0f, G->ad_pend_swing24);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(535779, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (10.0f);
 }
 
 // ad/ad_traps_pendulum.qc:178
@@ -1286,8 +1266,7 @@ void ad_pend_swing24 ()
 	const Ent self = game::self ();
 	// void() ad_pend_swing24 =[ $pend_frame10, ad_pend_swing25 ] {ad_trap_pendsize(9);
 	QCPP_STATE(9.0f, G->ad_pend_swing25);
-	F(OFS_PARM0) = 9.0f;
-	QCPP_CALL(535783, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (9.0f);
 	// sound ( self, ad_CHAN_VOICE, self.noise1, 0.5, ad_ATTN_NORM);};
 	F(OFS_PARM2) = self->noise1.bits ();
 	I(OFS_PARM0) = G->self.ofs ();
@@ -1304,8 +1283,7 @@ void ad_pend_swing25 ()
 	const FnFrame frame (fnum::ad_pend_swing25);
 	// void() ad_pend_swing25 =[ $pend_frame9, ad_pend_swing26 ] {ad_trap_pendsize(8);};
 	QCPP_STATE(8.0f, G->ad_pend_swing26);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(535793, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (8.0f);
 }
 
 // ad/ad_traps_pendulum.qc:181
@@ -1315,8 +1293,7 @@ void ad_pend_swing26 ()
 	const FnFrame frame (fnum::ad_pend_swing26);
 	// void() ad_pend_swing26 =[ $pend_frame8, ad_pend_swing27 ] {ad_trap_pendsize(7);};
 	QCPP_STATE(7.0f, G->ad_pend_swing27);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(535797, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (7.0f);
 }
 
 // ad/ad_traps_pendulum.qc:182
@@ -1326,8 +1303,7 @@ void ad_pend_swing27 ()
 	const FnFrame frame (fnum::ad_pend_swing27);
 	// void() ad_pend_swing27 =[ $pend_frame7, ad_pend_swing28 ] {ad_trap_pendsize(6);};
 	QCPP_STATE(6.0f, G->ad_pend_swing28);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(535801, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (6.0f);
 }
 
 // ad/ad_traps_pendulum.qc:183
@@ -1337,8 +1313,7 @@ void ad_pend_swing28 ()
 	const FnFrame frame (fnum::ad_pend_swing28);
 	// void() ad_pend_swing28 =[ $pend_frame6, ad_pend_swing29 ] {ad_trap_pendsize(5);};
 	QCPP_STATE(5.0f, G->ad_pend_swing29);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(535805, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (5.0f);
 }
 
 // ad/ad_traps_pendulum.qc:184
@@ -1348,8 +1323,7 @@ void ad_pend_swing29 ()
 	const FnFrame frame (fnum::ad_pend_swing29);
 	// void() ad_pend_swing29 =[ $pend_frame5, ad_pend_swing30 ] {ad_trap_pendsize(4);};
 	QCPP_STATE(4.0f, G->ad_pend_swing30);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(535809, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (4.0f);
 }
 
 // ad/ad_traps_pendulum.qc:185
@@ -1359,8 +1333,7 @@ void ad_pend_swing30 ()
 	const FnFrame frame (fnum::ad_pend_swing30);
 	// void() ad_pend_swing30 =[ $pend_frame4, ad_pend_swing31 ] {ad_trap_pendsize(3);};
 	QCPP_STATE(3.0f, G->ad_pend_swing31);
-	F(OFS_PARM0) = 3.0f;
-	QCPP_CALL(535813, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (3.0f);
 }
 
 // ad/ad_traps_pendulum.qc:186
@@ -1370,8 +1343,7 @@ void ad_pend_swing31 ()
 	const FnFrame frame (fnum::ad_pend_swing31);
 	// void() ad_pend_swing31 =[ $pend_frame3, ad_pend_swing32 ] {ad_trap_pendsize(2);};
 	QCPP_STATE(2.0f, G->ad_pend_swing32);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(535817, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (2.0f);
 }
 
 // ad/ad_traps_pendulum.qc:187
@@ -1381,8 +1353,7 @@ void ad_pend_swing32 ()
 	const FnFrame frame (fnum::ad_pend_swing32);
 	// void() ad_pend_swing32 =[ $pend_frame2, ad_pend_swing33 ] {ad_trap_pendsize(1);};
 	QCPP_STATE(1.0f, G->ad_pend_swing33);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(535821, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (1.0f);
 }
 
 // ad/ad_traps_pendulum.qc:189
@@ -1392,8 +1363,7 @@ void ad_pend_swing33 ()
 	const FnFrame frame (fnum::ad_pend_swing33);
 	// void() ad_pend_swing33 =[ $pend_frame1, ad_pend_swing1 ] {ad_trap_pendsize(0);};
 	QCPP_STATE(0.0f, G->ad_pend_swing1);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(535825, 1, qct::ad_trap_pendsize);
+	qc::ad_trap_pendsize (0.0f);
 }
 
 // ad/ad_traps_pendulum.qc:195
@@ -1551,9 +1521,9 @@ void ad_trap_pendulum_on ()
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.mins , self.maxs);
-	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
+	bi::setsize (G->self, self->mins, self->maxs);
 	// ad_trap_pendsize(self.frame);
 	qc::ad_trap_pendsize(self->frame);
 	// };
@@ -1572,7 +1542,7 @@ void ad_trap_pendulum_off ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// self.frame = self.ad_frame_override;
 	self.set (&qfields::frame, self->ad_frame_override);
 	// self.state = ad_STATE_OFF;
@@ -1609,7 +1579,7 @@ void ad_trap_pendlong ()
 		game::self ().set (&qfields::mdl, game::Str (QSTR(68648, "progs/trap_pendlong.mdl")));
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// self.view_ofs = '0 0 -108'; // Offset bbox vectors (new model different location)
 	game::self ().set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, -108.0f));
 	// self.oldorigin = '0 0 0'; // Entity is correct location
@@ -1619,9 +1589,9 @@ void ad_trap_pendlong ()
 	// self.noise2 = "traps/pend_hit.wav";
 	game::self ().set (&qfields::noise2, game::Str (QSTR(68653, "traps/pend_hit.wav")));
 	// precache_sound (self.noise1);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
+	bi::precache_sound (E(G->self)->noise1);
 	// precache_sound (self.noise2);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
+	bi::precache_sound (E(G->self)->noise2);
 	// self.ad_classtype = ad_CT_PENDULUM;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_PENDULUM);
 	// if (self.dmg == 0) self.dmg = 5; // Default touch damage
@@ -1650,7 +1620,7 @@ void ad_trap_pendlong ()
 	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[PENDULUM]\b missing targetname, cannot be triggered!\n");
-		QBUILTIN(qb::dprint, QSTR(68654, ".......... missing targetname, cannot be triggered!\n"));
+		bi::dprint (QSTRS(68654, ".......... missing targetname, cannot be triggered!\n"));
 	}
 	// if (self.spawnflags & ad_PEND_XSWING) self.angles = '0 270 0';
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)

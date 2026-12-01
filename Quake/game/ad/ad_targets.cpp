@@ -27,20 +27,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int precache_sound = 18;
-constexpr int find = 17;
-constexpr int ftos = 23;
-constexpr int ad_checkextension = 9669;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int particleeffectnum = 9676;
-constexpr int lightstyle = 31;
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -95,6 +81,8 @@ constexpr int ad_trigger_explode = 10974;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -342,11 +330,11 @@ void ad_trigger_relay ()
 	if (QF(t0) && t1)
 	{
 		// dprint("\b[TRIG_RELAY]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68336, "............ targetname missing!\n"));
+		bi::dprint (QSTRS(68336, "............ targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -403,9 +391,9 @@ void ad_trigger_relay ()
 			game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// precache_sound (self.noise1);
-		QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
+		bi::precache_sound (E(G->self)->noise1);
 		// precache_sound (self.noise2);
-		QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
+		bi::precache_sound (E(G->self)->noise2);
 		// if (self.wait < 0) self.wait = 0;
 		if (E(G->self)->wait < 0.0f)
 		{
@@ -528,7 +516,7 @@ void ad_trigger_counter_updateno ()
 		game::self ().set (&qfields::ad_targetnumber, E(G->self)->count);
 		// ad_tdfind = find(world, targetname, self.ad_counttarget);
 	}
-	ad_tdfind = QBUILTINI(qb::find, G->world, fld::targetname, E(G->self)->ad_counttarget.bits ());
+	ad_tdfind = bi::find (G->world, fld::targetname, E(G->self)->ad_counttarget).ofs ();
 	// if (ad_tdfind.ad_classtype == ad_CT_TARGETNUMBER) {
 	if (E(ad_tdfind)->ad_classtype == G->ad_CT_TARGETNUMBER)
 	{
@@ -612,8 +600,7 @@ void ad_trigger_counter_use ()
 				if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 				{
 					// ad_centerprint3 (ad_activator, "Only ", ftos(self.count), " more to go...");
-					QBUILTIN(qb::ftos, self->count);
-					qc::ad_centerprint3(G->ad_activator.ofs (), QSTR(68337, "Only "), QI(F(OFS_RETURN)), QSTR(68338, " more to go..."));
+					qc::ad_centerprint3(G->ad_activator.ofs (), QSTR(68337, "Only "), QI(bi::ftos (self->count).bits ()), QSTR(68338, " more to go..."));
 					// else ad_centerprint (ad_activator, "There are more to go...");
 					goto s516212;
 				}
@@ -697,7 +684,7 @@ void ad_trigger_counter_setup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_counter_setup);
 	// ad_trigger_counter_updateno();
-	QCPP_CALL(516259, 0, qct::ad_trigger_counter_updateno);
+	qc::ad_trigger_counter_updateno ();
 	// };
 }
 
@@ -728,11 +715,11 @@ void ad_trigger_counter ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[COUNTER]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68339, "......... targetname missing!\n"));
+		bi::dprint (QSTRS(68339, "......... targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -800,7 +787,7 @@ void ad_trigger_timer_updateno (float ad_tvalue, int ad_tdstr)
 	// self.ad_targetnumber = ad_tvalue;
 	game::self ().set (&qfields::ad_targetnumber, ad_tvalue);
 	// ad_tdfind = find(world, targetname, ad_tdstr);
-	ad_tdfind = QBUILTINI(qb::find, G->world, fld::targetname, ad_tdstr);
+	ad_tdfind = bi::find (G->world, fld::targetname, Str (ad_tdstr)).ofs ();
 	// if (ad_tdfind.ad_classtype == ad_CT_TARGETNUMBER) {
 	if (E(ad_tdfind)->ad_classtype == G->ad_CT_TARGETNUMBER)
 	{
@@ -1061,11 +1048,11 @@ void ad_trigger_timer ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[TIMER]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68340, "....... targetname missing!\n"));
+		bi::dprint (QSTRS(68340, "....... targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1073,11 +1060,11 @@ void ad_trigger_timer ()
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		// dprint("\b[TIMER]\b 1st event not defined!\n");
-		QBUILTIN(qb::dprint, QSTR(68341, "....... 1st event not defined!\n"));
+		bi::dprint (QSTRS(68341, "....... 1st event not defined!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1108,11 +1095,11 @@ void ad_trigger_timer ()
 	if (QF(t0) || t1)
 	{
 		// dprint("\b[TIMER]\b Event times out of sync!\n");
-		QBUILTIN(qb::dprint, QSTR(68342, "....... Event times out of sync!\n"));
+		bi::dprint (QSTRS(68342, "....... Event times out of sync!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1200,7 +1187,7 @@ void ad_trigger_engine_fire ()
 			if (QF(t0) && (G->ad_engine == G->VR_ATT_DAGGER_))
 			{
 				// if (ad_checkextension("FTE_SV_POINTPARTICLES")) self.aflag = ad_TRUE;
-				t0 = QI(QBUILTINF(qb::ad_checkextension, QSTR(67286, "FTE_SV_POINTPARTICLES")) != 0.0f);
+				t0 = QI(bi::ad_checkextension (QSTR(67286, "FTE_SV_POINTPARTICLES")) != 0.0f);
 				if (t0)
 				{
 					self.set (&qfields::aflag, G->TRUE_);
@@ -1316,11 +1303,11 @@ void ad_trigger_engine ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[TRIG_ENG]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68343, ".......... targetname missing!\n"));
+		bi::dprint (QSTRS(68343, ".......... targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1376,7 +1363,7 @@ void ad_trigger_playerparticles_use ()
 	{
 		// self.enemy.ad_entattachment = spawn();
 		t0 = self->enemy.bits ();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		Ent (QI(t0)).set (&qfields::ad_entattachment, Ent (I(OFS_RETURN)));
 		// self.enemy.ad_entattachment.owner = self;
 		Ent (E(self->enemy)->ad_entattachment).set (&qfields::owner, G->self);
@@ -1387,12 +1374,12 @@ void ad_trigger_playerparticles_use ()
 		// self.enemy.ad_entattachment.mdl = ad_MODEL_EMPTY;
 		Ent (E(self->enemy)->ad_entattachment).set (&qfields::mdl, game::Str (G->ad_MODEL_EMPTY));
 		// setmodel(self.enemy.ad_entattachment, self.enemy.ad_entattachment.mdl);
-		QBUILTIN(qb::setmodel, E(self->enemy)->ad_entattachment.bits (), E(E(self->enemy)->ad_entattachment)->mdl.bits ());
+		bi::setmodel (E(self->enemy)->ad_entattachment, E(E(self->enemy)->ad_entattachment)->mdl);
 		// setorigin(self.enemy.ad_entattachment, self.enemy.origin);
 		t1 = self->enemy.ofs ();
-		QBUILTIN(qb::setorigin, E(self->enemy)->ad_entattachment.bits (), E(t1)->origin);
+		bi::setorigin (E(self->enemy)->ad_entattachment, E(t1)->origin);
 		// setsize(self.enemy.ad_entattachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, E(self->enemy)->ad_entattachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (E(self->enemy)->ad_entattachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	}
 	// if (self.state == ad_TRUE || self.enemy.ad_entactive == ad_FALSE) {
 	t0 = self->state == G->TRUE_;
@@ -1410,7 +1397,7 @@ void ad_trigger_playerparticles_use ()
 		Ent (E(self->enemy)->ad_entattachment).set (&qfields::noise, self->noise);
 		// self.enemy.ad_entattachment.ad_emiteffectnum = particleeffectnum(self.noise);
 		t0 = E(self->enemy)->ad_entattachment.bits ();
-		QBUILTIN(qb::particleeffectnum, self->noise.bits ());
+		bi::particleeffectnum (self->noise);
 		Ent (QI(t0)).set (&qfields::ad_emiteffectnum, F(OFS_RETURN));
 		// else {
 		// self.enemy.ad_entactive = ad_FALSE;
@@ -1420,7 +1407,7 @@ void ad_trigger_playerparticles_use ()
 		Ent (self->enemy).set (&qfields::ad_entactive, 0.0f);
 		// self.ad_entattachment.ad_emiteffectnum = particleeffectnum("");
 		t0 = self->ad_entattachment.bits ();
-		QBUILTIN(qb::particleeffectnum, QSTR(53425, ""));
+		bi::particleeffectnum (QSTRS(53425, ""));
 		Ent (QI(t0)).set (&qfields::ad_emiteffectnum, F(OFS_RETURN));
 		// if (self.target != "") ad_trigger_strs(self.target, self.enemy);
 	}
@@ -1463,8 +1450,7 @@ void ad_trigger_playerparticles_off ()
 		{
 			// self.enemy.ad_entattachment.ad_emiteffectnum = particleeffectnum("");
 			t0 = E(self->enemy)->ad_entattachment.ofs ();
-			QBUILTIN(qb::particleeffectnum, QSTR(53425, ""));
-			Ent (t0).set (&qfields::ad_emiteffectnum, F(OFS_RETURN));
+			Ent (t0).set (&qfields::ad_emiteffectnum, bi::particleeffectnum (QSTRS(53425, "")));
 		}
 		// };
 	}
@@ -1502,11 +1488,11 @@ void ad_trigger_playerparticles ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[TRIG_PLAYPART]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68344, "............... targetname missing!\n"));
+		bi::dprint (QSTRS(68344, "............... targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1516,18 +1502,18 @@ void ad_trigger_playerparticles ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// dprint("\b[TRIG_PLAYPART]\b particle name missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68345, "............... particle name missing!\n"));
+		bi::dprint (QSTRS(68345, "............... particle name missing!\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// if (ad_checkextension("FTE_SV_POINTPARTICLES"))
-	t0 = QI(QBUILTINF(qb::ad_checkextension, QSTR(67286, "FTE_SV_POINTPARTICLES")) != 0.0f);
+	t0 = QI(bi::ad_checkextension (QSTR(67286, "FTE_SV_POINTPARTICLES")) != 0.0f);
 	if (t0)
 	{
 		// particleeffectnum(self.noise);
-		QBUILTIN(qb::particleeffectnum, self->noise.bits ());
+		bi::particleeffectnum (self->noise);
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
@@ -1574,13 +1560,13 @@ void ad_trigger_lightstyle_use ()
 		qc::ArrayGet_ad_light_style_str(self->ad_customstyle_remap);
 		self.set (&qfields::ad_customstyle_string, game::Str (I(OFS_RETURN)));
 		// dprint("\b[TRIG_LS]\b remap ("); dprint(ftos(self.ad_customstyle_remap));
-		QBUILTIN(qb::dprint, QSTR(68346, "......... remap ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_customstyle_remap));
+		bi::dprint (QSTRS(68346, "......... remap ("));
+		bi::dprint (bi::ftos (self->ad_customstyle_remap));
 		// dprint(") string ("); dprint(self.ad_customstyle_string);
-		QBUILTIN(qb::dprint, QSTR(68253, ") string ("));
-		QBUILTIN(qb::dprint, self->ad_customstyle_string.bits ());
+		bi::dprint (QSTRS(68253, ") string ("));
+		bi::dprint (self->ad_customstyle_string);
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (QSTRS(62831, ")\n"));
 	}
 	// if (self.ad_customstyle_string != "") {
 	if (QI(QCPP_SNE(self->ad_customstyle_string, QSTR(53425, ""))))
@@ -1602,16 +1588,16 @@ void ad_trigger_lightstyle_use ()
 		if (t1 || t0)
 		{
 			// lightstyle(self.style, self.ad_customstyle_string);
-			QBUILTIN(qb::lightstyle, self->style, self->ad_customstyle_string.bits ());
+			bi::lightstyle (self->style, self->ad_customstyle_string);
 		}
 		// dprint("\b[TRIG_LS]\b style ("); dprint(ftos(self.style));
-		QBUILTIN(qb::dprint, QSTR(68347, "......... style ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->style));
+		bi::dprint (QSTRS(68347, "......... style ("));
+		bi::dprint (bi::ftos (self->style));
 		// dprint(") string ("); dprint(self.ad_customstyle_string);
-		QBUILTIN(qb::dprint, QSTR(68253, ") string ("));
-		QBUILTIN(qb::dprint, self->ad_customstyle_string.bits ());
+		bi::dprint (QSTRS(68253, ") string ("));
+		bi::dprint (self->ad_customstyle_string);
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (QSTRS(62831, ")\n"));
 	}
 	// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, other);
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
@@ -1648,12 +1634,12 @@ void ad_trigger_lightstyle_setup ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// dprint("\b[TRIG_LS]\b light style ("); dprint(ftos(self.style));
-		QBUILTIN(qb::dprint, QSTR(68348, "......... light style ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->style));
+		bi::dprint (QSTRS(68348, "......... light style ("));
+		bi::dprint (bi::ftos (self->style));
 		// dprint(") out of range!\n");
-		QBUILTIN(qb::dprint, QSTR(68255, ") out of range!\n"));
+		bi::dprint (QSTRS(68255, ") out of range!\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1668,12 +1654,12 @@ void ad_trigger_lightstyle_setup ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// dprint("\b[TRIG_LS]\b remap style ("); dprint(ftos(self.ad_customstyle_remap));
-		QBUILTIN(qb::dprint, QSTR(68349, "......... remap style ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_customstyle_remap));
+		bi::dprint (QSTRS(68349, "......... remap style ("));
+		bi::dprint (bi::ftos (self->ad_customstyle_remap));
 		// dprint(") out of range!\n");
-		QBUILTIN(qb::dprint, QSTR(68255, ") out of range!\n"));
+		bi::dprint (QSTRS(68255, ") out of range!\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1681,8 +1667,7 @@ void ad_trigger_lightstyle_setup ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// self.enemy = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 		// if (self.enemy) {
 		if (self->enemy)
 		{
@@ -1708,7 +1693,7 @@ void ad_trigger_lightstyle_setup ()
 			}
 			else
 			{
-				QBUILTIN(qb::dprint, QSTR(68350, "......... target not valid switch light!\n"));
+				bi::dprint (QSTRS(68350, "......... target not valid switch light!\n"));
 				// self.enemy = world;
 				self.set (&qfields::enemy, G->world);
 				// else dprint("\b[TRIG_LS]\b invalid target entity!\n");
@@ -1716,7 +1701,7 @@ void ad_trigger_lightstyle_setup ()
 		}
 		else
 		{
-			QBUILTIN(qb::dprint, QSTR(68351, "......... invalid target entity!\n"));
+			bi::dprint (QSTRS(68351, "......... invalid target entity!\n"));
 			// else self.enemy = world;
 		}
 	}
@@ -1730,9 +1715,9 @@ void ad_trigger_lightstyle_setup ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// dprint("\b[TRIG_LS]\b remap and style are the same!\n");
-		QBUILTIN(qb::dprint, QSTR(68352, "......... remap and style are the same!\n"));
+		bi::dprint (QSTRS(68352, "......... remap and style are the same!\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1776,11 +1761,11 @@ void ad_trigger_lightstyle ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[TRIG_LS]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68353, "......... targetname missing!\n"));
+		bi::dprint (QSTRS(68353, "......... targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1795,9 +1780,9 @@ void ad_trigger_lightstyle ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// dprint("\b[TRIG_LS]\b remap or string missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68354, "......... remap or string missing!\n"));
+		bi::dprint (QSTRS(68354, "......... remap or string missing!\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1859,11 +1844,11 @@ void ad_trigger_clientmsg ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[TRIG_MSG]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68355, ".......... targetname missing!\n"));
+		bi::dprint (QSTRS(68355, ".......... targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1899,17 +1884,11 @@ void ad_trigger_cdtrack_change ()
 	// msg_entity = self;
 	G->msg_entity = G->self;
 	// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->FL_MONSTER_;
-	QCPP_CALL(517276, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
 	// WriteByte (ad_MSG_ALL, ad_trig_cdtrack);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->ad_trig_cdtrack;
-	QCPP_CALL(517279, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->ad_trig_cdtrack);
 	// WriteByte (ad_MSG_ALL, ad_trig_cdtrack);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = G->ad_trig_cdtrack;
-	QCPP_CALL(517282, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, G->ad_trig_cdtrack);
 	// };
 }
 
@@ -1957,17 +1936,16 @@ void ad_trigger_cdtrack ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[TRIG_CD]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68357, "......... targetname missing!\n"));
+		bi::dprint (QSTRS(68357, "......... targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// self.count = fabs(rint(self.count));
-	F(OFS_RETURN) = qbi::fabs(qbi::rint(self->count));
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qbi::fabs(qbi::rint(self->count)));
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
 	{
@@ -2021,8 +1999,7 @@ void ad_trigger_skybox_use ()
 	if (!self->enemy)
 	{
 		// self.enemy = find(world,targetname,"player");
-		QBUILTIN(qb::find, G->world, fld::targetname, QSTR(53483, "player"));
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, QSTRS(53483, "player")));
 		// if (self.enemy.ad_classtype != ad_CT_PLAYER) return;
 		if (E(self->enemy)->ad_classtype != G->AID_PLASMA_)
 		{
@@ -2062,11 +2039,11 @@ void ad_trigger_skybox ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[TRIG_SKYBOX]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68359, "............. targetname missing!\n"));
+		bi::dprint (QSTRS(68359, "............. targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2100,8 +2077,7 @@ void ad_trigger_itemrespawnupd_use ()
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -2125,8 +2101,7 @@ void ad_trigger_itemrespawnupd_use ()
 				// self.enemy = find (self.enemy, targetname, self.target);
 			}
 		}
-		QBUILTIN(qb::find, self->enemy.bits (), fld::targetname, self->target.bits ());
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::targetname, self->target));
 	}
 	// }
 	// };
@@ -2158,11 +2133,11 @@ void ad_trigger_itemrespawnupd ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[ITEM_RESPN]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68361, "............ targetname missing!\n"));
+		bi::dprint (QSTRS(68361, "............ targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2170,11 +2145,11 @@ void ad_trigger_itemrespawnupd ()
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		// dprint("\b[ITEM_RESPN]\b target missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68362, "............ target missing!\n"));
+		bi::dprint (QSTRS(68362, "............ target missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2203,8 +2178,7 @@ void ad_trigger_monstermovespeed_use ()
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -2240,8 +2214,7 @@ void ad_trigger_monstermovespeed_use ()
 				// self.enemy = find (self.enemy, targetname, self.target);
 			}
 		}
-		QBUILTIN(qb::find, self->enemy.bits (), fld::targetname, self->target.bits ());
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (self->enemy, fld::targetname, self->target));
 	}
 	// }
 	// if (self.wait < 0) self.ad_estate = ad_ESTATE_OFF;
@@ -2280,11 +2253,11 @@ void ad_trigger_monstermovespeed ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[MON_MOVESPD]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68363, "............. targetname missing!\n"));
+		bi::dprint (QSTRS(68363, "............. targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2292,11 +2265,11 @@ void ad_trigger_monstermovespeed ()
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		// dprint("\b[MON_MOVESPD]\b target missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68364, "............. target missing!\n"));
+		bi::dprint (QSTRS(68364, "............. target missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2336,8 +2309,7 @@ void ad_trigger_monsterkill_use ()
 	// self.use = ad_SUB_Null;
 	game::self ().set (&qfields::use, G->ad_SUB_Null);
 	// self.enemy = find (world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
-	game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->self)->target));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -2359,7 +2331,7 @@ void ad_trigger_monsterkill_use ()
 		if (E(E(G->self)->enemy)->ad_bossflag != 0.0f)
 		{
 			// dprint("\b[MON_KILL]\b Not designed to work on bosses!\n");
-			QBUILTIN(qb::dprint, QSTR(68365, ".......... Not designed to work on bosses!\n"));
+			bi::dprint (QSTRS(68365, ".......... Not designed to work on bosses!\n"));
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		}
@@ -2432,8 +2404,7 @@ void ad_trigger_monsterkill_use ()
 				// self.enemy = find (self.enemy, targetname, self.target);
 			}
 		}
-		QBUILTIN(qb::find, E(G->self)->enemy.bits (), fld::targetname, E(G->self)->target.bits ());
-		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::enemy, bi::find (E(G->self)->enemy, fld::targetname, E(G->self)->target));
 	}
 	// }
 	// };
@@ -2465,11 +2436,11 @@ void ad_trigger_monsterkill ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[MON_KILL]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68366, ".......... targetname missing!\n"));
+		bi::dprint (QSTRS(68366, ".......... targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2477,11 +2448,11 @@ void ad_trigger_monsterkill ()
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		// dprint("\b[MON_KILL]\b target missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68367, ".......... target missing!\n"));
+		bi::dprint (QSTRS(68367, ".......... target missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2515,8 +2486,7 @@ void ad_trigger_monsterattack_use ()
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
-	game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->self)->target));
 	// if (self.enemy.flags & ad_FL_MONSTER && self.enemy.health > 0) {
 	t0 = (float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_MONSTER_);
 	t1 = t0 != 0.0f;
@@ -2527,8 +2497,7 @@ void ad_trigger_monsterattack_use ()
 	if (t0 && t1)
 	{
 		// self.ad_oldenemy = find(world, targetname, self.ad_target2);
-		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->ad_target2.bits ());
-		game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, E(G->self)->ad_target2));
 		// if (self.ad_oldenemy.health > 0 && self.ad_oldenemy.takedamage != ad_DAMAGE_NO) {
 		if (E(E(G->self)->ad_oldenemy)->health > 0.0f && E(E(G->self)->ad_oldenemy)->takedamage != G->cVR_OffHand)
 		{
@@ -2565,11 +2534,11 @@ void ad_trigger_monsterattack ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[MON_ATTACK]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68368, "............ targetname missing!\n"));
+		bi::dprint (QSTRS(68368, "............ targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2577,11 +2546,11 @@ void ad_trigger_monsterattack ()
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
 		// dprint("\b[MON_ATTACK]\b target missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68369, "............ target missing!\n"));
+		bi::dprint (QSTRS(68369, "............ target missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2609,7 +2578,7 @@ void ad_trig_explode_fire ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		bi::makevectors (E(G->self)->angles);
 		// self.lip = 1 + rint(random() * self.count);
 		F(OFS_RETURN) = qbi::random();
 		t0 = 1.0f + qbi::rint(F(OFS_RETURN) * E(G->self)->count);
@@ -2620,7 +2589,7 @@ void ad_trig_explode_fire ()
 			frame.loop ();
 			if (!(E(G->self)->lip > 0.0f)) break;
 			// ad_newmis = spawn();
-			G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+			G->ad_newmis = Ent (bi::spawn ().ofs ());
 			// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
 			Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
 			// ad_newmis.movetype = ad_MOVETYPE_TOSS;
@@ -2628,16 +2597,16 @@ void ad_trig_explode_fire ()
 			// ad_newmis.solid = ad_SOLID_NOT;
 			Ent (G->ad_newmis).set (&qfields::solid, 0.0f);
 			// setmodel(ad_newmis, ad_MODEL_PROJ_SMOKE);
-			QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_PROJ_SMOKE);
+			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SMOKE));
 			// self.oldorigin = self.origin + (v_right*(ad_crandom()*self.pos1_y));
 			v0 = E(G->self)->origin;
 			F(OFS_RETURN) = qc::ad_crandom();
 			v0 = v0 + (G->v_right * (F(OFS_RETURN) * E(G->self)->pos1.y));
 			game::self ().set (&qfields::oldorigin, v0);
 			// setorigin(ad_newmis, self.oldorigin);
-			QBUILTIN(qb::setorigin, G->ad_newmis, E(G->self)->oldorigin);
+			bi::setorigin (G->ad_newmis, E(G->self)->oldorigin);
 			// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-			QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+			bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 			// self.ad_pos3_x = self.pos1_x + ( random() * self.pos2_x );
 			t0 = E(G->self)->pos1.x;
 			F(OFS_RETURN) = qbi::random();
@@ -2737,14 +2706,12 @@ void ad_trig_explode_fire ()
 	if (E(G->self)->height == -1.0f)
 	{
 		t0 = qbi::random() * 2.5f;
-		F(OFS_RETURN) = qbi::rint(0.5f + t0);
-		game::self ().set (&qfields::lip, F(OFS_RETURN));
+		game::self ().set (&qfields::lip, qbi::rint(0.5f + t0));
 		// else self.lip = rint(self.height);
 	}
 	else
 	{
-		F(OFS_RETURN) = qbi::rint(E(G->self)->height);
-		game::self ().set (&qfields::lip, F(OFS_RETURN));
+		game::self ().set (&qfields::lip, qbi::rint(E(G->self)->height));
 		// self.lip = self.lip + rint(self.style) * 10;
 	}
 	t0 = E(G->self)->lip;
@@ -2819,11 +2786,11 @@ void ad_trigger_explode ()
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 	{
 		// dprint("\b[TRIG_EXP]\b targetname missing!\n");
-		QBUILTIN(qb::dprint, QSTR(68370, ".......... targetname missing!\n"));
+		bi::dprint (QSTRS(68370, ".......... targetname missing!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2879,12 +2846,12 @@ void ad_trigger_explode ()
 			// precache_sound (self.noise);
 		}
 	}
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// if (self.spawnflags & ad_TRIG_EXPLODEDUST) {
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// precache_model(ad_MODEL_PROJ_SMOKE);
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SMOKE);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_SMOKE));
 		// if (ad_CheckZeroVector(self.angles)) self.angles_y = 360;
 		t0 = QI(qc::ad_CheckZeroVector(self->angles) != 0.0f);
 		if (t0)
@@ -2912,23 +2879,23 @@ void ad_trigger_explode ()
 		{
 		case -1:
 			// precache_model(ad_SBURST_SMOKE);
-			QBUILTIN(qb::precache_model, G->ad_SBURST_SMOKE);
+			bi::precache_model (Str (G->ad_SBURST_SMOKE));
 			// precache_model(ad_SBURST_FLAME);
-			QBUILTIN(qb::precache_model, G->ad_SBURST_FLAME);
+			bi::precache_model (Str (G->ad_SBURST_FLAME));
 			// precache_model(ad_SBURST_POISON);
-			QBUILTIN(qb::precache_model, G->ad_SBURST_POISON);
+			bi::precache_model (Str (G->ad_SBURST_POISON));
 			// else if (self.height == 1) precache_model(ad_SBURST_SMOKE);
 			break;
 		case 1:
-			QBUILTIN(qb::precache_model, G->ad_SBURST_SMOKE);
+			bi::precache_model (Str (G->ad_SBURST_SMOKE));
 			// else if (self.height == 2) precache_model(ad_SBURST_FLAME);
 			break;
 		case 2:
-			QBUILTIN(qb::precache_model, G->ad_SBURST_FLAME);
+			bi::precache_model (Str (G->ad_SBURST_FLAME));
 			// else precache_model(ad_SBURST_POISON);
 			break;
 		default:
-			QBUILTIN(qb::precache_model, G->ad_SBURST_POISON);
+			bi::precache_model (Str (G->ad_SBURST_POISON));
 			// if (self.targetname != "") self.use = ad_entity_state_use;
 			break;
 		}

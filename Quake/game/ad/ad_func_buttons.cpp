@@ -23,12 +23,6 @@ constexpr int oldorigin = 13;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int precache_sound = 18;
-constexpr int setsize = 5;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -50,6 +44,7 @@ constexpr int ad_func_button = 11076;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -72,8 +67,7 @@ void ad_func_button_angletarget ()
 		// self.dest2 = self.dest2 - (self.size*0.5);
 		self.set (&qfields::dest2, self->dest2 - (self->size * 0.5f));
 		// self.movedir = normalize(self.dest1 - self.dest2);
-		QSETV(OFS_RETURN, qbi::normalize(self->dest1 - self->dest2));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(self->dest1 - self->dest2));
 		// self.pos2 = self.pos1 + (self.movedir * self.height);
 		v0 = self->pos1 + (self->movedir * self->height);
 		self.set (&qfields::pos2, v0);
@@ -231,16 +225,13 @@ void ad_func_button_fire ()
 	if (QI(QCPP_SNE(self->ad_angletarget, QSTR(53425, ""))))
 	{
 		// self.ad_movetarget = find(world, targetname, self.ad_angletarget);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->ad_angletarget.bits ());
-		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->ad_angletarget));
 		// self.dest1 = ad_bmodel_origin(self);
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-		self.set (&qfields::dest1, QV(OFS_RETURN));
+		self.set (&qfields::dest1, qc::ad_bmodel_origin(G->self.ofs ()));
 		// if (self.ad_movetarget.ad_bsporigin) self.dest2 = ad_bmodel_origin(self.ad_movetarget);
 		if (E(self->ad_movetarget)->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
-			self.set (&qfields::dest2, QV(OFS_RETURN));
+			self.set (&qfields::dest2, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
 			// else self.dest2 = self.ad_movetarget.origin;
 		}
 		else
@@ -349,9 +340,9 @@ void ad_func_button_on ()
 	// self.solid = ad_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setorigin(self, self.pos1);
-	QBUILTIN(qb::setorigin, G->self, self->pos1);
+	bi::setorigin (G->self, self->pos1);
 	// self.state = ad_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// self.think = ad_SUB_Null;
@@ -389,13 +380,13 @@ void ad_func_button_off ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, self->volume, G->TRUE_);
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// setorigin(self, self.pos1);
-	QBUILTIN(qb::setorigin, G->self, self->pos1);
+	bi::setorigin (G->self, self->pos1);
 	// self.state = ad_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// self.think = ad_SUB_Null;
@@ -465,11 +456,11 @@ void ad_func_button ()
 		break;
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise.bits ());
+	bi::precache_sound (E(G->self)->noise);
 	// if (self.noise1 != "") precache_sound (self.noise1);
 	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
+		bi::precache_sound (E(G->self)->noise1);
 	}
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume(1.0f);
@@ -515,11 +506,11 @@ void ad_func_button ()
 	// self.movetype = ad_MOVETYPE_PUSH;
 	game::self ().set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+	bi::setmodel (G->self, E(G->self)->mdl);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	bi::setorigin (G->self, E(G->self)->origin);
 	// setsize (self, self.mins , self.maxs);
-	QBUILTIN(qb::setsize, G->self, E(G->self)->mins, E(G->self)->maxs);
+	bi::setsize (G->self, E(G->self)->mins, E(G->self)->maxs);
 	// self.pos1 = self.origin;
 	game::self ().set (&qfields::pos1, E(G->self)->origin);
 	// self.oldorigin = ad_bmodel_origin(self);
@@ -564,7 +555,7 @@ void ad_func_button ()
 	if (t0 && QF(t1))
 	{
 		// dprint("\b[BUTTON]\b Starting DISABLED with no targetname!\n");
-		QBUILTIN(qb::dprint, QSTR(68417, "........ Starting DISABLED with no targetname!\n"));
+		bi::dprint (QSTRS(68417, "........ Starting DISABLED with no targetname!\n"));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
@@ -582,7 +573,7 @@ void ad_func_button ()
 	if (t0 && QF(t1))
 	{
 		// dprint("\b[BUTTON]\b Starting OFF with no targetname!\n");
-		QBUILTIN(qb::dprint, QSTR(68418, "........ Starting OFF with no targetname!\n"));
+		bi::dprint (QSTRS(68418, "........ Starting OFF with no targetname!\n"));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);

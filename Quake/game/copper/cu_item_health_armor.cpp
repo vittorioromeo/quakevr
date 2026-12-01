@@ -17,8 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -35,6 +33,7 @@ constexpr int cu_item_armor2 = 21990;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -116,7 +115,7 @@ void cu_item_health_go ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setmodel(self, "progs/m_h15.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(75729, "progs/m_h15.mdl"));
+		bi::setmodel (G->self, QSTRS(75729, "progs/m_h15.mdl"));
 		// self.noise = "items/r_item1.wav";
 		self.set (&qfields::noise, game::Str (QSTR(53884, "items/r_item1.wav")));
 		// self.healamount = 15;
@@ -126,7 +125,7 @@ void cu_item_health_go ()
 	else if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// setmodel(self, "progs/m_h100.mdl");
-		QBUILTIN(qb::setmodel, G->self, QSTR(75730, "progs/m_h100.mdl"));
+		bi::setmodel (G->self, QSTRS(75730, "progs/m_h100.mdl"));
 		// self.noise = "items/r_item2.wav";
 		self.set (&qfields::noise, game::Str (QSTR(53889, "items/r_item2.wav")));
 		// self.healamount = 100;
@@ -136,14 +135,14 @@ void cu_item_health_go ()
 	}
 	else
 	{
-		QBUILTIN(qb::setmodel, G->self, QSTR(75731, "progs/m_h25.mdl"));
+		bi::setmodel (G->self, QSTRS(75731, "progs/m_h25.mdl"));
 		// self.noise = "items/health1.wav";
 		self.set (&qfields::noise, game::Str (QSTR(53894, "items/health1.wav")));
 		// self.healamount = 25;
 		self.set (&qfields::healamount, 25.0f);
 		// setsize (self, '0 0 0', '32 32 56');
 	}
-	QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 56.0f));
+	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(32.0f, 32.0f, 56.0f));
 	// if (deathmatch == 1 || deathmatch == 3)
 	if ((G->deathmatch == 1.0f) || (G->deathmatch == 3.0f))
 	{
@@ -232,8 +231,7 @@ void cu_armor_set_type (int cu_e)
 		return;
 	}
 	// cu_e.items = cu_not(cu_e.items, (cu_IT_ARMOR1 | cu_IT_ARMOR2 | cu_IT_ARMOR3));
-	F(OFS_RETURN) = qc::cu_not(E(cu_e)->items, 57344.0f);
-	Ent (cu_e).set (&qfields::items, F(OFS_RETURN));
+	Ent (cu_e).set (&qfields::items, qc::cu_not(E(cu_e)->items, 57344.0f));
 	// if (!cu_e.armorvalue)
 	if (!QI(E(cu_e)->armorvalue))
 	{
@@ -261,8 +259,7 @@ void cu_armor_set_type (int cu_e)
 		Ent (cu_e).set (&qfields::items, (float)((int)E(cu_e)->items | (int)G->FL_FORCEGRABBABLE_));
 		// cu_e.armorvalue = cu_min(cu_e.armorvalue, 500);
 	}
-	F(OFS_RETURN) = qc::cu_min(E(cu_e)->armorvalue, 500.0f);
-	Ent (cu_e).set (&qfields::armorvalue, F(OFS_RETURN));
+	Ent (cu_e).set (&qfields::armorvalue, qc::cu_min(E(cu_e)->armorvalue, 500.0f));
 	// }
 }
 
@@ -464,7 +461,7 @@ void cu_StartArmor (float cu_skn, float cu_amt)
 	// cu_precache_model_safe ("progs/armor.mdl");
 	qc::cu_precache_model_safe(QSTR(53922, "progs/armor.mdl"));
 	// setmodel (self, "progs/armor.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53922, "progs/armor.mdl"));
+	bi::setmodel (G->self, QSTRS(53922, "progs/armor.mdl"));
 	// if (deathmatch == 1 || deathmatch == 3)
 	if ((G->deathmatch == 1.0f) || (G->deathmatch == 3.0f))
 	{
@@ -472,7 +469,7 @@ void cu_StartArmor (float cu_skn, float cu_amt)
 		self.set (&qfields::wait, 20.0f);
 	}
 	// setsize (self, '-16 -16 0', '16 16 56');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// cu_StartItem ();
 	qc::cu_StartItem();
 	// }
@@ -493,9 +490,7 @@ void cu_item_armor1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_armor1);
 	// void() cu_item_armor1 = { cu_StartArmor(0,100); }
-	F(OFS_PARM0) = 0.0f;
-	F(OFS_PARM1) = 100.0f;
-	QCPP_CALL(789749, 2, qct::cu_StartArmor);
+	qc::cu_StartArmor (0.0f, 100.0f);
 }
 
 /*cu:QUAKED item_armor2 (0 .5 .5) (-16 -16 0) (16 16 32) ? ? SUSPENDED
@@ -513,9 +508,7 @@ void cu_item_armor2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_armor2);
 	// void() cu_item_armor2 = { cu_StartArmor(1,150); }
-	F(OFS_PARM0) = 1.0f;
-	F(OFS_PARM1) = 150.0f;
-	QCPP_CALL(789753, 2, qct::cu_StartArmor);
+	qc::cu_StartArmor (1.0f, 150.0f);
 }
 
 /*cu:QUAKED item_armorInv (0 .5 .5) (-16 -16 0) (16 16 32) ? ? SUSPENDED

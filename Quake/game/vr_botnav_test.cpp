@@ -25,21 +25,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int ftos = 23;
-constexpr int cvar_set = 49;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int navbot = 332;
-constexpr int traceline = 15;
-constexpr int vtos = 24;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int bprint = 21;
-constexpr int tracebox = 208;
-constexpr int spawn = 13;
-constexpr int find = 17;
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -54,6 +39,8 @@ constexpr int VR_BotNavTest_Frame = 20431;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -80,7 +67,7 @@ void ArraySet_vr_bn_got (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -91,8 +78,7 @@ void VR_BN_End ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BN_End);
 	// cvar_set("vr_bot_navmesh", ftos(vr_bn_nav));
-	QBUILTIN(qb::ftos, G->vr_bn_nav);
-	QBUILTIN(qb::cvar_set, QSTR(51623, "vr_bot_navmesh"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(51623, "vr_bot_navmesh"), Str (QI (bi::ftos (G->vr_bn_nav).bits ())));
 	// if(vr_dmt_human)
 	if (G->vr_dmt_human)
 	{
@@ -102,7 +88,7 @@ void VR_BN_End ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// cvar_set("vr_dm_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51903, "vr_dm_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51903, "vr_dm_test"), QSTRS(53525, "0"));
 	// vr_bn_on = 0;
 	G->vr_bn_on = 0.0f;
 	// vr_bn_s = -1;
@@ -119,12 +105,11 @@ void VR_BN_Reset ()
 	// entity b = vr_dmt_bot;
 	b = G->vr_dmt_bot.ofs ();
 	// setorigin(b, vr_bn_start);
-	QBUILTIN(qb::setorigin, b, G->vr_bn_start);
+	bi::setorigin (Ent (b), G->vr_bn_start);
 	// b.velocity = '0 0 0';
 	Ent (b).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// b.angles = b.v_angle = vectoangles(vr_bn_fwd);
-	QBUILTIN(qb::vectoangles, G->vr_bn_fwd);
-	Ent (b).set (&qfields::v_angle, QV(OFS_RETURN));
+	Ent (b).set (&qfields::v_angle, bi::vectoangles (G->vr_bn_fwd));
 	Ent (b).set (&qfields::angles, QV(OFS_RETURN));
 	// b.health = 100;
 	Ent (b).set (&qfields::health, 100.0f);
@@ -135,7 +120,7 @@ void VR_BN_Reset ()
 	// ClearMyRoute();
 	qc::ClearMyRoute();
 	// navbot(b, world, 2);
-	QBUILTIN(qb::navbot, b, G->world, 2.0f);
+	bi::navbot (Ent (b), G->world, 2.0f);
 	// self = os;
 	G->self = Ent (os);
 	// b.target1 = b.target2 = b.target3 = b.target4 = b.enemy = world;
@@ -169,7 +154,7 @@ void VR_BN_Hold (glm::vec3 at)
 	// entity h = vr_dmt_human;
 	h = G->vr_dmt_human.ofs ();
 	// setorigin(h, at);
-	QBUILTIN(qb::setorigin, h, at);
+	bi::setorigin (Ent (h), at);
 	// h.velocity = '0 0 0';
 	Ent (h).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// h.health = 1000;
@@ -221,8 +206,7 @@ void VR_BN_Door ()
 	if (G->vr_bn_s == 1.0f)
 	{
 		// cvar_set("vr_bot_navmesh", ftos(vr_bn_case));
-		QBUILTIN(qb::ftos, G->vr_bn_case);
-		QBUILTIN(qb::cvar_set, QSTR(51623, "vr_bot_navmesh"), F(OFS_RETURN));
+		bi::cvar_set (QSTRS(51623, "vr_bot_navmesh"), Str (QI (bi::ftos (G->vr_bn_case).bits ())));
 		// VR_BN_Reset();
 		qc::VR_BN_Reset();
 		// VR_BN_Hold(vr_bn_seen);
@@ -244,7 +228,7 @@ void VR_BN_Door ()
 		// VR_BN_Hold(vr_bn_seen);
 		qc::VR_BN_Hold(G->vr_bn_seen);
 		// setorigin(b, vr_bn_start);
-		QBUILTIN(qb::setorigin, b, G->vr_bn_start);
+		bi::setorigin (Ent (b), G->vr_bn_start);
 		// b.velocity = '0 0 0';
 		QSETV3(b, fld::velocity, 685264, glm::vec3(0.0f, 0.0f, 0.0f));
 		// if(!VR_BN_Noticed() && vr_bn_n < VR_BN_GIVEUP)
@@ -266,11 +250,11 @@ void VR_BN_Door ()
 		QCPP_BUILTIN(685281, 5, 65); // sprintf
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// traceline(vr_bn_start + '0 0 22', vr_bn_past + '0 0 22', TRUE, b);
-		QBUILTIN(qb::traceline, G->vr_bn_start + glm::vec3(0.0f, 0.0f, 22.0f), G->vr_bn_past + glm::vec3(0.0f, 0.0f, 22.0f), G->TRUE_, b);
+		bi::traceline (G->vr_bn_start + glm::vec3(0.0f, 0.0f, 22.0f), G->vr_bn_past + glm::vec3(0.0f, 0.0f, 22.0f), G->TRUE_, Ent (b));
 		// VR_Test_Check(trace_fraction < 1, sprintf("past the west door (%s) he is out of its sight from the start", vtos(vr_bn_past)));
 		t0 = G->trace_fraction < 1.0f;
-		QBUILTIN(qb::vtos, G->vr_bn_past);
-		QBUILTIN(qb::sprintf, QSTR(72159, "past the west door (%s) he is out of its sight from the star..."), F(OFS_RETURN));
+		bi::vtos (G->vr_bn_past);
+		bi::sprintf (QSTRS(72159, "past the west door (%s) he is out of its sight from the star..."), F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_bn_s = 3;
 		G->vr_bn_s = 3.0f;
@@ -311,14 +295,13 @@ void VR_BN_Door ()
 		if (t0 && t1)
 		{
 			// vtos(b.origin), b.enemy.netname, cvar_hget(cvarh_vr_bot_navmesh), route_table == b));
-			QBUILTIN(qb::vtos, E(b)->origin);
+			bi::vtos (E(b)->origin);
 			t0 = E(b)->enemy.bits ();
 			t1 = F(OFS_RETURN);
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_bot_navmesh);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72160, "botnav: case %g frame %g: at %s, enemy %s, navmesh %g, routi..."), G->vr_bn_case, G->vr_bn_n, t1, E(QI(t0))->netname.bits (), F(OFS_RETURN), float(G->route_table.ofs () == b)));
+			bi::dprint (bi::sprintf (QSTRS(72160, "botnav: case %g frame %g: at %s, enemy %s, navmesh %g, routi..."), G->vr_bn_case, G->vr_bn_n, t1, E(QI(t0))->netname.bits (), qbi::cvar_hget(G->cvarh_vr_bot_navmesh), float(G->route_table.ofs () == b)));
 			// dprint(sprintf("foe %s seen %.2f s ago, why %g, target1 %s, keys %g\n", b.vr_botnav_foe.netname,
 			// time - b.vr_botnav_seen, b.vr_botnav_why, b.target1.classname, b.keys));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72161, "foe %s seen %.2f s ago, why %g, target1 %s, keys %g\n"), E(E(b)->vr_botnav_foe)->netname.bits (), G->time - E(b)->vr_botnav_seen, E(b)->vr_botnav_why, E(E(b)->target1)->classname.bits (), E(b)->keys));
+			bi::dprint (bi::sprintf (QSTRS(72161, "foe %s seen %.2f s ago, why %g, target1 %s, keys %g\n"), E(E(b)->vr_botnav_foe)->netname.bits (), G->time - E(b)->vr_botnav_seen, E(b)->vr_botnav_why, E(E(b)->target1)->classname.bits (), E(b)->keys));
 		}
 		// float near = (vlen(d) <= 96 && dz < 64);
 		t0 = qbi::vlen(d) <= 96.0f;
@@ -348,15 +331,15 @@ void VR_BN_Door ()
 		{
 			ternary_77507 = QSTR(72165, "never reached him");
 		}
-		QBUILTIN(qb::vtos, E(b)->origin);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(72163, "botnav: navmesh %g: %s in %g frames (nearest %.0f units, the..."), G->vr_bn_case, ternary_77507, G->vr_bn_n, G->vr_bn_best, G->vr_bn_used, F(OFS_RETURN)));
+		bi::vtos (E(b)->origin);
+		bi::bprint (bi::sprintf (QSTRS(72163, "botnav: navmesh %g: %s in %g frames (nearest %.0f units, the..."), G->vr_bn_case, ternary_77507, G->vr_bn_n, G->vr_bn_best, G->vr_bn_used, F(OFS_RETURN)));
 		// if(vr_bn_case == 1)
 		if (G->vr_bn_case == 1.0f)
 		{
 			// VR_Test_Check(near && vr_bn_used, sprintf("vr_bot_navmesh 1: the bot walks through the west door to within 96 units "
 			t0 = near_ && G->vr_bn_used;
 			// vr_bn_n, vr_bn_best, vr_bn_used, vr_bn_got[0]));
-			QBUILTIN(qb::sprintf, QSTR(72166, "vr_bot_navmesh 1: the bot walks through the west door to wit..."), G->vr_bn_n, G->vr_bn_best, G->vr_bn_used, G->vr_bn_got[0]);
+			bi::sprintf (QSTRS(72166, "vr_bot_navmesh 1: the bot walks through the west door to wit..."), G->vr_bn_n, G->vr_bn_best, G->vr_bn_used, G->vr_bn_got[0]);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_BN_End();
 			qc::VR_BN_End();
@@ -387,18 +370,18 @@ void VR_BN_Items ()
 	if (G->vr_bn_s == 1.0f)
 	{
 		// cvar_set("vr_bot_navmesh", "1");
-		QBUILTIN(qb::cvar_set, QSTR(51623, "vr_bot_navmesh"), QSTR(54853, "1"));
+		bi::cvar_set (QSTRS(51623, "vr_bot_navmesh"), QSTRS(54853, "1"));
 		// VR_BN_Reset();
 		qc::VR_BN_Reset();
 		// VR_BN_Hold(vr_bn_past);
 		qc::VR_BN_Hold(G->vr_bn_past);
 		// tracebox(vr_bn_start, VEC_HULL_MIN, VEC_HULL_MAX, vr_bn_start + vr_bn_fwd * 320, TRUE, b);
-		QBUILTIN(qb::tracebox, G->vr_bn_start, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, G->vr_bn_start + (G->vr_bn_fwd * 320.0f), G->TRUE_, b);
+		bi::tracebox (G->vr_bn_start, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, G->vr_bn_start + (G->vr_bn_fwd * 320.0f), G->TRUE_, Ent (b));
 		// float d = vlen(trace_endpos - vr_bn_start) - 32;
 		d = qbi::vlen(G->trace_endpos - G->vr_bn_start) - 32.0f;
 		// VR_Test_Check(d >= 128, sprintf("%.0f units clear ahead of the start for the chain", d));
 		t0 = d >= 128.0f;
-		QBUILTIN(qb::sprintf, QSTR(72167, "%.0f units clear ahead of the start for the chain"), d);
+		bi::sprintf (QSTRS(72167, "%.0f units clear ahead of the start for the chain"), d);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(d < 128)
 		if (d < 128.0f)
@@ -425,9 +408,9 @@ void VR_BN_Items ()
 		// entity os = self;
 		os = G->self.ofs ();
 		// vr_bn_item = spawn();
-		G->vr_bn_item = Ent (QBUILTINI(qb::spawn));
+		G->vr_bn_item = Ent (bi::spawn ().ofs ());
 		// setorigin(vr_bn_item, w3.origin);
-		QBUILTIN(qb::setorigin, G->vr_bn_item, E(w3)->origin);
+		bi::setorigin (G->vr_bn_item, E(w3)->origin);
 		// self = vr_bn_item;
 		G->self = G->vr_bn_item;
 		// vr_bn_item.classname = "weapon_rocketlauncher";
@@ -480,7 +463,7 @@ void VR_BN_Items ()
 		// VR_Test_Check(got && vr_bn_way && !vr_bn_used, sprintf("vr_bot_navmesh 1, no player near: the bot takes the rocket "
 		t0 = (got && G->vr_bn_way) && (!G->vr_bn_used);
 		// vr_bn_way, vr_bn_used));
-		QBUILTIN(qb::sprintf, QSTR(72168, "vr_bot_navmesh 1, no player near: the bot takes the rocket l..."), got, G->vr_bn_n, G->vr_bn_way, G->vr_bn_used);
+		bi::sprintf (QSTRS(72168, "vr_bot_navmesh 1, no player near: the bot takes the rocket l..."), got, G->vr_bn_n, G->vr_bn_way, G->vr_bn_used);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_BN_End();
 		qc::VR_BN_End();
@@ -536,8 +519,7 @@ void VR_BN_Run (float ask)
 			// self = vr_dmt_human;
 			G->self = G->vr_dmt_human;
 			// BotConnect(0, 0, cvar_hget(cvarh_skill)); // (no bot yet: one added, as his impulse 100 does)
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
-			qc::BotConnect(0.0f, 0.0f, F(OFS_RETURN));
+			qc::BotConnect(0.0f, 0.0f, qbi::cvar_hget(G->cvarh_skill));
 			// self = os;
 			G->self = Ent (os);
 		}
@@ -548,11 +530,11 @@ void VR_BN_Run (float ask)
 			return;
 		}
 		// entity st = find(world, classname, "info_player_start");
-		st = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56503, "info_player_start"));
+		st = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
 		// ok = (ok && st != world && mapname == "e1m1");
 		ok = (ok && (st != G->world.ofs ())) && QCPP_SEQ(G->mapname, QSTR(56156, "e1m1"));
 		// vr_dmt_human.netname, vr_dmt_bot.netname));
-		QBUILTIN(qb::sprintf, QSTR(72169, "e1m1 (%s), a human (%s), a living bot (%s), the map's start"), G->mapname, E(G->vr_dmt_human)->netname.bits (), E(G->vr_dmt_bot)->netname.bits ());
+		bi::sprintf (QSTRS(72169, "e1m1 (%s), a human (%s), a living bot (%s), the map's start"), G->mapname, E(G->vr_dmt_human)->netname.bits (), E(G->vr_dmt_bot)->netname.bits ());
 		qc::VR_Test_Check(ok, QI(F(OFS_RETURN)));
 		// if(!ok)
 		if (!QI(ok))
@@ -565,7 +547,7 @@ void VR_BN_Run (float ask)
 		// vr_bn_start = st.origin;
 		G->vr_bn_start = E(st)->origin;
 		// makevectors(st.angles_y * '0 1 0');
-		QBUILTIN(qb::makevectors, E(st)->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
+		bi::makevectors (E(st)->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
 		// vr_bn_fwd = v_forward;
 		G->vr_bn_fwd = G->v_forward;
 		// vr_bn_seen = vr_bn_start + vr_bn_fwd * 160;

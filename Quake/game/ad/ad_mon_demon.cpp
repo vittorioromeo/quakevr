@@ -23,10 +23,6 @@ constexpr int ad_jumprange_y = 3541;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -108,6 +104,7 @@ constexpr int ad_monster_demon1 = 11533;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -120,8 +117,8 @@ void ad_demon1_stand1 ()
 	const FnFrame frame (fnum::ad_demon1_stand1);
 	// void() ad_demon1_stand1 =[ $stand1, ad_demon1_stand2 ] {ad_monster_idle_sound(); ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_demon1_stand2);
-	QCPP_CALL(537470, 0, qct::ad_monster_idle_sound);
-	QCPP_CALL(537471, 0, qct::ad_ai_stand);
+	qc::ad_monster_idle_sound ();
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:33
@@ -131,7 +128,7 @@ void ad_demon1_stand2 ()
 	const FnFrame frame (fnum::ad_demon1_stand2);
 	// void() ad_demon1_stand2 =[ $stand2, ad_demon1_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_demon1_stand3);
-	QCPP_CALL(537474, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:34
@@ -141,7 +138,7 @@ void ad_demon1_stand3 ()
 	const FnFrame frame (fnum::ad_demon1_stand3);
 	// void() ad_demon1_stand3 =[ $stand3, ad_demon1_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_demon1_stand4);
-	QCPP_CALL(537477, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:35
@@ -151,7 +148,7 @@ void ad_demon1_stand4 ()
 	const FnFrame frame (fnum::ad_demon1_stand4);
 	// void() ad_demon1_stand4 =[ $stand4, ad_demon1_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_demon1_stand5);
-	QCPP_CALL(537480, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:36
@@ -161,7 +158,7 @@ void ad_demon1_stand5 ()
 	const FnFrame frame (fnum::ad_demon1_stand5);
 	// void() ad_demon1_stand5 =[ $stand5, ad_demon1_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_demon1_stand6);
-	QCPP_CALL(537483, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:37
@@ -171,7 +168,7 @@ void ad_demon1_stand6 ()
 	const FnFrame frame (fnum::ad_demon1_stand6);
 	// void() ad_demon1_stand6 =[ $stand6, ad_demon1_stand7 ] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_demon1_stand7);
-	QCPP_CALL(537486, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:38
@@ -181,7 +178,7 @@ void ad_demon1_stand7 ()
 	const FnFrame frame (fnum::ad_demon1_stand7);
 	// void() ad_demon1_stand7 =[ $stand7, ad_demon1_stand8 ] {ad_ai_stand();};
 	QCPP_STATE(6.0f, G->ad_demon1_stand8);
-	QCPP_CALL(537489, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:39
@@ -191,7 +188,7 @@ void ad_demon1_stand8 ()
 	const FnFrame frame (fnum::ad_demon1_stand8);
 	// void() ad_demon1_stand8 =[ $stand8, ad_demon1_stand9 ] {ad_ai_stand();};
 	QCPP_STATE(7.0f, G->ad_demon1_stand9);
-	QCPP_CALL(537492, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:40
@@ -201,7 +198,7 @@ void ad_demon1_stand9 ()
 	const FnFrame frame (fnum::ad_demon1_stand9);
 	// void() ad_demon1_stand9 =[ $stand9, ad_demon1_stand10 ] {ad_ai_stand();};
 	QCPP_STATE(8.0f, G->ad_demon1_stand10);
-	QCPP_CALL(537495, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:41
@@ -211,7 +208,7 @@ void ad_demon1_stand10 ()
 	const FnFrame frame (fnum::ad_demon1_stand10);
 	// void() ad_demon1_stand10 =[ $stand10, ad_demon1_stand11 ] {ad_ai_stand();};
 	QCPP_STATE(9.0f, G->ad_demon1_stand11);
-	QCPP_CALL(537498, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:42
@@ -221,7 +218,7 @@ void ad_demon1_stand11 ()
 	const FnFrame frame (fnum::ad_demon1_stand11);
 	// void() ad_demon1_stand11 =[ $stand11, ad_demon1_stand12 ] {ad_ai_stand();};
 	QCPP_STATE(10.0f, G->ad_demon1_stand12);
-	QCPP_CALL(537501, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:43
@@ -231,7 +228,7 @@ void ad_demon1_stand12 ()
 	const FnFrame frame (fnum::ad_demon1_stand12);
 	// void() ad_demon1_stand12 =[ $stand12, ad_demon1_stand13 ] {ad_ai_stand();};
 	QCPP_STATE(11.0f, G->ad_demon1_stand13);
-	QCPP_CALL(537504, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:44
@@ -241,7 +238,7 @@ void ad_demon1_stand13 ()
 	const FnFrame frame (fnum::ad_demon1_stand13);
 	// void() ad_demon1_stand13 =[ $stand13, ad_demon1_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(12.0f, G->ad_demon1_stand1);
-	QCPP_CALL(537507, 0, qct::ad_ai_stand);
+	qc::ad_ai_stand ();
 }
 
 // ad/ad_mon_demon.qc:47
@@ -252,11 +249,9 @@ void ad_demon1_walk1 ()
 	// void() ad_demon1_walk1 =[ $walk1,  ad_demon1_walk2 ] {
 	QCPP_STATE(13.0f, G->ad_demon1_walk2);
 	// ad_monster_footstep(ad_FALSE); ad_monster_idle_sound(); ad_ai_walk(8);};
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(537511, 1, qct::ad_monster_footstep);
-	QCPP_CALL(537512, 0, qct::ad_monster_idle_sound);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(537514, 1, qct::ad_ai_walk);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_monster_idle_sound ();
+	qc::ad_ai_walk (8.0f);
 }
 
 // ad/ad_mon_demon.qc:49
@@ -266,8 +261,7 @@ void ad_demon1_walk2 ()
 	const FnFrame frame (fnum::ad_demon1_walk2);
 	// void() ad_demon1_walk2 =[ $walk2,  ad_demon1_walk3 ] {ad_ai_walk(6);};
 	QCPP_STATE(14.0f, G->ad_demon1_walk3);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(537518, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (6.0f);
 }
 
 // ad/ad_mon_demon.qc:50
@@ -277,8 +271,7 @@ void ad_demon1_walk3 ()
 	const FnFrame frame (fnum::ad_demon1_walk3);
 	// void() ad_demon1_walk3 =[ $walk3,  ad_demon1_walk4 ] {ad_ai_walk(6);};
 	QCPP_STATE(15.0f, G->ad_demon1_walk4);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(537522, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (6.0f);
 }
 
 // ad/ad_mon_demon.qc:51
@@ -288,8 +281,7 @@ void ad_demon1_walk4 ()
 	const FnFrame frame (fnum::ad_demon1_walk4);
 	// void() ad_demon1_walk4 =[ $walk4,  ad_demon1_walk5 ] {ad_ai_walk(7);};
 	QCPP_STATE(16.0f, G->ad_demon1_walk5);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(537526, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (7.0f);
 }
 
 // ad/ad_mon_demon.qc:52
@@ -299,10 +291,8 @@ void ad_demon1_walk5 ()
 	const FnFrame frame (fnum::ad_demon1_walk5);
 	// void() ad_demon1_walk5 =[ $walk5,  ad_demon1_walk6 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(4);};
 	QCPP_STATE(17.0f, G->ad_demon1_walk6);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(537530, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(537532, 1, qct::ad_ai_walk);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_walk (4.0f);
 }
 
 // ad/ad_mon_demon.qc:53
@@ -312,8 +302,7 @@ void ad_demon1_walk6 ()
 	const FnFrame frame (fnum::ad_demon1_walk6);
 	// void() ad_demon1_walk6 =[ $walk6,  ad_demon1_walk7 ] {ad_ai_walk(6);};
 	QCPP_STATE(18.0f, G->ad_demon1_walk7);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(537536, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (6.0f);
 }
 
 // ad/ad_mon_demon.qc:54
@@ -323,8 +312,7 @@ void ad_demon1_walk7 ()
 	const FnFrame frame (fnum::ad_demon1_walk7);
 	// void() ad_demon1_walk7 =[ $walk7,  ad_demon1_walk8 ] {ad_ai_walk(10);};
 	QCPP_STATE(19.0f, G->ad_demon1_walk8);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(537540, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (10.0f);
 }
 
 // ad/ad_mon_demon.qc:55
@@ -334,8 +322,7 @@ void ad_demon1_walk8 ()
 	const FnFrame frame (fnum::ad_demon1_walk8);
 	// void() ad_demon1_walk8 =[ $walk8,  ad_demon1_walk1 ] {ad_ai_walk(10);};
 	QCPP_STATE(20.0f, G->ad_demon1_walk1);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(537544, 1, qct::ad_ai_walk);
+	qc::ad_ai_walk (10.0f);
 }
 
 // ad/ad_mon_demon.qc:58
@@ -345,9 +332,8 @@ void ad_demon1_run1 ()
 	const FnFrame frame (fnum::ad_demon1_run1);
 	// void() ad_demon1_run1 =[ $run1,  ad_demon1_run2 ] {ad_monster_idle_sound(); ad_ai_run(20);};
 	QCPP_STATE(21.0f, G->ad_demon1_run2);
-	QCPP_CALL(537547, 0, qct::ad_monster_idle_sound);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(537549, 1, qct::ad_ai_run);
+	qc::ad_monster_idle_sound ();
+	qc::ad_ai_run (20.0f);
 }
 
 // ad/ad_mon_demon.qc:59
@@ -357,10 +343,8 @@ void ad_demon1_run2 ()
 	const FnFrame frame (fnum::ad_demon1_run2);
 	// void() ad_demon1_run2 =[ $run2,  ad_demon1_run3 ] {ad_monster_footstep(ad_FALSE); ad_ai_run(15);};
 	QCPP_STATE(22.0f, G->ad_demon1_run3);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(537553, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(537555, 1, qct::ad_ai_run);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_run (15.0f);
 }
 
 // ad/ad_mon_demon.qc:60
@@ -370,8 +354,7 @@ void ad_demon1_run3 ()
 	const FnFrame frame (fnum::ad_demon1_run3);
 	// void() ad_demon1_run3 =[ $run3,  ad_demon1_run4 ] {ad_ai_run(36);};
 	QCPP_STATE(23.0f, G->ad_demon1_run4);
-	F(OFS_PARM0) = 36.0f;
-	QCPP_CALL(537559, 1, qct::ad_ai_run);
+	qc::ad_ai_run (36.0f);
 }
 
 // ad/ad_mon_demon.qc:61
@@ -381,8 +364,7 @@ void ad_demon1_run4 ()
 	const FnFrame frame (fnum::ad_demon1_run4);
 	// void() ad_demon1_run4 =[ $run4,  ad_demon1_run5 ] {ad_ai_run(20);};
 	QCPP_STATE(24.0f, G->ad_demon1_run5);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(537563, 1, qct::ad_ai_run);
+	qc::ad_ai_run (20.0f);
 }
 
 // ad/ad_mon_demon.qc:62
@@ -392,10 +374,8 @@ void ad_demon1_run5 ()
 	const FnFrame frame (fnum::ad_demon1_run5);
 	// void() ad_demon1_run5 =[ $run5,  ad_demon1_run6 ] {ad_monster_footstep(ad_FALSE); ad_ai_run(15);};
 	QCPP_STATE(25.0f, G->ad_demon1_run6);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(537567, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(537569, 1, qct::ad_ai_run);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_run (15.0f);
 }
 
 // ad/ad_mon_demon.qc:63
@@ -405,8 +385,7 @@ void ad_demon1_run6 ()
 	const FnFrame frame (fnum::ad_demon1_run6);
 	// void() ad_demon1_run6 =[ $run6,  ad_demon1_run1 ] {ad_ai_run(36);};
 	QCPP_STATE(26.0f, G->ad_demon1_run1);
-	F(OFS_PARM0) = 36.0f;
-	QCPP_CALL(537573, 1, qct::ad_ai_run);
+	qc::ad_ai_run (36.0f);
 }
 
 // ad/ad_mon_demon.qc:74
@@ -489,8 +468,7 @@ void ad_demon1_atta1 ()
 	const FnFrame frame (fnum::ad_demon1_atta1);
 	// void() ad_demon1_atta1 =[ $attacka1,  ad_demon1_atta2 ] {ad_ai_charge(4);};
 	QCPP_STATE(54.0f, G->ad_demon1_atta2);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(537651, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (4.0f);
 }
 
 // ad/ad_mon_demon.qc:107
@@ -500,10 +478,8 @@ void ad_demon1_atta2 ()
 	const FnFrame frame (fnum::ad_demon1_atta2);
 	// void() ad_demon1_atta2 =[ $attacka2,  ad_demon1_atta3 ] {ad_monster_footstep(ad_FALSE); ad_ai_charge(0);};
 	QCPP_STATE(55.0f, G->ad_demon1_atta3);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(537655, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(537657, 1, qct::ad_ai_charge);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_charge (0.0f);
 }
 
 // ad/ad_mon_demon.qc:108
@@ -513,8 +489,7 @@ void ad_demon1_atta3 ()
 	const FnFrame frame (fnum::ad_demon1_atta3);
 	// void() ad_demon1_atta3 =[ $attacka3,  ad_demon1_atta4 ] {ad_ai_charge(0);};
 	QCPP_STATE(56.0f, G->ad_demon1_atta4);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(537661, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (0.0f);
 }
 
 // ad/ad_mon_demon.qc:109
@@ -524,8 +499,7 @@ void ad_demon1_atta4 ()
 	const FnFrame frame (fnum::ad_demon1_atta4);
 	// void() ad_demon1_atta4 =[ $attacka4,  ad_demon1_atta5 ] {ad_ai_charge(1);};
 	QCPP_STATE(57.0f, G->ad_demon1_atta5);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(537665, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (1.0f);
 }
 
 // ad/ad_mon_demon.qc:110
@@ -535,10 +509,8 @@ void ad_demon1_atta5 ()
 	const FnFrame frame (fnum::ad_demon1_atta5);
 	// void() ad_demon1_atta5 =[ $attacka5,  ad_demon1_atta6 ] {ad_ai_charge(2); ad_Demon_Claw(150);};
 	QCPP_STATE(58.0f, G->ad_demon1_atta6);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(537669, 1, qct::ad_ai_charge);
-	F(OFS_PARM0) = 150.0f;
-	QCPP_CALL(537671, 1, qct::ad_Demon_Claw);
+	qc::ad_ai_charge (2.0f);
+	qc::ad_Demon_Claw (150.0f);
 }
 
 // ad/ad_mon_demon.qc:111
@@ -548,8 +520,7 @@ void ad_demon1_atta6 ()
 	const FnFrame frame (fnum::ad_demon1_atta6);
 	// void() ad_demon1_atta6 =[ $attacka6,  ad_demon1_atta7 ] {ad_ai_charge(1);};
 	QCPP_STATE(59.0f, G->ad_demon1_atta7);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(537675, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (1.0f);
 }
 
 // ad/ad_mon_demon.qc:112
@@ -559,8 +530,7 @@ void ad_demon1_atta7 ()
 	const FnFrame frame (fnum::ad_demon1_atta7);
 	// void() ad_demon1_atta7 =[ $attacka7,  ad_demon1_atta8 ] {ad_ai_charge(6);};
 	QCPP_STATE(60.0f, G->ad_demon1_atta8);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(537679, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (6.0f);
 }
 
 // ad/ad_mon_demon.qc:113
@@ -570,8 +540,7 @@ void ad_demon1_atta8 ()
 	const FnFrame frame (fnum::ad_demon1_atta8);
 	// void() ad_demon1_atta8 =[ $attacka8,  ad_demon1_atta9 ] {ad_ai_charge(8);};
 	QCPP_STATE(61.0f, G->ad_demon1_atta9);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(537683, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (8.0f);
 }
 
 // ad/ad_mon_demon.qc:114
@@ -581,8 +550,7 @@ void ad_demon1_atta9 ()
 	const FnFrame frame (fnum::ad_demon1_atta9);
 	// void() ad_demon1_atta9 =[ $attacka9,  ad_demon1_atta10] {ad_ai_charge(4);};
 	QCPP_STATE(62.0f, G->ad_demon1_atta10);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(537687, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (4.0f);
 }
 
 // ad/ad_mon_demon.qc:115
@@ -592,10 +560,8 @@ void ad_demon1_atta10 ()
 	const FnFrame frame (fnum::ad_demon1_atta10);
 	// void() ad_demon1_atta10 =[ $attacka10,  ad_demon1_atta11] {ad_monster_footstep(ad_FALSE); ad_ai_charge(2);};
 	QCPP_STATE(63.0f, G->ad_demon1_atta11);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(537691, 1, qct::ad_monster_footstep);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(537693, 1, qct::ad_ai_charge);
+	qc::ad_monster_footstep (G->cVR_OffHand);
+	qc::ad_ai_charge (2.0f);
 }
 
 // ad/ad_mon_demon.qc:116
@@ -605,8 +571,7 @@ void ad_demon1_atta11 ()
 	const FnFrame frame (fnum::ad_demon1_atta11);
 	// void() ad_demon1_atta11 =[ $attacka11,  ad_demon1_atta12] {ad_Demon_Claw(-150);};
 	QCPP_STATE(64.0f, G->ad_demon1_atta12);
-	F(OFS_PARM0) = -150.0f;
-	QCPP_CALL(537697, 1, qct::ad_Demon_Claw);
+	qc::ad_Demon_Claw (-150.0f);
 }
 
 // ad/ad_mon_demon.qc:117
@@ -616,8 +581,7 @@ void ad_demon1_atta12 ()
 	const FnFrame frame (fnum::ad_demon1_atta12);
 	// void() ad_demon1_atta12 =[ $attacka12,  ad_demon1_atta13] {ad_ai_charge(5);};
 	QCPP_STATE(65.0f, G->ad_demon1_atta13);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(537701, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (5.0f);
 }
 
 // ad/ad_mon_demon.qc:118
@@ -627,8 +591,7 @@ void ad_demon1_atta13 ()
 	const FnFrame frame (fnum::ad_demon1_atta13);
 	// void() ad_demon1_atta13 =[ $attacka13,  ad_demon1_atta14] {ad_ai_charge(8);};
 	QCPP_STATE(66.0f, G->ad_demon1_atta14);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(537705, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (8.0f);
 }
 
 // ad/ad_mon_demon.qc:119
@@ -638,8 +601,7 @@ void ad_demon1_atta14 ()
 	const FnFrame frame (fnum::ad_demon1_atta14);
 	// void() ad_demon1_atta14 =[ $attacka14,  ad_demon1_atta15] {ad_ai_charge(4);};
 	QCPP_STATE(67.0f, G->ad_demon1_atta15);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(537709, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (4.0f);
 }
 
 // ad/ad_mon_demon.qc:120
@@ -649,8 +611,7 @@ void ad_demon1_atta15 ()
 	const FnFrame frame (fnum::ad_demon1_atta15);
 	// void() ad_demon1_atta15 =[ $attacka15,  ad_demon1_run1] {ad_ai_charge(4);};
 	QCPP_STATE(68.0f, G->ad_demon1_run1);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(537713, 1, qct::ad_ai_charge);
+	qc::ad_ai_charge (4.0f);
 }
 
 // ad/ad_mon_demon.qc:128
@@ -711,7 +672,7 @@ void ad_Demon_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -752,7 +713,7 @@ void ad_demon1_jump2 ()
 	const FnFrame frame (fnum::ad_demon1_jump2);
 	// void() ad_demon1_jump2 =[ $leap2,  ad_demon1_jump3 ] {ad_ai_face();};
 	QCPP_STATE(28.0f, G->ad_demon1_jump3);
-	QCPP_CALL(537808, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_demon.qc:175
@@ -762,7 +723,7 @@ void ad_demon1_jump3 ()
 	const FnFrame frame (fnum::ad_demon1_jump3);
 	// void() ad_demon1_jump3 =[ $leap3,  ad_demon1_jump4 ] {ad_ai_face();};
 	QCPP_STATE(29.0f, G->ad_demon1_jump4);
-	QCPP_CALL(537811, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_demon.qc:176
@@ -782,7 +743,7 @@ void ad_demon1_jump4 ()
 	// self.touch = ad_Demon_JumpTouch;
 	self.set (&qfields::touch, G->ad_Demon_JumpTouch);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
 	v0 = G->v_forward * self->ad_jumpdist.x;
 	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
@@ -876,8 +837,7 @@ void ad_demon1_jump11 ()
 	const FnFrame frame (fnum::ad_demon1_jump11);
 	// void() ad_demon1_jump11 =[  $leap11, ad_demon1_jump12] {ad_monster_footstep(ad_FALSE); };
 	QCPP_STATE(37.0f, G->ad_demon1_jump12);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(537871, 1, qct::ad_monster_footstep);
+	qc::ad_monster_footstep (G->cVR_OffHand);
 }
 
 // ad/ad_mon_demon.qc:202
@@ -887,7 +847,7 @@ void ad_demon1_jump12 ()
 	const FnFrame frame (fnum::ad_demon1_jump12);
 	// void() ad_demon1_jump12 =[  $leap12, ad_demon1_run1 ] {ad_ai_resetangles();};
 	QCPP_STATE(38.0f, G->ad_demon1_run1);
-	QCPP_CALL(537874, 0, qct::ad_ai_resetangles);
+	qc::ad_ai_resetangles ();
 }
 
 // ad/ad_mon_demon.qc:207
@@ -999,7 +959,7 @@ void ad_demon1_death2 ()
 	const FnFrame frame (fnum::ad_demon1_death2);
 	// void() ad_demon1_death2 =[ $death2, ad_demon1_death3 ] {ad_monster_check_gib();};
 	QCPP_STATE(46.0f, G->ad_demon1_death3);
-	QCPP_CALL(537922, 0, qct::ad_monster_check_gib);
+	qc::ad_monster_check_gib ();
 }
 
 // ad/ad_mon_demon.qc:238
@@ -1057,7 +1017,7 @@ void ad_demon1_death8 ()
 	const FnFrame frame (fnum::ad_demon1_death8);
 	// void() ad_demon1_death8 =[ $death8, ad_demon1_death9 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(52.0f, G->ad_demon1_death9);
-	QCPP_CALL(537938, 0, qct::ad_monster_death_postcheck);
+	qc::ad_monster_death_postcheck ();
 }
 
 // ad/ad_mon_demon.qc:245
@@ -1067,7 +1027,7 @@ void ad_demon1_death9 ()
 	const FnFrame frame (fnum::ad_demon1_death9);
 	// void() ad_demon1_death9 =[ $death9, ad_demon1_death9 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(53.0f, G->ad_demon1_death9);
-	QCPP_CALL(537941, 0, qct::ad_monster_deadbody_check);
+	qc::ad_monster_deadbody_check ();
 }
 
 // ad/ad_mon_demon.qc:249
@@ -1121,19 +1081,19 @@ void ad_monster_demon1 ()
 	// self.ad_gib5mdl = "progs/gib_dmclaw2.mdl";  // Claw 2
 	game::self ().set (&qfields::ad_gib5mdl, game::Str (QSTR(68452, "progs/gib_dmclaw2.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib1mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib2mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib3mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib3mdl);
 	// precache_model (self.ad_gib4mdl);  // Always precache extra models
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib4mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib4mdl);
 	// precache_model (self.ad_gib5mdl);  // regardless if picked or not
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib5mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib5mdl);
 	// if (random() < 0.5) self.ad_gib1mdl = self.ad_gib4mdl;
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
@@ -1152,25 +1112,25 @@ void ad_monster_demon1 ()
 	// self.ad_idle_sound = "demon/idle1.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55576, "demon/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_pain_sound = "demon/dpain1.wav";
 	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55575, "demon/dpain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound ("demon/ddeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55572, "demon/ddeath.wav"));
+	bi::precache_sound (QSTRS(55572, "demon/ddeath.wav"));
 	// precache_sound ("demon/dhit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55573, "demon/dhit2.wav"));
+	bi::precache_sound (QSTRS(55573, "demon/dhit2.wav"));
 	// precache_sound ("demon/djump.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55574, "demon/djump.wav"));
+	bi::precache_sound (QSTRS(55574, "demon/djump.wav"));
 	// precache_sound ("weapons/sword1a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68693, "weapons/sword1a.wav"));
+	bi::precache_sound (QSTRS(68693, "weapons/sword1a.wav"));
 	// precache_sound ("weapons/sword1b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68694, "weapons/sword1b.wav"));
+	bi::precache_sound (QSTRS(68694, "weapons/sword1b.wav"));
 	// self.ad_sight_sound = "demon/sight2.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53632, "demon/sight2.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{

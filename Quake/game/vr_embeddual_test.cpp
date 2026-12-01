@@ -23,9 +23,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int sprintf = 65;
-constexpr int localcmd = 39;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -40,6 +37,7 @@ constexpr int VR_ED_Step = 4259;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -51,9 +49,7 @@ void VR_ED_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ED_Begin);
 	// VR_Test_BeginFlags("embeddual", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(59802, "embeddual");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(304543, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(59802, "embeddual"), G->TRUE_);
 	// vr_eh_home = VR_Player().origin;
 	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
@@ -65,8 +61,7 @@ void VR_ED_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(304552, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -162,12 +157,11 @@ void VR_ED_Next ()
 	I(OFS_PARM0) = QSTR(59803, "vr_flat_aim 0\n");
 	QCPP_BUILTIN(304601, 1, 39); // localcmd
 	// VR_ET_Clean();
-	QCPP_CALL(304602, 0, qct::VR_ET_Clean);
+	qc::VR_ET_Clean ();
 	// vr_et_case = vr_et_case + 1;
 	G->vr_et_case = G->vr_et_case + 1.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(304605, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -226,7 +220,7 @@ void VR_ED_Step ()
 		// vr_ed_swings = 0;
 		G->vr_ed_swings = 0.0f;
 		// setorigin(p, vr_eh_home);
-		QBUILTIN(qb::setorigin, p, G->vr_eh_home);
+		bi::setorigin (Ent (p), G->vr_eh_home);
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// p.ammo_shells = 50;
@@ -243,7 +237,7 @@ void VR_ED_Step ()
 		I(OFS_RETURN) = qc::VR_ED_HandName(gun);
 		t5 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_FlatPlay(p);
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(59805, "%s: case %g: the axe in the %s hand, the shotgun in the %s h..."), G->vr_test_tag, G->vr_et_case, t4, t5, F(OFS_RETURN))));
+		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(59805, "%s: case %g: the axe in the %s hand, the shotgun in the %s h..."), G->vr_test_tag, G->vr_et_case, t4, t5, F(OFS_RETURN)).bits ()));
 		// VR_ET_To(1);
 		qc::VR_ET_To(1.0f);
 		// return;
@@ -253,7 +247,7 @@ void VR_ED_Step ()
 	if ((G->vr_et_s == 1.0f) && (t > 0.600000024f))
 	{
 		// localcmd("vr_flat_route_probe\n");
-		QBUILTIN(qb::localcmd, QSTR(59806, "vr_flat_route_probe\n"));
+		bi::localcmd (QSTRS(59806, "vr_flat_route_probe\n"));
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// return;
@@ -272,7 +266,7 @@ void VR_ED_Step ()
 			t5 = !qc::VR_ED_Bit(16.0f);
 		}
 		t4 = t4 && t5;
-		QBUILTIN(qb::sprintf, QSTR(59807, "case %g, before: dual wielding, no hand on the gun, RMB not ..."), G->vr_et_case, G->vr_ed_bits);
+		bi::sprintf (QSTRS(59807, "case %g, before: dual wielding, no hand on the gun, RMB not ..."), G->vr_et_case, G->vr_ed_bits);
 		qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
@@ -299,7 +293,7 @@ void VR_ED_Step ()
 			if (G->vr_ed_swings >= 4.0f)
 			{
 				// VR_Test_Check(FALSE, sprintf("case %g: the axe's swing stays in the grunt, held (%g swings)", vr_et_case, vr_ed_swings));
-				QBUILTIN(qb::sprintf, QSTR(59808, "case %g: the axe's swing stays in the grunt, held (%g swings..."), G->vr_et_case, G->vr_ed_swings);
+				bi::sprintf (QSTRS(59808, "case %g: the axe's swing stays in the grunt, held (%g swings..."), G->vr_et_case, G->vr_ed_swings);
 				qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 				// VR_ED_Next();
 				qc::VR_ED_Next();
@@ -321,7 +315,7 @@ void VR_ED_Step ()
 			Ent (G->vr_et_m).set (&qfields::health, 1000.0f);
 			// localcmd(sprintf("vr_flat_punch %s\n", VR_ED_HandName(vr_ed_hand)));
 			I(OFS_RETURN) = qc::VR_ED_HandName(G->vr_ed_hand);
-			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(59809, "vr_flat_punch %s\n"), F(OFS_RETURN)));
+			bi::localcmd (bi::sprintf (QSTRS(59809, "vr_flat_punch %s\n"), F(OFS_RETURN)));
 			// vr_ed_swings = vr_ed_swings + 1;
 			G->vr_ed_swings = G->vr_ed_swings + 1.0f;
 			// vr_et_t0 = time;
@@ -338,10 +332,10 @@ void VR_ED_Step ()
 		// VR_Test_Check(w != world, sprintf("case %g: the axe stuck in the grunt, held by the %s hand (swing %g)", vr_et_case, VR_ED_HandName(vr_ed_hand), vr_ed_swings));
 		t4 = w != G->world.ofs ();
 		I(OFS_RETURN) = qc::VR_ED_HandName(G->vr_ed_hand);
-		QBUILTIN(qb::sprintf, QSTR(59810, "case %g: the axe stuck in the grunt, held by the %s hand (sw..."), G->vr_et_case, F(OFS_RETURN), G->vr_ed_swings);
+		bi::sprintf (QSTRS(59810, "case %g: the axe stuck in the grunt, held by the %s hand (sw..."), G->vr_et_case, F(OFS_RETURN), G->vr_ed_swings);
 		qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 		// localcmd("vr_flat_aim 1\n");
-		QBUILTIN(qb::localcmd, QSTR(59811, "vr_flat_aim 1\n"));
+		bi::localcmd (QSTRS(59811, "vr_flat_aim 1\n"));
 		// VR_ET_To(5);
 		qc::VR_ET_To(5.0f);
 		// return;
@@ -351,7 +345,7 @@ void VR_ED_Step ()
 	if ((G->vr_et_s == 5.0f) && (t > 0.5f))
 	{
 		// localcmd("vr_flat_route_probe\n");
-		QBUILTIN(qb::localcmd, QSTR(59806, "vr_flat_route_probe\n"));
+		bi::localcmd (QSTRS(59806, "vr_flat_route_probe\n"));
 		// VR_ET_To(6);
 		qc::VR_ET_To(6.0f);
 		// return;
@@ -376,16 +370,16 @@ void VR_ED_Step ()
 		t4 = (w != G->world.ofs ()) && onBlade;
 		// VR_ED_HandName(vr_ed_hand), w != world, onBlade));
 		I(OFS_RETURN) = qc::VR_ED_HandName(G->vr_ed_hand);
-		QBUILTIN(qb::sprintf, QSTR(59812, "case %g, embedded: the %s hand is drawn on the blade it hold..."), G->vr_et_case, F(OFS_RETURN), float(w != G->world.ofs ()), onBlade);
+		bi::sprintf (QSTRS(59812, "case %g, embedded: the %s hand is drawn on the blade it hold..."), G->vr_et_case, F(OFS_RETURN), float(w != G->world.ofs ()), onBlade);
 		qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 		// VR_Test_Check(!VR_ED_Bit(256) && !VRGet2HAiming(p), sprintf("case %g, embedded: the gun stays one-handed, no hand on it (bits %g, 2H aiming %g)", vr_et_case, vr
 		t4 = !qc::VR_ED_Bit(256.0f) && !(!(!(float)((int)E(p)->vrbits0 & (int)G->FL_MONSTER_)));
 		t11 = !(!(float)((int)E(p)->vrbits0 & (int)G->FL_MONSTER_));
-		QBUILTIN(qb::sprintf, QSTR(59813, "case %g, embedded: the gun stays one-handed, no hand on it (..."), G->vr_et_case, G->vr_ed_bits, t11);
+		bi::sprintf (QSTRS(59813, "case %g, embedded: the gun stays one-handed, no hand on it (..."), G->vr_et_case, G->vr_ed_bits, t11);
 		qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 		// VR_Test_Check(!VR_ED_Bit(32) && !VR_ED_Bit(16), sprintf("case %g, embedded: the ironsight refused though asked for, RMB not its (bits %g)", vr_et_case, vr_ed_bi
 		t4 = !qc::VR_ED_Bit(32.0f) && !qc::VR_ED_Bit(16.0f);
-		QBUILTIN(qb::sprintf, QSTR(59814, "case %g, embedded: the ironsight refused though asked for, R..."), G->vr_et_case, G->vr_ed_bits);
+		bi::sprintf (QSTRS(59814, "case %g, embedded: the ironsight refused though asked for, R..."), G->vr_et_case, G->vr_ed_bits);
 		qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 		// VR_Test_Check(VR_ED_Bit(1) && VR_ED_Bit(8), sprintf("case %g, embedded: each mouse button its own hand's, LMB the main, RMB the off (bits %g)", vr_et_case, vr_e
 		t4 = qc::VR_ED_Bit(1.0f);
@@ -394,7 +388,7 @@ void VR_ED_Step ()
 			F(OFS_RETURN) = qc::VR_ED_Bit(8.0f);
 		}
 		t4 = t4 && F(OFS_RETURN);
-		QBUILTIN(qb::sprintf, QSTR(59815, "case %g, embedded: each mouse button its own hand's, LMB the..."), G->vr_et_case, G->vr_ed_bits);
+		bi::sprintf (QSTRS(59815, "case %g, embedded: each mouse button its own hand's, LMB the..."), G->vr_et_case, G->vr_ed_bits);
 		qc::VR_Test_Check(t4, QI(F(OFS_RETURN)));
 		// if(w != world)
 		if (w != G->world.ofs ())
@@ -423,7 +417,7 @@ void VR_ED_Step ()
 	if ((G->vr_et_s == 7.0f) && (t > 0.800000012f))
 	{
 		// localcmd("vr_flat_route_probe\n");
-		QBUILTIN(qb::localcmd, QSTR(59806, "vr_flat_route_probe\n"));
+		bi::localcmd (QSTRS(59806, "vr_flat_route_probe\n"));
 		// VR_ET_To(8);
 		qc::VR_ET_To(8.0f);
 		// return;
@@ -441,7 +435,7 @@ void VR_ED_Step ()
 			t14 = ((E(p)->weapon * (G->vr_ed_hand != G->cVR_OffHand)) + (E(p)->weapon2 * (G->vr_ed_hand == G->cVR_OffHand))) == 2.0f;
 			t14 = t14 && (w == G->world.ofs ());
 			t19 = G->vr_ed_hand == G->cVR_OffHand;
-			QBUILTIN(qb::sprintf, QSTR(59818, "case 0, pulled out: the axe is in the main hand again (weapo..."), (E(p)->weapon * (G->vr_ed_hand != G->cVR_OffHand)) + (E(p)->weapon2 * t19));
+			bi::sprintf (QSTRS(59818, "case 0, pulled out: the axe is in the main hand again (weapo..."), (E(p)->weapon * (G->vr_ed_hand != G->cVR_OffHand)) + (E(p)->weapon2 * t19));
 			qc::VR_Test_Check(t14, QI(F(OFS_RETURN)));
 			// VR_Test_Check(!VR_ED_Bit(256) && !VR_ED_Bit(32) && !VR_ED_Bit(16), sprintf("case 0, pulled out: dual wielding again, no hand on the gun, no ironsight (bits %g)"
 			t14 = !qc::VR_ED_Bit(256.0f);
@@ -450,7 +444,7 @@ void VR_ED_Step ()
 				t19 = !qc::VR_ED_Bit(32.0f);
 			}
 			t14 = (t14 && t19) && !qc::VR_ED_Bit(16.0f);
-			QBUILTIN(qb::sprintf, QSTR(59819, "case 0, pulled out: dual wielding again, no hand on the gun,..."), G->vr_ed_bits);
+			bi::sprintf (QSTRS(59819, "case 0, pulled out: dual wielding again, no hand on the gun,..."), G->vr_ed_bits);
 			qc::VR_Test_Check(t14, QI(F(OFS_RETURN)));
 			// else
 			// VR_Test_Check(w == world && VRIsHandWeaponless(p, vr_ed_hand) && vr_et_w != world && vr_et_w.vr_stick_kind != 0,
@@ -471,7 +465,7 @@ void VR_ED_Step ()
 			{
 				t25 = E(G->vr_et_w)->vr_stick_kind != 0.0f;
 			}
-			QBUILTIN(qb::sprintf, QSTR(59820, "case 1, let go: the off hand is empty, the axe still in the ..."), float(t24 && t25));
+			bi::sprintf (QSTRS(59820, "case 1, let go: the off hand is empty, the axe still in the ..."), float(t24 && t25));
 			qc::VR_Test_Check(t14, QI(F(OFS_RETURN)));
 			// VR_Test_Check(VR_ED_Bit(256) && VR_ED_Bit(32), sprintf("case 1, let go: the free hand goes onto the gun, the ironsight asked for comes up (bits %g)", vr_ed_bits
 			t14 = qc::VR_ED_Bit(256.0f);
@@ -480,7 +474,7 @@ void VR_ED_Step ()
 				F(OFS_RETURN) = qc::VR_ED_Bit(32.0f);
 			}
 			t14 = t14 && F(OFS_RETURN);
-			QBUILTIN(qb::sprintf, QSTR(59821, "case 1, let go: the free hand goes onto the gun, the ironsig..."), G->vr_ed_bits);
+			bi::sprintf (QSTRS(59821, "case 1, let go: the free hand goes onto the gun, the ironsig..."), G->vr_ed_bits);
 			qc::VR_Test_Check(t14, QI(F(OFS_RETURN)));
 			// VR_ED_Next();
 		}

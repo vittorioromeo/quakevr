@@ -18,8 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
-constexpr int nextent = 41;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -39,6 +37,7 @@ constexpr int cu_target_fogblend = 22696;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -56,8 +55,7 @@ void cu_fog_fixKeys ()
 	if (qveq(self->fog_color, G->VEC_ORIGIN_))
 	{
 		// self.fog_density = cu_zeroconvertdefault(self.fog_density, -1);
-		F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->fog_density, -1.0f);
-		self.set (&qfields::fog_density, F(OFS_RETURN));
+		self.set (&qfields::fog_density, qc::cu_zeroconvertdefault(self->fog_density, -1.0f));
 		// else
 		// if (self.fog_density <= 0)
 	}
@@ -70,8 +68,7 @@ void cu_fog_fixKeys ()
 	if (qveq(self->cu_fog_color2, G->VEC_ORIGIN_))
 	{
 		// self.cu_fog_density2 = cu_zeroconvertdefault(self.cu_fog_density2, -1);
-		F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->cu_fog_density2, -1.0f);
-		self.set (&qfields::cu_fog_density2, F(OFS_RETURN));
+		self.set (&qfields::cu_fog_density2, qc::cu_zeroconvertdefault(self->cu_fog_density2, -1.0f));
 		// else
 		// if (self.cu_fog_density2 <= 0)
 	}
@@ -108,11 +105,9 @@ void cu_fog_fixKeys ()
 		self.set (&qfields::cu_fog_color2, self->cu_fog_color2 * 0.00392156886f);
 	}
 	// self.cu_fog_sky = cu_zeroconvertdefault(self.cu_fog_sky, -1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->cu_fog_sky, -1.0f);
-	self.set (&qfields::cu_fog_sky, F(OFS_RETURN));
+	self.set (&qfields::cu_fog_sky, qc::cu_zeroconvertdefault(self->cu_fog_sky, -1.0f));
 	// self.cu_fog_sky2 = cu_zeroconvertdefault(self.cu_fog_sky2, -1);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->cu_fog_sky2, -1.0f);
-	self.set (&qfields::cu_fog_sky2, F(OFS_RETURN));
+	self.set (&qfields::cu_fog_sky2, qc::cu_zeroconvertdefault(self->cu_fog_sky2, -1.0f));
 	// }
 }
 
@@ -267,7 +262,7 @@ void cu_fog_setFromEnt (int cu_client, int cu_fogger)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_setFromEnt);
 	// dprint("setting fog values\n");
-	QBUILTIN(qb::dprint, QSTR(76021, "setting fog values\n"));
+	bi::dprint (QSTRS(76021, "setting fog values\n"));
 	// if (cu_fogger.fog_density == -1 && cu_fogger.cu_fog_sky == -1)
 	if (E(cu_fogger)->fog_density == -1.0f && E(cu_fogger)->cu_fog_sky == -1.0f)
 	{
@@ -535,8 +530,7 @@ void cu_target_fogblend_use ()
 	const Ent self = game::self ();
 	int t0;
 	// self.enemy = cu_SUB_PlayerizeActivator();
-	I(OFS_RETURN) = qc::cu_SUB_PlayerizeActivator();
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, game::Ent (qc::cu_SUB_PlayerizeActivator()));
 	// if (!(self.spawnflags & 1))
 	if (!QI((float)((int)self->spawnflags & (int)1.0f)))
 	{
@@ -668,7 +662,7 @@ void cu_fog_blendTimeThink ()
 		if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 		{
 			// cu_pl = nextent(world);
-			cu_pl = QBUILTINI(qb::nextent, G->world);
+			cu_pl = bi::nextent (G->world).ofs ();
 			// while (cu_pl.flags & cu_FL_CLIENT)
 			for (;;)
 			{
@@ -677,7 +671,7 @@ void cu_fog_blendTimeThink ()
 				// cu_fog_set(cu_pl, cu_ldensity, cu_lcolor, cu_lsky);
 				qc::cu_fog_set(cu_pl, cu_ldensity, cu_lcolor, cu_lsky);
 				// cu_pl = nextent(cu_pl);
-				cu_pl = QBUILTINI(qb::nextent, cu_pl);
+				cu_pl = bi::nextent (Ent (cu_pl)).ofs ();
 			}
 			// }
 		}

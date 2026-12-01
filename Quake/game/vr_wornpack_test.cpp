@@ -25,25 +25,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int strcat = 9630;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int vectoyaw = 12;
-constexpr int nextent = 41;
-constexpr int canragdoll = 159;
-constexpr int sprintf = 65;
-constexpr int ftos = 23;
-constexpr int cvar_set = 49;
-constexpr int limbpiece = 187;
-constexpr int traceline = 15;
-constexpr int ragdollbone = 176;
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int isragdoll = 149;
-constexpr int localcmd = 39;
-constexpr int weapondrawnpose = 95;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -80,6 +61,8 @@ constexpr int VR_WornPack_TestFrame = 20849;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -135,7 +118,7 @@ int VR_WPT_FitCvar (int which)
 		}
 		ternary = ternary_77501;
 	}
-	return QBUILTINI(qb::strcat, ternary, which);
+	return bi::strcat (Str (ternary), Str (which)).id ();
 }
 
 // vr_wornpack_test.qc:49
@@ -147,7 +130,7 @@ int VR_WPT_SpawnKind (int p, float kind, float wid, float side, float ahead, flo
 	int oldself, g_;
 	glm::vec3 fw, v0;
 	// makevectors(p.angles);
-	QBUILTIN(qb::makevectors, E(p)->angles);
+	bi::makevectors (E(p)->angles);
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// fw_z = 0;
@@ -157,13 +140,12 @@ int VR_WPT_SpawnKind (int p, float kind, float wid, float side, float ahead, flo
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = Ent (QBUILTINI(qb::spawn));
+	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, p.origin + fw * ahead + v_right * side);
 	v0 = E(p)->origin + (fw * ahead);
-	QBUILTIN(qb::setorigin, G->self, v0 + (G->v_right * side));
+	bi::setorigin (G->self, v0 + (G->v_right * side));
 	// self.angles_y = vectoyaw(p.origin - self.origin) + (away ? 180 : 0);
-	QBUILTIN(qb::vectoyaw, E(p)->origin - E(G->self)->origin);
-	t2 = F(OFS_RETURN);
+	t2 = bi::vectoyaw (E(p)->origin - E(G->self)->origin);
 	if (away != 0.0f)
 	{
 		ternary = 180.0f;
@@ -212,7 +194,7 @@ float VR_WPT_Loose ()
 	// float n = 0;
 	n = 0.0f;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -226,7 +208,7 @@ float VR_WPT_Loose ()
 		}
 		n = n + (QF(t0) && QF(t1));
 		// e = nextent(e);
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// return n;
@@ -292,7 +274,7 @@ void VR_WPT_End ()
 	// vr_wpt_state = 0;
 	G->vr_wpt_state = 0.0f;
 	// VR_Test_Verdict();
-	QCPP_CALL(702559, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// };
 }
 
@@ -303,10 +285,10 @@ void VR_WPT_KnockDown (int g_, int p, float speed)
 	const FnFrame frame (fnum::VR_WPT_KnockDown);
 	glm::vec3 away, v0;
 	// if(!canragdoll(g) || !VR_Knockdown_MakeRoom(g))
-	if (!QBUILTINF(qb::canragdoll, g_) || !qc::VR_Knockdown_MakeRoom(g_))
+	if (!bi::canragdoll (Ent (g_)) || !qc::VR_Knockdown_MakeRoom(g_))
 	{
 		// VR_Test_Check(FALSE, sprintf("%s can be knocked down", g.netname));
-		QBUILTIN(qb::sprintf, QSTR(72505, "%s can be knocked down"), E(g_)->netname.bits ());
+		bi::sprintf (QSTRS(72505, "%s can be knocked down"), E(g_)->netname.bits ());
 		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 		// return;
 		return;
@@ -341,14 +323,13 @@ void VR_WPT_Begin (int p)
 	// vr_wpt_old_debug = cvar_hget(cvarh_vr_worn_backpack_debug);
 	G->vr_wpt_old_debug = qbi::cvar_hget(G->cvarh_vr_worn_backpack_debug);
 	// cvar_set("vr_worn_backpack_debug", ftos(max(1, vr_wpt_old_debug)));
-	QBUILTIN(qb::ftos, qbi::max_(1.0f, G->vr_wpt_old_debug));
-	QBUILTIN(qb::cvar_set, QSTR(53397, "vr_worn_backpack_debug"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(53397, "vr_worn_backpack_debug"), Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_wpt_old_debug)).bits ())));
 	// vr_wpt_e = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_SHOTGUN, 60, 120, FALSE); // (the loot's control: an enforcer drops its own)
 	G->vr_wpt_e = Ent (qc::VR_WPT_SpawnKind(p, G->TRUE_, 4.0f, 60.0f, 120.0f, G->cVR_OffHand));
 	// cvar_set("vr_worn_backpack_pool", "30");
-	QBUILTIN(qb::cvar_set, QSTR(53417, "vr_worn_backpack_pool"), QSTR(60446, "30"));
+	bi::cvar_set (QSTRS(53417, "vr_worn_backpack_pool"), QSTRS(60446, "30"));
 	// cvar_set("vr_worn_backpack_hit_roll", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53407, "vr_worn_backpack_hit_roll"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(53407, "vr_worn_backpack_hit_roll"), QSTRS(53525, "0"));
 	// vr_wpt_a = VR_WPT_Spawn(p, WID_SHOTGUN, -60, 120, TRUE);
 	G->vr_wpt_a = Ent (qc::VR_WPT_Spawn(p, 4.0f, -60.0f, 120.0f, G->TRUE_));
 	// vr_wpt_b = VR_WPT_Spawn(p, WID_SHOTGUN, 35, 70, FALSE);
@@ -401,22 +382,22 @@ void VR_WPT_Shot (int g_, int p, float d)
 	float t0;
 	glm::vec3 mid;
 	// makevectors([0, g.angles_y, 0]);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 	// vector mid = limbpiece(g, 0, 22);
-	mid = QBUILTINV(qb::limbpiece, g_, 0.0f, 22.0f);
+	mid = bi::limbpiece (Ent (g_), 0.0f, 22.0f);
 	// traceline(mid - v_forward * 24, mid + v_forward * 20, MOVE_HITMODEL, p);
-	QBUILTIN(qb::traceline, mid - (G->v_forward * 24.0f), mid + (G->v_forward * 20.0f), G->FL_ONGROUND_, p);
+	bi::traceline (mid - (G->v_forward * 24.0f), mid + (G->v_forward * 20.0f), G->FL_ONGROUND_, Ent (p));
 	// VR_Test_Check(trace_ent == g && ragdollbone(g, trace_endpos, QVR_WORNPACK_AT) <= VR_WP_SHOT_REACH,
 	t0 = G->trace_ent.ofs () == g_;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::ragdollbone, g_, G->trace_endpos, G->QVR_WORNPACK_AT_);
+		bi::ragdollbone (Ent (g_), G->trace_endpos, G->QVR_WORNPACK_AT_);
 		t1 = F(OFS_RETURN) <= G->VR_MELEE_RELOAD_FROM_;
 	}
 	t0 = t0 && t1;
 	// ragdollbone(g, trace_endpos, QVR_WORNPACK_AT)));
-	QBUILTIN(qb::ragdollbone, g_, G->trace_endpos, G->QVR_WORNPACK_AT_);
-	QBUILTIN(qb::sprintf, QSTR(72513, "a shot from behind meets %s's pack (met %s, %.2f units off i..."), E(g_)->netname.bits (), E(G->trace_ent)->classname.bits (), F(OFS_RETURN));
+	bi::ragdollbone (Ent (g_), G->trace_endpos, G->QVR_WORNPACK_AT_);
+	bi::sprintf (QSTRS(72513, "a shot from behind meets %s's pack (met %s, %.2f units off i..."), E(g_)->netname.bits (), E(G->trace_ent)->classname.bits (), F(OFS_RETURN));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Hit_SetZone(g, 0, trace_endpos);
 	qc::VR_Hit_SetZone(g_, 0.0f, G->trace_endpos);
@@ -493,18 +474,18 @@ void VR_WPT_Standing (int p)
 		t1 = QI(!E(G->vr_wpt_u)->vr_wp_had);
 	}
 	t0 = t0 && QF(t1);
-	QBUILTIN(qb::sprintf, QSTR(72514, "A (a gun) wears a pack (worn %g, state %g); S (a sword) and ..."), E(a)->vr_wp_worn, E(pk)->vr_wp_state);
+	bi::sprintf (QSTRS(72514, "A (a gun) wears a pack (worn %g, state %g); S (a sword) and ..."), E(a)->vr_wp_worn, E(pk)->vr_wp_state);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// vector mid = limbpiece(a, 0, 22);
-	mid = QBUILTINV(qb::limbpiece, a, 0.0f, 22.0f);
+	mid = bi::limbpiece (Ent (a), 0.0f, 22.0f);
 	// makevectors([0, a.angles_y, 0]);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(a)->angles.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(a)->angles.y);
 	// float back = (mid - a.origin) * v_forward;
 	back = qdot(mid - E(a)->origin, G->v_forward);
 	// float up = mid_z - a.origin_z;
 	up = mid.z - E(a)->origin.z;
 	// vector packExt = limbpiece(a, 0, 23);
-	packExt = QBUILTINV(qb::limbpiece, a, 0.0f, 23.0f);
+	packExt = bi::limbpiece (Ent (a), 0.0f, 23.0f);
 	// float rear = back - fabs(v_forward_x) * packExt_x - fabs(v_forward_y) * packExt_y;
 	t0 = qbi::fabs(G->v_forward.x) * packExt.x;
 	t0 = back - t0;
@@ -518,13 +499,13 @@ void VR_WPT_Standing (int p)
 	if (QI(t0))
 	{
 		v0 = E(pk)->origin;
-		t1 = QI(qbi::vlen(v0 - QBUILTINV(qb::limbpiece, a, 0.0f, 20.0f)) < 3.0f);
+		t1 = QI(qbi::vlen(v0 - bi::limbpiece (Ent (a), 0.0f, 20.0f)) < 3.0f);
 	}
 	t0 = t0 && QF(t1);
 	// vlen(pk.origin - limbpiece(a, 0, 20))));
 	v0 = E(pk)->origin;
-	F(OFS_RETURN) = qbi::vlen(v0 - QBUILTINV(qb::limbpiece, a, 0.0f, 20.0f));
-	QBUILTIN(qb::sprintf, QSTR(72515, "on its back: its rear %.1f units behind its middle (its own ..."), rear, back, up, F(OFS_RETURN));
+	F(OFS_RETURN) = qbi::vlen(v0 - bi::limbpiece (Ent (a), 0.0f, 20.0f));
+	bi::sprintf (QSTRS(72515, "on its back: its rear %.1f units behind its middle (its own ..."), rear, back, up, F(OFS_RETURN));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(pk.solid == SOLID_NOT && !(pk.flags & FL_FORCEGRABBABLE) && !(pk.flags & FL_ITEM) &&
 	t0 = E(pk)->solid == G->cVR_OffHand;
@@ -572,25 +553,21 @@ void VR_WPT_Standing (int p)
 	// float upWas = VR_WPT_FitNow(cvarh_vr_worn_backpack_grunt_z, cvarh_vr_worn_backpack_knight_z, cvarh_vr_worn_backpack_dknight_z);
 	upWas = qc::VR_WPT_FitNow(G->cvarh_vr_worn_backpack_grunt_z, G->cvarh_vr_worn_backpack_knight_z, G->cvarh_vr_worn_backpack_dknight_z);
 	// cvar_set(otherName, ftos(otherWas + 5));
-	QBUILTIN(qb::ftos, otherWas + 5.0f);
-	QBUILTIN(qb::cvar_set, otherName, F(OFS_RETURN));
+	bi::cvar_set (Str (otherName), Str (QI (bi::ftos (otherWas + 5.0f).bits ())));
 	// vector atOther = limbpiece(a, 0, 22);
-	atOther = QBUILTINV(qb::limbpiece, a, 0.0f, 22.0f);
+	atOther = bi::limbpiece (Ent (a), 0.0f, 22.0f);
 	// float upOther = atOther_z;
 	upOther = atOther.z;
 	// cvar_set(otherName, ftos(otherWas));
-	QBUILTIN(qb::ftos, otherWas);
-	QBUILTIN(qb::cvar_set, otherName, F(OFS_RETURN));
+	bi::cvar_set (Str (otherName), Str (QI (bi::ftos (otherWas).bits ())));
 	// cvar_set(upName, ftos(upWas + 4));
-	QBUILTIN(qb::ftos, upWas + 4.0f);
-	QBUILTIN(qb::cvar_set, upName, F(OFS_RETURN));
+	bi::cvar_set (Str (upName), Str (QI (bi::ftos (upWas + 4.0f).bits ())));
 	// vector atMine = limbpiece(a, 0, 22);
-	atMine = QBUILTINV(qb::limbpiece, a, 0.0f, 22.0f);
+	atMine = bi::limbpiece (Ent (a), 0.0f, 22.0f);
 	// float upMine = atMine_z;
 	upMine = atMine.z;
 	// cvar_set(upName, ftos(upWas));
-	QBUILTIN(qb::ftos, upWas);
-	QBUILTIN(qb::cvar_set, upName, F(OFS_RETURN));
+	bi::cvar_set (Str (upName), Str (QI (bi::ftos (upWas).bits ())));
 	// VR_Test_Check(fabs(upOther - up0) < 0.01 && upMine - up0 > 3 && upMine - up0 < 5, sprintf("its kind's Up 4 moves the pack %.2f up at once; another kind's 5 move
 	t0 = qbi::fabs(upOther - up0) < 0.00999999978f;
 	if (QI(t0))
@@ -604,7 +581,7 @@ void VR_WPT_Standing (int p)
 	}
 	t0 = t0 && QF(t1);
 	// upMine - up0, upOther - up0));
-	QBUILTIN(qb::sprintf, QSTR(72517, "its kind's Up 4 moves the pack %.2f up at once; another kind..."), upMine - up0, upOther - up0);
+	bi::sprintf (QSTRS(72517, "its kind's Up 4 moves the pack %.2f up at once; another kind..."), upMine - up0, upOther - up0);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// float r0 = a.vr_ag_reserve;
 	r0 = E(a)->vr_ag_reserve;
@@ -615,8 +592,8 @@ void VR_WPT_Standing (int p)
 	// VR_Test_Check(pk.vr_wp_state == VR_WP_WORN, sprintf("a hit on its chest leaves the pack on (%g units from it)",
 	t0 = E(pk)->vr_wp_state == G->TRUE_;
 	// ragdollbone(a, a.origin + v_forward * 12 + '0 0 18', QVR_WORNPACK_AT)));
-	QBUILTIN(qb::ragdollbone, a, (E(a)->origin + (G->v_forward * 12.0f)) + glm::vec3(0.0f, 0.0f, 18.0f), G->QVR_WORNPACK_AT_);
-	QBUILTIN(qb::sprintf, QSTR(72518, "a hit on its chest leaves the pack on (%g units from it)"), F(OFS_RETURN));
+	bi::ragdollbone (Ent (a), (E(a)->origin + (G->v_forward * 12.0f)) + glm::vec3(0.0f, 0.0f, 18.0f), G->QVR_WORNPACK_AT_);
+	bi::sprintf (QSTRS(72518, "a hit on its chest leaves the pack on (%g units from it)"), F(OFS_RETURN));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// float fitYaw = VR_WPT_FitNow(cvarh_vr_worn_backpack_grunt_yaw, cvarh_vr_worn_backpack_knight_yaw, cvarh_vr_worn_backpack_dknight_yaw);
 	fitYaw = qc::VR_WPT_FitNow(G->cvarh_vr_worn_backpack_grunt_yaw, G->cvarh_vr_worn_backpack_knight_yaw, G->cvarh_vr_worn_backpack_dknight_yaw);
@@ -650,7 +627,7 @@ void VR_WPT_Standing (int p)
 	}
 	t0 = t0 && QF(t1);
 	// pk.angles_x, fitPitch, pk.angles_z));
-	QBUILTIN(qb::sprintf, QSTR(72519, "on its back as its fit says, turned with it: yaw %.1f off it..."), dyaw, fitYaw, E(pk)->angles.x, fitPitch, E(pk)->angles.z);
+	bi::sprintf (QSTRS(72519, "on its back as its fit says, turned with it: yaw %.1f off it..."), dyaw, fitYaw, E(pk)->angles.x, fitPitch, E(pk)->angles.z);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(sz_x < 17 && sz_y < 17 && sz_z < 20 && sz_z > 10, sprintf("its box round its model as turned: %.1f x %.1f x %.1f",
 	t0 = (sz.x < 17.0f) && (sz.y < 17.0f);
@@ -658,7 +635,7 @@ void VR_WPT_Standing (int p)
 	t1 = QI(sz.z > 10.0f);
 	t0 = t0 && QF(t1);
 	// sz_x, sz_y, sz_z));
-	QBUILTIN(qb::sprintf, QSTR(72520, "its box round its model as turned: %.1f x %.1f x %.1f"), sz.x, sz.y, sz.z);
+	bi::sprintf (QSTRS(72520, "its box round its model as turned: %.1f x %.1f x %.1f"), sz.x, sz.y, sz.z);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// float onIn = 0;
 	onIn = 0.0f;
@@ -669,7 +646,7 @@ void VR_WPT_Standing (int p)
 	// float y = -14;
 	y = -14.0f;
 	// makevectors([0, a.angles_y, 0]);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(a)->angles.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(a)->angles.y);
 	// while(y <= 14)
 	for (;;)
 	{
@@ -689,19 +666,18 @@ void VR_WPT_Standing (int p)
 			frame.loop ();
 			if (!(k <= 120.0f)) break;
 			// near = min(near, ragdollbone(a, st + v_forward * k, QVR_WORNPACK_AT));
-			QBUILTIN(qb::ragdollbone, a, st + (G->v_forward * k), G->QVR_WORNPACK_AT_);
-			near_ = qbi::min_(near_, F(OFS_RETURN));
+			near_ = qbi::min_(near_, bi::ragdollbone (Ent (a), st + (G->v_forward * k), G->QVR_WORNPACK_AT_));
 			// k = k + 0.5;
 			k = k + 0.5f;
 		}
 		// }
 		// traceline(st, en, MOVE_HITMODEL, p);
-		QBUILTIN(qb::traceline, st, en, G->FL_ONGROUND_, p);
+		bi::traceline (st, en, G->FL_ONGROUND_, Ent (p));
 		// float onPack = trace_ent == a && ragdollbone(a, trace_endpos, QVR_WORNPACK_AT) <= VR_WP_SHOT_REACH;
 		t0 = G->trace_ent.ofs () == a;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::ragdollbone, a, G->trace_endpos, G->QVR_WORNPACK_AT_);
+			bi::ragdollbone (Ent (a), G->trace_endpos, G->QVR_WORNPACK_AT_);
 			t1 = QI(F(OFS_RETURN) <= G->VR_MELEE_RELOAD_FROM_);
 		}
 		onPack = t0 && QF(t1);
@@ -727,8 +703,8 @@ void VR_WPT_Standing (int p)
 		if (wrong != 0.0f)
 		{
 			// ragdollbone(a, trace_endpos, QVR_WORNPACK_AT)));
-			QBUILTIN(qb::ragdollbone, a, G->trace_endpos, G->QVR_WORNPACK_AT_);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(72521, "wornpack: shot %g units across: %.2f from the box, met %s %...."), y, near_, E(G->trace_ent)->classname.bits (), F(OFS_RETURN)));
+			bi::ragdollbone (Ent (a), G->trace_endpos, G->QVR_WORNPACK_AT_);
+			bi::dprint (bi::sprintf (QSTRS(72521, "wornpack: shot %g units across: %.2f from the box, met %s %...."), y, near_, E(G->trace_ent)->classname.bits (), F(OFS_RETURN)));
 		}
 		// if(near <= 0)
 		if (near_ <= 0.0f)
@@ -754,7 +730,7 @@ void VR_WPT_Standing (int p)
 	t1 = QI(onIn >= 6.0f);
 	t0 = (bad == 0.0f) && QF(t1);
 	// offOut, bad));
-	QBUILTIN(qb::sprintf, QSTR(72522, "shots across it meet the pack's box only: %g on it, %g past ..."), onIn, offOut, bad);
+	bi::sprintf (QSTRS(72522, "shots across it meet the pack's box only: %g on it, %g past ..."), onIn, offOut, bad);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// vr_wpt_rips0 = vr_wp_rips;
 	G->vr_wpt_rips0 = G->vr_wp_rips;
@@ -784,14 +760,14 @@ void VR_WPT_Standing (int p)
 	}
 	t0 = t0 && QF(t1);
 	// dmg0, a.enemy.classname));
-	QBUILTIN(qb::sprintf, QSTR(72523, "a hit of 12 on the pack counts its damage (%g of 30; %g befo..."), E(pk)->vr_wp_dmg, dmg0, E(E(a)->enemy)->classname.bits ());
+	bi::sprintf (QSTRS(72523, "a hit of 12 on the pack counts its damage (%g of 30; %g befo..."), E(pk)->vr_wp_dmg, dmg0, E(E(a)->enemy)->classname.bits ());
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// float d1 = pk.vr_wp_dmg;
 	d1 = E(pk)->vr_wp_dmg;
 	// entity blast = spawn();
-	blast = QBUILTINI(qb::spawn);
+	blast = bi::spawn ().ofs ();
 	// setorigin(blast, a.origin + v_right * 40);
-	QBUILTIN(qb::setorigin, blast, E(a)->origin + (G->v_right * 40.0f));
+	bi::setorigin (Ent (blast), E(a)->origin + (G->v_right * 40.0f));
 	// VR_Hit_BeginAs(QVR_HITKIND_SPLASH, FALSE);
 	qc::VR_Hit_BeginAs(G->QVR_HS_RIGHT_HIP_HOLSTER_, G->cVR_OffHand);
 	// T_Damage(a, blast, p, 8);
@@ -804,7 +780,7 @@ void VR_WPT_Standing (int p)
 	t0 = (E(pk)->vr_wp_state == G->TRUE_) && (d2 > d1);
 	t1 = QI(d2 < 30.0f);
 	t0 = t0 && QF(t1);
-	QBUILTIN(qb::sprintf, QSTR(72524, "an explosion's damage counts (%g of 30)"), d2);
+	bi::sprintf (QSTRS(72524, "an explosion's damage counts (%g of 30)"), d2);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// blast.classname = "vr_adpoison";
 	Ent (blast).set (&qfields::classname, game::Str (QSTR(70635, "vr_adpoison")));
@@ -817,7 +793,7 @@ void VR_WPT_Standing (int p)
 		t1 = QI(E(pk)->vr_wp_dmg == d2);
 	}
 	t0 = t0 && QF(t1);
-	QBUILTIN(qb::sprintf, QSTR(72525, "poison doesn't (%g of 30)"), E(pk)->vr_wp_dmg);
+	bi::sprintf (QSTRS(72525, "poison doesn't (%g of 30)"), E(pk)->vr_wp_dmg);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// blast.classname = "vr_adflame";
 	Ent (blast).set (&qfields::classname, game::Str (QSTR(70654, "vr_adflame")));
@@ -828,7 +804,7 @@ void VR_WPT_Standing (int p)
 	// VR_Hit_End();
 	qc::VR_Hit_End();
 	// remove(blast);
-	QBUILTIN(qb::remove, blast);
+	bi::remove (Ent (blast));
 	// VR_Test_Check(pk.vr_wp_state == VR_WP_OFF && vr_wp_rips == vr_wpt_rips0 + 1 && vr_wp_rip_why == "fire" &&
 	t0 = E(pk)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	if (QI(t0))
@@ -851,7 +827,7 @@ void VR_WPT_Standing (int p)
 	}
 	t0 = t0 && QF(t1);
 	// sprintf("the flamethrower's fire takes it to the pool: torn off (%s, %g), takeable now", vr_wp_rip_why, pk.vr_wp_dmg));
-	QBUILTIN(qb::sprintf, QSTR(72526, "the flamethrower's fire takes it to the pool: torn off (%s, ..."), G->vr_wp_rip_why, E(pk)->vr_wp_dmg);
+	bi::sprintf (QSTRS(72526, "the flamethrower's fire takes it to the pool: torn off (%s, ..."), G->vr_wp_rip_why, E(pk)->vr_wp_dmg);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(r0 > 0 && a.vr_ag_reserve == 0 && pk.ammo_shells >= r0 + s0, sprintf("its spare rounds went with it: reserve %g -> %g, the pack's shells %g",
 	t0 = r0 > 0.0f;
@@ -866,7 +842,7 @@ void VR_WPT_Standing (int p)
 	}
 	t0 = t0 && QF(t1);
 	// r0, a.vr_ag_reserve, pk.ammo_shells));
-	QBUILTIN(qb::sprintf, QSTR(72527, "its spare rounds went with it: reserve %g -> %g, the pack's ..."), r0, E(a)->vr_ag_reserve, E(pk)->ammo_shells);
+	bi::sprintf (QSTRS(72527, "its spare rounds went with it: reserve %g -> %g, the pack's ..."), r0, E(a)->vr_ag_reserve, E(pk)->ammo_shells);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// float rg = vr_wpt_g.vr_ag_reserve;
 	rg = E(G->vr_wpt_g)->vr_ag_reserve;
@@ -888,14 +864,14 @@ void VR_WPT_Standing (int p)
 	}
 	t0 = t0 && QF(t1);
 	// vr_wp_rip_why, rg, vr_wpt_g.vr_wp_pack.ammo_nails));
-	QBUILTIN(qb::sprintf, QSTR(72528, "a shot of 35 on it takes G's pack off (%s; its reserve %g in..."), G->vr_wp_rip_why, rg, E(E(G->vr_wpt_g)->vr_wp_pack)->ammo_nails);
+	bi::sprintf (QSTRS(72528, "a shot of 35 on it takes G's pack off (%s; its reserve %g in..."), G->vr_wp_rip_why, rg, E(E(G->vr_wpt_g)->vr_wp_pack)->ammo_nails);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// entity sm = vr_wpt_sm;
 	sm = G->vr_wpt_sm.ofs ();
 	// makevectors([0, sm.angles_y, 0]);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(sm)->angles.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(sm)->angles.y);
 	// vector smid = limbpiece(sm, 0, 22);
-	smid = QBUILTINV(qb::limbpiece, sm, 0.0f, 22.0f);
+	smid = bi::limbpiece (Ent (sm), 0.0f, 22.0f);
 	// VR_Hit_SetZone(sm, 0, smid);
 	qc::VR_Hit_SetZone(sm, 0.0f, smid);
 	// VR_Hit_BeginAs(QVR_HITKIND_MELEE, TRUE);
@@ -906,10 +882,10 @@ void VR_WPT_Standing (int p)
 	qc::VR_Hit_End();
 	// VR_Test_Check(sm.vr_wp_pack.vr_wp_state == VR_WP_OFF && vr_wp_rip_why == "hit", sprintf("a melee blow of 35 on it takes M's pack off (%s)", vr_wp_rip_why));
 	t0 = (E(E(sm)->vr_wp_pack)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && QCPP_SEQ(G->vr_wp_rip_why, QSTR(53771, "hit"));
-	QBUILTIN(qb::sprintf, QSTR(72529, "a melee blow of 35 on it takes M's pack off (%s)"), G->vr_wp_rip_why);
+	bi::sprintf (QSTRS(72529, "a melee blow of 35 on it takes M's pack off (%s)"), G->vr_wp_rip_why);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// vr_wpt_b0 = limbpiece(vr_wpt_b, 0, 22);
-	G->vr_wpt_b0 = QBUILTINV(qb::limbpiece, G->vr_wpt_b, 0.0f, 22.0f);
+	G->vr_wpt_b0 = bi::limbpiece (G->vr_wpt_b, 0.0f, 22.0f);
 	// VR_WPT_KnockDown(vr_wpt_b, p, 60);
 	qc::VR_WPT_KnockDown(G->vr_wpt_b.ofs (), p, 60.0f);
 	// VR_WPT_KnockDown(vr_wpt_c, p, 60);
@@ -939,25 +915,24 @@ void VR_WPT_Down (int p)
 	if (G->vr_wpt_frames == 1.0f)
 	{
 		// VR_Test_Check(isragdoll(b) && ragdollbone(b, '0 0 0', QVR_WORNPACK) == 1,
-		t0 = QBUILTINF(qb::isragdoll, b);
+		t0 = bi::isragdoll (Ent (b));
 		t1 = t0 != 0.0f;
 		if (QI(t1))
 		{
-			t1 = QBUILTINF(qb::ragdollbone, b, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 1.0f;
+			t1 = bi::ragdollbone (Ent (b), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 1.0f;
 		}
 		t0 = t0 && t1;
 		// sprintf("B a ragdoll (%g) with the pack's box on its chest (%g)", isragdoll(b), ragdollbone(b, '0 0 0', QVR_WORNPACK)));
-		QBUILTIN(qb::isragdoll, b);
-		t1 = F(OFS_RETURN);
-		QBUILTIN(qb::ragdollbone, b, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_);
-		QBUILTIN(qb::sprintf, QSTR(72530, "B a ragdoll (%g) with the pack's box on its chest (%g)"), t1, F(OFS_RETURN));
+		t1 = bi::isragdoll (Ent (b));
+		bi::ragdollbone (Ent (b), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_);
+		bi::sprintf (QSTRS(72530, "B a ragdoll (%g) with the pack's box on its chest (%g)"), t1, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// float moved = vlen(limbpiece(b, 0, 22) - vr_wpt_b0);
-		QBUILTIN(qb::limbpiece, b, 0.0f, 22.0f);
+		bi::limbpiece (Ent (b), 0.0f, 22.0f);
 		moved = qbi::vlen(QV(OFS_RETURN) - G->vr_wpt_b0);
 		// VR_Test_Check(moved < 6, sprintf("the ragdoll's pack where the standing one's was (%.1f units)", moved));
 		t0 = moved < 6.0f;
-		QBUILTIN(qb::sprintf, QSTR(72531, "the ragdoll's pack where the standing one's was (%.1f units)"), moved);
+		bi::sprintf (QSTRS(72531, "the ragdoll's pack where the standing one's was (%.1f units)"), moved);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// return;
 		return;
@@ -972,23 +947,21 @@ void VR_WPT_Down (int p)
 	t0 = E(E(b)->vr_wp_pack)->vr_wp_state == G->TRUE_;
 	if (QI(t0))
 	{
-		t1 = QBUILTINF(qb::ragdollbone, b, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 1.0f;
+		t1 = bi::ragdollbone (Ent (b), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 1.0f;
 	}
 	// "kept through a mild knockdown");
 	qc::VR_Test_Check(float(t0 && t1), QSTR(72532, "kept through a mild knockdown"));
 	// VR_RagImpact_Hit(c, limbpiece(c, 0, 22), 4, 20, 4, 0, '0 0 -1');
-	QBUILTIN(qb::limbpiece, c, 0.0f, 22.0f);
-	qc::VR_RagImpact_Hit(c, QV(OFS_RETURN), 4.0f, 20.0f, 4.0f, 0.0f, glm::vec3(0.0f, 0.0f, -1.0f));
+	qc::VR_RagImpact_Hit(c, bi::limbpiece (Ent (c), 0.0f, 22.0f), 4.0f, 20.0f, 4.0f, 0.0f, glm::vec3(0.0f, 0.0f, -1.0f));
 	// VR_Test_Check(c.vr_wp_pack.vr_wp_state == VR_WP_WORN, "kept through a mild landing (4 m/s)");
 	qc::VR_Test_Check(float(E(E(c)->vr_wp_pack)->vr_wp_state == G->TRUE_), QSTR(72533, "kept through a mild landing (4 m/s)"));
 	// VR_RagImpact_Hit(c, limbpiece(c, 0, 22), 12, 20, 12, 0, '0 0 -1');
-	QBUILTIN(qb::limbpiece, c, 0.0f, 22.0f);
-	qc::VR_RagImpact_Hit(c, QV(OFS_RETURN), 12.0f, 20.0f, 12.0f, 0.0f, glm::vec3(0.0f, 0.0f, -1.0f));
+	qc::VR_RagImpact_Hit(c, bi::limbpiece (Ent (c), 0.0f, 22.0f), 12.0f, 20.0f, 12.0f, 0.0f, glm::vec3(0.0f, 0.0f, -1.0f));
 	// VR_Test_Check(c.vr_wp_pack.vr_wp_state == VR_WP_OFF && vr_wp_rip_why == "landing" && ragdollbone(c, '0 0 0', QVR_WORNPACK) == 0,
 	t1 = QCPP_SEQ(G->vr_wp_rip_why, QSTR(72214, "landing"));
-	t0 = ((E(E(c)->vr_wp_pack)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && t1) && QBUILTINF(qb::ragdollbone, c, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 0.0f;
+	t0 = ((E(E(c)->vr_wp_pack)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && t1) && bi::ragdollbone (Ent (c), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 0.0f;
 	// sprintf("torn off by a hard landing (12 m/s: %s), its box off the ragdoll", vr_wp_rip_why));
-	QBUILTIN(qb::sprintf, QSTR(72534, "torn off by a hard landing (12 m/s: %s), its box off the rag..."), G->vr_wp_rip_why);
+	bi::sprintf (QSTRS(72534, "torn off by a hard landing (12 m/s: %s), its box off the rag..."), G->vr_wp_rip_why);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// vr_wpt_loose0 = VR_WPT_Loose();
 	G->vr_wpt_loose0 = qc::VR_WPT_Loose();
@@ -1057,7 +1030,7 @@ void VR_WPT_Deaths (int p)
 	}
 	t0 = t0 && t1;
 	// vr_wpt_loose0, loose));
-	QBUILTIN(qb::sprintf, QSTR(72535, "killed: the wearer drops no other backpack, sword's and fist..."), G->vr_wpt_loose0, loose);
+	bi::sprintf (QSTRS(72535, "killed: the wearer drops no other backpack, sword's and fist..."), G->vr_wpt_loose0, loose);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(pk.vr_wp_state == VR_WP_DEAD && (pk.flags & FL_FORCEGRABBABLE) && pk.handtouch == VR_Carry_Handtouch &&
 	t0 = E(pk)->vr_wp_state == G->VR_ATT_DAGGER_;
@@ -1077,7 +1050,7 @@ void VR_WPT_Deaths (int p)
 		t1 = E(pk)->ammo_shells > 0.0f;
 	}
 	t0 = t0 && t1;
-	QBUILTIN(qb::sprintf, QSTR(72536, "its pack still on, takeable now, its loot in it (shells %g)"), E(pk)->ammo_shells);
+	bi::sprintf (QSTRS(72536, "its pack still on, takeable now, its loot in it (shells %g)"), E(pk)->ammo_shells);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Carry_Start(p, cVR_OffHand, pk);
 	qc::VR_Carry_Start(p, G->cVR_OffHand, pk);
@@ -1090,14 +1063,14 @@ void VR_WPT_Deaths (int p)
 	}
 	t0 = (t0 && t1) && E(p)->offhand_held.ofs () == pk;
 	// sprintf("taken: off its back into the hand (%s)", vr_wp_rip_why));
-	QBUILTIN(qb::sprintf, QSTR(72537, "taken: off its back into the hand (%s)"), G->vr_wp_rip_why);
+	bi::sprintf (QSTRS(72537, "taken: off its back into the hand (%s)"), G->vr_wp_rip_why);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// vr_wpt_f.health = 1;
 	Ent (G->vr_wpt_f).set (&qfields::health, 1.0f);
 	// T_Damage(vr_wpt_f, p, p, 200);
 	qc::T_Damage(G->vr_wpt_f.ofs (), p, p, 200.0f);
 	// localcmd("-graboff\n");
-	QBUILTIN(qb::localcmd, QSTR(59096, "-graboff\n"));
+	bi::localcmd (QSTRS(59096, "-graboff\n"));
 	// vr_wpt_frames = 0;
 	G->vr_wpt_frames = 0.0f;
 	// vr_wpt_state = 8;
@@ -1128,7 +1101,7 @@ void VR_WPT_Gibbed (int)
 	{
 		ternary = QSTR(58909, "on");
 	}
-	QBUILTIN(qb::sprintf, QSTR(72538, "gibbed: its pack comes off (%s)"), ternary);
+	bi::sprintf (QSTRS(72538, "gibbed: its pack comes off (%s)"), ternary);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// VR_WPT_End();
 	qc::VR_WPT_End();
@@ -1142,9 +1115,9 @@ void VR_WPT_HandsOnPack (int, int g_, float two)
 	const FnFrame frame (fnum::VR_WPT_HandsOnPack);
 	glm::vec3 side, ternary;
 	// makevectors([0, g.angles_y, 0]);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 	// vr_wpt_hand = limbpiece(g, 0, 22) - v_forward * 3; // (by its outer face: the fist closing on the pack from behind)
-	QBUILTIN(qb::limbpiece, g_, 0.0f, 22.0f);
+	bi::limbpiece (Ent (g_), 0.0f, 22.0f);
 	G->vr_wpt_hand = QV(OFS_RETURN) - (G->v_forward * 3.0f);
 	// vector side = two ? v_right * 2 : '0 0 0';
 	if (two != 0.0f)
@@ -1157,12 +1130,12 @@ void VR_WPT_HandsOnPack (int, int g_, float two)
 	}
 	side = ternary;
 	// localcmd(sprintf("vr_mock_hand_to main %g %g %g\n", vr_wpt_hand_x + side_x, vr_wpt_hand_y + side_y, vr_wpt_hand_z));
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x + side.x, G->vr_wpt_hand.y + side.y, G->vr_wpt_hand.z));
+	bi::localcmd (bi::sprintf (QSTRS(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x + side.x, G->vr_wpt_hand.y + side.y, G->vr_wpt_hand.z));
 	// if(two)
 	if (two != 0.0f)
 	{
 		// localcmd(sprintf("vr_mock_hand_to off %g %g %g\n", vr_wpt_hand_x - side_x, vr_wpt_hand_y - side_y, vr_wpt_hand_z));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(60099, "vr_mock_hand_to off %g %g %g\n"), G->vr_wpt_hand.x - side.x, G->vr_wpt_hand.y - side.y, G->vr_wpt_hand.z));
+		bi::localcmd (bi::sprintf (QSTRS(60099, "vr_mock_hand_to off %g %g %g\n"), G->vr_wpt_hand.x - side.x, G->vr_wpt_hand.y - side.y, G->vr_wpt_hand.z));
 	}
 	// };
 }
@@ -1176,7 +1149,7 @@ void VR_WPT_HandsBack (float step, float two)
 	// vr_wpt_hand = vr_wpt_hand + vr_wpt_pull * step;
 	G->vr_wpt_hand = G->vr_wpt_hand + (G->vr_wpt_pull * step);
 	// makevectors([0, vectoyaw(vr_wpt_pull), 0]);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * QBUILTINF(qb::vectoyaw, G->vr_wpt_pull));
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * bi::vectoyaw (G->vr_wpt_pull));
 	// vector side = two ? v_right * 2 : '0 0 0';
 	if (two != 0.0f)
 	{
@@ -1188,12 +1161,12 @@ void VR_WPT_HandsBack (float step, float two)
 	}
 	side = ternary;
 	// localcmd(sprintf("vr_mock_hand_to main %g %g %g\n", vr_wpt_hand_x + side_x, vr_wpt_hand_y + side_y, vr_wpt_hand_z));
-	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x + side.x, G->vr_wpt_hand.y + side.y, G->vr_wpt_hand.z));
+	bi::localcmd (bi::sprintf (QSTRS(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x + side.x, G->vr_wpt_hand.y + side.y, G->vr_wpt_hand.z));
 	// if(two)
 	if (two != 0.0f)
 	{
 		// localcmd(sprintf("vr_mock_hand_to off %g %g %g\n", vr_wpt_hand_x - side_x, vr_wpt_hand_y - side_y, vr_wpt_hand_z));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(60099, "vr_mock_hand_to off %g %g %g\n"), G->vr_wpt_hand.x - side.x, G->vr_wpt_hand.y - side.y, G->vr_wpt_hand.z));
+		bi::localcmd (bi::sprintf (QSTRS(60099, "vr_mock_hand_to off %g %g %g\n"), G->vr_wpt_hand.x - side.x, G->vr_wpt_hand.y - side.y, G->vr_wpt_hand.z));
 	}
 	// };
 }
@@ -1207,7 +1180,7 @@ void VR_WPL_End ()
 	I(OFS_PARM0) = QSTR(59186, "-grabmain\n");
 	QCPP_BUILTIN(703694, 1, 39); // localcmd
 	// VR_WPT_End();
-	QCPP_CALL(703695, 0, qct::VR_WPT_End);
+	qc::VR_WPT_End ();
 	// };
 }
 
@@ -1229,14 +1202,13 @@ void VR_WPL_Begin (int)
 	// vr_wpt_old_debug = cvar_hget(cvarh_vr_worn_backpack_debug);
 	G->vr_wpt_old_debug = qbi::cvar_hget(G->cvarh_vr_worn_backpack_debug);
 	// cvar_set("vr_worn_backpack_debug", ftos(max(1, vr_wpt_old_debug)));
-	QBUILTIN(qb::ftos, qbi::max_(1.0f, G->vr_wpt_old_debug));
-	QBUILTIN(qb::cvar_set, QSTR(53397, "vr_worn_backpack_debug"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(53397, "vr_worn_backpack_debug"), Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_wpt_old_debug)).bits ())));
 	// cvar_set("vr_worn_backpack_pool", "30");
-	QBUILTIN(qb::cvar_set, QSTR(53417, "vr_worn_backpack_pool"), QSTR(60446, "30"));
+	bi::cvar_set (QSTRS(53417, "vr_worn_backpack_pool"), QSTRS(60446, "30"));
 	// cvar_set("vr_worn_backpack_hit_roll", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53407, "vr_worn_backpack_hit_roll"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(53407, "vr_worn_backpack_hit_roll"), QSTRS(53525, "0"));
 	// cvar_set("vr_mock_hand_to_absolute", "1");
-	QBUILTIN(qb::cvar_set, QSTR(72504, "vr_mock_hand_to_absolute"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(72504, "vr_mock_hand_to_absolute"), QSTRS(54853, "1"));
 	// vr_wpt_rips0 = vr_wp_rips;
 	G->vr_wpt_rips0 = G->vr_wp_rips;
 	// vr_wpt_frames = 0;
@@ -1253,7 +1225,7 @@ void VR_WPL_Track (int g_, int p)
 	const FnFrame frame (fnum::VR_WPL_Track);
 	float d, ternary;
 	// float d = ragdollbone(g, '9 0 0', QVR_WORNPACK);
-	d = QBUILTINF(qb::ragdollbone, g_, glm::vec3(9.0f, 0.0f, 0.0f), G->QVR_WORNPACK_);
+	d = bi::ragdollbone (Ent (g_), glm::vec3(9.0f, 0.0f, 0.0f), G->QVR_WORNPACK_);
 	// vr_wpt_gapmax = max(vr_wpt_gapmax, d < 0 ? 99 : fabs(d - vr_wpt_d0));
 	if (d < 0.0f)
 	{
@@ -1265,7 +1237,7 @@ void VR_WPL_Track (int g_, int p)
 	}
 	G->vr_wpt_gapmax = qbi::max_(G->vr_wpt_gapmax, ternary);
 	// if(p.mainhand_held == g && ragdollbone(g, [2, 1, cVR_MainHand], QVR_WORNPACK) < 0)
-	if (E(p)->mainhand_held.ofs () == g_ && QBUILTINF(qb::ragdollbone, g_, glm::vec3(2.0f, 1.0f, 1.0f), G->QVR_WORNPACK_) < 0.0f)
+	if (E(p)->mainhand_held.ofs () == g_ && bi::ragdollbone (Ent (g_), glm::vec3(2.0f, 1.0f, 1.0f), G->QVR_WORNPACK_) < 0.0f)
 	{
 		// vr_wpt_off = vr_wpt_off + 1;
 		G->vr_wpt_off = G->vr_wpt_off + 1.0f;
@@ -1319,12 +1291,12 @@ void VR_WPL_Standing (int p)
 		if (G->vr_wpt_frames == 4.0f)
 		{
 			// localcmd("+grabmain\n");
-			QBUILTIN(qb::localcmd, QSTR(59145, "+grabmain\n"));
+			bi::localcmd (QSTRS(59145, "+grabmain\n"));
 			// return;
 			return;
 		}
 		// float s0 = ragdollbone(g, [5, 1, cVR_MainHand], QVR_WORNPACK);
-		s0 = QBUILTINF(qb::ragdollbone, g_, glm::vec3(5.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
+		s0 = bi::ragdollbone (Ent (g_), glm::vec3(5.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
 		// if(s0 < 0 && vr_wpt_frames < 30)
 		t1 = G->vr_wpt_frames < 30.0f;
 		if ((s0 < 0.0f) && t1)
@@ -1341,10 +1313,10 @@ void VR_WPL_Standing (int p)
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = !QBUILTINF(qb::isragdoll, g_);
+			t1 = !bi::isragdoll (Ent (g_));
 		}
 		t0 = t0 && t1;
-		QBUILTIN(qb::sprintf, QSTR(72546, "G's pack held by the hand while it stands (stretch %.1f unit..."), s0);
+		bi::sprintf (QSTRS(72546, "G's pack held by the hand while it stands (stretch %.1f unit..."), s0);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(s0 < 0)
 		if (s0 < 0.0f)
@@ -1372,7 +1344,7 @@ void VR_WPL_Standing (int p)
 		return;
 	}
 	// float s = ragdollbone(g, [5, 1, cVR_MainHand], QVR_WORNPACK);
-	s = QBUILTINF(qb::ragdollbone, g_, glm::vec3(5.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
+	s = bi::ragdollbone (Ent (g_), glm::vec3(5.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
 	// if(vr_wpt_state == 21)
 	if (G->vr_wpt_state == 21.0f)
 	{
@@ -1391,7 +1363,7 @@ void VR_WPL_Standing (int p)
 			return;
 		}
 		// VR_Test_Check(!isragdoll(g) && pk.vr_wp_state == VR_WP_WORN && vr_wp_lifts == vr_wpt_lifts0 && vr_wp_rips == vr_wpt_rips0 && s >= 0,
-		t0 = !QBUILTINF(qb::isragdoll, g_);
+		t0 = !bi::isragdoll (Ent (g_));
 		if (QI(t0))
 		{
 			t1 = E(pk)->vr_wp_state == G->TRUE_;
@@ -1402,7 +1374,7 @@ void VR_WPL_Standing (int p)
 		t0 = t0 && (s >= 0.0f);
 		// cvar_hget(cvarh_vr_worn_backpack_lift_force)));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_worn_backpack_lift_force);
-		QBUILTIN(qb::sprintf, QSTR(72548, "a gentle pull (4 units back, at most %.0f N of %g) neither l..."), G->vr_wpt_one, F(OFS_RETURN));
+		bi::sprintf (QSTRS(72548, "a gentle pull (4 units back, at most %.0f N of %g) neither l..."), G->vr_wpt_one, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_wpt_frames = 0;
 		G->vr_wpt_frames = 0.0f;
@@ -1427,23 +1399,23 @@ void VR_WPL_Standing (int p)
 		t0 = G->vr_wp_lifts == (G->vr_wpt_lifts0 + 1.0f);
 		if (QI(t0))
 		{
-			QBUILTIN(qb::isragdoll, g_);
+			bi::isragdoll (Ent (g_));
 		}
 		t1 = E(g_)->vr_knockdown;
 		t0 = ((t0 && F(OFS_RETURN)) && t1) && E(g_)->health > 0.0f;
 		// sprintf("a strong pull (1.5 m/s) lifts it after %.2f s at %.0f N (a ragdoll %g, knocked down %g)", vr_wpt_frames / 72,
 		t1 = G->vr_wpt_frames / 72.0f;
 		// vr_wp_lift_pull, isragdoll(g), g.vr_knockdown));
-		QBUILTIN(qb::isragdoll, g_);
-		QBUILTIN(qb::sprintf, QSTR(72549, "a strong pull (1.5 m/s) lifts it after %.2f s at %.0f N (a r..."), t1, G->vr_wp_lift_pull, F(OFS_RETURN), E(g_)->vr_knockdown);
+		bi::isragdoll (Ent (g_));
+		bi::sprintf (QSTRS(72549, "a strong pull (1.5 m/s) lifts it after %.2f s at %.0f N (a r..."), t1, G->vr_wp_lift_pull, F(OFS_RETURN), E(g_)->vr_knockdown);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// float f = ragdollbone(g, [2, 1, cVR_MainHand], QVR_WORNPACK);
-		f = QBUILTINF(qb::ragdollbone, g_, glm::vec3(2.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
+		f = bi::ragdollbone (Ent (g_), glm::vec3(2.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
 		// VR_Test_Check(pk.vr_wp_state == VR_WP_WORN && ragdollbone(g, '0 0 0', QVR_WORNPACK) == 1 && p.mainhand_held == g && f >= 0 &&
 		t0 = E(pk)->vr_wp_state == G->TRUE_;
 		if (QI(t0))
 		{
-			t1 = QBUILTINF(qb::ragdollbone, g_, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 1.0f;
+			t1 = bi::ragdollbone (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 1.0f;
 		}
 		t0 = (t0 && t1) && E(p)->mainhand_held.ofs () == g_;
 		t0 = t0 && (f >= 0.0f);
@@ -1451,10 +1423,10 @@ void VR_WPL_Standing (int p)
 		t0 = t0 && (G->vr_wp_rips == G->vr_wpt_rips0);
 		// p.mainhand_held.classname));
 		t1 = E(p)->mainhand_held.bits ();
-		QBUILTIN(qb::sprintf, QSTR(72550, "lifted: the pack still on its ragdoll's chest, the hand hold..."), f, E(QI(t1))->classname.bits ());
+		bi::sprintf (QSTRS(72550, "lifted: the pack still on its ragdoll's chest, the hand hold..."), f, E(QI(t1))->classname.bits ());
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(!isragdoll(g) || p.mainhand_held != g)
-		t0 = !QBUILTINF(qb::isragdoll, g_);
+		t0 = !bi::isragdoll (Ent (g_));
 		if (!QI(t0))
 		{
 			t1 = E(p)->mainhand_held.ofs () != g_;
@@ -1467,13 +1439,13 @@ void VR_WPL_Standing (int p)
 			return;
 		}
 		// vr_wpt_d0 = ragdollbone(g, '9 0 0', QVR_WORNPACK);
-		G->vr_wpt_d0 = QBUILTINF(qb::ragdollbone, g_, glm::vec3(9.0f, 0.0f, 0.0f), G->QVR_WORNPACK_);
+		G->vr_wpt_d0 = bi::ragdollbone (Ent (g_), glm::vec3(9.0f, 0.0f, 0.0f), G->QVR_WORNPACK_);
 		// vr_wpt_gapmax = 0;
 		G->vr_wpt_gapmax = 0.0f;
 		// vr_wpt_off = 0;
 		G->vr_wpt_off = 0.0f;
 		// vr_wpt_b0 = limbpiece(g, 0, 22);
-		G->vr_wpt_b0 = QBUILTINV(qb::limbpiece, g_, 0.0f, 22.0f);
+		G->vr_wpt_b0 = bi::limbpiece (Ent (g_), 0.0f, 22.0f);
 		// vr_wpt_frames = 0;
 		G->vr_wpt_frames = 0.0f;
 		// vr_wpt_state = 23;
@@ -1482,7 +1454,7 @@ void VR_WPL_Standing (int p)
 		return;
 	}
 	// makevectors([0, vectoyaw(vr_wpt_pull), 0]);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * QBUILTINF(qb::vectoyaw, G->vr_wpt_pull));
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * bi::vectoyaw (G->vr_wpt_pull));
 	// VR_WPL_Track(g, p);
 	qc::VR_WPL_Track(g_, p);
 	// if(vr_wpt_state == 23)
@@ -1494,21 +1466,21 @@ void VR_WPL_Standing (int p)
 			// vr_wpt_hand = vr_wpt_hand + v_right * (30 / 72) + '0 0 1' * (24 / 72); // (30 units aside and 24 up in a second: a death knight's feet off the floor)
 			G->vr_wpt_hand = (G->vr_wpt_hand + (G->v_right * 0.416666657f)) + glm::vec3(0.0f, 0.0f, 0.333333343f);
 			// localcmd(sprintf("vr_mock_hand_to main %g %g %g\n", vr_wpt_hand_x, vr_wpt_hand_y, vr_wpt_hand_z));
-			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
+			bi::localcmd (bi::sprintf (QSTRS(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
 			// return;
 			return;
 		}
 		// vector went = limbpiece(g, 0, 22) - vr_wpt_b0;
-		QBUILTIN(qb::limbpiece, g_, 0.0f, 22.0f);
+		bi::limbpiece (Ent (g_), 0.0f, 22.0f);
 		went = QV(OFS_RETURN) - G->vr_wpt_b0;
 		// VR_Test_Check(went * v_right >= 15 && p.mainhand_held == g && vr_wpt_off == 0, sprintf("carried: it went %.1f of the hand's 30 units aside, %.1f of 24 up, held 
 		t0 = qdot(went, G->v_right) >= 15.0f && E(p)->mainhand_held.ofs () == g_;
 		t0 = t0 && (G->vr_wpt_off == 0.0f);
 		// went * v_right, went_z, vr_wpt_off));
-		QBUILTIN(qb::sprintf, QSTR(72555, "carried: it went %.1f of the hand's 30 units aside, %.1f of ..."), qdot(went, G->v_right), went.z, G->vr_wpt_off);
+		bi::sprintf (QSTRS(72555, "carried: it went %.1f of the hand's 30 units aside, %.1f of ..."), qdot(went, G->v_right), went.z, G->vr_wpt_off);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_wpt_b0 = limbpiece(g, 0, 22);
-		G->vr_wpt_b0 = QBUILTINV(qb::limbpiece, g_, 0.0f, 22.0f);
+		G->vr_wpt_b0 = bi::limbpiece (Ent (g_), 0.0f, 22.0f);
 		// vr_wpt_frames = 0;
 		G->vr_wpt_frames = 0.0f;
 		// vr_wpt_state = 24;
@@ -1523,12 +1495,12 @@ void VR_WPL_Standing (int p)
 		t0 = 4.0f * qc::VRMetersToUnits();
 		G->vr_wpt_hand = (G->vr_wpt_hand - (G->vr_wpt_pull * (t0 / 72.0f))) + glm::vec3(0.0f, 0.0f, 0.5f);
 		// localcmd(sprintf("vr_mock_hand_to main %g %g %g\n", vr_wpt_hand_x, vr_wpt_hand_y, vr_wpt_hand_z));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
+		bi::localcmd (bi::sprintf (QSTRS(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
 		// if(vr_wpt_frames == 10)
 		if (G->vr_wpt_frames == 10.0f)
 		{
 			// localcmd("-grabmain\n");
-			QBUILTIN(qb::localcmd, QSTR(59186, "-grabmain\n"));
+			bi::localcmd (QSTRS(59186, "-grabmain\n"));
 		}
 		// return;
 		return;
@@ -1540,7 +1512,7 @@ void VR_WPL_Standing (int p)
 		return;
 	}
 	// vector flew = limbpiece(g, 0, 22) - vr_wpt_b0;
-	QBUILTIN(qb::limbpiece, g_, 0.0f, 22.0f);
+	bi::limbpiece (Ent (g_), 0.0f, 22.0f);
 	flew = QV(OFS_RETURN) - G->vr_wpt_b0;
 	// float swing = 10 * 4 * VRMetersToUnits() / 72;
 	t0 = 40.0f * qc::VRMetersToUnits();
@@ -1550,13 +1522,13 @@ void VR_WPL_Standing (int p)
 	t0 = qdot(flew, G->vr_wpt_pull * -1.0f) >= t1 && E(p)->mainhand_held.ofs () != g_;
 	// flew * (vr_wpt_pull * -1), swing, p.mainhand_held.classname));
 	t1 = qdot(flew, G->vr_wpt_pull * -1.0f);
-	QBUILTIN(qb::sprintf, QSTR(72556, "thrown: it went %.1f units the way of the throw (the hand's ..."), t1, swing, E(E(p)->mainhand_held)->classname.bits ());
+	bi::sprintf (QSTRS(72556, "thrown: it went %.1f units the way of the throw (the hand's ..."), t1, swing, E(E(p)->mainhand_held)->classname.bits ());
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Test_Check(vr_wpt_gapmax <= 3 && pk.vr_wp_state == VR_WP_WORN && vr_wp_rips == vr_wpt_rips0,
 	t0 = G->vr_wpt_gapmax <= 3.0f && E(pk)->vr_wp_state == G->TRUE_;
 	t0 = t0 && (G->vr_wp_rips == G->vr_wpt_rips0);
 	// vr_wpt_d0, vr_wp_rips - vr_wpt_rips0));
-	QBUILTIN(qb::sprintf, QSTR(72557, "the pack on its chest throughout: at most %.2f units off its..."), G->vr_wpt_gapmax, G->vr_wpt_d0, G->vr_wp_rips - G->vr_wpt_rips0);
+	bi::sprintf (QSTRS(72557, "the pack on its chest throughout: at most %.2f units off its..."), G->vr_wpt_gapmax, G->vr_wpt_d0, G->vr_wp_rips - G->vr_wpt_rips0);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// vr_wpt_frames = 0;
 	G->vr_wpt_frames = 0.0f;
@@ -1607,7 +1579,7 @@ void VR_WPL_Down (int p)
 		if (G->vr_wpt_frames == 38.0f)
 		{
 			// vr_wpt_hand = limbpiece(b, 0, 22);
-			G->vr_wpt_hand = QBUILTINV(qb::limbpiece, b, 0.0f, 22.0f);
+			G->vr_wpt_hand = bi::limbpiece (Ent (b), 0.0f, 22.0f);
 			// vector out = p.origin - vr_wpt_hand;
 			out = E(p)->origin - G->vr_wpt_hand;
 			// out_z = 0;
@@ -1616,11 +1588,11 @@ void VR_WPL_Down (int p)
 			v0 = qbi::normalize(out) * 20.0f;
 			at = G->vr_wpt_hand + v0;
 			// traceline(b.origin, b.origin - '0 0 256', TRUE, b);
-			QBUILTIN(qb::traceline, E(b)->origin, E(b)->origin - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, b);
+			bi::traceline (E(b)->origin, E(b)->origin - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, Ent (b));
 			// at_z = trace_endpos_z + 25; // (on its floor, as vr_wornpack_test 1's)
 			at.z = G->trace_endpos.z + 25.0f;
 			// setorigin(p, at);
-			QBUILTIN(qb::setorigin, p, at);
+			bi::setorigin (Ent (p), at);
 			// p.velocity = '0 0 0';
 			Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// vr_wpt_until = 0;
@@ -1633,14 +1605,14 @@ void VR_WPL_Down (int p)
 			return;
 		}
 		// float gap = ragdollbone(b, p.handpos, QVR_WORNPACK_AT);
-		gap = QBUILTINF(qb::ragdollbone, b, E(p)->handpos, G->QVR_WORNPACK_AT_);
+		gap = bi::ragdollbone (Ent (b), E(p)->handpos, G->QVR_WORNPACK_AT_);
 		// if(!vr_wpt_until)
 		if (!QI(G->vr_wpt_until))
 		{
 			// vr_wpt_hand = limbpiece(b, 0, 22);
-			G->vr_wpt_hand = QBUILTINV(qb::limbpiece, b, 0.0f, 22.0f);
+			G->vr_wpt_hand = bi::limbpiece (Ent (b), 0.0f, 22.0f);
 			// localcmd(sprintf("vr_mock_hand_to main %g %g %g\n", vr_wpt_hand_x, vr_wpt_hand_y, vr_wpt_hand_z));
-			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
+			bi::localcmd (bi::sprintf (QSTRS(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
 			// if(gap < 0 || gap > 2)
 			if ((gap < 0.0f) || (gap > 2.0f))
 			{
@@ -1651,8 +1623,8 @@ void VR_WPL_Down (int p)
 					return;
 				}
 				// VR_Test_Check(FALSE, sprintf("the hand gets onto B's pack (%.1f units off; B a ragdoll %g)", gap, isragdoll(b)));
-				QBUILTIN(qb::isragdoll, b);
-				QBUILTIN(qb::sprintf, QSTR(72558, "the hand gets onto B's pack (%.1f units off; B a ragdoll %g)"), gap, F(OFS_RETURN));
+				bi::isragdoll (Ent (b));
+				bi::sprintf (QSTRS(72558, "the hand gets onto B's pack (%.1f units off; B a ragdoll %g)"), gap, F(OFS_RETURN));
 				qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
 				// VR_WPL_End();
 				qc::VR_WPL_End();
@@ -1660,7 +1632,7 @@ void VR_WPL_Down (int p)
 				return;
 			}
 			// localcmd("+grabmain\n");
-			QBUILTIN(qb::localcmd, QSTR(59145, "+grabmain\n"));
+			bi::localcmd (QSTRS(59145, "+grabmain\n"));
 			// vr_wpt_until = vr_wpt_frames;
 			G->vr_wpt_until = G->vr_wpt_frames;
 			// return;
@@ -1673,7 +1645,7 @@ void VR_WPL_Down (int p)
 			return;
 		}
 		// float f = ragdollbone(b, [2, 1, cVR_MainHand], QVR_WORNPACK);
-		f = QBUILTINF(qb::ragdollbone, b, glm::vec3(2.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
+		f = bi::ragdollbone (Ent (b), glm::vec3(2.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
 		// VR_Test_Check(p.mainhand_held == b && f >= 0 && b.health > 0, sprintf("the hand holds knocked-down B by its pack (pull %.0f N)", f));
 		t1 = f >= 0.0f;
 		t0 = (E(p)->mainhand_held.ofs () == b) && t1;
@@ -1682,7 +1654,7 @@ void VR_WPL_Down (int p)
 			t1 = E(b)->health > 0.0f;
 		}
 		t0 = t0 && t1;
-		QBUILTIN(qb::sprintf, QSTR(72559, "the hand holds knocked-down B by its pack (pull %.0f N)"), f);
+		bi::sprintf (QSTRS(72559, "the hand holds knocked-down B by its pack (pull %.0f N)"), f);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(f < 0)
 		if (f < 0.0f)
@@ -1715,7 +1687,7 @@ void VR_WPL_Down (int p)
 		// vr_wpt_hand = vr_wpt_hand + away * 0.6; // (about 43 units/s: a slow drag)
 		G->vr_wpt_hand = G->vr_wpt_hand + (away * 0.600000024f);
 		// localcmd(sprintf("vr_mock_hand_to main %g %g %g\n", vr_wpt_hand_x, vr_wpt_hand_y, vr_wpt_hand_z));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
+		bi::localcmd (bi::sprintf (QSTRS(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
 		// if(vr_wpt_frames < 48)
 		if (G->vr_wpt_frames < 48.0f)
 		{
@@ -1734,12 +1706,12 @@ void VR_WPL_Down (int p)
 		t1 = G->vr_wp_lifts - G->vr_wpt_lifts0;
 		// pk.vr_wp_peak, cvar_hget(cvarh_vr_worn_backpack_lift_force)));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_worn_backpack_lift_force);
-		QBUILTIN(qb::sprintf, QSTR(72560, "B dragged slowly by the pack: kept (lifted %g; hardest pull ..."), t1, E(pk)->vr_wp_peak, F(OFS_RETURN));
+		bi::sprintf (QSTRS(72560, "B dragged slowly by the pack: kept (lifted %g; hardest pull ..."), t1, E(pk)->vr_wp_peak, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// vr_wpt_hand = vr_wpt_hand + away * 30 + '0 0 20';
 		G->vr_wpt_hand = (G->vr_wpt_hand + (away * 30.0f)) + glm::vec3(0.0f, 0.0f, 20.0f);
 		// localcmd(sprintf("vr_mock_hand_to main %g %g %g\n", vr_wpt_hand_x, vr_wpt_hand_y, vr_wpt_hand_z));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
+		bi::localcmd (bi::sprintf (QSTRS(55019, "vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
 		// vr_wpt_frames = 0;
 		G->vr_wpt_frames = 0.0f;
 		// vr_wpt_state = 27;
@@ -1763,7 +1735,7 @@ void VR_WPL_Down (int p)
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
-		t1 = QBUILTINF(qb::ragdollbone, b, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 1.0f;
+		t1 = bi::ragdollbone (Ent (b), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 1.0f;
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
@@ -1774,10 +1746,10 @@ void VR_WPL_Down (int p)
 	t0 = t0 && t1;
 	t0 = t0 && (G->vr_wp_rips == G->vr_wpt_rips0);
 	// vr_wp_lift_pull, pk.vr_wp_peak, vr_wp_rips - vr_wpt_rips0));
-	QBUILTIN(qb::sprintf, QSTR(72561, "B yanked: lifted by its pack at %.0f N (hardest %.0f), never..."), G->vr_wp_lift_pull, E(pk)->vr_wp_peak, G->vr_wp_rips - G->vr_wpt_rips0);
+	bi::sprintf (QSTRS(72561, "B yanked: lifted by its pack at %.0f N (hardest %.0f), never..."), G->vr_wp_lift_pull, E(pk)->vr_wp_peak, G->vr_wp_rips - G->vr_wpt_rips0);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// localcmd("-grabmain\n");
-	QBUILTIN(qb::localcmd, QSTR(59186, "-grabmain\n"));
+	bi::localcmd (QSTRS(59186, "-grabmain\n"));
 	// vr_wpt_frames = 0;
 	G->vr_wpt_frames = 0.0f;
 	// vr_wpt_state = 28;
@@ -1827,7 +1799,7 @@ void VR_WPL_Others (int p)
 		// vr_wpt_rips0 = vr_wp_rips;
 		G->vr_wpt_rips0 = G->vr_wp_rips;
 		// VR_WPT_Hit(vr_wpt_a, p, limbpiece(vr_wpt_a, 0, 22), 40);
-		QBUILTIN(qb::limbpiece, G->vr_wpt_a, 0.0f, 22.0f);
+		bi::limbpiece (G->vr_wpt_a, 0.0f, 22.0f);
 		qc::VR_WPT_Hit(G->vr_wpt_a.ofs (), p, QV(OFS_RETURN), 40.0f);
 		// if(baked)
 		if (baked != 0.0f)
@@ -1846,7 +1818,7 @@ void VR_WPL_Others (int p)
 			}
 			t0 = t0 && t1;
 			// vr_wp_rip_why));
-			QBUILTIN(qb::sprintf, QSTR(72563, "a hit of 40 on A's pack still tears it off (%s)"), G->vr_wp_rip_why);
+			bi::sprintf (QSTRS(72563, "a hit of 40 on A's pack still tears it off (%s)"), G->vr_wp_rip_why);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// vr_wpt_d.health = 1;
 		}
@@ -1892,7 +1864,7 @@ void VR_WPL_Others (int p)
 	qc::VR_Forcegrab_Launch(pd, G->cVR_OffHand);
 	// VR_Test_Check(pd.vr_wp_state == VR_WP_OFF && vr_wp_rip_why == "taken", sprintf("a dead one's pack force-grabbed still comes off (%s)", vr_wp_rip_why));
 	t0 = (E(pd)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && QCPP_SEQ(G->vr_wp_rip_why, QSTR(57365, "taken"));
-	QBUILTIN(qb::sprintf, QSTR(72565, "a dead one's pack force-grabbed still comes off (%s)"), G->vr_wp_rip_why);
+	bi::sprintf (QSTRS(72565, "a dead one's pack force-grabbed still comes off (%s)"), G->vr_wp_rip_why);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_WPL_End();
 	qc::VR_WPL_End();
@@ -1917,9 +1889,9 @@ void VR_WPB_Begin (int p)
 	// vr_wpt_old_debug = cvar_hget(cvarh_vr_worn_backpack_debug);
 	G->vr_wpt_old_debug = qbi::cvar_hget(G->cvarh_vr_worn_backpack_debug);
 	// cvar_set("vr_worn_backpack_pool", "30");
-	QBUILTIN(qb::cvar_set, QSTR(53417, "vr_worn_backpack_pool"), QSTR(60446, "30"));
+	bi::cvar_set (QSTRS(53417, "vr_worn_backpack_pool"), QSTRS(60446, "30"));
 	// cvar_set("vr_worn_backpack_hit_roll", "1");
-	QBUILTIN(qb::cvar_set, QSTR(53407, "vr_worn_backpack_hit_roll"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(53407, "vr_worn_backpack_hit_roll"), QSTRS(54853, "1"));
 	// vr_wpt_a = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_SHOTGUN, 0, 100, TRUE);
 	G->vr_wpt_a = Ent (qc::VR_WPT_SpawnKind(p, G->TRUE_, 4.0f, 0.0f, 100.0f, G->TRUE_));
 	// vr_wpt_s = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_SWORD, 90, 100, FALSE);
@@ -1979,7 +1951,7 @@ void VR_WPB_Frame (int p)
 		}
 		t0 = (t0 && t1) && E(pk)->solid == G->cVR_OffHand;
 		// sprintf("A (a gun): a lift zone, nothing drawn (worn %g, its model '%s')", a.vr_wp_worn, pk.model));
-		QBUILTIN(qb::sprintf, QSTR(72566, "A (a gun): a lift zone, nothing drawn (worn %g, its model '%..."), E(a)->vr_wp_worn, E(pk)->model.bits ());
+		bi::sprintf (QSTRS(72566, "A (a gun): a lift zone, nothing drawn (worn %g, its model '%..."), E(a)->vr_wp_worn, E(pk)->model.bits ());
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(vr_wpt_s.vr_wp_pack.vr_wp_baked && vr_wpt_u.vr_wp_pack.vr_wp_baked && vr_wpt_s.vr_wp_worn == 1 && vr_wpt_u.vr_wp_worn == 1 &&
 		t0 = E(E(G->vr_wpt_s)->vr_wp_pack)->vr_wp_baked;
@@ -2011,15 +1983,15 @@ void VR_WPB_Frame (int p)
 		}
 		qc::VR_Test_Check(float(t0 && t1), QSTR(72567, "a sword's and fists' enforcers: a lift zone too"));
 		// vector mid = limbpiece(a, 0, 22);
-		mid = QBUILTINV(qb::limbpiece, a, 0.0f, 22.0f);
+		mid = bi::limbpiece (Ent (a), 0.0f, 22.0f);
 		// makevectors([0, a.angles_y, 0]);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(a)->angles.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(a)->angles.y);
 		// float back = (mid - a.origin) * v_forward;
 		back = qdot(mid - E(a)->origin, G->v_forward);
 		// VR_Test_Check(back < -12 && back > -22, sprintf("the zone at the drawn pack, %.1f units behind its middle", back));
 		t1 = back > -22.0f;
 		t0 = (back < -12.0f) && t1;
-		QBUILTIN(qb::sprintf, QSTR(72568, "the zone at the drawn pack, %.1f units behind its middle"), back);
+		bi::sprintf (QSTRS(72568, "the zone at the drawn pack, %.1f units behind its middle"), back);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Hit_SetZone(a, 0, mid);
 		qc::VR_Hit_SetZone(a, 0.0f, mid);
@@ -2038,9 +2010,9 @@ void VR_WPB_Frame (int p)
 		// VR_Hit_End();
 		qc::VR_Hit_End();
 		// entity blast = spawn();
-		blast = QBUILTINI(qb::spawn);
+		blast = bi::spawn ().ofs ();
 		// setorigin(blast, a.origin + v_right * 40);
-		QBUILTIN(qb::setorigin, blast, E(a)->origin + (G->v_right * 40.0f));
+		bi::setorigin (Ent (blast), E(a)->origin + (G->v_right * 40.0f));
 		// VR_Hit_BeginAs(QVR_HITKIND_SPLASH, FALSE);
 		qc::VR_Hit_BeginAs(G->QVR_HS_RIGHT_HIP_HOLSTER_, G->cVR_OffHand);
 		// T_Damage(a, blast, p, 60);
@@ -2048,7 +2020,7 @@ void VR_WPB_Frame (int p)
 		// VR_Hit_End();
 		qc::VR_Hit_End();
 		// remove(blast);
-		QBUILTIN(qb::remove, blast);
+		bi::remove (Ent (blast));
 		// VR_Test_Check(pk.vr_wp_state == VR_WP_WORN && a.vr_wp_worn == 1 && vr_wp_rips == vr_wpt_rips0 && !pk.vr_wp_dmg,
 		t0 = E(pk)->vr_wp_state == G->TRUE_ && E(a)->vr_wp_worn == 1.0f;
 		t1 = G->vr_wp_rips == G->vr_wpt_rips0;
@@ -2059,7 +2031,7 @@ void VR_WPB_Frame (int p)
 		}
 		t0 = t0 && t1;
 		// sprintf("a shot, a blow and a blast of 60: its zone stays, nothing counted (%g)", pk.vr_wp_dmg));
-		QBUILTIN(qb::sprintf, QSTR(72569, "a shot, a blow and a blast of 60: its zone stays, nothing co..."), E(pk)->vr_wp_dmg);
+		bi::sprintf (QSTRS(72569, "a shot, a blow and a blast of 60: its zone stays, nothing co..."), E(pk)->vr_wp_dmg);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_WPT_KnockDown(a, p, 60);
 		qc::VR_WPT_KnockDown(a, p, 60.0f);
@@ -2080,16 +2052,15 @@ void VR_WPB_Frame (int p)
 			return;
 		}
 		// VR_Test_Check(isragdoll(a) && ragdollbone(a, '0 0 0', QVR_WORNPACK) == 1, "down: its ragdoll has the zone's box");
-		t0 = QBUILTINF(qb::isragdoll, a);
+		t0 = bi::isragdoll (Ent (a));
 		t1 = t0 != 0.0f;
 		if (QI(t1))
 		{
-			t1 = QBUILTINF(qb::ragdollbone, a, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 1.0f;
+			t1 = bi::ragdollbone (Ent (a), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 1.0f;
 		}
 		qc::VR_Test_Check(float(t0 && t1), QSTR(72570, "down: its ragdoll has the zone's box"));
 		// VR_RagImpact_Hit(a, limbpiece(a, 0, 22), 20, 20, 20, 0, '0 0 -1');
-		QBUILTIN(qb::limbpiece, a, 0.0f, 22.0f);
-		qc::VR_RagImpact_Hit(a, QV(OFS_RETURN), 20.0f, 20.0f, 20.0f, 0.0f, glm::vec3(0.0f, 0.0f, -1.0f));
+		qc::VR_RagImpact_Hit(a, bi::limbpiece (Ent (a), 0.0f, 22.0f), 20.0f, 20.0f, 20.0f, 0.0f, glm::vec3(0.0f, 0.0f, -1.0f));
 		// VR_Test_Check(pk.vr_wp_state == VR_WP_WORN && a.vr_wp_worn == 1 && vr_wp_rips == vr_wpt_rips0, "a hard landing (20 m/s) takes nothing off");
 		t0 = E(pk)->vr_wp_state == G->TRUE_ && E(a)->vr_wp_worn == 1.0f;
 		qc::VR_Test_Check(float(t0 && float(G->vr_wp_rips == G->vr_wpt_rips0)), QSTR(72571, "a hard landing (20 m/s) takes nothing off"));
@@ -2119,7 +2090,7 @@ void VR_WPB_Frame (int p)
 	t0 = F(OFS_RETURN) == (G->vr_wpt_loose0 + 1.0f) && !E(a)->vr_wp_worn;
 	// vr_wpt_loose0, VR_WPT_Loose()));
 	F(OFS_RETURN) = qc::VR_WPT_Loose();
-	QBUILTIN(qb::sprintf, QSTR(72572, "killed: its own backpack dropped as before (loose %g -> %g),..."), G->vr_wpt_loose0, F(OFS_RETURN));
+	bi::sprintf (QSTRS(72572, "killed: its own backpack dropped as before (loose %g -> %g),..."), G->vr_wpt_loose0, F(OFS_RETURN));
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_WPT_End();
 	qc::VR_WPT_End();
@@ -2227,7 +2198,7 @@ void VR_WPR_Run (int p)
 	G->self = Ent (oldself);
 	// VR_Test_Check(dropG && dropE, sprintf("a melee replacement's loot its own: grunt's %g, enforcer's %g", dropG, dropE));
 	t0 = dropG && dropE;
-	QBUILTIN(qb::sprintf, QSTR(72576, "a melee replacement's loot its own: grunt's %g, enforcer's %..."), dropG, dropE);
+	bi::sprintf (QSTRS(72576, "a melee replacement's loot its own: grunt's %g, enforcer's %..."), dropG, dropE);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// VR_WPT_End();
 	qc::VR_WPT_End();
@@ -2286,14 +2257,13 @@ void VR_WPP_Begin (int p)
 	// vr_wpt_old_debug = cvar_hget(cvarh_vr_worn_backpack_debug);
 	G->vr_wpt_old_debug = qbi::cvar_hget(G->cvarh_vr_worn_backpack_debug);
 	// cvar_set("vr_worn_backpack_debug", ftos(max(1, vr_wpt_old_debug)));
-	QBUILTIN(qb::ftos, qbi::max_(1.0f, G->vr_wpt_old_debug));
-	QBUILTIN(qb::cvar_set, QSTR(53397, "vr_worn_backpack_debug"), F(OFS_RETURN));
+	bi::cvar_set (QSTRS(53397, "vr_worn_backpack_debug"), Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_wpt_old_debug)).bits ())));
 	// cvar_set("vr_worn_backpack_pool", "30");
-	QBUILTIN(qb::cvar_set, QSTR(53417, "vr_worn_backpack_pool"), QSTR(60446, "30"));
+	bi::cvar_set (QSTRS(53417, "vr_worn_backpack_pool"), QSTRS(60446, "30"));
 	// cvar_set("vr_worn_backpack_hit_roll", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53407, "vr_worn_backpack_hit_roll"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(53407, "vr_worn_backpack_hit_roll"), QSTRS(53525, "0"));
 	// cvar_set("vr_mock_hand_to_absolute", "1");
-	QBUILTIN(qb::cvar_set, QSTR(72504, "vr_mock_hand_to_absolute"), QSTR(54853, "1"));
+	bi::cvar_set (QSTRS(72504, "vr_mock_hand_to_absolute"), QSTRS(54853, "1"));
 	// p.flags = p.flags | FL_GODMODE | FL_NOTARGET;
 	Ent (p).set (&qfields::flags, (float)((int)(float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_));
 	// p.weapon = WID_FIST; // (an empty main hand)
@@ -2334,9 +2304,9 @@ void VR_WPP_Frame (int p)
 		if (G->vr_wpt_a)
 		{
 			// remove(vr_wpt_a.vr_wp_pack); // (the one facing you gone: the next where it stood, in reach)
-			QBUILTIN(qb::remove, E(G->vr_wpt_a)->vr_wp_pack.bits ());
+			bi::remove (E(G->vr_wpt_a)->vr_wp_pack);
 			// remove(vr_wpt_a);
-			QBUILTIN(qb::remove, G->vr_wpt_a);
+			bi::remove (G->vr_wpt_a);
 		}
 		// vr_wpt_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, -1, 0, 44, behind);
 		G->vr_wpt_a = Ent (qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, -1.0f, 0.0f, 44.0f, behind));
@@ -2365,9 +2335,9 @@ void VR_WPP_Frame (int p)
 	if (f == 3.0f)
 	{
 		// makevectors([0, g.angles_y, 0]);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 		// vector pack = limbpiece(g, 0, 22);
-		pack = QBUILTINV(qb::limbpiece, g_, 0.0f, 22.0f);
+		pack = bi::limbpiece (Ent (g_), 0.0f, 22.0f);
 		// vector toYou = behind ? -v_forward : v_forward;
 		if (behind != 0.0f)
 		{
@@ -2385,7 +2355,7 @@ void VR_WPP_Frame (int p)
 		// vr_wpp_end = pack - v_forward * 3;
 		G->vr_wpp_end = pack - (G->v_forward * 3.0f);
 		// vr_wpp_start_z));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(72580, "vr_mock_hand_glide 0\nvr_mock_hand_to main %g %g %g\n"), G->vr_wpp_start.x, G->vr_wpp_start.y, G->vr_wpp_start.z));
+		bi::localcmd (bi::sprintf (QSTRS(72580, "vr_mock_hand_glide 0\nvr_mock_hand_to main %g %g %g\n"), G->vr_wpp_start.x, G->vr_wpp_start.y, G->vr_wpp_start.z));
 		// return;
 		return;
 	}
@@ -2393,7 +2363,7 @@ void VR_WPP_Frame (int p)
 	if (f == 8.0f)
 	{
 		// vr_wpp_end_z));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(72581, "vr_mock_hand_glide %g\nvr_mock_hand_to main %g %g %g\n"), G->VR_MELEE_RELOAD_DOWN_, G->vr_wpp_end.x, G->vr_wpp_end.y, G->vr_wpp_end.z));
+		bi::localcmd (bi::sprintf (QSTRS(72581, "vr_mock_hand_glide %g\nvr_mock_hand_to main %g %g %g\n"), G->VR_MELEE_RELOAD_DOWN_, G->vr_wpp_end.x, G->vr_wpp_end.y, G->vr_wpp_end.z));
 		// return;
 		return;
 	}
@@ -2401,14 +2371,14 @@ void VR_WPP_Frame (int p)
 	if (f == glided)
 	{
 		// vector th = weapondrawnpose(p, cVR_MainHand, 40);
-		th = QBUILTINV(qb::weapondrawnpose, p, G->TRUE_, 40.0f);
+		th = bi::weapondrawnpose (Ent (p), G->TRUE_, 40.0f);
 		// if(behind)
 		if (behind != 0.0f)
 		{
 			// VR_Test_Check(th_x == 0, sprintf("%s: the hand on its pack went into no body (%g; drawn %.1f units off)",
 			t0 = th.x == 0.0f;
 			// g.netname, th_x, th_y));
-			QBUILTIN(qb::sprintf, QSTR(72582, "%s: the hand on its pack went into no body (%g; drawn %.1f u..."), E(g_)->netname.bits (), th.x, th.y);
+			bi::sprintf (QSTRS(72582, "%s: the hand on its pack went into no body (%g; drawn %.1f u..."), E(g_)->netname.bits (), th.x, th.y);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// else
 			// VR_Test_Check(th_x > 0 && th_y > 10, sprintf("%s: the hand pushed through its body is drawn held out of it (in %g, "
@@ -2417,11 +2387,11 @@ void VR_WPP_Frame (int p)
 		{
 			t0 = (th.x > 0.0f) && (th.y > 10.0f);
 			// "drawn %.1f units off the tracked hand)", g.netname, th_x, th_y));
-			QBUILTIN(qb::sprintf, QSTR(72583, "%s: the hand pushed through its body is drawn held out of it..."), E(g_)->netname.bits (), th.x, th.y);
+			bi::sprintf (QSTRS(72583, "%s: the hand pushed through its body is drawn held out of it..."), E(g_)->netname.bits (), th.x, th.y);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// localcmd("+grabmain\n");
 		}
-		QBUILTIN(qb::localcmd, QSTR(59145, "+grabmain\n"));
+		bi::localcmd (QSTRS(59145, "+grabmain\n"));
 		// return;
 		return;
 	}
@@ -2432,14 +2402,14 @@ void VR_WPP_Frame (int p)
 		return;
 	}
 	// float sm = ragdollbone(g, [5, 1, cVR_MainHand], QVR_WORNPACK);
-	sm = QBUILTINF(qb::ragdollbone, g_, glm::vec3(5.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
+	sm = bi::ragdollbone (Ent (g_), glm::vec3(5.0f, 1.0f, 1.0f), G->QVR_WORNPACK_);
 	// if(behind)
 	if (behind != 0.0f)
 	{
 		// VR_Test_Check(sm >= 0 && g.vr_wp_worn == 1, sprintf("%s: the hand on its pack takes it (stretch %.1f, worn %g)",
 		t0 = sm >= 0.0f && E(g_)->vr_wp_worn == 1.0f;
 		// g.netname, sm, g.vr_wp_worn));
-		QBUILTIN(qb::sprintf, QSTR(72584, "%s: the hand on its pack takes it (stretch %.1f, worn %g)"), E(g_)->netname.bits (), sm, E(g_)->vr_wp_worn);
+		bi::sprintf (QSTRS(72584, "%s: the hand on its pack takes it (stretch %.1f, worn %g)"), E(g_)->netname.bits (), sm, E(g_)->vr_wp_worn);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// else
 		// VR_Test_Check(sm < 0 && g.vr_wp_worn == 1, sprintf("%s: the hand pushed through its body doesn't take its pack "
@@ -2448,11 +2418,11 @@ void VR_WPP_Frame (int p)
 	{
 		t0 = sm < 0.0f && E(g_)->vr_wp_worn == 1.0f;
 		// "(held %.1f, worn %g)", g.netname, sm, g.vr_wp_worn));
-		QBUILTIN(qb::sprintf, QSTR(72585, "%s: the hand pushed through its body doesn't take its pack (..."), E(g_)->netname.bits (), sm, E(g_)->vr_wp_worn);
+		bi::sprintf (QSTRS(72585, "%s: the hand pushed through its body doesn't take its pack (..."), E(g_)->netname.bits (), sm, E(g_)->vr_wp_worn);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// localcmd("-grabmain\nvr_mock_hand_glide 0\n");
 	}
-	QBUILTIN(qb::localcmd, QSTR(72586, "-grabmain\nvr_mock_hand_glide 0\n"));
+	bi::localcmd (QSTRS(72586, "-grabmain\nvr_mock_hand_glide 0\n"));
 	// if(behind)
 	if (behind != 0.0f)
 	{
@@ -2480,7 +2450,7 @@ void VR_WornPack_TestFrame ()
 	int p;
 	bool t0;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(vr_wpt_state == 0)
 	if (G->vr_wpt_state == 0.0f)
 	{
@@ -2493,7 +2463,7 @@ void VR_WornPack_TestFrame ()
 			return;
 		}
 		// cvar_set("vr_wornpack_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(53423, "vr_wornpack_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(53423, "vr_wornpack_test"), QSTRS(53525, "0"));
 		// float tens = floor(request / 10);
 		tens = qbi::floor(request / 10.0f);
 		// vr_wpt_kind = tens == 1 ? VR_AM_KNIGHT : (tens == 2 ? VR_AM_DKNIGHT : (tens == 3 ? VR_AM_ENFORCER : VR_AM_GRUNT));

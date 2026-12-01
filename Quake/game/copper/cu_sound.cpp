@@ -20,11 +20,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int ambientsound = 50;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int find = 17;
-constexpr int precache_sound2 = 52;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -55,6 +50,7 @@ constexpr int cu_misc_noisemaker = 22684;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -76,8 +72,7 @@ void cu_sound_setup (float cu_vol)
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::cu_saturate(self->volume);
-		self.set (&qfields::volume, F(OFS_RETURN));
+		self.set (&qfields::volume, qc::cu_saturate(self->volume));
 		// if (!self.distance)
 	}
 	if (!QI(self->distance))
@@ -152,7 +147,7 @@ void cu_ambient_setup (float cu_vol)
 	// cu_sound_setup(cu_vol);
 	qc::cu_sound_setup(cu_vol);
 	// ambientsound (self.origin, self.noise, self.volume, self.distance);
-	QBUILTIN(qb::ambientsound, self->origin, self->noise.bits (), self->volume, self->distance);
+	bi::ambientsound (self->origin, self->noise, self->volume, self->distance);
 	// }
 }
 
@@ -480,10 +475,10 @@ void cu_sound_delayed (int cu_on, float cu__chan, int cu__noise, float cu__volum
 		return;
 	}
 	// entity cu_snd = spawn();
-	cu_snd = QBUILTINI(qb::spawn);
+	cu_snd = bi::spawn ().ofs ();
 	// setorigin(cu_snd, cu_BoundsCenter(cu_on));
 	QSETV(OFS_RETURN, qc::cu_BoundsCenter(cu_on));
-	QBUILTIN(qb::setorigin, cu_snd, QV(OFS_RETURN));
+	bi::setorigin (Ent (cu_snd), QV(OFS_RETURN));
 	// cu_snd.noise = cu__noise;
 	Ent (cu_snd).set (&qfields::noise, game::Str (cu__noise));
 	// cu_snd.volume = cu__volume;
@@ -599,7 +594,7 @@ void cu_target_sound_find ()
 	if (QI(QCPP_SNE(self->target, G->cu_string_null)))
 	{
 		// self.cu_buddy = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		bi::find (G->world, fld::targetname, self->target);
 		self.set (&qfields::cu_buddy, Ent (I(OFS_RETURN)));
 		// if (!self.cu_buddy) self.cu_buddy = self;
 		if (!self->cu_buddy)
@@ -837,25 +832,25 @@ void cu_misc_noisemaker ()
 	const Ent self = game::self ();
 	float t0;
 	// precache_sound2 ("enforcer/enfire.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55589, "enforcer/enfire.wav"));
+	bi::precache_sound2 (QSTRS(55589, "enforcer/enfire.wav"));
 	// precache_sound2 ("enforcer/enfstop.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55590, "enforcer/enfstop.wav"));
+	bi::precache_sound2 (QSTRS(55590, "enforcer/enfstop.wav"));
 	// precache_sound2 ("enforcer/sight1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53647, "enforcer/sight1.wav"));
+	bi::precache_sound2 (QSTRS(53647, "enforcer/sight1.wav"));
 	// precache_sound2 ("enforcer/sight2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53648, "enforcer/sight2.wav"));
+	bi::precache_sound2 (QSTRS(53648, "enforcer/sight2.wav"));
 	// precache_sound2 ("enforcer/sight3.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53649, "enforcer/sight3.wav"));
+	bi::precache_sound2 (QSTRS(53649, "enforcer/sight3.wav"));
 	// precache_sound2 ("enforcer/sight4.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53650, "enforcer/sight4.wav"));
+	bi::precache_sound2 (QSTRS(53650, "enforcer/sight4.wav"));
 	// precache_sound2 ("enforcer/pain1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55592, "enforcer/pain1.wav"));
+	bi::precache_sound2 (QSTRS(55592, "enforcer/pain1.wav"));
 	// precache_sound2 ("enforcer/pain2.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55593, "enforcer/pain2.wav"));
+	bi::precache_sound2 (QSTRS(55593, "enforcer/pain2.wav"));
 	// precache_sound2 ("enforcer/death1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55588, "enforcer/death1.wav"));
+	bi::precache_sound2 (QSTRS(55588, "enforcer/death1.wav"));
 	// precache_sound2 ("enforcer/idle1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55591, "enforcer/idle1.wav"));
+	bi::precache_sound2 (QSTRS(55591, "enforcer/idle1.wav"));
 	// self.nextthink = time + 0.1 + random();
 	t0 = G->time + 0.100000001f;
 	t0 = t0 + qbi::random();

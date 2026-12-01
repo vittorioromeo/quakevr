@@ -20,16 +20,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int vectoangles = 44;
-constexpr int walkmove = 29;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -128,6 +118,7 @@ constexpr int cu_monster_demon1 = 23018;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -140,7 +131,7 @@ void cu_demon1_stand1 ()
 	const FnFrame frame (fnum::cu_demon1_stand1);
 	// void() cu_demon1_stand1 =[ $stand1, cu_demon1_stand2 ] {cu_ai_stand();}
 	QCPP_STATE(0.0f, G->cu_demon1_stand2);
-	QCPP_CALL(816135, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:46
@@ -150,7 +141,7 @@ void cu_demon1_stand2 ()
 	const FnFrame frame (fnum::cu_demon1_stand2);
 	// void() cu_demon1_stand2 =[ $stand2, cu_demon1_stand3 ] {cu_ai_stand();}
 	QCPP_STATE(1.0f, G->cu_demon1_stand3);
-	QCPP_CALL(816138, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:47
@@ -160,7 +151,7 @@ void cu_demon1_stand3 ()
 	const FnFrame frame (fnum::cu_demon1_stand3);
 	// void() cu_demon1_stand3 =[ $stand3, cu_demon1_stand4 ] {cu_ai_stand();}
 	QCPP_STATE(2.0f, G->cu_demon1_stand4);
-	QCPP_CALL(816141, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:48
@@ -170,7 +161,7 @@ void cu_demon1_stand4 ()
 	const FnFrame frame (fnum::cu_demon1_stand4);
 	// void() cu_demon1_stand4 =[ $stand4, cu_demon1_stand5 ] {cu_ai_stand();}
 	QCPP_STATE(3.0f, G->cu_demon1_stand5);
-	QCPP_CALL(816144, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:49
@@ -180,7 +171,7 @@ void cu_demon1_stand5 ()
 	const FnFrame frame (fnum::cu_demon1_stand5);
 	// void() cu_demon1_stand5 =[ $stand5, cu_demon1_stand6 ] {cu_ai_stand();}
 	QCPP_STATE(4.0f, G->cu_demon1_stand6);
-	QCPP_CALL(816147, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:50
@@ -190,7 +181,7 @@ void cu_demon1_stand6 ()
 	const FnFrame frame (fnum::cu_demon1_stand6);
 	// void() cu_demon1_stand6 =[ $stand6, cu_demon1_stand7 ] {cu_ai_stand();}
 	QCPP_STATE(5.0f, G->cu_demon1_stand7);
-	QCPP_CALL(816150, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:51
@@ -200,7 +191,7 @@ void cu_demon1_stand7 ()
 	const FnFrame frame (fnum::cu_demon1_stand7);
 	// void() cu_demon1_stand7 =[ $stand7, cu_demon1_stand8 ] {cu_ai_stand();}
 	QCPP_STATE(6.0f, G->cu_demon1_stand8);
-	QCPP_CALL(816153, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:52
@@ -210,7 +201,7 @@ void cu_demon1_stand8 ()
 	const FnFrame frame (fnum::cu_demon1_stand8);
 	// void() cu_demon1_stand8 =[ $stand8, cu_demon1_stand9 ] {cu_ai_stand();}
 	QCPP_STATE(7.0f, G->cu_demon1_stand9);
-	QCPP_CALL(816156, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:53
@@ -220,7 +211,7 @@ void cu_demon1_stand9 ()
 	const FnFrame frame (fnum::cu_demon1_stand9);
 	// void() cu_demon1_stand9 =[ $stand9, cu_demon1_stand10 ] {cu_ai_stand();}
 	QCPP_STATE(8.0f, G->cu_demon1_stand10);
-	QCPP_CALL(816159, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:54
@@ -230,7 +221,7 @@ void cu_demon1_stand10 ()
 	const FnFrame frame (fnum::cu_demon1_stand10);
 	// void() cu_demon1_stand10 =[ $stand10, cu_demon1_stand11 ] {cu_ai_stand();}
 	QCPP_STATE(9.0f, G->cu_demon1_stand11);
-	QCPP_CALL(816162, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:55
@@ -240,7 +231,7 @@ void cu_demon1_stand11 ()
 	const FnFrame frame (fnum::cu_demon1_stand11);
 	// void() cu_demon1_stand11 =[ $stand11, cu_demon1_stand12 ] {cu_ai_stand();}
 	QCPP_STATE(10.0f, G->cu_demon1_stand12);
-	QCPP_CALL(816165, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:56
@@ -250,7 +241,7 @@ void cu_demon1_stand12 ()
 	const FnFrame frame (fnum::cu_demon1_stand12);
 	// void() cu_demon1_stand12 =[ $stand12, cu_demon1_stand13 ] {cu_ai_stand();}
 	QCPP_STATE(11.0f, G->cu_demon1_stand13);
-	QCPP_CALL(816168, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:57
@@ -260,7 +251,7 @@ void cu_demon1_stand13 ()
 	const FnFrame frame (fnum::cu_demon1_stand13);
 	// void() cu_demon1_stand13 =[ $stand13, cu_demon1_stand1 ] {cu_ai_stand();}
 	QCPP_STATE(12.0f, G->cu_demon1_stand1);
-	QCPP_CALL(816171, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_demon.qc:59
@@ -290,8 +281,7 @@ void cu_demon1_walk2 ()
 	const FnFrame frame (fnum::cu_demon1_walk2);
 	// void() cu_demon1_walk2 =[ $walk2,  cu_demon1_walk3 ] {cu_ai_walk(6);}
 	QCPP_STATE(14.0f, G->cu_demon1_walk3);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(816188, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (6.0f);
 }
 
 // copper/cu_m_demon.qc:65
@@ -301,8 +291,7 @@ void cu_demon1_walk3 ()
 	const FnFrame frame (fnum::cu_demon1_walk3);
 	// void() cu_demon1_walk3 =[ $walk3,  cu_demon1_walk4 ] {cu_ai_walk(6);}
 	QCPP_STATE(15.0f, G->cu_demon1_walk4);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(816192, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (6.0f);
 }
 
 // copper/cu_m_demon.qc:66
@@ -312,8 +301,7 @@ void cu_demon1_walk4 ()
 	const FnFrame frame (fnum::cu_demon1_walk4);
 	// void() cu_demon1_walk4 =[ $walk4,  cu_demon1_walk5 ] {cu_ai_walk(7);}
 	QCPP_STATE(16.0f, G->cu_demon1_walk5);
-	F(OFS_PARM0) = 7.0f;
-	QCPP_CALL(816196, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (7.0f);
 }
 
 // copper/cu_m_demon.qc:67
@@ -323,8 +311,7 @@ void cu_demon1_walk5 ()
 	const FnFrame frame (fnum::cu_demon1_walk5);
 	// void() cu_demon1_walk5 =[ $walk5,  cu_demon1_walk6 ] {cu_ai_walk(4);}
 	QCPP_STATE(17.0f, G->cu_demon1_walk6);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(816200, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (4.0f);
 }
 
 // copper/cu_m_demon.qc:68
@@ -334,8 +321,7 @@ void cu_demon1_walk6 ()
 	const FnFrame frame (fnum::cu_demon1_walk6);
 	// void() cu_demon1_walk6 =[ $walk6,  cu_demon1_walk7 ] {cu_ai_walk(6);}
 	QCPP_STATE(18.0f, G->cu_demon1_walk7);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(816204, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (6.0f);
 }
 
 // copper/cu_m_demon.qc:69
@@ -345,8 +331,7 @@ void cu_demon1_walk7 ()
 	const FnFrame frame (fnum::cu_demon1_walk7);
 	// void() cu_demon1_walk7 =[ $walk7,  cu_demon1_walk8 ] {cu_ai_walk(10);}
 	QCPP_STATE(19.0f, G->cu_demon1_walk8);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(816208, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (10.0f);
 }
 
 // copper/cu_m_demon.qc:70
@@ -356,8 +341,7 @@ void cu_demon1_walk8 ()
 	const FnFrame frame (fnum::cu_demon1_walk8);
 	// void() cu_demon1_walk8 =[ $walk8,  cu_demon1_walk1 ] {cu_ai_walk(10);}
 	QCPP_STATE(20.0f, G->cu_demon1_walk1);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(816212, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (10.0f);
 }
 
 // copper/cu_m_demon.qc:96
@@ -367,10 +351,9 @@ void cu_demon1_run1 ()
 	const FnFrame frame (fnum::cu_demon1_run1);
 	// void() cu_demon1_run1 = [ $run1, cu_demon1_run2 ] { cu_nmfast();
 	QCPP_STATE(21.0f, G->cu_demon1_run2);
-	QCPP_CALL(816243, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 	// cu_ai_run(20);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(816245, 1, qct::cu_ai_run);
+	qc::cu_ai_run (20.0f);
 	// }
 }
 
@@ -381,9 +364,8 @@ void cu_demon1_run2 ()
 	const FnFrame frame (fnum::cu_demon1_run2);
 	// void() cu_demon1_run2 = [ $run2, cu_demon1_run3 ] { cu_nmfast(); cu_ai_run(15);}
 	QCPP_STATE(22.0f, G->cu_demon1_run3);
-	QCPP_CALL(816248, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(816250, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (15.0f);
 }
 
 // copper/cu_m_demon.qc:102
@@ -393,9 +375,8 @@ void cu_demon1_run3 ()
 	const FnFrame frame (fnum::cu_demon1_run3);
 	// void() cu_demon1_run3 = [ $run3, cu_demon1_run4 ] { cu_nmfast(); cu_ai_run(36);}
 	QCPP_STATE(23.0f, G->cu_demon1_run4);
-	QCPP_CALL(816253, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 36.0f;
-	QCPP_CALL(816255, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (36.0f);
 }
 
 // copper/cu_m_demon.qc:103
@@ -405,9 +386,8 @@ void cu_demon1_run4 ()
 	const FnFrame frame (fnum::cu_demon1_run4);
 	// void() cu_demon1_run4 = [ $run4, cu_demon1_run5 ] { cu_nmfast(); cu_ai_run(20);}
 	QCPP_STATE(24.0f, G->cu_demon1_run5);
-	QCPP_CALL(816258, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(816260, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (20.0f);
 }
 
 // copper/cu_m_demon.qc:104
@@ -417,9 +397,8 @@ void cu_demon1_run5 ()
 	const FnFrame frame (fnum::cu_demon1_run5);
 	// void() cu_demon1_run5 = [ $run5, cu_demon1_run6 ] { cu_nmfast(); cu_ai_run(15);}
 	QCPP_STATE(25.0f, G->cu_demon1_run6);
-	QCPP_CALL(816263, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(816265, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (15.0f);
 }
 
 // copper/cu_m_demon.qc:105
@@ -447,10 +426,9 @@ void cu_demon1_charge1 ()
 	const FnFrame frame (fnum::cu_demon1_charge1);
 	// void() cu_demon1_charge1 =[ $run1, cu_demon1_charge2 ] {cu_nmfast(); cu_ai_rush(20); cu_DemonCheckAttack();}
 	QCPP_STATE(21.0f, G->cu_demon1_charge2);
-	QCPP_CALL(816286, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(816288, 1, qct::cu_ai_rush);
-	QCPP_CALL(816289, 0, qct::cu_DemonCheckAttack);
+	qc::cu_nmfast ();
+	qc::cu_ai_rush (20.0f);
+	qc::cu_DemonCheckAttack ();
 }
 
 // copper/cu_m_demon.qc:111
@@ -460,10 +438,9 @@ void cu_demon1_charge2 ()
 	const FnFrame frame (fnum::cu_demon1_charge2);
 	// void() cu_demon1_charge2 =[ $run2, cu_demon1_charge3 ] {cu_nmfast(); cu_ai_rush(15); cu_DemonCheckAttack();}
 	QCPP_STATE(22.0f, G->cu_demon1_charge3);
-	QCPP_CALL(816292, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(816294, 1, qct::cu_ai_rush);
-	QCPP_CALL(816295, 0, qct::cu_DemonCheckAttack);
+	qc::cu_nmfast ();
+	qc::cu_ai_rush (15.0f);
+	qc::cu_DemonCheckAttack ();
 }
 
 // copper/cu_m_demon.qc:112
@@ -473,10 +450,9 @@ void cu_demon1_charge3 ()
 	const FnFrame frame (fnum::cu_demon1_charge3);
 	// void() cu_demon1_charge3 =[ $run3, cu_demon1_charge4 ] {cu_nmfast(); cu_ai_rush(36); cu_DemonCheckAttack();}
 	QCPP_STATE(23.0f, G->cu_demon1_charge4);
-	QCPP_CALL(816298, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 36.0f;
-	QCPP_CALL(816300, 1, qct::cu_ai_rush);
-	QCPP_CALL(816301, 0, qct::cu_DemonCheckAttack);
+	qc::cu_nmfast ();
+	qc::cu_ai_rush (36.0f);
+	qc::cu_DemonCheckAttack ();
 }
 
 // copper/cu_m_demon.qc:113
@@ -486,10 +462,9 @@ void cu_demon1_charge4 ()
 	const FnFrame frame (fnum::cu_demon1_charge4);
 	// void() cu_demon1_charge4 =[ $run4, cu_demon1_charge5 ] {cu_nmfast(); cu_ai_rush(20); cu_DemonCheckAttack();}
 	QCPP_STATE(24.0f, G->cu_demon1_charge5);
-	QCPP_CALL(816304, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(816306, 1, qct::cu_ai_rush);
-	QCPP_CALL(816307, 0, qct::cu_DemonCheckAttack);
+	qc::cu_nmfast ();
+	qc::cu_ai_rush (20.0f);
+	qc::cu_DemonCheckAttack ();
 }
 
 // copper/cu_m_demon.qc:114
@@ -499,10 +474,9 @@ void cu_demon1_charge5 ()
 	const FnFrame frame (fnum::cu_demon1_charge5);
 	// void() cu_demon1_charge5 =[ $run5, cu_demon1_charge6 ] {cu_nmfast(); cu_ai_rush(15); cu_DemonCheckAttack();}
 	QCPP_STATE(25.0f, G->cu_demon1_charge6);
-	QCPP_CALL(816310, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 15.0f;
-	QCPP_CALL(816312, 1, qct::cu_ai_rush);
-	QCPP_CALL(816313, 0, qct::cu_DemonCheckAttack);
+	qc::cu_nmfast ();
+	qc::cu_ai_rush (15.0f);
+	qc::cu_DemonCheckAttack ();
 }
 
 // copper/cu_m_demon.qc:115
@@ -512,10 +486,9 @@ void cu_demon1_charge6 ()
 	const FnFrame frame (fnum::cu_demon1_charge6);
 	// void() cu_demon1_charge6 =[ $run6, cu_demon1_run1 ]   {cu_nmfast(); cu_ai_rush(36); cu_DemonCheckAttack();}
 	QCPP_STATE(26.0f, G->cu_demon1_run1);
-	QCPP_CALL(816316, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 36.0f;
-	QCPP_CALL(816318, 1, qct::cu_ai_rush);
-	QCPP_CALL(816319, 0, qct::cu_DemonCheckAttack);
+	qc::cu_nmfast ();
+	qc::cu_ai_rush (36.0f);
+	qc::cu_DemonCheckAttack ();
 }
 
 // copper/cu_m_demon.qc:118
@@ -525,7 +498,7 @@ void cu_demon1_pain1 ()
 	const FnFrame frame (fnum::cu_demon1_pain1);
 	// void() cu_demon1_pain1 =[ $pain1, cu_demon1_pain2 ] {cu_nmfast();}
 	QCPP_STATE(39.0f, G->cu_demon1_pain2);
-	QCPP_CALL(816322, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_demon.qc:119
@@ -535,7 +508,7 @@ void cu_demon1_pain2 ()
 	const FnFrame frame (fnum::cu_demon1_pain2);
 	// void() cu_demon1_pain2 =[ $pain2, cu_demon1_pain3 ] {cu_nmfast();}
 	QCPP_STATE(40.0f, G->cu_demon1_pain3);
-	QCPP_CALL(816325, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_demon.qc:120
@@ -545,7 +518,7 @@ void cu_demon1_pain3 ()
 	const FnFrame frame (fnum::cu_demon1_pain3);
 	// void() cu_demon1_pain3 =[ $pain3, cu_demon1_pain4 ] {cu_nmfast();}
 	QCPP_STATE(41.0f, G->cu_demon1_pain4);
-	QCPP_CALL(816328, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_demon.qc:121
@@ -555,7 +528,7 @@ void cu_demon1_pain4 ()
 	const FnFrame frame (fnum::cu_demon1_pain4);
 	// void() cu_demon1_pain4 =[ $pain4, cu_demon1_pain5 ] {cu_nmfast();}
 	QCPP_STATE(42.0f, G->cu_demon1_pain5);
-	QCPP_CALL(816331, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_demon.qc:122
@@ -565,7 +538,7 @@ void cu_demon1_pain5 ()
 	const FnFrame frame (fnum::cu_demon1_pain5);
 	// void() cu_demon1_pain5 =[ $pain5, cu_demon1_pain6 ] {cu_nmfast();}
 	QCPP_STATE(43.0f, G->cu_demon1_pain6);
-	QCPP_CALL(816334, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_demon.qc:123
@@ -575,7 +548,7 @@ void cu_demon1_pain6 ()
 	const FnFrame frame (fnum::cu_demon1_pain6);
 	// void() cu_demon1_pain6 =[ $pain6, cu_demon1_run1 ] {cu_nmfast();}
 	QCPP_STATE(44.0f, G->cu_demon1_run1);
-	QCPP_CALL(816337, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_demon.qc:126
@@ -621,12 +594,7 @@ void cu_demon1_die1 ()
 	// void() cu_demon1_die1  =[ $death1,  cu_demon1_die2 ] {
 	QCPP_STATE(45.0f, G->cu_demon1_die2);
 	// sound (self, cu_CHAN_VOICE, "demon/ddeath.wav", 1, cu_ATTN_NORM);}
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55572, "demon/ddeath.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(816368, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55572, "demon/ddeath.wav"), 1.0f, G->TRUE_);
 }
 
 // copper/cu_m_demon.qc:145
@@ -764,8 +732,8 @@ void cu_demon1_jump2 ()
 	const FnFrame frame (fnum::cu_demon1_jump2);
 	// void() cu_demon1_jump2 =[ $leap2,  cu_demon1_jump3 ] {cu_nmfast(); cu_ai_face();}
 	QCPP_STATE(28.0f, G->cu_demon1_jump3);
-	QCPP_CALL(816416, 0, qct::cu_nmfast);
-	QCPP_CALL(816417, 0, qct::cu_ai_face);
+	qc::cu_nmfast ();
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_demon.qc:183
@@ -775,8 +743,8 @@ void cu_demon1_jump3 ()
 	const FnFrame frame (fnum::cu_demon1_jump3);
 	// void() cu_demon1_jump3 =[ $leap3,  cu_demon1_jump4 ] {cu_nmfast(); cu_ai_face();}
 	QCPP_STATE(29.0f, G->cu_demon1_jump4);
-	QCPP_CALL(816420, 0, qct::cu_nmfast);
-	QCPP_CALL(816421, 0, qct::cu_ai_face);
+	qc::cu_nmfast ();
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_demon.qc:184
@@ -787,11 +755,11 @@ void cu_demon1_jump4 ()
 	// void() cu_demon1_jump4 =[ $leap4,  cu_demon1_jump5 ]
 	QCPP_STATE(30.0f, G->cu_demon1_jump5);
 	// cu_nmfast();
-	QCPP_CALL(816424, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 	// cu_ai_face();
-	QCPP_CALL(816425, 0, qct::cu_ai_face);
+	qc::cu_ai_face ();
 	// cu_Demon_Jump();
-	QCPP_CALL(816426, 0, qct::cu_Demon_Jump);
+	qc::cu_Demon_Jump ();
 	// }
 }
 
@@ -802,7 +770,7 @@ void cu_demon1_jump5 ()
 	const FnFrame frame (fnum::cu_demon1_jump5);
 	// void() cu_demon1_jump5 =[ $leap5,  cu_demon1_jump6 ] {cu_nmfast();}
 	QCPP_STATE(31.0f, G->cu_demon1_jump6);
-	QCPP_CALL(816429, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_demon.qc:191
@@ -812,7 +780,7 @@ void cu_demon1_jump6 ()
 	const FnFrame frame (fnum::cu_demon1_jump6);
 	// void() cu_demon1_jump6 =[ $leap6,  cu_demon1_jump7 ] {cu_nmfast();}
 	QCPP_STATE(32.0f, G->cu_demon1_jump7);
-	QCPP_CALL(816432, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_demon.qc:192
@@ -822,7 +790,7 @@ void cu_demon1_jump7 ()
 	const FnFrame frame (fnum::cu_demon1_jump7);
 	// void() cu_demon1_jump7 =[ $leap7,  cu_demon1_jump8 ] {cu_nmfast();}
 	QCPP_STATE(33.0f, G->cu_demon1_jump8);
-	QCPP_CALL(816435, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_demon.qc:193
@@ -832,7 +800,7 @@ void cu_demon1_jump8 ()
 	const FnFrame frame (fnum::cu_demon1_jump8);
 	// void() cu_demon1_jump8 =[  $leap8,  cu_demon1_jump9 ] {cu_nmfast();}
 	QCPP_STATE(34.0f, G->cu_demon1_jump9);
-	QCPP_CALL(816438, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_demon.qc:194
@@ -842,7 +810,7 @@ void cu_demon1_jump9 ()
 	const FnFrame frame (fnum::cu_demon1_jump9);
 	// void() cu_demon1_jump9 =[  $leap9,  cu_demon1_jump10 ] {cu_nmfast();}
 	QCPP_STATE(35.0f, G->cu_demon1_jump10);
-	QCPP_CALL(816441, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_demon.qc:195
@@ -868,7 +836,7 @@ void cu_demon1_jump11 ()
 	const FnFrame frame (fnum::cu_demon1_jump11);
 	// void() cu_demon1_jump11 =[  $leap11, cu_demon1_jump12 ] {cu_nmfast();}
 	QCPP_STATE(37.0f, G->cu_demon1_jump12);
-	QCPP_CALL(816453, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_demon.qc:200
@@ -878,8 +846,8 @@ void cu_demon1_jump12 ()
 	const FnFrame frame (fnum::cu_demon1_jump12);
 	// void() cu_demon1_jump12 =[  $leap12, cu_demon1_run1 ] {cu_nmfast();cu_ai_face();}
 	QCPP_STATE(38.0f, G->cu_demon1_run1);
-	QCPP_CALL(816456, 0, qct::cu_nmfast);
-	QCPP_CALL(816457, 0, qct::cu_ai_face);
+	qc::cu_nmfast ();
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_demon.qc:204
@@ -934,7 +902,7 @@ void cu_Demon_JumpTouchGround ()
 	// self.touch = cu_SUB_Null;
 	self.set (&qfields::touch, G->cu_SUB_Null);
 	// if (checkbottom(self))  // safely on ground
-	t0 = QBUILTINF(qb::checkbottom, G->self) != 0.0f;
+	t0 = bi::checkbottom (G->self) != 0.0f;
 	if (QI(t0))
 	{
 		// if (time < self.cu_attack_finished)
@@ -1017,7 +985,7 @@ void cu_Demon_Jump ()
 		self.set (&qfields::speed, G->ad_CG_OGRE);
 	}
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// cu_leap = cu_SinCos(self.height);
 	cu_leap = qc::cu_SinCos(self->height);
 	// self.velocity = v_forward * cu_leap_y;
@@ -1030,8 +998,7 @@ void cu_Demon_Jump ()
 	// self.touch = cu_Demon_JumpTouch;
 	self.set (&qfields::touch, G->cu_Demon_JumpTouch);
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
-	self.set (&qfields::flags, F(OFS_RETURN));
+	self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
 	// self.height = 0;
 	self.set (&qfields::height, 0.0f);
 	// }
@@ -1058,7 +1025,7 @@ float cu_Demon_JumpSweep (glm::vec3 cu_attack, float cu_ang)
 	// cu_dir *= cu_sweepdist;
 	cu_dir = cu_dir * cu_sweepdist;
 	// traceline(self.origin, self.origin+cu_dir, cu_TRUE, self);
-	QBUILTIN(qb::traceline, self->origin, self->origin + cu_dir, G->TRUE_, G->self);
+	bi::traceline (self->origin, self->origin + cu_dir, G->TRUE_, G->self);
 	// if (trace_fraction < 1)
 	if (G->trace_fraction < 1.0f)
 	{
@@ -1089,7 +1056,7 @@ float cu_Demon_JumpSweep (glm::vec3 cu_attack, float cu_ang)
 				QSETV(OFS_RETURN, qc::cu_Vector(x, y, z));
 				cu_corner = cu_wmins + qc::cu_vec_scale(cu_hullsize, QV(OFS_RETURN));
 				// traceline(cu_corner, cu_corner+cu_dir, cu_TRUE, self);
-				QBUILTIN(qb::traceline, cu_corner, cu_corner + cu_dir, G->TRUE_, G->self);
+				bi::traceline (cu_corner, cu_corner + cu_dir, G->TRUE_, G->self);
 				// if (trace_fraction < 1 || trace_startsolid || trace_allsolid )
 				if (((G->trace_fraction < 1.0f) || G->trace_startsolid) || G->trace_allsolid)
 				{
@@ -1245,7 +1212,7 @@ float cu_CheckDemonJump ()
 			return 0.0f;
 		}
 		// traceline(cu_tgt,cu_tgt-'0 0 96',cu_TRUE,self.enemy);
-		QBUILTIN(qb::traceline, cu_tgt, cu_tgt - glm::vec3(0.0f, 0.0f, 96.0f), G->TRUE_, self->enemy.bits ());
+		bi::traceline (cu_tgt, cu_tgt - glm::vec3(0.0f, 0.0f, 96.0f), G->TRUE_, self->enemy);
 		// if (trace_fraction == 1.0) return cu_FALSE;
 		if (G->trace_fraction == 1.0f)
 		{
@@ -1271,7 +1238,7 @@ float cu_CheckDemonJump ()
 		cu_tgt.z = cu_tgt.z + E(self->enemy)->maxs.z;
 	}
 	// traceline(cu_org,cu_tgt,cu_TRUE,self);
-	QBUILTIN(qb::traceline, cu_org, cu_tgt, G->TRUE_, G->self);
+	bi::traceline (cu_org, cu_tgt, G->TRUE_, G->self);
 	// if (trace_fraction != 1.0){//bprint("not clear\n");
 	if (G->trace_fraction != 1.0f)
 	{
@@ -1287,7 +1254,7 @@ float cu_CheckDemonJump ()
 	// cu_dir = normalize(cu_tgt - cu_org);
 	cu_dir = qbi::normalize(cu_tgt - cu_org);
 	// angles = vectoangles(cu_dir);
-	angles = QBUILTINV(qb::vectoangles, cu_dir);
+	angles = bi::vectoangles (cu_dir);
 	// cu_ang = angles_x;
 	cu_ang = angles.x;
 	// if (cu_ang > 90) cu_ang -= 360;
@@ -1325,9 +1292,8 @@ void cu_demon1_atta1 ()
 	const FnFrame frame (fnum::cu_demon1_atta1);
 	// void() cu_demon1_atta1 = [ $attacka1, cu_demon1_atta2 ] {cu_nmfast(); cu_ai_charge(4);}
 	QCPP_STATE(54.0f, G->cu_demon1_atta2);
-	QCPP_CALL(816822, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(816824, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (4.0f);
 }
 
 // copper/cu_m_demon.qc:478
@@ -1337,9 +1303,8 @@ void cu_demon1_atta2 ()
 	const FnFrame frame (fnum::cu_demon1_atta2);
 	// void() cu_demon1_atta2 = [ $attacka2, cu_demon1_atta3 ] {cu_nmfast(); cu_ai_charge(0);}
 	QCPP_STATE(55.0f, G->cu_demon1_atta3);
-	QCPP_CALL(816827, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(816829, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (0.0f);
 }
 
 // copper/cu_m_demon.qc:479
@@ -1349,9 +1314,8 @@ void cu_demon1_atta3 ()
 	const FnFrame frame (fnum::cu_demon1_atta3);
 	// void() cu_demon1_atta3 = [ $attacka3, cu_demon1_atta4 ] {cu_nmfast(); cu_ai_charge(0);}
 	QCPP_STATE(56.0f, G->cu_demon1_atta4);
-	QCPP_CALL(816832, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(816834, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (0.0f);
 }
 
 // copper/cu_m_demon.qc:480
@@ -1361,9 +1325,8 @@ void cu_demon1_atta4 ()
 	const FnFrame frame (fnum::cu_demon1_atta4);
 	// void() cu_demon1_atta4 = [ $attacka4, cu_demon1_atta5 ] {cu_nmfast(); cu_ai_charge(1);}
 	QCPP_STATE(57.0f, G->cu_demon1_atta5);
-	QCPP_CALL(816837, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(816839, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (1.0f);
 }
 
 // copper/cu_m_demon.qc:481
@@ -1373,11 +1336,9 @@ void cu_demon1_atta5 ()
 	const FnFrame frame (fnum::cu_demon1_atta5);
 	// void() cu_demon1_atta5 = [ $attacka5, cu_demon1_atta6 ] {cu_nmfast(); cu_ai_charge(2); cu_Demon_Melee(200);}
 	QCPP_STATE(58.0f, G->cu_demon1_atta6);
-	QCPP_CALL(816842, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(816844, 1, qct::cu_ai_charge);
-	F(OFS_PARM0) = 200.0f;
-	QCPP_CALL(816846, 1, qct::cu_Demon_Melee);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (2.0f);
+	qc::cu_Demon_Melee (200.0f);
 }
 
 // copper/cu_m_demon.qc:482
@@ -1387,9 +1348,8 @@ void cu_demon1_atta6 ()
 	const FnFrame frame (fnum::cu_demon1_atta6);
 	// void() cu_demon1_atta6 = [ $attacka6, cu_demon1_atta7 ] {cu_nmfast(); cu_ai_charge(1);}
 	QCPP_STATE(59.0f, G->cu_demon1_atta7);
-	QCPP_CALL(816849, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(816851, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (1.0f);
 }
 
 // copper/cu_m_demon.qc:483
@@ -1399,9 +1359,8 @@ void cu_demon1_atta7 ()
 	const FnFrame frame (fnum::cu_demon1_atta7);
 	// void() cu_demon1_atta7 = [ $attacka7, cu_demon1_atta8 ] {cu_nmfast(); cu_ai_charge(6);}
 	QCPP_STATE(60.0f, G->cu_demon1_atta8);
-	QCPP_CALL(816854, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 6.0f;
-	QCPP_CALL(816856, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (6.0f);
 }
 
 // copper/cu_m_demon.qc:484
@@ -1411,9 +1370,8 @@ void cu_demon1_atta8 ()
 	const FnFrame frame (fnum::cu_demon1_atta8);
 	// void() cu_demon1_atta8 = [ $attacka8, cu_demon1_atta9 ] {cu_nmfast(); cu_ai_charge(8);}
 	QCPP_STATE(61.0f, G->cu_demon1_atta9);
-	QCPP_CALL(816859, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(816861, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (8.0f);
 }
 
 // copper/cu_m_demon.qc:485
@@ -1423,9 +1381,8 @@ void cu_demon1_atta9 ()
 	const FnFrame frame (fnum::cu_demon1_atta9);
 	// void() cu_demon1_atta9 = [ $attacka9, cu_demon1_atta10 ] {cu_nmfast(); cu_ai_charge(4);}
 	QCPP_STATE(62.0f, G->cu_demon1_atta10);
-	QCPP_CALL(816864, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(816866, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (4.0f);
 }
 
 // copper/cu_m_demon.qc:486
@@ -1435,9 +1392,8 @@ void cu_demon1_atta10 ()
 	const FnFrame frame (fnum::cu_demon1_atta10);
 	// void() cu_demon1_atta10 = [ $attacka10, cu_demon1_atta11 ] {cu_nmfast(); cu_ai_charge(2);}
 	QCPP_STATE(63.0f, G->cu_demon1_atta11);
-	QCPP_CALL(816869, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(816871, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (2.0f);
 }
 
 // copper/cu_m_demon.qc:487
@@ -1447,9 +1403,8 @@ void cu_demon1_atta11 ()
 	const FnFrame frame (fnum::cu_demon1_atta11);
 	// void() cu_demon1_atta11 = [ $attacka11, cu_demon1_atta12 ] {cu_nmfast(); cu_Demon_Melee(-200);}
 	QCPP_STATE(64.0f, G->cu_demon1_atta12);
-	QCPP_CALL(816874, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = -200.0f;
-	QCPP_CALL(816876, 1, qct::cu_Demon_Melee);
+	qc::cu_nmfast ();
+	qc::cu_Demon_Melee (-200.0f);
 }
 
 // copper/cu_m_demon.qc:488
@@ -1459,9 +1414,8 @@ void cu_demon1_atta12 ()
 	const FnFrame frame (fnum::cu_demon1_atta12);
 	// void() cu_demon1_atta12 = [ $attacka12, cu_demon1_atta13 ] {cu_nmfast(); cu_ai_charge(5);}
 	QCPP_STATE(65.0f, G->cu_demon1_atta13);
-	QCPP_CALL(816879, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 5.0f;
-	QCPP_CALL(816881, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (5.0f);
 }
 
 // copper/cu_m_demon.qc:489
@@ -1471,9 +1425,8 @@ void cu_demon1_atta13 ()
 	const FnFrame frame (fnum::cu_demon1_atta13);
 	// void() cu_demon1_atta13 = [ $attacka13, cu_demon1_atta14 ] {cu_nmfast(); cu_ai_charge(8);}
 	QCPP_STATE(66.0f, G->cu_demon1_atta14);
-	QCPP_CALL(816884, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(816886, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (8.0f);
 }
 
 // copper/cu_m_demon.qc:490
@@ -1483,9 +1436,8 @@ void cu_demon1_atta14 ()
 	const FnFrame frame (fnum::cu_demon1_atta14);
 	// void() cu_demon1_atta14 = [ $attacka14, cu_demon1_atta15 ] {cu_nmfast(); cu_ai_charge(4);}
 	QCPP_STATE(67.0f, G->cu_demon1_atta15);
-	QCPP_CALL(816889, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(816891, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (4.0f);
 }
 
 // copper/cu_m_demon.qc:491
@@ -1552,7 +1504,7 @@ void cu_Demon_Melee (float cu_side)
 	// cu_ai_face ();
 	qc::cu_ai_face();
 	// walkmove (self.ideal_yaw, 12); // allow a little closing
-	QBUILTIN(qb::walkmove, E(G->self)->ideal_yaw, 12.0f);
+	bi::walkmove (E(G->self)->ideal_yaw, 12.0f);
 	// cu_delta = self.enemy.origin - self.origin;
 	cu_delta = E(E(G->self)->enemy)->origin - E(G->self)->origin;
 	// if (vlen(cu_delta) > 100)
@@ -1577,7 +1529,7 @@ void cu_Demon_Melee (float cu_side)
 	// cu_T_Damage (self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
 	qc::cu_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), cu_ldmg, G->FL_CLIENT_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// cu_SpawnMeatSpray (self.origin + v_forward*16, cu_side * v_right);
 	v0 = E(G->self)->origin + (G->v_forward * 16.0f);
 	qc::cu_SpawnMeatSpray(v0, cu_side * G->v_right);
@@ -1639,9 +1591,9 @@ void cu_monster_demon_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/demon.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55468, "progs/demon.mdl"));
+	bi::setmodel (G->self, QSTRS(55468, "progs/demon.mdl"));
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
 	// self.health = 300;
 	game::self ().set (&qfields::health, 300.0f);
 	// self.yaw_speed = 30;
@@ -1681,8 +1633,7 @@ void cu_monster_demon_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_demon_spawner);
 	// void() cu_monster_demon_spawner = {cu_mon_spawner_use(cu_monster_demon_spawn);}
-	I(OFS_PARM0) = G->cu_monster_demon_spawn.num ();
-	QCPP_CALL(817037, 1, qct::cu_mon_spawner_use);
+	qc::cu_mon_spawner_use (G->cu_monster_demon_spawn.num ());
 }
 
 /*cu:QUAKED monster_demon1 (1 0 0) (-32 -32 -24) (32 32 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -1722,32 +1673,32 @@ void cu_monster_demon1 ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model ("progs/demon.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55468, "progs/demon.mdl"));
+	bi::precache_model (QSTRS(55468, "progs/demon.mdl"));
 	// precache_model ("progs/h_demon.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53708, "progs/h_demon.mdl"));
+	bi::precache_model (QSTRS(53708, "progs/h_demon.mdl"));
 	// precache_sound ("demon/ddeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55572, "demon/ddeath.wav"));
+	bi::precache_sound (QSTRS(55572, "demon/ddeath.wav"));
 	// precache_sound ("demon/dhit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55573, "demon/dhit2.wav"));
+	bi::precache_sound (QSTRS(55573, "demon/dhit2.wav"));
 	// precache_sound ("demon/djump.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55574, "demon/djump.wav"));
+	bi::precache_sound (QSTRS(55574, "demon/djump.wav"));
 	// precache_sound ("demon/dpain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55575, "demon/dpain1.wav"));
+	bi::precache_sound (QSTRS(55575, "demon/dpain1.wav"));
 	// precache_sound ("demon/idle1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55576, "demon/idle1.wav"));
+	bi::precache_sound (QSTRS(55576, "demon/idle1.wav"));
 	// precache_sound ("demon/sight2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53632, "demon/sight2.wav"));
+	bi::precache_sound (QSTRS(53632, "demon/sight2.wav"));
 	// precache_sound ("misc/null.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+	bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	// self.health = 300;
 	game::self ().set (&qfields::health, 300.0f);
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
+	bi::setsize (G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_demon_spawner ) ) return;
 	t0 = qc::cu_monster_spawnsetup(G->cu_monster_demon_spawner.num ()) != 0.0f;
 	if (QI(t0))

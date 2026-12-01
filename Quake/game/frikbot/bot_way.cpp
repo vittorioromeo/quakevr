@@ -17,15 +17,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int setmodel = 4;
-constexpr int pointcontents = 36;
-constexpr int remove = 14;
-constexpr int find = 17;
-constexpr int traceline = 15;
-constexpr int localcmd = 39;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -57,6 +48,8 @@ constexpr int SpawnTempWaypoint = 9517;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -381,7 +374,7 @@ int make_waypoint (glm::vec3 org)
 	const FnFrame frame (fnum::make_waypoint);
 	int point;
 	// point = spawn();
-	point = QBUILTINI(qb::spawn);
+	point = bi::spawn ().ofs ();
 	// point.classname = "waypoint";
 	Ent (point).set (&qfields::classname, game::Str (QSTR(64006, "waypoint")));
 	// point.solid = SOLID_TRIGGER;
@@ -391,9 +384,9 @@ int make_waypoint (glm::vec3 org)
 	// point.items = -1;
 	Ent (point).set (&qfields::items, -1.0f);
 	// setorigin(point, org);
-	QBUILTIN(qb::setorigin, point, org);
+	bi::setorigin (Ent (point), org);
 	// setsize(point, VEC_HULL_MIN, VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, point, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (Ent (point), G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// waypoints = waypoints + 1;
 	G->waypoints = G->waypoints + 1.0f;
 	// if(!way_head)
@@ -420,7 +413,7 @@ int make_waypoint (glm::vec3 org)
 	if (G->waypoint_mode > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// setmodel(point, "progs/s_bubble.spr");
-		QBUILTIN(qb::setmodel, point, QSTR(56742, "progs/s_bubble.spr"));
+		bi::setmodel (Ent (point), QSTRS(56742, "progs/s_bubble.spr"));
 	}
 	// return point;
 	return point;
@@ -525,7 +518,7 @@ void DynamicWaypoint ()
 			if (self->current_way)
 			{
 				// if(pointcontents(self.origin) < -4)
-				t0 = QBUILTINF(qb::pointcontents, self->origin) < -4.0f;
+				t0 = bi::pointcontents (self->origin) < -4.0f;
 				if (QI(t0))
 				{
 					// if(self.current_way.b_aiflags & AI_BLIND)
@@ -671,12 +664,12 @@ void DynamicWaypoint ()
 					if (editor != 0.0f)
 					{
 						// setmodel(t, "progs/s_light.spr");
-						QBUILTIN(qb::setmodel, t, QSTR(56718, "progs/s_light.spr"));
+						bi::setmodel (Ent (t), QSTRS(56718, "progs/s_light.spr"));
 						// if(self.current_way)
 						if (self->current_way)
 						{
 							// setmodel(self.current_way, "progs/s_bubble.spr");
-							QBUILTIN(qb::setmodel, self->current_way.bits (), QSTR(56742, "progs/s_bubble.spr"));
+							bi::setmodel (self->current_way, QSTRS(56742, "progs/s_bubble.spr"));
 						}
 						// self.current_way = t;
 					}
@@ -778,12 +771,12 @@ void DynamicWaypoint ()
 	if (editor != 0.0f)
 	{
 		// setmodel(t, "progs/s_light.spr");
-		QBUILTIN(qb::setmodel, t, QSTR(56718, "progs/s_light.spr"));
+		bi::setmodel (Ent (t), QSTRS(56718, "progs/s_light.spr"));
 		// if(self.current_way)
 		if (self->current_way)
 		{
 			// setmodel(self.current_way, "progs/s_bubble.spr");
-			QBUILTIN(qb::setmodel, self->current_way.bits (), QSTR(56742, "progs/s_bubble.spr"));
+			bi::setmodel (self->current_way, QSTRS(56742, "progs/s_bubble.spr"));
 		}
 		// self.current_way = t;
 	}
@@ -822,7 +815,7 @@ void ClearAllWays ()
 		// n = t._next;
 		n = E(t)->_next.ofs ();
 		// remove(t);
-		QBUILTIN(qb::remove, t);
+		bi::remove (Ent (t));
 		// t = n;
 		t = n;
 	}
@@ -878,20 +871,16 @@ void FixThisWaypoint ()
 	int t0;
 	// self.enemy.target1 = WaypointForNum(self.enemy.b_pants);
 	t0 = self->enemy.ofs ();
-	I(OFS_RETURN) = qc::WaypointForNum(E(self->enemy)->b_pants);
-	Ent (t0).set (&qfields::target1, Ent (I(OFS_RETURN)));
+	Ent (t0).set (&qfields::target1, game::Ent (qc::WaypointForNum(E(self->enemy)->b_pants)));
 	// self.enemy.target2 = WaypointForNum(self.enemy.b_skill);
 	t0 = self->enemy.ofs ();
-	I(OFS_RETURN) = qc::WaypointForNum(E(self->enemy)->b_skill);
-	Ent (t0).set (&qfields::target2, Ent (I(OFS_RETURN)));
+	Ent (t0).set (&qfields::target2, game::Ent (qc::WaypointForNum(E(self->enemy)->b_skill)));
 	// self.enemy.target3 = WaypointForNum(self.enemy.b_shirt);
 	t0 = self->enemy.ofs ();
-	I(OFS_RETURN) = qc::WaypointForNum(E(self->enemy)->b_shirt);
-	Ent (t0).set (&qfields::target3, Ent (I(OFS_RETURN)));
+	Ent (t0).set (&qfields::target3, game::Ent (qc::WaypointForNum(E(self->enemy)->b_shirt)));
 	// self.enemy.target4 = WaypointForNum(self.enemy.b_frags);
 	t0 = self->enemy.ofs ();
-	I(OFS_RETURN) = qc::WaypointForNum(E(self->enemy)->b_frags);
-	Ent (t0).set (&qfields::target4, Ent (I(OFS_RETURN)));
+	Ent (t0).set (&qfields::target4, game::Ent (qc::WaypointForNum(E(self->enemy)->b_frags)));
 	// self.enemy = self.enemy._next;
 	self.set (&qfields::enemy, E(self->enemy)->_next);
 	// self.nextthink = time;
@@ -900,7 +889,7 @@ void FixThisWaypoint ()
 	if (self->enemy == G->world)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// fixer = world;
 		G->fixer = G->world;
 	}
@@ -916,7 +905,7 @@ void FixWaypoints ()
 	if (!G->fixer)
 	{
 		// fixer = spawn();
-		G->fixer = Ent (QBUILTINI(qb::spawn));
+		G->fixer = Ent (bi::spawn ().ofs ());
 	}
 	// fixer.nextthink = time;
 	Ent (G->fixer).set (&qfields::nextthink, G->time);
@@ -989,7 +978,7 @@ void delete_waypoint (int what)
 		self.set (&qfields::current_way, G->world);
 	}
 	// remove(what);
-	QBUILTIN(qb::remove, what);
+	bi::remove (Ent (what));
 	// };
 }
 
@@ -1007,7 +996,7 @@ int FindThing (int s)
 	// best = world;
 	best = G->world.ofs ();
 	// t = find (world, classname, s);
-	t = QBUILTINI(qb::find, G->world, fld::classname, s);
+	t = bi::find (G->world, fld::classname, Str (s)).ofs ();
 	// while (t != world)
 	for (;;)
 	{
@@ -1025,7 +1014,7 @@ int FindThing (int s)
 			best = t;
 		}
 		// t = find(t, classname, s);
-		t = QBUILTINI(qb::find, t, fld::classname, s);
+		t = bi::find (Ent (t), fld::classname, Str (s)).ofs ();
 	}
 	// }
 	// return best;
@@ -1314,7 +1303,7 @@ void WaypointThink ()
 		if (E(G->self)->target1)
 		{
 			// traceline(self.origin, self.target1.origin, TRUE, self);
-			QBUILTIN(qb::traceline, E(G->self)->origin, E(E(G->self)->target1)->origin, G->TRUE_, G->self);
+			bi::traceline (E(G->self)->origin, E(E(G->self)->target1)->origin, G->TRUE_, G->self);
 			// if(trace_fraction == 1)
 			if (G->trace_fraction == 1.0f)
 			{
@@ -1326,7 +1315,7 @@ void WaypointThink ()
 		if (E(G->self)->target2)
 		{
 			// traceline(self.origin, self.target2.origin, TRUE, self);
-			QBUILTIN(qb::traceline, E(G->self)->origin, E(E(G->self)->target2)->origin, G->TRUE_, G->self);
+			bi::traceline (E(G->self)->origin, E(E(G->self)->target2)->origin, G->TRUE_, G->self);
 			// if(trace_fraction == 1)
 			if (G->trace_fraction == 1.0f)
 			{
@@ -1338,7 +1327,7 @@ void WaypointThink ()
 		if (E(G->self)->target3)
 		{
 			// traceline(self.origin, self.target3.origin, TRUE, self);
-			QBUILTIN(qb::traceline, E(G->self)->origin, E(E(G->self)->target3)->origin, G->TRUE_, G->self);
+			bi::traceline (E(G->self)->origin, E(E(G->self)->target3)->origin, G->TRUE_, G->self);
 			// if(trace_fraction == 1)
 			if (G->trace_fraction == 1.0f)
 			{
@@ -1350,7 +1339,7 @@ void WaypointThink ()
 		if (E(G->self)->target4)
 		{
 			// traceline(self.origin, self.target4.origin, TRUE, self);
-			QBUILTIN(qb::traceline, E(G->self)->origin, E(E(G->self)->target4)->origin, G->TRUE_, G->self);
+			bi::traceline (E(G->self)->origin, E(E(G->self)->target4)->origin, G->TRUE_, G->self);
 			// if(trace_fraction == 1)
 			if (G->trace_fraction == 1.0f)
 			{
@@ -1444,8 +1433,7 @@ float begin_route ()
 	// ClearRouteTable();
 	qc::ClearRouteTable();
 	// self.last_way = FindWayPoint(self.current_way);
-	I(OFS_RETURN) = qc::FindWayPoint(QI(self->current_way.bits ()));
-	self.set (&qfields::last_way, Ent (I(OFS_RETURN)));
+	self.set (&qfields::last_way, game::Ent (qc::FindWayPoint(QI(self->current_way.bits ()))));
 	// if(self.last_way != world)
 	if (self->last_way != G->world)
 	{
@@ -1529,9 +1517,9 @@ void waypoint ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// waypoints = waypoints + 1;
 	G->waypoints = G->waypoints + 1.0f;
 	// if(!way_head)
@@ -1560,7 +1548,7 @@ void waypoint ()
 	if (self->count == 1.0f)
 	{
 		// localcmd("echo BSP waypoints detected\n");
-		QBUILTIN(qb::localcmd, QSTR(64007, "echo BSP waypoints detected\n"));
+		bi::localcmd (QSTRS(64007, "echo BSP waypoints detected\n"));
 		// self.think = FixWaypoints; // wait until all bsp loaded points are spawned
 		self.set (&qfields::think, G->FixWaypoints);
 		// self.nextthink = time;
@@ -1593,7 +1581,7 @@ void make_way (glm::vec3 org, glm::vec3 bit1, float bit4, float flargs)
 	if (E(y)->count == 1.0f)
 	{
 		// localcmd("echo QuakeC waypoints detected\n");
-		QBUILTIN(qb::localcmd, QSTR(64008, "echo QuakeC waypoints detected\n"));
+		bi::localcmd (QSTRS(64008, "echo QuakeC waypoints detected\n"));
 		// y.think = FixWaypoints; // wait until all qc loaded points are spawned
 		Ent (y).set (&qfields::think, G->FixWaypoints);
 		// y.nextthink = time;
@@ -1612,8 +1600,7 @@ void SpawnTempWaypoint (glm::vec3 org)
 	if (!QCPP_LOAD(G->self, I(23527)))
 	{
 		// self.temp_way = tep = spawn();
-		QBUILTIN(qb::spawn);
-		tep = I(OFS_RETURN);
+		tep = bi::spawn ().ofs ();
 		QSETI(G->self, I(23527), 430327, I(OFS_RETURN));
 		// else
 		// tep = self.temp_way;
@@ -1629,11 +1616,11 @@ void SpawnTempWaypoint (glm::vec3 org)
 	// tep.movetype = MOVETYPE_NOCLIP;
 	Ent (tep).set (&qfields::movetype, G->FL_CLIENT_);
 	// setorigin(tep, org);
-	QBUILTIN(qb::setorigin, tep, org);
+	bi::setorigin (Ent (tep), org);
 	// target_add(tep);
 	qc::target_add(tep);
 	// setsize(tep, VEC_HULL_MIN, VEC_HULL_MAX); // FIXME: convert these to numerical
-	QBUILTIN(qb::setsize, tep, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (Ent (tep), G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// };
 }
 } // namespace qc

@@ -10,6 +10,7 @@
 // A frame test; ends on "agtest: test 247 over: N passed, M failed".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "decls/weapons.h"
@@ -26,9 +27,9 @@ namespace
 {
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int cvar_set = 49;
 } // namespace qb
+namespace bi = game::bi;
+using game::Str;
 
 constexpr int boArmed = 3;			// the armed cases: a native grunt, a native enforcer, a picked-up shotgun
 constexpr int boDrawFrames = 10;	// frames held before the shots: their arms drawn (weapondrawnpose 21/22 known)
@@ -62,7 +63,7 @@ void boCheck (bool ok, const char *what)
 
 void boSetCvar (qcvm_t *vm, const char *name, const char *val)
 {
-	QBUILTIN (qb::cvar_set, PR_SetEngineString (name), PR_SetEngineString (val));
+	bi::cvar_set (Str (PR_SetEngineString (name)), Str (PR_SetEngineString (val)));
 }
 
 glm::vec3 boAhead (const game::Ent &p, float fw, float side)
@@ -81,10 +82,10 @@ void boVanilla (qcvm_t *vm, QG_VIEW *G, const game::Ent &p)
 	G->self = g;
 	g.set (&qfields::enemy, p);
 	const glm::vec3 junk = E (g)->angles + glm::vec3 (0.0f, 90.0f, 0.0f); // (a stale makevectors: 90 degrees off)
-	QBUILTIN (qb::makevectors, E (g)->angles);
+	bi::makevectors (E (g)->angles);
 	glm::vec3 want = E (g)->origin + G->v_forward * 10.0f;
 	want.z = E (g)->absmin.z + E (g)->size.z * 0.699999988f;
-	QBUILTIN (qb::makevectors, junk);
+	bi::makevectors (junk);
 	glm::vec3 stale = E (g)->origin + G->v_forward * 10.0f; // (where the old code fired from)
 	stale.z = want.z;
 	const glm::vec3 none (0.0f, 0.0f, -99999.0f);

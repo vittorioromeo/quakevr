@@ -19,12 +19,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int pow = 59;
-constexpr int find = 17;
-constexpr int nextent = 41;
-constexpr int bprint = 21;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -46,6 +40,7 @@ constexpr int VR_Attr_Cmd = 19880;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -84,32 +79,27 @@ float VR_Attr_StatOf (float bit, float stat)
 	// if(stat == VR_ATTR_ST_FIRERATE) { return max(0.05, cvar_hget(cvarh_vr_elite_firerate)); }
 	if (stat == G->cVR_OffHand)
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_elite_firerate);
-		return qbi::max_(0.0500000007f, F(OFS_RETURN));
+		return qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_elite_firerate));
 	}
 	// if(stat == VR_ATTR_ST_REACTION) { return max(0, cvar_hget(cvarh_vr_elite_reaction)); }
 	if (stat == G->TRUE_)
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_elite_reaction);
-		return qbi::max_(0.0f, F(OFS_RETURN));
+		return qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_elite_reaction));
 	}
 	// if(stat == VR_ATTR_ST_ACCURACY) { return max(0.05, cvar_hget(cvarh_vr_elite_accuracy)); }
 	if (stat == G->VR_ATT_DAGGER_)
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_elite_accuracy);
-		return qbi::max_(0.0500000007f, F(OFS_RETURN));
+		return qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_elite_accuracy));
 	}
 	// if(stat == VR_ATTR_ST_AGGRESSION) { return max(0, cvar_hget(cvarh_vr_elite_aggression)); }
 	if (stat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_elite_aggression);
-		return qbi::max_(0.0f, F(OFS_RETURN));
+		return qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_elite_aggression));
 	}
 	// if(stat == VR_ATTR_ST_SPEED) { return max(0, cvar_hget(cvarh_vr_elite_speed)); }
 	if (stat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_elite_speed);
-		return qbi::max_(0.0f, F(OFS_RETURN));
+		return qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_elite_speed));
 	}
 	// if(stat == VR_ATTR_ST_MELEE) { return min(3, max(0.1, cvar_hget(cvarh_vr_elite_melee))); }
 	if (stat == G->AID_LAVA_NAILS_)
@@ -128,20 +118,17 @@ float VR_Attr_StatOf (float bit, float stat)
 	// if(stat == VR_ATTR_ST_AIMLAG) { return max(0, cvar_hget(cvarh_vr_elite_aimlag)); }
 	if (stat == G->AID_PLASMA_)
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_elite_aimlag);
-		return qbi::max_(0.0f, F(OFS_RETURN));
+		return qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_elite_aimlag));
 	}
 	// if(stat == VR_ATTR_ST_TURN) { return max(0.1, cvar_hget(cvarh_vr_elite_turn)); }
 	if (stat == G->FL_CLIENT_)
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_elite_turn);
-		return qbi::max_(0.100000001f, F(OFS_RETURN));
+		return qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_elite_turn));
 	}
 	// if(stat == VR_ATTR_ST_HEALTH) { return max(0.1, cvar_hget(cvarh_vr_elite_health)); }
 	if (stat == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_elite_health);
-		return qbi::max_(0.100000001f, F(OFS_RETURN));
+		return qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_elite_health));
 	}
 	// if(stat == VR_ATTR_ST_RECOVER) { return min(4, max(0.25, cvar_hget(cvarh_vr_elite_recover))); }
 	if (stat == G->MOVETYPE_BOUNCE_)
@@ -471,7 +458,7 @@ void VR_Attr_Spawned (int e)
 		// VR_Attr_Set(e, VR_ATTR_ELITE, TRUE);
 		qc::VR_Attr_Set(e, G->VR_ATT_DAGGER_, G->TRUE_);
 		// dprint(sprintf("elite: %s rolled elite (skill %g)\n", e.classname, skill));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71477, "elite: %s rolled elite (skill %g)\n"), E(e)->classname.bits (), G->skill));
+		bi::dprint (bi::sprintf (QSTRS(71477, "elite: %s rolled elite (skill %g)\n"), E(e)->classname.bits (), G->skill));
 	}
 	// };
 }
@@ -502,7 +489,7 @@ int VR_Attr_UiName (float i)
 	// string(float i) VR_Attr_UiName = { return VR_Attr_Name(pow(2, max(0, floor(i)))); };
 	F(OFS_RETURN) = qbi::floor(i);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-	return qc::VR_Attr_Name(QBUILTINF(qb::pow, 2.0f, F(OFS_RETURN)));
+	return qc::VR_Attr_Name(bi::pow (2.0f, F(OFS_RETURN)));
 }
 
 // vr_attrs.qc:198
@@ -517,11 +504,11 @@ void VR_Attr_Cmd (float bit, float on, int m)
 	if (!m)
 	{
 		// entity p = VR_Player();
-		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 		// float best = 999999;
 		best = 999999.0f;
 		// for(e = nextent(world); e; e = nextent(e))
-		e = QBUILTINI(qb::nextent, G->world);
+		e = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -546,14 +533,14 @@ void VR_Attr_Cmd (float bit, float on, int m)
 				m = e;
 			}
 			// }
-			e = QBUILTINI(qb::nextent, e);
+			e = bi::nextent (Ent (e)).ofs ();
 		}
 	}
 	// if(!m || !(m.flags & FL_MONSTER))
 	if (QCPP_ENOT(m) || !(float)((int)E(m)->flags & (int)G->FL_MONSTER_))
 	{
 		// bprint("vr_attr_set: no monster there\n");
-		QBUILTIN(qb::bprint, QSTR(71478, "vr_attr_set: no monster there\n"));
+		bi::bprint (QSTRS(71478, "vr_attr_set: no monster there\n"));
 		// return;
 		return;
 	}
@@ -569,10 +556,9 @@ void VR_Attr_Cmd (float bit, float on, int m)
 		ternary = QSTR(71481, "no longer");
 		// VR_Attr_Name(bit), VR_Attrs(m), m.vr_hum_look, m.health));
 	}
-	I(OFS_RETURN) = qc::VR_Attr_Name(bit);
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_Attr_Name(bit));
 	F(OFS_RETURN) = qc::VR_Attrs(m);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71479, "vr_attr_set: %s %s %s: attributes %g, look %g, health %g\n"), E(m)->classname.bits (), ternary, t0, F(OFS_RETURN), E(m)->vr_hum_look, E(m)->health));
+	bi::bprint (bi::sprintf (QSTRS(71479, "vr_attr_set: %s %s %s: attributes %g, look %g, health %g\n"), E(m)->classname.bits (), ternary, t0, F(OFS_RETURN), E(m)->vr_hum_look, E(m)->health));
 	// };
 }
 } // namespace qc
