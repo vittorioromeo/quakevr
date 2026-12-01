@@ -883,6 +883,16 @@ bool holdSoft(edict_t* ent, edict_t* player, int hand, float reach, float force,
     return (away == glm::vec3{0.f} ? glm::length(d) : glm::dot(d, away)) / world->m2u;
 }
 
+// A tug's hold begun: where its hand is and its way out from where `r` stands its ground (ragdollTug what 18).
+void tugHandStart(World::RagdollGrab& g, edict_t* player, int hand, const RagdollBodies& r)
+{
+    glm::quat turn;
+    handPose(player, hand, g.tugHandAt, turn);
+    const glm::vec3 d = tugFromBase(player, hand, r);
+    const float len = glm::length(d);
+    g.tugHandOut = len > 0.02f * world->m2u ? d / len : glm::vec3{0.f};
+}
+
 // ragdolltug (QC vr_armedgrunt_play.qc, the tug-of-war): `ent` (alive, its stagger begun: standing its ground) and hand
 // `hand` of `player` on its weapon. what 0: the hand holds the limb nearest the weapon's grip `grip` (units) by a spring
 // of at most `force` N, where the hand is (the weapon's lever: no palm fit), its arm pulling at `strength`: 1 if it does;
@@ -914,6 +924,22 @@ float tugRagdoll(edict_t* ent, edict_t* player, int hand, int what, const glm::v
             return -1.f;
         }
         return za::max(0.f, tugReach(player, hand, *r, g->tugAway) - g->tugReach);
+    }
+    if(what == 18)
+    {
+        // The tug's pull out (m): how far the hand has gone from where it took hold, flat, out along its way from its root
+        // body then (all of it when the hand was over its body). A downed one dragged along by its weapon keeps its arm's
+        // length from your hand (no stretch), yet you pull it (QC VR_AG_TugPull: its hold's force counts then too).
+        if(!ours || B3_IS_NULL(g->joint) || !b3Joint_IsValid(g->joint))
+        {
+            return -1.f;
+        }
+        glm::vec3 at;
+        glm::quat turn;
+        handPose(player, hand, at, turn);
+        glm::vec3 moved = at - g->tugHandAt;
+        moved.z = 0.f;
+        return za::max(0.f, g->tugHandOut == glm::vec3{0.f} ? glm::length(moved) : glm::dot(moved, g->tugHandOut)) / world->m2u;
     }
     if(what == 9)
     {
@@ -1029,6 +1055,7 @@ float tugRagdoll(edict_t* ent, edict_t* player, int hand, int what, const glm::v
         // never won test 91's lying grip.)
         dg.tugAway = glm::vec3{0.f};
         dg.tugReach = tugReach(player, hand, *r, dg.tugAway);
+        tugHandStart(dg, player, hand, *r);
         beginGrab(dg, dgs, player, hand, dpart);
         if(vr_debug_ragdoll.value || vr_knockdown_debug.value)
         {
@@ -1216,6 +1243,7 @@ float tugRagdoll(edict_t* ent, edict_t* player, int hand, int what, const glm::v
     ng.tug = true;
     ng.tugAway = tugAwayOf(player, hand, *r);
     ng.tugReach = tugReach(player, hand, *r, ng.tugAway);
+    tugHandStart(ng, player, hand, *r);
     beginGrab(ng, gs, player, hand, part);
     if(vr_debug_ragdoll.value || vr_knockdown_debug.value)
     {

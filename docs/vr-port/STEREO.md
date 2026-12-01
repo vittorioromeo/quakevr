@@ -224,3 +224,10 @@ each with why (Misc/quakevr/canonical_allowlist.txt), and fails the build on a n
 - All three are on Debug > Profiling and Memory.
 - The pixel check: `vr_eyeshot 1` with and without the toggle at the same fixed frame (`vr_fixed_frames 1`,
   `sv_random_seed 1`, `vr_particle_seed 1`, `vr_dither 0`), every eye image compared (archive/ROUND22.md has the numbers).
+
+## The Quest (questopt6d, 2026-12-01)
+
+Under the ES profile the layers' views come from GL_OES_texture_view (the Quest 3's Adreno; ES 3.2 has none in core).
+The ES profile draws the world through its array twins and the alias models through their forms: both are ported
+(their own multiview twins). On the headset single-pass saves 0.7 ms of GPU and 1.2 of CPU in ad_magna but loses the
+eyes' direct, foveated path (it always goes through the post-process): off. See QUEST_OPTIMISATIONS.md.
