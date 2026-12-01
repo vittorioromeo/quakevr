@@ -639,7 +639,7 @@ void throwTable_f()
     for (int slot = 0; slot < weapons::numSlots; slot++)
     {
         const char* id = weapons::cvar(slot, weapons::Key::ID)->string;
-        if (id[0] && ZA_STRCMP(id, "-1") && weapons::value(slot, weapons::Key::Mass) > 0.f)
+        if (id[0] && ZA_STRCMP(id, "-1") != 0 && weapons::value(slot, weapons::Key::Mass) > 0.f)
         {
             row(va("w%d", slot + 1), id, weapons::value(slot, weapons::Key::Mass));
         }
@@ -647,7 +647,7 @@ void throwTable_f()
     for (int slot = 0; slot < props::numSlots; slot++)
     {
         const char* id = props::cvar(slot, props::Key::ID)->string;
-        if (id[0] && ZA_STRCMP(id, "-1") && props::value(slot, props::Key::Mass) > 0.f)
+        if (id[0] && ZA_STRCMP(id, "-1") != 0 && props::value(slot, props::Key::Mass) > 0.f)
         {
             row(va("p%d", slot + 1), id, props::value(slot, props::Key::Mass));
         }

@@ -921,7 +921,7 @@ void poseSharers(const char* model, za::Vector<za::String>& out)
                             [&](const char* name, bool isDir)
         {
             const za::SizeT n = ZA_STRLEN(name);
-            if (isDir || n <= sn || ZA_STRCMP(name + n - sn, suffix))
+            if (isDir || n <= sn || ZA_STRCMP(name + n - sn, suffix) != 0)
             {
                 return;
             }
@@ -949,12 +949,12 @@ void poseSharers(const char* model, za::Vector<za::String>& out)
                 return;
             }
             baseName(word, b, sizeof(b));
-            if (ZA_STRCMP(b, mine))
+            if (ZA_STRCMP(b, mine) != 0)
             {
                 return;
             }
             filesBase(other, b, sizeof(b)); // (the same bones: shared indeed)
-            if (ZA_STRCMP(b, mine))
+            if (ZA_STRCMP(b, mine) != 0)
             {
                 return;
             }

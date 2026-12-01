@@ -3215,7 +3215,7 @@ void mapTestFrame()
             const char* row     = pm().hit.valid && pm().hit.panel == t.panel ? menu::worldRow(t.panel, setting) : "";
             // (The click goes a step inside its row's top: below the last row, the margin keeps it selected but a
             // click there hits nothing.)
-            const bool newRow = row[0] && ZA_STRCMP(row, t.lastRow.cStr());
+            const bool newRow = row[0] && ZA_STRCMP(row, t.lastRow.cStr()) != 0;
             if (newRow)
             {
                 t.rowStart = t.scanV;

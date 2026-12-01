@@ -602,7 +602,7 @@ edict_t* nearestThrownWeapon(bool armed = false, int side = 0)
     progs::forEachEdict(svs.maxclients + 1,
                         [&](edict_t* e)
     {
-        if (ZA_STRCMP(PR_GetString(e->v.classname), armed ? "vr_ag_weapon" : "thrown_weapon") || !e->v.modelindex)
+        if (ZA_STRCMP(PR_GetString(e->v.classname), armed ? "vr_ag_weapon" : "thrown_weapon") != 0 || !e->v.modelindex)
         {
             return;
         }

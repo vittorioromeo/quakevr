@@ -1007,10 +1007,10 @@ void run()
             za::LockGuard lock{handoff};
             if (cfgSeq != sharedConfigSeq)
             {
-                reconnect = cfgSeq >= 0 && (ZA_STRCMP(cfg.host, sharedConfig.host) || cfg.port != sharedConfig.port ||
-                                            ZA_STRCMP(cfg.password, sharedConfig.password));
-                cfg       = sharedConfig;
-                cfgSeq    = sharedConfigSeq;
+                reconnect = cfgSeq >= 0 && (ZA_STRCMP(cfg.host, sharedConfig.host) != 0 || cfg.port != sharedConfig.port ||
+                                            ZA_STRCMP(cfg.password, sharedConfig.password) != 0);
+                cfg    = sharedConfig;
+                cfgSeq = sharedConfigSeq;
             }
         }
         if (reconnect)
@@ -1344,7 +1344,7 @@ void mockRequest(const char* type, int id, const char* data)
         mockState.recording   = false;
         const za::String path = mockFile("");
         za::String       answer{!ZA_STRCMP(type, "ToggleRecord") ? "{\"outputActive\":false}" : "{\"outputPath\":"};
-        if (ZA_STRCMP(type, "ToggleRecord"))
+        if (ZA_STRCMP(type, "ToggleRecord") != 0)
         {
             answer += jsonString(path.toStringView());
             answer += "}";

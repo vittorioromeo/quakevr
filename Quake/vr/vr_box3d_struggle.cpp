@@ -169,7 +169,7 @@ int voicesOf(edict_t* ent, za::Array<const char*, mostVoices>& out, int& idleFro
         }
         for (const VoiceSet& set : voiceSets)
         {
-            if (ZA_STRCMP(set.classname, name))
+            if (ZA_STRCMP(set.classname, name) != 0)
             {
                 continue;
             }

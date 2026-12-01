@@ -1272,7 +1272,7 @@ void takeGunVariants79()
     for (const Before79& o : before79)
     {
         cvar_t& var = cvarAt(o.slot, o.key);
-        if (ZA_STRCMP(var.string, var.default_string) && sameSetting(var.string, o.value))
+        if (ZA_STRCMP(var.string, var.default_string) != 0 && sameSetting(var.string, o.value))
         {
             Cvar_SetQuick(&var, var.default_string);
             taken++;
@@ -2034,7 +2034,7 @@ void printSlot(int slot, Part part)
     for (int key = 0; key < numKeys; key++)
     {
         const cvar_t& var = cvarAt(slot, static_cast<Key>(key));
-        if (inPart(static_cast<Key>(key), part) && ZA_STRCMP(var.string, var.default_string))
+        if (inPart(static_cast<Key>(key), part) && ZA_STRCMP(var.string, var.default_string) != 0)
         {
             Con_Printf("    %s \"%s\" // was \"%s\"\n", keyNames[key], var.string, var.default_string);
         }
@@ -2223,7 +2223,7 @@ int inheritsFrom(int slot)
     }
     const int from = static_cast<int>(cvarAt(slot, Key::InheritFrom).value) - 1;
     return from >= 0 && from < numSlots && from != slot && cvarAt(from, Key::ID).string[0] &&
-                   ZA_STRCMP(cvarAt(from, Key::ID).string, "-1")
+                   ZA_STRCMP(cvarAt(from, Key::ID).string, "-1") != 0
                ? from
                : -1;
 }

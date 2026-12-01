@@ -1167,7 +1167,8 @@ constexpr int actionCount = static_cast<int>(za::getArraySize(actions));
 [[nodiscard]] bool takes(const Action& a, edict_t* e)
 {
     return !e->free && (static_cast<int>(e->v.flags) & FL_MONSTER) && e->v.health > 0.f && box3d::activeKind(e) &&
-           !box3d::isRagdoll(NUM_FOR_EDICT(e)) && (a.zombie || ZA_STRCMP(PR_GetString(e->v.classname), "monster_zombie"));
+           !box3d::isRagdoll(NUM_FOR_EDICT(e)) &&
+           (a.zombie || ZA_STRCMP(PR_GetString(e->v.classname), "monster_zombie") != 0);
 }
 
 // The nearest monster `a` takes to the first player; its distance.
@@ -1201,7 +1202,7 @@ void list()
     const char* group = "";
     for (const Action& a : actions)
     {
-        if (ZA_STRCMP(group, a.group))
+        if (ZA_STRCMP(group, a.group) != 0)
         {
             group = a.group;
             Con_Printf("  %s:\n", group);

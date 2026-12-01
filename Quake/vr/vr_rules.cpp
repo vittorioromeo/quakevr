@@ -363,7 +363,7 @@ void countSignals(const char* data)
                     }
                 }
             }
-            if (ZA_STRCMP(key, "classname"))
+            if (ZA_STRCMP(key, "classname") != 0)
             {
                 continue;
             }
@@ -583,7 +583,7 @@ extern "C" int VR_Rules_ToolgunPrefixed(const char* classname, const char** plai
     for (const Ruleset& r : rulesets)
     {
         const za::SizeT n = r.prefix ? ZA_STRLEN(r.prefix) : 0;
-        if (!n || ZA_STRNCMP(classname, r.prefix, n))
+        if (!n || ZA_STRNCMP(classname, r.prefix, n) != 0)
         {
             continue;
         }

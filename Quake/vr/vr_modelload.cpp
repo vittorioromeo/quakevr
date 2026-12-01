@@ -66,7 +66,7 @@ extern "C" void VR_LoadLux(qmodel_t* loadmodel, lump_t* l)
     if (!data)
         return;
     // as the .lit: only from the map's own game folder or one searched before it, and for this lightmap
-    if (path_id < loadmodel->path_id || com_filesize != 8 + l->filelen * 3 || ZA_MEMCMP(data, "QLIT", 4) ||
+    if (path_id < loadmodel->path_id || com_filesize != 8 + l->filelen * 3 || ZA_MEMCMP(data, "QLIT", 4) != 0 ||
         LittleLong(((int*)data)[1]) != 1)
     {
         Hunk_FreeToLowMark(mark);

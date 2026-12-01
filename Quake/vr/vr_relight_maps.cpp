@@ -376,7 +376,7 @@ bool locate(const char* map, Source& out)
     }
     for (const searchpath_t* s = com_searchpaths; s; s = s->next)
     {
-        if (!s->pack || ZA_STRCMP(s->pack->filename, source))
+        if (!s->pack || ZA_STRCMP(s->pack->filename, source) != 0)
         {
             continue;
         }

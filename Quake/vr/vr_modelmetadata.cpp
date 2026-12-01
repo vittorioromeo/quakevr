@@ -554,7 +554,7 @@ bool bodyParts(const qmodel_t* model, float out[4])
     if (vr_prop_query_verify.value)
     {
         float expected[4];
-        if (makeBodyParts(model, expected) != memo.splitBody || ZA_MEMCMP(expected, memo.parts, sizeof(expected)))
+        if (makeBodyParts(model, expected) != memo.splitBody || ZA_MEMCMP(expected, memo.parts, sizeof(expected)) != 0)
         {
             Sys_Error("model metadata body parts changed %s", model->name);
         }
@@ -581,7 +581,7 @@ void rightBones(const qmodel_t* model, float out[2])
     {
         float expected[2];
         makeRightBones(model, expected);
-        if (ZA_MEMCMP(expected, memo.right, sizeof(expected)))
+        if (ZA_MEMCMP(expected, memo.right, sizeof(expected)) != 0)
         {
             Sys_Error("model metadata right bones changed %s", model->name);
         }

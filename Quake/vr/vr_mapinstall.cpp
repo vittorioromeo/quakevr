@@ -1204,7 +1204,7 @@ bool extractZip(const za::String& zipFile, Job& job, za::String& why)
         }
         const char* d      = static_cast<const char*>(k.data);
         za::I32     dirOfs = 0, dirLen = 0;
-        if (k.size < 12 || ZA_MEMCMP(d, "PACK", 4))
+        if (k.size < 12 || ZA_MEMCMP(d, "PACK", 4) != 0)
         {
             notes += "pak" + za::toString(pak.number) + ".pak is not a pak; ";
             continue;

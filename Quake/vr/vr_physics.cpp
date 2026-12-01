@@ -1007,9 +1007,10 @@ void     verifyPropTouch(edict_t* ent, edict_t* target)
     if (reliable)
         ZA_MEMCPY(messages.data() + datagram, sv.reliable_datagram.data, reliable);
     callField(target, ent, target->v.touch);
-    if (qcvm->num_edicts != count || ZA_MEMCMP(edicts.data(), qcvm->edicts, bytes) || sv.datagram.cursize != datagram ||
-        sv.reliable_datagram.cursize != reliable || (datagram && ZA_MEMCMP(messages.data(), sv.datagram.data, datagram)) ||
-        (reliable && ZA_MEMCMP(messages.data() + datagram, sv.reliable_datagram.data, reliable)))
+    if (qcvm->num_edicts != count || ZA_MEMCMP(edicts.data(), qcvm->edicts, bytes) != 0 ||
+        sv.datagram.cursize != datagram || sv.reliable_datagram.cursize != reliable ||
+        (datagram && ZA_MEMCMP(messages.data(), sv.datagram.data, datagram) != 0) ||
+        (reliable && ZA_MEMCMP(messages.data() + datagram, sv.reliable_datagram.data, reliable) != 0))
         Sys_Error("prop touch verify: supposedly inactive touch changed entity/network state");
     const za::SizeT time = reinterpret_cast<float*>(&pr_global_struct->time) - qcvm->globals;
     // FTE's shared unnamed temporaries are scratch, like the argument registers.
@@ -1023,7 +1024,7 @@ void     verifyPropTouch(edict_t* ent, edict_t* target)
         if (!name[0] || i < OFS_PARM7 + 3 || i == time || type == ev_void)
             continue;
         const za::SizeT size = type == ev_vector ? 3 : 1;
-        if (i + size <= globals.size() && ZA_MEMCMP(&globals[i], &qcvm->globals[i], size * sizeof(float)))
+        if (i + size <= globals.size() && ZA_MEMCMP(&globals[i], &qcvm->globals[i], size * sizeof(float)) != 0)
             Sys_Error("prop touch verify: supposedly inactive touch changed QC global %s", name);
     }
     touchVerified++;

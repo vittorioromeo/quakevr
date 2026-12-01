@@ -860,7 +860,7 @@ void check_f()
     for (int b = 0; b < rig.numBones; b++)
     {
         if ((rig.bones[b].joint != Joint::Ball && rig.bones[b].joint != Joint::Hinge) ||
-            (only && ZA_STRCMP(only, rig.bones[b].name)))
+            (only && ZA_STRCMP(only, rig.bones[b].name) != 0))
         {
             continue;
         }
@@ -897,7 +897,7 @@ void check_f()
         const int b = rig.bones[c].parent;
         if (b < 0 || (rig.bones[c].joint != Joint::Ball && rig.bones[c].joint != Joint::Hinge) ||
             (rig.bones[b].joint != Joint::Ball && rig.bones[b].joint != Joint::Hinge) ||
-            (only && ZA_STRCMP(only, rig.bones[b].name) && ZA_STRCMP(only, rig.bones[c].name)))
+            (only && ZA_STRCMP(only, rig.bones[b].name) != 0 && ZA_STRCMP(only, rig.bones[c].name) != 0))
         {
             continue;
         }

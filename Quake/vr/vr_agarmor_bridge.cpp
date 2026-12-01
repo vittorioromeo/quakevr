@@ -1789,7 +1789,7 @@ QVR_DEBUG_CMD void bridgeCheck_f()
     char what[320];
     for (const char* model : bridgeCheckModels)
     {
-        if (only && ZA_STRCMP(only, model))
+        if (only && ZA_STRCMP(only, model) != 0)
         {
             continue;
         }

@@ -583,7 +583,7 @@ void check_f()
         static_cast<double>(s.deltaT.y),
         static_cast<double>(s.deltaT.z),
         static_cast<double>(s.deltaYaw));
-    if (ZA_STRCMP(what, "begin") && ZA_STRCMP(what, "verdict") && ZA_STRCMP(what, "jumped"))
+    if (ZA_STRCMP(what, "begin") != 0 && ZA_STRCMP(what, "verdict") != 0 && ZA_STRCMP(what, "jumped") != 0)
     {
         t.check(s.wild == 0, "spacewarp", "motion not finite or past the clamp (the made-up frames' black squares)");
     }

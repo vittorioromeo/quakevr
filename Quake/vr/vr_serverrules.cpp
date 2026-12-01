@@ -487,7 +487,7 @@ void list_f()
     for (za::SizeT i = 0; i < state.list.size(); i++)
     {
         const cvar_t* var  = state.list[i];
-        const bool    mine = state.shadowed && ZA_STRCMP(state.own[i].cStr(), var->string);
+        const bool    mine = state.shadowed && ZA_STRCMP(state.own[i].cStr(), var->string) != 0;
         if (var->value != defaultOf(var) || mine)
         {
             Con_Printf("  %-32s %s%s%s%s\n",
@@ -597,7 +597,7 @@ void clientParse()
         {
             for (cvar_t* var : state.list)
             {
-                if (var->default_string && ZA_STRCMP(var->string, var->default_string))
+                if (var->default_string && ZA_STRCMP(var->string, var->default_string) != 0)
                 {
                     Cvar_SetQuick(var, var->default_string);
                 }
@@ -621,7 +621,7 @@ void clientParse()
                             checked ? "clamped to " : "refused",
                             checked ? checked : "");
             }
-            if (checked && ZA_STRCMP(var->string, checked))
+            if (checked && ZA_STRCMP(var->string, checked) != 0)
             {
                 Cvar_SetQuick(var, checked);
             }
@@ -638,7 +638,7 @@ void clientLeft()
     state.shadowed = false;
     for (za::SizeT i = 0; i < state.list.size(); i++)
     {
-        if (ZA_STRCMP(state.list[i]->string, state.own[i].cStr()))
+        if (ZA_STRCMP(state.list[i]->string, state.own[i].cStr()) != 0)
         {
             Cvar_SetQuick(state.list[i], state.own[i].cStr());
         }

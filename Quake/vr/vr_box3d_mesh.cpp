@@ -435,7 +435,7 @@ namespace
 {
 [[nodiscard]] bool sameMap(const MeshCache& c, const qmodel_t* map)
 {
-    if (ZA_STRCMP(c.name, map->name) || c.vertexes != map->numvertexes || c.surfaces != map->numsurfaces)
+    if (ZA_STRCMP(c.name, map->name) != 0 || c.vertexes != map->numvertexes || c.surfaces != map->numsurfaces)
     {
         return false;
     }

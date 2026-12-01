@@ -3939,8 +3939,8 @@ void printDrawInfo()
         }
         const auto* h0 = static_cast<const aliashdr_t*>(Mod_Extradata(s.original));
         const auto* h1 = static_cast<const aliashdr_t*>(Mod_Extradata(s.skinned));
-        if (ZA_MEMCMP(h0->gltextures, h1->gltextures, sizeof(h0->gltextures)) ||
-            ZA_MEMCMP(h0->fbtextures, h1->fbtextures, sizeof(h0->fbtextures)))
+        if (ZA_MEMCMP(h0->gltextures, h1->gltextures, sizeof(h0->gltextures)) != 0 ||
+            ZA_MEMCMP(h0->fbtextures, h1->fbtextures, sizeof(h0->fbtextures)) != 0)
         {
             differ++;
             Con_Printf("  skins: the copy's textures are not its .mdl's now\n");

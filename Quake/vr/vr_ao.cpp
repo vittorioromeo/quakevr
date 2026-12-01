@@ -456,7 +456,7 @@ BodyJoints bodyJoints;
 [[nodiscard]] const int* bodyJointIndices(const qmodel_t* model, const aliashdr_t* hdr)
 {
     BodyJoints& b = bodyJoints;
-    if (b.model != model || b.hdr != hdr || b.numbones != hdr->numbones || ZA_STRCMP(b.name, model->name))
+    if (b.model != model || b.hdr != hdr || b.numbones != hdr->numbones || ZA_STRCMP(b.name, model->name) != 0)
     {
         b.model    = model;
         b.hdr      = hdr;

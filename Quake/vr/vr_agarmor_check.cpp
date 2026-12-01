@@ -1854,7 +1854,7 @@ QVR_DEBUG_CMD void popCheck_f()
     };
     for (const char* m : all)
     {
-        if (Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), m))
+        if (Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), m) != 0)
         {
             continue;
         }
@@ -1998,7 +1998,7 @@ void popSample_f()
             continue;
         }
         int slot = 0;
-        while (slot < popLiveCount && ZA_STRCMP(popLive[slot].model.cStr(), s->model.cStr()))
+        while (slot < popLiveCount && ZA_STRCMP(popLive[slot].model.cStr(), s->model.cStr()) != 0)
         {
             slot++;
         }

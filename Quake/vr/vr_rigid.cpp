@@ -417,7 +417,7 @@ void place_f()
         for (int i = 1; i < qcvm->num_edicts; i++)
         {
             edict_t* e = EDICT_NUM(i);
-            if (e->free || ZA_STRCMP(PR_GetString(e->v.classname), which + 5))
+            if (e->free || ZA_STRCMP(PR_GetString(e->v.classname), which + 5) != 0)
             {
                 continue;
             }

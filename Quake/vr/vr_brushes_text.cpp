@@ -647,7 +647,7 @@ bool fromText(za::StringView text, Brush& out, za::String& error)
         {
             break;
         }
-        if (ZA_STRCMP(t.token, "("))
+        if (ZA_STRCMP(t.token, "(") != 0)
         {
             error = va("a face starts with %s, not (", t.token);
             return false;

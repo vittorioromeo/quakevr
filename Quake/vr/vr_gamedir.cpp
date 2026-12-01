@@ -173,7 +173,7 @@ bool validResource(FILE* file, long offset, long length, const char* name)
     };
     if (!q_strcasecmp(ext, "mdl"))
     {
-        if (length < 84 || ZA_MEMCMP(bytes.data(), "IDPO", 4) || integer(4) != 6)
+        if (length < 84 || ZA_MEMCMP(bytes.data(), "IDPO", 4) != 0 || integer(4) != 6)
         {
             return false;
         }
@@ -245,7 +245,7 @@ bool validResource(FILE* file, long offset, long length, const char* name)
     }
     if (!q_strcasecmp(ext, "spr"))
     {
-        if (length < 36 || ZA_MEMCMP(bytes.data(), "IDSP", 4) || integer(4) != 1 || integer(24) <= 0)
+        if (length < 36 || ZA_MEMCMP(bytes.data(), "IDSP", 4) != 0 || integer(4) != 1 || integer(24) <= 0)
         {
             return false;
         }
@@ -283,7 +283,7 @@ bool validResource(FILE* file, long offset, long length, const char* name)
     }
     if (!q_strcasecmp(ext, "wav"))
     {
-        if (length < 44 || ZA_MEMCMP(bytes.data(), "RIFF", 4) || ZA_MEMCMP(bytes.data() + 8, "WAVE", 4) ||
+        if (length < 44 || ZA_MEMCMP(bytes.data(), "RIFF", 4) != 0 || ZA_MEMCMP(bytes.data() + 8, "WAVE", 4) != 0 ||
             integer(4) < 36 || za::I64(integer(4)) + 8 > length)
         {
             return false;
@@ -323,8 +323,8 @@ bool validResource(FILE* file, long offset, long length, const char* name)
         }
         return format && samples;
     }
-    if (length < 124 ||
-        (integer(0) != 29 && integer(0) != 30 && ZA_MEMCMP(bytes.data(), "BSP2", 4) && ZA_MEMCMP(bytes.data(), "2PSB", 4)))
+    if (length < 124 || (integer(0) != 29 && integer(0) != 30 && ZA_MEMCMP(bytes.data(), "BSP2", 4) != 0 &&
+                         ZA_MEMCMP(bytes.data(), "2PSB", 4) != 0))
     {
         return false;
     }
@@ -990,7 +990,7 @@ static bool                   ownedLocalizationRootsKnown = false;
 // changes com_basedirs (and therefore cannot redirect saves/configs to a store).
 extern "C" char* VR_LoadOwnedLocalization(const char* name)
 {
-    if (ZA_STRNCMP(name, "localization/loc_", 17) || ZA_STRCHR(name, ':') || ZA_STRSTR(name, ".."))
+    if (ZA_STRNCMP(name, "localization/loc_", 17) != 0 || ZA_STRCHR(name, ':') || ZA_STRSTR(name, ".."))
     {
         return nullptr;
     }
@@ -1090,7 +1090,7 @@ extern "C" char* VR_LoadOwnedLocalization(const char* name)
                         {
                             break;
                         }
-                        if (!ZA_MEMCHR(item.name, 0, sizeof(item.name)) || ZA_STRCMP(item.name, name))
+                        if (!ZA_MEMCHR(item.name, 0, sizeof(item.name)) || ZA_STRCMP(item.name, name) != 0)
                         {
                             continue;
                         }
@@ -1786,7 +1786,7 @@ extern "C" int VR_SkipSearchPath(const char* filename, const char* path)
         const Campaign& c = campaigns[activeCampaign];
         for (za::SizeT r = 0; r < c.resourceCount; ++r)
         {
-            if (ZA_STRNCMP(c.resources[r], "maps/", 5))
+            if (ZA_STRNCMP(c.resources[r], "maps/", 5) != 0)
             {
                 continue;
             }

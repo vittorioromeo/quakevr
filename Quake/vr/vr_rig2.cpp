@@ -1025,7 +1025,7 @@ bool sameBones(const Rig& a, const Rig& b)
     {
         const Bone& x = a.bones[i];
         const Bone& y = b.bones[i];
-        if (ZA_STRCMP(x.name, y.name) || x.parent != y.parent || x.joint != y.joint)
+        if (ZA_STRCMP(x.name, y.name) != 0 || x.parent != y.parent || x.joint != y.joint)
         {
             return false;
         }
@@ -1578,7 +1578,7 @@ void drawInfo()
 bool makeSkinnedModel(qmodel_t* mod)
 {
     const za::SizeT len = ZA_STRLEN(mod->name), suffix = ZA_STRLEN(skinnedSuffix);
-    if (len <= suffix || ZA_STRCMP(mod->name + len - suffix, skinnedSuffix))
+    if (len <= suffix || ZA_STRCMP(mod->name + len - suffix, skinnedSuffix) != 0)
     {
         return false;
     }

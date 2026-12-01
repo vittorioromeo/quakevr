@@ -1186,7 +1186,7 @@ void animFixture(const char* kind, const char* modelName)
         Con_Printf("rig2anim fixture: %s: sequence rstest (10 frames at 10 fps; fire 3, footstep 7)\n", modelName);
         return;
     }
-    if (ZA_STRCMP(kind, "keys"))
+    if (ZA_STRCMP(kind, "keys") != 0)
     {
         Con_Printf("usage: vr_rig2anim_check fixture keys|seq|off [model]\n");
         return;

@@ -873,7 +873,7 @@ void syncPropRopes()
         }
         const char* klass = PR_GetString(t->v.classname);
         const bool  tank  = !ZA_STRCMP(klass, "vr_fueltank");
-        if (!tank && ZA_STRCMP(klass, "vr_flailhead"))
+        if (!tank && ZA_STRCMP(klass, "vr_flailhead") != 0)
         {
             continue;
         }
@@ -881,8 +881,8 @@ void syncPropRopes()
         edict_t*              g    = PROG_TO_EDICT(fieldInt(t, link));
         const int             gn   = NUM_FOR_EDICT(g);
         if (gn <= svs.maxclients || g->free || fieldInt(g, link) != EDICT_TO_PROG(t) ||
-            ZA_STRCMP(PR_GetString(g->v.classname), "thrown_weapon") ||
-            (!tank && ZA_STRCMP(PR_GetString(g->v.model), qvr::admelee::flailModel)))
+            ZA_STRCMP(PR_GetString(g->v.classname), "thrown_weapon") != 0 ||
+            (!tank && ZA_STRCMP(PR_GetString(g->v.model), qvr::admelee::flailModel) != 0))
         {
             continue;
         }

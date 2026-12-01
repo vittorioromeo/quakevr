@@ -231,7 +231,7 @@ void readClipBrushes(const qmodel_t* w)
     {
         return nullptr;
     }
-    if (ZA_STRCMP(worldClips.world, w->name) || worldClips.vertexes != w->numvertexes ||
+    if (ZA_STRCMP(worldClips.world, w->name) != 0 || worldClips.vertexes != w->numvertexes ||
         worldClips.surfaces != w->numsurfaces)
     {
         readClipBrushes(w);

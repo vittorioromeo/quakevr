@@ -425,7 +425,7 @@ void listNames(const char* dir, bool folders, Names& out)
     do
     {
         const bool folder = (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
-        if (folder == folders && ZA_STRCMP(fd.cFileName, ".") && ZA_STRCMP(fd.cFileName, "..") &&
+        if (folder == folders && ZA_STRCMP(fd.cFileName, ".") != 0 && ZA_STRCMP(fd.cFileName, "..") != 0 &&
             out.count < maxNames && ZA_STRLEN(fd.cFileName) < nameSize)
         {
             q_strlcpy(out.name[out.count++], fd.cFileName, nameSize);

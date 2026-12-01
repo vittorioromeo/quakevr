@@ -670,7 +670,7 @@ void list_f()
     for (int i = 1; i < qcvm->num_edicts; i++)
     {
         edict_t*  e     = EDICT_NUM(i);
-        const int model = e->free || ZA_STRCMP(PR_GetString(e->v.classname), "vr_crate")
+        const int model = e->free || ZA_STRCMP(PR_GetString(e->v.classname), "vr_crate") != 0
                               ? -1
                               : modelIndexOf(PR_GetString(e->v.model));
         if (model >= 0)
@@ -1427,7 +1427,7 @@ int putPlaced(edict_t* e)
     for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
     {
         const edict_t* c = EDICT_NUM(i);
-        if (i == self || c->free || ZA_STRCMP(PR_GetString(c->v.classname), "vr_crate") || c->v.origin[2] >= at.z)
+        if (i == self || c->free || ZA_STRCMP(PR_GetString(c->v.classname), "vr_crate") != 0 || c->v.origin[2] >= at.z)
         {
             continue;
         }

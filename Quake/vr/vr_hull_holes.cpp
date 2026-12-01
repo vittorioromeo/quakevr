@@ -2043,7 +2043,7 @@ void holeTest_f()
         holeTestDwellStart(player);
         return;
     }
-    if (!player || !sv.worldmodel || ZA_STRCMP(sv.worldmodel->name, "maps/vrbrushholes.bsp"))
+    if (!player || !sv.worldmodel || ZA_STRCMP(sv.worldmodel->name, "maps/vrbrushholes.bsp") != 0)
     {
         t.check(false, name, "needs maps/vrbrushholes.bsp");
         t.verdict(name);
