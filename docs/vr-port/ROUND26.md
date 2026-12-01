@@ -14101,3 +14101,42 @@ His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly
   480x270 per tile at 4 seats, 640x180 -> 960x270 at 2; FSR 360x202 -> 480x270). Shots for review:
   `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
 - Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").
+
+## Coop on a single-start map: a joining player beside the start, not on the host (branch agent/coopspawn, 2026-12-01)
+
+- Found (beta7): on vrtesthall (one `info_player_start` at z 24 on a floor at 0, no coop start) a local seat joining coop
+  telefragged the host. `VR_CoopSpawnPoint` did see the start taken (a living player within 64), but
+  `VR_DMSpotBeside` (Quake/game/client.cpp) traced the player hull from the start's own origin: a start standing on the
+  floor has the hull touching it, so every trace was startsolid, no place beside it was found, and the joiner got the
+  start itself. Remote clients and deathmatch's "every start taken" respawn took the same path.
+- Fix: the traces run 1 unit up, where `PutClientInServer` puts a player (`spot.origin + '0 0 1'`); the place found is
+  stored at the start's height (`vr_dm_beside_at`), so the player stands where it was checked. Places as before: 48 to
+  144 units off the start in 8 directions, the first clear one (a living player within 64 of it counts as taken).
+- Tests: `vr_coop_spawn_test <players> [local seats]` (Quake/vr/vr_seatlocal.cpp): the seats join by mock pads, the rest
+  are remote clients; once all are in and have stood a second: nobody dead, each within 160 units of a start, no two
+  boxes overlapping; verdict `coop_spawn_test: N passed, M failed`. `Misc/quakevr/coop_spawn_test.sh <agent>`:
+  vrtesthall 2 seats 6/0, 4 seats 15/0; e1m1 2 seats 6/0, 4 seats 15/0 (vrtesthall's three joiners 96 units off the
+  start). `mp_test.py coopspawn` (in the suite): a listen host on vrtesthall, seat 2 local and B remote, none moved off
+  the start: 7/0. Before the fix the same join printed "player was telefragged by player 2". Also run: mp_dm 27/0
+  (vr_dm_test 8, the bot beside the only dm start), mp_rejoin 19/0 (B25b).
+## agrunt 16, 92, 246 on next: bisected (branch agent/agrunt3fix, 2026-12-01)
+
+- **No stale OFS_RETURN behind them.** A scan of Quake/game for OFS_RETURN reads after a typed `qc::` call (which returns
+  in C++ and leaves OFS_RETURN alone; `scratch/agrunt3fix_stale.py` in the questi tree) finds one real case left:
+  `copper/cu_m_hknight.cpp` 1323-1453, `qc::cu_crandom (); qc::cu_hknight_shot (x, F(OFS_RETURN));` (13 sites: Copper's
+  hell knight's magic spread reads a stale value). Not fixed here (not these tests); worth a one-line-each fix.
+- **16 and 246: the 11-30 16:26 promote of his pose keys and grips (985374ebe, in merge 36b3ccb87).** First-parent bisect
+  of 246 (6156755bb good .. 23853b527 bad) ends there; 16 is 274/0 on 6d46bf8c3 and 272/2 on 36b3ccb87.
+  - 246 (drawn runs): his grunt's and enforcer's Main grips (`vr_aggrip.cpp` kind 0 yaw -3.3 -> -87.8, kind 1 -4.2 ->
+    -56.8, from his `vr_agrunt_grips`) turn the gun across the hand; a downed grunt's arm reaches along shoulder-to-target
+    and its wrist (range-clamped) cannot turn the gun's line the rest: `vr_agrunt_debug 2` shows it stuck 56-57 deg off
+    (cone 37.5), one shot then none. With the old two rows 246 is 2/0. Not fixed: the grips are his (auto-promoted).
+    A fix would aim the arm off the target by the gun's angle in the hand (raggoals `aimGoals`' Gun goal), so the wrist
+    has only the rest. With `vr_mock_fast 2` (the baseline runner: nothing drawn) 246 passes 2/0.
+  - 16 (test stale): the dual grunt's right nail pistol was knocked away by the previous case's disarmed pistol, still
+    flying (its line "held in its right hand (left 1)": the left one became its vr_ag_prop); and the rocket launcher's
+    blow-gap search (4 fixed steps towards 3 units) stopped at 2.43. `vr_disarmhull_test.cpp`: each case's
+    `thrown_weapon`s removed with the grunt; the search runs up to 16 steps until within 0.05. 274/0 x3 alone, and in
+    the runner.
+- **92**: passes alone drawn (22/0 x3) but fails under `vr_mock_fast 2` ("two 6: pulled at 0.6 m/s: torn away after
+  1.83 s ... within 2 s", 21/1), as qcidiom11 saw. Not bisected (out of budget): the drawn/undrawn difference is the lead.
