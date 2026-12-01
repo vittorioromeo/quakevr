@@ -457,8 +457,8 @@ inline constexpr Tunable vr_flat_rope_keys{"vr_flat_rope_keys", "0", tunableValu
 inline constexpr Tunable vr_flat_rope_climb_pitch{"vr_flat_rope_climb_pitch", "30", tunableValue("30")};
 inline constexpr Tunable vr_flat_rope_retake{"vr_flat_rope_retake", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_flat_rope_slide_speed{"vr_flat_rope_slide_speed", "350", tunableValue("350")};
-inline constexpr Tunable vr_flat_rope_hand_yaw{"vr_flat_rope_hand_yaw", "80", tunableValue("80")};
-inline constexpr Tunable vr_flat_rope_hand_pitch{"vr_flat_rope_hand_pitch", "10", tunableValue("10")};
+inline constexpr Tunable vr_flat_rope_hand_yaw{"vr_flat_rope_hand_yaw", "30", tunableValue("30")};
+inline constexpr Tunable vr_flat_rope_hand_pitch{"vr_flat_rope_hand_pitch", "20", tunableValue("20")};
 inline constexpr Tunable vr_flat_rope_slide_hands_in{"vr_flat_rope_slide_hands_in", "10", tunableValue("10")};
 inline constexpr Tunable vr_flat_ladder_reach{"vr_flat_ladder_reach", "16", tunableValue("16")};
 inline constexpr Tunable vr_flat_swing_wind_strikes{"vr_flat_swing_wind_strikes", "0", tunableValue("0")};
